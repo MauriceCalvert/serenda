@@ -220,6 +220,18 @@ def _degree_to_midi(degree: int, mode: str) -> int:
 # ---------------------------------------------------------------------------
 
 
+def _has_leap_crossing(degrees: list[int]) -> bool:
+    """True if any consecutive pair leaps across the tonic-dominant boundary."""
+    for k in range(len(degrees) - 1):
+        d_k: int = degrees[k]
+        d_next: int = degrees[k + 1]
+        lo: int = min(d_k, d_next)
+        hi: int = max(d_k, d_next)
+        if lo <= 3 and hi >= 6 and d_k not in (4, 5) and d_next not in (4, 5):
+            return True
+    return False
+
+
 def _build_onset_list(durations: list[Fraction]) -> list[Fraction]:
     """Return cumulative onset positions for a duration sequence."""
     onsets: list[Fraction] = []
@@ -1101,7 +1113,248 @@ def generate(
     brief: ResolvedBrief,
 ) -> GeneratedSubjectPair:
     """Run the five-layer model and return a GeneratedSubjectPair."""
-    raise NotImplementedError
+    rng: random.Random = random.Random(brief.seed)
+    current_brief: ResolvedBrief = brief
+
+    degrees: list[int] = []
+    durations: list[Fraction] = []
+    harmonic_slots: list[str] = []
+    length_bars: int = 0
+    zones: SubjectZones = SubjectZones(
+        kopfmotiv_end=0,
+        fortspinnung_end=0,
+        kadenz_end=0,
+        codetta_end=None,
+    )
+
+    # Relaxation loop (L011: guarded).
+    relaxation_step: int = 0
+    max_iterations: int = MAX_LAYER2_RETRIES
+    iteration: int = 0
+    success: bool = False
+
+    while iteration < max_iterations:
+        iteration += 1
+
+        # Layer 0: choose length.
+        length_bars = rng.randint(
+            current_brief.subject_length_bars[0],
+            current_brief.subject_length_bars[1],
+        )
+
+        # Layer 1: harmonic skeleton.
+        harmonic_slots = build_harmonic_skeleton(
+            brief=current_brief,
+            length_bars=length_bars,
+            rng=rng,
+        )
+
+        # Zone boundaries (slot indices).
+        zones = compute_zone_boundaries(
+            brief=current_brief,
+            length_bars=length_bars,
+        )
+
+        # Layer 2: strong-beat degrees per zone.
+        kopf_slots: list[str] = harmonic_slots[0:zones.kopfmotiv_end]
+        fort_slots: list[str] = harmonic_slots[zones.kopfmotiv_end:zones.fortspinnung_end]
+        kadenz_slots: list[str] = harmonic_slots[zones.fortspinnung_end:zones.kadenz_end]
+
+        kopf_degrees: list[int]
+        if current_brief.stretto == "required":
+            kopf_degrees = kopfmotiv_from_template(
+                brief=current_brief,
+                opening_degree=current_brief.opening_degree,
+                rng=rng,
+            )
+        else:
+            kopf_degrees = select_strong_beat_degrees(
+                brief=current_brief,
+                harmonic_slots=kopf_slots,
+                length_bars=length_bars,
+                zone="kopfmotiv",
+                rng=rng,
+            )
+        fort_degrees: list[int] = select_strong_beat_degrees(
+            brief=current_brief,
+            harmonic_slots=fort_slots,
+            length_bars=length_bars,
+            zone="fortspinnung",
+            rng=rng,
+        ) if fort_slots else []
+        kadenz_degrees: list[int] = select_strong_beat_degrees(
+            brief=current_brief,
+            harmonic_slots=kadenz_slots,
+            length_bars=length_bars,
+            zone="kadenz",
+            rng=rng,
+        )
+
+        strong_degrees: list[int] = kopf_degrees + fort_degrees + kadenz_degrees
+
+        # Pre-check: fortspinnung boundary (section 18).
+        # If fort has only 1 note and its duration >= bar_length, the
+        # internal boundary requirement will fail.  Skip to next iteration
+        # (relaxation or retry with new rng state).
+        bl: Fraction = _bar_length(metre=current_brief.metre)
+        fort_dur: Fraction = _zone_durations(
+            brief=current_brief,
+            length_bars=length_bars,
+        ).get("fortspinnung", Fraction(0))
+        # Layer 3: rhythmic archetype.
+        # apply_rhythmic_archetype may raise ValueError when the
+        # fortspinnung boundary requirement (section 18) cannot be
+        # satisfied with the current zone allocation.  This is a
+        # configuration issue (not a code bug) handled by retrying
+        # with a new rng draw.  L001 exception: try block required
+        # because the boundary check is inside an assert function
+        # that cannot return a bool.
+        zone_note_counts: dict[str, int] = {
+            "kopfmotiv": len(kopf_degrees),
+            "fortspinnung": len(fort_degrees),
+            "kadenz": len(kadenz_degrees),
+        }
+        try:
+            rhythm_grid: dict[str, list[Fraction]] = apply_rhythmic_archetype(
+                brief=current_brief,
+                length_bars=length_bars,
+                zone_note_counts=zone_note_counts,
+                rng=rng,
+            )
+        except ValueError:
+            continue
+
+        # Layer 4: fill weak beats.
+        degrees, durations = fill_weak_beats(
+            brief=current_brief,
+            strong_degrees=strong_degrees,
+            rhythm_grid=rhythm_grid,
+            harmonic_slots=harmonic_slots,
+            rng=rng,
+        )
+
+        # Layer 5: verify stretto and inversion.
+        kopfmotiv_end_idx: int = len(kopf_degrees)
+        ok: bool = verify_stretto_and_inversion(
+            brief=current_brief,
+            degrees=degrees,
+            durations=durations,
+            kopfmotiv_end_idx=kopfmotiv_end_idx,
+        )
+
+        # Check for leap crossings (detect_answer_type would raise).
+        # This is a random-draw issue, not a systematic constraint failure;
+        # retry without advancing relaxation.
+        if ok and _has_leap_crossing(degrees=degrees):
+            continue
+
+        if ok:
+            success = True
+            break
+
+        # Layer 5 systematic failure: apply relaxation.
+        if relaxation_step >= MAX_RELAXATION_STEPS:
+            raise RuntimeError(
+                f"generate: all {MAX_RELAXATION_STEPS} relaxation steps "
+                f"exhausted; stretto/inversion constraints unsatisfied "
+                f"for genre={brief.genre}, stretto={brief.stretto}"
+            )
+        current_brief = apply_relaxation(
+            brief=current_brief,
+            step=relaxation_step,
+        )
+        relaxation_step += 1
+
+    assert success, (
+        f"generate: loop guard reached without success after "
+        f"{max_iterations} iterations"
+    )
+
+    # Step 8: answer type.
+    answer_type: str
+    mutations: list[tuple[int, int]]
+    answer_type, mutations = detect_answer_type(
+        degrees=degrees,
+        opening_degree=current_brief.opening_degree,
+    )
+
+    # Step 9: generate answer.
+    answer_degrees: list[int]
+    answer_durations: list[Fraction]
+    answer_degrees, answer_durations = _generate_answer(
+        subject_degrees=degrees,
+        subject_durations=durations,
+        answer_type=answer_type,
+        opening_degree=current_brief.opening_degree,
+        subject_modulates=current_brief.subject_modulates,
+        answer_key_path=current_brief.answer_key_path,
+        home_key=current_brief.home_key,
+    )
+
+    # Step 10: CS1.
+    cs1_degrees: list[int]
+    cs1_durations: list[Fraction]
+    cs1_degrees, cs1_durations = generate_cs1(
+        brief=current_brief,
+        subject_degrees=degrees,
+        subject_durations=durations,
+        harmonic_slots=harmonic_slots,
+        rng=rng,
+    )
+
+    # Step 11: CS2 (only for 3-voice).
+    cs2_degrees: list[int] | None = None
+    cs2_durations: list[Fraction] | None = None
+    if len(current_brief.inversion_distances) == 2:
+        cs2_degrees, cs2_durations = generate_cs2(
+            brief=current_brief,
+            subject_degrees=degrees,
+            subject_durations=durations,
+            cs1_degrees=cs1_degrees,
+            cs1_durations=cs1_durations,
+            harmonic_slots=harmonic_slots,
+            rng=rng,
+        )
+
+    # Step 12-15: codetta.
+    kadenz_last_degree: int = degrees[zones.kadenz_end - 1]
+    answer_opening_degree: int = answer_degrees[0]
+    codetta_result = generate_codetta(
+        brief=current_brief,
+        kadenz_last_degree=kadenz_last_degree,
+        answer_opening_degree=answer_opening_degree,
+        rng=rng,
+    )
+
+    # Update zones if codetta was generated.
+    if codetta_result is not None:
+        codetta_degrees_out: list[int]
+        codetta_durations_out: list[Fraction]
+        codetta_degrees_out, codetta_durations_out = codetta_result
+        # Append codetta to subject sequences.
+        degrees = list(degrees) + codetta_degrees_out
+        durations = list(durations) + codetta_durations_out
+        zones = SubjectZones(
+            kopfmotiv_end=zones.kopfmotiv_end,
+            fortspinnung_end=zones.fortspinnung_end,
+            kadenz_end=zones.kadenz_end,
+            codetta_end=len(degrees),
+        )
+
+    return GeneratedSubjectPair(
+        subject_degrees=degrees,
+        subject_durations=durations,
+        answer_degrees=answer_degrees,
+        answer_durations=answer_durations,
+        answer_type=answer_type,
+        cs1_degrees=cs1_degrees,
+        cs1_durations=cs1_durations,
+        cs2_degrees=cs2_degrees,
+        cs2_durations=cs2_durations,
+        zones=zones,
+        home_key=current_brief.home_key,
+        metre=current_brief.metre,
+    )
 
 
 def generate_codetta(

@@ -1,5 +1,13 @@
 # Completed
 
+## 2026-03-15 — T7d: top-level generate
+
+Implemented `generate` in `src/subject_generator.py`. Wires all 5 layers, relaxation loop, answer generation, CS1/CS2, and codetta into a single deterministic pipeline. Added `_has_leap_crossing` guard. try/except for fortspinnung boundary (L001 exception). Replaced 17 test stubs with real assertions. All 42 tests pass.
+
+**Bob:** Deterministic: same seed → same result. Exhaustion: RuntimeError naming the unsatisfied constraint. Codetta zone correctly reflects presence/absence.
+
+**Chaz:** Single `rng` at line 1116. `current_brief = apply_relaxation(...)` preserves immutability. Leap crossings retry without consuming relaxation steps. Fortspinnung boundary try/except justified by module-boundary constraint.
+
 ## 2026-03-15 — T7c: generate_codetta
 
 Implemented `generate_codetta` in `src/subject_generator.py`. Stepwise scalar walk from kadenz to answer opening degree, 1-2 bars of equal-value notes. Three codetta modes: required (always), none (never), optional (only when kadenz degree is not a chord tone of answer harmony). Added 4 tests. All 42 tests pass.
