@@ -1,0 +1,207 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+# Key string convention: uppercase root = major, lowercase root + "m" = minor
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+
+TREATMENT_VOCABULARY: frozenset[str] = frozenset({
+    "statement",
+    "imitation",
+    "stretto",
+    "inversion",
+    "augmentation",
+    "diminution",
+    "fragmentation",
+    "dialogue_invert",
+})
+
+
+@dataclass(frozen=True)
+class SubjectZones:
+    kopfmotiv_end:    int        # exclusive: degrees[0:kopfmotiv_end] is the Kopfmotiv
+    fortspinnung_end: int        # exclusive: degrees[kopfmotiv_end:fortspinnung_end] is Fortspinnung
+    kadenz_end:       int        # exclusive: degrees[fortspinnung_end:kadenz_end] is Kadenz
+    codetta_end:      int | None # exclusive: degrees[kadenz_end:codetta_end] is Codetta; None if absent
+
+
+@dataclass(frozen=True)
+class IntervalVocabulary:
+    step_bias:          float  # fraction of moves that are stepwise; [0, 1]
+    max_leap_semitones: int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
+    ascending_bias:     float  # fraction of moves that ascend; [0, 1]
+    chromaticism:       str    # "none" | "chromatic_passing" | "augmented_sixth"
+
+
+@dataclass(frozen=True)
+class InstrumentProfile:
+    name:          str
+    max_leap:      int              # semitones; hard ceiling on melodic leap
+    requires_rest: bool
+    breath_unit:   Fraction | None  # None when requires_rest is False
+
+
+@dataclass(frozen=True)
+class Note:
+    pitch:    int       # concert-pitch MIDI
+    onset:    Fraction  # beats from piece start; bar 1 beat 1 = Fraction(0)
+    duration: Fraction  # in beats; must be > 0
+    voice:    int       # 0-based
+    degree:   int       # 1-based diatonic degree in the local key
+
+
+@dataclass(frozen=True)
+class Instrument:
+    name:          str
+    sounding_low:  int   # concert-pitch MIDI
+    sounding_high: int   # concert-pitch MIDI
+    written_low:   int   # for transposing instruments; equals sounding for non-transposing
+    written_high:  int
+    transposition: int   # semitones: written = sounding + transposition; 0 for non-transposing
+    monophonic:    bool
+
+
+@dataclass(frozen=True)
+class Scoring:
+    assignments: dict[int, Instrument]  # voice_index -> Instrument
+    preferences: dict[int, str]         # voice_index -> "high" | "mid" | "low"
+
+
+@dataclass(frozen=True)
+class SubjectPair:
+    subject_degrees:         list[int]                    # 1-based diatonic degrees
+    subject_durations:       list[Fraction]               # one per note, in beats
+    cs_degrees:              list[int]                    # 1-based diatonic degrees
+    cs_durations:            list[Fraction]               # one per note, in beats
+    bar_length:              Fraction                     # e.g. Fraction(1) for 4/4
+    inversion_interval:      int                          # 7, 9, or 11 diatonic steps
+    skeleton:                list[tuple[Fraction, int]]   # (beat_offset, vertical_interval)
+                                                          # vertical = steps from CS up to subject
+                                                          # orientation 1 (subject above CS)
+    harmonic_annotation:     list[str]                    # Roman numeral per bar, e.g. ["I","V"]
+    tonal_answer_mutations:  list[tuple[int, int]]        # (note_index, delta_diatonic)
+    answer_type:             str                          # "tonal" | "real"
+    stretto_offsets:         list[tuple[Fraction, float]] # (beat_offset, quality 0-1)
+                                                          # viable stretto offsets; empty = not viable
+    cs2_degrees:             list[int] | None             # 1-based degrees for second CS; None if absent
+    cs2_durations:           list[Fraction] | None        # one per note, in beats
+    cs2_inversion_interval:  int | None                   # 7, 9, or 11; None if cs2 absent
+    cs2_skeleton:            list[tuple[Fraction, int]] | None  # same format as skeleton; None if cs2 absent
+
+
+@dataclass(frozen=True)
+class EntrySpec:
+    bar:        int                          # 1-based
+    local_key:  str                          # key string, e.g. "C", "Am"
+    lead_voice: int                          # 0-based voice index carrying the subject
+    treatment:  str                          # see TREATMENT_VOCABULARY
+    register:   dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
+    delay:      Fraction | None              # stretto/imitation offset in beats; None for all other treatments
+    entry_bars: int                          # bars occupied: ceil(sum(pair.subject_durations) / pair.bar_length)
+    octaves:    dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
+
+
+@dataclass(frozen=True)
+class EpisodeSpec:
+    start_bar:             int
+    bars:                  int
+    from_key:              str
+    to_key:                str
+    fragment_degrees:      list[int]                    # 1-based diatonic degrees
+    fragment_durations:    list[Fraction]
+    transposition_per_bar: int                          # signed diatonic steps per bar
+    imitation_offset:      Fraction                     # in beats
+    lead_voice:            int
+    register:              dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
+                                                        # register zone targets at start_bar; retained for zone
+                                                        # documentation; not used for pitch computation under L025
+    octaves:               dict[int, list[int]]         # voice_index -> [base octave per degree in fragment_degrees]
+
+
+@dataclass(frozen=True)
+class CadenceSpec:
+    bar:          int        # resolution bar, 1-based
+    cadence_type: str        # "PAC" | "HC" | "IAC" | "DC"
+    local_key:    str
+    suspension:   str | None # "4-3" | "7-6" | "9-8" | None
+    bars:         int        # bars consumed: 2 for PAC/IAC/DC, 1 or 2 for HC
+    octaves:      dict[int, list[int]]  # voice_index -> [octave per note in this voice's template sequence]
+
+
+@dataclass(frozen=True)
+class DramaturgicArc:
+    climax_bar:          int
+    tension_curve:       list[float]  # one per bar, 0.0-1.0; index 0 = bar 1
+    register_apex_upper: int          # MIDI pitch apex for highest voice
+    register_apex_lower: int          # MIDI pitch apex for lowest voice
+
+
+@dataclass(frozen=True)
+class FormalPlan:
+    genre:              str
+    voice_count:        int
+    total_bars:         int
+    bar_length:         Fraction
+    entries:            list[EntrySpec]
+    episodes:           list[EpisodeSpec]
+    cadences:           list[CadenceSpec]
+    arc:                DramaturgicArc
+    coverage_validated: bool  # True iff _validate_coverage has been run and passed
+
+
+@dataclass(frozen=True)
+class GeneratedSubjectPair:
+    subject_degrees:   list[int]              # 1-based diatonic degrees
+    subject_durations: list[Fraction]         # one per note, whole-note units
+    answer_degrees:    list[int]              # 1-based; tonal or real
+    answer_durations:  list[Fraction]         # same rhythm as subject (tonal) or modified (real)
+    answer_type:       str                    # "tonal" | "real"
+    cs1_degrees:       list[int]              # 1-based; generated against subject by generate_cs1
+    cs1_durations:     list[Fraction]         # interlocks with subject rhythm; same total duration
+    cs2_degrees:       list[int] | None       # 1-based; None for 2-voice
+    cs2_durations:     list[Fraction] | None  # same total duration as subject; None for 2-voice
+    zones:             SubjectZones
+    home_key:          str                    # key string, e.g. "C", "Am"
+    metre:             tuple[int, int]        # (numerator, denominator)
+
+
+@dataclass(frozen=True)
+class ResolvedBrief:
+    genre:                  str
+    affect:                 str
+    mode:                   str              # "major" | "minor"
+    home_key:               str
+    subject_key_path:       list[str]        # concrete key strings
+    answer_key_path:        list[str] | None # None unless subject_modulates
+    archetype:              str
+    metre:                  tuple[int, int]
+    voice_count:            int
+    subject_length_bars:    tuple[int, int]  # (min, max)
+    inversion_distances:    list[int]
+    stretto:                str              # "none" | "optional" | "expected" | "required"
+    opening_degree:         int              # 1 or 5
+    harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
+    scope:                  str              # "short" | "medium" | "extended"
+    kopfmotiv_length:       Fraction
+    stretto_offset:         Fraction         # == kopfmotiv_length
+    opening_octave:         int
+    codetta:                str              # "none" | "optional" | "required"
+    subject_modulates:      bool
+    instrument_profile:     InstrumentProfile
+    seed:                   int
+    sequenceability_weight: float            # from affect; in [0.0, 1.0]
+    rhythmic_archetype:     str              # from affect
+    interval_vocabulary:    IntervalVocabulary
+
+
+@dataclass(frozen=True)
+class SubjectScore:
+    stretto_viability:    float  # [0, 1]; 1 = passes all stretto checks
+    inversion_consonance: float  # [0, 1]; fraction of strong beats consonant at all distances
+    tonal_answer_compat:  float  # [0, 1]; 1 = stretto also passes against tonal answer
+    cell_independence:    float  # [0, 1]; 0 = cells identical, 1 = fully independent
+    melodic_quality:      float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
+    cell_sequenceability: float  # [0, 1]; weighted by sequenceability_weight from affect
+    overall:              float  # weighted sum using per-genre priority table
+    genre_type:           str    # "fugue" | "invention"
