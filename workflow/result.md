@@ -1,40 +1,73 @@
-# T5 Result: Layers 1-4
+# T6 Result: Layer 5, Templates, Relaxation
 
-## Code changes
+## Code Changes
 
-Implemented 6 functions in `src/subject_generator.py`:
+### `src/subject_generator.py`
 
-1. **`detect_answer_type`** — scans degree sequence for tonic-dominant boundary crossing. Returns `("real", [])` or `("tonal", [(idx, delta)])`. Raises `ValueError` on leap crossings.
+**New imports:** `dataclasses.replace`, `stretto_constraints.evaluate_offset`,
+`answer_generator.generate_answer`.
 
-2. **`compute_zone_boundaries`** — computes `SubjectZones` from kopfmotiv_length, harmonic_rhythm, and length_bars. Returns slot-level indices.
+**New constants:** `SLOTS_PER_WHOLE_NOTE`, `CHECKER_OCTAVE`,
+`KOPFMOTIV_BASE_UNIT`, `HARMONIC_RHYTHM_ORDER`.
 
-3. **`build_harmonic_skeleton`** (Layer 1) — assigns Roman numeral chords to each harmonic-rhythm slot. First = tonic, last = dominant, intermediate from progression table. Progression tables defined for both major and minor modes.
+**New helpers:**
+- `_is_consonant_at_all_distances(degree, distances)` — wires to existing
+  `_combined_safe_intervals` and `CONSONANT_INTERVAL_CLASSES` per the
+  user's directive. Checks `(degree - 1) % 7` against the intersection
+  of safe interval sets across all distances.
+- `_is_strong_beat_onset(onset, metre)` — strong beat identification
+  using beat-index parity (beats 1 and 3 in 4/4).
+- `_duration_to_slots(dur)` — Fraction-to-X2-tick-slot conversion.
+- `_degree_to_midi(degree, mode)` — degree-to-MIDI for stretto checker.
 
-4. **`select_strong_beat_degrees`** (Layer 2) — selects chord-tone degrees at each strong beat. Checks consonance at all inversion distances (computed via safe-interval-set intersection). Enforces kopfmotiv span, kadenz closing (2 or 5), and tonic recurrence constraints.
+**Implemented functions:**
 
-5. **`apply_rhythmic_archetype`** (Layer 3) — fills duration grid per zone for running, dotted, suspensive, and mixed archetypes. Asserts VALID_DURATIONS and fortspinnung internal boundary requirement.
+1. `verify_stretto_and_inversion` — Check A iterates all degrees, checks
+   consonance at strong beats via `_is_consonant_at_all_distances`.
+   Check B (when stretto required/expected) converts to MIDI + slots,
+   calls `stretto_constraints.evaluate_offset` for subject-vs-subject
+   and subject-vs-tonal-answer. Uses `answer_generator.generate_answer`
+   to produce tonal answer degrees.
 
-6. **`fill_weak_beats`** (Layer 4) — inserts passing and neighbour tones between strong-beat degrees. Stepwise motion toward next strong beat; neighbour tones when target reached early.
+2. `kopfmotiv_from_template` — random walk from `opening_degree` using
+   moves from `SAFE_STEP_INTERVALS + SAFE_LEAP_INTERVALS`. Enforces
+   span ≤ `KOPFMOTIV_SPAN_FUGUE`, direction change, and closing on
+   tonic/dominant chord tone. Bounded by `MAX_LAYER2_RETRIES`.
 
-Added data tables: `CHORD_TONES` (14 chords), `MAJOR_PROGRESSIONS`, `MINOR_PROGRESSIONS`, `CONSONANT_INTERVAL_CLASSES`, `MAJOR_SEMITONES`, `MINOR_SEMITONES`, `VALID_DURATIONS`, `TONIC_REGION`, `DOMINANT_REGION`.
+3. `apply_relaxation` — three steps using `dataclasses.replace` on
+   frozen `ResolvedBrief`. Step 0: coarsen harmonic_rhythm via
+   `HARMONIC_RHYTHM_ORDER`. Step 1: widen `subject_length_bars[1]`.
+   Step 2: increase `stretto_offset` + `kopfmotiv_length` by one beat.
+   Raises `RuntimeError` at step ≥ `MAX_RELAXATION_STEPS`.
 
-Added 10 private helpers: `_slots_per_bar`, `_bar_length`, `_safe_intervals_for_distance`, `_combined_safe_intervals`, `_has_consonant_pair`, `_semitones`, `_wrap_degree`, `_zone_durations`, `_nearest_valid_duration`, `_degree_distance`.
+### `tests/subject_generator_test.py`
 
-Updated `tests/subject_generator_test.py`: 3 direct-call tests now assert real results instead of `NotImplementedError`.
+- Updated `check_kopfmotiv_from_template_span` → `test_kopfmotiv_from_template_span`
+  (now actually tests the function).
+- Added `test_kopfmotiv_from_template_direction_change`.
+- Added `test_verify_stretto_returns_true_for_consonant_degrees`.
+- Added `test_verify_stretto_rejects_dissonant_degree`.
+- Added `test_apply_relaxation_coarsens_rhythm`.
+- Added `test_apply_relaxation_widens_length`.
+- Added `test_apply_relaxation_increases_offset`.
+- Added `test_apply_relaxation_overflow_raises`.
 
-**Test results:** 39/39 pass. Zero regressions.
+## Bob's Assessment
 
-## Bob's assessment
+No pipeline output to evaluate — T6 functions are structural (verification,
+template generation, relaxation protocol). The generated Kopfmotiv
+`[1, 3, 2, 1]` is a clean scalar figure: tonic→mediant→supertonic→tonic,
+4-semitone span, with one direction change. Compact and directionally
+varied — credible as a fugue head.
 
-No audible output — T5 is infrastructure. The test-run degree sequence shows a clean scalar opening (1→2→3→4) but degenerates into a 5-6 neighbour-tone oscillation in the second half. The Kadenz has no directional close. No genre recognisable from intermediate data.
+## Chaz's Diagnosis
 
-## Chaz's diagnosis
-
-- **5-6 oscillation:** `_generate_weak_beats` neighbour-tone branch uses a fixed direction once the target degree is reached early. Location: `subject_generator.py:_generate_weak_beats`. Fix: vary direction per note using rng; add overshoot-and-return patterns. Deferred to T7.
-
-- **Kadenz lacks approach shaping:** `select_strong_beat_degrees` enforces closing degree (2/5) but no penultimate-degree directional constraint. Deferred to T7.
-
-## Open complaints
-
-- Weak-beat filling is musically inert (neighbour-tone shuttle).
-- No end-to-end generation yet (`generate()` still stub).
+- `_is_consonant_at_all_distances` correctly wires to existing
+  `_safe_intervals_for_distance` and `CONSONANT_INTERVAL_CLASSES`
+  rather than duplicating the §11 table. No new table introduced.
+- `verify_stretto_and_inversion` delegates pitch-space stretto checking
+  to `stretto_constraints.evaluate_offset` (T2 code), avoiding
+  re-implementation of parallel-detection logic.
+- `apply_relaxation` uses `dataclasses.replace` to maintain frozen
+  dataclass invariant (L022). The `kopfmotiv_length` and
+  `stretto_offset` are updated together per §15.

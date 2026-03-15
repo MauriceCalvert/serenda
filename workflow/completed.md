@@ -1,5 +1,13 @@
 # Completed
 
+## 2026-03-15 — T6: Layer 5, templates, relaxation
+
+Implemented 3 functions in `src/subject_generator.py`: `verify_stretto_and_inversion` (Layer 5 — Check A inversion consonance + Check B stretto via `stretto_constraints.evaluate_offset`), `kopfmotiv_from_template` (random walk with safe intervals, span/direction/closing constraints), `apply_relaxation` (3-step protocol: coarsen rhythm, widen length, increase offset). Added 4 helpers: `_is_consonant_at_all_distances`, `_is_strong_beat_onset`, `_duration_to_slots`, `_degree_to_midi`. Added 8 new tests.
+
+**Bob:** No pipeline output. Kopfmotiv template `[1, 3, 2, 1]` is compact scalar gesture with direction change. Credible fugue head.
+
+**Chaz:** `_is_consonant_at_all_distances` wires to existing `_safe_intervals_for_distance` — no §11 table duplication. Stretto checking delegates to `stretto_constraints` (T2). `apply_relaxation` uses `dataclasses.replace` for L022 compliance.
+
 ## 2026-03-15 18:30 — T5: Layers 1-4
 
 Implemented 6 functions in `src/subject_generator.py`: `detect_answer_type`, `compute_zone_boundaries`, `build_harmonic_skeleton` (Layer 1), `select_strong_beat_degrees` (Layer 2), `apply_rhythmic_archetype` (Layer 3), `fill_weak_beats` (Layer 4). Added 14-chord tone tables, progression tables, consonance-interval computation, semitone maps. Updated 3 tests from stub assertions to real assertions. 39/39 tests pass.

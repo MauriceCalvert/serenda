@@ -5,11 +5,16 @@ from fractions import Fraction
 
 from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
 from src.subject_generator import (
+    apply_relaxation,
     compute_zone_boundaries,
     detect_answer_type,
     generate,
     generate_cs1,
+    KOPFMOTIV_SPAN_FUGUE,
     kopfmotiv_from_template,
+    MAJOR_SEMITONES,
+    MAX_RELAXATION_STEPS,
+    verify_stretto_and_inversion,
 )
 
 
@@ -425,11 +430,118 @@ def check_compute_zone_boundaries_no_codetta(minimal_invention_brief: ResolvedBr
 # kopfmotiv_from_template
 # ---------------------------------------------------------------------------
 
-def check_kopfmotiv_from_template_span(minimal_fugue_brief: ResolvedBrief) -> None:
+def test_kopfmotiv_from_template_span(minimal_fugue_brief: ResolvedBrief) -> None:
     """Returned degree sequence spans at most KOPFMOTIV_SPAN_FUGUE semitones."""
-    with pytest.raises(NotImplementedError):
-        kopfmotiv_from_template(
-            brief=minimal_fugue_brief,
-            opening_degree=1,
-            rng=random.Random(42),
+    degrees: list[int] = kopfmotiv_from_template(
+        brief=minimal_fugue_brief,
+        opening_degree=1,
+        rng=random.Random(42),
+    )
+    semitones: list[int] = [MAJOR_SEMITONES[d] for d in degrees]
+    span: int = max(semitones) - min(semitones)
+    assert span <= KOPFMOTIV_SPAN_FUGUE, (
+        f"Kopfmotiv span {span} exceeds limit {KOPFMOTIV_SPAN_FUGUE}"
+    )
+    assert len(degrees) >= 2
+
+
+def test_kopfmotiv_from_template_direction_change(
+    minimal_fugue_brief: ResolvedBrief,
+) -> None:
+    """Kopfmotiv must contain at least one direction change."""
+    degrees: list[int] = kopfmotiv_from_template(
+        brief=minimal_fugue_brief,
+        opening_degree=1,
+        rng=random.Random(42),
+    )
+    directions: list[int] = []
+    for i in range(1, len(degrees)):
+        diff: int = degrees[i] - degrees[i - 1]
+        if diff != 0:
+            directions.append(1 if diff > 0 else -1)
+    has_change: bool = len(set(directions)) > 1
+    assert has_change, "Kopfmotiv must have at least one direction change"
+
+
+# ---------------------------------------------------------------------------
+# verify_stretto_and_inversion — T6
+# ---------------------------------------------------------------------------
+
+def test_verify_stretto_returns_true_for_consonant_degrees(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """Consonant degrees at strong beats pass Check A; stretto skipped for optional."""
+    degrees: list[int] = [1, 3, 5, 3, 1, 3, 5, 3]
+    durations: list[Fraction] = [Fraction(1, 8)] * 8
+    result: bool = verify_stretto_and_inversion(
+        brief=minimal_invention_brief,
+        degrees=degrees,
+        durations=durations,
+        kopfmotiv_end_idx=4,
+    )
+    assert result is True
+
+
+def test_verify_stretto_rejects_dissonant_degree(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """A degree-2 on a strong beat fails consonance at distance 7."""
+    degrees: list[int] = [2, 3, 5, 3, 2, 3, 5, 3]
+    durations: list[Fraction] = [Fraction(1, 8)] * 8
+    result: bool = verify_stretto_and_inversion(
+        brief=minimal_invention_brief,
+        degrees=degrees,
+        durations=durations,
+        kopfmotiv_end_idx=4,
+    )
+    assert result is False
+
+
+# ---------------------------------------------------------------------------
+# apply_relaxation — T6
+# ---------------------------------------------------------------------------
+
+def test_apply_relaxation_coarsens_rhythm(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """Step 0 coarsens harmonic_rhythm by one level."""
+    coarsened: ResolvedBrief = apply_relaxation(
+        brief=minimal_invention_brief,
+        step=0,
+    )
+    assert coarsened.harmonic_rhythm == "bar"
+
+
+def test_apply_relaxation_widens_length(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """Step 1 widens subject_length_bars max by 1."""
+    widened: ResolvedBrief = apply_relaxation(
+        brief=minimal_invention_brief,
+        step=1,
+    )
+    assert widened.subject_length_bars[1] == minimal_invention_brief.subject_length_bars[1] + 1
+
+
+def test_apply_relaxation_increases_offset(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """Step 2 increases stretto_offset by one beat."""
+    increased: ResolvedBrief = apply_relaxation(
+        brief=minimal_invention_brief,
+        step=2,
+    )
+    beat_unit: Fraction = Fraction(1, minimal_invention_brief.metre[1])
+    assert increased.stretto_offset == minimal_invention_brief.stretto_offset + beat_unit
+    assert increased.kopfmotiv_length == increased.stretto_offset
+
+
+def test_apply_relaxation_overflow_raises(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """Step >= MAX_RELAXATION_STEPS raises RuntimeError."""
+    with pytest.raises(RuntimeError, match="exhausted"):
+        apply_relaxation(
+            brief=minimal_invention_brief,
+            step=MAX_RELAXATION_STEPS,
         )

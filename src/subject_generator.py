@@ -1,11 +1,14 @@
 import random
+from dataclasses import replace
 from fractions import Fraction
 
+from src.answer_generator import generate_answer as _generate_answer
 from src.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
     SubjectZones,
 )
+from src.stretto_constraints import evaluate_offset as _evaluate_stretto_offset
 
 
 # ---------------------------------------------------------------------------
@@ -78,6 +81,12 @@ VALID_DURATIONS: frozenset[Fraction] = frozenset({
     Fraction(1, 2), Fraction(3, 8), Fraction(1, 4), Fraction(3, 16),
     Fraction(1, 8), Fraction(3, 32), Fraction(1, 16), Fraction(1, 32),
 })
+
+# T6 constants.
+SLOTS_PER_WHOLE_NOTE:  int = 16  # 4 crotchets * 4 X2-tick slots/crotchet
+CHECKER_OCTAVE:        int = 4   # reference octave for stretto check
+KOPFMOTIV_BASE_UNIT:   Fraction = Fraction(1, 8)  # quaver: Kopfmotiv note-count unit
+HARMONIC_RHYTHM_ORDER: tuple[str, ...] = ("beat", "half_bar", "bar")
 
 
 # ---------------------------------------------------------------------------
@@ -161,6 +170,39 @@ def _zone_durations(
         "kadenz": kadenz_dur,
     }
     return result
+
+
+def _is_consonant_at_all_distances(degree: int, distances: list[int]) -> bool:
+    """True if degree is consonant at every inversion distance simultaneously."""
+    safe: frozenset[int] = _combined_safe_intervals(distances=distances)
+    return ((degree - 1) % 7) in safe
+
+
+def _is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
+    """True if onset falls on a strong beat (beats 1 and 3 in 4/4)."""
+    bl: Fraction = _bar_length(metre=metre)
+    beat_unit: Fraction = Fraction(1, metre[1])
+    bar_offset: Fraction = onset % bl
+    beat_pos: Fraction = bar_offset / beat_unit
+    if beat_pos != int(beat_pos):
+        return False
+    return int(beat_pos) % 2 == 0
+
+
+def _duration_to_slots(dur: Fraction) -> int:
+    """Convert whole-note duration to X2-tick slots (crotchet = 4 slots)."""
+    slots: Fraction = dur * SLOTS_PER_WHOLE_NOTE
+    assert slots == int(slots), (
+        f"Duration {dur} does not convert to integer slots; "
+        f"result {slots} is not integral"
+    )
+    return int(slots)
+
+
+def _degree_to_midi(degree: int, mode: str) -> int:
+    """Convert diatonic degree to MIDI pitch in checker reference register."""
+    semitone: int = _semitones(degree=degree, mode=mode)
+    return (CHECKER_OCTAVE + 1) * 12 + semitone
 
 
 # ---------------------------------------------------------------------------
@@ -736,7 +778,7 @@ def _degree_distance(d1: int, d2: int) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Stubs: not in T5 scope (T6 / T7)
+# Relaxation protocol (T6)
 # ---------------------------------------------------------------------------
 
 def apply_relaxation(
@@ -744,7 +786,40 @@ def apply_relaxation(
     step: int,
 ) -> ResolvedBrief:
     """Apply relaxation step and return a modified ResolvedBrief."""
-    raise NotImplementedError
+    if step >= MAX_RELAXATION_STEPS:
+        raise RuntimeError(
+            f"Relaxation step {step} >= MAX_RELAXATION_STEPS "
+            f"({MAX_RELAXATION_STEPS}); all relaxation options exhausted"
+        )
+    if step == 0:
+        assert brief.harmonic_rhythm in HARMONIC_RHYTHM_ORDER, (
+            f"Unknown harmonic_rhythm {brief.harmonic_rhythm!r}; "
+            f"expected one of {HARMONIC_RHYTHM_ORDER}"
+        )
+        idx: int = HARMONIC_RHYTHM_ORDER.index(brief.harmonic_rhythm)
+        new_hr: str = HARMONIC_RHYTHM_ORDER[
+            min(idx + 1, len(HARMONIC_RHYTHM_ORDER) - 1)
+        ]
+        return replace(brief, harmonic_rhythm=new_hr)
+    if step == 1:
+        new_max: int = brief.subject_length_bars[1] + 1
+        return replace(
+            brief,
+            subject_length_bars=(brief.subject_length_bars[0], new_max),
+        )
+    # step == 2: increase stretto_offset by one beat.
+    beat_unit: Fraction = Fraction(1, brief.metre[1])
+    new_offset: Fraction = brief.stretto_offset + beat_unit
+    return replace(
+        brief,
+        stretto_offset=new_offset,
+        kopfmotiv_length=new_offset,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Stubs: not in T6 scope (T7)
+# ---------------------------------------------------------------------------
 
 
 def generate(
@@ -788,13 +863,69 @@ def generate_cs2(
     raise NotImplementedError
 
 
+# ---------------------------------------------------------------------------
+# Kopfmotiv templates (T6)
+# ---------------------------------------------------------------------------
+
+
 def kopfmotiv_from_template(
     brief: ResolvedBrief,
     opening_degree: int,
     rng: random.Random,
 ) -> list[int]:
     """Generate a Kopfmotiv degree sequence from pre-verified interval templates."""
-    raise NotImplementedError
+    assert brief.stretto == "required", (
+        f"kopfmotiv_from_template only for stretto=required, got {brief.stretto!r}"
+    )
+    note_count: int = int(brief.kopfmotiv_length / KOPFMOTIV_BASE_UNIT)
+    assert note_count >= 2, (
+        f"Kopfmotiv too short for template: "
+        f"{brief.kopfmotiv_length} yields {note_count} notes"
+    )
+    semitone_table: dict[int, int] = (
+        MAJOR_SEMITONES if brief.mode == "major" else MINOR_SEMITONES
+    )
+    tonic_chord: str = "I" if brief.mode == "major" else "i"
+    valid_closing: frozenset[int] = CHORD_TONES[tonic_chord] | CHORD_TONES["V"]
+    all_moves: list[int] = []
+    for m in SAFE_STEP_INTERVALS + SAFE_LEAP_INTERVALS:
+        all_moves.append(m)
+        all_moves.append(-m)
+    opening_st: int = semitone_table[opening_degree]
+    for _ in range(MAX_LAYER2_RETRIES):
+        degrees: list[int] = [opening_degree]
+        has_direction_change: bool = False
+        prev_direction: int = 0
+        walk_valid: bool = True
+        for _step in range(note_count - 1):
+            move: int = rng.choice(all_moves)
+            new_deg: int = _wrap_degree(degrees[-1] + move)
+            new_st: int = semitone_table[new_deg]
+            if abs(new_st - opening_st) > KOPFMOTIV_SPAN_FUGUE:
+                walk_valid = False
+                break
+            degrees.append(new_deg)
+            direction: int = 1 if move > 0 else -1
+            if prev_direction != 0 and direction != prev_direction:
+                has_direction_change = True
+            prev_direction = direction
+        if not walk_valid:
+            continue
+        if not has_direction_change:
+            continue
+        if degrees[-1] not in valid_closing:
+            continue
+        return degrees
+    raise ValueError(
+        f"kopfmotiv_from_template: exhausted {MAX_LAYER2_RETRIES} attempts; "
+        f"opening_degree={opening_degree}, "
+        f"kopfmotiv_length={brief.kopfmotiv_length}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Layer 5: verify_stretto_and_inversion (T6)
+# ---------------------------------------------------------------------------
 
 
 def verify_stretto_and_inversion(
@@ -804,4 +935,67 @@ def verify_stretto_and_inversion(
     kopfmotiv_end_idx: int,
 ) -> bool:
     """Verify inversion consonance and stretto validity for the subject."""
-    raise NotImplementedError
+    # --- Check A: inversion consonance at all strong beats ---
+    onset: Fraction = Fraction(0)
+    for deg, dur in zip(degrees, durations):
+        if _is_strong_beat_onset(onset=onset, metre=brief.metre):
+            if not _is_consonant_at_all_distances(
+                degree=deg,
+                distances=brief.inversion_distances,
+            ):
+                return False
+        onset += dur
+    # --- Check B: stretto (only when required or expected) ---
+    if brief.stretto not in ("required", "expected"):
+        return True
+    midi: tuple[int, ...] = tuple(
+        _degree_to_midi(degree=d, mode=brief.mode) for d in degrees
+    )
+    dur_slots: tuple[int, ...] = tuple(
+        _duration_to_slots(dur=d) for d in durations
+    )
+    offset_slots: int = _duration_to_slots(dur=brief.stretto_offset)
+    assert offset_slots > 0, (
+        f"stretto_offset must produce positive slots, got {brief.stretto_offset}"
+    )
+    total_slots_count: int = sum(dur_slots)
+    if offset_slots >= total_slots_count:
+        return False
+    # Subject vs subject.
+    subj_result = _evaluate_stretto_offset(
+        midi=midi,
+        dur_slots=dur_slots,
+        offset_slots=offset_slots,
+        metre=brief.metre,
+    )
+    if not subj_result.viable:
+        return False
+    # Subject vs tonal answer (when answer is tonal).
+    answer_type, _ = detect_answer_type(
+        degrees=degrees,
+        opening_degree=brief.opening_degree,
+    )
+    if answer_type == "tonal":
+        answer_degrees, answer_durations = _generate_answer(
+            subject_degrees=degrees,
+            subject_durations=durations,
+            answer_type=answer_type,
+            opening_degree=brief.opening_degree,
+            subject_modulates=brief.subject_modulates,
+            answer_key_path=brief.answer_key_path,
+            home_key=brief.home_key,
+        )
+        answer_midi: tuple[int, ...] = tuple(
+            _degree_to_midi(degree=d, mode=brief.mode)
+            for d in answer_degrees
+        )
+        ans_result = _evaluate_stretto_offset(
+            midi=midi,
+            dur_slots=dur_slots,
+            offset_slots=offset_slots,
+            metre=brief.metre,
+            follower_midi=answer_midi,
+        )
+        if not ans_result.viable:
+            return False
+    return True
