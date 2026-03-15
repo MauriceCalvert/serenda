@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-03-15 17:00 — T4: Subject generator stubs
+
+Created `src/subject_generator.py` (13 stubs, 7 constants) and `tests/subject_generator_test.py` (25 tests). All 25 tests collected; 21 PASS, 4 FAIL with NotImplementedError (direct-call tests per spec). Zero import/type/attribute errors. No regressions (35 pre-existing tests still pass).
+
 ## 2026-03-15 16:30 — T3: Brief Resolver
 
 Created `data/genres/invention.genre.yaml`, `data/genres/fugue_3.genre.yaml`, `src/brief_resolver.py`, and `tests/test_brief_resolver.py` (18 tests). `resolve()` implements the 9-step chain: load+validate genre YAML, load+validate affect YAML, resolve home_key and key path, choose archetype, derive stretto_offset, emit L021 warnings, return frozen ResolvedBrief.

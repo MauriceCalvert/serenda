@@ -1,0 +1,427 @@
+import random
+
+import pytest
+from fractions import Fraction
+
+from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
+from src.subject_generator import (
+    compute_zone_boundaries,
+    detect_answer_type,
+    generate,
+    generate_cs1,
+    kopfmotiv_from_template,
+)
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def minimal_invention_brief() -> ResolvedBrief:
+    """Minimal 2-voice invention in C major."""
+    return ResolvedBrief(
+        genre="invention",
+        affect="allegro",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=2,
+        subject_length_bars=(2, 4),
+        inversion_distances=[7],
+        stretto="optional",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="short",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=5,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=42,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.7,
+            max_leap_semitones=7,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+
+
+@pytest.fixture
+def minimal_fugue_brief() -> ResolvedBrief:
+    """Minimal 3-voice fugue in C major with stretto=required."""
+    return ResolvedBrief(
+        genre="fugue",
+        affect="allegro",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=3,
+        subject_length_bars=(2, 4),
+        inversion_distances=[9, 11],
+        stretto="required",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="short",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=5,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=42,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.7,
+            max_leap_semitones=7,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+
+
+# ---------------------------------------------------------------------------
+# generate — entry point tests
+# ---------------------------------------------------------------------------
+
+def check_generate_returns_type(minimal_invention_brief: ResolvedBrief) -> None:
+    """generate returns a GeneratedSubjectPair."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_degrees_in_range(minimal_invention_brief: ResolvedBrief) -> None:
+    """All subject degrees are in [1, 7]."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_durations_valid(minimal_invention_brief: ResolvedBrief) -> None:
+    """All subject durations are in VALID_DURATIONS."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_durations_sum_to_bars(minimal_invention_brief: ResolvedBrief) -> None:
+    """Sum of subject durations is a whole number of bars."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_subject_length_in_range(minimal_invention_brief: ResolvedBrief) -> None:
+    """Total bars is within brief.subject_length_bars."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_deterministic(minimal_invention_brief: ResolvedBrief) -> None:
+    """Two calls with the same brief (same seed) produce equal pairs."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_seed_variation() -> None:
+    """Briefs differing only in seed produce different degree sequences."""
+    brief_a = ResolvedBrief(
+        genre="invention",
+        affect="allegro",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=2,
+        subject_length_bars=(2, 4),
+        inversion_distances=[7],
+        stretto="optional",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="short",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=5,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=42,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.7,
+            max_leap_semitones=7,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+    brief_b = ResolvedBrief(
+        genre="invention",
+        affect="allegro",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=2,
+        subject_length_bars=(2, 4),
+        inversion_distances=[7],
+        stretto="optional",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="short",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=5,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=99,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.7,
+            max_leap_semitones=7,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+    with pytest.raises(NotImplementedError):
+        generate(brief=brief_a)
+    with pytest.raises(NotImplementedError):
+        generate(brief=brief_b)
+
+
+def check_generate_kopfmotiv_span_fugue(minimal_fugue_brief: ResolvedBrief) -> None:
+    """For stretto=required, Kopfmotiv span is <= KOPFMOTIV_SPAN_FUGUE semitones."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_fugue_brief)
+
+
+def check_generate_kopfmotiv_span_invention(minimal_invention_brief: ResolvedBrief) -> None:
+    """For stretto=optional, Kopfmotiv span is <= KOPFMOTIV_SPAN_INV semitones."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_kadenz_closing_degree(minimal_invention_brief: ResolvedBrief) -> None:
+    """Final degree of the Kadenz zone is 2 or 5."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_tonic_recurrence(minimal_invention_brief: ResolvedBrief) -> None:
+    """Degree 1 appears at most TONIC_MAX_RECURRENCE times in the non-cadential body."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_minor_natural_degrees() -> None:
+    """Degrees 6 and 7 in kopfmotiv and fortspinnung are natural in minor."""
+    minor_brief = ResolvedBrief(
+        genre="invention",
+        affect="allegro",
+        mode="minor",
+        home_key="Am",
+        subject_key_path=["Am"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=2,
+        subject_length_bars=(2, 4),
+        inversion_distances=[7],
+        stretto="optional",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="short",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=5,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=42,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.7,
+            max_leap_semitones=7,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+    with pytest.raises(NotImplementedError):
+        generate(brief=minor_brief)
+
+
+def check_generate_answer_type_real(minimal_invention_brief: ResolvedBrief) -> None:
+    """A subject that never crosses the tonic-dominant boundary has answer_type real."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_answer_type_tonal(minimal_invention_brief: ResolvedBrief) -> None:
+    """A standard major invention subject has answer_type tonal and non-empty mutations."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_relaxation_coarsens_harmonic_rhythm(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """After relaxation step 0, subject_durations reflect the coarsened harmonic rhythm."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_exhausted_raises() -> None:
+    """A provably unsatisfiable brief causes generate to raise RuntimeError."""
+    exhausted_brief = ResolvedBrief(
+        genre="fugue",
+        affect="allegro",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C"],
+        answer_key_path=None,
+        archetype="sequence",
+        metre=(4, 4),
+        voice_count=3,
+        subject_length_bars=(1, 1),
+        inversion_distances=[9, 11],
+        stretto="required",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="short",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=5,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=42,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.7,
+            max_leap_semitones=7,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+    with pytest.raises(NotImplementedError):
+        generate(brief=exhausted_brief)
+
+
+def check_fortspinnung_has_internal_boundary(minimal_invention_brief: ResolvedBrief) -> None:
+    """Fortspinnung rhythm has at least one strong-beat onset not tied from its predecessor."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_cs1_consonant_at_strong_beats(minimal_invention_brief: ResolvedBrief) -> None:
+    """Every strong-beat CS1 degree is consonant with the subject at distance 7."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_invention_brief)
+
+
+def check_generate_cs2_consonant_all_distances(minimal_fugue_brief: ResolvedBrief) -> None:
+    """Every strong-beat position satisfies consonance at distances 9, 11, and 2."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_fugue_brief)
+
+
+def check_generate_cs1_independent_of_cs2(minimal_fugue_brief: ResolvedBrief) -> None:
+    """CS1 generated alone matches the cs1 portion of the full pair."""
+    with pytest.raises(NotImplementedError):
+        generate(brief=minimal_fugue_brief)
+    with pytest.raises(NotImplementedError):
+        generate_cs1(
+            brief=minimal_fugue_brief,
+            subject_degrees=[1, 2, 3, 2, 1, 2, 3, 4],
+            subject_durations=[Fraction(1, 8)] * 8,
+            harmonic_slots=["I", "V"],
+            rng=random.Random(42),
+        )
+
+
+# ---------------------------------------------------------------------------
+# detect_answer_type — called directly per spec
+# ---------------------------------------------------------------------------
+
+def check_detect_answer_type_real() -> None:
+    """Degree sequence [1,2,3,2,1] with opening_degree=1 produces ("real", [])."""
+    detect_answer_type(degrees=[1, 2, 3, 2, 1], opening_degree=1)
+
+
+def check_detect_answer_type_tonal() -> None:
+    """Sequence crossing tonic-dominant boundary produces ("tonal", [(idx, delta)])."""
+    detect_answer_type(degrees=[1, 2, 3, 4, 5, 4, 5], opening_degree=1)
+
+
+def check_detect_answer_type_leap_crossing_raises() -> None:
+    """Leap straddling degrees 4 and 5 without landing on either raises ValueError."""
+    detect_answer_type(degrees=[1, 2, 3, 6, 7], opening_degree=1)
+
+
+# ---------------------------------------------------------------------------
+# compute_zone_boundaries — called directly per spec
+# ---------------------------------------------------------------------------
+
+def check_compute_zone_boundaries_no_codetta(minimal_invention_brief: ResolvedBrief) -> None:
+    """For a 2-bar 4/4 invention with kopfmotiv_length=Fraction(1,2), codetta_end is None."""
+    compute_zone_boundaries(brief=minimal_invention_brief, length_bars=2)
+
+
+# ---------------------------------------------------------------------------
+# kopfmotiv_from_template
+# ---------------------------------------------------------------------------
+
+def check_kopfmotiv_from_template_span(minimal_fugue_brief: ResolvedBrief) -> None:
+    """Returned degree sequence spans at most KOPFMOTIV_SPAN_FUGUE semitones."""
+    with pytest.raises(NotImplementedError):
+        kopfmotiv_from_template(
+            brief=minimal_fugue_brief,
+            opening_degree=1,
+            rng=random.Random(42),
+        )
