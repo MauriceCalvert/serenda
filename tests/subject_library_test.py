@@ -24,7 +24,7 @@ def _make_valid_pair(**overrides) -> SubjectPair:
         cs_durations=[Fraction(1, 4)] * 4,
         bar_length=Fraction(1, 1),
         inversion_interval=7,
-        skeleton=[(Fraction(0), 4), (Fraction(1, 2), 2)],
+        skeleton=[(Fraction(0), 2), (Fraction(1, 2), 5)],
         harmonic_annotation=["I"],
         tonal_answer_mutations=[],
         answer_type="tonal",

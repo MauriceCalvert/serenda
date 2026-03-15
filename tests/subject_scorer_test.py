@@ -211,33 +211,35 @@ def check_score_stretto_viability_none_stretto() -> None:
 
 def check_score_inversion_consonance_all_safe() -> None:
     """All strong-beat degrees in safe set -> 1.0."""
-    # For inversion_distances=[7], safe set includes interval classes {0, 2, 4, 5}.
-    # Degree 1 -> (1-1)%7 = 0 (in set), degree 3 -> (3-1)%7 = 2 (in set),
-    # degree 5 -> (5-1)%7 = 4 (in set).
-    # In 4/4, strong beats are at offsets 0, 1/2, 1, 3/2.
-    # 8 notes * 1/8 = 1 bar total. Strong beats at 0 and 1/2.
+    # For inversion_distances=[7], _safe_intervals_for_distance(7) = {0, 2, 5}.
+    # Both the interval class AND its inversion (7-i)%7 must be in {0,2,4,5}.
+    # Degree 1 -> (1-1)%7 = 0 (in safe), degree 3 -> (3-1)%7 = 2 (in safe),
+    # degree 6 -> (6-1)%7 = 5 (in safe).
+    # In 4/4, 8 notes * 1/8 = 1 bar total. Strong beats at 0 and 1/2.
     pair = _make_pair(
-        subject_degrees=[1, 2, 3, 4, 5, 6, 1, 3],
+        subject_degrees=[1, 2, 3, 4, 3, 6, 1, 3],
         subject_durations=[Fraction(1, 8)] * 8,
     )
     brief = _make_brief(inversion_distances=[7])
     result = score_inversion_consonance(pair=pair, brief=brief)
-    # Degree at onset 0 is 1: (1-1)%7=0 in {0,2,4,5} -> safe.
-    # Degree at onset 1/2 is 5: (5-1)%7=4 in {0,2,4,5} -> safe.
+    # Degree at onset 0 is 1: (1-1)%7=0 in {0,2,5} -> safe.
+    # Degree at onset 1/2 is 3: (3-1)%7=2 in {0,2,5} -> safe.
     assert result == 1.0
 
 
 def check_score_inversion_consonance_partial() -> None:
     """Half strong beats on a fourth -> 0.5."""
-    # Degree 4 -> (4-1)%7 = 3, not in safe set for distance 7.
+    # For inversion_distances=[7], safe set = {0, 2, 5}.
+    # Degree 4 -> (4-1)%7 = 3, not in safe set.
+    # Degree 3 -> (3-1)%7 = 2, in safe set.
     pair = _make_pair(
-        subject_degrees=[4, 2, 1, 4, 5, 6, 1, 3],
+        subject_degrees=[4, 2, 1, 4, 3, 6, 1, 3],
         subject_durations=[Fraction(1, 8)] * 8,
     )
     brief = _make_brief(inversion_distances=[7])
     result = score_inversion_consonance(pair=pair, brief=brief)
     # onset 0 -> degree 4: (4-1)%7=3, NOT in safe set.
-    # onset 1/2 -> degree 5: (5-1)%7=4, in safe set.
+    # onset 1/2 -> degree 3: (3-1)%7=2, in safe set.
     assert result == 0.5
 
 

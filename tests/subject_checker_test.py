@@ -15,8 +15,8 @@ from src.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
-    check_pair,
-    check_treatment,
+    check_pair as _check_pair,
+    check_treatment as _check_treatment,
     compute_cell_stretch_map,
     compute_interval_sequence,
     detect_parallel_faults,
@@ -41,7 +41,7 @@ def _make_minimal_pair(**overrides) -> SubjectPair:
         cs_durations=[Fraction(1, 4)] * 4,
         bar_length=Fraction(1, 1),
         inversion_interval=7,
-        skeleton=[(Fraction(0), 4), (Fraction(1, 2), 2)],
+        skeleton=[(Fraction(0), 2), (Fraction(1, 2), 5)],
         harmonic_annotation=["I"],
         tonal_answer_mutations=[],
         answer_type="tonal",
@@ -251,7 +251,7 @@ def check_treatment_statement_parallel_octave() -> None:
         skeleton=[(Fraction(0), 0)],
         stretto_offsets=[],
     )
-    faults = check_treatment(
+    faults = _check_treatment(
         pair=pair,
         treatment="statement",
         key="C",
@@ -273,7 +273,7 @@ def check_treatment_inversion_detects_fault(subject09: SubjectPair) -> None:
     # anchor=5, d=5: ((10-5-1)%7)+1 = (4%7)+1 = 5. Self maps to self.
     # anchor=5, d=2: ((10-2-1)%7)+1 = (7%7)+1 = 0+1 = 1.
 
-    faults = check_treatment(
+    faults = _check_treatment(
         pair=subject09,
         treatment="inversion",
         key="G",
@@ -290,7 +290,7 @@ def check_treatment_stretto_no_overlap() -> None:
         stretto_offsets=[],
     )
     total_dur = sum(pair.subject_durations, Fraction(0))
-    faults = check_treatment(
+    faults = _check_treatment(
         pair=pair,
         treatment="stretto",
         key="C",
@@ -305,7 +305,7 @@ def check_treatment_stretto_no_overlap() -> None:
 
 def check_pair_subject09(subject09: SubjectPair) -> None:
     """check_pair on subject09 with multiple keys."""
-    result = check_pair(
+    result = _check_pair(
         pair=subject09,
         keys=["C", "G", "Am"],
     )
@@ -344,8 +344,8 @@ def check_compute_cell_stretch_map_cell_a_nonempty() -> None:
         subject_durations=[Fraction(1, 4)] * 8,
         bar_length=Fraction(1, 1),
         harmonic_annotation=["I", "I"],
-        skeleton=[(Fraction(0), 4), (Fraction(1, 2), 2),
-                  (Fraction(1), 4), (Fraction(3, 2), 2)],
+        skeleton=[(Fraction(0), 2), (Fraction(1, 2), 5),
+                  (Fraction(1), 2), (Fraction(3, 2), 5)],
         cs_degrees=[5, 4, 3, 2, 1, 2, 1, 5],
         cs_durations=[Fraction(1, 4)] * 8,
         stretto_offsets=[(Fraction(1, 1), 0.8)],
