@@ -1,5 +1,11 @@
 # Completed
 
+## 2026-03-15 14:00 — T2: Bring Existing Code Forward + Answer Generator
+
+Copied four utility modules into `src/` and wrote a new `src/answer_generator.py` plus 13 tests.
+Files created: `src/thematic_transform.py` (verbatim), `src/stretto_analyser.py` (minus removed types/function), `src/stretto_constraints.py` (constants inlined), `src/harmonic_grid.py` (constants inlined), `src/answer_generator.py` (full rewrite, no motifs imports), `tests/test_answer_generator.py` (13 tests).
+All import checks pass. All structural constraints satisfied.
+
 ## 2026-03-12 — POC-2: Second-generation proof of concept
 
 Created `POC/proof2.py` generating a 24-bar 2-voice C major invention from subject09.
