@@ -1,5 +1,13 @@
 # Completed
 
+## 2026-03-15 — T7a: generate_cs1
+
+Implemented `generate_cs1` in `src/subject_generator.py`. Added 7 helpers: `_build_onset_list`, `_degree_sounding_at`, `_cs_note_count` (complementary density), `_cs_slot_durations` (long-short pairs), `_enforce_cs_interlock` (merge at slot boundaries to break consecutive simultaneous attacks), `_fix_cs_total_duration`, `_fill_cs_degrees`. Replaced 2 test stubs with real implementations. All 38 tests pass, no regressions.
+
+**Bob:** CS opens on unison with subject, then sustains through running quavers — clean rhythmic contrast. Only beat 1 has simultaneous attack; beat 3 occupied by CS sustain. Voices interlock. All strong-beat intervals consonant.
+
+**Chaz:** Consonance via `(subj - cs) % 7 in safe_set`. Interlock via single-pass merge in `_enforce_cs_interlock`. Total duration fixed by last-note adjustment. No shared mutable state — deterministic under same seed.
+
 ## 2026-03-15 — T6: Layer 5, templates, relaxation
 
 Implemented 3 functions in `src/subject_generator.py`: `verify_stretto_and_inversion` (Layer 5 — Check A inversion consonance + Check B stretto via `stretto_constraints.evaluate_offset`), `kopfmotiv_from_template` (random walk with safe intervals, span/direction/closing constraints), `apply_relaxation` (3-step protocol: coarsen rhythm, widen length, increase offset). Added 4 helpers: `_is_consonant_at_all_distances`, `_is_strong_beat_onset`, `_duration_to_slots`, `_degree_to_midi`. Added 8 new tests.

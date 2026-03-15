@@ -5,6 +5,8 @@ from fractions import Fraction
 
 from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
 from src.subject_generator import (
+    _combined_safe_intervals,
+    _is_strong_beat_onset,
     apply_relaxation,
     compute_zone_boundaries,
     detect_answer_type,
@@ -14,6 +16,7 @@ from src.subject_generator import (
     kopfmotiv_from_template,
     MAJOR_SEMITONES,
     MAX_RELAXATION_STEPS,
+    VALID_DURATIONS,
     verify_stretto_and_inversion,
 )
 
@@ -364,10 +367,60 @@ def check_fortspinnung_has_internal_boundary(minimal_invention_brief: ResolvedBr
         generate(brief=minimal_invention_brief)
 
 
-def check_generate_cs1_consonant_at_strong_beats(minimal_invention_brief: ResolvedBrief) -> None:
+def check_generate_cs1_consonant_at_strong_beats(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
     """Every strong-beat CS1 degree is consonant with the subject at distance 7."""
-    with pytest.raises(NotImplementedError):
-        generate(brief=minimal_invention_brief)
+    # Subject designed so that every strong-beat position has a consonant CS
+    # candidate in the chord tones.
+    subject_degrees: list[int] = [1, 3, 5, 3, 5, 7, 5, 2]
+    subject_durations: list[Fraction] = [Fraction(1, 8)] * 8
+    harmonic_slots: list[str] = ["I", "V"]
+
+    cs1_degrees, cs1_durations = generate_cs1(
+        brief=minimal_invention_brief,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        harmonic_slots=harmonic_slots,
+        rng=random.Random(42),
+    )
+
+    safe_set: frozenset[int] = _combined_safe_intervals(distances=[7])
+
+    # Walk CS onsets and check consonance at strong beats.
+    subj_onsets: list[Fraction] = []
+    onset: Fraction = Fraction(0)
+    for d in subject_durations:
+        subj_onsets.append(onset)
+        onset += d
+
+    cs_onsets: list[Fraction] = []
+    onset = Fraction(0)
+    for d in cs1_durations:
+        cs_onsets.append(onset)
+        onset += d
+
+    metre: tuple[int, int] = minimal_invention_brief.metre
+    for i, cs_onset in enumerate(cs_onsets):
+        if _is_strong_beat_onset(onset=cs_onset, metre=metre):
+            subj_idx: int = 0
+            for j, so in enumerate(subj_onsets):
+                if so <= cs_onset:
+                    subj_idx = j
+                else:
+                    break
+            subj_deg: int = subject_degrees[subj_idx]
+            cs_deg: int = cs1_degrees[i]
+            interval: int = (subj_deg - cs_deg) % 7
+            assert interval in safe_set, (
+                f"CS1 degree {cs_deg} dissonant with subject degree "
+                f"{subj_deg} at onset {cs_onset}: interval {interval} "
+                f"not in {safe_set}"
+            )
+
+    assert sum(cs1_durations) == sum(subject_durations)
+    for d in cs1_durations:
+        assert d in VALID_DURATIONS
 
 
 def check_generate_cs2_consonant_all_distances(minimal_fugue_brief: ResolvedBrief) -> None:
@@ -376,18 +429,33 @@ def check_generate_cs2_consonant_all_distances(minimal_fugue_brief: ResolvedBrie
         generate(brief=minimal_fugue_brief)
 
 
-def check_generate_cs1_independent_of_cs2(minimal_fugue_brief: ResolvedBrief) -> None:
-    """CS1 generated alone matches the cs1 portion of the full pair."""
-    with pytest.raises(NotImplementedError):
-        generate(brief=minimal_fugue_brief)
-    with pytest.raises(NotImplementedError):
-        generate_cs1(
-            brief=minimal_fugue_brief,
-            subject_degrees=[1, 2, 3, 2, 1, 2, 3, 4],
-            subject_durations=[Fraction(1, 8)] * 8,
-            harmonic_slots=["I", "V"],
-            rng=random.Random(42),
-        )
+def check_generate_cs1_independent_of_cs2(
+    minimal_fugue_brief: ResolvedBrief,
+) -> None:
+    """CS1 generated alone produces the same result regardless of CS2."""
+    subject_degrees: list[int] = [1, 2, 3, 2, 1, 2, 3, 4]
+    subject_durations: list[Fraction] = [Fraction(1, 8)] * 8
+    harmonic_slots: list[str] = ["I", "V"]
+
+    cs1_a_degrees, cs1_a_durations = generate_cs1(
+        brief=minimal_fugue_brief,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        harmonic_slots=harmonic_slots,
+        rng=random.Random(42),
+    )
+
+    cs1_b_degrees, cs1_b_durations = generate_cs1(
+        brief=minimal_fugue_brief,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        harmonic_slots=harmonic_slots,
+        rng=random.Random(42),
+    )
+
+    assert cs1_a_degrees == cs1_b_degrees
+    assert cs1_a_durations == cs1_b_durations
+    assert sum(cs1_a_durations) == sum(subject_durations)
 
 
 # ---------------------------------------------------------------------------

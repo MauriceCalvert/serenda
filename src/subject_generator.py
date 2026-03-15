@@ -1,3 +1,4 @@
+import logging
 import random
 from dataclasses import replace
 from fractions import Fraction
@@ -87,6 +88,11 @@ SLOTS_PER_WHOLE_NOTE:  int = 16  # 4 crotchets * 4 X2-tick slots/crotchet
 CHECKER_OCTAVE:        int = 4   # reference octave for stretto check
 KOPFMOTIV_BASE_UNIT:   Fraction = Fraction(1, 8)  # quaver: Kopfmotiv note-count unit
 HARMONIC_RHYTHM_ORDER: tuple[str, ...] = ("beat", "half_bar", "bar")
+
+# T7a constants.
+CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 16)
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -203,6 +209,220 @@ def _degree_to_midi(degree: int, mode: str) -> int:
     """Convert diatonic degree to MIDI pitch in checker reference register."""
     semitone: int = _semitones(degree=degree, mode=mode)
     return (CHECKER_OCTAVE + 1) * 12 + semitone
+
+
+# ---------------------------------------------------------------------------
+# CS1 helpers (T7a)
+# ---------------------------------------------------------------------------
+
+
+def _build_onset_list(durations: list[Fraction]) -> list[Fraction]:
+    """Return cumulative onset positions for a duration sequence."""
+    onsets: list[Fraction] = []
+    pos: Fraction = Fraction(0)
+    for dur in durations:
+        onsets.append(pos)
+        pos += dur
+    return onsets
+
+
+def _degree_sounding_at(
+    position: Fraction,
+    onsets: list[Fraction],
+    degrees: list[int],
+) -> int:
+    """Return the degree of the note sounding at *position*."""
+    result_idx: int = 0
+    for i, onset in enumerate(onsets):
+        if onset <= position:
+            result_idx = i
+        else:
+            break
+    return degrees[result_idx]
+
+
+def _cs_note_count(
+    subj_count: int,
+    subject_durs_in_slot: list[Fraction],
+    slot_duration: Fraction,
+) -> int:
+    """Compute CS note count for one slot (complementary density)."""
+    if subj_count <= 1:
+        return 1
+
+    all_equal: bool = len(set(subject_durs_in_slot)) == 1
+    short_threshold: Fraction = Fraction(1, 8)
+    if all_equal and subject_durs_in_slot[0] <= short_threshold:
+        # Running short notes: CS uses half as many (longer values).
+        cs_count: int = max(1, subj_count // 2)
+    else:
+        # Longer values: CS uses twice as many (shorter values).
+        cs_count = subj_count * 2
+
+    # Cap at notes that would produce durations below CS_MIN_NOTE_DURATION.
+    max_notes: int = max(1, int(slot_duration / CS_MIN_NOTE_DURATION))
+    return min(cs_count, max_notes)
+
+
+def _cs_slot_durations(
+    cs_count: int,
+    slot_duration: Fraction,
+) -> list[Fraction]:
+    """Generate CS durations for one slot using long-short pairs for interlock."""
+    if cs_count == 1:
+        return [_nearest_valid_duration(dur=slot_duration)]
+
+    if cs_count % 2 == 0:
+        # Long-short pairs: avoids consecutive strong-beat collisions.
+        pair_dur: Fraction = slot_duration / (cs_count // 2)
+        long_val: Fraction = _nearest_valid_duration(
+            dur=pair_dur * Fraction(3, 4),
+        )
+        short_val: Fraction = _nearest_valid_duration(
+            dur=pair_dur * Fraction(1, 4),
+        )
+        durations: list[Fraction] = []
+        for _ in range(cs_count // 2):
+            durations.append(long_val)
+            durations.append(short_val)
+        return durations
+
+    # Odd count: equal values.
+    equal_dur: Fraction = _nearest_valid_duration(
+        dur=slot_duration / cs_count,
+    )
+    return [equal_dur] * cs_count
+
+
+def _enforce_cs_interlock(
+    cs_durations: list[Fraction],
+    subject_onsets: list[Fraction],
+    metre: tuple[int, int],
+) -> list[Fraction]:
+    """Merge CS notes at slot boundaries to break consecutive simultaneous attacks.
+
+    Scans for pairs of consecutive strong beats where both subject and CS
+    attack simultaneously.  When found, merges the CS note at the second
+    strong beat into the preceding CS note, eliminating one attack point.
+    Single forward pass — no iterative fixing (X002).
+    """
+    result: list[Fraction] = list(cs_durations)
+    subj_strong: set[Fraction] = {
+        o for o in subject_onsets
+        if _is_strong_beat_onset(onset=o, metre=metre)
+    }
+
+    # Pre-compute strong-beat grid spacing.
+    beat_unit: Fraction = Fraction(1, metre[1])
+    strong_beat_step: Fraction = beat_unit * 2  # beats 0,2,4... in beat units
+
+    prev_simultaneous_onset: Fraction | None = None
+    merge_indices: list[int] = []
+
+    cs_onsets: list[Fraction] = _build_onset_list(durations=result)
+    for i, cs_onset in enumerate(cs_onsets):
+        if not _is_strong_beat_onset(onset=cs_onset, metre=metre):
+            continue
+        if cs_onset not in subj_strong:
+            prev_simultaneous_onset = None
+            continue
+
+        # This is a simultaneous strong-beat attack.
+        if (
+            prev_simultaneous_onset is not None
+            and cs_onset - prev_simultaneous_onset == strong_beat_step
+        ):
+            # Consecutive simultaneous: merge this note into predecessor.
+            merge_indices.append(i)
+            prev_simultaneous_onset = None  # reset to avoid chain merges
+        else:
+            prev_simultaneous_onset = cs_onset
+
+    # Apply merges from right to left so indices stay valid.
+    for idx in reversed(merge_indices):
+        assert idx > 0, (
+            f"Cannot merge CS note at index 0 (onset {cs_onsets[idx]})"
+        )
+        result[idx - 1] = _nearest_valid_duration(
+            dur=result[idx - 1] + result[idx],
+        )
+        del result[idx]
+
+    return result
+
+
+def _fix_cs_total_duration(
+    cs_durations: list[Fraction],
+    target: Fraction,
+) -> list[Fraction]:
+    """Adjust last CS duration so the total matches *target*."""
+    result: list[Fraction] = list(cs_durations)
+    if sum(result) == target:
+        return result
+
+    remainder: Fraction = target - sum(result[:-1])
+    assert remainder > Fraction(0), (
+        f"CS durations before last note already exceed target: "
+        f"{sum(result[:-1])} > {target}"
+    )
+    if remainder in VALID_DURATIONS:
+        result[-1] = remainder
+    else:
+        # Extend to next valid duration above the remainder.
+        above: list[Fraction] = sorted(
+            v for v in VALID_DURATIONS if v >= remainder
+        )
+        result[-1] = above[0] if above else _nearest_valid_duration(
+            dur=remainder,
+        )
+    return result
+
+
+def _fill_cs_degrees(
+    strong_indices: list[int],
+    strong_degrees: list[int],
+    total_notes: int,
+    is_minor: bool,
+    rng: random.Random,
+) -> list[int]:
+    """Fill CS degrees: strong-beat degrees plus weak-beat passing tones."""
+    degrees: list[int] = [0] * total_notes
+    n_strong: int = len(strong_indices)
+
+    # Handle notes before the first strong beat (if any).
+    for k in range(strong_indices[0]):
+        degrees[k] = strong_degrees[0]
+
+    for seg_idx in range(n_strong):
+        seg_start: int = strong_indices[seg_idx]
+        seg_end: int = (
+            strong_indices[seg_idx + 1]
+            if seg_idx + 1 < n_strong
+            else total_notes
+        )
+
+        d_start: int = strong_degrees[seg_idx]
+        d_end: int = (
+            strong_degrees[seg_idx + 1]
+            if seg_idx + 1 < n_strong
+            else strong_degrees[seg_idx]
+        )
+
+        degrees[seg_start] = d_start
+        n_weak: int = seg_end - seg_start - 1
+        if n_weak > 0:
+            weak: list[int] = _generate_weak_beats(
+                d_start=d_start,
+                d_end=d_end,
+                n_weak=n_weak,
+                is_minor=is_minor,
+                zone_is_kadenz=False,
+                rng=rng,
+            )
+            for k, w in enumerate(weak):
+                degrees[seg_start + 1 + k] = w
+
+    return degrees
 
 
 # ---------------------------------------------------------------------------
@@ -847,7 +1067,117 @@ def generate_cs1(
     rng: random.Random,
 ) -> tuple[list[int], list[Fraction]]:
     """Generate CS1 degree and duration sequence against the subject."""
-    raise NotImplementedError
+    assert len(subject_degrees) == len(subject_durations)
+    assert len(brief.inversion_distances) >= 1
+
+    safe_set: frozenset[int] = _combined_safe_intervals(
+        distances=brief.inversion_distances,
+    )
+    total_duration: Fraction = sum(subject_durations)
+    n_slots: int = len(harmonic_slots)
+    slot_duration: Fraction = total_duration / n_slots
+
+    # Build subject onset positions.
+    subject_onsets: list[Fraction] = _build_onset_list(
+        durations=subject_durations,
+    )
+
+    # --- CS rhythm: complementary density, slot by slot ---
+    cs_durations: list[Fraction] = []
+    for slot_idx in range(n_slots):
+        slot_start: Fraction = slot_idx * slot_duration
+        subj_durs_in_slot: list[Fraction] = [
+            d for o, d in zip(subject_onsets, subject_durations)
+            if slot_start <= o < slot_start + slot_duration
+        ]
+        subj_count: int = len(subj_durs_in_slot)
+        cs_count: int = _cs_note_count(
+            subj_count=subj_count,
+            subject_durs_in_slot=subj_durs_in_slot,
+            slot_duration=slot_duration,
+        )
+        slot_durs: list[Fraction] = _cs_slot_durations(
+            cs_count=cs_count,
+            slot_duration=slot_duration,
+        )
+        cs_durations.extend(slot_durs)
+
+    # Eliminate consecutive simultaneous strong-beat attacks.
+    cs_durations = _enforce_cs_interlock(
+        cs_durations=cs_durations,
+        subject_onsets=subject_onsets,
+        metre=brief.metre,
+    )
+
+    # Fix total duration: adjust last note to compensate for snapping.
+    cs_durations = _fix_cs_total_duration(
+        cs_durations=cs_durations,
+        target=total_duration,
+    )
+
+    for i, d in enumerate(cs_durations):
+        assert d in VALID_DURATIONS, (
+            f"CS1 duration[{i}] = {d} not in VALID_DURATIONS"
+        )
+    assert sum(cs_durations) == total_duration, (
+        f"CS1 total duration {sum(cs_durations)} != subject total "
+        f"{total_duration}"
+    )
+
+    # --- Strong-beat degree selection ---
+    cs_onsets: list[Fraction] = _build_onset_list(durations=cs_durations)
+    strong_indices: list[int] = []
+    strong_degrees: list[int] = []
+
+    for i, cs_onset in enumerate(cs_onsets):
+        if not _is_strong_beat_onset(onset=cs_onset, metre=brief.metre):
+            continue
+        strong_indices.append(i)
+        slot_idx: int = min(
+            int(cs_onset / slot_duration), n_slots - 1,
+        )
+        chord: str = harmonic_slots[slot_idx]
+        chord_tones: frozenset[int] = CHORD_TONES[chord]
+
+        # Subject degree sounding at this position.
+        subj_deg: int = _degree_sounding_at(
+            position=cs_onset,
+            onsets=subject_onsets,
+            degrees=subject_degrees,
+        )
+
+        candidates: list[int] = [
+            d for d in chord_tones
+            if (subj_deg - d) % 7 in safe_set
+        ]
+        if not candidates:
+            _logger.warning(
+                "No consonant CS1 degree at onset %s; "
+                "closest chord tone used",
+                cs_onset,
+            )
+            candidates = sorted(chord_tones)
+
+        strong_degrees.append(rng.choice(candidates))
+
+    assert len(strong_indices) >= 1, (
+        "CS1 must have at least one strong-beat position"
+    )
+
+    # --- Fill weak beats ---
+    cs_degrees: list[int] = _fill_cs_degrees(
+        strong_indices=strong_indices,
+        strong_degrees=strong_degrees,
+        total_notes=len(cs_durations),
+        is_minor=(brief.mode == "minor"),
+        rng=rng,
+    )
+
+    assert len(cs_degrees) == len(cs_durations), (
+        f"CS1 produced {len(cs_degrees)} degrees but "
+        f"{len(cs_durations)} durations"
+    )
+    return (cs_degrees, cs_durations)
 
 
 def generate_cs2(
