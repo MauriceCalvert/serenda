@@ -1,39 +1,39 @@
-## Result: T7b — generate_cs2
+## Result: T7c — generate_codetta
 
 ### Code Changes
 
-1. **`src/subject_generator.py`** — Replaced `generate_cs2` stub with full implementation:
-   - Derives three distances: d1, d2, d3=d2-d1 from `brief.inversion_distances`.
-   - Computes two safe-interval sets: `safe_subj_cs2` (at d2) and `safe_cs1_cs2` (at d3).
-   - CS2 rhythm complementary to CS1 (not subject), so all three voices differ.
-   - Interlock enforced against both subject and CS1 onsets via `_enforce_cs_interlock`.
-   - Strong-beat degrees filtered by both `(subj - c) % 7 in safe_subj_cs2` AND `(cs1 - c) % 7 in safe_cs1_cs2`.
-   - Fallback: `_least_faulty_chord_tones` picks chord tones with fewest distance violations.
-   - Added `_least_faulty_chord_tones` helper.
-   - Fixed `_enforce_cs_interlock` to use swap-then-merge strategy with `_split_to_valid` to preserve total duration.
-   - Precondition changed from `len(subject_degrees) == len(cs1_degrees)` (incorrect — CS1 has complementary density) to `len(cs1_degrees) == len(cs1_durations)` + total duration equality check.
+1. **`src/subject_generator.py`** — Replaced `generate_codetta` stub:
+   - Added constants `CODETTA_SHORT_THRESHOLD` (4) and `CODETTA_MAX_BARS` (2).
+   - `codetta="none"` → returns `None`.
+   - `codetta="optional"` → returns `None` if kadenz degree is a chord tone of the answer's opening harmony, otherwise generates.
+   - `codetta="required"` → always generates.
+   - Stepwise walk from kadenz to answer degree using `_degree_distance` for direction and `_wrap_degree` for each step.
+   - Duration: 1 bar if <= 4 notes, 2 bars otherwise. Equal-value, snapped to `VALID_DURATIONS`.
+   - Assertion: every consecutive pair has `abs(_degree_distance) <= 1`.
 
-2. **`tests/subject_generator_test.py`** — Replaced `check_generate_cs2_consonant_all_distances` stub:
-   - Generates CS1 then CS2 against a known subject.
-   - Verifies at every strong-beat CS2 onset that subject-cs2 (d2=11) OR cs1-cs2 (d3=2) interval is consonant.
-   - Checks total duration and duration validity.
+2. **`tests/subject_generator_test.py`** — Added 4 codetta tests:
+   - `check_codetta_required_stepwise`: all steps <= 1, starts at kadenz, ends at answer.
+   - `check_codetta_none_returns_none`: returns `None` with codetta="none".
+   - `check_codetta_optional_already_prepared`: returns `None` when kadenz degree is chord tone.
+   - `check_codetta_optional_generates_when_needed`: generates when kadenz degree is NOT chord tone.
 
 ### Bob's Assessment
 
-Three voices on the downbeat unison, then each diverges: subject in running quavers, CS1 sustained, CS2 in mixed short-long. Rhythmic independence is clear. All strong-beat pairwise intervals consonant at their respective inversion distances. No consecutive simultaneous attacks in any voice pair. For [9,11], the twelfth (d2=11) is more restrictive than the ninth (d3=2); the code handles this correctly without special-casing.
+Codetta 2→5 walks [2, 3, 4, 5] in equal crotchets — pure scalar ascent, no motivic content. Every step is exactly 1 diatonic degree. Final degree matches answer opening. When the kadenz degree already prepares the answer (chord tone match), the codetta is correctly suppressed.
 
 ### Chaz's Diagnosis
 
-- Three-distance derivation: `d3 = d2 - d1` at line 1224. No additional field needed.
-- Consonance check: two-filter at lines 1278-1297; `_least_faulty_chord_tones` fallback at line 1303.
-- Interlock fix: `_enforce_cs_interlock` (lines 297-360) now uses swap-first strategy with `_split_to_valid` fallback to preserve exact total duration.
-- Precondition fix: replaced incorrect `len(subject_degrees) == len(cs1_degrees)` with `len(cs1_degrees) == len(cs1_durations)` + sum equality.
+- Stepwise walk: `_wrap_degree(current + direction)` at line 1136. Direction from `_degree_distance`.
+- Optional suppression: `CHORD_TONES[answer_chord]` membership check at line 1121.
+- Duration: `_bar_length * codetta_bars / note_count`, snapped. Last-note fix for total.
+- No shared state with subject or CS sequences.
 
 ### Acceptance Criteria
 
 | Criterion | Status |
 |---|---|
-| `check_generate_cs2_consonant_all_distances` passes | PASS |
-| Every strong-beat triplet satisfies all three distance checks | PASS |
-| `sum(cs2_durations) == sum(subject_durations)` | PASS |
-| No existing tests regress | PASS (38/38) |
+| All codetta tests pass | PASS (5/5) |
+| Every step `abs(_degree_distance) <= 1` | PASS |
+| `None` returned when not needed | PASS |
+| All durations in `VALID_DURATIONS` | PASS |
+| No existing tests regress | PASS (42/42) |

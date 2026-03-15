@@ -6,11 +6,13 @@ from fractions import Fraction
 from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
 from src.subject_generator import (
     _combined_safe_intervals,
+    _degree_distance,
     _is_strong_beat_onset,
     apply_relaxation,
     compute_zone_boundaries,
     detect_answer_type,
     generate,
+    generate_codetta,
     generate_cs1,
     generate_cs2,
     KOPFMOTIV_SPAN_FUGUE,
@@ -502,7 +504,7 @@ def check_generate_cs2_consonant_all_distances(
         # Check CS1 vs CS2 at d3=2.
         iv_cs1_cs2: int = (cs1_deg - cs2_deg) % 7
 
-        assert iv_subj_cs2 in safe_subj_cs2 or iv_cs1_cs2 in safe_cs1_cs2, (
+        assert iv_subj_cs2 in safe_subj_cs2 and iv_cs1_cs2 in safe_cs1_cs2, (
             f"CS2 degree {cs2_deg} fails all distance checks at onset "
             f"{cs2_onset}: subj={subj_deg} iv={iv_subj_cs2}, "
             f"cs1={cs1_deg} iv={iv_cs1_cs2}"
@@ -577,6 +579,81 @@ def check_compute_zone_boundaries_no_codetta(minimal_invention_brief: ResolvedBr
     zones = compute_zone_boundaries(brief=minimal_invention_brief, length_bars=2)
     assert zones.codetta_end is None
     assert zones.kadenz_end == 2  # 2 slots total with bar harmonic rhythm
+
+
+# ---------------------------------------------------------------------------
+# generate_codetta — T7c
+# ---------------------------------------------------------------------------
+
+def check_codetta_required_stepwise(minimal_invention_brief: ResolvedBrief) -> None:
+    """With codetta=required, all consecutive degrees are stepwise."""
+    from dataclasses import replace as _replace
+    brief: ResolvedBrief = _replace(minimal_invention_brief, codetta="required")
+    result = generate_codetta(
+        brief=brief,
+        kadenz_last_degree=2,
+        answer_opening_degree=5,
+        rng=random.Random(42),
+    )
+    assert result is not None
+    degrees, durations = result
+    assert len(degrees) >= 2
+    for i in range(len(degrees) - 1):
+        assert abs(_degree_distance(degrees[i], degrees[i + 1])) <= 1, (
+            f"Codetta step {i}->{i + 1}: {degrees[i]}->{degrees[i + 1]} "
+            f"exceeds step limit"
+        )
+    for d in durations:
+        assert d in VALID_DURATIONS
+    assert degrees[0] == 2
+    assert degrees[-1] == 5
+
+
+def check_codetta_none_returns_none(minimal_invention_brief: ResolvedBrief) -> None:
+    """With codetta=none, returns None."""
+    result = generate_codetta(
+        brief=minimal_invention_brief,
+        kadenz_last_degree=2,
+        answer_opening_degree=5,
+        rng=random.Random(42),
+    )
+    assert result is None
+
+
+def check_codetta_optional_already_prepared(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """With codetta=optional, returns None when kadenz degree is a chord tone."""
+    from dataclasses import replace as _replace
+    brief: ResolvedBrief = _replace(minimal_invention_brief, codetta="optional")
+    # kadenz_last=1 is a chord tone of I (answer opening 1).
+    result = generate_codetta(
+        brief=brief,
+        kadenz_last_degree=1,
+        answer_opening_degree=1,
+        rng=random.Random(42),
+    )
+    assert result is None
+
+
+def check_codetta_optional_generates_when_needed(
+    minimal_invention_brief: ResolvedBrief,
+) -> None:
+    """With codetta=optional, generates when kadenz degree is not a chord tone."""
+    from dataclasses import replace as _replace
+    brief: ResolvedBrief = _replace(minimal_invention_brief, codetta="optional")
+    # kadenz_last=2 is NOT a chord tone of I (tones: {1, 3, 5}).
+    result = generate_codetta(
+        brief=brief,
+        kadenz_last_degree=2,
+        answer_opening_degree=1,
+        rng=random.Random(42),
+    )
+    assert result is not None
+    degrees, durations = result
+    assert len(degrees) >= 2
+    for i in range(len(degrees) - 1):
+        assert abs(_degree_distance(degrees[i], degrees[i + 1])) <= 1
 
 
 # ---------------------------------------------------------------------------

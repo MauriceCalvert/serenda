@@ -1,5 +1,13 @@
 # Completed
 
+## 2026-03-15 — T7c: generate_codetta
+
+Implemented `generate_codetta` in `src/subject_generator.py`. Stepwise scalar walk from kadenz to answer opening degree, 1-2 bars of equal-value notes. Three codetta modes: required (always), none (never), optional (only when kadenz degree is not a chord tone of answer harmony). Added 4 tests. All 42 tests pass.
+
+**Bob:** Pure scalar ascent [2,3,4,5] in crotchets. Every step exactly 1 degree. Suppressed when unnecessary.
+
+**Chaz:** Walk via `_wrap_degree(current + direction)`. Optional check via `CHORD_TONES` membership. No shared state.
+
 ## 2026-03-15 — T7b: generate_cs2
 
 Implemented `generate_cs2` in `src/subject_generator.py`. Three-distance check (d1, d2, d2-d1) at strong beats against both subject and CS1. Added `_least_faulty_chord_tones` fallback and `_split_to_valid` for duration integrity. Fixed `_enforce_cs_interlock` to use swap-first strategy preserving total duration. All 38 tests pass.

@@ -92,6 +92,10 @@ HARMONIC_RHYTHM_ORDER: tuple[str, ...] = ("beat", "half_bar", "bar")
 # T7a constants.
 CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 16)
 
+# T7c constants.
+CODETTA_SHORT_THRESHOLD: int = 4   # notes; 1 bar if <= this, else 2 bars
+CODETTA_MAX_BARS: int = 2
+
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
@@ -1107,7 +1111,72 @@ def generate_codetta(
     rng: random.Random,
 ) -> tuple[list[int], list[Fraction]] | None:
     """Generate codetta degrees and durations, or None when not needed."""
-    raise NotImplementedError
+    # --- Decide whether to generate ---
+    if brief.codetta == "none":
+        return None
+
+    if brief.codetta == "optional":
+        # Generate only if kadenz_last_degree is NOT a chord tone of
+        # the answer's opening harmony.
+        answer_chord: str = (
+            "I" if answer_opening_degree == 1 and brief.mode == "major"
+            else "i" if answer_opening_degree == 1
+            else "V"
+        )
+        if kadenz_last_degree in CHORD_TONES[answer_chord]:
+            return None
+
+    assert brief.codetta in ("required", "optional"), (
+        f"Unknown codetta value: {brief.codetta!r}; "
+        f"expected required|optional|none"
+    )
+
+    # --- Degree sequence: stepwise walk ---
+    dist: int = _degree_distance(kadenz_last_degree, answer_opening_degree)
+    direction: int = 1 if dist > 0 else -1 if dist < 0 else 0
+
+    if direction == 0:
+        # Already at the target; minimal codetta = just the target.
+        degrees: list[int] = [answer_opening_degree]
+    else:
+        degrees = [kadenz_last_degree]
+        current: int = kadenz_last_degree
+        step_count: int = abs(dist)
+        for _ in range(step_count):
+            current = _wrap_degree(current + direction)
+            degrees.append(current)
+
+    # --- Duration ---
+    bl: Fraction = _bar_length(metre=brief.metre)
+    note_count: int = len(degrees)
+    codetta_bars: int = 1 if note_count <= CODETTA_SHORT_THRESHOLD else CODETTA_MAX_BARS
+    total_dur: Fraction = bl * codetta_bars
+    raw_dur: Fraction = total_dur / note_count
+    unit: Fraction = _nearest_valid_duration(dur=raw_dur)
+    durations: list[Fraction] = [unit] * note_count
+
+    # Fix total: adjust last note.
+    dur_total: Fraction = sum(durations)
+    if dur_total != total_dur:
+        remainder: Fraction = total_dur - sum(durations[:-1])
+        if remainder > Fraction(0) and remainder in VALID_DURATIONS:
+            durations[-1] = remainder
+        else:
+            durations[-1] = _nearest_valid_duration(dur=remainder)
+
+    # --- Assertions ---
+    for i in range(len(degrees) - 1):
+        assert abs(_degree_distance(degrees[i], degrees[i + 1])) <= 1, (
+            f"Codetta step {i}->{i + 1}: {degrees[i]}->{degrees[i + 1]} "
+            f"exceeds step limit"
+        )
+
+    for i, d in enumerate(durations):
+        assert d in VALID_DURATIONS, (
+            f"Codetta duration[{i}] = {d} not in VALID_DURATIONS"
+        )
+
+    return (degrees, durations)
 
 
 def generate_cs1(
