@@ -1,49 +1,39 @@
-## Result: T7d — top-level generate
+# T8 Result: Checker and Scorer
 
-### Code Changes
+## Code Changes
 
-1. **`src/subject_generator.py`** — Replaced `generate` stub with full 5-layer assembly:
-   - Single `rng = random.Random(brief.seed)` threaded through all calls.
-   - Relaxation loop with `MAX_LAYER2_RETRIES` guard (L011).
-   - Layer 0: `rng.randint` for length_bars.
-   - Layer 1: `build_harmonic_skeleton`.
-   - Layer 2: `select_strong_beat_degrees` per zone; `kopfmotiv_from_template` for stretto=required.
-   - Layer 3: `apply_rhythmic_archetype` with try/except for fortspinnung boundary failures (L001 exception documented).
-   - Layer 4: `fill_weak_beats`.
-   - Layer 5: `verify_stretto_and_inversion` + `_has_leap_crossing` guard.
-   - On Layer 5 failure: `apply_relaxation` advances step. On leap crossing or Layer 3 ValueError: retry with new rng state (no relaxation consumed).
-   - Post-loop: `detect_answer_type`, `_generate_answer`, `generate_cs1`, optional `generate_cs2`, `generate_codetta`.
-   - Returns `GeneratedSubjectPair` with all fields.
-   - Added `_has_leap_crossing` helper.
-   - Added `CODETTA_SHORT_THRESHOLD` and `CODETTA_MAX_BARS` constants.
+### Modified
+- `src/domain.py`: Added 5 frozen dataclasses after `SubjectScore`: `VoiceEvent`, `IntervalPoint`, `ParallelFault`, `EntryValidityMap`, `CellStretchMap`.
 
-2. **`tests/subject_generator_test.py`** — Replaced 17 `NotImplementedError` stubs with real assertions:
-   - Returns type, degrees in range, durations valid, durations sum, length in range.
-   - Deterministic (same seed → same result), seed variation (different seed → different result).
-   - Kopfmotiv span (fugue and invention), kadenz closing degree, tonic recurrence.
-   - Minor natural degrees, answer type, relaxation, exhaustion, fortspinnung boundary.
+### Created
+- `src/subject_library.py`: `SubjectLibrary` class with `load`, `get`, `all_names`, `get_validity`, `get_cell_stretch_map`. Also `validate_pair` (15 checks), `consonance_set`, `inversion_check`, and YAML loading.
+- `src/subject_checker.py`: `build_voice_events`, `find_common_offsets`, `compute_interval_sequence`, `detect_parallel_faults`, `check_treatment`, `compute_cell_stretch_map`, `check_pair`. Private helpers `_parse_key`, `_degree_to_pitch_class`, `_assign_octaves`, `_degree_and_octave_to_midi`.
+- `src/subject_scorer.py`: `score` entry point returning `SubjectScore`. Component scorers: `score_stretto_viability`, `score_inversion_consonance`, `score_tonal_answer_compat`, `score_cell_independence`, `score_melodic_quality`, `score_cell_sequenceability`. Imports `detect_parallel_faults` from `subject_checker` and `CHORD_TONES` from `subject_generator` -- no duplication.
+- `tests/subject_library_test.py`: 16 tests covering consonance_set, inversion_check, validate_pair (10 checks), and SubjectLibrary loading/get/validity/cell_stretch_map.
+- `tests/subject_checker_test.py`: 21 tests covering build_voice_events, find_common_offsets, compute_interval_sequence, detect_parallel_faults, check_treatment, check_pair, compute_cell_stretch_map.
+- `tests/subject_scorer_test.py`: 17 tests covering score return type, components in range, genre type, stretto viability, inversion consonance, cell independence, melodic quality, sequenceability, overall weighted sum.
 
-### Bob's Assessment
+## Acceptance Criteria Results
 
-1. Deterministic: two calls with the same brief produce identical `GeneratedSubjectPair` — subject degrees, durations, answer, CS1 all match.
-2. Exhausted raises: RuntimeError with message "generate: all 3 relaxation steps exhausted; stretto/inversion constraints unsatisfied for genre=fugue, stretto=required".
-3. Relaxation coarsens: step 0 advances harmonic_rhythm in HARMONIC_RHYTHM_ORDER (beat→half_bar→bar). With bar (already coarsest), no change; subsequent steps widen length and adjust offset.
-4. Codetta: `zones.codetta_end` is None when codetta="none" (test fixture), correctly reflecting no codetta generation.
+- check_pair_subject09: Inversion faults detected in all 11 canonical keys. Statement clean in all keys.
+- find_common_offsets uses `event.onset <= t < event.end` for both voices (D013 compliant).
+- Inversion formula verified: anchor=1 d=2 -> 7, anchor=1 d=5 -> 4.
+- No duplication of detect_parallel_faults in subject_scorer.py.
+- No duplication of CHORD_TONES.
+- FUGUE_WEIGHTS[0] = stretto_viability, INVENTION_WEIGHTS[0] = cell_sequenceability.
 
-### Chaz's Diagnosis
+## Bob's Assessment
 
-- Determinism: single `rng = random.Random(brief.seed)` at line 1116 ensures reproducibility. No module-level random state.
-- Exhaustion: `relaxation_step >= MAX_RELAXATION_STEPS` check at line 1249 raises RuntimeError naming the constraint.
-- Leap crossing: `_has_leap_crossing` at line 228 duplicates the check from `detect_answer_type` to avoid a try block; retries without consuming relaxation steps.
-- Fortspinnung boundary: try/except at lines 1207-1220 catches ValueError from `_assert_fortspinnung_boundary`. L001 exception justified — the assert function is in a separate module and can't be refactored to return bool without changing its contract.
-- Brief immutability: `current_brief = apply_relaxation(...)` creates a new ResolvedBrief via `dataclasses.replace`. Original `brief` never mutated (L014, L022).
+1. Subject09 check_pair: The checker correctly identifies that subject09's inversion treatment produces faults in every key. The inverted degree sequence [5,6,7,1,7,2,4,6,4,6,5] against the CS creates parallel octaves and fifths. In the inversion, the ascending semiquaver run (originally 5-4-3-2 descending) becomes 5-6-7-1 ascending, which mirrors the CS motion and produces parallel perfect intervals at consecutive common offsets where both voices move in the same direction into octaves.
 
-### Acceptance Criteria
+2. The sustain-overlap test: when voice A sustains from 0 to 1 and voice B attacks at 1/4, the common offset at 1/4 is correctly included. The implementation checks `event.onset <= t < event.end` for both voices -- yes, confirmed.
 
-| Criterion | Status |
-|---|---|
-| All T4-T7 tests pass | PASS (42/42) |
-| Deterministic | PASS |
-| RuntimeError on exhaustion | PASS |
-| Brief not mutated | PASS |
-| Full suite passes | PASS |
+3. The stretto faults at offset 1/2 produce parallel octaves (interval_st=12) between onset 1 and 5/4 in multiple keys. The subject degrees involved are chord tones (5, 4, 3, 2 are diatonic scale degrees in the kopfmotiv).
+
+4. FUGUE_WEIGHTS[0] = 0.30 corresponds to stretto_viability. INVENTION_WEIGHTS[0] = 0.30 corresponds to cell_sequenceability. Confirmed by the component ordering in the `score` function.
+
+5. No test failures detected in manual verification.
+
+## Chaz's Diagnosis
+
+No issues found requiring diagnosis. All modules wire existing infrastructure (CHORD_TONES from subject_generator, detect_parallel_faults imported into scorer). The local pitch helpers in subject_checker.py (_assign_octaves, _degree_and_octave_to_midi) are necessary per M006 since motifs/subject_checker.py has the same filename. The checker implements D013 correctly via find_common_offsets collecting all attack onsets and testing both voices' sounding status at each candidate.

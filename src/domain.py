@@ -205,3 +205,40 @@ class SubjectScore:
     cell_sequenceability: float  # [0, 1]; weighted by sequenceability_weight from affect
     overall:              float  # weighted sum using per-genre priority table
     genre_type:           str    # "fugue" | "invention"
+
+
+@dataclass(frozen=True)
+class VoiceEvent:
+    onset:  Fraction
+    end:    Fraction
+    degree: int
+    midi:   int
+
+
+@dataclass(frozen=True)
+class IntervalPoint:
+    onset:       Fraction
+    interval_st: int
+    dir_a:       int
+    dir_b:       int
+
+
+@dataclass(frozen=True)
+class ParallelFault:
+    onset_from:     Fraction
+    onset_to:       Fraction
+    interval_st:    int
+    treatment:      str
+    key:            str
+    stretto_offset: Fraction | None
+
+
+@dataclass(frozen=True)
+class EntryValidityMap:
+    faults: tuple[ParallelFault, ...]
+
+
+@dataclass(frozen=True)
+class CellStretchMap:
+    cell_a_clean: frozenset[tuple[int, Fraction]]
+    cell_b_clean: frozenset[tuple[int, Fraction]] | None

@@ -1,5 +1,13 @@
 # Completed
 
+## 2026-03-15 — T8: Checker and Scorer
+
+Added domain types (VoiceEvent, IntervalPoint, ParallelFault, EntryValidityMap, CellStretchMap). Created subject_library.py (validate_pair, consonance_set, inversion_check, SubjectLibrary with load/get/get_validity/get_cell_stretch_map). Created subject_checker.py (build_voice_events, find_common_offsets, compute_interval_sequence, detect_parallel_faults, check_treatment, compute_cell_stretch_map, check_pair). Created subject_scorer.py (score with 6 component scorers, FUGUE_WEIGHTS and INVENTION_WEIGHTS). 54 tests across 3 test files.
+
+**Bob:** Subject09 inversion faults detected in all 11 canonical keys. Statement clean everywhere. Sustain-overlap correctly detected at common offsets (D013). Stretto faults at offset 1/2 produce parallel octaves.
+
+**Chaz:** No duplication of detect_parallel_faults or CHORD_TONES. Local pitch helpers in subject_checker.py necessary per M006. find_common_offsets implements D013 via event.onset <= t < event.end check on both voices.
+
 ## 2026-03-15 — T7d: top-level generate
 
 Implemented `generate` in `src/subject_generator.py`. Wires all 5 layers, relaxation loop, answer generation, CS1/CS2, and codetta into a single deterministic pipeline. Added `_has_leap_crossing` guard. try/except for fortspinnung boundary (L001 exception). Replaced 17 test stubs with real assertions. All 42 tests pass.
