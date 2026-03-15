@@ -1,0 +1,17 @@
+# Doubling preferences and ornament limits.
+# Sources: traditional — see metadata.yaml
+
+doubling:
+  priority:
+    - root
+    - fifth
+    - third
+  never_double:
+    - leading_tone
+    - chromatically_altered
+    - seventh
+    - any_tendency_tone
+
+ornaments:
+  max_per_phrase: 2
+  min_duration: "1/4"

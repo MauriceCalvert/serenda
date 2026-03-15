@@ -1,0 +1,334 @@
+# Spec: entry_planner.py
+
+**Responsibility:** Plan the entry sequence — bars, voice assignments,
+treatments, register targets.
+
+**File:** `entry_planner.py`
+**Data:** `data/treatments/treatments.yaml` (for valid treatment names)
+
+---
+
+## Functions
+
+### `plan_entries(key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], arc: DramaturgicArc, pair: SubjectPair, voice_count: int, genre: str, scoring: Scoring, entry_voice_order: list[int] | None = None) -> list[EntrySpec]`
+
+Returns a list of EntrySpecs covering the exposition, development, and
+peroration.
+
+**Exposition:** One entry per voice. Entry `i` is assigned to
+`entry_voice_order[i]`. If `entry_voice_order` is None, defaults to
+`[0, 1, ..., voice_count-1]` (ascending). `entry_voice_order` must be
+a permutation of `range(voice_count)`; raises `ValueError` otherwise.
+First entry at bar 1. Successive entries separated by
+`ceil(subject_bars)` bars where
+`subject_bars = sum(pair.subject_durations) / pair.bar_length`.
+All exposition entries use treatment `"statement"`.
+
+Note: for 3–5 voice fugues the opening voice is musically significant
+(bass-first = learned/solemn; soprano-first = bright/dance-like).
+The caller should derive `entry_voice_order` from the affect or pass
+None to accept the default.
+
+**Development:** One entry placed 1 bar after each intermediate cadence
+resolution. Treatment chosen by `treatment_for("development", tension,
+voice_count, pair)`. Lead voice alternates: even-indexed development
+entries use voice 0; odd-indexed use voice 1 (cycling for N voices).
+When the chosen treatment is `"stretto"`, set `spec.delay` to the
+best viable offset: `max(pair.stretto_offsets, key=lambda t: t[1])[0]`.
+For all other treatments, set `spec.delay = None`. (This invariant is
+stated in domain.md: delay is None iff treatment != "stretto".)
+
+**Peroration:** One entry placed `ceil(subject_bars)` bars before the
+final cadence's pre-dominant bar. The pre-dominant bar is
+`resolution_bar - 1` for a cadence with bars = 2, or `resolution_bar`
+for a cadence with bars = 1. Treatment chosen by
+`treatment_for("peroration", tension, voice_count, pair)`.
+Same `delay` assignment rule as development.
+Peroration lead voice: the alternation continues from development.
+Treat the peroration entry as index `len(development_entries)` in the
+combined development+peroration sequence: even index -> voice 0;
+odd index -> voice 1.
+
+**entry_bars:** For every EntrySpec constructed, set
+`entry_bars = ceil(sum(pair.subject_durations) / pair.bar_length)`.
+This value is constant for all entries in a plan (it depends only on
+the pair, not on bar position or treatment) and is used by `note_writer`
+to compute section extents without receiving `pair`.
+
+**Register — active voices only:** For the lead voice and each CS voice
+active in this entry (the one CS voice assigned by the pairing logic),
+derive an initial `register` from `arc_planner.register_target`. Silent
+voices (present in the piece but not participating in this entry) are
+**not** included in `spec.register`. The register dict's keys are exactly
+`{lead_voice} | {active_cs_voice}` — matching the domain.md invariant
+on `EntrySpec.register`.
+
+**Octave assignment:** After the register dict is finalised, compute
+`spec.octaves` for each active voice using `assign_octaves`.
+
+- For statement, imitation, augmentation, diminution, fragmentation,
+  dialogue_invert: `spec.octaves[lead_voice] = assign_octaves(pair.subject_degrees, local_key, spec.register[lead_voice])`.
+  `spec.octaves[cs_voice] = assign_octaves(pair.cs_degrees, local_key, spec.register[cs_voice])`.
+
+- For stretto: `spec.octaves[lead_voice]` as above. For the CS voice:
+  `spec.octaves[cs_voice] = assign_octaves(pair.subject_degrees, local_key, spec.register[cs_voice])`
+  (the stretto imitating voice plays the subject, so octaves are assigned
+  over the subject degree sequence in the CS register).
+
+- For inversion: compute the inverted degree sequence first:
+  `anchor_degree = pair.subject_degrees[0]`;
+  `inv_degrees = [((2 * anchor_degree - d - 1) % 7) + 1 for d in pair.subject_degrees]`.
+  Assign `forward_octaves = assign_octaves(pair.subject_degrees, local_key, spec.register[lead_voice])`.
+  `anchor_midi = degree_and_octave_to_midi(anchor_degree, forward_octaves[0], local_key, raise_lt)`.
+  For each inverted degree `inv_d` at index `i`, find octave `o` that minimises
+  `abs(degree_and_octave_to_midi(inv_d, o, local_key, raise_lt) - (2 * anchor_midi - degree_and_octave_to_midi(pair.subject_degrees[i], forward_octaves[i], local_key, raise_lt)))`.
+  `spec.octaves[lead_voice] = [o_0, o_1, ..., o_n]` (the inversion octaves).
+  `spec.octaves[cs_voice]` as per statement case.
+  The renderer's `apply_treatment` for inversion reads these stored octaves
+  directly; it does not recompute them.
+
+**Register separation check (S10):** After deriving registers for all
+active voices in this entry, assert that for every pair of voices
+(voice i, voice j) where voice i is higher-pitched than voice j by
+instrument assignment — i.e. `scoring.preferences[i]` ranks higher
+than `scoring.preferences[j]` — the minimum MIDI pitch of voice i's
+register exceeds the minimum MIDI pitch of voice j's register by at
+least 3 semitones. If not, raise `ValueError` naming the two voices
+and their computed register bounds. The arc_planner and scoring are
+responsible for producing non-overlapping registers; this check is a
+precondition enforcement, not a correction.
+
+Then call `register_fits`. If `register_fits` returns False, attempt the
+following adjustments in order before raising:
+1. Try the other orientation (CS above subject instead of subject above CS).
+2. Widen the register by ± 3 semitones (keeping within instrument sounding range).
+3. Try the adjacent octave (shift the register centre up or down one octave).
+
+If all three adjustments fail, raise `ValueError` naming the voice,
+the key, and the bar. This raise indicates an inconsistent plan — a
+subject that genuinely cannot be placed in any octave that fits the
+instrument and the arc register target. It is not a routine musical
+situation.
+
+**Register proximity check (S11):** After S10 passes, assert that for
+every pair of active voices (higher voice i, lower voice j), the gap
+between the floor of the higher register and the ceiling of the lower
+register does not exceed 16 semitones:
+`register[i][0] - register[j][1] <= 16`.
+If this is violated, compress the registers toward each other in equal
+steps of 1 semitone (raising `register[j][1]`, lowering `register[i][0]`)
+until the gap is <= 16, stopping before either register narrows below 7
+semitones or the S10 non-overlap invariant (>= 3 semitones between
+`register[i][0]` and `register[j][1]`) would be broken. If compression
+cannot satisfy both the 7-semitone minimum width and the 16-semitone
+proximity bound simultaneously, raise `ValueError` naming the two voices,
+their arc-derived registers, and the gap. A gap above 16 semitones places
+the voices more than a major tenth apart at their closest approach, which
+in a two-voice keyboard texture produces independent monodies rather than
+counterpoint.
+
+No entry may overlap with a cadence's bar range. If a development entry
+would land inside a cadence, it is shifted 1 bar earlier.
+
+### `treatment_for(section: str, tension: float, voice_count: int, pair: SubjectPair) -> str`
+
+Stretto is only returned if `pair.stretto_offsets` is non-empty and
+`max(q for _, q in pair.stretto_offsets) >= 0.6`. If stretto is
+unviable, the next row in the table applies. At development tension
+>= 0.7 with stretto unviable, "next row" yields "inversion": return
+"inversion" regardless of the [0.5, 0.7) range on the inversion row.
+The tension range on each row is the primary selection condition only,
+not a guard on fallback behaviour.
+
+| section        | tension          | voice_count | result          |
+|---|---|---|---|
+| "exposition"   | any              | any         | "statement"     |
+| "development"  | >= 0.7           | >= 2        | "stretto"*      |
+| "development"  | 0.5 <= t < 0.7   | >= 2        | "inversion"     |
+| "development"  | 0.3 <= t < 0.5   | any         | "fragmentation" |
+| "development"  | < 0.3            | any         | "statement"     |
+| "peroration"   | >= 0.6           | >= 2        | "stretto"*      |
+| "peroration"   | < 0.6            | any         | "statement"     |
+
+\* Subject to stretto viability check above.
+
+All returned strings are valid `EntrySpec.treatment` values from the
+treatment vocabulary.
+
+### `register_fits(pair: SubjectPair, spec: EntrySpec, scoring: Scoring) -> bool`
+
+Returns True if there exists at least one octave transposition of the
+subject degrees and one of the CS degrees such that every note of each
+voice lies within:
+- `spec.register[voice]`, and
+- the sounding range of the assigned instrument.
+
+Checks both orientations (subject above CS and CS above subject).
+
+### `assign_octaves(degrees: list[int], key: str, register: tuple[int, int]) -> list[int]`
+
+Returns a list of octave integers, one per degree, using a greedy
+nearest-octave strategy.
+
+Algorithm:
+1. Let `lo, hi = register`. `centre = (lo + hi) // 2`.
+   `raise_lt = (parse_key(key)[1] == "minor")`.
+2. For the first degree, try every octave from `MIDI_OCTAVE_MIN` to
+   `MIDI_OCTAVE_MAX`. Pick the octave `o` such that
+   `degree_and_octave_to_midi(degrees[0], o, key, raise_lt)` is closest
+   to `centre` and the resulting pitch is within `[lo, hi]`.
+   Raises `ValueError` if no octave satisfies the range constraint.
+3. For each subsequent degree at index `i`, compute `prev_midi` from
+   the previous degree and its assigned octave. First enumerate only
+   octaves whose resulting pitch lies within `[lo, hi]`; among those,
+   pick the one nearest to `prev_midi`. If no in-register octave exists,
+   expand the search to include pitches in `[lo - 12, hi + 12]`
+   (one-octave tolerance beyond the target). If still no octave is found
+   within that extended range, pick the globally nearest octave regardless
+   of register. Among ties at any stage, prefer the lower octave.
+   This policy keeps subsequent notes inside the register wherever melodic
+   motion permits, preventing indefinite drift.
+4. Return the list of octaves.
+
+This is L025-compliant: every MIDI pitch is computed from an explicit
+(degree, octave) pair, not from proximity or bounds inference.
+
+### `octave_placement(degrees: list[int], key: str, register: tuple[int, int]) -> int`
+
+Returns the MIDI pitch of the first note. Delegates to `assign_octaves`:
+`return degree_and_octave_to_midi(degrees[0], assign_octaves(degrees, key, register)[0], key, (parse_key(key)[1] == "minor"))`.
+Raises `ValueError` if no octave keeps the first note within `register`.
+Retained for `register_fits` compatibility.
+
+---
+
+## Design Decisions
+
+**Peroration stretto is unreachable for the standard 22-bar invention.**
+The peroration tension is approximately 0.3, below the 0.6 stretto
+threshold. The row is intentionally retained — it is reachable for
+longer genres (fugue: 48 bars) where the final descent is a smaller
+fraction of the whole. For invention it silently produces "statement",
+which is correct: a plain final entry is the canonical invention
+peroration. No change required.
+
+**Inversion in development (tension 0.5–0.7) is a deliberate heuristic.**
+Inversion at this tension level produces a more relaxed character than
+the subject, which fits a mid-development passage. This is a musical
+judgement, not a derivation from rules. It is the intended behaviour.
+
+---
+
+## Tests
+
+### `test_plan_entries_first_bar_is_one`
+Assert the first EntrySpec has `bar == 1`.
+
+### `test_plan_entries_voice_order_respected`
+For `entry_voice_order=[1, 0]` with `voice_count=2`: assert the first
+EntrySpec has `lead_voice == 1` and the second has `lead_voice == 0`.
+
+### `test_plan_entries_voice_order_default`
+For `entry_voice_order=None` with `voice_count=2`: assert the first
+EntrySpec has `lead_voice == 0`.
+
+### `test_plan_entries_voice_order_invalid`
+For `entry_voice_order=[0, 0]` with `voice_count=2`: assert `ValueError`
+is raised (not a permutation).
+
+### `test_plan_entries_exposition_treatment`
+Assert all exposition entries have `treatment == "statement"`.
+
+### `test_plan_entries_at_least_voice_count`
+Assert `len(entries) >= voice_count`.
+
+### `test_plan_entries_no_overlap_with_cadences`
+For every EntrySpec, assert no bar in the entry's range overlaps any
+CadenceSpec's bar range.
+
+### `test_plan_entries_register_fits`
+For every EntrySpec in the result, assert `register_fits(pair, spec,
+scoring)` is True.
+
+### `test_plan_entries_register_keys_active_only`
+For a 2-voice plan: assert every EntrySpec has `len(spec.register) == 2`
+and `spec.lead_voice in spec.register.keys()`.
+
+### `test_plan_entries_entry_bars_set`
+For every EntrySpec in the result, assert
+`spec.entry_bars == ceil(sum(pair.subject_durations) / pair.bar_length)`.
+
+### `test_treatment_for_development_high`
+With a pair whose `stretto_offsets` contains a quality >= 0.6:
+assert `treatment_for("development", 0.8, 2, pair) == "stretto"`.
+
+### `test_plan_entries_stretto_delay_set`
+With a pair whose `stretto_offsets` is non-empty and max quality >= 0.6,
+for any development EntrySpec with `treatment == "stretto"`:
+assert `spec.delay == max(pair.stretto_offsets, key=lambda t: t[1])[0]`.
+
+### `test_plan_entries_non_stretto_delay_none`
+For any EntrySpec with treatment other than `"stretto"`:
+assert `spec.delay is None`.
+
+### `test_treatment_for_development_high_no_stretto`
+With a pair whose `stretto_offsets` is empty:
+assert `treatment_for("development", 0.8, 2, pair) == "inversion"`.
+
+### `test_treatment_for_development_low`
+Assert `treatment_for("development", 0.2, 2, pair) == "statement"`.
+
+### `test_treatment_for_peroration_high`
+With a pair whose `stretto_offsets` contains a quality >= 0.6:
+assert `treatment_for("peroration", 0.7, 2, pair) == "stretto"`.
+
+### `test_treatment_for_peroration_high_no_stretto`
+With a pair whose `stretto_offsets` is empty:
+assert `treatment_for("peroration", 0.7, 2, pair) == "statement"`.
+
+### `test_register_fits_true`
+For generous register bounds, assert `register_fits` returns True.
+
+### `test_register_fits_false`
+For a 2-semitone register, assert `register_fits` returns False.
+
+### `test_octave_placement_centres`
+For degree 1 in "C", register (60, 84): assert pitch is in [60, 72].
+
+### `test_octave_placement_impossible`
+For register (61, 62): assert `octave_placement` raises `ValueError`.
+
+### `test_plan_entries_register_adjustment_widens`
+Construct a scenario where the initial register target is too narrow
+for the subject; assert `plan_entries` succeeds (does not raise) and
+the resulting register is wider than the initial target.
+
+### `test_plan_entries_registers_non_overlapping`
+Construct a `Scoring` whose `arc_planner.register_target` would return
+overlapping registers for voice 0 (high) and voice 1 (low) at bar 1 —
+e.g. both centred near MIDI 60. Assert that `plan_entries` raises
+`ValueError` naming the two voices and their register bounds, rather
+than silently producing an overlapping plan.
+
+### `test_assign_octaves_subsequent_prefers_register`
+Construct a register `(60, 72)` and a degree sequence whose second degree
+would be nearest to the previous pitch at an octave below the register
+floor (e.g. degrees [5, 1] in "C": degree 5 at octave 4 = G4 = 67;
+nearest degree 1 globally is C4 = 60, which is in register; the octave
+below, C3 = 48, is outside). Assert `assign_octaves` returns octave 4
+for degree 1 (pitch 60), not octave 3 (pitch 48).
+
+### `test_plan_entries_register_too_far_apart_raises`
+Construct a `Scoring` and arc whose `register_target` returns
+`(72, 84)` for voice 0 and `(36, 48)` for voice 1 at bar 1 —
+a gap of 24 semitones (72 - 48 = 24). Assert that `plan_entries`
+raises `ValueError` naming the two voices and the gap, because
+compression cannot close a 24-semitone gap without violating the
+minimum register width or the S10 non-overlap invariant.
+
+### `test_plan_entries_register_proximity_compresses`
+Construct a `Scoring` and arc whose `register_target` returns
+`(68, 80)` for voice 0 and `(48, 60)` for voice 1 at bar 1 —
+a gap of 8 semitones (68 - 60 = 8), within the 16-semitone limit.
+Assert `plan_entries` succeeds and `register[0][0] - register[1][1] <= 16`
+for the resulting EntrySpec.

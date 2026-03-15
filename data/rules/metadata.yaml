@@ -1,0 +1,21 @@
+# Metadata for the counterpoint rules data set.
+
+version: "1.1"
+last_updated: "2025-01"
+sources:
+  - "Fux: Gradus ad Parnassum (1725)"
+  - "Rameau: Treatise on Harmony (1722)"
+  - "C.P.E. Bach: Essay on the True Art (1753-62)"
+  - "Kirnberger: The Art of Strict Musical Composition (1771-79)"
+  - "Koch: Versuch einer Anleitung zur Composition (1782-93)"
+  - "Marpurg: Abhandlung von der Fuge (1753-54)"
+  - "Mattheson: Der vollkommene Capellmeister (1739)"
+
+files:
+  - intervals.yaml
+  - hard_constraints.yaml
+  - soft_constraints.yaml
+  - rewards.yaml
+  - species_i.yaml
+  - doubling.yaml
+  - relaxation_order.yaml

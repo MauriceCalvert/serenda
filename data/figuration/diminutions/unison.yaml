@@ -1,0 +1,78 @@
+# Diminution figures — unison (delta 0)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+
+delta: 0
+entries:
+  - name: repeated_tone
+    degrees: [0, 0]
+    contour: static
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: mordent_static
+    degrees: [0, -1, 0]
+    contour: lower_neighbor
+    polarity: lower
+    arrival: direct
+    placement: start
+    character: expressive
+    harmonic_tension: low
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.9
+
+  - name: turn_static
+    degrees: [0, 1, 0, -1, 0]
+    contour: turn
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: ornate
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.7
+    chainable: false
+
+  - name: trill_static
+    degrees: [0, 1, 0, 1, 0]
+    contour: oscillation
+    polarity: upper
+    arrival: direct
+    placement: span
+    character: ornate
+    harmonic_tension: medium
+    max_density: high
+    cadential_safe: true
+    repeatable: false
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.6
+    chainable: false

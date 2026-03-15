@@ -1,0 +1,19 @@
+# Zorn — Anger, fury, violent agitation
+# Minor; dense; wide leaps; wave contour; light chromaticism
+
+name:    Zorn
+mode:    minor
+key_character: dark
+key_set: [Dm, Cm, Gm, Bm]
+
+interval_vocabulary:
+  step_bias:            0.45
+  max_leap_semitones:   12
+  ascending_bias:       0.50
+  chromaticism:         chromatic_passing
+
+contour:              wave
+rhythm_density:       dense
+rhythmic_archetype:   mixed
+sequenceability_weight: 0.35
+archetype_bias_refinement: [compound, chromatic, triadic]

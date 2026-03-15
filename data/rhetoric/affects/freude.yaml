@@ -1,0 +1,19 @@
+# Freude — Joy, brightness, energetic happiness
+# Major; sequenceable; running quavers; arch contour
+
+name:    Freude
+mode:    major
+key_character: bright
+key_set: [C, G, D, A, F]
+
+interval_vocabulary:
+  step_bias:            0.70
+  max_leap_semitones:   7
+  ascending_bias:       0.60
+  chromaticism:         none
+
+contour:              arch
+rhythm_density:       dense
+rhythmic_archetype:   running
+sequenceability_weight: 0.90
+archetype_bias_refinement: [scalar, sequence, triadic]

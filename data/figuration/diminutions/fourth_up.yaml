@@ -1,0 +1,94 @@
+# Diminution figures — fourth up (delta +3)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+
+delta: 3
+entries:
+  - name: simple_fourth_up
+    degrees: [0, 3]
+    contour: ascending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: direct_fourth_up
+    degrees: [0, 3]
+    contour: ascending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: medium
+    max_density: low
+    cadential_safe: false
+    repeatable: true
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.8
+
+  - name: filled_fourth_up
+    degrees: [0, 1, 2, 3]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.9
+
+  - name: arpeggiated_fourth_up
+    degrees: [0, 2, 3]
+    contour: arpeggiated
+    polarity: upper
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: medium
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.75
+
+  - name: tirata_fourth_up
+    degrees: [0, 1, 2, 1, 2, 3]
+    contour: tirata
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.65

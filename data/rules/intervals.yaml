@@ -1,0 +1,37 @@
+# Interval definitions and voice tessitura targets
+# Part of the counterpoint rules data set.
+# Sources: Fux, Kirnberger, Marpurg — see metadata.yaml
+
+intervals:
+  step_max: 2
+  leap_small: 5
+  leap_large: 7
+  forbidden: [6, 10, 11]
+  consonant_perfect: [0, 7, 12]
+  consonant_imperfect: [3, 4, 8, 9]
+  dissonant: [1, 2, 5, 6, 10, 11]
+  step: 2
+  third: 4
+  tritone: 6
+  fifth: 7
+  sixth: 9
+  octave: 12
+
+# Median MIDI pitch per voice; cost increases with distance from median (L003).
+voice_tessituras:
+  soprano: 70
+  alto: 64
+  tenor: 57
+  bass: 48
+
+# Goldberg-style two-voice interleaved texture
+interleaved_tessituras:
+  voice_1: 70
+  voice_2: 57
+
+spacing:
+  max_gap: 24
+
+# Melodic contour preference
+contour:
+  max_interval: 9

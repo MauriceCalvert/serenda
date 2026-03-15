@@ -1,0 +1,50 @@
+# Hard constraints — violation renders a solution infeasible.
+# Sources: Fux, Kirnberger — see metadata.yaml
+
+parallel_motion:
+  parallel_fifth:
+    description: "Two voices move in parallel perfect fifths"
+    detection: "Both intervals = 7 mod 12, same direction, neither stationary"
+    source: "Fux I.14, Kirnberger II.3"
+  parallel_octave:
+    description: "Two voices move in parallel octaves"
+    detection: "Both intervals = 0 or 12 mod 12, same direction, neither stationary"
+    source: "Fux I.14, Kirnberger II.3"
+  parallel_unison:
+    description: "Two voices move in parallel unisons"
+    detection: "Both intervals = 0, same direction, neither stationary"
+    source: "Fux I.14"
+
+direct_motion:
+  direct_fifth_outer:
+    description: "Outer voices arrive at fifth by similar motion, soprano leaps"
+    detection: "Arrive at interval 7, similar motion, upper voice moves > 2 semitones"
+    source: "Fux I.15"
+  direct_octave_outer:
+    description: "Outer voices arrive at octave by similar motion, soprano leaps"
+    detection: "Arrive at interval 0/12, similar motion, upper voice moves > 2 semitones"
+    source: "Fux I.15"
+
+dissonance:
+  unprepared_dissonance:
+    description: "Dissonance on strong beat without preparation"
+    detection: "Strong beat, interval in [1,2,6,10,11], previous beat different pitch"
+    source: "Fux II.1"
+  unresolved_dissonance:
+    description: "Dissonance not resolved by step"
+    detection: "Dissonant interval, next motion > 2 semitones"
+    source: "Fux II.2"
+  dissonance_resolved_up:
+    description: "Dissonance resolved upward (except leading tone)"
+    detection: "Dissonant interval, resolves by +1 or +2, not leading tone"
+    source: "Fux II.3"
+  dissonance_by_leap:
+    description: "Dissonance approached or left by leap"
+    detection: "Dissonant interval, motion > 2 semitones in/out"
+    source: "Fux II.2"
+
+voice_spacing:
+  voice_overlap:
+    description: "Voice crosses previous position of adjacent voice"
+    detection: "Current pitch crosses previous pitch of neighbor voice"
+    source: "Kirnberger II.5"

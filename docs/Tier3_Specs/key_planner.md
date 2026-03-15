@@ -1,0 +1,137 @@
+# Spec: key_planner.py
+
+**Responsibility:** Plan the key journey and provide key arithmetic
+utilities used by all other planners.
+
+**File:** `key_planner.py`
+
+---
+
+## Functions
+
+### `plan_key_journey(genre: str, total_bars: int, root_key: str) -> list[tuple[int, str]]`
+
+Returns `(bar, key)` pairs sorted by bar (1-based). The first entry is
+always `(1, root_key)`.
+
+Key areas by genre:
+
+| genre | areas visited |
+|---|---|
+| invention | tonic → dominant → relative → tonic |
+| fugue | tonic → dominant → relative → subdominant-or-supertonic-minor → tonic |
+| ricercar | tonic → dominant → tonic |
+| canzona | tonic → dominant → tonic |
+| fantasia | tonic → dominant → relative → tonic |
+| bicinium | tonic → dominant → tonic |
+
+Bar proportions: first area ~35% of total; middle areas divide the
+remainder equally; tonic return begins at ~80% of total. All positions
+are rounded to whole bars.
+
+Raises `ValueError` if `total_bars < 8`.
+Raises `ValueError` if any computed bar falls outside [1, total_bars]
+(should not occur given valid proportions, but acts as an internal
+consistency guard).
+
+### `dominant(key: str) -> str`
+
+Returns the dominant key (fifth above).
+`"C"` → `"G"`, `"G"` → `"D"`, `"Am"` → `"Em"`, `"Dm"` → `"Am"`.
+
+### `relative(key: str) -> str`
+
+Returns the relative key.
+`"C"` → `"Am"`, `"Am"` → `"C"`, `"G"` → `"Em"`, `"Em"` → `"G"`.
+
+### `subdominant(key: str) -> str`
+
+Returns the subdominant key (fifth below).
+`"G"` → `"C"`, `"C"` → `"F"`.
+
+### `supertonic_minor(key: str) -> str`
+
+Returns the supertonic minor key (minor key built on scale degree 2).
+`"C"` → `"Dm"`, `"G"` → `"Am"`.
+
+### `is_major(key: str) -> bool`
+
+Returns True if the key is major (uppercase root, not ending with "m").
+
+### `tonic_midi_class(key: str) -> int`
+
+Returns the chromatic pitch class (0–11) of the tonic.
+C=0, C#/Db=1, D=2, …, B=11.
+`"C"` → 0, `"G"` → 7, `"Am"` → 9, `"F#"` → 6.
+
+### `diatonic_scale(key: str) -> list[int]`
+
+Returns the 7 chromatic pitch classes (0–11) of the diatonic scale of
+`key`, in ascending order from the tonic.
+Major: whole-whole-half-whole-whole-whole-half pattern.
+Natural minor: whole-half-whole-whole-half-whole-whole.
+`"C"` → [0, 2, 4, 5, 7, 9, 11].
+`"Am"` → [9, 11, 0, 2, 4, 5, 7].
+
+Note: `degree_to_pitch_class` is **not** defined here. The canonical
+implementation is `music_math.degree_to_pitch_class(degree, key,
+sharpen_leading_tone)`. All key_planner code that needs degree-to-pitch
+conversion imports from `music_math` and passes
+`sharpen_leading_tone=True` for minor-key leading tones. (B14a; L005.)
+
+### `key_distance(from_key: str, to_key: str) -> int`
+
+Returns the signed diatonic step count from `from_key`'s tonic to
+`to_key`'s tonic, measured within the 7-degree scale of `from_key`.
+Range: [−3, +4] (shortest path, preferring positive on tie).
+`key_distance("C", "G")` → 4.
+`key_distance("G", "C")` → −4.
+`key_distance("C", "Am")` → 5.
+
+---
+
+## Tests
+
+### `test_plan_key_journey_invention_starts_at_one`
+Assert the first entry of `plan_key_journey("invention", 22, "C")`
+has `bar == 1` and `key == "C"`.
+
+### `test_plan_key_journey_invention_visits_dominant`
+Assert the result contains an entry with key `"G"`.
+
+### `test_plan_key_journey_invention_returns_tonic`
+Assert the last key area is `"C"`.
+
+### `test_plan_key_journey_too_short`
+Assert `plan_key_journey("invention", 4, "C")` raises `ValueError`.
+
+### `test_plan_key_journey_all_bars_in_bounds`
+For `plan_key_journey("fugue", 48, "C")`: assert every `(bar, key)`
+tuple has `1 <= bar <= 48`.
+
+### `test_dominant_major`
+Assert `dominant("C") == "G"` and `dominant("F") == "C"`.
+
+### `test_dominant_minor`
+Assert `dominant("Am") == "Em"`.
+
+### `test_relative_major_to_minor`
+Assert `relative("C") == "Am"` and `relative("G") == "Em"`.
+
+### `test_relative_minor_to_major`
+Assert `relative("Am") == "C"`.
+
+### `test_is_major`
+Assert `is_major("C")` is True and `is_major("Am")` is False.
+
+### `test_diatonic_scale_c_major`
+Assert `diatonic_scale("C") == [0, 2, 4, 5, 7, 9, 11]`.
+
+### `test_diatonic_scale_a_minor`
+Assert `diatonic_scale("Am") == [9, 11, 0, 2, 4, 5, 7]`.
+
+### `test_key_distance_up_fifth`
+Assert `key_distance("C", "G") == 4`.
+
+### `test_key_distance_down_fifth`
+Assert `key_distance("G", "C") == -4`.

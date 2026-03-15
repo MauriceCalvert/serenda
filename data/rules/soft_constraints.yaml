@@ -1,0 +1,128 @@
+# Soft constraints — violation adds a cost penalty.
+# Sources: Fux, Kirnberger, Marpurg, Koch, Mattheson, Rameau — see metadata.yaml
+
+hidden_parallels:
+  hidden_fifth_inner:
+    description: "Hidden fifth between inner voices"
+    cost: 20
+    source: "Kirnberger II.4"
+  hidden_octave_inner:
+    description: "Hidden octave between inner voices"
+    cost: 20
+    source: "Kirnberger II.4"
+
+voice_crossing:
+  crossing_brief:
+    description: "Voice crossing lasting 1-2 beats"
+    cost: 5
+    note: "Acceptable for melodic continuity"
+    source: "Marpurg III.2"
+  crossing_sustained:
+    description: "Voice crossing lasting 3+ beats"
+    cost: 40
+    source: "Kirnberger II.5"
+  crossing_wide:
+    description: "Voice crossing by more than a third"
+    cost: 25
+    source: "Kirnberger II.5"
+
+spacing:
+  soprano_alto_gap:
+    description: "More than octave between soprano and alto"
+    cost: 15
+    threshold_semitones: 12
+    source: "Kirnberger III.1"
+  alto_tenor_gap:
+    description: "More than octave between alto and tenor"
+    cost: 10
+    threshold_semitones: 12
+    source: "Kirnberger III.1"
+  tenor_bass_gap:
+    description: "More than twelfth between tenor and bass"
+    cost: 5
+    threshold_semitones: 19
+    source: "Traditional"
+  unison_non_cadential:
+    description: "Unison between adjacent voices outside cadence"
+    cost: 30
+    source: "Fux I.12"
+
+melodic_intervals:
+  leap_augmented:
+    description: "Melodic augmented interval"
+    cost: 30
+    intervals: [1, 3, 6, 8, 10]
+    source: "Fux I.10"
+  leap_seventh:
+    description: "Melodic seventh (10 or 11 semitones)"
+    cost: 25
+    intervals: [10, 11]
+    source: "Fux I.10"
+  leap_beyond_octave:
+    description: "Melodic leap larger than octave"
+    cost: 30
+    threshold_semitones: 12
+    source: "Fux I.10"
+  consecutive_leaps_same_direction:
+    description: "Two leaps in the same direction"
+    cost: 15
+    source: "Fux I.11"
+  leap_not_compensated:
+    description: "Leap not followed by contrary stepwise motion"
+    cost: 10
+    source: "Fux I.11"
+  tritone_outline:
+    description: "Tritone outlined in melodic line within 4 notes"
+    cost: 20
+    source: "Fux I.10"
+
+repetition:
+  pitch_repetition:
+    description: "Same pitch more than 3 times consecutively"
+    cost: 15
+    threshold: 3
+    source: "Koch II.3"
+  rhythm_monotony:
+    description: "Same rhythm pattern more than 4 bars"
+    cost: 10
+    threshold_bars: 4
+    source: "Mattheson V.2"
+  static_bass:
+    description: "Bass unchanged for more than 2 bars (non-pedal)"
+    cost: 20
+    threshold_bars: 2
+    source: "Rameau III.4"
+
+motion_quality:
+  all_similar_motion:
+    description: "All voices move in similar motion"
+    cost: 12
+    source: "Fux I.16"
+  extended_parallel_thirds:
+    description: "Parallel thirds for more than 3 beats"
+    cost: 8
+    threshold_beats: 3
+    source: "Kirnberger II.6"
+  extended_parallel_sixths:
+    description: "Parallel sixths for more than 3 beats"
+    cost: 8
+    threshold_beats: 3
+    source: "Kirnberger II.6"
+  simultaneous_leaps:
+    description: "All voices leap simultaneously"
+    cost: 15
+    source: "Fux I.17"
+
+range:
+  outside_comfortable_tessitura:
+    description: "Voice far from tessitura median"
+    cost_per_semitone: 1
+    source: "Traditional, adapted per L003"
+  extended_extreme:
+    description: "Voice far from tessitura for more than 2 bars"
+    cost: 15
+    source: "Traditional"
+  bass_above_tenor:
+    description: "Bass pitch above tenor tessitura median"
+    cost: 20
+    source: "Kirnberger III.2"

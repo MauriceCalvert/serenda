@@ -1,0 +1,19 @@
+# Klage — Grief, lament, heavy sorrow
+# Minor; low sequenceability; suspensive ligatures; descending
+
+name:    Klage
+mode:    minor
+key_character: dark
+key_set: [Cm, Dm, Em, Am]
+
+interval_vocabulary:
+  step_bias:            0.60
+  max_leap_semitones:   9
+  ascending_bias:       0.40
+  chromaticism:         chromatic_passing
+
+contour:              descending
+rhythm_density:       moderate
+rhythmic_archetype:   suspensive
+sequenceability_weight: 0.20
+archetype_bias_refinement: [chromatic, compound]

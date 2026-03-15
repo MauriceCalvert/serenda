@@ -1,0 +1,42 @@
+# Diminution figures — seventh up (delta +6)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+# Note: cadential_safe: false for all entries — a seventh span is harmonically
+# tense and unsuitable near phrase endings.
+
+delta: 6
+entries:
+  - name: filled_seventh_up
+    degrees: [0, 1, 2, 3, 4, 5, 6]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: false
+    repeatable: false
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: true
+    weight: 0.8
+
+  - name: arpeggiated_seventh_up
+    degrees: [0, 2, 4, 6]
+    contour: arpeggiated
+    polarity: upper
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: medium
+    max_density: medium
+    cadential_safe: false
+    repeatable: false
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.5

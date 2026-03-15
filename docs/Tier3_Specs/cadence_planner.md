@@ -1,0 +1,147 @@
+# Spec: cadence_planner.py
+
+**Responsibility:** Place cadences at key arrival points, specify type and
+suspension from the tension curve.
+
+**File:** `cadence_planner.py`
+**Data:** `data/cadences/templates.yaml` (loaded at plan time to obtain
+          template degree sequences for octave assignment; also used by
+          cadence_renderer)
+
+---
+
+## Functions
+
+### `plan_cadences(key_journey: list[tuple[int, str]], arc: DramaturgicArc, total_bars: int, bar_length: Fraction, scoring: Scoring, templates_path: Path) -> list[CadenceSpec]`
+
+Returns one CadenceSpec per key arrival plus the final cadence.
+
+Rules:
+- Final cadence: PAC, resolution bar = `total_bars - 1`, consuming 2 bars.
+- Intermediate cadences: resolution bar = 2 bars before the next key
+  area's start bar. E.g. if the next area starts at bar 12, resolution
+  falls at bar 11.
+- A computed intermediate cadence whose resolution bar equals
+  `total_bars - 1` is merged with the final cadence (no duplicate).
+- `cadence_type_for` determines the type from tension and structural
+  weight.
+- `suspension_for` determines the suspension from tension.
+- Bars consumed: PAC, IAC, and DC cadences consume 2 bars (bars = 2).
+  HC cadences consume 1 bar (bars = 1).
+- local_key for each CadenceSpec: the key active at the resolution bar —
+  the last entry in key_journey whose bar <= resolution_bar.
+- **Octave assignment:** For each CadenceSpec, load `templates.yaml`,
+  look up the degree sequence for each voice in this cadence type and
+  metre, and call `entry_planner.assign_octaves(degrees, local_key,
+  arc_planner.register_target(arc, voice, bar - spec.bars + 1, ...))`
+  for each voice. Set `spec.octaves[voice]` to the result. The metre
+  string is derived from `bar_length` as `f"{int(bar_length * 4)}/4"`
+  (multiply by 4 to convert from whole-note units to crotchet count;
+  e.g. `Fraction(1)` → `"4/4"`, `Fraction(3, 4)` → `"3/4"`). `plan_cadences`
+  receives `arc: DramaturgicArc` and `scoring: Scoring` as additional
+  parameters for this purpose (see signature update below).
+
+**Overlap handling:** If two cadences would have overlapping bar ranges
+(two key arrivals fewer than 3 bars apart), the earlier arrival is
+demoted: it is dropped from the cadence sequence and its key area is
+treated as a passing modulation with no cadence. A warning is logged
+via the logging module naming the dropped arrival and its bar. This
+is not an error; it is a foreseeable consequence of arc proportions
+for shorter pieces. Do not raise.
+
+### `cadence_type_for(tension: float, structural_weight: str) -> str`
+
+| structural_weight | tension          | type  |
+|---|---|---|
+| "final"           | any              | "PAC" |
+| "major"           | >= 0.6           | "PAC" |
+| "major"           | 0.3 <= t < 0.6   | "IAC" |
+| "major"           | < 0.3            | "HC"  |
+| "minor"           | any              | "HC"  |
+
+"major" = principal key arrival to a major key (tonic, dominant).
+"minor" = arrival to a minor key, or a secondary or passing arrival.
+
+Note: "minor"-weight arrivals always produce HC regardless of tension.
+This covers all arrivals to a minor key (including the relative minor,
+which is a principal structural area but receives "minor" weight because
+its mode is minor) and all secondary or passing arrivals. The tension
+curve has no effect on these by design. This is intentional, not a gap.
+
+### `suspension_for(tension: float) -> str | None`
+
+| tension          | result  |
+|---|---|
+| >= 0.7           | "4-3"   |
+| 0.4 <= t < 0.7   | "7-6"   |
+| < 0.4            | None    |
+
+Note: the 0.4 boundary is not aligned with the treatment boundaries in
+`entry_planner` (which are at 0.3, 0.5, 0.7). Consequently, in the
+tension range 0.3–0.4, `treatment_for` returns "fragmentation" but
+`suspension_for` returns None. This means fragmentation entries near
+the lower development boundary are followed by cadences with no
+suspension. This is musically acceptable — a fragmentation passage is
+a moment of dissolution and a bare cadence fits — but the asymmetry is
+deliberate and should not be "fixed" by aligning the boundary, which
+would produce a 7-6 suspension in an already sparse texture.
+
+### `cadence_bar_range(spec: CadenceSpec) -> range`
+
+Returns the bars consumed by this cadence.
+For a 2-bar cadence with resolution at bar `b`: `range(b - 1, b + 1)`.
+For a 1-bar HC: `range(b, b + 1)`.
+
+---
+
+## Design Decisions
+
+**Dominant-cadence type varies with one-bar rounding shifts.** For a
+22-bar invention, the dominant key area starts at approximately bar 8.
+The tension at bar 8 is roughly 0.55 (IAC region); a one-bar shift tips
+it to 0.60 (PAC region). Both outcomes are structurally and musically
+valid. The system accepts this: when the arc is doing its job, IAC vs
+PAC at the dominant reflects the actual tension level at that bar and
+is a correct musical choice, not an error. No fix is required.
+
+---
+
+## Tests
+
+### `test_plan_cadences_final_is_pac`
+Assert the last CadenceSpec has `cadence_type == "PAC"` and
+`bar == total_bars - 1`.
+
+### `test_plan_cadences_count`
+For a 3-area key journey: assert the result has 3 CadenceSpecs.
+
+### `test_plan_cadences_no_overlap`
+Assert no two CadenceSpecs in the result have overlapping bar ranges.
+
+### `test_plan_cadences_close_arrivals_merges`
+Assert that when two key arrivals are 2 bars apart, `plan_cadences`
+returns one fewer CadenceSpec (not a ValueError), and logs a warning.
+
+### `test_cadence_type_final`
+Assert `cadence_type_for(0.1, "final") == "PAC"`.
+
+### `test_cadence_type_major_high`
+Assert `cadence_type_for(0.8, "major") == "PAC"`.
+
+### `test_cadence_type_major_mid`
+Assert `cadence_type_for(0.45, "major") == "IAC"`.
+
+### `test_cadence_type_major_low`
+Assert `cadence_type_for(0.2, "major") == "HC"`.
+
+### `test_cadence_type_minor`
+Assert `cadence_type_for(0.9, "minor") == "HC"`.
+
+### `test_suspension_high`
+Assert `suspension_for(0.8) == "4-3"`.
+
+### `test_suspension_mid`
+Assert `suspension_for(0.5) == "7-6"`.
+
+### `test_suspension_low`
+Assert `suspension_for(0.3)` is None.

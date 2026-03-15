@@ -1,0 +1,19 @@
+# Majestaet — Majesty, grandeur, ceremonial nobility
+# Major; leaping; ascending; dotted fanfare rhythm
+
+name:    Majestaet
+mode:    major
+key_character: dark
+key_set: [D, G, A, Bb]
+
+interval_vocabulary:
+  step_bias:            0.45
+  max_leap_semitones:   12
+  ascending_bias:       0.65
+  chromaticism:         none
+
+contour:              ascending
+rhythm_density:       moderate
+rhythmic_archetype:   dotted
+sequenceability_weight: 0.55
+archetype_bias_refinement: [triadic, compound]

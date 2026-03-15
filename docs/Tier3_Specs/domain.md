@@ -1,0 +1,406 @@
+# Spec: domain.py
+
+**Responsibility:** All shared data types. No logic. No functions. Pure
+data containers.
+
+**File:** `domain.py`
+
+---
+
+## Degree convention
+
+All diatonic degrees are **1-based**: degree 1 = tonic, degree 7 =
+leading tone. This matches the data files in `data/`. Zero is never a
+valid degree.
+
+## Pitch convention
+
+All pitches are concert-pitch MIDI integers (0–127). Transposing
+instruments are handled at output time; the rest of the system never
+sees written pitch.
+
+## Duration convention
+
+All durations and onsets are `Fraction` beats. Beat 1 of bar 1 =
+`Fraction(0)`. A crotchet = `Fraction(1, 4)`. A 4/4 bar = `Fraction(1)`. A 3/4 bar = `Fraction(3, 4)`.
+
+---
+
+## Data Types
+
+### SubjectPair
+
+```python
+@dataclass(frozen=True)
+class SubjectPair:
+    subject_degrees:         list[int]                   # 1-based diatonic degrees
+    subject_durations:       list[Fraction]              # one per note, in beats
+    cs_degrees:              list[int]                   # 1-based diatonic degrees
+    cs_durations:            list[Fraction]              # one per note, in beats
+    bar_length:              Fraction                    # e.g. Fraction(1) for 4/4, Fraction(3,4) for 3/4
+    inversion_interval:      int                         # 7, 9, or 11 diatonic steps
+    skeleton:                list[tuple[Fraction, int]]  # (beat_offset, vertical_interval)
+                                                         # vertical = steps from CS up to subject
+                                                         # orientation 1 (subject above CS)
+    harmonic_annotation:     list[str]                   # Roman numeral per bar, e.g. ["I","V"]
+    tonal_answer_mutations:  list[tuple[int, int]]       # (note_index, delta_diatonic)
+    answer_type:             str                         # "tonal" | "real"
+    stretto_offsets:         list[tuple[Fraction, float]] # (beat_offset, quality 0–1)
+                                                           # viable stretto offsets; empty = not viable
+    cs2_degrees:             list[int] | None            # 1-based degrees for second CS; None if absent
+    cs2_durations:           list[Fraction] | None       # one per note, in beats
+    cs2_inversion_interval:  int | None                  # 7, 9, or 11; None if cs2 absent
+    cs2_skeleton:            list[tuple[Fraction, int]] | None  # same format as skeleton; None if cs2 absent
+```
+
+`skeleton` contains one entry per strong-beat onset shared by subject
+and CS. Vertical interval is diatonic steps from CS pitch up to subject
+pitch (positive = subject above CS). The same entry inverted gives
+`inversion_interval - vertical_interval` diatonic steps from subject
+up to CS.
+
+`stretto_offsets` lists beat offsets at which the imitating voice can
+enter before the leading voice has finished, together with a quality
+score (0 = unusable, 1 = perfect). Used by `entry_planner` to validate
+stretto treatment assignments. Empty list means stretto is not viable
+for this subject.
+
+`cs2_degrees` / `cs2_durations` / `cs2_inversion_interval` / `cs2_skeleton`
+are an optional second countersubject invertible at a different distance
+from the first. All four fields are either all None or all non-None.
+Currently used only for reference; the planner uses `cs_degrees` for
+all entries. Future use: development entries at the second inversion
+distance.
+
+### EntrySpec
+
+```python
+@dataclass(frozen=True)
+class EntrySpec:
+    bar:          int                          # 1-based
+    local_key:    str                          # key string, e.g. "C", "Am"
+    lead_voice:   int                          # 0-based voice index carrying the subject
+    treatment:    str                          # see Treatment Vocabulary below
+    register:     dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
+                                               # keys == {lead_voice} | {active CS voice indices}
+                                               # exactly the voices that produce notes in this entry
+    delay:        Fraction | None              # stretto/imitation offset in beats; None for all other treatments
+    entry_bars:   int                          # bars occupied: ceil(sum(pair.subject_durations) / pair.bar_length)
+                                               # set by entry_planner at plan time; used by note_writer
+    octaves:      dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
+                                               # lead voice: one octave per degree in pair.subject_degrees
+                                               # (for inversion: octaves of the *inverted* degrees, pre-computed by planner)
+                                               # CS voice: one octave per degree in pair.cs_degrees
+                                               # (for stretto CS: one octave per degree in pair.subject_degrees)
+                                               # assigned by entry_planner at plan time
+                                               # keys == register.keys()
+```
+
+### EpisodeSpec
+
+```python
+@dataclass(frozen=True)
+class EpisodeSpec:
+    start_bar:             int
+    bars:                  int
+    from_key:              str
+    to_key:                str
+    fragment_degrees:      list[int]                   # 1-based diatonic degrees
+    fragment_durations:    list[Fraction]
+    transposition_per_bar: int                         # signed diatonic steps per bar
+    imitation_offset:      Fraction                    # in beats
+    lead_voice:            int
+    register:              dict[int, tuple[int, int]]  # voice_index -> (min_midi, max_midi)
+                                                       # register zone targets at start_bar; retained for zone
+                                                       # documentation; not used for pitch computation under L025
+    octaves:               dict[int, list[int]]        # voice_index -> [base octave per degree in fragment_degrees]
+                                                       # renderer adds transpose_fragment's octave_offset to get
+                                                       # the final octave for each transposed degree
+                                                       # assigned by episode_planner at plan time
+                                                       # keys == register.keys()
+```
+
+### CadenceSpec
+
+```python
+@dataclass(frozen=True)
+class CadenceSpec:
+    bar:           int        # resolution bar, 1-based
+    cadence_type:  str        # "PAC" | "HC" | "IAC" | "DC"
+    local_key:     str
+    suspension:    str | None # "4-3" | "7-6" | "9-8" | None
+    bars:          int        # bars consumed: 2 for PAC/IAC/DC, 1 or 2 for HC
+    octaves:       dict[int, list[int]]  # voice_index -> [octave per note in this voice's template sequence]
+                                         # length == number of notes in that voice's template for this cadence type
+                                         # and metre; assigned by cadence_planner from templates.yaml + arc register
+```
+
+### DramaturgicArc
+
+```python
+@dataclass(frozen=True)
+class DramaturgicArc:
+    climax_bar:          int
+    tension_curve:       list[float]   # one per bar, 0.0–1.0; index 0 = bar 1
+    register_apex_upper: int           # MIDI pitch apex for highest voice
+    register_apex_lower: int           # MIDI pitch apex for lowest voice
+```
+
+### FormalPlan
+
+```python
+@dataclass(frozen=True)
+class FormalPlan:
+    genre:              str
+    voice_count:        int
+    total_bars:         int
+    bar_length:         Fraction
+    entries:            list[EntrySpec]
+    episodes:           list[EpisodeSpec]
+    cadences:           list[CadenceSpec]
+    arc:                DramaturgicArc
+    coverage_validated: bool  # True iff _validate_coverage has been run and passed
+                              # set by Planner._validate_coverage; False for manually
+                              # constructed plans. Renderer.render asserts this is True.
+```
+
+Every bar from 1 to `total_bars` is covered by exactly one section.
+No gaps, no overlaps. This invariant is checked by `_validate_coverage`;
+it is not enforced by the dataclass itself.
+
+### Instrument
+
+```python
+@dataclass(frozen=True)
+class Instrument:
+    name:          str
+    sounding_low:  int    # concert-pitch MIDI
+    sounding_high: int    # concert-pitch MIDI
+    written_low:   int    # for transposing instruments; equals sounding for non-transposing
+    written_high:  int
+    transposition: int    # semitones: written = sounding + transposition; 0 for non-transposing
+    monophonic:    bool
+```
+
+### Scoring
+
+```python
+@dataclass(frozen=True)
+class Scoring:
+    assignments:  dict[int, Instrument]  # voice_index -> Instrument
+    preferences:  dict[int, str]         # voice_index -> "high" | "mid" | "low"
+```
+
+### Note
+
+```python
+@dataclass(frozen=True)
+class Note:
+    pitch:    int       # concert-pitch MIDI
+    onset:    Fraction  # beats from piece start; bar 1 beat 1 = Fraction(0)
+    duration: Fraction  # in beats; must be > 0
+    voice:    int       # 0-based
+    degree:   int       # 1-based diatonic degree in the local key; required for inversion treatment
+```
+
+The `degree` field is set at note-construction time by the renderer from
+the source degree sequence (pair.subject_degrees, pair.cs_degrees, or
+fragment_degrees as appropriate).
+It is used by `apply_treatment` for diatonic inversion (which must
+reflect degrees around an anchor, not MIDI pitches — see entry_renderer.md).
+All other treatments ignore it. The field must be present on every Note;
+there is no sentinel value.
+
+---
+
+## Treatment Vocabulary
+
+Valid strings for `EntrySpec.treatment`. These align with
+`data/treatments/treatments.yaml`:
+
+```
+statement | imitation | stretto | inversion | augmentation |
+diminution | fragmentation | dialogue_invert
+```
+
+`head_sequence` was removed from this vocabulary. It is structurally
+an episode (sequential repetition of the subject head at a fixed
+transposition interval, bar by bar) and is planned by `episode_planner`,
+not by `entry_planner`.
+
+---
+
+## Key String Convention
+
+Uppercase root = major. Lowercase root + "m" = minor.
+Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`.
+
+---
+
+## Invariants (enforced by validators, not this file)
+
+- `SubjectPair.inversion_interval` in {7, 9, 11}
+- `SubjectPair.answer_type` in {"tonal", "real"}
+- All `subject_degrees` and `cs_degrees` in [1, 7]
+- `max(subject_degrees) - min(subject_degrees) <= 7` (subject spans at most one octave)
+- `max(cs_degrees) - min(cs_degrees) <= 7` (CS spans at most one octave)
+- `sum(cs_durations) <= ceil(sum(subject_durations) / bar_length) * bar_length`
+  (CS does not exceed the entry window; see validate_pair in planner.md)
+- `FormalPlan.total_bars >= 1`
+- `len(FormalPlan.arc.tension_curve) == FormalPlan.total_bars`
+- All elements of `FormalPlan.arc.tension_curve` are in [0.0, 1.0]
+  (guaranteed by the piecewise construction in arc_planner.plan_arc)
+- `EntrySpec.treatment` is one of the eight treatment strings
+- `EntrySpec.delay is None` iff `EntrySpec.treatment != "stretto"`
+- `EntrySpec.register.keys() == {EntrySpec.lead_voice} | {active CS voice indices}`
+  where "active" means the voice produces notes in this entry. For current
+  implementation (one CS per entry), this is exactly two keys.
+- `EntrySpec.entry_bars == ceil(sum(pair.subject_durations) / pair.bar_length)`
+  (set by entry_planner at plan time; same value for all EntrySpecs in a plan)
+- `EntrySpec.octaves.keys() == EntrySpec.register.keys()` (octaves assigned for exactly the active voices)
+- `len(EpisodeSpec.octaves[voice]) == len(EpisodeSpec.fragment_degrees)` for each voice in `EpisodeSpec.octaves`
+- `EpisodeSpec.octaves.keys() == EpisodeSpec.register.keys()`
+- `CadenceSpec.cadence_type` in {"PAC", "HC", "IAC", "DC"}
+- `CadenceSpec.bars` in {1, 2}
+- `EpisodeSpec.from_key` equals the key active at `EpisodeSpec.start_bar`
+  in the key_journey (i.e. the last key area whose bar <= start_bar)
+- `EpisodeSpec.to_key` equals the key active at `EpisodeSpec.start_bar +
+  EpisodeSpec.bars - 1` in the key_journey
+- All bars in a key_journey list are in [1, total_bars]; every tuple
+  `(bar, key)` satisfies `1 <= bar <= total_bars`
+- The last key area in a key_journey list extends to `total_bars`: callers
+  treat it as covering all bars from its bar entry up to and including
+  `total_bars`
+- `Note.pitch` in [0, 127]
+- `Note.duration > Fraction(0)`
+- `Note.onset >= Fraction(0)`
+- `Note.degree` in [1, 7]
+
+---
+
+## Subject Generator Types
+
+These types are used exclusively by the subject generator pipeline
+(brief_resolver, subject_generator, subject_scorer). They do not appear
+in FormalPlan or any renderer.
+
+### SubjectZones
+
+```python
+@dataclass(frozen=True)
+class SubjectZones:
+    kopfmotiv_end:   int        # exclusive: degrees[0:kopfmotiv_end] is the Kopfmotiv
+    fortspinnung_end: int       # exclusive: degrees[kopfmotiv_end:fortspinnung_end] is Fortspinnung
+    kadenz_end:      int        # exclusive: degrees[fortspinnung_end:kadenz_end] is Kadenz
+    codetta_end:     int | None # exclusive: degrees[kadenz_end:codetta_end] is Codetta; None if absent
+```
+
+All indices are into `GeneratedSubjectPair.subject_degrees`. Zones are
+adjacent and non-overlapping. `kadenz_end == len(subject_degrees)` when
+no codetta is present; `codetta_end == len(subject_degrees)` when a
+codetta is present.
+
+### GeneratedSubjectPair
+
+```python
+@dataclass(frozen=True)
+class GeneratedSubjectPair:
+    subject_degrees:   list[int]        # 1-based diatonic degrees
+    subject_durations: list[Fraction]   # one per note, whole-note units
+    answer_degrees:    list[int]        # 1-based; tonal or real
+    answer_durations:  list[Fraction]   # same rhythm as subject (tonal) or modified (real)
+    answer_type:       str              # "tonal" | "real"
+    cs1_degrees:       list[int]        # 1-based; generated against subject by generate_cs1
+    cs1_durations:     list[Fraction]   # interlocks with subject rhythm; same total duration
+    cs2_degrees:       list[int] | None # 1-based; generated against subject + cs1; None for 2-voice
+    cs2_durations:     list[Fraction] | None  # same total duration as subject; None for 2-voice
+    zones:             SubjectZones
+    home_key:          str              # key string, e.g. "C", "Am"
+    metre:             tuple[int, int]  # [numerator, denominator]
+```
+
+`cs1_degrees` / `cs1_durations` are always present. `cs2_degrees` /
+`cs2_durations` are present only when `len(brief.inversion_distances) == 2`;
+otherwise `None`. CS generation is sequential: CS1 is generated first
+against the subject; CS2 is generated second against both the subject and
+CS1 simultaneously (subject_architecture.md §11).
+
+This is the output of `subject_generator.generate`. It is not stored
+directly; it is scored by `subject_scorer` and, if accepted, converted
+to the hand-authored `SubjectPair` format for storage.
+
+### ResolvedBrief
+
+```python
+@dataclass(frozen=True)
+class ResolvedBrief:
+    genre:                str
+    affect:               str
+    mode:                 str              # "major" | "minor"
+    home_key:             str
+    subject_key_path:     list[str]        # concrete key strings
+    answer_key_path:      list[str] | None # None unless subject_modulates
+    archetype:            str
+    metre:                tuple[int, int]
+    voice_count:          int
+    subject_length_bars:  tuple[int, int]  # [min, max]
+    inversion_distances:  list[int]
+    stretto:              str              # "none" | "optional" | "expected" | "required"
+    opening_degree:       int              # 1 or 5
+    harmonic_rhythm:      str              # "bar" | "half_bar" | "beat"
+    scope:                str              # "short" | "medium" | "extended"
+    kopfmotiv_length:     Fraction         # e.g. Fraction(1, 2)
+    stretto_offset:       Fraction         # == kopfmotiv_length
+    opening_octave:       int
+    codetta:              str              # "none" | "optional" | "required"
+    subject_modulates:    bool
+    instrument_profile:   InstrumentProfile
+    seed:                 int
+    sequenceability_weight: float          # from affect; in [0.0, 1.0]
+    rhythmic_archetype:   str              # from affect
+    interval_vocabulary:  IntervalVocabulary
+```
+
+### InstrumentProfile
+
+```python
+@dataclass(frozen=True)
+class InstrumentProfile:
+    name:          str
+    max_leap:      int     # semitones; hard ceiling on melodic leap
+    requires_rest: bool
+    breath_unit:   Fraction | None  # None when requires_rest is False
+```
+
+### IntervalVocabulary
+
+```python
+@dataclass(frozen=True)
+class IntervalVocabulary:
+    step_bias:           float  # fraction of moves that are stepwise; [0, 1]
+    max_leap_semitones:  int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
+    ascending_bias:      float  # fraction of moves that ascend; [0, 1]
+    chromaticism:        str    # "none" | "chromatic_passing" | "augmented_sixth"
+```
+
+### SubjectScore
+
+```python
+@dataclass(frozen=True)
+class SubjectScore:
+    stretto_viability:       float  # [0, 1]; 1 = passes all stretto checks
+    inversion_consonance:    float  # [0, 1]; fraction of strong beats consonant at all distances
+    tonal_answer_compat:     float  # [0, 1]; 1 = stretto also passes against tonal answer
+    cell_independence:       float  # [0, 1]; 0 = cells identical, 1 = fully independent
+    melodic_quality:         float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
+    cell_sequenceability:    float  # [0, 1]; weighted by sequenceability_weight from affect
+    overall:                 float  # weighted sum using per-genre priority table
+    genre_type:              str    # "fugue" | "invention"
+```
+
+---
+
+## Tests
+
+None. Pure data definitions; invariants are tested in the modules that
+validate them.

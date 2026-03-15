@@ -1,0 +1,19 @@
+# Zaertlichkeit — Tenderness, gentleness, intimate affection
+# Major; stepwise; wave contour; light chromaticism; dotted rhythm
+
+name:    Zaertlichkeit
+mode:    major
+key_character: bright
+key_set: [F, Bb, Eb, C]
+
+interval_vocabulary:
+  step_bias:            0.75
+  max_leap_semitones:   5
+  ascending_bias:       0.50
+  chromaticism:         chromatic_passing
+
+contour:              wave
+rhythm_density:       moderate
+rhythmic_archetype:   dotted
+sequenceability_weight: 0.60
+archetype_bias_refinement: [scalar, compound]

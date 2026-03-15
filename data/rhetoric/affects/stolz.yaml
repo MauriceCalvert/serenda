@@ -1,0 +1,19 @@
+# Stolz — Pride, confidence, assertive grandeur
+# Major; running quavers with leaps; ascending; high sequenceability
+
+name:    Stolz
+mode:    major
+key_character: dark
+key_set: [D, A, Bb, G]
+
+interval_vocabulary:
+  step_bias:            0.55
+  max_leap_semitones:   9
+  ascending_bias:       0.65
+  chromaticism:         none
+
+contour:              ascending
+rhythm_density:       dense
+rhythmic_archetype:   running
+sequenceability_weight: 0.85
+archetype_bias_refinement: [triadic, scalar, compound]

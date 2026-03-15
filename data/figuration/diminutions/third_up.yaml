@@ -1,0 +1,76 @@
+# Diminution figures — third up (delta +2)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+
+delta: 2
+entries:
+  - name: direct_third_up
+    degrees: [0, 2]
+    contour: ascending_skip
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: filled_third_up
+    degrees: [0, 1, 2]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.95
+
+  - name: neighbor_third_up
+    degrees: [0, -1, 0, 1, 2]
+    contour: embellished_scalar
+    polarity: lower
+    arrival: stepwise
+    placement: span
+    character: expressive
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.7
+
+  - name: broken_third_up
+    degrees: [0, 2, 1, 2]
+    contour: broken
+    polarity: upper
+    arrival: stepwise
+    placement: end
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: true
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.6

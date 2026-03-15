@@ -1,0 +1,91 @@
+# Rewards — bonus subtracted from cost when present.
+# Sources: Fux, Marpurg, Mattheson, Koch, Rameau — see metadata.yaml
+
+motion_types:
+  contrary_outer:
+    description: "Contrary motion between outer voices"
+    reward: 12
+    source: "Fux I.16"
+  oblique_motion:
+    description: "One voice stationary while other moves"
+    reward: 4
+    source: "Fux I.16"
+  stepwise_motion:
+    description: "Voice moves by step (1-2 semitones)"
+    reward: 10
+    source: "Fux I.9"
+  complementary_rhythm:
+    description: "One voice moves while another holds"
+    reward: 8
+    source: "Mattheson IV.3"
+
+cadential:
+  leading_tone_resolution:
+    description: "Leading tone resolves up by step to tonic"
+    reward: 15
+    source: "Fux III.2"
+  suspension_4_3:
+    description: "4-3 suspension at cadence"
+    reward: 12
+    source: "Fux III.3"
+  suspension_chain_7_6:
+    description: "Chain of 7-6 suspensions"
+    reward: 10
+    per_suspension: true
+    source: "Fux III.3"
+  bass_cadential_fifth:
+    description: "Bass moves by fifth at cadence (V-I or IV-I)"
+    reward: 10
+    source: "Rameau II.3"
+
+thematic:
+  subject_fragment:
+    description: "Voice contains recognizable subject fragment"
+    reward: 20
+    min_notes: 4
+    source: "Marpurg II.4"
+  countersubject_fragment:
+    description: "Voice contains countersubject fragment"
+    reward: 15
+    min_notes: 4
+    source: "Marpurg II.4"
+  sequential_repetition:
+    description: "Pattern repeated at different pitch level"
+    reward: 10
+    source: "Mattheson V.4"
+  imitation_octave:
+    description: "Imitation at octave or unison"
+    reward: 15
+    source: "Marpurg II.1"
+  imitation_fifth:
+    description: "Imitation at fifth or fourth"
+    reward: 12
+    source: "Marpurg II.1"
+
+independence:
+  distinct_rhythm:
+    description: "Each voice has rhythmically distinct profile"
+    reward: 8
+    source: "Kirnberger IV.2"
+  staggered_entries:
+    description: "Voices enter at different times"
+    reward: 6
+    source: "Marpurg II.3"
+  offset_climax:
+    description: "Melodic climax occurs at different points per voice"
+    reward: 5
+    source: "Koch III.1"
+
+compound_melody:
+  implied_voice:
+    description: "Two voices create coherent implied third voice"
+    reward: 25
+    source: "Bach analysis"
+  alternating_register:
+    description: "Single voice alternates registers creating polyphonic effect"
+    reward: 20
+    source: "Bach analysis"
+  interlocking_fill:
+    description: "Voice pair interlocks to fill harmonic space continuously"
+    reward: 15
+    source: "Traditional"

@@ -1,0 +1,95 @@
+# Diminution figures — step down (delta -1)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+
+delta: -1
+entries:
+  - name: direct_step_down
+    degrees: [0, -1]
+    contour: descending_step
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: upper_neighbor_down
+    degrees: [0, 1, -1]
+    contour: upper_neighbor
+    polarity: upper
+    arrival: stepwise
+    placement: end
+    character: expressive
+    harmonic_tension: low
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.9
+
+  - name: turn_down
+    degrees: [0, -1, 0, 1, -1]
+    contour: turn
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: ornate
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.7
+
+  - name: cambiata_down
+    degrees: [0, 1, 2, -1]
+    contour: cambiata
+    polarity: upper
+    arrival: accented
+    placement: span
+    character: expressive
+    harmonic_tension: medium
+    max_density: medium
+    cadential_safe: false
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.6
+
+  - name: circolo_down
+    degrees: [0, -1, 0, 1, 0, -1]
+    contour: circling
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.8
+    chainable: false

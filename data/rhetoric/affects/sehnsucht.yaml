@@ -1,0 +1,19 @@
+# Sehnsucht — Yearning, unresolved longing, reaching
+# Minor; leaping; ascending; sparse; light chromaticism
+
+name:    Sehnsucht
+mode:    minor
+key_character: dark
+key_set: [Am, Em, Bm, Dm]
+
+interval_vocabulary:
+  step_bias:            0.50
+  max_leap_semitones:   9
+  ascending_bias:       0.60
+  chromaticism:         chromatic_passing
+
+contour:              ascending
+rhythm_density:       sparse
+rhythmic_archetype:   mixed
+sequenceability_weight: 0.40
+archetype_bias_refinement: [compound, triadic]

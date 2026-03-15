@@ -1,0 +1,112 @@
+# Diminution figures — fifth up (delta +4)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+
+delta: 4
+entries:
+  - name: simple_fifth_up
+    degrees: [0, 4]
+    contour: ascending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: direct_fifth_up
+    degrees: [0, 4]
+    contour: ascending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: medium
+    max_density: low
+    cadential_safe: false
+    repeatable: true
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.75
+
+  - name: filled_fifth_up
+    degrees: [0, 1, 2, 3, 4]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.85
+
+  - name: arpeggiated_fifth_up
+    degrees: [0, 2, 4]
+    contour: arpeggiated
+    polarity: upper
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: medium
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.7
+
+  - name: broken_fifth_up
+    degrees: [0, 2, 1, 3, 2, 4]
+    contour: broken
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: true
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.55
+
+  - name: partial_fill_fifth_up
+    degrees: [0, 1, 3, 4]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.75

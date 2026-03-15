@@ -1,0 +1,95 @@
+# Constraint relaxation priority order (R014).
+#
+# When voice-leading constraints conflict, relax in ascending tier order:
+# tier 1 = never relax; tier 8 = relax first.
+#
+# Each tier lists the constraint IDs (from hard_constraints.yaml and
+# soft_constraints.yaml) that belong to it. The renderer reads this file
+# at initialisation and uses it to drive fallback selection. The ordering
+# must not be embedded as if-chains in any module (A001).
+#
+# Constraint IDs without a matching entry in the rule files are marked
+# with source: "R014" — they are policy decisions, not rule-file entries.
+
+tiers:
+  - tier: 1
+    label: "Hard invariants — never relax"
+    note: "Range and duration. Raising these produces an unplayable or
+           structurally corrupt note. No fallback can compensate."
+    constraints:
+      - id: RANGE
+        description: "Note pitch outside instrument sounding range"
+        source: "R014"
+      - id: DURATION
+        description: "Note duration violates budget invariant (L023)"
+        source: "R014"
+
+  - tier: 2
+    label: "Voice crossing — never relax except intentional invertible counterpoint"
+    note: "L004 permits crossing only when the treatment is inversion or
+           dialogue_invert. All other crossings are structural errors."
+    constraints:
+      - id: voice_overlap
+        source: "hard_constraints.yaml"
+
+  - tier: 3
+    label: "Parallel perfect intervals — last resort"
+    note: "Accept only when all tiers 4-8 have been exhausted."
+    constraints:
+      - id: parallel_fifth
+        source: "hard_constraints.yaml"
+      - id: parallel_octave
+        source: "hard_constraints.yaml"
+      - id: parallel_unison
+        source: "hard_constraints.yaml"
+      - id: ALL-03
+        source: "species_i.yaml"
+
+  - tier: 4
+    label: "Cross-relations — relax before accepting parallels"
+    note: "A cross-relation is audible but rarely catastrophic. Prefer it
+           over a parallel fifth."
+    constraints:
+      - id: CROSS_RELATION
+        description: "Chromatic cross-relation between voices"
+        source: "R014"
+
+  - tier: 5
+    label: "Cross-bar repetition — relax before cross-relations"
+    constraints:
+      - id: pitch_repetition
+        source: "soft_constraints.yaml"
+      - id: rhythm_monotony
+        source: "soft_constraints.yaml"
+
+  - tier: 6
+    label: "Ugly melodic intervals — relax before cross-bar repetition"
+    constraints:
+      - id: leap_augmented
+        source: "soft_constraints.yaml"
+      - id: leap_seventh
+        source: "soft_constraints.yaml"
+      - id: leap_beyond_octave
+        source: "soft_constraints.yaml"
+      - id: tritone_outline
+        source: "soft_constraints.yaml"
+      - id: ALL-08
+        source: "species_i.yaml"
+      - id: ALL-11
+        source: "species_i.yaml"
+
+  - tier: 7
+    label: "Consecutive same-direction leaps — relax before ugly intervals"
+    constraints:
+      - id: consecutive_leaps_same_direction
+        source: "soft_constraints.yaml"
+      - id: ALL-10
+        source: "species_i.yaml"
+
+  - tier: 8
+    label: "Step recovery after leap — first to relax"
+    constraints:
+      - id: leap_not_compensated
+        source: "soft_constraints.yaml"
+      - id: ALL-09
+        source: "species_i.yaml"

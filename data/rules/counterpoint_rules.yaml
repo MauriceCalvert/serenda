@@ -1,0 +1,14 @@
+# DEPRECATED — split per M007 (2026-03-10).
+#
+# This file has been replaced by the following files in this directory:
+#   intervals.yaml
+#   hard_constraints.yaml
+#   soft_constraints.yaml
+#   rewards.yaml
+#   species_i.yaml
+#   doubling.yaml
+#   relaxation_order.yaml
+#   metadata.yaml
+#
+# Do not add content here. Do not import this file.
+# It will be deleted once all loaders have been updated.

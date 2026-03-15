@@ -1,0 +1,112 @@
+# Diminution figures — sixth up (delta +5)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+
+delta: 5
+entries:
+  - name: simple_sixth_up
+    degrees: [0, 5]
+    contour: ascending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: direct_sixth_up
+    degrees: [0, 5]
+    contour: ascending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: false
+    repeatable: false
+    requires_compensation: true
+    compensation_direction: down
+    is_compound: false
+    minor_safe: false
+    requires_leading_tone: false
+    weight: 0.5
+
+  - name: filled_sixth_up
+    degrees: [0, 1, 2, 3, 4, 5]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.8
+
+  - name: broken_chord_sixth_up
+    degrees: [0, 2, 5]
+    contour: arpeggiated
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.75
+
+  - name: arpeggiated_sixth_up
+    degrees: [0, 2, 4, 5]
+    contour: arpeggiated
+    polarity: upper
+    arrival: stepwise
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: medium
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.7
+
+  - name: partial_fill_sixth_up
+    degrees: [0, 1, 2, 4, 5]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.75

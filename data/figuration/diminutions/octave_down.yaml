@@ -1,0 +1,79 @@
+# Diminution figures — octave down (delta -7)
+# Source: Quantz (Versuch, 1752), CPE Bach (Versuch, 1753)
+# Note: delta -7 is not reachable from a valid fragment (degrees bounded to
+# [1,7] give a minimum delta of -6). These entries provide a defensive margin
+# should the bound ever be relaxed.
+
+delta: -7
+entries:
+  - name: simple_octave_down
+    degrees: [0, -7]
+    contour: descending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: plain
+    harmonic_tension: low
+    max_density: low
+    cadential_safe: true
+    repeatable: true
+    requires_compensation: true
+    compensation_direction: up
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 1.0
+
+  - name: direct_octave_down
+    degrees: [0, -7]
+    contour: descending_leap
+    polarity: balanced
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: medium
+    max_density: low
+    cadential_safe: false
+    repeatable: false
+    requires_compensation: true
+    compensation_direction: up
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.4
+
+  - name: filled_octave_down
+    degrees: [0, -1, -2, -3, -4, -5, -6, -7]
+    contour: scalar
+    polarity: balanced
+    arrival: stepwise
+    placement: span
+    character: energetic
+    harmonic_tension: low
+    max_density: high
+    cadential_safe: true
+    repeatable: false
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.7
+
+  - name: arpeggiated_octave_down
+    degrees: [0, -2, -4, -7]
+    contour: arpeggiated
+    polarity: lower
+    arrival: direct
+    placement: span
+    character: bold
+    harmonic_tension: medium
+    max_density: medium
+    cadential_safe: false
+    repeatable: true
+    requires_compensation: false
+    compensation_direction: null
+    is_compound: false
+    minor_safe: true
+    requires_leading_tone: false
+    weight: 0.5

@@ -1,0 +1,159 @@
+# Spec: planner.py
+
+**Responsibility:** Top-level Specification layer orchestrator. Takes a
+brief and produces a complete, validated FormalPlan.
+
+**File:** `planner.py`
+
+---
+
+## Class: Planner
+
+### `Planner.__init__(self)`
+
+Instantiates private sub-planner instances. No configuration.
+
+### `Planner.plan(self, key: str, metre: Fraction, tempo: int, affect: str, pair: SubjectPair, voice_count: int, genre: str, scoring: Scoring) -> FormalPlan`
+
+Calls sub-planners in this fixed order:
+
+1. `validate_scoring(scoring, voice_count)`
+2. `validate_pair(pair)`
+3. `total_bars = self._estimate_total_bars(genre, tempo, affect)`
+4. `key_journey = key_planner.plan_key_journey(genre, total_bars, key)`
+5. `arc = arc_planner.plan_arc(genre, total_bars, affect, scoring)`
+6. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, metre)`
+7. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, genre, scoring)`
+8. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring)`
+9. `self._validate_coverage(entries, episodes, cadences, pair, total_bars, metre)`
+10. Return `FormalPlan(genre, voice_count, total_bars, metre, entries, episodes, cadences, arc, coverage_validated=True)`
+
+Raises `ValueError` from any step that fails validation.
+
+### `Planner._estimate_total_bars(self, genre: str, tempo: int, affect: str) -> int`
+
+Default bar counts and per-genre minimums:
+
+| genre     | default bars | minimum bars |
+|-----------|-------------|--------------|
+| invention | 22          | 12           |
+| fugue     | 48          | 20           |
+| ricercar  | 36          | 16           |
+| canzona   | 28          | 14           |
+| fantasia  | 30          | 14           |
+| bicinium  | 18          | 10           |
+
+`tempo` and `affect` do not modify these in the initial implementation.
+
+The minimum per genre replaces the global floor of 8 that appeared in
+`arc_planner` and `key_planner`. Those modules now receive only values
+already validated against the genre minimum. The genre minimum is the
+smallest piece length that allows the key journey for that genre to
+place at least one cadence per key area with a minimum of 3 bars
+between arrivals.
+
+Raises `ValueError` if `total_bars < GENRE_MIN_BARS[genre]`, naming
+both the requested value and the genre minimum.
+
+### `Planner._validate_coverage(self, entries: list[EntrySpec], episodes: list[EpisodeSpec], cadences: list[CadenceSpec], pair: SubjectPair, total_bars: int, bar_length: Fraction) -> None`
+
+Raises `ValueError` if:
+- Any bar in [1, total_bars] is not covered by exactly one section.
+  Error message must list the uncovered bars.
+- Any two sections overlap. Error message must name both sections and
+  the overlapping bars.
+
+Coverage: an EntrySpec at bar `b` covers bars `b` through
+`b + ceil(sum(pair.subject_durations) / bar_length) - 1`.
+An EpisodeSpec covers `start_bar` through `start_bar + bars - 1`.
+A CadenceSpec with resolution at bar `b` consuming `n` bars covers
+`b - n + 1` through `b`.
+
+This method does not return a value. The FormalPlan is constructed by
+`plan()` immediately after this call, passing `coverage_validated=True`.
+The `coverage_validated` flag on FormalPlan is set only here; no other
+code path sets it to True.
+
+### `validate_pair(pair: SubjectPair) -> None`
+
+Step 1: call `subject_library.validate_pair(pair)`. This runs the 15
+structural checks (degree bounds, duration invariants, skeleton
+consonance, cs2 consistency, etc.). All structural validation is owned
+by `subject_library`; it is not duplicated here (L017).
+
+Step 2: apply all `tonal_answer_mutations` to the subject degrees and
+verify that the mutated answer's strong-beat intervals against the CS
+satisfy the consonance invariants stored in `pair.skeleton`. Raises
+`ValueError` if any skeleton beat is dissonant after mutation. This
+check requires plan context (the tonal answer mutations are applied
+at render time in the planned key) and is therefore planner-specific.
+The structural checks in `subject_library.validate_pair` do not cover
+post-mutation state.
+
+### `validate_scoring(scoring: Scoring, voice_count: int) -> None`
+
+Raises `ValueError` if `len(scoring.assignments) != voice_count` or
+any voice index in `assignments` is outside `range(voice_count)`.
+
+---
+
+## Tests
+
+### `test_plan_returns_formal_plan`
+For a minimal valid input (C, 4/4, 120, "Freudigkeit", standard pair,
+2 voices, "invention", keyboard scoring): assert `plan()` returns a
+FormalPlan with `genre == "invention"` and `voice_count == 2`.
+
+### `test_plan_coverage_complete`
+Assert `_validate_coverage` does not raise for the plan returned by
+`plan()`.
+
+### `test_plan_coverage_validated_flag`
+Assert `plan().coverage_validated is True` for a valid plan.
+
+### `test_plan_entries_not_empty`
+Assert `len(plan.entries) >= 2`.
+
+### `test_plan_cadences_not_empty`
+Assert `len(plan.cadences) >= 1`.
+
+### `test_plan_episodes_not_empty`
+Assert `len(plan.episodes) >= 1`.
+
+### `test_plan_invalid_scoring_raises`
+Assert `plan()` raises `ValueError` for mismatched voice count.
+
+### `test_plan_invalid_pair_raises`
+Assert `plan()` raises `ValueError` for an invalid subject pair.
+
+### `test_estimate_total_bars_invention`
+Assert `_estimate_total_bars("invention", 120, "Freudigkeit") == 22`.
+
+### `test_estimate_total_bars_too_short`
+Assert `_estimate_total_bars` (or `plan()` with a custom total_bars)
+raises `ValueError` when `total_bars < GENRE_MIN_BARS[genre]`, naming
+the genre and minimum in the message.
+
+### `test_validate_coverage_gap_raises`
+Construct sections with a 2-bar gap; assert `_validate_coverage` raises
+`ValueError` naming the uncovered bars.
+
+### `test_validate_coverage_overlap_raises`
+Construct two overlapping sections; assert `_validate_coverage` raises
+`ValueError` naming the conflicting sections.
+
+### `test_validate_pair_delegates_to_subject_library`
+Monkeypatch `subject_library.validate_pair` to raise `ValueError`; assert
+`planner.validate_pair` propagates the exception. (Confirms delegation.)
+
+### `test_validate_pair_cs_exceeds_window`
+Construct a pair where `sum(cs_durations) > entry_window`; assert
+`validate_pair` raises `ValueError`.
+
+### `test_validate_pair_subject_span_too_wide`
+Construct a pair where `max(subject_degrees) - min(subject_degrees) > 7`;
+assert `validate_pair` raises `ValueError`.
+
+### `test_validate_pair_post_mutation_dissonance`
+Construct a pair whose tonal answer mutations produce a dissonant
+strong-beat interval; assert `validate_pair` raises `ValueError`.
