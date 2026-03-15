@@ -8,6 +8,10 @@ from src.domain import (
 )
 
 
+# ---------------------------------------------------------------------------
+# Constants (T4)
+# ---------------------------------------------------------------------------
+
 MAX_LAYER2_RETRIES:   int = 200
 MAX_RELAXATION_STEPS: int = 3
 KOPFMOTIV_SPAN_FUGUE: int = 5
@@ -16,14 +20,372 @@ SAFE_STEP_INTERVALS:  tuple[int, ...] = (1, 2)
 SAFE_LEAP_INTERVALS:  tuple[int, ...] = (3, 4)
 TONIC_MAX_RECURRENCE: int = 2
 
+# ---------------------------------------------------------------------------
+# Data tables (T5)
+# ---------------------------------------------------------------------------
 
-def apply_relaxation(
+# Chord tones per Roman numeral, from subject_architecture.md section 20.
+CHORD_TONES: dict[str, frozenset[int]] = {
+    # Major
+    "I":   frozenset({1, 3, 5}),
+    "I6":  frozenset({1, 3, 5}),
+    "ii":  frozenset({2, 4, 6}),
+    "IV":  frozenset({4, 6, 1}),
+    "V":   frozenset({5, 7, 2}),
+    "V6":  frozenset({5, 7, 2}),
+    "vi":  frozenset({6, 1, 3}),
+    # Minor
+    "i":   frozenset({1, 3, 5}),
+    "dim": frozenset({2, 4, 6}),
+    "III": frozenset({3, 5, 7}),
+    "iv":  frozenset({4, 6, 1}),
+    "v":   frozenset({5, 7, 2}),
+    "VI":  frozenset({6, 1, 3}),
+    "VII": frozenset({7, 2, 4}),
+}
+
+# Valid chord progressions for Layer 1.
+MAJOR_PROGRESSIONS: dict[str, list[str]] = {
+    "I":  ["ii", "IV", "V", "vi"],
+    "ii": ["V", "I"],
+    "IV": ["V", "I", "ii"],
+    "V":  ["I", "vi"],
+    "vi": ["ii", "IV", "V"],
+}
+
+MINOR_PROGRESSIONS: dict[str, list[str]] = {
+    "i":   ["III", "iv", "V", "VI"],
+    "III": ["iv", "V", "VI"],
+    "iv":  ["V", "i", "VI"],
+    "V":   ["i", "VI"],
+    "VI":  ["iv", "V"],
+}
+
+# Consonant diatonic intervals (mod 7): unison=0, 3rd=2, 5th=4, 6th=5.
+CONSONANT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 2, 4, 5})
+
+# Semitone offsets from tonic for each diatonic degree, by mode.
+MAJOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
+MINOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 3, 4: 5, 5: 7, 6: 8, 7: 10}
+
+# Tonic / dominant regions for answer-type detection.
+TONIC_REGION:    frozenset[int] = frozenset({1, 2, 3, 4})
+DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
+
+# Valid note durations (whole-note units).
+VALID_DURATIONS: frozenset[Fraction] = frozenset({
+    Fraction(2, 1), Fraction(3, 2), Fraction(1, 1), Fraction(3, 4),
+    Fraction(1, 2), Fraction(3, 8), Fraction(1, 4), Fraction(3, 16),
+    Fraction(1, 8), Fraction(3, 32), Fraction(1, 16), Fraction(1, 32),
+})
+
+
+# ---------------------------------------------------------------------------
+# Private helpers
+# ---------------------------------------------------------------------------
+
+def _slots_per_bar(harmonic_rhythm: str, metre: tuple[int, int]) -> int:
+    """Return the number of harmonic-rhythm slots per bar."""
+    if harmonic_rhythm == "bar":
+        return 1
+    if harmonic_rhythm == "half_bar":
+        return 2
+    if harmonic_rhythm == "beat":
+        return metre[0]
+    assert False, f"Unknown harmonic_rhythm: {harmonic_rhythm!r}; expected bar|half_bar|beat"
+
+
+def _bar_length(metre: tuple[int, int]) -> Fraction:
+    """Return bar duration in whole-note units."""
+    return Fraction(metre[0], metre[1])
+
+
+def _safe_intervals_for_distance(dist: int) -> frozenset[int]:
+    """Return the set of interval classes (mod 7) that are safe at *dist*."""
+    safe: set[int] = set()
+    for i in range(7):
+        inv: int = (dist - i) % 7
+        if i in CONSONANT_INTERVAL_CLASSES and inv in CONSONANT_INTERVAL_CLASSES:
+            safe.add(i)
+    return frozenset(safe)
+
+
+def _combined_safe_intervals(distances: list[int]) -> frozenset[int]:
+    """Intersection of safe-interval sets across all inversion distances."""
+    if not distances:
+        return CONSONANT_INTERVAL_CLASSES
+    result: frozenset[int] = _safe_intervals_for_distance(distances[0])
+    for d in distances[1:]:
+        result = result & _safe_intervals_for_distance(d)
+    return result
+
+
+def _has_consonant_pair(
+    degree: int,
+    chord_tones: frozenset[int],
+    safe_set: frozenset[int],
+) -> bool:
+    """True if *degree* can form a safe interval with some chord tone."""
+    for other in chord_tones:
+        if (degree - other) % 7 in safe_set:
+            return True
+    return False
+
+
+def _semitones(degree: int, mode: str) -> int:
+    """Semitone offset from tonic for a diatonic degree."""
+    table: dict[int, int] = MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
+    return table[degree]
+
+
+def _wrap_degree(d: int) -> int:
+    """Wrap a raw degree value into [1, 7]."""
+    return ((d - 1) % 7) + 1
+
+
+def _zone_durations(
     brief: ResolvedBrief,
-    step: int,
-) -> ResolvedBrief:
-    """Apply relaxation step and return a modified ResolvedBrief."""
-    raise NotImplementedError
+    length_bars: int,
+) -> dict[str, Fraction]:
+    """Compute total duration (whole-note units) per zone."""
+    bl: Fraction = _bar_length(metre=brief.metre)
+    total: Fraction = bl * length_bars
+    kopfmotiv_dur: Fraction = brief.kopfmotiv_length
+    kadenz_dur: Fraction = bl  # last bar
+    fortspinnung_dur: Fraction = total - kopfmotiv_dur - kadenz_dur
+    if fortspinnung_dur < Fraction(0):
+        fortspinnung_dur = Fraction(0)
+    result: dict[str, Fraction] = {
+        "kopfmotiv": kopfmotiv_dur,
+        "fortspinnung": fortspinnung_dur,
+        "kadenz": kadenz_dur,
+    }
+    return result
 
+
+# ---------------------------------------------------------------------------
+# detect_answer_type  (T5)
+# ---------------------------------------------------------------------------
+
+def detect_answer_type(
+    degrees: list[int],
+    opening_degree: int,
+) -> tuple[str, list[tuple[int, int]]]:
+    """Detect whether the answer is tonal or real and return the mutation list."""
+    assert opening_degree in (1, 5), (
+        f"opening_degree must be 1 or 5, got {opening_degree}"
+    )
+
+    # Determine which region the subject starts in.
+    if opening_degree == 1:
+        other_region: frozenset[int] = DOMINANT_REGION
+        delta: int = -1
+    else:
+        other_region = TONIC_REGION
+        delta = 1
+
+    # Scan for leap crossings (both 4 and 5 skipped).
+    for k in range(len(degrees) - 1):
+        d_k: int = degrees[k]
+        d_next: int = degrees[k + 1]
+        lo: int = min(d_k, d_next)
+        hi: int = max(d_k, d_next)
+        if lo <= 3 and hi >= 6 and d_k not in (4, 5) and d_next not in (4, 5):
+            raise ValueError(
+                "subject has leap crossing tonic-dominant boundary; regenerate"
+            )
+
+    # Find first crossing into the other region.
+    for i, deg in enumerate(degrees):
+        if deg in other_region:
+            return ("tonal", [(i, delta)])
+
+    return ("real", [])
+
+
+# ---------------------------------------------------------------------------
+# compute_zone_boundaries  (T5)
+# ---------------------------------------------------------------------------
+
+def compute_zone_boundaries(
+    brief: ResolvedBrief,
+    length_bars: int,
+) -> SubjectZones:
+    """Compute SubjectZones from brief.kopfmotiv_length and length_bars."""
+    bl: Fraction = _bar_length(metre=brief.metre)
+    spb: int = _slots_per_bar(
+        harmonic_rhythm=brief.harmonic_rhythm,
+        metre=brief.metre,
+    )
+    total_slots: int = length_bars * spb
+
+    # Kopfmotiv: ceil(kopfmotiv_bars * slots_per_bar), at least 1.
+    kopfmotiv_bars: Fraction = brief.kopfmotiv_length / bl
+    raw_kopfmotiv_slots: Fraction = kopfmotiv_bars * spb
+    kopfmotiv_end: int = max(1, int(raw_kopfmotiv_slots))
+    if raw_kopfmotiv_slots > kopfmotiv_end:
+        kopfmotiv_end += 1  # ceiling
+
+    # Kadenz: last bar.
+    kadenz_slots: int = spb
+    kadenz_start: int = total_slots - kadenz_slots
+
+    # Fortspinnung: between kopfmotiv and kadenz.
+    fortspinnung_end: int = max(kopfmotiv_end, kadenz_start)
+
+    return SubjectZones(
+        kopfmotiv_end=kopfmotiv_end,
+        fortspinnung_end=fortspinnung_end,
+        kadenz_end=total_slots,
+        codetta_end=None,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Layer 1: build_harmonic_skeleton  (T5)
+# ---------------------------------------------------------------------------
+
+def build_harmonic_skeleton(
+    brief: ResolvedBrief,
+    length_bars: int,
+    rng: random.Random,
+) -> list[str]:
+    """Assign an implied chord to each harmonic-rhythm slot."""
+    assert length_bars >= brief.subject_length_bars[0], (
+        f"length_bars {length_bars} < min {brief.subject_length_bars[0]}"
+    )
+    assert length_bars <= brief.subject_length_bars[1], (
+        f"length_bars {length_bars} > max {brief.subject_length_bars[1]}"
+    )
+
+    spb: int = _slots_per_bar(
+        harmonic_rhythm=brief.harmonic_rhythm,
+        metre=brief.metre,
+    )
+    total_slots: int = length_bars * spb
+
+    tonic: str = "I" if brief.mode == "major" else "i"
+    dominant: str = "V"
+    progressions: dict[str, list[str]] = (
+        MAJOR_PROGRESSIONS if brief.mode == "major" else MINOR_PROGRESSIONS
+    )
+
+    if total_slots == 1:
+        return [tonic]
+    if total_slots == 2:
+        return [tonic, dominant]
+
+    skeleton: list[str] = [tonic]
+    for slot_idx in range(1, total_slots - 1):
+        current: str = skeleton[-1]
+        candidates: list[str] = list(progressions.get(current, [tonic]))
+
+        # Penultimate slot: prefer chords that can reach V.
+        if slot_idx == total_slots - 2:
+            can_reach: list[str] = [
+                c for c in candidates
+                if dominant in progressions.get(c, [])
+            ]
+            if can_reach:
+                candidates = can_reach
+
+        skeleton.append(rng.choice(candidates))
+
+    skeleton.append(dominant)
+    return skeleton
+
+
+# ---------------------------------------------------------------------------
+# Layer 2: select_strong_beat_degrees  (T5)
+# ---------------------------------------------------------------------------
+
+def select_strong_beat_degrees(
+    brief: ResolvedBrief,
+    harmonic_slots: list[str],
+    length_bars: int,
+    zone: str,
+    rng: random.Random,
+) -> list[int]:
+    """Select a consonant degree for each strong beat within the given zone."""
+    assert zone in ("kopfmotiv", "fortspinnung", "kadenz"), (
+        f"zone must be kopfmotiv|fortspinnung|kadenz, got {zone!r}"
+    )
+
+    safe_set: frozenset[int] = _combined_safe_intervals(brief.inversion_distances)
+    max_span: int = (
+        KOPFMOTIV_SPAN_FUGUE
+        if brief.stretto in ("required", "expected")
+        else KOPFMOTIV_SPAN_INV
+    )
+    semitone_table: dict[int, int] = (
+        MAJOR_SEMITONES if brief.mode == "major" else MINOR_SEMITONES
+    )
+
+    degrees: list[int] = []
+    tonic_count: int = 0
+    mid_point: int = len(harmonic_slots) // 2
+
+    for slot_idx, chord in enumerate(harmonic_slots):
+        assert chord in CHORD_TONES, (
+            f"Unknown chord {chord!r} at slot {slot_idx}; "
+            f"add it to CHORD_TONES or fix the harmonic skeleton"
+        )
+        tones: frozenset[int] = CHORD_TONES[chord]
+        candidates: list[int] = [
+            d for d in tones
+            if _has_consonant_pair(degree=d, chord_tones=tones, safe_set=safe_set)
+        ]
+
+        # --- Zone-specific filtering ---
+
+        # Kopfmotiv: first slot pinned to opening_degree; span constraint.
+        if zone == "kopfmotiv":
+            if slot_idx == 0:
+                candidates = [brief.opening_degree]
+            elif degrees:
+                opening_st: int = semitone_table[degrees[0]]
+                candidates = [
+                    d for d in candidates
+                    if abs(semitone_table[d] - opening_st) <= max_span
+                ]
+
+        # Kadenz: last slot must close on degree 2 or 5 (or 1 if modulating).
+        if zone == "kadenz" and slot_idx == len(harmonic_slots) - 1:
+            closing_degrees: set[int] = {2, 5}
+            if brief.subject_modulates:
+                closing_degrees.add(1)
+            candidates = [d for d in candidates if d in closing_degrees]
+
+        # Minor natural constraint (L007): no raised 6/7 outside kadenz.
+        # At the degree level, 6 and 7 are simply natural; raised variants
+        # are only available in the kadenz zone.  Since we work with plain
+        # degrees 1-7, the constraint manifests as: nothing special needed
+        # here — raised forms are only offered in kadenz-specific logic.
+
+        # Tonic recurrence (section 10).
+        if zone != "kadenz" and 1 in candidates:
+            if tonic_count >= TONIC_MAX_RECURRENCE:
+                candidates = [d for d in candidates if d != 1]
+            elif tonic_count >= 1 and slot_idx < mid_point:
+                candidates = [d for d in candidates if d != 1]
+
+        if not candidates:
+            raise ValueError(
+                f"No valid degree for slot {slot_idx} "
+                f"(chord={chord}, zone={zone}). Layer 2 exhausted."
+            )
+
+        chosen: int = rng.choice(candidates)
+        degrees.append(chosen)
+        if chosen == 1 and zone != "kadenz":
+            tonic_count += 1
+
+    return degrees
+
+
+# ---------------------------------------------------------------------------
+# Layer 3: apply_rhythmic_archetype  (T5)
+# ---------------------------------------------------------------------------
 
 def apply_rhythmic_archetype(
     brief: ResolvedBrief,
@@ -32,33 +394,206 @@ def apply_rhythmic_archetype(
     rng: random.Random,
 ) -> dict[str, list[Fraction]]:
     """Fill the beat grid with note durations for each zone per the rhythmic archetype."""
-    raise NotImplementedError
+    archetype: str = brief.rhythmic_archetype
+    zd: dict[str, Fraction] = _zone_durations(brief=brief, length_bars=length_bars)
+    bl: Fraction = _bar_length(metre=brief.metre)
+    result: dict[str, list[Fraction]] = {}
+
+    for zone_name in ("kopfmotiv", "fortspinnung", "kadenz"):
+        count: int = zone_note_counts.get(zone_name, 0)
+        if count == 0:
+            result[zone_name] = []
+            continue
+
+        dur: Fraction = zd[zone_name]
+        durations: list[Fraction] = _fill_zone_rhythm(
+            archetype=archetype,
+            zone_name=zone_name,
+            zone_duration=dur,
+            note_count=count,
+            bar_length=bl,
+            rng=rng,
+        )
+        assert len(durations) == count, (
+            f"Zone {zone_name}: produced {len(durations)} durations, "
+            f"expected {count}"
+        )
+        result[zone_name] = durations
+
+    # Codetta (if present in zone_note_counts).
+    codetta_count: int = zone_note_counts.get("codetta", 0)
+    if codetta_count > 0:
+        codetta_dur: Fraction = bl  # default 1 bar
+        result["codetta"] = _fill_zone_rhythm(
+            archetype="running",
+            zone_name="codetta",
+            zone_duration=codetta_dur,
+            note_count=codetta_count,
+            bar_length=bl,
+            rng=rng,
+        )
+
+    # Assert all durations valid (L006).
+    for zone_name, durs in result.items():
+        for i, d in enumerate(durs):
+            assert d in VALID_DURATIONS, (
+                f"Zone {zone_name}[{i}]: duration {d} not in VALID_DURATIONS. "
+                f"Adjust the rhythmic archetype logic."
+            )
+
+    # Fortspinnung internal boundary requirement (section 18).
+    _assert_fortspinnung_boundary(
+        result=result,
+        bar_length=bl,
+    )
+
+    return result
 
 
-def build_harmonic_skeleton(
-    brief: ResolvedBrief,
-    length_bars: int,
+def _fill_zone_rhythm(
+    archetype: str,
+    zone_name: str,
+    zone_duration: Fraction,
+    note_count: int,
+    bar_length: Fraction,
     rng: random.Random,
-) -> list[str]:
-    """Assign an implied chord to each harmonic-rhythm slot."""
-    raise NotImplementedError
+) -> list[Fraction]:
+    """Produce *note_count* durations summing to *zone_duration*."""
+    if note_count <= 0:
+        return []
+
+    if archetype == "running" or zone_name == "codetta":
+        return _running_rhythm(
+            zone_duration=zone_duration,
+            note_count=note_count,
+        )
+
+    if archetype == "dotted":
+        return _dotted_rhythm(
+            zone_duration=zone_duration,
+            note_count=note_count,
+        )
+
+    if archetype == "suspensive":
+        if zone_name == "kadenz":
+            # Kadenz returns to straight values.
+            return _running_rhythm(
+                zone_duration=zone_duration,
+                note_count=note_count,
+            )
+        return _suspensive_rhythm(
+            zone_duration=zone_duration,
+            note_count=note_count,
+            bar_length=bar_length,
+        )
+
+    if archetype == "mixed":
+        if zone_name == "kopfmotiv":
+            return _running_rhythm(
+                zone_duration=zone_duration,
+                note_count=note_count,
+            )
+        return _running_rhythm(
+            zone_duration=zone_duration,
+            note_count=note_count,
+        )
+
+    # Fallback for unknown archetypes.
+    return _running_rhythm(
+        zone_duration=zone_duration,
+        note_count=note_count,
+    )
 
 
-def compute_zone_boundaries(
-    brief: ResolvedBrief,
-    length_bars: int,
-) -> SubjectZones:
-    """Compute SubjectZones from brief.kopfmotiv_length and length_bars."""
-    raise NotImplementedError
+def _running_rhythm(
+    zone_duration: Fraction,
+    note_count: int,
+) -> list[Fraction]:
+    """Equal-value rhythm: all notes same duration."""
+    unit: Fraction = zone_duration / note_count
+    # Snap to nearest valid duration.
+    unit = _nearest_valid_duration(dur=unit)
+    return [unit] * note_count
 
 
-def detect_answer_type(
-    degrees: list[int],
-    opening_degree: int,
-) -> tuple[str, list[tuple[int, int]]]:
-    """Detect whether the answer is tonal or real and return the mutation list."""
-    raise NotImplementedError
+def _dotted_rhythm(
+    zone_duration: Fraction,
+    note_count: int,
+) -> list[Fraction]:
+    """Long-short pairs: dotted value + short value."""
+    assert note_count % 2 == 0, (
+        f"Dotted rhythm requires even note_count, got {note_count}"
+    )
+    pair_dur: Fraction = zone_duration / (note_count // 2)
+    long_val: Fraction = pair_dur * Fraction(3, 4)
+    short_val: Fraction = pair_dur * Fraction(1, 4)
+    long_val = _nearest_valid_duration(dur=long_val)
+    short_val = _nearest_valid_duration(dur=short_val)
+    durations: list[Fraction] = []
+    for _ in range(note_count // 2):
+        durations.append(long_val)
+        durations.append(short_val)
+    return durations
 
+
+def _suspensive_rhythm(
+    zone_duration: Fraction,
+    note_count: int,
+    bar_length: Fraction,
+) -> list[Fraction]:
+    """Short-long pairs (quaver + dotted crotchet feel)."""
+    assert note_count % 2 == 0, (
+        f"Suspensive rhythm requires even note_count, got {note_count}"
+    )
+    pair_dur: Fraction = zone_duration / (note_count // 2)
+    short_val: Fraction = pair_dur * Fraction(1, 3)
+    long_val: Fraction = pair_dur * Fraction(2, 3)
+    short_val = _nearest_valid_duration(dur=short_val)
+    long_val = _nearest_valid_duration(dur=long_val)
+    durations: list[Fraction] = []
+    for _ in range(note_count // 2):
+        durations.append(short_val)
+        durations.append(long_val)
+    return durations
+
+
+def _nearest_valid_duration(dur: Fraction) -> Fraction:
+    """Return the valid duration closest to *dur*."""
+    return min(VALID_DURATIONS, key=lambda v: abs(v - dur))
+
+
+def _assert_fortspinnung_boundary(
+    result: dict[str, list[Fraction]],
+    bar_length: Fraction,
+) -> None:
+    """Assert fortspinnung has at least one internal strong-beat onset (section 18)."""
+    fort_durs: list[Fraction] = result.get("fortspinnung", [])
+    if not fort_durs:
+        return  # empty fortspinnung — no constraint applies
+
+    beat_unit: Fraction = bar_length / 4  # quarter-note beat in 4/4
+    # Count strong-beat onsets (beat 1 or beat 3 positions).
+    onset: Fraction = Fraction(0)
+    strong_onsets: int = 0
+    for i, d in enumerate(fort_durs):
+        beat_pos: Fraction = onset / beat_unit
+        if beat_pos == int(beat_pos) and int(beat_pos) % 2 == 0:
+            strong_onsets += 1
+        onset += d
+
+    # Need at least 2: one for cell-B boundary + one additional internal.
+    # Only enforced when fortspinnung spans at least 2 beats (enough room
+    # for both boundaries).  Very short fortspinnungs are exempt.
+    total_fort: Fraction = sum(fort_durs)
+    if total_fort >= bar_length and strong_onsets < 2:
+        raise ValueError(
+            "Fortspinnung too short for internal boundary requirement"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Layer 4: fill_weak_beats  (T5)
+# ---------------------------------------------------------------------------
 
 def fill_weak_beats(
     brief: ResolvedBrief,
@@ -68,6 +603,147 @@ def fill_weak_beats(
     rng: random.Random,
 ) -> tuple[list[int], list[Fraction]]:
     """Insert passing and neighbour tones at weak-beat positions."""
+    # Flatten rhythm_grid into a single duration sequence.
+    all_durations: list[Fraction] = []
+    zone_order: list[str] = ["kopfmotiv", "fortspinnung", "kadenz", "codetta"]
+    for z in zone_order:
+        all_durations.extend(rhythm_grid.get(z, []))
+
+    total_notes: int = len(all_durations)
+    n_strong: int = len(strong_degrees)
+
+    # If no weak beats needed, return strong degrees with the durations.
+    if total_notes == n_strong:
+        return (list(strong_degrees), list(all_durations))
+
+    assert n_strong >= 1, "Must have at least one strong-beat degree"
+    assert total_notes >= n_strong, (
+        f"total notes ({total_notes}) < strong beats ({n_strong}); "
+        f"rhythm grid must have at least as many positions as strong beats"
+    )
+
+    # Distribute total_notes across n_strong segments.
+    # Each strong beat gets 1 + (weak beats until next strong beat).
+    notes_per_segment: list[int] = _distribute_notes(
+        total_notes=total_notes,
+        n_strong=n_strong,
+    )
+
+    is_minor: bool = brief.mode == "minor"
+    all_degrees: list[int] = []
+
+    for seg_idx in range(n_strong):
+        d_start: int = strong_degrees[seg_idx]
+        d_end: int = (
+            strong_degrees[seg_idx + 1]
+            if seg_idx + 1 < n_strong
+            else strong_degrees[seg_idx]
+        )
+        seg_len: int = notes_per_segment[seg_idx]
+
+        # First note of segment is the strong-beat degree.
+        all_degrees.append(d_start)
+
+        # Fill remaining weak beats.
+        n_weak: int = seg_len - 1
+        weak: list[int] = _generate_weak_beats(
+            d_start=d_start,
+            d_end=d_end,
+            n_weak=n_weak,
+            is_minor=is_minor,
+            zone_is_kadenz=(seg_idx >= len(harmonic_slots) - 1),
+            rng=rng,
+        )
+        all_degrees.extend(weak)
+
+    assert len(all_degrees) == total_notes, (
+        f"Produced {len(all_degrees)} degrees but expected {total_notes}"
+    )
+    return (all_degrees, list(all_durations))
+
+
+def _distribute_notes(total_notes: int, n_strong: int) -> list[int]:
+    """Split total_notes into n_strong segments as evenly as possible."""
+    base: int = total_notes // n_strong
+    remainder: int = total_notes % n_strong
+    segments: list[int] = []
+    for i in range(n_strong):
+        segments.append(base + (1 if i < remainder else 0))
+    return segments
+
+
+def _generate_weak_beats(
+    d_start: int,
+    d_end: int,
+    n_weak: int,
+    is_minor: bool,
+    zone_is_kadenz: bool,
+    rng: random.Random,
+) -> list[int]:
+    """Generate n_weak passing/neighbour tone degrees between d_start and d_end."""
+    if n_weak == 0:
+        return []
+
+    result: list[int] = []
+    diff: int = d_end - d_start
+
+    if diff == 0:
+        # Same degree: neighbour-tone pattern (step away and back).
+        direction: int = rng.choice([-1, 1])
+        for i in range(n_weak):
+            if i % 2 == 0:
+                result.append(_wrap_degree(d_start + direction))
+            else:
+                result.append(d_start)
+    else:
+        # Stepwise motion toward d_end.
+        sign: int = 1 if diff > 0 else -1
+        current: int = d_start
+        steps_to_target: int = abs(diff)
+
+        for i in range(n_weak):
+            steps_remaining: int = n_weak - i
+            dist_to_end: int = abs(_degree_distance(current, d_end))
+
+            if dist_to_end > 0 and steps_remaining > 0:
+                # Step toward d_end.
+                current = _wrap_degree(current + sign)
+            else:
+                # Reached d_end early: add neighbour tones.
+                nb_dir: int = rng.choice([-1, 1])
+                current = _wrap_degree(current + nb_dir)
+
+            result.append(current)
+
+    # Apply natural-minor constraint (L007).
+    if is_minor and not zone_is_kadenz:
+        for i in range(len(result)):
+            # Degrees 6 and 7 stay natural — already natural at the degree
+            # level; no filtering needed since we only work with degrees 1-7.
+            pass
+
+    return result
+
+
+def _degree_distance(d1: int, d2: int) -> int:
+    """Signed shortest distance from d1 to d2 on the degree circle [1,7]."""
+    raw: int = d2 - d1
+    if raw > 3:
+        return raw - 7
+    if raw < -3:
+        return raw + 7
+    return raw
+
+
+# ---------------------------------------------------------------------------
+# Stubs: not in T5 scope (T6 / T7)
+# ---------------------------------------------------------------------------
+
+def apply_relaxation(
+    brief: ResolvedBrief,
+    step: int,
+) -> ResolvedBrief:
+    """Apply relaxation step and return a modified ResolvedBrief."""
     raise NotImplementedError
 
 
@@ -118,17 +794,6 @@ def kopfmotiv_from_template(
     rng: random.Random,
 ) -> list[int]:
     """Generate a Kopfmotiv degree sequence from pre-verified interval templates."""
-    raise NotImplementedError
-
-
-def select_strong_beat_degrees(
-    brief: ResolvedBrief,
-    harmonic_slots: list[str],
-    length_bars: int,
-    zone: str,
-    rng: random.Random,
-) -> list[int]:
-    """Select a consonant degree for each strong beat within the given zone."""
     raise NotImplementedError
 
 

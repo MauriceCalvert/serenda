@@ -391,17 +391,23 @@ def check_generate_cs1_independent_of_cs2(minimal_fugue_brief: ResolvedBrief) ->
 
 def check_detect_answer_type_real() -> None:
     """Degree sequence [1,2,3,2,1] with opening_degree=1 produces ("real", [])."""
-    detect_answer_type(degrees=[1, 2, 3, 2, 1], opening_degree=1)
+    answer_type, mutations = detect_answer_type(degrees=[1, 2, 3, 2, 1], opening_degree=1)
+    assert answer_type == "real"
+    assert mutations == []
 
 
 def check_detect_answer_type_tonal() -> None:
     """Sequence crossing tonic-dominant boundary produces ("tonal", [(idx, delta)])."""
-    detect_answer_type(degrees=[1, 2, 3, 4, 5, 4, 5], opening_degree=1)
+    answer_type, mutations = detect_answer_type(degrees=[1, 2, 3, 4, 5, 4, 5], opening_degree=1)
+    assert answer_type == "tonal"
+    assert len(mutations) == 1
+    assert mutations[0][0] == 4  # index of first degree in dominant region
 
 
 def check_detect_answer_type_leap_crossing_raises() -> None:
     """Leap straddling degrees 4 and 5 without landing on either raises ValueError."""
-    detect_answer_type(degrees=[1, 2, 3, 6, 7], opening_degree=1)
+    with pytest.raises(ValueError, match="leap crossing"):
+        detect_answer_type(degrees=[1, 2, 3, 6, 7], opening_degree=1)
 
 
 # ---------------------------------------------------------------------------
@@ -410,7 +416,9 @@ def check_detect_answer_type_leap_crossing_raises() -> None:
 
 def check_compute_zone_boundaries_no_codetta(minimal_invention_brief: ResolvedBrief) -> None:
     """For a 2-bar 4/4 invention with kopfmotiv_length=Fraction(1,2), codetta_end is None."""
-    compute_zone_boundaries(brief=minimal_invention_brief, length_bars=2)
+    zones = compute_zone_boundaries(brief=minimal_invention_brief, length_bars=2)
+    assert zones.codetta_end is None
+    assert zones.kadenz_end == 2  # 2 slots total with bar harmonic rhythm
 
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,15 @@
 # Completed
 
+## 2026-03-15 18:30 — T5: Layers 1-4
+
+Implemented 6 functions in `src/subject_generator.py`: `detect_answer_type`, `compute_zone_boundaries`, `build_harmonic_skeleton` (Layer 1), `select_strong_beat_degrees` (Layer 2), `apply_rhythmic_archetype` (Layer 3), `fill_weak_beats` (Layer 4). Added 14-chord tone tables, progression tables, consonance-interval computation, semitone maps. Updated 3 tests from stub assertions to real assertions. 39/39 tests pass.
+
+**Bob:** No audible output (infrastructure). Test degree sequence has clean scalar opening but degenerates into neighbour-tone oscillation. Kadenz lacks directional close.
+
+**Chaz:** Weak-beat filling neighbour branch too rigid (`_generate_weak_beats`). Kadenz approach shaping absent. Both deferred to T7.
+
+**Open:** Weak-beat musical quality; no end-to-end generation yet.
+
 ## 2026-03-15 17:00 — T4: Subject generator stubs
 
 Created `src/subject_generator.py` (13 stubs, 7 constants) and `tests/subject_generator_test.py` (25 tests). All 25 tests collected; 21 PASS, 4 FAIL with NotImplementedError (direct-call tests per spec). Zero import/type/attribute errors. No regressions (35 pre-existing tests still pass).
