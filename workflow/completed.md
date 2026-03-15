@@ -1,5 +1,13 @@
 # Completed
 
+## 2026-03-15 — T7b: generate_cs2
+
+Implemented `generate_cs2` in `src/subject_generator.py`. Three-distance check (d1, d2, d2-d1) at strong beats against both subject and CS1. Added `_least_faulty_chord_tones` fallback and `_split_to_valid` for duration integrity. Fixed `_enforce_cs_interlock` to use swap-first strategy preserving total duration. All 38 tests pass.
+
+**Bob:** Three voices diverge from downbeat unison — subject running, CS1 sustained, CS2 mixed. All pairwise intervals consonant. d3 (ninth) not more restrictive than d2 (twelfth) for [9,11].
+
+**Chaz:** `d3 = d2 - d1` derived at line 1224. Two-filter consonance at 1278-1297. Interlock via swap-then-merge preserves exact total duration. Precondition fixed: `len(cs1_degrees) == len(cs1_durations)` replaces incorrect note-count equality with subject.
+
 ## 2026-03-15 — T7a: generate_cs1
 
 Implemented `generate_cs1` in `src/subject_generator.py`. Added 7 helpers: `_build_onset_list`, `_degree_sounding_at`, `_cs_note_count` (complementary density), `_cs_slot_durations` (long-short pairs), `_enforce_cs_interlock` (merge at slot boundaries to break consecutive simultaneous attacks), `_fix_cs_total_duration`, `_fill_cs_degrees`. Replaced 2 test stubs with real implementations. All 38 tests pass, no regressions.

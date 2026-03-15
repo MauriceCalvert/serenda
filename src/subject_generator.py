@@ -299,11 +299,12 @@ def _enforce_cs_interlock(
     subject_onsets: list[Fraction],
     metre: tuple[int, int],
 ) -> list[Fraction]:
-    """Merge CS notes at slot boundaries to break consecutive simultaneous attacks.
+    """Break consecutive simultaneous strong-beat attacks by swapping durations.
 
     Scans for pairs of consecutive strong beats where both subject and CS
-    attack simultaneously.  When found, merges the CS note at the second
-    strong beat into the preceding CS note, eliminating one attack point.
+    attack simultaneously.  When found, swaps the CS note at the collision
+    with its predecessor, shifting the onset away from the strong beat.
+    If swap does not help, merges the two notes into one (reducing note count).
     Single forward pass — no iterative fixing (X002).
     """
     result: list[Fraction] = list(cs_durations)
@@ -317,7 +318,7 @@ def _enforce_cs_interlock(
     strong_beat_step: Fraction = beat_unit * 2  # beats 0,2,4... in beat units
 
     prev_simultaneous_onset: Fraction | None = None
-    merge_indices: list[int] = []
+    fix_indices: list[int] = []
 
     cs_onsets: list[Fraction] = _build_onset_list(durations=result)
     for i, cs_onset in enumerate(cs_onsets):
@@ -332,23 +333,52 @@ def _enforce_cs_interlock(
             prev_simultaneous_onset is not None
             and cs_onset - prev_simultaneous_onset == strong_beat_step
         ):
-            # Consecutive simultaneous: merge this note into predecessor.
-            merge_indices.append(i)
-            prev_simultaneous_onset = None  # reset to avoid chain merges
+            fix_indices.append(i)
+            prev_simultaneous_onset = None  # reset to avoid chain fixes
         else:
             prev_simultaneous_onset = cs_onset
 
-    # Apply merges from right to left so indices stay valid.
-    for idx in reversed(merge_indices):
+    # Apply fixes from right to left so indices stay valid.
+    for idx in reversed(fix_indices):
         assert idx > 0, (
-            f"Cannot merge CS note at index 0 (onset {cs_onsets[idx]})"
+            f"Cannot fix CS note at index 0 (onset {cs_onsets[idx]})"
         )
-        result[idx - 1] = _nearest_valid_duration(
-            dur=result[idx - 1] + result[idx],
-        )
-        del result[idx]
+        # Try swap: exchange durations of notes at idx-1 and idx.
+        if result[idx - 1] != result[idx]:
+            result[idx - 1], result[idx] = result[idx], result[idx - 1]
+            # Verify the swap actually moved the onset off the strong beat.
+            new_onsets: list[Fraction] = _build_onset_list(durations=result)
+            new_onset: Fraction = new_onsets[idx]
+            if (
+                _is_strong_beat_onset(onset=new_onset, metre=metre)
+                and new_onset in subj_strong
+            ):
+                # Swap didn't help; revert and merge instead.
+                result[idx - 1], result[idx] = result[idx], result[idx - 1]
+                result[idx - 1] = result[idx - 1] + result[idx]
+                # Split merged duration into valid parts if needed.
+                result[idx - 1:idx + 1] = _split_to_valid(
+                    dur=result[idx - 1],
+                )
+        else:
+            # Equal durations: merge is the only option.
+            result[idx - 1] = result[idx - 1] + result[idx]
+            result[idx - 1:idx + 1] = _split_to_valid(dur=result[idx - 1])
 
     return result
+
+
+def _split_to_valid(dur: Fraction) -> list[Fraction]:
+    """Return *dur* as one or two valid durations summing exactly to *dur*."""
+    if dur in VALID_DURATIONS:
+        return [dur]
+    # Try splitting into two valid durations.
+    for v in sorted(VALID_DURATIONS, reverse=True):
+        remainder: Fraction = dur - v
+        if remainder > Fraction(0) and remainder in VALID_DURATIONS:
+            return [v, remainder]
+    # Fallback: nearest valid (total may shift; _fix_cs_total_duration corrects).
+    return [_nearest_valid_duration(dur=dur)]
 
 
 def _fix_cs_total_duration(
@@ -376,6 +406,27 @@ def _fix_cs_total_duration(
             dur=remainder,
         )
     return result
+
+
+def _least_faulty_chord_tones(
+    chord_tones: frozenset[int],
+    subj_deg: int,
+    cs1_deg: int,
+    safe_subj_cs2: frozenset[int],
+    safe_cs1_cs2: frozenset[int],
+) -> list[int]:
+    """Return chord tones sorted by fewest distance violations (for CS2 fallback)."""
+    scored: list[tuple[int, int]] = []
+    for c in chord_tones:
+        faults: int = 0
+        if (subj_deg - c) % 7 not in safe_subj_cs2:
+            faults += 1
+        if (cs1_deg - c) % 7 not in safe_cs1_cs2:
+            faults += 1
+        scored.append((faults, c))
+    scored.sort(key=lambda x: x[0])
+    best_faults: int = scored[0][0]
+    return [c for f, c in scored if f == best_faults]
 
 
 def _fill_cs_degrees(
@@ -1190,7 +1241,148 @@ def generate_cs2(
     rng: random.Random,
 ) -> tuple[list[int], list[Fraction]]:
     """Generate CS2 degree and duration sequence against subject and CS1."""
-    raise NotImplementedError
+    assert len(brief.inversion_distances) == 2
+    assert len(cs1_degrees) == len(cs1_durations)
+    assert sum(cs1_durations) == sum(subject_durations), (
+        f"CS1 total duration {sum(cs1_durations)} != subject total "
+        f"{sum(subject_durations)}; CS1 was not generated against this subject"
+    )
+
+    d1: int = brief.inversion_distances[0]
+    d2: int = brief.inversion_distances[1]
+    d3: int = d2 - d1  # implicit third distance (CS1 vs CS2)
+
+    safe_subj_cs2: frozenset[int] = _combined_safe_intervals(distances=[d2])
+    safe_cs1_cs2: frozenset[int] = _combined_safe_intervals(distances=[d3])
+
+    total_duration: Fraction = sum(subject_durations)
+    n_slots: int = len(harmonic_slots)
+    slot_duration: Fraction = total_duration / n_slots
+
+    # Build onset positions for subject and CS1.
+    subject_onsets: list[Fraction] = _build_onset_list(
+        durations=subject_durations,
+    )
+    cs1_onsets: list[Fraction] = _build_onset_list(
+        durations=cs1_durations,
+    )
+
+    # --- CS2 rhythm: complementary to both subject and CS1 ---
+    # Use CS1 durations as the reference for complementary density,
+    # so CS2 differs from CS1 (which already differs from subject).
+    cs2_durations: list[Fraction] = []
+    for slot_idx in range(n_slots):
+        slot_start: Fraction = slot_idx * slot_duration
+        cs1_durs_in_slot: list[Fraction] = [
+            d for o, d in zip(cs1_onsets, cs1_durations)
+            if slot_start <= o < slot_start + slot_duration
+        ]
+        cs1_count: int = len(cs1_durs_in_slot)
+        cs2_count: int = _cs_note_count(
+            subj_count=cs1_count,
+            subject_durs_in_slot=cs1_durs_in_slot,
+            slot_duration=slot_duration,
+        )
+        slot_durs: list[Fraction] = _cs_slot_durations(
+            cs_count=cs2_count,
+            slot_duration=slot_duration,
+        )
+        cs2_durations.extend(slot_durs)
+
+    # Interlock against both subject and CS1 onsets.
+    all_other_onsets: list[Fraction] = sorted(
+        set(subject_onsets) | set(cs1_onsets),
+    )
+    cs2_durations = _enforce_cs_interlock(
+        cs_durations=cs2_durations,
+        subject_onsets=all_other_onsets,
+        metre=brief.metre,
+    )
+
+    cs2_durations = _fix_cs_total_duration(
+        cs_durations=cs2_durations,
+        target=total_duration,
+    )
+
+    for i, d in enumerate(cs2_durations):
+        assert d in VALID_DURATIONS, (
+            f"CS2 duration[{i}] = {d} not in VALID_DURATIONS"
+        )
+    assert sum(cs2_durations) == total_duration, (
+        f"CS2 total duration {sum(cs2_durations)} != subject total "
+        f"{total_duration}"
+    )
+
+    # --- Strong-beat degree selection (three-distance check) ---
+    cs2_onsets: list[Fraction] = _build_onset_list(durations=cs2_durations)
+    strong_indices: list[int] = []
+    strong_degrees: list[int] = []
+
+    for i, cs2_onset in enumerate(cs2_onsets):
+        if not _is_strong_beat_onset(onset=cs2_onset, metre=brief.metre):
+            continue
+        strong_indices.append(i)
+        slot_idx: int = min(
+            int(cs2_onset / slot_duration), n_slots - 1,
+        )
+        chord: str = harmonic_slots[slot_idx]
+        chord_tones: frozenset[int] = CHORD_TONES[chord]
+
+        subj_deg: int = _degree_sounding_at(
+            position=cs2_onset,
+            onsets=subject_onsets,
+            degrees=subject_degrees,
+        )
+        cs1_deg: int = _degree_sounding_at(
+            position=cs2_onset,
+            onsets=cs1_onsets,
+            degrees=cs1_degrees,
+        )
+
+        # Three-distance filter: subject-CS2, CS1-CS2 must both be consonant.
+        candidates: list[int] = [
+            c for c in chord_tones
+            if (
+                (subj_deg - c) % 7 in safe_subj_cs2
+                and (cs1_deg - c) % 7 in safe_cs1_cs2
+            )
+        ]
+
+        if not candidates:
+            # Fallback: pick chord tone with fewest distance violations.
+            _logger.warning(
+                "No fully consonant CS2 degree at onset %s; "
+                "using least-faulty chord tone",
+                cs2_onset,
+            )
+            candidates = _least_faulty_chord_tones(
+                chord_tones=chord_tones,
+                subj_deg=subj_deg,
+                cs1_deg=cs1_deg,
+                safe_subj_cs2=safe_subj_cs2,
+                safe_cs1_cs2=safe_cs1_cs2,
+            )
+
+        strong_degrees.append(rng.choice(candidates))
+
+    assert len(strong_indices) >= 1, (
+        "CS2 must have at least one strong-beat position"
+    )
+
+    # --- Fill weak beats ---
+    cs2_degrees: list[int] = _fill_cs_degrees(
+        strong_indices=strong_indices,
+        strong_degrees=strong_degrees,
+        total_notes=len(cs2_durations),
+        is_minor=(brief.mode == "minor"),
+        rng=rng,
+    )
+
+    assert len(cs2_degrees) == len(cs2_durations), (
+        f"CS2 produced {len(cs2_degrees)} degrees but "
+        f"{len(cs2_durations)} durations"
+    )
+    return (cs2_degrees, cs2_durations)
 
 
 # ---------------------------------------------------------------------------

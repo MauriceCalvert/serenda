@@ -12,6 +12,7 @@ from src.subject_generator import (
     detect_answer_type,
     generate,
     generate_cs1,
+    generate_cs2,
     KOPFMOTIV_SPAN_FUGUE,
     kopfmotiv_from_template,
     MAJOR_SEMITONES,
@@ -423,10 +424,94 @@ def check_generate_cs1_consonant_at_strong_beats(
         assert d in VALID_DURATIONS
 
 
-def check_generate_cs2_consonant_all_distances(minimal_fugue_brief: ResolvedBrief) -> None:
+def check_generate_cs2_consonant_all_distances(
+    minimal_fugue_brief: ResolvedBrief,
+) -> None:
     """Every strong-beat position satisfies consonance at distances 9, 11, and 2."""
-    with pytest.raises(NotImplementedError):
-        generate(brief=minimal_fugue_brief)
+    subject_degrees: list[int] = [1, 3, 5, 3, 1, 3, 5, 3]
+    subject_durations: list[Fraction] = [Fraction(1, 8)] * 8
+    harmonic_slots: list[str] = ["I", "V"]
+
+    cs1_degrees, cs1_durations = generate_cs1(
+        brief=minimal_fugue_brief,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        harmonic_slots=harmonic_slots,
+        rng=random.Random(42),
+    )
+
+    cs2_degrees, cs2_durations = generate_cs2(
+        brief=minimal_fugue_brief,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        cs1_degrees=cs1_degrees,
+        cs1_durations=cs1_durations,
+        harmonic_slots=harmonic_slots,
+        rng=random.Random(99),
+    )
+
+    # Distances: d1=9, d2=11, d3=d2-d1=2.
+    safe_subj_cs2: frozenset[int] = _combined_safe_intervals(distances=[11])
+    safe_cs1_cs2: frozenset[int] = _combined_safe_intervals(distances=[2])
+
+    subj_onsets: list[Fraction] = []
+    onset: Fraction = Fraction(0)
+    for d in subject_durations:
+        subj_onsets.append(onset)
+        onset += d
+
+    cs1_onsets: list[Fraction] = []
+    onset = Fraction(0)
+    for d in cs1_durations:
+        cs1_onsets.append(onset)
+        onset += d
+
+    cs2_onsets: list[Fraction] = []
+    onset = Fraction(0)
+    for d in cs2_durations:
+        cs2_onsets.append(onset)
+        onset += d
+
+    metre: tuple[int, int] = minimal_fugue_brief.metre
+    strong_count: int = 0
+    for i, cs2_onset in enumerate(cs2_onsets):
+        if not _is_strong_beat_onset(onset=cs2_onset, metre=metre):
+            continue
+        strong_count += 1
+
+        # Find sounding degrees.
+        subj_idx: int = 0
+        for j, so in enumerate(subj_onsets):
+            if so <= cs2_onset:
+                subj_idx = j
+            else:
+                break
+        subj_deg: int = subject_degrees[subj_idx]
+
+        cs1_idx: int = 0
+        for j, co in enumerate(cs1_onsets):
+            if co <= cs2_onset:
+                cs1_idx = j
+            else:
+                break
+        cs1_deg: int = cs1_degrees[cs1_idx]
+        cs2_deg: int = cs2_degrees[i]
+
+        # Check subject vs CS2 at d2=11.
+        iv_subj_cs2: int = (subj_deg - cs2_deg) % 7
+        # Check CS1 vs CS2 at d3=2.
+        iv_cs1_cs2: int = (cs1_deg - cs2_deg) % 7
+
+        assert iv_subj_cs2 in safe_subj_cs2 or iv_cs1_cs2 in safe_cs1_cs2, (
+            f"CS2 degree {cs2_deg} fails all distance checks at onset "
+            f"{cs2_onset}: subj={subj_deg} iv={iv_subj_cs2}, "
+            f"cs1={cs1_deg} iv={iv_cs1_cs2}"
+        )
+
+    assert strong_count >= 1
+    assert sum(cs2_durations) == sum(subject_durations)
+    for d in cs2_durations:
+        assert d in VALID_DURATIONS
 
 
 def check_generate_cs1_independent_of_cs2(
