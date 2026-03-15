@@ -1,0 +1,278 @@
+"""Load genre and affect files, overlay brief, and return a ResolvedBrief."""
+
+import logging
+import random
+from fractions import Fraction
+from pathlib import Path
+
+import yaml
+
+from src.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
+from src import key_journey_resolver
+
+
+DEFAULT_SEED: int = 42
+
+VALID_STRETTO: frozenset = frozenset({"none", "optional", "expected", "required"})
+VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
+VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
+VALID_CODETTA: frozenset = frozenset({"none", "optional", "required"})
+VALID_ARCHETYPES: frozenset = frozenset({"scalar", "triadic", "chromatic", "compound", "sequence"})
+VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augmented_sixth"})
+VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
+VALID_MODES: frozenset = frozenset({"major", "minor"})
+VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
+
+STRETTO_SEQUENCE_WARNING: str = (
+    "stretto=required with archetype=sequence: span limit 5st will reject all "
+    "sequence heads; consider archetype=scalar or stretto=expected"
+)
+TRIPLE_INVERSION_WARNING: str = (
+    "inversion_distances=[9,11] with stretto=required: combined consonance "
+    "check is highly restrictive; expect frequent relaxation"
+)
+
+logger = logging.getLogger(__name__)
+
+
+def resolve(
+    genres_dir: Path,
+    affects_dir: Path,
+    brief: dict,
+) -> ResolvedBrief:
+    """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
+
+    # Step 1 -- Load genre file and overlay brief.
+    if "genre" not in brief:
+        raise ValueError("brief must contain genre")
+    genre_path = genres_dir / f"{brief['genre']}.genre.yaml"
+    if not genre_path.exists():
+        raise FileNotFoundError(genre_path)
+
+    with genre_path.open(encoding="ascii") as fh:
+        merged: dict = yaml.safe_load(fh)
+
+    for key, value in brief.items():
+        merged[key] = value
+
+    # Validate genre-level fields.
+    metre = merged.get("metre")
+    if (
+        not isinstance(metre, list)
+        or len(metre) != 2
+        or not all(isinstance(x, int) for x in metre)
+        or metre[1] not in {2, 4, 8}
+    ):
+        raise ValueError(
+            f"metre must be a list of two ints with denominator in {{2,4,8}}, got {metre!r}"
+        )
+
+    voice_count = merged.get("voice_count")
+    if voice_count not in {2, 3}:
+        raise ValueError(f"voice_count must be 2 or 3, got {voice_count!r}")
+
+    subject_length_bars = merged.get("subject_length_bars")
+    if (
+        not isinstance(subject_length_bars, list)
+        or len(subject_length_bars) != 2
+        or not all(isinstance(x, int) and x > 0 for x in subject_length_bars)
+        or subject_length_bars[1] < subject_length_bars[0]
+    ):
+        raise ValueError(
+            f"subject_length_bars must be [min, max] of two positive ints with max >= min, "
+            f"got {subject_length_bars!r}"
+        )
+
+    inversion_distances = merged.get("inversion_distances")
+    if (
+        not isinstance(inversion_distances, list)
+        or len(inversion_distances) == 0
+        or not all(x in VALID_INVERSION_STEPS for x in inversion_distances)
+        or len(inversion_distances) != voice_count - 1
+    ):
+        raise ValueError(
+            f"inversion_distances must be non-empty list of values in {VALID_INVERSION_STEPS} "
+            f"with len == voice_count - 1 ({voice_count - 1}), got {inversion_distances!r}"
+        )
+
+    stretto = merged.get("stretto")
+    if stretto not in VALID_STRETTO:
+        raise ValueError(f"stretto must be in {VALID_STRETTO}, got {stretto!r}")
+
+    opening_degree = merged.get("opening_degree")
+    if opening_degree not in {1, 5}:
+        raise ValueError(f"opening_degree must be 1 or 5, got {opening_degree!r}")
+
+    harmonic_rhythm = merged.get("harmonic_rhythm")
+    if harmonic_rhythm not in VALID_HARMONIC_RHYTHM:
+        raise ValueError(f"harmonic_rhythm must be in {VALID_HARMONIC_RHYTHM}, got {harmonic_rhythm!r}")
+
+    scope = merged.get("scope")
+    if scope not in VALID_SCOPE:
+        raise ValueError(f"scope must be in {VALID_SCOPE}, got {scope!r}")
+
+    codetta = merged.get("codetta")
+    if codetta not in VALID_CODETTA:
+        raise ValueError(f"codetta must be in {VALID_CODETTA}, got {codetta!r}")
+
+    archetype_bias = merged.get("archetype_bias")
+    if (
+        not isinstance(archetype_bias, list)
+        or len(archetype_bias) == 0
+        or not all(x in VALID_ARCHETYPES for x in archetype_bias)
+    ):
+        raise ValueError(
+            f"archetype_bias must be a non-empty list of values in {VALID_ARCHETYPES}, "
+            f"got {archetype_bias!r}"
+        )
+
+    kopfmotiv_length_raw = merged.get("kopfmotiv_length")
+    kopfmotiv_length = Fraction(kopfmotiv_length_raw)
+    if kopfmotiv_length <= 0:
+        raise ValueError(
+            f"kopfmotiv_length must parse as a positive Fraction, got {kopfmotiv_length_raw!r}"
+        )
+
+    # Parse instrument_profile.
+    profile_dict = merged.get("instrument_profile", {})
+    name = profile_dict["name"]
+    max_leap = int(profile_dict["max_leap"])
+    requires_rest = bool(profile_dict["requires_rest"])
+    if requires_rest:
+        if "breath_unit" not in profile_dict:
+            raise ValueError(
+                "instrument_profile.breath_unit required when requires_rest is true"
+            )
+        breath_unit = Fraction(profile_dict["breath_unit"])
+    else:
+        breath_unit = None
+    instrument_profile = InstrumentProfile(
+        name=name,
+        max_leap=max_leap,
+        requires_rest=requires_rest,
+        breath_unit=breath_unit,
+    )
+
+    subject_modulates = bool(merged.get("subject_modulates", False))
+    opening_octave = int(merged.get("opening_octave", 5))
+
+    # Step 2 -- Resolve affect.
+    affect_name = brief.get("affect", merged["default_affect"])
+    affect_path = affects_dir / f"{affect_name.lower()}.yaml"
+    if not affect_path.exists():
+        raise FileNotFoundError(affect_path)
+
+    with affect_path.open(encoding="ascii") as fh:
+        affect_data: dict = yaml.safe_load(fh)
+
+    mode = affect_data["mode"]
+    rhythmic_archetype = affect_data["rhythmic_archetype"]
+    sequenceability_weight = float(affect_data["sequenceability_weight"])
+    key_set = affect_data["key_set"]
+    iv = affect_data["interval_vocabulary"]
+    interval_vocabulary = IntervalVocabulary(
+        step_bias=float(iv["step_bias"]),
+        max_leap_semitones=int(iv["max_leap_semitones"]),
+        ascending_bias=float(iv["ascending_bias"]),
+        chromaticism=iv["chromaticism"],
+    )
+
+    if mode not in VALID_MODES:
+        raise ValueError(f"affect mode must be in {VALID_MODES}, got {mode!r}")
+    if rhythmic_archetype not in VALID_RHYTHMIC_ARCH:
+        raise ValueError(
+            f"rhythmic_archetype must be in {VALID_RHYTHMIC_ARCH}, got {rhythmic_archetype!r}"
+        )
+    if not 0.0 <= sequenceability_weight <= 1.0:
+        raise ValueError(
+            f"sequenceability_weight must be in [0.0, 1.0], got {sequenceability_weight!r}"
+        )
+    if not 0.0 <= interval_vocabulary.step_bias <= 1.0:
+        raise ValueError(
+            f"step_bias must be in [0.0, 1.0], got {interval_vocabulary.step_bias!r}"
+        )
+    if not 0.0 <= interval_vocabulary.ascending_bias <= 1.0:
+        raise ValueError(
+            f"ascending_bias must be in [0.0, 1.0], got {interval_vocabulary.ascending_bias!r}"
+        )
+    if interval_vocabulary.chromaticism not in VALID_CHROMATICISM:
+        raise ValueError(
+            f"chromaticism must be in {VALID_CHROMATICISM}, got {interval_vocabulary.chromaticism!r}"
+        )
+
+    # Step 3 -- Choose home_key and build subject_key_path.
+    seed = int(brief.get("seed", DEFAULT_SEED))
+
+    if "home_key" in brief:
+        home_key = brief["home_key"]
+    else:
+        home_key = random.Random(seed).choice(key_set)
+
+    if "key_journey" in brief:
+        journey_labels = brief["key_journey"]
+    else:
+        raw_journey = merged["key_journey_major"] if mode == "major" else merged["key_journey_minor"]
+        journey_labels = key_journey_resolver.truncate_journey(
+            journey=raw_journey,
+            scope=merged["scope"],
+        )
+
+    subject_key_path = key_journey_resolver.resolve_journey(
+        home_key=home_key,
+        journey=journey_labels,
+    )
+
+    if subject_modulates:
+        reversed_labels = list(reversed(journey_labels))
+        answer_key_path = key_journey_resolver.resolve_journey(
+            home_key=home_key,
+            journey=reversed_labels,
+        )
+    else:
+        answer_key_path = None
+
+    # Step 4 -- Choose archetype.
+    if "archetype" in brief:
+        archetype = brief["archetype"]
+        if archetype not in VALID_ARCHETYPES:
+            raise ValueError(f"archetype {archetype!r} not in VALID_ARCHETYPES")
+    else:
+        archetype = random.Random(seed + 1).choice(merged["archetype_bias"])
+
+    # Steps 5-8 -- Not stored; handled in subject_generator.
+    stretto_offset = Fraction(merged["kopfmotiv_length"])  # step 7
+
+    # L021 warnings (before building ResolvedBrief).
+    if stretto == "required" and archetype == "sequence":
+        logger.warning(STRETTO_SEQUENCE_WARNING)
+    if list(merged["inversion_distances"]) == [9, 11] and stretto == "required":
+        logger.warning(TRIPLE_INVERSION_WARNING)
+
+    # Step 9 -- Build and return ResolvedBrief.
+    return ResolvedBrief(
+        genre=brief["genre"],
+        affect=affect_name,
+        mode=mode,
+        home_key=home_key,
+        subject_key_path=subject_key_path,
+        answer_key_path=answer_key_path,
+        archetype=archetype,
+        metre=tuple(metre),
+        voice_count=voice_count,
+        subject_length_bars=tuple(subject_length_bars),
+        inversion_distances=list(inversion_distances),
+        stretto=stretto,
+        opening_degree=opening_degree,
+        harmonic_rhythm=harmonic_rhythm,
+        scope=scope,
+        kopfmotiv_length=kopfmotiv_length,
+        stretto_offset=stretto_offset,
+        opening_octave=opening_octave,
+        codetta=codetta,
+        subject_modulates=subject_modulates,
+        instrument_profile=instrument_profile,
+        seed=seed,
+        sequenceability_weight=sequenceability_weight,
+        rhythmic_archetype=rhythmic_archetype,
+        interval_vocabulary=interval_vocabulary,
+    )

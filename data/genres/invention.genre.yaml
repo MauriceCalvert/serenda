@@ -1,0 +1,25 @@
+name:                invention
+composition_model:   imitative
+default_affect:      Freude
+metre:               [4, 4]
+voice_count:         2
+subject_length_bars: [2, 4]
+inversion_distances: [7]
+stretto:             expected
+opening_degree:      1
+harmonic_rhythm:     bar
+scope:               medium
+codetta:             optional
+subject_modulates:   false
+opening_octave:      5
+
+key_journey_major: [I, V, vi, ii, I]
+key_journey_minor: [i, III, v, iv, i]
+
+archetype_bias: [scalar, sequence, triadic, compound]
+kopfmotiv_length: "1/2"
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

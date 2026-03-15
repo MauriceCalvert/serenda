@@ -1,0 +1,25 @@
+name:                fugue_3
+composition_model:   imitative
+default_affect:      Klage
+metre:               [4, 4]
+voice_count:         3
+subject_length_bars: [3, 5]
+inversion_distances: [9, 11]
+stretto:             required
+opening_degree:      1
+harmonic_rhythm:     half_bar
+scope:               extended
+codetta:             optional
+subject_modulates:   false
+opening_octave:      5
+
+key_journey_major: [I, V, vi, ii, IV, I]
+key_journey_minor: [i, III, VII, v, iv, i]
+
+archetype_bias: [triadic, chromatic, compound]
+kopfmotiv_length: "1/2"
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false
