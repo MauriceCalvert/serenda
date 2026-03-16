@@ -1,36 +1,34 @@
-## T2 Result: Rhythm Enumeration + CP-SAT Constants
+## T3 Result: Kopfmotiv Search + Objective Scoring
 
 ### Code Changes
 
-1. **`src/subject_generator/sg_constants.py`** -- appended 8 CP-SAT pipeline
-   constants (KOPFMOTIV_TOP_K, SOLVER_TIME_LIMIT_MS, KOPFMOTIV_EXHAUST_LIMIT,
-   FIGURE_WEIGHT, OSCILLATION_PENALTY, ASCENDING_BONUS, CONTRARY_MOTION_BONUS,
-   OBLIQUE_MOTION_BONUS).
+1. **`src/subject_generator/sg_objective.py`** (new) — 6 public functions:
+   `compute_fragmentation_score`, `count_clean_inversion_keys`,
+   `count_clean_stretto_offsets`, `count_transposable_levels`,
+   `rank_candidates`, `score_kopfmotiv`. Plus `KopfmotivCandidate` dataclass
+   and `CANONICAL_KEYS` constant.
 
-2. **`src/subject_generator/sg_rhythm_enum.py`** (new) -- two public functions:
-   - `enumerate_rhythm_patterns`: returns all valid duration sequences for a
-     zone, dispatching to running/dotted/suspensive/mixed helpers.
-   - `classify_beats`: classifies note onsets as strong or weak via
-     `sg_metre.is_strong_beat_onset`.
+2. **`src/subject_generator/sg_kopfmotiv.py`** (new) — `search_kopfmotiv`
+   with exhaustive enumeration for N<=5, random sampling fallback for N>5.
+   10 hard filters: opening degree, span, direction change, closing degree,
+   strong-beat chord membership, inversion consonance, stretto compatibility,
+   interval vocabulary, contour.
 
-3. **`tests/sg_rhythm_enum_test.py`** (new) -- 10 check functions covering all
-   spec tests, suspensive edge cases, mixed fallback, and infra stubs (L018,
-   M006).
+3. **`tests/sg_objective_test.py`** (new) — 7 check functions covering all
+   scoring and ranking functions.
 
-### Chaz Diagnosis (architectural only)
+4. **`tests/sg_kopfmotiv_test.py`** (new) — 11 check functions covering
+   exhaustive search, all filters, ranking, and degree range.
 
-- Running patterns are deterministic single-element lists; no enumeration
-  needed since equal-value fill has exactly one solution.
-- Dotted patterns fill with long-short pairs (3/2 * base, 1/2 * base) plus
-  optional remainder. Also typically one solution per zone.
-- Suspensive patterns enumerate barline positions via `_barlines_in_zone` and
-  merge the two notes straddling each barline into a tied 2*base duration. One
-  pattern per internal barline.
-- Mixed patterns enumerate 2^(n-1)-1 bar assignments (first bar always
-  running, at least one suspensive). Each suspensive bar merges the last note
-  of the previous bar with the first note of the current bar.
-- Strong-beat filter applied only to running/dotted and only when the zone
-  contains internal strong beat positions. Suspensive/mixed are exempt because
-  barline ties intentionally avoid strong-beat onsets.
-- All helpers assert VALID_DURATIONS membership and exact-sum invariants at
-  construction time; the outer function re-asserts.
+### Chaz Diagnosis
+
+- All parallel-fault checks route through `subject_checker.build_voice_events`
+  + `detect_parallel_faults` (MIDI-based, authoritative).
+- Tonal answer generation uses `answer_generator.generate_answer` — no
+  reimplementation of tonal mutation.
+- `rank_candidates` sorts by per-genre priority tuple: fugue=(stretto, inv,
+  trans, frag, score), invention=(trans, inv, frag, stretto, score).
+- `score_kopfmotiv` normalises each component to [0,1] before weighting.
+- Contour filter defaults to "mixed" (no constraint) since ResolvedBrief
+  does not yet expose a contour field.
+- No ortools dependency.

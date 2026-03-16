@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-03-16 — T3 (CP-SAT): Kopfmotiv Search + Objective Scoring
+
+Created `src/subject_generator/sg_objective.py` (KopfmotivCandidate, 6 scoring/ranking functions) and `src/subject_generator/sg_kopfmotiv.py` (search_kopfmotiv with exhaustive enumeration + 10 hard filters). Created `tests/sg_objective_test.py` (7 checks) and `tests/sg_kopfmotiv_test.py` (11 checks). All parallel-fault checks use subject_checker MIDI path. Ranking: fugue prefers stretto, invention prefers sequenceability.
+
 ## 2026-03-16 — T2 (CP-SAT): Rhythm Enumeration + Constants
 
 Created `src/subject_generator/sg_rhythm_enum.py` with `enumerate_rhythm_patterns` (4 archetypes: running, dotted, suspensive, mixed) and `classify_beats`. Added 8 CP-SAT constants to `sg_constants.py`. Created `tests/sg_rhythm_enum_test.py` with 10 check functions.
