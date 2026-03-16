@@ -21,6 +21,7 @@ VALID_ARCHETYPES: frozenset = frozenset({"scalar", "triadic", "chromatic", "comp
 VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augmented_sixth"})
 VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
 VALID_MODES: frozenset = frozenset({"major", "minor"})
+VALID_RHYTHM_DENSITY: frozenset = frozenset({"dense", "moderate", "sparse"})
 VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
 
 STRETTO_SEQUENCE_WARNING: str = (
@@ -49,7 +50,7 @@ def resolve(
     if not genre_path.exists():
         raise FileNotFoundError(genre_path)
 
-    with genre_path.open(encoding="ascii") as fh:
+    with genre_path.open(encoding="utf-8") as fh:
         merged: dict = yaml.safe_load(fh)
 
     for key, value in brief.items():
@@ -162,11 +163,12 @@ def resolve(
     if not affect_path.exists():
         raise FileNotFoundError(affect_path)
 
-    with affect_path.open(encoding="ascii") as fh:
+    with affect_path.open(encoding="utf-8") as fh:
         affect_data: dict = yaml.safe_load(fh)
 
     mode = affect_data["mode"]
     rhythmic_archetype = affect_data["rhythmic_archetype"]
+    rhythm_density = affect_data["rhythm_density"]
     sequenceability_weight = float(affect_data["sequenceability_weight"])
     key_set = affect_data["key_set"]
     iv = affect_data["interval_vocabulary"]
@@ -179,6 +181,10 @@ def resolve(
 
     if mode not in VALID_MODES:
         raise ValueError(f"affect mode must be in {VALID_MODES}, got {mode!r}")
+    if rhythm_density not in VALID_RHYTHM_DENSITY:
+        raise ValueError(
+            f"rhythm_density must be in {VALID_RHYTHM_DENSITY}, got {rhythm_density!r}"
+        )
     if rhythmic_archetype not in VALID_RHYTHMIC_ARCH:
         raise ValueError(
             f"rhythmic_archetype must be in {VALID_RHYTHMIC_ARCH}, got {rhythmic_archetype!r}"
@@ -274,5 +280,6 @@ def resolve(
         seed=seed,
         sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype,
+        rhythm_density=rhythm_density,
         interval_vocabulary=interval_vocabulary,
     )

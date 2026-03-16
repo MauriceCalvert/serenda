@@ -61,6 +61,7 @@ def minimal_invention_brief() -> ResolvedBrief:
         seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
+        rhythm_density="moderate",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,
@@ -103,6 +104,7 @@ def minimal_fugue_brief() -> ResolvedBrief:
         seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
+        rhythm_density="moderate",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,
@@ -212,6 +214,7 @@ def check_generate_seed_variation() -> None:
         seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
+        rhythm_density="moderate",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,
@@ -249,6 +252,7 @@ def check_generate_seed_variation() -> None:
         seed=99,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
+        rhythm_density="moderate",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,
@@ -354,6 +358,7 @@ def check_generate_minor_natural_degrees() -> None:
         seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
+        rhythm_density="moderate",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,
@@ -426,6 +431,7 @@ def check_generate_exhausted_raises() -> None:
         seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
+        rhythm_density="moderate",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,

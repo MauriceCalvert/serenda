@@ -358,6 +358,7 @@ class ResolvedBrief:
     seed:                 int
     sequenceability_weight: float          # from affect; in [0.0, 1.0]
     rhythmic_archetype:   str              # from affect
+    rhythm_density:       str              # from affect: "dense" | "moderate" | "sparse"
     interval_vocabulary:  IntervalVocabulary
 ```
 
@@ -382,6 +383,28 @@ class IntervalVocabulary:
     ascending_bias:      float  # fraction of moves that ascend; [0, 1]
     chromaticism:        str    # "none" | "chromatic_passing" | "augmented_sixth"
 ```
+
+### CellStretchMap
+
+```python
+@dataclass(frozen=True)
+class CellStretchMap:
+    cell_a_clean: frozenset[tuple[int, Fraction]]        # clean (transposition, delay) pairs for cell A
+    cell_b_clean: frozenset[tuple[int, Fraction]] | None # None if no cell B extractable
+```
+
+A (transposition, delay) pair is in `cell_a_clean` or `cell_b_clean` when the cell,
+imitated at that delay with the cell transposed by that many diatonic steps, produces
+no parallel fifths or octaves at any common offset in the overlap window.
+
+Transposition is a signed diatonic step count (e.g. -3 = descending third).
+Delay is in whole-note units (e.g. `Fraction(1)` = one bar in 4/4).
+
+Computed by `subject_checker.compute_cell_stretch_map` at subject registration time.
+Stored by `SubjectLibrary` alongside `EntryValidityMap`. Read by `episode_planner`
+to select safe imitation offsets.
+
+---
 
 ### SubjectScore
 

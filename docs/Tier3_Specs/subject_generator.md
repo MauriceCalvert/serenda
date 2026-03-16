@@ -19,6 +19,11 @@ KOPFMOTIV_SPAN_INV:   int = 9     # semitones; stretto=optional or none
 SAFE_STEP_INTERVALS:  tuple[int, ...] = (1, 2)    # diatonic steps; safe for fugue kopfmotiv
 SAFE_LEAP_INTERVALS:  tuple[int, ...] = (3, 4)    # diatonic leaps; safe for fugue kopfmotiv
 TONIC_MAX_RECURRENCE: int = 2     # max appearances of degree 1 in non-cadential body
+DENSITY_BASE_DURATION: dict[str, Fraction] = {
+    "dense":    Fraction(1, 16),   # semiquaver
+    "moderate": Fraction(1, 8),    # quaver
+    "sparse":   Fraction(1, 4),    # crotchet
+}
 ```
 
 ---
@@ -80,15 +85,26 @@ Preconditions (assert):
 def select_strong_beat_degrees(
     brief:             ResolvedBrief,
     harmonic_slots:    list[str],
-    length_bars:       int,
+    zone_onset:        Fraction,
+    zone_end:          Fraction,
     zone:              str,
     rng:               random.Random,
 ) -> list[int]:
 ```
 
-For each strong beat, selects a degree that is:
-- a member of the implied chord at that slot (§20 table), and
-- consonant at all inversion distances simultaneously (§11 table).
+For each **metrical** strong beat in `[zone_onset, zone_end)`, selects
+a degree that is:
+- a member of the implied chord active at that onset (looked up from
+  `harmonic_slots` via onset position, not by slot index), and
+- consonant at all inversion distances simultaneously (§11 table),
+  checked using `_has_consonant_pair` (the interval between the
+  selected degree and some chord tone must be in the safe set).
+
+Strong beats are derived from the metre (§9 step 8), not from the
+harmonic rhythm. In 4/4, strong beats fall every half-bar (beats 1
+and 3). With `harmonic_rhythm=bar`, a 2-bar subject has 2 harmonic
+slots but 4 metrical strong beats. Layer 2 produces one degree per
+metrical strong beat.
 
 `zone` is `"kopfmotiv"`, `"fortspinnung"`, or `"kadenz"`. Zone
 constrains which degrees are available:
@@ -106,8 +122,8 @@ non-cadential body. Reject any degree-1 selection in the non-cadential
 body if it would be the second occurrence before the midpoint of that
 body.
 
-Returns `len(harmonic_slots)` degree values (one per strong-beat slot).
-Raises `ValueError` if no valid degree exists for any slot (signals
+Returns one degree per metrical strong beat in the zone.
+Raises `ValueError` if no valid degree exists at any onset (signals
 Layer 2 exhaustion; caller escalates to relaxation protocol).
 
 ---
@@ -154,9 +170,21 @@ All durations must be in `VALID_DURATIONS` (law L006). Assert this
 before returning.
 
 `zone_note_counts` gives the number of notes needed per zone, derived
-from the strong-beat count (Layer 2) and the harmonic rhythm. The
-function must produce exactly `zone_note_counts[zone]` durations per
-zone. Assert lengths match.
+from `brief.rhythm_density` and the zone durations. The mapping from
+density to base note duration is:
+
+| `rhythm_density` | Base duration | Notes per bar (4/4) |
+|------------------|---------------|---------------------|
+| `"dense"` | semiquaver `Fraction(1,16)` | 16 |
+| `"moderate"` | quaver `Fraction(1,8)` | 8 |
+| `"sparse"` | crotchet `Fraction(1,4)` | 4 |
+
+Note counts are independent of the strong-beat count from Layer 2.
+Layer 2 produces sparse harmonic anchors; Layer 3 produces a dense
+rhythm grid; Layer 4 maps anchors onto the grid and fills gaps.
+
+The function must produce exactly `zone_note_counts[zone]` durations
+per zone. Assert lengths match.
 
 **Fortspinnung internal boundary requirement** (subject_architecture.md §18).
 The Fortspinnung rhythm must contain at least one note onset that falls
@@ -182,8 +210,15 @@ def fill_weak_beats(
 ) -> tuple[list[int], list[Fraction]]:
 ```
 
-Inserts passing and neighbour tones at weak-beat positions to produce the
-complete degree and duration sequences for all zones.
+Maps the sparse strong-beat anchors from Layer 2 onto the dense note
+grid from Layer 3 and fills gaps with passing and neighbour tones.
+
+The rhythm grid (from Layer 3) has many more notes than the strong-beat
+list (from Layer 2). The function identifies which note positions in the
+grid fall on metrical strong beats (using `_is_strong_beat_onset`),
+asserts that count matches `len(strong_degrees)`, places the anchors at
+those positions, and fills gaps between consecutive anchors with
+stepwise motion.
 
 At each weak-beat position, the degree must:
 - resolve by step to the next strong-beat degree (passing tone rule,
@@ -195,8 +230,7 @@ At each weak-beat position, the degree must:
 In minor, degrees 6 and 7 must be natural outside the Kadenz (L007).
 
 Returns `(degrees, durations)`: the complete sequence for the whole
-subject (all zones concatenated), with zones still delineated by the
-zone boundaries implicit in `zone_note_counts`.
+subject (all zones concatenated).
 
 ---
 

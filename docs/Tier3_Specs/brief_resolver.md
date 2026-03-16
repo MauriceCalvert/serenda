@@ -70,10 +70,11 @@ If `brief` contains `"affect"`, use that value. Otherwise use
 `default_affect` from the genre file. Locate
 `affects_dir / f"{affect_name.lower()}.yaml"`. Raises `FileNotFoundError`
 if absent. Parse into an `IntervalVocabulary` and extract
-`rhythmic_archetype`, `sequenceability_weight`, `mode`.
+`rhythmic_archetype`, `rhythm_density`, `sequenceability_weight`, `mode`.
 
 Validate:
 - `mode` in `{"major", "minor"}`.
+- `rhythm_density` in `VALID_RHYTHM_DENSITY` (`{"dense", "moderate", "sparse"}`).
 - `rhythmic_archetype` in `VALID_RHYTHMIC_ARCH`.
 - `sequenceability_weight` in `[0.0, 1.0]`.
 - `step_bias` and `ascending_bias` in `[0.0, 1.0]`.
