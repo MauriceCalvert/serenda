@@ -120,17 +120,21 @@ chromaticism level.
 **Rhythm density.** Sparse (long note values, few events) to dense.
 
 **Rhythmic archetype.** The characteristic rhythmic figure for the
-Fortspinnung. Determined by affect; not a free choice. Four values:
+Fortspinnung. Determined by affect; not a free choice. The archetype
+governs the Fortspinnung only. The Kopfmotiv and Kadenz have their own
+zone-specific rhythm rules (see section 21, Phase 1) that apply
+regardless of archetype. Four values:
 
-- `running`: continuous equal note values (quavers or semiquavers). Freude,
-  Stolz. Syncopation absent or rare.
-- `dotted`: long-short patterns. Dance affects, fanfare subjects.
+- `running`: continuous equal note values (quavers or semiquavers) in the
+  Fortspinnung. Freude, Stolz. Syncopation absent or rare.
+- `dotted`: long-short patterns in the Fortspinnung. Dance affects, fanfare
+  subjects.
 - `suspensive`: ties across the barline producing prepared dissonances
-  (ligatures). Klage, Seufzer. The ligature is not an ornament — it is the
-  affect's primary rhythmic vehicle. A Klage subject without syncopated
-  suspensions in the Fortspinnung is not a Klage subject.
-- `mixed`: alternates running and suspensive. Chromatic and compound
-  archetypes that are not purely lament.
+  (ligatures) in the Fortspinnung. Klage, Seufzer. The ligature is not an
+  ornament — it is the affect's primary rhythmic vehicle. A Klage subject
+  without syncopated suspensions in the Fortspinnung is not a Klage subject.
+- `mixed`: alternates running and suspensive bars in the Fortspinnung.
+  Chromatic and compound archetypes that are not purely lament.
 
 **Sequenceability weight.** A value in [0.0, 1.0] used by the scorer to
 weight cell sequenceability relative to other criteria. High for major-mode
@@ -915,117 +919,376 @@ The combination of this table and the inversion-distance consonance table
 
 ---
 
-## 21. Generation layer model
+## 21. Generation model: CP-SAT constraint pipeline
 
-The generator works in five layers. Each layer is fully resolved before the
-next begins. Working in layers reduces the search space at each stage:
-satisfying constraints layer by layer is orders of magnitude cheaper than
-satisfying all constraints simultaneously.
+The generator is a pipeline of constraint-satisfaction phases using OR-Tools
+CP-SAT. Each phase declares all musical constraints upfront and the solver
+finds solutions satisfying them simultaneously. There is no generate-and-test
+loop, no rejection sampling, and no iterative relaxation for normal
+operation. When no solution exists the solver proves INFEASIBLE.
 
 ```
-Layer 1  Harmonic skeleton
-         Assign an implied chord to each harmonic-rhythm slot (section 20).
-         Constraints: tonal function consistent with key journey;
-         no dissonant chord succession.
-         Detect whether Kadenz implies V as new tonic (modulating subject).
-         Output: chord sequence, one entry per harmonic unit;
-                 modulation flag and answer_key_path if applicable.
-
-Layer 2  Structural degrees
-         At each strong beat, select a degree that is:
-           (a) a member of the implied chord (Layer 1), and
-           (b) consonant at all inversion distances simultaneously
-               (section 11 table).
-         Apply tonic recurrence constraint (section 10).
-         Apply Kopfmotiv span constraint (section 15).
-         Output: degree at every strong beat.
-
-Layer 3  Rhythmic archetype
-         Apply the affect's rhythmic archetype to fill the beat grid
-         with note values.
-           running:     fill with equal values.
-           suspensive:  add ties across selected barlines.
-           dotted:      apply long-short pairing.
-           mixed:       alternate running and suspensive by zone.
-         Output: rhythm grid for Kopfmotiv, Fortspinnung, Kadenz.
-
-Layer 4  Melodic filling
-         Fill weak-beat positions with passing and neighbour tones
-         against the strong-beat degrees from Layer 2.
-         Weak-beat degrees may be dissonant provided they resolve
-         by step to the next strong beat.
-         Output: complete degree sequence for all zones.
-
-Layer 5  Stretto and inversion verification
-         Run the stretto check against the complete degree sequence
-         (section 15): subject vs subject, then subject vs tonal answer.
-         Run the inversion check at all distances for all strong beats.
-         If either fails, backtrack to Layer 2 and select alternate
-         strong-beat degrees.
-         Backtracking does not restart Layers 1 or 3.
+Phase 0  Harmonic skeleton           (existing, unchanged)
+Phase 1  Rhythm enumeration           (new)
+Phase 2  Kopfmotiv search             (exhaustive enumeration)
+Phase 3  Continuation search           (CP-SAT: Fortspinnung + Kadenz)
+Phase 4  CS1 search                    (CP-SAT)
+Phase 5  CS2 search                    (CP-SAT)
+  ...    CS_N search                   (CP-SAT, for each additional voice)
+Phase F  Answer + codetta              (existing, wired to winning candidate)
 ```
 
-Backtracking depth is bounded: Layer 2 has a finite set of chord-tone
-choices at each strong beat. If the full Layer 2 search space is exhausted,
-the generator escalates to the relaxation protocol (section 15).
+Each CP-SAT phase takes all prior voices as fixed input and solves for the
+new voice's pitch sequence. Adding a voice is adding a phase with the same
+structure plus pairwise consonance constraints against every existing voice.
+CS3, CS4, and beyond require no architectural change.
+
+### Phase 0: Harmonic skeleton (unchanged)
+
+Build the harmonic skeleton as before (section 20). One chord per
+harmonic-rhythm slot. Detect modulation to V. Small deterministic step,
+not a constraint problem.
+
+### Phase 1: Rhythm enumeration (zone-specific)
+
+Each zone has its own rhythm rules. The archetype from the affect governs the
+Fortspinnung only. The Kopfmotiv and Kadenz follow zone-specific conventions
+that apply regardless of archetype.
+
+**Kopfmotiv rhythm.** The opening gesture begins with a long note — a value
+one step longer than the density base — followed by running notes at the
+density base. This is the standard baroque Kopfmotiv profile: a rhythmic
+anchor followed by motion. A head of four equal quavers sounds like the
+middle of a phrase, not its beginning.
+
+Concretely, for density `moderate` (base = quaver):
+- First note: crotchet (one step longer than quaver).
+- Remaining notes: quavers filling the rest of the zone.
+- Example for half-bar Kopfmotiv in 4/4: `[crotchet, quaver, quaver]` = 3
+  notes.
+
+For density `dense` (base = semiquaver):
+- First note: quaver.
+- Remaining: semiquavers.
+- Example: `[quaver, semiquaver, semiquaver, semiquaver, semiquaver, semiquaver, semiquaver]`.
+
+For density `sparse` (base = crotchet):
+- First note: minim.
+- Remaining: crotchets.
+- Example for half-bar in 4/4: `[minim]` = 1 note.
+
+The Kopfmotiv returns one pattern (the long-opening form) plus, when the
+zone is long enough, a second pattern of equal density-base values (the
+uniform variant). This gives the Kopfmotiv search two rhythmic options.
+
+**Fortspinnung rhythm.** Governed by the archetype (running, dotted,
+suspensive, mixed) exactly as before. Additionally, for `running` archetype,
+the enumerator generates variant patterns with one or two **pillar notes** —
+a single note at one step longer than the density base, placed on a strong
+beat. A crotchet among quavers creates a rhythmic accent that the listener
+hears as a structural landmark.
+
+For `running` at `moderate` density, 1-bar Fortspinnung in 4/4:
+- Base pattern: `[quaver] * 8`.
+- Pillar variant (beat 1): `[crotchet, quaver, quaver, quaver, quaver, quaver, quaver]`.
+- Pillar variant (beat 3): `[quaver, quaver, quaver, quaver, crotchet, quaver, quaver, quaver]`.
+
+The enumerator generates the base pattern plus all pillar variants where the
+pillar falls on a strong beat. Two-pillar variants (one pillar per bar in
+multi-bar zones) are also generated.
+
+For `dotted`, `suspensive`, and `mixed`, the existing enumeration rules apply
+unchanged; these archetypes already produce multiple patterns by design.
+
+**Kadenz rhythm.** Cadential broadening: note values get longer approaching
+the close. The Kadenz zone uses the broadened pattern regardless of
+archetype. The pattern is:
+
+- Body notes at the density base (quavers for moderate).
+- Penultimate note: one step longer (crotchet for moderate).
+- Final note: two steps longer (minim for moderate), or one step longer if
+  two steps would exceed the zone duration.
+
+Concretely for 1-bar Kadenz in 4/4 at moderate density:
+- `[quaver, quaver, quaver, quaver, crotchet, minim]` — 6 notes.
+
+If the zone is only one beat long, no broadening is possible; use equal
+values at the density base.
+
+The Kadenz returns one pattern (the broadened form). When broadening would
+produce a duration not in VALID_DURATIONS, fall back to one step longer for
+both penultimate and final notes.
+
+**CS rhythm.** Complementary to the subject: long notes where the subject has
+running values, short notes where the subject sustains. The CS enumerator
+receives the subject's duration pattern and generates the complement:
+
+- At each beat position, if the subject has a note attack, the CS sustains
+  (long value). If the subject sustains (no attack), the CS has short values.
+- The simplest implementation: CS notes at one step sparser than the subject's
+  density base, but with the step-sparser density used for the Fortspinnung
+  section, and the same density as the subject used for the Kadenz section
+  (where the subject broadens, the CS can maintain motion).
+
+This is a refinement for later. For now, the CS uses `running` at one step
+sparser density for the full duration, but this should be revisited once the
+basic zone-specific subject rhythm is working.
+
+For a given pattern the strong-beat indices and weak-beat indices are
+fully determined. These index sets are passed to the pitch solver.
+
+### Phase 2: Kopfmotiv search (exhaustive)
+
+A half-bar Kopfmotiv at quaver density has 4 notes. 7^4 = 2401 degree
+sequences. This is small enough for exhaustive enumeration and filtering.
+
+**Step 1: enumerate.** Generate all 7^N sequences where N is the
+Kopfmotiv note count.
+
+**Step 2: filter.** Discard every sequence that violates any hard
+constraint:
+
+- d[0] = opening_degree.
+- Span in semitones <= KOPFMOTIV_SPAN (section 15).
+- At least one direction reversal.
+- Closing degree is a chord tone of I or V.
+- At every strong-beat index: degree is a member of the active chord AND
+  consonant at all inversion distances simultaneously (section 11).
+- Stretto compatibility: no parallel perfect intervals between the
+  sequence and itself at the primary stretto offset, and between the
+  sequence and its tonal answer at that offset (section 15).
+- Natural minor for degrees 6 and 7 (section 14).
+- interval_vocabulary: step_bias and max_leap_semitones.
+- contour conformance.
+
+**Step 3: rank.** Score each surviving candidate by transform utility:
+
+- n_clean_stretto_offsets: count of beat offsets (not just the primary)
+  where stretto produces no parallel perfect intervals. More offsets =
+  more flexibility for the skeleton planner.
+- n_clean_inversion_keys: count of keys from CANONICAL_KEYS where the
+  inversion is fault-free (using subject_checker logic). More keys =
+  broader usability.
+- n_transposable_levels: count of diatonic transposition levels (2nd,
+  3rd, 4th, 5th) at which the cell produces consonant intervals against
+  itself. Measures episode sequenceability.
+- fragmentation_score: can the cell split at an internal boundary such
+  that both halves have at least one chord tone on a strong beat and
+  connect by step? Boolean, but weighted.
+
+The weighted sum uses the per-genre priority table (section 18): fugue
+genres weight stretto viability highest; invention genres weight
+sequenceability highest.
+
+**Step 4: return top K** (K configurable, default 10).
+
+When the Kopfmotiv exceeds 5 notes (extended subjects), exhaustive
+enumeration exceeds 10^5. At that threshold, switch to CP-SAT with the
+same constraints encoded as model constraints and the same objective.
+
+### Phase 3: Continuation search (CP-SAT)
+
+For each top-K Kopfmotiv candidate x each rhythm pattern, build a CP-SAT
+model for the Fortspinnung and Kadenz degrees.
+
+**Variables.** One IntVar per note position, domain {1..7}.
+
+**Hard constraints (all encoded in the model):**
+
+- Strong-beat chord membership (section 20): at each strong-beat index
+  the degree must be in CHORD_TONES[active_chord]. Encoded as
+  AddAllowedAssignments on the variable.
+- Inversion consonance (section 11): at each strong-beat index, the
+  interval between the degree and some chord tone is in the safe set
+  for every inversion distance. Encoded as AllowedAssignments over
+  (degree, chord_root) tuples pre-filtered by the safe-set table.
+- Weak-beat step resolution (R015): for each weak-beat index k,
+  |d[k] - d[k-1]| <= 2 AND |d[k] - d[k+1]| <= 2, with degree-space
+  wrapping at boundaries (7->1, 1->7). Encoded as allowed-pairs tables.
+- Natural minor (section 14): in Fortspinnung zone, if mode is minor,
+  d[k] != raised_6 and d[k] != raised_7. Since degrees 1-7 are natural
+  by default, this means no special encoding is needed unless the Kadenz
+  zone allows raised degrees (remove 6,7 restrictions there).
+- Tonic recurrence (section 10): sum of (d[k] == 1) over non-cadential
+  indices <= TONIC_MAX_RECURRENCE. Encoded via BoolVar indicators and
+  a linear constraint.
+- Kadenz closing (section 10): d[last] in {2, 5} (or {1} for modulating).
+- Contour: if "arch", define peak_index as the argmax and constrain
+  ascending motion before it and descending after. If "descending",
+  constrain the Fortspinnung's first degree >= last degree.
+- Max leap: |d[k+1] - d[k]| <= max_leap_diatonic for all k.
+
+**Soft constraints (objective terms):**
+
+- Figure placement. For each candidate position p in the Fortspinnung
+  and each transform T (diatonic transposition by level L, or inversion),
+  define a BoolVar placed[p,T]. When placed[p,T] is true, the interval
+  sequence at d[p..p+K-1] must equal the Kopfmotiv interval sequence
+  under T. Enforced via OnlyEnforceIf. The transposition level L is
+  constrained to values that place a chord tone on the nearest strong
+  beat. Objective term: sum(placed) * FIGURE_WEIGHT.
+- Oscillation penalty. For each consecutive triple (d[k], d[k+1],
+  d[k+2]): define BoolVar osc[k] = (d[k] == d[k+2]). Objective term:
+  -sum(osc) * OSCILLATION_PENALTY.
+- Ascending bias. Count ascending moves; objective term includes a
+  bonus when the fraction meets the affect's ascending_bias.
+
+**Objective.** Maximise the weighted sum of all soft-constraint terms.
+Weights are configurable constants.
+
+**Solving.** CP-SAT runs with a time limit (default 2 seconds per
+(Kopfmotiv, rhythm) pair). The solver uses all available CPU cores
+automatically. If OPTIMAL or FEASIBLE is returned, extract the solution.
+If INFEASIBLE, discard that pair.
+
+The best solution across all (Kopfmotiv, rhythm) pairs is the winning
+subject.
+
+### Phase 4+: Countersubject search (CP-SAT)
+
+The CS model follows the same template as Phase 3 with the subject (and
+all prior CS voices) fixed as constants.
+
+**Variables.** One IntVar per CS note position, domain {1..7}.
+
+**Hard constraints.**
+
+- Pairwise consonance at every strong beat: for CS voice V (the Nth
+  voice, 0-indexed), there are N-1 pairwise checks. The distances are
+  d_1, d_2, ..., d_{N-1} from inversion_distances, plus all implicit
+  cross-CS distances d_j - d_i for i < j. For the standard 3-voice
+  fugue (d1=9, d2=11), the three checks are at distances 9, 11, and 2.
+  For a 4-voice texture with distances [7, 9, 11], the six pairwise
+  checks are 7, 9, 11, 2, 4, and 2. Each check is an
+  AddAllowedAssignments constraint at each strong-beat index.
+
+- Weak-beat step resolution: same as subject.
+
+- No parallel perfect intervals at common offsets between the new CS
+  and every existing voice. Encoded as forbidden-pairs on consecutive
+  common-offset positions.
+
+**CS rhythm.** Determined before the pitch solver. The CS rhythm
+interlocks with the subject rhythm: complementary density (long CS notes
+where the subject runs, short CS notes where the subject sustains).
+CS rhythm candidates are enumerated (same mechanism as Phase 1), then
+for each the pitch solver runs. The best (rhythm, pitch) pair is
+selected.
+
+**Objective.** Contrary motion bonus (CS moves opposite to subject at
+strong beats). Oblique motion bonus (one voice sustains while the other
+moves). No figure-placement terms: the CS should have independent
+character from the subject.
+
+**Scaling.** Each additional voice adds O(V) pairwise constraints where
+V is the current voice count. Model size grows linearly with voice count.
+For 5 voices the model has 10 pairwise constraint sets at each strong
+beat; CP-SAT handles this comfortably given the small domain (1-7) and
+short sequences (8-32 notes).
+
+### Infeasibility and relaxation
+
+When the solver returns INFEASIBLE for every (Kopfmotiv, rhythm)
+combination at every voice, the generator applies relaxation:
+
+1. Coarsen harmonic_rhythm (beat -> half_bar -> bar).
+2. Widen subject_length_bars by 1 bar.
+3. Increase stretto_offset by one beat (at most twice).
+
+Unlike the previous model, each relaxation step is definitive: the solver
+either finds a solution or proves none exists. There is no statistical
+failure from unlucky random draws. Relaxation is expected to be rare.
 
 ---
 
-## 22. What needs to be built
+## 22. What needs to be built (revised)
 
-**Genre YAML files** (`data/genres/`): `invention.genre.yaml` and
-`fugue_3.genre.yaml` as above. Additional genres follow the same schema.
+**Dependencies (existing, unchanged):**
 
-**Affects YAML file** (`data/rhetoric/affects.yaml`): all affects referenced
-by any genre file. Schema and representative entries in section 19.
+- Genre YAML files, affects YAML, instruments YAML: as before.
+- Brief resolver: as before.
+- Key journey generator: as before.
+- Harmonic skeleton builder (sg_layer1_harmony.py): as before.
+- Answer generator: as before (needs real-answer path and modulation
+  support).
+- Thematic transform: as before.
+- Stretto analyser and stretto constraints: as before.
+- sg_harmony.py (consonance tables, safe interval lookups): as before.
+- sg_metre.py (bar_length, strong_beat_onsets): as before.
+- sg_constants.py (CHORD_TONES, spans, limits): as before.
+- sg_codetta.py: as before.
+- sg_zones.py: as before.
+- detect_answer_type (from sg_layer5_verify.py): as before.
 
-**Instruments YAML file** (`data/instruments.yaml`): one entry per named
-instrument profile, with fields `range`, `max_leap`, `requires_rest`, and
-`breath_unit`. All names referenced in any genre file's `instrument_profiles`
-list must appear here.
+**New modules:**
 
-**Brief resolver**: reads the genre file, overlays the brief, runs the
-dependency chain in section 9, and returns a fully-resolved parameter object.
-Calls the key journey generator once (twice when modulating subject is
-detected). This is the entry point for every run.
+- **sg_rhythm_enum.py**: enumerate valid rhythm patterns per zone given
+  an archetype, density, and zone duration. Returns list of candidate
+  patterns. Each pattern is a list of Fraction durations.
 
-**Key journey generator**: constructs a valid tonal path from the permitted
-destinations, weights, scope, and close-relation constraint. See section 8.
+- **sg_solver.py**: build and solve CP-SAT models for pitch sequences.
+  Generic: the same builder handles subject continuation (Phase 3) and
+  all CS voices (Phases 4+). Takes as input the fixed voices, the rhythm
+  pattern (which determines strong/weak beat indices), the harmonic
+  skeleton, the constraint parameters, and the objective weights.
+  Returns the solution (degree sequence) or None if infeasible.
 
-**Subject generator**: takes the resolved parameter object and generates a
-SubjectAnswerPair via four zone generators (Kopfmotiv, Fortspinnung, Kadenz,
-optional Codetta). Implements the five-layer generation model (section 21).
-For genres where stretto is `required`, uses interval templates for the
-Kopfmotiv (section 15). When the answer is tonal, runs the stretto check
-against both the subject and tonal answer before accepting any candidate.
-Applies the relaxation protocol (section 15) when no candidate passes both
-checks. Evaluates the codetta condition at runtime from the harmonic skeleton.
+- **sg_kopfmotiv.py**: exhaustive Kopfmotiv search. Enumerate, filter,
+  rank. Returns top-K candidates.
 
-**Subject scorer**: assesses a generated subject using the per-genre priority
-table (section 18). Cell sequenceability is affect-weighted; melodic criteria
-are secondary to all contrapuntal criteria.
+- **sg_objective.py**: objective function components. Computes stretto
+  viability count, inversion key count, transposability count,
+  fragmentation score, oscillation count, figure-placement count.
+  Used both for Kopfmotiv ranking (Phase 2) and as CP-SAT objective
+  terms (Phase 3).
 
-**Cross-key overlap checker**: checks vertical intervals when the subject in
-key A overlaps the answer in key B at a modulation point in the journey.
-Generalises the stretto check to handle two different transpositions.
+- **sg_generate.py**: rewritten top-level pipeline. Orchestrates all
+  phases. No relaxation/retry loop in the normal path.
+
+**Deleted modules (replaced by CP-SAT):**
+
+- sg_layer2_degrees.py (anchor selection).
+- sg_layer3_rhythm.py (single-rhythm generation).
+- sg_layer4_fill.py (weak-beat filling).
+- sg_relaxation.py (relaxation protocol).
+- sg_countersubject.py (random-sampling CS generation).
+- kopfmotiv_from_template in sg_layer2_degrees.py (templates are
+  unnecessary when every candidate is evaluated).
+
+**Retained from sg_layer5_verify.py:**
+
+- detect_answer_type: moved to sg_generate.py or a utility module.
+- verify_stretto_and_inversion: no longer needed as a post-hoc check;
+  stretto and inversion are constraints in the solver. The stretto-
+  checking logic is reused inside sg_kopfmotiv.py for candidate
+  filtering.
 
 ---
 
-## 23. What does not need to be built
+## 23. What does not need to be built (revised)
 
 The following exist and need only minor wiring:
 
-**Answer generator**: tonal mutation logic is correct. Needs three additions:
-a real-answer path, opening_degree awareness, and support for modulating
-subjects (the V→I key path and the corresponding change to the Kadenz closing
-degree constraint).
+**Answer generator**: tonal mutation logic is correct. Needs real-answer
+path, opening_degree awareness, and modulating-subject support.
 
-**Thematic transform**: all five baroque transformations (identity, invert,
-retrograde, diminish, augment) are correct and reusable as-is.
+**Thematic transform**: all five baroque transformations are correct.
 
-**Stretto analyser and stretto constraints**: reusable for the Kopfmotiv
-stretto check component without modification.
+**Stretto analyser and stretto constraints**: reusable for Kopfmotiv
+filtering (Phase 2) without modification.
 
-The following must not be carried forward: any scoring logic based on zigzag
-bias, rhythmic sameness requirements, or interval histogram matching. That
-logic is actively hostile to the subjects baroque idiom requires.
+**Subject checker**: reusable for scoring Kopfmotiv candidates across
+keys (Phase 2 ranking) without modification.
+
+**OR-Tools CP-SAT**: external dependency (ortools package). CPU-only.
+Uses all available cores automatically. No GPU required.
+
+The following must not be carried forward:
+
+- Any generate-and-test loop that samples randomly and retries.
+- Any relaxation protocol that loosens constraints iteratively.
+- Any scoring logic based on zigzag bias, rhythmic sameness, or
+  interval histogram matching.
+- kopfmotiv_from_template: templates were a workaround for low hit
+  rates under random search. With exhaustive enumeration they are
+  unnecessary.

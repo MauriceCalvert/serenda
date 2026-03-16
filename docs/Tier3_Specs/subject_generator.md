@@ -1,34 +1,96 @@
-# Spec: subject_generator.py
+# Spec: subject_generator (CP-SAT rewrite)
 
-**Responsibility:** Generate a baroque subject and its answer from a
-`ResolvedBrief`. Implements the five-layer generation model
-(subject_architecture.md §21) and the relaxation protocol (§15).
-Returns a `GeneratedSubjectPair`.
+**Responsibility:** Generate a baroque subject, countersubjects, and answer
+from a `ResolvedBrief` using OR-Tools CP-SAT constraint programming.
+Every pitch sequence (subject, CS1, CS2, ..., CS_N) is produced by a
+constraint solver, not by random sampling.
 
-**File:** `subject_generator.py`
+**New files:**
+
+| File | Responsibility |
+|------|----------------|
+| `sg_generate.py` | Top-level pipeline (rewrite) |
+| `sg_kopfmotiv.py` | Exhaustive Kopfmotiv search |
+| `sg_rhythm_enum.py` | Rhythm pattern enumeration |
+| `sg_solver.py` | Generic CP-SAT model builder for pitch sequences |
+| `sg_objective.py` | Objective function components |
+
+**Retained files (unchanged):**
+
+| File | Responsibility |
+|------|----------------|
+| `sg_layer1_harmony.py` | Harmonic skeleton (Phase 0) |
+| `sg_harmony.py` | Consonance tables, safe interval lookups |
+| `sg_metre.py` | bar_length, strong_beat_onsets, onset lists |
+| `sg_constants.py` | CHORD_TONES, spans, limits, semitone tables |
+| `sg_codetta.py` | Codetta generation |
+| `sg_zones.py` | Zone boundary computation |
+
+**Deleted files:**
+
+| File | Reason |
+|------|--------|
+| `sg_layer2_degrees.py` | Replaced by sg_kopfmotiv.py + sg_solver.py |
+| `sg_layer3_rhythm.py` | Replaced by sg_rhythm_enum.py |
+| `sg_layer4_fill.py` | Replaced by sg_solver.py |
+| `sg_relaxation.py` | Solver proves infeasibility; no iterative relaxation |
+| `sg_countersubject.py` | Replaced by sg_solver.py (CS phases) |
+
+**Moved:**
+
+| Function | From | To |
+|----------|------|-----|
+| `detect_answer_type` | `sg_layer5_verify.py` | `sg_generate.py` |
+
+`sg_layer5_verify.py` is deleted after extraction. `verify_stretto_and_inversion`
+is no longer needed; its stretto-checking logic is absorbed into
+`sg_kopfmotiv.py` for candidate filtering.
+
+**External dependency:** `ortools` (pip install ortools). CPU-only.
 
 ---
 
 ## Constants
 
 ```python
-MAX_LAYER2_RETRIES:   int = 200   # before escalating to relaxation protocol
-MAX_RELAXATION_STEPS: int = 3     # protocol steps before run failure
-KOPFMOTIV_SPAN_FUGUE: int = 5     # semitones; stretto=required or expected
-KOPFMOTIV_SPAN_INV:   int = 9     # semitones; stretto=optional or none
-SAFE_STEP_INTERVALS:  tuple[int, ...] = (1, 2)    # diatonic steps; safe for fugue kopfmotiv
-SAFE_LEAP_INTERVALS:  tuple[int, ...] = (3, 4)    # diatonic leaps; safe for fugue kopfmotiv
-TONIC_MAX_RECURRENCE: int = 2     # max appearances of degree 1 in non-cadential body
-DENSITY_BASE_DURATION: dict[str, Fraction] = {
-    "dense":    Fraction(1, 16),   # semiquaver
-    "moderate": Fraction(1, 8),    # quaver
-    "sparse":   Fraction(1, 4),    # crotchet
+# --- Existing (from sg_constants.py, unchanged) ---
+# CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES, VALID_DURATIONS,
+# KOPFMOTIV_SPAN_FUGUE, KOPFMOTIV_SPAN_INV, TONIC_MAX_RECURRENCE
+
+# --- New (in sg_constants.py) ---
+KOPFMOTIV_TOP_K:        int = 10       # candidates carried from Phase 2 to Phase 3
+SOLVER_TIME_LIMIT_MS:   int = 2000     # per (kopfmotiv, rhythm) pair
+MAX_RELAXATION_STEPS:   int = 3        # unchanged
+KOPFMOTIV_EXHAUST_LIMIT: int = 100_000 # above this, use CP-SAT instead of enumeration
+
+# Objective weights (subject continuation, Phase 3)
+FIGURE_WEIGHT:          int = 100      # bonus per figure placement
+OSCILLATION_PENALTY:    int = 50       # penalty per A-B-A triple
+ASCENDING_BONUS:        int = 10       # bonus per ascending move meeting bias
+
+# Objective weights (countersubject, Phase 4+)
+CONTRARY_MOTION_BONUS:  int = 30       # bonus per strong-beat contrary move
+OBLIQUE_MOTION_BONUS:   int = 20       # bonus per strong-beat oblique move
+
+# Duration step-up tables (rhythm enumeration, zone-specific patterns)
+LONGER_DURATION: dict[Fraction, Fraction] = {
+    Fraction(1, 16): Fraction(1, 8),   # semiquaver -> quaver
+    Fraction(1, 8):  Fraction(1, 4),   # quaver -> crotchet
+    Fraction(1, 4):  Fraction(1, 2),   # crotchet -> minim
+    Fraction(1, 2):  Fraction(1, 1),   # minim -> semibreve
+}
+LONGER_2: dict[Fraction, Fraction] = {
+    Fraction(1, 16): Fraction(1, 4),   # semiquaver -> crotchet
+    Fraction(1, 8):  Fraction(1, 2),   # quaver -> minim
+    Fraction(1, 4):  Fraction(1, 1),   # crotchet -> semibreve
 }
 ```
 
+All weights are configurable constants, not embedded in solver code (A001).
+
 ---
 
-## Entry Point: `generate`
+## Entry point: `generate`
 
 ```python
 def generate(
@@ -36,556 +98,577 @@ def generate(
 ) -> GeneratedSubjectPair:
 ```
 
-Runs the five-layer model. On Layer 5 failure, applies the relaxation
-protocol (§15). Raises `RuntimeError` if all relaxation steps are
-exhausted, with a message naming the unsatisfied constraint.
+Orchestrates the full pipeline. Deterministic given `brief.seed`.
 
-The single `random.Random` instance is constructed once from `brief.seed`
-and threaded through all random choices. No module-level random state.
+1. Phase 0: `build_harmonic_skeleton` (existing, unchanged).
+2. Phase 1: `enumerate_rhythm_patterns` for each zone.
+3. Phase 2: `search_kopfmotiv` -- returns top-K candidates.
+4. Phase 3: for each Kopfmotiv candidate x each Fortspinnung+Kadenz
+   rhythm combination, call `solve_continuation`. Keep the best solution.
+   If all INFEASIBLE, apply relaxation (section 21).
+5. Phase 4: `solve_countersubject` for CS1, with subject degrees fixed.
+6. Phase 5: `solve_countersubject` for CS2 (if voice_count >= 3), with
+   subject + CS1 degrees fixed.
+7. Phase N+3: repeat for CS3, CS4, etc.
+8. `detect_answer_type` on the winning subject.
+9. `generate_answer` (existing).
+10. `generate_codetta` if needed (existing).
+11. Assemble and return `GeneratedSubjectPair`.
+
+Uses a single `random.Random` instance seeded from `brief.seed` for any
+tie-breaking where the solver returns multiple optimal solutions.
+
+Raises `RuntimeError` if all relaxation steps are exhausted without a
+solution, naming the unsatisfied constraint.
 
 ---
 
-## Layer 1: `build_harmonic_skeleton`
+## sg_rhythm_enum.py
+
+### `enumerate_rhythm_patterns`
 
 ```python
-def build_harmonic_skeleton(
-    brief:      ResolvedBrief,
-    length_bars: int,
-    rng:        random.Random,
-) -> list[str]:
+def enumerate_rhythm_patterns(
+    zone_duration: Fraction,
+    archetype: str,
+    density: str,
+    metre: tuple[int, int],
+    zone_onset: Fraction = Fraction(0),
+    zone: str = "fortspinnung",
+) -> list[list[Fraction]]:
 ```
 
-Assigns an implied chord to each harmonic-rhythm slot.
-`length_bars` is chosen randomly within `brief.subject_length_bars` using
-`rng`.
+Returns all valid duration sequences for a single zone. The `zone`
+parameter selects zone-specific rhythm rules.
 
-One slot per harmonic-rhythm unit:
-- `"bar"`: one slot per bar → `length_bars` slots.
-- `"half_bar"`: two slots per bar → `2 * length_bars` slots.
-- `"beat"`: four slots per bar (4/4) → `4 * length_bars` slots.
+**Zone `"kopfmotiv"`:** Ignore `archetype`. Generate two patterns:
 
-The first slot is always the tonic chord of `brief.home_key`. The last
-slot is the dominant or leading-tone chord (preparation for the Kadenz).
-Intermediate slots are chosen so that the progression is tonally coherent:
-no consecutive dissonant successions (e.g. vii→ii without resolution).
-The harmonic vocabulary table (subject_architecture.md §20) is the
-reference for valid implied chords at each degree.
+1. Long-opening pattern: first note = `LONGER_DURATION[base]`, rest =
+   `base`. If `LONGER_DURATION[base]` alone exceeds `zone_duration`,
+   fall back to uniform.
+2. Uniform pattern: all notes at `base` (existing `_enumerate_running`).
 
-Returns a list of Roman numeral strings, one per slot.
+`LONGER_DURATION` maps each base to one step longer:
+`{1/16: 1/8, 1/8: 1/4, 1/4: 1/2, 1/2: 1/1}`.
 
-Preconditions (assert):
-- `length_bars >= brief.subject_length_bars[0]`
-- `length_bars <= brief.subject_length_bars[1]`
+**Zone `"kadenz"`:** Ignore `archetype`. Generate cadential broadening:
+body notes at `base`, penultimate = `LONGER_DURATION[base]`, final =
+`LONGER_2[base]` (two steps longer: `{1/16: 1/4, 1/8: 1/2, 1/4: 1/1}`).
+If two-step value is not in VALID_DURATIONS or exceeds remaining
+duration, use one-step for both penultimate and final. If the zone is
+too short for any broadening (< 3 notes), fall back to uniform.
 
----
+**Zone `"fortspinnung"` (default):** Apply archetype-driven rules:
 
-## Layer 2: `select_strong_beat_degrees`
+- `"running"`: uniform pattern of equal `base` values (as before), PLUS
+  pillar variants. A pillar replaces one `base` note on a strong beat
+  with `LONGER_DURATION[base]`, absorbing the following `base` note. One
+  pillar variant per internal strong beat. For multi-bar zones, also
+  generate two-pillar variants (one per bar, each on the first strong
+  beat of its bar). Return uniform + all valid pillar variants.
+
+- `"dotted"`: unchanged (long-short pairs).
+
+- `"suspensive"`: unchanged (barline-crossing ties).
+
+- `"mixed"`: unchanged (bar-wise running/suspensive alternation).
+
+**Constraints on all patterns (unchanged):**
+
+- Every duration in VALID_DURATIONS (L006).
+- Sum equals zone_duration exactly.
+- At least one note onset on an internal strong beat (waived when none
+  exists in the zone).
+
+### `classify_beats`
 
 ```python
-def select_strong_beat_degrees(
-    brief:             ResolvedBrief,
-    harmonic_slots:    list[str],
-    zone_onset:        Fraction,
-    zone_end:          Fraction,
-    zone:              str,
-    rng:               random.Random,
-) -> list[int]:
+def classify_beats(
+    durations: list[Fraction],
+    zone_onset: Fraction,
+    metre: tuple[int, int],
+) -> tuple[list[int], list[int]]:
 ```
 
-For each **metrical** strong beat in `[zone_onset, zone_end)`, selects
-a degree that is:
-- a member of the implied chord active at that onset (looked up from
-  `harmonic_slots` via onset position, not by slot index), and
-- consonant at all inversion distances simultaneously (§11 table),
-  checked using `_has_consonant_pair` (the interval between the
-  selected degree and some chord tone must be in the safe set).
-
-Strong beats are derived from the metre (§9 step 8), not from the
-harmonic rhythm. In 4/4, strong beats fall every half-bar (beats 1
-and 3). With `harmonic_rhythm=bar`, a 2-bar subject has 2 harmonic
-slots but 4 metrical strong beats. Layer 2 produces one degree per
-metrical strong beat.
-
-`zone` is `"kopfmotiv"`, `"fortspinnung"`, or `"kadenz"`. Zone
-constrains which degrees are available:
-- `"kopfmotiv"`: span constraint applies (§15). Degrees that would
-  exceed `KOPFMOTIV_SPAN_FUGUE` (or `KOPFMOTIV_SPAN_INV`) from the
-  opening degree are excluded.
-- `"kadenz"`: closing degree must be 2 or 5 (or degree 1 of the
-  dominant when `subject_modulates` is True). Raised degrees 6 and 7
-  are available here (law L007).
-- `"fortspinnung"`: no additional zone constraints; degrees 6 and 7
-  must be in natural form (L007) when mode is minor.
-
-Tonic recurrence constraint (§10): track degree-1 occurrences in the
-non-cadential body. Reject any degree-1 selection in the non-cadential
-body if it would be the second occurrence before the midpoint of that
-body.
-
-Returns one degree per metrical strong beat in the zone.
-Raises `ValueError` if no valid degree exists at any onset (signals
-Layer 2 exhaustion; caller escalates to relaxation protocol).
+Given a duration pattern and its starting onset within the piece, return
+`(strong_indices, weak_indices)` -- the indices into `durations` that
+fall on strong vs weak metrical positions. Used by the pitch solver to
+know where to apply chord-membership and consonance constraints.
 
 ---
 
-## Layer 3: `apply_rhythmic_archetype`
+## sg_kopfmotiv.py
+
+### `search_kopfmotiv`
 
 ```python
-def apply_rhythmic_archetype(
-    brief:              ResolvedBrief,
-    length_bars:        int,
-    zone_note_counts:   dict[str, int],
-    rng:                random.Random,
-) -> dict[str, list[Fraction]]:
+def search_kopfmotiv(
+    brief: ResolvedBrief,
+    harmonic_slots: list[str],
+    rhythm_patterns: list[list[Fraction]],
+    rng: random.Random,
+) -> list[KopfmotivCandidate]:
 ```
 
-Fills the beat grid with note durations for each zone, according to
-`brief.rhythmic_archetype`:
+Returns the top-K Kopfmotiv candidates, ranked by transform utility.
 
-- `"running"`: fill with equal values. For dense affect, use
-  semiquavers (`Fraction(1,16)`). For moderate, quavers (`Fraction(1,8)`).
-- `"dotted"`: long-short pairs. Dotted crotchet + semiquaver
-  (`Fraction(3,16)` + `Fraction(1,16)`) per half-bar in 4/4.
-- `"suspensive"`: quaver + dotted crotchet pairs in Fortspinnung.
-  A tie across the barline (ligature) is represented as a note whose
-  duration spans the barline; duration = remainder of bar +
-  portion of next bar (must be in VALID_DURATIONS; see law L006).
-  In practice: crotchet tied to quaver = `Fraction(1,4)` + tied
-  `Fraction(1,8)` as two separate notes with the second marked
-  `tied=True`. Kadenz returns to straight note values.
-- `"mixed"`: Kopfmotiv uses running; Fortspinnung alternates
-  running and suspensive by bar.
+**When N <= 5 notes (7^N <= 16807):** exhaustive enumeration.
 
-Returns a dict keyed by zone name (`"kopfmotiv"`, `"fortspinnung"`,
-`"kadenz"`, `"codetta"`) mapping to a list of durations.
+1. Generate all 7^N degree sequences via `itertools.product(range(1,8), repeat=N)`.
+2. For each sequence, test all hard constraints (vectorised where possible):
+   - d[0] == opening_degree
+   - Span <= KOPFMOTIV_SPAN (computed via semitone table)
+   - Direction change exists
+   - Closing degree in CHORD_TONES["I"] | CHORD_TONES["V"]
+   - Strong-beat chord membership (for each rhythm pattern)
+   - Inversion consonance at all distances (section 11)
+   - Stretto compatibility (primary offset, subject vs subject and
+     subject vs tonal answer)
+   - Natural minor constraint
+   - interval_vocabulary conformance (step_bias, max_leap)
+   - contour conformance
+3. Score surviving candidates (see sg_objective.py).
+4. Sort descending by score. Return top K.
 
-When `brief.instrument_profile.requires_rest` is True, insert a rest
-(duration >= `brief.instrument_profile.breath_unit`) into the
-Fortspinnung at a rhythmically natural boundary (before a beat 1 or
-beat 3 position). The rest is marked `breath_point=True` in the note
-representation. Raise `ValueError` if the Fortspinnung is too short to
-accommodate the minimum breath duration.
+**When N > 5 notes:** build a CP-SAT model with the same constraints
+and objective. Solve with enumeration mode (enumerate up to K solutions).
 
-All durations must be in `VALID_DURATIONS` (law L006). Assert this
-before returning.
+### `KopfmotivCandidate`
 
-`zone_note_counts` gives the number of notes needed per zone, derived
-from `brief.rhythm_density` and the zone durations. The mapping from
-density to base note duration is:
-
-| `rhythm_density` | Base duration | Notes per bar (4/4) |
-|------------------|---------------|---------------------|
-| `"dense"` | semiquaver `Fraction(1,16)` | 16 |
-| `"moderate"` | quaver `Fraction(1,8)` | 8 |
-| `"sparse"` | crotchet `Fraction(1,4)` | 4 |
-
-Note counts are independent of the strong-beat count from Layer 2.
-Layer 2 produces sparse harmonic anchors; Layer 3 produces a dense
-rhythm grid; Layer 4 maps anchors onto the grid and fills gaps.
-
-The function must produce exactly `zone_note_counts[zone]` durations
-per zone. Assert lengths match.
-
-**Fortspinnung internal boundary requirement** (subject_architecture.md §18).
-The Fortspinnung rhythm must contain at least one note onset that falls
-on a metrically strong beat and is not tied from the preceding note,
-other than the onset that defines cell B (the last such boundary before
-the Kadenz). Assert this before returning the Fortspinnung rhythm. If
-the Fortspinnung has too few beats to accommodate both cell B and one
-additional internal boundary, raise `ValueError` with message
-`"Fortspinnung too short for internal boundary requirement"`; the caller
-should retry with a longer `subject_length_bars`.
+```python
+@dataclasses.dataclass(frozen=True)
+class KopfmotivCandidate:
+    degrees: tuple[int, ...]
+    score: float
+    n_clean_stretto_offsets: int
+    n_clean_inversion_keys: int
+    n_transposable_levels: int
+    fragmentation_score: int
+```
 
 ---
 
-## Layer 4: `fill_weak_beats`
+## sg_solver.py
+
+### `SolverContext`
 
 ```python
-def fill_weak_beats(
-    brief:              ResolvedBrief,
-    strong_degrees:     list[int],
-    rhythm_grid:        dict[str, list[Fraction]],
-    harmonic_slots:     list[str],
-    rng:                random.Random,
+@dataclasses.dataclass(frozen=True)
+class SolverContext:
+    """All inputs needed to build a CP-SAT pitch model."""
+    mode: str                              # "major" or "minor"
+    metre: tuple[int, int]
+    harmonic_slots: list[str]              # one chord per harmonic-rhythm slot
+    inversion_distances: list[int]         # e.g. [7] or [9, 11]
+    durations: list[Fraction]              # rhythm pattern for this voice
+    zone_onset: Fraction                   # onset of first note in the piece
+    strong_indices: list[int]              # indices of strong-beat notes
+    weak_indices: list[int]               # indices of weak-beat notes
+    fixed_voices: list[FixedVoice]         # all prior voices (empty for subject)
+    kopfmotiv_intervals: tuple[int, ...] | None  # for figure-placement objective
+    zone_tag: str                          # "fortspinnung", "kadenz", "cs"
+    closing_degrees: frozenset[int] | None # required final degree (Kadenz only)
+    tonic_max_recurrence: int              # TONIC_MAX_RECURRENCE
+    max_leap_diatonic: int                 # from interval_vocabulary
+    contour: str                           # "arch", "ascending", "descending", "mixed"
+    ascending_bias: float                  # from interval_vocabulary
+    objective_weights: ObjectiveWeights    # configurable weight bundle
+    time_limit_ms: int                     # solver time limit
+```
+
+### `FixedVoice`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class FixedVoice:
+    """A previously solved voice, provided as constants to the solver."""
+    degrees: list[int]
+    durations: list[Fraction]
+    onsets: list[Fraction]
+    distance: int                          # inversion distance from this voice
+```
+
+### `ObjectiveWeights`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class ObjectiveWeights:
+    figure_weight: int
+    oscillation_penalty: int
+    ascending_bonus: int
+    contrary_motion_bonus: int
+    oblique_motion_bonus: int
+```
+
+### `solve_pitch_sequence`
+
+```python
+def solve_pitch_sequence(
+    ctx: SolverContext,
+) -> list[int] | None:
+```
+
+Builds and solves a CP-SAT model. Returns the degree sequence or None
+if INFEASIBLE.
+
+**Model construction:**
+
+1. **Variables.** One `model.NewIntVar(1, 7, f"d_{i}")` per note position.
+
+2. **Hard constraints.** For each strong-beat index `k`:
+   - Chord membership: `model.AddAllowedAssignments([d[k]], allowed_degrees)`
+     where `allowed_degrees` is CHORD_TONES[active_chord] for the
+     harmonic slot covering this onset.
+   - Inversion consonance: the set of allowed degrees is further filtered
+     to those consonant at all inversion distances (section 11).
+     The filtering is done before encoding -- the allowed set is the
+     intersection of chord tones and consonant degrees. If the
+     intersection is empty for any strong beat, return None immediately
+     (the model is provably infeasible without invoking the solver).
+
+   For each weak-beat index `k`:
+   - Step resolution: `|d[k] - d[k-1]| <= 2` and `|d[k] - d[k+1]| <= 2`.
+     Degree-space wrapping (7<->1) is handled by encoding all valid
+     (d[k], d[k-1]) pairs as an AllowedAssignments table. The table
+     has 7x7 = 49 entries, pre-filtered to pairs within step distance.
+   - If mode is minor and zone is not Kadenz: d[k] != 6 and d[k] != 7
+     only when raised forms would be selected -- but since domain is
+     {1..7} and these are natural degrees, no additional constraint is
+     needed unless the domain is extended for the Kadenz.
+
+   Tonic recurrence: define `is_tonic[k] = (d[k] == 1)` as BoolVar for
+   each non-cadential index. `model.Add(sum(is_tonic) <= tonic_max_recurrence)`.
+
+   Closing degree (Kadenz): `model.AddAllowedAssignments([d[last]], closing_set)`.
+
+   Max leap: for each consecutive pair, `|d[k+1] - d[k]| <= max_leap_diatonic`.
+   Encoded as AllowedAssignments on (d[k], d[k+1]).
+
+   Contour: depends on `ctx.contour`:
+   - "arch": define auxiliary variables tracking cumulative direction.
+     At least one ascending run followed by at least one descending run.
+   - "descending": d[0] >= d[last].
+   - "ascending": d[0] <= d[last].
+   - "mixed": no contour constraint.
+
+3. **Pairwise constraints (CS phases only).** For each FixedVoice in
+   `ctx.fixed_voices`, at each strong-beat index `k`:
+   - Compute the fixed voice's degree sounding at the onset of d[k].
+   - The interval (fixed_degree - d[k]) % 7 must be in the safe set
+     for that voice's distance. Encoded as AllowedAssignments on d[k].
+   - No parallel perfect intervals: for consecutive common-offset
+     positions (k, k+1), the pair (interval[k], interval[k+1]) must
+     not be (0,0), (4,4), or (7,7) mod 7. Encoded as ForbiddenAssignments
+     on (d[k], d[k+1]) given the fixed voice's degrees.
+
+4. **Objective terms.**
+
+   Figure placement (subject continuation only, when kopfmotiv_intervals
+   is not None):
+   - For each candidate position p where a cell of length K fits:
+     - For each transposition level L in {-6..+6}:
+       - BoolVar `placed_p_L`.
+       - For each i in 0..K-2:
+         `model.Add(d[p+i+1] - d[p+i] == kopfmotiv_intervals[i] + L_delta).OnlyEnforceIf(placed_p_L)`
+         where L_delta accounts for the transposition.
+       - Objective: `+= placed_p_L * figure_weight`.
+   - Inversion variant: interval signs negated.
+
+   Oscillation penalty:
+   - For each triple (k, k+1, k+2): BoolVar `osc_k = (d[k] == d[k+2])`.
+     Objective: `-= osc_k * oscillation_penalty`.
+
+   Ascending bias:
+   - For each consecutive pair: BoolVar `asc_k = (d[k+1] > d[k])`.
+     Objective: `+= asc_k * ascending_bonus`.
+
+   Contrary motion (CS only):
+   - For each strong-beat pair where the fixed voice moves:
+     BoolVar `contrary_k` = CS moves in opposite direction.
+     Objective: `+= contrary_k * contrary_motion_bonus`.
+
+   Oblique motion (CS only):
+   - For each strong beat where one voice sustains and the other moves:
+     BoolVar `oblique_k`. Objective: `+= oblique_k * oblique_motion_bonus`.
+
+5. **Solve.** `solver.parameters.max_time_in_seconds = time_limit_ms / 1000`.
+   `solver.parameters.num_workers = 0` (auto-detect cores).
+   If status is OPTIMAL or FEASIBLE: extract and return degrees.
+   If INFEASIBLE or MODEL_INVALID: return None.
+
+---
+
+## sg_objective.py
+
+### `score_kopfmotiv`
+
+```python
+def score_kopfmotiv(
+    degrees: tuple[int, ...],
+    brief: ResolvedBrief,
+    harmonic_slots: list[str],
+) -> KopfmotivCandidate:
+```
+
+Computes the full transform-utility score for a Kopfmotiv candidate.
+
+Calls:
+- `count_clean_stretto_offsets`: iterate all beat offsets from 1 beat
+  to kopfmotiv_length; for each, check parallel perfect intervals
+  between subject and itself, and subject and tonal answer.
+- `count_clean_inversion_keys`: iterate CANONICAL_KEYS; for each, run
+  subject_checker.detect_parallel_faults on the inversion.
+- `count_transposable_levels`: for each diatonic level (2nd through 5th),
+  check whether the transposed cell produces consonant intervals against
+  the original at the strong beats.
+- `compute_fragmentation_score`: find internal split points where both
+  halves have a chord tone on a strong beat.
+
+Returns a `KopfmotivCandidate` with all component scores and the weighted
+total.
+
+### `rank_candidates`
+
+```python
+def rank_candidates(
+    candidates: list[KopfmotivCandidate],
+    genre_type: str,
+) -> list[KopfmotivCandidate]:
+```
+
+Sorts candidates by the per-genre priority table (section 18).
+Fugue genres: stretto viability first. Invention genres: sequenceability
+first.
+
+---
+
+## sg_generate.py (pipeline)
+
+### Internal structure
+
+```python
+def generate(brief: ResolvedBrief) -> GeneratedSubjectPair:
+    rng = random.Random(brief.seed)
+
+    # Phase 0
+    harmonic_slots = build_harmonic_skeleton(...)
+    length_bars = rng.randint(...)
+
+    # Phase 1
+    zone_rhythms = {
+        zone: enumerate_rhythm_patterns(..., zone=zone)
+        for zone in ("kopfmotiv", "fortspinnung", "kadenz")
+    }
+
+    # Phase 2
+    kopfmotiv_candidates = search_kopfmotiv(...)
+
+    # Phase 3: try all (kopfmotiv, rhythm) pairs
+    best = None
+    for km in kopfmotiv_candidates:
+        for fort_rhythm in zone_rhythms["fortspinnung"]:
+            for kad_rhythm in zone_rhythms["kadenz"]:
+                result = solve_continuation(...)
+                if result is not None and (best is None or result.score > best.score):
+                    best = result
+
+    if best is None:
+        # Relaxation (rare)
+        ...
+
+    subject_degrees = list(best.kopfmotiv.degrees) + best.continuation_degrees
+    subject_durations = ... # from the winning rhythm combination
+
+    # Phase 4: CS1
+    cs1_rhythms = enumerate_cs_rhythm_patterns(...)
+    cs1_result = solve_best_cs(
+        fixed_voices=[FixedVoice(subject)],
+        rhythm_candidates=cs1_rhythms,
+        ...
+    )
+
+    # Phase 5: CS2 (if needed)
+    if brief.voice_count >= 3:
+        cs2_result = solve_best_cs(
+            fixed_voices=[FixedVoice(subject), FixedVoice(cs1)],
+            ...
+        )
+
+    # Phase N+3: CS3, CS4, etc.
+    additional_cs = []
+    for v in range(3, brief.voice_count):
+        all_fixed = [FixedVoice(subject)] + [FixedVoice(cs) for cs in prior_cs]
+        cs_result = solve_best_cs(fixed_voices=all_fixed, ...)
+        additional_cs.append(cs_result)
+
+    # Answer + codetta
+    answer_type, mutations = detect_answer_type(...)
+    answer = generate_answer(...)
+    codetta = generate_codetta(...) if needed else None
+
+    return GeneratedSubjectPair(...)
+```
+
+### `solve_best_cs`
+
+```python
+def solve_best_cs(
+    brief: ResolvedBrief,
+    fixed_voices: list[FixedVoice],
+    rhythm_candidates: list[list[Fraction]],
+    harmonic_slots: list[str],
+    rng: random.Random,
 ) -> tuple[list[int], list[Fraction]]:
 ```
 
-Maps the sparse strong-beat anchors from Layer 2 onto the dense note
-grid from Layer 3 and fills gaps with passing and neighbour tones.
-
-The rhythm grid (from Layer 3) has many more notes than the strong-beat
-list (from Layer 2). The function identifies which note positions in the
-grid fall on metrical strong beats (using `_is_strong_beat_onset`),
-asserts that count matches `len(strong_degrees)`, places the anchors at
-those positions, and fills gaps between consecutive anchors with
-stepwise motion.
-
-At each weak-beat position, the degree must:
-- resolve by step to the next strong-beat degree (passing tone rule,
-  law R015),
-- be on a weak beat (not a strong-beat position),
-- not create an augmented or diminished melodic interval from the
-  preceding note (unless the interval resolves by step, per R014 row 6).
-
-In minor, degrees 6 and 7 must be natural outside the Kadenz (L007).
-
-Returns `(degrees, durations)`: the complete sequence for the whole
-subject (all zones concatenated).
-
----
-
-## Layer 5: `verify_stretto_and_inversion`
-
-```python
-def verify_stretto_and_inversion(
-    brief:              ResolvedBrief,
-    degrees:            list[int],
-    durations:          list[Fraction],
-    kopfmotiv_end_idx:  int,
-) -> bool:
-```
-
-Runs two checks and returns True only if both pass.
-
-**Check A — Inversion consonance at all strong beats.**
-For each strong-beat position in the complete sequence, verify that the
-degree is consonant at every distance in `brief.inversion_distances`
-simultaneously, using the table in subject_architecture.md §11.
-This check covers the original subject and the tonal answer only.
-CS consonance under thematic transforms (inversion, retrograde,
-augmentation, diminution) is not checked here; that responsibility
-belongs to the development generator, which re-checks using the same
-tables.
-
-**Check B — Stretto check.**
-Required when `brief.stretto` is `"required"` or `"expected"`.
-The stretto window covers `degrees[0:kopfmotiv_end_idx]` (the Kopfmotiv)
-against itself offset by `brief.stretto_offset` (subject vs subject),
-and then against the tonal answer (when `answer_type == "tonal"`).
-
-For each common offset in the stretto overlap window, compute the
-interval between the two voices using `CHECKER_LEAD_REGISTER` and
-`CHECKER_CS_REGISTER` (same constants as `subject_checker.py`).
-Detect parallel perfect intervals using the same algorithm as
-`subject_checker.detect_parallel_faults`. Return False if any fault
-is found.
-
-When `brief.stretto` is `"optional"` or `"none"`, Check B always
-returns True (stretto not required).
-
----
-
-## Kopfmotiv templates
-
-When `brief.stretto` is `"required"`, the Kopfmotiv generator does not
-select degrees freely: it instantiates from pre-verified interval
-templates.
-
-```python
-def kopfmotiv_from_template(
-    brief:          ResolvedBrief,
-    opening_degree: int,
-    rng:            random.Random,
-) -> list[int]:
-```
-
-Safe interval steps for fugue Kopfmotiv:
-`SAFE_STEP_INTERVALS + SAFE_LEAP_INTERVALS` = diatonic moves of ±1,
-±2, ±3, ±4. Leaps of ±5 or larger are deferred to the Fortspinnung.
-
-A template is a sequence of diatonic interval moves (signed integers).
-The function generates a random walk of `kopfmotiv_note_count` steps,
-drawing only from the safe interval set, such that:
-- The resulting degree sequence does not exceed `KOPFMOTIV_SPAN_FUGUE`
-  semitones from `opening_degree`.
-- Motion direction changes at least once.
-- The closing degree of the Kopfmotiv is a chord tone of the tonic
-  or dominant chord (to ensure a clean handoff to the Fortspinnung).
-
-A walk that violates any of these is rejected; a new walk is drawn.
-`MAX_LAYER2_RETRIES` attempts before raising `ValueError`.
-
----
-
-## Countersubject generation
-
-The subject generator produces CS degree and duration sequences as part
-of the `GeneratedSubjectPair`. CS generation is sequential
-(subject_architecture.md §11): CS1 is generated first, then CS2 when
-`len(brief.inversion_distances) == 2`.
-
-### `generate_cs1`
-
-```python
-def generate_cs1(
-    brief:          ResolvedBrief,
-    subject_degrees:   list[int],
-    subject_durations: list[Fraction],
-    harmonic_slots:    list[str],
-    rng:            random.Random,
-) -> tuple[list[int], list[Fraction]]:
-```
-
-Generates CS1 against the subject. At every metrically strong beat,
-selects a degree that is:
-- a member of the implied chord (§20 table), and
-- consonant at ALL distances in `brief.inversion_distances`
-  simultaneously (§11 table).
-
-The CS rhythm interlocks with the subject rhythm: it is not parallel.
-Weak beats may use passing and neighbour tones subject to the same
-resolution rule as `fill_weak_beats`.
-
-When `brief.subject_modulates` is True, the CS1 harmonic skeleton for
-the answer entry is derived from `brief.answer_key_path`, not
-`brief.subject_key_path` (subject_architecture.md §11 — modulating
-subject).
-
-Preconditions (assert):
-- `len(subject_degrees) == len(subject_durations)`
-- `len(brief.inversion_distances) >= 1`
-
-Returns `(cs1_degrees, cs1_durations)` with the same total duration as
-the subject.
-
-### `generate_cs2`
-
-```python
-def generate_cs2(
-    brief:          ResolvedBrief,
-    subject_degrees:   list[int],
-    subject_durations: list[Fraction],
-    cs1_degrees:       list[int],
-    cs1_durations:     list[Fraction],
-    harmonic_slots:    list[str],
-    rng:            random.Random,
-) -> tuple[list[int], list[Fraction]]:
-```
-
-Generated only when `len(brief.inversion_distances) == 2`.
-Generates CS2 against both the subject and CS1 simultaneously.
-At every metrically strong beat, selects a degree consonant at all
-three distances simultaneously: d1, d2, and the implicit third distance
-`d2 - d1` (the CS1-vs-CS2 pair — subject_architecture.md §11 triple
-counterpoint).
-
-The three distances are derived automatically:
-```python
-d1, d2 = brief.inversion_distances
-all_distances = [d1, d2, d2 - d1]
-```
-
-Check consonance at all three before accepting any degree. Reject
-candidates that fail any one of the three.
-
-Preconditions (assert):
-- `len(brief.inversion_distances) == 2`
-- `len(subject_degrees) == len(cs1_degrees)`
-
-Returns `(cs2_degrees, cs2_durations)` with the same total duration as
-the subject.
-
----
-
-## Codetta generation
-
-```python
-def generate_codetta(
-    brief:          ResolvedBrief,
-    kadenz_last_degree: int,
-    answer_opening_degree: int,
-    rng:            random.Random,
-) -> tuple[list[int], list[Fraction]] | None:
-```
-
-Called when `brief.codetta` is `"required"`, or when `"optional"` and
-the Kadenz closing harmony would produce a dissonance or registral
-collision at the answer's entry (tested by checking whether
-`kadenz_last_degree` is a chord tone of the answer's opening harmony).
-
-Returns `(degrees, durations)` for the codetta, or `None` when
-`codetta == "optional"` and no preparation is needed.
-
-Codetta degrees are voice-leading steps only: scalar motion from the
-Kadenz closing degree to a degree that prepares the answer's opening.
-No new motivic content. Length: 1–2 bars (`Fraction(1)` to
-`Fraction(2)` in 4/4).
-
----
-
-## Relaxation protocol
-
-```python
-def apply_relaxation(
-    brief:          ResolvedBrief,
-    step:           int,
-) -> ResolvedBrief:
-```
-
-Applies step `step` (0-based) of the relaxation protocol from
-subject_architecture.md §15. Returns a modified `ResolvedBrief`.
-Raises `RuntimeError` if `step >= MAX_RELAXATION_STEPS`.
-
-| Step | Action |
-|------|--------|
-| 0 | Coarsen `harmonic_rhythm` by one step: `beat→half_bar→bar`. |
-| 1 | Widen `subject_length_bars[1]` by 1 bar. |
-| 2 | Increase `stretto_offset` by one beat (`Fraction(1,4)` in 4/4). At most applied twice (the outer loop in `generate` tracks this). |
-
-After step 2 applied twice without success, `generate` raises
-`RuntimeError` naming the unsatisfied constraint.
-
----
-
-## Zone boundary computation
-
-```python
-def compute_zone_boundaries(
-    brief:       ResolvedBrief,
-    length_bars: int,
-) -> SubjectZones:
-```
-
-Computes `SubjectZones` from `brief.kopfmotiv_length` and `length_bars`.
-
-- `kopfmotiv_end`: number of notes in `kopfmotiv_length` bars, derived
-  from the rhythm grid.
-- `fortspinnung_end`: notes up to 1 bar before the Kadenz.
-- `kadenz_end`: notes up to end of the last bar before the Codetta
-  (or end of the subject if no Codetta).
-- `codetta_end`: `None` if no Codetta; otherwise `len(degrees)`.
-
----
-
-## Answer type detection
-
-```python
-def detect_answer_type(
-    degrees:        list[int],
-    opening_degree: int,
-) -> tuple[str, list[tuple[int, int]]]:
-```
-
-Returns `(answer_type, mutations)`.
-
-- Iterates the degree sequence from `opening_degree`.
-- If the sequence never crosses the tonic-dominant boundary
-  (degrees 4–5), returns `("real", [])`.
-- If the boundary is crossed once cleanly (degree lands on 4 or 5),
-  returns `("tonal", [(mutation_note_idx, delta)])` where `delta`
-  adjusts the interval at the mutation point.
-- If a leap straddles degrees 4 and 5 without landing on either,
-  raises `ValueError("subject has leap crossing tonic-dominant boundary; regenerate")`.
-  This is a hard rejection (subject_architecture.md §10).
+For each CS rhythm candidate, builds a SolverContext and calls
+`solve_pitch_sequence`. Returns the best (degrees, durations) pair.
 
 ---
 
 ## Tests
 
-### `test_generate_returns_type`
-`generate(brief)` with a minimal invention brief returns a
-`GeneratedSubjectPair`.
+### sg_kopfmotiv tests
 
-### `test_generate_degrees_in_range`
-All degrees in `result.subject_degrees` are in [1, 7].
+**test_exhaustive_finds_all_valid**
+For a minimal 2-note Kopfmotiv (7^2 = 49 candidates), verify that
+search_kopfmotiv returns exactly the candidates that pass all filters
+when checked independently.
 
-### `test_generate_durations_valid`
-All durations in `result.subject_durations` are in `VALID_DURATIONS`.
+**test_opening_degree_filter**
+All returned candidates have d[0] == brief.opening_degree.
 
-### `test_generate_durations_sum_to_bars`
-`sum(result.subject_durations)` is a whole number of bars
-(`% bar_length == 0`).
+**test_span_filter_fugue**
+For stretto=required, all candidates have span <= KOPFMOTIV_SPAN_FUGUE.
 
-### `test_generate_subject_length_in_range`
-`total_bars` is within `brief.subject_length_bars`.
+**test_span_filter_invention**
+For stretto=optional, all candidates have span <= KOPFMOTIV_SPAN_INV.
 
-### `test_generate_deterministic`
-Two calls with the same `ResolvedBrief` (same seed) produce equal
-`GeneratedSubjectPair` instances.
+**test_direction_change**
+Every candidate has at least one direction reversal.
 
-### `test_generate_seed_variation`
-Two briefs differing only in seed produce different degree sequences
-(probabilistic; true for most seed pairs).
+**test_stretto_clean**
+Every candidate passes stretto check at the primary offset (subject vs
+subject, and subject vs tonal answer).
 
-### `test_generate_kopfmotiv_span_fugue`
-For `stretto=required`, the Kopfmotiv span (max_midi - min_midi over
-the Kopfmotiv degrees) is <= `KOPFMOTIV_SPAN_FUGUE` semitones.
+**test_ranking_fugue_prefers_stretto**
+For a fugue brief, the top candidate has the highest n_clean_stretto_offsets
+among all candidates with equal n_clean_inversion_keys.
 
-### `test_generate_kopfmotiv_span_invention`
-For `stretto=optional`, the Kopfmotiv span is <= `KOPFMOTIV_SPAN_INV`.
+**test_ranking_invention_prefers_sequence**
+For an invention brief, the top candidate has the highest
+n_transposable_levels among all candidates with equal scores on higher-
+priority criteria.
 
-### `test_generate_kadenz_closing_degree`
-The final degree of the Kadenz zone is 2 or 5 (or 1 when
-`subject_modulates` is True).
+### sg_rhythm_enum tests
 
-### `test_generate_tonic_recurrence`
-In the non-cadential body, degree 1 appears at most `TONIC_MAX_RECURRENCE`
-times.
+**test_running_fortspinnung_moderate_4_4**
+For "running", "moderate", 1-bar 4/4, zone="fortspinnung": returns
+multiple patterns — at least the uniform pattern (8 quavers) and at
+least one pillar variant. The uniform pattern is `[Fraction(1,8)] * 8`.
+Each pillar variant replaces one quaver pair on a strong beat with a
+crotchet.
 
-### `test_generate_minor_natural_degrees`
-For a minor-mode brief, degrees 6 and 7 in the Kopfmotiv and Fortspinnung
-zones are not raised (no augmented sixth or leading tone).
+**test_running_fortspinnung_has_pillar**
+For "running", "moderate", 1-bar zone="fortspinnung" in 4/4: at least
+one returned pattern contains a crotchet (Fraction(1,4)) among quavers.
 
-### `test_generate_answer_type_real`
-A brief with a degree sequence that never crosses the tonic-dominant
-boundary produces `answer_type == "real"`.
+**test_kopfmotiv_long_opening**
+For zone="kopfmotiv", "moderate", half-bar (Fraction(1,2)) in 4/4:
+returns two patterns. The first is `[Fraction(1,4), Fraction(1,8),
+Fraction(1,8)]` (crotchet + 2 quavers). The second is
+`[Fraction(1,8)] * 4` (4 quavers).
 
-### `test_generate_answer_type_tonal`
-A brief producing a standard major invention subject has
-`answer_type == "tonal"` and non-empty mutations.
+**test_kopfmotiv_sparse_short**
+For zone="kopfmotiv", "sparse", half-bar in 4/4: base=crotchet,
+long=minim. Minim alone = half-bar, so pattern is `[Fraction(1,2)]`.
+Should also return the uniform `[Fraction(1,4), Fraction(1,4)]`.
 
-### `test_generate_relaxation_coarsens_harmonic_rhythm`
-When Layer 5 always fails (achieved by constructing a brief whose
-constraints are satisfiable only after relaxation step 0), assert
-`generate` still succeeds and `result.subject_durations` reflects
-the coarsened harmonic rhythm.
+**test_kadenz_broadening_moderate**
+For zone="kadenz", "moderate", 1-bar 4/4: the last note is a minim
+and the penultimate note is a crotchet. All other notes are quavers.
 
-### `test_generate_exhausted_raises`
-Construct a brief whose constraints are provably unsatisfiable (e.g.
-`stretto=required`, `archetype=sequence`, `subject_length_bars=[1,1]`).
-Assert `generate` raises `RuntimeError`.
+**test_kadenz_short_zone_fallback**
+For zone="kadenz", "moderate", quarter-bar (Fraction(1,4)): zone too
+short for broadening (< 3 notes). Falls back to uniform quavers.
 
-### `test_detect_answer_type_real`
-Degree sequence `[1,2,3,2,1]` with `opening_degree=1`: no
-boundary crossing → `("real", [])`.
+**test_all_patterns_valid_durations**
+For every returned pattern (all zones, all archetypes), every duration
+is in VALID_DURATIONS.
 
-### `test_detect_answer_type_tonal`
-Degree sequence `[1,2,3,4,5,4,5]` with `opening_degree=1`: crosses
-at degree 4 → 5 → `("tonal", [(mutation_idx, delta)])`.
+**test_all_patterns_sum_to_zone**
+For every returned pattern, sum(durations) == zone_duration.
 
-### `test_detect_answer_type_leap_crossing_raises`
-Degree sequence `[1,2,3,6,7]` with `opening_degree=1`: degree jumps
-from 3 to 6, straddling both 4 and 5. Assert `ValueError` raised.
+**test_dotted_produces_pairs**
+For "dotted", zone="fortspinnung", every pattern consists of
+alternating long-short values.
 
-### `test_compute_zone_boundaries_no_codetta`
-For a 2-bar 4/4 invention with `kopfmotiv_length=Fraction(1,2)`,
-assert `zones.codetta_end is None` and `zones.kadenz_end == len(degrees)`.
+**test_classify_beats_correct**
+For a known 4/4 quaver pattern, strong_indices are exactly those at
+beat 1 and beat 3 positions.
 
-### `test_kopfmotiv_from_template_span`
-For `stretto=required` and default brief, assert the returned degree
-sequence spans at most `KOPFMOTIV_SPAN_FUGUE` semitones.
+### sg_solver tests
 
-### `test_fortspinnung_has_internal_boundary`
-For any generated subject with `subject_length_bars >= 2`, assert the
-Fortspinnung rhythm contains at least one note onset on a metrically
-strong beat that is not tied from its predecessor, other than the cell B
-boundary (the last such onset before the Kadenz). Verify by scanning
-`pair.subject_durations` within the Fortspinnung zone.
+**test_solver_respects_chord_membership**
+Build a SolverContext with one strong beat. The solution degree must be
+in CHORD_TONES[active_chord].
 
-### `test_generate_cs1_consonant_at_strong_beats`
-For a 2-voice invention brief (`inversion_distances=[7]`), generate a
-subject pair and assert that every strong-beat degree in `pair.cs1_degrees`
-is consonant with the corresponding subject strong-beat degree at
-distance 7, using the §11 table.
+**test_solver_respects_step_resolution**
+Build a context with three notes: strong-weak-strong. The weak-beat
+degree must be within step distance of both neighbours.
 
-### `test_generate_cs2_consonant_all_distances`
-For a 3-voice fugue brief (`inversion_distances=[9, 11]`), generate a
-subject pair and assert that every strong-beat position satisfies
-consonance at all three distances (9, 11, and 2) simultaneously, using
-the §11 table for each.
+**test_solver_infeasible_returns_none**
+Build a context where the strong-beat allowed set is empty. Returns None.
 
-### `test_generate_cs1_independent_of_cs2`
-For a 3-voice brief, assert that `pair.cs1_degrees` is generated without
-reference to `pair.cs2_degrees` — i.e., calling `generate_cs1` alone
-produces the same result as the first half of the full pair generation.
-Verify by generating cs1 in isolation and comparing to `pair.cs1_degrees`.
+**test_solver_penalises_oscillation**
+Build a context where two solutions exist: one with A-B-A oscillation,
+one without. The non-oscillating solution wins.
+
+**test_solver_rewards_figure_placement**
+Build a context where a transposed Kopfmotiv cell fits at one position.
+The solution places the figure there.
+
+**test_solver_cs_pairwise_consonance**
+Build a CS context with one fixed voice. At every strong beat, the
+interval between the solution and the fixed voice is in the safe set.
+
+**test_solver_cs_no_parallel_fifths**
+Build a CS context where the only two candidates at consecutive strong
+beats would produce parallel fifths. The solver avoids them or returns
+None.
+
+**test_solver_deterministic**
+Two calls with identical SolverContext produce the same result.
+
+### sg_generate integration tests
+
+**test_generate_returns_pair**
+generate(brief) returns a GeneratedSubjectPair.
+
+**test_generate_deterministic**
+Same seed produces identical output.
+
+**test_generate_degrees_in_range**
+All degrees in [1, 7].
+
+**test_generate_durations_valid**
+All durations in VALID_DURATIONS.
+
+**test_generate_no_oscillation**
+The winning subject has zero A-B-A-B triples longer than 2 (the
+symptom that motivated this rewrite).
+
+**test_generate_cs1_consonant**
+At every strong beat, subject-CS1 interval is in the safe set for
+all inversion distances.
+
+**test_generate_cs2_triple_consonance**
+At every strong beat, all three pairwise intervals (subject-CS1,
+subject-CS2, CS1-CS2) are in their respective safe sets.
+
+**test_generate_figure_placement**
+The Fortspinnung contains at least one subsequence whose interval
+sequence matches a transposed or inverted copy of the Kopfmotiv.
+
+**test_generate_seed_variation**
+Different seeds produce different subjects.

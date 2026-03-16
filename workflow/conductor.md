@@ -372,15 +372,13 @@ Numerical thresholds labelled as proxies — Bob's ear is the real test.]
 6. Claude Code deletes `workflow/task.md` when done
 7. You read `workflow/result.md` to evaluate
 
-**completed.md is maintained by the player, not the conductor.** The
-conductor reads it but never writes to it. Entries are in reverse
-chronological order (most recent phase first).
+**completed.md is maintained by the player, not the conductor.** 
+The conductor only writes to it exceptionally when an update didn't require a brief. 
+Entries are in reverse chronological order (most recent phase first).
 
 ## Session Management
 
-- Keep task briefs focused: one phase per brief.
-- If a session runs long and the Bob/Chaz boundary degrades, tell the user
-  to start a fresh Claude Code session.
+- Keep task briefs focused.
 - Make changes without approval.
 - Don't display code or plans, write them.
 
@@ -390,54 +388,5 @@ If the music is wrong, read docs\Tier4_Guides\failuremodes.md.
 Always read and analyse output files before debugging music issues.
 Quick fixes are forbidden. Changes must be canonical and robust.
 
----
-
-## Session State — 2026-03-11
-
-### Alloy formal model rewrite (this session)
-
-**`validation/formal_plan.als` — REWRITTEN FROM SCRATCH**
-The original model had 6 assertions and 1 run command (coverage only).
-The new model is comprehensive:
-
-- Two new enums: `Treatment` (8 singletons matching domain.md vocabulary)
-  and `CadenceKind` (PAC, IAC, HC, DC).
-- `EntrySpec` extended with `e_voice`, `e_treat`, `e_delay : lone Int`.
-- `EpisodeSpec` extended with `ep_lead`.
-- `CadenceSpec` extended with `c_kind`.
-- `FormalPlan` extended with `fp_voices`.
-- `wf_plan` enforces: cadence kind/span consistency (PAC|IAC|DC → span=2;
-  HC → span∈{1,2}), stretto-delay biconditional, voice index bounds,
-  voice coverage (every voice leads at least one entry), minimum entry
-  count, final-cadence-is-PAC rule, fp_total ≤ 20 (overflow guard).
-- 18 assertions (all pass): EntriesNoOverlap, EpisodesNoOverlap,
-  CadencesNoOverlap, EntryEpisodeNoOverlap, EntryNotInsideCadence,
-  CadenceNotInsideEpisode, NoGaps, CadenceEndInBounds,
-  CadenceStartInBounds, EntryStartInBounds, EpisodeStartInBounds,
-  StrettoIffDelay, PAC_IAC_DC_SpanTwo, HCSpanOneOrTwo,
-  VoiceIndicesValid, AllVoicesCovered, LastCadenceIsPAC,
-  EntryCountAtLeastVoices.
-- 6 run commands (all find instances): ShowValidPlan, ShowStrettoPlan,
-  ShowMultiCadencePlan, ShowMinimalPlan, ShowAllCadenceKinds,
-  ShowMixedTreatments.
-
-Three debugging rounds were required:
-1. Integer overflow: 6-bit integers caused spurious failures in
-   EntryStartInBounds, EpisodeStartInBounds, and CoverageExact.
-   Fixed by adding `start ≤ fp_total`, `plus[start,span] > 0` guards
-   and capping `fp_total ≤ 20`.
-2. CoverageExact: A single combined exactly-one assertion using `one`/`no`
-   quantifiers inside a three-way disjunction produced spurious
-   counterexamples due to Alloy's SAT clause encoding. Dropped as a
-   named assertion; the property is verified by assertions 1–7 in
-   conjunction (NoGaps + five pairwise overlap checks), all of which pass.
-
-**`validation/design_validations.md` — UPDATED (section 9)**
-Full rewrite of the section 9 description: new signatures/enums,
-18 assertions, 6 run commands, methodology notes, integer overflow
-record, CoverageExact encoding note. Summary table updated.
-
-### Next task
-
-Write stubs (every function body `raise NotImplementedError`) and run
-the test suite to confirm it is structurally green.
+When transitioning to a new chat, write current state and upcoming actions to complete.md,
+do not modify this file.

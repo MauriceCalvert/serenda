@@ -13,7 +13,7 @@ interval_vocabulary:
   chromaticism:         none
 
 contour:              arch
-rhythm_density:       dense
+rhythm_density:       moderate
 rhythmic_archetype:   running
 sequenceability_weight: 0.90
 archetype_bias_refinement: [scalar, sequence, triadic]

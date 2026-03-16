@@ -9,7 +9,7 @@ cadences — fragment, transposition interval, imitation offset.
 
 ## Functions
 
-### `plan_episodes(entries: list[EntrySpec], cadences: list[CadenceSpec], key_journey: list[tuple[int, str]], pair: SubjectPair, voice_count: int, total_bars: int, arc: DramaturgicArc, scoring: Scoring) -> list[EpisodeSpec]`
+### `plan_episodes(entries: list[EntrySpec], cadences: list[CadenceSpec], key_journey: list[tuple[int, str]], pair: SubjectPair, voice_count: int, total_bars: int, arc: DramaturgicArc, scoring: Scoring, cell_stretch_map: CellStretchMap | None = None) -> list[EpisodeSpec]`
 
 Returns EpisodeSpecs filling every gap between entries and cadences.
 
@@ -25,7 +25,9 @@ CadenceSpec. For each gap:
 3. Call `transposition_for(from_key, to_key, bars)`.
 4. Call `fragment_from(pair, source)` alternating `"subject_head"` and
    `"cs_tail"`, starting with `"subject_head"`.
-5. Call `imitation_offset_for(pair.bar_length)`.
+5. Call `select_imitation_offset(source, transposition_per_bar, cell_stretch_map, pair.bar_length)`,
+   where `source` is the fragment source string from step 4 and `transposition_per_bar`
+   is the value from step 3.
 6. `lead_voice` alternates starting at voice 1. In the default 2-voice
    exposition with entry order [0, 1], voice 1 carries the subject in
    the final exposition entry; episodes begin with that same voice
@@ -93,6 +95,45 @@ Algorithm:
 3. If `raw == 0`: return `+1` if `d >= 0` else `−1`.
 4. If `abs(raw) in {4, 5}`: return `−4` (descending fifth sequence).
 5. Otherwise return `raw`.
+
+### `select_imitation_offset`
+
+```python
+def select_imitation_offset(
+    fragment_source:    str,
+    transposition:      int,
+    cell_stretch_map:   CellStretchMap | None,
+    bar_length:         Fraction,
+) -> Fraction:
+```
+
+Returns the imitation delay to use for an episode fragment.
+
+`transposition` is the signed diatonic transposition per bar as returned by
+`transposition_for`. For a multi-bar episode the relevant check is at
+transposition steps equal to `transposition_per_bar * 1` (one iteration);
+the same interval is applied at every bar, so the first overlap is the
+representative case.
+
+**When `cell_stretch_map` is not None:**
+1. Select the relevant clean set: `cell_stretch_map.cell_a_clean` when
+   `fragment_source == "subject_head"`, `cell_stretch_map.cell_b_clean`
+   when `fragment_source == "cs_tail"`. If `cell_b_clean is None`, treat
+   as if `cell_stretch_map` were None (fall through to default).
+2. Filter the clean set to pairs matching `transposition`: `{d for (t, d) in clean if t == transposition}`.
+3. If the filtered set is non-empty, prefer the metrically-natural delay
+   from `imitation_offset_for(bar_length)`. If the natural delay is in the
+   filtered set, return it. Otherwise return the largest delay in the
+   filtered set (longer delays give more harmonic space).
+4. If the filtered set is empty (no clean delay for this transposition),
+   log a warning using the L021 format (`what_failed="cell imitation"`,
+   `why=f"no clean delay for transposition {transposition}"`,
+   `suggestion="subject may need revision for this episode interval"`).
+   Return the metrically-natural delay as a best-effort fallback.
+
+**When `cell_stretch_map` is None:** fall through to `imitation_offset_for(bar_length)`.
+
+---
 
 ### `imitation_offset_for(bar_length: Fraction) -> Fraction`
 
@@ -178,3 +219,23 @@ Assert `imitation_offset_for(Fraction(1))` == `Fraction(1)`.
 ### `test_imitation_offset_3_4`
 Assert `imitation_offset_for(Fraction(3, 4))` == `Fraction(3, 8)`.
 (3/4: `bar_length = Fraction(3, 4)`, odd beat count → half bar = `Fraction(3, 8)`.)
+
+### `test_select_imitation_offset_no_map`
+With `cell_stretch_map=None`, assert `select_imitation_offset` returns the same
+value as `imitation_offset_for(bar_length)` for any inputs.
+
+### `test_select_imitation_offset_prefers_natural`
+Construct a `CellStretchMap` where `cell_a_clean` contains both
+`(1, Fraction(1, 2))` and `(1, Fraction(1, 1))`. With `bar_length=Fraction(1)`
+(4/4, natural = full bar), assert the result is `Fraction(1, 1)` (natural
+preferred when clean).
+
+### `test_select_imitation_offset_avoids_natural_when_dirty`
+Construct a `CellStretchMap` where `cell_a_clean` contains `(1, Fraction(1, 2))`
+but not `(1, Fraction(1, 1))`. With `bar_length=Fraction(1)`, assert the result
+is `Fraction(1, 2)` (largest clean delay chosen when natural is dirty).
+
+### `test_select_imitation_offset_fallback_warning`
+Construct a `CellStretchMap` where `cell_a_clean` contains no pairs with
+transposition=2. Assert the function returns `imitation_offset_for(bar_length)`
+and that a warning was logged (inspect the logging output).

@@ -159,7 +159,17 @@ def solve_pitch_sequence(
 
     # Step 7: Contour
     if ctx.contour == "descending" and n >= 2:
-        model.add(d[0] >= d[-1])
+        # Strict non-ascending: each step must be stationary or descending
+        # in wrapped degree space. Prevents runaway ascending scales through
+        # octave-boundary wrapping (e.g. 5,6,7,1,2,3,4,5 is ascending in
+        # pitch despite d[0]==d[-1] in degree space).
+        non_asc_pairs: list[tuple[int, int]] = []
+        for a in range(1, 8):
+            for b in range(1, 8):
+                if degree_distance(d1=a, d2=b) <= 0:
+                    non_asc_pairs.append((a, b))
+        for k in range(n - 1):
+            model.add_allowed_assignments([d[k], d[k + 1]], non_asc_pairs)
     elif ctx.contour == "ascending" and n >= 2:
         model.add(d[-1] >= d[0])
     elif ctx.contour == "arch" and n >= 3:
@@ -297,7 +307,7 @@ def solve_pitch_sequence(
     # Step 10: Solve
     solver: cp_model.CpSolver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = ctx.time_limit_ms / 1000
-    solver.parameters.num_workers = 0
+    solver.parameters.num_workers = 1  # single thread for determinism
     status: int = solver.solve(model)
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return [solver.value(d[i]) for i in range(n)]

@@ -207,7 +207,7 @@ def check_solver_closing_degree() -> None:
 
 
 def check_solver_contour_descending() -> None:
-    """Descending contour: d[0] >= d[-1]."""
+    """Descending contour: every consecutive pair is non-ascending in wrapped degree space."""
     ctx: SolverContext = _make_ctx(
         durations=[Fraction(1, 8)] * 6,
         strong_indices=[0, 4],
@@ -216,6 +216,9 @@ def check_solver_contour_descending() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
-    assert result[0] >= result[-1], (
-        f"Descending contour violated: d[0]={result[0]} < d[-1]={result[-1]}"
-    )
+    for i in range(len(result) - 1):
+        dist = degree_distance(d1=result[i], d2=result[i + 1])
+        assert dist <= 0, (
+            f"Descending contour violated at index {i}: "
+            f"d[{i}]={result[i]} -> d[{i+1}]={result[i+1]}, distance={dist}"
+        )

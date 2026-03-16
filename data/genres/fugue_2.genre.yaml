@@ -1,8 +1,8 @@
-name:                fugue_3
+name:                fugue_2
 composition_model:   imitative
 default_affect:      Klage
 metre:               [4, 4]
-voice_count:         3
+voice_count:         2
 subject_length_bars: [3, 5]
 inversion_distances: [9, 11]
 stretto:             required

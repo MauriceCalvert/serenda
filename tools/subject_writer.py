@@ -51,6 +51,11 @@ VOICE_VELOCITIES: tuple[int, ...] = (84, 72, 64)   # subject, CS1, CS2
 CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 
+# Instrument register bounds (from harpsichord.yaml actuator ranges).
+# Used to clamp proximity-based pitch assignment to playable range.
+RIGHT_HAND_RANGE: tuple[int, int] = (53, 89)   # F3 to F6
+LEFT_HAND_RANGE:  tuple[int, int] = (29, 65)   # F1 to F4
+
 MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
 MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
 
@@ -108,11 +113,13 @@ def _degrees_to_midi(
     degrees: list[int],
     home_key: str,
     opening_midi: int,
+    register: tuple[int, int] | None = None,
 ) -> list[int]:
     """Convert a degree sequence to MIDI pitches using proximity. Tool use only.
 
     Proximity is explicitly forbidden in src/ (L025) but is correct here:
     the tool renders for listening, not for structural planning.
+    When register is supplied, pitches are clamped to the given (low, high) range.
     """
     root_pc, mode = _parse_key(home_key=home_key)
     scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
@@ -128,6 +135,10 @@ def _degrees_to_midi(
             if 0 <= pc + 12 * o <= 127
         ]
         assert candidates, f"No valid MIDI candidate for degree {deg} in {home_key}"
+        if register is not None:
+            in_range = [m for m in candidates if register[0] <= m <= register[1]]
+            if in_range:
+                candidates = in_range
         midi = min(candidates, key=lambda m: abs(m - prev))
         result.append(midi)
         prev = midi
@@ -166,6 +177,7 @@ def _add_voice(
     start:        Fraction,
     channel:      int,
     velocity:     int,
+    register:     tuple[int, int] | None = None,
 ) -> Fraction:
     """Append note events for one voice; return onset of first bar after last note."""
     assert len(degrees) == len(durations), "degrees/durations length mismatch"
@@ -173,6 +185,7 @@ def _add_voice(
         degrees=degrees,
         home_key=home_key,
         opening_midi=opening_midi,
+        register=register,
     )
     pos = start
     for pitch, dur in zip(pitches, durations):
@@ -205,6 +218,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     pos = _add_voice(
         events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
         home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+        register=RIGHT_HAND_RANGE,
     )
     pos += gap
 
@@ -212,6 +226,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     pos = _add_voice(
         events=events, degrees=pair.answer_degrees, durations=pair.answer_durations,
         home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+        register=RIGHT_HAND_RANGE,
     )
     pos += gap
 
@@ -219,6 +234,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     pos = _add_voice(
         events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
         home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
+        register=LEFT_HAND_RANGE,
     )
     pos += gap
 
@@ -226,10 +242,12 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     e0 = _add_voice(
         events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
         home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+        register=RIGHT_HAND_RANGE,
     )
     e1 = _add_voice(
         events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
         home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
+        register=LEFT_HAND_RANGE,
     )
     pos = max(e0, e1) + gap
 
@@ -245,20 +263,24 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         pos = _add_voice(
             events=events, degrees=pair.cs2_degrees, durations=pair.cs2_durations,
             home_key=key, opening_midi=cs2_open, start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
+            register=LEFT_HAND_RANGE,
         )
         pos += gap
         # Section 6: all three
         e0 = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
             home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+            register=RIGHT_HAND_RANGE,
         )
         e1 = _add_voice(
             events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
             home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
+            register=LEFT_HAND_RANGE,
         )
         e2 = _add_voice(
             events=events, degrees=pair.cs2_degrees, durations=pair.cs2_durations,
             home_key=key, opening_midi=cs2_open, start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
+            register=LEFT_HAND_RANGE,
         )
         pos = max(e0, e1, e2) + gap
 
@@ -267,11 +289,13 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         leader_end = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
             home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+            register=RIGHT_HAND_RANGE,
         )
         follower_end = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
             home_key=key, opening_midi=subj_open - 12,
             start=pos + brief.stretto_offset, channel=1, velocity=VOICE_VELOCITIES[1],
+            register=LEFT_HAND_RANGE,
         )
         pos = max(leader_end, follower_end) + gap
 
@@ -284,7 +308,8 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     frag_anchor = subj_open
     for shift in FRAGMENT_SHIFTS:
         shifted = [d + shift for d in kopf_deg]
-        pitches = _degrees_to_midi(degrees=shifted, home_key=key, opening_midi=frag_anchor)
+        pitches = _degrees_to_midi(degrees=shifted, home_key=key, opening_midi=frag_anchor,
+                                   register=RIGHT_HAND_RANGE)
         frag_anchor = pitches[0]   # anchor next fragment from this opening pitch
         for pitch, dur in zip(pitches, kopf_dur):
             events.append(_Event(onset=pos, duration=dur, pitch=pitch,
@@ -315,6 +340,11 @@ def write_mid(
         "time_signature",
         numerator=pair.metre[0],
         denominator=pair.metre[1],
+        time=0,
+    ))
+    tempo_track.append(mido.MetaMessage(
+        "key_signature",
+        key=pair.home_key,
         time=0,
     ))
     mid.tracks.append(tempo_track)

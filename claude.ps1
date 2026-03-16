@@ -19,6 +19,7 @@ $settings = @{
             "NotebookEdit"
             "TodoRead"
             "TodoWrite"
+            "mcp__desktop-commander__*"
         )
         defaultMode = "dontAsk"
     }
@@ -43,7 +44,7 @@ $claudeExe = Get-ChildItem "$env:APPDATA\Claude\claude-code\*\claude.exe" -Error
     Select-Object -First 1
 
 if ($claudeExe) {
-    & $claudeExe.FullName
+    & $claudeExe.FullName --model "opus[1m]"
 } else {
     Write-Error "Claude Code not found in $env:APPDATA\Claude\claude-code"
     pause

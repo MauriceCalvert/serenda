@@ -59,86 +59,58 @@ subject19 — 31 faults total.
 
 ## Now
 
-Subject Generator T1–T8 complete (all 106 tests pass). `subject_writer.py`
-runs and produces MIDI+note output. See `docs/subject_plan.md`.
+### Architecture revised: CP-SAT constraint pipeline (2026-03-16)
 
-### Bugs fixed this session (2026-03-16)
+The five-layer generate-and-test model has been replaced with a CP-SAT
+constraint pipeline. See subject_architecture.md §21 (revised) and
+subject_generator.md (rewritten).
 
-1. **YAML encoding:** `brief_resolver.py` opened affect files with
-   `encoding="ascii"` — changed to `utf-8`.
+**Root cause addressed:** all subjects exhibited pervasive neighbour-tone
+oscillation (A-B-A-B patterns) because the old model generated isolated
+strong-beat anchors (Layer 2), a single rhythm (Layer 3), then connected
+them with stepwise passing tones (Layer 4). Additionally, rhythm choice
+was mechanical (one pattern chosen without considering pitch viability),
+pitch was sampled randomly (exploring only a fraction of solutions), and
+`interval_vocabulary`, `contour`, and motivic continuity were all ignored.
 
-2. **Relaxation loop structure:** the outer loop advanced the relaxation
-   step on every single Layer 5 failure instead of trying 200 random
-   draws at each level. Restructured: outer loop over relaxation levels,
-   inner loop over `MAX_LAYER2_RETRIES` attempts.
+**New pipeline:**
+- Phase 0: Harmonic skeleton (unchanged)
+- Phase 1: Rhythm enumeration (all valid patterns, not just one)
+- Phase 2: Kopfmotiv exhaustive search (2401 candidates for 4-note head)
+- Phase 3: Fortspinnung + Kadenz via CP-SAT (optimal pitch given constraints)
+- Phase 4+: Each countersubject via CP-SAT (scales to CS3, CS4, ...)
 
-3. **Three-resolution conflation (root cause of generation failures):**
-   the code used harmonic-rhythm slots for three independent resolutions:
-   harmonic (chord-change frequency), metrical (strong-beat positions),
-   and melodic (note density). With `harmonic_rhythm=bar`, this produced
-   1 whole note per bar. Stretto structurally impossible.
-   Fix: added `rhythm_density` field to `ResolvedBrief` (propagated from
-   affect YAML); `DENSITY_BASE_DURATION` constant; note counts now
-   computed from density, not from harmonic slots. Layer 2 iterates
-   metrical strong beats (from metre). Layer 4 maps sparse anchors onto
-   the dense note grid.
+**Key design decisions:**
+- Exhaustive Kopfmotiv search with ranking by transform utility (stretto
+  viability, inversion keys, transposability, fragmentation)
+- Figure placement encoded as CP-SAT objective (transposed/inverted copies
+  of Kopfmotiv in Fortspinnung)
+- Oscillation explicitly penalised in objective
+- All constraints (consonance, step resolution, contour, interval_vocabulary)
+  declared upfront; solver finds optimal solution or proves infeasibility
+- CS generation uses same solver with fixed prior voices; adding CS3/CS4
+  is just another phase with more pairwise constraints
 
-4. **Layer 5 Check A consonance predicate:** used `_is_consonant_at_all_distances`
-   which tested each degree against the tonic — rejected all V chord tones
-   at distance 7. Changed to `_has_consonant_pair` (same predicate as Layer 2):
-   checks whether the degree forms a safe interval with any chord tone.
+**Files written:**
+- `docs/Tier2_Design/subject_architecture.md` §21-23 replaced
+- `docs/Tier3_Specs/subject_generator.md` fully rewritten
 
-5. **Relaxation step 0 no-op:** when `harmonic_rhythm` was already `bar`,
-   step 0 coarsened `bar`→`bar`, wasting 200 attempts. Now falls through
-   to step 1.
+**Next steps (in order):**
+1. ~~Fix Freude affect: `rhythm_density: moderate`~~ DONE 2026-03-16
+2. affects.yaml schema: per-affect files in data/rhetoric/affects/ already
+   use the new schema. brief_resolver.py loads from per-affect dir. The old
+   monolithic data/rhetoric/affects.yaml is dead code for the `affects:`
+   section but retains dispositio, energy_levels, key_characters, and
+   rhythm_patterns used elsewhere. Clean up deferred.
+3. ~~Delete old modules~~ Already gone; only retained modules remain.
+4. ~~Create new modules: sg_kopfmotiv.py, sg_rhythm_enum.py, sg_solver.py,
+   sg_objective.py~~ DONE 2026-03-16 (T2, T3)
+5. ~~Rewrite sg_generate.py~~ DONE 2026-03-16 (T4)
+6. ~~Update tests~~ DONE 2026-03-16 (T2, T3, T4) — 124 tests, 0 failures
+7. Remove diagnostic prints from sg_generate.py (deferred from prior session)
 
-6. **Leap crossing inside Layer 5:** `detect_answer_type` raised
-   `ValueError` on leap crossings inside `verify_stretto_and_inversion`,
-   before the `_has_leap_crossing` guard in `generate()`. Added
-   `_has_leap_crossing` pre-check in Layer 5 (L001-compliant, no try block).
-
-### Architectural problem identified: anchor-then-fill is wrong
-
-The generator now runs and produces output, but all subjects exhibit
-pervasive neighbour-tone oscillation. Root cause: the five-layer model
-generates isolated strong-beat degrees (Layer 2), a rhythm grid (Layer 3),
-then connects the dots with stepwise passing tones (Layer 4). With
-`rhythm_density=dense` (16 notes/bar) and 2 anchors/bar, Layer 4 fills
-7 gaps between each anchor pair using only steps — producing A-B-A-B-A-B-A
-oscillation whenever the anchors are close.
-
-The fundamental issue: baroque melody is built from **figures** (cells),
-not from anchors connected by passing tones. The Kopfmotiv is a melodic
-cell; the Fortspinnung develops it (transposes, sequences, inverts
-fragments). Strong-beat degrees are emergent from the figures, not the
-other way round.
-
-Additionally:
-- `interval_vocabulary` (step_bias, ascending_bias, max_leap_semitones)
-  is never read by any layer.
-- `contour` (arch, ascending, descending) is never read.
-- No motivic continuity between Kopfmotiv and Fortspinnung.
-- `rhythm_density=dense` in Freude affect is wrong for inventions
-  (should be `moderate` = quavers, not semiquavers).
-
-**Canonical fix:** replace Layers 2+4 with a figure-placement layer.
-1. Kopfmotiv generated as a complete melodic figure using
-   `interval_vocabulary` and `contour` — not as isolated chord-tone
-   anchors. Consonance at strong beats verified after generation.
-2. Fortspinnung generated by placing and varying the Kopfmotiv cell
-   (transposition, inversion, truncation) against the harmonic skeleton.
-3. Kadenz uses directed cadential approach pattern.
-4. Layer 4 (`fill_weak_beats`) and `select_strong_beat_degrees`
-   disappear — figures ARE the notes.
-5. `kopfmotiv_from_template` (stretto=required path) is the starting
-   point for the new Kopfmotiv generator.
-
-This requires: rewrite of §21 layer model in architecture doc, new spec
-for figure-placement logic, update of subject_generator.md Layers 2 and 4,
-and data fix for Freude affect (`rhythm_density: moderate`).
-
-**Next step:** write the revised §21 and the figure-placement spec before
-any code changes.
+**CP-SAT pipeline complete.** Next: wire generate() to a renderer and
+produce the first audible output for human evaluation.
 
 **Also still pending (deferred from pre-global-planner phase):**
 - G8 in `episode_planner.md`: `imitation_offset_for` threshold wrong; fix

@@ -128,14 +128,20 @@ After completing all code changes:
 3. **Write `result.md`** containing: what changed (code), Bob's
    assessment, Chaz's diagnosis.
 
-4. **Git commit and push.** If the pipeline ran clean and the task is
+4. **Git commit.** If the pipeline ran clean and the task is
    fully successful, commit all changed files with a message of the form:
-   `[PHASE-ID] one-line summary`. Then `git push`. Do not commit if the
-   pipeline failed or Bob flagged blocking faults.
+   `[PHASE-ID] one-line summary`. 
+   Do not commit if the pipeline failed or Bob flagged blocking faults.
 
 5. **Delete `task.md`** and stop.
 
 Do *NOT* run tests. The user runs tests separately.
+
+## Pytest Configuration
+
+`pytest.ini` lives in the brava project root. It collects `*_test.py`
+files, `Check*` classes, and `check_*` functions only. Standard `test_*`
+names are invisible to pytest.
 
 ## Session Discipline
 

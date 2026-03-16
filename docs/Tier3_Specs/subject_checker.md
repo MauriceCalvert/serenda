@@ -315,6 +315,77 @@ generator.
 This is a scope boundary, not a limitation. When further treatments are
 specced, add a dispatch arm here and add tests.
 
+### `compute_cell_stretch_map`
+
+```python
+def compute_cell_stretch_map(
+    pair: SubjectPair,
+) -> CellStretchMap:
+```
+
+Computes the safe (transposition, delay) pairs for cell A and cell B of the subject.
+Returns a `CellStretchMap`.
+
+**Cell extraction.**
+
+*Cell A* is the Kopfmotiv: the first N notes of the subject whose cumulative duration
+equals `kopfmotiv_length`, where `kopfmotiv_length` is derived as:
+- If `pair.stretto_offsets` is non-empty: `pair.stretto_offsets[0][0]` (the first
+  listed offset, which is the intended stretto delay and equals the Kopfmotiv length
+  by §15 of subject_architecture.md).
+- Otherwise: sum durations until 4 notes have been included (fallback for subjects
+  without viable stretto).
+
+Count notes until `sum(pair.subject_durations[:n]) >= kopfmotiv_length`; use that `n`
+as `kopfmotiv_end`.
+
+*Cell B* is extracted using the §18 algorithm (subject_architecture.md §18):
+1. Start at the last note of the subject (excluding any codetta — the subject is
+   assumed to end at the Kadenz closing note; the checker has no zone information).
+2. Working backwards from the final note, find the last note whose onset from the
+   start of the subject falls on a metrical strong beat and is not tied from its
+   predecessor. Use `pair.bar_length` and `STRONG_BEAT_OFFSETS` (derived from
+   `pair.bar_length`) to identify strong beats.
+3. Cell B = degrees and durations from that boundary to the end of the subject.
+4. If no such boundary is found, or if the cell is shorter than `Fraction(1, 4)`,
+   set `cell_b_clean = None`.
+
+**Candidate delays and transpositions.**
+
+```python
+CANDIDATE_DELAYS: tuple[Fraction, ...] = (
+    Fraction(1, 4),   # one beat (4/4)
+    Fraction(1, 2),   # half bar (4/4)
+    Fraction(3, 4),   # three beats (4/4)
+    Fraction(1, 1),   # full bar (4/4)
+)
+CANDIDATE_TRANSPOSITIONS: tuple[int, ...] = (-4, -3, -2, -1, 1, 2, 3, 4)
+```
+
+Both are module-level constants.
+
+**Check procedure for each cell.**
+
+For each combination `(t, d)` from `CANDIDATE_TRANSPOSITIONS × CANDIDATE_DELAYS`:
+1. Build `events_a` from the cell degrees and durations, onset=`Fraction(0)`,
+   key=`"C"` (key-neutral check — diatonic interval structure is key-invariant),
+   register=`CHECKER_LEAD_REGISTER`.
+2. Produce transposed degrees: `[((deg - 1 + t) % 7) + 1 for deg in cell_degrees]`.
+3. Build `events_b` from the transposed degrees, same durations, onset=`d`,
+   register=`CHECKER_CS_REGISTER`.
+4. Call `find_common_offsets(events_a, events_b)`. If empty, skip (no overlap —
+   the delay exceeds the cell duration; still clean by definition; do not add).
+5. Call `compute_interval_sequence` and `detect_parallel_faults` with
+   treatment=`"cell_stretto"`, key=`"C"`, stretto_offset=`d`.
+6. If no faults returned, add `(t, d)` to the clean set.
+
+Note: only the overlap window (common offsets) is checked. Positions where only
+one voice is sounding are not vertical interval positions and produce no faults.
+
+Return `CellStretchMap(cell_a_clean=frozenset(a_clean), cell_b_clean=frozenset(b_clean) if b_extracted else None)`.
+
+---
+
 ### `check_pair`
 
 ```python
@@ -339,17 +410,18 @@ and returns `EntryValidityMap(faults=tuple(sorted_faults))`.
 
 ## Integration with SubjectLibrary
 
-`SubjectLibrary.load` calls `check_pair` for each loaded subject, passing
-`CANONICAL_KEYS`. The `EntryValidityMap` is stored alongside the
-`SubjectPair`.
+`SubjectLibrary.load` calls `check_pair` and `compute_cell_stretch_map` for each
+loaded subject, passing `CANONICAL_KEYS`. Both results are stored alongside
+the `SubjectPair`.
 
-New method on `SubjectLibrary`:
+New methods on `SubjectLibrary`:
 
 ```python
 def get_validity(name: str) -> EntryValidityMap:
+def get_cell_stretch_map(name: str) -> CellStretchMap:
 ```
 
-Returns the stored `EntryValidityMap`. Raises `KeyError` if not found.
+Both raise `KeyError` if the subject name is not found.
 
 ```python
 CANONICAL_KEYS: list[str] = [
@@ -466,3 +538,33 @@ calling it twice returns the same object (not recomputed).
 
 ### `test_library_get_validity_unknown`
 Assert get_validity("nonexistent") raises KeyError.
+
+### `test_compute_cell_stretch_map_returns_type`
+`compute_cell_stretch_map(pair)` returns a `CellStretchMap`.
+
+### `test_compute_cell_stretch_map_cell_a_nonempty`
+For any subject with a non-trivial Kopfmotiv (not just repeated tonic), assert
+`cell_stretch_map.cell_a_clean` is non-empty: at least one (transposition, delay) pair
+is clean.
+
+### `test_compute_cell_stretch_map_cell_a_rejects_parallels`
+Construct a cell whose degree sequence [1, 1, 1] with equal durations would produce
+a parallel octave at any transposition by a fifth (+4) at delay `Fraction(1, 2)`.
+Assert `(4, Fraction(1, 2))` is not in `cell_a_clean`.
+
+### `test_compute_cell_stretch_map_cell_b_none_when_short`
+Construct a pair whose subject has no extractable cell B (all notes tied or subject
+too short for a second metrical boundary). Assert `cell_stretch_map.cell_b_clean is None`.
+
+### `test_compute_cell_stretch_map_subject09`
+Run `compute_cell_stretch_map` on subject09. Assert `cell_stretch_map.cell_a_clean`
+contains at least one clean (transposition, delay) pair and does not contain pairs
+that produce known parallel faults (verified by running the check manually for
+transposition=+3, delay=Fraction(1,2)).
+
+### `test_library_get_cell_stretch_map`
+Load SubjectLibrary from a directory containing subject09. Assert
+`get_cell_stretch_map("subject09")` returns a `CellStretchMap` instance.
+
+### `test_library_get_cell_stretch_map_unknown`
+Assert `get_cell_stretch_map("nonexistent")` raises `KeyError`.
