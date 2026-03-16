@@ -72,6 +72,9 @@ ASCENDING_BONUS:        int = 10       # bonus per ascending move meeting bias
 CONTRARY_MOTION_BONUS:  int = 30       # bonus per strong-beat contrary move
 OBLIQUE_MOTION_BONUS:   int = 20       # bonus per strong-beat oblique move
 
+# CS rhythm pre-filtering
+CS_RHYTHM_CANDIDATES_MAX: int = 50     # max rhythms passed to solver per CS voice
+
 # Duration step-up tables (rhythm enumeration, zone-specific patterns)
 LONGER_DURATION: dict[Fraction, Fraction] = {
     Fraction(1, 16): Fraction(1, 8),   # semiquaver -> quaver
@@ -194,6 +197,37 @@ Given a duration pattern and its starting onset within the piece, return
 `(strong_indices, weak_indices)` -- the indices into `durations` that
 fall on strong vs weak metrical positions. Used by the pitch solver to
 know where to apply chord-membership and consonance constraints.
+
+### `score_rhythmic_complementarity`
+
+```python
+def score_rhythmic_complementarity(
+    fixed_durations: list[list[Fraction]],
+    cs_durations: list[Fraction],
+    zone_onset: Fraction,
+) -> float:
+```
+
+Scores how well a candidate CS rhythm interleaves with the fixed voices.
+Used by `_solve_best_cs_safe` to pre-filter CS rhythm candidates before
+invoking the solver.
+
+**Parameters:**
+- `fixed_durations`: duration lists for all fixed voices (subject, CS1, ...).
+- `cs_durations`: candidate CS rhythm pattern.
+- `zone_onset`: onset of the CS zone (same as the fixed voices).
+
+**Logic:**
+1. Compute onset sets for each fixed voice (cumulative sums from `zone_onset`).
+2. Union all fixed-voice onsets into `fixed_onsets`.
+3. Compute CS onsets (cumulative sums from `zone_onset`).
+4. Exclude the first CS onset (always equals `zone_onset` — both voices
+   start together, so this onset carries no complementarity information).
+5. Score = fraction of remaining CS onsets not in `fixed_onsets`.
+6. If the CS has only one onset (the shared start), return 0.0.
+
+Returns a float in [0.0, 1.0]. Higher means more rhythmic independence
+between the CS and fixed voices (Principle 2).
 
 ---
 
@@ -524,6 +558,13 @@ def solve_best_cs(
 For each CS rhythm candidate, builds a SolverContext and calls
 `solve_pitch_sequence`. Returns the best (degrees, durations) pair.
 
+**Pre-filtering:** Before the solver loop, all `rhythm_candidates` are
+scored by `score_rhythmic_complementarity` against the fixed voices'
+durations, sorted descending by complementarity score, and truncated to
+`CS_RHYTHM_CANDIDATES_MAX`. This reduces solver invocations from
+potentially thousands to at most 50, while preserving the most
+rhythmically independent candidates (Principle 2).
+
 ---
 
 ## Tests
@@ -606,6 +647,18 @@ alternating long-short values.
 **test_classify_beats_correct**
 For a known 4/4 quaver pattern, strong_indices are exactly those at
 beat 1 and beat 3 positions.
+
+**test_complementarity_no_overlap**
+Subject [1/4, 1/4, 1/4, 1/4], CS [1/8]*8. Many CS onsets fall between
+subject onsets. Score > 0.5.
+
+**test_complementarity_full_overlap**
+Subject [1/4]*4, CS [1/4]*4 (identical rhythms). All non-trivial CS
+onsets coincide with subject onsets. Score = 0.0.
+
+**test_complementarity_single_onset**
+CS = [1/1] (one note spanning the whole zone). Only onset is zone_onset.
+Returns 0.0 (no non-trivial onsets to evaluate).
 
 ### sg_solver tests
 

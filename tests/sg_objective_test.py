@@ -97,18 +97,22 @@ def check_rank_candidates_fugue_prefers_stretto() -> None:
     """Fugue ranking places higher stretto count first."""
     high_stretto: KopfmotivCandidate = KopfmotivCandidate(
         degrees=(1, 2, 3, 2),
+        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
         score=0.5,
         n_clean_stretto_offsets=5,
         n_clean_inversion_keys=2,
         n_transposable_levels=1,
+        n_distinct_durations=1,
         fragmentation_score=0,
     )
     high_trans: KopfmotivCandidate = KopfmotivCandidate(
         degrees=(1, 3, 5, 3),
+        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
         score=0.8,
         n_clean_stretto_offsets=1,
         n_clean_inversion_keys=2,
         n_transposable_levels=4,
+        n_distinct_durations=1,
         fragmentation_score=1,
     )
     ranked: list[KopfmotivCandidate] = rank_candidates(
@@ -122,18 +126,22 @@ def check_rank_candidates_invention_prefers_sequence() -> None:
     """Invention ranking places higher transposable levels first."""
     high_stretto: KopfmotivCandidate = KopfmotivCandidate(
         degrees=(1, 2, 3, 2),
+        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
         score=0.8,
         n_clean_stretto_offsets=5,
         n_clean_inversion_keys=2,
         n_transposable_levels=1,
+        n_distinct_durations=1,
         fragmentation_score=0,
     )
     high_trans: KopfmotivCandidate = KopfmotivCandidate(
         degrees=(1, 3, 5, 3),
+        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
         score=0.5,
         n_clean_stretto_offsets=1,
         n_clean_inversion_keys=2,
         n_transposable_levels=4,
+        n_distinct_durations=1,
         fragmentation_score=1,
     )
     ranked: list[KopfmotivCandidate] = rank_candidates(

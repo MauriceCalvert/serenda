@@ -126,27 +126,10 @@ CODETTA_SHORT_THRESHOLD: int = 4
 CODETTA_MAX_BARS:        int = 2
 
 # ---------------------------------------------------------------------------
-# Note density: base duration per rhythm_density level
+# Maximum single-note duration in a subject (prevents degenerate partitions)
 # ---------------------------------------------------------------------------
 
-DENSITY_BASE_DURATION: dict[str, Fraction] = {
-    "dense":    Fraction(1, 16),
-    "moderate": Fraction(1, 8),
-    "sparse":   Fraction(1, 4),
-}
-
-LONGER_DURATION: dict[Fraction, Fraction] = {
-    Fraction(1, 16): Fraction(1, 8),
-    Fraction(1, 8):  Fraction(1, 4),
-    Fraction(1, 4):  Fraction(1, 2),
-    Fraction(1, 2):  Fraction(1, 1),
-}
-
-LONGER_2: dict[Fraction, Fraction] = {
-    Fraction(1, 16): Fraction(1, 4),
-    Fraction(1, 8):  Fraction(1, 2),
-    Fraction(1, 4):  Fraction(1, 1),
-}
+SUBJECT_MAX_DURATION: Fraction = Fraction(1, 2)
 
 # ---------------------------------------------------------------------------
 # CP-SAT pipeline constants (T2+)
@@ -164,3 +147,6 @@ ASCENDING_BONUS:          int = 10
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = 30
 OBLIQUE_MOTION_BONUS:     int = 20
+
+# CS rhythm pre-filtering cap
+CS_RHYTHM_CANDIDATES_MAX: int = 50

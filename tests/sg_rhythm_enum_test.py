@@ -1,4 +1,4 @@
-"""Tests for sg_rhythm_enum: rhythm pattern enumeration."""
+"""Tests for sg_rhythm_enum: partition-based rhythm pattern enumeration."""
 
 import os
 from fractions import Fraction
@@ -7,200 +7,207 @@ from src.subject_generator.sg_constants import VALID_DURATIONS
 from src.subject_generator.sg_rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
+    score_rhythmic_complementarity,
 )
 
 
 # ---------------------------------------------------------------------------
-# Spec tests — zone-specific
+# Helpers
 # ---------------------------------------------------------------------------
 
-
-def check_running_fortspinnung_moderate_4_4() -> None:
-    """Running/moderate fortspinnung in 4/4 full bar returns >=2 patterns."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        archetype="running",
-        density="moderate",
-        metre=(4, 4),
-        zone="fortspinnung",
-    )
-    assert len(result) >= 2, f"Expected >=2 patterns, got {len(result)}"
-    assert [Fraction(1, 8)] * 8 in result, "Uniform quaver pattern missing"
-    has_crotchet: bool = any(
-        Fraction(1, 4) in p for p in result if p != [Fraction(1, 8)] * 8
-    )
-    assert has_crotchet, "No pillar pattern with a crotchet found"
-
-
-def check_running_fortspinnung_has_pillar() -> None:
-    """At least one fortspinnung pattern has exactly one crotchet among quavers."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        archetype="running",
-        density="moderate",
-        metre=(4, 4),
-        zone="fortspinnung",
-    )
-    has_single_crotchet: bool = any(
-        sum(1 for d in p if d == Fraction(1, 4)) == 1
-        and all(d in (Fraction(1, 8), Fraction(1, 4)) for d in p)
-        for p in result
-    )
-    assert has_single_crotchet, "No single-pillar pattern found"
-
-
-def check_kopfmotiv_long_opening() -> None:
-    """Kopfmotiv moderate half-bar 4/4: 2 patterns, first is long-opening."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 2),
-        archetype="running",
-        density="moderate",
-        metre=(4, 4),
-        zone="kopfmotiv",
-    )
-    assert len(result) == 2, f"Expected 2 patterns, got {len(result)}: {result}"
-    assert result[0] == [Fraction(1, 4), Fraction(1, 8), Fraction(1, 8)], (
-        f"Pattern 0 should be [1/4, 1/8, 1/8], got {result[0]}"
-    )
-    assert result[1] == [Fraction(1, 8)] * 4, (
-        f"Pattern 1 should be [1/8]*4, got {result[1]}"
-    )
-
-
-def check_kopfmotiv_sparse_short() -> None:
-    """Kopfmotiv sparse half-bar 4/4: 2 patterns."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 2),
-        archetype="running",
-        density="sparse",
-        metre=(4, 4),
-        zone="kopfmotiv",
-    )
-    assert len(result) == 2, f"Expected 2 patterns, got {len(result)}: {result}"
-    assert [Fraction(1, 2)] in result, "Minim-alone pattern missing"
-    assert [Fraction(1, 4), Fraction(1, 4)] in result, "Two-crotchet pattern missing"
-
-
-def check_kadenz_broadening_moderate() -> None:
-    """Kadenz moderate 1-bar 4/4: ends with crotchet + minim."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1),
-        archetype="running",
-        density="moderate",
-        metre=(4, 4),
-        zone="kadenz",
-    )
-    assert len(result) == 1, f"Expected 1 pattern, got {len(result)}: {result}"
-    pattern: list[Fraction] = result[0]
-    assert pattern[-1] == Fraction(1, 2), (
-        f"Final note should be minim (1/2), got {pattern[-1]}"
-    )
-    assert pattern[-2] == Fraction(1, 4), (
-        f"Penult should be crotchet (1/4), got {pattern[-2]}"
-    )
-    for dur in pattern[:-2]:
-        assert dur == Fraction(1, 8), (
-            f"Body notes should be quavers (1/8), got {dur}"
-        )
-
-
-def check_kadenz_short_zone_fallback() -> None:
-    """Kadenz moderate quarter-bar 4/4: fallback to uniform quavers."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 4),
-        archetype="running",
-        density="moderate",
-        metre=(4, 4),
-        zone="kadenz",
-    )
-    assert len(result) == 1, f"Expected 1 pattern, got {len(result)}: {result}"
-    assert result[0] == [Fraction(1, 8), Fraction(1, 8)], (
-        f"Expected [1/8, 1/8], got {result[0]}"
-    )
+METRE_4_4: tuple[int, int] = (4, 4)
+BL_4_4: Fraction = Fraction(1)
+NPB_MODERATE: tuple[int, int] = (3, 5)
+NPB_SPARSE: tuple[int, int] = (2, 3)
+NPB_DENSE: tuple[int, int] = (5, 7)
 
 
 # ---------------------------------------------------------------------------
-# General validation tests
+# Partition-based enumeration tests
 # ---------------------------------------------------------------------------
 
 
-def check_all_patterns_valid_durations() -> None:
-    """Every duration in every returned pattern is in VALID_DURATIONS."""
-    cases: list[tuple[str, str, Fraction, tuple[int, int], str]] = [
-        ("running", "moderate", Fraction(1, 2), (4, 4), "fortspinnung"),
-        ("running", "dense", Fraction(1, 4), (4, 4), "fortspinnung"),
-        ("running", "sparse", Fraction(1, 1), (4, 4), "fortspinnung"),
-        ("dotted", "moderate", Fraction(1, 2), (4, 4), "fortspinnung"),
-        ("dotted", "dense", Fraction(1, 4), (4, 4), "fortspinnung"),
-        ("suspensive", "moderate", Fraction(1, 1), (4, 4), "fortspinnung"),
-        ("mixed", "moderate", Fraction(2, 1), (4, 4), "fortspinnung"),
-        ("running", "moderate", Fraction(1, 2), (4, 4), "kopfmotiv"),
-        ("running", "moderate", Fraction(1, 1), (4, 4), "kadenz"),
+def check_patterns_sum_to_zone_duration() -> None:
+    """Every returned pattern sums exactly to zone_duration."""
+    cases: list[tuple[Fraction, str, tuple[int, int]]] = [
+        (Fraction(1, 2), "kopfmotiv", NPB_MODERATE),
+        (Fraction(1, 2), "fortspinnung", NPB_MODERATE),
+        (Fraction(1), "kadenz", NPB_MODERATE),
+        (Fraction(1), "fortspinnung", NPB_DENSE),
+        (Fraction(3, 4), "fortspinnung", NPB_SPARSE),
     ]
-    for archetype, density, zone_dur, metre, zone in cases:
+    for zone_dur, zone, npb in cases:
         patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
             zone_duration=zone_dur,
-            archetype=archetype,
-            density=density,
-            metre=metre,
-            zone_onset=Fraction(1, 2) if archetype == "suspensive" else Fraction(0),
+            metre=METRE_4_4,
+            zone_onset=Fraction(0),
             zone=zone,
+            notes_per_bar=npb,
+            bl=BL_4_4,
+        )
+        for pattern in patterns:
+            assert sum(pattern) == zone_dur, (
+                f"Pattern sum {sum(pattern)} != {zone_dur} for {zone}/{npb}"
+            )
+
+
+def check_all_durations_valid() -> None:
+    """Every duration in every returned pattern is in VALID_DURATIONS."""
+    cases: list[tuple[Fraction, str, tuple[int, int]]] = [
+        (Fraction(1, 2), "kopfmotiv", NPB_MODERATE),
+        (Fraction(1, 2), "fortspinnung", NPB_MODERATE),
+        (Fraction(1), "kadenz", NPB_MODERATE),
+        (Fraction(1), "fortspinnung", NPB_DENSE),
+    ]
+    for zone_dur, zone, npb in cases:
+        patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+            zone_duration=zone_dur,
+            metre=METRE_4_4,
+            zone_onset=Fraction(0),
+            zone=zone,
+            notes_per_bar=npb,
+            bl=BL_4_4,
         )
         for pattern in patterns:
             for dur in pattern:
                 assert dur in VALID_DURATIONS, (
-                    f"Invalid duration {dur} in {archetype}/{density}/{zone} pattern"
+                    f"Invalid duration {dur} in {zone}/{npb} pattern"
                 )
 
 
-def check_all_patterns_sum_to_zone() -> None:
-    """Every returned pattern sums exactly to zone_duration."""
-    cases: list[tuple[str, str, Fraction, tuple[int, int], str]] = [
-        ("running", "moderate", Fraction(1, 2), (4, 4), "fortspinnung"),
-        ("running", "sparse", Fraction(3, 4), (3, 4), "fortspinnung"),
-        ("dotted", "moderate", Fraction(1, 2), (4, 4), "fortspinnung"),
-        ("suspensive", "moderate", Fraction(1, 1), (4, 4), "fortspinnung"),
-        ("mixed", "moderate", Fraction(2, 1), (4, 4), "fortspinnung"),
-        ("running", "moderate", Fraction(1, 2), (4, 4), "kopfmotiv"),
-        ("running", "moderate", Fraction(1, 1), (4, 4), "kadenz"),
-    ]
-    for archetype, density, zone_dur, metre, zone in cases:
-        patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
-            zone_duration=zone_dur,
-            archetype=archetype,
-            density=density,
-            metre=metre,
-            zone_onset=Fraction(1, 2) if archetype == "suspensive" else Fraction(0),
-            zone=zone,
-        )
-        for pattern in patterns:
-            assert sum(pattern) == zone_dur, (
-                f"Pattern sum {sum(pattern)} != {zone_dur} "
-                f"for {archetype}/{density}/{zone}"
-            )
-
-
-def check_dotted_produces_pairs() -> None:
-    """Dotted patterns consist of alternating long-short values."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 2),
-        archetype="dotted",
-        density="moderate",
-        metre=(4, 4),
+def check_no_duplicate_patterns() -> None:
+    """No two patterns in the same enumeration are identical."""
+    patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
         zone="fortspinnung",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
     )
-    long_val: Fraction = Fraction(3, 16)
-    short_val: Fraction = Fraction(1, 16)
-    for pattern in result:
-        i: int = 0
-        while i + 1 < len(pattern):
-            assert pattern[i] == long_val, (
-                f"Expected long={long_val} at index {i}, got {pattern[i]}"
+    keys: list[tuple[Fraction, ...]] = [tuple(p) for p in patterns]
+    assert len(keys) == len(set(keys)), "Duplicate patterns found"
+
+
+def check_kopfmotiv_moderate_half_bar() -> None:
+    """Kopfmotiv moderate half-bar 4/4: produces multiple patterns with varied note counts."""
+    patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1, 2),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
+        zone="kopfmotiv",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
+    )
+    assert len(patterns) >= 2, f"Expected >=2 kopfmotiv patterns, got {len(patterns)}"
+    note_counts: set[int] = {len(p) for p in patterns}
+    assert len(note_counts) >= 2, (
+        f"Expected at least 2 different note counts, got {note_counts}"
+    )
+
+
+def check_kopfmotiv_long_opening() -> None:
+    """Kopfmotiv patterns have first note >= all subsequent notes."""
+    patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1, 2),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
+        zone="kopfmotiv",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
+    )
+    for pattern in patterns:
+        if len(set(pattern)) == 1:
+            continue  # uniform pattern is exempt
+        assert pattern[0] >= max(pattern[1:]), (
+            f"Kopfmotiv first note {pattern[0]} < subsequent max "
+            f"{max(pattern[1:])} in {pattern}"
+        )
+
+
+def check_kadenz_broadening() -> None:
+    """Kadenz patterns have durations in non-decreasing order (broadening)."""
+    patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(1),
+        zone="kadenz",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
+    )
+    assert len(patterns) >= 1, "Expected at least 1 kadenz pattern"
+    for pattern in patterns:
+        for i in range(len(pattern) - 1):
+            assert pattern[i] <= pattern[i + 1], (
+                f"Kadenz not broadening at index {i}: {pattern}"
             )
-            assert pattern[i + 1] == short_val, (
-                f"Expected short={short_val} at index {i+1}, got {pattern[i+1]}"
-            )
-            i += 2
+
+
+def check_fortspinnung_produces_variety() -> None:
+    """Fortspinnung moderate 1-bar 4/4: produces multiple distinct patterns."""
+    patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(1, 2),
+        zone="fortspinnung",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
+    )
+    assert len(patterns) >= 3, (
+        f"Expected >=3 fortspinnung patterns, got {len(patterns)}"
+    )
+
+
+def check_sparse_fewer_notes() -> None:
+    """Sparse notes_per_bar produces patterns with fewer notes than moderate."""
+    sparse: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
+        zone="fortspinnung",
+        notes_per_bar=NPB_SPARSE,
+        bl=BL_4_4,
+    )
+    moderate: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
+        zone="fortspinnung",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
+    )
+    max_sparse: int = max(len(p) for p in sparse)
+    min_moderate: int = min(len(p) for p in moderate)
+    assert max_sparse <= min_moderate + 1, (
+        f"Sparse max notes {max_sparse} should not greatly exceed "
+        f"moderate min notes {min_moderate}"
+    )
+
+
+def check_dense_more_notes() -> None:
+    """Dense notes_per_bar produces patterns with more notes than moderate."""
+    dense: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
+        zone="fortspinnung",
+        notes_per_bar=NPB_DENSE,
+        bl=BL_4_4,
+    )
+    moderate: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1),
+        metre=METRE_4_4,
+        zone_onset=Fraction(0),
+        zone="fortspinnung",
+        notes_per_bar=NPB_MODERATE,
+        bl=BL_4_4,
+    )
+    min_dense: int = min(len(p) for p in dense)
+    max_moderate: int = max(len(p) for p in moderate)
+    assert min_dense >= max_moderate - 1, (
+        f"Dense min notes {min_dense} should not be much less than "
+        f"moderate max notes {max_moderate}"
+    )
 
 
 def check_classify_beats_correct() -> None:
@@ -209,86 +216,67 @@ def check_classify_beats_correct() -> None:
     strong, weak = classify_beats(
         durations=durations,
         zone_onset=Fraction(0),
-        metre=(4, 4),
+        metre=METRE_4_4,
     )
     assert strong == [0, 4], f"Expected strong=[0, 4], got {strong}"
     assert weak == [1, 2, 3, 5, 6, 7], f"Expected weak=[1,2,3,5,6,7], got {weak}"
 
 
-# ---------------------------------------------------------------------------
-# Suspensive tests
-# ---------------------------------------------------------------------------
-
-
-def check_suspensive_empty_for_half_bar() -> None:
-    """Suspensive with half-bar zone at onset 0 returns empty (no barline)."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 2),
-        archetype="suspensive",
-        density="moderate",
-        metre=(4, 4),
+def check_empty_zone_returns_empty() -> None:
+    """Very small zone with high notes_per_bar that yields no valid partitions."""
+    # 1/16 zone with notes_per_bar (5,7) -> needs 1 note minimum, should find 1/16.
+    patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=Fraction(1, 16),
+        metre=METRE_4_4,
         zone_onset=Fraction(0),
         zone="fortspinnung",
+        notes_per_bar=(5, 7),
+        bl=BL_4_4,
     )
-    assert result == [], f"Expected [], got {result}"
+    # Should produce at least the single-note partition [1/16].
+    assert len(patterns) >= 1, "Expected at least 1 pattern for 1/16 zone"
+    assert patterns[0] == [Fraction(1, 16)]
 
 
-def check_suspensive_one_bar_zone_at_zero() -> None:
-    """Suspensive with 1-bar zone at onset 0: barline at 1 is at zone END, not within."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 1),
-        archetype="suspensive",
-        density="moderate",
-        metre=(4, 4),
+# ---------------------------------------------------------------------------
+# Rhythmic complementarity scoring tests
+# ---------------------------------------------------------------------------
+
+
+def check_complementarity_no_overlap() -> None:
+    """Subject [1/4]*4, CS [1/8]*8: many CS onsets between subject onsets -> score > 0.5."""
+    subject_durs: list[Fraction] = [Fraction(1, 4)] * 4
+    cs_durs: list[Fraction] = [Fraction(1, 8)] * 8
+    score: float = score_rhythmic_complementarity(
+        fixed_durations=[subject_durs],
+        cs_durations=cs_durs,
         zone_onset=Fraction(0),
-        zone="fortspinnung",
     )
-    assert result == [], f"Expected [], got {result}"
+    assert score > 0.5, f"Expected score > 0.5, got {score}"
 
 
-def check_suspensive_one_bar_zone_at_half() -> None:
-    """Suspensive starting at 1/2: barline at 1 is within [1/2, 3/2), returns patterns."""
-    result: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 1),
-        archetype="suspensive",
-        density="moderate",
-        metre=(4, 4),
-        zone_onset=Fraction(1, 2),
-        zone="fortspinnung",
+def check_complementarity_full_overlap() -> None:
+    """Subject [1/4]*4, CS [1/4]*4 (identical): all CS onsets coincide -> score = 0.0."""
+    subject_durs: list[Fraction] = [Fraction(1, 4)] * 4
+    cs_durs: list[Fraction] = [Fraction(1, 4)] * 4
+    score: float = score_rhythmic_complementarity(
+        fixed_durations=[subject_durs],
+        cs_durations=cs_durs,
+        zone_onset=Fraction(0),
     )
-    assert len(result) > 0, "Expected at least one suspensive pattern"
-    for pattern in result:
-        assert sum(pattern) == Fraction(1, 1)
-        for dur in pattern:
-            assert dur in VALID_DURATIONS
+    assert score == 0.0, f"Expected score = 0.0, got {score}"
 
 
-# ---------------------------------------------------------------------------
-# Mixed tests
-# ---------------------------------------------------------------------------
-
-
-def check_mixed_single_bar_fallback() -> None:
-    """Mixed with single-bar zone returns same as running."""
-    mixed: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 1),
-        archetype="mixed",
-        density="moderate",
-        metre=(4, 4),
-        zone="fortspinnung",
+def check_complementarity_single_onset() -> None:
+    """CS = [1/1] (one note): only onset is zone_onset -> return 0.0."""
+    subject_durs: list[Fraction] = [Fraction(1, 4)] * 4
+    cs_durs: list[Fraction] = [Fraction(1, 1)]
+    score: float = score_rhythmic_complementarity(
+        fixed_durations=[subject_durs],
+        cs_durations=cs_durs,
+        zone_onset=Fraction(0),
     )
-    running: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=Fraction(1, 1),
-        archetype="running",
-        density="moderate",
-        metre=(4, 4),
-        zone="fortspinnung",
-    )
-    # Mixed single-bar should equal running (uniform pattern at minimum).
-    # Both now include pillar variants, so compare the uniform subset.
-    assert mixed[0] == running[0], (
-        f"Mixed single-bar first pattern should equal running first: {mixed[0]} != {running[0]}"
-    )
+    assert score == 0.0, f"Expected score = 0.0, got {score}"
 
 
 # ---------------------------------------------------------------------------

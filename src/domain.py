@@ -192,7 +192,7 @@ class ResolvedBrief:
     seed:                   int
     sequenceability_weight: float            # from affect; in [0.0, 1.0]
     rhythmic_archetype:     str              # from affect
-    rhythm_density:         str              # from affect: "dense" | "moderate" | "sparse"
+    notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
     contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
     interval_vocabulary:    IntervalVocabulary
 

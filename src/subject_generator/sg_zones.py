@@ -3,7 +3,6 @@
 from fractions import Fraction
 
 from src.domain import ResolvedBrief, SubjectZones
-from src.subject_generator.sg_constants import DENSITY_BASE_DURATION
 from src.subject_generator.sg_metre import bar_length, slots_per_bar
 
 
@@ -40,25 +39,6 @@ def chord_at_onset(
     slot_dur: Fraction = bl / spb
     idx: int = min(int(onset / slot_dur), len(harmonic_slots) - 1)
     return harmonic_slots[idx]
-
-
-def zone_note_counts(
-    brief: ResolvedBrief,
-    length_bars: int,
-) -> dict[str, int]:
-    """Compute notes per zone from rhythm_density and zone durations."""
-    base_dur: Fraction = DENSITY_BASE_DURATION[brief.rhythm_density]
-    zd: dict[str, Fraction] = zone_durations(
-        brief=brief,
-        length_bars=length_bars,
-    )
-    result: dict[str, int] = {}
-    for zone, dur in zd.items():
-        if dur <= Fraction(0):
-            result[zone] = 0
-        else:
-            result[zone] = max(1, int(dur / base_dur))
-    return result
 
 
 def compute_zone_boundaries(

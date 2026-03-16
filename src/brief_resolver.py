@@ -21,7 +21,6 @@ VALID_ARCHETYPES: frozenset = frozenset({"scalar", "triadic", "chromatic", "comp
 VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augmented_sixth"})
 VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
 VALID_MODES: frozenset = frozenset({"major", "minor"})
-VALID_RHYTHM_DENSITY: frozenset = frozenset({"dense", "moderate", "sparse"})
 VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
 VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
 
@@ -169,7 +168,7 @@ def resolve(
 
     mode = affect_data["mode"]
     rhythmic_archetype = affect_data["rhythmic_archetype"]
-    rhythm_density = affect_data["rhythm_density"]
+    notes_per_bar_raw = affect_data["notes_per_bar"]
     contour = affect_data.get("contour", "mixed")
     sequenceability_weight = float(affect_data["sequenceability_weight"])
     key_set = affect_data["key_set"]
@@ -183,9 +182,15 @@ def resolve(
 
     if mode not in VALID_MODES:
         raise ValueError(f"affect mode must be in {VALID_MODES}, got {mode!r}")
-    if rhythm_density not in VALID_RHYTHM_DENSITY:
+    if (
+        not isinstance(notes_per_bar_raw, list)
+        or len(notes_per_bar_raw) != 2
+        or not all(isinstance(x, int) and x > 0 for x in notes_per_bar_raw)
+        or notes_per_bar_raw[1] < notes_per_bar_raw[0]
+    ):
         raise ValueError(
-            f"rhythm_density must be in {VALID_RHYTHM_DENSITY}, got {rhythm_density!r}"
+            f"notes_per_bar must be [min, max] of two positive ints with max >= min, "
+            f"got {notes_per_bar_raw!r}"
         )
     if contour not in VALID_CONTOURS:
         raise ValueError(
@@ -286,7 +291,7 @@ def resolve(
         seed=seed,
         sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype,
-        rhythm_density=rhythm_density,
+        notes_per_bar=tuple(notes_per_bar_raw),
         contour=contour,
         interval_vocabulary=interval_vocabulary,
     )

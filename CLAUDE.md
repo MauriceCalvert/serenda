@@ -59,7 +59,7 @@ After completing all code changes, you MUST:
 
 5. **Document what you did at the top of completed.md with date and timestamp**.
 
-6. **If the task completed successfully, commit and push**.
+6. **If the task completed successfully, commit**.
 
 ---
 

@@ -13,7 +13,7 @@ interval_vocabulary:
   chromaticism:         chromatic_passing
 
 contour:              ascending
-rhythm_density:       sparse
+notes_per_bar:        [2, 3]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.40
 archetype_bias_refinement: [compound, triadic]

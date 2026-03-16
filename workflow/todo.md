@@ -109,8 +109,104 @@ pitch was sampled randomly (exploring only a fraction of solutions), and
 6. ~~Update tests~~ DONE 2026-03-16 (T2, T3, T4) — 124 tests, 0 failures
 7. Remove diagnostic prints from sg_generate.py (deferred from prior session)
 
-**CP-SAT pipeline complete.** Next: wire generate() to a renderer and
-produce the first audible output for human evaluation.
+**CP-SAT pipeline complete.** T2–T5 done + CS INFEASIBLE fix + generate_n + scoring fix.
+129 tests, 129 passed. But all subjects have near-identical rhythm.
+
+### ACTIVE: Replace `rhythm_density` with `notes_per_bar`
+
+**Problem:** `rhythm_density` assigns a single base note value (quaver at "moderate").
+Zone adjustments (kopfmotiv long-opening, fortspinnung pillars, kadenz broadening)
+can only lengthen notes, never subdivide. A 2-bar 4/4 subject at moderate density
+gets 16 quavers — far too many notes and rhythmically uniform. The fortspinnung zone
+(half a bar) has only 1 rhythm pattern. The kadenz zone (1 bar) has only 1 pattern.
+With 1×1 body rhythms, the CP-SAT solver (deterministic) produces identical output
+for every kopfmotiv candidate. Result: 10 subjects with different pitches but
+identical rhythm.
+
+**Design: target note count per bar.**
+
+The affect specifies `notes_per_bar: [min, max]` (e.g. [3, 5] for Freude).
+The system derives per-zone note counts and enumerates all valid-duration partitions
+that achieve those counts. Variety comes from the combinatorics of fitting N notes
+into a zone using different valid-duration mixtures.
+
+**Core algorithm: duration partition enumeration.**
+
+New function `_partition_zone(zone_duration, n_notes)` returns all multisets of
+`n_notes` durations from VALID_DURATIONS that sum exactly to `zone_duration`.
+Implementation: recursive constrained partition in non-increasing order (avoids
+duplicate permutations). Zone filters then apply specific orderings:
+
+- **Kopfmotiv:** first note ≥ any subsequent note (weighted opening). Also include
+  the uniform pattern (all equal). For each multiset, emit: one pattern with longest
+  note first, one uniform if applicable.
+- **Fortspinnung:** longer notes placed on strong beats (pillar character). For each
+  multiset, emit one pattern where the longest durations align with strong-beat
+  positions.
+- **Kadenz:** durations increase toward the end (broadening). For each multiset,
+  sort ascending.
+
+**Per-zone note count derivation:**
+
+```
+zone_n_min = max(1, round(notes_per_bar[0] * zone_duration / bar_length))
+zone_n_max = max(zone_n_min, round(notes_per_bar[1] * zone_duration / bar_length))
+```
+
+For a 2-bar 4/4 Freude subject [3,5] notes/bar:
+- kopfmotiv (0.5 bars): 2–3 notes
+- fortspinnung (0.5 bars): 2–3 notes
+- kadenz (1.0 bar): 3–5 notes
+- Total: 7–11 notes (correct range for a 2-bar subject)
+
+Example partitions for kopfmotiv (0.5 bars = Fraction(1,2)):
+- 2 notes: [1/4, 1/4], [3/8, 1/8]
+- 3 notes: [1/4, 1/8, 1/8]
+
+Example partitions for kadenz (1 bar = Fraction(1)):
+- 3 notes: [1/2, 1/4, 1/4], [3/8, 3/8, 1/4], ...
+- 4 notes: [1/4, 1/4, 1/4, 1/4], [3/8, 1/4, 1/4, 1/8], ...
+- 5 notes: [1/4, 1/4, 1/8, 1/8, 1/4], ...
+
+**Affect YAML mapping:**
+
+| Affect         | Old density | New notes_per_bar |
+|----------------|-------------|-------------------|
+| Freude         | moderate    | [3, 5]            |
+| Klage          | moderate    | [3, 5]            |
+| Zorn           | dense       | [5, 7]            |
+| Sehnsucht      | sparse      | [2, 3]            |
+| Stolz          | dense       | [5, 7]            |
+| Majestaet      | moderate    | [3, 5]            |
+| Zaertlichkeit  | moderate    | [3, 5]            |
+| Seufzer         | sparse      | [2, 3]            |
+
+**Files to change (in order):**
+
+1. `domain.py`: `rhythm_density: str` → `notes_per_bar: tuple[int, int]`
+2. 8 affect YAMLs: `rhythm_density: X` → `notes_per_bar: [min, max]`
+3. `brief_resolver.py`: validate `notes_per_bar` (list of 2 positive ints,
+   max >= min), remove `VALID_RHYTHM_DENSITY`
+4. `sg_constants.py`: remove `DENSITY_BASE_DURATION`, `LONGER_DURATION`, `LONGER_2`
+5. `sg_rhythm_enum.py`: full rewrite — partition-based enumeration with zone filters.
+   Signature: `enumerate_rhythm_patterns(zone_duration, metre, zone_onset, zone,
+   notes_per_bar, bar_length)`. Remove `density` and `archetype` parameters.
+6. `sg_generate.py`: pass `notes_per_bar` instead of `density`/`archetype` to
+   `enumerate_rhythm_patterns`. CS rhythm enumeration also uses `notes_per_bar`.
+7. `sg_generate_test.py`: update `_make_brief` (notes_per_bar instead of
+   rhythm_density)
+8. `sg_kopfmotiv_test.py`: update `_make_brief`
+9. `sg_rhythm_enum_test.py`: rewrite tests for new API
+
+**Constants to remove:** `DENSITY_BASE_DURATION`, `LONGER_DURATION`, `LONGER_2`.
+**Constants to keep:** `VALID_DURATIONS` (used by partition enumeration).
+**New constants (maybe):** `SUBJECT_MAX_DURATION = Fraction(1, 2)` (longest allowed
+note in a subject — minim). Prevents degenerate partitions like [whole note] for a
+1-bar zone with 1-note target.
+
+**Also clean up from this session:**
+- Delete diagnostic files: `diag_cs.py`, `diag_rhythm.py`, `diag_rank.py`,
+  `diag_variety.py`, `diag_seeds.py`
 
 **Also still pending (deferred from pre-global-planner phase):**
 - G8 in `episode_planner.md`: `imitation_offset_for` threshold wrong; fix

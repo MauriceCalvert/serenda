@@ -52,7 +52,7 @@ def _make_brief(
         seed=seed,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
-        rhythm_density="moderate",
+        notes_per_bar=(3, 5),
         contour="mixed",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.0,

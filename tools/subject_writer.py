@@ -34,7 +34,7 @@ if str(_ROOT) not in sys.path:
 
 from src.brief_resolver import resolve
 from src.domain import GeneratedSubjectPair, ResolvedBrief
-from src.subject_generator.sg_generate import generate
+from src.subject_generator.sg_generate import generate, generate_n
 
 logger = logging.getLogger(__name__)
 
@@ -401,33 +401,33 @@ def write_note(
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    """Generate N subjects and write demo MIDI and .note files."""
+    """Generate top-N subjects from a single seed and write demo MIDI and .note files."""
     parser = argparse.ArgumentParser(description="Subject generator listening demo")
     parser.add_argument("--affect", default="Freude", help="Affect name (default: Freude)")
     parser.add_argument("--genre",  default="invention", help="Genre name (default: invention)")
-    parser.add_argument("--n",      type=int, default=10, help="Number of subjects (default: 10)")
+    parser.add_argument("--n",      type=int, default=10, help="Number of best subjects (default: 10)")
     parser.add_argument("--tempo",  type=int, default=110, help="Tempo BPM (default: 110)")
-    parser.add_argument("--seed",   type=int, default=42,  help="Base seed (default: 42)")
+    parser.add_argument("--seed",   type=int, default=42,  help="Seed (default: 42)")
     parser.add_argument("--out",    type=Path, default=OUTPUT_DIR, help="Output directory")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     args.out.mkdir(parents=True, exist_ok=True)
-    for i in range(args.n):
-        seed = args.seed + i
-        brief = resolve(
-            genres_dir=GENRES_DIR,
-            affects_dir=AFFECTS_DIR,
-            brief={"genre": args.genre, "affect": args.affect, "seed": seed},
-        )
-        pair = generate(brief=brief)
-        stem = f"{args.affect.lower()}_{brief.home_key}_{seed:04d}"
+    brief = resolve(
+        genres_dir=GENRES_DIR,
+        affects_dir=AFFECTS_DIR,
+        brief={"genre": args.genre, "affect": args.affect, "seed": args.seed},
+    )
+    pairs = generate_n(brief=brief, top_n=args.n)
+    for i, pair in enumerate(pairs):
+        stem = f"{args.affect.lower()}_{brief.home_key}_{args.seed:04d}_{i:02d}"
         write_mid(pair=pair, brief=brief, path=args.out / f"{stem}.mid", tempo_bpm=args.tempo)
         write_note(pair=pair, brief=brief, path=args.out / f"{stem}.note")
         logger.info(
-            "[%02d] key=%-4s seed=%d bars=%s -> %s",
-            i, brief.home_key, seed, brief.subject_length_bars, stem,
+            "[%02d] deg=%s dur=%s",
+            i, pair.subject_degrees,
+            [float(d) for d in pair.subject_durations],
         )
-    logger.info("Done. %d subjects written to %s", args.n, args.out)
+    logger.info("Done. %d subjects written to %s", len(pairs), args.out)
 
 
 if __name__ == "__main__":

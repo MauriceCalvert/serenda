@@ -28,11 +28,11 @@ CANONICAL_KEYS: tuple[str, ...] = (
     "C", "G", "D", "A", "E", "F", "Bb", "Am", "Em", "Dm", "Cm",
 )
 
-FUGUE_KM_WEIGHTS: tuple[float, ...] = (0.40, 0.25, 0.20, 0.15)
-# stretto_offsets, inversion_keys, transposable_levels, fragmentation
+FUGUE_KM_WEIGHTS: tuple[float, ...] = (0.35, 0.25, 0.15, 0.10, 0.15)
+# stretto_offsets, inversion_keys, transposable_levels, rhythm_variety, fragmentation
 
-INVENTION_KM_WEIGHTS: tuple[float, ...] = (0.40, 0.25, 0.20, 0.15)
-# transposable_levels, inversion_keys, stretto_offsets, fragmentation
+INVENTION_KM_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.15, 0.15, 0.15)
+# transposable_levels, inversion_keys, rhythm_variety, stretto_offsets, fragmentation
 
 
 # ---------------------------------------------------------------------------
@@ -42,10 +42,12 @@ INVENTION_KM_WEIGHTS: tuple[float, ...] = (0.40, 0.25, 0.20, 0.15)
 @dataclasses.dataclass(frozen=True)
 class KopfmotivCandidate:
     degrees: tuple[int, ...]
+    durations: tuple[Fraction, ...]
     score: float
     n_clean_stretto_offsets: int
     n_clean_inversion_keys: int
     n_transposable_levels: int
+    n_distinct_durations: int
     fragmentation_score: int
 
 
@@ -284,6 +286,7 @@ def rank_candidates(
                 c.n_clean_stretto_offsets,
                 c.n_clean_inversion_keys,
                 c.n_transposable_levels,
+                c.n_distinct_durations,
                 c.fragmentation_score,
                 c.score,
             ),
@@ -294,6 +297,7 @@ def rank_candidates(
         key=lambda c: (
             c.n_transposable_levels,
             c.n_clean_inversion_keys,
+            c.n_distinct_durations,
             c.fragmentation_score,
             c.n_clean_stretto_offsets,
             c.score,
@@ -342,27 +346,31 @@ def score_kopfmotiv(
     beat_unit: Fraction = Fraction(1, brief.metre[1])
     total_dur: Fraction = sum(durations, Fraction(0))
     max_offsets: int = max(1, int(total_dur / beat_unit) - 1)
+    n_distinct: int = len(set(durations))
 
     norm_stretto: float = n_stretto / max_offsets
     norm_inv: float = n_inv / len(CANONICAL_KEYS)
     norm_trans: float = n_trans / 4
+    norm_rhythm: float = min(n_distinct - 1, 2) / 2
     norm_frag: float = float(frag)
 
     if genre_type == "fugue":
         weights: tuple[float, ...] = FUGUE_KM_WEIGHTS
-        components: tuple[float, ...] = (norm_stretto, norm_inv, norm_trans, norm_frag)
+        components: tuple[float, ...] = (norm_stretto, norm_inv, norm_trans, norm_rhythm, norm_frag)
     else:
         weights = INVENTION_KM_WEIGHTS
-        components = (norm_trans, norm_inv, norm_stretto, norm_frag)
+        components = (norm_trans, norm_inv, norm_rhythm, norm_stretto, norm_frag)
 
     total_score: float = sum(w * c for w, c in zip(weights, components))
 
     return KopfmotivCandidate(
         degrees=degrees,
+        durations=tuple(durations),
         score=total_score,
         n_clean_stretto_offsets=n_stretto,
         n_clean_inversion_keys=n_inv,
         n_transposable_levels=n_trans,
+        n_distinct_durations=n_distinct,
         fragmentation_score=frag,
     )
 
