@@ -134,3 +134,20 @@ DENSITY_BASE_DURATION: dict[str, Fraction] = {
     "moderate": Fraction(1, 8),
     "sparse":   Fraction(1, 4),
 }
+
+# ---------------------------------------------------------------------------
+# CP-SAT pipeline constants (T2+)
+# ---------------------------------------------------------------------------
+
+KOPFMOTIV_TOP_K:          int = 10
+SOLVER_TIME_LIMIT_MS:     int = 2000
+KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
+
+# Objective weights (subject continuation, Phase 3)
+FIGURE_WEIGHT:            int = 100
+OSCILLATION_PENALTY:      int = 50
+ASCENDING_BONUS:          int = 10
+
+# Objective weights (countersubject, Phase 4+)
+CONTRARY_MOTION_BONUS:    int = 30
+OBLIQUE_MOTION_BONUS:     int = 20

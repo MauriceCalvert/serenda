@@ -1,5 +1,11 @@
 # Completed
 
+## 2026-03-16 — T2 (CP-SAT): Rhythm Enumeration + Constants
+
+Created `src/subject_generator/sg_rhythm_enum.py` with `enumerate_rhythm_patterns` (4 archetypes: running, dotted, suspensive, mixed) and `classify_beats`. Added 8 CP-SAT constants to `sg_constants.py`. Created `tests/sg_rhythm_enum_test.py` with 10 check functions.
+
+**Chaz:** Running produces single equal-value pattern. Dotted fills with long-short pairs. Suspensive enumerates barline-crossing merges via `_barlines_in_zone`. Mixed enumerates 2^(n-1)-1 bar assignments. Strong-beat filter exempts suspensive/mixed (idiom ties across strong beats). All patterns assert VALID_DURATIONS and exact-sum invariants.
+
 ## 2026-03-15 — T8: Checker and Scorer
 
 Added domain types (VoiceEvent, IntervalPoint, ParallelFault, EntryValidityMap, CellStretchMap). Created subject_library.py (validate_pair, consonance_set, inversion_check, SubjectLibrary with load/get/get_validity/get_cell_stretch_map). Created subject_checker.py (build_voice_events, find_common_offsets, compute_interval_sequence, detect_parallel_faults, check_treatment, compute_cell_stretch_map, check_pair). Created subject_scorer.py (score with 6 component scorers, FUGUE_WEIGHTS and INVENTION_WEIGHTS). 54 tests across 3 test files.
