@@ -17,6 +17,7 @@ from src.subject_generator.sg_harmony import (
     is_consonant_at_all_distances,
     semitones,
 )
+from src.subject_generator.sg_countersubject import has_leap_crossing as _has_leap_crossing
 from src.subject_generator.sg_metre import (
     bar_length,
     duration_to_slots,
@@ -125,14 +126,12 @@ def verify_stretto_and_inversion(
     if not subj_result.viable:
         return False
 
-    try:
-        answer_type, _ = detect_answer_type(
-            degrees=degrees,
-            opening_degree=brief.opening_degree,
-        )
-    except ValueError:
-        # Leap crossing: subject is unsuitable, caller retries.
+    if _has_leap_crossing(degrees=degrees):
         return False
+    answer_type, _ = detect_answer_type(
+        degrees=degrees,
+        opening_degree=brief.opening_degree,
+    )
     if answer_type == "tonal":
         answer_degrees, answer_durations = _generate_answer(
             subject_degrees=degrees,
