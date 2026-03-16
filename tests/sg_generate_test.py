@@ -1,0 +1,173 @@
+"""Tests for sg_generate: CP-SAT subject generation pipeline."""
+
+from fractions import Fraction
+
+from src.domain import (
+    GeneratedSubjectPair,
+    InstrumentProfile,
+    IntervalVocabulary,
+    ResolvedBrief,
+)
+from src.subject_generator.sg_constants import VALID_DURATIONS
+from src.subject_generator.sg_generate import generate
+from src.subject_generator.sg_harmony import (
+    combined_safe_intervals,
+    degree_distance,
+)
+from src.subject_generator.sg_metre import bar_length, is_strong_beat_onset
+
+
+def _make_brief(
+    seed: int = 42,
+    **overrides,
+) -> ResolvedBrief:
+    """Build a minimal ResolvedBrief for testing."""
+    defaults: dict = dict(
+        genre="invention",
+        affect="Freude",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=2,
+        subject_length_bars=(2, 3),
+        inversion_distances=[7],
+        stretto="none",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="medium",
+        kopfmotiv_length=Fraction(1, 2),
+        stretto_offset=Fraction(1, 2),
+        opening_octave=4,
+        codetta="none",
+        subject_modulates=False,
+        instrument_profile=InstrumentProfile(
+            name="keyboard",
+            max_leap=24,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=seed,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        rhythm_density="moderate",
+        contour="mixed",
+        interval_vocabulary=IntervalVocabulary(
+            step_bias=0.0,
+            max_leap_semitones=12,
+            ascending_bias=0.5,
+            chromaticism="none",
+        ),
+    )
+    defaults.update(overrides)
+    return ResolvedBrief(**defaults)
+
+
+def check_generate_returns_pair() -> None:
+    """generate() returns a GeneratedSubjectPair with all fields populated."""
+    brief: ResolvedBrief = _make_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert isinstance(result, GeneratedSubjectPair)
+    assert len(result.subject_degrees) > 0
+    assert len(result.subject_durations) > 0
+    assert len(result.cs1_degrees) > 0
+    assert len(result.cs1_durations) > 0
+    assert len(result.answer_degrees) > 0
+    assert result.zones is not None
+
+
+def check_generate_deterministic() -> None:
+    """Same seed produces identical output."""
+    brief: ResolvedBrief = _make_brief(seed=123)
+    r1: GeneratedSubjectPair = generate(brief=brief)
+    r2: GeneratedSubjectPair = generate(brief=brief)
+    assert r1.subject_degrees == r2.subject_degrees
+    assert r1.subject_durations == r2.subject_durations
+    assert r1.cs1_degrees == r2.cs1_degrees
+
+
+def check_generate_degrees_in_range() -> None:
+    """All degrees are in [1, 7]."""
+    result: GeneratedSubjectPair = generate(brief=_make_brief())
+    for d in result.subject_degrees:
+        assert 1 <= d <= 7, f"Subject degree {d} out of range"
+    for d in result.cs1_degrees:
+        assert 1 <= d <= 7, f"CS1 degree {d} out of range"
+    for d in result.answer_degrees:
+        assert 1 <= d <= 7, f"Answer degree {d} out of range"
+
+
+def check_generate_durations_valid() -> None:
+    """All durations are in VALID_DURATIONS."""
+    result: GeneratedSubjectPair = generate(brief=_make_brief())
+    for dur in result.subject_durations:
+        assert dur in VALID_DURATIONS, f"Subject duration {dur} not valid"
+    for dur in result.cs1_durations:
+        assert dur in VALID_DURATIONS, f"CS1 duration {dur} not valid"
+
+
+def check_generate_no_oscillation() -> None:
+    """No sustained A-B-A-B-A-B patterns (length >= 6) in subject degrees."""
+    result: GeneratedSubjectPair = generate(brief=_make_brief())
+    degs: list[int] = result.subject_degrees
+    # Check for 6+ note oscillation (3 complete cycles). Cross-zone boundary
+    # oscillation of 4 notes is acceptable; sustained oscillation is not.
+    for k in range(len(degs) - 5):
+        is_long_osc: bool = (
+            degs[k] == degs[k + 2] == degs[k + 4]
+            and degs[k + 1] == degs[k + 3] == degs[k + 5]
+            and degs[k] != degs[k + 1]
+        )
+        assert not is_long_osc, (
+            f"Sustained oscillation at index {k}: "
+            f"{degs[k:k+6]}"
+        )
+
+
+def check_generate_cs1_consonant() -> None:
+    """At every strong beat, subject-CS1 interval is in the safe set."""
+    brief: ResolvedBrief = _make_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    safe: frozenset[int] = combined_safe_intervals(
+        distances=brief.inversion_distances,
+    )
+    # Build subject onset list.
+    onset: Fraction = Fraction(0)
+    subj_by_onset: list[tuple[Fraction, int]] = []
+    for i, dur in enumerate(result.subject_durations):
+        subj_by_onset.append((onset, result.subject_degrees[i]))
+        onset += dur
+
+    cs_onset: Fraction = Fraction(0)
+    for i, dur in enumerate(result.cs1_durations):
+        if is_strong_beat_onset(onset=cs_onset, metre=brief.metre):
+            # Find subject degree sounding at this onset.
+            subj_deg: int = subj_by_onset[0][1]
+            for s_onset, s_deg in subj_by_onset:
+                if s_onset <= cs_onset:
+                    subj_deg = s_deg
+                else:
+                    break
+            interval: int = (subj_deg - result.cs1_degrees[i]) % 7
+            assert interval in safe, (
+                f"CS1 interval {interval} at onset {cs_onset} not in safe set {safe}"
+            )
+        cs_onset += dur
+
+
+def check_generate_seed_variation() -> None:
+    """Different seeds produce different subjects."""
+    r1: GeneratedSubjectPair = generate(brief=_make_brief(seed=42))
+    r2: GeneratedSubjectPair = generate(brief=_make_brief(seed=99))
+    assert r1.subject_degrees != r2.subject_degrees, (
+        "Different seeds should produce different subjects"
+    )
+
+
+def check_generate_answer_degrees_valid() -> None:
+    """All answer degrees are in [1, 7]."""
+    result: GeneratedSubjectPair = generate(brief=_make_brief())
+    for d in result.answer_degrees:
+        assert 1 <= d <= 7, f"Answer degree {d} out of range"

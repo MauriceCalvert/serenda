@@ -399,13 +399,7 @@ def _evaluate_candidate(
         return None
 
     # (j) Contour
-    contour: str = getattr(brief.interval_vocabulary, "contour", "mixed") if hasattr(brief.interval_vocabulary, "contour") else "mixed"
-    # IntervalVocabulary doesn't have contour; it's on the brief or defaults to mixed
-    # Check if brief has a contour attribute
-    brief_contour: str = "mixed"
-    if hasattr(brief, "contour"):
-        brief_contour = brief.contour
-    if not _check_contour(degrees=degrees, contour=brief_contour):
+    if not _check_contour(degrees=degrees, contour=brief.contour):
         return None
 
     # Score

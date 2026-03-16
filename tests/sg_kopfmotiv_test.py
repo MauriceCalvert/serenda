@@ -62,6 +62,7 @@ def _make_brief(
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
         rhythm_density="moderate",
+        contour="mixed",
         interval_vocabulary=IntervalVocabulary(
             step_bias=step_bias,
             max_leap_semitones=max_leap_semitones,

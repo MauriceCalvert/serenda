@@ -1,0 +1,221 @@
+"""Tests for sg_solver: CP-SAT pitch sequence solver."""
+
+from fractions import Fraction
+
+from src.subject_generator.sg_constants import CHORD_TONES
+from src.subject_generator.sg_harmony import (
+    combined_safe_intervals,
+    degree_distance,
+    safe_intervals_for_distance,
+)
+from src.subject_generator.sg_solver import (
+    FixedVoice,
+    ObjectiveWeights,
+    SolverContext,
+    solve_pitch_sequence,
+)
+
+
+def _default_weights(
+    figure_weight: int = 100,
+    oscillation_penalty: int = 50,
+    ascending_bonus: int = 10,
+    contrary_motion_bonus: int = 30,
+    oblique_motion_bonus: int = 20,
+) -> ObjectiveWeights:
+    return ObjectiveWeights(
+        figure_weight=figure_weight,
+        oscillation_penalty=oscillation_penalty,
+        ascending_bonus=ascending_bonus,
+        contrary_motion_bonus=contrary_motion_bonus,
+        oblique_motion_bonus=oblique_motion_bonus,
+    )
+
+
+def _make_ctx(**overrides) -> SolverContext:
+    """Build a minimal SolverContext with sensible defaults."""
+    defaults: dict = dict(
+        mode="major",
+        metre=(4, 4),
+        harmonic_slots=["I"],
+        inversion_distances=[7],
+        durations=[Fraction(1, 8)] * 4,
+        zone_onset=Fraction(0),
+        strong_indices=[0],
+        weak_indices=[1, 2, 3],
+        fixed_voices=[],
+        kopfmotiv_intervals=None,
+        zone_tag="fortspinnung",
+        closing_degrees=None,
+        tonic_max_recurrence=2,
+        max_leap_diatonic=4,
+        contour="mixed",
+        ascending_bias=0.5,
+        objective_weights=_default_weights(),
+        time_limit_ms=2000,
+    )
+    defaults.update(overrides)
+    return SolverContext(**defaults)
+
+
+def check_solver_respects_chord_membership() -> None:
+    """Solution degree at strong beat must be in CHORD_TONES['I']."""
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 4)],
+        strong_indices=[0],
+        weak_indices=[],
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None, "Expected a solution"
+    assert result[0] in CHORD_TONES["I"], (
+        f"Degree {result[0]} not in CHORD_TONES['I']={CHORD_TONES['I']}"
+    )
+
+
+def check_solver_respects_step_resolution() -> None:
+    """Weak beat must be within step distance of neighbours."""
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 3,
+        strong_indices=[0, 2],
+        weak_indices=[1],
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    # Check weak-beat degree is within 2 diatonic steps of both neighbours.
+    assert abs(degree_distance(d1=result[1], d2=result[0])) <= 2
+    assert abs(degree_distance(d1=result[1], d2=result[2])) <= 2
+
+
+def check_solver_infeasible_returns_none() -> None:
+    """Truly infeasible context: conflicting closing_degrees and chord membership."""
+    # Force closing degree to 4, but only allow chord tones {1,3,5} at the
+    # strong beat AND require step resolution with max_leap=1. If d[-1]=4
+    # and d[0] must be in {1,3,5} and all adjacent pairs within 1 step,
+    # this is impossible when the note sequence is just 1 note with
+    # closing_degrees={4} but chord membership requires {1,3,5}.
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 4)],
+        strong_indices=[0],
+        weak_indices=[],
+        harmonic_slots=["I"],
+        inversion_distances=[],
+        closing_degrees=frozenset({4}),
+        zone_tag="kadenz",
+        tonic_max_recurrence=99,
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    # d[0] must be in CHORD_TONES["I"]={1,3,5} AND d[-1]=d[0] must be in {4}.
+    # No overlap => infeasible.
+    assert result is None, f"Expected None for conflicting constraints, got {result}"
+
+
+def check_solver_penalises_oscillation() -> None:
+    """With high oscillation penalty, solution avoids A-B-A patterns."""
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 5,
+        strong_indices=[0, 4],
+        weak_indices=[1, 2, 3],
+        objective_weights=_default_weights(
+            oscillation_penalty=1000,
+            ascending_bonus=0,
+            figure_weight=0,
+        ),
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    # Count A-B-A triples.
+    osc_count: int = sum(
+        1 for k in range(len(result) - 2) if result[k] == result[k + 2]
+    )
+    assert osc_count == 0, f"Expected 0 oscillations, got {osc_count}: {result}"
+
+
+def check_solver_rewards_figure_placement() -> None:
+    """With high figure weight, solution places Kopfmotiv cell."""
+    km_intervals: tuple[int, ...] = (1, 1)  # ascending by step
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 6,
+        strong_indices=[0, 4],
+        weak_indices=[1, 2, 3, 5],
+        kopfmotiv_intervals=km_intervals,
+        objective_weights=_default_weights(
+            figure_weight=10000,
+            oscillation_penalty=0,
+            ascending_bonus=0,
+        ),
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    # Check that at least one subsequence of 3 consecutive notes has intervals (1, 1).
+    found: bool = False
+    for i in range(len(result) - 2):
+        i1: int = degree_distance(d1=result[i], d2=result[i + 1])
+        i2: int = degree_distance(d1=result[i + 1], d2=result[i + 2])
+        if i1 == 1 and i2 == 1:
+            found = True
+            break
+        # Also check inverted
+        if i1 == -1 and i2 == -1:
+            found = True
+            break
+    assert found, f"No Kopfmotiv cell found in {result}"
+
+
+def check_solver_cs_pairwise_consonance() -> None:
+    """CS solution is consonant with fixed voice at strong beats."""
+    fv: FixedVoice = FixedVoice(
+        degrees=[1, 3, 5, 3],
+        durations=[Fraction(1, 8)] * 4,
+        onsets=[Fraction(0), Fraction(1, 8), Fraction(1, 4), Fraction(3, 8)],
+        distance=7,
+    )
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 4,
+        strong_indices=[0],
+        weak_indices=[1, 2, 3],
+        fixed_voices=[fv],
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    safe: frozenset[int] = safe_intervals_for_distance(dist=7)
+    for k in ctx.strong_indices:
+        interval: int = (fv.degrees[k] - result[k]) % 7
+        assert interval in safe, (
+            f"Interval {interval} at index {k} not in safe set {safe}"
+        )
+
+
+def check_solver_deterministic() -> None:
+    """Two identical calls produce the same result."""
+    ctx: SolverContext = _make_ctx()
+    r1 = solve_pitch_sequence(ctx=ctx)
+    r2 = solve_pitch_sequence(ctx=ctx)
+    assert r1 == r2, f"Non-deterministic: {r1} != {r2}"
+
+
+def check_solver_closing_degree() -> None:
+    """Kadenz solution ends on a closing degree."""
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 4,
+        zone_tag="kadenz",
+        closing_degrees=frozenset({2, 5}),
+        tonic_max_recurrence=99,
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    assert result[-1] in {2, 5}, f"Last degree {result[-1]} not in closing set"
+
+
+def check_solver_contour_descending() -> None:
+    """Descending contour: d[0] >= d[-1]."""
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 6,
+        strong_indices=[0, 4],
+        weak_indices=[1, 2, 3, 5],
+        contour="descending",
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    assert result[0] >= result[-1], (
+        f"Descending contour violated: d[0]={result[0]} < d[-1]={result[-1]}"
+    )

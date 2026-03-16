@@ -60,6 +60,7 @@ def _make_brief(**overrides) -> ResolvedBrief:
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
         rhythm_density="moderate",
+        contour="mixed",
         interval_vocabulary=IntervalVocabulary(
             step_bias=0.7,
             max_leap_semitones=7,

@@ -22,6 +22,7 @@ VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augment
 VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
 VALID_MODES: frozenset = frozenset({"major", "minor"})
 VALID_RHYTHM_DENSITY: frozenset = frozenset({"dense", "moderate", "sparse"})
+VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
 VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
 
 STRETTO_SEQUENCE_WARNING: str = (
@@ -169,6 +170,7 @@ def resolve(
     mode = affect_data["mode"]
     rhythmic_archetype = affect_data["rhythmic_archetype"]
     rhythm_density = affect_data["rhythm_density"]
+    contour = affect_data.get("contour", "mixed")
     sequenceability_weight = float(affect_data["sequenceability_weight"])
     key_set = affect_data["key_set"]
     iv = affect_data["interval_vocabulary"]
@@ -184,6 +186,10 @@ def resolve(
     if rhythm_density not in VALID_RHYTHM_DENSITY:
         raise ValueError(
             f"rhythm_density must be in {VALID_RHYTHM_DENSITY}, got {rhythm_density!r}"
+        )
+    if contour not in VALID_CONTOURS:
+        raise ValueError(
+            f"contour must be in {VALID_CONTOURS}, got {contour!r}"
         )
     if rhythmic_archetype not in VALID_RHYTHMIC_ARCH:
         raise ValueError(
@@ -281,5 +287,6 @@ def resolve(
         sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype,
         rhythm_density=rhythm_density,
+        contour=contour,
         interval_vocabulary=interval_vocabulary,
     )

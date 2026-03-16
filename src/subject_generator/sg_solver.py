@@ -1,0 +1,347 @@
+"""CP-SAT constraint solver for pitch sequences."""
+
+import dataclasses
+from fractions import Fraction
+
+from ortools.sat.python import cp_model
+
+from src.subject_generator.sg_constants import CHORD_TONES
+from src.subject_generator.sg_harmony import (
+    combined_safe_intervals,
+    degree_distance,
+    safe_intervals_for_distance,
+)
+from src.subject_generator.sg_metre import degree_sounding_at
+from src.subject_generator.sg_zones import chord_at_onset
+
+
+# ---------------------------------------------------------------------------
+# Dataclasses
+# ---------------------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class FixedVoice:
+    degrees: list[int]
+    durations: list[Fraction]
+    onsets: list[Fraction]
+    distance: int
+
+
+@dataclasses.dataclass(frozen=True)
+class ObjectiveWeights:
+    figure_weight: int
+    oscillation_penalty: int
+    ascending_bonus: int
+    contrary_motion_bonus: int
+    oblique_motion_bonus: int
+
+
+@dataclasses.dataclass(frozen=True)
+class SolverContext:
+    mode: str
+    metre: tuple[int, int]
+    harmonic_slots: list[str]
+    inversion_distances: list[int]
+    durations: list[Fraction]
+    zone_onset: Fraction
+    strong_indices: list[int]
+    weak_indices: list[int]
+    fixed_voices: list[FixedVoice]
+    kopfmotiv_intervals: tuple[int, ...] | None
+    zone_tag: str
+    closing_degrees: frozenset[int] | None
+    tonic_max_recurrence: int
+    max_leap_diatonic: int
+    contour: str
+    ascending_bias: float
+    objective_weights: ObjectiveWeights
+    time_limit_ms: int
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def solve_pitch_sequence(
+    ctx: SolverContext,
+) -> list[int] | None:
+    """Build and solve a CP-SAT model. Return degree sequence or None if infeasible."""
+    n: int = len(ctx.durations)
+    assert n > 0, "Empty duration list"
+
+    model: cp_model.CpModel = cp_model.CpModel()
+
+    # Step 1: Variables
+    d: list[cp_model.IntVar] = [
+        model.new_int_var(lb=1, ub=7, name=f"d_{i}") for i in range(n)
+    ]
+
+    # Pre-compute onsets
+    onsets: list[Fraction] = []
+    pos: Fraction = ctx.zone_onset
+    for dur in ctx.durations:
+        onsets.append(pos)
+        pos += dur
+
+    # Step 2: Strong-beat chord membership + inversion consonance
+    safe_set: frozenset[int] = combined_safe_intervals(
+        distances=ctx.inversion_distances,
+    )
+    for k in ctx.strong_indices:
+        onset_k: Fraction = onsets[k]
+        chord: str = _chord_at_onset_direct(
+            onset=onset_k,
+            harmonic_slots=ctx.harmonic_slots,
+            metre=ctx.metre,
+        )
+        ct: frozenset[int] = CHORD_TONES.get(chord, frozenset())
+        allowed: list[int] = [
+            deg for deg in ct if ((deg - 1) % 7) in safe_set
+        ]
+        # R014 relaxation: if inversion consonance leaves no degrees,
+        # fall back to chord tones alone (inversion is softer than harmony).
+        if not allowed:
+            allowed = list(ct)
+        # Intersect with pairwise consonance from fixed voices
+        for fv in ctx.fixed_voices:
+            fv_deg: int = degree_sounding_at(
+                position=onset_k,
+                onsets=fv.onsets,
+                degrees=fv.degrees,
+            )
+            fv_safe: frozenset[int] = safe_intervals_for_distance(
+                dist=fv.distance,
+            )
+            allowed = [
+                a for a in allowed
+                if (fv_deg - a) % 7 in fv_safe
+            ]
+        if not allowed:
+            return None
+        model.add_allowed_assignments(
+            [d[k]],
+            [(a,) for a in allowed],
+        )
+
+    # Step 3: Weak-beat step resolution
+    step_pairs: list[tuple[int, int]] = _build_step_pairs(max_dist=2)
+    for k in ctx.weak_indices:
+        if k > 0:
+            model.add_allowed_assignments([d[k], d[k - 1]], step_pairs)
+        if k < n - 1:
+            model.add_allowed_assignments([d[k], d[k + 1]], step_pairs)
+
+    # Step 4: Tonic recurrence
+    if ctx.zone_tag != "kadenz" and ctx.tonic_max_recurrence < 99:
+        tonic_bools: list[cp_model.IntVar] = []
+        for k in range(n):
+            is_tonic: cp_model.IntVar = model.new_bool_var(name=f"tonic_{k}")
+            model.add(d[k] == 1).only_enforce_if(is_tonic)
+            model.add(d[k] != 1).only_enforce_if(is_tonic.negated())
+            tonic_bools.append(is_tonic)
+        model.add(sum(tonic_bools) <= ctx.tonic_max_recurrence)
+
+    # Step 5: Closing degree
+    if ctx.closing_degrees is not None:
+        model.add_allowed_assignments(
+            [d[-1]],
+            [(a,) for a in ctx.closing_degrees],
+        )
+
+    # Step 6: Max leap
+    leap_pairs: list[tuple[int, int]] = _build_step_pairs(
+        max_dist=ctx.max_leap_diatonic,
+    )
+    for k in range(n - 1):
+        model.add_allowed_assignments([d[k], d[k + 1]], leap_pairs)
+
+    # Step 7: Contour
+    if ctx.contour == "descending" and n >= 2:
+        model.add(d[0] >= d[-1])
+    elif ctx.contour == "ascending" and n >= 2:
+        model.add(d[-1] >= d[0])
+    elif ctx.contour == "arch" and n >= 3:
+        mid: int = n // 2
+        model.add(d[0] <= d[mid])
+        model.add(d[mid] >= d[-1])
+
+    # Step 8: Pairwise parallel-fifth avoidance (CS only)
+    for fv in ctx.fixed_voices:
+        prev_strong_k: int | None = None
+        for k in ctx.strong_indices:
+            if prev_strong_k is None:
+                prev_strong_k = k
+                continue
+            fv_deg_prev: int = degree_sounding_at(
+                position=onsets[prev_strong_k],
+                onsets=fv.onsets,
+                degrees=fv.degrees,
+            )
+            fv_deg_curr: int = degree_sounding_at(
+                position=onsets[k],
+                onsets=fv.onsets,
+                degrees=fv.degrees,
+            )
+            forbidden: list[tuple[int, int]] = []
+            for a in range(1, 8):
+                for b in range(1, 8):
+                    int_prev: int = (fv_deg_prev - a) % 7
+                    int_curr: int = (fv_deg_curr - b) % 7
+                    if int_prev == int_curr and int_prev in (0, 4):
+                        dir_fv: int = fv_deg_curr - fv_deg_prev
+                        dir_cs: int = b - a
+                        if dir_fv != 0 and dir_cs != 0:
+                            if (dir_fv > 0) == (dir_cs > 0):
+                                forbidden.append((a, b))
+            if forbidden:
+                model.add_forbidden_assignments(
+                    [d[prev_strong_k], d[k]],
+                    forbidden,
+                )
+            prev_strong_k = k
+
+    # Step 9: Objective terms
+    objective_terms: list[cp_model.LinearExpr] = []
+
+    # Figure placement
+    if ctx.kopfmotiv_intervals is not None and len(ctx.kopfmotiv_intervals) > 0:
+        cell_len: int = len(ctx.kopfmotiv_intervals) + 1
+        for p in range(n - cell_len + 1):
+            # Original intervals
+            placed: cp_model.IntVar = model.new_bool_var(name=f"fig_{p}")
+            for i in range(len(ctx.kopfmotiv_intervals)):
+                interval: int = ctx.kopfmotiv_intervals[i]
+                valid_pairs: list[tuple[int, int]] = [
+                    (a, b) for a in range(1, 8) for b in range(1, 8)
+                    if _wrapped_interval(a, b) == interval
+                ]
+                if not valid_pairs:
+                    model.add(placed == 0)
+                    break
+                model.add_allowed_assignments(
+                    [d[p + i], d[p + i + 1]],
+                    valid_pairs,
+                ).only_enforce_if(placed)
+            objective_terms.append(placed * ctx.objective_weights.figure_weight)
+
+            # Inverted intervals
+            placed_inv: cp_model.IntVar = model.new_bool_var(name=f"fig_inv_{p}")
+            for i in range(len(ctx.kopfmotiv_intervals)):
+                interval_inv: int = -ctx.kopfmotiv_intervals[i]
+                valid_pairs_inv: list[tuple[int, int]] = [
+                    (a, b) for a in range(1, 8) for b in range(1, 8)
+                    if _wrapped_interval(a, b) == interval_inv
+                ]
+                if not valid_pairs_inv:
+                    model.add(placed_inv == 0)
+                    break
+                model.add_allowed_assignments(
+                    [d[p + i], d[p + i + 1]],
+                    valid_pairs_inv,
+                ).only_enforce_if(placed_inv)
+            objective_terms.append(placed_inv * ctx.objective_weights.figure_weight)
+
+    # Oscillation penalty
+    for k in range(n - 2):
+        osc: cp_model.IntVar = model.new_bool_var(name=f"osc_{k}")
+        model.add(d[k] == d[k + 2]).only_enforce_if(osc)
+        model.add(d[k] != d[k + 2]).only_enforce_if(osc.negated())
+        objective_terms.append(-osc * ctx.objective_weights.oscillation_penalty)
+
+    # Ascending bias
+    if ctx.objective_weights.ascending_bonus > 0:
+        for k in range(n - 1):
+            asc: cp_model.IntVar = model.new_bool_var(name=f"asc_{k}")
+            model.add(d[k + 1] > d[k]).only_enforce_if(asc)
+            model.add(d[k + 1] <= d[k]).only_enforce_if(asc.negated())
+            objective_terms.append(asc * ctx.objective_weights.ascending_bonus)
+
+    # Contrary motion (CS only)
+    if ctx.fixed_voices and ctx.objective_weights.contrary_motion_bonus > 0:
+        fv0: FixedVoice = ctx.fixed_voices[0]
+        prev_fv_deg: int | None = None
+        prev_strong_idx: int | None = None
+        for k in ctx.strong_indices:
+            fv_d: int = degree_sounding_at(
+                position=onsets[k],
+                onsets=fv0.onsets,
+                degrees=fv0.degrees,
+            )
+            if prev_fv_deg is not None and prev_strong_idx is not None:
+                fv_dir: int = fv_d - prev_fv_deg
+                if fv_dir != 0:
+                    contrary: cp_model.IntVar = model.new_bool_var(
+                        name=f"contrary_{k}",
+                    )
+                    if fv_dir > 0:
+                        model.add(d[k] < d[prev_strong_idx]).only_enforce_if(contrary)
+                        model.add(d[k] >= d[prev_strong_idx]).only_enforce_if(
+                            contrary.negated()
+                        )
+                    else:
+                        model.add(d[k] > d[prev_strong_idx]).only_enforce_if(contrary)
+                        model.add(d[k] <= d[prev_strong_idx]).only_enforce_if(
+                            contrary.negated()
+                        )
+                    objective_terms.append(
+                        contrary * ctx.objective_weights.contrary_motion_bonus
+                    )
+            prev_fv_deg = fv_d
+            prev_strong_idx = k
+
+    if objective_terms:
+        model.maximize(sum(objective_terms))
+
+    # Step 10: Solve
+    solver: cp_model.CpSolver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = ctx.time_limit_ms / 1000
+    solver.parameters.num_workers = 0
+    status: int = solver.solve(model)
+    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return [solver.value(d[i]) for i in range(n)]
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Private helpers (alphabetical)
+# ---------------------------------------------------------------------------
+
+
+def _build_step_pairs(
+    max_dist: int,
+) -> list[tuple[int, int]]:
+    """Build allowed (a, b) pairs where |degree_distance(a, b)| <= max_dist."""
+    pairs: list[tuple[int, int]] = []
+    for a in range(1, 8):
+        for b in range(1, 8):
+            if abs(degree_distance(d1=a, d2=b)) <= max_dist:
+                pairs.append((a, b))
+    return pairs
+
+
+def _chord_at_onset_direct(
+    onset: Fraction,
+    harmonic_slots: list[str],
+    metre: tuple[int, int],
+) -> str:
+    """Look up the chord at onset directly from harmonic_slots."""
+    from src.subject_generator.sg_metre import bar_length as _bar_length
+    bl: Fraction = _bar_length(metre=metre)
+    # Assume 1 slot per bar (simplest case).
+    n_slots: int = len(harmonic_slots)
+    if n_slots == 0:
+        return "I"
+    total_dur: Fraction = bl * n_slots
+    slot_dur: Fraction = total_dur / n_slots
+    idx: int = min(int(onset / slot_dur), n_slots - 1)
+    return harmonic_slots[idx]
+
+
+def _wrapped_interval(
+    a: int,
+    b: int,
+) -> int:
+    """Signed diatonic interval from a to b, wrapped to [-3, 3]."""
+    return degree_distance(d1=a, d2=b)

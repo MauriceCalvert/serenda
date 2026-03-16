@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-03-16 — T4 (CP-SAT): Solver + Pipeline + Integration
+
+Created `src/subject_generator/sg_solver.py` (CP-SAT model builder with 7 hard constraints + 4 objective terms) and `src/subject_generator/sg_generate.py` (full pipeline: phases 0-5 producing GeneratedSubjectPair). Added `contour` field to ResolvedBrief and brief_resolver. Created `tests/sg_solver_test.py` (9 checks) and `tests/sg_generate_test.py` (8 checks). R014 relaxation: inversion consonance falls back to chord tones when empty.
+
 ## 2026-03-16 — T3 (CP-SAT): Kopfmotiv Search + Objective Scoring
 
 Created `src/subject_generator/sg_objective.py` (KopfmotivCandidate, 6 scoring/ranking functions) and `src/subject_generator/sg_kopfmotiv.py` (search_kopfmotiv with exhaustive enumeration + 10 hard filters). Created `tests/sg_objective_test.py` (7 checks) and `tests/sg_kopfmotiv_test.py` (11 checks). All parallel-fault checks use subject_checker MIDI path. Ranking: fugue prefers stretto, invention prefers sequenceability.
