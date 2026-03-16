@@ -87,6 +87,7 @@ def generate(
             density=brief.rhythm_density,
             metre=brief.metre,
             zone_onset=zone_onset,
+            zone=zone_name,
         )
 
     # Phase 2: Kopfmotiv search.

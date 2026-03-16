@@ -4,6 +4,8 @@ from fractions import Fraction
 
 from src.subject_generator.sg_constants import (
     DENSITY_BASE_DURATION,
+    LONGER_2,
+    LONGER_DURATION,
     VALID_DURATIONS,
 )
 from src.subject_generator.sg_metre import (
@@ -40,6 +42,37 @@ def _barlines_in_zone(
     return result
 
 
+def _enumerate_cadential(
+    zone_duration: Fraction,
+    density: str,
+) -> list[list[Fraction]]:
+    """Enumerate cadential broadening pattern for the Kadenz zone."""
+    base: Fraction = DENSITY_BASE_DURATION[density]
+    penult: Fraction = LONGER_DURATION.get(base, base)
+    final: Fraction = LONGER_2.get(base, penult)
+    if final not in VALID_DURATIONS:
+        final = penult
+
+    body_dur: Fraction = zone_duration - penult - final
+    if body_dur < Fraction(0):
+        return _enumerate_running(zone_duration=zone_duration, density=density)
+
+    n_body: int = int(body_dur / base)
+    body_leftover: Fraction = body_dur - n_body * base
+    pattern: list[Fraction] = [base] * n_body
+    if body_leftover > Fraction(0):
+        if body_leftover not in VALID_DURATIONS:
+            return _enumerate_running(zone_duration=zone_duration, density=density)
+        pattern.append(body_leftover)
+    pattern.append(penult)
+    pattern.append(final)
+
+    assert sum(pattern) == zone_duration
+    for d in pattern:
+        assert d in VALID_DURATIONS, f"Cadential duration {d} not in VALID_DURATIONS"
+    return [pattern]
+
+
 def _enumerate_dotted(
     zone_duration: Fraction,
     density: str,
@@ -72,6 +105,35 @@ def _enumerate_dotted(
         pattern.append(remainder)
     assert sum(pattern) == zone_duration
     return [pattern]
+
+
+def _enumerate_kopfmotiv(
+    zone_duration: Fraction,
+    density: str,
+) -> list[list[Fraction]]:
+    """Enumerate Kopfmotiv patterns: long-opening + uniform."""
+    base: Fraction = DENSITY_BASE_DURATION[density]
+    long: Fraction | None = LONGER_DURATION.get(base)
+    patterns: list[list[Fraction]] = []
+
+    # Pattern 1: long-opening.
+    if long is not None and long <= zone_duration and long in VALID_DURATIONS:
+        remainder: Fraction = zone_duration - long
+        n_tail: int = int(remainder / base)
+        tail_leftover: Fraction = remainder - n_tail * base
+        pattern: list[Fraction] = [long] + [base] * n_tail
+        if tail_leftover > Fraction(0):
+            assert tail_leftover in VALID_DURATIONS, (
+                f"Kopfmotiv tail leftover {tail_leftover} not in VALID_DURATIONS"
+            )
+            pattern.append(tail_leftover)
+        assert sum(pattern) == zone_duration
+        patterns.append(pattern)
+
+    # Pattern 2: uniform (always).
+    patterns.extend(_enumerate_running(zone_duration=zone_duration, density=density))
+
+    return patterns
 
 
 def _enumerate_mixed(
@@ -165,6 +227,52 @@ def _enumerate_running(
         pattern.append(remainder)
     assert sum(pattern) == zone_duration
     return [pattern]
+
+
+def _enumerate_running_with_pillars(
+    zone_duration: Fraction,
+    zone_onset: Fraction,
+    density: str,
+    metre: tuple[int, int],
+) -> list[list[Fraction]]:
+    """Uniform pattern plus pillar variants for Fortspinnung."""
+    base: Fraction = DENSITY_BASE_DURATION[density]
+    long: Fraction | None = LONGER_DURATION.get(base)
+    patterns: list[list[Fraction]] = list(
+        _enumerate_running(zone_duration=zone_duration, density=density)
+    )
+
+    if long is None or long not in VALID_DURATIONS:
+        return patterns
+
+    # Build the uniform onset list to find strong-beat positions.
+    n_full: int = int(zone_duration / base)
+    onsets: list[Fraction] = [zone_onset + base * i for i in range(n_full)]
+
+    # Single-pillar variants.
+    for i, onset in enumerate(onsets):
+        if i == 0:
+            continue  # don't pillar the very first note (kopfmotiv territory)
+        if i + 1 >= n_full:
+            continue  # need a following note to absorb
+        if not is_strong_beat_onset(onset=onset, metre=metre):
+            continue
+        # Replace notes at i and i+1 with one long note.
+        variant: list[Fraction] = [base] * i + [long] + [base] * (n_full - i - 2)
+        # Handle remainder if zone_duration wasn't evenly divisible.
+        remainder: Fraction = zone_duration - sum(variant)
+        if remainder > Fraction(0):
+            if remainder not in VALID_DURATIONS:
+                continue
+            variant.append(remainder)
+        elif remainder < Fraction(0):
+            continue
+        if sum(variant) != zone_duration:
+            continue
+        if all(d in VALID_DURATIONS for d in variant):
+            patterns.append(variant)
+
+    return patterns
 
 
 def _enumerate_suspensive(
@@ -279,6 +387,7 @@ def enumerate_rhythm_patterns(
     density: str,
     metre: tuple[int, int],
     zone_onset: Fraction = Fraction(0),
+    zone: str = "fortspinnung",
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone.
 
@@ -292,10 +401,22 @@ def enumerate_rhythm_patterns(
         f"Unknown density {density!r}; expected one of {sorted(DENSITY_BASE_DURATION)}"
     )
 
-    if archetype == "running":
-        raw: list[list[Fraction]] = _enumerate_running(
+    if zone == "kopfmotiv":
+        raw: list[list[Fraction]] = _enumerate_kopfmotiv(
             zone_duration=zone_duration,
             density=density,
+        )
+    elif zone == "kadenz":
+        raw = _enumerate_cadential(
+            zone_duration=zone_duration,
+            density=density,
+        )
+    elif archetype == "running":
+        raw = _enumerate_running_with_pillars(
+            zone_duration=zone_duration,
+            zone_onset=zone_onset,
+            density=density,
+            metre=metre,
         )
     elif archetype == "dotted":
         raw = _enumerate_dotted(
@@ -324,11 +445,13 @@ def enumerate_rhythm_patterns(
         )
 
     # Strong-beat filter: at least one note onset on an internal strong beat.
-    # Waived when the zone contains no internal strong beats (e.g. half-bar
-    # Kopfmotiv) or for suspensive/mixed archetypes where the idiom
-    # intentionally ties across strong beats.
+    # Waived for kopfmotiv/kadenz (zone-specific enumeration handles rhythm),
+    # when the zone contains no internal strong beats (e.g. half-bar zones),
+    # or for suspensive/mixed archetypes where the idiom intentionally ties
+    # across strong beats.
     apply_strong_filter: bool = (
-        archetype in ("running", "dotted")
+        zone == "fortspinnung"
+        and archetype in ("running", "dotted")
         and _zone_has_internal_strong_beats(
             zone_onset=zone_onset,
             zone_duration=zone_duration,

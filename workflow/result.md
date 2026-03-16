@@ -1,47 +1,44 @@
-## T4 Result: CP-SAT Solver + Pipeline Rewrite + Integration Tests
+# T5 — Zone-Specific Rhythm Patterns: Result
 
-### Code Changes
+## Code Changes
 
-1. **`src/domain.py`** — added `contour: str` field to ResolvedBrief.
+### sg_constants.py
+- Added `LONGER_DURATION` and `LONGER_2` lookup tables mapping base durations
+  to their next-longer and twice-longer counterparts.
 
-2. **`src/brief_resolver.py`** — loads contour from affect YAML, validates
-   against VALID_CONTOURS, threads to ResolvedBrief constructor.
+### sg_rhythm_enum.py
+- Added `zone: str = "fortspinnung"` parameter to `enumerate_rhythm_patterns`.
+- Added `_enumerate_kopfmotiv`: long-opening pattern + uniform fallback.
+- Added `_enumerate_cadential`: body quavers → penultimate crotchet → final minim.
+- Added `_enumerate_running_with_pillars`: uniform + single-pillar variants on
+  strong beats for the Fortspinnung zone.
+- Dispatch now routes kopfmotiv/kadenz zones before the archetype check;
+  "running" archetype for fortspinnung calls the pillar variant.
+- Strong-beat filter restricted to `zone == "fortspinnung"` only.
 
-3. **`src/subject_generator/sg_solver.py`** (new) — CP-SAT pitch solver.
-   SolverContext, ObjectiveWeights, FixedVoice dataclasses.
-   `solve_pitch_sequence` builds CP-SAT model with: chord membership at
-   strong beats, step resolution at weak beats, tonic recurrence, closing
-   degree, max leap, contour, parallel-fifth avoidance, and 4 objective
-   terms (figure placement, oscillation penalty, ascending bias, contrary
-   motion). R014 relaxation: falls back to chord tones when inversion
-   consonance leaves no valid degrees.
+### sg_generate.py
+- Phase 1 loop passes `zone=zone_name` to `enumerate_rhythm_patterns`.
 
-4. **`src/subject_generator/sg_generate.py`** (new rewrite) — full pipeline:
-   Phase 0 harmonic skeleton, Phase 1 rhythm enumeration, Phase 2 Kopfmotiv
-   search, Phase 3 continuation solver (Fortspinnung + Kadenz), Phase 4-5
-   CS1/CS2 via `_solve_best_cs`, answer + codetta generation. Returns
-   GeneratedSubjectPair.
+### tests/sg_rhythm_enum_test.py
+- Replaced `check_running_moderate_4_4` with `check_running_fortspinnung_moderate_4_4`.
+- Added: `check_running_fortspinnung_has_pillar`, `check_kopfmotiv_long_opening`,
+  `check_kopfmotiv_sparse_short`, `check_kadenz_broadening_moderate`,
+  `check_kadenz_short_zone_fallback`.
+- All existing tests updated with `zone=` parameter.
+- `check_mixed_single_bar_fallback` compares first pattern only (both now
+  include pillar variants).
 
-5. **`src/subject_generator/sg_kopfmotiv.py`** — simplified contour check
-   to use `brief.contour` directly (no hasattr fallback).
+## Chaz Diagnosis
 
-6. **`tests/sg_solver_test.py`** (new) — 9 check functions.
-
-7. **`tests/sg_generate_test.py`** (new) — 8 check functions.
-
-8. **`tests/sg_kopfmotiv_test.py`**, **`tests/subject_scorer_test.py`** —
-   added `contour` field to ResolvedBrief constructors.
-
-### Chaz Diagnosis
-
-- Solver applies hard constraints (chord membership, step resolution, leap,
-  closing degree, contour) as AllowedAssignments/ForbiddenAssignments. Soft
-  preferences (figure placement, oscillation, ascending, contrary motion) as
-  weighted BoolVars in the objective.
-- R014 relaxation in Step 2: when inversion consonance intersected with chord
-  tones produces an empty set, falls back to chord tones alone. This affects
-  V-chord positions at inversion distance 7 where all tones are filtered.
-- Cross-zone oscillation (4-note A-B-A-B at Fortspinnung/Kadenz boundary)
-  not prevented by the per-zone solver. Within-zone oscillation eliminated
-  by the oscillation penalty.
-- No try blocks. No ortools dependency beyond `from ortools.sat.python import cp_model`.
+1. Kopfmotiv: returns 2 patterns — `[1/4, 1/8, 1/8]` (long-opening) and
+   `[1/8]*4` (uniform). Verified.
+2. Kadenz: returns 1 pattern — `[1/8, 1/8, 1/4, 1/2]`. Last = minim,
+   penult = crotchet. Verified.
+3. Fortspinnung running: returns ≥2 patterns — uniform `[1/8]*8` plus
+   pillar at beat 3 `[1/8,1/8,1/8,1/8,1/4,1/8,1/8]`. Verified.
+4. All durations in VALID_DURATIONS, all sums exact. Double-asserted in
+   both private helpers and the public post-filter.
+5. Suspensive/dotted/mixed paths unchanged. Zone parameter defaults to
+   "fortspinnung", existing code paths unaffected.
+6. LONGER_DURATION and LONGER_2 in sg_constants.py. Verified.
+7. sg_generate.py passes `zone=zone_name`. Verified.

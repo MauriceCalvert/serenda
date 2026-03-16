@@ -135,6 +135,19 @@ DENSITY_BASE_DURATION: dict[str, Fraction] = {
     "sparse":   Fraction(1, 4),
 }
 
+LONGER_DURATION: dict[Fraction, Fraction] = {
+    Fraction(1, 16): Fraction(1, 8),
+    Fraction(1, 8):  Fraction(1, 4),
+    Fraction(1, 4):  Fraction(1, 2),
+    Fraction(1, 2):  Fraction(1, 1),
+}
+
+LONGER_2: dict[Fraction, Fraction] = {
+    Fraction(1, 16): Fraction(1, 4),
+    Fraction(1, 8):  Fraction(1, 2),
+    Fraction(1, 4):  Fraction(1, 1),
+}
+
 # ---------------------------------------------------------------------------
 # CP-SAT pipeline constants (T2+)
 # ---------------------------------------------------------------------------
