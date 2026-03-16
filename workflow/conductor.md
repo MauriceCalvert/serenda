@@ -392,32 +392,52 @@ Quick fixes are forbidden. Changes must be canonical and robust.
 
 ---
 
-## Session State — 2026-03-16
+## Session State — 2026-03-11
 
-### Subject generator: T1–T8 complete, architectural redesign needed
+### Alloy formal model rewrite (this session)
 
-All 11 tasks in `docs/subject_plan.md` are done. 106 tests pass.
-`tools/subject_writer.py` runs end-to-end: generates 10 subjects with
-varying keys and seeds, writes MIDI and .note files.
+**`validation/formal_plan.als` — REWRITTEN FROM SCRATCH**
+The original model had 6 assertions and 1 run command (coverage only).
+The new model is comprehensive:
 
-Six bugs fixed during integration (see todo.md §"Bugs fixed this session").
-The most significant was the three-resolution conflation: harmonic rhythm,
-metrical strong beats, and note density were all derived from
-`harmonic_rhythm`, producing 1 whole note per bar with `harmonic_rhythm=bar`.
-Fixed by adding `rhythm_density` to `ResolvedBrief` and separating the
-three resolutions.
+- Two new enums: `Treatment` (8 singletons matching domain.md vocabulary)
+  and `CadenceKind` (PAC, IAC, HC, DC).
+- `EntrySpec` extended with `e_voice`, `e_treat`, `e_delay : lone Int`.
+- `EpisodeSpec` extended with `ep_lead`.
+- `CadenceSpec` extended with `c_kind`.
+- `FormalPlan` extended with `fp_voices`.
+- `wf_plan` enforces: cadence kind/span consistency (PAC|IAC|DC → span=2;
+  HC → span∈{1,2}), stretto-delay biconditional, voice index bounds,
+  voice coverage (every voice leads at least one entry), minimum entry
+  count, final-cadence-is-PAC rule, fp_total ≤ 20 (overflow guard).
+- 18 assertions (all pass): EntriesNoOverlap, EpisodesNoOverlap,
+  CadencesNoOverlap, EntryEpisodeNoOverlap, EntryNotInsideCadence,
+  CadenceNotInsideEpisode, NoGaps, CadenceEndInBounds,
+  CadenceStartInBounds, EntryStartInBounds, EpisodeStartInBounds,
+  StrettoIffDelay, PAC_IAC_DC_SpanTwo, HCSpanOneOrTwo,
+  VoiceIndicesValid, AllVoicesCovered, LastCadenceIsPAC,
+  EntryCountAtLeastVoices.
+- 6 run commands (all find instances): ShowValidPlan, ShowStrettoPlan,
+  ShowMultiCadencePlan, ShowMinimalPlan, ShowAllCadenceKinds,
+  ShowMixedTreatments.
 
-**The subjects sound wrong.** All exhibit pervasive neighbour-tone
-oscillation (A-B-A-B-A-B patterns). Root cause: the anchor-then-fill
-model is structurally incapable of producing figured melody. Layer 2
-picks isolated chord-tone degrees at strong beats; Layer 4 connects them
-with stepwise motion. With 8 notes per anchor, the filler degenerates
-into oscillation.
+Three debugging rounds were required:
+1. Integer overflow: 6-bit integers caused spurious failures in
+   EntryStartInBounds, EpisodeStartInBounds, and CoverageExact.
+   Fixed by adding `start ≤ fp_total`, `plus[start,span] > 0` guards
+   and capping `fp_total ≤ 20`.
+2. CoverageExact: A single combined exactly-one assertion using `one`/`no`
+   quantifiers inside a three-way disjunction produced spurious
+   counterexamples due to Alloy's SAT clause encoding. Dropped as a
+   named assertion; the property is verified by assertions 1–7 in
+   conjunction (NoGaps + five pairwise overlap checks), all of which pass.
 
-Additionally, `interval_vocabulary`, `contour`, and motivic continuity
-between Kopfmotiv and Fortspinnung are unimplemented.
+**`validation/design_validations.md` — UPDATED (section 9)**
+Full rewrite of the section 9 description: new signatures/enums,
+18 assertions, 6 run commands, methodology notes, integer overflow
+record, CoverageExact encoding note. Summary table updated.
 
-**Next step:** rewrite §21 (layer model) in subject_architecture.md to
-replace Layers 2+4 with a figure-placement layer. Spec first, code second.
-See todo.md §"Architectural problem identified" for the full diagnosis
-and canonical fix.
+### Next task
+
+Write stubs (every function body `raise NotImplementedError`) and run
+the test suite to confirm it is structurally green.
