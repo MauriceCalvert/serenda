@@ -1,0 +1,136 @@
+"""Constants and data tables for the subject generator pipeline."""
+
+from fractions import Fraction
+
+
+# ---------------------------------------------------------------------------
+# Retry / relaxation limits (T4)
+# ---------------------------------------------------------------------------
+
+MAX_LAYER2_RETRIES:   int = 200
+MAX_RELAXATION_STEPS: int = 3
+
+# ---------------------------------------------------------------------------
+# Kopfmotiv span limits
+# ---------------------------------------------------------------------------
+
+KOPFMOTIV_SPAN_FUGUE: int = 5
+KOPFMOTIV_SPAN_INV:   int = 9
+
+# ---------------------------------------------------------------------------
+# Interval safety classes
+# ---------------------------------------------------------------------------
+
+SAFE_STEP_INTERVALS: tuple[int, ...] = (1, 2)
+SAFE_LEAP_INTERVALS: tuple[int, ...] = (3, 4)
+
+# ---------------------------------------------------------------------------
+# Tonic recurrence
+# ---------------------------------------------------------------------------
+
+TONIC_MAX_RECURRENCE: int = 2
+
+# ---------------------------------------------------------------------------
+# Chord tones per Roman numeral (T5, section 20)
+# ---------------------------------------------------------------------------
+
+CHORD_TONES: dict[str, frozenset[int]] = {
+    # Major
+    "I":   frozenset({1, 3, 5}),
+    "I6":  frozenset({1, 3, 5}),
+    "ii":  frozenset({2, 4, 6}),
+    "IV":  frozenset({4, 6, 1}),
+    "V":   frozenset({5, 7, 2}),
+    "V6":  frozenset({5, 7, 2}),
+    "vi":  frozenset({6, 1, 3}),
+    # Minor
+    "i":   frozenset({1, 3, 5}),
+    "dim": frozenset({2, 4, 6}),
+    "III": frozenset({3, 5, 7}),
+    "iv":  frozenset({4, 6, 1}),
+    "v":   frozenset({5, 7, 2}),
+    "VI":  frozenset({6, 1, 3}),
+    "VII": frozenset({7, 2, 4}),
+}
+
+# ---------------------------------------------------------------------------
+# Valid chord progressions (Layer 1)
+# ---------------------------------------------------------------------------
+
+MAJOR_PROGRESSIONS: dict[str, list[str]] = {
+    "I":  ["ii", "IV", "V", "vi"],
+    "ii": ["V", "I"],
+    "IV": ["V", "I", "ii"],
+    "V":  ["I", "vi"],
+    "vi": ["ii", "IV", "V"],
+}
+
+MINOR_PROGRESSIONS: dict[str, list[str]] = {
+    "i":   ["III", "iv", "V", "VI"],
+    "III": ["iv", "V", "VI"],
+    "iv":  ["V", "i", "VI"],
+    "V":   ["i", "VI"],
+    "VI":  ["iv", "V"],
+}
+
+# ---------------------------------------------------------------------------
+# Consonant diatonic intervals (mod 7)
+# ---------------------------------------------------------------------------
+
+CONSONANT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 2, 4, 5})
+
+# ---------------------------------------------------------------------------
+# Semitone offsets from tonic per diatonic degree
+# ---------------------------------------------------------------------------
+
+MAJOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
+MINOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 3, 4: 5, 5: 7, 6: 8, 7: 10}
+
+# ---------------------------------------------------------------------------
+# Tonic / dominant regions for answer-type detection
+# ---------------------------------------------------------------------------
+
+TONIC_REGION:    frozenset[int] = frozenset({1, 2, 3, 4})
+DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
+
+# ---------------------------------------------------------------------------
+# Valid note durations (whole-note units)
+# ---------------------------------------------------------------------------
+
+VALID_DURATIONS: frozenset[Fraction] = frozenset({
+    Fraction(2, 1), Fraction(3, 2), Fraction(1, 1), Fraction(3, 4),
+    Fraction(1, 2), Fraction(3, 8), Fraction(1, 4), Fraction(3, 16),
+    Fraction(1, 8), Fraction(3, 32), Fraction(1, 16), Fraction(1, 32),
+})
+
+# ---------------------------------------------------------------------------
+# T6 constants
+# ---------------------------------------------------------------------------
+
+SLOTS_PER_WHOLE_NOTE:  int = 16
+CHECKER_OCTAVE:        int = 4
+KOPFMOTIV_BASE_UNIT:   Fraction = Fraction(1, 8)
+HARMONIC_RHYTHM_ORDER: tuple[str, ...] = ("beat", "half_bar", "bar")
+
+# ---------------------------------------------------------------------------
+# T7a constants
+# ---------------------------------------------------------------------------
+
+CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 16)
+
+# ---------------------------------------------------------------------------
+# T7c constants
+# ---------------------------------------------------------------------------
+
+CODETTA_SHORT_THRESHOLD: int = 4
+CODETTA_MAX_BARS:        int = 2
+
+# ---------------------------------------------------------------------------
+# Note density: base duration per rhythm_density level
+# ---------------------------------------------------------------------------
+
+DENSITY_BASE_DURATION: dict[str, Fraction] = {
+    "dense":    Fraction(1, 16),
+    "moderate": Fraction(1, 8),
+    "sparse":   Fraction(1, 4),
+}

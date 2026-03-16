@@ -1,0 +1,404 @@
+"""Write MIDI and .note listening demo files from GeneratedSubjectPair output.
+
+Run from the brava root:
+    python tools/subject_writer.py [--affect Freude] [--genre invention]
+                                   [--n 10] [--tempo 80] [--seed 0]
+                                   [--out output/subjects]
+
+Each subject is written as:
+    <out>/<affect>_<key>_<seed:04d>.mid
+    <out>/<affect>_<key>_<seed:04d>.note
+
+Demo sections per file (one gap bar between each):
+    1  Subject solo
+    2  Answer solo
+    3  CS1 solo
+    4  Subject + CS1
+    5  CS2 solo              (if voice_count == 3)
+    6  Subject + CS1 + CS2   (if voice_count == 3)
+    7  Stretto: subject vs itself at stretto_offset, follower one octave below
+    8  Fragments: Kopfmotiv played three times in descending diatonic sequence
+"""
+import argparse
+import logging
+import sys
+from fractions import Fraction
+from pathlib import Path
+from typing import NamedTuple
+
+import mido
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from src.brief_resolver import resolve
+from src.domain import GeneratedSubjectPair, ResolvedBrief
+from src.subject_generator.sg_generate import generate
+
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+TICKS_PER_QUARTER: int = 480
+TICKS_PER_WHOLE: int = 4 * TICKS_PER_QUARTER   # 1920
+
+GAP_BARS: int = 1
+
+VOICE_VELOCITIES: tuple[int, ...] = (84, 72, 64)   # subject, CS1, CS2
+CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
+CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
+
+MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
+MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
+
+KEY_PC: dict[str, int] = {
+    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
+    "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7,
+    "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
+}
+
+NOTE_NAMES: tuple[str, ...] = (
+    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+)
+
+FRAGMENT_SHIFTS: tuple[int, ...] = (0, -2, -4)   # diatonic step shifts; simulates episode sequence
+
+GENRES_DIR: Path = _ROOT / "data" / "genres"
+AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
+OUTPUT_DIR:  Path = _ROOT / "output" / "subjects"
+
+MIDI_OCTAVE_MIN: int = -1
+MIDI_OCTAVE_MAX: int = 9
+MIDI_CANDIDATE_RANGE: range = range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)
+
+# ---------------------------------------------------------------------------
+# Internal event type
+# ---------------------------------------------------------------------------
+
+class _Event(NamedTuple):
+    onset:    Fraction
+    duration: Fraction
+    pitch:    int
+    channel:  int
+    velocity: int
+
+# ---------------------------------------------------------------------------
+# Pitch helpers  (alphabetical)
+# ---------------------------------------------------------------------------
+
+def _bar_length(metre: tuple[int, int]) -> Fraction:
+    """Bar length in whole-note units. Fraction(4,4)=1; Fraction(3,4)=3/4; Fraction(6,8)=3/4."""
+    return Fraction(metre[0], metre[1])
+
+
+def _degree_to_opening_midi(degree: int, home_key: str, octave: int) -> int:
+    """Exact MIDI for the first note of a voice given an explicit octave."""
+    root_pc, mode = _parse_key(home_key=home_key)
+    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    idx = degree - 1
+    oct_adj, step = divmod(idx, 7)
+    pc = (root_pc + scale[step]) % 12
+    return (octave + oct_adj + 1) * 12 + pc
+
+
+def _degrees_to_midi(
+    degrees: list[int],
+    home_key: str,
+    opening_midi: int,
+) -> list[int]:
+    """Convert a degree sequence to MIDI pitches using proximity. Tool use only.
+
+    Proximity is explicitly forbidden in src/ (L025) but is correct here:
+    the tool renders for listening, not for structural planning.
+    """
+    root_pc, mode = _parse_key(home_key=home_key)
+    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    result: list[int] = []
+    prev = opening_midi
+    for deg in degrees:
+        idx = deg - 1
+        _, step = divmod(idx, 7)
+        pc = (root_pc + scale[step]) % 12
+        candidates = [
+            pc + 12 * o
+            for o in MIDI_CANDIDATE_RANGE
+            if 0 <= pc + 12 * o <= 127
+        ]
+        assert candidates, f"No valid MIDI candidate for degree {deg} in {home_key}"
+        midi = min(candidates, key=lambda m: abs(m - prev))
+        result.append(midi)
+        prev = midi
+    return result
+
+
+def _midi_name(midi: int) -> str:
+    """Note name string e.g. 'C4' for MIDI 60."""
+    return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
+
+
+def _parse_key(home_key: str) -> tuple[int, str]:
+    """Return (root_pitch_class, mode) from a brava key string."""
+    if home_key.endswith("m") and len(home_key) > 1:
+        root, mode = home_key[:-1], "minor"
+    else:
+        root, mode = home_key, "major"
+    assert root in KEY_PC, f"Unknown key root: {root!r}"
+    return KEY_PC[root], mode
+
+
+def _to_ticks(frac: Fraction) -> int:
+    """Whole-note Fraction to integer MIDI ticks."""
+    return int(frac * TICKS_PER_WHOLE)
+
+# ---------------------------------------------------------------------------
+# Section builder  (alphabetical)
+# ---------------------------------------------------------------------------
+
+def _add_voice(
+    events:       list[_Event],
+    degrees:      list[int],
+    durations:    list[Fraction],
+    home_key:     str,
+    opening_midi: int,
+    start:        Fraction,
+    channel:      int,
+    velocity:     int,
+) -> Fraction:
+    """Append note events for one voice; return onset of first bar after last note."""
+    assert len(degrees) == len(durations), "degrees/durations length mismatch"
+    pitches = _degrees_to_midi(
+        degrees=degrees,
+        home_key=home_key,
+        opening_midi=opening_midi,
+    )
+    pos = start
+    for pitch, dur in zip(pitches, durations):
+        events.append(_Event(onset=pos, duration=dur, pitch=pitch, channel=channel, velocity=velocity))
+        pos += dur
+    return pos
+
+
+def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Event]:
+    """Assemble the full event list for all demo sections."""
+    bar = _bar_length(metre=pair.metre)
+    gap = bar * GAP_BARS
+    events: list[_Event] = []
+    key = pair.home_key
+
+    subj_open = _degree_to_opening_midi(
+        degree=brief.opening_degree,
+        home_key=key,
+        octave=brief.opening_octave,
+    )
+    cs1_open = _degree_to_opening_midi(
+        degree=pair.cs1_degrees[0],
+        home_key=key,
+        octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
+    )
+
+    pos = Fraction(0)
+
+    # Section 1: Subject solo
+    pos = _add_voice(
+        events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
+        home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    )
+    pos += gap
+
+    # Section 2: Answer solo
+    pos = _add_voice(
+        events=events, degrees=pair.answer_degrees, durations=pair.answer_durations,
+        home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    )
+    pos += gap
+
+    # Section 3: CS1 solo
+    pos = _add_voice(
+        events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
+        home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
+    )
+    pos += gap
+
+    # Section 4: Subject + CS1
+    e0 = _add_voice(
+        events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
+        home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    )
+    e1 = _add_voice(
+        events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
+        home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
+    )
+    pos = max(e0, e1) + gap
+
+    # Sections 5-6: CS2 (3-voice only)
+    if pair.cs2_degrees:
+        assert pair.cs2_durations is not None
+        cs2_open = _degree_to_opening_midi(
+            degree=pair.cs2_degrees[0],
+            home_key=key,
+            octave=brief.opening_octave + CS2_OCTAVE_OFFSET,
+        )
+        # Section 5: CS2 solo
+        pos = _add_voice(
+            events=events, degrees=pair.cs2_degrees, durations=pair.cs2_durations,
+            home_key=key, opening_midi=cs2_open, start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
+        )
+        pos += gap
+        # Section 6: all three
+        e0 = _add_voice(
+            events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
+            home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+        )
+        e1 = _add_voice(
+            events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
+            home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
+        )
+        e2 = _add_voice(
+            events=events, degrees=pair.cs2_degrees, durations=pair.cs2_durations,
+            home_key=key, opening_midi=cs2_open, start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
+        )
+        pos = max(e0, e1, e2) + gap
+
+    # Section 7: Stretto — subject vs itself, follower one octave below
+    if brief.stretto in ("required", "expected", "optional"):
+        leader_end = _add_voice(
+            events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
+            home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+        )
+        follower_end = _add_voice(
+            events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
+            home_key=key, opening_midi=subj_open - 12,
+            start=pos + brief.stretto_offset, channel=1, velocity=VOICE_VELOCITIES[1],
+        )
+        pos = max(leader_end, follower_end) + gap
+
+    # Section 8: Fragments — Kopfmotiv in descending diatonic sequence.
+    # Each entry anchors the proximity search for the next so the pitch
+    # descends correctly rather than snapping back toward subj_open.
+    kp_end = pair.zones.kopfmotiv_end
+    kopf_deg = pair.subject_degrees[:kp_end]
+    kopf_dur = pair.subject_durations[:kp_end]
+    frag_anchor = subj_open
+    for shift in FRAGMENT_SHIFTS:
+        shifted = [d + shift for d in kopf_deg]
+        pitches = _degrees_to_midi(degrees=shifted, home_key=key, opening_midi=frag_anchor)
+        frag_anchor = pitches[0]   # anchor next fragment from this opening pitch
+        for pitch, dur in zip(pitches, kopf_dur):
+            events.append(_Event(onset=pos, duration=dur, pitch=pitch,
+                                 channel=0, velocity=VOICE_VELOCITIES[0]))
+            pos += dur
+    pos += gap  # noqa: F841 — final gap keeps trailing silence in the MIDI
+
+    return events
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+def write_mid(
+    pair:      GeneratedSubjectPair,
+    brief:     ResolvedBrief,
+    path:      Path,
+    tempo_bpm: int,
+) -> None:
+    """Write MIDI demo file from a GeneratedSubjectPair."""
+    events = _build_events(pair=pair, brief=brief)
+    mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
+    tempo_track = mido.MidiTrack()
+    tempo_track.append(mido.MetaMessage(
+        "set_tempo", tempo=60_000_000 // tempo_bpm, time=0,
+    ))
+    tempo_track.append(mido.MetaMessage(
+        "time_signature",
+        numerator=pair.metre[0],
+        denominator=pair.metre[1],
+        time=0,
+    ))
+    mid.tracks.append(tempo_track)
+    channels = sorted({e.channel for e in events})
+    for ch in channels:
+        raw: list[tuple[int, int, mido.Message]] = []
+        for ev in events:
+            if ev.channel != ch:
+                continue
+            abs_on = _to_ticks(ev.onset)
+            abs_off = _to_ticks(ev.onset + ev.duration)
+            raw.append((abs_on, 1, mido.Message(
+                "note_on", channel=ch, note=ev.pitch, velocity=ev.velocity, time=0,
+            )))
+            raw.append((abs_off, 0, mido.Message(
+                "note_off", channel=ch, note=ev.pitch, velocity=0, time=0,
+            )))
+        # sort key: (tick, 0=off before 1=on) avoids hanging notes at same tick
+        raw.sort(key=lambda x: (x[0], x[1]))
+        track = mido.MidiTrack()
+        prev = 0
+        for abs_tick, _, msg in raw:
+            delta = abs_tick - prev
+            track.append(msg.copy(time=delta))
+            prev = abs_tick
+        mid.tracks.append(track)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mid.save(str(path))
+
+
+def write_note(
+    pair:  GeneratedSubjectPair,
+    brief: ResolvedBrief,
+    path:  Path,
+) -> None:
+    """Write .note CSV file from a GeneratedSubjectPair."""
+    events = _build_events(pair=pair, brief=brief)
+    bar = _bar_length(metre=pair.metre)
+    beat_dur = Fraction(1, pair.metre[1])
+    rows = sorted(events, key=lambda e: (e.onset, -e.pitch))
+    lines = ["offset,midi,duration,track,bar,beat,pitch"]
+    for ev in rows:
+        bar_num = int(ev.onset / bar) + 1
+        beat_in_bar = float((ev.onset % bar) / beat_dur) + 1.0
+        lines.append(
+            f"{float(ev.onset):.4f},{ev.pitch},{float(ev.duration):.4f},{ev.channel},"
+            f"{bar_num},{beat_in_bar:.2f},{_midi_name(ev.pitch)}"
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="ascii")
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    """Generate N subjects and write demo MIDI and .note files."""
+    parser = argparse.ArgumentParser(description="Subject generator listening demo")
+    parser.add_argument("--affect", default="Freude", help="Affect name (default: Freude)")
+    parser.add_argument("--genre",  default="invention", help="Genre name (default: invention)")
+    parser.add_argument("--n",      type=int, default=10, help="Number of subjects (default: 10)")
+    parser.add_argument("--tempo",  type=int, default=110, help="Tempo BPM (default: 110)")
+    parser.add_argument("--seed",   type=int, default=42,  help="Base seed (default: 42)")
+    parser.add_argument("--out",    type=Path, default=OUTPUT_DIR, help="Output directory")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args.out.mkdir(parents=True, exist_ok=True)
+    for i in range(args.n):
+        seed = args.seed + i
+        brief = resolve(
+            genres_dir=GENRES_DIR,
+            affects_dir=AFFECTS_DIR,
+            brief={"genre": args.genre, "affect": args.affect, "seed": seed},
+        )
+        pair = generate(brief=brief)
+        stem = f"{args.affect.lower()}_{brief.home_key}_{seed:04d}"
+        write_mid(pair=pair, brief=brief, path=args.out / f"{stem}.mid", tempo_bpm=args.tempo)
+        write_note(pair=pair, brief=brief, path=args.out / f"{stem}.note")
+        logger.info(
+            "[%02d] key=%-4s seed=%d bars=%s -> %s",
+            i, brief.home_key, seed, brief.subject_length_bars, stem,
+        )
+    logger.info("Done. %d subjects written to %s", args.n, args.out)
+
+
+if __name__ == "__main__":
+    main()

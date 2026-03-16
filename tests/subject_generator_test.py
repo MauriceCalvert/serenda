@@ -4,24 +4,29 @@ import pytest
 from fractions import Fraction
 
 from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
-from src.subject_generator import (
-    _combined_safe_intervals,
-    _degree_distance,
-    _is_strong_beat_onset,
-    apply_relaxation,
-    compute_zone_boundaries,
-    detect_answer_type,
-    generate,
-    generate_codetta,
-    generate_cs1,
-    generate_cs2,
+from src.subject_generator.sg_constants import (
     KOPFMOTIV_SPAN_FUGUE,
-    kopfmotiv_from_template,
     MAJOR_SEMITONES,
     MAX_RELAXATION_STEPS,
     VALID_DURATIONS,
+)
+from src.subject_generator.sg_harmony import (
+    combined_safe_intervals as _combined_safe_intervals,
+    degree_distance as _degree_distance,
+)
+from src.subject_generator.sg_metre import (
+    is_strong_beat_onset as _is_strong_beat_onset,
+)
+from src.subject_generator.sg_relaxation import apply_relaxation
+from src.subject_generator.sg_zones import compute_zone_boundaries
+from src.subject_generator.sg_layer5_verify import (
+    detect_answer_type,
     verify_stretto_and_inversion,
 )
+from src.subject_generator.sg_generate import generate
+from src.subject_generator.sg_codetta import generate_codetta
+from src.subject_generator.sg_countersubject import generate_cs1, generate_cs2
+from src.subject_generator.sg_layer2_degrees import kopfmotiv_from_template
 
 
 # ---------------------------------------------------------------------------
@@ -268,7 +273,7 @@ def check_generate_seed_variation() -> None:
 def check_generate_kopfmotiv_span_fugue(minimal_fugue_brief: ResolvedBrief) -> None:
     """Kopfmotiv span is bounded for a 3-voice brief."""
     from dataclasses import replace as _replace
-    from src.subject_generator import KOPFMOTIV_SPAN_INV
+    from src.subject_generator.sg_constants import KOPFMOTIV_SPAN_INV
     # Stretto=required exhausts relaxation with sparse harmonic rhythm.
     # Test kopfmotiv span using stretto=none to bypass the stretto check.
     fugue_brief = _replace(
@@ -287,7 +292,7 @@ def check_generate_kopfmotiv_span_invention(
     minimal_invention_brief: ResolvedBrief,
 ) -> None:
     """For stretto=optional, Kopfmotiv span is <= KOPFMOTIV_SPAN_INV semitones."""
-    from src.subject_generator import KOPFMOTIV_SPAN_INV
+    from src.subject_generator.sg_constants import KOPFMOTIV_SPAN_INV
     result = generate(brief=minimal_invention_brief)
     kopf: list[int] = result.subject_degrees[:result.zones.kopfmotiv_end]
     semitones: list[int] = [MAJOR_SEMITONES[d] for d in kopf]
@@ -315,7 +320,7 @@ def check_generate_tonic_recurrence(
     minimal_invention_brief: ResolvedBrief,
 ) -> None:
     """Degree 1 count in the non-cadential body is bounded."""
-    from src.subject_generator import TONIC_MAX_RECURRENCE
+    from src.subject_generator.sg_constants import TONIC_MAX_RECURRENCE
     result = generate(brief=minimal_invention_brief)
     # Tonic recurrence is enforced at the strong-beat level in Layer 2.
     # Weak-beat fill (Layer 4) may introduce additional degree-1 passing

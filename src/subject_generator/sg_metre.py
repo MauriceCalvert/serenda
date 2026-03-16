@@ -1,0 +1,109 @@
+"""Metre, beat, duration, and onset helpers."""
+
+from fractions import Fraction
+
+from src.subject_generator.sg_constants import (
+    SLOTS_PER_WHOLE_NOTE,
+    VALID_DURATIONS,
+)
+
+
+def slots_per_bar(harmonic_rhythm: str, metre: tuple[int, int]) -> int:
+    """Return the number of harmonic-rhythm slots per bar."""
+    if harmonic_rhythm == "bar":
+        return 1
+    if harmonic_rhythm == "half_bar":
+        return 2
+    if harmonic_rhythm == "beat":
+        return metre[0]
+    assert False, f"Unknown harmonic_rhythm: {harmonic_rhythm!r}; expected bar|half_bar|beat"
+
+
+def bar_length(metre: tuple[int, int]) -> Fraction:
+    """Return bar duration in whole-note units."""
+    return Fraction(metre[0], metre[1])
+
+
+def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
+    """True if onset falls on a strong beat (beats 1 and 3 in 4/4)."""
+    bl: Fraction = bar_length(metre=metre)
+    beat_unit: Fraction = Fraction(1, metre[1])
+    bar_offset: Fraction = onset % bl
+    beat_pos: Fraction = bar_offset / beat_unit
+    if beat_pos != int(beat_pos):
+        return False
+    return int(beat_pos) % 2 == 0
+
+
+def strong_beat_onsets_in_range(
+    start: Fraction,
+    end: Fraction,
+    metre: tuple[int, int],
+) -> list[Fraction]:
+    """Return all metrical strong-beat onsets in [start, end)."""
+    bl: Fraction = bar_length(metre=metre)
+    beat_unit: Fraction = Fraction(1, metre[1])
+    strong_step: Fraction = beat_unit * 2
+    first_bar: int = int(start / bl)
+    last_bar: int = int((end - Fraction(1, 1000000)) / bl) if end > Fraction(0) else 0
+    result: list[Fraction] = []
+    for bar in range(first_bar, last_bar + 1):
+        bar_onset: Fraction = bl * bar
+        beat: Fraction = Fraction(0)
+        while beat < bl:
+            t: Fraction = bar_onset + beat
+            if start <= t < end:
+                result.append(t)
+            beat += strong_step
+    return result
+
+
+def duration_to_slots(dur: Fraction) -> int:
+    """Convert whole-note duration to X2-tick slots (crotchet = 4 slots)."""
+    slots: Fraction = dur * SLOTS_PER_WHOLE_NOTE
+    assert slots == int(slots), (
+        f"Duration {dur} does not convert to integer slots; "
+        f"result {slots} is not integral"
+    )
+    return int(slots)
+
+
+def build_onset_list(durations: list[Fraction]) -> list[Fraction]:
+    """Return cumulative onset positions for a duration sequence."""
+    onsets: list[Fraction] = []
+    pos: Fraction = Fraction(0)
+    for dur in durations:
+        onsets.append(pos)
+        pos += dur
+    return onsets
+
+
+def degree_sounding_at(
+    position: Fraction,
+    onsets: list[Fraction],
+    degrees: list[int],
+) -> int:
+    """Return the degree of the note sounding at *position*."""
+    result_idx: int = 0
+    for i, onset in enumerate(onsets):
+        if onset <= position:
+            result_idx = i
+        else:
+            break
+    return degrees[result_idx]
+
+
+def nearest_valid_duration(dur: Fraction) -> Fraction:
+    """Return the valid duration closest to *dur*."""
+    return min(VALID_DURATIONS, key=lambda v: abs(v - dur))
+
+
+def split_to_valid(dur: Fraction) -> list[Fraction]:
+    """Return *dur* as one or two valid durations summing exactly to *dur*."""
+    if dur in VALID_DURATIONS:
+        return [dur]
+    for v in sorted(VALID_DURATIONS, reverse=True):
+        remainder: Fraction = dur - v
+        if remainder > Fraction(0) and remainder in VALID_DURATIONS:
+            return [v, remainder]
+    return [nearest_valid_duration(dur=dur)]
