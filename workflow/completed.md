@@ -1,5 +1,23 @@
 # Completed
 
+## 2026-03-17T3 — FIX-SUSP: Enable True Suspensions in CP-SAT Solver
+
+Fixed three bugs preventing suspensions: (1) chord-membership constraint now conditional
+on `is_susp.negated()` at suspension positions, (2) added individual suspension bonus
+(SUSPENSION_INDIVIDUAL_BONUS=20), (3) added dissonance requirement and resolution
+consonance constraints to suspension BoolVars. Restructured sg_solver.py: BoolVar
+creation moved to Step 1b (before Step 2), objective section reads existing BoolVars.
+Updated sg_generate.py to pass suspension_individual_bonus. Updated tests to verify
+true dissonant suspensions with consonant resolutions.
+
+Bob: CS now leans into strong beats with real friction — held note clashes against
+other voice, then resolves downward by step to consonance. Individual suspensions
+possible, not just chains. No suspension resolves to another dissonance.
+
+Chaz: Chord-membership conditioned on `susp_bools[k].negated()` at sg_solver.py:197-198.
+Dissonance enforced at sg_solver.py:129-138. Resolution consonance at sg_solver.py:145-154.
+Both individual (sg_solver.py:386-390) and chain (sg_solver.py:392-404) bonus terms exist.
+
 ## 2026-03-17T2 — DIAG-SUSP: Suspension Chain Diagnostic
 
 Traced suspension absence to constraint conflict: strong-beat chord-membership

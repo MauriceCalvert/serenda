@@ -133,6 +133,7 @@ PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 # ---------------------------------------------------------------------------
 
 SUSPENSION_CHAIN_BONUS: int = 40
+SUSPENSION_INDIVIDUAL_BONUS: int = 20
 HARMONIC_DIRECTION_BONUS: int = 25
 
 # ---------------------------------------------------------------------------

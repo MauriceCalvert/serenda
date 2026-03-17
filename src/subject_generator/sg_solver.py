@@ -5,7 +5,7 @@ from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
-from src.subject_generator.sg_constants import CHORD_TONES
+from src.subject_generator.sg_constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
 from src.subject_generator.sg_harmony import (
     combined_safe_intervals,
     degree_distance,
@@ -36,6 +36,7 @@ class ObjectiveWeights:
     contrary_motion_bonus: int
     oblique_motion_bonus: int
     suspension_chain_bonus: int = 0
+    suspension_individual_bonus: int = 0
     harmonic_direction_bonus: int = 0
 
 
@@ -97,6 +98,62 @@ def solve_pitch_sequence(
         onsets.append(pos)
         pos += dur
 
+    # Step 1b: Suspension BoolVar creation + dissonance/resolution constraints
+    susp_bools: dict[int, cp_model.IntVar] = {}
+    if (
+        ctx.allow_suspensions
+        and ctx.fixed_voices
+        and ctx.zone_tag.startswith("cs_")
+    ):
+        fv_susp: FixedVoice = ctx.fixed_voices[0]
+        for k in ctx.strong_indices:
+            if k == 0 or k >= n - 1:
+                continue
+            is_susp: cp_model.IntVar = model.new_bool_var(name=f"susp_{k}")
+            # Preparation: d[k] == d[k-1] (held note)
+            model.add(d[k] == d[k - 1]).only_enforce_if(is_susp)
+            # Resolution: d[k+1] steps down from d[k]
+            res_pairs: list[tuple[int, int]] = [
+                (a, b) for a in range(1, 8) for b in range(1, 8)
+                if degree_distance(d1=a, d2=b) == -1
+            ]
+            model.add_allowed_assignments(
+                [d[k], d[k + 1]], res_pairs,
+            ).only_enforce_if(is_susp)
+            # Dissonance requirement: d[k] must be dissonant with fixed voice
+            fv_deg_k: int = degree_sounding_at(
+                position=onsets[k],
+                onsets=fv_susp.onsets,
+                degrees=fv_susp.degrees,
+            )
+            dissonant_degrees: list[int] = [
+                deg for deg in range(1, 8)
+                if (fv_deg_k - deg) % 7 not in CONSONANT_INTERVAL_CLASSES
+            ]
+            if not dissonant_degrees:
+                model.add(is_susp == 0)
+            else:
+                model.add_allowed_assignments(
+                    [d[k]], [(deg,) for deg in dissonant_degrees],
+                ).only_enforce_if(is_susp)
+            # Resolution consonance: d[k+1] must be consonant with fixed voice
+            fv_deg_k1: int = degree_sounding_at(
+                position=onsets[k + 1],
+                onsets=fv_susp.onsets,
+                degrees=fv_susp.degrees,
+            )
+            consonant_res_degrees: list[int] = [
+                deg for deg in range(1, 8)
+                if (fv_deg_k1 - deg) % 7 in CONSONANT_INTERVAL_CLASSES
+            ]
+            if not consonant_res_degrees:
+                model.add(is_susp == 0)
+            else:
+                model.add_allowed_assignments(
+                    [d[k + 1]], [(deg,) for deg in consonant_res_degrees],
+                ).only_enforce_if(is_susp)
+            susp_bools[k] = is_susp
+
     # Step 2: Strong-beat chord membership + inversion consonance
     safe_set: frozenset[int] = combined_safe_intervals(
         distances=ctx.inversion_distances,
@@ -132,10 +189,13 @@ def solve_pitch_sequence(
             ]
         if not allowed:
             return None
-        model.add_allowed_assignments(
+        chord_ct = model.add_allowed_assignments(
             [d[k]],
             [(a,) for a in allowed],
         )
+        # Bug 1 fix: exempt suspension positions from chord membership
+        if k in susp_bools:
+            chord_ct.only_enforce_if(susp_bools[k].negated())
 
     # Step 3: Weak-beat step resolution
     prefix_len: int = len(ctx.prefix_degrees) if ctx.prefix_degrees is not None else 0
@@ -320,45 +380,28 @@ def solve_pitch_sequence(
             prev_fv_deg = fv_d
             prev_strong_idx = k
 
-    # Suspension chain bonus (CS zones only, when allow_suspensions is True)
-    if (
-        ctx.allow_suspensions
-        and ctx.fixed_voices
-        and ctx.zone_tag.startswith("cs_")
-        and ctx.objective_weights.suspension_chain_bonus > 0
-    ):
-        fv_susp: FixedVoice = ctx.fixed_voices[0]
-        suspension_bools: list[cp_model.IntVar] = []
-        for k in ctx.strong_indices:
-            if k == 0 or k >= n - 1:
-                suspension_bools.append(None)
-                continue
-            is_susp: cp_model.IntVar = model.new_bool_var(name=f"susp_{k}")
-            # Preparation: d[k] == d[k-1] (held note)
-            model.add(d[k] == d[k - 1]).only_enforce_if(is_susp)
-            # Resolution: d[k+1] == d[k] - 1 (step down), but wrapped
-            res_pairs: list[tuple[int, int]] = [
-                (a, b) for a in range(1, 8) for b in range(1, 8)
-                if degree_distance(d1=a, d2=b) == -1
-            ]
-            model.add_allowed_assignments(
-                [d[k], d[k + 1]], res_pairs,
-            ).only_enforce_if(is_susp)
-            suspension_bools.append(is_susp)
+    # Suspension objectives: individual bonus + chain bonus
+    if susp_bools:
+        # Individual suspension bonus
+        if ctx.objective_weights.suspension_individual_bonus > 0:
+            for is_susp_var in susp_bools.values():
+                objective_terms.append(
+                    is_susp_var * ctx.objective_weights.suspension_individual_bonus
+                )
         # Chain bonus: consecutive linked suspensions
-        for idx in range(len(suspension_bools) - 1):
-            s1: cp_model.IntVar | None = suspension_bools[idx]
-            s2: cp_model.IntVar | None = suspension_bools[idx + 1]
-            if s1 is None or s2 is None:
-                continue
-            chain: cp_model.IntVar = model.new_bool_var(name=f"chain_{idx}")
-            model.add_bool_and([s1, s2]).only_enforce_if(chain)
-            model.add_bool_or([s1.negated(), s2.negated()]).only_enforce_if(
-                chain.negated()
-            )
-            objective_terms.append(
-                chain * ctx.objective_weights.suspension_chain_bonus
-            )
+        if ctx.objective_weights.suspension_chain_bonus > 0:
+            susp_keys: list[int] = sorted(susp_bools.keys())
+            for idx in range(len(susp_keys) - 1):
+                s1: cp_model.IntVar = susp_bools[susp_keys[idx]]
+                s2: cp_model.IntVar = susp_bools[susp_keys[idx + 1]]
+                chain: cp_model.IntVar = model.new_bool_var(name=f"chain_{idx}")
+                model.add_bool_and([s1, s2]).only_enforce_if(chain)
+                model.add_bool_or([s1.negated(), s2.negated()]).only_enforce_if(
+                    chain.negated()
+                )
+                objective_terms.append(
+                    chain * ctx.objective_weights.suspension_chain_bonus
+                )
 
     if objective_terms:
         model.maximize(sum(objective_terms))

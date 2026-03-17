@@ -21,6 +21,7 @@ from src.subject_generator.sg_constants import (
     OSCILLATION_PENALTY,
     SOLVER_TIME_LIMIT_MS,
     SUSPENSION_CHAIN_BONUS,
+    SUSPENSION_INDIVIDUAL_BONUS,
     TONIC_MAX_RECURRENCE,
     TRANSFORM_SAFETY_ORDER,
 )
@@ -499,6 +500,7 @@ def _generate_countersubject(
         contrary_motion_bonus=objective_weights.contrary_motion_bonus,
         oblique_motion_bonus=objective_weights.oblique_motion_bonus,
         suspension_chain_bonus=SUSPENSION_CHAIN_BONUS,
+        suspension_individual_bonus=SUSPENSION_INDIVIDUAL_BONUS,
         harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
     )
     # Determine suspension types based on Jv

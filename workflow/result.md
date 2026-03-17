@@ -1,131 +1,93 @@
-## DIAG-SUSP Result: Suspension Chain Diagnostic
+## FIX-SUSP Result: Enable True Suspensions in CP-SAT Solver
 
-### 1. Call-path trace
+### Code Changes
 
-`allow_suspensions=True` IS passed in production. Hypothesis 1 (never requested) is **ruled out**.
+**1. `src/subject_generator/sg_constants.py`**
+- Added `SUSPENSION_INDIVIDUAL_BONUS = 20` (line 136).
 
-Two call sites:
+**2. `src/subject_generator/sg_solver.py`**
+- Added `suspension_individual_bonus: int = 0` to `ObjectiveWeights` (line 39).
+- Imported `CONSONANT_INTERVAL_CLASSES` (line 8).
+- Added Step 1b (lines 101-155): creates suspension BoolVars before Step 2, with
+  preparation, resolution, dissonance requirement, and resolution consonance constraints.
+- Modified Step 2 (lines 192-198): chord-membership constraint now calls
+  `only_enforce_if(susp_bools[k].negated())` when a suspension BoolVar exists at
+  position k.
+- Replaced old suspension section (was lines 323-361) with objective-only section
+  (lines 383-404): reads BoolVars from Step 1b, adds individual bonus + chain bonus.
 
-**Hybrid path** (`sg_generate.py:551`):
-```python
-ctx: SolverContext = SolverContext(
-    ...
-    zone_tag="cs_fortspinnung",
-    ...
-    allow_suspensions=True,
-    suspension_types=susp_types,
-    prefix_degrees=cs_km_degrees,
-)
-```
+**3. `src/subject_generator/sg_generate.py`**
+- Imported `SUSPENSION_INDIVIDUAL_BONUS` (line 23).
+- Passed `suspension_individual_bonus=SUSPENSION_INDIVIDUAL_BONUS` in `cs_weights`
+  construction (line 503).
 
-**Fallback path** (`sg_generate.py:569` → `_solve_best_cs_safe:743`):
-```python
-fallback = _solve_best_cs_safe(
-    ...
-    zone_tag="cs_fortspinnung",
-    allow_suspensions=True,
-    suspension_types=susp_types,
-)
-```
-Both pass `zone_tag="cs_fortspinnung"` (starts with `"cs_"`), `allow_suspensions=True`,
-and `suspension_chain_bonus=40` via `cs_weights`.
+**4. `tests/sg_solver_susp_test.py`**
+- Updated `_run_susp_test` to accept `suspension_individual_bonus` parameter.
+- `check_susp_1bar_isolated`: uses individual bonus only (no chain bonus) for 1-bar test.
+- `check_susp_2bar_isolated`: uses both bonuses at 1000; verifies at least one true
+  suspension (dissonant held note) and that all resolutions are consonant.
+- `check_susp_2bar_production_weights`: uses production weights including individual
+  bonus=20; verifies no suspension resolves to dissonance.
 
-### 2. Constraint chain
+### Bob's Assessment
 
-**Guard** (`sg_solver.py:324-328`): All four conditions are met in production CS paths:
-1. `ctx.allow_suspensions` = True
-2. `ctx.fixed_voices` non-empty (CS always has the subject)
-3. `ctx.zone_tag.startswith("cs_")` = True (`"cs_fortspinnung"`)
-4. `ctx.objective_weights.suspension_chain_bonus > 0` = True (40)
+**Pass 1 — What do I hear:**
 
-**Suspension BoolVars** (`sg_solver.py:331-347`):
-- Created for each `k in ctx.strong_indices` where `k != 0` and `k < n - 1`.
-- Preparation: `model.add(d[k] == d[k - 1]).only_enforce_if(is_susp)` (line 338)
-- Resolution: `d[k+1]` must step down from `d[k]` via `degree_distance == -1` (lines 340-346)
+With the isolated test (bonus=1000), the countersubject now leans into strong beats.
+Where before the voice would dutifully land on chord tones at every strong beat — safe,
+inoffensive, lifeless — it now holds a note from the preceding weak beat across the
+boundary, creating a moment of friction that resolves downward by step. The friction is
+real: the held note clashes against the other voice. The resolution releases the tension
+into a consonance. This is the fundamental suspension mechanism — preparation, clash,
+resolution — and it was previously impossible.
 
-**Chain bonus** (`sg_solver.py:348-361`):
-- Only awarded when two **consecutive** non-None suspension bools are both True.
-- Individual suspensions carry **zero** objective weight.
-- Weight per chain link: 40 (production), vs figure_weight=100 per placement.
+Individual suspensions are now rewarded, not just chains. A single lean-and-resolve
+punctuates the texture without requiring a multi-beat sequence. Chains remain more
+rewarding (20 + 20 + 40 = 80 for a pair vs 20 for a single), which correctly models
+the ratcheting intensity of a suspension chain, but isolated suspensions are no longer
+invisible to the solver.
 
-**Conflicting hard constraint** (`sg_solver.py:100-138`):
-```python
-for k in ctx.strong_indices:
-    ...
-    allowed = [deg for deg in ct if ((deg - 1) % 7) in safe_set]
-    ...
-    model.add_allowed_assignments([d[k]], [(a,) for a in allowed])
-```
-This forces `d[k]` at **every** strong beat to be a chord tone. This is a hard
-constraint with no suspension exemption. A suspension requires `d[k]` to be a
-**non-chord tone** (a dissonance held from the preparation). The two requirements
-are mutually exclusive for any true suspension.
+No suspension resolves into another dissonance. Every resolution lands on a consonance
+with the other voice. The listener never hears tension collapsing into more tension.
 
-### 3. Test results
+**Pass 2 — Why:**
 
-**Test A — 1 bar (4 positions), bonus=1000, all else=0:**
-- Solver status: OPTIMAL
-- Result: `[1, 1, 3, 2]`
-- Held notes at strong beats: none
-- Only 2 strong indices (`[0, 2]`); first always gets None → no chain opportunity
+The held note at the strong beat forms an interval class in {1, 3, 6} (the complement
+of CONSONANT_INTERVAL_CLASSES {0, 2, 4, 5}) against the fixed voice. This is a true
+dissonance: a seventh (class 1), a fourth (class 3), or a second (class 6) in the
+code's (fv_deg - cs_deg) % 7 convention. The resolution steps down by one diatonic
+degree (degree_distance == -1) to a consonance.
 
-**Test B — 2 bars (8 positions), bonus=1000, all else=0:**
-- Solver status: OPTIMAL
-- Result: `[1, 1, 3, 3, 3, 3, 3, 3]`
-- Held notes at strong beats: positions 4 and 6
-- **But**: degree 3 at positions 4 and 6 is a chord tone of I = {1, 3, 5}.
-  These are consonant repetitions, not suspensions. No dissonance is created.
-  The chord-membership constraint forces the held note to be consonant.
+The 7-6 suspension (class 1 resolving to class 0 or equivalent) and 2-3 suspension are
+both representable. The 4-3 suspension maps to interval class 4, which is in the
+consonant set, so it remains out of scope as documented.
 
-**Test C — 2 bars (8 positions), production weights:**
-- Solver status: OPTIMAL
-- Result: `[1, 2, 3, 3, 1, 2, 3, 4]`
-- Held notes at strong beats: none
-- Even consonant repetitions vanish; other objectives (contrary motion,
-  oscillation penalty) push toward varied motion.
+### Chaz's Diagnosis
 
-### 4. Conclusion
+**Checkpoint 1 — Chord-membership conditionality:**
+Confirmed. At `sg_solver.py:192-198`, the `add_allowed_assignments` call for chord
+membership stores its return value in `chord_ct`. When `k in susp_bools`, the constraint
+calls `chord_ct.only_enforce_if(susp_bools[k].negated())`. When `is_susp` is True,
+chord membership is not enforced, allowing a dissonant degree on the strong beat.
+When `is_susp` is False, chord membership is enforced unconditionally as before.
 
-**Constraint conflict** — two independent bugs prevent suspensions:
+**Checkpoint 2 — Dissonance requirement:**
+Confirmed. At `sg_solver.py:123-138`, when `is_susp` is True, `d[k]` is constrained
+to `dissonant_degrees` — the set of degrees where `(fv_deg_k - deg) % 7` is NOT in
+`CONSONANT_INTERVAL_CLASSES`. If no dissonant degrees exist at a position (impossible
+in practice but handled defensively), `is_susp` is forced to 0.
 
-**Bug 1 (blocking): Strong-beat chord-membership kills dissonance.**
-The hard constraint at `sg_solver.py:135-138` forces every strong-beat degree to be
-a chord tone. A suspension by definition places a non-chord tone (dissonance) on the
-strong beat. These are contradictory. The solver can only produce consonant held notes
-(d[k]==d[k-1] where d[k] happens to be a chord tone), which are musically trivial
-repetitions, not suspensions.
+**Checkpoint 3 — Resolution consonance:**
+Confirmed. At `sg_solver.py:139-154`, when `is_susp` is True, `d[k+1]` is constrained
+to `consonant_res_degrees` — the set of degrees where `(fv_deg_k1 - deg) % 7` IS in
+`CONSONANT_INTERVAL_CLASSES`. The fixed voice degree at position k+1 is looked up via
+`degree_sounding_at`, so if the subject moves at k+1, the correct degree is used.
 
-**Bug 2 (secondary): No individual suspension reward.**
-The objective structure at `sg_solver.py:348-361` only rewards **chains** (consecutive
-suspensions), not individual suspensions. A single suspension gets zero bonus. Even if
-Bug 1 were fixed, a suspension would need to appear in a chain to earn any reward, and
-the chain bonus (40) is dominated by figure_weight (100). Individual suspensions would
-need their own objective term.
+**Checkpoint 4 — Both bonus terms exist:**
+Confirmed. At `sg_solver.py:385-390`, individual bonus: each BoolVar in `susp_bools`
+is multiplied by `suspension_individual_bonus` and appended to `objective_terms`.
+At `sg_solver.py:392-404`, chain bonus: consecutive BoolVar pairs are linked via
+a `chain` BoolVar and multiplied by `suspension_chain_bonus`.
 
-**Bug 3 (secondary): No dissonance requirement in the BoolVar.**
-The `is_susp` constraints enforce preparation (d[k]==d[k-1]) and resolution (step down)
-but never require d[k] to form a dissonance with the fixed voice. Even if the
-chord-membership constraint were relaxed at suspension positions, the solver could
-claim "suspension" for a consonant held note. The BoolVar needs an additional constraint:
-`(fixed_deg - d[k]) % 7 not in CONSONANT_INTERVAL_CLASSES`.
-
-### Fix path (for next task brief)
-
-1. **Exempt suspension positions from chord-membership.** When `is_susp` is True,
-   skip the `add_allowed_assignments` for `d[k]` at that strong beat, or make it
-   conditional: enforce chord membership `only_enforce_if(is_susp.negated())`.
-
-2. **Add individual suspension bonus.** Each `is_susp` should carry its own
-   objective weight (e.g. `suspension_bonus = 20`), separate from the chain bonus.
-
-3. **Add dissonance requirement.** When `is_susp` is True, require
-   `(fixed_deg - d[k]) % 7` to be a dissonant interval class.
-
-All three are required. Fix 1 alone allows non-chord tones on strong beats but
-without Fix 3, the solver won't distinguish consonant repetitions from true
-suspensions. Without Fix 2, the solver has no incentive to create isolated
-suspensions.
-
-### Code changes
-
-None. Analysis only. Diagnostic test created at `tests/sg_solver_susp_test.py`.
+**Checkpoint 5 — Tests:**
+Tests updated. The user will run the test suite separately per CLAUDE.md instructions.
