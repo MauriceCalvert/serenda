@@ -7,6 +7,24 @@ from src.subject_generator.sg_constants import (
 )
 
 
+def compute_variable_intervals(distances: list[int]) -> frozenset[int]:
+    """Return intervals that are consonant in the original but dissonant after inversion.
+
+    Variable intervals (Taneyev §6.5) are diatonic interval classes m (mod 7)
+    where m is consonant but (dist - m) % 7 is dissonant, or vice versa.
+    Uses the same derivative formula as safe_intervals_for_distance.
+    """
+    variable: set[int] = set()
+    for d in distances:
+        for m in range(7):
+            derivative: int = (d - m) % 7
+            m_consonant: bool = m in CONSONANT_INTERVAL_CLASSES
+            d_consonant: bool = derivative in CONSONANT_INTERVAL_CLASSES
+            if m_consonant != d_consonant:
+                variable.add(m)
+    return frozenset(variable)
+
+
 def safe_intervals_for_distance(dist: int) -> frozenset[int]:
     """Return interval classes (mod 7) that are safe at *dist*."""
     safe: set[int] = set()

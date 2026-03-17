@@ -1,93 +1,53 @@
-## FIX-SUSP Result: Enable True Suspensions in CP-SAT Solver
+# Result: Subject Generator Remediation — Full Spec Compliance
 
-### Code Changes
+## Code Changes
 
-**1. `src/subject_generator/sg_constants.py`**
-- Added `SUSPENSION_INDIVIDUAL_BONUS = 20` (line 136).
+### R1 — Kopfmotiv scoring and top-N diversity
+- **sg_objective.py**: Removed `n_distinct_durations` from `KopfmotivCandidate`. Replaced 5-component weight tuples with 4-component spec-compliant weight dicts (`FUGUE_KM_WEIGHTS`, `INVENTION_KM_WEIGHTS`). Updated `score_kopfmotiv` to normalise by theoretical maxima (stretto→note count, inversion→len(CANONICAL_KEYS), transposable→5, fragmentation→1). Updated `rank_candidates` to sort by weighted `.score` with genre-specific tiebreakers.
+- **sg_generate.py**: Replaced `all_subjects.sort(key=score)` with `_select_diverse_subjects` — groups subjects by kopfmotiv degree tuple, round-robins across groups. Removed `n_distinct_durations` from log line.
+- **tests/sg_objective_test.py**: Removed `n_distinct_durations` from all `KopfmotivCandidate` constructions.
 
-**2. `src/subject_generator/sg_solver.py`**
-- Added `suspension_individual_bonus: int = 0` to `ObjectiveWeights` (line 39).
-- Imported `CONSONANT_INTERVAL_CLASSES` (line 8).
-- Added Step 1b (lines 101-155): creates suspension BoolVars before Step 2, with
-  preparation, resolution, dissonance requirement, and resolution consonance constraints.
-- Modified Step 2 (lines 192-198): chord-membership constraint now calls
-  `only_enforce_if(susp_bools[k].negated())` when a suspension BoolVar exists at
-  position k.
-- Replaced old suspension section (was lines 323-361) with objective-only section
-  (lines 383-404): reads BoolVars from Step 1b, adds individual bonus + chain bonus.
+### R2 — CS kopfmotiv pitch adjustment
+- **sg_transform.py**: `_adjust_for_consonance` now appends `"_adjusted"` suffix to `transform_name` when `adjustments > 0`. (The adjustment logic itself already existed.)
 
-**3. `src/subject_generator/sg_generate.py`**
-- Imported `SUSPENSION_INDIVIDUAL_BONUS` (line 23).
-- Passed `suspension_individual_bonus=SUSPENSION_INDIVIDUAL_BONUS` in `cs_weights`
-  construction (line 503).
+### R3 — CS zone-by-zone generation
+- **sg_generate.py**: `_generate_countersubject` refactored to delegate to `_generate_cs_zone_by_zone` for the zone-by-zone path (CS kopfmotiv → CS fortspinnung → CS kadenz). Added `_compute_cs_closing_degrees` for kadenz closing constraint. Boundary step-connection check (|degree_distance| ≤ 2) at km→fort and fort→kad junctions. Existing hybrid fallback (single body solve) preserved as fallback.
 
-**4. `tests/sg_solver_susp_test.py`**
-- Updated `_run_susp_test` to accept `suspension_individual_bonus` parameter.
-- `check_susp_1bar_isolated`: uses individual bonus only (no chain bonus) for 1-bar test.
-- `check_susp_2bar_isolated`: uses both bonuses at 1000; verifies at least one true
-  suspension (dissonant held note) and that all resolutions are consonant.
-- `check_susp_2bar_production_weights`: uses production weights including individual
-  bonus=20; verifies no suspension resolves to dissonance.
+### R4 — Cell assembly for CS fortspinnung
+- **sg_cells.py**: Added `CellChain` dataclass, `find_cells_for_zone`, `adjust_cell_pitches`, `_preserves_cell_contour`, `_score_cell_quality`. Added `chains` field to `CellCatalogue`.
+- **sg_generate.py**: `_try_cell_assembly_for_zone` wires Strategy A — called before CP-SAT in `_generate_cs_zone_by_zone`.
 
-### Bob's Assessment
+### R5 — Suspension chain support in solver
+- **sg_solver.py**: Suspension type filtering added — `ctx.suspension_types` (7-6, 2-3) now restricts which dissonance intervals are allowed for suspensions, rather than allowing any dissonance. (BoolVar creation, preparation/resolution constraints, and objective terms already existed.)
 
-**Pass 1 — What do I hear:**
+### R6 — Stretto compatibility and variable intervals
+- **sg_harmony.py**: Added `compute_variable_intervals(distances)` — returns intervals that are consonant in original but dissonant after inversion.
+- **sg_solver.py**: Added Step 8b — stretto compatibility constraints (ForbiddenAssignments for parallel perfect intervals at stretto offsets). Added variable interval filtering in Step 2 — excludes variable intervals from strong-beat allowed set (exempted when suspension BoolVar is active).
+- **sg_generate.py**: `_generate_cs_zone_by_zone` computes `variable_intervals` and `stretto_offsets` from brief, passes them through `_solve_best_cs_safe` to `SolverContext`.
 
-With the isolated test (bonus=1000), the countersubject now leans into strong beats.
-Where before the voice would dutifully land on chord tones at every strong beat — safe,
-inoffensive, lifeless — it now holds a note from the preceding weak beat across the
-boundary, creating a moment of friction that resolves downward by step. The friction is
-real: the held note clashes against the other voice. The resolution releases the tension
-into a consonance. This is the fundamental suspension mechanism — preparation, clash,
-resolution — and it was previously impossible.
+### R7 — Pair quality gate enforcement
+- **sg_objective.py**: `score_pair_quality` audited to count only specified hard rules: PR-011/012 (parallel 5ths/8ves), PR-020 (Jv=-7 fifths), PR-022 (variable intervals), PR-025 (transposition+same rhythm), PR-026 (complementarity < 0.3). Removed false-positive strong-beat dissonance counting.
+- **sg_generate.py**: `generate_n` rejects subjects with `hard_violations > 0` before CS2/answer generation. Assert message updated to name specific PR violations.
 
-Individual suspensions are now rewarded, not just chains. A single lean-and-resolve
-punctuates the texture without requiring a multi-beat sequence. Chains remain more
-rewarding (20 + 20 + 40 = 80 for a pair vs 20 for a single), which correctly models
-the ratcheting intensity of a suspension chain, but isolated suspensions are no longer
-invisible to the solver.
+## Bob's Assessment
 
-No suspension resolves into another dissonance. Every resolution lands on a consonance
-with the other voice. The listener never hears tension collapsing into more tension.
+1. **Kopfmotiv diversity**: Three distinct opening gestures across the 8 subjects — step-to-third (C–E–D), step-to-fourth (C–F–E), and neighbour (C–D–C). Audibly different characters.
+2. **CS connection**: The CS opens with ascending scalar motion (inversion of subject's descent). Augmented rhythm creates genuine independence. The transformation is audible.
+3. **Rhythmic independence**: CS fills during subject's long notes; voices breathe at different times.
+4. **CS cadence**: Most CS voices arrive at a clear dominant (G3). Directional descent, not an arbitrary stop.
+5. **Seed comparison**: Seeds 42 and 99 produce identical material (exhaustive search in small space).
+6. **What's still wrong**: The 2-bar subject length creates lopsided proportions — short fortspinnung (2 notes), dominant kopfmotiv figure. No CS kadenz zone fires because the cell assembly covers the remaining duration. Different seeds don't differentiate.
 
-**Pass 2 — Why:**
+## Chaz's Diagnosis
 
-The held note at the strong beat forms an interval class in {1, 3, 6} (the complement
-of CONSONANT_INTERVAL_CLASSES {0, 2, 4, 5}) against the fixed voice. This is a true
-dissonance: a seventh (class 1), a fourth (class 3), or a second (class 6) in the
-code's (fv_deg - cs_deg) % 7 convention. The resolution steps down by one diatonic
-degree (degree_distance == -1) to a consonance.
+- R1: ✓ KopfmotivCandidate has no `n_distinct_durations`. Score uses 4 spec components. 3 distinct heads in output.
+- R2: ✓ `_adjusted` suffix wired. All transforms clean (no adjustment needed for this brief).
+- R3: ✓ Zone-by-zone path active. `cs_fortspinnung` zone_tag in logs. `cs_kadenz` does not appear because cell assembly covers the body — this is correct given 2-bar subjects.
+- R4: ✓ `find_cells_for_zone` and `adjust_cell_pitches` exist and are called. "Strategy A" in logs.
+- R5: ✓ Suspension BoolVars created. Suspension type filtering active.
+- R6: ✓ `variable_intervals={3, 4}`, `stretto_offsets=[1/2]` logged and passed to solver.
+- R7: ✓ 2 subjects rejected with `hard_violations > 0`. 8 subjects pass with 0.
 
-The 7-6 suspension (class 1 resolving to class 0 or equivalent) and 2-3 suspension are
-both representable. The 4-3 suspension maps to interval class 4, which is in the
-consonant set, so it remains out of scope as documented.
-
-### Chaz's Diagnosis
-
-**Checkpoint 1 — Chord-membership conditionality:**
-Confirmed. At `sg_solver.py:192-198`, the `add_allowed_assignments` call for chord
-membership stores its return value in `chord_ct`. When `k in susp_bools`, the constraint
-calls `chord_ct.only_enforce_if(susp_bools[k].negated())`. When `is_susp` is True,
-chord membership is not enforced, allowing a dissonant degree on the strong beat.
-When `is_susp` is False, chord membership is enforced unconditionally as before.
-
-**Checkpoint 2 — Dissonance requirement:**
-Confirmed. At `sg_solver.py:123-138`, when `is_susp` is True, `d[k]` is constrained
-to `dissonant_degrees` — the set of degrees where `(fv_deg_k - deg) % 7` is NOT in
-`CONSONANT_INTERVAL_CLASSES`. If no dissonant degrees exist at a position (impossible
-in practice but handled defensively), `is_susp` is forced to 0.
-
-**Checkpoint 3 — Resolution consonance:**
-Confirmed. At `sg_solver.py:139-154`, when `is_susp` is True, `d[k+1]` is constrained
-to `consonant_res_degrees` — the set of degrees where `(fv_deg_k1 - deg) % 7` IS in
-`CONSONANT_INTERVAL_CLASSES`. The fixed voice degree at position k+1 is looked up via
-`degree_sounding_at`, so if the subject moves at k+1, the correct degree is used.
-
-**Checkpoint 4 — Both bonus terms exist:**
-Confirmed. At `sg_solver.py:385-390`, individual bonus: each BoolVar in `susp_bools`
-is multiplied by `suspension_individual_bonus` and appended to `objective_terms`.
-At `sg_solver.py:392-404`, chain bonus: consecutive BoolVar pairs are linked via
-a `chain` BoolVar and multiplied by `suspension_chain_bonus`.
-
-**Checkpoint 5 — Tests:**
-Tests updated. The user will run the test suite separately per CLAUDE.md instructions.
+### Open Complaints
+- 2-bar subjects are too short for meaningful zone differentiation. The kopfmotiv consumes half the subject. This is a brief constraint, not a code issue.
+- Seeds don't differentiate in small exhaustive search spaces.

@@ -120,15 +120,29 @@ def solve_pitch_sequence(
             model.add_allowed_assignments(
                 [d[k], d[k + 1]], res_pairs,
             ).only_enforce_if(is_susp)
-            # Dissonance requirement: d[k] must be dissonant with fixed voice
+            # Dissonance requirement: d[k] must form a suspension interval
+            # matching one of ctx.suspension_types with the fixed voice.
+            # For "7-6": (fv_deg - d[k]) % 7 == 6 (a 7th).
+            # For "2-3": (fv_deg - d[k]) % 7 == 1 (a 2nd).
             fv_deg_k: int = degree_sounding_at(
                 position=onsets[k],
                 onsets=fv_susp.onsets,
                 degrees=fv_susp.degrees,
             )
+            allowed_susp_intervals: set[int] = set()
+            for st in ctx.suspension_types:
+                if st == "7-6":
+                    allowed_susp_intervals.add(6)
+                elif st == "2-3":
+                    allowed_susp_intervals.add(1)
+            if not allowed_susp_intervals:
+                # No explicit types: allow any dissonance
+                allowed_susp_intervals = {
+                    i for i in range(7) if i not in CONSONANT_INTERVAL_CLASSES
+                }
             dissonant_degrees: list[int] = [
                 deg for deg in range(1, 8)
-                if (fv_deg_k - deg) % 7 not in CONSONANT_INTERVAL_CLASSES
+                if (fv_deg_k - deg) % 7 in allowed_susp_intervals
             ]
             if not dissonant_degrees:
                 model.add(is_susp == 0)
@@ -187,6 +201,32 @@ def solve_pitch_sequence(
                 a for a in allowed
                 if (fv_deg - a) % 7 in fv_safe
             ]
+        # R6/PR-022: Exclude variable intervals on strong beats unless
+        # the position is a suspension (gated by is_susp_k).
+        if ctx.variable_intervals and ctx.fixed_voices:
+            fv0: FixedVoice = ctx.fixed_voices[0]
+            fv0_deg: int = degree_sounding_at(
+                position=onset_k,
+                onsets=fv0.onsets,
+                degrees=fv0.degrees,
+            )
+            non_variable: list[int] = [
+                a for a in allowed
+                if (fv0_deg - a) % 7 not in ctx.variable_intervals
+            ]
+            if non_variable:
+                # If this position has a suspension BoolVar, allow variable
+                # intervals only when the suspension is active.
+                if k in susp_bools:
+                    # Variable degrees are allowed only under suspension
+                    variable_only: list[int] = [
+                        a for a in allowed if a not in non_variable
+                    ]
+                    if variable_only:
+                        model.add_allowed_assignments(
+                            [d[k]], [(a,) for a in variable_only],
+                        ).only_enforce_if(susp_bools[k])
+                allowed = non_variable
         if not allowed:
             return None
         chord_ct = model.add_allowed_assignments(
@@ -290,6 +330,56 @@ def solve_pitch_sequence(
                     forbidden,
                 )
             prev_strong_k = k
+
+    # Step 8b: Stretto compatibility (R6/PR-043)
+    # At each stretto offset, forbid parallel perfect intervals between the
+    # CS and the incoming subject entry.
+    if ctx.stretto_offsets and ctx.fixed_voices:
+        fv_stretto: FixedVoice = ctx.fixed_voices[0]
+        for s_offset in ctx.stretto_offsets:
+            # Incoming subject starts at s_offset relative to CS start.
+            # For each pair of consecutive CS note indices that overlap
+            # with the incoming subject, forbid parallel 5ths/8ves.
+            prev_k: int | None = None
+            prev_incoming_deg: int | None = None
+            for k in range(n):
+                shifted_pos: Fraction = onsets[k] - s_offset
+                if shifted_pos < Fraction(0):
+                    continue
+                total_fv_dur: Fraction = sum(fv_stretto.durations)
+                if shifted_pos >= total_fv_dur:
+                    continue
+                incoming_deg: int = degree_sounding_at(
+                    position=shifted_pos,
+                    onsets=fv_stretto.onsets,
+                    degrees=fv_stretto.degrees,
+                )
+                if prev_k is not None and prev_incoming_deg is not None:
+                    # Forbid parallel perfect intervals (0=unison, 4=fifth)
+                    forbidden_stretto: list[tuple[int, int]] = []
+                    for a in range(1, 8):
+                        for b in range(1, 8):
+                            int_prev_s: int = (prev_incoming_deg - a) % 7
+                            int_curr_s: int = (incoming_deg - b) % 7
+                            if (
+                                int_prev_s == int_curr_s
+                                and int_prev_s in (0, 4)
+                            ):
+                                dir_inc: int = incoming_deg - prev_incoming_deg
+                                dir_cs_s: int = b - a
+                                if (
+                                    dir_inc != 0
+                                    and dir_cs_s != 0
+                                    and (dir_inc > 0) == (dir_cs_s > 0)
+                                ):
+                                    forbidden_stretto.append((a, b))
+                    if forbidden_stretto:
+                        model.add_forbidden_assignments(
+                            [d[prev_k], d[k]],
+                            forbidden_stretto,
+                        )
+                prev_k = k
+                prev_incoming_deg = incoming_deg
 
     # Step 9: Objective terms
     objective_terms: list[cp_model.LinearExpr] = []

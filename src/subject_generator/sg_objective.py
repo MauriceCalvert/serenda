@@ -14,6 +14,7 @@ from src.subject_checker import (
 )
 from src.subject_generator.sg_constants import (
     CHORD_TONES,
+    COMPLEMENTARITY_MIN,
     STEP_PREFERENCE_MIN,
 )
 from src.subject_generator.sg_harmony import (
@@ -50,11 +51,21 @@ CANONICAL_KEYS: tuple[str, ...] = (
     "C", "G", "D", "A", "E", "F", "Bb", "Am", "Em", "Dm", "Cm",
 )
 
-FUGUE_KM_WEIGHTS: tuple[float, ...] = (0.35, 0.25, 0.15, 0.10, 0.15)
-# stretto_offsets, inversion_keys, transposable_levels, rhythm_variety, fragmentation
-
-INVENTION_KM_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.15, 0.15, 0.15)
-# transposable_levels, inversion_keys, rhythm_variety, stretto_offsets, fragmentation
+# Per-genre kopfmotiv scoring weights (subject_architecture.md §18.9).
+# Order: (stretto_offsets, inversion_keys, fragmentation, transposable_levels)
+FUGUE_KM_WEIGHTS: dict[str, float] = {
+    "stretto": 0.40,
+    "inversion": 0.25,
+    "fragmentation": 0.20,
+    "sequence": 0.15,
+}
+# Order: (transposable_levels, inversion_keys, fragmentation, stretto_offsets)
+INVENTION_KM_WEIGHTS: dict[str, float] = {
+    "sequence": 0.40,
+    "inversion": 0.25,
+    "fragmentation": 0.20,
+    "stretto": 0.15,
+}
 
 
 # ---------------------------------------------------------------------------
@@ -69,7 +80,6 @@ class KopfmotivCandidate:
     n_clean_stretto_offsets: int
     n_clean_inversion_keys: int
     n_transposable_levels: int
-    n_distinct_durations: int
     fragmentation_score: int
 
 
@@ -87,17 +97,24 @@ def score_pair_quality(
     harmonic_slots: list[str],
     cell_catalogue: object,
 ) -> PairQualityScore:
-    """Multi-viewpoint quality assessment (pair_design.md section 4)."""
+    """Multi-viewpoint quality assessment (pair_design.md section 4).
+
+    hard_violations counts only the hard rules from pair_rules.md that can
+    be checked here.  Each check is tagged with its PR number.
+    """
     from src.subject_generator.sg_cells import (
         count_fragment_yield,
         score_pair_sequenceability,
     )
+    from src.subject_generator.sg_harmony import compute_variable_intervals
+    from src.subject_generator.sg_rhythm_enum import score_rhythmic_complementarity
+
     assert len(subject_degrees) > 0, "Empty subject degrees"
     assert len(cs_degrees) > 0, "Empty CS degrees"
     # Solo melodic quality
     solo_subj: float = _score_solo_melody(degrees=subject_degrees)
     solo_cs: float = _score_solo_melody(degrees=cs_degrees)
-    # Pair consonance and hard violations
+    # Pair consonance assessment
     safe_set: frozenset[int] = combined_safe_intervals(
         distances=brief.inversion_distances,
     )
@@ -110,6 +127,9 @@ def score_pair_quality(
     prev_interval: int | None = None
     prev_subj_deg: int | None = None
     prev_cs_deg: int | None = None
+    var_intervals: frozenset[int] = compute_variable_intervals(
+        distances=brief.inversion_distances,
+    )
     for i, onset in enumerate(cs_onsets):
         if not is_strong_beat_onset(onset=onset, metre=brief.metre):
             continue
@@ -122,19 +142,58 @@ def score_pair_quality(
         interval: int = (subj_deg - cs_degrees[i]) % 7
         if interval in safe_set:
             n_consonant += 1
-        else:
-            hard_violations += 1
-        # Parallel fifths/octaves check (requires similar motion)
+        # PR-020: at Jv=-7, no fifths on strong beats
+        if any(d == 7 for d in brief.inversion_distances):
+            if interval == 4:
+                hard_violations += 1  # PR-020
+        # PR-022: variable intervals on strong beats are hard violations
+        if interval in var_intervals:
+            hard_violations += 1  # PR-022
+        # PR-011/PR-012: no parallel fifths/octaves in similar motion
         if prev_interval is not None and prev_subj_deg is not None and prev_cs_deg is not None:
             if interval == prev_interval and interval in (0, 4):
                 subj_dir: int = degree_distance(d1=prev_subj_deg, d2=subj_deg)
                 cs_dir: int = degree_distance(d1=prev_cs_deg, d2=cs_degrees[i])
                 if subj_dir != 0 and cs_dir != 0 and (subj_dir > 0) == (cs_dir > 0):
-                    hard_violations += 1
+                    hard_violations += 1  # PR-011 or PR-012
         prev_interval = interval
         prev_subj_deg = subj_deg
         prev_cs_deg = cs_degrees[i]
     consonance_score = n_consonant / max(1, n_strong)
+
+    # PR-025: no transposition+same rhythm (identical rhythm AND identical
+    # pitch direction = pure parallel motion)
+    if (
+        len(subject_durations) == len(cs_durations)
+        and subject_durations == cs_durations
+    ):
+        # Check if pitch directions are identical
+        if len(subject_degrees) == len(cs_degrees) and len(subject_degrees) >= 2:
+            all_same_dir: bool = all(
+                (subject_degrees[j + 1] - subject_degrees[j] > 0)
+                == (cs_degrees[j + 1] - cs_degrees[j] > 0)
+                and (subject_degrees[j + 1] - subject_degrees[j] != 0)
+                for j in range(len(subject_degrees) - 1)
+                if cs_degrees[j + 1] - cs_degrees[j] != 0
+            )
+            if all_same_dir and any(
+                subject_degrees[j + 1] != subject_degrees[j]
+                for j in range(len(subject_degrees) - 1)
+            ):
+                hard_violations += 1  # PR-025
+
+    # PR-026: complementarity >= COMPLEMENTARITY_MIN (0.3)
+    compl: float = score_rhythmic_complementarity(
+        fixed_durations=[subject_durations],
+        cs_durations=cs_durations,
+        zone_onset=Fraction(0),
+    )
+    if compl < COMPLEMENTARITY_MIN:
+        hard_violations += 1  # PR-026
+
+    # DEFERRED: PR-043 — stretto compat checked in solver, not post-hoc here
+    # DEFERRED: PR-056 — invertibility checked structurally via safe_set
+
     # Sequenceability
     seq_levels: int = score_pair_sequenceability(
         subject_degrees=subject_degrees,
@@ -399,29 +458,33 @@ def rank_candidates(
     candidates: list[KopfmotivCandidate],
     genre_type: str,
 ) -> list[KopfmotivCandidate]:
-    """Sort candidates by per-genre priority (descending)."""
+    """Sort candidates by per-genre weighted score (descending).
+
+    The genre_type is used during score_kopfmotiv to compute the weighted
+    total, so by the time candidates reach this function their .score
+    already reflects genre-specific priorities.  Sort by score alone;
+    break ties by stretto (fugue) or sequence (invention) count.
+    """
     if genre_type == "fugue":
         return sorted(
             candidates,
             key=lambda c: (
+                c.score,
                 c.n_clean_stretto_offsets,
                 c.n_clean_inversion_keys,
                 c.n_transposable_levels,
-                c.n_distinct_durations,
                 c.fragmentation_score,
-                c.score,
             ),
             reverse=True,
         )
     return sorted(
         candidates,
         key=lambda c: (
+            c.score,
             c.n_transposable_levels,
             c.n_clean_inversion_keys,
-            c.n_distinct_durations,
-            c.fragmentation_score,
             c.n_clean_stretto_offsets,
-            c.score,
+            c.fragmentation_score,
         ),
         reverse=True,
     )
@@ -463,26 +526,24 @@ def score_kopfmotiv(
         metre=brief.metre,
     )
 
-    # Normalise
-    beat_unit: Fraction = Fraction(1, brief.metre[1])
-    total_dur: Fraction = sum(durations, Fraction(0))
-    max_offsets: int = max(1, int(total_dur / beat_unit) - 1)
-    n_distinct: int = len(set(durations))
-
-    norm_stretto: float = n_stretto / max_offsets
+    # Normalise each component to [0, 1] before weighting.
+    # Theoretical maxima: stretto offsets → note count; inversion keys →
+    # len(CANONICAL_KEYS); transposable levels → 5; fragmentation → 1.
+    max_stretto: int = max(1, len(degrees))
+    norm_stretto: float = n_stretto / max_stretto
     norm_inv: float = n_inv / len(CANONICAL_KEYS)
-    norm_trans: float = n_trans / 4
-    norm_rhythm: float = min(n_distinct - 1, 2) / 2
+    norm_trans: float = n_trans / 5
     norm_frag: float = float(frag)
 
-    if genre_type == "fugue":
-        weights: tuple[float, ...] = FUGUE_KM_WEIGHTS
-        components: tuple[float, ...] = (norm_stretto, norm_inv, norm_trans, norm_rhythm, norm_frag)
-    else:
-        weights = INVENTION_KM_WEIGHTS
-        components = (norm_trans, norm_inv, norm_rhythm, norm_stretto, norm_frag)
-
-    total_score: float = sum(w * c for w, c in zip(weights, components))
+    weights: dict[str, float] = (
+        FUGUE_KM_WEIGHTS if genre_type == "fugue" else INVENTION_KM_WEIGHTS
+    )
+    total_score: float = (
+        weights["stretto"] * norm_stretto
+        + weights["inversion"] * norm_inv
+        + weights["fragmentation"] * norm_frag
+        + weights["sequence"] * norm_trans
+    )
 
     return KopfmotivCandidate(
         degrees=degrees,
@@ -491,7 +552,6 @@ def score_kopfmotiv(
         n_clean_stretto_offsets=n_stretto,
         n_clean_inversion_keys=n_inv,
         n_transposable_levels=n_trans,
-        n_distinct_durations=n_distinct,
         fragmentation_score=frag,
     )
 

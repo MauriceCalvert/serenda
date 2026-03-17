@@ -282,10 +282,11 @@ def _adjust_for_consonance(
             return None
         if adjustments > max_adjustments:
             return None
+    suffix: str = "_adjusted" if adjustments > 0 else ""
     return TransformResult(
         degrees=tuple(degrees),
         durations=result.durations,
-        transform_name=result.transform_name,
+        transform_name=result.transform_name + suffix,
         source=result.source,
     )
 
