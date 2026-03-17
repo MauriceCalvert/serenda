@@ -1,5 +1,17 @@
 # Completed
 
+## 2026-03-17T2 — DIAG-SUSP: Suspension Chain Diagnostic
+
+Traced suspension absence to constraint conflict: strong-beat chord-membership
+hard constraint (`sg_solver.py:135-138`) forces all strong-beat degrees to be
+chord tones, preventing the dissonance that defines a suspension. Secondary
+issues: no individual suspension reward (only chains), no dissonance requirement
+in suspension BoolVars. `allow_suspensions=True` IS passed in production (both
+hybrid and fallback CS paths). Diagnostic test confirms solver produces consonant
+held notes (degree 3 of chord I), not true suspensions, even with bonus=1000.
+Three-part fix required: exempt suspension positions from chord membership, add
+individual suspension bonus, add dissonance requirement.
+
 ## 2026-03-17 — Pair-Design Integration: sg_transform, sg_cells, pipeline update
 
 Created `sg_transform.py` (TransformResult, apply_transform, apply_compound_transform, check_metric_accent, generate_cs_kopfmotiv_candidates with pitch adjustment), `sg_cells.py` (Cell, CellCatalogue, build_cell_catalogue, count_fragment_yield, score_pair_sequenceability). Updated `sg_solver.py` (ObjectiveWeights: suspension_chain_bonus/harmonic_direction_bonus; SolverContext: allow_suspensions, prefix_degrees; suspension chain BoolVars). Updated `sg_objective.py` (PairQualityScore, score_pair_quality). Updated `sg_generate.py` (_generate_countersubject with transformation-guided kopfmotiv + hybrid body solver + CP-SAT fallback; cell catalogue; pair quality gate). Added `cs1_transform`, `cs2_transform`, `cell_catalogue` to GeneratedSubjectPair. Tests: 10 transform, 5 cells, 3 objective_pair, 10 new generate. Invention produces inverted_augmentation CS; fugue falls back to CP-SAT (compound Jv too restrictive for transform candidates).

@@ -1,89 +1,131 @@
-# Result: Pair-Design Integration
+## DIAG-SUSP Result: Suspension Chain Diagnostic
 
-## Code Changes
+### 1. Call-path trace
 
-### Phase A: Domain types and constants
-- `src/domain.py`: Added `cs1_transform`, `cs2_transform`, `cell_catalogue` to `GeneratedSubjectPair`; added 5 pair-quality fields to `SubjectScore`
-- `src/subject_generator/sg_constants.py`: Added pair quality thresholds, suspension weights, `TRANSFORM_SAFETY_ORDER`
+`allow_suspensions=True` IS passed in production. Hypothesis 1 (never requested) is **ruled out**.
 
-### Phase B: New modules
-- `src/subject_generator/sg_transform.py`: `TransformResult`, `apply_transform`, `apply_compound_transform`, `check_metric_accent`, `generate_cs_kopfmotiv_candidates` with pitch adjustment
-- `src/subject_generator/sg_cells.py`: `Cell`, `CellCatalogue`, `build_cell_catalogue`, `count_fragment_yield`, `score_pair_sequenceability`
+Two call sites:
 
-### Phase C: Solver and objective updates
-- `src/subject_generator/sg_solver.py`: Added `suspension_chain_bonus`, `harmonic_direction_bonus` to `ObjectiveWeights` (default 0); added `allow_suspensions`, `suspension_types`, `variable_intervals`, `stretto_offsets`, `prefix_degrees` to `SolverContext` (all default off); suspension chain BoolVars in solver; prefix degree fixing with relaxed constraints
-- `src/subject_generator/sg_objective.py`: Added `PairQualityScore` dataclass; `score_pair_quality` with solo melody, pair consonance, parallel detection, sequenceability, fragment yield
+**Hybrid path** (`sg_generate.py:551`):
+```python
+ctx: SolverContext = SolverContext(
+    ...
+    zone_tag="cs_fortspinnung",
+    ...
+    allow_suspensions=True,
+    suspension_types=susp_types,
+    prefix_degrees=cs_km_degrees,
+)
+```
 
-### Phase D: Pipeline update
-- `src/subject_generator/sg_generate.py`: `_generate_countersubject` with transformation-guided kopfmotiv + hybrid rhythm body solver + CP-SAT fallback; cell catalogue construction; pair quality gate; updated `GeneratedSubjectPair` with new fields
+**Fallback path** (`sg_generate.py:569` → `_solve_best_cs_safe:743`):
+```python
+fallback = _solve_best_cs_safe(
+    ...
+    zone_tag="cs_fortspinnung",
+    allow_suspensions=True,
+    suspension_types=susp_types,
+)
+```
+Both pass `zone_tag="cs_fortspinnung"` (starts with `"cs_"`), `allow_suspensions=True`,
+and `suspension_chain_bonus=40` via `cs_weights`.
 
-### Phase E: Tests
-- `tests/sg_transform_test.py`: 10 tests (all pass)
-- `tests/sg_cells_test.py`: 5 tests (all pass)
-- `tests/sg_objective_pair_test.py`: 3 tests
-- `tests/sg_generate_test.py`: 10 new tests (invention + fugue code paths)
+### 2. Constraint chain
 
----
+**Guard** (`sg_solver.py:324-328`): All four conditions are met in production CS paths:
+1. `ctx.allow_suspensions` = True
+2. `ctx.fixed_voices` non-empty (CS always has the subject)
+3. `ctx.zone_tag.startswith("cs_")` = True (`"cs_fortspinnung"`)
+4. `ctx.objective_weights.suspension_chain_bonus > 0` = True (40)
 
-## Bob's Assessment
+**Suspension BoolVars** (`sg_solver.py:331-347`):
+- Created for each `k in ctx.strong_indices` where `k != 0` and `k < n - 1`.
+- Preparation: `model.add(d[k] == d[k - 1]).only_enforce_if(is_susp)` (line 338)
+- Resolution: `d[k+1]` must step down from `d[k]` via `degree_distance == -1` (lines 340-346)
 
-### Invention (C major, seed 42)
+**Chain bonus** (`sg_solver.py:348-361`):
+- Only awarded when two **consecutive** non-None suspension bools are both True.
+- Individual suspensions carry **zero** objective weight.
+- Weight per chain link: 40 (production), vs figure_weight=100 per placement.
 
-**Pass 1 -- What do I hear?**
+**Conflicting hard constraint** (`sg_solver.py:100-138`):
+```python
+for k in ctx.strong_indices:
+    ...
+    allowed = [deg for deg in ct if ((deg - 1) % 7) in safe_set]
+    ...
+    model.add_allowed_assignments([d[k]], [(a,) for a in allowed])
+```
+This forces `d[k]` at **every** strong beat to be a chord tone. This is a hard
+constraint with no suspension exemption. A suspension requires `d[k]` to be a
+**non-chord tone** (a dissonance held from the preparation). The two requirements
+are mutually exclusive for any true suspension.
 
-The subject opens with a wide leap (1 up to 4, then back to 1) -- that's the kopfmotiv, a distinctive opening gesture with a fourth-then-fall shape. The CS enters with the same opening degree (1) then leaps to 5 before returning to 1 -- I can hear the kinship. The CS inverts the subject's upward fourth into a downward trajectory, stretched to half speed by the augmentation. That's good: the two voices have recognisably related openings but different rhythmic profiles.
+### 3. Test results
 
-The body of the CS (degrees 7, 5 against the subject's continuation) is slower, with longer note values. There is rhythmic independence -- the CS moves in half-notes where the subject runs in shorter values. The texture is not note-against-note.
+**Test A — 1 bar (4 positions), bonus=1000, all else=0:**
+- Solver status: OPTIMAL
+- Result: `[1, 1, 3, 2]`
+- Held notes at strong beats: none
+- Only 2 strong indices (`[0, 2]`); first always gets None → no chain opportunity
 
-However: the CS has only 5 notes against the subject's 8. The CS is very sparse. After the kopfmotiv gesture (1-5-1), the line descends to 7 then 5 -- a bare skeletal outline. I hear a contour but not a melody. It lacks internal shape or momentum in the continuation.
+**Test B — 2 bars (8 positions), bonus=1000, all else=0:**
+- Solver status: OPTIMAL
+- Result: `[1, 1, 3, 3, 3, 3, 3, 3]`
+- Held notes at strong beats: positions 4 and 6
+- **But**: degree 3 at positions 4 and 6 is a chord tone of I = {1, 3, 5}.
+  These are consonant repetitions, not suspensions. No dissonance is created.
+  The chord-membership constraint forces the held note to be consonant.
 
-No suspension chains are audible. The fortspinnung zone is pure consonance -- no prepared dissonances, no tension-resolution cycles.
+**Test C — 2 bars (8 positions), production weights:**
+- Solver status: OPTIMAL
+- Result: `[1, 2, 3, 3, 1, 2, 3, 4]`
+- Held notes at strong beats: none
+- Even consonant repetitions vanish; other objectives (contrary motion,
+  oscillation penalty) push toward varied motion.
 
-**Pass 2 -- Why?**
+### 4. Conclusion
 
-The inverted_augmentation transform is working correctly at the kopfmotiv: the subject's [1,4,1] becomes [1,5,1] with doubled durations. The intervallic relationship is audible. The augmentation creates the rhythmic independence (PR-029 satisfied). The body was solved by CP-SAT with kopfmotiv degrees fixed as prefix -- so the solver sees the junction and avoids parallels, but it only has 2 notes to work with in the body, giving it almost no room for melodic development.
+**Constraint conflict** — two independent bugs prevent suspensions:
 
-### Fugue (A minor, seed 42)
+**Bug 1 (blocking): Strong-beat chord-membership kills dissonance.**
+The hard constraint at `sg_solver.py:135-138` forces every strong-beat degree to be
+a chord tone. A suspension by definition places a non-chord tone (dissonance) on the
+strong beat. These are contradictory. The solver can only produce consonant held notes
+(d[k]==d[k-1] where d[k] happens to be a chord tone), which are musically trivial
+repetitions, not suspensions.
 
-**Pass 1 -- What do I hear?**
+**Bug 2 (secondary): No individual suspension reward.**
+The objective structure at `sg_solver.py:348-361` only rewards **chains** (consecutive
+suspensions), not individual suspensions. A single suspension gets zero bonus. Even if
+Bug 1 were fixed, a suspension would need to appear in a chain to earn any reward, and
+the chain bonus (40) is dominated by figure_weight (100). Individual suspensions would
+need their own objective term.
 
-CS1 is a running scalar ascent (1-2-3-4-2-3-4-5-6-7) with accelerating rhythm -- short at the start, broadening. It does not sound like a transformation of the subject. It sounds like a generic rising scale. CS2 is the same degree pattern with reversed rhythm (broadening at the start, accelerating at the end). CS1 and CS2 are mirror images in rhythm but identical in pitch. I cannot hear the subject's material in either countersubject.
+**Bug 3 (secondary): No dissonance requirement in the BoolVar.**
+The `is_susp` constraints enforce preparation (d[k]==d[k-1]) and resolution (step down)
+but never require d[k] to form a dissonance with the fixed voice. Even if the
+chord-membership constraint were relaxed at suspension positions, the solver could
+claim "suspension" for a consonant held note. The BoolVar needs an additional constraint:
+`(fixed_deg - d[k]) % 7 not in CONSONANT_INTERVAL_CLASSES`.
 
-The three voices together produce consonant counterpoint (no clashes at strong beats). But there is no motivic relationship between subject and CS. The pair is harmonically correct but musically dead.
+### Fix path (for next task brief)
 
-No suspensions are audible in either CS.
+1. **Exempt suspension positions from chord-membership.** When `is_susp` is True,
+   skip the `add_allowed_assignments` for `d[k]` at that strong beat, or make it
+   conditional: enforce chord membership `only_enforce_if(is_susp.negated())`.
 
-**Pass 2 -- Why?**
+2. **Add individual suspension bonus.** Each `is_susp` should carry its own
+   objective weight (e.g. `suspension_bonus = 20`), separate from the chain bonus.
 
-Both CS1 and CS2 used `cp_sat_fallback` -- no transformation-guided kopfmotiv was produced. The transformation pipeline failed for this subject (minor mode, different inversion distances [9, 11]). The CP-SAT fallback produces consonant but generic lines -- it satisfies consonance constraints but has no transformation-awareness objective.
+3. **Add dissonance requirement.** When `is_susp` is True, require
+   `(fixed_deg - d[k]) % 7` to be a dissonant interval class.
 
-### What's still wrong?
+All three are required. Fix 1 alone allows non-chord tones on strong beats but
+without Fix 3, the solver won't distinguish consonant repetitions from true
+suspensions. Without Fix 2, the solver has no incentive to create isolated
+suspensions.
 
-1. The CS body for the invention is too sparse (only 2 notes after the kopfmotiv).
-2. The fugue falls back to pure CP-SAT, producing generic scalar CS with no motivic kinship.
-3. No suspension chains appear in any output.
-4. CS2 is identical to CS1 in degree content -- the second CS should differ.
+### Code changes
 
----
-
-## Chaz's Diagnosis
-
-Bob says: "The CS body for the invention is too sparse (only 2 notes after the kopfmotiv)."
-Cause: The augmented kopfmotiv consumes half the total duration (1 of 2 bars). The body solver enumerates rhythms for the remaining 1 bar, but with notes_per_bar=(2,4) (complementary), the body gets only 2-4 notes. The augmentation factor of 2x makes the kopfmotiv too long relative to the subject.
-Location: `sg_generate.py:_generate_countersubject`, body_dur computation
-Fix: When augmented kopfmotiv > 50% of total duration, try inverted_redistribution or inverted_same_rhythm instead (shorter kopfmotiv). Or cap augmented kopfmotiv at 1/3 of total duration.
-
-Bob says: "The fugue falls back to pure CP-SAT, producing generic scalar CS."
-Cause: `generate_cs_kopfmotiv_candidates` tries transforms against the subject kopfmotiv but consonance check at inversion_distances=[9, 11] is more restrictive. The combined_safe_intervals([9,11]) set is smaller, making more pitch adjustments necessary and exceeding the 1/3 threshold.
-Location: `sg_transform.py:_adjust_for_consonance`, PITCH_ADJUSTMENT_MAX_FRACTION
-Fix: For compound Jv (multiple distances), try relaxing PITCH_ADJUSTMENT_MAX_FRACTION to 1/2, or try more transforms with smaller kopfmotiv fragments.
-
-Bob says: "No suspension chains appear in any output."
-Cause: The suspension chain BoolVars are added to the model but the suspension_chain_bonus (40) competes with contrary_motion_bonus (30) and figure_weight (100). The solver prefers figure placement and contrary motion over suspensions because those weights dominate. Also, suspension requires d[k]==d[k-1] (held note) which conflicts with the weak-beat step resolution constraint that requires stepwise motion.
-Location: `sg_solver.py:solve_pitch_sequence`, suspension chain objective terms
-Fix: Increase SUSPENSION_CHAIN_BONUS or add a minimum-suspension constraint (at least 1 suspension in CS fortspinnung when allow_suspensions=True).
-
-Bob says: "CS2 is identical to CS1 in degree content."
-Cause: Both CS1 and CS2 use the same `_solve_best_cs_safe` function with similar parameters. The solver is deterministic with `num_workers=1`, and with similar constraints, it converges to the same optimal sequence.
-Location: `sg_generate.py:_generate_countersubject` called twice with different fixed_voices but same objective
-Fix: Add a diversity constraint: when solving CS2, forbid the exact degree sequence of CS1 (encode as ForbiddenAssignment on the full tuple), or penalise shared sub-sequences.
+None. Analysis only. Diagnostic test created at `tests/sg_solver_susp_test.py`.
