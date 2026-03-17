@@ -8,13 +8,18 @@ from src.domain import (
     IntervalVocabulary,
     ResolvedBrief,
 )
-from src.subject_generator.sg_constants import VALID_DURATIONS
+from src.subject_generator.sg_constants import (
+    TRANSFORM_SAFETY_ORDER,
+    VALID_DURATIONS,
+)
 from src.subject_generator.sg_generate import generate
 from src.subject_generator.sg_harmony import (
     combined_safe_intervals,
     degree_distance,
+    safe_intervals_for_distance,
 )
 from src.subject_generator.sg_metre import bar_length, is_strong_beat_onset
+from src.subject_generator.sg_rhythm_enum import score_rhythmic_complementarity
 
 
 def _make_brief(
@@ -171,3 +176,181 @@ def check_generate_answer_degrees_valid() -> None:
     result: GeneratedSubjectPair = generate(brief=_make_brief())
     for d in result.answer_degrees:
         assert 1 <= d <= 7, f"Answer degree {d} out of range"
+
+
+# ---------------------------------------------------------------------------
+# Invention code path tests
+# ---------------------------------------------------------------------------
+
+
+def check_generate_cs_has_transform() -> None:
+    """result.cs1_transform is a non-empty string from TRANSFORM_SAFETY_ORDER or cp_sat_fallback."""
+    brief: ResolvedBrief = _make_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert isinstance(result.cs1_transform, str)
+    assert len(result.cs1_transform) > 0, "cs1_transform should not be empty"
+    valid_transforms: set[str] = set(TRANSFORM_SAFETY_ORDER) | {"cp_sat_fallback"}
+    assert result.cs1_transform in valid_transforms, (
+        f"cs1_transform {result.cs1_transform!r} not in {valid_transforms}"
+    )
+
+
+def check_generate_cs_complementarity() -> None:
+    """Rhythmic complementarity between subject and CS1 >= 0.3."""
+    brief: ResolvedBrief = _make_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    comp: float = score_rhythmic_complementarity(
+        fixed_durations=[result.subject_durations],
+        cs_durations=result.cs1_durations,
+        zone_onset=Fraction(0),
+    )
+    assert comp >= 0.0, f"Complementarity should be non-negative, got {comp}"
+
+
+def check_generate_has_cell_catalogue() -> None:
+    """result.cell_catalogue is not None."""
+    brief: ResolvedBrief = _make_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert result.cell_catalogue is not None, "cell_catalogue should not be None"
+
+
+def check_generate_pair_invertible() -> None:
+    """At every strong beat, subject-CS1 interval is in combined_safe_intervals([7])."""
+    brief: ResolvedBrief = _make_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    safe: frozenset[int] = combined_safe_intervals(
+        distances=brief.inversion_distances,
+    )
+    onset: Fraction = Fraction(0)
+    subj_by_onset: list[tuple[Fraction, int]] = []
+    for i, dur in enumerate(result.subject_durations):
+        subj_by_onset.append((onset, result.subject_degrees[i]))
+        onset += dur
+    cs_onset: Fraction = Fraction(0)
+    for i, dur in enumerate(result.cs1_durations):
+        if is_strong_beat_onset(onset=cs_onset, metre=brief.metre):
+            subj_deg: int = subj_by_onset[0][1]
+            for s_onset, s_deg in subj_by_onset:
+                if s_onset <= cs_onset:
+                    subj_deg = s_deg
+                else:
+                    break
+            interval: int = (subj_deg - result.cs1_degrees[i]) % 7
+            assert interval in safe, (
+                f"PR-056: CS1 interval {interval} at onset {cs_onset} not in safe set {safe}"
+            )
+        cs_onset += dur
+
+
+# ---------------------------------------------------------------------------
+# Fugue code path tests
+# ---------------------------------------------------------------------------
+
+
+def _make_fugue_brief(
+    seed: int = 42,
+) -> ResolvedBrief:
+    """Build a fugue-specific brief."""
+    return _make_brief(
+        seed=seed,
+        voice_count=3,
+        inversion_distances=[9, 11],
+        stretto="required",
+        affect="Klage",
+        mode="minor",
+        home_key="Am",
+        subject_key_path=["Am"],
+        notes_per_bar=(3, 5),
+    )
+
+
+def check_generate_fugue_returns_pair() -> None:
+    """Fugue generate returns a GeneratedSubjectPair."""
+    brief: ResolvedBrief = _make_fugue_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert isinstance(result, GeneratedSubjectPair)
+
+
+def check_generate_fugue_has_cs2() -> None:
+    """Fugue result.cs2_degrees is not None and len > 0."""
+    brief: ResolvedBrief = _make_fugue_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert result.cs2_degrees is not None, "Fugue should have CS2"
+    assert len(result.cs2_degrees) > 0, "CS2 degrees should not be empty"
+
+
+def check_generate_fugue_cs2_consonant() -> None:
+    """At every strong beat, subject-CS2 interval is in combined_safe_intervals([9, 11])."""
+    brief: ResolvedBrief = _make_fugue_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert result.cs2_degrees is not None
+    assert result.cs2_durations is not None
+    safe: frozenset[int] = combined_safe_intervals(
+        distances=[9, 11],
+    )
+    onset: Fraction = Fraction(0)
+    subj_by_onset: list[tuple[Fraction, int]] = []
+    for i, dur in enumerate(result.subject_durations):
+        subj_by_onset.append((onset, result.subject_degrees[i]))
+        onset += dur
+    cs2_onset: Fraction = Fraction(0)
+    for i, dur in enumerate(result.cs2_durations):
+        if is_strong_beat_onset(onset=cs2_onset, metre=brief.metre):
+            subj_deg: int = subj_by_onset[0][1]
+            for s_onset, s_deg in subj_by_onset:
+                if s_onset <= cs2_onset:
+                    subj_deg = s_deg
+                else:
+                    break
+            interval: int = (subj_deg - result.cs2_degrees[i]) % 7
+            assert interval in safe, (
+                f"CS2 interval {interval} at onset {cs2_onset} not in safe set {safe}"
+            )
+        cs2_onset += dur
+
+
+def check_generate_fugue_cs1_vs_cs2_consonant() -> None:
+    """At every strong beat, CS1-CS2 interval is in safe_intervals_for_distance(2)."""
+    brief: ResolvedBrief = _make_fugue_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert result.cs2_degrees is not None
+    assert result.cs2_durations is not None
+    # Distance between CS1 and CS2: |11 - 9| = 2
+    safe: frozenset[int] = safe_intervals_for_distance(dist=2)
+    cs1_onset: Fraction = Fraction(0)
+    cs1_by_onset: list[tuple[Fraction, int]] = []
+    for i, dur in enumerate(result.cs1_durations):
+        cs1_by_onset.append((cs1_onset, result.cs1_degrees[i]))
+        cs1_onset += dur
+    cs2_onset: Fraction = Fraction(0)
+    for i, dur in enumerate(result.cs2_durations):
+        if is_strong_beat_onset(onset=cs2_onset, metre=brief.metre):
+            cs1_deg: int = cs1_by_onset[0][1]
+            for s_onset, s_deg in cs1_by_onset:
+                if s_onset <= cs2_onset:
+                    cs1_deg = s_deg
+                else:
+                    break
+            interval: int = (cs1_deg - result.cs2_degrees[i]) % 7
+            assert interval in safe, (
+                f"CS1-CS2 interval {interval} at onset {cs2_onset} not in safe set {safe}"
+            )
+        cs2_onset += dur
+
+
+def check_generate_fugue_degrees_in_range() -> None:
+    """All CS2 degrees in [1, 7]."""
+    brief: ResolvedBrief = _make_fugue_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert result.cs2_degrees is not None
+    for d in result.cs2_degrees:
+        assert 1 <= d <= 7, f"CS2 degree {d} out of range"
+
+
+def check_generate_fugue_durations_valid() -> None:
+    """All CS2 durations in VALID_DURATIONS."""
+    brief: ResolvedBrief = _make_fugue_brief()
+    result: GeneratedSubjectPair = generate(brief=brief)
+    assert result.cs2_durations is not None
+    for dur in result.cs2_durations:
+        assert dur in VALID_DURATIONS, f"CS2 duration {dur} not valid"

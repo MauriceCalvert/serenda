@@ -35,6 +35,8 @@ class ObjectiveWeights:
     ascending_bonus: int
     contrary_motion_bonus: int
     oblique_motion_bonus: int
+    suspension_chain_bonus: int = 0
+    harmonic_direction_bonus: int = 0
 
 
 @dataclasses.dataclass(frozen=True)
@@ -57,6 +59,11 @@ class SolverContext:
     ascending_bias: float
     objective_weights: ObjectiveWeights
     time_limit_ms: int
+    allow_suspensions: bool = False
+    suspension_types: frozenset[str] = dataclasses.field(default_factory=frozenset)
+    variable_intervals: frozenset[int] = dataclasses.field(default_factory=frozenset)
+    stretto_offsets: list[Fraction] | None = None
+    prefix_degrees: list[int] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -77,6 +84,11 @@ def solve_pitch_sequence(
     d: list[cp_model.IntVar] = [
         model.new_int_var(lb=1, ub=7, name=f"d_{i}") for i in range(n)
     ]
+
+    # Fix prefix degrees (kopfmotiv positions when CS body is solved together)
+    if ctx.prefix_degrees is not None:
+        for k in range(min(len(ctx.prefix_degrees), n)):
+            model.add(d[k] == ctx.prefix_degrees[k])
 
     # Pre-compute onsets
     onsets: list[Fraction] = []
@@ -126,8 +138,12 @@ def solve_pitch_sequence(
         )
 
     # Step 3: Weak-beat step resolution
+    prefix_len: int = len(ctx.prefix_degrees) if ctx.prefix_degrees is not None else 0
     step_pairs: list[tuple[int, int]] = _build_step_pairs(max_dist=2)
     for k in ctx.weak_indices:
+        # Skip constraints for positions fully within the prefix (already fixed)
+        if k < prefix_len:
+            continue
         if k > 0:
             model.add_allowed_assignments([d[k], d[k - 1]], step_pairs)
         if k < n - 1:
@@ -155,6 +171,9 @@ def solve_pitch_sequence(
         max_dist=ctx.max_leap_diatonic,
     )
     for k in range(n - 1):
+        # Skip leap constraints entirely within the prefix (already fixed)
+        if k < prefix_len and k + 1 < prefix_len:
+            continue
         model.add_allowed_assignments([d[k], d[k + 1]], leap_pairs)
 
     # Step 7: Contour
@@ -300,6 +319,46 @@ def solve_pitch_sequence(
                     )
             prev_fv_deg = fv_d
             prev_strong_idx = k
+
+    # Suspension chain bonus (CS zones only, when allow_suspensions is True)
+    if (
+        ctx.allow_suspensions
+        and ctx.fixed_voices
+        and ctx.zone_tag.startswith("cs_")
+        and ctx.objective_weights.suspension_chain_bonus > 0
+    ):
+        fv_susp: FixedVoice = ctx.fixed_voices[0]
+        suspension_bools: list[cp_model.IntVar] = []
+        for k in ctx.strong_indices:
+            if k == 0 or k >= n - 1:
+                suspension_bools.append(None)
+                continue
+            is_susp: cp_model.IntVar = model.new_bool_var(name=f"susp_{k}")
+            # Preparation: d[k] == d[k-1] (held note)
+            model.add(d[k] == d[k - 1]).only_enforce_if(is_susp)
+            # Resolution: d[k+1] == d[k] - 1 (step down), but wrapped
+            res_pairs: list[tuple[int, int]] = [
+                (a, b) for a in range(1, 8) for b in range(1, 8)
+                if degree_distance(d1=a, d2=b) == -1
+            ]
+            model.add_allowed_assignments(
+                [d[k], d[k + 1]], res_pairs,
+            ).only_enforce_if(is_susp)
+            suspension_bools.append(is_susp)
+        # Chain bonus: consecutive linked suspensions
+        for idx in range(len(suspension_bools) - 1):
+            s1: cp_model.IntVar | None = suspension_bools[idx]
+            s2: cp_model.IntVar | None = suspension_bools[idx + 1]
+            if s1 is None or s2 is None:
+                continue
+            chain: cp_model.IntVar = model.new_bool_var(name=f"chain_{idx}")
+            model.add_bool_and([s1, s2]).only_enforce_if(chain)
+            model.add_bool_or([s1.negated(), s2.negated()]).only_enforce_if(
+                chain.negated()
+            )
+            objective_terms.append(
+                chain * ctx.objective_weights.suspension_chain_bonus
+            )
 
     if objective_terms:
         model.maximize(sum(objective_terms))

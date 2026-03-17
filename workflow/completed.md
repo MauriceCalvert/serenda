@@ -1,5 +1,12 @@
 # Completed
 
+## 2026-03-17 — Pair-Design Integration: sg_transform, sg_cells, pipeline update
+
+Created `sg_transform.py` (TransformResult, apply_transform, apply_compound_transform, check_metric_accent, generate_cs_kopfmotiv_candidates with pitch adjustment), `sg_cells.py` (Cell, CellCatalogue, build_cell_catalogue, count_fragment_yield, score_pair_sequenceability). Updated `sg_solver.py` (ObjectiveWeights: suspension_chain_bonus/harmonic_direction_bonus; SolverContext: allow_suspensions, prefix_degrees; suspension chain BoolVars). Updated `sg_objective.py` (PairQualityScore, score_pair_quality). Updated `sg_generate.py` (_generate_countersubject with transformation-guided kopfmotiv + hybrid body solver + CP-SAT fallback; cell catalogue; pair quality gate). Added `cs1_transform`, `cs2_transform`, `cell_catalogue` to GeneratedSubjectPair. Tests: 10 transform, 5 cells, 3 objective_pair, 10 new generate. Invention produces inverted_augmentation CS; fugue falls back to CP-SAT (compound Jv too restrictive for transform candidates).
+
+Bob: Invention CS kopfmotiv shows audible kinship (inverted augmentation). Body too sparse (augmented km consumes 50% of duration). Fugue CS generic (no transform). No suspensions. CS2 == CS1 in degrees.
+Chaz: Augmentation duration cap needed; compound Jv adjustment threshold too strict; suspension bonus too low vs figure_weight; CS2 needs diversity constraint.
+
 ## 2026-03-16 — T4 (CP-SAT): Solver + Pipeline + Integration
 
 Created `src/subject_generator/sg_solver.py` (CP-SAT model builder with 7 hard constraints + 4 objective terms) and `src/subject_generator/sg_generate.py` (full pipeline: phases 0-5 producing GeneratedSubjectPair). Added `contour` field to ResolvedBrief and brief_resolver. Created `tests/sg_solver_test.py` (9 checks) and `tests/sg_generate_test.py` (8 checks). R014 relaxation: inversion consonance falls back to chord tones when empty.

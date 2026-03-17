@@ -1,4 +1,4 @@
-"""Kopfmotiv scoring and ranking for the subject generator pipeline."""
+"""Kopfmotiv scoring, ranking, and pair quality assessment."""
 
 import dataclasses
 from fractions import Fraction
@@ -12,10 +12,18 @@ from src.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.sg_constants import CHORD_TONES
+from src.subject_generator.sg_constants import (
+    CHORD_TONES,
+    STEP_PREFERENCE_MIN,
+)
+from src.subject_generator.sg_harmony import (
+    combined_safe_intervals,
+    degree_distance,
+)
 from src.subject_generator.sg_metre import (
     bar_length,
     build_onset_list,
+    degree_sounding_at,
     is_strong_beat_onset,
 )
 
@@ -23,6 +31,20 @@ from src.subject_generator.sg_metre import (
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
+
+@dataclasses.dataclass(frozen=True)
+class PairQualityScore:
+    """Multi-viewpoint quality assessment of a subject+CS pair."""
+    solo_melody_subject: float
+    solo_melody_cs: float
+    pair_consonance: float
+    invertibility_clean: bool
+    stretto_clean_offsets: int
+    sequenceable_levels: int
+    fragment_yield: int
+    total: float
+    hard_violations: int
+
 
 CANONICAL_KEYS: tuple[str, ...] = (
     "C", "G", "D", "A", "E", "F", "Bb", "Am", "Em", "Dm", "Cm",
@@ -54,6 +76,105 @@ class KopfmotivCandidate:
 # ---------------------------------------------------------------------------
 # Public API (alphabetical)
 # ---------------------------------------------------------------------------
+
+
+def score_pair_quality(
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    cs_degrees: list[int],
+    cs_durations: list[Fraction],
+    brief: ResolvedBrief,
+    harmonic_slots: list[str],
+    cell_catalogue: object,
+) -> PairQualityScore:
+    """Multi-viewpoint quality assessment (pair_design.md section 4)."""
+    from src.subject_generator.sg_cells import (
+        count_fragment_yield,
+        score_pair_sequenceability,
+    )
+    assert len(subject_degrees) > 0, "Empty subject degrees"
+    assert len(cs_degrees) > 0, "Empty CS degrees"
+    # Solo melodic quality
+    solo_subj: float = _score_solo_melody(degrees=subject_degrees)
+    solo_cs: float = _score_solo_melody(degrees=cs_degrees)
+    # Pair consonance and hard violations
+    safe_set: frozenset[int] = combined_safe_intervals(
+        distances=brief.inversion_distances,
+    )
+    hard_violations: int = 0
+    consonance_score: float = 0.0
+    subj_onsets: list[Fraction] = build_onset_list(durations=subject_durations)
+    cs_onsets: list[Fraction] = build_onset_list(durations=cs_durations)
+    n_strong: int = 0
+    n_consonant: int = 0
+    prev_interval: int | None = None
+    prev_subj_deg: int | None = None
+    prev_cs_deg: int | None = None
+    for i, onset in enumerate(cs_onsets):
+        if not is_strong_beat_onset(onset=onset, metre=brief.metre):
+            continue
+        n_strong += 1
+        subj_deg: int = degree_sounding_at(
+            position=onset,
+            onsets=subj_onsets,
+            degrees=subject_degrees,
+        )
+        interval: int = (subj_deg - cs_degrees[i]) % 7
+        if interval in safe_set:
+            n_consonant += 1
+        else:
+            hard_violations += 1
+        # Parallel fifths/octaves check (requires similar motion)
+        if prev_interval is not None and prev_subj_deg is not None and prev_cs_deg is not None:
+            if interval == prev_interval and interval in (0, 4):
+                subj_dir: int = degree_distance(d1=prev_subj_deg, d2=subj_deg)
+                cs_dir: int = degree_distance(d1=prev_cs_deg, d2=cs_degrees[i])
+                if subj_dir != 0 and cs_dir != 0 and (subj_dir > 0) == (cs_dir > 0):
+                    hard_violations += 1
+        prev_interval = interval
+        prev_subj_deg = subj_deg
+        prev_cs_deg = cs_degrees[i]
+    consonance_score = n_consonant / max(1, n_strong)
+    # Sequenceability
+    seq_levels: int = score_pair_sequenceability(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        cs_degrees=cs_degrees,
+        cs_durations=cs_durations,
+        inversion_distances=brief.inversion_distances,
+    )
+    # Fragment yield
+    frag_yield: int = 0
+    if cell_catalogue is not None:
+        frag_yield = count_fragment_yield(
+            catalogue=cell_catalogue,
+            subject_degrees=subject_degrees,
+            cs_degrees=cs_degrees,
+            subject_durations=subject_durations,
+            cs_durations=cs_durations,
+            harmonic_slots=harmonic_slots,
+            inversion_distances=brief.inversion_distances,
+            mode=brief.mode,
+            metre=brief.metre,
+        )
+    total: float = (
+        solo_subj * 0.15
+        + solo_cs * 0.15
+        + consonance_score * 0.3
+        + (seq_levels / 5.0) * 0.2
+        + min(frag_yield / 10.0, 1.0) * 0.2
+    )
+    return PairQualityScore(
+        solo_melody_subject=solo_subj,
+        solo_melody_cs=solo_cs,
+        pair_consonance=consonance_score,
+        invertibility_clean=(hard_violations == 0),
+        stretto_clean_offsets=0,
+        sequenceable_levels=seq_levels,
+        fragment_yield=frag_yield,
+        total=total,
+        hard_violations=hard_violations,
+    )
 
 
 def compute_fragmentation_score(
@@ -384,3 +505,24 @@ def _derive_genre_type(brief: ResolvedBrief) -> str:
     if brief.stretto in ("required", "expected"):
         return "fugue"
     return "invention"
+
+
+def _score_solo_melody(
+    degrees: list[int],
+) -> float:
+    """Heuristic solo melodic quality score in [0, 1]."""
+    n: int = len(degrees)
+    if n < 2:
+        return 0.0
+    steps: int = 0
+    for i in range(n - 1):
+        dist: int = abs(degree_distance(d1=degrees[i], d2=degrees[i + 1]))
+        if dist <= 1:
+            steps += 1
+    step_ratio: float = steps / (n - 1)
+    # Climax: unique highest degree
+    max_deg: int = max(degrees)
+    climax_count: int = degrees.count(max_deg)
+    climax_score: float = 1.0 if climax_count == 1 else 0.5
+    # Combine
+    return min(1.0, step_ratio * 0.6 + climax_score * 0.4)

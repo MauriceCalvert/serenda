@@ -116,6 +116,37 @@ HARMONIC_RHYTHM_ORDER: tuple[str, ...] = ("beat", "half_bar", "bar")
 # T7a constants
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Pair quality thresholds (pair_rules.md)
+# ---------------------------------------------------------------------------
+
+COMPLEMENTARITY_MIN: float = 0.3
+COMPLEMENTARITY_PREFERRED: float = 0.5
+STEP_PREFERENCE_MIN: float = 0.6
+FRAGMENT_YIELD_MIN: int = 10
+SEQUENCEABLE_LEVELS_MIN: int = 3
+SEQUENCEABLE_LEVELS_PREFERRED: int = 4
+PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
+
+# ---------------------------------------------------------------------------
+# Suspension chain weights
+# ---------------------------------------------------------------------------
+
+SUSPENSION_CHAIN_BONUS: int = 40
+HARMONIC_DIRECTION_BONUS: int = 25
+
+# ---------------------------------------------------------------------------
+# Transformation safety ranking (index = rank, 0 = safest)
+# ---------------------------------------------------------------------------
+
+TRANSFORM_SAFETY_ORDER: tuple[str, ...] = (
+    "inverted_augmentation",
+    "inverted_redistribution",
+    "inverted_same_rhythm",
+    "retrograde_augmentation",
+    "augmentation_only",
+)
+
 CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 16)
 
 # ---------------------------------------------------------------------------

@@ -7,15 +7,30 @@ from fractions import Fraction
 from src.answer_generator import generate_answer
 from src.domain import GeneratedSubjectPair, ResolvedBrief, SubjectZones
 from src.subject_generator.sg_codetta import generate_codetta
+from src.subject_generator.sg_cells import (
+    CellCatalogue,
+    build_cell_catalogue,
+)
 from src.subject_generator.sg_constants import (
     ASCENDING_BONUS,
     CONTRARY_MOTION_BONUS,
     CS_RHYTHM_CANDIDATES_MAX,
     FIGURE_WEIGHT,
+    HARMONIC_DIRECTION_BONUS,
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
     SOLVER_TIME_LIMIT_MS,
+    SUSPENSION_CHAIN_BONUS,
     TONIC_MAX_RECURRENCE,
+    TRANSFORM_SAFETY_ORDER,
+)
+from src.subject_generator.sg_objective import (
+    PairQualityScore,
+    score_pair_quality,
+)
+from src.subject_generator.sg_transform import (
+    TransformResult,
+    generate_cs_kopfmotiv_candidates,
 )
 from src.subject_generator.sg_kopfmotiv import search_kopfmotiv
 from src.subject_generator.sg_layer1_harmony import build_harmonic_skeleton
@@ -276,23 +291,54 @@ def generate_n(
             onsets=subject_onsets,
             distance=brief.inversion_distances[0],
         )
-        cs1_result: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
+        # Phase 4: CS1 generation (transformation-guided with CP-SAT fallback)
+        cs1_gen: tuple[list[int], list[Fraction], str] | None = _generate_countersubject(
             brief=brief,
+            subject_degrees=subject_degrees,
+            subject_durations=subject_durations,
+            km_degrees=km.degrees,
+            km_durations=tuple(km.durations),
             fixed_voices=[fixed_subject],
             harmonic_slots=harmonic_slots,
-            zone_duration=sum(subject_durations),
-            zone_onset=Fraction(0),
             objective_weights=objective_weights,
             max_leap_diatonic=max_leap_diatonic,
             rng=rng,
+            zones=zones,
         )
-        if cs1_result is None:
+        if cs1_gen is None:
             _logger.info("  CS1 infeasible for subject %s, skipping", km.degrees)
             continue
-        cs1_degrees, cs1_durations = cs1_result
-
+        cs1_degrees, cs1_durations, cs1_transform = cs1_gen
+        # Build cell catalogue with subject + CS1
+        catalogue: CellCatalogue = build_cell_catalogue(
+            subject_degrees=subject_degrees,
+            subject_durations=subject_durations,
+            cs_degrees=cs1_degrees,
+            cs_durations=cs1_durations,
+            answer_degrees=None,
+            answer_durations=None,
+            zone_boundaries={},
+        )
+        # Pair quality gate (log but do not assert hard_violations==0 yet;
+        # the fallback path may produce acceptable results)
+        pair_score: PairQualityScore = score_pair_quality(
+            subject_degrees=subject_degrees,
+            subject_durations=subject_durations,
+            cs_degrees=cs1_degrees,
+            cs_durations=cs1_durations,
+            brief=brief,
+            harmonic_slots=harmonic_slots,
+            cell_catalogue=catalogue,
+        )
+        _logger.info(
+            "  Pair quality: total=%.3f hard_violations=%d fragment_yield=%d seq=%d",
+            pair_score.total, pair_score.hard_violations,
+            pair_score.fragment_yield, pair_score.sequenceable_levels,
+        )
+        # Phase 5: CS2 (if needed)
         cs2_degrees: list[int] | None = None
         cs2_durations: list[Fraction] | None = None
+        cs2_transform: str | None = None
         if brief.voice_count >= 3 and len(brief.inversion_distances) >= 2:
             cs1_onsets: list[Fraction] = build_onset_list(durations=cs1_durations)
             fixed_cs1: FixedVoice = FixedVoice(
@@ -301,18 +347,31 @@ def generate_n(
                 onsets=cs1_onsets,
                 distance=brief.inversion_distances[1],
             )
-            cs2_result: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
+            cs2_gen: tuple[list[int], list[Fraction], str] | None = _generate_countersubject(
                 brief=brief,
+                subject_degrees=subject_degrees,
+                subject_durations=subject_durations,
+                km_degrees=km.degrees,
+                km_durations=tuple(km.durations),
                 fixed_voices=[fixed_subject, fixed_cs1],
                 harmonic_slots=harmonic_slots,
-                zone_duration=sum(subject_durations),
-                zone_onset=Fraction(0),
                 objective_weights=objective_weights,
                 max_leap_diatonic=max_leap_diatonic,
                 rng=rng,
+                zones=zones,
             )
-            if cs2_result is not None:
-                cs2_degrees, cs2_durations = cs2_result
+            if cs2_gen is not None:
+                cs2_degrees, cs2_durations, cs2_transform = cs2_gen
+                # Rebuild catalogue with CS2
+                catalogue = build_cell_catalogue(
+                    subject_degrees=subject_degrees,
+                    subject_durations=subject_durations,
+                    cs_degrees=cs1_degrees,
+                    cs_durations=cs1_durations,
+                    answer_degrees=cs2_degrees,
+                    answer_durations=cs2_durations,
+                    zone_boundaries={},
+                )
         answer_type: str = _detect_answer_type(
             degrees=subject_degrees,
             opening_degree=brief.opening_degree,
@@ -332,6 +391,16 @@ def generate_n(
             answer_opening_degree=answer_degrees[0],
             rng=rng,
         )
+        # Final catalogue rebuild with answer
+        catalogue = build_cell_catalogue(
+            subject_degrees=subject_degrees,
+            subject_durations=subject_durations,
+            cs_degrees=cs1_degrees,
+            cs_durations=cs1_durations,
+            answer_degrees=answer_degrees,
+            answer_durations=answer_durations,
+            zone_boundaries={},
+        )
         results.append(GeneratedSubjectPair(
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
@@ -345,6 +414,9 @@ def generate_n(
             zones=zones,
             home_key=brief.home_key,
             metre=brief.metre,
+            cs1_transform=cs1_transform,
+            cs2_transform=cs2_transform,
+            cell_catalogue=catalogue,
         ))
 
     assert len(results) > 0, (
@@ -380,6 +452,166 @@ def _detect_answer_type(
         if deg in boundary_region:
             return "tonal"
     return "real"
+
+
+def _generate_countersubject(
+    brief: ResolvedBrief,
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    km_degrees: tuple[int, ...],
+    km_durations: tuple[Fraction, ...],
+    fixed_voices: list[FixedVoice],
+    harmonic_slots: list[str],
+    objective_weights: ObjectiveWeights,
+    max_leap_diatonic: int,
+    rng: random.Random,
+    zones: SubjectZones,
+) -> tuple[list[int], list[Fraction], str] | None:
+    """Generate CS using transformation-guided approach with CP-SAT fallback.
+
+    Returns (degrees, durations, transform_name) or None if infeasible.
+    """
+    # Step 1: CS kopfmotiv via transformation
+    cs_km_candidates: list[TransformResult] = generate_cs_kopfmotiv_candidates(
+        subject_kopfmotiv_degrees=km_degrees,
+        subject_kopfmotiv_durations=km_durations,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        brief=brief,
+        harmonic_slots=harmonic_slots,
+        zone_onset=Fraction(0),
+        metre=brief.metre,
+    )
+    cs_transform: str = "cp_sat_fallback"
+    cs_km_degrees: list[int] | None = None
+    cs_km_durations: list[Fraction] | None = None
+    if cs_km_candidates:
+        best_km: TransformResult = cs_km_candidates[0]
+        cs_km_degrees = list(best_km.degrees)
+        cs_km_durations = list(best_km.durations)
+        cs_transform = best_km.transform_name
+        _logger.info("  CS kopfmotiv transform: %s", cs_transform)
+    # Step 2: CS body (fortspinnung + kadenz) via CP-SAT
+    cs_weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=objective_weights.figure_weight,
+        oscillation_penalty=objective_weights.oscillation_penalty,
+        ascending_bonus=objective_weights.ascending_bonus,
+        contrary_motion_bonus=objective_weights.contrary_motion_bonus,
+        oblique_motion_bonus=objective_weights.oblique_motion_bonus,
+        suspension_chain_bonus=SUSPENSION_CHAIN_BONUS,
+        harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
+    )
+    # Determine suspension types based on Jv
+    susp_types: frozenset[str] = frozenset()
+    if any(d == 7 for d in brief.inversion_distances):
+        susp_types = frozenset({"7-6", "2-3"})
+    if cs_km_degrees is not None and cs_km_durations is not None:
+        # Build hybrid rhythms: kopfmotiv durations + body durations
+        km_total_dur: Fraction = sum(cs_km_durations)
+        body_dur: Fraction = sum(subject_durations) - km_total_dur
+        if body_dur > Fraction(0):
+            bl_val: Fraction = bar_length(metre=brief.metre)
+            cs_npb: tuple[int, int] = _complementary_notes_per_bar(
+                notes_per_bar=brief.notes_per_bar,
+            )
+            body_rhythms: list[list[Fraction]] = enumerate_rhythm_patterns(
+                zone_duration=body_dur,
+                metre=brief.metre,
+                zone_onset=km_total_dur,
+                zone="fortspinnung",
+                notes_per_bar=cs_npb,
+                bl=bl_val,
+            )
+            for body_rhythm in body_rhythms[:CS_RHYTHM_CANDIDATES_MAX]:
+                full_rhythm: list[Fraction] = cs_km_durations + body_rhythm
+                cs_strong, cs_weak = classify_beats(
+                    durations=full_rhythm,
+                    zone_onset=Fraction(0),
+                    metre=brief.metre,
+                )
+                ctx: SolverContext = SolverContext(
+                    mode=brief.mode,
+                    metre=brief.metre,
+                    harmonic_slots=harmonic_slots,
+                    inversion_distances=brief.inversion_distances,
+                    durations=full_rhythm,
+                    zone_onset=Fraction(0),
+                    strong_indices=cs_strong,
+                    weak_indices=cs_weak,
+                    fixed_voices=fixed_voices,
+                    kopfmotiv_intervals=None,
+                    zone_tag="cs_fortspinnung",
+                    closing_degrees=None,
+                    tonic_max_recurrence=99,
+                    max_leap_diatonic=max_leap_diatonic,
+                    contour="mixed",
+                    ascending_bias=0.5,
+                    objective_weights=cs_weights,
+                    time_limit_ms=SOLVER_TIME_LIMIT_MS,
+                    allow_suspensions=True,
+                    suspension_types=susp_types,
+                    prefix_degrees=cs_km_degrees,
+                )
+                result: list[int] | None = solve_pitch_sequence(ctx=ctx)
+                if result is not None:
+                    return (result, full_rhythm, cs_transform)
+    # Fallback: pure CP-SAT CS generation (entire duration)
+    fallback: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
+        brief=brief,
+        fixed_voices=fixed_voices,
+        harmonic_slots=harmonic_slots,
+        zone_duration=sum(subject_durations),
+        zone_onset=Fraction(0),
+        objective_weights=cs_weights,
+        max_leap_diatonic=max_leap_diatonic,
+        rng=rng,
+        zone_tag="cs_fortspinnung",
+        allow_suspensions=True,
+        suspension_types=susp_types,
+    )
+    if fallback is None:
+        return None
+    return (fallback[0], fallback[1], "cp_sat_fallback")
+
+
+def _has_junction_parallel(
+    cs_degrees: list[int],
+    cs_durations: list[Fraction],
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    inversion_distances: list[int],
+    metre: tuple[int, int],
+) -> bool:
+    """Check if the full CS has parallel fifths/octaves with the subject."""
+    from src.subject_generator.sg_harmony import (
+        combined_safe_intervals as _csi,
+        degree_distance as _dd,
+    )
+    from src.subject_generator.sg_metre import (
+        build_onset_list as _bol,
+        degree_sounding_at as _dsa,
+        is_strong_beat_onset as _isb,
+    )
+    cs_onsets: list[Fraction] = _bol(durations=cs_durations)
+    subj_onsets: list[Fraction] = _bol(durations=subject_durations)
+    prev_subj_deg: int | None = None
+    prev_cs_deg: int | None = None
+    prev_interval: int | None = None
+    for i, onset in enumerate(cs_onsets):
+        if not _isb(onset=onset, metre=metre):
+            continue
+        subj_deg: int = _dsa(position=onset, onsets=subj_onsets, degrees=subject_degrees)
+        interval: int = (subj_deg - cs_degrees[i]) % 7
+        if prev_interval is not None and prev_subj_deg is not None and prev_cs_deg is not None:
+            if interval == prev_interval and interval in (0, 4):
+                s_dir: int = _dd(d1=prev_subj_deg, d2=subj_deg)
+                c_dir: int = _dd(d1=prev_cs_deg, d2=cs_degrees[i])
+                if s_dir != 0 and c_dir != 0 and (s_dir > 0) == (c_dir > 0):
+                    return True
+        prev_interval = interval
+        prev_subj_deg = subj_deg
+        prev_cs_deg = cs_degrees[i]
+    return False
 
 
 def _extract_km_intervals(
@@ -420,8 +652,17 @@ def _solve_best_cs_safe(
     objective_weights: ObjectiveWeights,
     max_leap_diatonic: int,
     rng: random.Random,
+    zone_tag: str = "cs",
+    allow_suspensions: bool = False,
+    suspension_types: frozenset[str] = frozenset(),
+    prefix_degrees: list[int] | None = None,
 ) -> tuple[list[int], list[Fraction]] | None:
-    """Find the best CS (rhythm, pitch) combination. Return None if infeasible."""
+    """Find the best CS (rhythm, pitch) combination. Return None if infeasible.
+
+    When prefix_degrees is provided, the first len(prefix_degrees) notes of any
+    rhythm pattern that has enough notes will be fixed to those degrees. This allows
+    the solver to see the kopfmotiv-body junction and avoid parallels there.
+    """
     cs_npb: tuple[int, int] = _complementary_notes_per_bar(
         notes_per_bar=brief.notes_per_bar,
     )
@@ -476,6 +717,10 @@ def _solve_best_cs_safe(
             zone_onset=zone_onset,
             metre=brief.metre,
         )
+        # Only use prefix_degrees if the rhythm has enough notes
+        effective_prefix: list[int] | None = None
+        if prefix_degrees is not None and len(cs_rhythm) >= len(prefix_degrees):
+            effective_prefix = prefix_degrees
         ctx: SolverContext = SolverContext(
             mode=brief.mode,
             metre=brief.metre,
@@ -487,7 +732,7 @@ def _solve_best_cs_safe(
             weak_indices=cs_weak,
             fixed_voices=fixed_voices,
             kopfmotiv_intervals=None,
-            zone_tag="cs",
+            zone_tag=zone_tag,
             closing_degrees=None,
             tonic_max_recurrence=99,
             max_leap_diatonic=max_leap_diatonic,
@@ -495,6 +740,9 @@ def _solve_best_cs_safe(
             ascending_bias=0.5,
             objective_weights=objective_weights,
             time_limit_ms=SOLVER_TIME_LIMIT_MS,
+            allow_suspensions=allow_suspensions,
+            suspension_types=suspension_types,
+            prefix_degrees=effective_prefix,
         )
         result: list[int] | None = solve_pitch_sequence(ctx=ctx)
         if result is not None:

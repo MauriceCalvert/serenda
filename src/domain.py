@@ -164,6 +164,9 @@ class GeneratedSubjectPair:
     zones:             SubjectZones
     home_key:          str                    # key string, e.g. "C", "Am"
     metre:             tuple[int, int]        # (numerator, denominator)
+    cs1_transform:     str = ""               # name of transformation used for CS1
+    cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
+    cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
 
 
 @dataclass(frozen=True)
@@ -199,14 +202,19 @@ class ResolvedBrief:
 
 @dataclass(frozen=True)
 class SubjectScore:
-    stretto_viability:    float  # [0, 1]; 1 = passes all stretto checks
-    inversion_consonance: float  # [0, 1]; fraction of strong beats consonant at all distances
-    tonal_answer_compat:  float  # [0, 1]; 1 = stretto also passes against tonal answer
-    cell_independence:    float  # [0, 1]; 0 = cells identical, 1 = fully independent
-    melodic_quality:      float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
-    cell_sequenceability: float  # [0, 1]; weighted by sequenceability_weight from affect
-    overall:              float  # weighted sum using per-genre priority table
-    genre_type:           str    # "fugue" | "invention"
+    stretto_viability:          float  # [0, 1]; 1 = passes all stretto checks
+    inversion_consonance:       float  # [0, 1]; fraction of strong beats consonant at all distances
+    tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
+    cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
+    melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
+    cell_sequenceability:       float  # [0, 1]; weighted by sequenceability_weight from affect
+    overall:                    float  # weighted sum using per-genre priority table
+    genre_type:                 str    # "fugue" | "invention"
+    cs_rhythmic_complementarity: float = 0.0  # fraction of CS onsets between subject onsets
+    cs_melodic_quality:          float = 0.0  # solo melodic quality of CS voice
+    pair_sequenceability:        float = 0.0  # clean transposition levels for full pair
+    fragment_yield:              float = 0.0  # validated two-voice fragment count
+    cs_stretto_compatibility:    float = 0.0  # CS vs incoming subject at stretto offsets
 
 
 @dataclass(frozen=True)
