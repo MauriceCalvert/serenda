@@ -14,6 +14,7 @@ from src.subject_generator.sg_cells import (
 from src.subject_generator.sg_constants import (
     ASCENDING_BONUS,
     CONTRARY_MOTION_BONUS,
+    CS_MIN_NOTE_DURATION,
     CS_RHYTHM_CANDIDATES_MAX,
     FIGURE_WEIGHT,
     HARMONIC_DIRECTION_BONUS,
@@ -855,6 +856,7 @@ def _generate_cs_zone_by_zone(
             suspension_types=frozenset(),
             variable_intervals=var_intervals,
             stretto_offsets=stretto_offs,
+            closing_degrees=cs_closing,
         )
         if kad_solve is None:
             _logger.info("  CS kadenz: infeasible")
@@ -931,6 +933,7 @@ def _solve_best_cs_safe(
     prefix_degrees: list[int] | None = None,
     variable_intervals: frozenset[int] = frozenset(),
     stretto_offsets: list[Fraction] | None = None,
+    closing_degrees: frozenset[int] | None = None,
 ) -> tuple[list[int], list[Fraction]] | None:
     """Find the best CS (rhythm, pitch) combination. Return None if infeasible.
 
@@ -949,22 +952,8 @@ def _solve_best_cs_safe(
         zone="fortspinnung",
         notes_per_bar=cs_npb,
         bl=bl,
+        min_duration=CS_MIN_NOTE_DURATION,
     )
-    # Also include patterns at the subject's own density for variety.
-    seen: set[tuple[Fraction, ...]] = {tuple(p) for p in cs_rhythms}
-    extra: list[list[Fraction]] = enumerate_rhythm_patterns(
-        zone_duration=zone_duration,
-        metre=brief.metre,
-        zone_onset=zone_onset,
-        zone="fortspinnung",
-        notes_per_bar=brief.notes_per_bar,
-        bl=bl,
-    )
-    for p in extra:
-        key: tuple[Fraction, ...] = tuple(p)
-        if key not in seen:
-            seen.add(key)
-            cs_rhythms.append(p)
     if not cs_rhythms:
         return None
     # Pre-filter by rhythmic complementarity.
@@ -1008,7 +997,7 @@ def _solve_best_cs_safe(
             fixed_voices=fixed_voices,
             kopfmotiv_intervals=None,
             zone_tag=zone_tag,
-            closing_degrees=None,
+            closing_degrees=closing_degrees,
             tonic_max_recurrence=99,
             max_leap_diatonic=max_leap_diatonic,
             contour="mixed",

@@ -4,6 +4,7 @@ import dataclasses
 from fractions import Fraction
 
 from src.subject_generator.sg_constants import (
+    CS_MIN_NOTE_DURATION,
     PITCH_ADJUSTMENT_MAX_FRACTION,
     TRANSFORM_SAFETY_ORDER,
     VALID_DURATIONS,
@@ -199,6 +200,8 @@ def generate_cs_kopfmotiv_candidates(
         )
         if result is None:
             continue
+        if any(d < CS_MIN_NOTE_DURATION for d in result.durations):
+            continue
         if strategy_name == "inverted_redistribution":
             result = _redistribute_rhythm(
                 result=result,
@@ -225,7 +228,7 @@ def generate_cs_kopfmotiv_candidates(
         candidates.append(TransformResult(
             degrees=adjusted.degrees,
             durations=adjusted.durations,
-            transform_name=strategy_name,
+            transform_name=adjusted.transform_name,
             source="subject_kopfmotiv",
         ))
     return candidates
