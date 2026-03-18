@@ -13,7 +13,9 @@ constraint solver, not by random sampling.
 | `sg_kopfmotiv.py` | Exhaustive Kopfmotiv search |
 | `sg_rhythm_enum.py` | Rhythm pattern enumeration |
 | `sg_solver.py` | Generic CP-SAT model builder for pitch sequences |
-| `sg_objective.py` | Objective function components |
+| `sg_objective.py` | Objective function components and pair quality assessment |
+| `sg_transform.py` | Transformation catalogue (inversion, augmentation, etc.) |
+| `sg_cells.py` | Cell catalogue: extraction, chains, pitch adjustment, CS assembly |
 
 **Retained files (unchanged):**
 
@@ -75,18 +77,31 @@ OBLIQUE_MOTION_BONUS:   int = 20       # bonus per strong-beat oblique move
 # CS rhythm pre-filtering
 CS_RHYTHM_CANDIDATES_MAX: int = 50     # max rhythms passed to solver per CS voice
 
-# Duration step-up tables (rhythm enumeration, zone-specific patterns)
-LONGER_DURATION: dict[Fraction, Fraction] = {
-    Fraction(1, 16): Fraction(1, 8),   # semiquaver -> quaver
-    Fraction(1, 8):  Fraction(1, 4),   # quaver -> crotchet
-    Fraction(1, 4):  Fraction(1, 2),   # crotchet -> minim
-    Fraction(1, 2):  Fraction(1, 1),   # minim -> semibreve
-}
-LONGER_2: dict[Fraction, Fraction] = {
-    Fraction(1, 16): Fraction(1, 4),   # semiquaver -> crotchet
-    Fraction(1, 8):  Fraction(1, 2),   # quaver -> minim
-    Fraction(1, 4):  Fraction(1, 1),   # crotchet -> semibreve
-}
+# Pair quality thresholds (from pair_rules.md)
+COMPLEMENTARITY_MIN: float = 0.3       # PR-026: below this = rhythmic lock-step
+COMPLEMENTARITY_PREFERRED: float = 0.5 # PR-028: target for independent voices
+STEP_PREFERENCE_MIN: float = 0.6       # PR-005: min fraction of stepwise motion
+FRAGMENT_YIELD_MIN: int = 10           # PR-055: min validated two-voice fragments
+SEQUENCEABLE_LEVELS_MIN: int = 3       # PR-047: min diatonic transposition levels
+SEQUENCEABLE_LEVELS_PREFERRED: int = 4 # PR-048: preferred transposition levels
+PITCH_ADJUSTMENT_MAX_FRACTION: float = 1/3  # PR-038: max fraction of notes nudged
+
+# Suspension chain weights
+SUSPENSION_CHAIN_BONUS: int = 40       # bonus per linked suspension cycle in CS
+HARMONIC_DIRECTION_BONUS: int = 25     # bonus for CS harmonic trajectory
+
+# Transformation safety ranking (index = rank, 0 = safest)
+TRANSFORM_SAFETY_ORDER: list[str] = [
+    "inverted_augmentation",
+    "inverted_redistribution",
+    "inverted_same_rhythm",
+    "retrograde_augmentation",
+    "augmentation_only",
+    # "transposition_same_rhythm" is FORBIDDEN (PR-025)
+]
+
+# Maximum single-note duration in a subject (prevents degenerate partitions)
+SUBJECT_MAX_DURATION: Fraction = Fraction(1, 2)
 ```
 
 All weights are configurable constants, not embedded in solver code (A001).
@@ -133,48 +148,36 @@ solution, naming the unsatisfied constraint.
 ```python
 def enumerate_rhythm_patterns(
     zone_duration: Fraction,
-    archetype: str,
-    density: str,
     metre: tuple[int, int],
-    zone_onset: Fraction = Fraction(0),
-    zone: str = "fortspinnung",
+    zone_onset: Fraction,
+    zone: str,
+    notes_per_bar: tuple[int, int],
+    bl: Fraction,
 ) -> list[list[Fraction]]:
 ```
 
-Returns all valid duration sequences for a single zone. The `zone`
-parameter selects zone-specific rhythm rules.
+Returns all valid duration sequences for a single zone via duration
+partitioning. The `zone` parameter selects zone-specific ordering rules.
 
-**Zone `"kopfmotiv"`:** Ignore `archetype`. Generate two patterns:
+**Algorithm:** Derive per-zone note counts from `notes_per_bar` and the
+ratio of `zone_duration` to `bl`. For each note count in the range
+`[zone_n_min, zone_n_max]`, enumerate all multisets of valid durations
+(from `VALID_DURATIONS`, capped at `SUBJECT_MAX_DURATION`) that sum
+exactly to `zone_duration`. Apply zone-specific orderings to each
+multiset. Deduplicate by pattern tuple.
 
-1. Long-opening pattern: first note = `LONGER_DURATION[base]`, rest =
-   `base`. If `LONGER_DURATION[base]` alone exceeds `zone_duration`,
-   fall back to uniform.
-2. Uniform pattern: all notes at `base` (existing `_enumerate_running`).
+**Zone `"kopfmotiv"`:** For each multiset, emit up to two orderings:
+1. Long-opening: longest note first, remainder sorted ascending.
+2. Uniform: all equal durations (only when the multiset is uniform).
 
-`LONGER_DURATION` maps each base to one step longer:
-`{1/16: 1/8, 1/8: 1/4, 1/4: 1/2, 1/2: 1/1}`.
+**Zone `"kadenz"`:** For each multiset, emit one ordering: sorted
+ascending (durations increase toward the end — cadential broadening).
 
-**Zone `"kadenz"`:** Ignore `archetype`. Generate cadential broadening:
-body notes at `base`, penultimate = `LONGER_DURATION[base]`, final =
-`LONGER_2[base]` (two steps longer: `{1/16: 1/4, 1/8: 1/2, 1/4: 1/1}`).
-If two-step value is not in VALID_DURATIONS or exceeds remaining
-duration, use one-step for both penultimate and final. If the zone is
-too short for any broadening (< 3 notes), fall back to uniform.
-
-**Zone `"fortspinnung"` (default):** Apply archetype-driven rules:
-
-- `"running"`: uniform pattern of equal `base` values (as before), PLUS
-  pillar variants. A pillar replaces one `base` note on a strong beat
-  with `LONGER_DURATION[base]`, absorbing the following `base` note. One
-  pillar variant per internal strong beat. For multi-bar zones, also
-  generate two-pillar variants (one per bar, each on the first strong
-  beat of its bar). Return uniform + all valid pillar variants.
-
-- `"dotted"`: unchanged (long-short pairs).
-
-- `"suspensive"`: unchanged (barline-crossing ties).
-
-- `"mixed"`: unchanged (bar-wise running/suspensive alternation).
+**Zone `"fortspinnung"` (default):** For each multiset, emit up to
+three orderings:
+1. Descending: longest durations first (pillars on early strong beats).
+2. Ascending: shortest first (if different from descending).
+3. Uniform: all equal (if the multiset is uniform and differs from above).
 
 **Constraints on all patterns (unchanged):**
 
@@ -293,14 +296,15 @@ class SolverContext:
     mode: str                              # "major" or "minor"
     metre: tuple[int, int]
     harmonic_slots: list[str]              # one chord per harmonic-rhythm slot
-    inversion_distances: list[int]         # e.g. [7] or [9, 11]
+    inversion_distances: list[int]         # e.g. [7] or [9, 11]; Jv = -d for each d
     durations: list[Fraction]              # rhythm pattern for this voice
     zone_onset: Fraction                   # onset of first note in the piece
     strong_indices: list[int]              # indices of strong-beat notes
     weak_indices: list[int]               # indices of weak-beat notes
     fixed_voices: list[FixedVoice]         # all prior voices (empty for subject)
     kopfmotiv_intervals: tuple[int, ...] | None  # for figure-placement objective
-    zone_tag: str                          # "fortspinnung", "kadenz", "cs"
+    zone_tag: str                          # "fortspinnung", "kadenz", "cs_kopfmotiv",
+                                           # "cs_fortspinnung", "cs_kadenz"
     closing_degrees: frozenset[int] | None # required final degree (Kadenz only)
     tonic_max_recurrence: int              # TONIC_MAX_RECURRENCE
     max_leap_diatonic: int                 # from interval_vocabulary
@@ -308,6 +312,11 @@ class SolverContext:
     ascending_bias: float                  # from interval_vocabulary
     objective_weights: ObjectiveWeights    # configurable weight bundle
     time_limit_ms: int                     # solver time limit
+    # Pair-design extensions
+    allow_suspensions: bool                # True for CS fortspinnung/kadenz zones
+    suspension_types: frozenset[str]       # e.g. {"7-6", "2-3"} at Jv=-7 (PR-032)
+    variable_intervals: frozenset[int]     # intervals requiring dissonant treatment (PR-022)
+    stretto_offsets: list[Fraction] | None # offsets to check CS vs incoming subject (PR-043)
 ```
 
 ### `FixedVoice`
@@ -332,6 +341,8 @@ class ObjectiveWeights:
     ascending_bonus: int
     contrary_motion_bonus: int
     oblique_motion_bonus: int
+    suspension_chain_bonus: int     # bonus per linked suspension cycle (CS zones)
+    harmonic_direction_bonus: int   # bonus for CS harmonic trajectory (PR-050)
 ```
 
 ### `solve_pitch_sequence`
@@ -389,11 +400,38 @@ if INFEASIBLE.
    `ctx.fixed_voices`, at each strong-beat index `k`:
    - Compute the fixed voice's degree sounding at the onset of d[k].
    - The interval (fixed_degree - d[k]) % 7 must be in the safe set
-     for that voice's distance. Encoded as AllowedAssignments on d[k].
+     for that voice's Jv value. Variable intervals (ctx.variable_intervals)
+     are excluded from the safe set at strong beats unless the note is a
+     properly prepared suspension (PR-022). Encoded as AllowedAssignments
+     on d[k].
    - No parallel perfect intervals: for consecutive common-offset
      positions (k, k+1), the pair (interval[k], interval[k+1]) must
      not be (0,0), (4,4), or (7,7) mod 7. Encoded as ForbiddenAssignments
      on (d[k], d[k+1]) given the fixed voice's degrees.
+
+   **Suspension chain support** (when ctx.allow_suspensions is True):
+   For each strong-beat index `k` in the CS:
+   - BoolVar `is_suspension[k]`: True when d[k] is a suspension.
+   - When `is_suspension[k]` is True:
+     - Preparation: d[k-1] (preceding weak beat) must be consonant with
+       the fixed voice (PR-030).
+     - Dissonance: d[k] held from d[k-1] (same pitch, tied across
+       barline). Encoded as `d[k] == d[k-1]`.
+     - Resolution: d[k+1] must be `d[k] - 1` (down by step, PR-031).
+     - Suspension type: the interval at d[k] must match one of
+       ctx.suspension_types (e.g. 7 for 7-6, 2 for 2-3). At Jv = -7,
+       only {"7-6", "2-3"} are permitted (PR-032).
+   - Constraints enforced via OnlyEnforceIf(is_suspension[k]).
+   - When `is_suspension[k]` is False, standard consonance applies.
+
+   **Stretto compatibility check** (when ctx.stretto_offsets is not None):
+   For each stretto offset in ctx.stretto_offsets:
+   - Compute which CS notes overlap with the incoming subject entry at
+     that offset.
+   - At each overlap point, the interval between CS and incoming subject
+     must not produce parallel fifths or octaves (PR-043).
+   - Encoded as ForbiddenAssignments on the relevant (CS_degree, subject_degree)
+     pairs at consecutive overlap positions.
 
 4. **Objective terms.**
 
@@ -424,6 +462,19 @@ if INFEASIBLE.
    Oblique motion (CS only):
    - For each strong beat where one voice sustains and the other moves:
      BoolVar `oblique_k`. Objective: `+= oblique_k * oblique_motion_bonus`.
+
+   Suspension chain (CS only, when allow_suspensions is True):
+   - For each consecutive pair of is_suspension[k] and is_suspension[k+2]
+     (linked suspensions where resolution becomes preparation):
+     BoolVar `chain_k = is_suspension[k] AND is_suspension[k+2]`.
+     Objective: `+= chain_k * suspension_chain_bonus`.
+
+   Harmonic direction (CS only):
+   - Track whether the CS degree sequence traces a directed path (not
+     aimless wandering). For each strong beat, compute whether the CS is
+     making progress toward its harmonic goal. Bonus when the CS moves
+     toward a target degree that complements the subject's trajectory
+     (PR-050). Objective: `+= direction_k * harmonic_direction_bonus`.
 
 5. **Solve.** `solver.parameters.max_time_in_seconds = time_limit_ms / 1000`.
    `solver.parameters.num_workers = 0` (auto-detect cores).
@@ -474,6 +525,278 @@ Sorts candidates by the per-genre priority table (section 18).
 Fugue genres: stretto viability first. Invention genres: sequenceability
 first.
 
+### `score_pair_quality`
+
+```python
+def score_pair_quality(
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    cs_degrees: list[int],
+    cs_durations: list[Fraction],
+    brief: ResolvedBrief,
+    harmonic_slots: list[str],
+    cell_catalogue: CellCatalogue,
+) -> PairQualityScore:
+```
+
+Multi-viewpoint quality assessment (pair_design.md §4). Returns a composite
+score with component breakdowns:
+
+1. **Solo melodic quality** (each voice): step preference ratio, leap
+   recovery count, climax uniqueness, range check, repeated-note count,
+   forbidden interval check, rhythmic variety (PR-001 through PR-009).
+2. **Voice-pair consonance**: strong-beat consonance check, parallel
+   fifths/octaves count, hidden fifths/octaves count, cross-relation
+   count, voice crossing count, minimum separation check (PR-010 through
+   PR-019).
+3. **Global pair quality**: invertibility check at all required Jv values,
+   stretto compatibility at all required offsets (CS vs incoming subject),
+   sequenceability level count (full pair, not just kopfmotiv),
+   fragment yield from cell catalogue (PR-043 through PR-058).
+
+### `PairQualityScore`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class PairQualityScore:
+    solo_melody_subject: float
+    solo_melody_cs: float
+    pair_consonance: float
+    invertibility_clean: bool
+    stretto_clean_offsets: int
+    sequenceable_levels: int
+    fragment_yield: int
+    total: float
+    hard_violations: int      # count of PR hard-rule violations; must be 0 to pass
+```
+
+---
+
+## sg_transform.py
+
+### `TransformResult`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class TransformResult:
+    """Result of applying a transformation to a degree/duration sequence."""
+    degrees: tuple[int, ...]
+    durations: tuple[Fraction, ...]
+    transform_name: str           # e.g. "inversion", "inverted_augmentation"
+    source: str                   # e.g. "subject_kopfmotiv", "answer"
+```
+
+### `apply_transform`
+
+```python
+def apply_transform(
+    degrees: tuple[int, ...],
+    durations: tuple[Fraction, ...],
+    transform: str,
+    pivot_degree: int = 1,
+) -> TransformResult:
+```
+
+Applies a named transformation. `pivot_degree` is the axis for inversion
+(default: tonic). Supported transforms: `"inversion"`, `"augmentation"`,
+`"diminution"`, `"retrograde"`, `"retrograde_inversion"`.
+
+**Inversion**: each interval is negated around the pivot. Degree d becomes
+`pivot_degree - (d - pivot_degree)`, wrapped to 1-7.
+
+**Augmentation**: each duration is doubled. If any doubled duration is not
+in VALID_DURATIONS, returns None.
+
+**Diminution**: each duration is halved. If any halved duration is not in
+VALID_DURATIONS, returns None.
+
+**Retrograde**: time order reversed for both degrees and durations.
+
+**Retrograde-inversion**: inversion then retrograde.
+
+### `apply_compound_transform`
+
+```python
+def apply_compound_transform(
+    degrees: tuple[int, ...],
+    durations: tuple[Fraction, ...],
+    transforms: list[str],
+    pivot_degree: int = 1,
+) -> TransformResult | None:
+```
+
+Applies a sequence of transformations in order. Returns None if any
+intermediate step produces an invalid duration.
+
+### `check_metric_accent`
+
+```python
+def check_metric_accent(
+    durations: tuple[Fraction, ...],
+    zone_onset: Fraction,
+    metre: tuple[int, int],
+) -> bool:
+```
+
+Returns True if the longest note(s) fall on strong beats (PR-027).
+Used to validate retrograde and diminution transforms.
+
+### `generate_cs_kopfmotiv_candidates`
+
+```python
+def generate_cs_kopfmotiv_candidates(
+    subject_kopfmotiv_degrees: tuple[int, ...],
+    subject_kopfmotiv_durations: tuple[Fraction, ...],
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    brief: ResolvedBrief,
+    harmonic_slots: list[str],
+    zone_onset: Fraction,
+    metre: tuple[int, int],
+) -> list[TransformResult]:
+```
+
+Generates CS kopfmotiv candidates by applying transformations from the
+safety ranking (TRANSFORM_SAFETY_ORDER) to the subject's kopfmotiv.
+For each transform:
+1. Apply the transform.
+2. Check metric accent preservation.
+3. Check strong-beat consonance at all required Jv values.
+4. If 1-2 pitches clash, attempt pitch adjustment (max 1 step, contour
+   preserved, max 1/3 of notes adjusted).
+5. If valid, add to candidates list.
+
+Returns candidates in safety-ranking order (safest first).
+
+---
+
+## sg_cells.py
+
+### `Cell`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class Cell:
+    """A contiguous sub-sequence extracted from a voice."""
+    degrees: tuple[int, ...]
+    durations: tuple[Fraction, ...]
+    source: str                    # "subject", "cs", "answer"
+    source_zone: str               # "kopfmotiv", "fortspinnung", "kadenz", "full"
+    transform: str                 # "original", "inversion", "augmentation", etc.
+    original_voice: int            # voice index of the source (for voice exchange)
+```
+
+### `CellCatalogue`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class CellCatalogue:
+    """The shared cell catalogue built from a subject pair."""
+    cells: tuple[Cell, ...]
+    chains: tuple[CellChain, ...]  # pre-built valid chains
+```
+
+### `CellChain`
+
+```python
+@dataclasses.dataclass(frozen=True)
+class CellChain:
+    """A concatenation of cells filling a zone."""
+    cells: tuple[Cell, ...]
+    total_duration: Fraction
+    boundary_smoothness: float     # score from PR-039
+    source_diversity: int          # count of distinct sources (PR-041)
+```
+
+### `build_cell_catalogue`
+
+```python
+def build_cell_catalogue(
+    subject_degrees: tuple[int, ...],
+    subject_durations: tuple[Fraction, ...],
+    cs_degrees: tuple[int, ...] | None,
+    cs_durations: tuple[Fraction, ...] | None,
+    answer_degrees: tuple[int, ...] | None,
+    answer_durations: tuple[Fraction, ...] | None,
+    zone_boundaries: dict[str, tuple[int, int]],
+) -> CellCatalogue:
+```
+
+Extracts all cells from all sources and their transformations. For each
+source (subject, CS if available, answer if available):
+1. Extract every contiguous sub-sequence of 2+ notes.
+2. For each, generate all 5 transformations via `sg_transform.apply_transform`.
+3. Deduplicate by (degree pattern, duration pattern).
+4. Build chains for each zone duration.
+5. Score chain boundary smoothness (PR-039) and source diversity (PR-041).
+
+The catalogue is built incrementally: after subject generation (Phase 3),
+build with subject only. After CS generation (Phase 4), rebuild with
+subject + CS + answer. The CS generation uses the subject-only catalogue;
+the episode generator later uses the full catalogue.
+
+### `find_cells_for_zone`
+
+```python
+def find_cells_for_zone(
+    catalogue: CellCatalogue,
+    zone_duration: Fraction,
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    zone_onset: Fraction,
+    harmonic_slots: list[str],
+    inversion_distances: list[int],
+    mode: str,
+    metre: tuple[int, int],
+) -> list[tuple[Cell | CellChain, float]]:
+```
+
+Returns (cell_or_chain, quality_score) pairs for all catalogue entries
+that span the given zone duration and pass consonance checks against
+the subject at the zone alignment. Pitch adjustment (§18.4) is applied
+where needed. Entries requiring adjustment of > 1/3 of notes are
+rejected (PR-038).
+
+### `adjust_cell_pitches`
+
+```python
+def adjust_cell_pitches(
+    cell_degrees: tuple[int, ...],
+    subject_degrees: list[int],
+    zone_onset: Fraction,
+    cell_durations: tuple[Fraction, ...],
+    harmonic_slots: list[str],
+    inversion_distances: list[int],
+    mode: str,
+    metre: tuple[int, int],
+) -> tuple[int, ...] | None:
+```
+
+CP-SAT micro-problem: fix consonant degrees, let dissonant ones vary by
++/-1 with contour preservation. Returns adjusted degrees or None if
+infeasible or > 1/3 of notes need adjustment.
+
+### `count_fragment_yield`
+
+```python
+def count_fragment_yield(
+    catalogue: CellCatalogue,
+    subject_degrees: list[int],
+    cs_degrees: list[int],
+    subject_durations: list[Fraction],
+    cs_durations: list[Fraction],
+    harmonic_slots: list[str],
+    inversion_distances: list[int],
+    mode: str,
+    metre: tuple[int, int],
+) -> int:
+```
+
+Counts the number of validated two-voice fragment pairs from the
+catalogue. A fragment pair is validated if both cells pass consonance
+checks when one is in each voice at a given alignment. Returns the
+count (must be >= FRAGMENT_YIELD_MIN = 10 for PR-055).
+
 ---
 
 ## sg_generate.py (pipeline)
@@ -513,57 +836,129 @@ def generate(brief: ResolvedBrief) -> GeneratedSubjectPair:
     subject_degrees = list(best.kopfmotiv.degrees) + best.continuation_degrees
     subject_durations = ... # from the winning rhythm combination
 
-    # Phase 4: CS1
-    cs1_rhythms = enumerate_cs_rhythm_patterns(...)
-    cs1_result = solve_best_cs(
-        fixed_voices=[FixedVoice(subject)],
-        rhythm_candidates=cs1_rhythms,
-        ...
+    # Build initial cell catalogue (subject only)
+    zone_boundaries = compute_zone_boundaries(...)
+    catalogue = build_cell_catalogue(
+        subject_degrees=tuple(subject_degrees),
+        subject_durations=tuple(subject_durations),
+        cs_degrees=None,
+        cs_durations=None,
+        answer_degrees=None,
+        answer_durations=None,
+        zone_boundaries=zone_boundaries,
     )
+
+    # Phase 4: CS1 (transformation-guided)
+    cs1_degrees, cs1_durations = generate_countersubject(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        brief=brief,
+        harmonic_slots=harmonic_slots,
+        catalogue=catalogue,
+        fixed_voices=[],
+        zone_boundaries=zone_boundaries,
+        rng=rng,
+    )
+
+    # Rebuild catalogue with CS1
+    catalogue = build_cell_catalogue(
+        subject_degrees=tuple(subject_degrees),
+        subject_durations=tuple(subject_durations),
+        cs_degrees=tuple(cs1_degrees),
+        cs_durations=tuple(cs1_durations),
+        answer_degrees=None,
+        answer_durations=None,
+        zone_boundaries=zone_boundaries,
+    )
+
+    # Validate pair quality
+    pair_score = score_pair_quality(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        cs_degrees=cs1_degrees,
+        cs_durations=cs1_durations,
+        brief=brief,
+        harmonic_slots=harmonic_slots,
+        cell_catalogue=catalogue,
+    )
+    assert pair_score.hard_violations == 0
 
     # Phase 5: CS2 (if needed)
     if brief.voice_count >= 3:
-        cs2_result = solve_best_cs(
-            fixed_voices=[FixedVoice(subject), FixedVoice(cs1)],
-            ...
+        cs2_degrees, cs2_durations = generate_countersubject(
+            subject_degrees=subject_degrees,
+            subject_durations=subject_durations,
+            brief=brief,
+            harmonic_slots=harmonic_slots,
+            catalogue=catalogue,
+            fixed_voices=[FixedVoice(cs1_degrees, cs1_durations, ...)],
+            zone_boundaries=zone_boundaries,
+            rng=rng,
         )
-
-    # Phase N+3: CS3, CS4, etc.
-    additional_cs = []
-    for v in range(3, brief.voice_count):
-        all_fixed = [FixedVoice(subject)] + [FixedVoice(cs) for cs in prior_cs]
-        cs_result = solve_best_cs(fixed_voices=all_fixed, ...)
-        additional_cs.append(cs_result)
 
     # Answer + codetta
     answer_type, mutations = detect_answer_type(...)
     answer = generate_answer(...)
     codetta = generate_codetta(...) if needed else None
 
-    return GeneratedSubjectPair(...)
+    # Final catalogue rebuild with all voices
+    catalogue = build_cell_catalogue(
+        subject_degrees=tuple(subject_degrees),
+        subject_durations=tuple(subject_durations),
+        cs_degrees=tuple(cs1_degrees),
+        cs_durations=tuple(cs1_durations),
+        answer_degrees=tuple(answer.degrees),
+        answer_durations=tuple(answer.durations),
+        zone_boundaries=zone_boundaries,
+    )
+
+    return GeneratedSubjectPair(..., cell_catalogue=catalogue)
 ```
 
-### `solve_best_cs`
+### `generate_countersubject`
 
 ```python
-def solve_best_cs(
+def generate_countersubject(
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
     brief: ResolvedBrief,
-    fixed_voices: list[FixedVoice],
-    rhythm_candidates: list[list[Fraction]],
     harmonic_slots: list[str],
+    catalogue: CellCatalogue,
+    fixed_voices: list[FixedVoice],
+    zone_boundaries: dict[str, tuple[int, int]],
     rng: random.Random,
 ) -> tuple[list[int], list[Fraction]]:
 ```
 
-For each CS rhythm candidate, builds a SolverContext and calls
-`solve_pitch_sequence`. Returns the best (degrees, durations) pair.
+Generates one countersubject using the transformation-guided pipeline
+from subject_architecture.md §21 Phase 4:
 
-**Pre-filtering:** Before the solver loop, all `rhythm_candidates` are
-scored by `score_rhythmic_complementarity` against the fixed voices'
-durations, sorted descending by complementarity score, and truncated to
-`CS_RHYTHM_CANDIDATES_MAX`. This reduces solver invocations from
-potentially thousands to at most 50, while preserving the most
-rhythmically independent candidates (Principle 2).
+**Step 1: CS kopfmotiv** via `generate_cs_kopfmotiv_candidates`
+(sg_transform.py). Tries transformations in safety order. Takes the
+first valid candidate.
+
+**Step 2: CS fortspinnung.** Two strategies tried in order:
+
+*Strategy A: Cell assembly.* Call `find_cells_for_zone` from sg_cells.py.
+If any cell/chain passes consonance at this alignment with quality score
+above threshold, use the best one.
+
+*Strategy B: CP-SAT.* If no catalogue cell fits, enumerate CS rhythm
+candidates for the fortspinnung zone, pre-filter by complementarity,
+and solve via `solve_pitch_sequence` with:
+- `allow_suspensions=True`
+- `suspension_types` derived from the required Jv values
+- `variable_intervals` computed from the Jv interval tables
+- `stretto_offsets` from the brief's viable stretto offsets
+
+**Step 3: CS kadenz.** Same two strategies as fortspinnung. Conventional
+cadential formulae are tried first (deterministic); CP-SAT as fallback.
+
+**Step 4: Assembly and validation.** Concatenate zones. Check step
+connection at boundaries. Run `score_pair_quality`. If hard violations
+> 0, try next-best candidates from each zone.
+
+Returns (degrees, durations) or raises RuntimeError if no valid CS found.
 
 ---
 
@@ -615,23 +1010,24 @@ For "running", "moderate", 1-bar zone="fortspinnung" in 4/4: at least
 one returned pattern contains a crotchet (Fraction(1,4)) among quavers.
 
 **test_kopfmotiv_long_opening**
-For zone="kopfmotiv", "moderate", half-bar (Fraction(1,2)) in 4/4:
-returns two patterns. The first is `[Fraction(1,4), Fraction(1,8),
-Fraction(1,8)]` (crotchet + 2 quavers). The second is
-`[Fraction(1,8)] * 4` (4 quavers).
+For zone="kopfmotiv", notes_per_bar=(3,5), half-bar (Fraction(1,2)) in 4/4:
+returns patterns including a long-opening variant (longest note first) and,
+where a uniform multiset exists, a uniform variant.
 
 **test_kopfmotiv_sparse_short**
-For zone="kopfmotiv", "sparse", half-bar in 4/4: base=crotchet,
-long=minim. Minim alone = half-bar, so pattern is `[Fraction(1,2)]`.
-Should also return the uniform `[Fraction(1,4), Fraction(1,4)]`.
+For zone="kopfmotiv", notes_per_bar=(2,3), half-bar in 4/4:
+returns at least one pattern. Patterns include both 2-note and 3-note
+partitions of the half-bar zone.
 
 **test_kadenz_broadening_moderate**
-For zone="kadenz", "moderate", 1-bar 4/4: the last note is a minim
-and the penultimate note is a crotchet. All other notes are quavers.
+For zone="kadenz", notes_per_bar=(3,5), 1-bar 4/4: all returned patterns
+are sorted ascending (cadential broadening). The last note is at least as
+long as every other note.
 
 **test_kadenz_short_zone_fallback**
-For zone="kadenz", "moderate", quarter-bar (Fraction(1,4)): zone too
-short for broadening (< 3 notes). Falls back to uniform quavers.
+For zone="kadenz", notes_per_bar=(3,5), quarter-bar (Fraction(1,4)): zone
+too short for broadening at more than 1 note. Returns at least one valid
+partition.
 
 **test_all_patterns_valid_durations**
 For every returned pattern (all zones, all archetypes), every duration
@@ -725,3 +1121,129 @@ sequence matches a transposed or inverted copy of the Kopfmotiv.
 
 **test_generate_seed_variation**
 Different seeds produce different subjects.
+
+### sg_transform tests
+
+**test_inversion_reverses_intervals**
+Inversion of degrees [1, 2, 3] around pivot=1 produces [1, 7, 6] (intervals
+negated). Verify each interval sign is flipped.
+
+**test_augmentation_doubles_durations**
+Augmentation of [1/8, 1/8, 1/4] produces [1/4, 1/4, 1/2]. All durations
+in VALID_DURATIONS.
+
+**test_augmentation_rejects_invalid**
+Augmentation of [1/2, 1/2] produces [1/1, 1/1]. Augmentation of [1/1]
+would produce 2/1 which is not in VALID_DURATIONS; returns None.
+
+**test_diminution_halves_durations**
+Diminution of [1/4, 1/4, 1/2] produces [1/8, 1/8, 1/4].
+
+**test_retrograde_reverses_order**
+Retrograde of degrees [1, 3, 5] with durations [1/4, 1/8, 1/8] produces
+degrees [5, 3, 1] with durations [1/8, 1/8, 1/4].
+
+**test_compound_inverted_augmentation**
+Applying ["inversion", "augmentation"] to [1, 2, 3] with [1/8, 1/8, 1/4]
+produces inverted degrees with doubled durations.
+
+**test_metric_accent_preserved**
+For a pattern [1/2, 1/8, 1/8, 1/4] starting on beat 1 in 4/4: the longest
+note (minim) falls on beat 1 (strong). Returns True.
+
+**test_metric_accent_violated**
+For a retrograde of [1/4, 1/8, 1/2] = [1/2, 1/8, 1/4] starting on beat 2
+(weak) in 4/4: the longest note falls on a weak beat. Returns False.
+
+**test_cs_kopfmotiv_candidates_safety_order**
+generate_cs_kopfmotiv_candidates returns candidates ordered by the safety
+ranking. The first candidate uses inverted_augmentation if valid.
+
+**test_cs_kopfmotiv_skips_forbidden**
+No candidate uses transposition_same_rhythm (PR-025).
+
+### sg_cells tests
+
+**test_cell_extraction_produces_all_subsequences**
+For a 4-note subject, cell extraction produces subsequences of lengths
+2, 3, and 4. Count = 3 + 2 + 1 = 6.
+
+**test_cell_extraction_with_transforms**
+Each extracted cell generates up to 5 additional transforms (inversion,
+augmentation, diminution, retrograde, retrograde_inversion). Verify that
+the catalogue contains transformed cells with correct degree patterns.
+
+**test_deduplication**
+A cell and its identity transform (no change) are not stored twice.
+Two cells with identical (degree_pattern, duration_pattern) are deduplicated.
+
+**test_chain_boundary_smoothness**
+A chain of two cells where the last degree of cell_1 and first degree of
+cell_2 differ by 1 step has boundary_smoothness = 1.0. A chain where they
+differ by 4 steps has lower smoothness.
+
+**test_chain_no_cadential_mid**
+A chain placing a cell with a long final note (minim) in the middle position
+is rejected or penalised (PR-040).
+
+**test_pitch_adjustment_preserves_contour**
+adjust_cell_pitches on a cell [1, 3, 2, 4] (up-down-up) returns a result
+where every interval sign is preserved.
+
+**test_pitch_adjustment_rejects_over_threshold**
+A cell where 3 of 4 notes need adjustment (> 1/3) returns None (PR-038).
+
+**test_pitch_adjustment_max_one_step**
+Adjusted degrees differ from originals by at most 1 diatonic step (PR-036).
+
+**test_find_cells_for_zone_returns_consonant**
+All cells returned by find_cells_for_zone pass strong-beat consonance
+against the subject at the given alignment.
+
+**test_fragment_yield_minimum**
+For a well-formed pair, count_fragment_yield returns >= 10 (PR-055).
+
+**test_cell_catalogue_includes_stretto_truncated**
+The catalogue includes kopfmotiv-only cells (stretto-truncated subject
+versions) as first-class entries.
+
+### Pair quality tests (sg_objective)
+
+**test_pair_quality_hard_violations_zero**
+For a pair produced by generate(), score_pair_quality returns
+hard_violations == 0.
+
+**test_pair_quality_stretto_compatibility**
+score_pair_quality checks CS vs incoming subject at stretto offsets.
+A pair that fails at a stretto offset has stretto_clean_offsets reduced.
+
+**test_pair_quality_sequenceability_full_pair**
+score_pair_quality.sequenceable_levels tests the full subject+CS pair,
+not just the kopfmotiv.
+
+**test_pair_quality_fragment_yield**
+score_pair_quality.fragment_yield counts two-voice fragments from the
+shared catalogue.
+
+### Updated sg_generate integration tests
+
+**test_generate_cs_derived_from_subject**
+The CS kopfmotiv's interval sequence matches a recognised transformation
+of the subject's kopfmotiv (inversion, augmentation, or compound).
+
+**test_generate_cs_rhythmic_complementarity**
+score_rhythmic_complementarity(subject, CS) >= COMPLEMENTARITY_MIN (0.3).
+
+**test_generate_cs_no_parallel_fifths**
+At every strong beat, no parallel fifths or octaves between subject and CS.
+
+**test_generate_pair_invertible**
+The pair works in both voice positions (subject above CS, CS above subject)
+with zero hard-rule violations (PR-056).
+
+**test_generate_pair_fragment_yield**
+count_fragment_yield(catalogue, subject, CS) >= FRAGMENT_YIELD_MIN.
+
+**test_generate_pair_sequenceable**
+The full subject+CS pair is clean at >= SEQUENCEABLE_LEVELS_MIN diatonic
+transposition levels.

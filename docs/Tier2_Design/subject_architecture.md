@@ -20,6 +20,14 @@ yield — is primary. Melodic quality is secondary. The generator treats this
 ordering as a design constraint, not a scoring criterion applied after the
 fact.
 
+**The pair is the unit.** A subject alone is half a design. The subject and
+counter-subject are co-designed as a single unit called the pair. Every
+quality metric, every constraint, every design decision applies to the pair,
+not to either voice in isolation. A subject that scores well on solo metrics
+but produces a weak CS is a bad subject. The generator evaluates pairs, not
+subjects. See pair_design.md for the full treatment of pair co-design,
+pair_rules.md for the consolidated rule set (PR-001 through PR-058).
+
 **Fugue subjects and invention subjects optimise for different goals.** A
 fugue subject is overlap-stable: compact, harmonically strong, built to
 survive simultaneous entries at stretto. An invention subject is
@@ -383,87 +391,273 @@ degree constraint changes accordingly.
 
 ## 11. The countersubject
 
-The countersubject is not composed after the subject. Its harmonic skeleton is
-implicit in the subject's harmonic skeleton. The CS rhythm interlocks with the
-subject rhythm — it is not parallel to it. The vertical intervals at strong
-beats are determined by the inversion distances fixed before generation begins.
+The countersubject is not composed after the subject. It is co-designed with
+the subject as part of the pair. Its harmonic skeleton is implicit in the
+subject's harmonic skeleton. Its melodic material is derived from the subject
+by transformation. Its rhythm interlocks with the subject rhythm. The vertical
+intervals at strong beats are determined by the inversion distances fixed
+before generation begins.
 
-**Inversion distances.** The `inversion_distances` list holds one value per
-countersubject slot. The list length equals `voice_count − 1`.
+The full treatment of CS design — structure, transformation, quality
+assessment, fragmentation, and failure modes — is in pair_design.md. The
+consolidated rule set (23 hard, 16 soft, 16 preference) is in pair_rules.md.
+This section covers the architectural dependencies and generation constraints.
 
-| Context | Distances | Intervals |
+### 11.1 CS zone structure
+
+The CS has its own three-zone structure, aligned with the subject's zones:
+
+- **CS kopfmotiv**: a recognisable opening gesture. Distinctive enough that
+  the listener identifies the CS on every recurrence. Derived from the
+  subject's kopfmotiv by transformation (see §11.3). This is the CS's brand.
+- **CS fortspinnung**: aligned with the subject's fortspinnung. Provides
+  complementary motion — when the subject moves, the CS sustains or moves
+  contrarily. Freer derivation from subject material (motivic liquidation).
+- **CS kadenz**: aligned with the subject's kadenz. Broadens toward a
+  cadentially appropriate degree. May use conventional cadential formulae
+  rather than subject-derived material.
+
+The degree of closeness to the subject's material decreases through the
+zones (motivic liquidation — Schoenberg's term). The kopfmotiv zone is the
+most motivically strict. The fortspinnung is freer. The kadenz may abandon
+subject motifs entirely in favour of standard cadential patterns. See
+pair_design.md §3.1.
+
+### 11.2 CS harmonic goal
+
+The CS has its own harmonic trajectory, complementary to the subject's. If
+the subject moves from tonic to dominant, the CS outlines a path that fills
+out the harmony — arpeggiating through intermediate harmonies the subject
+does not touch. The two trajectories together outline a complete harmonic
+progression. A CS with no harmonic direction is a sequence of consonant
+pitches, not a melody (PR-050).
+
+### 11.3 Transformation-based derivation
+
+The CS is derived from the subject by transformation, not invented
+independently (PR-051). The transformation must be audible — the listener
+should hear the connection to the subject.
+
+**Transformation catalogue** (pair_design.md §5):
+
+| Transform | Pitch effect | Rhythm effect |
 |---|---|---|
-| 2-voice invention or fugue | [7] | octave |
-| 3-voice fugue, one CS | [9] | tenth |
-| 3-voice fugue, two CS | [9, 11] | tenth and twelfth |
-| Organ fugue | [11] | twelfth |
+| Inversion | intervals reversed in direction | unchanged |
+| Augmentation | unchanged | durations multiplied |
+| Diminution | unchanged | durations divided |
+| Retrograde | time order reversed | time order reversed |
+| Retrograde-inversion | direction + time reversed | time order reversed |
+
+Transformations compose. The most useful compounds for CS design:
+
+- **Inverted augmentation**: contrary motion at half speed. Safest default
+  — contrary motion prevents parallel pitch, augmentation prevents parallel
+  rhythm (PR-054).
+- **Inversion + rhythmic redistribution**: contrary motion guaranteed,
+  independence from redistribution.
+- **Inversion + same rhythm**: contrary motion in pitch, no rhythmic
+  independence. First-species texture. Stiff but correct.
+
+**Safety ranking** (pair_design.md §5.3, from safest to most dangerous):
+
+1. Inversion + augmentation — preferred default.
+2. Inversion + rhythmic redistribution.
+3. Inversion + same rhythm.
+4. Retrograde + augmentation — metric accent risk (check long notes on
+   strong beats, PR-027).
+5. Augmentation only — parallel pitch direction; needs heavy parallel-
+   interval penalisation.
+6. Transposition + same rhythm — FORBIDDEN (PR-025). Pure parallel motion.
+
+### 11.4 Invertible counterpoint: Taneyev's Jv system
+
+When the answer enters, the voices swap: the subject moves to the lower
+voice and the CS moves above. The CS must work both above and below the
+subject. This is invertible counterpoint, and it is structural — not
+optional. If the CS only works in one position, half the entries in the
+piece are broken (PR-056).
+
+**The vertical shift index Jv** (Taneyev, 1909). Intervals are numbered
+from 0 (unison), not 1:
+
+    unison=0, second=1, third=2, fourth=3, fifth=4, sixth=5, seventh=6, octave=7
+
+When voice II shifts down by an octave: Jv = -7.
+When voice II shifts down by a twelfth: Jv = -11.
+When voice II shifts down by a tenth: Jv = -9.
+
+The derivative interval is: n = m + Jv, where m is the original interval
+and n is the interval after the shift.
+
+**Interval table at Jv = -7 (invertible counterpoint at the octave):**
+
+| Original (m) | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Derivative (m + Jv) | -7 | -6 | -5 | -4 | -3 | -2 | -1 |
+| Names | uni->oct | 2nd->7th | 3rd->6th | 4th->5th | 5th->4th | 6th->3rd | 7th->2nd |
+
+Critical entry: a **fifth (4) becomes a fourth (-3)**. In two-part writing,
+a fourth above the bass is dissonant. Therefore, at Jv = -7, fifths between
+the voices are forbidden on strong beats (PR-020).
+
+**Safe intervals at Jv = -7**: unison/octave, third, sixth.
+
+**Variable intervals** (pair_design.md §6.5). Some intervals are consonant
+in the original but dissonant in the derivative (or vice versa). These must
+be treated as dissonant in both positions — approached and left by step,
+never on a strong beat except as a properly prepared suspension (PR-022).
+
+**Compound Jv.** When the pair must work at multiple shift distances
+simultaneously (e.g., at the octave AND at the tenth), the allowed intervals
+are the intersection of the interval tables for all required Jv values
+(PR-023). The existing `combined_safe_intervals` in sg_harmony.py computes
+this. Taneyev's algebra formalises what we already do.
+
+### 11.5 Inversion distances
+
+The `inversion_distances` list holds one value per countersubject slot.
+The list length equals `voice_count - 1`.
+
+| Context | Distances | Jv values | Intervals |
+|---|---|---|---|
+| 2-voice invention or fugue | [7] | [-7] | octave |
+| 3-voice fugue, one CS | [9] | [-9] | tenth |
+| 3-voice fugue, two CS | [9, 11] | [-9, -11] | tenth and twelfth |
+| Organ fugue | [11] | [-11] | twelfth |
 
 At every metrically strong beat, the subject's implied degree must produce a
-consonant interval under inversion at every distance in the list
-simultaneously. A degree consonant at the tenth but dissonant at the twelfth
-is rejected. The generator checks all distances before accepting any degree
-choice; it does not optimise for one and repair the others.
+consonant interval under inversion at every Jv simultaneously. A degree
+consonant at Jv = -9 but dissonant at Jv = -11 is rejected. The generator
+checks all Jv values before accepting any degree choice.
 
-**Consonant intervals by inversion distance.** The safe intervals at strong
-beats for each stored distance value are derived from standard species
-counterpoint (consonant = unison, 3rd, 5th, 6th, octave and compounds). An
-interval is safe at distance d if it maps to a consonant interval when the
-lower voice is raised by d diatonic steps. All intervals are diatonic.
+Combined safe set for Jv = -7 only: {unison, 3rd, 6th, octave}. The 5th is
+excluded (becomes a 4th).
 
-| Interval | Distance 7 (octave) | Distance 9 (tenth) | Distance 11 (twelfth) |
-|----------|--------------------|--------------------|----------------------|
-| Unison   | yes                | yes                | yes                  |
-| 2nd      | no                 | no                 | no                   |
-| 3rd      | yes                | yes                | yes                  |
-| 4th      | no                 | no                 | no                   |
-| 5th      | no (→ 4th)         | yes                | yes                  |
-| 6th      | yes                | yes                | no (→ 7th)           |
-| 7th      | no                 | no                 | no                   |
-| Octave   | yes                | yes                | yes                  |
+Combined safe set for Jv = -9 and Jv = -11 simultaneously: {unison, 3rd,
+5th, octave}. The 6th is excluded (inverts to a 7th at the twelfth).
 
-Combined safe set for [7] only: {unison, 3rd, 6th, octave}. The 5th is
-excluded: under octave inversion it becomes a 4th, which is dissonant.
+At metrically weak beats, a degree may be dissonant at any Jv provided it
+resolves by step to a strong-beat degree that satisfies all checks. This
+exemption covers passing tones and neighbour tones only.
 
-Combined safe set for [9, 11] simultaneously: {unison, 3rd, 5th, octave}.
-The 6th is excluded because it inverts to a 7th at the twelfth.
+### 11.6 Suspension compatibility under inversion
 
-At metrically weak beats, a degree may be dissonant at any distance provided
-it resolves by step to a strong-beat degree that satisfies all checks. This
-exemption covers passing tones and neighbour tones only. Strong beat positions
-are derived from the metre at step 8 of the dependency chain.
+Not all suspension types survive inversion. At Jv = -7 (pair_design.md §6.6):
 
-**Scope of the consonance check.** The CS consonance check at strong beats is
-performed against the original subject and against the tonal answer only. It
-is not the subject generator's responsibility to verify CS consonance under
-thematic transforms (inversion, retrograde, augmentation, diminution) or
-against transformed subject entries in the development sections. Those
-contexts re-check consonance using the same invertibility tables; that
-responsibility belongs to the development generator.
+- **7-6 suspension** inverts to **0-1** (unison to second): valid.
+- **2-3 suspension** inverts to **-5 to -4** (sixth to fifth): valid.
+- **4-3 suspension** inverts to **-3 to -4** (fourth to fifth): the
+  resolution moves to a MORE dissonant interval. FORBIDDEN at Jv = -7
+  (PR-021).
+- **9-8 suspension** inverts to **-6 to -7** (seventh to octave): the
+  resolution is valid but the preparation (ninth = second) is dissonant.
+  Requires special handling.
 
-**Two-CS generation order.** When `inversion_distances` has two entries
-(d1, d2), CS1 is generated first against the subject, with both distances
-checked. CS2 is then generated against the subject and CS1 simultaneously,
-with all three distances checked (d1, d2, and the implicit third distance
-d2 − d1). Sequential generation reduces the search to two successive
-two-voice problems rather than a single three-voice search, which is
-combinatorially intractable. CS2 must satisfy all three invertibility pairs
-or it is rejected.
+**Rule**: at Jv = -7, use only 7-6 and 2-3 suspensions (PR-032). They
+invert to each other. Avoid 4-3 suspensions entirely.
+
+### 11.7 Suspension chains as a constructive principle
+
+A suspension chain is not a tolerated dissonance — it is an engine that
+drives the CS forward. Each link is a tension-resolution cycle (Principle 1):
+preparation (weak beat, consonant) -> dissonance (strong beat, held) ->
+resolution (next weak beat, down by step to consonance).
+
+A chain connects multiple cycles: the resolution of one suspension becomes
+the preparation for the next. This produces a naturally descending line with
+inherent rhythmic syncopation.
+
+**Invertible suspension types** (pair_design.md §8.2):
+- **7-6 chain**: primary chain for invertible counterpoint. Inverts to 0-1.
+- **2-3 chain**: the inverse of the 7-6 chain. Inverts to 5-4.
+- **4-3 chain**: FORBIDDEN at Jv = -7.
+
+Suspension chains are most effective in the CS fortspinnung zone. The CS
+kopfmotiv should establish identity with a distinctive gesture, not a
+suspension. The CS kadenz may use a single suspension resolving into the
+cadence formula (PR-034, PR-035).
+
+### 11.8 Rhythmic relationship
+
+Rhythmic independence is what makes the listener hear two voices rather
+than one thickened line. Two measures govern it:
+
+**Complementarity** (pair_design.md §7.1). The fraction of CS onsets that
+fall between subject onsets. Below 0.3 is dangerous rhythmic lock-step
+(PR-026). Above 0.5 is preferred (PR-028). Already implemented in
+`score_rhythmic_complementarity`.
+
+**Stagger** (pair_design.md §7.2). Bach's technique: take the subject
+material, offset it by a beat or two. The CS enters the subject's own
+material at a delay. This creates complementarity automatically. Useful
+stagger values: 1 beat, 2 beats, half a bar.
+
+**Parallel rhythm as a design fault** (PR-025, PR-029). Two voices with
+identical rhythm produce note-against-note texture regardless of pitch.
+Even with contrary pitch motion, simultaneous attacks at every beat create
+first-species stiffness. Acceptable occasionally (e.g., cadential bars) but
+must not be the prevailing character. If the CS rhythm is derived from the
+subject, the derivation must alter it — augmentation, redistribution, or
+stagger.
+
+**Metric accent preservation** (PR-027). Augmentation preserves accents
+(safe). Diminution may disrupt accents. Retrograde disrupts accents unless
+rhythm is uniform. After transformation, long notes must still fall on
+strong beats.
+
+### 11.9 Two-CS generation order
+
+When `inversion_distances` has two entries (d1, d2), CS1 is generated first
+against the subject, with both Jv values checked. CS2 is then generated
+against the subject and CS1 simultaneously, with all three Jv values checked
+(d1, d2, and the implicit third distance d2 - d1). Sequential generation
+reduces the search to two successive two-voice problems rather than a single
+three-voice search, which is combinatorially intractable. CS2 must satisfy
+all three invertibility pairs or it is rejected.
 
 **Triple counterpoint.** When `inversion_distances` has two entries d1 and
 d2, a third invertibility pair is implicit: CS1 against CS2 at distance
-(d2 − d1). For the standard 3-voice fugue (d1 = 9, d2 = 11), this third
-distance is 2 semitones — a ninth. The ninth is the most restrictive of the
-three: fewer scale degrees are consonant at the ninth than at the tenth or
-twelfth. The generator derives this third check automatically from the two
-stored values and applies all three simultaneously at strong beats. No
-additional field is required.
+(d2 - d1). For the standard 3-voice fugue (d1 = 9, d2 = 11), this third
+distance is 2 — a ninth. The ninth is the most restrictive of the three.
+The generator derives this third check automatically from the two stored
+values and applies all three simultaneously at strong beats.
 
-**Modulating subject.** When the harmonic skeleton implies modulation to V
-(see section 13), CS1 accompanies the answer on its V→I path. CS1's harmonic
-skeleton is derived from `answer_key_path` for the duration of the answer
-entry. This is a hard derivation dependency, not a heuristic. A CS generator
-that reads the subject's home-key skeleton while the answer modulates V→I
-will produce harmonies that contradict the answer at every chord change.
+### 11.10 Modulating subject
+
+When the harmonic skeleton implies modulation to V (see section 13), CS1
+accompanies the answer on its V->I path. CS1's harmonic skeleton is derived
+from `answer_key_path` for the duration of the answer entry. This is a hard
+derivation dependency. A CS generator that reads the subject's home-key
+skeleton while the answer modulates V->I will produce harmonies that
+contradict the answer at every chord change.
+
+### 11.11 Multi-viewpoint quality assessment
+
+Every candidate pair must pass independent assessment from four viewpoints,
+adapted from Ebcioglu's CHORAL system (pair_design.md §4):
+
+1. **Solo melodic quality** (each voice independently): step preference,
+   leap recovery, range, climax, repeated notes, forbidden intervals,
+   rhythmic variety (PR-001 through PR-009).
+
+2. **Voice-pair consonance** (each pair of voices): strong-beat consonance,
+   weak-beat dissonance treatment, parallel fifths/octaves, hidden
+   fifths/octaves, voice crossing, minimum separation, cross-relations
+   (PR-010 through PR-019).
+
+3. **Voice-leading and dissonance treatment**: passing tones, neighbour
+   tones, suspensions — all properly prepared and resolved (PR-030 through
+   PR-033).
+
+4. **Global pair quality**: invertibility, stretto compatibility,
+   sequenceability, episode fragment yield, harmonic completeness
+   (PR-043 through PR-058).
+
+The pair rules (pair_rules.md) classify every check as HARD (violation =
+incorrect output), SOFT (violation = worse output, relaxable per R014), or
+PREFERENCE (biases search toward musical solutions). The solver encodes hard
+rules as constraints, soft rules as high-weight objective terms, and
+preferences as lower-weight objective terms.
 
 ---
 
@@ -576,6 +770,40 @@ where it falls within the stretto window. A Kopfmotiv that passes stretto
 with itself may fail stretto with its tonal answer. Both checks are mandatory
 before any Kopfmotiv candidate is accepted.
 
+**CS stretto compatibility** (pair_design.md §10). When a stretto entry
+occurs, the whole texture overlaps with itself. At the overlap point:
+
+- Voice 1 has subject + CS running.
+- Voice 2 enters with the subject at the stretto offset.
+
+The consonance requirements are:
+
+- Subject vs subject at the stretto offset (already checked above).
+- **CS vs incoming subject** at the stretto offset. This is a pair-level
+  constraint that applies after the CS is generated: the CS must be
+  consonant not only with the subject at offset 0 but also with a new
+  subject entry at each viable stretto offset (PR-043).
+- In 3+ voice stretto: CS vs CS when the second CS arrives (PR-044).
+
+The CS must be designed for stretto compatibility from the start. The viable
+stretto offsets for the subject constrain which CS material can work. A cell
+that is consonant with the subject at offset 0 might produce parallel fifths
+with the subject at offset 1-beat.
+
+**Horizontal-shifting counterpoint** (Taneyev). Taneyev's framework extends
+to time offsets as well as vertical shifts. **Double-shifting counterpoint**
+combines vertical and horizontal shifts simultaneously: the CS enters at a
+different time AND in a different register. This is exactly what happens in a
+real fugue. The consonance check for CS candidates must test not just at
+Jv = 0 and Jv = -7, but at each required (Jv, time-offset) combination.
+
+**Kopfmotiv as a stretto cell.** In a tight stretto, the subject does not
+finish before the next entry. The tail is either abandoned or overlaps. Bach
+frequently writes strettos using only the kopfmotiv. The kopfmotiv must be
+self-sufficient as a stretto cell (PR-045). The cell catalogue should include
+stretto-truncated versions of the subject (kopfmotiv alone, kopfmotiv +
+partial fortspinnung) as first-class entries.
+
 **Relaxation protocol.** When no candidate passes both stretto checks, the
 generator applies the following steps in order, stopping at the first step
 that yields a valid candidate:
@@ -670,51 +898,121 @@ subject; it is not imposed literally on every cell occurrence in every episode.
 
 ---
 
-## 18. Episode cells
+## 18. The shared cell catalogue
 
-The value of a subject to the finished piece is determined largely by the
-episode material it yields. Two properties are assessed:
+The value of a subject pair to the finished piece is determined largely by
+the episode material it yields. The cell catalogue is built once per pair
+from the subject, CS, answer, and all their transformations, and serves both
+CS assembly and episode generation. No re-extraction is needed later.
+
+### 18.1 Cell extraction (pair_design.md §9)
+
+A **cell** is a contiguous sub-sequence of 2 or more notes extracted from
+any source (subject, CS, answer). For each source, extract every contiguous
+sub-sequence of 2+ notes. For each, also generate:
+
+- **Inversion**: intervals reversed in direction.
+- **Augmentation**: durations doubled (reject if any duration falls below
+  minimum playable duration).
+- **Diminution**: durations halved (reject below minimum).
+- **Retrograde**: time order reversed.
+- **Retrograde-inversion**: both reversed.
+
+Deduplicate by (degree pattern, duration pattern). The result is the cell
+catalogue.
+
+### 18.2 Cell quality
 
 **Cell sequenceability.** A cell is sequenceable if it can be transposed by a
 third or fifth and produce correct voice-leading against itself at that
 interval. This depends on the cell's internal interval structure, not on its
-melodic surface. A cell that sounds well in isolation may sequence badly.
+melodic surface.
 
-**Cell independence.** The Kopfmotiv and the closing figure of the
-Fortspinnung or Kadenz should have distinct interval and rhythm character. Two
-genuinely different cells give the episode writer two independent tools. Cells
-that are metrically and intervallically similar produce undifferentiated
-episodes.
-
-**Cell extraction.** Cells are identified structurally, not by pattern
-matching.
+**Cell independence.** The Kopfmotiv and the closing figure should have
+distinct interval and rhythm character. Two genuinely different cells give
+the episode writer two independent tools.
 
 Primary cell (cell A): the Kopfmotiv itself. Its span is determined by
-`kopfmotiv_length`. This boundary is always known from the zone structure.
+`kopfmotiv_length`.
 
-Secondary cell (cell B): extracted from the Fortspinnung as follows:
-1. Locate the Kadenz start position (known from zone structure).
-2. Working backwards from the Kadenz start, find the last rhythmic boundary:
-   a position where a note begins on a metrical beat and is not tied from
-   the preceding note.
-3. Cell B runs from that boundary to the Kadenz start.
-4. Minimum length: one beat. If the candidate is shorter than one beat,
-   no secondary cell is defined for this subject.
+Secondary cell (cell B): extracted from the Fortspinnung — the last
+rhythmic boundary before the Kadenz start (a note beginning on a metrical
+beat, not tied from the preceding note). Cell B runs from that boundary to
+the Kadenz start. Minimum length: one beat.
 
 Two cells are independent if their diatonic interval sequences differ at
-≥ 50% of comparable positions, or their rhythmic profiles differ (e.g. one
-is running and the other is suspensive or dotted).
+>= 50% of comparable positions, or their rhythmic profiles differ.
 
-**Fortspinnung internal boundary requirement.** The Fortspinnung must contain
-at least one internal metrical boundary — a note onset on a beat that is not
-tied from the preceding note — other than the boundary that defines cell B.
-This guarantees a minimum two-fragment yield from the Fortspinnung for the
-development generator. A Fortspinnung that consists entirely of tied notes
-from its first beat to the cell B boundary provides only a single fragment
-and limits episode variety. This is a generation constraint on the
-Fortspinnung, not a post-hoc evaluation criterion.
+### 18.3 Cell chains (pair_design.md §9.3)
 
-**Scoring regime and per-genre priority.** Sequenceability is weighted by
+Cells shorter than one bar can be concatenated into chains that fill a bar
+or a zone. Chain quality is scored by:
+
+- **Boundary smoothness**: last degree of one cell and first degree of the
+  next connected by step or small leap (<= 3 diatonic steps) (PR-039).
+- **No stall**: a cell with a long closing note (cadential gesture) should
+  not appear mid-chain (PR-040).
+- **Source diversity**: chains combining cells from different sources are
+  preferred (PR-041).
+
+### 18.4 Pitch adjustment of cells (pair_design.md §9.5)
+
+Cells are flexible shapes, not rigid templates. When a cell is mostly
+consonant but has 1-2 pitches that clash at the alignment point, those
+pitches may be adjusted by a single diatonic step to restore consonance.
+
+Constraints on adjustment:
+- Maximum displacement: 1 diatonic step per note (PR-036).
+- Contour preservation: the sign of each interval must not change (PR-037).
+- Adjustment threshold: if more than one-third of the notes need nudging,
+  the cell does not fit at this alignment — reject it (PR-038).
+
+The CP-SAT solver handles this: fix the consonant pitches, mark the
+dissonant ones as variables (domain: original degree +/- 1), add
+contour-preservation constraints, solve. This is a tiny problem — fast
+and close to the original.
+
+### 18.5 CS assembly from cells (pair_design.md §9.6)
+
+The CS can be assembled by selecting one validated cell or chain per zone:
+
+1. For each subject zone, enumerate candidate cells from the catalogue that
+   span the zone's duration.
+2. Check each candidate against the subject at that zone's alignment.
+3. Apply pitch adjustment where needed (§18.4).
+4. Select one cell per zone, subject to:
+   - Step connection at zone boundaries.
+   - Global quality metrics (§11.11).
+5. The full CS is the concatenation of the three zone cells.
+
+This is an alternative path to pure CP-SAT pitch solving for CS generation.
+The two approaches can be combined: use cell assembly for zones where good
+catalogue cells exist, and CP-SAT solving for zones where they do not.
+
+### 18.6 The shared catalogue guarantee
+
+A CS assembled from catalogue cells automatically provides episode material.
+The fragment yield of the pair is guaranteed by construction, not checked
+after the fact (PR-055, PR-057). The pair must produce at least 10 validated
+two-voice fragments from the shared catalogue.
+
+### 18.7 Sequenceability of the full pair
+
+`count_transposable_levels` currently tests the kopfmotiv alone. It must be
+extended to the full subject+CS pair (pair_design.md §11). The test: transpose
+both voices by 1, 2, 3, 4, and 5 diatonic steps. At each level, check for
+parallel fifths and octaves between the voices. A pair clean at 3+ levels is
+good (PR-047); clean at 4+ is excellent (PR-048).
+
+### 18.8 Voice exchange (Stimmtausch)
+
+A specific baroque technique where the two voices swap their material: what
+was in the soprano appears in the bass, and vice versa. If the CS is built
+from subject fragments, voice exchange comes naturally: any cell can be
+assigned to either voice. The catalogue should tag each cell with its original
+voice, and the episode builder should be free to assign it to either voice.
+
+### 18.9 Scoring regime and per-genre priority Sequenceability is weighted by
 the `sequenceability_weight` carried in the affect's entry in `affects.yaml`.
 The full scoring priority order differs by genre type:
 
@@ -955,84 +1253,61 @@ Each zone has its own rhythm rules. The archetype from the affect governs the
 Fortspinnung only. The Kopfmotiv and Kadenz follow zone-specific conventions
 that apply regardless of archetype.
 
-**Kopfmotiv rhythm.** The opening gesture begins with a long note — a value
-one step longer than the density base — followed by running notes at the
-density base. This is the standard baroque Kopfmotiv profile: a rhythmic
-anchor followed by motion. A head of four equal quavers sounds like the
-middle of a phrase, not its beginning.
+**Kopfmotiv rhythm.** Baroque subjects show wide rhythmic variety in their
+opening gestures. Some begin with a long note followed by running values,
+some begin with running values from the first beat, some open with repeated
+notes, some begin after a rest (anacrusis). No single rhythmic profile is
+standard; the generator must produce variety.
 
-Concretely, for density `moderate` (base = quaver):
-- First note: crotchet (one step longer than quaver).
-- Remaining notes: quavers filling the rest of the zone.
-- Example for half-bar Kopfmotiv in 4/4: `[crotchet, quaver, quaver]` = 3
-  notes.
+The system enumerates all valid duration partitions for the Kopfmotiv zone
+given the affect's `notes_per_bar` range. For each partition (multiset of
+durations summing to the zone duration), two orderings are emitted:
 
-For density `dense` (base = semiquaver):
-- First note: quaver.
-- Remaining: semiquavers.
-- Example: `[quaver, semiquaver, semiquaver, semiquaver, semiquaver, semiquaver, semiquaver]`.
+- **Long-opening**: longest note first, remainder sorted ascending. This
+  creates a rhythmic anchor at the head — one common but not universal
+  baroque practice.
+- **Uniform**: all equal durations (emitted only when the multiset is
+  actually uniform). Equal-value heads are common in Bach and his
+  contemporaries.
 
-For density `sparse` (base = crotchet):
-- First note: minim.
-- Remaining: crotchets.
-- Example for half-bar in 4/4: `[minim]` = 1 note.
+Example for a half-bar Kopfmotiv in 4/4 with `notes_per_bar: [3, 5]`
+(zone note count 2–3):
+- 2 notes: `[1/4, 1/4]`, `[3/8, 1/8]` (long-opening)
+- 3 notes: `[1/4, 1/8, 1/8]` (long-opening), `[1/8, 1/8, 1/8]` (uniform
+  if 3-note partition exists with equal values)
 
-The Kopfmotiv returns one pattern (the long-opening form) plus, when the
-zone is long enough, a second pattern of equal density-base values (the
-uniform variant). This gives the Kopfmotiv search two rhythmic options.
+The partition enumeration produces all rhythmically distinct options.
+The Kopfmotiv search (Phase 2) evaluates each candidate across all
+available rhythm patterns.
 
 **Fortspinnung rhythm.** Governed by the archetype (running, dotted,
-suspensive, mixed) exactly as before. Additionally, for `running` archetype,
-the enumerator generates variant patterns with one or two **pillar notes** —
-a single note at one step longer than the density base, placed on a strong
-beat. A crotchet among quavers creates a rhythmic accent that the listener
-hears as a structural landmark.
-
-For `running` at `moderate` density, 1-bar Fortspinnung in 4/4:
-- Base pattern: `[quaver] * 8`.
-- Pillar variant (beat 1): `[crotchet, quaver, quaver, quaver, quaver, quaver, quaver]`.
-- Pillar variant (beat 3): `[quaver, quaver, quaver, quaver, crotchet, quaver, quaver, quaver]`.
-
-The enumerator generates the base pattern plus all pillar variants where the
-pillar falls on a strong beat. Two-pillar variants (one pillar per bar in
-multi-bar zones) are also generated.
+suspensive, mixed). Duration partitions are enumerated for the zone given
+`notes_per_bar`, and ordered with longer durations placed on strong beats
+(pillar character). Both descending (longest first) and ascending orderings
+are emitted, plus uniform if applicable.
 
 For `dotted`, `suspensive`, and `mixed`, the existing enumeration rules apply
 unchanged; these archetypes already produce multiple patterns by design.
 
 **Kadenz rhythm.** Cadential broadening: note values get longer approaching
-the close. The Kadenz zone uses the broadened pattern regardless of
-archetype. The pattern is:
+the close. Duration partitions are enumerated for the zone given
+`notes_per_bar`, and sorted ascending (shortest first, longest last). This
+naturally produces broadening toward the cadence.
 
-- Body notes at the density base (quavers for moderate).
-- Penultimate note: one step longer (crotchet for moderate).
-- Final note: two steps longer (minim for moderate), or one step longer if
-  two steps would exceed the zone duration.
+Example partitions for a 1-bar Kadenz in 4/4 with `notes_per_bar: [3, 5]`
+(zone note count 3–5):
+- 3 notes: `[1/4, 1/4, 1/2]`, `[1/4, 3/8, 3/8]`, ...
+- 4 notes: `[1/8, 1/8, 1/4, 1/2]`, `[1/4, 1/4, 1/4, 1/4]`, ...
+- 5 notes: `[1/8, 1/8, 1/8, 1/4, 3/8]`, ...
 
-Concretely for 1-bar Kadenz in 4/4 at moderate density:
-- `[quaver, quaver, quaver, quaver, crotchet, minim]` — 6 notes.
-
-If the zone is only one beat long, no broadening is possible; use equal
-values at the density base.
-
-The Kadenz returns one pattern (the broadened form). When broadening would
-produce a duration not in VALID_DURATIONS, fall back to one step longer for
-both penultimate and final notes.
+The Kadenz returns one pattern per multiset (the ascending ordering).
 
 **CS rhythm.** Complementary to the subject: long notes where the subject has
-running values, short notes where the subject sustains. The CS enumerator
-receives the subject's duration pattern and generates the complement:
-
-- At each beat position, if the subject has a note attack, the CS sustains
-  (long value). If the subject sustains (no attack), the CS has short values.
-- The simplest implementation: CS notes at one step sparser than the subject's
-  density base, but with the step-sparser density used for the Fortspinnung
-  section, and the same density as the subject used for the Kadenz section
-  (where the subject broadens, the CS can maintain motion).
-
-This is a refinement for later. For now, the CS uses `running` at one step
-sparser density for the full duration, but this should be revisited once the
-basic zone-specific subject rhythm is working.
+running values, short notes where the subject sustains. CS rhythm candidates
+are enumerated using the same partition system as the subject, scored by
+`score_rhythmic_complementarity`, and truncated to
+`CS_RHYTHM_CANDIDATES_MAX`. For each surviving rhythm, the pitch solver
+runs. The best (rhythm, pitch) pair is selected.
 
 For a given pattern the strong-beat indices and weak-beat indices are
 fully determined. These index sets are passed to the pitch solver.
@@ -1144,41 +1419,142 @@ If INFEASIBLE, discard that pair.
 The best solution across all (Kopfmotiv, rhythm) pairs is the winning
 subject.
 
-### Phase 4+: Countersubject search (CP-SAT)
+### Phase 4+: Countersubject search (transformation-guided CP-SAT)
 
-The CS model follows the same template as Phase 3 with the subject (and
-all prior CS voices) fixed as constants.
+The CS generation pipeline combines transformation-based derivation
+(pair_design.md §5) with the cell catalogue (§18) and CP-SAT constraint
+solving. The CS is not a freely invented consonant line — it is a
+recognisable transformation of the subject, assembled zone by zone.
 
-**Variables.** One IntVar per CS note position, domain {1..7}.
+**Step 4a: Build the cell catalogue.**
 
-**Hard constraints.**
+Extract all cells from the subject, answer, and their transformations
+(§18.1). For each cell, generate inversions, augmentations, diminutions,
+retrogrades, and retrograde-inversions. Deduplicate by degree and duration
+pattern. Tag each cell with its source and transformation.
 
-- Pairwise consonance at every strong beat: for CS voice V (the Nth
-  voice, 0-indexed), there are N-1 pairwise checks. The distances are
-  d_1, d_2, ..., d_{N-1} from inversion_distances, plus all implicit
-  cross-CS distances d_j - d_i for i < j. For the standard 3-voice
-  fugue (d1=9, d2=11), the three checks are at distances 9, 11, and 2.
-  For a 4-voice texture with distances [7, 9, 11], the six pairwise
-  checks are 7, 9, 11, 2, 4, and 2. Each check is an
-  AddAllowedAssignments constraint at each strong-beat index.
+**Step 4b: CS kopfmotiv search.**
 
-- Weak-beat step resolution: same as subject.
+The CS kopfmotiv is the most motivically strict zone — it must be a
+recognisable transformation of the subject's kopfmotiv (PR-051, PR-042).
+For each transformation strategy in the safety ranking (§11.3):
 
-- No parallel perfect intervals at common offsets between the new CS
-  and every existing voice. Encoded as forbidden-pairs on consecutive
-  common-offset positions.
+1. Apply the transformation to the subject's kopfmotiv degrees and
+   durations.
+2. Check strong-beat consonance against the subject at all required Jv
+   values (§11.4).
+3. Check metric accent preservation (PR-027).
+4. If the transformed cell does not fit at this alignment, apply pitch
+   adjustment (§18.4): fix consonant degrees, let dissonant ones vary
+   by +/-1 diatonic step with contour preservation. Use CP-SAT for the
+   adjustment (tiny problem, fast).
+5. Score by the multi-viewpoint assessment (§11.11).
 
-**CS rhythm.** Determined before the pitch solver. The CS rhythm
-interlocks with the subject rhythm: complementary density (long CS notes
-where the subject runs, short CS notes where the subject sustains).
-CS rhythm candidates are enumerated (same mechanism as Phase 1), then
-for each the pitch solver runs. The best (rhythm, pitch) pair is
-selected.
+The safest transformation (inverted augmentation) is tried first. If it
+produces a valid CS kopfmotiv, use it. Otherwise, proceed down the safety
+ranking until a valid candidate is found.
 
-**Objective.** Contrary motion bonus (CS moves opposite to subject at
-strong beats). Oblique motion bonus (one voice sustains while the other
-moves). No figure-placement terms: the CS should have independent
-character from the subject.
+**Step 4c: CS fortspinnung via CP-SAT.**
+
+The CS fortspinnung is freer than the kopfmotiv (motivic liquidation).
+Two strategies are available, tried in order:
+
+*Strategy A: Cell assembly.* Search the cell catalogue for cells or chains
+that span the fortspinnung zone's duration. For each candidate:
+- Check consonance against the subject at the zone's alignment.
+- Apply pitch adjustment where needed.
+- Score by complementarity, contrary motion, and harmonic direction.
+Select the best cell/chain.
+
+*Strategy B: CP-SAT solving.* If no catalogue cell fits (or all fail
+quality thresholds), build a CP-SAT model for the fortspinnung degrees.
+
+The model follows the same template as Phase 3 with the subject fixed as
+constants. Additional constraints and objectives:
+
+**Hard constraints:**
+- Pairwise consonance at every strong beat: for each required Jv value,
+  the interval between CS degree and subject degree must be in the safe
+  set. Variable intervals (§11.4) treated as dissonant (PR-022).
+- No parallel perfect intervals at common offsets between CS and subject
+  (PR-011, PR-012). Common offsets are the moments where both voices are
+  simultaneously sounding (D013).
+- Weak-beat step resolution (R015).
+- No unprepared strong-beat dissonance (PR-014). Any dissonance on a
+  strong beat must be a properly prepared suspension (PR-030 through
+  PR-033).
+- At Jv = -7: no fifths on strong beats (PR-020).
+- At Jv = -7: only 7-6 and 2-3 suspensions (PR-032).
+
+**Suspension chain support in the solver:**
+When the CS fortspinnung should use a suspension chain (determined by
+affect — suspensive archetype, or when the subject's running texture
+calls for a slower CS), the solver can be configured to prefer or
+require suspension patterns:
+- Preparation consonance on weak beat (PR-030).
+- Dissonance on strong beat (PR-033).
+- Resolution down by step (PR-031).
+These three constraints form a BoolVar-gated pattern in the solver.
+The objective rewards chains of linked suspensions.
+
+**Objective terms:**
+- Contrary motion bonus (CS moves opposite to subject at strong beats).
+- Oblique motion bonus (one voice sustains, other moves).
+- Suspension chain bonus (linked preparation-dissonance-resolution
+  cycles, weighted higher in the fortspinnung zone).
+- Rhythmic complementarity (already scored in pre-filtering).
+- Harmonic direction (CS degrees trace a directed path complementary
+  to the subject's trajectory — PR-050).
+- No figure-placement terms: the CS should have independent character.
+
+**Step 4d: CS kadenz.**
+
+The CS kadenz may abandon subject motifs entirely (motivic liquidation).
+Two approaches:
+
+*Conventional cadential formula:* If the subject's kadenz uses a standard
+cadential pattern, the CS kadenz uses the complementary voice of the same
+cadence type. For a 7-6 suspension chain resolving into the cadence, the
+CS provides the voice that creates the suspension dissonance. This is
+deterministic for standard cadence types.
+
+*CP-SAT solving:* Same model as fortspinnung, with the additional
+constraint that the CS's closing degree must be cadentially appropriate
+for the key.
+
+**Step 4e: Assembly and validation.**
+
+Concatenate the three zone results (kopfmotiv + fortspinnung + kadenz).
+Validate the full CS:
+
+1. Step connection at zone boundaries: the last degree of each zone and
+   the first degree of the next differ by at most a step.
+2. Global pair quality (§11.11):
+   - Invertibility: pair works in both voice positions (PR-056).
+   - Stretto compatibility: CS vs incoming subject at each required
+     stretto offset (PR-043).
+   - Sequenceability: pair clean at 3+ diatonic transposition levels
+     (PR-047).
+   - Fragment yield: >= 10 validated two-voice fragments (PR-055).
+   - Solo melodic quality of the CS: step preference, leap recovery,
+     climax, range (PR-001 through PR-009).
+3. If validation fails, try the next-best candidate from each zone and
+   reassemble.
+
+**Step 4f: CS rhythm determination.**
+
+CS rhythm is determined before CS pitch solving (same as subject). The CS
+rhythm interlocks with the subject rhythm: complementary density (long CS
+notes where the subject runs, short CS notes where the subject sustains).
+
+CS rhythm candidates are enumerated, scored by complementarity
+(`score_rhythmic_complementarity`), and truncated to
+`CS_RHYTHM_CANDIDATES_MAX`. For each surviving rhythm, the pitch solver
+runs. The best (rhythm, pitch) pair is selected.
+
+When the CS kopfmotiv uses augmentation, its rhythm is determined by the
+transformation (subject rhythm x2). When it uses inversion + rhythmic
+redistribution, the rhythm is enumerated independently.
 
 **Scaling.** Each additional voice adds O(V) pairwise constraints where
 V is the current voice count. Model size grows linearly with voice count.
@@ -1232,6 +1608,10 @@ failure from unlucky random draws. Relaxation is expected to be rare.
   pattern (which determines strong/weak beat indices), the harmonic
   skeleton, the constraint parameters, and the objective weights.
   Returns the solution (degree sequence) or None if infeasible.
+  Extended for pair-design integration: suspension chain support
+  (preparation-dissonance-resolution patterns as BoolVar-gated
+  constraints), variable interval handling (Taneyev §6.5), and
+  Jv-based interval filtering replacing the informal consonance tables.
 
 - **sg_kopfmotiv.py**: exhaustive Kopfmotiv search. Enumerate, filter,
   rank. Returns top-K candidates.
@@ -1240,10 +1620,24 @@ failure from unlucky random draws. Relaxation is expected to be rare.
   viability count, inversion key count, transposability count,
   fragmentation score, oscillation count, figure-placement count.
   Used both for Kopfmotiv ranking (Phase 2) and as CP-SAT objective
-  terms (Phase 3).
+  terms (Phase 3). Extended: full-pair sequenceability (§18.7),
+  fragment yield scoring (§18.6), multi-viewpoint quality assessment
+  (§11.11).
 
 - **sg_generate.py**: rewritten top-level pipeline. Orchestrates all
   phases. No relaxation/retry loop in the normal path.
+
+- **sg_transform.py** (new): transformation catalogue. Applies
+  inversion, augmentation, diminution, retrograde, retrograde-inversion
+  to degree/duration sequences. Compounds transformations. Safety
+  ranking for CS derivation strategies (pair_design.md §5.3). Metric
+  accent checking for retrograde and diminution (PR-027).
+
+- **sg_cells.py** (new): cell catalogue management. Extraction of cells
+  from subject, CS, answer, and all transformations. Chain building
+  with boundary smoothness scoring. Pitch adjustment via CP-SAT
+  (§18.4). CS assembly from cells (§18.5). Fragment yield counting.
+  Voice exchange tagging. Deduplication by degree/duration pattern.
 
 **Deleted modules (replaced by CP-SAT):**
 

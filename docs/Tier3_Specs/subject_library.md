@@ -64,18 +64,28 @@ the first failure:
 ### `consonance_set(inversion_interval: int) -> frozenset[int]`
 
 Returns the set of valid vertical intervals (mod 7, diatonic steps) for
-the given inversion distance.
+the given inversion distance. An interval is safe if it is consonant in
+BOTH the original position and the inverted position (Taneyev's Jv
+system, pair_design.md §6). This implements PR-020 (no fifths at Jv = -7)
+and PR-022 (variable intervals treated as dissonant).
 
-| inversion_interval | valid verticals mod 7 | named intervals |
-|---|---|---|
-| 7 (octave)  | {0, 2, 4, 5} | unisons, thirds, fifths, sixths |
-| 9 (tenth)   | {0, 2, 4, 5} | same |
-| 11 (twelfth)| {0, 2, 4}    | unisons, thirds, fifths |
+| inversion_interval | Jv   | valid verticals mod 7 | named intervals |
+|---|---|---|---|
+| 7 (octave)  | -7  | {0, 2, 5}    | unisons, thirds, sixths |
+| 9 (tenth)   | -9  | {0, 2, 4, 5} | unisons, thirds, fifths, sixths |
+| 11 (twelfth)| -11 | {0, 2, 4}    | unisons, thirds, fifths |
 
-Note: fourths (3 mod 7) are excluded because when inverted at the octave
-a fourth becomes a fifth — which is then a perfect consonance and subject
-to parallel-fifth rules. Brava forbids fifths between subject and CS
-(rule INV-01 in `counterpoint_rules.yaml`) to prevent this.
+At Jv = -7: the fifth (4 mod 7) is EXCLUDED because it inverts to a
+fourth (-3 mod 7), which is dissonant above the bass in two-part writing
+(PR-020). The sixth (5 mod 7) inverts to a third, which is consonant.
+
+At Jv = -11: the sixth (5 mod 7) is EXCLUDED because it inverts to a
+seventh, which is dissonant. The fifth (4 mod 7) is included because it
+inverts to a consonant interval at this distance.
+
+For compound Jv (multiple distances required simultaneously), use
+`combined_safe_intervals` in sg_harmony.py, which computes the
+intersection of all consonance sets (PR-023).
 
 Raises `ValueError` if `inversion_interval` not in {7, 9, 11}.
 

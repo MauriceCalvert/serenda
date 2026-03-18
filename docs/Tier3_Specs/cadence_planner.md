@@ -12,7 +12,7 @@ suspension from the tension curve.
 
 ## Functions
 
-### `plan_cadences(key_journey: list[tuple[int, str]], arc: DramaturgicArc, total_bars: int, bar_length: Fraction, scoring: Scoring, templates_path: Path) -> list[CadenceSpec]`
+### `plan_cadences(key_journey: list[tuple[int, str]], arc: DramaturgicArc, total_bars: int, bar_length: Fraction, scoring: Scoring, templates_path: Path, inversion_interval: int) -> list[CadenceSpec]`
 
 Returns one CadenceSpec per key arrival plus the final cadence.
 
@@ -25,7 +25,8 @@ Rules:
   `total_bars - 1` is merged with the final cadence (no duplicate).
 - `cadence_type_for` determines the type from tension and structural
   weight.
-- `suspension_for` determines the suspension from tension.
+- `suspension_for` determines the suspension from tension and
+  inversion distance (PR-021: no 4-3 at Jv = -7).
 - Bars consumed: PAC, IAC, and DC cadences consume 2 bars (bars = 2).
   HC cadences consume 1 bar (bars = 1).
 - local_key for each CadenceSpec: the key active at the resolution bar —
@@ -68,13 +69,21 @@ which is a principal structural area but receives "minor" weight because
 its mode is minor) and all secondary or passing arrivals. The tension
 curve has no effect on these by design. This is intentional, not a gap.
 
-### `suspension_for(tension: float) -> str | None`
+### `suspension_for(tension: float, inversion_interval: int) -> str | None`
 
-| tension          | result  |
-|---|---|
-| >= 0.7           | "4-3"   |
-| 0.4 <= t < 0.7   | "7-6"   |
-| < 0.4            | None    |
+| tension          | result (default) | result at Jv = -7 |
+|---|---|---|
+| >= 0.7           | "4-3"            | "7-6" (PR-021)    |
+| 0.4 <= t < 0.7   | "7-6"            | "7-6"             |
+| < 0.4            | None             | None              |
+
+**Invertibility constraint (PR-021, PR-032):** At Jv = -7 (invertible
+counterpoint at the octave, `inversion_interval == 7`), 4-3 suspensions
+are forbidden because they invert to a resolution moving toward a more
+dissonant interval. When `inversion_interval == 7` and tension >= 0.7,
+fall back to "7-6" instead of "4-3". At Jv = -9 and Jv = -11, "4-3" is
+permitted. The `inversion_interval` parameter is read from the
+`SubjectPair` passed to `plan_cadences`.
 
 Note: the 0.4 boundary is not aligned with the treatment boundaries in
 `entry_planner` (which are at 0.3, 0.5, 0.7). Consequently, in the
@@ -138,10 +147,14 @@ Assert `cadence_type_for(0.2, "major") == "HC"`.
 Assert `cadence_type_for(0.9, "minor") == "HC"`.
 
 ### `test_suspension_high`
-Assert `suspension_for(0.8) == "4-3"`.
+Assert `suspension_for(0.8, 9) == "4-3"` (4-3 permitted at Jv = -9).
+
+### `test_suspension_high_jv7_fallback`
+Assert `suspension_for(0.8, 7) == "7-6"` (4-3 forbidden at Jv = -7,
+falls back to 7-6 per PR-021).
 
 ### `test_suspension_mid`
-Assert `suspension_for(0.5) == "7-6"`.
+Assert `suspension_for(0.5, 7) == "7-6"`.
 
 ### `test_suspension_low`
-Assert `suspension_for(0.3)` is None.
+Assert `suspension_for(0.3, 7)` is None.

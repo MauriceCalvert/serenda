@@ -65,24 +65,65 @@ held for listening-test purposes; the generator produces more on demand.
 
 ### 3.2 The Countersubject
 
-The countersubject is composed once against the subject and is fixed
-for the entire piece. It is not regenerated per entry.
+The countersubject is co-designed with the subject as part of a single
+unit called the **pair**. A subject alone is half a design. Every quality
+metric, every constraint, every design decision applies to the pair, not
+to either voice in isolation. A subject that scores well on solo metrics
+but produces a weak CS is a bad subject.
+
+The CS is composed once against the subject and is fixed for the entire
+piece. It is not regenerated per entry.
+
+The CS is **derived from the subject by transformation**, not invented
+independently. The listener should hear the connection. The preferred
+derivation is inverted augmentation (contrary motion at half speed),
+which guarantees both pitch independence (contrary motion) and rhythmic
+independence (augmentation). See pair_design.md §5 for the full
+transformation catalogue and safety ranking.
 
 What makes a countersubject:
-- Rhythmic independence from the subject: if the subject moves in
-  semiquavers, the countersubject moves in quavers or crotchets, and
-  vice versa. The two lines must not compete rhythmically.
-- Contrary motion tendency: where the subject rises, the countersubject
-  tends to fall. This is the primary source of melodic independence.
-- Its own melodic shape: the countersubject must be a complete and
-  interesting melody in its own right. Test: does it make musical sense
-  heard alone?
+
+- **Transformation-based derivation**: the CS kopfmotiv is a recognisable
+  transformation of the subject's kopfmotiv. This is the CS's brand —
+  the listener must identify it on every recurrence.
+- **Motivic liquidation**: the degree of closeness to the subject's
+  material decreases through the CS's three zones (kopfmotiv,
+  fortspinnung, kadenz). The kopfmotiv is the most strict; the kadenz
+  may use conventional cadential formulae unrelated to the subject.
+- **Rhythmic independence**: the two voices must not compete rhythmically.
+  Complementarity (fraction of CS onsets falling between subject onsets)
+  must be at least 0.3; 0.5 is preferred.
+- **Contrary motion tendency**: where the subject rises, the CS tends to
+  fall. This is the primary source of melodic independence.
+- **Its own harmonic trajectory**: the CS outlines a harmonic path
+  complementary to the subject's. The two trajectories together form a
+  complete harmonic progression.
+- **Its own melodic shape**: the CS must be a complete and interesting
+  melody in its own right. Test: does it make musical sense heard alone?
+
+The full treatment is in pair_design.md (design guide) and pair_rules.md
+(consolidated rules: 23 hard, 16 soft, 16 preference).
 
 ### 3.3 Invertibility
 
 The countersubject must be invertible against the subject: that is, it
 must sound correct both when it is below the subject (orientation 1)
-and when it is above the subject (orientation 2).
+and when it is above the subject (orientation 2). This is formalised
+using Taneyev's vertical shift index Jv (pair_design.md §6).
+
+At Jv = -7 (invertible counterpoint at the octave), a fifth becomes a
+fourth under inversion, which is dissonant above the bass. Therefore
+fifths between the voices are forbidden on strong beats. The safe
+intervals are: unison/octave, third, sixth.
+
+Suspension compatibility is constrained by the Jv value. At Jv = -7,
+only 7-6 and 2-3 suspensions survive inversion. The 4-3 suspension is
+forbidden because its resolution moves to a more dissonant interval
+under inversion.
+
+When multiple Jv values are required simultaneously (e.g., octave and
+tenth for a 3-voice fugue), the allowed intervals are the intersection
+of all interval tables.
 
 What is preserved across entries: the pitch at every strong beat,
 transposed to the local key. These strong-beat pitches are the
@@ -109,9 +150,12 @@ consonance. This is the only case where the strong-beat skeleton
 changes between entries; it is a mechanical consequence of the tonal
 answer, not a musical decision.
 
-Invertibility is supported at three distances: the octave, the tenth,
-and the twelfth. Which distance is used for a given piece is determined
-when the subject pair is composed.
+Invertibility is supported at three distances: the octave (Jv = -7),
+the tenth (Jv = -9), and the twelfth (Jv = -11). Which distance is used
+for a given piece is determined when the subject pair is composed. For
+compound Jv (multiple distances required simultaneously), the allowed
+intervals are the intersection of all interval tables — the most
+restrictive set governs.
 
 ### 3.4 The Answer
 
@@ -212,7 +256,13 @@ primary means of key change in imitative music.
 
 A baroque episode has three fixed properties:
   Fragment — a 2-4 note figure taken from the subject head or the
-    countersubject tail. The same fragment throughout the episode.
+    countersubject tail. Drawn from the shared cell catalogue built
+    during pair generation (see subject_architecture.md §18). The
+    catalogue contains every contiguous sub-sequence of 2+ notes from
+    the subject, CS, answer, and all their transformations (inversion,
+    augmentation, diminution, retrograde, retrograde-inversion),
+    deduplicated by degree and duration pattern. The same fragment
+    throughout the episode.
   Transposition interval — the number of diatonic steps the fragment
     moves each bar (or half-bar). Fixed for the episode.
   Imitation offset — the time interval at which the second voice
@@ -342,10 +392,13 @@ with no assigned bass pattern is an incomplete plan, not a space
 for the realiser to fill with generic search.
 
 Motivic content in free passages: the upper voice in a free passage
-draws from subject head or CS tail fragments, not from independently
-generated counterpoint. In Bach, every bar is derivable from the
-subject material. There are no bars of generic counterpoint with no
-connection to the thematic material.
+draws from subject head or CS tail fragments in the shared cell
+catalogue, not from independently generated counterpoint. In Bach,
+every bar is derivable from the subject material. There are no bars of
+generic counterpoint with no connection to the thematic material. Voice
+exchange (Stimmtausch) — swapping material between voices — is also
+available; cells in the catalogue are tagged with their original voice
+and can be assigned to either voice.
 
 ---
 
@@ -661,10 +714,13 @@ addition without requiring changes to the imitative engine.
 
 Explicitly out of scope, to be addressed when they become relevant:
 
-  Counterpoint beyond two simultaneous voices: the countersubject
-  pair handles two voices. A fugue with three voices in simultaneous
-  counterpoint (double countersubject) requires a triple-counterpoint
-  pair. This is a composing-time decision, not an architecture problem.
+  Counterpoint beyond two simultaneous voices: handled by the pair
+  design's compound Jv system. When `inversion_distances` has two
+  entries (e.g., [9, 11] for a 3-voice fugue), triple counterpoint is
+  computed automatically — all three pairwise Jv values are checked
+  simultaneously at strong beats. See subject_architecture.md §11.9.
+  Extension to 4+ voices adds O(V) pairwise constraints; the CP-SAT
+  solver handles this. No additional architectural work is needed.
 
   Musica ficta and chromatic alteration: the system works in diatonic
   degrees and applies standard leading-tone sharpening. Expressive

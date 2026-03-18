@@ -244,6 +244,19 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
 - All `subject_degrees` and `cs_degrees` in [1, 7]
 - `max(subject_degrees) - min(subject_degrees) <= 7` (subject spans at most one octave)
 - `max(cs_degrees) - min(cs_degrees) <= 7` (CS spans at most one octave)
+- CS derives from subject by transformation (PR-051); the transformation
+  must be audible
+- At Jv = -7 (inversion_interval = 7): no fifths between subject and CS
+  on strong beats (PR-020)
+- At Jv = -7: only 7-6 and 2-3 suspensions (PR-021, PR-032)
+- Variable intervals (consonant in original, dissonant in derivative)
+  treated as dissonant in both positions (PR-022)
+- When inversion_interval in {9, 11} (compound Jv): allowed intervals
+  are the intersection of all interval tables (PR-023)
+- Pair works in both voice positions with zero hard-rule violations (PR-056)
+- Pair clean at >= 3 diatonic transposition levels (PR-047)
+- EpisodeSpec.fragment_degrees drawn from the shared cell catalogue
+  built during pair generation (subject_architecture.md §18)
 - `sum(cs_durations) <= ceil(sum(subject_durations) / bar_length) * bar_length`
   (CS does not exceed the entry window; see validate_pair in planner.md)
 - `FormalPlan.total_bars >= 1`
@@ -262,6 +275,9 @@ Sharps: "#". Flats: "b". Examples: `"C"`, `"G"`, `"F#"`, `"Am"`, `"Bm"`, `"Bbm"`
 - `EpisodeSpec.octaves.keys() == EpisodeSpec.register.keys()`
 - `CadenceSpec.cadence_type` in {"PAC", "HC", "IAC", "DC"}
 - `CadenceSpec.bars` in {1, 2}
+- `CadenceSpec.suspension` must not be "4-3" when the entry uses invertible
+  counterpoint at Jv = -7 (inversion_interval = 7); only "7-6" and "9-8"
+  survive inversion at the octave (PR-021)
 - `EpisodeSpec.from_key` equals the key active at `EpisodeSpec.start_bar`
   in the key_journey (i.e. the last key area whose bar <= start_bar)
 - `EpisodeSpec.to_key` equals the key active at `EpisodeSpec.start_bar +
@@ -317,6 +333,16 @@ class GeneratedSubjectPair:
     zones:             SubjectZones
     home_key:          str              # key string, e.g. "C", "Am"
     metre:             tuple[int, int]  # [numerator, denominator]
+    # Pair-design fields (subject_architecture.md §18, pair_design.md)
+    cs1_transform:     str              # transformation used for CS1 derivation, e.g.
+                                        # "inverted_augmentation", "inverted_redistribution"
+                                        # from TRANSFORM_SAFETY_ORDER (PR-051)
+    cs2_transform:     str | None       # transformation used for CS2; None if cs2 absent
+    cell_catalogue:    object | None    # CellCatalogue from sg_cells.py; built from subject +
+                                        # CS + answer and all transformations (§18.1).
+                                        # Used by subject_scorer for fragment yield counting
+                                        # and by episode_planner for fragment selection.
+                                        # None only during incremental construction.
 ```
 
 `cs1_degrees` / `cs1_durations` are always present. `cs2_degrees` /
@@ -411,14 +437,20 @@ to select safe imitation offsets.
 ```python
 @dataclass(frozen=True)
 class SubjectScore:
-    stretto_viability:       float  # [0, 1]; 1 = passes all stretto checks
-    inversion_consonance:    float  # [0, 1]; fraction of strong beats consonant at all distances
-    tonal_answer_compat:     float  # [0, 1]; 1 = stretto also passes against tonal answer
-    cell_independence:       float  # [0, 1]; 0 = cells identical, 1 = fully independent
-    melodic_quality:         float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
-    cell_sequenceability:    float  # [0, 1]; weighted by sequenceability_weight from affect
-    overall:                 float  # weighted sum using per-genre priority table
-    genre_type:              str    # "fugue" | "invention"
+    stretto_viability:          float  # [0, 1]; 1 = passes all stretto checks
+    inversion_consonance:       float  # [0, 1]; fraction of strong beats consonant at all Jv
+    tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
+    cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
+    melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
+    cell_sequenceability:       float  # [0, 1]; weighted by sequenceability_weight from affect
+    # Pair-design components (pair_design.md §4, pair_rules.md)
+    cs_rhythmic_complementarity: float # [0, 1]; fraction of CS onsets between subject onsets (PR-026/028)
+    cs_melodic_quality:          float # [0, 1]; CS assessed as independent melody (PR-001 to PR-009)
+    pair_sequenceability:        float # [0, 1]; full pair clean at N transposition levels (PR-047/048)
+    fragment_yield:              float # [0, 1]; validated two-voice fragment count normalised (PR-055)
+    cs_stretto_compatibility:    float # [0, 1]; CS clean at stretto offsets vs incoming subject (PR-043)
+    overall:                     float # weighted sum using per-genre priority table
+    genre_type:                  str   # "fugue" | "invention"
 ```
 
 ---

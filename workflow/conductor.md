@@ -98,43 +98,6 @@ The conductor must judge the music, not the fault log.
 Never glob or list the project root bare. Always qualify:
 - Subdirectory: `src/**/*.py`
 - Pattern suffix: `**/*.py`
-- Use ripgrep with `--type py`
-
-## Writing Files
-
-**Never rewrite a large file whole.** `git-bash:write_file` and
-`Filesystem:write_file` pass the entire content as a single JSON string over
-the MCP connection. Files over ~10KB will time out consistently. The file
-either never gets written or is written partially with no error reported.
-
-**For edits to existing files** (any size): always use `Filesystem:edit_file`
-with targeted oldText/newText pairs. This is the correct tool for all
-document updates.
-
-**For new files under ~10KB**: `git-bash:write_file` is fine. It is always
-available without tool_search.
-
-**For new files over ~10KB**: write via `git-bash:bash` using Python:
-```
-git-bash:bash: python3 -c "
-import pathlib
-pathlib.Path(r'D:\path\to\file').write_text('''...content...''', encoding='utf-8')
-"
-```
-Split into multiple bash calls if the content itself is very large.
-
-`Filesystem:write_file` — deferred, requires tool_search. No advantage over
-`git-bash:write_file`; only use it if git-bash is unavailable.
-
-## Presenting Files
-
-`present_files` only serves files from Claude's container filesystem
-(`/mnt/user-data/outputs/`). It cannot serve Windows paths (`D:\...`) directly.
-
-To present a Windows file:
-1. Copy it to the container: `Filesystem:copy_file_user_to_claude` with the
-   Windows path.
-2. Then call `present_files` with the resulting container path.
 
 ---
 
@@ -187,13 +150,6 @@ Task briefs are pasted verbatim into Claude Code. They must be self-contained.
 Claude Code has no memory of your conversation history.
 
 **The brief is the only place musical knowledge enters the system.**
-
-**Task sizing rule:** Keep each brief to ONE concern:
-- Code change only (no audit), OR
-- Audit/analysis only (no code change)
-- Max 3 files modified per brief, more if changes are minor.
-- If a checkpoint requires a full audit, make it a separate follow-up brief.
-- If a task has two parts (fix + validate), split into two briefs.
 
 ### 3. Musician Review (mandatory gate)
 
@@ -378,7 +334,6 @@ Entries are in reverse chronological order (most recent phase first).
 
 ## Session Management
 
-- Keep task briefs focused.
 - Make changes without approval.
 - Don't display code or plans, write them.
 

@@ -22,7 +22,7 @@ Calls sub-planners in this fixed order:
 3. `total_bars = self._estimate_total_bars(genre, tempo, affect)`
 4. `key_journey = key_planner.plan_key_journey(genre, total_bars, key)`
 5. `arc = arc_planner.plan_arc(genre, total_bars, affect, scoring)`
-6. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, metre)`
+6. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, metre, scoring, self._templates_path, pair.inversion_interval)`
 7. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, genre, scoring)`
 8. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring)`
 9. `self._validate_coverage(entries, episodes, cadences, pair, total_bars, metre)`

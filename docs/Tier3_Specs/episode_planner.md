@@ -55,12 +55,28 @@ their absence.
 
 Returns `(degrees, durations)` for the episode fragment.
 
+**Current implementation** (two-source extraction):
+
 - `"subject_head"`: first 2–4 notes of the subject, through the first
   note with duration >= `pair.bar_length / 2`, or the first 4 notes if
   no such note exists within the first 4.
 - `"cs_tail"`: last 2–4 notes of the CS; specifically the notes in the
   final beat of the CS, or the last 4 notes if fewer than 4 fall in
   the final beat.
+
+**Planned replacement** (cell catalogue): when the shared cell catalogue
+(subject_architecture.md §18, sg_cells.py) is integrated, `fragment_from`
+should draw from the catalogue rather than extracting directly. The
+catalogue contains every contiguous 2+ note sub-sequence from subject, CS,
+answer, and all their transformations (inversion, augmentation, diminution,
+retrograde, retrograde-inversion), deduplicated and pre-validated for
+consonance. This provides a richer and pre-checked fragment vocabulary.
+Voice exchange (Stimmtausch) — assigning a cell originally from the subject
+to the CS voice or vice versa — is also available via the catalogue's
+`original_voice` tag. The alternating source logic ("subject_head" then
+"cs_tail") would be replaced by a selection strategy that draws from the
+full catalogue ranked by sequenceability, source diversity, and consonance
+quality. Until this integration, the current two-source model is functional.
 
 The `validate_pair` invariant guarantees that the subject and CS span
 at most one octave in diatonic steps; therefore any fragment extracted

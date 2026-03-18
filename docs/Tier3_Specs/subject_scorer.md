@@ -1,7 +1,8 @@
 # Spec: subject_scorer.py
 
 **Responsibility:** Assess a `GeneratedSubjectPair` using the per-genre
-priority table from subject_architecture.md §18. Returns a `SubjectScore`.
+priority table from subject_architecture.md §18 and the pair quality
+metrics from pair_design.md §4 and pair_rules.md. Returns a `SubjectScore`.
 Does not generate; does not modify the subject.
 
 **File:** `subject_scorer.py`
@@ -11,14 +12,37 @@ Does not generate; does not modify the subject.
 ## Constants
 
 ```python
-FUGUE_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.20, 0.12, 0.08, 0.05)
-# Priority order: stretto_viability, inversion_consonance, tonal_answer_compat,
-# cell_independence, melodic_quality, cell_sequenceability
+FUGUE_WEIGHTS: tuple[float, ...] = (
+    0.22,  # stretto_viability
+    0.18,  # inversion_consonance
+    0.15,  # tonal_answer_compat
+    0.10,  # cell_independence
+    0.08,  # melodic_quality (subject)
+    0.05,  # cell_sequenceability (kopfmotiv only)
+    # Pair-design components
+    0.07,  # cs_rhythmic_complementarity
+    0.05,  # cs_melodic_quality
+    0.05,  # pair_sequenceability (full pair, §18.7)
+    0.03,  # fragment_yield
+    0.02,  # cs_stretto_compatibility
+)
+# Priority order: stretto first (fugue), then invertibility, then pair quality
 
-INVENTION_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.18, 0.12, 0.10, 0.05)
-# Priority order: cell_sequenceability, inversion_consonance, harmonic_clarity,
-# cell_independence, melodic_quality, stretto_viability
-# (harmonic_clarity maps to tonal_answer_compat field in SubjectScore)
+INVENTION_WEIGHTS: tuple[float, ...] = (
+    0.22,  # cell_sequenceability (kopfmotiv only)
+    0.18,  # inversion_consonance
+    0.12,  # tonal_answer_compat / harmonic_clarity
+    0.10,  # cell_independence
+    0.08,  # melodic_quality (subject)
+    0.03,  # stretto_viability
+    # Pair-design components
+    0.07,  # cs_rhythmic_complementarity
+    0.05,  # cs_melodic_quality
+    0.07,  # pair_sequenceability (full pair, §18.7)
+    0.05,  # fragment_yield
+    0.03,  # cs_stretto_compatibility
+)
+# Priority order: sequenceability first (invention), then pair quality
 
 MIN_CELL_B_LENGTH: Fraction = Fraction(1, 4)  # minimum secondary cell length (one beat)
 MIN_INDEPENDENCE_THRESHOLD: float = 0.50      # fraction of positions that must differ
@@ -193,6 +217,88 @@ This score is multiplied by `brief.sequenceability_weight` when
 computing the invention-genre `overall` score (the weight table already
 encodes this; no double-weighting).
 
+### `score_cs_rhythmic_complementarity`
+
+```python
+def score_cs_rhythmic_complementarity(
+    pair: GeneratedSubjectPair,
+) -> float:
+```
+
+Returns the rhythmic complementarity between subject and CS using
+`sg_rhythm_enum.score_rhythmic_complementarity`. Values below
+`COMPLEMENTARITY_MIN` (0.3, PR-026) return 0.0. Values above
+`COMPLEMENTARITY_PREFERRED` (0.5, PR-028) return 1.0. Values in between
+are linearly interpolated.
+
+### `score_cs_melodic_quality`
+
+```python
+def score_cs_melodic_quality(
+    pair:  GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> float:
+```
+
+Same heuristic as `score_melodic_quality` but applied to
+`pair.cs_degrees` and `pair.cs_durations`. The CS is assessed as an
+independent melody (pair_design.md §4.1). Penalises the same faults:
+augmented/diminished intervals not resolved by step, consecutive
+same-direction leaps, monotony, narrow range.
+
+Additionally penalises (0.1 each):
+- More than two consecutive repeated pitches (PR-004).
+- No single melodic climax — the highest pitch appears more than once
+  (PR-007).
+
+### `score_pair_sequenceability`
+
+```python
+def score_pair_sequenceability(
+    pair:  GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> float:
+```
+
+Tests the full subject+CS pair (not just the kopfmotiv) at diatonic
+transposition levels 1 through 5 (pair_design.md §11.2, PR-047). At
+each level, transpose both voices and check for parallel fifths/octaves
+between them. Returns:
+- 1.0 if clean at >= `SEQUENCEABLE_LEVELS_PREFERRED` (4) levels.
+- 0.75 if clean at `SEQUENCEABLE_LEVELS_MIN` (3) levels.
+- 0.5 if clean at 2 levels.
+- 0.0 if clean at < 2 levels.
+
+### `score_fragment_yield`
+
+```python
+def score_fragment_yield(
+    pair: GeneratedSubjectPair,
+) -> float:
+```
+
+Counts validated two-voice fragments from the pair's cell catalogue
+(subject_architecture.md §18.6, PR-055). Uses
+`sg_cells.count_fragment_yield`. Returns:
+- 1.0 if yield >= 20 fragments.
+- Linearly interpolated for 10 <= yield < 20.
+- 0.0 if yield < `FRAGMENT_YIELD_MIN` (10).
+
+### `score_cs_stretto_compatibility`
+
+```python
+def score_cs_stretto_compatibility(
+    pair:  GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> float:
+```
+
+Checks the CS against the incoming subject at each viable stretto offset
+(PR-043). For each offset in `pair.stretto_offsets`, detect parallel
+faults between the CS and the incoming subject at that offset. Returns
+`clean_offsets / total_offsets`. When no stretto offsets exist (stretto
+not viable), returns 1.0 (not required; not penalised).
+
 ---
 
 ## Tests
@@ -262,3 +368,73 @@ Assert `result.cell_sequenceability == 0.5`.
 ### `test_score_overall_weighted`
 Assert `result.overall` equals the manually computed weighted sum
 of the component scores using the appropriate weight table.
+
+### `test_score_overall_weighted_11_components`
+Assert that the weight table has 11 entries (6 original + 5 pair-design)
+and that they sum to 1.0 for both FUGUE_WEIGHTS and INVENTION_WEIGHTS.
+
+### `test_score_cs_complementarity_high`
+Construct a pair where subject has [1/4]*4 and CS has [1/8]*8 (many
+CS onsets between subject onsets). Assert
+`result.cs_rhythmic_complementarity >= 0.8`.
+
+### `test_score_cs_complementarity_lockstep`
+Construct a pair where subject and CS have identical rhythm [1/4]*4.
+All CS onsets coincide with subject onsets. Assert
+`result.cs_rhythmic_complementarity == 0.0`.
+
+### `test_score_cs_complementarity_below_threshold`
+Construct a pair with complementarity score 0.25 (below
+COMPLEMENTARITY_MIN = 0.3). Assert
+`result.cs_rhythmic_complementarity == 0.0`.
+
+### `test_score_cs_melodic_quality_clean`
+Construct a CS with clean scalar motion, no augmented intervals, no
+consecutive same-direction leaps, single climax. Assert
+`result.cs_melodic_quality >= 0.9`.
+
+### `test_score_cs_melodic_quality_repeated_notes`
+Construct a CS with three consecutive repeated pitches (PR-004 violation).
+Assert `result.cs_melodic_quality < 1.0`.
+
+### `test_score_cs_melodic_quality_no_climax`
+Construct a CS where the highest pitch appears three times (PR-007
+violation). Assert `result.cs_melodic_quality < 1.0`.
+
+### `test_score_pair_sequenceability_clean_at_4`
+Construct a pair that transposes cleanly (no parallel fifths/octaves)
+at 4 diatonic levels. Assert
+`result.pair_sequenceability == 1.0`.
+
+### `test_score_pair_sequenceability_clean_at_2`
+Construct a pair clean at only 2 transposition levels. Assert
+`result.pair_sequenceability == 0.5`.
+
+### `test_score_pair_sequenceability_none`
+Construct a pair that produces parallel fifths at every transposition
+level. Assert `result.pair_sequenceability == 0.0`.
+
+### `test_score_fragment_yield_abundant`
+Construct a pair with >= 20 validated two-voice fragments in the cell
+catalogue. Assert `result.fragment_yield == 1.0`.
+
+### `test_score_fragment_yield_minimum`
+Construct a pair with exactly 10 fragments (FRAGMENT_YIELD_MIN). Assert
+`result.fragment_yield > 0.0`.
+
+### `test_score_fragment_yield_below_minimum`
+Construct a pair with < 10 fragments. Assert
+`result.fragment_yield == 0.0`.
+
+### `test_score_cs_stretto_compat_all_clean`
+Construct a pair where the CS produces no parallel faults against the
+incoming subject at any stretto offset. Assert
+`result.cs_stretto_compatibility == 1.0`.
+
+### `test_score_cs_stretto_compat_half_clean`
+Construct a pair where the CS is clean at 1 of 2 stretto offsets.
+Assert `result.cs_stretto_compatibility == 0.5`.
+
+### `test_score_cs_stretto_compat_no_stretto`
+Construct a pair with empty stretto_offsets (stretto not viable). Assert
+`result.cs_stretto_compatibility == 1.0` (not required; not penalised).

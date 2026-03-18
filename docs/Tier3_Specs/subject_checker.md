@@ -17,6 +17,23 @@ fact. This implements D008 (no downstream fixes) and grounds D013
 
 **File:** `subject_checker.py`
 
+**Relationship to pair rules (pair_rules.md):** This module implements the
+registration-time checks for PR-011 (no parallel fifths) and PR-012 (no
+parallel octaves/unisons) across all (treatment, key, stretto_offset)
+combinations. The pair-design rules define additional voice-pair constraints
+that are checked at different stages:
+
+- PR-020 (no fifths at Jv = -7 on strong beats): enforced at CS generation
+  time by the CP-SAT solver in sg_solver.py, not at registration time.
+- PR-015 (hidden fifths/octaves): soft rule; enforced as a penalty in the
+  solver, not checked here.
+- PR-017 (cross-relations): soft rule; enforced as a penalty in the solver.
+- PR-043 (CS vs incoming subject at stretto offsets): enforced at CS
+  generation time and validated by `score_pair_quality` in sg_objective.py.
+
+The subject_checker's scope is post-generation registration-time validation.
+The pair-design rules are enforced at generation time by the solver.
+
 ---
 
 ## Terminology

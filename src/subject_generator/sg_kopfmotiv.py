@@ -55,7 +55,7 @@ def search_kopfmotiv(
     note_counts: set[int] = {len(p) for p in rhythm_patterns}
     span_limit: int = (
         KOPFMOTIV_SPAN_FUGUE
-        if brief.stretto in ("required", "expected")
+        if brief.stretto == "required"
         else KOPFMOTIV_SPAN_INV
     )
 
@@ -222,7 +222,9 @@ def _check_interval_vocabulary(
 
     total_moves: int = n - 1
     step_fraction: float = stepwise_count / total_moves
-    if step_fraction < brief.interval_vocabulary.step_bias - 0.15:
+    min_steps: int = int(brief.interval_vocabulary.step_bias * total_moves)
+    achievable_threshold: float = min_steps / total_moves
+    if step_fraction < achievable_threshold:
         return False
 
     return True
