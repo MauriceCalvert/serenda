@@ -1,4 +1,9 @@
-# Subject Generation Algorithm
+# Subject Generation Algorithm (SUPERSEDED)
+
+> **This document is superseded by the CP-SAT rewrite spec at
+> `docs/Tier3_Specs/subject_generator.md` and the pair design at
+> `docs/Tier2_Design/pair_design.md`. Retained for historical reference
+> only. Do not use as a source of truth for the current implementation.**
 
 This document specifies the complete rules and constraints for generating fugue subjects, answers, and countersubjects in Andante.
 

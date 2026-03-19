@@ -581,13 +581,23 @@ transposed stepwise, repeated at successive pitch levels. If the pair
 produces parallel faults when transposed by a second, sequences are
 impossible and half the episode vocabulary is dead.
 
-### 11.2 Testing
+### 11.2 Scoring
 
-`count_transposable_levels` currently tests the kopfmotiv alone. It
-must be extended to the full subject+CS pair. The test: transpose
-both voices by 1, 2, 3, 4, and 5 diatonic steps. At each level,
-check for parallel fifths and octaves between the voices. A pair that
-is clean at 3+ levels is good; clean at 4+ is excellent.
+`score_pair_sequenceability` counts the number of distinct generic
+intervals between subject and CS on strong beats (0–5, capped at 5).
+More intervallic variety on strong beats means the pair survives
+sequential transposition better — consecutive identical perfect
+intervals are the sequencing hazard.
+
+Note: the earlier approach of transposing both voices by the same
+diatonic amount and checking for parallel faults was broken — generic
+intervals are invariant under equal transposition, so the result was
+always 0 or 5.
+
+**Invention gate:** pairs with sequenceability = 0 are hard-rejected
+for inventions (episodes depend entirely on sequences). Fugues are
+unaffected — they have stretto, fragmentation, and other episode
+devices.
 
 ### 11.3 Voice Exchange (Stimmtausch)
 

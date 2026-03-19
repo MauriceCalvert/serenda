@@ -113,7 +113,8 @@ DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 # ---------------------------------------------------------------------------
 
 VALID_DURATIONS: frozenset[Fraction] = frozenset({
-    Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 16),
+    Fraction(1, 2), Fraction(3, 8), Fraction(1, 4),
+    Fraction(1, 8), Fraction(1, 16),
 })
 
 # ---------------------------------------------------------------------------

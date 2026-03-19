@@ -329,16 +329,23 @@ Cross-ref: §10.2.
 
 ## H. Sequenceability
 
+### Hard (invention only)
+
+**PR-047a** For inventions: sequenceability score must be > 0
+(at least 2 distinct generic intervals on strong beats). A pair
+with score 0 cannot support sequential episodes. Fugues are exempt.
+Cross-ref: §11.2.
+
 ### Soft
 
-**PR-047** The full subject+CS pair must be cleanly transposable
-(no parallel faults) at 3 or more diatonic levels.
+**PR-047** The full subject+CS pair should have 3+ distinct generic
+intervals on strong beats (sequenceability score ≥ 3).
 Cross-ref: §11.2.
 
 ### Preference
 
-**PR-048** Prefer pairs clean at 4+ diatonic transposition levels.
-More levels = richer episode vocabulary.
+**PR-048** Prefer pairs with 4+ distinct strong-beat intervals.
+More variety = richer episode vocabulary.
 Cross-ref: §11.2.
 
 ---

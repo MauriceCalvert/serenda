@@ -32,8 +32,10 @@ _SORTED_DURATIONS: list[Fraction] = sorted(
 def _check_grid_alignment(
     pattern: list[Fraction],
     zone_onset: Fraction,
+    bl: Fraction,
 ) -> bool:
-    """Return True if every note starts on its own duration grid.
+    """Return True if every note starts on its own duration grid
+    and no note crosses a bar boundary.
 
     Simple durations (1/n): grid = duration itself.
     Dotted durations (3/n): grid = undotted value (2/3 of duration).
@@ -42,6 +44,9 @@ def _check_grid_alignment(
     for dur in pattern:
         grid: Fraction = dur * Fraction(2, 3) if dur.numerator == 3 else dur
         if onset % grid != 0:
+            return False
+        bar_pos: Fraction = onset % bl
+        if bar_pos + dur > bl:
             return False
         onset += dur
     return True
@@ -484,6 +489,7 @@ def enumerate_rhythm_patterns(
                 if not _check_grid_alignment(
                     pattern=pattern,
                     zone_onset=zone_onset,
+                    bl=bl,
                 ):
                     continue
                 seen.add(key)

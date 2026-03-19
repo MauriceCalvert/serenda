@@ -55,9 +55,14 @@ is no longer needed; its stretto-checking logic is absorbed into
 ## Constants
 
 ```python
-# --- Existing (from constants.py, unchanged) ---
+# --- Existing (from constants.py) ---
 # CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES, VALID_DURATIONS,
 # KOPFMOTIV_SPAN_FUGUE, KOPFMOTIV_SPAN_INV, TONIC_MAX_RECURRENCE
+#
+# VALID_DURATIONS: {1/2, 3/8, 1/4, 1/8, 1/16}
+#   3/8 (dotted quarter) added 2026-03-19. Dotted sixteenth (3/16)
+#   rejected — forces notes onto 32nd-note grid positions, not
+#   idiomatic for invention/fugue subjects.
 
 # --- New (in constants.py) ---
 KOPFMOTIV_TOP_K:        int = 10       # candidates carried from Phase 2 to Phase 3
@@ -76,6 +81,13 @@ OBLIQUE_MOTION_BONUS:   int = 20       # bonus per strong-beat oblique move
 
 # CS rhythm pre-filtering
 CS_RHYTHM_CANDIDATES_MAX: int = 50     # max rhythms passed to solver per CS voice
+
+# Fortspinnung ordering caps
+MAX_FORT_ORDERINGS: int = 3            # per multiset, subject fortspinnung
+MAX_CS_FORT_ORDERINGS: int = 5         # per multiset, CS fortspinnung
+
+# Solver span constraint
+SOLVER_MAX_SPAN_DIATONIC: int = 7      # max cumulative diatonic span per zone (= octave)
 
 # Pair quality thresholds (from pair_rules.md)
 COMPLEMENTARITY_MIN: float = 0.3       # PR-026: below this = rhythmic lock-step
@@ -174,17 +186,24 @@ multiset. Deduplicate by pattern tuple.
 ascending (durations increase toward the end — cadential broadening).
 
 **Zone `"fortspinnung"` (default):** For each multiset, emit up to
-three orderings:
-1. Descending: longest durations first (pillars on early strong beats).
-2. Ascending: shortest first (if different from descending).
-3. Uniform: all equal (if the multiset is uniform and differs from above).
+`max_orderings` orderings (default 3 for subject, 5 for CS) via direct
+construction: place the longest note at evenly-spaced positions across
+the multiset, fill the rest sorted ascending. This avoids the factorial
+blowup of full permutation enumeration. When `max_orderings` is None,
+all distinct permutations are generated using a next-permutation
+algorithm (O(n) per permutation, no `seen` set needed).
 
-**Constraints on all patterns (unchanged):**
+**Constraints on all patterns:**
 
 - Every duration in VALID_DURATIONS (L006).
 - Sum equals zone_duration exactly.
-- At least one note onset on an internal strong beat (waived when none
-  exists in the zone).
+- Grid alignment: each note starts on its own duration grid. Simple
+  durations (1/n) use the duration itself as grid; dotted durations
+  (3/n) use the undotted value (2/3 of duration) as grid.
+- Bar-boundary check: no note may cross a bar boundary. A note starting
+  at bar_pos within the bar with duration d is rejected if bar_pos + d
+  exceeds the bar length. In practice this only affects dotted durations
+  (simple durations on their own grid can never cross a barline).
 
 ### `classify_beats`
 
@@ -317,6 +336,8 @@ class SolverContext:
     suspension_types: frozenset[str]       # e.g. {"7-6", "2-3"} at Jv=-7 (PR-032)
     variable_intervals: frozenset[int]     # intervals requiring dissonant treatment (PR-022)
     stretto_offsets: list[Fraction] | None # offsets to check CS vs incoming subject (PR-043)
+    preceding_degree: int | None           # last degree of preceding zone (junction constraint)
+    max_span_diatonic: int | None          # cumulative pitch span limit (SOLVER_MAX_SPAN_DIATONIC)
 ```
 
 ### `FixedVoice`
@@ -390,11 +411,19 @@ if INFEASIBLE.
    Encoded as AllowedAssignments on (d[k], d[k+1]).
 
    Contour: depends on `ctx.contour`:
-   - "arch": define auxiliary variables tracking cumulative direction.
-     At least one ascending run followed by at least one descending run.
-   - "descending": d[0] >= d[last].
-   - "ascending": d[0] <= d[last].
+   - "arch": d[0] <= d[mid], d[mid] >= d[last].
+   - "descending": strict non-ascending step pairs via AllowedAssignments.
+   - "ascending": d[last] >= d[0].
    - "mixed": no contour constraint.
+
+   Cumulative span (when `ctx.max_span_diatonic` is set):
+   - Auxiliary variables `pl[k]` track cumulative diatonic pitch offset
+     from position 0. `pl[0] = 0`; `pl[k+1] = pl[k] + degree_distance(d[k], d[k+1])`.
+   - Encoded via AllowedAssignments on `(d[k], d[k+1], pl[k], pl[k+1])`
+     with a precomputed transition table.
+   - `max(pl) - min(pl) <= max_span_diatonic` via AddMinEquality/AddMaxEquality.
+   - Prevents cumulative ascending thirds (e.g. 1-3-5-7-2-4) from blowing
+     out the tessitura across a zone. Default 7 = one octave.
 
 3. **Pairwise constraints (CS phases only).** For each FixedVoice in
    `ctx.fixed_voices`, at each strong-beat index `k`:
@@ -551,7 +580,7 @@ score with component breakdowns:
    PR-019).
 3. **Global pair quality**: invertibility check at all required Jv values,
    stretto compatibility at all required offsets (CS vs incoming subject),
-   sequenceability level count (full pair, not just kopfmotiv),
+   sequenceability score (distinct strong-beat interval count, 0-5),
    fragment yield from cell catalogue (PR-043 through PR-058).
 
 ### `PairQualityScore`
@@ -1245,5 +1274,27 @@ with zero hard-rule violations (PR-056).
 count_fragment_yield(catalogue, subject, CS) >= FRAGMENT_YIELD_MIN.
 
 **test_generate_pair_sequenceable**
-The full subject+CS pair is clean at >= SEQUENCEABLE_LEVELS_MIN diatonic
-transposition levels.
+The full subject+CS pair has sequenceability score >= 1 (invention) or
+>= 0 (fugue). Score = count of distinct generic intervals on strong beats,
+capped at 5.
+
+---
+
+## Appendix: Pair Rules (PR-001 through PR-058)
+
+Merged from `pair_rules.md` (2026-03-19). See pair_design.md for rationale
+and cross-references.
+
+The full pair rule set is maintained in `docs/Tier2_Design/pair_rules.md`
+and is incorporated here by reference. Key updates since the original
+rule set:
+
+- **PR-047a (new, hard, invention only):** Sequenceability score > 0
+  required for inventions. Score = count of distinct generic intervals
+  on strong beats between subject and CS. A pair with 0 distinct
+  intervals cannot support sequential episodes.
+- **PR-047 (revised, soft):** Target sequenceability score ≥ 3.
+- **PR-048 (revised, preference):** Prefer score ≥ 4.
+- Sequenceability is no longer measured by transposition-level counting
+  (the old metric was invariant under equal transposition and always
+  returned 0 or 5).
