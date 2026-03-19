@@ -27,6 +27,11 @@ MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
 KOPFMOTIV_SPAN_FUGUE: int = 5
 KOPFMOTIV_SPAN_INV:   int = 9
 
+# Maximum diatonic span within a single solver zone (fortspinnung / kadenz / CS).
+# Prevents cumulative leaps from blowing out the tessitura.
+# 7 = octave in diatonic steps.
+SOLVER_MAX_SPAN_DIATONIC: int = 7
+
 # ---------------------------------------------------------------------------
 # Interval safety classes
 # ---------------------------------------------------------------------------

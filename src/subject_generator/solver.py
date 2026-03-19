@@ -68,6 +68,7 @@ class SolverContext:
     stretto_offsets: list[Fraction] | None = None
     prefix_degrees: list[int] | None = None
     preceding_degree: int | None = None
+    max_span_diatonic: int | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -314,6 +315,44 @@ def solve_pitch_sequence(
         mid: int = n // 2
         model.add(d[0] <= d[mid])
         model.add(d[mid] >= d[-1])
+
+    # Step 7b: Span constraint (diatonic steps, cumulative pitch tracking)
+    if ctx.max_span_diatonic is not None and n >= 2:
+        # Precompute degree_distance lookup: dd_table[a][b] = signed step.
+        dd_table: dict[tuple[int, int], int] = {
+            (a, b): degree_distance(d1=a, d2=b)
+            for a in range(1, 8) for b in range(1, 8)
+        }
+        # pitch_level[k] = cumulative diatonic offset from position 0.
+        max_span: int = ctx.max_span_diatonic
+        pl: list[cp_model.IntVar] = [
+            model.new_int_var(lb=-max_span, ub=max_span, name=f"pl_{k}")
+            for k in range(n)
+        ]
+        model.add(pl[0] == 0)
+        # Precompute the transition table once (same for every step).
+        span_tuples: list[tuple[int, int, int, int]] = []
+        for a in range(1, 8):
+            for b in range(1, 8):
+                dd: int = dd_table[(a, b)]
+                for lv in range(-max_span, max_span + 1):
+                    nlv: int = lv + dd
+                    if -max_span <= nlv <= max_span:
+                        span_tuples.append((a, b, lv, nlv))
+        for k in range(n - 1):
+            model.add_allowed_assignments(
+                [d[k], d[k + 1], pl[k], pl[k + 1]], span_tuples,
+            )
+        # Constrain total span: max(pl) - min(pl) <= max_span.
+        pl_min: cp_model.IntVar = model.new_int_var(
+            lb=-max_span, ub=max_span, name="pl_min",
+        )
+        pl_max: cp_model.IntVar = model.new_int_var(
+            lb=-max_span, ub=max_span, name="pl_max",
+        )
+        model.add_min_equality(pl_min, pl)
+        model.add_max_equality(pl_max, pl)
+        model.add(pl_max - pl_min <= max_span)
 
     # Step 8: Pairwise parallel-fifth avoidance (CS only)
     for fv in ctx.fixed_voices:

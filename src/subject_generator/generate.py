@@ -26,6 +26,7 @@ from src.subject_generator.constants import (
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
     SEED_COUNT,
+    SOLVER_MAX_SPAN_DIATONIC,
     SOLVER_TIME_LIMIT_MS,
     SPAN_BONUS,
     SUSPENSION_CHAIN_BONUS,
@@ -289,6 +290,7 @@ def _generate_single_seed(
                     objective_weights=objective_weights,
                     time_limit_ms=SOLVER_TIME_LIMIT_MS,
                     preceding_degree=km.degrees[-1],
+                    max_span_diatonic=SOLVER_MAX_SPAN_DIATONIC,
                 )
                 fort_result: list[int] | None = solve_pitch_sequence(ctx=fort_ctx)
                 if fort_result is None:
@@ -320,6 +322,7 @@ def _generate_single_seed(
                         objective_weights=objective_weights,
                         time_limit_ms=SOLVER_TIME_LIMIT_MS,
                         preceding_degree=fort_result[-1],
+                        max_span_diatonic=SOLVER_MAX_SPAN_DIATONIC,
                     )
                     kad_result: list[int] | None = solve_pitch_sequence(ctx=kad_ctx)
                     if kad_result is None:
@@ -879,6 +882,7 @@ def _solve_best_cs_safe(
             prefix_degrees=effective_prefix,
             variable_intervals=variable_intervals,
             stretto_offsets=stretto_offsets,
+            max_span_diatonic=SOLVER_MAX_SPAN_DIATONIC,
         )
         result: list[int] | None = solve_pitch_sequence(ctx=ctx)
         if result is not None:
