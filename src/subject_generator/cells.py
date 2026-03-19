@@ -26,8 +26,15 @@ from src.subject_generator.transform import apply_transform
 
 @dataclasses.dataclass(frozen=True)
 class Cell:
-    """A contiguous sub-sequence extracted from a voice."""
-    degrees: tuple[int, ...]
+    """A contiguous sub-sequence extracted from a voice.
+
+    Identity is (intervals, durations) — two cells with the same melodic
+    shape at different pitch levels are the same cell.  Absolute degrees
+    are kept for downstream consonance checks but are not part of the
+    deduplication key.
+    """
+    intervals: tuple[int, ...]    # signed diatonic intervals (len = len(degrees) - 1)
+    degrees: tuple[int, ...]      # absolute degrees (for consonance/placement)
     durations: tuple[Fraction, ...]
     source: str
     source_zone: str
@@ -433,6 +440,16 @@ def _score_cell_quality(
     return cons_ratio * 0.6 + contrary_ratio * 0.4
 
 
+def _degrees_to_intervals(
+    degrees: tuple[int, ...],
+) -> tuple[int, ...]:
+    """Convert absolute degrees to signed diatonic interval sequence."""
+    return tuple(
+        degree_distance(d1=degrees[i], d2=degrees[i + 1])
+        for i in range(len(degrees) - 1)
+    )
+
+
 def _extract_cells_from_source(
     degrees: list[int],
     durations: list[Fraction],
@@ -488,12 +505,18 @@ def _maybe_add_cell(
     seen: set[tuple[tuple[int, ...], tuple[Fraction, ...]]],
     cells: list[Cell],
 ) -> None:
-    """Add cell to list if not a duplicate."""
-    key: tuple[tuple[int, ...], tuple[Fraction, ...]] = (degrees, durations)
+    """Add cell to list if not a duplicate.
+
+    Deduplicates by (intervals, durations) — the melodic shape — so that
+    transpositions of the same pattern are collapsed into one cell.
+    """
+    intervals: tuple[int, ...] = _degrees_to_intervals(degrees=degrees)
+    key: tuple[tuple[int, ...], tuple[Fraction, ...]] = (intervals, durations)
     if key in seen:
         return
     seen.add(key)
     cells.append(Cell(
+        intervals=intervals,
         degrees=degrees,
         durations=durations,
         source=source,
