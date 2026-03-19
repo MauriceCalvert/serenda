@@ -414,29 +414,40 @@ def main() -> None:
     parser.add_argument("--out",    type=Path, default=OUTPUT_DIR, help="Output directory")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
-    if args.seed is None:
-        args.seed = random.randint(0, 2**31 - 1)
-        logger.info("No seed provided — using %d", args.seed)
     args.out.mkdir(parents=True, exist_ok=True)
-    brief_dict: dict = {"genre": args.genre, "affect": args.affect, "seed": args.seed}
-    if args.key is not None:
-        brief_dict["home_key"] = args.key
-    brief = resolve(
-        genres_dir=GENRES_DIR,
-        affects_dir=AFFECTS_DIR,
-        brief=brief_dict,
-    )
-    pairs = generate_n(brief=brief, top_n=args.n)
-    for i, pair in enumerate(pairs):
-        stem = f"{args.affect.lower()}_{brief.home_key}_{args.seed:04d}_{i:02d}"
+
+    if args.seed is not None:
+        # Explicit seed: generate top_n from one pipeline run.
+        seeds: list[int] = [args.seed]
+        top_n: int = args.n
+    else:
+        # No seed: each subject gets its own random seed.
+        seeds = [random.randint(0, 2**31 - 1) for _ in range(args.n)]
+        top_n = 1
+
+    pairs_with_seeds: list[tuple[GeneratedSubjectPair, ResolvedBrief, int]] = []
+    for seed in seeds:
+        brief_dict: dict = {"genre": args.genre, "affect": args.affect, "seed": seed}
+        if args.key is not None:
+            brief_dict["home_key"] = args.key
+        brief: ResolvedBrief = resolve(
+            genres_dir=GENRES_DIR,
+            affects_dir=AFFECTS_DIR,
+            brief=brief_dict,
+        )
+        for pair in generate_n(brief=brief, top_n=top_n):
+            pairs_with_seeds.append((pair, brief, seed))
+
+    for i, (pair, brief, seed) in enumerate(pairs_with_seeds):
+        stem: str = f"{args.affect.lower()}_{brief.home_key}_{seed}_{i:02d}"
         write_mid(pair=pair, brief=brief, path=args.out / f"{stem}.mid", tempo_bpm=args.tempo)
         write_note(pair=pair, brief=brief, path=args.out / f"{stem}.note")
         logger.info(
-            "[%02d] deg=%s dur=%s",
-            i, pair.subject_degrees,
+            "[%02d] seed=%d deg=%s dur=%s",
+            i, seed, pair.subject_degrees,
             [float(d) for d in pair.subject_durations],
         )
-    logger.info("Done. %d subjects written to %s", len(pairs), args.out)
+    logger.info("Done. %d subjects written to %s", len(pairs_with_seeds), args.out)
 
 
 if __name__ == "__main__":

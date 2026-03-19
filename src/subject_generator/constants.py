@@ -176,9 +176,9 @@ SUBJECT_MAX_DURATION: Fraction = Fraction(1, 2)
 # CP-SAT pipeline constants (T2+)
 # ---------------------------------------------------------------------------
 
-KOPFMOTIV_TOP_K:          int = 10
-SEED_COUNT:               int = 6
-KM_TOP_K_PER_SEED:        int = 10
+KOPFMOTIV_TOP_K:          int = 5
+KOPFMOTIV_QUALITY_THRESHOLD: float = 0.90
+SEED_COUNT:               int = 1
 SOLVER_TIME_LIMIT_MS:     int = 2000
 KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 

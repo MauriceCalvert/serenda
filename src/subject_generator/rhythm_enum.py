@@ -317,10 +317,9 @@ def enumerate_km_rhythm_patterns(
 ) -> list[list[Fraction]]:
     """Enumerate kopfmotiv rhythm patterns across all valid note counts and durations.
 
-    Unlike enumerate_rhythm_patterns (which takes a fixed zone_duration), this
-    function derives the km note-count range from length_bars and iterates
-    over all possible km total durations. Each returned pattern may have a
-    different total duration.
+    Thin wrapper around enumerate_rhythm_patterns: computes the set of
+    valid kopfmotiv total durations (variable, unlike other zones) and
+    delegates partitioning + ordering to the shared function.
 
     Zone duration constraints: dur(fort) >= dur(km) >= dur(kad), and every
     zone >= 1/3 bar. This gives km_dur_cap = (total - min_zone) / 2.
@@ -328,11 +327,6 @@ def enumerate_km_rhythm_patterns(
     km_min: int = KM_MIN_NOTES
     km_max: int = length_bars + KM_MAX_NOTES_OFFSET
 
-    # Zone proportion constraint: fort >= km >= kad, all >= 1/3 bar.
-    # From fort >= km and fort + kad = total - km:
-    #   total - km - kad >= km  →  km <= (total - kad) / 2
-    # Minimise kad to maximise km: kad = min_zone = 1/3 bar.
-    #   km_dur_cap = (total - min_zone) / 2
     min_zone: Fraction = bl / 3
     km_dur_cap: Fraction = (total_dur - min_zone) / 2
     assert km_dur_cap >= min_zone, (
@@ -340,14 +334,11 @@ def enumerate_km_rhythm_patterns(
         f"min_zone={min_zone}, km_dur_cap={km_dur_cap}"
     )
 
-    # Collect all valid km_dur values: sums achievable by n notes from
-    # VALID_DURATIONS, for each n in [km_min, km_max].
     allowed: list[Fraction] = [d for d in _SORTED_DURATIONS if d >= min_duration]
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []
 
     for n in range(km_min, km_max + 1):
-        # Collect all achievable sums for n notes.
         km_dur_set: set[Fraction] = set()
         _collect_sums(
             notes_left=n,
@@ -361,31 +352,20 @@ def enumerate_km_rhythm_patterns(
         for km_dur in sorted(km_dur_set):
             if km_dur < min_zone:
                 continue
-            multisets: list[list[Fraction]] = _partition_zone(
+            patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
                 zone_duration=km_dur,
-                n_notes=n,
+                metre=(4, 4),
+                zone_onset=Fraction(0),
+                zone="kopfmotiv",
+                bl=bl,
                 min_duration=min_duration,
+                note_count_range=(n, n),
             )
-            for ms in multisets:
-                # Reject uniform multisets: kopfmotiv must have rhythmic variety.
-                if len(set(ms)) < 2:
-                    continue
-                orderings: list[list[Fraction]] = _order_kopfmotiv(multiset=ms)
-                for pattern in orderings:
-                    key: tuple[Fraction, ...] = tuple(pattern)
-                    if key in seen:
-                        continue
-                    if not _check_grid_alignment(
-                        pattern=pattern,
-                        zone_onset=Fraction(0),
-                    ):
-                        continue
+            for p in patterns:
+                key: tuple[Fraction, ...] = tuple(p)
+                if key not in seen:
                     seen.add(key)
-                    for dur in pattern:
-                        assert dur in VALID_DURATIONS, (
-                            f"Duration {dur} not in VALID_DURATIONS"
-                        )
-                    result.append(pattern)
+                    result.append(p)
 
     return result
 
@@ -395,27 +375,38 @@ def enumerate_rhythm_patterns(
     metre: tuple[int, int],
     zone_onset: Fraction,
     zone: str,
-    notes_per_bar: tuple[int, int],
     bl: Fraction,
+    notes_per_bar: tuple[int, int] | None = None,
     min_duration: Fraction = Fraction(1, 32),
     max_orderings: int | None = None,
+    note_count_range: tuple[int, int] | None = None,
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone via duration partitioning.
 
     Returns a list of patterns, where each pattern is a list of Fraction
     durations summing exactly to zone_duration.
+
+    Note count is derived from notes_per_bar and zone_duration unless
+    note_count_range is provided (used by the kopfmotiv wrapper to set
+    the count directly).
     """
     assert zone_duration > Fraction(0), (
         f"zone_duration must be positive, got {zone_duration}"
     )
-    assert notes_per_bar[0] >= 1 and notes_per_bar[1] >= notes_per_bar[0], (
-        f"notes_per_bar must be (min, max) with min >= 1, got {notes_per_bar}"
-    )
-    n_min, n_max = _derive_zone_note_counts(
-        zone_duration=zone_duration,
-        notes_per_bar=notes_per_bar,
-        bl=bl,
-    )
+    if note_count_range is not None:
+        n_min, n_max = note_count_range
+    else:
+        assert notes_per_bar is not None, (
+            "notes_per_bar required when note_count_range is not provided"
+        )
+        assert notes_per_bar[0] >= 1 and notes_per_bar[1] >= notes_per_bar[0], (
+            f"notes_per_bar must be (min, max) with min >= 1, got {notes_per_bar}"
+        )
+        n_min, n_max = _derive_zone_note_counts(
+            zone_duration=zone_duration,
+            notes_per_bar=notes_per_bar,
+            bl=bl,
+        )
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []
     for n in range(n_min, n_max + 1):
@@ -434,6 +425,9 @@ def enumerate_rhythm_patterns(
         ))
         for ms in multisets:
             if zone == "kopfmotiv":
+                # Reject uniform multisets: kopfmotiv must have rhythmic variety.
+                if len(set(ms)) < 2:
+                    continue
                 orderings: list[list[Fraction]] = _order_kopfmotiv(multiset=ms)
             elif zone == "kadenz":
                 # Kadenz sorts ascending — last note is max(ms).

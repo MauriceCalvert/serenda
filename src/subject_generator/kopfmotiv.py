@@ -18,6 +18,7 @@ from src.subject_checker import (
 from src.subject_generator.constants import (
     CHORD_TONES,
     KOPFMOTIV_EXHAUST_LIMIT,
+    KOPFMOTIV_QUALITY_THRESHOLD,
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
     KOPFMOTIV_TOP_K,
@@ -112,24 +113,47 @@ def search_kopfmotiv(
         genre_type=genre_type,
     )
 
-    # Tie-break: shuffle equal-score candidates
-    if len(ranked) > KOPFMOTIV_TOP_K:
-        cutoff_score: float = ranked[KOPFMOTIV_TOP_K - 1].score
-        equal_start: int = 0
-        equal_end: int = len(ranked)
-        for i, c in enumerate(ranked):
-            if c.score == cutoff_score and equal_start == 0 and i > 0:
-                if ranked[i - 1].score != cutoff_score:
-                    equal_start = i
-            if c.score < cutoff_score:
-                equal_end = i
-                break
-        if equal_start < equal_end:
-            tie_group: list[KopfmotivCandidate] = ranked[equal_start:equal_end]
-            rng.shuffle(tie_group)
-            ranked[equal_start:equal_end] = tie_group
+    # Score distribution diagnostic — how many candidates cluster near the top?
+    if ranked:
+        best: float = ranked[0].score
+        unique_degs: set[tuple[int, ...]] = set()
+        for c in ranked:
+            unique_degs.add(c.degrees)
+        thresholds: list[float] = [1.0, 0.95, 0.90, 0.85, 0.80]
+        counts: list[int] = []
+        deg_counts: list[int] = []
+        for t in thresholds:
+            floor: float = best * t
+            pool: list[KopfmotivCandidate] = [c for c in ranked if c.score >= floor]
+            pool_degs: set[tuple[int, ...]] = {c.degrees for c in pool}
+            counts.append(len(pool))
+            deg_counts.append(len(pool_degs))
+        _logger.debug(
+            "km score distribution: total=%d unique_heads=%d best=%.4f",
+            len(ranked), len(unique_degs), best,
+        )
+        _logger.debug(
+            "  ≥100%%=%d(%dh) ≥95%%=%d(%dh) ≥90%%=%d(%dh) ≥85%%=%d(%dh) ≥80%%=%d(%dh)",
+            counts[0], deg_counts[0],
+            counts[1], deg_counts[1],
+            counts[2], deg_counts[2],
+            counts[3], deg_counts[3],
+            counts[4], deg_counts[4],
+        )
 
-    return ranked[:KOPFMOTIV_TOP_K]
+    # Quality-threshold selection: take all candidates within 90% of the
+    # best score, shuffle with the seed RNG, then return top K.  This
+    # gives different seeds different kopfmotiv heads while guaranteeing
+    # minimum quality (all candidates are within 10% of the best).
+    if ranked:
+        score_floor: float = ranked[0].score * KOPFMOTIV_QUALITY_THRESHOLD
+        quality_pool: list[KopfmotivCandidate] = [
+            c for c in ranked if c.score >= score_floor
+        ]
+        rng.shuffle(quality_pool)
+        return quality_pool[:KOPFMOTIV_TOP_K]
+
+    return []
 
 
 # ---------------------------------------------------------------------------

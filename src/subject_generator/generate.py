@@ -19,7 +19,7 @@ from src.subject_generator.constants import (
     MIN_CLOSING_DURATION,
     FIGURE_WEIGHT,
     HARMONIC_DIRECTION_BONUS,
-    KM_TOP_K_PER_SEED,
+    KOPFMOTIV_TOP_K,
     LEAP_BONUS,
     MAX_FORT_ORDERINGS,
     OBLIQUE_MOTION_BONUS,
@@ -90,8 +90,8 @@ def generate_n(
     """Return the top_n distinct subjects ranked by score.
 
     Runs the pipeline independently across SEED_COUNT derived seeds,
-    taking KM_TOP_K_PER_SEED kopfmotiv candidates per seed. Results
-    are pooled and the best top_n are returned.
+    taking KOPFMOTIV_TOP_K candidates per seed. Results are pooled
+    and the best top_n are returned.
     """
     base_rng: random.Random = random.Random(brief.seed)
     derived_seeds: list[int] = [
@@ -106,7 +106,6 @@ def generate_n(
         seed_results: list[GeneratedSubjectPair] = _generate_single_seed(
             brief=brief,
             seed=seed,
-            km_top_k=KM_TOP_K_PER_SEED,
         )
         if seed_results:
             n_seeds_with_results += 1
@@ -155,7 +154,6 @@ def generate_n(
 def _generate_single_seed(
     brief: ResolvedBrief,
     seed: int,
-    km_top_k: int,
 ) -> list[GeneratedSubjectPair]:
     """Run the full pipeline for one seed. Return completed pairs (may be empty)."""
     rng: random.Random = random.Random(seed)
@@ -195,8 +193,7 @@ def _generate_single_seed(
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
         return []
-    # Take only km_top_k per seed.
-    kopfmotiv_candidates = kopfmotiv_candidates[:km_top_k]
+    kopfmotiv_candidates = kopfmotiv_candidates[:KOPFMOTIV_TOP_K]
     _logger.debug("kopfmotiv candidates: %d", len(kopfmotiv_candidates))
     for i, km in enumerate(kopfmotiv_candidates):
         _logger.debug("  [%d] deg=%s dur=%s score=%.4f",
@@ -251,6 +248,7 @@ def _generate_single_seed(
                 bl=bl,
                 max_orderings=MAX_FORT_ORDERINGS,
             )
+            rng.shuffle(fort_rhythms)
             kad_onset: Fraction = km_dur + fort_dur
             kad_rhythms: list[list[Fraction]] = enumerate_rhythm_patterns(
                 zone_duration=kad_dur,
@@ -260,6 +258,7 @@ def _generate_single_seed(
                 notes_per_bar=brief.notes_per_bar,
                 bl=bl,
             )
+            rng.shuffle(kad_rhythms)
             km_intervals: tuple[int, ...] = _extract_km_intervals(
                 degrees=km.degrees,
             )
@@ -349,7 +348,7 @@ def _generate_single_seed(
     # different heads are represented in the output (R1).
     selected: list[tuple] = _select_diverse_subjects(
         all_subjects=all_subjects,
-        top_n=km_top_k,
+        top_n=KOPFMOTIV_TOP_K,
     )
 
     for i, (km, fd, kd, fr, kr, sc) in enumerate(selected):
