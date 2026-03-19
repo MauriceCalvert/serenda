@@ -2,7 +2,8 @@
 
 *This document contains musical and architectural thinking only.
 No code, no function names, no class names, no signatures.
-A reader with no programming knowledge should be able to follow it.*
+A reader with no programming knowledge should be able to follow it.
+Last updated: 2026-03-18.*
 
 ---
 
@@ -66,96 +67,43 @@ held for listening-test purposes; the generator produces more on demand.
 ### 3.2 The Countersubject
 
 The countersubject is co-designed with the subject as part of a single
-unit called the **pair**. A subject alone is half a design. Every quality
-metric, every constraint, every design decision applies to the pair, not
-to either voice in isolation. A subject that scores well on solo metrics
-but produces a weak CS is a bad subject.
+unit called the **pair**. A subject alone is half a design. The CS is
+composed once against the subject and is fixed for the entire piece.
 
-The CS is composed once against the subject and is fixed for the entire
-piece. It is not regenerated per entry.
-
-The CS is **derived from the subject by transformation**, not invented
-independently. The listener should hear the connection. The preferred
-derivation is inverted augmentation (contrary motion at half speed),
-which guarantees both pitch independence (contrary motion) and rhythmic
-independence (augmentation). See pair_design.md §5 for the full
-transformation catalogue and safety ranking.
-
-What makes a countersubject:
-
-- **Transformation-based derivation**: the CS kopfmotiv is a recognisable
-  transformation of the subject's kopfmotiv. This is the CS's brand —
-  the listener must identify it on every recurrence.
-- **Motivic liquidation**: the degree of closeness to the subject's
-  material decreases through the CS's three zones (kopfmotiv,
-  fortspinnung, kadenz). The kopfmotiv is the most strict; the kadenz
-  may use conventional cadential formulae unrelated to the subject.
-- **Rhythmic independence**: the two voices must not compete rhythmically.
-  Complementarity (fraction of CS onsets falling between subject onsets)
-  must be at least 0.3; 0.5 is preferred.
-- **Contrary motion tendency**: where the subject rises, the CS tends to
-  fall. This is the primary source of melodic independence.
-- **Its own harmonic trajectory**: the CS outlines a harmonic path
-  complementary to the subject's. The two trajectories together form a
-  complete harmonic progression.
-- **Its own melodic shape**: the CS must be a complete and interesting
-  melody in its own right. Test: does it make musical sense heard alone?
+The CS is derived from the subject by transformation, not invented
+independently. It must be rhythmically independent, harmonically
+complementary, and a viable melody in its own right. It must work in
+both voice positions (invertible counterpoint).
 
 The full treatment is in pair_design.md (design guide) and pair_rules.md
 (consolidated rules: 23 hard, 16 soft, 16 preference).
 
 ### 3.3 Invertibility
 
-The countersubject must be invertible against the subject: that is, it
-must sound correct both when it is below the subject (orientation 1)
-and when it is above the subject (orientation 2). This is formalised
-using Taneyev's vertical shift index Jv (pair_design.md §6).
+The countersubject must be invertible against the subject: it must
+sound correct both when it is below the subject and when it is above.
+This is formalised using Taneyev's vertical shift index Jv
+(pair_design.md §6).
 
-At Jv = -7 (invertible counterpoint at the octave), a fifth becomes a
-fourth under inversion, which is dissonant above the bass. Therefore
-fifths between the voices are forbidden on strong beats. The safe
-intervals are: unison/octave, third, sixth.
-
-Suspension compatibility is constrained by the Jv value. At Jv = -7,
-only 7-6 and 2-3 suspensions survive inversion. The 4-3 suspension is
-forbidden because its resolution moves to a more dissonant interval
-under inversion.
-
-When multiple Jv values are required simultaneously (e.g., octave and
-tenth for a 3-voice fugue), the allowed intervals are the intersection
-of all interval tables.
+Key consequences at Jv = −7 (invertible counterpoint at the octave):
+fifths between the voices are forbidden on strong beats (a fifth
+becomes a dissonant fourth under inversion). The safe intervals are
+unison/octave, third, sixth. Only 7-6 and 2-3 suspensions survive
+inversion; 4-3 is forbidden.
 
 What is preserved across entries: the pitch at every strong beat,
-transposed to the local key. These strong-beat pitches are the
-invertibility skeleton — changing any of them may break the harmonic
-logic in one orientation.
+transposed to the local key. What may vary: passing tones and
+ornamental figures on weak beats. One exception: if a CS strong-beat
+pitch coincides with a tonal answer mutation point, that CS pitch is
+adjusted by the same interval to maintain invertibility consonance.
 
-What may vary: passing tones and ornamental figures on weak beats.
-These do not affect the invertibility guarantee and may be
-embellished or simplified freely from entry to entry. This is what
-gives Bach's countersubject a sense of freshness across a piece without
-losing its identity.
+Invertibility is supported at three distances: the octave (Jv = −7),
+the tenth (Jv = −9), and the twelfth (Jv = −11). For compound Jv
+(multiple distances required simultaneously), the allowed intervals
+are the intersection of all interval tables.
 
-What may be replaced: in certain development entries — particularly
-stretto, augmentation, or three-or-more-voice passages — the
-countersubject may not fit. In those entries it is replaced by free
-invertible counterpoint that still satisfies the strong-beat
-consonance requirement.
-
-One further exception to CS skeleton invariance: if a CS strong-beat
-pitch coincides with a tonal answer mutation point — a note altered
-in the answer to preserve key sense — that CS pitch is adjusted by the
-same interval as the subject mutation, to maintain the invertibility
-consonance. This is the only case where the strong-beat skeleton
-changes between entries; it is a mechanical consequence of the tonal
-answer, not a musical decision.
-
-Invertibility is supported at three distances: the octave (Jv = -7),
-the tenth (Jv = -9), and the twelfth (Jv = -11). Which distance is used
-for a given piece is determined when the subject pair is composed. For
-compound Jv (multiple distances required simultaneously), the allowed
-intervals are the intersection of all interval tables — the most
-restrictive set governs.
+See pair_design.md §6 for Taneyev's framework, interval tables,
+variable intervals, and suspension compatibility under inversion.
 
 ### 3.4 The Answer
 

@@ -8,8 +8,8 @@ then resolving downward by step to a consonance.
 import logging
 from fractions import Fraction
 
-from src.subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
-from src.subject_generator.sg_solver import (
+from src.subject_generator.constants import CONSONANT_INTERVAL_CLASSES
+from src.subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
     SolverContext,

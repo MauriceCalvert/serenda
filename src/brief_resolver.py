@@ -127,13 +127,6 @@ def resolve(
             f"got {archetype_bias!r}"
         )
 
-    kopfmotiv_length_raw = merged.get("kopfmotiv_length")
-    kopfmotiv_length = Fraction(kopfmotiv_length_raw)
-    if kopfmotiv_length <= 0:
-        raise ValueError(
-            f"kopfmotiv_length must parse as a positive Fraction, got {kopfmotiv_length_raw!r}"
-        )
-
     # Parse instrument_profile.
     profile_dict = merged.get("instrument_profile", {})
     name = profile_dict["name"]
@@ -256,9 +249,6 @@ def resolve(
     else:
         archetype = random.Random(seed + 1).choice(merged["archetype_bias"])
 
-    # Steps 5-8 -- Not stored; handled in subject_generator.
-    stretto_offset = Fraction(merged["kopfmotiv_length"])  # step 7
-
     # L021 warnings (before building ResolvedBrief).
     if stretto == "required" and archetype == "sequence":
         logger.warning(STRETTO_SEQUENCE_WARNING)
@@ -282,8 +272,6 @@ def resolve(
         opening_degree=opening_degree,
         harmonic_rhythm=harmonic_rhythm,
         scope=scope,
-        kopfmotiv_length=kopfmotiv_length,
-        stretto_offset=stretto_offset,
         opening_octave=opening_octave,
         codetta=codetta,
         subject_modulates=subject_modulates,

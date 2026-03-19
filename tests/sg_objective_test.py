@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.subject_generator.sg_objective import (
+from src.subject_generator.objective import (
     KopfmotivCandidate,
     compute_fragmentation_score,
     count_clean_inversion_keys,

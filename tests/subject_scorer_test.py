@@ -45,8 +45,6 @@ def _make_brief(**overrides) -> ResolvedBrief:
         opening_degree=1,
         harmonic_rhythm="bar",
         scope="short",
-        kopfmotiv_length=Fraction(1, 2),
-        stretto_offset=Fraction(1, 2),
         opening_octave=5,
         codetta="none",
         subject_modulates=False,
@@ -170,7 +168,7 @@ def check_score_stretto_viability_perfect() -> None:
             codetta_end=None,
         ),
     )
-    brief = _make_brief(stretto="required", stretto_offset=Fraction(1, 2))
+    brief = _make_brief(stretto="required")
     result = score_stretto_viability(pair=pair, brief=brief)
     # This may or may not be 1.0 depending on interval details.
     # The scalar run produces thirds at overlap, which are consonant.
@@ -192,7 +190,7 @@ def check_score_stretto_viability_zero() -> None:
             codetta_end=None,
         ),
     )
-    brief = _make_brief(stretto="required", stretto_offset=Fraction(1, 4))
+    brief = _make_brief(stretto="required")
     result = score_stretto_viability(pair=pair, brief=brief)
     # Degrees [1,5,1,5] at offset 1/4: leader at note 2 (degree 5) while follower
     # at note 1 (degree 1) -- interval is a fifth. Then both move to create parallels.

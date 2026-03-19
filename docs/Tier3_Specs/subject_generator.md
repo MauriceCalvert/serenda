@@ -55,11 +55,11 @@ is no longer needed; its stretto-checking logic is absorbed into
 ## Constants
 
 ```python
-# --- Existing (from sg_constants.py, unchanged) ---
+# --- Existing (from constants.py, unchanged) ---
 # CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES, VALID_DURATIONS,
 # KOPFMOTIV_SPAN_FUGUE, KOPFMOTIV_SPAN_INV, TONIC_MAX_RECURRENCE
 
-# --- New (in sg_constants.py) ---
+# --- New (in constants.py) ---
 KOPFMOTIV_TOP_K:        int = 10       # candidates carried from Phase 2 to Phase 3
 SOLVER_TIME_LIMIT_MS:   int = 2000     # per (kopfmotiv, rhythm) pair
 MAX_RELAXATION_STEPS:   int = 3        # unchanged

@@ -186,8 +186,6 @@ class ResolvedBrief:
     opening_degree:         int              # 1 or 5
     harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
     scope:                  str              # "short" | "medium" | "extended"
-    kopfmotiv_length:       Fraction
-    stretto_offset:         Fraction         # == kopfmotiv_length
     opening_octave:         int
     codetta:                str              # "none" | "optional" | "required"
     subject_modulates:      bool

@@ -11,6 +11,16 @@ MAX_LAYER2_RETRIES:   int = 200
 MAX_RELAXATION_STEPS: int = 3
 
 # ---------------------------------------------------------------------------
+# Zone note-count derivation
+# ---------------------------------------------------------------------------
+
+KM_MIN_NOTES:         int = 3
+KM_MAX_NOTES_OFFSET:  int = 2   # km_max = length_bars + KM_MAX_NOTES_OFFSET
+KAD_MIN_NOTES:        int = 2
+FORT_MIN_NOTES:       int = 2
+MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
+
+# ---------------------------------------------------------------------------
 # Kopfmotiv span limits
 # ---------------------------------------------------------------------------
 
@@ -98,9 +108,7 @@ DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 # ---------------------------------------------------------------------------
 
 VALID_DURATIONS: frozenset[Fraction] = frozenset({
-    Fraction(2, 1), Fraction(3, 2), Fraction(1, 1), Fraction(3, 4),
-    Fraction(1, 2), Fraction(3, 8), Fraction(1, 4), Fraction(3, 16),
-    Fraction(1, 8), Fraction(3, 32), Fraction(1, 16), Fraction(1, 32),
+    Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 16),
 })
 
 # ---------------------------------------------------------------------------
@@ -141,11 +149,8 @@ HARMONIC_DIRECTION_BONUS: int = 25
 # ---------------------------------------------------------------------------
 
 TRANSFORM_SAFETY_ORDER: tuple[str, ...] = (
-    "inverted_augmentation",
     "inverted_redistribution",
     "inverted_same_rhythm",
-    "retrograde_augmentation",
-    "augmentation_only",
 )
 
 CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 16)
@@ -168,6 +173,8 @@ SUBJECT_MAX_DURATION: Fraction = Fraction(1, 2)
 # ---------------------------------------------------------------------------
 
 KOPFMOTIV_TOP_K:          int = 10
+SEED_COUNT:               int = 6
+KM_TOP_K_PER_SEED:        int = 10
 SOLVER_TIME_LIMIT_MS:     int = 2000
 KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 
@@ -175,6 +182,8 @@ KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 FIGURE_WEIGHT:            int = 100
 OSCILLATION_PENALTY:      int = 50
 ASCENDING_BONUS:          int = 10
+SPAN_BONUS:               int = 30
+LEAP_BONUS:               int = 20
 
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = 30

@@ -1,6 +1,6 @@
 # Planner Design
 
-*Last updated: 2026-03-12*
+*Last updated: 2026-03-18*
 
 ---
 
@@ -443,3 +443,167 @@ approaches smoothly from the last strong-beat pitch of the preceding
 section, within the constraints of the new register target. Threading is
 suppressed at cadence boundaries, where fresh rhetorical departure takes
 precedence over melodic continuity.
+
+
+---
+
+## Research Foundation
+
+### Hierarchical plan-then-generate
+
+The dominant approach in algorithmic composition. Sub-task decomposition
+studies demonstrate the viability of top-down hierarchical frameworks.
+The most elaborate current example is cascaded diffusion (Wang et al.,
+2024), which defines a hierarchical music language where each level
+focuses on semantics at a certain scope. Brava already has this
+separation — `FormalPlan` above the renderers.
+
+### Schenkerian analysis
+
+Schenker's three levels — background (I-V-I skeleton), middleground
+(form and harmonic regions), foreground (actual notes) — map loosely to
+brava's layers. One caution: Schenkerian theory has no ready place for
+the arch-form climax model. Brava's climax-then-release arc is
+rhetorical/dramatic, closer to narrative arc theory than to voice-leading
+hierarchy. The arc cannot be validated against Schenkerian theory.
+
+### Tension models
+
+**Lerdahl & Krumhansl (2007)** — the foundational formal model. Tension
+computed from: hierarchical distance in tonal pitch space, surface
+dissonance, distance from the global key centre. Tension depends on
+hierarchical context within the whole piece, not just local interval
+quality.
+
+**Farbood (2012)** — the empirical counterpart. Parameters: harmony,
+pitch height, melodic expectation, dynamics, onset frequency, tempo,
+meter, rhythmic regularity, syncopation. Critical finding: listeners
+perceive the *trend* over a moving perceptual window, not the
+instantaneous value. Harmonic tension integrates over ~10-12 second
+windows (~3 bars at 60 bpm in 4/4). Pitch height and onset frequency
+operate on ~3-second windows.
+
+### MorpheuS (Herremans & Chew, 2017)
+
+The most directly relevant system. Fits music to a prescribed tension
+profile using Chew's Spiral Array measures. Known failure mode: awkward
+harmonic moments at section boundaries. This is exactly Gap F — section
+seams. MorpheuS solved within-section tension but not between-section
+transitions.
+
+### Constraint programming
+
+Anders & Miranda (2011) address note-level and phrase-level voice-leading
+via backtracking. These systems do not address global shape, tension arcs,
+or section-level proportion. Applicable to brava's renderers; not to the
+skeleton planner.
+
+---
+
+## Global Criteria (Structural Invariants)
+
+The skeleton planner enforces these by construction. They were originally
+designed as evaluate-then-commit criteria (BigPicture.md Gaps C, D, F, I)
+but are now structural invariants of the skeleton, enforced at build time.
+
+### G1 — Climax treatment coherence (Gap D)
+
+The section containing the climax must use a treatment distinguishable
+from the default. If any non-plain treatment exists in the plan, the
+climax section must not be plain. Severity: HARD.
+
+### G2 — Tension-treatment monotonicity (Gap I)
+
+No `plain` entry may have higher mean tension than any stretto entry.
+Soft fault if one entry violated; hard fault if two or more. Severity:
+SOFT/HARD.
+
+### G3 — Registral apex proximity (Gaps D, I)
+
+The planned register upper bound for voice 0 in the climax entry must
+be at or above the register apex. Severity: HARD.
+
+### G4 — Harmonic rhythm acceleration (Gap D)
+
+At least as many cadences in the second half as in the first. Severity:
+SOFT.
+
+### G5 — No cadential release at the climax (Gap D)
+
+No cadence may land on the climax bar or within 1 bar before it.
+Severity: HARD.
+
+### G6 — Section seam key coherence (Gap F)
+
+At every boundary between consecutive sections, keys must be related:
+identical, dominant, subdominant, or relative major/minor. Severity:
+HARD.
+
+### G7 — Final rhetorical weight (Gap D)
+
+The last section before the closing cadence must be an entry, not an
+episode. Severity: HARD.
+
+### G8 — Proportional close (Gap D)
+
+The closing cadence span must be at most 20% of total bars. Severity:
+SOFT.
+
+### Summary table
+
+| ID | Criterion | Severity | Gap |
+|----|-----------|----------|-----|
+| G1 | Climax treatment | HARD | D |
+| G2 | Tension-treatment monotonicity | SOFT/HARD | I |
+| G3 | Registral apex proximity | HARD | D, I |
+| G4 | Harmonic rhythm acceleration | SOFT | D |
+| G5 | No cadence at climax | HARD | D |
+| G6 | Seam key coherence | HARD | F |
+| G7 | Final rhetorical weight | HARD | D |
+| G8 | Proportional close | SOFT | D |
+
+---
+
+## Items Not Addressable at Plan Level
+
+**Perception-computation gap (Gap C):** Whether rendered tension at bar N
+matches the tension curve can only be checked after rendering, using a
+Lerdahl/Farbood tension model. Out of scope for the plan-level evaluator.
+
+**Seam register and melodic approach (Gap F, partial):** Whether the last
+note of an episode and the first note of the next entry form a good
+melodic approach is a note-level question. G6 (key coherence) is the
+coarsest available planning-level handle. Seam pitch threading
+(§Seam Pitch Threading above) addresses this at spec-build time.
+
+**Onset density at climax:** Planned treatment implies expected onset
+density, but actual density depends on rendering.
+
+---
+
+## Open Questions
+
+**Q1 — Key-relatedness definition.** Criterion G6 requires a function
+determining whether two keys are musically related. Must be named data
+(A003), not embedded logic.
+
+**Q2 — Register measurability scope.** G3 checks planned register
+bounds, not rendered pitches. Accepted as a planning-level proxy.
+
+**Q3 — Treatment ranking data source.** G1 and G2 require an ordered
+ranking of treatment types from YAML (A003). Suggested ranking
+(provisional, highest to lowest intensity): stretto,
+inversion_stretto, inversion, augmentation, diminution, plain.
+
+---
+
+## References
+
+- Lerdahl, F. & Krumhansl, C.L. (2007). Modeling Tonal Tension. *Music Perception* 24(4), 329-366.
+- Lerdahl, F. (2001). *Tonal Pitch Space*. Oxford University Press.
+- Lerdahl, F. & Jackendoff, R. (1983). *A Generative Theory of Tonal Music*. MIT Press.
+- Farbood, M.M. (2012). A Parametric, Temporal Model of Musical Tension. *Music Perception* 29(4), 387-428.
+- Herremans, D. & Chew, E. (2017). MorpheuS: Generating structured music with constrained patterns and tension. *IEEE Trans. Affective Computing*.
+- Anders, T. & Miranda, E.R. (2011). Constraint Programming Systems for Modeling Music Theories and Composition. *ACM Computing Surveys*.
+- Mozer, M.C. (1991). Neural network music composition. In *Verteilte Kunstliche Intelligenz*.
+- Wang, Z. et al. (2024). Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models. *ICLR 2024*.

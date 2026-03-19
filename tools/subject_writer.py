@@ -34,7 +34,7 @@ if str(_ROOT) not in sys.path:
 
 from src.brief_resolver import resolve
 from src.domain import GeneratedSubjectPair, ResolvedBrief
-from src.subject_generator.sg_generate import generate, generate_n
+from src.subject_generator.generate import generate, generate_n
 
 logger = logging.getLogger(__name__)
 
@@ -223,12 +223,12 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
     pos += gap
 
     # Section 2: Answer solo
-    pos = _add_voice(
-        events=events, degrees=pair.answer_degrees, durations=pair.answer_durations,
-        home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
-        register=RIGHT_HAND_RANGE,
-    )
-    pos += gap
+    # pos = _add_voice(
+    #     events=events, degrees=pair.answer_degrees, durations=pair.answer_durations,
+    #     home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+    #     register=RIGHT_HAND_RANGE,
+    # )
+    # pos += gap
 
     # Section 3: CS1 solo
     pos = _add_voice(
@@ -294,7 +294,8 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         follower_end = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
             home_key=key, opening_midi=subj_open - 12,
-            start=pos + brief.stretto_offset, channel=1, velocity=VOICE_VELOCITIES[1],
+            start=pos + sum(pair.subject_durations[:pair.zones.kopfmotiv_end], Fraction(0)),
+            channel=1, velocity=VOICE_VELOCITIES[1],
             register=LEFT_HAND_RANGE,
         )
         pos = max(leader_end, follower_end) + gap
@@ -405,12 +406,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Subject generator listening demo")
     parser.add_argument("--affect", default="Freude", help="Affect name (default: Freude)")
     parser.add_argument("--genre",  default="invention", help="Genre name (default: invention)")
-    parser.add_argument("--n",      type=int, default=10, help="Number of best subjects (default: 10)")
+    parser.add_argument("--n",      type=int, default=5, help="Number of best subjects (default: 5)")
     parser.add_argument("--tempo",  type=int, default=110, help="Tempo BPM (default: 110)")
     parser.add_argument("--seed",   type=int, default=42,  help="Seed (default: 42)")
     parser.add_argument("--out",    type=Path, default=OUTPUT_DIR, help="Output directory")
     args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
     args.out.mkdir(parents=True, exist_ok=True)
     brief = resolve(
         genres_dir=GENRES_DIR,

@@ -99,13 +99,19 @@ Never glob or list the project root bare. Always qualify:
 - Subdirectory: `src/**/*.py`
 - Pattern suffix: `**/*.py`
 
+## Desktop Commander
+
+`read_file` and `read_multiple_files` only accept **files**, not directories.
+Passing a directory path causes `EISDIR: illegal operation on a directory, read`.
+To list a directory's contents, use `list_directory` instead.
+
 ---
 
 ## Mandatory Reading
 
 At the start of every chat, also read:
 1. `docs/Tier1_Normative/laws.md`
-2. `docs/Tier2_Design/definitions.md`
+2. `docs/Tier1_Normative/definitions.md`
 3. `completed.md` (if empty, check for most recent archived entry)
 4. `workflow/todo.md`
 

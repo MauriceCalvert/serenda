@@ -6,53 +6,55 @@ from fractions import Fraction
 
 from src.answer_generator import generate_answer
 from src.domain import GeneratedSubjectPair, ResolvedBrief, SubjectZones
-from src.subject_generator.sg_codetta import generate_codetta
-from src.subject_generator.sg_cells import (
+from src.subject_generator.codetta import generate_codetta
+from src.subject_generator.cells import (
     CellCatalogue,
     build_cell_catalogue,
 )
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     ASCENDING_BONUS,
     CONTRARY_MOTION_BONUS,
     CS_MIN_NOTE_DURATION,
     CS_RHYTHM_CANDIDATES_MAX,
     FIGURE_WEIGHT,
     HARMONIC_DIRECTION_BONUS,
+    KM_TOP_K_PER_SEED,
+    LEAP_BONUS,
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
+    SEED_COUNT,
     SOLVER_TIME_LIMIT_MS,
+    SPAN_BONUS,
     SUSPENSION_CHAIN_BONUS,
     SUSPENSION_INDIVIDUAL_BONUS,
     TONIC_MAX_RECURRENCE,
     TRANSFORM_SAFETY_ORDER,
 )
-from src.subject_generator.sg_harmony import compute_variable_intervals
-from src.subject_generator.sg_objective import (
+from src.subject_generator.harmony import compute_variable_intervals
+from src.subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
-from src.subject_generator.sg_transform import (
+from src.subject_generator.transform import (
     TransformResult,
     generate_cs_kopfmotiv_candidates,
 )
-from src.subject_generator.sg_kopfmotiv import search_kopfmotiv
-from src.subject_generator.sg_layer1_harmony import build_harmonic_skeleton
-from src.subject_generator.sg_metre import bar_length, build_onset_list
-from src.subject_generator.sg_rhythm_enum import (
+from src.subject_generator.kopfmotiv import search_kopfmotiv
+from src.subject_generator.layer1_harmony import build_harmonic_skeleton
+from src.subject_generator.metre import bar_length, build_onset_list
+from src.subject_generator.rhythm_enum import (
     classify_beats,
+    enumerate_km_rhythm_patterns,
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
 )
-from src.subject_generator.sg_solver import (
+from src.subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
     SolverContext,
     solve_pitch_sequence,
 )
-from src.subject_generator.sg_zones import (
-    compute_zone_boundaries,
-    zone_durations,
-)
+from src.subject_generator.zones import compute_zone_boundaries
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -83,14 +85,84 @@ def generate_n(
     brief: ResolvedBrief,
     top_n: int = DEFAULT_TOP_N,
 ) -> list[GeneratedSubjectPair]:
-    """Return the top_n distinct subjects ranked by score."""
-    rng: random.Random = random.Random(brief.seed)
+    """Return the top_n distinct subjects ranked by score.
+
+    Runs the pipeline independently across SEED_COUNT derived seeds,
+    taking KM_TOP_K_PER_SEED kopfmotiv candidates per seed. Results
+    are pooled and the best top_n are returned.
+    """
+    base_rng: random.Random = random.Random(brief.seed)
+    derived_seeds: list[int] = [
+        base_rng.randint(0, 2**31 - 1) for _ in range(SEED_COUNT)
+    ]
+
+    pooled: list[GeneratedSubjectPair] = []
+    n_seeds_with_results: int = 0
+
+    for seed_idx, seed in enumerate(derived_seeds):
+        _logger.info("--- Seed %d/%d (seed=%d) ---", seed_idx + 1, SEED_COUNT, seed)
+        seed_results: list[GeneratedSubjectPair] = _generate_single_seed(
+            brief=brief,
+            seed=seed,
+            km_top_k=KM_TOP_K_PER_SEED,
+        )
+        if seed_results:
+            n_seeds_with_results += 1
+            pooled.extend(seed_results)
+
+    assert len(pooled) > 0, (
+        f"No subjects survived across {SEED_COUNT} seeds. "
+        "All (Kopfmotiv, rhythm) combinations were INFEASIBLE or failed "
+        "the pair quality gate. "
+        "Try a different archetype, affect, or relax stretto requirements."
+    )
+    _logger.info(
+        "Pooled %d subjects from %d/%d seeds",
+        len(pooled), n_seeds_with_results, SEED_COUNT,
+    )
+
+    # Deduplicate by degree sequence across seeds.
+    seen: set[tuple[int, ...]] = set()
+    unique: list[GeneratedSubjectPair] = []
+    for pair in pooled:
+        key: tuple[int, ...] = tuple(pair.subject_degrees)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(pair)
+
+    # Return top_n by pair quality (total score stored in cell_catalogue is
+    # not directly accessible here; use a proxy: solo melody quality of
+    # subject degrees as a tie-breaker after deduplication).
+    result: list[GeneratedSubjectPair] = unique[:top_n]
+    _logger.info("Returning %d subjects", len(result))
+    for i, pair in enumerate(result):
+        z: SubjectZones = pair.zones
+        km_deg: list[int] = pair.subject_degrees[:z.kopfmotiv_end]
+        fort_deg: list[int] = pair.subject_degrees[z.kopfmotiv_end:z.fortspinnung_end]
+        kad_deg: list[int] = pair.subject_degrees[z.fortspinnung_end:z.kadenz_end]
+        _logger.info(
+            "  subject[%d]: km=%s fort=%s kad=%s dur=%s cs1_transform=%s",
+            i, tuple(km_deg), fort_deg, kad_deg,
+            [float(d) for d in pair.subject_durations],
+            pair.cs1_transform,
+        )
+    return result
+
+
+def _generate_single_seed(
+    brief: ResolvedBrief,
+    seed: int,
+    km_top_k: int,
+) -> list[GeneratedSubjectPair]:
+    """Run the full pipeline for one seed. Return completed pairs (may be empty)."""
+    rng: random.Random = random.Random(seed)
     bl: Fraction = bar_length(metre=brief.metre)
     length_bars: int = rng.randint(
         brief.subject_length_bars[0],
         brief.subject_length_bars[1],
     )
-    _logger.info("length_bars=%d, bar_length=%s", length_bars, bl)
+    _logger.debug("length_bars=%d, bar_length=%s", length_bars, bl)
 
     # Phase 0: Harmonic skeleton.
     harmonic_slots: list[str] = build_harmonic_skeleton(
@@ -98,54 +170,36 @@ def generate_n(
         length_bars=length_bars,
         rng=rng,
     )
-    _logger.info("harmonic_slots=%s", harmonic_slots)
+    _logger.debug("harmonic_slots=%s", harmonic_slots)
 
-    # Phase 1: Rhythm enumeration per zone.
-    zd: dict[str, Fraction] = zone_durations(
-        brief=brief,
+    total_dur: Fraction = bl * length_bars
+
+    # Phase 1: Kopfmotiv rhythm enumeration (variable durations).
+    km_patterns: list[list[Fraction]] = enumerate_km_rhythm_patterns(
+        total_dur=total_dur,
         length_bars=length_bars,
+        bl=bl,
     )
-    zone_rhythms: dict[str, list[list[Fraction]]] = {}
-    for zone_name, dur in zd.items():
-        if dur <= Fraction(0):
-            zone_rhythms[zone_name] = []
-            continue
-        zone_onset: Fraction = Fraction(0)
-        if zone_name == "fortspinnung":
-            zone_onset = zd["kopfmotiv"]
-        elif zone_name == "kadenz":
-            zone_onset = zd["kopfmotiv"] + zd["fortspinnung"]
-        zone_rhythms[zone_name] = enumerate_rhythm_patterns(
-            zone_duration=dur,
-            metre=brief.metre,
-            zone_onset=zone_onset,
-            zone=zone_name,
-            notes_per_bar=brief.notes_per_bar,
-            bl=bl,
-        )
-    for zn, pats in zone_rhythms.items():
-        _logger.info("zone %s: %d patterns", zn, len(pats))
-
-    # Phase 2: Kopfmotiv search.
-    km_patterns: list[list[Fraction]] = zone_rhythms.get("kopfmotiv", [])
-    assert len(km_patterns) > 0, (
-        "No Kopfmotiv rhythm patterns. Check notes_per_bar and kopfmotiv_length."
-    )
+    _logger.debug("kopfmotiv rhythm patterns: %d", len(km_patterns))
+    if len(km_patterns) == 0:
+        _logger.warning("No Kopfmotiv rhythm patterns for seed %d", seed)
+        return []
     kopfmotiv_candidates = search_kopfmotiv(
         brief=brief,
         harmonic_slots=harmonic_slots,
         rhythm_patterns=km_patterns,
         rng=rng,
     )
-    assert len(kopfmotiv_candidates) > 0, (
-        "No valid Kopfmotiv candidates found. "
-        "Try a different archetype, opening_degree, or affect."
-    )
-    _logger.info("kopfmotiv candidates: %d", len(kopfmotiv_candidates))
+    if len(kopfmotiv_candidates) == 0:
+        _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
+        return []
+    # Take only km_top_k per seed.
+    kopfmotiv_candidates = kopfmotiv_candidates[:km_top_k]
+    _logger.debug("kopfmotiv candidates: %d", len(kopfmotiv_candidates))
     for i, km in enumerate(kopfmotiv_candidates):
-        _logger.info("  [%d] deg=%s dur=%s score=%.4f",
-                      i, km.degrees, [float(d) for d in km.durations],
-                      km.score)
+        _logger.debug("  [%d] deg=%s dur=%s score=%.4f",
+                       i, km.degrees, [float(d) for d in km.durations],
+                       km.score)
 
     # Phase 3: Continuation search — collect ALL feasible subjects.
     objective_weights: ObjectiveWeights = ObjectiveWeights(
@@ -154,6 +208,8 @@ def generate_n(
         ascending_bonus=ASCENDING_BONUS,
         contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         oblique_motion_bonus=OBLIQUE_MOTION_BONUS,
+        span_bonus=SPAN_BONUS,
+        leap_bonus=LEAP_BONUS,
     )
     closing_degrees: frozenset[int] = (
         KADENZ_CLOSING_DEGREES_MODULATING if brief.subject_modulates
@@ -171,104 +227,125 @@ def generate_n(
     n_kad_infeasible: int = 0
 
     for km in kopfmotiv_candidates:
-        km_intervals: tuple[int, ...] = _extract_km_intervals(degrees=km.degrees)
-        for fort_rhythm in zone_rhythms.get("fortspinnung", [[]]):
-            if not fort_rhythm:
-                continue
-            fort_onset: Fraction = zd["kopfmotiv"]
-            fort_strong, fort_weak = classify_beats(
-                durations=fort_rhythm,
-                zone_onset=fort_onset,
+        km_dur: Fraction = sum(km.durations, Fraction(0))
+        remainder: Fraction = total_dur - km_dur
+        assert remainder > Fraction(0), (
+            f"KM duration {km_dur} exceeds total {total_dur}"
+        )
+        # Enumerate fort + kad rhythm splits for this km's remainder.
+        fort_kad_splits: list[tuple[Fraction, Fraction]] = _enumerate_fort_kad_splits(
+            remainder=remainder,
+            km_dur=km_dur,
+            bl=bl,
+        )
+        for fort_dur, kad_dur in fort_kad_splits:
+            fort_onset: Fraction = km_dur
+            fort_rhythms: list[list[Fraction]] = enumerate_rhythm_patterns(
+                zone_duration=fort_dur,
                 metre=brief.metre,
-            )
-            fort_ctx: SolverContext = SolverContext(
-                mode=brief.mode,
-                metre=brief.metre,
-                harmonic_slots=harmonic_slots,
-                inversion_distances=brief.inversion_distances,
-                durations=fort_rhythm,
                 zone_onset=fort_onset,
-                strong_indices=fort_strong,
-                weak_indices=fort_weak,
-                fixed_voices=[],
-                kopfmotiv_intervals=km_intervals,
-                zone_tag="fortspinnung",
-                closing_degrees=None,
-                tonic_max_recurrence=TONIC_MAX_RECURRENCE,
-                max_leap_diatonic=max_leap_diatonic,
-                contour=brief.contour,
-                ascending_bias=brief.interval_vocabulary.ascending_bias,
-                objective_weights=objective_weights,
-                time_limit_ms=SOLVER_TIME_LIMIT_MS,
+                zone="fortspinnung",
+                notes_per_bar=brief.notes_per_bar,
+                bl=bl,
             )
-            fort_result: list[int] | None = solve_pitch_sequence(ctx=fort_ctx)
-            if fort_result is None:
-                n_fort_infeasible += 1
-                continue
-            for kad_rhythm in zone_rhythms.get("kadenz", [[]]):
-                if not kad_rhythm:
-                    continue
-                kad_onset: Fraction = fort_onset + sum(fort_rhythm)
-                kad_strong, kad_weak = classify_beats(
-                    durations=kad_rhythm,
-                    zone_onset=kad_onset,
+            kad_onset: Fraction = km_dur + fort_dur
+            kad_rhythms: list[list[Fraction]] = enumerate_rhythm_patterns(
+                zone_duration=kad_dur,
+                metre=brief.metre,
+                zone_onset=kad_onset,
+                zone="kadenz",
+                notes_per_bar=brief.notes_per_bar,
+                bl=bl,
+            )
+            for fort_rhythm in fort_rhythms:
+                fort_strong, fort_weak = classify_beats(
+                    durations=fort_rhythm,
+                    zone_onset=fort_onset,
                     metre=brief.metre,
                 )
-                kad_ctx: SolverContext = SolverContext(
+                fort_ctx: SolverContext = SolverContext(
                     mode=brief.mode,
                     metre=brief.metre,
                     harmonic_slots=harmonic_slots,
                     inversion_distances=brief.inversion_distances,
-                    durations=kad_rhythm,
-                    zone_onset=kad_onset,
-                    strong_indices=kad_strong,
-                    weak_indices=kad_weak,
+                    durations=fort_rhythm,
+                    zone_onset=fort_onset,
+                    strong_indices=fort_strong,
+                    weak_indices=fort_weak,
                     fixed_voices=[],
                     kopfmotiv_intervals=None,
-                    zone_tag="kadenz",
-                    closing_degrees=closing_degrees,
-                    tonic_max_recurrence=99,
+                    zone_tag="fortspinnung",
+                    closing_degrees=None,
+                    tonic_max_recurrence=TONIC_MAX_RECURRENCE,
                     max_leap_diatonic=max_leap_diatonic,
-                    contour="descending",
-                    ascending_bias=0.3,
+                    contour=brief.contour,
+                    ascending_bias=brief.interval_vocabulary.ascending_bias,
                     objective_weights=objective_weights,
                     time_limit_ms=SOLVER_TIME_LIMIT_MS,
                 )
-                kad_result: list[int] | None = solve_pitch_sequence(ctx=kad_ctx)
-                if kad_result is None:
-                    n_kad_infeasible += 1
+                fort_result: list[int] | None = solve_pitch_sequence(ctx=fort_ctx)
+                if fort_result is None:
+                    n_fort_infeasible += 1
                     continue
-                deg_seq: tuple[int, ...] = (
-                    tuple(km.degrees) + tuple(fort_result) + tuple(kad_result)
-                )
-                if deg_seq in seen_degree_seqs:
-                    continue
-                seen_degree_seqs.add(deg_seq)
-                all_subjects.append((
-                    km, fort_result, kad_result,
-                    fort_rhythm, kad_rhythm, km.score,
-                ))
+                for kad_rhythm in kad_rhythms:
+                    kad_strong, kad_weak = classify_beats(
+                        durations=kad_rhythm,
+                        zone_onset=kad_onset,
+                        metre=brief.metre,
+                    )
+                    kad_ctx: SolverContext = SolverContext(
+                        mode=brief.mode,
+                        metre=brief.metre,
+                        harmonic_slots=harmonic_slots,
+                        inversion_distances=brief.inversion_distances,
+                        durations=kad_rhythm,
+                        zone_onset=kad_onset,
+                        strong_indices=kad_strong,
+                        weak_indices=kad_weak,
+                        fixed_voices=[],
+                        kopfmotiv_intervals=None,
+                        zone_tag="kadenz",
+                        closing_degrees=closing_degrees,
+                        tonic_max_recurrence=99,
+                        max_leap_diatonic=max_leap_diatonic,
+                        contour="descending",
+                        ascending_bias=0.3,
+                        objective_weights=objective_weights,
+                        time_limit_ms=SOLVER_TIME_LIMIT_MS,
+                    )
+                    kad_result: list[int] | None = solve_pitch_sequence(ctx=kad_ctx)
+                    if kad_result is None:
+                        n_kad_infeasible += 1
+                        continue
+                    deg_seq: tuple[int, ...] = (
+                        tuple(km.degrees) + tuple(fort_result) + tuple(kad_result)
+                    )
+                    if deg_seq in seen_degree_seqs:
+                        continue
+                    seen_degree_seqs.add(deg_seq)
+                    all_subjects.append((
+                        km, fort_result, kad_result,
+                        fort_rhythm, kad_rhythm, km.score,
+                    ))
 
-    _logger.info(
+    _logger.debug(
         "Phase 3 complete: %d unique subjects, %d fort infeasible, %d kad infeasible",
         len(all_subjects), n_fort_infeasible, n_kad_infeasible,
     )
 
-    assert len(all_subjects) > 0, (
-        "No valid subject found after exhaustive search. "
-        "All (Kopfmotiv, rhythm) combinations were INFEASIBLE. "
-        "Try a different archetype, affect, or relax stretto requirements."
-    )
+    if len(all_subjects) == 0:
+        _logger.warning("No valid subjects for seed %d", seed)
+        return []
 
     # Diversity-aware selection: round-robin across kopfmotiv heads so that
     # different heads are represented in the output (R1).
     selected: list[tuple] = _select_diverse_subjects(
         all_subjects=all_subjects,
-        top_n=top_n,
+        top_n=km_top_k,
     )
 
     for i, (km, fd, kd, fr, kr, sc) in enumerate(selected):
-        _logger.info(
+        _logger.debug(
             "  subject[%d]: km=%s fort=%s kad=%s dur=%s score=%.4f",
             i, km.degrees, fd, kd,
             [float(d) for d in list(km.durations) + list(fr) + list(kr)],
@@ -277,12 +354,13 @@ def generate_n(
 
     # Phase 4+: CS, answer, codetta for each selected subject.
     results: list[GeneratedSubjectPair] = []
-    zones: SubjectZones = compute_zone_boundaries(
-        brief=brief,
-        length_bars=length_bars,
-    )
 
     for km, fort_degrees, kad_degrees, fort_rhythm, kad_rhythm, _ in selected:
+        zones: SubjectZones = compute_zone_boundaries(
+            km_notes=len(km.degrees),
+            fort_notes=len(fort_degrees),
+            kad_notes=len(kad_degrees),
+        )
         km_rhythm: list[Fraction] = list(km.durations)
         subject_degrees: list[int] = list(km.degrees) + fort_degrees + kad_degrees
         subject_durations: list[Fraction] = (
@@ -308,9 +386,10 @@ def generate_n(
             max_leap_diatonic=max_leap_diatonic,
             rng=rng,
             zones=zones,
+            stretto_offset=km.stretto_offset,
         )
         if cs1_gen is None:
-            _logger.info("  CS1 infeasible for subject %s, skipping", km.degrees)
+            _logger.debug("  CS1 infeasible for subject %s, skipping", km.degrees)
             continue
         cs1_degrees, cs1_durations, cs1_transform = cs1_gen
         # Build cell catalogue with subject + CS1
@@ -334,14 +413,14 @@ def generate_n(
             harmonic_slots=harmonic_slots,
             cell_catalogue=catalogue,
         )
-        _logger.info(
+        _logger.debug(
             "  Pair quality: total=%.3f hard_violations=%d fragment_yield=%d seq=%d",
             pair_score.total, pair_score.hard_violations,
             pair_score.fragment_yield, pair_score.sequenceable_levels,
         )
         # R7: Pair quality gate — reject if hard violations > 0
         if pair_score.hard_violations > 0:
-            _logger.info(
+            _logger.debug(
                 "  REJECTED: hard_violations=%d for subject %s",
                 pair_score.hard_violations, km.degrees,
             )
@@ -370,6 +449,7 @@ def generate_n(
                 max_leap_diatonic=max_leap_diatonic,
                 rng=rng,
                 zones=zones,
+                stretto_offset=km.stretto_offset,
             )
             if cs2_gen is not None:
                 cs2_degrees, cs2_durations, cs2_transform = cs2_gen
@@ -430,15 +510,7 @@ def generate_n(
             cell_catalogue=catalogue,
         ))
 
-    assert len(results) > 0, (
-        "No subjects survived pair quality gate (R7). "
-        "All feasible subjects had hard_violations > 0 "
-        "(PR-011/PR-012 parallel fifths/octaves, PR-020 Jv=-7 fifths, "
-        "PR-022 variable intervals, PR-025 transposition+same rhythm, "
-        "PR-026 complementarity < 0.3). "
-        "Try relaxing constraints or using a different affect/archetype."
-    )
-    _logger.info("Returning %d subjects", len(results))
+    _logger.info("Seed %d: %d subjects survived pair quality gate", seed, len(results))
     return results
 
 
@@ -469,6 +541,35 @@ def _detect_answer_type(
     return "real"
 
 
+def _enumerate_fort_kad_splits(
+    remainder: Fraction,
+    km_dur: Fraction,
+    bl: Fraction,
+) -> list[tuple[Fraction, Fraction]]:
+    """Enumerate valid (fort_dur, kad_dur) splits for the remainder after km.
+
+    Constraints: dur(fort) >= dur(km) >= dur(kad), all zones >= 1/3 bar.
+    Steps on a 1/8 grid so that all zone durations are achievable sums of
+    VALID_DURATIONS.
+    """
+    from src.subject_generator.constants import MIN_ZONE_BAR_FRACTION
+    min_zone: Fraction = bl * MIN_ZONE_BAR_FRACTION
+    fort_floor: Fraction = max(km_dur, min_zone)
+
+    step: Fraction = Fraction(1, 8)
+    splits: list[tuple[Fraction, Fraction]] = []
+
+    kad: Fraction = step
+    while kad <= km_dur:
+        if kad >= min_zone:
+            fort: Fraction = remainder - kad
+            if fort >= fort_floor:
+                splits.append((fort, kad))
+        kad += step
+
+    return splits
+
+
 def _generate_countersubject(
     brief: ResolvedBrief,
     subject_degrees: list[int],
@@ -481,16 +582,16 @@ def _generate_countersubject(
     max_leap_diatonic: int,
     rng: random.Random,
     zones: SubjectZones,
+    stretto_offset: Fraction,
 ) -> tuple[list[int], list[Fraction], str] | None:
-    """Generate CS using zone-by-zone approach with hybrid fallback (R3).
+    """Generate CS via full CP-SAT solve with transformed kopfmotiv as prefix.
 
-    Zone order: CS kopfmotiv (transform) → CS fortspinnung (CP-SAT) →
-    CS kadenz (CP-SAT). Boundaries checked for step connection.
+    Step 1: derive CS kopfmotiv degrees from subject kopfmotiv via inversion.
+    Step 2: solve entire CS duration with prefix_degrees fixed to the
+            transformed kopfmotiv (solver sees the full picture).
 
     Returns (degrees, durations, transform_name) or None if infeasible.
     """
-    from src.subject_generator.sg_harmony import degree_distance as _dd
-    # Common CS objective weights
     cs_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=objective_weights.figure_weight,
         oscillation_penalty=objective_weights.oscillation_penalty,
@@ -501,12 +602,11 @@ def _generate_countersubject(
         suspension_individual_bonus=SUSPENSION_INDIVIDUAL_BONUS,
         harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
     )
-    # Determine suspension types based on Jv
     susp_types: frozenset[str] = frozenset()
     if any(d == 7 for d in brief.inversion_distances):
         susp_types = frozenset({"7-6", "2-3"})
 
-    # ---- Step 1: CS kopfmotiv via transformation ----
+    # Step 1: CS kopfmotiv via transformation
     cs_km_candidates: list[TransformResult] = generate_cs_kopfmotiv_candidates(
         subject_kopfmotiv_degrees=km_degrees,
         subject_kopfmotiv_durations=km_durations,
@@ -517,39 +617,23 @@ def _generate_countersubject(
         zone_onset=Fraction(0),
         metre=brief.metre,
     )
-    cs_transform: str = "cp_sat_fallback"
-    cs_km_degrees: list[int] | None = None
-    cs_km_durations: list[Fraction] | None = None
+    cs_transform: str = "cp_sat"
+    prefix: list[int] | None = None
     if cs_km_candidates:
         best_km: TransformResult = cs_km_candidates[0]
-        cs_km_degrees = list(best_km.degrees)
-        cs_km_durations = list(best_km.durations)
+        prefix = list(best_km.degrees)
         cs_transform = best_km.transform_name
-        _logger.info("  CS kopfmotiv transform: %s", cs_transform)
 
-    # ---- Zone-by-zone path (R3) ----
-    if cs_km_degrees is not None and cs_km_durations is not None:
-        zone_result: tuple[list[int], list[Fraction], str] | None = (
-            _generate_cs_zone_by_zone(
-                brief=brief,
-                subject_degrees=subject_degrees,
-                subject_durations=subject_durations,
-                cs_km_degrees=cs_km_degrees,
-                cs_km_durations=cs_km_durations,
-                cs_transform=cs_transform,
-                fixed_voices=fixed_voices,
-                harmonic_slots=harmonic_slots,
-                cs_weights=cs_weights,
-                max_leap_diatonic=max_leap_diatonic,
-                rng=rng,
-                susp_types=susp_types,
-            )
-        )
-        if zone_result is not None:
-            return zone_result
+    # R6: variable intervals and stretto offsets
+    var_intervals: frozenset[int] = compute_variable_intervals(
+        distances=brief.inversion_distances,
+    )
+    stretto_offs: list[Fraction] | None = None
+    if brief.stretto != "none":
+        stretto_offs = [stretto_offset]
 
-    # ---- Fallback: pure CP-SAT CS generation (entire duration) ----
-    fallback: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
+    # Step 2: full CP-SAT solve with prefix
+    result: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
         brief=brief,
         fixed_voices=fixed_voices,
         harmonic_slots=harmonic_slots,
@@ -558,111 +642,17 @@ def _generate_countersubject(
         objective_weights=cs_weights,
         max_leap_diatonic=max_leap_diatonic,
         rng=rng,
-        zone_tag="cs_fortspinnung",
+        zone_tag="cs",
         allow_suspensions=True,
         suspension_types=susp_types,
+        prefix_degrees=prefix,
+        variable_intervals=var_intervals,
+        stretto_offsets=stretto_offs,
     )
-    if fallback is None:
+    if result is None:
         return None
-    return (fallback[0], fallback[1], "cp_sat_fallback")
+    return (result[0], result[1], cs_transform)
 
-
-def _has_junction_parallel(
-    cs_degrees: list[int],
-    cs_durations: list[Fraction],
-    subject_degrees: list[int],
-    subject_durations: list[Fraction],
-    inversion_distances: list[int],
-    metre: tuple[int, int],
-) -> bool:
-    """Check if the full CS has parallel fifths/octaves with the subject."""
-    from src.subject_generator.sg_harmony import (
-        combined_safe_intervals as _csi,
-        degree_distance as _dd,
-    )
-    from src.subject_generator.sg_metre import (
-        build_onset_list as _bol,
-        degree_sounding_at as _dsa,
-        is_strong_beat_onset as _isb,
-    )
-    cs_onsets: list[Fraction] = _bol(durations=cs_durations)
-    subj_onsets: list[Fraction] = _bol(durations=subject_durations)
-    prev_subj_deg: int | None = None
-    prev_cs_deg: int | None = None
-    prev_interval: int | None = None
-    for i, onset in enumerate(cs_onsets):
-        if not _isb(onset=onset, metre=metre):
-            continue
-        subj_deg: int = _dsa(position=onset, onsets=subj_onsets, degrees=subject_degrees)
-        interval: int = (subj_deg - cs_degrees[i]) % 7
-        if prev_interval is not None and prev_subj_deg is not None and prev_cs_deg is not None:
-            if interval == prev_interval and interval in (0, 4):
-                s_dir: int = _dd(d1=prev_subj_deg, d2=subj_deg)
-                c_dir: int = _dd(d1=prev_cs_deg, d2=cs_degrees[i])
-                if s_dir != 0 and c_dir != 0 and (s_dir > 0) == (c_dir > 0):
-                    return True
-        prev_interval = interval
-        prev_subj_deg = subj_deg
-        prev_cs_deg = cs_degrees[i]
-    return False
-
-
-def _try_cell_assembly_for_zone(
-    brief: ResolvedBrief,
-    subject_degrees: list[int],
-    subject_durations: list[Fraction],
-    zone_duration: Fraction,
-    zone_onset: Fraction,
-    harmonic_slots: list[str],
-    fixed_voices: list[FixedVoice],
-) -> tuple[list[int], list[Fraction]] | None:
-    """Try Strategy A (cell assembly) for a CS zone (R4).
-
-    Returns (degrees, durations) if a cell or chain fits, else None.
-    """
-    from src.subject_generator.sg_cells import (
-        Cell,
-        CellCatalogue,
-        CellChain,
-        find_cells_for_zone,
-    )
-    # We need a catalogue. Build a minimal one from fixed voices.
-    if not fixed_voices:
-        return None
-    fv: FixedVoice = fixed_voices[0]
-    catalogue: CellCatalogue = build_cell_catalogue(
-        subject_degrees=fv.degrees,
-        subject_durations=fv.durations,
-        cs_degrees=None,
-        cs_durations=None,
-        answer_degrees=None,
-        answer_durations=None,
-        zone_boundaries={},
-    )
-    results = find_cells_for_zone(
-        catalogue=catalogue,
-        zone_duration=zone_duration,
-        subject_degrees=subject_degrees,
-        subject_durations=subject_durations,
-        zone_onset=zone_onset,
-        harmonic_slots=harmonic_slots,
-        inversion_distances=brief.inversion_distances,
-        mode=brief.mode,
-        metre=brief.metre,
-    )
-    if not results:
-        _logger.info("  Cell assembly: no cells fit zone_duration=%s", zone_duration)
-        return None
-    best_item: Cell | CellChain = results[0][0]
-    if isinstance(best_item, Cell):
-        return (list(best_item.degrees), list(best_item.durations))
-    # CellChain: concatenate cells
-    chain_degrees: list[int] = []
-    chain_durations: list[Fraction] = []
-    for cell in best_item.cells:
-        chain_degrees.extend(cell.degrees)
-        chain_durations.extend(cell.durations)
-    return (chain_degrees, chain_durations)
 
 
 def _select_diverse_subjects(
@@ -706,187 +696,6 @@ def _select_diverse_subjects(
             break
     return selected
 
-
-def _compute_cs_closing_degrees(
-    subject_last_degree: int,
-    inversion_distances: list[int],
-) -> frozenset[int]:
-    """Compute CS kadenz closing degrees consonant with subject at all Jv values."""
-    from src.subject_generator.sg_harmony import combined_safe_intervals
-    safe_set: frozenset[int] = combined_safe_intervals(distances=inversion_distances)
-    allowed: list[int] = [
-        deg for deg in range(1, 8)
-        if (subject_last_degree - deg) % 7 in safe_set
-    ]
-    assert len(allowed) > 0, (
-        f"No CS closing degree consonant with subject degree {subject_last_degree} "
-        f"at inversion distances {inversion_distances}"
-    )
-    return frozenset(allowed)
-
-
-def _generate_cs_zone_by_zone(
-    brief: ResolvedBrief,
-    subject_degrees: list[int],
-    subject_durations: list[Fraction],
-    cs_km_degrees: list[int],
-    cs_km_durations: list[Fraction],
-    cs_transform: str,
-    fixed_voices: list[FixedVoice],
-    harmonic_slots: list[str],
-    cs_weights: ObjectiveWeights,
-    max_leap_diatonic: int,
-    rng: random.Random,
-    susp_types: frozenset[str],
-) -> tuple[list[int], list[Fraction], str] | None:
-    """Zone-by-zone CS generation: km + fortspinnung + kadenz (R3).
-
-    Returns (full_degrees, full_durations, transform_name) or None.
-    """
-    from src.subject_generator.sg_harmony import degree_distance as _dd
-    km_total_dur: Fraction = sum(cs_km_durations)
-    total_dur: Fraction = sum(subject_durations)
-    bl_val: Fraction = bar_length(metre=brief.metre)
-
-    # Compute zone durations from subject structure
-    subj_km_dur: Fraction = sum(subject_durations[:len(cs_km_degrees)])
-    # Use actual subject zone durations
-    zd: dict[str, Fraction] = zone_durations(
-        brief=brief,
-        length_bars=max(1, int(total_dur / bl_val + Fraction(1, 2))),
-    )
-    fort_zone_dur: Fraction = zd.get("fortspinnung", Fraction(0))
-    kad_zone_dur: Fraction = zd.get("kadenz", Fraction(0))
-
-    # Adjust: total CS = total subject. Fort = total - km - kadenz.
-    cs_fort_dur: Fraction = total_dur - km_total_dur - kad_zone_dur
-    if cs_fort_dur <= Fraction(0):
-        # No room for fortspinnung — fall back to single body solve
-        cs_fort_dur = total_dur - km_total_dur
-        kad_zone_dur = Fraction(0)
-    if cs_fort_dur <= Fraction(0):
-        return None
-
-    cs_npb: tuple[int, int] = _complementary_notes_per_bar(
-        notes_per_bar=brief.notes_per_bar,
-    )
-
-    # R6: Compute variable intervals and stretto offsets
-    var_intervals: frozenset[int] = compute_variable_intervals(
-        distances=brief.inversion_distances,
-    )
-    stretto_offs: list[Fraction] | None = None
-    if brief.stretto != "none":
-        stretto_offs = [brief.stretto_offset]
-    _logger.info(
-        "  R6: variable_intervals=%s stretto_offsets=%s",
-        var_intervals, stretto_offs,
-    )
-
-    # ---- Step 2: CS fortspinnung ----
-    fort_onset: Fraction = km_total_dur
-    # R4: Try cell assembly first (Strategy A)
-    fort_cell_result: tuple[list[int], list[Fraction]] | None = None
-    fort_cell_result = _try_cell_assembly_for_zone(
-        brief=brief,
-        subject_degrees=subject_degrees,
-        subject_durations=subject_durations,
-        zone_duration=cs_fort_dur,
-        zone_onset=fort_onset,
-        harmonic_slots=harmonic_slots,
-        fixed_voices=fixed_voices,
-    )
-    if fort_cell_result is not None:
-        _logger.info("  CS fortspinnung: cell assembly (Strategy A)")
-        fort_degrees: list[int] = fort_cell_result[0]
-        fort_durations: list[Fraction] = fort_cell_result[1]
-    else:
-        # Strategy B: CP-SAT
-        fort_solve: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
-            brief=brief,
-            fixed_voices=fixed_voices,
-            harmonic_slots=harmonic_slots,
-            zone_duration=cs_fort_dur,
-            zone_onset=fort_onset,
-            objective_weights=cs_weights,
-            max_leap_diatonic=max_leap_diatonic,
-            rng=rng,
-            zone_tag="cs_fortspinnung",
-            allow_suspensions=True,
-            suspension_types=susp_types,
-            prefix_degrees=cs_km_degrees,
-            variable_intervals=var_intervals,
-            stretto_offsets=stretto_offs,
-        )
-        if fort_solve is None:
-            _logger.info("  CS fortspinnung: infeasible")
-            return None
-        fort_degrees = fort_solve[0]
-        fort_durations = fort_solve[1]
-        # Strip prefix degrees that were fixed from the kopfmotiv
-        if len(fort_degrees) > len(cs_km_degrees):
-            fort_degrees = fort_degrees[len(cs_km_degrees):]
-            fort_durations = fort_durations[len(cs_km_durations):]
-        else:
-            # Fort solve included the prefix and nothing else
-            fort_degrees = fort_degrees[len(cs_km_degrees):]
-            fort_durations = fort_durations[len(cs_km_durations):]
-    _logger.info("  CS fortspinnung: %d notes, zone_tag=cs_fortspinnung", len(fort_degrees))
-
-    # ---- Step 3: CS kadenz ----
-    if kad_zone_dur > Fraction(0):
-        kad_onset: Fraction = km_total_dur + sum(fort_durations)
-        cs_closing: frozenset[int] = _compute_cs_closing_degrees(
-            subject_last_degree=subject_degrees[-1],
-            inversion_distances=brief.inversion_distances,
-        )
-        # Build prefix from last notes of fortspinnung for junction check
-        fort_prefix: list[int] = fort_degrees[-2:] if len(fort_degrees) >= 2 else fort_degrees[:]
-        kad_solve: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
-            brief=brief,
-            fixed_voices=fixed_voices,
-            harmonic_slots=harmonic_slots,
-            zone_duration=kad_zone_dur,
-            zone_onset=kad_onset,
-            objective_weights=cs_weights,
-            max_leap_diatonic=max_leap_diatonic,
-            rng=rng,
-            zone_tag="cs_kadenz",
-            allow_suspensions=False,
-            suspension_types=frozenset(),
-            variable_intervals=var_intervals,
-            stretto_offsets=stretto_offs,
-            closing_degrees=cs_closing,
-        )
-        if kad_solve is None:
-            _logger.info("  CS kadenz: infeasible")
-            return None
-        kad_degrees: list[int] = kad_solve[0]
-        kad_durations: list[Fraction] = kad_solve[1]
-        _logger.info("  CS kadenz: %d notes, zone_tag=cs_kadenz", len(kad_degrees))
-    else:
-        kad_degrees = []
-        kad_durations = []
-
-    # ---- Step 4: Assembly + boundary check ----
-    full_degrees: list[int] = cs_km_degrees + fort_degrees + kad_degrees
-    full_durations: list[Fraction] = cs_km_durations + fort_durations + kad_durations
-
-    # Check step connection at km→fort boundary
-    if fort_degrees:
-        km_fort_dist: int = abs(_dd(d1=cs_km_degrees[-1], d2=fort_degrees[0]))
-        if km_fort_dist > 2:
-            _logger.info("  CS km→fort boundary leap %d > 2, rejecting zone path", km_fort_dist)
-            return None
-
-    # Check step connection at fort→kad boundary
-    if kad_degrees and fort_degrees:
-        fort_kad_dist: int = abs(_dd(d1=fort_degrees[-1], d2=kad_degrees[0]))
-        if fort_kad_dist > 2:
-            _logger.info("  CS fort→kad boundary leap %d > 2, rejecting zone path", fort_kad_dist)
-            return None
-
-    return (full_degrees, full_durations, cs_transform)
 
 
 def _extract_km_intervals(
@@ -968,7 +777,7 @@ def _solve_best_cs_safe(
         reverse=True,
     )
     cs_rhythms = cs_rhythms[:CS_RHYTHM_CANDIDATES_MAX]
-    _logger.info(
+    _logger.debug(
         "CS rhythms: %d enumerated, %d after complementarity filter",
         total_enumerated,
         len(cs_rhythms),

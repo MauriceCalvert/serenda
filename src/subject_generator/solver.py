@@ -5,14 +5,14 @@ from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
-from src.subject_generator.sg_constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
-from src.subject_generator.sg_harmony import (
+from src.subject_generator.constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
+from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     safe_intervals_for_distance,
 )
-from src.subject_generator.sg_metre import degree_sounding_at
-from src.subject_generator.sg_zones import chord_at_onset
+from src.subject_generator.metre import degree_sounding_at
+from src.subject_generator.zones import chord_at_onset
 
 
 # ---------------------------------------------------------------------------
@@ -35,6 +35,8 @@ class ObjectiveWeights:
     ascending_bonus: int
     contrary_motion_bonus: int
     oblique_motion_bonus: int
+    span_bonus: int = 0
+    leap_bonus: int = 0
     suspension_chain_bonus: int = 0
     suspension_individual_bonus: int = 0
     harmonic_direction_bonus: int = 0
@@ -437,6 +439,36 @@ def solve_pitch_sequence(
             model.add(d[k + 1] <= d[k]).only_enforce_if(asc.negated())
             objective_terms.append(asc * ctx.objective_weights.ascending_bonus)
 
+    # Span bonus: reward d_max - d_min
+    if ctx.objective_weights.span_bonus > 0 and n >= 2:
+        d_max: cp_model.IntVar = model.new_int_var(
+            lb=1, ub=7, name="d_max",
+        )
+        d_min: cp_model.IntVar = model.new_int_var(
+            lb=1, ub=7, name="d_min",
+        )
+        model.add_max_equality(d_max, d)
+        model.add_min_equality(d_min, d)
+        objective_terms.append(
+            (d_max - d_min) * ctx.objective_weights.span_bonus
+        )
+
+    # Leap bonus: reward non-stepwise intervals (abs diff > 1)
+    if ctx.objective_weights.leap_bonus > 0 and n >= 2:
+        for k in range(n - 1):
+            is_leap: cp_model.IntVar = model.new_bool_var(name=f"leap_{k}")
+            diff_var: cp_model.IntVar = model.new_int_var(
+                lb=-6, ub=6, name=f"diff_{k}",
+            )
+            abs_diff: cp_model.IntVar = model.new_int_var(
+                lb=0, ub=6, name=f"abs_diff_{k}",
+            )
+            model.add(diff_var == d[k + 1] - d[k])
+            model.add_abs_equality(target=abs_diff, expr=diff_var)
+            model.add(abs_diff > 1).only_enforce_if(is_leap)
+            model.add(abs_diff <= 1).only_enforce_if(is_leap.negated())
+            objective_terms.append(is_leap * ctx.objective_weights.leap_bonus)
+
     # Contrary motion (CS only)
     if ctx.fixed_voices and ctx.objective_weights.contrary_motion_bonus > 0:
         fv0: FixedVoice = ctx.fixed_voices[0]
@@ -529,7 +561,7 @@ def _chord_at_onset_direct(
     metre: tuple[int, int],
 ) -> str:
     """Look up the chord at onset directly from harmonic_slots."""
-    from src.subject_generator.sg_metre import bar_length as _bar_length
+    from src.subject_generator.metre import bar_length as _bar_length
     bl: Fraction = _bar_length(metre=metre)
     # Assume 1 slot per bar (simplest case).
     n_slots: int = len(harmonic_slots)

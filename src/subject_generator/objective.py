@@ -12,16 +12,16 @@ from src.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     CHORD_TONES,
     COMPLEMENTARITY_MIN,
     STEP_PREFERENCE_MIN,
 )
-from src.subject_generator.sg_harmony import (
+from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
 )
-from src.subject_generator.sg_metre import (
+from src.subject_generator.metre import (
     bar_length,
     build_onset_list,
     degree_sounding_at,
@@ -52,19 +52,22 @@ CANONICAL_KEYS: tuple[str, ...] = (
 )
 
 # Per-genre kopfmotiv scoring weights (subject_architecture.md §18.9).
-# Order: (stretto_offsets, inversion_keys, fragmentation, transposable_levels)
+# Melodic quality gets 1/3 of total; remaining components share 2/3.
+MELODIC_WEIGHT: float = 1 / 3
+
 FUGUE_KM_WEIGHTS: dict[str, float] = {
-    "stretto": 0.40,
-    "inversion": 0.25,
-    "fragmentation": 0.20,
-    "sequence": 0.15,
+    "stretto": 0.40 * (1 - MELODIC_WEIGHT),
+    "inversion": 0.25 * (1 - MELODIC_WEIGHT),
+    "fragmentation": 0.20 * (1 - MELODIC_WEIGHT),
+    "sequence": 0.15 * (1 - MELODIC_WEIGHT),
+    "melodic": MELODIC_WEIGHT,
 }
-# Order: (transposable_levels, inversion_keys, fragmentation, stretto_offsets)
 INVENTION_KM_WEIGHTS: dict[str, float] = {
-    "sequence": 0.40,
-    "inversion": 0.25,
-    "fragmentation": 0.20,
-    "stretto": 0.15,
+    "sequence": 0.40 * (1 - MELODIC_WEIGHT),
+    "inversion": 0.25 * (1 - MELODIC_WEIGHT),
+    "fragmentation": 0.20 * (1 - MELODIC_WEIGHT),
+    "stretto": 0.15 * (1 - MELODIC_WEIGHT),
+    "melodic": MELODIC_WEIGHT,
 }
 
 
@@ -76,11 +79,13 @@ INVENTION_KM_WEIGHTS: dict[str, float] = {
 class KopfmotivCandidate:
     degrees: tuple[int, ...]
     durations: tuple[Fraction, ...]
+    stretto_offset: Fraction
     score: float
     n_clean_stretto_offsets: int
     n_clean_inversion_keys: int
     n_transposable_levels: int
     fragmentation_score: int
+    melodic_score: float
 
 
 # ---------------------------------------------------------------------------
@@ -102,12 +107,12 @@ def score_pair_quality(
     hard_violations counts only the hard rules from pair_rules.md that can
     be checked here.  Each check is tagged with its PR number.
     """
-    from src.subject_generator.sg_cells import (
+    from src.subject_generator.cells import (
         count_fragment_yield,
         score_pair_sequenceability,
     )
-    from src.subject_generator.sg_harmony import compute_variable_intervals
-    from src.subject_generator.sg_rhythm_enum import score_rhythmic_complementarity
+    from src.subject_generator.harmony import compute_variable_intervals
+    from src.subject_generator.rhythm_enum import score_rhythmic_complementarity
 
     assert len(subject_degrees) > 0, "Empty subject degrees"
     assert len(cs_degrees) > 0, "Empty CS degrees"
@@ -497,6 +502,7 @@ def score_kopfmotiv(
     durations: list[Fraction],
     answer_degrees: tuple[int, ...],
     answer_durations: list[Fraction],
+    span_limit: int,
 ) -> KopfmotivCandidate:
     """Compute the full transform-utility score for a Kopfmotiv candidate."""
     genre_type: str = _derive_genre_type(brief=brief)
@@ -508,10 +514,11 @@ def score_kopfmotiv(
         answer_durations=answer_durations,
         metre=brief.metre,
     )
+    km_stretto_offset: Fraction = sum(durations, Fraction(0))
     n_inv: int = count_clean_inversion_keys(
         degrees=degrees,
         durations=durations,
-        stretto_offset=brief.stretto_offset,
+        stretto_offset=km_stretto_offset,
         metre=brief.metre,
     )
     n_trans: int = count_transposable_levels(
@@ -535,6 +542,11 @@ def score_kopfmotiv(
     norm_trans: float = n_trans / 5
     norm_frag: float = float(frag)
 
+    melodic: float = _score_melodic_quality(
+        degrees=degrees,
+        span_limit=span_limit,
+    )
+
     weights: dict[str, float] = (
         FUGUE_KM_WEIGHTS if genre_type == "fugue" else INVENTION_KM_WEIGHTS
     )
@@ -543,22 +555,72 @@ def score_kopfmotiv(
         + weights["inversion"] * norm_inv
         + weights["fragmentation"] * norm_frag
         + weights["sequence"] * norm_trans
+        + weights["melodic"] * melodic
     )
 
     return KopfmotivCandidate(
         degrees=degrees,
         durations=tuple(durations),
+        stretto_offset=km_stretto_offset,
         score=total_score,
         n_clean_stretto_offsets=n_stretto,
         n_clean_inversion_keys=n_inv,
         n_transposable_levels=n_trans,
         fragmentation_score=frag,
+        melodic_score=melodic,
     )
 
 
 # ---------------------------------------------------------------------------
 # Private helpers
 # ---------------------------------------------------------------------------
+
+def _score_melodic_quality(
+    degrees: tuple[int, ...],
+    span_limit: int,
+) -> float:
+    """Score melodic interest of a degree sequence in [0, 1].
+
+    Three components equally weighted:
+    - Span: (max - min) / span_limit. Wider = more distinctive.
+    - Interval variety: distinct absolute intervals / (n - 1).
+    - Contour changes: direction reversals / max possible.
+    """
+    n: int = len(degrees)
+    if n < 2:
+        return 0.0
+
+    # Span
+    span: int = max(degrees) - min(degrees)
+    norm_span: float = min(1.0, span / max(1, span_limit))
+
+    # Interval variety
+    intervals: set[int] = set()
+    for i in range(n - 1):
+        raw: int = abs(degrees[i + 1] - degrees[i])
+        intervals.add(min(raw, 7 - raw))
+    norm_variety: float = len(intervals) / (n - 1)
+
+    # Contour changes
+    signs: list[int] = []
+    for i in range(1, n):
+        diff: int = degrees[i] - degrees[i - 1]
+        if diff > 0:
+            signs.append(1)
+        elif diff < 0:
+            signs.append(-1)
+    changes: int = 0
+    prev_sign: int | None = None
+    for s in signs:
+        if prev_sign is not None and s != prev_sign:
+            changes += 1
+        if s != 0:
+            prev_sign = s
+    max_changes: int = max(1, len(signs) - 1)
+    norm_contour: float = changes / max_changes
+
+    return (norm_span + norm_variety + norm_contour) / 3
+
 
 def _derive_genre_type(brief: ResolvedBrief) -> str:
     """Derive genre type from brief.stretto."""

@@ -338,7 +338,7 @@ class GeneratedSubjectPair:
                                         # "inverted_augmentation", "inverted_redistribution"
                                         # from TRANSFORM_SAFETY_ORDER (PR-051)
     cs2_transform:     str | None       # transformation used for CS2; None if cs2 absent
-    cell_catalogue:    object | None    # CellCatalogue from sg_cells.py; built from subject +
+    cell_catalogue:    object | None    # CellCatalogue from cells.py; built from subject +
                                         # CS + answer and all transformations (§18.1).
                                         # Used by subject_scorer for fragment yield counting
                                         # and by episode_planner for fragment selection.

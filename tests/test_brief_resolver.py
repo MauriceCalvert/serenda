@@ -121,15 +121,6 @@ def test_resolve_no_modulation_answer_path_none(dirs):
     assert result.answer_key_path is None
 
 
-def test_resolve_stretto_offset_equals_kopfmotiv_length(dirs):
-    result = resolve(
-        genres_dir=dirs["genres_dir"],
-        affects_dir=dirs["affects_dir"],
-        brief={"genre": "invention"},
-    )
-    assert result.stretto_offset == result.kopfmotiv_length
-
-
 def test_resolve_unknown_genre(dirs):
     with pytest.raises(FileNotFoundError):
         resolve(
@@ -215,7 +206,6 @@ def test_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path)
         "key_journey_major: [I, V, vi, ii, I]\n"
         "key_journey_minor: [i, III, v, iv, i]\n"
         "archetype_bias: [scalar]\n"
-        "kopfmotiv_length: '1/2'\n"
         "instrument_profile:\n"
         "  name: wind\n"
         "  max_leap: 9\n"

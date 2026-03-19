@@ -2,13 +2,13 @@
 
 from fractions import Fraction
 
-from src.subject_generator.sg_constants import CHORD_TONES
-from src.subject_generator.sg_harmony import (
+from src.subject_generator.constants import CHORD_TONES
+from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     safe_intervals_for_distance,
 )
-from src.subject_generator.sg_solver import (
+from src.subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
     SolverContext,

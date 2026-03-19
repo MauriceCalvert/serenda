@@ -7,11 +7,11 @@ from src.domain import (
     IntervalVocabulary,
     ResolvedBrief,
 )
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     TRANSFORM_SAFETY_ORDER,
     VALID_DURATIONS,
 )
-from src.subject_generator.sg_transform import (
+from src.subject_generator.transform import (
     TransformResult,
     apply_compound_transform,
     apply_transform,
@@ -41,8 +41,6 @@ def _make_brief(
         opening_degree=1,
         harmonic_rhythm="bar",
         scope="medium",
-        kopfmotiv_length=Fraction(1, 2),
-        stretto_offset=Fraction(1, 2),
         opening_octave=4,
         codetta="none",
         subject_modulates=False,
@@ -70,7 +68,7 @@ def _make_brief(
 
 def check_inversion_reverses_intervals() -> None:
     """Inversion of [1,2,3] around pivot=1 has negated intervals."""
-    from src.subject_generator.sg_harmony import degree_distance
+    from src.subject_generator.harmony import degree_distance
     degrees: tuple[int, ...] = (1, 2, 3)
     durations: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 4), Fraction(1, 4))
     result: TransformResult | None = apply_transform(

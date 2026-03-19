@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     SLOTS_PER_WHOLE_NOTE,
     VALID_DURATIONS,
 )

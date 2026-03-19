@@ -3,8 +3,8 @@
 import os
 from fractions import Fraction
 
-from src.subject_generator.sg_constants import VALID_DURATIONS
-from src.subject_generator.sg_rhythm_enum import (
+from src.subject_generator.constants import VALID_DURATIONS
+from src.subject_generator.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,

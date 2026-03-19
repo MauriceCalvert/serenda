@@ -2,7 +2,7 @@
 
 ## Status
 
-DRAFT — for discussion. Not yet normative.
+Normative. Last updated: 2026-03-18.
 
 ---
 

@@ -4,6 +4,7 @@ This document is the normative design specification for the subject generator.
 It defines what a baroque subject is, how every parameter governing generation
 is derived, and what constraints apply at each stage. It is the authoritative
 reference for all implementation work on the subject generator.
+Last updated: 2026-03-18.
 
 ---
 
@@ -391,127 +392,24 @@ degree constraint changes accordingly.
 
 ## 11. The countersubject
 
-The countersubject is not composed after the subject. It is co-designed with
-the subject as part of the pair. Its harmonic skeleton is implicit in the
-subject's harmonic skeleton. Its melodic material is derived from the subject
-by transformation. Its rhythm interlocks with the subject rhythm. The vertical
-intervals at strong beats are determined by the inversion distances fixed
-before generation begins.
+The countersubject is co-designed with the subject as part of the pair.
+Its harmonic skeleton is implicit in the subject's harmonic skeleton. Its
+melodic material is derived from the subject by transformation. Its rhythm
+interlocks with the subject rhythm. The vertical intervals at strong beats
+are determined by the inversion distances fixed before generation begins.
 
-The full treatment of CS design — structure, transformation, quality
-assessment, fragmentation, and failure modes — is in pair_design.md. The
-consolidated rule set (23 hard, 16 soft, 16 preference) is in pair_rules.md.
-This section covers the architectural dependencies and generation constraints.
+The full treatment of CS design — structure, transformation catalogue,
+quality assessment, fragmentation, and failure modes — is in pair_design.md.
+The consolidated rule set (23 hard, 16 soft, 16 preference) is in
+pair_rules.md. This section covers only the architectural dependencies and
+generation constraints specific to the subject generator.
 
-### 11.1 CS zone structure
+### 11.1–11.4 CS design (cross-reference)
 
-The CS has its own three-zone structure, aligned with the subject's zones:
-
-- **CS kopfmotiv**: a recognisable opening gesture. Distinctive enough that
-  the listener identifies the CS on every recurrence. Derived from the
-  subject's kopfmotiv by transformation (see §11.3). This is the CS's brand.
-- **CS fortspinnung**: aligned with the subject's fortspinnung. Provides
-  complementary motion — when the subject moves, the CS sustains or moves
-  contrarily. Freer derivation from subject material (motivic liquidation).
-- **CS kadenz**: aligned with the subject's kadenz. Broadens toward a
-  cadentially appropriate degree. May use conventional cadential formulae
-  rather than subject-derived material.
-
-The degree of closeness to the subject's material decreases through the
-zones (motivic liquidation — Schoenberg's term). The kopfmotiv zone is the
-most motivically strict. The fortspinnung is freer. The kadenz may abandon
-subject motifs entirely in favour of standard cadential patterns. See
-pair_design.md §3.1.
-
-### 11.2 CS harmonic goal
-
-The CS has its own harmonic trajectory, complementary to the subject's. If
-the subject moves from tonic to dominant, the CS outlines a path that fills
-out the harmony — arpeggiating through intermediate harmonies the subject
-does not touch. The two trajectories together outline a complete harmonic
-progression. A CS with no harmonic direction is a sequence of consonant
-pitches, not a melody (PR-050).
-
-### 11.3 Transformation-based derivation
-
-The CS is derived from the subject by transformation, not invented
-independently (PR-051). The transformation must be audible — the listener
-should hear the connection to the subject.
-
-**Transformation catalogue** (pair_design.md §5):
-
-| Transform | Pitch effect | Rhythm effect |
-|---|---|---|
-| Inversion | intervals reversed in direction | unchanged |
-| Augmentation | unchanged | durations multiplied |
-| Diminution | unchanged | durations divided |
-| Retrograde | time order reversed | time order reversed |
-| Retrograde-inversion | direction + time reversed | time order reversed |
-
-Transformations compose. The most useful compounds for CS design:
-
-- **Inverted augmentation**: contrary motion at half speed. Safest default
-  — contrary motion prevents parallel pitch, augmentation prevents parallel
-  rhythm (PR-054).
-- **Inversion + rhythmic redistribution**: contrary motion guaranteed,
-  independence from redistribution.
-- **Inversion + same rhythm**: contrary motion in pitch, no rhythmic
-  independence. First-species texture. Stiff but correct.
-
-**Safety ranking** (pair_design.md §5.3, from safest to most dangerous):
-
-1. Inversion + augmentation — preferred default.
-2. Inversion + rhythmic redistribution.
-3. Inversion + same rhythm.
-4. Retrograde + augmentation — metric accent risk (check long notes on
-   strong beats, PR-027).
-5. Augmentation only — parallel pitch direction; needs heavy parallel-
-   interval penalisation.
-6. Transposition + same rhythm — FORBIDDEN (PR-025). Pure parallel motion.
-
-### 11.4 Invertible counterpoint: Taneyev's Jv system
-
-When the answer enters, the voices swap: the subject moves to the lower
-voice and the CS moves above. The CS must work both above and below the
-subject. This is invertible counterpoint, and it is structural — not
-optional. If the CS only works in one position, half the entries in the
-piece are broken (PR-056).
-
-**The vertical shift index Jv** (Taneyev, 1909). Intervals are numbered
-from 0 (unison), not 1:
-
-    unison=0, second=1, third=2, fourth=3, fifth=4, sixth=5, seventh=6, octave=7
-
-When voice II shifts down by an octave: Jv = -7.
-When voice II shifts down by a twelfth: Jv = -11.
-When voice II shifts down by a tenth: Jv = -9.
-
-The derivative interval is: n = m + Jv, where m is the original interval
-and n is the interval after the shift.
-
-**Interval table at Jv = -7 (invertible counterpoint at the octave):**
-
-| Original (m) | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|---|
-| Derivative (m + Jv) | -7 | -6 | -5 | -4 | -3 | -2 | -1 |
-| Names | uni->oct | 2nd->7th | 3rd->6th | 4th->5th | 5th->4th | 6th->3rd | 7th->2nd |
-
-Critical entry: a **fifth (4) becomes a fourth (-3)**. In two-part writing,
-a fourth above the bass is dissonant. Therefore, at Jv = -7, fifths between
-the voices are forbidden on strong beats (PR-020).
-
-**Safe intervals at Jv = -7**: unison/octave, third, sixth.
-
-**Variable intervals** (pair_design.md §6.5). Some intervals are consonant
-in the original but dissonant in the derivative (or vice versa). These must
-be treated as dissonant in both positions — approached and left by step,
-never on a strong beat except as a properly prepared suspension (PR-022).
-
-**Compound Jv.** When the pair must work at multiple shift distances
-simultaneously (e.g., at the octave AND at the tenth), the allowed intervals
-are the intersection of the interval tables for all required Jv values
-(PR-023). The existing `combined_safe_intervals` in sg_harmony.py computes
-this. Taneyev's algebra formalises what we already do.
+CS zone structure (kopfmotiv, fortspinnung, kadenz), harmonic goal,
+transformation-based derivation, safety ranking, and Taneyev's Jv system
+for invertible counterpoint are fully specified in pair_design.md §§3–6.
+The subject generator consumes these specifications; it does not define them.
 
 ### 11.5 Inversion distances
 
@@ -540,70 +438,18 @@ At metrically weak beats, a degree may be dissonant at any Jv provided it
 resolves by step to a strong-beat degree that satisfies all checks. This
 exemption covers passing tones and neighbour tones only.
 
-### 11.6 Suspension compatibility under inversion
+### 11.6–11.8 Suspension compatibility, suspension chains, rhythmic relationship (cross-reference)
 
-Not all suspension types survive inversion. At Jv = -7 (pair_design.md §6.6):
+Suspension compatibility under inversion (which types survive at each Jv),
+suspension chains as a constructive principle, and rhythmic relationship
+(complementarity, stagger, metric accent preservation) are fully specified
+in pair_design.md §§6.6, 7, 8. The generator constraints derived from these
+specifications are:
 
-- **7-6 suspension** inverts to **0-1** (unison to second): valid.
-- **2-3 suspension** inverts to **-5 to -4** (sixth to fifth): valid.
-- **4-3 suspension** inverts to **-3 to -4** (fourth to fifth): the
-  resolution moves to a MORE dissonant interval. FORBIDDEN at Jv = -7
-  (PR-021).
-- **9-8 suspension** inverts to **-6 to -7** (seventh to octave): the
-  resolution is valid but the preparation (ninth = second) is dissonant.
-  Requires special handling.
-
-**Rule**: at Jv = -7, use only 7-6 and 2-3 suspensions (PR-032). They
-invert to each other. Avoid 4-3 suspensions entirely.
-
-### 11.7 Suspension chains as a constructive principle
-
-A suspension chain is not a tolerated dissonance — it is an engine that
-drives the CS forward. Each link is a tension-resolution cycle (Principle 1):
-preparation (weak beat, consonant) -> dissonance (strong beat, held) ->
-resolution (next weak beat, down by step to consonance).
-
-A chain connects multiple cycles: the resolution of one suspension becomes
-the preparation for the next. This produces a naturally descending line with
-inherent rhythmic syncopation.
-
-**Invertible suspension types** (pair_design.md §8.2):
-- **7-6 chain**: primary chain for invertible counterpoint. Inverts to 0-1.
-- **2-3 chain**: the inverse of the 7-6 chain. Inverts to 5-4.
-- **4-3 chain**: FORBIDDEN at Jv = -7.
-
-Suspension chains are most effective in the CS fortspinnung zone. The CS
-kopfmotiv should establish identity with a distinctive gesture, not a
-suspension. The CS kadenz may use a single suspension resolving into the
-cadence formula (PR-034, PR-035).
-
-### 11.8 Rhythmic relationship
-
-Rhythmic independence is what makes the listener hear two voices rather
-than one thickened line. Two measures govern it:
-
-**Complementarity** (pair_design.md §7.1). The fraction of CS onsets that
-fall between subject onsets. Below 0.3 is dangerous rhythmic lock-step
-(PR-026). Above 0.5 is preferred (PR-028). Already implemented in
-`score_rhythmic_complementarity`.
-
-**Stagger** (pair_design.md §7.2). Bach's technique: take the subject
-material, offset it by a beat or two. The CS enters the subject's own
-material at a delay. This creates complementarity automatically. Useful
-stagger values: 1 beat, 2 beats, half a bar.
-
-**Parallel rhythm as a design fault** (PR-025, PR-029). Two voices with
-identical rhythm produce note-against-note texture regardless of pitch.
-Even with contrary pitch motion, simultaneous attacks at every beat create
-first-species stiffness. Acceptable occasionally (e.g., cadential bars) but
-must not be the prevailing character. If the CS rhythm is derived from the
-subject, the derivation must alter it — augmentation, redistribution, or
-stagger.
-
-**Metric accent preservation** (PR-027). Augmentation preserves accents
-(safe). Diminution may disrupt accents. Retrograde disrupts accents unless
-rhythm is uniform. After transformation, long notes must still fall on
-strong beats.
+- At Jv = −7: only 7-6 and 2-3 suspensions (PR-032).
+- Rhythmic complementarity ≥ 0.3 (PR-026), ≥ 0.5 preferred (PR-028).
+- After transformation, long notes must fall on strong beats (PR-027).
+- Transposition + same rhythm is forbidden (PR-025).
 
 ### 11.9 Two-CS generation order
 
@@ -634,30 +480,13 @@ contradict the answer at every chord change.
 ### 11.11 Multi-viewpoint quality assessment
 
 Every candidate pair must pass independent assessment from four viewpoints,
-adapted from Ebcioglu's CHORAL system (pair_design.md §4):
+adapted from Ebcioglu's CHORAL system (pair_design.md §4): solo melodic
+quality (PR-001–009), voice-pair consonance (PR-010–019), voice-leading
+and dissonance treatment (PR-030–033), and global pair quality (PR-043–058).
 
-1. **Solo melodic quality** (each voice independently): step preference,
-   leap recovery, range, climax, repeated notes, forbidden intervals,
-   rhythmic variety (PR-001 through PR-009).
-
-2. **Voice-pair consonance** (each pair of voices): strong-beat consonance,
-   weak-beat dissonance treatment, parallel fifths/octaves, hidden
-   fifths/octaves, voice crossing, minimum separation, cross-relations
-   (PR-010 through PR-019).
-
-3. **Voice-leading and dissonance treatment**: passing tones, neighbour
-   tones, suspensions — all properly prepared and resolved (PR-030 through
-   PR-033).
-
-4. **Global pair quality**: invertibility, stretto compatibility,
-   sequenceability, episode fragment yield, harmonic completeness
-   (PR-043 through PR-058).
-
-The pair rules (pair_rules.md) classify every check as HARD (violation =
-incorrect output), SOFT (violation = worse output, relaxable per R014), or
-PREFERENCE (biases search toward musical solutions). The solver encodes hard
-rules as constraints, soft rules as high-weight objective terms, and
-preferences as lower-weight objective terms.
+The pair rules (pair_rules.md) classify every check as HARD, SOFT, or
+PREFERENCE. The solver encodes hard rules as constraints, soft rules as
+high-weight objective terms, and preferences as lower-weight objective terms.
 
 ---
 

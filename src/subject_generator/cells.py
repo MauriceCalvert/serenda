@@ -5,18 +5,18 @@ from fractions import Fraction
 
 import math
 
-from src.subject_generator.sg_constants import PITCH_ADJUSTMENT_MAX_FRACTION
-from src.subject_generator.sg_harmony import (
+from src.subject_generator.constants import PITCH_ADJUSTMENT_MAX_FRACTION
+from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     wrap_degree,
 )
-from src.subject_generator.sg_metre import (
+from src.subject_generator.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
 )
-from src.subject_generator.sg_transform import apply_transform
+from src.subject_generator.transform import apply_transform
 
 
 # ---------------------------------------------------------------------------
@@ -441,13 +441,13 @@ def _extract_cells_from_source(
     seen: set[tuple[tuple[int, ...], tuple[Fraction, ...]]],
     cells: list[Cell],
 ) -> None:
-    """Extract all contiguous 2+ note subsequences and their transforms."""
+    """Extract contiguous 3-to-5 note subsequences and their transforms."""
     n: int = len(degrees)
     transform_names: list[str] = [
         "inversion", "augmentation", "diminution", "retrograde", "retrograde_inversion",
     ]
     for start in range(n):
-        for end in range(start + 2, n + 1):
+        for end in range(start + 3, min(start + 6, n + 1)):
             sub_deg: tuple[int, ...] = tuple(degrees[start:end])
             sub_dur: tuple[Fraction, ...] = tuple(durations[start:end])
             _maybe_add_cell(

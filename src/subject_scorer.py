@@ -16,10 +16,15 @@ from src.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.sg_constants import CHORD_TONES
+from src.subject_generator.constants import CHORD_TONES
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
+
+
+def _km_stretto_offset(pair: GeneratedSubjectPair) -> Fraction:
+    """Derive stretto offset from the kopfmotiv zone of a generated subject."""
+    return sum(pair.subject_durations[:pair.zones.kopfmotiv_end], Fraction(0))
 
 
 # ---------------------------------------------------------------------------
@@ -151,7 +156,7 @@ def score_stretto_viability(
     events_follower: list[VoiceEvent] = build_voice_events(
         degrees=kopf_degrees,
         durations=kopf_durations,
-        onset_offset=brief.stretto_offset,
+        onset_offset=_km_stretto_offset(pair=pair),
         key=pair.home_key,
         reference_reg=CHECKER_CS_REGISTER,
     )
@@ -169,7 +174,7 @@ def score_stretto_viability(
             points=points,
             treatment="stretto",
             key=pair.home_key,
-            stretto_offset=brief.stretto_offset,
+            stretto_offset=_km_stretto_offset(pair=pair),
         )
         if faults:
             return 0.0
@@ -180,7 +185,7 @@ def score_stretto_viability(
     events_answer: list[VoiceEvent] = build_voice_events(
         degrees=answer_kopf_degrees,
         durations=answer_kopf_durations,
-        onset_offset=brief.stretto_offset,
+        onset_offset=_km_stretto_offset(pair=pair),
         key=pair.home_key,
         reference_reg=CHECKER_CS_REGISTER,
     )
@@ -198,7 +203,7 @@ def score_stretto_viability(
             points=points_ans,
             treatment="stretto",
             key=pair.home_key,
-            stretto_offset=brief.stretto_offset,
+            stretto_offset=_km_stretto_offset(pair=pair),
         )
         if faults_ans:
             return 0.0
@@ -276,7 +281,7 @@ def score_tonal_answer_compat(
         events_ans: list[VoiceEvent] = build_voice_events(
             degrees=answer_kopf,
             durations=answer_kopf_dur,
-            onset_offset=brief.stretto_offset,
+            onset_offset=_km_stretto_offset(pair=pair),
             key=pair.home_key,
             reference_reg=CHECKER_CS_REGISTER,
         )
@@ -295,7 +300,7 @@ def score_tonal_answer_compat(
             points=points,
             treatment="stretto",
             key=pair.home_key,
-            stretto_offset=brief.stretto_offset,
+            stretto_offset=_km_stretto_offset(pair=pair),
         )
         return 0.0 if faults else 1.0
     else:

@@ -17,7 +17,6 @@ key_journey_major: [I, V, vi, ii, I]
 key_journey_minor: [i, III, v, iv, i]
 
 archetype_bias: [scalar, sequence, triadic, compound]
-kopfmotiv_length: "1/2"
 
 instrument_profile:
   name:          harpsichord

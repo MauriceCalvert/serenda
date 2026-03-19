@@ -15,24 +15,24 @@ from src.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     CHORD_TONES,
     KOPFMOTIV_EXHAUST_LIMIT,
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
     KOPFMOTIV_TOP_K,
 )
-from src.subject_generator.sg_harmony import (
+from src.subject_generator.harmony import (
     combined_safe_intervals,
     semitones,
 )
-from src.subject_generator.sg_objective import (
+from src.subject_generator.objective import (
     KopfmotivCandidate,
     rank_candidates,
     score_kopfmotiv,
 )
-from src.subject_generator.sg_rhythm_enum import classify_beats
-from src.subject_generator.sg_zones import chord_at_onset
+from src.subject_generator.rhythm_enum import classify_beats
+from src.subject_generator.zones import chord_at_onset
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -85,15 +85,22 @@ def search_kopfmotiv(
             ]
 
         for seq in sequences:
-            candidate: KopfmotivCandidate | None = _evaluate_candidate(
+            if not _passes_degree_filters(
                 degrees=seq,
                 brief=brief,
-                harmonic_slots=harmonic_slots,
-                patterns=patterns_for_n,
                 span_limit=span_limit,
-            )
-            if candidate is not None:
-                all_candidates.append(candidate)
+            ):
+                continue
+            for pat in patterns_for_n:
+                candidate: KopfmotivCandidate | None = _evaluate_candidate(
+                    degrees=seq,
+                    brief=brief,
+                    harmonic_slots=harmonic_slots,
+                    pattern=pat,
+                    span_limit=span_limit,
+                )
+                if candidate is not None:
+                    all_candidates.append(candidate)
 
     genre_type: str = (
         "fugue"
@@ -128,6 +135,41 @@ def search_kopfmotiv(
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
 # ---------------------------------------------------------------------------
+
+
+def _passes_degree_filters(
+    degrees: tuple[int, ...],
+    brief: ResolvedBrief,
+    span_limit: int,
+) -> bool:
+    """Fast pre-filter using only degree-sequence checks (no rhythm needed)."""
+    # No consecutive repeated degrees.
+    for i in range(len(degrees) - 1):
+        if degrees[i] == degrees[i + 1]:
+            return False
+    if degrees[0] != brief.opening_degree:
+        return False
+    min_deg: int = min(degrees)
+    max_deg: int = max(degrees)
+    span_st: int = semitones(degree=max_deg, mode=brief.mode) - semitones(
+        degree=min_deg, mode=brief.mode
+    )
+    if span_st > span_limit:
+        return False
+    if not _check_direction_change(degrees=degrees):
+        return False
+    if brief.mode == "major":
+        closing_set: frozenset[int] = CHORD_TONES["I"] | CHORD_TONES["V"]
+    else:
+        closing_set = CHORD_TONES["i"] | CHORD_TONES["v"]
+    if degrees[-1] not in closing_set:
+        return False
+    if not _check_interval_vocabulary(degrees=degrees, brief=brief):
+        return False
+    # Contour is enforced on the full subject (Phase 3), not the kopfmotiv
+    # alone. A 3-note kopfmotiv cannot meaningfully express arch or other
+    # multi-note contours.
+    return True
 
 
 def _check_contour(
@@ -202,30 +244,17 @@ def _check_interval_vocabulary(
     degrees: tuple[int, ...],
     brief: ResolvedBrief,
 ) -> bool:
-    """Return True if degree sequence conforms to interval vocabulary."""
+    """Return True if no interval exceeds max_leap_semitones."""
     n: int = len(degrees)
     if n < 2:
         return True
 
-    stepwise_count: int = 0
     for i in range(n - 1):
-        raw_dist: int = abs(degrees[i + 1] - degrees[i])
-        wrap_dist: int = min(raw_dist, 7 - raw_dist)
-        if wrap_dist <= 1:
-            stepwise_count += 1
-
         st_a: int = semitones(degree=degrees[i], mode=brief.mode)
         st_b: int = semitones(degree=degrees[i + 1], mode=brief.mode)
         semitone_dist: int = abs(st_b - st_a)
         if semitone_dist > brief.interval_vocabulary.max_leap_semitones:
             return False
-
-    total_moves: int = n - 1
-    step_fraction: float = stepwise_count / total_moves
-    min_steps: int = int(brief.interval_vocabulary.step_bias * total_moves)
-    achievable_threshold: float = min_steps / total_moves
-    if step_fraction < achievable_threshold:
-        return False
 
     return True
 
@@ -304,112 +333,65 @@ def _evaluate_candidate(
     degrees: tuple[int, ...],
     brief: ResolvedBrief,
     harmonic_slots: list[str],
-    patterns: list[list[Fraction]],
+    pattern: list[Fraction],
     span_limit: int,
 ) -> KopfmotivCandidate | None:
-    """Apply all hard filters; if passed, score and return candidate."""
-    # (a) Opening degree
-    if degrees[0] != brief.opening_degree:
-        return None
+    """Apply rhythm-dependent filters; if passed, score and return candidate.
 
-    # (b) Span check
-    min_deg: int = min(degrees)
-    max_deg: int = max(degrees)
-    span_st: int = semitones(degree=max_deg, mode=brief.mode) - semitones(
-        degree=min_deg, mode=brief.mode
-    )
-    if span_st > span_limit:
-        return None
-
-    # (c) Direction change
-    if not _check_direction_change(degrees=degrees):
-        return None
-
-    # (d) Closing degree
-    if brief.mode == "major":
-        closing_set: frozenset[int] = CHORD_TONES["I"] | CHORD_TONES["V"]
-    else:
-        closing_set = CHORD_TONES["i"] | CHORD_TONES["v"]
-    if degrees[-1] not in closing_set:
-        return None
-
+    Degree-only filters (opening, span, direction, closing, interval vocab,
+    contour) must already be checked by _passes_degree_filters().
+    """
     # (e) Strong-beat chord membership
-    for pattern in patterns:
-        strong_indices, _ = classify_beats(
-            durations=pattern,
-            zone_onset=Fraction(0),
-            metre=brief.metre,
+    strong_indices, _ = classify_beats(
+        durations=pattern,
+        zone_onset=Fraction(0),
+        metre=brief.metre,
+    )
+    for k in strong_indices:
+        onset: Fraction = sum(pattern[:k], Fraction(0))
+        active_chord: str = chord_at_onset(
+            onset=onset,
+            harmonic_slots=harmonic_slots,
+            brief=brief,
         )
-        for k in strong_indices:
-            onset: Fraction = sum(pattern[:k], Fraction(0))
-            active_chord: str = chord_at_onset(
-                onset=onset,
-                harmonic_slots=harmonic_slots,
-                brief=brief,
-            )
-            if degrees[k] not in CHORD_TONES[active_chord]:
-                return None
+        if degrees[k] not in CHORD_TONES[active_chord]:
+            return None
 
     # (f) Inversion consonance
     safe_set: frozenset[int] = combined_safe_intervals(
         distances=brief.inversion_distances,
     )
-    for pattern in patterns:
-        strong_indices, _ = classify_beats(
-            durations=pattern,
-            zone_onset=Fraction(0),
-            metre=brief.metre,
-        )
-        for k in strong_indices:
-            if ((degrees[k] - 1) % 7) not in safe_set:
-                return None
+    for k in strong_indices:
+        if ((degrees[k] - 1) % 7) not in safe_set:
+            return None
 
     # (g) Stretto compatibility
+    answer_degs, answer_durs = generate_answer(
+        subject_degrees=list(degrees),
+        subject_durations=pattern,
+        answer_type="tonal",
+        opening_degree=brief.opening_degree,
+        subject_modulates=False,
+        answer_key_path=None,
+        home_key=brief.home_key,
+    )
     if brief.stretto != "none":
-        durations_for_stretto: list[Fraction] = patterns[0]
-        answer_degs, answer_durs = generate_answer(
-            subject_degrees=list(degrees),
-            subject_durations=durations_for_stretto,
-            answer_type="tonal",
-            opening_degree=brief.opening_degree,
-            subject_modulates=False,
-            answer_key_path=None,
-            home_key=brief.home_key,
-        )
         if not _check_stretto_at_offset(
             degrees=degrees,
-            durations=durations_for_stretto,
+            durations=pattern,
             answer_degrees=tuple(answer_degs),
             answer_durations=answer_durs,
-            offset=brief.stretto_offset,
+            offset=sum(pattern, Fraction(0)),
         ):
             return None
-    else:
-        durations_for_stretto = patterns[0]
-        answer_degs, answer_durs = generate_answer(
-            subject_degrees=list(degrees),
-            subject_durations=durations_for_stretto,
-            answer_type="tonal",
-            opening_degree=brief.opening_degree,
-            subject_modulates=False,
-            answer_key_path=None,
-            home_key=brief.home_key,
-        )
-
-    # (i) Interval vocabulary
-    if not _check_interval_vocabulary(degrees=degrees, brief=brief):
-        return None
-
-    # (j) Contour
-    if not _check_contour(degrees=degrees, contour=brief.contour):
-        return None
 
     # Score
     return score_kopfmotiv(
         degrees=degrees,
         brief=brief,
         harmonic_slots=harmonic_slots,
-        durations=durations_for_stretto,
+        durations=pattern,
         answer_degrees=tuple(answer_degs),
         answer_durations=answer_durs,
+        span_limit=span_limit,
     )

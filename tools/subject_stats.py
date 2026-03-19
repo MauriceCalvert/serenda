@@ -20,7 +20,7 @@ if str(_ROOT) not in sys.path:
 
 from src.brief_resolver import resolve
 from src.domain import GeneratedSubjectPair, ResolvedBrief, SubjectPair
-from src.subject_generator.sg_generate import generate
+from src.subject_generator.generate import generate
 
 _CHECKER_AVAILABLE: bool = False
 _SCORER_AVAILABLE: bool = False
@@ -102,7 +102,10 @@ def _to_subject_pair(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> Subjec
     assert len(brief.inversion_distances) >= 1, "inversion_distances must not be empty"
     stretto_offsets: list[tuple[Fraction, float]] = []
     if brief.stretto != "none":
-        stretto_offsets = [(brief.stretto_offset, 1.0)]
+        km_offset: Fraction = sum(
+            pair.subject_durations[:pair.zones.kopfmotiv_end], Fraction(0),
+        )
+        stretto_offsets = [(km_offset, 1.0)]
     cs2_inversion_interval: int | None = (
         brief.inversion_distances[1] if len(brief.inversion_distances) > 1 else None
     )
@@ -271,7 +274,10 @@ def _print_zone_summary(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> Non
         print(f"  Codetta:      {cod_n} notes   total={cod}")
     else:
         print("  Codetta:      absent")
-    print(f"  Stretto offset: {brief.stretto_offset}")
+    km_off: Fraction = sum(
+        pair.subject_durations[:pair.zones.kopfmotiv_end], Fraction(0),
+    )
+    print(f"  Stretto offset: {km_off}")
     print(f"  Answer type:    {pair.answer_type}")
 
 # ---------------------------------------------------------------------------

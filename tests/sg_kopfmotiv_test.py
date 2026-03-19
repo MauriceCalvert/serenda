@@ -4,16 +4,16 @@ import random
 from fractions import Fraction
 
 from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     CHORD_TONES,
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
 )
-from src.subject_generator.sg_harmony import semitones
-from src.subject_generator.sg_kopfmotiv import (
+from src.subject_generator.harmony import semitones
+from src.subject_generator.kopfmotiv import (
     search_kopfmotiv,
 )
-from src.subject_generator.sg_objective import KopfmotivCandidate
+from src.subject_generator.objective import KopfmotivCandidate
 
 
 # ---------------------------------------------------------------------------
@@ -26,7 +26,6 @@ def _make_brief(
     stretto: str = "none",
     mode: str = "major",
     metre: tuple[int, int] = (4, 4),
-    kopfmotiv_length: Fraction = Fraction(1, 2),
     max_leap_semitones: int = 12,
     step_bias: float = 0.0,
 ) -> ResolvedBrief:
@@ -47,8 +46,6 @@ def _make_brief(
         opening_degree=opening_degree,
         harmonic_rhythm="bar",
         scope="medium",
-        kopfmotiv_length=kopfmotiv_length,
-        stretto_offset=kopfmotiv_length,
         opening_octave=4,
         codetta="none",
         subject_modulates=False,
@@ -79,13 +76,9 @@ def _search(
     """Run search_kopfmotiv with sensible defaults."""
     if brief is None:
         brief = _make_brief(**kwargs)
-    # 2-note Kopfmotiv: half-bar at moderate density = 4 quavers... wait, for
-    # 2-note we need kopfmotiv_length that gives 2 notes at the density.
-    # moderate = 1/8, so 2 notes = 2/8 = 1/4 duration.
-    # But we built kopfmotiv_length=1/2 by default, giving 4 notes.
-    # For 2-note, override kopfmotiv_length=1/4.
+    # Default test pattern: 3 eighth notes (minimal kopfmotiv).
     rhythm_patterns: list[list[Fraction]] = [
-        [Fraction(1, 8)] * int(brief.kopfmotiv_length / Fraction(1, 8))
+        [Fraction(1, 8)] * 3
     ]
     harmonic_slots: list[str] = ["I"] if brief.mode == "major" else ["i"]
     rng: random.Random = random.Random(brief.seed)
@@ -107,7 +100,6 @@ def check_exhaustive_finds_all_valid() -> None:
     brief: ResolvedBrief = _make_brief(
         opening_degree=1,
         stretto="none",
-        kopfmotiv_length=Fraction(1, 4),
     )
     result: list[KopfmotivCandidate] = _search(brief=brief)
 
@@ -131,7 +123,6 @@ def check_exhaustive_3_note_finds_valid() -> None:
     brief: ResolvedBrief = _make_brief(
         opening_degree=1,
         stretto="none",
-        kopfmotiv_length=Fraction(3, 8),
     )
     result: list[KopfmotivCandidate] = _search(brief=brief)
     assert len(result) > 0, "Expected some 3-note candidates with stretto=none"

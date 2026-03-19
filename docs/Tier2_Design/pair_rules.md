@@ -2,7 +2,7 @@
 
 ## Status
 
-DRAFT — companion to pair_design.md. For discussion.
+Normative. Last updated: 2026-03-18. Companion to pair_design.md.
 
 Rules are classified as:
 

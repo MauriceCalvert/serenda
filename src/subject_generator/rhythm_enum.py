@@ -3,11 +3,15 @@
 from fractions import Fraction
 from math import ceil
 
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
+    FORT_MIN_NOTES,
+    KAD_MIN_NOTES,
+    KM_MAX_NOTES_OFFSET,
+    KM_MIN_NOTES,
     SUBJECT_MAX_DURATION,
     VALID_DURATIONS,
 )
-from src.subject_generator.sg_metre import (
+from src.subject_generator.metre import (
     bar_length as compute_bar_length,
     is_strong_beat_onset,
 )
@@ -22,6 +26,69 @@ _SORTED_DURATIONS: list[Fraction] = sorted(
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
 # ---------------------------------------------------------------------------
+
+
+def _check_grid_alignment(
+    pattern: list[Fraction],
+    zone_onset: Fraction,
+) -> bool:
+    """Return True if every note starts on its own duration grid.
+
+    Simple durations (1/n): grid = duration itself.
+    Dotted durations (3/n): grid = undotted value (2/3 of duration).
+    """
+    onset: Fraction = zone_onset
+    for dur in pattern:
+        grid: Fraction = dur * Fraction(2, 3) if dur.numerator == 3 else dur
+        if onset % grid != 0:
+            return False
+        onset += dur
+    return True
+
+
+def _collect_sums(
+    notes_left: int,
+    max_dur: Fraction,
+    current_sum: Fraction,
+    km_dur_cap: Fraction,
+    results: set[Fraction],
+    allowed_durations: list[Fraction],
+    prev_dur: Fraction | None,
+) -> None:
+    """Recursively collect all achievable sums of n notes from allowed_durations.
+
+    Enumerates in non-increasing order (like _partition_recurse) to avoid
+    counting permutations. Only records the sum, not the multiset.
+    """
+    if notes_left == 0:
+        results.add(current_sum)
+        return
+    upper: Fraction = min(max_dur, km_dur_cap - current_sum)
+    if prev_dur is not None:
+        upper = min(upper, prev_dur)
+    smallest: Fraction = allowed_durations[-1]
+    for dur in allowed_durations:
+        if dur > upper:
+            continue
+        new_sum: Fraction = current_sum + dur
+        # Can remaining notes fit without exceeding cap?
+        remaining_min: Fraction = smallest * (notes_left - 1)
+        remaining_max: Fraction = min(dur, km_dur_cap - new_sum) * (notes_left - 1)
+        if remaining_max < Fraction(0):
+            continue
+        if new_sum + remaining_min > km_dur_cap:
+            continue
+        if dur < smallest:
+            break
+        _collect_sums(
+            notes_left=notes_left - 1,
+            max_dur=max_dur,
+            current_sum=new_sum,
+            km_dur_cap=km_dur_cap,
+            results=results,
+            allowed_durations=allowed_durations,
+            prev_dur=dur,
+        )
 
 
 def _derive_zone_note_counts(
@@ -66,20 +133,15 @@ def _order_fortspinnung(
     zone_onset: Fraction,
     metre: tuple[int, int],
 ) -> list[list[Fraction]]:
-    """Fortspinnung orderings: longer notes on strong beats (pillar character)."""
+    """Fortspinnung orderings: all distinct permutations of the multiset."""
+    from itertools import permutations
+    seen: set[tuple[Fraction, ...]] = set()
     patterns: list[list[Fraction]] = []
-    # Sort descending: place longest durations at earliest strong-beat positions.
-    descending: list[Fraction] = sorted(multiset, reverse=True)
-    patterns.append(descending)
-    # Also emit ascending (shortest first) if different.
-    ascending: list[Fraction] = sorted(multiset)
-    if ascending != descending:
-        patterns.append(ascending)
-    # Uniform is always included if it differs.
-    if len(set(multiset)) == 1:
-        uniform: list[Fraction] = list(multiset)
-        if uniform not in patterns:
-            patterns.append(uniform)
+    for perm in permutations(multiset):
+        if perm in seen:
+            continue
+        seen.add(perm)
+        patterns.append(list(perm))
     return patterns
 
 
@@ -87,6 +149,7 @@ def _partition_zone(
     zone_duration: Fraction,
     n_notes: int,
     max_duration: Fraction = SUBJECT_MAX_DURATION,
+    min_duration: Fraction = Fraction(1, 32),
 ) -> list[list[Fraction]]:
     """Return all multisets of n_notes valid durations summing to zone_duration.
 
@@ -94,6 +157,10 @@ def _partition_zone(
     """
     assert n_notes >= 1
     assert zone_duration > Fraction(0)
+    allowed: list[Fraction] = [d for d in _SORTED_DURATIONS if d >= min_duration]
+    assert len(allowed) > 0, (
+        f"No valid durations >= {min_duration}"
+    )
     results: list[list[Fraction]] = []
     _partition_recurse(
         remaining=zone_duration,
@@ -101,6 +168,7 @@ def _partition_zone(
         max_dur=max_duration,
         current=[],
         results=results,
+        allowed_durations=allowed,
     )
     return results
 
@@ -111,6 +179,7 @@ def _partition_recurse(
     max_dur: Fraction,
     current: list[Fraction],
     results: list[list[Fraction]],
+    allowed_durations: list[Fraction],
 ) -> None:
     """Recursive constrained partition in non-increasing order."""
     if notes_left == 0:
@@ -122,11 +191,11 @@ def _partition_recurse(
     if current:
         upper = min(upper, current[-1])
     # Lower bound: remaining notes each need at least the smallest valid duration.
-    smallest: Fraction = _SORTED_DURATIONS[-1]
+    smallest: Fraction = allowed_durations[-1]
     lower: Fraction = remaining - (notes_left - 1) * upper
     if lower < smallest:
         lower = smallest
-    for dur in _SORTED_DURATIONS:
+    for dur in allowed_durations:
         if dur > upper:
             continue
         if dur < lower:
@@ -148,6 +217,7 @@ def _partition_recurse(
             max_dur=max_dur,
             current=current,
             results=results,
+            allowed_durations=allowed_durations,
         )
         current.pop()
 
@@ -216,6 +286,87 @@ def classify_beats(
     return (strong, weak)
 
 
+def enumerate_km_rhythm_patterns(
+    total_dur: Fraction,
+    length_bars: int,
+    bl: Fraction,
+    min_duration: Fraction = Fraction(1, 8),
+) -> list[list[Fraction]]:
+    """Enumerate kopfmotiv rhythm patterns across all valid note counts and durations.
+
+    Unlike enumerate_rhythm_patterns (which takes a fixed zone_duration), this
+    function derives the km note-count range from length_bars and iterates
+    over all possible km total durations. Each returned pattern may have a
+    different total duration.
+
+    Zone duration constraints: dur(fort) >= dur(km) >= dur(kad), and every
+    zone >= 1/3 bar. This gives km_dur_cap = (total - min_zone) / 2.
+    """
+    km_min: int = KM_MIN_NOTES
+    km_max: int = length_bars + KM_MAX_NOTES_OFFSET
+
+    # Zone proportion constraint: fort >= km >= kad, all >= 1/3 bar.
+    # From fort >= km and fort + kad = total - km:
+    #   total - km - kad >= km  →  km <= (total - kad) / 2
+    # Minimise kad to maximise km: kad = min_zone = 1/3 bar.
+    #   km_dur_cap = (total - min_zone) / 2
+    min_zone: Fraction = bl / 3
+    km_dur_cap: Fraction = (total_dur - min_zone) / 2
+    assert km_dur_cap >= min_zone, (
+        f"Subject too short for 3 zones: total_dur={total_dur}, "
+        f"min_zone={min_zone}, km_dur_cap={km_dur_cap}"
+    )
+
+    # Collect all valid km_dur values: sums achievable by n notes from
+    # VALID_DURATIONS, for each n in [km_min, km_max].
+    allowed: list[Fraction] = [d for d in _SORTED_DURATIONS if d >= min_duration]
+    seen: set[tuple[Fraction, ...]] = set()
+    result: list[list[Fraction]] = []
+
+    for n in range(km_min, km_max + 1):
+        # Collect all achievable sums for n notes.
+        km_dur_set: set[Fraction] = set()
+        _collect_sums(
+            notes_left=n,
+            max_dur=SUBJECT_MAX_DURATION,
+            current_sum=Fraction(0),
+            km_dur_cap=km_dur_cap,
+            results=km_dur_set,
+            allowed_durations=allowed,
+            prev_dur=None,
+        )
+        for km_dur in sorted(km_dur_set):
+            if km_dur < min_zone:
+                continue
+            multisets: list[list[Fraction]] = _partition_zone(
+                zone_duration=km_dur,
+                n_notes=n,
+                min_duration=min_duration,
+            )
+            for ms in multisets:
+                # Reject uniform multisets: kopfmotiv must have rhythmic variety.
+                if len(set(ms)) < 2:
+                    continue
+                orderings: list[list[Fraction]] = _order_kopfmotiv(multiset=ms)
+                for pattern in orderings:
+                    key: tuple[Fraction, ...] = tuple(pattern)
+                    if key in seen:
+                        continue
+                    if not _check_grid_alignment(
+                        pattern=pattern,
+                        zone_onset=Fraction(0),
+                    ):
+                        continue
+                    seen.add(key)
+                    for dur in pattern:
+                        assert dur in VALID_DURATIONS, (
+                            f"Duration {dur} not in VALID_DURATIONS"
+                        )
+                    result.append(pattern)
+
+    return result
+
+
 def enumerate_rhythm_patterns(
     zone_duration: Fraction,
     metre: tuple[int, int],
@@ -223,6 +374,7 @@ def enumerate_rhythm_patterns(
     zone: str,
     notes_per_bar: tuple[int, int],
     bl: Fraction,
+    min_duration: Fraction = Fraction(1, 32),
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone via duration partitioning.
 
@@ -246,6 +398,7 @@ def enumerate_rhythm_patterns(
         multisets: list[list[Fraction]] = _partition_zone(
             zone_duration=zone_duration,
             n_notes=n,
+            min_duration=min_duration,
         )
         for ms in multisets:
             if zone == "kopfmotiv":
@@ -261,6 +414,11 @@ def enumerate_rhythm_patterns(
             for pattern in orderings:
                 key: tuple[Fraction, ...] = tuple(pattern)
                 if key in seen:
+                    continue
+                if not _check_grid_alignment(
+                    pattern=pattern,
+                    zone_onset=zone_onset,
+                ):
                     continue
                 seen.add(key)
                 assert sum(pattern) == zone_duration

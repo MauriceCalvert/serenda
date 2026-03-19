@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.subject_generator.sg_cells import (
+from src.subject_generator.cells import (
     CellCatalogue,
     build_cell_catalogue,
     count_fragment_yield,

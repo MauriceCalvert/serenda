@@ -8,9 +8,9 @@ from src.domain import (
     IntervalVocabulary,
     ResolvedBrief,
 )
-from src.subject_generator.sg_cells import build_cell_catalogue
-from src.subject_generator.sg_generate import generate
-from src.subject_generator.sg_objective import (
+from src.subject_generator.cells import build_cell_catalogue
+from src.subject_generator.generate import generate
+from src.subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
@@ -37,8 +37,6 @@ def _make_brief(
         opening_degree=1,
         harmonic_rhythm="bar",
         scope="medium",
-        kopfmotiv_length=Fraction(1, 2),
-        stretto_offset=Fraction(1, 2),
         opening_octave=4,
         codetta="none",
         subject_modulates=False,

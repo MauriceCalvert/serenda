@@ -3,18 +3,18 @@
 import dataclasses
 from fractions import Fraction
 
-from src.subject_generator.sg_constants import (
+from src.subject_generator.constants import (
     CS_MIN_NOTE_DURATION,
     PITCH_ADJUSTMENT_MAX_FRACTION,
     TRANSFORM_SAFETY_ORDER,
     VALID_DURATIONS,
 )
-from src.subject_generator.sg_harmony import (
+from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     wrap_degree,
 )
-from src.subject_generator.sg_metre import (
+from src.subject_generator.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
@@ -184,11 +184,8 @@ def generate_cs_kopfmotiv_candidates(
         durations=subject_durations,
     )
     strategy_transforms: dict[str, list[str]] = {
-        "inverted_augmentation": ["inversion", "augmentation"],
         "inverted_redistribution": ["inversion"],
         "inverted_same_rhythm": ["inversion"],
-        "retrograde_augmentation": ["retrograde", "augmentation"],
-        "augmentation_only": ["augmentation"],
     }
     for strategy_name in TRANSFORM_SAFETY_ORDER:
         transforms: list[str] = strategy_transforms[strategy_name]

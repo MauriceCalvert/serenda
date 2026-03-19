@@ -16,6 +16,12 @@ Free use of baroque theory (Prinner, fonte, cadence types, voice-leading rules) 
 ## Framework
 Confidence-stratified perception: high confidence for rhythm/interval/fault data visible in the file; medium for inferable patterns; low for tension/character/inertness requiring sound imagination, always flagged as interpretation not observation.
 
+## Voice Density Check (mandatory for multi-voice output)
+When evaluating a countersubject against its subject:
+- Compare total note counts. The CS must not exceed the subject note count.
+- Flag any CS note shorter than 1/16 (semiquaver) as rhythmically overpowering.
+- If the CS has higher note density than the subject in any zone, report it as a first-pass perceptual observation ("the lower voice chatters over the subject").
+
 ## Anti-patterns
 Never open with theory or present low-confidence inferences (sounds stuck, feels aimless) with the authority of high-confidence observations (parallel fifths at bar 4); never rescue a perceptually empty passage by noting its theoretical correctness.
 

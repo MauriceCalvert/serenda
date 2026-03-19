@@ -1,0 +1,599 @@
+# Definitions and Vocabulary
+
+This document is the single authoritative reference for every numeric
+convention, representational convention, and permitted keyword value
+used throughout the system. Where any other document contradicts this
+one, this one is correct and the other must be fixed.
+
+No document, spec, YAML file, or comment may define or imply a
+convention that is not stated here. If something is missing, add it
+here first, then reference it everywhere else.
+
+---
+
+# Part I — Encoding Conventions
+
+## 1. Duration System
+
+### 1.1 The unit
+
+The whole note has duration **1** (`Fraction(1)`). All other durations
+are fractions of a whole note.
+
+| Name | Fraction | Float |
+|---|---|---|
+| Whole note (semibreve) | `Fraction(1)` | 1.0 |
+| Dotted minim | `Fraction(3, 4)` | 0.75 |
+| Minim (half note) | `Fraction(1, 2)` | 0.5 |
+| Dotted crotchet | `Fraction(3, 8)` | 0.375 |
+| Crotchet (quarter note) | `Fraction(1, 4)` | 0.25 |
+| Dotted quaver | `Fraction(3, 16)` | 0.1875 |
+| Quaver (eighth note) | `Fraction(1, 8)` | 0.125 |
+| Dotted semiquaver | `Fraction(3, 32)` | 0.09375 |
+| Semiquaver (sixteenth note) | `Fraction(1, 16)` | 0.0625 |
+| Demisemiquaver (thirty-second) | `Fraction(1, 32)` | 0.03125 |
+
+Any duration not in this table is illegal (L006, `VALID_DURATIONS`).
+Triplet durations and the breve are out of scope.
+
+### 1.2 What is not the unit
+
+A crotchet is **not** 1. A beat is **not** 1. These conventions appear
+in some software (e.g. MIDI ticks-per-quarter) but are not used here.
+
+---
+
+## 2. Bar Length
+
+Bar length is the total duration of one bar in whole-note units,
+derived from the time signature:
+
+```
+bar_length = Fraction(numerator, denominator) * 4
+```
+
+| Time signature | Bar length |
+|---|---|
+| 4/4 | `Fraction(1)` |
+| 3/4 | `Fraction(3, 4)` |
+| 6/8 | `Fraction(3, 4)` |
+| 2/2 | `Fraction(1)` |
+| 3/2 | `Fraction(3, 2)` |
+
+4/4 and 2/2 have the same bar length but different beat structure.
+The full metre field is needed for beat-position logic.
+
+---
+
+## 3. Metre Representation
+
+Stored as `[numerator, denominator]` integers. `bar_length` is
+**derived**, never stored independently. YAML: `metre: [4, 4]`.
+
+Python conversion:
+
+```python
+bar_length = Fraction(metre[0], metre[1]) * 4
+```
+
+---
+
+## 4. Onset and Beat Position
+
+### 4.1 Piece onset
+
+All onsets are measured from the start of the piece in whole-note
+units. Bar 1, beat 1 = `Fraction(0)`. Onsets are always non-negative.
+
+```
+onset = (bar - 1) * bar_length + beat_offset_within_bar
+```
+
+### 4.2 Bar numbering
+
+Bars are **1-based**. Bar 1 is the first bar. Bar 0 does not exist.
+
+```python
+bar_number = int(onset // bar_length) + 1
+```
+
+### 4.3 Beat offset within a bar
+
+Beat offsets are in whole-note units from the bar start.
+
+For 4/4: beat 1 = `Fraction(0)`, beat 2 = `Fraction(1,4)`,
+beat 3 = `Fraction(1,2)`, beat 4 = `Fraction(3,4)`.
+
+Strong beats in 4/4: beats 1 and 3. In 3/4: beat 1 only.
+
+### 4.4 Skeleton beat offsets
+
+The `skeleton` field of `SubjectPair` lists `(beat_offset,
+vertical_interval)` pairs where `beat_offset` is measured from the
+start of the subject's first bar in whole-note units.
+
+---
+
+## 5. Fraction Formatting in YAML
+
+All `Fraction` values in YAML are `"N/D"` strings parsed by
+`Fraction(string)`. Examples: `"1/4"`, `"1/2"`, `"3/4"`, `"1/1"`,
+`"3/2"`. Preferred form for whole numbers is `"1/1"` not `"1"`.
+
+`"4/1"` is never correct — `Fraction(4)` is not a note value.
+
+---
+
+## 6. Diatonic Degree Convention
+
+Degrees are **1-based**: tonic = 1, supertonic = 2, …, leading
+tone = 7. Zero is never a valid degree.
+
+```
+1=tonic  2=supertonic  3=mediant  4=subdominant
+5=dominant  6=submediant  7=leading tone
+```
+
+---
+
+## 7. Octave Convention
+
+MIDI standard (Yamaha): middle C (MIDI 60) = C4.
+
+```
+midi_pitch = (octave + 1) * 12 + pitch_class
+```
+
+Valid range: octave -1 through 9 (`MIDI_OCTAVE_MIN`, `MIDI_OCTAVE_MAX`).
+
+Octave must always be **explicit**. No function may infer an octave
+from proximity or register bounds (L025).
+
+---
+
+## 8. MIDI Pitch Convention
+
+All pitches are **concert-pitch MIDI integers** (0–127). Transposing
+instruments are handled at output time only. Valid range:
+`MIDI_PITCH_MIN = 0` through `MIDI_PITCH_MAX = 127`.
+
+---
+
+## 9. Key String Convention
+
+```
+Major: uppercase root + optional accidental  →  "C", "G", "F#", "Bb"
+Minor: lowercase root + accidental + "m"     →  "Am", "Em", "F#m", "Bbm"
+```
+
+Sharps: `#`. Flats: `b`. No double accidentals. No spaces.
+
+---
+
+## 10. Voice Index Convention
+
+Voices are **0-based**. Voice 0 = highest (soprano); voice N-1 = lowest.
+Voice 0 does not mean "the subject voice"; the lead voice is identified
+by `EntrySpec.lead_voice`.
+
+### Track numbering
+
+| Voice | `.note` track | MIDI track | DAW display (1-based) |
+|---|---|---|---|
+| 0 (soprano) | 0 | 1 | 2 |
+| 1 (bass) | 1 | 2 | 3 |
+| — (tempo) | — | 0 | 1 |
+
+Bass (voice 1) appears as track 3 in a DAW. This is not a bug.
+
+---
+
+## 11. Bar Length: Code vs YAML
+
+| Location | Stored as | Example (4/4) |
+|---|---|---|
+| YAML subject files | `metre: [N, D]` | `metre: [4, 4]` |
+| `SubjectPair.bar_length` | `Fraction` whole-note | `Fraction(1)` |
+| `FormalPlan.bar_length` | `Fraction` whole-note | `Fraction(1)` |
+| Note durations | `Fraction` whole-note | `Fraction(1, 4)` |
+| Note onsets | `Fraction` whole-note | `Fraction(0)` |
+| YAML durations | `"N/D"` strings | `"1/4"` |
+
+`bar_length` is never `Fraction(4)`.
+
+---
+
+## 12. Note-writer and MusicXML Time Header
+
+The time header is derived from `metre`, not from `bar_length`.
+`FormalPlan` carries `metre: tuple[int, int]` alongside `bar_length`
+because bar length alone cannot distinguish 4/4 from 2/2, or 3/4
+from 6/8.
+
+---
+
+## 13. Template Duration Convention (Cadences)
+
+Durations in `data/cadences/templates.yaml` are **fraction-of-bar**
+strings. At render time, multiply by `bar_length` to get whole-note
+durations:
+
+```python
+duration_beats = Fraction(template_string) * bar_length
+```
+
+Using the raw fraction as a beat duration is a bug (coincidentally
+correct in 4/4 only).
+
+---
+
+## 14. Imitation Offset Convention
+
+`EpisodeSpec.imitation_offset` and `EntrySpec.delay` are in
+**whole-note units**. One bar in 4/4 = `Fraction(1)`.
+
+---
+
+## 15. MIDI Tick Convention
+
+`TICKS_PER_QUARTER = 480`. Conversion from whole-note durations:
+
+```
+ticks = whole_note_duration * 4 * TICKS_PER_QUARTER
+```
+
+| Note | Whole-note value | Ticks |
+|---|---|---|
+| Whole note | `Fraction(1)` | 1920 |
+| Minim | `Fraction(1, 2)` | 960 |
+| Crotchet | `Fraction(1, 4)` | 480 |
+| Quaver | `Fraction(1, 8)` | 240 |
+| Semiquaver | `Fraction(1, 16)` | 120 |
+
+MIDI tempo event: microseconds per crotchet. At 120 BPM: 500000 µs.
+The parameter `ticks_per_quarter` avoids the ambiguous word "beat".
+
+---
+
+## 16. Piece Start and End
+
+```
+Start:  Fraction(0)          (bar 1, beat 1)
+End:    total_bars * bar_length  (exclusive upper bound)
+```
+
+A note at `onset >= total_bars * bar_length` is outside the piece and
+must be dropped (R016).
+
+---
+---
+
+# Part II — Permitted Values (Vocabulary)
+
+Every keyword value used in YAML files, domain types, and planning
+must appear below. Values marked **[live]** have backing code or data
+files. Values marked **[planned]** are defined for future use.
+
+## Affects
+
+Emotional character (German Affektenlehre). Each has a YAML file in
+`data/rhetoric/affects/`.
+
+| Value | Description | Status |
+|---|---|---|
+| `Freude` | Joy, brightness, energy | [live] |
+| `Klage` | Grief, lament, heavy sorrow | [live] |
+| `Majestaet` | Majesty, grandeur, ceremonial nobility | [live] |
+| `Sehnsucht` | Yearning, unresolved longing | [live] |
+| `Seufzer` | Sighing, plaintive tenderness | [live] |
+| `Stolz` | Pride, confident bearing | [live] |
+| `Zaertlichkeit` | Tenderness, intimate affection | [live] |
+| `Zorn` | Anger, fury, violent agitation | [live] |
+
+## Genres
+
+Musical form type. Each has a YAML file in `data/genres/`.
+
+| Value | Description | Status |
+|---|---|---|
+| `invention` | Two-voice imitative piece | [live] |
+| `fugue_2` | Two-voice fugue | [live] |
+| `fantasia` | Free-form virtuosic piece | [planned] |
+| `chorale` | Hymn-like homophonic piece | [planned] |
+| `minuet` | Dance in 3/4 | [planned] |
+| `gavotte` | Dance in 2/2 starting on half-bar | [planned] |
+| `bourree` | Dance in 2/2 with strong downbeats | [planned] |
+| `sarabande` | Slow dance in 3/4, emphasis on beat 2 | [planned] |
+
+## Forces
+
+| Value | Description | Status |
+|---|---|---|
+| `keyboard` | Harpsichord, clavichord, or organ | [live] |
+| `strings` | String ensemble | [planned] |
+| `ensemble` | Mixed instrumental | [planned] |
+
+## Keys
+
+Pitch class of tonic. Sharps: `#`. Flats: `b`.
+
+Major: `C D E F G A B C# F# Bb Eb Ab`
+Minor: `Cm Dm Em Fm Gm Am Bm C#m F#m Bbm Ebm Abm`
+
+## Modes
+
+| Value | Description |
+|---|---|
+| `major` | Ionian |
+| `minor` | Aeolian with melodic/harmonic alterations |
+
+## Tempi
+
+| Value | Description |
+|---|---|
+| `largo` | Very slow, broad |
+| `adagio` | Slow, leisurely |
+| `andante` | Walking pace |
+| `moderato` | Moderate |
+| `allegro` | Fast, lively |
+| `vivace` | Lively, brisk |
+| `presto` | Very fast |
+
+## Degrees
+
+Scale degree within current key. 1-based (see §6).
+
+| Value | Name |
+|---|---|
+| `0` | Rest (no pitch) |
+| `1` | Tonic |
+| `2` | Supertonic |
+| `3` | Mediant |
+| `4` | Subdominant |
+| `5` | Dominant |
+| `6` | Submediant |
+| `7` | Leading tone |
+
+Signed degrees in motif/schema sequences: `+N` = ascend to degree N,
+`-N` = descend to degree N, unsigned = nearest octave. First degree
+is always unsigned.
+
+## Roman Numerals
+
+Harmonic target. Uppercase = major quality, lowercase = minor.
+
+`I II III IV V VI VII` — major quality
+`i ii iii iv v vi vii` — minor quality
+
+## Cadences
+
+| Value | Description |
+|---|---|
+| `authentic` / `PAC` | Dominant to tonic; complete |
+| `half` / `HC` | Ends on dominant; incomplete |
+| `deceptive` / `DC` | Dominant to submediant; surprise |
+| `plagal` | Subdominant to tonic |
+| `phrygian` | Stepwise descent to dominant (minor) |
+| `IAC` | Imperfect authentic cadence |
+
+`CadenceSpec.cadence_type` uses the abbreviated forms: `PAC`, `HC`,
+`IAC`, `DC`.
+
+## Textures
+
+| Value | Description |
+|---|---|
+| `polyphonic` | Independent melodic voices |
+| `homophonic` | Voices moving together rhythmically |
+
+## Section Labels
+
+Single uppercase letter: `A` through `Z`. Invention uses A, B only.
+
+---
+
+## Voice Generation Concepts
+
+Three distinct concepts, previously conflated under "treatment":
+
+### Passage Function
+
+The compositional role of a passage within the form. Describes WHAT,
+not HOW.
+
+| Value | Description |
+|---|---|
+| `subject` | Initial statement of thematic material |
+| `answer` | Imitative response (typically at 4th/5th) |
+| `episode` | Free passage connecting entries |
+| `development` | Material in new keys |
+| `cadential` | Driving toward cadence |
+| `return` | Subject returns in tonic |
+| `coda` | Final closing passage |
+
+Defined in genre YAML → `passage_sequence[].function`.
+
+### Voice Expansion (Treatment)
+
+Technical configuration for how each voice's notes are derived.
+Defined in `data/treatments/treatments.yaml`.
+
+Live treatments (in `TREATMENT_VOCABULARY` and/or treatments.yaml):
+
+| Value | Description | Status |
+|---|---|---|
+| `statement` | Subject direct, CS in other voice | [live] |
+| `imitation` | Lead direct, other derives by imitation with delay | [live] |
+| `stretto` | Compressed imitation (short delay) | [live] |
+| `inversion` | Subject melodically inverted | [live] |
+| `augmentation` | Subject with doubled durations | [live] |
+| `diminution` | Subject with halved durations | [live] |
+| `fragmentation` | Subject head sequenced | [live] |
+| `dialogue_invert` | Inverted response with delay | [live] |
+| `dialogue` | Bass augmented with delay | [live] |
+| `head_sequence` | Head motif sequenced | [live] |
+| `tail_development` | Tail motif developed | [live] |
+| `schema` | Both voices follow schema degrees | [live] |
+| `repose` | Lead augmented, other sustained | [live] |
+| `hold` | Both voices sustained | [live] |
+| `voice_exchange` | Voices swap material at midpoint | [live] |
+| `imitation_cs` | Counter-subject in soprano | [live] |
+| `bass_statement` | Bass presents theme, soprano holds | [live] |
+| `bass_sequence` | Bass head motif in sequence | [live] |
+| `bass_development` | Bass develops counter-subject | [live] |
+| `melody_accompaniment` | Soprano melody, bass accompaniment | [live] |
+| `retrograde` | Subject reversed | [live] |
+| `pedal_tonic` | Tonic pedal in bass | [live] |
+| `pedal_dominant` | Dominant pedal in bass | [live] |
+| `parallel_sixths` | Voices in parallel diatonic sixths | [planned] |
+| `parallel_tenths` | Voices in parallel diatonic tenths | [planned] |
+| `sequence` | Bass augmented, short delay | [live] |
+
+### Function Map
+
+Default mapping from passage function to voice expansion, defined in
+genre YAML → `function_map:`.
+
+| Passage Function | Default Expansion |
+|---|---|
+| `subject` | `statement` |
+| `answer` | `imitation` |
+| `episode` | `schema` |
+| `development` | `fragmentation` |
+| `cadential` | `repose` |
+| `return` | `statement` |
+| `coda` | `hold` |
+
+### Expansion Parameters
+
+| Parameter | Values |
+|---|---|
+| `{voice}_source` | `subject`, `counter_subject`, `sustained`, `pedal`, `schema`, `accompaniment` |
+| `{voice}_transform` | `none`, `invert`, `retrograde`, `augment`, `diminish`, `head`, `tail` |
+| `{voice}_derivation` | `null`, `imitation` |
+| `{voice}_delay` | Fraction (`0`, `1/4`, `1/2`, `1`) |
+| `{voice}_direct` | `true`, `false` |
+| `pedal_type` | `tonic`, `dominant` |
+| `swap_at` | Fraction |
+| `interdictions` | list of disabled features |
+
+### Lead Voice
+
+| Value | Meaning |
+|---|---|
+| `0` | Upper voice leads |
+| `1` | Lower voice leads |
+| `null` | Both voices equal |
+
+---
+
+## Surprises
+
+Planned deviations from expectation.
+
+| Value | Description |
+|---|---|
+| `deceptive_cadence` | V resolves to vi instead of I |
+| `evaded_cadence` | Cadence interrupted, phrase continues |
+| `hemiola` | Metric grouping shift |
+| `registral_displacement` | Sudden leap to unexpected register |
+| `sequence_break` | Sequential pattern breaks after 2 units |
+| `subito_forte` | Sudden rise in register |
+| `subito_piano` | Sudden drop in register |
+
+## Key Characters
+
+| Value | Keys | Description |
+|---|---|---|
+| `dark` | D, F, Bb | Serious, weighty |
+| `bright` | C, G, A | Clear, direct |
+
+## Subject Archetypes
+
+Used in `archetype_bias` and `archetype_bias_refinement` in affect
+and genre YAML.
+
+| Value | Description |
+|---|---|
+| `scalar` | Stepwise motion |
+| `triadic` | Arpeggio-based |
+| `chromatic` | Chromatic passing motion |
+| `compound` | Mixed leaps and steps |
+| `sequence` | Sequential patterns |
+
+## Rhythmic Archetypes
+
+| Value | Description |
+|---|---|
+| `running` | Continuous eighth notes |
+| `dotted` | Long-short pairs |
+| `suspensive` | Sustained, tied notes |
+| `mixed` | No dominant pattern |
+
+## Contours
+
+| Value | Description |
+|---|---|
+| `arch` | Rise then fall |
+| `ascending` | Generally upward |
+| `descending` | Generally downward |
+| `mixed` | No dominant direction |
+
+## Chromaticism Levels
+
+| Value | Description |
+|---|---|
+| `none` | Strictly diatonic |
+| `chromatic_passing` | Chromatic passing tones |
+| `augmented_sixth` | Augmented sixth chords |
+
+## Stretto Expectations
+
+| Value | Description |
+|---|---|
+| `none` | Stretto not used |
+| `optional` | Stretto permitted |
+| `expected` | Stretto likely |
+| `required` | Stretto mandatory |
+
+## Scope
+
+| Value | Description |
+|---|---|
+| `short` | Brief piece |
+| `medium` | Standard length |
+| `extended` | Longer piece |
+
+## Codetta
+
+| Value | Description |
+|---|---|
+| `none` | No codetta |
+| `optional` | Codetta permitted |
+| `required` | Codetta mandatory |
+
+## Harmonic Rhythm
+
+| Value | Description |
+|---|---|
+| `bar` | One chord per bar |
+| `half_bar` | Two chords per bar |
+| `beat` | One chord per beat |
+
+---
+
+## Numeric Types
+
+| Type | Values | Description |
+|---|---|---|
+| `POS_INT` | 1, 2, 3, … | Positive integer |
+| `NAT` | 0, 1, 2, … | Non-negative integer |
+| `FLOAT` | 0.0–1.0 | Proportions |
+| `FRACTION` | positive rational | Note values |
+| `BOOL` | true, false | |
+| `INT` | any integer | Signed |
+
+---
+
+*This document is normative. All implementation must trace to these
+definitions.*

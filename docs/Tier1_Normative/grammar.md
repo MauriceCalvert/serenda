@@ -1,484 +1,351 @@
-# Andante Grammar
+# Grammar
 
 ## Overview
 
-This document defines the formal structure of Andante data types and YAML files.
-
-**vocabulary.md is normative.** Terminal symbols here must match vocabulary.md exactly. Any divergence is an error.
-
-## Type Grammar
-
-```
-Plan        ::= brief: Brief
-                frame: Frame
-                material: Material
-                structure: Structure | SchemaStructure
-                actual_bars: POS_INT
-                tension_curve: TensionCurve | NULL
-                rhetoric: RhetoricalStructure | NULL
-                harmonic_plan: HarmonicPlan | NULL
-                coherence: CoherencePlan | NULL
-
-Brief       ::= affect: AFFECT
-                genre: GENRE
-                forces: FORCES
-                bars: POS_INT
-                virtuosic: BOOL
-                motif_source: STRING | NULL
-
-Frame       ::= key: KEY
-                mode: MODE
-                metre: METRE
-                tempo: TEMPO
-                voices: POS_INT
-                upbeat: FRACTION
-                form: FORM
-
-Material    ::= subject: Motif
-                counter_subject: Motif | NULL
-                derived_motifs: [DerivedMotif*]
-
-Motif       ::= degrees: [DEGREE, SIGNED_DEGREE*]
-                durations: [FRACTION+]
-                bars: POS_INT
-
-SubjectPair ::= subject_degrees: [DEGREE, SIGNED_DEGREE*]
-                subject_durations: [FRACTION+]
-                cs_degrees: [DEGREE, SIGNED_DEGREE*]
-                cs_durations: [FRACTION+]
-                inversion_interval: 7 | 9 | 11
-                answer_type: "tonal" | "real"
-                tonal_answer_mutations: [AnswerMutation*]
-                strong_beat_intervals: [INTERVAL+]
-
-AnswerMutation ::= beat_index: NAT
-                   semitone_adjustment: INT
-
-DerivedMotif ::= name: STRING
-                 degrees: [DEGREE+]
-                 durations: [FRACTION+]
-                 source: MOTIF_SOURCE
-                 transforms: [TRANSFORM+]
-
-Structure   ::= sections: [Section+]
-                arc: ARC
-
-Section     ::= label: LABEL
-                tonal_path: [ROMAN+]
-                final_cadence: CADENCE
-                episodes: [Episode+]
-
-Episode     ::= type: EPISODE_TYPE
-                bars: POS_INT
-                texture: TEXTURE
-                phrases: [Phrase+]
-                is_transition: BOOL
-
-Phrase      ::= index: NAT
-                bars: POS_INT
-                tonal_target: ROMAN
-                cadence: CADENCE | NULL
-                treatment: TREATMENT
-                surprise: SURPRISE | NULL
-                is_climax: BOOL
-                energy: ENERGY | NULL
-
-MacroForm   ::= sections: [MacroSection+]
-                climax_section: STRING
-                total_bars: POS_INT
-
-MacroSection ::= label: STRING
-                 character: STRING
-                 bars: POS_INT
-                 texture: TEXTURE
-                 key_area: ROMAN
-                 energy_arc: STRING
-
-TensionCurve ::= points: [TensionPoint+]
-                 climax_position: FLOAT
-                 climax_level: FLOAT
-
-TensionPoint ::= position: FLOAT
-                 level: FLOAT
-
-RhetoricalStructure ::= archetype: ARCHETYPE
-                        sections: [RhetoricalSection+]
-                        climax_position: FLOAT
-                        climax_bar: POS_INT
-
-RhetoricalSection ::= name: RHETORIC_SECTION
-                      start_bar: POS_INT
-                      end_bar: POS_INT
-                      function: STRING
-                      proportion: FLOAT
-
-HarmonicPlan ::= targets: [HarmonicTarget+]
-                 modulations: [(POS_INT, ROMAN, ROMAN)+]
-
-HarmonicTarget ::= key_area: ROMAN
-                   cadence_type: CADENCE
-                   bar: POS_INT
-
-CoherencePlan ::= callbacks: [Callback*]
-                  climax_bar: POS_INT
-                  surprises: [Surprise*]
-                  golden_ratio_bar: POS_INT
-                  proportion_score: FLOAT
-
-Callback    ::= target_bar: POS_INT
-                source_bar: POS_INT
-                transform: TRANSFORM
-                voice: NAT
-                material: MOTIF_SOURCE
-
-Surprise    ::= bar: POS_INT
-                beat: FLOAT
-                type: SURPRISE_TYPE
-                duration: FLOAT
-```
-
-## Terminal Symbols
-
-### Core Types
-```
-AFFECT      ::= "Sehnsucht" | "Klage" | "Freudigkeit" | "Majestaet"
-              | "Zaertlichkeit" | "Zorn" | "Verwunderung" | "Entschlossenheit"
-
-GENRE       ::= "invention" | "fantasia" | "chorale" | "minuet"
-              | "gavotte" | "bourree" | "sarabande" | "trio_sonata"
-
-FORCES      ::= "keyboard" | "strings" | "ensemble"
-
-KEY         ::= "C" | "D" | "E" | "F" | "G" | "A" | "B"
-              | "Bb" | "Eb" | "Ab" | "F#" | "C#"
-
-MODE        ::= "major" | "minor"
-
-METRE       ::= "n/d" where n, d are POS_INT (e.g., "4/4", "3/4", "6/8")
-
-TEMPO       ::= "grave" | "adagio" | "andante" | "moderato"
-              | "allegro" | "vivace" | "presto"
-
-FORM        ::= "binary" | "ternary" | "rondo" | "through_composed"
-
-TEXTURE     ::= "polyphonic" | "homophonic" | "monophonic"
-```
-
-### Structure Types
-```
-LABEL       ::= "A" | "B" | "C" | ... | "Z"
-
-ROMAN       ::= "I" | "II" | "III" | "IV" | "V" | "VI" | "VII"
-              | "i" | "ii" | "iii" | "iv" | "v" | "vi" | "vii"
-              | "#" prefix for chromatic variants
-
-CADENCE     ::= "authentic" | "half" | "deceptive" | "plagal"
-
-ARC         ::= "simple" | "invention_2voice" | "invention_3voice"
-              | "dance_binary" | "fugue_3voice" | "fugue_4voice"
-              | "chorale_standard" | "fantasia_free" | ...
-              (see arcs.yaml for complete list)
-
-TREATMENT   ::= "statement" | "imitation" | "imitation_cs" | "sequence"
-              | "stretto" | "inversion" | "retrograde" | "augmentation"
-              | "diminution" | "fragmentation" | "head_sequence"
-              | "tail_development" | "dialogue" | "dialogue_invert"
-              | "parallel_sixths" | "parallel_tenths"
-              | "pedal_tonic" | "pedal_dominant" | "voice_exchange"
-              | "bass_statement" | "bass_sequence" | "bass_development"
-              | "melody_accompaniment" | "schema" | "repose" | "hold"
-              | "interleaved"
-              (see treatments.yaml for complete list)
-
-EPISODE_TYPE ::= "exposition" | "development" | "recapitulation"
-               | "episode" | "transition" | "coda" | "cadenza"
-               | "sequence" | "stretto" | "pedal_point"
-               (see episodes.yaml for complete list)
-
-ENERGY      ::= "low" | "moderate" | "high" | "climactic"
-
-SURPRISE    ::= "evaded_cadence" | "early_return" | "sudden_silence"
-              | "register_shift" | "texture_change"
-```
-
-### Dramaturgy Types
-```
-ARCHETYPE   ::= "quest_to_discovery" | "lament_to_acceptance"
-              | "playful_dialogue" | "assertion_confirmation"
-              | "meditation_deepening" | "storm_to_calm"
-
-RHETORIC_SECTION ::= "exordium" | "narratio" | "confutatio"
-                   | "confirmatio" | "peroratio"
-
-SURPRISE_TYPE ::= "pause" | "deceptive_cadence" | "sudden_piano"
-                | "register_leap" | "texture_shift"
-```
-
-### Material Types
-```
-DEGREE      ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
-
-SIGNED_DEGREE ::= DEGREE | "+" DEGREE | "-" DEGREE
-              -- First degree in a sequence is always unsigned (the entry point).
-              -- Subsequent degrees: "+N" = ascend to degree N,
-              --   "-N" = descend to degree N, unsigned N = nearest octave.
-              -- Used in Motif.degrees, SubjectPair degree lists, and schema degree lists.
-
-DIRECTION   ::= "up" | "down" | "nearest"
-
-INTERVAL    ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
-
-INT         ::= integer (positive or negative)
-
-MOTIF_SOURCE ::= "subject" | "counter_subject"
-
-TRANSFORM   ::= "none" | "invert" | "retrograde" | "head" | "tail"
-              | "augment" | "diminish" | "inv_retro"
-```
-
-### Execution Types
-```
-ARTICULATION ::= "legato" | "staccato" | "accent" | "tenuto"
-
-RHYTHM      ::= "straight" | "dotted" | "lombardic" | "running"
-              | "syncopated" | "hemiola"
-
-DEVICE      ::= "stretto" | "augmentation" | "diminution"
-              | "invertible_counterpoint" | "mirror" | "cancrizans"
-```
-
-### Primitives
-```
-POS_INT     ::= positive integer (1, 2, 3, ...)
-NAT         ::= non-negative integer (0, 1, 2, ...)
-FLOAT       ::= decimal number (0.0 to 1.0 for proportions)
-FRACTION    ::= positive rational number (e.g., 1/4, 3/8)
-BOOL        ::= true | false
-NULL        ::= null
-STRING      ::= UTF-8 string
-```
-
-## YAML File Grammar
-
-YAML files define templates and defaults. Runtime types (Plan, Section, Phrase) are derived from these templates during planning.
-
-### affects.yaml
-
-```
-affects     ::= { AFFECT: affect_def }+
-
-affect_def  ::= description: STRING
-                mode: MODE
-                tempo: TEMPO
-                key_character: KEY_CHAR
-                archetype: ARCHETYPE
-```
-
-### archetypes.yaml
-
-```
-archetypes  ::= { ARCHETYPE: archetype_def }+
-
-archetype_def ::= description: STRING
-                  rhetoric_proportions: { RHETORIC_SECTION: FLOAT }+
-                  tension_profile: STRING
-                  climax_timing: FLOAT
-```
-
-### genres/*.yaml
-
-```
-genre       ::= voices: POS_INT
-                metre: METRE
-                form: FORM
-                upbeat: FRACTION | NULL
-                sections: [section_def+]
-                treatment_sequence: [TREATMENT+] | NULL
-                characteristic_rhythms: [RHYTHM*]
-
-section_def ::= label: LABEL
-                tonal_path: [ROMAN+]
-                final_cadence: CADENCE
-                bars_per_phrase: POS_INT
-                energy_profile: STRING | NULL
-```
-
-### arcs.yaml
-
-```
-arcs        ::= { ARC: arc_def }+
-
-arc_def     ::= voices: POS_INT
-                treatments: [TREATMENT+]
-                climax: POSITION | NULL
-                surprise: POSITION | NULL
-                surprise_type: SURPRISE | NULL
-                voice_entries: { POS_INT: [voice_entry+] } | NULL
-
-voice_entry ::= voice: STRING
-                treatment: TREATMENT | "rest" | "chordal"
-```
-
-### treatments.yaml
-
-```
-treatments  ::= { TREATMENT: treatment_def }+
-
-treatment_def ::= soprano_source: SOURCE | NULL
-                  soprano_transform: TRANSFORM | NULL
-                  soprano_transform_params: PARAMS | NULL
-                  soprano_derivation: DERIVATION | NULL
-                  soprano_derivation_params: PARAMS | NULL
-                  soprano_delay: FRACTION | NULL
-                  soprano_direct: BOOL | NULL
-                  bass_source: SOURCE | NULL
-                  bass_transform: TRANSFORM | NULL
-                  bass_transform_params: PARAMS | NULL
-                  bass_derivation: DERIVATION | NULL
-                  bass_derivation_params: PARAMS | NULL
-                  bass_delay: FRACTION | NULL
-                  bass_direct: BOOL | NULL
-                  pedal_type: PEDAL_TYPE | NULL
-                  swap_at: FRACTION | NULL
-                  schema: STRING | NULL
-
-SOURCE      ::= "subject" | "counter_subject" | "sustained"
-              | "pedal" | "schema" | "accompaniment"
-
-DERIVATION  ::= "imitation"
-
-PEDAL_TYPE  ::= "tonic" | "dominant"
-
-PARAMS      ::= { STRING: VALUE }
-```
-
-### episodes.yaml
-
-```
-episodes    ::= { EPISODE_TYPE: episode_def }+
-
-episode_def ::= description: STRING
-                texture: TEXTURE
-                energy: ENERGY
-                treatments: [TREATMENT+] | NULL
-                bars_range: [POS_INT, POS_INT]
-```
-
-### cadences.yaml
-
-```
-cadences    ::= internal: { CADENCE: cadence_def }+
-                final: { CADENCE: cadence_def }+
-
-cadence_def ::= approach: formula
-                resolution: formula
-
-formula     ::= soprano: [DEGREE+]
-                bass: [DEGREE+]
-                durations: [FRACTION+]
-```
-
-### schemas.yaml
-
-```
-schemas     ::= { SCHEMA_NAME: schema_def }+
-
-schema_def  ::= soprano: [DEGREE+]
-                bass: [DEGREE+]
-                durations: [FRACTION+]
-                description: STRING
-```
-
-### counterpoint_rules.yaml
-
-```
-rules       ::= hard_constraints: [constraint+]
-                soft_constraints: [constraint+]
-                rewards: [reward+]
-
-constraint  ::= name: STRING
-                description: STRING
-                weight: FLOAT | NULL
-
-reward      ::= name: STRING
-                description: STRING
-                weight: FLOAT
-```
-
-### predicates.yaml
-
-```
-predicates  ::= consonances: { INTERVAL: CONSONANCE_TYPE }+
-                voice_ranges: { VOICE: { low: POS_INT, high: POS_INT } }+
-                ornament_triggers: [trigger+]
-                ...
-
-INTERVAL    ::= 0 | 1 | 2 | ... | 12
-CONSONANCE_TYPE ::= "perfect" | "imperfect" | "dissonant"
-VOICE       ::= "soprano" | "alto" | "tenor" | "bass"
-```
-
-### figurae.yaml
-
-```
-figurae     ::= { FIGURA_NAME: figura_def }+
-
-figura_def  ::= category: FIGURA_CATEGORY
-                affects: [AFFECT+]
-                description: STRING
-                constraints: constraint_set
-
-FIGURA_CATEGORY ::= "melodic" | "harmonic" | "rhythmic" | "textural"
-
-constraint_set ::= direction: "ascending" | "descending" | NULL
-                   motion: "stepwise" | "leaping" | NULL
-                   chromatic: BOOL | NULL
-                   ...
-```
-
-## Constraints
-
-### Structural
-
-- `Plan.structure.sections` must be non-empty
-- `Section.episodes` must be non-empty
-- `Episode.phrases` must be non-empty
-- `Section.label` must be unique within structure
-- `Section.tonal_path` must be non-empty
-- `Motif.degrees` and `Motif.durations` must have same length
-- `Motif.degrees` must have at least one element
-- `Motif.durations` must sum to > 0
-- `Motif.durations` sum must equal `Motif.bars` x bar_duration(metre)
-- `Phrase.index` values must be unique and sequential starting from 0
-- Total phrase bars must match `Plan.actual_bars`
-
-### Semantic
-
-- `Section.final_cadence` of last section must be `authentic`
-- `Phrase.surprise` can only be non-null if `Phrase.index > 0`
-- `Phrase.surprise` cannot be placed on the last phrase of any section
-- Last phrase of each section must have `cadence` equal to `Section.final_cadence`
-- If `Phrase.surprise` = `evaded_cadence`, then `Phrase.cadence` must be `deceptive`
-- Climax phrase derived from `arc.climax` position
-- Arc `treatments` count must match phrase count (or use voice_entries)
-
-### Referential
-
-- `Brief.affect` must exist in affects.yaml
-- `Brief.genre` must exist as a genre YAML file
-- `Brief.forces` must exist in vocabulary/forces
-- `Structure.arc` must exist in arcs.yaml
-- `Phrase.treatment` must exist in treatments.yaml
-- `Episode.type` must exist in episodes.yaml
-- All cross-file references must resolve
-
-### YAML Schema
-
-- All YAML files must parse without syntax errors
-- All YAML files must conform to their grammar in this document
-- All string values must be UTF-8 encoded
-- All cross-references must resolve (no dangling references)
+This document defines the formal structure of data types and
+YAML files. Terminal symbols must match definitions.md exactly.
+
+Only types present in `src/domain.py` and YAML files present in `data/`
+are listed here. Aspirational types belong in Tier2_Design.
 
 ---
 
-*Last updated: 2026-01-14*
+## Domain Types (src/domain.py)
+
+```
+Note            ::= pitch: INT            # concert-pitch MIDI
+                    onset: FRACTION        # from piece start
+                    duration: FRACTION     # > 0
+                    voice: NAT             # 0-based
+                    degree: DEGREE         # 1-based
+
+Instrument      ::= name: STRING
+                    sounding_low: INT
+                    sounding_high: INT
+                    written_low: INT
+                    written_high: INT
+                    transposition: INT     # semitones; 0 for non-transposing
+                    monophonic: BOOL
+
+InstrumentProfile ::= name: STRING
+                      max_leap: INT        # semitones; hard ceiling
+                      requires_rest: BOOL
+                      breath_unit: FRACTION | NULL
+
+IntervalVocabulary ::= step_bias: FLOAT
+                       max_leap_semitones: INT
+                       ascending_bias: FLOAT
+                       chromaticism: "none" | "chromatic_passing" | "augmented_sixth"
+
+Scoring         ::= assignments: { NAT: Instrument }
+                    preferences: { NAT: "high" | "mid" | "low" }
+
+SubjectZones    ::= kopfmotiv_end: INT
+                    fortspinnung_end: INT
+                    kadenz_end: INT
+                    codetta_end: INT | NULL
+
+SubjectPair     ::= subject_degrees: [DEGREE+]
+                    subject_durations: [FRACTION+]
+                    cs_degrees: [DEGREE+]
+                    cs_durations: [FRACTION+]
+                    bar_length: FRACTION
+                    inversion_interval: 7 | 9 | 11
+                    skeleton: [(FRACTION, INT)+]
+                    harmonic_annotation: [STRING+]
+                    tonal_answer_mutations: [(INT, INT)*]
+                    answer_type: "tonal" | "real"
+                    stretto_offsets: [(FRACTION, FLOAT)*]
+                    cs2_degrees: [DEGREE+] | NULL
+                    cs2_durations: [FRACTION+] | NULL
+                    cs2_inversion_interval: INT | NULL
+                    cs2_skeleton: [(FRACTION, INT)+] | NULL
+
+GeneratedSubjectPair ::= subject_degrees: [DEGREE+]
+                         subject_durations: [FRACTION+]
+                         answer_degrees: [DEGREE+]
+                         answer_durations: [FRACTION+]
+                         answer_type: "tonal" | "real"
+                         cs1_degrees: [DEGREE+]
+                         cs1_durations: [FRACTION+]
+                         cs2_degrees: [DEGREE+] | NULL
+                         cs2_durations: [FRACTION+] | NULL
+                         zones: SubjectZones
+                         home_key: KEY_STRING
+                         metre: (POS_INT, POS_INT)
+                         cs1_transform: STRING
+                         cs2_transform: STRING | NULL
+                         cell_catalogue: OBJECT | NULL
+
+EntrySpec       ::= bar: POS_INT
+                    local_key: KEY_STRING
+                    lead_voice: NAT
+                    treatment: TREATMENT
+                    register: { NAT: (INT, INT) }
+                    delay: FRACTION | NULL
+                    entry_bars: POS_INT
+                    octaves: { NAT: [INT+] }
+
+EpisodeSpec     ::= start_bar: POS_INT
+                    bars: POS_INT
+                    from_key: KEY_STRING
+                    to_key: KEY_STRING
+                    fragment_degrees: [DEGREE+]
+                    fragment_durations: [FRACTION+]
+                    transposition_per_bar: INT
+                    imitation_offset: FRACTION
+                    lead_voice: NAT
+                    register: { NAT: (INT, INT) }
+                    octaves: { NAT: [INT+] }
+
+CadenceSpec     ::= bar: POS_INT
+                    cadence_type: "PAC" | "HC" | "IAC" | "DC"
+                    local_key: KEY_STRING
+                    suspension: "4-3" | "7-6" | "9-8" | NULL
+                    bars: POS_INT
+                    octaves: { NAT: [INT+] }
+
+DramaturgicArc  ::= climax_bar: POS_INT
+                    tension_curve: [FLOAT+]
+                    register_apex_upper: INT
+                    register_apex_lower: INT
+
+FormalPlan      ::= genre: STRING
+                    voice_count: POS_INT
+                    total_bars: POS_INT
+                    bar_length: FRACTION
+                    entries: [EntrySpec+]
+                    episodes: [EpisodeSpec+]
+                    cadences: [CadenceSpec+]
+                    arc: DramaturgicArc
+                    coverage_validated: BOOL
+
+ResolvedBrief   ::= genre: STRING
+                    affect: STRING
+                    mode: "major" | "minor"
+                    home_key: KEY_STRING
+                    subject_key_path: [KEY_STRING+]
+                    answer_key_path: [KEY_STRING+] | NULL
+                    archetype: STRING
+                    metre: (POS_INT, POS_INT)
+                    voice_count: POS_INT
+                    subject_length_bars: (POS_INT, POS_INT)
+                    inversion_distances: [INT+]
+                    stretto: "none" | "optional" | "expected" | "required"
+                    opening_degree: DEGREE
+                    harmonic_rhythm: "bar" | "half_bar" | "beat"
+                    scope: "short" | "medium" | "extended"
+                    kopfmotiv_length: FRACTION
+                    stretto_offset: FRACTION
+                    opening_octave: INT
+                    codetta: "none" | "optional" | "required"
+                    subject_modulates: BOOL
+                    instrument_profile: InstrumentProfile
+                    seed: INT
+                    sequenceability_weight: FLOAT
+                    rhythmic_archetype: STRING
+                    notes_per_bar: (POS_INT, POS_INT)
+                    contour: "arch" | "ascending" | "descending" | "mixed"
+                    interval_vocabulary: IntervalVocabulary
+
+SubjectScore    ::= stretto_viability: FLOAT
+                    inversion_consonance: FLOAT
+                    tonal_answer_compat: FLOAT
+                    cell_independence: FLOAT
+                    melodic_quality: FLOAT
+                    cell_sequenceability: FLOAT
+                    overall: FLOAT
+                    genre_type: "fugue" | "invention"
+                    cs_rhythmic_complementarity: FLOAT
+                    cs_melodic_quality: FLOAT
+                    pair_sequenceability: FLOAT
+                    fragment_yield: FLOAT
+                    cs_stretto_compatibility: FLOAT
+
+VoiceEvent      ::= onset: FRACTION
+                    end: FRACTION
+                    degree: DEGREE
+                    midi: INT
+
+IntervalPoint   ::= onset: FRACTION
+                    interval_st: INT
+                    dir_a: INT
+                    dir_b: INT
+
+ParallelFault   ::= onset_from: FRACTION
+                    onset_to: FRACTION
+                    interval_st: INT
+                    treatment: STRING
+                    key: KEY_STRING
+                    stretto_offset: FRACTION | NULL
+
+EntryValidityMap ::= faults: (ParallelFault*)
+
+CellStretchMap  ::= cell_a_clean: frozenset[(INT, FRACTION)]
+                    cell_b_clean: frozenset[(INT, FRACTION)] | NULL
+```
+
+---
+
+## YAML File Grammars
+
+Only files that exist in `data/` are listed. Terminal symbols are
+defined in definitions.md.
+
+### data/genres/*.genre.yaml
+
+```
+genre           ::= name: STRING
+                    composition_model: STRING
+                    default_affect: AFFECT
+                    metre: [POS_INT, POS_INT]
+                    voice_count: POS_INT
+                    subject_length_bars: [POS_INT, POS_INT]
+                    inversion_distances: [INT+]
+                    stretto: "none" | "optional" | "expected" | "required"
+                    opening_degree: DEGREE
+                    harmonic_rhythm: "bar" | "half_bar" | "beat"
+                    scope: "short" | "medium" | "extended"
+                    codetta: "none" | "optional" | "required"
+                    subject_modulates: BOOL
+                    opening_octave: INT
+                    key_journey_major: [ROMAN+]
+                    key_journey_minor: [ROMAN+]
+                    archetype_bias: [STRING+]
+                    kopfmotiv_length: FRACTION_STRING
+                    instrument_profile:
+                      name: STRING
+                      max_leap: INT
+                      requires_rest: BOOL
+```
+
+### data/rhetoric/affects/*.yaml
+
+```
+affect          ::= name: STRING
+                    mode: "major" | "minor"
+                    key_character: "dark" | "bright"
+                    key_set: [KEY_STRING+]
+                    interval_vocabulary:
+                      step_bias: FLOAT
+                      max_leap_semitones: INT
+                      ascending_bias: FLOAT
+                      chromaticism: "none" | "chromatic_passing" | "augmented_sixth"
+                    contour: "arch" | "ascending" | "descending" | "mixed"
+                    notes_per_bar: [POS_INT, POS_INT]
+                    rhythmic_archetype: "running" | "dotted" | "suspensive" | "mixed"
+                    sequenceability_weight: FLOAT
+                    archetype_bias_refinement: [STRING+]
+```
+
+### data/treatments/treatments.yaml
+
+```
+treatments      ::= _default: treatment_def
+                    { TREATMENT_NAME: treatment_def }+
+
+treatment_def   ::= soprano_source: SOURCE | NULL
+                    soprano_transform: TRANSFORM | NULL
+                    soprano_transform_params: PARAMS | NULL
+                    soprano_derivation: "null" | "imitation"
+                    soprano_derivation_params: PARAMS | NULL
+                    soprano_delay: FRACTION | 0
+                    soprano_direct: BOOL
+                    bass_source: SOURCE | NULL
+                    bass_transform: TRANSFORM | NULL
+                    bass_transform_params: PARAMS | NULL
+                    bass_derivation: "null" | "imitation"
+                    bass_derivation_params: PARAMS | NULL
+                    bass_delay: FRACTION | 0
+                    bass_direct: BOOL
+                    interdictions: [STRING*]
+                    pedal_type: "tonic" | "dominant" | NULL
+                    swap_at: FRACTION | NULL
+                    schema: STRING | NULL
+
+SOURCE          ::= "subject" | "counter_subject" | "sustained"
+                  | "pedal" | "schema" | "accompaniment"
+
+TRANSFORM       ::= "none" | "invert" | "retrograde" | "head"
+                  | "tail" | "augment" | "diminish"
+
+PARAMS          ::= { STRING: VALUE }
+```
+
+### data/cadences/templates.yaml
+
+```
+cadences        ::= { CADENCE_TYPE: cadence_template }+
+
+cadence_template ::= soprano: [DEGREE+]
+                     bass: [DEGREE+]
+                     durations: [FRACTION_STRING+]
+```
+
+Duration values are fraction-of-bar strings (see definitions.md §13).
+
+### data/instruments/*.yaml
+
+```
+instrument      ::= name: STRING
+                    sounding_low: INT
+                    sounding_high: INT
+                    written_low: INT
+                    written_high: INT
+                    transposition: INT
+                    monophonic: BOOL
+```
+
+### data/subjects/*.yaml
+
+```
+subject         ::= subject_degrees: [SIGNED_DEGREE+]
+                    subject_durations: [FRACTION_STRING+]
+                    cs_degrees: [SIGNED_DEGREE+]
+                    cs_durations: [FRACTION_STRING+]
+                    inversion_interval: 7 | 9 | 11
+                    answer_type: "tonal" | "real"
+                    tonal_answer_mutations: [{beat_index: NAT, semitone_adjustment: INT}*]
+                    strong_beat_intervals: [INT+]
+```
+
+### data/rules/counterpoint_rules.yaml
+
+```
+rules           ::= hard_constraints: [constraint+]
+                    soft_constraints: [constraint+]
+                    rewards: [reward+]
+
+constraint      ::= name: STRING
+                    description: STRING
+                    weight: FLOAT | NULL
+
+reward          ::= name: STRING
+                    description: STRING
+                    weight: FLOAT
+```
+
+---
+
+## Structural Constraints
+
+- `FormalPlan.entries` must be non-empty
+- `SubjectPair.subject_degrees` and `subject_durations` must have same length
+- `SubjectPair.cs_degrees` and `cs_durations` must have same length
+- Duration sums must equal `bars × bar_length`
+- `EntrySpec.bar` must be ≥ 1
+- `CadenceSpec.bar` must be ≥ 1
+- All MIDI pitches must be in 0–127
+- All degrees must be in 1–7 (0 for rest)
+
+## Referential Constraints
+
+- `ResolvedBrief.genre` must match a file in `data/genres/`
+- `ResolvedBrief.affect` must match a file in `data/rhetoric/affects/`
+- `EntrySpec.treatment` must be in `TREATMENT_VOCABULARY`
+- `CadenceSpec.cadence_type` must be in {"PAC", "HC", "IAC", "DC"}
+- All key strings must follow the convention in definitions.md §9
+
+---
+
+*Last updated: 2026-03-18*
