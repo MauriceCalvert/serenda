@@ -8,7 +8,6 @@ from src.subject_generator.constants import (
     KAD_MIN_NOTES,
     KM_MAX_NOTES_OFFSET,
     KM_MIN_NOTES,
-    MAX_FORT_ORDERINGS,
     MIN_CLOSING_DURATION,
     SUBJECT_MAX_DURATION,
     VALID_DURATIONS,
@@ -130,6 +129,29 @@ def _order_kopfmotiv(
     return patterns
 
 
+def _next_distinct_permutation(seq: list[Fraction]) -> bool:
+    """Advance *seq* in-place to the next distinct permutation (lexicographic).
+
+    Returns True if a next permutation exists, False if *seq* is the last
+    (fully descending).  Operates in O(n) time with no extra allocation.
+    """
+    n: int = len(seq)
+    # Find largest i such that seq[i] < seq[i+1].
+    i: int = n - 2
+    while i >= 0 and seq[i] >= seq[i + 1]:
+        i -= 1
+    if i < 0:
+        return False
+    # Find largest j such that seq[i] < seq[j].
+    j: int = n - 1
+    while seq[j] <= seq[i]:
+        j -= 1
+    seq[i], seq[j] = seq[j], seq[i]
+    # Reverse the suffix starting at seq[i+1].
+    seq[i + 1:] = seq[i + 1:][::-1]
+    return True
+
+
 def _order_fortspinnung(
     multiset: list[Fraction],
     zone_onset: Fraction,
@@ -142,29 +164,42 @@ def _order_fortspinnung(
     their longest note and picks one representative per position.
     This ensures the output contains orderings with the longest note
     at the start, middle, and end — not always in one place.
+
+    Uses a next-permutation algorithm to iterate distinct permutations
+    in O(n) per step, avoiding the factorial blowup of itertools.permutations.
     """
-    from itertools import permutations
-    seen: set[tuple[Fraction, ...]] = set()
-    all_perms: list[list[Fraction]] = []
-    for perm in permutations(multiset):
-        if perm in seen:
-            continue
-        seen.add(perm)
-        all_perms.append(list(perm))
-    if max_orderings is None or len(all_perms) <= max_orderings:
-        return all_perms
-    # Group by position of the longest note.
     longest: Fraction = max(multiset)
-    by_pos: dict[int, list[list[Fraction]]] = {}
-    for perm in all_perms:
-        pos: int = next(i for i, v in enumerate(perm) if v == longest)
-        by_pos.setdefault(pos, []).append(perm)
-    # Pick one from each position group, cycling until cap is reached.
+    # Start from the lexicographically smallest permutation.
+    perm: list[Fraction] = sorted(multiset)
+
+    if max_orderings is None:
+        # Uncapped: collect all distinct permutations.
+        all_perms: list[list[Fraction]] = [list(perm)]
+        while _next_distinct_permutation(perm):
+            all_perms.append(list(perm))
+        return all_perms
+
+    # Capped: directly construct one ordering per target position.
+    # Place the longest note at evenly-spaced positions across the zone,
+    # fill the rest sorted ascending.  O(max_orderings * n log n).
+    n: int = len(multiset)
+    rest: list[Fraction] = sorted(multiset)
+    rest.remove(longest)
+    # Choose target positions spread across [0, n-1].
+    if max_orderings >= n:
+        targets: list[int] = list(range(n))
+    elif max_orderings == 1:
+        targets = [0]
+    else:
+        targets = sorted(set(
+            round(i * (n - 1) / (max_orderings - 1))
+            for i in range(max_orderings)
+        ))
     result: list[list[Fraction]] = []
-    for pos in sorted(by_pos.keys()):
-        if len(result) >= max_orderings:
-            break
-        result.append(by_pos[pos][0])
+    for pos in targets:
+        ordering: list[Fraction] = list(rest)
+        ordering.insert(pos, longest)
+        result.append(ordering)
     return result
 
 

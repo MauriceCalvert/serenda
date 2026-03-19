@@ -201,6 +201,7 @@ def score_pair_quality(
         cs_degrees=cs_degrees,
         cs_durations=cs_durations,
         inversion_distances=brief.inversion_distances,
+        metre=brief.metre,
     )
     # Fragment yield
     frag_yield: int = 0

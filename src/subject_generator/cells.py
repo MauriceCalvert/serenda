@@ -295,61 +295,40 @@ def score_pair_sequenceability(
     cs_degrees: list[int],
     cs_durations: list[Fraction],
     inversion_distances: list[int],
+    metre: tuple[int, int],
 ) -> int:
-    """Count diatonic transposition levels (1..5) clean of parallel faults."""
-    count: int = 0
-    for level in range(1, 6):
-        transposed_subj: list[int] = [
-            ((d - 1 + level) % 7) + 1 for d in subject_degrees
-        ]
-        transposed_cs: list[int] = [
-            ((d - 1 + level) % 7) + 1 for d in cs_degrees
-        ]
-        if _check_no_parallel_fifths_octaves(
-            voice_a=transposed_subj,
-            voice_a_durations=subject_durations,
-            voice_b=transposed_cs,
-            voice_b_durations=cs_durations,
-        ):
-            count += 1
-    return count
+    """Score strong-beat intervallic variety in the subject+CS pair (0..5).
+
+    Measures how many distinct generic intervals appear on strong beats.
+    More variety → the pair survives sequential transposition better
+    (consecutive identical perfect intervals are the sequencing hazard).
+    Capped at 5 for compatibility with the pair quality weighting.
+    """
+    onsets_subj: list[Fraction] = build_onset_list(durations=subject_durations)
+    onsets_cs: list[Fraction] = build_onset_list(durations=cs_durations)
+    all_onsets: set[Fraction] = set(onsets_subj) | set(onsets_cs)
+    strong: list[Fraction] = sorted(
+        o for o in all_onsets if is_strong_beat_onset(onset=o, metre=metre)
+    )
+    if len(strong) == 0:
+        return 0
+    intervals: list[int] = []
+    for onset in strong:
+        deg_subj: int = degree_sounding_at(
+            position=onset, onsets=onsets_subj, degrees=subject_degrees,
+        )
+        deg_cs: int = degree_sounding_at(
+            position=onset, onsets=onsets_cs, degrees=cs_degrees,
+        )
+        intervals.append((deg_subj - deg_cs) % 7)
+    distinct: int = len(set(intervals))
+    return min(distinct, 5)
 
 
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
 # ---------------------------------------------------------------------------
 
-
-def _check_no_parallel_fifths_octaves(
-    voice_a: list[int],
-    voice_a_durations: list[Fraction],
-    voice_b: list[int],
-    voice_b_durations: list[Fraction],
-) -> bool:
-    """Check that no consecutive strong-beat intervals form parallel 5ths/8ves."""
-    onsets_a: list[Fraction] = build_onset_list(durations=voice_a_durations)
-    onsets_b: list[Fraction] = build_onset_list(durations=voice_b_durations)
-    # Find common offsets
-    all_onsets: set[Fraction] = set(onsets_a) | set(onsets_b)
-    sorted_onsets: list[Fraction] = sorted(all_onsets)
-    prev_interval: int | None = None
-    for onset in sorted_onsets:
-        deg_a: int = degree_sounding_at(
-            position=onset,
-            onsets=onsets_a,
-            degrees=voice_a,
-        )
-        deg_b: int = degree_sounding_at(
-            position=onset,
-            onsets=onsets_b,
-            degrees=voice_b,
-        )
-        interval: int = (deg_a - deg_b) % 7
-        if prev_interval is not None:
-            if interval == prev_interval and interval in (0, 4):
-                return False
-        prev_interval = interval
-    return True
 
 
 def _check_two_voice_consonance(

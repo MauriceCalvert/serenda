@@ -21,6 +21,7 @@ from src.subject_generator.constants import (
     HARMONIC_DIRECTION_BONUS,
     KOPFMOTIV_TOP_K,
     LEAP_BONUS,
+    MAX_CS_FORT_ORDERINGS,
     MAX_FORT_ORDERINGS,
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
@@ -432,6 +433,13 @@ def _generate_single_seed(
                 pair_score.hard_violations, km.degrees,
             )
             continue
+        # R8: Inventions require sequenceable material for episodes.
+        if brief.genre == "invention" and pair_score.sequenceable_levels == 0:
+            _logger.debug(
+                "  REJECTED: seq=0 unusable for invention, subject %s",
+                km.degrees,
+            )
+            continue
         # Phase 5: CS2 (if needed)
         cs2_degrees: list[int] | None = None
         cs2_durations: list[Fraction] | None = None
@@ -812,6 +820,7 @@ def _solve_best_cs_safe(
         notes_per_bar=cs_npb,
         bl=bl,
         min_duration=CS_MIN_NOTE_DURATION,
+        max_orderings=MAX_CS_FORT_ORDERINGS,
     )
     if not cs_rhythms:
         return None

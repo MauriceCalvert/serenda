@@ -200,3 +200,4 @@ CS_RHYTHM_CANDIDATES_MAX: int = 50
 # Prevents multisets with many permutations (e.g. {1/2, 1/4, 1/8, 1/8} = 12)
 # from drowning out multisets with few (e.g. {1/4, 1/4, 1/4, 1/4} = 1).
 MAX_FORT_ORDERINGS: int = 3
+MAX_CS_FORT_ORDERINGS: int = 5
