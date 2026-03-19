@@ -21,6 +21,7 @@ Demo sections per file (one gap bar between each):
 """
 import argparse
 import logging
+import random
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -408,15 +409,22 @@ def main() -> None:
     parser.add_argument("--genre",  default="invention", help="Genre name (default: invention)")
     parser.add_argument("--n",      type=int, default=5, help="Number of best subjects (default: 5)")
     parser.add_argument("--tempo",  type=int, default=110, help="Tempo BPM (default: 110)")
-    parser.add_argument("--seed",   type=int, default=42,  help="Seed (default: 42)")
+    parser.add_argument("--seed",   type=int, default=None,  help="Seed (default: random)")
+    parser.add_argument("--key",    type=str, default="C",  help="Home key override (e.g. C, Am)")
     parser.add_argument("--out",    type=Path, default=OUTPUT_DIR, help="Output directory")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
+    if args.seed is None:
+        args.seed = random.randint(0, 2**31 - 1)
+        logger.info("No seed provided — using %d", args.seed)
     args.out.mkdir(parents=True, exist_ok=True)
+    brief_dict: dict = {"genre": args.genre, "affect": args.affect, "seed": args.seed}
+    if args.key is not None:
+        brief_dict["home_key"] = args.key
     brief = resolve(
         genres_dir=GENRES_DIR,
         affects_dir=AFFECTS_DIR,
-        brief={"genre": args.genre, "affect": args.affect, "seed": args.seed},
+        brief=brief_dict,
     )
     pairs = generate_n(brief=brief, top_n=args.n)
     for i, pair in enumerate(pairs):

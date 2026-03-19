@@ -67,6 +67,7 @@ class SolverContext:
     variable_intervals: frozenset[int] = dataclasses.field(default_factory=frozenset)
     stretto_offsets: list[Fraction] | None = None
     prefix_degrees: list[int] | None = None
+    preceding_degree: int | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -99,6 +100,22 @@ def solve_pitch_sequence(
     for dur in ctx.durations:
         onsets.append(pos)
         pos += dur
+
+    # Step 1a: Junction constraint — step away from preceding zone's last
+    # degree.  Excludes distance 0 (repetition) so the fort must begin
+    # with melodic movement, not a repeated pitch.
+    if ctx.preceding_degree is not None:
+        allowed_junction: list[int] = [
+            a for a in range(1, 8)
+            if 0 < abs(degree_distance(d1=ctx.preceding_degree, d2=a)) <= ctx.max_leap_diatonic
+        ]
+        assert len(allowed_junction) > 0, (
+            f"No degrees reachable from preceding_degree={ctx.preceding_degree} "
+            f"within max_leap_diatonic={ctx.max_leap_diatonic} (excluding repetition)"
+        )
+        model.add_allowed_assignments(
+            [d[0]], [(a,) for a in allowed_junction],
+        )
 
     # Step 1b: Suspension BoolVar creation + dissonance/resolution constraints
     susp_bools: dict[int, cp_model.IntVar] = {}

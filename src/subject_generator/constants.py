@@ -153,7 +153,11 @@ TRANSFORM_SAFETY_ORDER: tuple[str, ...] = (
     "inverted_same_rhythm",
 )
 
-CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 16)
+CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 8)
+
+# Minimum duration for the final note of subject and CS.
+# Prevents abrupt endings on quavers or semiquavers.
+MIN_CLOSING_DURATION: Fraction = Fraction(1, 4)
 
 # ---------------------------------------------------------------------------
 # T7c constants
@@ -191,3 +195,8 @@ OBLIQUE_MOTION_BONUS:     int = 20
 
 # CS rhythm pre-filtering cap
 CS_RHYTHM_CANDIDATES_MAX: int = 50
+
+# Maximum orderings kept per duration multiset in fortspinnung enumeration.
+# Prevents multisets with many permutations (e.g. {1/2, 1/4, 1/8, 1/8} = 12)
+# from drowning out multisets with few (e.g. {1/4, 1/4, 1/4, 1/4} = 1).
+MAX_FORT_ORDERINGS: int = 3

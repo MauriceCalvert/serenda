@@ -8,6 +8,8 @@ from src.subject_generator.constants import (
     KAD_MIN_NOTES,
     KM_MAX_NOTES_OFFSET,
     KM_MIN_NOTES,
+    MAX_FORT_ORDERINGS,
+    MIN_CLOSING_DURATION,
     SUBJECT_MAX_DURATION,
     VALID_DURATIONS,
 )
@@ -132,17 +134,38 @@ def _order_fortspinnung(
     multiset: list[Fraction],
     zone_onset: Fraction,
     metre: tuple[int, int],
+    max_orderings: int | None = None,
 ) -> list[list[Fraction]]:
-    """Fortspinnung orderings: all distinct permutations of the multiset."""
+    """Fortspinnung orderings: distinct permutations, optionally capped.
+
+    When max_orderings is set, groups permutations by the position of
+    their longest note and picks one representative per position.
+    This ensures the output contains orderings with the longest note
+    at the start, middle, and end — not always in one place.
+    """
     from itertools import permutations
     seen: set[tuple[Fraction, ...]] = set()
-    patterns: list[list[Fraction]] = []
+    all_perms: list[list[Fraction]] = []
     for perm in permutations(multiset):
         if perm in seen:
             continue
         seen.add(perm)
-        patterns.append(list(perm))
-    return patterns
+        all_perms.append(list(perm))
+    if max_orderings is None or len(all_perms) <= max_orderings:
+        return all_perms
+    # Group by position of the longest note.
+    longest: Fraction = max(multiset)
+    by_pos: dict[int, list[list[Fraction]]] = {}
+    for perm in all_perms:
+        pos: int = next(i for i, v in enumerate(perm) if v == longest)
+        by_pos.setdefault(pos, []).append(perm)
+    # Pick one from each position group, cycling until cap is reached.
+    result: list[list[Fraction]] = []
+    for pos in sorted(by_pos.keys()):
+        if len(result) >= max_orderings:
+            break
+        result.append(by_pos[pos][0])
+    return result
 
 
 def _partition_zone(
@@ -375,6 +398,7 @@ def enumerate_rhythm_patterns(
     notes_per_bar: tuple[int, int],
     bl: Fraction,
     min_duration: Fraction = Fraction(1, 32),
+    max_orderings: int | None = None,
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone via duration partitioning.
 
@@ -400,16 +424,29 @@ def enumerate_rhythm_patterns(
             n_notes=n,
             min_duration=min_duration,
         )
+        # Sort by rhythmic balance: lower max/min ratio first (more even
+        # durations), tie-break by distinct value count descending (more
+        # variety preferred).  This prevents minim-heavy multisets from
+        # always winning tie-breaks in the diversity selection.
+        multisets.sort(key=lambda ms: (
+            max(ms) / min(ms),
+            -len(set(ms)),
+        ))
         for ms in multisets:
             if zone == "kopfmotiv":
                 orderings: list[list[Fraction]] = _order_kopfmotiv(multiset=ms)
             elif zone == "kadenz":
+                # Kadenz sorts ascending — last note is max(ms).
+                # Reject multisets whose longest note < MIN_CLOSING_DURATION.
+                if max(ms) < MIN_CLOSING_DURATION:
+                    continue
                 orderings = [_order_kadenz(multiset=ms)]
             else:
                 orderings = _order_fortspinnung(
                     multiset=ms,
                     zone_onset=zone_onset,
                     metre=metre,
+                    max_orderings=max_orderings,
                 )
             for pattern in orderings:
                 key: tuple[Fraction, ...] = tuple(pattern)

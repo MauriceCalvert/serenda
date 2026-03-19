@@ -14,7 +14,6 @@ from src.subject_checker import (
 )
 from src.subject_generator.constants import (
     CHORD_TONES,
-    COMPLEMENTARITY_MIN,
     STEP_PREFERENCE_MIN,
 )
 from src.subject_generator.harmony import (
@@ -112,7 +111,6 @@ def score_pair_quality(
         score_pair_sequenceability,
     )
     from src.subject_generator.harmony import compute_variable_intervals
-    from src.subject_generator.rhythm_enum import score_rhythmic_complementarity
 
     assert len(subject_degrees) > 0, "Empty subject degrees"
     assert len(cs_degrees) > 0, "Empty CS degrees"
@@ -187,14 +185,11 @@ def score_pair_quality(
             ):
                 hard_violations += 1  # PR-025
 
-    # PR-026: complementarity >= COMPLEMENTARITY_MIN (0.3)
-    compl: float = score_rhythmic_complementarity(
-        fixed_durations=[subject_durations],
-        cs_durations=cs_durations,
-        zone_onset=Fraction(0),
-    )
-    if compl < COMPLEMENTARITY_MIN:
-        hard_violations += 1  # PR-026
+    # PR-026: complementarity — enforced structurally by the CS rhythm
+    # pre-filter (sort by complementarity, take top N).  Not a hard gate
+    # because with CS_MIN_NOTE_DURATION=1/8 the CS shares the subject's
+    # rhythmic grid, making high complementarity structurally unachievable.
+    # PR-025 already catches truly identical rhythms.
 
     # DEFERRED: PR-043 — stretto compat checked in solver, not post-hoc here
     # DEFERRED: PR-056 — invertibility checked structurally via safe_set

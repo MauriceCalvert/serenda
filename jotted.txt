@@ -1,0 +1,16 @@
+enumerate_km_rhythm_patterns and enumerate_rhythm_patterns are duplicated code, merge them.
+remove km ordering, too restrictive.
+add a single filter in _order_kopfmotiv (or in enumerate_km_rhythm_patterns): reject multisets where all durations are equal.
+replace the absolute CS_MIN_NOTE_DURATION with min(subject_durations) as the floor.
+change the extraction range in _extract_cells_from_source from range(start + 2, n + 1) to range(start
+  + 3, n + 1).
+Store cells as interval-sequence + duration-sequence pairs, deduplicate by that key, and resolve to absolute degrees only when placing a cell into a specific harmonic context.
+valid_durations: Start with {1/2, 1/4, 1/8, 1/16} and add 3/8 (dotted crotchet) later only if subjects sound too square.
+
+  Recommended order of implementation:
+
+  1. Change 3 (cell min 3) — one line, low risk, test immediately
+  2. Change 1 (reject uniform km) — one line, medium risk, test with short briefs
+  3. Change 5 (VALID_DURATIONS) — high impact, fix test fixtures, check augmentation/codetta
+  4. Change 2 (relative CS min) — depends on change 5 being stable
+  5. Change 4 (interval cells) — largest refactor, do last when everything else is settled

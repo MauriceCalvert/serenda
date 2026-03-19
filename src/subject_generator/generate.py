@@ -16,10 +16,12 @@ from src.subject_generator.constants import (
     CONTRARY_MOTION_BONUS,
     CS_MIN_NOTE_DURATION,
     CS_RHYTHM_CANDIDATES_MAX,
+    MIN_CLOSING_DURATION,
     FIGURE_WEIGHT,
     HARMONIC_DIRECTION_BONUS,
     KM_TOP_K_PER_SEED,
     LEAP_BONUS,
+    MAX_FORT_ORDERINGS,
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
     SEED_COUNT,
@@ -247,6 +249,7 @@ def _generate_single_seed(
                 zone="fortspinnung",
                 notes_per_bar=brief.notes_per_bar,
                 bl=bl,
+                max_orderings=MAX_FORT_ORDERINGS,
             )
             kad_onset: Fraction = km_dur + fort_dur
             kad_rhythms: list[list[Fraction]] = enumerate_rhythm_patterns(
@@ -256,6 +259,9 @@ def _generate_single_seed(
                 zone="kadenz",
                 notes_per_bar=brief.notes_per_bar,
                 bl=bl,
+            )
+            km_intervals: tuple[int, ...] = _extract_km_intervals(
+                degrees=km.degrees,
             )
             for fort_rhythm in fort_rhythms:
                 fort_strong, fort_weak = classify_beats(
@@ -273,7 +279,7 @@ def _generate_single_seed(
                     strong_indices=fort_strong,
                     weak_indices=fort_weak,
                     fixed_voices=[],
-                    kopfmotiv_intervals=None,
+                    kopfmotiv_intervals=km_intervals,
                     zone_tag="fortspinnung",
                     closing_degrees=None,
                     tonic_max_recurrence=TONIC_MAX_RECURRENCE,
@@ -282,6 +288,7 @@ def _generate_single_seed(
                     ascending_bias=brief.interval_vocabulary.ascending_bias,
                     objective_weights=objective_weights,
                     time_limit_ms=SOLVER_TIME_LIMIT_MS,
+                    preceding_degree=km.degrees[-1],
                 )
                 fort_result: list[int] | None = solve_pitch_sequence(ctx=fort_ctx)
                 if fort_result is None:
@@ -312,6 +319,7 @@ def _generate_single_seed(
                         ascending_bias=0.3,
                         objective_weights=objective_weights,
                         time_limit_ms=SOLVER_TIME_LIMIT_MS,
+                        preceding_degree=fort_result[-1],
                     )
                     kad_result: list[int] | None = solve_pitch_sequence(ctx=kad_ctx)
                     if kad_result is None:
@@ -659,41 +667,84 @@ def _select_diverse_subjects(
     all_subjects: list[tuple],
     top_n: int,
 ) -> list[tuple]:
-    """Round-robin across kopfmotiv heads for diversity (R1).
+    """Greedy multi-pass selection maximising both km and rhythm diversity.
 
-    Groups subjects by kopfmotiv degree tuple, sorts within each group
-    by CP-SAT continuation score (tuple index 5), then round-robins
-    across groups until top_n is filled.
+    Pass 1: subjects contributing both a new km head AND a new rhythm.
+    Pass 2: subjects contributing a new rhythm (km may repeat).
+    Pass 3: subjects contributing a new km head (rhythm may repeat).
+    Pass 4: any remaining unique degree sequence.
+
+    Within each pass, subjects are considered in km.score order so
+    higher-quality candidates are preferred.
     """
-    from collections import defaultdict
-    groups: dict[tuple[int, ...], list[tuple]] = defaultdict(list)
-    for entry in all_subjects:
-        km_degrees: tuple[int, ...] = entry[0].degrees
-        groups[km_degrees].append(entry)
-    # Sort each group by score descending (index 5 = km.score used as proxy;
-    # the solver objective value is the continuation quality).
-    for key in groups:
-        groups[key].sort(key=lambda x: x[5], reverse=True)
-    # Round-robin across groups ordered by best score in each group
-    group_keys: list[tuple[int, ...]] = sorted(
-        groups.keys(),
-        key=lambda k: groups[k][0][5],
-        reverse=True,
+    ranked: list[tuple] = sorted(
+        all_subjects, key=lambda x: x[5], reverse=True,
     )
+
+    def _dur_key(entry: tuple) -> tuple[Fraction, ...]:
+        km = entry[0]
+        return tuple(km.durations) + tuple(entry[3]) + tuple(entry[4])
+
+    def _deg_key(entry: tuple) -> tuple[int, ...]:
+        return tuple(entry[0].degrees) + tuple(entry[1]) + tuple(entry[2])
+
     selected: list[tuple] = []
-    group_indices: dict[tuple[int, ...], int] = {k: 0 for k in group_keys}
-    while len(selected) < top_n:
-        added_any: bool = False
-        for key in group_keys:
-            if len(selected) >= top_n:
-                break
-            idx: int = group_indices[key]
-            if idx < len(groups[key]):
-                selected.append(groups[key][idx])
-                group_indices[key] = idx + 1
-                added_any = True
-        if not added_any:
+    seen_km: set[tuple[int, ...]] = set()
+    seen_rhythm: set[tuple[Fraction, ...]] = set()
+    seen_deg: set[tuple[int, ...]] = set()
+
+    # Pass 1: both new km AND new rhythm
+    for entry in ranked:
+        if len(selected) >= top_n:
             break
+        dk: tuple[int, ...] = _deg_key(entry)
+        if dk in seen_deg:
+            continue
+        km_key: tuple[int, ...] = entry[0].degrees
+        rhy_key: tuple[Fraction, ...] = _dur_key(entry)
+        if km_key not in seen_km and rhy_key not in seen_rhythm:
+            selected.append(entry)
+            seen_km.add(km_key)
+            seen_rhythm.add(rhy_key)
+            seen_deg.add(dk)
+
+    # Pass 2: new rhythm only
+    for entry in ranked:
+        if len(selected) >= top_n:
+            break
+        dk = _deg_key(entry)
+        if dk in seen_deg:
+            continue
+        rhy_key = _dur_key(entry)
+        if rhy_key not in seen_rhythm:
+            selected.append(entry)
+            seen_km.add(entry[0].degrees)
+            seen_rhythm.add(rhy_key)
+            seen_deg.add(dk)
+
+    # Pass 3: new km only
+    for entry in ranked:
+        if len(selected) >= top_n:
+            break
+        dk = _deg_key(entry)
+        if dk in seen_deg:
+            continue
+        km_key = entry[0].degrees
+        if km_key not in seen_km:
+            selected.append(entry)
+            seen_km.add(km_key)
+            seen_rhythm.add(_dur_key(entry))
+            seen_deg.add(dk)
+
+    # Pass 4: fill with any remaining unique degree sequences
+    for entry in ranked:
+        if len(selected) >= top_n:
+            break
+        dk = _deg_key(entry)
+        if dk not in seen_deg:
+            selected.append(entry)
+            seen_deg.add(dk)
+
     return selected
 
 
@@ -777,6 +828,8 @@ def _solve_best_cs_safe(
         reverse=True,
     )
     cs_rhythms = cs_rhythms[:CS_RHYTHM_CANDIDATES_MAX]
+    # Reject CS rhythms ending shorter than a crotchet.
+    cs_rhythms = [r for r in cs_rhythms if r[-1] >= MIN_CLOSING_DURATION]
     _logger.debug(
         "CS rhythms: %d enumerated, %d after complementarity filter",
         total_enumerated,
