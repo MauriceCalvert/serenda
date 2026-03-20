@@ -321,106 +321,65 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             pos += dur
     pos += gap
 
-    # Section 9: 8 polyphonic 2-bar episode demos, chained from vertical pairs
+    # Section 9: 8 clean vertical cell pairs, no chaining
     if (pair.cell_tables is not None
             and hasattr(pair.cell_tables, 'vertical')
             and len(pair.cell_tables.vertical) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
-        target_dur: Fraction = bar * 2
-        min_offset: Fraction = Fraction(0)
-        # Collect vertical pairs with usable offset, ranked by clean count desc
-        scored_pairs: list[tuple[int, int, int, Fraction]] = []
+        # Rank pairs by clean count, pick offset at transposition 0
+        scored: list[tuple[int, int, int, Fraction]] = []
         for (ci, cj), elist in tables.vertical.items():
-            total_clean: int = sum(len(e.clean_offsets) for e in elist)
-            # Pick best offset >= min_offset at transposition 0
-            best_off: Fraction | None = None
-            for e in elist:
-                if e.transposition == 0:
-                    candidates: list[Fraction] = sorted(
-                        o for o in e.clean_offsets if o >= min_offset
-                    )
-                    if candidates:
-                        best_off = candidates[0]
-                        break
-            if best_off is None:
-                # Fall back: any transposition, any offset >= min_offset
-                for e in elist:
-                    candidates = sorted(
-                        o for o in e.clean_offsets if o >= min_offset
-                    )
-                    if candidates:
-                        best_off = candidates[0]
-                        break
-            if best_off is None:
-                continue
-            # Reject pairs with identical intervals (produces parallel motion)
             if tables.cells[ci].intervals == tables.cells[cj].intervals:
                 continue
-            scored_pairs.append((ci, cj, total_clean, best_off))
-        scored_pairs.sort(key=lambda x: x[2], reverse=True)
+            total_clean: int = sum(len(e.clean_offsets) for e in elist)
+            best_off: Fraction | None = None
+            for e in elist:
+                if e.transposition == 0 and e.clean_offsets:
+                    best_off = sorted(e.clean_offsets)[0]
+                    break
+            if best_off is None:
+                for e in elist:
+                    if e.clean_offsets:
+                        best_off = sorted(e.clean_offsets)[0]
+                        break
+            if best_off is None:
+                continue
+            scored.append((ci, cj, total_clean, best_off))
+        scored.sort(key=lambda x: x[2], reverse=True)
 
-        from src.subject_generator.harmony import combined_safe_intervals
-        safe_set: frozenset[int] = combined_safe_intervals(distances=brief.inversion_distances)
-
-        # Iterate all candidate pairs x offsets; render until 8 pass
-        used_pairs: set[tuple[int, int]] = set()
         rendered: int = 0
-        for ci, cj, _, _ in scored_pairs:
+        used_cells: set[int] = set()
+        for ci, cj, _, best_offset in scored:
             if rendered >= 8:
                 break
-            if (ci, cj) in used_pairs:
+            # Prefer variety: at least one cell not yet heard
+            if ci in used_cells and cj in used_cells:
                 continue
-            used_pairs.add((ci, cj))
-            # Collect all clean offsets for this pair (any transposition)
-            pair_key: tuple[int, int] = (min(ci, cj), max(ci, cj))
-            all_offsets: list[Fraction] = []
-            if pair_key in tables.vertical:
-                for entry in tables.vertical[pair_key]:
-                    all_offsets.extend(sorted(entry.clean_offsets))
-            # Deduplicate and sort
-            all_offsets = sorted(set(all_offsets))
-            if not all_offsets:
-                continue
-            v0_degs, v0_durs = _chain_to_fill(
-                tables=tables, start_idx=ci, target=target_dur,
+            cell_a: Cell = tables.cells[ci]
+            cell_b: Cell = tables.cells[cj]
+            a_open: int = _degree_to_opening_midi(
+                degree=cell_a.degrees[0], home_key=key,
+                octave=brief.opening_octave,
             )
-            v1_degs, v1_durs = _chain_to_fill(
-                tables=tables, start_idx=cj, target=target_dur,
-            )
-            # Try each offset until one passes consonance
-            best_offset: Fraction = all_offsets[0]
-            found_clean: bool = False
-            for off in all_offsets:
-                if _chained_consonance_ok(
-                    v0_degs=v0_degs, v0_durs=v0_durs,
-                    v1_degs=v1_degs, v1_durs=v1_durs,
-                    offset=off,
-                    safe_set=safe_set,
-                    metre=pair.metre,
-                ):
-                    best_offset = off
-                    found_clean = True
-                    break
-            if not found_clean:
-                continue
-            v0_open: int = _degree_to_opening_midi(
-                degree=v0_degs[0], home_key=key, octave=brief.opening_octave,
-            )
-            v1_open: int = _degree_to_opening_midi(
-                degree=v1_degs[0], home_key=key,
+            b_open: int = _degree_to_opening_midi(
+                degree=cell_b.degrees[0], home_key=key,
                 octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
             )
             e0: Fraction = _add_voice(
-                events=events, degrees=v0_degs, durations=v0_durs,
-                home_key=key, opening_midi=v0_open, start=pos,
+                events=events, degrees=list(cell_a.degrees),
+                durations=list(cell_a.durations),
+                home_key=key, opening_midi=a_open, start=pos,
                 channel=0, velocity=84, register=RIGHT_HAND_RANGE,
             )
             e1: Fraction = _add_voice(
-                events=events, degrees=v1_degs, durations=v1_durs,
-                home_key=key, opening_midi=v1_open, start=pos + best_offset,
+                events=events, degrees=list(cell_b.degrees),
+                durations=list(cell_b.durations),
+                home_key=key, opening_midi=b_open, start=pos + best_offset,
                 channel=1, velocity=72, register=LEFT_HAND_RANGE,
             )
             pos = max(e0, e1) + gap
+            used_cells.add(ci)
+            used_cells.add(cj)
             rendered += 1
 
     return events
@@ -566,121 +525,6 @@ def _build_tonal_answer_mutations(
         if delta != 0:
             mutations.append([i, delta])
     return mutations
-
-
-def _chained_consonance_ok(
-    v0_degs: list[int],
-    v0_durs: list[Fraction],
-    v1_degs: list[int],
-    v1_durs: list[Fraction],
-    offset: Fraction,
-    safe_set: frozenset[int],
-    metre: tuple[int, int],
-) -> bool:
-    """Check that chained two-voice result has no strong-beat dissonance."""
-    from src.subject_generator.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
-    from src.subject_generator.harmony import wrap_degree
-
-    v0_onsets: list[Fraction] = build_onset_list(durations=v0_durs)
-    v1_onsets_raw: list[Fraction] = build_onset_list(durations=v1_durs)
-    v1_onsets: list[Fraction] = [o + offset for o in v1_onsets_raw]
-
-    v0_end: Fraction = v0_onsets[-1] + v0_durs[-1] if v0_onsets else Fraction(0)
-    v1_end: Fraction = v1_onsets[-1] + v1_durs[-1] if v1_onsets else Fraction(0)
-    end: Fraction = min(v0_end, v1_end)
-    start: Fraction = max(Fraction(0), offset)
-
-    all_points: set[Fraction] = set()
-    for o in v0_onsets:
-        if start <= o < end:
-            all_points.add(o)
-    for o in v1_onsets:
-        if start <= o < end:
-            all_points.add(o)
-
-    for pt in sorted(all_points):
-        if not is_strong_beat_onset(onset=pt, metre=metre):
-            continue
-        deg0: int = degree_sounding_at(position=pt, onsets=v0_onsets, degrees=v0_degs)
-        deg1: int = degree_sounding_at(position=pt, onsets=v1_onsets, degrees=v1_degs)
-        interval: int = (deg0 - deg1) % 7
-        if interval not in safe_set:
-            return False
-    return True
-
-
-def _chain_to_fill(
-    tables: CellTables,
-    start_idx: int,
-    target: Fraction,
-) -> tuple[list[int], list[Fraction]]:
-    """Chain cells via horizontal table to fill target duration."""
-    min_tail: Fraction = Fraction(1, 4)
-    all_degs: list[int] = []
-    all_durs: list[Fraction] = []
-    remaining: Fraction = target
-    cur_idx: int = start_idx
-    used: set[int] = set()
-
-    while remaining > Fraction(0):
-        cell: Cell = tables.cells[cur_idx]
-        cell_dur: Fraction = sum(cell.durations)
-        if cell_dur <= remaining:
-            all_degs.extend(cell.degrees)
-            all_durs.extend(cell.durations)
-            remaining -= cell_dur
-            used.add(cur_idx)
-        else:
-            # Cell is longer than remaining gap.
-            # Take whole notes that fit; give the last note the remainder.
-            partial_degs: list[int] = []
-            partial_durs: list[Fraction] = []
-            left: Fraction = remaining
-            for ni, (d, dur) in enumerate(zip(cell.degrees, cell.durations)):
-                if left <= Fraction(0):
-                    break
-                if dur <= left:
-                    partial_degs.append(d)
-                    partial_durs.append(dur)
-                    left -= dur
-                elif left >= min_tail:
-                    # Enough room for a proper note
-                    partial_degs.append(d)
-                    partial_durs.append(left)
-                    left = Fraction(0)
-                else:
-                    # Too little room — extend previous note instead
-                    if partial_durs:
-                        partial_durs[-1] += left
-                    left = Fraction(0)
-            all_degs.extend(partial_degs)
-            all_durs.extend(partial_durs)
-            remaining = Fraction(0)
-            break
-
-        if remaining <= Fraction(0):
-            break
-
-        # If remaining is less than min_tail, extend last note
-        if remaining < min_tail:
-            if all_durs:
-                all_durs[-1] += remaining
-            remaining = Fraction(0)
-            break
-
-        # Find best horizontal successor not yet used
-        best_idx: int = cur_idx
-        best_smooth: float = -1.0
-        for (fi, ti), smooth in tables.horizontal.items():
-            if fi == cur_idx and ti not in used and smooth > best_smooth:
-                best_smooth = smooth
-                best_idx = ti
-        if best_idx == cur_idx:
-            # No new successor; reuse current cell
-            pass
-        cur_idx = best_idx
-
-    return all_degs, all_durs
 
 
 def write_stats(
