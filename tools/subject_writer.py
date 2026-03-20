@@ -327,26 +327,57 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             and len(pair.cell_tables.vertical) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
         target_dur: Fraction = bar * 2
-        # Collect distinct vertical pairs ranked by clean count
-        ranked_pairs: list[tuple[int, int, Fraction]] = []
+        min_offset: Fraction = Fraction(1, 4)
+        # Collect vertical pairs with usable offset, ranked by clean count desc
+        scored_pairs: list[tuple[int, int, int, Fraction]] = []
         for (ci, cj), elist in tables.vertical.items():
-            total: int = sum(len(e.clean_offsets) for e in elist)
-            best_off: Fraction = Fraction(1, 4)
+            total_clean: int = sum(len(e.clean_offsets) for e in elist)
+            # Pick best offset >= min_offset at transposition 0
+            best_off: Fraction | None = None
             for e in elist:
-                if e.transposition == 0 and e.clean_offsets:
-                    best_off = min(e.clean_offsets)
-                    break
-            ranked_pairs.append((ci, cj, best_off))
-        ranked_pairs.sort(key=lambda x: x[2])
-        seen_cells: set[int] = set()
+                if e.transposition == 0:
+                    candidates: list[Fraction] = sorted(
+                        o for o in e.clean_offsets if o >= min_offset
+                    )
+                    if candidates:
+                        best_off = candidates[0]
+                        break
+            if best_off is None:
+                # Fall back: any transposition, any offset >= min_offset
+                for e in elist:
+                    candidates = sorted(
+                        o for o in e.clean_offsets if o >= min_offset
+                    )
+                    if candidates:
+                        best_off = candidates[0]
+                        break
+            if best_off is None:
+                continue
+            scored_pairs.append((ci, cj, total_clean, best_off))
+        scored_pairs.sort(key=lambda x: x[2], reverse=True)
+
+        # Select 8 demos with maximum cell diversity (both voices must be new)
+        used_as_soprano: set[int] = set()
+        used_as_bass: set[int] = set()
         demos: list[tuple[int, int, Fraction]] = []
-        for ci, cj, off in ranked_pairs:
-            if ci not in seen_cells or cj not in seen_cells:
+        for ci, cj, _, off in scored_pairs:
+            if ci not in used_as_soprano and cj not in used_as_bass:
                 demos.append((ci, cj, off))
-                seen_cells.add(ci)
-                seen_cells.add(cj)
+                used_as_soprano.add(ci)
+                used_as_bass.add(cj)
             if len(demos) >= 8:
                 break
+        # If we didn't get 8, relax: allow reuse in one voice
+        if len(demos) < 8:
+            for ci, cj, _, off in scored_pairs:
+                if (ci, cj, off) in demos:
+                    continue
+                if ci not in used_as_soprano or cj not in used_as_bass:
+                    demos.append((ci, cj, off))
+                    used_as_soprano.add(ci)
+                    used_as_bass.add(cj)
+                if len(demos) >= 8:
+                    break
 
         for ci, cj, best_offset in demos:
             # Chain voice 0 from cell ci to fill 2 bars
