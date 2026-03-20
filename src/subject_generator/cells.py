@@ -24,6 +24,8 @@ from src.subject_generator.transform import apply_transform
 _logger: logging.Logger = logging.getLogger(__name__)
 
 CELL_MIN_DURATION: Fraction = Fraction(3, 4)
+CELL_MIN_LAST_NOTE: Fraction = Fraction(1, 8)
+COMPLEMENTARITY_MIN_FRACTION: float = 0.5
 BOUNDARY_SMOOTHNESS_MIN: float = 0.5
 EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion", "pitch_reversal")
 
@@ -662,7 +664,7 @@ def _is_cell_clean_at(
                 return False
         prev_interval = interval
 
-    if total_attacks > 0 and non_coincident < total_attacks * 3 // 10:
+    if total_attacks > 0 and non_coincident / total_attacks < COMPLEMENTARITY_MIN_FRACTION:
         return False
 
     return True
@@ -704,6 +706,9 @@ def _extract_cells_from_source(
         for end in range(start + 1, n + 1):
             cumulative += durations[end - 1]
             if cumulative < CELL_MIN_DURATION:
+                continue
+            # Cell must not end on a note shorter than a quaver
+            if durations[end - 1] < CELL_MIN_LAST_NOTE:
                 continue
             sub_deg: tuple[int, ...] = tuple(degrees[start:end])
             sub_dur: tuple[Fraction, ...] = tuple(durations[start:end])

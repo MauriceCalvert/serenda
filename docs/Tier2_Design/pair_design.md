@@ -768,6 +768,18 @@ offset when the cells pass consonance and complementarity checks.
 The planner should prefer offsets that the vertical table reports as
 clean, not apply an arbitrary minimum.
 
+**EP-005: No semiquaver endings.** A cell must not end on a note
+shorter than a quaver (1/8). The subject may have semiquaver runs
+mid-phrase, but extracting a cell that stops after a semiquaver cuts
+mid-gesture — the listener hears a pickup that never arrives. The
+last note of a cell is its point of arrival; it needs rhythmic weight.
+
+**EP-006: 50% complementarity threshold.** The vertical compatibility
+check requires at least 50% of combined attacks to be non-coincident.
+The previous 30% threshold permitted near-lockstep rhythm that sounds
+like first-species counterpoint. 50% ensures audible independence
+between voices in every episode.
+
 **EP-004: Rhythmic complementarity survives chaining.** The vertical
 table checks complementarity for individual cell pairs. When cells
 are chained, the planner must re-verify that the combined voice
