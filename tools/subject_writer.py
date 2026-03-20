@@ -321,31 +321,60 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             pos += dur
     pos += gap
 
-    # Section 9: Play up to 8 different episode cells solo
+    # Section 9: 8 polyphonic 2-bar episode demos, chained from vertical pairs
     if (pair.cell_tables is not None
-            and hasattr(pair.cell_tables, 'cells')
-            and len(pair.cell_tables.cells) > 0):
+            and hasattr(pair.cell_tables, 'vertical')
+            and len(pair.cell_tables.vertical) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
-        demo_count: int = min(8, len(tables.cells))
-        for ci in range(demo_count):
-            demo_cell: Cell = tables.cells[ci]
-            c_open: int = _degree_to_opening_midi(
-                degree=demo_cell.degrees[0],
-                home_key=key,
-                octave=brief.opening_octave,
+        target_dur: Fraction = bar * 2
+        # Collect distinct vertical pairs ranked by clean count
+        ranked_pairs: list[tuple[int, int, Fraction]] = []
+        for (ci, cj), elist in tables.vertical.items():
+            total: int = sum(len(e.clean_offsets) for e in elist)
+            best_off: Fraction = Fraction(1, 4)
+            for e in elist:
+                if e.transposition == 0 and e.clean_offsets:
+                    best_off = min(e.clean_offsets)
+                    break
+            ranked_pairs.append((ci, cj, best_off))
+        ranked_pairs.sort(key=lambda x: x[2])
+        seen_cells: set[int] = set()
+        demos: list[tuple[int, int, Fraction]] = []
+        for ci, cj, off in ranked_pairs:
+            if ci not in seen_cells or cj not in seen_cells:
+                demos.append((ci, cj, off))
+                seen_cells.add(ci)
+                seen_cells.add(cj)
+            if len(demos) >= 8:
+                break
+
+        for ci, cj, best_offset in demos:
+            # Chain voice 0 from cell ci to fill 2 bars
+            v0_degs, v0_durs = _chain_to_fill(
+                tables=tables, start_idx=ci, target=target_dur,
             )
-            pos = _add_voice(
-                events=events,
-                degrees=list(demo_cell.degrees),
-                durations=list(demo_cell.durations),
-                home_key=key,
-                opening_midi=c_open,
-                start=pos,
-                channel=0,
-                velocity=84,
-                register=RIGHT_HAND_RANGE,
+            # Chain voice 1 from cell cj to fill 2 bars
+            v1_degs, v1_durs = _chain_to_fill(
+                tables=tables, start_idx=cj, target=target_dur,
             )
-            pos += gap
+            v0_open: int = _degree_to_opening_midi(
+                degree=v0_degs[0], home_key=key, octave=brief.opening_octave,
+            )
+            v1_open: int = _degree_to_opening_midi(
+                degree=v1_degs[0], home_key=key,
+                octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
+            )
+            e0: Fraction = _add_voice(
+                events=events, degrees=v0_degs, durations=v0_durs,
+                home_key=key, opening_midi=v0_open, start=pos,
+                channel=0, velocity=84, register=RIGHT_HAND_RANGE,
+            )
+            e1: Fraction = _add_voice(
+                events=events, degrees=v1_degs, durations=v1_durs,
+                home_key=key, opening_midi=v1_open, start=pos + best_offset,
+                channel=1, velocity=72, register=LEFT_HAND_RANGE,
+            )
+            pos = max(e0, e1) + gap
 
     return events
 
@@ -492,19 +521,59 @@ def _build_tonal_answer_mutations(
     return mutations
 
 
-def _best_chain_successor(
+def _chain_to_fill(
     tables: CellTables,
-    from_idx: int,
-    t_shift: int,
-) -> Cell:
-    """Find the best horizontal successor for a cell, falling back to the cell itself."""
-    best_idx: int = from_idx
-    best_smooth: float = -1.0
-    for (fi, ti), smooth in tables.horizontal.items():
-        if fi == from_idx and smooth > best_smooth:
-            best_smooth = smooth
-            best_idx = ti
-    return tables.cells[best_idx]
+    start_idx: int,
+    target: Fraction,
+) -> tuple[list[int], list[Fraction]]:
+    """Chain cells via horizontal table to fill target duration."""
+    all_degs: list[int] = []
+    all_durs: list[Fraction] = []
+    remaining: Fraction = target
+    cur_idx: int = start_idx
+    used: set[int] = set()
+
+    while remaining > Fraction(0):
+        cell: Cell = tables.cells[cur_idx]
+        cell_dur: Fraction = sum(cell.durations)
+        if cell_dur <= remaining:
+            all_degs.extend(cell.degrees)
+            all_durs.extend(cell.durations)
+            remaining -= cell_dur
+            used.add(cur_idx)
+        else:
+            # Truncate cell to fit remaining duration
+            partial_degs: list[int] = []
+            partial_durs: list[Fraction] = []
+            left: Fraction = remaining
+            for d, dur in zip(cell.degrees, cell.durations):
+                if left <= Fraction(0):
+                    break
+                use: Fraction = min(dur, left)
+                partial_degs.append(d)
+                partial_durs.append(use)
+                left -= use
+            all_degs.extend(partial_degs)
+            all_durs.extend(partial_durs)
+            remaining = Fraction(0)
+            break
+
+        if remaining <= Fraction(0):
+            break
+
+        # Find best horizontal successor not yet used
+        best_idx: int = cur_idx
+        best_smooth: float = -1.0
+        for (fi, ti), smooth in tables.horizontal.items():
+            if fi == cur_idx and ti not in used and smooth > best_smooth:
+                best_smooth = smooth
+                best_idx = ti
+        if best_idx == cur_idx:
+            # No new successor; reuse current cell
+            pass
+        cur_idx = best_idx
+
+    return all_degs, all_durs
 
 
 def write_yaml(
