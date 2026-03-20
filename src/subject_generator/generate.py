@@ -9,9 +9,9 @@ from src.domain import CellCompatibilityTable, GeneratedSubjectPair, ResolvedBri
 from src.subject_generator.codetta import generate_codetta
 from src.subject_generator.cells import (
     CellCatalogue,
+    assemble_episode_blocks,
     build_cell_catalogue,
     build_compatibility_table,
-    vet_cells,
 )
 from src.subject_generator.constants import (
     ASCENDING_BONUS,
@@ -517,30 +517,31 @@ def _generate_single_seed(
             answer_durations=answer_durations,
             zone_boundaries=zone_bounds,
         )
-        # Vet cells and build compatibility table
-        vetted: list = vet_cells(
-            catalogue=catalogue,
-            inversion_distances=brief.inversion_distances,
-            metre=brief.metre,
+        # Assemble episode blocks and build compatibility table
+        from src.domain import EpisodeBlock
+        ep_blocks: list[EpisodeBlock] = assemble_episode_blocks(
+            cells=list(catalogue.cells),
+            bar_length=bl,
         )
         compat_table: CellCompatibilityTable = build_compatibility_table(
-            vetted_cells=vetted,
+            blocks=ep_blocks,
             inversion_distances=brief.inversion_distances,
             metre=brief.metre,
             bar_length=bl,
         )
         _logger.info(
-            "  Vetted cells: %d, episode-fit: %d, best pair: %s (clean=%d)",
-            len(vetted),
-            len(compat_table.episode_fit_cells),
+            "  Cells: %d, blocks: %d, episode-fit: %d, best pair: %s (clean=%d)",
+            len(catalogue.cells),
+            len(ep_blocks),
+            len(compat_table.episode_fit_blocks),
             compat_table.best_pair,
             compat_table.best_pair_clean_count,
         )
-        # Rejection: at least 2 episode-fit cells
-        if len(compat_table.episode_fit_cells) < 2:
+        # Rejection: at least 2 episode-fit blocks
+        if len(compat_table.episode_fit_blocks) < 2:
             _logger.warning(
-                "  REJECTED: episode_fit_cells=%d < 2 for subject %s",
-                len(compat_table.episode_fit_cells),
+                "  REJECTED: episode_fit_blocks=%d < 2 for subject %s",
+                len(compat_table.episode_fit_blocks),
                 subject_degrees,
             )
             continue
@@ -556,7 +557,7 @@ def _generate_single_seed(
                     break
             if not has_step_seq:
                 _logger.warning(
-                    "  REJECTED: no step-sequence pair for invention, subject %s",
+                    "  REJECTED: no step-sequence block pair for invention, subject %s",
                     subject_degrees,
                 )
                 continue

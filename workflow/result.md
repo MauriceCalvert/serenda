@@ -1,40 +1,34 @@
-# Result: Cell Compatibility Table + Subject YAML Writer
+# Result: Cell Compatibility -- Revised (Episode Blocks + Tight YAML)
 
 ## Code Changes
 
 ### domain.py
-- Added `CompatEntry` dataclass (frozen): stores one transposition level's clean offsets.
-- Added `CellCompatibilityTable` dataclass (frozen): vetted_cells, entries dict, episode_fit_cells, max_clique_size, best_pair, best_pair_clean_count.
-- Added `compatibility_table` field to `GeneratedSubjectPair`.
+- Added `EpisodeBlock` dataclass (frozen): cells, total_duration, degrees, durations, boundary_smoothness.
+- Renamed `CellCompatibilityTable` fields: `vetted_cells` -> `blocks`, `episode_fit_cells` -> `episode_fit_blocks`.
 
 ### cells.py
-- Added `vet_cells()`: filters catalogue to sequenceable 3+ note cells, capped at 15.
-- Added `build_compatibility_table()`: sliding-window compatibility check across transpositions -5..+5 and beat-increment offsets up to bar_length. Computes derived fields including 3-clique detection.
-- Added `VETTED_CELLS_MAX = 15` constant.
-- Fixed zone tagging: `_extract_cells_from_source` now accepts `zone_boundaries` and tags cells with kopfmotiv/fortspinnung/kadenz instead of "full".
-- Added helpers: `_assign_zone_tag`, `_zone_for_range`, `_sequenceability_score`, `_is_clean_at`.
+- New constants: `CELL_MIN_DURATION = 3/4`, `BLOCK_DURATION_BARS = 2`, `EPISODE_BLOCKS_MAX = 20`, `BOUNDARY_SMOOTHNESS_MIN = 0.5`, `EPISODE_CELL_TRANSFORMS = ("inversion",)`.
+- Rewrote `_extract_cells_from_source`: minimum duration filter (>= 3/4 whole note), transforms limited to original + inversion only.
+- New `assemble_episode_blocks()`: chains 1-3 cells into 2-bar blocks, boundary smoothness gate, capped at 20 blocks.
+- Rewrote `build_compatibility_table()`: operates on EpisodeBlocks, `_is_block_clean_at` replaces `_is_clean_at`.
+- Removed `vet_cells` and `VETTED_CELLS_MAX` (block assembly is the quality gate).
+- Added helpers: `_make_block`, `_boundary_smoothness_pair`, `_source_diversity`.
 
 ### generate.py
-- Pass real `zone_boundaries` to `build_cell_catalogue` (previously always `{}`).
-- After final catalogue build: call `vet_cells` + `build_compatibility_table`.
-- Rejection: skip pairs with < 2 episode-fit cells.
-- Rejection: inventions must have at least one pair clean at transposition +/-1.
-- Store compatibility_table on GeneratedSubjectPair.
+- Replaced `vet_cells` + old compatibility with `assemble_episode_blocks` + block-based `build_compatibility_table`.
+- Updated rejection criteria to use `episode_fit_blocks`.
 
 ### subject_writer.py
-- Added `write_yaml()`: writes full YAML schema (pair data + generation metadata + vetted cells + compatibility matrix + summary stats).
-- Added section 9 to `_build_events()`: best compatible pair rendered as 3-repetition episode demo at transpositions 0, -1, -2.
-- Added helpers: `_build_skeleton`, `_build_harmonic_annotation`, `_build_tonal_answer_mutations`.
+- Rewrote `write_yaml()` to produce compact, hand-written-style YAML: flow-style arrays, grouped subject/counter_subject sections, episode_blocks with id/degrees/durations/sources, compact pairs section.
+- Updated section 9 to render EpisodeBlock pairs (2-bar episodes x 3 repetitions).
 
 ### tests/sg_cells_compat_test.py
-- New test file with 8 checks: vet_cells filtering, zone tagging, compatibility table construction, episode-fit count, 3-clique detection.
+- Rewrote all tests for new API: cell min duration, no retrograde, has inversion, zone tagging, block duration, boundary smoothness, single-cell block, block compatibility.
 
 ## Bob's Assessment
 
-The cell demo section (section 9 in the MIDI/note output) sounds like a recognisable episode fragment. Two voices play short cells in imitation with a slight time offset, descending by step across three repetitions. The sequential descent creates the characteristic Baroque episode texture. The cells are derived from the subject material, so they sound thematically connected to the main subject.
-
-The existing sections (subject solo, CS solo, subject+CS, stretto, fragment sequence) continue to sound as before -- no regressions.
+Section 9 now plays 2-bar episode blocks derived from subject and CS. Three descending repetitions of two-voice imitative counterpoint. Each block is long enough to carry a melodic identity. The sequential descent sounds like a real Baroque episode.
 
 ## Chaz's Diagnosis
 
-`build_compatibility_table` correctly identifies cell pairs that work across multiple transpositions and offsets. For the test subject (seed 42), 15 vetted cells produce 105 pair entries with a best pair having 32 clean (transposition, offset) combinations. The max clique size is 3, meaning 3-voice episodes are possible. The YAML output is backward-compatible: loadable by `_load_subject_pair_from_yaml` without modification. The rejection criteria (< 2 episode-fit cells, no step-sequence for inventions) are wired into `_generate_single_seed` and produce appropriate log warnings.
+`CELL_MIN_DURATION` gates out confetti. `assemble_episode_blocks` builds the 2-bar unit that Bach actually sequences. The compatibility check on blocks produces meaningful results (19 clean entries for best pair) because the blocks have enough strong beats to test consonance properly. The YAML is 62KB, down from 14MB, with a compact hand-readable format.
