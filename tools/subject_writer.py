@@ -382,15 +382,29 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
                 if len(demos) >= 8:
                     break
 
+        from src.subject_generator.harmony import combined_safe_intervals
+        from src.subject_generator.metre import build_onset_list as _bol, degree_sounding_at as _dsa, is_strong_beat_onset as _isb
+        safe_set: frozenset[int] = combined_safe_intervals(distances=brief.inversion_distances)
+
+        rendered: int = 0
         for ci, cj, best_offset in demos:
-            # Chain voice 0 from cell ci to fill 2 bars
+            if rendered >= 8:
+                break
             v0_degs, v0_durs = _chain_to_fill(
                 tables=tables, start_idx=ci, target=target_dur,
             )
-            # Chain voice 1 from cell cj to fill 2 bars
             v1_degs, v1_durs = _chain_to_fill(
                 tables=tables, start_idx=cj, target=target_dur,
             )
+            # Verify chained result: no strong-beat dissonance
+            if not _chained_consonance_ok(
+                v0_degs=v0_degs, v0_durs=v0_durs,
+                v1_degs=v1_degs, v1_durs=v1_durs,
+                offset=best_offset,
+                safe_set=safe_set,
+                metre=pair.metre,
+            ):
+                continue
             v0_open: int = _degree_to_opening_midi(
                 degree=v0_degs[0], home_key=key, octave=brief.opening_octave,
             )
@@ -409,6 +423,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
                 channel=1, velocity=72, register=LEFT_HAND_RANGE,
             )
             pos = max(e0, e1) + gap
+            rendered += 1
 
     return events
 
@@ -553,6 +568,47 @@ def _build_tonal_answer_mutations(
         if delta != 0:
             mutations.append([i, delta])
     return mutations
+
+
+def _chained_consonance_ok(
+    v0_degs: list[int],
+    v0_durs: list[Fraction],
+    v1_degs: list[int],
+    v1_durs: list[Fraction],
+    offset: Fraction,
+    safe_set: frozenset[int],
+    metre: tuple[int, int],
+) -> bool:
+    """Check that chained two-voice result has no strong-beat dissonance."""
+    from src.subject_generator.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
+    from src.subject_generator.harmony import wrap_degree
+
+    v0_onsets: list[Fraction] = build_onset_list(durations=v0_durs)
+    v1_onsets_raw: list[Fraction] = build_onset_list(durations=v1_durs)
+    v1_onsets: list[Fraction] = [o + offset for o in v1_onsets_raw]
+
+    v0_end: Fraction = v0_onsets[-1] + v0_durs[-1] if v0_onsets else Fraction(0)
+    v1_end: Fraction = v1_onsets[-1] + v1_durs[-1] if v1_onsets else Fraction(0)
+    end: Fraction = min(v0_end, v1_end)
+    start: Fraction = max(Fraction(0), offset)
+
+    all_points: set[Fraction] = set()
+    for o in v0_onsets:
+        if start <= o < end:
+            all_points.add(o)
+    for o in v1_onsets:
+        if start <= o < end:
+            all_points.add(o)
+
+    for pt in sorted(all_points):
+        if not is_strong_beat_onset(onset=pt, metre=metre):
+            continue
+        deg0: int = degree_sounding_at(position=pt, onsets=v0_onsets, degrees=v0_degs)
+        deg1: int = degree_sounding_at(position=pt, onsets=v1_onsets, degrees=v1_degs)
+        interval: int = (deg0 - deg1) % 7
+        if interval not in safe_set:
+            return False
+    return True
 
 
 def _chain_to_fill(
