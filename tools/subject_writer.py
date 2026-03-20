@@ -357,7 +357,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         rendered: int = 0
         used_cells: set[int] = set()
         for ci, cj, _, best_offset in scored:
-            if rendered >= 8:
+            if rendered >= 20:
                 break
             # Prefer variety: at least one cell not yet heard
             if ci in used_cells and cj in used_cells:
