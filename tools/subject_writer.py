@@ -321,65 +321,31 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             pos += dur
     pos += gap
 
-    # Section 9: Runtime-chained 2-voice episode demo (3 iterations, descending)
+    # Section 9: Play up to 8 different episode cells solo
     if (pair.cell_tables is not None
-            and hasattr(pair.cell_tables, 'best_pair_clean_count')
-            and pair.cell_tables.best_pair_clean_count > 0):
+            and hasattr(pair.cell_tables, 'cells')
+            and len(pair.cell_tables.cells) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
-        bp: tuple[int, int] = tables.best_pair
-        if len(tables.cells) > max(bp[0], bp[1]):
-            cell_a: Cell = tables.cells[bp[0]]
-            cell_b: Cell = tables.cells[bp[1]]
-
-            # Find best clean offset at transposition 0 (or first available)
-            best_offset: Fraction = Fraction(1, 4)
-            pair_key: tuple[int, int] = (min(bp), max(bp))
-            if pair_key in tables.vertical:
-                for entry in tables.vertical[pair_key]:
-                    if entry.transposition == 0 and entry.clean_offsets:
-                        best_offset = min(entry.clean_offsets)
-                        break
-                else:
-                    first_entry = tables.vertical[pair_key][0]
-                    if first_entry.clean_offsets:
-                        best_offset = min(first_entry.clean_offsets)
-
-            # Voice 0: cell_a, then chain successors via horizontal table
-            # Voice 1: cell_b at offset, then chain successors
-            for rep, t_shift in enumerate((0, -1, -2)):
-                # Pick cell for voice 0 (chain from cell_a)
-                v0_cell: Cell = cell_a if rep == 0 else _best_chain_successor(
-                    tables=tables, from_idx=bp[0], t_shift=rep,
-                )
-                v1_cell: Cell = cell_b if rep == 0 else _best_chain_successor(
-                    tables=tables, from_idx=bp[1], t_shift=rep,
-                )
-                v0_deg: list[int] = [d + t_shift for d in v0_cell.degrees]
-                v1_deg: list[int] = [d + t_shift for d in v1_cell.degrees]
-                v0_open: int = _degree_to_opening_midi(
-                    degree=v0_deg[0], home_key=key, octave=brief.opening_octave,
-                )
-                v1_open: int = _degree_to_opening_midi(
-                    degree=v1_deg[0], home_key=key,
-                    octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
-                )
-                _add_voice(
-                    events=events, degrees=v0_deg, durations=list(v0_cell.durations),
-                    home_key=key, opening_midi=v0_open, start=pos,
-                    channel=0, velocity=84, register=RIGHT_HAND_RANGE,
-                )
-                _add_voice(
-                    events=events, degrees=v1_deg, durations=list(v1_cell.durations),
-                    home_key=key, opening_midi=v1_open, start=pos + best_offset,
-                    channel=1, velocity=72, register=LEFT_HAND_RANGE,
-                )
-                cell_dur: Fraction = max(
-                    sum(v0_cell.durations),
-                    sum(v1_cell.durations) + best_offset,
-                )
-                pos += cell_dur
-                if rep < 2:
-                    pos += gap
+        demo_count: int = min(8, len(tables.cells))
+        for ci in range(demo_count):
+            demo_cell: Cell = tables.cells[ci]
+            c_open: int = _degree_to_opening_midi(
+                degree=demo_cell.degrees[0],
+                home_key=key,
+                octave=brief.opening_octave,
+            )
+            pos = _add_voice(
+                events=events,
+                degrees=list(demo_cell.degrees),
+                durations=list(demo_cell.durations),
+                home_key=key,
+                opening_midi=c_open,
+                start=pos,
+                channel=0,
+                velocity=84,
+                register=RIGHT_HAND_RANGE,
+            )
+            pos += gap
 
     return events
 
