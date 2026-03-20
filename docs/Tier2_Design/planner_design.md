@@ -175,12 +175,26 @@ skeleton builder:
 
 ### Peroration
 
-One entry (stretto or statement, depending on piece length and climax
-position) followed by the closing cadence. Peroration begins no later
-than four bars before the final cadence. Key: home key.
+The closing section of the piece — a first-class formal section with
+its own internal structure, not a cadence stamp. Owned entirely by
+the closing generator (see `formal_section_generators.md`).
 
-The final section before the closing cadence is always an entry (not an
-episode). This is enforced in the skeleton, not checked after the fact.
+The peroration contains up to five layers, genre-dependent:
+1. Tonic return (subject entry in home key)
+2. Intensification (stretto, pedal point, harmonic acceleration)
+3. Liquidation (motivic simplification, stepwise convergence)
+4. Formula (the cadential V-I pattern from templates.yaml)
+5. Coda (optional: plagal extension, held chord, flourish)
+
+Proportions vary by genre: 10-15% for chorale, 15-25% for invention,
+20-30% for fugue/fantasia. These are declared in genre YAML as
+`peroratio.proportion: [min, max]`.
+
+The middle generator hands its exit state to the closing generator
+at the peroratio boundary. The skeleton builder assigns all peroratio
+slots to the peroratio region (G7: final pre-cadence section is an
+entry). Peroration begins at the first slot with
+`rhetorical_function == "peroratio"`. Key: home key throughout.
 
 ---
 
@@ -305,6 +319,345 @@ affected slot alone. The build loop must support this.
 
 ---
 
+## Three-Level Planning Architecture
+
+The planning system operates at three levels. Each level constrains the
+one below it. Decisions flow top-down; failures propagate bottom-up.
+
+### Level 3 — Dispositio (global arc)
+
+The rhetorical plan for the entire piece. Determines the number and
+character of formal regions, the tension arc across all regions, the
+climax placement, and the key journey. This is the `PieceSkeleton` plus
+the `DramaturgicArc`. Already designed (see above and arc_planner.md).
+
+### Level 2 — Region plan (motivic palette)
+
+Groups consecutive skeleton slots into **formal regions** that share a
+motivic palette. Each region draws a subset of cells from the validated
+cell catalogue and maintains continuity with adjacent regions. This is
+the layer that governs which material is heard where — the "snippets
+stay, others are replaced" pattern audible in Bach's extended works.
+Not yet built; specified below.
+
+### Level 1 — Cell operations (surface)
+
+The individual transformations applied to cells within a section:
+fragmentation, sequence, stretto, inversion, voice exchange. These are
+the elaboratio — the note-level realisation. Already designed (cells.py,
+episode_renderer.md, pair_design.md §9, §12).
+
+Level 2 is the missing layer. The skeleton declares structure; the cells
+provide material; but nothing currently decides which material is active
+in which part of the piece. The region plan fills this gap.
+
+---
+
+## Formal Regions
+
+### What a region is
+
+A formal region is a group of consecutive sections (entries, episodes,
+cadences) that share a motivic working set and serve a common rhetorical
+function. A region is not a section — it spans multiple sections. A
+22-bar invention might have 4 regions; a 48-bar fugue might have 6-8.
+
+Regions are the compositional unit between "the whole piece" and "one
+episode." They are what gives a piece its sense of paragraphs — the
+listener hears the material shift when a new region begins, even though
+individual cells may persist across the boundary.
+
+### Region properties
+
+Each `FormalRegion` carries:
+
+- **region_index**: position in the sequence (0-based).
+- **start_bar, end_bar**: the bar range this region spans.
+- **active_cells**: list of cell indices from the vetted catalogue
+  (typically 2-3 cells). These are the cells available for episodes
+  and development entries within this region.
+- **primary_cell**: the cell that carries the melodic lead in episodes.
+  This is the cell the listener associates with the region's character.
+- **continuity_cell**: a cell retained from the previous region to
+  ensure audible connection. None for the first region. Must be a
+  member of active_cells.
+- **density_target**: derived from the regional peak tension (see
+  §Multi-Dimensional Arc below).
+- **register_band**: derived from the arc's register targets — the
+  pitch range this region operates within.
+- **peak_tension**: the maximum tension this region is allowed to
+  reach. Set by the global envelope. Each region's internal arc
+  scales to this value.
+- **rhetorical_function**: the region's role in the dispositio (see
+  §Dispositio Mapping below). Values: "exordium", "narratio",
+  "propositio", "confutatio", "confirmatio", "peroratio".
+
+### The continuity rule
+
+At every region boundary, at least one cell must persist from the
+previous region's active set into the new region's active set. This
+is the continuity_cell. It ensures that the listener hears a thread
+connecting adjacent regions even as the primary material shifts.
+
+The continuity cell typically moves from primary to secondary role:
+if cell A was primary in region 1 and cell B becomes primary in
+region 2, cell A should appear at least once in region 2 (as the
+accompanying voice or tail figure in the first episode) before
+dropping out of the active set in region 3.
+
+A region boundary where the entire cell set changes with no overlap
+is a rhetorical rupture — appropriate only at the climax or after a
+structural cadence that marks a major formal division.
+
+### Region assignment to slots
+
+Each `SectionSlot` in the `PieceSkeleton` receives a `region_index`
+linking it to its parent `FormalRegion`. The skeleton builder creates
+regions first, then populates slots within each region. The episode
+planner receives the region's active cell set and queries the
+`CellCompatibilityTable` (pair_design.md §12) for valid combinations
+at the section's required transposition level.
+
+### How regions are derived
+
+The skeleton builder partitions the slot sequence into regions using:
+
+1. **Key area boundaries.** A new key area (from the key journey)
+   typically starts a new region. Not always — two adjacent key areas
+   may share a region if the transition is brief.
+
+2. **Cadence boundaries.** A structural cadence (PAC, not HC) marks a
+   natural region boundary. The cadence belongs to the ending region;
+   the next entry starts a new region.
+
+3. **Tension contour.** A significant change in tension level (e.g.
+   from the post-climax relaxation to the peroration rebuild) starts
+   a new region even without a key change.
+
+4. **Minimum region size.** A region must span at least 3 bars (2 for
+   short pieces). Smaller groups are merged into the adjacent region.
+
+The number of regions is an output of this partitioning, not an input.
+
+### New data types
+
+```
+FormalRegion:
+    region_index:        int
+    start_bar:           int
+    end_bar:             int
+    active_cells:        list[int]       # indices into vetted cell list
+    primary_cell:        int             # index into vetted cell list
+    continuity_cell:     int | None      # None for first region
+    peak_tension:        float           # 0.0-1.0, set by global envelope
+    density_target:      float           # derived from peak_tension via transfer fn
+    register_band:       tuple[int, int] # MIDI pitch range
+    rhetorical_function: str             # dispositio label
+    shape_function:      str             # regional arc shape, from dispositio template
+```
+
+`PieceSkeleton` gains: `regions: list[FormalRegion]`.
+`SectionSlot` gains: `region_index: int`.
+
+---
+
+## Nested Tension Arcs
+
+### The problem with the current model
+
+The current `arc_planner` produces a single piecewise-linear tension
+curve: rise from 0.1 to 1.0, fall to 0.3, fall to 0.05. This is wrong.
+A real piece does not have one hill of tension. It has a series of waves
+— each region builds tension and releases it, and the successive peaks
+form a larger shape that builds toward the climax.
+
+BWV 582 demonstrates this clearly: variations 1-12 build through several
+sub-arcs to a climax, variations 13-15 form a quiet intermezzo (a
+deliberate trough), then variations 16-20 rebuild to the final peak
+before the fugue. Within the first 12, there are smaller groupings
+(Alain's 7×3 model) each with their own internal rise and fall.
+
+### The nested model
+
+Tension at any bar is determined by two independent factors:
+
+**Global envelope.** A monotonic-to-climax shape that sets the peak
+tension each region is allowed to reach. Regions before the climax
+have progressively higher peaks. Regions after the climax have
+progressively lower peaks. The envelope is not a bar-by-bar curve —
+it assigns one value per region.
+
+**Regional phase.** Each region has its own internal build-release
+cycle. The region starts at low tension, builds to its peak, then
+releases before the next region begins. The release at the end of a
+region is what gives the listener the sense of a cadential arrival
+before the next paragraph starts.
+
+The actual tension at bar N is:
+
+```
+tension(bar) = regional_shape(local_position) × region_peak_tension
+```
+
+Where `local_position` is the bar's position within its region
+(0.0 = region start, 1.0 = region end), and `regional_shape` is a
+normalised build-release curve (rises from ~0.2 to 1.0, falls back
+to ~0.1).
+
+### Example: 22-bar invention, 4 regions
+
+```
+Region 0 (exordium):   bars 1-6,   peak = 0.3
+Region 1 (narratio):   bars 7-11,  peak = 0.6
+Region 2 (confutatio): bars 12-17, peak = 1.0  ← climax
+Region 3 (peroratio):  bars 18-22, peak = 0.5
+```
+
+Within region 1 (bars 7-11), tension rises from ~0.12 at bar 7 to
+~0.6 at bar 10, then falls to ~0.06 at bar 11 (the cadence that
+closes the region). The listener hears a complete rhetorical gesture
+— departure, development, arrival — before region 2 begins.
+
+The global shape across region peaks: 0.3 → 0.6 → 1.0 → 0.5. This
+is the tide coming in and going out.
+
+### The regional shape function
+
+The internal shape of a region depends on its rhetorical function:
+
+- **Exordium**: gradual rise, no sharp peak. Shape is more plateau
+  than hill — the opening establishes, it doesn't climax.
+- **Development regions** (narratio, propositio): classic build-release.
+  Rise through ~70% of the region, peak, release in the final ~30%.
+- **Confutatio** (climax region): steeper build, peak at ~80% of the
+  region's span, brief but intense release.
+- **Confirmatio** (post-climax): gentler build to a moderate peak,
+  longer release.
+- **Peroratio**: similar to exordium but in reverse — starts with
+  moderate energy (the final entry), broadens and settles.
+
+These shape functions are data (YAML), not code. They live in
+`data/rhetoric/dispositio/` alongside the affect-specific modifiers.
+
+### Multi-dimensional transfer functions
+
+The tension value at each bar drives four realised dimensions, each
+through its own transfer function:
+
+**Textural density** (voices and contrapuntal complexity):
+```
+tension → density:  0.0-0.3 = 1-2 voices, simple
+                    0.3-0.7 = all voices, moderate counterpoint
+                    0.7-1.0 = all voices, stretto/combination
+```
+
+**Rhythmic activity** (note value subdivision):
+```
+tension → activity: rises faster than density, peaks before it.
+                    0.0-0.2 = crotchets/minims
+                    0.2-0.5 = quavers
+                    0.5-1.0 = semiquavers, running figuration
+```
+
+**Register** (pitch space):
+```
+tension → register: expands with tension, contracts at cadences.
+                    Low tension = narrow band near centre.
+                    High tension = full range toward apices.
+                    Cadential bars = contraction regardless of tension.
+```
+
+**Motivic integration** (how much of the original theme is audible):
+```
+tension → integration: U-shaped.
+                       Low tension = full theme (exposition/peroration).
+                       Medium tension = fragments, sequences.
+                       High tension = recombination (stretto, combination).
+```
+
+These transfer functions are affect-dependent. A Klage piece maps
+tension to register differently from a Freude piece — Klage keeps a
+narrow, dark register even at high tension; Freude expands freely.
+The functions live in the affect YAML files as parameterised curves.
+
+### What replaces what
+
+The current `arc_planner.plan_arc` produces:
+- `climax_bar`: replaced by the climax region's bar range
+- `tension_curve`: replaced by the nested model (envelope × regional phase)
+- `register_apex_upper/lower`: retained but now modulated by the register
+  transfer function
+
+`tension_at(arc, bar)` still works but now computes the nested value
+instead of reading from a flat list. The interface to downstream
+consumers is unchanged.
+
+---
+
+## Dispositio Mapping
+
+### The rhetorical framework
+
+Baroque composition was explicitly modelled on classical rhetoric.
+Mattheson's Der vollkommene Capellmeister (1739) mapped the six-part
+oration onto musical form. Bartel's Musica Poetica (1997) documents
+the tradition comprehensively. The mapping is:
+
+1. **Exordium** — introduction. Establishes key and theme. The listener
+   must know what the piece is about before development begins.
+2. **Narratio** — first development. Theme stated in a new key or voice
+   combination. The argument begins to unfold.
+3. **Propositio** — the thesis crystallises. The main developmental
+   technique becomes clear (sequential episodes, invertible counterpoint).
+4. **Confutatio** — the counter-argument. Maximum tension, remote keys,
+   most complex transformations. The climax lives here.
+5. **Confirmatio** — resolution. Return toward home key, material
+   recombined. The argument is settled.
+6. **Peroratio** — conclusion. Final statement, closing cadence.
+
+### Genre-specific templates
+
+Not every genre uses all six stages. The skeleton builder selects from
+genre-specific templates:
+
+**Invention** (short, 2-voice):
+```
+exordium → narratio → confutatio → peroratio
+```
+Propositio and confirmatio are collapsed — the piece is too short for
+six distinct stages.
+
+**Fugue** (extended, 3+ voice):
+```
+exordium → narratio → propositio → confutatio → confirmatio → peroratio
+```
+Full six-stage dispositio. The propositio is where the episode technique
+is established. The confirmatio is the post-climax stretto or return
+that resolves the argument before the final cadence.
+
+**Templates are data** (A003). They live in `data/rhetoric/dispositio/`
+as YAML files, one per genre. Each template specifies:
+
+- The sequence of rhetorical stages
+- For each stage: the default regional shape function, the permitted
+  treatments, and the expected proportion of total bars (soft target)
+
+### Soft binding
+
+The dispositio labels influence defaults but do not constrain rigidly.
+The skeleton builder can override any default when the material demands
+it — for example, if the cell compatibility table shows that the best
+stretto clique works at a transposition level that the confutatio's
+key doesn't support, the skeleton builder may shift the climax to a
+different region rather than force an incompatible stretto.
+
+The label is a starting point and an audit trail, not a straitjacket.
+Mattheson's scheme was descriptive; Bach did not label his sections.
+The system uses the labels to make the rhetorical intent explicit and
+auditable, while allowing the material to override the plan.
+
+---
+
 ## What Changes in the Planner
 
 `Planner.plan()` adds one step at the beginning and threads exit anchors
@@ -312,6 +665,13 @@ through the section build loop:
 
 1. Accept suggested bar count from brief as rough target (not a constraint)
 2. **Build formal skeleton** ← new; outputs the actual `total_bars`
+   a. Key journey (from key_planner, unchanged)
+   b. Global envelope: assign peak tensions per region
+   c. Partition slots into regions (key areas, cadence boundaries, tension contour)
+   d. Assign dispositio labels from genre template
+   e. Assign regional shape functions from dispositio labels
+   f. Assign cell sets per region from CellCompatibilityTable
+   g. Assign treatments per entry from dispositio + envelope
 3. Initialise `prior_pitches: dict[int, int | None]` to all `None`
 4. For each slot in the skeleton (in bar order):
    - Call the appropriate section planner with the slot and `prior_pitches`
@@ -380,7 +740,11 @@ existing types. The skeleton builder lives in a new module,
 subject pair, voice count, key journey, and arc. Contains all global
 structural logic. Enforces: treatment sequence normative arc, seam key
 coherence, climax placement, final section is an entry, proportional
-balance of exposition/development/peroration.
+balance of exposition/development/peroration. Partitions slots into
+formal regions, assigns dispositio labels from genre template, computes
+the global envelope (peak tensions per region), selects regional shape
+functions, and assigns cell sets per region from the pair's
+CellCompatibilityTable.
 
 **`entry_planner.py`**: receives one `SectionSlot` (type "entry") and
 `prior_pitches` per call. Derives register targets and octaves for the
@@ -397,9 +761,14 @@ first-note octave from `prior_pitches`.
 per call. Threading is not applied (cadences are structural arrivals).
 Selects suspension and octaves for the declared key and cadence type.
 
-**`arc_planner.py`**: unchanged in interface. Called once by `Planner`
-before skeleton building; its outputs (tension curve, register apices)
-are passed to `skeleton_planner` and thence to sub-planners as context.
+**`arc_planner.py`**: interface unchanged externally. Called once by
+`Planner` before skeleton building. Internally replaced: the single
+piecewise-linear tension curve becomes the nested model (global envelope
+× regional phase). `tension_at(arc, bar)` still works — it computes
+the nested value. Transfer functions (tension → density, activity,
+register, integration) are loaded from affect YAML and applied by the
+skeleton builder when deriving region properties. Register apices are
+retained but modulated by the register transfer function.
 
 **`key_planner.py`**: unchanged. Called by `Planner` before skeleton
 building; the key journey is consumed entirely by `skeleton_planner`.
@@ -560,7 +929,7 @@ SOFT.
 | G5 | No cadence at climax | HARD | D |
 | G6 | Seam key coherence | HARD | F |
 | G7 | Final rhetorical weight | HARD | D |
-| G8 | Proportional close | SOFT | D |
+| G8 | Proportional peroratio | SOFT | D |
 
 ---
 

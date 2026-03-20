@@ -1,12 +1,15 @@
 # Spec: cadence_planner.py
 
-**Responsibility:** Place cadences at key arrival points, specify type and
-suspension from the tension curve.
+**Responsibility:** Place intermediate cadences (HC, IAC) at key arrival
+points. Specify type and suspension from the tension curve. The final
+cadence (peroratio) is owned by the closing generator — see
+`docs/Tier2_Design/formal_section_generators.md`.
+
+**Scope:** Intermediate cadences only. These are formulaic stamps —
+punctuation between sections, not rhetorical units.
 
 **File:** `cadence_planner.py`
-**Data:** `data/cadences/templates.yaml` (loaded at plan time to obtain
-          template degree sequences for octave assignment; also used by
-          cadence_renderer)
+**Data:** `data/cadences/templates.yaml`
 
 ---
 

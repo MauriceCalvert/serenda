@@ -833,7 +833,20 @@ both voices by 1, 2, 3, 4, and 5 diatonic steps. At each level, check for
 parallel fifths and octaves between the voices. A pair clean at 3+ levels is
 good (PR-047); clean at 4+ is excellent (PR-048).
 
-### 18.8 Voice exchange (Stimmtausch)
+### 18.8 Cell Compatibility Table
+
+After cell extraction (minimum 0.75 whole notes, original + inversion
+only), cells are assembled into 2-bar episode blocks. The blocks are
+then tested exhaustively for multi-voice episode fitness via the
+sliding-window compatibility check defined in pair_design.md §12. The
+result is a `CellCompatibilityTable` stored on the `SubjectPair`,
+mapping each block pair to its clean (transposition, offset) combinations.
+This table is the single source of truth for episode planning.
+
+A pair whose table yields no usable cliques at the required voice count
+is rejected at generation time (pair_design.md §12.8).
+
+### 18.9 Voice exchange (Stimmtausch)
 
 A specific baroque technique where the two voices swap their material: what
 was in the soprano appears in the bass, and vice versa. If the CS is built
@@ -841,7 +854,7 @@ from subject fragments, voice exchange comes naturally: any cell can be
 assigned to either voice. The catalogue should tag each cell with its original
 voice, and the episode builder should be free to assign it to either voice.
 
-### 18.9 Scoring regime and per-genre priority Sequenceability is weighted by
+### 18.10 Scoring regime and per-genre priority Sequenceability is weighted by
 the `sequenceability_weight` carried in the affect's entry in `affects.yaml`.
 The full scoring priority order differs by genre type:
 

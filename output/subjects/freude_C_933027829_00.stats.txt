@@ -1,0 +1,152 @@
+Episode Material Statistics -- seed 933027829
+Subject: [1, 4, 3, 5, 3, 5, 7, 1, 3, 1, 7, 5]
+CS:      [3, 5, 7, 1, 6, 4, 2, 3, 5, 7]
+
+EPISODE CELLS
+=============
+Contiguous fragments extracted from the subject, CS, and answer,
+starting after the first half bar, on strong beats only.
+Each cell is at least 3 crotchets long. Transforms: original,
+inversion (intervals reversed), pitch_reversal (degrees reversed).
+
+  Total cells: 38
+  By source:    {'answer': 9, 'cs': 17, 'subject': 12}
+  By transform: {'inversion': 13, 'original': 13, 'pitch_reversal': 12}
+  By zone:      {'fortspinnung': 12, 'full': 26}
+  Duration:     0.8 - 1.5 bars
+
+Cell list:
+  [ 0] [3, 5, 3, 5, 7, 1]             0.8 bars  subject/original  zone=fortspinnung
+  [ 1] [6, 4, 6, 4, 2, 1]             0.8 bars  subject/inversion  zone=fortspinnung
+  [ 2] [1, 7, 5, 3, 5, 3]             0.8 bars  subject/pitch_reversal  zone=fortspinnung
+  [ 3] [3, 5, 3, 5, 7, 1, 3]          1.1 bars  subject/original  zone=fortspinnung
+  [ 4] [6, 4, 6, 4, 2, 1, 6]          1.1 bars  subject/inversion  zone=fortspinnung
+  [ 5] [3, 1, 7, 5, 3, 5, 3]          1.1 bars  subject/pitch_reversal  zone=fortspinnung
+  [ 6] [3, 5, 3, 5, 7, 1, 3, 1, 7, 5] 1.5 bars  subject/original  zone=fortspinnung
+  [ 7] [6, 4, 6, 4, 2, 1, 6, 1, 2, 4] 1.5 bars  subject/inversion  zone=fortspinnung
+  [ 8] [5, 7, 1, 3, 1, 7, 5, 3, 5, 3] 1.5 bars  subject/pitch_reversal  zone=fortspinnung
+  [ 9] [7, 1, 3, 1, 7, 5]             1.0 bars  subject/original  zone=fortspinnung
+  [10] [2, 1, 6, 1, 2, 4]             1.0 bars  subject/inversion  zone=fortspinnung
+  [11] [5, 7, 1, 3, 1, 7]             1.0 bars  subject/pitch_reversal  zone=fortspinnung
+  [12] [1, 6, 4, 2]                   0.8 bars  cs/original  zone=full
+  [13] [1, 3, 5, 7]                   0.8 bars  cs/inversion  zone=full
+  [14] [1, 6, 4, 2, 3]                1.0 bars  cs/original  zone=full
+  [15] [1, 3, 5, 7, 6]                1.0 bars  cs/inversion  zone=full
+  [16] [3, 2, 4, 6, 1]                1.0 bars  cs/pitch_reversal  zone=full
+  [17] [1, 6, 4, 2, 3, 5]             1.2 bars  cs/original  zone=full
+  [18] [1, 3, 5, 7, 6, 4]             1.2 bars  cs/inversion  zone=full
+  [19] [5, 3, 2, 4, 6, 1]             1.2 bars  cs/pitch_reversal  zone=full
+  [20] [1, 6, 4, 2, 3, 5, 7]          1.5 bars  cs/original  zone=full
+  [21] [1, 3, 5, 7, 6, 4, 2]          1.5 bars  cs/inversion  zone=full
+  [22] [7, 5, 3, 2, 4, 6, 1]          1.5 bars  cs/pitch_reversal  zone=full
+  [23] [2, 3, 5]                      0.8 bars  cs/original  zone=full
+  [24] [7, 6, 4]                      0.8 bars  cs/inversion  zone=full
+  [25] [5, 3, 2]                      0.8 bars  cs/pitch_reversal  zone=full
+  [26] [2, 3, 5, 7]                   1.0 bars  cs/original  zone=full
+  [27] [7, 6, 4, 2]                   1.0 bars  cs/inversion  zone=full
+  [28] [7, 5, 3, 2]                   1.0 bars  cs/pitch_reversal  zone=full
+  [29] [7, 1, 6, 1, 3, 4]             0.8 bars  answer/original  zone=full
+  [30] [2, 1, 3, 1, 6, 5]             0.8 bars  answer/inversion  zone=full
+  [31] [4, 3, 1, 6, 1, 7]             0.8 bars  answer/pitch_reversal  zone=full
+  [32] [7, 1, 6, 1, 3, 4, 6]          1.1 bars  answer/original  zone=full
+  [33] [2, 1, 3, 1, 6, 5, 3]          1.1 bars  answer/inversion  zone=full
+  [34] [6, 4, 3, 1, 6, 1, 7]          1.1 bars  answer/pitch_reversal  zone=full
+  [35] [7, 1, 6, 1, 3, 4, 6, 4, 3, 1] 1.5 bars  answer/original  zone=full
+  [36] [2, 1, 3, 1, 6, 5, 3, 5, 6, 1] 1.5 bars  answer/inversion  zone=full
+  [37] [1, 3, 4, 6, 4, 3, 1, 6, 1, 7] 1.5 bars  answer/pitch_reversal  zone=full
+
+VERTICAL TABLE (compatibility)
+==============================
+Can these two cells sound simultaneously in different voices?
+For each unordered pair (i, j), tested at 11 transposition levels
+(-5 to +5 diatonic steps on cell j) and at every beat-increment
+offset (0 to 1 bar). A 'clean' offset means: consonant on strong
+beats, no parallel fifths/octaves, >= 30% non-coincident attacks.
+
+  Pairs tested:  703
+  Pairs clean:   703
+  Total clean:   7435 (transposition, offset) combinations
+  By transposition: {-5: 683, -4: 679, -3: 670, -2: 661, -1: 665, 0: 702, 1: 682, 2: 683, 3: 679, 4: 670, 5: 661}
+
+  Top 20 pairs (by clean count):
+    [ 9, 23]  clean= 25  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 24]  clean= 25  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 25]  clean= 25  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [11, 23]  clean= 23  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 11]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 13]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 15]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 18]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 21]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 32]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [ 9, 35]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 12]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 14]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 17]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 20]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 23]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 26]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [10, 34]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [11, 12]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    [11, 14]  clean= 21  transpositions=[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+
+HORIZONTAL TABLE (chaining)
+===========================
+Can cell j follow cell i in the same voice without a melodic lurch?
+Ordered pairs: (i -> j) measures the step distance from the last
+degree of cell i to the first degree of cell j. Smoothness 1.0 =
+step connection, 0.67 = small leap, < 0.5 = excluded.
+
+  Chains stored: 628 (of 1406 ordered pairs)
+
+  Best 3 successors per cell:
+     0 -> 2(100%), 12(100%), 13(100%)
+     1 -> 2(100%), 12(100%), 13(100%)
+     2 -> 0(100%), 3(100%), 5(100%)
+     3 -> 0(100%), 5(100%), 6(100%)
+     4 -> 1(100%), 7(100%), 34(100%)
+     5 -> 0(100%), 3(100%), 6(100%)
+     6 -> 8(100%), 11(100%), 19(100%)
+     7 -> 31(100%), 0(67%), 3(67%)
+     8 -> 0(100%), 3(100%), 5(100%)
+     9 -> 8(100%), 11(100%), 19(100%)
+    10 -> 31(100%), 0(67%), 3(67%)
+    11 -> 9(100%), 22(100%), 24(100%)
+    12 -> 10(100%), 23(100%), 26(100%)
+    13 -> 9(100%), 22(100%), 24(100%)
+    14 -> 0(100%), 3(100%), 5(100%)
+    15 -> 1(100%), 4(100%), 7(100%)
+    16 -> 2(100%), 12(100%), 13(100%)
+    17 -> 8(100%), 11(100%), 19(100%)
+    18 -> 31(100%), 0(67%), 3(67%)
+    19 -> 2(100%), 12(100%), 13(100%)
+    20 -> 9(100%), 22(100%), 24(100%)
+    21 -> 10(100%), 23(100%), 26(100%)
+    22 -> 2(100%), 12(100%), 13(100%)
+    23 -> 8(100%), 11(100%), 19(100%)
+    24 -> 31(100%), 0(67%), 3(67%)
+    25 -> 10(100%), 23(100%), 26(100%)
+    26 -> 9(100%), 22(100%), 24(100%)
+    27 -> 10(100%), 23(100%), 26(100%)
+    28 -> 10(100%), 23(100%), 26(100%)
+    29 -> 31(100%), 0(67%), 3(67%)
+    30 -> 8(100%), 11(100%), 19(100%)
+    31 -> 9(100%), 22(100%), 24(100%)
+    32 -> 1(100%), 4(100%), 7(100%)
+    33 -> 0(100%), 3(100%), 5(100%)
+    34 -> 9(100%), 22(100%), 24(100%)
+    35 -> 2(100%), 12(100%), 13(100%)
+    36 -> 2(100%), 12(100%), 13(100%)
+    37 -> 9(100%), 22(100%), 24(100%)
+
+SUMMARY
+=======
+  Episode-fit cells: 38/38
+    (cells appearing in at least one clean vertical pair)
+  Multi-voice: pairwise data only. Whether 3+ cells can sound
+    simultaneously depends on entry-time assignment (planner's job).
+    The vertical table proves pairwise compatibility; the planner
+    must search over entry times to find N-voice configurations.
+  Best pair: [9, 23] with 25 clean entries
+    cell 9: [7, 1, 3, 1, 7, 5] (subject/original, 1.0 bars)
+    cell 23: [2, 3, 5] (cs/original, 0.8 bars)

@@ -3,8 +3,8 @@ composition_model:   imitative
 default_affect:      Klage
 metre:               [4, 4]
 voice_count:         2
-subject_length_bars: [3, 5]
-inversion_distances: [9, 11]
+subject_length_bars: [3, 3]
+inversion_distances: [7]
 stretto:             required
 opening_degree:      1
 harmonic_rhythm:     half_bar
