@@ -662,6 +662,52 @@ def write_yaml(
     _w(f"zones: {{kopfmotiv_end: {pair.zones.kopfmotiv_end}, fortspinnung_end: {pair.zones.fortspinnung_end}, kadenz_end: {pair.zones.kadenz_end}}}")
     _w("")
 
+    # --- Statistics ---
+    n_cells: int = len(tables.cells)
+    n_vert: int = len(tables.vertical)
+    n_horiz: int = len(tables.horizontal)
+    total_clean: int = sum(
+        sum(len(e.clean_offsets) for e in elist)
+        for elist in tables.vertical.values()
+    )
+    by_source: dict[str, int] = {}
+    by_transform: dict[str, int] = {}
+    by_zone: dict[str, int] = {}
+    dur_vals: list[float] = []
+    for c in tables.cells:
+        by_source[c.source] = by_source.get(c.source, 0) + 1
+        by_transform[c.transform] = by_transform.get(c.transform, 0) + 1
+        by_zone[c.source_zone] = by_zone.get(c.source_zone, 0) + 1
+        dur_vals.append(float(sum(c.durations) / bar))
+    # Transposition distribution
+    t_dist: dict[int, int] = {}
+    for elist in tables.vertical.values():
+        for e in elist:
+            t_dist[e.transposition] = t_dist.get(e.transposition, 0) + len(e.clean_offsets)
+
+    _w("# --- Episode material statistics ---")
+    _w(f"# Cells: {n_cells}")
+    _w(f"#   by source: {dict(sorted(by_source.items()))}")
+    _w(f"#   by transform: {dict(sorted(by_transform.items()))}")
+    _w(f"#   by zone: {dict(sorted(by_zone.items()))}")
+    if dur_vals:
+        _w(f"#   duration range: {min(dur_vals):.1f} - {max(dur_vals):.1f} bars")
+    _w(f"# Vertical pairs: {n_vert} (of {n_cells * (n_cells - 1) // 2} possible)")
+    _w(f"#   total clean offsets: {total_clean}")
+    _w(f"#   by transposition: {dict(sorted(t_dist.items()))}")
+    _w(f"# Horizontal chains: {n_horiz}")
+    _w(f"# Episode-fit cells: {len(tables.episode_fit_cells)}/{n_cells}")
+    _w(f"# Max clique: {tables.max_clique_size}")
+    bp_a: int = tables.best_pair[0]
+    bp_b: int = tables.best_pair[1]
+    _w(f"# Best pair: cells [{bp_a}, {bp_b}] with {tables.best_pair_clean_count} clean entries")
+    if bp_a < n_cells and bp_b < n_cells:
+        ca: Cell = tables.cells[bp_a]
+        cb: Cell = tables.cells[bp_b]
+        _w(f"#   cell {bp_a}: {list(ca.degrees)} ({ca.source}/{ca.transform}, {float(sum(ca.durations)/bar):.1f} bars)")
+        _w(f"#   cell {bp_b}: {list(cb.degrees)} ({cb.source}/{cb.transform}, {float(sum(cb.durations)/bar):.1f} bars)")
+    _w("")
+
     # Episode cells
     _w("episode_cells:")
     for idx, cell in enumerate(tables.cells):
@@ -675,29 +721,31 @@ def write_yaml(
         _w(f"    duration_bars: {dur_bars:.1f}")
     _w("")
 
-    # Chaining table
+    # Chaining table (only top connections per cell, not exhaustive)
+    _w("# Horizontal chaining: best 3 successors per cell")
     _w("chaining:")
-    for (fi, ti), smooth in sorted(tables.horizontal.items()):
-        _w(f"  - from: {fi}")
-        _w(f"    to: {ti}")
-        _w(f"    smoothness: {smooth:.2f}")
+    by_from: dict[int, list[tuple[int, float]]] = {}
+    for (fi, ti), smooth in tables.horizontal.items():
+        by_from.setdefault(fi, []).append((ti, smooth))
+    for fi in sorted(by_from):
+        top: list[tuple[int, float]] = sorted(by_from[fi], key=lambda x: x[1], reverse=True)[:3]
+        successors: list[str] = [f"{ti}({s:.0%})" for ti, s in top]
+        _w(f"  {fi}: [{', '.join(successors)}]")
     _w("")
 
-    # Vertical compatibility pairs
+    # Vertical compatibility (only best pair per cell pair, not all transpositions)
+    _w(f"# Vertical pairs: {n_vert} total, showing top 20 by clean count")
     _w("pairs:")
-    for (ci, cj), entries in sorted(tables.vertical.items()):
-        for entry in entries:
-            offsets: list[str] = [str(o) for o in sorted(entry.clean_offsets)]
-            _w(f"  - cells: [{ci}, {cj}]")
-            _w(f"    transpose: {entry.transposition}")
-            _w(f"    offsets: {offsets}")
-    _w("")
-
-    # Summary
-    _w(f"episode_fit_cell_count: {len(tables.episode_fit_cells)}")
-    _w(f"max_clique_size: {tables.max_clique_size}")
-    _w(f"best_pair: {list(tables.best_pair)}")
-    _w(f"best_pair_clean_count: {tables.best_pair_clean_count}")
+    ranked: list[tuple[tuple[int, int], int]] = []
+    for (ci, cj), elist in tables.vertical.items():
+        ct: int = sum(len(e.clean_offsets) for e in elist)
+        ranked.append(((ci, cj), ct))
+    ranked.sort(key=lambda x: x[1], reverse=True)
+    for (ci, cj), ct in ranked[:20]:
+        transpositions: list[int] = [e.transposition for e in tables.vertical[(ci, cj)]]
+        _w(f"  - cells: [{ci}, {cj}]")
+        _w(f"    clean: {ct}")
+        _w(f"    transpositions: {transpositions}")
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="ascii")
