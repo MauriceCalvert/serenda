@@ -783,10 +783,39 @@ between voices in every episode.
 **EP-004: Rhythmic complementarity survives chaining.** The vertical
 table checks complementarity for individual cell pairs. When cells
 are chained, the planner must re-verify that the combined voice
-rhythms maintain >= 30% non-coincident attacks across the full
+rhythms maintain >= 50% non-coincident attacks across the full
 episode span, not just within each cell pair. A chain of cells that
 are individually complementary may produce lockstep when concatenated
 if successive cells happen to align their attacks.
+
+**EP-007: Offset must not exceed half the shorter cell.** The time
+offset between voices must leave at least half the shorter cell's
+duration as genuine two-voice overlap. An offset that places the
+bass entry on or after the soprano's final note produces no audible
+counterpoint — the voices are heard sequentially, not simultaneously.
+The planner must reject any (cell pair, offset) combination where
+`offset > min(dur_A, dur_B) / 2`.
+
+**EP-008: Check consonance during chaining, not after.** The vertical
+table validates individual cell pairs. When the planner chains cells
+to fill a multi-bar gap, untested intervals appear at cell boundaries
+— cell A's successor in voice 0 was never checked against cell B in
+voice 1. Post-hoc rejection (build the full episode, then check) is
+wasteful and leads to fallback hacks. The planner must verify
+consonance incrementally: each time a successor is committed to one
+voice, check it against the current state of the other voice before
+proceeding. If no successor passes, backtrack to the previous cell
+choice. This is depth-first search with pruning, not greedy walk
+with fallbacks.
+
+**EP-009: No greedy fallbacks.** When the chaining algorithm cannot
+find a consonant successor, extending the last note or reusing the
+current cell are both wrong — they mask a path that should have been
+pruned earlier. The only correct response to "no successor found" is
+backtracking: undo the last committed cell and try the next-best
+alternative at the previous decision point. If backtracking exhausts
+all options, the episode gap cannot be filled with this cell pair
+and the planner must try a different starting pair.
 
 ### 12.11 Interaction with the Section Plan
 
@@ -797,13 +826,19 @@ planner queries the cell tables:
 1. Skeleton says: "episode, 4 bars, G to Am, 2 voices."
 2. Key path gives: transposition = -1 per bar.
 3. Vertical table lookup: find cell pairs clean at transposition -1.
+   Filter by EP-001 (no identical intervals) and EP-007 (offset <=
+   half shorter cell).
 4. Pick cell A for voice 0, cell B for voice 1 at the best clean
-   offset. Verify EP-001 (no identical intervals).
-5. Chain: if A is shorter than the gap, consult the horizontal table
-   for the best successor. Verify the successor is also vertically
-   compatible with whatever is sounding in the other voice. Verify
-   EP-002 (no fragment tails) and EP-004 (complementarity).
-6. Repeat until the gap is filled in both voices.
+   offset.
+5. Chain with incremental consonance checking (EP-008): for each
+   voice needing extension, consult the horizontal table for
+   successors ranked by smoothness. For each candidate successor,
+   verify it is vertically compatible with the other voice's current
+   state. Commit the first that passes. If none passes, backtrack
+   (EP-009).
+6. At each step verify EP-002 (no fragment tails), EP-004
+   (complementarity), EP-005 (no semiquaver endings).
+7. Repeat until the gap is filled in both voices.
 
 If no compatible pair exists at the required transposition, the failure
 propagates upward: the skeleton adjusts the key path or inserts a pivot
