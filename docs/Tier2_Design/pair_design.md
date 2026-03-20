@@ -610,7 +610,200 @@ to assign it to either voice.
 
 ---
 
-## 12. What Bad Sounds Like
+## 12. Cell Compatibility Table
+
+### 12.1 The Problem
+
+The cell catalogue (§9) extracts every contiguous sub-sequence and its
+transforms. The initial implementation extracted 3-5 note subsequences
+spanning as little as 3/16 of a bar, producing ~100+ raw cells. These
+are confetti, not episode material. A real baroque episode uses
+substantial, recognisable fragments — long enough to carry melodic
+identity — assembled into 2-bar sequential units.
+
+### 12.2 Cell Extraction
+
+A cell is a contiguous span of notes from the subject, CS, or answer,
+with minimum duration of 3 crotchets (Fraction(3, 4) in whole-note
+units). Cells may span zone boundaries. The minimum ensures each cell
+is long enough to be melodically recognisable.
+
+Permitted transforms: original and inversion only. Retrograde,
+augmentation, and diminution are not used for episode cells — Bach
+almost never employs them in sequential episodes.
+
+### 12.3 Episode Block Assembly
+
+An **episode block** is a 2-bar unit assembled by chaining 1-3 cells
+whose durations sum to exactly 2 * bar_length. The block is the unit
+that gets transposed and sequenced in episodes.
+
+Assembly constraints:
+- At each cell join, the last degree of one cell and the first degree
+  of the next must differ by at most 2 diatonic steps (boundary
+  smoothness). A block with a leap > 2 at any join is rejected.
+- Blocks combining cells from different sources (subject + CS) are
+  preferred over blocks from a single source.
+- Maximum 20 assembled blocks are retained, ranked by boundary
+  smoothness then source diversity.
+
+### 12.4 The Sliding-Window Check
+
+### 12.4 The Sliding-Window Check
+
+Take block A as fixed (the dux). Place block B underneath (the comes).
+Slide B along in discrete steps — one beat, half bar, full bar — up to
+one bar of offset. At each offset, read the vertical intervals at every
+common sounding point (D013: common offsets, not attack points alone).
+Check:
+
+- No parallel perfect fifths or octaves between A and B.
+- Strong-beat intervals are consonant (in the combined safe set for all
+  required Jv values).
+- Rhythmic attacks are non-coincident on at least 30% of beats (PR-026).
+
+An offset that passes all three checks is a **clean offset** for that
+pair at that transposition level.
+
+Now repeat with B transposed: shift B up or down by 1, 2, 3, 4, or 5
+diatonic steps before sliding. The result is a matrix per pair:
+
+```
+(block_A, block_B) → dict[transposition_level, set[clean_offsets]]
+```
+
+A pair with an empty matrix is useless. A pair with entries at multiple
+transposition levels and offsets gives the episode planner maximum
+flexibility.
+
+### 12.5 Scope of the Check
+
+- **Transposition range**: -5 to +5 diatonic steps.
+- **Offset range**: Fraction(0) to bar_length in beat increments.
+- **Block set**: only assembled episode blocks (post assembly gate).
+
+For ~20 blocks this produces ~190 pairs × 11 transposition levels × ~4
+offsets ≈ 8,400 checks. Each check involves more notes than the old
+cell-based version but is still trivial.
+
+### 12.6 Three-Voice Cliques
+
+A 2-voice episode needs one compatible block pair. A 3-voice episode
+needs a **clique**: three blocks where every pairwise combination is
+clean at the same transposition level and at offsets that are
+simultaneously valid.
+
+Fix block A. Select block B at its best offset. Then scan remaining
+blocks for a block C clean against both A and B at the same
+transposition level. For 20 blocks and a fixed A-B pair, this is 18
+lookups per candidate transposition level. Still trivial.
+
+### 12.7 The CellCompatibilityTable
+
+The table is a frozen dataclass stored on the `SubjectPair`:
+
+```
+CellCompatibilityTable:
+    blocks: tuple[EpisodeBlock, ...]
+    entries: dict[tuple[int, int], list[CompatEntry]]
+    episode_fit_blocks: frozenset[int]
+    max_clique_size: int
+    best_pair: tuple[int, int]
+    best_pair_clean_count: int
+```
+
+### 12.8 Rejection Criterion
+
+A pair is rejected at generation time if:
+
+- `len(episode_fit_cells) < 2`: no variety in episodes.
+- For inventions: no cell pair clean at transposition ±1.
+
+### 12.9 Two Tables, Not Pre-Assembled Blocks
+
+Cell compatibility and cell chaining are independent questions:
+
+**Vertical table** (`CellTables.vertical`): for every unordered cell
+pair (i, j), at every transposition (-5 to +5), at every beat-increment
+offset (0 to bar_length) — are they clean when sounding simultaneously?
+This answers: can these two cells play in different voices at the same
+time?
+
+**Horizontal table** (`CellTables.horizontal`): for every ordered cell
+pair (i, j) — what is the boundary smoothness from cell i's last degree
+to cell j's first degree? This answers: can cell j follow cell i in the
+same voice without a melodic lurch?
+
+The episode planner uses both at runtime. It does NOT receive
+pre-assembled multi-bar blocks. It chains cells on the fly to fill
+any gap length, consulting the horizontal table for successors and
+verifying each new cell against whatever is sounding in the other
+voice via the vertical table.
+
+### 12.10 Episode Planning Constraints
+
+These rules were discovered through listening evaluation and are
+binding on the episode planner:
+
+**EP-001: No identical-interval pairs.** Two cells with the same
+interval sequence (even if their absolute degrees differ) produce
+parallel motion when played simultaneously. The planner must reject
+vertical pairs where `cells[i].intervals == cells[j].intervals`.
+This applies regardless of offset — the parallel character persists
+at any time shift.
+
+**EP-002: No fragment tails.** When chaining cells to fill a gap,
+the last cell may be longer than the remaining duration. The planner
+must NOT truncate the cell into a fragment shorter than a crotchet
+(Fraction(1, 4)). Instead, extend the previous cell's last note to
+absorb the remaining duration. Tiny tail fragments (semiquavers,
+demisemiquavers) at the end of a chained sequence sound like the
+music stumbled to a halt.
+
+**EP-003: Offset 0 is valid.** Simultaneous entry (offset 0) is
+permitted when the two cells have different interval patterns and
+different rhythms. A forced non-zero offset creates an unnatural
+stagger. The vertical table already stores offset 0 as a valid clean
+offset when the cells pass consonance and complementarity checks.
+The planner should prefer offsets that the vertical table reports as
+clean, not apply an arbitrary minimum.
+
+**EP-004: Rhythmic complementarity survives chaining.** The vertical
+table checks complementarity for individual cell pairs. When cells
+are chained, the planner must re-verify that the combined voice
+rhythms maintain >= 30% non-coincident attacks across the full
+episode span, not just within each cell pair. A chain of cells that
+are individually complementary may produce lockstep when concatenated
+if successive cells happen to align their attacks.
+
+### 12.11 Interaction with the Section Plan
+
+The skeleton planner (planner_design.md) assigns each episode a key
+path, which determines the required transposition level. The episode
+planner queries the cell tables:
+
+1. Skeleton says: "episode, 4 bars, G to Am, 2 voices."
+2. Key path gives: transposition = -1 per bar.
+3. Vertical table lookup: find cell pairs clean at transposition -1.
+4. Pick cell A for voice 0, cell B for voice 1 at the best clean
+   offset. Verify EP-001 (no identical intervals).
+5. Chain: if A is shorter than the gap, consult the horizontal table
+   for the best successor. Verify the successor is also vertically
+   compatible with whatever is sounding in the other voice. Verify
+   EP-002 (no fragment tails) and EP-004 (complementarity).
+6. Repeat until the gap is filled in both voices.
+
+If no compatible pair exists at the required transposition, the failure
+propagates upward: the skeleton adjusts the key path or inserts a pivot
+episode to change the transposition level.
+
+This upward propagation is the mechanism by which Level 1 constraints
+(cell compatibility) influence Level 3 decisions (skeleton structure).
+The skeleton is not immutable; it adapts to what the material can do.
+
+---
+
+## 13. What Bad Sounds Like
 
 These are the failure modes a listener hears. Each is tied to a
 principle or section of this guide.
@@ -655,7 +848,7 @@ principle or section of this guide.
 
 ---
 
-## 13. References and Lineage
+## 14. References and Lineage
 
 - **Taneyev, S.** Convertible Counterpoint in the Strict Style (1909).
   The mathematical framework for invertible counterpoint at any shift
