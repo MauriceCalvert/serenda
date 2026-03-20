@@ -344,6 +344,13 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
                         break
             if best_off is None:
                 continue
+            # Offset must leave at least half the shorter cell overlapping
+            shorter: Fraction = min(
+                sum(tables.cells[ci].durations),
+                sum(tables.cells[cj].durations),
+            )
+            if best_off > shorter / 2:
+                continue
             scored.append((ci, cj, total_clean, best_off))
         scored.sort(key=lambda x: x[2], reverse=True)
 
