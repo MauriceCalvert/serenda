@@ -124,6 +124,13 @@ def apply_transform(
             transform_name="retrograde",
             source="",
         )
+    if transform == "pitch_reversal":
+        return TransformResult(
+            degrees=tuple(reversed(degrees)),
+            durations=durations,
+            transform_name="pitch_reversal",
+            source="",
+        )
     if transform == "retrograde_inversion":
         inv: TransformResult | None = apply_transform(
             degrees=degrees,
@@ -140,8 +147,8 @@ def apply_transform(
             source="",
         )
     assert False, (
-        f"Unknown transform {transform!r}; "
-        f"expected inversion|augmentation|diminution|retrograde|retrograde_inversion"
+        f"Unknown transform {transform!r}; expected "
+        f"inversion|augmentation|diminution|retrograde|retrograde_inversion|pitch_reversal"
     )
 
 

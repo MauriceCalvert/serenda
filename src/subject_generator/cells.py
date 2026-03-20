@@ -27,7 +27,7 @@ CELL_MIN_DURATION: Fraction = Fraction(3, 4)
 BLOCK_DURATION_BARS: int = 2
 EPISODE_BLOCKS_MAX: int = 20
 BOUNDARY_SMOOTHNESS_MIN: float = 0.5
-EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion",)
+EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion", "pitch_reversal")
 
 
 # ---------------------------------------------------------------------------

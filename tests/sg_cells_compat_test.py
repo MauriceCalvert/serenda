@@ -86,6 +86,21 @@ def check_cell_extraction_has_inversion() -> None:
     assert has_inv, "Expected at least one inverted cell"
 
 
+def check_cell_extraction_has_pitch_reversal() -> None:
+    """At least one extracted cell has pitch_reversal transform."""
+    cat: CellCatalogue = build_cell_catalogue(
+        subject_degrees=[1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5],
+        subject_durations=[Fraction(1, 8)] * 12,
+        cs_degrees=None,
+        cs_durations=None,
+        answer_degrees=None,
+        answer_durations=None,
+        zone_boundaries={},
+    )
+    has_pr: bool = any(c.transform == "pitch_reversal" for c in cat.cells)
+    assert has_pr, "Expected at least one pitch_reversal cell"
+
+
 def check_cell_extraction_tags_zone() -> None:
     """Cells from kopfmotiv range get correct zone tag."""
     cat: CellCatalogue = build_cell_catalogue(

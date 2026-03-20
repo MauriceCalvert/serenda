@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-03-20 14:30 UTC — Add pitch_reversal transform
+
+New transform reverses degrees, keeps durations. Added to episode cell transforms. Tests added.
+
 ## 2026-03-20 14:09 UTC — Cell Compatibility Revised: Episode Blocks + Tight YAML
 
 Rewrote cell extraction (min 3/4 duration, original+inversion only), added 2-bar episode block assembly, block-based compatibility table. Compact YAML output with flow-style arrays. Removed vet_cells. Tests updated.

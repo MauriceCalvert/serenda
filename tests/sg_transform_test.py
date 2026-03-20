@@ -232,3 +232,18 @@ def check_cs_kopfmotiv_no_forbidden_transform() -> None:
         assert c.transform_name != "transposition_same_rhythm", (
             "Forbidden transform transposition_same_rhythm found in candidates"
         )
+
+
+def check_pitch_reversal() -> None:
+    """pitch_reversal reverses degrees but keeps durations unchanged."""
+    degrees: tuple[int, ...] = (1, 4, 3, 5)
+    durations: tuple[Fraction, ...] = (Fraction(3, 8), Fraction(1, 8), Fraction(1, 4), Fraction(1, 8))
+    result: TransformResult | None = apply_transform(
+        degrees=degrees,
+        durations=durations,
+        transform="pitch_reversal",
+    )
+    assert result is not None
+    assert result.degrees == (5, 3, 4, 1), f"Expected (5, 3, 4, 1), got {result.degrees}"
+    assert result.durations == durations, "Durations should be unchanged"
+    assert result.transform_name == "pitch_reversal"
