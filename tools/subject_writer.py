@@ -321,71 +321,31 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             pos += dur
     pos += gap
 
-    # Section 9: Best compatible block pair — episode sequence demo
+    # Section 9: Play up to 8 different episode blocks solo
     if (pair.compatibility_table is not None
-            and hasattr(pair.compatibility_table, 'best_pair_clean_count')
-            and pair.compatibility_table.best_pair_clean_count > 0):
+            and hasattr(pair.compatibility_table, 'blocks')
+            and len(pair.compatibility_table.blocks) > 0):
         table: CellCompatibilityTable = pair.compatibility_table  # type: ignore[assignment]
-        bp: tuple[int, int] = table.best_pair
-        if len(table.blocks) > max(bp[0], bp[1]):
-            block_a: EpisodeBlock = table.blocks[bp[0]]
-            block_b: EpisodeBlock = table.blocks[bp[1]]
-
-            # Find best clean offset at transposition 0 (or first available)
-            best_offset: Fraction = Fraction(1, 4)
-            if (bp[0], bp[1]) in table.entries:
-                for entry in table.entries[(bp[0], bp[1])]:
-                    if entry.transposition == 0 and entry.clean_offsets:
-                        best_offset = min(entry.clean_offsets)
-                        break
-                else:
-                    first_entry = table.entries[(bp[0], bp[1])][0]
-                    if first_entry.clean_offsets:
-                        best_offset = min(first_entry.clean_offsets)
-
-            # Render 3 repetitions at transposition 0, -1, -2
-            for rep, t_shift in enumerate((0, -1, -2)):
-                shifted_a_deg: list[int] = [d + t_shift for d in block_a.degrees]
-                shifted_b_deg: list[int] = [d + t_shift for d in block_b.degrees]
-                a_open: int = _degree_to_opening_midi(
-                    degree=shifted_a_deg[0],
-                    home_key=key,
-                    octave=brief.opening_octave,
-                )
-                b_open: int = _degree_to_opening_midi(
-                    degree=shifted_b_deg[0],
-                    home_key=key,
-                    octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
-                )
-                _add_voice(
-                    events=events,
-                    degrees=shifted_a_deg,
-                    durations=list(block_a.durations),
-                    home_key=key,
-                    opening_midi=a_open,
-                    start=pos,
-                    channel=0,
-                    velocity=84,
-                    register=RIGHT_HAND_RANGE,
-                )
-                _add_voice(
-                    events=events,
-                    degrees=shifted_b_deg,
-                    durations=list(block_b.durations),
-                    home_key=key,
-                    opening_midi=b_open,
-                    start=pos + best_offset,
-                    channel=1,
-                    velocity=72,
-                    register=LEFT_HAND_RANGE,
-                )
-                block_dur: Fraction = max(
-                    block_a.total_duration,
-                    block_b.total_duration + best_offset,
-                )
-                pos += block_dur
-                if rep < 2:
-                    pos += gap
+        demo_count: int = min(8, len(table.blocks))
+        for bi in range(demo_count):
+            block: EpisodeBlock = table.blocks[bi]
+            a_open: int = _degree_to_opening_midi(
+                degree=block.degrees[0],
+                home_key=key,
+                octave=brief.opening_octave,
+            )
+            pos = _add_voice(
+                events=events,
+                degrees=list(block.degrees),
+                durations=list(block.durations),
+                home_key=key,
+                opening_midi=a_open,
+                start=pos,
+                channel=0,
+                velocity=84,
+                register=RIGHT_HAND_RANGE,
+            )
+            pos += gap
 
     return events
 
