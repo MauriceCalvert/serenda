@@ -396,39 +396,47 @@ def build_cell_tables(
             best_count = total
             best_pair = (ci, cj)
 
-    # Clique analysis: precompute transposition sets per pair
-    t_sets: dict[tuple[int, int], set[int]] = {
-        (ci, cj): {e.transposition for e in elist}
-        for (ci, cj), elist in vertical.items()
-    }
+    # Clique analysis: precompute (transposition, offset) sets per pair.
+    # A real N-voice episode requires all N*(N-1)/2 pairs to be clean at
+    # the SAME (transposition, offset) — not just the same transposition.
+    to_sets: dict[tuple[int, int], set[tuple[int, Fraction]]] = {}
+    for (ci, cj), elist in vertical.items():
+        s: set[tuple[int, Fraction]] = set()
+        for e in elist:
+            for o in e.clean_offsets:
+                s.add((e.transposition, o))
+        to_sets[(ci, cj)] = s
+
     max_clique: int = min(1, len(fit_cells))
     n_3_cliques: int = 0
     n_4_cliques: int = 0
     if len(vertical) > 0:
         max_clique = 2
-    # Count 3-cliques
-    three_clique_triples: list[tuple[int, int, int, set[int]]] = []
+    three_clique_shared: list[tuple[int, int, int, set[tuple[int, Fraction]]]] = []
     if n >= 3:
         for i in range(n):
             for j in range(i + 1, n):
-                if (i, j) not in t_sets:
+                if (i, j) not in to_sets:
                     continue
                 for k in range(j + 1, n):
-                    if (i, k) not in t_sets or (j, k) not in t_sets:
+                    if (i, k) not in to_sets or (j, k) not in to_sets:
                         continue
-                    shared: set[int] = t_sets[(i, j)] & t_sets[(i, k)] & t_sets[(j, k)]
+                    shared: set[tuple[int, Fraction]] = (
+                        to_sets[(i, j)] & to_sets[(i, k)] & to_sets[(j, k)]
+                    )
                     if shared:
                         n_3_cliques += 1
-                        three_clique_triples.append((i, j, k, shared))
+                        three_clique_shared.append((i, j, k, shared))
         if n_3_cliques > 0:
             max_clique = 3
-    # Check 4-cliques (extend 3-cliques)
-    if n >= 4 and three_clique_triples:
-        for i, j, k, s3 in three_clique_triples:
+    if n >= 4 and three_clique_shared:
+        for i, j, k, s3 in three_clique_shared:
             for m in range(k + 1, n):
-                if (i, m) not in t_sets or (j, m) not in t_sets or (k, m) not in t_sets:
+                if (i, m) not in to_sets or (j, m) not in to_sets or (k, m) not in to_sets:
                     continue
-                s4: set[int] = s3 & t_sets[(i, m)] & t_sets[(j, m)] & t_sets[(k, m)]
+                s4: set[tuple[int, Fraction]] = (
+                    s3 & to_sets[(i, m)] & to_sets[(j, m)] & to_sets[(k, m)]
+                )
                 if s4:
                     n_4_cliques += 1
         if n_4_cliques > 0:
