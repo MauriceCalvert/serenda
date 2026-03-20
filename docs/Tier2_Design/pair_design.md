@@ -824,28 +824,90 @@ alternative at the previous decision point. If backtracking exhausts
 all options, the episode gap cannot be filled with this cell pair
 and the planner must try a different starting pair.
 
-### 12.11 Interaction with the Section Plan
+### 12.11 The Cursor-Alternation Algorithm
 
-The skeleton planner (planner_design.md) assigns each episode a key
-path, which determines the required transposition level. The episode
-planner queries the cell tables:
+The episode planner fills a multi-bar gap by maintaining two time
+cursors (one per voice) and alternating: whichever voice's cursor
+is earlier gets the next cell. At each step, the new cell must be
+checked against whatever the other voice is still sounding.
 
-1. Skeleton says: "episode, 4 bars, G to Am, 2 voices."
-2. Key path gives: transposition = -1 per bar.
-3. Vertical table lookup: find cell pairs clean at transposition -1.
+**State.** Two cursors track how far each voice has been filled:
+
+```
+v0_cursor: Fraction   # onset of next free position in voice 0
+v1_cursor: Fraction   # onset of next free position in voice 1
+gap_end:   Fraction   # target: both cursors must reach this
+```
+
+**Initialisation.**
+
+1. Skeleton says: "episode, N bars, from_key to to_key, 2 voices."
+2. Key path gives the required transposition T.
+3. Vertical table lookup: find cell pairs clean at transposition T.
    Filter by EP-001 (no identical intervals) and EP-007 (offset <=
    half shorter cell).
-4. Pick cell A for voice 0, cell B for voice 1 at the best clean
-   offset.
-5. Chain with incremental consonance checking (EP-008): for each
-   voice needing extension, consult the horizontal table for
-   successors ranked by smoothness. For each candidate successor,
-   verify it is vertically compatible with the other voice's current
-   state. Commit the first that passes. If none passes, backtrack
-   (EP-009).
-6. At each step verify EP-002 (no fragment tails), EP-004
-   (complementarity), EP-005 (no semiquaver endings).
-7. Repeat until the gap is filled in both voices.
+4. Pick cell A for voice 0, cell B for voice 1 at a clean offset O.
+5. Set `v0_cursor = 0 + dur(A)`, `v1_cursor = O + dur(B)`.
+
+**Main loop.** Repeat until both cursors >= gap_end:
+
+1. **Pick the earlier voice.** If `v0_cursor <= v1_cursor`, voice 0
+   needs extension; otherwise voice 1.
+
+2. **Compute the residual offset.** The other voice is still sounding
+   some cell X. The residual offset is how far into X the new cell
+   will start:
+   ```
+   residual = current_voice_cursor - other_voice_last_cell_start
+   ```
+   This is the offset to use when looking up the vertical table.
+
+3. **Find a successor.** Consult the horizontal table for candidates
+   ranked by boundary smoothness from the current voice's last cell.
+   For each candidate C:
+   - Look up (C, X) in the vertical table at transposition T. Check
+     if the residual offset (or a close match) is in the clean offsets.
+   - If clean: commit C. Advance the cursor by dur(C).
+   - If not clean: try next candidate.
+
+4. **If no candidate passes: backtrack (EP-009).** Undo the last
+   committed cell in the current voice and try the next-best
+   alternative. If all alternatives at this level are exhausted,
+   backtrack one more level. If backtracking reaches the initial
+   pair, try a different starting pair.
+
+5. **Tail handling.** When a cursor is within one crotchet of gap_end,
+   do not add another cell. Extend the last note to fill the
+   remaining duration (EP-002).
+
+**Why this works.** The vertical table was built by checking cells at
+every beat-increment offset from 0 to bar_length. The residual offset
+at any junction falls within this range (cells are shorter than one
+bar typically, and offsets wrap modulo bar_length). So every junction
+in the episode reduces to a table lookup — no runtime consonance
+computation is needed except to verify the lookup matches.
+
+**The offset is inherited, not chosen.** The initial offset O between
+voices is chosen once from the vertical table. After that, the offset
+at each junction is determined by the cell durations — it is not a
+free parameter. When voice 0 finishes cell A and starts cell C, the
+offset between C and whatever voice 1 is sounding is fixed by the
+timeline. The planner does not pick offsets after the initial pair;
+it verifies the offset that the timeline produces.
+
+### 12.12 Interaction with the Section Plan
+
+The skeleton planner (planner_design.md) assigns each episode a key
+path. The episode planner receives:
+
+- The gap (start bar, end bar).
+- The transposition per iteration (from the key path).
+- The cell tables.
+
+It runs the cursor-alternation algorithm (12.11) to fill the gap.
+If the algorithm fails (backtracking exhausted), the failure propagates
+upward: the skeleton adjusts the key path, changes the transposition,
+or inserts a different section type.
 
 If no compatible pair exists at the required transposition, the failure
 propagates upward: the skeleton adjusts the key path or inserts a pivot
