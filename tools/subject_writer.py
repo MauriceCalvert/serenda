@@ -359,51 +359,49 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             scored_pairs.append((ci, cj, total_clean, best_off))
         scored_pairs.sort(key=lambda x: x[2], reverse=True)
 
-        # Select 8 demos with maximum cell diversity (both voices must be new)
-        used_as_soprano: set[int] = set()
-        used_as_bass: set[int] = set()
-        demos: list[tuple[int, int, Fraction]] = []
-        for ci, cj, _, off in scored_pairs:
-            if ci not in used_as_soprano and cj not in used_as_bass:
-                demos.append((ci, cj, off))
-                used_as_soprano.add(ci)
-                used_as_bass.add(cj)
-            if len(demos) >= 8:
-                break
-        # If we didn't get 8, relax: allow reuse in one voice
-        if len(demos) < 8:
-            for ci, cj, _, off in scored_pairs:
-                if (ci, cj, off) in demos:
-                    continue
-                if ci not in used_as_soprano or cj not in used_as_bass:
-                    demos.append((ci, cj, off))
-                    used_as_soprano.add(ci)
-                    used_as_bass.add(cj)
-                if len(demos) >= 8:
-                    break
-
         from src.subject_generator.harmony import combined_safe_intervals
-        from src.subject_generator.metre import build_onset_list as _bol, degree_sounding_at as _dsa, is_strong_beat_onset as _isb
         safe_set: frozenset[int] = combined_safe_intervals(distances=brief.inversion_distances)
 
+        # Iterate all candidate pairs x offsets; render until 8 pass
+        used_pairs: set[tuple[int, int]] = set()
         rendered: int = 0
-        for ci, cj, best_offset in demos:
+        for ci, cj, _, _ in scored_pairs:
             if rendered >= 8:
                 break
+            if (ci, cj) in used_pairs:
+                continue
+            used_pairs.add((ci, cj))
+            # Collect all clean offsets for this pair (any transposition)
+            pair_key: tuple[int, int] = (min(ci, cj), max(ci, cj))
+            all_offsets: list[Fraction] = []
+            if pair_key in tables.vertical:
+                for entry in tables.vertical[pair_key]:
+                    all_offsets.extend(sorted(entry.clean_offsets))
+            # Deduplicate and sort
+            all_offsets = sorted(set(all_offsets))
+            if not all_offsets:
+                continue
             v0_degs, v0_durs = _chain_to_fill(
                 tables=tables, start_idx=ci, target=target_dur,
             )
             v1_degs, v1_durs = _chain_to_fill(
                 tables=tables, start_idx=cj, target=target_dur,
             )
-            # Verify chained result: no strong-beat dissonance
-            if not _chained_consonance_ok(
-                v0_degs=v0_degs, v0_durs=v0_durs,
-                v1_degs=v1_degs, v1_durs=v1_durs,
-                offset=best_offset,
-                safe_set=safe_set,
-                metre=pair.metre,
-            ):
+            # Try each offset until one passes consonance
+            best_offset: Fraction = all_offsets[0]
+            found_clean: bool = False
+            for off in all_offsets:
+                if _chained_consonance_ok(
+                    v0_degs=v0_degs, v0_durs=v0_durs,
+                    v1_degs=v1_degs, v1_durs=v1_durs,
+                    offset=off,
+                    safe_set=safe_set,
+                    metre=pair.metre,
+                ):
+                    best_offset = off
+                    found_clean = True
+                    break
+            if not found_clean:
                 continue
             v0_open: int = _degree_to_opening_midi(
                 degree=v0_degs[0], home_key=key, octave=brief.opening_octave,
