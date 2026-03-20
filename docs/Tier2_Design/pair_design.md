@@ -686,28 +686,32 @@ For ~20 blocks this produces ~190 pairs × 11 transposition levels × ~4
 offsets ≈ 8,400 checks. Each check involves more notes than the old
 cell-based version but is still trivial.
 
-### 12.6 Three-Voice Cliques
+### 12.6 Multi-Voice Episodes Are a Planner Problem
 
-A 2-voice episode needs one compatible block pair. A 3-voice episode
-needs a **clique**: three blocks where every pairwise combination is
-clean at the same transposition level and at offsets that are
-simultaneously valid.
+A 2-voice episode needs one compatible pair from the vertical table.
+A 3-voice episode needs three cells with pairwise-compatible entry
+times — but the pairwise offsets are not independent. If voice 0 is
+at t=0, voice 1 at t=o1, voice 2 at t=o2, then the offset between
+voices 1 and 2 is |o2-o1|, not a free parameter. The vertical table
+stores pairwise (transposition, offset) data; it cannot answer
+"do these 3 cells work at entry times (0, o1, o2)?" without a search
+over entry-time assignments.
 
-Fix block A. Select block B at its best offset. Then scan remaining
-blocks for a block C clean against both A and B at the same
-transposition level. For 20 blocks and a fixed A-B pair, this is 18
-lookups per candidate transposition level. Still trivial.
+Pre-computing "cliques" from pairwise data is wrong: requiring the
+same (transposition, offset) for all pairs forces all non-lead voices
+to enter simultaneously, which is not real multi-voice counterpoint.
+The planner must search over entry times at runtime.
 
-### 12.7 The CellCompatibilityTable
+### 12.7 The CellTables
 
-The table is a frozen dataclass stored on the `SubjectPair`:
+The table is a frozen dataclass stored on `GeneratedSubjectPair`:
 
 ```
-CellCompatibilityTable:
-    blocks: tuple[EpisodeBlock, ...]
-    entries: dict[tuple[int, int], list[CompatEntry]]
-    episode_fit_blocks: frozenset[int]
-    max_clique_size: int
+CellTables:
+    cells: tuple[Cell, ...]
+    vertical: dict[tuple[int, int], list[CompatEntry]]
+    horizontal: dict[tuple[int, int], float]
+    episode_fit_cells: frozenset[int]
     best_pair: tuple[int, int]
     best_pair_clean_count: int
 ```

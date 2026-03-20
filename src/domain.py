@@ -267,8 +267,5 @@ class CellTables:
     vertical: dict[tuple[int, int], list]              # (i,j) -> list[CompatEntry]
     horizontal: dict[tuple[int, int], float]           # (i,j) -> boundary smoothness (ordered)
     episode_fit_cells: frozenset[int]                  # cells in at least one clean vertical pair
-    max_clique_size: int
-    n_3_cliques: int                                   # count of 3-cell cliques sharing a transposition
-    n_4_cliques: int                                   # count of 4-cell cliques sharing a transposition
     best_pair: tuple[int, int]
     best_pair_clean_count: int

@@ -646,14 +646,10 @@ def write_stats(
     _w("=======")
     _w(f"  Episode-fit cells: {len(tables.episode_fit_cells)}/{n_cells}")
     _w(f"    (cells appearing in at least one clean vertical pair)")
-    _w(f"  Max clique: {tables.max_clique_size}")
-    _w(f"    (largest group where every pair is clean at a shared transposition;")
-    _w(f"     2 = can build 2-voice episodes, 3 = 3-voice, 4 = 4-voice)")
-    _w(f"  3-cliques: {tables.n_3_cliques}")
-    _w(f"    (triples of cells that can all sound together; each is a candidate")
-    _w(f"     3-voice episode texture)")
-    _w(f"  4-cliques: {tables.n_4_cliques}")
-    _w(f"    (quadruples -- rare in keyboard music but available for orchestral)")
+    _w(f"  Multi-voice: pairwise data only. Whether 3+ cells can sound")
+    _w(f"    simultaneously depends on entry-time assignment (planner's job).")
+    _w(f"    The vertical table proves pairwise compatibility; the planner")
+    _w(f"    must search over entry times to find N-voice configurations.")
     bp_a: int = tables.best_pair[0]
     bp_b: int = tables.best_pair[1]
     _w(f"  Best pair: [{bp_a}, {bp_b}] with {tables.best_pair_clean_count} clean entries")
@@ -751,9 +747,6 @@ def write_yaml(
 
     # Summary scalars
     _w(f"episode_fit_cell_count: {len(tables.episode_fit_cells)}")
-    _w(f"max_clique_size: {tables.max_clique_size}")
-    _w(f"n_3_cliques: {tables.n_3_cliques}")
-    _w(f"n_4_cliques: {tables.n_4_cliques}")
     _w(f"best_pair: {list(tables.best_pair)}")
     _w(f"best_pair_clean_count: {tables.best_pair_clean_count}")
 
