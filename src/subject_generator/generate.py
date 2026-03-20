@@ -5,11 +5,13 @@ import random
 from fractions import Fraction
 
 from src.answer_generator import generate_answer
-from src.domain import GeneratedSubjectPair, ResolvedBrief, SubjectZones
+from src.domain import CellCompatibilityTable, GeneratedSubjectPair, ResolvedBrief, SubjectZones
 from src.subject_generator.codetta import generate_codetta
 from src.subject_generator.cells import (
     CellCatalogue,
     build_cell_catalogue,
+    build_compatibility_table,
+    vet_cells,
 )
 from src.subject_generator.constants import (
     ASCENDING_BONUS,
@@ -404,6 +406,11 @@ def _generate_single_seed(
             continue
         cs1_degrees, cs1_durations, cs1_transform = cs1_gen
         # Build cell catalogue with subject + CS1
+        zone_bounds: dict[str, tuple[int, int]] = {
+            "kopfmotiv": (0, zones.kopfmotiv_end),
+            "fortspinnung": (zones.kopfmotiv_end, zones.fortspinnung_end),
+            "kadenz": (zones.fortspinnung_end, zones.kadenz_end),
+        }
         catalogue: CellCatalogue = build_cell_catalogue(
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
@@ -411,7 +418,7 @@ def _generate_single_seed(
             cs_durations=cs1_durations,
             answer_degrees=None,
             answer_durations=None,
-            zone_boundaries={},
+            zone_boundaries=zone_bounds,
         )
         # Pair quality gate (log but do not assert hard_violations==0 yet;
         # the fallback path may produce acceptable results)
@@ -479,7 +486,7 @@ def _generate_single_seed(
                     cs_durations=cs1_durations,
                     answer_degrees=cs2_degrees,
                     answer_durations=cs2_durations,
-                    zone_boundaries={},
+                    zone_boundaries=zone_bounds,
                 )
         answer_type: str = _detect_answer_type(
             degrees=subject_degrees,
@@ -508,8 +515,51 @@ def _generate_single_seed(
             cs_durations=cs1_durations,
             answer_degrees=answer_degrees,
             answer_durations=answer_durations,
-            zone_boundaries={},
+            zone_boundaries=zone_bounds,
         )
+        # Vet cells and build compatibility table
+        vetted: list = vet_cells(
+            catalogue=catalogue,
+            inversion_distances=brief.inversion_distances,
+            metre=brief.metre,
+        )
+        compat_table: CellCompatibilityTable = build_compatibility_table(
+            vetted_cells=vetted,
+            inversion_distances=brief.inversion_distances,
+            metre=brief.metre,
+            bar_length=bl,
+        )
+        _logger.info(
+            "  Vetted cells: %d, episode-fit: %d, best pair: %s (clean=%d)",
+            len(vetted),
+            len(compat_table.episode_fit_cells),
+            compat_table.best_pair,
+            compat_table.best_pair_clean_count,
+        )
+        # Rejection: at least 2 episode-fit cells
+        if len(compat_table.episode_fit_cells) < 2:
+            _logger.warning(
+                "  REJECTED: episode_fit_cells=%d < 2 for subject %s",
+                len(compat_table.episode_fit_cells),
+                subject_degrees,
+            )
+            continue
+        # Inventions: at least one pair clean at transposition +/-1
+        if brief.genre == "invention":
+            has_step_seq: bool = False
+            for elist in compat_table.entries.values():
+                for entry in elist:
+                    if entry.transposition in (-1, 1):
+                        has_step_seq = True
+                        break
+                if has_step_seq:
+                    break
+            if not has_step_seq:
+                _logger.warning(
+                    "  REJECTED: no step-sequence pair for invention, subject %s",
+                    subject_degrees,
+                )
+                continue
         results.append(GeneratedSubjectPair(
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
@@ -526,6 +576,7 @@ def _generate_single_seed(
             cs1_transform=cs1_transform,
             cs2_transform=cs2_transform,
             cell_catalogue=catalogue,
+            compatibility_table=compat_table,
         ))
 
     _logger.info("Seed %d: %d subjects survived pair quality gate", seed, len(results))

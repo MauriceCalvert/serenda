@@ -28,13 +28,15 @@ from pathlib import Path
 from typing import NamedTuple
 
 import mido
+import yaml
 
 _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from src.brief_resolver import resolve
-from src.domain import GeneratedSubjectPair, ResolvedBrief
+from src.domain import CellCompatibilityTable, GeneratedSubjectPair, ResolvedBrief
+from src.subject_generator.cells import Cell
 from src.subject_generator.generate import generate, generate_n
 
 logger = logging.getLogger(__name__)
@@ -317,7 +319,73 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             events.append(_Event(onset=pos, duration=dur, pitch=pitch,
                                  channel=0, velocity=VOICE_VELOCITIES[0]))
             pos += dur
-    pos += gap  # noqa: F841 — final gap keeps trailing silence in the MIDI
+    pos += gap
+
+    # Section 9: Best compatible pair — episode sequence demo
+    if (pair.compatibility_table is not None
+            and hasattr(pair.compatibility_table, 'best_pair_clean_count')
+            and pair.compatibility_table.best_pair_clean_count > 0):
+        table: CellCompatibilityTable = pair.compatibility_table  # type: ignore[assignment]
+        bp: tuple[int, int] = table.best_pair
+        if len(table.vetted_cells) > max(bp[0], bp[1]):
+            cell_a: Cell = table.vetted_cells[bp[0]]
+            cell_b: Cell = table.vetted_cells[bp[1]]
+
+            # Find best clean offset at transposition 0 (or first available)
+            best_offset: Fraction = Fraction(1, 4)
+            if (bp[0], bp[1]) in table.entries:
+                for entry in table.entries[(bp[0], bp[1])]:
+                    if entry.transposition == 0 and entry.clean_offsets:
+                        best_offset = min(entry.clean_offsets)
+                        break
+                else:
+                    first_entry = table.entries[(bp[0], bp[1])][0]
+                    if first_entry.clean_offsets:
+                        best_offset = min(first_entry.clean_offsets)
+
+            # Render 3 repetitions at transposition 0, -1, -2
+            for rep, t_shift in enumerate((0, -1, -2)):
+                shifted_a_deg: list[int] = [d + t_shift for d in cell_a.degrees]
+                shifted_b_deg: list[int] = [d + t_shift for d in cell_b.degrees]
+                a_open: int = _degree_to_opening_midi(
+                    degree=shifted_a_deg[0],
+                    home_key=key,
+                    octave=brief.opening_octave,
+                )
+                b_open: int = _degree_to_opening_midi(
+                    degree=shifted_b_deg[0],
+                    home_key=key,
+                    octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
+                )
+                _add_voice(
+                    events=events,
+                    degrees=shifted_a_deg,
+                    durations=list(cell_a.durations),
+                    home_key=key,
+                    opening_midi=a_open,
+                    start=pos,
+                    channel=0,
+                    velocity=84,
+                    register=RIGHT_HAND_RANGE,
+                )
+                _add_voice(
+                    events=events,
+                    degrees=shifted_b_deg,
+                    durations=list(cell_b.durations),
+                    home_key=key,
+                    opening_midi=b_open,
+                    start=pos + best_offset,
+                    channel=1,
+                    velocity=72,
+                    register=LEFT_HAND_RANGE,
+                )
+                cell_dur: Fraction = max(
+                    sum(cell_a.durations),
+                    sum(cell_b.durations) + best_offset,
+                )
+                pos += cell_dur
+                if rep < 2:
+                    pos += gap
 
     return events
 
@@ -398,6 +466,156 @@ def write_note(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="ascii")
 
+def _build_harmonic_annotation(
+    pair: GeneratedSubjectPair,
+) -> list[str]:
+    """Build per-bar harmonic annotation for YAML output."""
+    bar = _bar_length(metre=pair.metre)
+    total_dur: Fraction = sum(pair.subject_durations, Fraction(0))
+    bar_count: int = int(total_dur / bar)
+    # Simple heuristic: first half bars = "I", second half = "V"
+    annotation: list[str] = []
+    for i in range(bar_count):
+        annotation.append("I" if i < bar_count // 2 else "V")
+    if not annotation:
+        annotation = ["I"]
+    return annotation
+
+
+def _build_skeleton(
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> list[list]:
+    """Build skeleton entries as [beat_offset_str, interval] for YAML."""
+    from src.subject_generator.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
+    from src.subject_generator.harmony import combined_safe_intervals
+
+    subj_onsets: list[Fraction] = build_onset_list(durations=pair.subject_durations)
+    cs_onsets: list[Fraction] = build_onset_list(durations=pair.cs1_durations)
+    safe_set: frozenset[int] = combined_safe_intervals(distances=brief.inversion_distances)
+
+    bar: Fraction = _bar_length(metre=pair.metre)
+    total_dur: Fraction = sum(pair.subject_durations, Fraction(0))
+
+    skeleton: list[list] = []
+    beat: Fraction = Fraction(1, pair.metre[1])
+    pos: Fraction = Fraction(0)
+    while pos < total_dur:
+        if is_strong_beat_onset(onset=pos, metre=pair.metre):
+            subj_deg: int = degree_sounding_at(
+                position=pos, onsets=subj_onsets, degrees=pair.subject_degrees,
+            )
+            cs_deg: int = degree_sounding_at(
+                position=pos, onsets=cs_onsets, degrees=pair.cs1_degrees,
+            )
+            interval: int = (subj_deg - cs_deg) % 7
+            if interval in safe_set:
+                skeleton.append([str(pos), interval])
+        pos += beat
+
+    if not skeleton:
+        skeleton.append(["0/1", 2])
+
+    return skeleton
+
+
+def _build_tonal_answer_mutations(
+    pair: GeneratedSubjectPair,
+) -> list[list[int]]:
+    """Derive tonal answer mutations by comparing subject and answer degrees."""
+    mutations: list[list[int]] = []
+    n: int = min(len(pair.subject_degrees), len(pair.answer_degrees))
+    for i in range(n):
+        delta: int = pair.answer_degrees[i] - pair.subject_degrees[i]
+        if delta != 0:
+            mutations.append([i, delta])
+    return mutations
+
+
+def write_yaml(
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+    table: CellCompatibilityTable,
+    path: Path,
+) -> None:
+    """Write generated subject pair as YAML loadable by subject_library."""
+    data: dict = {}
+
+    # Pair data (matches SubjectPair schema)
+    data["subject_degrees"] = list(pair.subject_degrees)
+    data["subject_durations"] = [str(d) for d in pair.subject_durations]
+    data["cs_degrees"] = list(pair.cs1_degrees)
+    data["cs_durations"] = [str(d) for d in pair.cs1_durations]
+    data["metre"] = list(pair.metre)
+    data["inversion_interval"] = brief.inversion_distances[0]
+    data["answer_type"] = pair.answer_type
+
+    # Skeleton: derive from subject+CS strong-beat intervals
+    skeleton: list[list] = _build_skeleton(
+        pair=pair,
+        brief=brief,
+    )
+    data["skeleton"] = skeleton
+
+    data["harmonic_annotation"] = _build_harmonic_annotation(pair=pair)
+
+    data["tonal_answer_mutations"] = _build_tonal_answer_mutations(
+        pair=pair,
+    )
+
+    data["stretto_offsets"] = []
+
+    # Generation metadata
+    data["home_key"] = pair.home_key
+    data["affect"] = brief.affect
+    data["genre"] = brief.genre
+    data["seed"] = brief.seed
+    data["cs1_transform"] = pair.cs1_transform
+
+    data["zones"] = {
+        "kopfmotiv_end": pair.zones.kopfmotiv_end,
+        "fortspinnung_end": pair.zones.fortspinnung_end,
+        "kadenz_end": pair.zones.kadenz_end,
+    }
+
+    # Vetted cells
+    vetted_list: list[dict] = []
+    for cell in table.vetted_cells:
+        vetted_list.append({
+            "degrees": list(cell.degrees),
+            "durations": [str(d) for d in cell.durations],
+            "source": cell.source,
+            "zone": cell.source_zone,
+            "transform": cell.transform,
+        })
+    data["vetted_cells"] = vetted_list
+
+    # Compatibility matrix
+    compat_list: list[dict] = []
+    for (ci, cj), entries in sorted(table.entries.items()):
+        clean_list: list[dict] = []
+        for entry in entries:
+            clean_list.append({
+                "transposition": entry.transposition,
+                "offsets": [str(o) for o in sorted(entry.clean_offsets)],
+            })
+        compat_list.append({
+            "pair": [ci, cj],
+            "clean": clean_list,
+        })
+    data["compatibility"] = compat_list
+
+    # Summary statistics
+    data["episode_fit_cell_count"] = len(table.episode_fit_cells)
+    data["max_clique_size"] = table.max_clique_size
+    data["best_pair"] = list(table.best_pair)
+    data["best_pair_clean_count"] = table.best_pair_clean_count
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="ascii") as fh:
+        yaml.dump(data=data, stream=fh, default_flow_style=False, sort_keys=False)
+
+
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
@@ -442,6 +660,13 @@ def main() -> None:
         stem: str = f"{args.affect.lower()}_{brief.home_key}_{seed}_{i:02d}"
         write_mid(pair=pair, brief=brief, path=args.out / f"{stem}.mid", tempo_bpm=args.tempo)
         write_note(pair=pair, brief=brief, path=args.out / f"{stem}.note")
+        if pair.compatibility_table is not None:
+            write_yaml(
+                pair=pair,
+                brief=brief,
+                table=pair.compatibility_table,  # type: ignore[arg-type]
+                path=args.out / f"{stem}.yaml",
+            )
         logger.info(
             "[%02d] seed=%d deg=%s dur=%s",
             i, seed, pair.subject_degrees,

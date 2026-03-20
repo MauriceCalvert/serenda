@@ -167,6 +167,7 @@ class GeneratedSubjectPair:
     cs1_transform:     str = ""               # name of transformation used for CS1
     cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
     cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
+    compatibility_table: object | None = None  # CellCompatibilityTable
 
 
 @dataclass(frozen=True)
@@ -250,3 +251,21 @@ class EntryValidityMap:
 class CellStretchMap:
     cell_a_clean: frozenset[tuple[int, Fraction]]
     cell_b_clean: frozenset[tuple[int, Fraction]] | None
+
+
+@dataclass(frozen=True)
+class CompatEntry:
+    """One transposition level's clean offsets for a cell pair."""
+    transposition: int
+    clean_offsets: frozenset[Fraction]
+
+
+@dataclass(frozen=True)
+class CellCompatibilityTable:
+    """Compatibility matrix for vetted episode-fit cells."""
+    vetted_cells: tuple          # tuple[Cell, ...] — typed as tuple to avoid circular import
+    entries: dict[tuple[int, int], list]  # (i, j) -> list[CompatEntry]
+    episode_fit_cells: frozenset[int]     # indices into vetted_cells appearing in any clean pair
+    max_clique_size: int
+    best_pair: tuple[int, int]
+    best_pair_clean_count: int
