@@ -327,7 +327,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             and len(pair.cell_tables.vertical) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
         target_dur: Fraction = bar * 2
-        min_offset: Fraction = Fraction(1, 4)
+        min_offset: Fraction = bar / 2  # half bar minimum to prevent parallel rhythm
         # Collect vertical pairs with usable offset, ranked by clean count desc
         scored_pairs: list[tuple[int, int, int, Fraction]] = []
         for (ci, cj), elist in tables.vertical.items():
@@ -352,6 +352,9 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
                         best_off = candidates[0]
                         break
             if best_off is None:
+                continue
+            # Reject pairs with identical intervals (produces parallel motion)
+            if tables.cells[ci].intervals == tables.cells[cj].intervals:
                 continue
             scored_pairs.append((ci, cj, total_clean, best_off))
         scored_pairs.sort(key=lambda x: x[2], reverse=True)
@@ -558,6 +561,7 @@ def _chain_to_fill(
     target: Fraction,
 ) -> tuple[list[int], list[Fraction]]:
     """Chain cells via horizontal table to fill target duration."""
+    min_tail: Fraction = Fraction(1, 4)
     all_degs: list[int] = []
     all_durs: list[Fraction] = []
     remaining: Fraction = target
@@ -573,23 +577,41 @@ def _chain_to_fill(
             remaining -= cell_dur
             used.add(cur_idx)
         else:
-            # Truncate cell to fit remaining duration
+            # Cell is longer than remaining gap.
+            # Take whole notes that fit; give the last note the remainder.
             partial_degs: list[int] = []
             partial_durs: list[Fraction] = []
             left: Fraction = remaining
-            for d, dur in zip(cell.degrees, cell.durations):
+            for ni, (d, dur) in enumerate(zip(cell.degrees, cell.durations)):
                 if left <= Fraction(0):
                     break
-                use: Fraction = min(dur, left)
-                partial_degs.append(d)
-                partial_durs.append(use)
-                left -= use
+                if dur <= left:
+                    partial_degs.append(d)
+                    partial_durs.append(dur)
+                    left -= dur
+                elif left >= min_tail:
+                    # Enough room for a proper note
+                    partial_degs.append(d)
+                    partial_durs.append(left)
+                    left = Fraction(0)
+                else:
+                    # Too little room — extend previous note instead
+                    if partial_durs:
+                        partial_durs[-1] += left
+                    left = Fraction(0)
             all_degs.extend(partial_degs)
             all_durs.extend(partial_durs)
             remaining = Fraction(0)
             break
 
         if remaining <= Fraction(0):
+            break
+
+        # If remaining is less than min_tail, extend last note
+        if remaining < min_tail:
+            if all_durs:
+                all_durs[-1] += remaining
+            remaining = Fraction(0)
             break
 
         # Find best horizontal successor not yet used
@@ -882,7 +904,7 @@ def main() -> None:
                 pair=pair,
                 brief=brief,
                 tables=pair.cell_tables,  # type: ignore[arg-type]
-                path=args.out / f"{stem}.stats",
+                path=args.out / f"{stem}.stats.txt",
             )
         logger.info(
             "[%02d] seed=%d deg=%s dur=%s",
