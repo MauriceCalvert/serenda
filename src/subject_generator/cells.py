@@ -6,7 +6,7 @@ from fractions import Fraction
 
 import math
 
-from src.domain import CellCompatibilityTable, CompatEntry, EpisodeBlock
+from src.domain import CellTables, CompatEntry
 from src.subject_generator.constants import PITCH_ADJUSTMENT_MAX_FRACTION
 from src.subject_generator.harmony import (
     combined_safe_intervals,
@@ -24,8 +24,6 @@ from src.subject_generator.transform import apply_transform
 _logger: logging.Logger = logging.getLogger(__name__)
 
 CELL_MIN_DURATION: Fraction = Fraction(3, 4)
-BLOCK_DURATION_BARS: int = 2
-EPISODE_BLOCKS_MAX: int = 20
 BOUNDARY_SMOOTHNESS_MIN: float = 0.5
 EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion", "pitch_reversal")
 
@@ -82,6 +80,8 @@ def build_cell_catalogue(
     answer_degrees: list[int] | None,
     answer_durations: list[Fraction] | None,
     zone_boundaries: dict[str, tuple[int, int]],
+    bar_length: Fraction = Fraction(1),
+    metre: tuple[int, int] = (4, 4),
 ) -> CellCatalogue:
     """Build cell catalogue from all available sources and their transforms."""
     assert len(subject_degrees) > 0, "Empty subject degrees"
@@ -98,6 +98,8 @@ def build_cell_catalogue(
         seen=seen,
         cells=cells,
         zone_boundaries=zone_boundaries if zone_boundaries else None,
+        bar_length=bar_length,
+        metre=metre,
     )
     if cs_degrees is not None and cs_durations is not None:
         assert len(cs_degrees) == len(cs_durations)
@@ -108,6 +110,8 @@ def build_cell_catalogue(
             voice_index=1,
             seen=seen,
             cells=cells,
+            bar_length=bar_length,
+            metre=metre,
         )
     if answer_degrees is not None and answer_durations is not None:
         assert len(answer_degrees) == len(answer_durations)
@@ -118,66 +122,31 @@ def build_cell_catalogue(
             voice_index=0,
             seen=seen,
             cells=cells,
+            bar_length=bar_length,
+            metre=metre,
         )
+    # Log cell statistics
+    sources: dict[str, int] = {}
+    transforms: dict[str, int] = {}
+    zones: dict[str, int] = {}
+    dur_min: Fraction = Fraction(99)
+    dur_max: Fraction = Fraction(0)
+    for c in cells:
+        sources[c.source] = sources.get(c.source, 0) + 1
+        transforms[c.transform] = transforms.get(c.transform, 0) + 1
+        zones[c.source_zone] = zones.get(c.source_zone, 0) + 1
+        d: Fraction = sum(c.durations)
+        dur_min = min(dur_min, d)
+        dur_max = max(dur_max, d)
+    _logger.info(
+        "Cell catalogue: %d cells, dur range [%.3f, %.3f]",
+        len(cells), float(dur_min) if cells else 0, float(dur_max) if cells else 0,
+    )
+    _logger.info("  by source: %s", dict(sorted(sources.items())))
+    _logger.info("  by transform: %s", dict(sorted(transforms.items())))
+    _logger.info("  by zone: %s", dict(sorted(zones.items())))
+
     return CellCatalogue(cells=tuple(cells))
-
-
-def assemble_episode_blocks(
-    cells: list[Cell],
-    bar_length: Fraction,
-) -> list[EpisodeBlock]:
-    """Assemble 2-bar episode blocks from 1-3 cells summing to target duration."""
-    target: Fraction = BLOCK_DURATION_BARS * bar_length
-    blocks: list[EpisodeBlock] = []
-    n: int = len(cells)
-    cell_durs: list[Fraction] = [sum(c.durations) for c in cells]
-
-    # 1-cell blocks
-    for i in range(n):
-        if cell_durs[i] == target:
-            blocks.append(_make_block(cells=(cells[i],)))
-
-    # 2-cell blocks
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                continue
-            if cell_durs[i] + cell_durs[j] != target:
-                continue
-            smooth: float = _boundary_smoothness_pair(
-                cell_a=cells[i], cell_b=cells[j],
-            )
-            if smooth < BOUNDARY_SMOOTHNESS_MIN:
-                continue
-            blocks.append(_make_block(cells=(cells[i], cells[j])))
-
-    # 3-cell blocks
-    for i in range(n):
-        for j in range(n):
-            if j == i:
-                continue
-            rem: Fraction = target - cell_durs[i] - cell_durs[j]
-            if rem <= Fraction(0):
-                continue
-            for k in range(n):
-                if k == i or k == j:
-                    continue
-                if cell_durs[k] != rem:
-                    continue
-                s1: float = _boundary_smoothness_pair(
-                    cell_a=cells[i], cell_b=cells[j],
-                )
-                s2: float = _boundary_smoothness_pair(
-                    cell_a=cells[j], cell_b=cells[k],
-                )
-                smooth = min(s1, s2)
-                if smooth < BOUNDARY_SMOOTHNESS_MIN:
-                    continue
-                blocks.append(_make_block(cells=(cells[i], cells[j], cells[k])))
-
-    # Sort by boundary_smoothness desc, then source diversity desc
-    blocks.sort(key=lambda b: (b.boundary_smoothness, _source_diversity(b=b)), reverse=True)
-    return blocks[:EPISODE_BLOCKS_MAX]
 
 
 def adjust_cell_pitches(
@@ -359,18 +328,19 @@ def count_fragment_yield(
     return count
 
 
-def build_compatibility_table(
-    blocks: list[EpisodeBlock],
+def build_cell_tables(
+    cells: list[Cell],
     inversion_distances: list[int],
     metre: tuple[int, int],
     bar_length: Fraction,
-) -> CellCompatibilityTable:
-    """Build pairwise compatibility matrix for episode blocks."""
+) -> CellTables:
+    """Build vertical compatibility + horizontal chaining tables for episode cells."""
     safe_set: frozenset[int] = combined_safe_intervals(distances=inversion_distances)
     beat: Fraction = Fraction(1, metre[1])
-    n: int = len(blocks)
-    entries: dict[tuple[int, int], list[CompatEntry]] = {}
+    n: int = len(cells)
 
+    # Vertical table
+    vertical: dict[tuple[int, int], list[CompatEntry]] = {}
     for i in range(n):
         for j in range(i + 1, n):
             pair_entries: list[CompatEntry] = []
@@ -378,9 +348,9 @@ def build_compatibility_table(
                 clean_offsets: set[Fraction] = set()
                 offset: Fraction = Fraction(0)
                 while offset <= bar_length:
-                    if _is_block_clean_at(
-                        block_a=blocks[i],
-                        block_b=blocks[j],
+                    if _is_cell_clean_at(
+                        cell_a=cells[i],
+                        cell_b=cells[j],
                         transposition=t,
                         offset=offset,
                         safe_set=safe_set,
@@ -394,44 +364,72 @@ def build_compatibility_table(
                         clean_offsets=frozenset(clean_offsets),
                     ))
             if pair_entries:
-                entries[(i, j)] = pair_entries
+                vertical[(i, j)] = pair_entries
 
-    # Derived fields
-    fit_blocks: set[int] = set()
-    for (ci, cj) in entries:
-        fit_blocks.add(ci)
-        fit_blocks.add(cj)
+    # Horizontal table (ordered pairs, both directions)
+    horizontal: dict[tuple[int, int], float] = {}
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+            dist: int = abs(degree_distance(
+                d1=cells[i].degrees[-1],
+                d2=cells[j].degrees[0],
+            ))
+            smoothness: float = max(0.0, 1.0 - dist / 3.0)
+            if smoothness >= BOUNDARY_SMOOTHNESS_MIN:
+                horizontal[(i, j)] = smoothness
+
+    # Derived fields from vertical
+    fit_cells: set[int] = set()
+    for (ci, cj) in vertical:
+        fit_cells.add(ci)
+        fit_cells.add(cj)
 
     best_pair: tuple[int, int] = (0, 1) if n >= 2 else (0, 0)
     best_count: int = 0
-    for (ci, cj), elist in entries.items():
+    for (ci, cj), elist in vertical.items():
         total: int = sum(len(e.clean_offsets) for e in elist)
         if total > best_count:
             best_count = total
             best_pair = (ci, cj)
 
-    # Max clique size
-    max_clique: int = min(1, len(fit_blocks))
-    if len(entries) > 0:
+    max_clique: int = min(1, len(fit_cells))
+    if len(vertical) > 0:
         max_clique = 2
     if n >= 3:
         for i in range(n):
             for j in range(i + 1, n):
-                if (i, j) not in entries:
+                if (i, j) not in vertical:
                     continue
-                t_set_ij: set[int] = {e.transposition for e in entries[(i, j)]}
+                t_set_ij: set[int] = {e.transposition for e in vertical[(i, j)]}
                 for k in range(j + 1, n):
-                    if (i, k) not in entries or (j, k) not in entries:
+                    if (i, k) not in vertical or (j, k) not in vertical:
                         continue
-                    t_set_ik: set[int] = {e.transposition for e in entries[(i, k)]}
-                    t_set_jk: set[int] = {e.transposition for e in entries[(j, k)]}
+                    t_set_ik: set[int] = {e.transposition for e in vertical[(i, k)]}
+                    t_set_jk: set[int] = {e.transposition for e in vertical[(j, k)]}
                     if t_set_ij & t_set_ik & t_set_jk:
                         max_clique = max(max_clique, 3)
 
-    return CellCompatibilityTable(
-        blocks=tuple(blocks),
-        entries=entries,
-        episode_fit_blocks=frozenset(fit_blocks),
+    # Log
+    total_clean: int = sum(
+        sum(len(e.clean_offsets) for e in elist)
+        for elist in vertical.values()
+    )
+    _logger.info(
+        "Cell tables: %d cells, %d vertical pairs, %d horizontal chains, %d total clean",
+        n, len(vertical), len(horizontal), total_clean,
+    )
+    _logger.info(
+        "  fit cells: %d/%d, clique: %d, best pair: %s (clean=%d)",
+        len(fit_cells), n, max_clique, best_pair, best_count,
+    )
+
+    return CellTables(
+        cells=tuple(cells),
+        vertical=vertical,
+        horizontal=horizontal,
+        episode_fit_cells=frozenset(fit_cells),
         max_clique_size=max_clique,
         best_pair=best_pair,
         best_pair_clean_count=best_count,
@@ -595,23 +593,23 @@ def _score_cell_quality(
     return cons_ratio * 0.6 + contrary_ratio * 0.4
 
 
-def _is_block_clean_at(
-    block_a: EpisodeBlock,
-    block_b: EpisodeBlock,
+def _is_cell_clean_at(
+    cell_a: Cell,
+    cell_b: Cell,
     transposition: int,
     offset: Fraction,
     safe_set: frozenset[int],
     metre: tuple[int, int],
 ) -> bool:
-    """Check if block pair is clean at given transposition and time offset."""
-    a_onsets: list[Fraction] = build_onset_list(durations=list(block_a.durations))
-    b_onsets_raw: list[Fraction] = build_onset_list(durations=list(block_b.durations))
+    """Check if cell pair is clean at given transposition and time offset."""
+    a_onsets: list[Fraction] = build_onset_list(durations=list(cell_a.durations))
+    b_onsets_raw: list[Fraction] = build_onset_list(durations=list(cell_b.durations))
     b_onsets: list[Fraction] = [o + offset for o in b_onsets_raw]
 
-    a_end: Fraction = a_onsets[-1] + block_a.durations[-1] if a_onsets else Fraction(0)
-    b_end: Fraction = b_onsets[-1] + block_b.durations[-1] if b_onsets else Fraction(0)
+    a_end: Fraction = a_onsets[-1] + cell_a.durations[-1] if a_onsets else Fraction(0)
+    b_end: Fraction = b_onsets[-1] + cell_b.durations[-1] if b_onsets else Fraction(0)
 
-    b_degrees: list[int] = [wrap_degree(d=d + transposition) for d in block_b.degrees]
+    b_degrees: list[int] = [wrap_degree(d=d + transposition) for d in cell_b.degrees]
 
     overlap_start: Fraction = max(Fraction(0), offset)
     overlap_end: Fraction = min(a_end, b_end)
@@ -638,7 +636,7 @@ def _is_block_clean_at(
 
     for idx, pt in enumerate(sorted_points):
         deg_a: int = degree_sounding_at(
-            position=pt, onsets=a_onsets, degrees=list(block_a.degrees),
+            position=pt, onsets=a_onsets, degrees=list(cell_a.degrees),
         )
         deg_b: int = degree_sounding_at(
             position=pt, onsets=b_onsets, degrees=b_degrees,
@@ -652,7 +650,7 @@ def _is_block_clean_at(
         if prev_interval is not None and interval == prev_interval and interval in (0, 4):
             prev_deg_a: int = degree_sounding_at(
                 position=sorted_points[idx - 1], onsets=a_onsets,
-                degrees=list(block_a.degrees),
+                degrees=list(cell_a.degrees),
             )
             prev_deg_b: int = degree_sounding_at(
                 position=sorted_points[idx - 1], onsets=b_onsets,
@@ -668,45 +666,6 @@ def _is_block_clean_at(
         return False
 
     return True
-
-
-def _make_block(
-    cells: tuple[Cell, ...],
-) -> EpisodeBlock:
-    """Build an EpisodeBlock from a tuple of cells."""
-    all_degrees: list[int] = []
-    all_durations: list[Fraction] = []
-    smoothness: float = 1.0
-    for i, cell in enumerate(cells):
-        all_degrees.extend(cell.degrees)
-        all_durations.extend(cell.durations)
-        if i > 0:
-            smoothness = min(smoothness, _boundary_smoothness_pair(
-                cell_a=cells[i - 1], cell_b=cell,
-            ))
-    return EpisodeBlock(
-        cells=cells,
-        total_duration=sum(all_durations, Fraction(0)),
-        degrees=tuple(all_degrees),
-        durations=tuple(all_durations),
-        boundary_smoothness=smoothness,
-    )
-
-
-def _boundary_smoothness_pair(
-    cell_a: Cell,
-    cell_b: Cell,
-) -> float:
-    """Score step-connection quality at cell join (1.0 = step, 0.0 = large leap)."""
-    dist: int = abs(degree_distance(d1=cell_a.degrees[-1], d2=cell_b.degrees[0]))
-    return max(0.0, 1.0 - dist / 3.0)
-
-
-def _source_diversity(
-    b: EpisodeBlock,
-) -> int:
-    """Count distinct sources among cells in a block."""
-    return len({c.source for c in b.cells})
 
 
 def _degrees_to_intervals(
@@ -727,10 +686,20 @@ def _extract_cells_from_source(
     seen: set[tuple[tuple[int, ...], tuple[Fraction, ...]]],
     cells: list[Cell],
     zone_boundaries: dict[str, tuple[int, int]] | None = None,
+    bar_length: Fraction = Fraction(1),
+    metre: tuple[int, int] = (4, 4),
 ) -> None:
-    """Extract contiguous spans with duration >= CELL_MIN_DURATION and their inversions."""
+    """Extract contiguous spans starting after first half bar, on strong beats."""
     n: int = len(degrees)
+    onsets: list[Fraction] = build_onset_list(durations=durations)
+    half_bar: Fraction = bar_length / 2
     for start in range(n):
+        # Rule 1: skip first half bar
+        if onsets[start] < half_bar:
+            continue
+        # Rule 2: must start on a strong beat
+        if not is_strong_beat_onset(onset=onsets[start], metre=metre):
+            continue
         cumulative: Fraction = Fraction(0)
         for end in range(start + 1, n + 1):
             cumulative += durations[end - 1]

@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-03-20 16:18 UTC — Replace blocks with vertical + horizontal cell tables
+
+Deleted EpisodeBlock. CellTables has vertical (compatibility) and horizontal (chaining) dicts. Cell extraction skips first half bar, starts on strong beats only. Runtime chaining in demo section 9.
+
 ## 2026-03-20 14:30 UTC — Add pitch_reversal transform
 
 New transform reverses degrees, keeps durations. Added to episode cell transforms. Tests added.

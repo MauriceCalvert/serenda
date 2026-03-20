@@ -5,13 +5,12 @@ import random
 from fractions import Fraction
 
 from src.answer_generator import generate_answer
-from src.domain import CellCompatibilityTable, GeneratedSubjectPair, ResolvedBrief, SubjectZones
+from src.domain import CellTables, GeneratedSubjectPair, ResolvedBrief, SubjectZones
 from src.subject_generator.codetta import generate_codetta
 from src.subject_generator.cells import (
     CellCatalogue,
-    assemble_episode_blocks,
     build_cell_catalogue,
-    build_compatibility_table,
+    build_cell_tables,
 )
 from src.subject_generator.constants import (
     ASCENDING_BONUS,
@@ -516,39 +515,28 @@ def _generate_single_seed(
             answer_degrees=answer_degrees,
             answer_durations=answer_durations,
             zone_boundaries=zone_bounds,
-        )
-        # Assemble episode blocks and build compatibility table
-        from src.domain import EpisodeBlock
-        ep_blocks: list[EpisodeBlock] = assemble_episode_blocks(
-            cells=list(catalogue.cells),
             bar_length=bl,
+            metre=brief.metre,
         )
-        compat_table: CellCompatibilityTable = build_compatibility_table(
-            blocks=ep_blocks,
+        # Build cell tables (vertical + horizontal)
+        tables: CellTables = build_cell_tables(
+            cells=list(catalogue.cells),
             inversion_distances=brief.inversion_distances,
             metre=brief.metre,
             bar_length=bl,
         )
-        _logger.info(
-            "  Cells: %d, blocks: %d, episode-fit: %d, best pair: %s (clean=%d)",
-            len(catalogue.cells),
-            len(ep_blocks),
-            len(compat_table.episode_fit_blocks),
-            compat_table.best_pair,
-            compat_table.best_pair_clean_count,
-        )
-        # Rejection: at least 2 episode-fit blocks
-        if len(compat_table.episode_fit_blocks) < 2:
+        # Rejection: at least 2 episode-fit cells
+        if len(tables.episode_fit_cells) < 2:
             _logger.warning(
-                "  REJECTED: episode_fit_blocks=%d < 2 for subject %s",
-                len(compat_table.episode_fit_blocks),
+                "  REJECTED: episode_fit_cells=%d < 2 for subject %s",
+                len(tables.episode_fit_cells),
                 subject_degrees,
             )
             continue
         # Inventions: at least one pair clean at transposition +/-1
         if brief.genre == "invention":
             has_step_seq: bool = False
-            for elist in compat_table.entries.values():
+            for elist in tables.vertical.values():
                 for entry in elist:
                     if entry.transposition in (-1, 1):
                         has_step_seq = True
@@ -557,7 +545,7 @@ def _generate_single_seed(
                     break
             if not has_step_seq:
                 _logger.warning(
-                    "  REJECTED: no step-sequence block pair for invention, subject %s",
+                    "  REJECTED: no step-sequence cell pair for invention, subject %s",
                     subject_degrees,
                 )
                 continue
@@ -577,7 +565,7 @@ def _generate_single_seed(
             cs1_transform=cs1_transform,
             cs2_transform=cs2_transform,
             cell_catalogue=catalogue,
-            compatibility_table=compat_table,
+            cell_tables=tables,
         ))
 
     _logger.info("Seed %d: %d subjects survived pair quality gate", seed, len(results))

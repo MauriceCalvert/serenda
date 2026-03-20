@@ -167,7 +167,7 @@ class GeneratedSubjectPair:
     cs1_transform:     str = ""               # name of transformation used for CS1
     cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
     cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
-    compatibility_table: object | None = None  # CellCompatibilityTable
+    cell_tables: object | None = None           # CellTables
 
 
 @dataclass(frozen=True)
@@ -254,28 +254,19 @@ class CellStretchMap:
 
 
 @dataclass(frozen=True)
-class EpisodeBlock:
-    """A 2-bar episode unit built from 1-3 chained cells."""
-    cells: tuple                          # tuple[Cell, ...] — typed as tuple to avoid circular import
-    total_duration: Fraction              # must == 2 * bar_length
-    degrees: tuple[int, ...]              # concatenated degrees
-    durations: tuple[Fraction, ...]       # concatenated durations
-    boundary_smoothness: float            # step-connection quality at cell joins
-
-
-@dataclass(frozen=True)
 class CompatEntry:
-    """One transposition level's clean offsets for a block pair."""
+    """One transposition level's clean offsets for a cell pair."""
     transposition: int
     clean_offsets: frozenset[Fraction]
 
 
 @dataclass(frozen=True)
-class CellCompatibilityTable:
-    """Compatibility matrix for episode-fit blocks."""
-    blocks: tuple                         # tuple[EpisodeBlock, ...]
-    entries: dict[tuple[int, int], list]  # (i, j) -> list[CompatEntry]
-    episode_fit_blocks: frozenset[int]    # indices into blocks appearing in any clean pair
+class CellTables:
+    """Vertical compatibility + horizontal chaining tables for episode cells."""
+    cells: tuple                                       # tuple[Cell, ...]
+    vertical: dict[tuple[int, int], list]              # (i,j) -> list[CompatEntry]
+    horizontal: dict[tuple[int, int], float]           # (i,j) -> boundary smoothness (ordered)
+    episode_fit_cells: frozenset[int]                  # cells in at least one clean vertical pair
     max_clique_size: int
     best_pair: tuple[int, int]
     best_pair_clean_count: int

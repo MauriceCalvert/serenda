@@ -35,7 +35,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from src.brief_resolver import resolve
-from src.domain import CellCompatibilityTable, EpisodeBlock, GeneratedSubjectPair, ResolvedBrief
+from src.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from src.subject_generator.cells import Cell
 from src.subject_generator.generate import generate, generate_n
 
@@ -321,31 +321,65 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             pos += dur
     pos += gap
 
-    # Section 9: Play up to 8 different episode blocks solo
-    if (pair.compatibility_table is not None
-            and hasattr(pair.compatibility_table, 'blocks')
-            and len(pair.compatibility_table.blocks) > 0):
-        table: CellCompatibilityTable = pair.compatibility_table  # type: ignore[assignment]
-        demo_count: int = min(8, len(table.blocks))
-        for bi in range(demo_count):
-            block: EpisodeBlock = table.blocks[bi]
-            a_open: int = _degree_to_opening_midi(
-                degree=block.degrees[0],
-                home_key=key,
-                octave=brief.opening_octave,
-            )
-            pos = _add_voice(
-                events=events,
-                degrees=list(block.degrees),
-                durations=list(block.durations),
-                home_key=key,
-                opening_midi=a_open,
-                start=pos,
-                channel=0,
-                velocity=84,
-                register=RIGHT_HAND_RANGE,
-            )
-            pos += gap
+    # Section 9: Runtime-chained 2-voice episode demo (3 iterations, descending)
+    if (pair.cell_tables is not None
+            and hasattr(pair.cell_tables, 'best_pair_clean_count')
+            and pair.cell_tables.best_pair_clean_count > 0):
+        tables: CellTables = pair.cell_tables  # type: ignore[assignment]
+        bp: tuple[int, int] = tables.best_pair
+        if len(tables.cells) > max(bp[0], bp[1]):
+            cell_a: Cell = tables.cells[bp[0]]
+            cell_b: Cell = tables.cells[bp[1]]
+
+            # Find best clean offset at transposition 0 (or first available)
+            best_offset: Fraction = Fraction(1, 4)
+            pair_key: tuple[int, int] = (min(bp), max(bp))
+            if pair_key in tables.vertical:
+                for entry in tables.vertical[pair_key]:
+                    if entry.transposition == 0 and entry.clean_offsets:
+                        best_offset = min(entry.clean_offsets)
+                        break
+                else:
+                    first_entry = tables.vertical[pair_key][0]
+                    if first_entry.clean_offsets:
+                        best_offset = min(first_entry.clean_offsets)
+
+            # Voice 0: cell_a, then chain successors via horizontal table
+            # Voice 1: cell_b at offset, then chain successors
+            for rep, t_shift in enumerate((0, -1, -2)):
+                # Pick cell for voice 0 (chain from cell_a)
+                v0_cell: Cell = cell_a if rep == 0 else _best_chain_successor(
+                    tables=tables, from_idx=bp[0], t_shift=rep,
+                )
+                v1_cell: Cell = cell_b if rep == 0 else _best_chain_successor(
+                    tables=tables, from_idx=bp[1], t_shift=rep,
+                )
+                v0_deg: list[int] = [d + t_shift for d in v0_cell.degrees]
+                v1_deg: list[int] = [d + t_shift for d in v1_cell.degrees]
+                v0_open: int = _degree_to_opening_midi(
+                    degree=v0_deg[0], home_key=key, octave=brief.opening_octave,
+                )
+                v1_open: int = _degree_to_opening_midi(
+                    degree=v1_deg[0], home_key=key,
+                    octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
+                )
+                _add_voice(
+                    events=events, degrees=v0_deg, durations=list(v0_cell.durations),
+                    home_key=key, opening_midi=v0_open, start=pos,
+                    channel=0, velocity=84, register=RIGHT_HAND_RANGE,
+                )
+                _add_voice(
+                    events=events, degrees=v1_deg, durations=list(v1_cell.durations),
+                    home_key=key, opening_midi=v1_open, start=pos + best_offset,
+                    channel=1, velocity=72, register=LEFT_HAND_RANGE,
+                )
+                cell_dur: Fraction = max(
+                    sum(v0_cell.durations),
+                    sum(v1_cell.durations) + best_offset,
+                )
+                pos += cell_dur
+                if rep < 2:
+                    pos += gap
 
     return events
 
@@ -492,16 +526,32 @@ def _build_tonal_answer_mutations(
     return mutations
 
 
+def _best_chain_successor(
+    tables: CellTables,
+    from_idx: int,
+    t_shift: int,
+) -> Cell:
+    """Find the best horizontal successor for a cell, falling back to the cell itself."""
+    best_idx: int = from_idx
+    best_smooth: float = -1.0
+    for (fi, ti), smooth in tables.horizontal.items():
+        if fi == from_idx and smooth > best_smooth:
+            best_smooth = smooth
+            best_idx = ti
+    return tables.cells[best_idx]
+
+
 def write_yaml(
     pair: GeneratedSubjectPair,
     brief: ResolvedBrief,
-    table: CellCompatibilityTable,
+    tables: CellTables,
     path: Path,
 ) -> None:
     """Write generated subject pair as compact YAML loadable by subject_library."""
     skeleton: list[list] = _build_skeleton(pair=pair, brief=brief)
     mutations: list[list[int]] = _build_tonal_answer_mutations(pair=pair)
     annotation: list[str] = _build_harmonic_annotation(pair=pair)
+    bar = _bar_length(metre=pair.metre)
 
     lines: list[str] = []
     _w = lines.append
@@ -515,7 +565,7 @@ def write_yaml(
     _w(f"  durations: {[str(d) for d in pair.subject_durations]}")
     _w("")
 
-    # Counter-subject (written as cs for loader compatibility)
+    # Counter-subject
     _w("counter_subject:")
     _w(f"  degrees: {list(pair.cs1_degrees)}")
     _w(f"  durations: {[str(d) for d in pair.cs1_durations]}")
@@ -546,21 +596,30 @@ def write_yaml(
     _w(f"zones: {{kopfmotiv_end: {pair.zones.kopfmotiv_end}, fortspinnung_end: {pair.zones.fortspinnung_end}, kadenz_end: {pair.zones.kadenz_end}}}")
     _w("")
 
-    # Episode blocks
-    _w("episode_blocks:")
-    for idx, block in enumerate(table.blocks):
-        sources: list[str] = [c.source for c in block.cells]
+    # Episode cells
+    _w("episode_cells:")
+    for idx, cell in enumerate(tables.cells):
+        dur_bars: float = float(sum(cell.durations) / bar)
         _w(f"  - id: {idx}")
-        _w(f"    degrees: {list(block.degrees)}")
-        _w(f"    durations: {[str(d) for d in block.durations]}")
-        _w(f"    cell_count: {len(block.cells)}")
-        _w(f"    sources: {sources}")
-        _w(f"    boundary_smoothness: {block.boundary_smoothness:.2f}")
+        _w(f"    degrees: {list(cell.degrees)}")
+        _w(f"    durations: {[str(d) for d in cell.durations]}")
+        _w(f"    source: {cell.source}")
+        _w(f"    zone: {cell.source_zone}")
+        _w(f"    transform: {cell.transform}")
+        _w(f"    duration_bars: {dur_bars:.1f}")
     _w("")
 
-    # Compatibility pairs
+    # Chaining table
+    _w("chaining:")
+    for (fi, ti), smooth in sorted(tables.horizontal.items()):
+        _w(f"  - from: {fi}")
+        _w(f"    to: {ti}")
+        _w(f"    smoothness: {smooth:.2f}")
+    _w("")
+
+    # Vertical compatibility pairs
     _w("pairs:")
-    for (ci, cj), entries in sorted(table.entries.items()):
+    for (ci, cj), entries in sorted(tables.vertical.items()):
         for entry in entries:
             offsets: list[str] = [str(o) for o in sorted(entry.clean_offsets)]
             _w(f"  - cells: [{ci}, {cj}]")
@@ -569,10 +628,10 @@ def write_yaml(
     _w("")
 
     # Summary
-    _w(f"episode_fit_block_count: {len(table.episode_fit_blocks)}")
-    _w(f"max_clique_size: {table.max_clique_size}")
-    _w(f"best_pair: {list(table.best_pair)}")
-    _w(f"best_pair_clean_count: {table.best_pair_clean_count}")
+    _w(f"episode_fit_cell_count: {len(tables.episode_fit_cells)}")
+    _w(f"max_clique_size: {tables.max_clique_size}")
+    _w(f"best_pair: {list(tables.best_pair)}")
+    _w(f"best_pair_clean_count: {tables.best_pair_clean_count}")
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="ascii")
@@ -587,7 +646,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Subject generator listening demo")
     parser.add_argument("--affect", default="Freude", help="Affect name (default: Freude)")
     parser.add_argument("--genre",  default="invention", help="Genre name (default: invention)")
-    parser.add_argument("--n",      type=int, default=5, help="Number of best subjects (default: 5)")
+    parser.add_argument("--n",      type=int, default=1, help="Number of best subjects (default: 5)")
     parser.add_argument("--tempo",  type=int, default=110, help="Tempo BPM (default: 110)")
     parser.add_argument("--seed",   type=int, default=None,  help="Seed (default: random)")
     parser.add_argument("--key",    type=str, default="C",  help="Home key override (e.g. C, Am)")
@@ -622,11 +681,11 @@ def main() -> None:
         stem: str = f"{args.affect.lower()}_{brief.home_key}_{seed}_{i:02d}"
         write_mid(pair=pair, brief=brief, path=args.out / f"{stem}.mid", tempo_bpm=args.tempo)
         write_note(pair=pair, brief=brief, path=args.out / f"{stem}.note")
-        if pair.compatibility_table is not None:
+        if pair.cell_tables is not None:
             write_yaml(
                 pair=pair,
                 brief=brief,
-                table=pair.compatibility_table,  # type: ignore[arg-type]
+                tables=pair.cell_tables,  # type: ignore[arg-type]
                 path=args.out / f"{stem}.yaml",
             )
         logger.info(
