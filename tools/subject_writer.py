@@ -327,7 +327,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
             and len(pair.cell_tables.vertical) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
         target_dur: Fraction = bar * 2
-        min_offset: Fraction = bar / 2  # half bar minimum to prevent parallel rhythm
+        min_offset: Fraction = Fraction(0)
         # Collect vertical pairs with usable offset, ranked by clean count desc
         scored_pairs: list[tuple[int, int, int, Fraction]] = []
         for (ci, cj), elist in tables.vertical.items():
