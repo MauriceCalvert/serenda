@@ -25,7 +25,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 CELL_MIN_DURATION: Fraction = Fraction(3, 4)
 CELL_MIN_LAST_NOTE: Fraction = Fraction(1, 8)
-COMPLEMENTARITY_MIN_FRACTION: float = 0.5
+COMPLEMENTARITY_MIN_FRACTION: float = 0.7
 BOUNDARY_SMOOTHNESS_MIN: float = 0.5
 EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion", "pitch_reversal")
 

@@ -774,16 +774,19 @@ mid-phrase, but extracting a cell that stops after a semiquaver cuts
 mid-gesture — the listener hears a pickup that never arrives. The
 last note of a cell is its point of arrival; it needs rhythmic weight.
 
-**EP-006: 50% complementarity threshold.** The vertical compatibility
-check requires at least 50% of combined attacks to be non-coincident.
-The previous 30% threshold permitted near-lockstep rhythm that sounds
-like first-species counterpoint. 50% ensures audible independence
-between voices in every episode.
+**EP-006: 70% complementarity threshold.** The vertical compatibility
+check requires at least 70% of combined attacks to be non-coincident.
+At 50%, near-lockstep pairs still passed at offset 0. At 70%, the
+worst lockstep pairs are rejected outright; pairs that are rhythmically
+locked at offset 0 can still pass at staggered offsets where the
+slide naturally breaks coincidence. Empirically, 70% drops only ~2%
+of vertical pairs compared to 50% because the offset mechanism
+provides the real rhythmic separation.
 
 **EP-004: Rhythmic complementarity survives chaining.** The vertical
 table checks complementarity for individual cell pairs. When cells
 are chained, the planner must re-verify that the combined voice
-rhythms maintain >= 50% non-coincident attacks across the full
+rhythms maintain >= 70% non-coincident attacks across the full
 episode span, not just within each cell pair. A chain of cells that
 are individually complementary may produce lockstep when concatenated
 if successive cells happen to align their attacks.
