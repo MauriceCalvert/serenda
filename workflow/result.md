@@ -25,7 +25,9 @@
 - When `brief.answer_interval == 8`, sets `answer_type = "octave"` directly, bypassing `_detect_answer_type`.
 
 ### Step 6: tools/exordium_writer.py
-- New standalone tool. Generates one subject pair per genre (invention, fugue_2), renders exordium as MIDI and .note.
+- New standalone tool. Generates one subject pair once (using invention parameters), then reuses the same subject, CS, and zones for both genres.
+- Only the answer differs: octave for invention, tonal for fugue.
+- Shared overrides (affect, subject_length_bars, scope, stretto, harmonic_rhythm, codetta, opening_degree, opening_octave) ensure identical subject generation.
 - Imports helpers from subject_writer.py (no duplication).
 - Section 1: subject solo. Section 2: answer entry + CS simultaneously.
 - For invention (interval=8): answer one octave below, same key.
@@ -33,16 +35,19 @@
 
 ### Step 7: Execution
 - `python tools/exordium_writer.py --key C --tempo 100`
-- Seed: 1688202941
+- Seed: 184164347
 - 4 files in `output/exordium/`.
+- Both genres share the same subject `[1,4,3,4,6,1,7,2,4,1,7,5]`.
 
 ## Bob's Assessment
 
-**Invention:** Bars 1-2 solo soprano in C major. Bar 3 bass enters with the identical degree sequence one octave lower. Both voices stay in C major throughout. The theme is immediately recognisable in the lower register. Registral separation clean, no crossing.
+**Both demos share the same subject** `[1,4,3,4,6,1,7,2,4,1,7,5]` and the same CS. Bars 1-2 are byte-identical across the two .note files.
 
-**Fugue:** Bars 1-3 solo soprano in C major. Bar 4 bass enters with a transposed, mutated answer in G major (F# present). The intervals shift at the tonic-dominant boundary -- audibly related but harmonically different. CS plays above.
+**Invention:** Bar 3 bass enters with the identical degree sequence one octave below (C4, F4, E4... all naturals). Both voices stay in C major. The theme is immediately recognisable in the lower register.
 
-**Comparison:** The two exordiums are audibly distinct. Invention stays in one key with an exact copy; fugue introduces a second key with tonal mutation. Different character as intended.
+**Fugue:** Bar 3 bass enters with a tonal answer in G major (D4, G3, F#3...). The F# is the first accidental -- the listener hears a harmonic shift. The intervals are mutated at the tonic-dominant boundary.
+
+**Comparison:** Same subject, two different answers. The invention answer is a carbon copy in a lower register; the fugue answer introduces the dominant key. The difference is audible and comes entirely from answer_interval.
 
 ## Chaz's Diagnosis
 
@@ -53,7 +58,7 @@
 ## Acceptance Criteria
 
 - [x] 4 files exist in `output/exordium/`.
-- [x] Both genres used same seed (1688202941, visible in filenames).
+- [x] Both genres used same seed (184164347, visible in filenames).
 - [x] Invention .note shows identical degree sequences in both voices, one octave apart.
 - [x] Fugue .note shows tonal answer (degrees differ from subject), answer in G major.
 - [x] Both files have solo section then two-voice section.

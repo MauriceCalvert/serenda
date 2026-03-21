@@ -250,6 +250,39 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
 
+    # Generate the subject once using invention parameters, then reuse
+    # it for both genres. Only answer_interval differs.
+    SHARED_OVERRIDES: dict = {
+        "affect": "Freude",
+        "subject_length_bars": [2, 2],
+        "scope": "medium",
+        "stretto": "expected",
+        "harmonic_rhythm": "bar",
+        "codetta": "optional",
+        "opening_degree": 1,
+        "opening_octave": 5,
+    }
+
+    # Step 1: generate the subject pair once (using invention).
+    base_brief_dict: dict = {
+        "genre": "invention",
+        "seed": seed,
+        "home_key": args.key,
+        **SHARED_OVERRIDES,
+    }
+    base_brief: ResolvedBrief = resolve(
+        genres_dir=GENRES_DIR,
+        affects_dir=AFFECTS_DIR,
+        brief=base_brief_dict,
+    )
+    base_pairs: list[GeneratedSubjectPair] = generate_n(
+        brief=base_brief,
+        top_n=1,
+    )
+    assert len(base_pairs) > 0, f"No subjects generated with seed {seed}"
+    base_pair: GeneratedSubjectPair = base_pairs[0]
+
+    # Step 2: for each genre, rebuild the answer from the shared subject.
     for genre in GENRES:
         logger.info("=== Genre: %s ===", genre)
 
@@ -257,18 +290,53 @@ def main() -> None:
             "genre": genre,
             "seed": seed,
             "home_key": args.key,
+            **SHARED_OVERRIDES,
         }
         brief: ResolvedBrief = resolve(
             genres_dir=GENRES_DIR,
             affects_dir=AFFECTS_DIR,
             brief=brief_dict,
         )
-        pairs: list[GeneratedSubjectPair] = generate_n(
-            brief=brief,
-            top_n=1,
+
+        # Regenerate only the answer for this genre's answer_interval.
+        from src.answer_generator import generate_answer
+        if brief.answer_interval == 8:
+            answer_type: str = "octave"
+        else:
+            answer_type = base_pair.answer_type if base_pair.answer_type != "octave" else "tonal"
+            # Re-detect for interval=5
+            from src.subject_generator.generate import _detect_answer_type
+            answer_type = _detect_answer_type(
+                degrees=base_pair.subject_degrees,
+                opening_degree=brief.opening_degree,
+            )
+        answer_degrees, answer_durations = generate_answer(
+            subject_degrees=base_pair.subject_degrees,
+            subject_durations=base_pair.subject_durations,
+            answer_type=answer_type,
+            opening_degree=brief.opening_degree,
+            subject_modulates=brief.subject_modulates,
+            answer_key_path=brief.answer_key_path,
+            home_key=brief.home_key,
         )
-        assert len(pairs) > 0, f"No subjects generated for {genre} with seed {seed}"
-        pair: GeneratedSubjectPair = pairs[0]
+        pair: GeneratedSubjectPair = GeneratedSubjectPair(
+            subject_degrees=base_pair.subject_degrees,
+            subject_durations=base_pair.subject_durations,
+            answer_degrees=answer_degrees,
+            answer_durations=answer_durations,
+            answer_type=answer_type,
+            cs1_degrees=base_pair.cs1_degrees,
+            cs1_durations=base_pair.cs1_durations,
+            cs2_degrees=base_pair.cs2_degrees,
+            cs2_durations=base_pair.cs2_durations,
+            zones=base_pair.zones,
+            home_key=base_pair.home_key,
+            metre=base_pair.metre,
+            cs1_transform=base_pair.cs1_transform,
+            cs2_transform=base_pair.cs2_transform,
+            cell_catalogue=base_pair.cell_catalogue,
+            cell_tables=base_pair.cell_tables,
+        )
 
         events: list[_Event] = _build_exordium_events(
             pair=pair,
