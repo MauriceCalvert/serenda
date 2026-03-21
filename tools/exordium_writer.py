@@ -84,6 +84,28 @@ def _build_exordium_events(
         register=RIGHT_HAND_RANGE,
     )
 
+    # Codetta bar for fugue: one bar of soprano solo bridging subject to answer.
+    # This makes the fugue demo structurally distinct (3 bars solo vs 2).
+    if brief.answer_interval == 5:
+        # Bridge: hold the last subject degree for one bar.
+        last_deg: int = pair.subject_degrees[-1]
+        bridge_open: int = _degree_to_opening_midi(
+            degree=last_deg,
+            home_key=key,
+            octave=opening_octave,
+        )
+        pos = _add_voice(
+            events=events,
+            degrees=[last_deg],
+            durations=[bar],
+            home_key=key,
+            opening_midi=bridge_open,
+            start=pos,
+            channel=0,
+            velocity=VOICE_VELOCITIES[0],
+            register=RIGHT_HAND_RANGE,
+        )
+
     # Section 2: Answer entry (voice 1) + CS (voice 0) simultaneously
     answer_start: Fraction = pos
 
