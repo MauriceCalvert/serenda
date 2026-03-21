@@ -1,65 +1,40 @@
-# Result: Exordium Implementation -- answer_interval + exordium demo writer
+# Result: Subject Generator Corrections — global range propagation + CS stepwise objective
 
 ## Code Changes
 
-### Step 1: Genre YAML files
-- `data/genres/invention.genre.yaml`: Added `answer_interval: 8`. Renamed `key_journey_major/minor` to `development_journey_major/minor`, removed leading I and trailing I.
-- `data/genres/fugue_2.genre.yaml`: Added `answer_interval: 5`. Same rename. Development journeys: `[V, vi, ii, IV]` / `[III, VII, v, iv]`.
+### constants.py
+- Added `SUBJECT_MAX_SPAN_DIATONIC: int = 9` (global span across all subject zones).
+- Added `STEPWISE_BONUS: int = 25` (CS solver objective weight).
 
-### Step 2: domain.py
-- `ResolvedBrief`: Added `answer_interval: int` field after `subject_modulates`.
-- `GeneratedSubjectPair.answer_type` comment updated to `"tonal" | "real" | "octave"`.
+### solver.py
+- Added `stepwise_bonus: int = 0` to `ObjectiveWeights`.
+- Added `initial_pitch_level: int = 0` and `global_pl_bounds: tuple[int, int] | None = None` to `SolverContext`.
+- Step 7b: `pl[0]` computed dynamically from junction (preceding_degree + initial_pitch_level), not hardcoded to 0.
+- Step 7b: global bounds check — `eff_max - eff_min <= max_span` incorporating prior zones' pitch-level range.
+- Step 9: new stepwise bonus objective — rewards `|degree_distance(d[k], d[k+1])| == 1` using allowed_assignments lookup.
 
-### Step 3: brief_resolver.py
-- Added `VALID_ANSWER_INTERVALS: frozenset = frozenset({5, 8})`.
-- Reads `answer_interval` from merged dict, validates, defaults to 5.
-- Renamed field reads from `key_journey_major/minor` to `development_journey_major/minor`.
-- Constructs full journey: `exposition_labels + dev_journey + ["I"]`, where exposition is `[I, V]` for interval=5, `[I, I]` for interval=8.
-- Passes `answer_interval` to `ResolvedBrief` constructor.
-
-### Step 4: answer_generator.py
-- Added `"octave"` to `VALID_ANSWER_TYPES`.
-- Early return for `answer_type == "octave"`: returns unaltered degrees and durations.
-
-### Step 5: subject_generator/generate.py
-- When `brief.answer_interval == 8`, sets `answer_type = "octave"` directly, bypassing `_detect_answer_type`.
-
-### Step 6: tools/exordium_writer.py
-- New standalone tool. Generates one subject pair once (using invention parameters), then reuses the same subject, CS, and zones for both genres.
-- Only the answer differs: octave for invention, tonal for fugue.
-- Shared overrides (affect, subject_length_bars, scope, stretto, harmonic_rhythm, codetta, opening_degree, opening_octave) ensure identical subject generation.
-- Imports helpers from subject_writer.py (no duplication).
-- Section 1: subject solo. Section 2: answer entry + CS simultaneously.
-- For invention (interval=8): answer one octave below, same key.
-- For fugue (interval=5): answer in dominant key (G when home=C).
-
-### Step 7: Execution
-- `python tools/exordium_writer.py --key C --tempo 100`
-- Seed: 184164347
-- 4 files in `output/exordium/`.
-- Both genres share the same subject `[1,4,3,4,6,1,7,2,4,1,7,5]`.
+### generate.py
+- Added import of `STEPWISE_BONUS`, `SUBJECT_MAX_SPAN_DIATONIC`, `degree_distance`.
+- Added `_compute_pitch_levels()` helper.
+- `span_bonus = 0` for invention genre (was `SPAN_BONUS = 30`).
+- Fort solver: receives `initial_pitch_level=km_final_pl`, `global_pl_bounds=(km_min, km_max)`, `max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC`.
+- Fort pitch levels computed with junction correction: `km_final_pl + dd(km_last, fort[0])`.
+- Kad solver: receives combined pitch-level bounds from km+fort.
+- CS weights: `stepwise_bonus=STEPWISE_BONUS`.
 
 ## Bob's Assessment
 
-**Both demos share the same subject** `[1,4,3,4,6,1,7,2,4,1,7,5]` and the same CS. Bars 1-2 are byte-identical across the two .note files.
+Subject range: D4–F5 = 15 semitones (minor 10th). Down from C5–F6 = 17 semitones. Compact, singable, arch contour.
 
-**Invention:** Bar 3 bass enters with the identical degree sequence one octave below (C4, F4, E4... all naturals). Both voices stay in C major. The theme is immediately recognisable in the lower register.
+CS: 62.5% stepwise motion (5/8 transitions). Ascending scale runs instead of triadic oscillation. The CS has a contour of its own.
 
-**Fugue:** Bar 3 bass enters with a tonal answer in G major (D4, G3, F#3...). The F# is the first accidental -- the listener hears a harmonic shift. The intervals are mutated at the tonic-dominant boundary.
+Two-voice texture: closer to a conversation than accompaniment. Different characters — subject has ornamental turns, CS has smooth steps.
 
-**Comparison:** Same subject, two different answers. The invention answer is a carbon copy in a lower register; the fugue answer introduces the dominant key. The difference is audible and comes entirely from answer_interval.
+Remaining fault: fugue bass register too deep (proximity-based rendering in tool, not generator issue).
 
 ## Chaz's Diagnosis
 
-1. `answer_interval` flows correctly: YAML -> brief_resolver (validates, resolves) -> ResolvedBrief -> generate.py (branches on value) -> answer_generator (handles "octave").
-2. When interval=8: `_detect_answer_type` bypassed, `answer_type="octave"`, answer degrees identical to subject degrees. Confirmed in output.
-3. Key journey: invention starts `[I, I, ...]`, fugue starts `[I, V, ...]`. Development journeys loaded from renamed YAML fields and truncated by scope.
-
-## Acceptance Criteria
-
-- [x] 4 files exist in `output/exordium/`.
-- [x] Both genres used same seed (184164347, visible in filenames).
-- [x] Invention .note shows identical degree sequences in both voices, one octave apart.
-- [x] Fugue .note shows tonal answer (degrees differ from subject), answer in G major.
-- [x] Both files have solo section then two-voice section.
-- [x] Tool runs without errors for both genres in single invocation.
+1. Pitch-level propagation: km_final_pl=2 → fort junction dd(3,1)=-2 → fort pl[0]=0 → fort extends to -5 → kad junction dd(3,6)=3 → kad pl[0]=-2 → kad extends to -6. Global span: 3-(-6) = 9 = SUBJECT_MAX_SPAN_DIATONIC. Constraint is binding.
+2. span_bonus=0 for invention: fort zone descends instead of climbing. Solver no longer seeks wide spans.
+3. Stepwise bonus: CS solver now prefers degree-adjacent moves. 62.5% stepwise vs ~25% before.
+4. No test files modified. No test runner invoked.

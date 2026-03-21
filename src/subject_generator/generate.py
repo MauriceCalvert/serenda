@@ -30,12 +30,14 @@ from src.subject_generator.constants import (
     SOLVER_MAX_SPAN_DIATONIC,
     SOLVER_TIME_LIMIT_MS,
     SPAN_BONUS,
+    STEPWISE_BONUS,
+    SUBJECT_MAX_SPAN_DIATONIC,
     SUSPENSION_CHAIN_BONUS,
     SUSPENSION_INDIVIDUAL_BONUS,
     TONIC_MAX_RECURRENCE,
     TRANSFORM_SAFETY_ORDER,
 )
-from src.subject_generator.harmony import compute_variable_intervals
+from src.subject_generator.harmony import compute_variable_intervals, degree_distance
 from src.subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
@@ -204,13 +206,14 @@ def _generate_single_seed(
                        km.score)
 
     # Phase 3: Continuation search — collect ALL feasible subjects.
+    span_bonus: int = SPAN_BONUS if brief.genre != "invention" else 0
     objective_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
         oscillation_penalty=OSCILLATION_PENALTY,
         ascending_bonus=ASCENDING_BONUS,
         contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         oblique_motion_bonus=OBLIQUE_MOTION_BONUS,
-        span_bonus=SPAN_BONUS,
+        span_bonus=span_bonus,
         leap_bonus=LEAP_BONUS,
     )
     closing_degrees: frozenset[int] = (
@@ -234,6 +237,11 @@ def _generate_single_seed(
         assert remainder > Fraction(0), (
             f"KM duration {km_dur} exceeds total {total_dur}"
         )
+        # Compute km pitch levels for global span propagation.
+        km_pls: list[int] = _compute_pitch_levels(degrees=km.degrees)
+        km_min_pl: int = min(km_pls)
+        km_max_pl: int = max(km_pls)
+        km_final_pl: int = km_pls[-1]
         # Enumerate fort + kad rhythm splits for this km's remainder.
         fort_kad_splits: list[tuple[Fraction, Fraction]] = _enumerate_fort_kad_splits(
             remainder=remainder,
@@ -291,12 +299,27 @@ def _generate_single_seed(
                     objective_weights=objective_weights,
                     time_limit_ms=SOLVER_TIME_LIMIT_MS,
                     preceding_degree=km.degrees[-1],
-                    max_span_diatonic=SOLVER_MAX_SPAN_DIATONIC,
+                    max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC,
+                    initial_pitch_level=km_final_pl,
+                    global_pl_bounds=(km_min_pl, km_max_pl),
                 )
                 fort_result: list[int] | None = solve_pitch_sequence(ctx=fort_ctx)
                 if fort_result is None:
                     n_fort_infeasible += 1
                     continue
+                # Compute combined pitch levels for kad propagation.
+                # Junction: fort's first note is at km_final_pl + dd(km_last, fort[0]).
+                fort_junction_pl: int = km_final_pl + degree_distance(
+                    d1=km.degrees[-1], d2=fort_result[0],
+                )
+                fort_pls: list[int] = [fort_junction_pl]
+                for fi in range(len(fort_result) - 1):
+                    fort_pls.append(fort_pls[-1] + degree_distance(
+                        d1=fort_result[fi], d2=fort_result[fi + 1],
+                    ))
+                combined_min_pl: int = min(km_min_pl, min(fort_pls))
+                combined_max_pl: int = max(km_max_pl, max(fort_pls))
+                combined_final_pl: int = fort_pls[-1]
                 for kad_rhythm in kad_rhythms:
                     kad_strong, kad_weak = classify_beats(
                         durations=kad_rhythm,
@@ -323,7 +346,9 @@ def _generate_single_seed(
                         objective_weights=objective_weights,
                         time_limit_ms=SOLVER_TIME_LIMIT_MS,
                         preceding_degree=fort_result[-1],
-                        max_span_diatonic=SOLVER_MAX_SPAN_DIATONIC,
+                        max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC,
+                        initial_pitch_level=combined_final_pl,
+                        global_pl_bounds=(combined_min_pl, combined_max_pl),
                     )
                     kad_result: list[int] | None = solve_pitch_sequence(ctx=kad_ctx)
                     if kad_result is None:
@@ -580,6 +605,16 @@ def _generate_single_seed(
 # ---------------------------------------------------------------------------
 
 
+def _compute_pitch_levels(
+    degrees: list[int] | tuple[int, ...],
+) -> list[int]:
+    """Cumulative pitch level from a degree sequence. pl[0] = 0."""
+    pls: list[int] = [0]
+    for i in range(len(degrees) - 1):
+        pls.append(pls[-1] + degree_distance(d1=degrees[i], d2=degrees[i + 1]))
+    return pls
+
+
 def _complementary_notes_per_bar(
     notes_per_bar: tuple[int, int],
 ) -> tuple[int, int]:
@@ -662,6 +697,7 @@ def _generate_countersubject(
         suspension_chain_bonus=SUSPENSION_CHAIN_BONUS,
         suspension_individual_bonus=SUSPENSION_INDIVIDUAL_BONUS,
         harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
+        stepwise_bonus=STEPWISE_BONUS,
     )
     susp_types: frozenset[str] = frozenset()
     if any(d == 7 for d in brief.inversion_distances):

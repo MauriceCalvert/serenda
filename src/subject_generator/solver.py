@@ -40,6 +40,7 @@ class ObjectiveWeights:
     suspension_chain_bonus: int = 0
     suspension_individual_bonus: int = 0
     harmonic_direction_bonus: int = 0
+    stepwise_bonus: int = 0
 
 
 @dataclasses.dataclass(frozen=True)
@@ -69,6 +70,8 @@ class SolverContext:
     prefix_degrees: list[int] | None = None
     preceding_degree: int | None = None
     max_span_diatonic: int | None = None
+    initial_pitch_level: int = 0
+    global_pl_bounds: tuple[int, int] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -329,7 +332,22 @@ def solve_pitch_sequence(
             model.new_int_var(lb=-max_span, ub=max_span, name=f"pl_{k}")
             for k in range(n)
         ]
-        model.add(pl[0] == 0)
+        # Junction: pl[0] depends on the degree chosen for d[0] and the
+        # preceding zone's final degree/pitch-level.
+        if ctx.preceding_degree is not None and ctx.initial_pitch_level != 0:
+            junction_tuples: list[tuple[int, int]] = []
+            for a in range(1, 8):
+                dd_val: int = degree_distance(d1=ctx.preceding_degree, d2=a)
+                jpl: int = ctx.initial_pitch_level + dd_val
+                if -max_span <= jpl <= max_span:
+                    junction_tuples.append((a, jpl))
+            assert len(junction_tuples) > 0, (
+                f"No valid junction pitch levels from preceding_degree="
+                f"{ctx.preceding_degree} at initial_pitch_level={ctx.initial_pitch_level}"
+            )
+            model.add_allowed_assignments([d[0], pl[0]], junction_tuples)
+        else:
+            model.add(pl[0] == ctx.initial_pitch_level)
         # Precompute the transition table once (same for every step).
         span_tuples: list[tuple[int, int, int, int]] = []
         for a in range(1, 8):
@@ -353,6 +371,19 @@ def solve_pitch_sequence(
         model.add_min_equality(pl_min, pl)
         model.add_max_equality(pl_max, pl)
         model.add(pl_max - pl_min <= max_span)
+
+        # Global bounds: incorporate pitch-level range from prior zones.
+        if ctx.global_pl_bounds is not None:
+            prior_min, prior_max = ctx.global_pl_bounds
+            eff_min: cp_model.IntVar = model.new_int_var(
+                lb=-max_span, ub=max_span, name="eff_min",
+            )
+            eff_max: cp_model.IntVar = model.new_int_var(
+                lb=-max_span, ub=max_span, name="eff_max",
+            )
+            model.add_min_equality(eff_min, [pl_min, model.new_constant(prior_min)])
+            model.add_max_equality(eff_max, [pl_max, model.new_constant(prior_max)])
+            model.add(eff_max - eff_min <= max_span)
 
     # Step 8: Pairwise parallel-fifth avoidance (CS only)
     for fv in ctx.fixed_voices:
@@ -524,6 +555,26 @@ def solve_pitch_sequence(
             model.add(abs_diff > 1).only_enforce_if(is_leap)
             model.add(abs_diff <= 1).only_enforce_if(is_leap.negated())
             objective_terms.append(is_leap * ctx.objective_weights.leap_bonus)
+
+    # Stepwise bonus: reward |degree_distance(d[k], d[k+1])| == 1
+    if ctx.objective_weights.stepwise_bonus > 0 and n >= 2:
+        step_set: frozenset[tuple[int, int]] = frozenset(
+            (a, b) for a in range(1, 8) for b in range(1, 8)
+            if abs(degree_distance(d1=a, d2=b)) == 1
+        )
+        non_step: list[tuple[int, int]] = [
+            (a, b) for a in range(1, 8) for b in range(1, 8)
+            if (a, b) not in step_set
+        ]
+        for k in range(n - 1):
+            is_step: cp_model.IntVar = model.new_bool_var(name=f"step_{k}")
+            model.add_allowed_assignments(
+                [d[k], d[k + 1]], list(step_set),
+            ).only_enforce_if(is_step)
+            model.add_allowed_assignments(
+                [d[k], d[k + 1]], non_step,
+            ).only_enforce_if(is_step.negated())
+            objective_terms.append(is_step * ctx.objective_weights.stepwise_bonus)
 
     # Contrary motion (CS only)
     if ctx.fixed_voices and ctx.objective_weights.contrary_motion_bonus > 0:

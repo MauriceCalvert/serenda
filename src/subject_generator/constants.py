@@ -32,6 +32,11 @@ KOPFMOTIV_SPAN_INV:   int = 9
 # 7 = octave in diatonic steps.
 SOLVER_MAX_SPAN_DIATONIC: int = 7
 
+# Global diatonic span across all subject zones (km + fort + kad).
+# Propagated via initial_pitch_level / global_pl_bounds in the solver.
+# 7 = octave, 9 = 10th.
+SUBJECT_MAX_SPAN_DIATONIC: int = 9
+
 # ---------------------------------------------------------------------------
 # Interval safety classes
 # ---------------------------------------------------------------------------
@@ -198,6 +203,7 @@ LEAP_BONUS:               int = 20
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = 30
 OBLIQUE_MOTION_BONUS:     int = 20
+STEPWISE_BONUS:           int = 25
 
 # CS rhythm pre-filtering cap
 CS_RHYTHM_CANDIDATES_MAX: int = 50
