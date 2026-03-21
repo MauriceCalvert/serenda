@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-03-21 22:43 UTC — Exordium Implementation: answer_interval + exordium demo writer
+
+Added `answer_interval` parameter (5 or 8) to genre YAML, domain, brief_resolver, answer_generator, and subject_generator. Invention uses octave answer (interval=8, same degrees, same key). Fugue uses 5th answer (interval=5, tonal mutation, dominant key). Renamed `key_journey_*` to `development_journey_*` in YAML; brief_resolver constructs full journey from exposition keys + dev journey + [I]. New `tools/exordium_writer.py` renders exordium demos (subject solo + answer entry with CS) as MIDI and .note. Bob: invention and fugue exordiums are audibly distinct. Chaz: data flows correctly end-to-end, all acceptance criteria met.
+
 ## 2026-03-20 16:18 UTC — Replace blocks with vertical + horizontal cell tables
 
 Deleted EpisodeBlock. CellTables has vertical (compatibility) and horizontal (chaining) dicts. Cell extraction skips first half bar, starts on strong beats only. Runtime chaining in demo section 9.

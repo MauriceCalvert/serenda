@@ -156,7 +156,7 @@ class GeneratedSubjectPair:
     subject_durations: list[Fraction]         # one per note, whole-note units
     answer_degrees:    list[int]              # 1-based; tonal or real
     answer_durations:  list[Fraction]         # same rhythm as subject (tonal) or modified (real)
-    answer_type:       str                    # "tonal" | "real"
+    answer_type:       str                    # "tonal" | "real" | "octave"
     cs1_degrees:       list[int]              # 1-based; generated against subject by generate_cs1
     cs1_durations:     list[Fraction]         # interlocks with subject rhythm; same total duration
     cs2_degrees:       list[int] | None       # 1-based; None for 2-voice
@@ -190,6 +190,7 @@ class ResolvedBrief:
     opening_octave:         int
     codetta:                str              # "none" | "optional" | "required"
     subject_modulates:      bool
+    answer_interval:        int              # 5 (5th) or 8 (octave)
     instrument_profile:     InstrumentProfile
     seed:                   int
     sequenceability_weight: float            # from affect; in [0.0, 1.0]

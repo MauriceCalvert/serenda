@@ -7,7 +7,7 @@ TONAL_TRANSPOSITION_DOMINANT_REGION: int = 3  # diatonic steps up (fourth)
 TONIC_REGION:    frozenset[int] = frozenset({1, 2, 3, 4})
 DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 
-VALID_ANSWER_TYPES:    frozenset[str] = frozenset({"tonal", "real"})
+VALID_ANSWER_TYPES:    frozenset[str] = frozenset({"tonal", "real", "octave"})
 VALID_OPENING_DEGREES: frozenset[int] = frozenset({1, 5})
 
 
@@ -53,6 +53,9 @@ def generate_answer(
             f"subject_modulates=False but answer_key_path={answer_key_path!r} was supplied. "
             f"Set answer_key_path=None when the subject does not modulate."
         )
+
+    if answer_type == "octave":
+        return list(subject_degrees), list(subject_durations)
 
     answer_degrees: list[int]
 

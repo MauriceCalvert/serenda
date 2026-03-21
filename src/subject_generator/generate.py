@@ -487,10 +487,13 @@ def _generate_single_seed(
                     answer_durations=cs2_durations,
                     zone_boundaries=zone_bounds,
                 )
-        answer_type: str = _detect_answer_type(
-            degrees=subject_degrees,
-            opening_degree=brief.opening_degree,
-        )
+        if brief.answer_interval == 8:
+            answer_type: str = "octave"
+        else:
+            answer_type: str = _detect_answer_type(
+                degrees=subject_degrees,
+                opening_degree=brief.opening_degree,
+            )
         answer_degrees, answer_durations = generate_answer(
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,

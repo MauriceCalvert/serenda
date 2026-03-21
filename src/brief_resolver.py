@@ -23,6 +23,7 @@ VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "
 VALID_MODES: frozenset = frozenset({"major", "minor"})
 VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
 VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
+VALID_ANSWER_INTERVALS: frozenset = frozenset({5, 8})
 
 STRETTO_SEQUENCE_WARNING: str = (
     "stretto=required with archetype=sequence: span limit 5st will reject all "
@@ -218,14 +219,27 @@ def resolve(
     else:
         home_key = random.Random(seed).choice(key_set)
 
+    answer_interval: int = int(merged.get("answer_interval", 5))
+    assert answer_interval in VALID_ANSWER_INTERVALS, (
+        f"answer_interval must be in {VALID_ANSWER_INTERVALS}, got {answer_interval}"
+    )
+
     if "key_journey" in brief:
         journey_labels = brief["key_journey"]
     else:
-        raw_journey = merged["key_journey_major"] if mode == "major" else merged["key_journey_minor"]
-        journey_labels = key_journey_resolver.truncate_journey(
-            journey=raw_journey,
+        mode_key: str = "major" if mode == "major" else "minor"
+        dev_journey: list[str] = merged[f"development_journey_{mode_key}"]
+        dev_journey = key_journey_resolver.truncate_journey(
+            journey=dev_journey,
             scope=merged["scope"],
         )
+
+        if answer_interval == 5:
+            exposition_labels: list[str] = ["I", "V"]
+        else:
+            exposition_labels = ["I", "I"]
+
+        journey_labels = exposition_labels + dev_journey + ["I"]
 
     subject_key_path = key_journey_resolver.resolve_journey(
         home_key=home_key,
@@ -275,6 +289,7 @@ def resolve(
         opening_octave=opening_octave,
         codetta=codetta,
         subject_modulates=subject_modulates,
+        answer_interval=answer_interval,
         instrument_profile=instrument_profile,
         seed=seed,
         sequenceability_weight=sequenceability_weight,
