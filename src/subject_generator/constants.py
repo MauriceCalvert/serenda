@@ -4,20 +4,13 @@ from fractions import Fraction
 
 
 # ---------------------------------------------------------------------------
-# Retry / relaxation limits (T4)
-# ---------------------------------------------------------------------------
-
-MAX_LAYER2_RETRIES:   int = 200
-MAX_RELAXATION_STEPS: int = 3
-
-# ---------------------------------------------------------------------------
 # Zone note-count derivation
 # ---------------------------------------------------------------------------
 
 KM_MIN_NOTES:         int = 3
 KM_MAX_NOTES_OFFSET:  int = 2   # km_max = length_bars + KM_MAX_NOTES_OFFSET
 KAD_MIN_NOTES:        int = 2
-FORT_MIN_NOTES:       int = 2
+FORT_MIN_NOTES:       int = 3
 MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
 
 # ---------------------------------------------------------------------------
@@ -124,7 +117,7 @@ DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
 
 VALID_DURATIONS: frozenset[Fraction] = frozenset({
     Fraction(1, 2), Fraction(3, 8), Fraction(1, 4),
-    Fraction(1, 8), Fraction(1, 16),
+    Fraction(3, 16), Fraction(1, 8), Fraction(1, 16),
 })
 
 # ---------------------------------------------------------------------------
@@ -132,24 +125,12 @@ VALID_DURATIONS: frozenset[Fraction] = frozenset({
 # ---------------------------------------------------------------------------
 
 SLOTS_PER_WHOLE_NOTE:  int = 16
-CHECKER_OCTAVE:        int = 4
-KOPFMOTIV_BASE_UNIT:   Fraction = Fraction(1, 8)
-HARMONIC_RHYTHM_ORDER: tuple[str, ...] = ("beat", "half_bar", "bar")
-
-# ---------------------------------------------------------------------------
-# T7a constants
-# ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
 # Pair quality thresholds (pair_rules.md)
 # ---------------------------------------------------------------------------
 
 COMPLEMENTARITY_MIN: float = 0.3
-COMPLEMENTARITY_PREFERRED: float = 0.5
-STEP_PREFERENCE_MIN: float = 0.6
-FRAGMENT_YIELD_MIN: int = 10
-SEQUENCEABLE_LEVELS_MIN: int = 3
-SEQUENCEABLE_LEVELS_PREFERRED: int = 4
 PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 
 # ---------------------------------------------------------------------------
@@ -185,17 +166,14 @@ CODETTA_MAX_BARS:        int = 2
 # ---------------------------------------------------------------------------
 # Maximum single-note duration in a subject (prevents degenerate partitions)
 # ---------------------------------------------------------------------------
-
-SUBJECT_MAX_DURATION: Fraction = Fraction(1, 2)
-
-# ---------------------------------------------------------------------------
 # CP-SAT pipeline constants (T2+)
 # ---------------------------------------------------------------------------
 
 KOPFMOTIV_TOP_K:          int = 5
 PHASE3_SUBJECT_CAP:       int = 30
 CELL_TABLE_MAX_CELLS:     int = 40
-KOPFMOTIV_QUALITY_THRESHOLD: float = 0.90
+KOPFMOTIV_QUALITY_THRESHOLD: float = 0.80
+KOPFMOTIV_MIN_POOL:          int   = 20
 SEED_COUNT:               int = 1
 SOLVER_TIME_LIMIT_MS:     int = 800
 CS_SOLVER_TIME_LIMIT_MS:  int = 200
@@ -219,7 +197,7 @@ STEPWISE_BONUS:           int = 25
 CS_RHYTHM_CANDIDATES_MAX: int = 40
 
 # Early-exit threshold: stop CS rhythm search after this many feasible results
-CS_FEASIBLE_EARLY_EXIT:   int = 5
+CS_FEASIBLE_EARLY_EXIT:   int = 10
 
 # Maximum orderings kept per duration multiset in fortspinnung enumeration.
 # Prevents multisets with many permutations (e.g. {1/2, 1/4, 1/8, 1/8} = 12)

@@ -22,7 +22,6 @@ from src.subject_generator.constants import (
     ASCENDING_BONUS,
     CONTRARY_MOTION_BONUS,
     FIGURE_WEIGHT,
-    KOPFMOTIV_TOP_K,
     LEAP_BONUS,
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
@@ -158,7 +157,6 @@ def _generate_single_seed(
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
         return None
-    kopfmotiv_candidates = kopfmotiv_candidates[:KOPFMOTIV_TOP_K]
     _logger.debug("kopfmotiv candidates: %d", len(kopfmotiv_candidates))
     for i, km in enumerate(kopfmotiv_candidates):
         _logger.debug("  [%d] deg=%s dur=%s score=%.4f",

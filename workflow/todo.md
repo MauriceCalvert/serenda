@@ -6,8 +6,8 @@ Conductor reads at chat start.
 
 CP-SAT constraint pipeline operational (2026-03-16). 129 tests, 129 passed.
 Subject generator produces subjects with CS via exhaustive kopfmotiv search
-+ CP-SAT continuation + CP-SAT countersubject. All subjects have near-identical
-rhythm (root cause: `rhythm_density` assigns a single base note value).
++ CP-SAT continuation + CP-SAT countersubject. Rhythm variety now driven by
+`notes_per_bar` partition enumeration with zone-specific orderings.
 
 Subject checker validated against subject09, subject17, subject19 (2026-03-12).
 subject17 is the best; subject09 inversion unusable; subject19 severely constrained.
@@ -20,27 +20,12 @@ Episode planner does not use the catalogue; `fragment_from` extracts directly.
 
 ## Now
 
-### ACTIVE: Replace `rhythm_density` with `notes_per_bar`
-
-Affect specifies `notes_per_bar: [min, max]` (e.g. [3, 5] for Freude).
-System enumerates all valid-duration partitions per zone. See full design
-in previous revision of this file (git) or subject_architecture.md §21.
-
-Files to change: domain.py, 8 affect YAMLs, brief_resolver.py, sg_constants.py,
-sg_rhythm_enum.py (full rewrite), sg_generate.py, and 3 test files. See
-subject_architecture.md §21 Phase 1 for zone-specific rhythm rules.
-
-### Deferred fixes
+### Deferred fixes (modules not yet built — carry forward)
 
 - G8 in `episode_planner.md`: `imitation_offset_for` threshold wrong.
 - F2 in `episode_renderer.md` step 3: index `spec.octaves[voice]` by
   fragment position `j`, not bar loop variable `i`.
 - F3 in `cadence_renderer.md`: document template durations as fraction-of-bar.
-- Delete diagnostic files: `diag_cs.py`, `diag_rhythm.py`, `diag_rank.py`,
-  `diag_variety.py`, `diag_seeds.py`.
-- Remove diagnostic prints from sg_generate.py.
-- Old monolithic `data/rhetoric/affects.yaml` retains dispositio, energy_levels,
-  key_characters, rhythm_patterns — dead code for affects section. Clean up.
 
 ---
 

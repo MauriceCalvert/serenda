@@ -14,7 +14,6 @@ from src.subject_checker import (
 )
 from src.subject_generator.constants import (
     CHORD_TONES,
-    STEP_PREFERENCE_MIN,
 )
 from src.subject_generator.harmony import (
     combined_safe_intervals,

@@ -18,10 +18,10 @@ from src.subject_checker import (
 from src.subject_generator.constants import (
     CHORD_TONES,
     KOPFMOTIV_EXHAUST_LIMIT,
+    KOPFMOTIV_MIN_POOL,
     KOPFMOTIV_QUALITY_THRESHOLD,
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
-    KOPFMOTIV_TOP_K,
 )
 from src.subject_generator.harmony import (
     combined_safe_intervals,
@@ -141,17 +141,20 @@ def search_kopfmotiv(
             counts[4], deg_counts[4],
         )
 
-    # Quality-threshold selection: take all candidates within 90% of the
-    # best score, shuffle with the seed RNG, then return top K.  This
-    # gives different seeds different kopfmotiv heads while guaranteeing
-    # minimum quality (all candidates are within 10% of the best).
+    # Quality-threshold selection: take all candidates within the
+    # threshold of the best score, but guarantee at least MIN_POOL
+    # candidates (backfilling from ranked order if the threshold pool
+    # is too small).  Shuffle with the seed RNG so different seeds
+    # explore different kopfmotiv heads first.
     if ranked:
         score_floor: float = ranked[0].score * KOPFMOTIV_QUALITY_THRESHOLD
         quality_pool: list[KopfmotivCandidate] = [
             c for c in ranked if c.score >= score_floor
         ]
+        if len(quality_pool) < KOPFMOTIV_MIN_POOL:
+            quality_pool = ranked[:KOPFMOTIV_MIN_POOL]
         rng.shuffle(quality_pool)
-        return quality_pool[:KOPFMOTIV_TOP_K]
+        return quality_pool
 
     return []
 

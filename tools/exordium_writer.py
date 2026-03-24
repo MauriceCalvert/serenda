@@ -49,7 +49,8 @@ OUTPUT_DIR: Path = _ROOT / "output" / "exordium"
 GENRES: tuple[str, ...] = ("invention", "fugue_2")
 
 # Minimum vertical separation between simultaneous voices (semitones).
-MIN_VOICE_SEPARATION_ST: int = 2
+# 3 = minor third; voices closer than a 3rd in the same register clash.
+MIN_VOICE_SEPARATION_ST: int = 3
 
 # Target MIDI range for the subject voice.
 SUBJECT_MIDI_FLOOR: int = 53   # F3 — bottom of harpsichord RH
@@ -364,6 +365,7 @@ def main() -> None:
         "codetta": "optional",
         "opening_degree": 1,
         "opening_octave": 4,
+        "exordium": "standard_exposition"
     }
 
     # Generate a full subject pair per genre so each CS is validated

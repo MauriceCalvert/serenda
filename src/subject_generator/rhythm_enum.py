@@ -9,7 +9,6 @@ from src.subject_generator.constants import (
     KM_MAX_NOTES_OFFSET,
     KM_MIN_NOTES,
     MIN_CLOSING_DURATION,
-    SUBJECT_MAX_DURATION,
     VALID_DURATIONS,
 )
 from src.subject_generator.metre import (
@@ -19,10 +18,7 @@ from src.subject_generator.metre import (
 
 
 # Durations sorted descending for partition enumeration.
-_SORTED_DURATIONS: list[Fraction] = sorted(
-    (d for d in VALID_DURATIONS if d <= SUBJECT_MAX_DURATION),
-    reverse=True,
-)
+_SORTED_DURATIONS: list[Fraction] = sorted(VALID_DURATIONS, reverse=True)
 
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
@@ -48,20 +44,35 @@ def _has_duration_run(
     return False
 
 
+def _undotted(dur: Fraction) -> Fraction:
+    """The undotted base value of a duration.
+
+    Dotted durations have numerator 3: 3/8 (dotted crotchet),
+    3/16 (dotted quaver), 3/32 (dotted semiquaver).  The undotted
+    base is 2/3 of the dotted value: 3/8 -> 1/4, 3/16 -> 1/8.
+    Simple durations return unchanged.
+    """
+    if dur.numerator == 3:
+        return Fraction(dur.denominator // 2, dur.denominator)
+    return dur
+
+
 def _check_grid_alignment(
     pattern: list[Fraction],
     zone_onset: Fraction,
     bl: Fraction,
 ) -> bool:
-    """Return True if every note starts on its own duration grid
-    and no note crosses a bar boundary.
+    """Every note onset must fall on its own undotted grid,
+    and no note may cross a bar boundary.
 
-    Simple durations (1/n): grid = duration itself.
-    Dotted durations (3/n): grid = undotted value (2/3 of duration).
+    A dotted quaver (3/16) must start on the quaver (1/8) grid.
+    A plain semiquaver (1/16) must start on the semiquaver grid.
+    This prevents dotted durations from pushing subsequent notes
+    onto subdivisions finer than their notated value requires.
     """
     onset: Fraction = zone_onset
     for dur in pattern:
-        grid: Fraction = dur * Fraction(2, 3) if dur.numerator == 3 else dur
+        grid: Fraction = _undotted(dur=dur)
         if onset % grid != 0:
             return False
         bar_pos: Fraction = onset % bl
@@ -230,7 +241,7 @@ def _order_fortspinnung(
 def _partition_zone(
     zone_duration: Fraction,
     n_notes: int,
-    max_duration: Fraction = SUBJECT_MAX_DURATION,
+    max_duration: Fraction = max(VALID_DURATIONS),
     min_duration: Fraction = Fraction(1, 32),
 ) -> list[list[Fraction]]:
     """Return all multisets of n_notes valid durations summing to zone_duration.
@@ -401,7 +412,7 @@ def enumerate_km_rhythm_patterns(
         km_dur_set: set[Fraction] = set()
         _collect_sums(
             notes_left=n,
-            max_dur=SUBJECT_MAX_DURATION,
+            max_dur=max(VALID_DURATIONS),
             current_sum=Fraction(0),
             km_dur_cap=km_dur_cap,
             results=km_dur_set,

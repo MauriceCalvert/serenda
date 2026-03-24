@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-03-24 NPB-1: Replace rhythm_density with notes_per_bar
+
+Replaced the old single-base-note `rhythm_density` system with affect-level
+`notes_per_bar: [min, max]` ranges driving zone-specific duration partition
+enumeration.
+
+**Code changes:**
+- `data/rhetoric/affects/*.yaml` (all 8): replaced `rhythm_density` with `notes_per_bar`
+- `src/subject_generator/rhythm_enum.py`: full rewrite — partition-based enumeration
+  with `_derive_zone_note_counts`, `_partition_zone`, zone-specific orderings
+  (kopfmotiv long-opening, fortspinnung permutation-capped, kadenz ascending)
+- `src/subject_generator/continuation.py`: passes `notes_per_bar` from brief
+  to `enumerate_rhythm_patterns` for fort and kad zones
+- `src/subject_generator/generate.py`: wired to partition-based km enumeration
+- `src/subject_generator/constants.py`: zone note-count constants
+- `src/domain.py`, `src/brief_resolver.py`: `notes_per_bar` field on ResolvedBrief
+
+**Also completed (deferred fixes):**
+- Deleted diagnostic files: `diag_cs.py`, `diag_rhythm.py`, `diag_rank.py`,
+  `diag_variety.py`, `diag_seeds.py`
+- Removed diagnostic prints from generate.py
+- Deleted old monolithic `data/rhetoric/affects.yaml`
+
+**Remaining deferred fixes (modules not yet built):**
+- G8 `imitation_offset_for` threshold — episode planner not implemented yet
+- F2 episode_renderer index bug — module not implemented yet
+- F3 cadence_renderer template docs — module not implemented yet
+
 ## 2026-03-24 EX-1: Exordium Recipe System
 
 Refactored exordium opening technique from hardcoded logic to data-driven YAML recipes.

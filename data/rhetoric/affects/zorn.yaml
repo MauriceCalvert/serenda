@@ -12,8 +12,8 @@ interval_vocabulary:
   ascending_bias:       0.50
   chromaticism:         chromatic_passing
 
-contour:              wave
-notes_per_bar:        [5, 7]
+contour:              mixed
+notes_per_bar:        [5, 8]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.35
 archetype_bias_refinement: [compound, chromatic, triadic]

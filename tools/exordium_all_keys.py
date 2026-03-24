@@ -19,8 +19,11 @@ _ROOT: Path = Path(__file__).resolve().parent.parent
 #     "Cm", "Dm", "Em", "Fm", "Gm", "Am", "Bm",
 #     "C#m", "F#m", "Bbm", "Ebm", "Abm",
 # )
+# ALL_KEYS: tuple[str, ...] = (
+# "A","Am","Bb","Bbm","C","Cm","C#","C#m","D","Dm","Eb","Ebm","F","Fm"
+# )
 ALL_KEYS: tuple[str, ...] = (
-"A","Am","Bb","Bbm","C","Cm","C#","C#m","D","Dm","Eb","Ebm","F","Fm"
+"C","C","C","C"
 )
 
 logger: logging.Logger = logging.getLogger(__name__)

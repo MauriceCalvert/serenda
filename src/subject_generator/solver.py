@@ -104,7 +104,6 @@ class SolverContext:
     ascending_bias: float
     objective_weights: ObjectiveWeights
     time_limit_ms: int
-    allow_suspensions: bool = False
     suspension_types: frozenset[str] = dataclasses.field(default_factory=frozenset)
     variable_intervals: frozenset[int] = dataclasses.field(default_factory=frozenset)
     stretto_offsets: list[Fraction] | None = None
@@ -462,13 +461,10 @@ def solve_pitch_sequence(
             objective_terms.append(placed_inv * ctx.objective_weights.figure_weight)
 
     # Hard oscillation ban (D010: generators prevent) and repeated-degree ban.
-    # Both apply to subject zones only (fort/kad). CS voices need neighbour
-    # notes (C-D-C) and held notes (C-C) as standard counterpoint devices.
-    if not ctx.allow_suspensions:
-        for k in range(n - 2):
-            model.add(d[k] != d[k + 2])
-        for k in range(n - 1):
-            model.add(d[k] != d[k + 1])
+    for k in range(n - 2):
+        model.add(d[k] != d[k + 2])
+    for k in range(n - 1):
+        model.add(d[k] != d[k + 1])
 
     # Ascending bias
     if ctx.objective_weights.ascending_bonus > 0:
