@@ -169,13 +169,15 @@ def _has_collision_with_events(
     other_events: list[_Event],
 ) -> bool:
     """Return True if any note in my sequence is closer than MIN_VOICE_SEPARATION_ST
-    to a simultaneously sounding note in other_events."""
-    for i, (m_on, m_dur) in enumerate(zip(my_onsets, my_durations)):
-        m_end: Fraction = m_on + m_dur
+    to a simultaneously sounding note in other_events.
+
+    Checks at each of my onset points what other notes are sounding.
+    """
+    for i, m_on in enumerate(my_onsets):
         for ev in other_events:
             ev_end: Fraction = ev.onset + ev.duration
-            # Check temporal overlap.
-            if m_on < ev_end and ev.onset < m_end:
+            # Is the other event sounding at my onset?
+            if ev.onset <= m_on < ev_end:
                 if abs(my_midi[i] - ev.pitch) < MIN_VOICE_SEPARATION_ST:
                     return True
     return False
@@ -202,11 +204,10 @@ def _build_exordium_events(
         if rev.material == "silent":
             continue
 
-        default_oct: int = brief.opening_octave - rev.voice
-
         if rev.voice not in voice_octaves:
             # First voice to enter the piece: tessitura-check the default.
             if not voice_octaves:
+                default_oct: int = brief.opening_octave
                 oct: int = _pick_voice_octave(
                     degrees=rev.degrees,
                     pitch_levels=rev.pitch_levels,
@@ -215,7 +216,9 @@ def _build_exordium_events(
                     default_octave=default_oct,
                 )
             else:
-                oct = default_oct
+                # Derive default from the first voice's resolved octave.
+                first_voice: int = min(voice_octaves.keys())
+                oct = voice_octaves[first_voice] - (rev.voice - first_voice)
         else:
             oct = voice_octaves[rev.voice]
 
