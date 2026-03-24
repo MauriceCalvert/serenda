@@ -181,9 +181,34 @@ class GeneratedSubjectPair:
     home_key:          str                    # key string, e.g. "C", "Am"
     metre:             tuple[int, int]        # (numerator, denominator)
     cs1_transform:     str = ""               # name of transformation used for CS1
+    stretto_offset:    Fraction | None = None  # kopfmotiv stretto offset; None if no stretto
     cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
     cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
     cell_tables: object | None = None           # CellTables
+
+
+@dataclass(frozen=True)
+class ExordiumEventSpec:
+    voice:    int     # 0-based voice index
+    material: str     # from VALID_MATERIALS
+    onset:    str     # symbolic onset string
+
+
+@dataclass(frozen=True)
+class ExordiumRecipe:
+    name:        str
+    voice_count: tuple[int, int]          # (min, max) supported
+    events:      tuple[ExordiumEventSpec, ...]
+
+
+@dataclass(frozen=True)
+class ExordiumEvent:
+    voice:        int              # 0-based voice index
+    material:     str              # from VALID_MATERIALS
+    onset:        Fraction         # resolved whole-note offset
+    degrees:      list[int]        # 1-based diatonic degrees
+    durations:    list[Fraction]   # whole-note units
+    pitch_levels: list[int]        # cumulative diatonic offsets
 
 
 @dataclass(frozen=True)
@@ -207,6 +232,7 @@ class ResolvedBrief:
     codetta:                str              # "none" | "optional" | "required"
     subject_modulates:      bool
     answer_interval:        int              # 5 (5th) or 8 (octave)
+    exordium:               str              # recipe name, e.g. "standard_exposition"
     instrument_profile:     InstrumentProfile
     seed:                   int
     sequenceability_weight: float            # from affect; in [0.0, 1.0]

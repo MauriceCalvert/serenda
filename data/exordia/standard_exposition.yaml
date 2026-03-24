@@ -1,0 +1,14 @@
+name: standard_exposition
+voice_count: [2, 4]
+description: >
+  Subject solo followed by answer entry with counter-subject.
+events:
+  - voice: 0
+    material: subject
+    onset: "0"
+  - voice: 1
+    material: answer
+    onset: subject_end
+  - voice: 0
+    material: counter_subject
+    onset: subject_end

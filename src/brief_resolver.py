@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 
 from src.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
+from src.exordium_recipe import load_recipe
 from src import key_journey_resolver
 
 
@@ -24,6 +25,7 @@ VALID_MODES: frozenset = frozenset({"major", "minor"})
 VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
 VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
 VALID_ANSWER_INTERVALS: frozenset = frozenset({5, 8})
+EXORDIA_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "exordia"
 
 STRETTO_SEQUENCE_WARNING: str = (
     "stretto=required with archetype=sequence: span limit 5st will reject all "
@@ -224,6 +226,9 @@ def resolve(
         f"answer_interval must be in {VALID_ANSWER_INTERVALS}, got {answer_interval}"
     )
 
+    exordium_name: str = str(merged.get("exordium", "standard_exposition"))
+    load_recipe(name=exordium_name, exordia_dir=EXORDIA_DIR)
+
     if "key_journey" in brief:
         journey_labels = brief["key_journey"]
     else:
@@ -290,6 +295,7 @@ def resolve(
         codetta=codetta,
         subject_modulates=subject_modulates,
         answer_interval=answer_interval,
+        exordium=exordium_name,
         instrument_profile=instrument_profile,
         seed=seed,
         sequenceability_weight=sequenceability_weight,

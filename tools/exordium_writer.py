@@ -23,10 +23,9 @@ if str(_ROOT) not in sys.path:
 import mido
 
 from src.brief_resolver import resolve
-from src.domain import GeneratedSubjectPair, ResolvedBrief
+from src.domain import ExordiumEvent, ExordiumRecipe, GeneratedSubjectPair, ResolvedBrief
+from src.exordium_recipe import load_recipe, resolve_recipe
 from src.subject_generator.generate import generate
-from src.subject_generator.harmony import compute_pitch_levels
-
 from tools.subject_writer import (
     _Event,
     _add_voice,
@@ -57,16 +56,16 @@ SUBJECT_MIDI_FLOOR: int = 53   # F3 — bottom of harpsichord RH
 SUBJECT_MIDI_CEILING: int = 84  # C6 — comfortable RH upper bound
 
 
-def _pick_subject_octave(
+def _pick_voice_octave(
     degrees: list[int],
     pitch_levels: list[int],
     home_key: str,
     opening_degree: int,
     default_octave: int,
 ) -> int:
-    """Choose an opening octave that keeps the subject within a sensible register.
+    """Choose an opening octave that keeps any voice within a sensible register.
 
-    Tries the default octave first, then shifts up or down until the subject's
+    Tries the default octave first, then shifts up or down until the voice's
     lowest note is at or above SUBJECT_MIDI_FLOOR and the highest is at or
     below SUBJECT_MIDI_CEILING.
     """
@@ -111,95 +110,44 @@ def _build_onsets(durations: list[Fraction]) -> list[Fraction]:
     return onsets
 
 
-def _cs_has_collision(
-    cs_midi: list[int],
-    ans_midi: list[int],
-    cs_onsets: list[Fraction],
-    ans_onsets: list[Fraction],
-    answer_durations: list[Fraction],
-) -> bool:
-    """Return True if CS and answer are closer than MIN_VOICE_SEPARATION_ST anywhere."""
-    # Check simultaneous onsets.
-    ai: int = 0
-    ci: int = 0
-    while ai < len(ans_onsets) and ci < len(cs_onsets):
-        if ans_onsets[ai] == cs_onsets[ci]:
-            if abs(cs_midi[ci] - ans_midi[ai]) < MIN_VOICE_SEPARATION_ST:
-                return True
-            ai += 1
-            ci += 1
-        elif ans_onsets[ai] < cs_onsets[ci]:
-            ai += 1
-        else:
-            ci += 1
-    # Check sounding-against: at each CS onset, what answer note is sounding?
-    ans_pos: Fraction = Fraction(0)
-    for ci_idx in range(len(cs_onsets)):
-        cs_on: Fraction = cs_onsets[ci_idx]
-        ans_idx: int = -1
-        ans_pos = Fraction(0)
-        for a_i in range(len(answer_durations)):
-            if ans_pos <= cs_on < ans_pos + answer_durations[a_i]:
-                ans_idx = a_i
-                break
-            ans_pos += answer_durations[a_i]
-        if ans_idx >= 0:
-            if abs(cs_midi[ci_idx] - ans_midi[ans_idx]) < MIN_VOICE_SEPARATION_ST:
-                return True
-    return False
-
-
-def _find_safe_cs_octave(
-    cs_degrees: list[int],
-    cs_pitch_levels: list[int],
-    cs_durations: list[Fraction],
-    answer_degrees: list[int],
-    answer_pitch_levels: list[int],
-    answer_durations: list[Fraction],
+def _find_safe_octave(
+    degrees: list[int],
+    pitch_levels: list[int],
+    durations: list[Fraction],
+    other_events: list[_Event],
     home_key: str,
-    cs_opening_octave: int,
-    answer_opening_octave: int,
+    default_octave: int,
+    start: Fraction = Fraction(0),
 ) -> int:
-    """Find a CS opening octave within the target tessitura that avoids voice collisions.
+    """Find an opening octave that avoids collisions with already-rendered events.
 
-    Tries the default octave first, then shifts up or down (preferring the
-    direction that stays within SUBJECT_MIDI_FLOOR..SUBJECT_MIDI_CEILING).
+    Uses penalty-based search: collision is worst, then ceiling/floor violations.
     """
-    cs_onsets: list[Fraction] = _build_onsets(cs_durations)
-    ans_onsets: list[Fraction] = _build_onsets(answer_durations)
-    ans_midi: list[int] = degrees_to_midi_with_octave(
-        degrees=answer_degrees,
-        pitch_levels=answer_pitch_levels,
-        home_key=home_key,
-        opening_degree=answer_degrees[0],
-        opening_octave=answer_opening_octave,
-    )
+    my_onsets: list[Fraction] = [start + o for o in _build_onsets(durations)]
 
-    best_oct: int = cs_opening_octave
+    best_oct: int = default_octave
     best_penalty: float = float("inf")
 
     for offset in range(0, 4):
         for direction in (0, 1, -1):
-            oct: int = cs_opening_octave + direction * offset
+            oct: int = default_octave + direction * offset
             if oct < 1 or oct > 7:
                 continue
-            cs_midi: list[int] = degrees_to_midi_with_octave(
-                degrees=cs_degrees,
-                pitch_levels=cs_pitch_levels,
+            my_midi: list[int] = degrees_to_midi_with_octave(
+                degrees=degrees,
+                pitch_levels=pitch_levels,
                 home_key=home_key,
-                opening_degree=cs_degrees[0],
+                opening_degree=degrees[0],
                 opening_octave=oct,
             )
-            collision: bool = _cs_has_collision(
-                cs_midi=cs_midi,
-                ans_midi=ans_midi,
-                cs_onsets=cs_onsets,
-                ans_onsets=ans_onsets,
-                answer_durations=answer_durations,
+            collision: bool = _has_collision_with_events(
+                my_midi=my_midi,
+                my_onsets=my_onsets,
+                my_durations=durations,
+                other_events=other_events,
             )
-            # Penalty: collision is worst, then ceiling/floor violations.
-            ceiling_excess: int = max(0, max(cs_midi) - SUBJECT_MIDI_CEILING)
-            floor_deficit: int = max(0, SUBJECT_MIDI_FLOOR - min(cs_midi))
+            ceiling_excess: int = max(0, max(my_midi) - SUBJECT_MIDI_CEILING)
+            floor_deficit: int = max(0, SUBJECT_MIDI_FLOOR - min(my_midi))
             penalty: float = (
                 1000.0 * int(collision)
                 + 10.0 * ceiling_excess
@@ -214,100 +162,102 @@ def _find_safe_cs_octave(
     return best_oct
 
 
+def _has_collision_with_events(
+    my_midi: list[int],
+    my_onsets: list[Fraction],
+    my_durations: list[Fraction],
+    other_events: list[_Event],
+) -> bool:
+    """Return True if any note in my sequence is closer than MIN_VOICE_SEPARATION_ST
+    to a simultaneously sounding note in other_events."""
+    for i, (m_on, m_dur) in enumerate(zip(my_onsets, my_durations)):
+        m_end: Fraction = m_on + m_dur
+        for ev in other_events:
+            ev_end: Fraction = ev.onset + ev.duration
+            # Check temporal overlap.
+            if m_on < ev_end and ev.onset < m_end:
+                if abs(my_midi[i] - ev.pitch) < MIN_VOICE_SEPARATION_ST:
+                    return True
+    return False
+
+
 def _build_exordium_events(
     pair: GeneratedSubjectPair,
     brief: ResolvedBrief,
 ) -> list[_Event]:
-    """Build event list for one exordium demo (subject solo + answer entry with CS)."""
+    """Build event list for one exordium demo using the recipe interpreter."""
+    recipe: ExordiumRecipe = load_recipe(name=brief.exordium)
+    resolved: list[ExordiumEvent] = resolve_recipe(
+        recipe=recipe,
+        pair=pair,
+        brief=brief,
+    )
+
     key: str = pair.home_key
     events: list[_Event] = []
-    subj_deg: int = brief.opening_degree
-    answer_pls: list[int] = compute_pitch_levels(degrees=pair.answer_degrees)
+    voice_octaves: dict[int, int] = {}
+    voice_events: dict[int, list[_Event]] = {}
 
-    # Pick a subject octave that keeps the melody in a sensible register.
-    opening_octave: int = _pick_subject_octave(
-        degrees=pair.subject_degrees,
-        pitch_levels=pair.subject_pitch_levels,
-        home_key=key,
-        opening_degree=subj_deg,
-        default_octave=brief.opening_octave,
-    )
+    for rev in resolved:
+        if rev.material == "silent":
+            continue
 
-    pos: Fraction = Fraction(0)
+        default_oct: int = brief.opening_octave - rev.voice
 
-    # Section 1: Subject solo (voice 0)
-    pos = _add_voice(
-        events=events,
-        degrees=pair.subject_degrees,
-        durations=pair.subject_durations,
-        pitch_levels=pair.subject_pitch_levels,
-        home_key=key,
-        opening_degree=subj_deg,
-        opening_octave=opening_octave,
-        start=pos,
-        channel=0,
-        velocity=VOICE_VELOCITIES[0],
-    )
+        if rev.voice not in voice_octaves:
+            # First voice to enter the piece: tessitura-check the default.
+            if not voice_octaves:
+                oct: int = _pick_voice_octave(
+                    degrees=rev.degrees,
+                    pitch_levels=rev.pitch_levels,
+                    home_key=key,
+                    opening_degree=rev.degrees[0],
+                    default_octave=default_oct,
+                )
+            else:
+                oct = default_oct
+        else:
+            oct = voice_octaves[rev.voice]
 
-    # Section 2: Answer entry (voice 1) + CS (voice 0) simultaneously
-    answer_start: Fraction = pos
-    answer_oct: int = opening_octave - 1
+        # Collision-avoidance against temporally overlapping events from other voices.
+        other_events: list[_Event] = []
+        for v, ev_list in voice_events.items():
+            if v != rev.voice:
+                other_events.extend(ev_list)
 
-    # Find a CS octave that avoids voice collisions with the answer.
-    cs_oct: int = _find_safe_cs_octave(
-        cs_degrees=pair.cs1_degrees,
-        cs_pitch_levels=pair.cs1_pitch_levels,
-        cs_durations=pair.cs1_durations,
-        answer_degrees=pair.answer_degrees,
-        answer_pitch_levels=answer_pls,
-        answer_durations=pair.answer_durations,
-        home_key=key,
-        cs_opening_octave=opening_octave,
-        answer_opening_octave=answer_oct,
-    )
+        rev_end: Fraction = rev.onset + sum(rev.durations, Fraction(0))
+        overlapping: list[_Event] = [
+            e for e in other_events
+            if e.onset < rev_end and rev.onset < e.onset + e.duration
+        ]
+        if overlapping:
+            oct = _find_safe_octave(
+                degrees=rev.degrees,
+                pitch_levels=rev.pitch_levels,
+                durations=rev.durations,
+                other_events=overlapping,
+                home_key=key,
+                default_octave=oct,
+                start=rev.onset,
+            )
 
-    # All degree sequences (answer, CS) are in home-key degree space.
-    # The answer_degrees already encode dominant-key pitches as home-key
-    # degree numbers (e.g. degree 5 = dominant).  Rendering in the home
-    # key produces the correct pitches; rendering in the answer key would
-    # double-transpose.
-    answer_end: Fraction = _add_voice(
-        events=events,
-        degrees=pair.answer_degrees,
-        durations=pair.answer_durations,
-        pitch_levels=answer_pls,
-        home_key=key,
-        opening_degree=pair.answer_degrees[0],
-        opening_octave=answer_oct,
-        start=answer_start,
-        channel=1,
-        velocity=VOICE_VELOCITIES[1],
-    )
-
-    cs_end: Fraction = _add_voice(
-        events=events,
-        degrees=pair.cs1_degrees,
-        durations=pair.cs1_durations,
-        pitch_levels=pair.cs1_pitch_levels,
-        home_key=key,
-        opening_degree=pair.cs1_degrees[0],
-        opening_octave=cs_oct,
-        start=answer_start,
-        channel=0,
-        velocity=VOICE_VELOCITIES[0],
-    )
+        voice_octaves[rev.voice] = oct
+        pre_len: int = len(events)
+        _add_voice(
+            events=events,
+            degrees=rev.degrees,
+            durations=rev.durations,
+            pitch_levels=rev.pitch_levels,
+            home_key=key,
+            opening_degree=rev.degrees[0],
+            opening_octave=oct,
+            start=rev.onset,
+            channel=rev.voice,
+            velocity=VOICE_VELOCITIES[rev.voice],
+        )
+        voice_events.setdefault(rev.voice, []).extend(events[pre_len:])
 
     return events
-
-
-def _resolve_answer_key(home_key: str) -> str:
-    """Return the dominant key string for a given home key."""
-    from src.key_journey_resolver import resolve_journey
-    keys: list[str] = resolve_journey(
-        home_key=home_key,
-        journey=["V"],
-    )
-    return keys[0]
 
 
 def _write_mid(

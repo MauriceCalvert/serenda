@@ -403,6 +403,7 @@ def _generate_single_seed(
             zones=zones,
             home_key=brief.home_key,
             metre=brief.metre,
+            stretto_offset=cand.km_stretto_offset,
             cs1_transform=cs1_transform,
             cs2_transform=cs2_transform,
             cell_catalogue=catalogue,

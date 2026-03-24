@@ -1,0 +1,14 @@
+name: inverted_answer
+voice_count: [2, 4]
+description: >
+  Subject solo followed by inverted subject with counter-subject.
+events:
+  - voice: 0
+    material: subject
+    onset: "0"
+  - voice: 1
+    material: subject_inverted
+    onset: subject_end
+  - voice: 0
+    material: counter_subject
+    onset: subject_end

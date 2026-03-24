@@ -1,25 +1,19 @@
 # Completed
 
-## 2026-03-21 23:45 UTC — Subject Generator Corrections: global range propagation + CS stepwise objective
+## 2026-03-24 EX-1: Exordium Recipe System
 
-Global pitch-level propagation through solver zones (km → fort → kad) with junction-aware pl[0]. SUBJECT_MAX_SPAN_DIATONIC=9 constrains total subject range to a 10th. span_bonus=0 for invention stops range-seeking. STEPWISE_BONUS=25 in CS solver objective rewards degree-adjacent motion. Subject range reduced from 17 to 15 semitones; CS stepwise fraction increased from ~25% to 62.5%.
+Refactored exordium opening technique from hardcoded logic to data-driven YAML recipes.
 
-## 2026-03-21 22:43 UTC — Exordium Implementation: answer_interval + exordium demo writer
+**Code changes:**
+- `src/domain.py`: Added `stretto_offset` to GeneratedSubjectPair, three new dataclasses (ExordiumEventSpec, ExordiumRecipe, ExordiumEvent), `exordium` field on ResolvedBrief
+- `src/exordium_recipe.py`: New module with load_recipe, resolve_onset, resolve_material, resolve_recipe
+- `src/brief_resolver.py`: Exordium recipe validation, pass exordium to ResolvedBrief
+- `src/subject_generator/generate.py`: Populate stretto_offset from candidate
+- `tools/exordium_writer.py`: Recipe-driven interpreter replacing hardcoded _build_exordium_events
+- `data/exordia/`: Three recipe YAML files (standard_exposition, stretto_exposition, inverted_answer)
+- `data/genres/`: Added exordium field to invention and fugue_2
+- `tests/exordium_recipe_test.py`: 14 check functions
 
-Added `answer_interval` parameter (5 or 8) to genre YAML, domain, brief_resolver, answer_generator, and subject_generator. Invention uses octave answer (interval=8, same degrees, same key). Fugue uses 5th answer (interval=5, tonal mutation, dominant key). Renamed `key_journey_*` to `development_journey_*` in YAML; brief_resolver constructs full journey from exposition keys + dev journey + [I]. New `tools/exordium_writer.py` generates subject once with shared parameters, then renders both exordium demos using the same subject/CS but different answers. Bob: same subject, two audibly different answers. Chaz: data flows correctly end-to-end.
+**Bob:** Byte-identical output for seed 42 key C (both genres). No musical change for standard expositions. Stretto and inverted-answer recipes available via YAML only.
 
-## 2026-03-20 16:18 UTC — Replace blocks with vertical + horizontal cell tables
-
-Deleted EpisodeBlock. CellTables has vertical (compatibility) and horizontal (chaining) dicts. Cell extraction skips first half bar, starts on strong beats only. Runtime chaining in demo section 9.
-
-## 2026-03-20 14:30 UTC — Add pitch_reversal transform
-
-New transform reverses degrees, keeps durations. Added to episode cell transforms. Tests added.
-
-## 2026-03-20 14:09 UTC — Cell Compatibility Revised: Episode Blocks + Tight YAML
-
-Rewrote cell extraction (min 3/4 duration, original+inversion only), added 2-bar episode block assembly, block-based compatibility table. Compact YAML output with flow-style arrays. Removed vet_cells. Tests updated.
-
-## 2026-03-20 12:58 UTC — Cell Compatibility Table + Subject YAML Writer
-
-Added cell vetting, pairwise compatibility table, YAML writer, and episode cell demo section. domain.py: CompatEntry, CellCompatibilityTable, compatibility_table field. cells.py: vet_cells, build_compatibility_table, zone tagging fix. generate.py: wired vetting + rejection. subject_writer.py: write_yaml, section 9 cell demo. Tests in sg_cells_compat_test.py.
+**Chaz:** No material-specific branching in interpreter. Recipe event order preserved via stable onset sort. Octave assignment: tessitura check for first voice only, default octave for subsequent voices, collision-avoidance filtered to temporally overlapping events.

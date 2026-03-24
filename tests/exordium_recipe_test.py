@@ -1,0 +1,273 @@
+"""Tests for exordium recipe loading and resolution."""
+
+import tempfile
+from fractions import Fraction
+from pathlib import Path
+
+from src.domain import (
+    ExordiumEvent,
+    ExordiumRecipe,
+    GeneratedSubjectPair,
+    InstrumentProfile,
+    ResolvedBrief,
+    SubjectZones,
+)
+from src.exordium_recipe import (
+    EXORDIA_DIR,
+    load_recipe,
+    resolve_material,
+    resolve_onset,
+    resolve_recipe,
+)
+
+
+def _make_pair(
+    stretto_offset: Fraction | None = Fraction(1, 2),
+) -> GeneratedSubjectPair:
+    """Build a minimal GeneratedSubjectPair for testing."""
+    return GeneratedSubjectPair(
+        subject_degrees=[1, 2, 3, 4],
+        subject_durations=[Fraction(1, 4)] * 4,
+        answer_degrees=[5, 6, 7, 1],
+        answer_durations=[Fraction(1, 4)] * 4,
+        answer_type="tonal",
+        cs1_degrees=[3, 2, 1, 7],
+        cs1_durations=[Fraction(1, 4)] * 4,
+        cs2_degrees=None,
+        cs2_durations=None,
+        subject_pitch_levels=[0, 1, 2, 3],
+        cs1_pitch_levels=[0, -1, -2, -3],
+        cs2_pitch_levels=None,
+        zones=SubjectZones(
+            kopfmotiv_end=2,
+            fortspinnung_end=3,
+            kadenz_end=4,
+            codetta_end=None,
+        ),
+        home_key="C",
+        metre=(4, 4),
+        stretto_offset=stretto_offset,
+    )
+
+
+def _make_brief(
+    voice_count: int = 2,
+    exordium: str = "standard_exposition",
+) -> ResolvedBrief:
+    """Build a minimal ResolvedBrief for testing."""
+    return ResolvedBrief(
+        genre="invention",
+        affect="Freude",
+        mode="major",
+        home_key="C",
+        subject_key_path=["C", "G"],
+        answer_key_path=None,
+        archetype="scalar",
+        metre=(4, 4),
+        voice_count=voice_count,
+        subject_length_bars=(2, 2),
+        inversion_distances=[7],
+        stretto="expected",
+        opening_degree=1,
+        harmonic_rhythm="bar",
+        scope="medium",
+        opening_octave=4,
+        codetta="optional",
+        subject_modulates=False,
+        answer_interval=8,
+        exordium=exordium,
+        instrument_profile=InstrumentProfile(
+            name="harpsichord",
+            max_leap=12,
+            requires_rest=False,
+            breath_unit=None,
+        ),
+        seed=42,
+        sequenceability_weight=0.5,
+        rhythmic_archetype="running",
+        notes_per_bar=(4, 8),
+        contour="arch",
+        interval_vocabulary=None,
+    )
+
+
+# --- load_recipe tests ---
+
+
+def check_load_standard_exposition() -> None:
+    """load_recipe('standard_exposition') returns correct ExordiumRecipe."""
+    recipe: ExordiumRecipe = load_recipe(name="standard_exposition")
+    assert recipe.name == "standard_exposition"
+    assert recipe.voice_count == (2, 4)
+    assert len(recipe.events) == 3
+
+
+def check_load_stretto_exposition() -> None:
+    """load_recipe('stretto_exposition') has stretto_offset onset."""
+    recipe: ExordiumRecipe = load_recipe(name="stretto_exposition")
+    assert recipe.name == "stretto_exposition"
+    assert len(recipe.events) == 3
+    assert recipe.events[1].onset == "stretto_offset"
+
+
+def check_load_inverted_answer() -> None:
+    """load_recipe('inverted_answer') has subject_inverted material."""
+    recipe: ExordiumRecipe = load_recipe(name="inverted_answer")
+    assert recipe.name == "inverted_answer"
+    assert len(recipe.events) == 3
+    assert recipe.events[1].material == "subject_inverted"
+
+
+def check_load_nonexistent() -> None:
+    """load_recipe('nonexistent') raises FileNotFoundError."""
+    raised: bool = False
+    try:
+        load_recipe(name="nonexistent")
+    except FileNotFoundError:
+        raised = True
+    assert raised, "Expected FileNotFoundError for nonexistent recipe"
+
+
+def check_load_invalid_material() -> None:
+    """A recipe YAML with invalid material raises AssertionError."""
+    yaml_content: str = (
+        "name: bad_material\n"
+        "voice_count: [2, 4]\n"
+        "events:\n"
+        "  - voice: 0\n"
+        '    material: bagpipes\n'
+        '    onset: "0"\n'
+    )
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path: Path = Path(tmpdir) / "bad_material.yaml"
+        path.write_text(yaml_content, encoding="utf-8")
+        raised: bool = False
+        try:
+            load_recipe(name="bad_material", exordia_dir=Path(tmpdir))
+        except AssertionError:
+            raised = True
+        assert raised, "Expected AssertionError for invalid material 'bagpipes'"
+
+
+def check_load_duplicate_voice_onset() -> None:
+    """A recipe with duplicate (voice, onset) raises AssertionError."""
+    yaml_content: str = (
+        "name: dup_onset\n"
+        "voice_count: [2, 4]\n"
+        "events:\n"
+        "  - voice: 0\n"
+        '    material: subject\n'
+        '    onset: "0"\n'
+        "  - voice: 0\n"
+        '    material: answer\n'
+        '    onset: "0"\n'
+    )
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path: Path = Path(tmpdir) / "dup_onset.yaml"
+        path.write_text(yaml_content, encoding="utf-8")
+        raised: bool = False
+        try:
+            load_recipe(name="dup_onset", exordia_dir=Path(tmpdir))
+        except AssertionError:
+            raised = True
+        assert raised, "Expected AssertionError for duplicate (voice, onset)"
+
+
+# --- resolve_onset tests ---
+
+
+def check_resolve_onset_zero() -> None:
+    """resolve_onset('0', pair) returns Fraction(0)."""
+    pair: GeneratedSubjectPair = _make_pair()
+    result: Fraction = resolve_onset(onset_str="0", pair=pair)
+    assert result == Fraction(0)
+
+
+def check_resolve_onset_subject_end() -> None:
+    """resolve_onset('subject_end', pair) returns sum of subject_durations."""
+    pair: GeneratedSubjectPair = _make_pair()
+    expected: Fraction = sum(pair.subject_durations, Fraction(0))
+    result: Fraction = resolve_onset(onset_str="subject_end", pair=pair)
+    assert result == expected
+
+
+def check_resolve_onset_stretto() -> None:
+    """resolve_onset('stretto_offset', pair) returns pair.stretto_offset."""
+    pair: GeneratedSubjectPair = _make_pair(stretto_offset=Fraction(1, 2))
+    result: Fraction = resolve_onset(onset_str="stretto_offset", pair=pair)
+    assert result == Fraction(1, 2)
+
+
+def check_resolve_onset_fraction_string() -> None:
+    """resolve_onset('1/2', pair) returns Fraction(1, 2)."""
+    pair: GeneratedSubjectPair = _make_pair()
+    result: Fraction = resolve_onset(onset_str="1/2", pair=pair)
+    assert result == Fraction(1, 2)
+
+
+# --- resolve_material tests ---
+
+
+def check_resolve_material_subject() -> None:
+    """resolve_material('subject', pair) returns subject fields."""
+    pair: GeneratedSubjectPair = _make_pair()
+    degrees, durations, pls = resolve_material(material="subject", pair=pair)
+    assert degrees == list(pair.subject_degrees)
+    assert durations == list(pair.subject_durations)
+    assert pls == list(pair.subject_pitch_levels)
+
+
+def check_resolve_material_silent() -> None:
+    """resolve_material('silent', pair) returns three empty lists."""
+    pair: GeneratedSubjectPair = _make_pair()
+    degrees, durations, pls = resolve_material(material="silent", pair=pair)
+    assert degrees == []
+    assert durations == []
+    assert pls == []
+
+
+# --- resolve_recipe tests ---
+
+
+def check_resolve_recipe_standard() -> None:
+    """resolve_recipe for standard_exposition returns 3 events in onset order."""
+    recipe: ExordiumRecipe = load_recipe(name="standard_exposition")
+    pair: GeneratedSubjectPair = _make_pair()
+    brief: ResolvedBrief = _make_brief()
+    events: list[ExordiumEvent] = resolve_recipe(
+        recipe=recipe, pair=pair, brief=brief,
+    )
+    assert len(events) == 3
+    # First event: subject at onset 0.
+    assert events[0].onset == Fraction(0)
+    assert events[0].material == "subject"
+    # Second and third: at subject_end.
+    subj_end: Fraction = sum(pair.subject_durations, Fraction(0))
+    assert events[1].onset == subj_end
+    assert events[2].onset == subj_end
+
+
+def check_resolve_recipe_voice_count_mismatch() -> None:
+    """A recipe with voice_count=(3,4) and brief voice_count=2 raises AssertionError."""
+    yaml_content: str = (
+        "name: three_voice\n"
+        "voice_count: [3, 4]\n"
+        "events:\n"
+        "  - voice: 0\n"
+        '    material: subject\n'
+        '    onset: "0"\n'
+    )
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path: Path = Path(tmpdir) / "three_voice.yaml"
+        path.write_text(yaml_content, encoding="utf-8")
+        recipe: ExordiumRecipe = load_recipe(
+            name="three_voice", exordia_dir=Path(tmpdir),
+        )
+        pair: GeneratedSubjectPair = _make_pair()
+        brief: ResolvedBrief = _make_brief(voice_count=2)
+        raised: bool = False
+        try:
+            resolve_recipe(recipe=recipe, pair=pair, brief=brief)
+        except AssertionError:
+            raised = True
+        assert raised, "Expected AssertionError for voice_count mismatch"

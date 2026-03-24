@@ -13,6 +13,7 @@ codetta:             optional
 subject_modulates:   false
 opening_octave:      4
 answer_interval:     8
+exordium:            standard_exposition
 
 development_journey_major: [V, vi, ii]
 development_journey_minor: [III, v, iv]

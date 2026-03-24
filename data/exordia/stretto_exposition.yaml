@@ -1,0 +1,14 @@
+name: stretto_exposition
+voice_count: [2, 4]
+description: >
+  Subject solo; answer enters at stretto offset before subject finishes.
+events:
+  - voice: 0
+    material: subject
+    onset: "0"
+  - voice: 1
+    material: answer
+    onset: stretto_offset
+  - voice: 0
+    material: counter_subject
+    onset: stretto_offset
