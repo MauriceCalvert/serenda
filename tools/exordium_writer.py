@@ -20,10 +20,11 @@ _ROOT: Path = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+import mido
+
 from src.brief_resolver import resolve
 from src.domain import GeneratedSubjectPair, ResolvedBrief
 from src.subject_generator.generate import generate
-
 from src.subject_generator.harmony import compute_pitch_levels
 
 from tools.subject_writer import (
@@ -100,6 +101,16 @@ def _pick_subject_octave(
     return default_octave
 
 
+def _build_onsets(durations: list[Fraction]) -> list[Fraction]:
+    """Return cumulative onset positions from a list of durations."""
+    onsets: list[Fraction] = []
+    pos: Fraction = Fraction(0)
+    for dur in durations:
+        onsets.append(pos)
+        pos += dur
+    return onsets
+
+
 def _find_safe_cs_octave(
     cs_degrees: list[int],
     cs_pitch_levels: list[int],
@@ -133,16 +144,8 @@ def _find_safe_cs_octave(
             opening_octave=answer_opening_octave,
         )
         # Build onset arrays for both voices.
-        cs_onsets: list[Fraction] = []
-        pos: Fraction = Fraction(0)
-        for dur in cs_durations:
-            cs_onsets.append(pos)
-            pos += dur
-        ans_onsets: list[Fraction] = []
-        pos = Fraction(0)
-        for dur in answer_durations:
-            ans_onsets.append(pos)
-            pos += dur
+        cs_onsets: list[Fraction] = _build_onsets(cs_durations)
+        ans_onsets: list[Fraction] = _build_onsets(answer_durations)
         # Check all simultaneous onsets for minimum separation.
         collision: bool = False
         ai: int = 0
@@ -284,8 +287,6 @@ def _write_mid(
     tempo_bpm: int,
 ) -> None:
     """Write MIDI file from a raw event list."""
-    import mido
-
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(

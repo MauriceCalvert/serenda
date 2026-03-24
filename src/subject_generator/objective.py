@@ -290,39 +290,15 @@ def count_clean_inversion_keys(
     ]
     count: int = 0
     for key in CANONICAL_KEYS:
-        events_orig: list[VoiceEvent] = build_voice_events(
-            degrees=list(degrees),
-            durations=durations,
-            onset_offset=Fraction(0),
-            key=key,
-            reference_reg=CHECKER_LEAD_REGISTER,
-        )
-        events_inv: list[VoiceEvent] = build_voice_events(
-            degrees=inverted,
-            durations=durations,
-            onset_offset=stretto_offset,
-            key=key,
-            reference_reg=CHECKER_CS_REGISTER,
-        )
-        common: list[Fraction] = find_common_offsets(
-            events_a=events_orig,
-            events_b=events_inv,
-        )
-        if not common:
-            count += 1
-            continue
-        points: list[IntervalPoint] = compute_interval_sequence(
-            events_a=events_orig,
-            events_b=events_inv,
-            common_offsets=common,
-        )
-        faults = detect_parallel_faults(
-            points=points,
+        if _is_clean_pair(
+            upper_degrees=list(degrees),
+            upper_durations=durations,
+            lower_degrees=inverted,
+            lower_durations=durations,
             treatment="inversion",
             key=key,
             stretto_offset=stretto_offset,
-        )
-        if not faults:
+        ):
             count += 1
     return count
 
@@ -342,67 +318,32 @@ def count_clean_stretto_offsets(
 
     while offset < total_dur:
         # Subject vs subject
-        ev_lead: list[VoiceEvent] = build_voice_events(
-            degrees=list(degrees),
-            durations=durations,
-            onset_offset=Fraction(0),
+        ss_clean: bool = _is_clean_pair(
+            upper_degrees=list(degrees),
+            upper_durations=durations,
+            lower_degrees=list(degrees),
+            lower_durations=durations,
+            treatment="stretto",
             key="C",
-            reference_reg=CHECKER_LEAD_REGISTER,
+            stretto_offset=offset,
         )
-        ev_follow: list[VoiceEvent] = build_voice_events(
-            degrees=list(degrees),
-            durations=durations,
-            onset_offset=offset,
-            key="C",
-            reference_reg=CHECKER_CS_REGISTER,
-        )
-        common: list[Fraction] = find_common_offsets(
-            events_a=ev_lead,
-            events_b=ev_follow,
-        )
-        if common:
-            points: list[IntervalPoint] = compute_interval_sequence(
-                events_a=ev_lead,
-                events_b=ev_follow,
-                common_offsets=common,
-            )
-            faults_ss = detect_parallel_faults(
-                points=points,
-                treatment="stretto",
-                key="C",
-                stretto_offset=offset,
-            )
-            if faults_ss:
-                offset += beat_unit
-                continue
+        if not ss_clean:
+            offset += beat_unit
+            continue
 
         # Subject vs answer
-        ev_ans: list[VoiceEvent] = build_voice_events(
-            degrees=list(answer_degrees),
-            durations=answer_durations,
-            onset_offset=offset,
+        sa_clean: bool = _is_clean_pair(
+            upper_degrees=list(degrees),
+            upper_durations=durations,
+            lower_degrees=list(answer_degrees),
+            lower_durations=answer_durations,
+            treatment="stretto",
             key="C",
-            reference_reg=CHECKER_CS_REGISTER,
+            stretto_offset=offset,
         )
-        common_ans: list[Fraction] = find_common_offsets(
-            events_a=ev_lead,
-            events_b=ev_ans,
-        )
-        if common_ans:
-            points_ans: list[IntervalPoint] = compute_interval_sequence(
-                events_a=ev_lead,
-                events_b=ev_ans,
-                common_offsets=common_ans,
-            )
-            faults_sa = detect_parallel_faults(
-                points=points_ans,
-                treatment="stretto",
-                key="C",
-                stretto_offset=offset,
-            )
-            if faults_sa:
-                offset += beat_unit
-                continue
+        if not sa_clean:
+            offset += beat_unit
+            continue
 
         count += 1
         offset += beat_unit
@@ -418,39 +359,14 @@ def count_transposable_levels(
     count: int = 0
     for level in (2, 3, 4, 5):
         transposed: list[int] = [((d - 1 + level) % 7) + 1 for d in degrees]
-        events_orig: list[VoiceEvent] = build_voice_events(
-            degrees=list(degrees),
-            durations=durations,
-            onset_offset=Fraction(0),
-            key="C",
-            reference_reg=CHECKER_LEAD_REGISTER,
-        )
-        events_trans: list[VoiceEvent] = build_voice_events(
-            degrees=transposed,
-            durations=durations,
-            onset_offset=Fraction(0),
-            key="C",
-            reference_reg=CHECKER_CS_REGISTER,
-        )
-        common: list[Fraction] = find_common_offsets(
-            events_a=events_orig,
-            events_b=events_trans,
-        )
-        if not common:
-            count += 1
-            continue
-        points: list[IntervalPoint] = compute_interval_sequence(
-            events_a=events_orig,
-            events_b=events_trans,
-            common_offsets=common,
-        )
-        faults = detect_parallel_faults(
-            points=points,
+        if _is_clean_pair(
+            upper_degrees=list(degrees),
+            upper_durations=durations,
+            lower_degrees=transposed,
+            lower_durations=durations,
             treatment="sequence",
             key="C",
-            stretto_offset=None,
-        )
-        if not faults:
+        ):
             count += 1
     return count
 
@@ -571,6 +487,51 @@ def score_kopfmotiv(
 # Private helpers
 # ---------------------------------------------------------------------------
 
+
+def _is_clean_pair(
+    upper_degrees: list[int],
+    upper_durations: list[Fraction],
+    lower_degrees: list[int],
+    lower_durations: list[Fraction],
+    treatment: str,
+    key: str,
+    stretto_offset: Fraction | None = None,
+) -> bool:
+    """Return True if the two voices produce no parallel faults."""
+    events_upper: list[VoiceEvent] = build_voice_events(
+        degrees=upper_degrees,
+        durations=upper_durations,
+        onset_offset=Fraction(0),
+        key=key,
+        reference_reg=CHECKER_LEAD_REGISTER,
+    )
+    events_lower: list[VoiceEvent] = build_voice_events(
+        degrees=lower_degrees,
+        durations=lower_durations,
+        onset_offset=stretto_offset if stretto_offset is not None else Fraction(0),
+        key=key,
+        reference_reg=CHECKER_CS_REGISTER,
+    )
+    common: list[Fraction] = find_common_offsets(
+        events_a=events_upper,
+        events_b=events_lower,
+    )
+    if not common:
+        return True
+    points: list[IntervalPoint] = compute_interval_sequence(
+        events_a=events_upper,
+        events_b=events_lower,
+        common_offsets=common,
+    )
+    faults = detect_parallel_faults(
+        points=points,
+        treatment=treatment,
+        key=key,
+        stretto_offset=stretto_offset,
+    )
+    return not faults
+
+
 def _score_melodic_quality(
     degrees: tuple[int, ...],
     span_limit: int,
@@ -610,8 +571,7 @@ def _score_melodic_quality(
     for s in signs:
         if prev_sign is not None and s != prev_sign:
             changes += 1
-        if s != 0:
-            prev_sign = s
+        prev_sign = s
     max_changes: int = max(1, len(signs) - 1)
     norm_contour: float = changes / max_changes
 

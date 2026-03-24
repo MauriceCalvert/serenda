@@ -2,9 +2,9 @@
 
 import dataclasses
 import logging
-from fractions import Fraction
-
 import math
+from collections import Counter
+from fractions import Fraction
 
 from src.subject_generator.constants import (
     PITCH_ADJUSTMENT_MAX_FRACTION,
@@ -130,21 +130,15 @@ def build_cell_catalogue(
             metre=metre,
         )
     # Log cell statistics
-    sources: dict[str, int] = {}
-    transforms: dict[str, int] = {}
-    zones: dict[str, int] = {}
-    dur_min: Fraction = Fraction(99)
-    dur_max: Fraction = Fraction(0)
-    for c in cells:
-        sources[c.source] = sources.get(c.source, 0) + 1
-        transforms[c.transform] = transforms.get(c.transform, 0) + 1
-        zones[c.source_zone] = zones.get(c.source_zone, 0) + 1
-        d: Fraction = sum(c.durations)
-        dur_min = min(dur_min, d)
-        dur_max = max(dur_max, d)
+    sources: Counter[str] = Counter(c.source for c in cells)
+    transforms: Counter[str] = Counter(c.transform for c in cells)
+    zones: Counter[str] = Counter(c.source_zone for c in cells)
+    cell_durs: list[Fraction] = [sum(c.durations) for c in cells]
+    dur_min: Fraction = min(cell_durs) if cell_durs else Fraction(0)
+    dur_max: Fraction = max(cell_durs) if cell_durs else Fraction(0)
     _logger.info(
         "Cell catalogue: %d cells, dur range [%.3f, %.3f]",
-        len(cells), float(dur_min) if cells else 0, float(dur_max) if cells else 0,
+        len(cells), float(dur_min), float(dur_max),
     )
     _logger.info("  by source: %s", dict(sorted(sources.items())))
     _logger.info("  by transform: %s", dict(sorted(transforms.items())))

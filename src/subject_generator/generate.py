@@ -145,7 +145,7 @@ def _generate_single_seed(
     _logger.debug("kopfmotiv rhythm patterns: %d", len(km_patterns))
     if len(km_patterns) == 0:
         _logger.warning("No Kopfmotiv rhythm patterns for seed %d", seed)
-        return []
+        return None
     kopfmotiv_candidates = search_kopfmotiv(
         brief=brief,
         harmonic_slots=harmonic_slots,
@@ -154,7 +154,7 @@ def _generate_single_seed(
     )
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
-        return []
+        return None
     kopfmotiv_candidates = kopfmotiv_candidates[:KOPFMOTIV_TOP_K]
     _logger.debug("kopfmotiv candidates: %d", len(kopfmotiv_candidates))
     for i, km in enumerate(kopfmotiv_candidates):
@@ -203,10 +203,9 @@ def _generate_single_seed(
             fort_notes=len(cand.fort_degrees),
             kad_notes=len(cand.kad_degrees),
         )
-        km_rhythm: list[Fraction] = list(cand.km_durations)
         subject_degrees: list[int] = list(cand.km_degrees) + cand.fort_degrees + cand.kad_degrees
         subject_durations: list[Fraction] = (
-            list(km_rhythm) + list(cand.fort_rhythm) + list(cand.kad_rhythm)
+            list(cand.km_durations) + list(cand.fort_rhythm) + list(cand.kad_rhythm)
         )
         subject_onsets: list[Fraction] = build_onset_list(durations=subject_durations)
         fixed_subject: FixedVoice = FixedVoice(
@@ -223,8 +222,6 @@ def _generate_single_seed(
                 degrees=subject_degrees,
                 opening_degree=brief.opening_degree,
             )
-        answer_degrees: list[int]
-        answer_durations: list[Fraction]
         answer_degrees, answer_durations = generate_answer(
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
@@ -367,14 +364,11 @@ def _generate_single_seed(
             continue
         # Inventions: at least one pair clean at transposition +/-1
         if brief.genre == "invention":
-            has_step_seq: bool = False
-            for elist in tables.vertical.values():
-                for entry in elist:
-                    if entry.transposition in (-1, 1):
-                        has_step_seq = True
-                        break
-                if has_step_seq:
-                    break
+            has_step_seq: bool = any(
+                entry.transposition in (-1, 1)
+                for elist in tables.vertical.values()
+                for entry in elist
+            )
             if not has_step_seq:
                 _logger.warning(
                     "  REJECTED: no step-sequence cell pair for invention, subject %s",

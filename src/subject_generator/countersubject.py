@@ -168,9 +168,7 @@ def _count_harsh_contacts(
     for dur in cs_durations:
         cs_onsets.append(pos)
         pos += dur
-    cs_ends: list[Fraction] = [
-        cs_onsets[k] + cs_durations[k] for k in range(len(cs_degrees))
-    ]
+    cs_ends: list[Fraction] = [onset + dur for onset, dur in zip(cs_onsets, cs_durations)]
 
     count: int = 0
     for fv in fixed_voices:
@@ -299,7 +297,7 @@ def _solve_best_cs_safe(
             kopfmotiv_intervals=None,
             zone_tag=zone_tag,
             closing_degrees=closing_degrees,
-            tonic_max_recurrence=99,
+            tonic_max_recurrence=99,  # effectively unlimited for countersubject
             max_leap_diatonic=max_leap_diatonic,
             contour="mixed",
             ascending_bias=0.5,
@@ -316,9 +314,7 @@ def _solve_best_cs_safe(
         )
         result: list[int] | None = solve_pitch_sequence(ctx=ctx)
         if result is not None:
-            variety: int = sum(
-                1 for i in range(1, len(result)) if result[i] != result[i - 1]
-            )
+            variety: int = sum(1 for a, b in zip(result, result[1:]) if a != b)
             # Penalise rhythms where a sustained CS note clashes with
             # passing fixed-voice attacks (Case B harsh contacts).
             harsh_penalty: int = _count_harsh_contacts(

@@ -39,9 +39,11 @@ def combined_safe_intervals(distances: list[int]) -> frozenset[int]:
     """Intersection of safe-interval sets across all inversion distances."""
     if not distances:
         return CONSONANT_INTERVAL_CLASSES
-    result: frozenset[int] = safe_intervals_for_distance(distances[0])
+    result: frozenset[int] = safe_intervals_for_distance(dist=distances[0])
     for d in distances[1:]:
-        result = result & safe_intervals_for_distance(d)
+        result &= safe_intervals_for_distance(dist=d)
+        if not result:
+            break
     return result
 
 
@@ -83,8 +85,8 @@ def compute_pitch_levels(
 ) -> list[int]:
     """Cumulative diatonic pitch level from a degree sequence. pl[0] = 0."""
     pls: list[int] = [0]
-    for i in range(len(degrees) - 1):
-        pls.append(pls[-1] + degree_distance(d1=degrees[i], d2=degrees[i + 1]))
+    for d1, d2 in zip(degrees, degrees[1:]):
+        pls.append(pls[-1] + degree_distance(d1=d1, d2=d2))
     return pls
 
 

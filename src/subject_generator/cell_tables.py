@@ -156,24 +156,17 @@ def build_cell_tables(
                 horizontal[(i, j)] = smoothness
 
     # Derived fields from vertical
-    fit_cells: set[int] = set()
-    for (ci, cj) in vertical:
-        fit_cells.add(ci)
-        fit_cells.add(cj)
+    fit_cells: set[int] = {idx for pair in vertical for idx in pair}
 
     best_pair: tuple[int, int] = (0, 1) if n >= 2 else (0, 0)
     best_count: int = 0
+    total_clean: int = 0
     for (ci, cj), elist in vertical.items():
-        total: int = sum(len(e.clean_offsets) for e in elist)
-        if total > best_count:
-            best_count = total
+        pair_total: int = sum(len(e.clean_offsets) for e in elist)
+        total_clean += pair_total
+        if pair_total > best_count:
+            best_count = pair_total
             best_pair = (ci, cj)
-
-    # Log
-    total_clean: int = sum(
-        sum(len(e.clean_offsets) for e in elist)
-        for elist in vertical.values()
-    )
     _logger.info(
         "Cell tables: %d cells, %d vertical pairs, %d horizontal chains, %d total clean",
         n, len(vertical), len(horizontal), total_clean,
@@ -256,15 +249,15 @@ def _is_cell_clean_ticks(
         return False
 
     # Merge onset points in overlap region.
-    pts: list[int] = sorted(set(
-        [o for o in a_ons if ov_start <= o < ov_end] +
-        [o for o in b_shifted if ov_start <= o < ov_end]
-    ))
+    pts: list[int] = sorted(
+        {o for o in a_ons if ov_start <= o < ov_end}
+        | {o for o in b_shifted if ov_start <= o < ov_end}
+    )
     if not pts:
         return False
 
     # Complementarity (uses all attacks, not just overlap).
-    b_shifted_set: frozenset[int] = frozenset(b_shifted)
+    b_shifted_set: set[int] = set(b_shifted)
     total_attacks: int = len(a_onset_set | b_shifted_set)
     non_coincident: int = total_attacks - len(a_onset_set & b_shifted_set)
     if total_attacks > 0 and non_coincident / total_attacks < COMPLEMENTARITY_MIN_FRACTION:

@@ -1,6 +1,7 @@
 """CP-SAT constraint solver for pitch sequences."""
 
 import dataclasses
+import functools
 from fractions import Fraction
 
 from ortools.sat.python import cp_model
@@ -16,6 +17,40 @@ from src.subject_generator.harmony import (
     safe_intervals_for_distance,
 )
 from src.subject_generator.metre import degree_sounding_at
+
+
+# ---------------------------------------------------------------------------
+# Module-level derived lookup tables
+# ---------------------------------------------------------------------------
+
+_WEAK_COST_TUPLES: list[tuple[int, int, int]] = [
+    (a, b, abs(degree_distance(d1=a, d2=b)))
+    for a in range(1, 8) for b in range(1, 8)
+]
+
+_NON_ASCENDING_PAIRS: list[tuple[int, int]] = [
+    (a, b)
+    for a in range(1, 8) for b in range(1, 8)
+    if degree_distance(d1=a, d2=b) <= 0
+]
+
+_STEP_PAIRS: frozenset[tuple[int, int]] = frozenset(
+    (a, b) for a in range(1, 8) for b in range(1, 8)
+    if abs(degree_distance(d1=a, d2=b)) == 1
+)
+
+_NON_STEP_PAIRS: list[tuple[int, int]] = [
+    (a, b) for a in range(1, 8) for b in range(1, 8)
+    if (a, b) not in _STEP_PAIRS
+]
+
+_VALID_PAIRS_BY_INTERVAL: dict[int, list[tuple[int, int]]] = {
+    interval: [
+        (a, b) for a in range(1, 8) for b in range(1, 8)
+        if degree_distance(d1=a, d2=b) == interval
+    ]
+    for interval in range(-3, 4)
+}
 
 
 # ---------------------------------------------------------------------------
@@ -198,10 +233,6 @@ def solve_pitch_sequence(
     # Total diatonic distance across all weak-beat steps may not exceed
     # n_weak + 5. Individual leaps are allowed; only the sum is capped.
     prefix_len: int = len(ctx.prefix_degrees) if ctx.prefix_degrees is not None else 0
-    cost_tuples: list[tuple[int, int, int]] = [
-        (a, b, abs(degree_distance(d1=a, d2=b)))
-        for a in range(1, 8) for b in range(1, 8)
-    ]
     weak_costs: list[cp_model.IntVar] = []
     for k in ctx.weak_indices:
         if k < prefix_len or k == 0:
@@ -210,7 +241,7 @@ def solve_pitch_sequence(
             lb=0, ub=6, name=f"wcost_{k}",
         )
         model.add_allowed_assignments(
-            [d[k - 1], d[k], cost_k], cost_tuples,
+            [d[k - 1], d[k], cost_k], _WEAK_COST_TUPLES,
         )
         weak_costs.append(cost_k)
     if weak_costs:
@@ -246,13 +277,8 @@ def solve_pitch_sequence(
 
     # Step 7: Contour (C09 — kadenz only)
     if ctx.zone_tag == "kadenz" and n >= 2:
-        non_asc_pairs: list[tuple[int, int]] = []
-        for a in range(1, 8):
-            for b in range(1, 8):
-                if degree_distance(d1=a, d2=b) <= 0:
-                    non_asc_pairs.append((a, b))
         for k in range(n - 1):
-            model.add_allowed_assignments([d[k], d[k + 1]], non_asc_pairs)
+            model.add_allowed_assignments([d[k], d[k + 1]], _NON_ASCENDING_PAIRS)
 
     # Step 7b: Span constraint (diatonic steps, cumulative pitch tracking)
     if ctx.max_span_diatonic is not None and n >= 2:
@@ -349,17 +375,10 @@ def solve_pitch_sequence(
                 onsets=fv.onsets,
                 degrees=fv.degrees,
             )
-            forbidden: list[tuple[int, int]] = []
-            for a in range(1, 8):
-                for b in range(1, 8):
-                    int_prev: int = (fv_deg_prev - a) % 7
-                    int_curr: int = (fv_deg_curr - b) % 7
-                    if int_prev == int_curr and int_prev in (0, 4):
-                        dir_fv: int = fv_deg_curr - fv_deg_prev
-                        dir_cs: int = b - a
-                        if dir_fv != 0 and dir_cs != 0:
-                            if (dir_fv > 0) == (dir_cs > 0):
-                                forbidden.append((a, b))
+            forbidden: list[tuple[int, int]] = _build_parallel_forbidden_pairs(
+                fv_deg_prev=fv_deg_prev,
+                fv_deg_curr=fv_deg_curr,
+            )
             if forbidden:
                 model.add_forbidden_assignments(
                     [d[prev_strong_k], d[k]],
@@ -391,24 +410,10 @@ def solve_pitch_sequence(
                     degrees=fv_stretto.degrees,
                 )
                 if prev_k is not None and prev_incoming_deg is not None:
-                    # Forbid parallel perfect intervals (0=unison, 4=fifth)
-                    forbidden_stretto: list[tuple[int, int]] = []
-                    for a in range(1, 8):
-                        for b in range(1, 8):
-                            int_prev_s: int = (prev_incoming_deg - a) % 7
-                            int_curr_s: int = (incoming_deg - b) % 7
-                            if (
-                                int_prev_s == int_curr_s
-                                and int_prev_s in (0, 4)
-                            ):
-                                dir_inc: int = incoming_deg - prev_incoming_deg
-                                dir_cs_s: int = b - a
-                                if (
-                                    dir_inc != 0
-                                    and dir_cs_s != 0
-                                    and (dir_inc > 0) == (dir_cs_s > 0)
-                                ):
-                                    forbidden_stretto.append((a, b))
+                    forbidden_stretto: list[tuple[int, int]] = _build_parallel_forbidden_pairs(
+                        fv_deg_prev=prev_incoming_deg,
+                        fv_deg_curr=incoming_deg,
+                    )
                     if forbidden_stretto:
                         model.add_forbidden_assignments(
                             [d[prev_k], d[k]],
@@ -428,10 +433,9 @@ def solve_pitch_sequence(
             placed: cp_model.IntVar = model.new_bool_var(name=f"fig_{p}")
             for i in range(len(ctx.kopfmotiv_intervals)):
                 interval: int = ctx.kopfmotiv_intervals[i]
-                valid_pairs: list[tuple[int, int]] = [
-                    (a, b) for a in range(1, 8) for b in range(1, 8)
-                    if _wrapped_interval(a, b) == interval
-                ]
+                valid_pairs: list[tuple[int, int]] = _VALID_PAIRS_BY_INTERVAL.get(
+                    interval, [],
+                )
                 if not valid_pairs:
                     model.add(placed == 0)
                     break
@@ -445,10 +449,9 @@ def solve_pitch_sequence(
             placed_inv: cp_model.IntVar = model.new_bool_var(name=f"fig_inv_{p}")
             for i in range(len(ctx.kopfmotiv_intervals)):
                 interval_inv: int = -ctx.kopfmotiv_intervals[i]
-                valid_pairs_inv: list[tuple[int, int]] = [
-                    (a, b) for a in range(1, 8) for b in range(1, 8)
-                    if _wrapped_interval(a, b) == interval_inv
-                ]
+                valid_pairs_inv: list[tuple[int, int]] = _VALID_PAIRS_BY_INTERVAL.get(
+                    interval_inv, [],
+                )
                 if not valid_pairs_inv:
                     model.add(placed_inv == 0)
                     break
@@ -523,21 +526,13 @@ def solve_pitch_sequence(
 
     # Stepwise bonus: reward |degree_distance(d[k], d[k+1])| == 1
     if ctx.objective_weights.stepwise_bonus > 0 and n >= 2:
-        step_set: frozenset[tuple[int, int]] = frozenset(
-            (a, b) for a in range(1, 8) for b in range(1, 8)
-            if abs(degree_distance(d1=a, d2=b)) == 1
-        )
-        non_step: list[tuple[int, int]] = [
-            (a, b) for a in range(1, 8) for b in range(1, 8)
-            if (a, b) not in step_set
-        ]
         for k in range(n - 1):
             is_step: cp_model.IntVar = model.new_bool_var(name=f"step_{k}")
             model.add_allowed_assignments(
-                [d[k], d[k + 1]], list(step_set),
+                [d[k], d[k + 1]], list(_STEP_PAIRS),
             ).only_enforce_if(is_step)
             model.add_allowed_assignments(
-                [d[k], d[k + 1]], non_step,
+                [d[k], d[k + 1]], _NON_STEP_PAIRS,
             ).only_enforce_if(is_step.negated())
             objective_terms.append(is_step * ctx.objective_weights.stepwise_bonus)
 
@@ -592,6 +587,33 @@ def solve_pitch_sequence(
 # ---------------------------------------------------------------------------
 
 
+def _build_parallel_forbidden_pairs(
+    fv_deg_prev: int,
+    fv_deg_curr: int,
+) -> list[tuple[int, int]]:
+    """Return (a, b) pairs that create parallel perfect intervals (unison/fifth).
+
+    Checks whether the CS pair (a, b) would move in parallel motion with
+    the fixed voice moving from *fv_deg_prev* to *fv_deg_curr* while both
+    steps land on the same perfect interval (unison or fifth).
+    """
+    dir_fv: int = fv_deg_curr - fv_deg_prev
+    if dir_fv == 0:
+        return []
+    forbidden: list[tuple[int, int]] = []
+    for a in range(1, 8):
+        for b in range(1, 8):
+            int_prev: int = (fv_deg_prev - a) % 7
+            int_curr: int = (fv_deg_curr - b) % 7
+            if int_prev != int_curr or int_prev not in (0, 4):
+                continue
+            dir_cs: int = b - a
+            if dir_cs != 0 and (dir_fv > 0) == (dir_cs > 0):
+                forbidden.append((a, b))
+    return forbidden
+
+
+@functools.lru_cache(maxsize=16)
 def _build_step_pairs(
     max_dist: int,
 ) -> list[tuple[int, int]]:

@@ -11,7 +11,6 @@ from src.subject_generator.constants import (
     MIN_ZONE_BAR_FRACTION,
     PHASE3_SUBJECT_CAP,
     SOLVER_TIME_LIMIT_MS,
-    SUBJECT_MAX_SPAN_DIATONIC,
     TONIC_MAX_RECURRENCE,
 )
 from src.subject_generator.harmony import (
@@ -56,7 +55,6 @@ def search_continuations(
     stop early once enough subjects pass downstream gates.
     """
     bl: Fraction = bar_length(metre=brief.metre)
-    subj_span: int = max_span_diatonic
 
     seen_degree_seqs: set[tuple[int, ...]] = set()
     n_fort_infeasible: int = 0
@@ -144,7 +142,7 @@ def search_continuations(
                     objective_weights=objective_weights,
                     time_limit_ms=SOLVER_TIME_LIMIT_MS,
                     preceding_degree=km.degrees[-1],
-                    max_span_diatonic=subj_span,
+                    max_span_diatonic=max_span_diatonic,
                     initial_pitch_level=km_final_pl,
                     global_pl_bounds=(km_min_pl, km_max_pl),
                     tessitura_pl_bounds=None,
@@ -158,10 +156,8 @@ def search_continuations(
                     d1=km.degrees[-1], d2=fort_result[0],
                 )
                 fort_pls: list[int] = [fort_junction_pl]
-                for fi in range(len(fort_result) - 1):
-                    fort_pls.append(fort_pls[-1] + degree_distance(
-                        d1=fort_result[fi], d2=fort_result[fi + 1],
-                    ))
+                for d1, d2 in zip(fort_result, fort_result[1:]):
+                    fort_pls.append(fort_pls[-1] + degree_distance(d1=d1, d2=d2))
                 combined_min_pl: int = min(km_min_pl, min(fort_pls))
                 combined_max_pl: int = max(km_max_pl, max(fort_pls))
                 combined_final_pl: int = fort_pls[-1]
@@ -196,7 +192,7 @@ def search_continuations(
                         objective_weights=objective_weights,
                         time_limit_ms=SOLVER_TIME_LIMIT_MS,
                         preceding_degree=fort_result[-1],
-                        max_span_diatonic=subj_span,
+                        max_span_diatonic=max_span_diatonic,
                         initial_pitch_level=combined_final_pl,
                         global_pl_bounds=(combined_min_pl, combined_max_pl),
                         tessitura_pl_bounds=None,
@@ -209,7 +205,7 @@ def search_continuations(
                         tuple(km.degrees) + tuple(fort_result) + tuple(kad_result)
                     )
                     # Reject cross-zone oscillation: d[k] == d[k+2] anywhere
-                    if any(deg_seq[k] == deg_seq[k + 2] for k in range(len(deg_seq) - 2)):
+                    if any(d1 == d2 for d1, d2 in zip(deg_seq, deg_seq[2:])):
                         continue
                     if deg_seq in seen_degree_seqs:
                         continue
@@ -271,9 +267,7 @@ def _extract_km_intervals(
     degrees: tuple[int, ...],
 ) -> tuple[int, ...]:
     """Extract the interval pattern from a Kopfmotiv degree sequence."""
-    raw: list[int] = [
-        degrees[i + 1] - degrees[i] for i in range(len(degrees) - 1)
-    ]
+    raw: list[int] = [d2 - d1 for d1, d2 in zip(degrees, degrees[1:])]
     return tuple(
         s - 7 if s > 3 else s + 7 if s < -3 else s for s in raw
     )
