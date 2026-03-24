@@ -11,4 +11,4 @@ events:
     onset: stretto_offset
   - voice: 0
     material: counter_subject
-    onset: stretto_offset
+    onset: subject_end
