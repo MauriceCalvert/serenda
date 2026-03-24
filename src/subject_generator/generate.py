@@ -47,7 +47,10 @@ from src.subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
-from src.subject_generator.rhythm_enum import enumerate_km_rhythm_patterns
+from src.subject_generator.rhythm_enum import (
+    _has_duration_run,
+    enumerate_km_rhythm_patterns,
+)
 from src.subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
@@ -207,6 +210,11 @@ def _generate_single_seed(
         subject_durations: list[Fraction] = (
             list(cand.km_durations) + list(cand.fort_rhythm) + list(cand.kad_rhythm)
         )
+        # Reject cross-zone duration runs (individual zones pass but the
+        # boundary creates a longer run than MAX_CONSECUTIVE_SAME_DURATION).
+        if _has_duration_run(pattern=subject_durations):
+            _logger.debug("  REJECTED: cross-zone duration run for subject %s", cand.km_degrees)
+            continue
         subject_onsets: list[Fraction] = build_onset_list(durations=subject_durations)
         fixed_subject: FixedVoice = FixedVoice(
             degrees=subject_degrees,
