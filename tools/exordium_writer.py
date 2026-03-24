@@ -111,6 +111,44 @@ def _build_onsets(durations: list[Fraction]) -> list[Fraction]:
     return onsets
 
 
+def _cs_has_collision(
+    cs_midi: list[int],
+    ans_midi: list[int],
+    cs_onsets: list[Fraction],
+    ans_onsets: list[Fraction],
+    answer_durations: list[Fraction],
+) -> bool:
+    """Return True if CS and answer are closer than MIN_VOICE_SEPARATION_ST anywhere."""
+    # Check simultaneous onsets.
+    ai: int = 0
+    ci: int = 0
+    while ai < len(ans_onsets) and ci < len(cs_onsets):
+        if ans_onsets[ai] == cs_onsets[ci]:
+            if abs(cs_midi[ci] - ans_midi[ai]) < MIN_VOICE_SEPARATION_ST:
+                return True
+            ai += 1
+            ci += 1
+        elif ans_onsets[ai] < cs_onsets[ci]:
+            ai += 1
+        else:
+            ci += 1
+    # Check sounding-against: at each CS onset, what answer note is sounding?
+    ans_pos: Fraction = Fraction(0)
+    for ci_idx in range(len(cs_onsets)):
+        cs_on: Fraction = cs_onsets[ci_idx]
+        ans_idx: int = -1
+        ans_pos = Fraction(0)
+        for a_i in range(len(answer_durations)):
+            if ans_pos <= cs_on < ans_pos + answer_durations[a_i]:
+                ans_idx = a_i
+                break
+            ans_pos += answer_durations[a_i]
+        if ans_idx >= 0:
+            if abs(cs_midi[ci_idx] - ans_midi[ans_idx]) < MIN_VOICE_SEPARATION_ST:
+                return True
+    return False
+
+
 def _find_safe_cs_octave(
     cs_degrees: list[int],
     cs_pitch_levels: list[int],
@@ -122,65 +160,58 @@ def _find_safe_cs_octave(
     cs_opening_octave: int,
     answer_opening_octave: int,
 ) -> int:
-    """Find the lowest CS opening octave that maintains minimum separation from the answer.
+    """Find a CS opening octave within the target tessitura that avoids voice collisions.
 
-    Checks all simultaneous onset pairs. If any pair is closer than
-    MIN_VOICE_SEPARATION_ST, shifts the CS up one octave and retries.
+    Tries the default octave first, then shifts up or down (preferring the
+    direction that stays within SUBJECT_MIDI_FLOOR..SUBJECT_MIDI_CEILING).
     """
-    cs_oct: int = cs_opening_octave
-    for _attempt in range(3):
-        cs_midi: list[int] = degrees_to_midi_with_octave(
-            degrees=cs_degrees,
-            pitch_levels=cs_pitch_levels,
-            home_key=home_key,
-            opening_degree=cs_degrees[0],
-            opening_octave=cs_oct,
-        )
-        ans_midi: list[int] = degrees_to_midi_with_octave(
-            degrees=answer_degrees,
-            pitch_levels=answer_pitch_levels,
-            home_key=home_key,
-            opening_degree=answer_degrees[0],
-            opening_octave=answer_opening_octave,
-        )
-        # Build onset arrays for both voices.
-        cs_onsets: list[Fraction] = _build_onsets(cs_durations)
-        ans_onsets: list[Fraction] = _build_onsets(answer_durations)
-        # Check all simultaneous onsets for minimum separation.
-        collision: bool = False
-        ai: int = 0
-        ci: int = 0
-        while ai < len(ans_onsets) and ci < len(cs_onsets):
-            if ans_onsets[ai] == cs_onsets[ci]:
-                if abs(cs_midi[ci] - ans_midi[ai]) < MIN_VOICE_SEPARATION_ST:
-                    collision = True
-                    break
-                ai += 1
-                ci += 1
-            elif ans_onsets[ai] < cs_onsets[ci]:
-                ai += 1
-            else:
-                ci += 1
-        if not collision:
-            # Also check sounding-against: at each CS onset, what answer note is sounding?
-            for ci_idx in range(len(cs_onsets)):
-                cs_on: Fraction = cs_onsets[ci_idx]
-                # Find the answer note sounding at this onset.
-                ans_idx: int = -1
-                ans_pos: Fraction = Fraction(0)
-                for a_i in range(len(answer_durations)):
-                    if ans_pos <= cs_on < ans_pos + answer_durations[a_i]:
-                        ans_idx = a_i
-                        break
-                    ans_pos += answer_durations[a_i]
-                if ans_idx >= 0:
-                    if abs(cs_midi[ci_idx] - ans_midi[ans_idx]) < MIN_VOICE_SEPARATION_ST:
-                        collision = True
-                        break
-        if not collision:
-            return cs_oct
-        cs_oct += 1
-    return cs_oct
+    cs_onsets: list[Fraction] = _build_onsets(cs_durations)
+    ans_onsets: list[Fraction] = _build_onsets(answer_durations)
+    ans_midi: list[int] = degrees_to_midi_with_octave(
+        degrees=answer_degrees,
+        pitch_levels=answer_pitch_levels,
+        home_key=home_key,
+        opening_degree=answer_degrees[0],
+        opening_octave=answer_opening_octave,
+    )
+
+    best_oct: int = cs_opening_octave
+    best_penalty: float = float("inf")
+
+    for offset in range(0, 4):
+        for direction in (0, 1, -1):
+            oct: int = cs_opening_octave + direction * offset
+            if oct < 1 or oct > 7:
+                continue
+            cs_midi: list[int] = degrees_to_midi_with_octave(
+                degrees=cs_degrees,
+                pitch_levels=cs_pitch_levels,
+                home_key=home_key,
+                opening_degree=cs_degrees[0],
+                opening_octave=oct,
+            )
+            collision: bool = _cs_has_collision(
+                cs_midi=cs_midi,
+                ans_midi=ans_midi,
+                cs_onsets=cs_onsets,
+                ans_onsets=ans_onsets,
+                answer_durations=answer_durations,
+            )
+            # Penalty: collision is worst, then ceiling/floor violations.
+            ceiling_excess: int = max(0, max(cs_midi) - SUBJECT_MIDI_CEILING)
+            floor_deficit: int = max(0, SUBJECT_MIDI_FLOOR - min(cs_midi))
+            penalty: float = (
+                1000.0 * int(collision)
+                + 10.0 * ceiling_excess
+                + 5.0 * floor_deficit
+            )
+            if penalty < best_penalty:
+                best_penalty = penalty
+                best_oct = oct
+            if penalty == 0.0:
+                return oct
+
+    return best_oct
 
 
 def _build_exordium_events(
