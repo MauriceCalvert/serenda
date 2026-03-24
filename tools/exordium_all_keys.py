@@ -11,17 +11,17 @@ from pathlib import Path
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 
-ALL_KEYS: tuple[str, ...] = (
-    # Major
-    "C", "D", "E", "F", "G", "A", "B",
-    "C#", "F#", "Bb", "Eb", "Ab",
-    # Minor
-    "Cm", "Dm", "Em", "Fm", "Gm", "Am", "Bm",
-    "C#m", "F#m", "Bbm", "Ebm", "Abm",
-)
 # ALL_KEYS: tuple[str, ...] = (
-# "A","Am","Bb","Bbm","C","Cm","C#","C#m","D","Dm","Eb","Ebm","F","Fm"
+#     # Major
+#     "C", "D", "E", "F", "G", "A", "B",
+#     "C#", "F#", "Bb", "Eb", "Ab",
+#     # Minor
+#     "Cm", "Dm", "Em", "Fm", "Gm", "Am", "Bm",
+#     "C#m", "F#m", "Bbm", "Ebm", "Abm",
 # )
+ALL_KEYS: tuple[str, ...] = (
+"A","Am","Bb","Bbm","C","Cm","C#","C#m","D","Dm","Eb","Ebm","F","Fm"
+)
 
 logger: logging.Logger = logging.getLogger(__name__)
 

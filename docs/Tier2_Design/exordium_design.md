@@ -2,7 +2,7 @@
 
 *Design document. Scope: 2-voice imitative genres (invention, fugue_2).
 3-4 voice fugue exposition is deferred — clean seams are left for it.
-Last updated: 2026-03-21.*
+Last updated: 2026-03-24.*
 
 ---
 
@@ -24,9 +24,12 @@ This document adds:
   expositions, free accompaniment during the solo, and
   counter-expositions.
 
-Nothing else changes. The codetta mechanism, the subject generator,
-the CS generator, the rendering pipeline, and the formal plan
-structure are all unaffected.
+The codetta mechanism, the formal plan structure, and the rendering
+pipeline are unaffected. The subject generator gained `pitch_levels`
+fields on `GeneratedSubjectPair` (cumulative diatonic offsets used
+for octave-correct MIDI rendering). The CS rendering in the exordium
+demo now uses the answer key for fugue (answer_interval=5) so both
+answer and CS sound in the dominant key simultaneously.
 
 ---
 
@@ -37,21 +40,20 @@ structure are all unaffected.
 ```
 Bar 1-2:   Voice 0 states the subject in the tonic (I).
            Voice 1 is silent.
-Bar 2-3:   Optional codetta (1-2 bars). Voice 0 alone.
-Bar 3-5:   Voice 1 enters with the answer in the dominant (V).
+Bar 3-4:   Voice 1 enters with the answer in the dominant (V).
            Voice 0 plays the counter-subject against the answer.
+           Both voices render in the answer key (dominant).
 ```
 
 The answer is a tonal or real transposition of the subject to the
 dominant. Tonal answers apply a mutation at the tonic-dominant
-boundary (subject_architecture.md §10). The codetta reorients the
-harmony from the subject's closing chord to the answer's opening
-chord when needed.
+boundary (subject_architecture.md §10).
 
 **Key during exposition:** The exposition spans two key areas — I
 then V. The key journey's first stop after I is V, which coincides
-with the answer entry. This is the current behaviour and is correct
-for this pattern.
+with the answer entry. Both the answer and the CS render in the
+answer key during bar 3+ so that diatonic consonance transfers
+correctly to semitone space (see pitch_realization_spec.md Rule 3).
 
 **Used by:** `fugue_2` (mandatory), `invention` (when answer_interval
 is 5).
@@ -236,7 +238,7 @@ composition_model:   imitative
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2
-subject_length_bars: [2, 2]
+subject_length_bars: [3, 3]
 inversion_distances: [7]
 stretto:             expected
 opening_degree:      1
@@ -244,7 +246,7 @@ harmonic_rhythm:     bar
 scope:               medium
 codetta:             optional
 subject_modulates:   false
-opening_octave:      5
+opening_octave:      4
 answer_interval:     8
 
 development_journey_major: [V, vi, ii]
@@ -274,7 +276,7 @@ harmonic_rhythm:     half_bar
 scope:               extended
 codetta:             optional
 subject_modulates:   false
-opening_octave:      5
+opening_octave:      4
 answer_interval:     5
 
 development_journey_major: [V, vi, ii, IV]
@@ -290,7 +292,32 @@ instrument_profile:
 
 ---
 
-## 7. What does not change
+## 7. What changed and what did not
+
+### Changed
+
+- **GeneratedSubjectPair.** Gained three new fields:
+  `subject_pitch_levels`, `cs1_pitch_levels`, `cs2_pitch_levels`
+  (cumulative diatonic offsets, `pl[0] = 0`). These are computed
+  by `compute_pitch_levels` in `src/subject_generator/harmony.py`
+  and used by the exordium writer for octave-correct MIDI rendering
+  via `degrees_to_midi_with_octave`.
+
+- **CS rendering in fugue exordium.** When answer_interval=5, the
+  CS now renders in the answer key (dominant) alongside the answer,
+  so both voices shift together. Previously the CS stayed in the
+  home key, making the invention and fugue demos nearly identical
+  in the soprano. See pitch_realization_spec.md Rule 3.
+
+- **Tessitura management.** The exordium writer applies
+  `SUBJECT_MIDI_FLOOR` (53, F3) and `SUBJECT_MIDI_CEILING` (84, C6)
+  to keep all voices within harpsichord range. `_pick_subject_octave`
+  tries the default octave then shifts until the subject fits.
+  `_find_safe_cs_octave` uses a penalty-based search across both
+  directions: collision is worst penalty, then ceiling/floor
+  violations. Picks the octave with the lowest total penalty.
+
+### Unchanged
 
 - **Subject generator.** The subject is generated before the answer
   interval is applied. The subject's own constraints (zones, degrees,
@@ -393,44 +420,51 @@ than 5 or 8.
 
 ---
 
-## 9. Implementation plan
+## 9. Implementation status
 
-### Phase 1: Genre YAML and brief resolver
+### Phase 1: Genre YAML and brief resolver — DONE
 
-1. Add `answer_interval` to the genre YAML schema
-   (subject_architecture.md §7).
-2. Update `invention.genre.yaml`: add `answer_interval: 8`,
-   rename `key_journey_major` → `development_journey_major`,
-   rename `key_journey_minor` → `development_journey_minor`,
-   remove the leading I and trailing I from the lists.
-3. Same for `fugue_2.genre.yaml` with `answer_interval: 5`.
-4. Update `brief_resolver.py` to read `answer_interval` and
-   resolve it (brief value if present, else genre default).
-5. Update `domain.py`: add `answer_interval: int` to
-   `ResolvedBrief`.
+1. `answer_interval` added to genre YAML schema.
+2. `invention.genre.yaml`: `answer_interval: 8`,
+   `development_journey_major/minor` (renamed from
+   `key_journey_*`).
+3. `fugue_2.genre.yaml`: `answer_interval: 5`, same rename.
+4. `brief_resolver.py` reads `answer_interval` and resolves it
+   (brief value if present, else genre default).
+5. `domain.py`: `answer_interval: int` on `ResolvedBrief`.
 
-### Phase 2: Answer type derivation
+### Phase 2: Answer type derivation — DONE
 
-1. In `sg_generate.py` (or wherever `detect_answer_type` is
-   called): when `answer_interval == 8`, set `answer_type` to
-   `"octave"` and skip mutation point detection.
-2. Add `"octave"` to the `answer_type` vocabulary in
-   definitions.md.
-3. In the answer generator: when `answer_type == "octave"`,
-   return the subject's degree sequence unaltered, placed one
-   octave lower (or higher, depending on voice assignment).
+1. `generate.py`: when `answer_interval == 8`, `answer_type` is
+   set to `"octave"` and mutation detection is skipped.
+2. `"octave"` added to `answer_type` vocabulary.
+3. Octave answer returns subject degree sequence unaltered,
+   placed one octave lower.
 
-### Phase 3: Key journey
+### Phase 3: Key journey — DONE
 
-1. Rename the genre YAML fields as described in §4.
-2. Update `key_journey_resolver.py` (or the skeleton builder,
-   when built) to construct the full journey from:
-   - exposition keys (derived from answer_interval)
-   - development journey (from genre YAML, truncated by scope)
-   - tonic return [I]
-3. Update tests for `resolve_journey` and `truncate_journey`.
+1. Genre YAML fields renamed as described in §4.
+2. `brief_resolver.py` constructs the full journey from
+   exposition keys (derived from answer_interval) +
+   development journey (from YAML, truncated by scope) +
+   tonic return [I].
 
-### Phase 4: Stretto simplification (optional)
+### Phase 4: Pitch levels and tessitura — DONE (post-design addition)
+
+1. `GeneratedSubjectPair` gained `subject_pitch_levels`,
+   `cs1_pitch_levels`, `cs2_pitch_levels`.
+2. `_pick_subject_octave` scans octaves to keep the subject
+   within SUBJECT_MIDI_FLOOR..SUBJECT_MIDI_CEILING.
+3. `_find_safe_cs_octave` uses penalty-based search (collision
+   worst, then ceiling/floor excess) to place the CS.
+
+### Phase 5: CS rendering in answer key — DONE (post-design addition)
+
+When answer_interval=5, both answer and CS render in the
+dominant key so that diatonic consonance maps correctly to
+semitone consonance (pitch_realization_spec.md Rule 3).
+
+### Deferred: Stretto simplification
 
 When `answer_interval == 8`, the kopfmotiv filter in
 `sg_kopfmotiv.py` currently runs two stretto checks:
@@ -441,7 +475,62 @@ kopfmotiv candidates (fewer are rejected). Low priority.
 
 ---
 
-## 10. What this enables musically
+## 10. Demo tooling
+
+Three tools in `tools/` provide end-to-end listening evaluation of
+the exordium pipeline:
+
+### exordium_writer.py
+
+Generates exordium demos for both `invention` and `fugue_2` genres
+from a single seed.
+
+```
+python tools/exordium_writer.py [--seed N] [--key C] [--tempo 100]
+```
+
+Produces 4 files in `output/exordium/`:
+- `invention_<key>_<seed>.mid` / `.note`
+- `fugue_2_<key>_<seed>.mid` / `.note`
+
+Each genre gets its own `generate()` call with shared overrides
+(affect, scope, stretto, harmonic_rhythm, opening_degree,
+opening_octave). The answer differs per genre (octave vs 5th).
+
+The writer handles octave placement via `_pick_subject_octave`
+(subject) and `_find_safe_cs_octave` (CS, penalty-based). For
+fugue, both answer and CS render in the dominant key.
+
+### exordium_checker.py
+
+Automated counterpoint quality checker for exordium `.note` files.
+Checks bars 3+ (answer+CS section) for:
+- Strong-beat dissonance
+- Unison collisions
+- Voice crossing
+- Parallel perfect intervals (5ths, 8ves)
+- Register range and gap violations
+- Melodic oscillation
+
+```
+python tools/exordium_checker.py output/exordium/invention_C_*.note
+```
+
+### exordium_all_keys.py
+
+Batch runner that invokes `exordium_writer.py` across a set of
+supported keys. Currently configured for 14 keys:
+A, Am, Bb, Bbm, C, Cm, C#, C#m, D, Dm, Eb, Ebm, F, Fm.
+
+```
+python tools/exordium_all_keys.py [--seed 42] [--tempo 100]
+```
+
+Reports pass/fail per key with error summaries.
+
+---
+
+## 11. What this enables musically
 
 With answer_interval = 8, an invention exposition sounds like this:
 

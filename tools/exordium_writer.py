@@ -404,7 +404,7 @@ def main() -> None:
     # it for both genres. Only answer_interval differs.
     SHARED_OVERRIDES: dict = {
         "affect": "Freude",
-        "subject_length_bars": [3, 3],
+        "subject_length_bars": [2, 2],
         "scope": "medium",
         "stretto": "expected",
         "harmonic_rhythm": "bar",
