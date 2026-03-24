@@ -34,10 +34,13 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+from itertools import accumulate
+
 from src.brief_resolver import resolve
 from src.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from src.subject_generator.cells import Cell
-from src.subject_generator.generate import generate, generate_n
+from src.subject_generator.generate import generate
+from src.subject_generator.harmony import compute_pitch_levels
 
 logger = logging.getLogger(__name__)
 
@@ -54,10 +57,6 @@ VOICE_VELOCITIES: tuple[int, ...] = (84, 72, 64)   # subject, CS1, CS2
 CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 
-# Instrument register bounds (from harpsichord.yaml actuator ranges).
-# Used to clamp proximity-based pitch assignment to playable range.
-RIGHT_HAND_RANGE: tuple[int, int] = (53, 89)   # F3 to F6
-LEFT_HAND_RANGE:  tuple[int, int] = (29, 65)   # F1 to F4
 
 MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
 MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
@@ -78,9 +77,6 @@ GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
 OUTPUT_DIR:  Path = _ROOT / "output" / "subjects"
 
-MIDI_OCTAVE_MIN: int = -1
-MIDI_OCTAVE_MAX: int = 9
-MIDI_CANDIDATE_RANGE: range = range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)
 
 # ---------------------------------------------------------------------------
 # Internal event type
@@ -97,6 +93,19 @@ class _Event(NamedTuple):
 # Pitch helpers  (alphabetical)
 # ---------------------------------------------------------------------------
 
+def _pc_and_octave_to_midi(pc: int, root_pc: int, octave: int) -> int:
+    """MIDI from pitch class + diatonic octave, with pitch-class wraparound correction.
+
+    When a scale's pitch classes wrap past 12 (e.g. G major degrees 4-7 have
+    pc < root_pc=7), the note belongs to the next MIDI octave.  The correction
+    adds 12 in that case so that diatonic positions always produce monotonically
+    increasing MIDI pitches.
+    """
+    if pc < root_pc:
+        return (octave + 2) * 12 + pc
+    return (octave + 1) * 12 + pc
+
+
 def _bar_length(metre: tuple[int, int]) -> Fraction:
     """Bar length in whole-note units. Fraction(4,4)=1; Fraction(3,4)=3/4; Fraction(6,8)=3/4."""
     return Fraction(metre[0], metre[1])
@@ -109,42 +118,38 @@ def _degree_to_opening_midi(degree: int, home_key: str, octave: int) -> int:
     idx = degree - 1
     oct_adj, step = divmod(idx, 7)
     pc = (root_pc + scale[step]) % 12
-    return (octave + oct_adj + 1) * 12 + pc
+    return _pc_and_octave_to_midi(pc=pc, root_pc=root_pc, octave=octave + oct_adj)
 
 
-def _degrees_to_midi(
+def degrees_to_midi_with_octave(
     degrees: list[int],
+    pitch_levels: list[int],
     home_key: str,
-    opening_midi: int,
-    register: tuple[int, int] | None = None,
+    opening_degree: int,
+    opening_octave: int,
 ) -> list[int]:
-    """Convert a degree sequence to MIDI pitches using proximity. Tool use only.
-
-    Proximity is explicitly forbidden in src/ (L025) but is correct here:
-    the tool renders for listening, not for structural planning.
-    When register is supplied, pitches are clamped to the given (low, high) range.
-    """
+    """Convert degrees + explicit pitch levels to MIDI. L025-compliant: no proximity."""
+    assert len(degrees) == len(pitch_levels), (
+        f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
+    )
     root_pc, mode = _parse_key(home_key=home_key)
-    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    base_pos: int = opening_octave * 7 + (opening_degree - 1)
     result: list[int] = []
-    prev = opening_midi
-    for deg in degrees:
-        idx = deg - 1
-        _, step = divmod(idx, 7)
-        pc = (root_pc + scale[step]) % 12
-        candidates = [
-            pc + 12 * o
-            for o in MIDI_CANDIDATE_RANGE
-            if 0 <= pc + 12 * o <= 127
-        ]
-        assert candidates, f"No valid MIDI candidate for degree {deg} in {home_key}"
-        if register is not None:
-            in_range = [m for m in candidates if register[0] <= m <= register[1]]
-            if in_range:
-                candidates = in_range
-        midi = min(candidates, key=lambda m: abs(m - prev))
+    for deg, pl in zip(degrees, pitch_levels):
+        abs_pos: int = base_pos + pl
+        octave: int = abs_pos // 7
+        assert (abs_pos % 7) + 1 == deg, (
+            f"Pitch level inconsistency: degree={deg}, pitch_level={pl}, "
+            f"opening=({opening_degree}, oct {opening_octave}), "
+            f"expected degree={(abs_pos % 7) + 1}"
+        )
+        pc: int = (root_pc + scale[deg - 1]) % 12
+        midi: int = _pc_and_octave_to_midi(pc=pc, root_pc=root_pc, octave=octave)
+        assert 0 <= midi <= 127, (
+            f"MIDI {midi} out of range: degree={deg}, octave={octave}, key={home_key}"
+        )
         result.append(midi)
-        prev = midi
     return result
 
 
@@ -172,25 +177,27 @@ def _to_ticks(frac: Fraction) -> int:
 # ---------------------------------------------------------------------------
 
 def _add_voice(
-    events:       list[_Event],
-    degrees:      list[int],
-    durations:    list[Fraction],
-    home_key:     str,
-    opening_midi: int,
-    start:        Fraction,
-    channel:      int,
-    velocity:     int,
-    register:     tuple[int, int] | None = None,
+    events:         list[_Event],
+    degrees:        list[int],
+    durations:      list[Fraction],
+    pitch_levels:   list[int],
+    home_key:       str,
+    opening_degree: int,
+    opening_octave: int,
+    start:          Fraction,
+    channel:        int,
+    velocity:       int,
 ) -> Fraction:
     """Append note events for one voice; return onset of first bar after last note."""
     assert len(degrees) == len(durations), "degrees/durations length mismatch"
-    pitches = _degrees_to_midi(
+    pitches: list[int] = degrees_to_midi_with_octave(
         degrees=degrees,
+        pitch_levels=pitch_levels,
         home_key=home_key,
-        opening_midi=opening_midi,
-        register=register,
+        opening_degree=opening_degree,
+        opening_octave=opening_octave,
     )
-    pos = start
+    pos: Fraction = start
     for pitch, dur in zip(pitches, durations):
         events.append(_Event(onset=pos, duration=dur, pitch=pitch, channel=channel, velocity=velocity))
         pos += dur
@@ -199,134 +206,127 @@ def _add_voice(
 
 def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Event]:
     """Assemble the full event list for all demo sections."""
-    bar = _bar_length(metre=pair.metre)
-    gap = bar * GAP_BARS
+    bar: Fraction = _bar_length(metre=pair.metre)
+    gap: Fraction = bar * GAP_BARS
     events: list[_Event] = []
-    key = pair.home_key
+    key: str = pair.home_key
+    subj_deg: int = brief.opening_degree
+    subj_oct: int = brief.opening_octave
+    cs1_deg: int = pair.cs1_degrees[0]
+    cs1_oct: int = brief.opening_octave + CS1_OCTAVE_OFFSET
 
-    subj_open = _degree_to_opening_midi(
-        degree=brief.opening_degree,
-        home_key=key,
-        octave=brief.opening_octave,
-    )
-    cs1_open = _degree_to_opening_midi(
-        degree=pair.cs1_degrees[0],
-        home_key=key,
-        octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
-    )
-
-    pos = Fraction(0)
+    pos: Fraction = Fraction(0)
 
     # Section 1: Subject solo
     pos = _add_voice(
         events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-        home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
-        register=RIGHT_HAND_RANGE,
+        pitch_levels=pair.subject_pitch_levels, home_key=key,
+        opening_degree=subj_deg, opening_octave=subj_oct,
+        start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
     )
     pos += gap
-
-    # Section 2: Answer solo
-    # pos = _add_voice(
-    #     events=events, degrees=pair.answer_degrees, durations=pair.answer_durations,
-    #     home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
-    #     register=RIGHT_HAND_RANGE,
-    # )
-    # pos += gap
 
     # Section 3: CS1 solo
     pos = _add_voice(
         events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
-        home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
-        register=LEFT_HAND_RANGE,
+        pitch_levels=pair.cs1_pitch_levels, home_key=key,
+        opening_degree=cs1_deg, opening_octave=cs1_oct,
+        start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
     )
     pos += gap
 
     # Section 4: Subject + CS1
-    e0 = _add_voice(
+    e0: Fraction = _add_voice(
         events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-        home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
-        register=RIGHT_HAND_RANGE,
+        pitch_levels=pair.subject_pitch_levels, home_key=key,
+        opening_degree=subj_deg, opening_octave=subj_oct,
+        start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
     )
-    e1 = _add_voice(
+    e1: Fraction = _add_voice(
         events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
-        home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
-        register=LEFT_HAND_RANGE,
+        pitch_levels=pair.cs1_pitch_levels, home_key=key,
+        opening_degree=cs1_deg, opening_octave=cs1_oct,
+        start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
     )
     pos = max(e0, e1) + gap
 
     # Sections 5-6: CS2 (3-voice only)
     if pair.cs2_degrees:
         assert pair.cs2_durations is not None
-        cs2_open = _degree_to_opening_midi(
-            degree=pair.cs2_degrees[0],
-            home_key=key,
-            octave=brief.opening_octave + CS2_OCTAVE_OFFSET,
-        )
+        assert pair.cs2_pitch_levels is not None
+        cs2_deg: int = pair.cs2_degrees[0]
+        cs2_oct: int = brief.opening_octave + CS2_OCTAVE_OFFSET
         # Section 5: CS2 solo
         pos = _add_voice(
             events=events, degrees=pair.cs2_degrees, durations=pair.cs2_durations,
-            home_key=key, opening_midi=cs2_open, start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
-            register=LEFT_HAND_RANGE,
+            pitch_levels=pair.cs2_pitch_levels, home_key=key,
+            opening_degree=cs2_deg, opening_octave=cs2_oct,
+            start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
         )
         pos += gap
         # Section 6: all three
         e0 = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-            home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
-            register=RIGHT_HAND_RANGE,
+            pitch_levels=pair.subject_pitch_levels, home_key=key,
+            opening_degree=subj_deg, opening_octave=subj_oct,
+            start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
         )
         e1 = _add_voice(
             events=events, degrees=pair.cs1_degrees, durations=pair.cs1_durations,
-            home_key=key, opening_midi=cs1_open, start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
-            register=LEFT_HAND_RANGE,
+            pitch_levels=pair.cs1_pitch_levels, home_key=key,
+            opening_degree=cs1_deg, opening_octave=cs1_oct,
+            start=pos, channel=1, velocity=VOICE_VELOCITIES[1],
         )
-        e2 = _add_voice(
+        e2: Fraction = _add_voice(
             events=events, degrees=pair.cs2_degrees, durations=pair.cs2_durations,
-            home_key=key, opening_midi=cs2_open, start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
-            register=LEFT_HAND_RANGE,
+            pitch_levels=pair.cs2_pitch_levels, home_key=key,
+            opening_degree=cs2_deg, opening_octave=cs2_oct,
+            start=pos, channel=2, velocity=VOICE_VELOCITIES[2],
         )
         pos = max(e0, e1, e2) + gap
 
     # Section 7: Stretto — subject vs itself, follower one octave below
     if brief.stretto in ("required", "expected", "optional"):
-        leader_end = _add_voice(
+        leader_end: Fraction = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-            home_key=key, opening_midi=subj_open, start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
-            register=RIGHT_HAND_RANGE,
+            pitch_levels=pair.subject_pitch_levels, home_key=key,
+            opening_degree=subj_deg, opening_octave=subj_oct,
+            start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
         )
-        follower_end = _add_voice(
+        follower_end: Fraction = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
-            home_key=key, opening_midi=subj_open - 12,
+            pitch_levels=pair.subject_pitch_levels, home_key=key,
+            opening_degree=subj_deg, opening_octave=subj_oct - 1,
             start=pos + sum(pair.subject_durations[:pair.zones.kopfmotiv_end], Fraction(0)),
             channel=1, velocity=VOICE_VELOCITIES[1],
-            register=LEFT_HAND_RANGE,
         )
         pos = max(leader_end, follower_end) + gap
 
     # Section 8: Fragments — Kopfmotiv in descending diatonic sequence.
-    # Each entry anchors the proximity search for the next so the pitch
-    # descends correctly rather than snapping back toward subj_open.
-    kp_end = pair.zones.kopfmotiv_end
-    kopf_deg = pair.subject_degrees[:kp_end]
-    kopf_dur = pair.subject_durations[:kp_end]
-    frag_anchor = subj_open
+    kp_end: int = pair.zones.kopfmotiv_end
+    kopf_deg: list[int] = pair.subject_degrees[:kp_end]
+    kopf_dur: list[Fraction] = pair.subject_durations[:kp_end]
+    kopf_pls: list[int] = pair.subject_pitch_levels[:kp_end]
     for shift in FRAGMENT_SHIFTS:
-        shifted = [d + shift for d in kopf_deg]
-        pitches = _degrees_to_midi(degrees=shifted, home_key=key, opening_midi=frag_anchor,
-                                   register=RIGHT_HAND_RANGE)
-        frag_anchor = pitches[0]   # anchor next fragment from this opening pitch
+        abs_start: int = subj_oct * 7 + (subj_deg - 1) + shift
+        shifted_oct: int = abs_start // 7
+        shifted_deg: int = (abs_start % 7) + 1
+        shifted_degrees: list[int] = [((d - 1 + shift) % 7) + 1 for d in kopf_deg]
+        pitches: list[int] = degrees_to_midi_with_octave(
+            degrees=shifted_degrees, pitch_levels=kopf_pls,
+            home_key=key, opening_degree=shifted_deg, opening_octave=shifted_oct,
+        )
         for pitch, dur in zip(pitches, kopf_dur):
             events.append(_Event(onset=pos, duration=dur, pitch=pitch,
                                  channel=0, velocity=VOICE_VELOCITIES[0]))
             pos += dur
     pos += gap
 
-    # Section 9: 8 clean vertical cell pairs, no chaining
+    # Section 9: clean vertical cell pairs
     if (pair.cell_tables is not None
             and hasattr(pair.cell_tables, 'vertical')
             and len(pair.cell_tables.vertical) > 0):
         tables: CellTables = pair.cell_tables  # type: ignore[assignment]
-        # Rank pairs by clean count, pick offset at transposition 0
         scored: list[tuple[int, int, int, Fraction]] = []
         for (ci, cj), elist in tables.vertical.items():
             if tables.cells[ci].intervals == tables.cells[cj].intervals:
@@ -344,7 +344,6 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
                         break
             if best_off is None:
                 continue
-            # Offset must leave at least half the shorter cell overlapping
             shorter: Fraction = min(
                 sum(tables.cells[ci].durations),
                 sum(tables.cells[cj].durations),
@@ -359,30 +358,25 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         for ci, cj, _, best_offset in scored:
             if rendered >= 20:
                 break
-            # Prefer variety: at least one cell not yet heard
             if ci in used_cells and cj in used_cells:
                 continue
             cell_a: Cell = tables.cells[ci]
             cell_b: Cell = tables.cells[cj]
-            a_open: int = _degree_to_opening_midi(
-                degree=cell_a.degrees[0], home_key=key,
-                octave=brief.opening_octave,
-            )
-            b_open: int = _degree_to_opening_midi(
-                degree=cell_b.degrees[0], home_key=key,
-                octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
-            )
-            e0: Fraction = _add_voice(
+            a_pls: list[int] = [0] + list(accumulate(cell_a.intervals))
+            b_pls: list[int] = [0] + list(accumulate(cell_b.intervals))
+            e0 = _add_voice(
                 events=events, degrees=list(cell_a.degrees),
-                durations=list(cell_a.durations),
-                home_key=key, opening_midi=a_open, start=pos,
-                channel=0, velocity=84, register=RIGHT_HAND_RANGE,
+                durations=list(cell_a.durations), pitch_levels=a_pls,
+                home_key=key, opening_degree=cell_a.degrees[0],
+                opening_octave=brief.opening_octave,
+                start=pos, channel=0, velocity=84,
             )
-            e1: Fraction = _add_voice(
+            e1 = _add_voice(
                 events=events, degrees=list(cell_b.degrees),
-                durations=list(cell_b.durations),
-                home_key=key, opening_midi=b_open, start=pos + best_offset,
-                channel=1, velocity=72, register=LEFT_HAND_RANGE,
+                durations=list(cell_b.durations), pitch_levels=b_pls,
+                home_key=key, opening_degree=cell_b.degrees[0],
+                opening_octave=brief.opening_octave + CS1_OCTAVE_OFFSET,
+                start=pos + best_offset, channel=1, velocity=72,
             )
             pos = max(e0, e1) + gap
             used_cells.add(ci)
@@ -773,13 +767,9 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
 
     if args.seed is not None:
-        # Explicit seed: generate top_n from one pipeline run.
-        seeds: list[int] = [args.seed]
-        top_n: int = args.n
+        seeds: list[int] = [args.seed + i for i in range(args.n)]
     else:
-        # No seed: each subject gets its own random seed.
         seeds = [random.randint(0, 2**31 - 1) for _ in range(args.n)]
-        top_n = 1
 
     pairs_with_seeds: list[tuple[GeneratedSubjectPair, ResolvedBrief, int]] = []
     for seed in seeds:
@@ -791,8 +781,7 @@ def main() -> None:
             affects_dir=AFFECTS_DIR,
             brief=brief_dict,
         )
-        for pair in generate_n(brief=brief, top_n=top_n):
-            pairs_with_seeds.append((pair, brief, seed))
+        pairs_with_seeds.append((generate(brief=brief), brief, seed))
 
     for i, (pair, brief, seed) in enumerate(pairs_with_seeds):
         stem: str = f"{args.affect.lower()}_{brief.home_key}_{seed}_{i:02d}"

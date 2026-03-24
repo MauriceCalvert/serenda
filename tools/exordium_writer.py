@@ -22,21 +22,19 @@ if str(_ROOT) not in sys.path:
 
 from src.brief_resolver import resolve
 from src.domain import GeneratedSubjectPair, ResolvedBrief
-from src.subject_generator.generate import generate_n
+from src.subject_generator.generate import generate
+
+from src.subject_generator.harmony import compute_pitch_levels
 
 from tools.subject_writer import (
     _Event,
     _add_voice,
     _bar_length,
-    _degree_to_opening_midi,
-    _degrees_to_midi,
     _midi_name,
-    _parse_key,
     _to_ticks,
+    degrees_to_midi_with_octave,
     GENRES_DIR,
     AFFECTS_DIR,
-    LEFT_HAND_RANGE,
-    RIGHT_HAND_RANGE,
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
@@ -50,23 +48,155 @@ OUTPUT_DIR: Path = _ROOT / "output" / "exordium"
 
 GENRES: tuple[str, ...] = ("invention", "fugue_2")
 
+# Minimum vertical separation between simultaneous voices (semitones).
+MIN_VOICE_SEPARATION_ST: int = 2
+
+# Target MIDI range for the subject voice.
+SUBJECT_MIDI_FLOOR: int = 53   # F3 — bottom of harpsichord RH
+SUBJECT_MIDI_CEILING: int = 84  # C6 — comfortable RH upper bound
+
+
+def _pick_subject_octave(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    opening_degree: int,
+    default_octave: int,
+) -> int:
+    """Choose an opening octave that keeps the subject within a sensible register.
+
+    Tries the default octave first, then shifts up or down until the subject's
+    lowest note is at or above SUBJECT_MIDI_FLOOR and the highest is at or
+    below SUBJECT_MIDI_CEILING.
+    """
+    for offset in range(0, 4):
+        for direction in (0, 1, -1):
+            oct: int = default_octave + direction * offset
+            if oct < 1 or oct > 7:
+                continue
+            midi: list[int] = degrees_to_midi_with_octave(
+                degrees=degrees,
+                pitch_levels=pitch_levels,
+                home_key=home_key,
+                opening_degree=opening_degree,
+                opening_octave=oct,
+            )
+            if min(midi) >= SUBJECT_MIDI_FLOOR and max(midi) <= SUBJECT_MIDI_CEILING:
+                return oct
+    # Fallback: prefer floor compliance over ceiling.
+    for offset in range(0, 4):
+        oct = default_octave + offset
+        if oct > 7:
+            break
+        midi = degrees_to_midi_with_octave(
+            degrees=degrees,
+            pitch_levels=pitch_levels,
+            home_key=home_key,
+            opening_degree=opening_degree,
+            opening_octave=oct,
+        )
+        if min(midi) >= SUBJECT_MIDI_FLOOR:
+            return oct
+    return default_octave
+
+
+def _find_safe_cs_octave(
+    cs_degrees: list[int],
+    cs_pitch_levels: list[int],
+    cs_durations: list[Fraction],
+    answer_degrees: list[int],
+    answer_pitch_levels: list[int],
+    answer_durations: list[Fraction],
+    home_key: str,
+    cs_opening_octave: int,
+    answer_opening_octave: int,
+) -> int:
+    """Find the lowest CS opening octave that maintains minimum separation from the answer.
+
+    Checks all simultaneous onset pairs. If any pair is closer than
+    MIN_VOICE_SEPARATION_ST, shifts the CS up one octave and retries.
+    """
+    cs_oct: int = cs_opening_octave
+    for _attempt in range(3):
+        cs_midi: list[int] = degrees_to_midi_with_octave(
+            degrees=cs_degrees,
+            pitch_levels=cs_pitch_levels,
+            home_key=home_key,
+            opening_degree=cs_degrees[0],
+            opening_octave=cs_oct,
+        )
+        ans_midi: list[int] = degrees_to_midi_with_octave(
+            degrees=answer_degrees,
+            pitch_levels=answer_pitch_levels,
+            home_key=home_key,
+            opening_degree=answer_degrees[0],
+            opening_octave=answer_opening_octave,
+        )
+        # Build onset arrays for both voices.
+        cs_onsets: list[Fraction] = []
+        pos: Fraction = Fraction(0)
+        for dur in cs_durations:
+            cs_onsets.append(pos)
+            pos += dur
+        ans_onsets: list[Fraction] = []
+        pos = Fraction(0)
+        for dur in answer_durations:
+            ans_onsets.append(pos)
+            pos += dur
+        # Check all simultaneous onsets for minimum separation.
+        collision: bool = False
+        ai: int = 0
+        ci: int = 0
+        while ai < len(ans_onsets) and ci < len(cs_onsets):
+            if ans_onsets[ai] == cs_onsets[ci]:
+                if abs(cs_midi[ci] - ans_midi[ai]) < MIN_VOICE_SEPARATION_ST:
+                    collision = True
+                    break
+                ai += 1
+                ci += 1
+            elif ans_onsets[ai] < cs_onsets[ci]:
+                ai += 1
+            else:
+                ci += 1
+        if not collision:
+            # Also check sounding-against: at each CS onset, what answer note is sounding?
+            for ci_idx in range(len(cs_onsets)):
+                cs_on: Fraction = cs_onsets[ci_idx]
+                # Find the answer note sounding at this onset.
+                ans_idx: int = -1
+                ans_pos: Fraction = Fraction(0)
+                for a_i in range(len(answer_durations)):
+                    if ans_pos <= cs_on < ans_pos + answer_durations[a_i]:
+                        ans_idx = a_i
+                        break
+                    ans_pos += answer_durations[a_i]
+                if ans_idx >= 0:
+                    if abs(cs_midi[ci_idx] - ans_midi[ans_idx]) < MIN_VOICE_SEPARATION_ST:
+                        collision = True
+                        break
+        if not collision:
+            return cs_oct
+        cs_oct += 1
+    return cs_oct
+
 
 def _build_exordium_events(
     pair: GeneratedSubjectPair,
     brief: ResolvedBrief,
 ) -> list[_Event]:
     """Build event list for one exordium demo (subject solo + answer entry with CS)."""
-    bar: Fraction = _bar_length(metre=pair.metre)
     key: str = pair.home_key
     events: list[_Event] = []
+    subj_deg: int = brief.opening_degree
+    answer_pls: list[int] = compute_pitch_levels(degrees=pair.answer_degrees)
 
-    opening_octave: int = brief.opening_octave
-
-    # Subject opening pitch (voice 0, right hand register)
-    subj_open: int = _degree_to_opening_midi(
-        degree=brief.opening_degree,
+    # Pick a subject octave that keeps the melody in a sensible register.
+    opening_octave: int = _pick_subject_octave(
+        degrees=pair.subject_degrees,
+        pitch_levels=pair.subject_pitch_levels,
         home_key=key,
-        octave=opening_octave,
+        opening_degree=subj_deg,
+        default_octave=brief.opening_octave,
     )
 
     pos: Fraction = Fraction(0)
@@ -76,78 +206,61 @@ def _build_exordium_events(
         events=events,
         degrees=pair.subject_degrees,
         durations=pair.subject_durations,
+        pitch_levels=pair.subject_pitch_levels,
         home_key=key,
-        opening_midi=subj_open,
+        opening_degree=subj_deg,
+        opening_octave=opening_octave,
         start=pos,
         channel=0,
         velocity=VOICE_VELOCITIES[0],
-        register=RIGHT_HAND_RANGE,
     )
 
     # Section 2: Answer entry (voice 1) + CS (voice 0) simultaneously
     answer_start: Fraction = pos
+    answer_oct: int = opening_octave - 1
 
-    if brief.answer_interval == 8:
-        # Invention: answer is subject at the octave below, same key
-        answer_open: int = _degree_to_opening_midi(
-            degree=pair.answer_degrees[0],
-            home_key=key,
-            octave=opening_octave - 1,
-        )
-        answer_end: Fraction = _add_voice(
-            events=events,
-            degrees=pair.answer_degrees,
-            durations=pair.answer_durations,
-            home_key=key,
-            opening_midi=answer_open,
-            start=answer_start,
-            channel=1,
-            velocity=VOICE_VELOCITIES[1],
-            register=LEFT_HAND_RANGE,
-        )
-    else:
-        # Fugue: answer in the dominant key
-        answer_key: str = _resolve_answer_key(
-            home_key=key,
-        )
-        answer_open = _degree_to_opening_midi(
-            degree=pair.answer_degrees[0],
-            home_key=answer_key,
-            octave=opening_octave - 1,
-        )
-        answer_end = _add_voice(
-            events=events,
-            degrees=pair.answer_degrees,
-            durations=pair.answer_durations,
-            home_key=answer_key,
-            opening_midi=answer_open,
-            start=answer_start,
-            channel=1,
-            velocity=VOICE_VELOCITIES[1],
-            register=LEFT_HAND_RANGE,
-        )
-
-    # CS1 plays simultaneously with the answer in voice 0.
-    # For fugue (interval=5), the CS sounds in the answer key (dominant)
-    # so that the entire two-voice texture shifts to V.
-    cs_key: str = key
-    if brief.answer_interval == 5:
-        cs_key = _resolve_answer_key(home_key=key)
-    cs_open: int = _degree_to_opening_midi(
-        degree=pair.cs1_degrees[0],
-        home_key=cs_key,
-        octave=opening_octave,
+    # Find a CS octave that avoids voice collisions with the answer.
+    cs_oct: int = _find_safe_cs_octave(
+        cs_degrees=pair.cs1_degrees,
+        cs_pitch_levels=pair.cs1_pitch_levels,
+        cs_durations=pair.cs1_durations,
+        answer_degrees=pair.answer_degrees,
+        answer_pitch_levels=answer_pls,
+        answer_durations=pair.answer_durations,
+        home_key=key,
+        cs_opening_octave=opening_octave,
+        answer_opening_octave=answer_oct,
     )
+
+    # All degree sequences (answer, CS) are in home-key degree space.
+    # The answer_degrees already encode dominant-key pitches as home-key
+    # degree numbers (e.g. degree 5 = dominant).  Rendering in the home
+    # key produces the correct pitches; rendering in the answer key would
+    # double-transpose.
+    answer_end: Fraction = _add_voice(
+        events=events,
+        degrees=pair.answer_degrees,
+        durations=pair.answer_durations,
+        pitch_levels=answer_pls,
+        home_key=key,
+        opening_degree=pair.answer_degrees[0],
+        opening_octave=answer_oct,
+        start=answer_start,
+        channel=1,
+        velocity=VOICE_VELOCITIES[1],
+    )
+
     cs_end: Fraction = _add_voice(
         events=events,
         degrees=pair.cs1_degrees,
         durations=pair.cs1_durations,
-        home_key=cs_key,
-        opening_midi=cs_open,
+        pitch_levels=pair.cs1_pitch_levels,
+        home_key=key,
+        opening_degree=pair.cs1_degrees[0],
+        opening_octave=cs_oct,
         start=answer_start,
         channel=0,
         velocity=VOICE_VELOCITIES[0],
-        register=RIGHT_HAND_RANGE,
     )
 
     return events
@@ -259,35 +372,17 @@ def main() -> None:
     # it for both genres. Only answer_interval differs.
     SHARED_OVERRIDES: dict = {
         "affect": "Freude",
-        "subject_length_bars": [2, 2],
+        "subject_length_bars": [3, 3],
         "scope": "medium",
         "stretto": "expected",
         "harmonic_rhythm": "bar",
         "codetta": "optional",
         "opening_degree": 1,
-        "opening_octave": 5,
+        "opening_octave": 4,
     }
 
-    # Step 1: generate the subject pair once (using invention).
-    base_brief_dict: dict = {
-        "genre": "invention",
-        "seed": seed,
-        "home_key": args.key,
-        **SHARED_OVERRIDES,
-    }
-    base_brief: ResolvedBrief = resolve(
-        genres_dir=GENRES_DIR,
-        affects_dir=AFFECTS_DIR,
-        brief=base_brief_dict,
-    )
-    base_pairs: list[GeneratedSubjectPair] = generate_n(
-        brief=base_brief,
-        top_n=1,
-    )
-    assert len(base_pairs) > 0, f"No subjects generated with seed {seed}"
-    base_pair: GeneratedSubjectPair = base_pairs[0]
-
-    # Step 2: for each genre, rebuild the answer from the shared subject.
+    # Generate a full subject pair per genre so each CS is validated
+    # against its own answer (invention octave vs fugue fifth).
     for genre in GENRES:
         logger.info("=== Genre: %s ===", genre)
 
@@ -302,46 +397,7 @@ def main() -> None:
             affects_dir=AFFECTS_DIR,
             brief=brief_dict,
         )
-
-        # Regenerate only the answer for this genre's answer_interval.
-        from src.answer_generator import generate_answer
-        if brief.answer_interval == 8:
-            answer_type: str = "octave"
-        else:
-            answer_type = base_pair.answer_type if base_pair.answer_type != "octave" else "tonal"
-            # Re-detect for interval=5
-            from src.subject_generator.generate import _detect_answer_type
-            answer_type = _detect_answer_type(
-                degrees=base_pair.subject_degrees,
-                opening_degree=brief.opening_degree,
-            )
-        answer_degrees, answer_durations = generate_answer(
-            subject_degrees=base_pair.subject_degrees,
-            subject_durations=base_pair.subject_durations,
-            answer_type=answer_type,
-            opening_degree=brief.opening_degree,
-            subject_modulates=brief.subject_modulates,
-            answer_key_path=brief.answer_key_path,
-            home_key=brief.home_key,
-        )
-        pair: GeneratedSubjectPair = GeneratedSubjectPair(
-            subject_degrees=base_pair.subject_degrees,
-            subject_durations=base_pair.subject_durations,
-            answer_degrees=answer_degrees,
-            answer_durations=answer_durations,
-            answer_type=answer_type,
-            cs1_degrees=base_pair.cs1_degrees,
-            cs1_durations=base_pair.cs1_durations,
-            cs2_degrees=base_pair.cs2_degrees,
-            cs2_durations=base_pair.cs2_durations,
-            zones=base_pair.zones,
-            home_key=base_pair.home_key,
-            metre=base_pair.metre,
-            cs1_transform=base_pair.cs1_transform,
-            cs2_transform=base_pair.cs2_transform,
-            cell_catalogue=base_pair.cell_catalogue,
-            cell_tables=base_pair.cell_tables,
-        )
+        pair: GeneratedSubjectPair = generate(brief=brief)
 
         events: list[_Event] = _build_exordium_events(
             pair=pair,

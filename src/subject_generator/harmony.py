@@ -78,10 +78,107 @@ def degree_distance(d1: int, d2: int) -> int:
     return raw
 
 
+def compute_pitch_levels(
+    degrees: list[int] | tuple[int, ...],
+) -> list[int]:
+    """Cumulative diatonic pitch level from a degree sequence. pl[0] = 0."""
+    pls: list[int] = [0]
+    for i in range(len(degrees) - 1):
+        pls.append(pls[-1] + degree_distance(d1=degrees[i], d2=degrees[i + 1]))
+    return pls
+
+
 def is_consonant_at_all_distances(degree: int, distances: list[int]) -> bool:
     """True if degree is consonant at every inversion distance simultaneously."""
     safe: frozenset[int] = combined_safe_intervals(distances=distances)
     return ((degree - 1) % 7) in safe
+
+
+KEY_PC: dict[str, int] = {
+    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
+    "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7,
+    "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
+}
+
+MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
+MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
+
+
+def parse_key(key: str) -> tuple[int, str]:
+    """Return (root_pitch_class, mode) from a brava key string."""
+    if key.endswith("m") and len(key) > 1:
+        root, mode = key[:-1], "minor"
+    else:
+        root, mode = key, "major"
+    assert root in KEY_PC, f"Unknown key root: {root!r}"
+    return KEY_PC[root], mode
+
+
+def _diatonic_pos_to_midi(
+    pos: int,
+    root_pc: int,
+    scale: tuple[int, ...],
+) -> int:
+    """MIDI pitch for a diatonic position (0-based). Handles pc wraparound."""
+    octave: int = pos // 7
+    deg_idx: int = pos % 7
+    pc: int = (root_pc + scale[deg_idx]) % 12
+    if pc < root_pc:
+        return (octave + 2) * 12 + pc
+    return (octave + 1) * 12 + pc
+
+
+def compute_diatonic_bounds(
+    lo: int,
+    hi: int,
+    root_pc: int,
+    mode: str,
+    opening_degree: int,
+    opening_octave: int,
+) -> tuple[int, int]:
+    """Return (pl_lo, pl_hi) such that all pitch levels in [pl_lo, pl_hi]
+    produce MIDI pitches within [lo, hi].
+
+    Walk-the-scale algorithm from pitch_realization_spec Rule 1.
+    """
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    base_pos: int = opening_octave * 7 + (opening_degree - 1)
+    opening_midi: int = _diatonic_pos_to_midi(
+        pos=base_pos, root_pc=root_pc, scale=scale,
+    )
+    assert lo <= opening_midi <= hi, (
+        f"Opening MIDI {opening_midi} outside instrument range [{lo}, {hi}]: "
+        f"degree={opening_degree}, octave={opening_octave}, root_pc={root_pc}, mode={mode}"
+    )
+
+    # Walk upward
+    max_iterations: int = 200
+    pl_hi: int = 0
+    for _ in range(max_iterations):
+        pos: int = base_pos + pl_hi + 1
+        midi: int = _diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        if midi > hi:
+            break
+        pl_hi += 1
+    else:
+        assert False, f"compute_diatonic_bounds: upward walk exceeded {max_iterations} iterations"
+
+    # Walk downward
+    pl_lo: int = 0
+    for _ in range(max_iterations):
+        pos = base_pos + pl_lo - 1
+        midi = _diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        if midi < lo:
+            break
+        pl_lo -= 1
+    else:
+        assert False, f"compute_diatonic_bounds: downward walk exceeded {max_iterations} iterations"
+
+    assert pl_lo <= 0 <= pl_hi, (
+        f"Impossible bounds: pl_lo={pl_lo}, pl_hi={pl_hi} "
+        f"(opening should be in range)"
+    )
+    return (pl_lo, pl_hi)
 
 
 def least_faulty_chord_tones(

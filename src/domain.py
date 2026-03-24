@@ -27,6 +27,19 @@ class SubjectZones:
 
 
 @dataclass(frozen=True)
+class ContinuationCandidate:
+    """A fully assembled subject candidate (km + fort + kad) flowing through Phase 3."""
+    km_degrees: tuple[int, ...]
+    km_durations: tuple[Fraction, ...]
+    km_stretto_offset: Fraction
+    fort_degrees: list[int]
+    kad_degrees: list[int]
+    fort_rhythm: list[Fraction]
+    kad_rhythm: list[Fraction]
+    km_score: float
+
+
+@dataclass(frozen=True)
 class IntervalVocabulary:
     step_bias:          float  # fraction of moves that are stepwise; [0, 1]
     max_leap_semitones: int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
@@ -161,6 +174,9 @@ class GeneratedSubjectPair:
     cs1_durations:     list[Fraction]         # interlocks with subject rhythm; same total duration
     cs2_degrees:       list[int] | None       # 1-based; None for 2-voice
     cs2_durations:     list[Fraction] | None  # same total duration as subject; None for 2-voice
+    subject_pitch_levels: list[int]           # cumulative diatonic offsets; pl[0] = 0
+    cs1_pitch_levels:  list[int]              # cumulative diatonic offsets; pl[0] = 0
+    cs2_pitch_levels:  list[int] | None       # None for 2-voice
     zones:             SubjectZones
     home_key:          str                    # key string, e.g. "C", "Am"
     metre:             tuple[int, int]        # (numerator, denominator)

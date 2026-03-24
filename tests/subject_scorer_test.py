@@ -9,6 +9,7 @@ from src.domain import (
     SubjectScore,
     SubjectZones,
 )
+from src.subject_generator.harmony import compute_pitch_levels
 from src.subject_scorer import (
     FUGUE_WEIGHTS,
     INVENTION_WEIGHTS,
@@ -82,6 +83,9 @@ def _make_pair(**overrides) -> GeneratedSubjectPair:
         cs1_durations=[Fraction(1, 8)] * 4 + [Fraction(1, 4)] * 4,
         cs2_degrees=None,
         cs2_durations=None,
+        subject_pitch_levels=compute_pitch_levels(degrees=[1, 3, 5, 3, 4, 6, 1, 5]),
+        cs1_pitch_levels=compute_pitch_levels(degrees=[5, 3, 1, 5, 6, 4, 3, 1]),
+        cs2_pitch_levels=None,
         zones=SubjectZones(
             kopfmotiv_end=4,
             fortspinnung_end=6,

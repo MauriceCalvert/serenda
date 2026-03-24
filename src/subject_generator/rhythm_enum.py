@@ -29,6 +29,25 @@ _SORTED_DURATIONS: list[Fraction] = sorted(
 # ---------------------------------------------------------------------------
 
 
+MAX_CONSECUTIVE_SAME_DURATION: int = 3
+
+
+def _has_duration_run(
+    pattern: list[Fraction],
+    max_run: int = MAX_CONSECUTIVE_SAME_DURATION,
+) -> bool:
+    """Return True if the pattern has more than max_run consecutive identical durations."""
+    run: int = 1
+    for i in range(1, len(pattern)):
+        if pattern[i] == pattern[i - 1]:
+            run += 1
+            if run > max_run:
+                return True
+        else:
+            run = 1
+    return False
+
+
 def _check_grid_alignment(
     pattern: list[Fraction],
     zone_onset: Fraction,
@@ -420,6 +439,7 @@ def enumerate_rhythm_patterns(
     min_duration: Fraction = Fraction(1, 32),
     max_orderings: int | None = None,
     note_count_range: tuple[int, int] | None = None,
+    filter_duration_runs: bool = True,
 ) -> list[list[Fraction]]:
     """Enumerate all valid rhythm patterns for a zone via duration partitioning.
 
@@ -491,6 +511,8 @@ def enumerate_rhythm_patterns(
                     zone_onset=zone_onset,
                     bl=bl,
                 ):
+                    continue
+                if filter_duration_runs and _has_duration_run(pattern=pattern):
                     continue
                 seen.add(key)
                 assert sum(pattern) == zone_duration

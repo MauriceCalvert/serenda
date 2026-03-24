@@ -3,12 +3,12 @@
 from fractions import Fraction
 
 from src.domain import CellTables, CompatEntry
+from src.subject_generator.cell_tables import build_cell_tables
 from src.subject_generator.cells import (
     CELL_MIN_DURATION,
     Cell,
     CellCatalogue,
     build_cell_catalogue,
-    build_cell_tables,
 )
 from src.subject_generator.metre import build_onset_list, is_strong_beat_onset
 

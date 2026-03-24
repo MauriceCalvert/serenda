@@ -1,0 +1,338 @@
+"""Phase 4: Countersubject generation via CP-SAT with transformed kopfmotiv prefix."""
+
+import logging
+import random
+from fractions import Fraction
+
+from src.domain import ResolvedBrief, SubjectZones
+from src.subject_generator.constants import (
+    CS_FEASIBLE_EARLY_EXIT,
+    CS_MAX_DESCENT_DIATONIC,
+    CS_MIN_NOTE_DURATION,
+    CS_RHYTHM_CANDIDATES_MAX,
+    CS_SOLVER_TIME_LIMIT_MS,
+    HARPSICHORD_RH_HIGH,
+    HARPSICHORD_RH_LOW,
+    HARMONIC_DIRECTION_BONUS,
+    LEAP_BONUS,
+    MAJOR_SEMITONES,
+    MAX_CS_FORT_ORDERINGS,
+    MIN_CLOSING_DURATION,
+    MINOR_SEMITONES,
+    SOLVER_MAX_SPAN_DIATONIC,
+)
+from src.subject_generator.harmony import (
+    compute_diatonic_bounds,
+    compute_variable_intervals,
+    parse_key,
+)
+from src.subject_generator.metre import bar_length
+from src.subject_generator.rhythm_enum import (
+    classify_beats,
+    enumerate_rhythm_patterns,
+    score_rhythmic_complementarity,
+)
+from src.subject_generator.solver import (
+    FixedVoice,
+    ObjectiveWeights,
+    SolverContext,
+    solve_pitch_sequence,
+)
+from src.subject_generator.transform import (
+    TransformResult,
+    generate_cs_kopfmotiv_candidates,
+)
+
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def generate_countersubject(
+    brief: ResolvedBrief,
+    subject_degrees: list[int],
+    subject_durations: list[Fraction],
+    km_degrees: tuple[int, ...],
+    km_durations: tuple[Fraction, ...],
+    fixed_voices: list[FixedVoice],
+    harmonic_slots: list[str],
+    objective_weights: ObjectiveWeights,
+    max_leap_diatonic: int,
+    rng: random.Random,
+    zones: SubjectZones,
+    stretto_offset: Fraction,
+) -> tuple[list[int], list[Fraction], str] | None:
+    """Generate CS via full CP-SAT solve with transformed kopfmotiv as prefix.
+
+    Step 1: derive CS kopfmotiv degrees from subject kopfmotiv via inversion.
+    Step 2: solve entire CS duration with prefix_degrees fixed to the
+            transformed kopfmotiv (solver sees the full picture).
+
+    Returns (degrees, durations, transform_name) or None if infeasible.
+    """
+    cs_weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=objective_weights.figure_weight,
+        oscillation_penalty=objective_weights.oscillation_penalty,
+        ascending_bonus=objective_weights.ascending_bonus,
+        contrary_motion_bonus=objective_weights.contrary_motion_bonus,
+        oblique_motion_bonus=objective_weights.oblique_motion_bonus,
+        suspension_chain_bonus=0,
+        suspension_individual_bonus=0,
+        harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
+        stepwise_bonus=0,
+        leap_bonus=LEAP_BONUS,
+    )
+    susp_types: frozenset[str] = frozenset()
+
+    # Step 1: CS kopfmotiv via transformation
+    cs_km_candidates: list[TransformResult] = generate_cs_kopfmotiv_candidates(
+        subject_kopfmotiv_degrees=km_degrees,
+        subject_kopfmotiv_durations=km_durations,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        brief=brief,
+        harmonic_slots=harmonic_slots,
+        zone_onset=Fraction(0),
+        metre=brief.metre,
+    )
+    cs_transform: str = "cp_sat"
+    prefix: list[int] | None = None
+    if cs_km_candidates:
+        best_km: TransformResult = cs_km_candidates[0]
+        prefix = list(best_km.degrees)
+        cs_transform = best_km.transform_name
+
+    # R6: variable intervals and stretto offsets
+    var_intervals: frozenset[int] = compute_variable_intervals(
+        distances=brief.inversion_distances,
+    )
+    stretto_offs: list[Fraction] | None = None
+    if brief.stretto != "none":
+        stretto_offs = [stretto_offset]
+
+    # Step 2: full CP-SAT solve with prefix
+    result: tuple[list[int], list[Fraction]] | None = _solve_best_cs_safe(
+        brief=brief,
+        fixed_voices=fixed_voices,
+        harmonic_slots=harmonic_slots,
+        zone_duration=sum(subject_durations),
+        zone_onset=Fraction(0),
+        objective_weights=cs_weights,
+        max_leap_diatonic=max_leap_diatonic,
+        rng=rng,
+        zone_tag="cs",
+        allow_suspensions=True,
+        suspension_types=susp_types,
+        prefix_degrees=prefix,
+        variable_intervals=var_intervals,
+        stretto_offsets=stretto_offs,
+    )
+    if result is None:
+        return None
+    return (result[0], result[1], cs_transform)
+
+
+# ---------------------------------------------------------------------------
+# Private helpers
+# ---------------------------------------------------------------------------
+
+
+def _complementary_notes_per_bar(
+    notes_per_bar: tuple[int, int],
+) -> tuple[int, int]:
+    """Return a shifted note-count range for rhythmic contrast in CS voices."""
+    return (max(1, notes_per_bar[0] - 1), max(2, notes_per_bar[1] - 1))
+
+
+def _count_harsh_contacts(
+    cs_degrees: list[int],
+    cs_durations: list[Fraction],
+    cs_onset: Fraction,
+    fixed_voices: list[FixedVoice],
+    mode: str,
+) -> int:
+    """Count Case B harsh contacts: sustained CS note vs passing fv attacks.
+
+    A harsh contact is a fv attack during a sustained CS note (>= crotchet)
+    that forms a diatonic 7th (class 6) or tritone with the CS degree.
+    """
+    scale_st: dict[int, int] = MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
+
+    # Build CS onset/end arrays.
+    cs_onsets: list[Fraction] = []
+    pos: Fraction = cs_onset
+    for dur in cs_durations:
+        cs_onsets.append(pos)
+        pos += dur
+    cs_ends: list[Fraction] = [
+        cs_onsets[k] + cs_durations[k] for k in range(len(cs_degrees))
+    ]
+
+    count: int = 0
+    for fv in fixed_voices:
+        if not fv.consonance_only:
+            continue
+        for fi, fv_onset in enumerate(fv.onsets):
+            if fv_onset < cs_onsets[0] or fv_onset >= cs_ends[-1]:
+                continue
+            # Find which CS note is sounding.
+            for k in range(len(cs_degrees)):
+                if cs_onsets[k] <= fv_onset < cs_ends[k]:
+                    if cs_onsets[k] == fv_onset:
+                        break  # simultaneous attack, not a sustain clash
+                    if cs_durations[k] < Fraction(1, 4):
+                        break  # short note, not exposed
+                    cs_d: int = cs_degrees[k]
+                    fv_d: int = fv.degrees[fi]
+                    diatonic_iv: int = (fv_d - cs_d) % 7
+                    if diatonic_iv == 6:
+                        count += 1
+                    elif diatonic_iv in (3, 4):
+                        if (scale_st[fv_d] - scale_st[cs_d]) % 12 == 6:
+                            count += 1
+                    break
+    return count
+
+
+def _solve_best_cs_safe(
+    brief: ResolvedBrief,
+    fixed_voices: list[FixedVoice],
+    harmonic_slots: list[str],
+    zone_duration: Fraction,
+    zone_onset: Fraction,
+    objective_weights: ObjectiveWeights,
+    max_leap_diatonic: int,
+    rng: random.Random,
+    zone_tag: str = "cs",
+    allow_suspensions: bool = False,
+    suspension_types: frozenset[str] = frozenset(),
+    prefix_degrees: list[int] | None = None,
+    variable_intervals: frozenset[int] = frozenset(),
+    stretto_offsets: list[Fraction] | None = None,
+    closing_degrees: frozenset[int] | None = None,
+) -> tuple[list[int], list[Fraction]] | None:
+    """Find the best CS (rhythm, pitch) combination. Return None if infeasible.
+
+    When prefix_degrees is provided, the first len(prefix_degrees) notes of any
+    rhythm pattern that has enough notes will be fixed to those degrees. This allows
+    the solver to see the kopfmotiv-body junction and avoid parallels there.
+    """
+    cs_npb: tuple[int, int] = _complementary_notes_per_bar(
+        notes_per_bar=brief.notes_per_bar,
+    )
+    bl: Fraction = bar_length(metre=brief.metre)
+    cs_rhythms: list[list[Fraction]] = enumerate_rhythm_patterns(
+        zone_duration=zone_duration,
+        metre=brief.metre,
+        zone_onset=zone_onset,
+        zone="fortspinnung",
+        notes_per_bar=cs_npb,
+        bl=bl,
+        min_duration=CS_MIN_NOTE_DURATION,
+        max_orderings=MAX_CS_FORT_ORDERINGS,
+        filter_duration_runs=False,
+    )
+    if not cs_rhythms:
+        return None
+    # Pre-filter by rhythmic complementarity.
+    total_enumerated: int = len(cs_rhythms)
+    fixed_dur_lists: list[list[Fraction]] = [fv.durations for fv in fixed_voices]
+    cs_rhythms.sort(
+        key=lambda r: score_rhythmic_complementarity(
+            fixed_durations=fixed_dur_lists,
+            cs_durations=r,
+            zone_onset=zone_onset,
+        ),
+        reverse=True,
+    )
+    cs_rhythms = cs_rhythms[:CS_RHYTHM_CANDIDATES_MAX]
+    # Reject CS rhythms ending shorter than a crotchet.
+    cs_rhythms = [r for r in cs_rhythms if r[-1] >= MIN_CLOSING_DURATION]
+    _logger.debug(
+        "CS rhythms: %d enumerated, %d after complementarity filter",
+        total_enumerated,
+        len(cs_rhythms),
+    )
+    # Rule 1: Compute CS tessitura bounds when prefix_degrees gives the opening.
+    cs_tess: tuple[int, int] | None = None
+    cs_span: int = SOLVER_MAX_SPAN_DIATONIC
+    if prefix_degrees is not None and len(prefix_degrees) > 0:
+        cs_root_pc: int
+        cs_mode: str
+        cs_root_pc, cs_mode = parse_key(key=brief.home_key)
+        cs_tess = compute_diatonic_bounds(
+            lo=HARPSICHORD_RH_LOW,
+            hi=HARPSICHORD_RH_HIGH,
+            root_pc=cs_root_pc,
+            mode=brief.mode,
+            opening_degree=prefix_degrees[0],
+            opening_octave=brief.opening_octave,
+        )
+        cs_span = cs_tess[1] - cs_tess[0]
+    best_result: tuple[list[int], list[Fraction]] | None = None
+    best_score: int = -1
+    n_feasible: int = 0
+    for cs_rhythm in cs_rhythms:
+        cs_strong, cs_weak = classify_beats(
+            durations=cs_rhythm,
+            zone_onset=zone_onset,
+            metre=brief.metre,
+        )
+        # Only use prefix_degrees if the rhythm has enough notes
+        effective_prefix: list[int] | None = None
+        if prefix_degrees is not None and len(cs_rhythm) >= len(prefix_degrees):
+            effective_prefix = prefix_degrees
+        ctx: SolverContext = SolverContext(
+            mode=brief.mode,
+            metre=brief.metre,
+            harmonic_slots=harmonic_slots,
+            inversion_distances=brief.inversion_distances,
+            durations=cs_rhythm,
+            zone_onset=zone_onset,
+            strong_indices=cs_strong,
+            weak_indices=cs_weak,
+            fixed_voices=fixed_voices,
+            kopfmotiv_intervals=None,
+            zone_tag=zone_tag,
+            closing_degrees=closing_degrees,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=max_leap_diatonic,
+            contour="mixed",
+            ascending_bias=0.5,
+            objective_weights=objective_weights,
+            time_limit_ms=CS_SOLVER_TIME_LIMIT_MS,
+            allow_suspensions=allow_suspensions,
+            suspension_types=suspension_types,
+            prefix_degrees=effective_prefix,
+            variable_intervals=variable_intervals,
+            stretto_offsets=stretto_offsets,
+            max_span_diatonic=cs_span,
+            max_descent_diatonic=CS_MAX_DESCENT_DIATONIC,
+            tessitura_pl_bounds=cs_tess,
+        )
+        result: list[int] | None = solve_pitch_sequence(ctx=ctx)
+        if result is not None:
+            variety: int = sum(
+                1 for i in range(1, len(result)) if result[i] != result[i - 1]
+            )
+            # Penalise rhythms where a sustained CS note clashes with
+            # passing fixed-voice attacks (Case B harsh contacts).
+            harsh_penalty: int = _count_harsh_contacts(
+                cs_degrees=result,
+                cs_durations=cs_rhythm,
+                cs_onset=zone_onset,
+                fixed_voices=fixed_voices,
+                mode=brief.mode,
+            )
+            score: int = variety * 10 - harsh_penalty * 15
+            if score > best_score:
+                best_score = score
+                best_result = (result, cs_rhythm)
+            n_feasible += 1
+            if n_feasible >= CS_FEASIBLE_EARLY_EXIT:
+                break
+    return best_result

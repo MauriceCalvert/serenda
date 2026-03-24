@@ -11,7 +11,7 @@ harmonic_rhythm:     half_bar
 scope:               extended
 codetta:             optional
 subject_modulates:   false
-opening_octave:      5
+opening_octave:      4
 answer_interval:     5
 
 development_journey_major: [V, vi, ii, IV]

@@ -343,20 +343,65 @@ Minor: `Cm Dm Em Fm Gm Am Bm C#m F#m Bbm Ebm Abm`
 
 Scale degree within current key. 1-based (see §6).
 
-| Value | Name |
-|---|---|
-| `0` | Rest (no pitch) |
-| `1` | Tonic |
-| `2` | Supertonic |
-| `3` | Mediant |
-| `4` | Subdominant |
-| `5` | Dominant |
-| `6` | Submediant |
-| `7` | Leading tone |
+| Value | Name | C major | A minor |
+|---|---|---|---|
+| `0` | Rest (no pitch) | — | — |
+| `1` | Tonic | C | A |
+| `2` | Supertonic | D | B |
+| `3` | Mediant | E | C |
+| `4` | Subdominant | F | D |
+| `5` | Dominant | G | E |
+| `6` | Submediant | A | F |
+| `7` | Leading tone | B | G# |
 
 Signed degrees in motif/schema sequences: `+N` = ascend to degree N,
 `-N` = descend to degree N, unsigned = nearest octave. First degree
 is always unsigned.
+
+## Intervals
+
+Intervals are measured in semitones. Abbreviation prefixes: P = perfect
+(unison, 4th, 5th, octave), M = major, m = minor, A = augmented,
+d = diminished. Any interval can also be augmented (one semitone wider
+than major/perfect) or diminished (one semitone narrower than
+minor/perfect), but those are enharmonic respellings of intervals
+already listed — same sound, different theoretical name depending on
+context.
+
+### Simple intervals (within one octave)
+
+| Semitones | Abbreviation | Name |
+|---|---|---|
+| 0 | `P1` | Perfect unison |
+| 1 | `m2` | Minor second |
+| 2 | `M2` | Major second |
+| 3 | `m3` | Minor third |
+| 4 | `M3` | Major third |
+| 5 | `P4` | Perfect fourth |
+| 6 | `TT` | Tritone (augmented 4th / diminished 5th) |
+| 7 | `P5` | Perfect fifth |
+| 8 | `m6` | Minor sixth |
+| 9 | `M6` | Major sixth |
+| 10 | `m7` | Minor seventh |
+| 11 | `M7` | Major seventh |
+| 12 | `P8` | Perfect octave |
+
+### Compound intervals (simple + octave)
+
+| Semitones | Abbreviation | Name | Equivalent |
+|---|---|---|---|
+| 13 | `m9` | Minor ninth | Compound m2 |
+| 14 | `M9` | Major ninth | Compound M2 |
+| 15 | `m10` | Minor tenth | Compound m3 |
+| 16 | `M10` | Major tenth | Compound M3 |
+| 17 | `P11` | Perfect eleventh | Compound P4 |
+| 18 | `A11` | Augmented eleventh | Compound TT |
+| 19 | `P12` | Perfect twelfth | Compound P5 |
+| 20 | `m13` | Minor thirteenth | Compound m6 |
+| 21 | `M13` | Major thirteenth | Compound M6 |
+| 22 | `m14` | Minor fourteenth | Compound m7 |
+| 23 | `M14` | Major fourteenth | Compound M7 |
+| 24 | `P15` | Perfect fifteenth | Double octave |
 
 ## Roman Numerals
 
@@ -378,6 +423,34 @@ Harmonic target. Uppercase = major quality, lowercase = minor.
 
 `CadenceSpec.cadence_type` uses the abbreviated forms: `PAC`, `HC`,
 `IAC`, `DC`.
+
+## Answer Intervals
+
+The diatonic interval at which the answer enters relative to the
+subject. Determines the key relationship within the exposition.
+
+| Value | Description |
+|---|---|
+| `5` | Answer at the 5th (dominant). Standard fugal answer. Tonal/real distinction applies. Exposition visits two keys (I, V). |
+| `8` | Answer at the octave. Same key throughout the exposition. No tonal mutation. |
+
+Other intervals (4th, unison) are historically attested but not
+currently supported. The field is an int, not an enum, to allow
+future extension without schema changes.
+
+## Answer Types
+
+How the answer's degree sequence relates to the subject's.
+
+| Value | Description |
+|---|---|
+| `tonal` | Subject transposed to the dominant with one mutation at the tonic-dominant boundary. Used when answer_interval=5 and the subject crosses the boundary. |
+| `real` | Subject transposed to the dominant with no alteration. Used when answer_interval=5 and the subject stays within the tonic region. |
+| `octave` | Subject transposed by an octave with no alteration. Used when answer_interval=8. Tonal/real distinction does not apply. |
+
+When `answer_interval` is 8, `answer_type` is always `octave`.
+When `answer_interval` is 5, `answer_type` is `tonal` or `real`
+as determined by `detect_answer_type`.
 
 ## Textures
 

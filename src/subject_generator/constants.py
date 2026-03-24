@@ -27,15 +27,20 @@ MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
 KOPFMOTIV_SPAN_FUGUE: int = 5
 KOPFMOTIV_SPAN_INV:   int = 9
 
-# Maximum diatonic span within a single solver zone (fortspinnung / kadenz / CS).
-# Prevents cumulative leaps from blowing out the tessitura.
-# 7 = octave in diatonic steps.
+# DEPRECATED by compute_diatonic_bounds (pitch_realization_spec Rule 1).
+# Retained as fallback when instrument range is unavailable.
 SOLVER_MAX_SPAN_DIATONIC: int = 7
+CS_MAX_DESCENT_DIATONIC: int = 3
+SUBJECT_MAX_SPAN_DIATONIC: int = 14
 
-# Global diatonic span across all subject zones (km + fort + kad).
-# Propagated via initial_pitch_level / global_pl_bounds in the solver.
-# 7 = octave, 9 = 10th.
-SUBJECT_MAX_SPAN_DIATONIC: int = 9
+# ---------------------------------------------------------------------------
+# Instrument range (MIDI pitch bounds per hand assignment)
+# ---------------------------------------------------------------------------
+
+HARPSICHORD_RH_LOW:  int = 53   # F3
+HARPSICHORD_RH_HIGH: int = 89   # F6
+HARPSICHORD_LH_LOW:  int = 36   # C2
+HARPSICHORD_LH_HIGH: int = 72   # C5
 
 # ---------------------------------------------------------------------------
 # Interval safety classes
@@ -188,9 +193,12 @@ SUBJECT_MAX_DURATION: Fraction = Fraction(1, 2)
 # ---------------------------------------------------------------------------
 
 KOPFMOTIV_TOP_K:          int = 5
+PHASE3_SUBJECT_CAP:       int = 30
+CELL_TABLE_MAX_CELLS:     int = 40
 KOPFMOTIV_QUALITY_THRESHOLD: float = 0.90
 SEED_COUNT:               int = 1
 SOLVER_TIME_LIMIT_MS:     int = 2000
+CS_SOLVER_TIME_LIMIT_MS:  int = 200
 KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 
 # Objective weights (subject continuation, Phase 3)
@@ -199,6 +207,8 @@ OSCILLATION_PENALTY:      int = 50
 ASCENDING_BONUS:          int = 10
 SPAN_BONUS:               int = 30
 LEAP_BONUS:               int = 20
+SPAN_EXCESS_PENALTY:      int = 40
+SPAN_SOFT_LIMIT:          int = 10
 
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = 30
@@ -206,7 +216,10 @@ OBLIQUE_MOTION_BONUS:     int = 20
 STEPWISE_BONUS:           int = 25
 
 # CS rhythm pre-filtering cap
-CS_RHYTHM_CANDIDATES_MAX: int = 50
+CS_RHYTHM_CANDIDATES_MAX: int = 40
+
+# Early-exit threshold: stop CS rhythm search after this many feasible results
+CS_FEASIBLE_EARLY_EXIT:   int = 5
 
 # Maximum orderings kept per duration multiset in fortspinnung enumeration.
 # Prevents multisets with many permutations (e.g. {1/2, 1/4, 1/8, 1/8} = 12)

@@ -1,4 +1,4 @@
-"""Cell catalogue: extraction, deduplication, fragment yield, sequenceability, compatibility."""
+"""Cell catalogue: extraction, deduplication, fragment yield, sequenceability."""
 
 import dataclasses
 import logging
@@ -6,8 +6,9 @@ from fractions import Fraction
 
 import math
 
-from src.domain import CellTables, CompatEntry
-from src.subject_generator.constants import PITCH_ADJUSTMENT_MAX_FRACTION
+from src.subject_generator.constants import (
+    PITCH_ADJUSTMENT_MAX_FRACTION,
+)
 from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
@@ -27,6 +28,7 @@ CELL_MIN_DURATION: Fraction = Fraction(3, 4)
 CELL_MIN_LAST_NOTE: Fraction = Fraction(1, 8)
 COMPLEMENTARITY_MIN_FRACTION: float = 0.7
 BOUNDARY_SMOOTHNESS_MIN: float = 0.5
+
 EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion", "pitch_reversal")
 
 
@@ -330,96 +332,6 @@ def count_fragment_yield(
     return count
 
 
-def build_cell_tables(
-    cells: list[Cell],
-    inversion_distances: list[int],
-    metre: tuple[int, int],
-    bar_length: Fraction,
-) -> CellTables:
-    """Build vertical compatibility + horizontal chaining tables for episode cells."""
-    safe_set: frozenset[int] = combined_safe_intervals(distances=inversion_distances)
-    beat: Fraction = Fraction(1, metre[1])
-    n: int = len(cells)
-
-    # Vertical table
-    vertical: dict[tuple[int, int], list[CompatEntry]] = {}
-    for i in range(n):
-        for j in range(i + 1, n):
-            pair_entries: list[CompatEntry] = []
-            for t in range(-5, 6):
-                clean_offsets: set[Fraction] = set()
-                offset: Fraction = Fraction(0)
-                while offset <= bar_length:
-                    if _is_cell_clean_at(
-                        cell_a=cells[i],
-                        cell_b=cells[j],
-                        transposition=t,
-                        offset=offset,
-                        safe_set=safe_set,
-                        metre=metre,
-                    ):
-                        clean_offsets.add(offset)
-                    offset += beat
-                if clean_offsets:
-                    pair_entries.append(CompatEntry(
-                        transposition=t,
-                        clean_offsets=frozenset(clean_offsets),
-                    ))
-            if pair_entries:
-                vertical[(i, j)] = pair_entries
-
-    # Horizontal table (ordered pairs, both directions)
-    horizontal: dict[tuple[int, int], float] = {}
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                continue
-            dist: int = abs(degree_distance(
-                d1=cells[i].degrees[-1],
-                d2=cells[j].degrees[0],
-            ))
-            smoothness: float = max(0.0, 1.0 - dist / 3.0)
-            if smoothness >= BOUNDARY_SMOOTHNESS_MIN:
-                horizontal[(i, j)] = smoothness
-
-    # Derived fields from vertical
-    fit_cells: set[int] = set()
-    for (ci, cj) in vertical:
-        fit_cells.add(ci)
-        fit_cells.add(cj)
-
-    best_pair: tuple[int, int] = (0, 1) if n >= 2 else (0, 0)
-    best_count: int = 0
-    for (ci, cj), elist in vertical.items():
-        total: int = sum(len(e.clean_offsets) for e in elist)
-        if total > best_count:
-            best_count = total
-            best_pair = (ci, cj)
-
-    # Log
-    total_clean: int = sum(
-        sum(len(e.clean_offsets) for e in elist)
-        for elist in vertical.values()
-    )
-    _logger.info(
-        "Cell tables: %d cells, %d vertical pairs, %d horizontal chains, %d total clean",
-        n, len(vertical), len(horizontal), total_clean,
-    )
-    _logger.info(
-        "  fit cells: %d/%d, best pair: %s (clean=%d)",
-        len(fit_cells), n, best_pair, best_count,
-    )
-
-    return CellTables(
-        cells=tuple(cells),
-        vertical=vertical,
-        horizontal=horizontal,
-        episode_fit_cells=frozenset(fit_cells),
-        best_pair=best_pair,
-        best_pair_clean_count=best_count,
-    )
-
-
 def score_pair_sequenceability(
     subject_degrees: list[int],
     subject_durations: list[Fraction],
@@ -459,7 +371,6 @@ def score_pair_sequenceability(
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
 # ---------------------------------------------------------------------------
-
 
 
 def _assign_zone_tag(
@@ -575,81 +486,6 @@ def _score_cell_quality(
     cons_ratio: float = consonant_count / max(1, strong_count)
     contrary_ratio: float = contrary_count / max(1, n - 1)
     return cons_ratio * 0.6 + contrary_ratio * 0.4
-
-
-def _is_cell_clean_at(
-    cell_a: Cell,
-    cell_b: Cell,
-    transposition: int,
-    offset: Fraction,
-    safe_set: frozenset[int],
-    metre: tuple[int, int],
-) -> bool:
-    """Check if cell pair is clean at given transposition and time offset."""
-    a_onsets: list[Fraction] = build_onset_list(durations=list(cell_a.durations))
-    b_onsets_raw: list[Fraction] = build_onset_list(durations=list(cell_b.durations))
-    b_onsets: list[Fraction] = [o + offset for o in b_onsets_raw]
-
-    a_end: Fraction = a_onsets[-1] + cell_a.durations[-1] if a_onsets else Fraction(0)
-    b_end: Fraction = b_onsets[-1] + cell_b.durations[-1] if b_onsets else Fraction(0)
-
-    b_degrees: list[int] = [wrap_degree(d=d + transposition) for d in cell_b.degrees]
-
-    overlap_start: Fraction = max(Fraction(0), offset)
-    overlap_end: Fraction = min(a_end, b_end)
-    if overlap_start >= overlap_end:
-        return False
-
-    all_points: set[Fraction] = set()
-    for o in a_onsets:
-        if overlap_start <= o < overlap_end:
-            all_points.add(o)
-    for o in b_onsets:
-        if overlap_start <= o < overlap_end:
-            all_points.add(o)
-    if not all_points:
-        return False
-
-    sorted_points: list[Fraction] = sorted(all_points)
-    prev_interval: int | None = None
-
-    a_set: set[Fraction] = set(a_onsets)
-    b_set: set[Fraction] = set(b_onsets)
-    total_attacks: int = len(a_set | b_set)
-    non_coincident: int = total_attacks - len(a_set & b_set)
-
-    for idx, pt in enumerate(sorted_points):
-        deg_a: int = degree_sounding_at(
-            position=pt, onsets=a_onsets, degrees=list(cell_a.degrees),
-        )
-        deg_b: int = degree_sounding_at(
-            position=pt, onsets=b_onsets, degrees=b_degrees,
-        )
-        interval: int = (deg_a - deg_b) % 7
-
-        if is_strong_beat_onset(onset=pt, metre=metre):
-            if interval not in safe_set:
-                return False
-
-        if prev_interval is not None and interval == prev_interval and interval in (0, 4):
-            prev_deg_a: int = degree_sounding_at(
-                position=sorted_points[idx - 1], onsets=a_onsets,
-                degrees=list(cell_a.degrees),
-            )
-            prev_deg_b: int = degree_sounding_at(
-                position=sorted_points[idx - 1], onsets=b_onsets,
-                degrees=b_degrees,
-            )
-            dir_a: int = deg_a - prev_deg_a
-            dir_b: int = deg_b - prev_deg_b
-            if dir_a != 0 and dir_b != 0 and (dir_a > 0) == (dir_b > 0):
-                return False
-        prev_interval = interval
-
-    if total_attacks > 0 and non_coincident / total_attacks < COMPLEMENTARITY_MIN_FRACTION:
-        return False
-
-    return True
 
 
 def _degrees_to_intervals(

@@ -149,7 +149,7 @@ def resolve(
     )
 
     subject_modulates = bool(merged.get("subject_modulates", False))
-    opening_octave = int(merged.get("opening_octave", 5))
+    opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
     affect_name = brief.get("affect", merged["default_affect"])

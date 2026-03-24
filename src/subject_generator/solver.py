@@ -5,14 +5,17 @@ from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
-from src.subject_generator.constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
+from src.subject_generator.constants import (
+    CONSONANT_INTERVAL_CLASSES,
+    MAJOR_SEMITONES,
+    MINOR_SEMITONES,
+)
 from src.subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     safe_intervals_for_distance,
 )
 from src.subject_generator.metre import degree_sounding_at
-from src.subject_generator.zones import chord_at_onset
 
 
 # ---------------------------------------------------------------------------
@@ -26,6 +29,7 @@ class FixedVoice:
     durations: list[Fraction]
     onsets: list[Fraction]
     distance: int
+    consonance_only: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -37,6 +41,8 @@ class ObjectiveWeights:
     oblique_motion_bonus: int
     span_bonus: int = 0
     leap_bonus: int = 0
+    span_excess_penalty: int = 0
+    span_soft_limit: int = 10
     suspension_chain_bonus: int = 0
     suspension_individual_bonus: int = 0
     harmonic_direction_bonus: int = 0
@@ -70,8 +76,10 @@ class SolverContext:
     prefix_degrees: list[int] | None = None
     preceding_degree: int | None = None
     max_span_diatonic: int | None = None
+    max_descent_diatonic: int | None = None
     initial_pitch_level: int = 0
     global_pl_bounds: tuple[int, int] | None = None
+    tessitura_pl_bounds: tuple[int, int] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -121,111 +129,51 @@ def solve_pitch_sequence(
             [d[0]], [(a,) for a in allowed_junction],
         )
 
-    # Step 1b: Suspension BoolVar creation + dissonance/resolution constraints
-    susp_bools: dict[int, cp_model.IntVar] = {}
-    if (
-        ctx.allow_suspensions
-        and ctx.fixed_voices
-        and ctx.zone_tag.startswith("cs_")
-    ):
-        fv_susp: FixedVoice = ctx.fixed_voices[0]
-        for k in ctx.strong_indices:
-            if k == 0 or k >= n - 1:
-                continue
-            is_susp: cp_model.IntVar = model.new_bool_var(name=f"susp_{k}")
-            # Preparation: d[k] == d[k-1] (held note)
-            model.add(d[k] == d[k - 1]).only_enforce_if(is_susp)
-            # Resolution: d[k+1] steps down from d[k]
-            res_pairs: list[tuple[int, int]] = [
-                (a, b) for a in range(1, 8) for b in range(1, 8)
-                if degree_distance(d1=a, d2=b) == -1
-            ]
-            model.add_allowed_assignments(
-                [d[k], d[k + 1]], res_pairs,
-            ).only_enforce_if(is_susp)
-            # Dissonance requirement: d[k] must form a suspension interval
-            # matching one of ctx.suspension_types with the fixed voice.
-            # For "7-6": (fv_deg - d[k]) % 7 == 6 (a 7th).
-            # For "2-3": (fv_deg - d[k]) % 7 == 1 (a 2nd).
-            fv_deg_k: int = degree_sounding_at(
-                position=onsets[k],
-                onsets=fv_susp.onsets,
-                degrees=fv_susp.degrees,
-            )
-            allowed_susp_intervals: set[int] = set()
-            for st in ctx.suspension_types:
-                if st == "7-6":
-                    allowed_susp_intervals.add(6)
-                elif st == "2-3":
-                    allowed_susp_intervals.add(1)
-            if not allowed_susp_intervals:
-                # No explicit types: allow any dissonance
-                allowed_susp_intervals = {
-                    i for i in range(7) if i not in CONSONANT_INTERVAL_CLASSES
-                }
-            dissonant_degrees: list[int] = [
-                deg for deg in range(1, 8)
-                if (fv_deg_k - deg) % 7 in allowed_susp_intervals
-            ]
-            if not dissonant_degrees:
-                model.add(is_susp == 0)
-            else:
-                model.add_allowed_assignments(
-                    [d[k]], [(deg,) for deg in dissonant_degrees],
-                ).only_enforce_if(is_susp)
-            # Resolution consonance: d[k+1] must be consonant with fixed voice
-            fv_deg_k1: int = degree_sounding_at(
-                position=onsets[k + 1],
-                onsets=fv_susp.onsets,
-                degrees=fv_susp.degrees,
-            )
-            consonant_res_degrees: list[int] = [
-                deg for deg in range(1, 8)
-                if (fv_deg_k1 - deg) % 7 in CONSONANT_INTERVAL_CLASSES
-            ]
-            if not consonant_res_degrees:
-                model.add(is_susp == 0)
-            else:
-                model.add_allowed_assignments(
-                    [d[k + 1]], [(deg,) for deg in consonant_res_degrees],
-                ).only_enforce_if(is_susp)
-            susp_bools[k] = is_susp
-
-    # Step 2: Strong-beat chord membership + inversion consonance
+    # Step 2: Strong-beat consonance (C03)
+    # The solver freely picks any degree that is consonant with all fixed
+    # voices under the inversion distance and forms no tritone. Chord
+    # membership is implicit (every degree belongs to some diatonic chord).
     safe_set: frozenset[int] = combined_safe_intervals(
         distances=ctx.inversion_distances,
     )
     for k in ctx.strong_indices:
         onset_k: Fraction = onsets[k]
-        chord: str = _chord_at_onset_direct(
-            onset=onset_k,
-            harmonic_slots=ctx.harmonic_slots,
-            metre=ctx.metre,
-        )
-        ct: frozenset[int] = CHORD_TONES.get(chord, frozenset())
+        # Start with all degrees, filter by inversion safety.
         allowed: list[int] = [
-            deg for deg in ct if ((deg - 1) % 7) in safe_set
+            deg for deg in range(1, 8) if ((deg - 1) % 7) in safe_set
         ]
-        # R014 relaxation: if inversion consonance leaves no degrees,
-        # fall back to chord tones alone (inversion is softer than harmony).
+        # R014 relaxation: if inversion safety eliminates everything, allow all.
         if not allowed:
-            allowed = list(ct)
-        # Intersect with pairwise consonance from fixed voices
+            allowed = list(range(1, 8))
+        # Intersect with pairwise consonance from fixed voices.
+        scale_st: dict[int, int] = (
+            MAJOR_SEMITONES if ctx.mode == "major" else MINOR_SEMITONES
+        )
         for fv in ctx.fixed_voices:
             fv_deg: int = degree_sounding_at(
                 position=onset_k,
                 onsets=fv.onsets,
                 degrees=fv.degrees,
             )
-            fv_safe: frozenset[int] = safe_intervals_for_distance(
-                dist=fv.distance,
-            )
+            if fv.consonance_only:
+                fv_safe: frozenset[int] = CONSONANT_INTERVAL_CLASSES
+            else:
+                fv_safe = safe_intervals_for_distance(
+                    dist=fv.distance,
+                )
             allowed = [
                 a for a in allowed
                 if (fv_deg - a) % 7 in fv_safe
             ]
-        # R6/PR-022: Exclude variable intervals on strong beats unless
-        # the position is a suspension (gated by is_susp_k).
+            # Diminished fifth guard — remove tritones on strong beats.
+            allowed = [
+                a for a in allowed
+                if not (
+                    (fv_deg - a) % 7 == 4
+                    and (scale_st[fv_deg] - scale_st[a]) % 12 == 6
+                )
+            ]
+        # C04: Exclude variable intervals on strong beats (hard).
         if ctx.variable_intervals and ctx.fixed_voices:
             fv0: FixedVoice = ctx.fixed_voices[0]
             fv0_deg: int = degree_sounding_at(
@@ -238,39 +186,36 @@ def solve_pitch_sequence(
                 if (fv0_deg - a) % 7 not in ctx.variable_intervals
             ]
             if non_variable:
-                # If this position has a suspension BoolVar, allow variable
-                # intervals only when the suspension is active.
-                if k in susp_bools:
-                    # Variable degrees are allowed only under suspension
-                    variable_only: list[int] = [
-                        a for a in allowed if a not in non_variable
-                    ]
-                    if variable_only:
-                        model.add_allowed_assignments(
-                            [d[k]], [(a,) for a in variable_only],
-                        ).only_enforce_if(susp_bools[k])
                 allowed = non_variable
         if not allowed:
             return None
-        chord_ct = model.add_allowed_assignments(
+        model.add_allowed_assignments(
             [d[k]],
             [(a,) for a in allowed],
         )
-        # Bug 1 fix: exempt suspension positions from chord membership
-        if k in susp_bools:
-            chord_ct.only_enforce_if(susp_bools[k].negated())
 
-    # Step 3: Weak-beat step resolution
+    # Step 3: Weak-beat distance budget (C05)
+    # Total diatonic distance across all weak-beat steps may not exceed
+    # n_weak + 5. Individual leaps are allowed; only the sum is capped.
     prefix_len: int = len(ctx.prefix_degrees) if ctx.prefix_degrees is not None else 0
-    step_pairs: list[tuple[int, int]] = _build_step_pairs(max_dist=2)
+    cost_tuples: list[tuple[int, int, int]] = [
+        (a, b, abs(degree_distance(d1=a, d2=b)))
+        for a in range(1, 8) for b in range(1, 8)
+    ]
+    weak_costs: list[cp_model.IntVar] = []
     for k in ctx.weak_indices:
-        # Skip constraints for positions fully within the prefix (already fixed)
-        if k < prefix_len:
+        if k < prefix_len or k == 0:
             continue
-        if k > 0:
-            model.add_allowed_assignments([d[k], d[k - 1]], step_pairs)
-        if k < n - 1:
-            model.add_allowed_assignments([d[k], d[k + 1]], step_pairs)
+        cost_k: cp_model.IntVar = model.new_int_var(
+            lb=0, ub=6, name=f"wcost_{k}",
+        )
+        model.add_allowed_assignments(
+            [d[k - 1], d[k], cost_k], cost_tuples,
+        )
+        weak_costs.append(cost_k)
+    if weak_costs:
+        budget: int = len(ctx.weak_indices) + 5
+        model.add(sum(weak_costs) <= budget)
 
     # Step 4: Tonic recurrence
     if ctx.zone_tag != "kadenz" and ctx.tonic_max_recurrence < 99:
@@ -299,12 +244,8 @@ def solve_pitch_sequence(
             continue
         model.add_allowed_assignments([d[k], d[k + 1]], leap_pairs)
 
-    # Step 7: Contour
-    if ctx.contour == "descending" and n >= 2:
-        # Strict non-ascending: each step must be stationary or descending
-        # in wrapped degree space. Prevents runaway ascending scales through
-        # octave-boundary wrapping (e.g. 5,6,7,1,2,3,4,5 is ascending in
-        # pitch despite d[0]==d[-1] in degree space).
+    # Step 7: Contour (C09 — kadenz only)
+    if ctx.zone_tag == "kadenz" and n >= 2:
         non_asc_pairs: list[tuple[int, int]] = []
         for a in range(1, 8):
             for b in range(1, 8):
@@ -312,12 +253,6 @@ def solve_pitch_sequence(
                     non_asc_pairs.append((a, b))
         for k in range(n - 1):
             model.add_allowed_assignments([d[k], d[k + 1]], non_asc_pairs)
-    elif ctx.contour == "ascending" and n >= 2:
-        model.add(d[-1] >= d[0])
-    elif ctx.contour == "arch" and n >= 3:
-        mid: int = n // 2
-        model.add(d[0] <= d[mid])
-        model.add(d[mid] >= d[-1])
 
     # Step 7b: Span constraint (diatonic steps, cumulative pitch tracking)
     if ctx.max_span_diatonic is not None and n >= 2:
@@ -328,8 +263,16 @@ def solve_pitch_sequence(
         }
         # pitch_level[k] = cumulative diatonic offset from position 0.
         max_span: int = ctx.max_span_diatonic
+        # Rule 1: When tessitura bounds are provided, use them as absolute
+        # pl variable domains instead of the symmetric [-max_span, max_span].
+        if ctx.tessitura_pl_bounds is not None:
+            pl_lb: int = ctx.tessitura_pl_bounds[0]
+            pl_ub: int = ctx.tessitura_pl_bounds[1]
+        else:
+            pl_lb = -max_span
+            pl_ub = max_span
         pl: list[cp_model.IntVar] = [
-            model.new_int_var(lb=-max_span, ub=max_span, name=f"pl_{k}")
+            model.new_int_var(lb=pl_lb, ub=pl_ub, name=f"pl_{k}")
             for k in range(n)
         ]
         # Junction: pl[0] depends on the degree chosen for d[0] and the
@@ -339,7 +282,7 @@ def solve_pitch_sequence(
             for a in range(1, 8):
                 dd_val: int = degree_distance(d1=ctx.preceding_degree, d2=a)
                 jpl: int = ctx.initial_pitch_level + dd_val
-                if -max_span <= jpl <= max_span:
+                if pl_lb <= jpl <= pl_ub:
                     junction_tuples.append((a, jpl))
             assert len(junction_tuples) > 0, (
                 f"No valid junction pitch levels from preceding_degree="
@@ -353,9 +296,9 @@ def solve_pitch_sequence(
         for a in range(1, 8):
             for b in range(1, 8):
                 dd: int = dd_table[(a, b)]
-                for lv in range(-max_span, max_span + 1):
+                for lv in range(pl_lb, pl_ub + 1):
                     nlv: int = lv + dd
-                    if -max_span <= nlv <= max_span:
+                    if pl_lb <= nlv <= pl_ub:
                         span_tuples.append((a, b, lv, nlv))
         for k in range(n - 1):
             model.add_allowed_assignments(
@@ -363,23 +306,27 @@ def solve_pitch_sequence(
             )
         # Constrain total span: max(pl) - min(pl) <= max_span.
         pl_min: cp_model.IntVar = model.new_int_var(
-            lb=-max_span, ub=max_span, name="pl_min",
+            lb=pl_lb, ub=pl_ub, name="pl_min",
         )
         pl_max: cp_model.IntVar = model.new_int_var(
-            lb=-max_span, ub=max_span, name="pl_max",
+            lb=pl_lb, ub=pl_ub, name="pl_max",
         )
         model.add_min_equality(pl_min, pl)
         model.add_max_equality(pl_max, pl)
         model.add(pl_max - pl_min <= max_span)
 
+        # Descent limit: prevent CS from descending too far below its opening.
+        if ctx.max_descent_diatonic is not None:
+            model.add(pl_min >= -ctx.max_descent_diatonic)
+
         # Global bounds: incorporate pitch-level range from prior zones.
         if ctx.global_pl_bounds is not None:
             prior_min, prior_max = ctx.global_pl_bounds
             eff_min: cp_model.IntVar = model.new_int_var(
-                lb=-max_span, ub=max_span, name="eff_min",
+                lb=pl_lb, ub=pl_ub, name="eff_min",
             )
             eff_max: cp_model.IntVar = model.new_int_var(
-                lb=-max_span, ub=max_span, name="eff_max",
+                lb=pl_lb, ub=pl_ub, name="eff_max",
             )
             model.add_min_equality(eff_min, [pl_min, model.new_constant(prior_min)])
             model.add_max_equality(eff_max, [pl_max, model.new_constant(prior_max)])
@@ -511,12 +458,14 @@ def solve_pitch_sequence(
                 ).only_enforce_if(placed_inv)
             objective_terms.append(placed_inv * ctx.objective_weights.figure_weight)
 
-    # Oscillation penalty
-    for k in range(n - 2):
-        osc: cp_model.IntVar = model.new_bool_var(name=f"osc_{k}")
-        model.add(d[k] == d[k + 2]).only_enforce_if(osc)
-        model.add(d[k] != d[k + 2]).only_enforce_if(osc.negated())
-        objective_terms.append(-osc * ctx.objective_weights.oscillation_penalty)
+    # Hard oscillation ban (D010: generators prevent) and repeated-degree ban.
+    # Both apply to subject zones only (fort/kad). CS voices need neighbour
+    # notes (C-D-C) and held notes (C-C) as standard counterpoint devices.
+    if not ctx.allow_suspensions:
+        for k in range(n - 2):
+            model.add(d[k] != d[k + 2])
+        for k in range(n - 1):
+            model.add(d[k] != d[k + 1])
 
     # Ascending bias
     if ctx.objective_weights.ascending_bonus > 0:
@@ -539,6 +488,22 @@ def solve_pitch_sequence(
         objective_terms.append(
             (d_max - d_min) * ctx.objective_weights.span_bonus
         )
+
+    # Soft span penalty: penalise tessitura exceeding the soft limit.
+    # Requires pl_max/pl_min from Step 7b (max_span_diatonic must be set).
+    if (ctx.objective_weights.span_excess_penalty > 0
+            and ctx.max_span_diatonic is not None and n >= 2):
+        actual_span_var: cp_model.IntVar = model.new_int_var(
+            lb=0, ub=ctx.max_span_diatonic, name="actual_span",
+        )
+        model.add(actual_span_var == pl_max - pl_min)
+        soft_lim: int = ctx.objective_weights.span_soft_limit
+        excess_ub: int = max(0, ctx.max_span_diatonic - soft_lim)
+        span_excess: cp_model.IntVar = model.new_int_var(
+            lb=0, ub=excess_ub, name="span_excess",
+        )
+        model.add_max_equality(span_excess, [actual_span_var - soft_lim, model.new_constant(0)])
+        objective_terms.append(-span_excess * ctx.objective_weights.span_excess_penalty)
 
     # Leap bonus: reward non-stepwise intervals (abs diff > 1)
     if ctx.objective_weights.leap_bonus > 0 and n >= 2:
@@ -609,29 +574,6 @@ def solve_pitch_sequence(
             prev_fv_deg = fv_d
             prev_strong_idx = k
 
-    # Suspension objectives: individual bonus + chain bonus
-    if susp_bools:
-        # Individual suspension bonus
-        if ctx.objective_weights.suspension_individual_bonus > 0:
-            for is_susp_var in susp_bools.values():
-                objective_terms.append(
-                    is_susp_var * ctx.objective_weights.suspension_individual_bonus
-                )
-        # Chain bonus: consecutive linked suspensions
-        if ctx.objective_weights.suspension_chain_bonus > 0:
-            susp_keys: list[int] = sorted(susp_bools.keys())
-            for idx in range(len(susp_keys) - 1):
-                s1: cp_model.IntVar = susp_bools[susp_keys[idx]]
-                s2: cp_model.IntVar = susp_bools[susp_keys[idx + 1]]
-                chain: cp_model.IntVar = model.new_bool_var(name=f"chain_{idx}")
-                model.add_bool_and([s1, s2]).only_enforce_if(chain)
-                model.add_bool_or([s1.negated(), s2.negated()]).only_enforce_if(
-                    chain.negated()
-                )
-                objective_terms.append(
-                    chain * ctx.objective_weights.suspension_chain_bonus
-                )
-
     if objective_terms:
         model.maximize(sum(objective_terms))
 
@@ -660,24 +602,6 @@ def _build_step_pairs(
             if abs(degree_distance(d1=a, d2=b)) <= max_dist:
                 pairs.append((a, b))
     return pairs
-
-
-def _chord_at_onset_direct(
-    onset: Fraction,
-    harmonic_slots: list[str],
-    metre: tuple[int, int],
-) -> str:
-    """Look up the chord at onset directly from harmonic_slots."""
-    from src.subject_generator.metre import bar_length as _bar_length
-    bl: Fraction = _bar_length(metre=metre)
-    # Assume 1 slot per bar (simplest case).
-    n_slots: int = len(harmonic_slots)
-    if n_slots == 0:
-        return "I"
-    total_dur: Fraction = bl * n_slots
-    slot_dur: Fraction = total_dur / n_slots
-    idx: int = min(int(onset / slot_dur), n_slots - 1)
-    return harmonic_slots[idx]
 
 
 def _wrapped_interval(
