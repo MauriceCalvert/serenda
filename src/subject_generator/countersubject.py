@@ -4,7 +4,7 @@ import logging
 import random
 from fractions import Fraction
 
-from src.domain import ResolvedBrief, SubjectZones
+from src.common.domain import ResolvedBrief, SubjectZones
 from src.subject_generator.constants import (
     CS_FEASIBLE_EARLY_EXIT,
     CS_MAX_DESCENT_DIATONIC,

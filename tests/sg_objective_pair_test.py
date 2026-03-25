@@ -1,8 +1,6 @@
 """Tests for sg_objective: pair quality assessment."""
 
-from fractions import Fraction
-
-from src.domain import (
+from src.common.domain import (
     GeneratedSubjectPair,
     InstrumentProfile,
     IntervalVocabulary,

@@ -2,13 +2,12 @@
 
 from fractions import Fraction
 
-from src.domain import (
+from src.common.domain import (
     InstrumentProfile,
     IntervalVocabulary,
     ResolvedBrief,
 )
 from src.subject_generator.constants import (
-    TRANSFORM_SAFETY_ORDER,
     VALID_DURATIONS,
 )
 from src.subject_generator.transform import (

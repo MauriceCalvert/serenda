@@ -3,7 +3,7 @@
 import random
 from fractions import Fraction
 
-from src.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
+from src.common.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
 from src.subject_generator.constants import (
     CHORD_TONES,
     KOPFMOTIV_SPAN_FUGUE,

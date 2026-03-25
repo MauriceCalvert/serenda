@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.domain import ResolvedBrief, SubjectZones
+from src.common.domain import ResolvedBrief, SubjectZones
 from src.subject_generator.metre import bar_length, slots_per_bar
 
 

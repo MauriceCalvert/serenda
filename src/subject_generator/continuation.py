@@ -5,7 +5,7 @@ import random
 from collections.abc import Iterator
 from fractions import Fraction
 
-from src.domain import ContinuationCandidate, ResolvedBrief
+from src.common.domain import ContinuationCandidate, ResolvedBrief
 from src.subject_generator.constants import (
     MAX_FORT_ORDERINGS,
     MIN_ZONE_BAR_FRACTION,

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from src.domain import (
+from src.common.domain import (
     CellStretchMap,
     EntryValidityMap,
     SubjectPair,
@@ -330,7 +330,7 @@ class SubjectLibrary:
         assert path.is_dir(), f"Subject path is not a directory: {path}"
 
         # Import checker here to avoid circular imports at module level.
-        from src.subject_checker import check_pair, compute_cell_stretch_map
+        from src.subject_generator.subject_checker import check_pair, compute_cell_stretch_map
 
         lib = SubjectLibrary()
         yaml_files: list[Path] = sorted(path.glob("*.yaml"))

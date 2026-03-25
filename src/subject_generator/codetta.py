@@ -3,7 +3,7 @@
 import random
 from fractions import Fraction
 
-from src.domain import ResolvedBrief
+from src.common.domain import ResolvedBrief
 from src.subject_generator.constants import (
     CHORD_TONES,
     CODETTA_MAX_BARS,

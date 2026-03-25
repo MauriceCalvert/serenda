@@ -3,16 +3,14 @@ import pytest
 from fractions import Fraction
 from pathlib import Path
 
-from src.domain import (
+from src.common.domain import (
     CellStretchMap,
     EntryValidityMap,
     IntervalPoint,
-    ParallelFault,
     SubjectPair,
     VoiceEvent,
 )
-from src.subject_checker import (
-    CHECKER_CS_REGISTER,
+from src.subject_generator.subject_checker import (
     CHECKER_LEAD_REGISTER,
     build_voice_events,
     check_pair as _check_pair,
@@ -22,7 +20,7 @@ from src.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_library import _load_subject_pair_from_yaml
+from src.subject_generator.subject_library import _load_subject_pair_from_yaml
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

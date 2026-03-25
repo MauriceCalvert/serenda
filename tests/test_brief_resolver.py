@@ -1,12 +1,11 @@
 import logging
 import random
-from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
-from src.brief_resolver import resolve, STRETTO_SEQUENCE_WARNING
-from src.domain import ResolvedBrief
+from src.brief.brief_resolver import resolve, STRETTO_SEQUENCE_WARNING
+from src.common.domain import ResolvedBrief
 
 
 @pytest.fixture

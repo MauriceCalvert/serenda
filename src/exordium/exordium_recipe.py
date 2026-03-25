@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from src.domain import (
+from src.common.domain import (
     ExordiumEvent,
     ExordiumEventSpec,
     ExordiumRecipe,

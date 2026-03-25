@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.key_journey_resolver import resolve_journey, truncate_journey
+from src.planner.key_journey_resolver import resolve_journey, truncate_journey
 
 
 # ---------------------------------------------------------------------------

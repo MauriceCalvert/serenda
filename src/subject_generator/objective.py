@@ -3,8 +3,8 @@
 import dataclasses
 from fractions import Fraction
 
-from src.domain import IntervalPoint, ResolvedBrief, VoiceEvent
-from src.subject_checker import (
+from src.common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
+from src.subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
@@ -20,7 +20,6 @@ from src.subject_generator.harmony import (
     degree_distance,
 )
 from src.subject_generator.metre import (
-    bar_length,
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,

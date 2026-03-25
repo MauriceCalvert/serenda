@@ -1,7 +1,7 @@
 import pytest
 from fractions import Fraction
 
-from src.domain import (
+from src.common.domain import (
     GeneratedSubjectPair,
     InstrumentProfile,
     IntervalVocabulary,
@@ -10,17 +10,15 @@ from src.domain import (
     SubjectZones,
 )
 from src.subject_generator.harmony import compute_pitch_levels
-from src.subject_scorer import (
+from src.subject_generator.subject_scorer import (
     FUGUE_WEIGHTS,
     INVENTION_WEIGHTS,
-    MIN_INDEPENDENCE_THRESHOLD,
     score,
     score_cell_independence,
     score_cell_sequenceability,
     score_inversion_consonance,
     score_melodic_quality,
     score_stretto_viability,
-    score_tonal_answer_compat,
 )
 
 

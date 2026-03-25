@@ -28,7 +28,6 @@ from pathlib import Path
 from typing import NamedTuple
 
 import mido
-import yaml
 
 _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
@@ -36,11 +35,10 @@ if str(_ROOT) not in sys.path:
 
 from itertools import accumulate
 
-from src.brief_resolver import resolve
-from src.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
+from src.brief.brief_resolver import resolve
+from src.common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from src.subject_generator.cells import Cell
 from src.subject_generator.generate import generate
-from src.subject_generator.harmony import compute_pitch_levels
 
 logger = logging.getLogger(__name__)
 

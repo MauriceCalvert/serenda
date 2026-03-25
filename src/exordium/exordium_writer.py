@@ -22,11 +22,11 @@ if str(_ROOT) not in sys.path:
 
 import mido
 
-from src.brief_resolver import resolve
-from src.domain import ExordiumEvent, ExordiumRecipe, GeneratedSubjectPair, ResolvedBrief
-from src.exordium_recipe import load_recipe, resolve_recipe
+from src.brief.brief_resolver import resolve
+from src.common.domain import ExordiumEvent, ExordiumRecipe, GeneratedSubjectPair, ResolvedBrief
+from src.exordium.exordium_recipe import load_recipe, resolve_recipe
 from src.subject_generator.generate import generate
-from tools.subject_writer import (
+from src.subject_generator.subject_writer import (
     _Event,
     _add_voice,
     _bar_length,
@@ -36,10 +36,7 @@ from tools.subject_writer import (
     GENRES_DIR,
     AFFECTS_DIR,
     TICKS_PER_QUARTER,
-    TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
-    write_mid as _sw_write_mid,
-    write_note as _sw_write_note,
 )
 
 logger: logging.Logger = logging.getLogger(__name__)

@@ -4,7 +4,7 @@ import bisect
 import logging
 from fractions import Fraction
 
-from src.domain import CellTables, CompatEntry
+from src.common.domain import CellTables, CompatEntry
 from src.subject_generator.cells import (
     BOUNDARY_SMOOTHNESS_MIN,
     COMPLEMENTARITY_MIN_FRACTION,

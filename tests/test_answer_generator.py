@@ -2,7 +2,7 @@
 import pytest
 from fractions import Fraction
 
-from src.answer_generator import generate_answer, _find_mutation_point
+from src.subject_generator.answer_generator import generate_answer, _find_mutation_point
 
 _D = [Fraction(1, 4)]  # shorthand for a single quarter-note duration
 

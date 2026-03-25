@@ -2,8 +2,8 @@ import pytest
 from fractions import Fraction
 from pathlib import Path
 
-from src.domain import SubjectPair, CellStretchMap, EntryValidityMap
-from src.subject_library import (
+from src.common.domain import SubjectPair, CellStretchMap, EntryValidityMap
+from src.subject_generator.subject_library import (
     consonance_set,
     inversion_check,
     validate_pair,
@@ -46,7 +46,7 @@ def valid_pair() -> SubjectPair:
 @pytest.fixture
 def subject09_pair() -> SubjectPair:
     """Load subject09 from YAML."""
-    from src.subject_library import _load_subject_pair_from_yaml
+    from src.subject_generator.subject_library import _load_subject_pair_from_yaml
     path = Path("data/subjects/subject09.yaml")
     return _load_subject_pair_from_yaml(path=path)
 

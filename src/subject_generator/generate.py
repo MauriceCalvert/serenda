@@ -4,10 +4,9 @@ import logging
 import random
 from fractions import Fraction
 
-from src.answer_generator import generate_answer
-from src.domain import (
+from src.subject_generator.answer_generator import generate_answer
+from src.common.domain import (
     CellTables,
-    ContinuationCandidate,
     GeneratedSubjectPair,
     ResolvedBrief,
     SubjectZones,

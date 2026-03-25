@@ -4,7 +4,7 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
-from src.domain import (
+from src.common.domain import (
     ExordiumEvent,
     ExordiumRecipe,
     GeneratedSubjectPair,
@@ -12,8 +12,7 @@ from src.domain import (
     ResolvedBrief,
     SubjectZones,
 )
-from src.exordium_recipe import (
-    EXORDIA_DIR,
+from src.exordium.exordium_recipe import (
     load_recipe,
     resolve_material,
     resolve_onset,

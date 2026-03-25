@@ -19,7 +19,7 @@ import yaml
 
 from src.entry_renderer import render_entry
 from src.midi_writer import write_midi
-from src.domain import (
+from src.common.domain import (
     EntrySpec,
     Instrument,
     Note,

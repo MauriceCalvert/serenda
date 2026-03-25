@@ -1,14 +1,14 @@
 import logging
 from fractions import Fraction
 
-from src.domain import (
+from src.common.domain import (
     GeneratedSubjectPair,
     IntervalPoint,
     ResolvedBrief,
     SubjectScore,
     VoiceEvent,
 )
-from src.subject_checker import (
+from src.subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,

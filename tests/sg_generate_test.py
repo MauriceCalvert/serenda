@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.domain import (
+from src.common.domain import (
     GeneratedSubjectPair,
     InstrumentProfile,
     IntervalVocabulary,
@@ -15,10 +15,9 @@ from src.subject_generator.constants import (
 from src.subject_generator.generate import generate
 from src.subject_generator.harmony import (
     combined_safe_intervals,
-    degree_distance,
     safe_intervals_for_distance,
 )
-from src.subject_generator.metre import bar_length, is_strong_beat_onset
+from src.subject_generator.metre import is_strong_beat_onset
 from src.subject_generator.rhythm_enum import score_rhythmic_complementarity
 
 

@@ -2,7 +2,7 @@
 
 import random
 
-from src.domain import ResolvedBrief
+from src.common.domain import ResolvedBrief
 from src.subject_generator.constants import (
     MAJOR_PROGRESSIONS,
     MINOR_PROGRESSIONS,

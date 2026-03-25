@@ -5,9 +5,9 @@ import logging
 import random
 from fractions import Fraction
 
-from src.answer_generator import generate_answer
-from src.domain import IntervalPoint, ResolvedBrief, VoiceEvent
-from src.subject_checker import (
+from src.subject_generator.answer_generator import generate_answer
+from src.common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
+from src.subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
