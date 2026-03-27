@@ -1,7 +1,7 @@
 import logging
 from fractions import Fraction
 
-from src.common.domain import (
+from common.domain import (
     CellStretchMap,
     EntryValidityMap,
     IntervalPoint,

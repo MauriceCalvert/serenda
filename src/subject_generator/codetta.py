@@ -3,15 +3,15 @@
 import random
 from fractions import Fraction
 
-from src.common.domain import ResolvedBrief
-from src.subject_generator.constants import (
+from common.domain import ResolvedBrief
+from subject_generator.constants import (
     CHORD_TONES,
     CODETTA_MAX_BARS,
     CODETTA_SHORT_THRESHOLD,
     VALID_DURATIONS,
 )
-from src.subject_generator.harmony import degree_distance, wrap_degree
-from src.subject_generator.metre import bar_length, nearest_valid_duration
+from subject_generator.harmony import degree_distance, wrap_degree
+from subject_generator.metre import bar_length, nearest_valid_duration
 
 
 def generate_codetta(

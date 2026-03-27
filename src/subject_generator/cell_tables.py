@@ -4,17 +4,17 @@ import bisect
 import logging
 from fractions import Fraction
 
-from src.common.domain import CellTables, CompatEntry
-from src.subject_generator.cells import (
+from common.domain import CellTables, CompatEntry
+from subject_generator.cells import (
     BOUNDARY_SMOOTHNESS_MIN,
     COMPLEMENTARITY_MIN_FRACTION,
     Cell,
 )
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     CELL_TABLE_MAX_CELLS,
     SLOTS_PER_WHOLE_NOTE,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     degree_distance,
     wrap_degree,
 )
@@ -57,7 +57,7 @@ def build_cell_tables(
     bar_length: Fraction,
 ) -> CellTables:
     """Build vertical compatibility + horizontal chaining tables for episode cells."""
-    from src.subject_generator.harmony import combined_safe_intervals
+    from subject_generator.harmony import combined_safe_intervals
     safe_set: frozenset[int] = combined_safe_intervals(distances=inversion_distances)
 
     # Cap cell count for O(n^2) scalability.

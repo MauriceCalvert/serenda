@@ -1,14 +1,14 @@
 import logging
 from fractions import Fraction
 
-from src.common.domain import (
+from common.domain import (
     GeneratedSubjectPair,
     IntervalPoint,
     ResolvedBrief,
     SubjectScore,
     VoiceEvent,
 )
-from src.subject_generator.subject_checker import (
+from subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
@@ -16,7 +16,7 @@ from src.subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.constants import CHORD_TONES
+from subject_generator.constants import CHORD_TONES
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

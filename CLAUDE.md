@@ -90,15 +90,6 @@ Never write ad-hoc Python scripts to probe internal APIs. Read the source
 files to learn function signatures, return types, and module structure
 before writing any code that calls them.
 
-## File Search
-
-Use ripgrep (rg) instead of grep.
-Never glob or list the project root bare — `.git` and `.cache` are huge.
-Always qualify:
-- Subdirectory: `src/**/*.py`
-- Pattern suffix: `**/*.py`
-- Ripgrep with `--type py`
-
 ## Designing
 
 Before proposing any implementation, state what the goal requires that the

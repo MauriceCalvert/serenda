@@ -14,25 +14,25 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-_ROOT = Path(__file__).resolve().parent.parent
+from common.constants import _ROOT
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.brief.brief_resolver import resolve
-from src.common.domain import GeneratedSubjectPair, ResolvedBrief, SubjectPair
-from src.subject_generator.generate import generate
+from brief.brief_resolver import resolve
+from common.domain import GeneratedSubjectPair, ResolvedBrief, SubjectPair
+from subject_generator.generate import generate
 
 _CHECKER_AVAILABLE: bool = False
 _SCORER_AVAILABLE: bool = False
 
 try:
-    from src.subject_generator.subject_checker import check_pair, compute_cell_stretch_map
+    from subject_generator.subject_checker import check_pair, compute_cell_stretch_map
     _CHECKER_AVAILABLE = True
 except ImportError:
     pass
 
 try:
-    from src.subject_generator.subject_scorer import score as score_subject
+    from subject_generator.subject_scorer import score as score_subject
     _SCORER_AVAILABLE = True
 except ImportError:
     pass

@@ -7,9 +7,10 @@ from pathlib import Path
 
 import yaml
 
-from src.common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
-from src.exordium.exordium_recipe import load_recipe
-from src.planner import key_journey_resolver
+from planner import key_journey_resolver
+from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
+from exordium.exordium_recipe import load_recipe
+from common.constants import _ROOT
 
 DEFAULT_SEED: int = 42
 
@@ -24,7 +25,7 @@ VALID_MODES: frozenset = frozenset({"major", "minor"})
 VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
 VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
 VALID_ANSWER_INTERVALS: frozenset = frozenset({5, 8})
-EXORDIA_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "exordia"
+EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
 
 STRETTO_SEQUENCE_WARNING: str = (
     "stretto=required with archetype=sequence: span limit 5st will reject all "

@@ -2,12 +2,12 @@
 
 import random
 
-from src.common.domain import ResolvedBrief
-from src.subject_generator.constants import (
+from common.domain import ResolvedBrief
+from subject_generator.constants import (
     MAJOR_PROGRESSIONS,
     MINOR_PROGRESSIONS,
 )
-from src.subject_generator.metre import slots_per_bar
+from subject_generator.metre import slots_per_bar
 
 
 def build_harmonic_skeleton(

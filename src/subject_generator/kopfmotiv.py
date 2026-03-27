@@ -5,9 +5,9 @@ import logging
 import random
 from fractions import Fraction
 
-from src.subject_generator.answer_generator import generate_answer
-from src.common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
-from src.subject_generator.subject_checker import (
+from subject_generator.answer_generator import generate_answer
+from common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
+from subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
@@ -15,7 +15,7 @@ from src.subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     CHORD_TONES,
     KOPFMOTIV_EXHAUST_LIMIT,
     KOPFMOTIV_MIN_POOL,
@@ -23,17 +23,17 @@ from src.subject_generator.constants import (
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     combined_safe_intervals,
     semitones,
 )
-from src.subject_generator.objective import (
+from subject_generator.objective import (
     KopfmotivCandidate,
     rank_candidates,
     score_kopfmotiv,
 )
-from src.subject_generator.rhythm_enum import classify_beats
-from src.subject_generator.zones import chord_at_onset
+from subject_generator.rhythm_enum import classify_beats
+from subject_generator.zones import chord_at_onset
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

@@ -3,7 +3,7 @@
 from fractions import Fraction
 from math import ceil
 
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     FORT_MIN_NOTES,
     KAD_MIN_NOTES,
     KM_MAX_NOTES_OFFSET,
@@ -11,7 +11,7 @@ from src.subject_generator.constants import (
     MIN_CLOSING_DURATION,
     VALID_DURATIONS,
 )
-from src.subject_generator.metre import (
+from subject_generator.metre import (
     bar_length as compute_bar_length,
     is_strong_beat_onset,
 )

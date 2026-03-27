@@ -29,16 +29,16 @@ from typing import NamedTuple
 
 import mido
 
-_ROOT = Path(__file__).resolve().parent.parent
+from common.constants import _ROOT
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from itertools import accumulate
 
-from src.brief.brief_resolver import resolve
-from src.common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
-from src.subject_generator.cells import Cell
-from src.subject_generator.generate import generate
+from brief.brief_resolver import resolve
+from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
+from subject_generator.cells import Cell
+from subject_generator.generate import generate
 
 logger = logging.getLogger(__name__)
 
@@ -481,8 +481,8 @@ def _build_skeleton(
     brief: ResolvedBrief,
 ) -> list[list]:
     """Build skeleton entries as [beat_offset_str, interval] for YAML."""
-    from src.subject_generator.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
-    from src.subject_generator.harmony import combined_safe_intervals
+    from subject_generator.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
+    from subject_generator.harmony import combined_safe_intervals
 
     subj_onsets: list[Fraction] = build_onset_list(durations=pair.subject_durations)
     cs_onsets: list[Fraction] = build_onset_list(durations=pair.cs1_durations)

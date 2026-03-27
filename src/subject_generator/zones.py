@@ -2,8 +2,8 @@
 
 from fractions import Fraction
 
-from src.common.domain import ResolvedBrief, SubjectZones
-from src.subject_generator.metre import bar_length, slots_per_bar
+from common.domain import ResolvedBrief, SubjectZones
+from subject_generator.metre import bar_length, slots_per_bar
 
 
 def chord_at_onset(

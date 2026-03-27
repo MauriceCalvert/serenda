@@ -3,8 +3,8 @@
 import dataclasses
 from fractions import Fraction
 
-from src.common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
-from src.subject_generator.subject_checker import (
+from common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
+from subject_generator.subject_checker import (
     CHECKER_CS_REGISTER,
     CHECKER_LEAD_REGISTER,
     build_voice_events,
@@ -12,14 +12,14 @@ from src.subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     CHORD_TONES,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
 )
-from src.subject_generator.metre import (
+from subject_generator.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
@@ -104,11 +104,11 @@ def score_pair_quality(
     hard_violations counts only the hard rules from pair_rules.md that can
     be checked here.  Each check is tagged with its PR number.
     """
-    from src.subject_generator.cells import (
+    from subject_generator.cells import (
         count_fragment_yield,
         score_pair_sequenceability,
     )
-    from src.subject_generator.harmony import compute_variable_intervals
+    from subject_generator.harmony import compute_variable_intervals
 
     assert len(subject_degrees) > 0, "Empty subject degrees"
     assert len(cs_degrees) > 0, "Empty CS degrees"

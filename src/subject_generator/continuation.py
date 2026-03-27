@@ -5,25 +5,25 @@ import random
 from collections.abc import Iterator
 from fractions import Fraction
 
-from src.common.domain import ContinuationCandidate, ResolvedBrief
-from src.subject_generator.constants import (
+from common.domain import ContinuationCandidate, ResolvedBrief
+from subject_generator.constants import (
     MAX_FORT_ORDERINGS,
     MIN_ZONE_BAR_FRACTION,
     PHASE3_SUBJECT_CAP,
     SOLVER_TIME_LIMIT_MS,
     TONIC_MAX_RECURRENCE,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     compute_pitch_levels,
     degree_distance,
 )
-from src.subject_generator.metre import bar_length
-from src.subject_generator.objective import KopfmotivCandidate
-from src.subject_generator.rhythm_enum import (
+from subject_generator.metre import bar_length
+from subject_generator.objective import KopfmotivCandidate
+from subject_generator.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
 )
-from src.subject_generator.solver import (
+from subject_generator.solver import (
     ObjectiveWeights,
     SolverContext,
     solve_pitch_sequence,

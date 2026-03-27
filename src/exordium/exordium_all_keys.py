@@ -8,8 +8,7 @@ import logging
 import subprocess
 import sys
 from pathlib import Path
-
-_ROOT: Path = Path(__file__).resolve().parent.parent
+from common.constants import _ROOT
 
 # ALL_KEYS: tuple[str, ...] = (
 #     # Major
@@ -49,7 +48,7 @@ def main() -> None:
     for key in ALL_KEYS:
         logger.info("--- Key: %s ---", key)
         cmd: list[str] = [
-            sys.executable, str(_ROOT / "tools" / "exordium_writer.py"),
+            sys.executable, "-m", "src.exordium.exordium_writer",
             "--key", key,
             "--tempo", str(args.tempo),
             "--out", str(args.out),

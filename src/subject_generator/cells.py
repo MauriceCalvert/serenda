@@ -6,20 +6,20 @@ import math
 from collections import Counter
 from fractions import Fraction
 
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     PITCH_ADJUSTMENT_MAX_FRACTION,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     wrap_degree,
 )
-from src.subject_generator.metre import (
+from subject_generator.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
 )
-from src.subject_generator.transform import apply_transform
+from subject_generator.transform import apply_transform
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

@@ -1,0 +1,56 @@
+transforms:
+  - name: original
+    type: original
+    subdivisions: [1, 1, 1, 1, 1, 1, 1, 1]
+    subdivision_pattern: equal
+    min_input_duration: "1/16"
+    weight: 1.0
+    scope: any
+
+  - name: diminish_one
+    type: diminish
+    subdivisions: [1, 2, 1, 1, 1, 1, 1, 1]
+    subdivision_pattern: equal
+    min_input_duration: "1/8"
+    weight: 0.8
+    scope: any
+
+  - name: diminish_two
+    type: diminish
+    subdivisions: [2, 1, 2, 1, 1, 1, 1, 1]
+    subdivision_pattern: equal
+    min_input_duration: "1/8"
+    weight: 0.6
+    scope: any
+
+  - name: diminish_dotted
+    type: diminish
+    subdivisions: [1, 2, 1, 1, 1, 1, 1, 1]
+    subdivision_pattern: dotted
+    min_input_duration: "1/4"
+    weight: 0.5
+    scope: any
+
+  - name: diminish_aggressive
+    type: diminish
+    subdivisions: [2, 2, 2, 1, 1, 1, 1, 1]
+    subdivision_pattern: equal
+    min_input_duration: "1/8"
+    weight: 0.4
+    scope: any
+
+  - name: augment
+    type: augment
+    subdivisions: [1, 1, 1, 1, 1, 1, 1, 1]
+    subdivision_pattern: equal
+    min_input_duration: "1/16"
+    weight: 0.5
+    scope: extended
+
+  - name: augment_head
+    type: augment
+    subdivisions: [1, 1, 1, 1, 1, 1, 1, 1]
+    subdivision_pattern: equal
+    min_input_duration: "1/16"
+    weight: 0.4
+    scope: extended

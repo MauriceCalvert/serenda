@@ -6,17 +6,17 @@ from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     CONSONANT_INTERVAL_CLASSES,
     MAJOR_SEMITONES,
     MINOR_SEMITONES,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     safe_intervals_for_distance,
 )
-from src.subject_generator.metre import degree_sounding_at
+from subject_generator.metre import degree_sounding_at
 
 
 # ---------------------------------------------------------------------------

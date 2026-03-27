@@ -5,17 +5,17 @@ from pathlib import Path
 
 import yaml
 
-from src.common.domain import (
+from common.domain import (
     ExordiumEvent,
     ExordiumEventSpec,
     ExordiumRecipe,
     GeneratedSubjectPair,
     ResolvedBrief,
 )
-from src.subject_generator.harmony import compute_pitch_levels
+from subject_generator.harmony import compute_pitch_levels
 
+from common.constants import _ROOT
 
-_ROOT: Path = Path(__file__).resolve().parent.parent
 EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
 
 VALID_MATERIALS: frozenset[str] = frozenset({

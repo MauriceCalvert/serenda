@@ -4,20 +4,20 @@ import logging
 import random
 from fractions import Fraction
 
-from src.subject_generator.answer_generator import generate_answer
-from src.common.domain import (
+from subject_generator.answer_generator import generate_answer
+from common.domain import (
     CellTables,
     GeneratedSubjectPair,
     ResolvedBrief,
     SubjectZones,
 )
-from src.subject_generator.cell_tables import build_cell_tables
-from src.subject_generator.cells import (
+from subject_generator.cell_tables import build_cell_tables
+from subject_generator.cells import (
     CellCatalogue,
     build_cell_catalogue,
 )
-from src.subject_generator.codetta import generate_codetta
-from src.subject_generator.constants import (
+from subject_generator.codetta import generate_codetta
+from subject_generator.constants import (
     ASCENDING_BONUS,
     CONTRARY_MOTION_BONUS,
     FIGURE_WEIGHT,
@@ -30,30 +30,30 @@ from src.subject_generator.constants import (
     SPAN_SOFT_LIMIT,
     SUBJECT_MAX_SPAN_DIATONIC,
 )
-from src.subject_generator.continuation import (
+from subject_generator.continuation import (
     _semitones_to_diatonic_leap,
     search_continuations,
 )
-from src.subject_generator.countersubject import generate_countersubject
-from src.subject_generator.harmony import (
+from subject_generator.countersubject import generate_countersubject
+from subject_generator.harmony import (
     compute_pitch_levels,
 )
-from src.subject_generator.kopfmotiv import search_kopfmotiv
-from src.subject_generator.layer1_harmony import build_harmonic_skeleton
-from src.subject_generator.metre import bar_length, build_onset_list
-from src.subject_generator.objective import (
+from subject_generator.kopfmotiv import search_kopfmotiv
+from subject_generator.layer1_harmony import build_harmonic_skeleton
+from subject_generator.metre import bar_length, build_onset_list
+from subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
-from src.subject_generator.rhythm_enum import (
+from subject_generator.rhythm_enum import (
     _has_duration_run,
     enumerate_km_rhythm_patterns,
 )
-from src.subject_generator.solver import (
+from subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
 )
-from src.subject_generator.zones import compute_zone_boundaries
+from subject_generator.zones import compute_zone_boundaries
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

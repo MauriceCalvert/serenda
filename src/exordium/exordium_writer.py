@@ -1,32 +1,43 @@
-"""Write exordium listening demos: invention (octave answer) and fugue_2 (5th answer).
+"""Write exordium listening demos and cell parade from a single generation.
 
 Run from the brava root:
     python tools/exordium_writer.py [--seed N] [--key C] [--tempo 100]
 
-Produces 4 files in output/exordium/:
-    invention_<key>_<seed>.mid
-    invention_<key>_<seed>.note
-    fugue_2_<key>_<seed>.mid
-    fugue_2_<key>_<seed>.note
+Generates once with fugue_2 (stricter constraints), derives octave answer.
+
+Produces in output/exordium/:
+    <key>_<seed>.subject.yaml       -- reloadable subject pair with both answers
+    invention_<key>_<seed>.mid/.note -- exordium demo (octave answer)
+    fugue_2_<key>_<seed>.mid/.note   -- exordium demo (fifth answer)
+    <key>_<seed>.cells.mid/.note     -- cell pair parade (top vertical pairs)
 """
 import argparse
+import dataclasses
 import logging
 import random
 import sys
 from fractions import Fraction
+from itertools import accumulate
 from pathlib import Path
-
-_ROOT: Path = Path(__file__).resolve().parent.parent
+from common.constants import _ROOT
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 import mido
 
-from src.brief.brief_resolver import resolve
-from src.common.domain import ExordiumEvent, ExordiumRecipe, GeneratedSubjectPair, ResolvedBrief
-from src.exordium.exordium_recipe import load_recipe, resolve_recipe
-from src.subject_generator.generate import generate
-from src.subject_generator.subject_writer import (
+from brief.brief_resolver import resolve
+from common.domain import (
+    CellTables,
+    ExordiumEvent,
+    ExordiumRecipe,
+    GeneratedSubjectPair,
+    ResolvedBrief,
+)
+from exordium.exordium_recipe import load_recipe, resolve_recipe
+from subject_generator.subject_yaml import save_subject_yaml
+from subject_generator.cells import Cell
+from subject_generator.generate import generate
+from subject_generator.subject_writer import (
     _Event,
     _add_voice,
     _bar_length,
@@ -43,15 +54,21 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 OUTPUT_DIR: Path = _ROOT / "output" / "exordium"
 
-GENRES: tuple[str, ...] = ("invention", "fugue_2")
-
 # Minimum vertical separation between simultaneous voices (semitones).
-# 3 = minor third; voices closer than a 3rd in the same register clash.
 MIN_VOICE_SEPARATION_ST: int = 3
 
-# Target MIDI range for the subject voice.
-SUBJECT_MIDI_FLOOR: int = 53   # F3 — bottom of harpsichord RH
-SUBJECT_MIDI_CEILING: int = 84  # C6 — comfortable RH upper bound
+# Target MIDI range for all voices.
+SUBJECT_MIDI_FLOOR: int = 53   # F3
+SUBJECT_MIDI_CEILING: int = 84  # C6
+
+# Cell parade settings.
+CELL_PARADE_MAX_PAIRS: int = 100
+CELL_PARADE_GAP: Fraction = Fraction(1)  # one whole-note gap between clips
+
+
+# ---------------------------------------------------------------------------
+# Octave / tessitura helpers
+# ---------------------------------------------------------------------------
 
 
 def _pick_voice_octave(
@@ -61,12 +78,7 @@ def _pick_voice_octave(
     opening_degree: int,
     default_octave: int,
 ) -> int:
-    """Choose an opening octave that keeps any voice within a sensible register.
-
-    Tries the default octave first, then shifts up or down until the voice's
-    lowest note is at or above SUBJECT_MIDI_FLOOR and the highest is at or
-    below SUBJECT_MIDI_CEILING.
-    """
+    """Choose an opening octave that keeps a voice within sensible register."""
     for offset in range(0, 4):
         for direction in (0, 1, -1):
             oct: int = default_octave + direction * offset
@@ -81,7 +93,6 @@ def _pick_voice_octave(
             )
             if min(midi) >= SUBJECT_MIDI_FLOOR and max(midi) <= SUBJECT_MIDI_CEILING:
                 return oct
-    # Fallback: prefer floor compliance over ceiling.
     for offset in range(0, 4):
         oct = default_octave + offset
         if oct > 7:
@@ -116,16 +127,16 @@ def _find_safe_octave(
     home_key: str,
     default_octave: int,
     start: Fraction = Fraction(0),
+    voice_below: bool = False,
 ) -> int:
     """Find an opening octave that avoids collisions with already-rendered events.
 
-    Uses penalty-based search: collision is worst, then ceiling/floor violations.
+    When *voice_below* is True the candidate voice must stay strictly below
+    *other_events* (L004).  Crossings are penalised at 500 per crossing note.
     """
     my_onsets: list[Fraction] = [start + o for o in _build_onsets(durations)]
-
     best_oct: int = default_octave
     best_penalty: float = float("inf")
-
     for offset in range(0, 4):
         for direction in (0, 1, -1):
             oct: int = default_octave + direction * offset
@@ -144,10 +155,19 @@ def _find_safe_octave(
                 my_durations=durations,
                 other_events=other_events,
             )
+            crossing: int = 0
+            if voice_below:
+                crossing = _count_crossings(
+                    my_midi=my_midi,
+                    my_onsets=my_onsets,
+                    my_durations=durations,
+                    other_events=other_events,
+                )
             ceiling_excess: int = max(0, max(my_midi) - SUBJECT_MIDI_CEILING)
             floor_deficit: int = max(0, SUBJECT_MIDI_FLOOR - min(my_midi))
             penalty: float = (
                 1000.0 * int(collision)
+                + 500.0 * crossing
                 + 10.0 * ceiling_excess
                 + 5.0 * floor_deficit
             )
@@ -156,7 +176,6 @@ def _find_safe_octave(
                 best_oct = oct
             if penalty == 0.0:
                 return oct
-
     return best_oct
 
 
@@ -166,19 +185,62 @@ def _has_collision_with_events(
     my_durations: list[Fraction],
     other_events: list[_Event],
 ) -> bool:
-    """Return True if any note in my sequence is closer than MIN_VOICE_SEPARATION_ST
-    to a simultaneously sounding note in other_events.
-
-    Checks at each of my onset points what other notes are sounding.
-    """
+    """Return True if any note is closer than MIN_VOICE_SEPARATION_ST to another sounding note."""
     for i, m_on in enumerate(my_onsets):
         for ev in other_events:
             ev_end: Fraction = ev.onset + ev.duration
-            # Is the other event sounding at my onset?
             if ev.onset <= m_on < ev_end:
                 if abs(my_midi[i] - ev.pitch) < MIN_VOICE_SEPARATION_ST:
                     return True
     return False
+
+
+def _count_crossings(
+    my_midi: list[int],
+    my_onsets: list[Fraction],
+    my_durations: list[Fraction],
+    other_events: list[_Event],
+) -> int:
+    """Count notes where this (lower) voice crosses above the other (upper) voice.
+
+    A crossing occurs when this voice's pitch >= any simultaneously sounding
+    pitch in other_events.  L004: voice crossing is allowed only if intentional.
+    """
+    count: int = 0
+    for i, m_on in enumerate(my_onsets):
+        m_end: Fraction = m_on + my_durations[i]
+        for ev in other_events:
+            ev_end: Fraction = ev.onset + ev.duration
+            if ev.onset < m_end and m_on < ev_end:
+                if my_midi[i] >= ev.pitch:
+                    count += 1
+                    break
+    return count
+
+
+# ---------------------------------------------------------------------------
+# Pair construction helpers
+# ---------------------------------------------------------------------------
+
+
+def _make_pair_for_genre(
+    base_pair: GeneratedSubjectPair,
+    answer_degrees: list[int],
+    answer_durations: list[Fraction],
+    answer_type: str,
+) -> GeneratedSubjectPair:
+    """Create a copy of base_pair with a different answer for genre-specific demos."""
+    return dataclasses.replace(
+        base_pair,
+        answer_degrees=answer_degrees,
+        answer_durations=answer_durations,
+        answer_type=answer_type,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Exordium event building
+# ---------------------------------------------------------------------------
 
 
 def _build_exordium_events(
@@ -192,18 +254,14 @@ def _build_exordium_events(
         pair=pair,
         brief=brief,
     )
-
     key: str = pair.home_key
     events: list[_Event] = []
     voice_octaves: dict[int, int] = {}
     voice_events: dict[int, list[_Event]] = {}
-
     for rev in resolved:
         if rev.material == "silent":
             continue
-
         if rev.voice not in voice_octaves:
-            # First voice to enter the piece: tessitura-check the default.
             if not voice_octaves:
                 default_oct: int = brief.opening_octave
                 oct: int = _pick_voice_octave(
@@ -214,18 +272,14 @@ def _build_exordium_events(
                     default_octave=default_oct,
                 )
             else:
-                # Derive default from the first voice's resolved octave.
                 first_voice: int = min(voice_octaves.keys())
                 oct = voice_octaves[first_voice] - (rev.voice - first_voice)
         else:
             oct = voice_octaves[rev.voice]
-
-        # Collision-avoidance against temporally overlapping events from other voices.
         other_events: list[_Event] = []
         for v, ev_list in voice_events.items():
             if v != rev.voice:
                 other_events.extend(ev_list)
-
         rev_end: Fraction = rev.onset + sum(rev.durations, Fraction(0))
         overlapping: list[_Event] = [
             e for e in other_events
@@ -241,7 +295,6 @@ def _build_exordium_events(
                 default_octave=oct,
                 start=rev.onset,
             )
-
         voice_octaves[rev.voice] = oct
         pre_len: int = len(events)
         _add_voice(
@@ -257,8 +310,121 @@ def _build_exordium_events(
             velocity=VOICE_VELOCITIES[rev.voice],
         )
         voice_events.setdefault(rev.voice, []).extend(events[pre_len:])
-
     return events
+
+
+# ---------------------------------------------------------------------------
+# Cell pair parade
+# ---------------------------------------------------------------------------
+
+
+def _build_cell_parade_events(
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> list[_Event]:
+    """Build event list for the cell pair parade: top N vertical pairs as two-voice clips."""
+    assert pair.cell_tables is not None, "cell_tables required for cell parade"
+    tables: CellTables = pair.cell_tables  # type: ignore[assignment]
+    assert len(tables.vertical) > 0, "No vertical pairs in cell tables"
+    key: str = pair.home_key
+    events: list[_Event] = []
+    scored: list[tuple[int, int, int, int, Fraction]] = []
+    for (ci, cj), elist in tables.vertical.items():
+        if tables.cells[ci].intervals == tables.cells[cj].intervals:
+            continue
+        total_clean: int = sum(len(e.clean_offsets) for e in elist)
+        best_trans: int = 0
+        best_off: Fraction = Fraction(0)
+        best_count: int = 0
+        zero: Fraction = Fraction(0)
+        # Prefer entries that include offset 0 (simultaneous entry).
+        # Among those, pick the one with the most clean offsets.
+        # Fall back to stretto only if no entry has offset 0.
+        for e in elist:
+            has_zero: bool = zero in e.clean_offsets
+            prev_has_zero: bool = best_off == zero and best_count > 0
+            better: bool = (
+                (has_zero and not prev_has_zero)
+                or (has_zero == prev_has_zero and len(e.clean_offsets) > best_count)
+            )
+            if better:
+                best_count = len(e.clean_offsets)
+                best_trans = e.transposition
+                best_off = zero if has_zero else sorted(e.clean_offsets)[0]
+        scored.append((ci, cj, total_clean, best_trans, best_off))
+    scored.sort(key=lambda x: x[2], reverse=True)
+    pos: Fraction = Fraction(0)
+    rendered: int = 0
+    used_cells: set[int] = set()
+    for ci, cj, _, best_trans, best_offset in scored:
+        if rendered >= CELL_PARADE_MAX_PAIRS:
+            break
+        if ci in used_cells or cj in used_cells:
+            continue
+        cell_a: Cell = tables.cells[ci]
+        cell_b: Cell = tables.cells[cj]
+        a_pls: list[int] = [0] + list(accumulate(cell_a.intervals))
+        b_intervals: tuple[int, ...] = cell_b.intervals
+        b_degrees: list[int] = [((d - 1 + best_trans) % 7) + 1 for d in cell_b.degrees]
+        b_pls: list[int] = [0] + list(accumulate(b_intervals))
+        pre_a: int = len(events)
+        e0: Fraction = _add_voice(
+            events=events,
+            degrees=list(cell_a.degrees),
+            durations=list(cell_a.durations),
+            pitch_levels=a_pls,
+            home_key=key,
+            opening_degree=cell_a.degrees[0],
+            opening_octave=brief.opening_octave,
+            start=pos,
+            channel=0,
+            velocity=84,
+        )
+        voice_a_events: list[_Event] = events[pre_a:]
+        b_default_oct: int = brief.opening_octave - 1
+        b_oct: int = _find_safe_octave(
+            degrees=b_degrees,
+            pitch_levels=b_pls,
+            durations=list(cell_b.durations),
+            other_events=voice_a_events,
+            home_key=key,
+            default_octave=b_default_oct,
+            start=pos + best_offset,
+            voice_below=True,
+        )
+        e1: Fraction = _add_voice(
+            events=events,
+            degrees=b_degrees,
+            durations=list(cell_b.durations),
+            pitch_levels=b_pls,
+            home_key=key,
+            opening_degree=b_degrees[0],
+            opening_octave=b_oct,
+            start=pos + best_offset,
+            channel=1,
+            velocity=72,
+        )
+        pos = max(e0, e1) + CELL_PARADE_GAP
+        used_cells.add(ci)
+        used_cells.add(cj)
+        rendered += 1
+        logger.info(
+            "Cell parade: pair [%d, %d] trans=%d offset=%s",
+            ci, cj, best_trans, best_offset,
+        )
+    all_ids: set[int] = set(range(len(tables.cells)))
+    unpaired: set[int] = all_ids - used_cells
+    if unpaired:
+        logger.warning(
+            "Cell parade: %d/%d cells unpaired: %s",
+            len(unpaired), len(tables.cells), sorted(unpaired),
+        )
+    return events
+
+
+# ---------------------------------------------------------------------------
+# MIDI / .note writers
+# ---------------------------------------------------------------------------
 
 
 def _write_mid(
@@ -333,8 +499,13 @@ def _write_note(
     path.write_text("\n".join(lines), encoding="ascii")
 
 
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+
 def main() -> None:
-    """Generate exordium demos for invention and fugue_2 using the same seed."""
+    """Generate once, write exordium demos for both genres, cell parade, and subject YAML."""
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Exordium listening demo writer",
     )
@@ -343,16 +514,10 @@ def main() -> None:
     parser.add_argument("--tempo", type=int, default=100, help="Tempo BPM (default: 100)")
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR, help="Output directory")
     args: argparse.Namespace = parser.parse_args()
-
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
-
     seed: int = args.seed if args.seed is not None else random.randint(0, 2**31 - 1)
     print(f"Seed: {seed}")
-
     args.out.mkdir(parents=True, exist_ok=True)
-
-    # Generate the subject once using invention parameters, then reuse
-    # it for both genres. Only answer_interval differs.
     SHARED_OVERRIDES: dict = {
         "affect": "Freude",
         "subject_length_bars": [2, 2],
@@ -362,59 +527,127 @@ def main() -> None:
         "codetta": "optional",
         "opening_degree": 1,
         "opening_octave": 4,
-        "exordium": "standard_exposition"
+        "exordium": "standard_exposition",
     }
-
-    # Generate a full subject pair per genre so each CS is validated
-    # against its own answer (invention octave vs fugue fifth).
-    for genre in GENRES:
+    # ---------------------------------------------------------------
+    # Generate once with fugue_2 (stricter: stretto=required,
+    # answer_interval=5). This produces the fifth answer and a CS
+    # validated against a fifth-answer stretto check.
+    # ---------------------------------------------------------------
+    fugue_brief_dict: dict = {
+        "genre": "fugue_2",
+        "seed": seed,
+        "home_key": args.key,
+        **SHARED_OVERRIDES,
+    }
+    fugue_brief: ResolvedBrief = resolve(
+        genres_dir=GENRES_DIR,
+        affects_dir=AFFECTS_DIR,
+        brief=fugue_brief_dict,
+    )
+    pair: GeneratedSubjectPair = generate(brief=fugue_brief)
+    # The pair now has a fifth answer. Stash it.
+    fifth_answer_degrees: list[int] = list(pair.answer_degrees)
+    fifth_answer_durations: list[Fraction] = list(pair.answer_durations)
+    fifth_answer_type: str = pair.answer_type
+    # Derive octave answer (trivial: same degrees, same durations).
+    octave_pair: GeneratedSubjectPair = _make_pair_for_genre(
+        base_pair=pair,
+        answer_degrees=list(pair.subject_degrees),
+        answer_durations=list(pair.subject_durations),
+        answer_type="octave",
+    )
+    # ---------------------------------------------------------------
+    # Write subject YAML
+    # ---------------------------------------------------------------
+    yaml_path: Path = args.out / f"{args.key}_{seed}.subject.yaml"
+    save_subject_yaml(
+        pair=pair,
+        fifth_answer_degrees=fifth_answer_degrees,
+        fifth_answer_durations=fifth_answer_durations,
+        fifth_answer_type=fifth_answer_type,
+        seed=seed,
+        affect=fugue_brief.affect,
+        archetype=fugue_brief.archetype,
+        inversion_distances=fugue_brief.inversion_distances,
+        path=yaml_path,
+    )
+    # ---------------------------------------------------------------
+    # Write exordium demos per genre
+    # ---------------------------------------------------------------
+    genre_pairs: list[tuple[str, GeneratedSubjectPair, ResolvedBrief]] = []
+    # Invention: octave answer
+    inv_brief_dict: dict = {
+        "genre": "invention",
+        "seed": seed,
+        "home_key": args.key,
+        **SHARED_OVERRIDES,
+    }
+    inv_brief: ResolvedBrief = resolve(
+        genres_dir=GENRES_DIR,
+        affects_dir=AFFECTS_DIR,
+        brief=inv_brief_dict,
+    )
+    genre_pairs.append(("invention", octave_pair, inv_brief))
+    # Fugue: fifth answer (pair as generated)
+    genre_pairs.append(("fugue_2", pair, fugue_brief))
+    for genre, gpair, gbrief in genre_pairs:
         logger.info("=== Genre: %s ===", genre)
-
-        brief_dict: dict = {
-            "genre": genre,
-            "seed": seed,
-            "home_key": args.key,
-            **SHARED_OVERRIDES,
-        }
-        brief: ResolvedBrief = resolve(
-            genres_dir=GENRES_DIR,
-            affects_dir=AFFECTS_DIR,
-            brief=brief_dict,
-        )
-        pair: GeneratedSubjectPair = generate(brief=brief)
-
         events: list[_Event] = _build_exordium_events(
-            pair=pair,
-            brief=brief,
+            pair=gpair,
+            brief=gbrief,
         )
-
         stem: str = f"{genre}_{args.key}_{seed}"
         mid_path: Path = args.out / f"{stem}.mid"
         note_path: Path = args.out / f"{stem}.note"
-
         _write_mid(
             events=events,
-            metre=pair.metre,
-            home_key=pair.home_key,
+            metre=gpair.metre,
+            home_key=gpair.home_key,
             path=mid_path,
             tempo_bpm=args.tempo,
         )
         _write_note(
             events=events,
-            metre=pair.metre,
+            metre=gpair.metre,
             path=note_path,
         )
-
         logger.info(
             "Written: %s, %s (subject=%s, answer=%s, answer_type=%s)",
             mid_path.name,
             note_path.name,
-            pair.subject_degrees,
-            pair.answer_degrees,
-            pair.answer_type,
+            gpair.subject_degrees,
+            gpair.answer_degrees,
+            gpair.answer_type,
         )
-
-    logger.info("Done. 4 files in %s", args.out)
+    # ---------------------------------------------------------------
+    # Write cell pair parade
+    # ---------------------------------------------------------------
+    if pair.cell_tables is not None:
+        cell_events: list[_Event] = _build_cell_parade_events(
+            pair=pair,
+            brief=fugue_brief,
+        )
+        if cell_events:
+            cell_stem: str = f"{args.key}_{seed}.cells"
+            _write_mid(
+                events=cell_events,
+                metre=pair.metre,
+                home_key=pair.home_key,
+                path=args.out / f"{cell_stem}.mid",
+                tempo_bpm=args.tempo,
+            )
+            _write_note(
+                events=cell_events,
+                metre=pair.metre,
+                path=args.out / f"{cell_stem}.note",
+            )
+            logger.info("Written cell parade: %s.mid/.note", cell_stem)
+        else:
+            logger.warning("No cell pairs to render")
+    else:
+        logger.warning("No cell tables on pair, skipping cell parade")
+    logger.info("Done. Files in %s", args.out)
 
 
 if __name__ == "__main__":

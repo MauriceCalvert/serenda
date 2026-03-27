@@ -4,8 +4,8 @@ import logging
 import random
 from fractions import Fraction
 
-from src.common.domain import ResolvedBrief, SubjectZones
-from src.subject_generator.constants import (
+from common.domain import ResolvedBrief, SubjectZones
+from subject_generator.constants import (
     CS_FEASIBLE_EARLY_EXIT,
     CS_MAX_DESCENT_DIATONIC,
     CS_MIN_NOTE_DURATION,
@@ -21,24 +21,24 @@ from src.subject_generator.constants import (
     MINOR_SEMITONES,
     SOLVER_MAX_SPAN_DIATONIC,
 )
-from src.subject_generator.harmony import (
+from subject_generator.harmony import (
     compute_diatonic_bounds,
     compute_variable_intervals,
     parse_key,
 )
-from src.subject_generator.metre import bar_length
-from src.subject_generator.rhythm_enum import (
+from subject_generator.metre import bar_length
+from subject_generator.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
 )
-from src.subject_generator.solver import (
+from subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
     SolverContext,
     solve_pitch_sequence,
 )
-from src.subject_generator.transform import (
+from subject_generator.transform import (
     TransformResult,
     generate_cs_kopfmotiv_candidates,
 )
