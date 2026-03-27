@@ -345,7 +345,7 @@ Entries are in reverse chronological order (most recent phase first).
 
 ## Problem Handling
 
-If the music is wrong, read docs\Tier4_Guides\failuremodes.md.
+If the music is wrong, read docs\Tier5_Guides\failuremodes.md.
 Always read and analyse output files before debugging music issues.
 Quick fixes are forbidden. Changes must be canonical and robust.
 
