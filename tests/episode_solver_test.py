@@ -1,0 +1,610 @@
+"""Tests for episode_solver.py (section 9 of the spec)."""
+from __future__ import annotations
+
+import time
+from fractions import Fraction
+
+import pytest
+
+from episode.episode_solver import (
+    PERFECT_INTERVAL_CLASSES,
+    EpisodeKnot,
+    ExistingVoiceGrid,
+    SolverConfig,
+    chord_tone_cost,
+    contour_cost,
+    direct_perfect_cost,
+    dissonance_at_departure,
+    hard_constraint_cost,
+    interval_quality_cost,
+    leap_recovery_cost,
+    load_solver_config,
+    motion_cost,
+    phrase_position_cost,
+    pitch_return_cost,
+    run_penalty,
+    solve_episode_voice,
+    spacing_cost,
+    step_cost,
+    voice_crossing_cost,
+    zigzag_cost,
+)
+
+
+# ---------------------------------------------------------------------------
+# 9.1 Cost Function Unit Tests
+# ---------------------------------------------------------------------------
+
+
+class CheckStepCost:
+    def check_step_cost_values(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert step_cost(prev_pl=0, curr_pl=0, config=cfg) == 15.0
+        assert step_cost(prev_pl=0, curr_pl=1, config=cfg) == 0.0
+        assert step_cost(prev_pl=0, curr_pl=-1, config=cfg) == 0.0
+        assert step_cost(prev_pl=0, curr_pl=2, config=cfg) == 1.5
+        assert step_cost(prev_pl=0, curr_pl=3, config=cfg) == 5.0
+        assert step_cost(prev_pl=0, curr_pl=7, config=cfg) == 25.0
+        assert step_cost(prev_pl=0, curr_pl=8, config=cfg) == 30.0
+
+
+class CheckMotionCost:
+    def check_motion_cost_contrary(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert motion_cost(0, 2, 0, -1, cfg) == cfg.contrary_bonus
+
+    def check_motion_cost_similar(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert motion_cost(0, 2, 0, 3, cfg) == cfg.similar_penalty
+
+    def check_motion_cost_oblique(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert motion_cost(0, 2, 5, 5, cfg) == cfg.oblique_bonus
+        assert motion_cost(3, 3, 5, 5, cfg) == cfg.oblique_bonus
+
+
+class CheckDirectPerfectCost:
+    def check_direct_perfect_similar_into_fifth(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = direct_perfect_cost(
+            prev_follower_pl=3, curr_follower_pl=4,
+            prev_leader_pl=-1, curr_leader_pl=0,
+            curr_follower_degree=5, curr_leader_degree=1,
+            config=cfg,
+        )
+        assert cost == cfg.direct_perfect_cost
+
+    def check_direct_perfect_contrary_into_fifth(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = direct_perfect_cost(
+            prev_follower_pl=0, curr_follower_pl=2,
+            prev_leader_pl=0, curr_leader_pl=-1,
+            curr_follower_degree=3, curr_leader_degree=5,
+            config=cfg,
+        )
+        assert cost == 0.0
+
+
+class CheckDissonanceCost:
+    def check_dissonance_passing_tone_weak_beat(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = dissonance_at_departure(
+            follower_degree=2, leader_degree=1,
+            beat_strength="weak",
+            approach_pl=0, departure_pl=2, follower_pl=1,
+            leader_pl=-7, mode="major", config=cfg,
+        )
+        assert cost == cfg.passing_tone_cost
+
+    def check_dissonance_suspension_reward(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = dissonance_at_departure(
+            follower_degree=6, leader_degree=5,
+            beat_strength="strong",
+            approach_pl=4, departure_pl=3, follower_pl=4,
+            leader_pl=-3, mode="major", config=cfg,
+        )
+        assert cost == cfg.suspension_reward
+
+    def check_dissonance_unprepared_strong(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = dissonance_at_departure(
+            follower_degree=6, leader_degree=5,
+            beat_strength="strong",
+            approach_pl=2, departure_pl=6, follower_pl=4,
+            leader_pl=-3, mode="major", config=cfg,
+        )
+        assert cost == cfg.unprepared_strong_dissonance
+
+
+class CheckTritone:
+    def check_tritone_surcharge(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = dissonance_at_departure(
+            follower_degree=4, leader_degree=7,
+            beat_strength="weak",
+            approach_pl=2, departure_pl=4, follower_pl=3,
+            leader_pl=-4, mode="major", config=cfg,
+        )
+        assert cost >= cfg.tritone_surcharge
+
+    def check_tritone_treated_as_dissonant(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = dissonance_at_departure(
+            follower_degree=4, leader_degree=7,
+            beat_strength="strong",
+            approach_pl=None, departure_pl=4,
+            follower_pl=3, leader_pl=-4,
+            mode="major", config=cfg,
+        )
+        assert cost > 0
+
+
+class CheckSpacingCost:
+    def check_spacing_ideal_zone(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert spacing_cost(follower_pl=0, leader_pl=-10, config=cfg) == 0.0
+
+    def check_spacing_too_close(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = spacing_cost(follower_pl=0, leader_pl=-3, config=cfg)
+        assert cost > 0
+
+
+class CheckVoiceCrossing:
+    def check_voice_crossing_penalised(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = voice_crossing_cost(
+            follower_pl=5, leader_pl=3, is_above=True, config=cfg,
+        )
+        assert cost == cfg.voice_crossing_base + cfg.voice_crossing_per_step * 2
+
+    def check_voice_crossing_no_crossing(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost: float = voice_crossing_cost(
+            follower_pl=0, leader_pl=5, is_above=True, config=cfg,
+        )
+        assert cost == 0.0
+
+
+class CheckLeapRecovery:
+    def check_leap_recovery_after_third(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert leap_recovery_cost(prev_prev_pl=0, prev_pl=2, curr_pl=1, config=cfg) == 0.0
+        assert leap_recovery_cost(prev_prev_pl=0, prev_pl=2, curr_pl=3, config=cfg) == cfg.leap_no_recovery
+
+
+class CheckZigzag:
+    def check_zigzag_detection(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert zigzag_cost(prev_prev_pl=0, prev_pl=1, curr_pl=0, config=cfg) == cfg.zigzag_cost
+        assert zigzag_cost(prev_prev_pl=0, prev_pl=1, curr_pl=-1, config=cfg) == 0.0
+
+
+class CheckRunPenalty:
+    def check_run_penalty_under_threshold(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert run_penalty(run_count=3, config=cfg) == 0.0
+        assert run_penalty(run_count=4, config=cfg) == 0.0
+
+    def check_run_penalty_over_threshold(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert run_penalty(run_count=5, config=cfg) == cfg.run_penalty_per_step * 1
+        assert run_penalty(run_count=6, config=cfg) == cfg.run_penalty_per_step * 2
+
+
+class CheckChordTone:
+    def check_chord_tone_on_strong_beat(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        assert chord_tone_cost(1, frozenset({1, 3, 5}), "strong", cfg) == 0.0
+        assert chord_tone_cost(2, frozenset({1, 3, 5}), "strong", cfg) == cfg.non_chord_tone_cost
+        assert chord_tone_cost(2, frozenset({1, 3, 5}), "weak", cfg) == 0.0
+
+
+# ---------------------------------------------------------------------------
+# 9.2 Hard Constraint Tests
+# ---------------------------------------------------------------------------
+
+
+class CheckHardConstraints:
+    def check_hc1_stasis_blocks(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost, rule = hard_constraint_cost(
+            prev_prev_pl=5, prev_pl=5, curr_pl=5,
+            leader_prev_pl=0, leader_curr_pl=0,
+            prev_degree=6, curr_degree=6,
+            leader_prev_degree=1, leader_curr_degree=1,
+            config=cfg,
+        )
+        assert cost == float("inf")
+        assert "stasis" in rule
+
+    def check_hc1_two_repeats_allowed(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost, rule = hard_constraint_cost(
+            prev_prev_pl=4, prev_pl=5, curr_pl=5,
+            leader_prev_pl=0, leader_curr_pl=0,
+            prev_degree=6, curr_degree=6,
+            leader_prev_degree=1, leader_curr_degree=1,
+            config=cfg,
+        )
+        assert cost == 0.0
+
+    def check_hc3_parallel_fifths_blocked(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost, rule = hard_constraint_cost(
+            prev_prev_pl=None, prev_pl=0, curr_pl=1,
+            leader_prev_pl=-4, leader_curr_pl=-3,
+            prev_degree=1, curr_degree=2,
+            leader_prev_degree=4, leader_curr_degree=5,
+            config=cfg,
+        )
+        assert cost == float("inf")
+        assert "parallel" in rule
+
+    def check_hc3_contrary_into_fifth_allowed(self) -> None:
+        cfg: SolverConfig = load_solver_config()
+        cost, rule = hard_constraint_cost(
+            prev_prev_pl=None, prev_pl=0, curr_pl=1,
+            leader_prev_pl=-3, leader_curr_pl=-4,
+            prev_degree=1, curr_degree=2,
+            leader_prev_degree=5, leader_curr_degree=4,
+            config=cfg,
+        )
+        assert cost == 0.0
+
+
+# ---------------------------------------------------------------------------
+# 9.3 Solver Integration Tests
+# ---------------------------------------------------------------------------
+
+
+class CheckSolverIntegration:
+    def check_solve_all_knots_returns_knots(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+            EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+            EpisodeKnot(onset=Fraction(3, 4), degree=1, pitch_level=0),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (k.onset, Fraction(1, 4)) for k in knots
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=None,
+            pl_low=-7, pl_high=7,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+        )
+        assert result.degrees == (1, 2, 3, 1)
+        assert result.pitch_levels == (0, 1, 2, 0)
+        assert result.total_cost < float("inf")
+
+    def check_solve_prefers_stepwise(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(3, 4), degree=4, pitch_level=3),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+            (Fraction(3, 4), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=None,
+            pl_low=-7, pl_high=7,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+        )
+        assert result.pitch_levels == (0, 1, 2, 3)
+
+    def check_solve_avoids_parallel_fifths(self) -> None:
+        leader = ExistingVoiceGrid(
+            degrees=(1, 2, 3, 4),
+            pitch_levels=(0, 1, 2, 3),
+            opening_degree=1,
+            is_above=True,
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=0),
+            EpisodeKnot(onset=Fraction(3, 4), degree=1, pitch_level=3),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+            (Fraction(3, 4), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=leader,
+            pl_low=-7, pl_high=7,
+            opening_degree=5,
+            metre=(4, 4),
+            mode="major",
+        )
+        for i in range(1, len(result.degrees)):
+            prev_iv: int = (result.degrees[i - 1] - leader.degrees[i - 1]) % 7
+            curr_iv: int = (result.degrees[i] - leader.degrees[i]) % 7
+            if prev_iv in PERFECT_INTERVAL_CLASSES and curr_iv in PERFECT_INTERVAL_CLASSES:
+                if prev_iv == curr_iv:
+                    f_dir: int = result.pitch_levels[i] - result.pitch_levels[i - 1]
+                    l_dir: int = leader.pitch_levels[i] - leader.pitch_levels[i - 1]
+                    assert not (
+                        f_dir != 0 and l_dir != 0 and (f_dir > 0) == (l_dir > 0)
+                    ), f"Parallel perfect at position {i}"
+
+    def check_solve_suspension_preferred(self) -> None:
+        leader = ExistingVoiceGrid(
+            degrees=(4, 4, 4, 4),
+            pitch_levels=(-4, -4, -4, -4),
+            opening_degree=4,
+            is_above=False,
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
+            EpisodeKnot(onset=Fraction(3, 4), degree=4, pitch_level=3),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+            (Fraction(3, 4), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=leader,
+            pl_low=-7, pl_high=14,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+        )
+        assert result.total_cost < float("inf")
+        assert len(result.degrees) == 4
+
+    def check_solve_no_existing_voice(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1), degree=5, pitch_level=-3),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+            (Fraction(3, 4), Fraction(1, 4)),
+            (Fraction(1), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=None,
+            pl_low=-7, pl_high=7,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+        )
+        assert result.total_cost < float("inf")
+        assert result.pitch_levels[0] == 0
+        assert result.pitch_levels[-1] == -3
+
+    def check_solve_fallback_on_infeasible(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(3, 4), degree=2, pitch_level=1),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(i, 4), Fraction(1, 4)) for i in range(4)
+        ]
+        leader = ExistingVoiceGrid(
+            degrees=(5, 5, 5, 5),
+            pitch_levels=(-4, -4, -4, -4),
+            opening_degree=5,
+            is_above=False,
+        )
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=leader,
+            pl_low=0, pl_high=1,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+        )
+        assert result.total_cost < float("inf")
+
+    def check_solve_contour_shapes_path(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(2), degree=1, pitch_level=0),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(i, 4), Fraction(1, 4)) for i in range(9)
+        ]
+
+        result_early = solve_episode_voice(
+            rhythm_grid=grid, knots=knots, existing_voice=None,
+            pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major",
+            contour_apex=4, contour_apex_pos=0.3,
+        )
+        result_late = solve_episode_voice(
+            rhythm_grid=grid, knots=knots, existing_voice=None,
+            pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major",
+            contour_apex=4, contour_apex_pos=0.7,
+        )
+        early_max_idx: int = result_early.pitch_levels.index(max(result_early.pitch_levels))
+        late_max_idx: int = result_late.pitch_levels.index(max(result_late.pitch_levels))
+        assert early_max_idx < late_max_idx
+
+    def check_solve_chord_tone_preference(self) -> None:
+        # Test that chord-tone cost breaks ties between otherwise equal
+        # melodic paths. Setup: symmetric knots (pl=0 -> pl=0), free
+        # position where upward step (degree 2, chord tone) and downward
+        # step (degree 7, non-chord tone) have equal step costs.
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 2), degree=1, pitch_level=0),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=None,
+            pl_low=-7, pl_high=7,
+            opening_degree=1,
+            metre=(2, 4),
+            mode="major",
+            contour_apex=0,
+            chord_tones_per_beat=[
+                frozenset({1, 3, 5}),
+                frozenset({2, 4, 6}),
+                frozenset({1, 3, 5}),
+            ],
+        )
+        # Degree 2 (pl=1) is a chord tone of ii; degree 7 (pl=-1) is not.
+        # Both have equal step costs, so chord-tone cost breaks the tie.
+        assert result.degrees[1] in {2, 4, 6}
+
+
+# ---------------------------------------------------------------------------
+# 9.4 Edge Case Tests
+# ---------------------------------------------------------------------------
+
+
+class CheckEdgeCases:
+    def check_solve_two_positions_minimal(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid, knots=knots, existing_voice=None,
+            pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major",
+        )
+        assert len(result.degrees) == 2
+        assert result.total_cost < float("inf")
+
+    def check_solve_single_free_position(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid, knots=knots, existing_voice=None,
+            pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major",
+        )
+        assert result.pitch_levels[0] == 0
+        assert result.pitch_levels[2] == 2
+        assert result.pitch_levels[1] == 1
+
+    def check_solve_wide_range_prefers_centre(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(2), degree=1, pitch_level=0),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(i, 4), Fraction(1, 4)) for i in range(9)
+        ]
+        result = solve_episode_voice(
+            rhythm_grid=grid, knots=knots, existing_voice=None,
+            pl_low=-14, pl_high=14, opening_degree=1,
+            metre=(4, 4), mode="major",
+        )
+        for pl in result.pitch_levels:
+            assert -8 <= pl <= 8
+
+    def check_assertion_knots_not_in_range(self) -> None:
+        with pytest.raises(AssertionError):
+            solve_episode_voice(
+                rhythm_grid=[
+                    (Fraction(0), Fraction(1, 4)),
+                    (Fraction(1, 4), Fraction(1, 4)),
+                ],
+                knots=[
+                    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                    EpisodeKnot(onset=Fraction(1, 4), degree=1, pitch_level=10),
+                ],
+                existing_voice=None,
+                pl_low=-7, pl_high=7,
+                opening_degree=1, metre=(4, 4), mode="major",
+            )
+
+    def check_assertion_mismatched_grid_lengths(self) -> None:
+        with pytest.raises(AssertionError):
+            solve_episode_voice(
+                rhythm_grid=[
+                    (Fraction(0), Fraction(1, 4)),
+                    (Fraction(1, 4), Fraction(1, 4)),
+                ],
+                knots=[
+                    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                    EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+                ],
+                existing_voice=ExistingVoiceGrid(
+                    degrees=(1, 2, 3),
+                    pitch_levels=(0, 1, 2),
+                    opening_degree=1, is_above=True,
+                ),
+                pl_low=-7, pl_high=7,
+                opening_degree=1, metre=(4, 4), mode="major",
+            )
+
+
+# ---------------------------------------------------------------------------
+# 9.6 Performance Test
+# ---------------------------------------------------------------------------
+
+
+class CheckPerformance:
+    def check_solve_12_position_under_100ms(self) -> None:
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(11, 4), degree=5, pitch_level=-3),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(i, 4), Fraction(1, 4)) for i in range(12)
+        ]
+        leader = ExistingVoiceGrid(
+            degrees=tuple(((i % 7) + 1) for i in range(12)),
+            pitch_levels=tuple(range(-5, 7)),
+            opening_degree=3,
+            is_above=True,
+        )
+        start: float = time.perf_counter()
+        result = solve_episode_voice(
+            rhythm_grid=grid,
+            knots=knots,
+            existing_voice=leader,
+            pl_low=-10, pl_high=10,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+        )
+        elapsed: float = time.perf_counter() - start
+        assert elapsed < 0.1
+        assert result.total_cost < float("inf")

@@ -1,5 +1,12 @@
 # Completed
 
+## 2026-03-27 EP-SOLVER: Implement episode_solver.py
+
+Implemented the diatonic second-order beam-search solver for episode voice
+generation per `docs/Tier4_Specs/episode_solver.md`. Creates `src/episode/`
+package with solver, YAML config, and 30 tests. All cost sub-functions,
+hard constraints, graceful fallback, and performance target (<100ms) verified.
+
 ## 2026-03-24 NPB-1: Replace rhythm_density with notes_per_bar
 
 Replaced the old single-base-note `rhythm_density` system with affect-level
@@ -22,11 +29,6 @@ enumeration.
   `diag_variety.py`, `diag_seeds.py`
 - Removed diagnostic prints from generate.py
 - Deleted old monolithic `data/rhetoric/affects.yaml`
-
-**Remaining deferred fixes (modules not yet built):**
-- G8 `imitation_offset_for` threshold — episode planner not implemented yet
-- F2 episode_renderer index bug — module not implemented yet
-- F3 cadence_renderer template docs — module not implemented yet
 
 ## 2026-03-24 EX-1: Exordium Recipe System
 

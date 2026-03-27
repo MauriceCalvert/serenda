@@ -1,0 +1,49 @@
+step_costs: [15.0, 0.0, 1.5, 5.0, 8.0, 12.0, 20.0, 25.0]
+step_beyond_octave_base: 25.0
+step_beyond_octave_per: 5.0
+
+contrary_bonus: -4.0
+oblique_bonus: 0.0
+similar_penalty: 2.5
+direct_perfect_cost: 60.0
+
+leap_no_recovery: 20.0
+zigzag_cost: 1.0
+pitch_return_cost: 4.0
+run_penalty_per_step: 5.0
+run_penalty_threshold: 4
+
+passing_tone_cost: 1.0
+half_resolved_cost: 15.0
+unresolved_dissonance_cost: 50.0
+suspension_reward: -18.0
+accented_passing_cost: 6.0
+unprepared_strong_dissonance: 120.0
+moderate_beat_multiplier: 3.0
+tritone_surcharge: 80.0
+
+spacing_critical: 4
+spacing_tight: 6
+ideal_spacing_low: 7
+ideal_spacing_high: 14
+spacing_wide: 16
+cost_spacing_critical: 25.0
+cost_spacing_tight: 10.0
+cost_spacing_wide: 3.0
+cost_spacing_extreme: 6.0
+
+perfect_on_strong_cost: 1.5
+non_chord_tone_cost: 5.0
+
+voice_crossing_base: 15.0
+voice_crossing_per_step: 3.0
+
+cadence_bonus: -2.5
+cadence_onset: 0.65
+
+contour_cost_per_step: 1.5
+
+beam_width: 500
+max_run: 6
+max_stasis: 2
+max_spacing: 21
