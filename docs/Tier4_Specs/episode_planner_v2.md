@@ -1,0 +1,514 @@
+# Spec: episode_planner.py (rewrite)
+
+**Responsibility:** Plan episodes filling every gap between entries and
+cadences. Extracts paired skeletons from the Kopfmotiv+CS, determines
+sequential transposition, fragmentation schedule, rhythm transforms,
+and voice assignment.
+
+**Supersedes:** previous `episode_planner.md` (cell-based fragment
+extraction, imitation offset). The old spec's gap-finding and key-
+distance logic is retained; the fragment model is replaced entirely.
+
+**File:** `src/episode/episode_planner.py`
+
+**Depends on:** `common.domain`, `subject_generator.harmony`,
+`subject_generator.metre`, `episode.rhythm_transform`.
+
+---
+
+## 1. Revised EpisodeSpec
+
+The `EpisodeSpec` in `common/domain.py` is replaced:
+
+```python
+@dataclass(frozen=True)
+class EpisodeSpec:
+    start_bar:              int
+    bars:                   int
+    from_key:               str
+    to_key:                 str
+    lead_voice:             int
+    skeleton:               PairedSkeleton
+    transposition_interval: int                 # signed diatonic steps per repetition
+    repetition_count:       int
+    fragmentation_schedule: tuple[int, ...]     # per repetition: how many skeleton notes to use
+    transform_schedule:     tuple[str, ...]     # per repetition: transform name from rhythm_transforms.yaml
+    register:               dict[int, tuple[int, int]]
+    octaves:                dict[int, list[int]]
+```
+
+Fields removed: `fragment_degrees`, `fragment_durations`,
+`imitation_offset`, `transposition_per_bar`.
+
+Fields added: `skeleton`, `transposition_interval`,
+`repetition_count`, `fragmentation_schedule`, `transform_schedule`.
+
+### PairedSkeleton
+
+New frozen dataclass in `common/domain.py`:
+
+```python
+@dataclass(frozen=True)
+class PairedSkeleton:
+    """Two-voice structural skeleton for episode sequencing."""
+    upper_degrees: tuple[int, ...]
+    upper_durations: tuple[Fraction, ...]
+    upper_pitch_levels: tuple[int, ...]
+    lower_degrees: tuple[int, ...]
+    lower_durations: tuple[Fraction, ...]
+    lower_pitch_levels: tuple[int, ...]
+    total_duration: Fraction               # time span of one full statement
+    source: str                            # "kopfmotiv" | "kadenz" | "fortspinnung" | "inverted_kopfmotiv"
+    lower_onset_offset: Fraction           # temporal displacement of lower voice from upper
+```
+
+`lower_onset_offset` is computed at extraction time by
+`_best_rhythmic_offset`: tests every metric subdivision (half-beat,
+beat, ...) up to half the skeleton duration and picks the offset that
+minimises shared onsets between the upper and offset-lower attack
+patterns.  This ensures the two voices have maximal rhythmic
+independence — the standard baroque imitation stagger.
+
+---
+
+## 2. Skeleton Extraction
+
+### 2.1 extract_paired_skeleton
+
+```python
+def extract_paired_skeleton(
+    pair: GeneratedSubjectPair,
+    source: str,
+) -> PairedSkeleton:
+    """Extract a paired skeleton from the subject+CS at a zone boundary.
+
+    source: "kopfmotiv" | "kadenz" | "fortspinnung" | "inverted_kopfmotiv"
+
+    For "kopfmotiv": uses degrees[0:zones.kopfmotiv_end] and the
+    concurrent CS degrees covering the same time span.
+
+    For "kadenz": uses degrees[zones.fortspinnung_end:zones.kadenz_end]
+    and concurrent CS.
+
+    For "fortspinnung": uses degrees[zones.kopfmotiv_end:zones.fortspinnung_end]
+    and concurrent CS.
+
+    For "inverted_kopfmotiv": extracts the kopfmotiv skeleton, then
+    negates all pitch levels in both voices (melodic inversion).
+
+    The concurrent CS is the CS notes whose onset falls within the
+    subject zone's time span.
+    """
+```
+
+Algorithm:
+
+1. Determine note index range from `pair.zones` and `source`.
+2. Extract subject degrees, durations, and pitch_levels for that range.
+3. Compute the time span: `sum(subject_durations[start:end])`.
+4. Extract CS degrees and durations covering that time span using
+   `metre.build_onset_list` and `metre.degree_sounding_at`.
+5. Compute CS pitch_levels from CS degrees via `harmony.compute_pitch_levels`.
+6. For "inverted_kopfmotiv": negate all pitch levels in both voices.
+7. Return PairedSkeleton.
+
+Asserts:
+- `len(upper_degrees) >= 2`
+- `len(lower_degrees) >= 2`
+- `total_duration > 0`
+
+### 2.2 extract_all_skeletons
+
+```python
+def extract_all_skeletons(
+    pair: GeneratedSubjectPair,
+) -> dict[str, PairedSkeleton]:
+    """Extract all available skeletons from the pair.
+
+    Returns a dict keyed by source name. Always includes "kopfmotiv".
+    Includes "kadenz", "fortspinnung", "inverted_kopfmotiv" when the
+    zone boundaries produce viable skeletons (>= 2 notes each voice).
+    """
+```
+
+---
+
+## 3. Sequence Planning
+
+### 3.1 plan_episodes
+
+```python
+def plan_episodes(
+    entries: list[EntrySpec],
+    cadences: list[CadenceSpec],
+    key_journey: list[tuple[int, str]],
+    pair: GeneratedSubjectPair,
+    voice_count: int,
+    total_bars: int,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    scope: str,
+) -> list[EpisodeSpec]:
+```
+
+Gap-finding logic is **unchanged** from the old spec: find contiguous
+bar ranges not covered by any EntrySpec or CadenceSpec.
+
+For each gap:
+
+1. **Determine keys**: `from_key` from key_journey at gap start,
+   `to_key` at gap end (same logic as old spec).
+
+2. **Select skeleton**: first episode uses "kopfmotiv". Subsequent
+   episodes cycle through available skeletons: "kopfmotiv",
+   "kadenz", "inverted_kopfmotiv", "fortspinnung". This provides
+   cross-episode variety. If a skeleton is not available (too few
+   notes), skip it.
+
+3. **Compute transposition interval**: `transposition_for(from_key, to_key, bars)` — same algorithm as old spec (§3.4 below).
+
+4. **Compute repetition count**:
+   ```python
+   base_dur = skeleton.total_duration
+   n_reps = max(1, round(bars * bar_length / base_dur))
+   ```
+   Adjust if augmentation is planned (augmented repetitions consume
+   `2 * base_dur`).
+
+5. **Compute fragmentation schedule**: a tuple of `n_reps` integers,
+   each the number of upper skeleton notes to use for that
+   repetition.
+
+   Rules:
+   - First repetition: full skeleton (`len(skeleton.upper_degrees)`).
+   - Middle repetitions: full skeleton.
+   - Last 1-2 repetitions (if n_reps >= 3): fragment to first
+     `max(2, len // 2)` notes. Creates acceleration toward cadence.
+   - If n_reps >= 4 and scope is "extended": penultimate repetition
+     may use full skeleton (for augmentation — broader rhythm needs
+     more notes to fill time).
+
+6. **Compute transform schedule**: a tuple of `n_reps` transform
+   names, selected by `rhythm_transform.select_transform` per
+   repetition.
+
+7. **Lead voice**: alternates starting at voice 1 (same logic as old
+   spec).
+
+8. **Register and octaves**: same logic as old spec — derive from
+   `arc_planner.register_target` and `entry_planner.assign_octaves`.
+   Octaves are assigned for the full skeleton; the renderer uses
+   `fragmentation_schedule[r]` to slice them per repetition.
+
+9. **Assemble EpisodeSpec**.
+
+Zero-bar gaps produce no episode. One-bar gaps produce
+`repetition_count=1`, `fragmentation_schedule=(len_km,)`,
+`transform_schedule=("original",)`.
+
+### 3.2 select_skeleton
+
+```python
+def _select_skeleton(
+    skeletons: dict[str, PairedSkeleton],
+    episode_index: int,
+) -> PairedSkeleton:
+```
+
+Cycles through skeleton sources in priority order. Returns the
+skeleton for the given episode index. Falls back to "kopfmotiv"
+if the preferred source is not available.
+
+### 3.3 compute_fragmentation_schedule
+
+```python
+def _compute_fragmentation_schedule(
+    skeleton: PairedSkeleton,
+    repetition_count: int,
+    scope: str,
+) -> tuple[int, ...]:
+```
+
+Returns one integer per repetition: the number of upper skeleton
+notes to use. Implements the rules from §3.1 step 5.
+
+### 3.4 transposition_for
+
+```python
+def transposition_for(
+    from_key: str,
+    to_key: str,
+    bars: int,
+) -> int:
+```
+
+**Unchanged from old spec:**
+
+1. `d = key_distance(from_key, to_key)`.
+2. `raw = round(d / bars)`.
+3. If `raw == 0`: return `+1` if `d >= 0` else `-1`.
+4. If `abs(raw) in {4, 5}`: return `-4` (circle of fifths).
+5. Otherwise return `raw`.
+
+### 3.5 key_distance
+
+```python
+def _key_distance(from_key: str, to_key: str) -> int:
+```
+
+Signed diatonic distance between two keys. Positive = ascending on
+the circle of fifths. Uses the root pitch classes from
+`harmony.parse_key`.
+
+---
+
+## 4. Duration Accounting
+
+The episode planner must verify that the planned repetitions fill the
+available bars. After computing `repetition_count`, `fragmentation_schedule`,
+and `transform_schedule`:
+
+```python
+total_planned = Fraction(0)
+for r in range(repetition_count):
+    n_notes = fragmentation_schedule[r]
+    used_durs = skeleton.upper_durations[:n_notes]
+    if transform_schedule[r] starts with "augment":
+        total_planned += sum(used_durs) * 2
+    else:
+        total_planned += sum(used_durs)
+available = bars * bar_length
+shortfall = available - total_planned
+```
+
+If `shortfall > 0`: the last repetition's free Viterbi tail covers it
+(no additional planning needed — the renderer extends the rhythm grid).
+
+If `shortfall < 0`: reduce `repetition_count` by 1 and recompute. This
+handles cases where augmentation makes the plan too long.
+
+Assert: `total_planned <= available` after adjustment.
+
+---
+
+## 5. Tests
+
+### 5.1 Skeleton Extraction
+
+#### `test_extract_kopfmotiv_skeleton`
+
+```python
+pair = make_test_pair()  # helper that builds a GeneratedSubjectPair
+skeleton = extract_paired_skeleton(pair=pair, source="kopfmotiv")
+km_end = pair.zones.kopfmotiv_end
+assert len(skeleton.upper_degrees) == km_end
+assert len(skeleton.upper_durations) == km_end
+assert len(skeleton.lower_degrees) >= 2
+assert skeleton.total_duration > Fraction(0)
+assert skeleton.source == "kopfmotiv"
+```
+
+#### `test_extract_inverted_kopfmotiv`
+
+```python
+skeleton_orig = extract_paired_skeleton(pair=pair, source="kopfmotiv")
+skeleton_inv = extract_paired_skeleton(pair=pair, source="inverted_kopfmotiv")
+# Pitch levels are negated.
+for orig_pl, inv_pl in zip(skeleton_orig.upper_pitch_levels, skeleton_inv.upper_pitch_levels):
+    assert inv_pl == -orig_pl
+```
+
+#### `test_extract_all_includes_kopfmotiv`
+
+```python
+skeletons = extract_all_skeletons(pair=pair)
+assert "kopfmotiv" in skeletons
+```
+
+#### `test_extract_kadenz_viable`
+
+```python
+# Only included if kadenz zone has >= 2 notes in both voices.
+skeletons = extract_all_skeletons(pair=pair)
+if "kadenz" in skeletons:
+    assert len(skeletons["kadenz"].upper_degrees) >= 2
+    assert len(skeletons["kadenz"].lower_degrees) >= 2
+```
+
+#### `test_extract_skeleton_cs_concurrent`
+
+```python
+# CS degrees must cover the same time span as the subject zone.
+skeleton = extract_paired_skeleton(pair=pair, source="kopfmotiv")
+km_dur = sum(pair.subject_durations[:pair.zones.kopfmotiv_end])
+cs_dur = sum(skeleton.lower_durations)
+assert cs_dur == km_dur
+```
+
+### 5.2 Planning
+
+#### `test_plan_episodes_fills_gap`
+
+Given entries covering bars 1-6 and 11-22, cadences at 22:
+`plan_episodes` returns an episode with `start_bar == 7` and
+`bars == 4`.
+
+```python
+episodes = plan_episodes(
+    entries=entries, cadences=cadences,
+    key_journey=journey, pair=pair,
+    voice_count=2, total_bars=22,
+    arc=arc, scoring=scoring, scope="medium",
+)
+assert len(episodes) >= 1
+ep = episodes[0]
+assert ep.start_bar == 7
+assert ep.bars == 4
+```
+
+#### `test_plan_episodes_no_gap_no_episode`
+
+```python
+# Adjacent sections, no gap.
+episodes = plan_episodes(...)
+assert len(episodes) == 0
+```
+
+#### `test_plan_episodes_one_bar_gap`
+
+```python
+episodes = plan_episodes(...)  # 1-bar gap
+assert episodes[0].bars == 1
+assert episodes[0].repetition_count == 1
+assert episodes[0].fragmentation_schedule == (len(skeleton.upper_degrees),)
+assert episodes[0].transform_schedule == ("original",)
+```
+
+#### `test_plan_episodes_alternates_skeletons`
+
+```python
+# Two episodes: first should use "kopfmotiv", second a different source.
+episodes = plan_episodes(...)  # two gaps
+assert episodes[0].skeleton.source == "kopfmotiv"
+if len(episodes) > 1:
+    assert episodes[1].skeleton.source != "kopfmotiv" or (
+        # fallback to kopfmotiv is OK if no other skeletons available
+        len(extract_all_skeletons(pair)) == 1
+    )
+```
+
+#### `test_fragmentation_schedule_last_rep_shorter`
+
+```python
+schedule = _compute_fragmentation_schedule(
+    skeleton=skeleton, repetition_count=3, scope="medium",
+)
+assert len(schedule) == 3
+assert schedule[0] == len(skeleton.upper_degrees)
+assert schedule[2] < schedule[0]  # last rep fragmented
+assert schedule[2] >= 2           # at least 2 notes
+```
+
+#### `test_fragmentation_schedule_single_rep_full`
+
+```python
+schedule = _compute_fragmentation_schedule(
+    skeleton=skeleton, repetition_count=1, scope="medium",
+)
+assert schedule == (len(skeleton.upper_degrees),)
+```
+
+#### `test_transform_schedule_first_is_original`
+
+```python
+episodes = plan_episodes(...)
+assert episodes[0].transform_schedule[0] == "original"
+```
+
+#### `test_transform_schedule_no_consecutive_repeats`
+
+```python
+episodes = plan_episodes(...)
+for ep in episodes:
+    for i in range(1, len(ep.transform_schedule)):
+        assert ep.transform_schedule[i] != ep.transform_schedule[i - 1]
+```
+
+#### `test_duration_accounting_fits`
+
+```python
+# Verify planned repetitions fit in available bars.
+episodes = plan_episodes(...)
+for ep in episodes:
+    bl = bar_length(pair.metre)
+    available = ep.bars * bl
+    total = Fraction(0)
+    for r in range(ep.repetition_count):
+        n = ep.fragmentation_schedule[r]
+        used = ep.skeleton.upper_durations[:n]
+        if ep.transform_schedule[r].startswith("augment"):
+            total += sum(used) * 2
+        else:
+            total += sum(used)
+    assert total <= available
+```
+
+#### `test_transposition_for_descending_step`
+
+```python
+assert transposition_for("C", "Am", 3) == -1
+```
+
+#### `test_transposition_for_circle_of_fifths`
+
+```python
+# Large key distance: should return -4.
+result = transposition_for("C", "F", 1)
+# d = -1 (F is one step below C on circle of fifths).
+# raw = round(-1 / 1) = -1. abs(-1) not in {4, 5}. Return -1.
+assert result == -1
+# For d=4: from C to E (4 sharps).
+result2 = transposition_for("C", "E", 1)
+# raw = round(4/1) = 4. abs(4) in {4, 5}. Return -4.
+assert result2 == -4
+```
+
+#### `test_plan_episodes_lead_voice_alternates`
+
+```python
+episodes = plan_episodes(...)  # at least 2 episodes
+if len(episodes) >= 2:
+    assert episodes[0].lead_voice != episodes[1].lead_voice
+```
+
+---
+
+## 6. Interaction with Other Modules
+
+### Episode Renderer
+
+The renderer receives an `EpisodeSpec` and iterates over repetitions.
+For repetition `r`:
+1. Slices the skeleton to `fragmentation_schedule[r]` notes.
+2. Transposes by `transposition_interval * r`.
+3. Applies `rhythm_transform.apply_transform` using
+   `transform_schedule[r]`.
+4. Passes the resulting grid + knots to `episode_solver.solve_episode_voice`.
+
+### FormalPlan
+
+`FormalPlan.episodes` changes type from `list[EpisodeSpec]` (old) to
+`list[EpisodeSpec]` (new dataclass). All consumers of EpisodeSpec
+must be updated: `renderer.py`, `note_writer.py`, `tracer.py`,
+`planner.py`.
+
+### Deleted
+
+- `fragment_from()`: replaced by `extract_paired_skeleton`.
+- `select_imitation_offset()`: episodes no longer use imitation offset.
+  Both voices get their own skeleton; the temporal relationship is
+  The temporal relationship IS stored on the paired skeleton as
+  `lower_onset_offset`, computed from the voices' rhythmic structure
+  at extraction time.
+- `imitation_offset_for()`: replaced by `_best_rhythmic_offset`.
+- `CellStretchMap` parameter: deleted.

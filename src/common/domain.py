@@ -116,20 +116,34 @@ class EntrySpec:
 
 
 @dataclass(frozen=True)
+class PairedSkeleton:
+    """Two-voice structural skeleton for episode sequencing."""
+    upper_degrees:       tuple[int, ...]
+    upper_durations:     tuple[Fraction, ...]
+    upper_pitch_levels:  tuple[int, ...]
+    lower_degrees:       tuple[int, ...]
+    lower_durations:     tuple[Fraction, ...]
+    lower_pitch_levels:  tuple[int, ...]
+    total_duration:      Fraction               # time span of one full statement
+    source:              str                    # "kopfmotiv" | "kadenz" | "fortspinnung" | "inverted_kopfmotiv"
+    lower_onset_offset:  Fraction               # temporal displacement of lower voice from upper;
+                                                # chosen at extraction for maximal rhythmic independence
+
+
+@dataclass(frozen=True)
 class EpisodeSpec:
-    start_bar:             int
-    bars:                  int
-    from_key:              str
-    to_key:                str
-    fragment_degrees:      list[int]                    # 1-based diatonic degrees
-    fragment_durations:    list[Fraction]
-    transposition_per_bar: int                          # signed diatonic steps per bar
-    imitation_offset:      Fraction                     # in beats
-    lead_voice:            int
-    register:              dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
-                                                        # register zone targets at start_bar; retained for zone
-                                                        # documentation; not used for pitch computation under L025
-    octaves:               dict[int, list[int]]         # voice_index -> [base octave per degree in fragment_degrees]
+    start_bar:              int
+    bars:                   int
+    from_key:               str
+    to_key:                 str
+    lead_voice:             int
+    skeleton:               PairedSkeleton
+    transposition_interval: int                          # signed diatonic steps per repetition
+    repetition_count:       int
+    fragmentation_schedule: tuple[int, ...]              # per repetition: skeleton notes to use
+    transform_schedule:     tuple[str, ...]              # per repetition: transform name
+    register:               dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
+    octaves:                dict[int, list[int]]         # voice_index -> [octave per degree]
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,866 @@
+"""Plan episodes filling every gap between entries and cadences.
+
+Extracts paired skeletons from the Kopfmotiv+CS, determines sequential
+transposition, fragmentation schedule, rhythm transforms, and voice
+assignment.  See docs/Tier4_Specs/episode_planner_v2.md.
+"""
+from __future__ import annotations
+
+import logging
+from fractions import Fraction
+
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    EntrySpec,
+    EpisodeSpec,
+    GeneratedSubjectPair,
+    PairedSkeleton,
+    Scoring,
+)
+from subject_generator.constants import MAJOR_SEMITONES, MINOR_SEMITONES
+from subject_generator.harmony import compute_pitch_levels, parse_key
+from subject_generator.metre import bar_length as compute_bar_length, build_onset_list
+from episode.rhythm_transform import load_transforms, select_transform
+
+logger: logging.Logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Circle-of-fifths mapping  (pitch class -> signed fifths position)
+# ---------------------------------------------------------------------------
+
+_FIFTHS_POS: dict[int, int] = {
+    0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6,
+    5: -1, 10: -2, 3: -3, 8: -4, 1: -5,
+}
+
+
+# ---------------------------------------------------------------------------
+# Skeleton source cycle for cross-episode variety
+# ---------------------------------------------------------------------------
+
+_SKELETON_CYCLE: tuple[str, ...] = (
+    "kopfmotiv", "kadenz", "inverted_kopfmotiv", "fortspinnung",
+)
+
+_VALID_SKELETON_SOURCES: frozenset[str] = frozenset({
+    "kopfmotiv", "kadenz", "fortspinnung", "inverted_kopfmotiv",
+})
+
+# Minimum register width in semitones (arc_planner spec)
+_MIN_REGISTER_WIDTH: int = 7
+
+
+# ---------------------------------------------------------------------------
+# Key distance
+# ---------------------------------------------------------------------------
+
+
+def _key_distance(from_key: str, to_key: str) -> int:
+    """Signed distance on the circle of fifths between two keys.
+
+    Positive = ascending (more sharps).  Minor keys are mapped to their
+    relative major's key-signature position.  When from and to share the
+    same key signature but differ in mode, returns -1 (major->minor) or
+    +1 (minor->major) by convention.
+    """
+    from_pc, from_mode = parse_key(key=from_key)
+    to_pc, to_mode = parse_key(key=to_key)
+
+    from_pos: int = _FIFTHS_POS[from_pc]
+    to_pos: int = _FIFTHS_POS[to_pc]
+
+    # Minor keys: shift to relative-major key-signature position
+    if from_mode == "minor":
+        from_pos -= 3
+    if to_mode == "minor":
+        to_pos -= 3
+
+    d: int = to_pos - from_pos
+
+    # Same key signature, different mode: resolve by convention
+    if d == 0 and from_mode != to_mode:
+        return -1 if to_mode == "minor" else 1
+
+    return d
+
+
+# ---------------------------------------------------------------------------
+# Transposition
+# ---------------------------------------------------------------------------
+
+
+def transposition_for(from_key: str, to_key: str, bars: int) -> int:
+    """Signed diatonic transposition interval per repetition.
+
+    Returns the transposition (in diatonic steps) to apply per sequential
+    repetition so that the episode moves from *from_key* toward *to_key*.
+    """
+    assert bars >= 1, f"bars must be >= 1, got {bars}"
+    d: int = _key_distance(from_key=from_key, to_key=to_key)
+    raw: int = round(d / bars)
+    if raw == 0:
+        return 1 if d >= 0 else -1
+    if abs(raw) in {4, 5}:
+        return -4
+    return raw
+
+
+# ---------------------------------------------------------------------------
+# Skeleton extraction helpers
+# ---------------------------------------------------------------------------
+
+
+def _zone_indices(
+    pair: GeneratedSubjectPair,
+    source: str,
+) -> tuple[int, int]:
+    """Return (start, end) note indices for a subject zone."""
+    zones = pair.zones
+    if source in ("kopfmotiv", "inverted_kopfmotiv"):
+        return 0, zones.kopfmotiv_end
+    if source == "kadenz":
+        return zones.fortspinnung_end, zones.kadenz_end
+    if source == "fortspinnung":
+        return zones.kopfmotiv_end, zones.fortspinnung_end
+    assert False, f"Unknown source: {source!r}"
+
+
+def _extract_zone_cs(
+    pair: GeneratedSubjectPair,
+    zone_start: Fraction,
+    zone_duration: Fraction,
+) -> tuple[tuple[int, ...], tuple[Fraction, ...], tuple[int, ...]]:
+    """Extract concurrent CS material for a subject zone.
+
+    Returns (degrees, durations, pitch_levels) for CS notes overlapping
+    [zone_start, zone_start + zone_duration).  Notes partially outside
+    the zone are clipped.
+    """
+    cs_onsets: list[Fraction] = build_onset_list(durations=list(pair.cs1_durations))
+    zone_end: Fraction = zone_start + zone_duration
+
+    degrees: list[int] = []
+    durations: list[Fraction] = []
+
+    for i in range(len(pair.cs1_degrees)):
+        note_onset: Fraction = cs_onsets[i]
+        note_end: Fraction = note_onset + pair.cs1_durations[i]
+
+        # Skip notes that end before the zone
+        if note_end <= zone_start:
+            continue
+        # Stop at notes that start at or after zone end
+        if note_onset >= zone_end:
+            break
+
+        clipped_start: Fraction = max(note_onset, zone_start)
+        clipped_end: Fraction = min(note_end, zone_end)
+        dur: Fraction = clipped_end - clipped_start
+
+        if dur > Fraction(0):
+            degrees.append(pair.cs1_degrees[i])
+            durations.append(dur)
+
+    assert len(degrees) >= 1, (
+        f"No CS notes in zone [{zone_start}, {zone_end}); "
+        f"CS onsets: {cs_onsets}"
+    )
+
+    pls: list[int] = compute_pitch_levels(degrees=degrees)
+    return tuple(degrees), tuple(durations), tuple(pls)
+
+
+def _zone_cs_note_count(
+    pair: GeneratedSubjectPair,
+    zone_start: Fraction,
+    zone_duration: Fraction,
+) -> int:
+    """Count CS notes overlapping with a subject zone (for viability check)."""
+    cs_onsets: list[Fraction] = build_onset_list(durations=list(pair.cs1_durations))
+    zone_end: Fraction = zone_start + zone_duration
+    count: int = 0
+    for i in range(len(pair.cs1_degrees)):
+        note_onset: Fraction = cs_onsets[i]
+        note_end: Fraction = note_onset + pair.cs1_durations[i]
+        if note_end <= zone_start:
+            continue
+        if note_onset >= zone_end:
+            break
+        clipped_dur: Fraction = min(note_end, zone_end) - max(note_onset, zone_start)
+        if clipped_dur > Fraction(0):
+            count += 1
+    return count
+
+
+def _zone_viable(
+    pair: GeneratedSubjectPair,
+    source: str,
+) -> bool:
+    """Check whether a zone can produce a viable skeleton (>= 2 notes each voice)."""
+    start, end = _zone_indices(pair=pair, source=source)
+    n_subject: int = end - start
+    if n_subject < 2:
+        return False
+
+    zone_onset: Fraction = sum(pair.subject_durations[:start], Fraction(0))
+    zone_dur: Fraction = sum(pair.subject_durations[start:end], Fraction(0))
+    if zone_dur <= Fraction(0):
+        return False
+
+    n_cs: int = _zone_cs_note_count(
+        pair=pair, zone_start=zone_onset, zone_duration=zone_dur,
+    )
+    return n_cs >= 2
+
+
+# ---------------------------------------------------------------------------
+# Rhythmic offset computation
+# ---------------------------------------------------------------------------
+
+
+def _onset_list(durations: tuple[Fraction, ...]) -> frozenset[Fraction]:
+    """Return the set of onset positions for a duration sequence."""
+    onsets: set[Fraction] = set()
+    pos: Fraction = Fraction(0)
+    for d in durations:
+        onsets.add(pos)
+        pos += d
+    return frozenset(onsets)
+
+
+def _best_rhythmic_offset(
+    upper_durations: tuple[Fraction, ...],
+    lower_durations: tuple[Fraction, ...],
+    metre: tuple[int, int],
+) -> Fraction:
+    """Choose the metrically valid offset that maximises rhythmic independence.
+
+    Tests every metric subdivision (beat, half-beat) up to half the
+    skeleton duration.  Picks the offset with the fewest shared onsets
+    between the upper and offset-lower attack patterns.  Falls back to
+    the beat unit if all offsets tie.
+    """
+    beat: Fraction = Fraction(1, metre[1])
+    half_beat: Fraction = beat / 2
+    half_skel: Fraction = sum(upper_durations, Fraction(0)) / 2
+
+    upper_onsets: frozenset[Fraction] = _onset_list(durations=upper_durations)
+
+    candidates: list[Fraction] = []
+    pos: Fraction = half_beat
+    max_iterations: int = 50
+    iteration: int = 0
+    while pos <= half_skel and iteration < max_iterations:
+        candidates.append(pos)
+        pos += half_beat
+        iteration += 1
+
+    # Always include at least the beat unit
+    if not candidates:
+        candidates.append(beat)
+
+    best_offset: Fraction = candidates[0]
+    best_shared: int = len(upper_onsets)  # worst case: all shared
+
+    for offset in candidates:
+        shifted_lower: frozenset[Fraction] = frozenset(
+            o + offset for o in _onset_list(durations=lower_durations)
+        )
+        shared: int = len(upper_onsets & shifted_lower)
+        if shared < best_shared:
+            best_shared = shared
+            best_offset = offset
+
+    return best_offset
+
+
+# ---------------------------------------------------------------------------
+# Public: skeleton extraction
+# ---------------------------------------------------------------------------
+
+
+def extract_paired_skeleton(
+    pair: GeneratedSubjectPair,
+    source: str,
+) -> PairedSkeleton:
+    """Extract a paired skeleton from the subject+CS at a zone boundary.
+
+    source: "kopfmotiv" | "kadenz" | "fortspinnung" | "inverted_kopfmotiv"
+
+    The concurrent CS is the CS notes whose onset overlaps with the
+    subject zone's time span.
+    """
+    assert source in _VALID_SKELETON_SOURCES, (
+        f"source must be one of {sorted(_VALID_SKELETON_SOURCES)}, got {source!r}"
+    )
+
+    start, end = _zone_indices(pair=pair, source=source)
+
+    # --- upper voice (subject) ---
+    upper_degrees: tuple[int, ...] = tuple(pair.subject_degrees[start:end])
+    upper_durations: tuple[Fraction, ...] = tuple(pair.subject_durations[start:end])
+
+    # Rebase pitch levels so first note = 0
+    raw_pls: list[int] = pair.subject_pitch_levels[start:end]
+    base_pl: int = raw_pls[0]
+    upper_pitch_levels: tuple[int, ...] = tuple(pl - base_pl for pl in raw_pls)
+
+    # Zone onset and duration
+    zone_start: Fraction = sum(pair.subject_durations[:start], Fraction(0))
+    total_duration: Fraction = sum(upper_durations, Fraction(0))
+
+    # --- lower voice (concurrent CS) ---
+    lower_degrees, lower_durations, lower_pitch_levels = _extract_zone_cs(
+        pair=pair, zone_start=zone_start, zone_duration=total_duration,
+    )
+
+    # Invert pitch levels for inverted_kopfmotiv
+    if source == "inverted_kopfmotiv":
+        upper_pitch_levels = tuple(-pl for pl in upper_pitch_levels)
+        lower_pitch_levels = tuple(-pl for pl in lower_pitch_levels)
+
+    assert len(upper_degrees) >= 2, (
+        f"Need >= 2 upper degrees for {source}, got {len(upper_degrees)}"
+    )
+    assert len(lower_degrees) >= 2, (
+        f"Need >= 2 lower degrees for {source}, got {len(lower_degrees)}"
+    )
+    assert total_duration > Fraction(0), (
+        f"total_duration must be > 0 for {source}"
+    )
+
+    lower_onset_offset: Fraction = _best_rhythmic_offset(
+        upper_durations=upper_durations,
+        lower_durations=lower_durations,
+        metre=pair.metre,
+    )
+
+    return PairedSkeleton(
+        upper_degrees=upper_degrees,
+        upper_durations=upper_durations,
+        upper_pitch_levels=upper_pitch_levels,
+        lower_degrees=lower_degrees,
+        lower_durations=lower_durations,
+        lower_pitch_levels=lower_pitch_levels,
+        total_duration=total_duration,
+        source=source,
+        lower_onset_offset=lower_onset_offset,
+    )
+
+
+def extract_all_skeletons(
+    pair: GeneratedSubjectPair,
+) -> dict[str, PairedSkeleton]:
+    """Extract all available skeletons from the pair.
+
+    Returns a dict keyed by source name.  Always includes "kopfmotiv".
+    Includes "kadenz", "fortspinnung", "inverted_kopfmotiv" when the
+    zone boundaries produce viable skeletons (>= 2 notes each voice).
+    """
+    skeletons: dict[str, PairedSkeleton] = {}
+
+    for source in _SKELETON_CYCLE:
+        if _zone_viable(pair=pair, source=source):
+            skeletons[source] = extract_paired_skeleton(pair=pair, source=source)
+
+    assert "kopfmotiv" in skeletons, (
+        "kopfmotiv skeleton must always be viable; check subject zones and CS"
+    )
+    return skeletons
+
+
+# ---------------------------------------------------------------------------
+# Skeleton selection (per episode)
+# ---------------------------------------------------------------------------
+
+
+def _select_skeleton(
+    skeletons: dict[str, PairedSkeleton],
+    episode_index: int,
+) -> PairedSkeleton:
+    """Cycle through skeleton sources in priority order.
+
+    Falls back to "kopfmotiv" if the preferred source is not available.
+    """
+    for offset in range(len(_SKELETON_CYCLE)):
+        source: str = _SKELETON_CYCLE[(episode_index + offset) % len(_SKELETON_CYCLE)]
+        if source in skeletons:
+            return skeletons[source]
+    # Unreachable: kopfmotiv is always present
+    return skeletons["kopfmotiv"]
+
+
+# ---------------------------------------------------------------------------
+# Fragmentation schedule
+# ---------------------------------------------------------------------------
+
+
+def _min_upper_for_lower_two(skeleton: PairedSkeleton) -> int:
+    """Minimum upper note count whose time span covers >= 2 lower notes.
+
+    Without this, aggressive fragmentation can produce a time span
+    shorter than the lower voice's first note, leaving the solver with
+    a single-note lower voice and no melodic motion (knot stasis).
+    """
+    lower_onsets: list[Fraction] = []
+    pos: Fraction = Fraction(0)
+    for d in skeleton.lower_durations:
+        lower_onsets.append(pos)
+        pos += d
+
+    # We need the upper span to reach at least the onset of the 2nd lower note
+    if len(lower_onsets) < 2:
+        return len(skeleton.upper_degrees)
+
+    target: Fraction = lower_onsets[1]
+    cumulative: Fraction = Fraction(0)
+    for i, dur in enumerate(skeleton.upper_durations):
+        cumulative += dur
+        if cumulative > target:
+            return i + 1
+    return len(skeleton.upper_degrees)
+
+
+def _compute_fragmentation_schedule(
+    skeleton: PairedSkeleton,
+    repetition_count: int,
+    scope: str,
+) -> tuple[int, ...]:
+    """Return one integer per repetition: skeleton notes to use.
+
+    - First repetition: full skeleton.
+    - Middle repetitions: full skeleton.
+    - Last 1-2 repetitions (n_reps >= 3): fragmented to max(2, len // 2),
+      but never below the minimum that gives the lower voice >= 2 notes.
+    - n_reps >= 4, scope "extended": penultimate stays full (for augmentation).
+    """
+    full: int = len(skeleton.upper_degrees)
+    min_for_lower: int = _min_upper_for_lower_two(skeleton=skeleton)
+    fragmented: int = max(2, full // 2, min_for_lower)
+
+    if repetition_count <= 0:
+        return ()
+
+    if repetition_count == 1:
+        return (full,)
+
+    if repetition_count == 2:
+        return (full, full)
+
+    # n_reps >= 3
+    schedule: list[int] = [full] * repetition_count
+
+    # Last rep is always fragmented
+    schedule[-1] = fragmented
+
+    # n_reps >= 4: penultimate also fragmented, unless extended scope
+    if repetition_count >= 4 and scope != "extended":
+        schedule[-2] = fragmented
+
+    return tuple(schedule)
+
+
+# ---------------------------------------------------------------------------
+# Duration accounting
+# ---------------------------------------------------------------------------
+
+
+def _statement_span(
+    skeleton: PairedSkeleton,
+    metre: tuple[int, int],
+) -> Fraction:
+    """Skeleton duration rounded up to the next beat.
+
+    Every repetition occupies this metrically regular span so that
+    repetition boundaries fall on beats, not between them.
+    """
+    beat: Fraction = Fraction(1, metre[1])
+    raw: Fraction = skeleton.total_duration
+    remainder: Fraction = raw % beat
+    if remainder == Fraction(0):
+        return raw
+    return raw + (beat - remainder)
+
+
+def _compute_total_planned(
+    skeleton: PairedSkeleton,
+    frag_schedule: tuple[int, ...],
+    transform_schedule: tuple[str, ...],
+    metre: tuple[int, int],
+) -> Fraction:
+    """Total duration consumed by all repetitions (beat-aligned spans)."""
+    span: Fraction = _statement_span(skeleton=skeleton, metre=metre)
+    total: Fraction = Fraction(0)
+    for r in range(len(frag_schedule)):
+        if transform_schedule[r].startswith("augment"):
+            total += span * 2
+        else:
+            total += span
+    return total
+
+
+# ---------------------------------------------------------------------------
+# Gap finding
+# ---------------------------------------------------------------------------
+
+
+def _find_gaps(
+    entries: list[EntrySpec],
+    cadences: list[CadenceSpec],
+    total_bars: int,
+) -> list[tuple[int, int]]:
+    """Find contiguous bar ranges not covered by entries or cadences.
+
+    Returns list of (start_bar, bars) tuples, sorted by start_bar.
+    """
+    covered: set[int] = set()
+
+    for entry in entries:
+        for b in range(entry.bar, entry.bar + entry.entry_bars):
+            covered.add(b)
+
+    for cadence in cadences:
+        # Cadence resolution at bar; approach occupies preceding bars.
+        cad_start: int = max(1, cadence.bar - cadence.bars + 1)
+        for b in range(cad_start, cadence.bar + 1):
+            covered.add(b)
+
+    gaps: list[tuple[int, int]] = []
+    gap_start: int | None = None
+
+    for bar in range(1, total_bars + 1):
+        if bar not in covered:
+            if gap_start is None:
+                gap_start = bar
+        else:
+            if gap_start is not None:
+                gaps.append((gap_start, bar - gap_start))
+                gap_start = None
+
+    if gap_start is not None:
+        gaps.append((gap_start, total_bars - gap_start + 1))
+
+    return gaps
+
+
+# ---------------------------------------------------------------------------
+# Key lookup
+# ---------------------------------------------------------------------------
+
+
+def _key_at_bar(key_journey: list[tuple[int, str]], bar: int) -> str:
+    """Return the key active at *bar* from the key journey."""
+    result: str = key_journey[0][1]
+    for journey_bar, key in key_journey:
+        if journey_bar <= bar:
+            result = key
+        else:
+            break
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Register and octave helpers
+# ---------------------------------------------------------------------------
+
+
+def _compute_register(
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+    voice_count: int,
+    bar: int,
+) -> dict[int, tuple[int, int]]:
+    """Simplified register targets for all voices at *bar*.
+
+    Interpolates between instrument mid-register at bar 1 and apex at
+    climax bar.  Ensures minimum _MIN_REGISTER_WIDTH semitones.
+    """
+    register: dict[int, tuple[int, int]] = {}
+
+    for voice in range(voice_count):
+        inst = scoring.assignments.get(voice)
+        if inst is None:
+            continue
+        lo: int = inst.sounding_low
+        hi: int = inst.sounding_high
+        rng: int = hi - lo
+        centre: int = (lo + hi) // 2
+
+        bar_idx: int = max(0, min(bar - 1, len(arc.tension_curve) - 1))
+        tension: float = arc.tension_curve[bar_idx]
+
+        width: int = max(_MIN_REGISTER_WIDTH, int(rng * (0.3 + 0.4 * tension)))
+        half_w: int = width // 2
+
+        reg_lo: int = max(lo, centre - half_w)
+        reg_hi: int = min(hi, centre + half_w)
+
+        # Enforce minimum width
+        if reg_hi - reg_lo < _MIN_REGISTER_WIDTH:
+            reg_hi = min(hi, reg_lo + _MIN_REGISTER_WIDTH)
+            if reg_hi - reg_lo < _MIN_REGISTER_WIDTH:
+                reg_lo = max(lo, reg_hi - _MIN_REGISTER_WIDTH)
+
+        register[voice] = (reg_lo, reg_hi)
+
+    return register
+
+
+def _assign_octaves(
+    degrees: list[int] | tuple[int, ...],
+    key: str,
+    register: tuple[int, int],
+) -> list[int]:
+    """Assign octaves so notes fall within register (L025-compliant).
+
+    First note: octave nearest register centre.
+    Subsequent: octave nearest previous MIDI, within register.
+    """
+    assert len(degrees) > 0, "degrees must not be empty"
+    reg_lo, reg_hi = register
+    centre: float = (reg_lo + reg_hi) / 2.0
+    root_pc, mode = parse_key(key=key)
+    sem_table: dict[int, int] = (
+        MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
+    )
+
+    octaves: list[int] = []
+    prev_midi: int = 0
+
+    for i, deg in enumerate(degrees):
+        sem_off: int = root_pc + sem_table[deg]
+        if i == 0:
+            # Nearest to register centre, within bounds
+            best_oct: int = -1
+            best_dist: float = float("inf")
+            for o in range(0, 11):
+                midi: int = sem_off + 12 * o
+                if reg_lo <= midi <= reg_hi:
+                    dist: float = abs(midi - centre)
+                    if dist < best_dist or (dist == best_dist and o < best_oct):
+                        best_dist = dist
+                        best_oct = o
+            assert best_oct >= 0, (
+                f"No octave places degree {deg} "
+                f"within register ({reg_lo}, {reg_hi})"
+            )
+            octaves.append(best_oct)
+            prev_midi = sem_off + 12 * best_oct
+        else:
+            # Nearest to previous MIDI, within register
+            best_oct = -1
+            best_dist = float("inf")
+            for o in range(0, 11):
+                midi = sem_off + 12 * o
+                if reg_lo <= midi <= reg_hi:
+                    dist = abs(midi - prev_midi)
+                    if dist < best_dist or (dist == best_dist and o < best_oct):
+                        best_dist = dist
+                        best_oct = o
+            # Extended search if in-register failed
+            if best_oct < 0:
+                for o in range(0, 11):
+                    midi = sem_off + 12 * o
+                    if reg_lo - 12 <= midi <= reg_hi + 12:
+                        dist = abs(midi - prev_midi)
+                        if dist < best_dist or (dist == best_dist and o < best_oct):
+                            best_dist = dist
+                            best_oct = o
+            assert best_oct >= 0, (
+                f"No octave places degree {deg} near MIDI {prev_midi} "
+                f"within extended register ({reg_lo - 12}, {reg_hi + 12})"
+            )
+            octaves.append(best_oct)
+            prev_midi = sem_off + 12 * best_oct
+
+    return octaves
+
+
+def _compute_octaves(
+    skeleton: PairedSkeleton,
+    key: str,
+    register: dict[int, tuple[int, int]],
+    voice_count: int,
+    lead_voice: int,
+) -> dict[int, list[int]]:
+    """Assign octaves for both voices of the skeleton."""
+    octaves: dict[int, list[int]] = {}
+    follower: int = 1 - lead_voice if voice_count == 2 else (lead_voice + 1) % voice_count
+
+    if lead_voice in register:
+        octaves[lead_voice] = _assign_octaves(
+            degrees=list(skeleton.upper_degrees),
+            key=key,
+            register=register[lead_voice],
+        )
+
+    if follower in register:
+        octaves[follower] = _assign_octaves(
+            degrees=list(skeleton.lower_degrees),
+            key=key,
+            register=register[follower],
+        )
+
+    return octaves
+
+
+# ---------------------------------------------------------------------------
+# Public: plan_episodes
+# ---------------------------------------------------------------------------
+
+
+def plan_episodes(
+    entries: list[EntrySpec],
+    cadences: list[CadenceSpec],
+    key_journey: list[tuple[int, str]],
+    pair: GeneratedSubjectPair,
+    voice_count: int,
+    total_bars: int,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    scope: str,
+) -> list[EpisodeSpec]:
+    """Return EpisodeSpecs filling every gap between entries and cadences.
+
+    A gap is a contiguous bar range not covered by any EntrySpec or
+    CadenceSpec.  Zero-bar gaps produce no episode.
+    """
+    assert len(key_journey) >= 1, "key_journey must have at least one entry"
+    assert total_bars >= 1, f"total_bars must be >= 1, got {total_bars}"
+    assert voice_count >= 2, f"voice_count must be >= 2, got {voice_count}"
+
+    gaps: list[tuple[int, int]] = _find_gaps(
+        entries=entries, cadences=cadences, total_bars=total_bars,
+    )
+
+    if not gaps:
+        return []
+
+    skeletons: dict[str, PairedSkeleton] = extract_all_skeletons(pair=pair)
+    bl: Fraction = compute_bar_length(metre=pair.metre)
+    transforms = load_transforms()
+
+    episodes: list[EpisodeSpec] = []
+
+    for gap_idx, (gap_start, gap_bars) in enumerate(gaps):
+        if gap_bars <= 0:
+            continue
+
+        # 1. Determine keys
+        from_key: str = _key_at_bar(key_journey=key_journey, bar=gap_start)
+        to_key: str = _key_at_bar(
+            key_journey=key_journey, bar=gap_start + gap_bars - 1,
+        )
+
+        # 2. Select skeleton
+        skeleton: PairedSkeleton = _select_skeleton(
+            skeletons=skeletons, episode_index=gap_idx,
+        )
+
+        # 3. Transposition interval
+        trans_interval: int = transposition_for(
+            from_key=from_key, to_key=to_key, bars=gap_bars,
+        )
+
+        # 4. Repetition count
+        available: Fraction = gap_bars * bl
+        # floor: guarantees total_planned <= available.  The renderer
+        # extends the last repetition's grid to fill any remainder —
+        # the solver stretches the final statement naturally.
+        n_reps: int = max(1, int(available / skeleton.total_duration))
+
+        # 5. Fragmentation schedule
+        frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
+            skeleton=skeleton, repetition_count=n_reps, scope=scope,
+        )
+
+        # 6. Transform schedule
+        transform_names: list[str] = []
+        prev_name: str | None = None
+        for r in range(n_reps):
+            t = select_transform(
+                repetition_index=r,
+                total_repetitions=n_reps,
+                base_durations=skeleton.upper_durations[:frag_schedule[r]],
+                scope=scope,
+                previous_transform=prev_name,
+                transforms=transforms,
+            )
+            transform_names.append(t.name)
+            prev_name = t.name
+        transform_schedule: tuple[str, ...] = tuple(transform_names)
+
+        # Duration accounting (spec section 4)
+        total_planned: Fraction = _compute_total_planned(
+            skeleton=skeleton,
+            frag_schedule=frag_schedule,
+            transform_schedule=transform_schedule,
+            metre=pair.metre,
+        )
+
+        # Reduce repetitions if plan exceeds available bars
+        max_iterations: int = 10
+        iteration: int = 0
+        while total_planned > available and n_reps > 1 and iteration < max_iterations:
+            n_reps -= 1
+            frag_schedule = _compute_fragmentation_schedule(
+                skeleton=skeleton, repetition_count=n_reps, scope=scope,
+            )
+            transform_names = []
+            prev_name = None
+            for r in range(n_reps):
+                t = select_transform(
+                    repetition_index=r,
+                    total_repetitions=n_reps,
+                    base_durations=skeleton.upper_durations[:frag_schedule[r]],
+                    scope=scope,
+                    previous_transform=prev_name,
+                    transforms=transforms,
+                )
+                transform_names.append(t.name)
+                prev_name = t.name
+            transform_schedule = tuple(transform_names)
+            total_planned = _compute_total_planned(
+                skeleton=skeleton,
+                frag_schedule=frag_schedule,
+                transform_schedule=transform_schedule,
+            )
+            iteration += 1
+
+        assert total_planned <= available, (
+            f"Episode at bar {gap_start}: planned duration {total_planned} "
+            f"> available {available} after {iteration} reduction attempts"
+        )
+
+        # 7. Lead voice alternates starting at voice 1
+        lead_voice: int = 1 if gap_idx % 2 == 0 else 0
+
+        # 8. Register and octaves
+        register: dict[int, tuple[int, int]] = _compute_register(
+            arc=arc, scoring=scoring, total_bars=total_bars,
+            voice_count=voice_count, bar=gap_start,
+        )
+        octaves: dict[int, list[int]] = _compute_octaves(
+            skeleton=skeleton, key=from_key, register=register,
+            voice_count=voice_count, lead_voice=lead_voice,
+        )
+
+        episodes.append(EpisodeSpec(
+            start_bar=gap_start,
+            bars=gap_bars,
+            from_key=from_key,
+            to_key=to_key,
+            lead_voice=lead_voice,
+            skeleton=skeleton,
+            transposition_interval=trans_interval,
+            repetition_count=n_reps,
+            fragmentation_schedule=frag_schedule,
+            transform_schedule=transform_schedule,
+            register=register,
+            octaves=octaves,
+        ))
+
+    return episodes

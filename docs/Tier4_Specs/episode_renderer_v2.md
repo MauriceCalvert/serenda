@@ -1,0 +1,695 @@
+# Spec: episode_renderer.py (rewrite)
+
+**Responsibility:** Render an EpisodeSpec to Notes by iterating over
+sequential repetitions of the paired skeleton, applying rhythm
+transforms, and calling the episode solver for each voice per
+repetition. Leader voice first, follower voice against the leader's
+finished surface.
+
+**Supersedes:** previous `episode_renderer.md` (literal fragment
+repetition, fill_weak_beats, find_parallels, substitute_passing_tone).
+The old machinery is entirely replaced by the episode solver.
+
+**File:** `src/episode/episode_renderer.py`
+
+**Depends on:** `common.domain`, `subject_generator.harmony`,
+`subject_generator.metre`, `episode.episode_solver`,
+`episode.rhythm_transform`.
+
+---
+
+## 1. Overview
+
+For each EpisodeSpec, the renderer:
+
+1. Iterates over `repetition_count` repetitions.
+2. Per repetition: transposes the skeleton, applies fragmentation,
+   applies a rhythm transform, calls the solver for the leader voice,
+   calls the solver for the follower voice against the leader.
+3. Concatenates all repetitions into a single note list.
+4. Handles the free tail (time remaining after the last repetition).
+5. Converts degrees + pitch levels to MIDI (the only place MIDI
+   appears in the episode pipeline).
+6. Validates R016 (time-window contract).
+
+---
+
+## 2. Data Types
+
+```python
+@dataclass(frozen=True)
+class RepetitionResult:
+    """Solver output for both voices of one repetition."""
+    upper_degrees: tuple[int, ...]
+    upper_pitch_levels: tuple[int, ...]
+    lower_degrees: tuple[int, ...]
+    lower_pitch_levels: tuple[int, ...]
+    upper_grid: tuple[tuple[Fraction, Fraction], ...]
+    lower_grid: tuple[tuple[Fraction, Fraction], ...]
+    onset_offset: Fraction    # absolute onset of this repetition
+    total_cost: float         # sum of upper + lower solver costs
+```
+
+---
+
+## 3. Public API
+
+### 3.1 render_episode
+
+```python
+def render_episode(
+    spec: EpisodeSpec,
+    pair: GeneratedSubjectPair,
+    scoring: Scoring,
+    bar_length: Fraction,
+    mode: str,
+    metre: tuple[int, int],
+) -> list[Note]:
+    """Render a complete episode to Note objects.
+
+    Returns notes for both voices with absolute onsets, MIDI pitches,
+    and voice indices. Notes are sorted by onset then voice.
+
+    Asserts: R016 time-window contract — no note extends beyond
+    the episode's end boundary.
+    """
+```
+
+### 3.2 Algorithm
+
+```
+episode_onset = (spec.start_bar - 1) * bar_length
+episode_end   = (spec.start_bar - 1 + spec.bars) * bar_length
+cumulative_offset = Fraction(0)
+repetition_results = []
+
+for r in range(spec.repetition_count):
+
+    # 1. Fragmentation: slice skeleton
+    n_notes = spec.fragmentation_schedule[r]
+    upper_deg = spec.skeleton.upper_degrees[:n_notes]
+    upper_dur = spec.skeleton.upper_durations[:n_notes]
+    upper_pls = spec.skeleton.upper_pitch_levels[:n_notes]
+
+    # Slice lower voice to the same time span
+    upper_span = sum(upper_dur)
+    lower_deg, lower_dur, lower_pls = _slice_lower_to_span(
+        spec.skeleton, upper_span,
+    )
+
+    # 2. Transpose
+    trans = spec.transposition_interval * r
+    upper_deg_t, upper_pls_t = _transpose_voice(upper_deg, upper_pls, trans)
+    lower_deg_t, lower_pls_t = _transpose_voice(lower_deg, lower_pls, trans)
+
+    # 3. Rhythm transform
+    transform_name = spec.transform_schedule[r]
+    transform_spec = _get_transform(transform_name)
+    # Leader gets the scheduled transform; follower keeps "original"
+    # (complementary density — D004).
+    upper_grid = apply_transform(
+        base_durations=upper_dur,
+        transform=leader_transform,
+        onset_offset=episode_onset + cumulative_offset,
+    )
+    # Lower voice offset by skeleton.lower_onset_offset for rhythmic
+    # independence (imitation stagger computed at extraction time).
+    lower_grid = apply_transform(
+        base_durations=lower_dur,
+        transform=follower_transform,
+        onset_offset=episode_onset + cumulative_offset + spec.skeleton.lower_onset_offset,
+    )
+
+    # 4. Build knots from skeleton degrees at knot positions
+    upper_knots = _build_knots(upper_deg_t, upper_pls_t, upper_grid)
+    lower_knots = _build_knots(lower_deg_t, lower_pls_t, lower_grid)
+
+    # 5. Compute pitch-level range (instrument range in diatonic steps)
+    pl_low_upper, pl_high_upper = _compute_pl_range(
+        spec, voice=0, repetition=r, pair=pair,
+    )
+    pl_low_lower, pl_high_lower = _compute_pl_range(
+        spec, voice=1, repetition=r, pair=pair,
+    )
+
+    # 6. Octave shift if out of tessitura
+    upper_pls_t, upper_knots = _octave_shift_if_needed(
+        upper_pls_t, upper_knots, pl_low_upper, pl_high_upper,
+    )
+    lower_pls_t, lower_knots = _octave_shift_if_needed(
+        lower_pls_t, lower_knots, pl_low_lower, pl_high_lower,
+    )
+
+    # 7. Compute harmonic context (chord tones per beat)
+    chord_context = _harmonic_context_for_repetition(
+        spec, r, upper_grid, mode,
+    )
+
+    # 8. Phrase position for this repetition within the episode
+    phrase_start = r / max(spec.repetition_count, 1)
+    phrase_end = (r + 1) / max(spec.repetition_count, 1)
+
+    # 9. Solve leader voice
+    leader_voice_idx = spec.lead_voice
+    follower_voice_idx = 1 - leader_voice_idx
+
+    if leader_voice_idx == 0:
+        leader_grid, leader_knots = upper_grid, upper_knots
+        leader_opening_deg = upper_deg_t[0]
+        leader_pl_low, leader_pl_high = pl_low_upper, pl_high_upper
+        leader_chord = chord_context
+    else:
+        leader_grid, leader_knots = lower_grid, lower_knots
+        leader_opening_deg = lower_deg_t[0]
+        leader_pl_low, leader_pl_high = pl_low_lower, pl_high_lower
+        leader_chord = chord_context
+
+    leader_result = solve_episode_voice(
+        rhythm_grid=list(leader_grid.positions),
+        knots=leader_knots,
+        existing_voice=None,       # leader has no existing voice
+        pl_low=leader_pl_low,
+        pl_high=leader_pl_high,
+        opening_degree=leader_opening_deg,
+        metre=metre,
+        mode=mode,
+        chord_tones_per_beat=leader_chord,
+        phrase_position_start=phrase_start,
+        phrase_position_end=phrase_end,
+    )
+
+    # 10. Build ExistingVoiceGrid from leader result for follower
+    leader_as_existing = ExistingVoiceGrid(
+        degrees=leader_result.degrees,
+        pitch_levels=leader_result.pitch_levels,
+        opening_degree=leader_opening_deg,
+        is_above=(leader_voice_idx == 0),
+    )
+
+    if follower_voice_idx == 0:
+        follower_grid, follower_knots = upper_grid, upper_knots
+        follower_opening_deg = upper_deg_t[0]
+        follower_pl_low, follower_pl_high = pl_low_upper, pl_high_upper
+        follower_chord = chord_context
+    else:
+        follower_grid, follower_knots = lower_grid, lower_knots
+        follower_opening_deg = lower_deg_t[0]
+        follower_pl_low, follower_pl_high = pl_low_lower, pl_high_lower
+        follower_chord = chord_context
+
+    follower_result = solve_episode_voice(
+        rhythm_grid=list(follower_grid.positions),
+        knots=follower_knots,
+        existing_voice=leader_as_existing,
+        pl_low=follower_pl_low,
+        pl_high=follower_pl_high,
+        opening_degree=follower_opening_deg,
+        metre=metre,
+        mode=mode,
+        chord_tones_per_beat=follower_chord,
+        phrase_position_start=phrase_start,
+        phrase_position_end=phrase_end,
+    )
+
+    # 11. Store
+    repetition_results.append(RepetitionResult(...))
+
+    # 12. Advance cumulative offset
+    if transform_spec.type == "augment":
+        cumulative_offset += upper_span * 2
+    else:
+        cumulative_offset += upper_span
+
+# 13. Free tail: if cumulative_offset < episode duration, fill with
+#     free Viterbi material (no knots).
+_render_free_tail(...)
+
+# 14. Convert all degrees + pitch levels to MIDI → Note objects.
+# 15. Apply R016 truncation.
+# 16. Return sorted notes.
+```
+
+---
+
+## 4. Private Functions
+
+### 4.1 _transpose_voice
+
+```python
+def _transpose_voice(
+    degrees: tuple[int, ...],
+    pitch_levels: tuple[int, ...],
+    diatonic_steps: int,
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Transpose degrees and pitch levels by diatonic_steps.
+
+    Degrees wrap into [1, 7]. Pitch levels shift linearly.
+    """
+```
+
+Wrapping: `new_degree = ((deg - 1 + steps) % 7) + 1`.
+Pitch levels: `new_pl = pl + steps`.
+
+### 4.2 _slice_lower_to_span
+
+```python
+def _slice_lower_to_span(
+    skeleton: PairedSkeleton,
+    target_span: Fraction,
+) -> tuple[tuple[int, ...], tuple[Fraction, ...], tuple[int, ...]]:
+    """Slice the lower voice to cover exactly target_span duration.
+
+    If the lower voice is shorter than target_span, use all of it.
+    If longer, truncate. Truncated notes have their duration adjusted
+    so the total equals target_span.
+    """
+```
+
+### 4.3 _build_knots
+
+```python
+def _build_knots(
+    degrees: tuple[int, ...],
+    pitch_levels: tuple[int, ...],
+    grid: TransformedGrid,
+) -> list[EpisodeKnot]:
+    """Build solver knots from skeleton degrees at knot positions in the grid.
+
+    Iterates through grid.knot_mask. For each True position, creates an
+    EpisodeKnot with the corresponding degree and pitch level from the
+    skeleton. Free positions (False) get no knot.
+
+    The knot list always includes the first and last grid positions
+    (the solver requires this). If the grid's first/last positions are
+    not already knots, they are added.
+    """
+```
+
+### 4.4 _octave_shift_if_needed
+
+```python
+def _octave_shift_if_needed(
+    pitch_levels: tuple[int, ...],
+    knots: list[EpisodeKnot],
+    pl_low: int,
+    pl_high: int,
+) -> tuple[tuple[int, ...], list[EpisodeKnot]]:
+    """Shift all pitch levels by ±7 (one octave) if any exceed the range.
+
+    Tries shift=0 first (no change). If any pl is outside [pl_low, pl_high],
+    tries shift=-7, then shift=+7. Uses the first shift where all pls are
+    in range. If no single shift works, uses the shift that minimises the
+    number of out-of-range notes (the solver's range constraint handles
+    the remaining ones).
+
+    Returns updated pitch_levels and knots with shifted pls.
+    """
+```
+
+### 4.5 _harmonic_context_for_repetition
+
+```python
+def _harmonic_context_for_repetition(
+    spec: EpisodeSpec,
+    repetition: int,
+    grid: TransformedGrid,
+    mode: str,
+) -> list[frozenset[int]] | None:
+    """Derive chord tones per grid position for one repetition.
+
+    For descending-step sequence starting in key K:
+    repetition 0 = tonic chord of K,
+    repetition 1 = chord one step below tonic, etc.
+
+    Uses CHORD_TONES from constants.py. Maps the transposed root
+    degree to a Roman numeral and looks up the chord tones.
+
+    Returns None if no harmonic context can be derived (the solver
+    operates without chord_tone_cost in that case).
+    """
+```
+
+### 4.6 _render_free_tail
+
+```python
+def _render_free_tail(
+    episode_onset: Fraction,
+    episode_end: Fraction,
+    cumulative_offset: Fraction,
+    last_upper_result: SolverResult,
+    last_lower_result: SolverResult,
+    spec: EpisodeSpec,
+    pair: GeneratedSubjectPair,
+    mode: str,
+    metre: tuple[int, int],
+    bar_length: Fraction,
+) -> RepetitionResult | None:
+    """Fill remaining time after the last repetition with free material.
+
+    If cumulative_offset >= episode duration, returns None (no tail).
+
+    Otherwise: builds a rhythm grid covering the remaining time at
+    crotchet resolution, with no knots (fully free). The first and last
+    positions get knots: first = last note of the last repetition's
+    result, last = degree 1 (or 5 if approaching a dominant cadence)
+    at the final pitch level.
+
+    Calls solve_episode_voice for leader then follower with
+    phrase_position near 1.0 (cadence bonus active).
+
+    Returns a RepetitionResult covering the tail.
+    """
+```
+
+### 4.7 _compute_pl_range
+
+```python
+def _compute_pl_range(
+    spec: EpisodeSpec,
+    voice: int,
+    repetition: int,
+    pair: GeneratedSubjectPair,
+) -> tuple[int, int]:
+    """Compute pitch-level range for a voice at a given repetition.
+
+    Uses harmony.compute_diatonic_bounds with the instrument range
+    from spec.register[voice] and the transposed opening degree.
+    """
+```
+
+### 4.8 _degrees_to_notes
+
+```python
+def _degrees_to_notes(
+    results: list[RepetitionResult],
+    spec: EpisodeSpec,
+    pair: GeneratedSubjectPair,
+    bar_length: Fraction,
+    episode_end: Fraction,
+) -> list[Note]:
+    """Convert all repetition results to Note objects with MIDI pitches.
+
+    This is the ONLY place in the episode pipeline where MIDI appears.
+
+    For each repetition result, for each voice:
+    1. Compute opening MIDI from spec.octaves[voice][0] +
+       transposition-derived octave offset.
+    2. Walk pitch levels: midi = opening_midi + pl_to_semitones(pl, mode).
+    3. Build Note(pitch=midi, onset=..., duration=..., voice=..., degree=...).
+
+    Apply R016: truncate notes extending beyond episode_end. Drop notes
+    starting at or after episode_end.
+    """
+```
+
+---
+
+## 5. Voice Exchange
+
+For episodes with `spec.bars >= 4`, the renderer supports voice exchange
+at the midpoint: the leader/follower assignment reverses halfway through.
+
+Implementation: split the repetitions into two halves. First half:
+`spec.lead_voice` leads. Second half: `1 - spec.lead_voice` leads. Each
+half runs the rendering loop independently. The second half's first
+repetition uses the first half's last result as prior context.
+
+Voice exchange is triggered when `spec.bars >= 4`. It is not a separate
+EpisodeSpec field — the renderer decides internally based on the bar count.
+
+---
+
+## 6. Cross-Repetition Continuity
+
+The solver for repetition `r+1` does not automatically see repetition
+`r`'s output. To provide continuity:
+
+- The first knot of repetition `r+1` is pinned (from the transposed
+  skeleton). The solver's step_cost and leap_recovery between the last
+  note of `r` and the first note of `r+1` are NOT computed across the
+  boundary (each repetition is an independent solver call).
+
+- However, the `pl_low`/`pl_high` range is consistent across repetitions
+  (same voice, same instrument), so register continuity is maintained.
+
+- If the first knot of `r+1` produces a large interval from the last
+  note of `r`, that is an expected consequence of sequential transposition.
+  Bach's episodes have these jumps at repetition boundaries. They are
+  not faults.
+
+Future refinement: pass the last 2 notes of repetition `r` as
+`prior_context` to the solver for `r+1`, allowing step_cost and
+leap_recovery to apply across the boundary. Not required for v1.
+
+---
+
+## 7. Tests
+
+### 7.1 Integration
+
+#### `test_render_episode_produces_notes`
+
+```python
+spec = make_test_episode_spec()  # helper
+notes = render_episode(
+    spec=spec, pair=pair, scoring=scoring,
+    bar_length=Fraction(1), mode="major", metre=(4, 4),
+)
+assert len(notes) > 0
+assert all(isinstance(n, Note) for n in notes)
+```
+
+#### `test_render_episode_two_voices`
+
+```python
+notes = render_episode(...)
+voices = {n.voice for n in notes}
+assert voices == {0, 1}
+```
+
+#### `test_render_episode_fills_time`
+
+```python
+notes = render_episode(...)
+bl = Fraction(1)
+ep_start = (spec.start_bar - 1) * bl
+ep_end = ep_start + spec.bars * bl
+# Every bar has at least one note.
+for bar in range(spec.bars):
+    bar_onset = ep_start + bar * bl
+    bar_notes = [n for n in notes if bar_onset <= n.onset < bar_onset + bl]
+    assert len(bar_notes) > 0, f"No notes in bar {bar + 1}"
+```
+
+#### `test_render_episode_r016_truncation`
+
+```python
+notes = render_episode(...)
+ep_end = (spec.start_bar - 1 + spec.bars) * Fraction(1)
+for n in notes:
+    assert n.onset < ep_end
+    assert n.onset + n.duration <= ep_end
+```
+
+#### `test_render_episode_midi_in_range`
+
+```python
+notes = render_episode(...)
+for n in notes:
+    lo, hi = spec.register[n.voice]
+    assert lo <= n.pitch <= hi, (
+        f"Voice {n.voice} pitch {n.pitch} outside [{lo}, {hi}]"
+    )
+```
+
+#### `test_render_episode_no_parallel_fifths`
+
+```python
+from subject_generator.subject_checker import (
+    build_voice_events, find_common_offsets,
+    compute_interval_sequence, detect_parallel_faults,
+)
+notes = render_episode(...)
+# Split into voice 0 and voice 1, check for parallel faults.
+v0 = [n for n in notes if n.voice == 0]
+v1 = [n for n in notes if n.voice == 1]
+# Build VoiceEvents and check (reuse existing checker infrastructure).
+# Assert no faults.
+```
+
+#### `test_render_episode_cost_finite`
+
+```python
+# The solver must not fall back to INF-cost paths.
+# Verify by checking the cost_breakdown in the results.
+# (This requires exposing total_cost from RepetitionResult,
+# which render_episode can log or return as metadata.)
+notes = render_episode(...)
+assert len(notes) > 0  # at minimum, a path was found
+```
+
+### 7.2 Transposition
+
+#### `test_transpose_voice_wraps`
+
+```python
+degs = (6, 7, 1)
+pls = (5, 6, 0)
+new_degs, new_pls = _transpose_voice(degs, pls, diatonic_steps=2)
+# 6+2=8 → wraps to 1. 7+2=9 → wraps to 2. 1+2=3.
+assert new_degs == (1, 2, 3)
+assert new_pls == (7, 8, 2)
+```
+
+#### `test_transpose_voice_negative`
+
+```python
+degs = (2, 3, 4)
+pls = (1, 2, 3)
+new_degs, new_pls = _transpose_voice(degs, pls, diatonic_steps=-2)
+# 2-2=0 → wraps to 7. 3-2=1. 4-2=2.
+assert new_degs == (7, 1, 2)
+assert new_pls == (-1, 0, 1)
+```
+
+### 7.3 Knot Building
+
+#### `test_build_knots_from_grid`
+
+```python
+grid = TransformedGrid(
+    positions=(
+        (Fraction(0), Fraction(1, 4)),
+        (Fraction(1, 4), Fraction(1, 8)),
+        (Fraction(3, 8), Fraction(1, 8)),
+        (Fraction(1, 2), Fraction(1, 4)),
+    ),
+    knot_mask=(True, True, False, True),
+    transform_name="diminish_one",
+)
+degs = (1, 5, 4, 3)  # but only 3 knots (position 2 is free)
+pls = (0, -3, -4, -5)
+# The function maps knot positions to the skeleton sequence.
+# 3 True positions → 3 knots. The 4th degree is unused because
+# position 2 (False) consumed it.
+# Actually: the skeleton has 3 notes (since 1 was split into 2 grid
+# positions). The degrees correspond to the original skeleton notes:
+# note 0 → pos 0, note 1 → pos 1 (split, first half), note 2 → pos 3.
+# Knots: onset=0 pl=0, onset=1/4 pl=-3, onset=1/2 pl=-4.
+knots = _build_knots(degs[:3], pls[:3], grid)
+assert len(knots) >= 2  # at least first and last
+assert knots[0].onset == Fraction(0)
+assert knots[-1].onset == Fraction(1, 2)
+```
+
+### 7.4 Octave Shift
+
+#### `test_octave_shift_down`
+
+```python
+pls = (0, 1, 2, 3, 4, 5, 6, 7, 8)
+knots = [EpisodeKnot(Fraction(0), 1, 0), EpisodeKnot(Fraction(2), 2, 8)]
+new_pls, new_knots = _octave_shift_if_needed(pls, knots, pl_low=-7, pl_high=5)
+# pl=8 is out of range. Shift by -7: pls become (-7, -6, ..., 1).
+# All in [-7, 5]. Shift applied.
+assert max(new_pls) <= 5
+assert new_knots[-1].pitch_level == 8 - 7
+```
+
+#### `test_octave_shift_not_needed`
+
+```python
+pls = (0, 1, 2, -1)
+knots = [EpisodeKnot(Fraction(0), 1, 0), EpisodeKnot(Fraction(3, 4), 7, -1)]
+new_pls, new_knots = _octave_shift_if_needed(pls, knots, pl_low=-7, pl_high=7)
+assert new_pls == pls  # no shift needed
+```
+
+### 7.5 Free Tail
+
+#### `test_free_tail_when_shortfall`
+
+```python
+# Episode of 3 bars. Skeleton total_duration = 3/4.
+# 3 repetitions × 3/4 = 9/4. Episode duration = 3 bars × 1 = 3.
+# Shortfall = 3 - 9/4 = 3/4.
+# Free tail should cover 3/4 of a whole note.
+# Verify _render_free_tail returns a result covering that span.
+# (Tested indirectly via test_render_episode_fills_time.)
+```
+
+#### `test_no_free_tail_when_exact`
+
+```python
+# Episode of 3 bars. Skeleton total_duration = 1.
+# 3 repetitions × 1 = 3. Episode duration = 3.
+# No shortfall. _render_free_tail returns None.
+```
+
+### 7.6 Voice Exchange
+
+#### `test_voice_exchange_long_episode`
+
+```python
+# Episode of 4 bars. Lead voice should switch at bar 3.
+spec = make_test_episode_spec(bars=4)
+notes = render_episode(...)
+# Verify that voice 0 and voice 1 each carry recognisable skeleton
+# material in different halves. (Difficult to test precisely;
+# verify that both voices have notes in both halves as a proxy.)
+first_half_end = (spec.start_bar - 1 + 2) * Fraction(1)
+v0_first = [n for n in notes if n.voice == 0 and n.onset < first_half_end]
+v1_second = [n for n in notes if n.voice == 1 and n.onset >= first_half_end]
+assert len(v0_first) > 0
+assert len(v1_second) > 0
+```
+
+#### `test_no_voice_exchange_short_episode`
+
+```python
+# Episode of 2 bars. No voice exchange.
+spec = make_test_episode_spec(bars=2)
+# Verify lead_voice is consistent throughout.
+# (Implicit: the renderer doesn't split for bars < 4.)
+notes = render_episode(...)
+assert len(notes) > 0
+```
+
+---
+
+## 8. Deleted Functions
+
+The following functions from the old episode_renderer are deleted:
+
+| Function | Reason |
+|---|---|
+| `fill_weak_beats` | Replaced by episode_solver free positions |
+| `find_parallels` | Solver's HC3 prevents parallel fifths during generation |
+| `find_hidden_fifths` | Solver's direct_perfect_cost handles this |
+| `substitute_passing_tone` | No post-hoc substitution needed |
+| `transpose_fragment` (old) | Replaced by `_transpose_voice` |
+
+The entire parallel-detection-and-substitution machinery is gone. The
+solver prevents faults during generation rather than fixing them after.
+
+---
+
+## 9. File Dependencies
+
+```
+src/episode/
+    __init__.py
+    episode_solver.py       # spec: episode_solver.md
+    episode_renderer.py     # this spec
+    rhythm_transform.py     # spec: rhythm_transform.md
+
+src/episode/episode_planner.py   # spec: episode_planner_v2.md
+
+common/domain.py            # EpisodeSpec (revised), PairedSkeleton (new)
+data/episode/
+    solver_config.yaml
+    rhythm_transforms.yaml
+
+tests/
+    test_episode_renderer.py
+```

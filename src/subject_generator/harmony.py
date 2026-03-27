@@ -1,6 +1,6 @@
 """Interval, consonance, and diatonic-degree helpers."""
 
-from src.subject_generator.constants import (
+from subject_generator.constants import (
     CONSONANT_INTERVAL_CLASSES,
     MAJOR_SEMITONES,
     MINOR_SEMITONES,
@@ -116,7 +116,7 @@ def parse_key(key: str) -> tuple[int, str]:
     return KEY_PC[root], mode
 
 
-def _diatonic_pos_to_midi(
+def diatonic_pos_to_midi(
     pos: int,
     root_pc: int,
     scale: tuple[int, ...],
@@ -145,7 +145,7 @@ def compute_diatonic_bounds(
     """
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     base_pos: int = opening_octave * 7 + (opening_degree - 1)
-    opening_midi: int = _diatonic_pos_to_midi(
+    opening_midi: int = diatonic_pos_to_midi(
         pos=base_pos, root_pc=root_pc, scale=scale,
     )
     assert lo <= opening_midi <= hi, (
@@ -158,7 +158,7 @@ def compute_diatonic_bounds(
     pl_hi: int = 0
     for _ in range(max_iterations):
         pos: int = base_pos + pl_hi + 1
-        midi: int = _diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
         if midi > hi:
             break
         pl_hi += 1
@@ -169,7 +169,7 @@ def compute_diatonic_bounds(
     pl_lo: int = 0
     for _ in range(max_iterations):
         pos = base_pos + pl_lo - 1
-        midi = _diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        midi = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
         if midi < lo:
             break
         pl_lo -= 1
