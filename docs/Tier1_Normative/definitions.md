@@ -172,9 +172,12 @@ Sharps: `#`. Flats: `b`. No double accidentals. No spaces.
 
 ## 10. Voice Index Convention
 
-Voices are **0-based**. Voice 0 = highest (soprano); voice N-1 = lowest.
-Voice 0 does not mean "the subject voice"; the lead voice is identified
-by `EntrySpec.lead_voice`.
+Voices are **0-based** — the sole exception to the 1-based convention
+(see §17). This is retained to avoid confusion with DAW track
+numbering, where a 1-based voice index would collide with the
+tempo track displayed as track 1. Voice 0 = highest (soprano);
+voice N-1 = lowest. Voice 0 does not mean "the subject voice";
+the lead voice is identified by `EntrySpec.lead_voice`.
 
 ### Track numbering
 
@@ -264,6 +267,32 @@ End:    total_bars * bar_length  (exclusive upper bound)
 
 A note at `onset >= total_bars * bar_length` is outside the piece and
 must be dropped (R016).
+
+---
+
+## 17. Piece Decomposition
+
+A piece decomposes into a strict containment hierarchy. Every level
+is **1-based** (the sole exception is voice index; see §10).
+
+| Level | Name | Description |
+|---|---|---|
+| 1 | **Piece** | The whole composition, bar 1 to total_bars. |
+| 2 | **Region** | A group of consecutive sections sharing a rhetorical function and motivic palette. A 22-bar invention has ~4 regions. Boundaries align with key areas or structural cadences. |
+| 3 | **Section** | The atomic planning unit. One contiguous range of bars with a single type (`entry`, `episode`, `cadence`), a single key, and a single treatment (entries only). Sections tile the piece with no gaps and no overlaps. |
+| 4 | **Bar** | The metrical unit. Duration = bar_length in whole-note units. |
+| 5 | **Beat** | A position within a bar. Offset from bar start in whole-note units (see §4.3). |
+| 6 | **Note** | The atomic musical event: pitch + duration + onset. |
+
+Containment is strict: a region contains one or more sections; a
+section contains one or more bars; a bar contains one or more beats;
+a beat position may carry one or more notes (across voices).
+
+A region boundary where the entire motivic palette changes with no
+overlap is a rhetorical rupture — appropriate only at the climax or
+after a structural cadence marking a major formal division. At all
+other boundaries, at least one motif persists from the previous
+region into the next (the continuity rule).
 
 ---
 ---
@@ -451,6 +480,45 @@ How the answer's degree sequence relates to the subject's.
 When `answer_interval` is 8, `answer_type` is always `octave`.
 When `answer_interval` is 5, `answer_type` is `tonal` or `real`
 as determined by `detect_answer_type`.
+
+## Exordium Recipes
+
+Named YAML files in `data/exordia/`. The genre YAML references
+one by name; the brief can override.
+
+| Value | Description | Status |
+|---|---|---|
+| `standard_exposition` | Subject solo → answer + CS | [live] |
+| `stretto_exposition` | Subject solo → answer enters at stretto_offset + CS | [live] |
+| `inverted_answer` | Subject solo → inverted subject + CS | [live] |
+| `double_subject` | Subject + CS simultaneously → answer + CS | [planned] |
+| `canon_opening` | Subject → exact copy at short delay | [planned] |
+
+## Exordium Materials
+
+Material assigned to a voice event in an exordium recipe.
+
+| Value | Source in GeneratedSubjectPair |
+|---|---|
+| `subject` | subject_degrees, subject_durations, subject_pitch_levels |
+| `answer` | answer_degrees, answer_durations (pitch_levels computed) |
+| `counter_subject` | cs1_degrees, cs1_durations, cs1_pitch_levels |
+| `subject_inverted` | subject_degrees inverted, subject_durations |
+| `silent` | no events emitted |
+| `free` | deferred: free counterpoint for 3+ voice seams |
+
+## Exordium Symbolic Onsets
+
+Onset timing for a voice event in an exordium recipe.
+
+| Value | Resolves to |
+|---|---|
+| `"0"` | `Fraction(0)` |
+| `subject_end` | sum of subject_durations |
+| `answer_end` | subject_end + sum of answer_durations |
+| `stretto_offset` | `pair.stretto_offset` (assert not None) |
+| `half_subject` | subject_end / 2 |
+| A fraction string e.g. `"1/2"` | `Fraction(string)` |
 
 ## Textures
 

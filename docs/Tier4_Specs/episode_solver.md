@@ -1,0 +1,1652 @@
+# Spec: episode_solver.py
+
+**Responsibility:** Diatonic second-order pathfinder for episode voice
+generation. Given a rhythm grid, structural knots (pinned degrees), an
+existing voice, and a cost function encoding baroque voice-leading
+preferences, find the optimal pitch at every grid position.
+
+**File:** `src/episode/episode_solver.py`
+
+**New directory:** `src/episode/` (episode generation package).
+
+**Depends on:** `subject_generator.constants`, `subject_generator.harmony`,
+`subject_generator.metre`. No MIDI anywhere — all computation in diatonic
+degrees (1-7) and pitch levels (cumulative diatonic offsets from an
+opening position). MIDI conversion is the renderer's job, not the
+solver's.
+
+---
+
+## 1. Domain Representation
+
+### 1.1 Pitch Level
+
+A **pitch level** (pl) is a signed integer counting diatonic steps from
+an arbitrary opening position. pl=0 is the opening note. pl=+1 is one
+diatonic step up, pl=-1 is one step down, pl=+7 is an octave up.
+
+The degree at any pitch level is:
+
+```python
+degree = ((opening_degree - 1 + pl) % 7) + 1
+```
+
+Pitch level is the representation that makes register explicit without
+involving MIDI. Two notes with the same degree but pl differing by 7
+are an octave apart.
+
+### 1.2 Vertical Interval
+
+The vertical interval class between two voices is:
+
+```python
+interval = (upper_degree - lower_degree) % 7
+```
+
+This is a generic diatonic interval class (0=unison, 1=second, 2=third,
+3=fourth, 4=fifth, 5=sixth, 6=seventh). Consonance is checked against
+`CONSONANT_INTERVAL_CLASSES = {0, 2, 4, 5}` (unison, third, fifth,
+sixth).
+
+### 1.3 Melodic Interval
+
+The melodic interval between consecutive notes in one voice is:
+
+```python
+step = abs(curr_pl - prev_pl)
+```
+
+This is a non-negative count of diatonic steps. step=0 is a repeated
+note, step=1 is stepwise, step=2 is a third, etc.
+
+### 1.4 Perfect Intervals
+
+Perfect consonances (for parallel detection), defined as module-level
+constants in `episode_solver.py`:
+
+```python
+PERFECT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 4})
+```
+
+0 = unison/octave. 4 = fifth.
+
+### 1.5 Tritone Detection
+
+The tritone (augmented fourth / diminished fifth) occurs between
+specific degree pairs. Defined as module-level constants in
+`episode_solver.py`:
+
+```python
+TRITONE_PAIRS_MAJOR: frozenset[frozenset[int]] = frozenset({
+    frozenset({4, 7}),
+})
+TRITONE_PAIRS_MINOR: frozenset[frozenset[int]] = frozenset({
+    frozenset({2, 6}),
+})
+```
+
+A vertical interval is a tritone when `{follower_degree, leader_degree}`
+is in the appropriate set for the current mode.
+
+---
+
+## 2. Data Types
+
+All frozen dataclasses per L022.
+
+### 2.1 EpisodeKnot
+
+```python
+@dataclass(frozen=True)
+class EpisodeKnot:
+    """A structural tone the solver must pass through."""
+    onset: Fraction       # absolute position in whole-note units
+    degree: int           # 1-based diatonic degree
+    pitch_level: int      # diatonic offset from opening position
+```
+
+### 2.2 ExistingVoiceGrid
+
+```python
+@dataclass(frozen=True)
+class ExistingVoiceGrid:
+    """The other voice's degrees and pitch levels at each grid position."""
+    degrees: tuple[int, ...]        # one per grid position
+    pitch_levels: tuple[int, ...]   # one per grid position
+    opening_degree: int             # the other voice's opening degree
+    is_above: bool                  # True if this voice is registrally above the solver's voice
+```
+
+### 2.3 GridPosition
+
+```python
+@dataclass(frozen=True)
+class GridPosition:
+    onset: Fraction
+    duration: Fraction
+    beat_strength: str     # "strong" | "moderate" | "weak"
+    is_knot: bool
+    knot_pl: int | None    # pinned pitch level if is_knot, else None
+    chord_tones: frozenset[int] | None  # diatonic degrees of the active chord; None if unknown
+```
+
+### 2.4 SolverResult
+
+```python
+@dataclass(frozen=True)
+class SolverResult:
+    degrees: tuple[int, ...]         # one per grid position
+    pitch_levels: tuple[int, ...]    # one per grid position
+    total_cost: float
+    cost_breakdown: tuple[dict[str, float], ...]  # one per grid position (from beat 1 onward)
+```
+
+### 2.5 SolverConfig
+
+```python
+@dataclass(frozen=True)
+class SolverConfig:
+    """All tuneable parameters for the solver. Loaded from YAML (A003)."""
+    # Step costs (indexed by diatonic step count 0-7+)
+    step_costs: tuple[float, ...]        # index 0 = unison, 1 = second, ... 7 = octave
+    step_beyond_octave_base: float
+    step_beyond_octave_per: float
+
+    # Motion costs
+    contrary_bonus: float
+    oblique_bonus: float
+    similar_penalty: float
+    direct_perfect_cost: float
+
+    # Melodic shape
+    leap_no_recovery: float
+    zigzag_cost: float
+    pitch_return_cost: float
+    run_penalty_per_step: float
+    run_penalty_threshold: int
+
+    # Dissonance
+    passing_tone_cost: float
+    half_resolved_cost: float
+    unresolved_dissonance_cost: float
+    suspension_reward: float
+    accented_passing_cost: float
+    unprepared_strong_dissonance: float
+    moderate_beat_multiplier: float
+    tritone_surcharge: float
+
+    # Spacing (in diatonic steps)
+    spacing_critical: int
+    spacing_tight: int
+    ideal_spacing_low: int
+    ideal_spacing_high: int
+    spacing_wide: int
+    cost_spacing_critical: float
+    cost_spacing_tight: float
+    cost_spacing_wide: float
+    cost_spacing_extreme: float
+
+    # Interval quality
+    perfect_on_strong_cost: float
+
+    # Chord tone
+    non_chord_tone_cost: float
+
+    # Voice crossing
+    voice_crossing_base: float
+    voice_crossing_per_step: float
+
+    # Phrase position
+    cadence_bonus: float
+    cadence_onset: float          # phrase fraction where cadence shaping begins
+
+    # Contour
+    contour_cost_per_step: float
+
+    # Solver parameters
+    beam_width: int
+    max_run: int
+
+    # Hard constraint: max consecutive identical pitches
+    max_stasis: int
+    # Hard constraint: max spacing (diatonic steps)
+    max_spacing: int
+```
+
+---
+
+## 3. Default Constants
+
+Translated from Andante's semitone-based tuning to diatonic equivalents.
+
+```yaml
+# data/episode/solver_config.yaml
+step_costs: [15.0, 0.0, 1.5, 5.0, 8.0, 12.0, 20.0, 25.0]
+step_beyond_octave_base: 25.0
+step_beyond_octave_per: 5.0
+
+contrary_bonus: -4.0
+oblique_bonus: 0.0
+similar_penalty: 2.5
+direct_perfect_cost: 60.0
+
+leap_no_recovery: 20.0
+zigzag_cost: 1.0
+pitch_return_cost: 4.0
+run_penalty_per_step: 5.0
+run_penalty_threshold: 4
+
+passing_tone_cost: 1.0
+half_resolved_cost: 15.0
+unresolved_dissonance_cost: 50.0
+suspension_reward: -18.0
+accented_passing_cost: 6.0
+unprepared_strong_dissonance: 120.0
+moderate_beat_multiplier: 3.0
+tritone_surcharge: 80.0
+
+spacing_critical: 4
+spacing_tight: 6
+ideal_spacing_low: 7
+ideal_spacing_high: 14
+spacing_wide: 16
+cost_spacing_critical: 25.0
+cost_spacing_tight: 10.0
+cost_spacing_wide: 3.0
+cost_spacing_extreme: 6.0
+
+perfect_on_strong_cost: 1.5
+non_chord_tone_cost: 5.0
+
+voice_crossing_base: 15.0
+voice_crossing_per_step: 3.0
+
+cadence_bonus: -2.5
+cadence_onset: 0.65
+
+contour_cost_per_step: 1.5
+
+beam_width: 500
+max_run: 6
+max_stasis: 2
+max_spacing: 21
+```
+
+---
+
+## 4. Algorithm
+
+### 4.1 State
+
+Second-order dynamic programming with run-length tracking:
+
+```python
+State = tuple[int, int, int, int]
+# (prev_pl, curr_pl, run_dir, run_count)
+```
+
+- `prev_pl`: pitch level at t-1 (gives prev_prev_pl via the
+  predecessor state's prev_pl)
+- `curr_pl`: pitch level at t
+- `run_dir`: -1 (descending), 0 (unison), +1 (ascending)
+- `run_count`: consecutive steps in same direction, capped at
+  `config.max_run`
+
+### 4.2 Pitch Level Range
+
+The legal pitch levels at each grid position are computed from an
+instrument range expressed as `(pl_low, pl_high)` — integers relative
+to the opening position. These are precomputed by the caller using
+`harmony.compute_diatonic_bounds` and passed to the solver.
+
+At knot positions, the legal set is exactly `{knot.pitch_level}`.
+At free positions, it is `range(pl_low, pl_high + 1)`.
+
+### 4.3 Beat Strength
+
+Determined from `metre.is_strong_beat_onset`. The three levels:
+
+```python
+def classify_beat(onset: Fraction, metre: tuple[int, int]) -> str:
+    bl: Fraction = bar_length(metre=metre)
+    bar_offset: Fraction = onset % bl
+    if bar_offset == Fraction(0) or bar_offset == bl / 2:
+        return "strong"
+    beat_unit: Fraction = Fraction(1, metre[1])
+    if bar_offset % beat_unit == Fraction(0):
+        return "moderate"
+    return "weak"
+```
+
+### 4.4 Forward Pass
+
+1. **Build grid**: convert the rhythm grid + knots + existing voice
+   into a list of `GridPosition` objects with beat strength classified.
+
+2. **Beat 0**: seed. Must be a knot. Initial state:
+   `(knot_pl, knot_pl, 0, 0)` with cost 0.
+
+3. **Beat 1**: for each legal pl, compute `transition_cost` from
+   the seed. `prev_prev_pl` is None, so leap recovery and zigzag
+   are skipped.
+
+4. **Beats 2..N-1**: for each legal pl at beat t, for each surviving
+   state at beat t-1, compute `transition_cost` with full second-order
+   awareness (prev_prev_pl from predecessor's prev_pl). Accumulate
+   cost. Store (state → cumulative_cost) and (state → predecessor).
+
+5. **Beam prune**: after each beat, keep only the top
+   `config.beam_width` states by cumulative cost.
+
+6. **Termination**: find the lowest-cost state at beat N-1 whose
+   curr_pl matches the final knot's pitch level. Backtrack to
+   recover the full path.
+
+### 4.5 Graceful Fallback
+
+If hard constraints block all transitions at any beat, log a warning
+and restart the entire solve with hard constraints disabled (soft-only
+mode). This ensures a path always exists.
+
+### 4.6 Contour Targets
+
+Precomputed per beat using piecewise-linear interpolation. The caller
+provides optional `contour_start`, `contour_apex`, `contour_apex_pos`,
+`contour_end` (all in pitch-level offsets from the midpoint of the
+legal range). Default: rise to +4 at position 0.65, return to 0.
+
+---
+
+## 5. Cost Function
+
+### 5.1 Hard Constraints
+
+Return infinity and short-circuit.
+
+```python
+def hard_constraint_cost(
+    prev_prev_pl: int | None,
+    prev_pl: int,
+    curr_pl: int,
+    leader_prev_pl: int,
+    leader_curr_pl: int,
+    prev_degree: int,
+    curr_degree: int,
+    leader_prev_degree: int,
+    leader_curr_degree: int,
+    config: SolverConfig,
+) -> tuple[float, str]:
+```
+
+| ID | Name | Condition |
+|---|---|---|
+| HC1 | Anti-stasis | `prev_prev_pl is not None and prev_prev_pl == prev_pl == curr_pl` |
+| HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing` |
+| HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t |
+| HC6 | Similar-motion leaps | Both voices leap >= third (step >= 2) in same direction into perfect consonance |
+| HC7 | Strong-beat parallels | Same perfect interval on consecutive strong/moderate beats separated by one weak beat |
+
+Returns `(INF, rule_name)` if violated, `(0.0, "")` otherwise.
+
+### 5.2 Step Cost
+
+```python
+def step_cost(
+    prev_pl: int,
+    curr_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+`step = abs(curr_pl - prev_pl)`. If step <= 7, return
+`config.step_costs[step]`. Otherwise return
+`config.step_beyond_octave_base + config.step_beyond_octave_per * (step - 7)`.
+
+### 5.3 Motion Cost
+
+```python
+def motion_cost(
+    prev_follower_pl: int,
+    curr_follower_pl: int,
+    prev_leader_pl: int,
+    curr_leader_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+`f_dir = curr_follower_pl - prev_follower_pl`
+`l_dir = curr_leader_pl - prev_leader_pl`
+
+If `f_dir * l_dir < 0`: contrary → `config.contrary_bonus`.
+If `f_dir == 0 or l_dir == 0`: oblique → `config.oblique_bonus`.
+Otherwise: similar → `config.similar_penalty`.
+
+### 5.4 Direct Perfect Cost
+
+```python
+def direct_perfect_cost(
+    prev_follower_pl: int,
+    curr_follower_pl: int,
+    prev_leader_pl: int,
+    curr_leader_pl: int,
+    curr_follower_degree: int,
+    curr_leader_degree: int,
+    config: SolverConfig,
+) -> float:
+```
+
+If either voice doesn't move, return 0.0. If motion is contrary,
+return 0.0. If similar motion and the arrival interval
+`(curr_follower_degree - curr_leader_degree) % 7` is in
+`PERFECT_INTERVAL_CLASSES`, return `config.direct_perfect_cost`.
+Otherwise 0.0.
+
+### 5.5 Leap Recovery Cost
+
+```python
+def leap_recovery_cost(
+    prev_prev_pl: int | None,
+    prev_pl: int,
+    curr_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+If `prev_prev_pl is None`, return 0.0. Compute
+`prev_step = abs(prev_pl - prev_prev_pl)`. If `prev_step < 2`,
+return 0.0 (not a leap). Check: `curr_step == 1` and direction
+reversed. If yes, 0.0 (recovered). Otherwise
+`config.leap_no_recovery`.
+
+### 5.6 Zigzag Cost
+
+```python
+def zigzag_cost(
+    prev_prev_pl: int | None,
+    prev_pl: int,
+    curr_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+If `prev_prev_pl is None`, return 0.0. Both intervals must be
+exactly 1 step. Both must have nonzero direction. Directions must
+be opposite. If all true, return `config.zigzag_cost`. Otherwise
+0.0.
+
+### 5.7 Pitch Return Cost
+
+```python
+def pitch_return_cost(
+    prev_prev_pl: int | None,
+    curr_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+If `prev_prev_pl is not None and curr_pl == prev_prev_pl`, return
+`config.pitch_return_cost`. Otherwise 0.0.
+
+### 5.8 Run Penalty
+
+```python
+def run_penalty(
+    run_count: int,
+    config: SolverConfig,
+) -> float:
+```
+
+If `run_count > config.run_penalty_threshold`, return
+`config.run_penalty_per_step * (run_count - config.run_penalty_threshold)`.
+Otherwise 0.0.
+
+### 5.9 Dissonance Cost
+
+Assessed **at departure** — when we know both approach and departure.
+
+```python
+def dissonance_at_departure(
+    follower_degree: int,
+    leader_degree: int,
+    beat_strength: str,
+    approach_pl: int | None,
+    departure_pl: int,
+    follower_pl: int,
+    leader_pl: int,
+    mode: str,
+    config: SolverConfig,
+) -> float:
+```
+
+Compute `interval = (follower_degree - leader_degree) % 7`.
+
+First, check tritone: if `{follower_degree, leader_degree}` is in
+the tritone pairs for the current mode, the interval is treated as
+dissonant regardless of `CONSONANT_INTERVAL_CLASSES`. Skip the
+consonance early-return and proceed to the dissonance classification
+below. Add `config.tritone_surcharge` to whatever cost is computed.
+
+If not a tritone, and the interval is consonant (in
+`CONSONANT_INTERVAL_CLASSES`), return 0.0.
+
+**Strong beat:**
+
+1. Suspension: approach_pl is not None AND approach_pl == follower_pl
+   (held) AND departure goes down by step
+   (`departure_pl == follower_pl - 1`). Return
+   `config.suspension_reward + tritone`.
+
+2. Accented passing tone: approach by step AND departure by step
+   AND same direction. Return
+   `config.accented_passing_cost + tritone`.
+
+3. Otherwise: `config.unprepared_strong_dissonance + tritone`.
+
+**Moderate beat:** weak-beat cost × `config.moderate_beat_multiplier`.
+
+**Weak beat:**
+
+- Step approach AND step departure: `config.passing_tone_cost`.
+- One of approach/departure by step: `config.half_resolved_cost`.
+- Neither: `config.unresolved_dissonance_cost`.
+
+Add tritone surcharge to the result.
+
+"Step" means `abs(pl_diff) == 1`.
+
+### 5.10 Spacing Cost
+
+```python
+def spacing_cost(
+    follower_pl: int,
+    leader_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+`distance = abs(follower_pl - leader_pl)`.
+
+Graduated ramp identical in structure to Andante, with diatonic
+thresholds from config:
+
+- Below critical: `cost_spacing_critical * (critical - distance) + cost_spacing_tight * (tight - critical)`
+- Below tight: `cost_spacing_tight * (tight - distance)`
+- Below ideal_low: `2.0 * (ideal_low - distance)`
+- In ideal zone: 0.0
+- Above ideal_high, below wide: `cost_spacing_wide * (distance - ideal_high)`
+- Above wide: above cost + `cost_spacing_extreme * (distance - wide)`
+
+### 5.11 Interval Quality Cost
+
+```python
+def interval_quality_cost(
+    follower_degree: int,
+    leader_degree: int,
+    beat_strength: str,
+    config: SolverConfig,
+) -> float:
+```
+
+On strong beats only. If `(follower_degree - leader_degree) % 7` is
+in `PERFECT_INTERVAL_CLASSES`, return `config.perfect_on_strong_cost`.
+Otherwise 0.0. This favours imperfect consonances (thirds, sixths)
+over perfect ones (unisons, fifths) on strong beats.
+
+### 5.12 Chord Tone Cost
+
+```python
+def chord_tone_cost(
+    follower_degree: int,
+    chord_tones: frozenset[int] | None,
+    beat_strength: str,
+    config: SolverConfig,
+) -> float:
+```
+
+On strong beats only. If `chord_tones` is None, return 0.0. If
+`follower_degree in chord_tones`, return 0.0. Otherwise
+`config.non_chord_tone_cost`.
+
+### 5.13 Voice Crossing Cost
+
+```python
+def voice_crossing_cost(
+    follower_pl: int,
+    leader_pl: int,
+    is_above: bool,
+    config: SolverConfig,
+) -> float:
+```
+
+If `is_above` (leader is above follower) and `follower_pl > leader_pl`:
+crossing. Depth = `follower_pl - leader_pl`. Return
+`config.voice_crossing_base + config.voice_crossing_per_step * depth`.
+
+If `not is_above` and `follower_pl < leader_pl`: crossing.
+Depth = `leader_pl - follower_pl`. Same formula.
+
+Otherwise 0.0.
+
+### 5.14 Phrase Position Cost
+
+```python
+def phrase_position_cost(
+    curr_pl: int,
+    target_pl: int,
+    phrase_position: float,
+    config: SolverConfig,
+) -> float:
+```
+
+If `phrase_position < config.cadence_onset`, return 0.0. Otherwise,
+if `abs(curr_pl - target_pl) <= 2`, return
+`config.cadence_bonus * phrase_position`. Otherwise 0.0.
+
+### 5.15 Contour Cost
+
+```python
+def contour_cost(
+    curr_pl: int,
+    contour_target_pl: int,
+    config: SolverConfig,
+) -> float:
+```
+
+`distance = abs(curr_pl - contour_target_pl)`. Return
+`config.contour_cost_per_step * distance`.
+
+### 5.16 Transition Cost (composite)
+
+```python
+def transition_cost(
+    prev_prev_pl: int | None,
+    prev_pl: int,
+    curr_pl: int,
+    leader_prev_pl: int,
+    leader_curr_pl: int,
+    prev_beat_strength: str,
+    curr_beat_strength: str,
+    prev_prev_beat_strength: str | None,
+    run_count: int,
+    phrase_position: float,
+    target_pl: int,
+    contour_target_pl: int,
+    chord_tones: frozenset[int] | None,
+    mode: str,
+    opening_degree: int,
+    leader_opening_degree: int,
+    config: SolverConfig,
+    hard_constraints: bool = True,
+) -> tuple[float, dict[str, float]]:
+```
+
+Derives degrees from pitch levels:
+```python
+curr_degree = ((opening_degree - 1 + curr_pl) % 7) + 1
+prev_degree = ((opening_degree - 1 + prev_pl) % 7) + 1
+leader_curr_degree = ((leader_opening_degree - 1 + leader_curr_pl) % 7) + 1
+leader_prev_degree = ((leader_opening_degree - 1 + leader_prev_pl) % 7) + 1
+```
+
+Calls each sub-cost, sums, returns `(total, breakdown_dict)`.
+
+Hard constraints checked first. If any returns INF, short-circuit.
+
+Dissonance is assessed **at departure**: evaluate the prev_pl note's
+dissonance now that we know its departure (curr_pl). Approach is
+prev_prev_pl.
+
+---
+
+## 6. Public API
+
+### 6.1 solve_episode_voice
+
+```python
+def solve_episode_voice(
+    rhythm_grid: list[tuple[Fraction, Fraction]],
+    knots: list[EpisodeKnot],
+    existing_voice: ExistingVoiceGrid | None,
+    pl_low: int,
+    pl_high: int,
+    opening_degree: int,
+    metre: tuple[int, int],
+    mode: str,
+    chord_tones_per_beat: list[frozenset[int]] | None = None,
+    phrase_position_start: float = 0.0,
+    phrase_position_end: float = 1.0,
+    final_pl: int | None = None,
+    contour_apex: int = 4,
+    contour_apex_pos: float = 0.65,
+    config: SolverConfig | None = None,
+) -> SolverResult:
+    """Find the optimal diatonic path through the rhythm grid.
+
+    Args:
+        rhythm_grid: list of (onset, duration) pairs in whole-note units.
+        knots: structural tones the path must pass through. Must include
+            at least the first and last grid position.
+        existing_voice: the other voice (if composing the follower).
+            None when composing the leader with no other voice yet.
+        pl_low, pl_high: legal pitch-level range (from
+            compute_diatonic_bounds).
+        opening_degree: the voice's degree at pl=0.
+        metre: (numerator, denominator).
+        mode: "major" or "minor".
+        chord_tones_per_beat: optional chord context per grid position.
+        phrase_position_start/end: range [0,1] for this voice within the
+            episode. Allows sub-phrase position when rendering one
+            repetition of a multi-repetition episode.
+        final_pl: required pitch level at the last grid position. If None,
+            uses the last knot's pl.
+        contour_apex: peak pitch-level offset for contour shaping.
+        contour_apex_pos: phrase fraction where apex sits.
+        config: solver configuration. If None, load default from YAML.
+
+    Returns:
+        SolverResult with one degree and pitch_level per grid position.
+    """
+```
+
+### 6.2 load_solver_config
+
+```python
+def load_solver_config(
+    path: Path | None = None,
+) -> SolverConfig:
+    """Load solver config from YAML. Default: data/episode/solver_config.yaml."""
+```
+
+---
+
+## 7. Internal Functions (private)
+
+### 7.1 build_grid
+
+```python
+def _build_grid(
+    rhythm_grid: list[tuple[Fraction, Fraction]],
+    knots: list[EpisodeKnot],
+    metre: tuple[int, int],
+    chord_tones_per_beat: list[frozenset[int]] | None,
+) -> list[GridPosition]:
+```
+
+For each (onset, duration) in rhythm_grid:
+
+1. Classify beat strength.
+2. Check if onset matches any knot's onset (within Fraction tolerance).
+3. Build GridPosition.
+
+Asserts: knots[0].onset == rhythm_grid[0][0].
+Asserts: knots[-1].onset == rhythm_grid[-1][0].
+
+### 7.2 compute_contour_targets
+
+```python
+def _compute_contour_targets(
+    grid: list[GridPosition],
+    pl_low: int,
+    pl_high: int,
+    contour_apex: int,
+    contour_apex_pos: float,
+) -> list[int]:
+```
+
+Piecewise-linear interpolation: start at midpoint, rise to
+`midpoint + contour_apex` at `contour_apex_pos`, return to midpoint.
+Clamp to `[pl_low, pl_high]`.
+
+### 7.3 find_path
+
+The core DP loop as described in §4.
+
+### 7.4 beam_prune
+
+Keep top `config.beam_width` states by cost, discard rest in-place.
+
+---
+
+## 8. Constraints on Callers
+
+1. `rhythm_grid` must have at least 2 positions.
+2. `knots` must have at least 2 entries (first and last grid position).
+3. Knot onsets must be in strictly increasing order.
+4. Every knot onset must correspond exactly to a rhythm_grid onset.
+5. `knots[0].onset == rhythm_grid[0][0]`.
+6. `knots[-1].onset == rhythm_grid[-1][0]`.
+7. `existing_voice`, if provided, must have exactly `len(rhythm_grid)`
+   entries.
+8. `chord_tones_per_beat`, if provided, must have exactly
+   `len(rhythm_grid)` entries.
+9. `pl_low <= 0 <= pl_high` (the opening position must be reachable).
+10. All knot pitch levels must be in `[pl_low, pl_high]`.
+
+All enforced by assertions at entry to `solve_episode_voice`.
+
+---
+
+## 9. Tests
+
+All tests in `tests/test_episode_solver.py`. Tests use small grids
+(4-12 positions) for determinism and speed. No randomness. No MIDI.
+
+### 9.1 Cost Function Unit Tests
+
+#### `test_step_cost_values`
+
+Assert specific costs for step sizes 0-8:
+```python
+cfg = load_solver_config()
+assert step_cost(prev_pl=0, curr_pl=0, config=cfg) == 15.0    # unison
+assert step_cost(prev_pl=0, curr_pl=1, config=cfg) == 0.0     # second
+assert step_cost(prev_pl=0, curr_pl=-1, config=cfg) == 0.0    # second down
+assert step_cost(prev_pl=0, curr_pl=2, config=cfg) == 1.5     # third
+assert step_cost(prev_pl=0, curr_pl=3, config=cfg) == 5.0     # fourth
+assert step_cost(prev_pl=0, curr_pl=7, config=cfg) == 25.0    # octave
+assert step_cost(prev_pl=0, curr_pl=8, config=cfg) == 30.0    # beyond
+```
+
+#### `test_motion_cost_contrary`
+
+```python
+cfg = load_solver_config()
+# Follower goes up, leader goes down: contrary
+assert motion_cost(0, 2, 0, -1, cfg) == cfg.contrary_bonus
+```
+
+#### `test_motion_cost_similar`
+
+```python
+# Both go up: similar
+assert motion_cost(0, 2, 0, 3, cfg) == cfg.similar_penalty
+```
+
+#### `test_motion_cost_oblique`
+
+```python
+# Follower moves, leader holds
+assert motion_cost(0, 2, 5, 5, cfg) == cfg.oblique_bonus
+# Both hold
+assert motion_cost(3, 3, 5, 5, cfg) == cfg.oblique_bonus
+```
+
+#### `test_direct_perfect_similar_into_fifth`
+
+```python
+cfg = load_solver_config()
+# Follower opening_degree=1: pl=0 → degree 1, pl=2 → degree 3.
+# Leader opening_degree=4: pl=-3 → degree 4, pl=-2 → degree 5.
+# Both move upward (similar motion).
+# Arrival interval: (3 - 5) % 7 = 5 (sixth). NOT perfect. No penalty.
+#
+# For a penalised case: follower degree 5, leader degree 1.
+# Interval (5 - 1) % 7 = 4 (fifth). Perfect.
+# Follower opening_degree=1: pl=4 → degree 5, prev pl=3 → degree 4.
+# Leader opening_degree=1: pl=0 → degree 1, prev pl=-1 → degree 7.
+# Both ascend. Similar motion into perfect fifth.
+cost = direct_perfect_cost(
+    prev_follower_pl=3, curr_follower_pl=4,
+    prev_leader_pl=-1, curr_leader_pl=0,
+    curr_follower_degree=5, curr_leader_degree=1,
+    config=cfg,
+)
+assert cost == cfg.direct_perfect_cost
+```
+
+#### `test_direct_perfect_contrary_into_fifth`
+
+```python
+# Contrary motion into fifth: no penalty.
+cost = direct_perfect_cost(
+    prev_follower_pl=0, curr_follower_pl=2,
+    prev_leader_pl=0, curr_leader_pl=-1,
+    curr_follower_degree=3, curr_leader_degree=5,
+    config=cfg,
+)
+assert cost == 0.0
+```
+
+#### `test_dissonance_passing_tone_weak_beat`
+
+```python
+cfg = load_solver_config()
+# degree 2 against degree 1: interval = 1, dissonant.
+# approach by step (pl 0→1), departure by step (pl 1→2). Weak beat.
+cost = dissonance_at_departure(
+    follower_degree=2, leader_degree=1,
+    beat_strength="weak",
+    approach_pl=0, departure_pl=2, follower_pl=1,
+    leader_pl=-7, mode="major", config=cfg,
+)
+assert cost == cfg.passing_tone_cost
+```
+
+#### `test_dissonance_suspension_reward`
+
+```python
+# Held note on strong beat, resolves down by step.
+# degree 6 against degree 5: interval = 1, dissonant.
+# approach_pl == follower_pl (held). departure_pl = follower_pl - 1.
+cost = dissonance_at_departure(
+    follower_degree=6, leader_degree=5,
+    beat_strength="strong",
+    approach_pl=4, departure_pl=3, follower_pl=4,
+    leader_pl=-3, mode="major", config=cfg,
+)
+assert cost == cfg.suspension_reward  # negative = reward
+```
+
+#### `test_dissonance_unprepared_strong`
+
+```python
+# Dissonant on strong beat, not prepared, not passing.
+cost = dissonance_at_departure(
+    follower_degree=6, leader_degree=5,
+    beat_strength="strong",
+    approach_pl=2, departure_pl=6, follower_pl=4,
+    leader_pl=-3, mode="major", config=cfg,
+)
+assert cost == cfg.unprepared_strong_dissonance
+```
+
+#### `test_tritone_surcharge`
+
+```python
+cfg = load_solver_config()
+# Degrees 4 and 7 in major form a tritone (augmented fourth).
+# Generic interval class: (4 - 7) % 7 = 4, nominally consonant (fifth).
+# But {4, 7} is in TRITONE_PAIRS_MAJOR, so the dissonance function
+# must override consonance and apply the tritone surcharge.
+cost = dissonance_at_departure(
+    follower_degree=4, leader_degree=7,
+    beat_strength="weak",
+    approach_pl=2, departure_pl=4, follower_pl=3,
+    leader_pl=-4, mode="major", config=cfg,
+)
+assert cost >= cfg.tritone_surcharge
+```
+
+#### `test_spacing_ideal_zone`
+
+```python
+cfg = load_solver_config()
+# 10 diatonic steps apart: in ideal zone [7, 14]
+assert spacing_cost(follower_pl=0, leader_pl=-10, config=cfg) == 0.0
+```
+
+#### `test_spacing_too_close`
+
+```python
+# 3 diatonic steps: below critical (4)
+cost = spacing_cost(follower_pl=0, leader_pl=-3, config=cfg)
+assert cost > 0
+```
+
+#### `test_voice_crossing_penalised`
+
+```python
+cfg = load_solver_config()
+# Leader is above (is_above=True), follower at pl=5, leader at pl=3.
+# Follower is above leader: crossing by 2 steps.
+cost = voice_crossing_cost(
+    follower_pl=5, leader_pl=3, is_above=True, config=cfg,
+)
+assert cost == cfg.voice_crossing_base + cfg.voice_crossing_per_step * 2
+```
+
+#### `test_voice_crossing_no_crossing`
+
+```python
+# Leader above, follower below: no crossing.
+cost = voice_crossing_cost(
+    follower_pl=0, leader_pl=5, is_above=True, config=cfg,
+)
+assert cost == 0.0
+```
+
+#### `test_leap_recovery_after_third`
+
+```python
+cfg = load_solver_config()
+# Leap of a third (2 steps), then step in opposite direction: recovered.
+assert leap_recovery_cost(prev_prev_pl=0, prev_pl=2, curr_pl=1, config=cfg) == 0.0
+# Leap of a third, then continue same direction: not recovered.
+assert leap_recovery_cost(prev_prev_pl=0, prev_pl=2, curr_pl=3, config=cfg) == cfg.leap_no_recovery
+```
+
+#### `test_zigzag_detection`
+
+```python
+cfg = load_solver_config()
+# Step up then step down (1, -1): zigzag.
+assert zigzag_cost(prev_prev_pl=0, prev_pl=1, curr_pl=0, config=cfg) == cfg.zigzag_cost
+# Step up then third down: not zigzag (second interval > 1).
+assert zigzag_cost(prev_prev_pl=0, prev_pl=1, curr_pl=-1, config=cfg) == 0.0
+```
+
+#### `test_run_penalty_under_threshold`
+
+```python
+cfg = load_solver_config()
+assert run_penalty(run_count=3, config=cfg) == 0.0
+assert run_penalty(run_count=4, config=cfg) == 0.0
+```
+
+#### `test_run_penalty_over_threshold`
+
+```python
+assert run_penalty(run_count=5, config=cfg) == cfg.run_penalty_per_step * 1
+assert run_penalty(run_count=6, config=cfg) == cfg.run_penalty_per_step * 2
+```
+
+#### `test_chord_tone_on_strong_beat`
+
+```python
+cfg = load_solver_config()
+# Degree 1 is a chord tone of I = {1, 3, 5}. No cost.
+assert chord_tone_cost(1, frozenset({1, 3, 5}), "strong", cfg) == 0.0
+# Degree 2 is not a chord tone. Penalised.
+assert chord_tone_cost(2, frozenset({1, 3, 5}), "strong", cfg) == cfg.non_chord_tone_cost
+# Weak beat: no cost regardless.
+assert chord_tone_cost(2, frozenset({1, 3, 5}), "weak", cfg) == 0.0
+```
+
+### 9.2 Hard Constraint Tests
+
+#### `test_hc1_stasis_blocks`
+
+```python
+# Three identical pitch levels → INF
+cost, rule = hard_constraint_cost(
+    prev_prev_pl=5, prev_pl=5, curr_pl=5,
+    leader_prev_pl=0, leader_curr_pl=0,
+    prev_degree=6, curr_degree=6,
+    leader_prev_degree=1, leader_curr_degree=1,
+    config=cfg,
+)
+assert cost == float("inf")
+assert "stasis" in rule
+```
+
+#### `test_hc1_two_repeats_allowed`
+
+```python
+# Only two identical: no violation.
+cost, rule = hard_constraint_cost(
+    prev_prev_pl=4, prev_pl=5, curr_pl=5,
+    leader_prev_pl=0, leader_curr_pl=0,
+    prev_degree=6, curr_degree=6,
+    leader_prev_degree=1, leader_curr_degree=1,
+    config=cfg,
+)
+assert cost == 0.0
+```
+
+#### `test_hc3_parallel_fifths_blocked`
+
+```python
+# Setup: follower opening_degree=1, leader opening_degree=1.
+# Follower: prev_pl=0 (degree 1) → curr_pl=1 (degree 2). Moves up.
+# Leader: prev_pl=-4 (degree 4) → curr_pl=-3 (degree 5). Moves up.
+# Interval at t-1: (1 - 4) % 7 = 4 (fifth).
+# Interval at t:   (2 - 5) % 7 = 4 (fifth).
+# Same perfect interval class, both move, same direction → parallel fifth.
+cost, rule = hard_constraint_cost(
+    prev_prev_pl=None, prev_pl=0, curr_pl=1,
+    leader_prev_pl=-4, leader_curr_pl=-3,
+    prev_degree=1, curr_degree=2,
+    leader_prev_degree=4, leader_curr_degree=5,
+    config=cfg,
+)
+assert cost == float("inf")
+assert "parallel" in rule
+```
+
+#### `test_hc3_contrary_into_fifth_allowed`
+
+```python
+# Follower: prev_pl=0 (degree 1) → curr_pl=1 (degree 2). Moves up.
+# Leader: prev_pl=-3 (degree 5) → curr_pl=-4 (degree 4). Moves down.
+# Interval at t-1: (1 - 5) % 7 = 3. Not perfect.
+# Interval at t:   (2 - 4) % 7 = 5 (sixth). Not perfect.
+# Different interval classes, contrary motion → allowed.
+cost, rule = hard_constraint_cost(
+    prev_prev_pl=None, prev_pl=0, curr_pl=1,
+    leader_prev_pl=-3, leader_curr_pl=-4,
+    prev_degree=1, curr_degree=2,
+    leader_prev_degree=5, leader_curr_degree=4,
+    config=cfg,
+)
+assert cost == 0.0
+```
+
+### 9.3 Solver Integration Tests
+
+#### `test_solve_all_knots_returns_knots`
+
+When every grid position is a knot, the solver has no freedom.
+It must return exactly the knot sequence and compute the total cost
+of that fixed path.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+    EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+    EpisodeKnot(onset=Fraction(3, 4), degree=1, pitch_level=0),
+]
+grid = [(k.onset, Fraction(1, 4)) for k in knots]
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=None,
+    pl_low=-7, pl_high=7,
+    opening_degree=1,
+    metre=(4, 4),
+    mode="major",
+)
+assert result.degrees == (1, 2, 3, 1)
+assert result.pitch_levels == (0, 1, 2, 0)
+assert result.total_cost < float("inf")
+```
+
+#### `test_solve_prefers_stepwise`
+
+A 4-position grid with knots at positions 0 and 3. Positions 1 and
+2 are free. The solver should prefer stepwise motion.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(3, 4), degree=4, pitch_level=3),
+]
+grid = [
+    (Fraction(0), Fraction(1, 4)),
+    (Fraction(1, 4), Fraction(1, 4)),
+    (Fraction(1, 2), Fraction(1, 4)),
+    (Fraction(3, 4), Fraction(1, 4)),
+]
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=None,
+    pl_low=-7, pl_high=7,
+    opening_degree=1,
+    metre=(4, 4),
+    mode="major",
+)
+# Stepwise: 0, 1, 2, 3
+assert result.pitch_levels == (0, 1, 2, 3)
+```
+
+#### `test_solve_avoids_parallel_fifths`
+
+Two voices. The leader ascends stepwise. The follower starts a fifth
+below. Verify the solver avoids parallel fifths.
+
+```python
+# Leader opening_degree=1: pls (0, 1, 2, 3) → degrees (1, 2, 3, 4).
+# Follower opening_degree=1: if follower also went (−4, −3, −2, −1),
+# degrees would be (4, 5, 6, 7). Intervals: all (4−1)%7=3 ... no.
+#
+# Better: leader opening_degree=5, follower opening_degree=1.
+# Leader pls (0, 1, 2, 3) → degrees (5, 6, 7, 1).
+# Follower at pl=0 → degree 1. Interval (1−5)%7 = 3. Not perfect.
+#
+# To get a perfect interval: follower degree 5, leader degree 1.
+# (5−1)%7 = 4. That's a fifth.
+# Leader opening_degree=1: pls (0, 1, 2, 3) → degrees (1, 2, 3, 4).
+# Follower opening_degree=5: pl=0 → degree 5. (5−1)%7 = 4 = fifth.
+# If follower goes stepwise (0, 1, 2, 3) → degrees (5, 6, 7, 1).
+# Intervals: 4, 4, 4, 4. All fifths, all same direction → parallel.
+# The solver MUST avoid this.
+
+leader = ExistingVoiceGrid(
+    degrees=(1, 2, 3, 4),
+    pitch_levels=(0, 1, 2, 3),
+    opening_degree=1,
+    is_above=True,
+)
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=0),
+    EpisodeKnot(onset=Fraction(3, 4), degree=1, pitch_level=3),
+]
+grid = [
+    (Fraction(0), Fraction(1, 4)),
+    (Fraction(1, 4), Fraction(1, 4)),
+    (Fraction(1, 2), Fraction(1, 4)),
+    (Fraction(3, 4), Fraction(1, 4)),
+]
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=leader,
+    pl_low=-7, pl_high=7,
+    opening_degree=5,
+    metre=(4, 4),
+    mode="major",
+)
+# Verify no parallel perfect intervals in the result.
+for i in range(1, len(result.degrees)):
+    prev_iv = (result.degrees[i - 1] - leader.degrees[i - 1]) % 7
+    curr_iv = (result.degrees[i] - leader.degrees[i]) % 7
+    if prev_iv in PERFECT_INTERVAL_CLASSES and curr_iv in PERFECT_INTERVAL_CLASSES:
+        if prev_iv == curr_iv:
+            f_dir = result.pitch_levels[i] - result.pitch_levels[i - 1]
+            l_dir = leader.pitch_levels[i] - leader.pitch_levels[i - 1]
+            assert not (f_dir != 0 and l_dir != 0 and (f_dir > 0) == (l_dir > 0)), (
+                f"Parallel perfect at position {i}"
+            )
+```
+
+#### `test_solve_suspension_preferred`
+
+Set up a grid where holding a note into a strong beat creates a
+suspension (prepared dissonance resolving down). Verify the solver
+produces a valid path — the suspension reward (-18) makes this the
+cheapest option when preparation and resolution are available.
+
+```python
+# Leader: degree 5 sustained throughout (pl=-3 at opening_degree=5).
+# Follower opening_degree=1: knot at pl=4 (degree 5 above the
+# opening octave), ending knot at pl=3 (degree 4).
+# Beat 2 is strong (beat 3 in 4/4). If follower holds pl=4 from
+# beat 1 into beat 2, interval (5-5)%7=0 (unison) — consonant, not
+# a dissonance. We need the leader on a different degree to create
+# dissonance. Use leader degree 4 (sustained at pl=-4).
+# At beat 2: follower degree 5, leader degree 4.
+# Interval (5-4)%7 = 1 → dissonant. If approached by holding
+# (approach_pl == follower_pl) and resolved down (departure_pl =
+# follower_pl - 1), that's a suspension → reward of -18.
+leader = ExistingVoiceGrid(
+    degrees=(4, 4, 4, 4),
+    pitch_levels=(-4, -4, -4, -4),
+    opening_degree=4,
+    is_above=False,
+)
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
+    EpisodeKnot(onset=Fraction(3, 4), degree=4, pitch_level=3),
+]
+grid = [
+    (Fraction(0), Fraction(1, 4)),
+    (Fraction(1, 4), Fraction(1, 4)),
+    (Fraction(1, 2), Fraction(1, 4)),
+    (Fraction(3, 4), Fraction(1, 4)),
+]
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=leader,
+    pl_low=-7, pl_high=14,
+    opening_degree=1,
+    metre=(4, 4),
+    mode="major",
+)
+assert result.total_cost < float("inf")
+assert len(result.degrees) == 4
+```
+
+#### `test_solve_no_existing_voice`
+
+When existing_voice is None (leader with no other voice), the solver
+runs purely on melodic costs. No pairwise terms.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(1), degree=5, pitch_level=-3),
+]
+grid = [
+    (Fraction(0), Fraction(1, 4)),
+    (Fraction(1, 4), Fraction(1, 4)),
+    (Fraction(1, 2), Fraction(1, 4)),
+    (Fraction(3, 4), Fraction(1, 4)),
+    (Fraction(1), Fraction(1, 4)),
+]
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=None,
+    pl_low=-7, pl_high=7,
+    opening_degree=1,
+    metre=(4, 4),
+    mode="major",
+)
+assert result.total_cost < float("inf")
+assert result.pitch_levels[0] == 0
+assert result.pitch_levels[-1] == -3
+```
+
+#### `test_solve_fallback_on_infeasible`
+
+Construct a scenario where hard constraints block all transitions
+at some beat. Verify the solver falls back to soft-only mode and
+produces a valid (finite-cost) result.
+
+```python
+# Pathologically tight: pl range is [0, 1], leader at pl=0.
+# Only 2 legal pitches. If HC1 blocks repeated pl, the solver
+# oscillates. If HC3 blocks parallel motion, it may be stuck.
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(3, 4), degree=2, pitch_level=1),
+]
+grid = [(Fraction(i, 4), Fraction(1, 4)) for i in range(4)]
+leader = ExistingVoiceGrid(
+    degrees=(5, 5, 5, 5),
+    pitch_levels=(-4, -4, -4, -4),
+    opening_degree=5,
+    is_above=False,
+)
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=leader,
+    pl_low=0, pl_high=1,
+    opening_degree=1,
+    metre=(4, 4),
+    mode="major",
+)
+# Must not return INF — fallback mode guarantees a path.
+assert result.total_cost < float("inf")
+```
+
+#### `test_solve_contour_shapes_path`
+
+Two identical setups, one with contour apex at 0.3 (early peak),
+one at 0.7 (late peak). The paths should differ: early-peak should
+have higher pitch levels in the first half, late-peak in the second
+half.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(2), degree=1, pitch_level=0),
+]
+grid = [(Fraction(i, 4), Fraction(1, 4)) for i in range(9)]
+
+result_early = solve_episode_voice(
+    rhythm_grid=grid, knots=knots, existing_voice=None,
+    pl_low=-7, pl_high=7, opening_degree=1,
+    metre=(4, 4), mode="major",
+    contour_apex=4, contour_apex_pos=0.3,
+)
+result_late = solve_episode_voice(
+    rhythm_grid=grid, knots=knots, existing_voice=None,
+    pl_low=-7, pl_high=7, opening_degree=1,
+    metre=(4, 4), mode="major",
+    contour_apex=4, contour_apex_pos=0.7,
+)
+# Early peak: max pl should be in first half.
+early_max_idx = result_early.pitch_levels.index(max(result_early.pitch_levels))
+late_max_idx = result_late.pitch_levels.index(max(result_late.pitch_levels))
+assert early_max_idx < late_max_idx
+```
+
+#### `test_solve_chord_tone_preference`
+
+Provide a chord context (e.g. I = {1, 3, 5}) at a strong beat with
+a free position. Verify the solver prefers a chord tone over a non-
+chord tone.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=4),
+]
+grid = [
+    (Fraction(0), Fraction(1, 4)),
+    (Fraction(1, 4), Fraction(1, 4)),   # free, strong beat in 2/4
+    (Fraction(1, 2), Fraction(1, 4)),
+]
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=None,
+    pl_low=-7, pl_high=7,
+    opening_degree=1,
+    metre=(2, 4),
+    mode="major",
+    chord_tones_per_beat=[
+        frozenset({1, 3, 5}),
+        frozenset({1, 3, 5}),
+        frozenset({5, 7, 2}),
+    ],
+)
+# Position 1 is free on a strong beat with chord I.
+# Degree 3 (pl=2) is a chord tone and stepwise from 1.
+# Solver should choose it.
+assert result.degrees[1] in {1, 3, 5}
+```
+
+### 9.4 Edge Case Tests
+
+#### `test_solve_two_positions_minimal`
+
+The smallest possible grid: just two positions, both knots.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+]
+grid = [(Fraction(0), Fraction(1, 4)), (Fraction(1, 4), Fraction(1, 4))]
+result = solve_episode_voice(
+    rhythm_grid=grid, knots=knots, existing_voice=None,
+    pl_low=-7, pl_high=7, opening_degree=1,
+    metre=(4, 4), mode="major",
+)
+assert len(result.degrees) == 2
+assert result.total_cost < float("inf")
+```
+
+#### `test_solve_single_free_position`
+
+Three positions: knot, free, knot. The solver must fill one position.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+]
+grid = [
+    (Fraction(0), Fraction(1, 4)),
+    (Fraction(1, 4), Fraction(1, 4)),
+    (Fraction(1, 2), Fraction(1, 4)),
+]
+result = solve_episode_voice(
+    rhythm_grid=grid, knots=knots, existing_voice=None,
+    pl_low=-7, pl_high=7, opening_degree=1,
+    metre=(4, 4), mode="major",
+)
+assert result.pitch_levels[0] == 0
+assert result.pitch_levels[2] == 2
+# Middle should be stepwise: pl=1 (degree 2)
+assert result.pitch_levels[1] == 1
+```
+
+#### `test_solve_wide_range_prefers_centre`
+
+With a very wide legal range (pl -14 to +14) and distant knots,
+the solver should prefer the central register (via contour cost and
+spacing), not extremes.
+
+```python
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(2), degree=1, pitch_level=0),
+]
+grid = [(Fraction(i, 4), Fraction(1, 4)) for i in range(9)]
+result = solve_episode_voice(
+    rhythm_grid=grid, knots=knots, existing_voice=None,
+    pl_low=-14, pl_high=14, opening_degree=1,
+    metre=(4, 4), mode="major",
+)
+# No pitch level should exceed ±7 (contour keeps it near centre).
+for pl in result.pitch_levels:
+    assert -8 <= pl <= 8
+```
+
+#### `test_assertion_knots_not_in_range`
+
+```python
+# Knot pl outside legal range → assertion error.
+import pytest
+with pytest.raises(AssertionError):
+    solve_episode_voice(
+        rhythm_grid=[(Fraction(0), Fraction(1, 4)), (Fraction(1, 4), Fraction(1, 4))],
+        knots=[
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 4), degree=1, pitch_level=10),
+        ],
+        existing_voice=None,
+        pl_low=-7, pl_high=7,
+        opening_degree=1, metre=(4, 4), mode="major",
+    )
+```
+
+#### `test_assertion_mismatched_grid_lengths`
+
+```python
+# existing_voice length != grid length → assertion error.
+import pytest
+with pytest.raises(AssertionError):
+    solve_episode_voice(
+        rhythm_grid=[(Fraction(0), Fraction(1, 4)), (Fraction(1, 4), Fraction(1, 4))],
+        knots=[
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+        ],
+        existing_voice=ExistingVoiceGrid(
+            degrees=(1, 2, 3),  # 3 entries, grid has 2
+            pitch_levels=(0, 1, 2),
+            opening_degree=1, is_above=True,
+        ),
+        pl_low=-7, pl_high=7,
+        opening_degree=1, metre=(4, 4), mode="major",
+    )
+```
+
+### 9.5 Tritone Special Case
+
+#### `test_tritone_treated_as_dissonant`
+
+Degrees 4 and 7 in major have interval class (4-7)%7 = 4, nominally
+in `CONSONANT_INTERVAL_CLASSES`. But `{4, 7}` is in `TRITONE_PAIRS_MAJOR`,
+so the dissonance function must treat the pair as dissonant and apply
+the tritone surcharge regardless of the generic interval class.
+
+```python
+cfg = load_solver_config()
+cost = dissonance_at_departure(
+    follower_degree=4, leader_degree=7,
+    beat_strength="strong",
+    approach_pl=None, departure_pl=4,
+    follower_pl=3, leader_pl=-4,
+    mode="major", config=cfg,
+)
+assert cost > 0
+```
+
+### 9.6 Performance Test
+
+#### `test_solve_12_position_under_100ms`
+
+A 12-position grid (3 bars of 4/4 at crotchet resolution) with
+2 knots and 1 existing voice. Must complete in under 100ms.
+
+```python
+import time
+knots = [
+    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+    EpisodeKnot(onset=Fraction(11, 4), degree=5, pitch_level=-3),
+]
+grid = [(Fraction(i, 4), Fraction(1, 4)) for i in range(12)]
+leader = ExistingVoiceGrid(
+    degrees=tuple(((i % 7) + 1) for i in range(12)),
+    pitch_levels=tuple(range(-5, 7)),
+    opening_degree=3,
+    is_above=True,
+)
+start = time.perf_counter()
+result = solve_episode_voice(
+    rhythm_grid=grid,
+    knots=knots,
+    existing_voice=leader,
+    pl_low=-10, pl_high=10,
+    opening_degree=1,
+    metre=(4, 4),
+    mode="major",
+)
+elapsed = time.perf_counter() - start
+assert elapsed < 0.1
+assert result.total_cost < float("inf")
+```
+
+---
+
+## 10. Design Notes
+
+### 10.1 Why Not Import Andante's Viterbi
+
+Andante operates in MIDI pitches. Every interval computation, every
+consonance check, every spacing calculation uses semitones and pitch
+classes. Brava operates in diatonic degrees and pitch levels (L025:
+octave must be explicit, no proximity inference). Converting at the
+boundary creates a seam where bugs accumulate — exactly the class of
+problems that motivated L025. The cost terms are the same concepts;
+the representation is not. Writing from scratch in Brava's native
+domain is cleaner than adapting.
+
+### 10.2 Why Second-Order
+
+The cost function has three terms that require prev_prev_pl: leap
+recovery (was the previous move a leap?), zigzag (was the previous
+move a step in the opposite direction?), and pitch return (are we
+returning to the note two steps back?). First-order DP cannot
+evaluate these. The run-count state tracks consecutive same-direction
+steps, which is a compressed encoding of the trajectory history.
+
+### 10.3 Tritone Resolution
+
+The tritone (diminished fifth / augmented fourth) is a special case
+where the generic diatonic interval class (4 = fifth) is nominally
+consonant but the specific degree pair produces a dissonant sound.
+This is handled by an explicit degree-pair check in the dissonance
+function, overriding the generic interval-class consonance. The
+Andante codebase handles this via the semitone check (6 semitones mod
+12 is not in the consonant set). In the diatonic domain we must
+handle it explicitly.
+
+### 10.4 Relationship to sounds_nice
+
+The sounds_nice spec (`Tier4_Specs/sounds_nice.md`) is deleted. The
+episode solver's cost function is the quality function. The total cost
+of the solved path IS the quality score. The research document
+(`Tier5_Guides/sounds_nice.md`) is retained as background reading.
+
+---
+
+## 11. File Dependencies
+
+```
+src/episode/
+    __init__.py              # empty (L018)
+    episode_solver.py        # this spec
+    solver_config.py         # SolverConfig dataclass + YAML loader
+
+data/episode/
+    solver_config.yaml       # default constants (§3)
+
+tests/
+    test_episode_solver.py   # all tests (§9)
+```
+
+Imports from existing Brava code:
+- `subject_generator.constants.CONSONANT_INTERVAL_CLASSES`
+- `subject_generator.harmony.wrap_degree`
+- `subject_generator.metre.bar_length`
+
+No imports from Andante.

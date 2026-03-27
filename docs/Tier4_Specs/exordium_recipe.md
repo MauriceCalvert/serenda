@@ -1,0 +1,278 @@
+# Spec: exordium_recipe.py
+
+**Responsibility:** Load an exordium recipe YAML file by name, validate it
+against the recipe schema, and return a frozen dataclass. Resolve symbolic
+onsets and material references against a `GeneratedSubjectPair` and
+`ResolvedBrief` to produce a list of `ExordiumEvent` ready for rendering.
+
+**File:** `src/exordium_recipe.py`
+**Data:** `data/exordia/*.yaml`
+
+**Design:** exordium_design.md §11.
+**Vocabulary:** definitions.md (Exordium Recipes, Materials, Symbolic Onsets).
+
+---
+
+## Constants
+
+```python
+EXORDIA_DIR: Path = DATA_ROOT / "exordia"
+
+VALID_MATERIALS: frozenset[str] = frozenset({
+    "subject", "answer", "counter_subject",
+    "subject_inverted", "silent",
+})
+
+VALID_SYMBOLIC_ONSETS: frozenset[str] = frozenset({
+    "0", "subject_end", "answer_end",
+    "stretto_offset", "half_subject",
+})
+```
+
+---
+
+## Data Types
+
+### ExordiumEventSpec
+
+One event in a recipe, as loaded from YAML (unresolved).
+
+```python
+@dataclass(frozen=True)
+class ExordiumEventSpec:
+    voice:    int     # 0-based voice index
+    material: str     # from VALID_MATERIALS
+    onset:    str     # symbolic onset string
+```
+
+### ExordiumRecipe
+
+A complete recipe as loaded from YAML.
+
+```python
+@dataclass(frozen=True)
+class ExordiumRecipe:
+    name:        str
+    voice_count: tuple[int, int]          # (min, max) supported
+    events:      tuple[ExordiumEventSpec, ...]
+```
+
+### ExordiumEvent
+
+A resolved event ready for rendering. All symbolic references
+replaced with concrete values.
+
+```python
+@dataclass(frozen=True)
+class ExordiumEvent:
+    voice:        int              # 0-based voice index
+    material:     str              # from VALID_MATERIALS
+    onset:        Fraction         # resolved whole-note offset
+    degrees:      list[int]        # 1-based diatonic degrees
+    durations:    list[Fraction]   # whole-note units
+    pitch_levels: list[int]        # cumulative diatonic offsets
+```
+
+`ExordiumEventSpec` and `ExordiumRecipe` live in `domain.py`.
+`ExordiumEvent` lives in `domain.py`.
+
+---
+
+## Function: `load_recipe`
+
+```python
+def load_recipe(
+    name: str,
+    exordia_dir: Path = EXORDIA_DIR,
+) -> ExordiumRecipe:
+```
+
+Load `exordia_dir / f"{name}.yaml"`. Parse YAML. Validate:
+- `name` field matches filename stem.
+- `voice_count` is `[min, max]` with 1 <= min <= max <= 8.
+- `events` is a non-empty list.
+- Each event has `voice` (int >= 0), `material` (in VALID_MATERIALS),
+  `onset` (in VALID_SYMBOLIC_ONSETS or parseable as a Fraction string).
+- No two events share the same `(voice, onset)` pair.
+
+Raises `FileNotFoundError` if the file does not exist.
+Raises `ValueError` naming the offending field on validation failure.
+
+Returns a frozen `ExordiumRecipe`.
+
+---
+
+## Function: `resolve_onset`
+
+```python
+def resolve_onset(
+    onset_str: str,
+    pair: GeneratedSubjectPair,
+) -> Fraction:
+```
+
+Resolve a symbolic onset string to a concrete `Fraction`.
+
+| Input | Resolution |
+|---|---|
+| `"0"` | `Fraction(0)` |
+| `"subject_end"` | `sum(pair.subject_durations)` |
+| `"answer_end"` | `sum(pair.subject_durations) + sum(pair.answer_durations)` |
+| `"stretto_offset"` | `pair.stretto_offset` (assert not None) |
+| `"half_subject"` | `sum(pair.subject_durations) / 2` |
+| Fraction string | `Fraction(onset_str)` |
+
+Assert that the result is non-negative.
+
+---
+
+## Function: `resolve_material`
+
+```python
+def resolve_material(
+    material: str,
+    pair: GeneratedSubjectPair,
+) -> tuple[list[int], list[Fraction], list[int]]:
+```
+
+Return `(degrees, durations, pitch_levels)` for the given material.
+
+| Material | degrees | durations | pitch_levels |
+|---|---|---|---|
+| `subject` | pair.subject_degrees | pair.subject_durations | pair.subject_pitch_levels |
+| `answer` | pair.answer_degrees | pair.answer_durations | `compute_pitch_levels(pair.answer_degrees)` |
+| `counter_subject` | pair.cs1_degrees | pair.cs1_durations | pair.cs1_pitch_levels |
+| `subject_inverted` | `invert_degrees(pair.subject_degrees)` | pair.subject_durations | computed from inverted degrees |
+| `silent` | `[]` | `[]` | `[]` |
+
+`invert_degrees` mirrors each degree around the first degree:
+`inverted[i] = 2 * degrees[0] - degrees[i]`. Wrap to 1-7 range.
+`compute_pitch_levels` is imported from `src.subject_generator.harmony`.
+
+Assert material is in VALID_MATERIALS.
+
+---
+
+## Function: `resolve_recipe`
+
+```python
+def resolve_recipe(
+    recipe: ExordiumRecipe,
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> list[ExordiumEvent]:
+```
+
+Resolve all events in the recipe against the pair and brief.
+
+1. Assert `brief.voice_count` is within `recipe.voice_count` range.
+2. For each `ExordiumEventSpec` in `recipe.events`:
+   a. Call `resolve_onset` to get the concrete onset.
+   b. Call `resolve_material` to get degrees, durations, pitch_levels.
+   c. Construct an `ExordiumEvent`.
+3. Sort the result by `(onset, voice)`.
+4. Return the sorted list.
+
+Assert no event references a voice index >= brief.voice_count.
+
+---
+
+## Tests
+
+### `test_load_standard_exposition`
+`load_recipe("standard_exposition")` returns an `ExordiumRecipe`
+with 3 events, voice_count=(2,4), name="standard_exposition".
+
+### `test_load_stretto_exposition`
+`load_recipe("stretto_exposition")` returns an `ExordiumRecipe`
+with 3 events. The second event has onset="stretto_offset".
+
+### `test_load_inverted_answer`
+`load_recipe("inverted_answer")` returns an `ExordiumRecipe`
+with 3 events. The second event has material="subject_inverted".
+
+### `test_load_nonexistent`
+`load_recipe("nonexistent")` raises `FileNotFoundError`.
+
+### `test_load_invalid_material`
+A recipe YAML with material="bagpipes" raises `ValueError`.
+
+### `test_load_duplicate_voice_onset`
+A recipe with two events at (voice=0, onset="0") raises `ValueError`.
+
+### `test_resolve_onset_zero`
+`resolve_onset("0", pair)` returns `Fraction(0)`.
+
+### `test_resolve_onset_subject_end`
+`resolve_onset("subject_end", pair)` returns sum of subject_durations.
+
+### `test_resolve_onset_stretto`
+`resolve_onset("stretto_offset", pair)` returns `pair.stretto_offset`.
+
+### `test_resolve_onset_fraction_string`
+`resolve_onset("1/2", pair)` returns `Fraction(1, 2)`.
+
+### `test_resolve_material_subject`
+Returns pair.subject_degrees, pair.subject_durations, pair.subject_pitch_levels.
+
+### `test_resolve_material_silent`
+Returns three empty lists.
+
+### `test_resolve_recipe_standard`
+Given a standard_exposition recipe and a valid pair, returns 3
+ExordiumEvents sorted by onset, with correct degrees and durations.
+
+### `test_resolve_recipe_voice_count_mismatch`
+A recipe with voice_count=(3,4) and a brief with voice_count=2
+raises AssertionError.
+
+---
+
+## Changes to brief_resolver.py
+
+Add one step after the genre file is loaded and before building
+ResolvedBrief:
+
+1. Read `exordium` field from merged dict. Default: `"standard_exposition"`.
+2. Call `load_recipe(name=exordium_name, exordia_dir=EXORDIA_DIR)` to
+   validate the recipe exists and is well-formed.
+3. Store the name string (not the loaded recipe) on ResolvedBrief.
+
+Add to `ResolvedBrief`:
+```python
+exordium: str  # recipe name, e.g. "standard_exposition"
+```
+
+The recipe is loaded again at render time by the exordium writer
+or opening generator. The resolver validates existence only.
+
+---
+
+## Changes to genre YAML files
+
+Add one line to each genre file:
+
+```yaml
+# invention.genre.yaml
+exordium: standard_exposition
+
+# fugue_2.genre.yaml
+exordium: standard_exposition
+```
+
+---
+
+## Changes to exordium_writer.py
+
+Replace `_build_exordium_events` with a generic recipe interpreter:
+
+1. Call `load_recipe(brief.exordium)`.
+2. Call `resolve_recipe(recipe, pair, brief)`.
+3. For each `ExordiumEvent`, call `_pick_voice_octave` (generalised
+   from `_pick_subject_octave`) and `_add_voice`.
+4. Return the event list.
+
+The octave-finding logic is extracted into a single function
+`_pick_voice_octave` that takes any degree sequence and finds a
+safe register, replacing the separate `_pick_subject_octave` and
+`_find_safe_cs_octave` functions.

@@ -696,7 +696,7 @@ does not know whether the result is MIDI, notation, or any other format. Adding
 a second output target means adding a second implementation of `OutputPort`, not
 modifying the domain.
 
-See `docs/Tier3_Specs/output_port.md` for the interface spec.
+See `docs/Tier4_Specs/output_port.md` for the interface spec.
 
 ---
 

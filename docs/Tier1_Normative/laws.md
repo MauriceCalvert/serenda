@@ -8,6 +8,7 @@
 - **A004** Repeats are performance, not composition
 - **A005** RNG in planner, determinism in executor
 - **A006** Domain logic independent of infrastructure (ports/adapters)
+- **A007** DRY
 
 ## Design
 

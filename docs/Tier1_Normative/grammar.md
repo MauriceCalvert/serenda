@@ -6,7 +6,7 @@ This document defines the formal structure of data types and
 YAML files. Terminal symbols must match definitions.md exactly.
 
 Only types present in `src/domain.py` and YAML files present in `data/`
-are listed here. Aspirational types belong in Tier2_Design.
+are listed here. Aspirational types belong in Tier3_Design.
 
 ---
 
@@ -296,17 +296,43 @@ instrument      ::= name: STRING
                     monophonic: BOOL
 ```
 
-### data/subjects/*.yaml
+### output/exordium/*.subject.yaml
 
 ```
-subject         ::= subject_degrees: [SIGNED_DEGREE+]
-                    subject_durations: [FRACTION_STRING+]
-                    cs_degrees: [SIGNED_DEGREE+]
-                    cs_durations: [FRACTION_STRING+]
-                    inversion_interval: 7 | 9 | 11
-                    answer_type: "tonal" | "real"
-                    tonal_answer_mutations: [{beat_index: NAT, semitone_adjustment: INT}*]
-                    strong_beat_intervals: [INT+]
+subject_yaml    ::= provenance: provenance_block
+                    subject: voice_block
+                    zones: zones_block
+                    octave_answer: answer_block
+                    fifth_answer: answer_block
+                    cs1: cs_block
+                    cs2: cs_block | NULL
+
+provenance_block ::= seed: INT
+                     home_key: KEY_STRING
+                     mode: "major" | "minor"
+                     affect: STRING
+                     archetype: STRING
+                     metre: [POS_INT, POS_INT]
+                     inversion_distances: [INT+]
+                     stretto_offset: FRACTION_STRING | NULL
+
+voice_block     ::= degrees: [DEGREE+]
+                     durations: [FRACTION_STRING+]
+                     pitch_levels: [INT+]
+
+zones_block     ::= kopfmotiv_end: POS_INT
+                     fortspinnung_end: POS_INT
+                     kadenz_end: POS_INT
+                     codetta_end: POS_INT | NULL
+
+answer_block    ::= degrees: [DEGREE+]
+                     durations: [FRACTION_STRING+]
+                     answer_type: "tonal" | "real" | "octave"
+
+cs_block        ::= degrees: [DEGREE+]
+                     durations: [FRACTION_STRING+]
+                     pitch_levels: [INT+]
+                     transform: STRING
 ```
 
 ### data/rules/counterpoint_rules.yaml

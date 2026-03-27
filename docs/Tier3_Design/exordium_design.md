@@ -562,4 +562,162 @@ now exposed as a parameter rather than hardcoded.
 
 ---
 
+---
+
+## 11. Exordium recipes as data (A003)
+
+### The problem with hardcoded exordium logic
+
+The `exordium_writer` tool and the future opening generator both
+hardcode a two-section structure: subject solo, then answer + CS.
+Adding a stretto exposition, inverted-answer exposition, or double-
+subject opening requires code changes. Every new imitative genre
+(ricercar, canzona, 3-voice fugue) needs its own code path.
+
+This violates A001 (if-chains forbidden) and A003 (rules are data).
+
+### The fix: recipe files
+
+An exordium recipe is a YAML file in `data/exordia/` that describes
+the voice-event sequence of an opening section. Each event specifies
+which voice, what material, and when it starts. The code becomes a
+generic recipe interpreter with zero musical knowledge.
+
+### Recipe schema
+
+```yaml
+# data/exordia/standard_exposition.yaml
+name: standard_exposition
+voice_count: [2, 4]          # min, max voices this recipe supports
+description: >
+  Subject solo followed by answer entry with counter-subject.
+
+events:
+  - voice: 0
+    material: subject
+    onset: "0"
+
+  - voice: 1
+    material: answer
+    onset: subject_end
+
+  - voice: 0
+    material: counter_subject
+    onset: subject_end
+```
+
+### Symbolic onset vocabulary
+
+Onsets are symbolic strings resolved at runtime from the
+`GeneratedSubjectPair` and `ResolvedBrief`. The interpreter
+resolves each string to a `Fraction` in whole-note units.
+
+| Value | Resolves to |
+|---|---|
+| `"0"` | `Fraction(0)` |
+| `subject_end` | sum of subject_durations |
+| `answer_end` | subject_end + sum of answer_durations |
+| `stretto_offset` | pair.stretto_offset (Fraction; assert not None) |
+| `half_subject` | subject_end / 2 |
+| A fraction string e.g. `"1/2"` | `Fraction(string)` |
+
+New symbolic names can be added to the interpreter without
+changing the schema. Adding a new onset symbol is a one-line
+code change in the resolver function.
+
+### Material vocabulary
+
+Each material string maps to a degree/duration sequence from
+the `GeneratedSubjectPair`. The interpreter extracts the
+appropriate fields and passes them to the voice renderer.
+
+| Value | Source fields |
+|---|---|
+| `subject` | subject_degrees, subject_durations, subject_pitch_levels |
+| `answer` | answer_degrees, answer_durations (pitch_levels computed) |
+| `counter_subject` | cs1_degrees, cs1_durations, cs1_pitch_levels |
+| `subject_inverted` | subject_degrees inverted, subject_durations |
+| `silent` | no events emitted |
+| `free` | deferred: free counterpoint (3+ voice seam) |
+
+### Genre reference
+
+The genre YAML gains one field:
+
+```yaml
+exordium: standard_exposition
+```
+
+The brief can override: `exordium: stretto_exposition`.
+
+The resolver loads `data/exordia/{name}.yaml` by the same
+pattern used for affect files.
+
+### Recipes that exist
+
+| File | Used by |
+|---|---|
+| `standard_exposition.yaml` | invention, fugue_2 (default) |
+| `stretto_exposition.yaml` | any genre via brief override |
+| `inverted_answer.yaml` | any genre via brief override |
+| `double_subject.yaml` | double fugue (future) |
+| `canon_opening.yaml` | canon, strict invention (future) |
+
+### 3-4 voice extension
+
+Recipes for 3+ voices add more events. A 3-voice fugue:
+
+```yaml
+events:
+  - voice: 0
+    material: subject
+    onset: "0"
+
+  - voice: 1
+    material: answer
+    onset: subject_end
+
+  - voice: 0
+    material: counter_subject
+    onset: subject_end
+
+  - voice: 2
+    material: subject
+    onset: answer_end
+
+  - voice: 1
+    material: counter_subject
+    onset: answer_end
+
+  - voice: 0
+    material: free
+    onset: answer_end
+```
+
+The interpreter iterates the event list and calls the voice
+renderer for each. No code changes for new voice counts.
+M007 compliance: each recipe file is well under 50 lines.
+
+### What does not change
+
+- The subject generator is unaffected.
+- The CS generator is unaffected.
+- The answer generator is unaffected.
+- The pair design is unaffected.
+- The rendering primitives (_add_voice, degrees_to_midi_with_octave)
+  are reused without change.
+- The octave-finding logic is retained but generalised: it takes
+  any degree sequence and finds a safe register, not just "subject"
+  or "answer" specifically.
+
+### Relationship to the opening generator
+
+The opening generator (formal_section_generators.md) will consume
+the same recipe files. The exordium_writer tool is the immediate
+consumer; the opening generator is the production consumer. Both
+use the same interpreter. Building the interpreter now for the tool
+means the opening generator gets it for free.
+
+---
+
 *End of design document.*

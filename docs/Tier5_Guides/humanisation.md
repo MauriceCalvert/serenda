@@ -772,6 +772,117 @@ original_offset,humanised_offset,humanised_velocity,humanised_duration
 
 ---
 
+## Appendix A: KTH Rule System — Calibrated Constants
+
+The KTH model (Kungliga Tekniska Högskolan, Stockholm) was developed by Anders Friberg,
+Johan Sundberg et al. from the late 1980s through 2006. It provides empirically calibrated
+default values for many of the rules implemented above. Where our engine overlaps with KTH,
+these values serve as validated starting points.
+
+### Key References
+
+- Friberg, A., Bresin, R., Sundberg, J. (2006). "Overview of the KTH rule system for
+  musical performance." Advances in Cognitive Psychology 2(2–3), 145–161.
+  **Start here — this is the comprehensive summary paper.**
+- Friberg, A. (1991). "Generative rules for music performance." Computer Music Journal 15(2).
+- Todd, N. (1985). "A model of expressive timing in tonal music." Music Perception 3(1).
+  (Foundational work on hierarchical tempo/dynamics curves.)
+
+### A.1 Final Ritardando (maps to §2.1 Rubato Engine)
+
+KTH models the cadential slowdown as an inverse-square profile. If the last N beats of a
+phrase are indexed k=1..N from the end:
+
+    slowdown_factor(k) ≈ 1 + depth × (k / N)²
+
+where `depth` is typically 0.30–0.40 (i.e. the final note is 30–40% longer than nominal).
+The curve is steeper than linear — most of the deceleration is concentrated in the last
+2–3 beats. This maps directly to the `cadence_ritardando_strength` parameter.
+
+### A.2 Phrase Arc (maps to §2.1 Rubato Engine)
+
+KTH uses a parabolic tempo curve within each phrase:
+
+    tempo_multiplier(pos) ≈ 1 + arc_depth × (1 - 4 × (pos - 0.5)²)
+
+where `pos` is 0.0–1.0 within the phrase and `arc_depth` is ±0.03–0.05. The peak tempo
+occurs at phrase midpoint. This is more conservative than our model's peak at 0.4, but
+Friberg's data was averaged across styles; baroque phrase peaks do tend earlier.
+
+### A.3 Metrical Weight (maps to §1.2 Metric Hierarchy)
+
+KTH computes a duration multiplier from metrical level:
+
+    multiplier = 1 + k × (L_max - L) / L_max
+
+where:
+- L = metrical level of this beat (0 = bar level, 1 = half-bar, etc.)
+- L_max = deepest subdivision level present
+- k = tuning constant, calibrated at 0.03–0.05
+
+The same weights drive velocity with a separate gain constant. Our §1.2 metric weights
+(1.0, 0.7, 0.4, 0.2, 0.1) are compatible — they encode the same hierarchy, just
+normalised differently.
+
+### A.4 Articulation Defaults (maps to §4.1 Duration Modification)
+
+KTH default note duration = 85% of inter-onset interval (we use 92% — KTH's value is
+crisper, more suited to harpsichord than piano). Legato overlap = 20–30 ms. These align
+with our harpsichord profile (0.88) better than our piano profile (0.92).
+
+### A.5 Leap Articulation (maps to §1.4 Melodic Contour)
+
+After a melodic leap (interval > a third), KTH shortens the preceding note by ~10–15%
+of its duration, creating a micro-gap. This is independent of the motor model delay
+and stacks with it.
+
+### A.6 Duration Contrast
+
+Short notes are shortened proportionally, long notes lengthened. KTH applies a power-law
+transform:
+
+    performed_duration = nominal_duration ^ exponent
+
+where `exponent` ≈ 1.1–1.2. This exaggerates rhythmic contrast without changing the
+beat grid.
+
+### A.7 Pitch-Based Velocity (maps to §3.4 Contour Following)
+
+KTH adds a small velocity increment proportional to pitch height. Calibrated at roughly
++0.5 velocity units per semitone above middle C. Our contour model uses a similar linear
+mapping but over a wider range.
+
+### A.8 Harmonic Charge (maps to §3.3 Harmonic Tension)
+
+KTH uses a simple tension measure: notes on dissonant intervals are louder (+3–5 velocity
+units) and held fractionally longer (+2–3%). Our model is more detailed (appoggiatura
+detection, resolution quality), but KTH's baseline values are useful calibration anchors.
+
+### A.9 Tuning Summary
+
+The 6 most influential KTH parameters mapped to our config:
+
+| KTH Parameter | Calibrated Value | Our Config Key |
+|---|---|---|
+| Ritardando depth | 0.30–0.40 | `rubato.cadence_ritardando_strength` |
+| Ritardando extent | last 15–20% of phrase | `rubato.cadence_ritardando_start` |
+| Phrase arc magnitude | ±0.03–0.05 | `rubato.max_acceleration/deceleration` |
+| Metrical weight k | 0.03–0.05 | `metric.hierarchy_strength` (rescale) |
+| Articulation ratio | 0.85 | `articulation.default_duration_factor` |
+| Velocity range | ±8–12 units | `dynamics.phrase_envelope_strength` |
+
+### A.10 Honest Assessment
+
+In Friberg's own listening tests, KTH-processed performances were rated significantly
+more musical than mechanical playback, but significantly less musical than real human
+performances. The result sits roughly halfway between the two. Our engine goes beyond
+KTH (motor model, O-U drift, voice balance, harmonic awareness), so we should do better
+— but "the professional musician will wonder who played it" remains aspirational rather
+than assured. Baroque repertoire narrows the gap because the conventions are more rigid
+and the expressive vocabulary narrower.
+
+---
+
 ## Summary
 
 **Total new modules**: ~20 Python files

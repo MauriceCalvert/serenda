@@ -53,3 +53,14 @@ For your system, the practical question is which of these are tractable to gener
 
 **Free** — toccata, fantasia. Hardest to formalise. These rely heavily on idiomatic keyboard gesture and performer intuition. Probably last priority.
 
+---
+
+## Implementation
+
+The imitative opening techniques above are implemented as YAML
+recipe files in `data/exordia/`. See exordium_design.md §11 for
+the recipe schema, symbolic onset vocabulary, material vocabulary,
+and the genre reference mechanism. Non-imitative openings
+(homophonic, pattern-based, free) require a different
+`composition_model` and are out of scope for the imitative pipeline.
+
