@@ -541,6 +541,27 @@ def solve_pitch_sequence(
             ).only_enforce_if(is_step.negated())
             objective_terms.append(is_step * ctx.objective_weights.stepwise_bonus)
 
+    # Direction continuity: reward consecutive intervals sharing direction.
+    # Penalises zigzag melodies where every note reverses direction.
+    # Uses pitch levels (unambiguous direction) not degrees.
+    if n >= 3:
+        continuity_weight: int = 40
+        for k in range(n - 2):
+            # iv[k] = pl[k+1] - pl[k], iv[k+1] = pl[k+2] - pl[k+1]
+            # Same direction if both positive or both negative.
+            same_dir: cp_model.IntVar = model.new_bool_var(name=f"samedir_{k}")
+            # both ascending: pl[k+1] > pl[k] AND pl[k+2] > pl[k+1]
+            both_asc: cp_model.IntVar = model.new_bool_var(name=f"bothasc_{k}")
+            model.add(pl[k + 1] > pl[k]).only_enforce_if(both_asc)
+            model.add(pl[k + 2] > pl[k + 1]).only_enforce_if(both_asc)
+            # both descending: pl[k+1] < pl[k] AND pl[k+2] < pl[k+1]
+            both_desc: cp_model.IntVar = model.new_bool_var(name=f"bothdesc_{k}")
+            model.add(pl[k + 1] < pl[k]).only_enforce_if(both_desc)
+            model.add(pl[k + 2] < pl[k + 1]).only_enforce_if(both_desc)
+            # same_dir = both_asc OR both_desc
+            model.add_max_equality(same_dir, [both_asc, both_desc])
+            objective_terms.append(same_dir * continuity_weight)
+
     # Contrary motion (CS only)
     if ctx.fixed_voices and ctx.objective_weights.contrary_motion_bonus > 0:
         fv0: FixedVoice = ctx.fixed_voices[0]
