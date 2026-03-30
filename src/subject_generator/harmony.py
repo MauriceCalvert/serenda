@@ -83,15 +83,10 @@ def degree_distance(d1: int, d2: int) -> int:
 def compute_pitch_levels(
     degrees: list[int] | tuple[int, ...],
 ) -> list[int]:
-    """Cumulative diatonic pitch level from a degree sequence. pl[0] = 0.
-
-    Uses raw degree difference (d2 - d1) with no wrapping.  The subject
-    generator controls which degrees appear; if the resulting interval is
-    too wide, downstream range checks will catch it.
-    """
+    """Cumulative diatonic pitch level from a degree sequence. pl[0] = 0."""
     pls: list[int] = [0]
     for d1, d2 in zip(degrees, degrees[1:]):
-        pls.append(pls[-1] + (d2 - d1))
+        pls.append(pls[-1] + degree_distance(d1=d1, d2=d2))
     return pls
 
 
