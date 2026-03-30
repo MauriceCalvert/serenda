@@ -1,7 +1,6 @@
 """CP-SAT constraint solver for pitch sequences."""
 
 import dataclasses
-import functools
 from fractions import Fraction
 
 from ortools.sat.python import cp_model
@@ -47,9 +46,9 @@ _NON_STEP_PAIRS: list[tuple[int, int]] = [
 _VALID_PAIRS_BY_INTERVAL: dict[int, list[tuple[int, int]]] = {
     interval: [
         (a, b) for a in range(1, 8) for b in range(1, 8)
-        if degree_distance(d1=a, d2=b) == interval
+        if (b - a) == interval or (b - a + 7) == interval or (b - a - 7) == interval
     ]
-    for interval in range(-3, 4)
+    for interval in range(-6, 7)
 }
 
 
@@ -123,8 +122,8 @@ class SolverContext:
 
 def solve_pitch_sequence(
     ctx: SolverContext,
-) -> list[int] | None:
-    """Build and solve a CP-SAT model. Return degree sequence or None if infeasible."""
+) -> tuple[list[int], list[int]] | None:
+    """Build and solve a CP-SAT model. Return (degrees, pitch_levels) or None."""
     n: int = len(ctx.durations)
     assert n > 0, "Empty duration list"
 
@@ -149,12 +148,17 @@ def solve_pitch_sequence(
 
     # Step 1a: Junction constraint — step away from preceding zone's last
     # degree.  Excludes distance 0 (repetition) so the fort must begin
-    # with melodic movement, not a repeated pitch.
+    # with melodic movement, not a repeated pitch.  Uses bidirectional
+    # intervals: any degree reachable within max_leap in either direction.
     if ctx.preceding_degree is not None:
-        allowed_junction: list[int] = [
-            a for a in range(1, 8)
-            if 0 < abs(degree_distance(d1=ctx.preceding_degree, d2=a)) <= ctx.max_leap_diatonic
-        ]
+        allowed_junction: list[int] = []
+        for a in range(1, 8):
+            if a == ctx.preceding_degree:
+                continue
+            raw: int = a - ctx.preceding_degree
+            dirs: tuple[int, int] = _both_directions(raw=raw)
+            if any(abs(dd) <= ctx.max_leap_diatonic for dd in dirs):
+                allowed_junction.append(a)
         assert len(allowed_junction) > 0, (
             f"No degrees reachable from preceding_degree={ctx.preceding_degree} "
             f"within max_leap_diatonic={ctx.max_leap_diatonic} (excluding repetition)"
@@ -264,77 +268,78 @@ def solve_pitch_sequence(
             [(a,) for a in ctx.closing_degrees],
         )
 
-    # Step 6: Max leap
-    leap_pairs: list[tuple[int, int]] = _build_step_pairs(
-        max_dist=ctx.max_leap_diatonic,
-    )
-    for k in range(n - 1):
-        # Skip leap constraints entirely within the prefix (already fixed)
-        if k < prefix_len and k + 1 < prefix_len:
-            continue
-        model.add_allowed_assignments([d[k], d[k + 1]], leap_pairs)
+    # Step 6+7+7b: Pitch-level tracking with bidirectional intervals.
+    #
+    # Each degree pair (a, b) has TWO valid diatonic intervals:
+    #   raw = b - a          (e.g. 1->5 = +4, ascending fourth)
+    #   alt = raw -/+ 7      (e.g. 1->5 = -3, descending third)
+    # The solver picks the direction that satisfies contour + span + leap.
+    # This replaces separate Step 6 (leap pairs) and Step 7 (contour pairs).
+    max_span: int = ctx.max_span_diatonic if ctx.max_span_diatonic is not None else 14
+    if ctx.tessitura_pl_bounds is not None:
+        pl_lb: int = ctx.tessitura_pl_bounds[0]
+        pl_ub: int = ctx.tessitura_pl_bounds[1]
+    else:
+        pl_lb = -max_span
+        pl_ub = max_span
+    pl: list[cp_model.IntVar] = [
+        model.new_int_var(lb=pl_lb, ub=pl_ub, name=f"pl_{k}")
+        for k in range(n)
+    ]
 
-    # Step 7: Contour (C09)
-    if ctx.zone_tag == "kadenz" and n >= 2:
-        for k in range(n - 1):
-            model.add_allowed_assignments([d[k], d[k + 1]], _NON_ASCENDING_PAIRS)
-    elif ctx.zone_tag == "fortspinnung" and n >= 2:
-        if ctx.contour == "ascending":
-            model.add(d[n - 1] >= d[0])
-        elif ctx.contour == "descending":
-            model.add(d[n - 1] <= d[0])
-
-    # Step 7b: Span constraint (diatonic steps, cumulative pitch tracking)
-    if ctx.max_span_diatonic is not None and n >= 2:
-        # Precompute degree_distance lookup: dd_table[a][b] = signed step.
-        dd_table: dict[tuple[int, int], int] = {
-            (a, b): degree_distance(d1=a, d2=b)
-            for a in range(1, 8) for b in range(1, 8)
-        }
-        # pitch_level[k] = cumulative diatonic offset from position 0.
-        max_span: int = ctx.max_span_diatonic
-        # Rule 1: When tessitura bounds are provided, use them as absolute
-        # pl variable domains instead of the symmetric [-max_span, max_span].
-        if ctx.tessitura_pl_bounds is not None:
-            pl_lb: int = ctx.tessitura_pl_bounds[0]
-            pl_ub: int = ctx.tessitura_pl_bounds[1]
-        else:
-            pl_lb = -max_span
-            pl_ub = max_span
-        pl: list[cp_model.IntVar] = [
-            model.new_int_var(lb=pl_lb, ub=pl_ub, name=f"pl_{k}")
-            for k in range(n)
-        ]
-        # Junction: pl[0] depends on the degree chosen for d[0] and the
-        # preceding zone's final degree/pitch-level.
-        if ctx.preceding_degree is not None and ctx.initial_pitch_level != 0:
-            junction_tuples: list[tuple[int, int]] = []
-            for a in range(1, 8):
-                dd_val: int = degree_distance(d1=ctx.preceding_degree, d2=a)
-                jpl: int = ctx.initial_pitch_level + dd_val
+    # Junction: pl[0] from preceding zone (bidirectional).
+    if ctx.preceding_degree is not None:
+        junction_tuples: list[tuple[int, int]] = []
+        for a in range(1, 8):
+            raw: int = a - ctx.preceding_degree
+            for dd in _both_directions(raw=raw):
+                if abs(dd) > ctx.max_leap_diatonic:
+                    continue
+                jpl: int = ctx.initial_pitch_level + dd
                 if pl_lb <= jpl <= pl_ub:
                     junction_tuples.append((a, jpl))
-            assert len(junction_tuples) > 0, (
-                f"No valid junction pitch levels from preceding_degree="
-                f"{ctx.preceding_degree} at initial_pitch_level={ctx.initial_pitch_level}"
-            )
-            model.add_allowed_assignments([d[0], pl[0]], junction_tuples)
-        else:
-            model.add(pl[0] == ctx.initial_pitch_level)
-        # Precompute the transition table once (same for every step).
-        span_tuples: list[tuple[int, int, int, int]] = []
-        for a in range(1, 8):
-            for b in range(1, 8):
-                dd: int = dd_table[(a, b)]
+        assert len(junction_tuples) > 0, (
+            f"No valid junction pitch levels from preceding_degree="
+            f"{ctx.preceding_degree} at initial_pitch_level={ctx.initial_pitch_level}"
+        )
+        model.add_allowed_assignments([d[0], pl[0]], junction_tuples)
+    else:
+        model.add(pl[0] == ctx.initial_pitch_level)
+
+    # Bidirectional transition table: each (a, b) pair gets both directions,
+    # filtered by max_leap_diatonic.
+    span_tuples: list[tuple[int, int, int, int]] = []
+    for a in range(1, 8):
+        for b in range(1, 8):
+            if a == b:
+                continue
+            raw = b - a
+            for dd in _both_directions(raw=raw):
+                if abs(dd) > ctx.max_leap_diatonic:
+                    continue
                 for lv in range(pl_lb, pl_ub + 1):
                     nlv: int = lv + dd
                     if pl_lb <= nlv <= pl_ub:
                         span_tuples.append((a, b, lv, nlv))
+    for k in range(n - 1):
+        if k < prefix_len and k + 1 < prefix_len:
+            continue
+        model.add_allowed_assignments(
+            [d[k], d[k + 1], pl[k], pl[k + 1]], span_tuples,
+        )
+
+    # Contour via pitch levels (replaces degree-pair classification).
+    if ctx.zone_tag == "kadenz" and n >= 2:
         for k in range(n - 1):
-            model.add_allowed_assignments(
-                [d[k], d[k + 1], pl[k], pl[k + 1]], span_tuples,
-            )
-        # Constrain total span: max(pl) - min(pl) <= max_span.
+            model.add(pl[k + 1] <= pl[k])
+    elif ctx.zone_tag == "fortspinnung" and n >= 2:
+        if ctx.contour == "ascending":
+            model.add(pl[n - 1] >= pl[0])
+        elif ctx.contour == "descending":
+            model.add(pl[n - 1] <= pl[0])
+
+    # Span constraint.
+    if n >= 2:
         pl_min: cp_model.IntVar = model.new_int_var(
             lb=pl_lb, ub=pl_ub, name="pl_min",
         )
@@ -343,13 +348,12 @@ def solve_pitch_sequence(
         )
         model.add_min_equality(pl_min, pl)
         model.add_max_equality(pl_max, pl)
-        model.add(pl_max - pl_min <= max_span)
+        if ctx.max_span_diatonic is not None:
+            model.add(pl_max - pl_min <= max_span)
 
-        # Descent limit: prevent CS from descending too far below its opening.
         if ctx.max_descent_diatonic is not None:
             model.add(pl_min >= -ctx.max_descent_diatonic)
 
-        # Global bounds: incorporate pitch-level range from prior zones.
         if ctx.global_pl_bounds is not None:
             prior_min, prior_max = ctx.global_pl_bounds
             eff_min: cp_model.IntVar = model.new_int_var(
@@ -579,7 +583,9 @@ def solve_pitch_sequence(
     solver.parameters.num_workers = 1  # single thread for determinism
     status: int = solver.solve(model)
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return [solver.value(d[i]) for i in range(n)]
+        degrees_out: list[int] = [solver.value(d[i]) for i in range(n)]
+        pls_out: list[int] = [solver.value(pl[i]) for i in range(n)]
+        return degrees_out, pls_out
     return None
 
 
@@ -614,22 +620,15 @@ def _build_parallel_forbidden_pairs(
     return forbidden
 
 
-@functools.lru_cache(maxsize=16)
-def _build_step_pairs(
-    max_dist: int,
-) -> list[tuple[int, int]]:
-    """Build allowed (a, b) pairs where |degree_distance(a, b)| <= max_dist."""
-    pairs: list[tuple[int, int]] = []
-    for a in range(1, 8):
-        for b in range(1, 8):
-            if abs(degree_distance(d1=a, d2=b)) <= max_dist:
-                pairs.append((a, b))
-    return pairs
+def _both_directions(raw: int) -> tuple[int, int]:
+    """Return both diatonic interval options for a raw degree difference.
 
-
-def _wrapped_interval(
-    a: int,
-    b: int,
-) -> int:
-    """Signed diatonic interval from a to b, wrapped to [-3, 3]."""
-    return degree_distance(d1=a, d2=b)
+    E.g. raw=4 (1->5) returns (+4, -3): ascending fourth or descending third.
+    raw=-3 (5->2) returns (-3, +4): descending third or ascending fourth.
+    raw=0 returns (0, 0) but same-degree pairs are excluded upstream.
+    """
+    if raw > 0:
+        return (raw, raw - 7)
+    if raw < 0:
+        return (raw, raw + 7)
+    return (0, 0)

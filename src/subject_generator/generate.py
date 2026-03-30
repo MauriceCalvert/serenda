@@ -35,9 +35,6 @@ from subject_generator.continuation import (
     search_continuations,
 )
 from subject_generator.countersubject import generate_countersubject
-from subject_generator.harmony import (
-    compute_pitch_levels,
-)
 from subject_generator.kopfmotiv import search_kopfmotiv
 from subject_generator.layer1_harmony import build_harmonic_skeleton
 from subject_generator.metre import bar_length, build_onset_list
@@ -238,7 +235,7 @@ def _generate_single_seed(
             home_key=brief.home_key,
         )
         # Phase 4b: CS1 generation against subject only (no answer constraint).
-        cs1_gen: tuple[list[int], list[Fraction], str] | None = generate_countersubject(
+        cs1_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
             brief=brief,
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
@@ -255,7 +252,7 @@ def _generate_single_seed(
         if cs1_gen is None:
             _logger.debug("  CS1 infeasible for subject %s, skipping", cand.km_degrees)
             continue
-        cs1_degrees, cs1_durations, cs1_transform = cs1_gen
+        cs1_degrees, cs1_pitch_levels, cs1_durations, cs1_transform = cs1_gen
         # Build cell catalogue with subject + CS1
         zone_bounds: dict[str, tuple[int, int]] = {
             "kopfmotiv": (0, zones.kopfmotiv_end),
@@ -300,6 +297,7 @@ def _generate_single_seed(
             continue
         # Phase 5: CS2 (if needed)
         cs2_degrees: list[int] | None = None
+        cs2_pitch_levels: list[int] | None = None
         cs2_durations: list[Fraction] | None = None
         cs2_transform: str | None = None
         if brief.voice_count >= 3 and len(brief.inversion_distances) >= 2:
@@ -310,7 +308,7 @@ def _generate_single_seed(
                 onsets=cs1_onsets,
                 distance=brief.inversion_distances[1],
             )
-            cs2_gen: tuple[list[int], list[Fraction], str] | None = generate_countersubject(
+            cs2_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
                 brief=brief,
                 subject_degrees=subject_degrees,
                 subject_durations=subject_durations,
@@ -325,7 +323,7 @@ def _generate_single_seed(
                 stretto_offset=cand.km_stretto_offset,
             )
             if cs2_gen is not None:
-                cs2_degrees, cs2_durations, cs2_transform = cs2_gen
+                cs2_degrees, cs2_pitch_levels, cs2_durations, cs2_transform = cs2_gen
                 catalogue = build_cell_catalogue(
                     subject_degrees=subject_degrees,
                     subject_durations=subject_durations,
@@ -392,12 +390,9 @@ def _generate_single_seed(
             cs1_durations=cs1_durations,
             cs2_degrees=cs2_degrees,
             cs2_durations=cs2_durations,
-            subject_pitch_levels=compute_pitch_levels(degrees=subject_degrees),
-            cs1_pitch_levels=compute_pitch_levels(degrees=cs1_degrees),
-            cs2_pitch_levels=(
-                compute_pitch_levels(degrees=cs2_degrees)
-                if cs2_degrees is not None else None
-            ),
+            subject_pitch_levels=cand.pitch_levels,
+            cs1_pitch_levels=cs1_pitch_levels,
+            cs2_pitch_levels=cs2_pitch_levels,
             zones=zones,
             home_key=brief.home_key,
             metre=brief.metre,

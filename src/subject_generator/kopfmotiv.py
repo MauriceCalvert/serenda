@@ -53,7 +53,12 @@ def search_kopfmotiv(
     rhythm_patterns: list[list[Fraction]],
     rng: random.Random,
 ) -> list[KopfmotivCandidate]:
-    """Return top-K Kopfmotiv candidates ranked by transform utility."""
+    """Return top-K Kopfmotiv candidates ranked by transform utility.
+
+    Enumerates signed interval tuples (not degree tuples) so that
+    pitch direction is unambiguous.  Degrees and pitch levels are
+    derived from the intervals.
+    """
     assert len(rhythm_patterns) > 0, "No rhythm patterns for Kopfmotiv zone"
 
     note_counts: set[int] = {len(p) for p in rhythm_patterns}
@@ -63,41 +68,45 @@ def search_kopfmotiv(
         else KOPFMOTIV_SPAN_INV
     )
 
+    # Build valid interval set: [-max_leap, -1] ∪ [+1, +max_leap]
+    max_leap: int = KM_LEAP_FLOOR_DIATONIC + 1  # allow up to a fifth
+    valid_intervals: list[int] = (
+        list(range(-max_leap, 0)) + list(range(1, max_leap + 1))
+    )
+
     all_candidates: list[KopfmotivCandidate] = []
 
     for n_notes in sorted(note_counts):
         patterns_for_n: list[list[Fraction]] = [
             p for p in rhythm_patterns if len(p) == n_notes
         ]
-        search_space: int = 7 ** n_notes
+        n_intervals: int = n_notes - 1
 
-        if search_space <= KOPFMOTIV_EXHAUST_LIMIT:
-            sequences: list[tuple[int, ...]] = [
-                seq for seq in itertools.product(range(1, 8), repeat=n_notes)
-            ]
-        else:
-            _logger.warning(
-                "Kopfmotiv search space %d exceeds limit %d for N=%d; "
-                "falling back to random sampling",
-                search_space,
-                KOPFMOTIV_EXHAUST_LIMIT,
-                n_notes,
-            )
-            sequences = [
-                tuple(rng.randint(1, 7) for _ in range(n_notes))
-                for _ in range(KOPFMOTIV_EXHAUST_LIMIT)
-            ]
+        for interval_seq in itertools.product(valid_intervals, repeat=n_intervals):
+            # Derive degrees from intervals.
+            degrees: list[int] = [brief.opening_degree]
+            for iv in interval_seq:
+                degrees.append(((degrees[-1] - 1 + iv) % 7) + 1)
+            deg_tuple: tuple[int, ...] = tuple(degrees)
 
-        for seq in sequences:
+            # Derive pitch levels (cumulative sum of intervals).
+            pls: list[int] = [0]
+            for iv in interval_seq:
+                pls.append(pls[-1] + iv)
+            pl_tuple: tuple[int, ...] = tuple(pls)
+
             if not _passes_degree_filters(
-                degrees=seq,
+                degrees=deg_tuple,
                 brief=brief,
                 span_limit=span_limit,
             ):
                 continue
+            if not _has_characteristic_leap(pitch_levels=pl_tuple):
+                continue
             for pat in patterns_for_n:
                 candidate: KopfmotivCandidate | None = _evaluate_candidate(
-                    degrees=seq,
+                    degrees=deg_tuple,
+                    pitch_levels=pl_tuple,
                     brief=brief,
                     harmonic_slots=harmonic_slots,
                     pattern=pat,
@@ -212,9 +221,6 @@ def _passes_degree_filters(
     tonic_count: int = sum(1 for d in degrees if d == 1)
     if tonic_count > KM_TONIC_MAX_COUNT:
         return False
-    # Perceptual gate 5: at least one characteristic interval.
-    if not _has_characteristic_leap(degrees=degrees, brief=brief):
-        return False
     return True
 
 
@@ -307,18 +313,16 @@ def _check_max_leap(
 
 
 def _has_characteristic_leap(
-    degrees: tuple[int, ...],
-    brief: ResolvedBrief,
+    pitch_levels: tuple[int, ...],
 ) -> bool:
-    """Return True if at least one interval is a realised leap.
+    """Return True if at least one realised interval is a leap.
 
-    Uses raw degree difference (no wrapping) to match what
-    compute_pitch_levels produces.
+    Pitch levels are the canonical representation — no wrapping.
     """
     count: int = 0
 
-    for i in range(len(degrees) - 1):
-        if abs(degrees[i + 1] - degrees[i]) >= KM_LEAP_FLOOR_DIATONIC:
+    for i in range(len(pitch_levels) - 1):
+        if abs(pitch_levels[i + 1] - pitch_levels[i]) >= KM_LEAP_FLOOR_DIATONIC:
             count += 1
 
     return count >= KM_MIN_CHARACTERISTIC_LEAPS
@@ -396,6 +400,7 @@ def _check_stretto_at_offset(
 
 def _evaluate_candidate(
     degrees: tuple[int, ...],
+    pitch_levels: tuple[int, ...],
     brief: ResolvedBrief,
     harmonic_slots: list[str],
     pattern: list[Fraction],
@@ -453,6 +458,7 @@ def _evaluate_candidate(
     # Score
     return score_kopfmotiv(
         degrees=degrees,
+        pitch_levels=pitch_levels,
         brief=brief,
         harmonic_slots=harmonic_slots,
         durations=pattern,

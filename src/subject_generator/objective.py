@@ -77,6 +77,7 @@ INVENTION_KM_WEIGHTS: dict[str, float] = {
 class KopfmotivCandidate:
     degrees: tuple[int, ...]
     durations: tuple[Fraction, ...]
+    pitch_levels: tuple[int, ...]
     stretto_offset: Fraction
     score: float
     n_clean_stretto_offsets: int
@@ -408,6 +409,7 @@ def rank_candidates(
 
 def score_kopfmotiv(
     degrees: tuple[int, ...],
+    pitch_levels: tuple[int, ...],
     brief: ResolvedBrief,
     harmonic_slots: list[str],
     durations: list[Fraction],
@@ -475,6 +477,7 @@ def score_kopfmotiv(
     return KopfmotivCandidate(
         degrees=degrees,
         durations=tuple(durations),
+        pitch_levels=pitch_levels,
         stretto_offset=km_stretto_offset,
         score=total_score,
         n_clean_stretto_offsets=n_stretto,

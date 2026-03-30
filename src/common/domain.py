@@ -37,6 +37,7 @@ class ContinuationCandidate:
     fort_rhythm: list[Fraction]
     kad_rhythm: list[Fraction]
     km_score: float
+    pitch_levels: list[int]       # concatenated km + fort + kad pitch levels
 
 
 @dataclass(frozen=True)

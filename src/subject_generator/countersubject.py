@@ -65,14 +65,14 @@ def generate_countersubject(
     rng: random.Random,
     zones: SubjectZones,
     stretto_offset: Fraction,
-) -> tuple[list[int], list[Fraction], str] | None:
+) -> tuple[list[int], list[int], list[Fraction], str] | None:
     """Generate CS via full CP-SAT solve with transformed kopfmotiv as prefix.
 
     Step 1: derive CS kopfmotiv degrees from subject kopfmotiv via inversion.
     Step 2: solve entire CS duration with prefix_degrees fixed to the
             transformed kopfmotiv (solver sees the full picture).
 
-    Returns (degrees, durations, transform_name) or None if infeasible.
+    Returns (degrees, pitch_levels, durations, transform_name) or None.
     """
     cs_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=objective_weights.figure_weight,
@@ -132,7 +132,7 @@ def generate_countersubject(
     )
     if result is None:
         return None
-    return (result[0], result[1], cs_transform)
+    return (result[0], result[1], result[2], cs_transform)
 
 
 # ---------------------------------------------------------------------------
@@ -210,8 +210,8 @@ def _solve_best_cs_safe(
     variable_intervals: frozenset[int] = frozenset(),
     stretto_offsets: list[Fraction] | None = None,
     closing_degrees: frozenset[int] | None = None,
-) -> tuple[list[int], list[Fraction]] | None:
-    """Find the best CS (rhythm, pitch) combination. Return None if infeasible.
+) -> tuple[list[int], list[int], list[Fraction]] | None:
+    """Find the best CS (degrees, pitch_levels, rhythm). Return None if infeasible.
 
     When prefix_degrees is provided, the first len(prefix_degrees) notes of any
     rhythm pattern that has enough notes will be fixed to those degrees. This allows
@@ -269,7 +269,7 @@ def _solve_best_cs_safe(
             opening_octave=brief.opening_octave,
         )
         cs_span = cs_tess[1] - cs_tess[0]
-    best_result: tuple[list[int], list[Fraction]] | None = None
+    best_result: tuple[list[int], list[int], list[Fraction]] | None = None
     best_score: int = -1
     n_feasible: int = 0
     for cs_rhythm in cs_rhythms:
@@ -309,13 +309,12 @@ def _solve_best_cs_safe(
             max_descent_diatonic=CS_MAX_DESCENT_DIATONIC,
             tessitura_pl_bounds=cs_tess,
         )
-        result: list[int] | None = solve_pitch_sequence(ctx=ctx)
-        if result is not None:
-            variety: int = sum(1 for a, b in zip(result, result[1:]) if a != b)
-            # Penalise rhythms where a sustained CS note clashes with
-            # passing fixed-voice attacks (Case B harsh contacts).
+        solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=ctx)
+        if solution is not None:
+            degrees_out, pls_out = solution
+            variety: int = sum(1 for a, b in zip(degrees_out, degrees_out[1:]) if a != b)
             harsh_penalty: int = _count_harsh_contacts(
-                cs_degrees=result,
+                cs_degrees=degrees_out,
                 cs_durations=cs_rhythm,
                 cs_onset=zone_onset,
                 fixed_voices=fixed_voices,
@@ -324,7 +323,7 @@ def _solve_best_cs_safe(
             score: int = variety * 10 - harsh_penalty * 15
             if score > best_score:
                 best_score = score
-                best_result = (result, cs_rhythm)
+                best_result = (degrees_out, pls_out, cs_rhythm)
             n_feasible += 1
             if n_feasible >= CS_FEASIBLE_EARLY_EXIT:
                 break

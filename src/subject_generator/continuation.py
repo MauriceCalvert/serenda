@@ -13,10 +13,6 @@ from subject_generator.constants import (
     SOLVER_TIME_LIMIT_MS,
     TONIC_MAX_RECURRENCE,
 )
-from subject_generator.harmony import (
-    compute_pitch_levels,
-    degree_distance,
-)
 from subject_generator.metre import bar_length
 from subject_generator.objective import KopfmotivCandidate
 from subject_generator.rhythm_enum import (
@@ -76,8 +72,8 @@ def search_continuations(
         assert remainder > Fraction(0), (
             f"KM duration {km_dur} exceeds total {total_dur}"
         )
-        # Compute km pitch levels for global span propagation.
-        km_pls: list[int] = compute_pitch_levels(degrees=list(km.degrees))
+        # Pitch levels from interval-based enumeration (no wrapping).
+        km_pls: list[int] = list(km.pitch_levels)
         km_min_pl: int = min(km_pls)
         km_max_pl: int = max(km_pls)
         km_final_pl: int = km_pls[-1]
@@ -147,17 +143,11 @@ def search_continuations(
                     global_pl_bounds=(km_min_pl, km_max_pl),
                     tessitura_pl_bounds=None,
                 )
-                fort_result: list[int] | None = solve_pitch_sequence(ctx=fort_ctx)
-                if fort_result is None:
+                fort_solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=fort_ctx)
+                if fort_solution is None:
                     n_fort_infeasible += 1
                     continue
-                # Compute combined pitch levels for kad propagation.
-                fort_junction_pl: int = km_final_pl + degree_distance(
-                    d1=km.degrees[-1], d2=fort_result[0],
-                )
-                fort_pls: list[int] = [fort_junction_pl]
-                for d1, d2 in zip(fort_result, fort_result[1:]):
-                    fort_pls.append(fort_pls[-1] + degree_distance(d1=d1, d2=d2))
+                fort_result, fort_pls = fort_solution
                 combined_min_pl: int = min(km_min_pl, min(fort_pls))
                 combined_max_pl: int = max(km_max_pl, max(fort_pls))
                 combined_final_pl: int = fort_pls[-1]
@@ -197,10 +187,11 @@ def search_continuations(
                         global_pl_bounds=(combined_min_pl, combined_max_pl),
                         tessitura_pl_bounds=None,
                     )
-                    kad_result: list[int] | None = solve_pitch_sequence(ctx=kad_ctx)
-                    if kad_result is None:
+                    kad_solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=kad_ctx)
+                    if kad_solution is None:
                         n_kad_infeasible += 1
                         continue
+                    kad_result, kad_pls = kad_solution
                     deg_seq: tuple[int, ...] = (
                         tuple(km.degrees) + tuple(fort_result) + tuple(kad_result)
                     )
@@ -220,6 +211,7 @@ def search_continuations(
                         fort_rhythm=fort_rhythm,
                         kad_rhythm=kad_rhythm,
                         km_score=km.score,
+                        pitch_levels=km_pls + fort_pls + kad_pls,
                     )
                     stratum_count += 1
 
