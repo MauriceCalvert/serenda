@@ -171,37 +171,38 @@ def _passes_degree_filters(
     brief: ResolvedBrief,
     span_limit: int,
 ) -> bool:
-    """Fast pre-filter using only degree-sequence checks (no rhythm needed)."""
-    # No consecutive repeated degrees.
+    """Pre-filter: correctness gates + perceptual hard gates.
+
+    Correctness gates (structural / physical):
+      1. No consecutive repeated degrees
+      2. Opening degree from brief
+      3. Max leap ceiling (instrument limit)
+
+    Perceptual hard gates (demonstrated essential for memorability):
+      4. Tonic recurrence cap — prevents tonic-orbit subjects
+      5. Min characteristic leap — ensures a distinctive interval
+
+    Taste preferences (span, direction change, closing chord tone)
+    are handled by _score_melodic_quality so that the candidate pool
+    stays large and different seeds find different scoring optima.
+    """
+    # Correctness gate 1: no consecutive repeated degrees.
     for i in range(len(degrees) - 1):
         if degrees[i] == degrees[i + 1]:
             return False
+    # Correctness gate 2: opening degree from brief.
     if degrees[0] != brief.opening_degree:
         return False
-    min_deg: int = min(degrees)
-    max_deg: int = max(degrees)
-    span_st: int = semitones(degree=max_deg, mode=brief.mode) - semitones(
-        degree=min_deg, mode=brief.mode
-    )
-    if span_st > span_limit:
+    # Correctness gate 3: max leap ceiling (instrument physical limit).
+    if not _check_max_leap(degrees=degrees, brief=brief):
         return False
-    if not _check_direction_change(degrees=degrees):
-        return False
-    if brief.mode == "major":
-        closing_set: frozenset[int] = CHORD_TONES["I"] | CHORD_TONES["V"]
-    else:
-        closing_set = CHORD_TONES["i"] | CHORD_TONES["v"]
-    if degrees[-1] not in closing_set:
-        return False
-    if not _check_interval_vocabulary(degrees=degrees, brief=brief):
-        return False
-    # Tonic recurrence: kopfmotiv must not orbit the tonic.
+    # Perceptual gate 4: tonic must not dominate the kopfmotiv.
     tonic_count: int = sum(1 for d in degrees if d == 1)
     if tonic_count > KM_TONIC_MAX_COUNT:
         return False
-    # Contour is enforced on the full subject (Phase 3), not the kopfmotiv
-    # alone. A 3-note kopfmotiv cannot meaningfully express arch or other
-    # multi-note contours.
+    # Perceptual gate 5: at least one characteristic interval.
+    if not _has_characteristic_leap(degrees=degrees, brief=brief):
+        return False
     return True
 
 
@@ -273,32 +274,41 @@ def _check_direction_change(
     return False
 
 
-def _check_interval_vocabulary(
+def _check_max_leap(
     degrees: tuple[int, ...],
     brief: ResolvedBrief,
 ) -> bool:
-    """Return True if intervals respect max ceiling and min floor."""
+    """Return True if no interval exceeds the instrument's max leap."""
     n: int = len(degrees)
     if n < 2:
         return True
 
-    floor: int = brief.interval_vocabulary.min_characteristic_leap_semitones
     ceiling: int = brief.interval_vocabulary.max_leap_semitones
-    characteristic_count: int = 0
 
     for i in range(n - 1):
         st_a: int = semitones(degree=degrees[i], mode=brief.mode)
         st_b: int = semitones(degree=degrees[i + 1], mode=brief.mode)
-        semitone_dist: int = abs(st_b - st_a)
-        if semitone_dist > ceiling:
+        if abs(st_b - st_a) > ceiling:
             return False
-        if semitone_dist >= floor:
-            characteristic_count += 1
-
-    if characteristic_count < KM_MIN_CHARACTERISTIC_LEAPS:
-        return False
 
     return True
+
+
+def _has_characteristic_leap(
+    degrees: tuple[int, ...],
+    brief: ResolvedBrief,
+) -> bool:
+    """Return True if at least one interval meets the affect's leap floor."""
+    floor: int = brief.interval_vocabulary.min_characteristic_leap_semitones
+    count: int = 0
+
+    for i in range(len(degrees) - 1):
+        st_a: int = semitones(degree=degrees[i], mode=brief.mode)
+        st_b: int = semitones(degree=degrees[i + 1], mode=brief.mode)
+        if abs(st_b - st_a) >= floor:
+            count += 1
+
+    return count >= KM_MIN_CHARACTERISTIC_LEAPS
 
 
 def _check_stretto_at_offset(

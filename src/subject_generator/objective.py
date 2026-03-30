@@ -543,29 +543,36 @@ def _score_melodic_quality(
 ) -> float:
     """Score melodic interest of a degree sequence in [0, 1].
 
-    Five components equally weighted:
-    - Span: (max - min) / span_limit. Wider = more distinctive.
-    - Interval variety: distinct absolute intervals / (n - 1).
-    - Contour changes: direction reversals / max possible.
-    - Characteristic leap: largest interval / affect floor.
-    - Contour alignment: soft match against affect contour.
+    Seven components equally weighted — absorbs the taste preferences
+    that were previously hard gates in _passes_degree_filters:
+
+    From original scoring:
+    1. Span: (max - min) / span_limit.
+    2. Interval variety: distinct absolute intervals / (n - 1).
+    3. Contour changes: direction reversals / max possible.
+    4. Characteristic leap: largest interval / affect floor.
+    5. Contour alignment: soft match against affect contour.
+
+    Migrated from hard filters:
+    6. Tonic economy: penalises tonic saturation (was KM_TONIC_MAX_COUNT).
+    7. Closing strength: rewards closing on I/V chord tones (was closing_set gate).
     """
     n: int = len(degrees)
     if n < 2:
         return 0.0
 
-    # Span
+    # 1. Span
     span: int = max(degrees) - min(degrees)
     norm_span: float = min(1.0, span / max(1, span_limit))
 
-    # Interval variety
+    # 2. Interval variety
     intervals: set[int] = set()
     for i in range(n - 1):
         raw: int = abs(degrees[i + 1] - degrees[i])
         intervals.add(min(raw, 7 - raw))
     norm_variety: float = len(intervals) / (n - 1)
 
-    # Contour changes
+    # 3. Contour changes (also absorbs the old direction-change requirement)
     signs: list[int] = []
     for i in range(1, n):
         diff: int = degrees[i] - degrees[i - 1]
@@ -582,7 +589,7 @@ def _score_melodic_quality(
     max_changes: int = max(1, len(signs) - 1)
     norm_contour: float = changes / max_changes
 
-    # Characteristic leap bonus
+    # 4. Characteristic leap bonus
     max_leap_st: int = 0
     for i in range(n - 1):
         st_a: int = semitones(degree=degrees[i], mode=mode)
@@ -593,7 +600,7 @@ def _score_melodic_quality(
     else:
         norm_leap = 0.5
 
-    # Contour alignment (soft preference, not a hard gate)
+    # 5. Contour alignment
     if contour == "arch":
         has_internal_peak: bool = any(
             degrees[i] > degrees[0] and degrees[i] > degrees[-1]
@@ -607,9 +614,21 @@ def _score_melodic_quality(
     else:
         norm_contour_align = 0.5
 
+    # 6. Tonic economy (migrated from hard KM_TONIC_MAX_COUNT gate)
+    tonic_count: int = sum(1 for d in degrees if d == 1)
+    norm_tonic: float = 1.0 - (tonic_count / n)
+
+    # 7. Closing strength (migrated from hard closing_set gate)
+    closing_tones: frozenset[int] = (
+        CHORD_TONES["I"] | CHORD_TONES["V"] if mode == "major"
+        else CHORD_TONES["i"] | CHORD_TONES["v"]
+    )
+    norm_closing: float = 1.0 if degrees[-1] in closing_tones else 0.3
+
     return (
-        norm_span + norm_variety + norm_contour + norm_leap + norm_contour_align
-    ) / 5
+        norm_span + norm_variety + norm_contour + norm_leap
+        + norm_contour_align + norm_tonic + norm_closing
+    ) / 7
 
 
 def _derive_genre_type(brief: ResolvedBrief) -> str:
