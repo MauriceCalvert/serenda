@@ -41,10 +41,11 @@ class ContinuationCandidate:
 
 @dataclass(frozen=True)
 class IntervalVocabulary:
-    step_bias:          float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones: int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
-    ascending_bias:     float  # fraction of moves that ascend; [0, 1]
-    chromaticism:       str    # "none" | "chromatic_passing" | "augmented_sixth"
+    step_bias:                        float  # fraction of moves that are stepwise; [0, 1]
+    max_leap_semitones:               int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
+    ascending_bias:                   float  # fraction of moves that ascend; [0, 1]
+    chromaticism:                     str    # "none" | "chromatic_passing" | "augmented_sixth"
+    min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
 
 
 @dataclass(frozen=True)

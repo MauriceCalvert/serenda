@@ -47,6 +47,8 @@ SAFE_LEAP_INTERVALS: tuple[int, ...] = (3, 4)
 # ---------------------------------------------------------------------------
 
 TONIC_MAX_RECURRENCE: int = 2
+KM_TONIC_MAX_COUNT:          int = 1   # max tonic occurrences in kopfmotiv
+KM_MIN_CHARACTERISTIC_LEAPS: int = 1   # kopfmotiv must have >= 1 interval meeting the affect floor
 
 # ---------------------------------------------------------------------------
 # Chord tones per Roman numeral (T5, section 20)

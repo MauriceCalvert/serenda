@@ -11,6 +11,7 @@ interval_vocabulary:
   max_leap_semitones:   12
   ascending_bias:       0.50
   chromaticism:         chromatic_passing
+  min_characteristic_leap_semitones: 5
 
 contour:              mixed
 notes_per_bar:        [5, 8]

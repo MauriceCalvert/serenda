@@ -274,10 +274,15 @@ def solve_pitch_sequence(
             continue
         model.add_allowed_assignments([d[k], d[k + 1]], leap_pairs)
 
-    # Step 7: Contour (C09 — kadenz only)
+    # Step 7: Contour (C09)
     if ctx.zone_tag == "kadenz" and n >= 2:
         for k in range(n - 1):
             model.add_allowed_assignments([d[k], d[k + 1]], _NON_ASCENDING_PAIRS)
+    elif ctx.zone_tag == "fortspinnung" and n >= 2:
+        if ctx.contour == "ascending":
+            model.add(d[n - 1] >= d[0])
+        elif ctx.contour == "descending":
+            model.add(d[n - 1] <= d[0])
 
     # Step 7b: Span constraint (diatonic steps, cumulative pitch tracking)
     if ctx.max_span_diatonic is not None and n >= 2:

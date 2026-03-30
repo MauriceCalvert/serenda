@@ -17,6 +17,8 @@ from subject_generator.subject_checker import (
 )
 from subject_generator.constants import (
     CHORD_TONES,
+    KM_MIN_CHARACTERISTIC_LEAPS,
+    KM_TONIC_MAX_COUNT,
     KOPFMOTIV_EXHAUST_LIMIT,
     KOPFMOTIV_MIN_POOL,
     KOPFMOTIV_QUALITY_THRESHOLD,
@@ -193,6 +195,10 @@ def _passes_degree_filters(
         return False
     if not _check_interval_vocabulary(degrees=degrees, brief=brief):
         return False
+    # Tonic recurrence: kopfmotiv must not orbit the tonic.
+    tonic_count: int = sum(1 for d in degrees if d == 1)
+    if tonic_count > KM_TONIC_MAX_COUNT:
+        return False
     # Contour is enforced on the full subject (Phase 3), not the kopfmotiv
     # alone. A 3-note kopfmotiv cannot meaningfully express arch or other
     # multi-note contours.
@@ -271,17 +277,26 @@ def _check_interval_vocabulary(
     degrees: tuple[int, ...],
     brief: ResolvedBrief,
 ) -> bool:
-    """Return True if no interval exceeds max_leap_semitones."""
+    """Return True if intervals respect max ceiling and min floor."""
     n: int = len(degrees)
     if n < 2:
         return True
+
+    floor: int = brief.interval_vocabulary.min_characteristic_leap_semitones
+    ceiling: int = brief.interval_vocabulary.max_leap_semitones
+    characteristic_count: int = 0
 
     for i in range(n - 1):
         st_a: int = semitones(degree=degrees[i], mode=brief.mode)
         st_b: int = semitones(degree=degrees[i + 1], mode=brief.mode)
         semitone_dist: int = abs(st_b - st_a)
-        if semitone_dist > brief.interval_vocabulary.max_leap_semitones:
+        if semitone_dist > ceiling:
             return False
+        if semitone_dist >= floor:
+            characteristic_count += 1
+
+    if characteristic_count < KM_MIN_CHARACTERISTIC_LEAPS:
+        return False
 
     return True
 

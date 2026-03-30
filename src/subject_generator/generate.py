@@ -142,6 +142,7 @@ def _generate_single_seed(
         total_dur=total_dur,
         length_bars=length_bars,
         bl=bl,
+        rhythmic_archetype=brief.rhythmic_archetype,
     )
     _logger.debug("kopfmotiv rhythm patterns: %d", len(km_patterns))
     if len(km_patterns) == 0:

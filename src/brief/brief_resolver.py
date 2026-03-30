@@ -169,11 +169,16 @@ def resolve(
     sequenceability_weight = float(affect_data["sequenceability_weight"])
     key_set = affect_data["key_set"]
     iv = affect_data["interval_vocabulary"]
+    assert "min_characteristic_leap_semitones" in iv, (
+        f"affect {affect_name!r} missing interval_vocabulary."
+        f"min_characteristic_leap_semitones"
+    )
     interval_vocabulary = IntervalVocabulary(
         step_bias=float(iv["step_bias"]),
         max_leap_semitones=int(iv["max_leap_semitones"]),
         ascending_bias=float(iv["ascending_bias"]),
         chromaticism=iv["chromaticism"],
+        min_characteristic_leap_semitones=int(iv["min_characteristic_leap_semitones"]),
     )
 
     if mode not in VALID_MODES:

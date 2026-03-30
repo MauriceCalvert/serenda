@@ -1,7 +1,11 @@
 """Rhythm pattern enumeration for the subject generator pipeline."""
 
+import logging
 from fractions import Fraction
 from math import ceil
+from pathlib import Path
+
+import yaml
 
 from subject_generator.constants import (
     FORT_MIN_NOTES,
@@ -15,6 +19,48 @@ from subject_generator.metre import (
     bar_length as compute_bar_length,
     is_strong_beat_onset,
 )
+from common.constants import _ROOT
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+_KM_TEMPLATES_PATH: Path = _ROOT / "data" / "rhetoric" / "km_rhythm_templates.yaml"
+_km_templates_cache: dict[str, list[list[Fraction]]] | None = None
+
+
+def _load_km_templates() -> dict[str, list[list[Fraction]]]:
+    """Load and cache curated kopfmotiv rhythm templates from YAML."""
+    global _km_templates_cache
+    if _km_templates_cache is not None:
+        return _km_templates_cache
+
+    assert _KM_TEMPLATES_PATH.exists(), (
+        f"km_rhythm_templates.yaml not found at {_KM_TEMPLATES_PATH}"
+    )
+    with open(_KM_TEMPLATES_PATH, encoding="utf-8") as fh:
+        raw: dict[str, list[list[str]]] = yaml.safe_load(fh)
+
+    assert isinstance(raw, dict), (
+        f"km_rhythm_templates.yaml must be a dict, got {type(raw).__name__}"
+    )
+    result: dict[str, list[list[Fraction]]] = {}
+    for archetype, patterns in raw.items():
+        assert isinstance(patterns, list), (
+            f"km_rhythm_templates[{archetype!r}] must be a list"
+        )
+        parsed: list[list[Fraction]] = []
+        for pat in patterns:
+            assert isinstance(pat, list), (
+                f"Each pattern in {archetype!r} must be a list of duration strings"
+            )
+            fracs: list[Fraction] = [Fraction(d) for d in pat]
+            for f in fracs:
+                assert f in VALID_DURATIONS, (
+                    f"Duration {f} in {archetype!r} template not in VALID_DURATIONS"
+                )
+            parsed.append(fracs)
+        result[archetype] = parsed
+    _km_templates_cache = result
+    return result
 
 
 # Durations sorted descending for partition enumeration.
@@ -149,18 +195,54 @@ def _order_kadenz(
 def _order_kopfmotiv(
     multiset: list[Fraction],
 ) -> list[list[Fraction]]:
-    """Kopfmotiv orderings: long-opening (longest first) + uniform if applicable."""
+    """Kopfmotiv orderings from a duration multiset.
+
+    Strategies:
+    - long_opening: longest note first, rest ascending (original)
+    - short_opening: shortest note first, rest descending (upbeat feel)
+    - palindrome: long-short-long (distinctive rhythmic cell)
+    - uniform: all equal (only if multiset is uniform)
+    """
     patterns: list[list[Fraction]] = []
+    seen: set[tuple[Fraction, ...]] = set()
+
+    def _add(p: list[Fraction]) -> None:
+        key: tuple[Fraction, ...] = tuple(p)
+        if key not in seen:
+            seen.add(key)
+            patterns.append(p)
+
     # Long-opening: longest note first, rest sorted ascending.
     longest: Fraction = max(multiset)
     remaining: list[Fraction] = list(multiset)
     remaining.remove(longest)
-    patterns.append([longest] + sorted(remaining))
+    _add([longest] + sorted(remaining))
+
+    # Short-opening: shortest note first, rest sorted descending.
+    shortest: Fraction = min(multiset)
+    remaining2: list[Fraction] = list(multiset)
+    remaining2.remove(shortest)
+    _add([shortest] + sorted(remaining2, reverse=True))
+
+    # Palindrome (long-short-long): sort ascending, place outer values
+    # at edges and inner values in the middle.
+    if len(multiset) >= 3:
+        ascending: list[Fraction] = sorted(multiset)
+        palindrome: list[Fraction] = []
+        left: list[Fraction] = []
+        right: list[Fraction] = []
+        for i, d in enumerate(ascending):
+            if i % 2 == 0:
+                right.append(d)
+            else:
+                left.append(d)
+        palindrome = list(reversed(left)) + right
+        _add(palindrome)
+
     # Uniform: all equal — only if the multiset is actually uniform.
     if len(set(multiset)) == 1:
-        uniform: list[Fraction] = list(multiset)
-        if uniform not in patterns:
-            patterns.append(uniform)
+        _add(list(multiset))
+
     return patterns
 
 
@@ -383,13 +465,15 @@ def enumerate_km_rhythm_patterns(
     total_dur: Fraction,
     length_bars: int,
     bl: Fraction,
+    rhythmic_archetype: str = "running",
     min_duration: Fraction = Fraction(1, 8),
 ) -> list[list[Fraction]]:
     """Enumerate kopfmotiv rhythm patterns across all valid note counts and durations.
 
-    Thin wrapper around enumerate_rhythm_patterns: computes the set of
-    valid kopfmotiv total durations (variable, unlike other zones) and
-    delegates partitioning + ordering to the shared function.
+    Curated templates (from km_rhythm_templates.yaml, keyed by
+    rhythmic_archetype) are prepended to the result so they are tried
+    first.  The existing multiset enumeration follows, adding any
+    additional valid patterns not already covered.
 
     Zone duration constraints: dur(fort) >= dur(km) >= dur(kad), and every
     zone >= 1/3 bar. This gives km_dur_cap = (total - min_zone) / 2.
@@ -404,9 +488,32 @@ def enumerate_km_rhythm_patterns(
         f"min_zone={min_zone}, km_dur_cap={km_dur_cap}"
     )
 
-    allowed: list[Fraction] = [d for d in _SORTED_DURATIONS if d >= min_duration]
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []
+
+    # Phase A: curated templates from YAML (priority placement).
+    templates: dict[str, list[list[Fraction]]] = _load_km_templates()
+    curated: list[list[Fraction]] = templates.get(rhythmic_archetype, [])
+    for pat in curated:
+        pat_dur: Fraction = sum(pat, Fraction(0))
+        if pat_dur < min_zone or pat_dur > km_dur_cap:
+            continue
+        n_notes: int = len(pat)
+        if n_notes < km_min or n_notes > km_max:
+            continue
+        if any(d < min_duration for d in pat):
+            continue
+        key: tuple[Fraction, ...] = tuple(pat)
+        if key not in seen:
+            seen.add(key)
+            result.append(pat)
+
+    _logger.debug(
+        "km curated templates for %s: %d accepted", rhythmic_archetype, len(result),
+    )
+
+    # Phase B: exhaustive multiset enumeration (existing logic).
+    allowed: list[Fraction] = [d for d in _SORTED_DURATIONS if d >= min_duration]
 
     for n in range(km_min, km_max + 1):
         km_dur_set: set[Fraction] = set()
@@ -432,7 +539,7 @@ def enumerate_km_rhythm_patterns(
                 note_count_range=(n, n),
             )
             for p in patterns:
-                key: tuple[Fraction, ...] = tuple(p)
+                key = tuple(p)
                 if key not in seen:
                     seen.add(key)
                     result.append(p)

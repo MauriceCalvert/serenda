@@ -18,6 +18,7 @@ from subject_generator.constants import (
 from subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
+    semitones,
 )
 from subject_generator.metre import (
     build_onset_list,
@@ -455,6 +456,9 @@ def score_kopfmotiv(
     melodic: float = _score_melodic_quality(
         degrees=degrees,
         span_limit=span_limit,
+        mode=brief.mode,
+        min_characteristic_leap_semitones=brief.interval_vocabulary.min_characteristic_leap_semitones,
+        contour=brief.contour,
     )
 
     weights: dict[str, float] = (
@@ -533,13 +537,18 @@ def _is_clean_pair(
 def _score_melodic_quality(
     degrees: tuple[int, ...],
     span_limit: int,
+    mode: str,
+    min_characteristic_leap_semitones: int,
+    contour: str,
 ) -> float:
     """Score melodic interest of a degree sequence in [0, 1].
 
-    Three components equally weighted:
+    Five components equally weighted:
     - Span: (max - min) / span_limit. Wider = more distinctive.
     - Interval variety: distinct absolute intervals / (n - 1).
     - Contour changes: direction reversals / max possible.
+    - Characteristic leap: largest interval / affect floor.
+    - Contour alignment: soft match against affect contour.
     """
     n: int = len(degrees)
     if n < 2:
@@ -573,7 +582,34 @@ def _score_melodic_quality(
     max_changes: int = max(1, len(signs) - 1)
     norm_contour: float = changes / max_changes
 
-    return (norm_span + norm_variety + norm_contour) / 3
+    # Characteristic leap bonus
+    max_leap_st: int = 0
+    for i in range(n - 1):
+        st_a: int = semitones(degree=degrees[i], mode=mode)
+        st_b: int = semitones(degree=degrees[i + 1], mode=mode)
+        max_leap_st = max(max_leap_st, abs(st_b - st_a))
+    if min_characteristic_leap_semitones > 0:
+        norm_leap: float = min(1.0, max_leap_st / min_characteristic_leap_semitones)
+    else:
+        norm_leap = 0.5
+
+    # Contour alignment (soft preference, not a hard gate)
+    if contour == "arch":
+        has_internal_peak: bool = any(
+            degrees[i] > degrees[0] and degrees[i] > degrees[-1]
+            for i in range(1, n - 1)
+        ) if n >= 3 else False
+        norm_contour_align: float = 1.0 if has_internal_peak else 0.3
+    elif contour == "ascending":
+        norm_contour_align = 1.0 if degrees[-1] > degrees[0] else 0.3
+    elif contour == "descending":
+        norm_contour_align = 1.0 if degrees[-1] < degrees[0] else 0.3
+    else:
+        norm_contour_align = 0.5
+
+    return (
+        norm_span + norm_variety + norm_contour + norm_leap + norm_contour_align
+    ) / 5
 
 
 def _derive_genre_type(brief: ResolvedBrief) -> str:
