@@ -589,16 +589,12 @@ def _score_melodic_quality(
     max_changes: int = max(1, len(signs) - 1)
     norm_contour: float = changes / max_changes
 
-    # 4. Characteristic leap bonus
-    max_leap_st: int = 0
+    # 4. Characteristic leap bonus (raw degree difference, no wrapping)
+    max_leap: int = 0
     for i in range(n - 1):
-        st_a: int = semitones(degree=degrees[i], mode=mode)
-        st_b: int = semitones(degree=degrees[i + 1], mode=mode)
-        max_leap_st = max(max_leap_st, abs(st_b - st_a))
-    if min_characteristic_leap_semitones > 0:
-        norm_leap: float = min(1.0, max_leap_st / min_characteristic_leap_semitones)
-    else:
-        norm_leap = 0.5
+        max_leap = max(max_leap, abs(degrees[i + 1] - degrees[i]))
+    # Normalise: 3 diatonic steps (a fourth) = 1.0
+    norm_leap: float = min(1.0, max_leap / 3)
 
     # 5. Contour alignment
     if contour == "arch":

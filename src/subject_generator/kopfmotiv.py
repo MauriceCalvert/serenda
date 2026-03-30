@@ -17,6 +17,7 @@ from subject_generator.subject_checker import (
 )
 from subject_generator.constants import (
     CHORD_TONES,
+    KM_LEAP_FLOOR_DIATONIC,
     KM_MIN_CHARACTERISTIC_LEAPS,
     KM_TONIC_MAX_COUNT,
     KOPFMOTIV_EXHAUST_LIMIT,
@@ -309,14 +310,15 @@ def _has_characteristic_leap(
     degrees: tuple[int, ...],
     brief: ResolvedBrief,
 ) -> bool:
-    """Return True if at least one interval meets the affect's leap floor."""
-    floor: int = brief.interval_vocabulary.min_characteristic_leap_semitones
+    """Return True if at least one interval is a realised leap.
+
+    Uses raw degree difference (no wrapping) to match what
+    compute_pitch_levels produces.
+    """
     count: int = 0
 
     for i in range(len(degrees) - 1):
-        st_a: int = semitones(degree=degrees[i], mode=brief.mode)
-        st_b: int = semitones(degree=degrees[i + 1], mode=brief.mode)
-        if abs(st_b - st_a) >= floor:
+        if abs(degrees[i + 1] - degrees[i]) >= KM_LEAP_FLOOR_DIATONIC:
             count += 1
 
     return count >= KM_MIN_CHARACTERISTIC_LEAPS
