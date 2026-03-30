@@ -466,14 +466,14 @@ def enumerate_km_rhythm_patterns(
     length_bars: int,
     bl: Fraction,
     rhythmic_archetype: str = "running",
-    min_duration: Fraction = Fraction(1, 8),
+    min_duration: Fraction = Fraction(1, 16),
 ) -> list[list[Fraction]]:
-    """Enumerate kopfmotiv rhythm patterns across all valid note counts and durations.
+    """Return kopfmotiv rhythm patterns from curated templates only.
 
-    Curated templates (from km_rhythm_templates.yaml, keyed by
-    rhythmic_archetype) are prepended to the result so they are tried
-    first.  The existing multiset enumeration follows, adding any
-    additional valid patterns not already covered.
+    Templates are loaded from km_rhythm_templates.yaml, keyed by
+    rhythmic_archetype.  Each template defines a rhythmic CHARACTER —
+    enumeration is not used because it produces anonymous patterns that
+    drown out distinctive ones in scoring.
 
     Zone duration constraints: dur(fort) >= dur(km) >= dur(kad), and every
     zone >= 1/3 bar. This gives km_dur_cap = (total - min_zone) / 2.
@@ -491,7 +491,6 @@ def enumerate_km_rhythm_patterns(
     seen: set[tuple[Fraction, ...]] = set()
     result: list[list[Fraction]] = []
 
-    # Phase A: curated templates from YAML (priority placement).
     templates: dict[str, list[list[Fraction]]] = _load_km_templates()
     curated: list[list[Fraction]] = templates.get(rhythmic_archetype, [])
     for pat in curated:
@@ -511,38 +510,12 @@ def enumerate_km_rhythm_patterns(
     _logger.debug(
         "km curated templates for %s: %d accepted", rhythmic_archetype, len(result),
     )
-
-    # Phase B: exhaustive multiset enumeration (existing logic).
-    allowed: list[Fraction] = [d for d in _SORTED_DURATIONS if d >= min_duration]
-
-    for n in range(km_min, km_max + 1):
-        km_dur_set: set[Fraction] = set()
-        _collect_sums(
-            notes_left=n,
-            max_dur=max(VALID_DURATIONS),
-            current_sum=Fraction(0),
-            km_dur_cap=km_dur_cap,
-            results=km_dur_set,
-            allowed_durations=allowed,
-            prev_dur=None,
-        )
-        for km_dur in sorted(km_dur_set):
-            if km_dur < min_zone:
-                continue
-            patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
-                zone_duration=km_dur,
-                metre=(4, 4),
-                zone_onset=Fraction(0),
-                zone="kopfmotiv",
-                bl=bl,
-                min_duration=min_duration,
-                note_count_range=(n, n),
-            )
-            for p in patterns:
-                key = tuple(p)
-                if key not in seen:
-                    seen.add(key)
-                    result.append(p)
+    assert len(result) > 0, (
+        f"No curated km rhythm templates accepted for archetype "
+        f"{rhythmic_archetype!r} (km_dur_cap={km_dur_cap}, "
+        f"km_notes=[{km_min},{km_max}]). Add templates to "
+        f"km_rhythm_templates.yaml."
+    )
 
     return result
 

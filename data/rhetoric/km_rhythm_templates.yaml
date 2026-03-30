@@ -1,28 +1,45 @@
 # Kopfmotiv rhythm templates per rhythmic_archetype.
-# Each pattern sums to a valid kopfmotiv duration.
-# Derived from andante head_gestures.yaml and motif_vocabulary.yaml.
+# Each pattern defines a rhythmic CHARACTER.
 # All durations must be in VALID_DURATIONS.
+# Templates at multiple total durations (1/2, 5/8, 3/4) ensure
+# coverage across subject lengths and note counts (3-4 notes).
 
 running:
-  - ["1/4", "1/8", "1/8", "1/8", "1/8"]
-  - ["3/8", "1/8", "1/8", "1/8"]
-  - ["1/8", "1/8", "1/8", "1/8"]
-  - ["1/4", "1/8", "1/8", "1/4"]
+  # 3-note patterns
+  - ["1/2", "1/8", "1/8"]               # held attack then run
+  - ["1/8", "1/8", "1/2"]               # upbeat into arrival
+  - ["3/8", "1/4", "1/8"]               # broad-narrow-crisp
+  # 4-note patterns
+  - ["3/8", "1/8", "1/8", "1/8"]        # dotted start, flowing
+  - ["1/8", "1/8", "1/4", "1/4"]        # upbeat into weight
+  - ["1/4", "1/4", "1/8", "1/8"]        # broad then quicken
 
 dotted:
-  - ["3/16", "1/16", "3/16", "1/16"]
-  - ["3/8", "1/8", "1/4", "1/4"]
-  - ["3/8", "1/8", "3/8", "1/8"]
-  - ["1/4", "3/8", "1/8"]
+  # 3-note patterns
+  - ["3/8", "1/4", "1/8"]               # dotted weight
+  - ["1/8", "3/8", "1/4"]               # lombardic snap
+  - ["3/8", "1/8", "1/4"]               # snap then close
+  # 4-note patterns
+  - ["3/16", "1/16", "3/16", "1/16"]    # martial double-snap
+  - ["3/16", "1/16", "1/4", "1/4"]      # snap then broad
+  - ["1/4", "3/16", "1/16", "1/4"]      # weight-snap-weight
 
 suspensive:
-  - ["1/2", "1/8", "1/8", "1/8", "1/8"]
-  - ["1/2", "1/4", "1/4"]
-  - ["1/4", "1/4", "1/4", "1/4"]
-  - ["1/4", "1/4", "1/2"]
+  # 3-note patterns
+  - ["1/2", "1/8", "1/8"]               # held then motion
+  - ["1/4", "1/4", "1/4"]               # three even weights
+  - ["1/8", "1/8", "1/2"]               # upbeat into hold
+  # 4-note patterns
+  - ["1/4", "1/4", "1/8", "1/8"]        # broad then stir
+  - ["1/4", "1/8", "1/8", "1/4"]        # arch weight
+  - ["3/8", "1/8", "1/4", "1/4"]        # dotted sigh
 
 mixed:
-  - ["1/4", "1/8", "1/8", "1/4"]
-  - ["1/4", "1/4", "1/8", "1/8"]
-  - ["1/8", "1/4", "1/8", "1/4"]
-  - ["1/16", "3/16", "1/16", "3/16", "1/8"]
+  # 3-note patterns
+  - ["1/2", "1/8", "1/8"]               # compound attack
+  - ["1/8", "3/8", "1/4"]               # lombardic
+  - ["3/8", "1/8", "1/4"]               # dotted close
+  # 4-note patterns
+  - ["1/8", "1/4", "1/8", "1/4"]        # syncopated
+  - ["1/4", "1/8", "1/8", "1/4"]        # arch shape
+  - ["1/8", "1/8", "1/4", "1/4"]        # run into weight

@@ -143,20 +143,31 @@ def search_kopfmotiv(
             counts[4], deg_counts[4],
         )
 
-    # Quality-threshold selection: take all candidates within the
-    # threshold of the best score, but guarantee at least MIN_POOL
-    # candidates (backfilling from ranked order if the threshold pool
-    # is too small).  Shuffle with the seed RNG so different seeds
-    # explore different kopfmotiv heads first.
+    # Per-rhythm-best selection: take the top candidate for each
+    # distinct rhythm pattern.  This prevents transform-utility scores
+    # from always picking the same rhythm across seeds.  Each curated
+    # template gets one representative; the seed RNG picks among them.
     if ranked:
-        score_floor: float = ranked[0].score * KOPFMOTIV_QUALITY_THRESHOLD
-        quality_pool: list[KopfmotivCandidate] = [
-            c for c in ranked if c.score >= score_floor
-        ]
-        if len(quality_pool) < KOPFMOTIV_MIN_POOL:
-            quality_pool = ranked[:KOPFMOTIV_MIN_POOL]
-        rng.shuffle(quality_pool)
-        return quality_pool
+        best_per_rhythm: dict[tuple[Fraction, ...], KopfmotivCandidate] = {}
+        for c in ranked:
+            if c.durations not in best_per_rhythm:
+                best_per_rhythm[c.durations] = c
+        rhythm_pool: list[KopfmotivCandidate] = list(best_per_rhythm.values())
+
+        # Backfill: if we have fewer rhythm representatives than
+        # MIN_POOL, add more candidates from the ranked list (different
+        # degree sequences for already-represented rhythms).
+        if len(rhythm_pool) < KOPFMOTIV_MIN_POOL:
+            seen: set[tuple[int, ...]] = {c.degrees for c in rhythm_pool}
+            for c in ranked:
+                if c.degrees not in seen:
+                    rhythm_pool.append(c)
+                    seen.add(c.degrees)
+                if len(rhythm_pool) >= KOPFMOTIV_MIN_POOL:
+                    break
+
+        rng.shuffle(rhythm_pool)
+        return rhythm_pool
 
     return []
 
