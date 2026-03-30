@@ -141,9 +141,13 @@ class EpisodeSpec:
     transposition_interval: int                          # signed diatonic steps per repetition
     repetition_count:       int
     fragmentation_schedule: tuple[int, ...]              # per repetition: skeleton notes to use
-    transform_schedule:     tuple[str, ...]              # per repetition: transform name
+    transform_schedule:     tuple[str, ...]              # per repetition: leader transform name
+    follower_transform_schedule: tuple[str, ...]         # per repetition: follower transform name
     register:               dict[int, tuple[int, int]]   # voice_index -> (min_midi, max_midi)
-    octaves:                dict[int, list[int]]         # voice_index -> [octave per degree]
+    opening_octave:         dict[int, int]               # voice_index -> opening octave (planner decides)
+    pl_offset:              int = 0                       # diatonic shift applied to all PLs (register drift)
+    exchange_at:            int | None = None             # rep index where voices swap material; None = no exchange
+    target_pitch_level:     tuple[int, int] | None = None  # (upper_pl, lower_pl) endpoint for free passage
 
 
 @dataclass(frozen=True)

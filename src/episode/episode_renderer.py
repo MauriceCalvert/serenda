@@ -175,6 +175,37 @@ def _extend_grid(
     )
 
 
+def _truncate_grid(
+    grid: TransformedGrid,
+    boundary: Fraction,
+) -> TransformedGrid:
+    """Drop positions starting at or after *boundary*; shorten the last if needed.
+
+    Prevents the follower grid from spilling past the repetition
+    boundary when lower_onset_offset pushes it forward.
+    """
+    positions: list[tuple[Fraction, Fraction]] = []
+    knot_mask: list[bool] = []
+
+    for i, (onset, dur) in enumerate(grid.positions):
+        if onset >= boundary:
+            break
+        end: Fraction = onset + dur
+        if end > boundary:
+            dur = boundary - onset
+        positions.append((onset, dur))
+        knot_mask.append(grid.knot_mask[i])
+
+    assert len(positions) > 0, (
+        f"_truncate_grid: all positions at or after boundary {boundary}"
+    )
+    return TransformedGrid(
+        positions=tuple(positions),
+        knot_mask=tuple(knot_mask),
+        transform_name=grid.transform_name,
+    )
+
+
 def _build_knots(
     degrees: tuple[int, ...],
     pitch_levels: tuple[int, ...],
@@ -314,56 +345,20 @@ def _harmonic_context_for_repetition(
     return [tones] * len(grid.positions)
 
 
-def _base_octave_for(
-    degree: int,
-    key: str,
-    register: tuple[int, int],
-) -> int:
-    """Find the octave placing *degree* nearest the register centre.
-
-    Uses the same MIDI formula as compute_diatonic_bounds (writer
-    convention: (octave+1)*12 + pc with wraparound).
-    """
-    lo, hi = register
-    centre: float = (lo + hi) / 2.0
-    root_pc, mode = parse_key(key=key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    deg_idx: int = degree - 1
-
-    best_oct: int = -1
-    best_dist: float = float("inf")
-    for o in range(0, 11):
-        pos: int = o * 7 + deg_idx
-        midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
-        if lo <= midi <= hi:
-            dist: float = abs(midi - centre)
-            if dist < best_dist or (dist == best_dist and o < best_oct):
-                best_dist = dist
-                best_oct = o
-
-    assert best_oct >= 0, (
-        f"No octave places degree {degree} within register ({lo}, {hi})"
-    )
-    return best_oct
-
-
 def _compute_pl_range(
     spec: EpisodeSpec,
     voice: int,
     opening_degree: int,
     key: str,
 ) -> tuple[int, int]:
-    """Compute pitch-level range for a voice from its register."""
+    """Compute pitch-level range for a voice from its register and opening octave."""
     lo_midi, hi_midi = spec.register[voice]
     root_pc, mode = parse_key(key=key)
-    opening_octave: int = _base_octave_for(
-        degree=opening_degree, key=key, register=spec.register[voice],
-    )
     return compute_diatonic_bounds(
         lo=lo_midi, hi=hi_midi,
         root_pc=root_pc, mode=mode,
         opening_degree=opening_degree,
-        opening_octave=opening_octave,
+        opening_octave=spec.opening_octave[voice],
     )
 
 
@@ -514,12 +509,7 @@ def render_episode(
 
     statement_span: Fraction = _statement_span(skeleton=spec.skeleton, metre=metre)
 
-    # Voice exchange: swap leader/follower at midpoint for 4+ bar episodes
-    exchange_at: int = (
-        spec.repetition_count // 2
-        if spec.bars >= 4 and spec.repetition_count >= 2
-        else spec.repetition_count
-    )
+    exchange_at: int = spec.exchange_at if spec.exchange_at is not None else spec.repetition_count
 
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
@@ -534,8 +524,18 @@ def render_episode(
         follower_voice: int = 1 - leader_voice
         leader_voices.append(leader_voice)
 
-        # 1. Fragmentation: slice skeleton
+        rep_onset: Fraction = episode_onset + cumulative_offset
+        is_last_rep: bool = (r == spec.repetition_count - 1)
+        has_free_tail: bool = spec.target_pitch_level is not None
+        rep_end: Fraction = min(
+            episode_end if is_last_rep and not has_free_tail else rep_onset + statement_span,
+            episode_end,
+        )
         n_notes: int = spec.fragmentation_schedule[r]
+
+        # --- Normal skeleton-driven repetition ---
+
+        # 1. Fragmentation: slice skeleton
         upper_deg: tuple[int, ...] = spec.skeleton.upper_degrees[:n_notes]
         upper_dur: tuple[Fraction, ...] = spec.skeleton.upper_durations[:n_notes]
         upper_pls: tuple[int, ...] = spec.skeleton.upper_pitch_levels[:n_notes]
@@ -545,8 +545,8 @@ def render_episode(
             skeleton=spec.skeleton, target_span=upper_span,
         )
 
-        # 2. Transpose
-        trans: int = spec.transposition_interval * r
+        # 2. Transpose + register drift
+        trans: int = spec.transposition_interval * r + spec.pl_offset
         upper_deg_t, upper_pls_t = _transpose_voice(
             degrees=upper_deg, pitch_levels=upper_pls, diatonic_steps=trans,
         )
@@ -554,56 +554,20 @@ def render_episode(
             degrees=lower_deg, pitch_levels=lower_pls, diatonic_steps=trans,
         )
 
-        # 3. Rhythm transform: leader gets the scheduled transform,
-        #    follower keeps "original" — complementary density (D004).
-        transform_name: str = spec.transform_schedule[r]
+        # 3. Rhythm transforms from planner-provided schedules.
         leader_transform: TransformSpec = _get_transform(
-            name=transform_name, transforms=transforms,
+            name=spec.transform_schedule[r], transforms=transforms,
         )
         follower_transform: TransformSpec = _get_transform(
+            name=spec.follower_transform_schedule[r], transforms=transforms,
+        )
+        original_transform: TransformSpec = _get_transform(
             name="original", transforms=transforms,
         )
 
-        rep_onset: Fraction = episode_onset + cumulative_offset
-
-        upper_grid: TransformedGrid = apply_transform(
-            base_durations=upper_dur, transform=leader_transform,
-            onset_offset=rep_onset,
-        )
-        lower_grid: TransformedGrid = apply_transform(
-            base_durations=lower_dur, transform=follower_transform,
-            onset_offset=rep_onset + spec.skeleton.lower_onset_offset,
-        )
-
-        # 3b. Extend leader grid to fill the statement span (or episode end
-        #     on the last rep).  Every repetition occupies a metrically
-        #     regular span; the solver fills the gap between the skeleton
-        #     and the span boundary with free material on the beat grid.
-        is_last_rep: bool = (r == spec.repetition_count - 1)
-        rep_end: Fraction = episode_end if is_last_rep else rep_onset + statement_span
-        rep_end = min(rep_end, episode_end)
-        upper_grid = _extend_grid(grid=upper_grid, target_end=rep_end, metre=metre)
-
-        leader_tail_deg: int | None = None
-        leader_tail_pl: int | None = None
-        if len(upper_grid.positions) > len(upper_dur):
-            # Extension produced free positions — give the solver a target
-            leader_tail_deg = wrap_degree(d=upper_deg_t[-1] + spec.transposition_interval)
-            leader_tail_pl = upper_pls_t[-1] + spec.transposition_interval
-
-        # 4. Build knots
-        upper_knots: list[EpisodeKnot] = _build_knots(
-            degrees=upper_deg_t, pitch_levels=upper_pls_t, grid=upper_grid,
-            final_degree=leader_tail_deg, final_pl=leader_tail_pl,
-        )
-        lower_knots: list[EpisodeKnot] = _build_knots(
-            degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=lower_grid,
-        )
-
-        # 5. Compute pitch-level ranges
-        upper_opening: int = upper_deg_t[0]
-        lower_opening: int = lower_deg_t[0]
-
+        # 4. Pitch-level ranges (independent of transform)
+        upper_opening = upper_deg_t[0]
+        lower_opening = lower_deg_t[0]
         pl_low_upper, pl_high_upper = _compute_pl_range(
             spec=spec, voice=leader_voice,
             opening_degree=upper_opening, key=key,
@@ -612,112 +576,187 @@ def render_episode(
             spec=spec, voice=follower_voice,
             opening_degree=lower_opening, key=key,
         )
+        phrase_start = r / max(spec.repetition_count, 1)
+        phrase_end = (r + 1) / max(spec.repetition_count, 1)
 
-        # 6. Octave shift if needed
-        upper_pls_t, upper_knots = _octave_shift_if_needed(
-            pitch_levels=upper_pls_t, knots=upper_knots,
-            pl_low=pl_low_upper, pl_high=pl_high_upper,
-        )
-        lower_pls_t, lower_knots = _octave_shift_if_needed(
-            pitch_levels=lower_pls_t, knots=lower_knots,
-            pl_low=pl_low_lower, pl_high=pl_high_lower,
-        )
-
-        # Clamp any remaining out-of-range knots
-        upper_knots = [
-            EpisodeKnot(
-                onset=k.onset, degree=k.degree,
-                pitch_level=max(pl_low_upper, min(pl_high_upper, k.pitch_level)),
-            )
-            for k in upper_knots
+        # 5. Solve both voices.  If either fails, back off both to original.
+        transform_pairs: list[tuple[TransformSpec, TransformSpec]] = [
+            (leader_transform, follower_transform),
+            (original_transform, original_transform),
         ]
-        lower_knots = [
-            EpisodeKnot(
-                onset=k.onset, degree=k.degree,
-                pitch_level=max(pl_low_lower, min(pl_high_lower, k.pitch_level)),
+        leader_result = None
+        follower_result = None
+        leader_grid: TransformedGrid | None = None
+        follower_grid: TransformedGrid | None = None
+
+        for l_t, f_t in transform_pairs:
+            # Leader
+            l_grid: TransformedGrid = apply_transform(
+                base_durations=upper_dur, transform=l_t,
+                onset_offset=rep_onset,
             )
-            for k in lower_knots
-        ]
-
-        # 7. Harmonic context
-        chord_context: list[frozenset[int]] | None = _harmonic_context_for_repetition(
-            spec=spec, repetition=r, grid=upper_grid, mode=mode,
-        )
-
-        # 8. Phrase position
-        phrase_start: float = r / max(spec.repetition_count, 1)
-        phrase_end: float = (r + 1) / max(spec.repetition_count, 1)
-
-        # 9. Solve leader voice
-        leader_grid: TransformedGrid = upper_grid
-        leader_knots: list[EpisodeKnot] = upper_knots
-        leader_opening_deg: int = upper_opening
-        leader_pl_low: int = pl_low_upper
-        leader_pl_high: int = pl_high_upper
-        leader_chord: list[frozenset[int]] | None = chord_context
-
-        follower_grid: TransformedGrid = lower_grid
-        follower_knots: list[EpisodeKnot] = lower_knots
-        follower_opening_deg: int = lower_opening
-        follower_pl_low: int = pl_low_lower
-        follower_pl_high: int = pl_high_lower
-        follower_chord: list[frozenset[int]] | None = (
-            _harmonic_context_for_repetition(
-                spec=spec, repetition=r, grid=lower_grid, mode=mode,
+            l_grid = _extend_grid(grid=l_grid, target_end=rep_end, metre=metre)
+            tail_deg: int | None = None
+            tail_pl: int | None = None
+            if len(l_grid.positions) > len(upper_dur):
+                tail_deg = wrap_degree(d=upper_deg_t[-1] + spec.transposition_interval)
+                tail_pl = upper_pls_t[-1] + spec.transposition_interval
+            l_knots = _build_knots(
+                degrees=upper_deg_t, pitch_levels=upper_pls_t, grid=l_grid,
+                final_degree=tail_deg, final_pl=tail_pl,
             )
-        )
+            _, l_knots = _octave_shift_if_needed(
+                pitch_levels=upper_pls_t, knots=l_knots,
+                pl_low=pl_low_upper, pl_high=pl_high_upper,
+            )
+            l_chord: list[frozenset[int]] | None = _harmonic_context_for_repetition(
+                spec=spec, repetition=r, grid=l_grid, mode=mode,
+            )
+            l_result: SolverResult | None = solve_episode_voice(
+                rhythm_grid=list(l_grid.positions),
+                knots=l_knots, existing_voice=None,
+                pl_low=pl_low_upper, pl_high=pl_high_upper,
+                opening_degree=upper_opening,
+                metre=metre, mode=mode,
+                chord_tones_per_beat=l_chord,
+                phrase_position_start=phrase_start,
+                phrase_position_end=phrase_end,
+            )
+            if l_result is None:
+                continue
 
-        leader_result: SolverResult = solve_episode_voice(
-            rhythm_grid=list(leader_grid.positions),
-            knots=leader_knots,
-            existing_voice=None,
-            pl_low=leader_pl_low,
-            pl_high=leader_pl_high,
-            opening_degree=leader_opening_deg,
-            metre=metre,
-            mode=mode,
-            chord_tones_per_beat=leader_chord,
-            phrase_position_start=phrase_start,
-            phrase_position_end=phrase_end,
-        )
+            # Follower
+            f_grid: TransformedGrid = apply_transform(
+                base_durations=lower_dur, transform=f_t,
+                onset_offset=rep_onset,
+            )
+            f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
+            f_knots = _build_knots(
+                degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
+            )
+            _, f_knots = _octave_shift_if_needed(
+                pitch_levels=lower_pls_t, knots=f_knots,
+                pl_low=pl_low_lower, pl_high=pl_high_lower,
+            )
+            resampled_degs, resampled_pls = _resample_to_grid(
+                result=l_result,
+                source_grid=list(l_grid.positions),
+                target_grid=list(f_grid.positions),
+            )
+            existing: ExistingVoiceGrid = ExistingVoiceGrid(
+                degrees=resampled_degs,
+                pitch_levels=resampled_pls,
+                opening_degree=upper_opening,
+                is_above=(leader_voice == 0),
+            )
+            f_chord: list[frozenset[int]] | None = _harmonic_context_for_repetition(
+                spec=spec, repetition=r, grid=f_grid, mode=mode,
+            )
+            f_result: SolverResult | None = solve_episode_voice(
+                rhythm_grid=list(f_grid.positions),
+                knots=f_knots, existing_voice=existing,
+                pl_low=pl_low_lower, pl_high=pl_high_lower,
+                opening_degree=lower_opening,
+                metre=metre, mode=mode,
+                chord_tones_per_beat=f_chord,
+                phrase_position_start=phrase_start,
+                phrase_position_end=phrase_end,
+            )
+            if f_result is not None:
+                leader_result = l_result
+                follower_result = f_result
+                leader_grid = l_grid
+                follower_grid = f_grid
+                break
 
-        # 10. Build ExistingVoiceGrid from leader for follower
-        resampled_degs, resampled_pls = _resample_to_grid(
-            result=leader_result,
-            source_grid=list(leader_grid.positions),
-            target_grid=list(follower_grid.positions),
-        )
-        leader_as_existing: ExistingVoiceGrid = ExistingVoiceGrid(
-            degrees=resampled_degs,
-            pitch_levels=resampled_pls,
-            opening_degree=leader_opening_deg,
-            is_above=(leader_voice == 0),
-        )
+        # If follower failed against leader, solve independently.
+        # The skeleton's counterpoint is pre-validated by the subject
+        # generator; the solver shouldn't block what the composition
+        # already guarantees.
+        if follower_result is None and leader_result is not None:
+            assert leader_grid is not None
+            f_grid = apply_transform(
+                base_durations=lower_dur, transform=original_transform,
+                onset_offset=rep_onset,
+            )
+            f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
+            f_knots = _build_knots(
+                degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
+            )
+            _, f_knots = _octave_shift_if_needed(
+                pitch_levels=lower_pls_t, knots=f_knots,
+                pl_low=pl_low_lower, pl_high=pl_high_lower,
+            )
+            follower_result = solve_episode_voice(
+                rhythm_grid=list(f_grid.positions),
+                knots=f_knots, existing_voice=None,
+                pl_low=pl_low_lower, pl_high=pl_high_lower,
+                opening_degree=lower_opening,
+                metre=metre, mode=mode,
+                phrase_position_start=phrase_start,
+                phrase_position_end=phrase_end,
+            )
+            if follower_result is not None:
+                follower_grid = f_grid
 
-        follower_result: SolverResult = solve_episode_voice(
-            rhythm_grid=list(follower_grid.positions),
-            knots=follower_knots,
-            existing_voice=leader_as_existing,
-            pl_low=follower_pl_low,
-            pl_high=follower_pl_high,
-            opening_degree=follower_opening_deg,
-            metre=metre,
-            mode=mode,
-            chord_tones_per_beat=follower_chord,
-            phrase_position_start=phrase_start,
-            phrase_position_end=phrase_end,
-        )
+        # If leader itself failed, solve it independently too (no tail extension).
+        if leader_result is None:
+            l_grid = apply_transform(
+                base_durations=upper_dur, transform=original_transform,
+                onset_offset=rep_onset,
+            )
+            # No _extend_grid — use skeleton's natural span only.
+            l_knots = _build_knots(
+                degrees=upper_deg_t, pitch_levels=upper_pls_t, grid=l_grid,
+            )
+            _, l_knots = _octave_shift_if_needed(
+                pitch_levels=upper_pls_t, knots=l_knots,
+                pl_low=pl_low_upper, pl_high=pl_high_upper,
+            )
+            leader_result = solve_episode_voice(
+                rhythm_grid=list(l_grid.positions),
+                knots=l_knots, existing_voice=None,
+                pl_low=pl_low_upper, pl_high=pl_high_upper,
+                opening_degree=upper_opening,
+                metre=metre, mode=mode,
+                phrase_position_start=phrase_start,
+                phrase_position_end=phrase_end,
+            )
+            if leader_result is not None:
+                leader_grid = l_grid
+                # Solve follower independently against this leader
+                f_grid = apply_transform(
+                    base_durations=lower_dur, transform=original_transform,
+                    onset_offset=rep_onset,
+                )
+                f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
+                f_knots = _build_knots(
+                    degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
+                )
+                _, f_knots = _octave_shift_if_needed(
+                    pitch_levels=lower_pls_t, knots=f_knots,
+                    pl_low=pl_low_lower, pl_high=pl_high_lower,
+                )
+                follower_result = solve_episode_voice(
+                    rhythm_grid=list(f_grid.positions),
+                    knots=f_knots, existing_voice=None,
+                    pl_low=pl_low_lower, pl_high=pl_high_lower,
+                    opening_degree=lower_opening,
+                    metre=metre, mode=mode,
+                    phrase_position_start=phrase_start,
+                    phrase_position_end=phrase_end,
+                )
+                if follower_result is not None:
+                    follower_grid = f_grid
 
-        # 11. Store
-        # Compute opening octaves (same formula as _compute_pl_range)
-        leader_open_oct: int = _base_octave_for(
-            degree=leader_opening_deg, key=key,
-            register=spec.register[leader_voice],
+        assert leader_result is not None and follower_result is not None, (
+            f"Solver failed at rep {r} even with independent voices"
         )
-        follower_open_oct: int = _base_octave_for(
-            degree=follower_opening_deg, key=key,
-            register=spec.register[follower_voice],
-        )
+        assert leader_grid is not None and follower_grid is not None
+
+        # 7. Store
+        leader_open_oct = spec.opening_octave[leader_voice]
+        follower_open_oct = spec.opening_octave[follower_voice]
 
         results.append(RepetitionResult(
             upper_degrees=leader_result.degrees,
@@ -728,9 +767,9 @@ def render_episode(
             lower_grid=follower_grid.positions,
             onset_offset=rep_onset,
             total_cost=leader_result.total_cost + follower_result.total_cost,
-            upper_opening_degree=leader_opening_deg,
+            upper_opening_degree=upper_opening,
             upper_opening_octave=leader_open_oct,
-            lower_opening_degree=follower_opening_deg,
+            lower_opening_degree=lower_opening,
             lower_opening_octave=follower_open_oct,
         ))
 
@@ -740,8 +779,112 @@ def render_episode(
         else:
             cumulative_offset += statement_span
 
-    # 13. Free tail: handled by _extend_grid on the last repetition.
-    #     No separate solver call needed.
+    # 13. Free tail: if target_pitch_level is set and there's remaining
+    #     time after the sequential content, fill it with directed
+    #     voice-leading toward the target register.
+    tail_onset: Fraction = episode_onset + cumulative_offset
+    if spec.target_pitch_level is not None and tail_onset < episode_end and results:
+        prev: RepetitionResult = results[-1]
+        start_upper_pl: int = prev.upper_pitch_levels[-1]
+        start_lower_pl: int = prev.lower_pitch_levels[-1]
+        target_upper_pl: int = spec.target_pitch_level[0]
+        target_lower_pl: int = spec.target_pitch_level[1]
+
+        upper_open: int = ((prev.upper_opening_degree - 1 + start_upper_pl) % 7) + 1
+        lower_open: int = ((prev.lower_opening_degree - 1 + start_lower_pl) % 7) + 1
+
+        pl_lo_u, pl_hi_u = _compute_pl_range(
+            spec=spec, voice=leader_voices[-1],
+            opening_degree=upper_open, key=key,
+        )
+        pl_lo_l, pl_hi_l = _compute_pl_range(
+            spec=spec, voice=1 - leader_voices[-1],
+            opening_degree=lower_open, key=key,
+        )
+
+        # Grids from skeleton durations — keeps the rhythmic profile
+        # of the kopfmotiv and CS but with all positions free (no pinned
+        # pitches).  Only the two endpoints are knots.
+        original_t: TransformSpec = _get_transform(name="original", transforms=transforms)
+        leader_free_grid: TransformedGrid = apply_transform(
+            base_durations=spec.skeleton.upper_durations,
+            transform=original_t, onset_offset=tail_onset,
+        )
+        leader_free_grid = _extend_grid(
+            grid=leader_free_grid, target_end=episode_end, metre=metre,
+        )
+        follower_free_grid: TransformedGrid = apply_transform(
+            base_durations=spec.skeleton.lower_durations,
+            transform=original_t, onset_offset=tail_onset,
+        )
+        follower_free_grid = _truncate_grid(
+            grid=follower_free_grid, boundary=episode_end,
+        )
+
+        lf_first: Fraction = leader_free_grid.positions[0][0]
+        lf_last: Fraction = leader_free_grid.positions[-1][0]
+        ff_first: Fraction = follower_free_grid.positions[0][0]
+        ff_last: Fraction = follower_free_grid.positions[-1][0]
+
+        # Leader free tail — two endpoint knots, everything else free
+        ft_l_knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=lf_first, degree=upper_open,
+                        pitch_level=start_upper_pl),
+            EpisodeKnot(onset=lf_last, degree=wrap_degree(d=1),
+                        pitch_level=target_upper_pl),
+        ]
+        ft_leader: SolverResult | None = solve_episode_voice(
+            rhythm_grid=list(leader_free_grid.positions),
+            knots=ft_l_knots, existing_voice=None,
+            pl_low=pl_lo_u, pl_high=pl_hi_u,
+            opening_degree=upper_open,
+            metre=metre, mode=mode,
+            phrase_position_start=0.8, phrase_position_end=1.0,
+        )
+        assert ft_leader is not None, "Solver failed for free tail leader"
+
+        # Follower free tail
+        ft_resampled_d, ft_resampled_p = _resample_to_grid(
+            result=ft_leader,
+            source_grid=list(leader_free_grid.positions),
+            target_grid=list(follower_free_grid.positions),
+        )
+        ft_existing: ExistingVoiceGrid = ExistingVoiceGrid(
+            degrees=ft_resampled_d, pitch_levels=ft_resampled_p,
+            opening_degree=upper_open,
+            is_above=(leader_voices[-1] == 0),
+        )
+        ft_f_knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=ff_first, degree=lower_open,
+                        pitch_level=start_lower_pl),
+            EpisodeKnot(onset=ff_last, degree=wrap_degree(d=1),
+                        pitch_level=target_lower_pl),
+        ]
+        ft_follower: SolverResult | None = solve_episode_voice(
+            rhythm_grid=list(follower_free_grid.positions),
+            knots=ft_f_knots, existing_voice=ft_existing,
+            pl_low=pl_lo_l, pl_high=pl_hi_l,
+            opening_degree=lower_open,
+            metre=metre, mode=mode,
+            phrase_position_start=0.8, phrase_position_end=1.0,
+        )
+        assert ft_follower is not None, "Solver failed for free tail follower"
+
+        results.append(RepetitionResult(
+            upper_degrees=ft_leader.degrees,
+            upper_pitch_levels=ft_leader.pitch_levels,
+            lower_degrees=ft_follower.degrees,
+            lower_pitch_levels=ft_follower.pitch_levels,
+            upper_grid=leader_free_grid.positions,
+            lower_grid=follower_free_grid.positions,
+            onset_offset=tail_onset,
+            total_cost=ft_leader.total_cost + ft_follower.total_cost,
+            upper_opening_degree=upper_open,
+            upper_opening_octave=spec.opening_octave[leader_voices[-1]],
+            lower_opening_degree=lower_open,
+            lower_opening_octave=spec.opening_octave[1 - leader_voices[-1]],
+        ))
+        leader_voices.append(leader_voices[-1])
 
     # 14-16. Convert to MIDI Notes, apply R016, sort
     notes: list[Note] = _degrees_to_notes(

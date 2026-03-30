@@ -27,6 +27,27 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
+# Voice exchange viability
+# ---------------------------------------------------------------------------
+
+
+def voice_exchange_viable(
+    skeleton: PairedSkeleton,
+    register: dict[int, tuple[int, int]],
+) -> bool:
+    """Check whether voice exchange is feasible for this skeleton and register.
+
+    After exchange KM material goes to voice 1 (lower register) and CS
+    material goes to voice 0 (upper register).  Both must fit.
+    """
+    km_ambitus: int = max(skeleton.upper_pitch_levels) - min(skeleton.upper_pitch_levels)
+    cs_ambitus: int = max(skeleton.lower_pitch_levels) - min(skeleton.lower_pitch_levels)
+    upper_width: int = (register[0][1] - register[0][0]) * 7 // 12
+    lower_width: int = (register[1][1] - register[1][0]) * 7 // 12
+    return km_ambitus <= lower_width and cs_ambitus <= upper_width
+
+
+# ---------------------------------------------------------------------------
 # Circle-of-fifths mapping  (pitch class -> signed fifths position)
 # ---------------------------------------------------------------------------
 
@@ -848,6 +869,20 @@ def plan_episodes(
             voice_count=voice_count, lead_voice=lead_voice,
         )
 
+        # Follower schedule: placeholder — mirrors leader for now.
+        # The planner should eventually choose complementary transforms.
+        follower_schedule: tuple[str, ...] = transform_schedule
+
+        exchange: int | None = (
+            n_reps // 2
+            if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
+            else None
+        )
+
+        opening_oct: dict[int, int] = {
+            v: octaves[v][0] for v in octaves
+        }
+
         episodes.append(EpisodeSpec(
             start_bar=gap_start,
             bars=gap_bars,
@@ -859,8 +894,10 @@ def plan_episodes(
             repetition_count=n_reps,
             fragmentation_schedule=frag_schedule,
             transform_schedule=transform_schedule,
+            follower_transform_schedule=follower_schedule,
             register=register,
-            octaves=octaves,
+            opening_octave=opening_oct,
+            exchange_at=exchange,
         ))
 
     return episodes

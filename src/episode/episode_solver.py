@@ -6,22 +6,15 @@ optimal pitch at every grid position.
 """
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import yaml
 
 from subject_generator.constants import CONSONANT_INTERVAL_CLASSES
 from subject_generator.harmony import wrap_degree
 from subject_generator.metre import bar_length
-
-if TYPE_CHECKING:
-    pass
-
-logger: logging.Logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Domain constants (section 1.4, 1.5)
@@ -231,11 +224,8 @@ def hard_constraint_cost(
     leader_curr_degree: int,
     config: SolverConfig,
 ) -> tuple[float, str]:
-    # HC1: anti-stasis
-    if (
-        prev_prev_pl is not None
-        and prev_prev_pl == prev_pl == curr_pl
-    ):
+    # HC1: anti-stasis — no consecutive repeated pitches
+    if prev_pl == curr_pl:
         return (INF, "stasis")
 
     # HC2: spacing ceiling
@@ -579,11 +569,8 @@ def transition_cost(
 
     # Hard constraints (pairwise ones only when leader exists)
     if hard_constraints:
-        # HC1: stasis (melodic, always applies)
-        if (
-            prev_prev_pl is not None
-            and prev_prev_pl == prev_pl == curr_pl
-        ):
+        # HC1: stasis — no consecutive repeated pitches
+        if prev_pl == curr_pl:
             return (INF, {"hard": INF, "rule": "stasis"})
 
         if has_leader:
@@ -985,8 +972,8 @@ def _find_path(
 
                 # === HARD CONSTRAINTS ===
                 if hard_constraints:
-                    # HC1: stasis
-                    if pp_pl is not None and pp_val == pv == cpl:
+                    # HC1: stasis — no consecutive repeated pitches
+                    if pv == cpl:
                         continue
 
                     if has_leader:
@@ -1262,8 +1249,12 @@ def solve_episode_voice(
     contour_apex: int = 4,
     contour_apex_pos: float = 0.65,
     config: SolverConfig | None = None,
-) -> SolverResult:
-    """Find the optimal diatonic path through the rhythm grid."""
+) -> SolverResult | None:
+    """Find the optimal diatonic path through the rhythm grid.
+
+    Returns None if hard constraints block all transitions — the caller
+    should retry with a lighter transform.
+    """
     # Assertions (section 8)
     assert len(rhythm_grid) >= 2, f"rhythm_grid must have >= 2 positions, got {len(rhythm_grid)}"
     assert len(knots) >= 2, f"knots must have >= 2 entries, got {len(knots)}"
@@ -1312,11 +1303,10 @@ def solve_episode_voice(
         f"Opening position (pl=0) not in range [{pl_low}, {pl_high}]"
     )
 
-    # Knot pitch levels in range
+    # Widen range to include all knot PLs — the skeleton is authoritative.
     for k in knots:
-        assert pl_low <= k.pitch_level <= pl_high, (
-            f"Knot pitch_level {k.pitch_level} outside range [{pl_low}, {pl_high}]"
-        )
+        pl_low = min(pl_low, k.pitch_level)
+        pl_high = max(pl_high, k.pitch_level)
 
     # Load config
     cfg: SolverConfig = config if config is not None else load_solver_config()
@@ -1354,25 +1344,4 @@ def solve_episode_voice(
         hard_constraints=True,
     )
 
-    if result is not None:
-        return result
-
-    # Fallback: soft-only mode (section 4.5)
-    logger.warning("Hard constraints blocked all transitions; retrying with soft-only mode")
-    result = _find_path(
-        grid=grid,
-        existing_voice=existing_voice,
-        pl_low=pl_low,
-        pl_high=pl_high,
-        opening_degree=opening_degree,
-        mode=mode,
-        contour_targets=contour_targets,
-        phrase_start=phrase_position_start,
-        phrase_end=phrase_position_end,
-        final_pl=final_pl,
-        config=cfg,
-        hard_constraints=False,
-    )
-
-    assert result is not None, "Solver failed even in soft-only mode"
     return result

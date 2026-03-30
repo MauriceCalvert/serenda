@@ -45,5 +45,5 @@ contour_cost_per_step: 1.5
 
 beam_width: 500
 max_run: 6
-max_stasis: 2
+max_stasis: 1
 max_spacing: 21

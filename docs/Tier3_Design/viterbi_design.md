@@ -471,6 +471,213 @@ position — exactly as it would within a phrase.
 
 ---
 
+## Step 6: Episode Internal Structure
+
+An episode has three phases, not one. The sequential skeleton
+statements are the motivic core; a free connecting passage manages
+register; and voice exchange provides textural variety. Not every
+episode uses all three — short episodes (2 bars) may have only
+the sequential phase — but the planner treats all three as
+available tools.
+
+### Phase 1: Sequential Statements
+
+Repetitions 1 through N-1 (or all repetitions in a short episode).
+These are the skeleton-driven, transposed, diminished repetitions
+described in Steps 1-5. The Kopfmotiv material is recognisable.
+The transposition creates harmonic direction. This is the episode's
+motivic content.
+
+The sequential phase descends, ascends, or moves by thirds/fifths
+according to the transposition interval. It does not attempt to
+manage register — it follows the musical direction the form
+requires. A descending-step episode descends. That is correct.
+
+### Phase 2: Free Connecting Passage
+
+The final repetition of an episode may be a **free passage** — no
+skeleton knots except two endpoints. This is the register
+management mechanism.
+
+**The problem it solves.** Sequential transposition accumulates
+register drift. A descending subject with descending-step
+transposition loses roughly 11 diatonic steps per 4-bar episode
+(observed in the demo output). Without correction, the voices
+fall below the instrument's tessitura within two episodes.
+
+**Why free material, not skeleton inversion.** Inverting the
+Kopfmotiv's pitch levels flips the within-repetition contour but
+does not control the between-repetition transposition drift. It
+also distorts the most recognisable material in the piece. The
+inverted Kopfmotiv is a compositional device for contrasting
+episodes — it should be deployed when the form calls for contrast,
+not as a side effect of register correction. Free material solves
+register directly and idiomatically: Bach ends sequential episodes
+with exactly these scalar connecting passages.
+
+**How it works.** The planner sets `fragmentation_schedule[-1] = 0`
+for the final repetition. Zero skeleton notes means the entire
+repetition is free grid positions. The renderer supplies exactly
+two knots:
+
+- **Start knot**: pitch level matching the end of the previous
+  repetition (smooth voice leading across the boundary).
+- **Target knot**: pitch level computed from the next section's
+  starting register. The planner knows the formal plan and can
+  look ahead to the next entry's opening octave and degree,
+  converted back to pitch-level space.
+
+The solver fills the middle with stepwise motion, guided by
+chord-tone preference, contour shaping, and phrase position
+(which is now 0.8+ so cadence bonus and stepwise convergence
+are active). The result is a directed scalar passage — genuine
+free counterpoint, not padding.
+
+**Duration.** One statement span, same as any other repetition.
+Roughly one-third of a standard 3-bar episode, or one-quarter
+of a 4-bar episode.
+
+**When to use it.** The planner computes a running register
+estimate after each episode: starting pitch level + net drift
+from (transposition × reps) + skeleton contour. If the estimated
+ending position is more than a fifth outside the target register
+centre for the next section, the final repetition becomes free.
+If the drift is within a fifth, the solver's range constraints
+handle it without intervention and the final repetition uses the
+normal fragmented skeleton.
+
+**What changes in the renderer.** `_build_knots` currently asserts
+`len(degrees) >= 2`. When `fragmentation_schedule[r] == 0`, the
+renderer bypasses `_build_knots` and supplies the two endpoint
+knots directly. The solver call is otherwise identical — same
+rhythm grid (beat-aligned from `_extend_grid`), same range
+constraints, same phrase position, same existing-voice context.
+
+**What changes in the planner.** `EpisodeSpec` gains one field:
+
+```python
+target_pitch_level: tuple[int, int] | None
+    # (upper_pl, lower_pl) at the episode's end.
+    # None = no free passage, all reps use skeleton.
+    # When set, the last repetition uses these as
+    # endpoint knots with fragmentation_schedule[-1] = 0.
+```
+
+The planner computes this from the next section in the formal
+plan. For the last episode before a cadence, the target is the
+cadence's approach register. For an episode before an entry, the
+target is the entry's opening octave converted to pitch levels.
+
+**Octave shift remains the safety net.** Per-repetition octave
+shift (`_octave_shift_if_needed`) still applies to the sequential
+repetitions when transposition pushes individual knots out of
+range. The free passage handles the macro drift across sections;
+octave shift handles micro drift within a sequence. They compose:
+the sequential phase may octave-shift one repetition to stay in
+range, and the free phase then connects back to the target
+register for the next section.
+
+### Phase 3: Voice Exchange
+
+For episodes of 3+ repetitions, the planner may swap which voice
+carries the KM degrees and which carries the CS degrees at a
+midpoint repetition. This is standard baroque practice: the
+melodic content crosses between voices while each voice stays in
+its own register.
+
+**What crosses.** At the exchange point, the upper voice takes the
+CS skeleton degrees and the lower voice takes the KM skeleton
+degrees — but each voice retains its own register bounds. The
+solver fits the swapped material into the original voice's range.
+This is what Bach does: the melodic content crosses, the voices
+don't.
+
+**Viability check.** Before committing to exchange, the planner
+verifies that each skeleton voice's material fits in the target
+register. The check is:
+
+```
+diatonic_ambitus = max(pitch_levels) - min(pitch_levels)
+register_width = (reg_hi - reg_lo) in diatonic steps
+viable = diatonic_ambitus <= register_width
+```
+
+Both directions must be viable: KM material must fit in the bass
+register, and CS material must fit in the soprano register. If
+either fails, exchange is skipped for this episode.
+
+**What changes in the renderer.** The existing `exchange_at`
+variable in `render_episode` already handles this — when
+`leader_voice` flips at `exchange_at`, the material assignment
+reverses. `_compute_pl_range` uses `spec.register[voice]`
+regardless of which material the voice carries, so the register
+stays fixed. The currently disabled code is correct; it needs
+only the viability gate from the planner.
+
+**What changes in the planner.** `EpisodeSpec` gains one field:
+
+```python
+exchange_at: int | None
+    # Repetition index where voices swap material.
+    # None = no exchange. Typically repetition_count // 2
+    # for episodes with 3+ reps. Set only after viability
+    # check passes.
+```
+
+**When to use it.** Episodes with 3+ sequential repetitions
+(before the free phase, if any). The exchange point is the
+midpoint: `repetition_count // 2` for the sequential phase. The
+free connecting passage (if present) always uses the post-exchange
+assignment — it inherits whatever voice layout the sequential
+phase ended with.
+
+**Interaction with the free phase.** The two mechanisms are
+independent. An episode might have: 2 sequential reps with
+original voice assignment, voice exchange at rep 2, 1 more
+sequential rep with swapped assignment, then a free connecting
+passage recovering register. Or: 2 sequential reps with no
+exchange, then a free passage. Or: 3 sequential reps with
+exchange at rep 2, no free passage needed because the drift is
+small. The planner chooses each independently based on episode
+length and register state.
+
+### Typical Episode Layouts
+
+**2-bar episode (short).** 2 sequential reps, no exchange, no
+free passage. Register drift is small (one transposition step).
+
+**3-bar episode (standard).** 2 sequential reps + 1 free
+connecting passage. Exchange possible at rep 2 if episode has
+enough material. The free passage recovers any drift.
+
+**4-bar episode (extended).** 3 sequential reps with exchange at
+rep 2, + 1 free connecting passage. Full toolkit: motivic
+statements, textural variety from exchange, register recovery
+from free passage.
+
+**4-bar episode, minimal drift.** 3 sequential reps with exchange
+at rep 2, final rep fragmented (not free). No register correction
+needed because the transposition direction is mild or ascending.
+
+### Running Register Estimate
+
+The planner maintains a cumulative register state across the
+formal plan. After each section (entry, episode, cadence), it
+records the estimated pitch-level position of each voice at the
+section's end. This estimate drives three decisions:
+
+1. Whether the next episode needs a free connecting passage
+   (drift exceeds a fifth from the next section's target).
+2. The target pitch levels for the free passage endpoint knots.
+3. The starting octave for the next section.
+
+The estimate is approximate — the solver may deviate from the
+skeleton by a step or two at free positions — but it is accurate
+enough for planning. The solver's range constraints enforce the
+hard limits; the register estimate guides the soft planning.
+
+---
+
 ## What This Replaces
 
 | Deleted | Reason |
@@ -556,15 +763,11 @@ load-bearing. The Viterbi cost function does the heavy lifting.
 
 ## Open Questions
 
-1. **Octave assignment per repetition.** As the sequence transposes,
-   voice ranges may drift. First approximation: if the transposed
-   skeleton pushes a voice out of its tessitura, octave-shift the
-   entire voice for that repetition. This is crude but correct —
-   Bach does it too (episodes routinely jump an octave to stay in
-   range). Refinement later: the Viterbi's range constraints will
-   clip individual notes, but whole-repetition octave shift should
-   be applied at the knot level before the solver runs, not left
-   to the solver to discover.
+1. ~~**Octave assignment per repetition.**~~ Resolved: see Step 6.
+   Per-repetition octave shift (`_octave_shift_if_needed`) handles
+   micro drift within sequential phases. Free connecting passages
+   handle macro drift across sections. Starting octave per section
+   is set by the running register estimate in the planner.
 
 2. **Harmonic grid per repetition.** Each transposition level implies
    a local chord. For descending-step sequence: repetition 0 = I,
@@ -573,26 +776,11 @@ load-bearing. The Viterbi cost function does the heavy lifting.
    can apply `chord_tone_cost`. Derivation is mechanical given the
    transposition level and the key.
 
-3. **Voice exchange at midpoint.** For longer episodes (4+ bars),
-   swapping which voice carries the prominent skeleton at the
-   halfway point is standard baroque practice. This means the leader/
-   follower assignment reverses mid-episode. The renderer handles
-   this by treating the first half and second half as separate
-   rendering passes with swapped roles.
-
-4. **Integration boundary.** Copy Andante's viterbi module into
-   Brava and adapt. Clean import, not a shared package — the two
-   codebases have different domain types (Brava uses 1-based
-   degrees; Andante uses MIDI pitches and KeyInfo). The adapter
-   layer converts between them.
-
-5. **Diminution vocabulary scope.** The initial implementation uses
-   original, equal-split, and augmented transforms only. The data
-   structures and selection interface must accommodate Andante's
-   full 28K diminution table (`data/figuration/diminutions.yaml`)
-   from the start — this is a must-do extension, not an optional
-   enhancement. First version: simple transforms, correct interface.
-   Second version: plug in the full vocabulary.
+3. ~~**Voice exchange at midpoint.**~~ Resolved: see Step 6, Phase 3.
+   Exchange swaps which voice carries KM vs CS degrees. Each voice
+   stays in its own register. Viability check required: skeleton
+   ambitus must fit the target register. The renderer's existing
+   `exchange_at` variable handles the mechanics.
 
 4. **Weight learning from corpus.** SolverConfig weights are hand-tuned
    in v1. They could be learned by minimising the divergence between
@@ -680,5 +868,6 @@ final push toward the cadence.
 
 | Date | Change |
 |---|---|
+| 2026-03-30 | Step 6: episode internal structure — free connecting passages for register management, voice exchange for textural variety. Resolves Open Questions 1 and 3. Renumbers remaining questions. |
 | 2026-03-27 | Initial design. Supersedes cell-assembly model. |
 | 2026-03-27 | Revisions: free Viterbi material for fragmented tails; augmentation as rhythmic transform alongside diminution; cross-repetition voice leading clarified (constrained, not identical); octave shift for tessitura; copy-and-adapt integration; diminution table interface required from v1. Deletes chain_poc, cells, sounds_nice spec. |

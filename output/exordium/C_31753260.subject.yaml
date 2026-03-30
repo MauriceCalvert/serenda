@@ -1,0 +1,89 @@
+provenance:
+  seed: 31753260
+  home_key: C
+  mode: major
+  affect: Freude
+  archetype: chromatic
+  metre: [4, 4]
+  inversion_distances: [7]
+  stretto_offset: 3/4
+subject:
+  degrees: [1, 5, 4, 3, 2, 4, 7, 1, 2, 4, 1, 5]
+  durations: [1/4, 1/8, 1/8, 1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4, 1/4]
+  pitch_levels: [0, -3, -4, -5, -6, -4, -1, 0, 1, 3, 0, -3]
+zones: {kopfmotiv_end: 4, fortspinnung_end: 10, kadenz_end: 12, codetta_end: null}
+octave_answer:
+  degrees: [1, 5, 4, 3, 2, 4, 7, 1, 2, 4, 1, 5]
+  durations: [1/4, 1/8, 1/8, 1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4, 1/4]
+  answer_type: octave
+fifth_answer:
+  degrees: [5, 1, 7, 6, 5, 7, 3, 4, 5, 7, 4, 1]
+  durations: [1/4, 1/8, 1/8, 1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4, 1/4]
+  answer_type: tonal
+cs1:
+  degrees: [6, 1, 3, 7, 1, 3, 7, 1]
+  durations: [1/2, 1/8, 1/8, 1/8, 1/8, 1/4, 1/4, 1/2]
+  pitch_levels: [0, 2, 4, 1, 2, 4, 1, 2]
+  transform: cp_sat
+cs2: null
+cells:
+- degrees: [3, 2, 4, 7, 1, 2]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8]
+- degrees: [6, 7, 5, 2, 1, 7]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8]
+- degrees: [2, 1, 7, 4, 2, 3]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8]
+- degrees: [3, 2, 4, 7, 1, 2, 4]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4]
+- degrees: [6, 7, 5, 2, 1, 7, 5]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4]
+- degrees: [4, 2, 1, 7, 4, 2, 3]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4]
+- degrees: [3, 2, 4, 7, 1, 2, 4, 1]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4]
+- degrees: [6, 7, 5, 2, 1, 7, 5, 1]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4]
+- degrees: [1, 4, 2, 1, 7, 4, 2, 3]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4]
+- degrees: [3, 2, 4, 7, 1, 2, 4, 1, 5]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4, 1/4]
+- degrees: [6, 7, 5, 2, 1, 7, 5, 1, 4]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4, 1/4]
+- degrees: [5, 1, 4, 2, 1, 7, 4, 2, 3]
+  durations: [1/4, 1/16, 1/16, 1/8, 1/8, 1/8, 1/4, 1/4, 1/4]
+- degrees: [1, 2, 4, 1]
+  durations: [1/8, 1/8, 1/4, 1/4]
+- degrees: [1, 7, 5, 1]
+  durations: [1/8, 1/8, 1/4, 1/4]
+- degrees: [1, 4, 2, 1]
+  durations: [1/8, 1/8, 1/4, 1/4]
+- degrees: [1, 2, 4, 1, 5]
+  durations: [1/8, 1/8, 1/4, 1/4, 1/4]
+- degrees: [1, 7, 5, 1, 4]
+  durations: [1/8, 1/8, 1/4, 1/4, 1/4]
+- degrees: [5, 1, 4, 2, 1]
+  durations: [1/8, 1/8, 1/4, 1/4, 1/4]
+- degrees: [1, 3, 7, 1, 3]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4]
+- degrees: [1, 6, 2, 1, 6]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4]
+- degrees: [3, 1, 7, 3, 1]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4]
+- degrees: [1, 3, 7, 1, 3, 7]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4, 1/4]
+- degrees: [1, 6, 2, 1, 6, 2]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4, 1/4]
+- degrees: [7, 3, 1, 7, 3, 1]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4, 1/4]
+- degrees: [1, 3, 7, 1, 3, 7, 1]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4, 1/4, 1/2]
+- degrees: [1, 6, 2, 1, 6, 2, 1]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4, 1/4, 1/2]
+- degrees: [1, 7, 3, 1, 7, 3, 1]
+  durations: [1/8, 1/8, 1/8, 1/8, 1/4, 1/4, 1/2]
+- degrees: [3, 7, 1]
+  durations: [1/4, 1/4, 1/2]
+- degrees: [6, 2, 1]
+  durations: [1/4, 1/4, 1/2]
+- degrees: [1, 7, 3]
+  durations: [1/4, 1/4, 1/2]

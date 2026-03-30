@@ -5,7 +5,6 @@ sequential statements.  See docs/Tier4_Specs/rhythm_transform.md.
 """
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -14,8 +13,6 @@ import yaml
 
 from subject_generator.constants import VALID_DURATIONS
 from subject_generator.metre import split_to_valid
-
-logger: logging.Logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Data types
@@ -156,6 +153,23 @@ def load_transforms(
 # ---------------------------------------------------------------------------
 
 
+def _subdivide_undot(
+    duration: Fraction,
+) -> list[Fraction] | None:
+    """Split a dotted duration into [undotted, dot-remainder] (long-short).
+
+    Returns None if *duration* is not a dotted value or the parts are
+    not in VALID_DURATIONS.  E.g. 3/16 → [1/8, 1/16].
+    """
+    if duration.numerator != 3:
+        return None
+    undotted: Fraction = Fraction(1, duration.denominator)
+    remainder: Fraction = duration - undotted
+    if undotted not in VALID_DURATIONS or remainder not in VALID_DURATIONS:
+        return None
+    return [undotted, remainder]
+
+
 def _subdivide_equal(
     duration: Fraction,
     n: int,
@@ -192,8 +206,8 @@ def _subdivide_note(
     """Subdivide a single note.  Returns (durations, knot_mask_segment).
 
     First sub-note is always a knot; subsequent sub-notes are free.
-    If the subdivision produces invalid durations or the note is too short,
-    returns the original note unchanged (as a knot).
+    If the note is too short or the subdivision produces invalid
+    durations, returns the original note unchanged (as a knot).
     """
     # Too short to subdivide
     if duration < min_input_duration:
@@ -219,14 +233,13 @@ def _subdivide_note(
     else:
         assert False, f"Unknown subdivision_pattern: {pattern!r}"
 
-    # Validity check: every resulting duration must be in VALID_DURATIONS
-    all_valid: bool = all(p in VALID_DURATIONS for p in parts)
-    if not all_valid:
-        logger.warning(
-            "Subdivision of %s by %d (%s) produced invalid durations %s; "
-            "downgrading to 1",
-            duration, n, pattern, parts,
-        )
+    # If any resulting duration falls outside the valid set, try
+    # decomposing a dotted value into [undotted, remainder] instead
+    # (e.g. 3/16 → [1/8, 1/16]).  Otherwise keep the note intact.
+    if not all(p in VALID_DURATIONS for p in parts):
+        undot: list[Fraction] | None = _subdivide_undot(duration=duration)
+        if undot is not None:
+            return undot, [True, False]
         return [duration], [True]
 
     # Knot mask: first is knot, rest are free
