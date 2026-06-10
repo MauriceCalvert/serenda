@@ -2,7 +2,15 @@
 
 ## Status
 
-Normative. Last updated: 2026-03-18.
+Normative. Last updated: 2026-06-10.
+
+Scope note (operator ruling 2026-06-10): section 12's cell
+compatibility tables are **superseded for episode generation** —
+episodes are built by Kopfmotiv skeleton sequencing
+(docs/Tier3_Design/viterbi_design.md, implemented in `src/episode/`).
+Sections 1-11, 13-14 remain normative for subject/CS design. The cell
+tables still computed in subject stats output are diagnostics, not
+episode inputs; their long-term status is an open ruling.
 
 ---
 

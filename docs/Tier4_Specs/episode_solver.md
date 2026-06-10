@@ -1,5 +1,8 @@
 # Spec: episode_solver.py
 
+**Status:** As-built and canonical (operator ruling 2026-06-10) — the
+native implementation of the viterbi_design compositional model.
+
 **Responsibility:** Diatonic second-order pathfinder for episode voice
 generation. Given a rhythm grid, structural knots (pinned degrees), an
 existing voice, and a cost function encoding baroque voice-leading

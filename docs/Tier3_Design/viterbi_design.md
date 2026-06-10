@@ -2,7 +2,22 @@
 
 ## Status
 
-Design | Supersedes chain_poc.py and cell-assembly approach
+**Canonical compositional model — implemented natively** (operator
+ruling 2026-06-10). The skeleton-sequencing architecture described
+here is built in `src/episode/` (episode_planner.py, episode_solver.py,
+episode_renderer.py, rhythm_transform.py). The elaboration engine is
+NOT the Andante bridge described under "The Architecture" below: it is
+a native diatonic second-order pathfinder (`episode_solver.py`, spec
+in docs/Tier4_Specs/episode_solver.md) operating in degrees and pitch
+levels, re-implementing the Viterbi approach in Serenda's own domain.
+The Andante-bridge sections are retained as design history.
+
+Outstanding imports from the Andante line (tracked in
+workflow/todo.md): the full 28K diminution table; an audit of
+Andante's 30+ cost terms against the native solver's implemented set.
+
+Supersedes chain_poc.py and the cell-assembly approach
+(pair_design.md section 12) for episode generation.
 
 ---
 
