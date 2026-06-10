@@ -1,0 +1,28 @@
+# Gavotte
+# Moderate duple-metre dance with half-bar upbeat
+# Graceful character with section contrast
+
+name: gavotte
+voices: 2
+form: binary
+metre: "4/4"
+rhythmic_unit: "1/16"
+tempo: 126
+tension: dance
+upbeat: "1/2"
+bass_treatment: patterned
+bass_pattern: half_bar
+affect: Zierlich
+
+sections:
+  - name: A
+    character: plain
+    schema_sequence: [meyer, prinner, half_cadence]
+    accompany_texture: pillar
+    lead_voice: 0
+
+  - name: B
+    character: expressive
+    schema_sequence: [fonte, monte, fenaroli, passo_indietro, cadenza_composta]
+    accompany_texture: walking
+    lead_voice: 1

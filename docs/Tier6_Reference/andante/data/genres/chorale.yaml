@@ -1,0 +1,19 @@
+# Chorale
+# Hymn-style homophonic texture with phrase-based cadences
+
+name: chorale
+voices: 4
+form: strophic
+metre: "4/4"
+rhythmic_unit: "1/4"
+tempo: 72
+tension: calm
+bass_treatment: contrapuntal
+
+sections:
+  - name: A
+    character: plain
+    schema_sequence: [do_re_mi, fenaroli, prinner]
+  - name: B
+    character: plain
+    schema_sequence: [fonte, fenaroli, passo_indietro, cadenza_composta]

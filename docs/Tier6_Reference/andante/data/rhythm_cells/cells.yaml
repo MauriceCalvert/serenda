@@ -1,0 +1,170 @@
+# Rhythm cells - one bar each
+# Durations are fractions of a whole note
+# genre_tags: which genres use this cell (empty = universal)
+# character: plain, dotted, flowing, energetic, cadential
+
+# === 3/4 cells (bar = 3/4 whole note) ===
+
+three_crotchets:
+  metre: "3/4"
+  durations: ["1/4", "1/4", "1/4"]
+  character: plain
+  genre_tags: [minuet]
+
+minim_crotchet:
+  metre: "3/4"
+  durations: ["1/2", "1/4"]
+  character: cadential
+  genre_tags: [minuet]
+
+crotchet_minim:
+  metre: "3/4"
+  durations: ["1/4", "1/2"]
+  character: plain
+  genre_tags: [minuet]
+
+dotted_minim:
+  metre: "3/4"
+  durations: ["3/4"]
+  character: cadential
+  genre_tags: [minuet]
+
+crotchet_two_quavers_crotchet:
+  metre: "3/4"
+  durations: ["1/4", "1/8", "1/8", "1/4"]
+  character: flowing
+  genre_tags: [minuet]
+
+two_quavers_two_crotchets:
+  metre: "3/4"
+  durations: ["1/8", "1/8", "1/4", "1/4"]
+  character: flowing
+  genre_tags: [minuet]
+
+dotted_crotchet_quaver_crotchet:
+  metre: "3/4"
+  durations: ["3/8", "1/8", "1/4"]
+  character: dotted
+  genre_tags: [minuet]
+
+four_quavers_crotchet:
+  metre: "3/4"
+  durations: ["1/8", "1/8", "1/8", "1/8", "1/4"]
+  character: energetic
+  genre_tags: [minuet]
+
+six_quavers:
+  metre: "3/4"
+  durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8"]
+  character: energetic
+  genre_tags: [minuet]
+
+# Sarabande-specific cells with beat-2 accent
+sarabande_crotchet_minim:
+  metre: "3/4"
+  durations: ["1/4", "1/2"]
+  character: plain
+  genre_tags: [sarabande]
+  accent_pattern: [true, true]
+
+sarabande_three_crotchets:
+  metre: "3/4"
+  durations: ["1/4", "1/4", "1/4"]
+  character: plain
+  genre_tags: [sarabande]
+  accent_pattern: [true, true, false]
+
+sarabande_dotted_crotchet_quaver_crotchet:
+  metre: "3/4"
+  durations: ["3/8", "1/8", "1/4"]
+  character: dotted
+  genre_tags: [sarabande]
+  accent_pattern: [true, true, false]
+
+sarabande_minim_crotchet:
+  metre: "3/4"
+  durations: ["1/2", "1/4"]
+  character: cadential
+  genre_tags: [sarabande]
+  accent_pattern: [true, false]
+
+# === 4/4 cells (bar = 1 whole note) ===
+
+four_crotchets:
+  metre: "4/4"
+  durations: ["1/4", "1/4", "1/4", "1/4"]
+  character: plain
+  genre_tags: [gavotte, invention, bourree, chorale, fantasia, trio_sonata]
+
+minim_two_crotchets:
+  metre: "4/4"
+  durations: ["1/2", "1/4", "1/4"]
+  character: plain
+  genre_tags: [gavotte, invention, bourree, chorale, trio_sonata]
+
+two_crotchets_minim:
+  metre: "4/4"
+  durations: ["1/4", "1/4", "1/2"]
+  character: cadential
+  genre_tags: [gavotte, invention, bourree, chorale, trio_sonata]
+
+semibreve:
+  metre: "4/4"
+  durations: ["1"]
+  character: cadential
+  genre_tags: [gavotte, invention, bourree, chorale, fantasia, trio_sonata]
+
+dotted_crotchet_quaver_minim:
+  metre: "4/4"
+  durations: ["3/8", "1/8", "1/2"]
+  character: dotted
+  genre_tags: [gavotte]
+
+minim_minim:
+  metre: "4/4"
+  durations: ["1/2", "1/2"]
+  character: cadential
+  genre_tags: [gavotte, invention, chorale, fantasia, trio_sonata]
+
+crotchet_two_quavers_two_crotchets:
+  metre: "4/4"
+  durations: ["1/4", "1/8", "1/8", "1/4", "1/4"]
+  character: flowing
+  genre_tags: [gavotte, invention, bourree, trio_sonata]
+
+eight_quavers:
+  metre: "4/4"
+  durations: ["1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8"]
+  character: energetic
+  genre_tags: [invention, fantasia, trio_sonata]
+
+four_quavers_minim:
+  metre: "4/4"
+  durations: ["1/8", "1/8", "1/8", "1/8", "1/2"]
+  character: flowing
+  genre_tags: [invention, fantasia, trio_sonata]
+
+two_crotchets_four_quavers:
+  metre: "4/4"
+  durations: ["1/4", "1/4", "1/8", "1/8", "1/8", "1/8"]
+  character: flowing
+  genre_tags: [gavotte, invention, bourree]
+
+dotted_crotchet_quaver_two_crotchets:
+  metre: "4/4"
+  durations: ["3/8", "1/8", "1/4", "1/4"]
+  character: dotted
+  genre_tags: [gavotte]
+
+minim_four_quavers:
+  metre: "4/4"
+  durations: ["1/2", "1/8", "1/8", "1/8", "1/8"]
+  character: flowing
+  genre_tags: [invention, fantasia, trio_sonata]
+
+sixteen_semiquavers:
+  metre: "4/4"
+  durations: ["1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16",
+              "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16", "1/16"]
+  character: energetic
+  genre_tags: [invention, fantasia]
