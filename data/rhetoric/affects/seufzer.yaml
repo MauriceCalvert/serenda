@@ -14,6 +14,7 @@ interval_vocabulary:
   min_characteristic_leap_semitones: 3
 
 contour:              descending
+default_tension_curve: episodic
 notes_per_bar:        [2, 3]
 rhythmic_archetype:   suspensive
 sequenceability_weight: 0.25

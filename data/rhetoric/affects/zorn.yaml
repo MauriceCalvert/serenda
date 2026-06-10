@@ -14,6 +14,7 @@ interval_vocabulary:
   min_characteristic_leap_semitones: 5
 
 contour:              mixed
+default_tension_curve: dramatic
 notes_per_bar:        [5, 8]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.35

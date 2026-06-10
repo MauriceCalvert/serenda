@@ -14,6 +14,7 @@ interval_vocabulary:
   min_characteristic_leap_semitones: 3
 
 contour:              wave
+default_tension_curve: calm
 notes_per_bar:        [3, 5]
 rhythmic_archetype:   dotted
 sequenceability_weight: 0.60

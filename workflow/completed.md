@@ -1,5 +1,21 @@
 # Completed
 
+## 2026-06-10 V1-PLAN: Seven operator rulings ratified; v1_plan.md created
+
+Stepped through the end-to-end decisions for the first complete piece
+(rulings recorded in v1_plan.md): (1) episode canon = skeleton
+sequencing + native solver (committed separately, daa99db); (2) v1 =
+2-voice C-major Freude invention, 30-40 bars, arch curve, fixed seed;
+(3) subject generator frozen at v8, dead knobs filed as findings
+#0003-#0005, future wiring is wire-but-zeroed via YAML; (4) tension
+curve from brief field with affect defaults — default_tension_curve
+added to all 8 affect YAMLs; (5) v1 harmony diatonic, HarmonicGrid
+post-v1; (6) acceptance criteria incl. falsifiable piece-level checker
+(obligation migrated from #0002, now superseded); (7) sounds_nice
+tier-1-4 scorer as dashboard, not gate. Fixed dangling
+archetypes.yaml/arc.py references in tension_curves.yaml header.
+Verified Tier4 spec filenames are .md (no M006 hazard).
+
 ## 2026-06-10 NAME: Rename project to Serenda
 
 Renamed bravi -> serenda (folder, all file contents, memory notes).

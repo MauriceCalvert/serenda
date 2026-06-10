@@ -1,6 +1,7 @@
 # Tension Curve Templates
-# Simple named curves for legacy arc.py usage
-# Primary tension curves are in rhetoric/archetypes.yaml
+# Named curves consumed by the arc planner (docs/Tier4_Specs/arc_planner.md).
+# Affect defaults: default_tension_curve in rhetoric/affects/*.yaml
+# (v1_plan.md ruling 4). `dance` is reserved for dance genres.
 
 arch:
   points:
