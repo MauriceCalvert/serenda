@@ -383,13 +383,34 @@ def hard_constraint_cost(
 
 | ID | Name | Condition |
 |---|---|---|
-| HC1 | Anti-stasis | `prev_prev_pl is not None and prev_prev_pl == prev_pl == curr_pl` |
+| HC1 | Anti-stasis | any `prev_pl == curr_pl` repeat — EXCEPT under the suspension license below |
 | HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing` |
 | HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t |
 | HC6 | Similar-motion leaps | Both voices leap >= third (step >= 2) in same direction into perfect consonance |
 | HC7 | Strong-beat parallels | Same perfect interval on consecutive strong/moderate beats separated by one weak beat |
 
 Returns `(INF, rule_name)` if violated, `(0.0, "")` otherwise.
+`hard_constraint_cost` (the context-free primitive) keeps HC1 strict;
+the license lives in `transition_cost` and the DP fast path, which
+have beat and leader context.
+
+**Suspension license (v1.1 item 1).** HC1 made suspension
+preparation structurally impossible, leaving the long-standing
+`suspension_reward` in solver_config.yaml dead. A repeat
+`prev_pl == curr_pl` is now admitted ONLY when all hold:
+- a leader voice exists and the landing position is a strong beat;
+- the landing interval against the leader is dissonant (degree class
+  outside CONSONANT_INTERVAL_CLASSES, or a tritone pair);
+- the previous transition was not itself a repeat (one preparation,
+  never two).
+
+After a licensed repeat the only legal next move is `prev_pl - 1`
+(rule `suspension_resolution`; R015: suspensions resolve downward by
+step, no exception). The existing departure-evaluation then applies
+`suspension_reward`. The renderer notates the licensed pair as a tie
+(`episode_renderer._tie_suspensions` merges contiguous equal-pitch
+pairs whose second note attacks on a strong beat — under HC1 exactly
+the licensed shapes).
 
 ### 5.2 Step Cost
 

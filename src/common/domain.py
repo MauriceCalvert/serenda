@@ -160,6 +160,7 @@ class CadenceSpec:
     suspension:   str | None # "4-3" | "7-6" | "9-8" | None
     bars:         int        # bars consumed: 2 for PAC/IAC/DC, 1 or 2 for HC
     octaves:      dict[int, list[int]]  # voice_index -> [octave per note in this voice's template sequence]
+    template:     str | None = None     # template name; None = type default (CADENCE_TEMPLATE_FOR_TYPE)
 
 
 @dataclass(frozen=True)

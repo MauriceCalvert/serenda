@@ -46,6 +46,32 @@ from subject_generator.transform import (
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
+_CS_WEIGHTS_CACHE: dict[str, int] | None = None
+
+
+def _load_cs_weights() -> dict[str, int]:
+    """Expressive CS weights from data/rules/cs_weights.yaml
+    (wire-but-zeroed, #0003): defaults to zeros when absent so the v8
+    output stays byte-identical until the operator moves a weight."""
+    global _CS_WEIGHTS_CACHE
+    if _CS_WEIGHTS_CACHE is not None:
+        return _CS_WEIGHTS_CACHE
+    import yaml
+    from common.constants import _ROOT
+    path = _ROOT / "data" / "rules" / "cs_weights.yaml"
+    weights: dict[str, int] = {
+        "suspension_chain_bonus": 0,
+        "suspension_individual_bonus": 0,
+    }
+    if path.exists():
+        with path.open(encoding="utf-8") as fh:
+            data: dict = yaml.safe_load(fh)
+        for key in weights:
+            if key in data:
+                weights[key] = int(data[key])
+    _CS_WEIGHTS_CACHE = weights
+    return weights
+
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -74,14 +100,15 @@ def generate_countersubject(
 
     Returns (degrees, pitch_levels, durations, transform_name) or None.
     """
+    expressive: dict[str, int] = _load_cs_weights()
     cs_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=objective_weights.figure_weight,
         oscillation_penalty=objective_weights.oscillation_penalty,
         ascending_bonus=objective_weights.ascending_bonus,
         contrary_motion_bonus=objective_weights.contrary_motion_bonus,
         oblique_motion_bonus=objective_weights.oblique_motion_bonus,
-        suspension_chain_bonus=0,
-        suspension_individual_bonus=0,
+        suspension_chain_bonus=expressive["suspension_chain_bonus"],
+        suspension_individual_bonus=expressive["suspension_individual_bonus"],
         harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
         stepwise_bonus=0,
         leap_bonus=LEAP_BONUS,

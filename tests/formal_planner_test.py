@@ -218,10 +218,33 @@ def check_register_target_within_range_all_bars() -> None:
 
 def check_cadence_type_table() -> None:
     assert cadence_planner.cadence_type_for(tension=0.1, structural_weight="final") == "PAC"
-    assert cadence_planner.cadence_type_for(tension=0.8, structural_weight="major") == "PAC"
+    # v1.1 item 4: a peak-tension major arrival refuses to close.
+    assert cadence_planner.cadence_type_for(tension=0.8, structural_weight="major") == "DC"
+    assert cadence_planner.cadence_type_for(tension=0.9, structural_weight="final") == "PAC"
+    assert cadence_planner.cadence_type_for(tension=0.7, structural_weight="major") == "PAC"
     assert cadence_planner.cadence_type_for(tension=0.45, structural_weight="major") == "IAC"
     assert cadence_planner.cadence_type_for(tension=0.2, structural_weight="major") == "HC"
     assert cadence_planner.cadence_type_for(tension=0.9, structural_weight="minor") == "HC"
+
+
+def check_cadence_template_selection() -> None:
+    """v1.1 item 3c: PAC templates vary with tension; other types keep
+    their base template."""
+    assert cadence_planner.template_for(
+        cadence_type="PAC", tension=0.8, is_final=False,
+    ) == "cadenza_doppia"
+    assert cadence_planner.template_for(
+        cadence_type="PAC", tension=0.5, is_final=False,
+    ) == "cadenza_composta"
+    assert cadence_planner.template_for(
+        cadence_type="PAC", tension=0.45, is_final=True,
+    ) == "cadenza_trillata"
+    assert cadence_planner.template_for(
+        cadence_type="PAC", tension=0.2, is_final=True,
+    ) == "cadenza_composta"
+    assert cadence_planner.template_for(
+        cadence_type="HC", tension=0.9, is_final=False,
+    ) == "half_cadence"
 
 
 def check_suspension_table() -> None:
@@ -236,18 +259,34 @@ def check_suspension_table() -> None:
 # ---------------------------------------------------------------------------
 
 
-def check_treatment_table_v1_restriction() -> None:
-    """v1 restricts ENTRY treatments to statement (finding #0008): the
-    table's stretto/inversion/fragmentation picks are filtered until
-    realisation-aware gates land. Every section therefore yields
-    statement, at every tension."""
+def check_treatment_table() -> None:
+    """v1.1 item 2: the table proposes treatments again (the
+    realisation gate in _build_entry disposes)."""
     pair = _make_pair()
-    assert entry_planner.V1_ENTRY_TREATMENTS == frozenset({"statement"})
-    for section in ("exposition", "development", "peroration"):
-        for tension in (0.2, 0.4, 0.6, 0.8):
-            assert entry_planner.treatment_for(
-                section=section, tension=tension, voice_count=2, pair=pair,
-            ) == "statement"
+    assert entry_planner.treatment_for(
+        section="exposition", tension=0.9, voice_count=2, pair=pair,
+    ) == "statement"
+    assert entry_planner.treatment_for(
+        section="development", tension=0.8, voice_count=2, pair=pair,
+    ) == "stretto"
+    assert entry_planner.treatment_for(
+        section="development", tension=0.6, voice_count=2, pair=pair,
+    ) == "inversion"
+    assert entry_planner.treatment_for(
+        section="development", tension=0.4, voice_count=2, pair=pair,
+    ) == "fragmentation"
+    assert entry_planner.treatment_for(
+        section="development", tension=0.2, voice_count=2, pair=pair,
+    ) == "statement"
+    no_stretto = GeneratedSubjectPair(
+        **{**pair.__dict__, "stretto_offset": None},
+    )
+    assert entry_planner.treatment_for(
+        section="development", tension=0.8, voice_count=2, pair=no_stretto,
+    ) == "inversion"
+    assert entry_planner.treatment_for(
+        section="peroration", tension=0.7, voice_count=2, pair=no_stretto,
+    ) == "statement"
 
 
 def check_assign_octaves_stays_in_register() -> None:

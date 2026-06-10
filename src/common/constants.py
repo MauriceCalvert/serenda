@@ -73,6 +73,13 @@ KRUMHANSL_MINOR: tuple[float, ...] = (
     6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
 )
 
+# Tension thresholds for PAC template selection (v1.1 item 3c): a
+# high-tension intermediate PAC stamps the suspension-laden
+# cadenza_doppia; a hot final close stamps the brilliant
+# cadenza_trillata. Below the thresholds the plain composta stands.
+CADENCE_DOPPIA_MIN_TENSION: float = 0.70
+CADENCE_TRILLATA_MIN_TENSION: float = 0.40
+
 # Harmonic-interval quality by semitone class: imperfect consonances
 # carry the texture (1.0), perfect consonances are stable but empty
 # (0.7), everything else is dissonant (0.0). Strong beats weigh double.

@@ -6,6 +6,12 @@ treatments, register targets, explicit octaves.
 **File:** `src/planner/entry_planner.py`
 
 As-built deltas from the original draft (code wins):
+- **Realisation-aware treatment gate (v1.1 item 2, #0009):**
+  `treatment_for` proposes from the table; `_build_entry` renders the
+  proposed treatment across the anchor-candidate grid and admits it
+  only if some candidate passes the piece checker, otherwise the
+  entry falls back to a statement (and finally to the least-faulty
+  statement candidate). The fallback is logged.
 - The pair type is `GeneratedSubjectPair` (the generator's product;
   the hand-authored SubjectPair library is retired). Stretto
   viability is `pair.stretto_offset is not None` — the generator only

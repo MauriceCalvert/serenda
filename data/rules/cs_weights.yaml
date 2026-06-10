@@ -1,0 +1,6 @@
+# Countersubject expressive weights — wire-but-zeroed (#0003, v1_plan
+# ruling 3). The CP-SAT suspension terms exist in solver.py but are
+# only added to the model when a weight here is nonzero; at zero the
+# CS solve is byte-identical to v8. Move a weight to hear the effect.
+suspension_chain_bonus: 0
+suspension_individual_bonus: 0

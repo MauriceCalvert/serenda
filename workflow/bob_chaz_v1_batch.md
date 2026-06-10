@@ -1,4 +1,48 @@
-# Bob -> Chaz checkpoint — v1 calibration batch (2026-06-10)
+# Bob -> Chaz checkpoint — v1 calibration batches
+
+## Addendum: v1.1 tension-pass batch (2026-06-11, output/v1_1)
+
+Operator verdict on the v1 batch: "Kapellmeister, faultless harmony,
+but incredibly boring — missing surprise and tension." The v1.1 pass
+(v1_1_plan.md items 1-4) re-ran the same five seeds with the tension
+machinery live.
+
+Dashboard:
+
+```
+seed  bars  notes  faults  smooth  mean_iv  harm_q  key_corr
+42    34    300    15      0.413   4.70     0.682   0.774
+7     34    302    16      0.481   3.98     0.600   0.903
+13    34    300    9       0.450   4.32     0.626   0.869
+99    34    324    14      0.335   4.85     0.680   0.899
+2026  34    270    11      0.395   4.06     0.704   0.884
+```
+
+**Bob (perceptual, brief).** The pieces now DO things. Stretto entries
+at bars 22 and 27 (the subject chasing itself at three beats'
+distance), inverted entries in the development, tied notes leaning
+into strong beats and falling away (the suspensions — finally some
+planned friction), every piece refusing to close at bar 26 (the
+deceptive swerve into the tonic return), and the final close of every
+piece is now the brilliant trill formula instead of the plain stamp.
+Whether the surprise reads as wit or as roughness is exactly what the
+second listening must judge: harmonic quality dipped (more planned
+dissonance) and the hard-fault count rose 44 -> 65, mostly spacing
+and dissonance around the new devices.
+
+**Chaz (architectural, brief).** All four levers verified live in the
+traces: L2d shows admitted stretto/inversion entries with statement
+fallbacks where the realisation gate refused (e.g. seed 42 bar 13);
+`L2 Cadence bar 26 Dm DC` in all five; trillata note-counts in the
+final two bars; 3/8+ tied durations crossing strong beats in
+episodes. The fault increase concentrates where #0008 predicted:
+seams around the new entry types and episode spacing. The
+wire-but-zeroed CS weights (data/rules/cs_weights.yaml) remain at
+zero — the CS lines themselves are unchanged v8 output.
+
+---
+
+# v1 calibration batch (2026-06-10, output/v1) — original checkpoint
 
 Batch: `briefs/v1_freude_c.yaml`, seeds 42 / 7 / 13 / 99 / 2026.
 Artifacts: `output/v1/invention_C_<seed>.{note,mid,trace}` +

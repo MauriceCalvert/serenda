@@ -138,54 +138,36 @@ def register_fits(
 # ---------------------------------------------------------------------------
 
 
-# v1 calibration restriction: inversion and stretto ENTRIES are
-# disabled. The generator validates the pair's verticals for those
-# treatments at degree-class level, but explicit octave realisation
-# flips interval classes (fifth -> fourth) and the stretto gate is
-# parallel-only, not consonance — both produced hard faults piece-wide
-# (finding #0008). Episodes still carry the developmental variety
-# (fragmentation, inversion of skeletons, sequences); entries stay
-# plain statements until the realisation-aware gates land.
-V1_ENTRY_TREATMENTS: frozenset[str] = frozenset({"statement"})
-
-
 def treatment_for(
     section: str,
     tension: float,
     voice_count: int,
     pair: GeneratedSubjectPair,
 ) -> str:
-    """Treatment table (entry_planner.md), filtered by the v1
-    restriction above. Stretto requires a viable offset on the pair
-    (the generator only stores one after its stretto gates pass, so
-    presence == viability)."""
+    """Treatment table (entry_planner.md). Stretto requires a viable
+    offset on the pair (the generator only stores one after its stretto
+    gates pass, so presence == viability).
+
+    The table PROPOSES; _build_entry's realisation gate disposes: a
+    proposed treatment is admitted only if some anchor candidate
+    renders fault-free, otherwise the entry falls back to statement
+    (v1.1 item 2, finding #0009)."""
     stretto_viable: bool = pair.stretto_offset is not None
-    chosen: str
     if section == "exposition":
-        chosen = "statement"
-    elif section == "development":
-        if tension >= 0.7 and voice_count >= 2:
-            chosen = "stretto" if stretto_viable else "inversion"
-        elif 0.5 <= tension < 0.7 and voice_count >= 2:
-            chosen = "inversion"
-        elif 0.3 <= tension < 0.5:
-            chosen = "fragmentation"
-        else:
-            chosen = "statement"
-    elif section == "peroration":
-        if tension >= 0.6 and voice_count >= 2 and stretto_viable:
-            chosen = "stretto"
-        else:
-            chosen = "statement"
-    else:
-        assert False, f"Unknown section {section!r}"
-    if chosen not in V1_ENTRY_TREATMENTS:
-        _logger.info(
-            "treatment %r at tension %.2f restricted to statement (v1, #0008)",
-            chosen, tension,
-        )
         return "statement"
-    return chosen
+    if section == "development":
+        if tension >= 0.7 and voice_count >= 2:
+            return "stretto" if stretto_viable else "inversion"
+        if 0.5 <= tension < 0.7 and voice_count >= 2:
+            return "inversion"
+        if 0.3 <= tension < 0.5:
+            return "fragmentation"
+        return "statement"
+    if section == "peroration":
+        if tension >= 0.6 and voice_count >= 2 and stretto_viable:
+            return "stretto"
+        return "statement"
+    assert False, f"Unknown section {section!r}"
 
 
 # ---------------------------------------------------------------------------
@@ -637,11 +619,68 @@ def _build_entry(
     total_bars: int,
     voice_count: int,
 ) -> EntrySpec:
-    """Build a development/peroration entry, choosing the CS anchor
-    octave by rendering each candidate and keeping the first whose
-    notes pass the piece checker (D010: generators prevent; the choice
-    is made here, deterministically, never adjusted after rendering).
+    """Build a development/peroration entry.
+
+    Realisation-aware treatment gate (v1.1 item 2, #0009): the
+    proposed treatment is rendered across the anchor-candidate grid
+    and admitted only if some candidate passes the piece checker.
+    Otherwise the entry falls back to a statement (and finally to the
+    least-faulty statement candidate). D010: the choice is made here,
+    deterministically, never adjusted after rendering.
     """
+    proposals: list[str] = [treatment]
+    if treatment != "statement":
+        proposals.append("statement")
+
+    best_spec: EntrySpec | None = None
+    best_faults: list | None = None
+    for proposed in proposals:
+        spec, faults = _best_candidate_for_treatment(
+            bar=bar,
+            local_key=local_key,
+            lead_voice=lead_voice,
+            treatment=proposed,
+            entry_bars=entry_bars,
+            pair=pair,
+            arc=arc,
+            scoring=scoring,
+            total_bars=total_bars,
+        )
+        if not faults:
+            if proposed != treatment:
+                _logger.info(
+                    "entry at bar %d: treatment %r failed the realisation "
+                    "gate; fell back to statement (#0009)",
+                    bar, treatment,
+                )
+            return spec
+        if best_faults is None or len(faults) < len(best_faults):
+            best_spec = spec
+            best_faults = faults
+
+    assert best_spec is not None and best_faults is not None
+    _logger.warning(
+        "entry at bar %d (%s, %s): no treatment/anchor candidate is "
+        "fault-free; keeping the least-faulty (%d fault(s): %s)",
+        bar, best_spec.treatment, local_key, len(best_faults),
+        sorted({f.kind for f in best_faults}),
+    )
+    return best_spec
+
+
+def _best_candidate_for_treatment(
+    bar: int,
+    local_key: str,
+    lead_voice: int,
+    treatment: str,
+    entry_bars: int,
+    pair: GeneratedSubjectPair,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+) -> tuple[EntrySpec, list]:
+    """Best (spec, faults) over the anchor-candidate grid for one
+    treatment; faults == [] means the realisation gate passed."""
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
@@ -702,16 +741,10 @@ def _build_entry(
                 voice_ranges=voice_ranges,
             )
             if not faults:
-                return candidate
+                return candidate, []
             if best_faults is None or len(faults) < len(best_faults):
                 best_spec = candidate
                 best_faults = faults
 
     assert best_spec is not None and best_faults is not None
-    _logger.warning(
-        "entry at bar %d (%s, %s): no anchor candidate is fault-free; "
-        "keeping the least-faulty (%d fault(s): %s)",
-        bar, treatment, local_key, len(best_faults),
-        sorted({f.kind for f in best_faults}),
-    )
-    return best_spec
+    return best_spec, best_faults

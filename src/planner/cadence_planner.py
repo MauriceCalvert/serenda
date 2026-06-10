@@ -13,7 +13,11 @@ from fractions import Fraction
 from pathlib import Path
 
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from common.constants import CADENCE_TEMPLATE_FOR_TYPE
+from common.constants import (
+    CADENCE_DOPPIA_MIN_TENSION,
+    CADENCE_TEMPLATE_FOR_TYPE,
+    CADENCE_TRILLATA_MIN_TENSION,
+)
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner, entry_planner
 from planner.key_planner import is_major, key_at_bar
@@ -25,10 +29,19 @@ FULL_CADENCE_BARS: int = 2
 
 
 def cadence_type_for(tension: float, structural_weight: str) -> str:
-    """Type table (cadence_planner.md)."""
+    """Type table (cadence_planner.md).
+
+    The DC row (v1.1 item 4): a major-key arrival at peak tension
+    refuses to close — the deceptive resolution is the cheapest
+    genuine surprise in the system, and before v1.1 no code path
+    could reach it. Final cadences are always PAC (their weight is
+    "final", so the major rows never apply to them).
+    """
     if structural_weight == "final":
         return "PAC"
     if structural_weight == "major":
+        if tension >= 0.75:
+            return "DC"
         if tension >= 0.6:
             return "PAC"
         if tension >= 0.3:
@@ -53,8 +66,27 @@ def cadence_bar_range(spec: CadenceSpec) -> range:
     return range(spec.bar - spec.bars + 1, spec.bar + 1)
 
 
+def template_for(cadence_type: str, tension: float, is_final: bool) -> str:
+    """Template selection by tension (v1.1 item 3c).
+
+    PACs vary with the moment: a peak-tension intermediate PAC stamps
+    the suspension-laden cadenza_doppia, a hot final close the
+    brilliant cadenza_trillata. All selected templates span 2 bars,
+    so CadenceSpec.bars and the coverage invariants are unaffected.
+    """
+    if cadence_type != "PAC":
+        return CADENCE_TEMPLATE_FOR_TYPE[cadence_type]
+    if is_final:
+        if tension >= CADENCE_TRILLATA_MIN_TENSION:
+            return "cadenza_trillata"
+        return "cadenza_composta"
+    if tension >= CADENCE_DOPPIA_MIN_TENSION:
+        return "cadenza_doppia"
+    return "cadenza_composta"
+
+
 def _octaves_for(
-    cadence_type: str,
+    template_name: str,
     local_key: str,
     start_bar: int,
     arc: DramaturgicArc,
@@ -66,7 +98,7 @@ def _octaves_for(
     """Explicit per-note octaves for both template voices (L025)."""
     template: CadenceTemplate = load_cadence_template(
         templates_path=templates_path,
-        name=CADENCE_TEMPLATE_FOR_TYPE[cadence_type],
+        name=template_name,
         metre=metre,
     )
     voices: list[int] = sorted(scoring.assignments)
@@ -172,6 +204,9 @@ def plan_cadences(
         bars = HC_BARS if ctype == "HC" else FULL_CADENCE_BARS
         is_final: bool = bar == total_bars
         tension = arc_planner.tension_at(arc=arc, bar=bar)
+        template_name: str = template_for(
+            cadence_type=ctype, tension=tension, is_final=is_final,
+        )
         specs.append(CadenceSpec(
             bar=bar,
             cadence_type=ctype,
@@ -181,7 +216,7 @@ def plan_cadences(
             ),
             bars=bars,
             octaves=_octaves_for(
-                cadence_type=ctype,
+                template_name=template_name,
                 local_key=local_key,
                 start_bar=bar - bars + 1,
                 arc=arc,
@@ -190,9 +225,11 @@ def plan_cadences(
                 metre=metre,
                 templates_path=templates_path,
             ),
+            template=template_name,
         ))
         _logger.debug(
-            "cadence: bar %d %s in %s (final=%s)", bar, ctype, local_key, is_final,
+            "cadence: bar %d %s (%s) in %s (final=%s)",
+            bar, ctype, template_name, local_key, is_final,
         )
 
     assert specs[-1].cadence_type == "PAC" and specs[-1].bar == total_bars, (

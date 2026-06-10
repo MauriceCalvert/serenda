@@ -60,10 +60,23 @@ for shorter pieces. Do not raise.
 | structural_weight | tension          | type  |
 |---|---|---|
 | "final"           | any              | "PAC" |
-| "major"           | >= 0.6           | "PAC" |
+| "major"           | >= 0.75          | "DC"  |
+| "major"           | 0.6 <= t < 0.75  | "PAC" |
 | "major"           | 0.3 <= t < 0.6   | "IAC" |
 | "major"           | < 0.3            | "HC"  |
 | "minor"           | any              | "HC"  |
+
+The DC row (v1.1 item 4): a major-key arrival at peak tension refuses
+to close. Final cadences carry weight "final" and are always PAC.
+
+### `template_for(cadence_type: str, tension: float, is_final: bool) -> str`
+
+PAC templates vary with the moment (v1.1 item 3c; thresholds in
+common/constants.py): a peak-tension intermediate PAC stamps
+`cadenza_doppia`, a hot final close `cadenza_trillata`, otherwise
+`cadenza_composta`. Non-PAC types keep their base template. The chosen
+name is stored on `CadenceSpec.template` so planner octave assignment
+and the renderer agree; all selected templates span 2 bars.
 
 "major" = principal key arrival to a major key (tonic, dominant).
 "minor" = arrival to a minor key, or a secondary or passing arrival.

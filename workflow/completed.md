@@ -1,5 +1,37 @@
 # Completed
 
+## 2026-06-11 V1.1-TENSION-PASS: suspension engine, treatments, tension consumers, DC (items 1-4)
+
+Operator calibration verdict on v1: correct but boring — missing
+surprise and tension. v1_1_plan.md ratified (items 1-4 now, item 5 =
+HarmonicGrid reminder for the next phase). Executed:
+1. Suspension engine: the episode solver's HC1 license (repeat
+   admitted only into a strong-beat dissonance, next move forced down
+   a step; the long-dead suspension_reward in solver_config.yaml is
+   now reachable) + episode_renderer._tie_suspensions notates the
+   licensed pairs as ties; CS solver suspension terms implemented
+   wire-but-zeroed (#0003 implemented; data/rules/cs_weights.yaml,
+   model untouched at zero weights, sg suite byte-identical-green).
+2. Entry treatments re-enabled behind the realisation gate (#0009
+   implemented): table proposes, _build_entry admits only fault-free
+   renders, statement fallback logged. v1.1 batch shows stretto
+   entries at bars 22/27 and inversions at 13/17 across the batch.
+3. Tension consumers: select_transform tension preference
+   (dense/calm thresholds), fragmentation acceleration at tension >=
+   0.6, PAC template selection by tension (cadenza_doppia
+   intermediate, cadenza_trillata final; CadenceSpec.template carries
+   the choice; latent missing-metre bug in the episode planner's
+   reduction loop fixed in passing).
+4. cadence_type_for DC row: major-key arrival at tension >= 0.75
+   resolves deceptively — fires at bar 26 in all five batch pieces.
+Batch: output/v1_1 (same five seeds; v1 batch left in output/v1 for
+A/B listening). Faults 44 -> 65 (anticipated in the plan's fault-risk
+note; concentrated at the new devices' seams — #0008 backlog).
+Specs updated in-commit (cadence_planner, entry_planner,
+episode_solver, rhythm_transform). Bob->Chaz addendum in
+workflow/bob_chaz_v1_batch.md. Suite: 317 passed. AWAITING SECOND
+LISTENING: output/v1_1/invention_C_{42,7,13,99,2026}.mid vs output/v1.
+
 ## 2026-06-10 V1-BATCH: scorer, 5-seed batch, Bob->Chaz — AWAITING OPERATOR EARS (v1 item 6)
 
 src/scorer/evaluation_scorer.py (ruling 7 dashboard: hard-fault count,

@@ -444,10 +444,14 @@ def _min_upper_for_lower_two(skeleton: PairedSkeleton) -> int:
     return len(skeleton.upper_degrees)
 
 
+FRAGMENTATION_TENSION_THRESHOLD: float = 0.6
+
+
 def _compute_fragmentation_schedule(
     skeleton: PairedSkeleton,
     repetition_count: int,
     scope: str,
+    tension: float = 0.0,
 ) -> tuple[int, ...]:
     """Return one integer per repetition: skeleton notes to use.
 
@@ -456,6 +460,10 @@ def _compute_fragmentation_schedule(
     - Last 1-2 repetitions (n_reps >= 3): fragmented to max(2, len // 2),
       but never below the minimum that gives the lower voice >= 2 notes.
     - n_reps >= 4, scope "extended": penultimate stays full (for augmentation).
+    - Tension acceleration (v1.1 item 3b): at tension >=
+      FRAGMENTATION_TENSION_THRESHOLD every repetition after the first
+      is fragmented — shorter cells, more frequent restarts, rising
+      urgency toward the climax.
     """
     full: int = len(skeleton.upper_degrees)
     min_for_lower: int = _min_upper_for_lower_two(skeleton=skeleton)
@@ -466,6 +474,9 @@ def _compute_fragmentation_schedule(
 
     if repetition_count == 1:
         return (full,)
+
+    if tension >= FRAGMENTATION_TENSION_THRESHOLD and repetition_count >= 2:
+        return (full,) + (fragmented,) * (repetition_count - 1)
 
     if repetition_count == 2:
         return (full, full)
@@ -824,9 +835,16 @@ def plan_episodes(
         # the solver stretches the final statement naturally.
         n_reps: int = max(1, int(available / skeleton.total_duration))
 
+        # Episode tension (v1.1 item 3): the arc value at the gap's
+        # first bar drives fragmentation acceleration and rhythm
+        # transform density.
+        tension_idx: int = min(max(gap_start - 1, 0), len(arc.tension_curve) - 1)
+        episode_tension: float = arc.tension_curve[tension_idx]
+
         # 5. Fragmentation schedule
         frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
             skeleton=skeleton, repetition_count=n_reps, scope=scope,
+            tension=episode_tension,
         )
 
         # 6. Transform schedule
@@ -840,6 +858,7 @@ def plan_episodes(
                 scope=scope,
                 previous_transform=prev_name,
                 transforms=transforms,
+                tension=episode_tension,
             )
             transform_names.append(t.name)
             prev_name = t.name
@@ -860,6 +879,7 @@ def plan_episodes(
             n_reps -= 1
             frag_schedule = _compute_fragmentation_schedule(
                 skeleton=skeleton, repetition_count=n_reps, scope=scope,
+                tension=episode_tension,
             )
             transform_names = []
             prev_name = None
@@ -871,6 +891,7 @@ def plan_episodes(
                     scope=scope,
                     previous_transform=prev_name,
                     transforms=transforms,
+                    tension=episode_tension,
                 )
                 transform_names.append(t.name)
                 prev_name = t.name
@@ -879,6 +900,7 @@ def plan_episodes(
                 skeleton=skeleton,
                 frag_schedule=frag_schedule,
                 transform_schedule=transform_schedule,
+                metre=pair.metre,
             )
             iteration += 1
 

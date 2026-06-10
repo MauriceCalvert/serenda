@@ -392,6 +392,10 @@ def _apply_augment(
 # ---------------------------------------------------------------------------
 
 
+TENSION_DENSE_THRESHOLD: float = 0.65
+TENSION_CALM_THRESHOLD: float = 0.35
+
+
 def select_transform(
     repetition_index: int,
     total_repetitions: int,
@@ -400,6 +404,7 @@ def select_transform(
     other_voice_onsets: frozenset[Fraction] | None = None,
     previous_transform: str | None = None,
     transforms: list[TransformSpec] | None = None,
+    tension: float | None = None,
 ) -> TransformSpec:
     """Select the rhythm transform for one repetition.
 
@@ -407,6 +412,10 @@ def select_transform(
     1. Repetition 0 -> always "original".
     2. Never the same transform as previous_transform.
     3. Augmentation only when scope is "extended" and total_repetitions >= 4.
+    3b. Tension preference (v1.1 item 3a): high tension prefers
+        diminish-class transforms (denser surface), low tension prefers
+        non-diminish (calmer); mid-range tension expresses no
+        preference. Skipped when tension is None.
     4. Last repetition: prefer diminish_aggressive or diminish_two.
     5. Complementary density preference if other_voice_onsets provided.
     6. Highest weight wins; ties broken alphabetically by name.
@@ -438,6 +447,21 @@ def select_transform(
 
     # Exclude "original" from later repetitions (it's for rep 0)
     candidates = [c for c in candidates if c.name != "original"]
+
+    # Rule 3b: tension preference (only when it leaves candidates)
+    if tension is not None and len(candidates) > 1:
+        if tension >= TENSION_DENSE_THRESHOLD:
+            dense: list[TransformSpec] = [
+                c for c in candidates if c.type == "diminish"
+            ]
+            if dense:
+                candidates = dense
+        elif tension <= TENSION_CALM_THRESHOLD:
+            calm: list[TransformSpec] = [
+                c for c in candidates if c.type != "diminish"
+            ]
+            if calm:
+                candidates = calm
 
     # Rule 4: last repetition preference
     is_last: bool = (repetition_index == total_repetitions - 1)

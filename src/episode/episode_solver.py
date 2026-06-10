@@ -569,11 +569,35 @@ def transition_cost(
 
     # Hard constraints (pairwise ones only when leader exists)
     if hard_constraints:
-        # HC1: stasis — no consecutive repeated pitches
+        # HC1 with suspension license (v1.1 item 1): a repeat is
+        # admitted only as a suspension preparation — into a strong
+        # beat dissonant against the leader, never twice in a row.
         if prev_pl == curr_pl:
-            return (INF, {"hard": INF, "rule": "stasis"})
+            tritone_set: frozenset[frozenset[int]] = (
+                TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+            )
+            licensed: bool = (
+                has_leader
+                and curr_beat_strength == "strong"
+                and (prev_prev_pl is None or prev_prev_pl != prev_pl)
+                and (
+                    frozenset({curr_degree, leader_curr_degree}) in tritone_set
+                    or ((curr_degree - leader_curr_degree) % 7)
+                    not in CONSONANT_INTERVAL_CLASSES
+                )
+            )
+            if not licensed:
+                return (INF, {"hard": INF, "rule": "stasis"})
+        # Suspension resolution: after a licensed repeat the only legal
+        # move is a step down (R015).
+        if (
+            prev_prev_pl is not None
+            and prev_prev_pl == prev_pl
+            and curr_pl != prev_pl - 1
+        ):
+            return (INF, {"hard": INF, "rule": "suspension_resolution"})
 
-        if has_leader:
+        if has_leader and prev_pl != curr_pl:
             hc, rule = hard_constraint_cost(
                 prev_prev_pl=prev_prev_pl,
                 prev_pl=prev_pl,
@@ -972,11 +996,33 @@ def _find_path(
 
                 # === HARD CONSTRAINTS ===
                 if hard_constraints:
-                    # HC1: stasis — no consecutive repeated pitches
+                    # HC1 with suspension license (v1.1 item 1): a repeat
+                    # is admitted ONLY as a suspension preparation — into
+                    # a strong beat that is dissonant against the leader,
+                    # never twice in a row. The existing dissonance
+                    # machinery then rewards the prepared dissonance
+                    # (cfg_susp at the departure evaluation) and the
+                    # resolution rule below forces the step down.
                     if pv == cpl:
+                        licensed: bool = (
+                            has_leader
+                            and curr_bi == 2
+                            and (t < 2 or pp_val != pv)
+                            and (
+                                _tri_lookup[curr_deg][l_curr_deg]
+                                or ((curr_deg - l_curr_deg) % 7)
+                                not in CONSONANT_INTERVAL_CLASSES
+                            )
+                        )
+                        if not licensed:
+                            continue
+                    # Suspension resolution: after a licensed repeat the
+                    # only legal move is a step down (R015: suspensions
+                    # resolve downward by step, no exception).
+                    if t >= 2 and pp_val == pv and cpl != pv - 1:
                         continue
 
-                    if has_leader:
+                    if has_leader and pv != cpl:
                         # HC2: spacing ceiling
                         sp_dist: int = cpl - lp_curr
                         if sp_dist < 0:

@@ -178,6 +178,7 @@ def select_transform(
     other_voice_onsets: frozenset[Fraction] | None = None,
     previous_transform: str | None = None,
     transforms: list[TransformSpec] | None = None,
+    tension: float | None = None,
 ) -> TransformSpec:
     """Select the rhythm transform for one repetition.
 
@@ -185,6 +186,11 @@ def select_transform(
     1. Repetition 0: always "original" (establish the pattern).
     2. Never the same transform as previous_transform (variety).
     3. Augmentation only when scope is "extended" and total_repetitions >= 4.
+    3b. Tension preference (v1.1 item 3a): tension >=
+        TENSION_DENSE_THRESHOLD filters to diminish-class transforms
+        (denser surface); tension <= TENSION_CALM_THRESHOLD filters
+        to non-diminish (calmer). Mid-range or None: no preference.
+        A filter that would empty the candidate set is skipped.
     4. Last repetition: prefer diminish_aggressive or diminish_two
        (acceleration toward cadence), unless scope is "extended" and
        this is not the final repetition (then augment is valid).

@@ -141,7 +141,10 @@ def render_cadence(
 
     template: CadenceTemplate = load_cadence_template(
         templates_path=templates_path,
-        name=CADENCE_TEMPLATE_FOR_TYPE[spec.cadence_type],
+        name=(
+            spec.template if spec.template is not None
+            else CADENCE_TEMPLATE_FOR_TYPE[spec.cadence_type]
+        ),
         metre=metre,
     )
     assert template.bars == spec.bars, (

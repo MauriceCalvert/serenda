@@ -934,6 +934,13 @@ def render_episode(
         episode_end=episode_end, leader_voices=leader_voices,
     )
 
+    # 17. Tie suspensions (v1.1 item 1): the solver's HC1 license only
+    # admits an equal-pitch pair as a suspension preparation into a
+    # strong beat; notate the tie by merging the pair, so the sustained
+    # note carries into the dissonance and resolves down by step (the
+    # shape R015 and the piece checker recognise).
+    notes = _tie_suspensions(notes=notes, metre=metre)
+
     # R016 assertion
     for n in notes:
         assert n.onset < episode_end, (
@@ -944,3 +951,37 @@ def render_episode(
         )
 
     return notes
+
+
+def _tie_suspensions(notes: list[Note], metre: tuple[int, int]) -> list[Note]:
+    """Merge contiguous equal-pitch pairs whose second note attacks on
+    a strong beat into one held note (suspension tie)."""
+    from subject_generator.metre import is_strong_beat_onset
+
+    by_voice: dict[int, list[Note]] = {}
+    for n in notes:
+        by_voice.setdefault(n.voice, []).append(n)
+    merged: list[Note] = []
+    for voice, vnotes in sorted(by_voice.items()):
+        vnotes.sort(key=lambda n: n.onset)
+        out: list[Note] = []
+        for n in vnotes:
+            if (
+                out
+                and out[-1].pitch == n.pitch
+                and out[-1].onset + out[-1].duration == n.onset
+                and is_strong_beat_onset(onset=n.onset, metre=metre)
+            ):
+                held: Note = out[-1]
+                out[-1] = Note(
+                    pitch=held.pitch,
+                    onset=held.onset,
+                    duration=held.duration + n.duration,
+                    voice=held.voice,
+                    degree=held.degree,
+                )
+            else:
+                out.append(n)
+        merged.extend(out)
+    merged.sort(key=lambda n: (n.onset, n.voice))
+    return merged

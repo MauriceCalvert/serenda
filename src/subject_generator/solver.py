@@ -595,6 +595,59 @@ def solve_pitch_sequence(
             prev_fv_deg = fv_d
             prev_strong_idx = k
 
+    # Suspension terms (CS only) — wire-but-zeroed (#0003, ruling 3):
+    # the model is only extended when a weight is nonzero, so the
+    # default-zero weights leave the solve byte-identical to v8.
+    if ctx.fixed_voices and (
+        ctx.objective_weights.suspension_individual_bonus > 0
+        or ctx.objective_weights.suspension_chain_bonus > 0
+    ):
+        fv_susp: FixedVoice = ctx.fixed_voices[0]
+        dissonant_classes: tuple[int, ...] = tuple(
+            c for c in range(7) if c not in CONSONANT_INTERVAL_CLASSES
+        )
+        susp_vars: list[tuple[int, cp_model.IntVar]] = []
+        for k in ctx.strong_indices:
+            if k == 0 or k >= n - 1:
+                continue
+            fv_deg_k: int = degree_sounding_at(
+                position=onsets[k],
+                onsets=fv_susp.onsets,
+                degrees=fv_susp.degrees,
+            )
+            b_eq: cp_model.IntVar = model.new_bool_var(name=f"susp_eq_{k}")
+            model.add(pl[k] == pl[k - 1]).only_enforce_if(b_eq)
+            model.add(pl[k] != pl[k - 1]).only_enforce_if(b_eq.negated())
+            iv_k: cp_model.IntVar = model.new_int_var(lb=0, ub=6, name=f"susp_iv_{k}")
+            model.add_modulo_equality(iv_k, fv_deg_k - d[k] + 14, 7)
+            b_dis: cp_model.IntVar = model.new_bool_var(name=f"susp_dis_{k}")
+            model.add_allowed_assignments(
+                [iv_k, b_dis],
+                [(c, 1) for c in dissonant_classes]
+                + [(c, 0) for c in sorted(CONSONANT_INTERVAL_CLASSES)],
+            )
+            b_res: cp_model.IntVar = model.new_bool_var(name=f"susp_res_{k}")
+            model.add(pl[k + 1] == pl[k] - 1).only_enforce_if(b_res)
+            model.add(pl[k + 1] != pl[k] - 1).only_enforce_if(b_res.negated())
+            susp_k: cp_model.IntVar = model.new_bool_var(name=f"susp_{k}")
+            model.add_bool_and([b_eq, b_dis, b_res]).only_enforce_if(susp_k)
+            model.add_bool_or(
+                [b_eq.negated(), b_dis.negated(), b_res.negated()]
+            ).only_enforce_if(susp_k.negated())
+            susp_vars.append((k, susp_k))
+            objective_terms.append(
+                susp_k * ctx.objective_weights.suspension_individual_bonus
+            )
+        for (k1, s1), (k2, s2) in zip(susp_vars, susp_vars[1:]):
+            chain: cp_model.IntVar = model.new_bool_var(name=f"susp_chain_{k1}_{k2}")
+            model.add_bool_and([s1, s2]).only_enforce_if(chain)
+            model.add_bool_or([s1.negated(), s2.negated()]).only_enforce_if(
+                chain.negated()
+            )
+            objective_terms.append(
+                chain * ctx.objective_weights.suspension_chain_bonus
+            )
+
     if objective_terms:
         model.maximize(sum(objective_terms))
 
