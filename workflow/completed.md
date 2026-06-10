@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-06-10 PIECE-CHECKER: piece-level hard-fault gate + mutation fixtures (v1 item 2)
+
+New src/checker/piece_checker.py (spec: docs/Tier4_Specs/piece_checker.md):
+check_piece(notes, metre, sections, voice_ranges, max_spacing) -> list
+of PieceFault over the four hard-fault classes of acceptance criterion
+2 — parallel perfects at common offsets (D013, sounding pitches at
+adjacent common offsets, both voices moved, same direction),
+unprepared strong-beat dissonance (R015, accented-passing or
+downward-step suspension are the only justifications; the fourth is
+dissonant in two-voice texture per the generators' standard),
+range/spacing, and section boundaries (R016 truncate/drop contract).
+Reports all faults, never aborts (D015), changes nothing (D008).
+Constants in common/constants.py. 15 mutation fixtures in
+tests/piece_checker_test.py prove it rejects (incl. the D013
+sustain-masked parallel that attack-only checking misses) and accepts
+(suspension, accented passing tone, oblique into a fifth, tiled
+sections). tools/check_piece_cli.py runs it over .note CSVs;
+smoke run: exordium invention_C_31753260.note is CLEAN, the two old
+episode demos surface 20/14 real faults (parallel octaves, P4 strong
+beats, >24st spacing) — useful dashboard, those files predate the
+current solver and are not gate targets. Suite: 267 passed.
+
 ## 2026-06-10 TEST-RECONCILIATION: suite green again (#0006, #0007 implemented)
 
 Full pytest suite was red at baseline (70 failed, 12 errors; untouched

@@ -1,3 +1,41 @@
+from fractions import Fraction
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parent.parent.parent
+
+# ---------------------------------------------------------------------------
+# Piece-level checker (docs/Tier4_Specs/piece_checker.md)
+# ---------------------------------------------------------------------------
+
+# Semitone interval classes (mod 12) consonant between two voices.
+# The fourth (5) is dissonant in two-voice texture, matching the
+# degree-class standard the generators enforce (CONSONANT_INTERVAL_CLASSES
+# in subject_generator/sg_constants.py), not the looser exordium ear tool.
+PIECE_CONSONANT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})
+
+# Perfect interval classes for the parallel-perfects check (D013).
+PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
+
+# Maximum melodic step in semitones (R015 "by step" = major second or less).
+PIECE_STEP_MAX_SEMITONES: int = 2
+
+# Spacing ceiling between adjacent voices, in semitones (two octaves).
+PIECE_MAX_SPACING_SEMITONES: int = 24
+
+# Fault vocabulary emitted by check_piece.
+PIECE_FAULT_KINDS: frozenset[str] = frozenset({
+    "parallel_perfect",       # D013
+    "unprepared_dissonance",  # R015
+    "range",                  # voice outside instrument range
+    "spacing",                # adjacent voices wider than the ceiling
+    "section_boundary",       # R016
+})
+
+# Rounding grid for .note CSV offsets (4 decimal places).
+NOTE_CSV_DECIMALS: int = 4
+
+# Default concert-pitch range used when no per-voice ranges are given
+# (harpsichord sounding range, data/instruments/harpsichord.yaml).
+PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)
+
+PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})

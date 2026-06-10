@@ -1,0 +1,291 @@
+"""Mutation fixtures for the piece-level checker (acceptance criterion 2).
+
+Every check ships with at least one fixture it must REJECT — a checker
+that has never failed proves nothing. The clean fixture must produce
+zero faults; each mutation flips exactly one property and must produce
+at least one fault of the right kind.
+"""
+
+from fractions import Fraction
+
+from common.domain import Note
+from checker.piece_checker import (
+    PieceFault,
+    PieceSection,
+)
+# Aliased: pytest's python_functions = check_* would otherwise collect
+# the imported function itself as a test.
+from checker.piece_checker import check_piece as _check_piece
+
+
+METRE: tuple[int, int] = (4, 4)
+Q: Fraction = Fraction(1, 4)   # crotchet
+H: Fraction = Fraction(1, 2)   # minim
+E: Fraction = Fraction(1, 8)   # quaver
+
+
+def _n(pitch: int, onset: Fraction, duration: Fraction, voice: int) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=1)
+
+
+def _kinds(faults: list[PieceFault]) -> set[str]:
+    return {f.kind for f in faults}
+
+
+# ---------------------------------------------------------------------------
+# Clean fixture — one bar of note-against-note consonances in C
+# ---------------------------------------------------------------------------
+
+
+def _clean_bar() -> list[Note]:
+    """Upper: C5 B4 A4 G4 / lower: E4 G4 F4 E4 — thirds and sixths,
+    contrary or oblique into every perfect-free pair."""
+    upper: list[Note] = [
+        _n(72, Fraction(0), Q, 0),
+        _n(71, Q, Q, 0),
+        _n(69, H, Q, 0),
+        _n(67, Q * 3, Q, 0),
+    ]
+    lower: list[Note] = [
+        _n(64, Fraction(0), Q, 1),
+        _n(67, Q, Q, 1),
+        _n(65, H, Q, 1),
+        _n(64, Q * 3, Q, 1),
+    ]
+    return upper + lower
+
+
+def check_clean_piece_has_zero_faults() -> None:
+    faults: list[PieceFault] = _check_piece(
+        notes=_clean_bar(),
+        metre=METRE,
+        sections=[PieceSection(name="all", start=Fraction(0), end=Fraction(1))],
+    )
+    assert faults == [], f"Clean fixture must pass, got: {faults}"
+
+
+# ---------------------------------------------------------------------------
+# Mutation: parallel fifths at attack points
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_parallel_fifths() -> None:
+    """C5/F4 -> D5/G4: two perfect fifths in similar motion."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q, 0),
+        _n(74, Q, Q, 0),
+        _n(65, Fraction(0), Q, 1),
+        _n(67, Q, Q, 1),
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "parallel_perfect" in _kinds(faults), f"Expected parallel fifths, got {faults}"
+
+
+def check_rejects_parallel_octaves() -> None:
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q, 0),
+        _n(74, Q, Q, 0),
+        _n(60, Fraction(0), Q, 1),
+        _n(62, Q, Q, 1),
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "parallel_perfect" in _kinds(faults), f"Expected parallel octaves, got {faults}"
+
+
+def check_rejects_parallels_hidden_from_attack_only_checking() -> None:
+    """The D013 case attack-only checking misses.
+
+    upper: B4(0, 1/4)  C5(1/4, 1/4)  D5(1/2, 1/4)
+    lower: F4(0, 1/2)                G4(1/2, 1/4)
+
+    Common offsets: 0, 1/4, 1/2. At 1/4 the lower voice does not
+    attack — it sustains F4 under the upper's C5, sounding a perfect
+    fifth. At 1/2 both voices have moved (C5->D5, F4->G4) into another
+    perfect fifth: parallel fifths between adjacent common offsets
+    1/4 -> 1/2. An attack-point checker pairs the lower voice's attacks
+    (0 and 1/2) and never sees the fifth at 1/4 at all.
+
+    (The fixture also contains a B4/F4 tritone on beat 1 — a separate
+    unprepared_dissonance fault; this test asserts only on the
+    parallel_perfect kind.)
+    """
+    notes: list[Note] = [
+        _n(71, Fraction(0), Q, 0),       # B4
+        _n(72, Q, Q, 0),                 # C5
+        _n(74, H, Q, 0),                 # D5
+        _n(65, Fraction(0), H, 1),       # F4 sustains through 1/4
+        _n(67, H, Q, 1),                 # G4
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    parallel: list[PieceFault] = [f for f in faults if f.kind == "parallel_perfect"]
+    assert len(parallel) >= 1, (
+        f"Expected the sustain-masked parallel fifth (D013), got {faults}"
+    )
+    assert any(f.onset == H for f in parallel), (
+        f"Parallel must be reported at the second offset (1/2), got {parallel}"
+    )
+
+
+def check_accepts_oblique_motion_into_fifth() -> None:
+    """A sustained voice under a moving voice never makes a parallel."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q, 0),   # C5
+        _n(74, Q, Q, 0),             # D5 (P5 over the sustained G4? no: D5/G4 = 7)
+        _n(67, Fraction(0), H, 1),   # G4 sustains: C5/G4=5 then D5/G4=7 — oblique
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "parallel_perfect" not in _kinds(faults), f"Oblique flagged: {faults}"
+
+
+# ---------------------------------------------------------------------------
+# Mutation: unprepared strong-beat dissonance (R015)
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_leapt_into_strong_beat_dissonance() -> None:
+    """Upper leaps into a seventh on beat 3 and leaps away."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), H, 0),   # C5 over E4: m6, fine on beat 1
+        _n(76, H, Q, 0),             # E5 over F4: maj7 on beat 3, leapt into
+        _n(72, Q * 3, Q, 0),         # leaps away
+        _n(64, Fraction(0), H, 1),   # E4
+        _n(65, H, H, 1),             # F4
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" in _kinds(faults), (
+        f"Expected unprepared strong-beat dissonance, got {faults}"
+    )
+
+
+def check_accepts_suspension_resolving_down() -> None:
+    """4-3 suspension: upper holds C5 over G4->G4... lower moves to D4
+    making a 7th... Construct: upper C5 held from beat 2 into beat 3
+    over lower D4, then resolves down to B4 (step).
+
+    beat 1: C5/E4 (m6 ok). lower: E4(0, 1/2) D4(1/2, 1/4) E4(3/4, 1/4)
+    upper: C5(0, 3/4) B4(3/4, 1/4)
+    beat 3 (1/2): C5 sustained over D4: interval 10 (m7) — dissonant,
+    upper sustains and resolves DOWN by step at 3/4. Legal suspension.
+    """
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q * 3, 0),  # C5 held through beat 3
+        _n(71, Q * 3, Q, 0),            # resolves down to B4
+        _n(64, Fraction(0), H, 1),      # E4
+        _n(62, H, Q, 1),                # D4 under the held C5: m7
+        _n(64, Q * 3, Q, 1),            # back to E4 (B4/E4 = P5 arrival)
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" not in _kinds(faults), (
+        f"Suspension wrongly rejected: {faults}"
+    )
+
+
+def check_rejects_suspension_resolving_up() -> None:
+    """Same shape but the held note resolves UP — R015: suspensions
+    resolve downward by step, no exception."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q * 3, 0),  # C5 held through beat 3
+        _n(74, Q * 3, Q, 0),            # resolves UP to D5 — illegal
+        _n(64, Fraction(0), H, 1),
+        _n(62, H, Q, 1),                # D4 under held C5: m7
+        _n(66, Q * 3, Q, 1),            # F#4 (D5/F#4 = m6, consonant arrival)
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" in _kinds(faults), (
+        f"Upward suspension resolution must be rejected, got {faults}"
+    )
+
+
+def check_accepts_accented_passing_tone() -> None:
+    """Upper walks D5-C5-B4 by step; C5 lands on beat 3 over D4 (m7)
+    approached and left by step — legal accented passing tone."""
+    notes: list[Note] = [
+        _n(74, Fraction(0), H, 0),   # D5 over D4: octave... use F4 below
+        _n(72, H, Q, 0),             # C5 on beat 3
+        _n(71, Q * 3, Q, 0),         # B4
+        _n(66, Fraction(0), H, 1),   # F#4 (D5/F#4 m6)
+        _n(62, H, H, 1),             # D4 under C5: m7 dissonant; C5 by step both ways
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" not in _kinds(faults), (
+        f"Accented passing tone wrongly rejected: {faults}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Mutation: range and spacing
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_out_of_range_pitch() -> None:
+    notes: list[Note] = _clean_bar() + [_n(96, Fraction(1), Q, 0)]  # C7 > 89
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "range" in _kinds(faults), f"Expected range fault, got {faults}"
+
+
+def check_rejects_excessive_spacing() -> None:
+    """Voices 30 semitones apart at a common offset."""
+    notes: list[Note] = [
+        _n(84, Fraction(0), Q, 0),   # C6
+        _n(83, Q, Q, 0),
+        _n(54, Fraction(0), Q, 1),   # F#3: 30 semitones below C6
+        _n(55, Q, Q, 1),
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "spacing" in _kinds(faults), f"Expected spacing fault, got {faults}"
+
+
+def check_respects_custom_voice_ranges() -> None:
+    notes: list[Note] = _clean_bar()
+    faults: list[PieceFault] = _check_piece(
+        notes=notes,
+        metre=METRE,
+        voice_ranges={0: (60, 71), 1: (60, 71)},  # C5(72) now out of range
+    )
+    assert "range" in _kinds(faults), f"Expected range fault under custom range, got {faults}"
+
+
+# ---------------------------------------------------------------------------
+# Mutation: section boundaries (R016)
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_note_crossing_section_end() -> None:
+    notes: list[Note] = _clean_bar() + [
+        _n(72, Q * 3, H, 0),  # onset 3/4 + 1/2 crosses the section end at 1
+    ]
+    # Remove the clean fixture's voice-0 note at 3/4 to avoid overlap.
+    notes = [n for n in notes if not (n.voice == 0 and n.onset == Q * 3 and n.duration == Q)]
+    faults: list[PieceFault] = _check_piece(
+        notes=notes,
+        metre=METRE,
+        sections=[PieceSection(name="A", start=Fraction(0), end=Fraction(1))],
+    )
+    assert "section_boundary" in _kinds(faults), f"Expected R016 fault, got {faults}"
+
+
+def check_rejects_note_outside_all_sections() -> None:
+    notes: list[Note] = _clean_bar() + [_n(72, Fraction(1), Q, 0)]
+    faults: list[PieceFault] = _check_piece(
+        notes=notes,
+        metre=METRE,
+        sections=[PieceSection(name="A", start=Fraction(0), end=Fraction(1))],
+    )
+    assert "section_boundary" in _kinds(faults), f"Expected R016 drop fault, got {faults}"
+
+
+def check_accepts_notes_tiling_sections_exactly() -> None:
+    notes: list[Note] = _clean_bar() + [
+        _n(72, Fraction(1), Q, 0),
+        _n(71, Fraction(1) + Q, Q, 0),
+        _n(64, Fraction(1), H, 1),
+    ]
+    faults: list[PieceFault] = _check_piece(
+        notes=notes,
+        metre=METRE,
+        sections=[
+            PieceSection(name="A", start=Fraction(0), end=Fraction(1)),
+            PieceSection(name="B", start=Fraction(1), end=Fraction(2)),
+        ],
+    )
+    assert "section_boundary" not in _kinds(faults), f"Tiled notes rejected: {faults}"

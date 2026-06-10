@@ -1,0 +1,459 @@
+"""Piece-level hard-fault checker (acceptance criterion 2, v1_plan ruling 6).
+
+Checks a complete rendered piece — a flat list of Notes across all
+voices — for the four hard-fault classes:
+
+- parallel perfect intervals at common offsets (D013)
+- unprepared strong-beat dissonance (R015)
+- range and spacing violations
+- section-boundary violations (R016)
+
+Faults are reported, never raised (D015): the full list comes back so
+the whole piece can be diagnosed in one pass. The checker is a gate,
+not a fixer (D008): it changes nothing.
+
+Spec: docs/Tier4_Specs/piece_checker.md.
+"""
+
+import logging
+from dataclasses import dataclass
+from fractions import Fraction
+
+from common.constants import (
+    PIECE_CONSONANT_SEMITONE_CLASSES,
+    PIECE_DEFAULT_RANGE,
+    PIECE_MAX_SPACING_SEMITONES,
+    PIECE_PERFECT_SEMITONE_CLASSES,
+    PIECE_STEP_MAX_SEMITONES,
+    PIECE_VALID_METRE_DENOMINATORS,
+)
+from common.domain import Note
+from subject_generator.metre import is_strong_beat_onset
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class PieceSection:
+    """A contiguous span of the piece with an exclusive end boundary."""
+    name:  str
+    start: Fraction
+    end:   Fraction
+
+
+@dataclass(frozen=True)
+class PieceFault:
+    kind:   str                  # one of PIECE_FAULT_KINDS
+    onset:  Fraction             # where the fault is reported
+    voices: tuple[int, ...]      # 0-based voice indices involved
+    detail: str                  # human-readable diagnosis
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def check_piece(
+    notes: list[Note],
+    metre: tuple[int, int],
+    sections: list[PieceSection] | None = None,
+    voice_ranges: dict[int, tuple[int, int]] | None = None,
+    max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
+) -> list[PieceFault]:
+    """Check a complete piece. Returns every hard fault found.
+
+    notes: all voices, any order; voice index identifies the line.
+    sections: R016 boundaries; when None the section check is skipped
+    (the driver always passes them; None is for partial fixtures).
+    voice_ranges: per-voice (low, high) concert MIDI; voices without an
+    entry use PIECE_DEFAULT_RANGE.
+    """
+    assert len(notes) > 0, "check_piece: empty note list"
+    assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
+        f"check_piece: metre denominator {metre[1]} not in "
+        f"{sorted(PIECE_VALID_METRE_DENOMINATORS)}"
+    )
+    for n in notes:
+        assert n.duration > Fraction(0), (
+            f"check_piece: non-positive duration {n.duration} at onset {n.onset} "
+            f"voice {n.voice} — fix the renderer, not the checker (D008)"
+        )
+
+    by_voice: dict[int, list[Note]] = _split_by_voice(notes=notes)
+
+    faults: list[PieceFault] = []
+    faults.extend(_check_ranges(
+        by_voice=by_voice,
+        voice_ranges=voice_ranges,
+    ))
+    faults.extend(_check_spacing(
+        by_voice=by_voice,
+        max_spacing_semitones=max_spacing_semitones,
+    ))
+    faults.extend(_check_parallel_perfects(by_voice=by_voice))
+    faults.extend(_check_strong_beat_dissonance(
+        by_voice=by_voice,
+        metre=metre,
+    ))
+    if sections is not None:
+        faults.extend(_check_section_boundaries(
+            notes=notes,
+            sections=sections,
+        ))
+
+    faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
+    for f in faults:
+        _logger.info(
+            "piece fault %s at %s voices=%s: %s",
+            f.kind, f.onset, f.voices, f.detail,
+        )
+    return faults
+
+
+# ---------------------------------------------------------------------------
+# Voice timeline helpers
+# ---------------------------------------------------------------------------
+
+
+def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
+    """Group notes by voice, sorted by onset; reject overlapping notes."""
+    by_voice: dict[int, list[Note]] = {}
+    for n in notes:
+        by_voice.setdefault(n.voice, []).append(n)
+    for voice, vnotes in by_voice.items():
+        vnotes.sort(key=lambda n: n.onset)
+        for i in range(len(vnotes) - 1):
+            assert vnotes[i].onset + vnotes[i].duration <= vnotes[i + 1].onset, (
+                f"check_piece: overlapping notes in voice {voice} at onsets "
+                f"{vnotes[i].onset} and {vnotes[i + 1].onset} — a voice is "
+                f"monophonic; fix the renderer (D008)"
+            )
+    return by_voice
+
+
+def _note_sounding_at(
+    vnotes: list[Note],
+    position: Fraction,
+) -> Note | None:
+    """The note of one voice sounding at *position*, or None (rest)."""
+    for n in vnotes:
+        if n.onset <= position < n.onset + n.duration:
+            return n
+        if n.onset > position:
+            return None
+    return None
+
+
+def _note_index_at(
+    vnotes: list[Note],
+    position: Fraction,
+) -> int | None:
+    """Index of the note sounding at *position*, or None."""
+    for i, n in enumerate(vnotes):
+        if n.onset <= position < n.onset + n.duration:
+            return i
+        if n.onset > position:
+            return None
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Range and spacing
+# ---------------------------------------------------------------------------
+
+
+def _check_ranges(
+    by_voice: dict[int, list[Note]],
+    voice_ranges: dict[int, tuple[int, int]] | None,
+) -> list[PieceFault]:
+    faults: list[PieceFault] = []
+    for voice, vnotes in sorted(by_voice.items()):
+        low, high = (
+            voice_ranges.get(voice, PIECE_DEFAULT_RANGE)
+            if voice_ranges is not None
+            else PIECE_DEFAULT_RANGE
+        )
+        assert low < high, f"check_piece: invalid range ({low}, {high}) for voice {voice}"
+        for n in vnotes:
+            if low <= n.pitch <= high:
+                continue
+            faults.append(PieceFault(
+                kind="range",
+                onset=n.onset,
+                voices=(voice,),
+                detail=f"pitch {n.pitch} outside [{low}, {high}]",
+            ))
+    return faults
+
+
+def _check_spacing(
+    by_voice: dict[int, list[Note]],
+    max_spacing_semitones: int,
+) -> list[PieceFault]:
+    """Adjacent voices (by index) must stay within the spacing ceiling
+    at every common offset."""
+    faults: list[PieceFault] = []
+    voices: list[int] = sorted(by_voice.keys())
+    for upper, lower in zip(voices, voices[1:]):
+        offsets: list[Fraction] = _pair_common_offsets(
+            a_notes=by_voice[upper],
+            b_notes=by_voice[lower],
+        )
+        for t in offsets:
+            na: Note | None = _note_sounding_at(vnotes=by_voice[upper], position=t)
+            nb: Note | None = _note_sounding_at(vnotes=by_voice[lower], position=t)
+            if na is None or nb is None:
+                continue
+            gap: int = abs(na.pitch - nb.pitch)
+            if gap <= max_spacing_semitones:
+                continue
+            faults.append(PieceFault(
+                kind="spacing",
+                onset=t,
+                voices=(upper, lower),
+                detail=(
+                    f"voices {upper}/{lower} are {gap} semitones apart "
+                    f"(ceiling {max_spacing_semitones})"
+                ),
+            ))
+    return faults
+
+
+# ---------------------------------------------------------------------------
+# D013: parallel perfects at common offsets
+# ---------------------------------------------------------------------------
+
+
+def _pair_common_offsets(
+    a_notes: list[Note],
+    b_notes: list[Note],
+) -> list[Fraction]:
+    """All attack onsets of either voice where both voices are sounding.
+
+    D013: parallels are checked at common offsets — when one voice
+    sustains while the other attacks, they share an offset that is not
+    an attack of the sustaining voice. Checking attacks alone misses
+    these cases.
+    """
+    attacks: set[Fraction] = {n.onset for n in a_notes} | {n.onset for n in b_notes}
+    common: list[Fraction] = []
+    for t in sorted(attacks):
+        if _note_sounding_at(vnotes=a_notes, position=t) is None:
+            continue
+        if _note_sounding_at(vnotes=b_notes, position=t) is None:
+            continue
+        common.append(t)
+    return common
+
+
+def _check_parallel_perfects(
+    by_voice: dict[int, list[Note]],
+) -> list[PieceFault]:
+    faults: list[PieceFault] = []
+    voices: list[int] = sorted(by_voice.keys())
+    for i, va in enumerate(voices):
+        for vb in voices[i + 1:]:
+            faults.extend(_check_pair_parallels(
+                va=va,
+                vb=vb,
+                a_notes=by_voice[va],
+                b_notes=by_voice[vb],
+            ))
+    return faults
+
+
+def _check_pair_parallels(
+    va: int,
+    vb: int,
+    a_notes: list[Note],
+    b_notes: list[Note],
+) -> list[PieceFault]:
+    faults: list[PieceFault] = []
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
+    for o1, o2 in zip(offsets, offsets[1:]):
+        a1: Note | None = _note_sounding_at(vnotes=a_notes, position=o1)
+        b1: Note | None = _note_sounding_at(vnotes=b_notes, position=o1)
+        a2: Note | None = _note_sounding_at(vnotes=a_notes, position=o2)
+        b2: Note | None = _note_sounding_at(vnotes=b_notes, position=o2)
+        assert a1 is not None and b1 is not None, "common offset lost a note"
+        assert a2 is not None and b2 is not None, "common offset lost a note"
+        iv1: int = abs(a1.pitch - b1.pitch) % 12
+        iv2: int = abs(a2.pitch - b2.pitch) % 12
+        if iv1 not in PIECE_PERFECT_SEMITONE_CLASSES:
+            continue
+        if iv2 != iv1:
+            continue
+        da: int = a2.pitch - a1.pitch
+        db: int = b2.pitch - b1.pitch
+        if da == 0 or db == 0:
+            continue  # oblique: a repeated/sustained pitch is not a parallel
+        if (da > 0) != (db > 0):
+            continue  # contrary into a perfect: hidden-motion class, not D013
+        name: str = "octave/unison" if iv1 == 0 else "fifth"
+        faults.append(PieceFault(
+            kind="parallel_perfect",
+            onset=o2,
+            voices=(va, vb),
+            detail=(
+                f"parallel {name}s {o1}->{o2}: "
+                f"{a1.pitch}/{b1.pitch} -> {a2.pitch}/{b2.pitch}"
+            ),
+        ))
+    return faults
+
+
+# ---------------------------------------------------------------------------
+# R015: unprepared strong-beat dissonance
+# ---------------------------------------------------------------------------
+
+
+def _check_strong_beat_dissonance(
+    by_voice: dict[int, list[Note]],
+    metre: tuple[int, int],
+) -> list[PieceFault]:
+    faults: list[PieceFault] = []
+    voices: list[int] = sorted(by_voice.keys())
+    for i, va in enumerate(voices):
+        for vb in voices[i + 1:]:
+            faults.extend(_check_pair_dissonance(
+                va=va,
+                vb=vb,
+                a_notes=by_voice[va],
+                b_notes=by_voice[vb],
+                metre=metre,
+            ))
+    return faults
+
+
+def _check_pair_dissonance(
+    va: int,
+    vb: int,
+    a_notes: list[Note],
+    b_notes: list[Note],
+    metre: tuple[int, int],
+) -> list[PieceFault]:
+    faults: list[PieceFault] = []
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
+    for t in offsets:
+        if not is_strong_beat_onset(onset=t, metre=metre):
+            continue
+        na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
+        nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
+        assert na is not None and nb is not None, "common offset lost a note"
+        iv: int = abs(na.pitch - nb.pitch) % 12
+        if iv in PIECE_CONSONANT_SEMITONE_CLASSES:
+            continue
+        ok: bool = (
+            _dissonance_justified(vnotes=a_notes, position=t)
+            or _dissonance_justified(vnotes=b_notes, position=t)
+        )
+        if ok:
+            continue
+        faults.append(PieceFault(
+            kind="unprepared_dissonance",
+            onset=t,
+            voices=(va, vb),
+            detail=(
+                f"interval class {iv} ({na.pitch} vs {nb.pitch}) on a strong "
+                f"beat with neither voice prepared (R015: step-approach and "
+                f"step-leave, or suspension resolving down by step)"
+            ),
+        ))
+    return faults
+
+
+def _dissonance_justified(
+    vnotes: list[Note],
+    position: Fraction,
+) -> bool:
+    """True if this voice's note at *position* legitimises the dissonance.
+
+    Two legitimate shapes (R015):
+    - accented passing/neighbour: the note ATTACKS at *position*,
+      approached by step from a contiguous predecessor, and leaves by
+      step to a contiguous successor;
+    - suspension: the note SUSTAINS into *position* (attacked earlier)
+      and resolves DOWNWARD by step to a contiguous successor.
+    """
+    idx: int | None = _note_index_at(vnotes=vnotes, position=position)
+    if idx is None:
+        return False
+    cur: Note = vnotes[idx]
+    nxt: Note | None = vnotes[idx + 1] if idx + 1 < len(vnotes) else None
+    contiguous_next: bool = (
+        nxt is not None and nxt.onset == cur.onset + cur.duration
+    )
+
+    if cur.onset < position:
+        # Suspension: must resolve down by step, no exception.
+        if not contiguous_next:
+            return False
+        drop: int = cur.pitch - nxt.pitch
+        return 0 < drop <= PIECE_STEP_MAX_SEMITONES
+
+    # Attacked here: accented passing tone / appoggiatura by step.
+    prv: Note | None = vnotes[idx - 1] if idx > 0 else None
+    contiguous_prev: bool = (
+        prv is not None and prv.onset + prv.duration == cur.onset
+    )
+    if not contiguous_prev or not contiguous_next:
+        return False
+    approached_by_step: bool = (
+        0 < abs(cur.pitch - prv.pitch) <= PIECE_STEP_MAX_SEMITONES
+    )
+    left_by_step: bool = (
+        0 < abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
+    )
+    return approached_by_step and left_by_step
+
+
+# ---------------------------------------------------------------------------
+# R016: section boundaries
+# ---------------------------------------------------------------------------
+
+
+def _check_section_boundaries(
+    notes: list[Note],
+    sections: list[PieceSection],
+) -> list[PieceFault]:
+    assert len(sections) > 0, "check_piece: empty section list"
+    ordered: list[PieceSection] = sorted(sections, key=lambda s: s.start)
+    for s in ordered:
+        assert s.start < s.end, (
+            f"check_piece: section {s.name!r} has start {s.start} >= end {s.end}"
+        )
+    for s1, s2 in zip(ordered, ordered[1:]):
+        assert s1.end <= s2.start, (
+            f"check_piece: sections {s1.name!r} and {s2.name!r} overlap"
+        )
+
+    faults: list[PieceFault] = []
+    for n in notes:
+        section: PieceSection | None = None
+        for s in ordered:
+            if s.start <= n.onset < s.end:
+                section = s
+                break
+        if section is None:
+            faults.append(PieceFault(
+                kind="section_boundary",
+                onset=n.onset,
+                voices=(n.voice,),
+                detail=(
+                    f"onset {n.onset} falls outside every section "
+                    f"(R016: a note on or after its section's end is dropped)"
+                ),
+            ))
+            continue
+        if n.onset + n.duration > section.end:
+            faults.append(PieceFault(
+                kind="section_boundary",
+                onset=n.onset,
+                voices=(n.voice,),
+                detail=(
+                    f"note {n.onset}+{n.duration} crosses end {section.end} of "
+                    f"section {section.name!r} (R016: truncate to the boundary)"
+                ),
+            ))
+    return faults
