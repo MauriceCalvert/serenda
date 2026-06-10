@@ -231,7 +231,7 @@ def resolve(
         f"answer_interval must be in {VALID_ANSWER_INTERVALS}, got {answer_interval}"
     )
 
-    exordium_name: str = str(merged.get("../exordium", "standard_exposition"))
+    exordium_name: str = str(merged.get("exordium", "standard_exposition"))
     load_recipe(name=exordium_name, exordia_dir=EXORDIA_DIR)
 
     if "key_journey" in brief:

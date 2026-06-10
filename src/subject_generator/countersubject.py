@@ -5,7 +5,7 @@ import random
 from fractions import Fraction
 
 from common.domain import ResolvedBrief, SubjectZones
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     CS_FEASIBLE_EARLY_EXIT,
     CS_MAX_DESCENT_DIATONIC,
     CS_MIN_NOTE_DURATION,

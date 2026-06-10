@@ -29,7 +29,7 @@ from episode.rhythm_transform import (
     apply_transform,
     load_transforms,
 )
-from subject_generator.constants import CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES
+from subject_generator.sg_constants import CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES
 from episode.episode_planner import _statement_span
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,

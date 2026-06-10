@@ -2,8 +2,8 @@ import pytest
 from fractions import Fraction
 from pathlib import Path
 
-from src.common.domain import SubjectPair, CellStretchMap, EntryValidityMap
-from src.subject_generator.subject_library import (
+from common.domain import SubjectPair, CellStretchMap, EntryValidityMap
+from subject_generator.subject_library import (
     consonance_set,
     inversion_check,
     validate_pair,
@@ -43,12 +43,34 @@ def valid_pair() -> SubjectPair:
     return _make_valid_pair()
 
 
+SUBJECT_YAML: str = """
+subject_degrees: [1, 3, 5, 3]
+subject_durations: ["1/4", "1/4", "1/4", "1/4"]
+cs_degrees: [5, 3, 1, 5]
+cs_durations: ["1/4", "1/4", "1/4", "1/4"]
+metre: [4, 4]
+inversion_interval: 7
+skeleton:
+  - ["0/1", 2]
+  - ["1/2", 5]
+harmonic_annotation: [I]
+tonal_answer_mutations: []
+answer_type: tonal
+stretto_offsets:
+  - ["1/4", 0.7]
+"""
+
+
 @pytest.fixture
-def subject09_pair() -> SubjectPair:
-    """Load subject09 from YAML."""
-    from src.subject_generator.subject_library import _load_subject_pair_from_yaml
-    path = Path("data/subjects/subject09.yaml")
-    return _load_subject_pair_from_yaml(path=path)
+def library_dir(tmp_path: Path) -> Path:
+    """A subject directory with one hand-written pair.
+
+    The repo's hand-authored library (data/subjects/) was removed in
+    the cleanup commit 8b31acd; library tests build their own fixture
+    directory instead.
+    """
+    (tmp_path / "subject09.yaml").write_text(SUBJECT_YAML, encoding="utf-8")
+    return tmp_path
 
 
 # ---------------------------------------------------------------------------
@@ -185,8 +207,8 @@ def check_validate_pair_cs2_full() -> None:
 # SubjectLibrary
 # ---------------------------------------------------------------------------
 
-def check_library_load_and_get() -> None:
-    lib = SubjectLibrary.load(path=Path("data/subjects"))
+def check_library_load_and_get(library_dir: Path) -> None:
+    lib = SubjectLibrary.load(path=library_dir)
     names = lib.all_names()
     assert len(names) > 0
     assert "subject09" in names
@@ -194,33 +216,33 @@ def check_library_load_and_get() -> None:
     assert isinstance(pair, SubjectPair)
 
 
-def check_library_get_unknown() -> None:
-    lib = SubjectLibrary.load(path=Path("data/subjects"))
+def check_library_get_unknown(library_dir: Path) -> None:
+    lib = SubjectLibrary.load(path=library_dir)
     with pytest.raises(KeyError):
         lib.get(name="nonexistent")
 
 
-def check_library_get_validity() -> None:
-    lib = SubjectLibrary.load(path=Path("data/subjects"))
+def check_library_get_validity(library_dir: Path) -> None:
+    lib = SubjectLibrary.load(path=library_dir)
     v1 = lib.get_validity(name="subject09")
     assert isinstance(v1, EntryValidityMap)
     v2 = lib.get_validity(name="subject09")
     assert v1 is v2
 
 
-def check_library_get_validity_unknown() -> None:
-    lib = SubjectLibrary.load(path=Path("data/subjects"))
+def check_library_get_validity_unknown(library_dir: Path) -> None:
+    lib = SubjectLibrary.load(path=library_dir)
     with pytest.raises(KeyError):
         lib.get_validity(name="nonexistent")
 
 
-def check_library_get_cell_stretch_map() -> None:
-    lib = SubjectLibrary.load(path=Path("data/subjects"))
+def check_library_get_cell_stretch_map(library_dir: Path) -> None:
+    lib = SubjectLibrary.load(path=library_dir)
     csm = lib.get_cell_stretch_map(name="subject09")
     assert isinstance(csm, CellStretchMap)
 
 
-def check_library_get_cell_stretch_map_unknown() -> None:
-    lib = SubjectLibrary.load(path=Path("data/subjects"))
+def check_library_get_cell_stretch_map_unknown(library_dir: Path) -> None:
+    lib = SubjectLibrary.load(path=library_dir)
     with pytest.raises(KeyError):
         lib.get_cell_stretch_map(name="nonexistent")

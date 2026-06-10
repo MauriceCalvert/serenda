@@ -3,14 +3,14 @@ import pytest
 from fractions import Fraction
 from pathlib import Path
 
-from src.common.domain import (
+from common.domain import (
     CellStretchMap,
     EntryValidityMap,
     IntervalPoint,
     SubjectPair,
     VoiceEvent,
 )
-from src.subject_generator.subject_checker import (
+from subject_generator.subject_checker import (
     CHECKER_LEAD_REGISTER,
     build_voice_events,
     check_pair as _check_pair,
@@ -20,7 +20,7 @@ from src.subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from src.subject_generator.subject_library import _load_subject_pair_from_yaml
+from subject_generator.subject_library import _load_subject_pair_from_yaml
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -54,8 +54,47 @@ def _make_minimal_pair(**overrides) -> SubjectPair:
 
 
 @pytest.fixture
-def subject09() -> SubjectPair:
-    return _load_subject_pair_from_yaml(path=Path("data/subjects/subject09.yaml"))
+def subject09(tmp_path: Path) -> SubjectPair:
+    """Subject 09 — 2-bar, C major, 4/4, tonal answer.
+
+    Inlined from the hand-authored data/subjects/subject09.yaml that was
+    removed in cleanup commit 8b31acd (the generator superseded the
+    hand-authored library). Content is byte-equivalent to the original.
+    """
+    yaml_text: str = """
+subject_degrees: [5, 4, 3, 2, 3, 1, 6, 4, 6, 4, 5]
+subject_durations: ["1/16", "1/16", "1/16", "1/16", "1/4", "1/4", "1/4", "1/4", "1/4", "1/4", "1/4"]
+cs_degrees: [3, 5, 1, 3, 3, 4, 5, 6, 6, 4, 2, 6, 6, 3, 7]
+cs_durations: ["1/4", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8"]
+metre: [4, 4]
+inversion_interval: 7
+answer_type: tonal
+skeleton:
+  - ["0/1", 2]
+  - ["1/2", 5]
+  - ["1/1", 2]
+  - ["3/2", 2]
+harmonic_annotation: ["I", "V"]
+tonal_answer_mutations:
+  - [0, -1]
+  - [6, -1]
+  - [8, -1]
+  - [10, -1]
+stretto_offsets:
+  - ["1/4", 0.7]
+  - ["1/2", 0.78]
+cs2_degrees: [3, 5, 1, 3, 1, 2, 4, 6, 4, 1, 4, 6, 4, 3, 7]
+cs2_durations: ["1/4", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8", "1/8"]
+cs2_inversion_interval: 9
+cs2_skeleton:
+  - ["0/1", 2]
+  - ["1/2", 5]
+  - ["1/1", 2]
+  - ["3/2", 2]
+"""
+    path: Path = tmp_path / "subject09.yaml"
+    path.write_text(yaml_text, encoding="utf-8")
+    return _load_subject_pair_from_yaml(path=path)
 
 
 # ---------------------------------------------------------------------------

@@ -8,8 +8,10 @@ then resolving downward by step to a consonance.
 import logging
 from fractions import Fraction
 
-from src.subject_generator.constants import CONSONANT_INTERVAL_CLASSES
-from src.subject_generator.solver import (
+import pytest
+
+from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+from subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
     SolverContext,
@@ -81,11 +83,11 @@ def _run_susp_test(
         ascending_bias=0.5,
         objective_weights=weights,
         time_limit_ms=5000,
-        allow_suspensions=True,
         suspension_types=frozenset({"7-6", "2-3"}),
     )
 
-    result: list[int] | None = solve_pitch_sequence(ctx=ctx)
+    solved: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=ctx)
+    result: list[int] | None = None if solved is None else solved[0]
 
     _logger.info("--- %s ---", label)
     _logger.info("  n_positions: %d", n_positions)
@@ -120,6 +122,12 @@ def check_susp_1bar_isolated() -> None:
     assert result is not None, "Solver should find a feasible solution"
 
 
+@pytest.mark.xfail(
+    reason="Finding #0003: suspension weights are dead fields — "
+    "solve_pitch_sequence never reads suspension_types or the bonuses. "
+    "Parked by v1_plan ruling 3 (wire-but-zeroed). Flips to pass when wired.",
+    strict=False,
+)
 def check_susp_2bar_isolated() -> None:
     """2 bars, bonus=1000. Must produce at least one TRUE suspension."""
     result: list[int] | None = _run_susp_test(

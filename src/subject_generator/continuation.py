@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from fractions import Fraction
 
 from common.domain import ContinuationCandidate, ResolvedBrief
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     MAX_FORT_ORDERINGS,
     MIN_ZONE_BAR_FRACTION,
     PHASE3_SUBJECT_CAP,

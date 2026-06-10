@@ -1,14 +1,14 @@
 """Tests for sg_objective: pair quality assessment."""
 
-from src.common.domain import (
+from common.domain import (
     GeneratedSubjectPair,
     InstrumentProfile,
     IntervalVocabulary,
     ResolvedBrief,
 )
-from src.subject_generator.cells import build_cell_catalogue
-from src.subject_generator.generate import generate
-from src.subject_generator.objective import (
+from subject_generator.cells import build_cell_catalogue
+from subject_generator.generate import generate
+from subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
@@ -38,6 +38,8 @@ def _make_brief(
         opening_octave=4,
         codetta="none",
         subject_modulates=False,
+        answer_interval=5,
+        exordium="standard_exposition",
         instrument_profile=InstrumentProfile(
             name="keyboard",
             max_leap=24,
@@ -54,6 +56,7 @@ def _make_brief(
             max_leap_semitones=12,
             ascending_bias=0.5,
             chromaticism="none",
+            min_characteristic_leap_semitones=4,
         ),
     )
     defaults.update(overrides)

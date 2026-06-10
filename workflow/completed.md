@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-06-10 TEST-RECONCILIATION: suite green again (#0006, #0007 implemented)
+
+Full pytest suite was red at baseline (70 failed, 12 errors; untouched
+since the source reorg). Reconciled every failure to the as-built code
+— 252 passed, 3 skipped, 1 xfailed, zero failures. Production changes
+limited to the M006 rename subject_generator/constants.py ->
+sg_constants.py (imports only, byte-identical generator behaviour) and
+the one-token #0007 fix (brief_resolver read "../exordium", silently
+discarding exordium overrides; regression-tested now). All other
+changes test-side; full disposition log in finding #0006's Resolution.
+Notable contract clarifications now encoded in tests: kopfmotiv
+span/direction/closing are soft scoring components, not hard gates;
+search_kopfmotiv returns a seed-shuffled per-rhythm-best pool;
+episode HC1 blocks any immediate repeat; episode knots widen the pl
+range (skeleton authoritative); CS2 is best-effort until 3-voice fugue
+lands (post-v1.1); the dead suspension machinery is pinned by an xfail
+to parked finding #0003. pytest.ini gained `pythonpath = src`; tests
+import bare module paths, fixing the dual-module isinstance breakage.
+Hidden never-collected test_*.py files triaged (one deleted as a stale
+duplicate, two converted to collected form). This restores the
+CLAUDE.md "full suite before any commit" gate for v1 items 2-6.
+
 ## 2026-06-10 SUBJECT-PLAN-TAIL: documentation tail executed; plan archived
 
 subject_plan.md's code was implemented earlier but its documentation

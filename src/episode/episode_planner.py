@@ -18,7 +18,7 @@ from common.domain import (
     PairedSkeleton,
     Scoring,
 )
-from subject_generator.constants import MAJOR_SEMITONES, MINOR_SEMITONES
+from subject_generator.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 from subject_generator.harmony import compute_pitch_levels, parse_key
 from subject_generator.metre import bar_length as compute_bar_length, build_onset_list
 from episode.rhythm_transform import load_transforms, select_transform

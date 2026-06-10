@@ -3,8 +3,8 @@
 import os
 from fractions import Fraction
 
-from src.subject_generator.constants import VALID_DURATIONS
-from src.subject_generator.rhythm_enum import (
+from subject_generator.sg_constants import VALID_DURATIONS
+from subject_generator.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
@@ -106,8 +106,11 @@ def check_kopfmotiv_moderate_half_bar() -> None:
     )
 
 
-def check_kopfmotiv_long_opening() -> None:
-    """Kopfmotiv patterns have first note >= all subsequent notes."""
+def check_kopfmotiv_orderings_are_strategies() -> None:
+    """Each kopfmotiv pattern is one of the as-built ordering strategies:
+    long-opening (longest first, rest ascending), short-opening
+    (shortest first, rest descending), or palindrome. Uniform multisets
+    are rejected for the kopfmotiv zone (rhythmic variety required)."""
     patterns: list[list[Fraction]] = enumerate_rhythm_patterns(
         zone_duration=Fraction(1, 2),
         metre=METRE_4_4,
@@ -116,12 +119,32 @@ def check_kopfmotiv_long_opening() -> None:
         notes_per_bar=NPB_MODERATE,
         bl=BL_4_4,
     )
+    assert len(patterns) >= 1
     for pattern in patterns:
-        if len(set(pattern)) == 1:
-            continue  # uniform pattern is exempt
-        assert pattern[0] >= max(pattern[1:]), (
-            f"Kopfmotiv first note {pattern[0]} < subsequent max "
-            f"{max(pattern[1:])} in {pattern}"
+        ms: list[Fraction] = sorted(pattern)
+        assert len(set(ms)) > 1, f"Uniform kopfmotiv pattern leaked: {pattern}"
+
+        longest: Fraction = max(ms)
+        rest_long: list[Fraction] = list(ms)
+        rest_long.remove(longest)
+        long_opening: list[Fraction] = [longest] + sorted(rest_long)
+
+        shortest: Fraction = min(ms)
+        rest_short: list[Fraction] = list(ms)
+        rest_short.remove(shortest)
+        short_opening: list[Fraction] = [shortest] + sorted(rest_short, reverse=True)
+
+        left: list[Fraction] = []
+        right: list[Fraction] = []
+        for i, d in enumerate(ms):
+            if i % 2 == 0:
+                right.append(d)
+            else:
+                left.append(d)
+        palindrome: list[Fraction] = list(reversed(left)) + right
+
+        assert pattern in (long_opening, short_opening, palindrome), (
+            f"Pattern {pattern} matches no kopfmotiv ordering strategy"
         )
 
 

@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.subject_generator.cells import (
+from subject_generator.cells import (
     CellCatalogue,
     build_cell_catalogue,
     count_fragment_yield,
@@ -11,9 +11,12 @@ from src.subject_generator.cells import (
 
 
 def check_cell_extraction_count() -> None:
-    """4-note source produces subsequences of length 2,3,4 = 6 before transforms."""
-    subject_degrees: list[int] = [1, 2, 3, 4]
-    subject_durations: list[Fraction] = [Fraction(1, 4)] * 4
+    """Two-bar source yields cells: spans start after the first half
+    bar on strong beats, last >= CELL_MIN_DURATION (3/4), and carry
+    inversion/pitch_reversal transforms. A one-bar source is too short
+    by design (see check_cell_min_duration in sg_cells_compat_test)."""
+    subject_degrees: list[int] = [1, 2, 3, 4, 5, 4, 3, 2]
+    subject_durations: list[Fraction] = [Fraction(1, 4)] * 8
     catalogue: CellCatalogue = build_cell_catalogue(
         subject_degrees=subject_degrees,
         subject_durations=subject_durations,
@@ -23,7 +26,6 @@ def check_cell_extraction_count() -> None:
         answer_durations=None,
         zone_boundaries={},
     )
-    # 6 original cells + up to 5 transforms each = up to 36, minus deduplication
     assert len(catalogue.cells) >= 6, (
         f"Expected at least 6 cells, got {len(catalogue.cells)}"
     )
@@ -59,11 +61,11 @@ def check_cell_deduplication() -> None:
 
 
 def check_fragment_yield_simple() -> None:
-    """For a known subject+CS pair that share material, count > 0."""
-    subject_degrees: list[int] = [1, 3, 5, 3]
-    subject_durations: list[Fraction] = [Fraction(1, 4)] * 4
-    cs_degrees: list[int] = [5, 3, 1, 3]
-    cs_durations: list[Fraction] = [Fraction(1, 4)] * 4
+    """For a known two-bar subject+CS pair, yield is computable (>= 0)."""
+    subject_degrees: list[int] = [1, 3, 5, 3, 4, 2, 7, 1]
+    subject_durations: list[Fraction] = [Fraction(1, 4)] * 8
+    cs_degrees: list[int] = [5, 3, 1, 5, 6, 4, 2, 3]
+    cs_durations: list[Fraction] = [Fraction(1, 4)] * 8
     catalogue: CellCatalogue = build_cell_catalogue(
         subject_degrees=subject_degrees,
         subject_durations=subject_durations,
@@ -98,6 +100,7 @@ def check_pair_sequenceability_scalar() -> None:
         cs_degrees=cs_degrees,
         cs_durations=durations,
         inversion_distances=[7],
+        metre=(4, 4),
     )
     # Scalar motion avoids parallel fifths, should be clean at multiple levels
     assert levels >= 0, f"Sequenceability should be non-negative, got {levels}"
@@ -115,6 +118,7 @@ def check_pair_sequenceability_parallel_fifths() -> None:
         cs_degrees=cs_degrees,
         cs_durations=durations,
         inversion_distances=[7],
+        metre=(4, 4),
     )
     # Static parallel fifths should stay fifths at any transposition
     # But since both voices are static (no motion), no parallel *motion* exists

@@ -1,6 +1,6 @@
 """Interval, consonance, and diatonic-degree helpers."""
 
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     CONSONANT_INTERVAL_CLASSES,
     MAJOR_SEMITONES,
     MINOR_SEMITONES,

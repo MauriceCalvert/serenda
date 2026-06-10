@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.constants import VALID_DURATIONS
+from subject_generator.sg_constants import VALID_DURATIONS
 from subject_generator.metre import split_to_valid
 
 # ---------------------------------------------------------------------------

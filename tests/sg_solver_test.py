@@ -2,13 +2,13 @@
 
 from fractions import Fraction
 
-from src.subject_generator.constants import CHORD_TONES
-from src.subject_generator.harmony import (
+from subject_generator.sg_constants import CHORD_TONES
+from subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
     safe_intervals_for_distance,
 )
-from src.subject_generator.solver import (
+from subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
     SolverContext,
@@ -67,8 +67,9 @@ def check_solver_respects_chord_membership() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None, "Expected a solution"
-    assert result[0] in CHORD_TONES["I"], (
-        f"Degree {result[0]} not in CHORD_TONES['I']={CHORD_TONES['I']}"
+    degrees, _pls = result
+    assert degrees[0] in CHORD_TONES["I"], (
+        f"Degree {degrees[0]} not in CHORD_TONES['I']={CHORD_TONES['I']}"
     )
 
 
@@ -81,9 +82,10 @@ def check_solver_respects_step_resolution() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
+    degrees, _pls = result
     # Check weak-beat degree is within 2 diatonic steps of both neighbours.
-    assert abs(degree_distance(d1=result[1], d2=result[0])) <= 2
-    assert abs(degree_distance(d1=result[1], d2=result[2])) <= 2
+    assert abs(degree_distance(d1=degrees[1], d2=degrees[0])) <= 2
+    assert abs(degree_distance(d1=degrees[1], d2=degrees[2])) <= 2
 
 
 def check_solver_infeasible_returns_none() -> None:
@@ -123,11 +125,12 @@ def check_solver_penalises_oscillation() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
+    degrees, _pls = result
     # Count A-B-A triples.
     osc_count: int = sum(
-        1 for k in range(len(result) - 2) if result[k] == result[k + 2]
+        1 for k in range(len(degrees) - 2) if degrees[k] == degrees[k + 2]
     )
-    assert osc_count == 0, f"Expected 0 oscillations, got {osc_count}: {result}"
+    assert osc_count == 0, f"Expected 0 oscillations, got {osc_count}: {degrees}"
 
 
 def check_solver_rewards_figure_placement() -> None:
@@ -146,11 +149,12 @@ def check_solver_rewards_figure_placement() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
+    degrees, _pls = result
     # Check that at least one subsequence of 3 consecutive notes has intervals (1, 1).
     found: bool = False
-    for i in range(len(result) - 2):
-        i1: int = degree_distance(d1=result[i], d2=result[i + 1])
-        i2: int = degree_distance(d1=result[i + 1], d2=result[i + 2])
+    for i in range(len(degrees) - 2):
+        i1: int = degree_distance(d1=degrees[i], d2=degrees[i + 1])
+        i2: int = degree_distance(d1=degrees[i + 1], d2=degrees[i + 2])
         if i1 == 1 and i2 == 1:
             found = True
             break
@@ -158,7 +162,7 @@ def check_solver_rewards_figure_placement() -> None:
         if i1 == -1 and i2 == -1:
             found = True
             break
-    assert found, f"No Kopfmotiv cell found in {result}"
+    assert found, f"No Kopfmotiv cell found in {degrees}"
 
 
 def check_solver_cs_pairwise_consonance() -> None:
@@ -177,9 +181,10 @@ def check_solver_cs_pairwise_consonance() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
+    degrees, _pls = result
     safe: frozenset[int] = safe_intervals_for_distance(dist=7)
     for k in ctx.strong_indices:
-        interval: int = (fv.degrees[k] - result[k]) % 7
+        interval: int = (fv.degrees[k] - degrees[k]) % 7
         assert interval in safe, (
             f"Interval {interval} at index {k} not in safe set {safe}"
         )
@@ -203,11 +208,14 @@ def check_solver_closing_degree() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
-    assert result[-1] in {2, 5}, f"Last degree {result[-1]} not in closing set"
+    degrees, _pls = result
+    assert degrees[-1] in {2, 5}, f"Last degree {degrees[-1]} not in closing set"
 
 
 def check_solver_contour_descending() -> None:
-    """Descending contour: every consecutive pair is non-ascending in wrapped degree space."""
+    """Descending contour (fortspinnung): endpoint constraint on pitch
+    levels — pl[last] <= pl[0]. Interior motion is free; per-pair
+    monotonicity is only enforced in the kadenz zone."""
     ctx: SolverContext = _make_ctx(
         durations=[Fraction(1, 8)] * 6,
         strong_indices=[0, 4],
@@ -216,9 +224,23 @@ def check_solver_contour_descending() -> None:
     )
     result = solve_pitch_sequence(ctx=ctx)
     assert result is not None
-    for i in range(len(result) - 1):
-        dist = degree_distance(d1=result[i], d2=result[i + 1])
-        assert dist <= 0, (
-            f"Descending contour violated at index {i}: "
-            f"d[{i}]={result[i]} -> d[{i+1}]={result[i+1]}, distance={dist}"
-        )
+    _degrees, pls = result
+    assert pls[-1] <= pls[0], (
+        f"Descending contour endpoint violated: pl[0]={pls[0]} -> "
+        f"pl[-1]={pls[-1]}"
+    )
+
+
+def check_solver_contour_kadenz_monotone() -> None:
+    """Kadenz zone: pitch levels are non-ascending at every pair."""
+    ctx: SolverContext = _make_ctx(
+        durations=[Fraction(1, 8)] * 4,
+        zone_tag="kadenz",
+        closing_degrees=frozenset({1, 2, 5}),
+        tonic_max_recurrence=99,
+    )
+    result = solve_pitch_sequence(ctx=ctx)
+    assert result is not None
+    _degrees, pls = result
+    for i in range(len(pls) - 1):
+        assert pls[i + 1] <= pls[i], f"Kadenz ascent at {i}: {pls}"

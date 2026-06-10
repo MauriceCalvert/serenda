@@ -10,7 +10,7 @@ from subject_generator.cells import (
     COMPLEMENTARITY_MIN_FRACTION,
     Cell,
 )
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     CELL_TABLE_MAX_CELLS,
     SLOTS_PER_WHOLE_NOTE,
 )

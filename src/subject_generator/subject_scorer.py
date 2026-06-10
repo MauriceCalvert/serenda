@@ -16,7 +16,7 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from subject_generator.constants import CHORD_TONES
+from subject_generator.sg_constants import CHORD_TONES
 
 
 _logger: logging.Logger = logging.getLogger(__name__)

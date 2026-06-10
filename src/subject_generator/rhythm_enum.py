@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     FORT_MIN_NOTES,
     KAD_MIN_NOTES,
     KM_MAX_NOTES_OFFSET,

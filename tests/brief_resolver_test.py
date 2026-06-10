@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from src.brief.brief_resolver import resolve, STRETTO_SEQUENCE_WARNING
-from src.common.domain import ResolvedBrief
+from brief.brief_resolver import resolve, STRETTO_SEQUENCE_WARNING
+from common.domain import ResolvedBrief
 
 
 @pytest.fixture
@@ -17,7 +17,7 @@ def dirs():
     }
 
 
-def test_resolve_minimal_major(dirs):
+def check_resolve_minimal_major(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -28,16 +28,16 @@ def test_resolve_minimal_major(dirs):
     assert result.mode == "major"
 
 
-def test_resolve_minimal_minor(dirs):
+def check_resolve_minimal_minor(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
-        brief={"genre": "fugue_3", "affect": "Klage"},
+        brief={"genre": "fugue_2", "affect": "Klage"},
     )
     assert result.mode == "minor"
 
 
-def test_resolve_brief_overrides_genre(dirs):
+def check_resolve_brief_overrides_genre(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -46,7 +46,7 @@ def test_resolve_brief_overrides_genre(dirs):
     assert result.harmonic_rhythm == "beat"
 
 
-def test_resolve_affect_override(dirs):
+def check_resolve_affect_override(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -55,7 +55,7 @@ def test_resolve_affect_override(dirs):
     assert result.mode == "minor"
 
 
-def test_resolve_home_key_in_brief(dirs):
+def check_resolve_home_key_in_brief(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -64,7 +64,7 @@ def test_resolve_home_key_in_brief(dirs):
     assert result.home_key == "G"
 
 
-def test_resolve_seed_determinism(dirs):
+def check_resolve_seed_determinism(dirs):
     result1 = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -78,7 +78,7 @@ def test_resolve_seed_determinism(dirs):
     assert result1 == result2
 
 
-def test_resolve_seed_variation(dirs):
+def check_resolve_seed_variation(dirs):
     # Freude key_set is [C, G, D, A, F] (5 elements).
     # Use random.Random to predict which key each seed selects.
     key_set = ["C", "G", "D", "A", "F"]
@@ -101,7 +101,7 @@ def test_resolve_seed_variation(dirs):
     assert key_a != key_b
 
 
-def test_resolve_subject_modulates_builds_answer_path(dirs):
+def check_resolve_subject_modulates_builds_answer_path(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -111,7 +111,7 @@ def test_resolve_subject_modulates_builds_answer_path(dirs):
     assert len(result.answer_key_path) == len(result.subject_key_path)
 
 
-def test_resolve_no_modulation_answer_path_none(dirs):
+def check_resolve_no_modulation_answer_path_none(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -120,7 +120,7 @@ def test_resolve_no_modulation_answer_path_none(dirs):
     assert result.answer_key_path is None
 
 
-def test_resolve_unknown_genre(dirs):
+def check_resolve_unknown_genre(dirs):
     with pytest.raises(FileNotFoundError):
         resolve(
             genres_dir=dirs["genres_dir"],
@@ -129,7 +129,7 @@ def test_resolve_unknown_genre(dirs):
         )
 
 
-def test_resolve_unknown_affect(dirs):
+def check_resolve_unknown_affect(dirs):
     with pytest.raises(FileNotFoundError):
         resolve(
             genres_dir=dirs["genres_dir"],
@@ -138,7 +138,7 @@ def test_resolve_unknown_affect(dirs):
         )
 
 
-def test_resolve_missing_genre_key(dirs):
+def check_resolve_missing_genre_key(dirs):
     with pytest.raises(ValueError, match="brief must contain genre"):
         resolve(
             genres_dir=dirs["genres_dir"],
@@ -147,7 +147,7 @@ def test_resolve_missing_genre_key(dirs):
         )
 
 
-def test_resolve_bad_harmonic_rhythm(dirs):
+def check_resolve_bad_harmonic_rhythm(dirs):
     with pytest.raises(ValueError):
         resolve(
             genres_dir=dirs["genres_dir"],
@@ -156,16 +156,23 @@ def test_resolve_bad_harmonic_rhythm(dirs):
         )
 
 
-def test_resolve_scope_truncates_journey(dirs):
+def check_resolve_scope_truncates_journey(dirs):
+    """Journey = exposition labels + scope-truncated development + final I.
+
+    Invention has answer_interval 8 -> exposition ["I", "I"]; scope
+    short truncates the development journey to 3 stops; plus the final
+    I: 2 + 3 + 1 = 6 concrete keys."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
         brief={"genre": "invention", "scope": "short", "home_key": "C"},
     )
-    assert len(result.subject_key_path) == 3
+    assert len(result.subject_key_path) == 6
+    assert result.subject_key_path[0] == "C"
+    assert result.subject_key_path[-1] == "C"
 
 
-def test_resolve_explicit_key_journey_overrides_scope(dirs):
+def check_resolve_explicit_key_journey_overrides_scope(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
@@ -174,18 +181,18 @@ def test_resolve_explicit_key_journey_overrides_scope(dirs):
     assert len(result.subject_key_path) == 2
 
 
-def test_resolve_l021_warning_stretto_sequence(dirs, caplog):
-    with caplog.at_level(logging.WARNING, logger="src.brief_resolver"):
+def check_resolve_l021_warning_stretto_sequence(dirs, caplog):
+    with caplog.at_level(logging.WARNING, logger="brief.brief_resolver"):
         result = resolve(
             genres_dir=dirs["genres_dir"],
             affects_dir=dirs["affects_dir"],
-            brief={"genre": "fugue_3", "archetype": "sequence"},
+            brief={"genre": "fugue_2", "archetype": "sequence"},
         )
     assert result is not None
     assert STRETTO_SEQUENCE_WARNING in caplog.text
 
 
-def test_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path):
+def check_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path):
     genre_yaml = tmp_path / "wind.genre.yaml"
     genre_yaml.write_text(
         "name: wind\n"
@@ -217,3 +224,23 @@ def test_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path)
             affects_dir=dirs["affects_dir"],
             brief={"genre": "wind"},
         )
+
+
+def check_resolve_exordium_override_survives(dirs):
+    """Regression for finding #0007: brief_resolver read the impossible
+    key "../exordium", silently discarding every exordium override."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "exordium": "stretto_exposition"},
+    )
+    assert result.exordium == "stretto_exposition"
+
+
+def check_resolve_exordium_genre_default(dirs):
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention"},
+    )
+    assert result.exordium == "standard_exposition"

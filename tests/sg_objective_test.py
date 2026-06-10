@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from src.subject_generator.objective import (
+from subject_generator.objective import (
     KopfmotivCandidate,
     compute_fragmentation_score,
     count_clean_inversion_keys,
@@ -93,55 +93,72 @@ def check_compute_fragmentation_one_split() -> None:
     assert result == 1, f"Expected fragmentation_score=1, got {result}"
 
 
-def check_rank_candidates_fugue_prefers_stretto() -> None:
-    """Fugue ranking places higher stretto count first."""
-    high_stretto: KopfmotivCandidate = KopfmotivCandidate(
-        degrees=(1, 2, 3, 2),
-        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
-        score=0.5,
-        n_clean_stretto_offsets=5,
+def _make_candidate(
+    degrees: tuple[int, ...],
+    score: float,
+    n_clean_stretto_offsets: int,
+    n_transposable_levels: int,
+    fragmentation_score: int,
+) -> KopfmotivCandidate:
+    durations: tuple[Fraction, ...] = (Fraction(1, 8),) * len(degrees)
+    pitch_levels: tuple[int, ...] = tuple(d - degrees[0] for d in degrees)
+    return KopfmotivCandidate(
+        degrees=degrees,
+        durations=durations,
+        pitch_levels=pitch_levels,
+        stretto_offset=sum(durations, Fraction(0)),
+        score=score,
+        n_clean_stretto_offsets=n_clean_stretto_offsets,
         n_clean_inversion_keys=2,
-        n_transposable_levels=1,
+        n_transposable_levels=n_transposable_levels,
+        fragmentation_score=fragmentation_score,
+        melodic_score=0.5,
+    )
+
+
+def check_rank_candidates_score_first() -> None:
+    """Ranking sorts by weighted score; genre priorities live in the
+    score weights, so a higher score wins regardless of components."""
+    high_stretto: KopfmotivCandidate = _make_candidate(
+        degrees=(1, 2, 3, 2), score=0.5,
+        n_clean_stretto_offsets=5, n_transposable_levels=1,
         fragmentation_score=0,
     )
-    high_trans: KopfmotivCandidate = KopfmotivCandidate(
-        degrees=(1, 3, 5, 3),
-        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
-        score=0.8,
-        n_clean_stretto_offsets=1,
-        n_clean_inversion_keys=2,
-        n_transposable_levels=4,
+    high_trans: KopfmotivCandidate = _make_candidate(
+        degrees=(1, 3, 5, 3), score=0.8,
+        n_clean_stretto_offsets=1, n_transposable_levels=4,
         fragmentation_score=1,
     )
-    ranked: list[KopfmotivCandidate] = rank_candidates(
-        candidates=[high_trans, high_stretto],
+    for genre_type in ("fugue", "invention"):
+        ranked: list[KopfmotivCandidate] = rank_candidates(
+            candidates=[high_stretto, high_trans],
+            genre_type=genre_type,
+        )
+        assert ranked[0] is high_trans, (
+            f"{genre_type}: higher weighted score must rank first"
+        )
+
+
+def check_rank_candidates_genre_tiebreak() -> None:
+    """At equal score, fugue breaks ties by stretto count, invention by
+    transposable levels."""
+    stretto_side: KopfmotivCandidate = _make_candidate(
+        degrees=(1, 2, 3, 2), score=0.5,
+        n_clean_stretto_offsets=5, n_transposable_levels=1,
+        fragmentation_score=0,
+    )
+    sequence_side: KopfmotivCandidate = _make_candidate(
+        degrees=(1, 3, 5, 3), score=0.5,
+        n_clean_stretto_offsets=1, n_transposable_levels=4,
+        fragmentation_score=1,
+    )
+    ranked_fugue: list[KopfmotivCandidate] = rank_candidates(
+        candidates=[sequence_side, stretto_side],
         genre_type="fugue",
     )
-    assert ranked[0] is high_stretto, "Fugue should prefer high stretto count"
-
-
-def check_rank_candidates_invention_prefers_sequence() -> None:
-    """Invention ranking places higher transposable levels first."""
-    high_stretto: KopfmotivCandidate = KopfmotivCandidate(
-        degrees=(1, 2, 3, 2),
-        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
-        score=0.8,
-        n_clean_stretto_offsets=5,
-        n_clean_inversion_keys=2,
-        n_transposable_levels=1,
-        fragmentation_score=0,
-    )
-    high_trans: KopfmotivCandidate = KopfmotivCandidate(
-        degrees=(1, 3, 5, 3),
-        durations=(Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)),
-        score=0.5,
-        n_clean_stretto_offsets=1,
-        n_clean_inversion_keys=2,
-        n_transposable_levels=4,
-        fragmentation_score=1,
-    )
-    ranked: list[KopfmotivCandidate] = rank_candidates(
-        candidates=[high_stretto, high_trans],
+    assert ranked_fugue[0] is stretto_side, "Fugue tiebreak: stretto count"
+    ranked_inv: list[KopfmotivCandidate] = rank_candidates(
+        candidates=[stretto_side, sequence_side],
         genre_type="invention",
     )
-    assert ranked[0] is high_trans, "Invention should prefer high transposable levels"
+    assert ranked_inv[0] is sequence_side, "Invention tiebreak: transposable levels"

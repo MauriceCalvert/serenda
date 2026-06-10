@@ -219,7 +219,10 @@ class CheckHardConstraints:
         assert cost == float("inf")
         assert "stasis" in rule
 
-    def check_hc1_two_repeats_allowed(self) -> None:
+    def check_hc1_single_repeat_blocked(self) -> None:
+        """HC1 as-built: ANY immediate pitch repetition is stasis (INF),
+        not just three in a row. prev_prev_pl is kept in the signature
+        for grid context but HC1 no longer consults it."""
         cfg: SolverConfig = load_solver_config()
         cost, rule = hard_constraint_cost(
             prev_prev_pl=4, prev_pl=5, curr_pl=5,
@@ -228,7 +231,8 @@ class CheckHardConstraints:
             leader_prev_degree=1, leader_curr_degree=1,
             config=cfg,
         )
-        assert cost == 0.0
+        assert cost == float("inf")
+        assert "stasis" in rule
 
     def check_hc3_parallel_fifths_blocked(self) -> None:
         cfg: SolverConfig = load_solver_config()
@@ -538,21 +542,24 @@ class CheckEdgeCases:
         for pl in result.pitch_levels:
             assert -8 <= pl <= 8
 
-    def check_assertion_knots_not_in_range(self) -> None:
-        with pytest.raises(AssertionError):
-            solve_episode_voice(
-                rhythm_grid=[
-                    (Fraction(0), Fraction(1, 4)),
-                    (Fraction(1, 4), Fraction(1, 4)),
-                ],
-                knots=[
-                    EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
-                    EpisodeKnot(onset=Fraction(1, 4), degree=1, pitch_level=10),
-                ],
-                existing_voice=None,
-                pl_low=-7, pl_high=7,
-                opening_degree=1, metre=(4, 4), mode="major",
-            )
+    def check_knots_outside_range_widen_it(self) -> None:
+        """Knot PLs outside [pl_low, pl_high] do not assert: the range
+        is widened to include them — the skeleton is authoritative."""
+        result = solve_episode_voice(
+            rhythm_grid=[
+                (Fraction(0), Fraction(1, 4)),
+                (Fraction(1, 4), Fraction(1, 4)),
+            ],
+            knots=[
+                EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                EpisodeKnot(onset=Fraction(1, 4), degree=1, pitch_level=10),
+            ],
+            existing_voice=None,
+            pl_low=-7, pl_high=7,
+            opening_degree=1, metre=(4, 4), mode="major",
+        )
+        assert result.pitch_levels[0] == 0
+        assert result.pitch_levels[-1] == 10
 
     def check_assertion_mismatched_grid_lengths(self) -> None:
         with pytest.raises(AssertionError):

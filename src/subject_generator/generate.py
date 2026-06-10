@@ -17,7 +17,7 @@ from subject_generator.cells import (
     build_cell_catalogue,
 )
 from subject_generator.codetta import generate_codetta
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     ASCENDING_BONUS,
     CONTRARY_MOTION_BONUS,
     FIGURE_WEIGHT,

@@ -4,7 +4,7 @@ import random
 from fractions import Fraction
 
 from common.domain import ResolvedBrief
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     CHORD_TONES,
     CODETTA_MAX_BARS,
     CODETTA_SHORT_THRESHOLD,

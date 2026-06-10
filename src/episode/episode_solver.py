@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.constants import CONSONANT_INTERVAL_CLASSES
+from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
 from subject_generator.harmony import wrap_degree
 from subject_generator.metre import bar_length
 

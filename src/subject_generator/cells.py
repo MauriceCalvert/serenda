@@ -6,7 +6,7 @@ import math
 from collections import Counter
 from fractions import Fraction
 
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     PITCH_ADJUSTMENT_MAX_FRACTION,
 )
 from subject_generator.harmony import (

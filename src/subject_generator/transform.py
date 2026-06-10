@@ -3,7 +3,7 @@
 import dataclasses
 from fractions import Fraction
 
-from subject_generator.constants import (
+from subject_generator.sg_constants import (
     CS_MIN_NOTE_DURATION,
     PITCH_ADJUSTMENT_MAX_FRACTION,
     TRANSFORM_SAFETY_ORDER,

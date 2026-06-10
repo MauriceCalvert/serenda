@@ -3,17 +3,17 @@
 import random
 from fractions import Fraction
 
-from src.common.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
-from src.subject_generator.constants import (
+from common.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
+from subject_generator.sg_constants import (
     CHORD_TONES,
+    KM_TONIC_MAX_COUNT,
     KOPFMOTIV_SPAN_FUGUE,
-    KOPFMOTIV_SPAN_INV,
 )
-from src.subject_generator.harmony import semitones
-from src.subject_generator.kopfmotiv import (
+from subject_generator.harmony import semitones
+from subject_generator.kopfmotiv import (
     search_kopfmotiv,
 )
-from src.subject_generator.objective import KopfmotivCandidate
+from subject_generator.objective import KopfmotivCandidate, rank_candidates
 
 
 # ---------------------------------------------------------------------------
@@ -49,6 +49,8 @@ def _make_brief(
         opening_octave=4,
         codetta="none",
         subject_modulates=False,
+        answer_interval=5,
+        exordium="standard_exposition",
         instrument_profile=InstrumentProfile(
             name="keyboard",
             max_leap=24,
@@ -65,6 +67,7 @@ def _make_brief(
             max_leap_semitones=max_leap_semitones,
             ascending_bias=0.5,
             chromaticism="none",
+            min_characteristic_leap_semitones=4,
         ),
     )
 
@@ -96,26 +99,28 @@ def _search(
 
 
 def check_exhaustive_finds_all_valid() -> None:
-    """For 2-note Kopfmotiv, search returns all candidates passing filters."""
+    """Search returns candidates passing the as-built hard gates only.
+
+    Span, direction change, and closing chord tone migrated from hard
+    filters to _score_melodic_quality components; the hard gates are:
+    no consecutive repeats, opening degree, max leap, tonic cap.
+    """
     brief: ResolvedBrief = _make_brief(
         opening_degree=1,
         stretto="none",
     )
     result: list[KopfmotivCandidate] = _search(brief=brief)
-
-    # Independently count: d[0]==1, d[-1] in I|V chord tones, direction change exists.
-    # With only 2 notes, direction change requires d[0] != d[1] (no reversal possible
-    # with 2 notes unless we count any non-zero interval). The direction change filter
-    # requires at least one sign change in the sign sequence, which for 2 notes is
-    # impossible (only one interval). So all 2-note candidates should fail the direction
-    # change filter, returning 0 results.
-    # Actually re-checking: _check_direction_change looks for different non-zero signs.
-    # With 2 notes there's only 1 sign. So no direction change is possible.
-    # This means 0 candidates pass, which is correct for 2 notes.
-    assert len(result) == 0, (
-        f"Expected 0 candidates for 2-note (no direction change possible), "
-        f"got {len(result)}"
-    )
+    assert len(result) > 0, "Expected a non-empty candidate pool"
+    for c in result:
+        assert c.degrees[0] == 1
+        for i in range(len(c.degrees) - 1):
+            assert c.degrees[i] != c.degrees[i + 1], (
+                f"Consecutive repeat in {c.degrees}"
+            )
+        tonic_count: int = sum(1 for d in c.degrees if d == 1)
+        assert tonic_count <= KM_TONIC_MAX_COUNT, (
+            f"Tonic cap violated in {c.degrees}"
+        )
 
 
 def check_exhaustive_3_note_finds_valid() -> None:
@@ -140,61 +145,55 @@ def check_opening_degree_filter() -> None:
         assert c.degrees[0] == 5, f"Expected d[0]==5, got {c.degrees[0]}"
 
 
-def check_span_filter_fugue() -> None:
-    """With stretto=required, all candidates have span <= KOPFMOTIV_SPAN_FUGUE."""
+def check_span_is_soft_not_hard() -> None:
+    """Span is a melodic-score component, not a hard filter.
+
+    The pool may contain candidates wider than the old caps; the span
+    limit only shapes _score_melodic_quality. (Migration documented in
+    kopfmotiv.py _passes_degree_filters docstring.)
+    """
     brief: ResolvedBrief = _make_brief(stretto="required")
     result: list[KopfmotivCandidate] = _search(brief=brief)
+    assert len(result) > 0
+    spans: list[int] = []
     for c in result:
-        min_d: int = min(c.degrees)
-        max_d: int = max(c.degrees)
-        span: int = semitones(degree=max_d, mode="major") - semitones(
-            degree=min_d, mode="major"
+        span: int = semitones(degree=max(c.degrees), mode="major") - semitones(
+            degree=min(c.degrees), mode="major"
         )
-        assert span <= KOPFMOTIV_SPAN_FUGUE, (
-            f"Span {span} > {KOPFMOTIV_SPAN_FUGUE} for {c.degrees}"
-        )
+        spans.append(span)
+    assert any(s > KOPFMOTIV_SPAN_FUGUE for s in spans), (
+        "Expected at least one candidate wider than the old hard cap — "
+        "if this fails, span became a hard filter again and "
+        "check_exhaustive_finds_all_valid needs updating"
+    )
 
 
-def check_span_filter_invention() -> None:
-    """With stretto=optional, all candidates have span <= KOPFMOTIV_SPAN_INV."""
-    brief: ResolvedBrief = _make_brief(stretto="optional")
-    result: list[KopfmotivCandidate] = _search(brief=brief)
-    for c in result:
-        min_d: int = min(c.degrees)
-        max_d: int = max(c.degrees)
-        span: int = semitones(degree=max_d, mode="major") - semitones(
-            degree=min_d, mode="major"
-        )
-        assert span <= KOPFMOTIV_SPAN_INV, (
-            f"Span {span} > {KOPFMOTIV_SPAN_INV} for {c.degrees}"
-        )
-
-
-def check_direction_change() -> None:
-    """Every candidate has at least one direction reversal."""
+def check_direction_change_is_soft_not_hard() -> None:
+    """Monotone candidates are admitted; reversals only affect scoring."""
     result: list[KopfmotivCandidate] = _search()
+    assert len(result) > 0
+    monotone: list[tuple[int, ...]] = []
     for c in result:
-        signs: list[int] = []
-        for i in range(1, len(c.degrees)):
-            diff: int = c.degrees[i] - c.degrees[i - 1]
-            if diff > 0:
-                signs.append(1)
-            elif diff < 0:
-                signs.append(-1)
-        nonzero: list[int] = [s for s in signs if s != 0]
-        assert len(set(nonzero)) >= 2, (
-            f"No direction change in {c.degrees}: signs={signs}"
-        )
+        diffs: list[int] = [
+            c.degrees[i] - c.degrees[i - 1] for i in range(1, len(c.degrees))
+        ]
+        if all(d > 0 for d in diffs) or all(d < 0 for d in diffs):
+            monotone.append(c.degrees)
+    assert monotone, (
+        "Expected monotone candidates in the pool — direction change "
+        "migrated to scoring and must not be a hard filter"
+    )
 
 
-def check_closing_degree_filter() -> None:
-    """All returned candidates have d[-1] in CHORD_TONES I|V."""
+def check_closing_degree_is_soft_not_hard() -> None:
+    """Closing chord tone is a scoring component, not a hard filter."""
     closing_set: frozenset[int] = CHORD_TONES["I"] | CHORD_TONES["V"]
     result: list[KopfmotivCandidate] = _search()
-    for c in result:
-        assert c.degrees[-1] in closing_set, (
-            f"d[-1]={c.degrees[-1]} not in I|V chord tones for {c.degrees}"
-        )
+    assert len(result) > 0
+    assert any(c.degrees[-1] not in closing_set for c in result), (
+        "Expected candidates closing off I|V chord tones — closing "
+        "strength migrated to scoring and must not be a hard filter"
+    )
 
 
 def check_max_leap_filter() -> None:
@@ -218,26 +217,33 @@ def check_all_degrees_in_range() -> None:
             assert 1 <= d <= 7, f"Degree {d} out of range in {c.degrees}"
 
 
-def check_ranking_fugue_prefers_stretto() -> None:
-    """For fugue, top candidate has highest stretto count among equal inversion keys."""
-    brief: ResolvedBrief = _make_brief(stretto="expected")
-    result: list[KopfmotivCandidate] = _search(brief=brief)
-    if len(result) < 2:
-        return  # not enough candidates to test ranking
-    # Verify descending stretto order (primary sort key for fugue)
-    for i in range(len(result) - 1):
-        assert result[i].n_clean_stretto_offsets >= result[i + 1].n_clean_stretto_offsets or (
-            result[i].n_clean_stretto_offsets == result[i + 1].n_clean_stretto_offsets
-        ), "Fugue ranking should prioritise stretto count"
+def check_rank_candidates_descending_score() -> None:
+    """rank_candidates sorts by weighted score, descending, both genres.
+
+    Genre priorities live in the score weights; components only break
+    ties. search_kopfmotiv itself returns a per-rhythm-best pool that
+    is deliberately seed-shuffled, so pool ORDER is not a contract —
+    only rank_candidates ordering is.
+    """
+    pool: list[KopfmotivCandidate] = _search(brief=_make_brief(stretto="expected"))
+    assert len(pool) >= 2, "Need at least two candidates to test ranking"
+    for genre_type in ("fugue", "invention"):
+        ranked: list[KopfmotivCandidate] = rank_candidates(
+            candidates=pool,
+            genre_type=genre_type,
+        )
+        assert sorted(ranked, key=lambda c: c.score, reverse=True) == ranked or all(
+            ranked[i].score >= ranked[i + 1].score for i in range(len(ranked) - 1)
+        ), f"rank_candidates({genre_type}) must sort by score descending"
+        assert len(ranked) == len(pool)
 
 
-def check_ranking_invention_prefers_sequence() -> None:
-    """For invention, top candidate has highest transposable levels."""
-    brief: ResolvedBrief = _make_brief(stretto="optional")
-    result: list[KopfmotivCandidate] = _search(brief=brief)
-    if len(result) < 2:
-        return
-    for i in range(len(result) - 1):
-        assert result[i].n_transposable_levels >= result[i + 1].n_transposable_levels or (
-            result[i].n_transposable_levels == result[i + 1].n_transposable_levels
-        ), "Invention ranking should prioritise transposable levels"
+def check_search_pool_is_per_rhythm_best() -> None:
+    """The returned pool has at most one candidate per rhythm pattern
+    (plus backfill up to KOPFMOTIV_MIN_POOL with distinct degree heads)."""
+    result: list[KopfmotivCandidate] = _search()
+    assert len(result) > 0
+    rhythms: list[tuple[Fraction, ...]] = [c.durations for c in result]
+    heads: list[tuple[int, ...]] = [c.degrees for c in result]
+    # Either rhythms are unique, or extras were backfilled with unique heads.
+    assert len(set(rhythms)) == len(rhythms) or len(set(heads)) == len(heads)

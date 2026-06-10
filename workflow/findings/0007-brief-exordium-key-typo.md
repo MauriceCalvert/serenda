@@ -2,7 +2,7 @@
 id: 7
 slug: brief-exordium-key-typo
 severity: medium
-disposition: open
+disposition: implemented
 scope: brief
 rules: [L021]
 blocked_by: []
@@ -39,3 +39,11 @@ must warn loudly).
 Read `merged["exordium"]` (assert present after overlay, like the
 other genre-level fields) and add a resolver test that an exordium
 override survives into `ResolvedBrief.exordium`.
+
+## Resolution
+
+Fixed 2026-06-10: `brief_resolver.py` now reads `merged.get("exordium",
+"standard_exposition")`. Regression tests
+`check_resolve_exordium_override_survives` and
+`check_resolve_exordium_genre_default` added in
+tests/brief_resolver_test.py; both pass, full suite green.

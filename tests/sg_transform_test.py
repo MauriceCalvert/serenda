@@ -2,21 +2,23 @@
 
 from fractions import Fraction
 
-from src.common.domain import (
+from common.domain import (
     InstrumentProfile,
     IntervalVocabulary,
     ResolvedBrief,
 )
-from src.subject_generator.constants import (
+from subject_generator.sg_constants import (
     VALID_DURATIONS,
 )
-from src.subject_generator.transform import (
+from subject_generator.transform import (
     TransformResult,
     apply_compound_transform,
     apply_transform,
-    check_metric_accent,
     generate_cs_kopfmotiv_candidates,
 )
+# Aliased: pytest's python_functions = check_* would otherwise collect
+# the imported helper itself as a test.
+from subject_generator.transform import check_metric_accent as _metric_accent
 
 
 def _make_brief(
@@ -43,6 +45,8 @@ def _make_brief(
         opening_octave=4,
         codetta="none",
         subject_modulates=False,
+        answer_interval=5,
+        exordium="standard_exposition",
         instrument_profile=InstrumentProfile(
             name="keyboard",
             max_leap=24,
@@ -59,6 +63,7 @@ def _make_brief(
             max_leap_semitones=12,
             ascending_bias=0.5,
             chromaticism="none",
+            min_characteristic_leap_semitones=4,
         ),
     )
     defaults.update(overrides)
@@ -67,7 +72,7 @@ def _make_brief(
 
 def check_inversion_reverses_intervals() -> None:
     """Inversion of [1,2,3] around pivot=1 has negated intervals."""
-    from src.subject_generator.harmony import degree_distance
+    from subject_generator.harmony import degree_distance
     degrees: tuple[int, ...] = (1, 2, 3)
     durations: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 4), Fraction(1, 4))
     result: TransformResult | None = apply_transform(
@@ -168,7 +173,7 @@ def check_compound_inverted_augmentation() -> None:
 def check_metric_accent_pass() -> None:
     """Longest note on beat 1 of 4/4 returns True."""
     durations: tuple[Fraction, ...] = (Fraction(1, 2), Fraction(1, 4), Fraction(1, 4))
-    result: bool = check_metric_accent(
+    result: bool = _metric_accent(
         durations=durations,
         zone_onset=Fraction(0),
         metre=(4, 4),
@@ -181,7 +186,7 @@ def check_metric_accent_fail() -> None:
     # Beat 2 in 4/4 is weak (offset 1/4). Put longest there.
     durations: tuple[Fraction, ...] = (Fraction(1, 8), Fraction(1, 2), Fraction(1, 8))
     # zone_onset=0: first note at beat 1 (strong), second at 1/8 (weak)
-    result: bool = check_metric_accent(
+    result: bool = _metric_accent(
         durations=durations,
         zone_onset=Fraction(0),
         metre=(4, 4),

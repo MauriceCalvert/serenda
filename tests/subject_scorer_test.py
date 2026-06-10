@@ -1,7 +1,7 @@
 import pytest
 from fractions import Fraction
 
-from src.common.domain import (
+from common.domain import (
     GeneratedSubjectPair,
     InstrumentProfile,
     IntervalVocabulary,
@@ -9,8 +9,8 @@ from src.common.domain import (
     SubjectScore,
     SubjectZones,
 )
-from src.subject_generator.harmony import compute_pitch_levels
-from src.subject_generator.subject_scorer import (
+from subject_generator.harmony import compute_pitch_levels
+from subject_generator.subject_scorer import (
     FUGUE_WEIGHTS,
     INVENTION_WEIGHTS,
     score,
@@ -47,6 +47,8 @@ def _make_brief(**overrides) -> ResolvedBrief:
         opening_octave=5,
         codetta="none",
         subject_modulates=False,
+        answer_interval=5,
+        exordium="standard_exposition",
         instrument_profile=InstrumentProfile(
             name="keyboard",
             max_leap=12,
@@ -63,6 +65,7 @@ def _make_brief(**overrides) -> ResolvedBrief:
             max_leap_semitones=7,
             ascending_bias=0.5,
             chromaticism="none",
+            min_characteristic_leap_semitones=4,
         ),
     )
     defaults.update(overrides)
