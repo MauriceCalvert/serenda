@@ -1,0 +1,254 @@
+"""Tests for the cadence renderer (v1 order-of-work item 3)."""
+
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+from common.constants import _ROOT
+from common.domain import CadenceSpec, Note
+from cadence.cadence_renderer import (
+    CadenceTemplate,
+    load_cadence_template,
+    render_cadence,
+    _emit_voice,
+)
+from checker.piece_checker import PieceSection
+from checker.piece_checker import check_piece as _check_piece
+
+
+TEMPLATES: Path = _ROOT / "data" / "cadences" / "templates.yaml"
+METRE: tuple[int, int] = (4, 4)
+
+
+def _spec(
+    cadence_type: str = "PAC",
+    bar: int = 10,
+    bars: int = 2,
+    local_key: str = "C",
+    suspension: str | None = None,
+    octaves: dict[int, list[int]] | None = None,
+) -> CadenceSpec:
+    if octaves is None:
+        if cadence_type == "HC":
+            octaves = {0: [4, 4], 1: [3, 3]}
+        else:
+            octaves = {0: [4, 4, 4, 4], 1: [3, 3, 3, 3, 4]}
+    return CadenceSpec(
+        bar=bar,
+        cadence_type=cadence_type,
+        local_key=local_key,
+        suspension=suspension,
+        bars=bars,
+        octaves=octaves,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Template loading
+# ---------------------------------------------------------------------------
+
+
+def check_load_template_pac() -> None:
+    t: CadenceTemplate = load_cadence_template(
+        templates_path=TEMPLATES,
+        name="cadenza_composta",
+        metre=METRE,
+    )
+    assert t.bars == 2
+    assert t.soprano.degrees == (4, 3, 2, 1)
+    assert t.bass.degrees == (4, 2, 5, 5, 1)
+    assert sum(t.soprano.durations) == Fraction(2)
+    assert sum(t.bass.durations) == Fraction(2)
+
+
+def check_load_template_unknown_metre_asserts() -> None:
+    with pytest.raises(AssertionError, match="no 7/8 variant"):
+        load_cadence_template(
+            templates_path=TEMPLATES,
+            name="cadenza_composta",
+            metre=(7, 8),
+        )
+
+
+# ---------------------------------------------------------------------------
+# PAC
+# ---------------------------------------------------------------------------
+
+
+def check_render_pac_window_and_pitches() -> None:
+    """PAC at bar 10 occupies bars 9-10 = offsets [8, 10); explicit
+    octaves give exact MIDI (C major: F4 E4 D4 C4 over F3 D3 G3 G3 C4)."""
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    assert len(notes) == 9
+    assert all(Fraction(8) <= n.onset < Fraction(10) for n in notes)
+    assert all(n.onset + n.duration <= Fraction(10) for n in notes)
+    soprano: list[Note] = [n for n in notes if n.voice == 0]
+    bass: list[Note] = [n for n in notes if n.voice == 1]
+    assert [n.pitch for n in soprano] == [65, 64, 62, 60]   # F4 E4 D4 C4
+    assert [n.pitch for n in bass] == [53, 50, 55, 55, 60]  # F3 D3 G3 G3 C4
+    assert [n.degree for n in soprano] == [4, 3, 2, 1]
+
+
+def check_render_pac_passes_piece_checker() -> None:
+    """The PAC stamp itself is hard-fault-free."""
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    faults = _check_piece(
+        notes=notes,
+        metre=METRE,
+        sections=[PieceSection(name="cadence", start=Fraction(8), end=Fraction(10))],
+    )
+    assert faults == [], f"PAC stamp must be clean, got {faults}"
+
+
+# ---------------------------------------------------------------------------
+# HC / IAC / DC
+# ---------------------------------------------------------------------------
+
+
+def check_render_hc_one_bar() -> None:
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="HC", bar=6, bars=1),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    assert len(notes) == 4
+    assert all(Fraction(5) <= n.onset < Fraction(6) for n in notes)
+    soprano: list[Note] = [n for n in notes if n.voice == 0]
+    assert [n.degree for n in soprano] == [3, 2]
+
+
+def check_render_iac_soprano_ends_on_mediant() -> None:
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="IAC"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    soprano: list[Note] = [n for n in notes if n.voice == 0]
+    assert soprano[-1].degree == 3
+    assert soprano[-1].pitch == 64  # E4 in the planned octave
+
+
+def check_render_dc_bass_steps_to_submediant() -> None:
+    """Deceptive: bass final is degree 6 a step above the dominant,
+    in the dominant's octave, not the planned tonic octave."""
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="DC"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    bass: list[Note] = [n for n in notes if n.voice == 1]
+    assert bass[-1].degree == 6
+    assert bass[-2].pitch == 55          # G3 dominant
+    assert bass[-1].pitch == 57          # A3 — step up, same octave
+
+
+# ---------------------------------------------------------------------------
+# Suspension insertion
+# ---------------------------------------------------------------------------
+
+
+def check_render_pac_suspension_splits_soprano() -> None:
+    """Suspension splits the soprano note over the last dominant into
+    preparation (+1 step) and resolution halves; total length unchanged."""
+    plain: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC", suspension=None),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    susp: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC", suspension="7-6"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    sop_plain: list[Note] = [n for n in plain if n.voice == 0]
+    sop_susp: list[Note] = [n for n in susp if n.voice == 0]
+    assert len(sop_susp) == len(sop_plain) + 1
+    assert sum(n.duration for n in sop_susp) == sum(n.duration for n in sop_plain)
+    # The last dominant bass onset is offset 9 (bar 10 beat 1); the
+    # soprano degree-2 minim there splits into 3 (prep) + 2 (resolution).
+    split_pair: list[Note] = [n for n in sop_susp if Fraction(9) <= n.onset < Fraction(19, 2)]
+    assert [n.degree for n in split_pair] == [3, 2]
+    assert all(n.duration == Fraction(1, 4) for n in split_pair)
+
+
+def check_render_suspension_is_checker_clean() -> None:
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC", suspension="4-3"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert faults == [], f"Suspended PAC must be clean, got {faults}"
+
+
+# ---------------------------------------------------------------------------
+# Minor mode
+# ---------------------------------------------------------------------------
+
+
+def check_render_pac_minor_natural_degrees() -> None:
+    """PAC in Am: no degree-7 note in either line, so no leading tone
+    fires; pitches follow natural minor (L007)."""
+    notes: list[Note] = render_cadence(
+        spec=_spec(cadence_type="PAC", local_key="Am"),
+        metre=METRE,
+        templates_path=TEMPLATES,
+    )
+    soprano: list[Note] = [n for n in notes if n.voice == 0]
+    # A minor, octave 4: D5 C5 B4 A4
+    assert [n.pitch for n in soprano] == [74, 72, 71, 69]
+
+
+def check_emit_voice_raises_leading_tone_before_tonic() -> None:
+    """7 -> 1 in minor is raised one semitone (cadential context,
+    L007/L010); 7 moving anywhere else stays natural."""
+    rising: list[Note] = _emit_voice(
+        positions=[(4 * 7 + 6, 7, Fraction(1, 2)), (5 * 7 + 0, 1, Fraction(1, 2))],
+        voice=0,
+        start_offset=Fraction(0),
+        root_pc=9,  # A minor
+        mode="minor",
+    )
+    # Octave convention: pos 34 (7@4) in Am sounds G5 = 79 natural.
+    assert rising[0].pitch == 79 + 1, "G natural must be raised to G# before the tonic"
+    assert rising[1].pitch == 81  # A5
+    falling: list[Note] = _emit_voice(
+        positions=[(4 * 7 + 6, 7, Fraction(1, 2)), (4 * 7 + 4, 5, Fraction(1, 2))],
+        voice=0,
+        start_offset=Fraction(0),
+        root_pc=9,
+        mode="minor",
+    )
+    assert falling[0].pitch == 79, "G stays natural when not resolving to 1"
+
+
+# ---------------------------------------------------------------------------
+# Contract violations assert loudly
+# ---------------------------------------------------------------------------
+
+
+def check_render_rejects_bars_mismatch() -> None:
+    with pytest.raises(AssertionError, match="planner and template disagree"):
+        render_cadence(
+            spec=_spec(cadence_type="PAC", bars=1),
+            metre=METRE,
+            templates_path=TEMPLATES,
+        )
+
+
+def check_render_rejects_octave_count_mismatch() -> None:
+    with pytest.raises(AssertionError, match="entries for"):
+        render_cadence(
+            spec=_spec(cadence_type="PAC", octaves={0: [4, 4], 1: [3, 3, 3, 3, 4]}),
+            metre=METRE,
+            templates_path=TEMPLATES,
+        )

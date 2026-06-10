@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-06-10 CADENCE-RENDERER: template stamps for PAC/IAC/DC/HC (v1 item 3)
+
+New src/cadence/cadence_renderer.py: render_cadence(spec, metre,
+templates_path) -> Notes from data/cadences/templates.yaml. PAC/IAC/DC
+stamp cadenza_composta (IAC: soprano final -> mediant; DC: bass final
+-> submediant in the dominant's octave), HC stamps half_cadence.
+Octaves L025-explicit from CadenceSpec.octaves; R016 asserted on every
+note; minor raises 7 only when resolving to 1 (L007/L010 cadential
+context). Suspension insertion splits the soprano note over the last
+dominant bass note into preparation (+1 diatonic step — which in every
+shipped template equals the previous note, i.e. a tied preparation)
+and resolution halves; the 4-3/7-6/9-8 TYPE is trace metadata until
+the HarmonicGrid lands (documented in the spec). Both old cadence
+specs pointed at formal_section_generators.md which was never written;
+cadence_renderer.md rewritten as the live contract and
+cadence_planner.md's dangling deferral corrected — all cadences incl.
+the final PAC are renderer stamps in v1. 13 tests incl. exact-MIDI
+expectations and two piece-checker integration checks (PAC stamp and
+suspended PAC are hard-fault-free). Suite: 280 passed.
+
 ## 2026-06-10 PIECE-CHECKER: piece-level hard-fault gate + mutation fixtures (v1 item 2)
 
 New src/checker/piece_checker.py (spec: docs/Tier4_Specs/piece_checker.md):

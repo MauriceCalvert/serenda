@@ -39,3 +39,20 @@ NOTE_CSV_DECIMALS: int = 4
 PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)
 
 PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
+
+# ---------------------------------------------------------------------------
+# Cadence renderer (docs/Tier4_Specs/cadence_renderer.md)
+# ---------------------------------------------------------------------------
+
+# CadenceSpec.cadence_type -> template name in data/cadences/templates.yaml.
+# IAC and DC stamp the PAC formula with a pitch adjustment (soprano to
+# the mediant / bass to the submediant respectively).
+CADENCE_TEMPLATE_FOR_TYPE: dict[str, str] = {
+    "PAC": "cadenza_composta",
+    "IAC": "cadenza_composta",
+    "DC":  "cadenza_composta",
+    "HC":  "half_cadence",
+}
+
+CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC"})
+CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})

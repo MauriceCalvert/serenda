@@ -1,15 +1,93 @@
-# cadence_renderer.md — SUPERSEDED
+# Spec: cadence_renderer.py
 
-This spec is superseded by `docs/Tier2_Design/formal_section_generators.md`.
+**Responsibility:** Render a `CadenceSpec` into absolute-time `Note`s
+from the formulaic stamps in `data/cadences/templates.yaml`. All
+cadences — intermediate (HC, IAC) and the final PAC — are template
+stamps; v1 has no separate closing generator. (An earlier revision of
+this spec deferred to `formal_section_generators.md`, which was never
+written; that supersession is void.)
 
-The closing generator owns the entire peroratio including the cadential
-formula. Intermediate cadences (HC, IAC) are formulaic stamps rendered
-directly from `data/cadences/templates.yaml` by the cadence planner.
+**File:** `src/cadence/cadence_renderer.py`
+**Data:** `data/cadences/templates.yaml`
+**Tests:** `tests/cadence_renderer_test.py`
 
-Useful material absorbed into the new design:
-- Template format (fraction-of-bar durations, §13 in definitions.md)
-- IAC/DC pitch adjustments (soprano to mediant / bass to submediant)
-- Suspension insertion logic (preparation pitch = resolution + diatonic step)
-- Duration conversion: `duration_wn = Fraction(template_string) * bar_length`
+---
 
-Everything else is deleted. The CadenceRenderer class does not exist.
+## Template format
+
+Keyed by `(template_name, "N/D" metre string)`. Each entry: `bars`
+plus a `soprano` and `bass` line of `degrees` (1-7, local key) and
+`durations` (whole-note-unit fraction strings; each line sums to
+`bars * bar_length`). Every duration is in `VALID_DURATIONS` (L006),
+with 3/4 (dotted minim) additionally permitted in cadential
+broadening.
+
+Type-to-template mapping (`CADENCE_TEMPLATE_FOR_TYPE`,
+common/constants.py):
+
+| cadence_type | template          | adjustment |
+|---|---|---|
+| PAC | `cadenza_composta` | none |
+| IAC | `cadenza_composta` | soprano final degree -> 3 (mediant) |
+| DC  | `cadenza_composta` | bass final degree -> 6, in the preceding (dominant) note's octave — 5 -> 6 is a step, not a leap to the planned tonic octave |
+| HC  | `half_cadence`     | none |
+
+`template.bars` must equal `spec.bars` (asserted: a mismatch is a
+planner/template disagreement, not a runtime condition).
+
+## Function: `render_cadence`
+
+```python
+def render_cadence(
+    spec: CadenceSpec,
+    metre: tuple[int, int],
+    templates_path: Path,
+) -> list[Note]:
+```
+
+- The cadence occupies bars `[spec.bar - spec.bars + 1 .. spec.bar]`
+  (1-based; resolution bar last); offsets
+  `[(spec.bar - spec.bars) * bar_length, spec.bar * bar_length)`.
+  R016 is asserted on every emitted note before returning.
+- Voices: soprano = lowest voice index in `spec.octaves`, bass =
+  highest. v1 renders exactly two voices.
+- **Octaves are explicit (L025).** `spec.octaves[voice][i]` is the
+  octave of the i-th template note for that voice;
+  `midi = diatonic_pos_to_midi(octave * 7 + degree - 1, root, scale)`
+  with root/scale from `spec.local_key`. Nothing is inferred from
+  register or proximity.
+- `Note.degree` carries the local-key template degree.
+
+## Suspension insertion
+
+When `spec.suspension` is not None (`4-3` / `7-6` / `9-8`): the
+soprano note sounding over the LAST dominant (degree-5) bass note is
+split into two equal halves — preparation then resolution. The
+preparation pitch is the resolution + one diatonic step
+(`pos + 1` in the same explicit octave frame; degree 7 carries into
+the next octave arithmetically). In every shipped template the
+preceding soprano note already sits on that preparation pitch, so the
+split reads as a tied preparation. Half-durations must remain in
+`VALID_DURATIONS` (asserted).
+
+The suspension TYPE is planner metadata for the trace: the template's
+own voice-leading fixes the vertical interval, so all three types
+insert the same +1-step preparation. The type distinction becomes
+structural when the HarmonicGrid lands (post-v1,
+docs/Tier5_Guides/harmony_design.md).
+
+## Minor mode
+
+Natural minor throughout (L007); a degree-7 note resolving directly
+to degree 1 within the same voice is raised one semitone — the
+cadence is exactly the cadential context where the leading tone is
+permitted (L010). Degree 7 moving anywhere else stays natural. With
+the current type mapping no shipped line contains 7 -> 1; the rule is
+live for cadenza_trillata / comma when a type mapping reaches them.
+
+## Errors
+
+Malformed templates, octave-count mismatches, unknown cadence or
+suspension types, and R016 breaches are assertion failures (caller or
+data bugs), not musical faults: there is nothing to log-and-continue
+at this layer.
