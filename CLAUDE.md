@@ -2,8 +2,9 @@
 
 You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
-2. `workflow/chaz.md` — your architectural diagnosis persona
-3. `workflow/bob.md` — your musical ear
+2. `v1_plan.md` — the current build plan and operator rulings
+3. `workflow/chaz.md` — your architectural diagnosis persona
+4. `workflow/bob.md` — your musical ear
 
 ## Work Tracking
 
@@ -19,7 +20,8 @@ in `workflow/archive/`.
   `implemented` finding needs a `## Resolution` section.
 - `todo.cmd` at the repo root (→ `workflow/tools/todo.py`) prints the
   ready/blocked queue; `workflow/tools/validate.py` checks invariants
-  (wire it into a pre-commit hook — see workflow/README.md).
+  (wire it into a pre-commit hook — see workflow/README.md). Run
+  `validate.py` before every commit if the hook is not installed.
 - Larger or looser work items without a single repro live in
   `workflow/todo.md`. Prefer a finding when there is a concrete repro
   so the queue stays complete.
@@ -42,15 +44,22 @@ the top READY finding.
 
 ## Documentation
 
-Defer updates. Track what needs changing, execute only when explicitly told.
+Doc drift is a defect. When you change behaviour, update every document
+that states the old behaviour in the same commit as the change. When a
+doc and the code disagree and you cannot fix it in the current commit,
+file a finding rather than leaving the disagreement silent.
 
 ---
 
 ## Testing
 
-Do not run test suites (`pytest` or any test runner).
-The user runs test suites separately and will report any failures.
-NEVER invent your own test runner.
+Write tests for what you build (pytest; this project uses `check_`
+functions and `Check*` classes per pytest.ini). Run targeted tests for
+the code you touch as you work; run the full suite before any commit.
+Never invent your own test runner.
+
+Validators must be falsifiable: any new checker ships with fixtures it
+must reject. A validator that has never failed proves nothing.
 
 ## Pipeline and Evaluation
 
@@ -58,8 +67,8 @@ After completing all code changes, you MUST:
 
 1. **Run the pipeline yourself.** This is not a test suite — it is the
    composition pipeline and you must run it to evaluate your work.
-   The pipeline command will be defined when the system reaches that stage.
-   Until then, evaluation is done by reading generated output files directly.
+   Until a driver exists, evaluation is done by reading generated
+   output files directly.
 
 2. **Run the Bob → Chaz checkpoint.** Read the output files. Write
    Bob's assessment first (perceptual only), then Chaz's diagnosis
