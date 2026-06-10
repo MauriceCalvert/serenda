@@ -2,18 +2,32 @@
 
 You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
-2. `workflow/player.md` — your persona and evaluation rules
-3. `workflow/chaz.md` — your architectural diagnosis persona
-4. `workflow/bob.md` — your musical ear
+2. `workflow/chaz.md` — your architectural diagnosis persona
+3. `workflow/bob.md` — your musical ear
 
-## Task System
+## Work Tracking
 
-Check `workflow/task.md` for pending tasks. If it exists, execute it
-following the instructions in `workflow/player.md`. When complete
-(including the mandatory Chaz checkpoint), write your results to
-`workflow/result.md` and delete `workflow/task.md`.
+Work is tracked in-repo. The old two-Claude conductor/player protocol
+(`task.md`/`result.md` handoff) is retired; its documents are archived
+in `workflow/archive/`.
 
-If there is no `workflow/task.md`, ask the user what to do.
+- **Findings** — defects with a concrete repro — are markdown files
+  `workflow/findings/NNNN-slug.md` with front-matter (`id`, `slug`,
+  `severity` ∈ {high, medium, low}, `disposition` ∈ {open, implemented,
+  wontfix, duplicate, superseded}, `scope` (package/module), `rules`
+  (law ids from laws.md), `blocked_by`). Use the next free id. An
+  `implemented` finding needs a `## Resolution` section.
+- `todo.cmd` at the repo root (→ `workflow/tools/todo.py`) prints the
+  ready/blocked queue; `workflow/tools/validate.py` checks invariants
+  and runs from the pre-commit hook.
+- Larger or looser work items without a single repro live in
+  `workflow/todo.md`. Prefer a finding when there is a concrete repro
+  so the queue stays complete.
+- `workflow/completed.md` is the activity log; append a dated entry at
+  the top for each major piece of work.
+
+If there is no instruction from the user, run `todo.cmd` and propose
+the top READY finding.
 
 ---
 
@@ -47,19 +61,17 @@ After completing all code changes, you MUST:
    The pipeline command will be defined when the system reaches that stage.
    Until then, evaluation is done by reading generated output files directly.
 
-2. **Run the Bob → Chaz checkpoint** from the task brief. Read the output
-   files. Write Bob's assessment first (perceptual only), then Chaz's
-   diagnosis (architectural only). Answer every question in the task
-   brief's Checkpoint section.
+2. **Run the Bob → Chaz checkpoint.** Read the output files. Write
+   Bob's assessment first (perceptual only), then Chaz's diagnosis
+   (architectural only). Never mix the two vocabularies.
 
-3. **Write `result.md`** with: code changes, Bob's assessment, Chaz's
-   diagnosis.
+3. **Document what you did at the top of completed.md with date and timestamp**.
 
-4. **Delete `task.md`**.
+4. **If the work closes a finding**, flip its `disposition` to
+   `implemented` and append `## Resolution` in the same commit as the
+   fix.
 
-5. **Document what you did at the top of completed.md with date and timestamp**.
-
-6. **If the task completed successfully, commit**.
+5. **If the task completed successfully, commit**.
 
 ---
 
@@ -73,7 +85,7 @@ Obvious defaults are good. If there is any doubt, throw.
 Do not say `if ...: raise` — use asserts.
 When you throw, the message must make the fix obvious.
 Avoid nested `if` — use early returns.
-All constants must reside in `shared/constants.py`.
+All constants must reside in `common/constants.py`.
 Any function that "fixes" things is illegal; fix at source.
 The realisation layer must be deterministic: no random number generation.
 

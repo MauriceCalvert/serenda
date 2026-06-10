@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-10 WORKFLOW: Retire conductor/player; adopt findings tracking
+
+Renamed project brava -> bravi (separate commit, d31df0d) to avoid the
+clash with the Brava compiler. Archived the two-Claude session-handoff
+machinery (conductor.md, player.md, result.md, _readme.md) to
+workflow/archive/. Ported the Brava compiler's git-native findings
+system: workflow/findings/ (NNNN-slug.md with front-matter),
+workflow/tools/ (findings_lib.py, todo.py, validate.py), root todo.cmd,
+and a pre-commit hook running validate.py. Rule ids in finding
+front-matter resolve against the law ids in docs/Tier1_Normative/laws.md.
+Seeded findings #0001 (R014 relaxation order hard-coded as weights) and
+#0002 (cell validator never rejects; needs mutation tests). Rewrote
+CLAUDE.md bootstrap; bob.md/chaz.md retained as the evaluation
+checkpoint; updated memory.md and workflow/README.md.
+
 ## 2026-03-27 EP-SOLVER: Implement episode_solver.py
 
 Implemented the diatonic second-order beam-search solver for episode voice
