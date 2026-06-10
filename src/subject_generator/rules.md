@@ -148,7 +148,7 @@ Melodic quality (1/3 of total weight) has three equally-weighted sub-components:
   - **Fortspinnung:** all distinct permutations of the multiset.
   - **Kadenz:** durations sorted ascending (broadening toward end).
 - Same grid-alignment and valid-duration constraints as kopfmotiv.
-- Minimum note count constraints: `FORT_MIN_NOTES` (2), `KAD_MIN_NOTES` (2).
+- Minimum note count constraints: `FORT_MIN_NOTES` (3), `KAD_MIN_NOTES` (2).
 
 ### 4.3 CP-SAT Solver Constraints
 
@@ -397,7 +397,7 @@ Rules:
 | KM_MIN_NOTES | 3 | Minimum kopfmotiv note count |
 | KM_MAX_NOTES_OFFSET | 2 | km_max = length_bars + 2 |
 | KAD_MIN_NOTES | 2 | Minimum kadenz note count |
-| FORT_MIN_NOTES | 2 | Minimum fortspinnung note count |
+| FORT_MIN_NOTES | 3 | Minimum fortspinnung note count |
 | MIN_ZONE_BAR_FRACTION | 1/3 | Every zone >= 1/3 bar |
 | KOPFMOTIV_SPAN_FUGUE | 5 semitones | Span limit for fugue subjects |
 | KOPFMOTIV_SPAN_INV | 9 semitones | Span limit for invention subjects |

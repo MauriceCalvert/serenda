@@ -131,11 +131,20 @@ def generate(
 Orchestrates the full pipeline. Deterministic given `brief.seed`.
 
 1. Phase 0: `build_harmonic_skeleton` (existing, unchanged).
-2. Phase 1: `enumerate_rhythm_patterns` for each zone.
-3. Phase 2: `search_kopfmotiv` -- returns top-K candidates.
-4. Phase 3: for each Kopfmotiv candidate x each Fortspinnung+Kadenz
-   rhythm combination, call `solve_continuation`. Keep the best solution.
-   If all INFEASIBLE, apply relaxation (section 21).
+2. Phase 1: `enumerate_km_rhythm_patterns` — Kopfmotiv rhythm patterns
+   only, from curated templates keyed by `rhythmic_archetype`. Patterns
+   have variable note counts and variable total durations; Fortspinnung
+   and Kadenz rhythms are NOT enumerated here (their durations depend on
+   the winning Kopfmotiv's duration).
+3. Phase 2: `search_kopfmotiv` -- returns top-K candidates, each
+   carrying `stretto_offset = sum(durations)`.
+4. Phase 3: `search_continuations` — for each Kopfmotiv candidate,
+   compute `remainder = total_dur - km_dur`, enumerate valid
+   (fort_dur, kad_dur) splits of the remainder, enumerate
+   `enumerate_rhythm_patterns` per split, and solve the continuation
+   pitch model per (fort_rhythm, kad_rhythm) pair. Candidates are
+   yielded lazily in score-ranked order; zone boundaries are computed
+   per subject from the note counts via `compute_zone_boundaries`.
 5. Phase 4: `solve_countersubject` for CS1, with subject degrees fixed.
 6. Phase 5: `solve_countersubject` for CS2 (if voice_count >= 3), with
    subject + CS1 degrees fixed.
@@ -155,6 +164,34 @@ solution, naming the unsatisfied constraint.
 
 ## sg_rhythm_enum.py
 
+### `enumerate_km_rhythm_patterns`
+
+```python
+def enumerate_km_rhythm_patterns(
+    total_dur: Fraction,
+    length_bars: int,
+    bl: Fraction,
+    rhythmic_archetype: str = "running",
+    min_duration: Fraction = Fraction(1, 16),
+) -> list[list[Fraction]]:
+```
+
+Returns Kopfmotiv rhythm patterns from curated templates only.
+Templates are loaded from `data/rhetoric/km_rhythm_templates.yaml`,
+keyed by `rhythmic_archetype`. Enumeration is not used for the
+Kopfmotiv: it produces anonymous patterns that drown out distinctive
+ones in scoring.
+
+A template is accepted when:
+- its note count is in `[KM_MIN_NOTES, length_bars + KM_MAX_NOTES_OFFSET]`;
+- its total duration is in `[bl/3, (total_dur - bl/3) / 2]` (zone
+  duration constraints `dur(fort) >= dur(km) >= dur(kad)` with every
+  zone at least one third of a bar);
+- no duration is below `min_duration`.
+
+Accepted patterns have variable note counts and variable total
+durations. Asserts at least one template is accepted.
+
 ### `enumerate_rhythm_patterns`
 
 ```python
@@ -163,24 +200,26 @@ def enumerate_rhythm_patterns(
     metre: tuple[int, int],
     zone_onset: Fraction,
     zone: str,
-    notes_per_bar: tuple[int, int],
     bl: Fraction,
+    notes_per_bar: tuple[int, int] | None = None,
+    min_duration: Fraction = Fraction(1, 32),
+    max_orderings: int | None = None,
+    note_count_range: tuple[int, int] | None = None,
+    filter_duration_runs: bool = True,
 ) -> list[list[Fraction]]:
 ```
 
 Returns all valid duration sequences for a single zone via duration
-partitioning. The `zone` parameter selects zone-specific ordering rules.
+partitioning. Used for Fortspinnung and Kadenz (the Kopfmotiv uses
+curated templates, above). The `zone` parameter selects zone-specific
+ordering rules.
 
 **Algorithm:** Derive per-zone note counts from `notes_per_bar` and the
-ratio of `zone_duration` to `bl`. For each note count in the range
-`[zone_n_min, zone_n_max]`, enumerate all multisets of valid durations
-(from `VALID_DURATIONS`, capped at `SUBJECT_MAX_DURATION`) that sum
-exactly to `zone_duration`. Apply zone-specific orderings to each
-multiset. Deduplicate by pattern tuple.
-
-**Zone `"kopfmotiv"`:** For each multiset, emit up to two orderings:
-1. Long-opening: longest note first, remainder sorted ascending.
-2. Uniform: all equal durations (only when the multiset is uniform).
+ratio of `zone_duration` to `bl`, unless `note_count_range` overrides
+them directly. For each note count in the range, enumerate all
+multisets of valid durations (from `VALID_DURATIONS`, capped at
+`SUBJECT_MAX_DURATION`) that sum exactly to `zone_duration`. Apply
+zone-specific orderings to each multiset. Deduplicate by pattern tuple.
 
 **Zone `"kadenz"`:** For each multiset, emit one ordering: sorted
 ascending (durations increase toward the end — cadential broadening).
@@ -295,11 +334,15 @@ and objective. Solve with enumeration mode (enumerate up to K solutions).
 @dataclasses.dataclass(frozen=True)
 class KopfmotivCandidate:
     degrees: tuple[int, ...]
+    durations: tuple[Fraction, ...]
+    pitch_levels: tuple[int, ...]
+    stretto_offset: Fraction        # sum(durations); per-candidate, not brief-level
     score: float
     n_clean_stretto_offsets: int
     n_clean_inversion_keys: int
     n_transposable_levels: int
     fragmentation_score: int
+    melodic_score: float
 ```
 
 ---
@@ -528,8 +571,9 @@ Computes the full transform-utility score for a Kopfmotiv candidate.
 
 Calls:
 - `count_clean_stretto_offsets`: iterate all beat offsets from 1 beat
-  to kopfmotiv_length; for each, check parallel perfect intervals
-  between subject and itself, and subject and tonal answer.
+  to the candidate's total duration (sum of its pattern durations);
+  for each, check parallel perfect intervals between subject and
+  itself, and subject and tonal answer.
 - `count_clean_inversion_keys`: iterate CANONICAL_KEYS; for each, run
   subject_checker.detect_parallel_faults on the inversion.
 - `count_transposable_levels`: for each diatonic level (2nd through 5th),
@@ -834,115 +878,70 @@ count (must be >= FRAGMENT_YIELD_MIN = 10 for PR-055).
 
 ```python
 def generate(brief: ResolvedBrief) -> GeneratedSubjectPair:
-    rng = random.Random(brief.seed)
+    # Outer loop: SEED_COUNT derived seeds from brief.seed; the first
+    # seed whose pipeline yields a subject that passes all gates wins.
+    base_rng = random.Random(brief.seed)
+    for seed in derived_seeds(base_rng, SEED_COUNT):
+        rng = random.Random(seed)
+        length_bars = rng.randint(*brief.subject_length_bars)
+        total_dur = bar_length(brief.metre) * length_bars
 
-    # Phase 0
-    harmonic_slots = build_harmonic_skeleton(...)
-    length_bars = rng.randint(...)
+        # Phase 0
+        harmonic_slots = build_harmonic_skeleton(...)
 
-    # Phase 1
-    zone_rhythms = {
-        zone: enumerate_rhythm_patterns(..., zone=zone)
-        for zone in ("kopfmotiv", "fortspinnung", "kadenz")
-    }
-
-    # Phase 2
-    kopfmotiv_candidates = search_kopfmotiv(...)
-
-    # Phase 3: try all (kopfmotiv, rhythm) pairs
-    best = None
-    for km in kopfmotiv_candidates:
-        for fort_rhythm in zone_rhythms["fortspinnung"]:
-            for kad_rhythm in zone_rhythms["kadenz"]:
-                result = solve_continuation(...)
-                if result is not None and (best is None or result.score > best.score):
-                    best = result
-
-    if best is None:
-        # Relaxation (rare)
-        ...
-
-    subject_degrees = list(best.kopfmotiv.degrees) + best.continuation_degrees
-    subject_durations = ... # from the winning rhythm combination
-
-    # Build initial cell catalogue (subject only)
-    zone_boundaries = compute_zone_boundaries(...)
-    catalogue = build_cell_catalogue(
-        subject_degrees=tuple(subject_degrees),
-        subject_durations=tuple(subject_durations),
-        cs_degrees=None,
-        cs_durations=None,
-        answer_degrees=None,
-        answer_durations=None,
-        zone_boundaries=zone_boundaries,
-    )
-
-    # Phase 4: CS1 (transformation-guided)
-    cs1_degrees, cs1_durations = generate_countersubject(
-        subject_degrees=subject_degrees,
-        subject_durations=subject_durations,
-        brief=brief,
-        harmonic_slots=harmonic_slots,
-        catalogue=catalogue,
-        fixed_voices=[],
-        zone_boundaries=zone_boundaries,
-        rng=rng,
-    )
-
-    # Rebuild catalogue with CS1
-    catalogue = build_cell_catalogue(
-        subject_degrees=tuple(subject_degrees),
-        subject_durations=tuple(subject_durations),
-        cs_degrees=tuple(cs1_degrees),
-        cs_durations=tuple(cs1_durations),
-        answer_degrees=None,
-        answer_durations=None,
-        zone_boundaries=zone_boundaries,
-    )
-
-    # Validate pair quality
-    pair_score = score_pair_quality(
-        subject_degrees=subject_degrees,
-        subject_durations=subject_durations,
-        cs_degrees=cs1_degrees,
-        cs_durations=cs1_durations,
-        brief=brief,
-        harmonic_slots=harmonic_slots,
-        cell_catalogue=catalogue,
-    )
-    assert pair_score.hard_violations == 0
-
-    # Phase 5: CS2 (if needed)
-    if brief.voice_count >= 3:
-        cs2_degrees, cs2_durations = generate_countersubject(
-            subject_degrees=subject_degrees,
-            subject_durations=subject_durations,
-            brief=brief,
-            harmonic_slots=harmonic_slots,
-            catalogue=catalogue,
-            fixed_voices=[FixedVoice(cs1_degrees, cs1_durations, ...)],
-            zone_boundaries=zone_boundaries,
-            rng=rng,
+        # Phase 1: Kopfmotiv rhythms only (curated templates)
+        km_patterns = enumerate_km_rhythm_patterns(
+            total_dur=total_dur, length_bars=length_bars, bl=bl,
+            rhythmic_archetype=brief.rhythmic_archetype,
         )
 
-    # Answer + codetta
-    answer_type, mutations = detect_answer_type(...)
-    answer = generate_answer(...)
-    codetta = generate_codetta(...) if needed else None
+        # Phase 2
+        kopfmotiv_candidates = search_kopfmotiv(..., rhythm_patterns=km_patterns)
 
-    # Final catalogue rebuild with all voices
-    catalogue = build_cell_catalogue(
-        subject_degrees=tuple(subject_degrees),
-        subject_durations=tuple(subject_durations),
-        cs_degrees=tuple(cs1_degrees),
-        cs_durations=tuple(cs1_durations),
-        answer_degrees=tuple(answer.degrees),
-        answer_durations=tuple(answer.durations),
-        zone_boundaries=zone_boundaries,
-    )
+        # Phase 3+: lazy continuation search; fort/kad rhythms are
+        # enumerated per kopfmotiv candidate from its remainder
+        for cand in search_continuations(kopfmotiv_candidates, ..., total_dur):
+            # zones are per-subject, from note counts
+            zones = compute_zone_boundaries(
+                km_notes=len(cand.km_degrees),
+                fort_notes=len(cand.fort_degrees),
+                kad_notes=len(cand.kad_degrees),
+            )
+            subject_degrees = list(cand.km_degrees) + cand.fort_degrees + cand.kad_degrees
+            subject_durations = list(cand.km_durations) + cand.fort_rhythm + cand.kad_rhythm
+            # reject cross-zone duration runs, then proceed to answer,
+            # CS1, cell catalogue, and the pair quality gate; the first
+            # candidate to pass every gate is returned
+            # Phase 4a: answer (octave when brief.answer_interval == 8,
+            # else tonal/real detected from the degree sequence)
+            answer_degrees, answer_durations = generate_answer(...)
 
-    return GeneratedSubjectPair(..., cell_catalogue=catalogue)
+            # Phase 4b: CS1 against the subject, with the candidate's
+            # own stretto offset
+            cs1 = generate_countersubject(
+                ..., zones=zones, stretto_offset=cand.km_stretto_offset,
+            )
+            if cs1 is None:
+                continue  # next continuation candidate
+
+            # Cell catalogue (subject + CS1), then the pair quality gate
+            catalogue = build_cell_catalogue(..., zone_boundaries=zone_bounds)
+            pair_score = score_pair_quality(..., cell_catalogue=catalogue)
+            if not pair_gate_passes(pair_score):
+                continue
+
+            # Cell tables + assembly
+            return GeneratedSubjectPair(
+                ..., zones=zones,
+                stretto_offset=cand.km_stretto_offset,
+                cell_catalogue=catalogue,
+            )
+
+    assert False, "No subjects survived across SEED_COUNT seeds"
 ```
+
+CS2 (voice_count >= 3) follows CS1 with subject + CS1 as fixed voices;
+the codetta is generated after the pair gate when the brief requires it.
 
 ### `generate_countersubject`
 

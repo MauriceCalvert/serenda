@@ -135,11 +135,11 @@ ResolvedBrief   ::= genre: STRING
                     opening_degree: DEGREE
                     harmonic_rhythm: "bar" | "half_bar" | "beat"
                     scope: "short" | "medium" | "extended"
-                    kopfmotiv_length: FRACTION
-                    stretto_offset: FRACTION
                     opening_octave: INT
                     codetta: "none" | "optional" | "required"
                     subject_modulates: BOOL
+                    answer_interval: 5 | 8
+                    exordium: STRING
                     instrument_profile: InstrumentProfile
                     seed: INT
                     sequenceability_weight: FLOAT
@@ -209,10 +209,11 @@ genre           ::= name: STRING
                     codetta: "none" | "optional" | "required"
                     subject_modulates: BOOL
                     opening_octave: INT
-                    key_journey_major: [ROMAN+]
-                    key_journey_minor: [ROMAN+]
+                    answer_interval: 5 | 8
+                    exordium: STRING
+                    development_journey_major: [ROMAN+]
+                    development_journey_minor: [ROMAN+]
                     archetype_bias: [STRING+]
-                    kopfmotiv_length: FRACTION_STRING
                     instrument_profile:
                       name: STRING
                       max_leap: INT

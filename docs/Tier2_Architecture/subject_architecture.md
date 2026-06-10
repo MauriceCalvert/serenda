@@ -92,7 +92,6 @@ stretto:             expected            from invention.genre.yaml
 opening_degree:      1                   from invention.genre.yaml
 harmonic_rhythm:     bar                 from invention.genre.yaml
 scope:               medium              from invention.genre.yaml
-kopfmotiv_length:    1/2                 from invention.genre.yaml
 instrument_profiles: [harpsichord,       from invention.genre.yaml
                        harpsichord]
 seed:                42                  system default
@@ -220,8 +219,16 @@ examples.
 | `permitted_destinations` | object | Keys `major` and `minor`; each a list of Roman numerals available for the journey |
 | `destination_weights` | object | Keys `major` and `minor`; each a map of Roman numeral → relative weight |
 | `archetype_bias` | [string, ...] | Ordered; first entry most preferred |
-| `kopfmotiv_length` | string | Whole-note fraction, e.g. `"1/2"`; see definitions.md §1 |
 | `instrument_profiles` | [string, ...] | One instrument name per voice; length = `voice_count`; names reference `instruments.yaml` |
+
+Zone sizes are not genre fields. Per-zone note counts are derived from
+the subject length: the Kopfmotiv has between `KM_MIN_NOTES` (3) and
+`length_bars + KM_MAX_NOTES_OFFSET` (length_bars + 2) notes, the
+Fortspinnung at least `FORT_MIN_NOTES` (3), the Kadenz at least
+`KAD_MIN_NOTES` (2). Zone durations are not prescribed either — they
+emerge from the rhythm patterns chosen for each zone, subject to
+`dur(fort) >= dur(km) >= dur(kad)` with every zone at least one third
+of a bar.
 
 The `scope` field controls how many interior stops the journey generator
 targets (excluding the mandatory start and end on I):
@@ -302,7 +309,7 @@ generated.
         → All genre-level fields available: metre, voice_count,
           subject_length_bars, inversion_distances, stretto, opening_degree,
           harmonic_rhythm, scope, permitted_destinations, destination_weights,
-          archetype_bias, kopfmotiv_length, instrument_profiles, default_affect.
+          archetype_bias, instrument_profiles, default_affect.
 
 2.  Affect resolved  (brief value if present, else default_affect).
         → mode, key_character, interval_vocabulary, contour, rhythm_density
@@ -324,7 +331,9 @@ generated.
           journey reversed  →  answer_key_path
           CS1 harmonic skeleton derived from answer_key_path (§11)
 
-7.  kopfmotiv_length  →  stretto_offset  (same value).
+7.  km.durations  →  stretto_offset  (per candidate, computed in Phase 2).
+        Each Kopfmotiv candidate carries stretto_offset = sum of its own
+        durations; there is no brief-level stretto_offset (§15).
 
 8.  metre  →  strong beat positions.
         (Metre is known from step 1. Strong beat positions are computed here
@@ -559,9 +568,13 @@ degree is selected, not a validation applied to the finished subject.
 **Length and offset are the same parameter.** If the Kopfmotiv is 2 beats
 long, the stretto offset is 2 beats — the second voice enters as the first
 voice leaves the head and enters the Fortspinnung. Checking consonance at any
-other offset is checking the wrong stretto. The genre file stores one value,
-`kopfmotiv_length`; `stretto_offset` is derived from it. Storing both
-separately would specify one thing twice and guarantee eventual contradiction.
+other offset is checking the wrong stretto. There is no genre-level length
+field: each Kopfmotiv candidate carries its own
+`stretto_offset = sum(km.durations)`, computed when the candidate is scored
+(Phase 2). Downstream consumers derive the offset from the zone boundary:
+`sum(pair.subject_durations[:pair.zones.kopfmotiv_end])`. Storing length and
+offset separately would specify one thing twice and guarantee eventual
+contradiction.
 
 **Span constraint by genre.** The Kopfmotiv's melodic span (highest minus
 lowest pitch, in semitones) is constrained by genre type:
@@ -761,8 +774,8 @@ melodic surface.
 distinct interval and rhythm character. Two genuinely different cells give
 the episode writer two independent tools.
 
-Primary cell (cell A): the Kopfmotiv itself. Its span is determined by
-`kopfmotiv_length`.
+Primary cell (cell A): the Kopfmotiv itself. Its span is the zone
+boundary `zones.kopfmotiv_end` (the Kopfmotiv note count).
 
 Secondary cell (cell B): extracted from the Fortspinnung — the last
 rhythmic boundary before the Kadenz start (a note beginning on a metrical
@@ -917,7 +930,6 @@ destination_weights:
   major:               {V: 0.40, vi: 0.25, ii: 0.20, IV: 0.15}
   minor:               {III: 0.30, VII: 0.20, v: 0.30, iv: 0.20}
 archetype_bias:        [scalar, sequence, triadic, compound]
-kopfmotiv_length:      "1/2"
 instrument_profiles:   [harpsichord, harpsichord]
 ```
 
@@ -942,7 +954,6 @@ destination_weights:
   major:               {V: 0.40, vi: 0.25, ii: 0.20, IV: 0.15}
   minor:               {III: 0.30, VII: 0.20, v: 0.30, iv: 0.20}
 archetype_bias:        [triadic, chromatic, compound]
-kopfmotiv_length:      "1/2"
 instrument_profiles:   [harpsichord, harpsichord, harpsichord]
 ```
 

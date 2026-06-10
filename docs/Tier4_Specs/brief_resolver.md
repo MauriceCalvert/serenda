@@ -55,9 +55,9 @@ Raise `ValueError` naming the offending field on the first failure.
 After overlay, the following fields are available:
 `metre`, `voice_count`, `subject_length_bars`, `inversion_distances`,
 `stretto`, `opening_degree`, `harmonic_rhythm`, `scope`,
-`key_journey_major`, `key_journey_minor`, `archetype_bias`,
-`kopfmotiv_length`, `opening_octave`, `codetta`, `subject_modulates`,
-`instrument_profile`, `default_affect`.
+`development_journey_major`, `development_journey_minor`, `archetype_bias`,
+`opening_octave`, `codetta`, `subject_modulates`, `answer_interval`,
+`exordium`, `instrument_profile`, `default_affect`.
 
 `instrument_profile` is parsed into an `InstrumentProfile` frozen dataclass.
 If `requires_rest` is True and `breath_unit` is absent from the YAML,
@@ -119,12 +119,14 @@ when `subject_modulates` is True, the generator's Kadenz closing degree
 constraint and the CS harmonic skeleton derivation change. These are
 enforced in `subject_generator`, not here.
 
-**Step 7 — Derive stretto_offset from kopfmotiv_length.**
+**Step 7 — Stretto offset is not resolved here.**
 
-Parse `kopfmotiv_length` as a `Fraction` (the YAML value is a
-whole-note fraction string, e.g. `"1/2"`). Set
-`stretto_offset = kopfmotiv_length`. These are the same parameter
-(subject_architecture.md §15).
+Not stored in `ResolvedBrief`. The stretto offset is per Kopfmotiv
+candidate: `stretto_offset = sum(km.durations)`, computed by the
+subject generator when the candidate is scored. Downstream consumers
+derive it from the zone boundary
+(`sum(pair.subject_durations[:pair.zones.kopfmotiv_end])`;
+subject_architecture.md §15).
 
 **Step 8 — Derive strong beat positions from metre.**
 
@@ -189,9 +191,6 @@ With brief `{"genre": "invention", "subject_modulates": true}`, assert
 
 ### `test_resolve_no_modulation_answer_path_none`
 Default invention brief: assert `resolved.answer_key_path is None`.
-
-### `test_resolve_stretto_offset_equals_kopfmotiv_length`
-Assert `resolved.stretto_offset == resolved.kopfmotiv_length`.
 
 ### `test_resolve_unknown_genre`
 `resolve(genres_dir, affects_dir, {"genre": "nonexistent"})` raises

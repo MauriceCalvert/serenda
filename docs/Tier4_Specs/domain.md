@@ -360,33 +360,39 @@ to the hand-authored `SubjectPair` format for storage.
 ```python
 @dataclass(frozen=True)
 class ResolvedBrief:
-    genre:                str
-    affect:               str
-    mode:                 str              # "major" | "minor"
-    home_key:             str
-    subject_key_path:     list[str]        # concrete key strings
-    answer_key_path:      list[str] | None # None unless subject_modulates
-    archetype:            str
-    metre:                tuple[int, int]
-    voice_count:          int
-    subject_length_bars:  tuple[int, int]  # [min, max]
-    inversion_distances:  list[int]
-    stretto:              str              # "none" | "optional" | "expected" | "required"
-    opening_degree:       int              # 1 or 5
-    harmonic_rhythm:      str              # "bar" | "half_bar" | "beat"
-    scope:                str              # "short" | "medium" | "extended"
-    kopfmotiv_length:     Fraction         # e.g. Fraction(1, 2)
-    stretto_offset:       Fraction         # == kopfmotiv_length
-    opening_octave:       int
-    codetta:              str              # "none" | "optional" | "required"
-    subject_modulates:    bool
-    instrument_profile:   InstrumentProfile
-    seed:                 int
-    sequenceability_weight: float          # from affect; in [0.0, 1.0]
-    rhythmic_archetype:   str              # from affect
-    rhythm_density:       str              # from affect: "dense" | "moderate" | "sparse"
-    interval_vocabulary:  IntervalVocabulary
+    genre:                  str
+    affect:                 str
+    mode:                   str              # "major" | "minor"
+    home_key:               str
+    subject_key_path:       list[str]        # concrete key strings
+    answer_key_path:        list[str] | None # None unless subject_modulates
+    archetype:              str
+    metre:                  tuple[int, int]
+    voice_count:            int
+    subject_length_bars:    tuple[int, int]  # (min, max)
+    inversion_distances:    list[int]
+    stretto:                str              # "none" | "optional" | "expected" | "required"
+    opening_degree:         int              # 1 or 5
+    harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
+    scope:                  str              # "short" | "medium" | "extended"
+    opening_octave:         int
+    codetta:                str              # "none" | "optional" | "required"
+    subject_modulates:      bool
+    answer_interval:        int              # 5 (5th) or 8 (octave)
+    exordium:               str              # recipe name, e.g. "standard_exposition"
+    instrument_profile:     InstrumentProfile
+    seed:                   int
+    sequenceability_weight: float            # from affect; in [0.0, 1.0]
+    rhythmic_archetype:     str              # from affect
+    notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
+    contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
+    interval_vocabulary:    IntervalVocabulary
 ```
+
+There is no brief-level `kopfmotiv_length` or `stretto_offset`: zone
+note counts are derived from the subject length, and the stretto offset
+is per Kopfmotiv candidate (`KopfmotivCandidate.stretto_offset =
+sum(km.durations)`; subject_architecture.md §15).
 
 ### InstrumentProfile
 
@@ -404,10 +410,11 @@ class InstrumentProfile:
 ```python
 @dataclass(frozen=True)
 class IntervalVocabulary:
-    step_bias:           float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:  int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
-    ascending_bias:      float  # fraction of moves that ascend; [0, 1]
-    chromaticism:        str    # "none" | "chromatic_passing" | "augmented_sixth"
+    step_bias:                         float  # fraction of moves that are stepwise; [0, 1]
+    max_leap_semitones:                int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
+    ascending_bias:                    float  # fraction of moves that ascend; [0, 1]
+    chromaticism:                      str    # "none" | "chromatic_passing" | "augmented_sixth"
+    min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
 ```
 
 ### CellStretchMap

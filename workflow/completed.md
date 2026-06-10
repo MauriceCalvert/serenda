@@ -1,5 +1,42 @@
 # Completed
 
+## 2026-06-10 SUBJECT-PLAN-TAIL: documentation tail executed; plan archived
+
+subject_plan.md's code was implemented earlier but its documentation
+tail never ran (v1 build step 0). Executed it against the AS-BUILT
+code, which differs from the plan in two places: km rhythms come from
+curated templates (km_rhythm_templates.yaml keyed by
+rhythmic_archetype), not enumeration; FORT_MIN_NOTES is 3, not 2.
+- grammar.md: kopfmotiv_length/stretto_offset removed from
+  ResolvedBrief; genre block aligned to as-built
+  (development_journey_*, answer_interval, exordium).
+- subject_architecture.md: genre table + examples + §9 chain + §15
+  rewritten for per-candidate stretto_offset = sum(km.durations) and
+  derived zone note counts.
+- brief_resolver.md: field list, step 7, stale test removed.
+- domain.md: ResolvedBrief block replaced with as-built (also gains
+  answer_interval/exordium/notes_per_bar/contour, drops
+  rhythm_density); IntervalVocabulary gains
+  min_characteristic_leap_semitones.
+- subject_generator.md: Phase 1/3 descriptions, new
+  enumerate_km_rhythm_patterns section, enumerate_rhythm_patterns
+  signature, KopfmotivCandidate fields, pipeline pseudocode rewritten
+  to the as-built lazy continuation flow.
+- subject_checker.md: verified accurate as-is (local derivation
+  matches code); untouched.
+- src/subject_generator/rules.md: FORT_MIN_NOTES 2 -> 3 (drift).
+- Deleted src/subject_generator/grammar_patch.txt (already applied to
+  grammar.md verbatim).
+- subject_plan.md -> workflow/archive/.
+
+NOTE: full pytest suite is RED at baseline (70 failed, 12 errors,
+pre-existing; tests untouched since the source reorg). This commit is
+docs-only and cannot affect it. Filed as finding #0006; reconciliation
+pass scheduled before v1 order-of-work item 2 so the commit gate is
+meaningful again. Also spotted brief_resolver.py:234 reading
+merged.get("../exordium", ...) — impossible key, brief exordium
+overrides silently ignored — filed as finding #0007.
+
 ## 2026-06-10 V1-PLAN: Seven operator rulings ratified; v1_plan.md created
 
 Stepped through the end-to-end decisions for the first complete piece
