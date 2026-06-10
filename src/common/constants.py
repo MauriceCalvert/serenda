@@ -59,3 +59,27 @@ CADENCE_TEMPLATE_FOR_TYPE: dict[str, str] = {
 
 CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC"})
 CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
+
+# ---------------------------------------------------------------------------
+# Evaluation scorer (v1_plan ruling 7 — dashboard, not gate)
+# ---------------------------------------------------------------------------
+
+# Krumhansl-Kessler key profiles (probe-tone ratings), index = pitch
+# class relative to the tonic.
+KRUMHANSL_MAJOR: tuple[float, ...] = (
+    6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88,
+)
+KRUMHANSL_MINOR: tuple[float, ...] = (
+    6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
+)
+
+# Harmonic-interval quality by semitone class: imperfect consonances
+# carry the texture (1.0), perfect consonances are stable but empty
+# (0.7), everything else is dissonant (0.0). Strong beats weigh double.
+HARMONIC_QUALITY_BY_CLASS: dict[int, float] = {
+    0: 0.7, 3: 1.0, 4: 1.0, 7: 0.7, 8: 1.0, 9: 1.0,
+}
+HARMONIC_STRONG_BEAT_WEIGHT: float = 2.0
+
+# Huron-style smoothness: a melodic move of <= 2 semitones is a step.
+SMOOTHNESS_STEP_SEMITONES: int = 2

@@ -38,6 +38,9 @@ def main() -> int:
 
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
     total_faults: int = 0
+    dashboard: list[str] = [
+        "seed  bars  notes  faults  smooth  mean_iv  harm_q  key_corr",
+    ]
     for seed in seeds:
         piece_brief: dict = dict(brief_dict)
         piece_brief["seed"] = seed
@@ -47,12 +50,23 @@ def main() -> int:
             tempo_bpm=args.tempo,
             total_bars=args.bars,
         )
+        s = result.scores
+        dashboard.append(
+            f"{seed:<5} {result.plan.total_bars:<5} {len(result.notes):<6} "
+            f"{len(result.faults):<7} {s.smoothness:<7.3f} "
+            f"{s.mean_interval_st:<8.2f} {s.harmonic_quality:<7.3f} "
+            f"{s.key_correlation:<8.3f}"
+        )
         _logger.info(
             "seed %d: %d bars, %d notes, %d hard fault(s) -> %s",
             seed, result.plan.total_bars, len(result.notes),
             len(result.faults), result.note_path,
         )
         total_faults += len(result.faults)
+    summary: str = "\n".join(dashboard) + "\n"
+    print(summary)
+    if args.out is not None:
+        (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
     return total_faults
 
 

@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-10 V1-BATCH: scorer, 5-seed batch, Bob->Chaz — AWAITING OPERATOR EARS (v1 item 6)
+
+src/scorer/evaluation_scorer.py (ruling 7 dashboard: hard-fault count,
+Huron smoothness + mean interval, harmonic quality weighted by metric
+position, Krumhansl key correlation; spec
+docs/Tier4_Specs/evaluation_scorer.md) wired into the driver's trace
+(Scores: block) and compose_cli's batch_summary.txt. Cadence octave
+coupling added (bass first, soprano anchored above it, register floor
+opened when the target sits below — the fully uncoupled version left
+every mid-piece cadence 31-33 semitones wide; the residual
+suspension-tail cluster is #0008 class 5).
+
+Batch composed: seeds 42/7/13/99/2026 -> output/v1/*.note/.mid/.trace
++ batch_summary.txt. All 34 bars, deterministic; 6-12 hard faults per
+piece (44 total, taxonomy in #0008; the span gate fired once — seed
+99 retried deterministically to its second derived seed).
+Bob -> Chaz checkpoint: workflow/bob_chaz_v1_batch.md (Bob:
+seed 7 best tune; texture decoupling, strong-beat passing dissonance,
+seam cliffs/octave-doubling as ear priorities. Chaz: each observation
+mapped to module/function with fix paths).
+
+v1 acceptance status: criterion 1 (deterministic) MET; criterion 2
+(zero hard faults) NOT met — 44 residual, all taxonomised, default
+in todo.md is to listen with the dashboard visible; criterion 3
+(D003 trace) MET — plan, key journey, per-section dispatch, per-entry
+decisions, fault list, scores all in the .trace; criterion 4
+(Bob -> Chaz for the batch) MET. Criterion 5 is the operator gate:
+listen to output/v1/invention_C_{42,7,13,99,2026}.mid.
+
 ## 2026-06-10 DRIVER: end-to-end assembly, first complete pieces (v1 item 5)
 
 src/driver.py compose(brief_dict) -> .note/.mid/.trace: resolve brief

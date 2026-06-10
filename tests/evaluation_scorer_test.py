@@ -1,0 +1,73 @@
+"""Tests for the evaluation scorer (ruling 7 dashboard)."""
+
+from fractions import Fraction
+
+from common.domain import Note
+from scorer.evaluation_scorer import PieceScores, score_piece
+
+
+Q: Fraction = Fraction(1, 4)
+
+
+def _n(pitch: int, onset: Fraction, voice: int, duration: Fraction = Q) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=1)
+
+
+def _scale_piece() -> list[Note]:
+    """Stepwise C-major thirds: smooth, consonant, firmly in C."""
+    upper = [_n(64 + s, Q * i, 0) for i, s in enumerate((0, 1, 3, 5))]   # E F G A
+    lower = [_n(60 + s, Q * i, 1) for i, s in enumerate((0, 2, 4, 5))]   # C D E F
+    return upper + lower
+
+
+def check_scores_in_range() -> None:
+    s: PieceScores = score_piece(
+        notes=_scale_piece(), metre=(4, 4), home_key="C", hard_fault_count=0,
+    )
+    assert 0.0 <= s.smoothness <= 1.0
+    assert s.mean_interval_st >= 0.0
+    assert 0.0 <= s.harmonic_quality <= 1.0
+    assert -1.0 <= s.key_correlation <= 1.0
+    assert s.hard_fault_count == 0
+
+
+def check_stepwise_piece_is_smooth() -> None:
+    s = score_piece(
+        notes=_scale_piece(), metre=(4, 4), home_key="C", hard_fault_count=0,
+    )
+    assert s.smoothness == 1.0
+    assert s.mean_interval_st <= 2.0
+
+
+def check_leapy_piece_is_not_smooth() -> None:
+    upper = [_n(p, Q * i, 0) for i, p in enumerate((60, 72, 60, 72))]
+    s = score_piece(notes=upper, metre=(4, 4), home_key="C", hard_fault_count=0)
+    assert s.smoothness == 0.0
+    assert s.mean_interval_st == 12.0
+
+
+def check_consonant_thirds_score_high() -> None:
+    s = score_piece(
+        notes=_scale_piece(), metre=(4, 4), home_key="C", hard_fault_count=0,
+    )
+    assert s.harmonic_quality >= 0.9
+
+
+def check_dissonant_seconds_score_low() -> None:
+    upper = [_n(62, Fraction(0), 0), _n(64, Q, 0)]
+    lower = [_n(61, Fraction(0), 1), _n(63, Q, 1)]
+    s = score_piece(
+        notes=upper + lower, metre=(4, 4), home_key="C", hard_fault_count=0,
+    )
+    assert s.harmonic_quality == 0.0
+
+
+def check_key_correlation_prefers_home_key() -> None:
+    s_c = score_piece(
+        notes=_scale_piece(), metre=(4, 4), home_key="C", hard_fault_count=0,
+    )
+    s_fsharp = score_piece(
+        notes=_scale_piece(), metre=(4, 4), home_key="F#", hard_fault_count=0,
+    )
+    assert s_c.key_correlation > s_fsharp.key_correlation
+    assert s_c.key_correlation > 0.5

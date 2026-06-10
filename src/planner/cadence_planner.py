@@ -73,9 +73,15 @@ def _octaves_for(
     soprano_voice: int = voices[0]
     bass_voice: int = voices[-1]
     octaves: dict[int, list[int]] = {}
+    bass_first: int | None = None
+    # Bass first at its own register centre; the soprano then anchors a
+    # tenth-plus above the bass's actual opening pitch. Uncoupled
+    # per-voice centring left the cadence stamps 31-33 semitones wide
+    # at every mid-piece cadence (the soprano register rides the rising
+    # arc; the soprano, not the bass, is the outlier to pull in).
     for voice, line in (
-        (soprano_voice, template.soprano),
         (bass_voice, template.bass),
+        (soprano_voice, template.soprano),
     ):
         register: tuple[int, int] = arc_planner.register_target(
             arc=arc, voice=voice, bar=start_bar, scoring=scoring,
@@ -90,9 +96,23 @@ def _octaves_for(
             voice=voice,
             bar=start_bar,
         )
+        target: int | None = (
+            bass_first + 16 if bass_first is not None else None
+        )
+        if target is not None and target < register[0]:
+            # A register narrower than an octave admits exactly one
+            # octave per degree, making the target a no-op; open the
+            # floor down to the target so the coupled placement is
+            # actually reachable (register = soft hint, L003).
+            register = (max(inst.sounding_low, target - 7), register[1])
         octaves[voice] = entry_planner.assign_octaves(
             degrees=list(line.degrees), key=local_key, register=register,
+            first_target=target,
         )
+        if voice == bass_voice:
+            bass_first = entry_planner._degree_octave_midi(
+                degree=line.degrees[0], octave=octaves[voice][0], key=local_key,
+            )
     return octaves
 
 

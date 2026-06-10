@@ -40,6 +40,17 @@ map):
    construction); similar downward motion across the seam completes
    the parallel.
 
+5. **HC cadence-bar spacing cluster (batch-wide):** spacing 31-33 at
+   bars 16.3-16.4 and 21.3-21.4 in four of five batch pieces. The
+   cadence register/octave coupling (bass first, soprano anchored a
+   tenth-plus above, floor widened when the target sits below the
+   register) lands the DOWNBEAT coupled, but the suspension-split
+   soprano tail at beats 3-4 still rides an octave above the planned
+   line while the bass descends to the dominant. Suspect the
+   interaction between assign_octaves' nearest-previous walk and the
+   suspension insertion's pos+1 preparation; diagnose with the bar-16
+   octave lists in the seed-13 trace.
+
 ## Why open, not fixed in v1
 
 Each class needs surgery inside as-built machinery (episode solver

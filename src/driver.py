@@ -40,6 +40,7 @@ from exordium.exordium_writer import (
     _write_note,
 )
 from planner import formal_planner
+from scorer.evaluation_scorer import PieceScores, score_piece
 from subject_generator.generate import generate
 from subject_generator.harmony import parse_key
 from subject_generator.metre import bar_length
@@ -62,6 +63,7 @@ class ComposeResult:
     plan:       FormalPlan
     notes:      list[Note]
     faults:     list[PieceFault]
+    scores:     PieceScores
     note_path:  Path | None
     mid_path:   Path | None
     trace_path: Path | None
@@ -479,6 +481,15 @@ def compose(
         faults=faults, bl=bl, metre=brief.metre,
     ))
 
+    # --- Evaluation scorer (ruling 7: dashboard, not gate).
+    scores: PieceScores = score_piece(
+        notes=all_notes,
+        metre=brief.metre,
+        home_key=brief.home_key,
+        hard_fault_count=len(faults),
+    )
+    tracer.trace_scores(scores=scores.as_dict())
+
     # --- Write outputs.
     note_path: Path | None = None
     mid_path: Path | None = None
@@ -512,6 +523,7 @@ def compose(
         plan=plan,
         notes=all_notes,
         faults=faults,
+        scores=scores,
         note_path=note_path,
         mid_path=mid_path,
         trace_path=trace_path,

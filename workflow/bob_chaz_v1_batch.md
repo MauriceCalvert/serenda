@@ -1,0 +1,147 @@
+# Bob -> Chaz checkpoint — v1 calibration batch (2026-06-10)
+
+Batch: `briefs/v1_freude_c.yaml`, seeds 42 / 7 / 13 / 99 / 2026.
+Artifacts: `output/v1/invention_C_<seed>.{note,mid,trace}` +
+`batch_summary.txt`. All five: 34 bars, 4/4, C major, two voices,
+deterministic (same brief+seed reproduces byte-identical files).
+
+Dashboard (ruling 7 — informational, nothing gates on it):
+
+```
+seed  bars  notes  faults  smooth  mean_iv  harm_q  key_corr
+42    34    303    12      0.395   4.78     0.696   0.741
+7     34    330    6       0.481   4.15     0.663   0.894
+13    34    318    8       0.466   4.42     0.610   0.839
+99    34    333    10      0.333   4.99     0.683   0.882
+2026  34    268    8       0.345   4.19     0.734   0.879
+```
+
+---
+
+## Phase 1 — Bob (perceptual only)
+
+I read the five `.note` files. Confidence is stratified: interval and
+rhythm observations are high confidence (they are in the file);
+anything about felt tension or character is inference and flagged as
+such.
+
+**The batch as a whole.** Every piece opens the same honest way: the
+subject alone, the answer below it with the counter-line above, then
+the texture starts travelling — episodes that sequence the head
+figure downward, punctuated by half-close formulas, a tonic return,
+and a proper two-bar close. The shape reads as an invention. What
+varies between seeds is the subject's temperament, and it varies
+agreeably much.
+
+**Seed 7** has the best tune of the five (high confidence on the
+interval data, and I'd wager on the sound too): a held C that breaks
+downward by step — F, E, D, C — with a little escape-note kick back
+up to B, then a second bar that climbs through D and F before
+settling. It sings. Smoothest of the batch, narrowest mean interval.
+Its blemishes: in the bar-17 and bar-22 regions the two hands drift
+nearly three octaves apart (the texture momentarily reads as two
+unrelated solos — interpretation, but the gap is in the file), one
+hard clash on a strong beat at bar 25, and at bar 27 the top line
+falls off a cliff into the final statement — a three-octave plunge
+between phrases that no listener will hear as voice-leading.
+
+**Seed 13** opens declamatory: C6 at the very top, sweeping down
+nearly two octaves across the two bars — a preacher of a subject.
+The counter-line crowds it less than the others. Its second bar of
+the exposition pushes the upper voice to a squeak (G6 region) over a
+low answer — four octaves of daylight at bar 4, beat 4 (high
+confidence; it is the widest single moment in the batch).
+
+**Seed 42** is the fanfare: steps, then a leap chain C-G-D6 in bar 2.
+Widest texture overall and the weakest sense of staying in C
+(key correlation 0.74 vs 0.88-0.89 for the others — it wanders, or
+rather its registers do). In the bar-15 episode the two voices lock
+into bare octave doubling for three beats — organum where counterpoint
+should be (high confidence: the pitches are identical an octave
+apart, moving together).
+
+**Seed 99** chatters: fourteen subject notes, the restless one of the
+litter (smoothness 0.33, mean leap 5 semitones). Its development has
+the most strong-beat collisions (four), including naked fourths that
+sit unresolved on the beat (high confidence). If any piece of the
+five sounds anxious rather than joyful, it is this one
+(interpretation).
+
+**Seed 2026** is the miniature: 268 notes, compact arch-shaped
+subject, the best vertical sonority of the batch (harm_q 0.73). Two
+strong-beat clashes in its development; otherwise the quietly
+competent sibling.
+
+**What the whole batch needs, by ear priority:**
+1. The hands drift too far apart in developments and around the
+   mid-piece half-closes — the texture stops being a duet.
+2. Strong beats in episodes occasionally carry unprepared seconds,
+   fourths, sevenths — passing logic landing on the beat.
+3. Two seam phenomena: register cliffs between sections (seed 7 bar
+   27) and octave-doubled episode stretches (seed 42 bar 15).
+4. The closes themselves are clean but arrive abruptly from whatever
+   register the previous section occupied.
+
+## Phase 2 — Chaz (architectural only)
+
+Bob's observations map to code as follows. The `.trace` files carry
+the full plan and per-section dispatch (D003); fault coordinates
+below are from the `Faults:` blocks.
+
+1. **Hands drift apart / mid-piece gaps.** Cause: register targets
+   are computed per voice with weak coupling. Locations:
+   `episode_planner._compute_register` (per-voice centring from
+   instrument centres; coupling added 2026-06-10 only bounds register
+   EDGES, not solved pitches), `arc_planner.register_target` (upper
+   apex at the 80th percentile of the right hand). The episode
+   solver's spacing guard `episode_solver.hard_constraint_cost` HC2
+   compares pitch levels across two different anchor frames, so true
+   distance is under-constrained. Fix path: shared anchor frame for
+   HC2, plus a sounding-distance term in the transition cost. Finding
+   #0008 class 3.
+
+2. **Strong-beat dissonance in episodes.** Cause: the solver's
+   chord-tone constraint admits the fourth (degree-class table) and
+   knot positions land passing tones on strong beats after rhythm
+   transforms shift the grid. Locations:
+   `episode_renderer._harmonic_context_for_repetition` (chord tones
+   per repetition), `episode_solver.chord_tone_cost` (cost, not
+   gate, and CHORD_TONES includes the fourth's degree against some
+   numerals). The piece gate counts class 5 dissonant
+   (`PIECE_CONSONANT_SEMITONE_CLASSES`); the solver does not. Fix
+   path: align the solver's strong-beat consonance set with the
+   checker's. Finding #0008 class 3.
+
+3. **Seam phenomena.** No mechanism passes one section's closing
+   sonority to the next renderer; each section is locally clean
+   (R016-bounded) but the checker walks common offsets across seams.
+   Locations: `driver.compose` (renders sections independently),
+   `entry_planner._build_entry` (anchor search scores the entry in
+   isolation), `cadence_planner._octaves_for` (cadence registers from
+   the arc, blind to the preceding bar). The bar-15 octave doubling in
+   seed 42 is the episode follower solver locking to the leader at
+   pl-distance 0 in its own frame —
+   `episode_renderer._resample_to_grid` + follower knots at unison
+   pitch levels. Fix path: a seam contract (previous closing sonority
+   as renderer input) and a non-unison constraint between follower
+   and leader at common offsets. Finding #0008 classes 2 and 4.
+
+4. **Exposition outliers (seed 13 bar 4, seed 42 bar 4 G6/91).**
+   Cause: `exordium_writer._find_safe_octave` weights collision
+   (1000) and crossing (500) far above ceiling excess (50/st) and gap
+   excess (100/st); with a wide subject the CS escapes upward.
+   Location: `src/exordium/exordium_writer.py` penalty table. Fix
+   path: rebalance or replace with the PL-anchored scheme used by
+   entries. Finding #0008 class 1.
+
+5. **Wide-subject admission.** Seeds 42/99 pass the driver's
+   13-diatonic-step span cap at exactly the cap;
+   `driver.MAX_LINE_SPAN_DIATONIC` is the lever if Bob's verdict
+   after listening is that the wide subjects cannot be textured.
+
+Status of the hard-fault gate: 44 faults across the batch (6-12 per
+piece), all in the four classes above; zero faults from entries,
+cadence stamps in isolation, and the pair itself (the driver's
+D013/R015 pair gate rejects intrinsically faulty pairs — operator
+decision on moving that gate into the generator is logged in
+workflow/todo.md).
