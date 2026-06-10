@@ -7,7 +7,7 @@ file so the output can be heard immediately.
 
 **File:** `tools/episode_demo.py`
 
-**Run from bravi root:**
+**Run from serenda root:**
 ```
 python tools/episode_demo.py [--seed N] [--key C] [--affect Freude] [--tempo 100] [--out output/episodes]
 ```

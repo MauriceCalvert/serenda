@@ -3,7 +3,7 @@
 Design-testing tools that run *outside* the main codebase. Nothing here
 is imported by production code.
 
-Run all scripts from the **bravi root**, not from inside this folder:
+Run all scripts from the **serenda root**, not from inside this folder:
 
     python validation/spike.py
 
@@ -98,7 +98,7 @@ stub codebase, we needed every data structure to actually instantiate,
 every function boundary to actually transfer data, and every YAML file to
 actually parse.
 
-**How to run.** From the bravi root: `python validation/spike.py`.
+**How to run.** From the serenda root: `python validation/spike.py`.
 Requires `mido` and `pyyaml`.
 Outputs: `output/spike_subject09.mid`, `output/spike_subject17.mid`,
 `output/spike_subject19.mid`.

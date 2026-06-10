@@ -975,7 +975,7 @@ semantics at a certain scope.
 
 **Schenkerian analysis.** Schenker's three levels — background
 (I-V-I skeleton), middleground (form and harmonic regions),
-foreground (notes) — map to Bravi's Piece → Region → Section
+foreground (notes) — map to Serenda's Piece → Region → Section
 hierarchy.
 
 **Tension models.** Lerdahl & Krumhansl (2007): tension from

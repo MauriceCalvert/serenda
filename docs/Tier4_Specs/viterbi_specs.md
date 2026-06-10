@@ -5,7 +5,7 @@
 Reference documentation of the Viterbi pathfinding engine built and
 tuned in Andante (`andante/viterbi/`). This document captures the
 complete functionality, cost vocabulary, and architectural patterns
-so that Bravi can reuse the musical knowledge without duplicating the
+so that Serenda can reuse the musical knowledge without duplicating the
 code or reinventing the tuning.
 
 Extracted from six source files (3,700 lines total) plus four
@@ -380,7 +380,7 @@ structure is identical.
 
 ---
 
-## 7. Relevance to Bravi
+## 7. Relevance to Serenda
 
 ### What can be reused directly
 
@@ -388,7 +388,7 @@ The individual cost functions in `viterbi/costs.py` are pure
 functions: they take pitches, intervals, and beat strengths, and
 return floats. They have no dependency on the solver infrastructure,
 on Andante's data types (except `KeyInfo`, which is trivial), or on
-the pipeline. They can be imported and called from Bravi code.
+the pipeline. They can be imported and called from Serenda code.
 
 Specifically reusable:
 
@@ -409,15 +409,15 @@ Specifically reusable:
 
 ### What is Andante-specific (not directly reusable)
 
-- `KeyInfo` uses pitch_class_set; Bravi uses degree-based keys
+- `KeyInfo` uses pitch_class_set; Serenda uses degree-based keys
   (conversion required)
 - `scale_degree_distance` counts diatonic steps between MIDI
-  pitches; Bravi's `degree_distance` works on 1-based degrees
+  pitches; Serenda's `degree_distance` works on 1-based degrees
 - `ExistingVoice` / `Corridor` / pathfinder infrastructure is
-  note-level; Bravi's cell assembly is cell-level
+  note-level; Serenda's cell assembly is cell-level
 - Knot placement relies on Andante's schema system
 
-### What Bravi needs but Andante doesn't have
+### What Serenda needs but Andante doesn't have
 
 - **Key fidelity** (Krumhansl profile correlation): aggregate
   distributional check over a complete passage.

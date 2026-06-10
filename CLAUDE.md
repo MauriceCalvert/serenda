@@ -1,4 +1,4 @@
-# Bravi Project Guide — Claude Code
+# Serenda Project Guide — Claude Code
 
 You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
@@ -19,7 +19,7 @@ in `workflow/archive/`.
   `implemented` finding needs a `## Resolution` section.
 - `todo.cmd` at the repo root (→ `workflow/tools/todo.py`) prints the
   ready/blocked queue; `workflow/tools/validate.py` checks invariants
-  and runs from the pre-commit hook.
+  (wire it into a pre-commit hook — see workflow/README.md).
 - Larger or looser work items without a single repro live in
   `workflow/todo.md`. Prefer a finding when there is a concrete repro
   so the queue stays complete.

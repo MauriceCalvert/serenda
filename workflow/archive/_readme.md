@@ -2,7 +2,7 @@
 
 ## Overview
 
-Bravi uses two Claude instances in a conductor/player arrangement:
+Serenda uses two Claude instances in a conductor/player arrangement:
 
 - **Conductor** (claude.ai): Sets direction, writes task briefs, evaluates
   musical results. Never writes code.

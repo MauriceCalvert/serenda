@@ -1,6 +1,6 @@
 """Listening demo: generate a subject pair then build episode sections.
 
-Run from the bravi root:
+Run from the serenda root:
     python tools/section_demo.py [--seed N] [--key C] [--affect Freude]
                                  [--tempo 100] [--out output/episodes]
                                  [--scope medium]

@@ -1,6 +1,6 @@
 """Write exordium listening demos and cell parade from a single generation.
 
-Run from the bravi root:
+Run from the serenda root:
     python tools/exordium_writer.py [--seed N] [--key C] [--tempo 100]
 
 Generates once with fugue_2 (stricter constraints), derives octave answer.

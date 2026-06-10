@@ -1,4 +1,4 @@
-# Bravi `workflow/` — git-native finding tracking
+# Serenda `workflow/` — git-native finding tracking
 
 Adopted 2026-06-10, ported from the Brava compiler's workflow system.
 It replaces the two-Claude conductor/player protocol (task.md/result.md
@@ -54,7 +54,7 @@ open --> implemented                     (closed by the fixing commit)
    \--> wontfix | duplicate | superseded (terminal, no code)
 ```
 
-## Invariants (enforced by `tools/validate.py`, run by the pre-commit hook)
+## Invariants (enforced by `tools/validate.py`; wire it into a pre-commit hook)
 
 - Every `rules:` id exists as a law in `docs/Tier1_Normative/laws.md`.
 - Every `blocked_by:` id exists (referential integrity).
@@ -62,6 +62,12 @@ open --> implemented                     (closed by the fixing commit)
 - A finding cannot be `implemented` while any blocker is still open.
 - An `implemented` finding must have a `## Resolution` section.
 - Filename `NNNN-` prefix must match the front-matter id.
+
+The hook is not installed automatically. From the repo root (Git Bash):
+
+```
+printf '#!/bin/sh\nexec python "$(git rev-parse --show-toplevel)/workflow/tools/validate.py"\n' > .git/hooks/pre-commit
+```
 
 ## What stayed from the old workflow
 

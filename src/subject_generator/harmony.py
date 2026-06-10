@@ -107,7 +107,7 @@ MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
 
 
 def parse_key(key: str) -> tuple[int, str]:
-    """Return (root_pitch_class, mode) from a bravi key string."""
+    """Return (root_pitch_class, mode) from a serenda key string."""
     if key.endswith("m") and len(key) > 1:
         root, mode = key[:-1], "minor"
     else:

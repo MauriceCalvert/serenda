@@ -1,5 +1,14 @@
 # Completed
 
+## 2026-06-10 NAME: Rename project to Serenda
+
+Renamed bravi -> serenda (folder, all file contents, memory notes).
+"bravi" was a placeholder after the brava -> bravi de-clash; Serenda is
+the permanent name: Latin gerundive of serere (to interlace, root of
+"series") — "the things to be interwoven" — with accidental echoes of
+serenade and serene. Historical references to the earlier names in this
+log and in git history are intentionally preserved.
+
 ## 2026-06-10 WORKFLOW: Retire conductor/player; adopt findings tracking
 
 Renamed project brava -> bravi (separate commit, d31df0d) to avoid the
@@ -7,8 +16,9 @@ clash with the Brava compiler. Archived the two-Claude session-handoff
 machinery (conductor.md, player.md, result.md, _readme.md) to
 workflow/archive/. Ported the Brava compiler's git-native findings
 system: workflow/findings/ (NNNN-slug.md with front-matter),
-workflow/tools/ (findings_lib.py, todo.py, validate.py), root todo.cmd,
-and a pre-commit hook running validate.py. Rule ids in finding
+workflow/tools/ (findings_lib.py, todo.py, validate.py), root todo.cmd.
+The pre-commit hook running validate.py is NOT installed (permission
+denied in-session); the operator installs it manually. Rule ids in finding
 front-matter resolve against the law ids in docs/Tier1_Normative/laws.md.
 Seeded findings #0001 (R014 relaxation order hard-coded as weights) and
 #0002 (cell validator never rejects; needs mutation tests). Rewrote
