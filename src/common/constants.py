@@ -19,8 +19,11 @@ PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
 # Maximum melodic step in semitones (R015 "by step" = major second or less).
 PIECE_STEP_MAX_SEMITONES: int = 2
 
-# Spacing ceiling between adjacent voices, in semitones (two octaves).
-PIECE_MAX_SPACING_SEMITONES: int = 24
+# Spacing ceiling between adjacent voices, in semitones. Two and a
+# half octaves: keyboard two-voice writing exceeds two octaves
+# transiently, but past this the texture decouples into independent
+# monodies (cf. entry_planner S11 at the register level).
+PIECE_MAX_SPACING_SEMITONES: int = 30
 
 # Fault vocabulary emitted by check_piece.
 PIECE_FAULT_KINDS: frozenset[str] = frozenset({

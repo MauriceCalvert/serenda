@@ -1,0 +1,60 @@
+"""Compose pieces from a brief YAML.
+
+Usage:
+    python tools/compose_cli.py briefs/v1_freude_c.yaml [--seed N ...]
+        [--out output/v1] [--tempo 96] [--bars N]
+
+One piece per seed; with no --seed the brief's own seed is used.
+Exit code is the total hard-fault count across the batch.
+"""
+
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from driver import compose  # noqa: E402
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+_logger: logging.Logger = logging.getLogger("compose_cli")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Serenda composition driver")
+    parser.add_argument("brief", type=Path)
+    parser.add_argument("--seed", type=int, action="append", default=None)
+    parser.add_argument("--out", type=Path, default=Path("output") / "v1")
+    parser.add_argument("--tempo", type=int, default=96)
+    parser.add_argument("--bars", type=int, default=None)
+    args = parser.parse_args()
+
+    assert args.brief.exists(), f"Brief not found: {args.brief}"
+    with args.brief.open(encoding="utf-8") as fh:
+        brief_dict: dict = yaml.safe_load(fh)
+
+    seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
+    total_faults: int = 0
+    for seed in seeds:
+        piece_brief: dict = dict(brief_dict)
+        piece_brief["seed"] = seed
+        result = compose(
+            brief_dict=piece_brief,
+            output_dir=args.out,
+            tempo_bpm=args.tempo,
+            total_bars=args.bars,
+        )
+        _logger.info(
+            "seed %d: %d bars, %d notes, %d hard fault(s) -> %s",
+            seed, result.plan.total_bars, len(result.notes),
+            len(result.faults), result.note_path,
+        )
+        total_faults += len(result.faults)
+    return total_faults
+
+
+if __name__ == "__main__":
+    sys.exit(main())

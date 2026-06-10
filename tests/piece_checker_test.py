@@ -224,12 +224,12 @@ def check_rejects_out_of_range_pitch() -> None:
 
 
 def check_rejects_excessive_spacing() -> None:
-    """Voices 30 semitones apart at a common offset."""
+    """Voices 32 semitones apart at a common offset (ceiling 30)."""
     notes: list[Note] = [
         _n(84, Fraction(0), Q, 0),   # C6
         _n(83, Q, Q, 0),
-        _n(54, Fraction(0), Q, 1),   # F#3: 30 semitones below C6
-        _n(55, Q, Q, 1),
+        _n(52, Fraction(0), Q, 1),   # E3: 32 semitones below C6
+        _n(53, Q, Q, 1),
     ]
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
     assert "spacing" in _kinds(faults), f"Expected spacing fault, got {faults}"

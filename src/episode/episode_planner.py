@@ -609,6 +609,11 @@ def _compute_register(
         hi: int = inst.sounding_high
         rng: int = hi - lo
         centre: int = (lo + hi) // 2
+        # Pull each voice's centre a sixth of its range toward the
+        # texture middle: with per-hand instruments the raw centres sit
+        # two octaves apart and the solver decouples the voices.
+        if voice_count == 2:
+            centre += -(rng // 6) if voice == 0 else (rng // 6)
 
         bar_idx: int = max(0, min(bar - 1, len(arc.tension_curve) - 1))
         tension: float = arc.tension_curve[bar_idx]
@@ -626,6 +631,26 @@ def _compute_register(
                 reg_lo = max(lo, reg_hi - _MIN_REGISTER_WIDTH)
 
         register[voice] = (reg_lo, reg_hi)
+
+    # Proximity coupling (entry_planner S11, register level): compress
+    # adjacent voices toward each other until the floor of the upper
+    # register is within 16 semitones of the ceiling of the lower one,
+    # without narrowing either below the minimum width. Uncoupled
+    # registers let the solver place the voices a 3rd octave apart.
+    voices_sorted: list[int] = sorted(register)
+    for hi_v, lo_v in zip(voices_sorted, voices_sorted[1:]):
+        gap: int = register[hi_v][0] - register[lo_v][1]
+        while gap > 16:
+            new_lo: tuple[int, int] = (register[lo_v][0], register[lo_v][1] + 1)
+            new_hi: tuple[int, int] = (register[hi_v][0] - 1, register[hi_v][1])
+            if (
+                new_lo[1] - new_lo[0] < _MIN_REGISTER_WIDTH
+                or new_hi[1] - new_hi[0] < _MIN_REGISTER_WIDTH
+            ):
+                break
+            register[lo_v] = new_lo
+            register[hi_v] = new_hi
+            gap = register[hi_v][0] - register[lo_v][1]
 
     return register
 
@@ -651,14 +676,20 @@ def _assign_octaves(
     octaves: list[int] = []
     prev_midi: int = 0
 
+    # Octave convention: midi = root_pc + semitones + 12 * (octave + 1),
+    # matching diatonic_pos_to_midi (the renderer, exordium writer, and
+    # all planners). The earlier 12 * octave formula here was one octave
+    # off from the renderer's interpretation of EpisodeSpec.opening_octave
+    # — masked while demo registers were wide, exposed by per-hand
+    # registers asserting in compute_diatonic_bounds.
     for i, deg in enumerate(degrees):
         sem_off: int = root_pc + sem_table[deg]
         if i == 0:
             # Nearest to register centre, within bounds
             best_oct: int = -1
             best_dist: float = float("inf")
-            for o in range(0, 11):
-                midi: int = sem_off + 12 * o
+            for o in range(0, 10):
+                midi: int = sem_off + 12 * (o + 1)
                 if reg_lo <= midi <= reg_hi:
                     dist: float = abs(midi - centre)
                     if dist < best_dist or (dist == best_dist and o < best_oct):
@@ -669,13 +700,13 @@ def _assign_octaves(
                 f"within register ({reg_lo}, {reg_hi})"
             )
             octaves.append(best_oct)
-            prev_midi = sem_off + 12 * best_oct
+            prev_midi = sem_off + 12 * (best_oct + 1)
         else:
             # Nearest to previous MIDI, within register
             best_oct = -1
             best_dist = float("inf")
-            for o in range(0, 11):
-                midi = sem_off + 12 * o
+            for o in range(0, 10):
+                midi = sem_off + 12 * (o + 1)
                 if reg_lo <= midi <= reg_hi:
                     dist = abs(midi - prev_midi)
                     if dist < best_dist or (dist == best_dist and o < best_oct):
@@ -683,8 +714,8 @@ def _assign_octaves(
                         best_oct = o
             # Extended search if in-register failed
             if best_oct < 0:
-                for o in range(0, 11):
-                    midi = sem_off + 12 * o
+                for o in range(0, 10):
+                    midi = sem_off + 12 * (o + 1)
                     if reg_lo - 12 <= midi <= reg_hi + 12:
                         dist = abs(midi - prev_midi)
                         if dist < best_dist or (dist == best_dist and o < best_oct):
@@ -695,7 +726,7 @@ def _assign_octaves(
                 f"within extended register ({reg_lo - 12}, {reg_hi + 12})"
             )
             octaves.append(best_oct)
-            prev_midi = sem_off + 12 * best_oct
+            prev_midi = sem_off + 12 * (best_oct + 1)
 
     return octaves
 

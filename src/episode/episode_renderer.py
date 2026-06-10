@@ -350,15 +350,49 @@ def _compute_pl_range(
     voice: int,
     opening_degree: int,
     key: str,
+    instrument_range: tuple[int, int],
 ) -> tuple[int, int]:
-    """Compute pitch-level range for a voice from its register and opening octave."""
+    """Compute pitch-level range for a voice from its register and opening octave.
+
+    The planner's opening_octave was assigned for the voice's
+    UNTRANSPOSED line opening; per-repetition sequential transposition
+    (and voice exchange) can hand this function a wrapped opening
+    degree whose pitch at that octave falls outside the register —
+    compute_diatonic_bounds would assert. The anchor only fixes the
+    pl-zero reference, so re-anchor deterministically: try octaves by
+    distance from the planned one (lower first on ties), widening the
+    register by semitone steps only if no octave lands inside.
+    """
     lo_midi, hi_midi = spec.register[voice]
     root_pc, mode = parse_key(key=key)
-    return compute_diatonic_bounds(
-        lo=lo_midi, hi=hi_midi,
-        root_pc=root_pc, mode=mode,
-        opening_degree=opening_degree,
-        opening_octave=spec.opening_octave[voice],
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    base_oct: int = spec.opening_octave[voice]
+    candidates: list[int] = sorted(
+        range(1, 9), key=lambda o: (abs(o - base_oct), o),
+    )
+    # Widening past the planner's register risks pitches the instrument
+    # cannot play (the register often sits flush against an edge of the
+    # range): clamp every widened window to the instrument.
+    inst_lo, inst_hi = instrument_range
+    lo_midi = max(lo_midi, inst_lo)
+    hi_midi = min(hi_midi, inst_hi)
+    for widen in range(0, 25):
+        lo_w: int = max(lo_midi - widen, inst_lo)
+        hi_w: int = min(hi_midi + widen, inst_hi)
+        for o in candidates:
+            midi: int = diatonic_pos_to_midi(
+                pos=o * 7 + (opening_degree - 1), root_pc=root_pc, scale=scale,
+            )
+            if lo_w <= midi <= hi_w:
+                return compute_diatonic_bounds(
+                    lo=lo_w, hi=hi_w,
+                    root_pc=root_pc, mode=mode,
+                    opening_degree=opening_degree,
+                    opening_octave=o,
+                )
+    assert False, (
+        f"No anchor octave for degree {opening_degree} near register "
+        f"({lo_midi}, {hi_midi}) in {key!r}"
     )
 
 
@@ -571,10 +605,18 @@ def render_episode(
         pl_low_upper, pl_high_upper = _compute_pl_range(
             spec=spec, voice=leader_voice,
             opening_degree=upper_opening, key=key,
+            instrument_range=(
+                scoring.assignments[leader_voice].sounding_low,
+                scoring.assignments[leader_voice].sounding_high,
+            ),
         )
         pl_low_lower, pl_high_lower = _compute_pl_range(
             spec=spec, voice=follower_voice,
             opening_degree=lower_opening, key=key,
+            instrument_range=(
+                scoring.assignments[follower_voice].sounding_low,
+                scoring.assignments[follower_voice].sounding_high,
+            ),
         )
         phrase_start = r / max(spec.repetition_count, 1)
         phrase_end = (r + 1) / max(spec.repetition_count, 1)

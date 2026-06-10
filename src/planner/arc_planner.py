@@ -86,8 +86,11 @@ def plan_arc(
     apex_upper: int = upper.sounding_low + round(
         0.8 * (upper.sounding_high - upper.sounding_low)
     )
+    # Lower voice apex mirrors the upper percentile: a 60th-percentile
+    # lower apex left the voices ~31 semitones apart at the climax,
+    # past the spacing ceiling and decoupling the texture.
     apex_lower: int = lower.sounding_low + round(
-        0.6 * (lower.sounding_high - lower.sounding_low)
+        0.8 * (lower.sounding_high - lower.sounding_low)
     )
 
     arc: DramaturgicArc = DramaturgicArc(

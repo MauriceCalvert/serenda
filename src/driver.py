@@ -1,0 +1,518 @@
+"""Composition driver — brief in, .note/.mid/.trace out (v1 item 5).
+
+Assembly chain: resolve brief -> generate subject pair -> FormalPlan
+-> render exordium (exposition) + entries + episodes + cadences ->
+piece-level checker -> writers. R016 holds at every renderer boundary
+(each renderer asserts it; the exordium events are truncated here at
+the exposition boundary). Faults are reported and traced, never
+raised (D015).
+"""
+
+import dataclasses
+import logging
+from fractions import Fraction
+from pathlib import Path
+
+import yaml
+
+from brief.brief_resolver import resolve
+from cadence.cadence_renderer import render_cadence
+from checker.piece_checker import PieceFault, PieceSection, check_piece
+from common.constants import _ROOT
+from common.domain import (
+    EntrySpec,
+    ExordiumEvent,
+    FormalPlan,
+    GeneratedSubjectPair,
+    Instrument,
+    Note,
+    ResolvedBrief,
+    Scoring,
+)
+from entry.entry_renderer import render_entry
+from episode.episode_renderer import render_episode
+from exordium.exordium_recipe import load_recipe, resolve_recipe
+from exordium.exordium_writer import (
+    _Event,
+    _find_safe_octave,
+    _pick_voice_octave,
+    _write_mid,
+    _write_note,
+)
+from planner import formal_planner
+from subject_generator.generate import generate
+from subject_generator.harmony import parse_key
+from subject_generator.metre import bar_length
+from subject_generator.subject_writer import (
+    VOICE_VELOCITIES,
+    degrees_to_midi_with_octave,
+)
+from tracer import Fault, get_tracer, reset_tracer, set_trace_enabled
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+GENRES_DIR: Path = _ROOT / "data" / "genres"
+AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
+INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
+DEFAULT_TEMPO_BPM: int = 96
+
+
+@dataclasses.dataclass(frozen=True)
+class ComposeResult:
+    plan:       FormalPlan
+    notes:      list[Note]
+    faults:     list[PieceFault]
+    note_path:  Path | None
+    mid_path:   Path | None
+    trace_path: Path | None
+
+
+# ---------------------------------------------------------------------------
+# Configuration helpers
+# ---------------------------------------------------------------------------
+
+
+def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
+    """Brief field wins; otherwise the affect's default (ruling 4)."""
+    if "tension_curve" in brief_dict:
+        return str(brief_dict["tension_curve"])
+    affect_path: Path = AFFECTS_DIR / f"{affect.lower()}.yaml"
+    assert affect_path.exists(), f"Affect file not found: {affect_path}"
+    with affect_path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    assert "default_tension_curve" in data, (
+        f"Affect {affect!r} has no default_tension_curve (ruling 4 requires one)"
+    )
+    return str(data["default_tension_curve"])
+
+
+def harpsichord_scoring() -> Scoring:
+    """v1 scoring: harpsichord, right hand = voice 0, left hand = voice 1.
+
+    The instrument file models actuators (hands), not abstract voices;
+    mapping hand ranges to the two voices gives each voice a real,
+    playable register."""
+    path: Path = INSTRUMENTS_DIR / "harpsichord.yaml"
+    assert path.exists(), f"Instrument file not found: {path}"
+    with path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
+    rh: dict = actuators["right_hand"]
+    lh: dict = actuators["left_hand"]
+
+    def _inst(name: str, rng: list[int]) -> Instrument:
+        return Instrument(
+            name=name,
+            sounding_low=int(rng[0]),
+            sounding_high=int(rng[1]),
+            written_low=int(rng[0]),
+            written_high=int(rng[1]),
+            transposition=0,
+            monophonic=True,
+        )
+
+    return Scoring(
+        assignments={
+            0: _inst(name="harpsichord_rh", rng=rh["range"]),
+            1: _inst(name="harpsichord_lh", rng=lh["range"]),
+        },
+        preferences={0: "high", 1: "low"},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Pair selection (D013 gate the frozen generator lacks)
+# ---------------------------------------------------------------------------
+
+MAX_PAIR_ATTEMPTS: int = 30
+_PAIR_SEED_STRIDE: int = 100_003  # prime stride keeps retry seeds disjoint
+
+# Maximum line span in diatonic steps (13 ~ a ninth short of two
+# octaves). A wider subject occupies most of a hand's range by itself;
+# no octave anchoring can then keep the two voices both coupled
+# (spacing <= 30) and uncrossed (L004). v1 texture calibration.
+MAX_LINE_SPAN_DIATONIC: int = 13
+
+
+def _pair_statement_faults(
+    pair: GeneratedSubjectPair,
+    key: str,
+) -> list[PieceFault]:
+    """Hard faults intrinsic to the pair in its canonical statement
+    alignment in *key* (subject above CS, anchors from the pair's own
+    pitch levels). Parallels found here are octave-invariant: no
+    downstream octave anchoring can remove them while the contour
+    (the pair's explicit pitch levels) is honoured."""
+    from subject_generator.harmony import (
+        MAJOR_SCALE_ST,
+        MINOR_SCALE_ST,
+        diatonic_pos_to_midi,
+        parse_key,
+    )
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    notes: list[Note] = []
+    for voice, degrees, durations, pls, anchor_oct in (
+        (0, pair.subject_degrees, pair.subject_durations,
+         pair.subject_pitch_levels, 5),
+        (1, pair.cs1_degrees, pair.cs1_durations, pair.cs1_pitch_levels, 4),
+    ):
+        base_pos: int = anchor_oct * 7 + (degrees[0] - 1)
+        onset: Fraction = Fraction(0)
+        for degree, dur, pl in zip(degrees, durations, pls):
+            pos: int = base_pos + pl - pls[0]
+            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+            notes.append(Note(
+                pitch=midi, onset=onset, duration=dur, voice=voice, degree=degree,
+            ))
+            onset += dur
+    faults: list[PieceFault] = check_piece(notes=notes, metre=pair.metre)
+    return [
+        f for f in faults
+        if f.kind in ("parallel_perfect", "unprepared_dissonance")
+    ]
+
+
+def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
+    """One representative key per mode the journey visits — interval
+    classes are transposition-invariant, so only the mode matters."""
+    keys: list[str] = []
+    modes_seen: set[str] = set()
+    for key in [brief.home_key] + brief.subject_key_path:
+        mode: str = "minor" if key.endswith("m") else "major"
+        if mode not in modes_seen:
+            modes_seen.add(mode)
+            keys.append(key)
+    return keys
+
+
+def _generate_piece_clean_pair(brief: ResolvedBrief) -> GeneratedSubjectPair:
+    """Generate pairs until one passes the statement-alignment D013/R015
+    walk. The generator is frozen (ruling 3) and its pair gate samples
+    parallels strong-beat-to-strong-beat only; selection happens here,
+    deterministically derived from the brief seed."""
+    for attempt in range(MAX_PAIR_ATTEMPTS):
+        seed: int = brief.seed + attempt * _PAIR_SEED_STRIDE
+        attempt_brief: ResolvedBrief = dataclasses.replace(brief, seed=seed)
+        _logger.info(
+            "generating subject pair (seed %d, attempt %d)...", seed, attempt + 1,
+        )
+        pair: GeneratedSubjectPair = generate(brief=attempt_brief)
+        subject_span: int = (
+            max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
+        )
+        cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
+        if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
+            _logger.info(
+                "pair from seed %d rejected: line span %d diatonic steps "
+                "exceeds %d (texture cannot stay coupled)",
+                seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
+            )
+            continue
+        faults: list[PieceFault] = []
+        for key in _pair_gate_keys(brief=brief):
+            faults.extend(_pair_statement_faults(pair=pair, key=key))
+        if not faults:
+            return pair
+        _logger.info(
+            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
+            seed, len(faults), [f.kind for f in faults],
+        )
+    assert False, (
+        f"No piece-clean pair within {MAX_PAIR_ATTEMPTS} attempts from seed "
+        f"{brief.seed}. The generator's pair gate needs the D013 common-offset "
+        f"walk (see workflow/todo.md operator decision)."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Exordium rendering (exposition section)
+# ---------------------------------------------------------------------------
+
+
+def render_exordium(
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+    exposition_end: Fraction,
+) -> list[Note]:
+    """Render the exordium recipe into Notes, R016-bounded to the
+    exposition window [0, exposition_end).
+
+    Octave choice reuses the exordium machinery's deterministic
+    pickers (collision/crossing-aware); degrees are preserved from the
+    resolved recipe events so the .note carries them.
+    """
+    recipe = load_recipe(name=brief.exordium)
+    resolved: list[ExordiumEvent] = resolve_recipe(
+        recipe=recipe, pair=pair, brief=brief,
+    )
+    key: str = pair.home_key
+    notes: list[Note] = []
+    voice_octaves: dict[int, int] = {}
+    voice_events: dict[int, list[_Event]] = {}
+
+    for rev in resolved:
+        if rev.material == "silent":
+            continue
+        if rev.voice not in voice_octaves:
+            if not voice_octaves:
+                octave: int = _pick_voice_octave(
+                    degrees=rev.degrees,
+                    pitch_levels=rev.pitch_levels,
+                    home_key=key,
+                    opening_degree=rev.degrees[0],
+                    default_octave=brief.opening_octave,
+                )
+            else:
+                first_voice: int = min(voice_octaves)
+                octave = voice_octaves[first_voice] - (rev.voice - first_voice)
+        else:
+            octave = voice_octaves[rev.voice]
+
+        other_events: list[_Event] = []
+        for v, evs in voice_events.items():
+            if v != rev.voice:
+                other_events.extend(evs)
+        rev_end: Fraction = rev.onset + sum(rev.durations, Fraction(0))
+        overlapping: list[_Event] = [
+            e for e in other_events
+            if e.onset < rev_end and rev.onset < e.onset + e.duration
+        ]
+        if overlapping:
+            octave = _find_safe_octave(
+                degrees=rev.degrees,
+                pitch_levels=rev.pitch_levels,
+                durations=rev.durations,
+                other_events=overlapping,
+                home_key=key,
+                default_octave=octave,
+                start=rev.onset,
+            )
+        voice_octaves[rev.voice] = octave
+
+        pitches: list[int] = degrees_to_midi_with_octave(
+            degrees=rev.degrees,
+            pitch_levels=rev.pitch_levels,
+            home_key=key,
+            opening_degree=rev.degrees[0],
+            opening_octave=octave,
+        )
+        onset: Fraction = rev.onset
+        for degree, dur, pitch in zip(rev.degrees, rev.durations, pitches):
+            if onset >= exposition_end:
+                break  # R016: drop
+            actual: Fraction = min(dur, exposition_end - onset)  # R016: truncate
+            notes.append(Note(
+                pitch=pitch, onset=onset, duration=actual,
+                voice=rev.voice, degree=degree,
+            ))
+            voice_events.setdefault(rev.voice, []).append(_Event(
+                onset=onset, duration=actual, pitch=pitch,
+                channel=rev.voice, velocity=VOICE_VELOCITIES[rev.voice],
+            ))
+            onset += dur
+
+    notes.sort(key=lambda n: (n.onset, n.voice))
+    return notes
+
+
+# ---------------------------------------------------------------------------
+# Assembly
+# ---------------------------------------------------------------------------
+
+
+def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
+    bl: Fraction = plan.bar_length
+    sections: list[PieceSection] = []
+    for e in plan.entries:
+        sections.append(PieceSection(
+            name=f"entry@{e.bar}",
+            start=(e.bar - 1) * bl,
+            end=(e.bar - 1 + e.entry_bars) * bl,
+        ))
+    for ep in plan.episodes:
+        sections.append(PieceSection(
+            name=f"episode@{ep.start_bar}",
+            start=(ep.start_bar - 1) * bl,
+            end=(ep.start_bar - 1 + ep.bars) * bl,
+        ))
+    for c in plan.cadences:
+        sections.append(PieceSection(
+            name=f"cadence@{c.bar}",
+            start=(c.bar - c.bars) * bl,
+            end=c.bar * bl,
+        ))
+    return sorted(sections, key=lambda s: s.start)
+
+
+def _faults_to_trace(
+    faults: list[PieceFault],
+    bl: Fraction,
+    metre: tuple[int, int],
+) -> list[Fault]:
+    beat_unit: Fraction = Fraction(1, metre[1])
+    out: list[Fault] = []
+    for f in faults:
+        bar: int = int(f.onset / bl) + 1
+        beat: float = float((f.onset % bl) / beat_unit) + 1.0
+        out.append(Fault(
+            bar=bar, beat=beat, category=f.kind,
+            message=f"voices {f.voices}: {f.detail}",
+        ))
+    return out
+
+
+def compose(
+    brief_dict: dict,
+    output_dir: Path | None = None,
+    tempo_bpm: int = DEFAULT_TEMPO_BPM,
+    total_bars: int | None = None,
+    trace: bool = True,
+) -> ComposeResult:
+    """Compose one piece from a brief dict. Deterministic per seed."""
+    brief: ResolvedBrief = resolve(
+        genres_dir=GENRES_DIR,
+        affects_dir=AFFECTS_DIR,
+        brief=brief_dict,
+    )
+    curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
+    scoring: Scoring = harpsichord_scoring()
+
+    set_trace_enabled(trace)
+    tracer = reset_tracer()
+    trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
+    tracer.start(
+        genre=brief.genre,
+        affect=brief.affect,
+        key=brief.home_key,
+        output_dir=output_dir,
+        trace_name=trace_name,
+    )
+
+    pair: GeneratedSubjectPair = _generate_piece_clean_pair(brief=brief)
+
+    plan: FormalPlan = formal_planner.plan(
+        brief=brief,
+        pair=pair,
+        scoring=scoring,
+        tension_curve=curve,
+        total_bars=total_bars,
+    )
+    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo_bpm)
+
+    bl: Fraction = bar_length(metre=brief.metre)
+    _root_pc, mode = parse_key(key=brief.home_key)
+
+    # --- Render. Exposition entries (the first voice_count, by bar) are
+    # rendered by the exordium recipe; later entries by the entry renderer.
+    entries_by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
+    exposition: list[EntrySpec] = entries_by_bar[:plan.voice_count]
+    development: list[EntrySpec] = entries_by_bar[plan.voice_count:]
+    exposition_end: Fraction = (
+        exposition[-1].bar - 1 + exposition[-1].entry_bars
+    ) * bl
+
+    all_notes: list[Note] = []
+
+    exordium_notes: list[Note] = render_exordium(
+        pair=pair, brief=brief, exposition_end=exposition_end,
+    )
+    all_notes.extend(exordium_notes)
+    for e in exposition:
+        section_notes: list[Note] = [
+            n for n in exordium_notes
+            if (e.bar - 1) * bl <= n.onset < (e.bar - 1 + e.entry_bars) * bl
+        ]
+        tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
+
+    for e in development:
+        entry_notes: list[Note] = render_entry(spec=e, pair=pair, bar_length=bl)
+        all_notes.extend(entry_notes)
+        tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
+        tracer.trace_decision(
+            f"L2d Entry bar {e.bar}: treatment={e.treatment} "
+            f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
+        )
+
+    for ep in plan.episodes:
+        episode_notes: list[Note] = render_episode(
+            spec=ep,
+            pair=pair,
+            scoring=scoring,
+            bar_length=bl,
+            mode=mode,
+            metre=brief.metre,
+        )
+        all_notes.extend(episode_notes)
+        tracer.trace_render_section(spec=ep, notes=episode_notes, plan=plan)
+
+    for c in plan.cadences:
+        cadence_notes: list[Note] = render_cadence(
+            spec=c,
+            metre=brief.metre,
+            templates_path=formal_planner.CADENCE_TEMPLATES_PATH,
+        )
+        all_notes.extend(cadence_notes)
+        tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
+
+    all_notes.sort(key=lambda n: (n.onset, n.voice))
+    tracer.trace_render_total(total_notes=len(all_notes))
+
+    # --- Piece-level hard-fault gate (acceptance criterion 2).
+    # Hard range = the INSTRUMENT's span for every voice. The per-hand
+    # actuator ranges drive register planning (texture), but a voice
+    # line crossing into the other hand's territory is ordinary
+    # keyboard writing, not a fault (S001: performance practice — hand
+    # redistribution — is out of scope).
+    inst_lo: int = min(i.sounding_low for i in scoring.assignments.values())
+    inst_hi: int = max(i.sounding_high for i in scoring.assignments.values())
+    voice_ranges: dict[int, tuple[int, int]] = {
+        v: (inst_lo, inst_hi) for v in scoring.assignments
+    }
+    faults: list[PieceFault] = check_piece(
+        notes=all_notes,
+        metre=brief.metre,
+        sections=_plan_sections(plan=plan),
+        voice_ranges=voice_ranges,
+    )
+    tracer.trace_faults(faults=_faults_to_trace(
+        faults=faults, bl=bl, metre=brief.metre,
+    ))
+
+    # --- Write outputs.
+    note_path: Path | None = None
+    mid_path: Path | None = None
+    if output_dir is not None:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        events: list[_Event] = [
+            _Event(
+                onset=n.onset,
+                duration=n.duration,
+                pitch=n.pitch,
+                channel=n.voice,
+                velocity=VOICE_VELOCITIES[n.voice],
+            )
+            for n in all_notes
+        ]
+        note_path = output_dir / f"{trace_name}.note"
+        mid_path = output_dir / f"{trace_name}.mid"
+        _write_note(events=events, metre=brief.metre, path=note_path)
+        _write_mid(
+            events=events,
+            metre=brief.metre,
+            home_key=brief.home_key,
+            path=mid_path,
+            tempo_bpm=tempo_bpm,
+        )
+        _logger.info("wrote %s and %s", note_path, mid_path)
+
+    trace_path: Path | None = tracer.write(output_dir)
+
+    return ComposeResult(
+        plan=plan,
+        notes=all_notes,
+        faults=faults,
+        note_path=note_path,
+        mid_path=mid_path,
+        trace_path=trace_path,
+    )

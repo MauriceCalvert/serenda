@@ -54,20 +54,22 @@ def assign_octaves(
     degrees: list[int],
     key: str,
     register: tuple[int, int],
+    first_target: int | None = None,
 ) -> list[int]:
     """One octave per degree, greedy nearest-octave with register preference.
 
-    First note: the octave putting it closest to the register centre,
-    within [lo, hi] (ValueError if none exists). Subsequent notes:
-    prefer in-register octaves nearest the previous pitch; fall back to
-    [lo-12, hi+12]; finally the globally nearest. Ties prefer the lower
-    octave. L025-compliant: pitches come from explicit (degree, octave),
-    never proximity inference at render time.
+    First note: the octave putting it closest to *first_target* (the
+    register centre when None), within [lo, hi] (ValueError if none
+    exists). Subsequent notes: prefer in-register octaves nearest the
+    previous pitch; fall back to [lo-12, hi+12]; finally the globally
+    nearest. Ties prefer the lower octave. L025-compliant: pitches come
+    from explicit (degree, octave), never proximity inference at render
+    time.
     """
     assert len(degrees) > 0, "assign_octaves: empty degree list"
     lo, hi = register
     assert lo < hi, f"assign_octaves: invalid register ({lo}, {hi})"
-    centre: int = (lo + hi) // 2
+    centre: int = (lo + hi) // 2 if first_target is None else first_target
 
     octaves: list[int] = []
     first_candidates: list[tuple[int, int]] = []  # (octave, midi)
@@ -136,31 +138,54 @@ def register_fits(
 # ---------------------------------------------------------------------------
 
 
+# v1 calibration restriction: inversion and stretto ENTRIES are
+# disabled. The generator validates the pair's verticals for those
+# treatments at degree-class level, but explicit octave realisation
+# flips interval classes (fifth -> fourth) and the stretto gate is
+# parallel-only, not consonance — both produced hard faults piece-wide
+# (finding #0008). Episodes still carry the developmental variety
+# (fragmentation, inversion of skeletons, sequences); entries stay
+# plain statements until the realisation-aware gates land.
+V1_ENTRY_TREATMENTS: frozenset[str] = frozenset({"statement"})
+
+
 def treatment_for(
     section: str,
     tension: float,
     voice_count: int,
     pair: GeneratedSubjectPair,
 ) -> str:
-    """Treatment table (entry_planner.md). Stretto requires a viable
-    offset on the pair (the generator only stores one after its stretto
-    gates pass, so presence == viability)."""
+    """Treatment table (entry_planner.md), filtered by the v1
+    restriction above. Stretto requires a viable offset on the pair
+    (the generator only stores one after its stretto gates pass, so
+    presence == viability)."""
     stretto_viable: bool = pair.stretto_offset is not None
+    chosen: str
     if section == "exposition":
-        return "statement"
-    if section == "development":
+        chosen = "statement"
+    elif section == "development":
         if tension >= 0.7 and voice_count >= 2:
-            return "stretto" if stretto_viable else "inversion"
-        if 0.5 <= tension < 0.7 and voice_count >= 2:
-            return "inversion"
-        if 0.3 <= tension < 0.5:
-            return "fragmentation"
-        return "statement"
-    if section == "peroration":
+            chosen = "stretto" if stretto_viable else "inversion"
+        elif 0.5 <= tension < 0.7 and voice_count >= 2:
+            chosen = "inversion"
+        elif 0.3 <= tension < 0.5:
+            chosen = "fragmentation"
+        else:
+            chosen = "statement"
+    elif section == "peroration":
         if tension >= 0.6 and voice_count >= 2 and stretto_viable:
-            return "stretto"
+            chosen = "stretto"
+        else:
+            chosen = "statement"
+    else:
+        assert False, f"Unknown section {section!r}"
+    if chosen not in V1_ENTRY_TREATMENTS:
+        _logger.info(
+            "treatment %r at tension %.2f restricted to statement (v1, #0008)",
+            chosen, tension,
+        )
         return "statement"
-    assert False, f"Unknown section {section!r}"
+    return chosen
 
 
 # ---------------------------------------------------------------------------
@@ -267,9 +292,15 @@ def _inversion_octaves(
     pair: GeneratedSubjectPair,
     key: str,
     register: tuple[int, int],
+    instrument_range: tuple[int, int],
 ) -> tuple[list[int], list[int]]:
     """(inverted_degrees, octaves) mirroring the forward statement
-    around its opening pitch (entry_planner.md inversion rule)."""
+    around its opening pitch (entry_planner.md inversion rule).
+
+    Mirror targets are clamped: candidate octaves outside the
+    instrument are excluded, and candidates inside the register are
+    preferred — an unconstrained mirror of a descending subject
+    anchored near the apex rides above both."""
     anchor: int = pair.subject_degrees[0]
     inv_degrees: list[int] = [
         ((2 * anchor - d - 1) % 7) + 1 for d in pair.subject_degrees
@@ -278,19 +309,30 @@ def _inversion_octaves(
         degrees=pair.subject_degrees, key=key, register=register,
     )
     anchor_midi: int = _degree_octave_midi(degree=anchor, octave=forward[0], key=key)
+    ilo, ihi = instrument_range
+    lo, hi = register
     octaves: list[int] = []
     for i, inv_d in enumerate(inv_degrees):
         fwd_midi: int = _degree_octave_midi(
             degree=pair.subject_degrees[i], octave=forward[i], key=key,
         )
         mirror: int = 2 * anchor_midi - fwd_midi
-        best_o: int = min(
-            range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1),
-            key=lambda o: (
-                abs(_degree_octave_midi(degree=inv_d, octave=o, key=key) - mirror),
-                o,
-            ),
+        candidates: list[tuple[int, int]] = [
+            (o, _degree_octave_midi(degree=inv_d, octave=o, key=key))
+            for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)
+        ]
+        playable: list[tuple[int, int]] = [
+            (o, m) for o, m in candidates if ilo <= m <= ihi
+        ]
+        assert playable, (
+            f"Inverted degree {inv_d} has no octave on the instrument "
+            f"({ilo}, {ihi}) in {key!r}"
         )
+        in_register: list[tuple[int, int]] = [
+            (o, m) for o, m in playable if lo <= m <= hi
+        ]
+        pool: list[tuple[int, int]] = in_register if in_register else playable
+        best_o, _m = min(pool, key=lambda t: (abs(t[1] - mirror), t[0]))
         octaves.append(best_o)
     return inv_degrees, octaves
 
@@ -299,13 +341,74 @@ def _line_for_voice(
     treatment: str,
     pair: GeneratedSubjectPair,
     voice_is_lead: bool,
+) -> tuple[list[int], list[int]]:
+    """The (degrees, pitch_levels) a voice plays under this treatment.
+
+    The pair's explicit pitch levels ARE the validated contour; entry
+    octaves derive from them via one anchor octave per voice. Per-note
+    greedy octave assignment re-invented the contour and manufactured
+    parallels the pair never had."""
+    if voice_is_lead or treatment == "stretto":
+        return pair.subject_degrees, pair.subject_pitch_levels
+    return pair.cs1_degrees, pair.cs1_pitch_levels
+
+
+def pl_anchored_octaves(
+    degrees: list[int],
+    pitch_levels: list[int],
+    key: str,
+    register: tuple[int, int],
+    first_target: int | None = None,
 ) -> list[int]:
-    """The degree line a voice plays under this treatment."""
-    if voice_is_lead:
-        return pair.subject_degrees
-    if treatment == "stretto":
-        return pair.subject_degrees  # imitating voice plays the subject
-    return pair.cs1_degrees
+    """Octave-per-note from one anchor octave + the line's pitch levels.
+
+    The anchor (first-note octave) is the one placing the opening pitch
+    nearest *first_target* (register centre when None) with the whole
+    line as close to the register as an octave shift allows; every
+    other note's octave follows from pos = anchor_pos + (pl - pl0).
+    Contour is exactly the pair's — never re-derived (L025: explicit;
+    D010: the validated relative motion is preserved by construction).
+    """
+    assert len(degrees) == len(pitch_levels) and len(degrees) > 0
+    lo, hi = register
+    centre: int = (lo + hi) // 2 if first_target is None else first_target
+
+    def line_pitches(first_octave: int) -> list[int]:
+        base: int = first_octave * 7 + (degrees[0] - 1)
+        return [
+            _midi_at_pos(pos=base + pl - pitch_levels[0], key=key)
+            for pl in pitch_levels
+        ]
+
+    # Ranking: a register is a soft hint (L003) but the anchor target —
+    # when given — encodes a vertical relationship to the other voice,
+    # which matters more than per-voice register fidelity. Octaves
+    # whose line strays an octave beyond the register are excluded as
+    # an instrument/texture guard.
+    candidates: list[tuple[int, int, int]] = []  # (|first-centre|, excess, octave)
+    for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1):
+        pitches: list[int] = line_pitches(first_octave=o)
+        excess: int = sum(
+            max(0, lo - p) + max(0, p - hi) for p in pitches
+        )
+        candidates.append((abs(pitches[0] - centre), excess, o))
+    if first_target is None:
+        _dist, _excess, best_o = min(
+            (c for c in candidates), key=lambda t: (t[1], t[0], t[2]),
+        )
+    else:
+        _dist, _excess, best_o = min(candidates)
+    return [
+        (best_o * 7 + (degrees[0] - 1) + pl - pitch_levels[0]) // 7
+        for pl in pitch_levels
+    ]
+
+
+def _midi_at_pos(pos: int, key: str) -> int:
+    from subject_generator.harmony import diatonic_pos_to_midi
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
 
 
 def _fit_and_assign(
@@ -317,6 +420,8 @@ def _fit_and_assign(
     cs_voice: int | None,
     scoring: Scoring,
     bar: int,
+    cs_anchor_below: int = 9,
+    lead_drop: int = 0,
 ) -> tuple[dict[int, tuple[int, int]], dict[int, list[int]]]:
     """Fit each active voice's register to its line, then assign explicit
     octaves. Returns the (possibly widened) register dict and octaves."""
@@ -325,28 +430,43 @@ def _fit_and_assign(
     voices: list[tuple[int, bool]] = [(lead_voice, True)]
     if cs_voice is not None:
         voices.append((cs_voice, False))
+    lead_first_pitch: int | None = None
     for voice, is_lead in voices:
-        line: list[int] = _line_for_voice(
+        degrees, pls = _line_for_voice(
             treatment=treatment, pair=pair, voice_is_lead=is_lead,
         )
         inst = scoring.assignments[voice]
-        fitted[voice] = fit_register(
-            degrees=line,
-            key=key,
-            register=fitted[voice],
-            instrument_range=(inst.sounding_low, inst.sounding_high),
-            voice=voice,
-            bar=bar,
-        )
         if is_lead and treatment == "inversion":
-            _inv_degrees, octs = _inversion_octaves(
+            inv_degrees, octs = _inversion_octaves(
                 pair=pair, key=key, register=fitted[voice],
+                instrument_range=(inst.sounding_low, inst.sounding_high),
             )
             octaves[voice] = octs
-        else:
-            octaves[voice] = assign_octaves(
-                degrees=line, key=key, register=fitted[voice],
+            lead_first_pitch = _degree_octave_midi(
+                degree=inv_degrees[0], octave=octs[0], key=key,
             )
+        else:
+            # The counter voice anchors below the lead's actual opening
+            # pitch (not its own register centre): the pair's verticals
+            # were validated with the subject above the CS. Computed
+            # here once, explicitly — not render-time proximity (L025).
+            target: int | None = None
+            if not is_lead and lead_first_pitch is not None:
+                target = lead_first_pitch - cs_anchor_below
+            elif is_lead and lead_drop:
+                lo_r, hi_r = fitted[voice]
+                target = (lo_r + hi_r) // 2 - lead_drop
+            octaves[voice] = pl_anchored_octaves(
+                degrees=degrees,
+                pitch_levels=pls,
+                key=key,
+                register=fitted[voice],
+                first_target=target,
+            )
+            if is_lead:
+                lead_first_pitch = _degree_octave_midi(
+                    degree=degrees[0], octave=octaves[voice][0], key=key,
+                )
     return fitted, octaves
 
 
@@ -500,6 +620,11 @@ def plan_entries(
     return entries
 
 
+# Candidate CS anchor intervals below the lead's opening pitch, in
+# preference order (tenth, octave, sixth below the octave, fifth, ...).
+CS_ANCHOR_CANDIDATES: tuple[int, ...] = (9, 12, 16, 7, 14, 19, 21, 24, 5)
+
+
 def _build_entry(
     bar: int,
     local_key: str,
@@ -512,23 +637,21 @@ def _build_entry(
     total_bars: int,
     voice_count: int,
 ) -> EntrySpec:
+    """Build a development/peroration entry, choosing the CS anchor
+    octave by rendering each candidate and keeping the first whose
+    notes pass the piece checker (D010: generators prevent; the choice
+    is made here, deterministically, never adjusted after rendering).
+    """
+    from checker.piece_checker import check_piece
+    from entry.entry_renderer import render_entry
+
     cs_voice: int = 1 - lead_voice  # v1: two voices
-    register: dict[int, tuple[int, int]] = _registers_for_entry(
+    base_register: dict[int, tuple[int, int]] = _registers_for_entry(
         voices=sorted([lead_voice, cs_voice]),
         bar=bar,
         arc=arc,
         scoring=scoring,
         total_bars=total_bars,
-    )
-    register, octaves = _fit_and_assign(
-        treatment=treatment,
-        pair=pair,
-        key=local_key,
-        register=register,
-        lead_voice=lead_voice,
-        cs_voice=cs_voice,
-        scoring=scoring,
-        bar=bar,
     )
     delay: Fraction | None = None
     if treatment == "stretto":
@@ -536,13 +659,59 @@ def _build_entry(
             "stretto treatment selected without a viable stretto offset"
         )
         delay = pair.stretto_offset
-    return EntrySpec(
-        bar=bar,
-        local_key=local_key,
-        lead_voice=lead_voice,
-        treatment=treatment,
-        register=register,
-        delay=delay,
-        entry_bars=entry_bars,
-        octaves=octaves,
+
+    bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
+    # Hard range for candidate evaluation = instrument span (S001:
+    # hand redistribution is performance practice, not notation).
+    inst_lo: int = min(i.sounding_low for i in scoring.assignments.values())
+    inst_hi: int = max(i.sounding_high for i in scoring.assignments.values())
+    voice_ranges: dict[int, tuple[int, int]] = {
+        v: (inst_lo, inst_hi) for v in scoring.assignments
+    }
+
+    best_spec: EntrySpec | None = None
+    best_faults: list | None = None
+    for lead_drop in (0, 12, 5, 17):
+        for delta in CS_ANCHOR_CANDIDATES:
+            register, octaves = _fit_and_assign(
+                treatment=treatment,
+                pair=pair,
+                key=local_key,
+                register=dict(base_register),
+                lead_voice=lead_voice,
+                cs_voice=cs_voice,
+                scoring=scoring,
+                bar=bar,
+                cs_anchor_below=delta,
+                lead_drop=lead_drop,
+            )
+            candidate: EntrySpec = EntrySpec(
+                bar=bar,
+                local_key=local_key,
+                lead_voice=lead_voice,
+                treatment=treatment,
+                register=register,
+                delay=delay,
+                entry_bars=entry_bars,
+                octaves=octaves,
+            )
+            notes = render_entry(spec=candidate, pair=pair, bar_length=bl)
+            faults = check_piece(
+                notes=notes,
+                metre=pair.metre,
+                voice_ranges=voice_ranges,
+            )
+            if not faults:
+                return candidate
+            if best_faults is None or len(faults) < len(best_faults):
+                best_spec = candidate
+                best_faults = faults
+
+    assert best_spec is not None and best_faults is not None
+    _logger.warning(
+        "entry at bar %d (%s, %s): no anchor candidate is fault-free; "
+        "keeping the least-faulty (%d fault(s): %s)",
+        bar, treatment, local_key, len(best_faults),
+        sorted({f.kind for f in best_faults}),
     )
+    return best_spec

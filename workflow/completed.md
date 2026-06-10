@@ -1,5 +1,50 @@
 # Completed
 
+## 2026-06-10 DRIVER: end-to-end assembly, first complete pieces (v1 item 5)
+
+src/driver.py compose(brief_dict) -> .note/.mid/.trace: resolve brief
+-> driver-side pair selection -> FormalPlan -> exordium (exposition) +
+entry renderer (development/peroration) + episode renderer + cadence
+renderer -> piece checker -> writers. tools/compose_cli.py runs it
+from briefs/*.yaml (briefs/v1_freude_c.yaml is the ruling-2 brief).
+New src/entry/entry_renderer.py (statement/inversion/stretto/
+fragmentation, R016 asserted). First full run: 34 bars, 303 notes,
+deterministic.
+
+Hard-fault count drove the assembly debugging from 95 to 12:
+- episode_planner._assign_octaves used midi = pc + 12*oct while every
+  other module uses pc + 12*(oct+1): episodes rendered an octave above
+  plan; fixed to the canonical convention (masked before by wide demo
+  registers).
+- episode_renderer._compute_pl_range re-anchors deterministically when
+  transposition wraps the opening degree out of the register, clamped
+  to the instrument (was an assert crash / silent out-of-range).
+- exordium answer events rebuilt pls from degrees via shortest-path
+  reconstruction, flipping every wide leap: octave answers drifted two
+  octaves down. _answer_pitch_levels now derives them from the
+  subject's pls + tonal-mutation deltas.
+- Driver pair gate (operator decision logged in todo.md): the frozen
+  generator's parallel sampling is strong-beat-only, so the driver
+  walks the full D013/R015 statement alignment per journey mode and
+  advances a deterministic seed sequence until clean; plus a 13-step
+  line-span cap (seed 42's first subject spanned ~2 octaves — no
+  anchoring keeps that coupled).
+- Entry octaves are PL-anchored: one anchor octave per voice + the
+  pair's own pitch levels (per-note greedy assignment re-invented the
+  contour and manufactured parallels). CS anchors below the lead's
+  opening pitch; _build_entry searches anchor candidates and keeps the
+  first whose rendered notes pass the checker (D010).
+- Registers: lower-voice apex percentile 0.6 -> 0.8, episode register
+  centres pulled toward the texture middle + S11-style coupling,
+  spacing ceiling recalibrated 24 -> 30 (2.5 octaves), hard range =
+  instrument span not per-hand actuator span (S001).
+- Entry treatments restricted to statement for v1 (finding #0009).
+
+Residual 12 hard faults are taxonomised in finding #0008 (episode
+solver internals, exordium CS placement, seam parallels) — criterion 2
+not yet met; default chosen (todo.md) is to run the listening batch
+with the fault dashboard visible. Suite: 310 passed.
+
 ## 2026-06-10 FORMAL-PLANNER: arc/key/cadence/entry planners + tracer (v1 item 4)
 
 New src/planner/{key_planner,arc_planner,cadence_planner,entry_planner,

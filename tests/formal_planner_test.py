@@ -174,9 +174,10 @@ def check_plan_arc_arch_curve() -> None:
     # arch peaks at 75% position (0.9), so the climax sits near bar 26.
     assert arc.climax_bar == round(0.75 * 33) + 1
     assert arc.tension_curve[arc.climax_bar - 1] == max(arc.tension_curve)
-    # Apices per spec percentiles.
+    # Apices: both voices at the 80th percentile of their ranges (the
+    # lower voice mirrors the upper so the climax stays coupled).
     assert arc.register_apex_upper == 53 + round(0.8 * 36)
-    assert arc.register_apex_lower == 29 + round(0.6 * 36)
+    assert arc.register_apex_lower == 29 + round(0.8 * 36)
 
 
 def check_plan_arc_unknown_curve_asserts() -> None:
@@ -235,39 +236,18 @@ def check_suspension_table() -> None:
 # ---------------------------------------------------------------------------
 
 
-def check_treatment_table() -> None:
+def check_treatment_table_v1_restriction() -> None:
+    """v1 restricts ENTRY treatments to statement (finding #0008): the
+    table's stretto/inversion/fragmentation picks are filtered until
+    realisation-aware gates land. Every section therefore yields
+    statement, at every tension."""
     pair = _make_pair()
-    assert entry_planner.treatment_for(
-        section="exposition", tension=0.9, voice_count=2, pair=pair,
-    ) == "statement"
-    assert entry_planner.treatment_for(
-        section="development", tension=0.8, voice_count=2, pair=pair,
-    ) == "stretto"
-    assert entry_planner.treatment_for(
-        section="development", tension=0.6, voice_count=2, pair=pair,
-    ) == "inversion"
-    assert entry_planner.treatment_for(
-        section="development", tension=0.4, voice_count=2, pair=pair,
-    ) == "fragmentation"
-    assert entry_planner.treatment_for(
-        section="development", tension=0.2, voice_count=2, pair=pair,
-    ) == "statement"
-    assert entry_planner.treatment_for(
-        section="peroration", tension=0.7, voice_count=2, pair=pair,
-    ) == "stretto"
-    assert entry_planner.treatment_for(
-        section="peroration", tension=0.3, voice_count=2, pair=pair,
-    ) == "statement"
-    # No viable stretto: high-tension development falls through to inversion.
-    no_stretto = GeneratedSubjectPair(
-        **{**pair.__dict__, "stretto_offset": None},
-    )
-    assert entry_planner.treatment_for(
-        section="development", tension=0.8, voice_count=2, pair=no_stretto,
-    ) == "inversion"
-    assert entry_planner.treatment_for(
-        section="peroration", tension=0.7, voice_count=2, pair=no_stretto,
-    ) == "statement"
+    assert entry_planner.V1_ENTRY_TREATMENTS == frozenset({"statement"})
+    for section in ("exposition", "development", "peroration"):
+        for tension in (0.2, 0.4, 0.6, 0.8):
+            assert entry_planner.treatment_for(
+                section=section, tension=tension, voice_count=2, pair=pair,
+            ) == "statement"
 
 
 def check_assign_octaves_stays_in_register() -> None:

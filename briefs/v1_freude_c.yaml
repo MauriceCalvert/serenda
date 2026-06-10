@@ -1,0 +1,8 @@
+# v1 calibration brief (v1_plan ruling 2): one 2-voice invention,
+# C major, Freude, ~30-40 bars, arch tension curve, fixed seed.
+# The seed is overridden per batch member by the compose CLI.
+genre:         invention
+affect:        Freude
+home_key:      C
+tension_curve: arch
+seed:          42

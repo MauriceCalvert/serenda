@@ -165,11 +165,23 @@ def _find_safe_octave(
                 )
             ceiling_excess: int = max(0, max(my_midi) - SUBJECT_MIDI_CEILING)
             floor_deficit: int = max(0, SUBJECT_MIDI_FLOOR - min(my_midi))
+            # Mean vertical gap to the other voice beyond two octaves is
+            # penalised: the old weights happily parked the answer 3-4
+            # octaves below the subject to dodge a 3-semitone collision.
+            gaps: list[int] = []
+            for i, m_on in enumerate(my_onsets):
+                for ev in other_events:
+                    if ev.onset <= m_on < ev.onset + ev.duration:
+                        gaps.append(abs(my_midi[i] - ev.pitch))
+                        break
+            mean_gap: float = sum(gaps) / len(gaps) if gaps else 0.0
+            gap_excess: float = max(0.0, mean_gap - 24.0)
             penalty: float = (
                 1000.0 * int(collision)
                 + 500.0 * crossing
-                + 10.0 * ceiling_excess
-                + 5.0 * floor_deficit
+                + 50.0 * ceiling_excess
+                + 50.0 * floor_deficit
+                + 100.0 * gap_excess
             )
             if penalty < best_penalty:
                 best_penalty = penalty

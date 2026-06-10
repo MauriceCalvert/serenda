@@ -153,7 +153,7 @@ def resolve_material(
         return (
             list(pair.answer_degrees),
             list(pair.answer_durations),
-            compute_pitch_levels(degrees=pair.answer_degrees),
+            _answer_pitch_levels(pair=pair),
         )
     if material == "counter_subject":
         return (
@@ -170,6 +170,26 @@ def resolve_material(
         )
     # material == "silent"
     return ([], [], [])
+
+
+def _answer_pitch_levels(pair: GeneratedSubjectPair) -> list[int]:
+    """The answer restates the subject's CONTOUR; its pitch levels come
+    from the subject's, adjusted by the per-note degree delta of tonal
+    mutations. Reconstructing them from degrees alone
+    (compute_pitch_levels) takes the shortest diatonic path per move
+    and flips every leap of a fifth or wider into its inversion — an
+    octave answer then drifts octaves away from the subject's shape.
+    Falls back to reconstruction only when the answer's note count
+    differs (modulating real answers)."""
+    if len(pair.answer_degrees) != len(pair.subject_degrees):
+        return compute_pitch_levels(degrees=pair.answer_degrees)
+    pls: list[int] = []
+    for s_deg, a_deg, s_pl in zip(
+        pair.subject_degrees, pair.answer_degrees, pair.subject_pitch_levels,
+    ):
+        delta: int = ((a_deg - s_deg + 3) % 7) - 3
+        pls.append(s_pl + delta)
+    return pls
 
 
 def _invert_degrees(degrees: list[int]) -> list[int]:
