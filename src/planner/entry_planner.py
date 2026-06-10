@@ -1,0 +1,548 @@
+"""Entry planner — bars, voices, treatments, registers, explicit octaves.
+
+Plans the entry sequence over the as-built GeneratedSubjectPair (the
+generator's product; the hand-authored SubjectPair library is
+retired). Octave assignment is L025-explicit: every entry stores one
+octave per note for every active voice; renderers never infer
+register. Spec: docs/Tier4_Specs/entry_planner.md.
+"""
+
+import logging
+import math
+from fractions import Fraction
+
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    EntrySpec,
+    GeneratedSubjectPair,
+    Scoring,
+)
+from planner import arc_planner
+from planner.key_planner import key_at_bar
+from subject_generator.harmony import (
+    MAJOR_SCALE_ST,
+    MINOR_SCALE_ST,
+    diatonic_pos_to_midi,
+    parse_key,
+)
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+MIDI_OCTAVE_MIN: int = 1
+MIDI_OCTAVE_MAX: int = 7
+S10_MIN_SEPARATION: int = 3
+S11_MAX_GAP: int = 16
+MIN_REGISTER_WIDTH: int = arc_planner.MIN_REGISTER_WIDTH
+
+
+# ---------------------------------------------------------------------------
+# Octave assignment (L025)
+# ---------------------------------------------------------------------------
+
+
+def _degree_octave_midi(degree: int, octave: int, key: str) -> int:
+    """Natural-scale MIDI for an explicit (degree, octave) in *key*."""
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    return diatonic_pos_to_midi(
+        pos=octave * 7 + (degree - 1), root_pc=root_pc, scale=scale,
+    )
+
+
+def assign_octaves(
+    degrees: list[int],
+    key: str,
+    register: tuple[int, int],
+) -> list[int]:
+    """One octave per degree, greedy nearest-octave with register preference.
+
+    First note: the octave putting it closest to the register centre,
+    within [lo, hi] (ValueError if none exists). Subsequent notes:
+    prefer in-register octaves nearest the previous pitch; fall back to
+    [lo-12, hi+12]; finally the globally nearest. Ties prefer the lower
+    octave. L025-compliant: pitches come from explicit (degree, octave),
+    never proximity inference at render time.
+    """
+    assert len(degrees) > 0, "assign_octaves: empty degree list"
+    lo, hi = register
+    assert lo < hi, f"assign_octaves: invalid register ({lo}, {hi})"
+    centre: int = (lo + hi) // 2
+
+    octaves: list[int] = []
+    first_candidates: list[tuple[int, int]] = []  # (octave, midi)
+    for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1):
+        midi: int = _degree_octave_midi(degree=degrees[0], octave=o, key=key)
+        if lo <= midi <= hi:
+            first_candidates.append((o, midi))
+    if not first_candidates:
+        raise ValueError(
+            f"No octave places degree {degrees[0]} in register ({lo}, {hi}) "
+            f"for key {key!r}"
+        )
+    best_o, _best_midi = min(
+        first_candidates, key=lambda t: (abs(t[1] - centre), t[0]),
+    )
+    octaves.append(best_o)
+
+    prev_midi: int = _degree_octave_midi(degree=degrees[0], octave=best_o, key=key)
+    for degree in degrees[1:]:
+        all_octaves: list[tuple[int, int]] = [
+            (o, _degree_octave_midi(degree=degree, octave=o, key=key))
+            for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)
+        ]
+        in_register: list[tuple[int, int]] = [
+            (o, m) for o, m in all_octaves if lo <= m <= hi
+        ]
+        near_register: list[tuple[int, int]] = [
+            (o, m) for o, m in all_octaves if lo - 12 <= m <= hi + 12
+        ]
+        pool: list[tuple[int, int]] = (
+            in_register if in_register
+            else near_register if near_register
+            else all_octaves
+        )
+        o, m = min(pool, key=lambda t: (abs(t[1] - prev_midi), t[0]))
+        octaves.append(o)
+        prev_midi = m
+    return octaves
+
+
+def register_fits(
+    degrees: list[int],
+    key: str,
+    register: tuple[int, int],
+) -> bool:
+    """True if assign_octaves keeps every note inside *register*."""
+    lo, hi = register
+    if lo >= hi:
+        return False
+    first_possible: bool = any(
+        lo <= _degree_octave_midi(degree=degrees[0], octave=o, key=key) <= hi
+        for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1)
+    )
+    if not first_possible:
+        return False
+    octaves: list[int] = assign_octaves(degrees=degrees, key=key, register=register)
+    pitches: list[int] = [
+        _degree_octave_midi(degree=d, octave=o, key=key)
+        for d, o in zip(degrees, octaves)
+    ]
+    return all(lo <= p <= hi for p in pitches)
+
+
+# ---------------------------------------------------------------------------
+# Treatment selection
+# ---------------------------------------------------------------------------
+
+
+def treatment_for(
+    section: str,
+    tension: float,
+    voice_count: int,
+    pair: GeneratedSubjectPair,
+) -> str:
+    """Treatment table (entry_planner.md). Stretto requires a viable
+    offset on the pair (the generator only stores one after its stretto
+    gates pass, so presence == viability)."""
+    stretto_viable: bool = pair.stretto_offset is not None
+    if section == "exposition":
+        return "statement"
+    if section == "development":
+        if tension >= 0.7 and voice_count >= 2:
+            return "stretto" if stretto_viable else "inversion"
+        if 0.5 <= tension < 0.7 and voice_count >= 2:
+            return "inversion"
+        if 0.3 <= tension < 0.5:
+            return "fragmentation"
+        return "statement"
+    if section == "peroration":
+        if tension >= 0.6 and voice_count >= 2 and stretto_viable:
+            return "stretto"
+        return "statement"
+    assert False, f"Unknown section {section!r}"
+
+
+# ---------------------------------------------------------------------------
+# Register derivation per entry
+# ---------------------------------------------------------------------------
+
+
+def _registers_for_entry(
+    voices: list[int],
+    bar: int,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+) -> dict[int, tuple[int, int]]:
+    """Arc-derived registers for the active voices, with the S10
+    separation check and S11 proximity compression."""
+    register: dict[int, tuple[int, int]] = {
+        v: arc_planner.register_target(
+            arc=arc, voice=v, bar=bar, scoring=scoring, total_bars=total_bars,
+        )
+        for v in voices
+    }
+    ordered: list[int] = sorted(register)  # voice 0 = highest by convention
+    for hi_v, lo_v in zip(ordered, ordered[1:]):
+        # S10: non-overlap.
+        if register[hi_v][0] - register[lo_v][0] < S10_MIN_SEPARATION:
+            raise ValueError(
+                f"S10: registers overlap at bar {bar}: voice {hi_v} "
+                f"{register[hi_v]} vs voice {lo_v} {register[lo_v]}"
+            )
+        # S11: proximity; compress in 1-semitone steps if too far apart.
+        gap: int = register[hi_v][0] - register[lo_v][1]
+        while gap > S11_MAX_GAP:
+            new_lo: tuple[int, int] = (register[lo_v][0], register[lo_v][1] + 1)
+            new_hi: tuple[int, int] = (register[hi_v][0] - 1, register[hi_v][1])
+            if (
+                new_lo[1] - new_lo[0] < MIN_REGISTER_WIDTH
+                or new_hi[1] - new_hi[0] < MIN_REGISTER_WIDTH
+                or new_hi[0] - new_lo[0] < S10_MIN_SEPARATION
+            ):
+                raise ValueError(
+                    f"S11: voices {hi_v}/{lo_v} at bar {bar} are {gap} "
+                    f"semitones apart at closest approach and compression "
+                    f"cannot close the gap: {register[hi_v]} vs {register[lo_v]}"
+                )
+            register[lo_v] = new_lo
+            register[hi_v] = new_hi
+            gap = register[hi_v][0] - register[lo_v][1]
+    return register
+
+
+def fit_register(
+    degrees: list[int],
+    key: str,
+    register: tuple[int, int],
+    instrument_range: tuple[int, int],
+    voice: int,
+    bar: int,
+) -> tuple[int, int]:
+    """Return a register the degree line fits.
+
+    The arc register is a target, not a hard constraint (L003: soft
+    hints only). Ladder: progressive symmetric widening (3, 6, 9, ...
+    semitones, clamped to the instrument), then an octave shift either
+    way, then the full instrument range. Raises only when the line
+    cannot be placed anywhere on the instrument — an inconsistent
+    plan, not a routine musical situation."""
+    if register_fits(degrees=degrees, key=key, register=register):
+        return register
+    lo, hi = register
+    ilo, ihi = instrument_range
+    for pad in range(3, (ihi - ilo) + 1, 3):
+        widened: tuple[int, int] = (max(ilo, lo - pad), min(ihi, hi + pad))
+        if register_fits(degrees=degrees, key=key, register=widened):
+            _logger.debug(
+                "register widened by %d for voice %d at bar %d: %s -> %s",
+                pad, voice, bar, register, widened,
+            )
+            return widened
+        if widened == (ilo, ihi):
+            break
+    for shift in (12, -12):
+        shifted: tuple[int, int] = (
+            max(ilo, lo + shift), min(ihi, hi + shift),
+        )
+        if shifted[1] - shifted[0] >= MIN_REGISTER_WIDTH and register_fits(
+            degrees=degrees, key=key, register=shifted,
+        ):
+            return shifted
+    if register_fits(degrees=degrees, key=key, register=instrument_range):
+        return instrument_range
+    raise ValueError(
+        f"Subject cannot be placed: voice {voice}, key {key!r}, bar {bar}, "
+        f"register {register}, instrument range {instrument_range}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Octave assignment per treatment
+# ---------------------------------------------------------------------------
+
+
+def _inversion_octaves(
+    pair: GeneratedSubjectPair,
+    key: str,
+    register: tuple[int, int],
+) -> tuple[list[int], list[int]]:
+    """(inverted_degrees, octaves) mirroring the forward statement
+    around its opening pitch (entry_planner.md inversion rule)."""
+    anchor: int = pair.subject_degrees[0]
+    inv_degrees: list[int] = [
+        ((2 * anchor - d - 1) % 7) + 1 for d in pair.subject_degrees
+    ]
+    forward: list[int] = assign_octaves(
+        degrees=pair.subject_degrees, key=key, register=register,
+    )
+    anchor_midi: int = _degree_octave_midi(degree=anchor, octave=forward[0], key=key)
+    octaves: list[int] = []
+    for i, inv_d in enumerate(inv_degrees):
+        fwd_midi: int = _degree_octave_midi(
+            degree=pair.subject_degrees[i], octave=forward[i], key=key,
+        )
+        mirror: int = 2 * anchor_midi - fwd_midi
+        best_o: int = min(
+            range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1),
+            key=lambda o: (
+                abs(_degree_octave_midi(degree=inv_d, octave=o, key=key) - mirror),
+                o,
+            ),
+        )
+        octaves.append(best_o)
+    return inv_degrees, octaves
+
+
+def _line_for_voice(
+    treatment: str,
+    pair: GeneratedSubjectPair,
+    voice_is_lead: bool,
+) -> list[int]:
+    """The degree line a voice plays under this treatment."""
+    if voice_is_lead:
+        return pair.subject_degrees
+    if treatment == "stretto":
+        return pair.subject_degrees  # imitating voice plays the subject
+    return pair.cs1_degrees
+
+
+def _fit_and_assign(
+    treatment: str,
+    pair: GeneratedSubjectPair,
+    key: str,
+    register: dict[int, tuple[int, int]],
+    lead_voice: int,
+    cs_voice: int | None,
+    scoring: Scoring,
+    bar: int,
+) -> tuple[dict[int, tuple[int, int]], dict[int, list[int]]]:
+    """Fit each active voice's register to its line, then assign explicit
+    octaves. Returns the (possibly widened) register dict and octaves."""
+    fitted: dict[int, tuple[int, int]] = dict(register)
+    octaves: dict[int, list[int]] = {}
+    voices: list[tuple[int, bool]] = [(lead_voice, True)]
+    if cs_voice is not None:
+        voices.append((cs_voice, False))
+    for voice, is_lead in voices:
+        line: list[int] = _line_for_voice(
+            treatment=treatment, pair=pair, voice_is_lead=is_lead,
+        )
+        inst = scoring.assignments[voice]
+        fitted[voice] = fit_register(
+            degrees=line,
+            key=key,
+            register=fitted[voice],
+            instrument_range=(inst.sounding_low, inst.sounding_high),
+            voice=voice,
+            bar=bar,
+        )
+        if is_lead and treatment == "inversion":
+            _inv_degrees, octs = _inversion_octaves(
+                pair=pair, key=key, register=fitted[voice],
+            )
+            octaves[voice] = octs
+        else:
+            octaves[voice] = assign_octaves(
+                degrees=line, key=key, register=fitted[voice],
+            )
+    return fitted, octaves
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def plan_entries(
+    key_journey: list[tuple[int, str]],
+    cadences: list[CadenceSpec],
+    arc: DramaturgicArc,
+    pair: GeneratedSubjectPair,
+    voice_count: int,
+    total_bars: int,
+    scoring: Scoring,
+    entry_voice_order: list[int] | None = None,
+) -> list[EntrySpec]:
+    """Entries for exposition, development, and peroration."""
+    assert voice_count == 2, "v1 plans two voices (v1_plan ruling 2)"
+    if entry_voice_order is None:
+        entry_voice_order = list(range(voice_count))
+    if sorted(entry_voice_order) != list(range(voice_count)):
+        raise ValueError(
+            f"entry_voice_order {entry_voice_order} is not a permutation of "
+            f"range({voice_count})"
+        )
+
+    subject_bars: Fraction = sum(pair.subject_durations, Fraction(0)) / (
+        Fraction(pair.metre[0], pair.metre[1])
+    )
+    entry_bars: int = math.ceil(subject_bars)
+    assert entry_bars >= 1, f"entry_bars {entry_bars} < 1"
+
+    cadence_bars: set[int] = set()
+    for c in cadences:
+        cadence_bars.update(range(c.bar - c.bars + 1, c.bar + 1))
+
+    entries: list[EntrySpec] = []
+
+    # --- Exposition: one entry per voice, back to back from bar 1.
+    for i, voice in enumerate(entry_voice_order):
+        bar: int = 1 + i * entry_bars
+        local_key: str = key_at_bar(key_journey=key_journey, bar=bar)
+        active: list[int] = [voice] if i == 0 else sorted(entry_voice_order[:i + 1])
+        register: dict[int, tuple[int, int]] = _registers_for_entry(
+            voices=active, bar=bar, arc=arc, scoring=scoring, total_bars=total_bars,
+        )
+        cs_voice: int | None = None
+        if i > 0:
+            others: list[int] = [v for v in active if v != voice]
+            cs_voice = others[0]
+        register, octaves = _fit_and_assign(
+            treatment="statement",
+            pair=pair,
+            key=local_key,
+            register=register,
+            lead_voice=voice,
+            cs_voice=cs_voice,
+            scoring=scoring,
+            bar=bar,
+        )
+        entries.append(EntrySpec(
+            bar=bar,
+            local_key=local_key,
+            lead_voice=voice,
+            treatment="statement",
+            register=register,
+            delay=None,
+            entry_bars=entry_bars,
+            octaves=octaves,
+        ))
+
+    # --- Development: one entry 1 bar after each intermediate cadence.
+    final_cadence: CadenceSpec = max(cadences, key=lambda c: c.bar)
+    intermediate: list[CadenceSpec] = sorted(
+        (c for c in cadences if c is not final_cadence), key=lambda c: c.bar,
+    )
+    dev_index: int = 0
+    for c in intermediate:
+        bar = c.bar + 1
+        # Shift earlier if the entry would land inside any cadence.
+        while any(b in cadence_bars for b in range(bar, bar + entry_bars)):
+            bar -= 1
+        if bar < 1 or bar + entry_bars - 1 > total_bars:
+            _logger.warning(
+                "development entry after cadence at bar %d does not fit; skipped",
+                c.bar,
+            )
+            continue
+        lead: int = entry_voice_order[dev_index % voice_count]
+        local_key = key_at_bar(key_journey=key_journey, bar=bar)
+        tension: float = arc_planner.tension_at(arc=arc, bar=bar)
+        treatment: str = treatment_for(
+            section="development",
+            tension=tension,
+            voice_count=voice_count,
+            pair=pair,
+        )
+        entries.append(_build_entry(
+            bar=bar,
+            local_key=local_key,
+            lead_voice=lead,
+            treatment=treatment,
+            entry_bars=entry_bars,
+            pair=pair,
+            arc=arc,
+            scoring=scoring,
+            total_bars=total_bars,
+            voice_count=voice_count,
+        ))
+        dev_index += 1
+
+    # --- Peroration: one entry ending before the final cadence begins.
+    final_start: int = final_cadence.bar - final_cadence.bars + 1
+    pero_bar: int = final_start - entry_bars
+    if pero_bar >= 1 and not any(
+        b in cadence_bars for b in range(pero_bar, pero_bar + entry_bars)
+    ):
+        taken: set[int] = set()
+        for e in entries:
+            taken.update(range(e.bar, e.bar + e.entry_bars))
+        if not any(b in taken for b in range(pero_bar, pero_bar + entry_bars)):
+            lead = entry_voice_order[dev_index % voice_count]
+            local_key = key_at_bar(key_journey=key_journey, bar=pero_bar)
+            tension = arc_planner.tension_at(arc=arc, bar=pero_bar)
+            treatment = treatment_for(
+                section="peroration",
+                tension=tension,
+                voice_count=voice_count,
+                pair=pair,
+            )
+            entries.append(_build_entry(
+                bar=pero_bar,
+                local_key=local_key,
+                lead_voice=lead,
+                treatment=treatment,
+                entry_bars=entry_bars,
+                pair=pair,
+                arc=arc,
+                scoring=scoring,
+                total_bars=total_bars,
+                voice_count=voice_count,
+            ))
+
+    entries.sort(key=lambda e: e.bar)
+    for e1, e2 in zip(entries, entries[1:]):
+        assert e1.bar + e1.entry_bars <= e2.bar, (
+            f"entries at bars {e1.bar} and {e2.bar} overlap"
+        )
+    return entries
+
+
+def _build_entry(
+    bar: int,
+    local_key: str,
+    lead_voice: int,
+    treatment: str,
+    entry_bars: int,
+    pair: GeneratedSubjectPair,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+    voice_count: int,
+) -> EntrySpec:
+    cs_voice: int = 1 - lead_voice  # v1: two voices
+    register: dict[int, tuple[int, int]] = _registers_for_entry(
+        voices=sorted([lead_voice, cs_voice]),
+        bar=bar,
+        arc=arc,
+        scoring=scoring,
+        total_bars=total_bars,
+    )
+    register, octaves = _fit_and_assign(
+        treatment=treatment,
+        pair=pair,
+        key=local_key,
+        register=register,
+        lead_voice=lead_voice,
+        cs_voice=cs_voice,
+        scoring=scoring,
+        bar=bar,
+    )
+    delay: Fraction | None = None
+    if treatment == "stretto":
+        assert pair.stretto_offset is not None, (
+            "stretto treatment selected without a viable stretto offset"
+        )
+        delay = pair.stretto_offset
+    return EntrySpec(
+        bar=bar,
+        local_key=local_key,
+        lead_voice=lead_voice,
+        treatment=treatment,
+        register=register,
+        delay=delay,
+        entry_bars=entry_bars,
+        octaves=octaves,
+    )

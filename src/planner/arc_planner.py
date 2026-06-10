@@ -1,0 +1,173 @@
+"""Arc planner — DramaturgicArc from named tension-curve templates.
+
+Tension curves are data (A003): named piecewise-linear templates in
+data/rhetoric/tension_curves.yaml, selected by the brief's
+tension_curve field with the default coming from the affect's
+default_tension_curve (v1_plan ruling 4). Spec:
+docs/Tier4_Specs/arc_planner.md.
+"""
+
+import logging
+from pathlib import Path
+
+import yaml
+
+from common.constants import _ROOT
+from common.domain import DramaturgicArc, Scoring
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+TENSION_CURVES_PATH: Path = _ROOT / "data" / "rhetoric" / "tension_curves.yaml"
+MIN_ARC_BARS: int = 8
+MIN_REGISTER_WIDTH: int = 7
+
+
+def load_tension_curve(
+    name: str,
+    curves_path: Path = TENSION_CURVES_PATH,
+) -> list[tuple[float, float]]:
+    """Load one named curve as (position, tension) control points."""
+    assert curves_path.exists(), f"Tension curves not found: {curves_path}"
+    with curves_path.open(encoding="ascii") as fh:
+        data: dict = yaml.safe_load(fh)
+    assert name in data, (
+        f"Tension curve {name!r} not in {sorted(data)} ({curves_path})"
+    )
+    points: list[tuple[float, float]] = [
+        (float(p[0]), float(p[1])) for p in data[name]["points"]
+    ]
+    assert len(points) >= 2, f"Curve {name!r} needs >= 2 points"
+    assert points[0][0] == 0.0 and points[-1][0] == 1.0, (
+        f"Curve {name!r} must span positions 0.0..1.0, got "
+        f"{points[0][0]}..{points[-1][0]}"
+    )
+    for (x1, _), (x2, _) in zip(points, points[1:]):
+        assert x1 < x2, f"Curve {name!r} positions not strictly ascending"
+    for _, y in points:
+        assert 0.0 <= y <= 1.0, f"Curve {name!r} tension {y} outside [0, 1]"
+    return points
+
+
+def _interpolate(points: list[tuple[float, float]], x: float) -> float:
+    """Piecewise-linear interpolation over control points."""
+    assert 0.0 <= x <= 1.0, f"position {x} outside [0, 1]"
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        if x1 <= x <= x2:
+            t: float = (x - x1) / (x2 - x1)
+            return y1 + t * (y2 - y1)
+    assert False, f"position {x} not covered by control points {points}"
+
+
+def plan_arc(
+    total_bars: int,
+    curve_name: str,
+    scoring: Scoring,
+) -> DramaturgicArc:
+    """Build the DramaturgicArc from a named tension curve.
+
+    curve[i] is the tension at bar i+1, sampled at normalised position
+    i / (total_bars - 1). The climax bar is the (first) bar of maximum
+    tension. Register apices: voice 0 at the 80th percentile of its
+    instrument's sounding range; the lowest voice at the 60th.
+    """
+    assert total_bars >= MIN_ARC_BARS, (
+        f"total_bars {total_bars} < minimum {MIN_ARC_BARS}"
+    )
+    points: list[tuple[float, float]] = load_tension_curve(name=curve_name)
+    curve: list[float] = [
+        _interpolate(points=points, x=i / (total_bars - 1))
+        for i in range(total_bars)
+    ]
+    climax_bar: int = max(range(total_bars), key=lambda i: curve[i]) + 1
+
+    voices: list[int] = sorted(scoring.assignments)
+    upper = scoring.assignments[voices[0]]
+    lower = scoring.assignments[voices[-1]]
+    apex_upper: int = upper.sounding_low + round(
+        0.8 * (upper.sounding_high - upper.sounding_low)
+    )
+    apex_lower: int = lower.sounding_low + round(
+        0.6 * (lower.sounding_high - lower.sounding_low)
+    )
+
+    arc: DramaturgicArc = DramaturgicArc(
+        climax_bar=climax_bar,
+        tension_curve=curve,
+        register_apex_upper=apex_upper,
+        register_apex_lower=apex_lower,
+    )
+    _logger.debug(
+        "arc: curve=%s climax_bar=%d apex_upper=%d apex_lower=%d",
+        curve_name, climax_bar, apex_upper, apex_lower,
+    )
+    return arc
+
+
+def tension_at(arc: DramaturgicArc, bar: int) -> float:
+    """Tension at a 1-based bar."""
+    if bar < 1 or bar > len(arc.tension_curve):
+        raise IndexError(
+            f"bar {bar} outside [1, {len(arc.tension_curve)}]"
+        )
+    return arc.tension_curve[bar - 1]
+
+
+def register_target(
+    arc: DramaturgicArc,
+    voice: int,
+    bar: int,
+    scoring: Scoring,
+    total_bars: int,
+) -> tuple[int, int]:
+    """(min_midi, max_midi) for *voice* at *bar*.
+
+    Linear interpolation between bar 1 (instrument mid-register),
+    the climax bar (apex +/- 3 semitones), and the final bar (lower
+    mid-register). Always within the instrument's sounding range and
+    at least MIN_REGISTER_WIDTH semitones wide.
+    """
+    assert voice in scoring.assignments, (
+        f"voice {voice} not in scoring.assignments {sorted(scoring.assignments)}"
+    )
+    assert 1 <= bar <= total_bars, f"bar {bar} outside [1, {total_bars}]"
+    inst = scoring.assignments[voice]
+    lo: int = inst.sounding_low
+    hi: int = inst.sounding_high
+    span: int = hi - lo
+    centre: float = (lo + hi) / 2
+
+    voices: list[int] = sorted(scoring.assignments)
+    apex: int = (
+        arc.register_apex_upper if voice == voices[0] else arc.register_apex_lower
+    )
+
+    start_centre: float = centre
+    start_half: float = span / 6
+    climax_half: float = 3.0
+    end_centre: float = centre - span / 8
+    end_half: float = span / 8
+
+    if bar <= arc.climax_bar:
+        frac: float = (
+            (bar - 1) / (arc.climax_bar - 1) if arc.climax_bar > 1 else 1.0
+        )
+        c: float = start_centre + frac * (apex - start_centre)
+        h: float = start_half + frac * (climax_half - start_half)
+    else:
+        frac = (bar - arc.climax_bar) / max(1, total_bars - arc.climax_bar)
+        c = apex + frac * (end_centre - apex)
+        h = climax_half + frac * (end_half - climax_half)
+
+    t_lo: int = round(c - h)
+    t_hi: int = round(c + h)
+    # Clamp into the sounding range, then enforce the minimum width.
+    t_lo = max(lo, min(t_lo, hi - MIN_REGISTER_WIDTH))
+    t_hi = min(hi, max(t_hi, t_lo + MIN_REGISTER_WIDTH))
+    assert t_hi - t_lo >= MIN_REGISTER_WIDTH, (
+        f"register for voice {voice} at bar {bar} narrower than "
+        f"{MIN_REGISTER_WIDTH}: ({t_lo}, {t_hi})"
+    )
+    assert lo <= t_lo and t_hi <= hi, (
+        f"register ({t_lo}, {t_hi}) outside instrument range ({lo}, {hi})"
+    )
+    return (t_lo, t_hi)

@@ -1,38 +1,38 @@
 # Spec: key_planner.py
 
-**Responsibility:** Plan the key journey and provide key arithmetic
-utilities used by all other planners.
+**Responsibility:** Anchor the key journey to bars and provide key
+arithmetic utilities used by other planners.
 
-**File:** `key_planner.py`
+**File:** `src/planner/key_planner.py`
+
+The journey's KEYS are not chosen here: they come from
+`ResolvedBrief.subject_key_path` (resolved by brief_resolver from the
+genre's development journey, scope truncation, and the answer
+interval), keeping a single source of truth (L017). The earlier draft
+had this module pick areas from a per-genre table, which would have
+duplicated the brief resolver's journey.
 
 ---
 
 ## Functions
 
-### `plan_key_journey(genre: str, total_bars: int, root_key: str) -> list[tuple[int, str]]`
+### `allocate_key_bars(keys: list[str], total_bars: int) -> list[tuple[int, str]]`
 
 Returns `(bar, key)` pairs sorted by bar (1-based). The first entry is
-always `(1, root_key)`.
-
-Key areas by genre:
-
-| genre | areas visited |
-|---|---|
-| invention | tonic → dominant → relative → tonic |
-| fugue | tonic → dominant → relative → subdominant-or-supertonic-minor → tonic |
-| ricercar | tonic → dominant → tonic |
-| canzona | tonic → dominant → tonic |
-| fantasia | tonic → dominant → relative → tonic |
-| bicinium | tonic → dominant → tonic |
+always `(1, keys[0])`. Consecutive duplicate keys are merged first
+(the octave-answer exposition repeats the tonic in
+`subject_key_path`).
 
 Bar proportions: first area ~35% of total; middle areas divide the
-remainder equally; tonic return begins at ~80% of total. All positions
-are rounded to whole bars.
+span up to the tonic return equally; the tonic return begins at ~80%
+of total. All positions are rounded to whole bars.
 
-Raises `ValueError` if `total_bars < 8`.
-Raises `ValueError` if any computed bar falls outside [1, total_bars]
-(should not occur given valid proportions, but acts as an internal
-consistency guard).
+Asserts `total_bars >= 8`, ascending bar positions, and all bars in
+[1, total_bars].
+
+### `key_at_bar(key_journey: list[tuple[int, str]], bar: int) -> str`
+
+The key active at *bar*: the last journey entry with `bar <= *bar*`.
 
 ### `dominant(key: str) -> str`
 

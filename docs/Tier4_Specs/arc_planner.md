@@ -1,31 +1,31 @@
 # Spec: arc_planner.py
 
 **Responsibility:** Build the DramaturgicArc — climax bar, tension curve,
-register apices — from genre, total bars, affect, and scoring.
+register apices — from a named tension-curve template and the scoring.
 
-**File:** `arc_planner.py`
-**Data:** `data/rhetoric/affects.yaml`, `data/rhetoric/tension_curves.yaml`
+**File:** `src/planner/arc_planner.py`
+**Data:** `data/rhetoric/tension_curves.yaml`
 
 ---
 
 ## Functions
 
-### `plan_arc(genre: str, total_bars: int, affect: str, scoring: Scoring) -> DramaturgicArc`
+### `plan_arc(total_bars: int, curve_name: str, scoring: Scoring) -> DramaturgicArc`
 
 Returns a DramaturgicArc.
 
-**Climax bar:** `round(total_bars * 0.75)`. Clamped to
-`[total_bars // 2, total_bars - 2]`.
+**Tension curve (v1_plan ruling 4):** curves are data, not code. The
+named template from `tension_curves.yaml` — selected by the brief's
+`tension_curve` field, defaulting to the affect's
+`default_tension_curve` — is a list of `(position, tension)` control
+points spanning positions 0.0..1.0. The per-bar curve has
+`total_bars` entries; entry `i` (bar `i+1`) is the piecewise-linear
+interpolation at normalised position `i / (total_bars - 1)`. The
+earlier hardcoded three-segment curve and the `tension_modifier`
+affect field are superseded by the templates.
 
-**Tension curve:** piecewise linear, `total_bars` entries, index 0 = bar 1.
-Three segments:
-1. Bars 1 → climax: rises from 0.1 to 1.0.
-2. Bars climax → (total_bars − 4): falls from 1.0 to 0.3.
-3. Final 4 bars: falls from 0.3 to 0.05.
-
-`affect` modifies the curve shape if it appears in `affects.yaml` and
-has a `tension_modifier` field. If the affect is unknown or has no
-modifier, the default curve above is used unchanged.
+**Climax bar:** the (first) bar of maximum tension in the sampled
+curve.
 
 **Register apices:** For the instrument assigned to voice 0 (highest
 voice), `register_apex_upper` is the pitch at the 80th percentile of
@@ -35,7 +35,8 @@ its sounding range:
 For the instrument assigned to the highest-indexed voice (lowest voice),
 `register_apex_lower` is the 60th percentile of its sounding range.
 
-Raises `ValueError` if `total_bars < 8`.
+Asserts `total_bars >= 8` and a well-formed curve template
+(positions strictly ascending over 0.0..1.0, tensions in [0, 1]).
 
 ### `tension_at(arc: DramaturgicArc, bar: int) -> float`
 
@@ -59,32 +60,7 @@ constraint.
 
 ## Tests
 
-### `test_plan_arc_climax_bar`
-For `total_bars=20`: assert `arc.climax_bar == 15`.
-
-### `test_plan_arc_curve_length`
-Assert `len(arc.tension_curve) == total_bars`.
-
-### `test_plan_arc_curve_rises_to_climax`
-Assert `arc.tension_curve[arc.climax_bar - 1] > arc.tension_curve[0]`.
-
-### `test_plan_arc_curve_final_low`
-Assert `arc.tension_curve[-1] <= 0.1`.
-
-### `test_plan_arc_too_short`
-Assert `plan_arc("invention", 4, "Freudigkeit", scoring)` raises
-`ValueError`.
-
-### `test_tension_at_bar_one`
-Assert `tension_at(arc, 1) == arc.tension_curve[0]`.
-
-### `test_tension_at_out_of_range`
-Assert `tension_at(arc, 0)` raises `IndexError`.
-
-### `test_register_target_within_range`
-For every bar 1–total_bars, assert both elements of
-`register_target(arc, 0, bar, scoring, total_bars)` are within the
-sounding range of the voice-0 instrument.
-
-### `test_register_target_min_width`
-Assert `max_midi - min_midi >= 7` for every bar.
+Implemented in `tests/formal_planner_test.py`: arch-curve sampling and
+climax position, curve bounds, unknown-curve rejection, tension_at
+bounds, register_target in-range and minimum width for every bar and
+voice.

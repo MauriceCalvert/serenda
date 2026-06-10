@@ -1,16 +1,27 @@
 # Spec: entry_planner.py
 
 **Responsibility:** Plan the entry sequence — bars, voice assignments,
-treatments, register targets.
+treatments, register targets, explicit octaves.
 
-**File:** `entry_planner.py`
-**Data:** `data/treatments/treatments.yaml` (for valid treatment names)
+**File:** `src/planner/entry_planner.py`
 
----
+As-built deltas from the original draft (code wins):
+- The pair type is `GeneratedSubjectPair` (the generator's product;
+  the hand-authored SubjectPair library is retired). Stretto
+  viability is `pair.stretto_offset is not None` — the generator only
+  stores an offset after its stretto gates pass, so presence implies
+  quality; the draft's `(offset, quality)` list does not exist on the
+  generated pair.
+- Registers are soft targets (L003): when a degree line does not fit
+  the arc-derived register, `fit_register` widens it progressively
+  (3, 6, 9, ... semitones, clamped to the instrument), then tries an
+  octave shift either way, then the full instrument range, and raises
+  only when the line fits nowhere on the instrument. The draft's
+  single widen-by-3 ladder failed routinely near the climax, where
+  arc registers are only ~7 semitones wide.
+- v1 plans exactly two voices (v1_plan ruling 2).
 
-## Functions
-
-### `plan_entries(key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], arc: DramaturgicArc, pair: SubjectPair, voice_count: int, genre: str, scoring: Scoring, entry_voice_order: list[int] | None = None) -> list[EntrySpec]`
+### `plan_entries(key_journey: list[tuple[int, str]], cadences: list[CadenceSpec], arc: DramaturgicArc, pair: GeneratedSubjectPair, voice_count: int, total_bars: int, scoring: Scoring, entry_voice_order: list[int] | None = None) -> list[EntrySpec]`
 
 Returns a list of EntrySpecs covering the exposition, development, and
 peroration.

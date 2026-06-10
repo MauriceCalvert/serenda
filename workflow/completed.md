@@ -1,5 +1,36 @@
 # Completed
 
+## 2026-06-10 FORMAL-PLANNER: arc/key/cadence/entry planners + tracer (v1 item 4)
+
+New src/planner/{key_planner,arc_planner,cadence_planner,entry_planner,
+formal_planner}.py and src/tracer.py. formal_planner.plan(brief, pair,
+scoring, tension_curve) -> coverage-validated FormalPlan via
+key allocation -> arc -> cadences -> entries -> episodes (as-built
+episode_planner consumed unchanged). Decisions baked in and reflected
+in the Tier4 specs in the same commit:
+- Tension curves are the named templates of tension_curves.yaml
+  (ruling 4); climax = bar of max sampled tension; the draft's
+  hardcoded 3-segment curve and tension_modifier are superseded.
+- Key journey KEYS come from brief.subject_key_path (single source of
+  truth, L017); key_planner only allocates bars (35% / equal middles /
+  return at 80%) and merges the octave-answer tonic repeat.
+- Final PAC resolves at total_bars (draft's total_bars - 1 leaves the
+  last bar uncovered, contradicting formal_plan.als NoGaps).
+- Entry planning runs over the as-built GeneratedSubjectPair; stretto
+  viability = stretto_offset present (generator gates imply quality).
+- Registers are soft targets (L003): fit_register widens
+  progressively then octave-shifts then falls back to the instrument
+  range; the draft's single widen-by-3 failed routinely at the climax
+  where arc registers are ~7 semitones wide.
+- Invention default 34 bars (ruling 2's ~30-40), minimum 12.
+- validate_plan_invariants mirrors formal_plan.als at runtime: gaps,
+  overlaps, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
+  coverage; FormalPlan.coverage_validated set only after it passes.
+- tracer.py per tracer.md (L1/L2/L3/L4 + trace_decision + a Scores
+  block for the ruling-7 dashboard), singleton, off by default.
+24 new tests incl. a full plan() assembly over a hand-built pair.
+Suite: 304 passed.
+
 ## 2026-06-10 CADENCE-RENDERER: template stamps for PAC/IAC/DC/HC (v1 item 3)
 
 New src/cadence/cadence_renderer.py: render_cadence(spec, metre,

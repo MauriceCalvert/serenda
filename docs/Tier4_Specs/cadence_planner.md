@@ -19,10 +19,13 @@ never written).
 Returns one CadenceSpec per key arrival plus the final cadence.
 
 Rules:
-- Final cadence: PAC, resolution bar = `total_bars - 1`, consuming 2 bars.
-- Intermediate cadences: resolution bar = 2 bars before the next key
-  area's start bar. E.g. if the next area starts at bar 12, resolution
-  falls at bar 11.
+- Final cadence: PAC, resolution bar = `total_bars`, consuming 2 bars.
+  (An earlier draft said `total_bars - 1`, which leaves the last bar
+  uncovered and contradicts formal_plan.als NoGaps.)
+- Intermediate cadences: resolution bar = 1 bar before the next key
+  area's start bar (the 2-bar cadence then occupies the two bars
+  preceding the arrival). E.g. if the next area starts at bar 12,
+  resolution falls at bar 11.
 - A computed intermediate cadence whose resolution bar equals
   `total_bars - 1` is merged with the final cadence (no duplicate).
 - `cadence_type_for` determines the type from tension and structural

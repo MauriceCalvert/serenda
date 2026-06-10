@@ -1,0 +1,181 @@
+"""Cadence planner — places cadences at key arrivals (spec:
+docs/Tier4_Specs/cadence_planner.md).
+
+All cadences, including the final PAC, are planned here and rendered
+by cadence_renderer. The final PAC resolves at total_bars (the
+earlier spec draft said total_bars - 1, which leaves the last bar
+uncovered and contradicts formal_plan.als NoGaps; corrected in the
+spec alongside this implementation).
+"""
+
+import logging
+from fractions import Fraction
+from pathlib import Path
+
+from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
+from common.constants import CADENCE_TEMPLATE_FOR_TYPE
+from common.domain import CadenceSpec, DramaturgicArc, Scoring
+from planner import arc_planner, entry_planner
+from planner.key_planner import is_major, key_at_bar
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+HC_BARS: int = 1
+FULL_CADENCE_BARS: int = 2
+
+
+def cadence_type_for(tension: float, structural_weight: str) -> str:
+    """Type table (cadence_planner.md)."""
+    if structural_weight == "final":
+        return "PAC"
+    if structural_weight == "major":
+        if tension >= 0.6:
+            return "PAC"
+        if tension >= 0.3:
+            return "IAC"
+        return "HC"
+    if structural_weight == "minor":
+        return "HC"
+    assert False, f"Unknown structural_weight {structural_weight!r}"
+
+
+def suspension_for(tension: float, inversion_interval: int) -> str | None:
+    """Suspension table; PR-021: no 4-3 at Jv = -7."""
+    if tension >= 0.7:
+        return "7-6" if inversion_interval == 7 else "4-3"
+    if tension >= 0.4:
+        return "7-6"
+    return None
+
+
+def cadence_bar_range(spec: CadenceSpec) -> range:
+    """Bars consumed by this cadence."""
+    return range(spec.bar - spec.bars + 1, spec.bar + 1)
+
+
+def _octaves_for(
+    cadence_type: str,
+    local_key: str,
+    start_bar: int,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+    metre: tuple[int, int],
+    templates_path: Path,
+) -> dict[int, list[int]]:
+    """Explicit per-note octaves for both template voices (L025)."""
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=templates_path,
+        name=CADENCE_TEMPLATE_FOR_TYPE[cadence_type],
+        metre=metre,
+    )
+    voices: list[int] = sorted(scoring.assignments)
+    soprano_voice: int = voices[0]
+    bass_voice: int = voices[-1]
+    octaves: dict[int, list[int]] = {}
+    for voice, line in (
+        (soprano_voice, template.soprano),
+        (bass_voice, template.bass),
+    ):
+        register: tuple[int, int] = arc_planner.register_target(
+            arc=arc, voice=voice, bar=start_bar, scoring=scoring,
+            total_bars=total_bars,
+        )
+        inst = scoring.assignments[voice]
+        register = entry_planner.fit_register(
+            degrees=list(line.degrees),
+            key=local_key,
+            register=register,
+            instrument_range=(inst.sounding_low, inst.sounding_high),
+            voice=voice,
+            bar=start_bar,
+        )
+        octaves[voice] = entry_planner.assign_octaves(
+            degrees=list(line.degrees), key=local_key, register=register,
+        )
+    return octaves
+
+
+def plan_cadences(
+    key_journey: list[tuple[int, str]],
+    arc: DramaturgicArc,
+    total_bars: int,
+    metre: tuple[int, int],
+    scoring: Scoring,
+    templates_path: Path,
+    inversion_interval: int,
+) -> list[CadenceSpec]:
+    """One cadence per key arrival plus the final PAC at total_bars."""
+    assert len(key_journey) >= 1, "empty key journey"
+
+    home_key: str = key_journey[0][1]
+
+    planned: list[tuple[int, str, str]] = []  # (resolution_bar, type, local_key)
+
+    # Intermediate: resolve one bar before each later arrival.
+    for arrival_bar, arrival_key in key_journey[1:]:
+        resolution: int = arrival_bar - 1
+        if resolution >= total_bars - 1:
+            continue  # merges into the final cadence
+        tension: float = arc_planner.tension_at(arc=arc, bar=resolution)
+        weight: str = "major" if is_major(key=arrival_key) else "minor"
+        ctype: str = cadence_type_for(tension=tension, structural_weight=weight)
+        local_key: str = key_at_bar(key_journey=key_journey, bar=resolution)
+        planned.append((resolution, ctype, local_key))
+
+    # Final PAC resolves on the last bar, in the home key.
+    planned.append((total_bars, "PAC", home_key))
+
+    # Overlap demotion: earlier arrival drops when bar ranges collide.
+    accepted: list[tuple[int, str, str]] = []
+    for item in sorted(planned, key=lambda t: t[0]):
+        bar, ctype, local_key = item
+        bars: int = HC_BARS if ctype == "HC" else FULL_CADENCE_BARS
+        rng: set[int] = set(range(bar - bars + 1, bar + 1))
+        collision: tuple[int, str, str] | None = None
+        for prev in accepted:
+            pbars: int = HC_BARS if prev[1] == "HC" else FULL_CADENCE_BARS
+            if rng & set(range(prev[0] - pbars + 1, prev[0] + 1)):
+                collision = prev
+                break
+        if collision is not None:
+            _logger.warning(
+                "cadence at bar %d (%s) demoted: overlaps cadence at bar %d; "
+                "key arrival treated as passing modulation",
+                collision[0], collision[1], bar,
+            )
+            accepted.remove(collision)
+        accepted.append(item)
+
+    specs: list[CadenceSpec] = []
+    for bar, ctype, local_key in sorted(accepted, key=lambda t: t[0]):
+        bars = HC_BARS if ctype == "HC" else FULL_CADENCE_BARS
+        is_final: bool = bar == total_bars
+        tension = arc_planner.tension_at(arc=arc, bar=bar)
+        specs.append(CadenceSpec(
+            bar=bar,
+            cadence_type=ctype,
+            local_key=local_key,
+            suspension=suspension_for(
+                tension=tension, inversion_interval=inversion_interval,
+            ),
+            bars=bars,
+            octaves=_octaves_for(
+                cadence_type=ctype,
+                local_key=local_key,
+                start_bar=bar - bars + 1,
+                arc=arc,
+                scoring=scoring,
+                total_bars=total_bars,
+                metre=metre,
+                templates_path=templates_path,
+            ),
+        ))
+        _logger.debug(
+            "cadence: bar %d %s in %s (final=%s)", bar, ctype, local_key, is_final,
+        )
+
+    assert specs[-1].cadence_type == "PAC" and specs[-1].bar == total_bars, (
+        "the last cadence must be the final PAC"
+    )
+    return specs

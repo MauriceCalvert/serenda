@@ -1,59 +1,52 @@
-# Spec: planner.py
+# Spec: formal_planner.py
 
-**Responsibility:** Top-level Specification layer orchestrator. Takes a
-brief and produces a complete, validated FormalPlan.
+**Responsibility:** Top-level Specification layer orchestrator. Takes
+the resolved brief and the generated subject pair and produces a
+complete, validated FormalPlan.
 
-**File:** `planner.py`
+**File:** `src/planner/formal_planner.py` (named per M006; the draft's
+`planner.py` was too generic)
 
 ---
 
-## Class: Planner
+## Function: `plan`
 
-### `Planner.__init__(self)`
+### `plan(brief: ResolvedBrief, pair: GeneratedSubjectPair, scoring: Scoring, tension_curve: str, total_bars: int | None = None) -> FormalPlan`
 
-Instantiates private sub-planner instances. No configuration.
-
-### `Planner.plan(self, key: str, metre: Fraction, tempo: int, affect: str, pair: SubjectPair, voice_count: int, genre: str, scoring: Scoring) -> FormalPlan`
+`tension_curve` is the resolved curve NAME (brief field if present,
+else the affect's `default_tension_curve`; resolution happens in the
+driver — v1_plan ruling 4).
 
 Calls sub-planners in this fixed order:
 
-1. `validate_scoring(scoring, voice_count)`
-2. `validate_pair(pair)`
-3. `total_bars = self._estimate_total_bars(genre, tempo, affect)`
-4. `key_journey = key_planner.plan_key_journey(genre, total_bars, key)`
-5. `arc = arc_planner.plan_arc(genre, total_bars, affect, scoring)`
-6. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, metre, scoring, self._templates_path, pair.inversion_interval)`
-7. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, genre, scoring)`
-8. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring)`
-9. `self._validate_coverage(entries, episodes, cadences, pair, total_bars, metre)`
-10. Return `FormalPlan(genre, voice_count, total_bars, metre, entries, episodes, cadences, arc, coverage_validated=True)`
+1. Validate scoring size against `brief.voice_count` and `total_bars`
+   against the genre minimum.
+2. `key_journey = key_planner.allocate_key_bars(brief.subject_key_path, total_bars)`
+3. `arc = arc_planner.plan_arc(total_bars, tension_curve, scoring)`
+4. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, brief.metre, scoring, templates_path, brief.inversion_distances[0])`
+5. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring)`
+6. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring, brief.scope)`
+7. `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count)`
+8. Return `FormalPlan(..., coverage_validated=True)`.
 
 Raises `ValueError` from any step that fails validation.
 
-### `Planner._estimate_total_bars(self, genre: str, tempo: int, affect: str) -> int`
+### Bar counts
 
-Default bar counts and per-genre minimums:
+| genre   | default bars | minimum bars |
+|---------|-------------|--------------|
+| invention | 34 (v1_plan ruling 2: ~30-40) | 12 |
+| fugue_2   | 48          | 20           |
 
-| genre     | default bars | minimum bars |
-|-----------|-------------|--------------|
-| invention | 22          | 12           |
-| fugue     | 48          | 20           |
-| ricercar  | 36          | 16           |
-| canzona   | 28          | 14           |
-| fantasia  | 30          | 14           |
-| bicinium  | 18          | 10           |
+### `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count) -> None`
 
-`tempo` and `affect` do not modify these in the initial implementation.
-
-The minimum per genre replaces the global floor of 8 that appeared in
-`arc_planner` and `key_planner`. Those modules now receive only values
-already validated against the genre minimum. The genre minimum is the
-smallest piece length that allows the key journey for that genre to
-place at least one cadence per key area with a minimum of 3 bars
-between arrivals.
-
-Raises `ValueError` if `total_bars < GENRE_MIN_BARS[genre]`, naming
-both the requested value and the genre minimum.
+Runtime mirror of `validation/formal_plan.als`. Raises `ValueError`
+naming the offending bars/sections on: coverage gaps (NoGaps),
+any cross- or same-type overlap, stretto-iff-delay violations,
+PAC/IAC/DC not spanning 2 bars, HC not spanning 1-2 bars, missing or
+non-PAC final cadence, a voice that never leads an entry, voice
+indices out of range, or fewer entries than voices. The
+`coverage_validated` flag on FormalPlan is set only after this passes.
 
 ### `Planner._validate_coverage(self, entries: list[EntrySpec], episodes: list[EpisodeSpec], cadences: list[CadenceSpec], pair: SubjectPair, total_bars: int, bar_length: Fraction) -> None`
 
