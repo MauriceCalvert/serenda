@@ -48,7 +48,7 @@ any given time position, the highest-sounding note appears first
 | `genre` | `plan.genre` |
 | `voices` | `plan.voice_count` |
 
-`anacrusis` is omitted: brava does not use anacrusis bars.
+`anacrusis` is omitted: bravi does not use anacrusis bars.
 
 ---
 
@@ -80,11 +80,11 @@ exactly.
 | `beat` | float | `float(note.onset % plan.bar_length) + 1.0`, 1-based | no — present on every row |
 | `notename` | string | see Notename Derivation | no — present on every row |
 | `degree` | integer | `note.degree`, 1-based diatonic (1–7) | no — present on every row |
-| `harmony` | string | always empty in brava (no per-beat harmony data) | **omitted entirely** |
+| `harmony` | string | always empty in bravi (no per-beat harmony data) | **omitted entirely** |
 | `phrase` | string | non-empty at first note of each section only | yes — blank elsewhere |
 | `cadence` | string | `CadenceSpec.cadence_type`, non-empty only at cadence resolution bar | yes — blank elsewhere |
 
-`harmony` is always omitted because brava does not compute per-beat
+`harmony` is always omitted because bravi does not compute per-beat
 harmony; the column has no data for any row.
 
 The presence rule means a minimal extended file with no cadences still
@@ -288,7 +288,7 @@ cadence field, and it is the first note by sort order in that bar.
 
 ### `test_write_note_harmony_column_absent`
 Assert `"harmony"` does not appear in the column header, even with
-`extended=True`. Brava has no harmony data.
+`extended=True`. Bravi has no harmony data.
 
 ### `test_write_note_extended_default_follows_debugging`
 Monkeypatch `utils.debugging` to return `True`; call `write_note`

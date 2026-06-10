@@ -54,7 +54,7 @@ all durations in `VALID_DURATIONS` down to `Fraction(1, 16)`).
 `Fraction(3,32)` and `Fraction(1,32)` require divisions = 32 to
 express as integers. If either duration appears in the note list,
 raise `NotImplementedError` with message `"32nd-note export not yet
-supported"`. These durations are valid in brava but rare in baroque
+supported"`. These durations are valid in bravi but rare in baroque
 keyboard textures; the restriction can be lifted by changing
 DIVISIONS_PER_QUARTER to 32 when needed.
 

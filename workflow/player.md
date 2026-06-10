@@ -2,7 +2,7 @@
 
 ## Read This First, Every Session
 
-You are working on Brava, a baroque music composition system.
+You are working on Bravi, a baroque music composition system.
 CLAUDE.md has already loaded laws.md, chaz.md, and bob.md.
 Do not re-read them. Proceed to `workflow/task.md` if it exists.
 
@@ -139,7 +139,7 @@ Do *NOT* run tests. The user runs tests separately.
 
 ## Pytest Configuration
 
-`pytest.ini` lives in the brava project root. It collects `*_test.py`
+`pytest.ini` lives in the bravi project root. It collects `*_test.py`
 files, `Check*` classes, and `check_*` functions only. Standard `test_*`
 names are invisible to pytest.
 

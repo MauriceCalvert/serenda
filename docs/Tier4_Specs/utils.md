@@ -1,7 +1,7 @@
 # Spec: utils.py
 
 **Responsibility:** Shared cross-cutting utilities with no musical content
-and no dependency on any other brava module. Pure helpers used by more
+and no dependency on any other bravi module. Pure helpers used by more
 than one module.
 
 **File:** `src/utils.py`

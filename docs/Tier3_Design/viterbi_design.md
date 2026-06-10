@@ -70,7 +70,7 @@ fragments rather than sequencing one.
 Three systems, already existing, connected by a new interface.
 
 ```
-Brava                              Andante
+Bravi                              Andante
 ─────                              ───────
 
 Subject generator                  Viterbi engine
@@ -710,13 +710,13 @@ hard limits; the register estimate guides the soft planning.
 
 ## What Is New
 
-### Episode Planner (Brava)
+### Episode Planner (Bravi)
 
 Determines per episode: which skeleton, transposition interval,
 repetition count, fragmentation schedule, voice assignment. Small
 module, ~100 lines.
 
-### Rhythmic Transform Selector (Brava)
+### Rhythmic Transform Selector (Bravi)
 
 Chooses the rhythmic transform per repetition: original, diminished,
 augmented, or augmented-then-fragmented. Governed by repetition
@@ -725,15 +725,15 @@ complementary density. Small module, ~150 lines. Data-driven (A003):
 transform patterns and selection weights in YAML. Interface must
 accommodate Andante's full diminution table from the start.
 
-### Episode Renderer (Brava → Andante bridge)
+### Episode Renderer (Bravi → Andante bridge)
 
 For each repetition: transposes skeleton, applies diminution, calls
 `generate_voice` twice (leader then follower), concatenates results.
-Moderate module, ~200 lines. The bridge between Brava's planning
+Moderate module, ~200 lines. The bridge between Bravi's planning
 domain (degrees, zones, skeletons) and Andante's execution domain
 (MIDI pitches, KeyInfo, Viterbi grids).
 
-### Skeleton Extractor (Brava)
+### Skeleton Extractor (Bravi)
 
 Extracts paired skeletons from the subject+CS at zone boundaries.
 Small module, ~80 lines. Mostly a reorganisation of data already

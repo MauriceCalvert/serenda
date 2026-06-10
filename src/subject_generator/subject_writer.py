@@ -1,6 +1,6 @@
 """Write MIDI and .note listening demo files from GeneratedSubjectPair output.
 
-Run from the brava root:
+Run from the bravi root:
     python tools/subject_writer.py [--affect Freude] [--genre invention]
                                    [--n 10] [--tempo 80] [--seed 0]
                                    [--out output/subjects]
@@ -157,7 +157,7 @@ def _midi_name(midi: int) -> str:
 
 
 def _parse_key(home_key: str) -> tuple[int, str]:
-    """Return (root_pitch_class, mode) from a brava key string."""
+    """Return (root_pitch_class, mode) from a bravi key string."""
     if home_key.endswith("m") and len(home_key) > 1:
         root, mode = home_key[:-1], "minor"
     else:

@@ -28,7 +28,7 @@ These compare your generated material to a reference corpus statistically:
 
 **Practical recommendation for your situation**
 
-Given that Brava operates at the cell/phrase level and you're assembling material into N-bar segments, I'd suggest a weighted sum of:
+Given that Bravi operates at the cell/phrase level and you're assembling material into N-bar segments, I'd suggest a weighted sum of:
 
 1. **Hard penalty count** (parallel 5ths/8ves, voice crossing, bad resolutions) — each violation gets a large negative weight. These are dealbreakers.
 2. **Voice-leading smoothness** — sum of absolute melodic intervals across all voices, normalised by number of notes. Lower is better (Huron's pitch proximity).

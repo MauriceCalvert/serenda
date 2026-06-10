@@ -4,10 +4,10 @@ Generates a subject pair, picks vertical cell pairs from the cell tables,
 chains them using horizontal smoothness, validates the seam zone for
 counterpoint faults, and writes a MIDI file with the best chains.
 
-Run from brava/src:
+Run from bravi/src:
     python -m POC.chain_poc [--seed N] [--key C] [--chains 5]
 
-Or from brava/:
+Or from bravi/:
     PYTHONPATH=src python POC/chain_poc.py [--seed N]
 """
 

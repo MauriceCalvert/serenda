@@ -1,7 +1,7 @@
-# GEMINI.md - Brava Project Context
+# GEMINI.md - Bravi Project Context
 
 ## Project Overview
-**Brava** is a high-intelligence system for generating **Beautiful Baroque Imitative Music** (specifically fugues and inventions). It follows a "declare-then-fill" philosophy: the system first plans the formal structure and musical constraints (Specification Layer), then uses deterministic algorithms to realize those plans into notes (Realization Layer).
+**Bravi** is a high-intelligence system for generating **Beautiful Baroque Imitative Music** (specifically fugues and inventions). It follows a "declare-then-fill" philosophy: the system first plans the formal structure and musical constraints (Specification Layer), then uses deterministic algorithms to realize those plans into notes (Realization Layer).
 
 ### Core Philosophy
 - **Declare-then-fill:** Planning is separate from realization.

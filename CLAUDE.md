@@ -1,4 +1,4 @@
-# Brava Project Guide — Claude Code
+# Bravi Project Guide — Claude Code
 
 You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`

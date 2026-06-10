@@ -2,7 +2,7 @@
 
 Provides the five standard baroque transformations (identity, inversion,
 retrograde, diminution, augmentation) on abstract interval patterns, plus
-pattern extraction from brava degree sequences and pattern realisation back
+pattern extraction from bravi degree sequences and pattern realisation back
 to degree sequences.
 
 All functions operate on IntervalPattern, which stores signed diatonic steps
@@ -87,7 +87,7 @@ def extract_interval_pattern(
     degrees:   list[int],
     durations: list[Fraction],
 ) -> IntervalPattern:
-    """Build an IntervalPattern from a brava 1-based degree sequence.
+    """Build an IntervalPattern from a bravi 1-based degree sequence.
 
     degrees:   1-based diatonic degrees (tonic=1 through 7).
     durations: whole-note durations, one per note.
@@ -132,7 +132,7 @@ def realise_pattern(
     pattern:        IntervalPattern,
     start_degree:   int,
 ) -> tuple[list[int], list[Fraction]]:
-    """Realise an IntervalPattern as (degrees, durations) using brava 1-based degrees.
+    """Realise an IntervalPattern as (degrees, durations) using bravi 1-based degrees.
 
     Walks diatonic steps from start_degree, wrapping within 1-7.
     Returns a pair of lists with the same length (number of notes).

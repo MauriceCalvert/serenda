@@ -8,13 +8,13 @@ Each step below is one chat. Tick the checkbox when done.
 ## Context for every chat
 
 You are addressing findings from the musical edge-case matrix in
-`D:\projects\Barok\barok\source\brava\validation\problem_scenarios.md`.
+`D:\projects\Barok\barok\source\bravi\validation\problem_scenarios.md`.
 The scenarios and their verdicts are documented there. Each step below
 names the scenario codes being addressed, the spec file to rewrite, and
 exactly what must change. Rewrite the full file; no diffs.
 
 The specs live in:
-`D:\projects\Barok\barok\source\brava\docs\Tier3_Specs\`
+`D:\projects\Barok\barok\source\bravi\docs\Tier3_Specs\`
 
 ---
 

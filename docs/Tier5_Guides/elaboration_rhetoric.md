@@ -52,7 +52,7 @@ replaces segments of the melody itself. The skeleton is preserved;
 the surface is new. Both were expected of performers in the baroque:
 the written score was a framework, not a final text.
 
-**Relevance to Brava.** The answer generator already places chord tones
+**Relevance to Bravi.** The answer generator already places chord tones
 on strong beats and non-chord tones on weak beats. Melodic recomposition
 would require a higher-level module that assesses the "interest" of a
 melodic contour (range, direction changes, approach to structural tones)
@@ -92,7 +92,7 @@ baroque vocabulary:
 - Neapolitan sixth: exists in late baroque (Corelli, Bach) but is
   used sparingly, typically in minor keys approaching a cadence.
 
-**Relevance to Brava.** The cadence planner already selects cadence types.
+**Relevance to Bravi.** The cadence planner already selects cadence types.
 Harmonic enrichment would operate between the key planner and the note
 writer, inserting secondary dominants, applied chords, and suspensions
 into the harmonic grid. The laws already permit 4-3 and 7-6 suspensions;
@@ -135,7 +135,7 @@ material); parallel motion blends them (they lock together); free
 counterpoint separates them (they assert independence). Alternating
 these across episodes is itself a major source of variety and contrast.
 
-**Relevance to Brava.** The episode techniques document already
+**Relevance to Bravi.** The episode techniques document already
 distinguishes imitative from parallel-6ths episodes. Textural contrast
 between sections is the higher-level application of this principle.
 
@@ -169,7 +169,7 @@ boundaries are fluid, but this fluidity comes from overlapping entries
 and elided cadences, not from asymmetric phrase construction. Irregular
 phrase lengths (3+5, 5+3) are not a baroque device.
 
-**Relevance to Brava.** The baroque_rhythmic_cells document defines the
+**Relevance to Bravi.** The baroque_rhythmic_cells document defines the
 rhythmic vocabulary. Rhythmic sophistication at the phrase level requires
 the planner to specify where harmonic acceleration occurs — this is
 architectural, not local.
@@ -214,7 +214,7 @@ fulfils. A subject that implies no countersubject, an episode that
 goes nowhere, a binary form whose second half merely repeats the
 first — these are failures of formal implication, not of note choice.
 
-**Relevance to Brava.** The arc planner and planner already operate at
+**Relevance to Bravi.** The arc planner and planner already operate at
 this level — they decide formal structure, episode placement, and key
 journeys. This strategy validates that architecture: the formal plan
 is where the music's coherence is determined.
@@ -261,7 +261,7 @@ the return to the home key creates closure.
 episodes modulate between entries in different keys. The key journey is
 not decorative; it is the large-scale structure of the piece.
 
-**Relevance to Brava.** The key planner already determines the key
+**Relevance to Bravi.** The key planner already determines the key
 journey and constrains destinations to closely related keys, which is
 correct for baroque. The key journey is an expressive resource: which
 keys are visited, in what order, and how the return is prepared all
@@ -293,7 +293,7 @@ bass patterns, style brisé.
 of the later galant and Classical styles). Hand-crossing as a routine
 device (exists in Scarlatti but is exceptional).
 
-**Relevance to Brava.** The pair design already addresses registral
+**Relevance to Bravi.** The pair design already addresses registral
 separation. The principle of exploiting registral contrast — wide
 spacing for clarity, narrow spacing for intensity — applies directly.
 

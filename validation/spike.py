@@ -4,7 +4,7 @@ Purpose: force every layer to connect and expose assumption gaps before
 the full codebase is committed.  This script is NOT production code.
 Hard-coded plan; no Planner is involved.
 
-Run from the brava root:
+Run from the bravi root:
     python validation/spike.py
 
 Output: output/spike_subject09.mid, output/spike_subject17.mid, output/spike_subject19.mid
