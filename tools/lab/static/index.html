@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Serenda lab</title>
+<style>
+:root {
+  --bg: #f4f3ef; --panel: #ffffff; --border: #ddd9d0; --text: #2c2c2a;
+  --muted: #807d75; --accent: #1d5fa5; --accent-bg: #e8f0fa;
+  --good: #2e7d4f; --bad: #b03030; --v0: #1d9e75; --v1: #7f77dd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: var(--panel); border-bottom: 1px solid var(--border);
+  padding: 10px 16px; position: sticky; top: 0; z-index: 5; }
+.toolbar .title { font-size: 17px; font-weight: 600; margin-right: 10px; }
+select, input[type=number], input[type=text], button {
+  font: inherit; color: inherit; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+input[type=number] { width: 72px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent);
+  font-weight: 600; padding: 5px 18px; }
+button.primary:disabled { opacity: 0.5; cursor: wait; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
+.chip { border: 1px solid var(--border); border-radius: 14px; padding: 3px 12px;
+  cursor: pointer; background: var(--panel); font-size: 12px; user-select: none; }
+.chip.on { background: var(--accent-bg); border-color: var(--accent);
+  color: var(--accent); font-weight: 600; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 12px; padding: 12px 16px; align-items: start; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 10px; align-content: start; }
+.panel { background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; }
+.panel h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center; }
+.panel h3 .reset { color: var(--muted); cursor: pointer; font-weight: 400;
+  font-size: 12px; }
+.panel h3 .reset:hover { color: var(--accent); }
+.gnote { font-size: 11px; color: var(--muted); margin: -2px 0 6px; }
+.knob { display: flex; align-items: center; gap: 7px; margin: 4px 0; }
+.knob label { width: 138px; color: var(--muted); cursor: help;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.knob input[type=range] { flex: 1; min-width: 60px; accent-color: var(--accent); }
+.knob .val { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.knob.changed .val { color: var(--accent); font-weight: 700; }
+.knob .undo { width: 14px; color: var(--muted); cursor: pointer;
+  visibility: hidden; text-align: center; }
+.knob.changed .undo { visibility: visible; }
+.showall { font-size: 12px; color: var(--accent); cursor: pointer;
+  margin-top: 6px; display: inline-block; }
+.right { display: flex; flex-direction: column; gap: 10px;
+  position: sticky; top: 58px; }
+canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
+.transport { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.transport .bar { flex: 1; height: 5px; background: var(--bg);
+  border-radius: 3px; cursor: pointer; position: relative; }
+.transport .bar .fill { height: 5px; background: var(--accent);
+  border-radius: 3px; width: 0%; }
+.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  margin-top: 8px; }
+.metric { background: var(--bg); border-radius: 6px; padding: 6px 8px; }
+.metric .k { font-size: 11px; color: var(--muted); }
+.metric .v { font-size: 16px; font-weight: 600; }
+.faults { margin-top: 8px; font-size: 12px; max-height: 110px; overflow: auto; }
+.faults .f { color: var(--bad); }
+.runs { max-height: 320px; overflow: auto; }
+.run { border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px;
+  margin-bottom: 5px; cursor: pointer; display: flex; justify-content: space-between;
+  gap: 6px; align-items: center; }
+.run:hover { border-color: var(--accent); }
+.run.sel { background: var(--accent-bg); border-color: var(--accent); }
+.run.pin { outline: 2px solid var(--v0); }
+.run .meta { color: var(--muted); font-size: 11px; }
+.run .flt-ok { color: var(--good); } .run .flt-bad { color: var(--bad); }
+.difftab { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+.difftab td, .difftab th { border-top: 1px solid var(--border);
+  padding: 2px 4px; text-align: left; }
+.err { background: #fbe9e9; color: var(--bad); border: 1px solid #eec;
+  border-radius: 6px; padding: 6px 10px; margin: 8px 16px; display: none; }
+.curve-svg { width: 100%; height: 150px; }
+.curve-svg circle { fill: var(--v0); cursor: grab; }
+.curve-svg polyline { fill: none; stroke: var(--v0); stroke-width: 2; }
+.spin { display: none; color: var(--muted); }
+.spin.on { display: inline; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="title">Serenda lab</span>
+  <select id="genre"></select>
+  <select id="affect"></select>
+  <select id="homekey"></select>
+  <select id="curve"></select>
+  <select id="archetype"></select>
+  <label>seed <input type="number" id="seed" value="42" style="width:78px"></label>
+  <label>bpm <input type="number" id="tempo" value="96" style="width:62px"></label>
+  <label>bars <input type="number" id="bars" placeholder="auto" style="width:62px"></label>
+  <span style="flex:1"></span>
+  <input type="text" id="presetname" placeholder="preset name" style="width:130px">
+  <button id="savepreset">save</button>
+  <select id="loadpreset"><option value="">presets…</option></select>
+  <button class="primary" id="compose">compose</button>
+  <button id="compose5">5 seeds</button>
+  <span class="spin" id="spin">composing…</span>
+</div>
+
+<div class="err" id="err"></div>
+<div class="chips" id="chips"></div>
+
+<div class="main">
+  <div class="groups" id="groups"></div>
+  <div class="right">
+    <div class="panel">
+      <h3><span id="piecename">no piece yet</span>
+        <span class="reset" id="opensys" title="open .mid in system player">system player ↗</span></h3>
+      <canvas id="roll" height="300"></canvas>
+      <div class="transport">
+        <button id="play" disabled>►</button>
+        <div class="bar" id="seek"><div class="fill" id="seekfill"></div></div>
+        <span id="pos" style="font-variant-numeric:tabular-nums">–</span>
+        <select id="instrument" title="playback instrument (browser soundfont; composition is always written for harpsichord)" style="width:118px"></select>
+        <button id="abtoggle" title="toggle between pinned A and selected B" disabled>A/B</button>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <div class="faults" id="faults"></div>
+    </div>
+    <div class="panel">
+      <h3>runs <span class="reset" id="refreshruns">refresh</span></h3>
+      <div class="runs" id="runs"></div>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <button id="pinbtn" style="flex:1">pin as A</button>
+        <button id="diffbtn" style="flex:1">diff vs A</button>
+      </div>
+      <div id="diff"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEYBOARDS = [
+  ["harpsichord", "harpsichord"],
+  ["acoustic_grand_piano", "grand piano"],
+  ["bright_acoustic_piano", "bright piano"],
+  ["church_organ", "church organ"],
+  ["reed_organ", "reed organ"],
+  ["clavinet", "clavinet"],
+  ["celesta", "celesta"],
+  ["synth", "basic synth (offline)"],
+];
+const state = {
+  meta: null, manifest: null,
+  overrides: {},            // knobId -> value (numbers; curves -> points array)
+  defaults: {},             // knobId -> default value from live files
+  knobInfo: {},             // knobId -> manifest knob entry
+  showAll: {},              // groupId -> bool
+  chip: "all",              // all | changed | <groupId>
+  runs: [], selected: null, pinned: null,
+  notes: null, noteRun: null,
+  audio: null, playing: false, startCtx: 0, startPos: 0, durSec: 0,
+  scheduled: [], raf: 0, abActive: false,
+  instName: localStorage.getItem("serenda_lab_inst") || "harpsichord",
+  inst: null, instFor: "",
+};
+
+function err(msg) { const e = $("err"); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
+async function api(path, body) {
+  const opt = body ? {method: "POST", body: JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+// ---------- toolbar ----------
+function fillSelect(sel, items, value) {
+  sel.innerHTML = "";
+  for (const it of items) {
+    const o = document.createElement("option");
+    o.value = it; o.textContent = it; sel.appendChild(o);
+  }
+  if (value !== undefined) sel.value = value;
+}
+function onAffectChange() {
+  const a = state.meta.affects[$("affect").value];
+  fillSelect($("homekey"), ["auto"].concat(a.keys));
+  $("curve").value = a.default_tension_curve;
+  loadManifest();
+}
+function brief() {
+  const b = {genre: $("genre").value, affect: $("affect").value,
+             seed: parseInt($("seed").value || "42")};
+  if ($("homekey").value !== "auto") b.home_key = $("homekey").value;
+  if ($("curve").value) b.tension_curve = $("curve").value;
+  if ($("archetype").value !== "auto") b.archetype = $("archetype").value;
+  return b;
+}
+
+// ---------- manifest / knobs ----------
+async function loadManifest() {
+  const m = await api(`/api/manifest?affect=${encodeURIComponent($("affect").value)}&genre=${encodeURIComponent($("genre").value)}`);
+  state.manifest = m;
+  state.defaults = {}; state.knobInfo = {};
+  for (const g of m.groups) for (const k of g.knobs) {
+    state.defaults[k.id] = k.value; state.knobInfo[k.id] = k;
+  }
+  renderChips(); renderGroups();
+}
+function changedCount(g) {
+  return g.knobs.filter(k => k.id in state.overrides).length;
+}
+function renderChips() {
+  const c = $("chips"); c.innerHTML = "";
+  const mk = (id, label) => {
+    const s = document.createElement("span");
+    s.className = "chip" + (state.chip === id ? " on" : "");
+    s.textContent = label;
+    s.onclick = () => { state.chip = id; renderChips(); renderGroups(); };
+    c.appendChild(s);
+  };
+  mk("all", "all groups");
+  const n = Object.keys(state.overrides).length;
+  mk("changed", `changed only (${n})`);
+  for (const g of state.manifest.groups) mk(g.id, g.title);
+}
+function fmt(v, step) {
+  const d = (String(step).split(".")[1] || "").length;
+  return Number(v).toFixed(d);
+}
+function renderGroups() {
+  const root = $("groups"); root.innerHTML = "";
+  for (const g of state.manifest.groups) {
+    if (state.chip !== "all" && state.chip !== "changed" && state.chip !== g.id) continue;
+    const div = document.createElement("div"); div.className = "panel";
+    const curated = g.knobs.filter(k => k.curated);
+    const rest = g.knobs.filter(k => !k.curated);
+    const h = document.createElement("h3");
+    h.innerHTML = `<span>${g.title}${changedCount(g) ? ` <span style="color:var(--accent)">· ${changedCount(g)} changed</span>` : ""}</span>`;
+    const reset = document.createElement("span");
+    reset.className = "reset"; reset.textContent = "reset group";
+    reset.onclick = () => {
+      for (const k of g.knobs) delete state.overrides[k.id];
+      persist(); renderChips(); renderGroups();
+    };
+    h.appendChild(reset); div.appendChild(h);
+    if (g.note) { const p = document.createElement("div"); p.className = "gnote"; p.textContent = g.note; div.appendChild(p); }
+    const visible = k => state.chip !== "changed" || (k.id in state.overrides);
+    if (g.knobs.length && g.knobs[0].type === "curve") {
+      renderCurveGroup(div, g);
+    } else {
+      for (const k of curated.filter(visible)) div.appendChild(knobRow(k));
+      const restShown = state.showAll[g.id] || state.chip === "changed";
+      for (const k of rest.filter(visible)) if (restShown) div.appendChild(knobRow(k));
+      if (rest.length && state.chip !== "changed") {
+        const t = document.createElement("span"); t.className = "showall";
+        t.textContent = state.showAll[g.id] ? "show fewer" : `show all (${rest.length} more)`;
+        t.onclick = () => { state.showAll[g.id] = !state.showAll[g.id]; renderGroups(); };
+        div.appendChild(t);
+      }
+    }
+    root.appendChild(div);
+  }
+}
+function knobRow(k) {
+  const row = document.createElement("div");
+  const cur = (k.id in state.overrides) ? state.overrides[k.id] : k.value;
+  row.className = "knob" + ((k.id in state.overrides) ? " changed" : "");
+  const lab = document.createElement("label");
+  lab.textContent = k.label;
+  lab.title = (k.desc ? k.desc + "\n" : "") + k.id + `\ndefault: ${k.value}`;
+  const rng = document.createElement("input");
+  rng.type = "range"; rng.min = k.min; rng.max = k.max; rng.step = k.step; rng.value = cur;
+  const val = document.createElement("span"); val.className = "val";
+  val.textContent = fmt(cur, k.step);
+  const undo = document.createElement("span"); undo.className = "undo";
+  undo.textContent = "↺"; undo.title = "reset to default";
+  rng.oninput = () => {
+    const v = parseFloat(rng.value);
+    if (v === k.value) delete state.overrides[k.id]; else state.overrides[k.id] = v;
+    val.textContent = fmt(v, k.step);
+    row.className = "knob" + ((k.id in state.overrides) ? " changed" : "");
+    persist(); renderChips();
+  };
+  undo.onclick = () => { delete state.overrides[k.id]; persist(); renderChips(); renderGroups(); };
+  row.append(lab, rng, val, undo);
+  return row;
+}
+
+// ---------- tension curve editor ----------
+function renderCurveGroup(div, g) {
+  const sel = $("curve").value;
+  const knob = g.knobs.find(k => k.label === sel) || g.knobs[0];
+  const pts = (state.overrides[knob.id] || knob.value).map(p => [p[0], p[1]]);
+  const note = document.createElement("div"); note.className = "gnote";
+  note.textContent = `editing "${knob.label}" (the brief's curve) — drag points; x clamped between neighbours`;
+  div.appendChild(note);
+  const W = 560, H = 140, PAD = 12;
+  const X = x => PAD + x * (W - 2 * PAD), Y = y => H - PAD - y * (H - 2 * PAD);
+  const iX = px => Math.min(1, Math.max(0, (px - PAD) / (W - 2 * PAD)));
+  const iY = py => Math.min(1, Math.max(0, (H - PAD - py) / (H - 2 * PAD)));
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.classList.add("curve-svg");
+  const draw = () => {
+    svg.innerHTML = `<line x1="${PAD}" y1="${Y(0)}" x2="${W-PAD}" y2="${Y(0)}" stroke="#ddd"/>` +
+      `<polyline points="${pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/>`;
+    pts.forEach((p, i) => {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", X(p[0])); c.setAttribute("cy", Y(p[1])); c.setAttribute("r", 6);
+      c.onpointerdown = ev => {
+        c.setPointerCapture(ev.pointerId);
+        c.onpointermove = mv => {
+          const r = svg.getBoundingClientRect();
+          const sx = (mv.clientX - r.left) * W / r.width, sy = (mv.clientY - r.top) * H / r.height;
+          p[1] = Math.round(iY(sy) * 100) / 100;
+          if (i > 0 && i < pts.length - 1) {
+            p[0] = Math.round(Math.min(pts[i+1][0] - 0.01, Math.max(pts[i-1][0] + 0.01, iX(sx))) * 100) / 100;
+          }
+          draw();
+        };
+        c.onpointerup = () => {
+          c.onpointermove = null;
+          state.overrides[knob.id] = pts.map(q => [q[0], q[1]]);
+          persist(); renderChips();
+        };
+      };
+      svg.appendChild(c);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", X(p[0])); t.setAttribute("y", Y(p[1]) - 10);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "10");
+      t.setAttribute("fill", "#807d75"); t.textContent = p[1];
+      svg.appendChild(t);
+    });
+  };
+  draw();
+  div.appendChild(svg);
+  if (knob.id in state.overrides) {
+    const r = document.createElement("span"); r.className = "showall"; r.textContent = "reset curve";
+    r.onclick = () => { delete state.overrides[knob.id]; persist(); renderChips(); renderGroups(); };
+    div.appendChild(r);
+  }
+}
+
+// ---------- compose ----------
+async function compose(nSeeds) {
+  err("");
+  $("compose").disabled = true; $("compose5").disabled = true; $("spin").classList.add("on");
+  const seed0 = parseInt($("seed").value || "42");
+  const seeds = Array.from({length: nSeeds}, (_, i) => seed0 + i);
+  const body = {brief: brief(), tempo_bpm: parseInt($("tempo").value || "96"),
+    total_bars: $("bars").value ? parseInt($("bars").value) : null,
+    seeds, overrides: state.overrides};
+  let res;
+  res = await api("/api/compose", body).catch(e => { err(e.message); });
+  $("compose").disabled = false; $("compose5").disabled = false; $("spin").classList.remove("on");
+  if (!res) return;
+  await refreshRuns();
+  selectRun(res.runs[0].id);
+  await loadNotes(res.runs[0].id);
+  startPlayback(0);
+}
+
+// ---------- runs ----------
+async function refreshRuns() {
+  const r = await api("/api/runs").catch(e => { err(e.message); return {runs: []}; });
+  state.runs = r.runs;
+  renderRuns();
+}
+function runById(id) { return state.runs.find(r => r.id === id); }
+function ovSummary(r) {
+  const n = Object.keys(r.overrides || {}).length;
+  return n ? `${n} knob${n > 1 ? "s" : ""} changed` : "baseline";
+}
+function renderRuns() {
+  const root = $("runs"); root.innerHTML = "";
+  for (const r of state.runs) {
+    const d = document.createElement("div");
+    d.className = "run" + (state.selected === r.id ? " sel" : "") + (state.pinned === r.id ? " pin" : "");
+    const nf = r.scores ? r.scores.hard_fault_count : 0;
+    d.innerHTML = `<span><b>#${r.id}</b> ${r.name}<div class="meta">${ovSummary(r)} · ${r.compose_s}s</div></span>` +
+      `<span class="${nf ? "flt-bad" : "flt-ok"}">${nf} flt</span>`;
+    d.onclick = async () => { selectRun(r.id); await loadNotes(r.id); };
+    root.appendChild(d);
+  }
+}
+function selectRun(id) {
+  state.selected = id; renderRuns();
+  const r = runById(id); if (!r) return;
+  $("piecename").textContent = `#${r.id} · ${r.name} · ${r.total_bars} bars`;
+  const m = $("metrics"); m.innerHTML = "";
+  const cells = [["faults", r.scores.hard_fault_count, r.scores.hard_fault_count ? "var(--bad)" : "var(--good)"],
+    ["smooth", r.scores.smoothness.toFixed(3)], ["mean iv", r.scores.mean_interval_st.toFixed(2)],
+    ["harm q", r.scores.harmonic_quality.toFixed(3)], ["key corr", r.scores.key_correlation.toFixed(3)]];
+  for (const [k, v, col] of cells) {
+    m.insertAdjacentHTML("beforeend",
+      `<div class="metric"><div class="k">${k}</div><div class="v"${col ? ` style="color:${col}"` : ""}>${v}</div></div>`);
+  }
+  const f = $("faults");
+  f.innerHTML = (r.faults || []).slice(0, 30).map(x =>
+    `<div class="f">${x.kind} @ ${(x.onset).toFixed(2)} v${x.voices.join(",")} — ${x.detail}</div>`).join("") ||
+    `<span style="color:var(--good)">no hard faults</span>`;
+}
+
+// ---------- piano roll + audio ----------
+async function loadNotes(id) {
+  const r = await api(`/api/run/${id}/notes`).catch(e => { err(e.message); });
+  if (!r) return;
+  stopPlayback();
+  state.notes = r.notes; state.noteRun = id;
+  state.durSec = 0;
+  for (const n of r.notes) state.durSec = Math.max(state.durSec, secAt(n.offset + n.duration));
+  $("play").disabled = false;
+  $("abtoggle").disabled = !(state.pinned && state.pinned !== id);
+  drawRoll(0);
+}
+function bpm() { const r = runById(state.noteRun); return r ? r.tempo_bpm : 96; }
+function secAt(offsetWhole) { return offsetWhole * 4 * 60 / bpm(); }
+function drawRoll(posSec) {
+  const cv = $("roll"); const ctx = cv.getContext("2d");
+  cv.width = cv.clientWidth * devicePixelRatio; cv.height = 300 * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const W = cv.clientWidth, H = 300;
+  ctx.clearRect(0, 0, W, H);
+  if (!state.notes || !state.notes.length) return;
+  let maxOff = 0, lo = 127, hi = 0;
+  for (const n of state.notes) {
+    maxOff = Math.max(maxOff, n.offset + n.duration);
+    lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi);
+  }
+  lo -= 2; hi += 2;
+  const x = o => o / maxOff * W, y = m => H - (m - lo) / (hi - lo) * H;
+  const r = runById(state.noteRun);
+  const barW = maxOff / (r ? r.total_bars : 1);
+  ctx.strokeStyle = "#eceae4";
+  for (let b = 1; b * barW < maxOff; b++) {
+    ctx.beginPath(); ctx.moveTo(x(b * barW), 0); ctx.lineTo(x(b * barW), H); ctx.stroke();
+  }
+  const colors = ["#1d9e75", "#7f77dd", "#d85a30"];
+  const noteH = Math.max(3, H / (hi - lo) - 1);
+  for (const n of state.notes) {
+    ctx.fillStyle = colors[n.track % colors.length];
+    ctx.fillRect(x(n.offset), y(n.midi) - noteH / 2, Math.max(2, x(n.duration)), noteH);
+  }
+  if (posSec > 0) {
+    const o = posSec / (4 * 60 / bpm());
+    ctx.strokeStyle = "#d85a30"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x(o), 0); ctx.lineTo(x(o), H); ctx.stroke();
+  }
+}
+function synthNote(ac, dest, n, when) {
+  const dur = Math.max(0.05, secAt(n.duration) * 0.92);
+  const g = ac.createGain();
+  const f = ac.createBiquadFilter(); f.type = "lowpass";
+  const freq = 440 * Math.pow(2, (n.midi - 69) / 12);
+  f.frequency.value = Math.min(8000, freq * 6); f.Q.value = 0.5;
+  g.connect(f); f.connect(dest);
+  const peak = n.track === 0 ? 0.16 : 0.13;
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(peak, when + 0.004);
+  g.gain.exponentialRampToValueAtTime(peak * 0.35, when + Math.min(0.25, dur));
+  g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+  for (const det of [0, 4]) {
+    const o = ac.createOscillator();
+    o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = det;
+    o.connect(g); o.start(when); o.stop(when + dur + 0.05);
+    state.scheduled.push(o);
+  }
+}
+async function ensureInstrument() {
+  if (state.instName === "synth" || typeof Soundfont === "undefined") {
+    state.inst = null; state.instFor = "synth";
+    if (typeof Soundfont === "undefined" && state.instName !== "synth")
+      err("soundfont library unavailable (offline?) — using basic synth");
+    return;
+  }
+  if (state.inst && state.instFor === state.instName) return;
+  const ac = state.audio || new AudioContext();
+  state.audio = ac;
+  $("instrument").disabled = true;
+  const inst = await Soundfont.instrument(ac, state.instName).catch(() => null);
+  $("instrument").disabled = false;
+  if (!inst) {
+    err(`could not load ${state.instName} soundfont (offline?) — using basic synth`);
+    state.inst = null; state.instFor = "synth";
+    return;
+  }
+  state.inst = inst; state.instFor = state.instName;
+}
+async function startPlayback(fromSec) {
+  stopPlayback();
+  if (!state.notes) return;
+  await ensureInstrument();
+  const ac = state.audio || new AudioContext();
+  state.audio = ac;
+  if (ac.state === "suspended") await ac.resume();
+  const master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+  const t0 = ac.currentTime + 0.08;
+  for (const n of state.notes) {
+    const s = secAt(n.offset);
+    if (s + secAt(n.duration) < fromSec) continue;
+    const when = t0 + Math.max(0, s - fromSec);
+    if (state.inst) {
+      state.inst.play(n.midi, when, {
+        duration: Math.max(0.05, secAt(n.duration) * 0.95),
+        gain: n.track === 0 ? 0.8 : 0.62,
+      });
+    } else {
+      synthNote(ac, master, n, when);
+    }
+  }
+  state.playing = true; state.startCtx = t0; state.startPos = fromSec;
+  $("play").textContent = "❚❚";
+  const tick = () => {
+    if (!state.playing) return;
+    const pos = state.startPos + (ac.currentTime - state.startCtx);
+    if (pos >= state.durSec) { stopPlayback(); drawRoll(0); return; }
+    drawRoll(pos);
+    $("seekfill").style.width = (pos / state.durSec * 100) + "%";
+    const r = runById(state.noteRun);
+    if (r) $("pos").textContent = `bar ${Math.min(r.total_bars, Math.floor(pos / (4 * 60 / bpm())) + 1)}/${r.total_bars}`;
+    state.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function stopPlayback() {
+  state.playing = false;
+  cancelAnimationFrame(state.raf);
+  for (const o of state.scheduled) o.stop(0);
+  state.scheduled = [];
+  if (state.inst) state.inst.stop();
+  $("play").textContent = "►";
+}
+function curPos() {
+  if (!state.playing || !state.audio) return 0;
+  return state.startPos + (state.audio.currentTime - state.startCtx);
+}
+
+// ---------- A/B + diff ----------
+async function abToggle() {
+  if (!state.pinned || state.pinned === state.noteRun) return;
+  const target = state.noteRun === state.pinned ? state.selected : state.pinned;
+  const frac = state.durSec ? curPos() / state.durSec : 0;
+  await loadNotes(target);
+  state.abActive = true;
+  startPlayback(frac * state.durSec);
+}
+function renderDiff() {
+  const a = runById(state.pinned), b = runById(state.selected);
+  const d = $("diff");
+  if (!a || !b) { d.innerHTML = `<div class="gnote">pin a run as A, select another, then diff</div>`; return; }
+  const keys = new Set([...Object.keys(a.overrides || {}), ...Object.keys(b.overrides || {})]);
+  let rows = "";
+  for (const k of [...keys].sort()) {
+    const va = k in (a.overrides || {}) ? JSON.stringify(a.overrides[k]) : "default";
+    const vb = k in (b.overrides || {}) ? JSON.stringify(b.overrides[k]) : "default";
+    if (va === vb) continue;
+    const label = (state.knobInfo[k] && state.knobInfo[k].label) || k.split("::")[1];
+    rows += `<tr><td>${label}</td><td>${va}</td><td>${vb}</td></tr>`;
+  }
+  for (const f of ["seed", "affect", "home_key", "tension_curve", "archetype", "genre"]) {
+    const va = (a.brief || {})[f], vb = (b.brief || {})[f];
+    if (JSON.stringify(va) !== JSON.stringify(vb)) rows += `<tr><td>brief.${f}</td><td>${va ?? "–"}</td><td>${vb ?? "–"}</td></tr>`;
+  }
+  d.innerHTML = rows
+    ? `<table class="difftab"><tr><th></th><th>A #${a.id}</th><th>B #${b.id}</th></tr>${rows}</table>`
+    : `<div class="gnote">runs #${a.id} and #${b.id} have identical knobs</div>`;
+}
+
+// ---------- presets / persistence ----------
+function persist() {
+  localStorage.setItem("serenda_lab", JSON.stringify({
+    overrides: state.overrides,
+    brief: brief(), tempo: $("tempo").value, bars: $("bars").value,
+  }));
+}
+function restore() {
+  const raw = localStorage.getItem("serenda_lab");
+  if (!raw) return;
+  const s = JSON.parse(raw);
+  state.overrides = s.overrides || {};
+  if (s.brief) {
+    if (s.brief.genre) $("genre").value = s.brief.genre;
+    if (s.brief.affect) $("affect").value = s.brief.affect;
+    onAffectChangeNoFetch();
+    if (s.brief.home_key) $("homekey").value = s.brief.home_key;
+    if (s.brief.tension_curve) $("curve").value = s.brief.tension_curve;
+    if (s.brief.archetype) $("archetype").value = s.brief.archetype;
+    if (s.brief.seed) $("seed").value = s.brief.seed;
+  }
+  if (s.tempo) $("tempo").value = s.tempo;
+  if (s.bars) $("bars").value = s.bars;
+}
+function onAffectChangeNoFetch() {
+  const a = state.meta.affects[$("affect").value];
+  fillSelect($("homekey"), ["auto"].concat(a.keys));
+}
+async function refreshPresets() {
+  const p = await api("/api/presets").catch(() => ({presets: {}}));
+  const sel = $("loadpreset");
+  sel.innerHTML = `<option value="">presets…</option>`;
+  for (const name of Object.keys(p.presets)) {
+    const o = document.createElement("option"); o.value = name; o.textContent = name;
+    sel.appendChild(o);
+  }
+  sel.dataset.payload = JSON.stringify(p.presets);
+}
+
+// ---------- init ----------
+async function init() {
+  state.meta = await api("/api/meta").catch(e => { err(e.message); });
+  if (!state.meta) return;
+  fillSelect($("genre"), state.meta.genres, "invention");
+  fillSelect($("affect"), Object.keys(state.meta.affects), "Freude");
+  fillSelect($("curve"), state.meta.curves);
+  fillSelect($("archetype"), ["auto"].concat(state.meta.archetypes));
+  onAffectChangeNoFetch();
+  $("curve").value = state.meta.affects[$("affect").value].default_tension_curve;
+  restore();
+  $("genre").onchange = loadManifest;
+  $("affect").onchange = onAffectChange;
+  $("curve").onchange = () => { persist(); renderGroups(); };
+  for (const id of ["homekey", "archetype", "seed", "tempo", "bars"]) $(id).onchange = persist;
+  const instSel = $("instrument");
+  for (const [value, label] of KEYBOARDS) {
+    const o = document.createElement("option");
+    o.value = value; o.textContent = label; instSel.appendChild(o);
+  }
+  instSel.value = state.instName;
+  if (instSel.value !== state.instName) { instSel.value = "harpsichord"; state.instName = "harpsichord"; }
+  instSel.onchange = () => {
+    state.instName = instSel.value;
+    localStorage.setItem("serenda_lab_inst", state.instName);
+    const wasPlaying = state.playing, pos = curPos();
+    stopPlayback();
+    if (wasPlaying) startPlayback(pos);
+    else ensureInstrument();
+  };
+  $("compose").onclick = () => compose(1);
+  $("compose5").onclick = () => compose(5);
+  $("play").onclick = () => state.playing ? stopPlayback() : startPlayback(0);
+  $("seek").onclick = ev => {
+    if (!state.durSec) return;
+    const r = $("seek").getBoundingClientRect();
+    startPlayback((ev.clientX - r.left) / r.width * state.durSec);
+  };
+  $("abtoggle").onclick = abToggle;
+  $("pinbtn").onclick = () => { state.pinned = state.selected; renderRuns(); renderDiff();
+    $("abtoggle").disabled = !(state.pinned && state.pinned !== state.noteRun); };
+  $("diffbtn").onclick = renderDiff;
+  $("refreshruns").onclick = refreshRuns;
+  $("opensys").onclick = () => { if (state.selected) api(`/api/run/${state.selected}/open`, {}).catch(e => err(e.message)); };
+  $("savepreset").onclick = async () => {
+    const name = $("presetname").value.trim();
+    if (!name) { err("preset needs a name"); return; }
+    await api("/api/preset", {name, brief: brief(), overrides: state.overrides}).catch(e => err(e.message));
+    await refreshPresets();
+  };
+  $("loadpreset").onchange = () => {
+    const sel = $("loadpreset");
+    if (!sel.value) return;
+    const p = JSON.parse(sel.dataset.payload)[sel.value];
+    state.overrides = p.overrides || {};
+    persist(); loadManifest();
+    sel.value = "";
+  };
+  await loadManifest();
+  await refreshPresets();
+  await refreshRuns();
+  if (state.runs.length) { selectRun(state.runs[0].id); await loadNotes(state.runs[0].id); }
+}
+init();
+</script>
+</body>
+</html>

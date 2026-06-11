@@ -1,0 +1,234 @@
+# Serenda lab knob manifest.
+#
+# Each group maps to one data YAML file. `curated` knobs render by
+# default with the given range and description; if `scan_rest` is true
+# every remaining numeric leaf of the file appears under the group's
+# "show all" expander with a heuristic range. `scan_keys` restricts the
+# scan to leaves with those final key names. `{affect}`/`{genre}` in a
+# file path are substituted from the current brief, so the group always
+# edits the file the pipeline will actually read.
+#
+# This file is lab-private documentation of guesswork values; ranges are
+# twiddle bounds, not normative limits.
+
+groups:
+  - id: solver_dissonance
+    title: "solver · dissonance"
+    file: data/episode/solver_config.yaml
+    curated:
+      - key: suspension_reward
+        label: suspension reward
+        min: -60
+        max: 0
+        step: 1
+        desc: "Negative cost (reward) for a prepared suspension; more negative = solver hunts suspensions harder. v1.2 raises the stakes here."
+      - key: unprepared_strong_dissonance
+        label: unprepared strong diss.
+        min: 0
+        max: 240
+        step: 5
+        desc: "Penalty for a strong-beat dissonance with no preparation. The big hammer keeping strong beats consonant."
+      - key: unresolved_dissonance_cost
+        label: unresolved dissonance
+        min: 0
+        max: 120
+        step: 5
+        desc: "Penalty when a dissonance never resolves down by step."
+      - key: half_resolved_cost
+        label: half-resolved dissonance
+        min: 0
+        max: 40
+        step: 1
+        desc: "Penalty for a dissonance that resolves late or by leap."
+      - key: tritone_surcharge
+        label: tritone surcharge
+        min: 0
+        max: 160
+        step: 5
+        desc: "Extra penalty on vertical tritones beyond ordinary dissonance handling."
+      - key: passing_tone_cost
+        label: passing tone cost
+        min: 0
+        max: 10
+        step: 0.5
+        desc: "Residual cost of a weak-beat passing dissonance; near zero = free passing tones."
+      - key: accented_passing_cost
+        label: accented passing cost
+        min: 0
+        max: 20
+        step: 1
+        desc: "Cost of an accented (strong-beat) passing tone."
+
+  - id: solver_melody
+    title: "solver · melody"
+    file: data/episode/solver_config.yaml
+    curated:
+      - key: leap_no_recovery
+        label: leap without recovery
+        min: 0
+        max: 60
+        step: 1
+        desc: "Penalty when a leap is not answered by contrary stepwise motion."
+      - key: zigzag_cost
+        label: zigzag cost
+        min: 0
+        max: 10
+        step: 0.5
+        desc: "Per-event cost of alternating direction every note; raises line purposefulness."
+      - key: pitch_return_cost
+        label: pitch return cost
+        min: 0
+        max: 16
+        step: 1
+        desc: "Cost of returning immediately to the pitch just left (oscillation)."
+      - key: run_penalty_per_step
+        label: run penalty / step
+        min: 0
+        max: 20
+        step: 1
+        desc: "Per-step cost once a monotonic run exceeds the threshold."
+      - key: run_penalty_threshold
+        label: run threshold
+        min: 2
+        max: 8
+        step: 1
+        desc: "Monotonic run length (steps) at which the per-step penalty starts."
+      - key: max_run
+        label: max run (hard)
+        min: 2
+        max: 10
+        step: 1
+        desc: "Hard cap on monotonic run length in the beam search."
+      - key: contour_cost_per_step
+        label: contour deviation
+        min: 0
+        max: 10
+        step: 0.5
+        desc: "Cost per diatonic step the line strays from the planned contour."
+
+  - id: solver_motion
+    title: "solver · motion & spacing"
+    file: data/episode/solver_config.yaml
+    scan_rest: true
+    curated:
+      - key: contrary_bonus
+        label: contrary bonus
+        min: -16
+        max: 0
+        step: 0.5
+        desc: "Reward (negative cost) for contrary motion between the voices."
+      - key: similar_penalty
+        label: similar penalty
+        min: 0
+        max: 10
+        step: 0.5
+        desc: "Cost of similar motion; raises voice independence."
+      - key: direct_perfect_cost
+        label: direct perfect
+        min: 0
+        max: 120
+        step: 5
+        desc: "Cost of approaching a perfect interval in similar motion (hidden 5th/8ve)."
+      - key: voice_crossing_base
+        label: crossing base
+        min: 0
+        max: 40
+        step: 1
+        desc: "Base cost of crossing the voices; per-semitone surcharge under show all."
+      - key: ideal_spacing_low
+        label: ideal spacing low
+        min: 3
+        max: 12
+        step: 1
+        desc: "Lower edge (semitones) of the free spacing band between voices."
+      - key: ideal_spacing_high
+        label: ideal spacing high
+        min: 8
+        max: 20
+        step: 1
+        desc: "Upper edge (semitones) of the free spacing band."
+      - key: cost_spacing_tight
+        label: tight spacing cost
+        min: 0
+        max: 30
+        step: 1
+        desc: "Cost when voices sit closer than the tight threshold."
+      - key: cadence_bonus
+        label: cadence bonus
+        min: -10
+        max: 0
+        step: 0.5
+        desc: "Discount applied to events in the cadential tail of an episode."
+
+  - id: cs_weights
+    title: "countersubject weights"
+    file: data/rules/cs_weights.yaml
+    note: "Wired-but-zeroed by v1 ruling 3; nonzero values end byte-identical v8 CS output (the designed v1.2 item 7 calibration step)."
+    curated:
+      - key: suspension_chain_bonus
+        label: suspension chain bonus
+        min: 0
+        max: 100
+        step: 5
+        desc: "CP-SAT objective bonus for consecutive-suspension chains in the CS."
+      - key: suspension_individual_bonus
+        label: suspension each
+        min: 0
+        max: 60
+        step: 5
+        desc: "Bonus per individual suspension in the CS."
+
+  - id: affect
+    title: "affect · {affect}"
+    file: data/rhetoric/affects/{affect}.yaml
+    scan_rest: true
+    curated:
+      - key: interval_vocabulary.step_bias
+        label: step bias
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Probability weight of step vs leap in subject material."
+      - key: interval_vocabulary.ascending_bias
+        label: ascending bias
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Upward vs downward melodic tendency."
+      - key: interval_vocabulary.max_leap_semitones
+        label: max leap (st)
+        min: 3
+        max: 12
+        step: 1
+        desc: "Largest melodic leap the affect vocabulary allows."
+      - key: sequenceability_weight
+        label: sequenceability
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Bonus weight for sequence-safe subject material."
+      - key: notes_per_bar.0
+        label: notes/bar min
+        min: 2
+        max: 8
+        step: 1
+        desc: "Lower bound of note density per bar."
+      - key: notes_per_bar.1
+        label: notes/bar max
+        min: 3
+        max: 9
+        step: 1
+        desc: "Upper bound of note density per bar."
+
+  - id: rhythm_transforms
+    title: "episode rhythm transforms"
+    file: data/episode/rhythm_transforms.yaml
+    label_from_sibling: name
+    scan_keys: [weight]
+    note: "Selection weights of the per-episode rhythm transforms; 0 disables a transform."
+
+  - id: tension_curve
+    title: "tension curves"
+    file: data/rhetoric/tension_curves.yaml
+    type: curves
+    desc: "Piecewise-linear tension over normalized piece position; drag points. Only the curve named in the brief affects the piece."

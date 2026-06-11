@@ -1,0 +1,61 @@
+# Serenda lab — knob UI over the composition pipeline
+
+Twiddle the guesswork values, click compose, hear the piece.
+
+```
+python tools/lab/serve.py            # http://127.0.0.1:8765/
+```
+
+Stdlib only (plus the project's existing yaml/mido). Tested with the
+repo's Python 3.14.
+
+## How it works
+
+- The UI is generated from `manifest.yaml`: curated knobs (label,
+  range, description) render by default; "show all" expands to every
+  remaining numeric leaf of the group's YAML file, auto-scanned with
+  heuristic ranges. New knobs added to a scanned file (e.g. by the
+  HarmonicGrid work) appear automatically.
+- **The live tree is never written.** Each compose copies `src/`,
+  `tools/`, and `data/` into `output/lab/_shadow/` (gitignored),
+  patches the overrides into the shadow YAML copies, and runs
+  `shadow_runner.py` there as a subprocess. Every loader derives its
+  data path from its own file location, so the shadow `src/` reads
+  the shadow `data/` with zero changes to production code.
+- Each run is persisted to `output/lab/run-NNNN/` with `run.json`
+  (brief + overrides + scores + faults), the `.note`/`.mid`/`.trace`
+  outputs, and the compose log. Runs are reproducible: same brief +
+  overrides + seed → byte-identical output.
+- Playback renders the `.note` file in the browser (piano roll +
+  playhead). The instrument dropdown offers GM keyboard soundfonts
+  (harpsichord, pianos, organs, clavinet, celesta) streamed via
+  soundfont-player from jsdelivr/gleitz CDN; "basic synth (offline)"
+  is the no-network fallback. This is playback timbre only — the
+  composition itself is always written for harpsichord (the driver
+  hardcodes the harpsichord instrument profile). "system player ↗"
+  opens the `.mid` in the default Windows player.
+- A/B: pin a run as A, select another, toggle playback between them
+  at the same position; "diff vs A" lists the knob and brief
+  differences.
+- Presets are saved to `tools/lab/presets/*.yaml` (brief +
+  overrides). Promoting a calibrated preset into `data/` defaults is
+  a manual, reviewed step — by design.
+
+## Files
+
+- `serve.py` — stdlib HTTP server + JSON API
+- `lab_core.py` — manifest build, YAML scan, shadow build, run records
+- `shadow_runner.py` — subprocess entry; composes inside the shadow
+- `manifest.yaml` — curated knob declarations (groups, ranges, docs)
+- `static/index.html` — the single-page UI
+
+Tests: `python -m pytest tests/lab_core_test.py`.
+
+## Scope notes
+
+- Only YAML-backed knobs are twiddleable. Hardcoded Python constants
+  (sg_constants objective weights etc.) need migrating to data files
+  first — tracked as a post-v1.2 work item.
+- `rewards.yaml`, `soft_constraints.yaml`, `hard_constraints.yaml`,
+  and `treatments.yaml` under `data/` are NOT read by the current
+  pipeline (POC legacy) and are deliberately absent from the manifest.

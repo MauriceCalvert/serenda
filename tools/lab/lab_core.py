@@ -1,0 +1,483 @@
+"""Serenda lab core — knob manifest, shadow data builds, run records.
+
+The lab never mutates the real tree: each compose copies src/ + tools/
++ data/ into a shadow directory under output/lab/ (gitignored), patches
+the changed YAML values into the shadow copies, and runs the composition
+there via shadow_runner.py in a subprocess. Knob identity is
+"<relpath>::<dotted.path>", e.g.
+"data/episode/solver_config.yaml::suspension_reward".
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+LAB_DIR: Path = Path(__file__).resolve().parent
+ROOT: Path = LAB_DIR.parent.parent
+MANIFEST_PATH: Path = LAB_DIR / "manifest.yaml"
+PRESETS_DIR: Path = LAB_DIR / "presets"
+LAB_OUTPUT_DIR: Path = ROOT / "output" / "lab"
+SHADOW_DIR: Path = LAB_OUTPUT_DIR / "_shadow"
+SHADOW_TREES: tuple[str, ...] = ("src", "tools", "data")
+SHADOW_IGNORE = shutil.ignore_patterns(
+    "__pycache__", "*.pyc", ".pytest_cache", "presets", "_shadow",
+)
+COMPOSE_TIMEOUT_S: int = 600
+
+NOTE_COLUMNS: tuple[str, ...] = (
+    "offset", "midi", "duration", "track", "bar", "beat", "pitch",
+)
+
+
+# ---------------------------------------------------------------------------
+# YAML access by dotted path
+# ---------------------------------------------------------------------------
+
+
+def load_yaml(path: Path) -> object:
+    assert path.exists(), f"YAML file not found: {path}"
+    with path.open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def scan_numeric_leaves(doc: object, prefix: str = "") -> list[tuple[str, float]]:
+    """All numeric scalar leaves of *doc* as (dotted path, value), in
+    document order. Bools are not numbers; strings like "1/8" are not
+    leaves."""
+    out: list[tuple[str, float]] = []
+    if isinstance(doc, dict):
+        for key, value in doc.items():
+            sub: str = f"{prefix}.{key}" if prefix else str(key)
+            out.extend(scan_numeric_leaves(doc=value, prefix=sub))
+        return out
+    if isinstance(doc, list):
+        for i, value in enumerate(doc):
+            sub = f"{prefix}.{i}" if prefix else str(i)
+            out.extend(scan_numeric_leaves(doc=value, prefix=sub))
+        return out
+    if _is_number(doc):
+        out.append((prefix, doc))
+    return out
+
+
+def get_at(doc: object, dotted: str) -> object:
+    node: object = doc
+    for seg in dotted.split("."):
+        if isinstance(node, list):
+            node = node[int(seg)]
+            continue
+        assert isinstance(node, dict), (
+            f"Path {dotted!r}: segment {seg!r} reached non-container {type(node).__name__}"
+        )
+        assert seg in node, f"Path {dotted!r}: key {seg!r} not found"
+        node = node[seg]
+    return node
+
+
+def set_at(doc: object, dotted: str, value: object) -> None:
+    """Set the leaf at *dotted*, preserving the original's int-ness so
+    YAML round-trips cleanly (beam_width stays an int)."""
+    segs: list[str] = dotted.split(".")
+    parent: object = get_at(doc=doc, dotted=".".join(segs[:-1])) if len(segs) > 1 else doc
+    leaf: str = segs[-1]
+    if isinstance(parent, list):
+        original: object = parent[int(leaf)]
+        parent[int(leaf)] = _coerce_like(original=original, value=value)
+        return
+    assert isinstance(parent, dict), (
+        f"Path {dotted!r}: parent is {type(parent).__name__}, not a dict"
+    )
+    assert leaf in parent, f"Path {dotted!r}: key {leaf!r} not found"
+    original = parent[leaf]
+    parent[leaf] = _coerce_like(original=original, value=value)
+
+
+def _coerce_like(original: object, value: object) -> object:
+    if isinstance(value, list):
+        return value
+    assert _is_number(value), f"Override value must be numeric or a list, got {value!r}"
+    if isinstance(original, int) and not isinstance(original, bool):
+        assert float(value) == int(value), (
+            f"Integer knob cannot take fractional value {value!r}"
+        )
+        return int(value)
+    return float(value)
+
+
+# ---------------------------------------------------------------------------
+# Manifest
+# ---------------------------------------------------------------------------
+
+
+def default_range(value: float) -> tuple[float, float, float]:
+    """(min, max, step) heuristic for an uncurated numeric knob."""
+    if isinstance(value, float) and -1.0 <= value <= 1.0:
+        if value < 0:
+            return (-1.0, 0.0, 0.05)
+        return (0.0, 1.0, 0.05)
+    if value < 0:
+        return (4.0 * value, 0.0, _step_for(span=abs(4.0 * value)))
+    hi: float = max(4.0 * value, 10.0)
+    return (0.0, hi, _step_for(span=hi))
+
+
+def _step_for(span: float) -> float:
+    if span <= 20:
+        return 0.5
+    if span <= 100:
+        return 1.0
+    return 5.0
+
+
+def _knob_id(rel_file: str, key: str) -> str:
+    return f"{rel_file}::{key}"
+
+
+def _label_for(group: dict, doc: object, key: str) -> str:
+    """Human label for an uncurated knob; transforms.N.weight style paths
+    take the sibling name field when the group asks for it."""
+    sibling: str | None = group.get("label_from_sibling")
+    segs: list[str] = key.split(".")
+    if sibling is not None and len(segs) >= 2:
+        parent: object = get_at(doc=doc, dotted=".".join(segs[:-1]))
+        if isinstance(parent, dict) and sibling in parent:
+            return f"{parent[sibling]} {segs[-1]}"
+    return key.replace("_", " ").replace(".", " · ")
+
+
+def build_manifest(affect: str, genre: str) -> dict:
+    """The UI manifest: groups of knobs with current defaults read from
+    the live data files. Curated knobs first, then (if the group scans)
+    every remaining numeric leaf as uncurated 'show all' entries."""
+    raw: object = load_yaml(path=MANIFEST_PATH)
+    assert isinstance(raw, dict) and "groups" in raw, (
+        f"{MANIFEST_PATH} must be a dict with a 'groups' list"
+    )
+    # Curated keys per file across ALL groups, so a scan_rest group does
+    # not re-emit knobs a sibling group of the same file curates.
+    curated_by_file: dict[str, set[str]] = {}
+    for group in raw["groups"]:
+        rel: str = group["file"].format(affect=affect.lower(), genre=genre)
+        for entry in group.get("curated", []):
+            curated_by_file.setdefault(rel, set()).add(entry["key"])
+    groups_out: list[dict] = []
+    for group in raw["groups"]:
+        rel_file: str = group["file"].format(affect=affect.lower(), genre=genre)
+        path: Path = ROOT / rel_file
+        assert path.exists(), f"Manifest group {group['id']!r}: file not found: {path}"
+        doc: object = load_yaml(path=path)
+        knobs: list[dict] = []
+        seen: set[str] = set(curated_by_file.get(rel_file, set()))
+        if group.get("type") == "curves":
+            assert isinstance(doc, dict), f"{rel_file} must map curve names to points"
+            for name, spec in doc.items():
+                knobs.append({
+                    "id": _knob_id(rel_file=rel_file, key=f"{name}.points"),
+                    "key": f"{name}.points",
+                    "label": str(name),
+                    "type": "curve",
+                    "value": spec["points"],
+                    "curated": True,
+                    "desc": group.get("desc", ""),
+                })
+            groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
+            continue
+        for entry in group.get("curated", []):
+            key: str = entry["key"]
+            value: object = get_at(doc=doc, dotted=key)
+            assert _is_number(value), (
+                f"Curated knob {key!r} in {rel_file} is not numeric: {value!r}"
+            )
+            seen.add(key)
+            knobs.append({
+                "id": _knob_id(rel_file=rel_file, key=key),
+                "key": key,
+                "label": entry.get("label", key.replace("_", " ")),
+                "type": "number",
+                "value": value,
+                "min": entry["min"],
+                "max": entry["max"],
+                "step": entry["step"],
+                "curated": True,
+                "desc": entry.get("desc", ""),
+            })
+        scan_keys: list[str] | None = group.get("scan_keys")
+        if group.get("scan_rest", False) or scan_keys is not None:
+            for key, value in scan_numeric_leaves(doc=doc):
+                if key in seen:
+                    continue
+                if scan_keys is not None and key.split(".")[-1] not in scan_keys:
+                    continue
+                lo, hi, step = default_range(value=value)
+                knobs.append({
+                    "id": _knob_id(rel_file=rel_file, key=key),
+                    "key": key,
+                    "label": _label_for(group=group, doc=doc, key=key),
+                    "type": "number",
+                    "value": value,
+                    "min": lo,
+                    "max": hi,
+                    "step": step,
+                    "curated": False,
+                    "desc": "",
+                })
+        groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
+    return {"groups": groups_out}
+
+
+def _group_head(group: dict, affect: str, genre: str) -> dict:
+    return {
+        "id": group["id"],
+        "title": group["title"].format(affect=affect, genre=genre),
+        "file": group["file"].format(affect=affect.lower(), genre=genre),
+        "note": group.get("note", ""),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Shadow build + compose subprocess
+# ---------------------------------------------------------------------------
+
+
+def split_overrides(overrides: dict[str, object]) -> dict[str, dict[str, object]]:
+    """Group {knob_id: value} by relative file path."""
+    by_file: dict[str, dict[str, object]] = {}
+    for knob_id, value in overrides.items():
+        assert "::" in knob_id, f"Malformed knob id (need file::path): {knob_id!r}"
+        rel_file, key = knob_id.split("::", 1)
+        by_file.setdefault(rel_file, {})[key] = value
+    return by_file
+
+
+def build_shadow(overrides: dict[str, object]) -> Path:
+    """Fresh shadow copy of src/tools/data with *overrides* patched into
+    the shadow YAML files. The real tree is never written."""
+    if SHADOW_DIR.exists():
+        shutil.rmtree(SHADOW_DIR)
+    SHADOW_DIR.mkdir(parents=True)
+    for tree in SHADOW_TREES:
+        src: Path = ROOT / tree
+        assert src.exists(), f"Cannot shadow missing tree: {src}"
+        shutil.copytree(src, SHADOW_DIR / tree, ignore=SHADOW_IGNORE)
+    for rel_file, patch in split_overrides(overrides=overrides).items():
+        target: Path = SHADOW_DIR / rel_file
+        assert target.exists(), f"Override targets unknown file: {rel_file}"
+        assert ".." not in Path(rel_file).parts, f"Path escape in {rel_file!r}"
+        doc: object = load_yaml(path=target)
+        for key, value in patch.items():
+            set_at(doc=doc, dotted=key, value=value)
+        with target.open("w", encoding="utf-8") as fh:
+            yaml.safe_dump(doc, fh, sort_keys=False)
+    return SHADOW_DIR
+
+
+def next_run_id() -> int:
+    LAB_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    taken: list[int] = [
+        int(p.name.split("-")[1])
+        for p in LAB_OUTPUT_DIR.glob("run-*")
+        if p.is_dir() and p.name.split("-")[1].isdigit()
+    ]
+    return max(taken, default=0) + 1
+
+
+def run_compose(
+    brief: dict,
+    tempo_bpm: int,
+    total_bars: int | None,
+    overrides: dict[str, object],
+    run_id: int,
+    shadow: Path,
+) -> dict:
+    """One compose in the prepared *shadow*; returns the run record
+    (also persisted as run.json in the run directory)."""
+    run_dir: Path = LAB_OUTPUT_DIR / f"run-{run_id:04d}"
+    run_dir.mkdir(parents=True, exist_ok=False)
+    args_path: Path = run_dir / "args.json"
+    result_path: Path = run_dir / "result.json"
+    args_path.write_text(json.dumps({
+        "brief": brief,
+        "tempo_bpm": tempo_bpm,
+        "total_bars": total_bars,
+        "out_dir": str(run_dir),
+        "result_path": str(result_path),
+    }), encoding="utf-8")
+    runner: Path = shadow / "tools" / "lab" / "shadow_runner.py"
+    assert runner.exists(), f"shadow_runner missing from shadow copy: {runner}"
+    env: dict[str, str] = dict(os.environ)
+    env["PYTHON_COLORS"] = "0"  # no ANSI codes in captured tracebacks
+    env["NO_COLOR"] = "1"
+    t0: float = time.perf_counter()
+    proc = subprocess.run(
+        [sys.executable, str(runner), str(args_path)],
+        cwd=str(shadow),
+        capture_output=True,
+        text=True,
+        timeout=COMPOSE_TIMEOUT_S,
+        env=env,
+    )
+    (run_dir / "compose.log").write_text(
+        proc.stdout + "\n--- stderr ---\n" + proc.stderr, encoding="utf-8",
+    )
+    stderr_tail: str = next(
+        (l for l in reversed(proc.stderr.splitlines()) if l.strip()), "",
+    )
+    assert proc.returncode == 0, (
+        f"compose failed: {stderr_tail}  "
+        f"(full log: {run_dir / 'compose.log'})"
+    )
+    result: dict = json.loads(result_path.read_text(encoding="utf-8"))
+    record: dict = {
+        "id": run_id,
+        "name": Path(result["note_path"]).stem,
+        "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "wall_s": round(time.perf_counter() - t0, 2),
+        "brief": brief,
+        "tempo_bpm": tempo_bpm,
+        "total_bars_requested": total_bars,
+        "overrides": overrides,
+        **result,
+    }
+    (run_dir / "run.json").write_text(
+        json.dumps(record, indent=1), encoding="utf-8",
+    )
+    return record
+
+
+def compose_batch(
+    brief: dict,
+    tempo_bpm: int,
+    total_bars: int | None,
+    overrides: dict[str, object],
+    seeds: list[int],
+) -> list[dict]:
+    """Build one shadow, run one compose per seed."""
+    assert seeds, "compose_batch needs at least one seed"
+    shadow: Path = build_shadow(overrides=overrides)
+    records: list[dict] = []
+    run_id: int = next_run_id()
+    for seed in seeds:
+        seed_brief: dict = dict(brief)
+        seed_brief["seed"] = int(seed)
+        records.append(run_compose(
+            brief=seed_brief,
+            tempo_bpm=tempo_bpm,
+            total_bars=total_bars,
+            overrides=overrides,
+            run_id=run_id,
+            shadow=shadow,
+        ))
+        run_id += 1
+    return records
+
+
+# ---------------------------------------------------------------------------
+# Run records + .note parsing
+# ---------------------------------------------------------------------------
+
+
+def list_runs() -> list[dict]:
+    """All persisted run records, newest first."""
+    if not LAB_OUTPUT_DIR.exists():
+        return []
+    records: list[dict] = []
+    for run_json in sorted(LAB_OUTPUT_DIR.glob("run-*/run.json")):
+        records.append(json.loads(run_json.read_text(encoding="utf-8")))
+    records.sort(key=lambda r: r["id"], reverse=True)
+    return records
+
+
+def run_dir_for(run_id: int) -> Path:
+    run_dir: Path = LAB_OUTPUT_DIR / f"run-{run_id:04d}"
+    assert run_dir.exists(), f"No such run: {run_id}"
+    return run_dir
+
+
+def parse_note_file(path: Path) -> list[dict]:
+    """Parse a .note CSV (offset,midi,duration,track,bar,beat,pitch)
+    into JSON-ready dicts. Offsets/durations are in whole-note units."""
+    lines: list[str] = path.read_text(encoding="ascii").splitlines()
+    assert lines and lines[0] == ",".join(NOTE_COLUMNS), (
+        f"Unexpected .note header in {path}: {lines[0] if lines else '(empty)'!r}"
+    )
+    notes: list[dict] = []
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        parts: list[str] = line.split(",")
+        assert len(parts) == len(NOTE_COLUMNS), f"Bad .note row: {line!r}"
+        notes.append({
+            "offset": float(parts[0]),
+            "midi": int(parts[1]),
+            "duration": float(parts[2]),
+            "track": int(parts[3]),
+            "bar": int(parts[4]),
+            "beat": float(parts[5]),
+            "pitch": parts[6],
+        })
+    return notes
+
+
+# ---------------------------------------------------------------------------
+# Briefs + presets
+# ---------------------------------------------------------------------------
+
+
+def meta() -> dict:
+    """Choices for the UI toolbar, scanned live from data/."""
+    genres: list[str] = sorted(
+        p.name.removesuffix(".genre.yaml")
+        for p in (ROOT / "data" / "genres").glob("*.genre.yaml")
+    )
+    affects: dict[str, dict] = {}
+    for p in sorted((ROOT / "data" / "rhetoric" / "affects").glob("*.yaml")):
+        doc: object = load_yaml(path=p)
+        assert isinstance(doc, dict) and "name" in doc, f"Malformed affect file: {p}"
+        affects[doc["name"]] = {
+            "keys": [str(k) for k in doc.get("key_set", [])],
+            "default_tension_curve": doc.get("default_tension_curve", ""),
+        }
+    curves_doc: object = load_yaml(
+        path=ROOT / "data" / "rhetoric" / "tension_curves.yaml",
+    )
+    assert isinstance(curves_doc, dict), "tension_curves.yaml must be a mapping"
+    return {
+        "genres": genres,
+        "affects": affects,
+        "curves": sorted(curves_doc.keys()),
+        "archetypes": ["scalar", "triadic", "chromatic", "compound", "sequence"],
+        "default_tempo_bpm": 96,
+    }
+
+
+def save_preset(name: str, payload: dict) -> Path:
+    safe: str = "".join(c for c in name if c.isalnum() or c in "-_ ").strip()
+    assert safe, f"Preset name unusable after sanitising: {name!r}"
+    PRESETS_DIR.mkdir(parents=True, exist_ok=True)
+    path: Path = PRESETS_DIR / f"{safe}.yaml"
+    with path.open("w", encoding="utf-8") as fh:
+        yaml.safe_dump(payload, fh, sort_keys=False)
+    return path
+
+
+def list_presets() -> dict[str, dict]:
+    if not PRESETS_DIR.exists():
+        return {}
+    out: dict[str, dict] = {}
+    for p in sorted(PRESETS_DIR.glob("*.yaml")):
+        doc: object = load_yaml(path=p)
+        assert isinstance(doc, dict), f"Malformed preset: {p}"
+        out[p.stem] = doc
+    return out

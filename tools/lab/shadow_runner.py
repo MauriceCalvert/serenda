@@ -1,0 +1,61 @@
+"""Compose one piece inside a shadow tree; emit result.json.
+
+Invoked by lab_core.run_compose as a subprocess:
+    python tools/lab/shadow_runner.py <args.json>
+with cwd at the shadow root. Imports resolve against the SHADOW src/,
+so the patched shadow data/ is what the pipeline reads (every loader
+derives its data path from its own file location).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import sys
+import time
+from pathlib import Path
+
+_SHADOW_ROOT: Path = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(_SHADOW_ROOT / "src"))
+
+from driver import compose  # noqa: E402
+
+
+def main() -> int:
+    logging.basicConfig(
+        level=logging.INFO, format="%(levelname)s %(name)s: %(message)s",
+    )
+    assert len(sys.argv) == 2, "usage: shadow_runner.py <args.json>"
+    args: dict = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    t0: float = time.perf_counter()
+    result = compose(
+        brief_dict=args["brief"],
+        output_dir=Path(args["out_dir"]),
+        tempo_bpm=int(args["tempo_bpm"]),
+        total_bars=args["total_bars"],
+        trace=True,
+    )
+    payload: dict = {
+        "compose_s": round(time.perf_counter() - t0, 2),
+        "total_bars": result.plan.total_bars,
+        "note_count": len(result.notes),
+        "scores": result.scores.as_dict(),
+        "faults": [
+            {
+                "kind": f.kind,
+                "onset": float(f.onset),
+                "voices": list(f.voices),
+                "detail": f.detail,
+            }
+            for f in result.faults
+        ],
+        "note_path": str(result.note_path),
+        "mid_path": str(result.mid_path),
+        "trace_path": str(result.trace_path),
+    }
+    Path(args["result_path"]).write_text(json.dumps(payload), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

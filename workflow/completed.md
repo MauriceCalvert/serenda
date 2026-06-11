@@ -1,5 +1,38 @@
 # Completed
 
+## 2026-06-11 (18:30) SERENDA LAB: browser knob UI over the pipeline (tools/lab)
+
+Operator-requested knob-twiddling UI, built alongside (and isolated
+from) the v1.2 work, committed after v1.2 closed:
+
+- `tools/lab/serve.py` (stdlib HTTP, port 8765; operator launcher
+  `server.cmd`), `lab_core.py`, `shadow_runner.py`, `manifest.yaml`,
+  `static/index.html`; tests in `tests/lab_core_test.py` (10 checks).
+- Composes run in a shadow copy of src/+tools/+data/ under the
+  gitignored `output/lab/_shadow/`; knob overrides
+  (`<file>::<dotted.path>`) are patched into the shadow YAMLs only —
+  the live tree is never written and the v8 freeze is untouched.
+- Manifest-curated knobs (solver, CS weights, affect, rhythm-transform
+  weights, draggable tension curves) + auto-scan of remaining numeric
+  leaves ("show all"); v1.2's new `suspension_zone_onset` /
+  `suspension_chain_reward` appeared via the scan with no lab change.
+- Runs persist to `output/lab/run-NNNN/` (run.json: brief + overrides
+  + scores + faults); UI: piano roll, GM keyboard soundfont playback
+  (harpsichord default) with offline synth fallback, A/B pinned-run
+  toggle, knob diff, presets.
+- Pipeline note: `rewards.yaml`, `soft_constraints.yaml`,
+  `hard_constraints.yaml`, `treatments.yaml` are POC legacy (not read
+  by src/) and are deliberately absent from the manifest.
+- Filed #0016 (high): fugue_2 genre asserts in formal planning for
+  every brief/seed (two failure modes, table in the finding) —
+  pre-existing, verified unchanged by v1.2.
+
+Next (operator-approved design, not yet built): subject-generator
+knobs via shadow-patched sg_constants, subject audition tab with seed
+strips, save/picker for subjects (subject_yaml round-trip exists);
+post-v1.2 src/ items: migrate sg constants to YAML, `subject_file`
+brief field for true subject injection.
+
 ## 2026-06-11 (16:00) V1.2 FUNCTIONAL HARMONY + RHETORIC: Phase H/R executed, batch 3 C major + 2 A minor
 
 v1_2_plan ratified in chat (OD-1 = B2 function-warranted

@@ -1,0 +1,153 @@
+"""Lab core checks — knob scan, dotted-path patching, manifest build,
+shadow construction, .note parsing. The shadow checks build a real
+shadow tree (under output/lab/, gitignored) and assert the live files
+are untouched."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import yaml
+
+_ROOT: Path = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_ROOT / "tools" / "lab"))
+
+import lab_core  # noqa: E402
+
+SOLVER_CFG: str = "data/episode/solver_config.yaml"
+
+
+def check_scan_numeric_leaves_nested() -> None:
+    doc: dict = {
+        "a": 1,
+        "b": {"c": 2.5, "d": "1/8", "e": True},
+        "f": [10, {"g": -3}],
+    }
+    leaves: list[tuple[str, float]] = lab_core.scan_numeric_leaves(doc=doc)
+    assert ("a", 1) in leaves
+    assert ("b.c", 2.5) in leaves
+    assert ("f.0", 10) in leaves
+    assert ("f.1.g", -3) in leaves
+    keys: list[str] = [k for k, _ in leaves]
+    assert "b.d" not in keys, "strings are not numeric leaves"
+    assert "b.e" not in keys, "bools are not numeric leaves"
+
+
+def check_get_set_at_roundtrip() -> None:
+    doc: dict = {"x": {"y": [1, 2, {"z": 3}]}}
+    assert lab_core.get_at(doc=doc, dotted="x.y.2.z") == 3
+    lab_core.set_at(doc=doc, dotted="x.y.2.z", value=7.0)
+    assert doc["x"]["y"][2]["z"] == 7
+    assert isinstance(doc["x"]["y"][2]["z"], int), "int-ness preserved"
+    lab_core.set_at(doc=doc, dotted="x.y.0", value=9)
+    assert doc["x"]["y"][0] == 9
+
+
+def check_set_at_rejects_fractional_into_int() -> None:
+    import pytest
+
+    doc: dict = {"beam_width": 500}
+    with pytest.raises(AssertionError):
+        lab_core.set_at(doc=doc, dotted="beam_width", value=500.5)
+
+
+def check_default_range_heuristics() -> None:
+    lo, hi, step = lab_core.default_range(value=0.7)
+    assert (lo, hi) == (0.0, 1.0) and step == 0.05
+    lo, hi, step = lab_core.default_range(value=-18.0)
+    assert lo == -72.0 and hi == 0.0
+    lo, hi, _ = lab_core.default_range(value=500)
+    assert lo == 0.0 and hi == 2000.0
+
+
+def check_build_manifest_real_files() -> None:
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
+    assert "solver_dissonance" in groups
+    diss: dict = groups["solver_dissonance"]
+    by_key: dict[str, dict] = {k["key"]: k for k in diss["knobs"]}
+    assert "suspension_reward" in by_key
+    assert by_key["suspension_reward"]["curated"] is True
+    assert isinstance(by_key["suspension_reward"]["value"], float)
+    motion: dict = groups["solver_motion"]
+    uncurated: list[dict] = [k for k in motion["knobs"] if not k["curated"]]
+    assert uncurated, "solver_motion scan_rest must surface uncurated leaves"
+    scanned_keys: set[str] = {k["key"] for k in uncurated}
+    assert "beam_width" in scanned_keys
+    assert not any(k["key"] == "suspension_reward" for k in motion["knobs"]), (
+        "knobs curated in sibling groups of the same file must not reappear"
+    )
+    curves: dict = groups["tension_curve"]
+    assert all(k["type"] == "curve" for k in curves["knobs"])
+    affect: dict = groups["affect"]
+    assert any(k["key"] == "interval_vocabulary.step_bias" for k in affect["knobs"])
+
+
+def check_manifest_dedup_across_groups_same_file() -> None:
+    m: dict = lab_core.build_manifest(affect="Klage", genre="fugue_2")
+    solver_ids: list[str] = [
+        k["id"]
+        for g in m["groups"]
+        if g["file"] == SOLVER_CFG
+        for k in g["knobs"]
+    ]
+    assert len(solver_ids) == len(set(solver_ids)), (
+        "the same knob id must not appear twice across solver groups"
+    )
+
+
+def check_split_overrides() -> None:
+    by_file: dict = lab_core.split_overrides(overrides={
+        f"{SOLVER_CFG}::suspension_reward": -30,
+        f"{SOLVER_CFG}::zigzag_cost": 2.0,
+        "data/rules/cs_weights.yaml::suspension_chain_bonus": 40,
+    })
+    assert set(by_file) == {SOLVER_CFG, "data/rules/cs_weights.yaml"}
+    assert by_file[SOLVER_CFG]["suspension_reward"] == -30
+
+
+def check_build_shadow_applies_overrides_and_leaves_source_alone() -> None:
+    live_path: Path = lab_core.ROOT / SOLVER_CFG
+    live_before: str = live_path.read_text(encoding="utf-8")
+    shadow: Path = lab_core.build_shadow(overrides={
+        f"{SOLVER_CFG}::suspension_reward": -33.0,
+        f"{SOLVER_CFG}::beam_width": 400,
+    })
+    with (shadow / SOLVER_CFG).open(encoding="utf-8") as fh:
+        doc: dict = yaml.safe_load(fh)
+    assert doc["suspension_reward"] == -33.0
+    assert doc["beam_width"] == 400
+    assert isinstance(doc["beam_width"], int)
+    assert live_path.read_text(encoding="utf-8") == live_before, (
+        "build_shadow must never write the live tree"
+    )
+    assert (shadow / "tools" / "lab" / "shadow_runner.py").exists()
+    assert (shadow / "src" / "driver.py").exists()
+    assert not (shadow / "tools" / "lab" / "_shadow").exists(), (
+        "shadow must not recurse into itself"
+    )
+
+
+def check_parse_note_file(tmp_path: Path) -> None:
+    note: Path = tmp_path / "x.note"
+    note.write_text(
+        "offset,midi,duration,track,bar,beat,pitch\n"
+        "0.0000,60,0.2500,0,1,1.00,C4\n"
+        "0.2500,67,0.1250,1,1,2.00,G4\n",
+        encoding="ascii",
+    )
+    notes: list[dict] = lab_core.parse_note_file(path=note)
+    assert len(notes) == 2
+    assert notes[0] == {
+        "offset": 0.0, "midi": 60, "duration": 0.25, "track": 0,
+        "bar": 1, "beat": 1.0, "pitch": "C4",
+    }
+
+
+def check_meta_lists_genres_affects_curves() -> None:
+    meta: dict = lab_core.meta()
+    assert "invention" in meta["genres"]
+    assert "Freude" in meta["affects"]
+    assert meta["affects"]["Freude"]["keys"], "affect key_set must surface"
+    assert "arch" in meta["curves"]

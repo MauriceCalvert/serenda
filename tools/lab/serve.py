@@ -1,0 +1,182 @@
+"""Serenda lab server — knob UI over the composition pipeline.
+
+Usage:
+    python tools/lab/serve.py [--port 8765]
+
+Stdlib only. Serves static/index.html and a small JSON API; composes
+run one at a time (a lock serialises the shadow build + subprocess).
+The real source tree is read-only to the lab — see lab_core.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import lab_core
+
+STATIC_DIR: Path = lab_core.LAB_DIR / "static"
+_compose_lock: threading.Lock = threading.Lock()
+
+
+def _api_compose(body: dict) -> dict:
+    brief: dict = body["brief"]
+    assert isinstance(brief, dict) and "genre" in brief, "brief.genre is required"
+    seeds_raw: object = body.get("seeds") or [int(brief.get("seed", 42))]
+    assert isinstance(seeds_raw, list) and seeds_raw, "seeds must be a non-empty list"
+    seeds: list[int] = [int(s) for s in seeds_raw]
+    overrides: dict = body.get("overrides", {})
+    assert isinstance(overrides, dict), "overrides must be an object"
+    tempo: int = int(body.get("tempo_bpm", 96))
+    bars_raw: object = body.get("total_bars")
+    bars: int | None = int(bars_raw) if bars_raw else None
+    with _compose_lock:
+        records: list[dict] = lab_core.compose_batch(
+            brief=brief,
+            tempo_bpm=tempo,
+            total_bars=bars,
+            overrides=overrides,
+            seeds=seeds,
+        )
+    return {"runs": records}
+
+
+def _api_run_notes(run_id: int) -> dict:
+    run_dir: Path = lab_core.run_dir_for(run_id=run_id)
+    record: dict = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    note_path: Path = Path(record["note_path"])
+    return {
+        "id": run_id,
+        "tempo_bpm": record["tempo_bpm"],
+        "total_bars": record["total_bars"],
+        "notes": lab_core.parse_note_file(path=note_path),
+    }
+
+
+def _api_run_open(run_id: int) -> dict:
+    run_dir: Path = lab_core.run_dir_for(run_id=run_id)
+    record: dict = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    mid_path: Path = Path(record["mid_path"])
+    assert mid_path.exists(), f"MIDI file missing: {mid_path}"
+    os.startfile(str(mid_path))  # Windows system player
+    return {"opened": str(mid_path)}
+
+
+class LabHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, format: str, *args: object) -> None:
+        if args and "/api/compose" in str(args[0]):
+            super().log_message(format, *args)
+
+    def do_HEAD(self) -> None:  # noqa: N802 (health probes from browsers/tools)
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _send(self, code: int, body: bytes, ctype: str) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_json(self, payload: object, code: int = 200) -> None:
+        self._send(
+            code=code,
+            body=json.dumps(payload).encode("utf-8"),
+            ctype="application/json; charset=utf-8",
+        )
+
+    def _fail(self, message: str, code: int = 400) -> None:
+        self._send_json(payload={"error": message}, code=code)
+
+    def do_GET(self) -> None:  # noqa: N802 (http.server API)
+        url = urlparse(self.path)
+        q: dict[str, list[str]] = parse_qs(url.query)
+        route: str = url.path
+        if route in ("/", "/index.html"):
+            page: Path = STATIC_DIR / "index.html"
+            self._send(200, page.read_bytes(), "text/html; charset=utf-8")
+            return
+        if route == "/api/meta":
+            self._guard(lambda: self._send_json(lab_core.meta()))
+            return
+        if route == "/api/manifest":
+            affect: str = q.get("affect", ["Freude"])[0]
+            genre: str = q.get("genre", ["invention"])[0]
+            self._guard(lambda: self._send_json(
+                lab_core.build_manifest(affect=affect, genre=genre),
+            ))
+            return
+        if route == "/api/runs":
+            self._guard(lambda: self._send_json({"runs": lab_core.list_runs()}))
+            return
+        if route == "/api/presets":
+            self._guard(lambda: self._send_json({"presets": lab_core.list_presets()}))
+            return
+        if route.startswith("/api/run/"):
+            parts: list[str] = route.split("/")
+            if len(parts) == 5 and parts[4] == "notes":
+                self._guard(lambda: self._send_json(
+                    _api_run_notes(run_id=int(parts[3])),
+                ))
+                return
+            if len(parts) == 5 and parts[4] == "mid":
+                record: dict = json.loads(
+                    (lab_core.run_dir_for(run_id=int(parts[3])) / "run.json")
+                    .read_text(encoding="utf-8"),
+                )
+                self._send(200, Path(record["mid_path"]).read_bytes(), "audio/midi")
+                return
+        self._fail(message=f"Unknown route: {route}", code=404)
+
+    def do_POST(self) -> None:  # noqa: N802 (http.server API)
+        url = urlparse(self.path)
+        length: int = int(self.headers.get("Content-Length", "0"))
+        body: dict = json.loads(self.rfile.read(length) or b"{}")
+        route: str = url.path
+        if route == "/api/compose":
+            self._guard(lambda: self._send_json(_api_compose(body=body)))
+            return
+        if route == "/api/preset":
+            self._guard(lambda: self._send_json({
+                "saved": str(lab_core.save_preset(
+                    name=body["name"],
+                    payload={k: body[k] for k in ("brief", "overrides") if k in body},
+                )),
+            }))
+            return
+        if route.startswith("/api/run/") and route.endswith("/open"):
+            run_id: int = int(route.split("/")[3])
+            self._guard(lambda: self._send_json(_api_run_open(run_id=run_id)))
+            return
+        self._fail(message=f"Unknown route: {route}", code=404)
+
+    def _guard(self, fn) -> None:
+        # The one deliberate try/except: an assertion in lab/pipeline code
+        # must reach the browser as a readable error, not kill the server.
+        try:
+            fn()
+        except Exception as exc:  # noqa: BLE001
+            self._fail(message=f"{type(exc).__name__}: {exc}", code=500)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Serenda lab server")
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), LabHandler)
+    print(f"Serenda lab: http://127.0.0.1:{args.port}/  (Ctrl+C to stop)")
+    server.serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
