@@ -1,13 +1,29 @@
 # v1.5 plan — subjects that sing (DRAFT skeleton)
 
-Status: PARTIALLY RATIFIED 2026-06-12 (after the fifth listening:
-v1_4 preferred on all five seeds). Rulings: OD-A = write the Phase S
-design first (delivered: docs/Tier3_Design/subject_gestures.md —
-route/scope ruling pending); OD-B = lower the cadence budget; OD-C =
-tessitura_low 41 (F2, operator-proposed, endorsed — every offending
-bass note in the v1_4 batch sits at or below it); OD-D = replace the
-wall-clock CP-SAT limit with the deterministic budget (#0020). OD-E
-(seam-contract scope) pending the explanation in chat.
+Status: FULLY RATIFIED 2026-06-12 (after the fifth listening: v1_4
+preferred on all five seeds). Rulings: OD-A = route (c) staged
+(S1 head gestures -> S2 tail cells -> S3 kadenz formulas, each
+wire-but-zeroed and audition-gated; #0021 is a prerequisite; design
+in docs/Tier3_Design/subject_gestures.md); OD-B = lower the cadence
+budget; OD-C = tessitura_low 41 (F2); OD-D = deterministic CP-SAT
+budget (#0020); OD-E = seam contract at ALL seams.
+
+Milestones (one commit each):
+- N1 — #0020: max_deterministic_time replaces the wall-clock limit
+  (first, so every later verification is machine-state-stable;
+  borderline seeds flip once).
+- N2 — #0021: diagnose + fix the exordium degree/pl mismatch
+  (Phase S prerequisite).
+- N3 — tessitura_low 41 (OD-C), the M3 mirror, with fixtures.
+- N4 — cadence budget max(1, bars//14) (OD-B).
+- N5 — #0017 follow-up: tritone-class knot exclusion.
+- N6 — seam contract, all seams (OD-E): renderers receive the
+  previous section's closing sonority; zero errors the target.
+- N7 — Phase S S1: head gestures into the kopfmotiv search,
+  wire-but-zeroed; sweep + subjects-tab audition; STOPS for the
+  operator's gesture-bias verdict (the OD-2 protocol).
+- N8 — land the S1 verdict, batch output/v1_5, Bob->Chaz, sixth
+  listening. S2/S3 follow only if S1 survives the ear.
 
 Trigger: the OD-2 audition verdict (2026-06-12). Four candidate
 weight vectors produced subjects the operator judged "all equally
