@@ -39,7 +39,8 @@ def main() -> int:
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
     total_faults: int = 0
     dashboard: list[str] = [
-        "seed  bars  notes  errors  warns  smooth  mean_iv  harm_q  key_corr",
+        "seed  bars  notes  errors  warns  smooth  stepw0  stepw1  "
+        "mean_iv  harm_q  key_corr",
     ]
     for seed in seeds:
         piece_brief: dict = dict(brief_dict)
@@ -53,9 +54,13 @@ def main() -> int:
         s = result.scores
         errors: int = sum(1 for f in result.faults if f.severity == "error")
         warnings: int = len(result.faults) - errors
+        by_voice: tuple[float, ...] = s.smoothness_by_voice
+        stepw0: float = by_voice[0] if len(by_voice) > 0 else 0.0
+        stepw1: float = by_voice[1] if len(by_voice) > 1 else 0.0
         dashboard.append(
             f"{seed:<5} {result.plan.total_bars:<5} {len(result.notes):<6} "
             f"{errors:<7} {warnings:<6} {s.smoothness:<7.3f} "
+            f"{stepw0:<7.3f} {stepw1:<7.3f} "
             f"{s.mean_interval_st:<8.2f} {s.harmonic_quality:<7.3f} "
             f"{s.key_correlation:<8.3f}"
         )

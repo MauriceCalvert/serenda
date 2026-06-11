@@ -5,14 +5,19 @@ solver limits) are Python literals below. Musical calibration values —
 the guesswork numbers — load from data/rules/sg_tunables.yaml (A001:
 rules are data); the YAML defaults are the frozen v8 behaviour."""
 
+import os
 from fractions import Fraction
 from pathlib import Path
 
 import yaml
 
-_SG_TUNABLES_PATH: Path = (
-    Path(__file__).resolve().parents[2] / "data" / "rules" / "sg_tunables.yaml"
-)
+# SERENDA_SG_TUNABLES points a subprocess at an alternate tunables file
+# (the leap-diet sweep, v1_4_plan M2). The live tree's default file
+# remains the single source of truth for every normal compose.
+_SG_TUNABLES_PATH: Path = Path(os.environ.get(
+    "SERENDA_SG_TUNABLES",
+    str(Path(__file__).resolve().parents[2] / "data" / "rules" / "sg_tunables.yaml"),
+))
 
 
 def _load_tunables() -> dict:
@@ -27,6 +32,12 @@ def _load_tunables() -> dict:
 
 
 _TUNABLES: dict = _load_tunables()
+
+# #0001: the R014 relaxation hierarchy is data; assert at load time
+# that the calibration weights respect it (guards every OD-2 sweep).
+from subject_generator.relaxation import assert_r014_ordering  # noqa: E402
+
+assert_r014_ordering(tunables=_TUNABLES)
 
 
 def tunable_int(name: str) -> int:
@@ -247,6 +258,11 @@ SPAN_BONUS:               int = tunable_int("span_bonus")
 LEAP_BONUS:               int = tunable_int("leap_bonus")
 SPAN_EXCESS_PENALTY:      int = tunable_int("span_excess_penalty")
 SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
+# The leap-diet lever (v1_4_plan M2, OD-2): the subject's effective
+# stepwise_bonus is round(SUBJECT_STEP_WEIGHT * affect step_bias), so
+# an affect promising more stepwise motion gets proportionally more of
+# it. 0 = the frozen v8 objective.
+SUBJECT_STEP_WEIGHT:      int = tunable_int("subject_step_weight")
 
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")

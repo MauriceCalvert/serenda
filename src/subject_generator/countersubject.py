@@ -16,6 +16,7 @@ from subject_generator.sg_constants import (
     HARMONIC_DIRECTION_BONUS,
     LEAP_BONUS,
     MAJOR_SEMITONES,
+    STEPWISE_BONUS,
     MAX_CS_FORT_ORDERINGS,
     MIN_CLOSING_DURATION,
     MINOR_SEMITONES,
@@ -110,7 +111,10 @@ def generate_countersubject(
         suspension_chain_bonus=expressive["suspension_chain_bonus"],
         suspension_individual_bonus=expressive["suspension_individual_bonus"],
         harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
-        stepwise_bonus=0,
+        # Wired v1_4 M2 (was a hardcoded 0 shadowing the tunable);
+        # the YAML default is 0 so output stays byte-identical until
+        # the OD-2 audition moves it.
+        stepwise_bonus=STEPWISE_BONUS,
         leap_bonus=LEAP_BONUS,
     )
     susp_types: frozenset[str] = frozenset()

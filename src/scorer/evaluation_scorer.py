@@ -28,18 +28,22 @@ _logger: logging.Logger = logging.getLogger(__name__)
 class PieceScores:
     hard_fault_count:    int
     smoothness:          float  # fraction of melodic moves <= a step (Huron)
+    smoothness_by_voice: tuple[float, ...]  # same census per voice (OD-2 target)
     mean_interval_st:    float  # mean absolute melodic interval, semitones
     harmonic_quality:    float  # consonance quality weighted by metric position
     key_correlation:     float  # Krumhansl profile correlation vs home key
 
     def as_dict(self) -> dict[str, float]:
-        return {
+        out: dict[str, float] = {
             "hard_fault_count": float(self.hard_fault_count),
             "smoothness": self.smoothness,
             "mean_interval_st": self.mean_interval_st,
             "harmonic_quality": self.harmonic_quality,
             "key_correlation": self.key_correlation,
         }
+        for v, s in enumerate(self.smoothness_by_voice):
+            out[f"smoothness_v{v}"] = s
+        return out
 
 
 def score_piece(
@@ -52,6 +56,7 @@ def score_piece(
     return PieceScores(
         hard_fault_count=hard_fault_count,
         smoothness=_smoothness(notes=notes),
+        smoothness_by_voice=_smoothness_by_voice(notes=notes),
         mean_interval_st=_mean_interval(notes=notes),
         harmonic_quality=_harmonic_quality(notes=notes, metre=metre),
         key_correlation=_key_correlation(notes=notes, home_key=home_key),
@@ -82,6 +87,16 @@ def _smoothness(notes: list[Note]) -> float:
         return 1.0
     steps: int = sum(1 for i in intervals if i <= SMOOTHNESS_STEP_SEMITONES)
     return steps / len(intervals)
+
+
+def _smoothness_by_voice(notes: list[Note]) -> tuple[float, ...]:
+    """The stepwise census per voice (v1_4 OD-2: the leap-diet
+    dashboard target is per voice, not pooled)."""
+    voices: list[int] = sorted({n.voice for n in notes})
+    return tuple(
+        _smoothness(notes=[n for n in notes if n.voice == v])
+        for v in voices
+    )
 
 
 def _mean_interval(notes: list[Note]) -> float:

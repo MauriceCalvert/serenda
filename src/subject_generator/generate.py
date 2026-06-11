@@ -29,6 +29,7 @@ from subject_generator.sg_constants import (
     SPAN_EXCESS_PENALTY,
     SPAN_SOFT_LIMIT,
     SUBJECT_MAX_SPAN_DIATONIC,
+    SUBJECT_STEP_WEIGHT,
 )
 from subject_generator.continuation import (
     _semitones_to_diatonic_leap,
@@ -163,6 +164,12 @@ def _generate_single_seed(
 
     # Shared setup for Phase 3.
     span_bonus: int = SPAN_BONUS if brief.genre != "invention" else 0
+    # Leap diet (v1_4 M2, OD-2): the affect's step_bias scales the
+    # subject's stepwise reward, so Klage (0.60) walks more than
+    # Freude. SUBJECT_STEP_WEIGHT = 0 is the frozen v8 objective.
+    subject_stepwise_bonus: int = round(
+        SUBJECT_STEP_WEIGHT * brief.interval_vocabulary.step_bias
+    )
     objective_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
         oscillation_penalty=OSCILLATION_PENALTY,
@@ -173,6 +180,7 @@ def _generate_single_seed(
         leap_bonus=LEAP_BONUS,
         span_excess_penalty=SPAN_EXCESS_PENALTY,
         span_soft_limit=SPAN_SOFT_LIMIT,
+        stepwise_bonus=subject_stepwise_bonus,
     )
     closing_degrees: frozenset[int] = (
         KADENZ_CLOSING_DEGREES_MODULATING if brief.subject_modulates

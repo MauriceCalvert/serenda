@@ -46,6 +46,20 @@ def check_leapy_piece_is_not_smooth() -> None:
     assert s.mean_interval_st == 12.0
 
 
+def check_per_voice_census_splits_voices() -> None:
+    # Voice 0 stepwise, voice 1 all octave leaps: the pooled census
+    # averages them, the per-voice census (OD-2's target) must not.
+    upper = [_n(60 + i, Q * i, 0) for i in range(4)]
+    lower = [_n(p, Q * i, 1) for i, p in enumerate((48, 60, 48, 60))]
+    s = score_piece(
+        notes=upper + lower, metre=(4, 4), home_key="C", hard_fault_count=0,
+    )
+    assert s.smoothness_by_voice == (1.0, 0.0)
+    assert 0.0 < s.smoothness < 1.0
+    assert s.as_dict()["smoothness_v0"] == 1.0
+    assert s.as_dict()["smoothness_v1"] == 0.0
+
+
 def check_consonant_thirds_score_high() -> None:
     s = score_piece(
         notes=_scale_piece(), metre=(4, 4), home_key="C", hard_fault_count=0,

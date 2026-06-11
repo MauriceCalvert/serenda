@@ -41,11 +41,20 @@ span_bonus: 30               # reward wide (soft-limited) range
 leap_bonus: 20               # reward characteristic leaps
 span_excess_penalty: 40      # penalty beyond the soft span limit
 span_soft_limit: 10          # preferred max span (diatonic steps)
+# Leap-diet lever (v1_4 M2, OD-2): effective subject stepwise bonus =
+# round(subject_step_weight * affect step_bias). 0 = frozen v8; the
+# OD-2 lab audition sets the calibrated value.
+subject_step_weight: 0
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30
 oblique_motion_bonus: 20
-stepwise_bonus: 25
+# Wired 2026-06-11 (v1_4 M2): the CS solve previously hardcoded its
+# stepwise term to 0 and this key was loaded but never consumed (a
+# dead knob, #0004's pattern). The historical value 25 therefore never
+# sounded; 0 preserves byte-identical output now that the wire is
+# live. The OD-2 lab audition sets the calibrated value.
+stepwise_bonus: 0
 
 # --- Suspension weights (CP-SAT terms; cs_weights.yaml gates the CS ones) ---
 suspension_chain_bonus: 40
