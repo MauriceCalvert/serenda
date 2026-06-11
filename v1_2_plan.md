@@ -1,6 +1,15 @@
 # v1.2 plan — functional harmony + rhetoric calibration
 
-Status: RATIFIED in chat 2026-06-11. Operator rulings:
+Status: RATIFIED in chat 2026-06-11; EXECUTED 2026-06-11 (commits
+M1-M7, see workflow/completed.md). Batch in output/v1_2 awaiting the
+third listening. One scoping deviation for operator review: Phase R
+item 6 (anacrusis) was realised at the PLACEMENT layer (genre-level
+entrance breath applied by the renderers) rather than inside
+km_rhythm_templates.yaml — the formal plan pins statements to bar
+starts (R016/coverage), so an upbeat is a property of placement, and
+the template route would have required surgery through the frozen v8
+generator. The audible gesture (rest + off-beat entrance at every
+statement) is delivered. Operator rulings:
 - **OD-1 = option B2** (function-warranted chromaticism): a chromatic
   inflection is legal exactly where the HarmonicGrid declares a
   function whose chord requires it — the leading tone under dominant

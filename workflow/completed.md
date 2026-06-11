@@ -1,5 +1,52 @@
 # Completed
 
+## 2026-06-11 (16:00) V1.2 FUNCTIONAL HARMONY + RHETORIC: Phase H/R executed, batch 3 C major + 2 A minor
+
+v1_2_plan ratified in chat (OD-1 = B2 function-warranted
+chromaticism, OD-2 = harpsichord program, batch = 3 C + 2 Am) and
+executed across seven milestone commits:
+1. M1 ratification record + GM harpsichord program in _write_mid.
+2. M2 HarmonicGrid planner stage (per-bar T/PD/D slots, half-bar
+   PD|D cadence approach acceleration, dominant-prep overrides with
+   V/V at the final close; data/harmony/functions.yaml; L2h trace;
+   spec docs/Tier4_Specs/harmonic_grid.md).
+3. M3 grid consumption: episode solver chord context from slots
+   (replaces per-repetition transposed numerals); chromatic spelling
+   (spell_line) at Note construction in episodes/entries/cadences/
+   exordium. THREE minor-mode defects found by the first Am compose,
+   fixed in-commit: #0010 fragmentation CS rep overlap, #0011
+   inversion register crash, #0012 minor journeys spelling tonic
+   areas in the parallel MAJOR.
+4. M4 grid-aware checker (unwarranted_chromatic + mutation fixtures)
+   and the L007/L010 amendment in laws.md; the new check immediately
+   caught #0013: every v1/v1_1 batch rendered its Am-area episodes
+   in A MAJOR (global mode used with local key roots) — fixed; plus
+   a spell_line pass-2 false positive in major keys.
+5. M5 dominant preparation realised: peroration entry shifted 2 bars
+   early (episode gap -> prep zone), bass dominant pedal under the
+   moving upper voice (role swap when the bass led), free-tail knots
+   snapped to the grid chord (root in the bass) at phrase joints.
+6. M6 Phase R: HC1 suspension license zone-gated pre-cadentially
+   (kills mid-phrase syncopation) + 7-6 chain reward; CS suspension
+   weights off zero (chain 60 / individual 40 — designed #0003
+   calibration, CS lines change, subject stays frozen v8); entrance
+   anacrusis as placement data (genre anacrusis: 1/8; subject lines
+   delay+shorten their first note; half-breath on short openings).
+   NOTE: item 6 was realised at the PLACEMENT layer, not inside
+   km_rhythm_templates.yaml — the architecture pins statements to
+   bar starts, so the upbeat is placement; flagged for operator
+   review.
+7. M7 batch output/v1_2: invention_C_{42,7,13} (Freude) +
+   invention_Am_{99,2026} (Klage). Deterministic (re-run hash-equal
+   .note and .mid). Faults 65 total (C 52 / Am 13), zero
+   unwarranted_chromatic; pedal-fourth (cadential 6-4) flags left
+   for the D012/criterion-2 discussion. Bob->Chaz addendum in
+   workflow/bob_chaz_v1_batch.md. Suite: 354 passed.
+
+AWAITING THIRD LISTENING (criterion 5): output/v1_2/*.mid — first
+batch with harpsichord program, minor keys, leading tones, prepared
+closes, and entrance breaths.
+
 ## 2026-06-11 V1.1-TENSION-PASS: suspension engine, treatments, tension consumers, DC (items 1-4)
 
 Operator calibration verdict on v1: correct but boring — missing

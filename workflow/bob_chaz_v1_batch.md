@@ -1,5 +1,72 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## Addendum: v1.2 functional-harmony batch (2026-06-11, output/v1_2)
+
+The ratified v1_2_plan executed in full (M1-M7): HarmonicGrid
+planned and consumed, OD-1/B2 leading tones, dominant preparation
+with bass pedals, V/V at the final close, suspension zone+chains,
+CS suspension weights live, entrance anacrusis, harpsichord program.
+Batch: 3 C major (Freude/arch, seeds 42/7/13) + 2 A MINOR
+(Klage/episodic, seeds 99/2026) — the operator's requested example
+split; the minor pieces exercise the leading-tone machinery.
+
+Dashboard:
+
+```
+seed  bars  notes  faults  smooth  mean_iv  harm_q  key_corr
+42    34    295    18      0.413   4.61     0.665   0.802
+7     34    300    21      0.486   3.98     0.587   0.899
+13    34    299    13      0.477   4.23     0.603   0.873
+99    34    275    7       0.367   4.80     0.609   0.891
+2026  34    281    6       0.369   4.94     0.617   0.884
+```
+
+**Bob (perceptual, brief — confidence flagged as ever).** Every piece
+now BREATHES at its entrances: a sixteenth or eighth of air, then
+the subject kicks in off the beat (high confidence — first onsets
+0.0625/0.125 in the files). Every full close is PREPARED: the bass
+stops walking and sits on the dominant for one or two bars while the
+upper voice works above it, the second-to-last preparation bar
+tilting chromatically (the V-of-V) before the formula lands (high
+confidence: held bass notes of 3/4-bar-plus before every PAC). The
+minor pieces finally sound MINOR and arrive places: G-sharps lean
+into A at the half-closes and the final close, the C major area
+sounds major, Dm sounds like Dm (19 and 13 accidentals per Am piece,
+zero unwarranted by the new checker). Whether the pedal closes read
+as gravity or as the bass falling asleep is for the ears; my wager
+is gravity, since the upper voice keeps moving. The C pieces keep
+their stretti and inversions; seed 42 still refuses every treatment
+(all statements — its subject is the stubborn one of the litter).
+Suspensions now cluster late in phrases instead of twitching
+mid-stream (interpretation from tie placement; 35-54 notes of 3/8+
+per piece).
+
+**Chaz (architectural, brief).** All Phase H/R levers verified in
+traces: L2h grid lines per slot (PD|D half-bar acceleration in every
+approach bar), `V/V D prep` once per piece, L2e dominant-pedal lines
+(3-4 segments per piece, lower voice after the role swap),
+first-onset breath at every subject entrance, zero
+unwarranted_chromatic batch-wide (the grid warrant and the spelling
+agree). Fault total 65 (C: 52, Am: 13 — the minor pieces are the
+cleanest yet composed): spacing and strong-beat fourths over the new
+pedals dominate; the pedal fourths are the cadential 6-4 idiom the
+checker does not yet exempt (D012 scoping decision for the
+criterion-2 discussion). Three latent minor-mode defects were found
+and fixed by this pass (#0010 fragmentation overlap, #0011 inversion
+register crash, #0012 parallel-major tonic) plus the audible #0013:
+every previous batch rendered its Am-area episodes in A MAJOR — part
+of the "new-age" wash was that bug, now gone (C-42 key_corr 0.776 ->
+0.802 from the fix alone). DC fires at bar 26 in all three C pieces;
+in the minor journeys no arrival meets the DC row (minor arrivals
+are HC by the type table) — cadence variety in minor is a calibration
+lever for after the listening.
+
+AWAITING THIRD LISTENING:
+output/v1_2/invention_C_{42,7,13}.mid + invention_Am_{99,2026}.mid
+(harpsichord program now stamped; A/B against output/v1_1).
+
+---
+
 ## Second listening — operator verdict (2026-06-11, output/v1_1 vs output/v1)
 
 Operator verdict, verbatim:
