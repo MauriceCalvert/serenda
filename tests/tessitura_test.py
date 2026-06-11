@@ -1,0 +1,111 @@
+"""Tests for the #0018 tessitura planning ceiling (v1_4 M3, OD-4)."""
+from __future__ import annotations
+
+from fractions import Fraction
+
+import pytest
+
+from common.domain import Instrument, Scoring
+from episode.episode_planner import _compute_register
+from exordium.exordium_writer import (
+    SUBJECT_MIDI_CEILING,
+    _Event,
+    _find_safe_octave,
+)
+from planner.arc_planner import plan_arc, register_target
+from subject_generator.subject_writer import degrees_to_midi_with_octave
+
+
+def _inst(
+    name: str, lo: int, hi: int, tessitura: int | None,
+) -> Instrument:
+    return Instrument(
+        name=name, sounding_low=lo, sounding_high=hi,
+        written_low=lo, written_high=hi, transposition=0,
+        monophonic=True, tessitura_high=tessitura,
+    )
+
+
+def _scoring(tessitura: int | None) -> Scoring:
+    return Scoring(
+        assignments={
+            0: _inst(name="rh", lo=53, hi=89, tessitura=tessitura),
+            1: _inst(name="lh", lo=29, hi=65, tessitura=None),
+        },
+        preferences={0: "high", 1: "low"},
+    )
+
+
+class CheckInstrumentTessitura:
+    def check_planning_high_defaults_to_sounding(self) -> None:
+        assert _inst(name="x", lo=29, hi=65, tessitura=None).planning_high() == 65
+
+    def check_planning_high_uses_tessitura(self) -> None:
+        assert _inst(name="x", lo=53, hi=89, tessitura=84).planning_high() == 84
+
+    def check_tessitura_outside_range_rejected(self) -> None:
+        with pytest.raises(AssertionError, match="tessitura_high"):
+            _inst(name="x", lo=53, hi=89, tessitura=92)
+
+
+class CheckArcRespectsTessitura:
+    def check_apex_budgets_against_tessitura(self) -> None:
+        with_t = plan_arc(total_bars=32, curve_name="arch", scoring=_scoring(tessitura=84))
+        without_t = plan_arc(total_bars=32, curve_name="arch", scoring=_scoring(tessitura=None))
+        assert with_t.register_apex_upper == 53 + round(0.8 * (84 - 53))
+        assert with_t.register_apex_upper < without_t.register_apex_upper
+
+    def check_register_target_never_exceeds_tessitura(self) -> None:
+        scoring: Scoring = _scoring(tessitura=84)
+        arc = plan_arc(total_bars=32, curve_name="arch", scoring=scoring)
+        for bar in range(1, 33):
+            _lo, hi = register_target(
+                arc=arc, voice=0, bar=bar, scoring=scoring, total_bars=32,
+            )
+            assert hi <= 84, f"bar {bar} register ceiling {hi} > tessitura"
+
+    def check_episode_register_never_exceeds_tessitura(self) -> None:
+        scoring: Scoring = _scoring(tessitura=84)
+        arc = plan_arc(total_bars=32, curve_name="arch", scoring=scoring)
+        for bar in range(1, 33):
+            register = _compute_register(
+                arc=arc, scoring=scoring, total_bars=32,
+                voice_count=2, bar=bar,
+            )
+            assert register[0][1] <= 84, (
+                f"bar {bar} episode register {register[0]} > tessitura"
+            )
+
+
+class CheckExordiumPickerPrefersTessitura:
+    def check_breach_no_longer_beats_collision(self) -> None:
+        # A two-octave line: every octave either collides (events one
+        # semitone off the line at the two low octaves) or breaches
+        # the ceiling by ~12. The old 50/st linear excess made the
+        # breach the cheapest dodge (#0008 class 1, the G6 squeak);
+        # the superlinear pricing must keep the line off the top keys.
+        degrees: list[int] = [1, 1]
+        pls: list[int] = [0, 14]
+        durations: list[Fraction] = [Fraction(1, 4), Fraction(1, 4)]
+        base4: int = degrees_to_midi_with_octave(
+            degrees=[1], pitch_levels=[0], home_key="C",
+            opening_degree=1, opening_octave=4,
+        )[0]
+        events: list[_Event] = [
+            _Event(onset=Fraction(0), duration=Fraction(1, 2),
+                   pitch=base4 + 1, channel=1, velocity=80),
+            _Event(onset=Fraction(0), duration=Fraction(1, 2),
+                   pitch=base4 - 13, channel=1, velocity=80),
+        ]
+        chosen: int = _find_safe_octave(
+            degrees=degrees, pitch_levels=pls, durations=durations,
+            other_events=events, home_key="C", default_octave=4,
+        )
+        midi: list[int] = degrees_to_midi_with_octave(
+            degrees=degrees, pitch_levels=pls, home_key="C",
+            opening_degree=1, opening_octave=chosen,
+        )
+        assert max(midi) <= SUBJECT_MIDI_CEILING + 3, (
+            f"picker still camps above the tessitura: octave {chosen}, "
+            f"max midi {max(midi)}"
+        )

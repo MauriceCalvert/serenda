@@ -6,6 +6,12 @@ name: harpsichord
 actuators:
   - name: right_hand
     range: [53, 89]
+    # Planning ceiling (#0018, OD-4 ruled C6): lines VISIT the keys
+    # above c''', they do not live there. The range above stays the
+    # hard playability limit; planners budget registers and arc
+    # apexes against this value. The left hand's range never nears
+    # it, so it carries no tessitura key.
+    tessitura_high: 84
     max_simultaneous: 3
     max_leap: 24
     reach:

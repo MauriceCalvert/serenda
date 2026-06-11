@@ -617,7 +617,9 @@ def _compute_register(
         if inst is None:
             continue
         lo: int = inst.sounding_low
-        hi: int = inst.sounding_high
+        # Registers budget against the tessitura ceiling (#0018), not
+        # the absolute compass; the hard range stays the checker's.
+        hi: int = inst.planning_high()
         rng: int = hi - lo
         centre: int = (lo + hi) // 2
         # Pull each voice's centre a sixth of its range toward the

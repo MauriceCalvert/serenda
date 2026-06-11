@@ -1,5 +1,18 @@
 # Completed
 
+## 2026-06-12 (01:00) V1.4 M3: #0018 tessitura ceiling (OD-4 = C6)
+
+harpsichord.yaml right_hand tessitura_high: 84; Instrument.
+planning_high(); consumers: arc apexes + register_target clamp,
+episode _compute_register, exordium ceiling now loaded from the
+instrument file (L017) with superlinear excess pricing (the #0008
+class 1 G6 escape now costs more than the collision it dodged),
+and pl_anchored_octaves ranks a keyboard-wide tessitura cap above
+all other anchor criteria. C_13 max 91 -> 84, C_7 max 89 -> 81,
+batch errors 8 -> 6 (both exordium squeaks retired; residuals are
+cadence-seam parallels). Hard range untouched. Fixtures in
+tests/tessitura_test.py; suite 395 green. #0018 implemented.
+
 ## 2026-06-12 (00:15) V1.4 M2+M4: leap-diet machinery, R014 guard, sweep shortlist, dotted snap
 
 M2 (two commits): wire-but-zeroed step machinery — subject objective

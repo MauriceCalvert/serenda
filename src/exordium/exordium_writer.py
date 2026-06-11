@@ -19,6 +19,9 @@ import sys
 from fractions import Fraction
 from itertools import accumulate
 from pathlib import Path
+
+import yaml
+
 from common.constants import _ROOT, MIDI_PROGRAM_HARPSICHORD
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
@@ -57,9 +60,37 @@ OUTPUT_DIR: Path = _ROOT / "output" / "exordium"
 # Minimum vertical separation between simultaneous voices (semitones).
 MIN_VOICE_SEPARATION_ST: int = 3
 
-# Target MIDI range for all voices.
+
+def _load_tessitura_ceiling() -> int:
+    """The planning ceiling from the instrument data (#0018, L017).
+
+    The driver hardwires the harpsichord (v1_plan ruling 2); the
+    right hand's tessitura_high is the single source of truth for
+    the exordium's register budget."""
+    path: Path = _ROOT / "data" / "instruments" / "harpsichord.yaml"
+    assert path.exists(), f"Instrument file not found: {path}"
+    with path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
+    rh: dict = actuators["right_hand"]
+    assert "tessitura_high" in rh, (
+        "harpsichord.yaml right_hand needs tessitura_high (#0018); "
+        "the exordium register budget reads it"
+    )
+    return int(rh["tessitura_high"])
+
+
+# Target MIDI range for all voices. The ceiling is the instrument's
+# tessitura (C6 per OD-4), NOT its last key.
 SUBJECT_MIDI_FLOOR: int = 53   # F3
-SUBJECT_MIDI_CEILING: int = 84  # C6
+SUBJECT_MIDI_CEILING: int = _load_tessitura_ceiling()
+
+# Ceiling-excess pricing in _find_safe_octave: superlinear, so a large
+# breach (the #0008 class 1 escape, e.g. G6 = +7) costs more than the
+# collision it dodges (1000), while a 1-2 semitone visit above the
+# tessitura stays affordable.
+CEILING_EXCESS_LINEAR: float = 50.0
+CEILING_EXCESS_QUADRATIC: float = 150.0
 
 # Cell parade settings.
 CELL_PARADE_MAX_PAIRS: int = 100
@@ -179,7 +210,8 @@ def _find_safe_octave(
             penalty: float = (
                 1000.0 * int(collision)
                 + 500.0 * crossing
-                + 50.0 * ceiling_excess
+                + CEILING_EXCESS_LINEAR * ceiling_excess
+                + CEILING_EXCESS_QUADRATIC * ceiling_excess * ceiling_excess
                 + 50.0 * floor_deficit
                 + 100.0 * gap_excess
             )

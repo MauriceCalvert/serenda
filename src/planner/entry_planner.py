@@ -352,6 +352,7 @@ def pl_anchored_octaves(
     key: str,
     register: tuple[int, int],
     first_target: int | None = None,
+    ceiling: int | None = None,
 ) -> list[int]:
     """Octave-per-note from one anchor octave + the line's pitch levels.
 
@@ -361,6 +362,11 @@ def pl_anchored_octaves(
     other note's octave follows from pos = anchor_pos + (pl - pl0).
     Contour is exactly the pair's — never re-derived (L025: explicit;
     D010: the validated relative motion is preserved by construction).
+
+    *ceiling* is the keyboard-wide tessitura (#0018, OD-4): a line
+    wider than its register window must overflow somewhere, and
+    overflow above the tessitura outranks every other criterion — the
+    climax may visit the top keys, never camp on them.
     """
     assert len(degrees) == len(pitch_levels) and len(degrees) > 0
     lo, hi = register
@@ -384,22 +390,25 @@ def pl_anchored_octaves(
 
     # Ranking: a register is a soft hint (L003) but the anchor target —
     # when given — encodes a vertical relationship to the other voice,
-    # which matters more than per-voice register fidelity. Octaves
-    # whose line strays an octave beyond the register are excluded as
-    # an instrument/texture guard.
-    candidates: list[tuple[int, int, int]] = []  # (|first-centre|, excess, octave)
+    # which matters more than per-voice register fidelity. Tessitura
+    # breaches outrank both (#0018).
+    candidates: list[tuple[int, int, int, int]] = []  # (cap, |first-centre|, excess, octave)
     for o in range(MIDI_OCTAVE_MIN, MIDI_OCTAVE_MAX + 1):
         pitches: list[int] = line_pitches(first_octave=o)
         excess: int = sum(
             max(0, lo - p) + max(0, p - hi) for p in pitches
         )
-        candidates.append((abs(pitches[0] - centre), excess, o))
+        cap_excess: int = (
+            sum(max(0, p - ceiling) for p in pitches)
+            if ceiling is not None else 0
+        )
+        candidates.append((cap_excess, abs(pitches[0] - centre), excess, o))
     if first_target is None:
-        _dist, _excess, best_o = min(
-            (c for c in candidates), key=lambda t: (t[1], t[0], t[2]),
+        _cap, _dist, _excess, best_o = min(
+            (c for c in candidates), key=lambda t: (t[0], t[2], t[1], t[3]),
         )
     else:
-        _dist, _excess, best_o = min(candidates)
+        _cap, _dist, _excess, best_o = min(candidates)
     return [
         (best_o * 7 + (degrees[0] - 1) + pl - pitch_levels[0]) // 7
         for pl in pitch_levels
@@ -464,6 +473,11 @@ def _fit_and_assign(
                 key=key,
                 register=fitted[voice],
                 first_target=target,
+                # Keyboard-wide tessitura (#0018): the line may visit
+                # the top keys, never camp above them.
+                ceiling=max(
+                    i.planning_high() for i in scoring.assignments.values()
+                ),
             )
             if is_lead:
                 lead_first_pitch = _degree_octave_midi(

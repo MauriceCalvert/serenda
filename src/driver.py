@@ -103,7 +103,9 @@ def harpsichord_scoring() -> Scoring:
     rh: dict = actuators["right_hand"]
     lh: dict = actuators["left_hand"]
 
-    def _inst(name: str, rng: list[int]) -> Instrument:
+    def _inst(name: str, actuator: dict) -> Instrument:
+        rng: list[int] = actuator["range"]
+        tessitura: object = actuator.get("tessitura_high")
         return Instrument(
             name=name,
             sounding_low=int(rng[0]),
@@ -112,12 +114,13 @@ def harpsichord_scoring() -> Scoring:
             written_high=int(rng[1]),
             transposition=0,
             monophonic=True,
+            tessitura_high=int(tessitura) if tessitura is not None else None,
         )
 
     return Scoring(
         assignments={
-            0: _inst(name="harpsichord_rh", rng=rh["range"]),
-            1: _inst(name="harpsichord_lh", rng=lh["range"]),
+            0: _inst(name="harpsichord_rh", actuator=rh),
+            1: _inst(name="harpsichord_lh", actuator=lh),
         },
         preferences={0: "high", 1: "low"},
     )
