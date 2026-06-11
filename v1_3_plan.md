@@ -1,10 +1,13 @@
 # v1.3 plan — form variety + spelling coordination
 
-Status: RATIFIED 2026-06-11 (operator rulings OD-1 "tier 1",
-OD-2 "max(1, bars//10)", OD-3 "suppress", OD-4 "planner+checker";
-scope additions ruled the same day: #0016 must be fixed, minor-mode
-DC made reachable). NOT yet executed. The D012/criterion-2 gate
-question is being ruled separately and does not block items 1-9.
+Status: RATIFIED and EXECUTED 2026-06-11 (milestones N1-N7, see
+workflow/completed.md; all eleven items plus the D012 gate package).
+Batch in output/v1_3 awaiting the fourth listening; every acceptance
+criterion below verified in the close-out
+(workflow/bob_chaz_v1_batch.md v1.3 addendum). Rulings: OD-1 tier 1,
+OD-2 max(1, bars//10), OD-3 suppress, OD-4 planner+checker, D012
+package agreed, D013 gate option B, #0016 must fix, minor DC
+resolve.
 Drafted from the third-listening notes
 (workflow/bob_chaz_v1_batch.md): odd dissonances at C_13 bars 17-18
 (#0014), cadence congestion, five pieces sharing one identical

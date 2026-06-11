@@ -1,5 +1,59 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## Addendum: v1.3 form-variety batch (2026-06-11, output/v1_3)
+
+v1_3_plan executed in full (N1-N7, items 1-11 + the D012 gate
+package): seed-aware form, cadence budget, coordinated spelling,
+register identity, severity tiers with the pedal exemption, minor
+DC, fugue_2 repaired (#0016), and the D013 pair gate relocated into
+the generator (byte-identical pipeline, ruling B). Same five seeds.
+
+Dashboard (errors gate per criterion 2; warnings inform):
+
+```
+seed  bars  notes  errors  warns  smooth  mean_iv  harm_q  key_corr
+42    32    282    2       11     0.417   4.46     0.644   0.841
+7     32    289    1       11     0.466   4.15     0.607   0.929
+13    33    305    3       9      0.411   4.59     0.603   0.829
+99    30    242    1       12     0.358   4.61     0.580   0.833
+2026  31    260    1       8      0.349   4.41     0.609   0.924
+```
+
+**Acceptance vs the ratified plan — all met.**
+- The five PLANS differ: bars 32/32/33/30/31; cadences at
+  13/20/26/32 vs 11/17/23/32 vs 10/17/26/33 vs 12/15/22/30 vs
+  9/15/24/31; journey routes seed-selected; treatments differ.
+  Bars 33-34 are no longer note-identical across pieces (different
+  bar counts alone break the photocopy; voicing follows the moved
+  registers).
+- Interior cadences: 3 per piece, within the max(1, bars//10)
+  budget.
+- cross_relation count: ZERO batch-wide (the C_13 bars-17/18 class
+  and the Am bar-4 false relation are gone; bar 4 now sounds F-G-A
+  natural over the held F, per OD-3 suppress).
+- voice_crossing: ZERO; voice 1 above middle C drops from ~40%
+  (v1_2 Am_2026) to 11-23% with maxima 69-76 (was 86) — treble
+  excursions are incidental, the duet reads as a duet.
+- Deterministic: re-run hash-equal .note and .mid.
+- Errors: 8 total across the batch (v1_2 carried 65 undifferentiated
+  faults). Residual error classes: the seed-13/42 exordium range
+  squeak (#0008 class 1) and isolated cadence-seam parallels
+  (#0008 class 5) — the two surviving #0008 classes, now countable
+  on one hand.
+
+**Chaz (brief).** All v1.3 levers verified in traces: L1 SeedForm
+lines; per-seed cadence geometry; L2e unison-knot frame shifts
+(the organum class now renders as parallel thirds/sixths — seed 42
+dropped 9 errors to 2 on this alone); zero unwarranted_chromatic /
+cross_relation / voice_crossing; pedal-fourth flags reclassified as
+the cadential 6/4 under the amended R015. fugue_2 composes
+end-to-end for the first time (Freude/C and Klage/Am, 44-47 bars) —
+fugue-quality calibration is untouched territory for a future phase.
+
+AWAITING FOURTH LISTENING:
+output/v1_3/invention_C_{42,7,13}.mid + invention_Am_{99,2026}.mid
+(A/B against output/v1_2).
+
 ## Third listening — operator notes (2026-06-11, output/v1_2, partial)
 
 Operator observations, verbatim in substance:

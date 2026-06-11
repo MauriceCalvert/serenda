@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-06-11 (21:45) V1.3 FORM VARIETY + SPELLING COORDINATION: items 1-11 executed, batch output/v1_3
+
+v1_3_plan ratified across the session's rulings (OD-1 tier 1, OD-2
+max(1,bars//10), OD-3 suppress, OD-4 planner+checker, D012 package
+agree, D013 gate option B, #0016 must fix, minor DC resolve) and
+executed in seven milestones:
+- N1 D012 severity tiers (PieceFault.severity; criterion-2 gate =
+  errors only) + R015 pedal exemption amending laws.md; compose_cli
+  dashboard splits errors/warns.
+- N2 spell_lines: coordinated chromatic spelling across all of a
+  section's voices (raise yields to a sounding natural, aug2 cascade)
+  in episodes/entries/cadences/exordium; entry-bar grid slots from
+  the sounding lead line (#0014 implemented — the C_13 17-18 and Am
+  bar-4 false relations are gone).
+- N3 cross_relation + voice_crossing fault classes (warning tier,
+  mutation fixtures, crossing_exempt for inverted-register entries);
+  pl_anchored_octaves anchor clamp (+/-7 st of the voice register);
+  gate prefers fewest warnings (#0015 implemented — Am_2026 voice 1
+  max D6 -> D5, duet restored).
+- N4 seed-aware form (bars from genre range, arrival jitter +/-2,
+  journey route selection; tier-2 knobs wired frozen), cadence
+  budget with passing-modulation demotion, minor DC row, and the
+  organum break (unison-knot frame shift + soft leader-aware
+  fallbacks; seed 42: 9 -> 2 errors).
+- N5 fugue_2 plans and renders (#0016 implemented; fifth-answer pl
+  normalisation; first fugues a 2 ever composed).
+- N6 D013 pair gate relocated verbatim into generate() (ruling B;
+  byte-identical pipeline verified by hash; driver helpers deleted).
+- N7 batch output/v1_3 (same five seeds): plans DIFFER (bars
+  32/32/33/30/31, distinct cadence geometry), zero cross_relation /
+  voice_crossing / unwarranted_chromatic, 8 errors total (v1_2: 65
+  undifferentiated), deterministic. Bob->Chaz addendum in
+  workflow/bob_chaz_v1_batch.md. Suite: 370 passed.
+
+AWAITING FOURTH LISTENING (criterion 5): output/v1_3/*.mid vs
+output/v1_2. Residual error classes: #0008 class 1 (exordium range
+squeak) and class 5 (cadence-seam parallels).
+
 ## 2026-06-11 (21:30) SERENDA LAB: subject audition tab + sg calibration migration
 
 Operator-chosen design (1B/2B/3A) executed in two commits alongside
