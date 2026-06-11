@@ -18,6 +18,8 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import mido
+
 _SHADOW_ROOT: Path = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(_SHADOW_ROOT / "src"))
 
@@ -95,6 +97,49 @@ def _pair_payload(pair: GeneratedSubjectPair) -> dict:
     }
 
 
+_TICKS_PER_QUARTER: int = 480
+_MIDI_PROGRAM_HARPSICHORD: int = 6
+_VOICE_VELOCITY: dict[int, int] = {0: 80, 1: 64}
+
+
+def _write_audition_mid(
+    notes: list[dict],
+    tempo_bpm: int,
+    path: Path,
+) -> None:
+    """Audition statement as a .mid for server-side HQ rendering."""
+    mid = mido.MidiFile(type=1, ticks_per_beat=_TICKS_PER_QUARTER)
+    tempo_track = mido.MidiTrack()
+    tempo_track.append(mido.MetaMessage(
+        "set_tempo", tempo=60_000_000 // tempo_bpm, time=0,
+    ))
+    mid.tracks.append(tempo_track)
+    for voice in sorted({n["voice"] for n in notes}):
+        events: list[tuple[int, int, mido.Message]] = [(0, -1, mido.Message(
+            "program_change", channel=voice,
+            program=_MIDI_PROGRAM_HARPSICHORD, time=0,
+        ))]
+        for n in (x for x in notes if x["voice"] == voice):
+            on: int = round(n["onset"] * 4 * _TICKS_PER_QUARTER)
+            off: int = round((n["onset"] + n["duration"]) * 4 * _TICKS_PER_QUARTER)
+            events.append((on, 0, mido.Message(
+                "note_on", channel=voice, note=n["midi"],
+                velocity=_VOICE_VELOCITY[voice], time=0,
+            )))
+            events.append((off, 1, mido.Message(
+                "note_off", channel=voice, note=n["midi"], velocity=0, time=0,
+            )))
+        events.sort(key=lambda e: (e[0], e[1]))
+        track = mido.MidiTrack()
+        clock: int = 0
+        for tick, _, msg in events:
+            msg.time = tick - clock
+            clock = tick
+            track.append(msg)
+        mid.tracks.append(track)
+    mid.save(str(path))
+
+
 def _one_seed(brief_dict: dict, seed: int) -> dict:
     seed_brief: dict = dict(brief_dict)
     seed_brief["seed"] = int(seed)
@@ -144,9 +189,25 @@ def main() -> int:
     )
     assert len(sys.argv) == 2, "usage: subject_runner.py <args.json>"
     args: dict = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    candidates: list[dict] = [
-        _one_seed(brief_dict=args["brief"], seed=seed) for seed in args["seeds"]
-    ]
+    mid_dir: Path = Path(args["mid_dir"])
+    mid_dir.mkdir(parents=True, exist_ok=True)
+    tempo_bpm: int = int(args.get("tempo_bpm", 96))
+    candidates: list[dict] = []
+    for seed in args["seeds"]:
+        c: dict = _one_seed(brief_dict=args["brief"], seed=seed)
+        if c["ok"]:
+            mid_tmp: Path = mid_dir / f"tmp-{seed}.mid"
+            _write_audition_mid(
+                notes=c["audition_notes"], tempo_bpm=tempo_bpm, path=mid_tmp,
+            )
+            c["mid_tmp"] = mid_tmp.name
+            subj_tmp: Path = mid_dir / f"tmp-{seed}-s.mid"
+            _write_audition_mid(
+                notes=[n for n in c["audition_notes"] if n["voice"] == 0],
+                tempo_bpm=tempo_bpm, path=subj_tmp,
+            )
+            c["mid_tmp_subject"] = subj_tmp.name
+        candidates.append(c)
     Path(args["result_path"]).write_text(
         json.dumps({"candidates": candidates}), encoding="utf-8",
     )

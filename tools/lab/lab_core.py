@@ -34,6 +34,17 @@ SHADOW_IGNORE = shutil.ignore_patterns(
 )
 COMPOSE_TIMEOUT_S: int = 600
 
+# Server-side HQ rendering (operator's portable FluidSynth + the
+# MuseScore HQ bank; browser soundfonts were judged inadequate,
+# operator verdict 2026-06-11). Overridable via environment.
+FLUIDSYNTH_EXE: Path = Path(os.environ.get(
+    "SERENDA_FLUIDSYNTH", r"D:\projects\Barock\fluidsynth\bin\fluidsynth.exe",
+))
+FLUIDSYNTH_SF2: Path = Path(os.environ.get(
+    "SERENDA_SF2", r"D:\projects\Barock\fluidsynth\MuseScore_General.sf2",
+))
+AUDITIONS_DIR: Path = LAB_OUTPUT_DIR / "auditions"
+
 NOTE_COLUMNS: tuple[str, ...] = (
     "offset", "midi", "duration", "track", "bar", "beat", "pitch",
 )
@@ -418,6 +429,40 @@ def compose_batch(
 
 
 # ---------------------------------------------------------------------------
+# HQ rendering (FluidSynth -> WAV)
+# ---------------------------------------------------------------------------
+
+
+def fluidsynth_available() -> bool:
+    return FLUIDSYNTH_EXE.exists() and FLUIDSYNTH_SF2.exists()
+
+
+def render_wav(mid_path: Path) -> Path:
+    """Render a .mid through FluidSynth + the HQ bank; cached next to
+    the source file."""
+    assert mid_path.exists(), f"No such midi file: {mid_path}"
+    assert fluidsynth_available(), (
+        f"FluidSynth not available (exe: {FLUIDSYNTH_EXE}, "
+        f"sf2: {FLUIDSYNTH_SF2}); set SERENDA_FLUIDSYNTH / SERENDA_SF2"
+    )
+    wav: Path = mid_path.with_suffix(".hq.wav")
+    if wav.exists() and wav.stat().st_mtime >= mid_path.stat().st_mtime:
+        return wav
+    proc = subprocess.run(
+        [str(FLUIDSYNTH_EXE), "-ni", "-g", "0.7", "-r", "44100",
+         "-F", str(wav), str(FLUIDSYNTH_SF2), str(mid_path)],
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert proc.returncode == 0 and wav.exists(), (
+        f"fluidsynth render failed (exit {proc.returncode}): "
+        f"{proc.stderr[-500:]}"
+    )
+    return wav
+
+
+# ---------------------------------------------------------------------------
 # Subject audition + library
 # ---------------------------------------------------------------------------
 
@@ -435,6 +480,7 @@ def audition_batch(
     brief: dict,
     overrides: dict[str, object],
     seeds: list[int],
+    tempo_bpm: int = 96,
 ) -> list[dict]:
     """Generate subject-pair candidates for *seeds* in one shadow.
 
@@ -448,10 +494,13 @@ def audition_batch(
     try:
         args_path: Path = shadow / "_audition_args.json"
         result_path: Path = shadow / "_audition_result.json"
+        AUDITIONS_DIR.mkdir(parents=True, exist_ok=True)
         args_path.write_text(json.dumps({
             "brief": brief,
             "seeds": [int(s) for s in seeds],
             "result_path": str(result_path),
+            "mid_dir": str(AUDITIONS_DIR),
+            "tempo_bpm": int(tempo_bpm),
         }), encoding="utf-8")
         runner: Path = shadow / "tools" / "lab" / "subject_runner.py"
         assert runner.exists(), f"subject_runner missing from shadow copy: {runner}"
@@ -486,6 +535,17 @@ def audition_batch(
         for c in candidates:
             if c["ok"]:
                 c["pair_hash"] = pair_hash(pair=c["pair"])
+                # Stable, content-addressed audition .mids (HQ render input).
+                tmp_name: str = c.pop("mid_tmp", "")
+                if tmp_name:
+                    final: Path = AUDITIONS_DIR / f"{c['pair_hash'][:16]}.mid"
+                    (AUDITIONS_DIR / tmp_name).replace(final)
+                    c["mid_name"] = final.stem
+                subj_name: str = c.pop("mid_tmp_subject", "")
+                if subj_name:
+                    finals: Path = AUDITIONS_DIR / f"{c['pair_hash'][:16]}s.mid"
+                    (AUDITIONS_DIR / subj_name).replace(finals)
+                    c["mid_name_subject"] = finals.stem
         return candidates
     finally:
         drop_shadow(shadow=shadow)

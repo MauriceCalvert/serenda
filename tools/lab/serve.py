@@ -90,6 +90,7 @@ def _api_audition(body: dict) -> dict:
             brief=brief,
             overrides=overrides,
             seeds=[int(s) for s in seeds_raw],
+            tempo_bpm=int(body.get("tempo_bpm", 96)),
         )
     return {"candidates": candidates}
 
@@ -154,7 +155,19 @@ class LabHandler(BaseHTTPRequestHandler):
             self._send(200, page.read_bytes(), "text/html; charset=utf-8")
             return
         if route == "/api/meta":
-            self._guard(lambda: self._send_json(lab_core.meta()))
+            self._guard(lambda: self._send_json({
+                **lab_core.meta(),
+                "hq": lab_core.fluidsynth_available(),
+            }))
+            return
+        if route.startswith("/api/audition/") and route.endswith("/wav"):
+            def _audition_wav() -> None:
+                name: str = route.split("/")[3]
+                assert name.isalnum(), f"Bad audition name: {name!r}"
+                mid: Path = lab_core.AUDITIONS_DIR / f"{name}.mid"
+                wav: Path = lab_core.render_wav(mid_path=mid)
+                self._send(200, wav.read_bytes(), "audio/wav")
+            self._guard(_audition_wav)
             return
         if route == "/api/manifest":
             affect: str = q.get("affect", ["Freude"])[0]
@@ -192,6 +205,16 @@ class LabHandler(BaseHTTPRequestHandler):
                     .read_text(encoding="utf-8"),
                 )
                 self._send(200, Path(record["mid_path"]).read_bytes(), "audio/midi")
+                return
+            if len(parts) == 5 and parts[4] == "wav":
+                def _run_wav() -> None:
+                    rec: dict = json.loads(
+                        (lab_core.run_dir_for(run_id=int(parts[3])) / "run.json")
+                        .read_text(encoding="utf-8"),
+                    )
+                    wav: Path = lab_core.render_wav(mid_path=Path(rec["mid_path"]))
+                    self._send(200, wav.read_bytes(), "audio/wav")
+                self._guard(_run_wav)
                 return
         self._fail(message=f"Unknown route: {route}", code=404)
 
