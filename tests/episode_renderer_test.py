@@ -237,6 +237,38 @@ class CheckDecoupleLockedKnots:
         worst: int = max(offsets.count(o) for o in set(offsets))
         assert worst * 2 <= len(result), f"still locked: offsets {offsets}"
 
+    def check_rederived_knots_never_pin_the_tritone(self) -> None:
+        # v1_5 N5: with the leader on degree 4 (F in C major) the
+        # nearest chord-tone candidate below could be degree 7 (B) —
+        # the mode's tritone pair, harmonically warranted yet audibly
+        # exposed when pinned. The filter must skip it.
+        leader: tuple[int, ...] = (3, 3, 3, 3, 3)  # degree 4 (F) at pl 3
+        knots: list[EpisodeKnot] = _knots_at(
+            pls=list(leader), opening=1,
+        )
+        # G dominant seventh-ish slot: chord pcs G-B-D-F, root G —
+        # root/third targets land on degrees 5 and 7.
+        grid: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(
+                start=Fraction(0), end=Fraction(2),
+                chord_pcs=frozenset({7, 11, 2, 5}), root_pc=7,
+            ),
+        ))
+        result: list[EpisodeKnot] = _decouple_locked_knots(
+            f_knots=knots, f_grid=_quarter_grid(n=5), leader_pls=leader,
+            leader_degrees=_degs(pls=leader),
+            lower_opening=1, pl_low=-12, pl_high=12,
+            follower_is_above=False,
+            harmonic_grid=grid,
+            frame_key="C", metre=METRE,
+            rep_onset=Fraction(0), bar_length=BAR,
+        )
+        for k in result:
+            assert {k.degree, 4} != {4, 7}, (
+                f"knot degree {k.degree} pins the tritone against the "
+                f"leader's F"
+            )
+
     def check_upper_follower_rederives_above_leader(self) -> None:
         # After a voice exchange the follower is the UPPER voice; its
         # re-derived knots must sit on its own side of the leader

@@ -21,6 +21,8 @@ from common.domain import (
 )
 from common.treatment_table import pedal_type
 from episode.episode_solver import (
+    TRITONE_PAIRS_MAJOR,
+    TRITONE_PAIRS_MINOR,
     EpisodeKnot,
     ExistingVoiceGrid,
     SolverResult,
@@ -535,6 +537,10 @@ def _decouple_locked_knots(
     onset_to_idx: dict[Fraction, int] = {
         onset: i for i, (onset, _d) in enumerate(f_grid.positions)
     }
+    mode: str = parse_key(key=frame_key)[1]
+    tritone_pairs: frozenset[frozenset[int]] = (
+        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    )
 
     def dominant_offset(knots: list[EpisodeKnot]) -> tuple[int, int]:
         offsets: list[int] = [
@@ -576,12 +582,24 @@ def _decouple_locked_knots(
         # alternative. Candidates stay inside the voice's pl range
         # (the solver widens its bounds to include every knot, so an
         # out-of-range knot would drag the whole line outside the
-        # register) and never form an octave/unison with the leader
+        # register), never form an octave/unison with the leader
         # (a pinned interval class 0 re-creates the doubling, and two
-        # in a row are parallel octaves no solver pass can undo).
+        # in a row are parallel octaves no solver pass can undo), and
+        # never form the mode's TRITONE pair with the leader (v1_5
+        # N5: a pinned B-over-F vertical is harmonically warranted by
+        # the dominant but audibly exposed — the fifth listening's
+        # "weird intervals").
         # Target degrees relax in tiers — root/third, full chord, any
         # degree — because keeping the original knot would reinstate
         # the doubling this function exists to break.
+
+        def knot_safe(pl: int) -> bool:
+            cand_deg: int = ((lower_opening - 1 + pl) % 7) + 1
+            return (
+                interval_class(pl=pl) != 0
+                and frozenset({cand_deg, lead_deg}) not in tritone_pairs
+            )
+
         chord_degs: frozenset[int] = chord_degrees_in_frame(
             slot=slot, frame_key=frame_key,
         )
@@ -594,7 +612,7 @@ def _decouple_locked_knots(
                 if ((lower_opening - 1 + lead_pl + sign * delta) % 7) + 1
                 in tier
                 and pl_low <= lead_pl + sign * delta <= pl_high
-                and interval_class(pl=lead_pl + sign * delta) != 0
+                and knot_safe(pl=lead_pl + sign * delta)
             ]
             if candidates:
                 break
