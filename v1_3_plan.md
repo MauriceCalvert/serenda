@@ -30,7 +30,13 @@ rulings.
    modulation — the key changes inside the episode, no cadence, no
    entry. Target 2-3 interior cadences per piece (Bach's inventions
    modulate more than they close). The tension-driven type/template
-   tables stay for the cadences that survive.
+   tables stay for the cadences that survive. Bob's batch read adds
+   the sharper symptom: the stamps are NOTE-FOR-NOTE identical
+   across pieces (bars 33-34 in all five; 11-12/21/24/25-26 across
+   the C pieces) because identical registers drive identical octave
+   coupling — the surviving cadences must also vary their VOICING
+   per seed (octave/approach variation falls out of item 1's
+   register jitter; verify in acceptance).
 
 3. **Entries decoupled from cadences.** Drop the
    entry-after-every-cadence rule: development entries only where
@@ -45,7 +51,11 @@ rulings.
    TOGETHER: a raise is suppressed when the other voice sounds the
    natural pc within the same slot window (and conversely, a line
    already committed to the raised form forbids the simultaneous
-   natural). One mode per slot, both voices agree.
+   natural). One mode per slot, both voices agree. Applies to EVERY
+   spelling path — entries, episodes, cadences AND the exordium:
+   Bob's batch read found the worst instance at bar 4 of both Am
+   pieces (subject F# held against counter-line F natural, the
+   exposition's handshake; #0014 updated).
 
 5. **Entry slots from the sounding line.** Derive entry-bar harmony
    from the treatment-transformed lead line's strong-beat degrees

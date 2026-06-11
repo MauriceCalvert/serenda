@@ -28,6 +28,16 @@ No fault is reported: the semitone-class tables call C/G# consonant
 (class 4), and no checker examines cross-relations (R014 class 4 is
 listed in the relaxation order but never detected).
 
+Bob's full read of the batch (third listening support) found the
+same class in the EXORDIUM — the worst possible address: both A
+minor pieces, bar 4 beat 1, the subject's F#5 (ascending melodic
+minor, correctly spelled per line) sounding for half a bar against
+the counter-line's held F natural 3 (onset 3.0 in
+invention_Am_99.note and invention_Am_2026.note). A simultaneous
+false relation in the exposition's fourth bar. The exordium spelling
+path (driver.render_exordium -> spell_line per event line) has the
+identical no-cross-voice-coordination defect.
+
 ## Cause
 
 Three contributing mechanisms:

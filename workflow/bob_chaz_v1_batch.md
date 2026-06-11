@@ -62,6 +62,62 @@ Disposition: remediation drafted as v1_3_plan.md — NOT ratified, NOT
 executed. #0014 filed (open) for the bars-17/18 class; #0015 filed
 (open) for the register-identity class.
 
+### Bob — full assessment of the v1_2 batch (operator-requested)
+
+Verdict: the first pieces of the project that breathe, lean, and
+prepare their arrivals — spoiled by all five wearing the same suit,
+and by one genuine howler in the shop window of both minor pieces.
+
+Pass one (perceptual, file-grounded, confidence flagged):
+- Every piece and every entrance takes a breath before speaking
+  (high confidence: first onsets 0.0625/0.125; same lift at bars 13,
+  17, 22, 27, 29). Half the old plod is gone.
+- Every full close is EARNED: the bass settles on one low note for
+  two bars while the treble works above, with a chromatic tilt in
+  the second-to-last bar (high confidence: G3 held at 31-32 in all C
+  pieces, E3 in both Am). Closes descend upon us instead of
+  arriving.
+- The minor pieces finally taste of minor (G# leaning into A,
+  major-tasting C area, B-flats and a bright C# around D minor).
+  Am_99 is the better piece; bar 10's falling B-A-G-F over a held
+  low E is the loveliest bar in the batch.
+- THE HOWLER: both Am pieces, bar 4 beat 1 — the right hand sings
+  F# (rising F#-G#-A, correctly) while the left SIMULTANEOUSLY holds
+  F natural a tenth below, for half a bar (high confidence; same
+  disagreement at C_13 bars 17-18 and quietly at Am_2026 bar 24).
+  The two hands disagree about the key in bar FOUR, in the
+  exposition. Simultaneous false relation; fatal at that address.
+- The sameness is worse than uniform structure: bars 33-34 are
+  NOTE-FOR-NOTE IDENTICAL in all five pieces; the three C pieces
+  share identical bars 11-12, 21, 24, 25-26; C_7 and C_13 share
+  bars 14-16 nearly verbatim. The subjects differ agreeably (C_42
+  the wide fanfare, its answer still squeaking at G6 in bar 4; C_7
+  the stepwise singer; C_13 the declaimer) but the punctuation is
+  photocopied. Five siblings; one tailor; one pair of shoes.
+- Am_2026 bars 22-23/29-30: both hands huddle in one high octave;
+  the duet collapses (already #0015).
+- Suspensions sit late in phrases now, leaning and falling by step
+  (medium confidence on the chain effect at tempo). The mid-stream
+  twitching is gone.
+- Voice balance (mandatory check): accompanying voice lighter than
+  the subject voice in every piece (123-134 vs 152-168 notes),
+  nothing under a semiquaver. Pass.
+
+Pass two (names): proper anacrusis; dominant pedal points with V/V
+intensification (the flagged fourths are the cadential 6/4 over the
+pedal — side with the music, not the fault list); a correct
+deceptive cadence in D minor (A -> Bb); textbook ascending melodic
+minor; the bar-4 clash is a simultaneous false relation; the
+identical closes are one cadential formula rubber-stamped with one
+voicing.
+
+Bob's fix order, by ear: (1) the false relations — bar 4 is the
+piece's handshake; (2) the photocopied cadences — vary voicing,
+octave, approach, anything; (3) the huddling hands. The
+form-sameness is the composer's fault, not the performer's: these
+five are one piece in five costumes until the plans themselves
+differ.
+
 ---
 
 ## Addendum: v1.2 functional-harmony batch (2026-06-11, output/v1_2)
