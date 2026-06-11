@@ -125,6 +125,25 @@ form, and the treble-wandering left hand (#0015).
    submediant (natural VI in minor, the classic deception); the
    renderer's existing DC substitution already supports it.
 
+10. **D012 implemented: fault severity tiers + pedal exemption
+    (RULED 2026-06-11: "agree").** PieceFault gains a severity
+    ("error" | "warning") assigned per D012's scoping:
+    - errors (the criterion-2 gate counts ONLY these):
+      parallel_perfect (D013), range, section_boundary (R016),
+      unwarranted_chromatic (amended L010), and
+      dissonance-preparation violations INSIDE cadence
+      approach/resolution bars;
+    - warnings (dashboard/trace only): unprepared_dissonance
+      outside cadence bars, spacing, and the new cross_relation /
+      crossing faults outside intentional contexts.
+    R015 is amended in laws.md in the same commit: over a sounding
+    pedal point (held/re-struck bass >= one bar in a dominant
+    prolongation), dissonance is assessed among the voices ABOVE
+    the pedal; the pedal does not count (the upper voice still
+    answers for its own melodic conduct). Acceptance criterion 2
+    becomes: zero ERRORS per piece. Mutation fixtures for the tier
+    assignment and the pedal exemption ship with the change.
+
 ## Carried over
 
 - Pedal-fourth (cadential 6-4) R015 flags: D012 scoping decision,
