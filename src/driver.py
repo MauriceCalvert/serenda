@@ -391,6 +391,7 @@ def _faults_to_trace(
         out.append(Fault(
             bar=bar, beat=beat, category=f.kind,
             message=f"voices {f.voices}: {f.detail}",
+            severity=f.severity,
         ))
     return out
 
@@ -518,12 +519,15 @@ def compose(
         faults=faults, bl=bl, metre=brief.metre,
     ))
 
-    # --- Evaluation scorer (ruling 7: dashboard, not gate).
+    # --- Evaluation scorer (ruling 7: dashboard, not gate). The
+    # hard-fault count is the criterion-2 quantity: ERRORS only
+    # (D012 tiers, v1_3_plan item 10); warnings stay in the trace.
+    error_count: int = sum(1 for f in faults if f.severity == "error")
     scores: PieceScores = score_piece(
         notes=all_notes,
         metre=brief.metre,
         home_key=brief.home_key,
-        hard_fault_count=len(faults),
+        hard_fault_count=error_count,
     )
     tracer.trace_scores(scores=scores.as_dict())
 

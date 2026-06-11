@@ -27,15 +27,37 @@ class PieceSection:
 
 @dataclass(frozen=True)
 class PieceFault:
-    kind:   str                # one of PIECE_FAULT_KINDS
-    onset:  Fraction
-    voices: tuple[int, ...]
-    detail: str
+    kind:     str              # one of PIECE_FAULT_KINDS
+    onset:    Fraction
+    voices:   tuple[int, ...]
+    detail:   str
+    severity: str = "error"    # "error" | "warning" (D012 tiers)
 ```
 
 `PIECE_FAULT_KINDS` (common/constants.py): `parallel_perfect`,
 `unprepared_dissonance`, `range`, `spacing`, `section_boundary`,
 `unwarranted_chromatic`.
+
+### Severity tiers (D012; v1_3_plan item 10, ruled 2026-06-11)
+
+`check_piece` assigns a severity to every fault; the criterion-2
+gate and the entry planner's realisation gate count ERRORS only,
+warnings stay on the dashboard/trace:
+
+| kind | severity |
+|---|---|
+| parallel_perfect, range, section_boundary, unwarranted_chromatic | error |
+| spacing | warning |
+| unprepared_dissonance | error inside a cadence section (name `cadence@...`); warning elsewhere; with no sections given (partial fixtures, the entry gate) always warning |
+
+### Pedal exemption (R015 as amended, same ruling)
+
+A dissonant strong-beat interval is NOT flagged when the lower of
+the two sounding notes belongs to a pedal point: one pitch sounding
+continuously (held or re-struck without interruption) for at least
+one full bar (`_is_pedal_at`). Dissonance over a pedal is assessed
+among the voices above the pedal; in two-voice texture that leaves
+the upper voice answerable only for its own melodic conduct.
 
 ## Function: `check_piece`
 

@@ -22,14 +22,16 @@ from fractions import Fraction
 from common.constants import (
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_DEFAULT_RANGE,
+    PIECE_ERROR_KINDS,
     PIECE_MAX_SPACING_SEMITONES,
     PIECE_PERFECT_SEMITONE_CLASSES,
     PIECE_STEP_MAX_SEMITONES,
     PIECE_VALID_METRE_DENOMINATORS,
+    PIECE_WARNING_KINDS,
 )
 from common.domain import HarmonicGrid, Note
 from planner.harmonic_planner import natural_scale_pcs, slot_at
-from subject_generator.metre import is_strong_beat_onset
+from subject_generator.metre import bar_length, is_strong_beat_onset
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -44,10 +46,11 @@ class PieceSection:
 
 @dataclass(frozen=True)
 class PieceFault:
-    kind:   str                  # one of PIECE_FAULT_KINDS
-    onset:  Fraction             # where the fault is reported
-    voices: tuple[int, ...]      # 0-based voice indices involved
-    detail: str                  # human-readable diagnosis
+    kind:     str                # one of PIECE_FAULT_KINDS
+    onset:    Fraction           # where the fault is reported
+    voices:   tuple[int, ...]    # 0-based voice indices involved
+    detail:   str                # human-readable diagnosis
+    severity: str = "error"      # D012 tier; assigned by check_piece
 
 
 # ---------------------------------------------------------------------------
@@ -113,6 +116,7 @@ def check_piece(
             harmonic_grid=harmonic_grid,
         ))
 
+    faults = _assign_severities(faults=faults, sections=sections)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
     for f in faults:
         _logger.info(
@@ -125,6 +129,45 @@ def check_piece(
 # ---------------------------------------------------------------------------
 # Voice timeline helpers
 # ---------------------------------------------------------------------------
+
+
+def _assign_severities(
+    faults: list[PieceFault],
+    sections: list[PieceSection] | None,
+) -> list[PieceFault]:
+    """D012 tiers (v1_3_plan item 10): errors gate, warnings inform.
+
+    unprepared_dissonance is contextual: an error inside a cadence
+    section (dissonance preparation is REQUIRED at authentic
+    cadences), a warning elsewhere. Without section context (partial
+    fixtures, the entry gate) there are no cadence bars, so all
+    dissonance flags are warnings."""
+    cadence_windows: list[tuple[Fraction, Fraction]] = [
+        (s.start, s.end)
+        for s in (sections or [])
+        if s.name.startswith("cadence")
+    ]
+
+    def severity_for(f: PieceFault) -> str:
+        if f.kind in PIECE_ERROR_KINDS:
+            return "error"
+        if f.kind in PIECE_WARNING_KINDS:
+            return "warning"
+        assert f.kind == "unprepared_dissonance", (
+            f"no severity rule for fault kind {f.kind!r}"
+        )
+        for start, end in cadence_windows:
+            if start <= f.onset < end:
+                return "error"
+        return "warning"
+
+    return [
+        PieceFault(
+            kind=f.kind, onset=f.onset, voices=f.voices,
+            detail=f.detail, severity=severity_for(f),
+        )
+        for f in faults
+    ]
 
 
 def _check_chromatic_warrant(
@@ -216,6 +259,40 @@ def _note_index_at(
 # ---------------------------------------------------------------------------
 # Range and spacing
 # ---------------------------------------------------------------------------
+
+
+def _is_pedal_at(
+    vnotes: list[Note],
+    position: Fraction,
+    bl: Fraction,
+) -> bool:
+    """True if the note sounding at *position* belongs to a pedal
+    point: one pitch sounding continuously (held or re-struck without
+    interruption) for at least one full bar (R015 as amended,
+    v1_3_plan item 10)."""
+    idx: int | None = _note_index_at(vnotes=vnotes, position=position)
+    if idx is None:
+        return False
+    pitch: int = vnotes[idx].pitch
+    start: int = idx
+    while (
+        start > 0
+        and vnotes[start - 1].pitch == pitch
+        and vnotes[start - 1].onset + vnotes[start - 1].duration
+        == vnotes[start].onset
+    ):
+        start -= 1
+    end: int = idx
+    while (
+        end + 1 < len(vnotes)
+        and vnotes[end + 1].pitch == pitch
+        and vnotes[end].onset + vnotes[end].duration == vnotes[end + 1].onset
+    ):
+        end += 1
+    span: Fraction = (
+        vnotes[end].onset + vnotes[end].duration - vnotes[start].onset
+    )
+    return span >= bl
 
 
 def _check_ranges(
@@ -389,6 +466,7 @@ def _check_pair_dissonance(
     metre: tuple[int, int],
 ) -> list[PieceFault]:
     faults: list[PieceFault] = []
+    bl: Fraction = bar_length(metre=metre)
     offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
     for t in offsets:
         if not is_strong_beat_onset(onset=t, metre=metre):
@@ -398,6 +476,13 @@ def _check_pair_dissonance(
         assert na is not None and nb is not None, "common offset lost a note"
         iv: int = abs(na.pitch - nb.pitch) % 12
         if iv in PIECE_CONSONANT_SEMITONE_CLASSES:
+            continue
+        # Pedal exemption (R015 as amended, v1_3_plan item 10):
+        # dissonance over a pedal point is assessed among the voices
+        # ABOVE the pedal; in two-voice texture the interval against
+        # the pedal itself is exempt.
+        lower_notes: list[Note] = a_notes if na.pitch <= nb.pitch else b_notes
+        if _is_pedal_at(vnotes=lower_notes, position=t, bl=bl):
             continue
         ok: bool = (
             _dissonance_justified(vnotes=a_notes, position=t)

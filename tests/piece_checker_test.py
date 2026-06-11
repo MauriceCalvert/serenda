@@ -368,3 +368,75 @@ def check_chromatic_check_skipped_without_grid() -> None:
     ]
     faults = _check_piece(notes=notes, metre=METRE)
     assert "unwarranted_chromatic" not in _kinds(faults)
+
+
+# ---------------------------------------------------------------------------
+# D012 severity tiers + R015 pedal exemption (v1_3_plan item 10)
+# ---------------------------------------------------------------------------
+
+
+def _clash_bar(onset0: Fraction) -> list[Note]:
+    """A strong-beat fourth (F4 over C4) leapt to and from in both
+    voices -- unprepared dissonance wherever it stands."""
+    return [
+        _n(65, onset0, Q, 0),          # F4 on the strong beat, by leap
+        _n(57, onset0 + Q, Q, 0),      # leaps away
+        _n(60, onset0, Q, 1),          # C4 below
+        _n(52, onset0 + Q, Q, 1),
+    ]
+
+
+def check_dissonance_severity_is_cadence_scoped() -> None:
+    notes: list[Note] = _clash_bar(onset0=Fraction(0))
+    in_cadence = _check_piece(
+        notes=notes, metre=METRE,
+        sections=[PieceSection(name="cadence@1", start=Fraction(0),
+                               end=Fraction(1))],
+    )
+    in_episode = _check_piece(
+        notes=notes, metre=METRE,
+        sections=[PieceSection(name="episode@1", start=Fraction(0),
+                               end=Fraction(1))],
+    )
+    cad = [f for f in in_cadence if f.kind == "unprepared_dissonance"]
+    epi = [f for f in in_episode if f.kind == "unprepared_dissonance"]
+    assert cad and all(f.severity == "error" for f in cad)
+    assert epi and all(f.severity == "warning" for f in epi)
+
+
+def check_error_kinds_carry_error_severity() -> None:
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q, 0), _n(74, Q, Q, 0),   # parallel fifths
+        _n(65, Fraction(0), Q, 1), _n(67, Q, Q, 1),
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    par = [f for f in faults if f.kind == "parallel_perfect"]
+    assert par and all(f.severity == "error" for f in par)
+
+
+def check_pedal_point_exempts_dissonance_above_it() -> None:
+    """A fourth over a re-struck full-bar pedal is the cadential 6/4
+    idiom, not a fault (R015 as amended)."""
+    notes: list[Note] = [
+        _n(65, Fraction(0), Q, 0),     # F4 by leap over the pedal
+        _n(57, Q, Q, 0),
+        _n(72, H, H, 0),
+        _n(48, Fraction(0), H, 1),     # C3 pedal: two half-bar strikes
+        _n(48, H, H, 1),
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" not in _kinds(faults), [
+        f.detail for f in faults
+    ]
+
+
+def check_short_bass_note_is_no_pedal() -> None:
+    """Mutation: the same fourth over a HALF-bar bass is still flagged."""
+    notes: list[Note] = [
+        _n(65, Fraction(0), Q, 0),
+        _n(57, Q, Q, 0),
+        _n(48, Fraction(0), H, 1),     # only half a bar: not a pedal
+        _n(50, H, H, 1),
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" in _kinds(faults)

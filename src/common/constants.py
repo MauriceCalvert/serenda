@@ -35,6 +35,21 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
 })
 
+# D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
+# criterion-2 gate counts ERRORS only; warnings stay on the
+# dashboard. unprepared_dissonance is contextual — an error inside a
+# cadence's bars (dissonance preparation is REQUIRED at authentic
+# cadences), a warning elsewhere (never apply Fux-strict rules
+# uniformly across all phrase positions).
+PIECE_FAULT_SEVERITIES: frozenset[str] = frozenset({"error", "warning"})
+PIECE_ERROR_KINDS: frozenset[str] = frozenset({
+    "parallel_perfect",
+    "range",
+    "section_boundary",
+    "unwarranted_chromatic",
+})
+PIECE_WARNING_KINDS: frozenset[str] = frozenset({"spacing"})
+
 # Rounding grid for .note CSV offsets (4 decimal places).
 NOTE_CSV_DECIMALS: int = 4
 

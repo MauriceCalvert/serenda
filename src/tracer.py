@@ -28,6 +28,7 @@ class Fault:
     beat:     float  # beat within bar, 1-based
     category: str    # e.g. "parallel_perfect", "unprepared_dissonance"
     message:  str
+    severity: str = "error"  # D012 tier (v1_3_plan item 10)
 
     @property
     def bar_beat(self) -> str:
@@ -128,9 +129,16 @@ class PipelineTracer:
     def trace_faults(self, faults: list[Fault]) -> None:
         if not TRACE_ENABLED:
             return
-        self._lines.append(f"Faults: {len(faults)}")
+        errors: int = sum(1 for f in faults if f.severity == "error")
+        warnings: int = len(faults) - errors
+        self._lines.append(
+            f"Faults: {errors} error(s), {warnings} warning(s) "
+            f"(criterion 2 counts errors; D012 tiers)"
+        )
         for f in faults:
-            self._lines.append(f"  {f.bar_beat}: {f.category} -- {f.message}")
+            self._lines.append(
+                f"  {f.bar_beat}: [{f.severity}] {f.category} -- {f.message}"
+            )
 
     def trace_scores(self, scores: dict[str, float]) -> None:
         """Evaluation scorer dashboard block (v1_plan ruling 7)."""

@@ -39,7 +39,7 @@ def main() -> int:
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
     total_faults: int = 0
     dashboard: list[str] = [
-        "seed  bars  notes  faults  smooth  mean_iv  harm_q  key_corr",
+        "seed  bars  notes  errors  warns  smooth  mean_iv  harm_q  key_corr",
     ]
     for seed in seeds:
         piece_brief: dict = dict(brief_dict)
@@ -51,18 +51,20 @@ def main() -> int:
             total_bars=args.bars,
         )
         s = result.scores
+        errors: int = sum(1 for f in result.faults if f.severity == "error")
+        warnings: int = len(result.faults) - errors
         dashboard.append(
             f"{seed:<5} {result.plan.total_bars:<5} {len(result.notes):<6} "
-            f"{len(result.faults):<7} {s.smoothness:<7.3f} "
+            f"{errors:<7} {warnings:<6} {s.smoothness:<7.3f} "
             f"{s.mean_interval_st:<8.2f} {s.harmonic_quality:<7.3f} "
             f"{s.key_correlation:<8.3f}"
         )
         _logger.info(
-            "seed %d: %d bars, %d notes, %d hard fault(s) -> %s",
+            "seed %d: %d bars, %d notes, %d error(s), %d warning(s) -> %s",
             seed, result.plan.total_bars, len(result.notes),
-            len(result.faults), result.note_path,
+            errors, warnings, result.note_path,
         )
-        total_faults += len(result.faults)
+        total_faults += errors
     summary: str = "\n".join(dashboard) + "\n"
     print(summary)
     if args.out is not None:

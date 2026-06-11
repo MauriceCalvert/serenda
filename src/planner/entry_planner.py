@@ -769,11 +769,17 @@ def _best_candidate_for_treatment(
                 spec=candidate, pair=pair, bar_length=bl,
                 anacrusis=anacrusis,
             )
-            faults = check_piece(
-                notes=notes,
-                metre=pair.metre,
-                voice_ranges=voice_ranges,
-            )
+            # The gate rejects on ERRORS (D012 tiers, v1_3_plan item
+            # 10): non-cadential dissonance-preparation flags are
+            # warnings and no longer veto a treatment.
+            faults = [
+                f for f in check_piece(
+                    notes=notes,
+                    metre=pair.metre,
+                    voice_ranges=voice_ranges,
+                )
+                if f.severity == "error"
+            ]
             if not faults:
                 return candidate, []
             if best_faults is None or len(faults) < len(best_faults):
