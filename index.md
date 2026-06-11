@@ -11,13 +11,13 @@ Re-derive consumers with: grep each filename (and its loader
 directory constant) across `src/`, `tools/`, `tests/`. Comment-only
 mentions do not count as consumers.
 
-## data/figuration — the Quantz/CPE Bach diminution vocabulary (ALL UNWIRED)
+## data/figuration — the Quantz/CPE Bach diminution vocabulary (LIVE since v1.4)
 
 | file | what it is | consumers |
 |---|---|---|
-| `diminutions.yaml` | The "28K table": 68 interval-indexed melodic figures from Quantz (1752) / CPE Bach (1753), ~17 attributes each (contour, arrival, density, cadential_safe, minor_safe, requires_leading_tone, weight). THE fill-leaps-with-steps vocabulary; monolith superseded by the per-interval split below but kept as the single-file reference. | **none — UNWIRED** (todo: wire into episode_solver; v1_plan ruling 1 salvage debt) |
-| `diminutions/*.yaml` (15 files, unison..octave up/down) | The same table split per interval delta — the form a figure-selection stage would load. | **none — UNWIRED** |
-| `bass_diminutions.yaml` | The bass-voice counterpart: walking/cadential bass figures for filling bass intervals — the left hand's share of the same treatises. | **none — UNWIRED** |
+| `diminutions.yaml` | The "28K table": 68 interval-indexed melodic figures from Quantz (1752) / CPE Bach (1753), ~17 attributes each (contour, arrival, density, cadential_safe, minor_safe, requires_leading_tone, weight). Monolith superseded by the per-interval split below; kept as the single-file reference. | none (reference only; the split is the loaded form) |
+| `diminutions/*.yaml` (15 files, unison..octave up/down) | The same table split per interval delta — what the figure-selection stage loads. | **figure_select.py -> episode solver target track (v1.4 Phase F)** — LIVE |
+| `bass_diminutions.yaml` | The bass-voice counterpart: walking/cadential bass figures with fixed durations. Multi-note figures serve the lower voice's knot gaps (duration match ranks them up); single-note sustain figures have no gap to shape and are skipped by the loader. | **figure_select.py (bass table, voice 1)** — LIVE |
 
 ## data/rhetoric
 
@@ -101,14 +101,16 @@ mentions do not count as consumers.
 
 ## The headline gaps
 
-1. **The entire `data/figuration/` directory — the treatise-sourced
-   diminution vocabulary, melody AND bass — is unwired.** This is
-   the largest body of curated musical knowledge in the repo with
-   zero consumers, and the most direct lever on the leap census and
-   the does-not-sound-baroque complaint.
+1. (closed, v1.4 Phase F) `data/figuration/` is wired:
+   figure_select.py turns the per-interval tables into solver target
+   tracks for both voices; `figure_target_cost` in
+   data/episode/solver_config.yaml and the table weights are the
+   calibration surface (lab auto-scans them). The census effect is
+   bounded by grid freedom — most knot gaps are short — so the leap
+   diet's main lever remains the subject weights (OD-2).
 2. `treatments.yaml` semantics live twice (file + inline constants);
-   one of them will drift.
-3. `relaxation_order.yaml` already contains what finding #0001 asks
-   for; the generator just never loads it.
+   one of them will drift. (v1.4 M7, OD-6 ruled wire — in progress.)
+3. (closed, v1.4 M2) `relaxation_order.yaml` is loaded and asserted
+   against R014 at sg_constants import (#0001).
 4. Six affects, two exposition recipes and seven instruments are
    data-complete but have never been heard.

@@ -120,6 +120,7 @@ class SolverConfig:
     cadence_onset: float
 
     contour_cost_per_step: float
+    figure_target_cost: float
 
     beam_width: int
     max_run: int
@@ -181,6 +182,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         cadence_bonus=float(raw["cadence_bonus"]),
         cadence_onset=float(raw["cadence_onset"]),
         contour_cost_per_step=float(raw["contour_cost_per_step"]),
+        figure_target_cost=float(raw["figure_target_cost"]),
         beam_width=int(raw["beam_width"]),
         max_run=int(raw["max_run"]),
         max_stasis=int(raw["max_stasis"]),
@@ -869,6 +871,7 @@ def _find_path(
     opening_degree: int,
     mode: str,
     contour_targets: list[int],
+    figure_targets: list[int | None] | None,
     phrase_start: float,
     phrase_end: float,
     final_pl: int | None,
@@ -894,6 +897,7 @@ def _find_path(
     cfg_run_threshold: int = config.run_penalty_threshold
     cfg_run_per_step: float = config.run_penalty_per_step
     cfg_contour_per_step: float = config.contour_cost_per_step
+    cfg_figure_target: float = config.figure_target_cost
     cfg_max_spacing: int = config.max_spacing
     cfg_beam_width: int = config.beam_width
     cfg_max_run: int = config.max_run
@@ -982,6 +986,9 @@ def _find_path(
         )
 
         contour_t: int = contour_targets[t]
+        figure_t: int | None = (
+            figure_targets[t] if figure_targets is not None else None
+        )
         chord_t: frozenset[int] | None = gp.chord_tones
         lp_prev: int = leader_pls[t - 1]
         lp_curr: int = leader_pls[t]
@@ -1132,11 +1139,20 @@ def _find_path(
                     if d_target <= 2:
                         total_c += cfg_cadence_bonus * phrase_frac
 
-                # Contour cost
-                d_cont: int = cpl - contour_t
-                if d_cont < 0:
-                    d_cont = -d_cont
-                total_c += cfg_contour_per_step * d_cont
+                # Figure-target cost (v1_4 Phase F): where a diminution
+                # figure shapes this position, its path replaces the
+                # generic contour pull.
+                if figure_t is not None:
+                    d_fig: int = cpl - figure_t
+                    if d_fig < 0:
+                        d_fig = -d_fig
+                    total_c += cfg_figure_target * d_fig
+                else:
+                    # Contour cost
+                    d_cont: int = cpl - contour_t
+                    if d_cont < 0:
+                        d_cont = -d_cont
+                    total_c += cfg_contour_per_step * d_cont
 
                 # === PAIRWISE COSTS (only with leader) ===
                 if has_leader:
@@ -1317,6 +1333,7 @@ def solve_episode_voice(
     metre: tuple[int, int],
     mode: str,
     chord_tones_per_beat: list[frozenset[int]] | None = None,
+    figure_targets: list[int | None] | None = None,
     phrase_position_start: float = 0.0,
     phrase_position_end: float = 1.0,
     final_pl: int | None = None,
@@ -1379,6 +1396,13 @@ def solve_episode_voice(
             f"grid has {len(rhythm_grid)}"
         )
 
+    # Figure targets length (v1_4 Phase F)
+    if figure_targets is not None:
+        assert len(figure_targets) == len(rhythm_grid), (
+            f"figure_targets has {len(figure_targets)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+
     # Opening position reachable
     assert pl_low <= 0 <= pl_high, (
         f"Opening position (pl=0) not in range [{pl_low}, {pl_high}]"
@@ -1417,6 +1441,7 @@ def solve_episode_voice(
         opening_degree=opening_degree,
         mode=mode,
         contour_targets=contour_targets,
+        figure_targets=figure_targets,
         phrase_start=phrase_position_start,
         phrase_end=phrase_position_end,
         final_pl=final_pl,

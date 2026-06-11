@@ -24,7 +24,12 @@ from episode.episode_solver import (
     ExistingVoiceGrid,
     SolverResult,
     classify_beat,
+    load_solver_config,
     solve_episode_voice,
+)
+from episode.figure_select import (
+    DENSITY_BY_TRANSFORM_TYPE,
+    figure_targets_for_voice,
 )
 from episode.rhythm_transform import (
     TransformSpec,
@@ -636,6 +641,38 @@ def _decouple_locked_knots(
     return thinned
 
 
+def _figure_targets(
+    knots: list[EpisodeKnot],
+    grid: TransformedGrid,
+    harmonic_grid: HarmonicGrid,
+    key: str,
+    mode: str,
+    transform_type: str,
+    phrase_start: float,
+    phrase_end: float,
+    cadence_onset: float,
+    voice: int,
+    rep_onset: Fraction,
+    bar_length: Fraction,
+) -> list[int | None]:
+    """Diminution-figure targets for one voice's grid (v1_4 Phase F),
+    traced with the selected figure names (D003). The bass voice
+    (voice 1) draws from the bass table first."""
+    targets, names = figure_targets_for_voice(
+        knots=knots, grid=grid, harmonic_grid=harmonic_grid,
+        frame_key=key, mode=mode,
+        density_pref=DENSITY_BY_TRANSFORM_TYPE[transform_type],
+        phrase_start=phrase_start, phrase_end=phrase_end,
+        cadence_onset=cadence_onset, bass=(voice == 1),
+    )
+    if names:
+        get_tracer().trace_decision(
+            f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
+            f"v{voice} figures {names} (Phase F)"
+        )
+    return targets
+
+
 def _prepare_follower(
     lower_deg_t: tuple[int, ...],
     lower_pls_t: tuple[int, ...],
@@ -902,6 +939,9 @@ def render_episode(
     beat: Fraction = Fraction(1, metre[1])
 
     transforms: list[TransformSpec] = load_transforms()
+    # The figure-selection cadence zone matches the solver's own
+    # (cadential_safe gates where the solver opens its cadence pull).
+    cadence_onset: float = load_solver_config().cadence_onset
 
     statement_span: Fraction = _statement_span(skeleton=spec.skeleton, metre=metre)
 
@@ -1028,6 +1068,13 @@ def render_episode(
             l_chord: list[frozenset[int]] | None = _grid_chord_context(
                 grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
             )
+            l_fig: list[int | None] = _figure_targets(
+                knots=l_knots, grid=l_grid, harmonic_grid=harmonic_grid,
+                key=key, mode=mode, transform_type=l_t.type,
+                phrase_start=phrase_start, phrase_end=phrase_end,
+                cadence_onset=cadence_onset, voice=leader_voice,
+                rep_onset=rep_onset, bar_length=bar_length,
+            )
             l_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(l_grid.positions),
                 knots=l_knots, existing_voice=None,
@@ -1035,6 +1082,7 @@ def render_episode(
                 opening_degree=upper_opening,
                 metre=metre, mode=mode,
                 chord_tones_per_beat=l_chord,
+                figure_targets=l_fig,
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
             )
@@ -1086,6 +1134,13 @@ def render_episode(
             f_chord: list[frozenset[int]] | None = _grid_chord_context(
                 grid=f_grid, harmonic_grid=harmonic_grid, frame_key=key,
             )
+            f_fig: list[int | None] = _figure_targets(
+                knots=f_knots, grid=f_grid, harmonic_grid=harmonic_grid,
+                key=key, mode=mode, transform_type=f_t.type,
+                phrase_start=phrase_start, phrase_end=phrase_end,
+                cadence_onset=cadence_onset, voice=follower_voice,
+                rep_onset=rep_onset, bar_length=bar_length,
+            )
             f_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(f_grid.positions),
                 knots=f_knots, existing_voice=existing,
@@ -1093,6 +1148,7 @@ def render_episode(
                 opening_degree=lower_opening,
                 metre=metre, mode=mode,
                 chord_tones_per_beat=f_chord,
+                figure_targets=f_fig,
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
             )
@@ -1138,6 +1194,14 @@ def render_episode(
                 pl_low=pl_low_lower, pl_high=pl_high_lower,
                 opening_degree=lower_opening,
                 metre=metre, mode=mode,
+                figure_targets=_figure_targets(
+                    knots=f_knots, grid=f_grid,
+                    harmonic_grid=harmonic_grid,
+                    key=key, mode=mode, transform_type="original",
+                    phrase_start=phrase_start, phrase_end=phrase_end,
+                    cadence_onset=cadence_onset, voice=follower_voice,
+                    rep_onset=rep_onset, bar_length=bar_length,
+                ),
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
                 hard_constraints=False,
@@ -1165,6 +1229,14 @@ def render_episode(
                 pl_low=pl_low_upper, pl_high=pl_high_upper,
                 opening_degree=upper_opening,
                 metre=metre, mode=mode,
+                figure_targets=_figure_targets(
+                    knots=l_knots, grid=l_grid,
+                    harmonic_grid=harmonic_grid,
+                    key=key, mode=mode, transform_type="original",
+                    phrase_start=phrase_start, phrase_end=phrase_end,
+                    cadence_onset=cadence_onset, voice=leader_voice,
+                    rep_onset=rep_onset, bar_length=bar_length,
+                ),
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
             )
@@ -1212,6 +1284,18 @@ def render_episode(
                         pl_low=pl_low_lower, pl_high=pl_high_lower,
                         opening_degree=lower_opening,
                         metre=metre, mode=mode,
+                        figure_targets=_figure_targets(
+                            knots=f_knots, grid=f_grid,
+                            harmonic_grid=harmonic_grid,
+                            key=key, mode=mode,
+                            transform_type="original",
+                            phrase_start=phrase_start,
+                            phrase_end=phrase_end,
+                            cadence_onset=cadence_onset,
+                            voice=follower_voice,
+                            rep_onset=rep_onset,
+                            bar_length=bar_length,
+                        ),
                         phrase_position_start=phrase_start,
                         phrase_position_end=phrase_end,
                         hard_constraints=False,
@@ -1344,6 +1428,14 @@ def render_episode(
             pl_low=pl_lo_u, pl_high=pl_hi_u,
             opening_degree=upper_open,
             metre=metre, mode=mode,
+            figure_targets=_figure_targets(
+                knots=ft_l_knots, grid=leader_free_grid,
+                harmonic_grid=harmonic_grid,
+                key=key, mode=mode, transform_type="original",
+                phrase_start=0.8, phrase_end=1.0,
+                cadence_onset=cadence_onset, voice=leader_voices[-1],
+                rep_onset=tail_onset, bar_length=bar_length,
+            ),
             phrase_position_start=0.8, phrase_position_end=1.0,
         )
         assert ft_leader is not None, "Solver failed for free tail leader"
@@ -1396,6 +1488,15 @@ def render_episode(
                 pl_low=pl_lo_l, pl_high=pl_hi_l,
                 opening_degree=lower_open,
                 metre=metre, mode=mode,
+                figure_targets=_figure_targets(
+                    knots=ft_f_knots, grid=follower_free_grid,
+                    harmonic_grid=harmonic_grid,
+                    key=key, mode=mode, transform_type="original",
+                    phrase_start=0.8, phrase_end=1.0,
+                    cadence_onset=cadence_onset,
+                    voice=1 - leader_voices[-1],
+                    rep_onset=tail_onset, bar_length=bar_length,
+                ),
                 phrase_position_start=0.8, phrase_position_end=1.0,
             )
             assert ft_follower_solved is not None, (

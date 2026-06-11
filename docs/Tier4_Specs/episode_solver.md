@@ -1685,3 +1685,37 @@ Imports from existing Serenda code:
 - `subject_generator.metre.bar_length`
 
 No imports from Andante.
+
+
+---
+
+## 12. Figure-target track (v1_4 Phase F, OD-1 route A)
+
+The Quantz/CPE Bach diminution vocabulary (data/figuration) feeds the
+solver as a per-position target track, selected upstream by
+src/episode/figure_select.py and passed via solve_episode_voice's
+figure_targets parameter (one entry per grid position, None = no
+figure at that position).
+
+Selection (figure_select.figure_targets_for_voice): for each pair of
+consecutive knots with free positions between, figures whose span
+equals the knot interval and whose note count equals the gap length
+exactly are filtered by minor_safe (frame mode), requires_leading_tone
+(the HarmonicGrid slot's declared raises, the OD-1/B2 warrant) and
+cadential_safe (phrase position past the solver's cadence_onset), then
+ranked deterministically: smooth figures (no internal move beyond a
+third) first, then density match against the repetition's
+rhythm-transform class (the tension coupling, v1_1 item 3a), then -
+for the bass table, which carries fixed durations - an exact duration
+match against the gap's grid, then table weight, then name. The bass
+voice (voice 1) draws from bass_diminutions.yaml before the melodic
+table. Arrival-anchored shorter figures were tried and rejected: the
+mid-gap return to the departure pitch manufactures the very leap the
+vocabulary exists to remove. Selected figure names are traced (D003).
+
+Cost: at a position with a figure target, figure_target_cost (YAML)
+prices distance from the target per pitch level and REPLACES the
+generic contour pull at that position; everywhere else the contour
+cost applies unchanged. All hard constraints and pairwise costs
+(dissonance treatment, parallels, spacing, crossing) are unaffected -
+a figure guides, counterpoint rules.

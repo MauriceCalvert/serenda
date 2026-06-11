@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-06-12 (02:00) V1.4 M5+M6: figuration vocabulary wired (Phase F, OD-1 both voices + route A)
+
+The entire data/figuration directory has consumers for the first
+time. src/episode/figure_select.py selects a diminution figure per
+episode knot gap (exact-length fit; filters: minor_safe vs frame
+mode, requires_leading_tone vs the grid slot's declared raises,
+cadential_safe vs the solver's cadence zone; ranking: smooth figures
+first, density matched to the rep's transform class — the tension
+coupling — then bass duration match, table weight, name) and the
+solver gains a figure-target track (figure_target_cost in
+solver_config.yaml) that replaces the generic contour pull where a
+figure is active; all counterpoint costs unchanged (route A: a
+figure guides, counterpoint rules). The bass voice draws from
+bass_diminutions.yaml first (M6); selected figure names traced
+(D003). ~114 figure selections per 5-seed batch; errors stable at 6;
+census moves are modest and bounded by grid freedom (most knot gaps
+are short) — the subject-weight move (OD-2) remains the heavy
+lever, as the sweep predicted. Arrival-anchored short figures were
+tried and REJECTED (mid-gap return to the departure pitch
+manufactures a leap). Spec amended (episode_solver.md section 12);
+index.md figuration entries flipped to LIVE. Suite 401 green.
+
 ## 2026-06-12 (01:00) V1.4 M3: #0018 tessitura ceiling (OD-4 = C6)
 
 harpsichord.yaml right_hand tessitura_high: 84; Instrument.

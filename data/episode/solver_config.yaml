@@ -48,6 +48,11 @@ cadence_bonus: -2.5
 cadence_onset: 0.65
 
 contour_cost_per_step: 1.5
+# v1_4 Phase F: per-step pull toward the selected diminution figure's
+# path (figure_select.py). Strong enough to dominate the generic
+# contour locally, far below the dissonance/parallel prices - a
+# figure guides, counterpoint rules.
+figure_target_cost: 5.0
 
 beam_width: 500
 max_run: 6
