@@ -93,7 +93,19 @@ DOMINANT_PREP_BARS_INTERMEDIATE: int = 1
 # ---------------------------------------------------------------------------
 
 # Interior cadence budget divisor: max(1, total_bars // this).
-CADENCE_BUDGET_BARS_PER: int = 10
+# v1_5 OD-B (operator-ruled, fifth-listening input "too many
+# cadences"): 14, i.e. 2 interior closes for the 30-33 bar range
+# (was 10 -> 3); the lowest-tension arrivals demote to passing
+# modulations first.
+CADENCE_BUDGET_BARS_PER: int = 14
+
+# Maximum cumulative sequential drift of an episode, in diatonic
+# steps: |transposition_interval| * (repetitions - 1) never exceeds
+# this. Bach sequences run 2-4 statements and then change fabric;
+# the bars beyond the cap are filled by the directed free tail.
+# (v1_5 N4: uncapped drift on the longer post-demotion spans dove a
+# fifth past the instrument's bottom key.)
+EPISODE_DRIFT_CAP_DIATONIC: int = 4
 
 # Tier-2 seed knobs (OD-1: wired but FROZEN at defaults; flip to True
 # to audition in the lab — each draw appears in the L1 SeedForm trace

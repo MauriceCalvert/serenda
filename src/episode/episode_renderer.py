@@ -1376,10 +1376,18 @@ def render_episode(
         pl_lo_u, pl_hi_u = _compute_pl_range(
             spec=spec, voice=leader_voices[-1],
             opening_degree=upper_open, key=key,
+            instrument_range=(
+                scoring.assignments[leader_voices[-1]].sounding_low,
+                scoring.assignments[leader_voices[-1]].sounding_high,
+            ),
         )
         pl_lo_l, pl_hi_l = _compute_pl_range(
             spec=spec, voice=1 - leader_voices[-1],
             opening_degree=lower_open, key=key,
+            instrument_range=(
+                scoring.assignments[1 - leader_voices[-1]].sounding_low,
+                scoring.assignments[1 - leader_voices[-1]].sounding_high,
+            ),
         )
 
         # Grids from skeleton durations — keeps the rhythmic profile
@@ -1504,26 +1512,42 @@ def render_episode(
                     pitch_level=target_lower_pl,
                 ),
             ]
+            ft_fig: list[int | None] = _figure_targets(
+                knots=ft_f_knots, grid=follower_free_grid,
+                harmonic_grid=harmonic_grid,
+                key=key, mode=mode, transform_type="original",
+                phrase_start=0.8, phrase_end=1.0,
+                cadence_onset=cadence_onset,
+                voice=1 - leader_voices[-1],
+                rep_onset=tail_onset, bar_length=bar_length,
+                figure_history=figure_history,
+            )
             ft_follower_solved: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(follower_free_grid.positions),
                 knots=ft_f_knots, existing_voice=ft_existing,
                 pl_low=pl_lo_l, pl_high=pl_hi_l,
                 opening_degree=lower_open,
                 metre=metre, mode=mode,
-                figure_targets=_figure_targets(
-                    knots=ft_f_knots, grid=follower_free_grid,
-                    harmonic_grid=harmonic_grid,
-                    key=key, mode=mode, transform_type="original",
-                    phrase_start=0.8, phrase_end=1.0,
-                    cadence_onset=cadence_onset,
-                    voice=1 - leader_voices[-1],
-                    rep_onset=tail_onset, bar_length=bar_length,
-                    figure_history=figure_history,
-                ),
+                figure_targets=ft_fig,
                 phrase_position_start=0.8, phrase_position_end=1.0,
             )
+            if ft_follower_solved is None:
+                # Soft leader-aware fallback, as in the repetition
+                # paths (D015: a blocked counterpoint solve must not
+                # abort the piece; the soft costs still steer).
+                ft_follower_solved = solve_episode_voice(
+                    rhythm_grid=list(follower_free_grid.positions),
+                    knots=ft_f_knots, existing_voice=ft_existing,
+                    pl_low=pl_lo_l, pl_high=pl_hi_l,
+                    opening_degree=lower_open,
+                    metre=metre, mode=mode,
+                    figure_targets=ft_fig,
+                    phrase_position_start=0.8, phrase_position_end=1.0,
+                    hard_constraints=False,
+                )
             assert ft_follower_solved is not None, (
-                "Solver failed for free tail follower"
+                "Solver failed for free tail follower even without "
+                "hard constraints"
             )
             ft_follower = ft_follower_solved
 

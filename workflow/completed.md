@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-06-12 (08:30) V1.5 N4 (OD-B): cadence budget lowered + the long-episode repairs it forced
+
+CADENCE_BUDGET_BARS_PER 10 -> 14: 2 interior closes for the 30-33
+bar range (was 3); lowest-tension arrivals demote to passing
+modulations. The longer demoted spans exposed three latent defects,
+all fixed at source:
+- sequential drift was unbounded (|trans| * (n_reps-1)); a 9-rep
+  episode dove a fifth below the instrument. EPISODE_DRIFT_CAP_
+  DIATONIC = 4 caps the reps; remaining bars go to the directed
+  free tail (target_pitch_level), which recenters on the last
+  statement's frame.
+- the free-tail path was dead code: its _compute_pl_range calls
+  predated M3's instrument_range parameter (TypeError), and the
+  tail follower hard-solve ABORTED on failure (D015) — both fixed
+  (param threaded; soft leader-aware fallback added).
+- a gap straddling a key change rendered one diatonic frame against
+  the other key's slots (8 unwarranted_chromatic on Am_2026):
+  split_gaps_at_journeys cuts every gap at interior journey
+  arrivals, one frame/register/drift-budget per sub-episode — which
+  is what a passing modulation is.
+Batch: errors 7 (1/1/1/2/2, best yet), 3 closes per piece, registers
+inside the tessitura band, smoothness up again (C seeds 0.47-0.54).
+Fixtures in tests/episode_planner_form_test.py. Suite 419 green.
+
 ## 2026-06-12 (07:30) V1.5 N3: tessitura_low 41 (OD-C) — the bass floor
 
 harpsichord.yaml left_hand gains tessitura_low: 41 (F2);

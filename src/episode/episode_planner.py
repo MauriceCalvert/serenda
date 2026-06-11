@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from fractions import Fraction
 
+from common.constants import EPISODE_DRIFT_CAP_DIATONIC
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -582,6 +583,35 @@ def _find_gaps(
 # ---------------------------------------------------------------------------
 
 
+def split_gaps_at_journeys(
+    gaps: list[tuple[int, int]],
+    key_journey: list[tuple[int, str]],
+) -> list[tuple[int, int]]:
+    """Split every gap at the journey arrivals inside it (v1_5 N4).
+
+    A demoted arrival (OD-B passing modulation) leaves a gap
+    STRADDLING a key change. One episode renders in ONE diatonic
+    frame (#0013), so a cross-key span sounds its frame's naturals
+    against the other key's grid slots (unwarranted_chromatic
+    batch-wide on the Am pieces when first observed). Each
+    sub-episode gets its own frame, register anchor and drift
+    budget — the fabric runs through the joint, re-anchored, with no
+    cadence and no entry, which is what a passing modulation IS.
+    """
+    out: list[tuple[int, int]] = []
+    for gap_start, gap_bars in gaps:
+        cuts: list[int] = [
+            jb for jb, _k in key_journey
+            if gap_start < jb < gap_start + gap_bars
+        ]
+        bounds: list[int] = [gap_start] + sorted(set(cuts)) + [
+            gap_start + gap_bars
+        ]
+        for seg_start, seg_end in zip(bounds, bounds[1:]):
+            out.append((seg_start, seg_end - seg_start))
+    return out
+
+
 def _key_at_bar(key_journey: list[tuple[int, str]], bar: int) -> str:
     """Return the key active at *bar* from the key journey."""
     result: str = key_journey[0][1]
@@ -802,6 +832,8 @@ def plan_episodes(
         entries=entries, cadences=cadences, total_bars=total_bars,
     )
 
+    gaps = split_gaps_at_journeys(gaps=gaps, key_journey=key_journey)
+
     if not gaps:
         return []
 
@@ -837,6 +869,22 @@ def plan_episodes(
         # extends the last repetition's grid to fill any remainder —
         # the solver stretches the final statement naturally.
         n_reps: int = max(1, int(available / skeleton.total_duration))
+
+        # Sequential drift cap (v1_5 N4): every repetition transposes
+        # by trans_interval, so the cumulative drift is
+        # |trans| * (n_reps - 1) — unbounded on the long gaps the
+        # OD-B cadence demotion creates, and a long sequence dove a
+        # fifth below the instrument (knots widen the solver's range).
+        # Bach sequences run 2-4 statements and then change fabric:
+        # cap the drift and hand the remaining bars to the directed
+        # free tail, which recenters on the last statement's frame.
+        max_drift_reps: int = (
+            EPISODE_DRIFT_CAP_DIATONIC // abs(trans_interval) + 1
+            if trans_interval != 0
+            else n_reps
+        )
+        drift_capped: bool = n_reps > max_drift_reps
+        n_reps = min(n_reps, max_drift_reps)
 
         # Episode tension (v1.1 item 3): the arc value at the gap's
         # first bar drives fragmentation acceleration and rhythm
@@ -954,6 +1002,10 @@ def plan_episodes(
             register=register,
             opening_octave=opening_oct,
             exchange_at=exchange,
+            # Drift-capped episodes end in a directed free tail that
+            # settles near the final statement's own anchor (the next
+            # section re-anchors independently).
+            target_pitch_level=(0, 0) if drift_capped else None,
         ))
 
     return episodes
