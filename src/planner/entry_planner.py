@@ -287,8 +287,15 @@ def _inversion_octaves(
     inv_degrees: list[int] = [
         ((2 * anchor - d - 1) % 7) + 1 for d in pair.subject_degrees
     ]
-    forward: list[int] = assign_octaves(
-        degrees=pair.subject_degrees, key=key, register=register,
+    # Forward reference line from the pair's explicit pitch levels
+    # (#0011): the register is a soft hint (L003) and the mirror must
+    # reflect the pair's true contour, not a greedy re-derivation —
+    # assign_octaves also raises when a narrow register contains no
+    # octave of the opening degree (e.g. (76, 84) has no D for Dm).
+    forward: list[int] = pl_anchored_octaves(
+        degrees=pair.subject_degrees,
+        pitch_levels=pair.subject_pitch_levels,
+        key=key, register=register,
     )
     anchor_midi: int = _degree_octave_midi(degree=anchor, octave=forward[0], key=key)
     ilo, ihi = instrument_range

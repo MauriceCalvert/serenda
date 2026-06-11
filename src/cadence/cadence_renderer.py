@@ -25,7 +25,8 @@ from common.constants import (
     CADENCE_TEMPLATE_FOR_TYPE,
     CADENCE_TYPES,
 )
-from common.domain import CadenceSpec, Note
+from common.domain import CadenceSpec, HarmonicGrid, Note
+from planner.harmonic_planner import spell_line
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -119,6 +120,7 @@ def render_cadence(
     spec: CadenceSpec,
     metre: tuple[int, int],
     templates_path: Path,
+    harmonic_grid: HarmonicGrid | None = None,
 ) -> list[Note]:
     """Render a CadenceSpec into absolute-time Notes.
 
@@ -209,6 +211,7 @@ def render_cadence(
         start_offset=start_offset,
         root_pc=root_pc,
         mode=mode,
+        harmonic_grid=harmonic_grid,
     ))
     notes.extend(_emit_voice(
         positions=bass_positions,
@@ -216,6 +219,7 @@ def render_cadence(
         start_offset=start_offset,
         root_pc=root_pc,
         mode=mode,
+        harmonic_grid=harmonic_grid,
     ))
 
     # R016: the time-window contract, asserted before returning.
@@ -313,28 +317,32 @@ def _emit_voice(
     start_offset: Fraction,
     root_pc: int,
     mode: str,
+    harmonic_grid: HarmonicGrid | None = None,
 ) -> list[Note]:
-    """Emit Notes for one voice line, raising the leading tone in minor.
+    """Emit Notes for one voice line with the cadential leading tone.
 
-    L007/L010: a cadence is exactly the cadential context where the
-    raised 7th is permitted; degree 7 moving to degree 1 in minor is
-    raised one semitone.
+    With a harmonic_grid (the driver path), chromatic spelling comes
+    from the grid's D slots via spell_line (amended L007/L010, OD-1/
+    B2). Without one (isolated stamps in tests and tools), the local
+    cadential rule stands: degree 7 moving to degree 1 in minor is
+    raised one semitone — the pre-grid reading of the same law.
     """
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    notes: list[Note] = []
+    onsets: list[Fraction] = []
+    midis: list[int] = []
     onset: Fraction = start_offset
-    for i, (pos, degree, dur) in enumerate(positions):
-        midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
-        if mode == "minor" and degree == 7 and i + 1 < len(positions):
-            next_degree: int = positions[i + 1][1]
-            if next_degree == 1:
-                midi += 1  # leading tone (L007: cadential only)
-        notes.append(Note(
-            pitch=midi,
-            onset=onset,
-            duration=dur,
-            voice=voice,
-            degree=degree,
-        ))
+    for pos, _degree, dur in positions:
+        onsets.append(onset)
+        midis.append(diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale))
         onset += dur
-    return notes
+    if harmonic_grid is not None:
+        midis = spell_line(midis=midis, onsets=onsets, grid=harmonic_grid)
+    else:
+        for i, (pos, degree, dur) in enumerate(positions):
+            if mode == "minor" and degree == 7 and i + 1 < len(positions):
+                if positions[i + 1][1] == 1:
+                    midis[i] += 1  # leading tone at the cadence
+    return [
+        Note(pitch=m, onset=o, duration=d, voice=voice, degree=g)
+        for (pos, g, d), o, m in zip(positions, onsets, midis)
+    ]

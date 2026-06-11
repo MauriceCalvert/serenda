@@ -24,11 +24,13 @@ from common.domain import (
     ExordiumEvent,
     FormalPlan,
     GeneratedSubjectPair,
+    HarmonicGrid,
     Instrument,
     Note,
     ResolvedBrief,
     Scoring,
 )
+from planner.harmonic_planner import spell_line
 from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
 from exordium.exordium_recipe import load_recipe, resolve_recipe
@@ -236,13 +238,17 @@ def render_exordium(
     pair: GeneratedSubjectPair,
     brief: ResolvedBrief,
     exposition_end: Fraction,
+    harmonic_grid: HarmonicGrid,
 ) -> list[Note]:
     """Render the exordium recipe into Notes, R016-bounded to the
     exposition window [0, exposition_end).
 
     Octave choice reuses the exordium machinery's deterministic
     pickers (collision/crossing-aware); degrees are preserved from the
-    resolved recipe events so the .note carries them.
+    resolved recipe events so the .note carries them. Pitch
+    realisation includes the grid's chromatic spelling per event line
+    (spell_line, OD-1/B2) — in minor keys the exposition's
+    dominant-function bars carry their leading tones.
     """
     recipe = load_recipe(name=brief.exordium)
     resolved: list[ExordiumEvent] = resolve_recipe(
@@ -298,6 +304,14 @@ def render_exordium(
             home_key=key,
             opening_degree=rev.degrees[0],
             opening_octave=octave,
+        )
+        event_onsets: list[Fraction] = []
+        acc: Fraction = rev.onset
+        for dur in rev.durations:
+            event_onsets.append(acc)
+            acc += dur
+        pitches = spell_line(
+            midis=pitches, onsets=event_onsets, grid=harmonic_grid,
         )
         onset: Fraction = rev.onset
         for degree, dur, pitch in zip(rev.degrees, rev.durations, pitches):
@@ -418,6 +432,7 @@ def compose(
 
     exordium_notes: list[Note] = render_exordium(
         pair=pair, brief=brief, exposition_end=exposition_end,
+        harmonic_grid=plan.harmonic_grid,
     )
     all_notes.extend(exordium_notes)
     for e in exposition:
@@ -428,7 +443,10 @@ def compose(
         tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
 
     for e in development:
-        entry_notes: list[Note] = render_entry(spec=e, pair=pair, bar_length=bl)
+        entry_notes: list[Note] = render_entry(
+            spec=e, pair=pair, bar_length=bl,
+            harmonic_grid=plan.harmonic_grid,
+        )
         all_notes.extend(entry_notes)
         tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
         tracer.trace_decision(
@@ -444,6 +462,7 @@ def compose(
             bar_length=bl,
             mode=mode,
             metre=brief.metre,
+            harmonic_grid=plan.harmonic_grid,
         )
         all_notes.extend(episode_notes)
         tracer.trace_render_section(spec=ep, notes=episode_notes, plan=plan)
@@ -453,6 +472,7 @@ def compose(
             spec=c,
             metre=brief.metre,
             templates_path=formal_planner.CADENCE_TEMPLATES_PATH,
+            harmonic_grid=plan.harmonic_grid,
         )
         all_notes.extend(cadence_notes)
         tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)

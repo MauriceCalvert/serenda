@@ -16,7 +16,8 @@ Spec: docs/Tier4_Specs/entry_renderer.md.
 import logging
 from fractions import Fraction
 
-from common.domain import EntrySpec, GeneratedSubjectPair, Note
+from common.domain import EntrySpec, GeneratedSubjectPair, HarmonicGrid, Note
+from planner.harmonic_planner import spell_line
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -40,15 +41,21 @@ def _emit_line(
     start: Fraction,
     end: Fraction,
     pos_shift: int = 0,
+    harmonic_grid: HarmonicGrid | None = None,
 ) -> list[Note]:
-    """Emit one voice line with explicit octaves, R016-truncated to [start, end)."""
+    """Emit one voice line with explicit octaves, R016-truncated to [start, end).
+
+    With a harmonic_grid, pitch realisation includes the grid's
+    chromatic spelling (spell_line, OD-1/B2). The entry planner's
+    realisation gate renders candidates pre-grid (None: natural
+    scale); the piece checker rules on the final spelled render."""
     assert len(degrees) == len(durations) == len(octaves), (
         f"line lengths differ: {len(degrees)} degrees, {len(durations)} "
         f"durations, {len(octaves)} octaves"
     )
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    notes: list[Note] = []
+    emitted: list[tuple[Fraction, Fraction, int, int]] = []
     onset: Fraction = start
     for degree, dur, octave in zip(degrees, durations, octaves):
         if onset >= end:
@@ -57,15 +64,19 @@ def _emit_line(
         midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
         actual_degree: int = (pos % 7) + 1
         actual_dur: Fraction = min(dur, end - onset)  # R016: truncate
-        notes.append(Note(
-            pitch=midi,
-            onset=onset,
-            duration=actual_dur,
-            voice=voice,
-            degree=actual_degree,
-        ))
+        emitted.append((onset, actual_dur, actual_degree, midi))
         onset += dur
-    return notes
+    pitches: list[int] = [m for _o, _d, _g, m in emitted]
+    if harmonic_grid is not None:
+        pitches = spell_line(
+            midis=pitches,
+            onsets=[o for o, _d, _g, _m in emitted],
+            grid=harmonic_grid,
+        )
+    return [
+        Note(pitch=p, onset=o, duration=d, voice=voice, degree=g)
+        for (o, d, g, _m), p in zip(emitted, pitches)
+    ]
 
 
 def _inverted_degrees(pair: GeneratedSubjectPair) -> list[int]:
@@ -78,6 +89,7 @@ def render_entry(
     spec: EntrySpec,
     pair: GeneratedSubjectPair,
     bar_length: Fraction,
+    harmonic_grid: HarmonicGrid | None = None,
 ) -> list[Note]:
     """Render a development/peroration EntrySpec into Notes."""
     start: Fraction = (spec.bar - 1) * bar_length
@@ -96,6 +108,7 @@ def render_entry(
             durations=pair.subject_durations,
             octaves=spec.octaves[lead],
             key=key, voice=lead, start=start, end=end,
+            harmonic_grid=harmonic_grid,
         ))
         if cs_voice is not None:
             notes.extend(_emit_line(
@@ -103,6 +116,7 @@ def render_entry(
                 durations=pair.cs1_durations,
                 octaves=spec.octaves[cs_voice],
                 key=key, voice=cs_voice, start=start, end=end,
+                harmonic_grid=harmonic_grid,
             ))
 
     elif spec.treatment == "inversion":
@@ -111,6 +125,7 @@ def render_entry(
             durations=pair.subject_durations,
             octaves=spec.octaves[lead],
             key=key, voice=lead, start=start, end=end,
+            harmonic_grid=harmonic_grid,
         ))
         if cs_voice is not None:
             notes.extend(_emit_line(
@@ -118,6 +133,7 @@ def render_entry(
                 durations=pair.cs1_durations,
                 octaves=spec.octaves[cs_voice],
                 key=key, voice=cs_voice, start=start, end=end,
+                harmonic_grid=harmonic_grid,
             ))
 
     elif spec.treatment == "stretto":
@@ -127,6 +143,7 @@ def render_entry(
             durations=pair.subject_durations,
             octaves=spec.octaves[lead],
             key=key, voice=lead, start=start, end=end,
+            harmonic_grid=harmonic_grid,
         ))
         if cs_voice is not None:
             # The imitating voice plays the subject at the stretto delay
@@ -136,6 +153,7 @@ def render_entry(
                 durations=pair.subject_durations,
                 octaves=spec.octaves[cs_voice],
                 key=key, voice=cs_voice, start=start + spec.delay, end=end,
+                harmonic_grid=harmonic_grid,
             ))
 
     elif spec.treatment == "fragmentation":
@@ -151,12 +169,18 @@ def render_entry(
         rep: int = 0
         rep_start: Fraction = start
         while rep_start < end:
+            # Finding #0010: both lines are truncated to the repetition
+            # window, not the entry window — a CS head longer than
+            # head_span - delay otherwise bleeds into the next
+            # repetition and breaks per-voice monophony.
+            rep_end: Fraction = min(rep_start + head_span, end)
             notes.extend(_emit_line(
                 degrees=head_deg,
                 durations=head_dur,
                 octaves=head_oct,
-                key=key, voice=lead, start=rep_start, end=end,
+                key=key, voice=lead, start=rep_start, end=rep_end,
                 pos_shift=FRAGMENT_SEQUENCE_SHIFT * rep,
+                harmonic_grid=harmonic_grid,
             ))
             if cs_voice is not None:
                 notes.extend(_emit_line(
@@ -164,8 +188,9 @@ def render_entry(
                     durations=cs_head_dur,
                     octaves=spec.octaves[cs_voice][:FRAGMENT_NOTES],
                     key=key, voice=cs_voice,
-                    start=rep_start + FRAGMENT_FOLLOWER_DELAY, end=end,
+                    start=rep_start + FRAGMENT_FOLLOWER_DELAY, end=rep_end,
                     pos_shift=FRAGMENT_SEQUENCE_SHIFT * rep,
+                    harmonic_grid=harmonic_grid,
                 ))
             rep += 1
             rep_start = start + head_span * rep

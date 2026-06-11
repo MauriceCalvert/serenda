@@ -22,9 +22,11 @@ that downstream consumers read:
 - the renderers take chromatic spelling from the slot
   (`raised_natural_pcs` — the OD-1/B2 warrant);
 - the piece checker takes the chromatic warrant (a sounded pitch
-  outside the natural scale must be licensed by its slot);
+  outside the natural scale must be licensed by its slot; lands with
+  the grid-aware checker commit);
 - the episode renderer realises `is_dominant_prep` slots as a
-  dominant pedal (Phase H item 4).
+  dominant pedal (Phase H item 4; lands with the prep-realisation
+  commit).
 
 ## Types
 

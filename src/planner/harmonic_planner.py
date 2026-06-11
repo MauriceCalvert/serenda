@@ -134,6 +134,72 @@ def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:
     )
 
 
+def chord_degrees_in_frame(
+    slot: HarmonicSlot,
+    frame_key: str,
+) -> frozenset[int]:
+    """The slot chord as 1-based degrees of *frame_key*'s natural scale.
+
+    A chord pc one semitone above a natural pc maps to that natural
+    degree: the solver then favours the leading tone's DEGREE, and the
+    renderer raises the pitch at emission (spell_line)."""
+    pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
+    out: set[int] = set()
+    for d in range(1, 8):
+        nat: int = pcs[d - 1]
+        if nat in slot.chord_pcs or (nat + 1) % 12 in slot.chord_pcs:
+            out.add(d)
+    return frozenset(out)
+
+
+def spell_line(
+    midis: list[int],
+    onsets: list[Fraction],
+    grid: HarmonicGrid,
+) -> list[int]:
+    """Chromatic spelling for ONE voice line in onset order (OD-1/B2).
+
+    This is the raise component of L025 pitch computation, applied at
+    line scope because the melodic-minor convention needs neighbours:
+
+    - Pass 1, chord raises: a natural pc listed in the slot's
+      raised_natural_pcs is raised one semitone, EXCEPT when the line
+      falls away from it by step (descending lines keep the natural
+      form; a falling leading tone is no leading tone).
+    - Pass 2, ascending submediant: a natural 6th stepping up into a
+      raised leading tone is raised too, removing the augmented
+      second pass 1 would otherwise create.
+    """
+    assert len(midis) == len(onsets), (
+        f"spell_line: {len(midis)} midis vs {len(onsets)} onsets"
+    )
+    slots: list[HarmonicSlot] = [
+        slot_at(grid=grid, onset=o) for o in onsets
+    ]
+    out: list[int] = list(midis)
+    for i, (midi, slot) in enumerate(zip(midis, slots)):
+        pc: int = midi % 12
+        if pc not in slot.raised_natural_pcs:
+            continue
+        if i + 1 < len(midis):
+            nxt: int = midis[i + 1]
+            if nxt < midi and midi - nxt <= 2:
+                continue  # stepwise descent: natural form
+        out[i] = midi + 1
+    for i in range(len(out) - 1):
+        if out[i] != midis[i]:
+            continue  # already raised
+        if out[i + 1] - out[i] != 3:
+            continue  # not an augmented second
+        scale: tuple[int, ...] = natural_scale_pcs(key=slots[i].local_key)
+        if (
+            midis[i] % 12 == scale[5]
+            and out[i + 1] % 12 == (scale[6] + 1) % 12
+        ):
+            out[i] = midis[i] + 1
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Function table (data/harmony/functions.yaml)
 # ---------------------------------------------------------------------------

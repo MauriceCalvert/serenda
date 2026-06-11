@@ -1,0 +1,9 @@
+# v1.2 calibration brief (v1_2_plan, ratified 2026-06-11): the two
+# A minor batch members (seeds 99, 2026) exercising the OD-1/B2
+# leading-tone machinery. Klage is the minor affect whose key_set
+# contains Am; tension curve = affect default (episodic, ruling 4).
+# The seed is overridden per batch member by the compose CLI.
+genre:    invention
+affect:   Klage
+home_key: Am
+seed:     99

@@ -37,6 +37,20 @@ def check_resolve_minimal_minor(dirs):
     assert result.mode == "minor"
 
 
+def check_minor_brief_journey_keeps_minor_tonic(dirs):
+    """#0012: a minor brief's tonic areas must resolve to the minor
+    tonic, not the parallel major."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "affect": "Klage", "home_key": "Am"},
+    )
+    path = result.subject_key_path
+    assert path[0] == "Am", f"journey opens in {path[0]!r}, not Am"
+    assert path[-1] == "Am", f"journey returns to {path[-1]!r}, not Am"
+    assert "A" not in path, f"parallel-major tonic in journey: {path}"
+
+
 def check_resolve_brief_overrides_genre(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],

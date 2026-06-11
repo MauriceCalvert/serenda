@@ -13,6 +13,7 @@ from fractions import Fraction
 from common.domain import (
     EpisodeSpec,
     GeneratedSubjectPair,
+    HarmonicGrid,
     Note,
     PairedSkeleton,
     Scoring,
@@ -29,8 +30,12 @@ from episode.rhythm_transform import (
     apply_transform,
     load_transforms,
 )
-from subject_generator.sg_constants import CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES
 from episode.episode_planner import _statement_span
+from planner.harmonic_planner import (
+    chord_degrees_in_frame,
+    slot_at,
+    spell_line,
+)
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -64,18 +69,6 @@ class RepetitionResult:
     upper_opening_octave: int     # octave used for pl_range computation
     lower_opening_degree: int
     lower_opening_octave: int
-
-
-# ---------------------------------------------------------------------------
-# Roman numeral mapping (for harmonic context)
-# ---------------------------------------------------------------------------
-
-_DEGREE_TO_NUMERAL_MAJOR: dict[int, str] = {
-    1: "I", 2: "ii", 4: "IV", 5: "V", 6: "vi",
-}
-_DEGREE_TO_NUMERAL_MINOR: dict[int, str] = {
-    1: "i", 2: "dim", 3: "III", 4: "iv", 5: "v", 6: "VI", 7: "VII",
-}
 
 
 # ---------------------------------------------------------------------------
@@ -321,28 +314,24 @@ def _octave_shift_if_needed(
     return new_pls, new_knots
 
 
-def _harmonic_context_for_repetition(
-    spec: EpisodeSpec,
-    repetition: int,
+def _grid_chord_context(
     grid: TransformedGrid,
-    mode: str,
-) -> list[frozenset[int]] | None:
-    """Derive chord tones per grid position for one repetition.
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+) -> list[frozenset[int]]:
+    """Chord-tone context per grid position from the HarmonicGrid.
 
-    Maps the transposed root degree to a Roman numeral and looks up
-    CHORD_TONES.  Returns None if no mapping exists.
-    """
-    trans: int = spec.transposition_interval * repetition
-    root_deg: int = wrap_degree(d=1 + trans)
-    numeral_map: dict[int, str] = (
-        _DEGREE_TO_NUMERAL_MINOR if mode == "minor" else _DEGREE_TO_NUMERAL_MAJOR
-    )
-    numeral: str | None = numeral_map.get(root_deg)
-    if numeral is None or numeral not in CHORD_TONES:
-        return None
-
-    tones: frozenset[int] = CHORD_TONES[numeral]
-    return [tones] * len(grid.positions)
+    Replaces the v1 per-repetition transposed numerals (v1_2_plan
+    Phase H item 1): each position reads the slot sounding at its
+    absolute onset, converted into *frame_key* degrees so the solver
+    compares like with like."""
+    return [
+        chord_degrees_in_frame(
+            slot=slot_at(grid=harmonic_grid, onset=onset),
+            frame_key=frame_key,
+        )
+        for onset, _dur in grid.positions
+    ]
 
 
 def _compute_pl_range(
@@ -455,61 +444,57 @@ def _degrees_to_notes(
     mode: str,
     episode_end: Fraction,
     leader_voices: list[int],
+    harmonic_grid: HarmonicGrid,
 ) -> list[Note]:
     """Convert all repetition results to Note objects with MIDI pitches.
 
-    Applies R016 truncation: notes extending beyond episode_end are
-    truncated; notes starting at or after episode_end are dropped.
+    Pitch realisation: natural-scale MIDI from (pl, anchor), then the
+    grid's chromatic spelling per voice line (spell_line — the OD-1/B2
+    raise component of L025). R016 truncation: notes extending beyond
+    episode_end are truncated; notes starting at or after it dropped.
     """
     root_pc, _mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
 
-    notes: list[Note] = []
+    raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
     for rep_idx, rep in enumerate(results):
         leader_v: int = leader_voices[rep_idx]
         follower_v: int = 1 - leader_v
 
-        # Leader voice → upper results (use stored opening for PL consistency)
-        leader_base_pos: int = rep.upper_opening_octave * 7 + (rep.upper_opening_degree - 1)
+        for voice, grid_positions, pls, open_deg, open_oct in (
+            (leader_v, rep.upper_grid, rep.upper_pitch_levels,
+             rep.upper_opening_degree, rep.upper_opening_octave),
+            (follower_v, rep.lower_grid, rep.lower_pitch_levels,
+             rep.lower_opening_degree, rep.lower_opening_octave),
+        ):
+            base_pos: int = open_oct * 7 + (open_deg - 1)
+            for i, (onset, dur) in enumerate(grid_positions):
+                if onset >= episode_end:
+                    break
+                deg, _oct, midi = _pl_to_midi(
+                    pl=pls[i], base_pos=base_pos,
+                    root_pc=root_pc, scale=scale,
+                )
+                actual_dur: Fraction = min(dur, episode_end - onset)
+                if actual_dur <= Fraction(0):
+                    continue
+                raw.setdefault(voice, []).append((onset, actual_dur, deg, midi))
 
-        for i, (onset, dur) in enumerate(rep.upper_grid):
-            if onset >= episode_end:
-                break
-            pl: int = rep.upper_pitch_levels[i]
-            deg, _oct, midi = _pl_to_midi(
-                pl=pl, base_pos=leader_base_pos,
-                root_pc=root_pc, scale=scale,
-            )
-            # R016 truncation
-            actual_dur: Fraction = min(dur, episode_end - onset)
-            if actual_dur <= Fraction(0):
-                continue
+    notes: list[Note] = []
+    for voice, items in sorted(raw.items()):
+        items.sort(key=lambda t: t[0])
+        spelled: list[int] = spell_line(
+            midis=[m for _o, _d, _g, m in items],
+            onsets=[o for o, _d, _g, _m in items],
+            grid=harmonic_grid,
+        )
+        for (onset, dur, deg, _nat), pitch in zip(items, spelled):
             notes.append(Note(
-                pitch=midi, onset=onset, duration=actual_dur,
-                voice=leader_v, degree=deg,
+                pitch=pitch, onset=onset, duration=dur,
+                voice=voice, degree=deg,
             ))
 
-        # Follower voice → lower results (use stored opening for PL consistency)
-        follower_base_pos: int = rep.lower_opening_octave * 7 + (rep.lower_opening_degree - 1)
-
-        for i, (onset, dur) in enumerate(rep.lower_grid):
-            if onset >= episode_end:
-                break
-            pl = rep.lower_pitch_levels[i]
-            deg, _oct, midi = _pl_to_midi(
-                pl=pl, base_pos=follower_base_pos,
-                root_pc=root_pc, scale=scale,
-            )
-            actual_dur = min(dur, episode_end - onset)
-            if actual_dur <= Fraction(0):
-                continue
-            notes.append(Note(
-                pitch=midi, onset=onset, duration=actual_dur,
-                voice=follower_v, degree=deg,
-            ))
-
-    # Sort by onset then voice
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes
 
@@ -526,6 +511,7 @@ def render_episode(
     bar_length: Fraction,
     mode: str,
     metre: tuple[int, int],
+    harmonic_grid: HarmonicGrid,
 ) -> list[Note]:
     """Render a complete episode to Note objects.
 
@@ -651,8 +637,8 @@ def render_episode(
                 pitch_levels=upper_pls_t, knots=l_knots,
                 pl_low=pl_low_upper, pl_high=pl_high_upper,
             )
-            l_chord: list[frozenset[int]] | None = _harmonic_context_for_repetition(
-                spec=spec, repetition=r, grid=l_grid, mode=mode,
+            l_chord: list[frozenset[int]] | None = _grid_chord_context(
+                grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
             )
             l_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(l_grid.positions),
@@ -691,8 +677,8 @@ def render_episode(
                 opening_degree=upper_opening,
                 is_above=(leader_voice == 0),
             )
-            f_chord: list[frozenset[int]] | None = _harmonic_context_for_repetition(
-                spec=spec, repetition=r, grid=f_grid, mode=mode,
+            f_chord: list[frozenset[int]] | None = _grid_chord_context(
+                grid=f_grid, harmonic_grid=harmonic_grid, frame_key=key,
             )
             f_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(f_grid.positions),
@@ -928,10 +914,11 @@ def render_episode(
         ))
         leader_voices.append(leader_voices[-1])
 
-    # 14-16. Convert to MIDI Notes, apply R016, sort
+    # 14-16. Convert to MIDI Notes (grid spelling), apply R016, sort
     notes: list[Note] = _degrees_to_notes(
         results=results, spec=spec, key=key, mode=mode,
         episode_end=episode_end, leader_voices=leader_voices,
+        harmonic_grid=harmonic_grid,
     )
 
     # 17. Tie suspensions (v1.1 item 1): the solver's HC1 license only

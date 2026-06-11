@@ -244,12 +244,17 @@ def resolve(
             scope=merged["scope"],
         )
 
+        # Mode-aware tonic labels (#0012): ROMAN_OFFSETS distinguishes
+        # "I" (major tonic) from "i" (minor tonic); hardcoded uppercase
+        # spelled minor briefs' tonic areas in the parallel major.
+        tonic: str = "I" if mode == "major" else "i"
+        dominant_label: str = "V" if mode == "major" else "v"
         if answer_interval == 5:
-            exposition_labels: list[str] = ["I", "V"]
+            exposition_labels: list[str] = [tonic, dominant_label]
         else:
-            exposition_labels = ["I", "I"]
+            exposition_labels = [tonic, tonic]
 
-        journey_labels = exposition_labels + dev_journey + ["I"]
+        journey_labels = exposition_labels + dev_journey + [tonic]
 
     subject_key_path = key_journey_resolver.resolve_journey(
         home_key=home_key,

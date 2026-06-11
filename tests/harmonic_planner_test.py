@@ -14,11 +14,13 @@ from common.domain import (
     PairedSkeleton,
 )
 from planner.harmonic_planner import (
+    chord_degrees_in_frame,
     dominant_triad_pcs,
     natural_scale_pcs,
     plan_harmonic_grid,
     raised_from_chord,
     slot_at,
+    spell_line,
     triad_pcs,
 )
 
@@ -171,6 +173,59 @@ def check_episode_bars_follow_the_sounding_repetition_roots() -> None:
     # Reps end mid bar 4; tail bars are pre-dominant.
     bar5: HarmonicSlot = slot_at(grid=grid, onset=4 * BL)
     assert bar5.numeral == "IV" and bar5.function == "PD"
+
+
+def _minor_v_slot() -> HarmonicSlot:
+    return HarmonicSlot(
+        start=Fraction(0), end=Fraction(4), local_key="Am",
+        function="D", numeral="V",
+        chord_pcs=frozenset({4, 8, 11}),
+        raised_natural_pcs=frozenset({7}),
+        is_dominant_prep=False,
+    )
+
+
+def check_spell_line_raises_the_ascending_leading_tone() -> None:
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    # G4 -> A4 ascending under V of Am: G# (the leading tone).
+    spelled: list[int] = spell_line(
+        midis=[67, 69], onsets=[Fraction(0), Fraction(1, 4)], grid=grid,
+    )
+    assert spelled == [68, 69]
+
+
+def check_spell_line_keeps_the_descending_natural_form() -> None:
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    # A -> G -> F falling by step: natural minor descent, no G#.
+    spelled: list[int] = spell_line(
+        midis=[69, 67, 65],
+        onsets=[Fraction(0), Fraction(1, 4), Fraction(1, 2)],
+        grid=grid,
+    )
+    assert spelled == [69, 67, 65]
+
+
+def check_spell_line_raises_the_sixth_ascending_into_the_seventh() -> None:
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    # F -> G -> A: chord raise makes G#, melodic rule lifts F to F#
+    # (no augmented second in the ascent).
+    spelled: list[int] = spell_line(
+        midis=[65, 67, 69],
+        onsets=[Fraction(0), Fraction(1, 4), Fraction(1, 2)],
+        grid=grid,
+    )
+    assert spelled == [66, 68, 69]
+
+
+def check_chord_degrees_convert_between_key_frames() -> None:
+    slot: HarmonicSlot = _minor_v_slot()
+    assert chord_degrees_in_frame(slot=slot, frame_key="Am") == frozenset(
+        {5, 7, 2}
+    )
+    # Same chord read in the C major frame: E, G(#), B.
+    assert chord_degrees_in_frame(slot=slot, frame_key="C") == frozenset(
+        {3, 5, 7}
+    )
 
 
 def check_pc_helpers() -> None:

@@ -78,12 +78,15 @@ docs/Tier5_Guides/harmony_design.md).
 
 ## Minor mode
 
-Natural minor throughout (L007); a degree-7 note resolving directly
-to degree 1 within the same voice is raised one semitone — the
-cadence is exactly the cadential context where the leading tone is
-permitted (L010). Degree 7 moving anywhere else stays natural. With
-the current type mapping no shipped line contains 7 -> 1; the rule is
-live for cadenza_trillata / comma when a type mapping reaches them.
+With a `harmonic_grid` (the driver path, v1.2), chromatic spelling
+comes from the grid's dominant-function slots via `spell_line`
+(amended L007/L010, OD-1/B2): degree-7 pitches over the cadence's D
+slots are raised unless the line falls away from them by step, and
+an ascending natural 6th into the raised 7th is raised too. Without
+a grid (isolated stamps in tests/tools), the pre-grid cadential rule
+stands: a degree-7 note resolving directly to degree 1 within the
+same voice is raised one semitone; degree 7 moving anywhere else
+stays natural.
 
 ## Errors
 

@@ -306,28 +306,30 @@ def _octave_shift_if_needed(
     """
 ```
 
-### 4.5 _harmonic_context_for_repetition
+### 4.5 _grid_chord_context
 
 ```python
-def _harmonic_context_for_repetition(
-    spec: EpisodeSpec,
-    repetition: int,
+def _grid_chord_context(
     grid: TransformedGrid,
-    mode: str,
-) -> list[frozenset[int]] | None:
-    """Derive chord tones per grid position for one repetition.
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+) -> list[frozenset[int]]:
+    """Chord-tone context per grid position from the HarmonicGrid.
 
-    For descending-step sequence starting in key K:
-    repetition 0 = tonic chord of K,
-    repetition 1 = chord one step below tonic, etc.
-
-    Uses CHORD_TONES from constants.py. Maps the transposed root
-    degree to a Roman numeral and looks up the chord tones.
-
-    Returns None if no harmonic context can be derived (the solver
-    operates without chord_tone_cost in that case).
+    v1.2 Phase H item 1 (spec: harmonic_grid.md): each position reads
+    the slot sounding at its absolute onset and converts the slot's
+    chord pitch classes into frame_key degrees
+    (chord_degrees_in_frame), so the solver compares degrees in its
+    own frame. Replaces the v1 _harmonic_context_for_repetition
+    (per-repetition transposed numerals via CHORD_TONES) — harmony is
+    planned, not derived in the renderer.
     """
 ```
+
+Pitch realisation in `_degrees_to_notes` then applies the grid's
+chromatic spelling per voice line (`spell_line`, OD-1/B2 leading
+tones) before Note construction; `render_episode` takes the
+`harmonic_grid` parameter from the driver.
 
 ### 4.6 _render_free_tail
 
