@@ -32,4 +32,7 @@ htmlcov/
 
 # Cache
 .cache/
-output/  
+output/
+
+# Portable FluidSynth + soundfont banks (lab HQ rendering; large binaries)
+fluidsynth/

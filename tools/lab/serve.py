@@ -158,6 +158,7 @@ class LabHandler(BaseHTTPRequestHandler):
             self._guard(lambda: self._send_json({
                 **lab_core.meta(),
                 "hq": lab_core.fluidsynth_available(),
+                "soundfonts": lab_core.list_soundfonts(),
             }))
             return
         if route.startswith("/api/audition/") and route.endswith("/wav"):
@@ -165,7 +166,9 @@ class LabHandler(BaseHTTPRequestHandler):
                 name: str = route.split("/")[3]
                 assert name.isalnum(), f"Bad audition name: {name!r}"
                 mid: Path = lab_core.AUDITIONS_DIR / f"{name}.mid"
-                wav: Path = lab_core.render_wav(mid_path=mid)
+                wav: Path = lab_core.render_wav(
+                    mid_path=mid, sf2_name=q.get("sf", [""])[0],
+                )
                 self._send(200, wav.read_bytes(), "audio/wav")
             self._guard(_audition_wav)
             return
@@ -212,7 +215,10 @@ class LabHandler(BaseHTTPRequestHandler):
                         (lab_core.run_dir_for(run_id=int(parts[3])) / "run.json")
                         .read_text(encoding="utf-8"),
                     )
-                    wav: Path = lab_core.render_wav(mid_path=Path(rec["mid_path"]))
+                    wav: Path = lab_core.render_wav(
+                        mid_path=Path(rec["mid_path"]),
+                        sf2_name=q.get("sf", [""])[0],
+                    )
                     self._send(200, wav.read_bytes(), "audio/wav")
                 self._guard(_run_wav)
                 return

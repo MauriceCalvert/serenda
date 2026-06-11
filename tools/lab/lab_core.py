@@ -34,15 +34,15 @@ SHADOW_IGNORE = shutil.ignore_patterns(
 )
 COMPOSE_TIMEOUT_S: int = 600
 
-# Server-side HQ rendering (operator's portable FluidSynth + the
-# MuseScore HQ bank; browser soundfonts were judged inadequate,
-# operator verdict 2026-06-11). Overridable via environment.
-FLUIDSYNTH_EXE: Path = Path(os.environ.get(
-    "SERENDA_FLUIDSYNTH", r"D:\projects\Barock\fluidsynth\bin\fluidsynth.exe",
+# Server-side HQ rendering (portable FluidSynth lives in the repo at
+# fluidsynth/, gitignored; browser soundfonts were judged inadequate,
+# operator verdict 2026-06-11). Every *.sf2 in the folder is offered
+# in the UI. Overridable via environment.
+FLUIDSYNTH_DIR: Path = Path(os.environ.get(
+    "SERENDA_FLUIDSYNTH_DIR", str(ROOT / "fluidsynth"),
 ))
-FLUIDSYNTH_SF2: Path = Path(os.environ.get(
-    "SERENDA_SF2", r"D:\projects\Barock\fluidsynth\MuseScore_General.sf2",
-))
+FLUIDSYNTH_EXE: Path = FLUIDSYNTH_DIR / "bin" / "fluidsynth.exe"
+SF2_PREFERRED_DEFAULT: str = "MuseScore_General"
 AUDITIONS_DIR: Path = LAB_OUTPUT_DIR / "auditions"
 
 NOTE_COLUMNS: tuple[str, ...] = (
@@ -433,24 +433,61 @@ def compose_batch(
 # ---------------------------------------------------------------------------
 
 
-def fluidsynth_available() -> bool:
-    return FLUIDSYNTH_EXE.exists() and FLUIDSYNTH_SF2.exists()
-
-
-def render_wav(mid_path: Path) -> Path:
-    """Render a .mid through FluidSynth + the HQ bank; cached next to
-    the source file."""
-    assert mid_path.exists(), f"No such midi file: {mid_path}"
-    assert fluidsynth_available(), (
-        f"FluidSynth not available (exe: {FLUIDSYNTH_EXE}, "
-        f"sf2: {FLUIDSYNTH_SF2}); set SERENDA_FLUIDSYNTH / SERENDA_SF2"
+def list_soundfonts() -> list[str]:
+    """Stems of every *.sf2 in the FluidSynth folder, preferred default
+    first, then alphabetical."""
+    if not FLUIDSYNTH_DIR.exists():
+        return []
+    stems: list[str] = sorted(
+        p.stem for p in FLUIDSYNTH_DIR.glob("*.sf2")
     )
-    wav: Path = mid_path.with_suffix(".hq.wav")
+    if SF2_PREFERRED_DEFAULT in stems:
+        stems.remove(SF2_PREFERRED_DEFAULT)
+        stems.insert(0, SF2_PREFERRED_DEFAULT)
+    return stems
+
+
+def fluidsynth_available() -> bool:
+    return FLUIDSYNTH_EXE.exists() and bool(list_soundfonts())
+
+
+def render_wav(mid_path: Path, sf2_name: str = "") -> Path:
+    """Render a .mid through FluidSynth with the named soundfont;
+    cached per (mid, soundfont) next to the source file."""
+    assert mid_path.exists(), f"No such midi file: {mid_path}"
+    fonts: list[str] = list_soundfonts()
+    assert FLUIDSYNTH_EXE.exists() and fonts, (
+        f"FluidSynth not available (exe: {FLUIDSYNTH_EXE}, fonts: {fonts}); "
+        f"set SERENDA_FLUIDSYNTH_DIR or restore the fluidsynth/ folder"
+    )
+    name: str = sf2_name if sf2_name in fonts else fonts[0]
+    sf2: Path = FLUIDSYNTH_DIR / f"{name}.sf2"
+    wav: Path = mid_path.with_suffix(f".{name}.wav")
     if wav.exists() and wav.stat().st_mtime >= mid_path.stat().st_mtime:
         return wav
+    _fluidsynth(sf2=sf2, mid=mid_path, wav=wav)
+    if _wav_is_silent(path=wav):
+        # Single-instrument fonts (e.g. a sampled harpsichord) keep
+        # their preset at program 0; serenda .mids select program 6.
+        # A silent render means the program landed on no preset —
+        # remap every program_change to 0 and render again.
+        import mido
+        remapped: Path = mid_path.with_suffix(".p0.mid")
+        mid = mido.MidiFile(str(mid_path))
+        for track in mid.tracks:
+            for msg in track:
+                if msg.type == "program_change":
+                    msg.program = 0
+        mid.save(str(remapped))
+        _fluidsynth(sf2=sf2, mid=remapped, wav=wav)
+        remapped.unlink()
+    return wav
+
+
+def _fluidsynth(sf2: Path, mid: Path, wav: Path) -> None:
     proc = subprocess.run(
         [str(FLUIDSYNTH_EXE), "-ni", "-g", "0.7", "-r", "44100",
-         "-F", str(wav), str(FLUIDSYNTH_SF2), str(mid_path)],
+         "-F", str(wav), str(sf2), str(mid)],
         capture_output=True,
         text=True,
         timeout=180,
@@ -459,7 +496,27 @@ def render_wav(mid_path: Path) -> Path:
         f"fluidsynth render failed (exit {proc.returncode}): "
         f"{proc.stderr[-500:]}"
     )
-    return wav
+
+
+def _wav_is_silent(path: Path) -> bool:
+    """Peak-amplitude check on a 16-bit PCM wav (no audioop in 3.13)."""
+    import struct
+    import wave
+
+    with wave.open(str(path), "rb") as wf:
+        assert wf.getsampwidth() == 2, "expected 16-bit PCM from fluidsynth"
+        peak: int = 0
+        remaining: int = wf.getnframes()
+        while remaining > 0:
+            chunk: bytes = wf.readframes(min(remaining, 65536))
+            remaining -= 65536
+            if not chunk:
+                break
+            samples = struct.unpack(f"<{len(chunk) // 2}h", chunk)
+            peak = max(peak, max(abs(s) for s in samples))
+            if peak > 100:
+                return False
+    return peak <= 100
 
 
 # ---------------------------------------------------------------------------
