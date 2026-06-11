@@ -14,6 +14,7 @@ from common.domain import (
     EpisodeSpec,
     GeneratedSubjectPair,
     HarmonicGrid,
+    HarmonicSlot,
     Note,
     PairedSkeleton,
     Scoring,
@@ -22,6 +23,7 @@ from episode.episode_solver import (
     EpisodeKnot,
     ExistingVoiceGrid,
     SolverResult,
+    classify_beat,
     solve_episode_voice,
 )
 from episode.rhythm_transform import (
@@ -430,45 +432,230 @@ def _pedal_follower(
     return result, grid, degree, octave
 
 
-def _break_unison_knots(
+def _slot_root_third_degrees(
+    slot: HarmonicSlot,
+    frame_key: str,
+) -> frozenset[int]:
+    """The slot chord's root and third as 1-based degrees of
+    *frame_key*'s natural scale — the #0017 re-derivation targets (the
+    fifth is excluded so re-derived knots carry the chord's identity,
+    not its hollow frame). Raised chord pcs map to their natural
+    degree, as in chord_degrees_in_frame. Falls back to the full chord
+    set when the root or third does not survive the frame mapping."""
+    chord_degs: frozenset[int] = chord_degrees_in_frame(
+        slot=slot, frame_key=frame_key,
+    )
+    assert chord_degs, (
+        f"slot at {slot.start} maps to no degrees in frame {frame_key!r}"
+    )
+    pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
+    root_deg: int | None = None
+    for d in range(1, 8):
+        if pcs[d - 1] == slot.root_pc:
+            root_deg = d
+            break
+    if root_deg is None:
+        for d in range(1, 8):
+            if (pcs[d - 1] + 1) % 12 == slot.root_pc:
+                root_deg = d
+                break
+    if root_deg is None:
+        return chord_degs
+    out: frozenset[int] = frozenset(
+        d for d in (root_deg, wrap_degree(d=root_deg + 2)) if d in chord_degs
+    )
+    return out if out else chord_degs
+
+
+def _decouple_locked_knots(
     f_knots: list[EpisodeKnot],
     f_grid: TransformedGrid,
     leader_pls: tuple[int, ...],
+    leader_degrees: tuple[int, ...],
+    lower_opening: int,
     pl_low: int,
+    pl_high: int,
+    follower_is_above: bool,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    metre: tuple[int, int],
     rep_onset: Fraction,
     bar_length: Fraction,
 ) -> list[EpisodeKnot]:
-    """#0008 class 4: a follower whose KNOTS sit at the leader's pitch
-    levels (in its own frame) is pinned into octave doubling — no cost
-    can escape a pinned position. When more than half the knots are at
-    unison with the resampled leader, the whole follower frame shifts
-    a third down (every knot -2), preserving the contour and turning
-    the doubling into parallel-third/sixth texture. Deterministic and
+    """#0017: a follower whose knots copy the leader's contour at one
+    constant offset (octave doubling included as offset 0) pins the
+    solver into planing — no cost can escape a pinned position, so a
+    densely knotted follower renders as faux-bourdon. When more than
+    half the knots sit at a single offset from the resampled leader,
+    every knot is re-derived from its slot's chord tones: the nearest
+    root or third on the follower's own SIDE of the leader (below for
+    the lower voice, above for the upper — L004), never closer than a
+    third, with consecutive knots forbidden to repeat a pitch level.
+    The vertical interval then varies with the harmony instead of
+    photocopying the contour (D004), and every knot is a chord tone
+    of its slot. If a single offset still covers more than half the
+    knots afterwards (the leader itself riding the chord), the knot
+    mask is thinned to strong beats plus the structural endpoints so
+    the solver can move contrarily between them. Deterministic and
     traced."""
     onset_to_idx: dict[Fraction, int] = {
         onset: i for i, (onset, _d) in enumerate(f_grid.positions)
     }
-    unison: int = 0
+
+    def dominant_offset(knots: list[EpisodeKnot]) -> tuple[int, int]:
+        offsets: list[int] = [
+            k.pitch_level - leader_pls[onset_to_idx[k.onset]]
+            for k in knots
+            if k.onset in onset_to_idx
+        ]
+        assert offsets, "follower knots share no onsets with the grid"
+        best: int = min(set(offsets), key=lambda o: (-offsets.count(o), o))
+        return best, offsets.count(best)
+
+    offset, count = dominant_offset(f_knots)
+    if count * 2 <= len(f_knots):
+        return f_knots
+
+    bar: int = int(rep_onset / bar_length) + 1
+    sign: int = 1 if follower_is_above else -1
+    rederived: list[EpisodeKnot] = []
+    prev_pl: int | None = None
+    prev_iv: int | None = None
     for k in f_knots:
         idx: int | None = onset_to_idx.get(k.onset)
-        if idx is not None and leader_pls[idx] == k.pitch_level:
-            unison += 1
-    if unison * 2 <= len(f_knots):
-        return f_knots
-    shifted: list[EpisodeKnot] = [
-        EpisodeKnot(
-            onset=k.onset,
-            degree=((k.degree - 1 - 2) % 7) + 1,
-            pitch_level=max(k.pitch_level - 2, pl_low),
+        if idx is None:
+            rederived.append(k)
+            continue
+        lead_pl: int = leader_pls[idx]
+        lead_deg: int = leader_degrees[idx]
+        slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=k.onset)
+        targets: frozenset[int] = _slot_root_third_degrees(
+            slot=slot, frame_key=frame_key,
         )
-        for k in f_knots
+
+        def interval_class(pl: int) -> int:
+            return ((((lower_opening - 1 + pl) % 7) + 1) - lead_deg) % 7
+
+        # A two-octave window on the follower's side of the leader
+        # (starting a third away) visits every degree twice, so the
+        # anti-repetition rule below always has an octave-displaced
+        # alternative. Candidates stay inside the voice's pl range
+        # (the solver widens its bounds to include every knot, so an
+        # out-of-range knot would drag the whole line outside the
+        # register) and never form an octave/unison with the leader
+        # (a pinned interval class 0 re-creates the doubling, and two
+        # in a row are parallel octaves no solver pass can undo).
+        # Target degrees relax in tiers — root/third, full chord, any
+        # degree — because keeping the original knot would reinstate
+        # the doubling this function exists to break.
+        chord_degs: frozenset[int] = chord_degrees_in_frame(
+            slot=slot, frame_key=frame_key,
+        )
+        all_degs: frozenset[int] = frozenset(range(1, 8))
+        candidates: list[int] = []
+        for tier in (targets, chord_degs, all_degs):
+            candidates = [
+                lead_pl + sign * delta
+                for delta in range(2, 16)
+                if ((lower_opening - 1 + lead_pl + sign * delta) % 7) + 1
+                in tier
+                and pl_low <= lead_pl + sign * delta <= pl_high
+                and interval_class(pl=lead_pl + sign * delta) != 0
+            ]
+            if candidates:
+                break
+        if not candidates:
+            # The leader sits flush against the follower's territory;
+            # keep the original knot rather than breach the register.
+            rederived.append(k)
+            prev_pl = k.pitch_level
+            prev_iv = interval_class(pl=k.pitch_level)
+            continue
+        ranked: list[int] = sorted(
+            candidates,
+            key=lambda pl: (
+                pl == prev_pl,
+                # Consecutive knots on the same perfect class would be
+                # parallel fifths if the solver follows the pins.
+                interval_class(pl=pl) == 4 and prev_iv == 4,
+                abs(pl - lead_pl),
+            ),
+        )
+        new_pl: int = ranked[0]
+        rederived.append(EpisodeKnot(
+            onset=k.onset,
+            degree=((lower_opening - 1 + new_pl) % 7) + 1,
+            pitch_level=new_pl,
+        ))
+        prev_pl = new_pl
+        prev_iv = interval_class(pl=new_pl)
+    get_tracer().trace_decision(
+        f"L2e Episode bar {bar}: follower knots contour-locked to "
+        f"leader (offset {offset}, {count}/{len(f_knots)}); knots "
+        f"re-derived from slot chord tones (#0017)"
+    )
+
+    offset2, count2 = dominant_offset(rederived)
+    if count2 * 2 <= len(rederived):
+        return rederived
+    first_onset: Fraction = f_grid.positions[0][0]
+    last_onset: Fraction = f_grid.positions[-1][0]
+    thinned: list[EpisodeKnot] = [
+        k for k in rederived
+        if k.onset in (first_onset, last_onset)
+        or classify_beat(onset=k.onset, metre=metre) == "strong"
     ]
     get_tracer().trace_decision(
-        f"L2e Episode bar {int(rep_onset / bar_length) + 1}: follower "
-        f"knots at unison with leader ({unison}/{len(f_knots)}); frame "
-        f"shifted a third down (#0008 class 4)"
+        f"L2e Episode bar {bar}: lock persists after re-derivation "
+        f"(offset {offset2}, {count2}/{len(rederived)}); knot mask "
+        f"thinned to strong beats ({len(thinned)}/{len(rederived)} "
+        f"knots) (#0017)"
     )
-    return shifted
+    return thinned
+
+
+def _prepare_follower(
+    lower_deg_t: tuple[int, ...],
+    lower_pls_t: tuple[int, ...],
+    f_grid: TransformedGrid,
+    leader_result: SolverResult,
+    leader_grid: TransformedGrid,
+    pl_low: int,
+    pl_high: int,
+    lower_opening: int,
+    follower_is_above: bool,
+    harmonic_grid: HarmonicGrid,
+    key: str,
+    metre: tuple[int, int],
+    rep_onset: Fraction,
+    bar_length: Fraction,
+) -> tuple[list[EpisodeKnot], tuple[int, ...], tuple[int, ...]]:
+    """Follower knots plus the resampled leader for one repetition:
+    build knots from the sliced skeleton, register-shift them, then
+    decouple contour-locked knots (#0017). Shared by the main follower
+    path and both soft-fallback paths — the lock pathology is the same
+    in all three (M005)."""
+    f_knots: list[EpisodeKnot] = _build_knots(
+        degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
+    )
+    _, f_knots = _octave_shift_if_needed(
+        pitch_levels=lower_pls_t, knots=f_knots,
+        pl_low=pl_low, pl_high=pl_high,
+    )
+    resampled_degs, resampled_pls = _resample_to_grid(
+        result=leader_result,
+        source_grid=list(leader_grid.positions),
+        target_grid=list(f_grid.positions),
+    )
+    f_knots = _decouple_locked_knots(
+        f_knots=f_knots, f_grid=f_grid, leader_pls=resampled_pls,
+        leader_degrees=resampled_degs,
+        lower_opening=lower_opening, pl_low=pl_low, pl_high=pl_high,
+        follower_is_above=follower_is_above,
+        harmonic_grid=harmonic_grid, frame_key=key, metre=metre,
+        rep_onset=rep_onset, bar_length=bar_length,
+    )
+    return f_knots, resampled_degs, resampled_pls
 
 
 def _grid_chord_context(
@@ -858,24 +1045,14 @@ def render_episode(
                 onset_offset=rep_onset,
             )
             f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
-            f_knots = _build_knots(
-                degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
-            )
-            _, f_knots = _octave_shift_if_needed(
-                pitch_levels=lower_pls_t, knots=f_knots,
+            f_knots, resampled_degs, resampled_pls = _prepare_follower(
+                lower_deg_t=lower_deg_t, lower_pls_t=lower_pls_t,
+                f_grid=f_grid, leader_result=l_result, leader_grid=l_grid,
                 pl_low=pl_low_lower, pl_high=pl_high_lower,
-            )
-            resampled_degs, resampled_pls = _resample_to_grid(
-                result=l_result,
-                source_grid=list(l_grid.positions),
-                target_grid=list(f_grid.positions),
-            )
-            f_knots = _break_unison_knots(
-                f_knots=f_knots,
-                f_grid=f_grid,
-                leader_pls=resampled_pls,
-                pl_low=pl_low_lower,
-                rep_onset=rep_onset,
+                lower_opening=lower_opening,
+                follower_is_above=(follower_voice == 0),
+                harmonic_grid=harmonic_grid,
+                key=key, metre=metre, rep_onset=rep_onset,
                 bar_length=bar_length,
             )
             existing: ExistingVoiceGrid = ExistingVoiceGrid(
@@ -916,17 +1093,16 @@ def render_episode(
                 onset_offset=rep_onset,
             )
             f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
-            f_knots = _build_knots(
-                degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
-            )
-            _, f_knots = _octave_shift_if_needed(
-                pitch_levels=lower_pls_t, knots=f_knots,
+            f_knots, soft_resampled_d, soft_resampled_p = _prepare_follower(
+                lower_deg_t=lower_deg_t, lower_pls_t=lower_pls_t,
+                f_grid=f_grid, leader_result=leader_result,
+                leader_grid=leader_grid,
                 pl_low=pl_low_lower, pl_high=pl_high_lower,
-            )
-            soft_resampled_d, soft_resampled_p = _resample_to_grid(
-                result=leader_result,
-                source_grid=list(leader_grid.positions),
-                target_grid=list(f_grid.positions),
+                lower_opening=lower_opening,
+                follower_is_above=(follower_voice == 0),
+                harmonic_grid=harmonic_grid,
+                key=key, metre=metre, rep_onset=rep_onset,
+                bar_length=bar_length,
             )
             follower_result = solve_episode_voice(
                 rhythm_grid=list(f_grid.positions),
@@ -991,17 +1167,16 @@ def render_episode(
                         onset_offset=rep_onset,
                     )
                     f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
-                    f_knots = _build_knots(
-                        degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
-                    )
-                    _, f_knots = _octave_shift_if_needed(
-                        pitch_levels=lower_pls_t, knots=f_knots,
+                    f_knots, soft_d, soft_p = _prepare_follower(
+                        lower_deg_t=lower_deg_t, lower_pls_t=lower_pls_t,
+                        f_grid=f_grid, leader_result=leader_result,
+                        leader_grid=l_grid,
                         pl_low=pl_low_lower, pl_high=pl_high_lower,
-                    )
-                    soft_d, soft_p = _resample_to_grid(
-                        result=leader_result,
-                        source_grid=list(l_grid.positions),
-                        target_grid=list(f_grid.positions),
+                        lower_opening=lower_opening,
+                        follower_is_above=(follower_voice == 0),
+                        harmonic_grid=harmonic_grid,
+                        key=key, metre=metre, rep_onset=rep_onset,
+                        bar_length=bar_length,
                     )
                     follower_result = solve_episode_voice(
                         rhythm_grid=list(f_grid.positions),

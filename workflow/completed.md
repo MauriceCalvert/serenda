@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-11 (23:00) V1.4 M1: #0017 contour-lock decoupling (the planing fix)
+
+v1_4_plan ratified (all seven ODs ruled in chat; OD-2 weight values
+still awaiting the lab audition) and M1 executed: the unison-knot
+frame shift is replaced by `_decouple_locked_knots` — constant-offset
+contour locks (not just unison) re-derive their knots from the
+HarmonicGrid slot's root/third on the follower's own side of the
+leader, octave classes excluded, tiered relaxation, strong-beat mask
+thinning when the lock persists; shared by all three follower paths
+via `_prepare_follower`. Seed 7 bars 14-16 planing gone (varied
+intervals, contrary motion); batch errors unchanged (2/1/3/1/1);
+suite 377 green; #0017 implemented. New fixture file
+tests/episode_renderer_test.py includes the falsifying
+constant-offset case the old code passed through.
+
 ## 2026-06-11 (21:45) V1.3 FORM VARIETY + SPELLING COORDINATION: items 1-11 executed, batch output/v1_3
 
 v1_3_plan ratified across the session's rulings (OD-1 tier 1, OD-2
