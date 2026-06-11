@@ -124,111 +124,6 @@ def harpsichord_scoring() -> Scoring:
 
 
 # ---------------------------------------------------------------------------
-# Pair selection (D013 gate the frozen generator lacks)
-# ---------------------------------------------------------------------------
-
-MAX_PAIR_ATTEMPTS: int = 30
-_PAIR_SEED_STRIDE: int = 100_003  # prime stride keeps retry seeds disjoint
-
-# Maximum line span in diatonic steps (13 ~ a ninth short of two
-# octaves). A wider subject occupies most of a hand's range by itself;
-# no octave anchoring can then keep the two voices both coupled
-# (spacing <= 30) and uncrossed (L004). v1 texture calibration.
-MAX_LINE_SPAN_DIATONIC: int = 13
-
-
-def _pair_statement_faults(
-    pair: GeneratedSubjectPair,
-    key: str,
-) -> list[PieceFault]:
-    """Hard faults intrinsic to the pair in its canonical statement
-    alignment in *key* (subject above CS, anchors from the pair's own
-    pitch levels). Parallels found here are octave-invariant: no
-    downstream octave anchoring can remove them while the contour
-    (the pair's explicit pitch levels) is honoured."""
-    from subject_generator.harmony import (
-        MAJOR_SCALE_ST,
-        MINOR_SCALE_ST,
-        diatonic_pos_to_midi,
-        parse_key,
-    )
-    root_pc, mode = parse_key(key=key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    notes: list[Note] = []
-    for voice, degrees, durations, pls, anchor_oct in (
-        (0, pair.subject_degrees, pair.subject_durations,
-         pair.subject_pitch_levels, 5),
-        (1, pair.cs1_degrees, pair.cs1_durations, pair.cs1_pitch_levels, 4),
-    ):
-        base_pos: int = anchor_oct * 7 + (degrees[0] - 1)
-        onset: Fraction = Fraction(0)
-        for degree, dur, pl in zip(degrees, durations, pls):
-            pos: int = base_pos + pl - pls[0]
-            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
-            notes.append(Note(
-                pitch=midi, onset=onset, duration=dur, voice=voice, degree=degree,
-            ))
-            onset += dur
-    faults: list[PieceFault] = check_piece(notes=notes, metre=pair.metre)
-    return [
-        f for f in faults
-        if f.kind in ("parallel_perfect", "unprepared_dissonance")
-    ]
-
-
-def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
-    """One representative key per mode the journey visits — interval
-    classes are transposition-invariant, so only the mode matters."""
-    keys: list[str] = []
-    modes_seen: set[str] = set()
-    for key in [brief.home_key] + brief.subject_key_path:
-        mode: str = "minor" if key.endswith("m") else "major"
-        if mode not in modes_seen:
-            modes_seen.add(mode)
-            keys.append(key)
-    return keys
-
-
-def _generate_piece_clean_pair(brief: ResolvedBrief) -> GeneratedSubjectPair:
-    """Generate pairs until one passes the statement-alignment D013/R015
-    walk. The generator is frozen (ruling 3) and its pair gate samples
-    parallels strong-beat-to-strong-beat only; selection happens here,
-    deterministically derived from the brief seed."""
-    for attempt in range(MAX_PAIR_ATTEMPTS):
-        seed: int = brief.seed + attempt * _PAIR_SEED_STRIDE
-        attempt_brief: ResolvedBrief = dataclasses.replace(brief, seed=seed)
-        _logger.info(
-            "generating subject pair (seed %d, attempt %d)...", seed, attempt + 1,
-        )
-        pair: GeneratedSubjectPair = generate(brief=attempt_brief)
-        subject_span: int = (
-            max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
-        )
-        cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-        if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
-            _logger.info(
-                "pair from seed %d rejected: line span %d diatonic steps "
-                "exceeds %d (texture cannot stay coupled)",
-                seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
-            )
-            continue
-        faults: list[PieceFault] = []
-        for key in _pair_gate_keys(brief=brief):
-            faults.extend(_pair_statement_faults(pair=pair, key=key))
-        if not faults:
-            return pair
-        _logger.info(
-            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
-            seed, len(faults), [f.kind for f in faults],
-        )
-    assert False, (
-        f"No piece-clean pair within {MAX_PAIR_ATTEMPTS} attempts from seed "
-        f"{brief.seed}. The generator's pair gate needs the D013 common-offset "
-        f"walk (see workflow/todo.md operator decision)."
-    )
-
-
-# ---------------------------------------------------------------------------
 # Exordium rendering (exposition section)
 # ---------------------------------------------------------------------------
 
@@ -446,7 +341,11 @@ def compose(
         trace_name=trace_name,
     )
 
-    pair: GeneratedSubjectPair = _generate_piece_clean_pair(brief=brief)
+    # The D013/R015 statement walk lives in the generator's own pair
+    # gate since v1.3 item 11 (ruling B): generate() only emits
+    # piece-clean pairs — every caller sees the same subjects the
+    # pipeline composes.
+    pair: GeneratedSubjectPair = generate(brief=brief)
 
     plan: FormalPlan = formal_planner.plan(
         brief=brief,

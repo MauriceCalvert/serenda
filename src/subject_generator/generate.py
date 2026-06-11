@@ -63,14 +63,15 @@ KADENZ_CLOSING_DEGREES_MODULATING: frozenset[int] = frozenset({1})
 # Public API
 # ---------------------------------------------------------------------------
 
-def generate(
+def _generate_raw(
     brief: ResolvedBrief,
 ) -> GeneratedSubjectPair:
     """Orchestrate the full CP-SAT subject generation pipeline.
 
-    Returns the first subject that passes all gates.  For variety,
-    callers should use different seeds rather than requesting multiple
-    results from a single seed.
+    Returns the first subject that passes the INTERNAL gates (the
+    attack-sampled PR-011/012 pair gate among them). The public
+    `generate` wraps this with the D013/R015 common-offset statement
+    walk (v1_3_plan item 11, ruling B) — call that, not this.
     """
     base_rng: random.Random = random.Random(brief.seed)
     derived_seeds: list[int] = [
@@ -424,3 +425,119 @@ def _detect_answer_type(
         if deg in boundary_region:
             return "tonal"
     return "real"
+
+
+# ---------------------------------------------------------------------------
+# Piece-clean pair gate (v1_3_plan item 11, ruling B: the D013/R015
+# common-offset statement walk lives IN the generator -- relocated
+# verbatim from driver._generate_piece_clean_pair, same derived-seed
+# stride and span cap, so the pipeline output is byte-identical
+# including the burned-seed sequence. PR-011/012 attack sampling
+# stays as the cheap internal filter; this walk is the authority.
+# ---------------------------------------------------------------------------
+
+MAX_PAIR_ATTEMPTS: int = 30
+_PAIR_SEED_STRIDE: int = 100_003  # prime stride keeps retry seeds disjoint
+
+# Maximum line span in diatonic steps (13 ~ a ninth short of two
+# octaves). A wider subject occupies most of a hand range by itself;
+# no octave anchoring can then keep the two voices both coupled
+# (spacing <= 30) and uncrossed (L004). v1 texture calibration.
+MAX_LINE_SPAN_DIATONIC: int = 13
+
+
+def _pair_statement_faults(
+    pair: GeneratedSubjectPair,
+    key: str,
+) -> list:
+    """Hard faults intrinsic to the pair in its canonical statement
+    alignment in *key* (subject above CS, anchors from the pair own
+    pitch levels). Parallels found here are octave-invariant: no
+    downstream octave anchoring can remove them while the contour
+    (the pair explicit pitch levels) is honoured."""
+    from checker.piece_checker import check_piece
+    from common.domain import Note
+    from subject_generator.harmony import (
+        MAJOR_SCALE_ST,
+        MINOR_SCALE_ST,
+        diatonic_pos_to_midi,
+        parse_key,
+    )
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    notes: list[Note] = []
+    for voice, degrees, durations, pls, anchor_oct in (
+        (0, pair.subject_degrees, pair.subject_durations,
+         pair.subject_pitch_levels, 5),
+        (1, pair.cs1_degrees, pair.cs1_durations, pair.cs1_pitch_levels, 4),
+    ):
+        base_pos: int = anchor_oct * 7 + (degrees[0] - 1)
+        onset: Fraction = Fraction(0)
+        for degree, dur, pl in zip(degrees, durations, pls):
+            pos: int = base_pos + pl - pls[0]
+            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+            notes.append(Note(
+                pitch=midi, onset=onset, duration=dur, voice=voice, degree=degree,
+            ))
+            onset += dur
+    faults = check_piece(notes=notes, metre=pair.metre)
+    return [
+        f for f in faults
+        if f.kind in ("parallel_perfect", "unprepared_dissonance")
+    ]
+
+
+def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
+    """One representative key per mode the journey visits -- interval
+    classes are transposition-invariant, so only the mode matters."""
+    keys: list[str] = []
+    modes_seen: set[str] = set()
+    for key in [brief.home_key] + brief.subject_key_path:
+        mode: str = "minor" if key.endswith("m") else "major"
+        if mode not in modes_seen:
+            modes_seen.add(mode)
+            keys.append(key)
+    return keys
+
+
+def generate(
+    brief: ResolvedBrief,
+) -> GeneratedSubjectPair:
+    """Generate a PIECE-CLEAN subject pair: raw generation along a
+    deterministic derived-seed sequence until one passes the full
+    D013/R015 statement walk in every journey mode plus the line-span
+    cap (D010: the generator prevents; the piece checker still
+    detects). Same brief + seed -> same pair, always."""
+    import dataclasses as _dc
+
+    for attempt in range(MAX_PAIR_ATTEMPTS):
+        seed: int = brief.seed + attempt * _PAIR_SEED_STRIDE
+        attempt_brief: ResolvedBrief = _dc.replace(brief, seed=seed)
+        _logger.info(
+            "generating subject pair (seed %d, attempt %d)...", seed, attempt + 1,
+        )
+        pair: GeneratedSubjectPair = _generate_raw(brief=attempt_brief)
+        subject_span: int = (
+            max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
+        )
+        cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
+        if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
+            _logger.info(
+                "pair from seed %d rejected: line span %d diatonic steps "
+                "exceeds %d (texture cannot stay coupled)",
+                seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
+            )
+            continue
+        faults: list = []
+        for key in _pair_gate_keys(brief=brief):
+            faults.extend(_pair_statement_faults(pair=pair, key=key))
+        if not faults:
+            return pair
+        _logger.info(
+            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
+            seed, len(faults), [f.kind for f in faults],
+        )
+    assert False, (
+        f"No piece-clean pair within {MAX_PAIR_ATTEMPTS} attempts from seed "
+        f"{brief.seed}."
+    )

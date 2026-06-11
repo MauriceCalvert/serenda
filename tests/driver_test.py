@@ -9,10 +9,13 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, SubjectZones
 from driver import (
-    _pair_gate_keys,
-    _pair_statement_faults,
     harpsichord_scoring,
     resolve_tension_curve,
+)
+# The pair gate lives in the generator since v1.3 item 11 (ruling B).
+from subject_generator.generate import (
+    _pair_gate_keys,
+    _pair_statement_faults,
 )
 
 
