@@ -1,8 +1,13 @@
 # v1.5 plan — subjects that sing (DRAFT skeleton)
 
-Status: DRAFT 2026-06-12 — awaiting operator ratification in chat.
-Drafted at the v1.4 close per the operator's instruction; the fifth
-listening (output/v1_4) may reorder or amend before ratification.
+Status: PARTIALLY RATIFIED 2026-06-12 (after the fifth listening:
+v1_4 preferred on all five seeds). Rulings: OD-A = write the Phase S
+design first (delivered: docs/Tier3_Design/subject_gestures.md —
+route/scope ruling pending); OD-B = lower the cadence budget; OD-C =
+tessitura_low 41 (F2, operator-proposed, endorsed — every offending
+bass note in the v1_4 batch sits at or below it); OD-D = replace the
+wall-clock CP-SAT limit with the deterministic budget (#0020). OD-E
+(seam-contract scope) pending the explanation in chat.
 
 Trigger: the OD-2 audition verdict (2026-06-12). Four candidate
 weight vectors produced subjects the operator judged "all equally
@@ -86,15 +91,30 @@ episodes; the subjects never got it.
    harmonic_direction_bonus, oscillation_penalty field) folded into
    whatever Phase S does to the generator.
 
-## Operator decisions — PENDING
+## Operator decisions
 
-- **OD-A — gesture scope/route** (after the Phase S design doc).
-- **OD-B — cadence airtime mechanism** (budget vs prep length vs
-  demotion; may wait for the fifth listening).
-- **OD-C — tessitura_low value** (proposed 36 = C2).
-- **OD-D — #0020 deterministic budget** (flips borderline seeds
-  once; the v1.5 batch is the natural vehicle).
-- **OD-E — seam-contract scope** (all seams vs cadence seams).
+- **OD-A — gesture scope/route. PARTIAL: design doc ruled and
+  delivered** (docs/Tier3_Design/subject_gestures.md; recommends
+  route c staged S1->S2->S3 with #0021 as prerequisite). Route and
+  scope ruling pending.
+- **OD-B — cadence airtime. RULED: lower the budget.**
+  Implementation: interior budget max(1, total_bars // 14) — 2 for
+  the current 30-33 bar range — with the lowest-tension arrivals
+  demoted first (the existing v1.3 demotion machinery).
+- **OD-C — tessitura_low. RULED: 41 (F2).** Operator-proposed,
+  endorsed: the v1_4 batch's voice-1 minima are 30/35/36/38/40 —
+  every note the operator dislikes sits at or below F2 — and the
+  41..65 planning band still gives the left hand two octaves. Soft
+  planning floor only; the hard range is untouched, and paths that
+  do not consult tessitura (cadence stamps, pedals) keep their
+  current registers. One YAML number, lab-tunable if closes lose
+  gravitas.
+- **OD-D — #0020. RULED: deterministic budget** (CP-SAT
+  max_deterministic_time replaces max_time_in_seconds; borderline
+  seeds flip once, calibrated so current outputs survive where
+  possible; the v1.5 batch is the vehicle).
+- **OD-E — seam-contract scope. PENDING** (explanation delivered in
+  chat; awaiting all-seams vs cadence-seams-only).
 
 ## Acceptance (sketch)
 
