@@ -36,10 +36,10 @@
 - **L004** Voice crossing allowed only if intentional (e.g. invertible counterpoint)
 - **L005** Duration arithmetic forbidden, use music_math
 - **L006** Durations must be in VALID_DURATIONS
-- **L007** Natural minor for melody, raised 6/7 cadential only
+- **L007** Natural minor for melody under tonic and pre-dominant function. Raised 6/7 exactly where the HarmonicGrid declares a functioning dominant (amended 2026-06-11, v1_2_plan OD-1/B2; previously "cadential only"). Melodic convention inside dominant spans: chord-required raises always; the 6th raised only when ascending into the raised 7th; natural 6/7 in descent — never an augmented second.
 - **L008** Tonal targets = harmonic functions, not scale selection
 - **L009** Tonal targets = functions not modulations, use home_key
-- **L010** Leading tone in cadential context only (pre-cadential approach phrases in minor keys)
+- **L010** Chromatic inflection is legal exactly where the HarmonicGrid declares a function whose chord requires it: cadence dominants, dominant preparation, secondary dominants (the leading tone of a tonicised degree, both modes), and fifth-resolving dominants (amended 2026-06-11, v1_2_plan OD-1/B2; previously "cadential context only"). A chromatic tone without a grid warrant is a hard fault (unwarranted_chromatic, piece_checker). A sequence-interior minor v that resolves nowhere is not a functioning dominant and stays natural.
 - **L011** While loops need guards and max_iterations
 - **L012** Quantization forbidden, fix upstream
 - **L013** MIDI gate time 95%

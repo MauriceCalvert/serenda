@@ -289,3 +289,81 @@ def check_accepts_notes_tiling_sections_exactly() -> None:
         ],
     )
     assert "section_boundary" not in _kinds(faults), f"Tiled notes rejected: {faults}"
+
+
+# ---------------------------------------------------------------------------
+# unwarranted_chromatic (amended L007/L010, OD-1/B2, v1.2)
+# ---------------------------------------------------------------------------
+
+
+def _slot(start, end, key, function, numeral, chord, raised):
+    from common.domain import HarmonicSlot
+    return HarmonicSlot(
+        start=start, end=end, local_key=key, function=function,
+        numeral=numeral, chord_pcs=frozenset(chord),
+        raised_natural_pcs=frozenset(raised), is_dominant_prep=False,
+    )
+
+
+def _am_grid():
+    """Bar 1 = i (T, no raises), bar 2 = functioning V (raised G)."""
+    from common.domain import HarmonicGrid
+    return HarmonicGrid(slots=(
+        _slot(Fraction(0), Fraction(1), "Am", "T", "i",
+              {9, 0, 4}, set()),
+        _slot(Fraction(1), Fraction(2), "Am", "D", "V",
+              {4, 8, 11}, {7}),
+    ))
+
+
+def check_chromatic_clean_under_dominant_slot() -> None:
+    """G# over the functioning V and the melodic F# ascending are
+    licensed; the natural-minor bar stays clean."""
+    notes: list[Note] = [
+        _n(69, Fraction(0), H, 0),            # A4 over i
+        _n(67, H, H, 0),                      # G natural over i
+        _n(66, Fraction(1), Q, 0),            # F#4: melodic 6 under V
+        _n(68, Fraction(1) + Q, Q, 0),        # G#4: leading tone under V
+        _n(69, Fraction(3, 2), H, 0),         # A4
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "unwarranted_chromatic" not in _kinds(faults), [
+        f.detail for f in faults if f.kind == "unwarranted_chromatic"
+    ]
+
+
+def check_chromatic_rejected_without_dominant_warrant() -> None:
+    """The same G# in the TONIC slot must be rejected (mutation)."""
+    notes: list[Note] = [
+        _n(68, Fraction(0), H, 0),            # G#4 over i: no warrant
+        _n(69, H, H, 0),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "unwarranted_chromatic" in _kinds(faults)
+
+
+def check_chromatic_rejected_for_nondiatonic_pitch() -> None:
+    """A pitch that is not even a raised diatonic (Bb in Am) is
+    rejected in any slot (mutation)."""
+    notes: list[Note] = [
+        _n(70, Fraction(1), H, 0),            # Bb4 over V: pc 10
+        _n(69, Fraction(3, 2), H, 0),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "unwarranted_chromatic" in _kinds(faults)
+
+
+def check_chromatic_check_skipped_without_grid() -> None:
+    """Pre-grid callers (entry gate, old fixtures) see no new faults."""
+    notes: list[Note] = [
+        _n(68, Fraction(0), H, 0),
+        _n(69, H, H, 0),
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "unwarranted_chromatic" not in _kinds(faults)

@@ -44,7 +44,6 @@ from exordium.exordium_writer import (
 from planner import formal_planner
 from scorer.evaluation_scorer import PieceScores, score_piece
 from subject_generator.generate import generate
-from subject_generator.harmony import parse_key
 from subject_generator.metre import bar_length
 from subject_generator.subject_writer import (
     VOICE_VELOCITIES,
@@ -417,7 +416,6 @@ def compose(
     tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo_bpm)
 
     bl: Fraction = bar_length(metre=brief.metre)
-    _root_pc, mode = parse_key(key=brief.home_key)
 
     # --- Render. Exposition entries (the first voice_count, by bar) are
     # rendered by the exordium recipe; later entries by the entry renderer.
@@ -460,7 +458,6 @@ def compose(
             pair=pair,
             scoring=scoring,
             bar_length=bl,
-            mode=mode,
             metre=brief.metre,
             harmonic_grid=plan.harmonic_grid,
         )
@@ -496,6 +493,7 @@ def compose(
         metre=brief.metre,
         sections=_plan_sections(plan=plan),
         voice_ranges=voice_ranges,
+        harmonic_grid=plan.harmonic_grid,
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, bl=bl, metre=brief.metre,

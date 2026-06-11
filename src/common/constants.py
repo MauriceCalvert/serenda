@@ -32,6 +32,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "range",                  # voice outside instrument range
     "spacing",                # adjacent voices wider than the ceiling
     "section_boundary",       # R016
+    "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
 })
 
 # Rounding grid for .note CSV offsets (4 decimal places).

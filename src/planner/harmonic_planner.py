@@ -189,6 +189,12 @@ def spell_line(
     for i in range(len(out) - 1):
         if out[i] != midis[i]:
             continue  # already raised
+        if out[i + 1] == midis[i + 1]:
+            # The next note was NOT raised by pass 1 — without that
+            # there is no augmented second to remove. (In major keys
+            # the raised-7th pc equals the tonic pc, so an innocent
+            # 6 -> 1 minor third would otherwise be mangled.)
+            continue
         if out[i + 1] - out[i] != 3:
             continue  # not an augmented second
         scale: tuple[int, ...] = natural_scale_pcs(key=slots[i].local_key)

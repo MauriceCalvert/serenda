@@ -217,6 +217,24 @@ def check_spell_line_raises_the_sixth_ascending_into_the_seventh() -> None:
     assert spelled == [66, 68, 69]
 
 
+def check_spell_line_leaves_major_sixth_to_tonic_alone() -> None:
+    """In a major-key slot the raised-7th pc equals the tonic pc; an
+    ascending 6 -> 1 minor third (A -> C in C) must NOT trigger the
+    augmented-second repair (the M4 smoke-run false positive)."""
+    slot: HarmonicSlot = HarmonicSlot(
+        start=Fraction(0), end=Fraction(4), local_key="C",
+        function="T", numeral="I",
+        chord_pcs=frozenset({0, 4, 7}),
+        raised_natural_pcs=frozenset(),
+        is_dominant_prep=False,
+    )
+    grid: HarmonicGrid = HarmonicGrid(slots=(slot,))
+    spelled: list[int] = spell_line(
+        midis=[69, 72], onsets=[Fraction(0), Fraction(1, 4)], grid=grid,
+    )
+    assert spelled == [69, 72]
+
+
 def check_chord_degrees_convert_between_key_frames() -> None:
     slot: HarmonicSlot = _minor_v_slot()
     assert chord_degrees_in_frame(slot=slot, frame_key="Am") == frozenset(

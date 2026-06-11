@@ -2,9 +2,10 @@
 
 **Responsibility:** Check a complete rendered piece — the flat
 `list[Note]` across all voices that the driver assembles before
-writing `.note`/`.mid` — for the four hard-fault classes of
-acceptance criterion 2 (v1_plan ruling 6). Report every fault;
-never raise on a musical fault (D015); never modify anything (D008).
+writing `.note`/`.mid` — for the hard-fault classes of acceptance
+criterion 2 (v1_plan ruling 6), plus the chromatic warrant of the
+amended L007/L010 (v1.2). Report every fault; never raise on a
+musical fault (D015); never modify anything (D008).
 
 **File:** `src/checker/piece_checker.py`
 **Tests:** `tests/piece_checker_test.py` — mutation fixtures; every
@@ -33,7 +34,8 @@ class PieceFault:
 ```
 
 `PIECE_FAULT_KINDS` (common/constants.py): `parallel_perfect`,
-`unprepared_dissonance`, `range`, `spacing`, `section_boundary`.
+`unprepared_dissonance`, `range`, `spacing`, `section_boundary`,
+`unwarranted_chromatic`.
 
 ## Function: `check_piece`
 
@@ -44,8 +46,21 @@ def check_piece(
     sections: list[PieceSection] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
+    harmonic_grid: HarmonicGrid | None = None,
 ) -> list[PieceFault]:
 ```
+
+### `unwarranted_chromatic` (amended L007/L010, OD-1/B2)
+
+Runs only when `harmonic_grid` is given (the driver passes the
+plan's grid; the entry planner's realisation gate renders pre-grid
+and passes None). For every note: the pitch class must be diatonic
+to the slot's `local_key` natural scale, or licensed as a raised
+diatonic — `(pc - 1)` listed in the slot's `raised_natural_pcs`
+(chord-required leading tones, including tonicised degrees of
+secondary dominants), or the melodic-minor 6th in a slot that raises
+the 7th. Everything else is one fault per note, voices = the
+sounding voice.
 
 Faults come back sorted by (onset, kind, voices) and are logged at
 INFO (L016). The caller decides what zero-hard-faults means for its

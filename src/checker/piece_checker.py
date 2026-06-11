@@ -27,7 +27,8 @@ from common.constants import (
     PIECE_STEP_MAX_SEMITONES,
     PIECE_VALID_METRE_DENOMINATORS,
 )
-from common.domain import Note
+from common.domain import HarmonicGrid, Note
+from planner.harmonic_planner import natural_scale_pcs, slot_at
 from subject_generator.metre import is_strong_beat_onset
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -60,6 +61,7 @@ def check_piece(
     sections: list[PieceSection] | None = None,
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
+    harmonic_grid: HarmonicGrid | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -68,6 +70,10 @@ def check_piece(
     (the driver always passes them; None is for partial fixtures).
     voice_ranges: per-voice (low, high) concert MIDI; voices without an
     entry use PIECE_DEFAULT_RANGE.
+    harmonic_grid: chromatic warrant (amended L007/L010, OD-1/B2).
+    When given, every sounded pitch outside its slot's natural scale
+    must be licensed by the slot; when None the check is skipped
+    (pre-grid fixtures and the entry planner's pre-grid gate).
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -101,6 +107,11 @@ def check_piece(
             notes=notes,
             sections=sections,
         ))
+    if harmonic_grid is not None:
+        faults.extend(_check_chromatic_warrant(
+            notes=notes,
+            harmonic_grid=harmonic_grid,
+        ))
 
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
     for f in faults:
@@ -114,6 +125,50 @@ def check_piece(
 # ---------------------------------------------------------------------------
 # Voice timeline helpers
 # ---------------------------------------------------------------------------
+
+
+def _check_chromatic_warrant(
+    notes: list[Note],
+    harmonic_grid: HarmonicGrid,
+) -> list[PieceFault]:
+    """Amended L007/L010 (OD-1/B2): a sounded pitch outside its slot's
+    natural scale is licensed only as a raised diatonic the slot
+    requires (raised_natural_pcs — leading tones under functioning
+    dominants, including tonicised degrees) or as the melodic-minor
+    6th in a slot that raises the 7th. Anything else is unwarranted
+    chromaticism."""
+    faults: list[PieceFault] = []
+    for n in sorted(notes, key=lambda n: (n.onset, n.voice)):
+        slot = slot_at(grid=harmonic_grid, onset=n.onset)
+        scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
+        pc: int = n.pitch % 12
+        if pc in scale:
+            continue
+        natural: int = (pc - 1) % 12
+        licensed: bool = (
+            natural in slot.raised_natural_pcs
+            or (natural == scale[5] and scale[6] in slot.raised_natural_pcs)
+        )
+        if licensed:
+            continue
+        if natural in scale:
+            detail: str = (
+                f"raised pitch {n.pitch} (pc {pc}) lacks dominant-function "
+                f"warrant in slot {slot.numeral} {slot.function} "
+                f"of {slot.local_key}"
+            )
+        else:
+            detail = (
+                f"pitch {n.pitch} (pc {pc}) is neither diatonic to "
+                f"{slot.local_key} nor a raised diatonic"
+            )
+        faults.append(PieceFault(
+            kind="unwarranted_chromatic",
+            onset=n.onset,
+            voices=(n.voice,),
+            detail=detail,
+        ))
+    return faults
 
 
 def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:

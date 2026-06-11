@@ -441,20 +441,20 @@ def _degrees_to_notes(
     results: list[RepetitionResult],
     spec: EpisodeSpec,
     key: str,
-    mode: str,
     episode_end: Fraction,
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
 ) -> list[Note]:
     """Convert all repetition results to Note objects with MIDI pitches.
 
-    Pitch realisation: natural-scale MIDI from (pl, anchor), then the
-    grid's chromatic spelling per voice line (spell_line — the OD-1/B2
-    raise component of L025). R016 truncation: notes extending beyond
-    episode_end are truncated; notes starting at or after it dropped.
+    Pitch realisation: natural-scale MIDI from (pl, anchor) in the
+    key's OWN mode (#0013), then the grid's chromatic spelling per
+    voice line (spell_line — the OD-1/B2 raise component of L025).
+    R016 truncation: notes extending beyond episode_end are
+    truncated; notes starting at or after it dropped.
     """
-    root_pc, _mode = parse_key(key=key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    root_pc, key_mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if key_mode == "major" else MINOR_SCALE_ST
 
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
@@ -509,7 +509,6 @@ def render_episode(
     pair: GeneratedSubjectPair,
     scoring: Scoring,
     bar_length: Fraction,
-    mode: str,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
 ) -> list[Note]:
@@ -518,11 +517,16 @@ def render_episode(
     Returns notes for both voices with absolute onsets, MIDI pitches,
     and voice indices.  Notes are sorted by onset then voice.
 
+    Mode is derived from spec.from_key (#0013): a journey area whose
+    mode differs from the home key (vi in major, III in minor) must
+    render in ITS OWN scale, not the brief's.
+
     Asserts: R016 — no note extends beyond the episode's end boundary.
     """
     episode_onset: Fraction = (spec.start_bar - 1) * bar_length
     episode_end: Fraction = episode_onset + spec.bars * bar_length
     key: str = spec.from_key
+    mode: str = parse_key(key=key)[1]
     beat: Fraction = Fraction(1, metre[1])
 
     transforms: list[TransformSpec] = load_transforms()
@@ -916,7 +920,7 @@ def render_episode(
 
     # 14-16. Convert to MIDI Notes (grid spelling), apply R016, sort
     notes: list[Note] = _degrees_to_notes(
-        results=results, spec=spec, key=key, mode=mode,
+        results=results, spec=spec, key=key,
         episode_end=episode_end, leader_voices=leader_voices,
         harmonic_grid=harmonic_grid,
     )
