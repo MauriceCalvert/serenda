@@ -430,6 +430,47 @@ def _pedal_follower(
     return result, grid, degree, octave
 
 
+def _break_unison_knots(
+    f_knots: list[EpisodeKnot],
+    f_grid: TransformedGrid,
+    leader_pls: tuple[int, ...],
+    pl_low: int,
+    rep_onset: Fraction,
+    bar_length: Fraction,
+) -> list[EpisodeKnot]:
+    """#0008 class 4: a follower whose KNOTS sit at the leader's pitch
+    levels (in its own frame) is pinned into octave doubling — no cost
+    can escape a pinned position. When more than half the knots are at
+    unison with the resampled leader, the whole follower frame shifts
+    a third down (every knot -2), preserving the contour and turning
+    the doubling into parallel-third/sixth texture. Deterministic and
+    traced."""
+    onset_to_idx: dict[Fraction, int] = {
+        onset: i for i, (onset, _d) in enumerate(f_grid.positions)
+    }
+    unison: int = 0
+    for k in f_knots:
+        idx: int | None = onset_to_idx.get(k.onset)
+        if idx is not None and leader_pls[idx] == k.pitch_level:
+            unison += 1
+    if unison * 2 <= len(f_knots):
+        return f_knots
+    shifted: list[EpisodeKnot] = [
+        EpisodeKnot(
+            onset=k.onset,
+            degree=((k.degree - 1 - 2) % 7) + 1,
+            pitch_level=max(k.pitch_level - 2, pl_low),
+        )
+        for k in f_knots
+    ]
+    get_tracer().trace_decision(
+        f"L2e Episode bar {int(rep_onset / bar_length) + 1}: follower "
+        f"knots at unison with leader ({unison}/{len(f_knots)}); frame "
+        f"shifted a third down (#0008 class 4)"
+    )
+    return shifted
+
+
 def _grid_chord_context(
     grid: TransformedGrid,
     harmonic_grid: HarmonicGrid,
@@ -829,6 +870,14 @@ def render_episode(
                 source_grid=list(l_grid.positions),
                 target_grid=list(f_grid.positions),
             )
+            f_knots = _break_unison_knots(
+                f_knots=f_knots,
+                f_grid=f_grid,
+                leader_pls=resampled_pls,
+                pl_low=pl_low_lower,
+                rep_onset=rep_onset,
+                bar_length=bar_length,
+            )
             existing: ExistingVoiceGrid = ExistingVoiceGrid(
                 degrees=resampled_degs,
                 pitch_levels=resampled_pls,
@@ -855,10 +904,11 @@ def render_episode(
                 follower_grid = f_grid
                 break
 
-        # If follower failed against leader, solve independently.
-        # The skeleton's counterpoint is pre-validated by the subject
-        # generator; the solver shouldn't block what the composition
-        # already guarantees.
+        # If follower failed against leader, fall back to the SOFT
+        # leader-aware solve (#0008 class 4): hard pairwise blocks off
+        # so the solve cannot fail, but motion/perfect/dissonance
+        # costs still steer away from octave-locking — the old
+        # leaderless fallback copied the leader's contour as organum.
         if follower_result is None and leader_result is not None:
             assert leader_grid is not None
             f_grid = apply_transform(
@@ -873,14 +923,26 @@ def render_episode(
                 pitch_levels=lower_pls_t, knots=f_knots,
                 pl_low=pl_low_lower, pl_high=pl_high_lower,
             )
+            soft_resampled_d, soft_resampled_p = _resample_to_grid(
+                result=leader_result,
+                source_grid=list(leader_grid.positions),
+                target_grid=list(f_grid.positions),
+            )
             follower_result = solve_episode_voice(
                 rhythm_grid=list(f_grid.positions),
-                knots=f_knots, existing_voice=None,
+                knots=f_knots,
+                existing_voice=ExistingVoiceGrid(
+                    degrees=soft_resampled_d,
+                    pitch_levels=soft_resampled_p,
+                    opening_degree=upper_opening,
+                    is_above=(leader_voice == 0),
+                ),
                 pl_low=pl_low_lower, pl_high=pl_high_lower,
                 opening_degree=lower_opening,
                 metre=metre, mode=mode,
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
+                hard_constraints=False,
             )
             if follower_result is not None:
                 follower_grid = f_grid
@@ -922,7 +984,8 @@ def render_episode(
                     follower_grid = p_grid
                     pedal_opening = (p_degree, p_octave)
                 else:
-                    # Solve follower independently against this leader
+                    # Soft leader-aware fallback (#0008 class 4), as
+                    # in the main follower path above.
                     f_grid = apply_transform(
                         base_durations=lower_dur, transform=original_transform,
                         onset_offset=rep_onset,
@@ -935,14 +998,26 @@ def render_episode(
                         pitch_levels=lower_pls_t, knots=f_knots,
                         pl_low=pl_low_lower, pl_high=pl_high_lower,
                     )
+                    soft_d, soft_p = _resample_to_grid(
+                        result=leader_result,
+                        source_grid=list(l_grid.positions),
+                        target_grid=list(f_grid.positions),
+                    )
                     follower_result = solve_episode_voice(
                         rhythm_grid=list(f_grid.positions),
-                        knots=f_knots, existing_voice=None,
+                        knots=f_knots,
+                        existing_voice=ExistingVoiceGrid(
+                            degrees=soft_d,
+                            pitch_levels=soft_p,
+                            opening_degree=upper_opening,
+                            is_above=(leader_voice == 0),
+                        ),
                         pl_low=pl_low_lower, pl_high=pl_high_lower,
                         opening_degree=lower_opening,
                         metre=metre, mode=mode,
                         phrase_position_start=phrase_start,
                         phrase_position_end=phrase_end,
+                        hard_constraints=False,
                     )
                     if follower_result is not None:
                         follower_grid = f_grid

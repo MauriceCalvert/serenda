@@ -224,7 +224,10 @@ def check_cadence_type_table() -> None:
     assert cadence_planner.cadence_type_for(tension=0.7, structural_weight="major") == "PAC"
     assert cadence_planner.cadence_type_for(tension=0.45, structural_weight="major") == "IAC"
     assert cadence_planner.cadence_type_for(tension=0.2, structural_weight="major") == "HC"
-    assert cadence_planner.cadence_type_for(tension=0.9, structural_weight="minor") == "HC"
+    # v1.3 item 9 (operator: resolve): the minor DC row — a
+    # peak-tension minor arrival also refuses to close.
+    assert cadence_planner.cadence_type_for(tension=0.9, structural_weight="minor") == "DC"
+    assert cadence_planner.cadence_type_for(tension=0.5, structural_weight="minor") == "HC"
 
 
 def check_cadence_template_selection() -> None:
@@ -333,7 +336,11 @@ def check_plan_returns_validated_formal_plan() -> None:
     assert plan.coverage_validated is True
     assert plan.genre == "invention"
     assert plan.voice_count == 2
-    assert plan.total_bars == 34
+    # Seed-aware form (v1.3 item 1): bars drawn from the genre range,
+    # deterministic per seed.
+    lo, hi = formal_planner.GENRE_BARS_RANGE["invention"]
+    assert lo <= plan.total_bars <= hi
+    assert _plan().total_bars == plan.total_bars  # same seed, same form
     assert len(plan.entries) >= 2
     assert len(plan.cadences) >= 1
     assert len(plan.episodes) >= 1
@@ -414,12 +421,12 @@ def check_tracer_plan_and_write(tmp_path: Path) -> None:
     plan = _plan()
     t.trace_plan(plan=plan, affect="Freude", tempo=96)
     out = t.get_output()
-    assert "L1 Plan: 34 bars" in out
+    assert f"L1 Plan: {plan.total_bars} bars" in out
     assert "L2 Entry" in out
     assert "L2 Episode" in out
     assert "L2 Cadence" in out
     t.trace_faults(faults=[])
-    assert "Faults: 0" in t.get_output()
+    assert "Faults: 0 error(s), 0 warning(s)" in t.get_output()
     t.trace_faults(faults=[
         Fault(bar=3, beat=1.0, category="parallel_perfect", message="G/D to A/E"),
     ])

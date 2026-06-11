@@ -20,8 +20,20 @@ driver — v1_plan ruling 4).
 Calls sub-planners in this fixed order:
 
 1. Validate scoring size against `brief.voice_count` and `total_bars`
-   against the genre minimum.
-2. `key_journey = key_planner.allocate_key_bars(brief.subject_key_path, total_bars)`
+   against the genre minimum. When `total_bars` is None (the normal
+   path), the SEED FORM draws it from `GENRE_BARS_RANGE` (v1.3 item
+   1, OD-1 tier 1; invention 30-40) and arms the arrival jitter; an
+   explicit total_bars (brief/CLI) pins the geometry. A005: RNG in
+   the planner, determinism in the executor — same seed, same form.
+   Tier-2 knobs (entry voice order, exordium variant) are wired
+   behind `SEED_FORM_VARIES_*` constants, frozen False. Traced as
+   `L1 SeedForm: ...`; the journey ROUTE itself is a seed choice in
+   the brief resolver (full genre pool or a one-shorter
+   order-preserving subset).
+2. `key_journey = key_planner.allocate_key_bars(brief.subject_key_path, total_bars, jitter_rng)` —
+   with jitter armed, every arrival after the first shifts by a draw
+   in [-2, +2], re-clamped to strictly ascending with at least
+   MIN_KEY_AREA_BARS (3) per area.
 3. `arc = arc_planner.plan_arc(total_bars, tension_curve, scoring)`
 4. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, brief.metre, scoring, templates_path, brief.inversion_distances[0])`
 5. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring)`

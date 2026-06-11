@@ -7,6 +7,7 @@ docs/Tier4_Specs/key_planner.md.
 """
 
 import logging
+import random
 
 from subject_generator.harmony import KEY_PC, parse_key
 
@@ -20,9 +21,14 @@ _PC_TO_NAME: dict[int, str] = {
 MIN_JOURNEY_BARS: int = 8
 
 
+MIN_KEY_AREA_BARS: int = 3
+ARRIVAL_JITTER_MAX: int = 2
+
+
 def allocate_key_bars(
     keys: list[str],
     total_bars: int,
+    jitter_rng: "random.Random | None" = None,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 
@@ -30,6 +36,12 @@ def allocate_key_bars(
     octave-answer exposition repeats the tonic). Proportions per the
     spec: first area ~35% of the piece, the tonic return begins at
     ~80%, middle areas divide the remainder equally.
+
+    jitter_rng (v1.3 item 1, OD-1 tier 1): when given, every arrival
+    after the first shifts by a draw in [-2, +2], then the journey is
+    re-clamped to stay strictly ascending with at least
+    MIN_KEY_AREA_BARS per area — the proportions become a centre, not
+    a stamp.
     """
     assert total_bars >= MIN_JOURNEY_BARS, (
         f"total_bars {total_bars} < minimum {MIN_JOURNEY_BARS}"
@@ -46,22 +58,38 @@ def allocate_key_bars(
         return [(1, merged[0])]
     if n == 2:
         second: int = round(total_bars * 0.35) + 1
-        return [(1, merged[0]), (second, merged[1])]
+        journey: list[tuple[int, str]] = [(1, merged[0]), (second, merged[1])]
+    else:
+        first_end: int = round(total_bars * 0.35)      # last bar of area 0
+        return_bar: int = round(total_bars * 0.80)     # first bar of final area
+        n_middle: int = n - 2
+        middle_span: int = return_bar - 1 - first_end
+        assert middle_span >= n_middle, (
+            f"Cannot fit {n_middle} middle key areas into {middle_span} bars "
+            f"(total_bars={total_bars}, journey={merged})"
+        )
+        journey = [(1, merged[0])]
+        for i in range(n_middle):
+            bar: int = first_end + 1 + (i * middle_span) // n_middle
+            journey.append((bar, merged[i + 1]))
+        journey.append((return_bar, merged[-1]))
 
-    first_end: int = round(total_bars * 0.35)          # last bar of area 0
-    return_bar: int = round(total_bars * 0.80)         # first bar of final area
-    n_middle: int = n - 2
-    middle_span: int = return_bar - 1 - first_end
-    assert middle_span >= n_middle, (
-        f"Cannot fit {n_middle} middle key areas into {middle_span} bars "
-        f"(total_bars={total_bars}, journey={merged})"
-    )
-
-    journey: list[tuple[int, str]] = [(1, merged[0])]
-    for i in range(n_middle):
-        bar: int = first_end + 1 + (i * middle_span) // n_middle
-        journey.append((bar, merged[i + 1]))
-    journey.append((return_bar, merged[-1]))
+    if jitter_rng is not None:
+        jittered: list[tuple[int, str]] = [journey[0]]
+        for b, k in journey[1:]:
+            jittered.append((
+                b + jitter_rng.randint(-ARRIVAL_JITTER_MAX, ARRIVAL_JITTER_MAX),
+                k,
+            ))
+        # Re-clamp: strictly ascending, MIN_KEY_AREA_BARS per area,
+        # the last area keeps at least MIN_KEY_AREA_BARS before the end.
+        clamped: list[tuple[int, str]] = [jittered[0]]
+        for idx, (b, k) in enumerate(jittered[1:], start=1):
+            remaining: int = len(jittered) - 1 - idx
+            lo: int = clamped[-1][0] + MIN_KEY_AREA_BARS
+            hi: int = total_bars - MIN_KEY_AREA_BARS * (remaining + 1) + 1
+            clamped.append((max(lo, min(b, hi)), k))
+        journey = clamped
 
     for (b1, _), (b2, _) in zip(journey, journey[1:]):
         assert b1 < b2, f"Key journey bars not ascending: {journey}"

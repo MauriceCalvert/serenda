@@ -1,5 +1,6 @@
 """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
 
+import itertools
 import logging
 import random
 from fractions import Fraction
@@ -10,7 +11,12 @@ import yaml
 from planner import key_journey_resolver
 from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
 from exordium.exordium_recipe import load_recipe
-from common.constants import _ROOT
+from common.constants import (
+    _ROOT,
+    SEED_FORM_JOURNEY_SALT,
+    SEED_FORM_TIER2_SALT,
+    SEED_FORM_VARIES_EXORDIUM,
+)
 
 DEFAULT_SEED: int = 42
 
@@ -232,6 +238,14 @@ def resolve(
     )
 
     exordium_name: str = str(merged.get("exordium", "standard_exposition"))
+    if SEED_FORM_VARIES_EXORDIUM and "exordium" not in brief:
+        # Tier-2 seed knob (OD-1: wired but frozen at default False).
+        available: list[str] = sorted(
+            p.stem for p in EXORDIA_DIR.glob("*.yaml")
+        )
+        exordium_name = random.Random(
+            seed + SEED_FORM_TIER2_SALT,
+        ).choice(available)
     load_recipe(name=exordium_name, exordia_dir=EXORDIA_DIR)
 
     if "key_journey" in brief:
@@ -243,6 +257,19 @@ def resolve(
             journey=dev_journey,
             scope=merged["scope"],
         )
+        # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed
+        # choice from the genre pool — the full pool or any
+        # order-preserving subset one key shorter. Two seeds stop
+        # travelling the same road.
+        if len(dev_journey) >= 3:
+            variants: list[list[str]] = [list(dev_journey)]
+            for combo in itertools.combinations(
+                range(len(dev_journey)), len(dev_journey) - 1,
+            ):
+                variants.append([dev_journey[i] for i in combo])
+            dev_journey = random.Random(
+                seed + SEED_FORM_JOURNEY_SALT,
+            ).choice(variants)
 
         # Mode-aware tonic labels (#0012): ROMAN_OFFSETS distinguishes
         # "I" (major tonic) from "i" (minor tonic); hardcoded uppercase

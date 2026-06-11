@@ -88,6 +88,26 @@ HARMONIC_FUNCTIONS: frozenset[str] = frozenset({"T", "PD", "D"})
 DOMINANT_PREP_BARS_FINAL: int = 2
 DOMINANT_PREP_BARS_INTERMEDIATE: int = 1
 
+# ---------------------------------------------------------------------------
+# Seed-aware form (v1_3_plan items 1-2, OD-1 tier 1 / OD-2)
+# ---------------------------------------------------------------------------
+
+# Interior cadence budget divisor: max(1, total_bars // this).
+CADENCE_BUDGET_BARS_PER: int = 10
+
+# Tier-2 seed knobs (OD-1: wired but FROZEN at defaults; flip to True
+# to audition in the lab — each draw appears in the L1 SeedForm trace
+# line when live).
+SEED_FORM_VARIES_VOICE_ORDER: bool = False
+SEED_FORM_VARIES_EXORDIUM: bool = False
+
+# Salts keeping the planner's independent draws decorrelated from the
+# brief resolver's (which uses seed and seed+1) and from each other.
+SEED_FORM_BARS_SALT: int = 101
+SEED_FORM_JITTER_SALT: int = 211
+SEED_FORM_TIER2_SALT: int = 307
+SEED_FORM_JOURNEY_SALT: int = 2
+
 # Default concert-pitch range used when no per-voice ranges are given
 # (harpsichord sounding range, data/instruments/harpsichord.yaml).
 PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)

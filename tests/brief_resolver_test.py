@@ -190,19 +190,27 @@ def check_resolve_bad_harmonic_rhythm(dirs):
 
 
 def check_resolve_scope_truncates_journey(dirs):
-    """Journey = exposition labels + scope-truncated development + final I.
+    """Journey = exposition labels + seed-selected development route +
+    final I.
 
     Invention has answer_interval 8 -> exposition ["I", "I"]; scope
-    short truncates the development journey to 3 stops; plus the final
-    I: 2 + 3 + 1 = 6 concrete keys."""
+    short truncates the development pool to 3 stops, and the v1.3
+    seed route picks the pool or a one-shorter subset: 2 + (2 or 3)
+    + 1 concrete keys. Deterministic per seed."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
         brief={"genre": "invention", "scope": "short", "home_key": "C"},
     )
-    assert len(result.subject_key_path) == 6
+    assert len(result.subject_key_path) in (5, 6)
     assert result.subject_key_path[0] == "C"
     assert result.subject_key_path[-1] == "C"
+    again = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "scope": "short", "home_key": "C"},
+    )
+    assert again.subject_key_path == result.subject_key_path
 
 
 def check_resolve_explicit_key_journey_overrides_scope(dirs):

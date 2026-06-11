@@ -64,10 +64,27 @@ for shorter pieces. Do not raise.
 | "major"           | 0.6 <= t < 0.75  | "PAC" |
 | "major"           | 0.3 <= t < 0.6   | "IAC" |
 | "major"           | < 0.3            | "HC"  |
-| "minor"           | any              | "HC"  |
+| "minor"           | >= 0.75          | "DC"  |
+| "minor"           | < 0.75           | "HC"  |
 
-The DC row (v1.1 item 4): a major-key arrival at peak tension refuses
-to close. Final cadences carry weight "final" and are always PAC.
+The DC rows: a peak-tension arrival refuses to close. v1.1 item 4
+added the major row; v1.3 item 9 (operator: resolve) the minor row —
+bass 5 -> 6 lands on the natural submediant, the classic deception in
+minor. Final cadences carry weight "final" and are always PAC.
+
+### Cadence budget (v1.3 item 2, OD-2 ruling)
+
+Interior cadences are capped at `cadence_budget(total_bars)` =
+`max(1, total_bars // CADENCE_BUDGET_BARS_PER)` (divisor 10: 3 for a
+34-bar invention, 3-4 across the seed-varied 30-40 range). Arrivals
+beyond the budget become PASSING MODULATIONS — lowest tension demotes
+first — with no stamp and no entry after them: the key changes inside
+the running episode (key_at_bar still switches at the arrival; the
+grid, the renderers and the checker all follow it). Each demotion is
+traced (`L2 Cadence bar N ... demoted: passing modulation`). Bach's
+inventions modulate more than they close; before v1.3 every arrival
+earned a stamp and the middle of every piece was a stamp-entry-stamp
+treadmill (third listening, observation 2).
 
 ### `template_for(cadence_type: str, tension: float, is_final: bool) -> str`
 
@@ -81,11 +98,11 @@ and the renderer agree; all selected templates span 2 bars.
 "major" = principal key arrival to a major key (tonic, dominant).
 "minor" = arrival to a minor key, or a secondary or passing arrival.
 
-Note: "minor"-weight arrivals always produce HC regardless of tension.
+Note: "minor"-weight arrivals below the DC threshold produce HC.
 This covers all arrivals to a minor key (including the relative minor,
 which is a principal structural area but receives "minor" weight because
 its mode is minor) and all secondary or passing arrivals. The tension
-curve has no effect on these by design. This is intentional, not a gap.
+curve reaches them only through the DC row (v1.3 item 9).
 
 ### `suspension_for(tension: float, inversion_interval: int) -> str | None`
 
@@ -162,7 +179,8 @@ Assert `cadence_type_for(0.45, "major") == "IAC"`.
 Assert `cadence_type_for(0.2, "major") == "HC"`.
 
 ### `test_cadence_type_minor`
-Assert `cadence_type_for(0.9, "minor") == "HC"`.
+Assert `cadence_type_for(0.9, "minor") == "DC"` and
+`cadence_type_for(0.5, "minor") == "HC"` (v1.3 item 9).
 
 ### `test_suspension_high`
 Assert `suspension_for(0.8, 9) == "4-3"` (4-3 permitted at Jv = -9).

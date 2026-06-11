@@ -14,6 +14,7 @@ from pathlib import Path
 
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import (
+    CADENCE_BUDGET_BARS_PER,
     CADENCE_DOPPIA_MIN_TENSION,
     CADENCE_TEMPLATE_FOR_TYPE,
     CADENCE_TRILLATA_MIN_TENSION,
@@ -21,6 +22,7 @@ from common.constants import (
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner, entry_planner
 from planner.key_planner import is_major, key_at_bar
+from tracer import get_tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -31,11 +33,12 @@ FULL_CADENCE_BARS: int = 2
 def cadence_type_for(tension: float, structural_weight: str) -> str:
     """Type table (cadence_planner.md).
 
-    The DC row (v1.1 item 4): a major-key arrival at peak tension
-    refuses to close — the deceptive resolution is the cheapest
-    genuine surprise in the system, and before v1.1 no code path
-    could reach it. Final cadences are always PAC (their weight is
-    "final", so the major rows never apply to them).
+    The DC rows: a peak-tension arrival refuses to close — the
+    deceptive resolution is the cheapest genuine surprise in the
+    system. v1.1 item 4 added the major row; v1.3 item 9 (operator:
+    resolve) adds the minor row — bass 5 -> 6 lands on the natural
+    submediant, the classic deception in minor, which the renderer's
+    DC substitution already supports. Final cadences are always PAC.
     """
     if structural_weight == "final":
         return "PAC"
@@ -48,6 +51,8 @@ def cadence_type_for(tension: float, structural_weight: str) -> str:
             return "IAC"
         return "HC"
     if structural_weight == "minor":
+        if tension >= 0.75:
+            return "DC"
         return "HC"
     assert False, f"Unknown structural_weight {structural_weight!r}"
 
@@ -148,6 +153,13 @@ def _octaves_for(
     return octaves
 
 
+def cadence_budget(total_bars: int) -> int:
+    """Interior cadence budget (v1.3 item 2, OD-2 ruling):
+    max(1, total_bars // 10) — 3 for a 34-bar invention, 3-4 across
+    the seed-varied 30-40 range."""
+    return max(1, total_bars // CADENCE_BUDGET_BARS_PER)
+
+
 def plan_cadences(
     key_journey: list[tuple[int, str]],
     arc: DramaturgicArc,
@@ -157,12 +169,16 @@ def plan_cadences(
     templates_path: Path,
     inversion_interval: int,
 ) -> list[CadenceSpec]:
-    """One cadence per key arrival plus the final PAC at total_bars."""
+    """One cadence per key arrival WITHIN THE BUDGET plus the final
+    PAC at total_bars. Arrivals beyond the budget become passing
+    modulations (v1.3 item 2): the key changes inside the episode, no
+    stamp, no entry after it — lowest-tension arrivals demote first
+    (Bach's inventions modulate more than they close)."""
     assert len(key_journey) >= 1, "empty key journey"
 
     home_key: str = key_journey[0][1]
 
-    planned: list[tuple[int, str, str]] = []  # (resolution_bar, type, local_key)
+    candidates: list[tuple[float, int, str, str]] = []  # (tension, bar, type, key)
 
     # Intermediate: resolve one bar before each later arrival.
     for arrival_bar, arrival_key in key_journey[1:]:
@@ -173,7 +189,32 @@ def plan_cadences(
         weight: str = "major" if is_major(key=arrival_key) else "minor"
         ctype: str = cadence_type_for(tension=tension, structural_weight=weight)
         local_key: str = key_at_bar(key_journey=key_journey, bar=resolution)
-        planned.append((resolution, ctype, local_key))
+        candidates.append((tension, resolution, ctype, local_key))
+
+    budget: int = cadence_budget(total_bars=total_bars)
+    if len(candidates) > budget:
+        by_tension: list[tuple[float, int, str, str]] = sorted(
+            candidates, key=lambda c: (c[0], c[1]),
+        )
+        demoted: list[tuple[float, int, str, str]] = by_tension[
+            : len(candidates) - budget
+        ]
+        for tension, bar, ctype, local_key in demoted:
+            get_tracer().trace_decision(
+                f"L2 Cadence bar {bar} {local_key} {ctype} demoted: "
+                f"passing modulation (budget {budget}, tension "
+                f"{tension:.2f})"
+            )
+            _logger.info(
+                "cadence at bar %d demoted to passing modulation "
+                "(budget %d, tension %.2f)", bar, budget, tension,
+            )
+        kept: set[int] = {c[1] for c in by_tension[len(candidates) - budget:]}
+        candidates = [c for c in candidates if c[1] in kept]
+
+    planned: list[tuple[int, str, str]] = [
+        (bar, ctype, local_key) for _t, bar, ctype, local_key in candidates
+    ]
 
     # Final PAC resolves on the last bar, in the home key.
     planned.append((total_bars, "PAC", home_key))

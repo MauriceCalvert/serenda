@@ -1323,11 +1323,18 @@ def solve_episode_voice(
     contour_apex: int = 4,
     contour_apex_pos: float = 0.65,
     config: SolverConfig | None = None,
+    hard_constraints: bool = True,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
     Returns None if hard constraints block all transitions — the caller
     should retry with a lighter transform.
+
+    hard_constraints=False is the renderer's leader-aware FALLBACK
+    mode (v1.3, #0008 class 4): pairwise blocks cannot fail the
+    solve, but the soft costs (direct perfects, motion, dissonance,
+    spacing) still steer away from octave-locking — a leaderless
+    fallback used to copy the leader's contour as organum.
     """
     # Assertions (section 8)
     assert len(rhythm_grid) >= 2, f"rhythm_grid must have >= 2 positions, got {len(rhythm_grid)}"
@@ -1402,7 +1409,6 @@ def solve_episode_voice(
         contour_apex_pos=contour_apex_pos,
     )
 
-    # First attempt with hard constraints
     result: SolverResult | None = _find_path(
         grid=grid,
         existing_voice=existing_voice,
@@ -1415,7 +1421,7 @@ def solve_episode_voice(
         phrase_end=phrase_position_end,
         final_pl=final_pl,
         config=cfg,
-        hard_constraints=True,
+        hard_constraints=hard_constraints,
     )
 
     return result

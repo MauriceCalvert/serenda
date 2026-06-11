@@ -9,10 +9,17 @@ Spec: docs/Tier4_Specs/planner.md.
 
 import logging
 import math
+import random
 from fractions import Fraction
 from pathlib import Path
 
-from common.constants import _ROOT
+from common.constants import (
+    _ROOT,
+    SEED_FORM_BARS_SALT,
+    SEED_FORM_JITTER_SALT,
+    SEED_FORM_TIER2_SALT,
+    SEED_FORM_VARIES_VOICE_ORDER,
+)
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -44,6 +51,12 @@ GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
     "fugue_2":   20,
 }
+# Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
+# breathing room. An explicit total_bars (brief/CLI) overrides.
+GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
+    "invention": (30, 40),
+    "fugue_2":   (44, 52),
+}
 
 
 def default_total_bars(genre: str) -> int:
@@ -69,8 +82,17 @@ def plan(
     resolved name).
     """
     genre: str = brief.genre
-    bars: int = total_bars if total_bars is not None else default_total_bars(genre=genre)
     assert genre in GENRE_MIN_BARS, f"Unknown genre {genre!r}"
+    jitter_rng: random.Random | None = None
+    if total_bars is not None:
+        # Explicit bars (brief/CLI) pin the geometry: no seed form.
+        bars: int = total_bars
+    else:
+        # Seed-aware form (v1.3 item 1, OD-1 tier 1; A005: RNG in the
+        # planner, determinism in the executor — same seed, same form).
+        lo, hi = GENRE_BARS_RANGE[genre]
+        bars = random.Random(brief.seed + SEED_FORM_BARS_SALT).randint(lo, hi)
+        jitter_rng = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
     if bars < GENRE_MIN_BARS[genre]:
         raise ValueError(
             f"total_bars {bars} below the {genre} minimum {GENRE_MIN_BARS[genre]}"
@@ -81,9 +103,22 @@ def plan(
             f"{brief.voice_count} voices"
         )
 
+    entry_voice_order: list[int] | None = None
+    if SEED_FORM_VARIES_VOICE_ORDER:
+        # Tier-2 seed knob (OD-1: wired but frozen at default False).
+        entry_voice_order = random.Random(
+            brief.seed + SEED_FORM_TIER2_SALT,
+        ).choice([[0, 1], [1, 0]])
+
     key_journey: list[tuple[int, str]] = allocate_key_bars(
         keys=brief.subject_key_path,
         total_bars=bars,
+        jitter_rng=jitter_rng,
+    )
+    get_tracer().trace_decision(
+        f"L1 SeedForm: bars={bars} "
+        f"journey={'-'.join(brief.subject_key_path)} "
+        f"jitter={'on' if jitter_rng is not None else 'off'}"
     )
     arc: DramaturgicArc = arc_planner.plan_arc(
         total_bars=bars,
@@ -107,6 +142,7 @@ def plan(
         voice_count=brief.voice_count,
         total_bars=bars,
         scoring=scoring,
+        entry_voice_order=entry_voice_order,
         anacrusis=brief.anacrusis,
     )
     episodes: list[EpisodeSpec] = plan_episodes(
