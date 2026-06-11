@@ -107,6 +107,7 @@ def plan(
         voice_count=brief.voice_count,
         total_bars=bars,
         scoring=scoring,
+        anacrusis=brief.anacrusis,
     )
     episodes: list[EpisodeSpec] = plan_episodes(
         entries=entries,

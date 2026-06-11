@@ -93,6 +93,8 @@ class SolverConfig:
     half_resolved_cost: float
     unresolved_dissonance_cost: float
     suspension_reward: float
+    suspension_zone_onset: float
+    suspension_chain_reward: float
     accented_passing_cost: float
     unprepared_strong_dissonance: float
     moderate_beat_multiplier: float
@@ -157,6 +159,8 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         half_resolved_cost=float(raw["half_resolved_cost"]),
         unresolved_dissonance_cost=float(raw["unresolved_dissonance_cost"]),
         suspension_reward=float(raw["suspension_reward"]),
+        suspension_zone_onset=float(raw["suspension_zone_onset"]),
+        suspension_chain_reward=float(raw["suspension_chain_reward"]),
         accented_passing_cost=float(raw["accented_passing_cost"]),
         unprepared_strong_dissonance=float(raw["unprepared_strong_dissonance"]),
         moderate_beat_multiplier=float(raw["moderate_beat_multiplier"]),
@@ -568,10 +572,15 @@ def transition_cost(
     breakdown: dict[str, float] = {}
 
     # Hard constraints (pairwise ones only when leader exists)
+    suspension_chain: float = 0.0
     if hard_constraints:
-        # HC1 with suspension license (v1.1 item 1): a repeat is
-        # admitted only as a suspension preparation — into a strong
-        # beat dissonant against the leader, never twice in a row.
+        # HC1 with suspension license (v1.1 item 1; zone-gated and
+        # chain-rewarded by v1.2 Phase R item 7): a repeat is admitted
+        # only as a suspension preparation — into a strong beat
+        # dissonant against the leader, never twice in a row, and only
+        # in the pre-cadential zone. A preparation that IS the
+        # previous resolution (prev reached by step down) is a chain
+        # link and earns suspension_chain_reward.
         if prev_pl == curr_pl:
             tritone_set: frozenset[frozenset[int]] = (
                 TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
@@ -579,6 +588,7 @@ def transition_cost(
             licensed: bool = (
                 has_leader
                 and curr_beat_strength == "strong"
+                and phrase_position >= config.suspension_zone_onset
                 and (prev_prev_pl is None or prev_prev_pl != prev_pl)
                 and (
                     frozenset({curr_degree, leader_curr_degree}) in tritone_set
@@ -588,6 +598,8 @@ def transition_cost(
             )
             if not licensed:
                 return (INF, {"hard": INF, "rule": "stasis"})
+            if prev_prev_pl is not None and prev_prev_pl == prev_pl + 1:
+                suspension_chain = config.suspension_chain_reward
         # Suspension resolution: after a licensed repeat the only legal
         # move is a step down (R015).
         if (
@@ -632,6 +644,11 @@ def transition_cost(
                         return (INF, {"hard": INF, "rule": "strong_beat_parallels"})
 
     total: float = 0.0
+
+    # Suspension chain reward (item 7): set in the HC1 license above.
+    if suspension_chain != 0.0:
+        breakdown["suspension_chain"] = suspension_chain
+        total += suspension_chain
 
     # Step cost (melodic, always applies)
     sc: float = step_cost(prev_pl=prev_pl, curr_pl=curr_pl, config=config)
@@ -907,6 +924,8 @@ def _find_path(
     cfg_half_res: float = config.half_resolved_cost
     cfg_unres: float = config.unresolved_dissonance_cost
     cfg_susp: float = config.suspension_reward
+    cfg_susp_zone: float = config.suspension_zone_onset
+    cfg_susp_chain: float = config.suspension_chain_reward
     cfg_apt: float = config.accented_passing_cost
     cfg_upsd: float = config.unprepared_strong_dissonance
     cfg_mod_mult: float = config.moderate_beat_multiplier
@@ -995,18 +1014,25 @@ def _find_path(
                 l_curr_deg: int = ((lod_minus1 + lp_curr) % 7) + 1
 
                 # === HARD CONSTRAINTS ===
+                chain_reward: float = 0.0
                 if hard_constraints:
-                    # HC1 with suspension license (v1.1 item 1): a repeat
-                    # is admitted ONLY as a suspension preparation — into
-                    # a strong beat that is dissonant against the leader,
-                    # never twice in a row. The existing dissonance
+                    # HC1 with suspension license (v1.1 item 1; v1.2
+                    # item 7 adds the pre-cadential zone gate and the
+                    # chain reward): a repeat is admitted ONLY as a
+                    # suspension preparation — into a strong beat that
+                    # is dissonant against the leader, never twice in a
+                    # row, and only at phrase positions past the
+                    # suspension zone onset. The existing dissonance
                     # machinery then rewards the prepared dissonance
                     # (cfg_susp at the departure evaluation) and the
-                    # resolution rule below forces the step down.
+                    # resolution rule below forces the step down. A
+                    # preparation that IS the previous resolution (prev
+                    # reached by step down) is a 7-6 chain link.
                     if pv == cpl:
                         licensed: bool = (
                             has_leader
                             and curr_bi == 2
+                            and phrase_frac >= cfg_susp_zone
                             and (t < 2 or pp_val != pv)
                             and (
                                 _tri_lookup[curr_deg][l_curr_deg]
@@ -1016,6 +1042,8 @@ def _find_path(
                         )
                         if not licensed:
                             continue
+                        if t >= 2 and pp_val == pv + 1:
+                            chain_reward = cfg_susp_chain
                     # Suspension resolution: after a licensed repeat the
                     # only legal move is a step down (R015: suspensions
                     # resolve downward by step, no exception).
@@ -1051,7 +1079,7 @@ def _find_path(
                                         continue
 
                 # === SOFT COSTS ===
-                total_c: float = 0.0
+                total_c: float = chain_reward
 
                 # Step cost
                 step: int = diff if diff >= 0 else -diff

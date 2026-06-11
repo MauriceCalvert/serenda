@@ -15,6 +15,11 @@ opening_octave:      4
 answer_interval:     8
 exordium:            standard_exposition
 
+# v1.2 Phase R item 6: every subject/answer ENTRANCE begins with this
+# breath -- the first note is delayed and shortened by the anacrusis
+# (placement-layer upbeat; line totals and alignment unchanged).
+anacrusis:           1/8
+
 development_journey_major: [V, vi, ii]
 development_journey_minor: [III, v, iv]
 
@@ -24,3 +29,4 @@ instrument_profile:
   name:          harpsichord
   max_leap:      12
   requires_rest: false
+

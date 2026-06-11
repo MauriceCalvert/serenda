@@ -42,6 +42,41 @@ def _pair_with_long_cs_head() -> GeneratedSubjectPair:
     )
 
 
+def check_anacrusis_delays_only_the_subject_entrance() -> None:
+    """v1.2 item 6: the lead's first note is delayed and shortened by
+    the breath; its later onsets and the CS line are untouched."""
+    pair: GeneratedSubjectPair = _pair_with_long_cs_head()
+    spec: EntrySpec = EntrySpec(
+        bar=5, local_key="Am", lead_voice=0, treatment="statement",
+        register={0: (55, 85), 1: (40, 70)}, delay=None, entry_bars=2,
+        octaves={0: [5] * len(pair.subject_degrees),
+                 1: [4] * len(pair.cs1_degrees)},
+    )
+    breath: Fraction = Fraction(1, 8)
+    plain = render_entry(spec=spec, pair=pair, bar_length=Fraction(1))
+    breathed = render_entry(
+        spec=spec, pair=pair, bar_length=Fraction(1), anacrusis=breath,
+    )
+    plain_lead = sorted(
+        [n for n in plain if n.voice == 0], key=lambda n: n.onset,
+    )
+    breathed_lead = sorted(
+        [n for n in breathed if n.voice == 0], key=lambda n: n.onset,
+    )
+    assert breathed_lead[0].onset == plain_lead[0].onset + breath
+    assert breathed_lead[0].duration == plain_lead[0].duration - breath
+    assert [n.onset for n in breathed_lead[1:]] == [
+        n.onset for n in plain_lead[1:]
+    ]
+    plain_cs = sorted([n for n in plain if n.voice == 1], key=lambda n: n.onset)
+    breathed_cs = sorted(
+        [n for n in breathed if n.voice == 1], key=lambda n: n.onset,
+    )
+    assert [(n.onset, n.duration) for n in plain_cs] == [
+        (n.onset, n.duration) for n in breathed_cs
+    ]
+
+
 def check_inversion_octaves_survive_register_without_tonic() -> None:
     """#0011: a register narrower than an octave that contains no
     octave of the opening degree (no D inside (76, 84) for Dm) must

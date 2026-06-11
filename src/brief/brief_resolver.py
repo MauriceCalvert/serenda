@@ -278,6 +278,17 @@ def resolve(
     else:
         archetype = random.Random(seed + 1).choice(merged["archetype_bias"])
 
+    # Anacrusis (v1.2 Phase R item 6): the entrance breath. Data from
+    # genre (brief override allowed); zero = downbeat entrances.
+    anacrusis: Fraction = Fraction(str(merged.get("anacrusis", "0")))
+    assert anacrusis >= 0, f"anacrusis must be >= 0, got {anacrusis}"
+    beat_unit: Fraction = Fraction(1, int(metre[1]))
+    assert anacrusis <= beat_unit, (
+        f"anacrusis {anacrusis} exceeds one beat ({beat_unit}); an "
+        f"entrance delayed past its beat is a placement error, not a "
+        f"breath"
+    )
+
     # L021 warnings (before building ResolvedBrief).
     if stretto == "required" and archetype == "sequence":
         logger.warning(STRETTO_SEQUENCE_WARNING)
@@ -313,4 +324,5 @@ def resolve(
         notes_per_bar=tuple(notes_per_bar_raw),
         contour=contour,
         interval_vocabulary=interval_vocabulary,
+        anacrusis=anacrusis,
     )

@@ -28,6 +28,20 @@ deterministic result per note.
 
 Returns notes for all active voices in this entry (lead + CS voices).
 
+**Anacrusis (v1.2 Phase R item 6).** `render_entry` takes an
+`anacrusis: Fraction` (the brief's entrance breath, genre data with
+brief override). SUBJECT-bearing lines (statement/inversion leads,
+both stretto lines) delay and shorten their FIRST note by the
+breath; later onsets, the CS line and fragmentation cells are
+untouched, so line totals and two-voice alignment are preserved. A
+first note no longer than the breath takes a half-length breath
+instead (16th rest + 16th pickup on an eighth-note opening). The
+exordium applies the same rule to subject/answer/subject_inverted
+events (driver.render_exordium), and the entry planner's realisation
+gate renders candidates WITH the breath so it judges what will
+sound. Anacrusis is placement, not subject content: the v8 generator
+stays frozen.
+
 **Active voice derivation:** The set of voices in this entry is
 `set(spec.register.keys())`. The CS voice set is derived as
 `set(spec.register.keys()) - {spec.lead_voice}`. For N > 2 voices this

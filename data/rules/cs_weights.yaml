@@ -1,6 +1,9 @@
-# Countersubject expressive weights — wire-but-zeroed (#0003, v1_plan
-# ruling 3). The CP-SAT suspension terms exist in solver.py but are
-# only added to the model when a weight here is nonzero; at zero the
-# CS solve is byte-identical to v8. Move a weight to hear the effect.
-suspension_chain_bonus: 0
-suspension_individual_bonus: 0
+# Countersubject expressive weights (#0003, v1_plan ruling 3:
+# wire-but-zeroed until a calibration moves them). v1.2 Phase R item
+# 7 (ratified 2026-06-11) moves them off zero: the CS now seeks
+# suspensions against the subject, chains above singles. This ends
+# byte-identical v8 CS output BY DESIGN — the subject line itself
+# stays frozen. Scale reference: contrary_motion=30, leap=20,
+# figure=100 (sg_constants.py).
+suspension_chain_bonus: 60
+suspension_individual_bonus: 40

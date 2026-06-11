@@ -17,6 +17,12 @@ passing_tone_cost: 1.0
 half_resolved_cost: 15.0
 unresolved_dissonance_cost: 50.0
 suspension_reward: -18.0
+# v1.2 Phase R item 7: the HC1 suspension license only opens in the
+# pre-cadential zone (phrase position >= suspension_zone_onset), and
+# a suspension whose preparation IS the previous resolution (the 7-6
+# chain shape) earns suspension_chain_reward on top.
+suspension_zone_onset: 0.5
+suspension_chain_reward: -12.0
 accented_passing_cost: 6.0
 unprepared_strong_dissonance: 120.0
 moderate_beat_multiplier: 3.0

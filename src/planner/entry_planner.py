@@ -474,8 +474,12 @@ def plan_entries(
     total_bars: int,
     scoring: Scoring,
     entry_voice_order: list[int] | None = None,
+    anacrusis: Fraction = Fraction(0),
 ) -> list[EntrySpec]:
-    """Entries for exposition, development, and peroration."""
+    """Entries for exposition, development, and peroration.
+
+    anacrusis: the entrance breath (v1.2 item 6); the realisation gate
+    renders candidates with it so the gate judges what will sound."""
     assert voice_count == 2, "v1 plans two voices (v1_plan ruling 2)"
     if entry_voice_order is None:
         entry_voice_order = list(range(voice_count))
@@ -567,6 +571,7 @@ def plan_entries(
             scoring=scoring,
             total_bars=total_bars,
             voice_count=voice_count,
+            anacrusis=anacrusis,
         ))
         dev_index += 1
 
@@ -614,6 +619,7 @@ def plan_entries(
             scoring=scoring,
             total_bars=total_bars,
             voice_count=voice_count,
+            anacrusis=anacrusis,
         ))
 
     entries.sort(key=lambda e: e.bar)
@@ -640,6 +646,7 @@ def _build_entry(
     scoring: Scoring,
     total_bars: int,
     voice_count: int,
+    anacrusis: Fraction = Fraction(0),
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
@@ -667,6 +674,7 @@ def _build_entry(
             arc=arc,
             scoring=scoring,
             total_bars=total_bars,
+            anacrusis=anacrusis,
         )
         if not faults:
             if proposed != treatment:
@@ -700,6 +708,7 @@ def _best_candidate_for_treatment(
     arc: DramaturgicArc,
     scoring: Scoring,
     total_bars: int,
+    anacrusis: Fraction = Fraction(0),
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
     treatment; faults == [] means the realisation gate passed."""
@@ -756,7 +765,10 @@ def _best_candidate_for_treatment(
                 entry_bars=entry_bars,
                 octaves=octaves,
             )
-            notes = render_entry(spec=candidate, pair=pair, bar_length=bl)
+            notes = render_entry(
+                spec=candidate, pair=pair, bar_length=bl,
+                anacrusis=anacrusis,
+            )
             faults = check_piece(
                 notes=notes,
                 metre=pair.metre,

@@ -42,29 +42,44 @@ def _emit_line(
     end: Fraction,
     pos_shift: int = 0,
     harmonic_grid: HarmonicGrid | None = None,
+    anacrusis: Fraction = Fraction(0),
 ) -> list[Note]:
     """Emit one voice line with explicit octaves, R016-truncated to [start, end).
 
     With a harmonic_grid, pitch realisation includes the grid's
     chromatic spelling (spell_line, OD-1/B2). The entry planner's
     realisation gate renders candidates pre-grid (None: natural
-    scale); the piece checker rules on the final spelled render."""
+    scale); the piece checker rules on the final spelled render.
+
+    anacrusis (v1.2 Phase R item 6): the entrance breath — the FIRST
+    note is delayed and shortened by this amount; every later onset is
+    unchanged, so line totals and two-voice alignment are preserved.
+    A first note no longer than the breath keeps the downbeat (logged)."""
     assert len(degrees) == len(durations) == len(octaves), (
         f"line lengths differ: {len(degrees)} degrees, {len(durations)} "
         f"durations, {len(octaves)} octaves"
     )
+    breath: Fraction = anacrusis
+    if breath > 0 and durations and durations[0] <= breath:
+        # A first note no longer than the breath takes a half-length
+        # breath instead (16th rest + 16th pickup on an eighth-note
+        # opening) — the gesture survives short openings.
+        breath = durations[0] / 2
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     emitted: list[tuple[Fraction, Fraction, int, int]] = []
     onset: Fraction = start
-    for degree, dur, octave in zip(degrees, durations, octaves):
-        if onset >= end:
-            break  # R016: dropped entirely
+    for i, (degree, dur, octave) in enumerate(zip(degrees, durations, octaves)):
+        note_onset: Fraction = onset + breath if i == 0 else onset
+        note_dur: Fraction = dur - breath if i == 0 else dur
+        if note_onset >= end:
+            onset += dur
+            continue  # R016: dropped entirely
         pos: int = octave * 7 + (degree - 1) + pos_shift
         midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
         actual_degree: int = (pos % 7) + 1
-        actual_dur: Fraction = min(dur, end - onset)  # R016: truncate
-        emitted.append((onset, actual_dur, actual_degree, midi))
+        actual_dur: Fraction = min(note_dur, end - note_onset)  # R016: truncate
+        emitted.append((note_onset, actual_dur, actual_degree, midi))
         onset += dur
     pitches: list[int] = [m for _o, _d, _g, m in emitted]
     if harmonic_grid is not None:
@@ -90,8 +105,12 @@ def render_entry(
     pair: GeneratedSubjectPair,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid | None = None,
+    anacrusis: Fraction = Fraction(0),
 ) -> list[Note]:
-    """Render a development/peroration EntrySpec into Notes."""
+    """Render a development/peroration EntrySpec into Notes.
+
+    anacrusis applies to SUBJECT-bearing lines only (the entrance
+    gesture); the counter-subject keeps flowing."""
     start: Fraction = (spec.bar - 1) * bar_length
     end: Fraction = start + spec.entry_bars * bar_length
     key: str = spec.local_key
@@ -109,6 +128,7 @@ def render_entry(
             octaves=spec.octaves[lead],
             key=key, voice=lead, start=start, end=end,
             harmonic_grid=harmonic_grid,
+            anacrusis=anacrusis,
         ))
         if cs_voice is not None:
             notes.extend(_emit_line(
@@ -126,6 +146,7 @@ def render_entry(
             octaves=spec.octaves[lead],
             key=key, voice=lead, start=start, end=end,
             harmonic_grid=harmonic_grid,
+            anacrusis=anacrusis,
         ))
         if cs_voice is not None:
             notes.extend(_emit_line(
@@ -144,6 +165,7 @@ def render_entry(
             octaves=spec.octaves[lead],
             key=key, voice=lead, start=start, end=end,
             harmonic_grid=harmonic_grid,
+            anacrusis=anacrusis,
         ))
         if cs_voice is not None:
             # The imitating voice plays the subject at the stretto delay
@@ -154,6 +176,7 @@ def render_entry(
                 octaves=spec.octaves[cs_voice],
                 key=key, voice=cs_voice, start=start + spec.delay, end=end,
                 harmonic_grid=harmonic_grid,
+                anacrusis=anacrusis,
             ))
 
     elif spec.treatment == "fragmentation":

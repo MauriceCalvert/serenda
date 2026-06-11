@@ -304,25 +304,43 @@ def render_exordium(
             opening_degree=rev.degrees[0],
             opening_octave=octave,
         )
+        # Anacrusis (v1.2 Phase R item 6): subject/answer entrances
+        # take the breath — first note delayed and shortened; later
+        # onsets unchanged so the recipe's event chaining holds.
+        breath: Fraction = Fraction(0)
+        if (
+            rev.material in ("subject", "answer", "subject_inverted")
+            and rev.durations
+            and brief.anacrusis > 0
+        ):
+            breath = (
+                brief.anacrusis if rev.durations[0] > brief.anacrusis
+                else rev.durations[0] / 2
+            )
+
         event_onsets: list[Fraction] = []
-        acc: Fraction = rev.onset
-        for dur in rev.durations:
+        acc: Fraction = rev.onset + breath
+        for i, dur in enumerate(rev.durations):
             event_onsets.append(acc)
-            acc += dur
+            acc += dur - breath if i == 0 else dur
         pitches = spell_line(
             midis=pitches, onsets=event_onsets, grid=harmonic_grid,
         )
         onset: Fraction = rev.onset
-        for degree, dur, pitch in zip(rev.degrees, rev.durations, pitches):
-            if onset >= exposition_end:
+        for i, (degree, dur, pitch) in enumerate(
+            zip(rev.degrees, rev.durations, pitches)
+        ):
+            note_onset: Fraction = onset + breath if i == 0 else onset
+            note_dur: Fraction = dur - breath if i == 0 else dur
+            if note_onset >= exposition_end:
                 break  # R016: drop
-            actual: Fraction = min(dur, exposition_end - onset)  # R016: truncate
+            actual: Fraction = min(note_dur, exposition_end - note_onset)
             notes.append(Note(
-                pitch=pitch, onset=onset, duration=actual,
+                pitch=pitch, onset=note_onset, duration=actual,
                 voice=rev.voice, degree=degree,
             ))
             voice_events.setdefault(rev.voice, []).append(_Event(
-                onset=onset, duration=actual, pitch=pitch,
+                onset=note_onset, duration=actual, pitch=pitch,
                 channel=rev.voice, velocity=VOICE_VELOCITIES[rev.voice],
             ))
             onset += dur
@@ -444,6 +462,7 @@ def compose(
         entry_notes: list[Note] = render_entry(
             spec=e, pair=pair, bar_length=bl,
             harmonic_grid=plan.harmonic_grid,
+            anacrusis=brief.anacrusis,
         )
         all_notes.extend(entry_notes)
         tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)

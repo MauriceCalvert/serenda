@@ -289,6 +289,7 @@ class ResolvedBrief:
     notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
     contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
     interval_vocabulary:    IntervalVocabulary
+    anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
 
 
 @dataclass(frozen=True)

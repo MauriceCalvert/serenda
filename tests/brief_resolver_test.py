@@ -37,6 +37,25 @@ def check_resolve_minimal_minor(dirs):
     assert result.mode == "minor"
 
 
+def check_anacrusis_from_genre_with_brief_override(dirs):
+    """v1.2 item 6: the invention genre carries a 1/8 entrance breath;
+    a brief can override it (including back to zero)."""
+    from fractions import Fraction
+
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention"},
+    )
+    assert result.anacrusis == Fraction(1, 8)
+    flat = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "anacrusis": "0"},
+    )
+    assert flat.anacrusis == Fraction(0)
+
+
 def check_minor_brief_journey_keeps_minor_tonic(dirs):
     """#0012: a minor brief's tonic areas must resolve to the minor
     tonic, not the parallel major."""

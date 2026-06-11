@@ -394,23 +394,34 @@ Returns `(INF, rule_name)` if violated, `(0.0, "")` otherwise.
 the license lives in `transition_cost` and the DP fast path, which
 have beat and leader context.
 
-**Suspension license (v1.1 item 1).** HC1 made suspension
-preparation structurally impossible, leaving the long-standing
+**Suspension license (v1.1 item 1; v1.2 Phase R item 7 adds the
+zone gate and the chain reward).** HC1 made suspension preparation
+structurally impossible, leaving the long-standing
 `suspension_reward` in solver_config.yaml dead. A repeat
 `prev_pl == curr_pl` is now admitted ONLY when all hold:
 - a leader voice exists and the landing position is a strong beat;
+- the phrase position is at or past `suspension_zone_onset` (the
+  pre-cadential zone — the v1.1 license fired anywhere, which is
+  where the out-of-character mid-phrase syncopation came from);
 - the landing interval against the leader is dissonant (degree class
   outside CONSONANT_INTERVAL_CLASSES, or a tritone pair);
 - the previous transition was not itself a repeat (one preparation,
   never two).
 
+A licensed repeat whose preparation IS the previous resolution
+(`prev_prev_pl == prev_pl + 1` — prev reached by step down) is a
+chain link (the 7-6 sequence shape) and earns
+`suspension_chain_reward` on top of the departure-evaluation's
+`suspension_reward`, so consecutive strong-beat suspensions beat
+scattered singles.
+
 After a licensed repeat the only legal next move is `prev_pl - 1`
 (rule `suspension_resolution`; R015: suspensions resolve downward by
-step, no exception). The existing departure-evaluation then applies
-`suspension_reward`. The renderer notates the licensed pair as a tie
+step, no exception). The renderer notates the licensed pair as a tie
 (`episode_renderer._tie_suspensions` merges contiguous equal-pitch
 pairs whose second note attacks on a strong beat — under HC1 exactly
-the licensed shapes).
+the licensed shapes), so the tie license is pre-cadentially
+restricted by construction.
 
 ### 5.2 Step Cost
 

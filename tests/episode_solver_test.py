@@ -26,6 +26,7 @@ from episode.episode_solver import (
     solve_episode_voice,
     spacing_cost,
     step_cost,
+    transition_cost,
     voice_crossing_cost,
     zigzag_cost,
 )
@@ -615,3 +616,59 @@ class CheckPerformance:
         elapsed: float = time.perf_counter() - start
         assert elapsed < 0.1
         assert result.total_cost < float("inf")
+
+
+# ---------------------------------------------------------------------------
+# v1.2 Phase R item 7: suspension zone gate + chain reward
+# ---------------------------------------------------------------------------
+
+
+class CheckSuspensionZoneAndChain:
+    def _licensed_repeat_cost(
+        self, phrase_position: float, prev_prev_pl: int | None,
+    ) -> tuple[float, dict]:
+        """transition_cost for a repeat into a strong-beat dissonance
+        (degree 5 vs leader degree 4 = interval class 1)."""
+        cfg = load_solver_config()
+        # follower degree at pl 4 from opening 1 = 5; leader degree at
+        # pl 0 from opening 4 = 4 -> interval class 1, dissonant.
+        return transition_cost(
+            prev_prev_pl=prev_prev_pl,
+            prev_pl=4, curr_pl=4,
+            leader_prev_pl=0, leader_curr_pl=0,
+            prev_beat_strength="weak", curr_beat_strength="strong",
+            prev_prev_beat_strength="strong" if prev_prev_pl is not None else None,
+            run_count=0,
+            phrase_position=phrase_position,
+            target_pl=0, contour_target_pl=4,
+            chord_tones=None, mode="major",
+            opening_degree=1, leader_opening_degree=4,
+            config=cfg,
+        )
+
+    def check_license_blocked_before_the_zone(self) -> None:
+        cost, breakdown = self._licensed_repeat_cost(
+            phrase_position=0.2, prev_prev_pl=None,
+        )
+        assert cost == float("inf")
+        assert breakdown.get("rule") == "stasis"
+
+    def check_license_open_inside_the_zone(self) -> None:
+        cost, _ = self._licensed_repeat_cost(
+            phrase_position=0.9, prev_prev_pl=None,
+        )
+        assert cost < float("inf")
+
+    def check_chain_link_earns_the_reward(self) -> None:
+        cfg = load_solver_config()
+        # prev reached by a step DOWN (prev_prev = prev + 1): the
+        # preparation is the previous resolution -> chain link.
+        cost_chain, bd_chain = self._licensed_repeat_cost(
+            phrase_position=0.9, prev_prev_pl=5,
+        )
+        cost_single, bd_single = self._licensed_repeat_cost(
+            phrase_position=0.9, prev_prev_pl=6,
+        )
+        assert bd_chain.get("suspension_chain") == cfg.suspension_chain_reward
+        assert "suspension_chain" not in bd_single
+        assert cost_chain < cost_single
