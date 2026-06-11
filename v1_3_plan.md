@@ -81,28 +81,31 @@ rulings.
    and 29-30 exhibit (both voices interlocked at the top of the
    keyboard).
 
-## Operator decisions needed before execution
+## Operator decisions (rulings 2026-06-11)
 
-- **OD-1: variety scope.** Item 1 varies WHICH structural knobs by
-  seed. Confirm the list (bar count, journey selection, arrival
-  jitter, voice order, exordium variant) or trim it. Note rhythm
-  identity within a piece comes from the subject pair (frozen v8
-  path) — form variety is what the planner can offer without
-  touching the freeze.
-- **OD-2: cadence budget.** Item 2's target (2-3 interior cadences)
-  and the demotion criterion (tension threshold vs fixed quota).
-- **OD-3: #0014 suppression direction.** When voices conflict in a
-  D slot, prefer suppressing the raise (safe, loses some leading
-  tones) or moving the natural line's spelling up (keeps the
-  dominant colour, touches more notes)? Item 4 proposes suppressing
-  the raise as the conservative default.
-- **OD-4: #0015 register policy.** Item 7 keeps S001's full-span
-  HARD range (hand redistribution stays performance practice) and
-  enforces hand identity at the PLANNING level (anchor windows) +
-  CHECKER level (crossing fault). Alternative: make the actuator
-  range a hard ceiling per voice — simpler, but it outlaws ordinary
-  keyboard writing and contradicts the S001 ruling. Confirm the
-  planner+checker route, or rule otherwise.
+- **OD-1: variety scope — OPEN.** Operator: unsure; too many knobs
+  are difficult to control, too few narrow the field. Standing
+  recommendation to resolve the tension: a TIERED set. Tier 1
+  (v1.3, the photocopy-breakers, 3 knobs only): total_bars from the
+  genre range, development-journey selection from the genre pool,
+  arrival-bar jitter (+/- 2). Tier 2 (wired but frozen at defaults,
+  one switch each, audition later in the lab): entry voice order,
+  exordium recipe variant. Three live knobs are controllable —
+  each visible in the trace header — and already make the five
+  plans differ in length, route and cadence positions; cadence
+  VOICING variety falls out of them for free.
+- **OD-2: cadence budget — RULED.** Interior cadence budget =
+  max(1, total_bars // 10), i.e. 3 for today's 34 bars, 3-4 across
+  the seed-varied 30-40 range. Lowest-tension arrivals demoted
+  first to passing modulations until the budget holds.
+- **OD-3: #0014 direction — RULED: suppress the raise.** When the
+  voices conflict inside a D slot, the raised form yields; the
+  natural line stands. (One mode per slot, conflict resolved toward
+  natural.)
+- **OD-4: #0015 register policy — RULED: planner+checker route.**
+  S001's full-span hard range stands; hand identity is enforced by
+  anchor windows at planning time and a crossing fault class at
+  checking time.
 
 ## Carried over
 
