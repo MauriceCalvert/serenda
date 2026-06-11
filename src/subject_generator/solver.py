@@ -323,6 +323,30 @@ def solve_pitch_sequence(
                         span_tuples.append((a, b, lv, nlv))
     for k in range(n - 1):
         if k < prefix_len and k + 1 < prefix_len:
+            # Prefix-internal transition: the degrees are fixed data
+            # (the transformed CS kopfmotiv) whose intervals may
+            # exceed this zone's leap cap, so the generic span table
+            # cannot apply — but the pl track must still FOLLOW the
+            # known degrees (#0021: unlinked prefix pls let the
+            # objective park them on any shape, emitting degree/pl
+            # mismatches that crashed the exordium's L025 writer).
+            # Link pl to the known pair bidirectionally, cap waived.
+            assert ctx.prefix_degrees is not None
+            a_deg: int = ctx.prefix_degrees[k]
+            b_deg: int = ctx.prefix_degrees[k + 1]
+            deltas: tuple[int, int] | tuple[int] = (
+                (0,) if a_deg == b_deg
+                else _both_directions(raw=b_deg - a_deg)
+            )
+            prefix_tuples: list[tuple[int, int]] = [
+                (lv, lv + dd)
+                for dd in deltas
+                for lv in range(pl_lb, pl_ub + 1)
+                if pl_lb <= lv + dd <= pl_ub
+            ]
+            model.add_allowed_assignments(
+                [pl[k], pl[k + 1]], prefix_tuples,
+            )
             continue
         model.add_allowed_assignments(
             [d[k], d[k + 1], pl[k], pl[k + 1]], span_tuples,

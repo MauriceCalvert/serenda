@@ -2,7 +2,7 @@
 id: 0021
 slug: exordium-degree-pl-mismatch-on-steppy-subject
 severity: medium
-disposition: open
+disposition: implemented
 scope: exordium, subject_generator/subject_writer.py
 rules: [L025]
 blocked_by: []
@@ -44,3 +44,27 @@ Blocks any future weight landing near S=60 for minor briefs; does
 not affect the current defaults or the recommended OD-2 vector
 (S=40/L=10, which renders all five seeds). Diagnose before ruling 3
 calibration moves beyond the audited shortlist.
+
+## Resolution
+
+Implemented 2026-06-12 (v1_5_plan N2). Root cause was NOT in the
+exordium: the CS CP-SAT model (subject_generator/solver.py, the
+Step 6+7 span table) SKIPPED the degree<->pitch-level linkage for
+transitions wholly inside the fixed prefix (the transformed CS
+kopfmotiv), because prefix intervals may exceed the zone's leap cap
+and the generic span table would have made the model infeasible.
+With the link absent, the objective parked the prefix pls on any
+shape it liked (typically a fake scalar descent) — mod-7-consistent
+by luck on most seeds, octave-true never guaranteed, and on the
+repro shape plainly inconsistent (degrees [1,4,7,5] with pls
+[0,-1,-2,-3]). The exordium's L025 assert was the first consumer
+strict enough to catch it.
+
+Fix: prefix-internal transitions now get a dedicated bidirectional
+pl linkage to the KNOWN degree pair with the leap cap waived
+(the prefix is given data; its intervals are facts). Repro composes
+clean, CS books balance (pls [0,3,-1,-3,...] follow [1,4,7,5]).
+Four of five batch seeds byte-identical to the approved output/v1_4;
+Am_2026 legitimately changed — its CS prefix was one of the
+silently-corrupt ones, and its inflated smoothness (the fake scalar)
+honestly drops. Warnings 19 -> 5 on that seed. Suite 411 green.

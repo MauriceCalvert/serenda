@@ -1,5 +1,18 @@
 # Completed
 
+## 2026-06-12 (06:45) V1.5 N2 (#0021 implemented): CS prefix pls linked to their degrees
+
+Root cause was in the CS CP-SAT model, not the exordium: the span
+table skipped the degree<->pl linkage for prefix-internal
+transitions (transformed CS kopfmotiv), leaving those pls free for
+the objective to park on fake scalar shapes — mod-7-lucky on most
+seeds, plainly inconsistent on the repro (degrees [1,4,7,5], pls
+[0,-1,-2,-3]). Fixed with a dedicated bidirectional pl linkage to
+the known degree pair, leap cap waived. Repro composes; 4/5 batch
+seeds byte-identical to the approved v1_4; Am_2026 legitimately
+changed (its CS prefix was silently corrupt; warnings 19 -> 5).
+Phase S prerequisite cleared. Suite 411 green.
+
 ## 2026-06-12 (06:00) V1.5 N1 (#0020 implemented): deterministic CP-SAT budget, zero flips
 
 v1_5 fully ratified (OD-A route c staged, OD-B lower budget, OD-C
