@@ -1,4 +1,5 @@
-﻿"""Tests for episode_renderer helpers (#0017 knot decoupling)."""
+﻿"""Tests for episode_renderer helpers (#0017 knot decoupling,
+#0019 dotted-snap protection)."""
 from __future__ import annotations
 
 from fractions import Fraction
@@ -6,10 +7,15 @@ from fractions import Fraction
 from common.domain import HarmonicGrid, HarmonicSlot
 from episode.episode_renderer import (
     _decouple_locked_knots,
+    _extend_grid,
     _slot_root_third_degrees,
 )
 from episode.episode_solver import EpisodeKnot
-from episode.rhythm_transform import TransformedGrid
+from episode.rhythm_transform import (
+    TransformSpec,
+    TransformedGrid,
+    apply_transform,
+)
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -63,6 +69,84 @@ def _knots_at(pls: list[int], opening: int) -> list[EpisodeKnot]:
         )
         for i, pl in enumerate(pls)
     ]
+
+
+def _dotted_transform() -> TransformSpec:
+    return TransformSpec(
+        name="diminish_dotted", type="diminish",
+        subdivisions=(1, 2), subdivision_pattern="dotted",
+        min_input_duration=Fraction(1, 4), weight=0.5, scope="any",
+    )
+
+
+class CheckDottedSnapProtection:
+    def check_dotted_transform_marks_its_short(self) -> None:
+        grid: TransformedGrid = apply_transform(
+            base_durations=(Fraction(1, 4), Fraction(1, 4)),
+            transform=_dotted_transform(),
+        )
+        # 1/4 + (3/16, 1/16): the 1/16 snap is marked, nothing else.
+        assert [d for _o, d in grid.positions] == [
+            Fraction(1, 4), Fraction(3, 16), Fraction(1, 16),
+        ]
+        assert grid.dotted_short_mask == (False, False, True)
+
+    def check_equal_halving_of_dotted_base_keeps_the_snap(self) -> None:
+        # The #0019 root cause (seed 13 bar 8): an "equal" n=2 split
+        # of a dotted base (3/8) produced 3/16+3/16 — long-long, the
+        # tresillo. A dotted value halves as long-short.
+        spec: TransformSpec = TransformSpec(
+            name="diminish_two", type="diminish",
+            subdivisions=(2, 1), subdivision_pattern="equal",
+            min_input_duration=Fraction(1, 8), weight=0.6, scope="any",
+        )
+        grid: TransformedGrid = apply_transform(
+            base_durations=(Fraction(3, 8), Fraction(1, 8)),
+            transform=spec,
+        )
+        assert [d for _o, d in grid.positions] == [
+            Fraction(1, 4), Fraction(1, 8), Fraction(1, 8),
+        ], f"got {[d for _o, d in grid.positions]}"
+        assert grid.dotted_short_mask == (False, True, False)
+
+    def check_extend_grid_never_stretches_the_snap(self) -> None:
+        # The #0019 repro shape: a repetition whose LAST position is
+        # the 1/16 snap of a dotted pair, ending an eighth before the
+        # beat. The old extender stretched it to 3/16 (long-long, a
+        # tresillo); it must keep the snap and append a free filler.
+        grid: TransformedGrid = TransformedGrid(
+            positions=(
+                (Fraction(0), Fraction(3, 16)),
+                (Fraction(3, 16), Fraction(1, 16)),
+            ),
+            knot_mask=(True, False),
+            transform_name="diminish_dotted",
+            dotted_short_mask=(False, True),
+        )
+        out: TransformedGrid = _extend_grid(
+            grid=grid, target_end=Fraction(1, 2), metre=METRE,
+        )
+        durs: list[Fraction] = [d for _o, d in out.positions]
+        assert durs[1] == Fraction(1, 16), (
+            f"the snap was stretched to {durs[1]}"
+        )
+        assert sum(durs, Fraction(0)) == Fraction(1, 2)
+        assert out.positions[2][0] == Fraction(1, 4), (
+            "filler must start where the snap ends"
+        )
+        assert not out.knot_mask[2], "the filler must be free"
+
+    def check_extend_grid_still_stretches_unmarked_tails(self) -> None:
+        grid: TransformedGrid = TransformedGrid(
+            positions=((Fraction(0), Fraction(3, 16)),),
+            knot_mask=(True,),
+            transform_name="original",
+        )
+        out: TransformedGrid = _extend_grid(
+            grid=grid, target_end=Fraction(1, 2), metre=METRE,
+        )
+        # The plain tail stretches to the beat exactly as before.
+        assert out.positions[0] == (Fraction(0), Fraction(1, 4))
 
 
 class CheckSlotRootThird:

@@ -134,11 +134,19 @@ def _extend_grid(
 
     If the skeleton's last note ends between beats, the last grid
     position is stretched to the next beat (natural sustain on the
-    phrase's final note).  Extension positions then fall on the beat
-    grid — no notes between beats.
+    phrase's final note) — UNLESS that position is the marked short of
+    a dotted pair (#0019, OD-5): stretching the snap degenerates the
+    figure (3/16+1/16 -> 3/16+3/16, a tresillo), so a new beat-filling
+    free position is appended instead. Extension positions then fall
+    on the beat grid — no notes between beats.
     """
     positions: list[tuple[Fraction, Fraction]] = list(grid.positions)
     knot_mask: list[bool] = list(grid.knot_mask)
+    shorts: list[bool] = (
+        list(grid.dotted_short_mask)
+        if grid.dotted_short_mask is not None
+        else [False] * len(positions)
+    )
 
     last_end: Fraction = positions[-1][0] + positions[-1][1]
     beat: Fraction = Fraction(1, metre[1])
@@ -149,8 +157,17 @@ def _extend_grid(
         if remainder != Fraction(0):
             next_beat: Fraction = last_end + (beat - remainder)
             if next_beat <= target_end:
-                prev_onset, prev_dur = positions[-1]
-                positions[-1] = (prev_onset, prev_dur + (next_beat - last_end))
+                if shorts[-1]:
+                    # The snap keeps its duration; the gap to the next
+                    # beat becomes a fresh free position.
+                    positions.append((last_end, next_beat - last_end))
+                    knot_mask.append(False)
+                    shorts.append(False)
+                else:
+                    prev_onset, prev_dur = positions[-1]
+                    positions[-1] = (
+                        prev_onset, prev_dur + (next_beat - last_end),
+                    )
                 last_end = next_beat
 
     # Add beat-aligned positions
@@ -162,6 +179,7 @@ def _extend_grid(
             break
         positions.append((last_end, dur))
         knot_mask.append(False)
+        shorts.append(False)
         last_end += dur
         iteration += 1
 
@@ -169,6 +187,7 @@ def _extend_grid(
         positions=tuple(positions),
         knot_mask=tuple(knot_mask),
         transform_name=grid.transform_name,
+        dotted_short_mask=tuple(shorts),
     )
 
 
@@ -183,6 +202,7 @@ def _truncate_grid(
     """
     positions: list[tuple[Fraction, Fraction]] = []
     knot_mask: list[bool] = []
+    shorts: list[bool] = []
 
     for i, (onset, dur) in enumerate(grid.positions):
         if onset >= boundary:
@@ -192,6 +212,7 @@ def _truncate_grid(
             dur = boundary - onset
         positions.append((onset, dur))
         knot_mask.append(grid.knot_mask[i])
+        shorts.append(grid.short_at(index=i))
 
     assert len(positions) > 0, (
         f"_truncate_grid: all positions at or after boundary {boundary}"
@@ -200,6 +221,7 @@ def _truncate_grid(
         positions=tuple(positions),
         knot_mask=tuple(knot_mask),
         transform_name=grid.transform_name,
+        dotted_short_mask=tuple(shorts),
     )
 
 

@@ -42,6 +42,11 @@ class TransformedGrid:
     positions: tuple[tuple[Fraction, Fraction], ...]  # (onset, duration)
     knot_mask: tuple[bool, ...]                       # True = skeleton knot
     transform_name: str
+    # #0019 (OD-5): True marks the SHORT of a dotted pair (the snap).
+    # Grid post-processing must never stretch a marked position — a
+    # stretched snap degenerates the figure (3/16+1/16 -> 3/16+3/16, a
+    # tresillo). None = the producer creates no dotted pairs.
+    dotted_short_mask: tuple[bool, ...] | None = None
 
     def __post_init__(self) -> None:
         assert len(self.positions) == len(self.knot_mask), (
@@ -49,6 +54,19 @@ class TransformedGrid:
             f"knot_mask length {len(self.knot_mask)}"
         )
         assert len(self.positions) > 0, "TransformedGrid must have at least one position"
+        assert (
+            self.dotted_short_mask is None
+            or len(self.dotted_short_mask) == len(self.positions)
+        ), (
+            f"dotted_short_mask length {len(self.dotted_short_mask)} != "
+            f"positions length {len(self.positions)}"
+        )
+
+    def short_at(self, index: int) -> bool:
+        """True iff position *index* is a marked dotted short."""
+        if self.dotted_short_mask is None:
+            return False
+        return self.dotted_short_mask[index]
 
 
 @dataclass(frozen=True)
@@ -202,34 +220,52 @@ def _subdivide_note(
     n: int,
     pattern: str,
     min_input_duration: Fraction,
-) -> tuple[list[Fraction], list[bool]]:
-    """Subdivide a single note.  Returns (durations, knot_mask_segment).
+) -> tuple[list[Fraction], list[bool], list[bool]]:
+    """Subdivide a single note.
 
+    Returns (durations, knot_mask_segment, dotted_short_segment).
     First sub-note is always a knot; subsequent sub-notes are free.
+    The dotted-short segment marks the SHORT of a dotted pair (#0019)
+    so downstream grid surgery never stretches the snap.
     If the note is too short or the subdivision produces invalid
     durations, returns the original note unchanged (as a knot).
     """
     # Too short to subdivide
     if duration < min_input_duration:
-        return [duration], [True]
+        return [duration], [True], [False]
 
     # No subdivision requested
     if n <= 1:
-        return [duration], [True]
+        return [duration], [True], [False]
 
     # Compute sub-durations
+    shorts: list[bool]
     if pattern == "equal":
-        parts: list[Fraction] = _subdivide_equal(duration=duration, n=n)
+        # #0019 root cause: halving a DOTTED value "equally" produces
+        # two dotted halves (3/8 -> 3/16+3/16), the dot without its
+        # snap — with the next note a 3+3+2 tresillo. A dotted note
+        # divides in two as long-short (undotted + remainder), the
+        # only baroque reading: 3/8 -> 1/4+1/8, 3/16 -> 1/8+1/16.
+        if n == 2 and duration.numerator == 3:
+            parts: list[Fraction] = [
+                duration * Fraction(2, 3), duration * Fraction(1, 3),
+            ]
+            shorts = [False, True]
+        else:
+            parts = _subdivide_equal(duration=duration, n=n)
+            shorts = [False] * len(parts)
     elif pattern == "dotted":
         assert n == 2, (
             f"Dotted subdivision requires n=2, got n={n}"
         )
         parts = _subdivide_dotted(duration=duration)
+        shorts = [False, True]
     elif pattern == "reverse_dotted":
         assert n == 2, (
             f"Reverse-dotted subdivision requires n=2, got n={n}"
         )
         parts = _subdivide_reverse_dotted(duration=duration)
+        shorts = [True, False]
     else:
         assert False, f"Unknown subdivision_pattern: {pattern!r}"
 
@@ -239,12 +275,13 @@ def _subdivide_note(
     if not all(p in VALID_DURATIONS for p in parts):
         undot: list[Fraction] | None = _subdivide_undot(duration=duration)
         if undot is not None:
-            return undot, [True, False]
-        return [duration], [True]
+            # [undotted, dot-remainder]: the remainder is the snap.
+            return undot, [True, False], [False, True]
+        return [duration], [True], [False]
 
     # Knot mask: first is knot, rest are free
     mask: list[bool] = [True] + [False] * (len(parts) - 1)
-    return parts, mask
+    return parts, mask, shorts
 
 
 # ---------------------------------------------------------------------------
@@ -322,6 +359,7 @@ def _apply_diminish(
     """Diminish: subdivide notes per the subdivisions list."""
     all_durs: list[Fraction] = []
     all_mask: list[bool] = []
+    all_shorts: list[bool] = []
 
     for i, dur in enumerate(base_durations):
         # Get subdivision count; default to 1 if index beyond list
@@ -330,7 +368,7 @@ def _apply_diminish(
             if i < len(transform.subdivisions)
             else 1
         )
-        parts, mask = _subdivide_note(
+        parts, mask, shorts = _subdivide_note(
             duration=dur,
             n=n,
             pattern=transform.subdivision_pattern,
@@ -338,6 +376,7 @@ def _apply_diminish(
         )
         all_durs.extend(parts)
         all_mask.extend(mask)
+        all_shorts.extend(shorts)
 
     # Build positions with onsets
     positions: list[tuple[Fraction, Fraction]] = []
@@ -350,6 +389,7 @@ def _apply_diminish(
         positions=tuple(positions),
         knot_mask=tuple(all_mask),
         transform_name=transform.name,
+        dotted_short_mask=tuple(all_shorts),
     )
 
 
