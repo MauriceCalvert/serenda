@@ -144,13 +144,31 @@ form, and the treble-wandering left hand (#0015).
     becomes: zero ERRORS per piece. Mutation fixtures for the tier
     assignment and the pedal exemption ship with the change.
 
+11. **D013 pair gate relocation (RULED 2026-06-11: option B).**
+    The driver's common-offset D013/R015 pair walk moves VERBATIM
+    into the generator's pair gate — same derived-seed stride
+    (prime 100003), same per-mode statement walk, same 13-step
+    line-span cap — so the pipeline's output stays byte-identical
+    for every seed, including the burned-seed sequence. The
+    driver's selection loop is deleted; the generator becomes the
+    single source of truth (L017, D010: generators prevent). This
+    ruling is the ruling-3 freeze amendment for exactly this
+    change; direct generator callers now see gated pairs (the
+    point). PR-011/012's attack-only sampling stays as a cheap
+    early filter; the walk is the authority.
+
+## Session constraint
+
+`tools/lab/` (and `tests/lab_core_test.py`) belong to a different
+session and MUST NOT be modified by v1.3 work. New YAML knobs are
+free to appear (the lab auto-scans); no lab file is touched.
+
 ## Carried over
 
-- Pedal-fourth (cadential 6-4) R015 flags: D012 scoping decision,
-  belongs with the criterion-2/#0008 gate discussion.
-- DC unreachable in minor journeys (minor arrivals map to HC);
-  cadence variety lever once the cadence budget (item 2) lands.
-- D013 pair gate location (workflow/todo.md), unchanged.
+- (resolved into item 10) Pedal-fourth R015 flags / D012 scoping /
+  criterion-2 gate definition.
+- (resolved into item 9) DC unreachable in minor journeys.
+- (resolved into item 11) D013 pair gate location.
 
 ## Acceptance
 
