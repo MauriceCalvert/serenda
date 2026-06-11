@@ -1,5 +1,54 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## Third listening — operator notes (2026-06-11, output/v1_2, partial)
+
+Operator observations, verbatim in substance:
+1. invention_C_13 bars 17-18: odd dissonances.
+2. Cadences too frequent — closes at bars 11, 12, 16, 21, 25, 26.
+3. All five pieces follow an identical pattern; different seeds
+   should produce different styles, rhythms, forms.
+
+### Diagnosis (from the artifacts)
+
+1. **Bars 17-18 = uncoordinated chromatic spelling at the Am
+   inversion entry** (finding #0014). Voice 0 takes the ascending
+   melodic-minor form (F#3, G#3) under the grid's `Am V D` slot
+   while voice 1 simultaneously sounds C4 against the G# (the
+   major/minor clash; C is no tone of E-G#-B) and F natural half a
+   beat after the F# (cross-relation). Three mechanisms: spell_line
+   raises per voice line with no cross-voice coordination; the
+   entry-slot I|V heuristic declares a functioning dominant over
+   (inverted) subject content that does not outline V; and no
+   checker detects cross-relations (R014 class 4 is in the
+   relaxation order but unguarded), so the gate passed the
+   candidate.
+
+2. **Cadence density is structural.** One cadence per key arrival +
+   the 5-key journey squeezed into the 35%-80% span of 34 bars =
+   arrivals every 4-5 bars from bar 13; each spawns a 1-2 bar stamp
+   plus a 2-bar entry immediately after. Mid-piece episodes shrink
+   to 1-2 bars: the texture that should dominate an invention is
+   crowded out by punctuation (stamp-entry-stamp treadmill, bars
+   11-26).
+
+3. **The plan layer is 100% seed-blind — and mode-blind.** All five
+   pieces (both modes, both affects, both tension curves) cadence at
+   exactly bars 12/16/21/26/34 and enter at exactly bars
+   1/3/13/17/22/27/29. total_bars is the genre constant, the journey
+   is the genre constant, arrival bars are fixed proportions, the
+   tension curve is sampled at the same bars, so cadence types,
+   treatments and section geometry are identical piece to piece;
+   only the subject pair varies. A005 assigns RNG to the planner —
+   the planner currently uses none. Seed-to-seed variety requires
+   seed-derived structural decisions (bar count, journey selection,
+   arrival jitter, entry scheduling), all still deterministic per
+   seed (criterion 1).
+
+Disposition: remediation drafted as v1_3_plan.md — NOT ratified, NOT
+executed. #0014 filed (open) for the bars-17/18 class.
+
+---
+
 ## Addendum: v1.2 functional-harmony batch (2026-06-11, output/v1_2)
 
 The ratified v1_2_plan executed in full (M1-M7): HarmonicGrid

@@ -1,0 +1,91 @@
+# v1.3 plan — form variety + spelling coordination (DRAFT)
+
+Status: DRAFT 2026-06-11 — NOT ratified, NOT executed. Drafted from
+the third-listening notes (workflow/bob_chaz_v1_batch.md): odd
+dissonances at C_13 bars 17-18 (#0014), cadence congestion, and
+five pieces sharing one identical form. Awaiting operator
+ratification in chat; the open questions at the bottom need explicit
+rulings.
+
+## Phase F — seed-aware form (the sameness and the congestion)
+
+1. **Seed-derived structural variation.** A deterministic per-piece
+   generator seeded from brief.seed drives plan-level choices (A005:
+   RNG belongs in the planner; same seed -> same piece, criterion 1
+   intact):
+   - total_bars drawn from the genre range (invention ~30-40)
+     instead of the constant 34;
+   - development journey SELECTED from the genre pool (e.g. 2-3 of
+     [V, vi, ii] / [III, v, iv], order varied within functional
+     sense) instead of always all three;
+   - key-arrival bars jittered around the current proportions
+     (+/- 2 bars);
+   - entry voice order and stretto/inversion appetite varied;
+   - exordium recipe variant chosen per seed where the data offers
+     alternatives (standard/stretto/inverted_answer expositions
+     exist in data/exordia/).
+
+2. **Cadence thinning.** Not every key arrival earns a stamp: an
+   arrival whose tension sits below a threshold becomes a PASSING
+   modulation — the key changes inside the episode, no cadence, no
+   entry. Target 2-3 interior cadences per piece (Bach's inventions
+   modulate more than they close). The tension-driven type/template
+   tables stay for the cadences that survive.
+
+3. **Entries decoupled from cadences.** Drop the
+   entry-after-every-cadence rule: development entries only where
+   the form wants a statement (e.g. alternate arrivals, or the
+   climax region); elsewhere the episode runs through the joint.
+   Episodes regain 4-6 bar spans mid-piece — the invention's
+   actual fabric.
+
+## Phase X — the bars-17/18 dissonance class (#0014)
+
+4. **Cross-voice spelling coordination.** Spell a section's voices
+   TOGETHER: a raise is suppressed when the other voice sounds the
+   natural pc within the same slot window (and conversely, a line
+   already committed to the raised form forbids the simultaneous
+   natural). One mode per slot, both voices agree.
+
+5. **Entry slots from the sounding line.** Derive entry-bar harmony
+   from the treatment-transformed lead line's strong-beat degrees
+   (best-fit chord per bar, functions.yaml unchanged) instead of
+   the tonic-half/dominant-half guess — inversions stop being
+   declared dominant where they outline nothing of the kind.
+
+6. **cross_relation fault class.** Piece checker detects a raised pc
+   against its natural within one slot window at common offsets
+   (R014 class 4, currently unguarded); ships with mutation
+   fixtures; the entry gate then rejects what bars 17-18 sound like.
+
+## Operator decisions needed before execution
+
+- **OD-1: variety scope.** Item 1 varies WHICH structural knobs by
+  seed. Confirm the list (bar count, journey selection, arrival
+  jitter, voice order, exordium variant) or trim it. Note rhythm
+  identity within a piece comes from the subject pair (frozen v8
+  path) — form variety is what the planner can offer without
+  touching the freeze.
+- **OD-2: cadence budget.** Item 2's target (2-3 interior cadences)
+  and the demotion criterion (tension threshold vs fixed quota).
+- **OD-3: #0014 suppression direction.** When voices conflict in a
+  D slot, prefer suppressing the raise (safe, loses some leading
+  tones) or moving the natural line's spelling up (keeps the
+  dominant colour, touches more notes)? Item 4 proposes suppressing
+  the raise as the conservative default.
+
+## Carried over
+
+- Pedal-fourth (cadential 6-4) R015 flags: D012 scoping decision,
+  belongs with the criterion-2/#0008 gate discussion.
+- DC unreachable in minor journeys (minor arrivals map to HC);
+  cadence variety lever once the cadence budget (item 2) lands.
+- D013 pair gate location (workflow/todo.md), unchanged.
+
+## Acceptance
+
+Regenerated 5-seed batch (same seeds, output/v1_3) where the five
+plans DIFFER (bar counts, cadence bars, journey shapes), interior
+cadences number 2-3, C_13's bars 17-18 class is absent batch-wide
+(cross_relation count zero), plus suite green, validate.py clean,
+Bob->Chaz checkpoint, fourth listening as the gate.
