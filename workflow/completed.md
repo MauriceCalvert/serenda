@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-12 (04:30) V1.4 M8: weights landed (OD-2 = S40/L10), M5b figure draw + Rule of Three, batch output/v1_4
+
+Operator rulings in chat: OD-2 audition verdict "all equally bland"
+-> S=40/L=10 landed on the census tiebreak (subject_step_weight 40,
+stepwise_bonus 40, leap_bonus 10 in sg_tunables.yaml — the ruling-3
+calibration move); figuration fixes folded in; v1_5 skeleton next.
+
+M5b (the Andante figuration lessons): figure selection now DRAWS
+from the best tier weighted by the table's historical frequencies
+via a stable gap hash (no RNG, A005) instead of argmax — "style is
+the distribution of figures, not their legality" — and the Rule of
+Three blocks a third consecutive statement of one figure
+(repeatable attribute honoured; forced repeat only when the pool is
+a blocked singleton). Per-voice history threads through the
+renderer; spec section 12 amended.
+
+Batch output/v1_4 (same five seeds): smooth up on every piece
+(batch 0.40 -> 0.46), mean interval down on all five, 118 figure
+selections across 15 distinct figures, 8 errors all in ONE class
+(cadence-seam parallels, #0008 class 5), deterministic re-cut
+hash-equal. Bob->Chaz close-out + the operator's interim notes
+(cadence airtime, bass floor, C_7 15-16 tritone vertical, Am_2026
+16-17 praise) recorded in workflow/bob_chaz_v1_batch.md. Suite 411
+green. AWAITING FIFTH LISTENING.
+
 ## 2026-06-12 (03:15) LAB (inherited): OD-2 knobs reachable, widget knobs sorted; audition batches rendered
 
 The lab session ended and handed the lab over. Changes:

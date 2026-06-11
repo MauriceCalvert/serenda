@@ -1,17 +1,17 @@
 # v1.4 plan — the line pass (figuration + leap diet)
 
-Status: FULLY RATIFIED in chat 2026-06-11 (OD-1/3/5/6/7 as
-recommended; OD-4 ruled C6 = 84, amending the drafted D6; OD-2
-ruled option (a) — sweep + shortlist audition with the >=50%/>=55%
-dashboard targets — after explanation). M1-M7 EXECUTED 2026-06-12
-(commits in workflow/completed.md): #0017/#0018/#0019/#0001
-implemented, figuration + treatments wired, sweep shortlist
-published in workflow/leap_diet_sweep.md. M8 (weight landing +
-output/v1_4 batch + Bob->Chaz) AWAITS the operator's OD-2 lab
-audition verdict in chat. New finding from the work: #0020 (CP-SAT
-wall-clock nondeterminism, high, open — needs its own ruling).
-Findings referenced: #0017, #0018, #0019 (fourth listening), #0001
-(old-open), plus the index.md headline gaps.
+Status: EXECUTED IN FULL (M1-M8) 2026-06-12; batch output/v1_4
+awaiting the fifth listening. All seven ODs ruled 2026-06-11
+(OD-1/3/5/6/7 as recommended; OD-4 ruled C6 = 84; OD-2 ruled option
+a). OD-2 audition verdict 2026-06-12: the candidate subjects sound
+"equally bland" — S=40/L=10 landed on the census tiebreak
+(operator-ruled), and SUBJECT QUALITY became the v1.5 headline. The
+operator additionally ruled the M5b figuration fixes (weighted draw
++ Rule of Three, the Andante lessons) folded into M8. New findings
+from the work: #0020 (CP-SAT wall-clock nondeterminism, high, open)
+and #0021 (exordium degree/pl mismatch on steppy subjects, medium,
+open). Close-out in workflow/bob_chaz_v1_batch.md; next plan:
+v1_5_plan.md.
 
 Trigger: fourth listening on output/v1_3 (partial; recorded with
 Bob's full read and Chaz's diagnosis in

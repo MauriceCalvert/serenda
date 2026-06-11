@@ -1,5 +1,73 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## v1.4 close-out (2026-06-12, output/v1_4) — AWAITING FIFTH LISTENING
+
+v1_4_plan M1-M8 executed. OD-2 audition verdict (operator, in chat):
+the four candidate subjects are "all equally bland (and quite
+poor)" — the leap diet moves the census, not the quality; S=40/L=10
+landed on the census tiebreak (operator-ruled). Subject QUALITY is
+the v1.5 headline (gesture vocabulary; see v1_5_plan draft). The
+operator's interim notes on the v8_reference audition batch (same
+pipeline, old weights) are recorded here as binding input:
+
+1. Too many cadences (Am_99 bars 11-12/14/21-22; C_7; C_13).
+   Chaz: within the v1.3 budget (3 interior) but each close occupies
+   3-4 bars of airtime (prep pedal + 2-bar stamp + entry); the
+   punctuation-to-fabric ratio is the complaint, not the count.
+   Structural ruling needed (budget and/or prep length) — v1.5.
+2. Bass too low (Am_99 19/26/29; Am_2026; C_7). Chaz: confirmed in
+   the v1_4 artifacts — voice 1 minima 30/36/38/40/35 per piece;
+   the M3 tessitura ceiling makes wide lines overflow DOWNWARD and
+   the keyboard has no planning floor. Symmetric tessitura_low —
+   v1.5.
+3. C_7 bars 15-16 "weird intervals" (v8_reference artifact). Chaz:
+   the #0017 re-derived knots exclude octave classes but admit the
+   tritone vertical (B5 over F4 at 15.25, 18 semitones, inside the
+   Am dominant area): harmonically warranted, audibly exposed.
+   Candidate filter should treat the tritone like class 0 — v1.5.
+4. Am_2026 bars 16-17 "superb rhythm" (positive; dotted-snap fix +
+   figuration zone).
+
+Dashboard (errors gate per criterion 2; warnings inform):
+
+```
+seed  bars  notes  errors  warns  smooth  stepw0  stepw1  mean_iv
+42    32    276    2       5      0.447   0.468   0.424   4.32
+7     32    275    3       15     0.490   0.503   0.475   3.91
+13    33    299    1       12     0.524   0.562   0.481   3.67
+99    30    237    1       16     0.430   0.456   0.398   4.47
+2026  31    255    1       19     0.424   0.464   0.381   4.08
+```
+
+**Bob (from the files, confidence flagged).** The lines walk at
+last: every piece's stepwise share is up (batch 0.40 -> 0.46;
+mean interval down on all five, seed 13 from 4.59 to 3.67 — high
+confidence, it is arithmetic). The new subjects are smoother but,
+per the operator's own ear, not better tunes — blandness was never
+the leap count; that reckoning is v1.5's. The episode surfaces no
+longer photocopy: 118 figure selections across 15 distinct figures
+(the draw + Rule of Three working; the argmax played the same three
+figures forever). No planing, no tresillo, no tessitura squeaks
+anywhere in the batch (high confidence: census, traces and pitch
+extrema agree). What the ear will catch next: the closes still
+take too much airtime, and the left hand digs to the keyboard's
+bottom keys in the minor pieces (low confidence on how damaging;
+the operator already flagged both).
+
+**Chaz (brief).** Errors 8 batch-wide, identical count to v1_3 but
+now a SINGLE class: every error is a cadence/section-seam parallel
+(#0008 class 5; seed 7 carries 3). The exordium range class is
+retired (M3), unwarranted_chromatic/cross_relation/voice_crossing
+all zero, range faults zero. Warnings rose (67 vs 52) — new
+subjects, new seams; all dashboard-tier. Deterministic: the full
+batch re-cut hash-equal (same machine state; #0020 caveat stands).
+Figure traces (D003) name every selection. The seam-parallel class
+is now the whole criterion-2 gap and needs the seam contract
+(#0008 resolution path item 2) — proposed for v1.5.
+
+AWAITING FIFTH LISTENING: output/v1_4/*.mid (A/B against
+output/v1_3 and output/od2_audition/v8_reference).
+
 ## Fourth listening — operator notes (2026-06-11, output/v1_3, partial)
 
 Operator observations:
