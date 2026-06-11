@@ -661,22 +661,28 @@ def _figure_targets(
     voice: int,
     rep_onset: Fraction,
     bar_length: Fraction,
+    figure_history: dict[int, list[str]],
 ) -> list[int | None]:
     """Diminution-figure targets for one voice's grid (v1_4 Phase F),
     traced with the selected figure names (D003). The bass voice
-    (voice 1) draws from the bass table first."""
+    (voice 1) draws from the bass table first. *figure_history* is
+    the per-voice selection accumulator across the episode's
+    repetitions: it feeds the Rule of Three (no figure sequences more
+    than twice in a row) and is extended here."""
     targets, names = figure_targets_for_voice(
         knots=knots, grid=grid, harmonic_grid=harmonic_grid,
         frame_key=key, mode=mode,
         density_pref=DENSITY_BY_TRANSFORM_TYPE[transform_type],
         phrase_start=phrase_start, phrase_end=phrase_end,
         cadence_onset=cadence_onset, bass=(voice == 1),
+        recent=tuple(figure_history.get(voice, [])),
     )
     if names:
         get_tracer().trace_decision(
             f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
             f"v{voice} figures {names} (Phase F)"
         )
+        figure_history.setdefault(voice, []).extend(names)
     return targets
 
 
@@ -957,6 +963,9 @@ def render_episode(
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
     leader_voices: list[int] = []
+    # Per-voice figure selections across the whole episode (M5b): the
+    # Rule of Three reads this so no figure sequences more than twice.
+    figure_history: dict[int, list[str]] = {}
 
     for r in range(spec.repetition_count):
 
@@ -1081,6 +1090,7 @@ def render_episode(
                 phrase_start=phrase_start, phrase_end=phrase_end,
                 cadence_onset=cadence_onset, voice=leader_voice,
                 rep_onset=rep_onset, bar_length=bar_length,
+                figure_history=figure_history,
             )
             l_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(l_grid.positions),
@@ -1147,6 +1157,7 @@ def render_episode(
                 phrase_start=phrase_start, phrase_end=phrase_end,
                 cadence_onset=cadence_onset, voice=follower_voice,
                 rep_onset=rep_onset, bar_length=bar_length,
+                figure_history=figure_history,
             )
             f_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(f_grid.positions),
@@ -1208,6 +1219,7 @@ def render_episode(
                     phrase_start=phrase_start, phrase_end=phrase_end,
                     cadence_onset=cadence_onset, voice=follower_voice,
                     rep_onset=rep_onset, bar_length=bar_length,
+                    figure_history=figure_history,
                 ),
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
@@ -1243,6 +1255,7 @@ def render_episode(
                     phrase_start=phrase_start, phrase_end=phrase_end,
                     cadence_onset=cadence_onset, voice=leader_voice,
                     rep_onset=rep_onset, bar_length=bar_length,
+                    figure_history=figure_history,
                 ),
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
@@ -1302,6 +1315,7 @@ def render_episode(
                             voice=follower_voice,
                             rep_onset=rep_onset,
                             bar_length=bar_length,
+                            figure_history=figure_history,
                         ),
                         phrase_position_start=phrase_start,
                         phrase_position_end=phrase_end,
@@ -1442,6 +1456,7 @@ def render_episode(
                 phrase_start=0.8, phrase_end=1.0,
                 cadence_onset=cadence_onset, voice=leader_voices[-1],
                 rep_onset=tail_onset, bar_length=bar_length,
+                figure_history=figure_history,
             ),
             phrase_position_start=0.8, phrase_position_end=1.0,
         )
@@ -1503,6 +1518,7 @@ def render_episode(
                     cadence_onset=cadence_onset,
                     voice=1 - leader_voices[-1],
                     rep_onset=tail_onset, bar_length=bar_length,
+                    figure_history=figure_history,
                 ),
                 phrase_position_start=0.8, phrase_position_end=1.0,
             )

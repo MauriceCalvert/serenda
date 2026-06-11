@@ -1703,11 +1703,20 @@ equals the knot interval and whose note count equals the gap length
 exactly are filtered by minor_safe (frame mode), requires_leading_tone
 (the HarmonicGrid slot's declared raises, the OD-1/B2 warrant) and
 cadential_safe (phrase position past the solver's cadence_onset), then
-ranked deterministically: smooth figures (no internal move beyond a
-third) first, then density match against the repetition's
-rhythm-transform class (the tension coupling, v1_1 item 3a), then -
-for the bass table, which carries fixed durations - an exact duration
-match against the gap's grid, then table weight, then name. The bass
+tiered: smooth figures (no internal move beyond a third) first, then
+density match against the repetition's rhythm-transform class (the
+tension coupling, v1_1 item 3a), then - for the bass table, which
+carries fixed durations - an exact duration match against the gap's
+grid. Within the best tier the figure is DRAWN, weighted by the
+table's historical-frequency weights, via a stable hash of the gap's
+coordinates: "style is the distribution of figures, not their
+legality" (the Andante figuration lesson; an argmax played one figure
+per interval forever). No RNG - the hash is pure arithmetic on the
+gap, identical every run (A005). The Rule of Three rides the
+per-voice selection history threaded through the renderer: a figure
+may sequence at most twice consecutively (a non-repeatable figure not
+even that); blocked figures fall through to worse tiers, and a forced
+repeat is tolerated only when every candidate is blocked. The bass
 voice (voice 1) draws from bass_diminutions.yaml before the melodic
 table. Arrival-anchored shorter figures were tried and rejected: the
 mid-gap return to the departure pitch manufactures the very leap the

@@ -26,6 +26,7 @@ the grids the transforms actually emit).
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -64,6 +65,7 @@ class Figure:
     requires_leading_tone: bool
     max_density: str                  # "low" | "medium" | "high"
     durations: tuple[Fraction, ...] | None  # bass figures only
+    repeatable: bool = True           # may this figure sequence?
 
     def __post_init__(self) -> None:
         assert len(self.degrees) >= 2, f"{self.name}: needs >= 2 notes"
@@ -121,6 +123,7 @@ def load_melodic_figures() -> dict[int, tuple[Figure, ...]]:
                 requires_leading_tone=bool(e["requires_leading_tone"]),
                 max_density=str(e["max_density"]),
                 durations=None,
+                repeatable=bool(e["repeatable"]),
             )
             assert fig.delta == delta, (
                 f"{path.name}:{fig.name}: degrees end at {fig.delta}, "
@@ -175,6 +178,24 @@ def load_bass_figures() -> dict[int, tuple[Figure, ...]]:
     return _bass_cache
 
 
+def _unit_interval(token: str) -> float:
+    """Stable hash of *token* into [0, 1). Not RNG (A005): pure
+    arithmetic on the gap's own coordinates, identical every run."""
+    digest: bytes = hashlib.md5(token.encode("ascii")).digest()
+    return int.from_bytes(digest[:8], "big") / 2 ** 64
+
+
+def _blocked_by_history(fig: Figure, prior: list[str]) -> bool:
+    """Rule of Three (Andante figuration lesson): a figure may
+    sequence at most twice in a row; a non-repeatable figure may not
+    even do that."""
+    if not prior or prior[-1] != fig.name:
+        return False
+    if not fig.repeatable:
+        return True
+    return len(prior) >= 2 and prior[-2] == fig.name
+
+
 def figure_targets_for_voice(
     knots: list[EpisodeKnot],
     grid: TransformedGrid,
@@ -186,12 +207,19 @@ def figure_targets_for_voice(
     phrase_end: float,
     cadence_onset: float,
     bass: bool,
+    recent: tuple[str, ...] = (),
 ) -> tuple[list[int | None], list[str]]:
     """Per-grid-position figure targets (None = no figure) + names.
 
-    For each consecutive knot pair with free positions between, the
-    best-fitting figure's interior degrees become pitch-level targets
-    at the free positions. Selection is fully deterministic.
+    For each consecutive knot pair with free positions between, a
+    figure fitting the gap exactly is drawn from the best-ranked
+    equivalence class, weighted by the table's historical-frequency
+    weights via a stable hash of the gap's coordinates — "style is
+    the distribution of figures, not their legality" (Andante
+    figuration.md): an argmax played the same figure for the same
+    interval forever. *recent* is the voice's selection history from
+    earlier repetitions; the Rule of Three blocks a third consecutive
+    statement of the same figure. Fully deterministic per piece.
     """
     assert density_pref in _DENSITY_RANK, f"density_pref {density_pref!r}"
     n: int = len(grid.positions)
@@ -228,7 +256,7 @@ def figure_targets_for_voice(
             d for _o, d in grid.positions[a:b + 1]
         )
 
-        best: tuple[tuple[int, int, int, float, str], Figure] | None = None
+        ranked: list[tuple[tuple[int, int, int], Figure]] = []
         for table in tables:
             for fig in table.get(delta, ()):
                 # Exact fit only: the figure's notes map one-to-one
@@ -248,25 +276,59 @@ def figure_targets_for_voice(
                 duration_mismatch: int = int(
                     fig.durations is not None and fig.durations != gap_durs
                 )
-                rank: tuple[int, int, int, float, str] = (
+                tier: tuple[int, int, int] = (
                     int(not fig.is_smooth),
                     abs(
                         _DENSITY_RANK[fig.max_density]
                         - _DENSITY_RANK[density_pref]
                     ),
                     duration_mismatch,
-                    -fig.weight,
-                    fig.name,
                 )
-                if best is None or rank < best[0]:
-                    best = (rank, fig)
-            if best is not None:
+                ranked.append((tier, fig))
+            if ranked:
                 break  # bass table takes precedence for the bass voice
-        if best is None:
+        if not ranked:
             continue
-        fig = best[1]
-        for i in range(1, len(fig.degrees) - 1):
-            targets[a + i] = k_a.pitch_level + fig.degrees[i]
-        names.append(fig.name)
+
+        # Weighted draw from the best tier, Rule of Three applied.
+        # Blocked figures fall through to worse tiers before being
+        # tolerated at all (a forced repeat beats no figure).
+        prior: list[str] = list(recent) + names
+        chosen: Figure | None = None
+        for tier_key in sorted({t for t, _f in ranked}):
+            pool: list[Figure] = sorted(
+                (f for t, f in ranked
+                 if t == tier_key and not _blocked_by_history(
+                     fig=f, prior=prior,
+                 )),
+                key=lambda f: f.name,
+            )
+            if pool:
+                total: float = sum(f.weight for f in pool)
+                x: float = _unit_interval(
+                    token=(
+                        f"{k_a.onset}|{delta}|{k_a.pitch_level}"
+                        f"|{bass}|{len(prior)}"
+                    ),
+                ) * total
+                for f in pool:
+                    x -= f.weight
+                    if x <= 0:
+                        chosen = f
+                        break
+                chosen = chosen if chosen is not None else pool[-1]
+                break
+        if chosen is None:
+            # Every candidate is history-blocked: tolerate the repeat
+            # from the best tier rather than leave the gap shapeless.
+            best_tier: tuple[int, int, int] = min(t for t, _f in ranked)
+            chosen = sorted(
+                (f for t, f in ranked if t == best_tier),
+                key=lambda f: f.name,
+            )[0]
+
+        for i in range(1, len(chosen.degrees) - 1):
+            targets[a + i] = k_a.pitch_level + chosen.degrees[i]
+        names.append(chosen.name)
 
     return targets, names

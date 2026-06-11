@@ -81,8 +81,87 @@ class CheckFigureSelection:
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
             bass=False,
         )
+        # The weighted draw picks among the smooth length-3 figures
+        # for delta -2; the scalar fill is the only one, so the draw
+        # is forced and the interior target is the passing tone.
         assert names == ["filled_third_down"]
         assert targets == [None, 1, None]
+
+    def check_selection_is_deterministic(self) -> None:
+        grid: TransformedGrid = _grid_of(
+            durs=[Fraction(1, 4)] * 3, knot_mask=[True, False, True],
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=3, pitch_level=2),
+            EpisodeKnot(onset=Fraction(1, 2), degree=1, pitch_level=0),
+        ]
+        hg: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
+        ))
+        results = [
+            figure_targets_for_voice(
+                knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
+                mode="major", density_pref="medium",
+                phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
+                bass=False,
+            )
+            for _ in range(3)
+        ]
+        assert results[0] == results[1] == results[2]
+
+    def check_rule_of_three_blocks_third_consecutive(self) -> None:
+        # A gap with several equal candidates (the two scalar bass
+        # fills at eighths): after two consecutive selections of the
+        # drawn figure, the third draw must pick the alternative.
+        grid: TransformedGrid = _grid_of(
+            durs=[Fraction(1, 8)] * 4,
+            knot_mask=[True, False, False, True],
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=4, pitch_level=3),
+            EpisodeKnot(onset=Fraction(3, 8), degree=1, pitch_level=0),
+        ]
+        hg: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
+        ))
+
+        def pick(recent: tuple[str, ...]) -> str:
+            _t, names = figure_targets_for_voice(
+                knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
+                mode="major", density_pref="medium",
+                phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
+                bass=True, recent=recent,
+            )
+            assert names, "no figure selected"
+            return names[0]
+
+        first: str = pick(recent=())
+        third: str = pick(recent=(first, first))
+        assert third != first, (
+            f"third consecutive statement of {first!r} not blocked"
+        )
+
+    def check_forced_repeat_when_pool_is_singleton(self) -> None:
+        # delta -2 at gap length 3 has exactly one melodic candidate;
+        # a forced repeat beats leaving the gap shapeless.
+        grid: TransformedGrid = _grid_of(
+            durs=[Fraction(1, 4)] * 3, knot_mask=[True, False, True],
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=3, pitch_level=2),
+            EpisodeKnot(onset=Fraction(1, 2), degree=1, pitch_level=0),
+        ]
+        hg: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
+        ))
+        _t, names = figure_targets_for_voice(
+            knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
+            mode="major", density_pref="medium",
+            phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
+            bass=False,
+            recent=("filled_third_down", "filled_third_down"),
+        )
+        assert names == ["filled_third_down"]
 
     def check_minor_unsafe_figures_excluded_in_minor(self) -> None:
         grid: TransformedGrid = _grid_of(
@@ -128,7 +207,9 @@ class CheckFigureSelection:
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
             bass=True,
         )
-        assert names == ["bass_scalar_down_8th"]
+        # Two scalar bass fills carry matching eighth durations; the
+        # weighted draw may take either — both walk the same path.
+        assert names[0] in {"bass_scalar_down_8th", "bass_scalar_fourth_down"}
         assert targets == [None, 2, 1, None]
 
 
