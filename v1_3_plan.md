@@ -1,11 +1,14 @@
-# v1.3 plan — form variety + spelling coordination (DRAFT)
+# v1.3 plan — form variety + spelling coordination
 
-Status: DRAFT 2026-06-11 — NOT ratified, NOT executed. Drafted from
-the third-listening notes (workflow/bob_chaz_v1_batch.md): odd
-dissonances at C_13 bars 17-18 (#0014), cadence congestion, and
-five pieces sharing one identical form. Awaiting operator
-ratification in chat; the open questions at the bottom need explicit
-rulings.
+Status: RATIFIED 2026-06-11 (operator rulings OD-1 "tier 1",
+OD-2 "max(1, bars//10)", OD-3 "suppress", OD-4 "planner+checker";
+scope additions ruled the same day: #0016 must be fixed, minor-mode
+DC made reachable). NOT yet executed. The D012/criterion-2 gate
+question is being ruled separately and does not block items 1-9.
+Drafted from the third-listening notes
+(workflow/bob_chaz_v1_batch.md): odd dissonances at C_13 bars 17-18
+(#0014), cadence congestion, five pieces sharing one identical
+form, and the treble-wandering left hand (#0015).
 
 ## Phase F — seed-aware form (the sameness and the congestion)
 
@@ -83,17 +86,13 @@ rulings.
 
 ## Operator decisions (rulings 2026-06-11)
 
-- **OD-1: variety scope — OPEN.** Operator: unsure; too many knobs
-  are difficult to control, too few narrow the field. Standing
-  recommendation to resolve the tension: a TIERED set. Tier 1
-  (v1.3, the photocopy-breakers, 3 knobs only): total_bars from the
-  genre range, development-journey selection from the genre pool,
-  arrival-bar jitter (+/- 2). Tier 2 (wired but frozen at defaults,
-  one switch each, audition later in the lab): entry voice order,
-  exordium recipe variant. Three live knobs are controllable —
-  each visible in the trace header — and already make the five
-  plans differ in length, route and cadence positions; cadence
-  VOICING variety falls out of them for free.
+- **OD-1: variety scope — RULED: tier 1.** Live seed-driven knobs
+  in v1.3 are exactly three (the photocopy-breakers): total_bars
+  from the genre range, development-journey selection from the
+  genre pool, arrival-bar jitter (+/- 2). Tier 2 (entry voice
+  order, exordium recipe variant) is wired but frozen at defaults
+  for later audition in the lab. Each live knob's drawn value is
+  printed in the trace header.
 - **OD-2: cadence budget — RULED.** Interior cadence budget =
   max(1, total_bars // 10), i.e. 3 for today's 34 bars, 3-4 across
   the seed-varied 30-40 range. Lowest-tension arrivals demoted
@@ -106,6 +105,25 @@ rulings.
   S001's full-span hard range stands; hand identity is enforced by
   anchor windows at planning time and a crossing fault class at
   checking time.
+
+## Phase G — scope additions (ruled 2026-06-11)
+
+8. **#0016: fugue_2 must plan (operator: "must be fixed").** The
+   fugue_2 genre asserts in formal planning for every brief/seed
+   (both failure modes tabled in the finding). Repair the planner
+   path until a fugue_2 brief produces a validated FormalPlan and a
+   rendered piece; fugue-specific quality calibration remains
+   post-v1.3, but the genre must stop being unplannable. (Ruling 2
+   names fugue a 2 as the v1.1-scope genre; the only new machinery
+   it may exercise is the answer generator and stretto.)
+
+9. **Minor-mode deceptive cadence (operator: "resolve").**
+   cadence_type_for's DC row fires only for major-key arrivals;
+   minor arrivals always map to HC, so no minor piece can swerve.
+   Add the minor row: a minor-key arrival at tension >= 0.75
+   (non-final) resolves deceptively — bass 5 -> 6 lands on the
+   submediant (natural VI in minor, the classic deception); the
+   renderer's existing DC substitution already supports it.
 
 ## Carried over
 
