@@ -3,11 +3,15 @@
 Status: FULLY RATIFIED in chat 2026-06-11 (OD-1/3/5/6/7 as
 recommended; OD-4 ruled C6 = 84, amending the drafted D6; OD-2
 ruled option (a) — sweep + shortlist audition with the >=50%/>=55%
-dashboard targets — after explanation). M2's weight VALUES still
-land only on the operator's audition verdict in chat; everything
-else executes now. Findings referenced: #0017, #0018, #0019
-(fourth listening), #0001 (old-open), plus the index.md headline
-gaps.
+dashboard targets — after explanation). M1-M7 EXECUTED 2026-06-12
+(commits in workflow/completed.md): #0017/#0018/#0019/#0001
+implemented, figuration + treatments wired, sweep shortlist
+published in workflow/leap_diet_sweep.md. M8 (weight landing +
+output/v1_4 batch + Bob->Chaz) AWAITS the operator's OD-2 lab
+audition verdict in chat. New finding from the work: #0020 (CP-SAT
+wall-clock nondeterminism, high, open — needs its own ruling).
+Findings referenced: #0017, #0018, #0019 (fourth listening), #0001
+(old-open), plus the index.md headline gaps.
 
 Trigger: fourth listening on output/v1_3 (partial; recorded with
 Bob's full read and Chaz's diagnosis in
