@@ -47,8 +47,26 @@ warnings stay on the dashboard/trace:
 | kind | severity |
 |---|---|
 | parallel_perfect, range, section_boundary, unwarranted_chromatic | error |
-| spacing | warning |
+| spacing, cross_relation, voice_crossing | warning |
 | unprepared_dissonance | error inside a cadence section (name `cadence@...`); warning elsewhere; with no sections given (partial fixtures, the entry gate) always warning |
+
+### `cross_relation` (R014 class 4; v1.3 item 6)
+
+Grid-dependent: a raised diatonic (pc one semitone above a natural
+pc of the slot's local key) in one voice against the natural form in
+another voice with an onset inside the same slot window. Generation
+prevents these (spell_lines coordination); the guard proves it.
+
+### `voice_crossing` (L004; v1.3 item 7, #0015)
+
+The lower-index voice sounding BELOW the higher-index voice over a
+contiguous run of common offsets spanning at least
+`VOICE_CROSSING_MIN_BAR_FRACTION` (half) of a bar. Sections with
+`crossing_exempt=True` (the driver marks development/peroration
+entries led by voice 1 — intentional invertible counterpoint) are
+silent. The entry realisation gate prefers the fewest warnings among
+error-free anchor candidates, so huddling/crossing candidates lose
+deterministically.
 
 ### Pedal exemption (R015 as amended, same ruling)
 

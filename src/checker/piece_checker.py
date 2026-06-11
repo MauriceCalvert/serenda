@@ -38,10 +38,15 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class PieceSection:
-    """A contiguous span of the piece with an exclusive end boundary."""
+    """A contiguous span of the piece with an exclusive end boundary.
+
+    crossing_exempt marks intentional inverted-register spans (L004:
+    invertible counterpoint — entries whose lead is the lower voice),
+    where the voice_crossing check stays silent."""
     name:  str
     start: Fraction
     end:   Fraction
+    crossing_exempt: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +120,15 @@ def check_piece(
             notes=notes,
             harmonic_grid=harmonic_grid,
         ))
+        faults.extend(_check_cross_relations(
+            by_voice=by_voice,
+            harmonic_grid=harmonic_grid,
+        ))
+    faults.extend(_check_voice_crossing(
+        by_voice=by_voice,
+        metre=metre,
+        sections=sections,
+    ))
 
     faults = _assign_severities(faults=faults, sections=sections)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
@@ -129,6 +143,123 @@ def check_piece(
 # ---------------------------------------------------------------------------
 # Voice timeline helpers
 # ---------------------------------------------------------------------------
+
+
+def _check_cross_relations(
+    by_voice: dict[int, list[Note]],
+    harmonic_grid: HarmonicGrid,
+) -> list[PieceFault]:
+    """R014 class 4 (v1_3_plan item 6): a raised diatonic in one voice
+    against its natural form in another voice inside the same slot
+    window — the false-relation class the third listening flagged.
+    Generation prevents these (spell_lines coordination); this guard
+    proves it (a validator that has never failed proves nothing)."""
+    faults: list[PieceFault] = []
+    voices: list[int] = sorted(by_voice.keys())
+    for i, va in enumerate(voices):
+        for vb in voices[i + 1:]:
+            for na in by_voice[va]:
+                slot = slot_at(grid=harmonic_grid, onset=na.onset)
+                scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
+                pc: int = na.pitch % 12
+                if pc in scale:
+                    continue
+                natural: int = (pc - 1) % 12
+                if natural not in scale:
+                    continue  # not a raised diatonic; unwarranted_chromatic's case
+                for nb in by_voice[vb]:
+                    if not (slot.start <= nb.onset < slot.end):
+                        continue
+                    if nb.pitch % 12 == natural:
+                        faults.append(PieceFault(
+                            kind="cross_relation",
+                            onset=max(na.onset, nb.onset),
+                            voices=(va, vb),
+                            detail=(
+                                f"raised pitch {na.pitch} (voice {va}) against "
+                                f"its natural {nb.pitch} (voice {vb}) inside "
+                                f"the {slot.numeral} slot at {slot.start} "
+                                f"(R014 class 4 false relation)"
+                            ),
+                        ))
+                        break
+    return faults
+
+
+def _check_voice_crossing(
+    by_voice: dict[int, list[Note]],
+    metre: tuple[int, int],
+    sections: list[PieceSection] | None,
+) -> list[PieceFault]:
+    """L004 (v1_3_plan item 7): persistent crossing — the lower-index
+    voice sounding BELOW the higher-index voice for at least half a
+    bar — outside crossing_exempt sections (intentional invertible
+    counterpoint). The #0015 interlocked-register class."""
+    from common.constants import VOICE_CROSSING_MIN_BAR_FRACTION
+
+    bl: Fraction = bar_length(metre=metre)
+    min_span: Fraction = bl * VOICE_CROSSING_MIN_BAR_FRACTION
+    exempt_windows: list[tuple[Fraction, Fraction]] = [
+        (s.start, s.end) for s in (sections or []) if s.crossing_exempt
+    ]
+
+    def exempt(t: Fraction) -> bool:
+        return any(start <= t < end for start, end in exempt_windows)
+
+    faults: list[PieceFault] = []
+    voices: list[int] = sorted(by_voice.keys())
+    for i, va in enumerate(voices):
+        for vb in voices[i + 1:]:
+            offsets: list[Fraction] = _pair_common_offsets(
+                a_notes=by_voice[va], b_notes=by_voice[vb],
+            )
+            run_start: Fraction | None = None
+            run_end: Fraction | None = None
+            for t in offsets:
+                na: Note | None = _note_sounding_at(vnotes=by_voice[va], position=t)
+                nb: Note | None = _note_sounding_at(vnotes=by_voice[vb], position=t)
+                assert na is not None and nb is not None
+                crossed: bool = na.pitch < nb.pitch and not exempt(t)
+                if crossed:
+                    if run_start is None:
+                        run_start = t
+                    run_end = min(
+                        na.onset + na.duration, nb.onset + nb.duration,
+                    )
+                    continue
+                if run_start is not None and run_end is not None:
+                    if run_end - run_start >= min_span:
+                        faults.append(_crossing_fault(
+                            va=va, vb=vb, start=run_start, end=run_end,
+                        ))
+                run_start = None
+                run_end = None
+            if (
+                run_start is not None
+                and run_end is not None
+                and run_end - run_start >= min_span
+            ):
+                faults.append(_crossing_fault(
+                    va=va, vb=vb, start=run_start, end=run_end,
+                ))
+    return faults
+
+
+def _crossing_fault(
+    va: int,
+    vb: int,
+    start: Fraction,
+    end: Fraction,
+) -> PieceFault:
+    return PieceFault(
+        kind="voice_crossing",
+        onset=start,
+        voices=(va, vb),
+        detail=(
+            f"voice {va} sounds below voice {vb} from {start} to {end} "
+            f"(persistent crossing, L004; hand identity lost, #0015)"
+        ),
+    )
 
 
 def _assign_severities(

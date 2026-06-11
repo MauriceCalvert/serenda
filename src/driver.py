@@ -371,11 +371,20 @@ def render_exordium(
 def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
     bl: Fraction = plan.bar_length
     sections: list[PieceSection] = []
-    for e in plan.entries:
+    exposition_count: int = plan.voice_count
+    by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
+    for idx, e in enumerate(by_bar):
+        # Development/peroration entries led by the LOWER voice invert
+        # the registers intentionally (the CS anchors below the lead's
+        # subject — invertible counterpoint, L004): the crossing check
+        # stays silent there. Exposition entries keep normal order.
         sections.append(PieceSection(
             name=f"entry@{e.bar}",
             start=(e.bar - 1) * bl,
             end=(e.bar - 1 + e.entry_bars) * bl,
+            crossing_exempt=(
+                idx >= exposition_count and e.lead_voice == 1
+            ),
         ))
     for ep in plan.episodes:
         sections.append(PieceSection(

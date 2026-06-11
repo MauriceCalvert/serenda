@@ -11,7 +11,10 @@ import logging
 import math
 from fractions import Fraction
 
-from common.constants import DOMINANT_PREP_BARS_FINAL
+from common.constants import (
+    DOMINANT_PREP_BARS_FINAL,
+    PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
+)
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -361,6 +364,15 @@ def pl_anchored_octaves(
     """
     assert len(degrees) == len(pitch_levels) and len(degrees) > 0
     lo, hi = register
+    if first_target is not None:
+        # Bounded coupling (v1_3_plan item 7, OD-4; #0015): the
+        # vertical anchor holds WITHIN the voice's territory — it may
+        # pull the opening pitch at most a fifth beyond the register
+        # edges, never drag the whole voice into the other's range.
+        first_target = max(
+            lo - PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
+            min(first_target, hi + PL_ANCHOR_REGISTER_MARGIN_SEMITONES),
+        )
     centre: int = (lo + hi) // 2 if first_target is None else first_target
 
     def line_pitches(first_octave: int) -> list[int]:
@@ -740,7 +752,8 @@ def _best_candidate_for_treatment(
     }
 
     best_spec: EntrySpec | None = None
-    best_faults: list | None = None
+    best_errors: list | None = None
+    best_key: tuple[int, int] | None = None
     for lead_drop in (0, 12, 5, 17):
         for delta in CS_ANCHOR_CANDIDATES:
             register, octaves = _fit_and_assign(
@@ -769,22 +782,25 @@ def _best_candidate_for_treatment(
                 spec=candidate, pair=pair, bar_length=bl,
                 anacrusis=anacrusis,
             )
-            # The gate rejects on ERRORS (D012 tiers, v1_3_plan item
-            # 10): non-cadential dissonance-preparation flags are
-            # warnings and no longer veto a treatment.
-            faults = [
-                f for f in check_piece(
-                    notes=notes,
-                    metre=pair.metre,
-                    voice_ranges=voice_ranges,
-                )
-                if f.severity == "error"
-            ]
-            if not faults:
+            # The gate rejects on ERRORS (D012 tiers, item 10); among
+            # error-free candidates it prefers the fewest WARNINGS
+            # (item 7: crossing/huddling candidates lose to clean
+            # ones without hard-vetoing the treatment). Deterministic:
+            # first candidate with the best (errors, warnings) wins.
+            all_faults = check_piece(
+                notes=notes,
+                metre=pair.metre,
+                voice_ranges=voice_ranges,
+            )
+            errors = [f for f in all_faults if f.severity == "error"]
+            warning_count: int = len(all_faults) - len(errors)
+            if not errors and warning_count == 0:
                 return candidate, []
-            if best_faults is None or len(faults) < len(best_faults):
+            key: tuple[int, int] = (len(errors), warning_count)
+            if best_key is None or key < best_key:
+                best_key = key
                 best_spec = candidate
-                best_faults = faults
+                best_errors = errors
 
-    assert best_spec is not None and best_faults is not None
-    return best_spec, best_faults
+    assert best_spec is not None and best_errors is not None
+    return best_spec, best_errors

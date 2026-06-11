@@ -33,6 +33,8 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "spacing",                # adjacent voices wider than the ceiling
     "section_boundary",       # R016
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
+    "cross_relation",         # R014 class 4 (v1_3_plan item 6)
+    "voice_crossing",         # L004, persistent, outside exemptions
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -48,7 +50,22 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "section_boundary",
     "unwarranted_chromatic",
 })
-PIECE_WARNING_KINDS: frozenset[str] = frozenset({"spacing"})
+PIECE_WARNING_KINDS: frozenset[str] = frozenset({
+    "spacing",
+    "cross_relation",   # R014 class 4 (v1_3_plan item 6)
+    "voice_crossing",   # L004 outside intentional contexts (item 7)
+})
+
+# Voice crossing is a fault only when PERSISTENT: voice 0 sounding
+# below voice 1 for at least this fraction of a bar (a passing moment
+# of crossing is ordinary two-voice writing).
+VOICE_CROSSING_MIN_BAR_FRACTION: Fraction = Fraction(1, 2)
+
+# Bounded coupling for pl-anchored octave assignment (item 7, OD-4):
+# a vertical anchor target may pull a voice's opening pitch at most
+# this far beyond its own register edges — the relationship holds
+# WITHIN the voice's territory instead of overriding it (#0015).
+PL_ANCHOR_REGISTER_MARGIN_SEMITONES: int = 7
 
 # Rounding grid for .note CSV offsets (4 decimal places).
 NOTE_CSV_DECIMALS: int = 4

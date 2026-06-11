@@ -440,3 +440,76 @@ def check_short_bass_note_is_no_pedal() -> None:
     ]
     faults = _check_piece(notes=notes, metre=METRE)
     assert "unprepared_dissonance" in _kinds(faults)
+
+
+# ---------------------------------------------------------------------------
+# cross_relation + voice_crossing (v1_3_plan items 6-7)
+# ---------------------------------------------------------------------------
+
+
+def check_cross_relation_detected_inside_one_slot() -> None:
+    """G# in one voice against G natural in the other within the same
+    V-of-Am slot: the false-relation class (mutation fixture; the
+    spell_lines coordination prevents these in generated output)."""
+    notes: list[Note] = [
+        _n(68, Fraction(1), Q, 0),     # G#4 over the V slot
+        _n(69, Fraction(1) + Q, Q, 0),
+        _n(55, Fraction(1), H, 1),     # G3 natural, same slot
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "cross_relation" in _kinds(faults)
+    cr = [f for f in faults if f.kind == "cross_relation"]
+    assert all(f.severity == "warning" for f in cr)
+
+
+def check_no_cross_relation_when_voices_agree() -> None:
+    notes: list[Note] = [
+        _n(68, Fraction(1), Q, 0),     # G#4
+        _n(69, Fraction(1) + Q, Q, 0),
+        _n(64, Fraction(1), H, 1),     # E3: chord tone, no G natural
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE, harmonic_grid=_am_grid(),
+    )
+    assert "cross_relation" not in _kinds(faults)
+
+
+def check_persistent_crossing_flagged() -> None:
+    """Voice 0 a third BELOW voice 1 for a whole bar (#0015)."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
+        _n(64, Fraction(0), H, 1), _n(65, H, H, 1),      # E4 F4 above
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "voice_crossing" in _kinds(faults)
+    vc = [f for f in faults if f.kind == "voice_crossing"]
+    assert all(f.severity == "warning" for f in vc)
+
+
+def check_momentary_crossing_not_flagged() -> None:
+    """A single crotchet of crossing is ordinary writing."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), Q, 0), _n(72, Q, Q * 3, 0),  # dips then up
+        _n(64, Fraction(0), Q, 1), _n(60, Q, Q * 3, 1),
+    ]
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert "voice_crossing" not in _kinds(faults)
+
+
+def check_crossing_exempt_section_stays_silent() -> None:
+    """An inverted-register entry (lead in the lower voice) is
+    intentional invertible counterpoint (L004)."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), H, 0), _n(62, H, H, 0),
+        _n(64, Fraction(0), H, 1), _n(65, H, H, 1),
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        sections=[PieceSection(
+            name="entry@1", start=Fraction(0), end=Fraction(1),
+            crossing_exempt=True,
+        )],
+    )
+    assert "voice_crossing" not in _kinds(faults)
