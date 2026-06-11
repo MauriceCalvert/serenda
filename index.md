@@ -88,7 +88,7 @@ mentions do not count as consumers.
 
 | file | what it is | consumers | status |
 |---|---|---|---|
-| `treatments.yaml` | Treatment parameter table (sources, transforms, pedal types, interdictions). NOT READ: the renderer hand-mirrors its values (fragment head size 4, follower delay 1/8 as constants; pedal_dominant semantics re-implemented inline in v1.2's prep realisation). Comment references only. | none (comments only) | LEGACY with live semantics duplicated in code — either wire it or archive it; silent divergence is the risk (L017) |
+| `treatments.yaml` | Treatment parameter table (sources, transforms, pedal types, interdictions). Wired v1.4 M7 (OD-6): common/treatment_table.py loads it with _default inheritance; entry_renderer reads the fragmentation head size and follower delay, episode_renderer's pedal realisation reads pedal_type. The POC-era entries the v1 pipeline never reaches (schema, dialogue, bar_treatments, ...) stay data-complete for future consumers. | common/treatment_table.py -> entry_renderer, episode_renderer | LIVE |
 
 ## Outside data/
 
@@ -108,8 +108,10 @@ mentions do not count as consumers.
    calibration surface (lab auto-scans them). The census effect is
    bounded by grid freedom — most knot gaps are short — so the leap
    diet's main lever remains the subject weights (OD-2).
-2. `treatments.yaml` semantics live twice (file + inline constants);
-   one of them will drift. (v1.4 M7, OD-6 ruled wire — in progress.)
+2. (closed, v1.4 M7) `treatments.yaml` is wired:
+   common/treatment_table.py feeds the fragmentation head size,
+   follower delay and pedal type to the renderers; the duplicated
+   literals are gone (L017).
 3. (closed, v1.4 M2) `relaxation_order.yaml` is loaded and asserted
    against R014 at sg_constants import (#0001).
 4. Six affects, two exposition recipes and seven instruments are

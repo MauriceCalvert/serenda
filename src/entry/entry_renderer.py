@@ -17,6 +17,10 @@ import logging
 from fractions import Fraction
 
 from common.domain import EntrySpec, GeneratedSubjectPair, HarmonicGrid, Note
+from common.treatment_table import (
+    fragment_follower_delay,
+    fragment_head_size,
+)
 from planner.harmonic_planner import spell_lines
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
@@ -27,8 +31,10 @@ from subject_generator.harmony import (
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-FRAGMENT_NOTES: int = 4                       # treatments.yaml: head size 4
-FRAGMENT_FOLLOWER_DELAY: Fraction = Fraction(1, 8)
+# Treatment parameters come from data/treatments/treatments.yaml
+# (v1_4 M7, OD-6) — they were duplicated here as literals (L017).
+FRAGMENT_NOTES: int = fragment_head_size()
+FRAGMENT_FOLLOWER_DELAY: Fraction = fragment_follower_delay()
 FRAGMENT_SEQUENCE_SHIFT: int = -1             # diatonic steps per repetition
 
 

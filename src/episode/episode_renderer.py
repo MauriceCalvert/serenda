@@ -19,6 +19,7 @@ from common.domain import (
     PairedSkeleton,
     Scoring,
 )
+from common.treatment_table import pedal_type
 from episode.episode_solver import (
     EpisodeKnot,
     ExistingVoiceGrid,
@@ -403,14 +404,20 @@ def _pedal_follower(
 ) -> tuple[SolverResult, TransformedGrid, int, int]:
     """Dominant pedal for the follower over a prep span (item 4).
 
-    One re-struck note per bar segment on the dominant root of the
+    One re-struck note per bar segment on the pedal root of the
     prep's local key (the V/V slot sounds over the same pedal — the
-    classic dominant-pedal idiom). Returns (result, grid,
-    opening_degree, opening_octave); pitch levels are all zero so the
-    anchor IS the pedal pitch. _tie_suspensions merges the bar
-    attacks into held notes (bar starts are strong beats)."""
+    classic dominant-pedal idiom). The pedal's TYPE comes from the
+    treatment table (v1_4 M7, OD-6): pedal_dominant declares
+    pedal_type: dominant, which selects the 5th degree; a tonic pedal
+    would select the 1st. Returns (result, grid, opening_degree,
+    opening_octave); pitch levels are all zero so the anchor IS the
+    pedal pitch. _tie_suspensions merges the bar attacks into held
+    notes (bar starts are strong beats)."""
     slot = slot_at(grid=harmonic_grid, onset=span_start)
-    pedal_pc: int = natural_scale_pcs(key=slot.local_key)[4]
+    degree_index: int = (
+        4 if pedal_type(name="pedal_dominant") == "dominant" else 0
+    )
+    pedal_pc: int = natural_scale_pcs(key=slot.local_key)[degree_index]
     frame_pcs: tuple[int, ...] = natural_scale_pcs(key=key)
     assert pedal_pc in frame_pcs, (
         f"dominant pedal pc {pedal_pc} of {slot.local_key!r} is not "

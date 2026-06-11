@@ -1,5 +1,16 @@
 # Completed
 
+## 2026-06-12 (02:30) V1.4 M7: treatments.yaml wired (OD-6)
+
+common/treatment_table.py loads data/treatments/treatments.yaml with
+_default inheritance and defensive asserts; entry_renderer's
+FRAGMENT_NOTES / FRAGMENT_FOLLOWER_DELAY literals now come from the
+fragmentation entry, and episode_renderer's pedal realisation reads
+pedal_type from pedal_dominant (a tonic pedal becomes a data change).
+Same values -> byte-identical outputs (hash-verified on 3 seeds).
+POC-era entries the pipeline never reaches stay data-complete.
+index.md headline gap 2 closed. Suite 406 green.
+
 ## 2026-06-12 (02:00) V1.4 M5+M6: figuration vocabulary wired (Phase F, OD-1 both voices + route A)
 
 The entire data/figuration directory has consumers for the first
