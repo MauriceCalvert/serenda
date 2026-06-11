@@ -197,7 +197,7 @@ const state = {
   chip: "all",              // all | changed | <groupId>
   runs: [], selected: null, pinned: null,
   notes: null, noteRun: null, noteMeta: {tempo_bpm: 96, total_bars: 1},
-  tab: "pieces", candidates: [], subjects: [],
+  tab: "pieces", candidates: [], subjects: [], generating: false,
   audio: null, playing: false, startCtx: 0, startPos: 0, durSec: 0,
   scheduled: [], raf: 0, abActive: false,
   instName: localStorage.getItem("serenda_lab_inst") || "harpsichord",
@@ -633,17 +633,31 @@ function scoreTip(s) {
     `melodic ${s.melodic_quality.toFixed(2)} · sequenceability ${s.cell_sequenceability.toFixed(2)}`;
 }
 async function generateCandidates() {
+  if (state.generating) { state.generating = false; return; }
   err("");
   const start = parseInt($("candseed").value || "42");
   const count = Math.min(30, Math.max(1, parseInt($("candcount").value || "10")));
-  const seeds = Array.from({length: count}, (_, i) => start + i);
-  $("gencands").textContent = "…"; $("candspin").classList.add("on");
-  const r = await api("/api/subjects/audition",
-    {brief: brief(), overrides: state.overrides, seeds}).catch(e => err(e.message));
-  $("gencands").textContent = "generate"; $("candspin").classList.remove("on");
-  if (!r) return;
-  state.candidates = r.candidates;
+  state.generating = true;
+  state.candidates = [];
   renderCandidates();
+  $("gencands").textContent = "stop";
+  $("candspin").classList.add("on");
+  const t0 = Date.now();
+  for (let i = 0; i < count && state.generating; i++) {
+    const seed = start + i;
+    $("candspin").textContent =
+      `seed ${seed} (${i + 1}/${count}) · ${Math.round((Date.now() - t0) / 1000)}s…`;
+    const r = await api("/api/subjects/audition",
+      {brief: brief(), overrides: state.overrides, seeds: [seed]})
+      .catch(e => { err(e.message); return null; });
+    if (!r) break;
+    state.candidates.push(...r.candidates);
+    renderCandidates();
+  }
+  state.generating = false;
+  $("gencands").textContent = "generate";
+  $("candspin").classList.remove("on");
+  $("candspin").textContent = "generating…";
 }
 function candCard(c, fromLibrary) {
   const d = document.createElement("div");

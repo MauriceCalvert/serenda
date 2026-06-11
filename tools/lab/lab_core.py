@@ -428,6 +428,9 @@ def pair_hash(pair: dict) -> str:
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()
 
 
+AUDITION_TIMEOUT_S: int = 180
+
+
 def audition_batch(
     brief: dict,
     overrides: dict[str, object],
@@ -437,7 +440,9 @@ def audition_batch(
 
     Returns one record per seed (ok or error); ok records carry the
     pair payload, its hash, scorer breakdown, gate verdict, and
-    statement-alignment audition notes."""
+    statement-alignment audition notes. A batch exceeding
+    AUDITION_TIMEOUT_S returns timeout records instead of hanging —
+    twiddled generator knobs can legitimately make seeds explode."""
     assert seeds, "audition_batch needs at least one seed"
     shadow: Path = build_shadow(overrides=overrides)
     try:
@@ -453,14 +458,24 @@ def audition_batch(
         env: dict[str, str] = dict(os.environ)
         env["PYTHON_COLORS"] = "0"
         env["NO_COLOR"] = "1"
-        proc = subprocess.run(
-            [sys.executable, str(runner), str(args_path)],
-            cwd=str(shadow),
-            capture_output=True,
-            text=True,
-            timeout=COMPOSE_TIMEOUT_S,
-            env=env,
-        )
+        # Timeout is an expected outcome here (knob-exploded search
+        # space), so it must become a per-seed record, not a 500.
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(runner), str(args_path)],
+                cwd=str(shadow),
+                capture_output=True,
+                text=True,
+                timeout=AUDITION_TIMEOUT_S,
+                env=env,
+            )
+        except subprocess.TimeoutExpired:
+            return [
+                {"seed": int(s), "ok": False,
+                 "error": f"generation exceeded {AUDITION_TIMEOUT_S}s "
+                          f"(knobs may make the search space explode)"}
+                for s in seeds
+            ]
         stderr_tail: str = next(
             (l for l in reversed(proc.stderr.splitlines()) if l.strip()), "",
         )

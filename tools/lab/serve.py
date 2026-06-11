@@ -212,11 +212,19 @@ class LabHandler(BaseHTTPRequestHandler):
             self._fail(message=f"{type(exc).__name__}: {exc}", code=500)
 
 
+class LabServer(ThreadingHTTPServer):
+    # Exclusive bind: with the stdlib default (allow_reuse_address) two
+    # lab instances can BOTH bind the port on Windows and requests
+    # route to either — a stale instance then serves old code or hangs
+    # clicks when it dies. A second instance must fail loudly instead.
+    allow_reuse_address = False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Serenda lab server")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), LabHandler)
+    server = LabServer(("127.0.0.1", args.port), LabHandler)
     print(f"Serenda lab: http://127.0.0.1:{args.port}/  (Ctrl+C to stop)")
     server.serve_forever()
     return 0
