@@ -135,8 +135,8 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
   <input type="text" id="presetname" placeholder="preset name" style="width:130px">
   <button id="savepreset">save</button>
   <select id="loadpreset"><option value="">presets…</option></select>
+  <label>seeds ×<input type="number" id="composecount" value="1" min="1" max="20" style="width:46px" title="compose this many consecutive seeds, starting at the seed field"></label>
   <button class="primary" id="compose">compose</button>
-  <button id="compose5">5 seeds</button>
   <span class="spin" id="spin">composing…</span>
 </div>
 
@@ -164,6 +164,10 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
         <div class="bar" id="seek"><div class="fill" id="seekfill"></div></div>
         <span id="pos" style="font-variant-numeric:tabular-nums">–</span>
         <select id="instrument" title="playback instrument (browser soundfont; composition is always written for harpsichord)" style="width:118px"></select>
+        <select id="sfbank" title="soundfont sample bank — A/B these if the timbre sounds wrong">
+          <option value="MusyngKite">MusyngKite</option>
+          <option value="FluidR3_GM">FluidR3</option>
+        </select>
         <input type="range" id="vol" min="0" max="1" step="0.05" style="width:64px" title="volume">
         <button id="abtoggle" title="toggle between pinned A and selected B" disabled>A/B</button>
       </div>
@@ -410,23 +414,53 @@ function renderCurveGroup(div, g) {
   }
 }
 
-// ---------- compose ----------
+// ---------- compose (background jobs; pieces can take minutes) ----------
+async function pollJob(jobId) {
+  let fails = 0;
+  while (true) {
+    await new Promise(r => setTimeout(r, 1500));
+    let j = null;
+    try { j = await api(`/api/job/${jobId}`); fails = 0; }
+    catch (e) { if (++fails >= 4) throw e; continue; }
+    if (j.status !== "running") return j;
+  }
+}
 async function compose(nSeeds) {
   err("");
-  $("compose").disabled = true; $("compose5").disabled = true; $("spin").classList.add("on");
   const seed0 = parseInt($("seed").value || "42");
-  const seeds = Array.from({length: nSeeds}, (_, i) => seed0 + i);
-  const body = {brief: brief(), tempo_bpm: parseInt($("tempo").value || "96"),
-    total_bars: $("bars").value ? parseInt($("bars").value) : null,
-    seeds, overrides: state.overrides};
-  let res;
-  res = await api("/api/compose", body).catch(e => { err(e.message); });
-  $("compose").disabled = false; $("compose5").disabled = false; $("spin").classList.remove("on");
-  if (!res) return;
-  await refreshRuns();
-  selectRun(res.runs[0].id);
-  await loadNotes(res.runs[0].id);
-  startPlayback(0);
+  const count = nSeeds ||
+    Math.min(20, Math.max(1, parseInt($("composecount").value || "1")));
+  $("compose").disabled = true; $("spin").classList.add("on");
+  const t0 = Date.now();
+  let lastRun = null;
+  for (let i = 0; i < count; i++) {
+    const seed = seed0 + i;
+    $("spin").textContent =
+      `composing seed ${seed} (${i + 1}/${count}) · ${Math.round((Date.now() - t0) / 1000)}s…`;
+    const body = {brief: brief(), tempo_bpm: parseInt($("tempo").value || "96"),
+      total_bars: $("bars").value ? parseInt($("bars").value) : null,
+      seeds: [seed], overrides: state.overrides};
+    let job = null;
+    try {
+      const r = await api("/api/compose", body);
+      const t1 = Date.now();
+      const ticker = setInterval(() => {
+        $("spin").textContent =
+          `composing seed ${seed} (${i + 1}/${count}) · ${Math.round((Date.now() - t0) / 1000)}s…`;
+      }, 1000);
+      job = await pollJob(r.job).finally(() => clearInterval(ticker));
+    } catch (e) { err(e.message); break; }
+    if (job.status === "error") { err(job.error); break; }
+    lastRun = job.runs[0];
+    await refreshRuns();
+    selectRun(lastRun.id);
+  }
+  $("compose").disabled = false;
+  $("spin").classList.remove("on"); $("spin").textContent = "composing…";
+  if (lastRun) {
+    await loadNotes(lastRun.id);
+    startPlayback(0);
+  }
 }
 
 // ---------- runs ----------
@@ -584,19 +618,21 @@ async function ensureInstrument() {
       err("soundfont library unavailable (offline?) — using basic synth");
     return;
   }
-  if (state.inst && state.instFor === state.instName) return;
+  const bank = localStorage.getItem("serenda_lab_sf") || "MusyngKite";
+  const want = `${bank}:${state.instName}`;
+  if (state.inst && state.instFor === want) return;
   const ac = state.audio || new AudioContext();
   state.audio = ac;
   $("instrument").disabled = true;
   const inst = await Soundfont.instrument(ac, state.instName,
-    {destination: audioChain(ac).master}).catch(() => null);
+    {soundfont: bank, destination: audioChain(ac).master}).catch(() => null);
   $("instrument").disabled = false;
   if (!inst) {
-    err(`could not load ${state.instName} soundfont (offline?) — using basic synth`);
+    err(`could not load ${state.instName} (${bank}) soundfont (offline?) — using basic synth`);
     state.inst = null; state.instFor = "synth";
     return;
   }
-  state.inst = inst; state.instFor = state.instName;
+  state.inst = inst; state.instFor = want;
 }
 async function startPlayback(fromSec) {
   stopPlayback();
@@ -850,6 +886,9 @@ function persist() {
   localStorage.setItem("serenda_lab", JSON.stringify({
     overrides: state.overrides,
     brief: brief(), tempo: $("tempo").value, bars: $("bars").value,
+    composecount: $("composecount").value,
+    candseed: $("candseed").value, candcount: $("candcount").value,
+    tab: state.tab,
   }));
 }
 function restore() {
@@ -868,6 +907,10 @@ function restore() {
   }
   if (s.tempo) $("tempo").value = s.tempo;
   if (s.bars) $("bars").value = s.bars;
+  if (s.composecount) $("composecount").value = s.composecount;
+  if (s.candseed) $("candseed").value = s.candseed;
+  if (s.candcount) $("candcount").value = s.candcount;
+  state.restoreTab = s.tab;
 }
 function onAffectChangeNoFetch() {
   const a = state.meta.affects[$("affect").value];
@@ -898,7 +941,8 @@ async function init() {
   $("genre").onchange = loadManifest;
   $("affect").onchange = onAffectChange;
   $("curve").onchange = () => { persist(); renderGroups(); };
-  for (const id of ["homekey", "archetype", "seed", "tempo", "bars"]) $(id).onchange = persist;
+  for (const id of ["homekey", "archetype", "seed", "tempo", "bars",
+                    "composecount", "candseed", "candcount"]) $(id).onchange = persist;
   const instSel = $("instrument");
   for (const [value, label] of KEYBOARDS) {
     const o = document.createElement("option");
@@ -914,13 +958,20 @@ async function init() {
     if (wasPlaying) startPlayback(pos);
     else ensureInstrument();
   };
+  $("sfbank").value = localStorage.getItem("serenda_lab_sf") || "MusyngKite";
+  $("sfbank").onchange = () => {
+    localStorage.setItem("serenda_lab_sf", $("sfbank").value);
+    const wasPlaying = state.playing, pos = curPos();
+    stopPlayback();
+    if (wasPlaying) startPlayback(pos);
+    else ensureInstrument();
+  };
   $("vol").value = localStorage.getItem("serenda_lab_vol") || "0.5";
   $("vol").oninput = () => {
     localStorage.setItem("serenda_lab_vol", $("vol").value);
     if (state.chain) state.chain.master.gain.value = parseFloat($("vol").value);
   };
-  $("compose").onclick = () => compose(1);
-  $("compose5").onclick = () => compose(5);
+  $("compose").onclick = () => compose();
   $("play").onclick = () => state.playing ? stopPlayback() : startPlayback(0);
   $("seek").onclick = ev => {
     if (!state.durSec) return;
@@ -973,6 +1024,7 @@ async function init() {
   await refreshPresets();
   await refreshRuns();
   if (state.runs.length) { selectRun(state.runs[0].id); await loadNotes(state.runs[0].id); }
+  if (state.restoreTab === "subjects") { setTab("subjects"); refreshSubjects(); }
 }
 init();
 </script>

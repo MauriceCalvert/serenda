@@ -22,9 +22,18 @@ import lab_core
 
 STATIC_DIR: Path = lab_core.LAB_DIR / "static"
 _compose_lock: threading.Lock = threading.Lock()
+_jobs: dict[str, dict] = {}
+_jobs_guard: threading.Lock = threading.Lock()
+_job_seq: int = 0
 
 
 def _api_compose(body: dict) -> dict:
+    """Submit a compose as a background job and return its id.
+
+    v1.3 pieces can take minutes; browsers kill fetches that receive
+    no bytes for ~5 minutes, so the request must return immediately
+    and the client polls /api/job/<id>."""
+    global _job_seq
     brief: dict = body["brief"]
     assert isinstance(brief, dict) and "genre" in brief, "brief.genre is required"
     seeds_raw: object = body.get("seeds") or [int(brief.get("seed", 42))]
@@ -35,15 +44,38 @@ def _api_compose(body: dict) -> dict:
     tempo: int = int(body.get("tempo_bpm", 96))
     bars_raw: object = body.get("total_bars")
     bars: int | None = int(bars_raw) if bars_raw else None
-    with _compose_lock:
-        records: list[dict] = lab_core.compose_batch(
-            brief=brief,
-            tempo_bpm=tempo,
-            total_bars=bars,
-            overrides=overrides,
-            seeds=seeds,
-        )
-    return {"runs": records}
+    with _jobs_guard:
+        _job_seq += 1
+        job_id: str = f"j{_job_seq}"
+        _jobs[job_id] = {"status": "running"}
+
+    def _work() -> None:
+        # Thread boundary: a failure must land in the job record the
+        # client is polling, not die silently in a daemon thread.
+        try:
+            with _compose_lock:
+                records: list[dict] = lab_core.compose_batch(
+                    brief=brief,
+                    tempo_bpm=tempo,
+                    total_bars=bars,
+                    overrides=overrides,
+                    seeds=seeds,
+                )
+            _jobs[job_id] = {"status": "done", "runs": records}
+        except Exception as exc:  # noqa: BLE001
+            _jobs[job_id] = {"status": "error",
+                             "error": f"{type(exc).__name__}: {exc}"}
+
+    threading.Thread(target=_work, daemon=True).start()
+    return {"job": job_id}
+
+
+def _api_job(job_id: str) -> dict:
+    job: dict | None = _jobs.get(job_id)
+    assert job is not None, f"Unknown job: {job_id}"
+    if job["status"] != "running":
+        _jobs.pop(job_id, None)
+    return job
 
 
 def _api_audition(body: dict) -> dict:
@@ -140,6 +172,11 @@ class LabHandler(BaseHTTPRequestHandler):
         if route == "/api/subjects":
             self._guard(lambda: self._send_json(
                 {"subjects": lab_core.list_subjects()},
+            ))
+            return
+        if route.startswith("/api/job/"):
+            self._guard(lambda: self._send_json(
+                _api_job(job_id=route.split("/")[3]),
             ))
             return
         if route.startswith("/api/run/"):
