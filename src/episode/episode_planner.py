@@ -616,9 +616,10 @@ def _compute_register(
         inst = scoring.assignments.get(voice)
         if inst is None:
             continue
-        lo: int = inst.sounding_low
-        # Registers budget against the tessitura ceiling (#0018), not
-        # the absolute compass; the hard range stays the checker's.
+        # Registers budget against the tessitura band (#0018 ceiling,
+        # v1_5 OD-C floor), not the absolute compass; the hard range
+        # stays the checker's.
+        lo: int = inst.planning_low()
         hi: int = inst.planning_high()
         rng: int = hi - lo
         centre: int = (lo + hi) // 2

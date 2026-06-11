@@ -83,17 +83,17 @@ def plan_arc(
     voices: list[int] = sorted(scoring.assignments)
     upper = scoring.assignments[voices[0]]
     lower = scoring.assignments[voices[-1]]
-    # Apexes budget against the tessitura ceiling, not the absolute
-    # compass (#0018): the 80th percentile of the FULL range camped
-    # climaxes on the instrument's last keys.
-    apex_upper: int = upper.sounding_low + round(
-        0.8 * (upper.planning_high() - upper.sounding_low)
+    # Apexes budget against the tessitura band, not the absolute
+    # compass (#0018 ceiling; v1_5 OD-C floor): the 80th percentile
+    # of the FULL range camped climaxes on the instrument's last keys.
+    apex_upper: int = upper.planning_low() + round(
+        0.8 * (upper.planning_high() - upper.planning_low())
     )
     # Lower voice apex mirrors the upper percentile: a 60th-percentile
     # lower apex left the voices ~31 semitones apart at the climax,
     # past the spacing ceiling and decoupling the texture.
-    apex_lower: int = lower.sounding_low + round(
-        0.8 * (lower.planning_high() - lower.sounding_low)
+    apex_lower: int = lower.planning_low() + round(
+        0.8 * (lower.planning_high() - lower.planning_low())
     )
 
     arc: DramaturgicArc = DramaturgicArc(
@@ -166,10 +166,11 @@ def register_target(
 
     t_lo: int = round(c - h)
     t_hi: int = round(c + h)
-    # Clamp into the PLANNING range — the tessitura ceiling when the
-    # instrument declares one (#0018) — then enforce minimum width.
+    # Clamp into the PLANNING band — the tessitura ceiling (#0018)
+    # and floor (v1_5 OD-C) when declared — then enforce min width.
     hi_plan: int = inst.planning_high()
-    t_lo = max(lo, min(t_lo, hi_plan - MIN_REGISTER_WIDTH))
+    lo_plan: int = inst.planning_low()
+    t_lo = max(lo_plan, min(t_lo, hi_plan - MIN_REGISTER_WIDTH))
     t_hi = min(hi_plan, max(t_hi, t_lo + MIN_REGISTER_WIDTH))
     assert t_hi - t_lo >= MIN_REGISTER_WIDTH, (
         f"register for voice {voice} at bar {bar} narrower than "

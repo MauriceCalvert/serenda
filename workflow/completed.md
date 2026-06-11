@@ -1,5 +1,17 @@
 # Completed
 
+## 2026-06-12 (07:30) V1.5 N3: tessitura_low 41 (OD-C) — the bass floor
+
+harpsichord.yaml left_hand gains tessitura_low: 41 (F2);
+Instrument.planning_low(); consumers mirror M3: arc apexes computed
+on the planning band, register_target + episode registers clamp at
+the floor, and pl_anchored_octaves gains a keyboard-wide floor so
+the breach sum compresses wide lines instead of letting them dive.
+Voice-1 minima across the batch: 30/35/36/38/40 -> 38/38/41/38/41
+with 0-4 notes below F2 per piece (visits, not camping). Errors
+8 total (seed 42 improved to 1); fixtures in tessitura_test.py;
+suite 414 green.
+
 ## 2026-06-12 (06:45) V1.5 N2 (#0021 implemented): CS prefix pls linked to their degrees
 
 Root cause was in the CS CP-SAT model, not the exordium: the span

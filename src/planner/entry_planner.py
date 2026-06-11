@@ -353,6 +353,7 @@ def pl_anchored_octaves(
     register: tuple[int, int],
     first_target: int | None = None,
     ceiling: int | None = None,
+    floor: int | None = None,
 ) -> list[int]:
     """Octave-per-note from one anchor octave + the line's pitch levels.
 
@@ -363,10 +364,12 @@ def pl_anchored_octaves(
     Contour is exactly the pair's — never re-derived (L025: explicit;
     D010: the validated relative motion is preserved by construction).
 
-    *ceiling* is the keyboard-wide tessitura (#0018, OD-4): a line
-    wider than its register window must overflow somewhere, and
-    overflow above the tessitura outranks every other criterion — the
-    climax may visit the top keys, never camp on them.
+    *ceiling* and *floor* are the keyboard-wide tessitura band
+    (#0018 OD-4 above; v1_5 OD-C below): a line wider than its
+    register window must overflow somewhere, and overflow OUTSIDE
+    the band outranks every other criterion — lines may visit the
+    extreme keys, never camp on them. With both bounds set the
+    breach sum compresses excursions instead of diving.
     """
     assert len(degrees) == len(pitch_levels) and len(degrees) > 0
     lo, hi = register
@@ -401,6 +404,9 @@ def pl_anchored_octaves(
         cap_excess: int = (
             sum(max(0, p - ceiling) for p in pitches)
             if ceiling is not None else 0
+        ) + (
+            sum(max(0, floor - p) for p in pitches)
+            if floor is not None else 0
         )
         candidates.append((cap_excess, abs(pitches[0] - centre), excess, o))
     if first_target is None:
@@ -473,10 +479,14 @@ def _fit_and_assign(
                 key=key,
                 register=fitted[voice],
                 first_target=target,
-                # Keyboard-wide tessitura (#0018): the line may visit
-                # the top keys, never camp above them.
+                # Keyboard-wide tessitura band (#0018 / v1_5 OD-C):
+                # the line may visit the extreme keys, never camp
+                # beyond them.
                 ceiling=max(
                     i.planning_high() for i in scoring.assignments.values()
+                ),
+                floor=min(
+                    i.planning_low() for i in scoring.assignments.values()
                 ),
             )
             if is_lead:

@@ -18,19 +18,22 @@ from subject_generator.subject_writer import degrees_to_midi_with_octave
 
 def _inst(
     name: str, lo: int, hi: int, tessitura: int | None,
+    floor: int | None = None,
 ) -> Instrument:
     return Instrument(
         name=name, sounding_low=lo, sounding_high=hi,
         written_low=lo, written_high=hi, transposition=0,
-        monophonic=True, tessitura_high=tessitura,
+        monophonic=True, tessitura_high=tessitura, tessitura_low=floor,
     )
 
 
-def _scoring(tessitura: int | None) -> Scoring:
+def _scoring(
+    tessitura: int | None, floor: int | None = None,
+) -> Scoring:
     return Scoring(
         assignments={
             0: _inst(name="rh", lo=53, hi=89, tessitura=tessitura),
-            1: _inst(name="lh", lo=29, hi=65, tessitura=None),
+            1: _inst(name="lh", lo=29, hi=65, tessitura=None, floor=floor),
         },
         preferences={0: "high", 1: "low"},
     )
@@ -46,6 +49,34 @@ class CheckInstrumentTessitura:
     def check_tessitura_outside_range_rejected(self) -> None:
         with pytest.raises(AssertionError, match="tessitura_high"):
             _inst(name="x", lo=53, hi=89, tessitura=92)
+
+
+class CheckPlanningFloor:
+    def check_planning_low_defaults_and_uses_floor(self) -> None:
+        assert _inst(name="x", lo=29, hi=65, tessitura=None).planning_low() == 29
+        assert _inst(
+            name="x", lo=29, hi=65, tessitura=None, floor=41,
+        ).planning_low() == 41
+
+    def check_floor_outside_range_rejected(self) -> None:
+        with pytest.raises(AssertionError, match="tessitura_low"):
+            _inst(name="x", lo=29, hi=65, tessitura=None, floor=28)
+
+    def check_register_floor_never_breached(self) -> None:
+        scoring: Scoring = _scoring(tessitura=84, floor=41)
+        arc = plan_arc(total_bars=32, curve_name="arch", scoring=scoring)
+        for bar in range(1, 33):
+            lo, _hi = register_target(
+                arc=arc, voice=1, bar=bar, scoring=scoring, total_bars=32,
+            )
+            assert lo >= 41, f"bar {bar} register floor {lo} < tessitura"
+            register = _compute_register(
+                arc=arc, scoring=scoring, total_bars=32,
+                voice_count=2, bar=bar,
+            )
+            assert register[1][0] >= 41, (
+                f"bar {bar} episode register {register[1]} below floor"
+            )
 
 
 class CheckArcRespectsTessitura:

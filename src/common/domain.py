@@ -75,12 +75,14 @@ class Instrument:
     written_high:  int
     transposition: int   # semitones: written = sounding + transposition; 0 for non-transposing
     monophonic:    bool
-    # #0018 (OD-4): the idiomatic planning ceiling — period keyboard
-    # writing VISITS the top keys, it does not live there. Planners
-    # cap registers and arc apexes here (L003 soft hint); the
-    # sounding range stays the hard limit and the checker's range
-    # fault is unchanged.
+    # #0018 (OD-4) / v1_5 OD-C: the idiomatic planning band — period
+    # keyboard writing VISITS the extreme keys, it does not live
+    # there. Planners cap registers and arc apexes inside
+    # [planning_low, planning_high] (L003 soft hints); the sounding
+    # range stays the hard limit and the checker's range fault is
+    # unchanged.
     tessitura_high: int | None = None
+    tessitura_low: int | None = None
 
     def __post_init__(self) -> None:
         assert self.tessitura_high is None or (
@@ -90,12 +92,25 @@ class Instrument:
             f"inside the sounding range "
             f"({self.sounding_low}, {self.sounding_high}]"
         )
+        assert self.tessitura_low is None or (
+            self.sounding_low <= self.tessitura_low < self.planning_high()
+        ), (
+            f"{self.name}: tessitura_low {self.tessitura_low} must lie "
+            f"inside [{self.sounding_low}, planning_high "
+            f"{self.planning_high()})"
+        )
 
     def planning_high(self) -> int:
         """The register ceiling planners budget against (#0018)."""
         if self.tessitura_high is None:
             return self.sounding_high
         return self.tessitura_high
+
+    def planning_low(self) -> int:
+        """The register floor planners budget against (v1_5 OD-C)."""
+        if self.tessitura_low is None:
+            return self.sounding_low
+        return self.tessitura_low
 
 
 @dataclass(frozen=True)

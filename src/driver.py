@@ -105,7 +105,8 @@ def harpsichord_scoring() -> Scoring:
 
     def _inst(name: str, actuator: dict) -> Instrument:
         rng: list[int] = actuator["range"]
-        tessitura: object = actuator.get("tessitura_high")
+        tess_high: object = actuator.get("tessitura_high")
+        tess_low: object = actuator.get("tessitura_low")
         return Instrument(
             name=name,
             sounding_low=int(rng[0]),
@@ -114,7 +115,8 @@ def harpsichord_scoring() -> Scoring:
             written_high=int(rng[1]),
             transposition=0,
             monophonic=True,
-            tessitura_high=int(tessitura) if tessitura is not None else None,
+            tessitura_high=int(tess_high) if tess_high is not None else None,
+            tessitura_low=int(tess_low) if tess_low is not None else None,
         )
 
     return Scoring(

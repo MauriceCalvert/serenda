@@ -20,6 +20,12 @@ actuators:
 
   - name: left_hand
     range: [29, 65]
+    # Planning floor (#v1_5 OD-C ruled F2): the v1.4 tessitura
+    # ceiling made wide lines overflow DOWNWARD, and the bass camped
+    # at the bottom keys (operator, fifth listening). Lines visit
+    # below F2, they do not live there. The range below stays the
+    # hard playability limit.
+    tessitura_low: 41
     max_simultaneous: 3
     max_leap: 24
     reach:
