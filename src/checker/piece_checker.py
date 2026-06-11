@@ -510,6 +510,30 @@ def _pair_common_offsets(
     return common
 
 
+def is_parallel_perfect_pair(
+    a1: int,
+    b1: int,
+    a2: int,
+    b2: int,
+) -> bool:
+    """D013 pair predicate on two consecutive verticals: (a1, b1) ->
+    (a2, b2) is parallel perfect motion iff both verticals share one
+    perfect class (unison/octave or fifth) and both voices move in the
+    same direction. Oblique motion (a repeated/sustained pitch) and
+    contrary motion into a perfect (the hidden-motion class) are not
+    D013 parallels. Single source of truth (L017) for the checker walk
+    below and the render-time seam contract (#0008)."""
+    iv1: int = abs(a1 - b1) % 12
+    iv2: int = abs(a2 - b2) % 12
+    if iv1 not in PIECE_PERFECT_SEMITONE_CLASSES or iv2 != iv1:
+        return False
+    da: int = a2 - a1
+    db: int = b2 - b1
+    if da == 0 or db == 0:
+        return False
+    return (da > 0) == (db > 0)
+
+
 def _check_parallel_perfects(
     by_voice: dict[int, list[Note]],
 ) -> list[PieceFault]:
@@ -541,19 +565,11 @@ def _check_pair_parallels(
         b2: Note | None = _note_sounding_at(vnotes=b_notes, position=o2)
         assert a1 is not None and b1 is not None, "common offset lost a note"
         assert a2 is not None and b2 is not None, "common offset lost a note"
-        iv1: int = abs(a1.pitch - b1.pitch) % 12
-        iv2: int = abs(a2.pitch - b2.pitch) % 12
-        if iv1 not in PIECE_PERFECT_SEMITONE_CLASSES:
+        if not is_parallel_perfect_pair(
+            a1=a1.pitch, b1=b1.pitch, a2=a2.pitch, b2=b2.pitch,
+        ):
             continue
-        if iv2 != iv1:
-            continue
-        da: int = a2.pitch - a1.pitch
-        db: int = b2.pitch - b1.pitch
-        if da == 0 or db == 0:
-            continue  # oblique: a repeated/sustained pitch is not a parallel
-        if (da > 0) != (db > 0):
-            continue  # contrary into a perfect: hidden-motion class, not D013
-        name: str = "octave/unison" if iv1 == 0 else "fifth"
+        name: str = "octave/unison" if abs(a1.pitch - b1.pitch) % 12 == 0 else "fifth"
         faults.append(PieceFault(
             kind="parallel_perfect",
             onset=o2,

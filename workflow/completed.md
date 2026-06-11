@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-06-12 (11:00) V1.5 N6: seam contract at all seams (#0008 closed) - FIRST ZERO-ERROR BATCH
+
+The contract exploits the architecture's own asymmetry: every
+non-episode section is a deterministic stamp, so the driver renders
+all stamps first, then episodes in time order, threading each episode
+the previous music's closing vertical and the next stamp's opening
+vertical (render-ahead). Episodes refuse seam-parallel pitch choices
+at their boundaries: start side in the #0017 follower re-derivation
+(StartSeam), end side at the free-tail target snap, the leader tail
+knot over a fixed pedal (the Am_2026 8.1 class), and the last
+follower knot (_seam_safe_final_pl, chord-tier escapes - octave
+moves cannot escape an interval-class veto). The #0009 entry gate
+now renders adjoining stamps ahead and judges candidates by the
+faults they ADD (count-aware baseline subtraction) - the C_13 18.4
+cadence->entry class the isolated gate could not see. D013's pair
+predicate is now one function (is_parallel_perfect_pair) shared by
+checker and vetoes (L017). All vetoes traced; unresolved seams left
+to the checker (D015).
+
+Batch output/n6_check: ZERO errors on all five seeds (was 7), three
+end-side vetoes fired (traced), smoothness 0.32-0.53 unchanged,
+seed-2026 recompose hash-equal. Suite 431 green; specs amended
+(episode_renderer_v2, entry_planner); v1_5_plan item 5's wrong error
+map corrected in place. Remaining toward N8 acceptance: criterion-5
+listening; N7 (Phase S S1) next.
+
 ## 2026-06-12 (10:00) Finding #0022: cadenza_trillata carried parallel fifths by construction
 
 N6's first step was verifying the live error map against the

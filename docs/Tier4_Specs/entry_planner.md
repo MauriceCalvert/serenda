@@ -12,6 +12,17 @@ As-built deltas from the original draft (code wins):
   only if some candidate passes the piece checker, otherwise the
   entry falls back to a statement (and finally to the least-faulty
   statement candidate). The fallback is logged.
+- **Seam context in the gate (v1.5 N6, #0008):** the gate renders the
+  deterministic sections adjoining the entry window ahead — the
+  cadence ending at the entry's start, the already-planned
+  development/peroration entry ending there, and the cadence starting
+  at the entry's end (`_adjacent_context_notes`) — and checks each
+  candidate WITH them, counting only the faults the candidate adds
+  (`_new_faults`, count-aware baseline subtraction). The cross-seam
+  D013 pair walk then rejects seam parallels at selection time (the
+  C_13 18.4 class: a cadence-to-entry parallel no candidate-local
+  check can see). Exposition entries are excluded from context (the
+  exordium recipe realises them, not render_entry).
 - The pair type is `GeneratedSubjectPair` (the generator's product;
   the hand-authored SubjectPair library is retired). Stretto
   viability is `pair.stretto_offset is not None` — the generator only

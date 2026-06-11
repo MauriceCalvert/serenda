@@ -17,8 +17,14 @@ import yaml
 
 from brief.brief_resolver import resolve
 from cadence.cadence_renderer import render_cadence
-from checker.piece_checker import PieceFault, PieceSection, check_piece
-from common.constants import _ROOT
+from checker.piece_checker import (
+    PieceFault,
+    PieceSection,
+    _note_sounding_at,
+    _pair_common_offsets,
+    check_piece,
+)
+from common.constants import _ROOT, CADENCE_TEMPLATES_PATH
 from common.domain import (
     EntrySpec,
     ExordiumEvent,
@@ -301,6 +307,65 @@ def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
     return sorted(sections, key=lambda s: s.start)
 
 
+def _split_pair(notes: list[Note]) -> tuple[list[Note], list[Note]] | None:
+    """Sorted per-voice note lists for the two-voice texture, or None
+    when either voice is absent."""
+    a: list[Note] = sorted(
+        (n for n in notes if n.voice == 0), key=lambda n: n.onset,
+    )
+    b: list[Note] = sorted(
+        (n for n in notes if n.voice == 1), key=lambda n: n.onset,
+    )
+    if not a or not b:
+        return None
+    return a, b
+
+
+def _last_vertical_before(
+    notes: list[Note],
+    boundary: Fraction,
+) -> dict[int, int] | None:
+    """The sounded vertical at the LAST common offset before *boundary*
+    (#0008 seam contract): exactly the pair the D013 walk will compare
+    with the next section's opening."""
+    pair = _split_pair(notes=[n for n in notes if n.onset < boundary])
+    if pair is None:
+        return None
+    a, b = pair
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
+    if not offsets:
+        return None
+    t: Fraction = offsets[-1]
+    na: Note | None = _note_sounding_at(vnotes=a, position=t)
+    nb: Note | None = _note_sounding_at(vnotes=b, position=t)
+    assert na is not None and nb is not None
+    return {0: na.pitch, 1: nb.pitch}
+
+
+def _first_vertical_within(
+    notes: list[Note],
+    start: Fraction,
+    end: Fraction,
+) -> dict[int, int] | None:
+    """The sounded vertical at the FIRST common offset inside
+    [start, end) — the adjacent stamp's opening as the D013 walk sees
+    it (#0008 seam contract)."""
+    pair = _split_pair(
+        notes=[n for n in notes if start <= n.onset < end],
+    )
+    if pair is None:
+        return None
+    a, b = pair
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
+    if not offsets:
+        return None
+    t: Fraction = offsets[0]
+    na: Note | None = _note_sounding_at(vnotes=a, position=t)
+    nb: Note | None = _note_sounding_at(vnotes=b, position=t)
+    assert na is not None and nb is not None
+    return {0: na.pitch, 1: nb.pitch}
+
+
 def _faults_to_trace(
     faults: list[PieceFault],
     bl: Fraction,
@@ -399,7 +464,36 @@ def compose(
             f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
         )
 
-    for ep in plan.episodes:
+    # Cadences are deterministic stamps: render them BEFORE the
+    # episodes so the seam contract (#0008, OD-E) can hand each
+    # episode the adjacent stamps' verticals. Entries (also stamps,
+    # rendered above) and the exordium are already in all_notes.
+    for c in plan.cadences:
+        cadence_notes: list[Note] = render_cadence(
+            spec=c,
+            metre=brief.metre,
+            templates_path=CADENCE_TEMPLATES_PATH,
+            harmonic_grid=plan.harmonic_grid,
+        )
+        all_notes.extend(cadence_notes)
+        tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
+
+    # Episodes render in TIME order — the only adaptive renderer, so
+    # by the time an episode renders, everything before it (stamps
+    # plus earlier episodes) is real sounded music. Each receives the
+    # previous music's closing vertical and, when the next section is
+    # a stamp, that stamp's opening vertical (render-ahead).
+    sections: list[PieceSection] = _plan_sections(plan=plan)
+    for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
+        ep_start: Fraction = (ep.start_bar - 1) * bl
+        ep_end: Fraction = ep_start + ep.bars * bl
+        next_stamp: PieceSection | None = next(
+            (
+                s for s in sections
+                if s.start == ep_end and not s.name.startswith("episode")
+            ),
+            None,
+        )
         episode_notes: list[Note] = render_episode(
             spec=ep,
             pair=pair,
@@ -407,19 +501,16 @@ def compose(
             bar_length=bl,
             metre=brief.metre,
             harmonic_grid=plan.harmonic_grid,
+            prev_seam=_last_vertical_before(notes=all_notes, boundary=ep_start),
+            next_seam=(
+                _first_vertical_within(
+                    notes=all_notes, start=next_stamp.start, end=next_stamp.end,
+                )
+                if next_stamp is not None else None
+            ),
         )
         all_notes.extend(episode_notes)
         tracer.trace_render_section(spec=ep, notes=episode_notes, plan=plan)
-
-    for c in plan.cadences:
-        cadence_notes: list[Note] = render_cadence(
-            spec=c,
-            metre=brief.metre,
-            templates_path=formal_planner.CADENCE_TEMPLATES_PATH,
-            harmonic_grid=plan.harmonic_grid,
-        )
-        all_notes.extend(cadence_notes)
-        tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
 
     all_notes.sort(key=lambda n: (n.onset, n.voice))
     tracer.trace_render_total(total_notes=len(all_notes))
@@ -438,7 +529,7 @@ def compose(
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,
-        sections=_plan_sections(plan=plan),
+        sections=sections,
         voice_ranges=voice_ranges,
         harmonic_grid=plan.harmonic_grid,
     )

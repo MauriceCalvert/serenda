@@ -19,6 +19,9 @@ Milestones (one commit each):
 - N5 — #0017 follow-up: tritone-class knot exclusion.
 - N6 — seam contract, all seams (OD-E): renderers receive the
   previous section's closing sonority; zero errors the target.
+  EXECUTED 2026-06-12 (with #0022): zero errors on all five seeds
+  (output/n6_check). NOTE: the design-note error map below was
+  partly wrong — see the correction in item 5.
 - N7 — Phase S S1: head gestures into the kopfmotiv search,
   wire-but-zeroed; sweep + subjects-tab audition; STOPS for the
   operator's gesture-bias verdict (the OD-2 protocol).
@@ -86,8 +89,21 @@ episodes; the subjects never got it.
    seams or cadence seams only).
 
    N6 DESIGN NOTES (post-N5 error map, 2026-06-12; 7 errors):
-   - 5 of 7 are X->CADENCE seams with ONE recurring shape: the
-     pre-final section ends on a compound-fifth-class vertical
+   - CORRECTION (N6 execution, 2026-06-12): the claim below did not
+     survive verification against the artifacts. The five recurring
+     "X->cadence" errors (72/41 -> 74/43, 57/38 -> 59/40) lie INSIDE
+     the cadenza_trillata stamp — template sixteenths 4-5 put soprano
+     degree 1 over bass 4 then 2 over 5, parallel fifths by
+     construction, octave-invariant. Fixed at source as finding
+     #0022 (the bass now holds the dominant). The two REAL seam
+     errors were Am_2026 8.1 (episode->cadence, the original class
+     4) and C_13 18.4 (cadence->entry — the #0009 gate checked
+     candidates in isolation, so "entry starts are covered" below
+     was also wrong). The seam contract as implemented covers both
+     sides; see finding #0008's Resolution.
+   - (superseded) 5 of 7 are X->CADENCE seams with ONE recurring
+     shape: the pre-final section ends on a
+     compound-fifth-class vertical
      (e.g. 72/41) and the deterministic cadence stamp opens a step
      higher on the same class (74/43) — both voices +2, parallel
      fifths. Seed 13 adds two section-seam parallels (one with

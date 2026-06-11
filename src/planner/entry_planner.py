@@ -9,9 +9,11 @@ register. Spec: docs/Tier4_Specs/entry_planner.md.
 
 import logging
 import math
+from collections import Counter
 from fractions import Fraction
 
 from common.constants import (
+    CADENCE_TEMPLATES_PATH,
     DOMINANT_PREP_BARS_FINAL,
     PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
 )
@@ -20,6 +22,7 @@ from common.domain import (
     DramaturgicArc,
     EntrySpec,
     GeneratedSubjectPair,
+    Note,
     Scoring,
 )
 from planner import arc_planner
@@ -608,6 +611,11 @@ def plan_entries(
             total_bars=total_bars,
             voice_count=voice_count,
             anacrusis=anacrusis,
+            context_notes=_adjacent_context_notes(
+                bar=bar, entry_bars=entry_bars, cadences=cadences,
+                planned_entries=entries, exposition_count=voice_count,
+                pair=pair, anacrusis=anacrusis,
+            ),
         ))
         dev_index += 1
 
@@ -656,6 +664,11 @@ def plan_entries(
             total_bars=total_bars,
             voice_count=voice_count,
             anacrusis=anacrusis,
+            context_notes=_adjacent_context_notes(
+                bar=pero_bar, entry_bars=entry_bars, cadences=cadences,
+                planned_entries=entries, exposition_count=voice_count,
+                pair=pair, anacrusis=anacrusis,
+            ),
         ))
 
     entries.sort(key=lambda e: e.bar)
@@ -671,6 +684,65 @@ def plan_entries(
 CS_ANCHOR_CANDIDATES: tuple[int, ...] = (9, 12, 16, 7, 14, 19, 21, 24, 5)
 
 
+def _adjacent_context_notes(
+    bar: int,
+    entry_bars: int,
+    cadences: list[CadenceSpec],
+    planned_entries: list[EntrySpec],
+    exposition_count: int,
+    pair: GeneratedSubjectPair,
+    anacrusis: Fraction,
+) -> list[Note]:
+    """Rendered notes of the deterministic sections adjoining the
+    entry window (N6 seam contract, #0008): the cadence ending exactly
+    at the entry's start, the already-planned development/peroration
+    entry ending there, and the cadence starting exactly at the
+    entry's end. Render-ahead is legal — stamps depend only on their
+    specs — so the #0009 gate judges candidates against the music
+    that will actually surround them (the C_13 18.4 class: a
+    cadence-to-entry seam parallel no candidate-local check can see).
+    Exposition entries are excluded: the exordium recipe, not
+    render_entry, realises them."""
+    from cadence.cadence_renderer import render_cadence
+    from entry.entry_renderer import render_entry
+
+    bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
+    notes: list[Note] = []
+    for c in cadences:
+        ends_at_start: bool = c.bar == bar - 1
+        starts_at_end: bool = c.bar - c.bars + 1 == bar + entry_bars
+        if ends_at_start or starts_at_end:
+            notes.extend(render_cadence(
+                spec=c, metre=pair.metre,
+                templates_path=CADENCE_TEMPLATES_PATH,
+                harmonic_grid=None,
+            ))
+    for e in planned_entries[exposition_count:]:
+        if e.bar + e.entry_bars == bar:
+            notes.extend(render_entry(
+                spec=e, pair=pair, bar_length=bl, anacrusis=anacrusis,
+            ))
+    return notes
+
+
+def _new_faults(
+    faults: list,
+    baseline: Counter,
+) -> list:
+    """The faults not already present in the context-only baseline
+    (count-aware): the gate judges candidates by what THEY add, so a
+    fault the surrounding stamps carry on their own cannot disqualify
+    every candidate equally."""
+    seen: Counter = Counter()
+    out: list = []
+    for f in faults:
+        key: tuple = (f.kind, f.onset, f.voices, f.detail)
+        seen[key] += 1
+        if seen[key] > baseline.get(key, 0):
+            out.append(f)
+    return out
+
+
 def _build_entry(
     bar: int,
     local_key: str,
@@ -683,6 +755,7 @@ def _build_entry(
     total_bars: int,
     voice_count: int,
     anacrusis: Fraction = Fraction(0),
+    context_notes: list[Note] | None = None,
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
@@ -692,6 +765,11 @@ def _build_entry(
     Otherwise the entry falls back to a statement (and finally to the
     least-faulty statement candidate). D010: the choice is made here,
     deterministically, never adjusted after rendering.
+
+    context_notes (#0008 seam contract): the adjoining deterministic
+    sections' rendered notes; candidates are judged WITH them, counting
+    only the faults the candidate adds — the cross-seam D013 walk then
+    rejects seam parallels at selection time.
     """
     proposals: list[str] = [treatment]
     if treatment != "statement":
@@ -711,6 +789,7 @@ def _build_entry(
             scoring=scoring,
             total_bars=total_bars,
             anacrusis=anacrusis,
+            context_notes=context_notes,
         )
         if not faults:
             if proposed != treatment:
@@ -745,9 +824,12 @@ def _best_candidate_for_treatment(
     scoring: Scoring,
     total_bars: int,
     anacrusis: Fraction = Fraction(0),
+    context_notes: list[Note] | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) over the anchor-candidate grid for one
-    treatment; faults == [] means the realisation gate passed."""
+    treatment; faults == [] means the realisation gate passed. With
+    context_notes the check runs over context + candidate and counts
+    only the faults the candidate ADDS (#0008 seam contract)."""
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
@@ -774,6 +856,16 @@ def _best_candidate_for_treatment(
     voice_ranges: dict[int, tuple[int, int]] = {
         v: (inst_lo, inst_hi) for v in scoring.assignments
     }
+    context: list[Note] = context_notes if context_notes is not None else []
+    baseline: Counter = Counter(
+        (f.kind, f.onset, f.voices, f.detail)
+        for f in (
+            check_piece(
+                notes=context, metre=pair.metre, voice_ranges=voice_ranges,
+            )
+            if context else []
+        )
+    )
 
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
@@ -811,10 +903,16 @@ def _best_candidate_for_treatment(
             # (item 7: crossing/huddling candidates lose to clean
             # ones without hard-vetoing the treatment). Deterministic:
             # first candidate with the best (errors, warnings) wins.
-            all_faults = check_piece(
-                notes=notes,
-                metre=pair.metre,
-                voice_ranges=voice_ranges,
+            # With seam context the candidate answers only for the
+            # faults it ADDS (#0008): the cross-seam D013 pair walk
+            # now sees the adjacent stamps.
+            all_faults = _new_faults(
+                faults=check_piece(
+                    notes=context + notes,
+                    metre=pair.metre,
+                    voice_ranges=voice_ranges,
+                ),
+                baseline=baseline,
             )
             errors = [f for f in all_faults if f.severity == "error"]
             warning_count: int = len(all_faults) - len(errors)

@@ -11,10 +11,9 @@ import logging
 import math
 import random
 from fractions import Fraction
-from pathlib import Path
 
 from common.constants import (
-    _ROOT,
+    CADENCE_TEMPLATES_PATH,
     SEED_FORM_BARS_SALT,
     SEED_FORM_JITTER_SALT,
     SEED_FORM_TIER2_SALT,
@@ -39,8 +38,6 @@ from subject_generator.metre import bar_length
 from tracer import get_tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-CADENCE_TEMPLATES_PATH: Path = _ROOT / "data" / "cadences" / "templates.yaml"
 
 # v1_plan ruling 2: one 2-voice invention, ~30-40 bars. 34 sits mid-range.
 GENRE_DEFAULT_BARS: dict[str, int] = {

@@ -64,6 +64,8 @@ def render_episode(
     bar_length: Fraction,
     mode: str,
     metre: tuple[int, int],
+    prev_seam: dict[int, int] | None = None,
+    next_seam: dict[int, int] | None = None,
 ) -> list[Note]:
     """Render a complete episode to Note objects.
 
@@ -74,6 +76,32 @@ def render_episode(
     the episode's end boundary.
     """
 ```
+
+**Seam contract (v1.5 N6, #0008, OD-E).** `prev_seam` / `next_seam`
+are the adjacent sections' verticals (voice-indexed natural MIDI) at
+the common offsets nearest the episode's boundaries. The driver
+renders every stamp (exordium, entries, cadences) first, then the
+episodes in time order, so both seams are real sounded music. The
+episode refuses pitch choices that would complete a D013 parallel
+across either seam:
+
+- start side: the #0017 follower re-derivation excludes first-knot
+  candidates completing a parallel from `prev_seam` (`StartSeam`
+  into `_prepare_follower`/`_decouple_locked_knots`);
+- end side (last repetition or free tail, `next_seam` known): the
+  free-tail targets re-snap across the end slot's chord tiers
+  (upper first, lower off the root only as a last resort), the
+  leader's tail knot moves when the lower pitch is a fixed pedal,
+  and otherwise the follower's final knot moves
+  (`_end_seam_follower_knots`/`_seam_safe_final_pl`).
+
+Octave alternatives cannot escape a veto (interval class is
+octave-invariant), so escapes change the DEGREE, restricted to the
+slot's chord tiers (root/third, full chord, any degree). Vetoes
+compare naturals; grid spelling can shift a pitch a semitone, and
+the piece checker remains the authority. Unresolvable seams are
+traced and left to the checker (D015). Every adjustment appears in
+the trace (D003).
 
 ### 3.2 Algorithm
 

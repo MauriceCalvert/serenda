@@ -2,7 +2,7 @@
 id: 8
 slug: piece-hard-faults-episode-exordium-seams
 severity: high
-disposition: open
+disposition: implemented
 scope: episode, exordium, driver
 rules: [D013, R015, D008]
 blocked_by: []
@@ -71,3 +71,36 @@ similar-motion perfects at its first common offset; (3) add the
 fourth to the episode solver's strong-beat dissonance set and give
 HC2 a shared anchor frame; (4) follows from (2), or stagger the
 cadence template's opening (bass anticipates by an eighth).
+
+## Resolution
+
+Closed across v1.2-v1.5; the final act is the v1.5 N6 seam contract
+(OD-E, all seams), landed 2026-06-12. Classes 1 and 3 were retired
+earlier (PL-anchored exordium octaves + M3 tessitura, the soft
+leader-aware fallback and shared anchor frames); classes 2 and 4 —
+the seam parallels — are now prevented at generation time (D010):
+
+- The driver renders every deterministic stamp (exordium, entries,
+  cadences) FIRST, then episodes in time order, threading each
+  episode the previous music's closing vertical (prev_seam) and the
+  adjacent next stamp's opening vertical (next_seam, render-ahead).
+- Episode start: the #0017 follower re-derivation excludes
+  first-knot candidates completing a D013 parallel from prev_seam
+  (StartSeam).
+- Episode end: the free-tail targets re-snap across the end slot's
+  chord tiers, the leader's tail knot moves when the lower pitch is
+  a fixed pedal, and otherwise the last follower knot moves
+  (_seam_safe_final_pl / _end_seam_follower_knots); every veto is
+  traced, unresolvable seams are left to the checker (D015).
+- Entry starts/ends: the #0009 gate renders adjoining stamps ahead
+  (_adjacent_context_notes) and judges candidates by the faults they
+  ADD (_new_faults), so cadence->entry and entry->cadence seam
+  parallels are rejected at selection time (the C_13 18.4 class).
+- The D013 pair predicate is now a single source of truth
+  (checker.piece_checker.is_parallel_perfect_pair) shared by the
+  walk and every veto (L017).
+
+With #0022 (the trillata template defect found while verifying this
+finding's error map), the 5-seed batch composes with ZERO
+criterion-2 errors per piece (output/n6_check, deterministic,
+suite 431 green) — the first zero-error batch.
