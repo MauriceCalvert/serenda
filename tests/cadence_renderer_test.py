@@ -243,6 +243,112 @@ def check_emit_voice_raises_leading_tone_before_tonic() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Template-data validator (finding #0022)
+# ---------------------------------------------------------------------------
+
+
+def _stamp_parallel_faults(
+    templates_path: Path,
+    name: str,
+    local_key: str,
+    suspension: str | None,
+) -> list:
+    """parallel_perfect faults of one rendered template stamp.
+
+    Interval class is octave-invariant, so flat per-voice octaves
+    expose every degree-level parallel the template data carries."""
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=templates_path, name=name, metre=METRE,
+    )
+    spec: CadenceSpec = CadenceSpec(
+        bar=template.bars,
+        cadence_type="PAC",  # no degree substitution; template explicit
+        local_key=local_key,
+        suspension=suspension,
+        bars=template.bars,
+        octaves={
+            0: [5] * len(template.soprano.degrees),
+            1: [3] * len(template.bass.degrees),
+        },
+        template=name,
+    )
+    notes: list[Note] = render_cadence(
+        spec=spec, metre=METRE, templates_path=templates_path,
+    )
+    faults = _check_piece(notes=notes, metre=METRE)
+    return [f for f in faults if f.kind == "parallel_perfect"]
+
+
+def check_no_template_carries_internal_parallels() -> None:
+    """Every live template, with and without a suspension, in major
+    and minor, renders free of D013 parallels (finding #0022: the old
+    trillata bass walked a fourth sixteenth under the soprano's tonic,
+    making 1/4 -> 2/5 — parallel fifths no octave choice can fix)."""
+    import yaml
+
+    with TEMPLATES.open(encoding="ascii") as fh:
+        data: dict = yaml.safe_load(fh)
+    for name, metres in data.items():
+        if "4/4" not in metres:
+            continue
+        for key in ("C", "Am"):
+            for susp in (None, "7-6"):
+                faults = _stamp_parallel_faults(
+                    templates_path=TEMPLATES, name=name,
+                    local_key=key, suspension=susp,
+                )
+                assert faults == [], (
+                    f"{name} ({key}, suspension={susp}) carries internal "
+                    f"parallels: {faults}"
+                )
+
+
+def check_template_validator_rejects_old_trillata(tmp_path: Path) -> None:
+    """Falsifiability: the pre-#0022 trillata bass (walking degree-4
+    sixteenth under the soprano's degree-1) must be flagged by the
+    same walk — a validator that has never failed proves nothing."""
+    old: str = (
+        "cadenza_trillata:\n"
+        '  "4/4":\n'
+        "    bars: 2\n"
+        "    soprano:\n"
+        "      degrees: [3, 2, 7, 1, 2, 7, 1]\n"
+        '      durations: ["1/8", "1/8", "1/8", "1/8", "1/2", "1/4", "3/4"]\n'
+        "    bass:\n"
+        "      degrees: [1, 7, 5, 4, 5, 5, 1]\n"
+        '      durations: ["1/8", "1/8", "1/8", "1/8", "1/2", "1/4", "3/4"]\n'
+    )
+    path: Path = tmp_path / "old_trillata.yaml"
+    path.write_text(old, encoding="ascii")
+    faults = _stamp_parallel_faults(
+        templates_path=path, name="cadenza_trillata",
+        local_key="C", suspension=None,
+    )
+    assert len(faults) == 1, f"old trillata must show its parallel, got {faults}"
+    assert "fifth" in faults[0].detail
+
+
+def check_trillata_strong_beats_consonant_and_clean() -> None:
+    """The repaired trillata is fully checker-clean as a stamp (the
+    passing fourth sits on a weak sixteenth over the held dominant)."""
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=TEMPLATES, name="cadenza_trillata", metre=METRE,
+    )
+    assert template.bass.degrees == (1, 7, 5, 5, 5, 1)
+    spec: CadenceSpec = CadenceSpec(
+        bar=2, cadence_type="PAC", local_key="C", suspension="7-6",
+        bars=2,
+        octaves={0: [5] * 7, 1: [3] * 6},
+        template="cadenza_trillata",
+    )
+    notes: list[Note] = render_cadence(
+        spec=spec, metre=METRE, templates_path=TEMPLATES,
+    )
+    faults = _check_piece(notes=notes, metre=METRE)
+    assert faults == [], f"repaired trillata must be clean, got {faults}"
+
+
+# ---------------------------------------------------------------------------
 # Contract violations assert loudly
 # ---------------------------------------------------------------------------
 

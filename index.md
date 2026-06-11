@@ -55,7 +55,7 @@ mentions do not count as consumers.
 
 | file | what it is | consumers | status |
 |---|---|---|---|
-| `templates.yaml` | Cadence stamp formulas per metre (half_cadence, cadenza_composta/doppia/trillata): degree+duration lines for both voices. | cadence_renderer, cadence_planner via formal_planner, rhythm_enum, constants | LIVE |
+| `templates.yaml` | Cadence stamp formulas per metre (half_cadence, cadenza_composta/doppia/trillata): degree+duration lines for both voices. Trillata bass repaired 2026-06-12 (finding #0022: internal parallel fifths by construction). | cadence_renderer, cadence_planner via formal_planner, constants | LIVE |
 
 ## data/genres
 

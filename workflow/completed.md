@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-06-12 (10:00) Finding #0022: cadenza_trillata carried parallel fifths by construction
+
+N6's first step was verifying the live error map against the
+artifacts, and the design notes' headline claim did not survive it:
+the five recurring "X->cadence seam" errors (72/41 -> 74/43 and
+57/38 -> 59/40 at penultimate-bar beats 2.5->3) are INSIDE the
+trillata stamp, not at the seam. Template sixteenths 4-5 put soprano
+degree 1 over bass 4 then 2 over 5 - fifth-class verticals, both
+voices up, octave-invariant. No seam contract can fix data.
+
+Fixed at source (#0022, implemented): the trillata bass drops its
+walking fourth sixteenth and holds the dominant ([1,7,5,4,5,5,1] ->
+[1,7,5,5,5,1], the historical static-dominant shape); the soprano's
+degree-1 sixteenth becomes a stepwise passing fourth over the held 5.
+Validator added: every template x metre x mode x suspension renders
+parallel-free; falsifiability proven against the old bass. Suite 423
+green. The two REAL seam errors (Am_2026 8.1 episode->cadence,
+C_13 18.4 cadence->entry) remain N6 proper's targets.
+
 ## 2026-06-12 (09:15) V1.5 N5 + N6 scoping: tritone knots barred; seam-contract design banked
 
 N5 committed: _decouple_locked_knots candidates may no longer form

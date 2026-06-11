@@ -96,11 +96,16 @@ cadenza_doppia:
       durations: ["1/2", "1/2", "1/2", "1/2"]
 
 cadenza_trillata:
+  # Bass holds the dominant under the soprano's 7-1-2 turn (finding
+  # #0022): the old walking fourth sixteenth (degree 4 under soprano 1)
+  # made verticals 1/4 -> 2/5 - parallel fifths by construction, D013.
+  # The historical trillata rides a static dominant; the soprano's
+  # degree-1 sixteenth is now a stepwise passing fourth over held 5.
   "4/4":
     bars: 2
     soprano:
       degrees: [3, 2, 7, 1, 2, 7, 1]
       durations: ["1/8", "1/8", "1/8", "1/8", "1/2", "1/4", "3/4"]
     bass:
-      degrees: [1, 7, 5, 4, 5, 5, 1]
-      durations: ["1/8", "1/8", "1/8", "1/8", "1/2", "1/4", "3/4"]
+      degrees: [1, 7, 5, 5, 5, 1]
+      durations: ["1/8", "1/8", "1/4", "1/2", "1/4", "3/4"]
