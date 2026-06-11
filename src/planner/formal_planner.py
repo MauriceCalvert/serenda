@@ -20,11 +20,13 @@ from common.domain import (
     EpisodeSpec,
     FormalPlan,
     GeneratedSubjectPair,
+    HarmonicGrid,
     ResolvedBrief,
     Scoring,
 )
 from episode.episode_planner import plan_episodes
 from planner import arc_planner, cadence_planner, entry_planner
+from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import allocate_key_bars
 from subject_generator.metre import bar_length
 from tracer import get_tracer
@@ -127,6 +129,15 @@ def plan(
         voice_count=brief.voice_count,
     )
 
+    harmonic_grid: HarmonicGrid = plan_harmonic_grid(
+        key_journey=key_journey,
+        cadences=cadences,
+        entries=entries,
+        episodes=episodes,
+        total_bars=bars,
+        metre=brief.metre,
+    )
+
     formal_plan: FormalPlan = FormalPlan(
         genre=genre,
         voice_count=brief.voice_count,
@@ -136,11 +147,20 @@ def plan(
         episodes=episodes,
         cadences=cadences,
         arc=arc,
+        harmonic_grid=harmonic_grid,
         coverage_validated=True,
     )
     get_tracer().trace_decision(
         f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
     )
+    for s in harmonic_grid.slots:
+        bar_no: int = int(s.start / bl) + 1
+        beat_tag: str = "" if s.start % bl == 0 else ".5"
+        prep_tag: str = " prep" if s.is_dominant_prep else ""
+        get_tracer().trace_decision(
+            f"L2h Harmony bar {bar_no}{beat_tag} {s.local_key} "
+            f"{s.numeral} {s.function}{prep_tag}"
+        )
     return formal_plan
 
 

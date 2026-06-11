@@ -1,0 +1,525 @@
+"""HarmonicGrid planner — per-bar/half-bar functional harmony.
+
+v1_2_plan Phase H item 1: the planner produces a grid of harmonic
+functions (T/PD/D plus secondary dominants) covering every bar. It is
+constructed AFTER entries/episodes/cadences (it reads their bar
+ownership) and consumed at render time: the episode solver takes
+chord-tone context from it, the renderers take chromatic spelling
+(OD-1/B2 leading tones) from it, and the piece checker takes the
+chromatic warrant from it.
+
+Slot assignment by bar owner:
+- cadence bars: approach bar splits PD | D (harmonic-rhythm
+  acceleration, item 5); resolution bar is T (PAC/IAC), the
+  submediant (DC) or the dominant (HC).
+- entry bars: tonic for the first half of the entry, dominant-rooted
+  for the second (the convention the subject generator's own
+  harmonic_annotation heuristic states).
+- episode bars: the sounding repetition root (transposition_interval
+  * repetition + pl_offset), the same root the voices are transposed
+  by; free-tail bars are pre-dominant (PD).
+- dominant preparation (item 4): episode bars immediately before a
+  full cadence are overridden to a V prolongation; the final close
+  gets V/V then V (secondary dominant), intermediate PACs one bar
+  of V.
+
+A D-function slot carries the true dominant chord (major third =
+leading tone) only where the dominant FUNCTIONS: cadences, preps,
+secondary dominants, and slots resolving down a fifth into a T slot.
+Sequence-interior minor v keeps its natural third — B2 licenses the
+leading tone where dominant function holds, and a passing sequence
+step is not a functioning dominant.
+
+Spec: docs/Tier4_Specs/harmonic_grid.md.
+"""
+
+import logging
+from dataclasses import dataclass, replace
+from fractions import Fraction
+from pathlib import Path
+
+import yaml
+
+from common.constants import (
+    _ROOT,
+    DOMINANT_PREP_BARS_FINAL,
+    DOMINANT_PREP_BARS_INTERMEDIATE,
+    HARMONIC_FUNCTIONS,
+)
+from common.domain import (
+    CadenceSpec,
+    EntrySpec,
+    EpisodeSpec,
+    HarmonicGrid,
+    HarmonicSlot,
+)
+from episode.episode_planner import _statement_span
+from planner.key_planner import dominant, key_at_bar
+from subject_generator.harmony import (
+    MAJOR_SCALE_ST,
+    MINOR_SCALE_ST,
+    parse_key,
+    wrap_degree,
+)
+from subject_generator.metre import bar_length
+from tracer import get_tracer
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+_FUNCTIONS_PATH: Path = _ROOT / "data" / "harmony" / "functions.yaml"
+_FUNCTION_TABLE_CACHE: dict[str, dict[int, tuple[str, str]]] | None = None
+
+
+# ---------------------------------------------------------------------------
+# Pitch-class helpers
+# ---------------------------------------------------------------------------
+
+
+def natural_scale_pcs(key: str) -> tuple[int, ...]:
+    """The seven natural-scale pitch classes of *key*, by degree."""
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    return tuple((root_pc + s) % 12 for s in scale)
+
+
+def triad_pcs(key: str, root_degree: int) -> frozenset[int]:
+    """Natural-scale triad pitch classes on *root_degree* of *key*."""
+    assert 1 <= root_degree <= 7, f"root_degree {root_degree} outside [1, 7]"
+    pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+    return frozenset(pcs[(root_degree - 1 + i) % 7] for i in (0, 2, 4))
+
+
+def dominant_triad_pcs(key: str) -> frozenset[int]:
+    """The TRUE dominant triad of *key*: major third (leading tone)
+    regardless of mode."""
+    tonic_pc: int = parse_key(key=key)[0]
+    return frozenset({
+        (tonic_pc + 7) % 12,
+        (tonic_pc + 11) % 12,
+        (tonic_pc + 2) % 12,
+    })
+
+
+def raised_from_chord(
+    chord_pcs: frozenset[int],
+    local_key: str,
+) -> frozenset[int]:
+    """Natural pcs of *local_key* that the chord requires raised.
+
+    Every chord pc must be diatonic to local_key or one semitone above
+    a diatonic pc (the B2 warrant); anything else is a construction
+    error."""
+    scale: frozenset[int] = frozenset(natural_scale_pcs(key=local_key))
+    raised: set[int] = set()
+    for pc in chord_pcs:
+        if pc in scale:
+            continue
+        natural: int = (pc - 1) % 12
+        assert natural in scale, (
+            f"chord pc {pc} is neither diatonic nor a raised diatonic "
+            f"in {local_key!r} (chord {sorted(chord_pcs)})"
+        )
+        raised.add(natural)
+    return frozenset(raised)
+
+
+def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:
+    """The slot sounding at *onset*. Asserts coverage."""
+    for s in grid.slots:
+        if s.start <= onset < s.end:
+            return s
+    assert False, (
+        f"onset {onset} not covered by the harmonic grid "
+        f"[{grid.slots[0].start}, {grid.slots[-1].end})"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Function table (data/harmony/functions.yaml)
+# ---------------------------------------------------------------------------
+
+
+def _load_function_table() -> dict[str, dict[int, tuple[str, str]]]:
+    """mode -> root degree -> (numeral, function), validated."""
+    global _FUNCTION_TABLE_CACHE
+    if _FUNCTION_TABLE_CACHE is not None:
+        return _FUNCTION_TABLE_CACHE
+    assert _FUNCTIONS_PATH.exists(), (
+        f"Harmonic function table not found: {_FUNCTIONS_PATH}"
+    )
+    with _FUNCTIONS_PATH.open(encoding="ascii") as fh:
+        raw: dict = yaml.safe_load(fh)
+    table: dict[str, dict[int, tuple[str, str]]] = {}
+    for mode in ("major", "minor"):
+        assert mode in raw, f"functions.yaml missing mode {mode!r}"
+        table[mode] = {}
+        for degree in range(1, 8):
+            assert degree in raw[mode], (
+                f"functions.yaml {mode}: missing degree {degree}"
+            )
+            entry: dict = raw[mode][degree]
+            numeral: str = str(entry["numeral"])
+            function: str = str(entry["function"])
+            assert function in HARMONIC_FUNCTIONS, (
+                f"functions.yaml {mode} degree {degree}: function "
+                f"{function!r} not in {sorted(HARMONIC_FUNCTIONS)}"
+            )
+            table[mode][degree] = (numeral, function)
+    _FUNCTION_TABLE_CACHE = table
+    return table
+
+
+# ---------------------------------------------------------------------------
+# Proto slots (construction intermediate)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Proto:
+    start:            Fraction
+    end:              Fraction
+    local_key:        str
+    root_degree:      int          # diatonic root in local_key
+    force_dominant:   bool         # chord = true dominant triad of local_key
+    secondary_target: str | None   # key whose dominant this slot is (V/x)
+    numeral_override: str | None   # e.g. "V/V"
+    is_dominant_prep: bool
+
+
+def _bar_window(bar: int, bl: Fraction) -> tuple[Fraction, Fraction]:
+    return ((bar - 1) * bl, bar * bl)
+
+
+def _cadence_bar_protos(
+    bar: int,
+    cadence: CadenceSpec,
+    bl: Fraction,
+) -> list[_Proto]:
+    """Slots for one bar owned by *cadence*."""
+    start, end = _bar_window(bar=bar, bl=bl)
+    key: str = cadence.local_key
+    is_resolution: bool = bar == cadence.bar
+
+    if cadence.cadence_type == "HC":
+        if is_resolution:
+            return [_Proto(
+                start=start, end=end, local_key=key, root_degree=5,
+                force_dominant=True, secondary_target=None,
+                numeral_override=None, is_dominant_prep=False,
+            )]
+        half: Fraction = start + bl / 2
+        return [
+            _Proto(start=start, end=half, local_key=key, root_degree=1,
+                   force_dominant=False, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+            _Proto(start=half, end=end, local_key=key, root_degree=4,
+                   force_dominant=False, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+        ]
+
+    # Full cadences (PAC/IAC/DC): approach bar PD | D, resolution T/vi.
+    if not is_resolution:
+        half = start + bl / 2
+        return [
+            _Proto(start=start, end=half, local_key=key, root_degree=4,
+                   force_dominant=False, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+            _Proto(start=half, end=end, local_key=key, root_degree=5,
+                   force_dominant=True, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+        ]
+    resolution_root: int = 6 if cadence.cadence_type == "DC" else 1
+    return [_Proto(
+        start=start, end=end, local_key=key, root_degree=resolution_root,
+        force_dominant=False, secondary_target=None,
+        numeral_override=None, is_dominant_prep=False,
+    )]
+
+
+def _entry_bar_proto(
+    bar: int,
+    entry: EntrySpec,
+    key: str,
+    bl: Fraction,
+) -> _Proto:
+    """Tonic opening half, dominant-rooted closing half of the entry."""
+    start, end = _bar_window(bar=bar, bl=bl)
+    i: int = bar - entry.bar
+    root: int = 1 if i < entry.entry_bars - entry.entry_bars // 2 else 5
+    return _Proto(
+        start=start, end=end, local_key=key, root_degree=root,
+        force_dominant=False, secondary_target=None,
+        numeral_override=None, is_dominant_prep=False,
+    )
+
+
+def _episode_repetition_starts(
+    episode: EpisodeSpec,
+    metre: tuple[int, int],
+) -> list[Fraction]:
+    """Onset of each repetition relative to the episode start.
+
+    Mirrors episode_planner._compute_total_planned: a repetition
+    advances one statement span, augmented transforms two."""
+    span: Fraction = _statement_span(skeleton=episode.skeleton, metre=metre)
+    starts: list[Fraction] = []
+    t: Fraction = Fraction(0)
+    for r in range(episode.repetition_count):
+        starts.append(t)
+        if episode.transform_schedule[r].startswith("augment"):
+            t += span * 2
+        else:
+            t += span
+    return starts
+
+
+def _episode_bar_proto(
+    bar: int,
+    episode: EpisodeSpec,
+    key: str,
+    bl: Fraction,
+    metre: tuple[int, int],
+) -> _Proto:
+    """Root of the repetition sounding at the bar start; PD in the tail."""
+    start, end = _bar_window(bar=bar, bl=bl)
+    offset: Fraction = start - (episode.start_bar - 1) * bl
+    starts: list[Fraction] = _episode_repetition_starts(
+        episode=episode, metre=metre,
+    )
+    span: Fraction = _statement_span(skeleton=episode.skeleton, metre=metre)
+    last_end: Fraction = starts[-1] + (
+        span * 2 if episode.transform_schedule[-1].startswith("augment")
+        else span
+    )
+    if offset >= last_end:
+        # Free tail: directed motion toward the next section (PD zone).
+        root: int = 4
+    else:
+        rep: int = 0
+        for r, s in enumerate(starts):
+            if s <= offset:
+                rep = r
+        root = wrap_degree(
+            d=1 + episode.transposition_interval * rep + episode.pl_offset
+        )
+    return _Proto(
+        start=start, end=end, local_key=key, root_degree=root,
+        force_dominant=False, secondary_target=None,
+        numeral_override=None, is_dominant_prep=False,
+    )
+
+
+def _apply_dominant_prep(
+    protos: list[_Proto],
+    cadences: list[CadenceSpec],
+    owner: dict[int, tuple[str, object]],
+    total_bars: int,
+    bl: Fraction,
+) -> list[_Proto]:
+    """Override episode bars before full cadences with a V prolongation.
+
+    Final close: V/V then V (2 bars). Intermediate full cadences: one
+    bar of V. Bars owned by entries are never overridden (the subject
+    statement takes precedence); a cadence with no episode bar before
+    it gets no prep, and the skip is traced."""
+    by_window: dict[tuple[Fraction, Fraction], int] = {
+        (p.start, p.end): i for i, p in enumerate(protos)
+    }
+    out: list[_Proto] = list(protos)
+    for c in sorted(cadences, key=lambda c: c.bar):
+        if c.bars != 2:
+            continue  # HC arrives on V already
+        prep_n: int = (
+            DOMINANT_PREP_BARS_FINAL if c.bar == total_bars
+            else DOMINANT_PREP_BARS_INTERMEDIATE
+        )
+        zone: list[int] = []
+        b: int = c.bar - c.bars
+        while len(zone) < prep_n and b >= 1 and owner[b][0] == "episode":
+            zone.append(b)
+            b -= 1
+        if not zone:
+            get_tracer().trace_decision(
+                f"L2h Harmony: no episode bar before {c.cadence_type} at "
+                f"bar {c.bar} -- dominant prep skipped"
+            )
+            continue
+        zone.reverse()
+        for j, bar in enumerate(zone):
+            window: tuple[Fraction, Fraction] = _bar_window(bar=bar, bl=bl)
+            assert window in by_window, (
+                f"dominant prep bar {bar} has no whole-bar proto "
+                f"(episode bars are whole-bar slots)"
+            )
+            idx: int = by_window[window]
+            is_vv: bool = len(zone) == 2 and j == 0
+            if is_vv:
+                out[idx] = replace(
+                    protos[idx],
+                    local_key=c.local_key,
+                    root_degree=5,
+                    force_dominant=False,
+                    secondary_target=dominant(key=c.local_key),
+                    numeral_override="V/V",
+                    is_dominant_prep=True,
+                )
+            else:
+                out[idx] = replace(
+                    protos[idx],
+                    local_key=c.local_key,
+                    root_degree=5,
+                    force_dominant=True,
+                    secondary_target=None,
+                    numeral_override=None,
+                    is_dominant_prep=True,
+                )
+    return out
+
+
+def _resolve(protos: list[_Proto]) -> list[HarmonicSlot]:
+    """Proto slots -> HarmonicSlots with chord pcs, raised pcs, numerals.
+
+    A diatonic degree-5 D slot is upgraded to the true dominant when it
+    resolves down a fifth into a T slot (B2: the leading tone exists
+    where the dominant functions)."""
+    table: dict[str, dict[int, tuple[str, str]]] = _load_function_table()
+    slots: list[HarmonicSlot] = []
+    for i, p in enumerate(protos):
+        mode: str = parse_key(key=p.local_key)[1]
+        numeral, function = table[mode][p.root_degree]
+
+        force: bool = p.force_dominant
+        if (
+            not force
+            and p.secondary_target is None
+            and function == "D"
+            and p.root_degree == 5
+            and i + 1 < len(protos)
+        ):
+            nxt: _Proto = protos[i + 1]
+            nxt_mode: str = parse_key(key=nxt.local_key)[1]
+            nxt_function: str = table[nxt_mode][nxt.root_degree][1]
+            root_pc: int = natural_scale_pcs(key=p.local_key)[p.root_degree - 1]
+            nxt_root_pc: int = natural_scale_pcs(
+                key=nxt.local_key,
+            )[nxt.root_degree - 1]
+            if nxt_function == "T" and nxt_root_pc == (root_pc + 5) % 12:
+                force = True
+
+        if p.secondary_target is not None:
+            chord: frozenset[int] = dominant_triad_pcs(key=p.secondary_target)
+            assert p.numeral_override is not None, (
+                "secondary dominant slot needs a numeral override"
+            )
+            numeral = p.numeral_override
+            function = "D"
+        elif force:
+            chord = dominant_triad_pcs(key=p.local_key)
+            numeral = "V"
+            function = "D"
+        else:
+            chord = triad_pcs(key=p.local_key, root_degree=p.root_degree)
+            if p.numeral_override is not None:
+                numeral = p.numeral_override
+
+        slots.append(HarmonicSlot(
+            start=p.start,
+            end=p.end,
+            local_key=p.local_key,
+            function=function,
+            numeral=numeral,
+            chord_pcs=chord,
+            raised_natural_pcs=raised_from_chord(
+                chord_pcs=chord, local_key=p.local_key,
+            ),
+            is_dominant_prep=p.is_dominant_prep,
+        ))
+    return slots
+
+
+def _validate(
+    slots: list[HarmonicSlot],
+    total_bars: int,
+    bl: Fraction,
+) -> None:
+    assert slots, "harmonic grid is empty"
+    assert slots[0].start == Fraction(0), (
+        f"grid starts at {slots[0].start}, not 0"
+    )
+    assert slots[-1].end == total_bars * bl, (
+        f"grid ends at {slots[-1].end}, expected {total_bars * bl}"
+    )
+    for a, b in zip(slots, slots[1:]):
+        assert a.end == b.start, (
+            f"grid gap/overlap: slot ending {a.end} followed by slot "
+            f"starting {b.start}"
+        )
+    for s in slots:
+        assert s.start < s.end, f"empty slot at {s.start}"
+        assert s.function in HARMONIC_FUNCTIONS, (
+            f"slot at {s.start}: function {s.function!r}"
+        )
+        assert len(s.chord_pcs) >= 3, (
+            f"slot at {s.start}: chord has {len(s.chord_pcs)} pcs"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def plan_harmonic_grid(
+    key_journey: list[tuple[int, str]],
+    cadences: list[CadenceSpec],
+    entries: list[EntrySpec],
+    episodes: list[EpisodeSpec],
+    total_bars: int,
+    metre: tuple[int, int],
+) -> HarmonicGrid:
+    """Build the per-bar/half-bar functional grid for the whole piece.
+
+    Requires the coverage the formal-planner invariants guarantee:
+    every bar owned by exactly one entry, episode or cadence."""
+    bl: Fraction = bar_length(metre=metre)
+
+    owner: dict[int, tuple[str, object]] = {}
+    for e in entries:
+        for b in range(e.bar, e.bar + e.entry_bars):
+            owner[b] = ("entry", e)
+    for ep in episodes:
+        for b in range(ep.start_bar, ep.start_bar + ep.bars):
+            owner[b] = ("episode", ep)
+    for c in cadences:
+        for b in range(c.bar - c.bars + 1, c.bar + 1):
+            owner[b] = ("cadence", c)
+    for bar in range(1, total_bars + 1):
+        assert bar in owner, (
+            f"bar {bar} has no owner; run validate_plan_invariants first"
+        )
+
+    protos: list[_Proto] = []
+    for bar in range(1, total_bars + 1):
+        key: str = key_at_bar(key_journey=key_journey, bar=bar)
+        kind, spec = owner[bar]
+        if kind == "cadence":
+            assert isinstance(spec, CadenceSpec)
+            protos.extend(_cadence_bar_protos(bar=bar, cadence=spec, bl=bl))
+        elif kind == "entry":
+            assert isinstance(spec, EntrySpec)
+            protos.append(_entry_bar_proto(bar=bar, entry=spec, key=key, bl=bl))
+        else:
+            assert isinstance(spec, EpisodeSpec)
+            protos.append(_episode_bar_proto(
+                bar=bar, episode=spec, key=key, bl=bl, metre=metre,
+            ))
+
+    protos = _apply_dominant_prep(
+        protos=protos, cadences=cadences, owner=owner,
+        total_bars=total_bars, bl=bl,
+    )
+
+    slots: list[HarmonicSlot] = _resolve(protos=protos)
+    _validate(slots=slots, total_bars=total_bars, bl=bl)
+    _logger.debug("harmonic grid: %d slots over %d bars", len(slots), total_bars)
+    return HarmonicGrid(slots=tuple(slots))

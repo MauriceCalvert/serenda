@@ -1,0 +1,22 @@
+# Harmonic function of each diatonic root degree (A003: rules are
+# data). Consumed by src/planner/harmonic_planner.py. Function
+# vocabulary: T (tonic), PD (pre-dominant), D (dominant). The numeral
+# is the diatonic name; a D-function slot that actually RESOLVES (or
+# is a cadence/prep dominant) is upgraded to a true dominant chord by
+# the planner (major third, numeral "V") per v1_2_plan OD-1/B2.
+major:
+  1: {numeral: I,    function: T}
+  2: {numeral: ii,   function: PD}
+  3: {numeral: iii,  function: T}
+  4: {numeral: IV,   function: PD}
+  5: {numeral: V,    function: D}
+  6: {numeral: vi,   function: T}
+  7: {numeral: vii,  function: D}
+minor:
+  1: {numeral: i,    function: T}
+  2: {numeral: ii,   function: PD}
+  3: {numeral: III,  function: T}
+  4: {numeral: iv,   function: PD}
+  5: {numeral: v,    function: D}
+  6: {numeral: VI,   function: T}
+  7: {numeral: VII,  function: D}

@@ -1,0 +1,184 @@
+"""HarmonicGrid planner checks (v1_2_plan Phase H item 1).
+
+Scenarios are hand-built plans satisfying the ownership invariant the
+formal planner guarantees (every bar owned by exactly one section)."""
+
+from fractions import Fraction
+
+from common.domain import (
+    CadenceSpec,
+    EntrySpec,
+    EpisodeSpec,
+    HarmonicGrid,
+    HarmonicSlot,
+    PairedSkeleton,
+)
+from planner.harmonic_planner import (
+    dominant_triad_pcs,
+    natural_scale_pcs,
+    plan_harmonic_grid,
+    raised_from_chord,
+    slot_at,
+    triad_pcs,
+)
+
+METRE: tuple[int, int] = (4, 4)
+BL: Fraction = Fraction(1)
+
+
+def _skeleton() -> PairedSkeleton:
+    return PairedSkeleton(
+        upper_degrees=(1, 2),
+        upper_durations=(Fraction(1, 4), Fraction(1, 4)),
+        upper_pitch_levels=(0, 1),
+        lower_degrees=(1, 7),
+        lower_durations=(Fraction(1, 4), Fraction(1, 4)),
+        lower_pitch_levels=(0, -1),
+        total_duration=Fraction(1, 2),
+        source="kopfmotiv",
+        lower_onset_offset=Fraction(0),
+    )
+
+
+def _entry(bar: int, key: str) -> EntrySpec:
+    return EntrySpec(
+        bar=bar, local_key=key, lead_voice=0, treatment="statement",
+        register={0: (60, 84), 1: (40, 64)}, delay=None, entry_bars=2,
+        octaves={0: [], 1: []},
+    )
+
+
+def _episode(start_bar: int, bars: int, key: str, reps: int) -> EpisodeSpec:
+    return EpisodeSpec(
+        start_bar=start_bar, bars=bars, from_key=key, to_key=key,
+        lead_voice=0, skeleton=_skeleton(), transposition_interval=-1,
+        repetition_count=reps,
+        fragmentation_schedule=tuple([2] * reps),
+        transform_schedule=tuple(["original"] * reps),
+        follower_transform_schedule=tuple(["original"] * reps),
+        register={0: (60, 84), 1: (40, 64)},
+        opening_octave={0: 5, 1: 4},
+    )
+
+
+def _cadence(bar: int, ctype: str, key: str, bars: int) -> CadenceSpec:
+    return CadenceSpec(
+        bar=bar, cadence_type=ctype, local_key=key, suspension=None,
+        bars=bars, octaves={0: [], 1: []}, template=None,
+    )
+
+
+def _major_plan_grid() -> HarmonicGrid:
+    """12 bars C major: entry 1-2, episode 3-10, final PAC 11-12."""
+    return plan_harmonic_grid(
+        key_journey=[(1, "C")],
+        cadences=[_cadence(bar=12, ctype="PAC", key="C", bars=2)],
+        entries=[_entry(bar=1, key="C")],
+        episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
+        total_bars=12,
+        metre=METRE,
+    )
+
+
+def check_grid_is_contiguous_and_covers_the_piece() -> None:
+    grid: HarmonicGrid = _major_plan_grid()
+    assert grid.slots[0].start == Fraction(0)
+    assert grid.slots[-1].end == 12 * BL
+    for a, b in zip(grid.slots, grid.slots[1:]):
+        assert a.end == b.start
+
+
+def check_entry_bars_are_tonic_then_dominant() -> None:
+    grid: HarmonicGrid = _major_plan_grid()
+    bar1: HarmonicSlot = slot_at(grid=grid, onset=Fraction(0))
+    bar2: HarmonicSlot = slot_at(grid=grid, onset=BL)
+    assert bar1.numeral == "I" and bar1.function == "T"
+    assert bar2.function == "D"
+    # Entry dominant resolving into the episode's tonic opening is a
+    # functioning dominant -> true V.
+    assert bar2.numeral == "V"
+
+
+def check_cadence_approach_bar_splits_pd_then_d() -> None:
+    grid: HarmonicGrid = _major_plan_grid()
+    approach_first: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
+    approach_second: HarmonicSlot = slot_at(grid=grid, onset=10 * BL + BL / 2)
+    resolution: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
+    assert approach_first.numeral == "IV" and approach_first.function == "PD"
+    assert approach_second.numeral == "V" and approach_second.function == "D"
+    assert resolution.numeral == "I" and resolution.function == "T"
+    assert approach_first.end == approach_second.start
+
+
+def check_final_pac_gets_two_bar_prep_with_secondary_dominant() -> None:
+    grid: HarmonicGrid = _major_plan_grid()
+    vv: HarmonicSlot = slot_at(grid=grid, onset=8 * BL)   # bar 9
+    v: HarmonicSlot = slot_at(grid=grid, onset=9 * BL)    # bar 10
+    assert vv.numeral == "V/V" and vv.is_dominant_prep
+    assert v.numeral == "V" and v.is_dominant_prep
+    # V/V in C is the D major triad: F# is the raised natural F (pc 5).
+    assert vv.raised_natural_pcs == frozenset({5})
+    assert v.raised_natural_pcs == frozenset()
+
+
+def check_minor_hc_resolution_carries_the_leading_tone() -> None:
+    grid: HarmonicGrid = plan_harmonic_grid(
+        key_journey=[(1, "Am")],
+        cadences=[
+            _cadence(bar=12, ctype="HC", key="Am", bars=1),
+        ],
+        entries=[_entry(bar=1, key="Am")],
+        episodes=[_episode(start_bar=3, bars=9, key="Am", reps=4)],
+        total_bars=12,
+        metre=METRE,
+    )
+    hc: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
+    assert hc.numeral == "V" and hc.function == "D"
+    # G natural (pc 7) is raised to G# under the functioning dominant.
+    assert hc.raised_natural_pcs == frozenset({7})
+
+
+def check_deceptive_resolution_lands_on_the_submediant() -> None:
+    grid: HarmonicGrid = plan_harmonic_grid(
+        key_journey=[(1, "C")],
+        cadences=[
+            _cadence(bar=11, ctype="DC", key="C", bars=2),
+            _cadence(bar=16, ctype="PAC", key="C", bars=2),
+        ],
+        entries=[_entry(bar=1, key="C")],
+        episodes=[
+            _episode(start_bar=3, bars=7, key="C", reps=3),
+            _episode(start_bar=12, bars=3, key="C", reps=2),
+        ],
+        total_bars=16,
+        metre=METRE,
+    )
+    dc_resolution: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
+    assert dc_resolution.numeral == "vi" and dc_resolution.function == "T"
+    # Intermediate full cadence: one bar of V prep (bar 9).
+    prep: HarmonicSlot = slot_at(grid=grid, onset=8 * BL)
+    assert prep.numeral == "V" and prep.is_dominant_prep
+
+
+def check_episode_bars_follow_the_sounding_repetition_roots() -> None:
+    grid: HarmonicGrid = _major_plan_grid()
+    # Episode starts bar 3; statement span is half a bar, so bar 4
+    # starts at repetition 2: root = wrap(1 + (-1)*2) = 6 -> vi.
+    bar3: HarmonicSlot = slot_at(grid=grid, onset=2 * BL)
+    bar4: HarmonicSlot = slot_at(grid=grid, onset=3 * BL)
+    assert bar3.numeral == "I"
+    assert bar4.numeral == "vi" and bar4.function == "T"
+    # Reps end mid bar 4; tail bars are pre-dominant.
+    bar5: HarmonicSlot = slot_at(grid=grid, onset=4 * BL)
+    assert bar5.numeral == "IV" and bar5.function == "PD"
+
+
+def check_pc_helpers() -> None:
+    assert natural_scale_pcs(key="C") == (0, 2, 4, 5, 7, 9, 11)
+    assert natural_scale_pcs(key="Am") == (9, 11, 0, 2, 4, 5, 7)
+    assert triad_pcs(key="C", root_degree=5) == frozenset({7, 11, 2})
+    # True dominant of A minor: E major = E, G#, B.
+    assert dominant_triad_pcs(key="Am") == frozenset({4, 8, 11})
+    assert raised_from_chord(
+        chord_pcs=frozenset({4, 8, 11}), local_key="Am",
+    ) == frozenset({7})

@@ -1,0 +1,105 @@
+# HarmonicGrid — per-bar/half-bar functional harmony
+
+Status: implemented (v1_2_plan Phase H item 1, ratified 2026-06-11).
+Module: `src/planner/harmonic_planner.py`. Types:
+`HarmonicSlot`/`HarmonicGrid` in `src/common/domain.py`. Function
+table: `data/harmony/functions.yaml` (A003). Design background:
+docs/Tier5_Guides/harmony_design.md.
+
+## Purpose
+
+Before v1.2, harmony was emergent: episodes implied chords by
+sequential transposition, cadences stamped formulas, and nothing else
+in the piece argued a progression (ruling 5's diatonic floor). The
+second listening (2026-06-11) heard the ceiling: pandiatonic drift,
+aeolian wash in minor, cold closes. The grid replaces emergence with
+a planned per-bar (half-bar near cadences) functional progression
+that downstream consumers read:
+
+- the episode solver takes chord-tone context per grid position from
+  the slot sounding at that onset (was: per-repetition transposed
+  numerals computed in the renderer);
+- the renderers take chromatic spelling from the slot
+  (`raised_natural_pcs` — the OD-1/B2 warrant);
+- the piece checker takes the chromatic warrant (a sounded pitch
+  outside the natural scale must be licensed by its slot);
+- the episode renderer realises `is_dominant_prep` slots as a
+  dominant pedal (Phase H item 4).
+
+## Types
+
+```python
+@dataclass(frozen=True)
+class HarmonicSlot:
+    start:              Fraction        # absolute, whole-note units
+    end:                Fraction        # exclusive
+    local_key:          str             # journey key in force
+    function:           str             # "T" | "PD" | "D"
+    numeral:            str             # in local_key; "V/V" = secondary dominant
+    chord_pcs:          frozenset[int]  # chromatic pitch classes
+    raised_natural_pcs: frozenset[int]  # natural pcs sounding +1 semitone
+    is_dominant_prep:   bool
+```
+
+Chord content is pitch classes, not degrees, so a consumer in any
+degree frame (an episode rendering in `from_key`, a cadence in
+`local_key`) reads the same harmony without frame conversion errors.
+`raised_natural_pcs` says: any sounded natural pc p in this slot is
+spelled p+1 (subject to the melodic convention below).
+
+## Construction (plan_harmonic_grid)
+
+Runs in `formal_planner.plan` after entries/episodes/cadences (it
+reads their bar ownership; the coverage invariant guarantees every
+bar has exactly one owner). Per bar:
+
+| owner | slots |
+|---|---|
+| cadence, approach bar (full) | half-bar PD (IV) then half-bar D (true V) |
+| cadence, resolution bar | T (I) for PAC/IAC; vi for DC; true V for HC |
+| cadence, HC approach bar | half-bar T then half-bar PD |
+| entry | tonic root for the opening ceil(n/2) bars, dominant root after (the subject generator's own harmonic_annotation convention) |
+| episode, inside repetitions | root = wrap(1 + transposition_interval * rep + pl_offset) — the root the voices actually sound |
+| episode, free tail | PD (IV) — the pre-cadential zone |
+
+Then dominant preparation (item 4) overrides episode-owned bars
+immediately before each full cadence: the final close takes
+`DOMINANT_PREP_BARS_FINAL` (2) bars — V/V then a V marked
+`is_dominant_prep` — and intermediate full cadences take
+`DOMINANT_PREP_BARS_INTERMEDIATE` (1) bar of V. Entry bars are never
+overridden (the subject statement takes precedence); a cadence with
+no episode bar before it gets no prep and the skip is traced
+(`L2h Harmony: ... dominant prep skipped`).
+
+Half-bar slots exist only in cadence approach bars and nowhere else:
+that concentration IS the harmonic-rhythm acceleration of item 5.
+
+## The dominant upgrade rule (OD-1/B2)
+
+`data/harmony/functions.yaml` maps each diatonic root degree to
+(numeral, function). A degree-5 D-function slot is upgraded to the
+TRUE dominant chord (major third = leading tone, numeral "V",
+`raised_natural_pcs` filled) exactly when the dominant functions:
+
+1. cadence dominants (approach D half-slots, HC resolutions),
+2. dominant-prep slots,
+3. secondary dominants (always true dominants of their target), and
+4. a slot whose successor is a T slot a fifth below (V -> I motion).
+
+A sequence-interior minor v with no resolution keeps its natural
+third: B2 licenses the leading tone where dominant function HOLDS,
+and a passing step of a descending sequence is not a functioning
+dominant. This is the deliberate reading of the amended L007/L010.
+
+Secondary dominants currently deployed by construction: V/V (first
+bar of the 2-bar final prep). The slot type supports any V/x; V/vi
+and chromatic enrichment beyond dominants await the third listening.
+
+## Validation
+
+The builder asserts: contiguous coverage of [0, total_bars * bl);
+nonempty triads; functions within the T/PD/D vocabulary; every chord
+pc diatonic or one semitone above a diatonic pc of `local_key`
+(raised_from_chord asserts — the grid can never demand an unwarranted
+chromatic). Trace: one `L2h Harmony bar N[.5] key numeral function
+[prep]` line per slot (D003).

@@ -172,6 +172,32 @@ class DramaturgicArc:
 
 
 @dataclass(frozen=True)
+class HarmonicSlot:
+    """One cell of the HarmonicGrid (v1_2_plan Phase H item 1).
+
+    Chord content is chromatic pitch classes, not degrees, so consumers
+    in any degree frame (episode from_key, cadence local_key) read the
+    same harmony. raised_natural_pcs lists NATURAL scale pcs of
+    local_key that sound one semitone higher in this slot (the OD-1/B2
+    chromatic warrant: leading tones under dominant function, including
+    tonicised degrees of secondary dominants)."""
+    start:              Fraction        # absolute onset, whole-note units
+    end:                Fraction        # exclusive
+    local_key:          str             # journey key active in the slot
+    function:           str             # "T" | "PD" | "D"
+    numeral:            str             # Roman numeral in local_key; "V/V" = secondary dominant
+    chord_pcs:          frozenset[int]  # chromatic pitch classes of the slot chord
+    raised_natural_pcs: frozenset[int]  # natural pcs sounding raised (+1 semitone)
+    is_dominant_prep:   bool            # pre-cadential dominant prolongation
+
+
+@dataclass(frozen=True)
+class HarmonicGrid:
+    """Contiguous functional-harmony slots covering the whole piece."""
+    slots: tuple[HarmonicSlot, ...]     # ascending, contiguous, cover [0, piece_end)
+
+
+@dataclass(frozen=True)
 class FormalPlan:
     genre:              str
     voice_count:        int
@@ -181,6 +207,7 @@ class FormalPlan:
     episodes:           list[EpisodeSpec]
     cadences:           list[CadenceSpec]
     arc:                DramaturgicArc
+    harmonic_grid:      HarmonicGrid
     coverage_validated: bool  # True iff _validate_coverage has been run and passed
 
 

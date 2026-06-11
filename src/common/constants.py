@@ -42,6 +42,19 @@ NOTE_CSV_DECIMALS: int = 4
 # instrument 7 = harpsichord; program_change values are 0-based.
 MIDI_PROGRAM_HARPSICHORD: int = 6
 
+# ---------------------------------------------------------------------------
+# HarmonicGrid (v1_2_plan Phase H; docs/Tier4_Specs/harmonic_grid.md)
+# ---------------------------------------------------------------------------
+
+HARMONIC_FUNCTIONS: frozenset[str] = frozenset({"T", "PD", "D"})
+
+# Dominant preparation (Phase H item 4): bars of D-prolongation taken
+# from episode-owned bars immediately before a full cadence. The final
+# close gets the 2-bar prep (V/V then V pedal); intermediate full
+# cadences get 1 bar of V.
+DOMINANT_PREP_BARS_FINAL: int = 2
+DOMINANT_PREP_BARS_INTERMEDIATE: int = 1
+
 # Default concert-pitch range used when no per-voice ranges are given
 # (harpsichord sounding range, data/instruments/harpsichord.yaml).
 PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)

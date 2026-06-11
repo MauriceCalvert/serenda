@@ -27,7 +27,11 @@ Calls sub-planners in this fixed order:
 5. `entries = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring)`
 6. `episodes = episode_planner.plan_episodes(entries, cadences, key_journey, pair, voice_count, total_bars, arc, scoring, brief.scope)`
 7. `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count)`
-8. Return `FormalPlan(..., coverage_validated=True)`.
+8. `harmonic_grid = harmonic_planner.plan_harmonic_grid(key_journey, cadences, entries, episodes, total_bars, brief.metre)` —
+   the per-bar/half-bar functional grid (v1.2 Phase H; spec:
+   harmonic_grid.md). Runs after the invariants because it reads the
+   validated bar ownership; traced as `L2h Harmony ...` lines.
+9. Return `FormalPlan(..., harmonic_grid=harmonic_grid, coverage_validated=True)`.
 
 Raises `ValueError` from any step that fails validation.
 
