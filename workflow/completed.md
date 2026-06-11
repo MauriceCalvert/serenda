@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-06-12 (00:15) V1.4 M2+M4: leap-diet machinery, R014 guard, sweep shortlist, dotted snap
+
+M2 (two commits): wire-but-zeroed step machinery — subject objective
+gains a stepwise term scaled by the affect's step_bias
+(subject_step_weight, default 0), the CS's dead stepwise_bonus knob
+is actually wired (value 25 never sounded; now 0 = identical output);
+byte-identity verified by hash on 4/5 seeds, with seed 13 exposing
+#0020 (CP-SAT wall-clock time limit makes borderline solves
+load-dependent — same code, two hashes; filed high). #0001
+implemented: relaxation_order.yaml (ex-LEGACY) is loaded and
+asserted against laws.md R014 at sg_constants import, with rejection
+fixtures. Per-voice stepwise census added to the scorer and the
+compose dashboard (stepw0/stepw1). The OD-2 sweep (12 vectors x 5
+seeds, tools/leap_sweep.py, SERENDA_SG_TUNABLES override) is in
+workflow/leap_diet_sweep.md: baseline subjects 0.33 stepwise;
+shortlist S=40/L=10 (recommended: every seed >= 0.50, mean 0.56),
+S=40/L=5, S=60/L=20. CS census does NOT follow the step push — the
+accompaniment's diet must come from Phase F figuration. AWAITING
+the operator's lab audition; no weight moved.
+
+M4 (#0019 implemented): the tresillo's real cause was
+_subdivide_equal halving a DOTTED base (3/8 -> 3/16+3/16), not the
+extender stretch the finding guessed (it is also fixed): equal n=2
+of a dotted value now yields long-short (1/4+1/8), dotted shorts
+carry a dotted_short_mask, and _extend_grid appends a filler rather
+than stretch a marked snap. Seed 13 bar 8: 1/4+1/8+1/8. Suite 388
+green.
+
 ## 2026-06-11 (23:00) V1.4 M1: #0017 contour-lock decoupling (the planing fix)
 
 v1_4_plan ratified (all seven ODs ruled in chat; OD-2 weight values
