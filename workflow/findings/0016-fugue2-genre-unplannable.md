@@ -2,7 +2,7 @@
 id: 0016
 slug: fugue2-genre-unplannable
 severity: high
-disposition: open
+disposition: implemented
 scope: planner/formal_planner.py, episode/episode_planner.py, planner/entry_planner.py
 rules: [D015]
 blocked_by: []
@@ -51,3 +51,26 @@ Severity high: one of the two shipped genres is entirely
 non-functional, and D015 (faults reported, never raised) is violated
 in spirit — a user-reachable brief dies on an assert instead of
 producing a traced, reportable outcome.
+
+## Resolution
+
+v1.3 N5 (2026-06-11). Two converging fixes:
+
+1. The v1.3 N4 seed-aware geometry (bars drawn from GENRE_BARS_RANGE,
+   arrival jitter, journey route selection, cadence budget) dissolved
+   both planning asserts: the bar-41 episode-duration corner and the
+   bar-14 entry collision were artifacts of the fixed 48-bar/4-station
+   layout that fugue_2 always produced.
+2. The fifth-answer pitch levels violated the pair convention
+   pl[0] = 0 (a uniform -3 shift the octave-anchored writers reject);
+   _answer_pitch_levels now normalises relative to its first level —
+   a no-op for octave answers, so the frozen invention path is
+   byte-identical.
+
+First fugues a 2 ever composed end-to-end: fugue_2/Freude/C seeds
+42/7/13 (46/46/47 bars, 4/1/2 errors) and fugue_2/Klage/Am seeds
+99/1 (44/46 bars, 2/3 errors), all with grid, preparation, anacrusis
+and coordinated spelling active. The episode planner's duration
+reduction loop remains assert-on-failure (D015 tension) — if a
+future brief corners it again, that is a new finding against
+episode_planner robustness, not a reopening of this one.

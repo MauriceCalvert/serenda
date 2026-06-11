@@ -189,7 +189,12 @@ def _answer_pitch_levels(pair: GeneratedSubjectPair) -> list[int]:
     ):
         delta: int = ((a_deg - s_deg + 3) % 7) - 3
         pls.append(s_pl + delta)
-    return pls
+    # Normalise to the pair convention pl[0] = 0 (#0016): a FIFTH
+    # answer shifts every pl uniformly (-3), which the octave-anchored
+    # writers reject — they anchor the OPENING note and expect
+    # relative levels. Octave answers have delta 0 throughout, so the
+    # invention path is untouched.
+    return [p - pls[0] for p in pls]
 
 
 def _invert_degrees(degrees: list[int]) -> list[int]:
