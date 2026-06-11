@@ -264,6 +264,17 @@ SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
 # it. 0 = the frozen v8 objective.
 SUBJECT_STEP_WEIGHT:      int = tunable_int("subject_step_weight")
 
+# Phase S S1 (v1_5 OD-A route c, wire-but-zeroed): score bonus added
+# to gesture-born kopfmotiv candidates. Kopfmotiv scores live in
+# [0, 1], so 1.0 puts every surviving gesture above every v8
+# candidate. At 0 the gesture path is not even instantiated — the
+# generator (including its rng stream) is byte-identical v8.
+GESTURE_POOL_BIAS:        float = tunable_float("gesture_pool_bias")
+
+# Structural guard, not calibration: cartesian interval resolution per
+# gesture is capped here (current data peaks at 8 instantiations).
+KM_GESTURE_MAX_INSTANTIATIONS: int = 16
+
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")
 OBLIQUE_MOTION_BONUS:     int = tunable_int("oblique_motion_bonus")

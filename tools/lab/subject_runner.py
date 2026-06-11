@@ -94,6 +94,9 @@ def _pair_payload(pair: GeneratedSubjectPair) -> dict:
         "home_key": pair.home_key,
         "metre": list(pair.metre),
         "kopfmotiv_end": int(pair.zones.kopfmotiv_end),
+        # Phase S S1: the head gesture that seeded the kopfmotiv;
+        # None unless gesture_pool_bias is non-zero.
+        "gesture": pair.gesture,
     }
 
 

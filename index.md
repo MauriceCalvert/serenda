@@ -82,7 +82,8 @@ mentions do not count as consumers.
 
 | file | what it is | consumers | status |
 |---|---|---|---|
-| `head_gestures.yaml`, `kadenz_formulas.yaml`, `tail_cells.yaml` | Pre-CP-SAT subject-building vocabulary (gesture/formula lists); superseded by the v8 generator's kopfmotiv/continuation search. | none | LEGACY |
+| `head_gestures.yaml` | 23 curated opening gestures (shape + rhythm coupled). Phase S S1 (v1.5 N7): instantiated as kopfmotiv candidate seeds through the v8 gates when `gesture_pool_bias` (sg_tunables) is non-zero; at the default 0 nothing reads it at compose time. | subject_generator/gestures.py -> kopfmotiv search (wire-but-zeroed), lab | WIRED-BUT-ZEROED |
+| `kadenz_formulas.yaml`, `tail_cells.yaml` | Pre-CP-SAT continuation/close vocabulary; Phase S stages S2/S3 (only if S1 survives the operator's ear). | none | LEGACY (S2/S3 candidates) |
 
 ## data/treatments
 

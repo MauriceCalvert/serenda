@@ -884,8 +884,11 @@ function candCard(c, fromLibrary) {
   const gate = c.gate.clean
     ? `<span class="badge ok">gate clean</span>`
     : `<span class="badge bad" title="${c.gate.reasons.join("\n")}">rejected</span>`;
+  const gesture = (c.pair && c.pair.gesture)
+    ? `<span class="badge ok" title="Phase S S1: this subject's opening was seeded by the named head gesture from data/subject_gestures/head_gestures.yaml (gesture_pool_bias is non-zero). Subjects without this badge came from the plain v8 enumeration.">${c.pair.gesture}</span>`
+    : "";
   d.innerHTML = `<div class="row1"><span>${name}</span>` +
-    `<span class="sc" title="${scoreTip(c.scores)}">score ${c.scores.overall.toFixed(3)}</span>${gate}</div>`;
+    `<span class="sc" title="${scoreTip(c.scores)}">score ${c.scores.overall.toFixed(3)}</span>${gate}${gesture}</div>`;
   const acts = document.createElement("div");
   acts.className = "acts";
   const candTitle = fromLibrary ? `subject "${c.name}" · seed ${c.seed}`

@@ -212,6 +212,7 @@ def search_continuations(
                         kad_rhythm=kad_rhythm,
                         km_score=km.score,
                         pitch_levels=km_pls + fort_pls + kad_pls,
+                        gesture=km.gesture,
                     )
                     stratum_count += 1
 

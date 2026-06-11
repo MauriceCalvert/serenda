@@ -38,6 +38,7 @@ class ContinuationCandidate:
     kad_rhythm: list[Fraction]
     km_score: float
     pitch_levels: list[int]       # concatenated km + fort + kad pitch levels
+    gesture: str | None = None    # Phase S S1: source head gesture, if any
 
 
 @dataclass(frozen=True)
@@ -270,6 +271,7 @@ class GeneratedSubjectPair:
     cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
     cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
     cell_tables: object | None = None           # CellTables
+    gesture: str | None = None  # Phase S S1: head gesture that seeded the kopfmotiv; None = v8 enumeration
 
 
 @dataclass(frozen=True)

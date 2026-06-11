@@ -1,8 +1,34 @@
 # Phase S design — subjects that sing (v1_5, OD-A)
 
-Status: DESIGN FOR RATIFICATION (drafted 2026-06-12 per OD-A).
-No code accompanies this document; the operator rules a route and
-scope, then implementation proceeds wire-but-zeroed.
+Status: RATIFIED (route c staged, S1->S2->S3); **S1 IMPLEMENTED
+wire-but-zeroed 2026-06-12 (N7)**, awaiting the operator's
+subjects-tab audition verdict. As-built S1 deltas from this design
+(code wins):
+
+- `gesture_pool_bias` is BOTH the score bonus (securing a gesture's
+  per-rhythm pool slot against same-rhythm v8 candidates) and the
+  positional promotion fraction in the shuffled pool the continuation
+  consumes — the pool is rng-shuffled for per-seed variety, so a
+  score bonus alone could not bias SELECTION (at 1.0 a surviving
+  gesture always leads the pool; at 0 gestures are not instantiated
+  at all, and the rng stream is untouched: byte-identity verified by
+  .note/.mid hash on seeds 42 and 2026).
+- Archetype subsetting per affect (the over-regularity risk
+  mitigation) is NOT wired in S1 — gestures filter by metre and the
+  km zone-duration bounds only; the v8 gates do the rest. Holds and
+  all-step gestures die at the no-repeat/characteristic-leap gates by
+  design (gates intact); the sweep's selection counts expose exactly
+  which gestures can currently be heard.
+- Instantiation is enumerated (leap = 3..4, back = -1/-2 per the
+  data header), capped at KM_GESTURE_MAX_INSTANTIATIONS = 16 per
+  gesture; direction is one rng draw per direction-free gesture in
+  sorted name order (A005).
+- Implementation: src/subject_generator/gestures.py; the seeds enter
+  search_kopfmotiv through the identical gate path; the gesture name
+  rides KopfmotivCandidate -> ContinuationCandidate ->
+  GeneratedSubjectPair.gesture into the driver trace (D003), the
+  subjects-tab candidate card, and tools/gesture_sweep.py's report
+  (workflow/gesture_sweep.md).
 
 ## The problem
 

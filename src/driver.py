@@ -416,6 +416,13 @@ def compose(
     # piece-clean pairs — every caller sees the same subjects the
     # pipeline composes.
     pair: GeneratedSubjectPair = generate(brief=brief)
+    if pair.gesture is not None:
+        # Phase S S1 (D003): name the head gesture that seeded the
+        # subject's kopfmotiv (only set when gesture_pool_bias != 0).
+        tracer.trace_decision(
+            f"L1 Subject: kopfmotiv seeded by head gesture "
+            f"{pair.gesture} (Phase S S1)"
+        )
 
     plan: FormalPlan = formal_planner.plan(
         brief=brief,

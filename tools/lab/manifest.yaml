@@ -315,6 +315,12 @@ groups:
         max: 80
         step: 5
         desc: "The leap-diet lever (v1.4, OD-2). Reward for the SUBJECT moving by step, scaled by the affect's own step bias (Klage 0.60 walks more than Freude). 0 = the frozen v8 objective. The sweep's shortlist pairs this with the leap bonus: try 40 here with leap bonus 10."
+      - key: gesture_pool_bias
+        label: gesture pool bias
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Phase S S1 (v1.5): admits the curated head-gesture vocabulary — hammer strokes, leap-and-fill triads, dance openings — as candidate subject openings alongside the machine-enumerated ones, and adds this bonus to their ranking score. Opening scores run 0-1, so 0.2 is a thumb on the scale and 1.0 means a surviving gesture always wins. At 0 the gestures are not even considered (the frozen v8 sound). Gesture-born subjects show their gesture's name on the candidate card."
       - key: contrary_motion_bonus
         label: CS contrary motion
         min: 0

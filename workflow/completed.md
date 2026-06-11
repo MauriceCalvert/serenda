@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-06-12 (12:30) V1.5 N7: Phase S S1 head gestures wired-but-zeroed - AWAITING AUDITION
+
+The dormant head_gestures.yaml vocabulary (23 curated openings,
+shape+rhythm coupled) now seeds the kopfmotiv search
+(subject_generator/gestures.py): metre- and zone-filtered gestures
+instantiate into (interval-tuple, rhythm) candidates that run the
+IDENTICAL v8 gate path; survivors carry their gesture name through
+KopfmotivCandidate -> ContinuationCandidate ->
+GeneratedSubjectPair.gesture into the driver trace (D003), the
+subjects-tab candidate card (badge), and the sweep report.
+gesture_pool_bias (sg_tunables, default 0, lab-curated 0-1) is both
+the score bonus (secures the per-rhythm pool slot) and the positional
+promotion fraction in the shuffled pool - the as-built delta from the
+design doc, recorded there: a score bonus alone cannot bias selection
+through the rng-shuffled pool. At 0 the gesture path is not even
+instantiated: .note/.mid byte-identity verified on seeds 42/2026.
+
+Sweep (tools/gesture_sweep.py -> workflow/gesture_sweep.md): at bias
+<= 0.25 gestures enter pools but never win selection; 0.5 selects
+triadic_leap_fill on seed 7; 1.0 selects gesture-born openings on 4/5
+seeds (triadic_leap_fill x2, triadic_wide_4 x2; Klage 2026 stays v8).
+Gate attrition is as predicted: holds die at the no-repeat gate,
+all-step gestures at the characteristic-leap gate - in 4/4 only the
+leap-bearing triadic/dance gestures can be heard at S1. Note: any
+non-zero bias changes ALL seeds' output (pool composition + rng
+draws), gesture selected or not - visible in the sweep's km columns.
+
+Suite 438 green; validate clean. STOPPED at the audition gate (OD-2
+protocol): the operator auditions gesture-born subjects in the lab's
+subjects tab (gesture_pool_bias knob curated; badges name the
+gesture) and rules the default in chat. NO default move made. N8
+(verdict landing + batch output/v1_5 + sixth listening) follows the
+verdict; S2/S3 only if S1 survives the ear.
+
 ## 2026-06-12 (11:00) V1.5 N6: seam contract at all seams (#0008 closed) - FIRST ZERO-ERROR BATCH
 
 The contract exploits the architecture's own asymmetry: every

@@ -85,6 +85,10 @@ class KopfmotivCandidate:
     n_transposable_levels: int
     fragmentation_score: int
     melodic_score: float
+    # Phase S S1: the head gesture this candidate was instantiated
+    # from; None for the v8 brute enumeration. Rides through the
+    # continuation into the pair for the trace and the subjects tab.
+    gesture: str | None = None
 
 
 # ---------------------------------------------------------------------------

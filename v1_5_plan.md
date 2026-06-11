@@ -25,6 +25,9 @@ Milestones (one commit each):
 - N7 — Phase S S1: head gestures into the kopfmotiv search,
   wire-but-zeroed; sweep + subjects-tab audition; STOPS for the
   operator's gesture-bias verdict (the OD-2 protocol).
+  IMPLEMENTED 2026-06-12: byte-identity at bias 0 hash-verified;
+  sweep dashboard in workflow/gesture_sweep.md; knob curated in the
+  lab; AWAITING THE AUDITION VERDICT.
 - N8 — land the S1 verdict, batch output/v1_5, Bob->Chaz, sixth
   listening. S2/S3 follow only if S1 survives the ear.
 

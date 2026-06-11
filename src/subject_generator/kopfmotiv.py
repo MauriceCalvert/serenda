@@ -52,12 +52,23 @@ def search_kopfmotiv(
     harmonic_slots: list[str],
     rhythm_patterns: list[list[Fraction]],
     rng: random.Random,
+    gesture_seeds: list | None = None,
+    gesture_bias: float = 0.0,
 ) -> list[KopfmotivCandidate]:
     """Return top-K Kopfmotiv candidates ranked by transform utility.
 
     Enumerates signed interval tuples (not degree tuples) so that
     pitch direction is unambiguous.  Degrees and pitch levels are
     derived from the intervals.
+
+    gesture_seeds (Phase S S1, v1_5 OD-A route c): concrete
+    (interval-tuple, rhythm) instantiations of the head-gesture
+    vocabulary (gestures.gesture_seeds). Every seed runs through the
+    SAME gates and scoring as the brute enumeration (D010 intact —
+    a gesture violating a hard gate falls out of the pool); survivors
+    get gesture_bias added to their score and carry the gesture name.
+    None/0.0 (the wire-but-zeroed default) leaves the v8 search
+    untouched.
     """
     assert len(rhythm_patterns) > 0, "No rhythm patterns for Kopfmotiv zone"
 
@@ -114,6 +125,46 @@ def search_kopfmotiv(
                 )
                 if candidate is not None:
                     all_candidates.append(candidate)
+
+    # Phase S S1: gesture-born candidates join the pool through the
+    # identical gate path; survivors are biased and name-tagged.
+    if gesture_seeds:
+        import dataclasses as _dc
+
+        survived: dict[str, int] = {}
+        for seed in gesture_seeds:
+            degrees = [brief.opening_degree]
+            for iv in seed.intervals:
+                degrees.append(((degrees[-1] - 1 + iv) % 7) + 1)
+            pls = [0]
+            for iv in seed.intervals:
+                pls.append(pls[-1] + iv)
+            if not _passes_degree_filters(
+                degrees=tuple(degrees), brief=brief, span_limit=span_limit,
+            ):
+                continue
+            if not _has_characteristic_leap(pitch_levels=tuple(pls)):
+                continue
+            candidate = _evaluate_candidate(
+                degrees=tuple(degrees),
+                pitch_levels=tuple(pls),
+                brief=brief,
+                harmonic_slots=harmonic_slots,
+                pattern=list(seed.durations),
+                span_limit=span_limit,
+            )
+            if candidate is None:
+                continue
+            all_candidates.append(_dc.replace(
+                candidate,
+                score=candidate.score + gesture_bias,
+                gesture=seed.name,
+            ))
+            survived[seed.name] = survived.get(seed.name, 0) + 1
+        _logger.debug(
+            "gesture seeds surviving the km gates: %s",
+            sorted(survived.items()),
+        )
 
     genre_type: str = (
         "fugue"
@@ -177,6 +228,31 @@ def search_kopfmotiv(
                     break
 
         rng.shuffle(rhythm_pool)
+
+        # Phase S S1: the pool the continuation consumes is shuffled
+        # (per-seed variety), so the score bonus alone cannot bias
+        # SELECTION — it only secures a gesture's per-rhythm slot
+        # against same-rhythm v8 candidates. The ranking bias proper
+        # is positional: each gesture-born candidate's shuffled slot
+        # is scaled by (1 - bias), so at 1.0 gestures lead the pool
+        # in their shuffled relative order and at small values they
+        # barely move. Deterministic; never runs at bias 0.
+        if gesture_seeds and gesture_bias > 0:
+            fraction: float = min(gesture_bias, 1.0)
+            keyed: list[tuple[float, int, int, KopfmotivCandidate]] = [
+                (
+                    i * (1.0 - fraction) if c.gesture is not None else float(i),
+                    0 if c.gesture is not None else 1,  # gestures win ties
+                    i,
+                    c,
+                )
+                for i, c in enumerate(rhythm_pool)
+            ]
+            rhythm_pool = [
+                c for _pos, _g, _i, c in sorted(
+                    keyed, key=lambda t: (t[0], t[1], t[2]),
+                )
+            ]
         return rhythm_pool
 
     return []

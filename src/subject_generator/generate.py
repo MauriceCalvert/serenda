@@ -36,7 +36,9 @@ from subject_generator.continuation import (
     search_continuations,
 )
 from subject_generator.countersubject import generate_countersubject
+from subject_generator.gestures import gesture_seeds
 from subject_generator.kopfmotiv import search_kopfmotiv
+from subject_generator.sg_constants import GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
 from subject_generator.metre import bar_length, build_onset_list
 from subject_generator.objective import (
@@ -147,11 +149,24 @@ def _generate_single_seed(
     if len(km_patterns) == 0:
         _logger.warning("No Kopfmotiv rhythm patterns for seed %d", seed)
         return None
+    # Phase S S1 (v1_5 OD-A route c, wire-but-zeroed): at the default
+    # bias 0 the gesture path is NOT instantiated — no rng draws, no
+    # pool change, byte-identical v8. A non-zero bias admits the
+    # head-gesture vocabulary as candidate seeds through the same
+    # gates.
+    seeds_for_search = None
+    if GESTURE_POOL_BIAS != 0:
+        seeds_for_search = gesture_seeds(
+            brief=brief, total_dur=total_dur, length_bars=length_bars,
+            bl=bl, rng=rng,
+        )
     kopfmotiv_candidates = search_kopfmotiv(
         brief=brief,
         harmonic_slots=harmonic_slots,
         rhythm_patterns=km_patterns,
         rng=rng,
+        gesture_seeds=seeds_for_search,
+        gesture_bias=GESTURE_POOL_BIAS,
     )
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
@@ -389,6 +404,8 @@ def _generate_single_seed(
                 )
                 continue
         _logger.info("Seed %d: subject passed all gates", seed)
+        if cand.gesture is not None:
+            _logger.info("  kopfmotiv seeded by head gesture %r", cand.gesture)
         return GeneratedSubjectPair(
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
@@ -410,6 +427,7 @@ def _generate_single_seed(
             cs2_transform=cs2_transform,
             cell_catalogue=catalogue,
             cell_tables=tables,
+            gesture=cand.gesture,
         )
 
     _logger.info("Seed %d: no subjects survived", seed)
