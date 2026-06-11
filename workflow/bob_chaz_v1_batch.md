@@ -7,6 +7,8 @@ Operator observations, verbatim in substance:
 2. Cadences too frequent — closes at bars 11, 12, 16, 21, 25, 26.
 3. All five pieces follow an identical pattern; different seeds
    should produce different styles, rhythms, forms.
+4. invention_Am_2026: the left hand often wanders way up into the
+   treble stave.
 
 ### Diagnosis (from the artifacts)
 
@@ -44,8 +46,21 @@ Operator observations, verbatim in substance:
    arrival jitter, entry scheduling), all still deterministic per
    seed (criterion 1).
 
+4. **Voice 1 has no register identity (finding #0015).** In
+   Am_2026, 50 of voice 1's 127 notes sit above middle C (peak D6);
+   at the bar-22 entry BOTH voices interlock in E5-D6. Chain of
+   four causes: `pl_anchored_octaves` ranks the CS's vertical
+   anchor target ABOVE its own register (the register is only a
+   tiebreak when a target is given); the arc sends climax-region
+   leads to the right-hand apex and the 9-step anchor follows them
+   up; the hard range is the full instrument span (S001 ruling), so
+   D6 in the left hand is legal; and no checker detects crossing or
+   register identity, so the gate accepts interlocked candidates.
+   The "left hand in the treble" is the audible sum.
+
 Disposition: remediation drafted as v1_3_plan.md — NOT ratified, NOT
-executed. #0014 filed (open) for the bars-17/18 class.
+executed. #0014 filed (open) for the bars-17/18 class; #0015 filed
+(open) for the register-identity class.
 
 ---
 

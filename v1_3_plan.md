@@ -58,6 +58,19 @@ rulings.
    (R014 class 4, currently unguarded); ships with mutation
    fixtures; the entry gate then rejects what bars 17-18 sound like.
 
+7. **Voice register identity (#0015 — the treble left hand).**
+   Bounded coupling in `pl_anchored_octaves`: the CS anchor target
+   is clamped into a window derived from the voice's OWN actuator
+   range, so the vertical relationship holds within the voice's
+   territory instead of overriding it; `CS_ANCHOR_CANDIDATES`
+   scales with the lead's height (a lead near the apex takes a
+   12th-15th below, not a 9th); and the checker gains persistent
+   voice-crossing detection (L004; invertible-counterpoint entries
+   with the lead in voice 1 exempted), with mutation fixtures, so
+   the gate sees the loss of hand identity that Am_2026 bars 22-23
+   and 29-30 exhibit (both voices interlocked at the top of the
+   keyboard).
+
 ## Operator decisions needed before execution
 
 - **OD-1: variety scope.** Item 1 varies WHICH structural knobs by
@@ -73,6 +86,13 @@ rulings.
   tones) or moving the natural line's spelling up (keeps the
   dominant colour, touches more notes)? Item 4 proposes suppressing
   the raise as the conservative default.
+- **OD-4: #0015 register policy.** Item 7 keeps S001's full-span
+  HARD range (hand redistribution stays performance practice) and
+  enforces hand identity at the PLANNING level (anchor windows) +
+  CHECKER level (crossing fault). Alternative: make the actuator
+  range a hard ceiling per voice — simpler, but it outlaws ordinary
+  keyboard writing and contradicts the S001 ruling. Confirm the
+  planner+checker route, or rule otherwise.
 
 ## Carried over
 
@@ -87,5 +107,7 @@ rulings.
 Regenerated 5-seed batch (same seeds, output/v1_3) where the five
 plans DIFFER (bar counts, cadence bars, journey shapes), interior
 cadences number 2-3, C_13's bars 17-18 class is absent batch-wide
-(cross_relation count zero), plus suite green, validate.py clean,
-Bob->Chaz checkpoint, fourth listening as the gate.
+(cross_relation count zero), and voice 1's notes above middle C
+drop from ~40% (Am_2026) to incidental (no section with both voices
+interlocked in one octave band), plus suite green, validate.py
+clean, Bob->Chaz checkpoint, fourth listening as the gate.
