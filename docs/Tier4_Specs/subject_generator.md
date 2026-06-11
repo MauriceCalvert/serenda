@@ -54,6 +54,14 @@ is no longer needed; its stretto-checking logic is absorbed into
 
 ## Constants
 
+> Since 2026-06-11 the musical calibration values among these
+> (objective weights, kopfmotiv selection/character thresholds, span
+> limits, suspension weights, complementarity minimum) load from
+> `data/rules/sg_tunables.yaml` (A001: rules are data). The names and
+> consumers below are unchanged; `sg_constants.py` reads the YAML at
+> import. Structural invariants (chord tables, valid durations,
+> solver time limits, enumeration caps) remain Python literals.
+
 ```python
 # --- Existing (from constants.py) ---
 # CHORD_TONES, MAJOR_SEMITONES, MINOR_SEMITONES, VALID_DURATIONS,

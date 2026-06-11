@@ -16,7 +16,7 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from subject_generator.sg_constants import CHORD_TONES
+from subject_generator.sg_constants import CHORD_TONES, tunable_floats
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -31,11 +31,14 @@ def _km_stretto_offset(pair: GeneratedSubjectPair) -> Fraction:
 # Constants
 # ---------------------------------------------------------------------------
 
-FUGUE_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.20, 0.12, 0.08, 0.05)
+# Weight vectors load from data/rules/sg_tunables.yaml (A001).
+FUGUE_WEIGHTS: tuple[float, ...] = tunable_floats(name="fugue_weights", count=6)
 # Priority: stretto_viability, inversion_consonance, tonal_answer_compat,
 #           cell_independence, melodic_quality, cell_sequenceability
 
-INVENTION_WEIGHTS: tuple[float, ...] = (0.30, 0.25, 0.18, 0.12, 0.10, 0.05)
+INVENTION_WEIGHTS: tuple[float, ...] = tunable_floats(
+    name="invention_weights", count=6,
+)
 # Priority: cell_sequenceability, inversion_consonance, harmonic_clarity,
 #           cell_independence, melodic_quality, stretto_viability
 

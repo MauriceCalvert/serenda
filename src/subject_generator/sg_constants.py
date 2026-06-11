@@ -1,6 +1,63 @@
-"""Constants and data tables for the subject generator pipeline."""
+"""Constants and data tables for the subject generator pipeline.
+
+Structural invariants (zone minima, chord tables, valid durations,
+solver limits) are Python literals below. Musical calibration values —
+the guesswork numbers — load from data/rules/sg_tunables.yaml (A001:
+rules are data); the YAML defaults are the frozen v8 behaviour."""
 
 from fractions import Fraction
+from pathlib import Path
+
+import yaml
+
+_SG_TUNABLES_PATH: Path = (
+    Path(__file__).resolve().parents[2] / "data" / "rules" / "sg_tunables.yaml"
+)
+
+
+def _load_tunables() -> dict:
+    assert _SG_TUNABLES_PATH.exists(), (
+        f"sg_tunables.yaml not found: {_SG_TUNABLES_PATH} — the subject "
+        f"generator's calibration values are data; restore the file"
+    )
+    with _SG_TUNABLES_PATH.open(encoding="utf-8") as fh:
+        doc: object = yaml.safe_load(fh)
+    assert isinstance(doc, dict), f"{_SG_TUNABLES_PATH} must be a mapping"
+    return doc
+
+
+_TUNABLES: dict = _load_tunables()
+
+
+def tunable_int(name: str) -> int:
+    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
+    value: object = _TUNABLES[name]
+    assert isinstance(value, int) and not isinstance(value, bool), (
+        f"sg_tunables.yaml key {name!r} must be an integer, got {value!r}"
+    )
+    return value
+
+
+def tunable_float(name: str) -> float:
+    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
+    value: object = _TUNABLES[name]
+    assert isinstance(value, (int, float)) and not isinstance(value, bool), (
+        f"sg_tunables.yaml key {name!r} must be numeric, got {value!r}"
+    )
+    return float(value)
+
+
+def tunable_floats(name: str, count: int) -> tuple[float, ...]:
+    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
+    value: object = _TUNABLES[name]
+    assert isinstance(value, list) and len(value) == count, (
+        f"sg_tunables.yaml key {name!r} must be a list of {count} numbers, "
+        f"got {value!r}"
+    )
+    assert all(
+        isinstance(v, (int, float)) and not isinstance(v, bool) for v in value
+    ), f"sg_tunables.yaml key {name!r} must contain only numbers, got {value!r}"
+    return tuple(float(v) for v in value)
 
 
 # ---------------------------------------------------------------------------
@@ -17,14 +74,14 @@ MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
 # Kopfmotiv span limits
 # ---------------------------------------------------------------------------
 
-KOPFMOTIV_SPAN_FUGUE: int = 5
-KOPFMOTIV_SPAN_INV:   int = 9
+KOPFMOTIV_SPAN_FUGUE: int = tunable_int("kopfmotiv_span_fugue")
+KOPFMOTIV_SPAN_INV:   int = tunable_int("kopfmotiv_span_inv")
 
 # DEPRECATED by compute_diatonic_bounds (pitch_realization_spec Rule 1).
 # Retained as fallback when instrument range is unavailable.
 SOLVER_MAX_SPAN_DIATONIC: int = 7
-CS_MAX_DESCENT_DIATONIC: int = 3
-SUBJECT_MAX_SPAN_DIATONIC: int = 14
+CS_MAX_DESCENT_DIATONIC: int = tunable_int("cs_max_descent_diatonic")
+SUBJECT_MAX_SPAN_DIATONIC: int = tunable_int("subject_max_span_diatonic")
 
 # ---------------------------------------------------------------------------
 # Instrument range (MIDI pitch bounds per hand assignment)
@@ -46,10 +103,10 @@ SAFE_LEAP_INTERVALS: tuple[int, ...] = (3, 4)
 # Tonic recurrence
 # ---------------------------------------------------------------------------
 
-TONIC_MAX_RECURRENCE: int = 2
-KM_TONIC_MAX_COUNT:          int = 1   # max tonic occurrences in kopfmotiv
-KM_MIN_CHARACTERISTIC_LEAPS: int = 1   # kopfmotiv must have >= 1 realised leap
-KM_LEAP_FLOOR_DIATONIC:      int = 3   # diatonic steps (3 = fourth in realised pitch)
+TONIC_MAX_RECURRENCE: int = tunable_int("tonic_max_recurrence")
+KM_TONIC_MAX_COUNT:          int = tunable_int("km_tonic_max_count")
+KM_MIN_CHARACTERISTIC_LEAPS: int = tunable_int("km_min_characteristic_leaps")
+KM_LEAP_FLOOR_DIATONIC:      int = tunable_int("km_leap_floor_diatonic")
 
 # ---------------------------------------------------------------------------
 # Chord tones per Roman numeral (T5, section 20)
@@ -133,16 +190,16 @@ SLOTS_PER_WHOLE_NOTE:  int = 16
 # Pair quality thresholds (pair_rules.md)
 # ---------------------------------------------------------------------------
 
-COMPLEMENTARITY_MIN: float = 0.3
+COMPLEMENTARITY_MIN: float = tunable_float("complementarity_min")
 PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 
 # ---------------------------------------------------------------------------
 # Suspension chain weights
 # ---------------------------------------------------------------------------
 
-SUSPENSION_CHAIN_BONUS: int = 40
-SUSPENSION_INDIVIDUAL_BONUS: int = 20
-HARMONIC_DIRECTION_BONUS: int = 25
+SUSPENSION_CHAIN_BONUS: int = tunable_int("suspension_chain_bonus")
+SUSPENSION_INDIVIDUAL_BONUS: int = tunable_int("suspension_individual_bonus")
+HARMONIC_DIRECTION_BONUS: int = tunable_int("harmonic_direction_bonus")
 
 # ---------------------------------------------------------------------------
 # Transformation safety ranking (index = rank, 0 = safest)
@@ -172,29 +229,29 @@ CODETTA_MAX_BARS:        int = 2
 # CP-SAT pipeline constants (T2+)
 # ---------------------------------------------------------------------------
 
-KOPFMOTIV_TOP_K:          int = 5
-PHASE3_SUBJECT_CAP:       int = 30
+KOPFMOTIV_TOP_K:          int = tunable_int("kopfmotiv_top_k")
+PHASE3_SUBJECT_CAP:       int = tunable_int("phase3_subject_cap")
 CELL_TABLE_MAX_CELLS:     int = 40
-KOPFMOTIV_QUALITY_THRESHOLD: float = 0.80
-KOPFMOTIV_MIN_POOL:          int   = 20
+KOPFMOTIV_QUALITY_THRESHOLD: float = tunable_float("kopfmotiv_quality_threshold")
+KOPFMOTIV_MIN_POOL:          int   = tunable_int("kopfmotiv_min_pool")
 SEED_COUNT:               int = 1
 SOLVER_TIME_LIMIT_MS:     int = 800
 CS_SOLVER_TIME_LIMIT_MS:  int = 200
 KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 
 # Objective weights (subject continuation, Phase 3)
-FIGURE_WEIGHT:            int = 100
-OSCILLATION_PENALTY:      int = 50
-ASCENDING_BONUS:          int = 10
-SPAN_BONUS:               int = 30
-LEAP_BONUS:               int = 20
-SPAN_EXCESS_PENALTY:      int = 40
-SPAN_SOFT_LIMIT:          int = 10
+FIGURE_WEIGHT:            int = tunable_int("figure_weight")
+OSCILLATION_PENALTY:      int = tunable_int("oscillation_penalty")
+ASCENDING_BONUS:          int = tunable_int("ascending_bonus")
+SPAN_BONUS:               int = tunable_int("span_bonus")
+LEAP_BONUS:               int = tunable_int("leap_bonus")
+SPAN_EXCESS_PENALTY:      int = tunable_int("span_excess_penalty")
+SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
 
 # Objective weights (countersubject, Phase 4+)
-CONTRARY_MOTION_BONUS:    int = 30
-OBLIQUE_MOTION_BONUS:     int = 20
-STEPWISE_BONUS:           int = 25
+CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")
+OBLIQUE_MOTION_BONUS:     int = tunable_int("oblique_motion_bonus")
+STEPWISE_BONUS:           int = tunable_int("stepwise_bonus")
 
 # CS rhythm pre-filtering cap
 CS_RHYTHM_CANDIDATES_MAX: int = 40

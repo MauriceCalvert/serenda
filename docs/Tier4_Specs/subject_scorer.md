@@ -11,6 +11,10 @@ Does not generate; does not modify the subject.
 
 ## Constants
 
+> Since 2026-06-11 `FUGUE_WEIGHTS` / `INVENTION_WEIGHTS` load from
+> `data/rules/sg_tunables.yaml` (`fugue_weights` / `invention_weights`,
+> A001). Component order is unchanged and documented in both places.
+
 ```python
 FUGUE_WEIGHTS: tuple[float, ...] = (
     0.22,  # stretto_viability

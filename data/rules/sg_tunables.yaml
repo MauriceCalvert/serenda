@@ -1,0 +1,65 @@
+# Subject-generator calibration tunables (A001: rules are data).
+#
+# Loaded by src/subject_generator/sg_constants.py at import; also feeds
+# subject_scorer.py (weight vectors) and driver.py (pair-gate span).
+# These are the guesswork musical calibration values, migrated from
+# Python literals 2026-06-11 with IDENTICAL values (byte-identical
+# output is the migration's acceptance gate). Structural invariants
+# (zone minima, chord tables, valid durations, solver time limits)
+# remain in sg_constants.py — they are not calibration.
+#
+# Ruling 3 (v8 freeze) note: editing values here CHANGES generator
+# output. The defaults in this file ARE the frozen v8 behaviour; the
+# lab twiddles shadow copies only.
+
+# --- Kopfmotiv pitch-span limits (diatonic steps) ---
+kopfmotiv_span_fugue: 5      # max kopfmotiv span for fugue subjects
+kopfmotiv_span_inv: 9        # max kopfmotiv span for invention subjects
+subject_max_span_diatonic: 14  # total subject span ceiling
+cs_max_descent_diatonic: 3   # max net descent of the countersubject
+
+# --- Kopfmotiv character requirements ---
+tonic_max_recurrence: 2      # tonic repetitions allowed in the subject
+km_tonic_max_count: 1        # tonic occurrences allowed in the kopfmotiv
+km_min_characteristic_leaps: 1  # realised leaps the kopfmotiv must contain
+km_leap_floor_diatonic: 3    # smallest interval counting as such a leap (3 = fourth)
+
+# --- Kopfmotiv selection / pooling ---
+kopfmotiv_top_k: 5           # candidates carried into phase 3
+phase3_subject_cap: 30       # subjects enumerated per kopfmotiv
+kopfmotiv_quality_threshold: 0.80  # min quality score for the pool
+kopfmotiv_min_pool: 20       # pool refills below this size
+
+# --- Pair quality ---
+complementarity_min: 0.3     # min rhythmic complementarity subject/CS
+
+# --- Subject continuation objective weights (phase 3 CP-SAT) ---
+figure_weight: 100           # figure regularity
+oscillation_penalty: 50      # penalise pitch oscillation
+ascending_bonus: 10          # reward upward direction
+span_bonus: 30               # reward wide (soft-limited) range
+leap_bonus: 20               # reward characteristic leaps
+span_excess_penalty: 40      # penalty beyond the soft span limit
+span_soft_limit: 10          # preferred max span (diatonic steps)
+
+# --- Countersubject objective weights (phase 4+ CP-SAT) ---
+contrary_motion_bonus: 30
+oblique_motion_bonus: 20
+stepwise_bonus: 25
+
+# --- Suspension weights (CP-SAT terms; cs_weights.yaml gates the CS ones) ---
+suspension_chain_bonus: 40
+suspension_individual_bonus: 20
+harmonic_direction_bonus: 25  # currently unconsumed (finding #0004)
+
+# NOTE: the driver's pair-gate span (max_line_span_diatonic, currently
+# a literal in driver.py) is deliberately NOT here yet — v1_3 item 11
+# relocates the D013 gate; migrate that knob after it lands.
+
+# --- Pair-scorer weight vectors (subject_scorer.py) ---
+# fugue order:     stretto_viability, inversion_consonance, tonal_answer_compat,
+#                  cell_independence, melodic_quality, cell_sequenceability
+# invention order: cell_sequenceability, inversion_consonance, tonal_answer_compat,
+#                  cell_independence, melodic_quality, stretto_viability
+fugue_weights: [0.30, 0.25, 0.20, 0.12, 0.08, 0.05]
+invention_weights: [0.30, 0.25, 0.18, 0.12, 0.10, 0.05]
