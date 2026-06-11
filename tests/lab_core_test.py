@@ -200,6 +200,33 @@ def check_manifest_has_sg_tunables_group() -> None:
     assert "fugue_weights.0" in keys, "weight vectors must surface via scan"
 
 
+def check_leap_diet_knobs_curated_with_audition_ranges() -> None:
+    # The OD-2 audition needs all three levers reachable: the new
+    # subject_step_weight must be curated (the auto-scan guessed a
+    # useless 0..10 range for its 0 default), and the wired CS
+    # stepwise_bonus must be present.
+    m: dict = lab_core.build_manifest(affect="Klage", genre="invention")
+    groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
+    by_key: dict[str, dict] = {
+        k["key"]: k for k in groups["sg_tunables"]["knobs"]
+    }
+    for key in ("subject_step_weight", "stepwise_bonus", "leap_bonus"):
+        assert key in by_key, f"{key} missing from the sg widget"
+        assert by_key[key]["curated"] is True
+        assert by_key[key]["max"] >= 60, (
+            f"{key} range too small for the OD-2 shortlist"
+        )
+
+
+def check_widget_knobs_sorted_by_label() -> None:
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    for g in m["groups"]:
+        labels: list[str] = [k["label"].lower() for k in g["knobs"]]
+        assert labels == sorted(labels), (
+            f"group {g['id']!r} knobs not label-sorted: {labels}"
+        )
+
+
 def check_meta_lists_genres_affects_curves() -> None:
     meta: dict = lab_core.meta()
     assert "invention" in meta["genres"]

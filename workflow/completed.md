@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-06-12 (03:15) LAB (inherited): OD-2 knobs reachable, widget knobs sorted; audition batches rendered
+
+The lab session ended and handed the lab over. Changes:
+- manifest.yaml: `subject_step_weight` curated (0-80 step 5 with the
+  OD-2 guidance; auto-scan had guessed 0-10 from its 0 default);
+  `stepwise_bonus` help now states it was disconnected before v1.4.
+- lab_core.build_manifest sorts every widget's knobs alphabetically
+  by label (curated and show-all sections each come out sorted).
+- tests/lab_core_test.py: +2 checks (leap-diet knobs curated with
+  audition ranges; label-sort invariant). 16 lab checks green.
+  OPERATOR: restart server.cmd to pick all of this up.
+- OD-2 audition batches rendered to output/od2_audition/
+  {v8_reference,S40_L10,S40_L5,S60_L20}/ (5 .mid each) — listen
+  there OR twiddle in the lab; same knobs either way.
+- Filed #0021 (medium): S=60/L=20 + Klage seed 2026 crashes on an
+  L025 degree/pl mismatch in the exordium path — pre-existing
+  bookkeeping bug exposed by steppier subjects; blocks weight
+  landings near S=60 in minor until diagnosed. The recommended
+  S=40/L=10 renders all five seeds.
+
 ## 2026-06-12 (02:30) V1.4 M7: treatments.yaml wired (OD-6)
 
 common/treatment_table.py loads data/treatments/treatments.yaml with

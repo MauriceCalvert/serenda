@@ -209,6 +209,7 @@ def build_manifest(affect: str, genre: str) -> dict:
                     "curated": True,
                     "desc": group.get("desc", ""),
                 })
+            knobs.sort(key=lambda k: k["label"].lower())
             groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
             continue
         for entry in group.get("curated", []):
@@ -252,6 +253,9 @@ def build_manifest(affect: str, genre: str) -> dict:
                     "curated": False,
                     "desc": scan_docs.get(key, scan_desc),
                 })
+        # Alphabetical within the widget (the UI shows curated and
+        # show-all sections separately; each comes out sorted).
+        knobs.sort(key=lambda k: k["label"].lower())
         groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
     return {"groups": groups_out}
 

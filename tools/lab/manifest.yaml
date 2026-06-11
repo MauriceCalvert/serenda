@@ -309,6 +309,12 @@ groups:
         max: 80
         step: 5
         desc: "Reward for characteristic leaps in the subject continuation — the jumps that give a theme its memorable profile. Higher = jumpier, more angular subjects; lower = subjects that live by step."
+      - key: subject_step_weight
+        label: subject stepwise weight
+        min: 0
+        max: 80
+        step: 5
+        desc: "The leap-diet lever (v1.4, OD-2). Reward for the SUBJECT moving by step, scaled by the affect's own step bias (Klage 0.60 walks more than Freude). 0 = the frozen v8 objective. The sweep's shortlist pairs this with the leap bonus: try 40 here with leap bonus 10."
       - key: contrary_motion_bonus
         label: CS contrary motion
         min: 0
@@ -320,7 +326,7 @@ groups:
         min: 0
         max: 80
         step: 5
-        desc: "Reward for the countersubject moving by step. Raise for a smooth, flowing CS under an angular subject; lower if the CS may be as jumpy as the subject."
+        desc: "Reward for the countersubject moving by step. Raise for a smooth, flowing CS under an angular subject; lower if the CS may be as jumpy as the subject. NOTE: before v1.4 this knob was accidentally disconnected (the CS solve hardcoded 0); it is live now, and the default moved to 0 to preserve the v8 sound."
       - key: kopfmotiv_quality_threshold
         label: kopfmotiv quality min
         min: 0
