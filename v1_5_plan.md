@@ -85,6 +85,34 @@ episodes; the subjects never got it.
    piece in reach for the first time. Decision OD-E (scope: all
    seams or cadence seams only).
 
+   N6 DESIGN NOTES (post-N5 error map, 2026-06-12; 7 errors):
+   - 5 of 7 are X->CADENCE seams with ONE recurring shape: the
+     pre-final section ends on a compound-fifth-class vertical
+     (e.g. 72/41) and the deterministic cadence stamp opens a step
+     higher on the same class (74/43) — both voices +2, parallel
+     fifths. Seed 13 adds two section-seam parallels (one with
+     crossed voices), seed 2026 one octave-class at a cadence
+     approach.
+   - Rhythmic staggering CANNOT fix this: the D013 walk compares
+     consecutive COMMON OFFSETS, and a rest between them does not
+     break the pair. Octave shifts cannot either: parallels are
+     interval-CLASS faults and octave moves preserve class.
+   - The workable contract: (a) driver renders sections in TIME
+     order, threading each voice's last sounding pitch (the seam);
+     (b) cadence stamps are deterministic, so the PRECEDING
+     section's renderer can receive the next stamp's opening
+     vertical (render-ahead) and its solver/tail-target machinery
+     VETOES final-vertical pl choices that would form the
+     same-direction perfect pair (the end-knot snapping helpers
+     _snap_pl_to_degree/_nearest_pl_for_degrees and the last rep's
+     tail_deg/tail_pl are the choice points); (c) episode STARTS
+     get the seam passed into _prepare_follower so the first
+     re-derived knot excludes the parallel-forming class (the
+     #0017 machinery already owns that choice).
+   - Entry STARTS need no contract: the realisation-aware entry
+     gate (#0009) already rejects candidates against the piece
+     checker, which is why no entry-start seam error exists.
+
 ## Phase D — determinism and debt
 
 6. **#0020: deterministic CP-SAT budget.** Replace the wall-clock

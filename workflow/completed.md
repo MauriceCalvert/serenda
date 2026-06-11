@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-12 (09:15) V1.5 N5 + N6 scoping: tritone knots barred; seam-contract design banked
+
+N5 committed: _decouple_locked_knots candidates may no longer form
+the mode's tritone pair with the leader (the fifth listening's C_7
+15-16 "weird intervals" class; fixture added; batch byte-stable —
+the guard is preventive). Suite 420 green.
+
+N6 scoped against the live error map (7 errors batch-wide, all
+parallels): 5 are X->cadence seams with one recurring shape (the
+pre-cadential section ends fifth-class and the deterministic stamp
+opens a step higher on the same class); design notes — including
+why staggering and octave shifts CANNOT work and where the veto
+choice points are — are in v1_5_plan.md item 5. N6 implementation,
+N7 (Phase S S1 gestures) and N8 (batch + audition) remain.
+
 ## 2026-06-12 (08:30) V1.5 N4 (OD-B): cadence budget lowered + the long-episode repairs it forced
 
 CADENCE_BUDGET_BARS_PER 10 -> 14: 2 interior closes for the 30-33
