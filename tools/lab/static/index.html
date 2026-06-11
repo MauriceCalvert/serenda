@@ -287,16 +287,58 @@ function fmt(v, step) {
   const d = (String(step).split(".")[1] || "").length;
   return Number(v).toFixed(d);
 }
-let candsPane = null;  // persistent across renders — re-parented, never rebuilt
-function placeCandsPane(afterEl, root) {
-  candsPane.style.display = "";
-  if (afterEl) afterEl.insertAdjacentElement("afterend", candsPane);
-  else root.appendChild(candsPane);
+// Persistent panels — re-parented across renders, never rebuilt.
+let candsPane = null, runsPane = null, subjPane = null;
+
+function persistOrder(root) {
+  // Merge: panels currently hidden by a chip filter must keep their
+  // saved positions, not silently fall out of the order.
+  const current = [...root.children].map(el => el.dataset.wid).filter(Boolean);
+  const saved = JSON.parse(localStorage.getItem("serenda_lab_order") || "[]");
+  const merged = [...current];
+  for (const wid of saved) if (!merged.includes(wid)) merged.push(wid);
+  localStorage.setItem("serenda_lab_order", JSON.stringify(merged));
+}
+function applyOrder(root) {
+  const saved = JSON.parse(localStorage.getItem("serenda_lab_order") || "[]");
+  if (!saved.length) return;
+  const items = [...root.children];
+  const rank = el => {
+    const i = saved.indexOf(el.dataset.wid);
+    return i < 0 ? 9999 : i;
+  };
+  items.sort((a, b) => rank(a) - rank(b));   // stable: unsaved keep natural order
+  for (const el of items) root.appendChild(el);
+}
+function makeDraggable(panel, root) {
+  const h = panel.querySelector("h3");
+  if (!h) return;
+  h.setAttribute("draggable", "true");
+  h.style.cursor = "grab";
+  h.title = (h.title ? h.title + "\n\n" : "") + "Drag this header to rearrange the panels — the layout is remembered.";
+  h.ondragstart = ev => {
+    ev.dataTransfer.setData("text/wid", panel.dataset.wid);
+    ev.dataTransfer.effectAllowed = "move";
+  };
+  panel.ondragover = ev => { ev.preventDefault(); ev.dataTransfer.dropEffect = "move"; };
+  panel.ondrop = ev => {
+    ev.preventDefault();
+    const wid = ev.dataTransfer.getData("text/wid");
+    if (!wid || wid === panel.dataset.wid) return;
+    const dragged = [...root.children].find(el => el.dataset.wid === wid);
+    if (!dragged) return;
+    const r = panel.getBoundingClientRect();
+    const before = (ev.clientY - r.top) < r.height / 2;
+    root.insertBefore(dragged, before ? panel : panel.nextSibling);
+    persistOrder(root);
+  };
 }
 function renderGroups() {
   if (!state.manifest) return;
   const root = $("groups"); root.innerHTML = "";
   if (!candsPane) candsPane = $("candspanel");
+  if (!runsPane) runsPane = $("runspanel");
+  if (!subjPane) subjPane = $("subjectspanel");
   let sgPanel = null;
   for (const g of state.manifest.groups) {
     if (state.chip !== "all" && state.chip !== "changed" && state.chip !== g.id) continue;
@@ -329,11 +371,23 @@ function renderGroups() {
         div.appendChild(t);
       }
     }
+    div.dataset.wid = g.id;
     root.appendChild(div);
     if (g.id === "sg_tunables") sgPanel = div;
   }
-  if (state.tab === "subjects") placeCandsPane(sgPanel, root);
-  else candsPane.style.display = "none";
+  candsPane.dataset.wid = "candspanel";
+  runsPane.dataset.wid = "runspanel";
+  subjPane.dataset.wid = "subjectspanel";
+  // Natural positions (saved order, if any, overrides below).
+  if (sgPanel) sgPanel.insertAdjacentElement("afterend", candsPane);
+  else root.appendChild(candsPane);
+  root.appendChild(subjPane);
+  root.appendChild(runsPane);
+  applyOrder(root);
+  candsPane.style.display = state.tab === "subjects" ? "" : "none";
+  subjPane.style.display = state.tab === "subjects" ? "" : "none";
+  runsPane.style.display = state.tab === "pieces" ? "" : "none";
+  for (const el of root.children) makeDraggable(el, root);
 }
 function knobRow(k) {
   const row = document.createElement("div");
@@ -770,8 +824,6 @@ function setTab(tab) {
   state.tab = tab;
   $("tab-pieces").className = "tab" + (tab === "pieces" ? " on" : "");
   $("tab-subjects").className = "tab" + (tab === "subjects" ? " on" : "");
-  $("runspanel").style.display = tab === "pieces" ? "" : "none";
-  $("subjectspanel").style.display = tab === "subjects" ? "" : "none";
   renderGroups();
 }
 function auditionToNotes(cand, voice) {
