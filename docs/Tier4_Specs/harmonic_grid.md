@@ -25,8 +25,13 @@ that downstream consumers read:
   outside the natural scale must be licensed by its slot:
   unwarranted_chromatic fault, amended L007/L010);
 - the episode renderer realises `is_dominant_prep` slots as a
-  dominant pedal (Phase H item 4; lands with the prep-realisation
-  commit).
+  dominant pedal (Phase H item 4): a repetition or free tail lying
+  wholly inside prep slots puts a re-struck dominant pedal in the
+  LOWER voice (roles swap for the repetition when the planned leader
+  was the bass) while the other voice keeps its solved line; the
+  free tail's endpoint knots also snap to the grid chord at the
+  episode end — bass to the root, upper voice to the nearest chord
+  tone (item 3, functional bass at the joints).
 
 ## Types
 

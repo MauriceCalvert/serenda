@@ -300,7 +300,8 @@ def _slot(start, end, key, function, numeral, chord, raised):
     from common.domain import HarmonicSlot
     return HarmonicSlot(
         start=start, end=end, local_key=key, function=function,
-        numeral=numeral, chord_pcs=frozenset(chord),
+        numeral=numeral, root_pc=sorted(chord)[0],
+        chord_pcs=frozenset(chord),
         raised_natural_pcs=frozenset(raised), is_dominant_prep=False,
     )
 

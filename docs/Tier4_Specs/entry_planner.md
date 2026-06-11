@@ -55,10 +55,14 @@ best viable offset: `max(pair.stretto_offsets, key=lambda t: t[1])[0]`.
 For all other treatments, set `spec.delay = None`. (This invariant is
 stated in domain.md: delay is None iff treatment != "stretto".)
 
-**Peroration:** One entry placed `ceil(subject_bars)` bars before the
-final cadence's pre-dominant bar. The pre-dominant bar is
-`resolution_bar - 1` for a cadence with bars = 2, or `resolution_bar`
-for a cadence with bars = 1. Treatment chosen by
+**Peroration:** One entry ending `DOMINANT_PREP_BARS_FINAL` (2) bars
+before the final cadence begins (v1.2 Phase H item 4): the gap left
+behind becomes an episode the harmonic grid overrides into the
+dominant preparation of the close (V/V then a V pedal). When the
+shifted position does not fit (below bar 1, or colliding with a
+cadence or an earlier entry), the entry falls back to the flush
+position `final_start - entry_bars` (the pre-v1.2 placement; the
+grid then traces the skipped prep). Treatment chosen by
 `treatment_for("peroration", tension, voice_count, pair)`.
 Same `delay` assignment rule as development.
 Peroration lead voice: the alternation continues from development.

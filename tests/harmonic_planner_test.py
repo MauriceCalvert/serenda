@@ -178,7 +178,7 @@ def check_episode_bars_follow_the_sounding_repetition_roots() -> None:
 def _minor_v_slot() -> HarmonicSlot:
     return HarmonicSlot(
         start=Fraction(0), end=Fraction(4), local_key="Am",
-        function="D", numeral="V",
+        function="D", numeral="V", root_pc=4,
         chord_pcs=frozenset({4, 8, 11}),
         raised_natural_pcs=frozenset({7}),
         is_dominant_prep=False,
@@ -223,7 +223,7 @@ def check_spell_line_leaves_major_sixth_to_tonic_alone() -> None:
     augmented-second repair (the M4 smoke-run false positive)."""
     slot: HarmonicSlot = HarmonicSlot(
         start=Fraction(0), end=Fraction(4), local_key="C",
-        function="T", numeral="I",
+        function="T", numeral="I", root_pc=0,
         chord_pcs=frozenset({0, 4, 7}),
         raised_natural_pcs=frozenset(),
         is_dominant_prep=False,

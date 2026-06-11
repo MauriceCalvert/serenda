@@ -485,14 +485,17 @@ def _resolve(protos: list[_Proto]) -> list[HarmonicSlot]:
             )
             numeral = p.numeral_override
             function = "D"
+            root_pc: int = (parse_key(key=p.secondary_target)[0] + 7) % 12
         elif force:
             chord = dominant_triad_pcs(key=p.local_key)
             numeral = "V"
             function = "D"
+            root_pc = (parse_key(key=p.local_key)[0] + 7) % 12
         else:
             chord = triad_pcs(key=p.local_key, root_degree=p.root_degree)
             if p.numeral_override is not None:
                 numeral = p.numeral_override
+            root_pc = natural_scale_pcs(key=p.local_key)[p.root_degree - 1]
 
         slots.append(HarmonicSlot(
             start=p.start,
@@ -500,6 +503,7 @@ def _resolve(protos: list[_Proto]) -> list[HarmonicSlot]:
             local_key=p.local_key,
             function=function,
             numeral=numeral,
+            root_pc=root_pc,
             chord_pcs=chord,
             raised_natural_pcs=raised_from_chord(
                 chord_pcs=chord, local_key=p.local_key,

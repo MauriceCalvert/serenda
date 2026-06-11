@@ -186,6 +186,7 @@ class HarmonicSlot:
     local_key:          str             # journey key active in the slot
     function:           str             # "T" | "PD" | "D"
     numeral:            str             # Roman numeral in local_key; "V/V" = secondary dominant
+    root_pc:            int             # chromatic pitch class of the chord root
     chord_pcs:          frozenset[int]  # chromatic pitch classes of the slot chord
     raised_natural_pcs: frozenset[int]  # natural pcs sounding raised (+1 semitone)
     is_dominant_prep:   bool            # pre-cadential dominant prolongation

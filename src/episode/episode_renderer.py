@@ -33,9 +33,11 @@ from episode.rhythm_transform import (
 from episode.episode_planner import _statement_span
 from planner.harmonic_planner import (
     chord_degrees_in_frame,
+    natural_scale_pcs,
     slot_at,
     spell_line,
 )
+from tracer import get_tracer
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -314,6 +316,120 @@ def _octave_shift_if_needed(
     return new_pls, new_knots
 
 
+def _snap_pl_to_degree(
+    pl: int,
+    desired_degree: int,
+    opening_degree: int,
+) -> int:
+    """Nearest pitch level to *pl* whose emitted degree (in the frame
+    anchored at *opening_degree*) is *desired_degree*. A degree recurs
+    every 7 pitch levels, so a match exists within +/-3."""
+    for delta in (0, -1, 1, -2, 2, -3, 3):
+        candidate: int = pl + delta
+        if ((opening_degree - 1 + candidate) % 7) + 1 == desired_degree:
+            return candidate
+    assert False, "unreachable: every degree recurs within 7 pitch levels"
+
+
+def _nearest_pl_for_degrees(
+    pl: int,
+    degrees: frozenset[int],
+    opening_degree: int,
+) -> int:
+    """Nearest pitch level to *pl* landing on any of *degrees*."""
+    assert degrees, "empty target degree set"
+    candidates: list[int] = [
+        _snap_pl_to_degree(pl=pl, desired_degree=d, opening_degree=opening_degree)
+        for d in sorted(degrees)
+    ]
+    return min(candidates, key=lambda c: (abs(c - pl), c))
+
+
+def _span_is_dominant_prep(
+    harmonic_grid: HarmonicGrid,
+    start: Fraction,
+    end: Fraction,
+) -> bool:
+    """True iff every slot overlapping [start, end) is dominant prep."""
+    assert start < end
+    covered: bool = False
+    for s in harmonic_grid.slots:
+        if s.end <= start or s.start >= end:
+            continue
+        covered = True
+        if not s.is_dominant_prep:
+            return False
+    return covered
+
+
+def _pedal_follower(
+    spec: EpisodeSpec,
+    key: str,
+    span_start: Fraction,
+    span_end: Fraction,
+    follower_voice: int,
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+    bar_length: Fraction,
+) -> tuple[SolverResult, TransformedGrid, int, int]:
+    """Dominant pedal for the follower over a prep span (item 4).
+
+    One re-struck note per bar segment on the dominant root of the
+    prep's local key (the V/V slot sounds over the same pedal — the
+    classic dominant-pedal idiom). Returns (result, grid,
+    opening_degree, opening_octave); pitch levels are all zero so the
+    anchor IS the pedal pitch. _tie_suspensions merges the bar
+    attacks into held notes (bar starts are strong beats)."""
+    slot = slot_at(grid=harmonic_grid, onset=span_start)
+    pedal_pc: int = natural_scale_pcs(key=slot.local_key)[4]
+    frame_pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+    assert pedal_pc in frame_pcs, (
+        f"dominant pedal pc {pedal_pc} of {slot.local_key!r} is not "
+        f"diatonic to the episode frame {key!r}"
+    )
+    degree: int = frame_pcs.index(pedal_pc) + 1
+
+    lo, hi = spec.register[follower_voice]
+    inst = scoring.assignments[follower_voice]
+    lo = max(lo, inst.sounding_low)
+    hi = min(hi, inst.sounding_high)
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    octave: int | None = None
+    for o in range(1, 9):
+        midi: int = diatonic_pos_to_midi(
+            pos=o * 7 + (degree - 1), root_pc=root_pc, scale=scale,
+        )
+        if lo <= midi <= hi:
+            octave = o
+            break
+    assert octave is not None, (
+        f"no octave places the dominant pedal (degree {degree} of "
+        f"{key!r}) inside register ({lo}, {hi})"
+    )
+
+    positions: list[tuple[Fraction, Fraction]] = []
+    t: Fraction = span_start
+    while t < span_end:
+        bar_end: Fraction = ((t // bar_length) + 1) * bar_length
+        seg_end: Fraction = min(bar_end, span_end)
+        positions.append((t, seg_end - t))
+        t = seg_end
+    n: int = len(positions)
+    result: SolverResult = SolverResult(
+        degrees=tuple([degree] * n),
+        pitch_levels=tuple([0] * n),
+        total_cost=0.0,
+        cost_breakdown=tuple({} for _ in range(n)),
+    )
+    grid: TransformedGrid = TransformedGrid(
+        positions=tuple(positions),
+        knot_mask=tuple([False] * n),
+        transform_name="pedal_dominant",
+    )
+    return result, grid, degree, octave
+
+
 def _grid_chord_context(
     grid: TransformedGrid,
     harmonic_grid: HarmonicGrid,
@@ -546,7 +662,6 @@ def render_episode(
             spec.lead_voice if r < exchange_at else 1 - spec.lead_voice
         )
         follower_voice: int = 1 - leader_voice
-        leader_voices.append(leader_voice)
 
         rep_onset: Fraction = episode_onset + cumulative_offset
         is_last_rep: bool = (r == spec.repetition_count - 1)
@@ -556,6 +671,18 @@ def render_episode(
             episode_end,
         )
         n_notes: int = spec.fragmentation_schedule[r]
+
+        # A repetition lying wholly inside a dominant-prep zone gets a
+        # pedal follower (Phase H item 4) — and the pedal belongs in
+        # the BASS: when the planned leader is the lower voice, roles
+        # swap for this repetition so the sequence material rides above
+        # the dominant pedal, not under it.
+        is_prep_rep: bool = _span_is_dominant_prep(
+            harmonic_grid=harmonic_grid, start=rep_onset, end=rep_end,
+        )
+        if is_prep_rep and follower_voice != 1:
+            leader_voice, follower_voice = follower_voice, leader_voice
+        leader_voices.append(leader_voice)
 
         # --- Normal skeleton-driven repetition ---
 
@@ -612,6 +739,7 @@ def render_episode(
         phrase_end = (r + 1) / max(spec.repetition_count, 1)
 
         # 5. Solve both voices.  If either fails, back off both to original.
+        pedal_opening: tuple[int, int] | None = None
         transform_pairs: list[tuple[TransformSpec, TransformSpec]] = [
             (leader_transform, follower_transform),
             (original_transform, original_transform),
@@ -656,6 +784,26 @@ def render_episode(
             )
             if l_result is None:
                 continue
+
+            if is_prep_rep:
+                p_result, p_grid, p_degree, p_octave = _pedal_follower(
+                    spec=spec, key=key,
+                    span_start=rep_onset, span_end=rep_end,
+                    follower_voice=follower_voice,
+                    harmonic_grid=harmonic_grid,
+                    scoring=scoring, bar_length=bar_length,
+                )
+                leader_result = l_result
+                leader_grid = l_grid
+                follower_result = p_result
+                follower_grid = p_grid
+                pedal_opening = (p_degree, p_octave)
+                get_tracer().trace_decision(
+                    f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
+                    f"dominant pedal in voice {follower_voice} "
+                    f"(prep zone, rep {r})"
+                )
+                break
 
             # Follower
             f_grid: TransformedGrid = apply_transform(
@@ -756,30 +904,42 @@ def render_episode(
             )
             if leader_result is not None:
                 leader_grid = l_grid
-                # Solve follower independently against this leader
-                f_grid = apply_transform(
-                    base_durations=lower_dur, transform=original_transform,
-                    onset_offset=rep_onset,
-                )
-                f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
-                f_knots = _build_knots(
-                    degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
-                )
-                _, f_knots = _octave_shift_if_needed(
-                    pitch_levels=lower_pls_t, knots=f_knots,
-                    pl_low=pl_low_lower, pl_high=pl_high_lower,
-                )
-                follower_result = solve_episode_voice(
-                    rhythm_grid=list(f_grid.positions),
-                    knots=f_knots, existing_voice=None,
-                    pl_low=pl_low_lower, pl_high=pl_high_lower,
-                    opening_degree=lower_opening,
-                    metre=metre, mode=mode,
-                    phrase_position_start=phrase_start,
-                    phrase_position_end=phrase_end,
-                )
-                if follower_result is not None:
-                    follower_grid = f_grid
+                if is_prep_rep:
+                    p_result, p_grid, p_degree, p_octave = _pedal_follower(
+                        spec=spec, key=key,
+                        span_start=rep_onset, span_end=rep_end,
+                        follower_voice=follower_voice,
+                        harmonic_grid=harmonic_grid,
+                        scoring=scoring, bar_length=bar_length,
+                    )
+                    follower_result = p_result
+                    follower_grid = p_grid
+                    pedal_opening = (p_degree, p_octave)
+                else:
+                    # Solve follower independently against this leader
+                    f_grid = apply_transform(
+                        base_durations=lower_dur, transform=original_transform,
+                        onset_offset=rep_onset,
+                    )
+                    f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
+                    f_knots = _build_knots(
+                        degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
+                    )
+                    _, f_knots = _octave_shift_if_needed(
+                        pitch_levels=lower_pls_t, knots=f_knots,
+                        pl_low=pl_low_lower, pl_high=pl_high_lower,
+                    )
+                    follower_result = solve_episode_voice(
+                        rhythm_grid=list(f_grid.positions),
+                        knots=f_knots, existing_voice=None,
+                        pl_low=pl_low_lower, pl_high=pl_high_lower,
+                        opening_degree=lower_opening,
+                        metre=metre, mode=mode,
+                        phrase_position_start=phrase_start,
+                        phrase_position_end=phrase_end,
+                    )
+                    if follower_result is not None:
+                        follower_grid = f_grid
 
         assert leader_result is not None and follower_result is not None, (
             f"Solver failed at rep {r} even with independent voices"
@@ -788,7 +948,12 @@ def render_episode(
 
         # 7. Store
         leader_open_oct = spec.opening_octave[leader_voice]
-        follower_open_oct = spec.opening_octave[follower_voice]
+        if pedal_opening is not None:
+            # The pedal's anchor IS its pitch (all pitch levels zero).
+            lower_open_deg, follower_open_oct = pedal_opening
+        else:
+            lower_open_deg = lower_opening
+            follower_open_oct = spec.opening_octave[follower_voice]
 
         results.append(RepetitionResult(
             upper_degrees=leader_result.degrees,
@@ -801,7 +966,7 @@ def render_episode(
             total_cost=leader_result.total_cost + follower_result.total_cost,
             upper_opening_degree=upper_opening,
             upper_opening_octave=leader_open_oct,
-            lower_opening_degree=lower_opening,
+            lower_opening_degree=lower_open_deg,
             lower_opening_octave=follower_open_oct,
         ))
 
@@ -858,12 +1023,42 @@ def render_episode(
         ff_first: Fraction = follower_free_grid.positions[0][0]
         ff_last: Fraction = follower_free_grid.positions[-1][0]
 
+        # Functional targets at the joint (Phase H item 3): the
+        # directed tail lands on the grid's chord at the episode end —
+        # the lower voice on the chord ROOT (root motion argued at the
+        # phrase joint), the upper voice on the nearest chord tone.
+        # Register intent is preserved: snapping moves a target by at
+        # most 3 diatonic steps.
+        end_slot = slot_at(grid=harmonic_grid, onset=lf_last)
+        end_chord_degrees: frozenset[int] = chord_degrees_in_frame(
+            slot=end_slot, frame_key=key,
+        )
+        frame_pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+        target_upper_pl = _nearest_pl_for_degrees(
+            pl=target_upper_pl, degrees=end_chord_degrees,
+            opening_degree=upper_open,
+        )
+        if end_slot.root_pc in frame_pcs:
+            target_lower_pl = _snap_pl_to_degree(
+                pl=target_lower_pl,
+                desired_degree=frame_pcs.index(end_slot.root_pc) + 1,
+                opening_degree=lower_open,
+            )
+        else:
+            target_lower_pl = _nearest_pl_for_degrees(
+                pl=target_lower_pl, degrees=end_chord_degrees,
+                opening_degree=lower_open,
+            )
+
         # Leader free tail — two endpoint knots, everything else free
         ft_l_knots: list[EpisodeKnot] = [
             EpisodeKnot(onset=lf_first, degree=upper_open,
                         pitch_level=start_upper_pl),
-            EpisodeKnot(onset=lf_last, degree=wrap_degree(d=1),
-                        pitch_level=target_upper_pl),
+            EpisodeKnot(
+                onset=lf_last,
+                degree=((upper_open - 1 + target_upper_pl) % 7) + 1,
+                pitch_level=target_upper_pl,
+            ),
         ]
         ft_leader: SolverResult | None = solve_episode_voice(
             rhythm_grid=list(leader_free_grid.positions),
@@ -875,32 +1070,60 @@ def render_episode(
         )
         assert ft_leader is not None, "Solver failed for free tail leader"
 
-        # Follower free tail
-        ft_resampled_d, ft_resampled_p = _resample_to_grid(
-            result=ft_leader,
-            source_grid=list(leader_free_grid.positions),
-            target_grid=list(follower_free_grid.positions),
-        )
-        ft_existing: ExistingVoiceGrid = ExistingVoiceGrid(
-            degrees=ft_resampled_d, pitch_levels=ft_resampled_p,
-            opening_degree=upper_open,
-            is_above=(leader_voices[-1] == 0),
-        )
-        ft_f_knots: list[EpisodeKnot] = [
-            EpisodeKnot(onset=ff_first, degree=lower_open,
-                        pitch_level=start_lower_pl),
-            EpisodeKnot(onset=ff_last, degree=wrap_degree(d=1),
-                        pitch_level=target_lower_pl),
-        ]
-        ft_follower: SolverResult | None = solve_episode_voice(
-            rhythm_grid=list(follower_free_grid.positions),
-            knots=ft_f_knots, existing_voice=ft_existing,
-            pl_low=pl_lo_l, pl_high=pl_hi_l,
-            opening_degree=lower_open,
-            metre=metre, mode=mode,
-            phrase_position_start=0.8, phrase_position_end=1.0,
-        )
-        assert ft_follower is not None, "Solver failed for free tail follower"
+        # Follower free tail — a dominant pedal when the whole tail
+        # lies inside a prep zone (Phase H item 4), else solved
+        # against the leader.
+        tail_lower_open_deg: int = lower_open
+        tail_lower_open_oct: int = spec.opening_octave[1 - leader_voices[-1]]
+        if _span_is_dominant_prep(
+            harmonic_grid=harmonic_grid, start=tail_onset, end=episode_end,
+        ):
+            ft_follower, follower_free_grid, p_deg, p_oct = _pedal_follower(
+                spec=spec, key=key,
+                span_start=tail_onset, span_end=episode_end,
+                follower_voice=1 - leader_voices[-1],
+                harmonic_grid=harmonic_grid,
+                scoring=scoring, bar_length=bar_length,
+            )
+            tail_lower_open_deg = p_deg
+            tail_lower_open_oct = p_oct
+            get_tracer().trace_decision(
+                f"L2e Episode bar {int(tail_onset / bar_length) + 1}: "
+                f"dominant pedal in voice {1 - leader_voices[-1]} "
+                f"(prep zone, free tail)"
+            )
+        else:
+            ft_resampled_d, ft_resampled_p = _resample_to_grid(
+                result=ft_leader,
+                source_grid=list(leader_free_grid.positions),
+                target_grid=list(follower_free_grid.positions),
+            )
+            ft_existing: ExistingVoiceGrid = ExistingVoiceGrid(
+                degrees=ft_resampled_d, pitch_levels=ft_resampled_p,
+                opening_degree=upper_open,
+                is_above=(leader_voices[-1] == 0),
+            )
+            ft_f_knots: list[EpisodeKnot] = [
+                EpisodeKnot(onset=ff_first, degree=lower_open,
+                            pitch_level=start_lower_pl),
+                EpisodeKnot(
+                    onset=ff_last,
+                    degree=((lower_open - 1 + target_lower_pl) % 7) + 1,
+                    pitch_level=target_lower_pl,
+                ),
+            ]
+            ft_follower_solved: SolverResult | None = solve_episode_voice(
+                rhythm_grid=list(follower_free_grid.positions),
+                knots=ft_f_knots, existing_voice=ft_existing,
+                pl_low=pl_lo_l, pl_high=pl_hi_l,
+                opening_degree=lower_open,
+                metre=metre, mode=mode,
+                phrase_position_start=0.8, phrase_position_end=1.0,
+            )
+            assert ft_follower_solved is not None, (
+                "Solver failed for free tail follower"
+            )
+            ft_follower = ft_follower_solved
 
         results.append(RepetitionResult(
             upper_degrees=ft_leader.degrees,
@@ -913,8 +1136,8 @@ def render_episode(
             total_cost=ft_leader.total_cost + ft_follower.total_cost,
             upper_opening_degree=upper_open,
             upper_opening_octave=spec.opening_octave[leader_voices[-1]],
-            lower_opening_degree=lower_open,
-            lower_opening_octave=spec.opening_octave[1 - leader_voices[-1]],
+            lower_opening_degree=tail_lower_open_deg,
+            lower_opening_octave=tail_lower_open_oct,
         ))
         leader_voices.append(leader_voices[-1])
 

@@ -11,6 +11,7 @@ import logging
 import math
 from fractions import Fraction
 
+from common.constants import DOMINANT_PREP_BARS_FINAL
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -569,37 +570,51 @@ def plan_entries(
         ))
         dev_index += 1
 
-    # --- Peroration: one entry ending before the final cadence begins.
+    # --- Peroration: one entry ending DOMINANT_PREP_BARS_FINAL bars
+    # before the final cadence begins, leaving an episode gap the
+    # harmonic grid turns into the dominant preparation of the close
+    # (v1.2 Phase H item 4). Falls back to the flush position when the
+    # shifted one does not fit.
     final_start: int = final_cadence.bar - final_cadence.bars + 1
-    pero_bar: int = final_start - entry_bars
-    if pero_bar >= 1 and not any(
-        b in cadence_bars for b in range(pero_bar, pero_bar + entry_bars)
+    taken: set[int] = set()
+    for e in entries:
+        taken.update(range(e.bar, e.bar + e.entry_bars))
+    pero_bar: int = -1
+    for candidate in (
+        final_start - entry_bars - DOMINANT_PREP_BARS_FINAL,
+        final_start - entry_bars,
     ):
-        taken: set[int] = set()
-        for e in entries:
-            taken.update(range(e.bar, e.bar + e.entry_bars))
-        if not any(b in taken for b in range(pero_bar, pero_bar + entry_bars)):
-            lead = entry_voice_order[dev_index % voice_count]
-            local_key = key_at_bar(key_journey=key_journey, bar=pero_bar)
-            tension = arc_planner.tension_at(arc=arc, bar=pero_bar)
-            treatment = treatment_for(
-                section="peroration",
-                tension=tension,
-                voice_count=voice_count,
-                pair=pair,
-            )
-            entries.append(_build_entry(
-                bar=pero_bar,
-                local_key=local_key,
-                lead_voice=lead,
-                treatment=treatment,
-                entry_bars=entry_bars,
-                pair=pair,
-                arc=arc,
-                scoring=scoring,
-                total_bars=total_bars,
-                voice_count=voice_count,
-            ))
+        if candidate < 1:
+            continue
+        bars_used: range = range(candidate, candidate + entry_bars)
+        if any(b in cadence_bars for b in bars_used):
+            continue
+        if any(b in taken for b in bars_used):
+            continue
+        pero_bar = candidate
+        break
+    if pero_bar >= 1:
+        lead = entry_voice_order[dev_index % voice_count]
+        local_key = key_at_bar(key_journey=key_journey, bar=pero_bar)
+        tension = arc_planner.tension_at(arc=arc, bar=pero_bar)
+        treatment = treatment_for(
+            section="peroration",
+            tension=tension,
+            voice_count=voice_count,
+            pair=pair,
+        )
+        entries.append(_build_entry(
+            bar=pero_bar,
+            local_key=local_key,
+            lead_voice=lead,
+            treatment=treatment,
+            entry_bars=entry_bars,
+            pair=pair,
+            arc=arc,
+            scoring=scoring,
+            total_bars=total_bars,
+            voice_count=voice_count,
+        ))
 
     entries.sort(key=lambda e: e.bar)
     for e1, e2 in zip(entries, entries[1:]):
