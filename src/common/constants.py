@@ -37,6 +37,11 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
 # Rounding grid for .note CSV offsets (4 decimal places).
 NOTE_CSV_DECIMALS: int = 4
 
+# General MIDI program stamped on every channel (v1_2_plan OD-2:
+# instrument designation is score notation, S001-compatible). GM
+# instrument 7 = harpsichord; program_change values are 0-based.
+MIDI_PROGRAM_HARPSICHORD: int = 6
+
 # Default concert-pitch range used when no per-voice ranges are given
 # (harpsichord sounding range, data/instruments/harpsichord.yaml).
 PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)

@@ -19,7 +19,7 @@ import sys
 from fractions import Fraction
 from itertools import accumulate
 from pathlib import Path
-from common.constants import _ROOT
+from common.constants import _ROOT, MIDI_PROGRAM_HARPSICHORD
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
@@ -467,6 +467,10 @@ def _write_mid(
     channels: list[int] = sorted({e.channel for e in events})
     for ch in channels:
         raw: list[tuple[int, int, mido.Message]] = []
+        raw.append((0, -1, mido.Message(
+            "program_change", channel=ch,
+            program=MIDI_PROGRAM_HARPSICHORD, time=0,
+        )))
         for ev in events:
             if ev.channel != ch:
                 continue

@@ -1,5 +1,67 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## Second listening — operator verdict (2026-06-11, output/v1_1 vs output/v1)
+
+Operator verdict, verbatim:
+
+> "Toy inventions, perfectly listenable, formally correct. Subjects
+> chase fairly well. Suspensions are there but not very daring. I
+> don't feel tension (could be the mechanical MIDI). The occasional
+> syncopation is nice but a little out of character for inventions.
+> Some pieces have something new-age I can't put my finger on. None
+> could be Bach, barely baroque. All rather plodding, lack punch."
+
+The v1.1 devices registered (subjects chase = stretto/inversion live;
+suspensions audible; trillata close noticed as formally correct), but
+none moved the criterion-5 needle. The ceiling the operator is hearing
+is no longer rhetorical — it is harmonic.
+
+### Diagnosis (agreed in chat 2026-06-11)
+
+1. **"Something new-age" = aeolian modality + pandiatonic drift.**
+   Two co-causes. (a) L007/L010 confine raised 6/7 to cadential
+   contexts, so every minor-key span runs natural minor between
+   cadence stamps — the aeolian wash is the law operating as written.
+   (b) Ruling 5 makes harmony emergent from sequential transposition:
+   no functional root motion exists anywhere except the cadence
+   templates, and nothing in the bass argues a progression. Both are
+   design floors, not bugs; the second listening is the evidence
+   ruling 5 said would justify the HarmonicGrid phase.
+
+2. **"Plodding, lack punch" = no anacrusis, uniform harmonic rhythm,
+   cold closes.** Every kopfmotiv template in
+   data/rhetoric/km_rhythm_templates.yaml starts on the downbeat, so
+   every subject, answer, and entry lands flat-footed. Harmonic
+   rhythm is uniform wall-to-wall. Cadences are stamped with no
+   dominant preparation — the pedal_dominant treatment
+   (data/treatments/treatments.yaml) has never been reachable.
+
+3. **"Suspensions not daring" = singles, scattered.** The episode HC1
+   license admits isolated suspensions wherever the solver finds
+   them; there are no chains (7-6 sequences over consecutive strong
+   beats) and no pre-cadential concentration. The CS suspension
+   weights (data/rules/cs_weights.yaml) remain at zero per
+   wire-but-zeroed.
+
+4. **"Syncopation out of character" = the tie license fires
+   anywhere.** The same HC1 license that creates suspensions creates
+   free mid-phrase syncopation in tension-neutral zones. Restricting
+   it to pre-cadential zones and chains keeps the device and drops
+   the anachronism.
+
+5. **MIDI confound — real but secondary.** Mechanical rendering
+   flattens felt tension, but a harpsichord has no dynamics either;
+   the deficit above survives the confound. The .mid files currently
+   carry the default piano program; stamping a harpsichord program is
+   proposed as score-level designation (S001 boundary question —
+   operator decision logged in v1_2_plan.md).
+
+Disposition: programme drafted as v1_2_plan.md (Phase H HarmonicGrid,
+Phase R rhetoric calibration) — NOT ratified, NOT executed. Awaiting
+operator ratification in chat.
+
+---
+
 ## Addendum: v1.1 tension-pass batch (2026-06-11, output/v1_1)
 
 Operator verdict on the v1 batch: "Kapellmeister, faultless harmony,
