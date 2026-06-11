@@ -1,6 +1,16 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
-## v1.4 close-out (2026-06-12, output/v1_4) — AWAITING FIFTH LISTENING
+## FIFTH LISTENING — operator verdict (2026-06-12, v1_3 vs v1_4 A/B)
+
+v1_4 preferred on ALL FIVE seeds: Am_99 better, Am_2026 better,
+C_7 slightly better, C_13 better, C_42 better. Criterion 5 passed
+relative to v1_3 — the v1.4 levers (planing fix, tessitura ceiling,
+dotted snap, figuration draw, leap diet) all bought audible ground.
+No new defect notes beyond the interim ones already recorded below
+(cadence airtime, bass floor, C_7 tritone vertical) — those plus
+subject quality remain the v1.5 agenda.
+
+## v1.4 close-out (2026-06-12, output/v1_4)
 
 v1_4_plan M1-M8 executed. OD-2 audition verdict (operator, in chat):
 the four candidate subjects are "all equally bland (and quite

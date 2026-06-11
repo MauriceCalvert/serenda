@@ -1,5 +1,12 @@
 # Completed
 
+## 2026-06-12 (05:00) FIFTH LISTENING: v1_4 preferred on all five seeds
+
+Operator A/B verdict (v1_3 vs v1_4): Am_99, Am_2026, C_13, C_42
+better; C_7 slightly better. Criterion 5 passed relative to v1_3.
+Recorded in workflow/bob_chaz_v1_batch.md; the v1.5 agenda stands
+(subject quality headline + the interim notes).
+
 ## 2026-06-12 (04:30) V1.4 M8: weights landed (OD-2 = S40/L10), M5b figure draw + Rule of Three, batch output/v1_4
 
 Operator rulings in chat: OD-2 audition verdict "all equally bland"
