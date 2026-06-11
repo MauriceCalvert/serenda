@@ -1,5 +1,17 @@
 # Completed
 
+## 2026-06-12 (06:00) V1.5 N1 (#0020 implemented): deterministic CP-SAT budget, zero flips
+
+v1_5 fully ratified (OD-A route c staged, OD-B lower budget, OD-C
+tessitura_low 41, OD-D deterministic budget, OD-E all seams; Phase S
+design in docs/Tier3_Design/subject_gestures.md). N1 executed:
+max_deterministic_time replaces the wall-clock CP-SAT limit, 1:1
+unit mapping, no backstop. All five seeds byte-identical to the
+approved output/v1_4; two concurrent seed-13 composes under full
+pytest CPU load both hash-equal (the wall-clock limit demonstrably
+flipped that seed). Criterion 1 now holds across machine states.
+Suite 411 green.
+
 ## 2026-06-12 (05:00) FIFTH LISTENING: v1_4 preferred on all five seeds
 
 Operator A/B verdict (v1_3 vs v1_4): Am_99, Am_2026, C_13, C_42

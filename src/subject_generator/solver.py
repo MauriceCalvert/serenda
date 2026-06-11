@@ -653,7 +653,16 @@ def solve_pitch_sequence(
 
     # Step 10: Solve
     solver: cp_model.CpSolver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = ctx.time_limit_ms / 1000
+    # #0020 (v1_5 N1, OD-D): the budget is CP-SAT's DETERMINISTIC
+    # time, not wall-clock — the same search effort on any machine
+    # under any load, so same brief + seed returns the same incumbent
+    # everywhere. (The wall-clock limit made borderline solves
+    # load-dependent: seed 13 returned two different subjects from
+    # the same code.) Units map 1:1 from the historical budget;
+    # ctx.time_limit_ms is deterministic milliseconds since this
+    # change. No wall-clock backstop — it would reintroduce the
+    # nondeterminism in exactly the heavy cases.
+    solver.parameters.max_deterministic_time = ctx.time_limit_ms / 1000
     solver.parameters.num_workers = 1  # single thread for determinism
     status: int = solver.solve(model)
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):

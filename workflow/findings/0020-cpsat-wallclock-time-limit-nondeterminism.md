@@ -2,7 +2,7 @@
 id: 0020
 slug: cpsat-wallclock-time-limit-nondeterminism
 severity: high
-disposition: open
+disposition: implemented
 scope: subject_generator/solver.py
 rules: [A005]
 blocked_by: []
@@ -55,3 +55,20 @@ incumbent the deterministic budget reaches, so the operator must
 ratify it like a weight move (the v1_4 OD-2 audition batch is the
 natural vehicle). Until then, treat cross-run hash comparisons on
 this machine as valid only between consecutive runs.
+
+## Resolution
+
+Implemented 2026-06-12 (v1_5_plan N1; OD-D operator-ruled).
+solver.parameters.max_deterministic_time replaces
+max_time_in_seconds in subject_generator/solver.py, units mapped
+1:1 from the historical budget (0.8 dsec subject / 0.2 dsec CS); no
+wall-clock backstop, since that would reintroduce the
+nondeterminism in exactly the heavy cases. ctx.time_limit_ms now
+denotes deterministic milliseconds (documented at the assignment).
+
+Calibration outcome: ZERO flips — all five batch seeds compose
+byte-identical to the operator-approved output/v1_4. Under-load
+verification: two CONCURRENT seed-13 composes run while the full
+pytest suite saturated the CPU both hashed equal to v1_4 (the
+wall-clock version demonstrably flipped seed 13 under comparable
+conditions). Suite 411 green.
