@@ -20,7 +20,12 @@ that downstream consumers read:
   the slot sounding at that onset (was: per-repetition transposed
   numerals computed in the renderer);
 - the renderers take chromatic spelling from the slot
-  (`raised_natural_pcs` — the OD-1/B2 warrant);
+  (`raised_natural_pcs` — the OD-1/B2 warrant), COORDINATED across
+  all of a section's voices (`spell_lines`, v1.3 item 4, OD-3
+  "suppress": a raise yields wherever another voice sounds the
+  natural pc in the same slot window, and the cascade removes any
+  augmented second the suppression would leave — no false
+  relations by construction);
 - the piece checker takes the chromatic warrant (a sounded pitch
   outside the natural scale must be licensed by its slot:
   unwarranted_chromatic fault, amended L007/L010);
@@ -65,7 +70,7 @@ bar has exactly one owner). Per bar:
 | cadence, approach bar (full) | half-bar PD (IV) then half-bar D (true V) |
 | cadence, resolution bar | T (I) for PAC/IAC; vi for DC; true V for HC |
 | cadence, HC approach bar | half-bar T then half-bar PD |
-| entry | tonic root for the opening ceil(n/2) bars, dominant root after (the subject generator's own harmonic_annotation convention) |
+| entry | best-fit chord of the LEAD LINE's strong-beat degrees in the bar (treatment-transformed: inversions are mirrored first; v1.3 item 5 — replaced the tonic-half/dominant-half guess that declared dominants over content outlining nothing of the kind, #0014); falls back to the old convention when the line ends before the bar |
 | episode, inside repetitions | root = wrap(1 + transposition_interval * rep + pl_offset) — the root the voices actually sound |
 | episode, free tail | PD (IV) — the pre-cadential zone |
 

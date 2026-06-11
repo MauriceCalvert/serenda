@@ -17,7 +17,7 @@ import logging
 from fractions import Fraction
 
 from common.domain import EntrySpec, GeneratedSubjectPair, HarmonicGrid, Note
-from planner.harmonic_planner import spell_line
+from planner.harmonic_planner import spell_lines
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -37,33 +37,28 @@ def _emit_line(
     durations: list[Fraction],
     octaves: list[int],
     key: str,
-    voice: int,
     start: Fraction,
     end: Fraction,
     pos_shift: int = 0,
-    harmonic_grid: HarmonicGrid | None = None,
     anacrusis: Fraction = Fraction(0),
-) -> list[Note]:
-    """Emit one voice line with explicit octaves, R016-truncated to [start, end).
-
-    With a harmonic_grid, pitch realisation includes the grid's
-    chromatic spelling (spell_line, OD-1/B2). The entry planner's
-    realisation gate renders candidates pre-grid (None: natural
-    scale); the piece checker rules on the final spelled render.
+) -> list[tuple[Fraction, Fraction, int, int]]:
+    """Emit one voice line as raw (onset, duration, degree,
+    natural_midi) tuples, R016-truncated to [start, end). Chromatic
+    spelling happens at render_entry level across ALL voices
+    (spell_lines, v1_3_plan item 4) so the voices agree on one mode
+    per slot.
 
     anacrusis (v1.2 Phase R item 6): the entrance breath — the FIRST
     note is delayed and shortened by this amount; every later onset is
     unchanged, so line totals and two-voice alignment are preserved.
-    A first note no longer than the breath keeps the downbeat (logged)."""
+    A first note no longer than the breath takes a half-length breath
+    (16th rest + 16th pickup on an eighth-note opening)."""
     assert len(degrees) == len(durations) == len(octaves), (
         f"line lengths differ: {len(degrees)} degrees, {len(durations)} "
         f"durations, {len(octaves)} octaves"
     )
     breath: Fraction = anacrusis
     if breath > 0 and durations and durations[0] <= breath:
-        # A first note no longer than the breath takes a half-length
-        # breath instead (16th rest + 16th pickup on an eighth-note
-        # opening) — the gesture survives short openings.
         breath = durations[0] / 2
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
@@ -81,17 +76,7 @@ def _emit_line(
         actual_dur: Fraction = min(note_dur, end - note_onset)  # R016: truncate
         emitted.append((note_onset, actual_dur, actual_degree, midi))
         onset += dur
-    pitches: list[int] = [m for _o, _d, _g, m in emitted]
-    if harmonic_grid is not None:
-        pitches = spell_line(
-            midis=pitches,
-            onsets=[o for o, _d, _g, _m in emitted],
-            grid=harmonic_grid,
-        )
-    return [
-        Note(pitch=p, onset=o, duration=d, voice=voice, degree=g)
-        for (o, d, g, _m), p in zip(emitted, pitches)
-    ]
+    return emitted
 
 
 def _inverted_degrees(pair: GeneratedSubjectPair) -> list[int]:
@@ -119,63 +104,60 @@ def render_entry(
     assert len(other_voices) <= 1, "v1 renders at most one counter voice"
     cs_voice: int | None = other_voices[0] if other_voices else None
 
-    notes: list[Note] = []
+    raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
+
+    def _add(voice: int, line: list[tuple[Fraction, Fraction, int, int]]) -> None:
+        raw_by_voice.setdefault(voice, []).extend(line)
 
     if spec.treatment == "statement":
-        notes.extend(_emit_line(
+        _add(lead, _emit_line(
             degrees=pair.subject_degrees,
             durations=pair.subject_durations,
             octaves=spec.octaves[lead],
-            key=key, voice=lead, start=start, end=end,
-            harmonic_grid=harmonic_grid,
+            key=key, start=start, end=end,
             anacrusis=anacrusis,
         ))
         if cs_voice is not None:
-            notes.extend(_emit_line(
+            _add(cs_voice, _emit_line(
                 degrees=pair.cs1_degrees,
                 durations=pair.cs1_durations,
                 octaves=spec.octaves[cs_voice],
-                key=key, voice=cs_voice, start=start, end=end,
-                harmonic_grid=harmonic_grid,
+                key=key, start=start, end=end,
             ))
 
     elif spec.treatment == "inversion":
-        notes.extend(_emit_line(
+        _add(lead, _emit_line(
             degrees=_inverted_degrees(pair=pair),
             durations=pair.subject_durations,
             octaves=spec.octaves[lead],
-            key=key, voice=lead, start=start, end=end,
-            harmonic_grid=harmonic_grid,
+            key=key, start=start, end=end,
             anacrusis=anacrusis,
         ))
         if cs_voice is not None:
-            notes.extend(_emit_line(
+            _add(cs_voice, _emit_line(
                 degrees=pair.cs1_degrees,
                 durations=pair.cs1_durations,
                 octaves=spec.octaves[cs_voice],
-                key=key, voice=cs_voice, start=start, end=end,
-                harmonic_grid=harmonic_grid,
+                key=key, start=start, end=end,
             ))
 
     elif spec.treatment == "stretto":
         assert spec.delay is not None, "stretto entry without delay"
-        notes.extend(_emit_line(
+        _add(lead, _emit_line(
             degrees=pair.subject_degrees,
             durations=pair.subject_durations,
             octaves=spec.octaves[lead],
-            key=key, voice=lead, start=start, end=end,
-            harmonic_grid=harmonic_grid,
+            key=key, start=start, end=end,
             anacrusis=anacrusis,
         ))
         if cs_voice is not None:
             # The imitating voice plays the subject at the stretto delay
             # (octaves were assigned over the subject in the CS register).
-            notes.extend(_emit_line(
+            _add(cs_voice, _emit_line(
                 degrees=pair.subject_degrees,
                 durations=pair.subject_durations,
                 octaves=spec.octaves[cs_voice],
-                key=key, voice=cs_voice, start=start + spec.delay, end=end,
-                harmonic_grid=harmonic_grid,
+                key=key, start=start + spec.delay, end=end,
                 anacrusis=anacrusis,
             ))
 
@@ -197,23 +179,21 @@ def render_entry(
             # head_span - delay otherwise bleeds into the next
             # repetition and breaks per-voice monophony.
             rep_end: Fraction = min(rep_start + head_span, end)
-            notes.extend(_emit_line(
+            _add(lead, _emit_line(
                 degrees=head_deg,
                 durations=head_dur,
                 octaves=head_oct,
-                key=key, voice=lead, start=rep_start, end=rep_end,
+                key=key, start=rep_start, end=rep_end,
                 pos_shift=FRAGMENT_SEQUENCE_SHIFT * rep,
-                harmonic_grid=harmonic_grid,
             ))
             if cs_voice is not None:
-                notes.extend(_emit_line(
+                _add(cs_voice, _emit_line(
                     degrees=cs_head_deg,
                     durations=cs_head_dur,
                     octaves=spec.octaves[cs_voice][:FRAGMENT_NOTES],
-                    key=key, voice=cs_voice,
+                    key=key,
                     start=rep_start + FRAGMENT_FOLLOWER_DELAY, end=rep_end,
                     pos_shift=FRAGMENT_SEQUENCE_SHIFT * rep,
-                    harmonic_grid=harmonic_grid,
                 ))
             rep += 1
             rep_start = start + head_span * rep
@@ -224,6 +204,35 @@ def render_entry(
             f"the entry planner only emits statement/inversion/stretto/"
             f"fragmentation"
         )
+
+    # Chromatic spelling across ALL voices together (item 4): with a
+    # grid the voices agree on one mode per slot; without one (the
+    # pre-grid realisation gate) natural pitches stand.
+    notes: list[Note] = []
+    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = (
+        sorted(raw_by_voice.items())
+    )
+    for _voice, items in ordered:
+        items.sort(key=lambda t: t[0])
+    if harmonic_grid is not None:
+        spelled_lines: list[list[int]] = spell_lines(
+            lines=[
+                ([m for _o, _d, _g, m in items],
+                 [o for o, _d, _g, _m in items])
+                for _voice, items in ordered
+            ],
+            grid=harmonic_grid,
+        )
+    else:
+        spelled_lines = [
+            [m for _o, _d, _g, m in items] for _voice, items in ordered
+        ]
+    for (voice, items), pitches in zip(ordered, spelled_lines):
+        for (onset, dur, deg, _nat), pitch in zip(items, pitches):
+            notes.append(Note(
+                pitch=pitch, onset=onset, duration=dur,
+                voice=voice, degree=deg,
+            ))
 
     # R016 invariant.
     for n in notes:

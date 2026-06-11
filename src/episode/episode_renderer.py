@@ -35,7 +35,7 @@ from planner.harmonic_planner import (
     chord_degrees_in_frame,
     natural_scale_pcs,
     slot_at,
-    spell_line,
+    spell_lines,
 )
 from tracer import get_tracer
 from subject_generator.harmony import (
@@ -598,13 +598,19 @@ def _degrees_to_notes(
                 raw.setdefault(voice, []).append((onset, actual_dur, deg, midi))
 
     notes: list[Note] = []
-    for voice, items in sorted(raw.items()):
+    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = (
+        sorted(raw.items())
+    )
+    for _voice, items in ordered:
         items.sort(key=lambda t: t[0])
-        spelled: list[int] = spell_line(
-            midis=[m for _o, _d, _g, m in items],
-            onsets=[o for o, _d, _g, _m in items],
-            grid=harmonic_grid,
-        )
+    spelled_lines: list[list[int]] = spell_lines(
+        lines=[
+            ([m for _o, _d, _g, m in items], [o for o, _d, _g, _m in items])
+            for _voice, items in ordered
+        ],
+        grid=harmonic_grid,
+    )
+    for (voice, items), spelled in zip(ordered, spelled_lines):
         for (onset, dur, deg, _nat), pitch in zip(items, spelled):
             notes.append(Note(
                 pitch=pitch, onset=onset, duration=dur,

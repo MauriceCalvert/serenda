@@ -26,7 +26,7 @@ from common.constants import (
     CADENCE_TYPES,
 )
 from common.domain import CadenceSpec, HarmonicGrid, Note
-from planner.harmonic_planner import spell_line
+from planner.harmonic_planner import spell_lines
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -204,23 +204,47 @@ def render_cadence(
     end_offset: Fraction = bl * spec.bar
     root_pc, mode = parse_key(key=spec.local_key)
 
+    # Both voices spelled TOGETHER when a grid is given (v1_3_plan
+    # item 4): one mode per slot, no false relations inside the stamp.
+    sop_raw: list[tuple[Fraction, int, int, Fraction]] = _voice_raw(
+        positions=sop_positions, start_offset=start_offset,
+        root_pc=root_pc, mode=mode,
+    )
+    bass_raw: list[tuple[Fraction, int, int, Fraction]] = _voice_raw(
+        positions=bass_positions, start_offset=start_offset,
+        root_pc=root_pc, mode=mode,
+    )
+    if harmonic_grid is not None:
+        spelled: list[list[int]] = spell_lines(
+            lines=[
+                ([m for _o, m, _g, _d in sop_raw],
+                 [o for o, _m, _g, _d in sop_raw]),
+                ([m for _o, m, _g, _d in bass_raw],
+                 [o for o, _m, _g, _d in bass_raw]),
+            ],
+            grid=harmonic_grid,
+        )
+        sop_pitches, bass_pitches = spelled
+    else:
+        sop_pitches = _cadential_raise(
+            positions=sop_positions, midis=[m for _o, m, _g, _d in sop_raw],
+            mode=mode,
+        )
+        bass_pitches = _cadential_raise(
+            positions=bass_positions, midis=[m for _o, m, _g, _d in bass_raw],
+            mode=mode,
+        )
+
     notes: list[Note] = []
-    notes.extend(_emit_voice(
-        positions=sop_positions,
-        voice=soprano_voice,
-        start_offset=start_offset,
-        root_pc=root_pc,
-        mode=mode,
-        harmonic_grid=harmonic_grid,
-    ))
-    notes.extend(_emit_voice(
-        positions=bass_positions,
-        voice=bass_voice,
-        start_offset=start_offset,
-        root_pc=root_pc,
-        mode=mode,
-        harmonic_grid=harmonic_grid,
-    ))
+    for raw, pitches, voice in (
+        (sop_raw, sop_pitches, soprano_voice),
+        (bass_raw, bass_pitches, bass_voice),
+    ):
+        for (onset, _nat, degree, dur), pitch in zip(raw, pitches):
+            notes.append(Note(
+                pitch=pitch, onset=onset, duration=dur,
+                voice=voice, degree=degree,
+            ))
 
     # R016: the time-window contract, asserted before returning.
     for n in notes:
@@ -311,38 +335,37 @@ def _insert_suspension(
     return prepared
 
 
-def _emit_voice(
+def _voice_raw(
     positions: list[tuple[int, int, Fraction]],
-    voice: int,
     start_offset: Fraction,
     root_pc: int,
     mode: str,
-    harmonic_grid: HarmonicGrid | None = None,
-) -> list[Note]:
-    """Emit Notes for one voice line with the cadential leading tone.
-
-    With a harmonic_grid (the driver path), chromatic spelling comes
-    from the grid's D slots via spell_line (amended L007/L010, OD-1/
-    B2). Without one (isolated stamps in tests and tools), the local
-    cadential rule stands: degree 7 moving to degree 1 in minor is
-    raised one semitone — the pre-grid reading of the same law.
-    """
+) -> list[tuple[Fraction, int, int, Fraction]]:
+    """(onset, natural_midi, degree, duration) per template note."""
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    onsets: list[Fraction] = []
-    midis: list[int] = []
+    out: list[tuple[Fraction, int, int, Fraction]] = []
     onset: Fraction = start_offset
-    for pos, _degree, dur in positions:
-        onsets.append(onset)
-        midis.append(diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale))
+    for pos, degree, dur in positions:
+        out.append((
+            onset,
+            diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale),
+            degree,
+            dur,
+        ))
         onset += dur
-    if harmonic_grid is not None:
-        midis = spell_line(midis=midis, onsets=onsets, grid=harmonic_grid)
-    else:
-        for i, (pos, degree, dur) in enumerate(positions):
-            if mode == "minor" and degree == 7 and i + 1 < len(positions):
-                if positions[i + 1][1] == 1:
-                    midis[i] += 1  # leading tone at the cadence
-    return [
-        Note(pitch=m, onset=o, duration=d, voice=voice, degree=g)
-        for (pos, g, d), o, m in zip(positions, onsets, midis)
-    ]
+    return out
+
+
+def _cadential_raise(
+    positions: list[tuple[int, int, Fraction]],
+    midis: list[int],
+    mode: str,
+) -> list[int]:
+    """The pre-grid cadential rule for isolated stamps (tests, tools):
+    degree 7 moving to degree 1 in minor is raised one semitone."""
+    out: list[int] = list(midis)
+    for i, (_pos, degree, _dur) in enumerate(positions):
+        if mode == "minor" and degree == 7 and i + 1 < len(positions):
+            if positions[i + 1][1] == 1:
+                out[i] += 1  # leading tone at the cadence
+    return out

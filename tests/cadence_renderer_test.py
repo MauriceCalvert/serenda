@@ -1,4 +1,4 @@
-"""Tests for the cadence renderer (v1 order-of-work item 3)."""
+﻿"""Tests for the cadence renderer (v1 order-of-work item 3)."""
 
 from fractions import Fraction
 from pathlib import Path
@@ -11,7 +11,8 @@ from cadence.cadence_renderer import (
     CadenceTemplate,
     load_cadence_template,
     render_cadence,
-    _emit_voice,
+    _cadential_raise,
+    _voice_raw,
 )
 from checker.piece_checker import PieceSection
 from checker.piece_checker import check_piece as _check_piece
@@ -148,7 +149,7 @@ def check_render_dc_bass_steps_to_submediant() -> None:
     bass: list[Note] = [n for n in notes if n.voice == 1]
     assert bass[-1].degree == 6
     assert bass[-2].pitch == 55          # G3 dominant
-    assert bass[-1].pitch == 57          # A3 — step up, same octave
+    assert bass[-1].pitch == 57          # A3 â€” step up, same octave
 
 
 # ---------------------------------------------------------------------------
@@ -209,26 +210,36 @@ def check_render_pac_minor_natural_degrees() -> None:
 
 
 def check_emit_voice_raises_leading_tone_before_tonic() -> None:
-    """7 -> 1 in minor is raised one semitone (cadential context,
-    L007/L010); 7 moving anywhere else stays natural."""
-    rising: list[Note] = _emit_voice(
-        positions=[(4 * 7 + 6, 7, Fraction(1, 2)), (5 * 7 + 0, 1, Fraction(1, 2))],
-        voice=0,
-        start_offset=Fraction(0),
-        root_pc=9,  # A minor
+    """7 -> 1 in minor is raised one semitone (the pre-grid cadential
+    rule for isolated stamps); 7 moving anywhere else stays natural."""
+    rising_positions: list[tuple[int, int, Fraction]] = [
+        (4 * 7 + 6, 7, Fraction(1, 2)), (5 * 7 + 0, 1, Fraction(1, 2)),
+    ]
+    rising_raw = _voice_raw(
+        positions=rising_positions, start_offset=Fraction(0),
+        root_pc=9, mode="minor",  # A minor
+    )
+    rising = _cadential_raise(
+        positions=rising_positions,
+        midis=[m for _o, m, _g, _d in rising_raw],
         mode="minor",
     )
     # Octave convention: pos 34 (7@4) in Am sounds G5 = 79 natural.
-    assert rising[0].pitch == 79 + 1, "G natural must be raised to G# before the tonic"
-    assert rising[1].pitch == 81  # A5
-    falling: list[Note] = _emit_voice(
-        positions=[(4 * 7 + 6, 7, Fraction(1, 2)), (4 * 7 + 4, 5, Fraction(1, 2))],
-        voice=0,
-        start_offset=Fraction(0),
-        root_pc=9,
+    assert rising[0] == 79 + 1, "G natural must be raised to G# before the tonic"
+    assert rising[1] == 81  # A5
+    falling_positions: list[tuple[int, int, Fraction]] = [
+        (4 * 7 + 6, 7, Fraction(1, 2)), (4 * 7 + 4, 5, Fraction(1, 2)),
+    ]
+    falling_raw = _voice_raw(
+        positions=falling_positions, start_offset=Fraction(0),
+        root_pc=9, mode="minor",
+    )
+    falling = _cadential_raise(
+        positions=falling_positions,
+        midis=[m for _o, m, _g, _d in falling_raw],
         mode="minor",
     )
-    assert falling[0].pitch == 79, "G stays natural when not resolving to 1"
+    assert falling[0] == 79, "G stays natural when not resolving to 1"
 
 
 # ---------------------------------------------------------------------------
@@ -252,3 +263,4 @@ def check_render_rejects_octave_count_mismatch() -> None:
             metre=METRE,
             templates_path=TEMPLATES,
         )
+

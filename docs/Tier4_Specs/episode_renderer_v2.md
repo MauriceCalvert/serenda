@@ -1,4 +1,4 @@
-# Spec: episode_renderer.py (rewrite)
+﻿# Spec: episode_renderer.py (rewrite)
 
 **Responsibility:** Render an EpisodeSpec to Notes by iterating over
 sequential repetitions of the paired skeleton, applying rhythm
@@ -70,7 +70,7 @@ def render_episode(
     Returns notes for both voices with absolute onsets, MIDI pitches,
     and voice indices. Notes are sorted by onset then voice.
 
-    Asserts: R016 time-window contract — no note extends beyond
+    Asserts: R016 time-window contract â€” no note extends beyond
     the episode's end boundary.
     """
 ```
@@ -106,7 +106,7 @@ for r in range(spec.repetition_count):
     transform_name = spec.transform_schedule[r]
     transform_spec = _get_transform(transform_name)
     # Leader gets the scheduled transform; follower keeps "original"
-    # (complementary density — D004).
+    # (complementary density â€” D004).
     upper_grid = apply_transform(
         base_durations=upper_dur,
         transform=leader_transform,
@@ -224,7 +224,7 @@ for r in range(spec.repetition_count):
 #     free Viterbi material (no knots).
 _render_free_tail(...)
 
-# 14. Convert all degrees + pitch levels to MIDI → Note objects.
+# 14. Convert all degrees + pitch levels to MIDI â†’ Note objects.
 # 15. Apply R016 truncation.
 # 16. Return sorted notes.
 ```
@@ -294,7 +294,7 @@ def _octave_shift_if_needed(
     pl_low: int,
     pl_high: int,
 ) -> tuple[tuple[int, ...], list[EpisodeKnot]]:
-    """Shift all pitch levels by ±7 (one octave) if any exceed the range.
+    """Shift all pitch levels by Â±7 (one octave) if any exceed the range.
 
     Tries shift=0 first (no change). If any pl is outside [pl_low, pl_high],
     tries shift=-7, then shift=+7. Uses the first shift where all pls are
@@ -321,14 +321,13 @@ def _grid_chord_context(
     chord pitch classes into frame_key degrees
     (chord_degrees_in_frame), so the solver compares degrees in its
     own frame. Replaces the v1 _harmonic_context_for_repetition
-    (per-repetition transposed numerals via CHORD_TONES) — harmony is
+    (per-repetition transposed numerals via CHORD_TONES) â€” harmony is
     planned, not derived in the renderer.
     """
 ```
 
 Pitch realisation in `_degrees_to_notes` then applies the grid's
-chromatic spelling per voice line (`spell_line`, OD-1/B2 leading
-tones) before Note construction; `render_episode` takes the
+chromatic spelling across BOTH voices together (`spell_lines`, v1.3 item 4) before Note construction; `render_episode` takes the
 `harmonic_grid` parameter from the driver.
 
 ### 4.6 _render_free_tail
@@ -417,7 +416,7 @@ half runs the rendering loop independently. The second half's first
 repetition uses the first half's last result as prior context.
 
 Voice exchange is triggered when `spec.bars >= 4`. It is not a separate
-EpisodeSpec field — the renderer decides internally based on the bar count.
+EpisodeSpec field â€” the renderer decides internally based on the bar count.
 
 ---
 
@@ -538,7 +537,7 @@ assert len(notes) > 0  # at minimum, a path was found
 degs = (6, 7, 1)
 pls = (5, 6, 0)
 new_degs, new_pls = _transpose_voice(degs, pls, diatonic_steps=2)
-# 6+2=8 → wraps to 1. 7+2=9 → wraps to 2. 1+2=3.
+# 6+2=8 â†’ wraps to 1. 7+2=9 â†’ wraps to 2. 1+2=3.
 assert new_degs == (1, 2, 3)
 assert new_pls == (7, 8, 2)
 ```
@@ -549,7 +548,7 @@ assert new_pls == (7, 8, 2)
 degs = (2, 3, 4)
 pls = (1, 2, 3)
 new_degs, new_pls = _transpose_voice(degs, pls, diatonic_steps=-2)
-# 2-2=0 → wraps to 7. 3-2=1. 4-2=2.
+# 2-2=0 â†’ wraps to 7. 3-2=1. 4-2=2.
 assert new_degs == (7, 1, 2)
 assert new_pls == (-1, 0, 1)
 ```
@@ -572,11 +571,11 @@ grid = TransformedGrid(
 degs = (1, 5, 4, 3)  # but only 3 knots (position 2 is free)
 pls = (0, -3, -4, -5)
 # The function maps knot positions to the skeleton sequence.
-# 3 True positions → 3 knots. The 4th degree is unused because
+# 3 True positions â†’ 3 knots. The 4th degree is unused because
 # position 2 (False) consumed it.
 # Actually: the skeleton has 3 notes (since 1 was split into 2 grid
 # positions). The degrees correspond to the original skeleton notes:
-# note 0 → pos 0, note 1 → pos 1 (split, first half), note 2 → pos 3.
+# note 0 â†’ pos 0, note 1 â†’ pos 1 (split, first half), note 2 â†’ pos 3.
 # Knots: onset=0 pl=0, onset=1/4 pl=-3, onset=1/2 pl=-4.
 knots = _build_knots(degs[:3], pls[:3], grid)
 assert len(knots) >= 2  # at least first and last
@@ -613,7 +612,7 @@ assert new_pls == pls  # no shift needed
 
 ```python
 # Episode of 3 bars. Skeleton total_duration = 3/4.
-# 3 repetitions × 3/4 = 9/4. Episode duration = 3 bars × 1 = 3.
+# 3 repetitions Ã— 3/4 = 9/4. Episode duration = 3 bars Ã— 1 = 3.
 # Shortfall = 3 - 9/4 = 3/4.
 # Free tail should cover 3/4 of a whole note.
 # Verify _render_free_tail returns a result covering that span.
@@ -624,7 +623,7 @@ assert new_pls == pls  # no shift needed
 
 ```python
 # Episode of 3 bars. Skeleton total_duration = 1.
-# 3 repetitions × 1 = 3. Episode duration = 3.
+# 3 repetitions Ã— 1 = 3. Episode duration = 3.
 # No shortfall. _render_free_tail returns None.
 ```
 
@@ -695,3 +694,4 @@ data/episode/
 tests/
     test_episode_renderer.py
 ```
+

@@ -50,6 +50,7 @@ from common.domain import (
     CadenceSpec,
     EntrySpec,
     EpisodeSpec,
+    GeneratedSubjectPair,
     HarmonicGrid,
     HarmonicSlot,
 )
@@ -206,6 +207,80 @@ def spell_line(
     return out
 
 
+def spell_lines(
+    lines: list[tuple[list[int], list[Fraction]]],
+    grid: HarmonicGrid,
+) -> list[list[int]]:
+    """Coordinated chromatic spelling for ALL voices of a section
+    (v1_3_plan item 4, OD-3 ruled "suppress").
+
+    Each line is spelled provisionally by spell_line, then raises are
+    SUPPRESSED wherever another voice emits the natural form of the
+    same pc inside the same slot window — one mode per slot, the
+    natural line stands (no simultaneous or near false relations).
+    Suppressing a raised 7th cascades: a melodic 6th raised only to
+    meet it reverts too (no augmented second left behind)."""
+    provisional: list[list[int]] = [
+        spell_line(midis=midis, onsets=onsets, grid=grid)
+        for midis, onsets in lines
+    ]
+    slot_keys: list[list[Fraction]] = [
+        [slot_at(grid=grid, onset=o).start for o in onsets]
+        for _midis, onsets in lines
+    ]
+
+    # Natural pcs each voice emits per slot (post-provisional: a note
+    # the voice did NOT raise).
+    naturals_by_slot: dict[Fraction, set[int]] = {}
+    for li, (midis, _onsets) in enumerate(lines):
+        for i, nat in enumerate(midis):
+            if provisional[li][i] == nat:
+                naturals_by_slot.setdefault(slot_keys[li][i], set()).add(
+                    nat % 12
+                )
+
+    out: list[list[int]] = [list(p) for p in provisional]
+    for li, (midis, _onsets) in enumerate(lines):
+        for i, nat in enumerate(midis):
+            if out[li][i] == nat:
+                continue  # not raised
+            conflict: bool = False
+            for lj, (mj, _oj) in enumerate(lines):
+                if lj == li:
+                    continue
+                for j, nj in enumerate(mj):
+                    if (
+                        slot_keys[lj][j] == slot_keys[li][i]
+                        and provisional[lj][j] == nj
+                        and nj % 12 == nat % 12
+                    ):
+                        conflict = True
+                        break
+                if conflict:
+                    break
+            if conflict:
+                out[li][i] = nat
+        # Cascade: suppression must not leave augmented seconds
+        # behind — wherever an adjacent pair now spans 3 semitones and
+        # exactly one side is raised, that raise reverts too (the
+        # ascent falls back to the natural form as a whole). Reverts
+        # only, so the loop terminates.
+        changed: bool = True
+        while changed:
+            changed = False
+            for i in range(len(out[li]) - 1):
+                gap: int = abs(out[li][i + 1] - out[li][i])
+                if gap != 3:
+                    continue
+                if out[li][i] != midis[i] and out[li][i + 1] == midis[i + 1]:
+                    out[li][i] = midis[i]
+                    changed = True
+                elif out[li][i + 1] != midis[i + 1] and out[li][i] == midis[i]:
+                    out[li][i + 1] = midis[i + 1]
+                    changed = True
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Function table (data/harmony/functions.yaml)
 # ---------------------------------------------------------------------------
@@ -308,16 +383,73 @@ def _cadence_bar_protos(
     )]
 
 
+# Tie-break preference for best-fit roots: tonic first, then the
+# functional anchors (D, PD), then the substitutes.
+_ROOT_PREFERENCE: tuple[int, ...] = (1, 5, 4, 6, 2, 3, 7)
+
+
+def _entry_lead_degrees(
+    pair: GeneratedSubjectPair,
+    treatment: str,
+) -> tuple[list[int], list[Fraction]]:
+    """The degrees the entry's lead voice actually sounds (v1_3_plan
+    item 5): inversion mirrors the subject the same way the renderer
+    does; everything else states it."""
+    degrees: list[int] = list(pair.subject_degrees)
+    if treatment == "inversion":
+        anchor: int = degrees[0]
+        degrees = [((2 * anchor - d - 1) % 7) + 1 for d in degrees]
+    return degrees, list(pair.subject_durations)
+
+
+def _best_fit_root(degrees: list[int]) -> int | None:
+    """Diatonic root whose triad covers most of *degrees*; ties break
+    by _ROOT_PREFERENCE. None for an empty sample."""
+    if not degrees:
+        return None
+    best: int | None = None
+    best_count: int = -1
+    for root in _ROOT_PREFERENCE:
+        members: set[int] = {
+            ((root - 1 + i) % 7) + 1 for i in (0, 2, 4)
+        }
+        count: int = sum(1 for d in degrees if d in members)
+        if count > best_count:
+            best = root
+            best_count = count
+    assert best is not None
+    return best
+
+
 def _entry_bar_proto(
     bar: int,
     entry: EntrySpec,
     key: str,
     bl: Fraction,
+    pair: GeneratedSubjectPair,
 ) -> _Proto:
-    """Tonic opening half, dominant-rooted closing half of the entry."""
+    """Best-fit chord of the lead line's strong-beat degrees in this
+    bar (v1_3_plan item 5 — replaces the tonic-half/dominant-half
+    guess that declared dominants over content outlining nothing of
+    the kind, #0014). Falls back to the old convention (tonic
+    opening, dominant close) when the line has ended before the bar."""
     start, end = _bar_window(bar=bar, bl=bl)
-    i: int = bar - entry.bar
-    root: int = 1 if i < entry.entry_bars - entry.entry_bars // 2 else 5
+    line_degrees, line_durations = _entry_lead_degrees(
+        pair=pair, treatment=entry.treatment,
+    )
+    window_start: Fraction = (bar - entry.bar) * bl
+    sounding: list[int] = []
+    for strong in (window_start, window_start + bl / 2):
+        t: Fraction = Fraction(0)
+        for d, dur in zip(line_degrees, line_durations):
+            if t <= strong < t + dur:
+                sounding.append(d)
+                break
+            t += dur
+    root: int | None = _best_fit_root(degrees=sounding)
+    if root is None:
+        i: int = bar - entry.bar
+        root = 1 if i < entry.entry_bars - entry.entry_bars // 2 else 5
     return _Proto(
         start=start, end=end, local_key=key, root_degree=root,
         force_dominant=False, secondary_target=None,
@@ -552,6 +684,7 @@ def plan_harmonic_grid(
     episodes: list[EpisodeSpec],
     total_bars: int,
     metre: tuple[int, int],
+    pair: GeneratedSubjectPair,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -583,7 +716,9 @@ def plan_harmonic_grid(
             protos.extend(_cadence_bar_protos(bar=bar, cadence=spec, bl=bl))
         elif kind == "entry":
             assert isinstance(spec, EntrySpec)
-            protos.append(_entry_bar_proto(bar=bar, entry=spec, key=key, bl=bl))
+            protos.append(_entry_bar_proto(
+                bar=bar, entry=spec, key=key, bl=bl, pair=pair,
+            ))
         else:
             assert isinstance(spec, EpisodeSpec)
             protos.append(_episode_bar_proto(

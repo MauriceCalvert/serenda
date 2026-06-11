@@ -30,7 +30,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from planner.harmonic_planner import spell_line
+from planner.harmonic_planner import spell_lines
 from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
 from exordium.exordium_recipe import load_recipe, resolve_recipe
@@ -244,17 +244,18 @@ def render_exordium(
 
     Octave choice reuses the exordium machinery's deterministic
     pickers (collision/crossing-aware); degrees are preserved from the
-    resolved recipe events so the .note carries them. Pitch
-    realisation includes the grid's chromatic spelling per event line
-    (spell_line, OD-1/B2) — in minor keys the exposition's
-    dominant-function bars carry their leading tones.
+    resolved recipe events so the .note carries them. Chromatic
+    spelling runs over ALL voices together at the end (spell_lines,
+    v1_3_plan item 4): the exposition's voices agree on one mode per
+    slot — the bar-4 false relation of the v1.2 Am pieces (#0014)
+    cannot recur.
     """
     recipe = load_recipe(name=brief.exordium)
     resolved: list[ExordiumEvent] = resolve_recipe(
         recipe=recipe, pair=pair, brief=brief,
     )
     key: str = pair.home_key
-    notes: list[Note] = []
+    raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
     voice_octaves: dict[int, int] = {}
     voice_events: dict[int, list[_Event]] = {}
 
@@ -318,14 +319,6 @@ def render_exordium(
                 else rev.durations[0] / 2
             )
 
-        event_onsets: list[Fraction] = []
-        acc: Fraction = rev.onset + breath
-        for i, dur in enumerate(rev.durations):
-            event_onsets.append(acc)
-            acc += dur - breath if i == 0 else dur
-        pitches = spell_line(
-            midis=pitches, onsets=event_onsets, grid=harmonic_grid,
-        )
         onset: Fraction = rev.onset
         for i, (degree, dur, pitch) in enumerate(
             zip(rev.degrees, rev.durations, pitches)
@@ -335,15 +328,36 @@ def render_exordium(
             if note_onset >= exposition_end:
                 break  # R016: drop
             actual: Fraction = min(note_dur, exposition_end - note_onset)
-            notes.append(Note(
-                pitch=pitch, onset=note_onset, duration=actual,
-                voice=rev.voice, degree=degree,
-            ))
+            raw_by_voice.setdefault(rev.voice, []).append(
+                (note_onset, actual, degree, pitch)
+            )
+            # Octave bookkeeping uses natural pitches; the +/-1 of a
+            # later raise cannot change a collision-avoidance octave.
             voice_events.setdefault(rev.voice, []).append(_Event(
                 onset=note_onset, duration=actual, pitch=pitch,
                 channel=rev.voice, velocity=VOICE_VELOCITIES[rev.voice],
             ))
             onset += dur
+
+    notes: list[Note] = []
+    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = (
+        sorted(raw_by_voice.items())
+    )
+    for _voice, items in ordered:
+        items.sort(key=lambda t: t[0])
+    spelled_lines: list[list[int]] = spell_lines(
+        lines=[
+            ([m for _o, _d, _g, m in items], [o for o, _d, _g, _m in items])
+            for _voice, items in ordered
+        ],
+        grid=harmonic_grid,
+    )
+    for (voice, items), pitches_v in zip(ordered, spelled_lines):
+        for (note_onset, actual, degree, _nat), pitch in zip(items, pitches_v):
+            notes.append(Note(
+                pitch=pitch, onset=note_onset, duration=actual,
+                voice=voice, degree=degree,
+            ))
 
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

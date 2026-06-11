@@ -137,6 +137,7 @@ def plan(
         episodes=episodes,
         total_bars=bars,
         metre=brief.metre,
+        pair=pair,
     )
 
     formal_plan: FormalPlan = FormalPlan(

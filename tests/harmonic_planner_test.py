@@ -1,4 +1,4 @@
-"""HarmonicGrid planner checks (v1_2_plan Phase H item 1).
+﻿"""HarmonicGrid planner checks (v1_2_plan Phase H item 1).
 
 Scenarios are hand-built plans satisfying the ownership invariant the
 formal planner guarantees (every bar owned by exactly one section)."""
@@ -9,9 +9,11 @@ from common.domain import (
     CadenceSpec,
     EntrySpec,
     EpisodeSpec,
+    GeneratedSubjectPair,
     HarmonicGrid,
     HarmonicSlot,
     PairedSkeleton,
+    SubjectZones,
 )
 from planner.harmonic_planner import (
     chord_degrees_in_frame,
@@ -21,11 +23,39 @@ from planner.harmonic_planner import (
     raised_from_chord,
     slot_at,
     spell_line,
+    spell_lines,
     triad_pcs,
 )
 
 METRE: tuple[int, int] = (4, 4)
 BL: Fraction = Fraction(1)
+
+
+def _pair(home_key: str = "C") -> GeneratedSubjectPair:
+    """Two-bar subject in crotchets: bar 1 outlines I (1-3-5-1),
+    bar 2 outlines V (2-7-2-5) â€” strong-beat degrees 1/5 then 2/2."""
+    subject_degrees: list[int] = [1, 3, 5, 1, 2, 7, 2, 5]
+    q: Fraction = Fraction(1, 4)
+    return GeneratedSubjectPair(
+        subject_degrees=subject_degrees,
+        subject_durations=[q] * 8,
+        answer_degrees=list(subject_degrees),
+        answer_durations=[q] * 8,
+        answer_type="octave",
+        cs1_degrees=[3, 5, 3, 6, 7, 5, 7, 3],
+        cs1_durations=[q] * 8,
+        cs2_degrees=None,
+        cs2_durations=None,
+        subject_pitch_levels=[0, 2, 4, 7, 1, -1, 1, 4],
+        cs1_pitch_levels=[0, 2, 0, 3, 4, 2, 4, 0],
+        cs2_pitch_levels=None,
+        zones=SubjectZones(
+            kopfmotiv_end=4, fortspinnung_end=6, kadenz_end=8,
+            codetta_end=None,
+        ),
+        home_key=home_key,
+        metre=METRE,
+    )
 
 
 def _skeleton() -> PairedSkeleton:
@@ -79,6 +109,7 @@ def _major_plan_grid() -> HarmonicGrid:
         episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
         total_bars=12,
         metre=METRE,
+        pair=_pair(),
     )
 
 
@@ -133,6 +164,7 @@ def check_minor_hc_resolution_carries_the_leading_tone() -> None:
         episodes=[_episode(start_bar=3, bars=9, key="Am", reps=4)],
         total_bars=12,
         metre=METRE,
+        pair=_pair(),
     )
     hc: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
     assert hc.numeral == "V" and hc.function == "D"
@@ -154,6 +186,7 @@ def check_deceptive_resolution_lands_on_the_submediant() -> None:
         ],
         total_bars=16,
         metre=METRE,
+        pair=_pair(),
     )
     dc_resolution: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
     assert dc_resolution.numeral == "vi" and dc_resolution.function == "T"
@@ -255,3 +288,69 @@ def check_pc_helpers() -> None:
     assert raised_from_chord(
         chord_pcs=frozenset({4, 8, 11}), local_key="Am",
     ) == frozenset({7})
+
+
+
+# ---------------------------------------------------------------------------
+# v1.3 item 4: coordinated spelling (OD-3: suppress) + item 5 entry slots
+# ---------------------------------------------------------------------------
+
+
+def check_spell_lines_suppresses_raise_against_a_sounding_natural() -> None:
+    """The bar-4 howler shape (#0014): one voice ascends F-G-A (would
+    raise to F#-G#) while the other holds F natural in the same slot.
+    OD-3: the raise yields; both voices stay natural."""
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([65, 67, 69], [Fraction(0), Fraction(1, 4), Fraction(1, 2)]),
+            ([53], [Fraction(0)]),     # F3 held: the natural form
+        ],
+        grid=grid,
+    )
+    assert spelled[0] == [65, 67, 69], f"raise not suppressed: {spelled[0]}"
+    assert spelled[1] == [53]
+
+
+def check_spell_lines_keeps_raises_when_voices_agree() -> None:
+    """No natural form anywhere in the slot: the ascent keeps its
+    melodic-minor spelling."""
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([65, 67, 69], [Fraction(0), Fraction(1, 4), Fraction(1, 2)]),
+            ([64, 71], [Fraction(0), Fraction(1, 2)]),  # E, B: chord tones
+        ],
+        grid=grid,
+    )
+    assert spelled[0] == [66, 68, 69]
+    assert spelled[1] == [64, 71]
+
+
+def check_entry_slots_follow_the_sounding_line() -> None:
+    """Item 5: an INVERSION entry's bars take the chord its mirrored
+    line actually outlines, not the I|V guess. Test pair inverted
+    around 1: degrees [1,6,4,1,7,2,7,4] -> bar 1 strong degrees 1/4
+    (best fit IV beats I... preference picks the 2-member cover),
+    bar 2 strong degrees 7/7."""
+    entry: EntrySpec = EntrySpec(
+        bar=1, local_key="C", lead_voice=0, treatment="inversion",
+        register={0: (60, 84), 1: (40, 64)}, delay=None, entry_bars=2,
+        octaves={0: [], 1: []},
+    )
+    grid: HarmonicGrid = plan_harmonic_grid(
+        key_journey=[(1, "C")],
+        cadences=[_cadence(bar=12, ctype="PAC", key="C", bars=2)],
+        entries=[entry],
+        episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
+        total_bars=12,
+        metre=METRE,
+        pair=_pair(),
+    )
+    bar1: HarmonicSlot = slot_at(grid=grid, onset=Fraction(0))
+    bar2: HarmonicSlot = slot_at(grid=grid, onset=BL)
+    # Inverted line: bar 1 strong beats sound 1 and 4 -> IV covers
+    # both (4,6,1); bar 2 strong beats sound 7 and 7 -> the preference
+    # order picks 5 (triad 5-7-2 covers 7).
+    assert bar1.numeral == "IV" and bar1.function == "PD"
+    assert bar2.root_pc == 7  # G root, dominant-family
