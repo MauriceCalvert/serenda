@@ -2,16 +2,12 @@
 
 Invoked by lab_core.audition_batch as a subprocess:
     python tools/lab/subject_runner.py <args.json>
-with cwd at the shadow root. For each requested seed it runs the raw
-generator once (no driver retry stride), scores the pair, runs the
-driver's piece-clean pair gate, and renders the canonical statement
-alignment (subject above CS, the same anchoring the driver's gate
-uses) as audition notes.
-
-A gate-clean candidate is exactly the pair a full compose with the
-same brief/seed/overrides would use (the driver's attempt loop accepts
-attempt 0); gate-rejected candidates are auditionable but a compose
-would substitute a different pair.
+with cwd at the shadow root. Since v1.3 N6 the D013/R015 pair gate
+lives INSIDE generate() (ruling B), so every candidate returned here
+is piece-clean by construction and is exactly the pair a full compose
+with the same brief/seed/overrides uses. Per seed: generate, score,
+and render the canonical statement alignment (subject above CS,
+octave-normalised so the subject starts in C4..B4) as audition notes.
 """
 
 from __future__ import annotations
@@ -38,13 +34,18 @@ from subject_generator.harmony import (  # noqa: E402
 )
 from subject_generator.metre import bar_length  # noqa: E402
 
-# Statement-alignment anchor octaves; MUST match driver._pair_statement_faults.
+# Statement-alignment anchor octaves (the gate's checking convention);
+# playback then transposes whole octaves so the subject starts C4..B4.
 _SUBJECT_ANCHOR_OCTAVE: int = 5
 _CS_ANCHOR_OCTAVE: int = 4
+_LISTEN_LOW: int = 60   # C4 — subject first note lands in [C4, C5)
+_LISTEN_SPAN: int = 12
 
 
 def _statement_notes(pair: GeneratedSubjectPair) -> list[dict]:
-    """The pair's canonical statement alignment as playable notes."""
+    """The pair's canonical statement alignment as playable notes,
+    octave-normalised for listening (both voices shift equally, so
+    every interval the gate judged is preserved)."""
     root_pc, mode = parse_key(key=pair.home_key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     notes: list[dict] = []
@@ -67,26 +68,12 @@ def _statement_notes(pair: GeneratedSubjectPair) -> list[dict]:
                 "degree": degree,
             })
             onset += dur
+    first_subject: int = next(n["midi"] for n in notes if n["voice"] == 0)
+    shift: int = -12 * ((first_subject - _LISTEN_LOW) // _LISTEN_SPAN)
+    for n in notes:
+        n["midi"] += shift
     notes.sort(key=lambda n: (n["onset"], n["voice"]))
     return notes
-
-
-def _gate(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> dict:
-    """The driver's D013/R015 pair gate, verbatim semantics."""
-    reasons: list[str] = []
-    subject_span: int = (
-        max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
-    )
-    cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-    if max(subject_span, cs_span) > driver.MAX_LINE_SPAN_DIATONIC:
-        reasons.append(
-            f"line span {max(subject_span, cs_span)} > "
-            f"{driver.MAX_LINE_SPAN_DIATONIC} (texture cannot stay coupled)"
-        )
-    for key in driver._pair_gate_keys(brief=brief):
-        for fault in driver._pair_statement_faults(pair=pair, key=key):
-            reasons.append(f"{fault.kind} in {key} at {float(fault.onset):.2f}")
-    return {"clean": not reasons, "reasons": reasons}
 
 
 def _pair_payload(pair: GeneratedSubjectPair) -> dict:
@@ -116,9 +103,10 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
         affects_dir=driver.AFFECTS_DIR,
         brief=seed_brief,
     )
-    # The generator is defensively asserted throughout; a seed that
-    # trips an assert must surface as a failed candidate, not kill the
-    # whole strip — hence the one deliberate except in this tool.
+    # The generator is defensively asserted throughout (including its
+    # internal "no piece-clean pair in 30 attempts"); a seed that trips
+    # an assert must surface as a failed candidate, not kill the whole
+    # strip — hence the one deliberate except in this tool.
     try:
         pair: GeneratedSubjectPair = generate(brief=brief)
     except AssertionError as exc:
@@ -143,7 +131,9 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
             "cell_sequenceability": score.cell_sequenceability,
             "genre_type": score.genre_type,
         },
-        "gate": _gate(pair=pair, brief=brief),
+        # v1.3 N6: generate() applies the D013/R015 gate internally —
+        # every returned pair is piece-clean by construction.
+        "gate": {"clean": True, "reasons": []},
         "audition_notes": _statement_notes(pair=pair),
     }
 

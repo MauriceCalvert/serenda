@@ -10,11 +10,13 @@
   --good: #2e7d4f; --bad: #b03030; --v0: #1d9e75; --v1: #7f77dd;
 }
 * { box-sizing: border-box; }
+html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text);
-  font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column; overflow: hidden; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   background: var(--panel); border-bottom: 1px solid var(--border);
-  padding: 10px 16px; position: sticky; top: 0; z-index: 5; }
+  padding: 10px 16px; flex: none; }
 .toolbar .title { font-size: 17px; font-weight: 600; margin-right: 10px; }
 select, input[type=number], input[type=text], button {
   font: inherit; color: inherit; background: var(--panel);
@@ -25,15 +27,24 @@ button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent);
   font-weight: 600; padding: 5px 18px; }
 button.primary:disabled { opacity: 0.5; cursor: wait; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
 .chip { border: 1px solid var(--border); border-radius: 14px; padding: 3px 12px;
   cursor: pointer; background: var(--panel); font-size: 12px; user-select: none; }
 .chip.on { background: var(--accent-bg); border-color: var(--accent);
   color: var(--accent); font-weight: 600; }
-.main { display: grid; grid-template-columns: minmax(0, 1fr) 460px;
-  gap: 12px; padding: 12px 16px; align-items: start; }
+.main { flex: 1; min-height: 0; display: flex; padding: 10px 12px; }
+#rollpane { width: 44%; min-width: 300px; max-width: 80%;
+  display: flex; flex-direction: column; min-height: 0; flex: none; }
+#piecepanel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#rollwrap { flex: 1; min-height: 120px; }
+#splitter { width: 8px; cursor: col-resize; flex: none; position: relative; }
+#splitter::after { content: ""; position: absolute; left: 3px; top: 0;
+  bottom: 0; width: 2px; background: var(--border); }
+#splitter:hover::after { background: var(--accent); }
+#flowpane { flex: 1; min-width: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding-left: 4px; }
 .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: 10px; align-content: start; }
+  gap: 10px; align-content: start; flex: none; }
 .panel { background: var(--panel); border: 1px solid var(--border);
   border-radius: 10px; padding: 10px 12px; }
 .panel h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600;
@@ -53,9 +64,8 @@ button.primary:disabled { opacity: 0.5; cursor: wait; }
 .knob.changed .undo { visibility: visible; }
 .showall { font-size: 12px; color: var(--accent); cursor: pointer;
   margin-top: 6px; display: inline-block; }
-.right { display: flex; flex-direction: column; gap: 10px;
-  position: sticky; top: 58px; }
-canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
+canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
+  background: #faf9f6; }
 .transport { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .transport .bar { flex: 1; height: 5px; background: var(--bg);
   border-radius: 3px; cursor: pointer; position: relative; }
@@ -131,7 +141,6 @@ canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
 </div>
 
 <div class="err" id="err"></div>
-<div class="chips" id="chips"></div>
 
 <div class="panel" id="candspanel" style="display:none">
   <h3>subject candidates
@@ -145,12 +154,11 @@ canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
 </div>
 
 <div class="main">
-  <div class="groups" id="groups"></div>
-  <div class="right">
-    <div class="panel">
+  <div id="rollpane">
+    <div class="panel" id="piecepanel">
       <h3><span id="piecename">no piece yet</span>
         <span class="reset" id="opensys" title="open .mid in system player">system player ↗</span></h3>
-      <canvas id="roll" height="300"></canvas>
+      <div id="rollwrap"><canvas id="roll"></canvas></div>
       <div class="transport">
         <button id="play" disabled>►</button>
         <div class="bar" id="seek"><div class="fill" id="seekfill"></div></div>
@@ -161,6 +169,11 @@ canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
       <div class="metrics" id="metrics"></div>
       <div class="faults" id="faults"></div>
     </div>
+  </div>
+  <div id="splitter"></div>
+  <div id="flowpane">
+    <div class="chips" id="chips"></div>
+    <div class="groups" id="groups"></div>
     <div class="panel" id="subjectspanel" style="display:none">
       <h3>library <span class="reset" id="refreshsubs">refresh</span></h3>
       <div class="cands" id="library"></div>
@@ -479,11 +492,13 @@ function loadNotesDirect(notes, meta) {
 }
 function bpm() { return state.noteMeta.tempo_bpm || 96; }
 function secAt(offsetWhole) { return offsetWhole * 4 * 60 / bpm(); }
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
 function drawRoll(posSec) {
   const cv = $("roll"); const ctx = cv.getContext("2d");
-  cv.width = cv.clientWidth * devicePixelRatio; cv.height = 300 * devicePixelRatio;
+  const W = cv.clientWidth, H = cv.clientHeight || 300;
+  cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio;
   ctx.scale(devicePixelRatio, devicePixelRatio);
-  const W = cv.clientWidth, H = 300;
   ctx.clearRect(0, 0, W, H);
   if (!state.notes || !state.notes.length) return;
   let maxOff = 0, lo = 127, hi = 0;
@@ -492,17 +507,34 @@ function drawRoll(posSec) {
     lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi);
   }
   lo -= 2; hi += 2;
-  const x = o => o / maxOff * W, y = m => H - (m - lo) / (hi - lo) * H;
+  const GUT = 34, PW = W - GUT;
+  const sx = o => o / maxOff * PW;
+  const x = o => GUT + sx(o);
+  const y = m => H - (m - lo) / (hi - lo) * H;
+  const rowH = H / (hi - lo);
+  ctx.font = "10px Segoe UI, sans-serif";
+  ctx.textBaseline = "middle";
+  for (let m = lo; m <= hi; m++) {
+    const pc = m % 12, yy = y(m);
+    if (pc === 0) {
+      ctx.strokeStyle = "#e0ddd2";
+      ctx.beginPath(); ctx.moveTo(GUT, yy); ctx.lineTo(W, yy); ctx.stroke();
+    }
+    if (WHITE_PCS.includes(pc) && (rowH >= 11 || pc === 0)) {
+      ctx.fillStyle = "#807d75";
+      ctx.fillText(NOTE_NAMES[pc] + (Math.floor(m / 12) - 1), 2, yy);
+    }
+  }
   const barW = maxOff / (state.noteMeta.total_bars || 1);
   ctx.strokeStyle = "#eceae4";
   for (let b = 1; b * barW < maxOff; b++) {
     ctx.beginPath(); ctx.moveTo(x(b * barW), 0); ctx.lineTo(x(b * barW), H); ctx.stroke();
   }
   const colors = ["#1d9e75", "#7f77dd", "#d85a30"];
-  const noteH = Math.max(3, H / (hi - lo) - 1);
+  const noteH = Math.max(3, Math.min(16, rowH - 1));
   for (const n of state.notes) {
     ctx.fillStyle = colors[n.track % colors.length];
-    ctx.fillRect(x(n.offset), y(n.midi) - noteH / 2, Math.max(2, x(n.duration)), noteH);
+    ctx.fillRect(x(n.offset), y(n.midi) - noteH / 2, Math.max(2, sx(n.duration)), noteH);
   }
   if (posSec > 0) {
     const o = posSec / (4 * 60 / bpm());
@@ -638,10 +670,12 @@ function setTab(tab) {
   $("subjectspanel").style.display = tab === "subjects" ? "" : "none";
   renderGroups();
 }
-function auditionToNotes(cand) {
-  return cand.audition_notes.map(n => ({
-    offset: n.onset, duration: n.duration, midi: n.midi, track: n.voice,
-  }));
+function auditionToNotes(cand, voice) {
+  return cand.audition_notes
+    .filter(n => voice === undefined || n.voice === voice)
+    .map(n => ({
+      offset: n.onset, duration: n.duration, midi: n.midi, track: n.voice,
+    }));
 }
 function scoreTip(s) {
   return `stretto ${s.stretto_viability.toFixed(2)} · inversion ${s.inversion_consonance.toFixed(2)}\n` +
@@ -692,16 +726,24 @@ function candCard(c, fromLibrary) {
     `<span class="sc" title="${scoreTip(c.scores)}">score ${c.scores.overall.toFixed(3)}</span>${gate}</div>`;
   const acts = document.createElement("div");
   acts.className = "acts";
-  const play = document.createElement("button");
-  play.textContent = "► play";
-  play.onclick = () => {
-    const title = fromLibrary ? `subject "${c.name}" · seed ${c.seed}`
-                              : `candidate seed ${c.seed} · ${c.home_key}`;
-    loadNotesDirect(auditionToNotes(c),
-      {tempo_bpm: parseInt($("tempo").value || "96"), total_bars: Math.ceil(c.bars), title});
+  const candTitle = fromLibrary ? `subject "${c.name}" · seed ${c.seed}`
+                                : `candidate seed ${c.seed} · ${c.home_key}`;
+  const playDirect = voice => {
+    loadNotesDirect(auditionToNotes(c, voice), {
+      tempo_bpm: parseInt($("tempo").value || "96"),
+      total_bars: Math.ceil(c.bars),
+      title: candTitle + (voice === 0 ? " · subject only" : " · pair"),
+    });
     startPlayback(0);
   };
-  acts.appendChild(play);
+  const playS = document.createElement("button");
+  playS.textContent = "► subject";
+  playS.onclick = () => playDirect(0);
+  acts.appendChild(playS);
+  const playP = document.createElement("button");
+  playP.textContent = "► pair";
+  playP.onclick = () => playDirect(undefined);
+  acts.appendChild(playP);
   if (!fromLibrary) {
     const save = document.createElement("button");
     save.textContent = "save";
@@ -869,6 +911,24 @@ async function init() {
   $("refreshruns").onclick = refreshRuns;
   $("tab-pieces").onclick = () => setTab("pieces");
   $("tab-subjects").onclick = () => { setTab("subjects"); refreshSubjects(); };
+  const rollpane = $("rollpane"), splitter = $("splitter");
+  const savedW = localStorage.getItem("serenda_lab_rollw");
+  if (savedW) rollpane.style.width = savedW;
+  splitter.onpointerdown = ev => {
+    ev.preventDefault();
+    splitter.setPointerCapture(ev.pointerId);
+    const main = document.querySelector(".main");
+    splitter.onpointermove = mv => {
+      const r = main.getBoundingClientRect();
+      const w = Math.min(r.width * 0.8, Math.max(300, mv.clientX - r.left));
+      rollpane.style.width = w + "px";
+    };
+    splitter.onpointerup = () => {
+      splitter.onpointermove = null;
+      localStorage.setItem("serenda_lab_rollw", rollpane.style.width);
+    };
+  };
+  new ResizeObserver(() => { if (!state.playing) drawRoll(0); }).observe($("rollwrap"));
   $("gencands").onclick = generateCandidates;
   $("refreshsubs").onclick = refreshSubjects;
   $("opensys").onclick = () => { if (state.selected) api(`/api/run/${state.selected}/open`, {}).catch(e => err(e.message)); };
