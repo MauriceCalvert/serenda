@@ -179,12 +179,16 @@ def build_manifest(affect: str, genre: str) -> dict:
         f"{MANIFEST_PATH} must be a dict with a 'groups' list"
     )
     # Curated keys per file across ALL groups, so a scan_rest group does
-    # not re-emit knobs a sibling group of the same file curates.
+    # not re-emit knobs a sibling group of the same file curates; and
+    # scan_docs merged per file, so documentation may live in whichever
+    # group it thematically belongs to.
     curated_by_file: dict[str, set[str]] = {}
+    scan_docs_by_file: dict[str, dict] = {}
     for group in raw["groups"]:
         rel: str = group["file"].format(affect=affect.lower(), genre=genre)
         for entry in group.get("curated", []):
             curated_by_file.setdefault(rel, set()).add(entry["key"])
+        scan_docs_by_file.setdefault(rel, {}).update(group.get("scan_docs", {}))
     groups_out: list[dict] = []
     for group in raw["groups"]:
         rel_file: str = group["file"].format(affect=affect.lower(), genre=genre)
@@ -228,6 +232,8 @@ def build_manifest(affect: str, genre: str) -> dict:
             })
         scan_keys: list[str] | None = group.get("scan_keys")
         if group.get("scan_rest", False) or scan_keys is not None:
+            scan_docs: dict = scan_docs_by_file.get(rel_file, {})
+            scan_desc: str = group.get("scan_desc", "")
             for key, value in scan_numeric_leaves(doc=doc):
                 if key in seen:
                     continue
@@ -244,7 +250,7 @@ def build_manifest(affect: str, genre: str) -> dict:
                     "max": hi,
                     "step": step,
                     "curated": False,
-                    "desc": "",
+                    "desc": scan_docs.get(key, scan_desc),
                 })
         groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
     return {"groups": groups_out}

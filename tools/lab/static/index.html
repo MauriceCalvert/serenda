@@ -120,34 +120,34 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
 <div class="toolbar">
   <span class="title">Serenda lab</span>
   <span class="tabs">
-    <span class="tab on" id="tab-pieces">pieces</span>
-    <span class="tab" id="tab-subjects">subjects</span>
+    <span class="tab on" id="tab-pieces" title="Compose and audition whole pieces: full pipeline runs, the runs history, A/B comparison.">pieces</span>
+    <span class="tab" id="tab-subjects" title="Work on raw material: generate subject candidates seed by seed (cheap, ~10s each), listen to them naked or with their countersubject, save the good ones to a library, and compose full pieces from keepers.">subjects</span>
   </span>
-  <select id="genre"></select>
-  <select id="affect"></select>
-  <select id="homekey"></select>
-  <select id="curve"></select>
-  <select id="archetype"></select>
-  <label>seed <input type="number" id="seed" value="42" style="width:78px"></label>
-  <label>bpm <input type="number" id="tempo" value="96" style="width:62px"></label>
-  <label>bars <input type="number" id="bars" placeholder="auto" style="width:62px"></label>
+  <select id="genre" title="What kind of piece to compose. Invention: two equal voices in dialogue. Fugue: stricter — the subject must survive overlapping itself (stretto), so subjects are generated more conservatively."></select>
+  <select id="affect" title="The piece's emotional character (Affektenlehre). Each affect is a data file bundling a key palette, melodic vocabulary (step/leap behaviour, allowed leaps), note density and a default tension curve. Switching affect changes what kind of subjects the generator writes — and switches the 'affect' knob panel to that file."></select>
+  <select id="homekey" title="Home key of the piece. 'auto' lets the seed pick from the affect's preferred keys; choosing one pins it. Minor keys end in m."></select>
+  <select id="curve" title="The dramatic arc: how tension should rise and fall across the whole piece (arch = single climax ~3/4 through; cumulative = builds to the end; calm = gentle). Editable point-by-point in the 'tension curves' panel below — this picks which curve the piece follows."></select>
+  <select id="archetype" title="The subject's melodic family: scalar (runs), triadic (broken chords), chromatic (semitone colour), compound (implied two voices in one line), sequence (built to repeat at different pitches). 'auto' lets the seed choose from the affect's preferences."></select>
+  <label title="The random seed — the piece's identity. Same seed + same knobs = byte-identical piece, always. Change the seed to get a different piece with the same character; keep it fixed while twiddling knobs to hear exactly what the knobs do.">seed <input type="number" id="seed" value="42" style="width:78px"></label>
+  <label title="Playback/render tempo in beats per minute. Purely a performance setting — it does not change a single note the composer writes.">bpm <input type="number" id="tempo" value="96" style="width:62px"></label>
+  <label title="Force the piece's length in bars. Leave empty for 'auto': the genre and seed pick a length (inventions ~30-34 bars, fugues longer).">bars <input type="number" id="bars" placeholder="auto" style="width:62px"></label>
   <span style="flex:1"></span>
-  <input type="text" id="presetname" placeholder="preset name" style="width:130px">
-  <button id="savepreset">save</button>
-  <select id="loadpreset"><option value="">presets…</option></select>
-  <label>seeds ×<input type="number" id="composecount" value="1" min="1" max="20" style="width:46px" title="compose this many consecutive seeds, starting at the seed field"></label>
-  <button class="primary" id="compose">compose</button>
+  <input type="text" id="presetname" placeholder="preset name" style="width:130px" title="Name for saving the current setup (all knob changes + the brief) as a preset file under tools/lab/presets/.">
+  <button id="savepreset" title="Save every changed knob plus the toolbar brief as a named preset YAML. Presets are how good calibrations survive: a preset that proves itself can later be promoted into the data/ defaults.">save</button>
+  <select id="loadpreset" title="Load a saved preset: replaces your current knob changes with the preset's."><option value="">presets…</option></select>
+  <label title="Compose several pieces in one go: seed 42 with ×5 gives seeds 42-46, one piece each, appearing in the runs list as each finishes. All use the same knob settings — use this to hear how much variety the settings allow across seeds.">seeds ×<input type="number" id="composecount" value="1" min="1" max="20" style="width:46px"></label>
+  <button class="primary" id="compose" title="Compose: run the full pipeline (subject → plan → render → check) with the current brief and knobs. Takes from ~10 seconds to a few minutes; progress shows here in the toolbar; the finished piece plays automatically.">compose</button>
   <span class="spin" id="spin">composing…</span>
 </div>
 
 <div class="err" id="err"></div>
 
 <div class="panel" id="candspanel" style="display:none">
-  <h3>subject candidates
-    <span class="reset" id="gencands">generate</span></h3>
+  <h3 title="Subject tryouts: each card is one seed's subject+countersubject pair, generated with the knobs above — no full piece composed, so each costs only ~10 seconds.">subject candidates
+    <span class="reset" id="gencands" title="Generate one candidate per seed, starting at 'from seed'. Cards appear as each finishes (~10s apiece); the button becomes 'stop' while running.">generate</span></h3>
   <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px; font-size:12px;">
-    <label>from seed <input type="number" id="candseed" value="42" style="width:78px"></label>
-    <label>count <input type="number" id="candcount" value="10" style="width:54px"></label>
+    <label title="First seed of the strip. Each seed deterministically names one subject: same seed + same knobs = same subject, forever.">from seed <input type="number" id="candseed" value="42" style="width:78px"></label>
+    <label title="How many consecutive seeds to audition in this strip (max 30).">count <input type="number" id="candcount" value="10" style="width:54px"></label>
     <span class="spin" id="candspin">generating…</span>
   </div>
   <div class="cands" id="cands"><div class="gnote">the knobs above shape generation — twiddle, then generate</div></div>
@@ -157,15 +157,15 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
   <div id="rollpane">
     <div class="panel" id="piecepanel">
       <h3><span id="piecename">no piece yet</span>
-        <span class="reset" id="opensys" title="open .mid in system player">system player ↗</span></h3>
+        <span class="reset" id="opensys" title="Open the selected run's .mid file in your default Windows MIDI player — an independent second opinion on how the piece sounds, outside the lab's renderer entirely.">system player ↗</span></h3>
       <div id="rollwrap"><canvas id="roll"></canvas></div>
       <div class="transport">
         <button id="play" disabled>►</button>
         <div class="bar" id="seek"><div class="fill" id="seekfill"></div></div>
         <span id="pos" style="font-variant-numeric:tabular-nums">–</span>
-        <select id="sf2" title="soundfont — every .sf2 in serenda/fluidsynth/ appears here" style="width:150px"></select>
-        <input type="range" id="vol" min="0" max="1" step="0.05" style="width:64px" title="volume">
-        <button id="abtoggle" title="toggle between pinned A and selected B" disabled>A/B</button>
+        <select id="sf2" title="Which sample bank FluidSynth renders with. Every .sf2 file dropped into serenda/fluidsynth/ appears here automatically — delete a file to remove it. Switching mid-piece re-renders and resumes in place; each (piece, bank) render is cached, so A/B-ing banks is instant after the first listen." style="width:150px"></select>
+        <input type="range" id="vol" min="0" max="1" step="0.05" style="width:64px" title="Playback volume (remembered). If anything ever sounds harsh or crunchy, pull this down first — it feeds a limiter that gets more headroom at lower levels.">
+        <button id="abtoggle" title="Compare two runs by ear without losing your place. Pin one run as A (button in the runs panel), select another, then this flips playback between them at the same moment in the piece. Best use: same seed, one knob apart — flip mid-phrase and the knob's effect is unmistakable." disabled>A/B</button>
       </div>
       <div class="metrics" id="metrics"></div>
       <div class="faults" id="faults"></div>
@@ -176,15 +176,15 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
     <div class="chips" id="chips"></div>
     <div class="groups" id="groups"></div>
     <div class="panel" id="subjectspanel" style="display:none">
-      <h3>library <span class="reset" id="refreshsubs">refresh</span></h3>
+      <h3 title="Your keepers: subjects saved from the candidates pane, stored with full provenance (brief + seed + knobs + a fingerprint of the notes) in tools/lab/subjects/.">library <span class="reset" id="refreshsubs" title="Re-read the library folder.">refresh</span></h3>
       <div class="cands" id="library"></div>
     </div>
     <div class="panel" id="runspanel">
       <h3>runs <span class="reset" id="refreshruns">refresh</span></h3>
       <div class="runs" id="runs"></div>
       <div style="display:flex; gap:6px; margin-top:6px;">
-        <button id="pinbtn" style="flex:1">pin as A</button>
-        <button id="diffbtn" style="flex:1">diff vs A</button>
+        <button id="pinbtn" style="flex:1" title="Mark the selected run as 'A', the reference for comparison (green outline). Then select any other run: the A/B button in the transport flips playback between them, and 'diff vs A' lists what differs.">pin as A</button>
+        <button id="diffbtn" style="flex:1" title="Show a table of every knob and brief field that differs between the pinned run (A) and the selected run (B) — the symbolic answer to 'what did I change between these two?'">diff vs A</button>
       </div>
       <div id="diff"></div>
     </div>
@@ -269,17 +269,19 @@ function changedCount(g) {
 }
 function renderChips() {
   const c = $("chips"); c.innerHTML = "";
-  const mk = (id, label) => {
+  const mk = (id, label, tip) => {
     const s = document.createElement("span");
     s.className = "chip" + (state.chip === id ? " on" : "");
     s.textContent = label;
+    if (tip) s.title = tip;
     s.onclick = () => { state.chip = id; renderChips(); renderGroups(); };
     c.appendChild(s);
   };
-  mk("all", "all groups");
+  mk("all", "all groups", "Show every knob panel at once.");
   const n = Object.keys(state.overrides).length;
-  mk("changed", `changed only (${n})`);
-  for (const g of state.manifest.groups) mk(g.id, g.title);
+  mk("changed", `changed only (${n})`,
+    "Show only the knobs you've moved away from their defaults — your fingerprint on this session. Useful after an hour of twiddling to see what you actually did.");
+  for (const g of state.manifest.groups) mk(g.id, g.title, g.note || "");
 }
 function fmt(v, step) {
   const d = (String(step).split(".")[1] || "").length;
@@ -305,6 +307,7 @@ function renderGroups() {
     h.innerHTML = `<span>${g.title}${changedCount(g) ? ` <span style="color:var(--accent)">· ${changedCount(g)} changed</span>` : ""}</span>`;
     const reset = document.createElement("span");
     reset.className = "reset"; reset.textContent = "reset group";
+    reset.title = "Return every knob in this panel to its default (the value in the data file).";
     reset.onclick = () => {
       for (const k of g.knobs) delete state.overrides[k.id];
       persist(); renderChips(); renderGroups();
@@ -320,6 +323,7 @@ function renderGroups() {
       for (const k of rest.filter(visible)) if (restShown) div.appendChild(knobRow(k));
       if (rest.length && state.chip !== "changed") {
         const t = document.createElement("span"); t.className = "showall";
+        t.title = "This panel shows a curated selection; the rest of the file's numeric values hide here. They're documented too — hover any knob's name.";
         t.textContent = state.showAll[g.id] ? "show fewer" : `show all (${rest.length} more)`;
         t.onclick = () => { state.showAll[g.id] = !state.showAll[g.id]; renderGroups(); };
         div.appendChild(t);
@@ -337,7 +341,8 @@ function knobRow(k) {
   row.className = "knob" + ((k.id in state.overrides) ? " changed" : "");
   const lab = document.createElement("label");
   lab.textContent = k.label;
-  lab.title = (k.desc ? k.desc + "\n" : "") + k.id + `\ndefault: ${k.value}`;
+  lab.title = (k.desc || "(no description yet — a recent pipeline addition; the file::key below says where it lives)") +
+    `\n\n— ${k.id} · default ${k.value}`;
   const rng = document.createElement("input");
   rng.type = "range"; rng.min = k.min; rng.max = k.max; rng.step = k.step; rng.value = cur;
   const val = document.createElement("span"); val.className = "val";
@@ -487,12 +492,21 @@ function selectRun(id) {
   const r = runById(id); if (!r) return;
   $("piecename").textContent = `#${r.id} · ${r.name} · ${r.total_bars} bars`;
   const m = $("metrics"); m.innerHTML = "";
-  const cells = [["faults", r.scores.hard_fault_count, r.scores.hard_fault_count ? "var(--bad)" : "var(--good)"],
-    ["smooth", r.scores.smoothness.toFixed(3)], ["mean iv", r.scores.mean_interval_st.toFixed(2)],
-    ["harm q", r.scores.harmonic_quality.toFixed(3)], ["key corr", r.scores.key_correlation.toFixed(3)]];
-  for (const [k, v, col] of cells) {
+  const cells = [
+    ["faults", r.scores.hard_fault_count, r.scores.hard_fault_count ? "var(--bad)" : "var(--good)",
+     "Hard rule violations the piece checker found in the finished score — parallel fifths/octaves, unprepared dissonances, range breaches. 0 is the goal; each fault is listed below with its bar and beat. These are errors only; style warnings stay in the trace."],
+    ["smooth", r.scores.smoothness.toFixed(3), "",
+     "Fraction of all melodic moves that are steps (2 semitones or less). Higher = smoother, more vocal lines; lower = leapier. Typical baroque two-part writing sits well above 0.5 — treat low values as a sign the solver is leaping too much."],
+    ["mean iv", r.scores.mean_interval_st.toFixed(2), "",
+     "Average melodic interval in semitones across both voices. ~2 = mostly stepwise; 4+ = a leapy, angular texture. The companion number to smoothness."],
+    ["harm q", r.scores.harmonic_quality.toFixed(3), "",
+     "How consonant the two voices are against each other, weighted so strong beats count double. 1.0 = nothing but sweet thirds and sixths on every downbeat (bland!); too low = clashing. Mid-high values with a few expressive dips is the baroque sweet spot."],
+    ["key corr", r.scores.key_correlation.toFixed(3), "",
+     "How strongly the piece's notes profile matches its home key (Krumhansl correlation, 0-1). High = clearly in key; lower = lots of time spent in other keys or chromaticism. Pieces that modulate mid-journey naturally score below 1."],
+  ];
+  for (const [k, v, col, tip] of cells) {
     m.insertAdjacentHTML("beforeend",
-      `<div class="metric"><div class="k">${k}</div><div class="v"${col ? ` style="color:${col}"` : ""}>${v}</div></div>`);
+      `<div class="metric" title="${tip}"><div class="k">${k}</div><div class="v"${col ? ` style="color:${col}"` : ""}>${v}</div></div>`);
   }
   const f = $("faults");
   f.innerHTML = (r.faults || []).slice(0, 30).map(x =>
@@ -768,9 +782,14 @@ function auditionToNotes(cand, voice) {
     }));
 }
 function scoreTip(s) {
-  return `stretto ${s.stretto_viability.toFixed(2)} · inversion ${s.inversion_consonance.toFixed(2)}\n` +
-    `tonal answer ${s.tonal_answer_compat.toFixed(2)} · independence ${s.cell_independence.toFixed(2)}\n` +
-    `melodic ${s.melodic_quality.toFixed(2)} · sequenceability ${s.cell_sequenceability.toFixed(2)}`;
+  return "The pair scorer's six components, each 0-1, blended into the overall " +
+    `score with per-genre weights (this pair was scored as a ${s.genre_type}):\n\n` +
+    `stretto viability ${s.stretto_viability.toFixed(2)} — can the opening overlap itself without collisions (vital for fugues)?\n` +
+    `inversion consonance ${s.inversion_consonance.toFixed(2)} — does the pair still work with the voices swapped?\n` +
+    `tonal answer ${s.tonal_answer_compat.toFixed(2)} — how gracefully the subject survives the answer's adjustments\n` +
+    `independence ${s.cell_independence.toFixed(2)} — are the subject's halves distinct enough to develop separately?\n` +
+    `melodic quality ${s.melodic_quality.toFixed(2)} — well-shaped line, free of awkward intervals\n` +
+    `sequenceability ${s.cell_sequenceability.toFixed(2)} — does the material survive being repeated at other pitches?`;
 }
 async function generateCandidates() {
   if (state.generating) { state.generating = false; return; }
@@ -831,15 +850,18 @@ function candCard(c, fromLibrary) {
   };
   const playS = document.createElement("button");
   playS.textContent = "► subject";
+  playS.title = "Play the subject line alone — the naked tune, transposed to start between C4 and C5.";
   playS.onclick = () => playDirect(0);
   acts.appendChild(playS);
   const playP = document.createElement("button");
   playP.textContent = "► pair";
+  playP.title = "Play subject and countersubject together, exactly as the pipeline judges them (the 'statement alignment'). This duet is what actually enters a piece.";
   playP.onclick = () => playDirect(undefined);
   acts.appendChild(playP);
   if (!fromLibrary) {
     const save = document.createElement("button");
     save.textContent = "save";
+    save.title = "Keep this subject in the library (tools/lab/subjects/) with everything needed to recreate it: the brief, seed, and every knob you had set. A saved subject can be verified and composed from later, even after knob defaults change.";
     save.onclick = async () => {
       const name = window.prompt(`name for seed ${c.seed}:`,
         `${$("affect").value.toLowerCase()}-${c.home_key}-${c.seed}`);
@@ -857,6 +879,7 @@ function candCard(c, fromLibrary) {
   } else {
     const verify = document.createElement("button");
     verify.textContent = "verify";
+    verify.title = "Re-run the generator with this subject's stored brief, seed and knobs, and check the result is note-for-note identical (by hash). A mismatch means the pipeline's code or data changed since saving — composing from this subject would then produce a DIFFERENT subject.";
     verify.onclick = async () => {
       verify.textContent = "…";
       const v = await api("/api/subjects/verify", {name: c.name}).catch(e => err(e.message));
@@ -881,8 +904,8 @@ function candCard(c, fromLibrary) {
   comp.textContent = "compose piece";
   comp.disabled = !c.gate.clean;
   comp.title = c.gate.clean
-    ? "full compose from this exact subject (same brief, seed, knobs)"
-    : "gate-rejected: a compose would substitute a different pair";
+    ? "Compose a complete piece built on exactly this subject: restores the subject's brief, seed and knobs to the toolbar, switches to the pieces tab, and runs the full pipeline. Determinism guarantees the piece opens with the very pair you just auditioned."
+    : "This pair was rejected by the piece-cleanliness gate (hover the badge for why) — a full compose would silently substitute a different pair, so composing from it is disabled.";
   comp.onclick = async () => {
     const b = fromLibrary ? c.brief : brief();
     if (fromLibrary) {
