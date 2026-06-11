@@ -41,13 +41,38 @@ repo's Python 3.14.
   overrides). Promoting a calibrated preset into `data/` defaults is
   a manual, reviewed step — by design.
 
+## Subjects tab
+
+Audition subject pairs without composing full pieces. "generate"
+runs the raw generator for N consecutive seeds in the shadow
+(~1–3 s each) with the current knob overrides applied — including the
+"subject generator" group, which is `data/rules/sg_tunables.yaml`
+(the calibration values migrated out of `sg_constants.py`). Each
+candidate card shows the pair-scorer breakdown (hover the score), the
+driver's piece-clean pair-gate verdict, and plays the canonical
+statement alignment (subject above CS) through the instrument
+dropdown.
+
+A gate-clean candidate is exactly the pair a full compose with the
+same brief/seed/knobs would use, so "compose piece" simply replays
+those inputs through the normal pipeline. Saved subjects live in
+`tools/lab/subjects/*.subject.yaml` with full provenance (brief,
+seed, overrides, pair payload + sha256, scores, audition notes);
+"verify" regenerates from the stored inputs and hash-compares,
+warning loudly if generator/data changes mean the subject no longer
+reproduces.
+
 ## Files
 
 - `serve.py` — stdlib HTTP server + JSON API
-- `lab_core.py` — manifest build, YAML scan, shadow build, run records
+- `lab_core.py` — manifest build, YAML scan, shadow build, run records,
+  subject audition/library
 - `shadow_runner.py` — subprocess entry; composes inside the shadow
+- `subject_runner.py` — subprocess entry; generates/scores/gates
+  subject candidates inside the shadow
 - `manifest.yaml` — curated knob declarations (groups, ranges, docs)
-- `static/index.html` — the single-page UI
+- `static/index.html` — the single-page UI (pieces + subjects tabs)
+- `subjects/` — saved subject library (provenance + hashed pair)
 
 Tests: `python -m pytest tests/lab_core_test.py`.
 

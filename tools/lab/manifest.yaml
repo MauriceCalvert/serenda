@@ -227,6 +227,91 @@ groups:
     scan_keys: [weight]
     note: "Selection weights of the per-episode rhythm transforms; 0 disables a transform."
 
+  - id: sg_tunables
+    title: "subject generator"
+    file: data/rules/sg_tunables.yaml
+    scan_rest: true
+    note: "Generator calibration (migrated from sg_constants.py 2026-06-11). These change which subjects seeds produce — the v8 freeze is the defaults, not the knobs."
+    curated:
+      - key: figure_weight
+        label: figure regularity
+        min: 0
+        max: 300
+        step: 5
+        desc: "CP-SAT bonus per figure placement in the subject continuation."
+      - key: oscillation_penalty
+        label: oscillation penalty
+        min: 0
+        max: 150
+        step: 5
+        desc: "Penalty per A-B-A pitch triple; raises line purposefulness."
+      - key: ascending_bonus
+        label: ascending bonus
+        min: 0
+        max: 50
+        step: 1
+        desc: "Bonus per ascending move matching the affect's bias."
+      - key: span_bonus
+        label: span bonus
+        min: 0
+        max: 100
+        step: 5
+        desc: "Reward for wide melodic range up to the soft limit."
+      - key: span_excess_penalty
+        label: span excess penalty
+        min: 0
+        max: 120
+        step: 5
+        desc: "Penalty per diatonic step beyond the soft span limit."
+      - key: span_soft_limit
+        label: span soft limit
+        min: 4
+        max: 16
+        step: 1
+        desc: "Preferred max subject span (diatonic steps)."
+      - key: leap_bonus
+        label: leap bonus
+        min: 0
+        max: 80
+        step: 5
+        desc: "Reward for characteristic leaps in the continuation."
+      - key: contrary_motion_bonus
+        label: CS contrary motion
+        min: 0
+        max: 80
+        step: 5
+        desc: "CS objective bonus per strong-beat contrary move against the subject."
+      - key: stepwise_bonus
+        label: CS stepwise motion
+        min: 0
+        max: 80
+        step: 5
+        desc: "CS objective bonus for stepwise melodic motion."
+      - key: kopfmotiv_quality_threshold
+        label: kopfmotiv quality min
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Minimum quality score for the kopfmotiv candidate pool."
+      - key: kopfmotiv_top_k
+        label: kopfmotiv top-k
+        min: 1
+        max: 20
+        step: 1
+        desc: "Kopfmotiv candidates carried into subject continuation."
+      - key: km_min_characteristic_leaps
+        label: km min leaps
+        min: 0
+        max: 3
+        step: 1
+        desc: "Realised characteristic leaps the kopfmotiv must contain."
+      - key: tonic_max_recurrence
+        label: tonic recurrence max
+        min: 1
+        max: 4
+        step: 1
+        desc: "Tonic repetitions allowed in the subject."
+
   - id: tension_curve
     title: "tension curves"
     file: data/rhetoric/tension_curves.yaml

@@ -10,6 +10,7 @@ there via shadow_runner.py in a subprocess. Knob identity is
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -24,8 +25,9 @@ LAB_DIR: Path = Path(__file__).resolve().parent
 ROOT: Path = LAB_DIR.parent.parent
 MANIFEST_PATH: Path = LAB_DIR / "manifest.yaml"
 PRESETS_DIR: Path = LAB_DIR / "presets"
+SUBJECTS_DIR: Path = LAB_DIR / "subjects"
 LAB_OUTPUT_DIR: Path = ROOT / "output" / "lab"
-SHADOW_DIR: Path = LAB_OUTPUT_DIR / "_shadow"
+SHADOW_PARENT: Path = LAB_OUTPUT_DIR / "_shadow"
 SHADOW_TREES: tuple[str, ...] = ("src", "tools", "data")
 SHADOW_IGNORE = shutil.ignore_patterns(
     "__pycache__", "*.pyc", ".pytest_cache", "presets", "_shadow",
@@ -261,18 +263,38 @@ def split_overrides(overrides: dict[str, object]) -> dict[str, dict[str, object]
     return by_file
 
 
+_shadow_seq: int = 0
+
+
 def build_shadow(overrides: dict[str, object]) -> Path:
     """Fresh shadow copy of src/tools/data with *overrides* patched into
-    the shadow YAML files. The real tree is never written."""
-    if SHADOW_DIR.exists():
-        shutil.rmtree(SHADOW_DIR)
-    SHADOW_DIR.mkdir(parents=True)
+    the shadow YAML files. The real tree is never written.
+
+    Each build gets a UNIQUE directory (multiple lab server processes
+    and the live tree's own activity make a shared one a race); callers
+    must drop_shadow() it when the run is done. Leftovers from crashed
+    runs are swept opportunistically."""
+    global _shadow_seq
+    _shadow_seq += 1
+    shadow: Path = SHADOW_PARENT / f"s-{os.getpid()}-{_shadow_seq}"
+    if SHADOW_PARENT.exists():
+        for stale in SHADOW_PARENT.iterdir():
+            # Sweep only builds old enough that no live run can still
+            # own them (compose timeout bounds a run's lifetime); the
+            # best-effort except covers Windows in-use refusals.
+            if time.time() - stale.stat().st_mtime < COMPOSE_TIMEOUT_S:
+                continue
+            try:
+                shutil.rmtree(stale)
+            except OSError:
+                pass
+    shadow.mkdir(parents=True)
     for tree in SHADOW_TREES:
         src: Path = ROOT / tree
         assert src.exists(), f"Cannot shadow missing tree: {src}"
-        shutil.copytree(src, SHADOW_DIR / tree, ignore=SHADOW_IGNORE)
+        shutil.copytree(src, shadow / tree, ignore=SHADOW_IGNORE)
     for rel_file, patch in split_overrides(overrides=overrides).items():
-        target: Path = SHADOW_DIR / rel_file
+        target: Path = shadow / rel_file
         assert target.exists(), f"Override targets unknown file: {rel_file}"
         assert ".." not in Path(rel_file).parts, f"Path escape in {rel_file!r}"
         doc: object = load_yaml(path=target)
@@ -280,7 +302,16 @@ def build_shadow(overrides: dict[str, object]) -> Path:
             set_at(doc=doc, dotted=key, value=value)
         with target.open("w", encoding="utf-8") as fh:
             yaml.safe_dump(doc, fh, sort_keys=False)
-    return SHADOW_DIR
+    return shadow
+
+
+def drop_shadow(shadow: Path) -> None:
+    """Remove a finished shadow build (best effort — see build_shadow)."""
+    assert shadow.parent == SHADOW_PARENT, f"Not a shadow dir: {shadow}"
+    try:
+        shutil.rmtree(shadow)
+    except OSError:
+        pass
 
 
 def next_run_id() -> int:
@@ -366,21 +397,150 @@ def compose_batch(
     """Build one shadow, run one compose per seed."""
     assert seeds, "compose_batch needs at least one seed"
     shadow: Path = build_shadow(overrides=overrides)
-    records: list[dict] = []
-    run_id: int = next_run_id()
-    for seed in seeds:
-        seed_brief: dict = dict(brief)
-        seed_brief["seed"] = int(seed)
-        records.append(run_compose(
-            brief=seed_brief,
-            tempo_bpm=tempo_bpm,
-            total_bars=total_bars,
-            overrides=overrides,
-            run_id=run_id,
-            shadow=shadow,
-        ))
-        run_id += 1
-    return records
+    try:
+        records: list[dict] = []
+        run_id: int = next_run_id()
+        for seed in seeds:
+            seed_brief: dict = dict(brief)
+            seed_brief["seed"] = int(seed)
+            records.append(run_compose(
+                brief=seed_brief,
+                tempo_bpm=tempo_bpm,
+                total_bars=total_bars,
+                overrides=overrides,
+                run_id=run_id,
+                shadow=shadow,
+            ))
+            run_id += 1
+        return records
+    finally:
+        drop_shadow(shadow=shadow)
+
+
+# ---------------------------------------------------------------------------
+# Subject audition + library
+# ---------------------------------------------------------------------------
+
+
+def pair_hash(pair: dict) -> str:
+    """Content hash of a pair payload — drift detector for replays."""
+    canon: str = json.dumps(pair, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def audition_batch(
+    brief: dict,
+    overrides: dict[str, object],
+    seeds: list[int],
+) -> list[dict]:
+    """Generate subject-pair candidates for *seeds* in one shadow.
+
+    Returns one record per seed (ok or error); ok records carry the
+    pair payload, its hash, scorer breakdown, gate verdict, and
+    statement-alignment audition notes."""
+    assert seeds, "audition_batch needs at least one seed"
+    shadow: Path = build_shadow(overrides=overrides)
+    try:
+        args_path: Path = shadow / "_audition_args.json"
+        result_path: Path = shadow / "_audition_result.json"
+        args_path.write_text(json.dumps({
+            "brief": brief,
+            "seeds": [int(s) for s in seeds],
+            "result_path": str(result_path),
+        }), encoding="utf-8")
+        runner: Path = shadow / "tools" / "lab" / "subject_runner.py"
+        assert runner.exists(), f"subject_runner missing from shadow copy: {runner}"
+        env: dict[str, str] = dict(os.environ)
+        env["PYTHON_COLORS"] = "0"
+        env["NO_COLOR"] = "1"
+        proc = subprocess.run(
+            [sys.executable, str(runner), str(args_path)],
+            cwd=str(shadow),
+            capture_output=True,
+            text=True,
+            timeout=COMPOSE_TIMEOUT_S,
+            env=env,
+        )
+        stderr_tail: str = next(
+            (l for l in reversed(proc.stderr.splitlines()) if l.strip()), "",
+        )
+        assert proc.returncode == 0, f"subject_runner failed: {stderr_tail}"
+        candidates: list[dict] = json.loads(
+            result_path.read_text(encoding="utf-8"),
+        )["candidates"]
+        for c in candidates:
+            if c["ok"]:
+                c["pair_hash"] = pair_hash(pair=c["pair"])
+        return candidates
+    finally:
+        drop_shadow(shadow=shadow)
+
+
+def _subject_path(name: str) -> Path:
+    safe: str = "".join(c for c in name if c.isalnum() or c in "-_ ").strip()
+    assert safe, f"Subject name unusable after sanitising: {name!r}"
+    return SUBJECTS_DIR / f"{safe}.subject.yaml"
+
+
+def save_subject(name: str, payload: dict) -> Path:
+    """Persist a gate-audited candidate with full provenance."""
+    for key in ("brief", "overrides", "seed", "pair", "pair_hash", "scores",
+                "gate", "audition_notes"):
+        assert key in payload, f"save_subject payload missing {key!r}"
+    assert payload["pair_hash"] == pair_hash(pair=payload["pair"]), (
+        "save_subject: pair_hash does not match pair payload"
+    )
+    SUBJECTS_DIR.mkdir(parents=True, exist_ok=True)
+    path: Path = _subject_path(name=name)
+    record: dict = {
+        "name": path.stem.removesuffix(".subject"),
+        "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+        **payload,
+    }
+    with path.open("w", encoding="utf-8") as fh:
+        yaml.safe_dump(record, fh, sort_keys=False)
+    return path
+
+
+def list_subjects() -> list[dict]:
+    if not SUBJECTS_DIR.exists():
+        return []
+    out: list[dict] = []
+    for p in sorted(SUBJECTS_DIR.glob("*.subject.yaml")):
+        doc: object = load_yaml(path=p)
+        assert isinstance(doc, dict), f"Malformed subject file: {p}"
+        out.append(doc)
+    return out
+
+
+def delete_subject(name: str) -> None:
+    path: Path = _subject_path(name=name)
+    assert path.exists(), f"No such subject: {name}"
+    path.unlink()
+
+
+def verify_subject(name: str) -> dict:
+    """Replay the stored generation inputs and hash-compare the pair.
+
+    A mismatch means generator code or upstream data changed since the
+    subject was saved — compose-from would use a DIFFERENT subject."""
+    path: Path = _subject_path(name=name)
+    assert path.exists(), f"No such subject: {name}"
+    stored: dict = load_yaml(path=path)
+    candidates: list[dict] = audition_batch(
+        brief=stored["brief"],
+        overrides=stored.get("overrides", {}),
+        seeds=[int(stored["seed"])],
+    )
+    current: dict = candidates[0]
+    if not current["ok"]:
+        return {"match": False, "error": current["error"]}
+    return {
+        "match": current["pair_hash"] == stored["pair_hash"],
+        "stored_hash": stored["pair_hash"],
+        "current_hash": current["pair_hash"],
+        "gate": current["gate"],
+    }
 
 
 # ---------------------------------------------------------------------------

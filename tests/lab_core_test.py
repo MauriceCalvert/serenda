@@ -145,6 +145,61 @@ def check_parse_note_file(tmp_path: Path) -> None:
     }
 
 
+def check_pair_hash_is_canonical() -> None:
+    a: dict = {"x": [1, 2], "y": "s", "z": 3}
+    b: dict = {"z": 3, "y": "s", "x": [1, 2]}
+    assert lab_core.pair_hash(pair=a) == lab_core.pair_hash(pair=b), (
+        "hash must be key-order independent"
+    )
+    assert lab_core.pair_hash(pair={"x": [2, 1]}) != lab_core.pair_hash(
+        pair={"x": [1, 2]},
+    ), "hash must see value changes"
+
+
+def check_subject_save_list_delete_roundtrip() -> None:
+    pair: dict = {"subject_degrees": [1, 2, 3], "metre": [4, 4]}
+    payload: dict = {
+        "brief": {"genre": "invention", "affect": "Freude"},
+        "overrides": {},
+        "seed": 999,
+        "pair": pair,
+        "pair_hash": lab_core.pair_hash(pair=pair),
+        "scores": {"overall": 0.5},
+        "gate": {"clean": True, "reasons": []},
+        "audition_notes": [{"onset": 0.0, "duration": 0.25, "midi": 60, "voice": 0}],
+    }
+    path: Path = lab_core.save_subject(name="check tmp/..subject", payload=payload)
+    assert path.name == "check tmpsubject.subject.yaml", (
+        f"name must be sanitised, got {path.name}"
+    )
+    names: list[str] = [s["name"] for s in lab_core.list_subjects()]
+    assert "check tmpsubject" in names
+    lab_core.delete_subject(name="check tmpsubject")
+    assert "check tmpsubject" not in [s["name"] for s in lab_core.list_subjects()]
+
+
+def check_save_subject_rejects_hash_mismatch() -> None:
+    import pytest
+
+    payload: dict = {
+        "brief": {}, "overrides": {}, "seed": 1,
+        "pair": {"subject_degrees": [1]},
+        "pair_hash": "0" * 64,
+        "scores": {}, "gate": {}, "audition_notes": [],
+    }
+    with pytest.raises(AssertionError):
+        lab_core.save_subject(name="never-written", payload=payload)
+
+
+def check_manifest_has_sg_tunables_group() -> None:
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
+    assert "sg_tunables" in groups
+    keys: set[str] = {k["key"] for k in groups["sg_tunables"]["knobs"]}
+    assert "figure_weight" in keys
+    assert "fugue_weights.0" in keys, "weight vectors must surface via scan"
+
+
 def check_meta_lists_genres_affects_curves() -> None:
     meta: dict = lab_core.meta()
     assert "invention" in meta["genres"]

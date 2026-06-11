@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-11 (21:30) SERENDA LAB: subject audition tab + sg calibration migration
+
+Operator-chosen design (1B/2B/3A) executed in two commits alongside
+the running v1.3 session:
+
+- **sg_tunables migration (commit 2fb2198):** the subject generator's
+  guesswork calibration (objective weights, kopfmotiv selection and
+  character thresholds, span limits, suspension weights, scorer weight
+  vectors) moved from Python literals to `data/rules/sg_tunables.yaml`
+  with identical values. Acceptance gate: seeds 42/7 byte-identical
+  .note at HEAD before/after; 141 sg+scorer tests green. The driver's
+  `max_line_span_diatonic` deliberately NOT migrated — v1.3 item 11
+  relocates the D013 gate; migrate after.
+- **Subjects tab (this commit):** `subject_runner.py` generates raw
+  per-seed candidates in a shadow with scorer breakdown, driver pair-
+  gate verdict, and statement-alignment playback; candidates can be
+  saved to `tools/lab/subjects/*.subject.yaml` with full provenance
+  (brief + seed + knob overrides + hashed pair payload). "verify"
+  replays generation and hash-compares (loud drift warning); "compose
+  piece" replays the inputs through the normal pipeline (gate-clean
+  candidates are exactly the pair attempt 0 of a compose selects).
+  Lab knob group "subject generator" exposes the migrated YAML.
+- Shadow builds are now per-run unique dirs with age-gated sweeping
+  (a shared dir raced concurrent lab server processes and the live
+  tree's own activity).
+- Verified end-to-end in the browser: generate -> save -> verify
+  (match) -> compose-from-subject; full pytest 365 green; 14 lab
+  checks. NOTE for lab users: restart `server.cmd` to pick this up.
+
 ## 2026-06-11 (18:30) SERENDA LAB: browser knob UI over the pipeline (tools/lab)
 
 Operator-requested knob-twiddling UI, built alongside (and isolated

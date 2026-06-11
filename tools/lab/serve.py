@@ -46,6 +46,22 @@ def _api_compose(body: dict) -> dict:
     return {"runs": records}
 
 
+def _api_audition(body: dict) -> dict:
+    brief: dict = body["brief"]
+    assert isinstance(brief, dict) and "genre" in brief, "brief.genre is required"
+    seeds_raw: object = body.get("seeds")
+    assert isinstance(seeds_raw, list) and seeds_raw, "seeds must be a non-empty list"
+    overrides: dict = body.get("overrides", {})
+    assert isinstance(overrides, dict), "overrides must be an object"
+    with _compose_lock:
+        candidates: list[dict] = lab_core.audition_batch(
+            brief=brief,
+            overrides=overrides,
+            seeds=[int(s) for s in seeds_raw],
+        )
+    return {"candidates": candidates}
+
+
 def _api_run_notes(run_id: int) -> dict:
     run_dir: Path = lab_core.run_dir_for(run_id=run_id)
     record: dict = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -121,6 +137,11 @@ class LabHandler(BaseHTTPRequestHandler):
         if route == "/api/presets":
             self._guard(lambda: self._send_json({"presets": lab_core.list_presets()}))
             return
+        if route == "/api/subjects":
+            self._guard(lambda: self._send_json(
+                {"subjects": lab_core.list_subjects()},
+            ))
+            return
         if route.startswith("/api/run/"):
             parts: list[str] = route.split("/")
             if len(parts) == 5 and parts[4] == "notes":
@@ -144,6 +165,29 @@ class LabHandler(BaseHTTPRequestHandler):
         route: str = url.path
         if route == "/api/compose":
             self._guard(lambda: self._send_json(_api_compose(body=body)))
+            return
+        if route == "/api/subjects/audition":
+            self._guard(lambda: self._send_json(_api_audition(body=body)))
+            return
+        if route == "/api/subjects/save":
+            self._guard(lambda: self._send_json({
+                "saved": str(lab_core.save_subject(
+                    name=body["name"], payload=body["subject"],
+                )),
+            }))
+            return
+        if route == "/api/subjects/verify":
+            def _verify() -> None:
+                with _compose_lock:
+                    result: dict = lab_core.verify_subject(name=body["name"])
+                self._send_json(result)
+            self._guard(_verify)
+            return
+        if route == "/api/subjects/delete":
+            self._guard(lambda: (
+                lab_core.delete_subject(name=body["name"]),
+                self._send_json({"deleted": body["name"]}),
+            ))
             return
         if route == "/api/preset":
             self._guard(lambda: self._send_json({

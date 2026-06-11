@@ -87,12 +87,32 @@ canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
 .curve-svg polyline { fill: none; stroke: var(--v0); stroke-width: 2; }
 .spin { display: none; color: var(--muted); }
 .spin.on { display: inline; }
+.tabs { display: flex; gap: 2px; margin-right: 12px; }
+.tab { border: 1px solid var(--border); padding: 4px 14px; cursor: pointer;
+  background: var(--panel); font-size: 13px; }
+.tab:first-child { border-radius: 6px 0 0 6px; }
+.tab:last-child { border-radius: 0 6px 6px 0; }
+.tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cand { border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+  margin-bottom: 5px; }
+.cand .row1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.cand .badge { font-size: 11px; border-radius: 9px; padding: 1px 8px; }
+.cand .badge.ok { background: #e7f3ec; color: var(--good); }
+.cand .badge.bad { background: #fbe9e9; color: var(--bad); }
+.cand .acts { display: flex; gap: 4px; margin-top: 4px; }
+.cand .acts button { font-size: 11px; padding: 2px 8px; }
+.cand .sc { color: var(--muted); font-size: 11px; cursor: help; }
+.cands { max-height: 300px; overflow: auto; }
 </style>
 </head>
 <body>
 
 <div class="toolbar">
   <span class="title">Serenda lab</span>
+  <span class="tabs">
+    <span class="tab on" id="tab-pieces">pieces</span>
+    <span class="tab" id="tab-subjects">subjects</span>
+  </span>
   <select id="genre"></select>
   <select id="affect"></select>
   <select id="homekey"></select>
@@ -130,7 +150,19 @@ canvas { width: 100%; display: block; border-radius: 6px; background: #faf9f6; }
       <div class="metrics" id="metrics"></div>
       <div class="faults" id="faults"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="subjectspanel" style="display:none">
+      <h3>subject candidates
+        <span class="reset" id="gencands">generate</span></h3>
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px; font-size:12px;">
+        <label>from seed <input type="number" id="candseed" value="42" style="width:78px"></label>
+        <label>count <input type="number" id="candcount" value="10" style="width:54px"></label>
+        <span class="spin" id="candspin">generating…</span>
+      </div>
+      <div class="cands" id="cands"><div class="gnote">knobs left of here shape generation — twiddle, then generate</div></div>
+      <h3 style="margin-top:10px">library <span class="reset" id="refreshsubs">refresh</span></h3>
+      <div class="cands" id="library"></div>
+    </div>
+    <div class="panel" id="runspanel">
       <h3>runs <span class="reset" id="refreshruns">refresh</span></h3>
       <div class="runs" id="runs"></div>
       <div style="display:flex; gap:6px; margin-top:6px;">
@@ -164,7 +196,8 @@ const state = {
   showAll: {},              // groupId -> bool
   chip: "all",              // all | changed | <groupId>
   runs: [], selected: null, pinned: null,
-  notes: null, noteRun: null,
+  notes: null, noteRun: null, noteMeta: {tempo_bpm: 96, total_bars: 1},
+  tab: "pieces", candidates: [], subjects: [],
   audio: null, playing: false, startCtx: 0, startPos: 0, durSec: 0,
   scheduled: [], raf: 0, abActive: false,
   instName: localStorage.getItem("serenda_lab_inst") || "harpsichord",
@@ -412,15 +445,24 @@ function selectRun(id) {
 async function loadNotes(id) {
   const r = await api(`/api/run/${id}/notes`).catch(e => { err(e.message); });
   if (!r) return;
-  stopPlayback();
-  state.notes = r.notes; state.noteRun = id;
-  state.durSec = 0;
-  for (const n of r.notes) state.durSec = Math.max(state.durSec, secAt(n.offset + n.duration));
-  $("play").disabled = false;
+  const run = runById(id);
+  loadNotesDirect(r.notes, {tempo_bpm: r.tempo_bpm, total_bars: r.total_bars,
+    title: run ? `#${run.id} · ${run.name} · ${run.total_bars} bars` : `run ${id}`});
+  state.noteRun = id;
   $("abtoggle").disabled = !(state.pinned && state.pinned !== id);
+}
+function loadNotesDirect(notes, meta) {
+  stopPlayback();
+  state.notes = notes; state.noteRun = null;
+  state.noteMeta = {tempo_bpm: meta.tempo_bpm || 96, total_bars: meta.total_bars || 1};
+  if (meta.title) $("piecename").textContent = meta.title;
+  state.durSec = 0;
+  for (const n of notes) state.durSec = Math.max(state.durSec, secAt(n.offset + n.duration));
+  $("play").disabled = false;
+  $("abtoggle").disabled = true;
   drawRoll(0);
 }
-function bpm() { const r = runById(state.noteRun); return r ? r.tempo_bpm : 96; }
+function bpm() { return state.noteMeta.tempo_bpm || 96; }
 function secAt(offsetWhole) { return offsetWhole * 4 * 60 / bpm(); }
 function drawRoll(posSec) {
   const cv = $("roll"); const ctx = cv.getContext("2d");
@@ -436,8 +478,7 @@ function drawRoll(posSec) {
   }
   lo -= 2; hi += 2;
   const x = o => o / maxOff * W, y = m => H - (m - lo) / (hi - lo) * H;
-  const r = runById(state.noteRun);
-  const barW = maxOff / (r ? r.total_bars : 1);
+  const barW = maxOff / (state.noteMeta.total_bars || 1);
   ctx.strokeStyle = "#eceae4";
   for (let b = 1; b * barW < maxOff; b++) {
     ctx.beginPath(); ctx.moveTo(x(b * barW), 0); ctx.lineTo(x(b * barW), H); ctx.stroke();
@@ -523,8 +564,8 @@ async function startPlayback(fromSec) {
     if (pos >= state.durSec) { stopPlayback(); drawRoll(0); return; }
     drawRoll(pos);
     $("seekfill").style.width = (pos / state.durSec * 100) + "%";
-    const r = runById(state.noteRun);
-    if (r) $("pos").textContent = `bar ${Math.min(r.total_bars, Math.floor(pos / (4 * 60 / bpm())) + 1)}/${r.total_bars}`;
+    const tb = state.noteMeta.total_bars || 1;
+    $("pos").textContent = `bar ${Math.min(tb, Math.floor(pos / (4 * 60 / bpm())) + 1)}/${tb}`;
     state.raf = requestAnimationFrame(tick);
   };
   tick();
@@ -571,6 +612,147 @@ function renderDiff() {
   d.innerHTML = rows
     ? `<table class="difftab"><tr><th></th><th>A #${a.id}</th><th>B #${b.id}</th></tr>${rows}</table>`
     : `<div class="gnote">runs #${a.id} and #${b.id} have identical knobs</div>`;
+}
+
+// ---------- subjects tab ----------
+function setTab(tab) {
+  state.tab = tab;
+  $("tab-pieces").className = "tab" + (tab === "pieces" ? " on" : "");
+  $("tab-subjects").className = "tab" + (tab === "subjects" ? " on" : "");
+  $("runspanel").style.display = tab === "pieces" ? "" : "none";
+  $("subjectspanel").style.display = tab === "subjects" ? "" : "none";
+}
+function auditionToNotes(cand) {
+  return cand.audition_notes.map(n => ({
+    offset: n.onset, duration: n.duration, midi: n.midi, track: n.voice,
+  }));
+}
+function scoreTip(s) {
+  return `stretto ${s.stretto_viability.toFixed(2)} · inversion ${s.inversion_consonance.toFixed(2)}\n` +
+    `tonal answer ${s.tonal_answer_compat.toFixed(2)} · independence ${s.cell_independence.toFixed(2)}\n` +
+    `melodic ${s.melodic_quality.toFixed(2)} · sequenceability ${s.cell_sequenceability.toFixed(2)}`;
+}
+async function generateCandidates() {
+  err("");
+  const start = parseInt($("candseed").value || "42");
+  const count = Math.min(30, Math.max(1, parseInt($("candcount").value || "10")));
+  const seeds = Array.from({length: count}, (_, i) => start + i);
+  $("gencands").textContent = "…"; $("candspin").classList.add("on");
+  const r = await api("/api/subjects/audition",
+    {brief: brief(), overrides: state.overrides, seeds}).catch(e => err(e.message));
+  $("gencands").textContent = "generate"; $("candspin").classList.remove("on");
+  if (!r) return;
+  state.candidates = r.candidates;
+  renderCandidates();
+}
+function candCard(c, fromLibrary) {
+  const d = document.createElement("div");
+  d.className = "cand";
+  if (c.ok === false) {
+    d.innerHTML = `<div class="row1"><b>seed ${c.seed}</b>` +
+      `<span class="badge bad" title="${c.error}">failed</span></div>`;
+    return d;
+  }
+  const name = fromLibrary ? `<b>${c.name}</b> <span class="sc">seed ${c.seed}</span>`
+                           : `<b>seed ${c.seed}</b>`;
+  const gate = c.gate.clean
+    ? `<span class="badge ok">gate clean</span>`
+    : `<span class="badge bad" title="${c.gate.reasons.join("\n")}">rejected</span>`;
+  d.innerHTML = `<div class="row1"><span>${name}</span>` +
+    `<span class="sc" title="${scoreTip(c.scores)}">score ${c.scores.overall.toFixed(3)}</span>${gate}</div>`;
+  const acts = document.createElement("div");
+  acts.className = "acts";
+  const play = document.createElement("button");
+  play.textContent = "► play";
+  play.onclick = () => {
+    const title = fromLibrary ? `subject "${c.name}" · seed ${c.seed}`
+                              : `candidate seed ${c.seed} · ${c.home_key}`;
+    loadNotesDirect(auditionToNotes(c),
+      {tempo_bpm: parseInt($("tempo").value || "96"), total_bars: Math.ceil(c.bars), title});
+    startPlayback(0);
+  };
+  acts.appendChild(play);
+  if (!fromLibrary) {
+    const save = document.createElement("button");
+    save.textContent = "save";
+    save.onclick = async () => {
+      const name = window.prompt(`name for seed ${c.seed}:`,
+        `${$("affect").value.toLowerCase()}-${c.home_key}-${c.seed}`);
+      if (!name) return;
+      await api("/api/subjects/save", {name, subject: {
+        brief: brief(), overrides: state.overrides, seed: c.seed,
+        pair: c.pair, pair_hash: c.pair_hash, scores: c.scores, gate: c.gate,
+        audition_notes: c.audition_notes, home_key: c.home_key,
+        metre: c.metre, bars: c.bars,
+      }}).catch(e => err(e.message));
+      await refreshSubjects();
+    };
+    acts.appendChild(save);
+  } else {
+    const verify = document.createElement("button");
+    verify.textContent = "verify";
+    verify.onclick = async () => {
+      verify.textContent = "…";
+      const v = await api("/api/subjects/verify", {name: c.name}).catch(e => err(e.message));
+      verify.textContent = "verify";
+      if (!v) return;
+      if (v.match) { verify.textContent = "✓ match"; }
+      else err(`subject "${c.name}" DRIFTED: regeneration no longer reproduces it ` +
+        `(stored ${String(v.stored_hash).slice(0, 10)} vs current ${String(v.current_hash || "?").slice(0, 10)}` +
+        `${v.error ? " — " + v.error : ""}). Compose-from would use a different subject.`);
+    };
+    acts.appendChild(verify);
+    const del = document.createElement("button");
+    del.textContent = "delete";
+    del.onclick = async () => {
+      if (!window.confirm(`delete subject "${c.name}"?`)) return;
+      await api("/api/subjects/delete", {name: c.name}).catch(e => err(e.message));
+      await refreshSubjects();
+    };
+    acts.appendChild(del);
+  }
+  const comp = document.createElement("button");
+  comp.textContent = "compose piece";
+  comp.disabled = !c.gate.clean;
+  comp.title = c.gate.clean
+    ? "full compose from this exact subject (same brief, seed, knobs)"
+    : "gate-rejected: a compose would substitute a different pair";
+  comp.onclick = async () => {
+    const b = fromLibrary ? c.brief : brief();
+    if (fromLibrary) {
+      $("genre").value = b.genre; $("affect").value = b.affect;
+      onAffectChangeNoFetch();
+      $("homekey").value = b.home_key || "auto";
+      if (b.tension_curve) $("curve").value = b.tension_curve;
+      state.overrides = c.overrides || {};
+      await loadManifest();
+    }
+    $("seed").value = c.seed;
+    persist();
+    setTab("pieces");
+    compose(1);
+  };
+  acts.appendChild(comp);
+  d.appendChild(acts);
+  return d;
+}
+function renderCandidates() {
+  const root = $("cands"); root.innerHTML = "";
+  if (!state.candidates.length) {
+    root.innerHTML = `<div class="gnote">no candidates yet</div>`;
+    return;
+  }
+  for (const c of state.candidates) root.appendChild(candCard(c, false));
+}
+async function refreshSubjects() {
+  const r = await api("/api/subjects").catch(e => { err(e.message); return {subjects: []}; });
+  state.subjects = r.subjects;
+  const root = $("library"); root.innerHTML = "";
+  if (!state.subjects.length) {
+    root.innerHTML = `<div class="gnote">no saved subjects</div>`;
+    return;
+  }
+  for (const s of state.subjects) root.appendChild(candCard(s, true));
 }
 
 // ---------- presets / persistence ----------
@@ -655,6 +837,10 @@ async function init() {
     $("abtoggle").disabled = !(state.pinned && state.pinned !== state.noteRun); };
   $("diffbtn").onclick = renderDiff;
   $("refreshruns").onclick = refreshRuns;
+  $("tab-pieces").onclick = () => setTab("pieces");
+  $("tab-subjects").onclick = () => { setTab("subjects"); refreshSubjects(); };
+  $("gencands").onclick = generateCandidates;
+  $("refreshsubs").onclick = refreshSubjects;
   $("opensys").onclick = () => { if (state.selected) api(`/api/run/${state.selected}/open`, {}).catch(e => err(e.message)); };
   $("savepreset").onclick = async () => {
     const name = $("presetname").value.trim();
