@@ -1,5 +1,121 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## Fourth listening — operator notes (2026-06-11, output/v1_3, partial)
+
+Operator observations:
+1. invention_C_7 bars 14-16: strange harmony.
+2. invention_C_7 bars 24-25: out of tessitura.
+3. invention_C_13 bar 4, last right-hand note: out of tessitura.
+4. invention_C_13 bar 8: curious rhythm.
+5. General: more stepwise motion wanted — possibly caused by jumpy
+   subjects?
+
+### Chaz — diagnosis (from the artifacts)
+
+1. **C_7 14-16 = parallel-tenth planing (finding #0017).** The N4
+   unison-knot mitigation shifted the locked follower a third down:
+   octave doubling became four strict parallel tenths per bar
+   (faux-bourdon), with a ninth on a beat at 15.2 and F naturals
+   against the Am v slot. The shift treated the symptom; the disease
+   is the CONTOUR LOCK — skeleton lower knots that copy the upper
+   line, leaving the solver no freedom when densely knotted.
+2. **C_7 24-25 = F6 at the instrument's last key (finding #0018).**
+   The stretto lead rides C6-D6-F6; F6 = MIDI 89 = the range
+   ceiling. Legal, hence no fault — but the arc apex (80th
+   percentile of the FULL rh compass) plus contour overshoot camps
+   the climax on the instrument's top keys.
+3. **C_13 bar 4 = G6 = MIDI 91, literally out of range** — the
+   piece's [error] range fault; the v1-era exordium octave-picker
+   escape (#0008 class 1: collision cost 1000 vs ceiling excess
+   50/st). Folded into #0018: the planner treats the absolute
+   compass as the budget; Bach's keyboard tessitura tops near D6.
+4. **C_13 bar 8 = the dot without its snap (finding #0019).** The
+   dotted diminution emits 3/16+1/16 pairs; _extend_grid stretches
+   the repetition's LAST position to the next beat — when that is
+   the 1/16 short, the figure degenerates to 3/16+3/16+2/16, a
+   tresillo crossing the beat.
+5. **Stepwise motion — measured.** Steps (<= 2 st) are 31-46% of all
+   melodic moves per voice; leaps of a fourth-plus are 37-52%. Bach
+   inventions run roughly 60-75% stepwise. The SUBJECTS are the
+   worst offenders (bars 1-2: 22-45% stepwise) and their statements,
+   sequenced fragments and interlocked CS lines propagate the
+   profile — the operator's hunch is correct. But the accompanying
+   lines are leapy too (31-44%), so the generator is not the sole
+   source: the sg objective REWARDS leaps (LEAP_BONUS 20, now
+   exposed in data/rules/sg_tunables.yaml) and under-delivers the
+   affect's step_bias (Klage asks 0.60, its subject delivers 0.22),
+   while episodes inherit jumpy knots and have too few free
+   positions between them to fill with steps. The standing todo
+   item — Andante's 28K diminution table for the episode solver —
+   is exactly the fill-leaps-with-steps machinery.
+
+Findings #0017/#0018/#0019 filed (open). Remediation NOT drafted
+into a plan yet — stepwise calibration (sg tunables + diminution
+import) is a v1.4-scale conversation.
+
+### Bob — on the v1_3 batch (operator-requested; read C_7 and C_13
+in full, the others by their flagged places, dashboards and the
+interval census)
+
+Verdict first: the five pieces are at last five PIECES — different
+lengths, different roads, closes that arrive from somewhere — and
+the minor ones no longer lie about their key. What stands between
+this batch and music I would sign is now mostly LINE: too many
+leaps, and in the worst places the two hands move like one hand
+photocopied at the tenth.
+
+Pass one (perceptual, confidence flagged):
+- The breaths, the prepared closes, the leaning suspensions and the
+  minor-mode colour all survive the rebuild (high confidence — same
+  devices, new geometry). C_7 remains the best tune; its new
+  passing modulation through D minor at bars 18-23, swerving
+  instead of closing, is the most grown-up stretch of form the
+  system has produced (high confidence on the geometry; the charm
+  is interpretation).
+- C_7 bars 14-16: the hands lock into parallel tenths and march —
+  organ registration, not a duet (high confidence: four exact
+  tenths in bar 14 alone, and a ninth leant on at bar 15 beat 2
+  that nothing prepares or excuses). The operator's "strange
+  harmony" is this: planing, plus bass notes that argue F major
+  while the piece is in A minor.
+- C_7 bar 24-25 and C_13 bar 4: both pieces SQUEAK. C_13's G6 is
+  past the instrument entirely (the fault list agrees); C_7's F6
+  sits on the very last key. A harpsichordist's eyebrow rises
+  above D6 (high confidence: the notes are in the files; the
+  eyebrow is professional experience).
+- C_13 bar 8: the right hand stumbles — long-long-short where the
+  ear expects the snap of long-SHORT. It reads as a habanera
+  dropped into Bach (high confidence on the durations).
+- The leap census (numbers, not taste): one move in three is a
+  step; in Bach it is two in three. The subjects leap most (C_42's
+  opener still spans two octaves in two bars), and everything
+  downstream quotes them. But I must be precise where the operator
+  asks: the jumpy subjects are the SEED of it, not the whole crop —
+  the counter-lines and episodes leap nearly as much, even where
+  the solver was free to walk. Two levers, not one: subjects that
+  sing (the generator currently REWARDS leaps and ignores its own
+  step-bias promise), and episodes that fill their leaps with
+  passing motion (the diminution vocabulary the todo list has been
+  promising the episode solver since June 10th).
+- Voice balance: accompanying voice lighter in every piece; no
+  chattering (pass).
+
+Pass two (names): bars 14-16 are fauxbourdon where invention style
+wants invertible counterpoint; the bar-8 figure is a corrupted
+dotted diminution (3+3+2 tresillo); the register complaints are
+tessitura, not legality — the era's keyboard writing treats c'''
+as air to visit, not to live in; the leap census is a step-bias /
+diminution-density calibration, squarely a knobs matter now that
+the generator's weights live in YAML where the operator's lab can
+reach them.
+
+Bob's fix order, by ear: (1) the planing — it is the new organum
+and it will dominate any listening it appears in; (2) the leap
+diet — subjects first (step bias up, leap reward down, audition in
+the lab), episodes second (diminution fill); (3) the tessitura
+ceiling; (4) the dotted snap — small, but it is the kind of detail
+that separates a Kapellmeister from a machine.
+
 ## Addendum: v1.3 form-variety batch (2026-06-11, output/v1_3)
 
 v1_3_plan executed in full (N1-N7, items 1-11 + the D012 gate
