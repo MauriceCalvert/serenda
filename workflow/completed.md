@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-06-12 (13:15) Lab: candidate cards persist + delete; gesture knob takes fractions
+
+Operator-reported during the S1 audition setup:
+- Generating new subject candidates WIPED the pane (state.candidates
+  reset per run), killing knob A/B comparison. Cards now accumulate;
+  each snapshots the brief + overrides that generated it, and save /
+  compose-piece use the SNAPSHOT (not the current toolbar), so
+  provenance stays honest after knob changes. Per-card "delete"
+  (pane only) and a "delete all" header control added.
+- gesture_pool_bias 0.5 died with "Integer knob cannot take
+  fractional value": the lab coerces overrides to the YAML default's
+  type and the default was written 0 (int). Fixed at source: the
+  default is 0.0 (regression check in lab_core_test asserts the float
+  type, the 0.5 override path, and the curated step <= 0.05).
+
+Byte-identity unaffected (seed 42 .note hash-equal to output/n6_check
+after the 0.0 change); 24 lab+gesture checks green; index.html script
+block node --check clean.
+
 ## 2026-06-12 (12:30) V1.5 N7: Phase S S1 head gestures wired-but-zeroed - AWAITING AUDITION
 
 The dormant head_gestures.yaml vocabulary (23 curated openings,

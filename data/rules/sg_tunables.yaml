@@ -55,7 +55,9 @@ subject_step_weight: 40
 # scores live in [0, 1]; at 1.0 every surviving gesture outranks every
 # v8 candidate. 0 = gestures not even instantiated (byte-identical v8).
 # NO default move without the operator's subjects-tab audition verdict.
-gesture_pool_bias: 0
+# (Written 0.0, not 0: the lab coerces override values to the YAML
+# default's type, and this knob takes fractional values.)
+gesture_pool_bias: 0.0
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30

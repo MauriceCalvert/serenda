@@ -218,6 +218,32 @@ def check_leap_diet_knobs_curated_with_audition_ranges() -> None:
         )
 
 
+def check_gesture_bias_knob_accepts_fractions() -> None:
+    # Phase S S1: the audition sweeps 0..1 in 0.05 steps, and the lab
+    # coerces override values to the YAML default's type — the default
+    # must therefore be a FLOAT (0.0, not 0), or every fractional
+    # setting dies with "Integer knob cannot take fractional value".
+    import yaml as _yaml
+
+    tunables: Path = lab_core.ROOT / "data" / "rules" / "sg_tunables.yaml"
+    with tunables.open(encoding="utf-8") as fh:
+        doc: dict = _yaml.safe_load(fh)
+    assert isinstance(doc["gesture_pool_bias"], float), (
+        "gesture_pool_bias must default to a float so the knob takes "
+        "fractional values"
+    )
+    lab_core.set_at(doc=doc, dotted="gesture_pool_bias", value=0.5)
+    assert doc["gesture_pool_bias"] == 0.5
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
+    by_key: dict[str, dict] = {
+        k["key"]: k for k in groups["sg_tunables"]["knobs"]
+    }
+    assert "gesture_pool_bias" in by_key, "S1 knob missing from the sg widget"
+    assert by_key["gesture_pool_bias"]["curated"] is True
+    assert by_key["gesture_pool_bias"]["step"] <= 0.05
+
+
 def check_widget_knobs_sorted_by_label() -> None:
     m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     for g in m["groups"]:

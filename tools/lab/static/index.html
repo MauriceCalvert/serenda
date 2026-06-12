@@ -143,8 +143,9 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
 <div class="err" id="err"></div>
 
 <div class="panel" id="candspanel" style="display:none">
-  <h3 title="Subject tryouts: each card is one seed's subject+countersubject pair, generated with the knobs above — no full piece composed, so each costs only ~10 seconds.">subject candidates
-    <span class="reset" id="gencands" title="Generate one candidate per seed, starting at 'from seed'. Cards appear as each finishes (~10s apiece); the button becomes 'stop' while running.">generate</span></h3>
+  <h3 title="Subject tryouts: each card is one seed's subject+countersubject pair, generated with the knobs above — no full piece composed, so each costs only ~10 seconds. Cards accumulate across runs (each remembers the knobs that made it), so you can change a knob, regenerate the same seed, and compare side by side.">subject candidates
+    <span class="reset" id="gencands" title="Generate one candidate per seed, starting at 'from seed'. Cards appear as each finishes (~10s apiece) and are ADDED to the pane — earlier cards stay for comparison; the button becomes 'stop' while running.">generate</span>
+    <span class="reset" id="clearcands" title="Remove every candidate card from the pane. Saved library subjects are untouched.">delete all</span></h3>
   <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px; font-size:12px;">
     <label title="First seed of the strip. Each seed deterministically names one subject: same seed + same knobs = same subject, forever.">from seed <input type="number" id="candseed" value="42" style="width:78px"></label>
     <label title="How many consecutive seeds to audition in this strip (max 30).">count <input type="number" id="candcount" value="10" style="width:54px"></label>
@@ -849,7 +850,9 @@ async function generateCandidates() {
   const start = parseInt($("candseed").value || "42");
   const count = Math.min(30, Math.max(1, parseInt($("candcount").value || "10")));
   state.generating = true;
-  state.candidates = [];
+  // Cards accumulate across runs (knob A/B comparison); each card
+  // snapshots the brief + knobs that generated it so save/compose
+  // keep honest provenance after the toolbar changes.
   renderCandidates();
   $("gencands").textContent = "stop";
   $("candspin").classList.add("on");
@@ -858,11 +861,14 @@ async function generateCandidates() {
     const seed = start + i;
     $("candspin").textContent =
       `seed ${seed} (${i + 1}/${count}) · ${Math.round((Date.now() - t0) / 1000)}s…`;
+    const briefSnap = brief();
+    const ovSnap = JSON.parse(JSON.stringify(state.overrides));
     const r = await api("/api/subjects/audition",
-      {brief: brief(), overrides: state.overrides, seeds: [seed],
+      {brief: briefSnap, overrides: ovSnap, seeds: [seed],
        tempo_bpm: parseInt($("tempo").value || "96")})
       .catch(e => { err(e.message); return null; });
     if (!r) break;
+    for (const c of r.candidates) { c._brief = briefSnap; c._overrides = ovSnap; }
     state.candidates.push(...r.candidates);
     renderCandidates();
   }
@@ -916,13 +922,14 @@ function candCard(c, fromLibrary) {
   if (!fromLibrary) {
     const save = document.createElement("button");
     save.textContent = "save";
-    save.title = "Keep this subject in the library (tools/lab/subjects/) with everything needed to recreate it: the brief, seed, and every knob you had set. A saved subject can be verified and composed from later, even after knob defaults change.";
+    save.title = "Keep this subject in the library (tools/lab/subjects/) with everything needed to recreate it: the brief, seed, and every knob you had set WHEN IT WAS GENERATED (cards persist across knob changes, so the snapshot, not the current toolbar, is what gets saved). A saved subject can be verified and composed from later, even after knob defaults change.";
     save.onclick = async () => {
       const name = window.prompt(`name for seed ${c.seed}:`,
         `${$("affect").value.toLowerCase()}-${c.home_key}-${c.seed}`);
       if (!name) return;
       await api("/api/subjects/save", {name, subject: {
-        brief: brief(), overrides: state.overrides, seed: c.seed,
+        brief: c._brief || brief(), overrides: c._overrides || state.overrides,
+        seed: c.seed,
         pair: c.pair, pair_hash: c.pair_hash, scores: c.scores, gate: c.gate,
         audition_notes: c.audition_notes, home_key: c.home_key,
         metre: c.metre, bars: c.bars,
@@ -931,6 +938,14 @@ function candCard(c, fromLibrary) {
       await refreshSubjects();
     };
     acts.appendChild(save);
+    const drop = document.createElement("button");
+    drop.textContent = "delete";
+    drop.title = "Remove this card from the candidates pane. Nothing is deleted on disk — saved library subjects are untouched.";
+    drop.onclick = () => {
+      state.candidates = state.candidates.filter(x => x !== c);
+      renderCandidates();
+    };
+    acts.appendChild(drop);
   } else {
     const verify = document.createElement("button");
     verify.textContent = "verify";
@@ -962,13 +977,17 @@ function candCard(c, fromLibrary) {
     ? "Compose a complete piece built on exactly this subject: restores the subject's brief, seed and knobs to the toolbar, switches to the pieces tab, and runs the full pipeline. Determinism guarantees the piece opens with the very pair you just auditioned."
     : "This pair was rejected by the piece-cleanliness gate (hover the badge for why) — a full compose would silently substitute a different pair, so composing from it is disabled.";
   comp.onclick = async () => {
-    const b = fromLibrary ? c.brief : brief();
-    if (fromLibrary) {
+    // Candidate cards persist across knob changes, so composing
+    // restores the card's own snapshot (like a library subject);
+    // a card without one (pre-snapshot session) uses the toolbar.
+    const b = fromLibrary ? c.brief : (c._brief || brief());
+    const ov = fromLibrary ? (c.overrides || {}) : c._overrides;
+    if (fromLibrary || c._brief) {
       $("genre").value = b.genre; $("affect").value = b.affect;
       onAffectChangeNoFetch();
       $("homekey").value = b.home_key || "auto";
       if (b.tension_curve) $("curve").value = b.tension_curve;
-      state.overrides = c.overrides || {};
+      if (ov) state.overrides = ov;
       await loadManifest();
     }
     $("seed").value = c.seed;
@@ -1119,6 +1138,12 @@ async function init() {
   };
   new ResizeObserver(() => { if (!state.playing) drawRoll(0); }).observe($("rollwrap"));
   $("gencands").onclick = generateCandidates;
+  $("clearcands").onclick = () => {
+    if (!state.candidates.length) return;
+    if (!window.confirm(`delete all ${state.candidates.length} candidate card(s)?`)) return;
+    state.candidates = [];
+    renderCandidates();
+  };
   $("refreshsubs").onclick = refreshSubjects;
   $("opensys").onclick = () => { if (state.selected) api(`/api/run/${state.selected}/open`, {}).catch(e => err(e.message)); };
   $("savepreset").onclick = async () => {
