@@ -1,6 +1,6 @@
 ---
 id: 23
-slug: episode-interior-parallels-v1_5-batch
+slug: episode-interior-parallels-batch5
 severity: high
 disposition: open
 scope: episode
