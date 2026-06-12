@@ -30,6 +30,12 @@ Milestones (one commit each):
   lab; AWAITING THE AUDITION VERDICT.
 - N8 — land the S1 verdict, batch output/v1_5, Bob->Chaz, sixth
   listening. S2/S3 follow only if S1 survives the ear.
+  EXECUTED 2026-06-12: S1 verdict RULED gesture_pool_bias = 0.5
+  (0.25-0.75 "nice" plateau; 1.0 original but tessitura-wide; 0
+  pitch-circling); batch cut, checkpoint appended. The zero-error
+  acceptance is NOT met by a NEW class — 6 episode-interior
+  parallels (finding #0023, the fix milestone before close); the
+  seam-contract classes stayed at zero. AWAITING SIXTH LISTENING.
 
 Trigger: the OD-2 audition verdict (2026-06-12). Four candidate
 weight vectors produced subjects the operator judged "all equally

@@ -1,5 +1,54 @@
 # Bob -> Chaz checkpoint — v1 calibration batches
 
+## v1.5 close-out (2026-06-12, output/v1_5) — AWAITING SIXTH LISTENING
+
+v1_5_plan N1-N8 executed. S1 audition verdict (operator, in chat):
+bias 0 "not bad, a3 and b3 are repeated too often"; 0.25/0.5/0.75
+all "nice" and alike; 1.0 "arpeggios are original but tessitura is
+a bit wide". RULED: gesture_pool_bias = 0.5 (the plateau midpoint),
+landed in sg_tunables.yaml. The batch is cut with it; one subject in
+five is gesture-born (C_7: triadic_leap_fill), the rest won as plain
+v8 candidates from gesture-altered pools (Am_99's selection was
+untouched — byte-identical to the N6 batch).
+
+Dashboard (errors gate per criterion 2; stepw from census_compare
+vs output/n6_check):
+
+```
+seed  bars  notes  errors  warns  smooth  stepw0        stepw1        mean_iv
+42    32    274    1       7      0.455   0.45->0.40    0.46->0.48    3.65
+7     32    250    1       15     0.547   0.50->0.53    0.53->0.51    3.68
+13    33    292    1       10     0.604   0.53->0.64    0.50->0.52    3.35
+99    30    237    0       8      0.478   0.50->0.50    0.42->0.42    3.91
+2026  31    274    3       9      0.452   0.31->0.44    0.32->0.45    4.16
+```
+
+**Bob (from the files, confidence flagged).** The smoothest batch yet
+— C_13 at 0.604 and a 3.35 mean interval is genuinely walking music,
+and Am_2026, last batch's craggiest piece, gained a tenth of stepwise
+share in BOTH hands (high confidence: arithmetic). C_7 opens with the
+leap-and-fill arpeggio gesture the operator liked at audition — how
+it lands in context is the sixth listening's question (low
+confidence: imagined sound). The blemish is new and audible: in the
+minor piece the two hands collide — twice they land ON THE SAME KEYS
+and march together (bars 6 and 17, unison parallels), once in plain
+octaves (bar 13). Unisons in a two-voice texture read as the texture
+momentarily collapsing to one voice; the ear will catch it (high
+confidence: the pitch data is unambiguous).
+
+**Chaz (brief).** 6 errors batch-wide, a NEW class: D013 parallels at
+sixteenth offsets INSIDE episode bodies (three on Am_2026, incl.
+class-0-at-distance-zero unison pairs), filed as finding #0023 with
+the suspected mechanism (the soft leader-aware fallback prices
+parallels instead of blocking them; unison verticals are excluded at
+knots but not free positions). The N6 seam contract HELD — zero
+seam-class errors; the end-side vetoes fired and are traced. The new
+subjects change every seed's episode material, which is why a class
+the n6_check batch never exercised now surfaces. Deterministic:
+seed-2026 re-cut hash-equal. Criterion-2 zero-error acceptance is
+NOT met pending #0023; the sixth listening proceeds with the
+dashboard visible.
+
 ## FIFTH LISTENING — operator verdict (2026-06-12, v1_3 vs v1_4 A/B)
 
 v1_4 preferred on ALL FIVE seeds: Am_99 better, Am_2026 better,

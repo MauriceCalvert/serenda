@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-06-12 (14:00) V1.5 N8: S1 verdict landed (0.5), batch output/v1_5 — new error class found (#0023)
+
+Operator's S1 audition verdict ruled gesture_pool_bias = 0.5 (the
+0.25-0.75 "nice" plateau's midpoint; 1.0 was original-but-wide, 0
+pitch-circling). Landed in sg_tunables.yaml; suite 439 green.
+
+Batch output/v1_5 (5 seeds, deterministic — seed-2026 re-cut
+hash-equal): the smoothest yet (C_13 0.604/3.35 mean iv; Am_2026's
+stepwise share up a tenth in both hands), one gesture-born subject
+(C_7 triadic_leap_fill), Am_99 byte-identical (its selection
+unaffected by the bias). BUT 6 criterion-2 errors in a class the
+zero-error N6 batch never exercised: D013 parallels INSIDE episode
+bodies (3 on Am_2026, incl. parallel UNISONS 53/53 -> 55/55 — the
+texture collapsing to one voice). The seam contract held (zero seam
+errors; vetoes fired and traced). Filed as #0023 (high, open) with
+the suspected mechanism: the soft leader-aware fallback prices
+parallels instead of blocking them, and free positions admit
+distance-zero unisons knots exclude. Bob->Chaz checkpoint appended
+(workflow/bob_chaz_v1_batch.md). v1.5's zero-error acceptance is NOT
+met pending #0023 — the fix is the next milestone; the sixth
+listening proceeds with the dashboard visible.
+
 ## 2026-06-12 (13:15) Lab: candidate cards persist + delete; gesture knob takes fractions
 
 Operator-reported during the S1 audition setup:

@@ -49,15 +49,18 @@ span_soft_limit: 10          # preferred max span (diatonic steps)
 # round(subject_step_weight * affect step_bias).
 subject_step_weight: 40
 
-# Phase S S1 (v1_5 OD-A route c, wire-but-zeroed 2026-06-12): bonus
-# added to kopfmotiv candidates instantiated from the head-gesture
-# vocabulary (data/subject_gestures/head_gestures.yaml). Kopfmotiv
-# scores live in [0, 1]; at 1.0 every surviving gesture outranks every
-# v8 candidate. 0 = gestures not even instantiated (byte-identical v8).
-# NO default move without the operator's subjects-tab audition verdict.
-# (Written 0.0, not 0: the lab coerces override values to the YAML
-# default's type, and this knob takes fractional values.)
-gesture_pool_bias: 0.0
+# Phase S S1 (v1_5 OD-A route c): bonus added to kopfmotiv candidates
+# instantiated from the head-gesture vocabulary
+# (data/subject_gestures/head_gestures.yaml); also the positional
+# promotion fraction in the shuffled pool. Kopfmotiv scores live in
+# [0, 1]; at 1.0 every surviving gesture outranks every v8 candidate;
+# 0 = gestures not even instantiated (byte-identical v8).
+# OPERATOR-RULED 0.5 (S1 audition verdict 2026-06-12): 0.25-0.75 all
+# "nice" and alike, 1.0 original arpeggios but tessitura too wide,
+# 0 acceptable but pitch-circling — the plateau's midpoint landed.
+# (Written with a decimal point: the lab coerces override values to
+# the YAML default's type, and this knob takes fractional values.)
+gesture_pool_bias: 0.5
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30
