@@ -11,43 +11,55 @@ five is gesture-born (C_7: triadic_leap_fill), the rest won as plain
 v8 candidates from gesture-altered pools (Am_99's selection was
 untouched — byte-identical to the N6 batch).
 
+RE-CUT after #0024 (operator pre-listening note: "C_42 bars 10-13
+solo is too long ... more or less in all the pieces" — the follower's
+episode grids were truncate-only while the leader's extend, so the
+lower material ran out and tails went solo for up to 4.5 bars). Fixed
+at source; every piece's longest one-voice span is now exactly the
+2-bar exposition statement (by design). The denser tails also retired
+C_13's interior parallel (errors 6 -> 5).
+
 Dashboard (errors gate per criterion 2; stepw from census_compare
 vs output/n6_check):
 
 ```
 seed  bars  notes  errors  warns  smooth  stepw0        stepw1        mean_iv
-42    32    274    1       7      0.455   0.45->0.40    0.46->0.48    3.65
-7     32    250    1       15     0.547   0.50->0.53    0.53->0.51    3.68
-13    33    292    1       10     0.604   0.53->0.64    0.50->0.52    3.35
-99    30    237    0       8      0.478   0.50->0.50    0.42->0.42    3.91
-2026  31    274    3       9      0.452   0.31->0.44    0.32->0.45    4.16
+42    32    303    1       10     0.467   0.45->0.44    0.46->0.48    3.66
+7     32    268    1       17     0.557   0.50->0.54    0.53->0.53    3.60
+13    33    309    0       12     0.615   0.53->0.64    0.50->0.55    3.38
+99    30    245    0       8      0.477   0.50->0.50    0.42->0.43    3.94
+2026  31    288    3       9      0.466   0.31->0.47    0.32->0.44    4.07
 ```
 
 **Bob (from the files, confidence flagged).** The smoothest batch yet
-— C_13 at 0.604 and a 3.35 mean interval is genuinely walking music,
-and Am_2026, last batch's craggiest piece, gained a tenth of stepwise
-share in BOTH hands (high confidence: arithmetic). C_7 opens with the
-leap-and-fill arpeggio gesture the operator liked at audition — how
-it lands in context is the sixth listening's question (low
-confidence: imagined sound). The blemish is new and audible: in the
-minor piece the two hands collide — twice they land ON THE SAME KEYS
-and march together (bars 6 and 17, unison parallels), once in plain
-octaves (bar 13). Unisons in a two-voice texture read as the texture
-momentarily collapsing to one voice; the ear will catch it (high
-confidence: the pitch data is unambiguous).
+— C_13 at 0.615 and a 3.38 mean interval is genuinely walking music,
+and Am_2026, last batch's craggiest piece, gained a tenth-and-a-half
+of stepwise share in the right hand (high confidence: arithmetic).
+The two-voice fabric no longer thins: every span now carries both
+hands to its boundary, and the only solo left anywhere is the
+opening subject statement, as the form intends (high confidence:
+coverage is measured). C_7 opens with the leap-and-fill arpeggio
+gesture the operator liked at audition — how it lands in context is
+the sixth listening's question (low confidence: imagined sound). The
+remaining blemish: in the minor piece the two hands collide — twice
+they land ON THE SAME KEYS and march together (bars 6 and 17, unison
+parallels), once in plain octaves (bar 13). Unisons in a two-voice
+texture read as the texture momentarily collapsing to one voice; the
+ear will catch it (high confidence: the pitch data is unambiguous).
 
-**Chaz (brief).** 6 errors batch-wide, a NEW class: D013 parallels at
+**Chaz (brief).** 5 errors batch-wide, one class: D013 parallels at
 sixteenth offsets INSIDE episode bodies (three on Am_2026, incl.
-class-0-at-distance-zero unison pairs), filed as finding #0023 with
-the suspected mechanism (the soft leader-aware fallback prices
-parallels instead of blocking them; unison verticals are excluded at
-knots but not free positions). The N6 seam contract HELD — zero
-seam-class errors; the end-side vetoes fired and are traced. The new
-subjects change every seed's episode material, which is why a class
-the n6_check batch never exercised now surfaces. Deterministic:
-seed-2026 re-cut hash-equal. Criterion-2 zero-error acceptance is
-NOT met pending #0023; the sixth listening proceeds with the
-dashboard visible.
+class-0-at-distance-zero unison pairs; one each on C_42/C_7), filed
+as finding #0023 with the suspected mechanism (the soft leader-aware
+fallback prices parallels instead of blocking them; unison verticals
+are excluded at knots but not free positions). The N6 seam contract
+HELD — zero seam-class errors; the end-side vetoes fired and are
+traced. #0024 (the solo tails) is fixed at source in the same prep:
+_follower_rep_grid extends the follower's closing spans exactly as
+the leader's always were; its fixture is falsifiability-verified
+against the pre-fix renderer. Deterministic: seed-42 re-cut
+hash-equal. Criterion-2 zero-error acceptance is NOT met pending
+#0023; the sixth listening proceeds with the dashboard visible.
 
 ## FIFTH LISTENING — operator verdict (2026-06-12, v1_3 vs v1_4 A/B)
 

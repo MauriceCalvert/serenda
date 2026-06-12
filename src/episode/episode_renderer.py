@@ -249,6 +249,30 @@ def _truncate_grid(
     )
 
 
+def _follower_rep_grid(
+    base_durations: tuple[Fraction, ...],
+    transform: TransformSpec,
+    rep_onset: Fraction,
+    rep_end: Fraction,
+    extend: bool,
+    metre: tuple[int, int],
+) -> TransformedGrid:
+    """The follower's grid for one repetition (#0024): the transformed
+    material, EXTENDED with beat-aligned free positions to *rep_end*
+    when this span closes the episode — the leader's grid always
+    extends, and a truncate-only follower runs out of material there,
+    collapsing the texture to a bars-long solo — then truncated to
+    the boundary (a lower line longer than the span still ends at it).
+    Shared by the main follower path and both soft fallbacks (M005)."""
+    grid: TransformedGrid = apply_transform(
+        base_durations=base_durations, transform=transform,
+        onset_offset=rep_onset,
+    )
+    if extend:
+        grid = _extend_grid(grid=grid, target_end=rep_end, metre=metre)
+    return _truncate_grid(grid=grid, boundary=rep_end)
+
+
 def _build_knots(
     degrees: tuple[int, ...],
     pitch_levels: tuple[int, ...],
@@ -1432,11 +1456,11 @@ def render_episode(
                 break
 
             # Follower
-            f_grid: TransformedGrid = apply_transform(
+            f_grid: TransformedGrid = _follower_rep_grid(
                 base_durations=lower_dur, transform=f_t,
-                onset_offset=rep_onset,
+                rep_onset=rep_onset, rep_end=rep_end,
+                extend=is_last_rep and not has_free_tail, metre=metre,
             )
-            f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
             f_knots, resampled_degs, resampled_pls = _prepare_follower(
                 lower_deg_t=lower_deg_t, lower_pls_t=lower_pls_t,
                 f_grid=f_grid, leader_result=l_result, leader_grid=l_grid,
@@ -1505,11 +1529,11 @@ def render_episode(
         # leaderless fallback copied the leader's contour as organum.
         if follower_result is None and leader_result is not None:
             assert leader_grid is not None
-            f_grid = apply_transform(
+            f_grid = _follower_rep_grid(
                 base_durations=lower_dur, transform=original_transform,
-                onset_offset=rep_onset,
+                rep_onset=rep_onset, rep_end=rep_end,
+                extend=is_last_rep and not has_free_tail, metre=metre,
             )
-            f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
             f_knots, soft_resampled_d, soft_resampled_p = _prepare_follower(
                 lower_deg_t=lower_deg_t, lower_pls_t=lower_pls_t,
                 f_grid=f_grid, leader_result=leader_result,
@@ -1613,11 +1637,11 @@ def render_episode(
                 else:
                     # Soft leader-aware fallback (#0008 class 4), as
                     # in the main follower path above.
-                    f_grid = apply_transform(
+                    f_grid = _follower_rep_grid(
                         base_durations=lower_dur, transform=original_transform,
-                        onset_offset=rep_onset,
+                        rep_onset=rep_onset, rep_end=rep_end,
+                        extend=is_last_rep and not has_free_tail, metre=metre,
                     )
-                    f_grid = _truncate_grid(grid=f_grid, boundary=rep_end)
                     f_knots, soft_d, soft_p = _prepare_follower(
                         lower_deg_t=lower_deg_t, lower_pls_t=lower_pls_t,
                         f_grid=f_grid, leader_result=leader_result,
@@ -1763,6 +1787,15 @@ def render_episode(
         follower_free_grid: TransformedGrid = apply_transform(
             base_durations=spec.skeleton.lower_durations,
             transform=original_t, onset_offset=tail_onset,
+        )
+        # #0024: the follower's tail grid must cover the same span as
+        # the leader's — truncation alone left the lower voice silent
+        # for the tail's remainder (C_42 v1_5 bars 9.5-13, the
+        # batch-wide solos). Extend with beat-aligned free positions,
+        # then truncate (a lower line longer than the tail still ends
+        # at the boundary).
+        follower_free_grid = _extend_grid(
+            grid=follower_free_grid, target_end=episode_end, metre=metre,
         )
         follower_free_grid = _truncate_grid(
             grid=follower_free_grid, boundary=episode_end,

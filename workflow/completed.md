@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-06-12 (15:00) #0024 implemented: episode tails no longer go solo; v1_5 re-cut
+
+Operator pre-listening note: C_42 bars 10-13 one voice alone, "more
+or less in all the pieces" (measured: longest solos 4.5/3/2.5/2.5
+bars batch-wide). Root cause: asymmetric grid prep in
+episode_renderer — the leader's grids always _extend_grid to their
+span's end, the follower's were truncate-only, so wherever a span
+outlives the lower material (free tails, common since N4's longer
+episodes; last repetitions without a tail) the follower ran out of
+grid and fell silent. Fixed at source: _follower_rep_grid (shared by
+the main path and both soft fallbacks) extends closing spans, and
+the free-tail follower grid extends like the leader's. Fixture
+falsifiability-verified against the pre-fix renderer (fails there,
+passes now).
+
+Re-cut output/v1_5: every piece's longest one-voice span is now
+exactly the 2-bar exposition statement (by design); errors 6 -> 5
+(the denser C_13 tail retired its interior parallel; the remaining
+5 are #0023's, unchanged onsets); smoothness/census held or improved
+(C_13 0.615; Am_2026 v0 stepwise 0.31 -> 0.47); +14..+29 notes per
+piece (the tails now carry both voices); deterministic (seed-42
+re-cut hash-equal). Suite 440 green. Checkpoint dashboard refreshed;
+sixth listening remains the gate.
+
 ## 2026-06-12 (14:00) V1.5 N8: S1 verdict landed (0.5), batch output/v1_5 — new error class found (#0023)
 
 Operator's S1 audition verdict ruled gesture_pool_bias = 0.5 (the

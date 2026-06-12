@@ -26,9 +26,11 @@ not at seams:
   voices on the same pitch.
 - Am_2026 13.2 (episode 12-15): 71/59 -> 69/57 (octaves).
 - Am_2026 17.2 (episode 16-22): 72/72 -> 70/70 (unisons again).
-- C_13 24.2: 67/60 -> 71/64 (fifths).
 - C_42 6.4: 50/69 -> 48/67 (fifths, voices crossed).
 - C_7 29.1: 67/60 -> 48/55 (fifths, 27.75 -> 28.0).
+- (retired by the #0024 re-cut: C_13 24.2, 67/60 -> 71/64 — the
+  denser episode tail re-solved that span cleanly; 5 errors remain
+  at the SAME onsets as the first cut.)
 
 The N6 seam contract HELD: zero seam-class errors batch-wide; the
 seam vetoes fired and traced. The new subjects (the S1 verdict
