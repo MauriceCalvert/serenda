@@ -197,24 +197,74 @@ groups:
       cadence_onset: "Where the cadential approach zone begins, as a fraction of the episode (0.65 = final third). Inside it the cadence bonus applies."
       beam_width: "The episode solver builds lines step by step, keeping only the best N partial solutions alive at each step (a 'beam search'). This is N. Bigger = better lines, slower composes; smaller = faster, sloppier. Not a taste knob — touch only if composes feel slow or good lines seem to be missed."
 
-  - id: cs_weights
-    title: "countersubject weights"
+  - id: countersubject
+    title: "countersubject"
     file: data/rules/cs_weights.yaml
-    note: "Expressive terms in the countersubject generator's objective. These change the CS line that accompanies the subject — historically zeroed until v1.2's calibration switched them on."
+    note: "Everything that shapes the countersubject — the line composed against the subject. The two suspension gates live in cs_weights.yaml (historically zeroed until v1.2's calibration switched them on); the remaining weights are the CS objective and span limits drawn from sg_tunables.yaml."
     curated:
+      # --- cs_weights.yaml: the expressive suspension gates ---
       - key: suspension_chain_bonus
-        label: suspension chain bonus
+        label: suspension chain (gate)
         min: 0
         max: 100
         step: 5
-        desc: "When the countersubject is composed against the subject, this rewards chains of suspensions — each clash resolving directly into preparing the next, the engine of those aching baroque sequences. Higher = the CS deliberately weaves chained dissonance against the subject; 0 = chains are unsought (the pre-v1.2 sound)."
+        desc: "The live control for chained suspensions in the countersubject — each clash resolving directly into preparing the next, the engine of those aching baroque sequences. This is the magnitude the generator-side 'CS suspension chain weight' switches on. Higher = the CS deliberately weaves chained dissonance against the subject; 0 = chains are unsought (the pre-v1.2 sound)."
       - key: suspension_individual_bonus
-        label: suspension each
+        label: suspension each (gate)
         min: 0
         max: 60
         step: 5
-        desc: "Reward per single (unchained) suspension in the countersubject. The chain bonus above stacks on top of this. Raise for a CS that leans into expressive clashes even when it can't chain them."
-    scan_desc: "Countersubject objective weight — rewards a property of the CS line during its CP-SAT solve."
+        desc: "The live control for single (unchained) suspensions in the countersubject. The chain gate above stacks on top of this. Raise for a CS that leans into expressive clashes even when it can't chain them."
+      # --- sg_tunables.yaml: the CS objective + span knobs (moved here) ---
+      - key: contrary_motion_bonus
+        file: data/rules/sg_tunables.yaml
+        label: CS contrary motion
+        min: 0
+        max: 80
+        step: 5
+        desc: "When the countersubject is composed against the subject, reward per strong beat where they move in opposite directions. The CS counterpart of the episode solver's contrary bonus: higher = a CS that visibly mirrors and balances the subject."
+      - key: stepwise_bonus
+        file: data/rules/sg_tunables.yaml
+        label: CS stepwise motion
+        min: 0
+        max: 80
+        step: 5
+        desc: "Reward for the countersubject moving by step. Raise for a smooth, flowing CS under an angular subject; lower if the CS may be as jumpy as the subject. NOTE: before v1.4 this knob was accidentally disconnected (the CS solve hardcoded 0); it is live now, and the default moved to 0 to preserve the v8 sound."
+      - key: oblique_motion_bonus
+        file: data/rules/sg_tunables.yaml
+        label: CS oblique motion
+        min: 0
+        max: 80
+        step: 5
+        desc: "CS objective reward for oblique motion against the subject (one part holds while the other moves) — the third motion type besides contrary and similar. At 0 it is treated as neutral."
+      - key: harmonic_direction_bonus
+        file: data/rules/sg_tunables.yaml
+        label: CS harmonic direction
+        min: 0
+        max: 80
+        step: 5
+        desc: "Reward for the CS tracing a purposeful harmonic trajectory. Currently unconsumed by the code (finding #0004) — moving it does nothing yet."
+      - key: cs_max_descent_diatonic
+        file: data/rules/sg_tunables.yaml
+        label: CS max descent
+        min: 0
+        max: 12
+        step: 1
+        desc: "How far the countersubject may sink, net, below its starting point (in scale steps). Keeps the CS from burrowing under the texture."
+      - key: suspension_chain_bonus
+        file: data/rules/sg_tunables.yaml
+        label: CS suspension chain weight
+        min: 0
+        max: 100
+        step: 5
+        desc: "Generator-side weight for chained suspensions in the CS solve. This is the magnitude; the 'suspension chain (gate)' above (cs_weights.yaml) is what switches it on. With the gate at 0 this has no effect."
+      - key: suspension_individual_bonus
+        file: data/rules/sg_tunables.yaml
+        label: CS suspension each weight
+        min: 0
+        max: 60
+        step: 5
+        desc: "Generator-side weight per single suspension in the CS solve — gated by 'suspension each (gate)' above (cs_weights.yaml), same as the chain weight."
 
   - id: affect
     title: "affect · {affect}"
@@ -259,32 +309,97 @@ groups:
         step: 1
         desc: "Upper bound on note density. Raise both bounds for busier, more virtuosic subjects; lower both for broad, singing ones."
     scan_docs:
-      interval_vocabulary.min_characteristic_leap_semitones: "The smallest interval that counts as a 'characteristic leap' — the memorable jump that gives a subject its profile (the kopfmotiv is required to contain at least one; see the subject-generator group). 4 semitones = a major third."
+      interval_vocabulary.min_characteristic_leap_semitones: "The smallest interval that counts as a 'characteristic leap' — the memorable jump that gives a subject its profile (the kopfmotiv is required to contain at least one; see the subject · kopfmotiv group). 4 semitones = a major third."
 
-  - id: sg_tunables
-    title: "subject generator"
+  - id: subject_kopfmotiv
+    title: "subject · kopfmotiv"
     file: data/rules/sg_tunables.yaml
-    note: "Calibration of the subject/countersubject generator (migrated out of sg_constants.py). These change which subjects every seed produces — the frozen v8 behaviour is these defaults, not the knobs."
-    scan_rest: true
+    note: "The kopfmotiv is the subject's opening gesture — the first few notes, the part you whistle. These knobs select it, bound its span, fix its character, and admit the curated head-gesture vocabulary. The frozen v8 behaviour is these defaults, not the knobs."
     curated:
-      - key: figure_weight
-        label: figure regularity
+      - key: gesture_pool_bias
+        label: gesture pool bias
         min: 0
-        max: 300
-        step: 5
-        desc: "After the opening motif, the generator composes the rest of the subject with an optimiser. 'Figures' are stock baroque melodic patterns — turns, scale runs, broken chords. Every time a candidate continuation lands one cleanly, it earns this many points. High = subjects built almost entirely from classic figures (idiomatic, safe, can turn generic); low = freer, stranger lines. At 100 this is the loudest voice in the objective — the other bonuses are 10–50."
-      - key: oscillation_penalty
-        label: oscillation penalty
+        max: 1
+        step: 0.05
+        desc: "Phase S S1 (v1.5): admits the curated head-gesture vocabulary — hammer strokes, leap-and-fill triads, dance openings — as candidate subject openings alongside the machine-enumerated ones, and adds this bonus to their ranking score. Opening scores run 0-1, so 0.2 is a thumb on the scale and 1.0 means a surviving gesture always wins. At 0 the gestures are not even considered (the frozen v8 sound). Gesture-born subjects show their gesture's name on the candidate card."
+      - key: km_leap_floor_diatonic
+        label: kopfmotiv leap floor
+        min: 2
+        max: 6
+        step: 1
+        desc: "Smallest interval that counts as a characteristic leap in the opening gesture, in scale steps (3 = a fourth). Raise it and only bigger jumps satisfy the 'min leaps' requirement."
+      - key: km_min_characteristic_leaps
+        label: kopfmotiv min leaps
         min: 0
-        max: 150
-        step: 5
-        desc: "Penalty for A-B-A note patterns in the subject — bouncing straight back to the note just left. Strong medicine against noodly, indecisive openings. Lower it if subjects feel too straight-line."
+        max: 3
+        step: 1
+        desc: "How many characteristic leaps (jumps of at least the leap floor) the opening gesture MUST contain. At 1, every subject opens with at least one memorable jump; at 0, purely stepwise openings become legal."
+      - key: kopfmotiv_min_pool
+        label: kopfmotiv min pool
+        min: 1
+        max: 60
+        step: 1
+        desc: "If quality filtering leaves fewer opening gestures than this, the generator relaxes to refill the pool. Raise for more enforced variety."
+      - key: kopfmotiv_quality_threshold
+        label: kopfmotiv quality min
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Opening gestures are quality-scored 0–1, and only those above this bar enter the pool. Raise toward 0.9 for fewer, choicer openings (generation may slow or fail as the pool starves); lower to admit rougher ones."
+      - key: kopfmotiv_span_fugue
+        label: kopfmotiv span fugue
+        min: 3
+        max: 12
+        step: 1
+        desc: "Widest range the opening gesture may cover for fugue subjects, in scale steps. Fugue openings are kept tighter (5 ≈ a sixth) than invention openings because they must survive stretto."
+      - key: kopfmotiv_span_inv
+        label: kopfmotiv span inv
+        min: 3
+        max: 16
+        step: 1
+        desc: "Widest range the opening gesture may cover for invention subjects (9 ≈ a tenth) — inventions can afford rangier openings."
+      - key: km_tonic_max_count
+        label: kopfmotiv tonic max
+        min: 0
+        max: 4
+        step: 1
+        desc: "How many times the tonic note may appear inside the opening gesture itself (stricter than the whole-subject cap)."
+      - key: kopfmotiv_top_k
+        label: kopfmotiv top-k
+        min: 1
+        max: 20
+        step: 1
+        desc: "How many of the best opening gestures are carried forward into full-subject building. Small = the generator commits to its few favourites; large = more variety explored per seed, at some cost in generation time."
+
+  - id: subject_line
+    title: "subject · line"
+    file: data/rules/sg_tunables.yaml
+    note: "After the opening gesture, the generator composes the rest of the subject with an optimiser. These weights shape that line — its figures, span, leaps and stepwise motion. The frozen v8 behaviour is these defaults, not the knobs."
+    curated:
       - key: ascending_bonus
         label: ascending bonus
         min: 0
         max: 50
         step: 1
         desc: "Small reward for upward melodic moves that agree with the affect's ascending bias. Raising it pushes subjects toward climbing shapes regardless of affect."
+      - key: figure_weight
+        label: figure regularity
+        min: 0
+        max: 300
+        step: 5
+        desc: "After the opening motif, the generator composes the rest of the subject with an optimiser. 'Figures' are stock baroque melodic patterns — turns, scale runs, broken chords. Every time a candidate continuation lands one cleanly, it earns this many points. High = subjects built almost entirely from classic figures (idiomatic, safe, can turn generic); low = freer, stranger lines. At 100 this is the loudest voice in the objective — the other bonuses are 10–50."
+      - key: leap_bonus
+        label: leap bonus
+        min: 0
+        max: 80
+        step: 5
+        desc: "Reward for characteristic leaps in the subject continuation — the jumps that give a theme its memorable profile. Higher = jumpier, more angular subjects; lower = subjects that live by step."
+      - key: oscillation_penalty
+        label: oscillation penalty
+        min: 0
+        max: 150
+        step: 5
+        desc: "Penalty for A-B-A note patterns in the subject — bouncing straight back to the note just left. Strong medicine against noodly, indecisive openings. Lower it if subjects feel too straight-line."
       - key: span_bonus
         label: span bonus
         min: 0
@@ -303,74 +418,45 @@ groups:
         max: 16
         step: 1
         desc: "The preferred maximum subject range, in scale steps (10 ≈ a tenth). Below it the span bonus rewards width; beyond it the excess penalty bites. Raise both limits to breed rangy, sweeping subjects."
-      - key: leap_bonus
-        label: leap bonus
-        min: 0
-        max: 80
-        step: 5
-        desc: "Reward for characteristic leaps in the subject continuation — the jumps that give a theme its memorable profile. Higher = jumpier, more angular subjects; lower = subjects that live by step."
+      - key: subject_max_span_diatonic
+        label: subject max span
+        min: 6
+        max: 21
+        step: 1
+        desc: "Hard ceiling on the whole subject's range, in scale steps (14 = two octaves). The pair gate separately rejects pairs too wide to keep both voices on the keyboard."
       - key: subject_step_weight
         label: subject stepwise weight
         min: 0
         max: 80
         step: 5
         desc: "The leap-diet lever (v1.4, OD-2). Reward for the SUBJECT moving by step, scaled by the affect's own step bias (Klage 0.60 walks more than Freude). 0 = the frozen v8 objective. The sweep's shortlist pairs this with the leap bonus: try 40 here with leap bonus 10."
-      - key: gesture_pool_bias
-        label: gesture pool bias
-        min: 0
-        max: 1
-        step: 0.05
-        desc: "Phase S S1 (v1.5): admits the curated head-gesture vocabulary — hammer strokes, leap-and-fill triads, dance openings — as candidate subject openings alongside the machine-enumerated ones, and adds this bonus to their ranking score. Opening scores run 0-1, so 0.2 is a thumb on the scale and 1.0 means a surviving gesture always wins. At 0 the gestures are not even considered (the frozen v8 sound). Gesture-born subjects show their gesture's name on the candidate card."
-      - key: contrary_motion_bonus
-        label: CS contrary motion
-        min: 0
-        max: 80
-        step: 5
-        desc: "When the countersubject is composed against the subject, reward per strong beat where they move in opposite directions. The CS counterpart of the episode solver's contrary bonus: higher = a CS that visibly mirrors and balances the subject."
-      - key: stepwise_bonus
-        label: CS stepwise motion
-        min: 0
-        max: 80
-        step: 5
-        desc: "Reward for the countersubject moving by step. Raise for a smooth, flowing CS under an angular subject; lower if the CS may be as jumpy as the subject. NOTE: before v1.4 this knob was accidentally disconnected (the CS solve hardcoded 0); it is live now, and the default moved to 0 to preserve the v8 sound."
-      - key: kopfmotiv_quality_threshold
-        label: kopfmotiv quality min
-        min: 0
-        max: 1
-        step: 0.05
-        desc: "The kopfmotiv is the subject's opening gesture — its first few notes, the part you whistle. Candidates are quality-scored 0–1, and only those above this bar enter the pool. Raise toward 0.9 for fewer, choicer openings (generation may slow or fail as the pool starves); lower to admit rougher ones."
-      - key: kopfmotiv_top_k
-        label: kopfmotiv top-k
-        min: 1
-        max: 20
-        step: 1
-        desc: "How many of the best opening gestures are carried forward into full-subject building. Small = the generator commits to its few favourites; large = more variety explored per seed, at some cost in generation time."
-      - key: km_min_characteristic_leaps
-        label: km min leaps
-        min: 0
-        max: 3
-        step: 1
-        desc: "How many characteristic leaps (jumps of at least the leap floor) the opening gesture MUST contain. At 1, every subject opens with at least one memorable jump; at 0, purely stepwise openings become legal."
       - key: tonic_max_recurrence
         label: tonic recurrence max
         min: 1
         max: 4
         step: 1
         desc: "How often the subject may restate the tonic (home) note. Hammering the tonic makes a theme static and obvious; this caps it. Raise to allow more grounded, tonic-anchored subjects."
+
+  - id: subject_pair
+    title: "subject · pair scoring"
+    file: data/rules/sg_tunables.yaml
+    scan_rest: true
+    note: "How finished subject+countersubject pairs are ranked and how many are tried before the generator picks. The six-element weight vectors (under 'show all') decide which qualities a fugue vs an invention prizes; they should each roughly sum to 1."
+    curated:
+      - key: complementarity_min
+        label: complementarity min
+        min: 0
+        max: 1
+        step: 0.05
+        desc: "Minimum rhythmic complementarity between subject and CS (0–1): when one moves, the other should hold. Below this bar the pair is rejected as rhythmic lock-step. Raise toward 0.5 for pairs that interlock like gears."
+      - key: phase3_subject_cap
+        label: subjects per kopfmotiv
+        min: 1
+        max: 100
+        step: 1
+        desc: "How many complete subjects are built per opening gesture before the generator picks. More = better choices, slower seeds."
+    scan_desc: "Pair-scoring weight vector entry — one quality's share of the verdict that ranks finished subject+CS pairs."
     scan_docs:
-      kopfmotiv_span_fugue: "Widest range the opening gesture may cover for fugue subjects, in scale steps. Fugue openings are kept tighter (5 ≈ a sixth) than invention openings because they must survive stretto."
-      kopfmotiv_span_inv: "Widest range the opening gesture may cover for invention subjects (9 ≈ a tenth) — inventions can afford rangier openings."
-      subject_max_span_diatonic: "Hard ceiling on the whole subject's range, in scale steps (14 = two octaves). The pair gate separately rejects pairs too wide to keep both voices on the keyboard."
-      cs_max_descent_diatonic: "How far the countersubject may sink, net, below its starting point (in scale steps). Keeps the CS from burrowing under the texture."
-      km_tonic_max_count: "How many times the tonic note may appear inside the opening gesture itself (stricter than the whole-subject cap)."
-      km_leap_floor_diatonic: "Smallest interval that counts as a characteristic leap in the opening gesture, in scale steps (3 = a fourth)."
-      phase3_subject_cap: "How many complete subjects are built per opening gesture before the generator picks. More = better choices, slower seeds."
-      kopfmotiv_min_pool: "If quality filtering leaves fewer opening gestures than this, the generator relaxes to refill the pool. Raise for more enforced variety."
-      complementarity_min: "Minimum rhythmic complementarity between subject and CS (0–1): when one moves, the other should hold. Below this bar the pair is rejected as rhythmic lock-step. Raise toward 0.5 for pairs that interlock like gears."
-      oblique_motion_bonus: "CS objective reward for oblique motion against the subject (one part holds while the other moves)."
-      suspension_chain_bonus: "Generator-side weight for chained suspensions in the CS solve. NOTE: gated by data/rules/cs_weights.yaml — the countersubject-weights group is the live control; this is the magnitude it switches on."
-      suspension_individual_bonus: "Generator-side weight per single suspension in the CS solve — gated by cs_weights.yaml, same as the chain weight."
-      harmonic_direction_bonus: "Reward for the CS tracing a purposeful harmonic trajectory. Currently unconsumed by the code (finding #0004) — moving it does nothing yet."
       fugue_weights.0: "Fugue pair-scoring weight 1/6: stretto viability — can the opening overlap itself? The heaviest factor for fugues (these six should roughly sum to 1)."
       fugue_weights.1: "Fugue weight 2/6: inversion consonance — does the pair still sound good with the voices swapped octave-wise?"
       fugue_weights.2: "Fugue weight 3/6: tonal answer compatibility — how gracefully the subject survives the answer's adjustments."

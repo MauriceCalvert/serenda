@@ -46,8 +46,10 @@ repo's Python 3.14.
 Audition subject pairs without composing full pieces. "generate"
 runs the raw generator for N consecutive seeds in the shadow
 (~1–3 s each) with the current knob overrides applied — including the
-"subject generator" group, which is `data/rules/sg_tunables.yaml`
-(the calibration values migrated out of `sg_constants.py`). Each
+"subject · *" groups (kopfmotiv / line / pair scoring) and the
+countersubject group, which between them edit `data/rules/sg_tunables.yaml`
+and `data/rules/cs_weights.yaml` (the calibration values migrated out
+of `sg_constants.py`). Each
 candidate card shows the pair-scorer breakdown (hover the score), the
 driver's piece-clean pair-gate verdict, and plays the canonical
 statement alignment (subject above CS) through the instrument
