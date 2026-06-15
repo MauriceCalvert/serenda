@@ -1,5 +1,59 @@
 # Completed
 
+## 2026-06-15 (21:30) 3-bar invention subjects: scalar length, tunable head-note ceiling, planner robustness
+
+Branch `claude/three-bar-subjects` (off master a77c8ba). Goal: admit the
+long head gestures the 2-bar kopfmotiv budget locked out, by lengthening
+the invention subject to 3 bars and widening the head-note ceiling. Two
+commits.
+
+**Step 1 (cf2c5b2, byte-identical refactor):** `subject_length_bars`
+became a single positive int (was a `[min,max]` pair both genres always
+set to min==max -- a dead degree of freedom). `KM_MAX_NOTES_OFFSET` (the
+kopfmotiv head-note ceiling, km_max = subject_length_bars + offset) moved
+from an sg_constants literal to a tunable. Lab: new `genre` manifest group
+exposes `subject_length_bars`; `km_max_notes_offset` documented under the
+sg_tunables group. Docs (grammar.md Tier1, subject_architecture.md Tier2,
+rules.md) updated off the old schema. generate() kept a degenerate
+randint(n,n) so the rng stream position held -- verified byte-identical
+(all five batch .note/.mid sha1 unchanged at the committed default; suite
+447 passed).
+
+**Step 2 (this commit, output change):** invention `subject_length_bars`
+2 -> 3; `km_max_notes_offset` 2 -> 3 (km_max = 6 at 3 bars, enough for the
+six-note gestures); the transitional randint(n,n) draw removed (clean
+scalar assignment) in generate() and gesture_sweep. The episode planner's
+hard `assert total_planned <= available` is replaced by graceful handling
+(D015): a 3-bar subject makes entry_bars 3, and tiling leaves the
+occasional 1-bar connective gap shorter than a single statement span
+(~1.5 bars); since the statement span is fixed and n_reps cannot drop
+below 1, the single statement is emitted and the renderer clips it to the
+gap boundary via the existing R016 truncation (rep_end = min(episode_end,
+...)) -- the same mechanism episode tails already use. A short gap is a
+fillable connective, not an instability.
+
+**Bob (perceptual):** The subjects breathe longer -- a 3-bar arc with an
+extended Fortspinnung rather than the compact 2-bar statement. Characters
+the 2-bar head budget had locked out now open subjects: `dance_bourree_
+upbeat` (C_42, an upbeat step-leap-fill) and `triadic_wide_4` (Am_99, the
+bold wide opening). Smoothness holds across the batch (0.43-0.55, census
+stepwise ~0.39-0.58), comparable to the 2-bar default with a touch more
+spread (C_7 dips to 0.43, Am_99 rises to 0.55). Two pieces close with a
+one-bar truncated dominant-prep connective into the final cadence -- short
+by design, to be checked by ear. This wants the operator's audition before
+the 3-bar default is blessed.
+
+**Chaz (architectural):** entry_bars = ceil(subject_bars) steps 2 -> 3 and
+propagates through the formal layout; the only structural break was the
+sub-minimal tail gap, now absorbed at the episode planner's own boundary
+(no downstream patch -- the renderer already owned R016 truncation). Batch
+criterion-2 errors fell 5 -> 1 (the surviving one is Am_2026's cadence
+unprepared_dissonance, pre-existing class, not introduced here). Full
+suite 447 passed / 3 skipped / 1 xfailed; validate.py clean (26 findings).
+The 2-bar path is untouched and still exercised by the test fixtures and
+fugue_2. The 3-bar default is now a single genre-file value plus a tunable
+offset, both lab-exposed -- the operator can retune or revert without code.
+
 ## 2026-06-15 Phase S gate waivers + survival funnel + retry-parallel speedup
 
 Branch `claude/gesture-funnel`. Let the full head-gesture vocabulary reach

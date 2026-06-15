@@ -23,7 +23,7 @@ tonic_max_recurrence: 2      # tonic repetitions allowed in the subject
 km_tonic_max_count: 1        # tonic occurrences allowed in the kopfmotiv
 km_min_characteristic_leaps: 1  # realised leaps the kopfmotiv must contain
 km_leap_floor_diatonic: 3    # smallest interval counting as such a leap (3 = fourth)
-km_max_notes_offset: 2       # km_max = subject_length_bars + this (head-note ceiling)
+km_max_notes_offset: 3       # km_max = subject_length_bars + this (head-note ceiling)
 
 # --- Kopfmotiv selection / pooling ---
 kopfmotiv_top_k: 5           # candidates carried into phase 3

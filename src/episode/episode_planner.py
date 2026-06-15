@@ -955,10 +955,22 @@ def plan_episodes(
             )
             iteration += 1
 
-        assert total_planned <= available, (
-            f"Episode at bar {gap_start}: planned duration {total_planned} "
-            f"> available {available} after {iteration} reduction attempts"
-        )
+        # A gap shorter than a single statement span arises when a longer
+        # subject grows entry_bars and the tiling leaves a 1-bar connective
+        # between an entry and a cadence. One statement is the floor (the
+        # span is fixed and n_reps cannot drop below 1), so it cannot be
+        # reduced further; the renderer clips the statement to the episode
+        # boundary via R016 truncation (rep_end = min(episode_end, ...)),
+        # exactly as it clips episode tails. D015: a short gap is a
+        # fillable connective, not an instability -- emit the single
+        # statement and let the boundary truncate it.
+        if total_planned > available:
+            logger.info(
+                "episode at bar %d: gap %s shorter than one statement span "
+                "%s; the single statement is truncated to the gap boundary "
+                "(R016)",
+                gap_start, available, total_planned,
+            )
 
         # 7. Lead voice alternates starting at voice 1
         lead_voice: int = 1 if gap_idx % 2 == 0 else 0

@@ -123,14 +123,7 @@ def _generate_single_seed(
     """
     rng: random.Random = random.Random(seed)
     bl: Fraction = bar_length(metre=brief.metre)
-    # Subject length is a fixed scalar. The degenerate randint(n, n) draw
-    # is retained transitionally so the schema refactor consumes the same
-    # rng position as v8 (A005) and stays byte-identical; it is removed
-    # when the longer length is activated.
-    length_bars: int = rng.randint(
-        brief.subject_length_bars,
-        brief.subject_length_bars,
-    )
+    length_bars: int = brief.subject_length_bars
     _logger.debug("length_bars=%d, bar_length=%s", length_bars, bl)
 
     total_dur: Fraction = bl * length_bars
