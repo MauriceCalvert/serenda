@@ -23,6 +23,9 @@ from subject_generator.sg_constants import (
     CONTRARY_MOTION_BONUS,
     FIGURE_WEIGHT,
     LEAP_BONUS,
+    LINE_SPAN_EXCESS_PENALTY,
+    LINE_SPAN_SAFETY_CEILING,
+    LINE_SPAN_SOFT_TARGET,
     OBLIQUE_MOTION_BONUS,
     OSCILLATION_PENALTY,
     SEED_COUNT,
@@ -39,7 +42,7 @@ from subject_generator.continuation import (
 from subject_generator.countersubject import generate_countersubject
 from subject_generator.gestures import gesture_seeds
 from subject_generator.kopfmotiv import search_kopfmotiv
-from subject_generator.sg_constants import GESTURE_GATE_WAIVERS, GESTURE_POOL_BIAS
+from subject_generator.sg_constants import GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
 from subject_generator.metre import bar_length, build_onset_list
 from subject_generator.objective import (
@@ -165,7 +168,6 @@ def _generate_single_seed(
         rng=rng,
         gesture_seeds=seeds_for_search,
         gesture_bias=GESTURE_POOL_BIAS,
-        gate_waivers=GESTURE_GATE_WAIVERS,
     )
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
@@ -195,6 +197,11 @@ def _generate_single_seed(
         span_excess_penalty=SPAN_EXCESS_PENALTY,
         span_soft_limit=SPAN_SOFT_LIMIT,
         stepwise_bonus=subject_stepwise_bonus,
+        # #0027 Move 4: the subject continuation solve carries the line-span
+        # texture cost (the subject line is the wider voice; its span drove
+        # the old hard reject). The CS solve carries it too (countersubject).
+        line_span_excess_penalty=LINE_SPAN_EXCESS_PENALTY,
+        line_span_soft_target=LINE_SPAN_SOFT_TARGET,
     )
     closing_degrees: frozenset[int] = (
         KADENZ_CLOSING_DEGREES_MODULATING if brief.subject_modulates
@@ -464,11 +471,15 @@ def _detect_answer_type(
 MAX_PAIR_ATTEMPTS: int = 30
 _PAIR_SEED_STRIDE: int = 100_003  # prime stride keeps retry seeds disjoint
 
-# Maximum line span in diatonic steps (13 ~ a ninth short of two
-# octaves). A wider subject occupies most of a hand range by itself;
-# no octave anchoring can then keep the two voices both coupled
-# (spacing <= 30) and uncrossed (L004). v1 texture calibration.
-MAX_LINE_SPAN_DIATONIC: int = 13
+# #0027 Move 4: the line-span constraint is now a RELAXABLE cost in the
+# continuation / CS solve (LINE_SPAN_SOFT_TARGET, priced by
+# LINE_SPAN_EXCESS_PENALTY), so the solve prefers a coupled line and only
+# a sanctioned gesture that cannot be kept narrow widens the hand. The
+# former hard reject at 13 is demoted to a high SAFETY CEILING that fires
+# only on a genuinely unplayable span (a wider subject occupies most of a
+# hand by itself: no octave anchoring can then keep the two voices both
+# coupled, spacing <= 30, and uncrossed, L004). v1 texture calibration.
+MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
 
 
 def _pair_statement_faults(
@@ -557,7 +568,8 @@ def _attempt_pair(
     if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
         _logger.info(
             "pair from seed %d rejected: line span %d diatonic steps "
-            "exceeds %d (texture cannot stay coupled)",
+            "exceeds the safety ceiling %d (the line-span SOFT cost in the "
+            "solve preferred narrower; this pair is genuinely unplayable)",
             seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
         )
         return None

@@ -1,5 +1,12 @@
 # Handoff: reconsider D013? (Serenda, after the Phase S waiver + funnel work)
 
+> **SUPERSEDED 2026-06-15 (#0027, #0028).** This handoff predates the
+> approved "affect-owned gesture admission" design. `gesture_gate_waivers`
+> is deleted; its tuning recommendation below is moot. D013 was kept HARD
+> (the design's ruling); the line-span hard reject became a relaxable
+> solve cost. The residual "gestures hit D013 in the statement walk"
+> question is now tracked as finding #0028. Kept for historical context.
+
 Paste the prompt below into a new chat to continue. It is self-contained.
 
 ---

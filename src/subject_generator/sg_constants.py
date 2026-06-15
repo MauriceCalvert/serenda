@@ -71,20 +71,6 @@ def tunable_floats(name: str, count: int) -> tuple[float, ...]:
     return tuple(float(v) for v in value)
 
 
-def tunable_str_set(name: str, valid: frozenset[str]) -> frozenset[str]:
-    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
-    value: object = _TUNABLES[name]
-    assert isinstance(value, list) and all(isinstance(v, str) for v in value), (
-        f"sg_tunables.yaml key {name!r} must be a list of strings, got {value!r}"
-    )
-    for v in value:
-        assert v in valid, (
-            f"sg_tunables.yaml key {name!r} has unknown entry {v!r}; "
-            f"expected a subset of {sorted(valid)}"
-        )
-    return frozenset(value)
-
-
 # ---------------------------------------------------------------------------
 # Zone note-count derivation
 # ---------------------------------------------------------------------------
@@ -281,6 +267,15 @@ SPAN_SOFT_LIMIT:          int = tunable_int("span_soft_limit")
 # it. 0 = the frozen v8 objective.
 SUBJECT_STEP_WEIGHT:      int = tunable_int("subject_step_weight")
 
+# #0027 Move 4: line span as a relaxable texture cost (R014). The solve
+# prefers a line within LINE_SPAN_SOFT_TARGET; LINE_SPAN_EXCESS_PENALTY
+# prices each diatonic step beyond it; the hard pair reject is demoted to
+# LINE_SPAN_SAFETY_CEILING (well above the soft target). PROVISIONAL --
+# the weight awaits operator calibration against the R014 hierarchy.
+LINE_SPAN_SOFT_TARGET:     int = tunable_int("line_span_soft_target")
+LINE_SPAN_EXCESS_PENALTY:  int = tunable_int("line_span_excess_penalty")
+LINE_SPAN_SAFETY_CEILING:  int = tunable_int("line_span_safety_ceiling")
+
 # Phase S S1 (v1_5 OD-A route c, wire-but-zeroed): score bonus added
 # to gesture-born kopfmotiv candidates. Kopfmotiv scores live in
 # [0, 1], so 1.0 puts every surviving gesture above every v8
@@ -288,26 +283,15 @@ SUBJECT_STEP_WEIGHT:      int = tunable_int("subject_step_weight")
 # generator (including its rng stream) is byte-identical v8.
 GESTURE_POOL_BIAS:        float = tunable_float("gesture_pool_bias")
 
-# Phase S Step 3 (v1_5 OD-A): the kopfmotiv gates split into a LEGALITY
-# group (always applied to every candidate) and an INTEREST group
-# (memorability heuristics). These are the INTEREST-gate names, the only
-# gates the gesture-born loop may waive; each is a symbolic constant (L002)
-# and the tonic cap is its own entry so it can be ruled on independently.
-GATE_NO_REPEAT:           str = "no_repeat"
-GATE_CHARACTERISTIC_LEAP: str = "characteristic_leap"
-GATE_TONIC_CAP:           str = "tonic_cap"
-GESTURE_INTEREST_GATES: frozenset[str] = frozenset({
-    GATE_NO_REPEAT, GATE_CHARACTERISTIC_LEAP, GATE_TONIC_CAP,
-})
-
-# Phase S Step 3 (v1_5 OD-A, wire-but-zeroed): the set of interest gates
-# the gesture-born loop waives. Data, not hardcoded skipping (A001/A003/
-# R014). DEFAULT EMPTY == today's strict behaviour: gestures face every
-# gate, so output is byte-identical v8 at any gesture_pool_bias. The brute
-# enumeration NEVER waives; only the gesture loop reads this set.
-GESTURE_GATE_WAIVERS: frozenset[str] = tunable_str_set(
-    "gesture_gate_waivers", GESTURE_INTEREST_GATES,
-)
+# #0027 (affect-owned gesture admission): the kopfmotiv interest gates
+# (no_repeat, tonic cap, characteristic leap -- _passes_interest_filters)
+# are memorability heuristics for the MACHINE-ENUMERATED pool only; they
+# never judge a curated gesture. A gesture's admission is the affect's
+# allow-list membership (ResolvedBrief.allowed_gestures), declared in the
+# affect YAML. The Phase S `gesture_gate_waivers` mechanism (a global
+# per-gate suppress switch) is retired -- it was the wrong granularity
+# (global, not per-affect) and the wrong question (suppress a quality
+# check rather than declare musical compatibility).
 
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).

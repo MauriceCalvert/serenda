@@ -10,6 +10,7 @@ import yaml
 
 from planner import key_journey_resolver
 from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
+from subject_generator.gestures import load_head_gestures
 from exordium.exordium_recipe import load_recipe
 from common.constants import (
     _ROOT,
@@ -182,6 +183,28 @@ def resolve(
         min_characteristic_leap_semitones=int(iv["min_characteristic_leap_semitones"]),
     )
 
+    # Affect-owned gesture admission (#0027): the affect declares which
+    # head gestures it admits. This is the whole character filter for
+    # curated gestures, so it is required (an affect that admits none must
+    # say so with an empty list, not by omission) and every name is
+    # validated against the gesture vocabulary -- a typo must fail loudly
+    # at resolve time, not silently admit nothing.
+    allowed_gestures_raw = affect_data.get("allowed_gestures")
+    assert isinstance(allowed_gestures_raw, list) and all(
+        isinstance(g, str) for g in allowed_gestures_raw
+    ), (
+        f"affect {affect_name!r}: allowed_gestures must be a list of gesture "
+        f"names (use [] to admit none), got {allowed_gestures_raw!r}"
+    )
+    known_gestures: frozenset[str] = frozenset(load_head_gestures())
+    for gesture_name in allowed_gestures_raw:
+        assert gesture_name in known_gestures, (
+            f"affect {affect_name!r}: allowed_gestures names {gesture_name!r}, "
+            f"which is not a head gesture in head_gestures.yaml. Known "
+            f"gestures: {sorted(known_gestures)}"
+        )
+    allowed_gestures: frozenset[str] = frozenset(allowed_gestures_raw)
+
     if mode not in VALID_MODES:
         raise ValueError(f"affect mode must be in {VALID_MODES}, got {mode!r}")
     if (
@@ -347,4 +370,5 @@ def resolve(
         contour=contour,
         interval_vocabulary=interval_vocabulary,
         anacrusis=anacrusis,
+        allowed_gestures=allowed_gestures,
     )

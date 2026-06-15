@@ -50,6 +50,18 @@ span_soft_limit: 10          # preferred max span (diatonic steps)
 # round(subject_step_weight * affect step_bias).
 subject_step_weight: 40
 
+# #0027 Move 4: line span (the two voices' coupling width) as a RELAXABLE
+# texture cost, replacing the hard post-hoc reject that dropped wide
+# subjects in generate()._attempt_pair. The solve is gently pushed to keep
+# the line within the soft target; only a sanctioned gesture that cannot be
+# kept narrow widens the hand. The hard reject is demoted to a high safety
+# ceiling. PROVISIONAL weight + target -- awaits operator calibration
+# against the R014 hierarchy and a subjects-tab re-audition (the line-span
+# cost is intentionally output-changing for ALL pairs).
+line_span_soft_target: 13     # preferred max line span (diatonic steps)
+line_span_excess_penalty: 25  # cost per diatonic step beyond the target
+line_span_safety_ceiling: 16  # hard pair reject only past this (was 13)
+
 # Phase S S1 (v1_5 OD-A route c): bonus added to kopfmotiv candidates
 # instantiated from the head-gesture vocabulary
 # (data/subject_gestures/head_gestures.yaml); also the positional
@@ -63,14 +75,11 @@ subject_step_weight: 40
 # the YAML default's type, and this knob takes fractional values.)
 gesture_pool_bias: 0.5
 
-# Phase S Step 3 (v1_5 OD-A): interest gates the gesture-born kopfmotiv
-# loop waives. A subset of [no_repeat, characteristic_leap, tonic_cap].
-# DEFAULT EMPTY -- gestures face every gate, so output is byte-identical
-# v8 at any gesture_pool_bias. The brute enumeration never waives. The
-# legality gates (opening degree, max leap, strong-beat chord membership,
-# inversion consonance, stretto compatibility, answer derivation) always
-# apply to every candidate and are NOT listed here.
-gesture_gate_waivers: []
+# #0027 (affect-owned gesture admission): the Phase S `gesture_gate_waivers`
+# knob is retired. Gesture admission is now the affect's allow-list
+# (data/rhetoric/affects/*.yaml allowed_gestures), not a global per-gate
+# suppress switch. The enumerator's interest gates judge enumerated
+# candidates only.
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30

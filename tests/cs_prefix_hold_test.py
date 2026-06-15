@@ -1,8 +1,10 @@
 """Regression for #0025: the CS solver honours a hold in its fixed prefix.
 
-The Phase S no_repeat waiver (an ADJACENT-repeat interest gate) admits
-repeated-note heads; the transformed CS kopfmotiv then carries that hold
-into the solver's fixed prefix. The generative ADJACENT repeated-degree
+Affect-owned gesture admission (#0027) admits repeated-note (hold) heads
+-- the enumerator's interest gates no longer judge a curated gesture, so
+an allow-listed hold head reaches the pool; the transformed CS kopfmotiv
+then carries that hold into the solver's fixed prefix. The generative
+ADJACENT repeated-degree
 ban (solver.py) must not contradict the fixed prefix data, or a hold-based
 head's CS goes infeasible and the head is silently dropped (D015). The k+2
 OSCILLATION ban stays unconditional: _adjust_for_consonance can leave a

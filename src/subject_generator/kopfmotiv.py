@@ -17,9 +17,6 @@ from subject_generator.subject_checker import (
 )
 from subject_generator.sg_constants import (
     CHORD_TONES,
-    GATE_CHARACTERISTIC_LEAP,
-    GATE_NO_REPEAT,
-    GATE_TONIC_CAP,
     KM_LEAP_FLOOR_DIATONIC,
     KM_MIN_CHARACTERISTIC_LEAPS,
     KM_TONIC_MAX_COUNT,
@@ -57,7 +54,6 @@ def search_kopfmotiv(
     rng: random.Random,
     gesture_seeds: list | None = None,
     gesture_bias: float = 0.0,
-    gate_waivers: frozenset[str] = frozenset(),
 ) -> list[KopfmotivCandidate]:
     """Return top-K Kopfmotiv candidates ranked by transform utility.
 
@@ -65,23 +61,31 @@ def search_kopfmotiv(
     pitch direction is unambiguous.  Degrees and pitch levels are
     derived from the intervals.
 
-    The gates split into two named groups (Phase S Step 3): a LEGALITY
-    group -- _passes_legality_filters (opening degree, max leap) plus the
-    e/f/g checks in _evaluate_candidate (chord membership, inversion
-    consonance, stretto, answer derivation) -- applied to EVERY candidate,
-    and an INTEREST group -- _passes_interest_filters (no_repeat, tonic
-    cap, characteristic leap) -- memorability heuristics. The brute
-    enumeration applies both groups in full; the gesture-born loop applies
-    legality always and each interest gate only if it is not in
-    *gate_waivers* (A001/A003/R014: the waiver set is data, not hardcoded
-    skipping).
+    Two admission paths feed one ranked pool (#0027, affect-owned gesture
+    admission):
+
+    * ENUMERATED candidates run the full machine-pool gate stack:
+      _passes_legality_filters (opening degree, affect max-leap) and
+      _passes_interest_filters (no_repeat, tonic cap, characteristic leap
+      -- memorability heuristics tuned for the enumerator) plus the
+      e/f/g checks in _evaluate_candidate (chord membership, inversion
+      consonance, stretto). The interest heuristics run HERE and only
+      here.
+
+    * CURATED gestures (gesture_seeds) are admitted by AFFECT POLICY:
+      a seed enters the pool iff its name is in brief.allowed_gestures.
+      The interest heuristics never judge it (a gesture repeats notes or
+      runs stepwise on purpose), and its head leaps are licensed by the
+      allow-list rather than the affect's max_leap_semitones (that cap
+      governs only the generated continuation / CS). The e/f/g legality
+      checks in _evaluate_candidate stay HARD for gestures too --
+      chord membership and CS solvability are correctness, not taste.
 
     gesture_seeds (Phase S S1, v1_5 OD-A route c): concrete
     (interval-tuple, rhythm) instantiations of the head-gesture
-    vocabulary (gestures.gesture_seeds). Survivors get gesture_bias added
-    to their score and carry the gesture name. None/0.0 with empty
-    gate_waivers (the wire-but-zeroed default) leaves the v8 search
-    byte-identical.
+    vocabulary (gestures.gesture_seeds). Admitted seeds get gesture_bias
+    added to their score and carry the gesture name. None/0.0 (the
+    wire-but-zeroed default) leaves the v8 enumeration byte-identical.
     """
     assert len(rhythm_patterns) > 0, "No rhythm patterns for Kopfmotiv zone"
 
@@ -121,11 +125,10 @@ def search_kopfmotiv(
 
             if not _passes_legality_filters(degrees=deg_tuple, brief=brief):
                 continue
-            # Brute enumeration always applies the full interest group.
+            # The interest heuristics run on enumerated candidates only.
             if not _passes_interest_filters(
                 degrees=deg_tuple,
                 pitch_levels=pl_tuple,
-                waived=frozenset(),
             ):
                 continue
             for pat in patterns_for_n:
@@ -140,30 +143,24 @@ def search_kopfmotiv(
                 if candidate is not None:
                     all_candidates.append(candidate)
 
-    # Phase S S1: gesture-born candidates join the pool through the
-    # identical gate path; survivors are biased and name-tagged.
+    # #0027: curated gestures join the pool by AFFECT POLICY, not by the
+    # enumerator's heuristics. Admission is allow-list membership; the
+    # interest gates and the affect head max-leap never run on them. Only
+    # _evaluate_candidate's e/f/g legality (chord membership, inversion
+    # consonance, stretto -- hard correctness) can still drop a seed.
     if gesture_seeds:
         import dataclasses as _dc
 
-        survived: dict[str, int] = {}
+        admitted: dict[str, int] = {}
         for seed in gesture_seeds:
+            if seed.name not in brief.allowed_gestures:
+                continue
             degrees = [brief.opening_degree]
             for iv in seed.intervals:
                 degrees.append(((degrees[-1] - 1 + iv) % 7) + 1)
             pls = [0]
             for iv in seed.intervals:
                 pls.append(pls[-1] + iv)
-            # Legality always; each interest gate only if not waived (data).
-            if not _passes_legality_filters(
-                degrees=tuple(degrees), brief=brief,
-            ):
-                continue
-            if not _passes_interest_filters(
-                degrees=tuple(degrees),
-                pitch_levels=tuple(pls),
-                waived=gate_waivers,
-            ):
-                continue
             candidate = _evaluate_candidate(
                 degrees=tuple(degrees),
                 pitch_levels=tuple(pls),
@@ -179,10 +176,10 @@ def search_kopfmotiv(
                 score=candidate.score + gesture_bias,
                 gesture=seed.name,
             ))
-            survived[seed.name] = survived.get(seed.name, 0) + 1
+            admitted[seed.name] = admitted.get(seed.name, 0) + 1
         _logger.debug(
-            "gesture seeds surviving the km gates: %s",
-            sorted(survived.items()),
+            "gesture seeds admitted by the affect allow-list (post e/f/g): %s",
+            sorted(admitted.items()),
         )
 
     genre_type: str = (
@@ -308,28 +305,26 @@ def _passes_legality_filters(
 def _passes_interest_filters(
     degrees: tuple[int, ...],
     pitch_levels: tuple[int, ...],
-    waived: frozenset[str],
 ) -> bool:
-    """Interest group (memorability heuristics; individually waivable).
+    """Interest group: memorability heuristics for the ENUMERATED pool.
 
     Three gates keyed by symbolic name (L002): no_repeat (no consecutive
     repeated degrees), tonic_cap (tonic must not dominate the kopfmotiv),
-    characteristic_leap (at least one distinctive realised leap). A gate
-    named in *waived* is skipped. The brute enumeration passes
-    waived=frozenset() so it always applies all three (byte-identical v8);
-    only the gesture-born loop supplies a non-empty set.
+    characteristic_leap (at least one distinctive realised leap). These
+    are tuned for machine-enumerated candidates, where a repeated note or
+    an all-stepwise opening usually signals a dull candidate. They run on
+    enumerated candidates only (#0027): a curated gesture is pre-judged
+    interesting by curation, so the affect allow-list -- not these
+    heuristics -- decides whether it is admitted.
     """
-    if GATE_NO_REPEAT not in waived:
-        for i in range(len(degrees) - 1):
-            if degrees[i] == degrees[i + 1]:
-                return False
-    if GATE_TONIC_CAP not in waived:
-        tonic_count: int = sum(1 for d in degrees if d == 1)
-        if tonic_count > KM_TONIC_MAX_COUNT:
+    for i in range(len(degrees) - 1):
+        if degrees[i] == degrees[i + 1]:
             return False
-    if GATE_CHARACTERISTIC_LEAP not in waived:
-        if not _has_characteristic_leap(pitch_levels=pitch_levels):
-            return False
+    tonic_count: int = sum(1 for d in degrees if d == 1)
+    if tonic_count > KM_TONIC_MAX_COUNT:
+        return False
+    if not _has_characteristic_leap(pitch_levels=pitch_levels):
+        return False
     return True
 
 

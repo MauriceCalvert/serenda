@@ -11,7 +11,6 @@ from common.domain import (
     ResolvedBrief,
 )
 from subject_generator.sg_constants import (
-    TRANSFORM_SAFETY_ORDER,
     VALID_DURATIONS,
 )
 from subject_generator.generate import generate
@@ -207,14 +206,22 @@ def check_generate_answer_degrees_valid() -> None:
 
 
 def check_generate_cs_has_transform() -> None:
-    """result.cs1_transform is a non-empty string from TRANSFORM_SAFETY_ORDER
-    or "cp_sat" (the as-built label when the CS body comes straight from
-    the CP-SAT solver rather than a transform-guided kopfmotiv)."""
+    """result.cs1_transform is a non-empty label: either "cp_sat" (the CS
+    body came straight from the CP-SAT solver, no transform-guided
+    kopfmotiv) or the underlying transform name of the chosen CS kopfmotiv.
+
+    generate_cs_kopfmotiv_candidates iterates TRANSFORM_SAFETY_ORDER but
+    attaches the UNDERLYING transform name (the strategies map to
+    "inversion"), with an "_adjusted" suffix when _adjust_for_consonance
+    nudged a pitch -- so the producible values are exactly the set below.
+    (The set was previously TRANSFORM_SAFETY_ORDER, which the inversion
+    path never yields; v8 selection only ever happened to land on cp_sat
+    here. #0027 Move 4's re-audition surfaced the real contract.)"""
     brief: ResolvedBrief = _make_brief()
     result: GeneratedSubjectPair = generate(brief=brief)
     assert isinstance(result.cs1_transform, str)
     assert len(result.cs1_transform) > 0, "cs1_transform should not be empty"
-    valid_transforms: set[str] = set(TRANSFORM_SAFETY_ORDER) | {"cp_sat"}
+    valid_transforms: set[str] = {"cp_sat", "inversion", "inversion_adjusted"}
     assert result.cs1_transform in valid_transforms, (
         f"cs1_transform {result.cs1_transform!r} not in {valid_transforms}"
     )

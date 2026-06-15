@@ -1,5 +1,109 @@
 # Completed
 
+## 2026-06-15 (23:39) Affect-owned gesture admission (#0027): allow-list + gate rescope + leap split + line-span soft cost
+
+Branch `claude/nostalgic-banzai-8fe68c` (off master 31437ee). Implements
+the APPROVED design docs/Tier3_Design/affect_gesture_admission.md -- the
+four moves that retire the `gesture_gate_waivers` bandaid and let curated
+head gestures actually reach rendered output. Resolves finding #0027;
+surfaces a follow-up coupling finding #0028.
+
+**Move 1 -- affects own an allow-list.** Each affect YAML gained
+`allowed_gestures: [...]`; brief_resolver validates every name against
+head_gestures.yaml (falsifiable: two new rejection tests) and plumbs a
+frozenset to `ResolvedBrief.allowed_gestures`. The per-affect lists are
+PROVISIONAL (derived from each gesture's `character` vs the affect) and
+marked in every YAML as awaiting the operator's subjects-tab audition.
+
+**Move 2 -- interest gates enumerated-only.** `_passes_interest_filters`
+(no_repeat/tonic_cap/characteristic_leap) judges enumerated candidates
+only; gesture admission is allow-list membership. `gesture_gate_waivers`
+and all its plumbing deleted (constant, tunable, the `tunable_str_set`
+accessor it was the sole user of, the search_kopfmotiv param).
+
+**Move 3 -- leap-model split.** The gesture path no longer runs
+`_passes_legality_filters`, so the affect `max_leap_semitones` no longer
+gates the gesture head (the allow-list licenses its leaps);
+`max_leap_semitones` still governs the generated continuation / CS.
+
+Moves 1-3 are gesture-path only and VERIFIED byte-identical to master at
+`gesture_pool_bias` 0 -- all five batch seeds, .note AND .mid sha1
+unchanged (C 42/7/13, Am 99/2026). The enumerated loop is untouched.
+
+**Move 4 -- line span: hard reject -> relaxable cost (separate,
+output-changing step).** The line span is now a soft cost in the
+continuation AND CS solve (`line_span_excess_penalty` 25 beyond
+`line_span_soft_target` 13, PROVISIONAL); the hard post-hoc reject in
+`generate()._attempt_pair` is demoted from 13 to a safety ceiling of 16.
+This retires an L003 wart (a hard range-style reject in a soft-hints
+codebase) and is the D010 prevention move. It changes the solve for ALL
+pairs (re-audition), so it is NOT under the byte-identity gate.
+
+**Pipeline (committed config, bias 0.5).** Five batch seeds compose:
+Freude 42/7/13 = 1/0/0 errors; Klage 99/2026 = 2/1 errors. Klage 99's
+subject is now the `chromatic_neighbour` gesture.
+
+**Gesture funnel (tools/gesture_sweep.py, full sweep ->
+workflow/gesture_sweep.md).** BEFORE: every probe `selected: null` --
+zero gestures reach render. AFTER, by bias:
+- bias 0: no gestures instantiated (byte-identical reference).
+- bias 0.5 (committed): Freude admits {scalar_run_4, scalar_run_6,
+  triadic_ascending_3, triadic_leap_fill, dance_bourree_upbeat}, Klage
+  {chromatic_neighbour, compound_held_run}; all LEAD the pool. Klage Am 99
+  SELECTS `chromatic_neighbour` and renders. Freude's leading gestures hit
+  the D013 statement walk (hard by design) -> generate() falls back to an
+  enumerated subject (the D008 case, now finding #0028).
+- bias 1.0: the mechanism delivers end-to-end -- `triadic_leap_fill` is
+  selected for all 3 Freude seeds and renders FAULTLESS on 2; the curated
+  vocabulary is no longer dead. (rhythmic_hammer, Freude-listed, dies at
+  chord_membership_e -- the expected do-not-fix death bridging to the
+  suspension machinery.)
+
+**Bob (perceptual).** Klage Am 99, the one gesture that reaches the page:
+the head is a neighbour figure circling the tonic -- up a step, down to
+the leading tone, back to the tonic (A-B-G#-A) -- then the line descends
+in repeated 7-6 sighs (2,7,6 / 1,7,6) into a stepwise fall to the
+dominant. High confidence on the shape (it is in the degrees): it leans
+on the leading tone twice and never climbs above the second degree, so
+the gesture reads as a tight, grieving turn rather than an opening
+gambit -- apt for Klage. Low-confidence inference (I am imagining the
+sound): against its inverted countersubject it should feel close-knit,
+maybe airless; two strong-beat dissonances near bars 12 and 24 will bite.
+The Freude pieces are the same enumerated tonic-triad heads as before
+(1,5,3 descending arpeggiation) -- pleasant, unsurprising; the brighter
+driving/open gestures the affect now lists never make it past the pair
+gate, so Freude still sounds like the machine pool, not like a curated
+opening.
+
+**Chaz (architectural).** Bob says Klage 99 carries a neighbour-figure
+head and Freude carries the old triad heads. Cause: admission (#0027,
+search_kopfmotiv allow-list membership) now succeeds for both affects --
+gesture candidates lead the rng-shuffled, bias-promoted pool
+(kopfmotiv.py, GESTURE_POOL_BIAS 0.5). For Klage 99 the chosen gesture's
+pair clears `_attempt_pair`'s D013/R015 statement walk, so
+GeneratedSubjectPair.gesture is non-null and the subject_writer emits it.
+For Freude the gesture-led pairs return >=1 `parallel_perfect` from
+`_pair_statement_faults` (generate.py), `_attempt_pair` returns None, and
+the deterministic retry sequence returns an enumerated subject; pair.
+gesture is null. Location: the parallels are intrinsic to the
+subject-vs-CS statement (the CS kopfmotiv is an inversion transform of
+the gesture head, countersubject.py -> transform.generate_cs_kopfmotiv_
+candidates), not the admission gate. Fix: tracked in #0028 (fix the
+gesture-vs-CS coupling at source, D008; make the fallback non-silent).
+Move 4's line-span term is wired into both the continuation objective and
+the CS objective (solver.py line_span_excess_penalty); it is the lever
+that flipped Klage 99 from null to `chromatic_neighbour` between the
+Moves-1-3 funnel and the Moves-1-4 funnel.
+
+**OPEN for the operator (decisions to rule on):**
+1. The PROVISIONAL per-affect `allowed_gestures` contents (all 8 affects)
+   -- a musical-taste artifact; gate on the subjects-tab audition.
+2. Where the line-span cost lives -- continuation solve, CS solve, or
+   both (currently BOTH) -- and its weight/target (currently 25 / 13,
+   safety ceiling 16), calibrated against the R014 hierarchy.
+
+Full suite: 454 passed, 1 xfailed. validate.py: 28 findings valid.
+
 ## 2026-06-15 (21:30) 3-bar invention subjects: scalar length, tunable head-note ceiling, planner robustness
 
 Branch `claude/three-bar-subjects` (off master a77c8ba). Goal: admit the

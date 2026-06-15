@@ -19,3 +19,14 @@ notes_per_bar:        [5, 7]
 rhythmic_archetype:   running
 sequenceability_weight: 0.85
 archetype_bias_refinement: [triadic, scalar, compound]
+# Affect-owned gesture admission (#0027). PROVISIONAL -- character vs
+# Stolz (confident pride favours grand/bold/open/driving/energetic/
+# majestic). Awaiting the operator's subjects-tab audition; not a final
+# ruling.
+allowed_gestures:
+  - triadic_ascending_4  # grand
+  - triadic_wide_4       # bold
+  - triadic_ascending_3  # open
+  - scalar_run_4         # driving
+  - scalar_run_6         # energetic
+  - compound_dotted_run  # majestic

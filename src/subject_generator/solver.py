@@ -81,6 +81,13 @@ class ObjectiveWeights:
     suspension_individual_bonus: int = 0
     harmonic_direction_bonus: int = 0
     stepwise_bonus: int = 0
+    # #0027 Move 4: line span (the two voices' coupling width) as a
+    # RELAXABLE texture cost rather than a hard post-hoc reject -- the
+    # solve prefers a line within the soft target, widening only when a
+    # sanctioned gesture cannot be kept coupled. 0 = no term (the cost is
+    # off; the solve is unchanged).
+    line_span_excess_penalty: int = 0
+    line_span_soft_target: int = 13
 
 
 @dataclasses.dataclass(frozen=True)
@@ -378,6 +385,8 @@ def solve_pitch_sequence(
         if ctx.max_descent_diatonic is not None:
             model.add(pl_min >= -ctx.max_descent_diatonic)
 
+        span_lo: cp_model.IntVar = pl_min
+        span_hi: cp_model.IntVar = pl_max
         if ctx.global_pl_bounds is not None:
             prior_min, prior_max = ctx.global_pl_bounds
             eff_min: cp_model.IntVar = model.new_int_var(
@@ -389,6 +398,10 @@ def solve_pitch_sequence(
             model.add_min_equality(eff_min, [pl_min, model.new_constant(prior_min)])
             model.add_max_equality(eff_max, [pl_max, model.new_constant(prior_max)])
             model.add(eff_max - eff_min <= max_span)
+            # The whole subject line (km+fort+kad) is the running global
+            # span, so cost that, not this zone's local slice.
+            span_lo = eff_min
+            span_hi = eff_max
 
     # Step 8: Pairwise parallel-fifth avoidance (CS only)
     for fv in ctx.fixed_voices:
@@ -551,6 +564,28 @@ def solve_pitch_sequence(
         )
         model.add_max_equality(span_excess, [actual_span_var - soft_lim, model.new_constant(0)])
         objective_terms.append(-span_excess * ctx.objective_weights.span_excess_penalty)
+
+    # #0027 Move 4: line span as a relaxable texture cost (R014). Penalise
+    # the coupling width (the whole subject line via the global running
+    # span when present, else this voice's own full span) beyond the soft
+    # target so the solve prefers a coupled line, widening the hand only
+    # when a sanctioned gesture genuinely cannot be kept narrow. Replaces
+    # the hard post-hoc reject in generate()._attempt_pair (now demoted to
+    # a safety ceiling). 0 weight = no term (the solve is unchanged).
+    if ctx.objective_weights.line_span_excess_penalty > 0 and n >= 2:
+        line_target: int = ctx.objective_weights.line_span_soft_target
+        line_excess_ub: int = max(0, (pl_ub - pl_lb) - line_target)
+        if line_excess_ub > 0:
+            line_excess: cp_model.IntVar = model.new_int_var(
+                lb=0, ub=line_excess_ub, name="line_span_excess",
+            )
+            model.add_max_equality(
+                line_excess,
+                [span_hi - span_lo - line_target, model.new_constant(0)],
+            )
+            objective_terms.append(
+                -line_excess * ctx.objective_weights.line_span_excess_penalty
+            )
 
     # Leap bonus: reward non-stepwise intervals (abs diff > 1)
     if ctx.objective_weights.leap_bonus > 0 and n >= 2:

@@ -2,7 +2,7 @@
 id: 27
 slug: affect-owned-gesture-admission
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator/kopfmotiv, rhetoric/affects, subject_generator/generate
 rules: [D010, A003, L003, R014, D008]
 blocked_by: []
@@ -85,3 +85,81 @@ coupling/anchoring bug to fix at source (D008).
 
 The per-affect allow-lists are a musical-taste artifact and gate on
 the operator's subjects-tab audition.
+
+## Resolution
+
+Implemented 2026-06-15 (branch `claude/nostalgic-banzai-8fe68c`). All
+four moves of docs/Tier3_Design/affect_gesture_admission.md landed.
+
+**Move 1 -- affects own an allow-list.** Each affect YAML gained
+`allowed_gestures: [...]` (data/rhetoric/affects/*.yaml). brief_resolver
+validates every name against head_gestures.yaml (falsifiable:
+`check_resolve_rejects_unknown_allowed_gesture` and
+`_rejects_non_list_allowed_gestures` in brief_resolver_test.py reject a
+typo and a non-list). Plumbed to `ResolvedBrief.allowed_gestures`
+(frozenset, L022). The per-affect lists are PROVISIONAL (character vs
+affect) and clearly marked in each YAML as awaiting the operator's
+subjects-tab audition.
+
+**Move 2 -- interest gates scoped to the enumerator.**
+`_passes_interest_filters` (no_repeat/tonic_cap/characteristic_leap) now
+runs on enumerated candidates only; the gesture path's admission is
+`seed.name in brief.allowed_gestures`. `gesture_gate_waivers` and its
+plumbing are deleted (sg_constants `GESTURE_GATE_WAIVERS`/
+`GESTURE_INTEREST_GATES`/`GATE_*` and the `tunable_str_set` accessor,
+the sg_tunables key, the `gate_waivers` param of search_kopfmotiv,
+generate.py's import). The e/f/g legality checks stay hard for gestures.
+
+**Move 3 -- leap-model split.** An allow-listed gesture's head leaps are
+licensed by the allow-list (the gesture path no longer calls
+`_passes_legality_filters`, so the affect `max_leap_semitones` does not
+gate the head); `max_leap_semitones` continues to govern the generated
+continuation / CS via `max_leap_diatonic`.
+
+Moves 1-3 are gesture-path only: verified BYTE-IDENTICAL to master at
+gesture_pool_bias 0 on all five batch seeds (.note + .mid sha1 unchanged,
+C 42/7/13 and Am 99/2026); the enumerated loop is untouched.
+
+**Move 4 -- line span: hard reject -> relaxable cost.** The line span is
+now a soft cost in the continuation AND CS solve (solver.py:
+`line_span_excess_penalty` beyond `line_span_soft_target`, sg_tunables
+25 / 13 PROVISIONAL), so the solve prefers a coupled line and only a
+sanctioned gesture that cannot be kept narrow widens the hand. The hard
+post-hoc reject in `generate()._attempt_pair` is demoted from 13 to the
+safety ceiling `line_span_safety_ceiling` 16 (L003 wart retired; D010
+prevention). Move 4 changes the solve for ALL pairs (re-audition); it is
+NOT under the byte-identity gate.
+
+**Funnel evidence (full sweep, workflow/gesture_sweep.md).** Before:
+ZERO gestures reach render (every probe `selected: null`). After:
+
+- bias 0 -- no gestures instantiated (byte-identical reference).
+- bias 0.5 (committed) -- Freude admits {scalar_run_4, scalar_run_6,
+  triadic_ascending_3, triadic_leap_fill, dance_bourree_upbeat} and Klage
+  {chromatic_neighbour, compound_held_run}; all LEAD the pool. Klage Am 99
+  SELECTS `chromatic_neighbour` and renders. The Freude gestures lead but
+  their pairs hit the D013 statement walk (hard by design) and generate()
+  falls back to an enumerated subject -- the D008 coupling case, now
+  finding #0028.
+- bias 1.0 -- the mechanism delivers end-to-end: `triadic_leap_fill` is
+  selected for all 3 Freude seeds and renders FAULTLESS on 2 of them;
+  `chromatic_neighbour` selected on both Klage seeds, faultless on 1.
+  (rhythmic_hammer, allow-listed for Freude, dies at chord_membership_e
+  -- the expected do-not-fix death bridging to the suspension machinery.)
+
+So the four moves do let curated gestures reach clean rendered output; at
+the committed bias 0.5 the promotion strength plus the dance_bourree_upbeat
+D013 coupling (#0028) keep Freude on enumerated subjects -- both
+operator-audition / source-fix items, not mechanism defects.
+
+Full suite: 454 passed, 1 xfailed. Tests updated for the new contract:
+`sg_gestures_test` (membership admission + interest-gate bypass),
+`brief_resolver_test` (3 allow-list tests), `cs_prefix_hold_test` /
+`exordium_unusual_shapes_test` docstrings (doc drift), `sg_generate_test`
+cs1_transform set (a pre-existing too-narrow assertion the Move-4
+re-audition surfaced).
+
+OPEN for the operator (raised in completed.md): (1) the PROVISIONAL
+per-affect allow-list contents (subjects-tab audition); (2) where the
+line-span cost lives (continuation / CS / both -- currently both) and its
+weight/target (currently 25 / 13).

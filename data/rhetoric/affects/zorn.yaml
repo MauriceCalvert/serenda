@@ -19,3 +19,16 @@ notes_per_bar:        [5, 8]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.35
 archetype_bias_refinement: [compound, chromatic, triadic]
+# Affect-owned gesture admission (#0027). PROVISIONAL -- character vs
+# Zorn (fury favours bold/restless/emphatic/lombardic/building/martial/
+# grave/leaping). Awaiting the operator's subjects-tab audition; not a
+# final ruling.
+allowed_gestures:
+  - triadic_wide_4          # bold
+  - rhythmic_syncopated     # restless
+  - rhythmic_repeated_accel # emphatic
+  - rhythmic_lombard        # lombardic
+  - rhythmic_dotted_4       # martial
+  - compound_repeated_run   # building
+  - chromatic_descent_6     # grave
+  - dance_gigue_leaps       # leaping

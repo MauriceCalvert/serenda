@@ -285,3 +285,66 @@ def check_resolve_exordium_genre_default(dirs):
         brief={"genre": "invention"},
     )
     assert result.exordium == "standard_exposition"
+
+
+# ---------------------------------------------------------------------------
+# #0027: affect-owned gesture admission -- allow-list plumbing + validation
+# ---------------------------------------------------------------------------
+
+
+def check_resolve_loads_affect_allowed_gestures(dirs):
+    """The Freude affect's allowed_gestures reach the ResolvedBrief as a
+    frozenset of known gesture names."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "affect": "Freude"},
+    )
+    assert isinstance(result.allowed_gestures, frozenset)
+    assert result.allowed_gestures, "Freude must admit at least one gesture"
+    assert "triadic_leap_fill" in result.allowed_gestures
+
+
+def _freude_without_allow_list(affects_dir) -> str:
+    """The real Freude affect YAML data with its allowed_gestures block
+    removed and all comment lines dropped (so the fixture stays pure
+    ASCII, L019), ready for a one-line override."""
+    real = (affects_dir / "freude.yaml").read_text(encoding="utf-8")
+    cut = real.find("# Affect-owned gesture admission")
+    assert cut != -1, "freude.yaml lost its allowed_gestures block"
+    body = real[:cut]
+    data_lines = [
+        ln for ln in body.splitlines() if not ln.lstrip().startswith("#")
+    ]
+    return "\n".join(data_lines).rstrip() + "\n"
+
+
+def check_resolve_rejects_unknown_allowed_gesture(dirs, tmp_path):
+    """Falsifiable validator (#0027): an allowed_gestures entry that is
+    not a head gesture must fail loudly at resolve time, not silently
+    admit nothing."""
+    base = _freude_without_allow_list(dirs["affects_dir"])
+    (tmp_path / "freude.yaml").write_text(
+        base + "allowed_gestures: [not_a_real_gesture]\n", encoding="ascii",
+    )
+    with pytest.raises(AssertionError, match="not a head gesture"):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=tmp_path,
+            brief={"genre": "invention", "affect": "Freude"},
+        )
+
+
+def check_resolve_rejects_non_list_allowed_gestures(dirs, tmp_path):
+    """allowed_gestures must be a list (omission or a scalar is a config
+    error, not 'admit none')."""
+    base = _freude_without_allow_list(dirs["affects_dir"])
+    (tmp_path / "freude.yaml").write_text(
+        base + "allowed_gestures: scalar_run_4\n", encoding="ascii",
+    )
+    with pytest.raises(AssertionError, match="must be a list of gesture names"):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=tmp_path,
+            brief={"genre": "invention", "affect": "Freude"},
+        )

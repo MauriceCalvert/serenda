@@ -1,5 +1,14 @@
 # Phase S design — subjects that sing (v1_5, OD-A)
 
+> **SUPERSEDED in part (2026-06-15, #0027).** The Step-3 gate split and
+> the `gesture_gate_waivers` data contract described below are RETIRED.
+> Gesture admission is now the affect's `allowed_gestures` allow-list,
+> the interest gates judge enumerated candidates only, and the affect
+> head max-leap no longer gates an allow-listed gesture. See
+> docs/Tier3_Design/affect_gesture_admission.md. The S1 instantiation /
+> pool-bias machinery (gesture_seeds, GESTURE_POOL_BIAS) below is still
+> live and accurate.
+
 Status: RATIFIED (route c staged, S1->S2->S3); **S1 IMPLEMENTED
 wire-but-zeroed 2026-06-12 (N7)**, awaiting the operator's
 subjects-tab audition verdict. As-built S1 deltas from this design
@@ -31,6 +40,13 @@ subjects-tab audition verdict. As-built S1 deltas from this design
   (workflow/gesture_sweep.md).
 
 ## As-built deltas: gate split + data-driven waivers (v1_5 OD-A, Steps 3-5)
+
+> **RETIRED 2026-06-15 (#0027).** This entire section describes the
+> `gesture_gate_waivers` mechanism, which is deleted. Admission is now
+> the affect `allowed_gestures` allow-list; the interest gates run on
+> enumerated candidates only. The text below is kept as historical
+> record of the superseded approach. See
+> docs/Tier3_Design/affect_gesture_admission.md.
 
 The S1 statement above ("the v8 gates do the rest", "gates intact")
 described the wire-but-zeroed default. The gate machinery now supports

@@ -1,14 +1,14 @@
 """Regression for #0021: unusual subject shapes traverse exordium cleanly.
 
-The Phase S gate waivers (v1_5 OD-A) admit head gestures the v8 gates
-reject -- repeated-note (hold) heads and all-step heads. #0021 was a
-degree/pitch-level desync that the exordium's L025 assert
-(degrees_to_midi_with_octave) caught on such unusual shapes; its root
-cause was the CS CP-SAT solver parking prefix-internal pitch levels off
-their degrees. These tests drive both unusual heads through the real
-answer derivation, the real CS solver, and the real exordium recipe
+Affect-owned gesture admission (#0027) lets an affect admit head gestures
+the enumerator's interest gates reject -- repeated-note (hold) heads and
+all-step heads. #0021 was a degree/pitch-level desync that the exordium's
+L025 assert (degrees_to_midi_with_octave) caught on such unusual shapes;
+its root cause was the CS CP-SAT solver parking prefix-internal pitch
+levels off their degrees. These tests drive both unusual heads through the
+real answer derivation, the real CS solver, and the real exordium recipe
 interpreter, proving the books balance (no L025 assertion) on the very
-shapes the waivers will produce.
+shapes an allow-list can admit.
 """
 
 import random
@@ -44,8 +44,8 @@ from subject_generator.solver import FixedVoice, ObjectiveWeights
 from subject_generator.zones import compute_zone_boundaries
 
 # All-step head into a small arch; repeated-note (hold) head. Both are
-# v8-gate failures (characteristic_leap and no_repeat respectively) and
-# both are exactly what the Step 3 interest-gate waivers admit.
+# enumerator interest-gate failures (characteristic_leap and no_repeat
+# respectively) and both are exactly what an affect allow-list can admit.
 _ALL_STEP_SUBJECT: list[int] = [1, 2, 3, 4, 3, 2, 1, 5]
 _HOLD_HEAD_SUBJECT: list[int] = [1, 1, 2, 3, 2, 1, 7, 1]
 _DURATIONS: list[Fraction] = [Fraction(1, 4)] * 8

@@ -19,3 +19,12 @@ notes_per_bar:        [2, 3]
 rhythmic_archetype:   suspensive
 sequenceability_weight: 0.25
 archetype_bias_refinement: [chromatic, scalar]
+# Affect-owned gesture admission (#0027). PROVISIONAL -- character vs
+# Seufzer (restrained grief favours lament/tense/solemn/flowing; lighter
+# than Klage, so no grave). Awaiting the operator's subjects-tab
+# audition; not a final ruling.
+allowed_gestures:
+  - chromatic_lamento_4   # lament
+  - chromatic_neighbour   # tense
+  - scalar_run_held_start # solemn
+  - scalar_run_3_34       # flowing

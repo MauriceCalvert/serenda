@@ -19,3 +19,12 @@ notes_per_bar:        [2, 3]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.40
 archetype_bias_refinement: [compound, triadic]
+# Affect-owned gesture admission (#0027). PROVISIONAL -- character vs
+# Sehnsucht (yearning favours graceful/tense/building/bold/open).
+# Awaiting the operator's subjects-tab audition; not a final ruling.
+allowed_gestures:
+  - triadic_leap_fill      # graceful
+  - triadic_wide_4         # bold
+  - triadic_ascending_3    # open
+  - chromatic_neighbour    # tense
+  - compound_repeated_run  # building

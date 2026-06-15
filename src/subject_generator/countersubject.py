@@ -116,6 +116,10 @@ def generate_countersubject(
         # the OD-2 audition moves it.
         stepwise_bonus=STEPWISE_BONUS,
         leap_bonus=LEAP_BONUS,
+        # #0027 Move 4: the CS line span also feeds the (demoted) hard
+        # reject, so the CS solve carries the same relaxable texture cost.
+        line_span_excess_penalty=objective_weights.line_span_excess_penalty,
+        line_span_soft_target=objective_weights.line_span_soft_target,
     )
     susp_types: frozenset[str] = frozenset()
 
