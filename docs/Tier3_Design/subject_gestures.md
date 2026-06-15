@@ -30,6 +30,63 @@ subjects-tab audition verdict. As-built S1 deltas from this design
   subjects-tab candidate card, and tools/gesture_sweep.py's report
   (workflow/gesture_sweep.md).
 
+## As-built deltas: gate split + data-driven waivers (v1_5 OD-A, Steps 3-5)
+
+The S1 statement above ("the v8 gates do the rest", "gates intact")
+described the wire-but-zeroed default. The gate machinery now supports
+configurable waivers so the full head-gesture vocabulary can be auditioned
+past the interest heuristics. Defaults are unchanged; the v8 floor stands.
+
+- **Legality / interest gate split (kopfmotiv.py, Step 3).** The kopfmotiv
+  gates form two named groups. The LEGALITY group applies to EVERY
+  candidate, brute and gesture alike: `_passes_legality_filters` (opening
+  degree, max-leap ceiling) plus the (e)/(f)/(g) block in
+  `_evaluate_candidate` (strong-beat chord membership, inversion
+  consonance, stretto compatibility, answer derivation). The INTEREST
+  group, `_passes_interest_filters`, holds the three memorability
+  heuristics keyed by symbolic name (L002): `no_repeat`,
+  `characteristic_leap`, `tonic_cap` (its own entry, rulable
+  independently). The brute enumeration applies both groups in full; the
+  gesture-born loop applies legality always and each interest gate only if
+  it is not waived.
+
+- **`gesture_gate_waivers` data contract (sg_tunables.yaml, Step 3).** A
+  list of interest-gate names, DEFAULT EMPTY. It is data consumed by the
+  gesture loop (A001/A003/R014), validated at load against the three
+  interest-gate names; there is no hardcoded gate skipping. Empty == the
+  strict v8 behaviour: gestures face every gate. The brute enumeration
+  never waives.
+
+- **Byte-identity guarantee.** With `gesture_gate_waivers` empty, the
+  generator output (.note and .mid) is byte-identical to the v8 master for
+  all of seeds 42/7/13/99/2026 at `gesture_pool_bias` 0, 0.5 (the committed
+  default), and 1.0. The gate restructure preserves the candidate set and
+  pool order exactly; the prerequisite CS-prefix fix (finding 0025) is
+  dormant unless a waiver admits a hold. Empty waivers means even full
+  promotion (bias 1.0) is byte-identical, because gestures still face every
+  gate.
+
+- **Prerequisites (Steps 1-2).** #0021 (exordium degree/pitch-level
+  desync) is fixed and regression-locked for the unusual shapes the
+  waivers produce (repeated-note and all-step heads,
+  tests/exordium_unusual_shapes_test.py). The downstream no-repeat audit
+  (finding 0025) cleared every consumer of kopfmotiv degrees; the one
+  breaking site -- the CS solver's adjacent repeated-degree ban fighting a
+  fixed hold prefix -- is carved out so a repeated-note head can complete a
+  pair (tests/cs_prefix_hold_test.py). The k+2 oscillation ban stays
+  unconditional (load-bearing for byte-identity).
+
+- **Survival funnel (Steps 4-5).** tools/gesture_sweep.py now reports a
+  per-gesture survival funnel -- instantiated -> passed_legality ->
+  reached_pool -> selected -> pair_completed -> rendered_faultless --
+  across the (bias, waiver-set) cross, all from real run data (replayed
+  gate functions + real pair tag + real driver faults, D003, never log
+  parsing). The populated report and the per-waiver-set audition findings
+  live in `workflow/gesture_sweep.md`. As designed, several gesture
+  characters that clear the interest waivers still die at the strong-beat
+  chord-membership legality gate (e); that gate is intact and the deaths
+  bridge to the suspension work, not fixed here.
+
 ## The problem
 
 The OD-2 audition (2026-06-12) compared four weight vectors and the
