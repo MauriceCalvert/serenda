@@ -62,6 +62,15 @@ subject_step_weight: 40
 # the YAML default's type, and this knob takes fractional values.)
 gesture_pool_bias: 0.5
 
+# Phase S Step 3 (v1_5 OD-A): interest gates the gesture-born kopfmotiv
+# loop waives. A subset of [no_repeat, characteristic_leap, tonic_cap].
+# DEFAULT EMPTY -- gestures face every gate, so output is byte-identical
+# v8 at any gesture_pool_bias. The brute enumeration never waives. The
+# legality gates (opening degree, max leap, strong-beat chord membership,
+# inversion consonance, stretto compatibility, answer derivation) always
+# apply to every candidate and are NOT listed here.
+gesture_gate_waivers: []
+
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30
 oblique_motion_bonus: 20

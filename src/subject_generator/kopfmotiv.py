@@ -17,6 +17,9 @@ from subject_generator.subject_checker import (
 )
 from subject_generator.sg_constants import (
     CHORD_TONES,
+    GATE_CHARACTERISTIC_LEAP,
+    GATE_NO_REPEAT,
+    GATE_TONIC_CAP,
     KM_LEAP_FLOOR_DIATONIC,
     KM_MIN_CHARACTERISTIC_LEAPS,
     KM_TONIC_MAX_COUNT,
@@ -54,6 +57,7 @@ def search_kopfmotiv(
     rng: random.Random,
     gesture_seeds: list | None = None,
     gesture_bias: float = 0.0,
+    gate_waivers: frozenset[str] = frozenset(),
 ) -> list[KopfmotivCandidate]:
     """Return top-K Kopfmotiv candidates ranked by transform utility.
 
@@ -61,14 +65,23 @@ def search_kopfmotiv(
     pitch direction is unambiguous.  Degrees and pitch levels are
     derived from the intervals.
 
+    The gates split into two named groups (Phase S Step 3): a LEGALITY
+    group -- _passes_legality_filters (opening degree, max leap) plus the
+    e/f/g checks in _evaluate_candidate (chord membership, inversion
+    consonance, stretto, answer derivation) -- applied to EVERY candidate,
+    and an INTEREST group -- _passes_interest_filters (no_repeat, tonic
+    cap, characteristic leap) -- memorability heuristics. The brute
+    enumeration applies both groups in full; the gesture-born loop applies
+    legality always and each interest gate only if it is not in
+    *gate_waivers* (A001/A003/R014: the waiver set is data, not hardcoded
+    skipping).
+
     gesture_seeds (Phase S S1, v1_5 OD-A route c): concrete
     (interval-tuple, rhythm) instantiations of the head-gesture
-    vocabulary (gestures.gesture_seeds). Every seed runs through the
-    SAME gates and scoring as the brute enumeration (D010 intact —
-    a gesture violating a hard gate falls out of the pool); survivors
-    get gesture_bias added to their score and carry the gesture name.
-    None/0.0 (the wire-but-zeroed default) leaves the v8 search
-    untouched.
+    vocabulary (gestures.gesture_seeds). Survivors get gesture_bias added
+    to their score and carry the gesture name. None/0.0 with empty
+    gate_waivers (the wire-but-zeroed default) leaves the v8 search
+    byte-identical.
     """
     assert len(rhythm_patterns) > 0, "No rhythm patterns for Kopfmotiv zone"
 
@@ -106,13 +119,14 @@ def search_kopfmotiv(
                 pls.append(pls[-1] + iv)
             pl_tuple: tuple[int, ...] = tuple(pls)
 
-            if not _passes_degree_filters(
-                degrees=deg_tuple,
-                brief=brief,
-                span_limit=span_limit,
-            ):
+            if not _passes_legality_filters(degrees=deg_tuple, brief=brief):
                 continue
-            if not _has_characteristic_leap(pitch_levels=pl_tuple):
+            # Brute enumeration always applies the full interest group.
+            if not _passes_interest_filters(
+                degrees=deg_tuple,
+                pitch_levels=pl_tuple,
+                waived=frozenset(),
+            ):
                 continue
             for pat in patterns_for_n:
                 candidate: KopfmotivCandidate | None = _evaluate_candidate(
@@ -139,11 +153,16 @@ def search_kopfmotiv(
             pls = [0]
             for iv in seed.intervals:
                 pls.append(pls[-1] + iv)
-            if not _passes_degree_filters(
-                degrees=tuple(degrees), brief=brief, span_limit=span_limit,
+            # Legality always; each interest gate only if not waived (data).
+            if not _passes_legality_filters(
+                degrees=tuple(degrees), brief=brief,
             ):
                 continue
-            if not _has_characteristic_leap(pitch_levels=tuple(pls)):
+            if not _passes_interest_filters(
+                degrees=tuple(degrees),
+                pitch_levels=tuple(pls),
+                waived=gate_waivers,
+            ):
                 continue
             candidate = _evaluate_candidate(
                 degrees=tuple(degrees),
@@ -263,40 +282,54 @@ def search_kopfmotiv(
 # ---------------------------------------------------------------------------
 
 
-def _passes_degree_filters(
+def _passes_legality_filters(
     degrees: tuple[int, ...],
     brief: ResolvedBrief,
-    span_limit: int,
 ) -> bool:
-    """Pre-filter: correctness gates + perceptual hard gates.
+    """Legality group (always applied to every candidate).
 
-    Correctness gates (structural / physical):
-      1. No consecutive repeated degrees
-      2. Opening degree from brief
-      3. Max leap ceiling (instrument limit)
+    Structural / physical gates that no candidate may waive:
+      - opening degree from the brief
+      - max-leap ceiling (instrument physical limit)
 
-    Perceptual hard gates (demonstrated essential for memorability):
-      4. Tonic recurrence cap — prevents tonic-orbit subjects
-      5. Min characteristic leap — ensures a distinctive interval
-
-    Taste preferences (span, direction change, closing chord tone)
-    are handled by _score_melodic_quality so that the candidate pool
-    stays large and different seeds find different scoring optima.
+    The remaining legality gates -- strong-beat chord membership (e),
+    inversion consonance (f), stretto compatibility (g), answer
+    derivation -- live in _evaluate_candidate and likewise apply to every
+    candidate. Taste preferences (span, direction change, closing chord
+    tone) are scored by _score_melodic_quality, not gated here.
     """
-    # Correctness gate 1: no consecutive repeated degrees.
-    for i in range(len(degrees) - 1):
-        if degrees[i] == degrees[i + 1]:
-            return False
-    # Correctness gate 2: opening degree from brief.
     if degrees[0] != brief.opening_degree:
         return False
-    # Correctness gate 3: max leap ceiling (instrument physical limit).
     if not _check_max_leap(degrees=degrees, brief=brief):
         return False
-    # Perceptual gate 4: tonic must not dominate the kopfmotiv.
-    tonic_count: int = sum(1 for d in degrees if d == 1)
-    if tonic_count > KM_TONIC_MAX_COUNT:
-        return False
+    return True
+
+
+def _passes_interest_filters(
+    degrees: tuple[int, ...],
+    pitch_levels: tuple[int, ...],
+    waived: frozenset[str],
+) -> bool:
+    """Interest group (memorability heuristics; individually waivable).
+
+    Three gates keyed by symbolic name (L002): no_repeat (no consecutive
+    repeated degrees), tonic_cap (tonic must not dominate the kopfmotiv),
+    characteristic_leap (at least one distinctive realised leap). A gate
+    named in *waived* is skipped. The brute enumeration passes
+    waived=frozenset() so it always applies all three (byte-identical v8);
+    only the gesture-born loop supplies a non-empty set.
+    """
+    if GATE_NO_REPEAT not in waived:
+        for i in range(len(degrees) - 1):
+            if degrees[i] == degrees[i + 1]:
+                return False
+    if GATE_TONIC_CAP not in waived:
+        tonic_count: int = sum(1 for d in degrees if d == 1)
+        if tonic_count > KM_TONIC_MAX_COUNT:
+            return False
+    if GATE_CHARACTERISTIC_LEAP not in waived:
+        if not _has_characteristic_leap(pitch_levels=pitch_levels):
+            return False
     return True
 
 
@@ -482,10 +515,12 @@ def _evaluate_candidate(
     pattern: list[Fraction],
     span_limit: int,
 ) -> KopfmotivCandidate | None:
-    """Apply rhythm-dependent filters; if passed, score and return candidate.
+    """Apply rhythm-dependent legality gates; if passed, score and return.
 
-    Degree-only filters (opening, span, direction, closing, interval vocab,
-    contour) must already be checked by _passes_degree_filters().
+    The degree-only gates (legality: opening, max leap; interest: no_repeat,
+    tonic cap, characteristic leap) must already be checked by
+    _passes_legality_filters / _passes_interest_filters. The (e)/(f)/(g)
+    gates below are legality and apply to every candidate.
     """
     # (e) Strong-beat chord membership
     strong_indices, _ = classify_beats(

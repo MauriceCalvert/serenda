@@ -150,7 +150,7 @@ def check_span_is_soft_not_hard() -> None:
 
     The pool may contain candidates wider than the old caps; the span
     limit only shapes _score_melodic_quality. (Migration documented in
-    kopfmotiv.py _passes_degree_filters docstring.)
+    kopfmotiv.py _passes_legality_filters / _passes_interest_filters.)
     """
     brief: ResolvedBrief = _make_brief(stretto="required")
     result: list[KopfmotivCandidate] = _search(brief=brief)

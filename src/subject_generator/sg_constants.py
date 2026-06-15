@@ -71,6 +71,20 @@ def tunable_floats(name: str, count: int) -> tuple[float, ...]:
     return tuple(float(v) for v in value)
 
 
+def tunable_str_set(name: str, valid: frozenset[str]) -> frozenset[str]:
+    assert name in _TUNABLES, f"sg_tunables.yaml is missing key {name!r}"
+    value: object = _TUNABLES[name]
+    assert isinstance(value, list) and all(isinstance(v, str) for v in value), (
+        f"sg_tunables.yaml key {name!r} must be a list of strings, got {value!r}"
+    )
+    for v in value:
+        assert v in valid, (
+            f"sg_tunables.yaml key {name!r} has unknown entry {v!r}; "
+            f"expected a subset of {sorted(valid)}"
+        )
+    return frozenset(value)
+
+
 # ---------------------------------------------------------------------------
 # Zone note-count derivation
 # ---------------------------------------------------------------------------
@@ -270,6 +284,27 @@ SUBJECT_STEP_WEIGHT:      int = tunable_int("subject_step_weight")
 # candidate. At 0 the gesture path is not even instantiated — the
 # generator (including its rng stream) is byte-identical v8.
 GESTURE_POOL_BIAS:        float = tunable_float("gesture_pool_bias")
+
+# Phase S Step 3 (v1_5 OD-A): the kopfmotiv gates split into a LEGALITY
+# group (always applied to every candidate) and an INTEREST group
+# (memorability heuristics). These are the INTEREST-gate names, the only
+# gates the gesture-born loop may waive; each is a symbolic constant (L002)
+# and the tonic cap is its own entry so it can be ruled on independently.
+GATE_NO_REPEAT:           str = "no_repeat"
+GATE_CHARACTERISTIC_LEAP: str = "characteristic_leap"
+GATE_TONIC_CAP:           str = "tonic_cap"
+GESTURE_INTEREST_GATES: frozenset[str] = frozenset({
+    GATE_NO_REPEAT, GATE_CHARACTERISTIC_LEAP, GATE_TONIC_CAP,
+})
+
+# Phase S Step 3 (v1_5 OD-A, wire-but-zeroed): the set of interest gates
+# the gesture-born loop waives. Data, not hardcoded skipping (A001/A003/
+# R014). DEFAULT EMPTY == today's strict behaviour: gestures face every
+# gate, so output is byte-identical v8 at any gesture_pool_bias. The brute
+# enumeration NEVER waives; only the gesture loop reads this set.
+GESTURE_GATE_WAIVERS: frozenset[str] = tunable_str_set(
+    "gesture_gate_waivers", GESTURE_INTEREST_GATES,
+)
 
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).

@@ -38,7 +38,7 @@ from subject_generator.continuation import (
 from subject_generator.countersubject import generate_countersubject
 from subject_generator.gestures import gesture_seeds
 from subject_generator.kopfmotiv import search_kopfmotiv
-from subject_generator.sg_constants import GESTURE_POOL_BIAS
+from subject_generator.sg_constants import GESTURE_GATE_WAIVERS, GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
 from subject_generator.metre import bar_length, build_onset_list
 from subject_generator.objective import (
@@ -167,6 +167,7 @@ def _generate_single_seed(
         rng=rng,
         gesture_seeds=seeds_for_search,
         gesture_bias=GESTURE_POOL_BIAS,
+        gate_waivers=GESTURE_GATE_WAIVERS,
     )
     if len(kopfmotiv_candidates) == 0:
         _logger.warning("No valid Kopfmotiv candidates for seed %d", seed)
