@@ -2,6 +2,7 @@
 
 import logging
 import random
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 
 from subject_generator.answer_generator import generate_answer
@@ -527,6 +528,66 @@ def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
     return keys
 
 
+# Retry attempts run concurrently, but parallelism here is speculative:
+# a pool of W computes W attempts when the lowest-index passing one may
+# come sooner. CP-SAT releases the GIL during solve, yet the kopfmotiv
+# scoring is GIL-bound, so each extra speculative attempt steals GIL time
+# from the one we actually need. Measured across the batch seeds, W=2 is
+# the largest pool that NEVER regresses a subject (every subject is at
+# least as fast, the many-attempt ones ~1.7x); W>=3 wins more on the
+# slowest subjects but slows the few-attempt ones, so it is not the
+# default. Raising this trades per-subject consistency for peak speed.
+PAIR_ATTEMPT_WORKERS: int = 2
+
+
+def _attempt_pair(
+    brief: ResolvedBrief,
+    attempt: int,
+) -> GeneratedSubjectPair | None:
+    """Run one raw-generation attempt; return its pair iff it clears the
+    line-span cap and the D013/R015 statement walk in every journey mode,
+    else None. Attempts are independent (own derived seed, no shared
+    mutable state), so they are safe to run concurrently."""
+    import dataclasses as _dc
+    seed: int = brief.seed + attempt * _PAIR_SEED_STRIDE
+    attempt_brief: ResolvedBrief = _dc.replace(brief, seed=seed)
+    _logger.info(
+        "generating subject pair (seed %d, attempt %d)...", seed, attempt + 1,
+    )
+    pair: GeneratedSubjectPair = _generate_raw(brief=attempt_brief)
+    subject_span: int = max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
+    cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
+    if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
+        _logger.info(
+            "pair from seed %d rejected: line span %d diatonic steps "
+            "exceeds %d (texture cannot stay coupled)",
+            seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
+        )
+        return None
+    faults: list = []
+    for key in _pair_gate_keys(brief=brief):
+        faults.extend(_pair_statement_faults(pair=pair, key=key))
+    if faults:
+        _logger.info(
+            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
+            seed, len(faults), [f.kind for f in faults],
+        )
+        return None
+    return pair
+
+
+def _warm_lazy_caches() -> None:
+    """Build the module-level lazy caches once, before any concurrency, so
+    the parallel attempts only ever read them (the inits are benignly racy
+    but warming keeps the first batch from rebuilding them redundantly)."""
+    from subject_generator.countersubject import _load_cs_weights
+    from subject_generator.gestures import load_head_gestures
+    from subject_generator.rhythm_enum import _load_km_templates
+    _load_km_templates()
+    _load_cs_weights()
+    load_head_gestures()
+
+
 def generate(
     brief: ResolvedBrief,
 ) -> GeneratedSubjectPair:
@@ -534,36 +595,24 @@ def generate(
     deterministic derived-seed sequence until one passes the full
     D013/R015 statement walk in every journey mode plus the line-span
     cap (D010: the generator prevents; the piece checker still
-    detects). Same brief + seed -> same pair, always."""
-    import dataclasses as _dc
+    detects). Same brief + seed -> same pair, always.
 
-    for attempt in range(MAX_PAIR_ATTEMPTS):
-        seed: int = brief.seed + attempt * _PAIR_SEED_STRIDE
-        attempt_brief: ResolvedBrief = _dc.replace(brief, seed=seed)
-        _logger.info(
-            "generating subject pair (seed %d, attempt %d)...", seed, attempt + 1,
-        )
-        pair: GeneratedSubjectPair = _generate_raw(brief=attempt_brief)
-        subject_span: int = (
-            max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
-        )
-        cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-        if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
-            _logger.info(
-                "pair from seed %d rejected: line span %d diatonic steps "
-                "exceeds %d (texture cannot stay coupled)",
-                seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
+    The deterministic retry attempts run on a thread pool, in batches, and
+    the LOWEST-index passing pair is returned -- byte-identical to the old
+    sequential first-pass-wins loop. CP-SAT releases the GIL during solve,
+    so the attempts overlap; the win is capped at about one attempt's
+    latency, which a small pool reaches."""
+    _warm_lazy_caches()
+    with ThreadPoolExecutor(max_workers=PAIR_ATTEMPT_WORKERS) as pool:
+        for base in range(0, MAX_PAIR_ATTEMPTS, PAIR_ATTEMPT_WORKERS):
+            batch: list[int] = list(
+                range(base, min(base + PAIR_ATTEMPT_WORKERS, MAX_PAIR_ATTEMPTS))
             )
-            continue
-        faults: list = []
-        for key in _pair_gate_keys(brief=brief):
-            faults.extend(_pair_statement_faults(pair=pair, key=key))
-        if not faults:
-            return pair
-        _logger.info(
-            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
-            seed, len(faults), [f.kind for f in faults],
-        )
+            for pair in pool.map(
+                lambda a: _attempt_pair(brief=brief, attempt=a), batch,
+            ):
+                if pair is not None:
+                    return pair
     assert False, (
         f"No piece-clean pair within {MAX_PAIR_ATTEMPTS} attempts from seed "
         f"{brief.seed}."

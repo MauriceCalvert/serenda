@@ -95,6 +95,27 @@ def check_generate_deterministic() -> None:
     assert r1.cs1_degrees == r2.cs1_degrees
 
 
+def check_generate_parallel_matches_sequential() -> None:
+    """The threaded retry pool returns the exact pair a sequential
+    (single-worker) run would: same lowest-index passing attempt. Guards
+    the byte-identity of the concurrency optimisation."""
+    import subject_generator.generate as gen
+    brief: ResolvedBrief = _make_brief(seed=123)
+    original: int = gen.PAIR_ATTEMPT_WORKERS
+    try:
+        gen.PAIR_ATTEMPT_WORKERS = 1
+        seq: GeneratedSubjectPair = generate(brief=brief)
+        gen.PAIR_ATTEMPT_WORKERS = 4
+        par: GeneratedSubjectPair = generate(brief=brief)
+    finally:
+        gen.PAIR_ATTEMPT_WORKERS = original
+    assert seq.subject_degrees == par.subject_degrees
+    assert seq.cs1_degrees == par.cs1_degrees
+    assert seq.subject_pitch_levels == par.subject_pitch_levels
+    assert seq.cs1_pitch_levels == par.cs1_pitch_levels
+    assert seq.answer_degrees == par.answer_degrees
+
+
 def check_generate_degrees_in_range() -> None:
     """All degrees are in [1, 7]."""
     result: GeneratedSubjectPair = generate(brief=_make_brief())
