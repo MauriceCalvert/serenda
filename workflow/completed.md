@@ -1,6 +1,76 @@
 # Completed
 
-## 2026-06-12 (15:00) #0024 implemented: episode tails no longer go solo; v1_5 re-cut
+## 2026-06-15 Phase S gate waivers + survival funnel + retry-parallel speedup
+
+Branch `claude/gesture-funnel`. Let the full head-gesture vocabulary reach
+selection in the kopfmotiv search, instrument where each gesture dies, and
+(follow-up) cut subject-generation latency. Six step-commits plus a perf
+commit; no committed default moved (gesture_pool_bias stays 0.5,
+gesture_gate_waivers stays []).
+
+**Code changes:**
+- `src/subject_generator/kopfmotiv.py`: split the gates into a LEGALITY
+  group (`_passes_legality_filters` -- opening, max leap -- plus the
+  (e)/(f)/(g) chord/inversion/stretto/answer block in
+  `_evaluate_candidate`) always applied, and an INTEREST group
+  (`_passes_interest_filters` -- no_repeat, tonic_cap, characteristic_leap,
+  symbolic-named per L002) the gesture loop waives by data. Replaced
+  `_passes_degree_filters`. `search_kopfmotiv` takes `gate_waivers`.
+- `src/subject_generator/sg_constants.py`: `GATE_*` names,
+  `GESTURE_INTEREST_GATES`, `GESTURE_GATE_WAIVERS` (loaded via new
+  `tunable_str_set`, validated against the gate names).
+- `data/rules/sg_tunables.yaml`: `gesture_gate_waivers: []` (default empty
+  == strict v8 at any bias).
+- `src/subject_generator/generate.py`: pass the waivers; run the retry
+  attempts on a ThreadPoolExecutor (lowest-index passing wins,
+  byte-identical), pool size 2, lazy caches warmed first.
+- `src/subject_generator/solver.py`: #0025 -- the CS adjacent
+  repeated-degree ban now exempts a fixed-prefix pair that actually
+  repeats, so a hold-based head can complete a pair (the k+2 oscillation
+  ban stays, load-bearing for byte-identity).
+- `tools/gesture_sweep.py`: rewritten from selection counts to a
+  per-gesture 6-stage survival funnel from real run data (replayed gate
+  functions + real pair tag + real driver faults, D003).
+- Tests: `tests/exordium_unusual_shapes_test.py` (#0021 regression),
+  `tests/cs_prefix_hold_test.py` (#0025), `check_generate_parallel_
+  matches_sequential`. Finding `workflow/findings/0025-*`.
+  `workflow/gesture_sweep.md` populated; `docs/Tier3_Design/
+  subject_gestures.md` as-built deltas.
+
+**Bob:** Operator audition verdict -- with the characteristic_leap waiver
+the subjects are "MUCH better". The new audible character is
+`scalar_run_dotted_start` (a stepwise/scalar head the v8
+characteristic-leap gate blocked): reaches selection on 3/5 seeds at bias
+1.0 and renders faultless. `triadic_leap_fill` / `triadic_wide_4` already
+won without waivers (triadic_wide_4 always carries 1 render fault).
+Recommended for audition: characteristic_leap (or both); NOT tonic_cap
+(degrades faultlessness). Several characters that clear the waivers still
+die at the strong-beat chord-membership gate (e) -- expected, bridges to
+the suspension work, gate (e) left intact.
+
+**Chaz:** Byte-identity held throughout: seeds 42/7/13/99/2026 produce
+identical .note/.mid vs v8 master at gesture_pool_bias 0, 0.5, and 1.0
+with empty waivers. The gate restructure preserves the candidate set and
+pool order; the #0025 carve-out is dormant unless a waiver admits a hold;
+the threaded retries return the same lowest-index passing pair (CP-SAT
+releases the GIL). Speedup is modest and GIL-bound: profiling put CP-SAT
+solving at ~74% with 2-4+ retry attempts per subject (the ~1-min cases are
+the many-attempt ones). Retry-parallelism is speculative and the kopfmotiv
+scoring is GIL-bound, so W=2 is the largest pool that never regresses a
+subject (~1.7x on the many-attempt ones); processes cap at the same ~2.2x
+(floor = one attempt's latency). The real levers past ~2x are
+parallelizing ACROSS subjects (embarrassingly parallel, scales to the
+48-core box) or cutting the retry count -- which means revisiting why so
+many pairs fail the D013 statement walk (see the D013 handoff prompt).
+
+**Flags for the operator:**
+- `gesture_pool_bias` is committed at 0.5 (operator-ruled S1 verdict), not
+  0 as some planning text says; left unchanged per "do not move defaults".
+- Pre-existing tracker breakage: two findings share id 24 (committed
+  `0024-episode-follower-...` and untracked
+  `0024-zeroed-gesture-default-...`), so `validate.py`/`todo.cmd` assert on
+  the duplicate. Not mine to renumber; should become 0026.
+- Branch is local, not pushed; no PR opened.
 
 Operator pre-listening note: C_42 bars 10-13 one voice alone, "more
 or less in all the pieces" (measured: longest solos 4.5/3/2.5/2.5
