@@ -1,8 +1,8 @@
 # Affect-owned gesture admission (gesture-gate + affect leap-model rethink)
 
-Status: PROPOSED. Design ratified in operator dialogue 2026-06-15;
-not implemented. Supersedes the Phase S `gesture_gate_waivers`
-mechanism (docs/Tier3_Design/subject_gestures.md). Tracked by finding
+Status: APPROVED 2026-06-15 (operator); not yet implemented.
+Supersedes the Phase S `gesture_gate_waivers` mechanism
+(docs/Tier3_Design/subject_gestures.md). Tracked by finding
 0027-affect-owned-gesture-admission.
 
 ## Problem (evidence)
