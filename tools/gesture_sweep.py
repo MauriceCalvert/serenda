@@ -1,11 +1,24 @@
-"""Phase S S1 gesture-bias sweep (v1_5 OD-A route c, N7).
+"""Phase S survival-funnel sweep (v1_5 OD-A route c, Steps 4-5).
 
-Sweeps gesture_pool_bias over the five batch seeds and reports which
-head gesture (if any) seeded each selected subject, plus the stepwise
-census — the dashboard for the operator's subjects-tab audition. No
-live file is modified: each bias level is a generated override copy of
-sg_tunables.yaml under the output directory, fed to probe subprocesses
-via SERENDA_SG_TUNABLES (the leap_sweep.py pattern).
+For each (gesture_pool_bias, gesture_gate_waivers) combination across the
+five batch seeds, reports a PER-GESTURE survival funnel through the whole
+pipeline:
+
+    instantiated -> passed_legality -> reached_pool -> selected
+        -> pair_completed -> rendered_faultless
+
+Every column is derived from REAL run data, never log-string parsing
+(D003): stages 1-3 replay the actual gesture-instantiation and kopfmotiv
+gate functions deterministically; stages 4-6 read the real
+GeneratedSubjectPair.gesture and the real driver fault list. Diagnostics
+accumulate in LOCAL variables only and are returned, never shared mutable
+state across call boundaries (L022). Deterministic given
+(seed, bias, waiver-set).
+
+No live file is modified: each combination is a generated override copy of
+sg_tunables.yaml under the output directory, fed to probe subprocesses via
+SERENDA_SG_TUNABLES (the leap_sweep.py pattern). The committed defaults
+(gesture_pool_bias 0, gesture_gate_waivers []) never move.
 
 Usage:
     python tools/gesture_sweep.py                       # sweep + report
@@ -16,8 +29,10 @@ import argparse
 import json
 import logging
 import os
+import random
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
@@ -27,9 +42,17 @@ sys.path.insert(0, str(_ROOT / "src"))
 
 logging.basicConfig(level=logging.WARNING)
 
-# 0 is the byte-identical reference row; 1.0 is full promotion (a
-# surviving gesture always leads the pool the continuation consumes).
-BIAS_LEVELS: tuple[float, ...] = (0.0, 0.1, 0.25, 0.5, 1.0)
+# Step 5 cross: gesture_pool_bias x waiver-set. 0.0 is also probed so the
+# byte-identical reference row is visible (no gestures instantiated there).
+BIAS_LEVELS: tuple[float, ...] = (0.0, 0.5, 1.0)
+
+WAIVER_SETS: tuple[tuple[str, list[str]], ...] = (
+    ("none", []),
+    ("no_repeat", ["no_repeat"]),
+    ("characteristic_leap", ["characteristic_leap"]),
+    ("both", ["no_repeat", "characteristic_leap"]),
+    ("both+tonic_cap", ["no_repeat", "characteristic_leap", "tonic_cap"]),
+)
 
 BRIEFS_AND_SEEDS: tuple[tuple[str, int], ...] = (
     ("briefs/v1_freude_c.yaml", 42),
@@ -39,151 +62,365 @@ BRIEFS_AND_SEEDS: tuple[tuple[str, int], ...] = (
     ("briefs/v1_2_klage_am.yaml", 2026),
 )
 
+# Funnel stages in order; a gesture's "furthest" stage is the last True.
+STAGES: tuple[str, ...] = (
+    "instantiated",
+    "passed_legality",
+    "reached_pool",
+    "selected",
+    "pair_completed",
+    "rendered_faultless",
+)
+
 REPORT_PATH: Path = _ROOT / "workflow" / "gesture_sweep.md"
 SWEEP_DIR: Path = _ROOT / "output" / "gesture_sweep"
 
 
-def _step_pct(pitch_levels: list[int]) -> float:
-    moves: int = len(pitch_levels) - 1
-    assert moves >= 1, "census needs at least two notes"
-    steps: int = sum(
-        1 for a, b in zip(pitch_levels, pitch_levels[1:]) if abs(b - a) <= 1
+def _first_death_gate(
+    seed_obj: object,
+    brief: object,
+    harmonic_slots: list[str],
+    span_limit: int,
+    waived: frozenset[str],
+) -> str | None:
+    """Replay the real kopfmotiv gate cascade for one gesture seed.
+
+    Returns None when the seed survives every gate (produces a candidate),
+    otherwise the name of the first gate it dies at. Uses the actual gate
+    functions, so the verdict matches search_kopfmotiv exactly.
+    """
+    from subject_generator.kopfmotiv import (
+        _evaluate_candidate,
+        _passes_interest_filters,
+        _passes_legality_filters,
     )
-    return steps / moves
+    from subject_generator.sg_constants import (
+        GATE_CHARACTERISTIC_LEAP,
+        GATE_NO_REPEAT,
+        GATE_TONIC_CAP,
+        KM_TONIC_MAX_COUNT,
+    )
+    from subject_generator.kopfmotiv import _check_max_leap, _has_characteristic_leap
+
+    degrees: list[int] = [brief.opening_degree]
+    for iv in seed_obj.intervals:
+        degrees.append(((degrees[-1] - 1 + iv) % 7) + 1)
+    pls: list[int] = [0]
+    for iv in seed_obj.intervals:
+        pls.append(pls[-1] + iv)
+    deg: tuple[int, ...] = tuple(degrees)
+    pl: tuple[int, ...] = tuple(pls)
+    if deg[0] != brief.opening_degree:
+        return "opening_degree"
+    if not _check_max_leap(degrees=deg, brief=brief):
+        return "max_leap"
+    if GATE_NO_REPEAT not in waived:
+        if any(deg[i] == deg[i + 1] for i in range(len(deg) - 1)):
+            return "no_repeat"
+    if GATE_TONIC_CAP not in waived:
+        if sum(1 for d in deg if d == 1) > KM_TONIC_MAX_COUNT:
+            return "tonic_cap"
+    if GATE_CHARACTERISTIC_LEAP not in waived:
+        if not _has_characteristic_leap(pitch_levels=pl):
+            return "characteristic_leap"
+    assert _passes_legality_filters(degrees=deg, brief=brief)
+    assert _passes_interest_filters(degrees=deg, pitch_levels=pl, waived=waived)
+    # Break out the (e) strong-beat chord-membership gate -- the brief's
+    # expected do-not-fix death that bridges to the suspension work -- from
+    # the (f) inversion / (g) stretto legality checks. Replicates
+    # _evaluate_candidate's (e) block exactly; the f/g remainder is read
+    # off _evaluate_candidate returning None.
+    from fractions import Fraction as _Fr
+    from subject_generator.rhythm_enum import classify_beats
+    from subject_generator.zones import chord_at_onset
+    from subject_generator.sg_constants import CHORD_TONES
+    pattern: list = list(seed_obj.durations)
+    strong_indices, _weak = classify_beats(
+        durations=pattern, zone_onset=_Fr(0), metre=brief.metre,
+    )
+    for k in strong_indices:
+        onset = sum(pattern[:k], _Fr(0))
+        active = chord_at_onset(
+            onset=onset, harmonic_slots=harmonic_slots, brief=brief,
+        )
+        if deg[k] not in CHORD_TONES[active]:
+            return "chord_membership_e"
+    candidate = _evaluate_candidate(
+        degrees=deg, pitch_levels=pl, brief=brief,
+        harmonic_slots=harmonic_slots, pattern=pattern,
+        span_limit=span_limit,
+    )
+    if candidate is None:
+        return "inversion_or_stretto_fg"
+    return None
 
 
 def probe(brief_path: Path, seed: int) -> dict:
-    """Generate one pair under the current tunables; report gesture
-    provenance and census."""
+    """Compose one (brief, seed) under the current env tunables and return
+    the per-gesture funnel. Reads gesture_pool_bias / gesture_gate_waivers
+    from the env-overridden sg_constants."""
     from brief.brief_resolver import resolve
+    from driver import compose
     from subject_generator.generate import generate
+    from subject_generator.gestures import gesture_seeds, load_head_gestures
+    from subject_generator.kopfmotiv import search_kopfmotiv
+    from subject_generator.layer1_harmony import build_harmonic_skeleton
+    from subject_generator.metre import bar_length
+    from subject_generator.rhythm_enum import enumerate_km_rhythm_patterns
+    from subject_generator.sg_constants import (
+        GESTURE_GATE_WAIVERS,
+        GESTURE_POOL_BIAS,
+        KOPFMOTIV_SPAN_FUGUE,
+        KOPFMOTIV_SPAN_INV,
+        SEED_COUNT,
+    )
 
     with brief_path.open(encoding="utf-8") as fh:
         brief_dict: dict = yaml.safe_load(fh)
     brief_dict["seed"] = seed
-    resolved = resolve(
+    brief = resolve(
         genres_dir=_ROOT / "data" / "genres",
         affects_dir=_ROOT / "data" / "rhetoric" / "affects",
         brief=brief_dict,
     )
-    pair = generate(brief=resolved)
-    z = pair.zones
+    bias: float = GESTURE_POOL_BIAS
+    waived: frozenset[str] = GESTURE_GATE_WAIVERS
+    all_names: list[str] = sorted(load_head_gestures())
+
+    # Per-gesture local accumulator (L022: local, returned, never shared).
+    funnel: dict[str, dict] = {
+        name: {s: False for s in STAGES} | {"first_death": None}
+        for name in all_names
+    }
+
+    # --- Stages 1-3: deterministic replay of the real attempt-0 prefix. ---
+    bl: Fraction = bar_length(metre=brief.metre)
+    base_rng: random.Random = random.Random(brief.seed)
+    derived: list[int] = [base_rng.randint(0, 2**31 - 1) for _ in range(SEED_COUNT)]
+    rng: random.Random = random.Random(derived[0])
+    length_bars: int = rng.randint(
+        brief.subject_length_bars[0], brief.subject_length_bars[1],
+    )
+    total_dur: Fraction = bl * length_bars
+    harmonic_slots: list[str] = build_harmonic_skeleton(
+        brief=brief, length_bars=length_bars, rng=rng,
+    )
+    km_patterns = enumerate_km_rhythm_patterns(
+        total_dur=total_dur, length_bars=length_bars, bl=bl,
+        rhythmic_archetype=brief.rhythmic_archetype,
+    )
+    span_limit: int = (
+        KOPFMOTIV_SPAN_FUGUE if brief.stretto == "required"
+        else KOPFMOTIV_SPAN_INV
+    )
+    seeds_for_search = None
+    if bias != 0:
+        seeds_for_search = gesture_seeds(
+            brief=brief, total_dur=total_dur, length_bars=length_bars,
+            bl=bl, rng=rng,
+        )
+        for so in seeds_for_search:
+            funnel[so.name]["instantiated"] = True
+            gate = _first_death_gate(
+                seed_obj=so, brief=brief, harmonic_slots=harmonic_slots,
+                span_limit=span_limit, waived=waived,
+            )
+            if gate is None:
+                funnel[so.name]["passed_legality"] = True
+            elif funnel[so.name]["first_death"] is None:
+                funnel[so.name]["first_death"] = gate
+        pool = search_kopfmotiv(
+            brief=brief, harmonic_slots=harmonic_slots,
+            rhythm_patterns=km_patterns, rng=rng,
+            gesture_seeds=seeds_for_search, gesture_bias=bias,
+            gate_waivers=waived,
+        )
+        for c in pool:
+            if c.gesture is not None:
+                funnel[c.gesture]["reached_pool"] = True
+
+    # --- Stages 4-5: the real selection. generate() returns the first
+    # fully-completing pair (CS solved, invertible, D013 walk), so a
+    # non-None pair.gesture means that gesture both was selected and
+    # completed its pair. ---
+    pair = generate(brief=brief)
+    selected: str | None = pair.gesture
+    if selected is not None:
+        funnel[selected]["selected"] = True
+        funnel[selected]["pair_completed"] = True
+
+    # --- Stage 6: the real render. Only the selected gesture reaches it. ---
+    render_errors: int | None = None
+    if selected is not None:
+        out = SWEEP_DIR / "render" / f"{brief_path.stem}_{seed}"
+        result = compose(
+            brief_dict=dict(brief_dict), output_dir=out, trace=False,
+        )
+        render_errors = sum(1 for f in result.faults if f.severity == "error")
+        funnel[selected]["rendered_faultless"] = render_errors == 0
+
     return {
         "seed": seed,
         "brief": brief_path.name,
-        "gesture": pair.gesture,
-        "subject_step_pct": round(_step_pct(pair.subject_pitch_levels), 4),
-        "km_degrees": pair.subject_degrees[:z.kopfmotiv_end],
-        "km_durations": [
-            str(d) for d in pair.subject_durations[:z.kopfmotiv_end]
-        ],
-        "subject_degrees": pair.subject_degrees,
+        "bias": bias,
+        "waivers": sorted(waived),
+        "selected": selected,
+        "render_errors": render_errors,
+        "funnel": funnel,
     }
 
 
-def _write_override(bias: float) -> Path:
+def _write_override(bias: float, waivers: list[str]) -> Path:
     live: Path = _ROOT / "data" / "rules" / "sg_tunables.yaml"
     with live.open(encoding="utf-8") as fh:
         doc: dict = yaml.safe_load(fh)
     doc["gesture_pool_bias"] = bias
-    out: Path = SWEEP_DIR / f"tunables_B{str(bias).replace('.', '_')}.yaml"
+    doc["gesture_gate_waivers"] = list(waivers)
+    tag: str = f"b{str(bias).replace('.', '_')}_{'-'.join(waivers) or 'none'}"
+    out: Path = SWEEP_DIR / f"tunables_{tag}.yaml"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="\n") as fh:
         yaml.safe_dump(doc, fh, sort_keys=False)
     return out
 
 
+def _furthest(stage_flags: dict) -> str:
+    """The last stage reached (or 'none' if not even instantiated)."""
+    reached: str = "none"
+    for s in STAGES:
+        if stage_flags.get(s):
+            reached = s
+    return reached
+
+
+def _stage_rank(stage: str) -> int:
+    """Order index of a stage; 'none' ranks below every real stage."""
+    return STAGES.index(stage) if stage in STAGES else -1
+
+
 def orchestrate() -> int:
-    rows: list[dict] = []
+    # combo_rows[(bias, wlabel)] -> list of per-seed probe dicts
+    combo_rows: dict[tuple[float, str], list[dict]] = {}
     for bias in BIAS_LEVELS:
-        override: Path = _write_override(bias=bias)
-        env: dict = dict(os.environ)
-        env["SERENDA_SG_TUNABLES"] = str(override)
-        for brief_rel, seed in BRIEFS_AND_SEEDS:
-            cmd: list[str] = [
-                sys.executable, str(Path(__file__).resolve()),
-                "--probe", str(_ROOT / brief_rel), "--seed", str(seed),
-            ]
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, env=env,
-                cwd=str(_ROOT), timeout=900,
-            )
-            if proc.returncode != 0:
-                rows.append({
-                    "bias": bias, "seed": seed, "ok": False,
-                    "error": proc.stderr.strip().splitlines()[-1]
-                    if proc.stderr.strip() else "no stderr",
-                })
-                print(f"B={bias:<5} seed={seed:<5} FAILED")
-                continue
-            r: dict = json.loads(proc.stdout.strip().splitlines()[-1])
-            r.update({"bias": bias, "ok": True})
-            rows.append(r)
-            print(
-                f"B={bias:<5} seed={seed:<5} "
-                f"gesture={r['gesture'] or '-':<24} "
-                f"step={r['subject_step_pct']:.2f}"
-            )
-    _write_report(rows=rows)
+        for wlabel, waivers in WAIVER_SETS:
+            if bias == 0.0 and wlabel != "none":
+                continue  # waivers are inert at bias 0 (no gestures); skip
+            override: Path = _write_override(bias=bias, waivers=waivers)
+            env: dict = dict(os.environ)
+            env["SERENDA_SG_TUNABLES"] = str(override)
+            rows: list[dict] = []
+            for brief_rel, seed in BRIEFS_AND_SEEDS:
+                proc = subprocess.run(
+                    [sys.executable, str(Path(__file__).resolve()),
+                     "--probe", str(_ROOT / brief_rel), "--seed", str(seed)],
+                    capture_output=True, text=True, env=env,
+                    cwd=str(_ROOT), timeout=1800,
+                )
+                if proc.returncode != 0:
+                    tail: str = (
+                        proc.stderr.strip().splitlines()[-1]
+                        if proc.stderr.strip() else "no stderr"
+                    )
+                    rows.append({"seed": seed, "ok": False, "error": tail})
+                    print(f"b={bias} w={wlabel:<18} seed={seed:<5} FAILED: {tail}")
+                    continue
+                r: dict = json.loads(proc.stdout.strip().splitlines()[-1])
+                r["ok"] = True
+                rows.append(r)
+                print(
+                    f"b={bias} w={wlabel:<18} seed={seed:<5} "
+                    f"selected={r['selected'] or '-':<22} "
+                    f"errors={r['render_errors']}"
+                )
+            combo_rows[(bias, wlabel)] = rows
+    _write_report(combo_rows=combo_rows)
     print(f"report: {REPORT_PATH}")
     return 0
 
 
-def _write_report(rows: list[dict]) -> None:
+def _write_report(combo_rows: dict[tuple[float, str], list[dict]]) -> None:
+    from subject_generator.gestures import load_head_gestures
+    all_names: list[str] = sorted(load_head_gestures())
+
     lines: list[str] = [
-        "# Gesture-bias sweep dashboard (v1_5 N7, Phase S S1)",
+        "# Gesture survival-funnel sweep (v1_5 OD-A, Phase S Steps 4-5)",
         "",
-        "Generated by tools/gesture_sweep.py. B = gesture_pool_bias:",
-        "0 is the frozen reference (no gestures instantiated,",
-        "byte-identical v8+OD-2 output); at 1.0 a gate-surviving",
-        "gesture always leads the kopfmotiv pool. 'gesture' names the",
-        "head gesture that seeded the selected subject's opening, '-'",
-        "means the plain enumeration won (the gesture either died at",
-        "the v8 gates or lost downstream). Census = fraction of",
-        "subject moves that are diatonic steps. The operator auditions",
-        "gesture-born subjects in the lab's subjects tab (the same",
-        "knob is curated there) and rules a default in chat (the OD-2",
-        "protocol); NO default moves before that verdict.",
+        "Generated by tools/gesture_sweep.py. Per-gesture survival through",
+        "the whole pipeline, one block per (gesture_pool_bias, waiver-set).",
+        "Cells are counts over the five batch seeds (n/5) reaching each",
+        "stage. Stages: instantiated -> passed_legality (legality group:",
+        "opening, max leap, and the (e)/(f)/(g) chord/inversion/stretto/",
+        "answer block) -> reached_pool (in the rng-shuffled selectable pool)",
+        "-> selected (won the continuation race, GeneratedSubjectPair.",
+        "gesture) -> pair_completed (CS solved, invertible, D013 walk) ->",
+        "rendered_faultless (whole piece, 0 hard faults). All data is real",
+        "(replayed gate functions + real pair tag + real driver faults), not",
+        "log parsing (D003). 'dies at' is the furthest stage reached; for a",
+        "legality death the first failing gate is shown.",
         "",
-        "| B | seed | gesture | subj step% | km degrees | km rhythm |",
-        "|---|---|---|---|---|---|",
+        "Committed defaults are gesture_pool_bias 0, gesture_gate_waivers []",
+        "(byte-identical v8). Every non-default value here is run-time only.",
+        "",
     ]
-    for r in rows:
-        if r.get("ok"):
-            lines.append(
-                f"| {r['bias']} | {r['seed']} | {r['gesture'] or '-'} "
-                f"| {r['subject_step_pct']:.2f} | {r['km_degrees']} "
-                f"| {[str(d) for d in r['km_durations']]} |"
-            )
-        else:
-            lines.append(
-                f"| {r['bias']} | {r['seed']} | FAIL: {r.get('error', '?')} "
-                f"| - | - | - |"
-            )
-    lines.append("")
-    lines.append("## Per-gesture selection counts")
-    lines.append("")
-    tally: dict[str, int] = {}
-    for r in rows:
-        if r.get("ok") and r.get("gesture"):
-            tally[r["gesture"]] = tally.get(r["gesture"], 0) + 1
-    if tally:
-        lines.append("| gesture | selections (across all bias levels) |")
-        lines.append("|---|---|")
-        for name, n in sorted(tally.items(), key=lambda t: (-t[1], t[0])):
-            lines.append(f"| {name} | {n} |")
-    else:
-        lines.append(
-            "No gesture-born subject was selected at any bias level — "
-            "every gesture died at the v8 gates or lost every downstream "
-            "race. That is itself the S1 finding to rule on."
-        )
-    lines.append("")
+    hdr: str = (
+        "| gesture | inst | legality | pool | selected | completed "
+        "| rendered | dies at |"
+    )
+    sep: str = "|---|---|---|---|---|---|---|---|"
+    for bias in BIAS_LEVELS:
+        for wlabel, _w in WAIVER_SETS:
+            key = (bias, wlabel)
+            if key not in combo_rows:
+                continue
+            rows = combo_rows[key]
+            ok_rows = [r for r in rows if r.get("ok")]
+            lines.append(f"## bias={bias}  waivers={wlabel}")
+            lines.append("")
+            if not ok_rows:
+                errs = "; ".join(
+                    f"seed {r['seed']}: {r.get('error', '?')}" for r in rows
+                )
+                lines.append(f"All probes failed: {errs}")
+                lines.append("")
+                continue
+            n: int = len(ok_rows)
+            lines.append(hdr)
+            lines.append(sep)
+            for name in all_names:
+                counts: dict[str, int] = {s: 0 for s in STAGES}
+                deaths: dict[str, int] = {}
+                furthest_any: str = "none"
+                for r in ok_rows:
+                    f = r["funnel"][name]
+                    for s in STAGES:
+                        if f.get(s):
+                            counts[s] += 1
+                    fr = _furthest(f)
+                    if _stage_rank(fr) > _stage_rank(furthest_any):
+                        furthest_any = fr
+                    fd = f.get("first_death")
+                    if fd:
+                        deaths[fd] = deaths.get(fd, 0) + 1
+                if counts["instantiated"] == 0:
+                    continue  # never instantiated in this combo (length/metre)
+                dies: str = furthest_any
+                if deaths and not counts["reached_pool"]:
+                    top_gate = sorted(deaths.items(), key=lambda t: (-t[1], t[0]))[0][0]
+                    dies = f"{furthest_any} ({top_gate})"
+                lines.append(
+                    f"| {name} | {counts['instantiated']}/{n} "
+                    f"| {counts['passed_legality']}/{n} "
+                    f"| {counts['reached_pool']}/{n} "
+                    f"| {counts['selected']}/{n} "
+                    f"| {counts['pair_completed']}/{n} "
+                    f"| {counts['rendered_faultless']}/{n} | {dies} |"
+                )
+            lines.append("")
     REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Gesture-bias sweep")
+    parser = argparse.ArgumentParser(description="Gesture survival-funnel sweep")
     parser.add_argument("--probe", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
