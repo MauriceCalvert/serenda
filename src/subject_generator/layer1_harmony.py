@@ -16,11 +16,9 @@ def build_harmonic_skeleton(
     rng: random.Random,
 ) -> list[str]:
     """Assign an implied chord to each harmonic-rhythm slot."""
-    assert length_bars >= brief.subject_length_bars[0], (
-        f"length_bars {length_bars} < min {brief.subject_length_bars[0]}"
-    )
-    assert length_bars <= brief.subject_length_bars[1], (
-        f"length_bars {length_bars} > max {brief.subject_length_bars[1]}"
+    assert length_bars == brief.subject_length_bars, (
+        f"length_bars {length_bars} != subject_length_bars "
+        f"{brief.subject_length_bars}"
     )
 
     spb: int = slots_per_bar(

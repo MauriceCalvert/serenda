@@ -91,7 +91,7 @@ def _make_brief(**overrides) -> ResolvedBrief:
         archetype="scalar",
         metre=(4, 4),
         voice_count=2,
-        subject_length_bars=(2, 2),
+        subject_length_bars=2,
         inversion_distances=[7],
         stretto="expected",
         opening_degree=1,

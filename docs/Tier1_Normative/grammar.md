@@ -129,7 +129,7 @@ ResolvedBrief   ::= genre: STRING
                     archetype: STRING
                     metre: (POS_INT, POS_INT)
                     voice_count: POS_INT
-                    subject_length_bars: (POS_INT, POS_INT)
+                    subject_length_bars: POS_INT
                     inversion_distances: [INT+]
                     stretto: "none" | "optional" | "expected" | "required"
                     opening_degree: DEGREE
@@ -200,7 +200,7 @@ genre           ::= name: STRING
                     default_affect: AFFECT
                     metre: [POS_INT, POS_INT]
                     voice_count: POS_INT
-                    subject_length_bars: [POS_INT, POS_INT]
+                    subject_length_bars: POS_INT
                     inversion_distances: [INT+]
                     stretto: "none" | "optional" | "expected" | "required"
                     opening_degree: DEGREE

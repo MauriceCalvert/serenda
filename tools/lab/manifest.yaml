@@ -364,6 +364,7 @@ groups:
       cs_max_descent_diatonic: "How far the countersubject may sink, net, below its starting point (in scale steps). Keeps the CS from burrowing under the texture."
       km_tonic_max_count: "How many times the tonic note may appear inside the opening gesture itself (stricter than the whole-subject cap)."
       km_leap_floor_diatonic: "Smallest interval that counts as a characteristic leap in the opening gesture, in scale steps (3 = a fourth)."
+      km_max_notes_offset: "Head-note ceiling. The opening gesture (kopfmotiv) may carry up to subject_length_bars + this many notes. Raise it to admit longer, denser head gestures - six-note scale runs, hammered repeated-note openings - that otherwise don't fit the head; lower it for terser openings. Pairs with the genre group's subject length: a longer subject already lifts the ceiling."
       phase3_subject_cap: "How many complete subjects are built per opening gesture before the generator picks. More = better choices, slower seeds."
       kopfmotiv_min_pool: "If quality filtering leaves fewer opening gestures than this, the generator relaxes to refill the pool. Raise for more enforced variety."
       complementarity_min: "Minimum rhythmic complementarity between subject and CS (0–1): when one moves, the other should hold. Below this bar the pair is rejected as rhythmic lock-step. Raise toward 0.5 for pairs that interlock like gears."
@@ -397,3 +398,15 @@ groups:
     file: data/rhetoric/tension_curves.yaml
     type: curves
     desc: "The piece-length dramatic arc: how much tension (register, density, dissonance appetite) the planner aims for at each point from start (left) to finish (right). Drag the points. Only the curve named in the brief's tension-curve field affects the piece — the others are bystanders here."
+
+  - id: genre
+    title: "genre · {genre}"
+    file: data/genres/{genre}.genre.yaml
+    note: "Structural skeleton the current genre hands every piece. These reshape all pieces of this genre at once, not a single seed - touch deliberately and re-audition."
+    curated:
+      - key: subject_length_bars
+        label: subject length (bars)
+        min: 1
+        max: 4
+        step: 1
+        desc: "How many bars long the subject is - the theme stated at the start and answered in the other voice, then quoted at every later entry. 2 is the compact v1 invention subject; 3 gives a roomier theme and a bigger opening-gesture budget (it lifts the head-note ceiling too, so longer head gestures fit). Raising it lengthens every piece and changes all output - a major move, audition afterward."

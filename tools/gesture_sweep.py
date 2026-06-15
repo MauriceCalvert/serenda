@@ -199,7 +199,7 @@ def probe(brief_path: Path, seed: int) -> dict:
     derived: list[int] = [base_rng.randint(0, 2**31 - 1) for _ in range(SEED_COUNT)]
     rng: random.Random = random.Random(derived[0])
     length_bars: int = rng.randint(
-        brief.subject_length_bars[0], brief.subject_length_bars[1],
+        brief.subject_length_bars, brief.subject_length_bars,
     )
     total_dur: Fraction = bl * length_bars
     harmonic_slots: list[str] = build_harmonic_skeleton(

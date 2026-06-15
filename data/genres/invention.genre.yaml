@@ -3,7 +3,7 @@ composition_model:   imitative
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2
-subject_length_bars: [2,2]
+subject_length_bars: 2
 inversion_distances: [7]
 stretto:             expected
 opening_degree:      1

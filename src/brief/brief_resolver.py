@@ -82,14 +82,9 @@ def resolve(
         raise ValueError(f"voice_count must be 2 or 3, got {voice_count!r}")
 
     subject_length_bars = merged.get("subject_length_bars")
-    if (
-        not isinstance(subject_length_bars, list)
-        or len(subject_length_bars) != 2
-        or not all(isinstance(x, int) and x > 0 for x in subject_length_bars)
-        or subject_length_bars[1] < subject_length_bars[0]
-    ):
+    if not isinstance(subject_length_bars, int) or isinstance(subject_length_bars, bool) or subject_length_bars <= 0:
         raise ValueError(
-            f"subject_length_bars must be [min, max] of two positive ints with max >= min, "
+            f"subject_length_bars must be a single positive integer (bars), "
             f"got {subject_length_bars!r}"
         )
 
@@ -333,7 +328,7 @@ def resolve(
         archetype=archetype,
         metre=tuple(metre),
         voice_count=voice_count,
-        subject_length_bars=tuple(subject_length_bars),
+        subject_length_bars=subject_length_bars,
         inversion_distances=list(inversion_distances),
         stretto=stretto,
         opening_degree=opening_degree,

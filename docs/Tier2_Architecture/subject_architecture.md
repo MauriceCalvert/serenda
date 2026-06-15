@@ -85,7 +85,7 @@ home_key:            C, G, or D          chosen randomly within affect's key set
 key_journey:         generated           from permitted_destinations and destination_weights; scope: medium
 metre:               [4, 4]              from invention.genre.yaml
 voice_count:         2                   from invention.genre.yaml
-subject_length_bars: [2, 4]              from invention.genre.yaml
+subject_length_bars: 2                   from invention.genre.yaml
 archetype:           scalar              chosen randomly from archetype_bias list
 inversion_distances: [7]                 from invention.genre.yaml
 stretto:             expected            from invention.genre.yaml
@@ -210,7 +210,7 @@ examples.
 | `default_affect` | string | Must be a key in `affects.yaml` |
 | `metre` | [int, int] | Numerator ≥ 1; denominator ∈ {2, 4, 8} |
 | `voice_count` | int | 2 or 3 |
-| `subject_length_bars` | [int, int] | min ≥ 1; max ≥ min |
+| `subject_length_bars` | int | bars ≥ 1 (fixed subject length) |
 | `inversion_distances` | [int, ...] | Each value ∈ {7, 9, 11}; length = voice_count − 1 |
 | `stretto` | enum | `none` \| `optional` \| `expected` \| `required` |
 | `opening_degree` | int | 1 or 5 (baroque practice allows 3; excluded here — see section 10) |
@@ -917,7 +917,7 @@ composition_model:     imitative
 default_affect:        Freude
 metre:                 [4, 4]
 voice_count:           2
-subject_length_bars:   [2, 4]
+subject_length_bars:   2
 inversion_distances:   [7]
 stretto:               expected
 opening_degree:        1
@@ -941,7 +941,7 @@ composition_model:     imitative
 default_affect:        Klage
 metre:                 [4, 4]
 voice_count:           3
-subject_length_bars:   [3, 5]
+subject_length_bars:   3
 inversion_distances:   [9, 11]
 stretto:               required
 opening_degree:        1

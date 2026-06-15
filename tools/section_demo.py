@@ -325,7 +325,7 @@ def run_demo(
             "home_key": key,
             "seed": seed,
             "scope": scope,
-            "subject_length_bars": [3, 3],
+            "subject_length_bars": 3,
         },
     )
     pair: GeneratedSubjectPair = generate(brief=brief)

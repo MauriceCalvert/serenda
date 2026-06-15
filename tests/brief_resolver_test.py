@@ -241,7 +241,7 @@ def check_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path
         "default_affect: Freude\n"
         "metre: [4, 4]\n"
         "voice_count: 2\n"
-        "subject_length_bars: [2, 4]\n"
+        "subject_length_bars: 2\n"
         "inversion_distances: [7]\n"
         "stretto: optional\n"
         "opening_degree: 1\n"

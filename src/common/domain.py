@@ -309,7 +309,7 @@ class ResolvedBrief:
     archetype:              str
     metre:                  tuple[int, int]
     voice_count:            int
-    subject_length_bars:    tuple[int, int]  # (min, max)
+    subject_length_bars:    int              # fixed subject length in bars
     inversion_distances:    list[int]
     stretto:                str              # "none" | "optional" | "expected" | "required"
     opening_degree:         int              # 1 or 5

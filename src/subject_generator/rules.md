@@ -52,7 +52,8 @@ Rules:
 
 Rules:
 - Note count range: `[KM_MIN_NOTES, length_bars + KM_MAX_NOTES_OFFSET]`
-  (constants: 3 to length_bars + 2).
+  (KM_MIN_NOTES = 3; KM_MAX_NOTES_OFFSET is a tunable, default 2 —
+  raise it to admit longer head gestures).
 - All note durations must belong to `VALID_DURATIONS` = {1/2, 1/4, 1/8, 1/16}.
 - No single note may exceed `SUBJECT_MAX_DURATION` (1/2 whole note).
 - Minimum duration per note: 1/8 (quaver) for kopfmotiv.
@@ -395,7 +396,7 @@ Rules:
 | Constant | Value | Purpose |
 |----------|-------|---------|
 | KM_MIN_NOTES | 3 | Minimum kopfmotiv note count |
-| KM_MAX_NOTES_OFFSET | 2 | km_max = length_bars + 2 |
+| KM_MAX_NOTES_OFFSET | 2 (tunable) | km_max = length_bars + offset |
 | KAD_MIN_NOTES | 2 | Minimum kadenz note count |
 | FORT_MIN_NOTES | 3 | Minimum fortspinnung note count |
 | MIN_ZONE_BAR_FRACTION | 1/3 | Every zone >= 1/3 bar |

@@ -568,7 +568,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     SHARED_OVERRIDES: dict = {
         "affect": "Freude",
-        "subject_length_bars": [2, 2],
+        "subject_length_bars": 2,
         "scope": "medium",
         "stretto": "expected",
         "harmonic_rhythm": "bar",

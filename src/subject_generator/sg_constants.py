@@ -90,7 +90,10 @@ def tunable_str_set(name: str, valid: frozenset[str]) -> frozenset[str]:
 # ---------------------------------------------------------------------------
 
 KM_MIN_NOTES:         int = 3
-KM_MAX_NOTES_OFFSET:  int = 2   # km_max = length_bars + KM_MAX_NOTES_OFFSET
+# km_max = length_bars + KM_MAX_NOTES_OFFSET; tunable so the kopfmotiv
+# head-note ceiling can be widened (admits longer head gestures) without
+# a code change (lab: subject generator group).
+KM_MAX_NOTES_OFFSET:  int = tunable_int("km_max_notes_offset")
 KAD_MIN_NOTES:        int = 2
 FORT_MIN_NOTES:       int = 3
 MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
