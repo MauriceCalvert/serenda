@@ -493,10 +493,25 @@ def solve_pitch_sequence(
                 ).only_enforce_if(placed_inv)
             objective_terms.append(placed_inv * ctx.objective_weights.figure_weight)
 
-    # Hard oscillation ban (D010: generators prevent) and repeated-degree ban.
+    # Hard oscillation ban (D010: generators prevent) and repeated-degree
+    # ban. The k+2 oscillation ban stays unconditional: _adjust_for_consonance
+    # can legitimately leave a k+2 oscillation in a v8 CS prefix, and the
+    # solver's rejection of it is load-bearing (output depends on it), so it
+    # must not be carved out. The ADJACENT repeat ban is exempt for a
+    # prefix-internal pair that already repeats in the fixed prefix: those
+    # degrees are given data (the transformed CS kopfmotiv) and a hold-based
+    # head legitimately repeats a degree (no_repeat is the adjacent-only
+    # waivable interest gate, Phase S; mirrors the #0021 prefix carve-out).
+    # The exemption fires only on an actual fixed adjacent repeat, which
+    # _adjust_for_consonance's contour guard never produces in the v8 path,
+    # so the v8 model is byte-identical (verified at Step 3, seeds 42/7/13/
+    # 99/2026 at gesture_pool_bias 0 and 1.0).
     for k in range(n - 2):
         model.add(d[k] != d[k + 2])
     for k in range(n - 1):
+        if (k + 1 < prefix_len
+                and ctx.prefix_degrees[k] == ctx.prefix_degrees[k + 1]):
+            continue
         model.add(d[k] != d[k + 1])
 
     # Ascending bias
