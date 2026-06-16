@@ -2,7 +2,7 @@
 id: 26
 slug: zeroed-gesture-default-perturbs-nonverified-seeds
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator, tools/lab
 rules: [D013, A005]
 blocked_by: []
@@ -59,3 +59,70 @@ makes any pool-order or draw-order perturbation seed-dependent, so a
 This was found while preparing the public release (the n6_check pieces
 were chosen as the README's verified examples precisely because a fresh
 compose no longer reproduces zero faults).
+
+## Resolution (2026-06-16)
+
+Both asks settled by composing the full five-seed batch at bias 0 (via a
+`gesture_pool_bias: 0` override, live file untouched) and at the committed
+bias 0.5, then hashing/erroring against `workflow/baselines/n6_check`.
+
+### Ask 1 — is bias 0 a no-op for ALL seeds? The gesture promise HOLDS.
+
+The gesture path is inert at bias 0 **by construction, not by luck**:
+
+- `generate._generate_single_seed`: `if GESTURE_POOL_BIAS != 0:` guards
+  the entire `gesture_seeds(...)` call, so at bias 0 (and 0.0 — `0 == 0.0`)
+  it is never invoked: no rng draw, no candidate.
+- `kopfmotiv.search_kopfmotiv` receives `gesture_seeds=None`; both gesture
+  branches (`if gesture_seeds:` at the admission merge, and
+  `if gesture_seeds and gesture_bias > 0:` at the pool promotion) are
+  dead, leaving only the base v8 `rng.shuffle`. No draw is added or
+  reordered.
+
+So the wire-but-zeroed gesture promise is intact. The finding's worry that
+"the gesture path perturbs the RNG draw at bias 0 for some seeds" is
+unfounded — the guards are airtight.
+
+**Why the n6_check hashes nonetheless DIFFER for all five seeds:** the
+finding conflated two distinct claims — (a) gesture inertness at bias 0
+(holds), and (b) byte-identity to the n6_check snapshot. n6_check is a
+**stale pre-#0027 v8 baseline**. Ratified calibration that post-dates it —
+#0027 Move 4's line-span SOFT cost (explicitly "output-changing for ALL
+pairs") and the OD-2 stepwise/leap reweighting — intentionally change
+every seed's solve. That drift is NOT a determinism bug and NOT the
+gesture path; it is sanctioned calibration. n6_check should no longer be
+treated as the current zero-error reference.
+
+### Ask 2 — residual faults, documented with owners.
+
+Batch error census (this run):
+
+| seed     | bias 0 | bias 0.5 | owner |
+|----------|--------|----------|-------|
+| C_42     | 1      | 1        | #0023 (calibration-triggered, gesture-independent) |
+| C_7      | 0      | 0        | clean |
+| C_13     | 0      | 0        | clean |
+| Am_99    | 0      | 2        | #0023 / #0028 (gesture-induced) |
+| Am_2026  | 0      | 1        | #0023 / #0028 (gesture-induced) |
+
+- **C_42 is the key finding:** it carries 1 error at BOTH biases —
+  `29.2 parallel_perfect, parallel octave/unison 69/69 -> 72/72`, an
+  episode-interior parallel unison. That is the **#0023** class, and it is
+  present with gestures OFF. So it is a calibration-triggered instance
+  (a post-n6_check ratified commit shifted C_42's episode solve into the
+  #0023 soft-fallback bug), NOT a gesture regression. Cross-linked into
+  #0023 (it proves the episode-interior class fires without gestures, so
+  the fix must be episode-solver-side, not gesture-side).
+- **Am_99 (2) and Am_2026 (1)** appear only at bias 0.5 → gesture-induced,
+  owned by #0023 (episode parallels) and #0028 (gesture-vs-CS coupling).
+
+Zero-error batch-wide is therefore NOT achievable until #0023 lands
+(clears C_42 at both biases and the Am gesture faults) and #0028 lands
+(the gesture-vs-CS coupling). The residual faults are now owned, not
+silent. For release examples, **C_7 and C_13 are the reproducibly
+fault-free seeds at the committed config** and should be the README's
+verified pieces in place of C_42.
+
+No code change here: the determinism question is answered (inertness holds
+by construction) and the faults are attributed to the existing #0023 /
+#0028 findings.

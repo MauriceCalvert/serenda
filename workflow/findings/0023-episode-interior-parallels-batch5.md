@@ -61,3 +61,20 @@ Found while cutting output/v1_5 (N8). Acceptance for the v1.5 close
 ("zero criterion-2 errors batch-wide") is not met until this class is
 fixed; the sixth listening proceeds with the dashboard visible and
 the fix is the follow-up milestone.
+
+## Cross-evidence: the class fires with gestures OFF (#0026, 2026-06-16)
+
+The #0026 investigation composed the five-seed batch at `gesture_pool_bias
+0` (gesture path provably inert — `generate` guards `GESTURE_POOL_BIAS !=
+0`). Freude **C_42 still reports one error at bias 0**:
+`29.2 parallel_perfect -- parallel octave/unison 69/69 -> 72/72` — an
+episode-interior parallel UNISON, exactly this finding's class (cf. the
+53/53->55/55 / 72/72->70/70 signatures above). This is decisive for the
+fix direction: the bug is NOT gesture-coupling (that is #0028) and NOT
+calibration per se — it is the episode solver's soft leader-aware fallback
+admitting a parallel unison/perfect at a free position, independent of how
+the subject pair was generated. A post-n6_check ratified calibration
+commit merely shifted C_42's episode solve into this pre-existing bug. The
+at-source fix (keep parallel-perfect PAIRS hard in the soft fallback, or
+price them so one can never win, AND forbid the follower sitting ON the
+leader at free positions, not just at knots) must be episode-solver-side.

@@ -1,5 +1,44 @@
 # Completed
 
+## 2026-06-16 19:20 #0026 -- bias-0 determinism disentangled (implemented)
+
+Composed the five-seed batch (C 42/7/13, Am 99/2026) at bias 0 (override,
+live file untouched) and committed bias 0.5, vs n6_check.
+
+Ask 1 (is bias 0 a no-op for all seeds?): the GESTURE path is inert at
+bias 0 BY CONSTRUCTION -- generate() guards `GESTURE_POOL_BIAS != 0`
+(skips gesture_seeds entirely) and kopfmotiv's two gesture branches are
+dead when gesture_seeds is None, leaving only the base v8 rng.shuffle. The
+wire-but-zeroed promise holds; the finding's RNG-perturbation worry is
+unfounded. All five n6_check hashes nonetheless DIFFER -- but because
+n6_check is a STALE pre-#0027 baseline: #0027's line-span SOFT cost
+("output-changing for ALL pairs") and the OD-2 reweighting (both ratified,
+post-n6_check) intentionally change every solve. That is calibration
+drift, not a determinism bug, and not the gesture path. The finding
+conflated "gesture inertness" with "byte-identity to n6_check".
+
+Ask 2 (re-derive zero-error or document residual): documented with owners.
+Census: C_42 = 1 error at BOTH biases (29.2 parallel unison 69/69->72/72,
+the #0023 episode-interior class, gesture-INDEPENDENT -> owned by #0023,
+cross-linked); C_7/C_13 = 0 at both (clean); Am_99 = 2 and Am_2026 = 1
+only at 0.5 (gesture-induced -> #0023/#0028). Zero-error batch-wide awaits
+#0023 + #0028. Release examples should use C_7/C_13 (reproducibly clean),
+not C_42.
+
+**Bob (perceptual):** at bias 0, four of five seeds are fault-free; C_42
+has one episode-interior parallel unison (an audible bare-octave glitch in
+the development). At 0.5 the gestures add the Am faults. Nothing NEW to
+hear here -- this was measurement.
+
+**Chaz (architectural):** the load-bearing result is the attribution.
+C_42's fault surviving with gestures OFF proves the episode-interior
+parallel class (#0023) is an episode-solver soft-fallback bug, not a
+gesture-coupling artefact (#0028) and not calibration per se -- calibration
+only nudged C_42 into a pre-existing hole. That sharpens #0023's fix
+direction (episode-solver-side) and decouples it cleanly from #0028. No
+code change here; the determinism question is closed and the faults are
+owned, not silent.
+
 ## 2026-06-16 18:55 #0030 -- full seed-13 isolated (wontfix)
 
 Used #0029's new `--max-attempts` to isolate seed 13 cheaply. Ground
