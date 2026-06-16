@@ -19,9 +19,15 @@ Two guards:
    one of them would mean the hierarchy had been quietly softened.
 
 The mapping activates pairwise as more R014 classes gain tunables —
-today the subject generator exposes one (oscillation_penalty, the
-tier-5 pitch-repetition class), so the ordering assertion guards the
-OD-2 calibration sweeps from inverting it against future additions.
+today the subject generator exposes NONE (oscillation_penalty, the
+former tier-5 pitch-repetition knob, was deleted in #0005: its class is
+a hard generator ban, D010, not a priced soft penalty). So
+SG_PENALTY_TIERS is empty and the magnitude-ordering branch is dormant
+on the live config until a future knob prices an R014 class; the
+never-relax-class guard (hard-class fragments) stays live regardless.
+The ordering logic's falsifiability does NOT depend on a live knob:
+assert_r014_ordering takes the penalty-tier map as a parameter, and
+relaxation_test.py exercises the reject paths with synthetic maps.
 """
 from __future__ import annotations
 
@@ -57,9 +63,10 @@ _EXPECTED_TIER_IDS: dict[int, frozenset[str]] = {
 # sg tunable name -> (constraint id, tier). Every soft penalty knob
 # that prices an R014 class must be listed here; the assertion below
 # enforces the cross-tier magnitude ordering over exactly this map.
-SG_PENALTY_TIERS: dict[str, tuple[str, int]] = {
-    "oscillation_penalty": ("pitch_repetition", 5),
-}
+# Empty since #0005 deleted oscillation_penalty (its pitch-repetition
+# class is a hard ban, not a soft weight). Add an entry here the moment
+# a real soft knob prices an R014 class again.
+SG_PENALTY_TIERS: dict[str, tuple[str, int]] = {}
 
 # Tunable-name fragments that would indicate a never-relax class had
 # been softened into a weight.
@@ -117,11 +124,21 @@ def load_relaxation_tiers() -> dict[str, int]:
     return out
 
 
-def assert_r014_ordering(tunables: dict) -> None:
+def assert_r014_ordering(
+    tunables: dict,
+    penalty_tiers: dict[str, tuple[str, int]] | None = None,
+) -> None:
     """Load-time guard (#0001): sg penalty magnitudes respect R014.
 
     Called by sg_constants once the tunables are loaded — i.e. on
-    every compose, every sweep subprocess, every lab shadow run."""
+    every compose, every sweep subprocess, every lab shadow run.
+
+    `penalty_tiers` defaults to the live SG_PENALTY_TIERS; tests inject a
+    synthetic map so the reject paths stay falsifiable even while the live
+    map is empty (#0005)."""
+    mapping: dict[str, tuple[str, int]] = (
+        SG_PENALTY_TIERS if penalty_tiers is None else penalty_tiers
+    )
     tiers: dict[str, int] = load_relaxation_tiers()
 
     for name in tunables:
@@ -133,7 +150,7 @@ def assert_r014_ordering(tunables: dict) -> None:
         )
 
     priced: list[tuple[int, str, int]] = []
-    for knob, (constraint_id, tier) in SG_PENALTY_TIERS.items():
+    for knob, (constraint_id, tier) in mapping.items():
         assert constraint_id in tiers and tiers[constraint_id] == tier, (
             f"SG_PENALTY_TIERS maps {knob!r} to {constraint_id!r} tier "
             f"{tier}, but relaxation_order.yaml says "

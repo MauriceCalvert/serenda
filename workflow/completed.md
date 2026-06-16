@@ -1,5 +1,44 @@
 # Completed
 
+## 2026-06-16 18:01 #0004 + #0005 -- dead sg knob cleanup (delete)
+
+Drained the two ruling-3 dead-knob findings in one commit (shared ruling,
+shared v1_5 plan line).
+
+- **#0004 harmonic_direction_bonus** (operator-ruled DELETE): the field
+  was wired into `ObjectiveWeights` (25) and looked active, but solver.py
+  never built an objective term from it. Removed the field, constant,
+  tunable, call-site arg, lab knob, and four doc sites.
+- **#0005 oscillation_penalty** (ruling 3 names deletion explicitly): a
+  required field every caller supplied but the objective never read; the
+  hard k+2 ban (`d[k] != d[k+2]`, D010) does the work. Removed the field,
+  constant, tunable, lab knob, all call-site args, and three doc sites.
+
+The non-trivial part of #0005 was the R014 ordering guard (#0001):
+`oscillation_penalty` was the SOLE witness in `SG_PENALTY_TIERS`, so a
+naive delete would have made the guard vacuous (a validator that cannot
+fail). Fixed canonically: `SG_PENALTY_TIERS` is now empty (the honest
+state), `assert_r014_ordering` takes an injectable `penalty_tiers` map,
+and `relaxation_test.py` exercises every reject path with synthetic maps
+(added cross-tier inversion + wrong-tier fixtures). Also repurposed
+`check_solver_penalises_oscillation` -> `check_solver_bans_oscillation`:
+it had only ever passed because of the hard ban, not the dead penalty.
+
+**Bob (perceptual):** nothing to hear -- output is byte-identical
+(Freude C 42/2026 `.note`/`.mid` SHA-256 unchanged pre/post). Neither
+knob ever reached the solver objective, so no note moved.
+
+**Chaz (architectural):** two lying knobs removed. #0004 was the worse
+offender -- a call site that read as active steering a term that didn't
+exist; any past "tuning" of it was noise. #0005's deletion is cleaner
+than its discovery suggested: the field's only structural role was as the
+R014 guard's witness, and dependency-injecting the tier map severs the
+guard's falsifiability from any single live knob -- the guard is now
+stronger (four reject fixtures) while the live map honestly reports zero
+soft knobs pricing an R014 class. Pipeline ran (compose Freude C 42/2026,
+1 known error/seed -- the #0023/#0026 class, untouched here). Full suite
+459 passed, 1 xfailed.
+
 ## 2026-06-16 #0028 ask 2 -- non-silent gesture->enumerated fallback
 
 Implemented the tractable half of #0028: `generate._log_statement_rejection`

@@ -25,7 +25,6 @@ from subject_generator.solver import (
 def _weights() -> ObjectiveWeights:
     return ObjectiveWeights(
         figure_weight=100,
-        oscillation_penalty=50,
         ascending_bonus=10,
         contrary_motion_bonus=30,
         oblique_motion_bonus=20,

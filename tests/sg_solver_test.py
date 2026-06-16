@@ -18,14 +18,12 @@ from subject_generator.solver import (
 
 def _default_weights(
     figure_weight: int = 100,
-    oscillation_penalty: int = 50,
     ascending_bonus: int = 10,
     contrary_motion_bonus: int = 30,
     oblique_motion_bonus: int = 20,
 ) -> ObjectiveWeights:
     return ObjectiveWeights(
         figure_weight=figure_weight,
-        oscillation_penalty=oscillation_penalty,
         ascending_bonus=ascending_bonus,
         contrary_motion_bonus=contrary_motion_bonus,
         oblique_motion_bonus=oblique_motion_bonus,
@@ -111,14 +109,15 @@ def check_solver_infeasible_returns_none() -> None:
     assert result is None, f"Expected None for conflicting constraints, got {result}"
 
 
-def check_solver_penalises_oscillation() -> None:
-    """With high oscillation penalty, solution avoids A-B-A patterns."""
+def check_solver_bans_oscillation() -> None:
+    """Oscillation (d[k] == d[k+2]) is a HARD ban, not a priced penalty
+    (#0005): the solution has zero A-B-A triples with no oscillation knob
+    in the objective at all."""
     ctx: SolverContext = _make_ctx(
         durations=[Fraction(1, 8)] * 5,
         strong_indices=[0, 4],
         weak_indices=[1, 2, 3],
         objective_weights=_default_weights(
-            oscillation_penalty=1000,
             ascending_bonus=0,
             figure_weight=0,
         ),
@@ -143,7 +142,6 @@ def check_solver_rewards_figure_placement() -> None:
         kopfmotiv_intervals=km_intervals,
         objective_weights=_default_weights(
             figure_weight=10000,
-            oscillation_penalty=0,
             ascending_bonus=0,
         ),
     )

@@ -36,7 +36,8 @@ complementarity_min: 0.3     # min rhythmic complementarity subject/CS
 
 # --- Subject continuation objective weights (phase 3 CP-SAT) ---
 figure_weight: 100           # figure regularity
-oscillation_penalty: 50      # penalise pitch oscillation
+# oscillation_penalty deleted #0005: the k+2 oscillation ban is a hard
+# generator constraint (solver.py, D010), never a priced soft penalty.
 ascending_bonus: 10          # reward upward direction
 span_bonus: 30               # reward wide (soft-limited) range
 # OD-2 verdict landed 2026-06-12 (operator-ruled S=40/L=10 after the
@@ -94,7 +95,6 @@ stepwise_bonus: 40
 # --- Suspension weights (CP-SAT terms; cs_weights.yaml gates the CS ones) ---
 suspension_chain_bonus: 40
 suspension_individual_bonus: 20
-harmonic_direction_bonus: 25  # currently unconsumed (finding #0004)
 
 # NOTE: the driver's pair-gate span (max_line_span_diatonic, currently
 # a literal in driver.py) is deliberately NOT here yet — v1_3 item 11

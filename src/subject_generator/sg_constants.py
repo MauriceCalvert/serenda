@@ -213,7 +213,6 @@ PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 
 SUSPENSION_CHAIN_BONUS: int = tunable_int("suspension_chain_bonus")
 SUSPENSION_INDIVIDUAL_BONUS: int = tunable_int("suspension_individual_bonus")
-HARMONIC_DIRECTION_BONUS: int = tunable_int("harmonic_direction_bonus")
 
 # ---------------------------------------------------------------------------
 # Transformation safety ranking (index = rank, 0 = safest)
@@ -255,7 +254,6 @@ KOPFMOTIV_EXHAUST_LIMIT:  int = 100_000
 
 # Objective weights (subject continuation, Phase 3)
 FIGURE_WEIGHT:            int = tunable_int("figure_weight")
-OSCILLATION_PENALTY:      int = tunable_int("oscillation_penalty")
 ASCENDING_BONUS:          int = tunable_int("ascending_bonus")
 SPAN_BONUS:               int = tunable_int("span_bonus")
 LEAP_BONUS:               int = tunable_int("leap_bonus")

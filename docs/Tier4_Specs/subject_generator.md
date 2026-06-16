@@ -108,7 +108,6 @@ PITCH_ADJUSTMENT_MAX_FRACTION: float = 1/3  # PR-038: max fraction of notes nudg
 
 # Suspension chain weights
 SUSPENSION_CHAIN_BONUS: int = 40       # bonus per linked suspension cycle in CS
-HARMONIC_DIRECTION_BONUS: int = 25     # bonus for CS harmonic trajectory
 
 # Transformation safety ranking (index = rank, 0 = safest)
 TRANSFORM_SAFETY_ORDER: list[str] = [
@@ -409,12 +408,10 @@ class FixedVoice:
 @dataclasses.dataclass(frozen=True)
 class ObjectiveWeights:
     figure_weight: int
-    oscillation_penalty: int
     ascending_bonus: int
     contrary_motion_bonus: int
     oblique_motion_bonus: int
     suspension_chain_bonus: int     # bonus per linked suspension cycle (CS zones)
-    harmonic_direction_bonus: int   # bonus for CS harmonic trajectory (PR-050)
 ```
 
 ### `solve_pitch_sequence`
@@ -526,9 +523,9 @@ if INFEASIBLE.
        - Objective: `+= placed_p_L * figure_weight`.
    - Inversion variant: interval signs negated.
 
-   Oscillation penalty:
-   - For each triple (k, k+1, k+2): BoolVar `osc_k = (d[k] == d[k+2])`.
-     Objective: `-= osc_k * oscillation_penalty`.
+   Oscillation (k+2 repetition) is a HARD constraint, not an objective
+   term (#0005): `model.Add(d[k] != d[k+2])` for every triple. D010 —
+   generators prevent; there is no priced oscillation penalty.
 
    Ascending bias:
    - For each consecutive pair: BoolVar `asc_k = (d[k+1] > d[k])`.
@@ -548,13 +545,6 @@ if INFEASIBLE.
      (linked suspensions where resolution becomes preparation):
      BoolVar `chain_k = is_suspension[k] AND is_suspension[k+2]`.
      Objective: `+= chain_k * suspension_chain_bonus`.
-
-   Harmonic direction (CS only):
-   - Track whether the CS degree sequence traces a directed path (not
-     aimless wandering). For each strong beat, compute whether the CS is
-     making progress toward its harmonic goal. Bonus when the CS moves
-     toward a target degree that complements the subject's trajectory
-     (PR-050). Objective: `+= direction_k * harmonic_direction_bonus`.
 
 5. **Solve.** `solver.parameters.max_time_in_seconds = time_limit_ms / 1000`.
    `solver.parameters.num_workers = 0` (auto-detect cores).
@@ -1105,9 +1095,10 @@ degree must be within step distance of both neighbours.
 **test_solver_infeasible_returns_none**
 Build a context where the strong-beat allowed set is empty. Returns None.
 
-**test_solver_penalises_oscillation**
-Build a context where two solutions exist: one with A-B-A oscillation,
-one without. The non-oscillating solution wins.
+**test_solver_bans_oscillation**
+Oscillation (d[k] == d[k+2]) is a hard generator ban (#0005), not a
+priced penalty: the solution has zero A-B-A triples with no oscillation
+knob in the objective at all.
 
 **test_solver_rewards_figure_placement**
 Build a context where a transposed Kopfmotiv cell fits at one position.

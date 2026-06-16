@@ -35,7 +35,6 @@ from subject_generator.sg_constants import (
     FIGURE_WEIGHT,
     LEAP_BONUS,
     OBLIQUE_MOTION_BONUS,
-    OSCILLATION_PENALTY,
     SPAN_BONUS,
     SPAN_EXCESS_PENALTY,
     SPAN_SOFT_LIMIT,
@@ -199,7 +198,6 @@ def check_real_cs_solver_pitch_levels_degree_consistent() -> None:
     )
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
-        oscillation_penalty=OSCILLATION_PENALTY,
         ascending_bonus=ASCENDING_BONUS,
         contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         oblique_motion_bonus=OBLIQUE_MOTION_BONUS,

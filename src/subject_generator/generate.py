@@ -27,7 +27,6 @@ from subject_generator.sg_constants import (
     LINE_SPAN_SAFETY_CEILING,
     LINE_SPAN_SOFT_TARGET,
     OBLIQUE_MOTION_BONUS,
-    OSCILLATION_PENALTY,
     SEED_COUNT,
     SPAN_BONUS,
     SPAN_EXCESS_PENALTY,
@@ -188,7 +187,6 @@ def _generate_single_seed(
     )
     objective_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
-        oscillation_penalty=OSCILLATION_PENALTY,
         ascending_bonus=ASCENDING_BONUS,
         contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         oblique_motion_bonus=OBLIQUE_MOTION_BONUS,

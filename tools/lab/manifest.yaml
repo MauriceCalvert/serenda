@@ -237,13 +237,6 @@ groups:
         max: 80
         step: 5
         desc: "CS objective reward for oblique motion against the subject (one part holds while the other moves) — the third motion type besides contrary and similar. At 0 it is treated as neutral."
-      - key: harmonic_direction_bonus
-        file: data/rules/sg_tunables.yaml
-        label: CS harmonic direction
-        min: 0
-        max: 80
-        step: 5
-        desc: "Reward for the CS tracing a purposeful harmonic trajectory. Currently unconsumed by the code (finding #0004) — moving it does nothing yet."
       - key: cs_max_descent_diatonic
         file: data/rules/sg_tunables.yaml
         label: CS max descent
@@ -400,12 +393,6 @@ groups:
         max: 80
         step: 5
         desc: "Reward for characteristic leaps in the subject continuation — the jumps that give a theme its memorable profile. Higher = jumpier, more angular subjects; lower = subjects that live by step."
-      - key: oscillation_penalty
-        label: oscillation penalty
-        min: 0
-        max: 150
-        step: 5
-        desc: "Penalty for A-B-A note patterns in the subject — bouncing straight back to the note just left. Strong medicine against noodly, indecisive openings. Lower it if subjects feel too straight-line."
       - key: span_bonus
         label: span bonus
         min: 0

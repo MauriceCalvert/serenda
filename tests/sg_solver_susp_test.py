@@ -29,7 +29,6 @@ def _run_susp_test(
     suspension_individual_bonus: int = 0,
     figure_weight: int = 0,
     contrary_motion_bonus: int = 0,
-    oscillation_penalty: int = 0,
     ascending_bonus: int = 0,
     oblique_motion_bonus: int = 0,
 ) -> list[int] | None:
@@ -56,7 +55,6 @@ def _run_susp_test(
 
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=figure_weight,
-        oscillation_penalty=oscillation_penalty,
         ascending_bonus=ascending_bonus,
         contrary_motion_bonus=contrary_motion_bonus,
         oblique_motion_bonus=oblique_motion_bonus,
@@ -177,7 +175,6 @@ def check_susp_2bar_production_weights() -> None:
         suspension_individual_bonus=20,
         figure_weight=100,
         contrary_motion_bonus=30,
-        oscillation_penalty=50,
         ascending_bonus=10,
         oblique_motion_bonus=20,
     )

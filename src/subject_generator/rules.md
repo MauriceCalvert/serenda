@@ -199,7 +199,6 @@ The solver maximises a weighted sum of optional rewards and penalties:
 | Oblique motion | OBLIQUE_MOTION_BONUS (20) | (wired in weights, used during CS) |
 | Suspension individual | SUSPENSION_INDIVIDUAL_BONUS (20) | Reward each suspension |
 | Suspension chain (consecutive linked suspensions) | SUSPENSION_CHAIN_BONUS (40) | Reward suspension chains |
-| Harmonic direction | HARMONIC_DIRECTION_BONUS (25) | (wired in weights, used during CS) |
 
 ### 4.5 Suspension Constraints
 

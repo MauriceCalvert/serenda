@@ -32,20 +32,47 @@ class CheckRelaxationTiers:
 
 
 class CheckOrderingGuardRejects:
+    # The live SG_PENALTY_TIERS is empty since #0005 deleted
+    # oscillation_penalty (a hard ban, not a soft weight). The reject
+    # paths are exercised with synthetic penalty-tier maps so the guard
+    # stays falsifiable independent of any live knob. pitch_repetition is
+    # tier 5 and leap_augmented tier 6 in relaxation_order.yaml.
+
     def check_softened_hard_class_rejected(self) -> None:
+        # This branch scans tunable NAMES, independent of the tier map.
         bad: dict = dict(_TUNABLES)
         bad["parallel_fifth_penalty"] = 10
         with pytest.raises(AssertionError, match="never-relax"):
             assert_r014_ordering(tunables=bad)
 
     def check_negative_penalty_rejected(self) -> None:
-        bad: dict = dict(_TUNABLES)
-        bad["oscillation_penalty"] = -5
+        synthetic: dict = {"neg_knob": ("pitch_repetition", 5)}
         with pytest.raises(AssertionError, match="non-negative"):
-            assert_r014_ordering(tunables=bad)
+            assert_r014_ordering(
+                tunables={"neg_knob": -5}, penalty_tiers=synthetic,
+            )
 
     def check_missing_mapped_knob_rejected(self) -> None:
-        bad: dict = dict(_TUNABLES)
-        del bad["oscillation_penalty"]
+        synthetic: dict = {"ghost_knob": ("pitch_repetition", 5)}
         with pytest.raises(AssertionError, match="no such key"):
-            assert_r014_ordering(tunables=bad)
+            assert_r014_ordering(tunables={}, penalty_tiers=synthetic)
+
+    def check_cross_tier_magnitude_inversion_rejected(self) -> None:
+        # tier-5 (more severe) knob outweighed by a tier-6 knob.
+        synthetic: dict = {
+            "t5_knob": ("pitch_repetition", 5),
+            "t6_knob": ("leap_augmented", 6),
+        }
+        with pytest.raises(AssertionError, match="R014 ordering violated"):
+            assert_r014_ordering(
+                tunables={"t5_knob": 10, "t6_knob": 20},
+                penalty_tiers=synthetic,
+            )
+
+    def check_wrong_tier_mapping_rejected(self) -> None:
+        # Knob claims tier 6 for a class relaxation_order.yaml puts at 5.
+        synthetic: dict = {"x_knob": ("pitch_repetition", 6)}
+        with pytest.raises(AssertionError, match="relaxation_order.yaml says"):
+            assert_r014_ordering(
+                tunables={"x_knob": 5}, penalty_tiers=synthetic,
+            )

@@ -69,7 +69,6 @@ class FixedVoice:
 @dataclasses.dataclass(frozen=True)
 class ObjectiveWeights:
     figure_weight: int
-    oscillation_penalty: int
     ascending_bonus: int
     contrary_motion_bonus: int
     oblique_motion_bonus: int
@@ -79,7 +78,6 @@ class ObjectiveWeights:
     span_soft_limit: int = 10
     suspension_chain_bonus: int = 0
     suspension_individual_bonus: int = 0
-    harmonic_direction_bonus: int = 0
     stepwise_bonus: int = 0
     # #0027 Move 4: line span (the two voices' coupling width) as a
     # RELAXABLE texture cost rather than a hard post-hoc reject -- the

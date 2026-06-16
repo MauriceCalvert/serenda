@@ -156,9 +156,9 @@ episodes; the subjects never got it.
    obliges the next gap to recover by step — R014 tier 8 at figure
    level), and Andante's "controlled misbehaviour" (seeded,
    low-probability filter relaxation so surfaces don't go
-   textbook). Plus #0004/#0005 (the remaining dead sg knobs:
-   harmonic_direction_bonus, oscillation_penalty field) folded into
-   whatever Phase S does to the generator.
+   textbook). (#0004/#0005 — the dead sg knobs harmonic_direction_bonus
+   and oscillation_penalty — were resolved by DELETION, not folded in:
+   harmonic_direction was never wired; oscillation is a hard ban, D010.)
 
 ## Operator decisions
 

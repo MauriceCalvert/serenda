@@ -2,7 +2,7 @@
 id: 4
 slug: harmonic-direction-bonus-unconsumed
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator
 rules: []
 blocked_by: []
@@ -44,3 +44,24 @@ intent of the current call site, which passes 25 — the YAML default
 should be ratified by the operator when wired). Alternatively, if the
 term is unwanted, delete the constant and the call-site argument so
 the code stops claiming it.
+
+## Resolution
+
+Operator chose DELETE (2026-06-16). The CS harmonic-direction term was
+never implemented and the design (PR-050 trajectory steering) is not a
+v1 requirement, so the honest fix is to stop claiming it. Removed:
+
+- `ObjectiveWeights.harmonic_direction_bonus` field (solver.py).
+- The `harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS` argument and
+  the `HARMONIC_DIRECTION_BONUS` import in countersubject.py.
+- `HARMONIC_DIRECTION_BONUS` constant (sg_constants.py) and the
+  `harmonic_direction_bonus` tunable (data/rules/sg_tunables.yaml).
+- The lab knob (tools/lab/manifest.yaml).
+- Doc drift: the spec's constant table, ObjectiveWeights example, the
+  "Harmonic direction (CS only)" objective paragraph
+  (docs/Tier4_Specs/subject_generator.md), the rules table
+  (src/subject_generator/rules.md), and the v1_5 plan's dead-knob item.
+
+Byte-identity verified (the field was never read): Freude C seeds
+42/2026 `.note`/`.mid` SHA-256 identical pre/post change. Full suite
+459 passed, 1 xfailed.

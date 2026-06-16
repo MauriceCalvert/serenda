@@ -13,7 +13,6 @@ from subject_generator.sg_constants import (
     CS_SOLVER_TIME_LIMIT_MS,
     HARPSICHORD_RH_HIGH,
     HARPSICHORD_RH_LOW,
-    HARMONIC_DIRECTION_BONUS,
     LEAP_BONUS,
     MAJOR_SEMITONES,
     STEPWISE_BONUS,
@@ -104,16 +103,11 @@ def generate_countersubject(
     expressive: dict[str, int] = _load_cs_weights()
     cs_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=objective_weights.figure_weight,
-        oscillation_penalty=objective_weights.oscillation_penalty,
         ascending_bonus=objective_weights.ascending_bonus,
         contrary_motion_bonus=objective_weights.contrary_motion_bonus,
         oblique_motion_bonus=objective_weights.oblique_motion_bonus,
         suspension_chain_bonus=expressive["suspension_chain_bonus"],
         suspension_individual_bonus=expressive["suspension_individual_bonus"],
-        harmonic_direction_bonus=HARMONIC_DIRECTION_BONUS,
-        # Wired v1_4 M2 (was a hardcoded 0 shadowing the tunable);
-        # the YAML default is 0 so output stays byte-identical until
-        # the OD-2 audition moves it.
         stepwise_bonus=STEPWISE_BONUS,
         leap_bonus=LEAP_BONUS,
         # #0027 Move 4: the CS line span also feeds the (demoted) hard
