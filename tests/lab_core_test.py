@@ -191,27 +191,61 @@ def check_save_subject_rejects_hash_mismatch() -> None:
         lab_core.save_subject(name="never-written", payload=payload)
 
 
-def check_manifest_has_sg_tunables_group() -> None:
+def check_manifest_subject_groups() -> None:
+    # The old single "subject generator" widget was split into three
+    # subject groups (kopfmotiv / line / pair scoring); the CS knobs
+    # moved to the countersubject widget.
     m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
-    assert "sg_tunables" in groups
-    keys: set[str] = {k["key"] for k in groups["sg_tunables"]["knobs"]}
-    assert "figure_weight" in keys
-    assert "fugue_weights.0" in keys, "weight vectors must surface via scan"
+    assert "sg_tunables" not in groups, "the monolithic sg widget must be gone"
+    for gid in ("subject_kopfmotiv", "subject_line", "subject_pair"):
+        assert gid in groups, f"{gid} group missing"
+    line_keys: set[str] = {k["key"] for k in groups["subject_line"]["knobs"]}
+    assert "figure_weight" in line_keys
+    pair_keys: set[str] = {k["key"] for k in groups["subject_pair"]["knobs"]}
+    assert "fugue_weights.0" in pair_keys, "weight vectors must surface via scan"
+    # CS knobs must not linger in any subject group's show-all.
+    for gid in ("subject_kopfmotiv", "subject_line", "subject_pair"):
+        keys: set[str] = {k["key"] for k in groups[gid]["knobs"]}
+        assert "contrary_motion_bonus" not in keys, (
+            f"{gid} still shows the moved CS knob contrary_motion_bonus"
+        )
+
+
+def check_countersubject_gathers_both_files() -> None:
+    # The countersubject widget pulls its two suspension gates from
+    # cs_weights.yaml and the CS objective/span knobs from
+    # sg_tunables.yaml — one widget, two files, each knob keeping its
+    # own file identity in the id.
+    m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
+    assert "countersubject" in groups, "countersubject widget missing"
+    by_id: dict[str, dict] = {k["id"]: k for k in groups["countersubject"]["knobs"]}
+    assert "data/rules/cs_weights.yaml::suspension_chain_bonus" in by_id
+    moved: str = "data/rules/sg_tunables.yaml::contrary_motion_bonus"
+    assert moved in by_id, "CS knob from sg_tunables.yaml not gathered"
+    # Value must come from the real sg_tunables.yaml, not a default.
+    tunables: dict = lab_core.load_yaml(
+        path=lab_core.ROOT / "data" / "rules" / "sg_tunables.yaml",
+    )
+    assert by_id[moved]["value"] == tunables["contrary_motion_bonus"], (
+        "cross-file curated value did not track the source file"
+    )
 
 
 def check_leap_diet_knobs_curated_with_audition_ranges() -> None:
-    # The OD-2 audition needs all three levers reachable: the new
-    # subject_step_weight must be curated (the auto-scan guessed a
-    # useless 0..10 range for its 0 default), and the wired CS
-    # stepwise_bonus must be present.
+    # The OD-2 audition needs all three levers reachable: the
+    # subject_step_weight and leap_bonus levers live in the subject ·
+    # line widget; the wired CS stepwise_bonus now lives in the
+    # countersubject widget. All three must be curated with a range
+    # wide enough for the shortlist.
     m: dict = lab_core.build_manifest(affect="Klage", genre="invention")
     groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
-    by_key: dict[str, dict] = {
-        k["key"]: k for k in groups["sg_tunables"]["knobs"]
-    }
+    by_key: dict[str, dict] = {}
+    for gid in ("subject_line", "countersubject"):
+        by_key.update({k["key"]: k for k in groups[gid]["knobs"]})
     for key in ("subject_step_weight", "stepwise_bonus", "leap_bonus"):
-        assert key in by_key, f"{key} missing from the sg widget"
+        assert key in by_key, f"{key} missing from the subject/CS widgets"
         assert by_key[key]["curated"] is True
         assert by_key[key]["max"] >= 60, (
             f"{key} range too small for the OD-2 shortlist"
@@ -237,9 +271,9 @@ def check_gesture_bias_knob_accepts_fractions() -> None:
     m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     groups: dict[str, dict] = {g["id"]: g for g in m["groups"]}
     by_key: dict[str, dict] = {
-        k["key"]: k for k in groups["sg_tunables"]["knobs"]
+        k["key"]: k for k in groups["subject_kopfmotiv"]["knobs"]
     }
-    assert "gesture_pool_bias" in by_key, "S1 knob missing from the sg widget"
+    assert "gesture_pool_bias" in by_key, "S1 knob missing from the kopfmotiv widget"
     assert by_key["gesture_pool_bias"]["curated"] is True
     assert by_key["gesture_pool_bias"]["step"] <= 0.05
 

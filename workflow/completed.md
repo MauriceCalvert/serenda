@@ -104,6 +104,59 @@ Moves-1-3 funnel and the Moves-1-4 funnel.
 
 Full suite: 454 passed, 1 xfailed. validate.py: 28 findings valid.
 
+## 2026-06-15 22:45 Lab: subject-generator widget split + countersubject regroup
+
+Branch `claude/admiring-mcnulty-dd74b8` (worktree). UI-only reorganization of
+the serenda-lab knob widgets. No `data/` value or key changed, so composed
+output is byte-identical — verified by the full suite staying green.
+
+**Problem:** the "subject generator" widget rendered 41 knobs (15 curated +
+26 scanned) — too many to navigate, and it carried knobs that act on the
+countersubject.
+
+**Changes:**
+- `tools/lab/lab_core.py`: `build_manifest` now lets a curated entry carry
+  its own `file:` (defaulting to the group's `file:`), so one widget can
+  gather knobs that physically live in several YAML files. The knob id
+  already carries the file and `split_overrides` already routes by file, so
+  override patching and the shadow build needed no change. `curated_by_file`
+  keys off the entry's file (keeps a moved knob out of its origin file's
+  "show all"); a small per-file doc cache (`_doc_for`) avoids re-reading.
+- `tools/lab/manifest.yaml`:
+  - Split the one `sg_tunables` group into three: `subject · kopfmotiv` (9),
+    `subject · line` (10), `subject · pair scoring` (2 curated + the 12
+    scanned weight-vector leaves; this is the `scan_rest` group). Most
+    previously-scanned knobs were promoted to curated with real ranges.
+  - Renamed `countersubject weights` → `countersubject`; it now gathers its
+    two suspension gates from `cs_weights.yaml` plus the seven CS objective/
+    span knobs from `sg_tunables.yaml` (contrary/oblique/stepwise/harmonic-
+    direction/max-descent + the two generator-side suspension weights).
+    Gate vs generator-side weights disambiguated in the labels.
+  - `km` → `kopfmotiv` in the display labels (keys/code untouched, per
+    operator ruling — keeps the v8 freeze and the sg_constants loaders).
+  - `complementarity_min` placed in `subject · pair scoring` (operator
+    ruling: it is a pair-selection gate).
+- Sorting unchanged: knobs sort by display label; curated and show-all are
+  filtered subsequences of one sorted list, so each is sorted independently
+  (`check_widget_knobs_sorted_by_label`).
+- Drift fixed same commit: `tools/lab/static/index.html` candidates-pane
+  anchor (`sg_tunables` → `subject_kopfmotiv`); `tools/lab/README.md` Subjects-
+  tab text; the affect-group scan_doc cross-reference in `manifest.yaml`.
+- Tests `tests/lab_core_test.py`: rewrote the three checks that assumed a
+  single `sg_tunables` group; added `check_countersubject_gathers_both_files`
+  (falsifiable: asserts the moved knob's value tracks the real
+  sg_tunables.yaml, and that it no longer appears in any subject group).
+
+**Bob:** Silent. No notes changed — the lab edits values' presentation, not
+their values; every composed piece is byte-identical to before.
+
+**Chaz:** The one-file-per-group assumption was the only structural barrier
+to "all CS knobs in one widget"; lifting it at the manifest layer (per-entry
+`file:`) was the canonical fix — the knob-id/override pipeline was already
+file-addressed, so nothing downstream moved. Splitting the subject widget
+reused the existing multi-group-per-file + `scan_rest` pattern (as the solver
+groups already do). No production loader, key, or default touched, so the v8
+freeze is intact by construction.
 ## 2026-06-15 (21:30) 3-bar invention subjects: scalar length, tunable head-note ceiling, planner robustness
 
 Branch `claude/three-bar-subjects` (off master a77c8ba). Goal: admit the

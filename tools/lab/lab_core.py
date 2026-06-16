@@ -178,23 +178,44 @@ def build_manifest(affect: str, genre: str) -> dict:
     assert isinstance(raw, dict) and "groups" in raw, (
         f"{MANIFEST_PATH} must be a dict with a 'groups' list"
     )
+    # A curated entry may source its value from a file OTHER than the
+    # group's own (entry "file:"), so one widget can gather knobs that
+    # physically live in several YAML files — the knob id carries the
+    # file, and the override pipeline already splits by file.
+    def _entry_file(group: dict, entry: dict) -> str:
+        return entry.get("file", group["file"]).format(
+            affect=affect.lower(), genre=genre,
+        )
+
     # Curated keys per file across ALL groups, so a scan_rest group does
-    # not re-emit knobs a sibling group of the same file curates; and
-    # scan_docs merged per file, so documentation may live in whichever
-    # group it thematically belongs to.
+    # not re-emit knobs a sibling group of the same file curates (this
+    # also keeps a knob moved into another widget out of its origin
+    # file's "show all"); and scan_docs merged per file, so documentation
+    # may live in whichever group it thematically belongs to.
     curated_by_file: dict[str, set[str]] = {}
     scan_docs_by_file: dict[str, dict] = {}
     for group in raw["groups"]:
-        rel: str = group["file"].format(affect=affect.lower(), genre=genre)
+        grel: str = group["file"].format(affect=affect.lower(), genre=genre)
         for entry in group.get("curated", []):
-            curated_by_file.setdefault(rel, set()).add(entry["key"])
-        scan_docs_by_file.setdefault(rel, {}).update(group.get("scan_docs", {}))
+            curated_by_file.setdefault(
+                _entry_file(group=group, entry=entry), set(),
+            ).add(entry["key"])
+        scan_docs_by_file.setdefault(grel, {}).update(group.get("scan_docs", {}))
+    doc_cache: dict[str, object] = {}
+
+    def _doc_for(rel: str) -> object:
+        if rel not in doc_cache:
+            p: Path = ROOT / rel
+            assert p.exists(), f"Manifest curated file not found: {p}"
+            doc_cache[rel] = load_yaml(path=p)
+        return doc_cache[rel]
+
     groups_out: list[dict] = []
     for group in raw["groups"]:
         rel_file: str = group["file"].format(affect=affect.lower(), genre=genre)
         path: Path = ROOT / rel_file
         assert path.exists(), f"Manifest group {group['id']!r}: file not found: {path}"
-        doc: object = load_yaml(path=path)
+        doc: object = _doc_for(rel_file)
         knobs: list[dict] = []
         seen: set[str] = set(curated_by_file.get(rel_file, set()))
         if group.get("type") == "curves":
@@ -214,13 +235,15 @@ def build_manifest(affect: str, genre: str) -> dict:
             continue
         for entry in group.get("curated", []):
             key: str = entry["key"]
-            value: object = get_at(doc=doc, dotted=key)
+            erel: str = _entry_file(group=group, entry=entry)
+            edoc: object = doc if erel == rel_file else _doc_for(erel)
+            value: object = get_at(doc=edoc, dotted=key)
             assert _is_number(value), (
-                f"Curated knob {key!r} in {rel_file} is not numeric: {value!r}"
+                f"Curated knob {key!r} in {erel} is not numeric: {value!r}"
             )
             seen.add(key)
             knobs.append({
-                "id": _knob_id(rel_file=rel_file, key=key),
+                "id": _knob_id(rel_file=erel, key=key),
                 "key": key,
                 "label": entry.get("label", key.replace("_", " ")),
                 "type": "number",
