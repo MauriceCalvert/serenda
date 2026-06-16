@@ -1,5 +1,53 @@
 # Completed
 
+## 2026-06-16 21:53 #0028 Layer 3 -- CS coupling: attempted, reverted, documented (protect clean baseline)
+
+Third realised-pitch layer (handoff Layer 3 = #0028 asks 1+3, the CS-vs-
+gesture coupling). After #0023 Layers 1+2 made the batch criterion-2 CLEAN
+at both biases, the operator's standing ruling was "protect the clean
+baseline." Verified that the proper fix needs a deep CP-SAT rearchitecture
+and that two contained attempts do not clear the gesture-drop without
+changing a clean seed, so both were REVERTED and the deep path documented
+in #0028. Asks 1+3 stay OPEN; ask 2 was already DONE.
+
+- `solver.solve_pitch_sequence` models DEGREE variables only; pitch levels
+  are derived post-solve. Ask 1's pitch-level coupling thus needs octave
+  variables ADDED to the model -- a rearchitecture of the ruling-3-frozen
+  solver, regression-prone against the now-clean batch.
+- Attempt A (anchored prefix for wide heads): byte-identical no-op -- the
+  solver's parallel gate stays attack-sampled, so the anchored CS body
+  still parallels and the walk still drops the gesture.
+- Attempt B (rank CS candidates by realised find_pair_parallels vs the
+  subject -- the #0023 at-source pattern): surgical (4/5 batch seeds
+  byte-identical) but perturbs C_42 to a different clean NON-gesture
+  subject without unlocking its gesture; batch gesture-rendering did not
+  increase. Changing a clean seed without delivering ask 3 -> reverted.
+
+Net: NO code change shipped for Layer 3. The repo is at #0023 Layers 1+2
+(batch criterion-2 clean both biases). Full pytest 474 passed / 1 xfailed;
+validate.py OK.
+
+**Bob (perceptual):** the batch sounds as it did after Layer 2 -- the
+parallels are gone from every development episode and from the stretto,
+nothing new jars. What is STILL true, unchanged from before, is that the
+curated gestures mostly do not reach the ear: only Klage Am 99 wears its
+`chromatic_neighbour` head; the Freude developments open on plain
+enumerated subjects where a `dance_bourree_upbeat` was meant to dance.
+That is a missing flavour, not a wrong note -- the pieces are clean, just
+less characterful than the gesture vocabulary promises.
+
+**Chaz (architectural):** the gesture drop is not a fault -- generate()'s
+statement walk correctly rejects a gesture pair whose CS parallels the
+subject, and ships a clean plain subject instead (the loss is now SIGNALLED,
+ask 2). Making the gesture survive means solving its CS to dodge a parallel
+the solver cannot currently see: its coupling is attack-sampled and reasons
+in `%7` degree class, while the parallel lives at a CS attack during a
+sustained subject note, at the realised octave. Closing that needs
+pitch-level (octave) variables in the CP-SAT model -- a deliberate
+rearchitecture of a frozen component, gated on the operator accepting
+batch-wide CS churn. Bolting it onto the parallel-repair pass would have
+traded a clean baseline for an unproven flavour gain; correctly declined.
+
 ## 2026-06-16 21:40 #0023 Layer 2 -- stretto-entry realised parallel rejected at source (#0023 CLOSED)
 
 Second of the two #0023 classes (stretto folded into scope per operator

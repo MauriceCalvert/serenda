@@ -177,3 +177,57 @@ heads instead of collapsing to zero candidates. This is a deep,
 regression-prone solver change (cf. #0023, where the analogous naive
 patch regressed other pieces) and is intentionally left for a focused
 pass; the non-silent signal above makes its absence visible meanwhile.
+
+## Focused-pass attempt + verified blocker (2026-06-16, asks 1+3 stay OPEN)
+
+Attempted in the realised-pitch parallel pass (handoff
+`workflow/handoff_realized_pitch_parallels.md`, Layer 3), AFTER #0023
+Layers 1+2 made the five-seed batch criterion-2 CLEAN at both biases. The
+operator ruled "protect the clean baseline": do not ship a Layer-3 change
+that regresses a currently-clean seed. Two contained fixes were built and
+MEASURED; neither cleanly unlocks gestures without changing a clean seed,
+so both were reverted and the deep fix is documented here.
+
+**Verified mechanism sharpening.** `solver.solve_pitch_sequence` models
+DEGREE variables only (`d[i] in 1..7`); pitch levels are derived
+post-solve. So ask 1's "constrain against the realised PITCH-LEVEL
+contour" requires ADDING octave/pitch-level variables to the CP-SAT model
+-- a rearchitecture of the ruling-3-frozen subject solver, not a local
+edit. The existing coupling gates (`solver.py` strong-beat vertical check;
+Step 8 parallel-perfect avoidance over consecutive STRONG indices via
+`_build_parallel_forbidden_pairs`) are attack-sampled and `%7` exactly as
+the finding states.
+
+**Attempt A -- anchored prefix for wide heads (ask 1, second clause).**
+Added a relaxed fallback to `transform._adjust_for_consonance`
+(nearest-consonant snap, contour-free, no budget) so a wide head yields an
+anchored CS prefix instead of collapsing to zero candidates. Result:
+**byte-identical batch output -- a verified no-op.** An anchored prefix
+gives the solver the junction, but its parallel gate is still
+attack-sampled, so the CS body still parallels at the unchecked offsets and
+the statement walk still drops the gesture. Reverted.
+
+**Attempt B -- realised-pitch CS ranking (ask 1, first clause, the
+at-source pattern of #0023).** Ranked CS rhythm candidates in
+`_solve_best_cs_safe` by `find_pair_parallels` against the subject at the
+statement alignment (a dominating penalty), so the CS solve prefers a
+realised-clean line. Result: surgical -- 4 of 5 batch seeds byte-identical
+(a walk-clean pair already scores 0, so its CS is unchanged) -- but the 5th
+(C_42) was PERTURBED to a different clean NON-gesture subject WITHOUT
+unlocking its `dance_bourree_upbeat` gesture (the gesture head has no
+realised-clean CS the solver can reach; the CS change cascaded into the
+candidate-selection gate). Batch gesture-rendering did NOT increase
+(Am_99 `chromatic_neighbour` unchanged; no new gesture). So it changes a
+clean seed without delivering ask 3. Reverted per "protect clean
+baseline".
+
+**Decision.** Asks 1 + 3 stay OPEN. The effective fix is the octave-
+variable CP-SAT rearchitecture (pitch-level coupling over the union of
+common offsets, including a CS attack during a sustained subject note),
+which is genuinely regression-prone against the v8 freeze and the now-clean
+batch -- exactly the deep pass the finding reserved. It should be taken on
+deliberately, gated on the operator accepting batch-wide CS output churn,
+NOT bolted onto the parallel-repair pass. Ask 2 (non-silent fallback
+signal) remains DONE. The headline acceptance ("zero criterion-2 errors
+batch-wide") is independently met by #0023 Layers 1+2; the dropped gestures
+are a calibration/quality gap with a visible signal, not a fault.
