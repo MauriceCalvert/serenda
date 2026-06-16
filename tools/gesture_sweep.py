@@ -51,6 +51,8 @@ logging.basicConfig(level=logging.WARNING)
 # gestures instantiated there); 0.5 is the committed default.
 BIAS_LEVELS: tuple[float, ...] = (0.0, 0.5, 1.0)
 
+# The committed #0027 audition: the two real calibration affects across
+# the five batch seeds. This is what a no-arg run reproduces.
 BRIEFS_AND_SEEDS: tuple[tuple[str, int], ...] = (
     ("briefs/v1_freude_c.yaml", 42),
     ("briefs/v1_freude_c.yaml", 7),
@@ -58,6 +60,10 @@ BRIEFS_AND_SEEDS: tuple[tuple[str, int], ...] = (
     ("briefs/v1_2_klage_am.yaml", 99),
     ("briefs/v1_2_klage_am.yaml", 2026),
 )
+
+# The five batch seeds, for sweeping a SINGLE brief (--brief) over the
+# same seed spread the committed audition uses.
+BATCH_SEEDS: tuple[int, ...] = (42, 7, 13, 99, 2026)
 
 # Funnel stages in order; a gesture's "furthest" stage is the last True.
 STAGES: tuple[str, ...] = (
@@ -268,7 +274,10 @@ def _stage_rank(stage: str) -> int:
     return STAGES.index(stage) if stage in STAGES else -1
 
 
-def orchestrate() -> int:
+def orchestrate(
+    briefs_and_seeds: tuple[tuple[str, int], ...],
+    report_path: Path,
+) -> int:
     # combo_rows[bias] -> list of per-seed probe dicts
     combo_rows: dict[float, list[dict]] = {}
     for bias in BIAS_LEVELS:
@@ -276,7 +285,7 @@ def orchestrate() -> int:
         env: dict = dict(os.environ)
         env["SERENDA_SG_TUNABLES"] = str(override)
         rows: list[dict] = []
-        for brief_rel, seed in BRIEFS_AND_SEEDS:
+        for brief_rel, seed in briefs_and_seeds:
             proc = subprocess.run(
                 [sys.executable, str(Path(__file__).resolve()),
                  "--probe", str(_ROOT / brief_rel), "--seed", str(seed)],
@@ -300,12 +309,12 @@ def orchestrate() -> int:
                 f"errors={r['render_errors']}"
             )
         combo_rows[bias] = rows
-    _write_report(combo_rows=combo_rows)
-    print(f"report: {REPORT_PATH}")
+    _write_report(combo_rows=combo_rows, report_path=report_path)
+    print(f"report: {report_path}")
     return 0
 
 
-def _write_report(combo_rows: dict[float, list[dict]]) -> None:
+def _write_report(combo_rows: dict[float, list[dict]], report_path: Path) -> None:
     from subject_generator.gestures import load_head_gestures
     all_names: list[str] = sorted(load_head_gestures())
 
@@ -384,19 +393,54 @@ def _write_report(combo_rows: dict[float, list[dict]]) -> None:
                 f"| {counts['rendered_faultless']}/{n} | {dies} |"
             )
         lines.append("")
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Gesture survival-funnel sweep")
     parser.add_argument("--probe", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument(
+        "--brief", type=str, default=None,
+        help="Repo-relative brief to sweep over the five batch seeds "
+        "(e.g. briefs/full.yaml). Default: the committed #0027 brief set.",
+    )
+    parser.add_argument(
+        "--out", type=Path, default=None,
+        help="Report output path. Default: workflow/gesture_sweep.md. "
+        "Use a separate path with --brief to avoid clobbering the "
+        "committed #0027 report.",
+    )
     args = parser.parse_args()
     if args.probe is not None:
         assert args.seed is not None, "--probe requires --seed"
         print(json.dumps(probe(brief_path=args.probe, seed=args.seed)))
         return 0
-    return orchestrate()
+
+    if args.brief is None:
+        briefs_and_seeds = BRIEFS_AND_SEEDS
+    else:
+        brief_abs = _ROOT / args.brief
+        assert brief_abs.exists(), (
+            f"--brief {args.brief!r} not found at {brief_abs}; pass a "
+            f"repo-relative path such as briefs/full.yaml"
+        )
+        briefs_and_seeds = tuple((args.brief, s) for s in BATCH_SEEDS)
+    assert not (args.brief is not None and args.out is None), (
+        "refusing to overwrite the committed report at "
+        f"{REPORT_PATH} with a non-default brief; pass --out "
+        "(e.g. --out workflow/gesture_sweep_full.md)"
+    )
+    if args.out is None:
+        report_path = REPORT_PATH
+    elif args.out.is_absolute():
+        report_path = args.out
+    else:
+        report_path = _ROOT / args.out
+    return orchestrate(
+        briefs_and_seeds=briefs_and_seeds, report_path=report_path,
+    )
 
 
 if __name__ == "__main__":
