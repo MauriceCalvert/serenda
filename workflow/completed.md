@@ -1,5 +1,47 @@
 # Completed
 
+## 2026-06-16 21:40 #0023 Layer 2 -- stretto-entry realised parallel rejected at source (#0023 CLOSED)
+
+Second of the two #0023 classes (stretto folded into scope per operator
+ruling). The bias-0 C_42 `29.2` parallel octave/unison (Entry bar 27 C
+stretto): the stretto overlap is the subject imitating itself, so the
+parallel is octave-invariant and the entry planner's octave-anchor grid
+can never escape it (a fifth it could invert to a fourth by crossing, but a
+unison/octave stays perfect). Root cause: `entry_planner._build_entry`'s
+realisation-gate fallback chain was incomplete -- stretto fell back only to
+statement, and at bar 27 (an inverted, lead_voice=1 placement) BOTH
+parallel. Diagnostic: stretto 1 fault (unison @bar29), statement 1 fault
+(CS-over-subject fifth @bar27), inversion 0 faults.
+
+Fix (D008/D010, minimal): extend the fallback chain to fall through the
+other single-line treatments -- statement, then inversion -- so a stretto
+whose realised overlap parallels irreducibly is REJECTED at source for the
+clean inversion. The chain only fires when the primary plus earlier
+fallbacks all fault, so no currently-clean entry changes (verified).
+
+**With Layer 1 + Layer 2 the whole batch is criterion-2 CLEAN at BOTH
+biases** (C 42/7/13, Am 99/2026 = 0 errors each at bias 0 and 0.5). The
+v1.5 "zero criterion-2 errors batch-wide" acceptance is met for the
+figuration + stretto classes. Full pytest 474 passed / 1 xfailed;
+validate.py OK. #0023 flipped to `implemented` with Resolution.
+
+**Bob (perceptual):** bar 27 of Freude C (bias 0) no longer slams the two
+hands onto the same A-then-C octave -- the hollow doubling that snapped the
+development shut is gone. In its place the subject enters inverted over the
+counter-line: the upper voice arches A4-C5-E5 while the lower walks its own
+descent, two independent hands again. It reads as a deliberate inversion
+entry, not a patch. (High confidence: the unison is gone from the file.)
+
+**Chaz (architectural):** the realisation gate already rendered each
+candidate and ran check_piece -- the bug was the disposal set, not the
+detection. Octave anchoring is the wrong lever for a parallel (interval
+class is octave-invariant), so the gate could only ESCAPE a stretto
+parallel by changing the treatment. The chain stopped at statement, which
+also parallels under this voice inversion; adding inversion completes the
+single-line fallback set. Strictly a wider net over the SAME gate, gated on
+"all earlier proposals faulted", so it is incapable of regressing a clean
+entry -- it only rescues one that currently ships a fault.
+
 ## 2026-06-16 21:08 #0023 Layer 1 -- episode-figuration realised-pitch D013 repair (at source)
 
 First of the three realised-pitch parallel layers (handoff

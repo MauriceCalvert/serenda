@@ -759,12 +759,19 @@ def _build_entry(
 ) -> EntrySpec:
     """Build a development/peroration entry.
 
-    Realisation-aware treatment gate (v1.1 item 2, #0009): the
-    proposed treatment is rendered across the anchor-candidate grid
-    and admitted only if some candidate passes the piece checker.
-    Otherwise the entry falls back to a statement (and finally to the
-    least-faulty statement candidate). D010: the choice is made here,
-    deterministically, never adjusted after rendering.
+    Realisation-aware treatment gate (v1.1 item 2, #0009; fallback
+    chain extended #0023 Layer 2): the proposed treatment is rendered
+    across the anchor-candidate grid and admitted only if some candidate
+    passes the piece checker. Otherwise the entry falls back through the
+    other single-line treatments — statement, then inversion — and ships
+    the first that is fault-free, else the least-faulty across all of
+    them. A stretto whose realised overlap parallels irreducibly is the
+    motivating case: the overlap is the subject imitating itself, so the
+    octave-anchor grid cannot move the (octave-invariant) parallel, and
+    when the plain statement also parallels in this voice arrangement
+    the inversion is the clean rejection (#0023 stretto class). D010: the
+    choice is made here, deterministically, never adjusted after
+    rendering.
 
     context_notes (#0008 seam contract): the adjoining deterministic
     sections' rendered notes; candidates are judged WITH them, counting
@@ -772,8 +779,9 @@ def _build_entry(
     rejects seam parallels at selection time.
     """
     proposals: list[str] = [treatment]
-    if treatment != "statement":
-        proposals.append("statement")
+    for fallback in ("statement", "inversion"):
+        if fallback not in proposals:
+            proposals.append(fallback)
 
     best_spec: EntrySpec | None = None
     best_faults: list | None = None
@@ -795,8 +803,8 @@ def _build_entry(
             if proposed != treatment:
                 _logger.info(
                     "entry at bar %d: treatment %r failed the realisation "
-                    "gate; fell back to statement (#0009)",
-                    bar, treatment,
+                    "gate; fell back to %r (#0009/#0023)",
+                    bar, treatment, proposed,
                 )
             return spec
         if best_faults is None or len(faults) < len(best_faults):

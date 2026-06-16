@@ -292,6 +292,69 @@ def check_treatment_table() -> None:
     ) == "statement"
 
 
+def _scalar_canon_pair() -> GeneratedSubjectPair:
+    """A subject that is a rising diatonic scale, imitated at a 7-note
+    (an octave) stretto delay: at every common offset both voices sound
+    an octave apart and step up together -- parallel octaves. The octave
+    class is INVARIANT under both octave shift and voice inversion, so
+    neither the anchor grid nor a crossing can escape it. The realisation
+    gate must therefore REJECT the stretto rather than ship the parallel
+    (#0023 Layer 2)."""
+    import dataclasses as _dc
+    pls: list[int] = list(range(16))
+    return _dc.replace(
+        _make_pair(),
+        subject_degrees=[(pl % 7) + 1 for pl in pls],
+        subject_durations=[Fraction(1, 8)] * 16,
+        subject_pitch_levels=pls,
+        stretto_offset=Fraction(7, 8),
+    )
+
+
+def check_irreducible_stretto_parallel_is_rejected_at_source() -> None:
+    """#0023 Layer 2: a stretto whose self-imitation parallels at every
+    octave anchoring is rejected by the realisation gate and replaced by
+    a fault-free treatment -- never shipped with the parallel. Falsifiable
+    on both arms: the stretto candidate itself must parallel, and the
+    entry the gate ships must not."""
+    from checker.piece_checker import check_piece
+    from entry.entry_renderer import render_entry
+
+    pair = _scalar_canon_pair()
+    scoring = _make_scoring()
+    total_bars: int = 32
+    arc = arc_planner.plan_arc(
+        total_bars=total_bars, curve_name="arch", scoring=scoring,
+    )
+    bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
+
+    # Arm 1: the stretto candidate, on its own, must carry a parallel
+    # the octave-anchor grid cannot escape (else the fixture is vacuous).
+    _spec, stretto_faults = entry_planner._best_candidate_for_treatment(
+        bar=10, local_key="C", lead_voice=1, treatment="stretto",
+        entry_bars=2, pair=pair, arc=arc, scoring=scoring,
+        total_bars=total_bars,
+    )
+    assert any(f.kind == "parallel_perfect" for f in stretto_faults), (
+        f"fixture is not an irreducible-parallel stretto: {stretto_faults}"
+    )
+
+    # Arm 2: _build_entry rejects it for a fault-free, non-stretto entry.
+    spec = entry_planner._build_entry(
+        bar=10, local_key="C", lead_voice=1, treatment="stretto",
+        entry_bars=2, pair=pair, arc=arc, scoring=scoring,
+        total_bars=total_bars, voice_count=2,
+    )
+    assert spec.treatment != "stretto", (
+        "the parallel-faulting stretto was shipped, not rejected"
+    )
+    notes = render_entry(spec=spec, pair=pair, bar_length=bl)
+    faults = check_piece(notes=notes, metre=pair.metre)
+    assert not any(f.kind == "parallel_perfect" for f in faults), (
+        f"the fallback entry still parallels: {faults}"
+    )
+
+
 def check_assign_octaves_stays_in_register() -> None:
     octaves = entry_planner.assign_octaves(
         degrees=[1, 3, 5, 3, 4, 6, 7, 1], key="C", register=(60, 72),
