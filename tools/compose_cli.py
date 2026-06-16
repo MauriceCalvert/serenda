@@ -10,8 +10,11 @@ Exit code is the total hard-fault count across the batch.
 
 import argparse
 import logging
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import NamedTuple
 
 import yaml
 
@@ -23,6 +26,71 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 _logger: logging.Logger = logging.getLogger("compose_cli")
 
 
+class _SeedTask(NamedTuple):
+    brief_dict: dict
+    seed: int
+    out: Path
+    tempo: int
+    bars: int | None
+
+
+class _SeedResult(NamedTuple):
+    seed: int
+    ok: bool
+    bars: int
+    notes: int
+    errors: int
+    warnings: int
+    row: str
+    note_path: Path | None
+
+
+def _compose_seed(task: _SeedTask) -> _SeedResult:
+    """Compose one seed and return its dashboard row + counts. Runs in a
+    worker process: each seed is an independent, deterministic compose, so
+    the per-seed output is identical to a sequential run. An infeasible
+    seed (no piece-clean pair within the attempt budget) is reported as a
+    failed row rather than aborting the whole batch."""
+    piece_brief: dict = dict(task.brief_dict)
+    piece_brief["seed"] = task.seed
+    try:
+        result = compose(
+            brief_dict=piece_brief,
+            output_dir=task.out,
+            tempo_bpm=task.tempo,
+            total_bars=task.bars,
+        )
+    except (AssertionError, ValueError) as exc:
+        reason: str = str(exc).splitlines()[0][:60] if str(exc) else type(exc).__name__
+        return _SeedResult(
+            seed=task.seed, ok=False, bars=0, notes=0, errors=0, warnings=0,
+            row=f"{task.seed:<5} FAILED: {reason}", note_path=None,
+        )
+    s = result.scores
+    errors: int = sum(1 for f in result.faults if f.severity == "error")
+    warnings: int = len(result.faults) - errors
+    by_voice: tuple[float, ...] = s.smoothness_by_voice
+    stepw0: float = by_voice[0] if len(by_voice) > 0 else 0.0
+    stepw1: float = by_voice[1] if len(by_voice) > 1 else 0.0
+    row: str = (
+        f"{task.seed:<5} {result.plan.total_bars:<5} {len(result.notes):<6} "
+        f"{errors:<7} {warnings:<6} {s.smoothness:<7.3f} "
+        f"{stepw0:<7.3f} {stepw1:<7.3f} "
+        f"{s.mean_interval_st:<8.2f} {s.harmonic_quality:<7.3f} "
+        f"{s.key_correlation:<8.3f}"
+    )
+    return _SeedResult(
+        seed=task.seed,
+        ok=True,
+        bars=result.plan.total_bars,
+        notes=len(result.notes),
+        errors=errors,
+        warnings=warnings,
+        row=row,
+        note_path=result.note_path,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Serenda composition driver")
     parser.add_argument("brief", type=Path)
@@ -30,6 +98,10 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
     parser.add_argument("--tempo", type=int, default=96)
     parser.add_argument("--bars", type=int, default=None)
+    parser.add_argument(
+        "--workers", type=int, default=0,
+        help="parallel compose workers (0 = one per seed, capped at cpu count)",
+    )
     args = parser.parse_args()
 
     assert args.brief.exists(), f"Brief not found: {args.brief}"
@@ -37,39 +109,41 @@ def main() -> int:
         brief_dict: dict = yaml.safe_load(fh)
 
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
+    tasks: list[_SeedTask] = [
+        _SeedTask(
+            brief_dict=brief_dict, seed=seed, out=args.out,
+            tempo=args.tempo, bars=args.bars,
+        )
+        for seed in seeds
+    ]
+    # Each seed is an independent, deterministic compose, so run them in
+    # separate processes -- the batch uses every core with no shared GIL
+    # and per-seed output is unchanged. One worker per seed, capped at the
+    # cpu count; ProcessPoolExecutor.map preserves seed order.
+    requested: int = args.workers if args.workers > 0 else len(tasks)
+    workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
+    results: list[_SeedResult]
+    if workers == 1 or len(tasks) == 1:
+        results = [_compose_seed(task) for task in tasks]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_compose_seed, tasks))
+
     total_faults: int = 0
     dashboard: list[str] = [
         "seed  bars  notes  errors  warns  smooth  stepw0  stepw1  "
         "mean_iv  harm_q  key_corr",
     ]
-    for seed in seeds:
-        piece_brief: dict = dict(brief_dict)
-        piece_brief["seed"] = seed
-        result = compose(
-            brief_dict=piece_brief,
-            output_dir=args.out,
-            tempo_bpm=args.tempo,
-            total_bars=args.bars,
-        )
-        s = result.scores
-        errors: int = sum(1 for f in result.faults if f.severity == "error")
-        warnings: int = len(result.faults) - errors
-        by_voice: tuple[float, ...] = s.smoothness_by_voice
-        stepw0: float = by_voice[0] if len(by_voice) > 0 else 0.0
-        stepw1: float = by_voice[1] if len(by_voice) > 1 else 0.0
-        dashboard.append(
-            f"{seed:<5} {result.plan.total_bars:<5} {len(result.notes):<6} "
-            f"{errors:<7} {warnings:<6} {s.smoothness:<7.3f} "
-            f"{stepw0:<7.3f} {stepw1:<7.3f} "
-            f"{s.mean_interval_st:<8.2f} {s.harmonic_quality:<7.3f} "
-            f"{s.key_correlation:<8.3f}"
-        )
-        _logger.info(
-            "seed %d: %d bars, %d notes, %d error(s), %d warning(s) -> %s",
-            seed, result.plan.total_bars, len(result.notes),
-            errors, warnings, result.note_path,
-        )
-        total_faults += errors
+    for r in results:
+        dashboard.append(r.row)
+        total_faults += r.errors
+        if r.ok:
+            _logger.info(
+                "seed %d: %d bars, %d notes, %d error(s), %d warning(s) -> %s",
+                r.seed, r.bars, r.notes, r.errors, r.warnings, r.note_path,
+            )
+        else:
+            _logger.warning("seed %d: %s", r.seed, r.row)
     summary: str = "\n".join(dashboard) + "\n"
     print(summary)
     if args.out is not None:
