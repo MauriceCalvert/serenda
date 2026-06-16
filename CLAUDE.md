@@ -6,6 +6,9 @@ You **MUST** read these files now and keep them in the foreground:
 3. `workflow/chaz.md` — your architectural diagnosis persona
 4. `workflow/bob.md` — your musical ear
 
+## GIT
+You must not make modifications on master, you must work in your own branch in D:\projects\Barok\barok\source\serenda\.claude\worktrees.
+
 ## Work Tracking
 
 Work is tracked in-repo. The old two-Claude conductor/player protocol
