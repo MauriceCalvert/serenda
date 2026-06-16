@@ -707,12 +707,12 @@ pinned opening. Phase-F diminution decorates BOTH voices, and the union of
 their sub-beat attacks creates exactly those offsets (#0023). The renderer
 therefore re-checks the realised two-voice surface AT SOURCE with the
 shared `find_pair_parallels` (checker/piece_checker, the same authority
-`check_piece` uses) and, where a repetition or a rep boundary realises a
-D013 parallel, falls that repetition back to the plain skeleton
-(diminution suppressed) only when that strictly reduces the realised
-parallels -- a clean repetition is byte-identical, no post-hoc pitch
-substitution, no RNG (A005). This is prevention at source (D008/D010), not
-a `fix_*` pass over a finished surface.
+`check_piece` uses) and, where a repetition, a rep boundary, or the
+directed FREE TAIL realises a D013 parallel, falls that span back to the
+plain skeleton (diminution suppressed) only when that strictly reduces the
+realised parallels -- a clean repetition is byte-identical, no post-hoc
+pitch substitution, no RNG (A005). This is prevention at source
+(D008/D010), not a `fix_*` pass over a finished surface.
 
 ---
 

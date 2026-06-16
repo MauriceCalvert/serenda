@@ -2512,6 +2512,104 @@ def render_episode(
             )
             ft_follower = ft_follower_solved
 
+            # #0023 free-tail extension: the directed tail decorates both
+            # voices with diminution exactly like a repetition, so it can
+            # realise the same sub-beat D013 parallels — and the per-rep
+            # repair never reaches it. Detect on the realised surface and
+            # fall back to the plain skeleton (both voices figure-free,
+            # endpoint knots unchanged) where that strictly reduces the
+            # realised parallels. Deterministic (A005).
+            def _ft_notes(
+                res: SolverResult, grid: TransformedGrid,
+                open_deg: int, voice: int,
+            ) -> list[Note]:
+                return _voice_natural_notes(
+                    pitch_levels=res.pitch_levels,
+                    grid_positions=grid.positions,
+                    open_deg=open_deg,
+                    open_oct=spec.opening_octave[voice],
+                    voice=voice, root_pc=root_pc, scale=scale,
+                    episode_end=episode_end,
+                )
+
+            ft_base: list = find_pair_parallels(
+                a_notes=_ft_notes(
+                    ft_leader, leader_free_grid, upper_open, leader_voices[-1],
+                ),
+                b_notes=_ft_notes(
+                    ft_follower, follower_free_grid, lower_open,
+                    1 - leader_voices[-1],
+                ),
+                va=leader_voices[-1], vb=1 - leader_voices[-1],
+            )
+            if ft_base:
+                ft_bar: int = int(tail_onset / bar_length) + 1
+                plain_leader: SolverResult | None = solve_episode_voice(
+                    rhythm_grid=list(leader_free_grid.positions),
+                    knots=ft_l_knots, existing_voice=None,
+                    pl_low=pl_lo_u, pl_high=pl_hi_u,
+                    opening_degree=upper_open, metre=metre, mode=mode,
+                    figure_targets=None,
+                    phrase_position_start=0.8, phrase_position_end=1.0,
+                )
+                plain_follower: SolverResult | None = None
+                if plain_leader is not None:
+                    pl_rd, pl_rp = _resample_to_grid(
+                        result=plain_leader,
+                        source_grid=list(leader_free_grid.positions),
+                        target_grid=list(follower_free_grid.positions),
+                    )
+                    pl_existing: ExistingVoiceGrid = ExistingVoiceGrid(
+                        degrees=pl_rd, pitch_levels=pl_rp,
+                        opening_degree=upper_open,
+                        is_above=(leader_voices[-1] == 0),
+                    )
+                    plain_follower = solve_episode_voice(
+                        rhythm_grid=list(follower_free_grid.positions),
+                        knots=ft_f_knots, existing_voice=pl_existing,
+                        pl_low=pl_lo_l, pl_high=pl_hi_l,
+                        opening_degree=lower_open, metre=metre, mode=mode,
+                        figure_targets=None,
+                        phrase_position_start=0.8, phrase_position_end=1.0,
+                    )
+                    if plain_follower is None:
+                        plain_follower = solve_episode_voice(
+                            rhythm_grid=list(follower_free_grid.positions),
+                            knots=ft_f_knots, existing_voice=pl_existing,
+                            pl_low=pl_lo_l, pl_high=pl_hi_l,
+                            opening_degree=lower_open, metre=metre, mode=mode,
+                            figure_targets=None,
+                            phrase_position_start=0.8, phrase_position_end=1.0,
+                            hard_constraints=False,
+                        )
+                if plain_leader is not None and plain_follower is not None:
+                    plain_n: int = len(find_pair_parallels(
+                        a_notes=_ft_notes(
+                            plain_leader, leader_free_grid, upper_open,
+                            leader_voices[-1],
+                        ),
+                        b_notes=_ft_notes(
+                            plain_follower, follower_free_grid, lower_open,
+                            1 - leader_voices[-1],
+                        ),
+                        va=leader_voices[-1], vb=1 - leader_voices[-1],
+                    ))
+                    if plain_n < len(ft_base):
+                        ft_leader = plain_leader
+                        ft_follower = plain_follower
+                        get_tracer().trace_decision(
+                            f"L2e Episode bar {ft_bar}: {len(ft_base)} "
+                            f"realised D013 parallel(s) in the free tail -> "
+                            f"plain skeleton (diminution suppressed), "
+                            f"{plain_n} remain (#0023)"
+                        )
+                    else:
+                        get_tracer().trace_decision(
+                            f"L2e Episode bar {ft_bar}: free-tail realised "
+                            f"D013 parallel persists on the plain skeleton; "
+                            f"left to the checker (#0023, D015)"
+                        )
+
         results.append(RepetitionResult(
             upper_degrees=ft_leader.degrees,
             upper_pitch_levels=ft_leader.pitch_levels,

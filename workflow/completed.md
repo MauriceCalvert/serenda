@@ -1,5 +1,55 @@
 # Completed
 
+## 2026-06-16 23:37 #0028 Layer 3 -- realised-pitch CS coupling IMPLEMENTED (gestures unlocked, #0028 CLOSED)
+
+Operator chose to take on the deep CP-SAT change (option 2), overriding the
+earlier "protect clean baseline" stop for this layer on condition the batch
+re-verifies fault-clean. It landed and the batch IS clean -- superseding the
+21:53 "attempted/reverted" entry below.
+
+Key enabler: the CS solver already models pitch-level variables (`pl[k]`),
+so the fix is exact, not a rewrite. New `solver` Step 8c
+(`_add_realised_parallel_constraints`) forbids the CS's pitch-level moves
+that realise a D013 parallel with a fixed voice at ANY common offset (the
+union of both voices' attacks, incl. a CS attack during a sustained subject
+note), scored by `is_parallel_perfect_pair` -- the `check_piece` authority.
+`FixedVoice` gained an optional `pitch_levels` contour.
+
+The decisive refinement was GATING: `generate()` hands the realised contour
+in for GESTURE-born subjects only. The ungated variant was measured to
+regress bias 0 (CS churn pushed two seeds into episode-SKELETON parallels
+the figuration repair cannot reach -- a deeper cascade). Gating keeps every
+non-gesture subject byte-identical, so the constraint only ever rescues a
+gesture that would otherwise be dropped. Also extended #0023's realised
+repair to the episode FREE TAIL (it figurates like a rep; the per-rep
+repair never reached it).
+
+Result -- batch criterion-2 CLEAN at BOTH biases: bias 0 byte-identical to
+the post-#0023 baseline; bias 0.5 three non-gesture seeds byte-identical,
+two gesture seeds changed (both clean). Gesture rendering 1 -> 2: C_42 now
+wears `dance_bourree_upbeat` (was dropped to a plain subject), with Am_99's
+`chromatic_neighbour`. No gesture-drop WARN anywhere. Full pytest 475
+passed / 1 xfailed; validate.py OK. #0028 flipped to implemented
+(Resolution appended); ask 2 was already done.
+
+**Bob (perceptual):** the Freude C development now opens its episode on the
+bourree's spring -- the dotted upbeat lift that the plain rising line had
+flattened. It reads as intended character, not decoration: the gesture
+that the affect promised finally reaches the ear, over a counter-line that
+no longer collides with it. Klage Am keeps its sighing neighbour head. The
+other three pieces are note-for-note what they were. Nothing new clashes.
+
+**Chaz (architectural):** the gate's CS coupling was blind in exactly two
+ways the realised surface is not -- it sampled the CS's own attacks (never
+a CS attack under a sustained subject note) and reasoned in %7 (never the
+realised octave). Because the solver already carried pitch-level variables,
+the cure is to forbid, over those variables, precisely the moves
+`is_parallel_perfect_pair` would later condemn -- detection and prevention
+now share one authority across figuration, stretto, and the CS solve.
+Gating to gesture heads is the load-bearing decision: it confines an
+output-changing constraint to the subjects that need rescuing, so a frozen
+generator stays byte-identical everywhere the gesture path is inert.
+
 ## 2026-06-16 21:53 #0028 Layer 3 -- CS coupling: attempted, reverted, documented (protect clean baseline)
 
 Third realised-pitch layer (handoff Layer 3 = #0028 asks 1+3, the CS-vs-

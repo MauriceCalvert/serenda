@@ -244,6 +244,20 @@ def _generate_single_seed(
             durations=subject_durations,
             onsets=subject_onsets,
             distance=brief.inversion_distances[0],
+            # #0028 ask 1: hand the CS solver the subject's realised
+            # pitch-level contour so it couples at the realised surface
+            # over the union of common offsets, not the attack-sampled %7
+            # approximation -- a gesture head's CS now avoids the parallel
+            # at solve time instead of being dropped by the statement walk.
+            # GATED to gesture-born subjects: the plain enumerated heads
+            # already solve a clean CS via the legacy gates, so leaving
+            # them on the degree-class coupling keeps every non-gesture
+            # subject byte-identical (the realised constraint only ever
+            # rescues a gesture that would otherwise be dropped, never
+            # churns a clean enumerated line).
+            pitch_levels=(
+                list(cand.pitch_levels) if cand.gesture is not None else []
+            ),
         )
         # Phase 4a: Answer generation.
         if brief.answer_interval == 8:
@@ -335,6 +349,9 @@ def _generate_single_seed(
                 durations=cs1_durations,
                 onsets=cs1_onsets,
                 distance=brief.inversion_distances[1],
+                pitch_levels=(
+                    list(cs1_pitch_levels) if cand.gesture is not None else []
+                ),
             )
             cs2_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
                 brief=brief,
