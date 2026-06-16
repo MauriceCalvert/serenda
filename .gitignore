@@ -36,3 +36,4 @@ output/
 
 # Portable FluidSynth + soundfont banks (lab HQ rendering; large binaries)
 fluidsynth/
+.git_commit_msg.tmp
