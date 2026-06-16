@@ -1,9 +1,3 @@
-# Handoff prompt — realised-pitch parallel-perfect leaks (#0023 + #0028)
-
-Paste the block below into a fresh Claude Code chat in this repo. It is
-self-contained; it assumes no memory of the diagnosis session.
-
----
 
 ## PROMPT
 
@@ -143,4 +137,3 @@ half-attributed.
   knob-cleanup edit; navigate by symbol.
 - Stretto assembly: grep `stretto` in the driver / entry renderer.
 
-## END PROMPT
