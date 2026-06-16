@@ -62,19 +62,48 @@ Found while cutting output/v1_5 (N8). Acceptance for the v1.5 close
 fixed; the sixth listening proceeds with the dashboard visible and
 the fix is the follow-up milestone.
 
-## Cross-evidence: the class fires with gestures OFF (#0026, 2026-06-16)
+## Verified diagnosis (2026-06-16) — the "suspected mechanism" above is FALSIFIED
 
-The #0026 investigation composed the five-seed batch at `gesture_pool_bias
-0` (gesture path provably inert — `generate` guards `GESTURE_POOL_BIAS !=
-0`). Freude **C_42 still reports one error at bias 0**:
-`29.2 parallel_perfect -- parallel octave/unison 69/69 -> 72/72` — an
-episode-interior parallel UNISON, exactly this finding's class (cf. the
-53/53->55/55 / 72/72->70/70 signatures above). This is decisive for the
-fix direction: the bug is NOT gesture-coupling (that is #0028) and NOT
-calibration per se — it is the episode solver's soft leader-aware fallback
-admitting a parallel unison/perfect at a free position, independent of how
-the subject pair was generated. A post-n6_check ratified calibration
-commit merely shifted C_42's episode solve into this pre-existing bug. The
-at-source fix (keep parallel-perfect PAIRS hard in the soft fallback, or
-price them so one can never win, AND forbid the follower sitting ON the
-leader at free positions, not just at knots) must be episode-solver-side.
+Diagnosed per the finding's instruction ("diagnose which path produced
+each error before fixing"). The soft-fallback hypothesis is **wrong**.
+
+**Test.** Implemented the finding's proposed fix exactly: a dominating
+finite cost for parallel perfects + a distance-0 unison lock in the SOFT
+leader-aware fallback (`transition_cost(..., hard_constraints=False)`),
+guarded so the hard path stays byte-identical. Unit-tested to fire on
+synthetic parallel transitions. Then composed the full five-seed batch at
+bias 0 and 0.5.
+
+**Result: zero change.** Every error count identical; the soft-penalty
+trace keys (`soft_parallel_perfects`, `soft_unison_lock`, …) appear in NO
+trace. The fallback is not the source — so the fix was reverted.
+
+**Where the parallels actually come from (trace-verified):**
+
+- **Episode-interior cases ARE real** but post-solve. Am_99 `8.4`/`10.1`
+  (inside Episode bars 7-10) and Am_2026 `19.1` (inside Episode 16-22) are
+  parallels at SIXTEENTH offsets between the two voices *after* the Phase-F
+  diminution/figuration layer decorates the solved skeleton. The episode
+  solver's HC3/HC6/HC7 operate at the knot/grid level in the `%7` degree
+  domain; the figures add sub-beat passing motion that realises a parallel
+  the solver never saw. So no solver-level change (hard OR soft) can catch
+  them — the fix must be in the **figuration layer** (figure_select /
+  diminution application): check the realised two-voice pitch surface and
+  reject/repair a figure pairing that creates a D013 parallel at source.
+
+- **C_42 `29.2` (69/69 -> 72/72) is NOT episode-interior** — it is in
+  **Entry bar 27 C stretto voice=1** (a stretto overlap, bars 27-29). A
+  stretto/answer-coupling parallel, a DIFFERENT class from this finding.
+  (Corrects the earlier #0026 cross-link, which mis-attributed it here on
+  the unison signature alone. At bias 0 there are no gestures, so it is
+  also not #0028.) This wants its own finding (stretto-entry realized
+  parallel) unless folded into the shared realized-pitch fix below.
+
+**Shared root with #0028.** All three classes — episode figuration,
+stretto entry, and #0028's gesture-vs-CS — are the same gap: D013 is
+enforced on an attack-sampled, degree-collapsed approximation, while the
+piece checker reads the realised pitch surface. The canonical fix is a
+realized-pitch parallel check applied at each generation layer
+(figuration, stretto assembly, CS solve) — a deep, regression-prone
+focused pass. The naive solver-side patch this finding proposed does not
+reach any of these layers (proven above).

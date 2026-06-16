@@ -97,31 +97,33 @@ treated as the current zero-error reference.
 
 Batch error census (this run):
 
-| seed     | bias 0 | bias 0.5 | owner |
+| seed     | bias 0 | bias 0.5 | owner (corrected — see note) |
 |----------|--------|----------|-------|
-| C_42     | 1      | 1        | #0023 (calibration-triggered, gesture-independent) |
+| C_42     | 1      | 1        | stretto-entry parallel (NOT #0023) |
 | C_7      | 0      | 0        | clean |
 | C_13     | 0      | 0        | clean |
-| Am_99    | 0      | 2        | #0023 / #0028 (gesture-induced) |
-| Am_2026  | 0      | 1        | #0023 / #0028 (gesture-induced) |
+| Am_99    | 0      | 2        | #0023 (episode figuration) |
+| Am_2026  | 0      | 1        | #0023 (episode figuration) |
 
-- **C_42 is the key finding:** it carries 1 error at BOTH biases —
-  `29.2 parallel_perfect, parallel octave/unison 69/69 -> 72/72`, an
-  episode-interior parallel unison. That is the **#0023** class, and it is
-  present with gestures OFF. So it is a calibration-triggered instance
-  (a post-n6_check ratified commit shifted C_42's episode solve into the
-  #0023 soft-fallback bug), NOT a gesture regression. Cross-linked into
-  #0023 (it proves the episode-interior class fires without gestures, so
-  the fix must be episode-solver-side, not gesture-side).
-- **Am_99 (2) and Am_2026 (1)** appear only at bias 0.5 → gesture-induced,
-  owned by #0023 (episode parallels) and #0028 (gesture-vs-CS coupling).
+- **C_42** carries 1 error at BOTH biases — `29.2 parallel octave/unison
+  69/69 -> 72/72`. It is **gesture-independent** (present at bias 0).
+  *Correction (verified later under #0023):* this is NOT an episode-
+  interior parallel — bar 29 lies in **Entry bar 27 C stretto voice=1**, a
+  stretto overlap. It is a stretto-entry coupling parallel, a class of its
+  own (a post-n6_check ratified calibration commit nudged C_42's stretto
+  into it). Diagnosed in #0023's "Verified diagnosis" section; wants its
+  own finding unless folded into the shared realized-pitch fix.
+- **Am_99 (2) and Am_2026 (1)** appear only at bias 0.5 and ARE episode-
+  interior (Am_99 8.4/10.1 in Episode 7-10; Am_2026 19.1 in Episode
+  16-22) — genuine #0023 instances, but introduced by the Phase-F
+  figuration layer post-solve (not the soft fallback). Owner #0023.
 
-Zero-error batch-wide is therefore NOT achievable until #0023 lands
-(clears C_42 at both biases and the Am gesture faults) and #0028 lands
-(the gesture-vs-CS coupling). The residual faults are now owned, not
-silent. For release examples, **C_7 and C_13 are the reproducibly
-fault-free seeds at the committed config** and should be the README's
-verified pieces in place of C_42.
+Zero-error batch-wide is therefore NOT achievable until the realized-pitch
+parallel gap is closed (the stretto-entry, episode-figuration, and #0028
+gesture-vs-CS classes share it; see #0023's verified diagnosis). The
+residual faults are now owned, not silent. For release examples, **C_7 and
+C_13 are the reproducibly fault-free seeds at the committed config** and
+should be the README's verified pieces in place of C_42.
 
 No code change here: the determinism question is answered (inertness holds
 by construction) and the faults are attributed to the existing #0023 /
