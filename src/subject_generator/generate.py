@@ -577,12 +577,38 @@ def _attempt_pair(
     for key in _pair_gate_keys(brief=brief):
         faults.extend(_pair_statement_faults(pair=pair, key=key))
     if faults:
-        _logger.info(
-            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
-            seed, len(faults), [f.kind for f in faults],
-        )
+        _log_statement_rejection(pair=pair, seed=seed, faults=faults)
         return None
     return pair
+
+
+def _log_statement_rejection(
+    pair: GeneratedSubjectPair,
+    seed: int,
+    faults: list,
+) -> None:
+    """Surface a statement-walk rejection. A plain enumerated pair is an
+    expected retry step (INFO). A GESTURE-born pair is not: an affect-
+    admitted gesture led the pool yet its pair hit D013 in the statement
+    walk, so generate() will fall back to a plain subject and the
+    gesture's character is lost -- that substitution must be VISIBLE
+    (#0028, L021-style), not silent. The fix is the gesture-vs-CS
+    coupling at source (#0028 ask 1), not this signal."""
+    kinds: list[str] = [f.kind for f in faults]
+    if pair.gesture is None:
+        _logger.info(
+            "pair from seed %d rejected: %d intrinsic statement fault(s): %s",
+            seed, len(faults), kinds,
+        )
+        return
+    _logger.warning(
+        "affect-admitted gesture %r led the pool for seed %d but its pair "
+        "was rejected by the D013/R015 statement walk (%d fault(s): %s); "
+        "generate() falls back to an enumerated subject and the gesture's "
+        "character is lost. Fix the gesture-vs-CS coupling at source "
+        "(#0028), or drop the gesture from the affect's allowed_gestures.",
+        pair.gesture, seed, len(faults), kinds,
+    )
 
 
 def _warm_lazy_caches() -> None:

@@ -71,6 +71,43 @@ def _make_brief(
     return ResolvedBrief(**defaults)
 
 
+# ---------------------------------------------------------------------------
+# #0028 (ask 2): the gesture->enumerated fallback must be NON-SILENT. When
+# an affect-admitted gesture leads the pool but its pair is rejected by the
+# D013/R015 statement walk, generate() drops it for a plain subject; that
+# substitution has to surface (L021-style), not vanish at info level.
+# ---------------------------------------------------------------------------
+
+def check_gesture_rejection_warns(caplog) -> None:
+    import logging
+    from types import SimpleNamespace
+    from subject_generator.generate import _log_statement_rejection
+    pair = SimpleNamespace(gesture="dance_bourree_upbeat")
+    faults = [SimpleNamespace(kind="parallel_perfect")]
+    with caplog.at_level(logging.INFO, logger="subject_generator.generate"):
+        _log_statement_rejection(pair=pair, seed=42, faults=faults)
+    assert any(
+        r.levelno == logging.WARNING
+        and "dance_bourree_upbeat" in r.getMessage()
+        and "#0028" in r.getMessage()
+        for r in caplog.records
+    ), "a gesture-born rejection must WARN, naming the gesture and #0028"
+
+
+def check_enumerated_rejection_stays_info(caplog) -> None:
+    import logging
+    from types import SimpleNamespace
+    from subject_generator.generate import _log_statement_rejection
+    pair = SimpleNamespace(gesture=None)
+    faults = [SimpleNamespace(kind="parallel_perfect")]
+    with caplog.at_level(logging.INFO, logger="subject_generator.generate"):
+        _log_statement_rejection(pair=pair, seed=42, faults=faults)
+    assert not any(r.levelno == logging.WARNING for r in caplog.records), (
+        "a plain enumerated rejection is an expected retry step, not a warning"
+    )
+    assert any(r.levelno == logging.INFO for r in caplog.records)
+
+
 def check_generate_returns_pair() -> None:
     """generate() returns a GeneratedSubjectPair with all fields populated."""
     brief: ResolvedBrief = _make_brief()

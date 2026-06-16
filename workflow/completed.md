@@ -1,5 +1,19 @@
 # Completed
 
+## 2026-06-16 #0028 ask 2 -- non-silent gesture->enumerated fallback
+
+Implemented the tractable half of #0028: `generate._log_statement_rejection`
+now WARNs (L021-style) when an affect-admitted gesture leads the pool but
+its pair is rejected by the D013/R015 statement walk, naming the gesture
+and pointing to #0028; a plain enumerated rejection stays INFO. Verified
+end-to-end on Freude C 42 (the `dance_bourree_upbeat` drop now warns) and
+locked by two falsifiable caplog tests. Logging-only -- generated output
+unchanged. The deep at-source coupling fix (ask 1: drive the CS solve's
+parallel/consonance constraints over the union of common offsets incl.
+sustained-note offsets, against realized pitch levels) and re-audition
+(ask 3) are deferred -- a regression-prone CP-SAT change (cf. #0023);
+finding enriched with the validated diagnosis. #0028 stays open.
+
 ## 2026-06-16 (17:11) File #0029 (gesture_sweep robustness) + #0030 (full seed-13 infeasible)
 
 Two follow-up findings from the gesture audition. #0029: `gesture_sweep.py`

@@ -138,3 +138,42 @@ orchestrator block-buffers stdout (no live progress) -- it should run with
 `-u` or flush per probe. Separately, `briefs/full.yaml` seed 13 is fully
 infeasible at every bias ("No subjects survived") and wants isolating
 (genre config vs seed-specific).
+
+## Diagnosis (2026-06-16) + partial progress
+
+Repro confirmed (Freude C 42, bias 0.5): `pool[0] = dance_bourree_upbeat`,
+admitted == reached_pool, `selected = None`. The parallels arise in the
+**CS body solve**, not the answer: for a wide gesture head the CS-prefix
+inversion transform rejects every candidate
+(`transform.py:246-298` `_adjust_for_consonance`, attack-sampled, returns
+None for all strategies on a bold head), so the CS body is solved freely
+with no anchored prefix; its line then sits in parallel-perfect motion
+with the subject at the kopfmotiv-junction common offset created by the
+subject's **sustained** gesture-head apex note. The solver's coupling
+gates miss it because they are **attack-sampled and degree-collapsed**:
+the strong-beat vertical check (`solver.py:184-240`) and the
+parallel-perfect avoidance (`solver.py:406-432`,
+`_build_parallel_forbidden_pairs` `:754-777`) sample the subject only at
+the CS's own attack indices, in the `%7` degree domain -- so they never
+see (i) a CS attack during a sustained subject note, nor (ii) the
+explicit octave realization the statement walk reads
+(`_pair_statement_faults`, generate.py).
+
+Ask 2 (non-silent fallback) -- **DONE.** `generate._log_statement_rejection`
+now emits an L021-style WARNING when a gesture-born pair is dropped by the
+statement walk, naming the gesture and pointing here; a plain enumerated
+rejection stays INFO. Verified on the repro (the
+`dance_bourree_upbeat` drop now warns) and locked by two falsifiable
+caplog tests in `tests/sg_generate_test.py`.
+
+Asks 1 + 3 (fix the coupling at source; re-audition) -- **deferred,
+open.** The at-source fix is a CP-SAT coupling change: drive the CS
+solve's parallel/consonance constraints over the **union of common
+offsets** of CS and subject (including CS attacks during sustained
+subject notes), and constrain against the realized **pitch-level**
+contour, not just the `%7` degree class; secondarily, make
+`generate_cs_kopfmotiv_candidates` yield an anchored prefix for wide
+heads instead of collapsing to zero candidates. This is a deep,
+regression-prone solver change (cf. #0023, where the analogous naive
+patch regressed other pieces) and is intentionally left for a focused
+pass; the non-silent signal above makes its absence visible meanwhile.
