@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-16 18:55 #0030 -- full seed-13 isolated (wontfix)
+
+Used #0029's new `--max-attempts` to isolate seed 13 cheaply. Ground
+truth (cap 1 and cap 2 both): `AssertionError: No piece-clean pair within
+N attempts from seed 13` -- the OUTER generate() gate, not the "No
+subjects survived" the finding quoted. So subjects DO survive; every
+produced pair fails the per-pair gate (D013/R015 statement walk + span
+ceiling). That is the #0028 gesture-vs-CS coupling collapse surfaced on
+the loosest possible affect (`full`, all 23 heads), NOT a seed-invariant
+dead-end. Seed-invariant dead-ends (empty pool/patterns) already fast-fail
+via _generate_raw's assert on attempt 0 -- they never pay the retry
+budget -- so ask 2's "expensive seed-invariant infeasibility" path does
+not exist; the proposed generate() fast-fail would be speculative
+machinery. Declined. Config rewrite (ask 1) would mask, not fix (seed 13
+is feasible at bias 1.0; the real fix is #0028). Action: documented the
+dead seed + cause + --max-attempts workaround in briefs/full.yaml so the
+test bed is not a silent trap. Closed wontfix; cause tracked by #0028,
+slowness mitigated by #0029.
+
+**Bob (perceptual):** nothing to hear -- diagnosis + a brief comment.
+
+**Chaz (architectural):** the valuable output is the corrected failure
+attribution: the retry budget burning on seed 13 is the budget doing its
+job (routing around per-pair D013), not a missing fast-fail. The
+genuinely structural dead-ends already short-circuit. Adding a
+seed-invariant fast-fail would have been machinery for a non-existent
+condition -- correctly declined. #0030 collapses into "#0028 surfaced on
+the loosest affect" + "#0029 bounds the diagnostic cost."
+
 ## 2026-06-16 18:30 #0029 -- gesture_sweep robustness (all four asks)
 
 Made `tools/gesture_sweep.py` trustworthy as an unattended audition

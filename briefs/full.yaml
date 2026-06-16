@@ -3,6 +3,14 @@
 # this with gesture_pool_bias > 0 to hear every curated opening
 # regardless of character fit -- the test bed for ruling each real
 # affect's allowed_gestures list. NOT a rhetorical brief.
+#
+# Known infeasible seed (#0030): at gesture_pool_bias 0.5 seed 13 produces
+# no piece-clean pair -- every gesture-led pair hits the D013/R015
+# statement walk (the #0028 gesture-vs-CS coupling, surfaced maximally by
+# this loosest-possible affect), so generate() exhausts its retry budget
+# (~67s/attempt). This is per-pair retrying doing its job, not a generator
+# dead-end; the real fix is #0028. When sweeping `full`, pass
+# `--max-attempts N` (gesture_sweep.py, #0029) to bound the dead seed.
 genre:         full
 affect:        Full
 home_key:      C
