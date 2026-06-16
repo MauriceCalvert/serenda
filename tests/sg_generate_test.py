@@ -131,6 +131,21 @@ def check_generate_deterministic() -> None:
     assert r1.cs1_degrees == r2.cs1_degrees
 
 
+def check_generate_rejects_zero_max_attempts() -> None:
+    """The diagnostic cap (#0029) must be at least one attempt."""
+    with pytest.raises(AssertionError, match="max_attempts must be >= 1"):
+        generate(brief=_make_brief(), max_attempts=0)
+
+
+def check_generate_honours_max_attempts(monkeypatch) -> None:
+    """A low cap bounds the retry budget (#0029): with every attempt forced
+    to fail, generate() gives up after the CAP, not the production 30."""
+    import subject_generator.generate as gen
+    monkeypatch.setattr(gen, "_attempt_pair", lambda brief, attempt: None)
+    with pytest.raises(AssertionError, match="within 3 attempts"):
+        generate(brief=_make_brief(), max_attempts=3)
+
+
 def check_generate_parallel_matches_sequential() -> None:
     """The threaded retry pool returns the exact pair a sequential
     (single-worker) run would: same lowest-index passing attempt. Guards

@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-16 18:30 #0029 -- gesture_sweep robustness (all four asks)
+
+Made `tools/gesture_sweep.py` trustworthy as an unattended audition
+workhorse: (1) probes run `python -u` and orchestrator prints flush, so a
+long redirected sweep streams progress; (2) each override copy is
+re-read and validated (`_assert_override_consistent`: key set == live,
+bias recorded, `assert_r014_ordering` passes) before any probe sees it;
+(3) `_write_override` returns a sha256 the orchestrator re-checks (plus
+existence) immediately before each probe launch, so external mutation of
+the shared `output/gesture_sweep/` scratch fails fast with the cause
+named; (4) `generate()` gained an optional `max_attempts` (default None →
+production `MAX_PAIR_ATTEMPTS`, byte-identity-safe) and the tool exposes
+`--max-attempts N` so a diagnostic sweep can fast-fail dead seeds without
+touching the load-bearing pipeline budget (#0030).
+
+**Bob (perceptual):** nothing to hear -- diagnostic tooling plus an
+additive, default-preserving generate() param. The default generate()
+path is byte-identical (deterministic + parallel-matches-sequential tests
+green).
+
+**Chaz (architectural):** the override validator is the load-bearing add
+-- it reuses the probe's own R014 guard, so an inconsistent snapshot
+cannot diverge between validation and use. The retry cap is correctly
+shaped as a tool-side knob with a production default, not a constant edit,
+so the byte-identity-sensitive generate() path is untouched while the
+diagnostic gets its speed lever. Falsifiable fixtures added for both the
+override guard (four malformed shapes rejected) and the cap (forced-fail →
+gives up at the cap). Full suite green.
+
 ## 2026-06-16 18:01 #0004 + #0005 -- dead sg knob cleanup (delete)
 
 Drained the two ruling-3 dead-knob findings in one commit (shared ruling,

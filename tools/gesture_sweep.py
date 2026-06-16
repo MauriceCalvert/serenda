@@ -25,12 +25,23 @@ sg_tunables.yaml under the output directory, fed to probe subprocesses via
 SERENDA_SG_TUNABLES (the leap_sweep.py pattern). The committed default
 (gesture_pool_bias 0.5) never moves.
 
+Each override copy is self-validated before it is handed to any probe
+(key set matches the live file, bias recorded, R014 ordering holds) and
+its hash is re-checked immediately before every probe launch, so external
+mutation of the shared scratch dir fails fast with a named cause rather
+than as opaque per-probe crashes (#0029). Probes run unbuffered (-u) and
+progress lines are flushed, so a long sweep shows live progress.
+
 Usage:
     python tools/gesture_sweep.py                       # sweep + report
     python tools/gesture_sweep.py --probe BRIEF --seed N  # one probe (JSON)
+    python tools/gesture_sweep.py --brief B --out R --max-attempts 3
+        # fast exploratory sweep: cap the per-seed retry budget (#0029).
+        # Diagnostic only -- never touches the production MAX_PAIR_ATTEMPTS.
 """
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -44,6 +55,8 @@ import yaml
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
+
+from subject_generator.relaxation import assert_r014_ordering
 
 logging.basicConfig(level=logging.WARNING)
 
@@ -138,10 +151,15 @@ def _first_death_gate(
     return None
 
 
-def probe(brief_path: Path, seed: int) -> dict:
+def probe(brief_path: Path, seed: int, max_attempts: int | None = None) -> dict:
     """Compose one (brief, seed) under the current env tunables and return
     the per-gesture funnel. Reads gesture_pool_bias from the env-overridden
-    sg_constants."""
+    sg_constants.
+
+    `max_attempts` caps generate()'s retry budget for THIS diagnostic only
+    (#0029 ask 4); None keeps the production budget so the funnel is exact.
+    A low cap fast-fails dead seeds at the cost of mislabelling any
+    feasible seed whose first success lies beyond the cap as infeasible."""
     from brief.brief_resolver import resolve
     from driver import compose
     from subject_generator.generate import generate
@@ -221,7 +239,7 @@ def probe(brief_path: Path, seed: int) -> dict:
     # fully-completing pair (CS solved, invertible, D013 walk), so a
     # non-None pair.gesture means that gesture both was selected and
     # completed its pair. ---
-    pair = generate(brief=brief)
+    pair = generate(brief=brief, max_attempts=max_attempts)
     selected: str | None = pair.gesture
     if selected is not None:
         funnel[selected]["selected"] = True
@@ -247,17 +265,56 @@ def probe(brief_path: Path, seed: int) -> dict:
     }
 
 
-def _write_override(bias: float) -> Path:
+def _assert_override_consistent(
+    written: object, live_keys: set[str], bias: float, path: Path,
+) -> None:
+    """Fail fast (#0029) if an override copy is not a faithful snapshot of
+    the live tunables with only the bias changed: a partial/garbled write
+    or a snapshot taken mid-edit must not reach the probes. Runs the same
+    R014 ordering guard the probe's sg_constants import will run, so an
+    inconsistent override is caught ONCE here, not as N opaque per-probe
+    crashes."""
+    assert isinstance(written, dict), (
+        f"override {path} did not parse to a mapping (got "
+        f"{type(written).__name__}); refusing to hand it to probes"
+    )
+    keys: set[str] = set(written)
+    assert keys == live_keys, (
+        f"override {path} key set diverged from the live tunables "
+        f"(missing {sorted(live_keys - keys)}, extra {sorted(keys - live_keys)}); "
+        f"the snapshot is partial -- refusing to hand it to probes"
+    )
+    assert written.get("gesture_pool_bias") == bias, (
+        f"override {path} did not record gesture_pool_bias={bias} "
+        f"(got {written.get('gesture_pool_bias')!r})"
+    )
+    assert_r014_ordering(tunables=written)
+
+
+def _write_override(bias: float) -> tuple[Path, str]:
+    """Snapshot the live tunables with gesture_pool_bias=bias, validate the
+    written copy, and return (path, sha256). The digest lets the
+    orchestrator detect external mutation of the shared scratch dir before
+    each probe launch (#0029)."""
     live: Path = _ROOT / "data" / "rules" / "sg_tunables.yaml"
     with live.open(encoding="utf-8") as fh:
-        doc: dict = yaml.safe_load(fh)
+        doc: object = yaml.safe_load(fh)
+    assert isinstance(doc, dict) and doc, (
+        f"live tunables {live} did not parse to a non-empty mapping"
+    )
+    live_keys: set[str] = set(doc)
     doc["gesture_pool_bias"] = bias
     tag: str = f"b{str(bias).replace('.', '_')}"
     out: Path = SWEEP_DIR / f"tunables_{tag}.yaml"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="\n") as fh:
         yaml.safe_dump(doc, fh, sort_keys=False)
-    return out
+    raw: bytes = out.read_bytes()
+    written: object = yaml.safe_load(raw.decode("utf-8"))
+    _assert_override_consistent(
+        written=written, live_keys=live_keys, bias=bias, path=out,
+    )
+    return out, hashlib.sha256(raw).hexdigest()
 
 
 def _furthest(stage_flags: dict) -> str:
@@ -277,19 +334,39 @@ def _stage_rank(stage: str) -> int:
 def orchestrate(
     briefs_and_seeds: tuple[tuple[str, int], ...],
     report_path: Path,
+    max_attempts: int | None = None,
 ) -> int:
     # combo_rows[bias] -> list of per-seed probe dicts
     combo_rows: dict[float, list[dict]] = {}
     for bias in BIAS_LEVELS:
-        override: Path = _write_override(bias=bias)
+        override, digest = _write_override(bias=bias)
         env: dict = dict(os.environ)
         env["SERENDA_SG_TUNABLES"] = str(override)
         rows: list[dict] = []
         for brief_rel, seed in briefs_and_seeds:
+            # Guard the shared scratch dir against external mutation between
+            # probes (#0029): the override must still exist and hash as
+            # written, or a probe would silently run on a wrong/partial
+            # file. Fail fast with a message that names the cause.
+            assert override.exists(), (
+                f"override {override} vanished before probe (b={bias} "
+                f"seed={seed}); something outside the sweep mutated "
+                f"{SWEEP_DIR} -- rerun without concurrent edits to that dir"
+            )
+            current: str = hashlib.sha256(override.read_bytes()).hexdigest()
+            assert current == digest, (
+                f"override {override} changed on disk before probe (b={bias} "
+                f"seed={seed}): expected {digest[:12]}, got {current[:12]}; "
+                f"external mutation of {SWEEP_DIR}"
+            )
+            argv: list[str] = [
+                sys.executable, "-u", str(Path(__file__).resolve()),
+                "--probe", str(_ROOT / brief_rel), "--seed", str(seed),
+            ]
+            if max_attempts is not None:
+                argv += ["--max-attempts", str(max_attempts)]
             proc = subprocess.run(
-                [sys.executable, str(Path(__file__).resolve()),
-                 "--probe", str(_ROOT / brief_rel), "--seed", str(seed)],
-                capture_output=True, text=True, env=env,
+                argv, capture_output=True, text=True, env=env,
                 cwd=str(_ROOT), timeout=1800,
             )
             if proc.returncode != 0:
@@ -298,7 +375,7 @@ def orchestrate(
                     if proc.stderr.strip() else "no stderr"
                 )
                 rows.append({"seed": seed, "ok": False, "error": tail})
-                print(f"b={bias} seed={seed:<5} FAILED: {tail}")
+                print(f"b={bias} seed={seed:<5} FAILED: {tail}", flush=True)
                 continue
             r: dict = json.loads(proc.stdout.strip().splitlines()[-1])
             r["ok"] = True
@@ -306,11 +383,12 @@ def orchestrate(
             print(
                 f"b={bias} seed={seed:<5} "
                 f"selected={r['selected'] or '-':<22} "
-                f"errors={r['render_errors']}"
+                f"errors={r['render_errors']}",
+                flush=True,
             )
         combo_rows[bias] = rows
     _write_report(combo_rows=combo_rows, report_path=report_path)
-    print(f"report: {report_path}")
+    print(f"report: {report_path}", flush=True)
     return 0
 
 
@@ -412,10 +490,21 @@ def main() -> int:
         "Use a separate path with --brief to avoid clobbering the "
         "committed #0027 report.",
     )
+    parser.add_argument(
+        "--max-attempts", type=int, default=None,
+        help="Cap generate()'s retry budget for this DIAGNOSTIC only "
+        "(#0029). Default: the production MAX_PAIR_ATTEMPTS, so the funnel "
+        "is exact. A low cap (e.g. 3) fast-fails dead seeds but may "
+        "mislabel a feasible seed whose first success lies beyond the cap. "
+        "Never affects the production pipeline.",
+    )
     args = parser.parse_args()
     if args.probe is not None:
         assert args.seed is not None, "--probe requires --seed"
-        print(json.dumps(probe(brief_path=args.probe, seed=args.seed)))
+        print(json.dumps(probe(
+            brief_path=args.probe, seed=args.seed,
+            max_attempts=args.max_attempts,
+        )))
         return 0
 
     if args.brief is None:
@@ -440,6 +529,7 @@ def main() -> int:
         report_path = _ROOT / args.out
     return orchestrate(
         briefs_and_seeds=briefs_and_seeds, report_path=report_path,
+        max_attempts=args.max_attempts,
     )
 
 

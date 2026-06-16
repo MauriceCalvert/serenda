@@ -623,6 +623,7 @@ def _warm_lazy_caches() -> None:
 
 def generate(
     brief: ResolvedBrief,
+    max_attempts: int | None = None,
 ) -> GeneratedSubjectPair:
     """Generate a PIECE-CLEAN subject pair: raw generation along a
     deterministic derived-seed sequence until one passes the full
@@ -634,12 +635,27 @@ def generate(
     the LOWEST-index passing pair is returned -- byte-identical to the old
     sequential first-pass-wins loop. CP-SAT releases the GIL during solve,
     so the attempts overlap; the win is capped at about one attempt's
-    latency, which a small pool reaches."""
+    latency, which a small pool reaches.
+
+    `max_attempts` defaults to the production `MAX_PAIR_ATTEMPTS` (the D015
+    substitution budget, load-bearing for hard seeds -- see #0030). A
+    DIAGNOSTIC caller (gesture_sweep, #0029) may pass a lower cap to
+    fast-fail dead seeds; because the lowest-index passing pair always
+    wins, any cap that is at least as large as a feasible seed's first
+    success yields the identical pair -- only seeds whose first success
+    lies beyond the cap are reported infeasible. Never lower the
+    production default; that would turn slow-success into fast-failure
+    batch-wide."""
+    attempts: int = MAX_PAIR_ATTEMPTS if max_attempts is None else max_attempts
+    assert attempts >= 1, (
+        f"max_attempts must be >= 1, got {attempts}; the retry budget "
+        f"needs at least one attempt"
+    )
     _warm_lazy_caches()
     with ThreadPoolExecutor(max_workers=PAIR_ATTEMPT_WORKERS) as pool:
-        for base in range(0, MAX_PAIR_ATTEMPTS, PAIR_ATTEMPT_WORKERS):
+        for base in range(0, attempts, PAIR_ATTEMPT_WORKERS):
             batch: list[int] = list(
-                range(base, min(base + PAIR_ATTEMPT_WORKERS, MAX_PAIR_ATTEMPTS))
+                range(base, min(base + PAIR_ATTEMPT_WORKERS, attempts))
             )
             for pair in pool.map(
                 lambda a: _attempt_pair(brief=brief, attempt=a), batch,
@@ -647,6 +663,6 @@ def generate(
                 if pair is not None:
                     return pair
     assert False, (
-        f"No piece-clean pair within {MAX_PAIR_ATTEMPTS} attempts from seed "
+        f"No piece-clean pair within {attempts} attempts from seed "
         f"{brief.seed}."
     )

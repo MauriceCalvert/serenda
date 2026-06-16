@@ -4,7 +4,7 @@ slug: gesture-sweep-override-fragility-and-buffering
 severity: low
 scope: tools/gesture_sweep
 rules: []
-disposition: open
+disposition: implemented
 blocked_by: []
 ---
 
@@ -75,3 +75,48 @@ Low: the tool is a diagnostic, not the pipeline, and the meaningful bias
 blocks (0.5, 1.0) still completed (bias 0.0 carries no gesture data). But
 the failures are silent-ish and wasted a long run, so the tool should not
 be trusted as an unattended audition workhorse until fixed.
+
+## Resolution
+
+All four asks implemented in `tools/gesture_sweep.py` (2026-06-16):
+
+1. **Live progress.** Probe subprocesses launch with `python -u`
+   (unbuffered) and every orchestrator progress line uses `flush=True`,
+   so a redirected sweep streams `b=.. seed=.. selected=..` as it runs
+   instead of dumping at exit.
+
+2. **Self-validating overrides.** `_write_override` now re-reads the copy
+   it wrote and runs `_assert_override_consistent`: the key set must
+   match the live tunables exactly (no partial snapshot), the bias must
+   be recorded, and `assert_r014_ordering` must pass — the SAME guard the
+   probe's `sg_constants` import runs. An inconsistent override fails
+   ONCE at orchestrate time with a message naming the file, not as N
+   opaque per-probe crashes.
+
+3. **Scratch isolation.** `_write_override` returns `(path, sha256)`; the
+   orchestrator asserts the override still exists and hashes to that
+   digest immediately before each probe launch, so external mutation of
+   the shared `output/gesture_sweep/` dir fails fast with the cause
+   named rather than silently feeding a probe the wrong file.
+
+4. **Diagnostic retry cap.** `generate()` gained an optional
+   `max_attempts` (default None → the production `MAX_PAIR_ATTEMPTS`, so
+   the default path is byte-identical and #0030's load-bearing budget is
+   untouched). `gesture_sweep.py --max-attempts N` threads a low cap to
+   each probe so a dead seed fast-fails instead of burning ~4 min. Cap
+   semantics documented: because the lowest-index passing pair always
+   wins, any cap ≥ a feasible seed's first success yields the identical
+   pair; only seeds whose first success lies beyond the cap are reported
+   infeasible.
+
+**Falsifiable tests.** `tests/gesture_sweep_test.py` feeds
+`_assert_override_consistent` each malformed shape (non-mapping, missing
+key, extra key, wrong bias) and asserts it rejects, plus a round-trip
+digest check. `tests/sg_generate_test.py` adds
+`check_generate_rejects_zero_max_attempts` and
+`check_generate_honours_max_attempts` (every attempt forced to fail →
+gives up at the cap, not 30). Full suite green; one capped probe run
+end-to-end (Freude C 42, `--max-attempts 5`) returns valid JSON.
+
+The two tooling caveats this finding shares with #0028's notes are now
+both covered here; #0030 (seed-13 infeasibility) remains its own finding.
