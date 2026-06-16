@@ -1,5 +1,19 @@
 # Completed
 
+## 2026-06-16 (17:11) File #0029 (gesture_sweep robustness) + #0030 (full seed-13 infeasible)
+
+Two follow-up findings from the gesture audition. #0029: `gesture_sweep.py`
+block-buffers progress and trusts an unvalidated live-tunables snapshot in
+a non-isolated scratch dir, so it gave no progress and crashed mid-run on a
+lost/partial override copy; asks add unbuffered output, self-validating
+override copies, isolated scratch, and a tool-side retry cap for the
+diagnostic. #0030: `briefs/full.yaml` seed 13 is infeasible at bias 0.5 and
+expensively so (burns the full 30-attempt budget, ~4 min, before raising);
+asks isolate config-vs-generator and, if real beyond the test bed, add a
+seed-invariant structural fast-fail to `generate()` -- explicitly NOT a cut
+to `MAX_PAIR_ATTEMPTS` (the D015 substitution budget). Both open.
+validate.py: 30 findings valid.
+
 ## 2026-06-16 (16:57) `full` gesture-audition test bed + selection-bottleneck investigation (#0028 evidence)
 
 Branch `claude/vibrant-black-2fe05b`. Adds a test affect/genre/brief that
