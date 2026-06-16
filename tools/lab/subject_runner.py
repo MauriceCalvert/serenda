@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
 from pathlib import Path
 
@@ -186,6 +188,14 @@ def _one_seed(brief_dict: dict, seed: int) -> dict:
     }
 
 
+def _one_seed_task(task: tuple[dict, int]) -> dict:
+    """Pool worker: each seed is an independent, deterministic generate, so
+    the candidate is identical to the sequential path. Top-level (not a
+    lambda) so it is importable by spawned workers on Windows."""
+    brief_dict, seed = task
+    return _one_seed(brief_dict=brief_dict, seed=seed)
+
+
 def main() -> int:
     logging.basicConfig(
         level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s",
@@ -195,9 +205,22 @@ def main() -> int:
     mid_dir: Path = Path(args["mid_dir"])
     mid_dir.mkdir(parents=True, exist_ok=True)
     tempo_bpm: int = int(args.get("tempo_bpm", 96))
+    # Each seed's generate() is independent and deterministic, so run the
+    # batch in separate processes (CP-SAT is single-threaded per solve and
+    # the orchestration is GIL-bound; only processes use the cores). The
+    # fast mid-writing stays here, in seed order, after the solves return;
+    # pool.map preserves order so the candidate strip is unchanged.
+    seeds: list[int] = list(args["seeds"])
+    tasks: list[tuple[dict, int]] = [(args["brief"], seed) for seed in seeds]
+    workers: int = max(1, min(len(tasks), os.cpu_count() or 1))
+    if workers == 1 or len(tasks) == 1:
+        results: list[dict] = [_one_seed_task(task) for task in tasks]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_one_seed_task, tasks))
     candidates: list[dict] = []
-    for seed in args["seeds"]:
-        c: dict = _one_seed(brief_dict=args["brief"], seed=seed)
+    for c in results:
+        seed = c["seed"]
         if c["ok"]:
             mid_tmp: Path = mid_dir / f"tmp-{seed}.mid"
             _write_audition_mid(
