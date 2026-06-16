@@ -16,6 +16,7 @@ from checker.piece_checker import (
 # Aliased: pytest's python_functions = check_* would otherwise collect
 # the imported function itself as a test.
 from checker.piece_checker import check_piece as _check_piece
+from checker.piece_checker import find_pair_parallels as _find_pair_parallels
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -124,6 +125,48 @@ def check_rejects_parallels_hidden_from_attack_only_checking() -> None:
     assert any(f.onset == H for f in parallel), (
         f"Parallel must be reported at the second offset (1/2), got {parallel}"
     )
+
+
+# ---------------------------------------------------------------------------
+# find_pair_parallels: the shared at-source detector the generators call
+# (#0023/#0028). Same authority as check_piece's pair walk, over two
+# explicit voice note-lists.
+# ---------------------------------------------------------------------------
+
+
+def check_find_pair_parallels_rejects_parallel_fifths() -> None:
+    """C5/F4 -> D5/G4 passed as two separate voice lists."""
+    a: list[Note] = [_n(72, Fraction(0), Q, 0), _n(74, Q, Q, 0)]
+    b: list[Note] = [_n(65, Fraction(0), Q, 1), _n(67, Q, Q, 1)]
+    faults: list[PieceFault] = _find_pair_parallels(a_notes=a, b_notes=b)
+    assert faults and all(f.kind == "parallel_perfect" for f in faults), (
+        f"Expected the shared detector to reject parallel fifths, got {faults}"
+    )
+
+
+def check_find_pair_parallels_catches_sustain_masked_case() -> None:
+    """The D013 sustain-masked case (the leak class the generators'
+    attack-sampled gates miss): the lower voice sustains under a moving
+    upper voice, then both move into a second fifth. Detected at the
+    common offset that is not an attack of the sustaining voice.
+
+    upper: B4 C5 D5 (quavers); lower: F4 (half) G4 (quarter)."""
+    a: list[Note] = [
+        _n(71, Fraction(0), Q, 0), _n(72, Q, Q, 0), _n(74, H, Q, 0),
+    ]
+    b: list[Note] = [_n(65, Fraction(0), H, 1), _n(67, H, Q, 1)]
+    faults: list[PieceFault] = _find_pair_parallels(a_notes=a, b_notes=b)
+    assert any(f.kind == "parallel_perfect" and f.onset == H for f in faults), (
+        f"Expected the sustain-masked parallel fifth at 1/2, got {faults}"
+    )
+
+
+def check_find_pair_parallels_accepts_clean_pair() -> None:
+    """Thirds and sixths in contrary/oblique motion — no parallel."""
+    upper: list[Note] = _clean_bar()[:4]
+    lower: list[Note] = _clean_bar()[4:]
+    faults: list[PieceFault] = _find_pair_parallels(a_notes=upper, b_notes=lower)
+    assert faults == [], f"Clean pair must pass the shared detector, got {faults}"
 
 
 def check_accepts_oblique_motion_into_fifth() -> None:

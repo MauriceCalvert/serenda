@@ -534,6 +534,32 @@ def is_parallel_perfect_pair(
     return (da > 0) == (db > 0)
 
 
+def find_pair_parallels(
+    a_notes: list[Note],
+    b_notes: list[Note],
+    va: int = 0,
+    vb: int = 1,
+) -> list[PieceFault]:
+    """Realised-pitch D013 detector over a two-voice note list — the
+    SINGLE authority shared with check_piece (D010 "guards detect,
+    generators prevent"; D008 "no downstream fixes"). The generators
+    call this AT SOURCE to reject a pitch choice that parallels in the
+    realised surface before it reaches the piece checker, instead of
+    relying on their internal attack-sampled, degree-collapsed (%7)
+    approximation, which misses common offsets where one voice attacks
+    while the other sustains (the #0023/#0028 leak class).
+
+    Each list is one monophonic voice (any onset order); returns the
+    parallel-perfect faults between them, identical to what check_piece
+    reports for the same pair. Chromatic spelling is the checker's final
+    authority: callers that pass natural-scale MIDI accept the #0008 seam
+    convention that the checker remains the last word on the spelled
+    surface."""
+    a_sorted: list[Note] = sorted(a_notes, key=lambda n: n.onset)
+    b_sorted: list[Note] = sorted(b_notes, key=lambda n: n.onset)
+    return _check_pair_parallels(va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted)
+
+
 def _check_parallel_perfects(
     by_voice: dict[int, list[Note]],
 ) -> list[PieceFault]:

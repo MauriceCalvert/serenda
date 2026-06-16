@@ -1,5 +1,67 @@
 # Completed
 
+## 2026-06-16 21:08 #0023 Layer 1 -- episode-figuration realised-pitch D013 repair (at source)
+
+First of the three realised-pitch parallel layers (handoff
+`workflow/handoff_realized_pitch_parallels.md`). Root cause confirmed by
+trace: D013 is enforced inside the episode solver attack-sampled and
+degree-collapsed (`%7`) against a RESAMPLED partner (episode_solver HC3),
+while `check_piece` reads the realised MIDI surface. The Phase-F
+diminution decorates both voices with sub-beat motion, so the UNION of the
+two voices' attacks creates common offsets neither per-voice solve sampled
+-- a partner attack during a sustained note (interior), or a rep's trailing
+figure into the next rep's pinned opening / a fixed dominant pedal
+(boundary).
+
+**Corrected census (the handoff prose was partly stale, see
+`workflow/census_prefix.md`).** Ground truth at HEAD: bias 0.5 figuration
+faults were Am_99 `8.4`+`10.1`, Am_2026 `19.1`, AND C_42 bar 9
+(`72/72->59/71`) -- NOT the stretto `29.2` the handoff listed for 0.5
+(that is a BIAS-0 phenomenon, the Layer-2 stretto class). All four
+figuration faults now CLEAR; C_7/C_13 stay 0 at both biases; bias-0 Klage
+stays 0; bias-0 C_42 `29.2` is untouched (Layer 2's target). Zero new
+faults anywhere. Full pytest 473 passed / 1 xfailed; validate.py OK.
+
+**Fix (D008/D010, no `fix_*`, no RNG -- A005).** A shared realised-pitch
+detector `find_pair_parallels` (checker/piece_checker, the single
+check_piece authority) is applied AT SOURCE in the renderer: after each
+repetition solves, the realised two-voice surface is tested; on a parallel
+the repetition falls back to the plain skeleton (original transform,
+diminution suppressed) only where that strictly reduces the realised
+parallels (a clean repetition is byte-identical). A depth-1 cross-rep
+look-back re-solves the EARLIER rep (its trailing figure is the movable
+side) when the boundary into the next rep -- pedal reps included -- realises
+a parallel. Per-rep solve inputs are bundled into frozen `_RepCtx`/
+`_VoicePlan`/`_EpisodeCtx` (M001/M004) so an earlier rep can be replayed.
+Falsifiable tests: `find_pair_parallels` rejects fifths/octaves and the
+sustain-masked D013 case (piece_checker_test); the renderer realisation +
+gate reject parallel fifths and the sustain-masked union-offset case and
+pass contrary motion (episode_renderer_test `CheckRealisedParallelGate`).
+
+**Bob (perceptual):** the development episodes of Klage Am (bars 7-10,
+12-15, 16-22) and Freude C (bars 7-9) no longer sound the bare parallel
+octaves and fifths -- the little hollow "the two hands lock together"
+glitches that punctured the sequences. The figuration survives: the lines
+still run their sixteenth passing-motion in thirds and sixths through the
+sequence; only the handful of bars where two figures collided are plainer,
+and that reads as a momentary breath, not a hole. Nothing new jars. (Low
+confidence on the held E3 dominant-pedal bar in Am_99 -- it sits under a
+cleaner upper line now and no longer doubles it.)
+
+**Chaz (architectural):** the parallels were never in the solver's view to
+prevent -- HC3 sees a step-function resampled partner, so a partner attack
+during a sustain (or a trailing figure into the next pinned knot) is
+structurally invisible. No solver-cost change could reach them (the prior
+falsified soft-fallback attempt confirmed this). The correct seam is the
+realised surface: detect with the SAME authority the checker uses
+(`find_pair_parallels`), prevent at source by suppressing the diminution
+for the colliding repetition (the skeleton is knot-level clean, so the
+plain skeleton is the safe floor). The repair is gated on a strict
+reduction in realised parallels, so currently-clean output is byte-
+identical -- the change is surgical, not a global re-solve. Residual: a
+plain-skeleton boundary that still parallels is logged and left to the
+checker (D015); none remain in the batch.
+
 ## 2026-06-16 19:20 #0026 -- bias-0 determinism disentangled (implemented)
 
 Composed the five-seed batch (C 42/7/13, Am 99/2026) at bias 0 (override,
