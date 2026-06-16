@@ -19,8 +19,9 @@ python tools/compose_cli.py briefs/v1_freude_c.yaml --seed 42 --seed 7 --seed 13
 # seed 13: 1 error  -- parallel_perfect at 93/4: parallel fifths 185/8->93/4: 67/60 -> 71/64
 ```
 
-The verified zero-error batch is `output/n6_check` (committed at the N6
-seam-contract commit): all five seeds -- C 42/7/13, Am 99/2026 -- report
+The verified zero-error batch is frozen at `workflow/baselines/n6_check`
+(originally cut to the gitignored `output/n6_check` at the N6
+seam-contract commit, since moved under version control): all five seeds -- C 42/7/13, Am 99/2026 -- report
 `Faults: 0 error(s)` in their traces. A fresh compose on current `main`
 gives a DIFFERENT `.note` for C_13 (and C_7, C_42) and one hard error
 where there was none.

@@ -17,7 +17,9 @@ python tools/compose_cli.py briefs/v1_2_klage_am.yaml --seed 2026 --out output/v
 # invention_Am_2026: 3 errors, all parallel_perfect INSIDE episodes
 ```
 
-The 6 criterion-2 errors of output/v1_5 (the post-S1-verdict batch,
+The 6 criterion-2 errors of this batch (frozen at
+`workflow/baselines/v1_5`; originally cut to the gitignored `output/v1_5`)
+— the post-S1-verdict batch,
 gesture_pool_bias 0.5) are a class the zero-error N6 batch did not
 exhibit — D013 parallels at sixteenth offsets INSIDE episode bodies,
 not at seams:

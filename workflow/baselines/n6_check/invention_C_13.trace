@@ -1,0 +1,113 @@
+=== invention / Freude / C ===
+L1 SeedForm: bars=33 journey=C-C-G-Am-C jitter=on
+L2 Cadence bar 10 C IAC demoted: passing modulation (budget 2, tension 0.53)
+L2h Harmony: no episode bar before PAC at bar 33 -- dominant prep skipped
+L1 KeyJourney: C@1 G@11 Am@18 C@27
+L2h Harmony bar 1 C I T
+L2h Harmony bar 2 C I T
+L2h Harmony bar 3 C I T
+L2h Harmony bar 4 C I T
+L2h Harmony bar 5 C I T
+L2h Harmony bar 6 C ii PD
+L2h Harmony bar 7 C iii T
+L2h Harmony bar 8 C V D
+L2h Harmony bar 9 C IV PD
+L2h Harmony bar 10 C IV PD
+L2h Harmony bar 11 G I T
+L2h Harmony bar 12 G iii T
+L2h Harmony bar 13 G V D
+L2h Harmony bar 14 G IV PD
+L2h Harmony bar 15 G IV PD
+L2h Harmony bar 16 G IV PD
+L2h Harmony bar 17 G V D
+L2h Harmony bar 18 Am i T
+L2h Harmony bar 19 Am i T
+L2h Harmony bar 20 Am i T
+L2h Harmony bar 21 Am ii PD
+L2h Harmony bar 22 Am III T
+L2h Harmony bar 23 Am v D
+L2h Harmony bar 24 Am V D prep
+L2h Harmony bar 25 Am iv PD
+L2h Harmony bar 25.5 Am V D
+L2h Harmony bar 26 Am VI T
+L2h Harmony bar 27 C I T
+L2h Harmony bar 28 C I T
+L2h Harmony bar 29 C I T
+L2h Harmony bar 30 C I T
+L2h Harmony bar 31 C I T
+L2h Harmony bar 32 C IV PD
+L2h Harmony bar 32.5 C V D
+L2h Harmony bar 33 C I T
+L1 Plan: 33 bars | 5 entries | 4 episodes | 3 cadences | 4/4 | tempo=96
+L2 Entry   bar 1 C statement voice=0
+L2 Entry   bar 3 C statement voice=1
+L2 Episode bars 5-10 C -> C
+L2 Episode bars 11-16 G -> G
+L2 Cadence bar 17 G HC
+L2 Entry   bar 18 Am statement voice=0
+L2 Episode bars 20-24 Am -> Am
+L2 Cadence bar 26 Am DC
+L2 Entry   bar 27 C stretto voice=1
+L2 Episode bars 29-29 C -> C
+L2 Entry   bar 30 C statement voice=0
+L2 Cadence bar 33 C PAC
+L3 Entry   bar 1 -> 12 notes v0 | 0 notes v1
+L3 Entry   bar 3 -> 8 notes v0 | 12 notes v1
+L3 Entry   bar 18 -> 12 notes v0 | 8 notes v1
+L2d Entry bar 18: treatment=statement delay=None octaves={0: 4, 1: 2}
+L3 Entry   bar 27 -> 7 notes v0 | 12 notes v1
+L2d Entry bar 27: treatment=stretto delay=3/4 octaves={1: 5, 0: 5}
+L3 Entry   bar 30 -> 12 notes v0 | 8 notes v1
+L2d Entry bar 30: treatment=statement delay=None octaves={0: 5, 1: 3}
+L3 Cadence bar 17 -> 3 notes v0 | 2 notes v1
+L3 Cadence bar 26 -> 5 notes v0 | 5 notes v1
+L3 Cadence bar 33 -> 8 notes v0 | 6 notes v1
+L2e Episode bar 5: v1 figures ['upper_neighbor_down'] (Phase F)
+L2e Episode bar 5: v0 figures ['lower_neighbor_up'] (Phase F)
+L2e Episode bar 6: v1 figures ['bass_arpeggio_fifth_down', 'upper_neighbor_down'] (Phase F)
+L2e Episode bar 6: v0 figures ['filled_third_down', 'filled_third_down'] (Phase F)
+L2e Episode bar 7: v1 figures ['lower_neighbor_up'] (Phase F)
+L2e Episode bar 7: v0 figures ['lower_neighbor_up'] (Phase F)
+L2e Episode bar 8: v1 figures ['bass_arpeggio_fifth_down'] (Phase F)
+L2e Episode bar 8: v0 figures ['filled_third_down'] (Phase F)
+L2e Episode bar 8: v0 figures ['arpeggiated_sixth_down'] (Phase F)
+L3 Episode bars 5-10 -> 25 notes v0 | 31 notes v1
+L2e Episode bar 11: follower knots contour-locked to leader (offset 5, 2/3); knots re-derived from slot chord tones (#0017)
+L2e Episode bar 11: lock persists after re-derivation (offset -3, 2/3); knot mask thinned to strong beats (2/3 knots) (#0017)
+L2e Episode bar 11: v1 figures ['bass_filled_third_down'] (Phase F)
+L2e Episode bar 12: v1 figures ['upper_neighbor_down'] (Phase F)
+L2e Episode bar 12: v0 figures ['filled_third_up'] (Phase F)
+L2e Episode bar 12: follower knots contour-locked to leader (offset -2, 2/3); knots re-derived from slot chord tones (#0017)
+L2e Episode bar 12: lock persists after re-derivation (offset 4, 2/3); knot mask thinned to strong beats (2/3 knots) (#0017)
+L2e Episode bar 13: v1 figures ['upper_neighbor_down'] (Phase F)
+L2e Episode bar 13: v0 figures ['filled_third_up'] (Phase F)
+L3 Episode bars 11-16 -> 19 notes v0 | 35 notes v1
+L2e Episode bar 20: v1 figures ['lower_neighbor_up'] (Phase F)
+L2e Episode bar 20: v0 figures ['upper_neighbor_down'] (Phase F)
+L2e Episode bar 21: v0 figures ['arpeggiated_fifth_up'] (Phase F)
+L2e Episode bar 21: v1 figures ['bass_filled_third_up'] (Phase F)
+L2e Episode bar 22: v0 figures ['lower_neighbor_up'] (Phase F)
+L2e Episode bar 22: v1 figures ['upper_neighbor_down'] (Phase F)
+L2e Episode bar 23: v0 figures ['arpeggiated_fifth_up'] (Phase F)
+L2e Episode bar 23: v1 figures ['bass_filled_third_up'] (Phase F)
+L2e Episode bar 23: v1 figures ['bass_oscillation'] (Phase F)
+L3 Episode bars 20-24 -> 24 notes v0 | 22 notes v1
+L3 Episode bars 29-29 -> 5 notes v0 | 2 notes v1
+L3 Total: 283 notes
+Faults: 0 error(s), 8 warning(s) (criterion 2 counts errors; D012 tiers)
+  6.1: [warning] unprepared_dissonance -- voices (0, 1): interval class 5 (59 vs 64) on a strong beat with neither voice prepared (R015: step-approach and step-leave, or suspension resolving down by step)
+  6.3: [warning] voice_crossing -- voices (0, 1): voice 0 sounds below voice 1 from 11/2 to 17/2 (persistent crossing, L004; hand identity lost, #0015)
+  6.4: [warning] spacing -- voices (0, 1): voices 0/1 are 31 semitones apart (ceiling 30)
+  7.3: [warning] unprepared_dissonance -- voices (0, 1): interval class 6 (53 vs 71) on a strong beat with neither voice prepared (R015: step-approach and step-leave, or suspension resolving down by step)
+  21.1: [warning] unprepared_dissonance -- voices (0, 1): interval class 11 (71 vs 60) on a strong beat with neither voice prepared (R015: step-approach and step-leave, or suspension resolving down by step)
+  22.3: [warning] unprepared_dissonance -- voices (0, 1): interval class 2 (55 vs 53) on a strong beat with neither voice prepared (R015: step-approach and step-leave, or suspension resolving down by step)
+  29.1: [warning] unprepared_dissonance -- voices (0, 1): interval class 2 (67 vs 53) on a strong beat with neither voice prepared (R015: step-approach and step-leave, or suspension resolving down by step)
+  32.3: [warning] spacing -- voices (0, 1): voices 0/1 are 31 semitones apart (ceiling 30)
+Scores:
+  hard_fault_count: 0.0000
+  smoothness: 0.5281
+  mean_interval_st: 3.7228
+  harmonic_quality: 0.5871
+  key_correlation: 0.8038
+  smoothness_v0: 0.5496
+  smoothness_v1: 0.5074
