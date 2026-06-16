@@ -81,3 +81,60 @@ gestures now reach the pool and lead it, and the line-span obstacle is a
 relaxable cost. This finding is the next obstacle the mechanism exposes --
 the gesture-vs-CS coupling that trips D013 in the statement walk. It is a
 consequence of #0027 landing, surfaced by its funnel, not a regression.
+
+## Full-vocabulary evidence (2026-06-16)
+
+The repro above used Freude's small provisional allow-list. To test the
+coupling obstacle across the WHOLE vocabulary, a test affect/genre/brief
+was added that admits every head gesture:
+
+- `data/rhetoric/affects/full.yaml` (affect `Full`): `allowed_gestures`
+  lists all 23 head gestures; tonal knobs mirror Freude so the gesture
+  list is the only variable.
+- `data/genres/full.genre.yaml` (genre `full`, `default_affect: Full`),
+  registered in `planner.formal_planner.GENRE_{DEFAULT,MIN}_BARS` /
+  `GENRE_BARS_RANGE` (invention-shaped geometry).
+- `briefs/full.yaml`; `tools/gesture_sweep.py` gained `--brief/--out` so a
+  single brief can be swept to a SEPARATE report without clobbering the
+  committed #0027 one.
+
+Sweep over the five batch seeds at `gesture_pool_bias` 0.5 and 1.0
+(`workflow/gesture_sweep_full.md`):
+
+- Admission works at scale: ~15/23 gestures clear the allow-list + e/f/g
+  legality and reach the pool (vs the handful Freude admits). Five die at
+  the admission legality wall `chord_membership_e` (both chromatic
+  descents, `rhythmic_hammer`, `rhythmic_repeated_accel`,
+  `triadic_ascending_4`) -- the expected #0027 do-not-fix deaths, NOT this
+  finding.
+- **Of the ~11 that reach the pool, only `triadic_leap_fill` and
+  `triadic_wide_4` ever survive to render -- on every seed and at both
+  bias levels.** Every scalar / compound / rhythmic / chromatic gesture
+  reaches the pool and is then lost. The invariance under per-seed pool
+  reshuffling (`kopfmotiv.py` `rng.shuffle`) rules out ordering luck: the
+  loss is systematic to the head shapes -- the gesture-vs-CS coupling this
+  finding names, not admission and not pool promotion.
+
+So this finding's obstacle is GENERAL: the D013/R015 statement-walk death
+is the single gate standing between essentially the entire curated
+vocabulary and rendered output. Fixing Ask 1 at source is what unlocks the
+vocabulary as a whole, not just individual Freude heads.
+
+Scope note: the full-vocabulary sweep demonstrates the COLLAPSE (only the
+two triadic heads render); it does not by itself attribute each lost
+gesture to D013 vs an earlier continuation-gate failure -- the winner-
+take-all `selected` stage masks a loser's exact death gate. A per-km
+continuation+statement-walk funnel would attribute it, but was judged not
+worth a byte-identity-sensitive `generate()` refactor given the mechanism
+is already root-caused; the at-source fix (Ask 1) does not depend on that
+attribution.
+
+Tooling caveats surfaced during the run, worth their own finding if
+`gesture_sweep.py` becomes the audition workhorse: (i) override copies
+under `output/gesture_sweep/` went missing / lost keys mid-run
+(`tunables_b0_0.yaml` vanished, crashing 4/5 bias-0.0 probes;
+`tunables_b1_0.yaml` later lacked `oscillation_penalty`); (ii) the
+orchestrator block-buffers stdout (no live progress) -- it should run with
+`-u` or flush per probe. Separately, `briefs/full.yaml` seed 13 is fully
+infeasible at every bias ("No subjects survived") and wants isolating
+(genre config vs seed-specific).

@@ -1,0 +1,10 @@
+# Gesture audition brief (test). genre `full` -> affect `Full`, which
+# admits all 23 head gestures (data/rhetoric/affects/full.yaml). Use
+# this with gesture_pool_bias > 0 to hear every curated opening
+# regardless of character fit -- the test bed for ruling each real
+# affect's allowed_gestures list. NOT a rhetorical brief.
+genre:         full
+affect:        Full
+home_key:      C
+tension_curve: arch
+seed:          42

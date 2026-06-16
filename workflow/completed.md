@@ -1,5 +1,45 @@
 # Completed
 
+## 2026-06-16 (16:57) `full` gesture-audition test bed + selection-bottleneck investigation (#0028 evidence)
+
+Branch `claude/vibrant-black-2fe05b`. Adds a test affect/genre/brief that
+admits the WHOLE head-gesture vocabulary, sweeps it, and runs the
+selection-bottleneck investigation to a conclusion that lands as new
+evidence on finding #0028. No behaviour change to any committed default.
+
+**Test bed.** `data/rhetoric/affects/full.yaml` (affect `Full`):
+`allowed_gestures` lists all 23 head gestures; tonal knobs mirror Freude so
+the gesture list is the only variable. `data/genres/full.genre.yaml` (genre
+`full`, `default_affect: Full`), registered in
+`planner.formal_planner.GENRE_{DEFAULT,MIN}_BARS` / `GENRE_BARS_RANGE`
+(invention-shaped geometry). `briefs/full.yaml`. `tools/gesture_sweep.py`
+gained `--brief/--out` so a single brief sweeps to a SEPARATE report
+without clobbering the committed #0027 one (a no-arg run is unchanged).
+
+**Sweep (`workflow/gesture_sweep_full.md`).** Five batch seeds at
+`gesture_pool_bias` 0.5 and 1.0. Admission scales (~15/23 reach the pool vs
+the handful Freude admits), but only `triadic_leap_fill` and
+`triadic_wide_4` ever survive to render -- on every seed, both bias levels.
+The whole vocabulary collapses to two triadic heads.
+
+**Investigation.** The bottleneck is neither admission nor pool promotion
+(both work) but the D013/R015 statement walk in `_attempt_pair`, i.e.
+finding #0028. Read trail: `kopfmotiv.py` (per-rhythm-best + positional
+gesture promotion), `continuation.py` (yields in km-pool order, NOT
+globally score-ranked), `generate.py` (`_generate_raw` -> first pair past
+the continuation gates -> `_attempt_pair` statement walk). Verified the
+actual killer is `checker/piece_checker.is_parallel_perfect_pair`, which
+flags ONLY true consecutive parallels (`iv1` perfect, `iv2 == iv1`, similar
+motion) -- it excludes oblique and hidden-motion. A reconstruction of the
+documented failing pair (Freude C 42, `dance_bourree_upbeat`) confirmed
+both hard faults are TRUE consecutive parallel OCTAVES at the
+sustained-apex exit, one mid-phrase and one in the cadence bar -- not
+hidden fifths. So a D012 cadence-scoping tweak is NOT the fix; the unlock
+is #0028 Ask 1 (couple the CS solve to the subject's realized pitch
+contour over common offsets). Findings appended to #0028 (still open).
+
+Validate.py: 28 findings valid. Full suite: 455 passed, 1 xfailed.
+
 ## 2026-06-15 (23:39) Affect-owned gesture admission (#0027): allow-list + gate rescope + leap split + line-span soft cost
 
 Branch `claude/nostalgic-banzai-8fe68c` (off master 31437ee). Implements

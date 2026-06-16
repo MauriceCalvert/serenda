@@ -1,0 +1,28 @@
+name:                full
+composition_model:   imitative
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+subject_length_bars: 3
+inversion_distances: [7]
+stretto:             expected
+opening_degree:      1
+harmonic_rhythm:     bar
+scope:               medium
+codetta:             optional
+subject_modulates:   false
+opening_octave:      4
+answer_interval:     5
+exordium:            standard_exposition
+
+development_journey_major: [V, vi, ii]
+development_journey_minor: [III, v, iv]
+
+# Test genre: bias spans every valid archetype so nothing is excluded
+# upstream of the affect's gesture admission.
+archetype_bias: [scalar, triadic, chromatic, compound, sequence]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

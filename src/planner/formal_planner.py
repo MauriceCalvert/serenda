@@ -40,19 +40,25 @@ from tracer import get_tracer
 _logger: logging.Logger = logging.getLogger(__name__)
 
 # v1_plan ruling 2: one 2-voice invention, ~30-40 bars. 34 sits mid-range.
+# `full` is the gesture-audition test genre (invention-shaped): it
+# admits every head gesture so the operator can hear each one. Its bar
+# geometry mirrors invention.
 GENRE_DEFAULT_BARS: dict[str, int] = {
     "invention": 34,
     "fugue_2":   48,
+    "full":      34,
 }
 GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
     "fugue_2":   20,
+    "full":      12,
 }
 # Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
 # breathing room. An explicit total_bars (brief/CLI) overrides.
 GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "invention": (30, 40),
     "fugue_2":   (44, 52),
+    "full":      (30, 40),
 }
 
 
