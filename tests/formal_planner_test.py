@@ -430,6 +430,46 @@ def check_peroration_reserves_a_pre_cadential_bar() -> None:
     assert entry_planner.plan_entries(**args) == entries, "non-deterministic"
 
 
+def check_final_cadence_voices_stay_within_spacing_ceiling() -> None:
+    """#0038: the final cadence's soprano-bass span must stay within
+    PIECE_MAX_SPACING_SEMITONES. The cadenza_trillata close on a 30-bar
+    arch lands the soprano apex over a low dominant-pedal bass; pre-#0038
+    that gap was 31 semitones (one over the ceiling). _octaves_for lifts
+    the bass pedal so the running span is bounded. Falsifiable: without
+    the lift the span is 31 and this assert fails."""
+    from common.constants import PIECE_MAX_SPACING_SEMITONES
+    scoring = _make_scoring()
+    arc = arc_planner.plan_arc(
+        total_bars=30, curve_name="arch", scoring=scoring,
+    )
+    octaves = cadence_planner._octaves_for(
+        template_name="cadenza_trillata", local_key="C", start_bar=29,
+        arc=arc, scoring=scoring, total_bars=30, metre=(4, 4),
+        templates_path=TEMPLATES,
+    )
+    template = cadence_planner.load_cadence_template(
+        templates_path=TEMPLATES, name="cadenza_trillata", metre=(4, 4),
+    )
+    sop_v, bass_v = sorted(octaves)
+    sop_pitches = [
+        entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
+        for d, o in zip(template.soprano.degrees, octaves[sop_v])
+    ]
+    bass_pitches = [
+        entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
+        for d, o in zip(template.bass.degrees, octaves[bass_v])
+    ]
+    span = max(sop_pitches) - min(bass_pitches)
+    assert span <= PIECE_MAX_SPACING_SEMITONES, (
+        f"final cadence span {span} > ceiling {PIECE_MAX_SPACING_SEMITONES} "
+        f"(soprano max {max(sop_pitches)}, bass min {min(bass_pitches)})"
+    )
+    # No voice crossing: every bass note stays below the soprano floor.
+    assert max(bass_pitches) < min(sop_pitches), (
+        f"bass max {max(bass_pitches)} crosses soprano min {min(sop_pitches)}"
+    )
+
+
 def check_assign_octaves_stays_in_register() -> None:
     octaves = entry_planner.assign_octaves(
         degrees=[1, 3, 5, 3, 4, 6, 7, 1], key="C", register=(60, 72),

@@ -18,6 +18,7 @@ from common.constants import (
     CADENCE_DOPPIA_MIN_TENSION,
     CADENCE_TEMPLATE_FOR_TYPE,
     CADENCE_TRILLATA_MIN_TENSION,
+    PIECE_MAX_SPACING_SEMITONES,
 )
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner, entry_planner
@@ -110,46 +111,79 @@ def _octaves_for(
     soprano_voice: int = voices[0]
     bass_voice: int = voices[-1]
     octaves: dict[int, list[int]] = {}
-    bass_first: int | None = None
-    # Bass first at its own register centre; the soprano then anchors a
-    # tenth-plus above the bass's actual opening pitch. Uncoupled
-    # per-voice centring left the cadence stamps 31-33 semitones wide
-    # at every mid-piece cadence (the soprano register rides the rising
-    # arc; the soprano, not the bass, is the outlier to pull in).
-    for voice, line in (
-        (bass_voice, template.bass),
-        (soprano_voice, template.soprano),
-    ):
-        register: tuple[int, int] = arc_planner.register_target(
-            arc=arc, voice=voice, bar=start_bar, scoring=scoring,
+
+    # #0038: bound the RUNNING soprano-bass span across the close, not
+    # only the first note. The pre-#0038 coupling pinned the soprano a
+    # tenth above the bass's FIRST pitch, but the cadential soprano
+    # climbs to its apex while the bass descends onto a low dominant
+    # pedal, so the gap breached PIECE_MAX_SPACING_SEMITONES mid-cadence.
+    # Assign the soprano first (the arc-driven outlier that must be free
+    # to climb), then floor the bass so it stays within the spacing
+    # ceiling of the soprano's APEX -- lifting the dominant pedal an
+    # octave when it would otherwise breach -- and keep it below the
+    # soprano's lowest note (no crossing, L004). Register is a soft hint
+    # (L003); the octaves stay explicit and deterministic (L025).
+    sop_inst = scoring.assignments[soprano_voice]
+    sop_register: tuple[int, int] = entry_planner.fit_register(
+        degrees=list(template.soprano.degrees),
+        key=local_key,
+        register=arc_planner.register_target(
+            arc=arc, voice=soprano_voice, bar=start_bar, scoring=scoring,
             total_bars=total_bars,
-        )
-        inst = scoring.assignments[voice]
-        register = entry_planner.fit_register(
-            degrees=list(line.degrees),
-            key=local_key,
-            register=register,
-            instrument_range=(inst.sounding_low, inst.sounding_high),
-            voice=voice,
-            bar=start_bar,
-        )
-        target: int | None = (
-            bass_first + 16 if bass_first is not None else None
-        )
-        if target is not None and target < register[0]:
-            # A register narrower than an octave admits exactly one
-            # octave per degree, making the target a no-op; open the
-            # floor down to the target so the coupled placement is
-            # actually reachable (register = soft hint, L003).
-            register = (max(inst.sounding_low, target - 7), register[1])
-        octaves[voice] = entry_planner.assign_octaves(
-            degrees=list(line.degrees), key=local_key, register=register,
-            first_target=target,
-        )
-        if voice == bass_voice:
-            bass_first = entry_planner._degree_octave_midi(
-                degree=line.degrees[0], octave=octaves[voice][0], key=local_key,
-            )
+        ),
+        instrument_range=(sop_inst.sounding_low, sop_inst.sounding_high),
+        voice=soprano_voice,
+        bar=start_bar,
+    )
+    octaves[soprano_voice] = entry_planner.assign_octaves(
+        degrees=list(template.soprano.degrees), key=local_key,
+        register=sop_register,
+    )
+    sop_pitches: list[int] = [
+        entry_planner._degree_octave_midi(degree=d, octave=o, key=local_key)
+        for d, o in zip(template.soprano.degrees, octaves[soprano_voice])
+    ]
+    sop_min: int = min(sop_pitches)
+    sop_max: int = max(sop_pitches)
+
+    bass_inst = scoring.assignments[bass_voice]
+    bass_register: tuple[int, int] = entry_planner.fit_register(
+        degrees=list(template.bass.degrees),
+        key=local_key,
+        register=arc_planner.register_target(
+            arc=arc, voice=bass_voice, bar=start_bar, scoring=scoring,
+            total_bars=total_bars,
+        ),
+        instrument_range=(bass_inst.sounding_low, bass_inst.sounding_high),
+        voice=bass_voice,
+        bar=start_bar,
+    )
+    # Couple the bass UP only when the arc register would let it descend
+    # more than the spacing ceiling below the soprano apex (the #0038
+    # breach). Then re-seat it in a window floored at that ceiling and
+    # capped below the soprano's lowest note (no crossing, L004) -- a
+    # window wide enough for the line, not the narrow intersection of the
+    # low arc register. When the instrument range genuinely cannot close
+    # the gap (the lifted window will not hold the line), keep the arc
+    # register (best effort) and let the checker report the residue
+    # rather than crossing voices or asserting. Register is a soft hint
+    # (L003); octaves stay explicit and deterministic (L025).
+    needed_floor: int = sop_max - PIECE_MAX_SPACING_SEMITONES
+    if bass_register[0] < needed_floor:
+        lifted_lo: int = max(bass_inst.sounding_low, needed_floor)
+        lifted_hi: int = min(bass_inst.sounding_high, sop_min - 1)
+        if lifted_lo < lifted_hi and entry_planner.register_fits(
+            degrees=list(template.bass.degrees), key=local_key,
+            register=(lifted_lo, lifted_hi),
+        ):
+            bass_register = (lifted_lo, lifted_hi)
+    bass_target: int | None = sop_min - 16  # a tenth+ below the soprano floor
+    if bass_target < bass_register[0]:
+        bass_target = None
+    octaves[bass_voice] = entry_planner.assign_octaves(
+        degrees=list(template.bass.degrees), key=local_key,
+        register=bass_register, first_target=bass_target,
+    )
     return octaves
 
 

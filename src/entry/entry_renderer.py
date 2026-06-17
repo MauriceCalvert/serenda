@@ -240,6 +240,15 @@ def render_entry(
                 voice=voice, degree=deg,
             ))
 
+    # Tie suspensions (#0037, A007): the CS may carry a re-articulated
+    # suspension repeat; merge it into the sustained note here -- the same
+    # shared tie the statement realiser (the CS gate) and the episode
+    # renderer use -- so the rendered entry shows the suspension the gate
+    # approved, not an R015 re-articulation. Off the suspension path no
+    # equal-pitch strong-beat repeat exists, so this is byte-identical.
+    from subject_generator.harmony import tie_suspensions
+    notes = tie_suspensions(notes=notes, metre=pair.metre)
+
     # R016 invariant.
     for n in notes:
         assert start <= n.onset < end, (

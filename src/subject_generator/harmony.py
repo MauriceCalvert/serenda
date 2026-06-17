@@ -132,9 +132,60 @@ def diatonic_pos_to_midi(
     return (octave + 1) * 12 + pc
 
 
+def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
+    """Merge contiguous equal-pitch pairs whose second note attacks on a
+    strong beat into one held note (a suspension tie).
+
+    Single source of truth for the suspension tie (#0037, A007): the
+    solver (#0037) emits a suspension as a re-articulated equal-pitch
+    repeat -- the prep struck on a weak beat, the held note re-struck on
+    the strong beat. Realised as two attacks, R015 reads it as an
+    unprepared dissonance (the held note ATTACKS, it does not sustain).
+    Merging the pair into one sustained note is what makes
+    piece_checker._dissonance_justified see a suspension (cur.onset <
+    position, resolving down by step). Every realiser that can carry a
+    suspension -- the statement realiser (the CS gate), the episode,
+    entry, and exordium renderers -- routes through THIS function so the
+    gate verdict and the rendered surface agree. A material with no
+    equal-pitch strong-beat repeat (every non-suspension line) is
+    returned unchanged, so the merge is byte-identical off the
+    suspension path."""
+    from common.domain import Note
+    from subject_generator.metre import is_strong_beat_onset
+
+    by_voice: dict[int, list] = {}
+    for n in notes:
+        by_voice.setdefault(n.voice, []).append(n)
+    merged: list = []
+    for _voice, vnotes in sorted(by_voice.items()):
+        vnotes.sort(key=lambda n: n.onset)
+        out: list = []
+        for n in vnotes:
+            if (
+                out
+                and out[-1].pitch == n.pitch
+                and out[-1].onset + out[-1].duration == n.onset
+                and is_strong_beat_onset(onset=n.onset, metre=metre)
+            ):
+                held = out[-1]
+                out[-1] = Note(
+                    pitch=held.pitch,
+                    onset=held.onset,
+                    duration=held.duration + n.duration,
+                    voice=held.voice,
+                    degree=held.degree,
+                )
+            else:
+                out.append(n)
+        merged.extend(out)
+    merged.sort(key=lambda n: (n.onset, n.voice))
+    return merged
+
+
 def realise_statement_voices(
     voices: list[tuple[list[int], list[Fraction], list[int], int]],
     key: str,
+    metre: tuple[int, int] = (4, 4),
 ):
     """Realise voices into the canonical statement alignment in *key*.
 
@@ -144,7 +195,13 @@ def realise_statement_voices(
     D013 walk judges is preserved). All voices start at onset 0. Single
     source of truth for the pair gate (generate._pair_statement_faults)
     and the CS selection filter (countersubject) -- both feed the result
-    to checker.piece_checker.check_piece, the realised-pitch authority."""
+    to checker.piece_checker.check_piece, the realised-pitch authority.
+
+    Suspension repeats are tied here (#0037) so the CS gate judges the
+    same sustained surface the renderers ship; *metre* drives the strong-
+    beat test (the realised voices share the pair's metre). Off the
+    suspension path no equal-pitch strong-beat repeat exists, so the tie
+    is byte-identical."""
     from common.domain import Note
     notes: list = []
     root_pc, mode = parse_key(key=key)
@@ -159,7 +216,7 @@ def realise_statement_voices(
                 pitch=midi, onset=onset, duration=dur, voice=voice, degree=degree,
             ))
             onset += dur
-    return notes
+    return tie_suspensions(notes=notes, metre=metre)
 
 
 def compute_diatonic_bounds(

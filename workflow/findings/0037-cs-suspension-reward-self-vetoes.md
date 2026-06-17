@@ -2,7 +2,7 @@
 id: 37
 slug: cs-suspension-reward-self-vetoes
 severity: medium
-disposition: open
+disposition: implemented
 scope: subject_generator
 rules: [A007, D010, R015]
 blocked_by: []
@@ -113,3 +113,71 @@ shape that `_cs_realised_clean` currently declines, asserted to be
 KEPT (tied, R015-clean) after the fix; and the converse re-struck
 dissonance still declined. `sg_solver_susp_test.py`'s xfail flips to
 pass.
+
+## Resolution
+
+The reward was worse than dead: the precondition could not even hold.
+The held shape `pl[k]==pl[k-1]` is forbidden three ways at once -- the
+adjacent-repeat ban (`d[k]!=d[k+1]`), the a==b-free span table (so equal
+pitch levels are unreachable), and Step 2's hard consonance gate (so a
+strong-beat dissonance is rejected). `b_eq` was therefore always false;
+the 60/40 weights priced a shape the model could never build.
+
+**1. Model (make the xfail pass).** `solver.py` now reifies a suspension
+EXACTLY at sanctioned interior strong indices, gated on the suspension
+weights AND a single fixed voice (see scoping below): a held repeat
+`d[k]==d[k-1]` is admitted only as a prepared dissonance -- consonant
+against the fixed voice at the prep onset, dissonant where it is held
+(the voice has moved underneath it), resolving DOWN by step to a
+consonance. The three guards open precisely there and nowhere else: the
+span table gains the held tuple `(a,a,lv,lv)` for that transition (so the
+held note keeps its pitch), the repeat ban skips it, and Step 2 allows
+`consonant OR held`. The reward is the held bool. Off the suspension path
+(`susp_indices` empty) every guard is unchanged -- byte-identical to v8.
+The xfail's own fixture (`[1,3,5,1]x2`) never moved the fixed voice
+between prep and resolution, so it admitted no consonant-resolving
+suspension -- unsatisfiable even with a correct solver. Replaced with a
+satisfiable fixture (`[1,5,6,6,...]`); the test now passes and the solver
+produces a CHAIN of two consonant-resolving suspensions.
+
+**2. Realisation (A007 single tie).** `_tie_suspensions` is promoted out
+of `episode_renderer` to `harmony.tie_suspensions` and called by every
+realiser that can carry a suspension: the statement realiser (the CS
+gate, `realise_statement_voices`), the episode, entry, and exordium
+(`driver.render_exordium`) renderers. The solver emits the suspension as
+a re-articulated equal-pitch repeat; the shared merge turns it into the
+sustained note `_dissonance_justified` accepts, so the CS gate now KEEPS
+the suspension it used to decline, and every rendered surface matches the
+gate verdict. Off the suspension path no equal-pitch strong-beat repeat
+exists, so the merge is byte-identical.
+
+**3. Preparation definition unified.** The three are reconciled to the
+checker's tie: the solver's repeat is tied to a sustain (defs 1->2); the
+cadence template already realises its suspension as a sustained template
+note, not a repeat (def 3), so it needs no merge and stays R015-clean.
+
+**Scope: single fixed voice only.** A suspension is a relationship
+between the solved voice and ONE other; reified against `fixed_voices[0]`
+it cannot stay prepared/resolving against a SECOND fixed voice. The
+fugue's CS2 solve (against subject + CS1) is therefore excluded
+(`len(ctx.fixed_voices) == 1`), leaving the 2-voice CS-vs-subject solve
+this finding targets (v1 scope). Multi-voice suspensions are deferred.
+
+Tests: `sg_solver_susp_test` -- the ex-xfail now asserts a true
+consonant-resolving suspension (falsifiable: revert the reification and
+no held dissonance is producible); `check_tied_suspension_is_r015_clean`
+asserts the re-articulated surface faults `unprepared_dissonance` and the
+tied surface does not. Full suite: 482 passed, 3 skipped (the fugue CS2
+tests skip best-effort when CS2 is infeasible -- enabling CS1 suspensions
+made it infeasible for that one seed), 0 failed.
+
+Pipeline audition (operator's to judge): the 2-voice CS now carries
+audible suspensions, tied and R015-clean in both the canonical statement
+and the assembled piece (no warning sits at a held-note onset; the
+invention re-composes deterministically, 0 errors). The CS1 change shifts
+the fugue's entry-context dissonance profile (+3 warnings at entry/seam
+onsets, NOT at suspensions -- the
+[[0036-price-unprepared-strongbeat-dissonance-at-entries-not-constrain]]
+territory, audition-gated). Whether suspensions improve the sound, and
+whether to re-tune `cs_weights` or extend to multi-voice, is the
+operator's calibration step.
