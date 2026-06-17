@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-06-17 17:30 #0033 -- episode planner tolerates an unviable kopfmotiv skeleton (implemented)
+
+After #0032 unlocked gesture pairs at the generator, seed 44 still failed the
+full compose: `episode_planner.extract_all_skeletons` aborts on
+`assert "kopfmotiv" in skeletons`. Confirmed cause: the kopfmotiv zone
+`[0, 1/2)` holds the 3-note triadic head, but the chosen CS opens with a single
+1/2 note spanning it -> 1 CS note < 2 -> kopfmotiv skeleton unviable while
+fortspinnung is viable (10 CS notes). Pre-existing on master (fails identically).
+
+The invariant was wrong: episode planning needs SOME viable paired skeleton,
+not kopfmotiv specifically, and `_select_skeleton` already cycles to the first
+available source. Fixed at the episode layer (NOT by constraining the CS solve
+to subdivide the kopfmotiv zone -- that would re-introduce the #0032
+over-constraint trap): `extract_all_skeletons` asserts `skeletons` (>= 1
+viable) instead of `"kopfmotiv" in skeletons`; `_select_skeleton`'s unreachable
+fallback returns any available skeleton instead of `skeletons["kopfmotiv"]`.
+
+Byte-identical for every pair whose kopfmotiv zone is viable; only previously
+CRASHING pairs change (now compose via fortspinnung). Verified: seed 44 composes
+(36 bars, 277 notes, no parallel_perfect); 42/99/7/13/2026 unchanged; full
+pytest 477 passed / 1 xfailed; two new falsifiable tests
+(`tests/episode_planner_form_test.py`). Docs: `episode_planner_v2.md` skeleton
+sections updated (doc drift). #0033 -> implemented.
+
+**Bob (perceptual):** seed 44's ascending-triad gesture invention now plays end
+to end -- its episodes spin out the fortspinnung material (the head's zone was
+too compressed to seed episodes), which is idiomatic. Nothing else changes to
+the ear.
+
+**Chaz (architectural):** same lesson as #0032, one layer down -- enforce
+requirements at the layer that can satisfy them, not by tightening an upstream
+solver. The episode planner already had the machinery (skeleton cycling) to
+cope with a missing source; the only defect was a too-strong assert encoding a
+false invariant ("kopfmotiv always viable"). Relaxing it to "some skeleton
+viable" is byte-safe and unblocks the gesture pieces #0028/#0032 unlocked. The
+gesture-rendering chain (#0027 admission -> #0028/#0032 CS coupling -> #0033
+episode skeleton) is now clear end-to-end for the tested seeds.
+
 ## 2026-06-17 16:14 #0032 -- CS realised-pitch coupling moved from hard veto to selection filter (implemented)
 
 #0028 was closed on master (objective-torvalds) by encoding the realised-pitch

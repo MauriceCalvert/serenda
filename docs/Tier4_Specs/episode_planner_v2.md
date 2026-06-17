@@ -125,11 +125,18 @@ def extract_all_skeletons(
 ) -> dict[str, PairedSkeleton]:
     """Extract all available skeletons from the pair.
 
-    Returns a dict keyed by source name. Always includes "kopfmotiv".
-    Includes "kadenz", "fortspinnung", "inverted_kopfmotiv" when the
-    zone boundaries produce viable skeletons (>= 2 notes each voice).
+    Returns a dict keyed by source name, including each of "kopfmotiv",
+    "kadenz", "fortspinnung", "inverted_kopfmotiv" whose zone produces a
+    viable skeleton (>= 2 notes each voice). At least one is always
+    present (asserted); no single source is required.
     """
 ```
+
+#0033: kopfmotiv is NOT guaranteed viable. A fast gesture head can leave its
+zone with < 2 CS notes (a single sustained CS note spans the head), making
+only that zone unviable while fortspinnung stays viable. The extractor asserts
+">= 1 viable skeleton", not "kopfmotiv viable"; selection (§3.1 step 2) falls
+back to whatever is available.
 
 ---
 
@@ -159,11 +166,12 @@ For each gap:
 1. **Determine keys**: `from_key` from key_journey at gap start,
    `to_key` at gap end (same logic as old spec).
 
-2. **Select skeleton**: first episode uses "kopfmotiv". Subsequent
-   episodes cycle through available skeletons: "kopfmotiv",
-   "kadenz", "inverted_kopfmotiv", "fortspinnung". This provides
-   cross-episode variety. If a skeleton is not available (too few
-   notes), skip it.
+2. **Select skeleton**: cycle through the sources from the episode index:
+   "kopfmotiv", "kadenz", "inverted_kopfmotiv", "fortspinnung", returning
+   the first one AVAILABLE (a source is unavailable when its zone has too
+   few notes). This provides cross-episode variety. #0033: kopfmotiv may be
+   unavailable (a fast gesture head); the cycle then returns the next
+   available source (e.g. fortspinnung) rather than aborting.
 
 3. **Compute transposition interval**: `transposition_for(from_key, to_key, bars)` — same algorithm as old spec (§3.4 below).
 

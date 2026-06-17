@@ -377,9 +377,17 @@ def extract_all_skeletons(
 ) -> dict[str, PairedSkeleton]:
     """Extract all available skeletons from the pair.
 
-    Returns a dict keyed by source name.  Always includes "kopfmotiv".
-    Includes "kadenz", "fortspinnung", "inverted_kopfmotiv" when the
-    zone boundaries produce viable skeletons (>= 2 notes each voice).
+    Returns a dict keyed by source name, including each of "kopfmotiv",
+    "kadenz", "fortspinnung", "inverted_kopfmotiv" whose zone boundaries
+    produce a viable skeleton (>= 2 notes in each voice). At least one is
+    always present; episode selection cycles over whatever is available
+    (see _select_skeleton), so no single source is required.
+
+    #0033: kopfmotiv is NOT guaranteed viable. A fast gesture head can fill
+    the kopfmotiv zone with < 2 CS notes (e.g. a single sustained CS note
+    spans the head), making only that zone's skeleton unviable while
+    fortspinnung stays viable. Requiring kopfmotiv specifically aborted the
+    whole compose for such pairs; requiring >= 1 viable skeleton does not.
     """
     skeletons: dict[str, PairedSkeleton] = {}
 
@@ -387,8 +395,10 @@ def extract_all_skeletons(
         if _zone_viable(pair=pair, source=source):
             skeletons[source] = extract_paired_skeleton(pair=pair, source=source)
 
-    assert "kopfmotiv" in skeletons, (
-        "kopfmotiv skeleton must always be viable; check subject zones and CS"
+    assert skeletons, (
+        "no viable skeleton in any subject zone (need >= 2 notes per voice "
+        "in at least one of kopfmotiv/fortspinnung/kadenz); check subject "
+        "zones and CS"
     )
     return skeletons
 
@@ -402,16 +412,20 @@ def _select_skeleton(
     skeletons: dict[str, PairedSkeleton],
     episode_index: int,
 ) -> PairedSkeleton:
-    """Cycle through skeleton sources in priority order.
+    """Cycle through skeleton sources in priority order from episode_index,
+    returning the first one available.
 
-    Falls back to "kopfmotiv" if the preferred source is not available.
+    Falls back to whatever viable skeleton exists when the preferred source
+    is absent (#0033: kopfmotiv is not guaranteed -- a fast gesture head can
+    leave only fortspinnung viable). extract_all_skeletons guarantees the
+    dict is non-empty, so the cycle below always returns.
     """
     for offset in range(len(_SKELETON_CYCLE)):
         source: str = _SKELETON_CYCLE[(episode_index + offset) % len(_SKELETON_CYCLE)]
         if source in skeletons:
             return skeletons[source]
-    # Unreachable: kopfmotiv is always present
-    return skeletons["kopfmotiv"]
+    # Unreachable: the cycle covers every source and skeletons is non-empty.
+    return next(iter(skeletons.values()))
 
 
 # ---------------------------------------------------------------------------

@@ -47,3 +47,71 @@ class CheckDriftCap:
             )
             assert abs(trans) * (max_reps - 1) <= EPISODE_DRIFT_CAP_DIATONIC
             assert abs(trans) * max_reps > EPISODE_DRIFT_CAP_DIATONIC
+
+
+def _pair_unviable_kopfmotiv() -> "object":
+    """A pair whose kopfmotiv zone holds ONE CS note (a 1/2 note spans the
+    fast 3-note head), so only that zone's skeleton is unviable -- the
+    fortspinnung zone has 4 CS notes. The #0033 repro, minimised."""
+    from fractions import Fraction as F
+
+    from common.domain import GeneratedSubjectPair, SubjectZones
+    seq = [1, 3, 5, 1, 2, 4, 6, 3, 2]
+    subj_dur = [F(1, 4), F(1, 8), F(1, 8)] + [F(1, 4)] * 4 + [F(1, 4), F(1, 4)]
+    return GeneratedSubjectPair(
+        subject_degrees=seq,
+        subject_durations=subj_dur,
+        answer_degrees=seq, answer_durations=subj_dur, answer_type="tonal",
+        cs1_degrees=[1, 5, 3, 1, 5, 6, 2],
+        cs1_durations=[F(1, 2)] + [F(1, 4)] * 6,
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=[0, 2, 4, 0, 1, 3, 5, 2, 1],
+        cs1_pitch_levels=[0, -2, -4, 0, 1, 2, -1],
+        cs2_pitch_levels=None,
+        zones=SubjectZones(
+            kopfmotiv_end=3, fortspinnung_end=7, kadenz_end=9, codetta_end=None,
+        ),
+        home_key="C", metre=(4, 4), cs1_transform="cp_sat",
+        stretto_offset=F(1, 2), gesture="triadic_ascending_3",
+    )
+
+
+def check_skeletons_tolerate_unviable_kopfmotiv() -> None:
+    """#0033: an unviable kopfmotiv zone must NOT abort skeleton extraction
+    when another zone is viable, and selection must still return a skeleton.
+    Falsifiable: the old `assert "kopfmotiv" in skeletons` raised here."""
+    from episode.episode_planner import _select_skeleton, extract_all_skeletons
+    pair = _pair_unviable_kopfmotiv()
+    skels = extract_all_skeletons(pair=pair)
+    assert skels, "extraction returned no skeletons"
+    assert "kopfmotiv" not in skels, (
+        "fixture should leave kopfmotiv unviable; check it still reproduces"
+    )
+    assert "fortspinnung" in skels, "fortspinnung zone should be viable"
+    # Selection must return a skeleton for any episode index despite no kopfmotiv.
+    for idx in range(4):
+        assert _select_skeleton(skeletons=skels, episode_index=idx) is not None
+
+
+def check_extract_skeletons_asserts_when_none_viable() -> None:
+    """Falsifiable guard: when NO zone is viable, extraction still asserts."""
+    import pytest
+    from fractions import Fraction as F
+
+    from common.domain import GeneratedSubjectPair, SubjectZones
+    from episode.episode_planner import extract_all_skeletons
+    barren = GeneratedSubjectPair(
+        subject_degrees=[1, 2], subject_durations=[F(1, 2), F(1, 2)],
+        answer_degrees=[1, 2], answer_durations=[F(1, 2), F(1, 2)],
+        answer_type="tonal",
+        cs1_degrees=[1], cs1_durations=[F(1)],
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=[0, 1], cs1_pitch_levels=[0], cs2_pitch_levels=None,
+        zones=SubjectZones(
+            kopfmotiv_end=1, fortspinnung_end=1, kadenz_end=2, codetta_end=None,
+        ),
+        home_key="C", metre=(4, 4), cs1_transform="cp_sat",
+        stretto_offset=F(1, 2), gesture=None,
+    )
+    with pytest.raises(AssertionError):
+        extract_all_skeletons(pair=barren)

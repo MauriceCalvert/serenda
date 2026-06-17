@@ -2,9 +2,9 @@
 id: 33
 slug: episode-planner-kopfmotiv-skeleton-unviable-for-gesture-pairs
 severity: medium
-scope: episode/episode_planner, subject_generator
+scope: episode/episode_planner
 rules: [D013]
-disposition: open
+disposition: implemented
 blocked_by: []
 ---
 
@@ -64,3 +64,37 @@ still cannot be composed.
 the generator (D013-clean CS). This is the NEXT obstacle they expose, one
 layer down (episode planning), exactly as #0028 was the obstacle #0027's
 admission exposed. Pre-existing on master; surfaced, not caused, by #0032.
+
+## Resolution (2026-06-17)
+
+Confirmed cause (seed 44): the kopfmotiv zone `[0, 1/2)` holds the 3-note
+`triadic_ascending_3` head, but the chosen CS opens with a single 1/2 note
+spanning the whole zone -> 1 CS note < 2 -> the kopfmotiv skeleton is unviable
+while fortspinnung is viable (10 CS notes). `extract_all_skeletons` aborted the
+whole compose on `assert "kopfmotiv" in skeletons`.
+
+The invariant was wrong: episode planning needs SOME viable paired skeleton,
+not the kopfmotiv one specifically. `_select_skeleton` already cycles over
+`_SKELETON_CYCLE` and returns the first AVAILABLE source from `episode_index`,
+so a missing kopfmotiv is already handled by the selection logic. Fixed at that
+layer (NOT by constraining the CS solve to subdivide the kopfmotiv zone, which
+would re-introduce the #0032 over-constraint trap):
+
+- `episode_planner.extract_all_skeletons`: `assert skeletons` (>= 1 viable in
+  any zone) instead of `assert "kopfmotiv" in skeletons`.
+- `episode_planner._select_skeleton`: the unreachable final fallback returns
+  any available skeleton instead of `skeletons["kopfmotiv"]` (which would
+  KeyError if kopfmotiv is absent).
+
+Byte-identical for every pair whose kopfmotiv zone IS viable (the assert and
+selection behave identically when kopfmotiv is present); only pairs that
+previously CRASHED now compose, using the fortspinnung skeleton.
+
+Verification: seed 44 now composes (36 bars, 277 notes, no parallel_perfect);
+seeds 42/99/7/13/2026 unchanged. Full pytest 477 passed / 1 xfailed. New
+falsifiable tests in `tests/episode_planner_form_test.py`:
+`check_skeletons_tolerate_unviable_kopfmotiv` (unviable kopfmotiv + viable
+fortspinnung -> no abort, selection still returns) and
+`check_extract_skeletons_asserts_when_none_viable` (no viable zone -> still
+asserts). Doc `docs/Tier4_Specs/subject_generator.md` unaffected; episode spec
+note added.
