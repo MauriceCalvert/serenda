@@ -2,12 +2,13 @@
 
 ## Implementation status (2026-06-17)
 
-A first deterministic implementation now lives in `src/humanisation/`,
-wired into `driver.compose` behind the opt-in `humanise_profile`
-argument ("instrument/style", e.g. `harpsichord/baroque`) and the
-`tools/compose_cli.py --humanise` flag. It runs as a **performance pass
-after composition**: the checker, scorer, returned notes and the `.note`
-file all keep the mechanical timing; only the rendered `.mid` is shaped.
+A deterministic implementation lives in `src/humanisation/` and is the
+**default renderer**: `driver.compose` shapes every rendered `.mid`
+through it (`humanise_profile` defaults to `HUMANISATION_DEFAULT_PROFILE`
+= `harpsichord/baroque`; pass `None`, or `tools/compose_cli.py
+--mechanical`, to opt out). It runs as a **performance pass after
+composition**: the checker, scorer, returned notes and the `.note` file
+all keep the mechanical timing; only the rendered `.mid` is shaped.
 
 Scope of the port versus this plan:
 

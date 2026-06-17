@@ -1,5 +1,22 @@
 # Completed
 
+## 2026-06-17 23:00 Humanisation is now the default renderer (everywhere)
+
+Operator: wire 0.35 in as the default renderer everywhere. Flipped
+`driver.compose(humanise_profile=...)` from None to
+`HUMANISATION_DEFAULT_PROFILE` ("harpsichord/baroque", new constant), so
+every composed .mid is humanised at intensity 0.35 — the single seam all
+renders pass through, so the lab (shadow_runner) and gesture_sweep
+inherit it automatically (they call compose() without the arg). The
+.note artifact and the checker/scorer still see mechanical notes.
+`compose_cli.py` defaults to humanised with a `--mechanical` escape
+hatch; `compose(humanise_profile=None)` is the programmatic opt-out.
+
+Verified: default CLI render → 20 distinct velocities / 238 shaped
+onsets; `--mechanical` → 2 velocities / on-grid. New falsifiable guard
+(`check_humanisation_is_the_default_renderer`) pins the default-on
+decision. Full suite green. Doc banner updated to say "default renderer".
+
 ## 2026-06-17 22:52 Humanisation: intensity dial + melody-only lead (too blatant)
 
 Operator's verdict on the first cut: idea right, far too blatant. Two

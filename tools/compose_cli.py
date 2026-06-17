@@ -20,6 +20,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
 from driver import compose  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -105,11 +106,18 @@ def main() -> int:
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
     )
     parser.add_argument(
-        "--humanise", type=str, default=None, metavar="INSTRUMENT/STYLE",
-        help="apply the humanisation layer to the rendered .mid "
-             "(e.g. harpsichord/baroque); the .note stays mechanical",
+        "--humanise", type=str, default=HUMANISATION_DEFAULT_PROFILE,
+        metavar="INSTRUMENT/STYLE",
+        help="humanisation profile for the rendered .mid "
+             f"(default {HUMANISATION_DEFAULT_PROFILE}); the .note stays "
+             "mechanical",
+    )
+    parser.add_argument(
+        "--mechanical", action="store_true",
+        help="render a mechanical .mid (disable the default humanisation)",
     )
     args = parser.parse_args()
+    humanise: str | None = None if args.mechanical else args.humanise
 
     assert args.brief.exists(), f"Brief not found: {args.brief}"
     with args.brief.open(encoding="utf-8") as fh:
@@ -119,7 +127,7 @@ def main() -> int:
     tasks: list[_SeedTask] = [
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
-            tempo=args.tempo, bars=args.bars, humanise=args.humanise,
+            tempo=args.tempo, bars=args.bars, humanise=humanise,
         )
         for seed in seeds
     ]

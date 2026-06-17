@@ -200,6 +200,11 @@ HUMANISATION_TICKS_PER_WHOLE: int = 1920
 # so the shaping reads as a performer breathing, not a special effect.
 HUMANISATION_DEFAULT_INTENSITY: float = 0.35
 
+# The default performance profile: humanisation is the standard renderer,
+# applied to every composed .mid unless a caller opts out (the .note
+# artifact and the checker/scorer always see the mechanical notes).
+HUMANISATION_DEFAULT_PROFILE: str = "harpsichord/baroque"
+
 # Whole-note units per second scale with tempo: one whole note spans
 # 240/bpm seconds, so seconds * bpm / 240 = whole notes. The models emit
 # offsets in seconds; this converts them to the onset's whole-note units.

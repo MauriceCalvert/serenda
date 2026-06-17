@@ -24,7 +24,11 @@ from checker.piece_checker import (
     _pair_common_offsets,
     check_piece,
 )
-from common.constants import _ROOT, CADENCE_TEMPLATES_PATH
+from common.constants import (
+    _ROOT,
+    CADENCE_TEMPLATES_PATH,
+    HUMANISATION_DEFAULT_PROFILE,
+)
 from common.domain import (
     EntrySpec,
     ExordiumEvent,
@@ -472,15 +476,16 @@ def compose(
     tempo_bpm: int = DEFAULT_TEMPO_BPM,
     total_bars: int | None = None,
     trace: bool = True,
-    humanise_profile: str | None = None,
+    humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
-    `humanise_profile`, when given as "instrument/style" (e.g.
-    "harpsichord/baroque"), runs the deterministic humanisation layer
-    over the rendered MIDI only: the composition notes, the .note file,
-    the checker and the scorer all keep the mechanical timing. The
-    performance shaping is a render-time concern, not a compositional one.
+    `humanise_profile` ("instrument/style", e.g. "harpsichord/baroque")
+    is the default renderer: the deterministic humanisation layer shapes
+    the rendered MIDI only — the composition notes, the .note file, the
+    checker and the scorer all keep the mechanical timing, because the
+    performance shaping is a render-time concern, not a compositional
+    one. Pass `humanise_profile=None` to render a mechanical .mid.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,

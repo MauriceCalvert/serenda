@@ -104,3 +104,17 @@ def check_harpsichord_scoring_shape() -> None:
     assert sorted(scoring.assignments) == [0, 1]
     assert scoring.assignments[0].sounding_high == 89
     assert scoring.assignments[1].sounding_low == 29
+
+
+def check_humanisation_is_the_default_renderer() -> None:
+    # The performance layer is the standard renderer; compose must default
+    # to it, not to a mechanical .mid. (Falsifiable: reverting the default
+    # to None fails here.)
+    import inspect
+
+    from common.constants import HUMANISATION_DEFAULT_PROFILE
+    from driver import compose
+
+    default = inspect.signature(compose).parameters["humanise_profile"].default
+    assert default is not None
+    assert default == HUMANISATION_DEFAULT_PROFILE
