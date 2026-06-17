@@ -188,51 +188,42 @@ def check_solver_cs_pairwise_consonance() -> None:
         )
 
 
-def check_realised_parallel_constraint_forbids_pitch_level_parallel() -> None:
-    """#0028 ask 1: the realised-pitch coupling forbids the solved voice's
-    pitch-level moves that parallel a fixed voice carrying an explicit
-    contour. Falsifiable: the parallel-fifth move is INFEASIBLE, the
-    contrary move into a sixth is FEASIBLE. Without the constraint both
-    would solve.
+def check_cs_realised_clean_declines_parallel_keeps_clean() -> None:
+    """#0028: the CS SELECTION filter declines a realised-dirty CS and keeps
+    a realised-clean one, against the same check_piece authority the pair
+    gate uses. Falsifiable both ways: the same subject + a parallel-fifth CS
+    move is rejected; a contrary CS move is accepted. (Supersedes the
+    reverted hard Step-8c solver veto, which over-constrained to
+    infeasibility -- see #0028 / #0032.)
 
-    Subject (anchor oct 5): degree 1 -> 2 (pl 0 -> 1), an ascending step.
-    CS (anchor oct 4, opening degree 4): F3 -> G3 (pl 0 -> 1) sounds two
-    perfect fifths in similar motion -> parallel fifths -> forbidden."""
-    from ortools.sat.python import cp_model
+    Subject (anchor oct 5): degree 1 -> 2 (pl 0 -> 1), C5 -> D5 ascending.
+    A CS (anchor oct 4) on degree 4 moving pl 0 -> 1 (F4 -> G4) sounds two
+    perfect fifths in similar motion -> parallel fifths -> declined. The
+    same CS held oblique (pl 0 -> 0, F4 -> F4) is a P5 then a M6, no motion
+    to parallel and no dissonant landing -> kept."""
+    from subject_generator.countersubject import _cs_realised_clean
 
-    from subject_generator.solver import _add_realised_parallel_constraints
+    class _Brief:
+        home_key = "C"
+        subject_key_path: list[str] = []
+        metre = (4, 4)
 
-    fv: FixedVoice = FixedVoice(
+    subject: FixedVoice = FixedVoice(
         degrees=[1, 2],
         durations=[Fraction(1, 4), Fraction(1, 4)],
         onsets=[Fraction(0), Fraction(1, 4)],
         distance=7,
         pitch_levels=[0, 1],
     )
-
-    def _feasible(cs_pl1: int) -> bool:
-        model: cp_model.CpModel = cp_model.CpModel()
-        d: list = [model.new_int_var(1, 7, f"d{i}") for i in range(2)]
-        pl: list = [model.new_int_var(-7, 7, f"pl{i}") for i in range(2)]
-        _add_realised_parallel_constraints(
-            model=model, d=d, pl=pl,
-            cs_onsets=[Fraction(0), Fraction(1, 4)],
-            cs_durations=[Fraction(1, 4), Fraction(1, 4)],
-            fv=fv, fv_anchor_oct=5, cs_anchor_oct=4,
-            pl_lb=-7, pl_ub=7, pl0=0, mode="major", cs_deg0_options=[4],
-        )
-        model.add(d[0] == 4)
-        model.add(pl[0] == 0)
-        model.add(pl[1] == cs_pl1)
-        solver: cp_model.CpSolver = cp_model.CpSolver()
-        return solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE)
-
-    assert not _feasible(cs_pl1=1), (
-        "parallel-fifth pitch-level move was not forbidden (#0028 ask 1)"
-    )
-    assert _feasible(cs_pl1=-1), (
-        "contrary move into a sixth was wrongly forbidden"
-    )
+    dur: list[Fraction] = [Fraction(1, 4), Fraction(1, 4)]
+    assert not _cs_realised_clean(
+        brief=_Brief(), fixed_voices=[subject],
+        cs_degrees=[4, 5], cs_durations=dur, cs_pitch_levels=[0, 1],
+    ), "parallel-fifth CS was not declined (#0028 selection filter)"
+    assert _cs_realised_clean(
+        brief=_Brief(), fixed_voices=[subject],
+        cs_degrees=[4, 4], cs_durations=dur, cs_pitch_levels=[0, 0],
+    ), "oblique (clean) CS was wrongly declined"
 
 
 def check_solver_deterministic() -> None:

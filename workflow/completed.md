@@ -1,5 +1,51 @@
 # Completed
 
+## 2026-06-17 16:14 #0032 -- CS realised-pitch coupling moved from hard veto to selection filter (implemented)
+
+#0028 was closed on master (objective-torvalds) by encoding the realised-pitch
+D013 coupling as a HARD CP-SAT veto (solver Step 8c). Diagnosis (reproducer
+`tools/lab/_falsify_cs.py`) showed that veto over-constrains the CS solve to
+infeasibility for gesture subjects with abundant clean CS -- seed 2026's
+gesture CS went feasible (21 clean) -> no feasible CS at all, gesture dropped;
+raising the rhythm cap 40->400 did not recover it.
+
+Reworked per the operator's generate-and-test design: removed Step 8c and
+`_add_realised_parallel_constraints` from the solver; added the shared
+realiser `harmony.realise_statement_voices` (the pair gate
+`generate._pair_statement_faults` now calls it too -- byte-identical, no
+duplication); added `countersubject._cs_realised_clean` and wired it into
+`_solve_best_cs_safe` -- for a gesture-led solve, solve freely, DECLINE any CS
+whose realised statement walk has a D013 parallel / unprepared dissonance
+(the `check_piece` authority), pick best-by-score among the clean, early-exit
+on clean count, drop the cap for that path. A selection filter cannot make a
+clean-feasible CS disappear; a hard veto can.
+
+Verified: full pytest 475 passed / 1 xfailed (replaced the 8c solver test with
+a falsifiable filter test). Byte-identical for non-gesture pieces by
+construction (enumerated subjects carry no pitch_levels -> filter skipped, cap
+kept, 8c was already inert). Gesture rendering: seed 44 + 99 render
+(triadic_ascending_3); seed 42 newly renders dance_bourree_upbeat AND
+composes; seed 2026 CS no longer infeasible (regression fixed) though its
+gesture still drops downstream. Compose: 42/99 gesture pieces compose, 7/13/2026
+enumerated compose; seed 44 fails compose on BOTH master and this branch
+(pre-existing episode-planner issue, filed #0033). Findings: #0032 implemented,
+#0028 annotated superseded, #0033 (episode kopfmotiv-skeleton) opened.
+
+**Bob (perceptual):** the first audible payoff of the whole gesture thread --
+seed 42's Freude invention now opens with the bright bourree-upbeat head
+instead of a plain enumerated line, and it actually plays through. Seeds 44/99
+carry the ascending-triad head. Nothing else changes to the ear: the plain
+inventions sound exactly as before.
+
+**Chaz (architectural):** the fix relocates the D013-coupling enforcement from
+INSIDE the search (a hard veto that can empty the feasible set) to AFTER it (a
+filter over solved candidates), which is the right altitude for a check that is
+expensive/awkward to encode exactly in CP-SAT -- proven by 8c being both
+over- and under-tight. One realisation now feeds both the gate and the filter,
+so they cannot drift. Blast radius is contained to gesture-led solves;
+everything else is byte-identical. The newly exposed episode-skeleton obstacle
+(#0033) is the same one-layer-down pattern #0028 itself was relative to #0027.
+
 ## 2026-06-17 14:12 #0031 -- lab "generate" parallelism restored (implemented)
 
 User report: a 10-subject lab generate was slow with CPU at a few percent;

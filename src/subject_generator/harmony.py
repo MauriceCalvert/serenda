@@ -1,5 +1,7 @@
 """Interval, consonance, and diatonic-degree helpers."""
 
+from fractions import Fraction
+
 from subject_generator.sg_constants import (
     CONSONANT_INTERVAL_CLASSES,
     MAJOR_SEMITONES,
@@ -128,6 +130,36 @@ def diatonic_pos_to_midi(
     if pc < root_pc:
         return (octave + 2) * 12 + pc
     return (octave + 1) * 12 + pc
+
+
+def realise_statement_voices(
+    voices: list[tuple[list[int], list[Fraction], list[int], int]],
+    key: str,
+):
+    """Realise voices into the canonical statement alignment in *key*.
+
+    Each voice is (degrees, durations, pitch_levels, anchor_octave); the
+    realised MIDI uses the voice's OWN explicit pitch-level contour
+    (octave-invariant under whole-octave anchoring, so every interval the
+    D013 walk judges is preserved). All voices start at onset 0. Single
+    source of truth for the pair gate (generate._pair_statement_faults)
+    and the CS selection filter (countersubject) -- both feed the result
+    to checker.piece_checker.check_piece, the realised-pitch authority."""
+    from common.domain import Note
+    notes: list = []
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    for voice, (degrees, durations, pls, anchor_oct) in enumerate(voices):
+        base_pos: int = anchor_oct * 7 + (degrees[0] - 1)
+        onset: Fraction = Fraction(0)
+        for degree, dur, pl in zip(degrees, durations, pls):
+            pos: int = base_pos + pl - pls[0]
+            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+            notes.append(Note(
+                pitch=midi, onset=onset, duration=dur, voice=voice, degree=degree,
+            ))
+            onset += dur
+    return notes
 
 
 def compute_diatonic_bounds(

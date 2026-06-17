@@ -472,32 +472,17 @@ def solve_pitch_sequence(
                 prev_k = k
                 prev_incoming_deg = incoming_deg
 
-    # Step 8c (#0028 ask 1): realised-pitch parallel coupling over the
-    # UNION of common offsets. Steps 2 and 8 are attack-sampled (the
-    # solved voice's own strong beats) and reason in the %7 degree class,
-    # so they miss a solved-voice attack during a sustained fixed-voice
-    # note and the realised octave -- exactly where a gesture head's CS
-    # parallels the subject and the statement walk then drops the pair.
-    # For each fixed voice carrying an explicit pitch-level contour,
-    # forbid the solved voice's pitch-level moves that realise a D013
-    # parallel against it, scored by is_parallel_perfect_pair (the
-    # check_piece authority). Voices without pitch_levels keep the legacy
-    # coupling only (byte-identical).
-    for fv_idx, fv in enumerate(ctx.fixed_voices):
-        if not fv.pitch_levels:
-            continue
-        _add_realised_parallel_constraints(
-            model=model, d=d, pl=pl,
-            cs_onsets=onsets, cs_durations=ctx.durations,
-            fv=fv, fv_anchor_oct=5 - fv_idx,
-            cs_anchor_oct=5 - len(ctx.fixed_voices),
-            pl_lb=pl_lb, pl_ub=pl_ub, pl0=ctx.initial_pitch_level,
-            mode=ctx.mode,
-            cs_deg0_options=(
-                [ctx.prefix_degrees[0]]
-                if ctx.prefix_degrees else list(range(1, 8))
-            ),
-        )
+    # Step 8c (#0028): the realised-pitch D013 coupling is NOT a solver
+    # constraint. Encoding it as a hard forbidden-set over-constrained the
+    # CS solve to infeasibility for some gesture subjects that have
+    # plenty of realised-clean CS (seed 2026 regressed: feasible -> no
+    # feasible CS at all, gesture dropped). It is now enforced at
+    # SELECTION time instead -- countersubject._solve_best_cs_safe solves
+    # freely, then DECLINES any CS whose realised statement walk has a
+    # D013 parallel (the check_piece authority) and picks best-by-score
+    # among the clean survivors. A selection filter can never make a
+    # clean-feasible CS disappear; a hard veto can. FixedVoice.pitch_levels
+    # is retained because that filter reads it to realise the fixed voice.
 
     # Step 9: Objective terms
     objective_terms: list[cp_model.LinearExpr] = []
@@ -781,102 +766,6 @@ def solve_pitch_sequence(
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
 # ---------------------------------------------------------------------------
-
-
-def _add_realised_parallel_constraints(
-    model: cp_model.CpModel,
-    d: list[cp_model.IntVar],
-    pl: list[cp_model.IntVar],
-    cs_onsets: list[Fraction],
-    cs_durations: list[Fraction],
-    fv: "FixedVoice",
-    fv_anchor_oct: int,
-    cs_anchor_oct: int,
-    pl_lb: int,
-    pl_ub: int,
-    pl0: int,
-    mode: str,
-    cs_deg0_options: list[int],
-) -> None:
-    """#0028 ask 1: forbid the solved voice's pitch-level moves that
-    realise a D013 parallel perfect with fixed voice *fv* at any common
-    offset (the union of both voices' attacks where both sound).
-
-    Exact and pitch-level: the realised MIDI of every (opening degree,
-    pitch level) candidate is compared with is_parallel_perfect_pair --
-    the same authority check_piece and the statement walk use -- so a CS
-    the solver finds here is already walk-clean and the gesture subject
-    need not be dropped. Key-invariant (intervals): realised at root C,
-    voices anchored one octave apart per voice index, matching the
-    statement walk's subject-above-CS alignment. Constraints are over
-    [d[0], pl[i], pl[j]] (the opening degree fixes the degree-to-pitch
-    map; pl[i]->pl[j] is the solved voice's move at the common offset)."""
-    from checker.piece_checker import is_parallel_perfect_pair
-    from subject_generator.harmony import (
-        MAJOR_SCALE_ST,
-        MINOR_SCALE_ST,
-        diatonic_pos_to_midi,
-    )
-    n: int = len(cs_durations)
-    if n < 2 or not fv.pitch_levels:
-        return
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    pl_vals: list[int] = list(range(pl_lb, pl_ub + 1))
-    cs_midi: dict[int, dict[int, int]] = {
-        d0: {
-            p: diatonic_pos_to_midi(
-                pos=cs_anchor_oct * 7 + (d0 - 1) + p - pl0,
-                root_pc=0, scale=scale,
-            )
-            for p in pl_vals
-        }
-        for d0 in cs_deg0_options
-    }
-    cs_ends: list[Fraction] = [cs_onsets[k] + cs_durations[k] for k in range(n)]
-    fv_ends: list[Fraction] = [
-        fv.onsets[m] + fv.durations[m] for m in range(len(fv.onsets))
-    ]
-    fv_base: int = fv_anchor_oct * 7 + (fv.degrees[0] - 1)
-    fv_pl0: int = fv.pitch_levels[0]
-
-    def _fv_midi(o: Fraction) -> int | None:
-        for m in range(len(fv.onsets)):
-            if fv.onsets[m] <= o < fv_ends[m]:
-                return diatonic_pos_to_midi(
-                    pos=fv_base + fv.pitch_levels[m] - fv_pl0,
-                    root_pc=0, scale=scale,
-                )
-        return None
-
-    def _cs_idx(o: Fraction) -> int | None:
-        for k in range(n):
-            if cs_onsets[k] <= o < cs_ends[k]:
-                return k
-        return None
-
-    attacks: list[Fraction] = sorted(set(cs_onsets) | set(fv.onsets))
-    common: list[tuple[int, int]] = []
-    for o in attacks:
-        ck: int | None = _cs_idx(o=o)
-        fm: int | None = _fv_midi(o=o)
-        if ck is None or fm is None:
-            continue
-        common.append((ck, fm))
-    for (i, fm_prev), (j, fm_cur) in zip(common, common[1:]):
-        if i == j:
-            continue  # solved voice sustains -> oblique, never parallel
-        forbidden: list[tuple[int, int, int]] = []
-        for d0 in cs_deg0_options:
-            midi_row: dict[int, int] = cs_midi[d0]
-            for pi in pl_vals:
-                b1: int = midi_row[pi]
-                for pj in pl_vals:
-                    if is_parallel_perfect_pair(
-                        a1=fm_prev, b1=b1, a2=fm_cur, b2=midi_row[pj],
-                    ):
-                        forbidden.append((d0, pi, pj))
-        if forbidden:
-            model.add_forbidden_assignments([d[0], pl[i], pl[j]], forbidden)
 
 
 def _build_parallel_forbidden_pairs(

@@ -507,30 +507,16 @@ def _pair_statement_faults(
     downstream octave anchoring can remove them while the contour
     (the pair explicit pitch levels) is honoured."""
     from checker.piece_checker import check_piece
-    from common.domain import Note
-    from subject_generator.harmony import (
-        MAJOR_SCALE_ST,
-        MINOR_SCALE_ST,
-        diatonic_pos_to_midi,
-        parse_key,
+    from subject_generator.harmony import realise_statement_voices
+    notes = realise_statement_voices(
+        voices=[
+            (list(pair.subject_degrees), list(pair.subject_durations),
+             list(pair.subject_pitch_levels), 5),
+            (list(pair.cs1_degrees), list(pair.cs1_durations),
+             list(pair.cs1_pitch_levels), 4),
+        ],
+        key=key,
     )
-    root_pc, mode = parse_key(key=key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    notes: list[Note] = []
-    for voice, degrees, durations, pls, anchor_oct in (
-        (0, pair.subject_degrees, pair.subject_durations,
-         pair.subject_pitch_levels, 5),
-        (1, pair.cs1_degrees, pair.cs1_durations, pair.cs1_pitch_levels, 4),
-    ):
-        base_pos: int = anchor_oct * 7 + (degrees[0] - 1)
-        onset: Fraction = Fraction(0)
-        for degree, dur, pl in zip(degrees, durations, pls):
-            pos: int = base_pos + pl - pls[0]
-            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
-            notes.append(Note(
-                pitch=midi, onset=onset, duration=dur, voice=voice, degree=degree,
-            ))
-            onset += dur
     faults = check_piece(notes=notes, metre=pair.metre)
     return [
         f for f in faults

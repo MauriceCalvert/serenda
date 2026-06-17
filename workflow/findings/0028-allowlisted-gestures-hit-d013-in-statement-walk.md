@@ -283,3 +283,15 @@ contrary move is FEASIBLE (`sg_solver_test`
 pytest 475 passed / 1 xfailed; validate.py OK. Doc:
 `docs/Tier4_Specs/subject_generator.md` pairwise-constraints section
 updated. Ask 2 (non-silent fallback signal) was already DONE.
+
+## Superseded implementation (2026-06-17)
+
+The Step-8c hard CP-SAT veto above OVER-CONSTRAINS the CS solve to
+infeasibility for gesture subjects that have abundant clean CS (seed 2026
+regressed feasible -> no feasible CS). It is replaced by a SELECTION-time
+realised-clean filter (solve freely, decline realised-dirty CS, pick best
+clean) -- same `check_piece` authority, cannot create infeasibility. See
+[[0032-cs-realised-coupling-hard-veto-over-constrains]] for the rework and
+verification. The next obstacle (some gesture pairs render but fail the
+episode planner's kopfmotiv-skeleton extraction, e.g. seed 44) is
+[[0033-episode-planner-kopfmotiv-skeleton-unviable-for-gesture-pairs]].

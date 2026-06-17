@@ -485,21 +485,29 @@ if INFEASIBLE.
      positions (k, k+1), the pair (interval[k], interval[k+1]) must
      not be (0,0), (4,4), or (7,7) mod 7. Encoded as ForbiddenAssignments
      on (d[k], d[k+1]) given the fixed voice's degrees.
-   - Realised-pitch coupling (#0028 ask 1): the degree-class rule above
+   - Realised-pitch coupling (#0028, #0032): the degree-class rule above
      is attack-sampled (the CS's own strong beats) and degree-collapsed
      (`%7`), so it misses a CS attack during a SUSTAINED fixed-voice note
      and the realised octave -- exactly where a bold gesture head's CS
      parallels the subject and the statement walk then drops the pair.
-     When a FixedVoice carries an explicit `pitch_levels` contour, the
-     solver additionally forbids the CS's pitch-level moves that realise
-     a D013 parallel at ANY common offset (the union of both voices'
-     attacks where both sound), scored EXACTLY by `is_parallel_perfect_pair`
-     -- the same authority `check_piece` uses. Encoded as
-     ForbiddenAssignments on `[d[0], pl[i], pl[j]]` (the opening degree
-     fixes the degree-to-pitch map; `pl[i]->pl[j]` is the CS move at the
-     common offset). `generate()` hands the subject's pitch levels in for
-     GESTURE-born heads only; the plain enumerated heads already solve a
-     clean CS via the degree-class rule, so they stay byte-identical.
+     This is NOT closed inside the solve. Encoding it as a hard
+     ForbiddenAssignments veto (the reverted Step 8c) over-constrained the
+     CS model to infeasibility for some gesture subjects that have plenty
+     of realised-clean CS (#0032). It is enforced at SELECTION time
+     instead: `_solve_best_cs_safe` solves freely, then for a GESTURE-led
+     solve (every FixedVoice carries an explicit `pitch_levels` contour)
+     DECLINES any CS whose realised statement walk has a D013 parallel or
+     unprepared dissonance -- via `_cs_realised_clean`, the same
+     `check_piece` authority and realisation
+     (`harmony.realise_statement_voices`) the pair gate
+     (`generate._pair_statement_faults`) uses -- and picks best-by-score
+     among the clean survivors, dropping the gesture (with the L021
+     warning) only if none is clean. It early-exits on the CLEAN count and
+     drops the rhythm-candidate cap for this path (a wide head's clean CS
+     can sit past the complementarity-preferred rhythms). Plain enumerated
+     heads carry no `pitch_levels`, skip the filter, and stay
+     byte-identical. A selection filter can never make a clean-feasible CS
+     disappear; a hard veto can.
 
    **Suspension chain support** (when ctx.allow_suspensions is True):
    For each strong-beat index `k` in the CS:

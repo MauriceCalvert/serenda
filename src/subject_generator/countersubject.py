@@ -224,6 +224,47 @@ def _count_harsh_contacts(
     return count
 
 
+def _cs_realised_clean(
+    brief: ResolvedBrief,
+    fixed_voices: list[FixedVoice],
+    cs_degrees: list[int],
+    cs_durations: list[Fraction],
+    cs_pitch_levels: list[int],
+) -> bool:
+    """True iff the solved CS, realised in the canonical statement alignment
+    against the fixed voices, is free of D013 parallels and unprepared
+    dissonances in every gate-key mode.
+
+    The realised-pitch authority (#0028): same realisation
+    (harmony.realise_statement_voices) and same checker (check_piece, filtered
+    to the same fault kinds) the pair gate uses (generate._pair_statement_faults),
+    so a CS this accepts is exactly one the gate accepts. Applied at SELECTION
+    time, never as a solver veto -- a declined CS removes nothing from the
+    feasible set, so the clean CS for the same subject stay reachable (unlike
+    the reverted hard Step 8c, which over-constrained to infeasibility).
+    Voice anchors mirror the gate: subject oct 5, then one octave lower per
+    voice (fixed_voices first, the solved CS last)."""
+    from checker.piece_checker import check_piece
+    from subject_generator.generate import _pair_gate_keys
+    from subject_generator.harmony import realise_statement_voices
+    n_fixed: int = len(fixed_voices)
+    voices: list[tuple[list[int], list[Fraction], list[int], int]] = [
+        (list(fv.degrees), list(fv.durations), list(fv.pitch_levels), 5 - i)
+        for i, fv in enumerate(fixed_voices)
+    ]
+    voices.append((
+        list(cs_degrees), list(cs_durations), list(cs_pitch_levels), 5 - n_fixed,
+    ))
+    for key in _pair_gate_keys(brief=brief):
+        notes = realise_statement_voices(voices=voices, key=key)
+        faults = check_piece(notes=notes, metre=brief.metre)
+        if any(
+            f.kind in ("parallel_perfect", "unprepared_dissonance") for f in faults
+        ):
+            return False
+    return True
+
+
 def _solve_best_cs_safe(
     brief: ResolvedBrief,
     fixed_voices: list[FixedVoice],
@@ -263,6 +304,16 @@ def _solve_best_cs_safe(
     )
     if not cs_rhythms:
         return None
+    # #0028: a gesture-led solve (every fixed voice carries an explicit
+    # pitch-level contour) enforces D013 at SELECTION time via a realised
+    # statement-walk filter (see the loop), early-exiting on the CLEAN count.
+    # Drop the candidate cap for that path: a wide gesture head's clean CS
+    # often sits on a rhythm past the complementarity-preferred head, and
+    # measured end-to-end, searching wider is FASTER overall (a CS that
+    # succeeds spares the 30-attempt subject-regeneration retry loop) as well
+    # as rendering more gestures. The enumerated path keeps the cap and is
+    # byte-identical.
+    coupled: bool = bool(fixed_voices) and all(fv.pitch_levels for fv in fixed_voices)
     # Pre-filter by rhythmic complementarity.
     total_enumerated: int = len(cs_rhythms)
     fixed_dur_lists: list[list[Fraction]] = [fv.durations for fv in fixed_voices]
@@ -274,7 +325,8 @@ def _solve_best_cs_safe(
         ),
         reverse=True,
     )
-    cs_rhythms = cs_rhythms[:CS_RHYTHM_CANDIDATES_MAX]
+    if not coupled:
+        cs_rhythms = cs_rhythms[:CS_RHYTHM_CANDIDATES_MAX]
     # Reject CS rhythms ending shorter than a crotchet.
     cs_rhythms = [r for r in cs_rhythms if r[-1] >= MIN_CLOSING_DURATION]
     _logger.debug(
@@ -339,21 +391,37 @@ def _solve_best_cs_safe(
             tessitura_pl_bounds=cs_tess,
         )
         solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=ctx)
-        if solution is not None:
-            degrees_out, pls_out = solution
-            variety: int = sum(1 for a, b in zip(degrees_out, degrees_out[1:]) if a != b)
-            harsh_penalty: int = _count_harsh_contacts(
-                cs_degrees=degrees_out,
-                cs_durations=cs_rhythm,
-                cs_onset=zone_onset,
-                fixed_voices=fixed_voices,
-                mode=brief.mode,
-            )
-            score: int = variety * 10 - harsh_penalty * 15
-            if score > best_score:
-                best_score = score
-                best_result = (degrees_out, pls_out, cs_rhythm)
-            n_feasible += 1
-            if n_feasible >= CS_FEASIBLE_EARLY_EXIT:
-                break
+        if solution is None:
+            continue
+        degrees_out, pls_out = solution
+        # #0028: the solve no longer vetoes realised parallels (a hard veto
+        # over-constrained to infeasibility); decline a realised-dirty CS
+        # here instead, against the same check_piece authority the pair gate
+        # uses. A declined CS is simply not selected -- clean CS for the
+        # same subject remain reachable.
+        if coupled and not _cs_realised_clean(
+            brief=brief,
+            fixed_voices=fixed_voices,
+            cs_degrees=degrees_out,
+            cs_durations=cs_rhythm,
+            cs_pitch_levels=pls_out,
+        ):
+            continue
+        variety: int = sum(1 for a, b in zip(degrees_out, degrees_out[1:]) if a != b)
+        harsh_penalty: int = _count_harsh_contacts(
+            cs_degrees=degrees_out,
+            cs_durations=cs_rhythm,
+            cs_onset=zone_onset,
+            fixed_voices=fixed_voices,
+            mode=brief.mode,
+        )
+        score: int = variety * 10 - harsh_penalty * 15
+        if score > best_score:
+            best_score = score
+            best_result = (degrees_out, pls_out, cs_rhythm)
+        # Early-exit on KEPT solutions (clean, when coupled; feasible
+        # otherwise -- byte-identical to the legacy feasible-count exit).
+        n_feasible += 1
+        if n_feasible >= CS_FEASIBLE_EARLY_EXIT:
+            break
     return best_result
