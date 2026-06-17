@@ -1,5 +1,21 @@
 # Completed
 
+## 2026-06-17 21:45 SessionStart hook: auto-load CLAUDE.md mandated files
+
+Operator asked to guarantee (not just nudge) that CLAUDE.md's four
+mandated foreground files are in view each session. Added a committed
+`.claude/settings.json` with a `SessionStart` command hook (bash) that
+prints `docs/Tier1_Normative/laws.md`, `v1_plan.md`, `workflow/chaz.md`,
+`workflow/bob.md` (~21 KB total) to stdout, which Claude Code injects as
+session context. Paths are relative to the project root, so it works in
+the main checkout and every worktree. Committed (operator chose project
+scope) so it applies to all current/future checkouts. JSON validated;
+the stored command was executed verbatim and reproduces the four files.
+Takes effect next session (the settings watcher does not pick up a
+file that did not exist at session start; `/hooks` or restart reloads).
+
+Bob → Chaz checkpoint N/A: tooling/config only, no composition output.
+
 ## 2026-06-17 21:30 lab soundfont bootstrap (setup_soundfonts.py)
 
 Publishing prep. The lab's optional HQ render needs a `.sf2` under the
