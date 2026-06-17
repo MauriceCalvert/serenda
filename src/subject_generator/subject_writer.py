@@ -21,9 +21,12 @@ Demo sections per file (one gap bar between each):
 """
 import argparse
 import logging
+import os
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 from typing import NamedTuple
 
@@ -750,16 +753,35 @@ def write_yaml(
 # Entry point
 # ---------------------------------------------------------------------------
 
+def _generate_one(
+    seed: int,
+    genre: str,
+    affect: str,
+    key: str | None,
+) -> tuple[GeneratedSubjectPair, ResolvedBrief, int]:
+    """Resolve a brief for one seed and generate its subject pair (process-pool task)."""
+    brief_dict: dict = {"genre": genre, "affect": affect, "seed": seed}
+    if key is not None:
+        brief_dict["home_key"] = key
+    brief: ResolvedBrief = resolve(
+        genres_dir=GENRES_DIR,
+        affects_dir=AFFECTS_DIR,
+        brief=brief_dict,
+    )
+    return generate(brief=brief), brief, seed
+
+
 def main() -> None:
     """Generate top-N subjects from a single seed and write demo MIDI and .note files."""
     parser = argparse.ArgumentParser(description="Subject generator listening demo")
     parser.add_argument("--affect", default="Freude", help="Affect name (default: Freude)")
     parser.add_argument("--genre",  default="invention", help="Genre name (default: invention)")
-    parser.add_argument("--n",      type=int, default=1, help="Number of best subjects (default: 5)")
+    parser.add_argument("--n",      type=int, default=1, help="Number of best subjects (default: 1)")
     parser.add_argument("--tempo",  type=int, default=110, help="Tempo BPM (default: 110)")
     parser.add_argument("--seed",   type=int, default=None,  help="Seed (default: random)")
     parser.add_argument("--key",    type=str, default="C",  help="Home key override (e.g. C, Am)")
     parser.add_argument("--out",    type=Path, default=OUTPUT_DIR, help="Output directory")
+    parser.add_argument("--workers", type=int, default=None, help="Parallel worker processes (default: CPU count)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -769,17 +791,22 @@ def main() -> None:
     else:
         seeds = [random.randint(0, 2**31 - 1) for _ in range(args.n)]
 
-    pairs_with_seeds: list[tuple[GeneratedSubjectPair, ResolvedBrief, int]] = []
-    for seed in seeds:
-        brief_dict: dict = {"genre": args.genre, "affect": args.affect, "seed": seed}
-        if args.key is not None:
-            brief_dict["home_key"] = args.key
-        brief: ResolvedBrief = resolve(
-            genres_dir=GENRES_DIR,
-            affects_dir=AFFECTS_DIR,
-            brief=brief_dict,
-        )
-        pairs_with_seeds.append((generate(brief=brief), brief, seed))
+    requested: int = args.workers if args.workers is not None else (os.cpu_count() or 1)
+    workers: int = max(1, min(requested, len(seeds), os.cpu_count() or 1))
+    assert workers >= 1, f"workers must be >= 1, got {workers}"
+    task: partial = partial(
+        _generate_one,
+        genre=args.genre,
+        affect=args.affect,
+        key=args.key,
+    )
+    pairs_with_seeds: list[tuple[GeneratedSubjectPair, ResolvedBrief, int]]
+    if workers == 1:
+        pairs_with_seeds = [task(seed) for seed in seeds]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            pairs_with_seeds = list(pool.map(task, seeds))
+    logger.info("Generated %d subjects with %d worker(s)", len(seeds), workers)
 
     for i, (pair, brief, seed) in enumerate(pairs_with_seeds):
         stem: str = f"{args.affect.lower()}_{brief.home_key}_{seed}_{i:02d}"
