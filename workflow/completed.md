@@ -1,5 +1,65 @@
 # Completed
 
+## 2026-06-17 20:05 #0037 -- CS suspension reward self-vetoes (implemented)
+
+The CS suspension reward (`suspension_*_bonus`, live at 60/40) was worse
+than dead: its held shape `pl[k]==pl[k-1]` was forbidden by the adjacent-
+repeat ban, the a==b-free span table, AND Step 2's consonance gate, so
+`b_eq` was always false -- it priced a shape the model could never build.
+
+Fix (the finding's order):
+1. **Model** -- `solver.py` reifies a suspension only at sanctioned
+   interior strong indices (gated on the weights AND a single fixed
+   voice): a held repeat `d[k]==d[k-1]` admitted only as a prepared
+   (consonant-prep), dissonant, down-by-step-resolving suspension. The
+   span table gains the held tuple, the repeat ban skips it, Step 2
+   allows `consonant OR held`. Off the path: byte-identical.
+2. **Realisation (A007)** -- `_tie_suspensions` promoted to
+   `harmony.tie_suspensions`, called by the statement realiser (CS gate),
+   episode, entry, and exordium renderers. The solver's re-articulated
+   repeat is merged into the sustained note R015 accepts, so the CS gate
+   KEEPS the suspension it used to decline and every surface agrees.
+3. **Prep definition** unified on the checker's tie (repeat->tie;
+   cadence template already realises a sustain).
+
+Scope: single fixed voice (2-voice CS-vs-subject); the fugue's CS2
+(multi-fixed-voice) is excluded -- a suspension reified against one voice
+cannot stay prepared against a second. The xfail fixture was unsatisfiable
+(the fixed voice never moved between prep and resolution); replaced with a
+satisfiable one. Tests: ex-xfail asserts a true consonant-resolving
+suspension (a chain of two); a tie/R015 test asserts the re-articulated
+surface faults and the tied surface does not. Full suite 482 passed, 3
+skipped (fugue CS2 best-effort), 0 failed. Determinism holds.
+
+### Bob (perceptual)
+
+The countersubject can finally lean. Where before every strong beat had
+to land clean -- the lower voice forbidden from holding a note into a
+clash -- it now prepares a note on a weak beat, holds it as the upper
+voice moves to bite against it, and eases down a step to resolve. That
+suspended ache, held and released, is the single most baroque thing the
+two-voice writing has been missing; it was specified, weighted, and
+silent. In the invention it sings cleanly and resolves where it should.
+The fugue's denser bar shows a few more passing stings at the entries --
+but those are at the seams, not where the lower voice suspends; the
+suspensions themselves are clean.
+
+### Chaz (architectural)
+
+The reward keyed on `pl[k]==pl[k-1]`, unreachable under three hard
+constraints, so the bonus priced an empty set -- dead, not merely self-
+vetoing. The reification opens the adjacent-repeat ban, the span table,
+and Step 2 at exactly the sanctioned suspension index and gates the whole
+block on a single fixed voice, so the subject path and every multi-fixed-
+voice solve stay byte-identical. The realisation half was an A007 break:
+`_tie_suspensions` lived only in `episode_renderer`, so `realise_statement
+_voices` (the gate) and the entry/exordium renderers emitted the held
+note as a re-articulation `check_piece` rightly flagged. Promoting the
+merge to `harmony` and routing all five paths through it makes the gate
+verdict and the rendered surface identical. The +3 fugue warnings are at
+entry/seam onsets, never at a held-note onset -- a CS1-changed entry-clang
+shift (#0036), not an untied suspension.
+
 ## 2026-06-17 19:10 #0038 -- final-cadence soprano/bass span breaches spacing ceiling (implemented)
 
 The bar-29 spacing warning (31 semitones, ceiling 30) on the seed-3331

@@ -259,7 +259,7 @@ def _cs_realised_clean(
         list(cs_degrees), list(cs_durations), list(cs_pitch_levels), 5 - n_fixed,
     ))
     for key in _pair_gate_keys(brief=brief):
-        notes = realise_statement_voices(voices=voices, key=key)
+        notes = realise_statement_voices(voices=voices, key=key, metre=brief.metre)
         faults = check_piece(notes=notes, metre=brief.metre)
         if any(
             f.kind in ("parallel_perfect", "unprepared_dissonance") for f in faults

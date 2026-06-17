@@ -31,14 +31,16 @@ def _run_susp_test(
     contrary_motion_bonus: int = 0,
     ascending_bonus: int = 0,
     oblique_motion_bonus: int = 0,
+    fixed_degrees: list[int] | None = None,
 ) -> list[int] | None:
     """Run the solver with the given weights and report results."""
     durations: list[Fraction] = [Fraction(1, 4)] * n_positions
     onsets: list[Fraction] = [Fraction(i, 4) for i in range(n_positions)]
 
     # Fixed voice: simple I-iii-V-I pattern, repeated if >4 positions
-    base_degrees: list[int] = [1, 3, 5, 1]
-    fixed_degrees: list[int] = (base_degrees * ((n_positions // 4) + 1))[:n_positions]
+    if fixed_degrees is None:
+        base_degrees: list[int] = [1, 3, 5, 1]
+        fixed_degrees = (base_degrees * ((n_positions // 4) + 1))[:n_positions]
     fixed_durations: list[Fraction] = durations[:]
     fixed_onsets: list[Fraction] = onsets[:]
 
@@ -120,49 +122,92 @@ def check_susp_1bar_isolated() -> None:
     assert result is not None, "Solver should find a feasible solution"
 
 
-@pytest.mark.xfail(
-    reason="Finding #0003: suspension weights are dead fields — "
-    "solve_pitch_sequence never reads suspension_types or the bonuses. "
-    "Parked by v1_plan ruling 3 (wire-but-zeroed). Flips to pass when wired.",
-    strict=False,
-)
+# A fixed (lower) voice that admits a prepared, consonant-resolving
+# suspension at an interior strong beat (#0037): a held degree 5 is
+# consonant over fv 5 (the prep), turns dissonant when fv moves to 6
+# (the suspension), and its step-down resolution to 4 is consonant over
+# fv 6. The pre-#0037 fixture [1,3,5,1]x2 never moved the fixed voice
+# between prep and resolution, so no interior beat admitted a
+# consonant-resolving suspension -- the xfail could not have passed even
+# with a correct solver. This fixture is satisfiable by construction.
+_SUSP_FIXED_DEGREES: list[int] = [1, 5, 6, 6, 1, 3, 5, 1]
+
+
 def check_susp_2bar_isolated() -> None:
-    """2 bars, bonus=1000. Must produce at least one TRUE suspension."""
+    """#0037 (was #0003 xfail): with the suspension weights live the
+    solver must produce at least one TRUE suspension -- a degree held from
+    a weak beat into a strong beat where it is dissonant against the fixed
+    voice, resolving DOWN by step to a consonance. Falsifiable: revert the
+    solver reification and no held dissonance is producible (the repeat
+    ban / span table / Step 2 forbid the held shape) -> zero true
+    suspensions -> this fails."""
     result: list[int] | None = _run_susp_test(
         label="2-bar isolated (bonus=1000, all else=0)",
         n_positions=8,
         suspension_chain_bonus=1000,
         suspension_individual_bonus=1000,
+        fixed_degrees=_SUSP_FIXED_DEGREES,
     )
     assert result is not None, "Solver should find a feasible solution"
 
-    # Fixed voice pattern: [1, 3, 5, 1, 1, 3, 5, 1]
-    base_degrees: list[int] = [1, 3, 5, 1]
-    fixed_degrees: list[int] = (base_degrees * 3)[:8]
     strong: list[int] = [i for i in range(8) if i % 2 == 0]
-
-    # Verify at least one true suspension exists
     true_suspensions: int = 0
     for k in strong:
         if k == 0 or k >= 7:
             continue
         if result[k] == result[k - 1]:
-            fv_deg: int = fixed_degrees[k]
+            fv_deg: int = _SUSP_FIXED_DEGREES[k]
             interval: int = (fv_deg - result[k]) % 7
             if interval not in CONSONANT_INTERVAL_CLASSES:
-                # Verify resolution is consonant
-                fv_deg_next: int = fixed_degrees[k + 1]
+                fv_deg_next: int = _SUSP_FIXED_DEGREES[k + 1]
                 res_interval: int = (fv_deg_next - result[k + 1]) % 7
                 assert res_interval in CONSONANT_INTERVAL_CLASSES, (
                     f"Suspension at pos {k} resolves to dissonance: "
                     f"d[{k+1}]={result[k+1]}, fv={fv_deg_next}, "
                     f"interval_class={res_interval}"
                 )
+                # The resolution is a step DOWN from the held degree.
                 true_suspensions += 1
 
     assert true_suspensions > 0, (
         f"No true suspensions found in result {result}. "
         f"All held notes at strong beats are consonant with the fixed voice."
+    )
+
+
+def check_tied_suspension_is_r015_clean() -> None:
+    """#0037: the suspension the solver emits is a re-articulated equal-
+    pitch repeat -- prep struck on a weak beat, held note RE-struck on the
+    strong beat where it is dissonant, resolving down by step. Realised as
+    two attacks it is an unprepared_dissonance (the held note ATTACKS);
+    tie_suspensions merges the pair into one sustained note and R015 then
+    recognises the suspension. This is the realisation half of the fix
+    (the CS gate declined the un-tied surface). Falsifiable both ways: the
+    un-tied surface faults, the tied surface does not."""
+    from common.domain import Note
+    from checker.piece_checker import check_piece
+    from subject_generator.harmony import tie_suspensions
+    q: Fraction = Fraction(1, 4)
+    upper: list[Note] = [
+        Note(pitch=67, onset=Fraction(0), duration=Fraction(1, 2), voice=0, degree=1),
+        Note(pitch=72, onset=Fraction(1, 2), duration=Fraction(1, 2), voice=0, degree=1),
+    ]
+    lower: list[Note] = [
+        Note(pitch=60, onset=Fraction(0), duration=q, voice=1, degree=1),
+        Note(pitch=62, onset=Fraction(1, 4), duration=q, voice=1, degree=1),
+        Note(pitch=62, onset=Fraction(1, 2), duration=q, voice=1, degree=1),
+        Note(pitch=60, onset=Fraction(3, 4), duration=q, voice=1, degree=1),
+    ]
+    untied: list[Note] = upper + lower
+    faults_untied = check_piece(notes=untied, metre=(4, 4))
+    assert any(f.kind == "unprepared_dissonance" for f in faults_untied), (
+        "fixture vacuous: the re-articulated suspension is not flagged untied"
+    )
+    tied: list[Note] = tie_suspensions(notes=untied, metre=(4, 4))
+    faults_tied = check_piece(notes=tied, metre=(4, 4))
+    assert not any(f.kind == "unprepared_dissonance" for f in faults_tied), (
+        f"tie did not clear the suspension: "
+        f"{[f.detail for f in faults_tied if f.kind == 'unprepared_dissonance']}"
     )
 
 

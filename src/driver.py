@@ -265,7 +265,14 @@ def render_exordium(
                 voice=voice, degree=degree,
             ))
 
-    notes.sort(key=lambda n: (n.onset, n.voice))
+    # Tie suspensions (#0037, A007): the exposition's counter-subject may
+    # carry a re-articulated suspension repeat; merge it through the same
+    # shared tie the statement realiser (the CS gate) and the entry/
+    # episode renderers use, so the exposition shows the suspension the
+    # gate approved rather than an R015 re-articulation. Byte-identical
+    # off the suspension path (no equal-pitch strong-beat repeat to merge).
+    from subject_generator.harmony import tie_suspensions
+    notes = tie_suspensions(notes=notes, metre=brief.metre)
     return notes
 
 

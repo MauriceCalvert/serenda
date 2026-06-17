@@ -516,6 +516,7 @@ def _pair_statement_faults(
              list(pair.cs1_pitch_levels), 4),
         ],
         key=key,
+        metre=pair.metre,
     )
     faults = check_piece(notes=notes, metre=pair.metre)
     return [

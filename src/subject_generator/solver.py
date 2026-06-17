@@ -185,6 +185,80 @@ def solve_pitch_sequence(
             [d[0]], [(a,) for a in allowed_junction],
         )
 
+    # #0037: suspension reification (CS only, gated on the suspension
+    # weights). A real suspension is a note HELD into a strong beat where
+    # it turns dissonant, then resolving DOWN by step; the realiser ties
+    # the held equal-pitch pair (_tie_suspensions) into one sustained note
+    # the R015 checker accepts. The held shape d[k]==d[k-1] is otherwise
+    # forbidden three ways -- the adjacent-repeat ban, the a==b-free span
+    # table, and Step 2's consonance gate -- so the pre-#0037 suspension
+    # reward (pl[k]==pl[k-1]) could never reify and was dead. This block
+    # opens each of those EXACTLY at a sanctioned suspension index and
+    # nowhere else: a held repeat is admitted only as a prepared
+    # (consonant at the prep onset) dissonance (the fixed voice has moved
+    # underneath the held degree) that resolves down by step. When the
+    # suspension weights are 0 (the subject path) susp_indices is empty
+    # and every downstream guard is unchanged -- byte-identical to v8.
+    # A suspension is a relationship between the solved voice and ONE
+    # other voice: the held note is consonant against that voice at the
+    # prep, dissonant when it moves, and resolves down. Reifying it
+    # against a single fixed voice cannot keep it prepared/resolving
+    # against a SECOND fixed voice, so a multi-fixed-voice solve (the
+    # fugue's CS2, against subject + CS1) would emit a dissonance that is
+    # a valid suspension against one voice and an unprepared clash against
+    # the other. Restrict the feature to the single-fixed-voice case (the
+    # 2-voice CS-vs-subject solve this finding targets, v1 scope); the
+    # multi-voice suspension is deferred. len != 1 -> byte-identical.
+    susp_active: bool = len(ctx.fixed_voices) == 1 and (
+        ctx.objective_weights.suspension_individual_bonus > 0
+        or ctx.objective_weights.suspension_chain_bonus > 0
+    )
+    prefix_n0: int = (
+        len(ctx.prefix_degrees) if ctx.prefix_degrees is not None else 0
+    )
+    susp_indices: list[int] = [
+        k for k in ctx.strong_indices
+        if susp_active and 1 <= k <= n - 2 and (k - 1) >= prefix_n0
+    ]
+    rep_bool: dict[int, cp_model.IntVar] = {}
+    if susp_indices:
+        fv_s: FixedVoice = ctx.fixed_voices[0]
+        for k in susp_indices:
+            r: cp_model.IntVar = model.new_bool_var(name=f"susp_rep_{k}")
+            model.add(d[k] == d[k - 1]).only_enforce_if(r)
+            model.add(d[k] != d[k - 1]).only_enforce_if(r.negated())
+            rep_bool[k] = r
+            fv_deg_prep: int = degree_sounding_at(
+                position=onsets[k - 1], onsets=fv_s.onsets, degrees=fv_s.degrees,
+            )
+            fv_deg_susp: int = degree_sounding_at(
+                position=onsets[k], onsets=fv_s.onsets, degrees=fv_s.degrees,
+            )
+            prep_consonant: list[tuple[int]] = [
+                (a,) for a in range(1, 8)
+                if (fv_deg_prep - a) % 7 in CONSONANT_INTERVAL_CLASSES
+            ]
+            susp_dissonant: list[tuple[int]] = [
+                (a,) for a in range(1, 8)
+                if (fv_deg_susp - a) % 7 not in CONSONANT_INTERVAL_CLASSES
+            ]
+            fv_deg_res: int = degree_sounding_at(
+                position=onsets[k + 1], onsets=fv_s.onsets, degrees=fv_s.degrees,
+            )
+            resolve_consonant: list[tuple[int]] = [
+                (a,) for a in range(1, 8)
+                if (fv_deg_res - a) % 7 in CONSONANT_INTERVAL_CLASSES
+            ]
+            # The held degree (d[k]==d[k-1]) must be consonant where it is
+            # struck and dissonant where it is held; its step-down
+            # resolution d[k+1] must land on a consonance. All three fire
+            # only when the repeat actually fires.
+            model.add_allowed_assignments([d[k]], prep_consonant).only_enforce_if(r)
+            model.add_allowed_assignments([d[k]], susp_dissonant).only_enforce_if(r)
+            model.add_allowed_assignments(
+                [d[k + 1]], resolve_consonant,
+            ).only_enforce_if(r)
+
     # Step 2: Strong-beat consonance (C03)
     # The solver freely picks any degree that is consonant with all fixed
     # voices under the inversion distance and forms no tritone. Chord
@@ -243,6 +317,21 @@ def solve_pitch_sequence(
             ]
             if non_variable:
                 allowed = non_variable
+        if k in rep_bool:
+            # #0037: a sanctioned suspension may hold a dissonance here.
+            # Require d[k] consonant OR the held-repeat bool -- the repeat
+            # carries its own prepared/dissonant/resolving validity. An
+            # empty consonant set does not abort: the suspension is the
+            # remaining feasible option.
+            cons_k: cp_model.IntVar = model.new_bool_var(name=f"susp_cons_{k}")
+            allowed_set: set[int] = set(allowed)
+            model.add_allowed_assignments(
+                [d[k], cons_k],
+                [(a, 1) for a in allowed]
+                + [(a, 0) for a in range(1, 8) if a not in allowed_set],
+            )
+            model.add_bool_or([cons_k, rep_bool[k]])
+            continue
         if not allowed:
             return None
         model.add_allowed_assignments(
@@ -366,8 +455,19 @@ def solve_pitch_sequence(
                 [pl[k], pl[k + 1]], prefix_tuples,
             )
             continue
+        # #0037: the transition INTO a sanctioned suspension index may be
+        # a held repeat (same degree, same pitch level) -- the only way
+        # d[k+1]==d[k] is allowed, and only with pl[k+1]==pl[k], so the
+        # held note keeps its pitch. Every other transition is unchanged.
+        tuples_here: list[tuple[int, int, int, int]] = span_tuples
+        if (k + 1) in rep_bool:
+            tuples_here = span_tuples + [
+                (a, a, lv, lv)
+                for a in range(1, 8)
+                for lv in range(pl_lb, pl_ub + 1)
+            ]
         model.add_allowed_assignments(
-            [d[k], d[k + 1], pl[k], pl[k + 1]], span_tuples,
+            [d[k], d[k + 1], pl[k], pl[k + 1]], tuples_here,
         )
 
     # Contour via pitch levels (replaces degree-pair classification).
@@ -547,6 +647,12 @@ def solve_pitch_sequence(
     for k in range(n - 1):
         if (k + 1 < prefix_len
                 and ctx.prefix_degrees[k] == ctx.prefix_degrees[k + 1]):
+            continue
+        # #0037: the held suspension transition (k -> k+1 into a sanctioned
+        # suspension index) is the one place an adjacent repeat is allowed.
+        # rep_bool[k+1] carries the prepared/dissonant/resolving validity,
+        # so the repeat is a real suspension, never a free re-articulation.
+        if (k + 1) in rep_bool:
             continue
         model.add(d[k] != d[k + 1])
 
@@ -769,48 +875,24 @@ def solve_pitch_sequence(
                         -priced * (penalty * class_weight)
                     )
 
-    # Suspension terms (CS only) — wire-but-zeroed (#0003, ruling 3):
-    # the model is only extended when a weight is nonzero, so the
-    # default-zero weights leave the solve byte-identical to v8.
-    if ctx.fixed_voices and (
-        ctx.objective_weights.suspension_individual_bonus > 0
-        or ctx.objective_weights.suspension_chain_bonus > 0
-    ):
-        fv_susp: FixedVoice = ctx.fixed_voices[0]
-        dissonant_classes: tuple[int, ...] = tuple(
-            c for c in range(7) if c not in CONSONANT_INTERVAL_CLASSES
-        )
+    # Suspension reward + resolution (CS only, #0037). rep_bool[k] is the
+    # held repeat reified above: a degree struck consonant at k-1 and held
+    # into the strong beat k where the fixed voice has moved it into a
+    # dissonance (Step 2 + the setup block). Require it to resolve DOWN by
+    # step (pl, unambiguous direction) -- that completes the suspension --
+    # then reward it. The realiser's _tie_suspensions merges the equal-
+    # pitch (k-1, k) pair into the sustained note the R015 checker accepts,
+    # so a rewarded suspension survives the CS realised-clean gate instead
+    # of being declined as an unprepared re-articulation (the #0037 defect).
+    # susp_indices is empty unless the suspension weights are nonzero, so
+    # the subject path is byte-identical to v8.
+    if rep_bool:
         susp_vars: list[tuple[int, cp_model.IntVar]] = []
-        for k in ctx.strong_indices:
-            if k == 0 or k >= n - 1:
-                continue
-            fv_deg_k: int = degree_sounding_at(
-                position=onsets[k],
-                onsets=fv_susp.onsets,
-                degrees=fv_susp.degrees,
-            )
-            b_eq: cp_model.IntVar = model.new_bool_var(name=f"susp_eq_{k}")
-            model.add(pl[k] == pl[k - 1]).only_enforce_if(b_eq)
-            model.add(pl[k] != pl[k - 1]).only_enforce_if(b_eq.negated())
-            iv_k: cp_model.IntVar = model.new_int_var(lb=0, ub=6, name=f"susp_iv_{k}")
-            model.add_modulo_equality(iv_k, fv_deg_k - d[k] + 14, 7)
-            b_dis: cp_model.IntVar = model.new_bool_var(name=f"susp_dis_{k}")
-            model.add_allowed_assignments(
-                [iv_k, b_dis],
-                [(c, 1) for c in dissonant_classes]
-                + [(c, 0) for c in sorted(CONSONANT_INTERVAL_CLASSES)],
-            )
-            b_res: cp_model.IntVar = model.new_bool_var(name=f"susp_res_{k}")
-            model.add(pl[k + 1] == pl[k] - 1).only_enforce_if(b_res)
-            model.add(pl[k + 1] != pl[k] - 1).only_enforce_if(b_res.negated())
-            susp_k: cp_model.IntVar = model.new_bool_var(name=f"susp_{k}")
-            model.add_bool_and([b_eq, b_dis, b_res]).only_enforce_if(susp_k)
-            model.add_bool_or(
-                [b_eq.negated(), b_dis.negated(), b_res.negated()]
-            ).only_enforce_if(susp_k.negated())
-            susp_vars.append((k, susp_k))
+        for k in sorted(rep_bool):
+            model.add(pl[k + 1] == pl[k] - 1).only_enforce_if(rep_bool[k])
+            susp_vars.append((k, rep_bool[k]))
             objective_terms.append(
-                susp_k * ctx.objective_weights.suspension_individual_bonus
+                rep_bool[k] * ctx.objective_weights.suspension_individual_bonus
             )
         for (k1, s1), (k2, s2) in zip(susp_vars, susp_vars[1:]):
             chain: cp_model.IntVar = model.new_bool_var(name=f"susp_chain_{k1}_{k2}")
