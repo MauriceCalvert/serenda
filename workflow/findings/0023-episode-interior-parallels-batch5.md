@@ -2,9 +2,9 @@
 id: 23
 slug: episode-interior-parallels-batch5
 severity: high
-disposition: open
-scope: episode
-rules: [D013, D010, R014]
+disposition: implemented
+scope: episode, entry
+rules: [D013, D010, D008, R014]
 blocked_by: []
 ---
 
@@ -107,3 +107,47 @@ realized-pitch parallel check applied at each generation layer
 (figuration, stretto assembly, CS solve) — a deep, regression-prone
 focused pass. The naive solver-side patch this finding proposed does not
 reach any of these layers (proven above).
+
+## Resolution (2026-06-16)
+
+Fixed at source (D008/D010) by a SHARED realised-pitch detector,
+`checker.piece_checker.find_pair_parallels` -- the single `check_piece`
+authority over a two-voice realised note list -- applied in the two layers
+this finding owns. Stretto folded into scope per operator ruling.
+
+**Episode figuration (the original #0023 class).** `episode_renderer`
+re-checks the realised two-voice surface of each repetition after it
+solves and falls back to the plain skeleton (original transform,
+diminution suppressed) ONLY where that strictly reduces the realised
+parallels -- a clean repetition is byte-identical (no `fix_*`, no RNG,
+A005). A depth-1 cross-repetition look-back re-solves the EARLIER rep (its
+trailing figure is the movable side; the next rep's opening is a pinned
+knot) when the boundary -- pedal reps included -- realises a parallel.
+Per-rep solve inputs are bundled into frozen `_RepCtx`/`_VoicePlan`/
+`_EpisodeCtx` so an earlier rep can be replayed. The episode solver's HC3
+cannot see these: it samples attack-by-attack, `%7`, against a RESAMPLED
+partner, so a partner attack during a sustain (interior) or a trailing
+figure into the next opening (boundary) is structurally invisible.
+
+**Stretto entry (folded class, the bias-0 C_42 `29.2`).** The stretto's
+overlap is the subject imitating itself; the parallel is octave-invariant,
+so the entry planner's octave-anchor grid can never escape it. The
+realisation-gate fallback chain in `entry_planner._build_entry` was
+incomplete (stretto -> statement only) and at C_42 bar 27 BOTH parallel in
+that voice arrangement. Extended the chain to fall through the other
+single-line treatments -- statement, then inversion -- so the parallel
+stretto is REJECTED at source for a clean inversion. The chain only
+rescues an entry whose primary + earlier fallbacks all fault, so no
+currently-clean entry changes.
+
+**Verification.** The five-seed batch (C 42/7/13, Am 99/2026) composes with
+ZERO criterion-2 errors at BOTH gesture_pool_bias 0 and 0.5 (was: bias 0.5
+Am_99 8.4/10.1, Am_2026 19.1, C_42 bar 9; bias 0 C_42 29.2). No new faults;
+C_7/C_13 clean throughout. Falsifiable tests: the sustain-masked D013 case
+and parallel fifths/octaves (piece_checker_test, episode_renderer_test
+`CheckRealisedParallelGate`); an octave-canon stretto that the gate must
+reject for a clean fallback (formal_planner_test
+`check_irreducible_stretto_parallel_is_rejected_at_source`). Full pytest
+474 passed / 1 xfailed; validate.py OK. Doc drift fixed in
+`docs/Tier4_Specs/episode_renderer_v2.md` (HC3 necessary but not
+sufficient). Commits: episode figuration, then stretto fallback chain.

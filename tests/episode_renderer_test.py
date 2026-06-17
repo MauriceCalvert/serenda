@@ -5,10 +5,12 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, HarmonicSlot
+from checker.piece_checker import find_pair_parallels
 from episode.episode_renderer import (
     _decouple_locked_knots,
     _extend_grid,
     _slot_root_third_degrees,
+    _voice_natural_notes,
 )
 from episode.episode_solver import EpisodeKnot
 from episode.rhythm_transform import (
@@ -16,6 +18,7 @@ from episode.rhythm_transform import (
     TransformedGrid,
     apply_transform,
 )
+from subject_generator.harmony import MAJOR_SCALE_ST
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -147,6 +150,86 @@ class CheckDottedSnapProtection:
         )
         # The plain tail stretches to the beat exactly as before.
         assert out.positions[0] == (Fraction(0), Fraction(1, 4))
+
+
+class CheckRealisedParallelGate:
+    """The #0023 figuration repair reads the realised two-voice surface
+    via _voice_natural_notes + find_pair_parallels (the shared checker
+    authority) and falls back to the plain skeleton when a figure pairing
+    parallels at a common offset the attack-sampled, %7 per-voice solve
+    never sampled. These are the fixtures that path must (and must not)
+    reject."""
+
+    def _grid(self, durs: list[Fraction]) -> tuple[tuple[Fraction, Fraction], ...]:
+        positions: list[tuple[Fraction, Fraction]] = []
+        onset: Fraction = Fraction(0)
+        for d in durs:
+            positions.append((onset, d))
+            onset += d
+        return tuple(positions)
+
+    def check_realised_parallel_fifths_are_caught(self) -> None:
+        # v0: C5 D5 (deg1 oct5, pl 0,1); v1: F4 G4 (deg4 oct4, pl 0,1) —
+        # two ascending perfect fifths.
+        q: list[Fraction] = [Fraction(1, 4), Fraction(1, 4)]
+        v0 = _voice_natural_notes(
+            pitch_levels=(0, 1), grid_positions=self._grid(q),
+            open_deg=1, open_oct=5, voice=0,
+            root_pc=0, scale=MAJOR_SCALE_ST, episode_end=Fraction(10),
+        )
+        v1 = _voice_natural_notes(
+            pitch_levels=(0, 1), grid_positions=self._grid(q),
+            open_deg=4, open_oct=4, voice=1,
+            root_pc=0, scale=MAJOR_SCALE_ST, episode_end=Fraction(10),
+        )
+        assert v0[0].pitch - v1[0].pitch == 7 and v0[1].pitch - v1[1].pitch == 7, (
+            f"fixture is not two perfect fifths: {[n.pitch for n in v0]} "
+            f"over {[n.pitch for n in v1]}"
+        )
+        assert find_pair_parallels(a_notes=v0, b_notes=v1), (
+            "realised parallel fifths slipped the figuration gate"
+        )
+
+    def check_contrary_motion_passes(self) -> None:
+        q: list[Fraction] = [Fraction(1, 4), Fraction(1, 4)]
+        v0 = _voice_natural_notes(
+            pitch_levels=(0, 1), grid_positions=self._grid(q),
+            open_deg=1, open_oct=5, voice=0,
+            root_pc=0, scale=MAJOR_SCALE_ST, episode_end=Fraction(10),
+        )
+        v1 = _voice_natural_notes(
+            pitch_levels=(0, -1), grid_positions=self._grid(q),
+            open_deg=4, open_oct=4, voice=1,
+            root_pc=0, scale=MAJOR_SCALE_ST, episode_end=Fraction(10),
+        )
+        assert find_pair_parallels(a_notes=v0, b_notes=v1) == [], (
+            "contrary motion into the fifth wrongly flagged"
+        )
+
+    def check_sustain_masked_parallel_is_caught(self) -> None:
+        # The exact #0023 gap: the sparse voice (v0) sustains while the
+        # figured voice (v1) attacks at a sub-beat offset the resampled
+        # per-voice solve never sees. v0: B4 C5 D5 (quavers, deg7 oct4);
+        # v1: F4 (minim) then G4 — F4 sustains under C5 (a fifth) and
+        # both move into D5/G4 (a fifth): parallel fifths at the sustain.
+        v0 = _voice_natural_notes(
+            pitch_levels=(0, 1, 2),
+            grid_positions=self._grid(
+                [Fraction(1, 4), Fraction(1, 4), Fraction(1, 4)],
+            ),
+            open_deg=7, open_oct=4, voice=0,
+            root_pc=0, scale=MAJOR_SCALE_ST, episode_end=Fraction(10),
+        )
+        v1 = _voice_natural_notes(
+            pitch_levels=(0, 1),
+            grid_positions=self._grid([Fraction(1, 2), Fraction(1, 4)]),
+            open_deg=4, open_oct=4, voice=1,
+            root_pc=0, scale=MAJOR_SCALE_ST, episode_end=Fraction(10),
+        )
+        faults = find_pair_parallels(a_notes=v0, b_notes=v1)
+        assert any(f.onset == Fraction(1, 2) for f in faults), (
+            f"sustain-masked parallel fifth missed (the #0023 case): {faults}"
+        )
 
 
 class CheckSlotRootThird:

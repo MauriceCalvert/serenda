@@ -485,6 +485,21 @@ if INFEASIBLE.
      positions (k, k+1), the pair (interval[k], interval[k+1]) must
      not be (0,0), (4,4), or (7,7) mod 7. Encoded as ForbiddenAssignments
      on (d[k], d[k+1]) given the fixed voice's degrees.
+   - Realised-pitch coupling (#0028 ask 1): the degree-class rule above
+     is attack-sampled (the CS's own strong beats) and degree-collapsed
+     (`%7`), so it misses a CS attack during a SUSTAINED fixed-voice note
+     and the realised octave -- exactly where a bold gesture head's CS
+     parallels the subject and the statement walk then drops the pair.
+     When a FixedVoice carries an explicit `pitch_levels` contour, the
+     solver additionally forbids the CS's pitch-level moves that realise
+     a D013 parallel at ANY common offset (the union of both voices'
+     attacks where both sound), scored EXACTLY by `is_parallel_perfect_pair`
+     -- the same authority `check_piece` uses. Encoded as
+     ForbiddenAssignments on `[d[0], pl[i], pl[j]]` (the opening degree
+     fixes the degree-to-pitch map; `pl[i]->pl[j]` is the CS move at the
+     common offset). `generate()` hands the subject's pitch levels in for
+     GESTURE-born heads only; the plain enumerated heads already solve a
+     clean CS via the degree-class rule, so they stay byte-identical.
 
    **Suspension chain support** (when ctx.allow_suspensions is True):
    For each strong-beat index `k` in the CS:

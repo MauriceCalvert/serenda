@@ -2,9 +2,9 @@
 id: 28
 slug: allowlisted-gestures-hit-d013-in-statement-walk
 severity: medium
-scope: subject_generator/generate, subject_generator/transform, subject_generator/countersubject
+scope: subject_generator/generate, subject_generator/solver
 rules: [D008, D013, D015]
-disposition: open
+disposition: implemented
 blocked_by: []
 ---
 
@@ -177,3 +177,109 @@ heads instead of collapsing to zero candidates. This is a deep,
 regression-prone solver change (cf. #0023, where the analogous naive
 patch regressed other pieces) and is intentionally left for a focused
 pass; the non-silent signal above makes its absence visible meanwhile.
+
+## Focused-pass attempt + verified blocker (2026-06-16, asks 1+3 stay OPEN)
+
+Attempted in the realised-pitch parallel pass (handoff
+`workflow/handoff_realized_pitch_parallels.md`, Layer 3), AFTER #0023
+Layers 1+2 made the five-seed batch criterion-2 CLEAN at both biases. The
+operator ruled "protect the clean baseline": do not ship a Layer-3 change
+that regresses a currently-clean seed. Two contained fixes were built and
+MEASURED; neither cleanly unlocks gestures without changing a clean seed,
+so both were reverted and the deep fix is documented here.
+
+**Verified mechanism sharpening.** `solver.solve_pitch_sequence` models
+DEGREE variables only (`d[i] in 1..7`); pitch levels are derived
+post-solve. So ask 1's "constrain against the realised PITCH-LEVEL
+contour" requires ADDING octave/pitch-level variables to the CP-SAT model
+-- a rearchitecture of the ruling-3-frozen subject solver, not a local
+edit. The existing coupling gates (`solver.py` strong-beat vertical check;
+Step 8 parallel-perfect avoidance over consecutive STRONG indices via
+`_build_parallel_forbidden_pairs`) are attack-sampled and `%7` exactly as
+the finding states.
+
+**Attempt A -- anchored prefix for wide heads (ask 1, second clause).**
+Added a relaxed fallback to `transform._adjust_for_consonance`
+(nearest-consonant snap, contour-free, no budget) so a wide head yields an
+anchored CS prefix instead of collapsing to zero candidates. Result:
+**byte-identical batch output -- a verified no-op.** An anchored prefix
+gives the solver the junction, but its parallel gate is still
+attack-sampled, so the CS body still parallels at the unchecked offsets and
+the statement walk still drops the gesture. Reverted.
+
+**Attempt B -- realised-pitch CS ranking (ask 1, first clause, the
+at-source pattern of #0023).** Ranked CS rhythm candidates in
+`_solve_best_cs_safe` by `find_pair_parallels` against the subject at the
+statement alignment (a dominating penalty), so the CS solve prefers a
+realised-clean line. Result: surgical -- 4 of 5 batch seeds byte-identical
+(a walk-clean pair already scores 0, so its CS is unchanged) -- but the 5th
+(C_42) was PERTURBED to a different clean NON-gesture subject WITHOUT
+unlocking its `dance_bourree_upbeat` gesture (the gesture head has no
+realised-clean CS the solver can reach; the CS change cascaded into the
+candidate-selection gate). Batch gesture-rendering did NOT increase
+(Am_99 `chromatic_neighbour` unchanged; no new gesture). So it changes a
+clean seed without delivering ask 3. Reverted per "protect clean
+baseline".
+
+**Decision.** Asks 1 + 3 stay OPEN. The effective fix is the octave-
+variable CP-SAT rearchitecture (pitch-level coupling over the union of
+common offsets, including a CS attack during a sustained subject note),
+which is genuinely regression-prone against the v8 freeze and the now-clean
+batch -- exactly the deep pass the finding reserved. It should be taken on
+deliberately, gated on the operator accepting batch-wide CS output churn,
+NOT bolted onto the parallel-repair pass. Ask 2 (non-silent fallback
+signal) remains DONE. The headline acceptance ("zero criterion-2 errors
+batch-wide") is independently met by #0023 Layers 1+2; the dropped gestures
+are a calibration/quality gap with a visible signal, not a fault.
+
+## Resolution (2026-06-16) -- asks 1 + 3 implemented (operator chose the deep fix)
+
+The operator elected to take on the deep CP-SAT change (overriding "protect
+clean baseline" for this layer, on condition the whole batch re-verifies
+fault-clean). It landed, and the batch IS clean -- the "verified blocker"
+section above (the contained attempts) is superseded.
+
+**Ask 1 -- realised-pitch CS coupling at source.** The CS solver already
+models pitch-level variables (`solver.py` `pl[k]`), so the fix is exact
+without a rewrite: a new constraint
+(`solver._add_realised_parallel_constraints`, Step 8c) forbids the CS's
+pitch-level moves that realise a D013 parallel with a fixed voice at ANY
+common offset -- the union of both voices' attacks where both sound,
+including a CS attack during a SUSTAINED subject note -- scored EXACTLY by
+`is_parallel_perfect_pair` (the `check_piece` authority). It is over
+`[d[0], pl[i], pl[j]]`: the opening degree fixes the degree-to-pitch map,
+`pl[i]->pl[j]` is the CS move. A `FixedVoice` gained an optional
+`pitch_levels` contour to carry the data.
+
+**Gating (the key to keeping the batch clean).** `generate()` hands the
+realised contour in for GESTURE-born subjects ONLY. The plain enumerated
+heads already solve a clean CS via the legacy degree-class gate, so leaving
+them on it keeps every non-gesture subject byte-identical -- the realised
+constraint only ever rescues a gesture that would otherwise be dropped,
+never churns a clean enumerated line. (The UNGATED variant was measured to
+regress bias 0: the CS churn pushed two seeds into episode-skeleton
+parallels the figuration repair cannot reach. Gating removes that
+cascade.) The prefix-anchoring clause of ask 1 proved unnecessary: with the
+solver constraint the CS body is steered clean directly, prefix or not.
+
+**Renderer follow-on.** Extended #0023's realised-pitch repair to the
+episode FREE TAIL (`episode_renderer.py`): the directed tail figurates like
+a repetition and can realise the same sub-beat parallels, which the per-rep
+repair never reached. Same plain-skeleton fallback, gated on a strict
+reduction.
+
+**Ask 3 -- re-audition.** Batch gesture-rendering rises from 1 to 2: C_42
+now wears `dance_bourree_upbeat` (was dropped to a plain enumerated
+subject), alongside Am_99's `chromatic_neighbour`. No gesture-drop WARN
+fires anywhere in the batch.
+
+**Verification.** Five-seed batch (C 42/7/13, Am 99/2026): ZERO criterion-2
+errors at BOTH gesture_pool_bias 0 and 0.5. bias 0 is byte-identical to the
+pre-#0028 (post-#0023) baseline; at bias 0.5 the three non-gesture seeds
+are byte-identical and only the two gesture seeds change (both clean).
+Falsifiable test: a parallel-fifth pitch-level move is INFEASIBLE while the
+contrary move is FEASIBLE (`sg_solver_test`
+`check_realised_parallel_constraint_forbids_pitch_level_parallel`). Full
+pytest 475 passed / 1 xfailed; validate.py OK. Doc:
+`docs/Tier4_Specs/subject_generator.md` pairwise-constraints section
+updated. Ask 2 (non-silent fallback signal) was already DONE.

@@ -35,6 +35,208 @@ whole strip as one batch is the canonical seam -- one shadow, one lock
 acquisition, N solves across cores -- and it preserves determinism because each
 `_one_seed` generate is independent and seed-pure.
 
+## 2026-06-16 23:37 #0028 Layer 3 -- realised-pitch CS coupling IMPLEMENTED (gestures unlocked, #0028 CLOSED)
+
+Operator chose to take on the deep CP-SAT change (option 2), overriding the
+earlier "protect clean baseline" stop for this layer on condition the batch
+re-verifies fault-clean. It landed and the batch IS clean -- superseding the
+21:53 "attempted/reverted" entry below.
+
+Key enabler: the CS solver already models pitch-level variables (`pl[k]`),
+so the fix is exact, not a rewrite. New `solver` Step 8c
+(`_add_realised_parallel_constraints`) forbids the CS's pitch-level moves
+that realise a D013 parallel with a fixed voice at ANY common offset (the
+union of both voices' attacks, incl. a CS attack during a sustained subject
+note), scored by `is_parallel_perfect_pair` -- the `check_piece` authority.
+`FixedVoice` gained an optional `pitch_levels` contour.
+
+The decisive refinement was GATING: `generate()` hands the realised contour
+in for GESTURE-born subjects only. The ungated variant was measured to
+regress bias 0 (CS churn pushed two seeds into episode-SKELETON parallels
+the figuration repair cannot reach -- a deeper cascade). Gating keeps every
+non-gesture subject byte-identical, so the constraint only ever rescues a
+gesture that would otherwise be dropped. Also extended #0023's realised
+repair to the episode FREE TAIL (it figurates like a rep; the per-rep
+repair never reached it).
+
+Result -- batch criterion-2 CLEAN at BOTH biases: bias 0 byte-identical to
+the post-#0023 baseline; bias 0.5 three non-gesture seeds byte-identical,
+two gesture seeds changed (both clean). Gesture rendering 1 -> 2: C_42 now
+wears `dance_bourree_upbeat` (was dropped to a plain subject), with Am_99's
+`chromatic_neighbour`. No gesture-drop WARN anywhere. Full pytest 475
+passed / 1 xfailed; validate.py OK. #0028 flipped to implemented
+(Resolution appended); ask 2 was already done.
+
+**Bob (perceptual):** the Freude C development now opens its episode on the
+bourree's spring -- the dotted upbeat lift that the plain rising line had
+flattened. It reads as intended character, not decoration: the gesture
+that the affect promised finally reaches the ear, over a counter-line that
+no longer collides with it. Klage Am keeps its sighing neighbour head. The
+other three pieces are note-for-note what they were. Nothing new clashes.
+
+**Chaz (architectural):** the gate's CS coupling was blind in exactly two
+ways the realised surface is not -- it sampled the CS's own attacks (never
+a CS attack under a sustained subject note) and reasoned in %7 (never the
+realised octave). Because the solver already carried pitch-level variables,
+the cure is to forbid, over those variables, precisely the moves
+`is_parallel_perfect_pair` would later condemn -- detection and prevention
+now share one authority across figuration, stretto, and the CS solve.
+Gating to gesture heads is the load-bearing decision: it confines an
+output-changing constraint to the subjects that need rescuing, so a frozen
+generator stays byte-identical everywhere the gesture path is inert.
+
+## 2026-06-16 21:53 #0028 Layer 3 -- CS coupling: attempted, reverted, documented (protect clean baseline)
+
+Third realised-pitch layer (handoff Layer 3 = #0028 asks 1+3, the CS-vs-
+gesture coupling). After #0023 Layers 1+2 made the batch criterion-2 CLEAN
+at both biases, the operator's standing ruling was "protect the clean
+baseline." Verified that the proper fix needs a deep CP-SAT rearchitecture
+and that two contained attempts do not clear the gesture-drop without
+changing a clean seed, so both were REVERTED and the deep path documented
+in #0028. Asks 1+3 stay OPEN; ask 2 was already DONE.
+
+- `solver.solve_pitch_sequence` models DEGREE variables only; pitch levels
+  are derived post-solve. Ask 1's pitch-level coupling thus needs octave
+  variables ADDED to the model -- a rearchitecture of the ruling-3-frozen
+  solver, regression-prone against the now-clean batch.
+- Attempt A (anchored prefix for wide heads): byte-identical no-op -- the
+  solver's parallel gate stays attack-sampled, so the anchored CS body
+  still parallels and the walk still drops the gesture.
+- Attempt B (rank CS candidates by realised find_pair_parallels vs the
+  subject -- the #0023 at-source pattern): surgical (4/5 batch seeds
+  byte-identical) but perturbs C_42 to a different clean NON-gesture
+  subject without unlocking its gesture; batch gesture-rendering did not
+  increase. Changing a clean seed without delivering ask 3 -> reverted.
+
+Net: NO code change shipped for Layer 3. The repo is at #0023 Layers 1+2
+(batch criterion-2 clean both biases). Full pytest 474 passed / 1 xfailed;
+validate.py OK.
+
+**Bob (perceptual):** the batch sounds as it did after Layer 2 -- the
+parallels are gone from every development episode and from the stretto,
+nothing new jars. What is STILL true, unchanged from before, is that the
+curated gestures mostly do not reach the ear: only Klage Am 99 wears its
+`chromatic_neighbour` head; the Freude developments open on plain
+enumerated subjects where a `dance_bourree_upbeat` was meant to dance.
+That is a missing flavour, not a wrong note -- the pieces are clean, just
+less characterful than the gesture vocabulary promises.
+
+**Chaz (architectural):** the gesture drop is not a fault -- generate()'s
+statement walk correctly rejects a gesture pair whose CS parallels the
+subject, and ships a clean plain subject instead (the loss is now SIGNALLED,
+ask 2). Making the gesture survive means solving its CS to dodge a parallel
+the solver cannot currently see: its coupling is attack-sampled and reasons
+in `%7` degree class, while the parallel lives at a CS attack during a
+sustained subject note, at the realised octave. Closing that needs
+pitch-level (octave) variables in the CP-SAT model -- a deliberate
+rearchitecture of a frozen component, gated on the operator accepting
+batch-wide CS churn. Bolting it onto the parallel-repair pass would have
+traded a clean baseline for an unproven flavour gain; correctly declined.
+
+## 2026-06-16 21:40 #0023 Layer 2 -- stretto-entry realised parallel rejected at source (#0023 CLOSED)
+
+Second of the two #0023 classes (stretto folded into scope per operator
+ruling). The bias-0 C_42 `29.2` parallel octave/unison (Entry bar 27 C
+stretto): the stretto overlap is the subject imitating itself, so the
+parallel is octave-invariant and the entry planner's octave-anchor grid
+can never escape it (a fifth it could invert to a fourth by crossing, but a
+unison/octave stays perfect). Root cause: `entry_planner._build_entry`'s
+realisation-gate fallback chain was incomplete -- stretto fell back only to
+statement, and at bar 27 (an inverted, lead_voice=1 placement) BOTH
+parallel. Diagnostic: stretto 1 fault (unison @bar29), statement 1 fault
+(CS-over-subject fifth @bar27), inversion 0 faults.
+
+Fix (D008/D010, minimal): extend the fallback chain to fall through the
+other single-line treatments -- statement, then inversion -- so a stretto
+whose realised overlap parallels irreducibly is REJECTED at source for the
+clean inversion. The chain only fires when the primary plus earlier
+fallbacks all fault, so no currently-clean entry changes (verified).
+
+**With Layer 1 + Layer 2 the whole batch is criterion-2 CLEAN at BOTH
+biases** (C 42/7/13, Am 99/2026 = 0 errors each at bias 0 and 0.5). The
+v1.5 "zero criterion-2 errors batch-wide" acceptance is met for the
+figuration + stretto classes. Full pytest 474 passed / 1 xfailed;
+validate.py OK. #0023 flipped to `implemented` with Resolution.
+
+**Bob (perceptual):** bar 27 of Freude C (bias 0) no longer slams the two
+hands onto the same A-then-C octave -- the hollow doubling that snapped the
+development shut is gone. In its place the subject enters inverted over the
+counter-line: the upper voice arches A4-C5-E5 while the lower walks its own
+descent, two independent hands again. It reads as a deliberate inversion
+entry, not a patch. (High confidence: the unison is gone from the file.)
+
+**Chaz (architectural):** the realisation gate already rendered each
+candidate and ran check_piece -- the bug was the disposal set, not the
+detection. Octave anchoring is the wrong lever for a parallel (interval
+class is octave-invariant), so the gate could only ESCAPE a stretto
+parallel by changing the treatment. The chain stopped at statement, which
+also parallels under this voice inversion; adding inversion completes the
+single-line fallback set. Strictly a wider net over the SAME gate, gated on
+"all earlier proposals faulted", so it is incapable of regressing a clean
+entry -- it only rescues one that currently ships a fault.
+
+## 2026-06-16 21:08 #0023 Layer 1 -- episode-figuration realised-pitch D013 repair (at source)
+
+First of the three realised-pitch parallel layers (handoff
+`workflow/handoff_realized_pitch_parallels.md`). Root cause confirmed by
+trace: D013 is enforced inside the episode solver attack-sampled and
+degree-collapsed (`%7`) against a RESAMPLED partner (episode_solver HC3),
+while `check_piece` reads the realised MIDI surface. The Phase-F
+diminution decorates both voices with sub-beat motion, so the UNION of the
+two voices' attacks creates common offsets neither per-voice solve sampled
+-- a partner attack during a sustained note (interior), or a rep's trailing
+figure into the next rep's pinned opening / a fixed dominant pedal
+(boundary).
+
+**Corrected census (the handoff prose was partly stale, see
+`workflow/census_prefix.md`).** Ground truth at HEAD: bias 0.5 figuration
+faults were Am_99 `8.4`+`10.1`, Am_2026 `19.1`, AND C_42 bar 9
+(`72/72->59/71`) -- NOT the stretto `29.2` the handoff listed for 0.5
+(that is a BIAS-0 phenomenon, the Layer-2 stretto class). All four
+figuration faults now CLEAR; C_7/C_13 stay 0 at both biases; bias-0 Klage
+stays 0; bias-0 C_42 `29.2` is untouched (Layer 2's target). Zero new
+faults anywhere. Full pytest 473 passed / 1 xfailed; validate.py OK.
+
+**Fix (D008/D010, no `fix_*`, no RNG -- A005).** A shared realised-pitch
+detector `find_pair_parallels` (checker/piece_checker, the single
+check_piece authority) is applied AT SOURCE in the renderer: after each
+repetition solves, the realised two-voice surface is tested; on a parallel
+the repetition falls back to the plain skeleton (original transform,
+diminution suppressed) only where that strictly reduces the realised
+parallels (a clean repetition is byte-identical). A depth-1 cross-rep
+look-back re-solves the EARLIER rep (its trailing figure is the movable
+side) when the boundary into the next rep -- pedal reps included -- realises
+a parallel. Per-rep solve inputs are bundled into frozen `_RepCtx`/
+`_VoicePlan`/`_EpisodeCtx` (M001/M004) so an earlier rep can be replayed.
+Falsifiable tests: `find_pair_parallels` rejects fifths/octaves and the
+sustain-masked D013 case (piece_checker_test); the renderer realisation +
+gate reject parallel fifths and the sustain-masked union-offset case and
+pass contrary motion (episode_renderer_test `CheckRealisedParallelGate`).
+
+**Bob (perceptual):** the development episodes of Klage Am (bars 7-10,
+12-15, 16-22) and Freude C (bars 7-9) no longer sound the bare parallel
+octaves and fifths -- the little hollow "the two hands lock together"
+glitches that punctured the sequences. The figuration survives: the lines
+still run their sixteenth passing-motion in thirds and sixths through the
+sequence; only the handful of bars where two figures collided are plainer,
+and that reads as a momentary breath, not a hole. Nothing new jars. (Low
+confidence on the held E3 dominant-pedal bar in Am_99 -- it sits under a
+cleaner upper line now and no longer doubles it.)
+
+**Chaz (architectural):** the parallels were never in the solver's view to
+prevent -- HC3 sees a step-function resampled partner, so a partner attack
+during a sustain (or a trailing figure into the next pinned knot) is
+structurally invisible. No solver-cost change could reach them (the prior
+falsified soft-fallback attempt confirmed this). The correct seam is the
+realised surface: detect with the SAME authority the checker uses
+(`find_pair_parallels`), prevent at source by suppressing the diminution
+for the colliding repetition (the skeleton is knot-level clean, so the
+plain skeleton is the safe floor). The repair is gated on a strict
+reduction in realised parallels, so currently-clean output is byte-
+identical -- the change is surgical, not a global re-solve. Residual: a
+plain-skeleton boundary that still parallels is logged and left to the
+checker (D015); none remain in the batch.
+
 ## 2026-06-16 19:20 #0026 -- bias-0 determinism disentangled (implemented)
 
 Composed the five-seed batch (C 42/7/13, Am 99/2026) at bias 0 (override,

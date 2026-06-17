@@ -693,13 +693,26 @@ The following functions from the old episode_renderer are deleted:
 | Function | Reason |
 |---|---|
 | `fill_weak_beats` | Replaced by episode_solver free positions |
-| `find_parallels` | Solver's HC3 prevents parallel fifths during generation |
+| `find_parallels` | Solver HC3 prevents parallels among the positions ONE voice solves; the realised-pitch repair (below) covers the rest |
 | `find_hidden_fifths` | Solver's direct_perfect_cost handles this |
 | `substitute_passing_tone` | No post-hoc substitution needed |
 | `transpose_fragment` (old) | Replaced by `_transpose_voice` |
 
-The entire parallel-detection-and-substitution machinery is gone. The
-solver prevents faults during generation rather than fixing them after.
+The solver prevents faults during generation rather than fixing them
+after. HC3 is necessary but not sufficient: it samples parallels
+attack-by-attack, in the `%7` degree domain, against a RESAMPLED partner,
+so it cannot see a common offset where one voice attacks while the other
+sustains, nor a rep's trailing diminution figure into the next rep's
+pinned opening. Phase-F diminution decorates BOTH voices, and the union of
+their sub-beat attacks creates exactly those offsets (#0023). The renderer
+therefore re-checks the realised two-voice surface AT SOURCE with the
+shared `find_pair_parallels` (checker/piece_checker, the same authority
+`check_piece` uses) and, where a repetition, a rep boundary, or the
+directed FREE TAIL realises a D013 parallel, falls that span back to the
+plain skeleton (diminution suppressed) only when that strictly reduces the
+realised parallels -- a clean repetition is byte-identical, no post-hoc
+pitch substitution, no RNG (A005). This is prevention at source
+(D008/D010), not a `fix_*` pass over a finished surface.
 
 ---
 

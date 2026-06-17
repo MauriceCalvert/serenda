@@ -188,6 +188,53 @@ def check_solver_cs_pairwise_consonance() -> None:
         )
 
 
+def check_realised_parallel_constraint_forbids_pitch_level_parallel() -> None:
+    """#0028 ask 1: the realised-pitch coupling forbids the solved voice's
+    pitch-level moves that parallel a fixed voice carrying an explicit
+    contour. Falsifiable: the parallel-fifth move is INFEASIBLE, the
+    contrary move into a sixth is FEASIBLE. Without the constraint both
+    would solve.
+
+    Subject (anchor oct 5): degree 1 -> 2 (pl 0 -> 1), an ascending step.
+    CS (anchor oct 4, opening degree 4): F3 -> G3 (pl 0 -> 1) sounds two
+    perfect fifths in similar motion -> parallel fifths -> forbidden."""
+    from ortools.sat.python import cp_model
+
+    from subject_generator.solver import _add_realised_parallel_constraints
+
+    fv: FixedVoice = FixedVoice(
+        degrees=[1, 2],
+        durations=[Fraction(1, 4), Fraction(1, 4)],
+        onsets=[Fraction(0), Fraction(1, 4)],
+        distance=7,
+        pitch_levels=[0, 1],
+    )
+
+    def _feasible(cs_pl1: int) -> bool:
+        model: cp_model.CpModel = cp_model.CpModel()
+        d: list = [model.new_int_var(1, 7, f"d{i}") for i in range(2)]
+        pl: list = [model.new_int_var(-7, 7, f"pl{i}") for i in range(2)]
+        _add_realised_parallel_constraints(
+            model=model, d=d, pl=pl,
+            cs_onsets=[Fraction(0), Fraction(1, 4)],
+            cs_durations=[Fraction(1, 4), Fraction(1, 4)],
+            fv=fv, fv_anchor_oct=5, cs_anchor_oct=4,
+            pl_lb=-7, pl_ub=7, pl0=0, mode="major", cs_deg0_options=[4],
+        )
+        model.add(d[0] == 4)
+        model.add(pl[0] == 0)
+        model.add(pl[1] == cs_pl1)
+        solver: cp_model.CpSolver = cp_model.CpSolver()
+        return solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+
+    assert not _feasible(cs_pl1=1), (
+        "parallel-fifth pitch-level move was not forbidden (#0028 ask 1)"
+    )
+    assert _feasible(cs_pl1=-1), (
+        "contrary move into a sixth was wrongly forbidden"
+    )
+
+
 def check_solver_deterministic() -> None:
     """Two identical calls produce the same result."""
     ctx: SolverContext = _make_ctx()
