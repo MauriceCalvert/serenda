@@ -1,5 +1,40 @@
 # Completed
 
+## 2026-06-17 14:12 #0031 -- lab "generate" parallelism restored (implemented)
+
+User report: a 10-subject lab generate was slow with CPU at a few percent;
+parallelism wasn't working. Diagnosis: `subject_runner.py` only takes its
+`ProcessPoolExecutor` branch when a batch has >1 seed, but the UI's
+`generateCandidates()` issued ONE `/api/subjects/audition` request per seed
+(`seeds: [seed]`) in a sequential await loop. Every subprocess saw one task,
+took the sequential fallback, and paid a full `build_shadow`/spawn/`drop_shadow`
+per seed -- 10 CP-SAT solves serialised on one core. The server's
+`_compose_lock` is a second wall (concurrent browser requests would serialise
+anyway), so parallelism can only live inside one multi-seed subprocess.
+
+Fix (operator ruling: single batch): `generateCandidates()` now sends the full
+seed list in one request; `subject_runner` gets `len(tasks) == count`, spreads
+the solves across cores, and builds the shadow once. Tradeoff accepted -- cards
+arrive together at batch end, stop cancels the whole batch.
+
+Verified via `lab_core.audition_batch` (8 seeds, invention/Freude, 48-core box):
+one 8-seed batch 109s vs eight single calls 260s (2.4x); pair hashes
+bit-identical per seed (determinism preserved). Residual gap from 8x is per-seed
+solve-time variance -- the batch finishes with its slowest seed, not a
+serialisation bug. README and finding #0031 updated; full suite green.
+
+**Bob (perceptual):** nothing changed to hear -- the candidates a 10-seed
+generate produces are byte-for-byte the same pairs, just delivered as one strip
+that lands sooner instead of trickling in.
+
+**Chaz (architectural):** the fix moves the fan-out boundary to the only layer
+that can exploit it. Parallelism was implemented one layer too deep
+(`subject_runner` over a batch) while the caller fragmented the batch into
+size-1 requests; the lock made browser-side fan-out a dead end. Sending the
+whole strip as one batch is the canonical seam -- one shadow, one lock
+acquisition, N solves across cores -- and it preserves determinism because each
+`_one_seed` generate is independent and seed-pure.
+
 ## 2026-06-16 19:20 #0026 -- bias-0 determinism disentangled (implemented)
 
 Composed the five-seed batch (C 42/7/13, Am 99/2026) at bias 0 (override,

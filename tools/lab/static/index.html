@@ -857,17 +857,20 @@ async function generateCandidates() {
   $("gencands").textContent = "stop";
   $("candspin").classList.add("on");
   const t0 = Date.now();
-  for (let i = 0; i < count && state.generating; i++) {
-    const seed = start + i;
-    $("candspin").textContent =
-      `seed ${seed} (${i + 1}/${count}) · ${Math.round((Date.now() - t0) / 1000)}s…`;
-    const briefSnap = brief();
-    const ovSnap = JSON.parse(JSON.stringify(state.overrides));
-    const r = await api("/api/subjects/audition",
-      {brief: briefSnap, overrides: ovSnap, seeds: [seed],
-       tempo_bpm: parseInt($("tempo").value || "96")})
-      .catch(e => { err(e.message); return null; });
-    if (!r) break;
+  // The whole strip goes out as ONE request: the server runs the seeds'
+  // CP-SAT solves across cores (ProcessPoolExecutor in subject_runner)
+  // and builds the shadow tree once. One seed per request would force
+  // the sequential fallback and rebuild the shadow per seed — slow, and
+  // pinned to a single core. Stop cancels the whole batch.
+  const seeds = Array.from({length: count}, (_, i) => start + i);
+  $("candspin").textContent = `${count} seeds (${seeds[0]}–${seeds[count - 1]})…`;
+  const briefSnap = brief();
+  const ovSnap = JSON.parse(JSON.stringify(state.overrides));
+  const r = await api("/api/subjects/audition",
+    {brief: briefSnap, overrides: ovSnap, seeds,
+     tempo_bpm: parseInt($("tempo").value || "96")})
+    .catch(e => { err(e.message); return null; });
+  if (r && state.generating) {
     for (const c of r.candidates) { c._brief = briefSnap; c._overrides = ovSnap; }
     state.candidates.push(...r.candidates);
     renderCandidates();

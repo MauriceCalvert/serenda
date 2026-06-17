@@ -44,8 +44,11 @@ repo's Python 3.14.
 ## Subjects tab
 
 Audition subject pairs without composing full pieces. "generate"
-runs the raw generator for N consecutive seeds in the shadow
-(~1–3 s each) with the current knob overrides applied — including the
+runs the raw generator for N consecutive seeds in one shadow as a
+single batch — the seeds' solves are spread across cores
+(`subject_runner`'s `ProcessPoolExecutor`), so the strip fills when
+the whole batch finishes rather than card-by-card — with the current
+knob overrides applied, including the
 "subject · *" groups (kopfmotiv / line / pair scoring) and the
 countersubject group, which between them edit `data/rules/sg_tunables.yaml`
 and `data/rules/cs_weights.yaml` (the calibration values migrated out
