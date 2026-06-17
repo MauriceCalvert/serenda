@@ -14,7 +14,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Mapping, Protocol, Sequence
 
-from common.constants import HUMANISATION_TICKS_PER_WHOLE
+from common.constants import (
+    HUMANISATION_DEFAULT_INTENSITY,
+    HUMANISATION_TICKS_PER_WHOLE,
+)
 from humanisation.analysis import PerfNote, PhraseSpan, build_contexts
 from humanisation.articulation import apply_articulation
 from humanisation.dynamics import apply_dynamics
@@ -64,12 +67,16 @@ def humanise(
     bar_length: Fraction,
     phrases: Sequence[PhraseSpan],
     thematic_spans: Sequence[tuple[float, float]] = (),
+    intensity: float = HUMANISATION_DEFAULT_INTENSITY,
 ) -> list[HumanisedNote]:
     if not notes:
         return []
     assert tempo_bpm > 0, f"tempo_bpm must be positive, got {tempo_bpm}"
     assert bar_length > 0, f"bar_length must be positive, got {bar_length}"
     assert phrases, "humanise requires at least one phrase span"
+    assert 0.0 <= intensity <= 1.0, (
+        f"intensity must lie in [0, 1], got {intensity}"
+    )
 
     perf: list[PerfNote] = []
     for i, note in enumerate(notes):
@@ -93,11 +100,11 @@ def humanise(
 
     enabled: tuple[str, ...] = profile.enabled_models
     if "timing" in enabled:
-        perf = apply_timing(perf, contexts, profile, tempo_bpm)
+        perf = apply_timing(perf, contexts, profile, tempo_bpm, intensity)
     if "dynamics" in enabled:
-        perf = apply_dynamics(perf, contexts, profile)
+        perf = apply_dynamics(perf, contexts, profile, intensity)
     if "articulation" in enabled:
-        perf = apply_articulation(perf, contexts, profile)
+        perf = apply_articulation(perf, contexts, profile, intensity)
 
     performed: list[HumanisedNote] = [
         HumanisedNote(

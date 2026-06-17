@@ -116,7 +116,7 @@ def check_metric_weight_makes_the_downbeat_louder() -> None:
     ]
     out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
-                   phrases=_one_phrase(0.5))
+                   phrases=_one_phrase(0.5), intensity=1.0)
     by_onset = {n.onset: n.velocity for n in out}
     assert by_onset[Fraction(0)] > by_onset[Fraction(1, 4)]
 
@@ -129,7 +129,7 @@ def check_notes_inegales_swings_paired_eighths_long_short() -> None:
     ]
     out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
                    metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
-                   phrases=_one_phrase(0.25))
+                   phrases=_one_phrase(0.25), intensity=1.0)
     first = next(n for n in out if n.pitch == 60)
     second = next(n for n in out if n.pitch == 62)
     assert first.duration > second.duration
@@ -200,6 +200,48 @@ def check_humanised_performance_differs_from_mechanical() -> None:
     # At least one onset has moved off its mechanical position.
     mechanical = {(n.pitch, n.voice): n.onset for n in notes}
     assert any(n.onset != mechanical[(n.pitch, n.voice)] for n in out)
+
+
+def check_zero_intensity_leaves_the_notes_mechanical() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    base = {0: 84, 1: 72}
+    notes = [
+        _note(72, Fraction(0), Fraction(1, 8), voice=0),
+        _note(60, Fraction(0), Fraction(1, 4), voice=1),
+        _note(74, Fraction(1, 8), Fraction(1, 8), voice=0),
+    ]
+    out = humanise(notes=notes, base_velocity=base, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.25), intensity=0.0)
+    mechanical = {(n.pitch, n.voice): n for n in notes}
+    for n in out:
+        src = mechanical[(n.pitch, n.voice)]
+        assert n.onset == src.onset
+        assert n.duration == src.duration
+        assert n.velocity == base[n.voice]
+
+
+def check_higher_intensity_shifts_onsets_further() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    base = {0: 84, 1: 72}
+    notes = [
+        _note(72, Fraction(0), Fraction(1, 4), voice=0),
+        _note(60, Fraction(0), Fraction(1, 4), voice=1),
+        _note(76, Fraction(1, 4), Fraction(1, 4), voice=0),
+    ]
+    kwargs = dict(base_velocity=base, profile=profile, metre=_METRE,
+                  tempo_bpm=_TEMPO, bar_length=_BAR, phrases=_one_phrase(0.5))
+    gentle = humanise(notes=notes, intensity=0.2, **kwargs)
+    strong = humanise(notes=notes, intensity=1.0, **kwargs)
+    mechanical = {(n.pitch, n.voice): n.onset for n in notes}
+
+    def total_shift(performed: list) -> Fraction:
+        return sum(
+            (abs(p.onset - mechanical[(p.pitch, p.voice)]) for p in performed),
+            Fraction(0),
+        )
+
+    assert total_shift(strong) > total_shift(gentle)
 
 
 def check_phrases_by_bar_marks_the_final_span_cadential() -> None:

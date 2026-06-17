@@ -194,6 +194,12 @@ SMOOTHNESS_STEP_SEMITONES: int = 2
 # (= TICKS_PER_WHOLE in the writer). Sub-tick precision is inaudible.
 HUMANISATION_TICKS_PER_WHOLE: int = 1920
 
+# Global expressive intensity in [0, 1]: a single dial that scales every
+# timing shift and every dynamic deviation away from the mechanical
+# value. 1.0 is the raw model output (blatant); the default is restrained
+# so the shaping reads as a performer breathing, not a special effect.
+HUMANISATION_DEFAULT_INTENSITY: float = 0.35
+
 # Whole-note units per second scale with tempo: one whole note spans
 # 240/bpm seconds, so seconds * bpm / 240 = whole notes. The models emit
 # offsets in seconds; this converts them to the onset's whole-note units.

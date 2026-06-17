@@ -101,7 +101,11 @@ def _balance_offsets(contexts: list[NoteContext],
 
 
 def apply_dynamics(notes: list[PerfNote], contexts: list[NoteContext],
-                   profile: HumanisationProfile) -> list[PerfNote]:
+                   profile: HumanisationProfile,
+                   intensity: float) -> list[PerfNote]:
+    """Set the performance velocity. `intensity` in [0, 1] lerps the final
+    value from the flat base toward the fully-shaped value, so the dynamic
+    relief can be dialled down without retuning every coefficient."""
     dynamics: DynamicsProfile = profile.dynamics
     envelope: list[float] = _envelope(contexts, dynamics)
     metric: list[int] = _metric_offsets(contexts, dynamics)
@@ -111,11 +115,13 @@ def apply_dynamics(notes: list[PerfNote], contexts: list[NoteContext],
 
     result: list[PerfNote] = []
     for i, note in enumerate(notes):
-        raw: float = (
-            note.velocity * envelope[i]
+        base: int = note.velocity
+        shaped: float = (
+            base * envelope[i]
             + metric[i] + tension[i] + contour[i] + balance[i]
         )
+        scaled: float = base + intensity * (shaped - base)
         velocity: int = max(
-            dynamics.velocity_min, min(dynamics.velocity_max, round(raw)))
+            dynamics.velocity_min, min(dynamics.velocity_max, round(scaled)))
         result.append(replace(note, velocity=velocity))
     return result

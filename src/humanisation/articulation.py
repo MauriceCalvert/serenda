@@ -37,11 +37,17 @@ def _duration_factor(note: PerfNote, ctx: NoteContext,
 
 
 def apply_articulation(notes: list[PerfNote], contexts: list[NoteContext],
-                       profile: HumanisationProfile) -> list[PerfNote]:
+                       profile: HumanisationProfile,
+                       intensity: float) -> list[PerfNote]:
+    """Reshape durations. `intensity` in [0, 1] lerps each gate toward 1.0
+    (no change), so at low intensity the detachment is gentle and at 0 the
+    durations are untouched."""
     articulation: ArticulationProfile = profile.articulation
     result: list[PerfNote] = []
     for note, ctx in zip(notes, contexts):
-        scaled: float = note.duration * _duration_factor(note, ctx, articulation)
+        factor: float = _duration_factor(note, ctx, articulation)
+        eased: float = 1.0 + intensity * (factor - 1.0)
+        scaled: float = note.duration * eased
         ticks: int = max(1, round(scaled * HUMANISATION_TICKS_PER_WHOLE))
         duration: float = max(
             HUMANISATION_MIN_DURATION_WHOLE, ticks / HUMANISATION_TICKS_PER_WHOLE)

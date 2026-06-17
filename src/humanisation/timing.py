@@ -123,9 +123,10 @@ def _melodic_lead_offsets(contexts: list[NoteContext],
             ms += HUMANISATION_PHRASE_START_EXTRA_LEAD_MS
         if ctx.metric.beat_subdivision >= HUMANISATION_FAST_SUBDIVISION:
             ms *= HUMANISATION_FAST_LEAD_FACTOR
-        # Melody early (negative); accompaniment late, so the melody leads
-        # regardless of the other models.
-        signed: float = -ms if ctx.voice.is_melody else ms
+        # The melody arrives a touch early; the accompaniment stays put.
+        # (Andante also pushed the accompaniment late, which doubled the
+        # separation into an audible flam on every simultaneity.)
+        signed: float = -ms if ctx.voice.is_melody else 0.0
         offsets.append(signed / _MS_PER_SECOND)
     return offsets
 
@@ -223,8 +224,10 @@ def _quantise(value_whole: float) -> float:
 
 
 def apply_timing(notes: list[PerfNote], contexts: list[NoteContext],
-                 profile: HumanisationProfile,
-                 tempo_bpm: int) -> list[PerfNote]:
+                 profile: HumanisationProfile, tempo_bpm: int,
+                 intensity: float) -> list[PerfNote]:
+    """Shift onsets (and, for notes inégales, durations). `intensity` in
+    [0, 1] scales the whole shaping toward the mechanical original."""
     timing: TimingProfile = profile.timing
     rubato: list[float] = _rubato_offsets(contexts, tempo_bpm, timing)
     agogic: list[float] = _agogic_offsets(contexts, timing)
@@ -234,12 +237,14 @@ def apply_timing(notes: list[PerfNote], contexts: list[NoteContext],
 
     result: list[PerfNote] = []
     for i, note in enumerate(notes):
-        seconds: float = rubato[i] + agogic[i] + lead[i] + motor[i]
+        seconds: float = (rubato[i] + agogic[i] + lead[i] + motor[i]) * intensity
         whole: float = _seconds_to_whole(seconds, tempo_bpm)
         adj: _Inegales = inegales.get(i, _Inegales(0.0, 0.0))
-        new_onset: float = max(0.0, _quantise(note.onset + whole + adj.onset_delta))
+        onset_delta: float = whole + adj.onset_delta * intensity
+        duration_delta: float = adj.duration_delta * intensity
+        new_onset: float = max(0.0, _quantise(note.onset + onset_delta))
         new_duration: float = max(
             HUMANISATION_MIN_DURATION_WHOLE,
-            _quantise(note.duration + adj.duration_delta))
+            _quantise(note.duration + duration_delta))
         result.append(replace(note, onset=new_onset, duration=new_duration))
     return result

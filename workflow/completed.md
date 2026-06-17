@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-17 22:52 Humanisation: intensity dial + melody-only lead (too blatant)
+
+Operator's verdict on the first cut: idea right, far too blatant. Two
+causes and fixes:
+
+- The melodic-lead model advanced the melody AND delayed the
+  accompaniment, splitting every simultaneity into a ~36 ms flam. Now
+  only the melody advances (more correct; halves the separation).
+- Everything ran at full strength. Added a single `intensity` dial in
+  [0, 1] (`HUMANISATION_DEFAULT_INTENSITY`, default 0.35) that scales
+  timing shifts, dynamic deviations and articulation gates toward the
+  mechanical original. `intensity=0` is bit-for-bit mechanical; 1.0 is
+  the raw model. Threaded through `humanise()`, exposed as
+  `tools/humanise_midi.py --intensity`; `driver.compose` uses the
+  default. Operator chose 0.35 by ear.
+
+Two new falsifiable checks (zero-intensity is mechanical; higher
+intensity shifts onsets further). Full suite 519 passed / 3 skipped.
+
+Also added `tools/humanise_midi.py`: humanise any standalone .mid (reads
+tempo/metre/key, channel = voice, bar-grouped phrases, project writer).
+Used it to produce output/lab/run-0027 from run-0026 (gitignored).
+
+Bob → Chaz checkpoint: Bob — the flam is gone, the melody leads by a few
+ms, dynamics sit near the base; it now reads as a player breathing, not a
+special effect; 0.35 is the keeper. Chaz — the dial is a clean single
+control (lerp toward the mechanical value at every stage), determinism
+and the composition/performance split are unchanged.
+
 ## 2026-06-17 22:38 Port the humanisation engine into src/ (deterministic)
 
 Operator wanted to hear whether humanisation is a worthwhile avenue, then
