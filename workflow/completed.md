@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-06-17 19:10 #0038 -- final-cadence soprano/bass span breaches spacing ceiling (implemented)
+
+The bar-29 spacing warning (31 semitones, ceiling 30) on the seed-3331
+close was intra-cadence: the cadential soprano climbs to its apex (D5)
+while the bass descends onto a low dominant pedal (G2). `_octaves_for`
+only coupled the first note, so the running span went unchecked.
+
+Fix (the finding's preferred mechanism -- lift the pedal, keep the
+soprano climax): `cadence_planner._octaves_for` now assigns the soprano
+first at its arc register, then re-seats the bass in a window floored at
+`sop_max - PIECE_MAX_SPACING_SEMITONES` and capped below the soprano floor
+**only** when the arc register would otherwise breach. Best-effort when
+the instrument range cannot close the gap (no crossing, no assert; L003
+soft hint, L025 explicit octaves, X001 no post-realization fix). On the
+re-compose the bar-29 pedal rose G2->G3 (gap 19); the spacing warning is
+gone (9 -> 8 warnings), no new fault. Interior cadences (bars 14, 20) do
+not breach and are untouched. Falsifiable test added; full suite 484.
+
+### Bob (perceptual)
+
+The final cadence no longer gapes. Before, the top voice reached its peak
+while the bottom sat on a low pedal a hair too far below -- a hollow at
+the very close. The pedal now sits a register higher, the two voices
+close the distance, and the cadence lands as one gesture instead of two
+strata. The soprano's climb to its peak is untouched -- that was the
+point: pull the floor up, not the ceiling down.
+
+### Chaz (architectural)
+
+`_octaves_for` was first-note coupling only (soprano = bass_first + 16),
+blind to the running span; the cadenza_trillata bass arc register (41,49)
+seated the pedal at G2 while the soprano apex realised at D5. Inverting to
+soprano-first exposes sop_max/sop_min; a conditional bass re-seat
+(triggered by `bass_register[0] < sop_max - ceiling`) lifts the pedal into
+a fitting window above the breach floor. The lift is gated on the breach
+so non-breaching cadences keep their arc register; the realiser
+(cadence_renderer) reads the planner's explicit octaves unchanged.
+
 ## 2026-06-17 18:36 #0035 + #0036 -- terminal-PAC dominant prep + priced CS strong-beat dissonance (implemented)
 
 **#0035 (terminal PAC reached with no dominant preparation).** Chose
