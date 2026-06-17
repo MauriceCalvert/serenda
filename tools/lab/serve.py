@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -120,8 +121,17 @@ class LabHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args: object) -> None:
-        if args and "/api/compose" in str(args[0]):
-            super().log_message(format, *args)
+        # Log only compose submissions; static reads and /api/job polling
+        # are noise. The stdlib writes to sys.stderr, which is None under
+        # pythonw.exe (no console). Writing there raises mid-response and
+        # aborts the request — that surfaced in the browser as a "Failed
+        # to fetch" on /api/compose, the one route this override logs. A
+        # logging side-effect must never kill a request.
+        if not (args and "/api/compose" in str(args[0])):
+            return
+        if sys.stderr is None:
+            return
+        super().log_message(format, *args)
 
     def do_HEAD(self) -> None:  # noqa: N802 (health probes from browsers/tools)
         self.send_response(200)

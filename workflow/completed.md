@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-17 17:45 #0034 -- lab compose "Failed to fetch" under pythonw.exe (implemented)
+
+The operator's lab is launched detached with no console
+(`pythonw.exe tools/lab/serve.py`), so `sys.stderr is None`. Every route
+worked except `/api/compose`, which closed the connection with no
+response -> the browser showed "Failed to fetch". Reproduced against the
+operator's running server (PID 22708) and a fresh detached `pythonw`;
+the same code under `python.exe` (valid stderr) composes fine, which is
+why it never showed in terminal-launched dev runs.
+
+Cause: `LabHandler.log_message` logs ONLY `/api/compose` to cut
+polling/static noise, delegating to `BaseHTTPRequestHandler.log_message`,
+which does `sys.stderr.write(...)`. That call is reached from
+`send_response` BEFORE the body is written, so on `None` stderr it raises
+`AttributeError` mid-response and the socket closes empty. The override's
+`/api/compose` gate is exactly why this one route crashed and the rest
+did not.
+
+Fix (tools/lab/serve.py): `log_message` early-returns when
+`sys.stderr is None`; added `import sys`. A logging side-effect must never
+kill a request. Regression test `tests/serve_test.py` drives the logger
+with `sys.stderr = None` on a `/api/compose` line -- it fails with the
+original `AttributeError` pre-fix and passes after. Verified the fix on a
+detached `pythonw` server: `/api/compose` now returns `{"job": "..."}`.
+Full suite: 479 passed, 1 xfailed.
+
+NOTE for the operator: the running server PID 22708 is the old code; kill
+it and relaunch to pick up the fix.
+
 ## 2026-06-17 17:30 #0033 -- episode planner tolerates an unviable kopfmotiv skeleton (implemented)
 
 After #0032 unlocked gesture pairs at the generator, seed 44 still failed the
