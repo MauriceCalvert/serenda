@@ -41,6 +41,30 @@ repo's Python 3.14.
   overrides). Promoting a calibrated preset into `data/` defaults is
   a manual, reviewed step — by design.
 
+## HQ render soundfont (optional)
+
+Playback works out of the box with the browser synth. For higher-quality
+server-side rendering the lab shells out to a portable FluidSynth and a
+SoundFont (`.sf2`) under `fluidsynth/` — both gitignored, so a fresh
+clone has neither and simply uses the browser synth until you add them.
+
+`setup_soundfonts.py` installs a free, redistributable bank (verified
+against a pinned SHA-256, installed atomically):
+
+```
+python tools/lab/setup_soundfonts.py                 # Harpsichord_Zell (default, ~420 MB)
+python tools/lab/setup_soundfonts.py --source GeneralUser_GS   # ~28 MB
+python tools/lab/setup_soundfonts.py --source FluidR3_GM       # ~144 MB
+```
+
+The default is **Harpsichord_Zell** — the pipeline composes for
+harpsichord, so it is the timbre HQ render reaches for first
+(`SF2_PREFERRED_DEFAULT` in `lab_core.py`). It is large; `GeneralUser_GS`
+is the light general-purpose alternative. The script installs the
+soundfont only; the FluidSynth binary itself is not fetched. Point
+`$SERENDA_FLUIDSYNTH_DIR` at an existing folder to use a soundfont you
+already have, or pass `--dir`.
+
 ## Subjects tab
 
 Audition subject pairs without composing full pieces. "generate"
@@ -75,6 +99,7 @@ reproduces.
 - `shadow_runner.py` — subprocess entry; composes inside the shadow
 - `subject_runner.py` — subprocess entry; generates/scores/gates
   subject candidates inside the shadow
+- `setup_soundfonts.py` — install a free soundfont for HQ render
 - `manifest.yaml` — curated knob declarations (groups, ranges, docs)
 - `static/index.html` — the single-page UI (pieces + subjects tabs)
 - `subjects/` — saved subject library (provenance + hashed pair)

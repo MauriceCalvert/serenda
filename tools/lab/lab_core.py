@@ -42,7 +42,11 @@ FLUIDSYNTH_DIR: Path = Path(os.environ.get(
     "SERENDA_FLUIDSYNTH_DIR", str(ROOT / "fluidsynth"),
 ))
 FLUIDSYNTH_EXE: Path = FLUIDSYNTH_DIR / "bin" / "fluidsynth.exe"
-SF2_PREFERRED_DEFAULT: str = "MuseScore_General"
+# The pipeline composes for harpsichord, so the harpsichord bank is the
+# default HQ timbre when present (installable via
+# tools/lab/setup_soundfonts.py). Falls back to alphabetical first when
+# absent, so no soundfont is required.
+SF2_PREFERRED_DEFAULT: str = "Harpsichord_Zell"
 AUDITIONS_DIR: Path = LAB_OUTPUT_DIR / "auditions"
 
 NOTE_COLUMNS: tuple[str, ...] = (

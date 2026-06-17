@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-06-17 21:30 lab soundfont bootstrap (setup_soundfonts.py)
+
+Publishing prep. The lab's optional HQ render needs a `.sf2` under the
+gitignored `fluidsynth/`; a fresh public clone has none (banks are large
+and often non-redistributable) and falls back to the browser synth. Added
+`tools/lab/setup_soundfonts.py`: downloads a free, redistributable bank,
+verifies it against a pinned size + SHA-256 (fail-closed — prints both
+digests on mismatch), handles both bare `.sf2` and `.zip` downloads
+(zip: per-member CRC check + largest-`.sf2` extraction), confirms the
+RIFF/sfbk header, and installs atomically. Idempotent; resolves the
+target folder exactly as `lab_core` does (`$SERENDA_FLUIDSYNTH_DIR` →
+`<repo>/fluidsynth`, `--dir` overrides). Stdlib only.
+
+Three pinned sources, all checksums computed from the actual files:
+`Harpsichord_Zell` (musical-artifacts #728, ~420 MB, **default** — the
+pipeline composes for harpsichord), `GeneralUser_GS` (Dropbox zip,
+~28 MB), `FluidR3_GM` (archive.org GM+GS, ~144 MB). `lab_core`'s
+`SF2_PREFERRED_DEFAULT` flipped `MuseScore_General` → `Harpsichord_Zell`
+so the lab reaches for the harpsichord first when present (safe fallback
+to alphabetical-first when absent; no soundfont required). README and
+file list updated.
+
+Verified: ran the script for real — GeneralUser_GS (zip path) and
+FluidR3_GM (bare-`.sf2` path) both download/verify/install and stay
+gitignored; re-run skips (idempotent); Harpsichord_Zell URL HEAD confirms
+live + Content-Length == pinned. 23 falsifiable network-free checks
+(header detection, checksum/size mismatch, non-sf2 zip member, empty
+archive, registry well-formedness) ship in
+`tests/setup_soundfonts_test.py`. Full suite green (506 passed, 3
+skipped) on the combined state after rebasing onto #0037 + #0038;
+validate.py OK.
+
+Bob → Chaz checkpoint N/A: tooling only, no composition output changed.
+
 ## 2026-06-17 20:05 #0037 -- CS suspension reward self-vetoes (implemented)
 
 The CS suspension reward (`suspension_*_bonus`, live at 60/40) was worse
