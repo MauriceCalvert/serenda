@@ -1,6 +1,59 @@
 # Completed
 
-## 2026-06-17 17:45 #0034 -- lab compose "Failed to fetch" under pythonw.exe (implemented)
+## 2026-06-17 18:36 #0035 + #0036 -- terminal-PAC dominant prep + priced CS strong-beat dissonance (implemented)
+
+**#0035 (terminal PAC reached with no dominant preparation).** Chose
+option A -- reserve a pre-cadential bar at the source of the squeeze.
+`entry_planner.plan_entries` peroration fallback no longer goes flush
+against the close (`final_start - entry_bars`, zero prep bars); it
+reserves at least one bar (`final_start - entry_bars - 1`), and when no
+prep-reserving position fits, drops the peroration so the freed bars
+become the grid's dominant-prep episode. Spec updated
+(entry_planner.md). Falsifiable test in formal_planner_test (forces the
+old flush path; falsified under the reverted code).
+
+**#0036 (unprepared strong-beat dissonance should be priced).** Audit
+found no existing CS-objective consonance term (Step 2 is a hard attack
+gate; `oblique_motion_bonus` dead; `_count_harsh_contacts` is a
+selection-layer sibling that misses class-1 ninths). Added a wire-but-
+zeroed CS objective term pricing the fixed-voice-attack-during-CS-sustain
+vertical by degree class (seconds/sevenths above fourths), exempting a
+downward-step resolution (suspension). Weight in cs_weights.yaml defaults
+0 -> byte-identical. Two-arm falsifiable solver test.
+
+Full suite green (483 passed, 1 xfailed). Pipeline (seed 3331, full,
+span-10 override) re-composed deterministically.
+
+### Bob (perceptual)
+
+The close finally breathes before it lands: there is now a clear bar of
+dominant tension leaning into the final cadence, where before the music
+threw itself straight from the last close-packed entry into the cadence
+with nothing to set it up. That is the real gain -- the ear is prepared
+for the end. Two things are unchanged. The final sonority's outer voices
+still yawn apart at the penultimate bar -- the top voice climbs to its
+peak just as the bass sinks onto its lowest holding note, and the middle
+falls hollow. And the upper voice still bumps against held notes on the
+strong beats of the entries -- a seventh, a ninth -- the same small
+stings as before; nothing was asked to smooth them yet.
+
+### Chaz (architectural)
+
+#0035: the flush peroration fallback in `entry_planner.plan_entries` was
+the root cause; replacing it so the placement reserves >= 1 episode bar
+makes `harmonic_planner._apply_dominant_prep` find an episode-owned bar
+(28) and emit a V pedal -- the "dominant prep skipped" trace decision is
+gone. The bar-29 spacing breach is a separate data flow: the final
+cadence's octaves come from `cadence_planner._octaves_for`, whose
+soprano-to-bass coupling is a first-note-only target and does not bound
+the running span; it is intra-cadence, not an inherited entry octave, so
+it is unaffected by the placement change. Split to #0038. #0036: the new
+objective term is guarded by a zero-default weight, so it adds nothing to
+the model on the frozen path -- the unchanged warning set on this run is
+expected; the term is the in-solve gradient the operator will calibrate
+against an audition, not a default move.
+
+
 
 The operator's lab is launched detached with no console
 (`pythonw.exe tools/lab/serve.py`), so `sys.stderr is None`. Every route

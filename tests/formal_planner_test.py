@@ -9,6 +9,7 @@ import pytest
 import tracer as tracer_mod
 from common.constants import _ROOT
 from common.domain import (
+    CadenceSpec,
     FormalPlan,
     GeneratedSubjectPair,
     Instrument,
@@ -353,6 +354,80 @@ def check_irreducible_stretto_parallel_is_rejected_at_source() -> None:
     assert not any(f.kind == "parallel_perfect" for f in faults), (
         f"the fallback entry still parallels: {faults}"
     )
+
+
+def _force_flush_peroration_args() -> dict:
+    """A layout where the full 2-bar dominant-prep peroration position
+    collides with a development entry, so the pre-#0035 code fell back to
+    the flush position (entry ending one bar before the cadence, leaving
+    no episode bar for the close's preparation).
+
+    total_bars 20, entry_bars 2, final PAC at 20 ([19, 20]). Full-prep
+    candidate = 19 - 2 - 2 = bar 15; an intermediate cadence at 13 places
+    a development entry at [14, 15], so bar 15 is taken and the full-prep
+    position is rejected -- exactly the #0035 squeeze."""
+    scoring = _make_scoring()
+    total_bars: int = 20
+    arc = arc_planner.plan_arc(
+        total_bars=total_bars, curve_name="arch", scoring=scoring,
+    )
+
+    def _cad(bar: int, is_final: bool) -> CadenceSpec:
+        tension: float = arc_planner.tension_at(arc=arc, bar=bar)
+        template_name: str = cadence_planner.template_for(
+            cadence_type="PAC", tension=tension, is_final=is_final,
+        )
+        return CadenceSpec(
+            bar=bar, cadence_type="PAC", local_key="C",
+            suspension=cadence_planner.suspension_for(
+                tension=tension, inversion_interval=7,
+            ),
+            bars=2,
+            octaves=cadence_planner._octaves_for(
+                template_name=template_name, local_key="C",
+                start_bar=bar - 1, arc=arc, scoring=scoring,
+                total_bars=total_bars, metre=(4, 4), templates_path=TEMPLATES,
+            ),
+            template=template_name,
+        )
+
+    cadences = [_cad(bar=13, is_final=False), _cad(bar=20, is_final=True)]
+    return dict(
+        key_journey=[(1, "C")],
+        cadences=cadences,
+        arc=arc,
+        pair=_make_pair(),
+        voice_count=2,
+        total_bars=total_bars,
+        scoring=scoring,
+    )
+
+
+def check_peroration_reserves_a_pre_cadential_bar() -> None:
+    """#0035: a terminal PAC always keeps at least one episode bar before
+    it for the dominant preparation -- the peroration never lands flush
+    against the close. Falsifiable: the pre-#0035 flush fallback put an
+    entry on bar total_bars - 2 (here bar 18), the bar
+    harmonic_planner._apply_dominant_prep walks back into; that made the
+    prep skip. The fixture forces that fallback path."""
+    args = _force_flush_peroration_args()
+    entries = entry_planner.plan_entries(**args)
+    total_bars: int = args["total_bars"]
+    prep_bar: int = total_bars - 2  # where _apply_dominant_prep starts
+    owned: set[int] = set()
+    for e in entries:
+        owned.update(range(e.bar, e.bar + e.entry_bars))
+    assert prep_bar not in owned, (
+        f"bar {prep_bar} (the terminal PAC's prep bar) is entry-owned: "
+        f"{sorted(owned)} -- the peroration was placed flush (#0035)"
+    )
+    # The full-prep position is blocked here, so the peroration takes the
+    # one-bar-reserving fallback rather than being dropped: an entry ends
+    # exactly two bars before the cadence resolves.
+    assert any(e.bar + e.entry_bars - 1 == total_bars - 3 for e in entries), (
+        "expected a peroration at the one-bar-prep fallback position"
+    )
+    assert entry_planner.plan_entries(**args) == entries, "non-deterministic"
 
 
 def check_assign_octaves_stays_in_register() -> None:

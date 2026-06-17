@@ -171,6 +171,18 @@ MINOR_PROGRESSIONS: dict[str, list[str]] = {
 
 CONSONANT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 2, 4, 5})
 
+# Relative price of an unprepared strong-beat dissonance by diatonic
+# interval class (#0036). Keyed by the dissonant degree-class (the
+# classes NOT in CONSONANT_INTERVAL_CLASSES). The seconds/ninths
+# (class 1) and sevenths (class 6) are the genuine clangs; the bare
+# fourth (class 3) is idiomatic at an entry and carries a smaller
+# price. This stratification is the structural shape of the cost; the
+# magnitude is the calibration knob strong_beat_dissonance_penalty
+# (cs_weights.yaml, default 0). Maps Bob's perceptual reading on
+# run-0025 (ic 1/2/10/11 above ic 5) onto degree classes: a second is
+# class 1, a seventh/ninth is class 6/1, a fourth is class 3.
+STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS: dict[int, int] = {1: 2, 3: 1, 6: 2}
+
 # ---------------------------------------------------------------------------
 # Semitone offsets from tonic per diatonic degree
 # ---------------------------------------------------------------------------
