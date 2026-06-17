@@ -2,7 +2,7 @@
 
 ## Overview
 
-Serenda uses two Claude instances in a conductor/player arrangement:
+Sérenda uses two Claude instances in a conductor/player arrangement:
 
 - **Conductor** (claude.ai): Sets direction, writes task briefs, evaluates
   musical results. Never writes code.

@@ -1,4 +1,4 @@
-"""Serenda lab core — knob manifest, shadow data builds, run records.
+"""Sérenda lab core — knob manifest, shadow data builds, run records.
 
 The lab never mutates the real tree: each compose copies src/ + tools/
 + data/ into a shadow directory under output/lab/ (gitignored), patches
@@ -501,7 +501,7 @@ def render_wav(mid_path: Path, sf2_name: str = "") -> Path:
     _fluidsynth(sf2=sf2, mid=mid_path, wav=wav)
     if _wav_is_silent(path=wav):
         # Single-instrument fonts (e.g. a sampled harpsichord) keep
-        # their preset at program 0; serenda .mids select program 6.
+        # their preset at program 0; sérenda .mids select program 6.
         # A silent render means the program landed on no preset —
         # remap every program_change to 0 and render again.
         import mido

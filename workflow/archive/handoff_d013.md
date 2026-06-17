@@ -1,4 +1,4 @@
-# Handoff: reconsider D013? (Serenda, after the Phase S waiver + funnel work)
+# Handoff: reconsider D013? (Sérenda, after the Phase S waiver + funnel work)
 
 > **SUPERSEDED 2026-06-15 (#0027, #0028).** This handoff predates the
 > approved "affect-owned gesture admission" design. `gesture_gate_waivers`
@@ -11,7 +11,7 @@ Paste the prompt below into a new chat to continue. It is self-contained.
 
 ---
 
-You are working in the Serenda repo (baroque counterpoint engine, OR-Tools
+You are working in the Sérenda repo (baroque counterpoint engine, OR-Tools
 CP-SAT). Read in full before doing anything: docs/Tier1_Normative/laws.md
 (esp. D010, D013, D012, R015, D015); src/subject_generator/generate.py,
 solver.py, subject_checker.py; src/checker/piece_checker.py;

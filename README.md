@@ -1,4 +1,4 @@
-# Serenda
+# Sérenda
 
 *An engine that composes two-voice baroque counterpoint -- subject,
 answer, countersubject, episodes and all -- from a one-line brief, and
@@ -61,7 +61,7 @@ see [`examples/README.md`](examples/README.md).
 
 ## What it actually is
 
-Serenda treats a piece as two layers, and keeps them ruthlessly apart:
+Sérenda treats a piece as two layers, and keeps them ruthlessly apart:
 
 1. **Specification** -- every musical *decision*. Which subject, which
    answer (tonal or real), where the keys travel, where the climax
@@ -159,7 +159,7 @@ pairs without rendering a whole piece.
 python tools/lab/serve.py     # http://127.0.0.1:8765/
 ```
 
-![The Serenda lab](serendalab.png)
+![The Sérenda lab](serendalab.png)
 
 ## How the repo is organised (warts and all)
 
@@ -195,7 +195,7 @@ Start with `summary`-level orientation in `CLAUDE.md` and `index.md`.
 
 ## A note on how this was made
 
-I should be straight about this: **Serenda was directed by a human and
+I should be straight about this: **Sérenda was directed by a human and
 built in close collaboration with Claude (Anthropic).** The musical
 judgements, the rulings, the "that sounds bland, find out why" -- those
 are mine. A great deal of the code, the specs, and the relentless

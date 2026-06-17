@@ -60,7 +60,7 @@ The factor of 4 converts from whole-note units to crotchet units
 (MIDI's native unit). One whole note = 4 crotchets = `4 * ticks_per_quarter` ticks.
 
 The parameter is named `ticks_per_quarter` (not `ticks_per_beat`) to
-make the MIDI convention explicit and prevent confusion with serenda's
+make the MIDI convention explicit and prevent confusion with sérenda's
 whole-note duration system.
 
 ### `validate_notes(notes: list[Note], scoring: Scoring) -> None`

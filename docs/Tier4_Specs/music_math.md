@@ -324,7 +324,7 @@ Call `degree_and_octave_to_midi(degree=3, octave=4, key="Am", raise_degree_7=Fal
 twice and assert both results are identical.
 
 ### `test_daom_all_keys_degree_1_octave_4`
-For every key in the standard serenda key set (C, G, D, A, E, B, F#, F, Bb,
+For every key in the standard sérenda key set (C, G, D, A, E, B, F#, F, Bb,
 Eb, Ab, Db, Am, Em, Bm, F#m, C#m, Dm, Gm, Cm, Fm, Bbm): assert
 `degree_and_octave_to_midi(degree=1, octave=4, key=key, raise_degree_7=False)`
 returns a value in [60, 71] (tonic of each key in octave 4).

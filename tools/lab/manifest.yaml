@@ -1,4 +1,4 @@
-# Serenda lab knob manifest.
+# Sérenda lab knob manifest.
 #
 # Each group maps to one data YAML file. `curated` knobs render by
 # default with the given range and description; if `scan_rest` is true

@@ -1,6 +1,6 @@
-# Serenda - Genre progression
+# Sérenda - Genre progression
 
-The order in which Serenda should take on new genres. One principle governs it:
+The order in which Sérenda should take on new genres. One principle governs it:
 each phase changes essentially one thing. We never add a voice, a new form and a
 new idiom in the same step, because a failure with three possible causes cannot
 be diagnosed.

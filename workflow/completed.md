@@ -1287,7 +1287,7 @@ AWAITING FOURTH LISTENING (criterion 5): output/v1_3/*.mid vs
 output/v1_2. Residual error classes: #0008 class 1 (exordium range
 squeak) and class 5 (cadence-seam parallels).
 
-## 2026-06-11 (21:30) SERENDA LAB: subject audition tab + sg calibration migration
+## 2026-06-11 (21:30) SÉRENDA LAB: subject audition tab + sg calibration migration
 
 Operator-chosen design (1B/2B/3A) executed in two commits alongside
 the running v1.3 session:
@@ -1316,7 +1316,7 @@ the running v1.3 session:
   (match) -> compose-from-subject; full pytest 365 green; 14 lab
   checks. NOTE for lab users: restart `server.cmd` to pick this up.
 
-## 2026-06-11 (18:30) SERENDA LAB: browser knob UI over the pipeline (tools/lab)
+## 2026-06-11 (18:30) SÉRENDA LAB: browser knob UI over the pipeline (tools/lab)
 
 Operator-requested knob-twiddling UI, built alongside (and isolated
 from) the v1.2 work, committed after v1.2 closed:
@@ -1650,10 +1650,10 @@ tier-1-4 scorer as dashboard, not gate. Fixed dangling
 archetypes.yaml/arc.py references in tension_curves.yaml header.
 Verified Tier4 spec filenames are .md (no M006 hazard).
 
-## 2026-06-10 NAME: Rename project to Serenda
+## 2026-06-10 NAME: Rename project to Sérenda
 
 Renamed bravi -> serenda (folder, all file contents, memory notes).
-"bravi" was a placeholder after the brava -> bravi de-clash; Serenda is
+"bravi" was a placeholder after the brava -> bravi de-clash; Sérenda is
 the permanent name: Latin gerundive of serere (to interlace, root of
 "series") — "the things to be interwoven" — with accidental echoes of
 serenade and serene. Historical references to the earlier names in this

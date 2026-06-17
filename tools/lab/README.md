@@ -1,4 +1,4 @@
-# Serenda lab — knob UI over the composition pipeline
+# Sérenda lab — knob UI over the composition pipeline
 
 Twiddle the guesswork values, click compose, hear the piece.
 

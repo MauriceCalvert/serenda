@@ -1628,11 +1628,11 @@ assert result.total_cost < float("inf")
 
 Andante operates in MIDI pitches. Every interval computation, every
 consonance check, every spacing calculation uses semitones and pitch
-classes. Serenda operates in diatonic degrees and pitch levels (L025:
+classes. Sérenda operates in diatonic degrees and pitch levels (L025:
 octave must be explicit, no proximity inference). Converting at the
 boundary creates a seam where bugs accumulate — exactly the class of
 problems that motivated L025. The cost terms are the same concepts;
-the representation is not. Writing from scratch in Serenda's native
+the representation is not. Writing from scratch in Sérenda's native
 domain is cleaner than adapting.
 
 ### 10.2 Why Second-Order
@@ -1679,7 +1679,7 @@ tests/
     test_episode_solver.py   # all tests (§9)
 ```
 
-Imports from existing Serenda code:
+Imports from existing Sérenda code:
 - `subject_generator.constants.CONSONANT_INTERVAL_CLASSES`
 - `subject_generator.harmony.wrap_degree`
 - `subject_generator.metre.bar_length`

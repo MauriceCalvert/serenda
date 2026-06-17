@@ -1,6 +1,6 @@
 # Examples
 
-Five short two-voice inventions, written by Serenda on current `main`'s
+Five short two-voice inventions, written by Sérenda on current `main`'s
 predecessor batch and verified to carry **zero hard faults** (the
 checker's `error` tier -- parallel perfects, unprepared strong-beat
 dissonance, range, section-boundary breaks). They still carry

@@ -1,4 +1,4 @@
-# Serenda `workflow/` — git-native finding tracking
+# Sérenda `workflow/` — git-native finding tracking
 
 Adopted 2026-06-10, ported from the Brava compiler's workflow system.
 It replaces the two-Claude conductor/player protocol (task.md/result.md

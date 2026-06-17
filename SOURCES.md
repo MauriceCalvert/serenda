@@ -1,6 +1,6 @@
 # Sources
 
-Serenda's rules, vocabularies and scoring are grounded in the
+Sérenda's rules, vocabularies and scoring are grounded in the
 historical and modern literature on counterpoint, figuration and form.
 These are the works it draws on. They are cited here as references; the
 in-copyright ones are **not** redistributed with this repository.

@@ -2,7 +2,7 @@
 
 ## Read This First, Every Session
 
-You are working on Serenda, a baroque music composition system.
+You are working on Sérenda, a baroque music composition system.
 CLAUDE.md has already loaded laws.md, chaz.md, and bob.md.
 Do not re-read them. Proceed to `workflow/task.md` if it exists.
 

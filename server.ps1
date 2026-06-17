@@ -1,4 +1,4 @@
-# Serenda lab launcher — frees the port, starts the server, verifies it.
+# Sérenda lab launcher — frees the port, starts the server, verifies it.
 # Run from anywhere: powershell -ExecutionPolicy Bypass -File server.ps1
 
 $port = 8765
@@ -22,7 +22,7 @@ foreach ($i in 1..10) {
     } catch {}
 }
 if ($ok) {
-    Write-Host "Serenda lab running: http://127.0.0.1:$port/" -ForegroundColor Green
+    Write-Host "Sérenda lab running: http://127.0.0.1:$port/" -ForegroundColor Green
 } else {
     Write-Host "Server did not answer on port $port - run 'python tools/lab/serve.py' in a console to see the error." -ForegroundColor Red
 }

@@ -1,7 +1,7 @@
 module formal_plan
 
 -- Comprehensive formal model of FormalPlan structural invariants for the
--- serenda baroque music composition system.
+-- sérenda baroque music composition system.
 --
 -- Models EntrySpec, EpisodeSpec, CadenceSpec, and FormalPlan as Alloy
 -- signatures. Verifies coverage, non-overlap, treatment-delay consistency,

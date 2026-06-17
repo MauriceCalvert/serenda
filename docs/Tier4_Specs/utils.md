@@ -1,7 +1,7 @@
 # Spec: utils.py
 
 **Responsibility:** Shared cross-cutting utilities with no musical content
-and no dependency on any other serenda module. Pure helpers used by more
+and no dependency on any other sérenda module. Pure helpers used by more
 than one module.
 
 **File:** `src/utils.py`

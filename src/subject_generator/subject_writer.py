@@ -160,7 +160,7 @@ def _midi_name(midi: int) -> str:
 
 
 def _parse_key(home_key: str) -> tuple[int, str]:
-    """Return (root_pitch_class, mode) from a serenda key string."""
+    """Return (root_pitch_class, mode) from a sérenda key string."""
     if home_key.endswith("m") and len(home_key) > 1:
         root, mode = home_key[:-1], "minor"
     else:

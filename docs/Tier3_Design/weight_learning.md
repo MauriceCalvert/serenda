@@ -93,7 +93,7 @@ From `bach.db`, filter to:
   excerpt).
 
 The 15 two-part inventions (BWV 772-786) are the primary corpus.
-They're exactly the genre Serenda targets. ~330 bars total, ~3000 notes,
+They're exactly the genre Sérenda targets. ~330 bars total, ~3000 notes,
 probably ~1500 free positions after knot classification.
 
 Secondary corpus: two-voice passages from the French and English

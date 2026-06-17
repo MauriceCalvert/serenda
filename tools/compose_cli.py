@@ -92,7 +92,7 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Serenda composition driver")
+    parser = argparse.ArgumentParser(description="Sérenda composition driver")
     parser.add_argument("brief", type=Path)
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
