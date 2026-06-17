@@ -20,3 +20,20 @@ In prose for humans, write the project name "sérenda" (front-stressed,
 SÉ-ren-da) so it does not read as rhyming with "surrender". Plain
 "serenda" is the fallback for URLs, code, file paths, and identifiers
 where the accent gets dropped.
+
+## Humanisation layer (ported 2026-06-17; docs/Tier5_Guides/humanisation.md)
+
+Build the validation corpus the design's §"Validation Strategy" calls
+for: compare humanised output against transcribed performances (the Bach
+samples in docs/Tier6_Reference/andante/viterbi/bachsamples/ are the raw
+material). Until then the profiles are unvalidated hand-tuning.
+
+Declarative-rules pass (A001) over the humanisation models: the timing /
+dynamics / articulation models accumulate offsets through small per-note
+`if` chains. They are local formulas, not transform-dispatch, but a
+rules-as-data rewrite would bring them in line with A001/A003.
+
+Decide whether to reinstate the stochastic-drift and touch-variation
+models as a *planner-side seeded* draw (the seed chosen in the planner,
+the executor replaying it deterministically) -- the only A005-legal way
+to add the "human imprecision" the design wanted. Omitted in the port.

@@ -36,6 +36,8 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from humanisation import humanise, load_profile
+from humanisation.analysis import PhraseSpan
 from planner.harmonic_planner import spell_lines
 from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
@@ -314,6 +316,79 @@ def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
     return sorted(sections, key=lambda s: s.start)
 
 
+def _humanisation_phrases(
+    sections: list[PieceSection],
+    total_whole: Fraction,
+) -> list[PhraseSpan]:
+    """Partition [0, total_whole) into contiguous phrases at section
+    starts. A span is cadential when a cadence section opens within it —
+    that is where the ritardando and the breath belong."""
+    starts: list[Fraction] = sorted(
+        {s.start for s in sections} | {Fraction(0)})
+    cadence_starts: set[Fraction] = {
+        s.start for s in sections if s.name.startswith("cadence")}
+    bounds: list[Fraction] = [b for b in starts if b < total_whole]
+    bounds.append(total_whole)
+    spans: list[PhraseSpan] = []
+    for lo, hi in zip(bounds, bounds[1:]):
+        is_cadential: bool = any(lo <= cs < hi for cs in cadence_starts)
+        spans.append(PhraseSpan(
+            start=float(lo), end=float(hi), is_cadential=is_cadential))
+    if not spans:
+        return [PhraseSpan(start=0.0, end=float(total_whole), is_cadential=True)]
+    return spans
+
+
+def _thematic_spans(plan: FormalPlan, bl: Fraction) -> list[tuple[float, float]]:
+    """Time spans (whole notes) where an entry states the subject — used
+    to bring thematic material forward in the dynamics balance model."""
+    return [
+        (float((e.bar - 1) * bl), float((e.bar - 1 + e.entry_bars) * bl))
+        for e in plan.entries
+    ]
+
+
+def _humanise_events(
+    notes: list[Note],
+    plan: FormalPlan,
+    sections: list[PieceSection],
+    bl: Fraction,
+    metre: tuple[int, int],
+    tempo_bpm: int,
+    spec: str,
+) -> list[_Event]:
+    """Render the performance MIDI events through the humanisation layer.
+    `spec` is "instrument/style" (e.g. "harpsichord/baroque")."""
+    instrument, _, style = spec.partition("/")
+    assert instrument and style, (
+        f"humanise profile must be 'instrument/style', got {spec!r}"
+    )
+    profile = load_profile(instrument=instrument, style=style)
+    total_whole: Fraction = plan.total_bars * bl
+    voices: set[int] = {n.voice for n in notes}
+    base_velocity: dict[int, int] = {v: VOICE_VELOCITIES[v] for v in voices}
+    performed = humanise(
+        notes=notes,
+        base_velocity=base_velocity,
+        profile=profile,
+        metre=metre,
+        tempo_bpm=tempo_bpm,
+        bar_length=bl,
+        phrases=_humanisation_phrases(sections=sections, total_whole=total_whole),
+        thematic_spans=_thematic_spans(plan=plan, bl=bl),
+    )
+    return [
+        _Event(
+            onset=p.onset,
+            duration=p.duration,
+            pitch=p.pitch,
+            channel=p.voice,
+            velocity=p.velocity,
+        )
+        for p in performed
+    ]
+
+
 def _split_pair(notes: list[Note]) -> tuple[list[Note], list[Note]] | None:
     """Sorted per-voice note lists for the two-voice texture, or None
     when either voice is absent."""
@@ -397,8 +472,16 @@ def compose(
     tempo_bpm: int = DEFAULT_TEMPO_BPM,
     total_bars: int | None = None,
     trace: bool = True,
+    humanise_profile: str | None = None,
 ) -> ComposeResult:
-    """Compose one piece from a brief dict. Deterministic per seed."""
+    """Compose one piece from a brief dict. Deterministic per seed.
+
+    `humanise_profile`, when given as "instrument/style" (e.g.
+    "harpsichord/baroque"), runs the deterministic humanisation layer
+    over the rendered MIDI only: the composition notes, the .note file,
+    the checker and the scorer all keep the mechanical timing. The
+    performance shaping is a render-time concern, not a compositional one.
+    """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
         affects_dir=AFFECTS_DIR,
@@ -568,7 +651,7 @@ def compose(
     mid_path: Path | None = None
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)
-        events: list[_Event] = [
+        note_events: list[_Event] = [
             _Event(
                 onset=n.onset,
                 duration=n.duration,
@@ -578,11 +661,24 @@ def compose(
             )
             for n in all_notes
         ]
+        # The .note artifact stays mechanical (it is the composition); only
+        # the rendered .mid carries the performance shaping when requested.
+        mid_events: list[_Event] = note_events
+        if humanise_profile is not None:
+            mid_events = _humanise_events(
+                notes=all_notes,
+                plan=plan,
+                sections=sections,
+                bl=bl,
+                metre=brief.metre,
+                tempo_bpm=tempo_bpm,
+                spec=humanise_profile,
+            )
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
-        _write_note(events=events, metre=brief.metre, path=note_path)
+        _write_note(events=note_events, metre=brief.metre, path=note_path)
         _write_mid(
-            events=events,
+            events=mid_events,
             metre=brief.metre,
             home_key=brief.home_key,
             path=mid_path,

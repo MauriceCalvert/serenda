@@ -177,3 +177,94 @@ HARMONIC_STRONG_BEAT_WEIGHT: float = 2.0
 
 # Huron-style smoothness: a melodic move of <= 2 semitones is a step.
 SMOOTHNESS_STEP_SEMITONES: int = 2
+
+
+# ---------------------------------------------------------------------------
+# Humanisation performance layer (docs/Tier5_Guides/humanisation.md)
+#
+# A deterministic expressive-performance pass that runs AFTER composition
+# (checker/scorer see the mechanical notes) and shapes only the rendered
+# MIDI: micro-timing, velocity, and articulation. The principal tunables
+# live in data/humanisation/*.yaml (A003 rules-as-data); these are the
+# fixed coefficients of the ported andante models. No RNG (A005): the
+# stochastic-drift and touch-variation models were deliberately dropped.
+# ---------------------------------------------------------------------------
+
+# Timing is quantised to the MIDI tick grid so onsets stay exact Fractions
+# (= TICKS_PER_WHOLE in the writer). Sub-tick precision is inaudible.
+HUMANISATION_TICKS_PER_WHOLE: int = 1920
+
+# Whole-note units per second scale with tempo: one whole note spans
+# 240/bpm seconds, so seconds * bpm / 240 = whole notes. The models emit
+# offsets in seconds; this converts them to the onset's whole-note units.
+HUMANISATION_SECONDS_PER_WHOLE_NUMERATOR: float = 240.0
+
+# A melodic move of <= this many semitones is "stepwise" (leaps exceed it).
+HUMANISATION_STEP_SEMITONES: int = 2
+
+# Metric analysis: weight assigned to grid positions absent from the
+# metric_weights.yaml table (a faint off-grid subdivision), and the
+# tolerance for matching a position to a grid point.
+HUMANISATION_DEFAULT_METRIC_WEIGHT: float = 0.15
+HUMANISATION_GRID_EPSILON: float = 0.001
+
+# Agogic accent (ms). Downbeat/peak/syncopation come from the profile;
+# these are the fixed extras: a small lean on melodic peaks and arrivals
+# after a leap, and the half-window that counts as "at the phrase peak".
+HUMANISATION_AGOGIC_MELODIC_EMPHASIS_MS: float = 5.0
+HUMANISATION_PHRASE_PEAK_BAND: float = 0.05
+
+# Melodic lead (ms / fractions). Extra lead announcing a phrase start,
+# the phrase-start band, and the reduction in fast passages.
+HUMANISATION_PHRASE_START_BAND: float = 0.1
+HUMANISATION_PHRASE_START_EXTRA_LEAD_MS: float = 5.0
+HUMANISATION_FAST_SUBDIVISION: int = 8
+HUMANISATION_FAST_LEAD_FACTOR: float = 0.5
+
+# Motor model (ms). Cost of large reaches and the rush on fast repeats.
+HUMANISATION_MOTOR_OCTAVE_SEMITONES: int = 12
+HUMANISATION_MOTOR_TWO_OCTAVE_SEMITONES: int = 24
+HUMANISATION_MOTOR_TWO_OCTAVE_EXTRA_MS: float = 15.0
+HUMANISATION_MOTOR_REPEAT_RUSH_MS: float = 5.0
+
+# Phrase dynamics envelope: bell-curve floor -> peak -> end multipliers.
+HUMANISATION_ENVELOPE_FLOOR: float = 0.85
+HUMANISATION_ENVELOPE_RISE: float = 0.30
+HUMANISATION_ENVELOPE_PEAK: float = 1.15
+HUMANISATION_ENVELOPE_FALL: float = 0.40
+
+# Harmonic-tension dynamics: interval-class -> tension (0 consonant ..
+# 1 harsh), the thresholds that count as audible/dissonant, the velocity
+# release on a resolution, the boost on a prepared dissonance, and the
+# window in which a preceding note can prepare a dissonance.
+HUMANISATION_INTERVAL_TENSION: dict[int, float] = {
+    0: 0.0, 1: 0.9, 2: 0.7, 3: 0.2, 4: 0.2, 5: 0.15,
+    6: 0.85, 7: 0.0, 8: 0.2, 9: 0.2, 10: 0.7, 11: 0.8,
+}
+HUMANISATION_UNKNOWN_INTERVAL_TENSION: float = 0.5
+HUMANISATION_TENSION_AUDIBLE: float = 0.3
+HUMANISATION_TENSION_DISSONANT: float = 0.5
+HUMANISATION_RESOLUTION_VELOCITY_DROP: int = 8
+HUMANISATION_PREPARED_VELOCITY_BOOST: int = 4
+HUMANISATION_PREPARATION_WINDOW_WHOLE: float = 0.5
+
+# Contour dynamics: pitch-height reference and the span over which the
+# configured contour range is reached (two octaves).
+HUMANISATION_CONTOUR_REFERENCE_PITCH: int = 60
+HUMANISATION_CONTOUR_SPAN_SEMITONES: int = 24
+
+# Articulation: a note shorter than this (whole notes) is "fast"; the
+# fixed gate adjustments for leaps, peaks, and resolutions.
+HUMANISATION_FAST_NOTE_WHOLE: float = 0.125
+HUMANISATION_LEAP_GATE: float = 0.95
+HUMANISATION_PEAK_MIN_GATE: float = 0.95
+HUMANISATION_RESOLUTION_MIN_GATE: float = 0.92
+
+# Notes inégales: the ratio must lie strictly inside this open band to be
+# applied (<= min disables it; > max is rejected as implausible).
+HUMANISATION_INEGALES_MIN_RATIO: float = 1.0
+HUMANISATION_INEGALES_MAX_RATIO: float = 3.0
+
+# General onset/duration floors (whole notes).
+HUMANISATION_MIN_DURATION_WHOLE: float = 0.01
+HUMANISATION_CONSECUTIVE_EPSILON_WHOLE: float = 0.01

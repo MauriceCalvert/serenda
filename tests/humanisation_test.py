@@ -1,0 +1,209 @@
+"""Checks for the deterministic humanisation layer (src/humanisation).
+
+Each validator ships with a fixture it must reject: the profile guard
+rejects an inverted velocity window; humanise rejects a missing base
+velocity and a non-positive tempo. The behavioural checks pin the
+audible properties — strong beats louder, paired eighths swung
+long-short, output reproducible, velocities inside the instrument
+window, onsets non-negative and on the tick grid.
+"""
+import dataclasses
+from fractions import Fraction
+
+import pytest
+
+from common.domain import Note
+from humanisation import humanise, load_profile
+from humanisation.analysis import PhraseSpan, phrases_by_bar
+from humanisation.profile import (
+    HumanisationProfile,
+    _DEFAULT_ARTICULATION,
+    _DEFAULT_DYNAMICS,
+    _DEFAULT_TIMING,
+)
+
+_METRE: tuple[int, int] = (4, 4)
+_BAR: Fraction = Fraction(1)
+_TEMPO: int = 96
+_TICKS_PER_WHOLE: int = 1920
+
+
+def _note(pitch: int, onset: Fraction, duration: Fraction, voice: int) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=voice,
+                degree=1)
+
+
+def _one_phrase(total: float) -> list[PhraseSpan]:
+    return [PhraseSpan(start=0.0, end=total, is_cadential=True)]
+
+
+def _dynamics_only_profile(**dynamics_overrides: object) -> HumanisationProfile:
+    """A profile that exercises one dynamics model at a time: timing and
+    articulation off, envelope flat, every additive term zero unless
+    overridden."""
+    fields: dict[str, object] = dict(
+        velocity_min=1,
+        velocity_max=127,
+        phrase_envelope_strength=0.0,
+        metric_weight_range=0,
+        harmonic_tension_boost=0,
+        contour_range=0,
+        voice_balance_melody=0,
+        voice_balance_thematic=0,
+    )
+    fields.update(dynamics_overrides)
+    dynamics = dataclasses.replace(_DEFAULT_DYNAMICS, **fields)
+    return HumanisationProfile(
+        name="dynamics_probe",
+        timing=_DEFAULT_TIMING,
+        dynamics=dynamics,
+        articulation=_DEFAULT_ARTICULATION,
+        enabled_models=("dynamics",),
+    )
+
+
+# --- Profile loading / merge -------------------------------------------------
+
+
+def check_style_overrides_instrument_in_merge() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    # Instrument keeps its velocity window; style overrides the gate and
+    # supplies the notes-inégales ratio.
+    assert profile.dynamics.velocity_min == 70
+    assert profile.dynamics.velocity_max == 90
+    assert profile.articulation.default_gate == 0.85
+    assert profile.articulation.notes_inegales_ratio == 1.5
+
+
+def check_profile_rejects_inverted_velocity_window() -> None:
+    bad = dataclasses.replace(
+        _DEFAULT_DYNAMICS, velocity_min=90, velocity_max=70)
+    with pytest.raises(AssertionError):
+        HumanisationProfile(
+            name="bad", timing=_DEFAULT_TIMING, dynamics=bad,
+            articulation=_DEFAULT_ARTICULATION, enabled_models=("dynamics",))
+
+
+# --- humanise guards (must reject) ------------------------------------------
+
+
+def check_humanise_rejects_missing_base_velocity() -> None:
+    notes = [_note(60, Fraction(0), Fraction(1, 4), voice=0)]
+    with pytest.raises(AssertionError):
+        humanise(notes=notes, base_velocity={1: 80},
+                 profile=load_profile("harpsichord", "baroque"),
+                 metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                 phrases=_one_phrase(1.0))
+
+
+def check_humanise_rejects_non_positive_tempo() -> None:
+    notes = [_note(60, Fraction(0), Fraction(1, 4), voice=0)]
+    with pytest.raises(AssertionError):
+        humanise(notes=notes, base_velocity={0: 80},
+                 profile=load_profile("harpsichord", "baroque"),
+                 metre=_METRE, tempo_bpm=0, bar_length=_BAR,
+                 phrases=_one_phrase(1.0))
+
+
+# --- Behaviour ---------------------------------------------------------------
+
+
+def check_metric_weight_makes_the_downbeat_louder() -> None:
+    profile = _dynamics_only_profile(metric_weight_range=20)
+    notes = [
+        _note(60, Fraction(0), Fraction(1, 4), voice=0),      # downbeat
+        _note(60, Fraction(1, 4), Fraction(1, 4), voice=0),   # weak beat 2
+    ]
+    out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.5))
+    by_onset = {n.onset: n.velocity for n in out}
+    assert by_onset[Fraction(0)] > by_onset[Fraction(1, 4)]
+
+
+def check_notes_inegales_swings_paired_eighths_long_short() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    notes = [
+        _note(60, Fraction(0), Fraction(1, 8), voice=0),
+        _note(62, Fraction(1, 8), Fraction(1, 8), voice=0),
+    ]
+    out = humanise(notes=notes, base_velocity={0: 80}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.25))
+    first = next(n for n in out if n.pitch == 60)
+    second = next(n for n in out if n.pitch == 62)
+    assert first.duration > second.duration
+    # And the short note's onset is pushed back to where the long one ends.
+    assert second.onset > Fraction(1, 8)
+
+
+def check_humanise_is_deterministic() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    notes = [
+        _note(72, Fraction(0), Fraction(1, 8), voice=0),
+        _note(60, Fraction(0), Fraction(1, 4), voice=1),
+        _note(74, Fraction(1, 8), Fraction(1, 8), voice=0),
+    ]
+    kwargs = dict(base_velocity={0: 84, 1: 72}, profile=profile, metre=_METRE,
+                  tempo_bpm=_TEMPO, bar_length=_BAR, phrases=_one_phrase(0.25))
+    first = humanise(notes=notes, **kwargs)
+    second = humanise(notes=notes, **kwargs)
+    assert first == second
+
+
+def check_velocities_stay_inside_the_profile_window() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    notes = [
+        _note(84, Fraction(0), Fraction(1, 8), voice=0),    # very high
+        _note(36, Fraction(0), Fraction(1, 2), voice=1),    # very low
+        _note(86, Fraction(1, 8), Fraction(1, 8), voice=0),
+    ]
+    out = humanise(notes=notes, base_velocity={0: 84, 1: 72}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.5))
+    for n in out:
+        assert profile.dynamics.velocity_min <= n.velocity \
+            <= profile.dynamics.velocity_max
+
+
+def check_onsets_are_non_negative_and_on_the_tick_grid() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    notes = [
+        _note(72, Fraction(0), Fraction(1, 8), voice=0),
+        _note(60, Fraction(0), Fraction(1, 4), voice=1),
+        _note(71, Fraction(1, 8), Fraction(1, 8), voice=0),
+    ]
+    out = humanise(notes=notes, base_velocity={0: 84, 1: 72}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.25))
+    for n in out:
+        assert n.onset >= Fraction(0)
+        assert n.duration > Fraction(0)
+        assert (n.onset * _TICKS_PER_WHOLE).denominator == 1
+        assert (n.duration * _TICKS_PER_WHOLE).denominator == 1
+
+
+def check_humanised_performance_differs_from_mechanical() -> None:
+    profile = load_profile(instrument="harpsichord", style="baroque")
+    base = {0: 84, 1: 72}
+    notes = [
+        _note(72, Fraction(0), Fraction(1, 8), voice=0),
+        _note(60, Fraction(0), Fraction(1, 4), voice=1),
+        _note(74, Fraction(1, 8), Fraction(1, 8), voice=0),
+        _note(76, Fraction(1, 4), Fraction(1, 8), voice=0),
+    ]
+    out = humanise(notes=notes, base_velocity=base, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.5))
+    # Velocity is no longer the flat per-voice constant.
+    assert any(n.velocity != base[n.voice] for n in out)
+    # At least one onset has moved off its mechanical position.
+    mechanical = {(n.pitch, n.voice): n.onset for n in notes}
+    assert any(n.onset != mechanical[(n.pitch, n.voice)] for n in out)
+
+
+def check_phrases_by_bar_marks_the_final_span_cadential() -> None:
+    spans = phrases_by_bar(total_whole=4.0, bar_whole=1.0, bars_per_phrase=2)
+    assert len(spans) == 2
+    assert spans[-1].is_cadential
+    assert not spans[0].is_cadential

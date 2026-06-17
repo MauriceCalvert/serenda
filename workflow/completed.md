@@ -1,5 +1,59 @@
 # Completed
 
+## 2026-06-17 22:38 Port the humanisation engine into src/ (deterministic)
+
+Operator wanted to hear whether humanisation is a worthwhile avenue, then
+asked to port the engine. Reassessing the Tier6 `humanisation/` profiles
+turned up the full picture: a real design doc (`docs/Tier5_Guides/
+humanisation.md`, with KTH calibration) AND the engine it specifies,
+fully built (~2,240 lines) in the retired andante project. Sérenda had
+salvaged the doc + the profile YAMLs but not the code.
+
+Ported the engine to `src/humanisation/` (profile, analysis, timing,
+dynamics, articulation, engine — 7 modules) adapted to Sérenda's model:
+times in whole-note Fractions (the `metric_weights.yaml` grid matches
+that unit exactly — no conversion), velocity produced by the layer
+(composition has none), and phrase/voice context derived from the
+FormalPlan (sections, entries) instead of andante's `lyric` string. The
+layer is decoupled from domain types (A006): it takes a `SourceNote`
+Protocol and primitive phrase/thematic tuples; the driver adapts the
+plan. Wired into `driver.compose` behind opt-in `humanise_profile`
+("instrument/style") and `compose_cli.py --humanise`; it shapes only the
+rendered `.mid` (checker/scorer/`.note`/returned notes stay mechanical —
+performance is not composition).
+
+Determinism (A005): the two andante RNG models (stochastic drift, touch
+variation) were dropped, not faked. The layer is a pure function of its
+inputs; re-running the humanised compose gives a byte-identical `.mid`
+(md5 verified). All constants in `common/constants.py`; profiles are data
+(A003). 11 new falsifiable checks (each validator ships a rejection
+fixture); full suite 517 passed / 3 skipped, unchanged.
+
+Cleanup: created live `data/humanisation/` from the Tier6 profiles minus
+the byte-identical `performance/` duplicate; deleted that duplicate from
+Tier6; fixed the design doc's §5.1 schema drift (it documented
+never-shipped key names) and added an implementation-status banner.
+Follow-ups filed: finding 0039 (melody velocity saturates at the ceiling
+post-clamp) + todo.md items (validation corpus, A001 declarative-rules
+pass, planner-side seeded stochastic).
+
+Pipeline run: `briefs/v1_freude_c.yaml` seed 42, mechanical vs
+`--humanise harpsichord/baroque`. Same 258 notes; humanised `.mid` has 21
+distinct velocities (70–90, the harpsichord window) vs 2, and all 258
+onsets shaped off-grid vs 0. Rendered both to WAV (Harpsichord_Zell) for
+the operator.
+
+Bob → Chaz checkpoint (read the rendered output):
+- Bob: the sewing-machine grid is gone — downbeats lean late, the melody
+  speaks just ahead of the bass, the line breathes through the phrase.
+  Clearly worth pursuing. Reservation: the soprano pins to the ceiling
+  and loses its dynamic arc; the rubato is mild and a touch regular.
+- Chaz: the layer sits cleanly after composition, determinism holds, and
+  it never imports domain types. Three diagnoses — velocity is summed
+  then clamped, so the melody saturates (filed 0039); the models still
+  use per-note `if` accumulation (A001 follow-up); and the §5.1 doc drift
+  (fixed this commit).
+
 ## 2026-06-17 21:45 SessionStart hook: auto-load CLAUDE.md mandated files
 
 Operator asked to guarantee (not just nudge) that CLAUDE.md's four

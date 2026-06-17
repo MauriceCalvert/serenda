@@ -32,6 +32,7 @@ class _SeedTask(NamedTuple):
     out: Path
     tempo: int
     bars: int | None
+    humanise: str | None
 
 
 class _SeedResult(NamedTuple):
@@ -59,6 +60,7 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
             output_dir=task.out,
             tempo_bpm=task.tempo,
             total_bars=task.bars,
+            humanise_profile=task.humanise,
         )
     except (AssertionError, ValueError) as exc:
         reason: str = str(exc).splitlines()[0][:60] if str(exc) else type(exc).__name__
@@ -102,6 +104,11 @@ def main() -> int:
         "--workers", type=int, default=0,
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
     )
+    parser.add_argument(
+        "--humanise", type=str, default=None, metavar="INSTRUMENT/STYLE",
+        help="apply the humanisation layer to the rendered .mid "
+             "(e.g. harpsichord/baroque); the .note stays mechanical",
+    )
     args = parser.parse_args()
 
     assert args.brief.exists(), f"Brief not found: {args.brief}"
@@ -112,7 +119,7 @@ def main() -> int:
     tasks: list[_SeedTask] = [
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
-            tempo=args.tempo, bars=args.bars,
+            tempo=args.tempo, bars=args.bars, humanise=args.humanise,
         )
         for seed in seeds
     ]

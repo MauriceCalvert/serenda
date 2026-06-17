@@ -1,5 +1,32 @@
 # Humanisation Engine: Architectural Plan
 
+## Implementation status (2026-06-17)
+
+A first deterministic implementation now lives in `src/humanisation/`,
+wired into `driver.compose` behind the opt-in `humanise_profile`
+argument ("instrument/style", e.g. `harpsichord/baroque`) and the
+`tools/compose_cli.py --humanise` flag. It runs as a **performance pass
+after composition**: the checker, scorer, returned notes and the `.note`
+file all keep the mechanical timing; only the rendered `.mid` is shaped.
+
+Scope of the port versus this plan:
+
+- **Implemented** — the analysis layer (metric, melodic, harmonic, plus
+  phrase and voice derived from the FormalPlan rather than the andante
+  `lyric` field), the timing models (rubato, agogic, melodic lead,
+  motor, notes inégales), the dynamics models (phrase envelope, metric
+  weight, harmonic tension, contour, balance), and articulation
+  (duration). Profiles load from `data/humanisation/`.
+- **Deliberately omitted** — §2.5 Stochastic Drift and §3.5 Touch
+  Variation. Both are RNG and would break the realisation-determinism
+  law (A005). They may return only as a *planner-side seeded* draw the
+  executor replays, never as live render-time randomness.
+- **Not yet built** — §4.2 Attack Shaping (no sample-envelope control in
+  the MIDI path) and the §"Validation Strategy" corpus comparison.
+
+The sections below are the original design rationale. Where a parameter
+name differs from the shipped schema, §5.1 (corrected) is authoritative.
+
 ## Philosophy
 
 Real musical timing isn't random noise on a grid. It's the physical trace of a mind navigating musical structure—anticipating, breathing, emphasising, relaxing. We model the *causes*, not the *effects*.
@@ -497,45 +524,54 @@ class AttackShape:
 
 ### 5.1 Profile Structure
 
+This is the **shipped schema** — the keys the loader
+(`src/humanisation/profile.py`) actually reads. One file per instrument
+under `data/humanisation/instruments/`, merged under a style file from
+`data/humanisation/styles/` (style overrides instrument). All timing
+values are milliseconds; gates are duration multipliers; velocities are
+MIDI 0–127. (The earlier draft of this section used a different,
+never-shipped vocabulary — `agogic_strength`, `rubato_range`,
+`velocity_range`, `default_duration_factor`; those names do not exist in
+the code.)
+
 ```yaml
-harpsichord:
-    timing:
-        melodic_lead: 0.018          # prominent
-        agogic_strength: 0.7         # subtle agogic accent
-        rubato_range: [0.95, 1.05]   # restrained
-    dynamics:
-        # Harpsichord has minimal dynamic range
-        velocity_range: [70, 90]     # compressed
-        phrase_envelope_strength: 0.3
-    articulation:
-        default_duration_factor: 0.88  # crisp
-        legato_overlap: 1.02
-
-piano:
-    timing:
-        melodic_lead: 0.022
-        agogic_strength: 1.0
-        rubato_range: [0.88, 1.12]   # more freedom
-    dynamics:
-        velocity_range: [40, 110]    # full range
-        phrase_envelope_strength: 1.0
-    articulation:
-        default_duration_factor: 0.92
-        legato_overlap: 1.08
-
-clavichord:
-    timing:
-        melodic_lead: 0.015
-        agogic_strength: 1.2         # very expressive
-        rubato_range: [0.85, 1.15]   # intimate, flexible
-    dynamics:
-        velocity_range: [50, 95]     # limited but real
-        phrase_envelope_strength: 1.2
-    articulation:
-        default_duration_factor: 0.95  # sustained
-        legato_overlap: 1.10
-        bebung_eligible: true        # vibrato on sustained notes
+# data/humanisation/instruments/harpsichord.yaml  (excerpt)
+timing:
+    melodic_lead_ms: 18.0          # melody leads the bass; prominent
+    agogic_downbeat_ms: 12.0       # downbeat lean
+    agogic_peak_ms: 20.0           # phrase-peak lean
+    agogic_syncopation_ms: -15.0   # syncope anticipates
+    rubato_max_decel: 0.95         # restrained cadential ritardando
+    rubato_cadence_start: 0.85     # where the ritardando begins (phrase pos)
+    motor_interval_coef: 6.0       # ms per semitone beyond an octave
+    stochastic_sigma: 0.006        # loaded but NOT used (RNG; A005)
+    stochastic_theta: 0.3          # loaded but NOT used (RNG; A005)
+dynamics:
+    velocity_min: 70               # compressed window (minimal dynamics)
+    velocity_max: 90
+    phrase_envelope_strength: 0.3
+    phrase_peak_position: 0.4
+    metric_weight_range: 4
+    harmonic_tension_boost: 6
+    contour_range: 5
+    voice_balance_melody: 5
+    voice_balance_thematic: 3
+    touch_variation: 2             # loaded but NOT used (RNG; A005)
+articulation:
+    default_gate: 0.88             # crisp
+    legato_gate: 1.02
+    staccato_gate: 0.55
+    phrase_end_gate: 0.82
+    fast_passage_gate: 0.85
+    # notes inégales come from the baroque style file:
+    # notes_inegales_ratio: 1.5    notes_inegales_threshold: 0.125
+enabled_models: [timing, dynamics, articulation]
 ```
+
+The `piano` and `clavichord` instrument files follow the same schema with
+wider velocity windows (40–110, 50–95) and more rubato; see the files
+under `data/humanisation/instruments/`. The frozen pre-port copies remain
+in `docs/Tier6_Reference/andante/data/humanisation/` for provenance.
 
 ---
 
