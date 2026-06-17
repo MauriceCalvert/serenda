@@ -15,6 +15,7 @@ from fractions import Fraction
 from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DOMINANT_PREP_BARS_FINAL,
+    DOMINANT_PREP_BARS_INTERMEDIATE,
     PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
 )
 from common.domain import (
@@ -622,8 +623,19 @@ def plan_entries(
     # --- Peroration: one entry ending DOMINANT_PREP_BARS_FINAL bars
     # before the final cadence begins, leaving an episode gap the
     # harmonic grid turns into the dominant preparation of the close
-    # (v1.2 Phase H item 4). Falls back to the flush position when the
-    # shifted one does not fit.
+    # (v1.2 Phase H item 4).
+    #
+    # #0035: a terminal PAC's dominant preparation is a reserved
+    # obligation, not discretionary fill (D002). The pre-#0035 fallback
+    # placed the peroration FLUSH against the cadence
+    # (final_start - entry_bars), leaving zero episode bars before the
+    # close, so the grid's _apply_dominant_prep found no bar and skipped
+    # the preparation entirely. The flush fallback is gone: a peroration
+    # is admitted only at a position that reserves at least
+    # DOMINANT_PREP_BARS_INTERMEDIATE (one bar of V pedal) before the
+    # cadence. When neither the full nor the minimal reservation fits,
+    # no peroration is placed -- the freed bars become the episode the
+    # grid overrides into the close's preparation, which is the point.
     final_start: int = final_cadence.bar - final_cadence.bars + 1
     taken: set[int] = set()
     for e in entries:
@@ -631,7 +643,7 @@ def plan_entries(
     pero_bar: int = -1
     for candidate in (
         final_start - entry_bars - DOMINANT_PREP_BARS_FINAL,
-        final_start - entry_bars,
+        final_start - entry_bars - DOMINANT_PREP_BARS_INTERMEDIATE,
     ):
         if candidate < 1:
             continue

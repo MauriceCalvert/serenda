@@ -71,9 +71,17 @@ before the final cadence begins (v1.2 Phase H item 4): the gap left
 behind becomes an episode the harmonic grid overrides into the
 dominant preparation of the close (V/V then a V pedal). When the
 shifted position does not fit (below bar 1, or colliding with a
-cadence or an earlier entry), the entry falls back to the flush
-position `final_start - entry_bars` (the pre-v1.2 placement; the
-grid then traces the skipped prep). Treatment chosen by
+cadence or an earlier entry), the entry falls back to a position that
+still reserves `DOMINANT_PREP_BARS_INTERMEDIATE` (1) bar,
+`final_start - entry_bars - 1` -- one bar of V pedal before the close.
+When *neither* reservation fits, **no peroration entry is placed**: the
+bars before the cadence stay episode-owned and the grid overrides them
+into the close's preparation. The pre-#0035 flush fallback
+(`final_start - entry_bars`, leaving zero episode bars) is gone -- it
+left the terminal PAC with no bar for its preparation, so
+`_apply_dominant_prep` skipped the dominant preparation entirely
+(finding #0035). A terminal PAC's preparation is a reserved obligation
+(D002), not discretionary fill. Treatment chosen by
 `treatment_for("peroration", tension, voice_count, pair)`.
 Same `delay` assignment rule as development.
 Peroration lead voice: the alternation continues from development.

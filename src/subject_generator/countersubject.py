@@ -62,6 +62,7 @@ def _load_cs_weights() -> dict[str, int]:
     weights: dict[str, int] = {
         "suspension_chain_bonus": 0,
         "suspension_individual_bonus": 0,
+        "strong_beat_dissonance_penalty": 0,
     }
     if path.exists():
         with path.open(encoding="utf-8") as fh:
@@ -114,6 +115,8 @@ def generate_countersubject(
         # reject, so the CS solve carries the same relaxable texture cost.
         line_span_excess_penalty=objective_weights.line_span_excess_penalty,
         line_span_soft_target=objective_weights.line_span_soft_target,
+        # #0036: wire-but-zeroed unprepared strong-beat dissonance price.
+        strong_beat_dissonance_penalty=expressive["strong_beat_dissonance_penalty"],
     )
     susp_types: frozenset[str] = frozenset()
 

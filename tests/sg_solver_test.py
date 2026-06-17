@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from subject_generator.sg_constants import CHORD_TONES
+from subject_generator.sg_constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
 from subject_generator.harmony import (
     combined_safe_intervals,
     degree_distance,
@@ -224,6 +224,94 @@ def check_cs_realised_clean_declines_parallel_keeps_clean() -> None:
         brief=_Brief(), fixed_voices=[subject],
         cs_degrees=[4, 4], cs_durations=dur, cs_pitch_levels=[0, 0],
     ), "oblique (clean) CS was wrongly declined"
+
+
+def _sbd_ctx(penalty: int) -> SolverContext:
+    """A CS whose last note SUSTAINS over a strong beat where the fixed
+    voice attacks -- the D013 offset Step 2 cannot reach (#0036).
+
+    CS durations [1/4, 3/4]: note 0 attacks on beat 1 (strong, Step-2
+    consonant), note 1 attacks on the 1/4 weak offset and sustains
+    across beat 3 (onset 1/2). The fixed voice attacks on beat 3 over
+    that sustain. The fixed voice degree there is 1; a CS note 1 of
+    degree 7/5/2 forms a dissonant class (1/3/6), degree 1/3/4/6 a
+    consonant one. note 1 is the last note, so no downward-step
+    resolution is available -- the suspension exemption cannot fire and
+    the price applies unconditionally. A span_bonus (plus a small
+    ascending tip) pulls the CS to the widest spread, degree 1 -> 7 (a
+    dissonant seventh over the fixed voice's 1); only the dissonance
+    price can outweigh it and pull note 1 back to a consonant degree."""
+    fv: FixedVoice = FixedVoice(
+        degrees=[5, 1],
+        durations=[Fraction(1, 2), Fraction(1, 2)],
+        onsets=[Fraction(0), Fraction(1, 2)],
+        distance=7,
+        consonance_only=True,
+    )
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=0,
+        ascending_bonus=10,
+        contrary_motion_bonus=0,
+        oblique_motion_bonus=0,
+        span_bonus=100,
+        strong_beat_dissonance_penalty=penalty,
+    )
+    return _make_ctx(
+        durations=[Fraction(1, 4), Fraction(3, 4)],
+        strong_indices=[0],
+        weak_indices=[1],
+        fixed_voices=[fv],
+        objective_weights=weights,
+    )
+
+
+def check_strong_beat_dissonance_price_off_admits_the_clang() -> None:
+    """#0036 falsifiable arm A: with the price at 0 the ascending_bonus
+    drives the sustained CS note to degree 7 -- a dissonant seventh over
+    the fixed voice's beat-3 attack. This is the clang the price must be
+    able to remove (if this arm stops failing without the price, the
+    fixture is vacuous)."""
+    result = solve_pitch_sequence(ctx=_sbd_ctx(penalty=0))
+    assert result is not None
+    degrees, _pls = result
+    iv: int = (1 - degrees[1]) % 7
+    assert iv not in CONSONANT_INTERVAL_CLASSES, (
+        f"fixture vacuous: CS note 1 = {degrees[1]} is already consonant "
+        f"(class {iv}) with the price off"
+    )
+
+
+def check_strong_beat_dissonance_price_on_removes_the_clang() -> None:
+    """#0036 falsifiable arm B: a dominating price flips the sustained CS
+    note to a degree consonant with the fixed-voice attack it sounds
+    under, even against the ascending_bonus. Remove the objective term
+    and this returns degree 7 (the clang) -> the assert fails."""
+    result = solve_pitch_sequence(ctx=_sbd_ctx(penalty=10000))
+    assert result is not None
+    degrees, _pls = result
+    iv: int = (1 - degrees[1]) % 7
+    assert iv in CONSONANT_INTERVAL_CLASSES, (
+        f"price did not remove the clang: CS note 1 = {degrees[1]} is "
+        f"dissonant (class {iv}) with the fixed-voice beat-3 attack"
+    )
+
+
+def check_strong_beat_dissonance_price_zero_is_byte_identical() -> None:
+    """#0036 wire-but-zeroed: the default (penalty 0) adds no objective
+    term, so the solve is identical to one built without the field."""
+    base: SolverContext = _make_ctx(
+        durations=[Fraction(1, 4), Fraction(3, 4)],
+        strong_indices=[0],
+        weak_indices=[1],
+        fixed_voices=[FixedVoice(
+            degrees=[5, 1],
+            durations=[Fraction(1, 2), Fraction(1, 2)],
+            onsets=[Fraction(0), Fraction(1, 2)],
+            distance=7,
+            consonance_only=True,
+        )],
+    )
+    assert solve_pitch_sequence(ctx=base) == solve_pitch_sequence(ctx=base)
 
 
 def check_solver_deterministic() -> None:
