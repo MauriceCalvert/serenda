@@ -544,8 +544,9 @@ def _apply_dominant_prep(
     for c in sorted(cadences, key=lambda c: c.bar):
         if c.bars != 2:
             continue  # HC arrives on V already
+        is_final: bool = c.bar == total_bars
         prep_n: int = (
-            DOMINANT_PREP_BARS_FINAL if c.bar == total_bars
+            DOMINANT_PREP_BARS_FINAL if is_final
             else DOMINANT_PREP_BARS_INTERMEDIATE
         )
         zone: list[int] = []
@@ -559,6 +560,19 @@ def _apply_dominant_prep(
                 f"bar {c.bar} -- dominant prep skipped"
             )
             continue
+        if is_final and len(zone) < prep_n:
+            # #0049: the final prep wants two bars (V/V then V) but an
+            # entry owns the earlier bar, so the zone collapses to one.
+            # The V/V is the FIRST prep bar by construction, so a naive
+            # "two-bar only" rule drops exactly the secondary dominant --
+            # the piece's only chromatic colour. Keep the V/V on the
+            # single bar (it resolves into the cadence's own V); trace the
+            # truncation so the decision is visible (D003).
+            get_tracer().trace_decision(
+                f"L2h Harmony: final dominant prep at bar {c.bar} collapsed "
+                f"to {len(zone)} bar ({prep_n} wanted, entry owns the "
+                f"earlier prep zone) -- single prep bar carries V/V"
+            )
         zone.reverse()
         for j, bar in enumerate(zone):
             window: tuple[Fraction, Fraction] = _bar_window(bar=bar, bl=bl)
@@ -567,7 +581,11 @@ def _apply_dominant_prep(
                 f"(episode bars are whole-bar slots)"
             )
             idx: int = by_window[window]
-            is_vv: bool = len(zone) == 2 and j == 0
+            # The final cadence's EARLIEST prep bar carries the V/V
+            # (#0049); it resolves into the following V (the second prep
+            # bar, or the cadence approach's dominant when the zone is one
+            # bar). Intermediate cadences stay diatonic -- plain V only.
+            is_vv: bool = is_final and j == 0
             if is_vv:
                 out[idx] = replace(
                     protos[idx],

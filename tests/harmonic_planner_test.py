@@ -162,6 +162,48 @@ def check_final_pac_gets_two_bar_prep_with_secondary_dominant() -> None:
     assert v.raised_natural_pcs == frozenset()
 
 
+def check_final_prep_collapsed_to_one_bar_still_carries_vv() -> None:
+    """#0049: when an entry owns the bar that would be the V/V (the
+    FIRST of the two final-prep bars), the prep zone collapses to one
+    bar. That single bar must still carry the V/V -- the piece's only
+    chromatic colour -- not default to a plain V. Falsifiable: the
+    pre-#0049 rule `is_vv = len(zone) == 2` makes this slot plain V and
+    this test fails (numeral 'V', raised_natural_pcs empty).
+
+    Layout (12 bars, C major): entry 1-2, episode 3-8, a one-bar
+    peroration entry at bar 9 (occupies the would-be V/V slot), a
+    one-bar episode at bar 10 (the surviving prep bar), final PAC 11-12.
+    """
+    peroration: EntrySpec = EntrySpec(
+        bar=9, local_key="C", lead_voice=0, treatment="statement",
+        register={0: (60, 84), 1: (40, 64)}, delay=None, entry_bars=1,
+        octaves={0: [], 1: []},
+    )
+    grid: HarmonicGrid = plan_harmonic_grid(
+        key_journey=[(1, "C")],
+        cadences=[_cadence(bar=12, ctype="PAC", key="C", bars=2)],
+        entries=[_entry(bar=1, key="C"), peroration],
+        episodes=[
+            _episode(start_bar=3, bars=6, key="C", reps=4),
+            _episode(start_bar=10, bars=1, key="C", reps=1),
+        ],
+        total_bars=12,
+        metre=METRE,
+        pair=_pair(),
+    )
+    vv: HarmonicSlot = slot_at(grid=grid, onset=9 * BL)   # bar 10, sole prep
+    assert vv.numeral == "V/V" and vv.is_dominant_prep, (
+        f"collapsed final prep must carry V/V, got {vv.numeral!r}"
+    )
+    # V/V in C is the D major triad: F# is the raised natural F (pc 5).
+    assert vv.raised_natural_pcs == frozenset({5})
+    # The cadence approach bar's dominant (bar 11 beat 3) follows; the
+    # V/V resolves into it (V/V -> [IV] V -> I, #0048 wontfix: the
+    # cadence keeps its own pre-dominant half).
+    approach_d: HarmonicSlot = slot_at(grid=grid, onset=10 * BL + BL / 2)
+    assert approach_d.numeral == "V" and approach_d.function == "D"
+
+
 def check_minor_hc_resolution_carries_the_leading_tone() -> None:
     grid: HarmonicGrid = plan_harmonic_grid(
         key_journey=[(1, "Am")],

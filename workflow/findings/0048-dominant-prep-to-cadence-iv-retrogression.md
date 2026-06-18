@@ -5,7 +5,7 @@ severity: medium
 scope: planner/harmonic-grid
 rules: [D004]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # Every full cadence reads V -> IV -> V -> I: the dominant prep deflates into the cadence's pre-dominant
@@ -65,3 +65,39 @@ dominant that deflates and re-climbs. Options (decide by ear, ruling 7):
 Option 1 is the cleanest: a dominant prolongation should not be
 interrupted by its own pre-dominant. D004 (separate melodic approach
 from harmonic formula): the harmonic formula here contradicts itself.
+
+## Resolution (wontfix, operator ruling 2026-06-18)
+
+The Direction above mis-located the fix. The cadence's sounding pitches
+come from a fixed TEMPLATE (`data/cadences/templates.yaml`,
+`cadenza_composta`), not from the harmonic grid; the grid drives only
+spelling (`cadence_renderer.render_cadence` -> `spell_lines`). The
+`cadenza_composta` 4/4 approach bar GENUINELY PLAYS a subdominant
+(soprano deg 4 beats 1-2, bass deg 4->2 beats 1-2, reaching deg 5 only
+on beats 3-4), so the `V -> IV -> V -> I` motion is real in the notes,
+not a grid mislabel. `_apply_dominant_prep` / `_cadence_bar_protos`
+report the truth.
+
+Dropping the grid's approach-IV label (the Direction's Option 1) would
+therefore be cosmetic: the grid would claim V while the template still
+plays IV, making the trace lie about what sounds. Removing the audible
+retrogression requires the approach bar to PLAY a dominant -- a
+template change, not a grid change. Because preps can precede
+`cadenza_composta`, `cadenza_doppia`, and `cadenza_trillata`, a complete
+fix (D014: no partial deferral) needs a continuous-dominant approach for
+every prepped full cadence -- prepared template variants plus a planner
+re-stamp of the affected `CadenceSpec`s after the grid is built (the
+template is chosen in `cadence_planner` before episode ownership
+exists, so prep-awareness is not available at selection time). That
+touches the tuned cadence-octave code (#0038/#0022/#0045) with real
+regression risk.
+
+Operator ruling: the post-prep `IV -> V -> I` is musically acceptable --
+a dominant pedal releasing into a cadential pre-dominant is idiomatic,
+and Bob/Chaz flagged the deflation without hearing it. The cost and
+regression risk of the template work are not justified for a medium
+finding. Only the coupled enrichment #0049 (the V/V) is implemented; its
+V/V resolves into the cadence's own pre-dominant (`V/V -> [IV] V -> I`),
+which the operator accepted. This finding is closed wontfix. If a future
+listening pass judges the retrogression genuinely deflating, reopen with
+the prepared-template scope above.
