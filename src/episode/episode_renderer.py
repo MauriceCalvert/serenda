@@ -768,6 +768,8 @@ def _decouple_locked_knots(
             slot=slot, frame_key=frame_key,
         )
 
+        knot_is_strong: bool = classify_beat(onset=k.onset, metre=metre) == "strong"
+
         def interval_class(pl: int) -> int:
             return ((((lower_opening - 1 + pl) % 7) + 1) - lead_deg) % 7
 
@@ -790,7 +792,18 @@ def _decouple_locked_knots(
 
         def knot_safe(pl: int) -> bool:
             cand_deg: int = ((lower_opening - 1 + pl) % 7) + 1
-            if interval_class(pl=pl) == 0:
+            ic: int = interval_class(pl=pl)
+            if ic == 0:
+                return False
+            # #0054: a pinned follower knot on a strong beat that forms a
+            # second/seventh with the leader is an unprepared strong-beat
+            # dissonance no soft cost can move (the knot has one legal
+            # level). Reject the dissonant classes at the choice point so
+            # the re-derivation picks a consonant chord tone instead.
+            # Classes 1/6 (2nd/7th) are dissonant under inversion either
+            # way; the tritone is handled below; the 4th is register-
+            # dependent and left to the crossing/spacing guards.
+            if knot_is_strong and ic in (1, 6):
                 return False
             if frozenset({cand_deg, lead_deg}) in tritone_pairs:
                 return False

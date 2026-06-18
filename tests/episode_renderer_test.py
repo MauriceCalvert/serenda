@@ -352,6 +352,43 @@ class CheckDecoupleLockedKnots:
                 f"leader's F"
             )
 
+    def check_rederived_strong_beat_avoids_second_against_leader(self) -> None:
+        # #0054: with the leader on degree 2, the nearest chord-tone
+        # target below (degree 3, the I-chord third) forms a SECOND with
+        # the leader. On a strong beat that is an unprepared strong-beat
+        # dissonance the pinned knot would foreclose (one legal pitch
+        # level, no soft cost can move it), so the re-derivation must
+        # reject the 2nd/7th classes there and pick a consonant tone.
+        # Falsifiable: drop the strong-beat guard and the strong-beat
+        # knots pin degree 3 (ic 1). The unison test above is the
+        # must-not-over-fire companion (consonant re-derivation intact).
+        leader: tuple[int, ...] = (1, 1, 1, 1, 1)  # degree 2 (pl 1, opening 1)
+        knots: list[EpisodeKnot] = _knots_at(pls=list(leader), opening=1)
+        result: list[EpisodeKnot] = _decouple_locked_knots(
+            f_knots=knots, f_grid=_quarter_grid(n=5), leader_pls=leader,
+            leader_degrees=_degs(pls=leader),
+            lower_opening=1, pl_low=-12, pl_high=12,
+            follower_is_above=False,
+            harmonic_grid=_c_major_grid(end=Fraction(2)),
+            frame_key="C", metre=METRE,
+            rep_onset=Fraction(0), bar_length=BAR,
+        )
+        # The re-derivation may THIN the knot mask, so index by onset, not
+        # position. Strong beats in 4/4 fall on onsets 0 and 1/2 (mod 1).
+        strong_onsets: list[Fraction] = [
+            k.onset for k in result if k.onset % BAR in (Fraction(0), BAR / 2)
+        ]
+        assert strong_onsets, "no strong-beat knots survived to assert on"
+        for k in result:
+            if k.onset % BAR not in (Fraction(0), BAR / 2):
+                continue
+            ic: int = (k.degree - 2) % 7  # interval vs leader degree 2
+            assert ic not in (1, 6), (
+                f"strong-beat knot at {k.onset} (degree {k.degree}) is a "
+                f"2nd/7th against the leader -- forbidden unprepared "
+                f"strong-beat dissonance (#0054)"
+            )
+
     def check_upper_follower_rederives_above_leader(self) -> None:
         # After a voice exchange the follower is the UPPER voice; its
         # re-derived knots must sit on its own side of the leader
