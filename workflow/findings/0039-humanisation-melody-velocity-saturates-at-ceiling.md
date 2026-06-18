@@ -5,7 +5,7 @@ severity: low
 scope: humanisation/dynamics
 rules: [D008]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Humanised melody velocity saturates at the profile ceiling, flattening the soprano's phrase shaping
@@ -47,3 +47,31 @@ velocity, then map the voice's per-piece range onto
 `[velocity_min, velocity_max]` so relative shaping survives compression.
 A pre-clamp soft-knee is the minimal version. Decide whether
 normalisation is per-voice or global before implementing.
+
+## Resolution
+
+`apply_dynamics` (`src/humanisation/dynamics.py`) no longer hard-clamps
+each note independently. It computes the raw expressive velocity for
+every note (envelope × anchored base + the additive offsets, lerped by
+intensity) and then fits the whole set into the instrument window with a
+new `_fit_to_window`:
+
+- **Global, not per-voice.** One mapping for all voices, so the
+  inter-voice balance the `voice_balance_*` offsets create is preserved.
+  A per-voice fit would hand every voice the full window and erase the
+  balance.
+- **Slide-if-fits, compress-only-if-wider.** A relief whose spread
+  already fits `[velocity_min, velocity_max]` is *slid* in unchanged
+  (never stretched — stretching would amplify the shaping back into the
+  blatancy finding 0039's sibling work removed). Only a spread wider than
+  the window is linearly compressed. Order is always preserved, so the
+  louder-intended note stays louder.
+
+Verified on seed 42 (`briefs/v1_freude_c.yaml`, intensity 0.35): soprano
+notes pinned at the ceiling fell from 11/142 to 1/142, the soprano line
+now spreads 81–90 (was an 80–90 plateau), and the bass still sits below
+it (70–78) — balance intact. New falsifiable check
+`check_overflowing_dynamics_keep_their_order_not_flat_topped` builds an
+ascending high line that overshoots the window and asserts the
+velocities stay strictly ordered; the old per-note clamp produced two
+equal ceiling values and fails it.

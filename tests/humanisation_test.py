@@ -121,6 +121,25 @@ def check_metric_weight_makes_the_downbeat_louder() -> None:
     assert by_onset[Fraction(0)] > by_onset[Fraction(1, 4)]
 
 
+def check_overflowing_dynamics_keep_their_order_not_flat_topped() -> None:
+    # An ascending high line whose raw expressive velocities overshoot the
+    # window must stay ordered, not collapse onto the ceiling (finding
+    # 0039). A hard clamp would make the top two notes both velocity_max.
+    profile = _dynamics_only_profile(
+        velocity_min=70, velocity_max=90, contour_range=40)
+    notes = [
+        _note(60, Fraction(0), Fraction(1, 4), voice=0),
+        _note(72, Fraction(1, 4), Fraction(1, 4), voice=0),
+        _note(84, Fraction(1, 2), Fraction(1, 4), voice=0),
+    ]
+    out = humanise(notes=notes, base_velocity={0: 84}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.75), intensity=1.0)
+    by_pitch = {n.pitch: n.velocity for n in out}
+    assert by_pitch[60] < by_pitch[72] < by_pitch[84]
+    assert by_pitch[84] <= profile.dynamics.velocity_max
+
+
 def check_notes_inegales_swings_paired_eighths_long_short() -> None:
     profile = load_profile(instrument="harpsichord", style="baroque")
     notes = [

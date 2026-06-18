@@ -1,5 +1,40 @@
 # Completed
 
+## 2026-06-18 14:39 Finding 0039: humanised melody no longer saturates at the ceiling
+
+The humanisation dynamics layer hard-clamped each note's velocity
+independently, so the high melody voice — whose contour + balance +
+metric boosts overshoot the narrow harpsichord window (70–90) — collapsed
+onto velocity 90, erasing the phrase envelope exactly where it matters.
+
+Fix in `src/humanisation/dynamics.py` `apply_dynamics`: compute every
+note's raw expressive velocity, then fit the whole set into the window
+with a new global `_fit_to_window` — slide the relief in when it already
+fits (no stretching, which would re-blatantise), linearly compress only
+when it is wider than the window, order always preserved. Global (one
+mapping for all voices) keeps the inter-voice balance; per-voice would
+erase it. Operator approved the audio A/B.
+
+Seed 42 @ intensity 0.35: soprano ceiling-pinned notes 11/142 -> 1/142,
+soprano spread 81–90, bass 70–78 (balance intact). New falsifiable
+check rejects the old flat-top. Full suite green.
+
+Bob -> Chaz checkpoint (read before/after .mid + rendered WAVs):
+- Bob: the soprano had a plateau at the top — every climb arrived at the
+  same loudness, so the line stopped phrasing once it got high. After the
+  fix the arc is continuous again: the high notes still lead but breathe
+  within a real range, and the bass keeps its place underneath. The
+  relief is there without tipping back into the "too blatant" zone.
+- Chaz: the fix is at the source (the velocity model), not a downstream
+  patch (D008). One global mapping preserves inter-voice balance; the
+  slide-not-stretch rule keeps an already-fitting relief unamplified;
+  determinism (A005) holds — `_fit_to_window` is a pure function of the
+  note set.
+
+Also filed finding 0042 (episode free tail over static harmony renders as
+rhythmically dead crotchets) — a separate composition defect, not part of
+this fix.
+
 ## 2026-06-18 12:17 Lab UI: toolbar labels, panel hide-toggles, resizable faults
 
 Three operator-requested tweaks to tools/lab/static/index.html (no

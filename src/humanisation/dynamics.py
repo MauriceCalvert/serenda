@@ -1,8 +1,8 @@
 """Dynamics models: the per-note performance velocity.
 
 The base velocity (the voice's nominal level) is scaled by a phrase
-envelope, then five additive offsets are summed and the result is clamped
-to the instrument's velocity window:
+envelope, then five additive offsets are summed, and the whole set is
+fitted into the instrument's velocity window (see `_fit_to_window`):
 
   phrase_envelope  — a bell curve: mf at the start, f at the peak, p at end
   metric_weight    — strong beats louder
@@ -100,28 +100,63 @@ def _balance_offsets(contexts: list[NoteContext],
     return offsets
 
 
+def _fit_to_window(raws: list[float], vmin: int, vmax: int) -> list[float]:
+    """Map raw expressive velocities into [vmin, vmax] preserving order, so
+    the dynamic shaping survives instead of being flattened against the
+    ceiling (finding 0039).
+
+    A relief that already fits the window is *slid* in unchanged — never
+    stretched, which would amplify the shaping back into blatancy. Only a
+    spread wider than the window is linearly compressed. The fit is global
+    (one mapping for all voices) so the inter-voice balance is preserved;
+    a per-voice fit would give every voice the full window and erase it.
+    """
+    lo: float = min(raws)
+    hi: float = max(raws)
+    window: float = vmax - vmin
+    span: float = hi - lo
+    if span <= window:
+        shift: float = 0.0
+        if hi > vmax:
+            shift = vmax - hi
+        elif lo < vmin:
+            shift = vmin - lo
+        return [r + shift for r in raws]
+    scale: float = window / span
+    return [vmin + (r - lo) * scale for r in raws]
+
+
 def apply_dynamics(notes: list[PerfNote], contexts: list[NoteContext],
                    profile: HumanisationProfile,
                    intensity: float) -> list[PerfNote]:
-    """Set the performance velocity. `intensity` in [0, 1] lerps the final
-    value from the flat base toward the fully-shaped value, so the dynamic
-    relief can be dialled down without retuning every coefficient."""
+    """Set the performance velocity. `intensity` in [0, 1] lerps each note
+    from its flat base toward the fully-shaped value; the shaped set is
+    then fitted into the instrument window (`_fit_to_window`) rather than
+    hard-clamped, so the relief is never flattened against the ceiling."""
+    if not notes:
+        return []
     dynamics: DynamicsProfile = profile.dynamics
+    vmin: int = dynamics.velocity_min
+    vmax: int = dynamics.velocity_max
     envelope: list[float] = _envelope(contexts, dynamics)
     metric: list[int] = _metric_offsets(contexts, dynamics)
     tension: list[int] = _tension_offsets(contexts, dynamics)
     contour: list[int] = _contour_offsets(notes, dynamics)
     balance: list[int] = _balance_offsets(contexts, dynamics)
 
-    result: list[PerfNote] = []
+    raws: list[float] = []
     for i, note in enumerate(notes):
-        base: int = note.velocity
+        # Anchor on the in-window base: a nominal level outside the
+        # instrument's range is lifted/lowered to the edge before shaping.
+        anchored: float = float(max(vmin, min(vmax, note.velocity)))
         shaped: float = (
-            base * envelope[i]
+            anchored * envelope[i]
             + metric[i] + tension[i] + contour[i] + balance[i]
         )
-        scaled: float = base + intensity * (shaped - base)
-        velocity: int = max(
-            dynamics.velocity_min, min(dynamics.velocity_max, round(scaled)))
-        result.append(replace(note, velocity=velocity))
-    return result
+        raws.append(anchored + intensity * (shaped - anchored))
+
+    fitted: list[float] = _fit_to_window(raws, vmin, vmax)
+    return [
+        replace(note, velocity=max(vmin, min(vmax, round(value))))
+        for note, value in zip(notes, fitted)
+    ]
