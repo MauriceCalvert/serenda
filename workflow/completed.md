@@ -1,6 +1,43 @@
 # Completed
 
-## 2026-06-18 Queue drain: cadence grid + strategy correction (#0049, #0048, #0053; #0046-47/#0050-52/#0044 re-dispositioned)
+## 2026-06-18 Bob -> Chaz checkpoint: Full / seeds 13, 42, 3331 (after the harmonic + episode-clang fixes)
+
+Pieces read: `output/ckpt_{42,3331,13}/full_C_*.note` (briefs/full.yaml,
+default tunables). All three generate, 0 hard errors.
+
+**Bob (perceptual).** The three pieces hold together -- clear entries,
+the subject is recognisable, and the closes land cleanly: the minor
+cadences sound their leading tone now (no hollow aeolian endings, high
+confidence), and the approach to each cadence gathers instead of sagging
+back on itself. One blemish recurs, and it is the loud one: nearly every
+time the second voice joins the theme at an entry, the two collide on the
+downbeat -- a second or a seventh that just sits there, unprepared (the
+opening pair-up around bars 4-6 in all three seeds; again at the close
+stretti, bars 22-29). High confidence: it reads identically across the
+seeds and it is the theme's own entry, so the ear goes straight to it.
+Two smaller interior rubs: a bare fourth mid-episode (seed 42 ~bar 15,
+seed 3331 ~bar 12) and a spot where the right hand dips under the left
+for about a beat (seed 42 ~bar 9, 3331 ~bar 10, 13 ~bar 30) -- medium
+confidence on how audible, but the crossing is real. Free-tail rhythm
+not yet separately audited (#0042).
+
+**Chaz (diagnosis).** Bob's recurring entry collision = the
+countersubject solve pinning a kopfmotiv-prefix / contour-locked knot
+that forms a 2nd/7th with the FIXED subject on a strong beat; one legal
+pitch level per knot, so the wired strong-beat price is inert. Root
+cause filed as #0056 (CS-side sibling of #0054); repros #0050/#0051
+re-pointed there; fix = constrain the CS knot at construction. The bare
+fourth and the dip-under = episode-side: a register-dependent P4 (#0052)
+and a leader-side persistent crossing (#0044), both on #0054; the
+contour-locked follower 2nd/7th clangs are already prevented (episode
+bar-8 cleared). The clean closes = #0045 cadence cantizans + the #0055
+spelling contract (verified G#/C# sound). The gathered approach = #0053
+(no dominant prep stamped before a self-prepared cadence). Cadence
+leading tones and the retrogression are resolved; the entry clangs
+(#0056) are the dominant remaining high-confidence fault, with the
+episode crossings (#0044) next.
+
+
 
 Goal: drain the finding queue to "Bob high-confidence clean" on Full
 (`briefs/full.yaml`, default tunables) seeds 13/42/3331. Baseline: all
