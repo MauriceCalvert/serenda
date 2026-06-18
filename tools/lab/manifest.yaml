@@ -215,6 +215,12 @@ groups:
         max: 60
         step: 5
         desc: "The live control for single (unchained) suspensions in the countersubject. The chain gate above stacks on top of this. Raise for a CS that leans into expressive clashes even when it can't chain them."
+      - key: strong_beat_dissonance_penalty
+        label: strong-beat dissonance price
+        min: 0
+        max: 40
+        step: 2
+        desc: "Discourages an unprepared dissonance landing on a strong beat while the countersubject sustains under a subject attack — the #0036 clang (the sour catch at run-0032 bars 4, 6, 23, 26). 0 = the frozen sound, clangs allowed; raise to make the CS solve prefer clean strong beats and pay a known cost when it cannot. Seconds and sevenths are penalised harder than fourths (a CS note that resolves down by step is exempt, so the price never fights a real suspension)."
       # --- sg_tunables.yaml: the CS objective + span knobs (moved here) ---
       - key: contrary_motion_bonus
         file: data/rules/sg_tunables.yaml
