@@ -5,6 +5,8 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import HUMANISATION_DEFAULT_INTENSITY
+
 
 TREATMENT_VOCABULARY: frozenset[str] = frozenset({
     "statement",
@@ -327,6 +329,11 @@ class ResolvedBrief:
     notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
     contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
     interval_vocabulary:    IntervalVocabulary
+    # Humanisation expressive intensity in [0, 1], owned by the genre
+    # (performance is otherwise out of scope; humanisation is the
+    # exception). The single knob the operator twiddles per genre; it
+    # scales the whole performance layer at render time.
+    humanisation_intensity: float = HUMANISATION_DEFAULT_INTENSITY
     anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
     # Affect-owned gesture admission (#0027): the head gestures this
     # affect admits, by name. A curated gesture is instantiated for the

@@ -1,5 +1,37 @@
 # Completed
 
+## 2026-06-18 15:03 Humanisation intensity is a genre-owned knob
+
+Operator ruling: performance is out of scope, humanisation is the one
+exception, and it should be a single intensity knob the operator twiddles
+per genre. Implemented exactly that.
+
+`humanisation_intensity` (float in [0, 1]) is now a `data/genres/
+*.genre.yaml` field (all three shipped genres set 0.35). It overlays via
+the brief like any genre field, is validated to [0, 1] at resolve time
+(faulty YAML rejected with a clear message — not deep in the renderer),
+and rides on `ResolvedBrief.humanisation_intensity`. `driver.compose`
+threads it into `humanise(intensity=...)`. `HUMANISATION_DEFAULT_INTENSITY`
+(0.35) is the fallback when a genre omits it; the field defaults to that
+constant so the existing `ResolvedBrief` constructors/tests are
+unchanged.
+
+Pipeline check (seed 42 invention): genre 0.35 -> soprano vel 81–90,
+1378 ticks of timing shift; brief override 0.80 -> 77–90, 3067 ticks. The
+knob bites end to end. Two new falsifiable resolver checks (genre value
+flows + brief override; out-of-range rejected). Full suite green.
+
+Bob -> Chaz checkpoint:
+- Bob: one dial now sets how much each genre breathes. At 0.35 the
+  invention is gently inflected; pushed up it visibly loosens — more
+  rubato, wider dynamics. The right single control to find a genre's
+  level by ear.
+- Chaz: intensity is data (A003), owned by the genre, validated at the
+  brief boundary, and flows genre -> ResolvedBrief -> compose -> humanise
+  as a pure float — determinism (A005) untouched. The field default ties
+  to the one constant (no duplicated 0.35), and the brief override is
+  free via the existing genre overlay; no new override path invented.
+
 ## 2026-06-18 14:39 Finding 0039: humanised melody no longer saturates at the ceiling
 
 The humanisation dynamics layer hard-clamped each note's velocity

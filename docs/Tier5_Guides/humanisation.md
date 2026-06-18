@@ -25,14 +25,20 @@ Scope of the port versus this plan:
 - **Not yet built** — §4.2 Attack Shaping (no sample-envelope control in
   the MIDI path) and the §"Validation Strategy" corpus comparison.
 
-A single `intensity` dial in [0, 1] (default 0.35,
-`HUMANISATION_DEFAULT_INTENSITY`) scales every timing shift, dynamic
+A single `intensity` dial in [0, 1] scales every timing shift, dynamic
 deviation and articulation gate toward the mechanical original;
 `intensity=0` is bit-for-bit mechanical, `1.0` is the raw model output
-(which reads as blatant). It is a parameter of `humanise()`, exposed by
-`tools/humanise_midi.py --intensity`. The melodic-lead model advances
-only the melody (the andante version also delayed the accompaniment,
-doubling the separation into an audible flam on every simultaneity).
+(which reads as blatant). **The intensity is owned by the genre**
+(`humanisation_intensity` in `data/genres/*.genre.yaml`, brief-
+overridable, validated to [0, 1] at resolve time): performance shaping
+is otherwise out of scope, and this one knob is the deliberate
+exception — the operator twiddles it per genre until happy. It flows
+genre → `ResolvedBrief.humanisation_intensity` → `driver.compose` →
+`humanise(intensity=...)`. `HUMANISATION_DEFAULT_INTENSITY` (0.35) is the
+fallback when a genre omits it; `tools/humanise_midi.py --intensity`
+overrides it for standalone files. The melodic-lead model advances only
+the melody (the andante version also delayed the accompaniment, doubling
+the separation into an audible flam on every simultaneity).
 
 The sections below are the original design rationale. Where a parameter
 name differs from the shipped schema, §5.1 (corrected) is authoritative.

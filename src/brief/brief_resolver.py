@@ -14,6 +14,7 @@ from subject_generator.gestures import load_head_gestures
 from exordium.exordium_recipe import load_recipe
 from common.constants import (
     _ROOT,
+    HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_JOURNEY_SALT,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_EXORDIUM,
@@ -341,6 +342,13 @@ def resolve(
         logger.warning(TRIPLE_INVERSION_WARNING)
 
     # Step 9 -- Build and return ResolvedBrief.
+    humanisation_intensity = float(
+        merged.get("humanisation_intensity", HUMANISATION_DEFAULT_INTENSITY))
+    assert 0.0 <= humanisation_intensity <= 1.0, (
+        f"humanisation_intensity must lie in [0, 1], got "
+        f"{humanisation_intensity}; fix the genre file or brief"
+    )
+
     return ResolvedBrief(
         genre=brief["genre"],
         affect=affect_name,
@@ -369,6 +377,7 @@ def resolve(
         notes_per_bar=tuple(notes_per_bar_raw),
         contour=contour,
         interval_vocabulary=interval_vocabulary,
+        humanisation_intensity=humanisation_intensity,
         anacrusis=anacrusis,
         allowed_gestures=allowed_gestures,
     )

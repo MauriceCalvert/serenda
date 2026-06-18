@@ -56,6 +56,34 @@ def check_anacrusis_from_genre_with_brief_override(dirs):
     assert flat.anacrusis == Fraction(0)
 
 
+def check_humanisation_intensity_from_genre_with_brief_override(dirs):
+    """The one performance knob is genre-owned (every shipped genre sets
+    it) and a brief can override it."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention"},
+    )
+    assert result.humanisation_intensity == 0.35
+    louder = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "humanisation_intensity": 0.6},
+    )
+    assert louder.humanisation_intensity == 0.6
+
+
+def check_humanisation_intensity_out_of_range_rejected(dirs):
+    """External data is faulty until proven otherwise: a value outside
+    [0, 1] must be rejected at resolve time, not deep in the renderer."""
+    with pytest.raises(AssertionError):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=dirs["affects_dir"],
+            brief={"genre": "invention", "humanisation_intensity": 1.5},
+        )
+
+
 def check_minor_brief_journey_keeps_minor_tonic(dirs):
     """#0012: a minor brief's tonic areas must resolve to the minor
     tonic, not the parallel major."""

@@ -360,9 +360,11 @@ def _humanise_events(
     metre: tuple[int, int],
     tempo_bpm: int,
     spec: str,
+    intensity: float,
 ) -> list[_Event]:
     """Render the performance MIDI events through the humanisation layer.
-    `spec` is "instrument/style" (e.g. "harpsichord/baroque")."""
+    `spec` is "instrument/style" (e.g. "harpsichord/baroque"); `intensity`
+    in [0, 1] is the genre-owned expressive dial."""
     instrument, _, style = spec.partition("/")
     assert instrument and style, (
         f"humanise profile must be 'instrument/style', got {spec!r}"
@@ -380,6 +382,7 @@ def _humanise_events(
         bar_length=bl,
         phrases=_humanisation_phrases(sections=sections, total_whole=total_whole),
         thematic_spans=_thematic_spans(plan=plan, bl=bl),
+        intensity=intensity,
     )
     return [
         _Event(
@@ -678,6 +681,7 @@ def compose(
                 metre=brief.metre,
                 tempo_bpm=tempo_bpm,
                 spec=humanise_profile,
+                intensity=brief.humanisation_intensity,
             )
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
