@@ -27,6 +27,7 @@ from common.constants import (
     PIECE_PERFECT_SEMITONE_CLASSES,
     PIECE_STEP_MAX_SEMITONES,
     PIECE_VALID_METRE_DENOMINATORS,
+    PIECE_VERTICAL_MIN_DURATION,
     PIECE_WARNING_KINDS,
 )
 from common.domain import HarmonicGrid, Note
@@ -649,6 +650,13 @@ def _check_pair_dissonance(
         assert na is not None and nb is not None, "common offset lost a note"
         iv: int = abs(na.pitch - nb.pitch) % 12
         if iv in PIECE_CONSONANT_SEMITONE_CLASSES:
+            continue
+        # Figuration gate: a dissonance is a structural vertical only when
+        # both sounding notes carry harmonic weight. If either member is
+        # briefer than an eighth (a passing/turn semiquaver merely coinciding
+        # with the beat), the clash is melodic figuration the ear does not
+        # hear as harmony, not an unprepared dissonance.
+        if min(na.duration, nb.duration) < PIECE_VERTICAL_MIN_DURATION:
             continue
         # Pedal exemption (R015 as amended, v1_3_plan item 10):
         # dissonance over a pedal point is assessed among the voices

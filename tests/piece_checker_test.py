@@ -23,6 +23,7 @@ METRE: tuple[int, int] = (4, 4)
 Q: Fraction = Fraction(1, 4)   # crotchet
 H: Fraction = Fraction(1, 2)   # minim
 E: Fraction = Fraction(1, 8)   # quaver
+S: Fraction = Fraction(1, 16)  # semiquaver
 
 
 def _n(pitch: int, onset: Fraction, duration: Fraction, voice: int) -> Note:
@@ -252,6 +253,29 @@ def check_accepts_accented_passing_tone() -> None:
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
     assert "unprepared_dissonance" not in _kinds(faults), (
         f"Accented passing tone wrongly rejected: {faults}"
+    )
+
+
+def check_accepts_sub_eighth_figuration_on_strong_beat() -> None:
+    """A semiquaver clashing on a strong beat is melodic figuration, not a
+    structural vertical, and must NOT be flagged (figuration gate).
+
+    Upper LEAPS into G4 on beat 3 (a 1/16) and leaps away to B4 — so the
+    accented-passing exemption does NOT apply: only the duration gate can
+    spare it. G4 over the held A3 is a m7. Compare
+    `check_rejects_leapt_into_strong_beat_dissonance`, identical in shape
+    but with a crotchet on the beat, which stays flagged.
+    """
+    notes: list[Note] = [
+        _n(72, Fraction(0), H, 0),       # C5 over A3: m3, fine on beat 1
+        _n(67, H, S, 0),                 # G4 semiquaver on beat 3, leapt into
+        _n(71, H + S, H - S, 0),         # leaps away to B4, fills the bar
+        _n(57, Fraction(0), Q * 3, 1),   # A3 held under beat 3: G4/A3 = m7
+        _n(60, Q * 3, Q, 1),             # C4
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "unprepared_dissonance" not in _kinds(faults), (
+        f"Sub-eighth figuration wrongly flagged as a vertical: {faults}"
     )
 
 
