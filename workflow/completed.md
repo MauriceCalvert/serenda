@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-06-18 15:52 Episode free-tail D013 parallel prevention (#0043)
+
+Closed #0043: the episode free tail emitted a realised parallel octave at
+a bar seam (lab full/C/3331, bar 12→13: bass C3/upper C4 → bass D3/upper
+D4) that the solver never saw. HC3 samples parallels at the follower's
+attacks against the leader resampled onto the follower grid; a leader
+neighbour figure (D4–C4–D4) dipping to C4 *during the follower's sustain*
+resamples to a static D4, so `both_move` is false and HC3 stays silent.
+Same span as #0042; the realised-pitch leak class of #0023/#0028.
+
+Fixed at source (D010, not a downstream re-check): the parallel hard
+constraint now reads the leader's value at the common offset just before
+each follower attack (latest attack < onset) via a new optional
+`ExistingVoiceGrid.pre_pitch_levels`, used in the HC3/HC6 block only;
+`None` falls back to the attack-sampled previous (other call sites
+byte-identical). `_resample_pre_attack_pls` feeds it in the free-tail
+follower solves. Output: the bass's two bar-13 pitches (D3, F#3) reorder
+so the consonant F#3 (G-major leading tone, a sixth under the upper D4)
+lands on the downbeat — same pitches, parallel gone.
+
+Verify: seed 3331 hard_fault_count 1.0 → 0.0, no new fault; five-seed
+batch (Freude C 42/7/13, Klage Am 99/2026) at gesture_pool_bias 0 AND 0.5
+zero criterion-2 errors; pytest 521 passed/3 skipped; validate.py OK.
+Bob perceptual checkpoint: clean improvement, ship it (Chaz pass not run).
+Systemic root (attack-sampled `%7` vs realised surface, #0023/#0028)
+remains a tracked follow-up.
+
 ## 2026-06-18 15:19 Lab: live intensity slider (re-humanise without recompose)
 
 Operator wanted to twiddle intensity and hear it immediately. Since
