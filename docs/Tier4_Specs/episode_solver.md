@@ -385,7 +385,7 @@ def hard_constraint_cost(
 |---|---|---|
 | HC1 | Anti-stasis | any `prev_pl == curr_pl` repeat — EXCEPT under the suspension license below |
 | HC2 | Spacing ceiling | `abs(curr_pl - leader_curr_pl) > config.max_spacing` |
-| HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t |
+| HC3 | Parallel perfects | Both voices move, same perfect interval class at t-1 and t. The leader's t-1 vertical is read at the common offset just BEFORE this voice's attack (`ExistingVoiceGrid.pre_pitch_levels`) when supplied, not its attack-sampled value, so a leader move landing during this voice's sustain — a figure or neighbour the attack-sampled resample collapses — is still seen (#0023 realised-parallel leak). Falls back to the attack-sampled previous when `pre_pitch_levels` is None. |
 | HC6 | Similar-motion leaps | Both voices leap >= third (step >= 2) in same direction into perfect consonance |
 | HC7 | Strong-beat parallels | Same perfect interval on consecutive strong/moderate beats separated by one weak beat |
 

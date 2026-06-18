@@ -347,6 +347,62 @@ class CheckSolverIntegration:
                         f_dir != 0 and l_dir != 0 and (f_dir > 0) == (l_dir > 0)
                     ), f"Parallel perfect at position {i}"
 
+    def check_solve_rejects_parallel_via_pre_attack_leader(self) -> None:
+        """A leader move that lands between this voice's attacks (a figure
+        or neighbour during its sustain) completes a realised D013 parallel
+        the attack-sampled check cannot see (#0023). pre_pitch_levels carry
+        the leader's value at the common offset just before each attack, so
+        the parallel block fires.
+
+        Setup: leader (above) reads (8,8,7) at the follower's three
+        attacks — STATIC across the first transition, so the attack-sampled
+        previous (8) never parallels. But the leader dipped to pl 7 between
+        the first two attacks (pre=(8,7,8)); against the follower's
+        sustained pl 0 that is an octave, and the follower's only
+        non-stasis move (to pl 1, an octave against the sounding pl 8)
+        completes parallel octaves at the pre-frame offsets. With the
+        range stasis-locking every other option, that parallel IS the only
+        path: without pre the solver takes it; with pre it is blocked."""
+        sounding: tuple[int, ...] = (8, 8, 7)
+        degrees: tuple[int, ...] = tuple(((p) % 7) + 1 for p in sounding)
+        pre: tuple[int, ...] = (8, 7, 8)
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+        ]
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+        ]
+
+        def _solve(pre_pls: tuple[int, ...] | None):
+            leader = ExistingVoiceGrid(
+                degrees=degrees, pitch_levels=sounding,
+                opening_degree=1, is_above=True, pre_pitch_levels=pre_pls,
+            )
+            return solve_episode_voice(
+                rhythm_grid=grid, knots=knots, existing_voice=leader,
+                pl_low=0, pl_high=2, opening_degree=1,
+                metre=(4, 4), mode="major",
+            )
+
+        # Control: the attack-sampled check is blind to the dip, so the
+        # parallel path (0, 1, 2) is taken — this IS the leak.
+        control = _solve(None)
+        assert control is not None and control.pitch_levels == (0, 1, 2), (
+            f"control should expose the leak, got "
+            f"{None if control is None else control.pitch_levels}"
+        )
+
+        # Fix: pre_pitch_levels reveal the dip; the only path parallels and
+        # is now hard-blocked, so the solve fails rather than emit it.
+        fixed = _solve(pre)
+        assert fixed is None or fixed.pitch_levels != (0, 1, 2), (
+            f"pre-attack parallel was not prevented, got "
+            f"{None if fixed is None else fixed.pitch_levels}"
+        )
+
     def check_solve_suspension_preferred(self) -> None:
         leader = ExistingVoiceGrid(
             degrees=(4, 4, 4, 4),

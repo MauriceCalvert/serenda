@@ -1061,6 +1061,31 @@ def _resample_to_grid(
     return tuple(target_degrees), tuple(target_pls)
 
 
+def _resample_pre_attack_pls(
+    result: SolverResult,
+    source_grid: list[tuple[Fraction, Fraction]],
+    target_grid: list[tuple[Fraction, Fraction]],
+) -> tuple[int, ...]:
+    """For each target onset, the source pitch level at the latest source
+    ATTACK STRICTLY BEFORE it — the leader's vertical at the common offset
+    just before this voice attacks. Differs from _resample_to_grid (which
+    takes the note sounding AT the onset) only when a source attack lands
+    between two target onsets; then it captures that intervening leader
+    move so the parallel check sees it (#0023 realised-parallel leak). At
+    the first target onset there is no earlier attack, so it returns the
+    opening value (unused: the solver evaluates transitions from t>=1)."""
+    pre_pls: list[int] = []
+    for t_onset, _ in target_grid:
+        idx: int = 0
+        for i, (s_onset, _) in enumerate(source_grid):
+            if s_onset < t_onset:
+                idx = i
+            else:
+                break
+        pre_pls.append(result.pitch_levels[idx])
+    return tuple(pre_pls)
+
+
 def _get_transform(name: str, transforms: list[TransformSpec]) -> TransformSpec:
     """Look up a TransformSpec by name."""
     for t in transforms:
@@ -2459,10 +2484,16 @@ def render_episode(
                 source_grid=list(leader_free_grid.positions),
                 target_grid=list(follower_free_grid.positions),
             )
+            ft_pre_p: tuple[int, ...] = _resample_pre_attack_pls(
+                result=ft_leader,
+                source_grid=list(leader_free_grid.positions),
+                target_grid=list(follower_free_grid.positions),
+            )
             ft_existing: ExistingVoiceGrid = ExistingVoiceGrid(
                 degrees=ft_resampled_d, pitch_levels=ft_resampled_p,
                 opening_degree=upper_open,
                 is_above=(leader_voices[-1] == 0),
+                pre_pitch_levels=ft_pre_p,
             )
             ft_f_knots: list[EpisodeKnot] = [
                 EpisodeKnot(onset=ff_first, degree=lower_open,
@@ -2559,10 +2590,16 @@ def render_episode(
                         source_grid=list(leader_free_grid.positions),
                         target_grid=list(follower_free_grid.positions),
                     )
+                    pl_pre_p: tuple[int, ...] = _resample_pre_attack_pls(
+                        result=plain_leader,
+                        source_grid=list(leader_free_grid.positions),
+                        target_grid=list(follower_free_grid.positions),
+                    )
                     pl_existing: ExistingVoiceGrid = ExistingVoiceGrid(
                         degrees=pl_rd, pitch_levels=pl_rp,
                         opening_degree=upper_open,
                         is_above=(leader_voices[-1] == 0),
+                        pre_pitch_levels=pl_pre_p,
                     )
                     plain_follower = solve_episode_voice(
                         rhythm_grid=list(follower_free_grid.positions),

@@ -46,11 +46,22 @@ class EpisodeKnot:
 
 @dataclass(frozen=True)
 class ExistingVoiceGrid:
-    """The other voice's degrees and pitch levels at each grid position."""
+    """The other voice's degrees and pitch levels at each grid position.
+
+    pitch_levels carry the leader's value SOUNDING AT each grid onset
+    (sustain-aware resample). pre_pitch_levels, when supplied, carry the
+    leader's value at its latest ATTACK strictly BEFORE each grid onset —
+    the leader's vertical at the common offset immediately preceding this
+    voice's attack. The parallel-perfect check reads pre_pitch_levels so
+    it sees a leader move that lands between this voice's attacks (a
+    figure or neighbour during a sustain); the attack-sampled
+    pitch_levels alone miss it (the #0023 realised-parallel leak). None =
+    fall back to the attack-sampled previous value (no behaviour change)."""
     degrees: tuple[int, ...]
     pitch_levels: tuple[int, ...]
     opening_degree: int
     is_above: bool
+    pre_pitch_levels: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -885,6 +896,15 @@ def _find_path(
     leader_pls: tuple[int, ...] = existing_voice.pitch_levels if has_leader else tuple(0 for _ in range(n))
     leader_opening: int = existing_voice.opening_degree if has_leader else 1
     is_above: bool = existing_voice.is_above if has_leader else False
+    # Leader value at the common offset immediately BEFORE each of this
+    # voice's attacks — used only by the parallel-perfect check so it
+    # catches a leader move landing during this voice's sustain (#0023
+    # realised-parallel leak). None -> use the attack-sampled previous.
+    leader_pre_pls: tuple[int, ...] | None = (
+        existing_voice.pre_pitch_levels
+        if has_leader and existing_voice.pre_pitch_levels is not None
+        else None
+    )
 
     # Precompute constants for the inner loop
     od_minus1: int = opening_degree - 1
@@ -992,6 +1012,12 @@ def _find_path(
         chord_t: frozenset[int] | None = gp.chord_tones
         lp_prev: int = leader_pls[t - 1]
         lp_curr: int = leader_pls[t]
+        # Parallel-check previous: the leader's value at the common
+        # offset just before this voice's attack at t (its latest attack
+        # < onset[t]); equals lp_prev when no leader attack falls in the
+        # gap (#0023). Used ONLY in the HC3/HC6 parallel block below.
+        lp_prev_par: int = leader_pre_pls[t] if leader_pre_pls is not None else lp_prev
+        l_prev_deg_par: int = ((lod_minus1 + lp_prev_par) % 7) + 1
 
         curr_cost_map: dict[State, float] = {}
         curr_pred_map: dict[State, State | None] = {}
@@ -1065,12 +1091,16 @@ def _find_path(
                         if sp_dist > cfg_max_spacing:
                             continue
 
-                        # HC3: parallel perfects
+                        # HC3: parallel perfects. The "previous" leader
+                        # vertical is taken at the common offset just
+                        # before this attack (lp_prev_par), so a leader
+                        # move landing during this voice's sustain is
+                        # seen (#0023 realised-parallel leak).
                         f_dir: int = diff
-                        l_dir: int = lp_curr - lp_prev
+                        l_dir: int = lp_curr - lp_prev_par
                         both_move: bool = f_dir != 0 and l_dir != 0
                         if both_move:
-                            prev_iv: int = (prev_deg - l_prev_deg) % 7
+                            prev_iv: int = (prev_deg - l_prev_deg_par) % 7
                             curr_iv: int = (curr_deg - l_curr_deg) % 7
                             if prev_iv in PERFECT_INTERVAL_CLASSES and curr_iv in PERFECT_INTERVAL_CLASSES:
                                 if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
@@ -1386,6 +1416,14 @@ def solve_episode_voice(
         )
         assert len(existing_voice.pitch_levels) == len(rhythm_grid), (
             f"existing_voice pitch_levels has {len(existing_voice.pitch_levels)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+        assert (
+            existing_voice.pre_pitch_levels is None
+            or len(existing_voice.pre_pitch_levels) == len(rhythm_grid)
+        ), (
+            f"existing_voice pre_pitch_levels has "
+            f"{len(existing_voice.pre_pitch_levels or ())} entries, "
             f"grid has {len(rhythm_grid)}"
         )
 
