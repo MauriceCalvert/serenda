@@ -68,7 +68,8 @@ bar has exactly one owner). Per bar:
 | owner | slots |
 |---|---|
 | cadence, approach bar (full) | half-bar PD (IV) then half-bar D (true V) |
-| cadence, resolution bar | T (I) for PAC/IAC; vi for DC; true V for HC |
+| cadence, resolution bar (full) | half-bar D (true V, held) then half-bar T: I for PAC/IAC, vi for DC (#0043) |
+| cadence, resolution bar (HC) | true V (whole bar — the half cadence arrives on the dominant) |
 | cadence, HC approach bar | half-bar T then half-bar PD |
 | entry | best-fit chord of the LEAD LINE's strong-beat degrees in the bar (treatment-transformed: inversions are mirrored first; v1.3 item 5 — replaced the tonic-half/dominant-half guess that declared dominants over content outlining nothing of the kind, #0014); falls back to the old convention when the line ends before the bar |
 | episode, inside repetitions | root = wrap(1 + transposition_interval * rep + pl_offset) — the root the voices actually sound |
@@ -83,8 +84,13 @@ overridden (the subject statement takes precedence); a cadence with
 no episode bar before it gets no prep and the skip is traced
 (`L2h Harmony: ... dominant prep skipped`).
 
-Half-bar slots exist only in cadence approach bars and nowhere else:
-that concentration IS the harmonic-rhythm acceleration of item 5.
+Half-bar slots exist only in cadence approach and resolution bars and
+nowhere else: that concentration IS the harmonic-rhythm acceleration of
+item 5. Across a full cadence the dominant is one held chord spanning
+the barline (approach beat 3 through resolution beat 2), because the
+2-bar templates resolve on resolution beat 3, not the downbeat; the
+cantizans leading tone sounds in the resolution bar's first (D) half and
+takes its raise warrant from there (#0043).
 
 ## The dominant upgrade rule (OD-1/B2)
 

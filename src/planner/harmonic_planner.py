@@ -364,9 +364,17 @@ def _cadence_bar_protos(
                    numeral_override=None, is_dominant_prep=False),
         ]
 
-    # Full cadences (PAC/IAC/DC): approach bar PD | D, resolution T/vi.
+    # Full cadences (PAC/IAC/DC): approach bar PD | D, resolution D | T/vi.
+    # The 2-bar full-cadence templates hold the dominant across the
+    # barline (cadenza_composta bass deg 5 spans rel 0.5-1.5), resolving
+    # on beat 3 of the resolution bar. The resolution bar's first half is
+    # therefore still the (true) dominant: this is where the cantizans
+    # leading tone sounds, so it must carry the dominant-function warrant
+    # or spell_lines leaves it natural and the checker rejects the raise
+    # (#0043). The two D half-slots across the barline are contiguous, so
+    # the dominant reads as one held chord.
+    half = start + bl / 2
     if not is_resolution:
-        half = start + bl / 2
         return [
             _Proto(start=start, end=half, local_key=key, root_degree=4,
                    force_dominant=False, secondary_target=None,
@@ -376,11 +384,14 @@ def _cadence_bar_protos(
                    numeral_override=None, is_dominant_prep=False),
         ]
     resolution_root: int = 6 if cadence.cadence_type == "DC" else 1
-    return [_Proto(
-        start=start, end=end, local_key=key, root_degree=resolution_root,
-        force_dominant=False, secondary_target=None,
-        numeral_override=None, is_dominant_prep=False,
-    )]
+    return [
+        _Proto(start=start, end=half, local_key=key, root_degree=5,
+               force_dominant=True, secondary_target=None,
+               numeral_override=None, is_dominant_prep=False),
+        _Proto(start=half, end=end, local_key=key, root_degree=resolution_root,
+               force_dominant=False, secondary_target=None,
+               numeral_override=None, is_dominant_prep=False),
+    ]
 
 
 # Tie-break preference for best-fit roots: tonic first, then the

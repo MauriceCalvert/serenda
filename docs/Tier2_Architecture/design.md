@@ -251,9 +251,11 @@ Cadence types:
 
 A cadence is two bars for a PAC (pre-dominant bar + dominant-to-tonic
 bar) or one to two bars for a HC. The pre-dominant bar has one of:
-IV, ii, or ii6. The soprano in the pre-dominant bar descends by step.
-The soprano in the resolution bar arrives on the tonic (PAC) or the
-dominant (HC).
+IV, ii, or ii6. The soprano descends toward the cadence and voices the
+cantizans: the leading tone (degree 7) sounds over the dominant and
+resolves up by step to the tonic, so a minor cadence sounds its leading
+tone rather than a hollow aeolian dominant (#0043). It arrives on the
+tonic (PAC), the mediant (IAC), or rests on the dominant (HC).
 
 A suspension at the dominant: the soprano (or a middle voice) holds
 the fourth or seventh degree across the bar line, then resolves down

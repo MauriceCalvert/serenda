@@ -34,7 +34,9 @@ def _spec(
         if cadence_type == "HC":
             octaves = {0: [4, 4], 1: [3, 3]}
         else:
-            octaves = {0: [4, 4, 4, 4], 1: [3, 3, 3, 3, 4]}
+            # deg-7 sits one octave below (the leading tone just under the
+            # tonic), as assign_octaves places it by nearest-octave.
+            octaves = {0: [4, 4, 3, 4], 1: [3, 3, 3, 3, 4]}
     return CadenceSpec(
         bar=bar,
         cadence_type=cadence_type,
@@ -57,7 +59,7 @@ def check_load_template_pac() -> None:
         metre=METRE,
     )
     assert t.bars == 2
-    assert t.soprano.degrees == (4, 3, 2, 1)
+    assert t.soprano.degrees == (4, 2, 7, 1)
     assert t.bass.degrees == (4, 2, 5, 5, 1)
     assert sum(t.soprano.durations) == Fraction(2)
     assert sum(t.bass.durations) == Fraction(2)
@@ -79,7 +81,9 @@ def check_load_template_unknown_metre_asserts() -> None:
 
 def check_render_pac_window_and_pitches() -> None:
     """PAC at bar 10 occupies bars 9-10 = offsets [8, 10); explicit
-    octaves give exact MIDI (C major: F4 E4 D4 C4 over F3 D3 G3 G3 C4)."""
+    octaves give exact MIDI (C major: F4 D4 B3 C4 over F3 D3 G3 G3 C4).
+    The soprano voices the cantizans: degree 7 (B3) over the dominant
+    resolves up to the tonic (#0043)."""
     notes: list[Note] = render_cadence(
         spec=_spec(cadence_type="PAC"),
         metre=METRE,
@@ -90,9 +94,9 @@ def check_render_pac_window_and_pitches() -> None:
     assert all(n.onset + n.duration <= Fraction(10) for n in notes)
     soprano: list[Note] = [n for n in notes if n.voice == 0]
     bass: list[Note] = [n for n in notes if n.voice == 1]
-    assert [n.pitch for n in soprano] == [65, 64, 62, 60]   # F4 E4 D4 C4
+    assert [n.pitch for n in soprano] == [65, 62, 59, 60]   # F4 D4 B3 C4
     assert [n.pitch for n in bass] == [53, 50, 55, 55, 60]  # F3 D3 G3 G3 C4
-    assert [n.degree for n in soprano] == [4, 3, 2, 1]
+    assert [n.degree for n in soprano] == [4, 2, 7, 1]
 
 
 def check_render_pac_passes_piece_checker() -> None:
@@ -175,9 +179,11 @@ def check_render_pac_suspension_splits_soprano() -> None:
     assert len(sop_susp) == len(sop_plain) + 1
     assert sum(n.duration for n in sop_susp) == sum(n.duration for n in sop_plain)
     # The last dominant bass onset is offset 9 (bar 10 beat 1); the
-    # soprano degree-2 minim there splits into 3 (prep) + 2 (resolution).
+    # soprano cantizans degree-7 there splits into 1 (prep, the 4th above
+    # the dominant) + 7 (resolution, the leading tone) -- a 4-3 suspension
+    # landing on the leading tone (#0043).
     split_pair: list[Note] = [n for n in sop_susp if Fraction(9) <= n.onset < Fraction(19, 2)]
-    assert [n.degree for n in split_pair] == [3, 2]
+    assert [n.degree for n in split_pair] == [1, 7]
     assert all(n.duration == Fraction(1, 4) for n in split_pair)
 
 
@@ -196,17 +202,22 @@ def check_render_suspension_is_checker_clean() -> None:
 # ---------------------------------------------------------------------------
 
 
-def check_render_pac_minor_natural_degrees() -> None:
-    """PAC in Am: no degree-7 note in either line, so no leading tone
-    fires; pitches follow natural minor (L007)."""
+def check_render_pac_minor_voices_leading_tone() -> None:
+    """PAC in Am: the cantizans soprano voices degree 7 over the
+    dominant, so the leading tone G# fires and resolves up to the tonic
+    (#0043 -- previously this template sounded a hollow aeolian dominant
+    with no leading tone in either voice)."""
     notes: list[Note] = render_cadence(
         spec=_spec(cadence_type="PAC", local_key="Am"),
         metre=METRE,
         templates_path=TEMPLATES,
     )
     soprano: list[Note] = [n for n in notes if n.voice == 0]
-    # A minor, octave 4: D5 C5 B4 A4
-    assert [n.pitch for n in soprano] == [74, 72, 71, 69]
+    # A minor, cantizans: D5 B4 G#4 A4 -- degree 7 (G, midi 67) raised to
+    # the leading tone G# (68) because it resolves up to the tonic A.
+    assert [n.degree for n in soprano] == [4, 2, 7, 1]
+    assert [n.pitch for n in soprano] == [74, 71, 68, 69]
+    assert 68 in [n.pitch for n in soprano], "leading tone G# must sound"
 
 
 def check_emit_voice_raises_leading_tone_before_tonic() -> None:

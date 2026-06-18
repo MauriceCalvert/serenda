@@ -136,11 +136,19 @@ def check_cadence_approach_bar_splits_pd_then_d() -> None:
     grid: HarmonicGrid = _major_plan_grid()
     approach_first: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
     approach_second: HarmonicSlot = slot_at(grid=grid, onset=10 * BL + BL / 2)
-    resolution: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
+    # The resolution bar splits too: the dominant is held across the
+    # barline (cadenza_composta resolves on beat 3), so the first half is
+    # still the dominant and the tonic arrives in the second half (#0043).
+    resolution_first: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
+    resolution_second: HarmonicSlot = slot_at(grid=grid, onset=11 * BL + BL / 2)
     assert approach_first.numeral == "IV" and approach_first.function == "PD"
     assert approach_second.numeral == "V" and approach_second.function == "D"
-    assert resolution.numeral == "I" and resolution.function == "T"
+    assert resolution_first.numeral == "V" and resolution_first.function == "D"
+    assert resolution_second.numeral == "I" and resolution_second.function == "T"
     assert approach_first.end == approach_second.start
+    # The two D half-slots across the barline are contiguous: one held
+    # dominant from approach-beat-3 through resolution-beat-2.
+    assert approach_second.end == resolution_first.start
 
 
 def check_final_pac_gets_two_bar_prep_with_secondary_dominant() -> None:
@@ -172,6 +180,34 @@ def check_minor_hc_resolution_carries_the_leading_tone() -> None:
     assert hc.raised_natural_pcs == frozenset({7})
 
 
+def check_minor_full_cadence_resolution_warrants_leading_tone() -> None:
+    """#0043: the cantizans leading tone sounds over the dominant held
+    into the resolution bar (cadenza_composta resolves on beat 3). The
+    resolution bar's first half must therefore be a true dominant whose
+    raised_natural_pcs warrants the raise; otherwise spell_lines leaves
+    the leading tone natural (hollow aeolian cadence) and, if forced, the
+    checker rejects it as unwarranted_chromatic. Falsifiable: collapse
+    the resolution bar back to a whole tonic slot and this fails."""
+    grid: HarmonicGrid = plan_harmonic_grid(
+        key_journey=[(1, "Am")],
+        cadences=[_cadence(bar=12, ctype="PAC", key="Am", bars=2)],
+        entries=[_entry(bar=1, key="Am")],
+        episodes=[_episode(start_bar=3, bars=9, key="Am", reps=4)],
+        total_bars=12,
+        metre=METRE,
+        pair=_pair(),
+    )
+    # Resolution bar = bar 12 (onset 11*BL): held dominant | tonic.
+    held_dominant: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
+    tonic: HarmonicSlot = slot_at(grid=grid, onset=11 * BL + BL / 2)
+    assert held_dominant.numeral == "V" and held_dominant.function == "D"
+    assert held_dominant.raised_natural_pcs == frozenset({7}), (
+        "the held dominant must warrant the leading tone (G#, raising "
+        "natural pc 7)"
+    )
+    assert tonic.numeral == "i" and tonic.function == "T"
+
+
 def check_deceptive_resolution_lands_on_the_submediant() -> None:
     grid: HarmonicGrid = plan_harmonic_grid(
         key_journey=[(1, "C")],
@@ -188,7 +224,12 @@ def check_deceptive_resolution_lands_on_the_submediant() -> None:
         metre=METRE,
         pair=_pair(),
     )
-    dc_resolution: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
+    # Resolution bar (bar 11) splits: the held dominant occupies the
+    # first half (the cantizans leading tone sounds here), the deceptive
+    # submediant arrives in the second half (#0043).
+    dc_held_dominant: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
+    dc_resolution: HarmonicSlot = slot_at(grid=grid, onset=10 * BL + BL / 2)
+    assert dc_held_dominant.numeral == "V" and dc_held_dominant.function == "D"
     assert dc_resolution.numeral == "vi" and dc_resolution.function == "T"
     # Intermediate full cadence: one bar of V prep (bar 9).
     prep: HarmonicSlot = slot_at(grid=grid, onset=8 * BL)
