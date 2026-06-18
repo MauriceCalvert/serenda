@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-06-18 12:17 Lab UI: toolbar labels, panel hide-toggles, resizable faults
+
+Three operator-requested tweaks to tools/lab/static/index.html (no
+finding -- feature requests, not defects):
+
+1. Toolbar selects now carry visible labels: Genre / Affekt / Key / Arc /
+   Family (wrapping `<label>`s; the rich tooltips stay on the selects).
+
+2. The group-chip bar is reworked. `all groups` and `changed only` remain
+   the exclusive knob-filter mode (`state.chip` is now just all|changed).
+   The remaining chips are sorted by title and each became an independent
+   show/hide toggle for its own panel: click dims the chip (`.chip.off`,
+   line-through) and removes the panel; click again restores it. New
+   `state.hidden` (groupId -> true) drives the skip in renderGroups; it
+   and the filter mode persist in localStorage and restore defensively.
+
+3. The faults list under the piano roll is vertically resizable
+   (`resize: vertical`, height 110px, min 28px, max 70vh).
+
+Verified live against an isolated worktree server on :8766 (so the real
+:8765 build and the served file were untouched): labels render; chips are
+alphabetical; hiding countersubject dimmed its chip and removed the
+panel; the hidden state survived a reload and toggled back on a second
+click; faults computed style is resize:vertical. Persistence/markup/CSS
+only; no generation/realisation or .note/.mid output changes.
+
 ## 2026-06-18 12:02 Lab subject candidates now survive a page refresh
 
 Operator (browser walkthrough): generated subject candidates vanish when

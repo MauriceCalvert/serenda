@@ -32,6 +32,7 @@ button.primary:disabled { opacity: 0.5; cursor: wait; }
   cursor: pointer; background: var(--panel); font-size: 12px; user-select: none; }
 .chip.on { background: var(--accent-bg); border-color: var(--accent);
   color: var(--accent); font-weight: 600; }
+.chip.off { opacity: 0.4; text-decoration: line-through; color: var(--muted); }
 .main { flex: 1; min-height: 0; display: flex; padding: 10px 12px; }
 #rollpane { width: 44%; min-width: 300px; max-width: 80%;
   display: flex; flex-direction: column; min-height: 0; flex: none; }
@@ -76,7 +77,8 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
 .metric { background: var(--bg); border-radius: 6px; padding: 6px 8px; }
 .metric .k { font-size: 11px; color: var(--muted); }
 .metric .v { font-size: 16px; font-weight: 600; }
-.faults { margin-top: 8px; font-size: 12px; max-height: 110px; overflow: auto; }
+.faults { margin-top: 8px; font-size: 12px; height: 110px; min-height: 28px;
+  max-height: 70vh; overflow: auto; resize: vertical; }
 .faults .f { color: var(--bad); }
 .runs { max-height: 320px; overflow: auto; }
 .run { border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px;
@@ -123,11 +125,11 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
     <span class="tab on" id="tab-pieces" title="Compose and audition whole pieces: full pipeline runs, the runs history, A/B comparison.">pieces</span>
     <span class="tab" id="tab-subjects" title="Work on raw material: generate subject candidates seed by seed (cheap, ~10s each), listen to them naked or with their countersubject, save the good ones to a library, and compose full pieces from keepers.">subjects</span>
   </span>
-  <select id="genre" title="What kind of piece to compose. Invention: two equal voices in dialogue. Fugue: stricter — the subject must survive overlapping itself (stretto), so subjects are generated more conservatively."></select>
-  <select id="affect" title="The piece's emotional character (Affektenlehre). Each affect is a data file bundling a key palette, melodic vocabulary (step/leap behaviour, allowed leaps), note density and a default tension curve. Switching affect changes what kind of subjects the generator writes — and switches the 'affect' knob panel to that file."></select>
-  <select id="homekey" title="Home key of the piece. 'auto' lets the seed pick from the affect's preferred keys; choosing one pins it. Minor keys end in m."></select>
-  <select id="curve" title="The dramatic arc: how tension should rise and fall across the whole piece (arch = single climax ~3/4 through; cumulative = builds to the end; calm = gentle). Editable point-by-point in the 'tension curves' panel below — this picks which curve the piece follows."></select>
-  <select id="archetype" title="The subject's melodic family: scalar (runs), triadic (broken chords), chromatic (semitone colour), compound (implied two voices in one line), sequence (built to repeat at different pitches). 'auto' lets the seed choose from the affect's preferences."></select>
+  <label>Genre <select id="genre" title="What kind of piece to compose. Invention: two equal voices in dialogue. Fugue: stricter — the subject must survive overlapping itself (stretto), so subjects are generated more conservatively."></select></label>
+  <label>Affekt <select id="affect" title="The piece's emotional character (Affektenlehre). Each affect is a data file bundling a key palette, melodic vocabulary (step/leap behaviour, allowed leaps), note density and a default tension curve. Switching affect changes what kind of subjects the generator writes — and switches the 'affect' knob panel to that file."></select></label>
+  <label>Key <select id="homekey" title="Home key of the piece. 'auto' lets the seed pick from the affect's preferred keys; choosing one pins it. Minor keys end in m."></select></label>
+  <label>Arc <select id="curve" title="The dramatic arc: how tension should rise and fall across the whole piece (arch = single climax ~3/4 through; cumulative = builds to the end; calm = gentle). Editable point-by-point in the 'tension curves' panel below — this picks which curve the piece follows."></select></label>
+  <label>Family <select id="archetype" title="The subject's melodic family: scalar (runs), triadic (broken chords), chromatic (semitone colour), compound (implied two voices in one line), sequence (built to repeat at different pitches). 'auto' lets the seed choose from the affect's preferences."></select></label>
   <label title="The random seed — the piece's identity. Same seed + same knobs = byte-identical piece, always. Change the seed to get a different piece with the same character; keep it fixed while twiddling knobs to hear exactly what the knobs do.">seed <input type="number" id="seed" value="42" style="width:78px"></label>
   <label title="Playback/render tempo in beats per minute. Purely a performance setting — it does not change a single note the composer writes.">bpm <input type="number" id="tempo" value="96" style="width:62px"></label>
   <label title="Force the piece's length in bars. Leave empty for 'auto': the genre and seed pick a length (inventions ~30-34 bars, fugues longer).">bars <input type="number" id="bars" placeholder="auto" style="width:62px"></label>
@@ -212,7 +214,8 @@ const state = {
   defaults: {},             // knobId -> default value from live files
   knobInfo: {},             // knobId -> manifest knob entry
   showAll: {},              // groupId -> bool
-  chip: "all",              // all | changed | <groupId>
+  chip: "all",              // all | changed (knob-filter mode)
+  hidden: {},               // groupId -> true when that panel is hidden via its chip
   runs: [], selected: null, pinned: null,
   notes: null, noteRun: null, noteMeta: {tempo_bpm: 96, total_bars: 1},
   tab: "pieces", candidates: [], subjects: [], generating: false,
@@ -270,19 +273,35 @@ function changedCount(g) {
 }
 function renderChips() {
   const c = $("chips"); c.innerHTML = "";
-  const mk = (id, label, tip) => {
+  // Two mode buttons select the knob-filter; clicking one is exclusive.
+  const mode = (id, label, tip) => {
     const s = document.createElement("span");
     s.className = "chip" + (state.chip === id ? " on" : "");
     s.textContent = label;
     if (tip) s.title = tip;
-    s.onclick = () => { state.chip = id; renderChips(); renderGroups(); };
+    s.onclick = () => { state.chip = id; persist(); renderChips(); renderGroups(); };
     c.appendChild(s);
   };
-  mk("all", "all groups", "Show every knob panel at once.");
+  mode("all", "all groups", "Show every knob panel at once.");
   const n = Object.keys(state.overrides).length;
-  mk("changed", `changed only (${n})`,
+  mode("changed", `changed only (${n})`,
     "Show only the knobs you've moved away from their defaults — your fingerprint on this session. Useful after an hour of twiddling to see what you actually did.");
-  for (const g of state.manifest.groups) mk(g.id, g.title, g.note || "");
+  // The remaining chips, sorted by title, each toggle one panel's visibility:
+  // dimmed = hidden, click to bring it back. Independent of the filter mode.
+  const groups = [...state.manifest.groups].sort((a, b) => a.title.localeCompare(b.title));
+  for (const g of groups) {
+    const s = document.createElement("span");
+    const hidden = !!state.hidden[g.id];
+    s.className = "chip" + (hidden ? " off" : "");
+    s.textContent = g.title;
+    s.title = (g.note ? g.note + "\n\n" : "") +
+      (hidden ? "Hidden — click to show this panel." : "Click to hide this panel.");
+    s.onclick = () => {
+      if (state.hidden[g.id]) delete state.hidden[g.id]; else state.hidden[g.id] = true;
+      persist(); renderChips(); renderGroups();
+    };
+    c.appendChild(s);
+  }
 }
 function fmt(v, step) {
   const d = (String(step).split(".")[1] || "").length;
@@ -342,7 +361,7 @@ function renderGroups() {
   if (!subjPane) subjPane = $("subjectspanel");
   let sgPanel = null;
   for (const g of state.manifest.groups) {
-    if (state.chip !== "all" && state.chip !== "changed" && state.chip !== g.id) continue;
+    if (state.hidden[g.id]) continue;   // hidden via its chip toggle
     const div = document.createElement("div"); div.className = "panel";
     const curated = g.knobs.filter(k => k.curated);
     const rest = g.knobs.filter(k => !k.curated);
@@ -1034,6 +1053,7 @@ function persist() {
     composecount: $("composecount").value,
     candseed: $("candseed").value, candcount: $("candcount").value,
     candidates: state.candidates,
+    hidden: state.hidden, chip: state.chip,
     tab: state.tab,
   }));
 }
@@ -1062,6 +1082,11 @@ function restore() {
   state.candidates = Array.isArray(s.candidates)
     ? s.candidates.filter(c => c && typeof c === "object") : [];
   renderCandidates();
+  // Per-panel hide toggles and the filter mode survive a refresh. Defensive:
+  // a plain object only (arrays/garbage -> none hidden), and a known mode.
+  state.hidden = (s.hidden && typeof s.hidden === "object" && !Array.isArray(s.hidden))
+    ? s.hidden : {};
+  if (s.chip === "all" || s.chip === "changed") state.chip = s.chip;
   state.restoreTab = s.tab;
 }
 function onAffectChangeNoFetch() {
