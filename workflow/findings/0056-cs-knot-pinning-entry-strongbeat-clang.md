@@ -91,33 +91,44 @@ Empirically confirmed the clangs are pinned, NOT free-body:
   the cap / widen the search) if the pin is the prefix, or move
   consonance into whatever else pins the body.
 
-## Diagnostic 2 (2026-06-18, instrumented generation) -- PREMISE CHALLENGED
+## Diagnostic 2 (2026-06-18, instrumented generation) -- RETRACTED, then corrected
 
-Temporary logging inside `generate_countersubject` (after the solve),
-computing cs-vs-subject strong-beat verticals in the GENERATION frame for
-Full seed 42, reported: `plen=0` (NO kopfmotiv prefix survived -- the CS
-is solved fully free, not pinned) AND an EMPTY clang list (no 2nd/4th/7th
-between cs1 and the subject at any strong beat in the generation frame).
+A first probe (logging in `generate_countersubject`) reported the
+generation-frame cs-vs-subject verticals as clang-free and suggested the
+clang was introduced at the ENTRY alignment. **That redirect is WRONG and
+is retracted.** `render_entry` (`entry/entry_renderer.py:121-145`)
+realises a non-stretto entry from `pair.cs1_degrees` + **`pair.cs1_durations`**
+against `pair.subject_degrees` + **`pair.subject_durations`** -- the
+EXACT generation pairing. The entry verticals therefore equal the
+generation verticals; if the entry clangs, the generated cs1-vs-subject
+pairing clangs too. The probe's empty result was a probe bug (the logged
+degrees were not the pair's final cs1, or the subject arg differed) --
+do not trust it.
 
-So the generated countersubject is CONSONANT with the subject as
-generated, and is not prefix-pinned. The entry clang is therefore NOT
-CS knot-pinning -- it is introduced at the ENTRY, where `_line_for_voice`
-(`entry_planner.py:337`) hands the renderer cs1's DEGREES and
-pitch-levels but NOT cs1's generation rhythm. If the entry plays cs1's
-degrees against the subject on a different rhythmic alignment than the
-one the CS was validated under, consonant generation-frame verticals
-become strong-beat clangs at the entry.
+Corrected, reliable facts:
+- The generated cs1 DOES clang with the subject on strong beats (the
+  entry just faithfully replays it). #0056's original premise holds.
+- `plen=0` on Full seed 42: NO kopfmotiv prefix survived
+  (`generate_cs_kopfmotiv_candidates` returned empty -- `_adjust_for_consonance`
+  never ran), so the CS is solved fully FREE, and the free solve has
+  NOTHING enforcing strong-beat consonance with the subject (the
+  `strong_beat_dissonance_penalty` is zeroed).
+- The CP-SAT term (`solver.py:816`) iterates FIXED-VOICE (subject)
+  onsets only and prices the CS note sounding there; it skips
+  simultaneous CS attacks (`:832`) and never checks a CS attack landing
+  during a subject SUSTAIN (no subject onset there). Coverage gaps on
+  top of the zero weight.
 
-This redirects the fix away from the CS solve (this finding's title) and
-toward the ENTRY alignment: confirm whether the entry applies cs1's own
-durations (preserving the validated alignment) or a substitute rhythm,
-and restore the generation-frame alignment. CAVEAT: the probe was hasty
-(two generate_countersubject calls, n=10/n=9; confirm which is the pair's
-final cs1 and re-verify the onset logic) before committing to this
-redirect. The stretto clangs (#0050) are a SEPARATE mechanism --
-subject-against-subject at the stretto offset (both stretto voices play
-subject_degrees, `entry_planner.py:348`), fixable only via the stretto
-delay, not the CS at all.
+So the fix is in the CS generation after all: enforce strong-beat
+consonance against the fixed subject as an ACTIVE, relaxable constraint
+(not the zeroed price), covering simultaneous attacks and CS-attack-
+during-subject-sustain, and/or restore a consonance-checked prefix when
+candidates are empty. A prior probe (weight 60 + drop the :832 skip)
+did NOT clear the clangs -- so simply un-zeroing is insufficient; the
+term's onset-iteration coverage must be widened first. The stretto
+clangs (#0050) remain a SEPARATE mechanism: subject-against-subject at
+the stretto offset (both stretto voices play subject_degrees,
+`entry_planner.py:348`), fixable only via the stretto delay.
 
 ## Falsifiable fixture
 
