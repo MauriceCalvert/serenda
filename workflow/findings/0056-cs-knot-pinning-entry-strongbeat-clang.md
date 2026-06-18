@@ -229,6 +229,43 @@ voice is the solve that produced the stored 9-note cs1 (not a discarded
 retry); the lengths (16-note fv, 9-note cs1, 13-note final subject) are
 consistent with a post-CS subject change but must be tied to one solve.
 
+## Diagnostic 5 (2026-06-18) -- Diagnostic 4 RETRACTED; original premise confirmed
+
+The Diagnostic-4 subject-mismatch claim is WRONG and retracted. It read a
+CSALIGN log from a REJECTED candidate (the generate loop iterates
+candidates; my probe logged every CS solve, accepted or not). Logging the
+`(fixed_voice, returned cs1)` pair TOGETHER and matching the stored
+`cs1=[3,2,1,4,3,2,6,3,1]` gives:
+
+```
+CSPAIR fv=[1,2,7,1,5,6,7,1,6,7,1,6,2] cs1=[3,2,1,4,3,2,6,3,1]
+```
+
+The fixed voice for the accepted cs1 is EXACTLY `pair.subject_degrees`
+(`generate.py:243`, `fixed_subject.degrees = subject_degrees`). So the CS
+IS generated against the subject it is played against -- no mismatch. The
+clang is real in the correctly-aligned generation pairing: cs1 clangs with
+its own subject on strong beats, and the free solve (plen=0, zeroed
+strong-beat term) did not prevent it. #0056's ORIGINAL premise holds; both
+my redirects (Diag 2 entry-alignment, Diag 4 subject-mismatch) were probe
+artifacts and are retracted.
+
+So the fix is the Diagnostic-3 direction after all: an ACTIVE, relaxable
+CS-solve strong-beat consonance constraint covering CS attacks. My Attempt
+1 of that regressed (9->11) NOT because of subject alignment (the fv is
+correct) but because of a bug in the term itself -- its diss_deg/exemption
+modelling penalised the wrong thing or interacted badly with the existing
+objective. The next attempt must UNIT-TEST the term in isolation (a tiny
+solve: a 2-note fixed subject + a free CS, assert the CS avoids the
+priced 2nd/7th/4th and keeps a permitted passing dissonance) BEFORE
+wiring it into the full CS solve, rather than debugging it through full
+composes. Three diagnostic dead-ends on this finding (two from probes that
+captured the wrong candidate/voice) say: build the term test-first.
+
+LESSON for instrumentation here: the generate loop tries many candidates;
+ALWAYS tie a logged solve to the stored output (match cs1) before drawing
+a conclusion -- a bare CSALIGN/SBD-PROBE log captures rejected candidates.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
