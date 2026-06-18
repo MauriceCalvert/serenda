@@ -179,6 +179,56 @@ alignment is the crux, exactly as Diagnostic 2 first (wrongly) suspected
 at the entry layer; here it is the SOLVER's view of the subject that
 must be verified.
 
+## Diagnostic 4 (2026-06-18) -- ROOT CAUSE located: generation/entry subject mismatch
+
+Instrumented the CS solve (`solver.py`, zone_tag=="cs", Full seed 42) to
+log the fixed-voice subject it validates against:
+
+```
+CS solve fixed voice: degs=[1,1,7,2,6,3,1,4,3,6,2,3,6,5,3,2]
+  onsets=[0, 3/16, 1/4, 7/16, 1/2, 1, 17/16, 9/8, 5/4, 3/2, 7/4, 2, 5/2, ...]
+CS strong-beat onsets: [0, 1/2, 1, 3/2, 2, 5/2]
+```
+
+At CS strong-beat 1/2 the validated subject sounds **degree 6**. But the
+RENDERED statement entry (bar 4, generation-offset 1/2 = bar-4 beat 3) has
+the subject (voice 1) on **degree 4 (F4)** -- and neither rendered voice's
+degree sequence matches the CS-solve subject `[1,1,7,2,6,3,1,4,...]` at
+all. So the CS is made consonant against ONE subject representation and
+then played against a DIFFERENT one at the entry. That is the real root
+cause of the entry clang -- not the CS solve's strong-beat term (which is
+why a direct high penalty could not target the clang: it priced the
+generation-frame vertical, which is consonant; the clang only appears
+under the entry's different subject).
+
+VERIFIED data (Full seed 42), logged from `render_entry` and the CS solve:
+- `pair.subject_degrees = [1,2,7,1,5,6,7,1,6,7,1,6,2]` (13 notes) -- what
+  the entry renders against cs1.
+- `pair.cs1_degrees = [3,2,1,4,3,2,6,3,1]` (9 notes) -- matches the
+  rendered entry voice-0 exactly.
+- CS-solve fixed voice = `[1,1,7,2,6,3,1,4,3,6,2,3,6,5,3,2]` (16 notes) --
+  what the CS was made consonant against.
+
+`pair.subject_degrees` (13) DIFFERS from the CS-solve fixed voice (16):
+different length, different sequence. So the countersubject is validated
+against one subject representation and then played against a DIFFERENT one
+at the entry. That is the root cause of the entry clang. It supersedes the
+"CS solve strong-beat constraint" direction (Diagnostic 3) -- that
+constraint operates in the generation frame, which is already consonant;
+the clang is born from the subject swap.
+
+NEXT STEP (the fix path): in the pair-generation flow (`generate.py`),
+trace why the subject handed to `generate_countersubject` as a fixed voice
+(16 notes) is not the subject stored as `pair.subject_degrees` (13 notes)
+-- a later subject refinement/extension/zone-selection after the CS is
+solved is the prime suspect. Either generate the CS against the FINAL
+stored subject, or re-validate/repair the CS when the subject changes.
+ONE confirmation still owed before acting: log the `(fixed_voice, returned
+cs1)` pair together in the SAME solve to prove the logged 16-note fixed
+voice is the solve that produced the stored 9-note cs1 (not a discarded
+retry); the lengths (16-note fv, 9-note cs1, 13-note final subject) are
+consistent with a post-CS subject change but must be tied to one solve.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
