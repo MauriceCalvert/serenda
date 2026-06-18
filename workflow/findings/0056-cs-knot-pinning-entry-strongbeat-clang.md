@@ -266,6 +266,30 @@ LESSON for instrumentation here: the generate loop tries many candidates;
 ALWAYS tie a logged solve to the stored output (match cs1) before drawing
 a conclusion -- a bare CSALIGN/SBD-PROBE log captures rejected candidates.
 
+## Diagnostic 6 (2026-06-18) -- the correct fix model (Attempt 1's bug)
+
+Attempt 1 iterated CS NOTE ONSETS at strong beats. That is wrong twice:
+(1) it misses a CS note that ATTACKS on a weak beat and SUSTAINS into a
+strong beat where the subject attacks/sounds -- a common clang shape the
+subject-onset term (`:816`) was meant to cover but is zeroed; (2) it
+perturbed the solve (added clangs), a sign the per-onset modelling
+interacted badly.
+
+Correct model (the actual fix, for the next pass): iterate metric
+STRONG-BEAT TIMES over the CS span (0, 1/2, 1, 3/2, ...). At each, find
+the CS note SOUNDING there (the k with onsets[k] <= t < onsets[k]+dur[k];
+attack OR sustain) and the subject degree sounding there (a constant);
+price `d[k]` forming an R015 class (1/3/6) with it, EXEMPT when that CS
+note is approached-by-step-and-left-by-step. This is ONE realised-common-
+offset loop (the episode-solver pattern, #0023/#0052), covering all four
+attack/sustain combinations, not the CS-onset loop Attempt 1 used. Apply
+the existing relaxable correctness-weight idea (Diag 3). Build it
+TEST-FIRST against a `sg_solver_susp_test`-style fixture (fixed subject +
+free CS; assert the CS avoids the priced strong-beat dissonance with the
+term on, sits on it with the term off, and a step-passing dissonance is
+left unpriced) BEFORE wiring into the full solve, then verify the three
+Full seeds + suite + no infeasibility.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
