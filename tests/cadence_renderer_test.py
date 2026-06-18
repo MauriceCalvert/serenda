@@ -83,7 +83,7 @@ def check_render_pac_window_and_pitches() -> None:
     """PAC at bar 10 occupies bars 9-10 = offsets [8, 10); explicit
     octaves give exact MIDI (C major: F4 D4 B3 C4 over F3 D3 G3 G3 C4).
     The soprano voices the cantizans: degree 7 (B3) over the dominant
-    resolves up to the tonic (#0043)."""
+    resolves up to the tonic (#0045)."""
     notes: list[Note] = render_cadence(
         spec=_spec(cadence_type="PAC"),
         metre=METRE,
@@ -181,7 +181,7 @@ def check_render_pac_suspension_splits_soprano() -> None:
     # The last dominant bass onset is offset 9 (bar 10 beat 1); the
     # soprano cantizans degree-7 there splits into 1 (prep, the 4th above
     # the dominant) + 7 (resolution, the leading tone) -- a 4-3 suspension
-    # landing on the leading tone (#0043).
+    # landing on the leading tone (#0045).
     split_pair: list[Note] = [n for n in sop_susp if Fraction(9) <= n.onset < Fraction(19, 2)]
     assert [n.degree for n in split_pair] == [1, 7]
     assert all(n.duration == Fraction(1, 4) for n in split_pair)
@@ -205,7 +205,7 @@ def check_render_suspension_is_checker_clean() -> None:
 def check_render_pac_minor_voices_leading_tone() -> None:
     """PAC in Am: the cantizans soprano voices degree 7 over the
     dominant, so the leading tone G# fires and resolves up to the tonic
-    (#0043 -- previously this template sounded a hollow aeolian dominant
+    (#0045 -- previously this template sounded a hollow aeolian dominant
     with no leading tone in either voice)."""
     notes: list[Note] = render_cadence(
         spec=_spec(cadence_type="PAC", local_key="Am"),

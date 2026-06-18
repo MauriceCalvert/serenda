@@ -254,7 +254,7 @@ bar) or one to two bars for a HC. The pre-dominant bar has one of:
 IV, ii, or ii6. The soprano descends toward the cadence and voices the
 cantizans: the leading tone (degree 7) sounds over the dominant and
 resolves up by step to the tonic, so a minor cadence sounds its leading
-tone rather than a hollow aeolian dominant (#0043). It arrives on the
+tone rather than a hollow aeolian dominant (#0045). It arrives on the
 tonic (PAC), the mediant (IAC), or rests on the dominant (HC).
 
 A suspension at the dominant: the soprano (or a middle voice) holds

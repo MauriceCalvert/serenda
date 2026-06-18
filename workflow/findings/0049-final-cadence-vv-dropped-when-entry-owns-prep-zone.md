@@ -1,5 +1,5 @@
 ---
-id: 47
+id: 49
 slug: final-cadence-vv-dropped-when-entry-owns-prep-zone
 severity: medium
 scope: planner/harmonic-grid
@@ -73,7 +73,7 @@ the close is idiomatic and is the piece's only chromatic colour. Decide
    existing skip-trace contract (D003).
 
 Option 1 restores the intended enrichment. Note the interaction with
-#0046: a `V/V` prep feeding the cadence's `IV` is still a mild
+#0048: a `V/V` prep feeding the cadence's `IV` is still a mild
 retrogression (`V/V -> IV`), so the two findings are best resolved
 together — `V/V -> V -> I` (dropping the approach `IV`) is the clean
 target.

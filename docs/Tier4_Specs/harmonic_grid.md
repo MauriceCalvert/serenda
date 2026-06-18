@@ -68,7 +68,7 @@ bar has exactly one owner). Per bar:
 | owner | slots |
 |---|---|
 | cadence, approach bar (full) | half-bar PD (IV) then half-bar D (true V) |
-| cadence, resolution bar (full) | half-bar D (true V, held) then half-bar T: I for PAC/IAC, vi for DC (#0043) |
+| cadence, resolution bar (full) | half-bar D (true V, held) then half-bar T: I for PAC/IAC, vi for DC (#0045) |
 | cadence, resolution bar (HC) | true V (whole bar — the half cadence arrives on the dominant) |
 | cadence, HC approach bar | half-bar T then half-bar PD |
 | entry | best-fit chord of the LEAD LINE's strong-beat degrees in the bar (treatment-transformed: inversions are mirrored first; v1.3 item 5 — replaced the tonic-half/dominant-half guess that declared dominants over content outlining nothing of the kind, #0014); falls back to the old convention when the line ends before the bar |
@@ -90,7 +90,7 @@ item 5. Across a full cadence the dominant is one held chord spanning
 the barline (approach beat 3 through resolution beat 2), because the
 2-bar templates resolve on resolution beat 3, not the downbeat; the
 cantizans leading tone sounds in the resolution bar's first (D) half and
-takes its raise warrant from there (#0043).
+takes its raise warrant from there (#0045).
 
 ## The dominant upgrade rule (OD-1/B2)
 

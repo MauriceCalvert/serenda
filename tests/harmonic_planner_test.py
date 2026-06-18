@@ -138,7 +138,7 @@ def check_cadence_approach_bar_splits_pd_then_d() -> None:
     approach_second: HarmonicSlot = slot_at(grid=grid, onset=10 * BL + BL / 2)
     # The resolution bar splits too: the dominant is held across the
     # barline (cadenza_composta resolves on beat 3), so the first half is
-    # still the dominant and the tonic arrives in the second half (#0043).
+    # still the dominant and the tonic arrives in the second half (#0045).
     resolution_first: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
     resolution_second: HarmonicSlot = slot_at(grid=grid, onset=11 * BL + BL / 2)
     assert approach_first.numeral == "IV" and approach_first.function == "PD"
@@ -181,7 +181,7 @@ def check_minor_hc_resolution_carries_the_leading_tone() -> None:
 
 
 def check_minor_full_cadence_resolution_warrants_leading_tone() -> None:
-    """#0043: the cantizans leading tone sounds over the dominant held
+    """#0045: the cantizans leading tone sounds over the dominant held
     into the resolution bar (cadenza_composta resolves on beat 3). The
     resolution bar's first half must therefore be a true dominant whose
     raised_natural_pcs warrants the raise; otherwise spell_lines leaves
@@ -226,7 +226,7 @@ def check_deceptive_resolution_lands_on_the_submediant() -> None:
     )
     # Resolution bar (bar 11) splits: the held dominant occupies the
     # first half (the cantizans leading tone sounds here), the deceptive
-    # submediant arrives in the second half (#0043).
+    # submediant arrives in the second half (#0045).
     dc_held_dominant: HarmonicSlot = slot_at(grid=grid, onset=10 * BL)
     dc_resolution: HarmonicSlot = slot_at(grid=grid, onset=10 * BL + BL / 2)
     assert dc_held_dominant.numeral == "V" and dc_held_dominant.function == "D"

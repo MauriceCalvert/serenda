@@ -371,7 +371,7 @@ def _cadence_bar_protos(
     # therefore still the (true) dominant: this is where the cantizans
     # leading tone sounds, so it must carry the dominant-function warrant
     # or spell_lines leaves it natural and the checker rejects the raise
-    # (#0043). The two D half-slots across the barline are contiguous, so
+    # (#0045). The two D half-slots across the barline are contiguous, so
     # the dominant reads as one held chord.
     half = start + bl / 2
     if not is_resolution:

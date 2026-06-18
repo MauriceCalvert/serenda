@@ -1,5 +1,5 @@
 ---
-id: 45
+id: 47
 slug: free-episode-dominant-no-leading-tone
 severity: low
 scope: episode/solver
@@ -29,17 +29,17 @@ SOFT bias toward the slot's chord degrees. `chord_degrees_in_frame`
 correctly includes degree 7 for a true-V slot (it maps the raised pc
 back to its natural degree), so the solver KNOWS degree 7 is a chord
 tone — but the bias loses to smoothness / range / step costs, so the
-voice often passes degree 7 by. As in #0043 and #0044, `spell_lines`
+voice often passes degree 7 by. As in #0045 and #0046, `spell_lines`
 then has nothing to raise.
 
 ## Direction
 
-This is the mildest of the three leading-tone gaps (#0043 cadence,
-#0044 prep pedal, this one): a non-cadential interior dominant tolerates
+This is the mildest of the three leading-tone gaps (#0045 cadence,
+#0046 prep pedal, this one): a non-cadential interior dominant tolerates
 a missing leading tone far better than a cadence does. Options: raise
 `chord_tone_cost` weight specifically for true-V slots, or add a
 leading-tone-presence term scoped to functioning dominants. Tune by ear
 (ruling 7 dashboard + Bob) rather than by making it a hard constraint —
 a hard leading-tone requirement on every interior dominant would
 over-constrain the solver (cf. #0042's knot-feasibility findings).
-Lowest priority; revisit after #0043/#0044 land and the next listening.
+Lowest priority; revisit after #0045/#0046 land and the next listening.

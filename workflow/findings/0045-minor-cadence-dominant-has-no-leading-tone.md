@@ -1,5 +1,5 @@
 ---
-id: 43
+id: 45
 slug: minor-cadence-dominant-has-no-leading-tone
 severity: high
 scope: cadence/templates
@@ -139,5 +139,5 @@ faults. Falsifiable guards: `check_render_pac_minor_voices_leading_tone`
 
 The validator above (`unvoiced_leading_tone` piece-checker fault) is NOT
 shipped here; the falsifiable tests cover the cadence path. The two
-non-cadence voicing paths remain open: see #0044 (episode dominant-prep
-pedal) and #0045 (free episode dominants).
+non-cadence voicing paths remain open: see #0046 (episode dominant-prep
+pedal) and #0047 (free episode dominants).

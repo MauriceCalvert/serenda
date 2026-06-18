@@ -1,5 +1,5 @@
 ---
-id: 46
+id: 48
 slug: dominant-prep-to-cadence-iv-retrogression
 severity: medium
 scope: planner/harmonic-grid
@@ -59,7 +59,7 @@ dominant that deflates and re-climbs. Options (decide by ear, ruling 7):
    prep `IV`/`ii` -> approach `IV | V`. But that double-counts the
    pre-dominant.
 3. Use the prep bar for the secondary dominant (`V/V`) even when only
-   one bar is available (see #0047), so the motion is `V/V -> IV -> V`
+   one bar is available (see #0049), so the motion is `V/V -> IV -> V`
    = a tonicised approach rather than a flat retrogression.
 
 Option 1 is the cleanest: a dominant prolongation should not be
