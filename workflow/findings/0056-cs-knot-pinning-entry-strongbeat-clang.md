@@ -130,6 +130,31 @@ clangs (#0050) remain a SEPARATE mechanism: subject-against-subject at
 the stretto offset (both stretto voices play subject_degrees,
 `entry_planner.py:348`), fixable only via the stretto delay.
 
+## Diagnostic 3 (2026-06-18) -- activation alone is insufficient
+
+Set `strong_beat_dissonance_penalty = 200` (no other change), regenerated
+all three Full seeds: warning counts UNCHANGED (42:9, 3331:9, 13:7). So
+the existing term genuinely does not see these clangs -- they are CS
+strong-beat ATTACKs against the subject (simultaneous, or a CS attack
+during a subject sustain), which the subject-onset-iterating term skips
+(`:832`) or never reaches.
+
+Final scope for the fix (intricate, global to CS generation -- verify
+across all seeds + full suite, revert on regression):
+1. Add CS-attack coverage: for each CS note at a strong-beat onset, the
+   subject degree sounding there is a CONSTANT; price `d[k]` forming an
+   R015 dissonance class (1/3/6) against it.
+2. Model the R015 EXEMPTIONS so legitimate passing/neighbour/suspension
+   dissonances are not penalised (step-approached AND step-left, or a
+   suspension resolving down) -- else the CS is distorted and clean
+   counterpoint is lost. This is the hard part.
+3. Apply as a relaxable active correctness weight (a fixed constant, NOT
+   the zeroed expressive slider; justified as a counterpoint rule like
+   the parallel/episode-dissonance penalties), so it is avoided whenever
+   feasible but yields rather than emptying the region (#0032).
+4. Confirm it does not make any seed infeasible and does not regress the
+   subject-generator test suite.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
