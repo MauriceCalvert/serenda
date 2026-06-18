@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-06-18 15:19 Lab: live intensity slider (re-humanise without recompose)
+
+Operator wanted to twiddle intensity and hear it immediately. Since
+humanisation is a deterministic post-pass, an intensity change needs no
+recompose — only the performance pass + the WAV render repeat.
+
+- compose now persists a self-contained replay record per run
+  (`<run>.humanise.json`: mechanical notes + plan-derived phrase/thematic
+  spans + metre/tempo/bar_length/base velocities/profile/home_key).
+  `driver.build_humanise_sidecar` builds it; `humanise_events_from_sidecar`
+  replays it at any intensity. compose itself now renders through this one
+  path (round-trips through the dict; output unchanged, determinism held).
+- `lab_core.rehumanise_wav(run_id, intensity, sf2)` replays the sidecar,
+  writes `<run>.i<X>.mid`, renders WAV. `GET /api/run/<id>/wav?intensity=X`
+  routes to it (no query = the stored genre-default .mid, as before).
+- Lab transport gains an intensity slider (debounced, re-renders in place;
+  HQ run playback only — auditions have no sidecar). Listen-only: find a
+  value, then set the genre's humanisation_intensity. Per-URL caching
+  makes re-twiddling a prior value instant.
+
+Verified end to end (compose → run-9999 → rehumanise_wav): i0.00 -> 2
+velocities (mechanical), i0.80 -> 21 (70–90); both WAVs render, no
+recompose. Two new falsifiable driver checks (sidecar replay: zero
+intensity == mechanical; higher intensity changes the render). Full suite
+green. Frontend slider wired but unverifiable headlessly — needs operator
+confirmation in the running lab.
+
+Bob -> Chaz checkpoint:
+- Bob: the dial now does what the ear wants — nudge it and the same piece
+  loosens or tightens within a second or two, so you can settle a genre's
+  level by listening rather than guessing a number.
+- Chaz: one replay path serves both compose and the slider (the slider
+  hears exactly what compose will render at that value); the sidecar is
+  self-contained so re-humanise needs no plan reload; determinism (A005)
+  intact; the lab mutates only its own run dir (listen-only, no data
+  write-back). The src-path insert in lab_core is the one wart — the lab
+  process reaches into src lazily; acceptable, isolated to the function.
+
 ## 2026-06-18 15:03 Humanisation intensity is a genre-owned knob
 
 Operator ruling: performance is out of scope, humanisation is the one

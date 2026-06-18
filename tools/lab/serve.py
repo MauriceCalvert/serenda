@@ -221,13 +221,25 @@ class LabHandler(BaseHTTPRequestHandler):
                 return
             if len(parts) == 5 and parts[4] == "wav":
                 def _run_wav() -> None:
+                    run_id: int = int(parts[3])
+                    sf: str = q.get("sf", [""])[0]
+                    # An intensity query re-humanises the run at that value
+                    # (no recompose) and renders it; otherwise the stored
+                    # genre-default .mid is rendered.
+                    if "intensity" in q:
+                        wav: Path = lab_core.rehumanise_wav(
+                            run_id=run_id,
+                            intensity=float(q["intensity"][0]),
+                            sf2_name=sf,
+                        )
+                        self._send(200, wav.read_bytes(), "audio/wav")
+                        return
                     rec: dict = json.loads(
-                        (lab_core.run_dir_for(run_id=int(parts[3])) / "run.json")
+                        (lab_core.run_dir_for(run_id=run_id) / "run.json")
                         .read_text(encoding="utf-8"),
                     )
-                    wav: Path = lab_core.render_wav(
-                        mid_path=Path(rec["mid_path"]),
-                        sf2_name=q.get("sf", [""])[0],
+                    wav = lab_core.render_wav(
+                        mid_path=Path(rec["mid_path"]), sf2_name=sf,
                     )
                     self._send(200, wav.read_bytes(), "audio/wav")
                 self._guard(_run_wav)

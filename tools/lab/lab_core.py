@@ -521,6 +521,44 @@ def render_wav(mid_path: Path, sf2_name: str = "") -> Path:
     return wav
 
 
+def rehumanise_wav(run_id: int, intensity: float, sf2_name: str = "") -> Path:
+    """Re-render a run's MIDI at a new humanisation intensity WITHOUT
+    recomposing: replay the persisted humanise sidecar through the
+    humanisation pass, write a per-intensity .mid, and render it. This is
+    the listen-loop behind the lab's intensity slider — the expensive
+    compose ran once; only the deterministic performance pass and the
+    FluidSynth render repeat (both cached per (mid, soundfont))."""
+    assert 0.0 <= intensity <= 1.0, (
+        f"intensity must lie in [0, 1], got {intensity}"
+    )
+    run_dir: Path = run_dir_for(run_id=run_id)
+    sidecars: list[Path] = sorted(run_dir.glob("*.humanise.json"))
+    assert sidecars, (
+        f"run {run_id} has no humanise sidecar; recompose to enable the "
+        f"intensity slider (the run predates this feature, or was rendered "
+        f"mechanically)"
+    )
+    sidecar: dict = json.loads(sidecars[0].read_text(encoding="utf-8"))
+
+    src_dir: str = str(ROOT / "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+    from driver import humanise_events_from_sidecar
+    from exordium.exordium_writer import _write_mid
+
+    events = humanise_events_from_sidecar(sidecar, float(intensity))
+    stem: str = sidecars[0].name[: -len(".humanise.json")]
+    mid: Path = run_dir / f"{stem}.i{intensity:.2f}.mid"
+    _write_mid(
+        events=events,
+        metre=tuple(sidecar["metre"]),
+        home_key=sidecar["home_key"],
+        path=mid,
+        tempo_bpm=int(sidecar["tempo_bpm"]),
+    )
+    return render_wav(mid_path=mid, sf2_name=sf2_name)
+
+
 def _fluidsynth(sf2: Path, mid: Path, wav: Path) -> None:
     proc = subprocess.run(
         [str(FLUIDSYNTH_EXE), "-ni", "-g", "0.7", "-r", "44100",

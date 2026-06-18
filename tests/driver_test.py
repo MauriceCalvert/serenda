@@ -118,3 +118,42 @@ def check_humanisation_is_the_default_renderer() -> None:
     default = inspect.signature(compose).parameters["humanise_profile"].default
     assert default is not None
     assert default == HUMANISATION_DEFAULT_PROFILE
+
+
+def _sidecar() -> dict:
+    """A minimal humanise replay record (as compose persists per run)."""
+    return {
+        "profile": "harpsichord/baroque",
+        "metre": [4, 4],
+        "tempo_bpm": 96,
+        "bar_length": [1, 1],
+        "home_key": "C",
+        "base_velocity": {"0": 84, "1": 72},
+        "phrases": [[0.0, 0.5, True]],
+        "thematic_spans": [],
+        "notes": [
+            {"pitch": 72, "onset": [0, 1], "duration": [1, 8], "voice": 0},
+            {"pitch": 60, "onset": [0, 1], "duration": [1, 4], "voice": 1},
+            {"pitch": 74, "onset": [1, 8], "duration": [1, 8], "voice": 0},
+        ],
+    }
+
+
+def check_sidecar_replay_zero_intensity_is_mechanical() -> None:
+    # The lab's intensity slider replays this path; intensity 0 must give
+    # back the mechanical base (the no-op the slider's left end promises).
+    from driver import humanise_events_from_sidecar
+
+    events = humanise_events_from_sidecar(_sidecar(), 0.0)
+    base = {0: 84, 1: 72}
+    for e in events:
+        assert e.velocity == base[e.channel]
+
+
+def check_sidecar_replay_intensity_changes_the_render() -> None:
+    # Higher intensity must shape the performance (else the slider is dead).
+    from driver import humanise_events_from_sidecar
+
+    gentle = humanise_events_from_sidecar(_sidecar(), 0.0)
+    strong = humanise_events_from_sidecar(_sidecar(), 0.8)
+    assert [e.velocity for e in strong] != [e.velocity for e in gentle]

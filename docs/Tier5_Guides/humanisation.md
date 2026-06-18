@@ -36,7 +36,17 @@ exception — the operator twiddles it per genre until happy. It flows
 genre → `ResolvedBrief.humanisation_intensity` → `driver.compose` →
 `humanise(intensity=...)`. `HUMANISATION_DEFAULT_INTENSITY` (0.35) is the
 fallback when a genre omits it; `tools/humanise_midi.py --intensity`
-overrides it for standalone files. The melodic-lead model advances only
+overrides it for standalone files.
+
+To tune by ear, compose persists a self-contained replay record beside
+each run (`<run>.humanise.json`: the mechanical notes plus the
+plan-derived phrase/thematic structure). The lab's intensity slider hits
+`GET /api/run/<id>/wav?intensity=X`, which replays that record through the
+*same* humanisation pass at the new value and re-renders — **no
+recompose** (`driver.build_humanise_sidecar` /
+`humanise_events_from_sidecar`, `lab_core.rehumanise_wav`). The slider is
+listen-only; once a value sounds right, set it as the genre's
+`humanisation_intensity`. The melodic-lead model advances only
 the melody (the andante version also delayed the accompaniment, doubling
 the separation into an audible flam on every simultaneity).
 

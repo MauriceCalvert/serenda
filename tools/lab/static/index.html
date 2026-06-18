@@ -168,6 +168,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
         <span id="pos" style="font-variant-numeric:tabular-nums">–</span>
         <select id="sf2" title="Which sample bank FluidSynth renders with. Every .sf2 file dropped into serenda/fluidsynth/ appears here automatically — delete a file to remove it. Switching mid-piece re-renders and resumes in place; each (piece, bank) render is cached, so A/B-ing banks is instant after the first listen." style="width:150px"></select>
         <input type="range" id="vol" min="0" max="1" step="0.05" style="width:64px" title="Playback volume (remembered). If anything ever sounds harsh or crunchy, pull this down first — it feeds a limiter that gets more headroom at lower levels.">
+        <label style="font-size:12px; color:var(--muted)" title="Humanisation intensity for HQ playback — re-runs the performance pass on the already-composed piece (no recompose) and re-renders. 0 = mechanical, ~1 = blatant. Listen-only: find a value you like, then set it as the genre's humanisation_intensity.">hum <input type="range" id="intensity" min="0" max="1" step="0.05" value="0.35" style="width:84px"> <span id="intensityval" style="font-variant-numeric:tabular-nums">0.35</span></label>
         <button id="abtoggle" title="Compare two runs by ear without losing your place. Pin one run as A (button in the runs panel), select another, then this flips playback between them at the same moment in the piece. Best use: same seed, one knob apart — flip mid-phrase and the knob's effect is unmistakable." disabled>A/B</button>
       </div>
       <div class="metrics" id="metrics"></div>
@@ -708,6 +709,9 @@ function currentSf2() {
   const saved = localStorage.getItem("serenda_lab_sf2");
   return fonts.includes(saved) ? saved : (fonts[0] || "");
 }
+function currentIntensity() {
+  return localStorage.getItem("serenda_lab_intensity") || "0.35";
+}
 async function hqBuffer(ac, url) {
   if (!state.hqCache) state.hqCache = new Map();
   if (state.hqCache.has(url)) return state.hqCache.get(url);
@@ -756,9 +760,13 @@ async function startPlayback(fromSec) {
   if (bank === "hq" && !state.hqUrl) bank = "FluidR3_GM";
   const t0 = ac.currentTime + 0.08;
   if (bank === "hq") {
-    const url = state.hqUrl +
+    let url = state.hqUrl +
       (state.hqUrl.includes("?") ? "&" : "?") +
       "sf=" + encodeURIComponent(currentSf2());
+    // Run wavs re-humanise at the slider's intensity (no recompose);
+    // auditions have no plan/sidecar, so they ignore it.
+    if (state.hqUrl.startsWith("/api/run/"))
+      url += "&intensity=" + encodeURIComponent(currentIntensity());
     let buf;
     try { buf = await hqBuffer(ac, url); }
     catch (e) { err(e.message); return; }
@@ -1144,6 +1152,22 @@ async function init() {
   $("vol").oninput = () => {
     localStorage.setItem("serenda_lab_vol", $("vol").value);
     if (state.chain) state.chain.master.gain.value = parseFloat($("vol").value);
+  };
+  $("intensity").value = currentIntensity();
+  $("intensityval").textContent = (+currentIntensity()).toFixed(2);
+  let intensityTimer = null;
+  $("intensity").oninput = () => {
+    const v = $("intensity").value;
+    $("intensityval").textContent = (+v).toFixed(2);
+    localStorage.setItem("serenda_lab_intensity", v);
+    // Debounce: the server re-humanises + re-renders per distinct value
+    // (cached per URL). Re-render in place so the dial is audible at once.
+    clearTimeout(intensityTimer);
+    intensityTimer = setTimeout(() => {
+      const wasPlaying = state.playing, pos = curPos();
+      stopPlayback();
+      if (wasPlaying) startPlayback(pos);
+    }, 250);
   };
   $("compose").onclick = () => compose();
   $("play").onclick = () => state.playing ? stopPlayback() : startPlayback(0);

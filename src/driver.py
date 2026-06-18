@@ -9,6 +9,7 @@ raised (D015).
 """
 
 import dataclasses
+import json
 import logging
 from fractions import Fraction
 from pathlib import Path
@@ -352,7 +353,27 @@ def _thematic_spans(plan: FormalPlan, bl: Fraction) -> list[tuple[float, float]]
     ]
 
 
-def _humanise_events(
+@dataclasses.dataclass(frozen=True)
+class _SidecarNote:
+    """The slice of a composed Note the humanisation replay needs — lets a
+    persisted sidecar drive re-humanisation without the full domain Note.
+    Matches the humanisation layer's SourceNote protocol."""
+
+    pitch: int
+    onset: Fraction
+    duration: Fraction
+    voice: int
+
+
+def _frac(value: Fraction) -> list[int]:
+    return [value.numerator, value.denominator]
+
+
+def _unfrac(pair: list[int]) -> Fraction:
+    return Fraction(int(pair[0]), int(pair[1]))
+
+
+def build_humanise_sidecar(
     notes: list[Note],
     plan: FormalPlan,
     sections: list[PieceSection],
@@ -360,37 +381,80 @@ def _humanise_events(
     metre: tuple[int, int],
     tempo_bpm: int,
     spec: str,
-    intensity: float,
-) -> list[_Event]:
-    """Render the performance MIDI events through the humanisation layer.
-    `spec` is "instrument/style" (e.g. "harpsichord/baroque"); `intensity`
-    in [0, 1] is the genre-owned expressive dial."""
+    home_key: str,
+) -> dict:
+    """A self-contained, JSON-serialisable record of everything the
+    humanisation pass needs to replay at *any* intensity: the mechanical
+    notes plus the plan-derived phrase / thematic structure. Persisted
+    next to a run so the lab can re-humanise (and re-render) on an
+    intensity change without recomposing.
+
+    `spec` is "instrument/style" (e.g. "harpsichord/baroque")."""
     instrument, _, style = spec.partition("/")
     assert instrument and style, (
         f"humanise profile must be 'instrument/style', got {spec!r}"
     )
-    profile = load_profile(instrument=instrument, style=style)
     total_whole: Fraction = plan.total_bars * bl
     voices: set[int] = {n.voice for n in notes}
-    base_velocity: dict[int, int] = {v: VOICE_VELOCITIES[v] for v in voices}
+    phrases = _humanisation_phrases(sections=sections, total_whole=total_whole)
+    return {
+        "profile": spec,
+        "metre": list(metre),
+        "tempo_bpm": tempo_bpm,
+        "bar_length": _frac(bl),
+        "home_key": home_key,
+        "base_velocity": {str(v): VOICE_VELOCITIES[v] for v in sorted(voices)},
+        "phrases": [[p.start, p.end, p.is_cadential] for p in phrases],
+        "thematic_spans": [
+            [a, b] for a, b in _thematic_spans(plan=plan, bl=bl)
+        ],
+        "notes": [
+            {"pitch": n.pitch, "onset": _frac(n.onset),
+             "duration": _frac(n.duration), "voice": n.voice}
+            for n in notes
+        ],
+    }
+
+
+def humanise_events_from_sidecar(
+    sidecar: dict, intensity: float,
+) -> list[_Event]:
+    """Re-run the humanisation pass from a persisted sidecar at the given
+    intensity, producing MIDI events. Shared by compose (fresh sidecar)
+    and the lab's intensity slider (stored sidecar) — one code path, so
+    the slider hears exactly what compose would render at that value."""
+    instrument, _, style = str(sidecar["profile"]).partition("/")
+    profile = load_profile(instrument=instrument, style=style)
+    notes: list[_SidecarNote] = [
+        _SidecarNote(
+            pitch=int(d["pitch"]), onset=_unfrac(d["onset"]),
+            duration=_unfrac(d["duration"]), voice=int(d["voice"]),
+        )
+        for d in sidecar["notes"]
+    ]
+    base_velocity: dict[int, int] = {
+        int(k): int(v) for k, v in sidecar["base_velocity"].items()
+    }
+    phrases = [
+        PhraseSpan(start=float(p[0]), end=float(p[1]), is_cadential=bool(p[2]))
+        for p in sidecar["phrases"]
+    ]
+    thematic = [(float(a), float(b)) for a, b in sidecar["thematic_spans"]]
     performed = humanise(
         notes=notes,
         base_velocity=base_velocity,
         profile=profile,
-        metre=metre,
-        tempo_bpm=tempo_bpm,
-        bar_length=bl,
-        phrases=_humanisation_phrases(sections=sections, total_whole=total_whole),
-        thematic_spans=_thematic_spans(plan=plan, bl=bl),
+        metre=tuple(sidecar["metre"]),
+        tempo_bpm=int(sidecar["tempo_bpm"]),
+        bar_length=_unfrac(sidecar["bar_length"]),
+        phrases=phrases,
+        thematic_spans=thematic,
         intensity=intensity,
     )
     return [
         _Event(
-            onset=p.onset,
-            duration=p.duration,
-            pitch=p.pitch,
-            channel=p.voice,
-            velocity=p.velocity,
+            onset=p.onset, duration=p.duration, pitch=p.pitch,
+            channel=p.voice, velocity=p.velocity,
         )
         for p in performed
     ]
@@ -673,7 +737,7 @@ def compose(
         # the rendered .mid carries the performance shaping when requested.
         mid_events: list[_Event] = note_events
         if humanise_profile is not None:
-            mid_events = _humanise_events(
+            sidecar: dict = build_humanise_sidecar(
                 notes=all_notes,
                 plan=plan,
                 sections=sections,
@@ -681,7 +745,15 @@ def compose(
                 metre=brief.metre,
                 tempo_bpm=tempo_bpm,
                 spec=humanise_profile,
-                intensity=brief.humanisation_intensity,
+                home_key=brief.home_key,
+            )
+            # Persist the replay record so the lab can re-humanise at a new
+            # intensity without recomposing (listen-loop), then render.
+            (output_dir / f"{trace_name}.humanise.json").write_text(
+                json.dumps(sidecar), encoding="utf-8",
+            )
+            mid_events = humanise_events_from_sidecar(
+                sidecar, brief.humanisation_intensity,
             )
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
