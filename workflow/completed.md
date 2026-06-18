@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-06-18 Queue drain: cadence grid + strategy correction (#0049, #0048, #0053; #0046-47/#0050-52/#0044 re-dispositioned)
+
+Goal: drain the finding queue to "Bob high-confidence clean" on Full
+(`briefs/full.yaml`, default tunables) seeds 13/42/3331. Baseline: all
+three feasible and error-free (seed 13 generates fine at default tunables
+-- the #0030 infeasibility was specific to gesture_pool_bias 0.5). Warning
+landscape: 18 unprepared_dissonance + 7 voice_crossing + 2 spacing across
+the three, dominated by the #0054 knot-pinning family.
+
+Landed (5 commits):
+- **#0049 implemented** -- `_apply_dominant_prep` no longer drops the
+  final V/V when an entry collapses the prep zone to one bar (gate on
+  `is_final and j==0`, not `len(zone)==2`). Trace + fixture.
+- **#0048 wontfix** -- the V->IV->V->I retrogression is in the cadence
+  TEMPLATE not the grid; a grid relabel would be cosmetic. Superseded by
+  the cheap #0053 guard.
+- **#0053 implemented** -- don't stamp a dominant prep in front of a
+  self-prepared cadence (composta/doppia open on their own pre-dominant);
+  declarative `CADENCE_TEMPLATES_SELF_PREPARED`; trillata untouched.
+  Removes the retrogression at the source. Fixture pair.
+- **Leading-tone bonus infrastructure** (zeroed) wired through the
+  episode solver -- a free-position nicety, NOT the fix for #0046/#0047.
+- **Strategy correction (operator):** soft terms cannot close a finding
+  whose target is skeleton-pinned (`episode_solver.py:996`, one legal
+  pitch level per knot) or whose leading tone is left natural by
+  line-scoped `spell_lines`. Re-dispositioned: #0044/#0050/#0051/#0052
+  blocked_by [54]; #0046/#0047 blocked_by [55].
+
+Remaining to reach the bar: **#0054** (knot-pinning -- the real lever for
+the 25 dissonance/crossing warnings; episode skeleton + CS solve),
+**#0055** (deterministic dominant-scoped spelling for #0046/#0047),
+**#0042** (free-tail figure tiling), then the Bob->Chaz checkpoint on the
+three seeds. Tree clean, full suite 535 passed.
+
 ## 2026-06-18 16:42 Harmony: minor cadences now sound their leading tone (#0045)
 
 A full cadence in a minor key sounded a hollow, leading-tone-less
