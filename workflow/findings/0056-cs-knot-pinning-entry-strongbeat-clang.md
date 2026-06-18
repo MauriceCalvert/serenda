@@ -66,6 +66,31 @@ pick the nearest legal level. Deterministic, planner-side (A005). Mirror
 the episode-side #0054 knot_safe technique
 (`episode_renderer._decouple_locked_knots`).
 
+## Diagnostic narrowing (2026-06-18, probe)
+
+Empirically confirmed the clangs are pinned, NOT free-body:
+- Probe: dropped the simultaneous-attack skip at `solver.py:832` AND set
+  `strong_beat_dissonance_penalty = 60`, then regenerated Full seed 42.
+  The entry-region warnings (4.3, 5.3, 6.1, 6.3, 23.1, 28.1) were
+  **unchanged**. An active, simultaneous-attack-covering solve term moves
+  nothing -> the clanging CS degrees are constants in the CS solve, not
+  variables. This rules out "drop the skip + weight" as the fix (the
+  #0050 inertness, now confirmed for the statement entries of #0051 too).
+- Seed-42 clangs are a mix: P4 (4.3 F4/C4, 5.3 D5/A4) and 2nd (6.1
+  F5/E4, 6.3 D5/C4). The CS (voice 0) sits BELOW the subject; the P4 is
+  the lower-voice 6-4 dissonance the checker flags. `_adjust_for_consonance`
+  (`transform.py:246`) already treats class 3 (the 4th) as unsafe and
+  adjusts prefix strong beats, yet these survive -- so the pin is either
+  beyond the kopfmotiv prefix or `_adjust` is giving up under its
+  `PITCH_ADJUSTMENT_MAX_FRACTION` (1/3) cap or its single-step /
+  contour-preserving search. The next step is to INSTRUMENT the CS solve
+  for seed 42: which solver indices are constants (prefix vs other pin)
+  at onsets 0.5/1.5/2.0/2.5 (the generation-frame equivalents of the
+  entry clangs), and whether `_adjust_for_consonance` returns an adjusted
+  prefix or bails. The fix follows that answer: extend `_adjust` (raise
+  the cap / widen the search) if the pin is the prefix, or move
+  consonance into whatever else pins the body.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
