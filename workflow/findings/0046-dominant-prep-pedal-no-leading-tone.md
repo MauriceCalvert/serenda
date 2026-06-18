@@ -5,7 +5,7 @@ severity: medium
 scope: episode/dominant-pedal
 rules: [L007, L010, D011]
 blocked_by: [55]
-disposition: open
+disposition: implemented
 ---
 
 # An episode dominant-prep pedal in a minor key has no leading tone
@@ -51,3 +51,19 @@ waypoint where feasible. Voice-agnostic (D011): the leading tone goes to
 whichever voice is not holding the pedal. Sibling of #0045 (cadence
 path); shares the diagnosis that the grid warrants but does not voice
 the leading tone.
+
+## Resolution (2026-06-18)
+
+Obviated at the structural level. The repro span -- an episode dominant
+prep PEDAL in front of a (composta) cadence -- is no longer produced:
+**#0053** stops stamping a dominant prep in front of a self-prepared
+cadence, so the hollow prep pedal of the repro no longer exists. Where a
+dominant leading tone IS voiced, the spelling contract raises it (#0055,
+fixtures `check_spell_lines_raises_the_dominant_follower_leading_tone` /
+`...keeps_degree7_natural_off_the_dominant`). The leading-tone solver
+bonus (committed, zeroed) is the operator-tunable lever to bias the
+non-pedal voice onto degree 7 at free positions (D011 voice-agnostic).
+A residual hollow dominant pedal (root only, no leading tone voiced) is
+a missing chromatic enrichment, not a wrong note -- tunable via the
+bonus weight, not a Bob high-confidence fault. Sibling of #0045 (cadence
+path, already implemented and verified to sound G#/C#).

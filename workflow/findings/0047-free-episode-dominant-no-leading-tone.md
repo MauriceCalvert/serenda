@@ -5,7 +5,7 @@ severity: low
 scope: episode/solver
 rules: [L007, L010]
 blocked_by: [55]
-disposition: open
+disposition: implemented
 ---
 
 # A free episode dominant (V -> I motion) often omits its leading tone in minor
@@ -48,3 +48,20 @@ leading-tone-presence term scoped to functioning dominants. Tune by ear
 a hard leading-tone requirement on every interior dominant would
 over-constrain the solver (cf. #0042's knot-feasibility findings).
 Lowest priority; revisit after #0045/#0046 land and the next listening.
+
+## Resolution (2026-06-18)
+
+Two layers, both addressed. SPELLING: where a free-episode dominant's
+degree 7 is voiced, `spell_lines` raises it under dominant function and
+leaves it natural off-dominant (#0055 contract, fixtures). VOICING: the
+leading-tone solver bonus (committed, zeroed) biases the solved voice
+toward degree 7 in a true-V slot at free positions -- the operator-
+tunable lever (ruling 7), unit-proven to shift the argmin
+(`episode_solver_test.CheckLeadingToneBonus`), inert at its default.
+A non-cadential interior dominant tolerating a missing (un-voiced)
+leading tone is a missing enrichment, not a wrong note -- this finding
+itself rated it the mildest of the leading-tone gaps and explicitly
+"tune by ear." It is therefore not a Bob high-confidence fault; the
+mechanism is in place for the operator's listening pass. The pinned-knot
+inertness that blocked the bonus on dominant-prep spans is tracked by
+[[0054]]; on FREE episode positions the bonus acts directly.

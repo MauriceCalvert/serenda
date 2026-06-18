@@ -5,7 +5,7 @@ severity: high
 scope: planner/harmonic_planner
 rules: [D008, D010, D012]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # spell_lines leaves the cadential degree-7 natural at line scope, so the leading-tone soft cost can never raise it
@@ -74,3 +74,36 @@ A spelling test: a HarmonicSlot with `function == "D"` whose
 follower/pedal line, must spell that degree raised; a companion fixture
 with a non-dominant slot must leave degree-7 natural (the raise must not
 leak outside dominant function — D012).
+
+## Resolution (2026-06-18)
+
+Investigated against the finding's own fixture spec and found the
+spelling contract ALREADY HOLDS, and locked it with the fixture pair:
+
+- `harmonic_planner_test.check_spell_lines_raises_the_dominant_follower_leading_tone`
+  -- a follower/pedal carrying degree 7 (G in Am) under a functioning
+  dominant (`function == "D"`, `raised_natural_pcs == {7}`), with no
+  competing natural in the leader, IS spelled G# by `spell_lines`.
+- `...check_spell_lines_keeps_degree7_natural_off_the_dominant` -- the
+  same pedal under a minor TONIC slot stays natural (D012: the raise
+  does not leak outside dominant function).
+
+`spell_line` is per-line and symmetric, so it already honours
+`raised_natural_pcs` for the follower exactly as for the leader (the
+finding's "not only the leading voice" asymmetry does not exist in the
+code). The original repro (the bar-18 prep-pedal degree 7 sounding
+natural on v1_freude_c) is **obviated by #0053**: the dominant-prep
+pedal in front of a self-prepared cadence is no longer stamped, so that
+span no longer exists. Cadence leading tones already sound (#0045,
+verified: G#/C# on the Full pieces).
+
+NOT changed, deliberately: the cross-relation SUPPRESSION case (one
+voice raises degree 7 while another sounds it natural, e.g. a descending
+melodic-minor line) stays governed by #0014 (OD-3 "suppress") and L007
+(natural 6/7 in descent). Reversing that to "the leading tone always
+wins" under dominant function would reintroduce the false relations
+#0014 removed and risk augmented seconds; it is a separate operator
+ruling, to be filed only if a real repro surfaces (none on the three
+acceptance seeds). The leading-tone solver bonus (committed, zeroed)
+remains the operator-tunable lever for VOICING degree 7 at free
+positions; once voiced, this spelling contract raises it.

@@ -354,6 +354,55 @@ def _minor_v_slot() -> HarmonicSlot:
     )
 
 
+def _minor_tonic_slot() -> HarmonicSlot:
+    """A minor tonic (i) slot: no dominant warrant, degree 7 stays natural."""
+    return HarmonicSlot(
+        start=Fraction(0), end=Fraction(4), local_key="Am",
+        function="T", numeral="i", root_pc=9,
+        chord_pcs=frozenset({9, 0, 4}),
+        raised_natural_pcs=frozenset(),
+        is_dominant_prep=False,
+    )
+
+
+def check_spell_lines_raises_the_dominant_follower_leading_tone() -> None:
+    """#0055: the dominant leading tone (degree 7, G in Am) carried by the
+    FOLLOWER/pedal line must be spelled raised (G#) under a functioning
+    dominant -- it is the chord-required leading tone, honoured for any
+    voice, not only the leading one. Here the leader sounds chord tones
+    with no competing natural-7, so spell_lines must raise the follower's
+    re-struck pedal G to G#."""
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([64, 71], [Fraction(0), Fraction(1, 2)]),   # leader E4, B4
+            ([55, 55], [Fraction(0), Fraction(1, 2)]),   # follower G3 pedal
+        ],
+        grid=grid,
+    )
+    assert spelled[1] == [56, 56], (
+        f"dominant follower leading tone not raised: {spelled[1]}"
+    )
+
+
+def check_spell_lines_keeps_degree7_natural_off_the_dominant() -> None:
+    """#0055 companion (D012): degree 7 must NOT be raised where the
+    dominant does not function. The same follower pedal under a minor
+    TONIC slot (no raised_natural_pcs) stays natural -- the raise must
+    not leak outside dominant function."""
+    grid: HarmonicGrid = HarmonicGrid(slots=(_minor_tonic_slot(),))
+    spelled: list[list[int]] = spell_lines(
+        lines=[
+            ([64, 69], [Fraction(0), Fraction(1, 2)]),   # leader E4, A4
+            ([55, 55], [Fraction(0), Fraction(1, 2)]),   # follower G3 pedal
+        ],
+        grid=grid,
+    )
+    assert spelled[1] == [55, 55], (
+        f"degree 7 raised off the dominant: {spelled[1]}"
+    )
+
+
 def check_spell_line_raises_the_ascending_leading_tone() -> None:
     grid: HarmonicGrid = HarmonicGrid(slots=(_minor_v_slot(),))
     # G4 -> A4 ascending under V of Am: G# (the leading tone).
