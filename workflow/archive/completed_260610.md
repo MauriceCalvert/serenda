@@ -1,0 +1,249 @@
+# Completed
+
+## 2026-06-10 V1-BATCH: scorer, 5-seed batch, Bob->Chaz — AWAITING OPERATOR EARS (v1 item 6)
+
+src/scorer/evaluation_scorer.py (ruling 7 dashboard: hard-fault count,
+Huron smoothness + mean interval, harmonic quality weighted by metric
+position, Krumhansl key correlation; spec
+docs/Tier4_Specs/evaluation_scorer.md) wired into the driver's trace
+(Scores: block) and compose_cli's batch_summary.txt. Cadence octave
+coupling added (bass first, soprano anchored above it, register floor
+opened when the target sits below — the fully uncoupled version left
+every mid-piece cadence 31-33 semitones wide; the residual
+suspension-tail cluster is #0008 class 5).
+
+Batch composed: seeds 42/7/13/99/2026 -> output/v1/*.note/.mid/.trace
++ batch_summary.txt. All 34 bars, deterministic; 6-12 hard faults per
+piece (44 total, taxonomy in #0008; the span gate fired once — seed
+99 retried deterministically to its second derived seed).
+Bob -> Chaz checkpoint: workflow/bob_chaz_v1_batch.md (Bob:
+seed 7 best tune; texture decoupling, strong-beat passing dissonance,
+seam cliffs/octave-doubling as ear priorities. Chaz: each observation
+mapped to module/function with fix paths).
+
+v1 acceptance status: criterion 1 (deterministic) MET; criterion 2
+(zero hard faults) NOT met — 44 residual, all taxonomised, default
+in todo.md is to listen with the dashboard visible; criterion 3
+(D003 trace) MET — plan, key journey, per-section dispatch, per-entry
+decisions, fault list, scores all in the .trace; criterion 4
+(Bob -> Chaz for the batch) MET. Criterion 5 is the operator gate:
+listen to output/v1/invention_C_{42,7,13,99,2026}.mid.
+
+## 2026-06-10 DRIVER: end-to-end assembly, first complete pieces (v1 item 5)
+
+src/driver.py compose(brief_dict) -> .note/.mid/.trace: resolve brief
+-> driver-side pair selection -> FormalPlan -> exordium (exposition) +
+entry renderer (development/peroration) + episode renderer + cadence
+renderer -> piece checker -> writers. tools/compose_cli.py runs it
+from briefs/*.yaml (briefs/v1_freude_c.yaml is the ruling-2 brief).
+New src/entry/entry_renderer.py (statement/inversion/stretto/
+fragmentation, R016 asserted). First full run: 34 bars, 303 notes,
+deterministic.
+
+Hard-fault count drove the assembly debugging from 95 to 12:
+- episode_planner._assign_octaves used midi = pc + 12*oct while every
+  other module uses pc + 12*(oct+1): episodes rendered an octave above
+  plan; fixed to the canonical convention (masked before by wide demo
+  registers).
+- episode_renderer._compute_pl_range re-anchors deterministically when
+  transposition wraps the opening degree out of the register, clamped
+  to the instrument (was an assert crash / silent out-of-range).
+- exordium answer events rebuilt pls from degrees via shortest-path
+  reconstruction, flipping every wide leap: octave answers drifted two
+  octaves down. _answer_pitch_levels now derives them from the
+  subject's pls + tonal-mutation deltas.
+- Driver pair gate (operator decision logged in todo.md): the frozen
+  generator's parallel sampling is strong-beat-only, so the driver
+  walks the full D013/R015 statement alignment per journey mode and
+  advances a deterministic seed sequence until clean; plus a 13-step
+  line-span cap (seed 42's first subject spanned ~2 octaves — no
+  anchoring keeps that coupled).
+- Entry octaves are PL-anchored: one anchor octave per voice + the
+  pair's own pitch levels (per-note greedy assignment re-invented the
+  contour and manufactured parallels). CS anchors below the lead's
+  opening pitch; _build_entry searches anchor candidates and keeps the
+  first whose rendered notes pass the checker (D010).
+- Registers: lower-voice apex percentile 0.6 -> 0.8, episode register
+  centres pulled toward the texture middle + S11-style coupling,
+  spacing ceiling recalibrated 24 -> 30 (2.5 octaves), hard range =
+  instrument span not per-hand actuator span (S001).
+- Entry treatments restricted to statement for v1 (finding #0009).
+
+Residual 12 hard faults are taxonomised in finding #0008 (episode
+solver internals, exordium CS placement, seam parallels) — criterion 2
+not yet met; default chosen (todo.md) is to run the listening batch
+with the fault dashboard visible. Suite: 310 passed.
+
+## 2026-06-10 FORMAL-PLANNER: arc/key/cadence/entry planners + tracer (v1 item 4)
+
+New src/planner/{key_planner,arc_planner,cadence_planner,entry_planner,
+formal_planner}.py and src/tracer.py. formal_planner.plan(brief, pair,
+scoring, tension_curve) -> coverage-validated FormalPlan via
+key allocation -> arc -> cadences -> entries -> episodes (as-built
+episode_planner consumed unchanged). Decisions baked in and reflected
+in the Tier4 specs in the same commit:
+- Tension curves are the named templates of tension_curves.yaml
+  (ruling 4); climax = bar of max sampled tension; the draft's
+  hardcoded 3-segment curve and tension_modifier are superseded.
+- Key journey KEYS come from brief.subject_key_path (single source of
+  truth, L017); key_planner only allocates bars (35% / equal middles /
+  return at 80%) and merges the octave-answer tonic repeat.
+- Final PAC resolves at total_bars (draft's total_bars - 1 leaves the
+  last bar uncovered, contradicting formal_plan.als NoGaps).
+- Entry planning runs over the as-built GeneratedSubjectPair; stretto
+  viability = stretto_offset present (generator gates imply quality).
+- Registers are soft targets (L003): fit_register widens
+  progressively then octave-shifts then falls back to the instrument
+  range; the draft's single widen-by-3 failed routinely at the climax
+  where arc registers are ~7 semitones wide.
+- Invention default 34 bars (ruling 2's ~30-40), minimum 12.
+- validate_plan_invariants mirrors formal_plan.als at runtime: gaps,
+  overlaps, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
+  coverage; FormalPlan.coverage_validated set only after it passes.
+- tracer.py per tracer.md (L1/L2/L3/L4 + trace_decision + a Scores
+  block for the ruling-7 dashboard), singleton, off by default.
+24 new tests incl. a full plan() assembly over a hand-built pair.
+Suite: 304 passed.
+
+## 2026-06-10 CADENCE-RENDERER: template stamps for PAC/IAC/DC/HC (v1 item 3)
+
+New src/cadence/cadence_renderer.py: render_cadence(spec, metre,
+templates_path) -> Notes from data/cadences/templates.yaml. PAC/IAC/DC
+stamp cadenza_composta (IAC: soprano final -> mediant; DC: bass final
+-> submediant in the dominant's octave), HC stamps half_cadence.
+Octaves L025-explicit from CadenceSpec.octaves; R016 asserted on every
+note; minor raises 7 only when resolving to 1 (L007/L010 cadential
+context). Suspension insertion splits the soprano note over the last
+dominant bass note into preparation (+1 diatonic step — which in every
+shipped template equals the previous note, i.e. a tied preparation)
+and resolution halves; the 4-3/7-6/9-8 TYPE is trace metadata until
+the HarmonicGrid lands (documented in the spec). Both old cadence
+specs pointed at formal_section_generators.md which was never written;
+cadence_renderer.md rewritten as the live contract and
+cadence_planner.md's dangling deferral corrected — all cadences incl.
+the final PAC are renderer stamps in v1. 13 tests incl. exact-MIDI
+expectations and two piece-checker integration checks (PAC stamp and
+suspended PAC are hard-fault-free). Suite: 280 passed.
+
+## 2026-06-10 PIECE-CHECKER: piece-level hard-fault gate + mutation fixtures (v1 item 2)
+
+New src/checker/piece_checker.py (spec: docs/Tier4_Specs/piece_checker.md):
+check_piece(notes, metre, sections, voice_ranges, max_spacing) -> list
+of PieceFault over the four hard-fault classes of acceptance criterion
+2 — parallel perfects at common offsets (D013, sounding pitches at
+adjacent common offsets, both voices moved, same direction),
+unprepared strong-beat dissonance (R015, accented-passing or
+downward-step suspension are the only justifications; the fourth is
+dissonant in two-voice texture per the generators' standard),
+range/spacing, and section boundaries (R016 truncate/drop contract).
+Reports all faults, never aborts (D015), changes nothing (D008).
+Constants in common/constants.py. 15 mutation fixtures in
+tests/piece_checker_test.py prove it rejects (incl. the D013
+sustain-masked parallel that attack-only checking misses) and accepts
+(suspension, accented passing tone, oblique into a fifth, tiled
+sections). tools/check_piece_cli.py runs it over .note CSVs;
+smoke run: exordium invention_C_31753260.note is CLEAN, the two old
+episode demos surface 20/14 real faults (parallel octaves, P4 strong
+beats, >24st spacing) — useful dashboard, those files predate the
+current solver and are not gate targets. Suite: 267 passed.
+
+## 2026-06-10 TEST-RECONCILIATION: suite green again (#0006, #0007 implemented)
+
+Full pytest suite was red at baseline (70 failed, 12 errors; untouched
+since the source reorg). Reconciled every failure to the as-built code
+— 252 passed, 3 skipped, 1 xfailed, zero failures. Production changes
+limited to the M006 rename subject_generator/constants.py ->
+sg_constants.py (imports only, byte-identical generator behaviour) and
+the one-token #0007 fix (brief_resolver read "../exordium", silently
+discarding exordium overrides; regression-tested now). All other
+changes test-side; full disposition log in finding #0006's Resolution.
+Notable contract clarifications now encoded in tests: kopfmotiv
+span/direction/closing are soft scoring components, not hard gates;
+search_kopfmotiv returns a seed-shuffled per-rhythm-best pool;
+episode HC1 blocks any immediate repeat; episode knots widen the pl
+range (skeleton authoritative); CS2 is best-effort until 3-voice fugue
+lands (post-v1.1); the dead suspension machinery is pinned by an xfail
+to parked finding #0003. pytest.ini gained `pythonpath = src`; tests
+import bare module paths, fixing the dual-module isinstance breakage.
+Hidden never-collected test_*.py files triaged (one deleted as a stale
+duplicate, two converted to collected form). This restores the
+CLAUDE.md "full suite before any commit" gate for v1 items 2-6.
+
+## 2026-06-10 SUBJECT-PLAN-TAIL: documentation tail executed; plan archived
+
+subject_plan.md's code was implemented earlier but its documentation
+tail never ran (v1 build step 0). Executed it against the AS-BUILT
+code, which differs from the plan in two places: km rhythms come from
+curated templates (km_rhythm_templates.yaml keyed by
+rhythmic_archetype), not enumeration; FORT_MIN_NOTES is 3, not 2.
+- grammar.md: kopfmotiv_length/stretto_offset removed from
+  ResolvedBrief; genre block aligned to as-built
+  (development_journey_*, answer_interval, exordium).
+- subject_architecture.md: genre table + examples + §9 chain + §15
+  rewritten for per-candidate stretto_offset = sum(km.durations) and
+  derived zone note counts.
+- brief_resolver.md: field list, step 7, stale test removed.
+- domain.md: ResolvedBrief block replaced with as-built (also gains
+  answer_interval/exordium/notes_per_bar/contour, drops
+  rhythm_density); IntervalVocabulary gains
+  min_characteristic_leap_semitones.
+- subject_generator.md: Phase 1/3 descriptions, new
+  enumerate_km_rhythm_patterns section, enumerate_rhythm_patterns
+  signature, KopfmotivCandidate fields, pipeline pseudocode rewritten
+  to the as-built lazy continuation flow.
+- subject_checker.md: verified accurate as-is (local derivation
+  matches code); untouched.
+- src/subject_generator/rules.md: FORT_MIN_NOTES 2 -> 3 (drift).
+- Deleted src/subject_generator/grammar_patch.txt (already applied to
+  grammar.md verbatim).
+- subject_plan.md -> workflow/archive/.
+
+NOTE: full pytest suite is RED at baseline (70 failed, 12 errors,
+pre-existing; tests untouched since the source reorg). This commit is
+docs-only and cannot affect it. Filed as finding #0006; reconciliation
+pass scheduled before v1 order-of-work item 2 so the commit gate is
+meaningful again. Also spotted brief_resolver.py:234 reading
+merged.get("../exordium", ...) — impossible key, brief exordium
+overrides silently ignored — filed as finding #0007.
+
+## 2026-06-10 V1-PLAN: Seven operator rulings ratified; v1_plan.md created
+
+Stepped through the end-to-end decisions for the first complete piece
+(rulings recorded in v1_plan.md): (1) episode canon = skeleton
+sequencing + native solver (committed separately, daa99db); (2) v1 =
+2-voice C-major Freude invention, 30-40 bars, arch curve, fixed seed;
+(3) subject generator frozen at v8, dead knobs filed as findings
+#0003-#0005, future wiring is wire-but-zeroed via YAML; (4) tension
+curve from brief field with affect defaults — default_tension_curve
+added to all 8 affect YAMLs; (5) v1 harmony diatonic, HarmonicGrid
+post-v1; (6) acceptance criteria incl. falsifiable piece-level checker
+(obligation migrated from #0002, now superseded); (7) sounds_nice
+tier-1-4 scorer as dashboard, not gate. Fixed dangling
+archetypes.yaml/arc.py references in tension_curves.yaml header.
+Verified Tier4 spec filenames are .md (no M006 hazard).
+
+## 2026-06-10 NAME: Rename project to Sérenda
+
+Renamed bravi -> serenda (folder, all file contents, memory notes).
+"bravi" was a placeholder after the brava -> bravi de-clash; Sérenda is
+the permanent name: Latin gerundive of serere (to interlace, root of
+"series") — "the things to be interwoven" — with accidental echoes of
+serenade and serene. Historical references to the earlier names in this
+log and in git history are intentionally preserved.
+
+## 2026-06-10 WORKFLOW: Retire conductor/player; adopt findings tracking
+
+Renamed project brava -> bravi (separate commit, d31df0d) to avoid the
+clash with the Brava compiler. Archived the two-Claude session-handoff
+machinery (conductor.md, player.md, result.md, _readme.md) to
+workflow/archive/. Ported the Brava compiler's git-native findings
+system: workflow/findings/ (NNNN-slug.md with front-matter),
+workflow/tools/ (findings_lib.py, todo.py, validate.py), root todo.cmd.
+The pre-commit hook running validate.py is NOT installed (permission
+denied in-session); the operator installs it manually. Rule ids in finding
+front-matter resolve against the law ids in docs/Tier1_Normative/laws.md.
+Seeded findings #0001 (R014 relaxation order hard-coded as weights) and
+#0002 (cell validator never rejects; needs mutation tests). Rewrote
+CLAUDE.md bootstrap; bob.md/chaz.md retained as the evaluation
+checkpoint; updated memory.md and workflow/README.md.
+

@@ -1,0 +1,83 @@
+# Completed
+
+## 2026-03-15 — T8: Checker and Scorer
+
+Added domain types (VoiceEvent, IntervalPoint, ParallelFault, EntryValidityMap, CellStretchMap). Created subject_library.py (validate_pair, consonance_set, inversion_check, SubjectLibrary with load/get/get_validity/get_cell_stretch_map). Created subject_checker.py (build_voice_events, find_common_offsets, compute_interval_sequence, detect_parallel_faults, check_treatment, compute_cell_stretch_map, check_pair). Created subject_scorer.py (score with 6 component scorers, FUGUE_WEIGHTS and INVENTION_WEIGHTS). 54 tests across 3 test files.
+
+**Bob:** Subject09 inversion faults detected in all 11 canonical keys. Statement clean everywhere. Sustain-overlap correctly detected at common offsets (D013). Stretto faults at offset 1/2 produce parallel octaves.
+
+**Chaz:** No duplication of detect_parallel_faults or CHORD_TONES. Local pitch helpers in subject_checker.py necessary per M006. find_common_offsets implements D013 via event.onset <= t < event.end check on both voices.
+
+## 2026-03-15 — T7d: top-level generate
+
+Implemented `generate` in `src/subject_generator.py`. Wires all 5 layers, relaxation loop, answer generation, CS1/CS2, and codetta into a single deterministic pipeline. Added `_has_leap_crossing` guard. try/except for fortspinnung boundary (L001 exception). Replaced 17 test stubs with real assertions. All 42 tests pass.
+
+**Bob:** Deterministic: same seed → same result. Exhaustion: RuntimeError naming the unsatisfied constraint. Codetta zone correctly reflects presence/absence.
+
+**Chaz:** Single `rng` at line 1116. `current_brief = apply_relaxation(...)` preserves immutability. Leap crossings retry without consuming relaxation steps. Fortspinnung boundary try/except justified by module-boundary constraint.
+
+## 2026-03-15 — T7c: generate_codetta
+
+Implemented `generate_codetta` in `src/subject_generator.py`. Stepwise scalar walk from kadenz to answer opening degree, 1-2 bars of equal-value notes. Three codetta modes: required (always), none (never), optional (only when kadenz degree is not a chord tone of answer harmony). Added 4 tests. All 42 tests pass.
+
+**Bob:** Pure scalar ascent [2,3,4,5] in crotchets. Every step exactly 1 degree. Suppressed when unnecessary.
+
+**Chaz:** Walk via `_wrap_degree(current + direction)`. Optional check via `CHORD_TONES` membership. No shared state.
+
+## 2026-03-15 — T7b: generate_cs2
+
+Implemented `generate_cs2` in `src/subject_generator.py`. Three-distance check (d1, d2, d2-d1) at strong beats against both subject and CS1. Added `_least_faulty_chord_tones` fallback and `_split_to_valid` for duration integrity. Fixed `_enforce_cs_interlock` to use swap-first strategy preserving total duration. All 38 tests pass.
+
+**Bob:** Three voices diverge from downbeat unison — subject running, CS1 sustained, CS2 mixed. All pairwise intervals consonant. d3 (ninth) not more restrictive than d2 (twelfth) for [9,11].
+
+**Chaz:** `d3 = d2 - d1` derived at line 1224. Two-filter consonance at 1278-1297. Interlock via swap-then-merge preserves exact total duration. Precondition fixed: `len(cs1_degrees) == len(cs1_durations)` replaces incorrect note-count equality with subject.
+
+## 2026-03-15 — T7a: generate_cs1
+
+Implemented `generate_cs1` in `src/subject_generator.py`. Added 7 helpers: `_build_onset_list`, `_degree_sounding_at`, `_cs_note_count` (complementary density), `_cs_slot_durations` (long-short pairs), `_enforce_cs_interlock` (merge at slot boundaries to break consecutive simultaneous attacks), `_fix_cs_total_duration`, `_fill_cs_degrees`. Replaced 2 test stubs with real implementations. All 38 tests pass, no regressions.
+
+**Bob:** CS opens on unison with subject, then sustains through running quavers — clean rhythmic contrast. Only beat 1 has simultaneous attack; beat 3 occupied by CS sustain. Voices interlock. All strong-beat intervals consonant.
+
+**Chaz:** Consonance via `(subj - cs) % 7 in safe_set`. Interlock via single-pass merge in `_enforce_cs_interlock`. Total duration fixed by last-note adjustment. No shared mutable state — deterministic under same seed.
+
+## 2026-03-15 — T6: Layer 5, templates, relaxation
+
+Implemented 3 functions in `src/subject_generator.py`: `verify_stretto_and_inversion` (Layer 5 — Check A inversion consonance + Check B stretto via `stretto_constraints.evaluate_offset`), `kopfmotiv_from_template` (random walk with safe intervals, span/direction/closing constraints), `apply_relaxation` (3-step protocol: coarsen rhythm, widen length, increase offset). Added 4 helpers: `_is_consonant_at_all_distances`, `_is_strong_beat_onset`, `_duration_to_slots`, `_degree_to_midi`. Added 8 new tests.
+
+**Bob:** No pipeline output. Kopfmotiv template `[1, 3, 2, 1]` is compact scalar gesture with direction change. Credible fugue head.
+
+**Chaz:** `_is_consonant_at_all_distances` wires to existing `_safe_intervals_for_distance` — no §11 table duplication. Stretto checking delegates to `stretto_constraints` (T2). `apply_relaxation` uses `dataclasses.replace` for L022 compliance.
+
+## 2026-03-15 18:30 — T5: Layers 1-4
+
+Implemented 6 functions in `src/subject_generator.py`: `detect_answer_type`, `compute_zone_boundaries`, `build_harmonic_skeleton` (Layer 1), `select_strong_beat_degrees` (Layer 2), `apply_rhythmic_archetype` (Layer 3), `fill_weak_beats` (Layer 4). Added 14-chord tone tables, progression tables, consonance-interval computation, semitone maps. Updated 3 tests from stub assertions to real assertions. 39/39 tests pass.
+
+**Bob:** No audible output (infrastructure). Test degree sequence has clean scalar opening but degenerates into neighbour-tone oscillation. Kadenz lacks directional close.
+
+**Chaz:** Weak-beat filling neighbour branch too rigid (`_generate_weak_beats`). Kadenz approach shaping absent. Both deferred to T7.
+
+**Open:** Weak-beat musical quality; no end-to-end generation yet.
+
+## 2026-03-15 17:00 — T4: Subject generator stubs
+
+Created `src/subject_generator.py` (13 stubs, 7 constants) and `tests/subject_generator_test.py` (25 tests). All 25 tests collected; 21 PASS, 4 FAIL with NotImplementedError (direct-call tests per spec). Zero import/type/attribute errors. No regressions (35 pre-existing tests still pass).
+
+## 2026-03-15 16:30 — T3: Brief Resolver
+
+Created `data/genres/invention.genre.yaml`, `data/genres/fugue_3.genre.yaml`, `src/brief_resolver.py`, and `tests/test_brief_resolver.py` (18 tests). `resolve()` implements the 9-step chain: load+validate genre YAML, load+validate affect YAML, resolve home_key and key path, choose archetype, derive stretto_offset, emit L021 warnings, return frozen ResolvedBrief.
+
+## 2026-03-15 14:00 — T2: Bring Existing Code Forward + Answer Generator
+
+Copied four utility modules into `src/` and wrote a new `src/answer_generator.py` plus 13 tests.
+Files created: `src/thematic_transform.py` (verbatim), `src/stretto_analyser.py` (minus removed types/function), `src/stretto_constraints.py` (constants inlined), `src/harmonic_grid.py` (constants inlined), `src/answer_generator.py` (full rewrite, no motifs imports), `tests/test_answer_generator.py` (13 tests).
+All import checks pass. All structural constraints satisfied.
+
+## T1 — Infrastructure Types | 2026-03-15 (session start)
+
+Created `src/domain.py` (15 frozen dataclasses, TREATMENT_VOCABULARY constant),
+`src/key_journey_resolver.py` (resolve_journey, truncate_journey, 6 module-level constants),
+and `tests/test_key_journey_resolver.py` (14 tests: 2 infra stubs + 12 from spec).
+Chaz checkpoint passed (code review).
+
+---
+

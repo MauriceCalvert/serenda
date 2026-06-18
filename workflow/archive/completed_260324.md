@@ -1,0 +1,42 @@
+# Completed
+
+## 2026-03-24 NPB-1: Replace rhythm_density with notes_per_bar
+
+Replaced the old single-base-note `rhythm_density` system with affect-level
+`notes_per_bar: [min, max]` ranges driving zone-specific duration partition
+enumeration.
+
+**Code changes:**
+- `data/rhetoric/affects/*.yaml` (all 8): replaced `rhythm_density` with `notes_per_bar`
+- `src/subject_generator/rhythm_enum.py`: full rewrite — partition-based enumeration
+  with `_derive_zone_note_counts`, `_partition_zone`, zone-specific orderings
+  (kopfmotiv long-opening, fortspinnung permutation-capped, kadenz ascending)
+- `src/subject_generator/continuation.py`: passes `notes_per_bar` from brief
+  to `enumerate_rhythm_patterns` for fort and kad zones
+- `src/subject_generator/generate.py`: wired to partition-based km enumeration
+- `src/subject_generator/constants.py`: zone note-count constants
+- `src/domain.py`, `src/brief_resolver.py`: `notes_per_bar` field on ResolvedBrief
+
+**Also completed (deferred fixes):**
+- Deleted diagnostic files: `diag_cs.py`, `diag_rhythm.py`, `diag_rank.py`,
+  `diag_variety.py`, `diag_seeds.py`
+- Removed diagnostic prints from generate.py
+- Deleted old monolithic `data/rhetoric/affects.yaml`
+
+## 2026-03-24 EX-1: Exordium Recipe System
+
+Refactored exordium opening technique from hardcoded logic to data-driven YAML recipes.
+
+**Code changes:**
+- `src/domain.py`: Added `stretto_offset` to GeneratedSubjectPair, three new dataclasses (ExordiumEventSpec, ExordiumRecipe, ExordiumEvent), `exordium` field on ResolvedBrief
+- `src/exordium_recipe.py`: New module with load_recipe, resolve_onset, resolve_material, resolve_recipe
+- `src/brief_resolver.py`: Exordium recipe validation, pass exordium to ResolvedBrief
+- `src/subject_generator/generate.py`: Populate stretto_offset from candidate
+- `tools/exordium_writer.py`: Recipe-driven interpreter replacing hardcoded _build_exordium_events
+- `data/exordia/`: Three recipe YAML files (standard_exposition, stretto_exposition, inverted_answer)
+- `data/genres/`: Added exordium field to invention and fugue_2
+- `tests/exordium_recipe_test.py`: 14 check functions
+
+**Bob:** Byte-identical output for seed 42 key C (both genres). No musical change for standard expositions. Stretto and inverted-answer recipes available via YAML only.
+
+**Chaz:** No material-specific branching in interpreter. Recipe event order preserved via stable onset sort. Octave assignment: tessitura check for first voice only, default octave for subsequent voices, collision-avoidance filtered to temporally overlapping events.

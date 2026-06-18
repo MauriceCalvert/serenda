@@ -1,0 +1,11 @@
+# Completed
+
+## 2026-03-12 — POC-2: Second-generation proof of concept
+
+Created `POC/proof2.py` generating a 24-bar 2-voice C major invention from subject09.
+
+**Bob:** Entries sound like a student invention — subject recognisable in all six appearances (statement, inversion, stretto). No voice crossings. Episodes fill all 4 beats per bar. 2-bar episodes are thin but correct; 4-bar episode (bars 17-20) has genuine sequential motion. Am episode (bars 9-10) has rough passing tones (diminished-fifth fragment). Cadence resolves cleanly to C.
+
+**Chaz:** Register target uses piecewise interpolation with climax bar. assign_octaves has 3-phase register preference. Episode strong beats clamped to register. Passing-tone octave search constrained to +-6 semitones of bounds. Remaining faults: Am episode passing tones, bass register overshoot in 4-bar episode beat 4.
+
+**Open:** Am episode diminished-fifth fragment; bass passing-tone register clamping; no parallel-fifth check in episodes.
