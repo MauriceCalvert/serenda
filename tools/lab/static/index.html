@@ -877,6 +877,7 @@ async function generateCandidates() {
     for (const c of r.candidates) { c._brief = briefSnap; c._overrides = ovSnap; }
     state.candidates.push(...r.candidates);
     renderCandidates();
+    persist();
   }
   state.generating = false;
   $("gencands").textContent = "generate";
@@ -950,6 +951,7 @@ function candCard(c, fromLibrary) {
     drop.onclick = () => {
       state.candidates = state.candidates.filter(x => x !== c);
       renderCandidates();
+      persist();
     };
     acts.appendChild(drop);
   } else {
@@ -1031,6 +1033,7 @@ function persist() {
     brief: brief(), tempo: $("tempo").value, bars: $("bars").value,
     composecount: $("composecount").value,
     candseed: $("candseed").value, candcount: $("candcount").value,
+    candidates: state.candidates,
     tab: state.tab,
   }));
 }
@@ -1053,6 +1056,12 @@ function restore() {
   if (s.composecount) $("composecount").value = s.composecount;
   if (s.candseed) $("candseed").value = s.candseed;
   if (s.candcount) $("candcount").value = s.candcount;
+  // Candidate cards are in-memory only; persist() snapshots them so a
+  // refresh does not discard ~10s-each generated subjects. Guard against a
+  // stale/corrupt blob: anything but an array of objects restores to empty.
+  state.candidates = Array.isArray(s.candidates)
+    ? s.candidates.filter(c => c && typeof c === "object") : [];
+  renderCandidates();
   state.restoreTab = s.tab;
 }
 function onAffectChangeNoFetch() {
@@ -1149,6 +1158,7 @@ async function init() {
     if (!window.confirm(`delete all ${state.candidates.length} candidate card(s)?`)) return;
     state.candidates = [];
     renderCandidates();
+    persist();
   };
   $("refreshsubs").onclick = refreshSubjects;
   $("opensys").onclick = () => { if (state.selected) api(`/api/run/${state.selected}/open`, {}).catch(e => err(e.message)); };

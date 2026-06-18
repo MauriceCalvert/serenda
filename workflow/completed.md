@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-06-18 12:02 Lab subject candidates now survive a page refresh
+
+Operator (browser walkthrough): generated subject candidates vanish when
+the page is refreshed.
+
+Root cause (finding 0041): candidate cards live only in
+`state.candidates` (tools/lab/static/index.html). `persist()` saved the
+toolbar/knobs/brief to localStorage but not `candidates`, `restore()`
+never read them back, and the three mutation sites (generate push,
+per-card delete, delete-all) only re-rendered -- never persisted. Library
+keepers survived only because they are stored server-side.
+
+Fix: `persist()` includes `candidates`; `restore()` restores them
+defensively (non-array/garbage -> []) and re-renders; the three mutation
+sites now call `persist()`. `_brief`/`_overrides` provenance round-trips,
+so restored cards still save/verify/compose. Verified live: generated
+seed 3330, reloaded the real page, the localStorage blob survived and the
+fixed restore repopulated state.candidates (1) and rendered the card (1
+DOM card); the unpatched served file dropped to 0 on the same reload.
+Persistence-layer only; no generation/realisation/`.note`/`.mid` output
+changes (nothing for Bob to re-assess).
+
 ## 2026-06-18 11:29 Lab piano-roll: right margin so final notes are not clipped
 
 Operator (via browser walkthrough): in the library widget, subject
