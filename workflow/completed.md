@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-06-18 11:29 Lab piano-roll: right margin so final notes are not clipped
+
+Operator (via browser walkthrough): in the library widget, subject
+`full-C-3331` -> **pair** drops the last few notes off the right edge.
+
+Root cause (finding 0040): `drawRoll` (tools/lab/static/index.html)
+mapped the musical extent `[0, maxOff]` onto `[GUT, W]` with a left
+gutter but no right margin, so any note ending at `maxOff` landed on the
+canvas boundary `x = W` (then clipped by the `cv.width = W*dpr`
+truncation). Conspicuous in pair view because both voices terminate at
+`maxOff` at once.
+
+Fix: reserve `RPAD = 12` and map onto `[GUT, W - RPAD]`; notes, bar
+lines, playhead and octave guides inherit the margin. Verified live in
+the browser: rightmost note edge 789px (= W, 0 margin) -> 777px (12px
+margin), zero notes at/beyond W, final subject + CS notes fully drawn.
+Visualisation-only change; no generation/realisation/`.note`/`.mid`
+output is touched, so pipeline output is unchanged (nothing for Bob to
+re-assess).
+
 ## 2026-06-17 23:00 Humanisation is now the default renderer (everywhere)
 
 Operator: wire 0.35 in as the default renderer everywhere. Flipped

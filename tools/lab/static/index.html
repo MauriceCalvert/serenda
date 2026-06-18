@@ -609,7 +609,10 @@ function drawRoll(posSec) {
     lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi);
   }
   lo -= 2; hi += 2;
-  const GUT = 34, PW = W - GUT;
+  // GUT: left gutter for pitch labels. RPAD: right margin so a note ending at
+  // maxOff lands inside the canvas instead of flush on the W boundary (where
+  // cv.width = W*devicePixelRatio truncation would clip its final column).
+  const GUT = 34, RPAD = 12, PW = W - GUT - RPAD;
   const sx = o => o / maxOff * PW;
   const x = o => GUT + sx(o);
   const y = m => H - (m - lo) / (hi - lo) * H;
@@ -620,7 +623,7 @@ function drawRoll(posSec) {
     const pc = m % 12, yy = y(m);
     if (pc === 0) {
       ctx.strokeStyle = "#e0ddd2";
-      ctx.beginPath(); ctx.moveTo(GUT, yy); ctx.lineTo(W, yy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(GUT, yy); ctx.lineTo(W - RPAD, yy); ctx.stroke();
     }
     if (WHITE_PCS.includes(pc) && (rowH >= 11 || pc === 0)) {
       ctx.fillStyle = "#807d75";
