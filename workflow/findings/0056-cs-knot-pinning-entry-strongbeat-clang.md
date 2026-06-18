@@ -290,7 +290,43 @@ term on, sits on it with the term off, and a step-passing dissonance is
 left unpriced) BEFORE wiring into the full solve, then verify the three
 Full seeds + suite + no infeasibility.
 
-## Falsifiable fixture
+## Diagnostic 7 (2026-06-18) -- CS-solve penalty REFUTED (both coverage models)
+
+Attempt 2 implemented the corrected strong-beat-TIME model (full
+realised-common-offset coverage, R015 step-exemption, weight 200).
+Result regenerating the three Full seeds: 42 unchanged (9), 3331 9->12
+(WORSE), 13 7->9 (WORSE). Reverted.
+
+So BOTH coverage models (CS-onset, Attempt 1; strong-beat-time, Attempt
+2) of an active CS-solve strong-beat penalty REGRESS. The "full coverage
+stops clang-shifting" hypothesis is false. Conclusion, now empirically
+grounded: **forcing strong-beat consonance inside the CS solve is not the
+fix** -- it perturbs the melodically-active CS against the fixed subject
+and creates more faults (parallels, other-beat dissonances) than it
+removes. The #0056 direction (CS-solve constraint, inherited from #0036/
+#0050/#0051) is refuted on the real pieces.
+
+The clang appears to be inherent to the (fixed subject) x (active CS)
+counterpoint: with the subject frozen, a CS that is rhythmically alive
+and melodically shaped cannot always be strong-beat-consonant at every
+coincidence, and forcing it trades the clang for worse. The remaining
+options are NOT CS-solve changes and are OPERATOR-level design choices:
+
+1. ACCEPT the entry clangs as D012-tolerable warnings -- they are
+   non-cadential strong-beat dissonances (the checker already tiers them
+   as warnings, not errors); Bob may judge them idiomatic at an entry
+   (the bare fourths especially -- the existing weight table already
+   rates the 4th lowest). Then #0056 is largely wontfix / "accept".
+2. SUBJECT-SELECTION prevention: bias the subject scorer/selection toward
+   subjects that admit a strong-beat-clean CS (the clean fix is to not
+   pick a subject whose strong beats force CS clangs), rather than
+   distorting the CS after the subject is frozen. Higher-level, larger.
+3. ENTRY-treatment / rhythmic-offset prevention: reduce coincident
+   strong beats between subject and CS at the entry (a render/treatment
+   change), accepting some clangs become weak-beat.
+
+This supersedes Diagnostics 3/6 (the CS-solve constraint). The next
+decision is the operator's: accept (1), or invest in (2)/(3).
 
 A CS-knot-construction test that feeds a subject whose concurrent
 strong-beat degree would force a 2nd/7th at a pinned CS knot and asserts
