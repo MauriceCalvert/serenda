@@ -339,3 +339,35 @@ over-fire and distort consonant counterpoint).
 #0050 (stretto CS clangs) and #0051 (entry simultaneous-attack clangs)
 re-point from `blocked_by: [54]` to `blocked_by: [56]`. #0044 (episode
 crossing) and #0052 (episode strong-beat) stay on #0054 (episode-side).
+
+## Diagnostic 8 (2026-06-18) -- the gate contradiction; mechanism still unresolved
+
+The pair generator already has a piece-clean gate
+(`generate._generate_piece_clean_pair` -> `_pair_statement_faults` ->
+`check_piece`) that REJECTS a pair whose canonical statement alignment
+(subject above cs1) contains a `parallel_perfect` or `unprepared_dissonance`
+(`generate.py:521-525, 581`). Seed 42's pair PASSED that gate -- yet its
+rendered statement entry clangs. Same subject + cs1, same generation
+rhythm, octave-invariant interval classes: the gate and the entry should
+see the SAME verticals, so the gate ought to have rejected this pair. It
+did not. That contradiction is unresolved.
+
+Net state after 8 diagnostics: the mechanism is genuinely subtle and I
+produced MULTIPLE contradictory results (CS consonant in the generation
+frame; the pair gate passes; the CS-solve penalty refuted; yet the entry
+clangs), with two retracted root-cause claims along the way. The gate
+contradiction RE-OPENS the question Diagnostic 2 raised and I retracted:
+does `render_entry` (its anacrusis / `_emit_line` / octave-anchor path)
+produce DIFFERENT realised verticals than both the CS generation frame AND
+the gate's `realise_statement_voices`? If yes, the clang is born in entry
+realisation, and the fix is there -- not the CS solve (refuted) nor the
+pair (gate-clean).
+
+DEFINITIVE NEXT STEP (do this FIRST, before any fix): for seed 42, compute
+and print THREE vertical sequences for the bar-4 entry span -- (a) the
+gate's `realise_statement_voices(subject, cs1)`, (b) the CS generation-frame
+pairing, (c) the RENDERED entry notes -- and find which has the strong-beat
+clang and which do not. That single side-by-side comparison resolves every
+contradiction above and points at the true fix site. It is the comparison I
+kept approximating by reasoning and getting wrong; it must be done by direct
+computation, all three at once.
