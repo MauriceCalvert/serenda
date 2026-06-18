@@ -155,6 +155,20 @@ CADENCE_TEMPLATE_FOR_TYPE: dict[str, str] = {
 CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC"})
 CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 
+# Cadence templates whose FIRST bar already opens on the pre-dominant
+# (bass degree 4), so they supply their own approach to the dominant.
+# Stamping a dominant prep in front of one of these produces the
+# V -> IV (or V/V -> IV) retrogression (#0053): the prep deflates into
+# the cadence's own pre-dominant. _apply_dominant_prep must NOT stamp a
+# prep before a self-prepared cadence. cadenza_trillata opens on the
+# tonic then holds the dominant (degree 1 -> 5), so it is NOT
+# self-prepared and DOES take the prep (its #0022-tuned shape is
+# unaffected). A new template that opens on its pre-dominant must be
+# added here so the generator inherits the guard without edits (A001).
+CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
+    "cadenza_composta", "cadenza_doppia",
+})
+
 # ---------------------------------------------------------------------------
 # Evaluation scorer (v1_plan ruling 7 — dashboard, not gate)
 # ---------------------------------------------------------------------------

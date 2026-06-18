@@ -42,6 +42,7 @@ import yaml
 
 from common.constants import (
     _ROOT,
+    CADENCE_TEMPLATES_SELF_PREPARED,
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
     HARMONIC_FUNCTIONS,
@@ -544,6 +545,19 @@ def _apply_dominant_prep(
     for c in sorted(cadences, key=lambda c: c.bar):
         if c.bars != 2:
             continue  # HC arrives on V already
+        if c.template in CADENCE_TEMPLATES_SELF_PREPARED:
+            # #0053: this cadence's own first bar opens on its pre-dominant
+            # (composta, doppia), so a stamped dominant prep would feed
+            # V -> IV (V/V -> IV for the final), the very retrogression
+            # #0048 documents. The cadence supplies its own approach; leave
+            # the lead-in episode bar(s) as planned. cadenza_trillata is not
+            # self-prepared and still takes the prep below.
+            get_tracer().trace_decision(
+                f"L2h Harmony: {c.cadence_type} at bar {c.bar} is "
+                f"self-prepared ({c.template}) -- dominant prep skipped "
+                f"(would deflate V -> IV, #0053)"
+            )
+            continue
         is_final: bool = c.bar == total_bars
         prep_n: int = (
             DOMINANT_PREP_BARS_FINAL if is_final

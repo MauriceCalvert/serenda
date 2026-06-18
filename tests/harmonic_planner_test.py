@@ -204,6 +204,59 @@ def check_final_prep_collapsed_to_one_bar_still_carries_vv() -> None:
     assert approach_d.numeral == "V" and approach_d.function == "D"
 
 
+def _final_pac_grid_with_template(template: str) -> HarmonicGrid:
+    """12-bar C-major plan, final PAC at bar 12 realised by *template*,
+    episode 3-10 (prep zone bars 9-10)."""
+    return plan_harmonic_grid(
+        key_journey=[(1, "C")],
+        cadences=[CadenceSpec(
+            bar=12, cadence_type="PAC", local_key="C", suspension=None,
+            bars=2, octaves={0: [], 1: []}, template=template,
+        )],
+        entries=[_entry(bar=1, key="C")],
+        episodes=[_episode(start_bar=3, bars=8, key="C", reps=4)],
+        total_bars=12,
+        metre=METRE,
+        pair=_pair(),
+    )
+
+
+def check_self_prepared_cadence_skips_dominant_prep() -> None:
+    """#0053: a cadence whose template opens on its own pre-dominant
+    (cadenza_composta, cadenza_doppia) must NOT get a dominant prep
+    stamped in front -- that would deflate V/V -> IV. The would-be prep
+    bars stay episode harmony (not is_dominant_prep). Falsifiable: drop
+    the self-prepared guard and bar 9/10 become V/V/V prep."""
+    for template in ("cadenza_composta", "cadenza_doppia"):
+        grid: HarmonicGrid = _final_pac_grid_with_template(template=template)
+        vv_bar: HarmonicSlot = slot_at(grid=grid, onset=8 * BL)   # bar 9
+        v_bar: HarmonicSlot = slot_at(grid=grid, onset=9 * BL)    # bar 10
+        assert not vv_bar.is_dominant_prep, (
+            f"{template}: bar 9 wrongly stamped as prep ({vv_bar.numeral})"
+        )
+        assert not v_bar.is_dominant_prep, (
+            f"{template}: bar 10 wrongly stamped as prep ({v_bar.numeral})"
+        )
+        assert "V/" not in vv_bar.numeral, (
+            f"{template}: V/V stamped in front of a self-prepared cadence"
+        )
+
+
+def check_non_self_prepared_cadence_keeps_the_prep() -> None:
+    """#0053 companion: the guard must NOT over-fire. cadenza_trillata
+    opens on the tonic then holds the dominant (not self-prepared), so
+    its two-bar final prep (V/V -> V) is still stamped."""
+    grid: HarmonicGrid = _final_pac_grid_with_template(template="cadenza_trillata")
+    vv_bar: HarmonicSlot = slot_at(grid=grid, onset=8 * BL)   # bar 9
+    v_bar: HarmonicSlot = slot_at(grid=grid, onset=9 * BL)    # bar 10
+    assert vv_bar.numeral == "V/V" and vv_bar.is_dominant_prep, (
+        f"trillata prep V/V was dropped: {vv_bar.numeral}"
+    )
+    assert v_bar.numeral == "V" and v_bar.is_dominant_prep, (
+        f"trillata prep V was dropped: {v_bar.numeral}"
+    )
+
+
 def check_minor_hc_resolution_carries_the_leading_tone() -> None:
     grid: HarmonicGrid = plan_harmonic_grid(
         key_journey=[(1, "Am")],
