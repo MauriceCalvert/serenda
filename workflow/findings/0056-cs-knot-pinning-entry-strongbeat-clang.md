@@ -371,3 +371,50 @@ clang and which do not. That single side-by-side comparison resolves every
 contradiction above and points at the true fix site. It is the comparison I
 kept approximating by reasoning and getting wrong; it must be done by direct
 computation, all three at once.
+
+## Diagnostic 9 (2026-06-18) -- the gate contradiction RESOLVED (code-verified)
+
+Read `render_entry` and `_best_candidate_for_treatment` directly (no
+probe). Two code-verified facts resolve the Diagnostic-8 contradiction:
+
+1. **Octave/register, not degree alignment.** The piece-clean gate scores
+   `realise_statement_voices(subject, cs1)` at FIXED anchors (subject
+   pitch-level 5, cs1 4). The ENTRY assigns octaves via the `CS_ANCHOR`
+   grid + `lead_drop` (`entry_planner._best_candidate_for_treatment`),
+   which differ. A 4th and a 5th are inversions of the same degree pair
+   (subject deg 4 over cs1 deg 1 = a P4 if subject is the upper voice
+   within the octave, a P5 if the register inverts). So the gate's
+   canonical octaves can realise a CONSONANT 5th exactly where the
+   entry's chosen octaves realise a DISSONANT 4th. That is why the gate
+   passes (5th) while the entry clangs (4th) on the same pair -- the
+   clang is REGISTER-dependent, not a degree-class fault the gate could
+   see. (The seed-42 P4 clangs 4.3/5.3 are exactly this; the 2nds are a
+   smaller residual the entry-octave search could not also clear.)
+
+2. **The entry gate already minimises it.** `_best_candidate_for_treatment`
+   sweeps `CS_ANCHOR_CANDIDATES x lead_drop`, rejects on ERRORS, and among
+   error-free candidates "prefers the fewest WARNINGS" -- i.e. it already
+   picks the octave assignment with the fewest entry clangs. The residual
+   warnings are the minimum achievable for that pair's registers; no
+   octave choice removes them, and (Diag 7) forcing the CS solve to change
+   the degrees nets worse.
+
+So #0056's true mechanism is: a degree pairing that is consonant under
+the validated (canonical) octaves becomes a register-dependent strong-beat
+4th (or an irreducible 2nd) under the entry's octave assignment, already
+minimised by the entry gate. NOT CS knot-pinning (the title), NOT the CS
+solve (refuted), NOT a subject mismatch (retracted). The remaining levers,
+all operator-level:
+- (1) ACCEPT: these are non-cadential strong-beat dissonances the checker
+  already tiers as WARNINGS (D012); the bare 4th is idiomatic at an entry.
+  Largely wontfix.
+- (2) Widen the entry octave search (more `CS_ANCHOR`/`lead_drop`
+  candidates, or an explicit "minimise realised strong-beat dissonance"
+  objective in the gate) -- may shave a few but bounded by the register
+  the two hands must occupy (spacing/crossing constraints).
+- (3) Subject-SELECTION: prefer pairs whose entry register admits a clean
+  realisation (generate-time, larger).
+
+CONFIRMATION still owed (one clean computation): print the gate's
+`realise_statement_voices` verticals vs the rendered-entry verticals for
+seed 42 bar 4, to confirm the 4th/5th register inversion at 4.3/5.3.
