@@ -19,6 +19,14 @@ PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
 # Maximum melodic step in semitones (R015 "by step" = major second or less).
 PIECE_STEP_MAX_SEMITONES: int = 2
 
+# Minimum duration (whole-note units) for a note to count as a structural
+# vertical under R015. A note briefer than an eighth that merely sounds on a
+# strong beat is melodic figuration (a passing/turn semiquaver brushing the
+# beat), not a harmonic member: it is inaudible as a vertical and must not be
+# flagged as an unprepared dissonance. A dissonance is assessed only when BOTH
+# sounding notes carry at least this much weight.
+PIECE_VERTICAL_MIN_DURATION: Fraction = Fraction(1, 8)
+
 # Spacing ceiling between adjacent voices, in semitones. Two and a
 # half octaves: keyboard two-voice writing exceeds two octaves
 # transiently, but past this the texture decouples into independent

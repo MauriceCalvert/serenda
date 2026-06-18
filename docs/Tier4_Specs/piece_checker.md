@@ -135,8 +135,19 @@ At each common offset on a metrical strong beat
 (`subject_generator.metre.is_strong_beat_onset`): if the interval
 class is not in `PIECE_CONSONANT_SEMITONE_CLASSES` ({0,3,4,7,8,9} —
 the fourth is dissonant in two-voice texture, matching the
-generators' degree-class standard), the dissonance must be justified
-by at least one of the two voices:
+generators' degree-class standard), the dissonance is assessed.
+
+**Figuration gate.** The dissonance is a structural vertical only when
+both sounding notes carry harmonic weight: if either member is shorter
+than `PIECE_VERTICAL_MIN_DURATION` (an eighth), the clash is a
+passing/turn semiquaver merely coinciding with the beat — melodic
+figuration the ear does not hear as harmony — and is not flagged. This
+keeps R015 from penalising stretto and ornamented episodes for fast
+figures that brush a strong beat (D012: never apply strict rules
+uniformly across all phrase positions).
+
+Otherwise the dissonance must be justified by at least one of the two
+voices:
 
 - **accented passing/neighbour:** that voice attacks at the offset,
   approached by step (<= 2 semitones, contiguous predecessor) and
