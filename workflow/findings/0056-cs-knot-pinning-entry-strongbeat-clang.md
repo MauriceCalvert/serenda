@@ -155,6 +155,30 @@ across all seeds + full suite, revert on regression):
 4. Confirm it does not make any seed infeasible and does not regress the
    subject-generator test suite.
 
+## Attempt 1 (2026-06-18) -- REVERTED (regressed)
+
+Implemented the scoped fix: a CS-attack strong-beat consonance term in
+`solver.py` (iterate CS notes at strong beats, price `d[k]` forming an
+R015 dissonance against the subject `degree_sounding_at(onsets[k], ...)`,
+exempt step-approached-and-left, fixed weight `CS_STRONG_BEAT_CONSONANCE_WEIGHT=200`).
+Result on Full seed 42: warnings 9 -> 11 (WORSE), the target entry
+clangs (4.3, 6.1, 6.3) survived, new clangs appeared (5.1, 15.1), though
+`harmonic_quality` rose 0.534 -> 0.589. Reverted.
+
+Diagnosis of the failure: a 200-weight penalty placed DIRECTLY on the
+clanging degree did not move it, while the CS changed elsewhere. That is
+the signature of an ALIGNMENT BUG in the term -- `degree_sounding_at`
+was fed the subject's `fv.onsets`/`fv.degrees` against the CS note's
+`onsets[k]`, but the term likely sampled the wrong subject degree (the
+fixed-voice frame, stretto offset, or multi-voice selection differs from
+the CS onset frame), so it penalised the wrong verticals and freed the
+solver to clang elsewhere. The next attempt MUST first instrument and
+assert the term's `(cs_onset, cs_degree_var, subject_degree)` triples
+match the realised entry verticals BEFORE wiring the penalty -- the
+alignment is the crux, exactly as Diagnostic 2 first (wrongly) suspected
+at the entry layer; here it is the SOLVER's view of the subject that
+must be verified.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
