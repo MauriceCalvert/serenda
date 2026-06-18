@@ -91,6 +91,34 @@ Empirically confirmed the clangs are pinned, NOT free-body:
   the cap / widen the search) if the pin is the prefix, or move
   consonance into whatever else pins the body.
 
+## Diagnostic 2 (2026-06-18, instrumented generation) -- PREMISE CHALLENGED
+
+Temporary logging inside `generate_countersubject` (after the solve),
+computing cs-vs-subject strong-beat verticals in the GENERATION frame for
+Full seed 42, reported: `plen=0` (NO kopfmotiv prefix survived -- the CS
+is solved fully free, not pinned) AND an EMPTY clang list (no 2nd/4th/7th
+between cs1 and the subject at any strong beat in the generation frame).
+
+So the generated countersubject is CONSONANT with the subject as
+generated, and is not prefix-pinned. The entry clang is therefore NOT
+CS knot-pinning -- it is introduced at the ENTRY, where `_line_for_voice`
+(`entry_planner.py:337`) hands the renderer cs1's DEGREES and
+pitch-levels but NOT cs1's generation rhythm. If the entry plays cs1's
+degrees against the subject on a different rhythmic alignment than the
+one the CS was validated under, consonant generation-frame verticals
+become strong-beat clangs at the entry.
+
+This redirects the fix away from the CS solve (this finding's title) and
+toward the ENTRY alignment: confirm whether the entry applies cs1's own
+durations (preserving the validated alignment) or a substitute rhythm,
+and restore the generation-frame alignment. CAVEAT: the probe was hasty
+(two generate_countersubject calls, n=10/n=9; confirm which is the pair's
+final cs1 and re-verify the onset logic) before committing to this
+redirect. The stretto clangs (#0050) are a SEPARATE mechanism --
+subject-against-subject at the stretto offset (both stretto voices play
+subject_degrees, `entry_planner.py:348`), fixable only via the stretto
+delay, not the CS at all.
+
 ## Falsifiable fixture
 
 A CS-knot-construction test that feeds a subject whose concurrent
