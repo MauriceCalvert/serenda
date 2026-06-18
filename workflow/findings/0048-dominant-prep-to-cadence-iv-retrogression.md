@@ -98,6 +98,13 @@ and Bob/Chaz flagged the deflation without hearing it. The cost and
 regression risk of the template work are not justified for a medium
 finding. Only the coupled enrichment #0049 (the V/V) is implemented; its
 V/V resolves into the cadence's own pre-dominant (`V/V -> [IV] V -> I`),
-which the operator accepted. This finding is closed wontfix. If a future
-listening pass judges the retrogression genuinely deflating, reopen with
-the prepared-template scope above.
+which the operator accepted. This finding is closed wontfix on its own
+terms (the symptom is accepted; its proposed template surgery is not
+taken).
+
+**Update 2026-06-18:** a cheaper, low-risk structural fix was found and
+filed as **#0053** -- do not stamp a dominant prep in front of a cadence
+whose template already opens on its own pre-dominant (composta, doppia),
+so the retrogression never forms, with no template change. #0053
+(blocked_by [48, 49]) supersedes the "template work too costly" reasoning
+above and removes the defect this finding only tolerated.

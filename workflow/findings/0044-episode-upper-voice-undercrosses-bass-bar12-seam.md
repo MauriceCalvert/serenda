@@ -4,11 +4,15 @@ slug: episode-upper-voice-undercrosses-bass-bar12-seam
 severity: medium
 scope: episode/figuration, checker/piece_checker
 rules: [L004, D010, D008, D011]
-blocked_by: []
+blocked_by: [54]
 disposition: open
 ---
 
 # Episode free tail: the upper voice plunges to C3 and sits below the lower voice for a full bar — detected, not prevented
+
+> **Blocked on #0054 (2026-06-18):** if the C3 is a skeleton knot it has
+> one legal pitch level, so no episode-solve soft cost can move it; the
+> crossing must be prevented in knot construction. Resolved via #0054.
 
 ## Repro
 

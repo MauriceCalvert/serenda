@@ -4,11 +4,17 @@ slug: dominant-prep-pedal-no-leading-tone
 severity: medium
 scope: episode/dominant-pedal
 rules: [L007, L010, D011]
-blocked_by: []
+blocked_by: [55]
 disposition: open
 ---
 
 # An episode dominant-prep pedal in a minor key has no leading tone
+
+> **Blocked on #0055 (2026-06-18):** raising the leading tone is a
+> spelling decision (line-scoped spell_lines), not degree selection; the
+> solver leading-tone bonus (committed, zeroed) cannot reach it. The fix
+> is deterministic dominant-scoped spelling for the pedal voice. Resolved
+> via #0055.
 
 ## Repro
 

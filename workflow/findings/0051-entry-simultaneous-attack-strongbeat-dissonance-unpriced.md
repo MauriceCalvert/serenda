@@ -4,11 +4,15 @@ slug: entry-simultaneous-attack-strongbeat-dissonance-unpriced
 severity: medium
 scope: subject_generator/solver, subject_generator/countersubject, checker/piece_checker
 rules: [R015, D012, D010]
-blocked_by: []
+blocked_by: [54]
 disposition: open
 ---
 
 # Entry simultaneous-attack strong-beat dissonances fall between the #0036 price and the D012-relaxed Step 2 gate (bars 4, 6)
+
+> **Blocked on #0054 (2026-06-18):** the simultaneous-attack CS degrees
+> are knot-pinned, so a priced solver path cannot reach them; the fix is
+> upstream knot construction. Resolved via #0054.
 
 The entry-region class of the seed-3331 strong-beat audition. Siblings:
 [[0050-strong-beat-dissonance-price-inert-on-own-repro]] (stretto CS,

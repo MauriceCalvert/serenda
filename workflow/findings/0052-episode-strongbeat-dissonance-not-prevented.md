@@ -4,11 +4,15 @@ slug: episode-strongbeat-dissonance-not-prevented
 severity: low
 scope: episode/episode_solver, episode/figuration, checker/piece_checker
 rules: [R015, D013, D010, D008]
-blocked_by: []
+blocked_by: [54]
 disposition: open
 ---
 
 # Episode strong-beat dissonance is unpriced — the CS knob cannot reach it (bar 11)
+
+> **Blocked on #0054 (2026-06-18):** the bar-11 strong-beat degree is a
+> skeleton knot, inert to any episode-solve soft cost; prevention belongs
+> in knot construction. Resolved via #0054.
 
 The episode class of the seed-3331 strong-beat audition. Siblings:
 [[0050-strong-beat-dissonance-price-inert-on-own-repro]] (stretto CS,

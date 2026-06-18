@@ -4,11 +4,16 @@ slug: free-episode-dominant-no-leading-tone
 severity: low
 scope: episode/solver
 rules: [L007, L010]
-blocked_by: []
+blocked_by: [55]
 disposition: open
 ---
 
 # A free episode dominant (V -> I motion) often omits its leading tone in minor
+
+> **Blocked on #0055 (2026-06-18):** same line-scope spelling root cause
+> as #0046 — the chord_tone bias gets degree 7 sounded but spell_lines
+> leaves it natural. Deterministic dominant-scoped spelling is the fix.
+> Resolved via #0055.
 
 ## Repro
 
