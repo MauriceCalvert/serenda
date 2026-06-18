@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -728,3 +729,81 @@ class CheckSuspensionZoneAndChain:
         assert bd_chain.get("suspension_chain") == cfg.suspension_chain_reward
         assert "suspension_chain" not in bd_single
         assert cost_chain < cost_single
+
+
+class CheckLeadingToneBonus:
+    """Findings #0046/#0047: the leading_tone_bonus must be able to pull
+    the solved voice onto a functioning dominant's leading-tone degree,
+    and must be perfectly inert at its default weight 0 (the
+    no-default-without-audition contract)."""
+
+    # C major, opening_degree 1: degree = (pl % 7) + 1. So pl 1 -> deg 2
+    # (stepwise filler) and pl -1 -> deg 7 (the leading tone). The free
+    # interior position can take either; only the bonus distinguishes.
+    _KNOTS: list[EpisodeKnot] = [
+        EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+        EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+    ]
+    _GRID: list[tuple[Fraction, Fraction]] = [
+        (Fraction(0), Fraction(1, 4)),
+        (Fraction(1, 4), Fraction(1, 4)),
+        (Fraction(1, 2), Fraction(1, 4)),
+    ]
+    # Only the interior position warrants a leading tone (deg 7).
+    _LT: list[int | None] = [None, 7, None]
+
+    def _solve(self, bonus: float, lt: list[int | None] | None):
+        cfg: SolverConfig = replace(
+            load_solver_config(), leading_tone_bonus=bonus,
+        )
+        return solve_episode_voice(
+            rhythm_grid=self._GRID,
+            knots=self._KNOTS,
+            existing_voice=None,
+            pl_low=-7, pl_high=7,
+            opening_degree=1,
+            metre=(4, 4),
+            mode="major",
+            leading_tone_per_beat=lt,
+            config=cfg,
+        )
+
+    def check_default_weight_does_not_reach_the_leading_tone(self) -> None:
+        """At bonus 0 the stepwise filler (deg 2) wins; the leading tone
+        is not sounded. This is the arm the bonus must overturn."""
+        result = self._solve(bonus=0.0, lt=self._LT)
+        assert result is not None
+        assert result.degrees[1] != 7, (
+            f"interior reached deg 7 at zero bonus: {result.degrees}"
+        )
+
+    def check_strong_bonus_pulls_onto_the_leading_tone(self) -> None:
+        """A strong negative bonus flips the interior onto deg 7 -- the
+        term shifts the argmin (it is not dead, the #0050 failure mode)."""
+        result = self._solve(bonus=-100.0, lt=self._LT)
+        assert result is not None
+        assert result.degrees[1] == 7, (
+            f"strong bonus failed to reach deg 7: {result.degrees}"
+        )
+
+    def check_zero_weight_is_byte_identical_with_or_without_targets(
+        self,
+    ) -> None:
+        """Identity: at bonus 0 the solve is unchanged whether or not the
+        leading-tone targets are supplied (wired-but-inert)."""
+        with_lt = self._solve(bonus=0.0, lt=self._LT)
+        without_lt = self._solve(bonus=0.0, lt=None)
+        assert with_lt is not None and without_lt is not None
+        assert with_lt.degrees == without_lt.degrees
+        assert with_lt.pitch_levels == without_lt.pitch_levels
+        assert with_lt.total_cost == without_lt.total_cost
+
+    def check_bonus_only_fires_where_a_dominant_warrants_it(self) -> None:
+        """A None position is never rewarded: with the leading tone
+        warranted NOWHERE, even a strong bonus leaves the stepwise
+        solution intact (the term is scoped to functioning dominants)."""
+        result = self._solve(bonus=-100.0, lt=[None, None, None])
+        assert result is not None
+        assert result.degrees[1] != 7, (
+            f"bonus fired without a warrant: {result.degrees}"
+        )

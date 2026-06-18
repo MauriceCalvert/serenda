@@ -40,6 +40,14 @@ cost_spacing_extreme: 6.0
 
 perfect_on_strong_cost: 1.5
 non_chord_tone_cost: 5.0
+# Findings #0046/#0047: a soft reward (negative cost) for the solved
+# voice landing on the leading-tone degree inside a functioning-dominant
+# slot (true V, dominant prep, or secondary dominant). The grid warrants
+# the chromatic raise but cannot inject a tone no voice sounds; this
+# biases the line so spell_lines has a leading tone to raise. Default 0:
+# wired but inert until auditioned (no-default-without-audition rule,
+# ruling 7). A NEGATIVE value pulls toward the leading tone.
+leading_tone_bonus: 0.0
 
 voice_crossing_base: 15.0
 voice_crossing_per_step: 3.0

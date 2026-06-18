@@ -72,6 +72,10 @@ class GridPosition:
     is_knot: bool
     knot_pl: int | None
     chord_tones: frozenset[int] | None
+    # Findings #0046/#0047: the diatonic degree (in the solve frame) that
+    # is the leading tone of a functioning dominant sounding here, or
+    # None where no dominant warrants one. Rewarded by leading_tone_bonus.
+    leading_tone_degree: int | None = None
 
 
 @dataclass(frozen=True)
@@ -123,6 +127,7 @@ class SolverConfig:
 
     perfect_on_strong_cost: float
     non_chord_tone_cost: float
+    leading_tone_bonus: float
 
     voice_crossing_base: float
     voice_crossing_per_step: float
@@ -188,6 +193,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         cost_spacing_extreme=float(raw["cost_spacing_extreme"]),
         perfect_on_strong_cost=float(raw["perfect_on_strong_cost"]),
         non_chord_tone_cost=float(raw["non_chord_tone_cost"]),
+        leading_tone_bonus=float(raw["leading_tone_bonus"]),
         voice_crossing_base=float(raw["voice_crossing_base"]),
         voice_crossing_per_step=float(raw["voice_crossing_per_step"]),
         cadence_bonus=float(raw["cadence_bonus"]),
@@ -813,6 +819,7 @@ def _build_grid(
     knots: list[EpisodeKnot],
     metre: tuple[int, int],
     chord_tones_per_beat: list[frozenset[int]] | None,
+    leading_tone_per_beat: list[int | None] | None = None,
 ) -> list[GridPosition]:
     assert knots[0].onset == rhythm_grid[0][0], (
         f"First knot onset {knots[0].onset} != first grid onset {rhythm_grid[0][0]}"
@@ -830,6 +837,9 @@ def _build_grid(
         ct: frozenset[int] | None = (
             chord_tones_per_beat[idx] if chord_tones_per_beat is not None else None
         )
+        lt: int | None = (
+            leading_tone_per_beat[idx] if leading_tone_per_beat is not None else None
+        )
         positions.append(GridPosition(
             onset=onset,
             duration=duration,
@@ -837,6 +847,7 @@ def _build_grid(
             is_knot=knot is not None,
             knot_pl=knot.pitch_level if knot is not None else None,
             chord_tones=ct,
+            leading_tone_degree=lt,
         ))
 
     return positions
@@ -928,6 +939,7 @@ def _find_path(
     cfg_cadence_onset: float = config.cadence_onset
     cfg_cadence_bonus: float = config.cadence_bonus
     cfg_nct: float = config.non_chord_tone_cost
+    cfg_lt_bonus: float = config.leading_tone_bonus
     cfg_perfect_strong: float = config.perfect_on_strong_cost
     cfg_vc_base: float = config.voice_crossing_base
     cfg_vc_per: float = config.voice_crossing_per_step
@@ -1010,6 +1022,7 @@ def _find_path(
             figure_targets[t] if figure_targets is not None else None
         )
         chord_t: frozenset[int] | None = gp.chord_tones
+        lt_deg: int | None = gp.leading_tone_degree
         lp_prev: int = leader_pls[t - 1]
         lp_curr: int = leader_pls[t]
         # Parallel-check previous: the leader's value at the common
@@ -1160,6 +1173,13 @@ def _find_path(
                 # Chord tone cost (strong beats only)
                 if curr_bi == 2 and chord_t is not None and curr_deg not in chord_t:
                     total_c += cfg_nct
+
+                # Leading-tone bonus (#0046/#0047): reward landing on the
+                # functioning dominant's leading-tone degree so spell_lines
+                # has a tone to raise. A soft pull at any position in the
+                # span (not a knot, D010/cf. #0042), inert at weight 0.
+                if lt_deg is not None and curr_deg == lt_deg:
+                    total_c += cfg_lt_bonus
 
                 # Phrase position cost
                 if phrase_frac >= cfg_cadence_onset:
@@ -1363,6 +1383,7 @@ def solve_episode_voice(
     metre: tuple[int, int],
     mode: str,
     chord_tones_per_beat: list[frozenset[int]] | None = None,
+    leading_tone_per_beat: list[int | None] | None = None,
     figure_targets: list[int | None] | None = None,
     phrase_position_start: float = 0.0,
     phrase_position_end: float = 1.0,
@@ -1434,6 +1455,13 @@ def solve_episode_voice(
             f"grid has {len(rhythm_grid)}"
         )
 
+    # Leading-tone targets length (#0046/#0047)
+    if leading_tone_per_beat is not None:
+        assert len(leading_tone_per_beat) == len(rhythm_grid), (
+            f"leading_tone_per_beat has {len(leading_tone_per_beat)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+
     # Figure targets length (v1_4 Phase F)
     if figure_targets is not None:
         assert len(figure_targets) == len(rhythm_grid), (
@@ -1460,6 +1488,7 @@ def solve_episode_voice(
         knots=knots,
         metre=metre,
         chord_tones_per_beat=chord_tones_per_beat,
+        leading_tone_per_beat=leading_tone_per_beat,
     )
 
     # Contour targets

@@ -984,6 +984,36 @@ def _grid_chord_context(
     ]
 
 
+def _grid_leading_tone_context(
+    grid: TransformedGrid,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+) -> list[int | None]:
+    """Leading-tone degree (in *frame_key*) per grid position, for the
+    #0046/#0047 leading-tone bonus.
+
+    A functioning-dominant slot (function 'D' with a raised natural pc:
+    true V, dominant prep, secondary dominant) warrants a leading tone.
+    The raised natural pc is mapped to its diatonic degree in the solve
+    frame so the solver can be biased to sound it (spell_lines then
+    raises that degree where the grid warrants the chromatic). None
+    where no dominant warrants a raise (the bonus stays inert there) or
+    where the raised pc is not diatonic in the frame (defensive: a
+    cross-frame secondary dominant -- skip rather than misassign)."""
+    frame_pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
+    out: list[int | None] = []
+    for onset, _dur in grid.positions:
+        slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset)
+        lt: int | None = None
+        if slot.function == "D":
+            for pc in sorted(slot.raised_natural_pcs):
+                if pc in frame_pcs:
+                    lt = frame_pcs.index(pc) + 1
+                    break
+        out.append(lt)
+    return out
+
+
 def _compute_pl_range(
     spec: EpisodeSpec,
     voice: int,
@@ -1236,6 +1266,9 @@ def _plain_skeleton_solve(ctx: _RepCtx) -> _RepSolve | None:
         pl_low=L.pl_low, pl_high=L.pl_high, opening_degree=L.opening,
         metre=ep.metre, mode=ep.mode,
         chord_tones_per_beat=_grid_chord_context(
+            grid=lg, harmonic_grid=ep.harmonic_grid, frame_key=ep.key,
+        ),
+        leading_tone_per_beat=_grid_leading_tone_context(
             grid=lg, harmonic_grid=ep.harmonic_grid, frame_key=ep.key,
         ),
         figure_targets=None,
@@ -1807,6 +1840,9 @@ def render_episode(
             l_chord: list[frozenset[int]] | None = _grid_chord_context(
                 grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
             )
+            l_lt: list[int | None] = _grid_leading_tone_context(
+                grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
+            )
             l_fig: list[int | None] = _figure_targets(
                 knots=l_knots, grid=l_grid, harmonic_grid=harmonic_grid,
                 key=key, mode=mode, transform_type=l_t.type,
@@ -1822,6 +1858,7 @@ def render_episode(
                 opening_degree=upper_opening,
                 metre=metre, mode=mode,
                 chord_tones_per_beat=l_chord,
+                leading_tone_per_beat=l_lt,
                 figure_targets=l_fig,
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
@@ -2003,6 +2040,9 @@ def render_episode(
                 pl_low=pl_low_upper, pl_high=pl_high_upper,
                 opening_degree=upper_opening,
                 metre=metre, mode=mode,
+                leading_tone_per_beat=_grid_leading_tone_context(
+                    grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
+                ),
                 figure_targets=_figure_targets(
                     knots=l_knots, grid=l_grid,
                     harmonic_grid=harmonic_grid,
@@ -2445,6 +2485,10 @@ def render_episode(
             pl_low=pl_lo_u, pl_high=pl_hi_u,
             opening_degree=upper_open,
             metre=metre, mode=mode,
+            leading_tone_per_beat=_grid_leading_tone_context(
+                grid=leader_free_grid, harmonic_grid=harmonic_grid,
+                frame_key=key,
+            ),
             figure_targets=_figure_targets(
                 knots=ft_l_knots, grid=leader_free_grid,
                 harmonic_grid=harmonic_grid,
@@ -2580,6 +2624,10 @@ def render_episode(
                     knots=ft_l_knots, existing_voice=None,
                     pl_low=pl_lo_u, pl_high=pl_hi_u,
                     opening_degree=upper_open, metre=metre, mode=mode,
+                    leading_tone_per_beat=_grid_leading_tone_context(
+                        grid=leader_free_grid, harmonic_grid=harmonic_grid,
+                        frame_key=key,
+                    ),
                     figure_targets=None,
                     phrase_position_start=0.8, phrase_position_end=1.0,
                 )
