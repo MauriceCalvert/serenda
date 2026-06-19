@@ -5,7 +5,7 @@ severity: medium
 scope: episode/figuration, checker/piece_checker
 rules: [L004, D010, D008, D011]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 > **Unblocked from #0054 (2026-06-19, implemented).** #0054's soft-knot
@@ -108,3 +108,39 @@ knot question above:
 Falsifiability: any checker/solver change ships a fixture that reproduces
 the bar-12 undercross and asserts the new term/clamp removes it, plus a
 zero-weight identity test (seed-3331 output byte-identical at default).
+
+## Resolution (2026-06-19)
+
+The documented repro no longer reproduces. Re-confirmed via the lab compose
+path (`subject_max_span_diatonic: 10`, seed 3331, `full / Full / C`): the
+piece is crossing-clean -- no `voice_crossing` fault in `result.json` and no
+crossing warning in the trace. At offsets 11.75-12.75 voice 0 (upper) now
+sounds E4 (64), A4 (69), G4 (67), C4 (60) -- above voice 1 throughout, where
+it previously plunged to C3 (48) below the bass. The free-tail undercross is
+gone.
+
+Cause of the fix: the joint pair solve (#0057) replaced the two sequential
+blind per-voice solves on the free-tail path, and the soft follower knots
+(#0054) gave the solve the freedom to route the upper voice above the bass.
+The C3 that was a pinned knot (the lever this finding identified) is now a
+soft knot the solve moves.
+
+The finding's open architectural question -- should voice crossing become a
+hard realised-vertical constraint (R014 ranks it priority 2, "never relaxed",
+above parallels)? -- was investigated. Verdict: yes in principle, but it
+cannot land as a blanket per-position veto today. Two blockers, both split
+out as their own findings:
+
+- [[0059-joint-solve-compares-pitch-levels-across-voices-without-base-offset]]
+  -- the solve's spacing/crossing costs compare pitch levels across voices
+  without the per-voice base-position offset, so they measure register in the
+  wrong frame. Must be corrected first.
+- [[0060-crossed-rep-opening-seam-blocks-hard-crossing-constraint]] -- some
+  repetitions open already crossed at the hard seed knot (e.g. seed 42 rep 2),
+  a persistent crossing the solve cannot re-pitch; a hard veto turns it into
+  infeasibility rather than a fix. The crossed opening register must be
+  prevented at the planner before the veto can be safe.
+
+Crossing is therefore left as the soft cost it already was; the persistent
+class is tracked by [[0060-crossed-rep-opening-seam-blocks-hard-crossing-constraint]].
+No code change was needed to close this finding's repro.

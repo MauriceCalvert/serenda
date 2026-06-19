@@ -1,5 +1,76 @@
 # Completed
 
+## 2026-06-19 16:48 #0044 closed (resolved by #0054/#0057); split out #0059 + #0060 (hard-crossing-constraint blockers)
+
+Took finding #0044 (episode free tail: upper voice plunges to C3 below the
+bass for a full bar at the bar-12 seam -- detected, not prevented). It was
+unblocked from #0054 with an instruction to re-confirm the repro and decide
+whether voice crossing should become a hard realised-vertical constraint.
+
+**Re-confirmed the repro: it no longer reproduces.** Lab compose
+`full / Full / C`, seed 3331, `subject_max_span_diatonic: 10` -- the piece is
+crossing-clean (no `voice_crossing` fault in `result.json`, no crossing
+warning in the trace). At offsets 11.75-12.75 voice 0 now sounds E4/A4/G4/C4,
+above voice 1 throughout, where it previously plunged to C3. The joint pair
+solve (#0057) plus soft follower knots (#0054) restructured the free tail and
+gave the solve the freedom to route the upper voice above the bass; the C3
+pinned knot (this finding's lever) is now a soft knot the solve moves. No code
+change was needed to close the repro -- marked #0044 `implemented` with a
+`## Resolution`.
+
+**Investigated the architectural question** (R014 ranks voice crossing
+priority 2, "never relaxed", ABOVE parallel perfects, which are hard-vetoed;
+crossing is only a soft cost -- an inversion of R014). Prototyped the obvious
+fix: a hard crossing veto on the merged-grid vertical, mirroring the HC3
+parallel veto, so the #0054 soft-knot mechanism would re-pitch around it. The
+prototype surfaced two blockers and was REVERTED (it broke composition):
+
+- **#0059** -- the solve's `spacing_cost` / `voice_crossing_cost` compare
+  pitch levels across voices WITHOUT the per-voice `base_pos` offset, so they
+  measure register in the wrong frame. Seed 42 rep 2: `reg_off=2`, the opening
+  vertical realises a third apart yet the solve reads spacing 0 / no crossing.
+  Threading `base_pos` into the comparison fixed the frame and moved the
+  failure from rep 0 to rep 2 -- exposing the deeper blocker:
+- **#0060** -- some repetitions OPEN already crossed at the hard seed knot
+  (seed 42 rep 2: upper-role voice opens a third below the lower-role voice,
+  the source of a persistent `voice_crossing` warning at offsets 7.75-9.06).
+  The seed is the hard continuity pin the solve cannot re-pitch, so a hard
+  veto yields infeasibility (`Joint pair solve failed at rep 2 ... pinned
+  leader/seed conflict`), not a fix. Parallels never hit this because the
+  planner avoids pinned-knot parallels; it does not avoid pinned-knot
+  crossings. The crossed opening register must be prevented at the planner
+  (#0015/#0008 territory) before crossing can be a hard solve constraint.
+
+Also established the asymmetry that makes crossing un-like parallels: a
+parallel is always illegal, but a crossing is illegal only when PERSISTENT
+(>= half a bar, per the checker / L004), so a blanket per-position veto
+over-fires on legal momentary crossings. The persistent class warrants a hard
+guard, but at the opening register where it is decided, not at the realised
+vertical where it is too late.
+
+Full suite green (549 passed). Tree carries only finding-doc changes (the
+solver/renderer prototype was reverted).
+
+### Bob -> Chaz checkpoint (run-0001, the #0044 repro)
+
+**Bob (perceptual).** The bar-12 into bar-13 turn now reads cleanly: the
+right hand holds the upper register across the seam (E4 up to A4, back down
+through G4 to C4) while the left hand stays beneath it -- you always know
+which hand is which; the knotted, muddy moment where the top voice used to
+dive under the bass for a whole bar is gone. Elsewhere the piece still has
+four hard knocks on strong beats (around bars 9, 11, 23, 26) where the two
+hands grind a tight interval with nothing to soften the landing -- those are
+a different complaint, not this one.
+
+**Chaz (architectural).** The `voice_crossing` warning that was the dominant
+structural warning at onset 11.75 is absent from both `result.json` faults
+and the trace. Root: the free-tail path now runs through
+`solve_episode_pair` with soft follower knots (#0054), so the formerly pinned
+C3 knot has solver freedom and the merged-grid solve places the leader above
+the follower. The four residual faults are `unprepared_dissonance` at 8.5 /
+10.0 / 22.0 / 25.0 -- the cadence-scoped R015 strong-beat family
+(#0036/#0052 lineage), out of scope for #0044 and untouched by it.
+
 ## 2026-06-19 16:10 #0057/#0054/#0052 implemented -- episode joint pair solve; realised-parallel repair machinery deleted
 
 Replaced the two sequential blind per-voice episode solves with a single
