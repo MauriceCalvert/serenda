@@ -14,6 +14,7 @@ from pathlib import Path
 _ROOT: Path = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "tools" / "lab"))
 
+import lab_core  # noqa: E402
 import serve  # noqa: E402
 
 _COMPOSE_LINE: str = "POST /api/compose HTTP/1.1"
@@ -48,3 +49,35 @@ def check_log_message_skips_non_compose() -> None:
         handler.log_message('"%s" %s %s', _POLL_LINE, "200", "-")
     finally:
         sys.stderr = saved
+
+
+# --- system-player opens the *loaded* audition, not always a run ---------
+# The endpoint feeds os.startfile, so its only guards are the name shape
+# and file existence; both must reject before any open is attempted.
+
+
+def check_audition_open_rejects_path_escape() -> None:
+    try:
+        serve._api_audition_open(name="../secret")
+    except AssertionError:
+        return
+    raise AssertionError("non-alnum audition name must be rejected")
+
+
+def check_audition_open_rejects_missing(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(lab_core, "AUDITIONS_DIR", tmp_path)
+    try:
+        serve._api_audition_open(name="deadbeef")
+    except AssertionError:
+        return
+    raise AssertionError("missing audition .mid must be rejected")
+
+
+def check_audition_open_starts_existing(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(lab_core, "AUDITIONS_DIR", tmp_path)
+    (tmp_path / "abc123.mid").write_bytes(b"MThd")
+    opened: dict = {}
+    monkeypatch.setattr(serve.os, "startfile", lambda p: opened.update(path=p))
+    result: dict = serve._api_audition_open(name="abc123")
+    assert opened["path"].endswith("abc123.mid"), opened
+    assert result["opened"].endswith("abc123.mid"), result

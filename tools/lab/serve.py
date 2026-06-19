@@ -117,6 +117,14 @@ def _api_run_open(run_id: int) -> dict:
     return {"opened": str(mid_path)}
 
 
+def _api_audition_open(name: str) -> dict:
+    assert name.isalnum(), f"Bad audition name: {name!r}"
+    mid_path: Path = lab_core.AUDITIONS_DIR / f"{name}.mid"
+    assert mid_path.exists(), f"Audition MIDI missing: {mid_path}"
+    os.startfile(str(mid_path))  # Windows system player
+    return {"opened": str(mid_path)}
+
+
 class LabHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -288,6 +296,10 @@ class LabHandler(BaseHTTPRequestHandler):
         if route.startswith("/api/run/") and route.endswith("/open"):
             run_id: int = int(route.split("/")[3])
             self._guard(lambda: self._send_json(_api_run_open(run_id=run_id)))
+            return
+        if route.startswith("/api/audition/") and route.endswith("/open"):
+            name: str = route.split("/")[3]
+            self._guard(lambda: self._send_json(_api_audition_open(name=name)))
             return
         self._fail(message=f"Unknown route: {route}", code=404)
 

@@ -94,6 +94,9 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
   padding: 2px 4px; text-align: left; }
 .err { background: #fbe9e9; color: var(--bad); border: 1px solid #eec;
   border-radius: 6px; padding: 6px 10px; margin: 8px 16px; display: none; }
+.ok { background: #e7f3ec; color: var(--good); border: 1px solid #cbe6d5;
+  border-radius: 6px; padding: 6px 10px; margin: 8px 16px; display: none;
+  word-break: break-all; }
 .curve-svg { width: 100%; height: 150px; }
 .curve-svg circle { fill: var(--v0); cursor: grab; }
 .curve-svg polyline { fill: none; stroke: var(--v0); stroke-width: 2; }
@@ -143,6 +146,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
 </div>
 
 <div class="err" id="err"></div>
+<div class="ok" id="ok"></div>
 
 <div class="panel" id="candspanel" style="display:none">
   <h3 title="Subject tryouts: each card is one seed's subject+countersubject pair, generated with the knobs above — no full piece composed, so each costs only ~10 seconds. Cards accumulate across runs (each remembers the knobs that made it), so you can change a knob, regenerate the same seed, and compare side by side.">subject candidates
@@ -160,7 +164,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
   <div id="rollpane">
     <div class="panel" id="piecepanel">
       <h3><span id="piecename">no piece yet</span>
-        <span class="reset" id="opensys" title="Open the selected run's .mid file in your default Windows MIDI player — an independent second opinion on how the piece sounds, outside the lab's renderer entirely.">system player ↗</span></h3>
+        <span class="reset" id="opensys" title="Open whatever is currently loaded in the roll — the selected run, or the subject/pair you just auditioned — as a .mid in your default Windows MIDI player. An independent second opinion outside the lab's renderer entirely.">system player ↗</span></h3>
       <div id="rollwrap"><canvas id="roll"></canvas></div>
       <div class="transport">
         <button id="play" disabled>►</button>
@@ -219,6 +223,7 @@ const state = {
   hidden: {},               // groupId -> true when that panel is hidden via its chip
   runs: [], selected: null, pinned: null,
   notes: null, noteRun: null, noteMeta: {tempo_bpm: 96, total_bars: 1},
+  openTarget: null,         // what "system player" opens — tracks the loaded roll
   tab: "pieces", candidates: [], subjects: [], generating: false,
   audio: null, playing: false, startCtx: 0, startPos: 0, durSec: 0,
   scheduled: [], raf: 0, abActive: false,
@@ -226,7 +231,8 @@ const state = {
   inst: null, instFor: "", chain: null,
 };
 
-function err(msg) { const e = $("err"); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
+function err(msg) { const e = $("err"); e.textContent = msg; e.style.display = msg ? "block" : "none"; if (msg) info(""); }
+function info(msg) { const e = $("ok"); e.textContent = msg; e.style.display = msg ? "block" : "none"; if (msg) err(""); }
 async function api(path, body) {
   const opt = body ? {method: "POST", body: JSON.stringify(body)} : {};
   const r = await fetch(path, opt);
@@ -598,11 +604,13 @@ async function loadNotes(id) {
     hqUrl: `/api/run/${id}/wav`,
     title: run ? `#${run.id} · ${run.name} · ${run.total_bars} bars` : `run ${id}`});
   state.noteRun = id;
+  state.openTarget = {kind: "run", id};
   $("abtoggle").disabled = !(state.pinned && state.pinned !== id);
 }
 function loadNotesDirect(notes, meta) {
   stopPlayback();
   state.notes = notes; state.noteRun = null;
+  state.openTarget = meta.openTarget || null;
   state.hqUrl = meta.hqUrl || null;
   state.noteMeta = {tempo_bpm: meta.tempo_bpm || 96, total_bars: meta.total_bars || 1};
   if (meta.title) $("piecename").textContent = meta.title;
@@ -939,6 +947,7 @@ function candCard(c, fromLibrary) {
       tempo_bpm: parseInt($("tempo").value || "96"),
       total_bars: Math.ceil(c.bars),
       hqUrl: midName ? `/api/audition/${midName}/wav?v=${Date.now()}` : null,
+      openTarget: midName ? {kind: "audition", name: midName} : null,
       title: candTitle + (voice === 0 ? " · subject only" : " · pair"),
     });
     startPlayback(0);
@@ -961,7 +970,7 @@ function candCard(c, fromLibrary) {
       const name = window.prompt(`name for seed ${c.seed}:`,
         `${$("affect").value.toLowerCase()}-${c.home_key}-${c.seed}`);
       if (!name) return;
-      await api("/api/subjects/save", {name, subject: {
+      const r = await api("/api/subjects/save", {name, subject: {
         brief: c._brief || brief(), overrides: c._overrides || state.overrides,
         seed: c.seed,
         pair: c.pair, pair_hash: c.pair_hash, scores: c.scores, gate: c.gate,
@@ -969,6 +978,7 @@ function candCard(c, fromLibrary) {
         metre: c.metre, bars: c.bars,
         mid_name: c.mid_name || "", mid_name_subject: c.mid_name_subject || "",
       }}).catch(e => err(e.message));
+      if (r) info(`saved ${r.saved}`);
       await refreshSubjects();
     };
     acts.appendChild(save);
@@ -1210,7 +1220,12 @@ async function init() {
     persist();
   };
   $("refreshsubs").onclick = refreshSubjects;
-  $("opensys").onclick = () => { if (state.selected) api(`/api/run/${state.selected}/open`, {}).catch(e => err(e.message)); };
+  $("opensys").onclick = () => {
+    const t = state.openTarget;
+    if (!t) { err("nothing loaded to open (audition a candidate or select a run first)"); return; }
+    const path = t.kind === "audition" ? `/api/audition/${t.name}/open` : `/api/run/${t.id}/open`;
+    api(path, {}).catch(e => err(e.message));
+  };
   $("savepreset").onclick = async () => {
     const name = $("presetname").value.trim();
     if (!name) { err("preset needs a name"); return; }

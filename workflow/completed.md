@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-06-19 22:30 — lab: system player follows the loaded roll; save shows full path
+
+Two operator-reported lab papercuts, both in `tools/lab/`.
+
+**System player opened the wrong thing.** `#opensys` was hardwired to
+`state.selected` (the selected composed run), so while auditioning a subject
+candidate it opened a *piece*, not the subject on screen. Added a
+`state.openTarget` that every loader sets — `{kind:"run",id}` in `loadNotes`,
+`{kind:"audition",name}` (or null) in `loadNotesDirect` via the card's
+`playDirect`. New server route `POST /api/audition/<name>/open` →
+`_api_audition_open`, mirroring `_api_run_open`, opens the content-addressed
+audition `.mid` in `output/lab/auditions/`. The handler dispatches on the
+target; with nothing loaded it says so.
+
+**Save gave no path feedback.** `/api/subjects/save` already returned the full
+path; the UI discarded it. Added an `info()` green status bar (mutually
+exclusive with `err()`) and the save handler now shows `saved <full path>`.
+This also explains the "lost" file: the subject saved fine as
+`tools/lab/subjects/full-C-44.subject.yaml` — the default name uses hyphens
+(seed 44), gets a `.subject.yaml` suffix, and lives under `tools/lab/subjects/`,
+none of which the silent UI surfaced.
+
+Three falsifiable tests on `_api_audition_open` (rejects path-escape names,
+rejects a missing `.mid`, starts an existing one with `os.startfile`
+monkeypatched). Full suite 572 green; validate.py OK. No composition output
+changed, so no Bob/Chaz checkpoint applies.
+
 ## 2026-06-19 22:05 — #0062 detection landed (exposed weak-beat 2nd); entry-side prevented, episode-side re-scoped
 
 First v1.6 fix, taken from the M0 sixth-listening (operator flagged seed-42
