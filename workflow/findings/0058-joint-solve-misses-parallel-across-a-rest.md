@@ -26,29 +26,72 @@ broken. So a parallel the checker reports survives the joint guard.
 `output/x/full_C_200.trace`, fault `10.4`:
 
 ```
-parallel_perfect (0,1): parallel octave/unisons 75/8->29/4: 79/67 -> 76/64
+parallel_perfect (0,1): parallel octave/unisons 75/8->39/4: 79/67 -> 76/64
 ```
 
 In `Episode bars 7-12`. `full_C_200.note`, voice 0 (upper): G5 (79) at
-onset 9.375 for a quaver -- it ends at 9.5 -- then E5 (76) at 9.75. Voice 1
-attacks F4 (65) at 9.5 while voice 0 is silent. The two voice-0 *sounding*
-notes (G5 at 9.375, E5 at 9.75) form parallel octaves with voice 1's G4->E4;
-the 9.5 offset is not a common offset (voice 0 rests), so it does not break
-the parallel -- but the merged-grid solve treats voice 0 as sustaining G5
-through 9.5, so its 9.5 vertical (G5/F4, a second) masks the parallel.
+onset 9.375 (= 75/8) for a quaver -- it ends at 9.5 -- then E5 (76) at 9.75
+(= 39/4). Voice 1 attacks F4 (65) at 9.5 while voice 0 is silent. The two
+voice-0 *sounding* notes (G5 at 9.375, E5 at 9.75) form parallel octaves with
+voice 1's G4->E4; the 9.5 offset is not a common offset (voice 0 rests), so it
+does not break the parallel. (See the corrected root cause below: 9.375 and
+9.75 are in two *different* solves -- the last rep and the free tail -- so the
+phantom-sustain framing in this paragraph is the surface symptom, not the
+mechanism.)
 
 Pre-existing and identical to the pre-#0057 baseline (the per-voice solves had
 the same blind spot); not a regression of the joint solve. Severity low: octave
 across a rest, one swept seed.
 
-## Direction
+## Root cause CORRECTED (2026-06-19) — it is a pinned SEAM, not an in-grid phantom
 
-Make the merged grid rest-aware: a grid position whose realised duration ends
-before the next merged onset contributes a SILENCE at the intervening offsets,
-not a sustain. The parallel/dissonance checks must then compare a voice's
-consecutive SOUNDING verticals (the checker's `_pair_common_offsets`
-contract), not the raw merged steps. Equivalently, drop the phantom-sustain
-offsets for a voice that rests there from that voice's HC3 "previous vertical".
-Needs a falsifiable fixture: a pair where one voice rests between two notes
-that parallel the partner, which the rest-aware solve must reject (and a
-companion sustained pair it must accept unchanged).
+The original analysis above (a phantom sustain *inside one merged grid*) is
+**wrong for this repro**. Instrumenting the seed-200 solve shows the two
+paralleling notes are in **two different solves**:
+
+- `79` (G5, voice 0) at onset 9.375 is the LAST note of the last normal
+  repetition (`solve_episode_pair` grid for the rep at onset 9 spans only
+  `9 .. 19/2`; voice 0's last attack there is 9.375, dur 1/8, ending 9.5).
+- `76` (E5, voice 0) at onset 9.75 is the **free tail's opening seed** — a
+  *different* `solve_episode_pair` call (the directed free tail), whose first
+  knot is the hard continuity anchor.
+
+Voice 0 rests 9.5 .. 9.75 (its last-rep note ends, the tail opens); the
+checker pairs the two consecutive SOUNDING verticals 9.375 (`79/67`) and 9.75
+(`76/64`) across that rest and flags parallel octaves. No single merged grid
+spans 9.375 and 9.75, so no rest-aware merged-grid pass can see it. The
+last-rep → free-tail seam has **no boundary veto at all**: the `PairBoundary`
+cross-rep veto is set only for non-last reps; the last rep with a free tail
+(`has_free_tail`) takes neither the cross-rep branch nor the
+abuts-next-section `elif`, and the free-tail solve runs with `boundary=None`.
+
+This is therefore a **continuity-pinned seam parallel** — the same structural
+class as [[0054]] / [[0060-crossed-rep-opening-seam-blocks-hard-crossing-constraint]]:
+both ends (the last rep's skeleton tail and the free tail's pinned opening
+seed) are hard, so a veto at realisation yields infeasibility, not a fix.
+
+## Direction (revised)
+
+Prevent at the seam where it is decided, not in the merged grid:
+
+1. Add a seam veto for the last-rep → free-tail boundary. The last rep's final
+   **common-sounding** vertical (rest-aware: skip a voice that rests into the
+   seam) must not complete a D013 parallel into the free tail's opening seed,
+   mirroring the existing cross-rep `PairBoundary` (#0023) and the start-seam
+   contract (#0008). Because the tail's opening seed is the continuity pin, the
+   resolvable side is the **last rep's tail** (soft last knot, #0054) and/or a
+   deterministic re-pitch of the tail seed — A005, prevention at source (D008).
+2. A merged-grid rest-aware pass (track the last common-sounding vertical
+   `(pcl, pcf)` and gate the perfect-consonance guards on it) is still correct
+   for an *in-grid* rest parallel and a sensible companion improvement, but it
+   is NOT what this repro needs and was reverted as corpus-inert on the current
+   seeds (it changed no swept output).
+
+Falsifiable fixture: a last-rep/free-tail pair where one voice rests into the
+seam and the tail opening parallels the last rep's last sounding vertical — the
+seam veto must re-pitch the resolvable side (and a clean seam left untouched).
+
+> Re-scoped from "rest-aware merged grid" to "last-rep → free-tail seam veto"
+> on 2026-06-19 after the joint-solve work (#0057/#0059/#0060). Stays `open`.
+> The merged-grid rest-awareness fix was implemented and reverted (inert on the
+> corpus, did not reach the seam); see `completed.md`.

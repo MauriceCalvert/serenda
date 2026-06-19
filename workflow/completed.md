@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-06-19 — #0058 investigated, re-scoped (NOT a merged-grid phantom; a pinned last-rep→free-tail seam)
+
+Took #0058 (joint solve misses a parallel across a rest, seed 200 error
+`10.4 parallel_perfect 75/8->39/4: 79/67->76/64`). Implemented the finding's
+stated fix -- a rest-aware merged grid: precomputed per-voice sounding masks,
+tracked the last common-sounding vertical `(pcl, pcf)` in the `PairState`, and
+gated the perfect-consonance guards (HC3/HC6/direct) and the cross-rep
+`PairBoundary` veto on it (byte-identical for rest-free pieces; falsifiable
+unit fixture). It did NOT clear the repro.
+
+Instrumentation showed why: the two paralleling notes are in **two different
+solves**. `79`@9.375 is the last note of the last normal repetition; `76`@9.75
+is the **free tail's pinned opening seed**. Voice 0 rests across the seam. No
+single merged grid spans 9.375 and 9.75, and the last-rep→free-tail seam has
+**no boundary veto** (the `PairBoundary` cross-rep veto is only for non-last
+reps; a last rep with a free tail gets `boundary=None`). So it is a
+**continuity-pinned seam parallel** -- the #0054/#0060 structural class, not
+the merged-grid phantom-sustain the finding described.
+
+**Reverted** the rest-aware code (corpus-inert on the swept seeds -- it changed
+no output -- so unjustified hot-loop complexity per "a validator that has never
+failed proves nothing"). **Re-scoped #0058** with the corrected root cause and
+a revised direction: a last-rep→free-tail seam veto that re-pitches the
+resolvable side (the last rep's soft last knot / a deterministic tail-seed
+re-pitch), prevention at source. Left `open`. No code committed; finding +
+log + repro-offset typo (`29/4`→`39/4`) updated.
+
 ## 2026-06-19 — #0060 implemented (prevent the crossed rep seed at source; no hard veto)
 
 A repetition could open with the upper-ROLE voice below the lower-ROLE
