@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-06-19 — #0059 implemented (joint-solve register costs in the realised base_pos+pl frame)
+
+`solve_episode_pair`'s pairwise spacing and crossing costs compared the
+leader pl against the follower pl directly, but a pl is an offset from each
+voice's OWN `base_pos` and the two anchors differ -- so equal pls did not
+mean equal register and the comparison was off by exactly
+`reg_off = follower.base_pos - leader.base_pos`. Where the two voices
+opened in the same octave/degree (`reg_off = 0`) the comparison was
+accidentally right, which is why the bug was latent.
+
+Threaded a required `base_pos` into `PairVoiceInput` (the same anchor
+`_degrees_to_notes` uses) and folded `reg_off` into the follower's pl at
+every register-distance site in the joint solve: the hard HC2 spacing
+ceiling, `spacing_cost`, and `voice_crossing_cost`. Pitch-class checks
+(parallels, dissonance via `_pl_to_degree`) were already frame-correct and
+left untouched. Both renderer call sites (main rep, free tail) now pass
+each voice's realised anchor.
+
+Falsifiable fixtures in `CheckSolveEpisodePair`:
+`check_register_costs_use_realised_frame` (pinned pair; total-cost delta
+between `reg_off=5` and `reg_off=0` must equal the realised-frame
+spacing+crossing delta, −78.0 -- collapses to 0 if the offset is dropped)
+and `check_equal_anchors_are_register_invariant` (same-octave companion,
+byte-identical when both anchors shift together). Full suite 551 green;
+`validate.py` OK. Seed-42 surface: 0 errors / 5 warnings unchanged, mean
+interval 3.52 → 3.32 (slightly smoother). Unblocks #0060.
+
 ## 2026-06-19 16:48 #0044 closed (resolved by #0054/#0057); split out #0059 + #0060 (hard-crossing-constraint blockers)
 
 Took finding #0044 (episode free tail: upper voice plunges to C3 below the

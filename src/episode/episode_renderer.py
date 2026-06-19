@@ -1654,6 +1654,7 @@ def render_episode(
                         pl_low=pl_low_upper, pl_high=pl_high_upper,
                         opening_degree=upper_opening,
                         is_above=(leader_voice == 0),
+                        base_pos=leader_base_pos,
                         chord_tones_per_beat=l_chord,
                         leading_tone_per_beat=l_lt, figure_targets=l_fig,
                     ),
@@ -1662,6 +1663,7 @@ def render_episode(
                         pl_low=pl_low_lower, pl_high=pl_high_lower,
                         opening_degree=lower_opening,
                         is_above=(follower_voice == 0),
+                        base_pos=follower_base_pos,
                         chord_tones_per_beat=f_chord, figure_targets=f_fig,
                         knot_window=f_window, knot_pull=EPISODE_SOFT_KNOT_PULL,
                         knot_soft_last=True,
@@ -1996,6 +1998,14 @@ def render_episode(
             # window (with the last knot soft, the first the continuity seed)
             # always finds a clean realised surface -- deterministic (A005),
             # no downstream repair.
+            # Realised anchors for the register frame (#0059), the same bases
+            # `_degrees_to_notes` uses for the tail's two voices.
+            ft_leader_base_pos: int = (
+                spec.opening_octave[leader_voices[-1]] * 7 + (upper_open - 1)
+            )
+            ft_follower_base_pos: int = (
+                spec.opening_octave[1 - leader_voices[-1]] * 7 + (lower_open - 1)
+            )
             ft_pair: tuple[SolverResult, SolverResult] | None = None
             for ft_window in (
                 EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7,
@@ -2006,6 +2016,7 @@ def render_episode(
                         knots=ft_l_knots, pl_low=pl_lo_u, pl_high=pl_hi_u,
                         opening_degree=upper_open,
                         is_above=(leader_voices[-1] == 0),
+                        base_pos=ft_leader_base_pos,
                         leading_tone_per_beat=ft_l_lt, figure_targets=ft_l_fig,
                     ),
                     follower=PairVoiceInput(
@@ -2013,6 +2024,7 @@ def render_episode(
                         knots=ft_f_knots, pl_low=pl_lo_l, pl_high=pl_hi_l,
                         opening_degree=lower_open,
                         is_above=(1 - leader_voices[-1] == 0),
+                        base_pos=ft_follower_base_pos,
                         figure_targets=ft_f_fig,
                         knot_window=ft_window,
                         knot_pull=EPISODE_SOFT_KNOT_PULL,

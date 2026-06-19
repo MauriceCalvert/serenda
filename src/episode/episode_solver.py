@@ -1563,6 +1563,15 @@ class PairVoiceInput:
     pl_high: int
     opening_degree: int
     is_above: bool
+    # The voice's diatonic anchor `opening_octave * 7 + (opening_degree - 1)`,
+    # the same base the renderer realises MIDI with (`base_pos + pl`). A pitch
+    # level is an offset from THIS voice's own base; the two voices anchor at
+    # different positions. Register costs (spacing, crossing) are facts about
+    # the realised positions and MUST be measured in the shared frame
+    # `base_pos + pl`, not the per-voice pl frame (#0059). Pitch-class facts
+    # (dissonance, parallels) use `_pl_to_degree` and are anchor-independent,
+    # so they are unaffected.
+    base_pos: int
     chord_tones_per_beat: list[frozenset[int]] | None = None
     leading_tone_per_beat: list[int | None] | None = None
     figure_targets: list[int | None] | None = None
@@ -1821,6 +1830,14 @@ def solve_episode_pair(
 
     l_od: int = leader.opening_degree
     f_od: int = follower.opening_degree
+    # Register frame offset (#0059): a follower pl `f_c` realises at diatonic
+    # position `follower.base_pos + f_c`, a leader pl `l_c` at
+    # `leader.base_pos + l_c`. Spacing and crossing are facts about those
+    # realised positions, so compare the follower in the leader's frame by
+    # adding `reg_off = follower.base_pos - leader.base_pos` to every follower
+    # pl. When the two voices share an anchor (`reg_off = 0`) the comparison
+    # is the raw-pl one, so same-octave pairs are byte-identical.
+    reg_off: int = follower.base_pos - leader.base_pos
     # A soft last knot is not a hard termination target -- its knot_pull
     # already steers toward the anchor while leaving it free to yield a step.
     l_final: int | None = (
@@ -1891,7 +1908,9 @@ def solve_episode_pair(
                     f_dir: int = f_c - f_pv
 
                     # --- HARD: spacing ceiling (HC2) ---
-                    if abs(l_c - f_c) > cfg.max_spacing:
+                    # Register distance in the realised frame (#0059).
+                    f_c_reg: int = f_c + reg_off
+                    if abs(l_c - f_c_reg) > cfg.max_spacing:
                         continue
 
                     f_c_deg: int = _pl_to_degree(pl=f_c, opening_degree=f_od)
@@ -2038,14 +2057,16 @@ def solve_episode_pair(
                         and curr_iv in PERFECT_INTERVAL_CLASSES
                     ):
                         c += cfg.direct_perfect_cost
-                    c += spacing_cost(follower_pl=f_c, leader_pl=l_c, config=cfg)
+                    c += spacing_cost(follower_pl=f_c_reg, leader_pl=l_c, config=cfg)
                     # Perfect consonance on a strong beat (soft taste cost).
                     if bs == "strong" and curr_iv in PERFECT_INTERVAL_CLASSES:
                         c += cfg.perfect_on_strong_cost
                     # Voice crossing: is_above means the LEADER sounds above
-                    # the follower (the kernel's contract).
+                    # the follower (the kernel's contract). Measured in the
+                    # realised frame so an actual register inversion is seen
+                    # even when the voices anchor in different octaves (#0059).
                     c += voice_crossing_cost(
-                        follower_pl=f_c, leader_pl=l_c,
+                        follower_pl=f_c_reg, leader_pl=l_c,
                         is_above=leader.is_above, config=cfg,
                     )
                     # Dissonance soft cost on the departed vertical (oriented),

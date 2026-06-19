@@ -877,13 +877,13 @@ class CheckSolveEpisodePair:
             knots=[EpisodeKnot(onset=o, degree=((2 + (i % 2)) % 7) + 1,
                                pitch_level=2 + (i % 2))
                    for i, (o, _d) in enumerate(grid)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
         )
         follower = PairVoiceInput(
             rhythm_grid=grid,
             knots=[EpisodeKnot(onset=o, degree=((i % 2)) + 1, pitch_level=i % 2)
                    for i, (o, _d) in enumerate(grid)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False, base_pos=0,
         )
         out = solve_episode_pair(leader=leader, follower=follower,
                                  metre=(4, 4), mode="major")
@@ -901,13 +901,13 @@ class CheckSolveEpisodePair:
             rhythm_grid=grid,
             knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
                    EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False, base_pos=0,
         )
         follower = PairVoiceInput(
             rhythm_grid=grid,
             knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
                    EpisodeKnot(onset=Fraction(1, 4), degree=6, pitch_level=5)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
         )
         out = solve_episode_pair(leader=leader, follower=follower,
                                  metre=(4, 4), mode="major")
@@ -932,14 +932,14 @@ class CheckSolveEpisodePair:
             knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
                    EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
                    EpisodeKnot(onset=Fraction(1), degree=2, pitch_level=1)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False, base_pos=0,
         )
         follower = PairVoiceInput(
             rhythm_grid=self._DISS_GRID,
             knots=[EpisodeKnot(onset=Fraction(0), degree=3, pitch_level=2),
                    EpisodeKnot(onset=Fraction(1, 2), degree=6, pitch_level=5),
                    EpisodeKnot(onset=Fraction(1), degree=5, pitch_level=4)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
         )
         return leader, follower
 
@@ -976,13 +976,13 @@ class CheckSolveEpisodePair:
             knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
                    EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
                    EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False, base_pos=0,
         )
         follower = PairVoiceInput(
             rhythm_grid=grid,
             knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
                    EpisodeKnot(onset=Fraction(1, 2), degree=7, pitch_level=6)],
-            pl_low=0, pl_high=7, opening_degree=1, is_above=True,
+            pl_low=0, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
         )
         out = solve_episode_pair(leader=leader, follower=follower,
                                  metre=(4, 4), mode="major")
@@ -1012,13 +1012,13 @@ class CheckSolveEpisodePair:
             rhythm_grid=l_grid,
             knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
                    EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False, base_pos=0,
         )
         follower = PairVoiceInput(
             rhythm_grid=f_grid,
             knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
                    EpisodeKnot(onset=Fraction(1, 2), degree=7, pitch_level=6)],
-            pl_low=0, pl_high=7, opening_degree=1, is_above=True,
+            pl_low=0, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
         )
         out = solve_episode_pair(leader=leader, follower=follower,
                                  metre=(4, 4), mode="major")
@@ -1029,3 +1029,106 @@ class CheckSolveEpisodePair:
             l_od=1, f_od=1,
         )
         assert not bad, f"realised sub-grid parallel at {bad}"
+
+    # --- #0059: register costs in the realised (base_pos + pl) frame ---
+
+    def _reg_frame_pair(self, follower_base_pos: int) -> tuple[
+        PairVoiceInput, PairVoiceInput
+    ]:
+        """An all-knot pinned pair (no free positions, so the solve is forced
+        to the exact realised surface). At onset 1/4 the leader sounds pl 1
+        and the follower pl 2; the follower anchors `follower_base_pos`
+        diatonic steps above the leader. Phrase position 0 keeps the strong-
+        beat dissonance veto off, so the pair is always feasible and only the
+        pairwise spacing/crossing costs depend on the frame."""
+        grid = _quarter_grid(2)
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True, base_pos=0,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=3, pitch_level=2)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+            base_pos=follower_base_pos,
+        )
+        return leader, follower
+
+    def check_register_costs_use_realised_frame(self) -> None:
+        """The pairwise spacing and crossing costs must be measured at
+        `base_pos + pl`, not the raw pl. Two solves of the SAME pinned pls
+        differing only in the follower's anchor (`reg_off`) must differ in
+        total cost by exactly the realised-frame spacing+crossing delta.
+        FALSIFIES the #0059 fix: drop the offset and both solves read the raw
+        pl frame, the costs coincide, and this delta collapses to zero."""
+        cfg: SolverConfig = load_solver_config()
+        reg_off: int = 5
+        out_off = solve_episode_pair(
+            *self._reg_frame_pair(follower_base_pos=reg_off),
+            metre=(4, 4), mode="major",
+            phrase_position_start=0.0, phrase_position_end=0.0,
+        )
+        out_zero = solve_episode_pair(
+            *self._reg_frame_pair(follower_base_pos=0),
+            metre=(4, 4), mode="major",
+            phrase_position_start=0.0, phrase_position_end=0.0,
+        )
+        assert out_off is not None and out_zero is not None
+        lr_off, _fr_off = out_off
+        lr_zero, _fr_zero = out_zero
+        # Same pinned pls under either anchor (the skeleton is authoritative).
+        assert lr_off.pitch_levels == (0, 1)
+        assert _fr_off.pitch_levels == (0, 2)
+        assert lr_zero.pitch_levels == (0, 1)
+        # The only frame-dependent terms are the pairwise spacing + crossing
+        # at the single non-seed position (leader pl 1, follower pl 2).
+        delta_expected: float = (
+            spacing_cost(follower_pl=2 + reg_off, leader_pl=1, config=cfg)
+            + voice_crossing_cost(
+                follower_pl=2 + reg_off, leader_pl=1, is_above=True, config=cfg,
+            )
+        ) - (
+            spacing_cost(follower_pl=2, leader_pl=1, config=cfg)
+            + voice_crossing_cost(
+                follower_pl=2, leader_pl=1, is_above=True, config=cfg,
+            )
+        )
+        assert delta_expected != 0.0, "fixture must move the frame-dependent cost"
+        assert lr_off.total_cost - lr_zero.total_cost == pytest.approx(
+            delta_expected
+        ), (lr_off.total_cost, lr_zero.total_cost, delta_expected)
+
+    def check_equal_anchors_are_register_invariant(self) -> None:
+        """The same-octave companion: when both voices share an anchor
+        (`reg_off = 0`) the realised frame IS the raw-pl frame, so shifting
+        both anchors together leaves the solve byte-identical -- only the
+        difference between anchors matters."""
+        grid = _quarter_grid(3)
+        def _solve(base: int):
+            leader = PairVoiceInput(
+                rhythm_grid=grid,
+                knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                       EpisodeKnot(onset=Fraction(1, 2), degree=3,
+                                   pitch_level=2)],
+                pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+                base_pos=base,
+            )
+            follower = PairVoiceInput(
+                rhythm_grid=grid,
+                knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
+                       EpisodeKnot(onset=Fraction(1, 2), degree=7,
+                                   pitch_level=6)],
+                pl_low=0, pl_high=7, opening_degree=1, is_above=True,
+                base_pos=base,
+            )
+            return solve_episode_pair(leader=leader, follower=follower,
+                                      metre=(4, 4), mode="major")
+        out_a = _solve(0)
+        out_b = _solve(10)
+        assert out_a is not None and out_b is not None
+        assert out_a[0].pitch_levels == out_b[0].pitch_levels
+        assert out_a[1].pitch_levels == out_b[1].pitch_levels
+        assert out_a[0].total_cost == out_b[0].total_cost

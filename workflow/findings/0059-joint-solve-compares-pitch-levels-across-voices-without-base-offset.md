@@ -5,7 +5,7 @@ severity: medium
 scope: episode/episode_solver, episode/episode_renderer
 rules: [L004, D013]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The joint pair solve's register costs compare pitch levels across voices in the wrong frame (no base-position offset)
@@ -67,3 +67,38 @@ Falsifiable fixture: a pair with non-zero `reg_off` whose true register
 order and spacing differ from the raw-pl reading, asserting the corrected
 cost reflects the realised (base_pos + pl) frame -- plus a `reg_off = 0`
 companion proving the same-octave case is left byte-identical.
+
+## Resolution
+
+`PairVoiceInput` gained a required `base_pos` field (the same diatonic
+anchor `_degrees_to_notes` realises with, `opening_octave * 7 +
+opening_degree - 1`). `solve_episode_pair` now computes
+`reg_off = follower.base_pos - leader.base_pos` and folds it into the
+follower's pl wherever register distance is read: the hard HC2 spacing
+ceiling (`abs(l_c - (f_c + reg_off)) > max_spacing`), `spacing_cost`, and
+`voice_crossing_cost`. The pitch-class checks (parallels, dissonance) were
+left untouched -- they go through `_pl_to_degree`, which is anchor-
+independent. Both renderer call sites (main rep at `episode_renderer.py`
+~L1652; free tail ~L2004) now thread each voice's realised anchor; the
+free tail computes `ft_leader_base_pos` / `ft_follower_base_pos`
+unconditionally.
+
+`spacing_cost` / `voice_crossing_cost` keep their pure (two register
+values in, cost out) signatures -- the bug was the *caller* passing
+per-voice pls, so the fix lives at the call site (the finding's "fold the
+difference into one `reg_off`" option).
+
+Tests (`tests/episode_solver_test.py`,
+`CheckSolveEpisodePair`): `check_register_costs_use_realised_frame` pins an
+all-knot pair and asserts the total-cost delta between `reg_off = 5` and
+`reg_off = 0` equals the realised-frame spacing+crossing delta computed
+directly from the pure functions (−78.0); dropping the offset collapses it
+to zero. `check_equal_anchors_are_register_invariant` is the same-octave
+companion: shifting both anchors together (0→10) leaves the solve byte-
+identical. Full suite 551 passing. Seed-42 surface unchanged in
+error/warning count (0/5), slightly smoother (mean interval 3.52 → 3.32) as
+the now-visible crossings/spacing are correctly priced. The persistent
+seed crossing itself is not yet removed -- that is the hard-veto +
+planner-opening work in
+[[0060-crossed-rep-opening-seam-blocks-hard-crossing-constraint]], now
+unblocked.
