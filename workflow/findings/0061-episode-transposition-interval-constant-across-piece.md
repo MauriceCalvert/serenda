@@ -120,3 +120,27 @@ it is bounded by drift and register, not free.
 Lift is post-v1 calibration work (the piece is otherwise fault-clean and
 well-scored); filed as the concrete instance behind the listening note,
 to be ordered by ears against the HarmonicGrid and subject-knob lifts.
+
+## Investigation (2026-06-19) — blind direction-flip regresses; needs register awareness
+
+Implemented the simplest variety: same-key episodes alternate the step
+DIRECTION by gap order (+1 on even gaps, -1 on odd), magnitude kept at one
+diatonic step so the drift cap and repetition count are unchanged. It applied
+(all three seeds changed, every episode confirmed same-key) but **regressed
+seed 13 from 2 → 16 warnings (14 spacing + 2 voice_crossing)**: the descending
+sequences drove the line below its register, opening >30-semitone spans. Seeds
+42/3331 were roughly neutral (5→4, 7→9). **Reverted.**
+
+This is exactly the "bounded by drift and register, not free" caveat above,
+made concrete: descending is unsafe where the episode sits near the floor. The
+safe fix must choose the direction (or fall back) by whether the drift stays in
+register — but `transposition_for` runs in the planner BEFORE octave placement
+(`base_pos` is set later in the renderer/solve), so the realised register that
+decides safety is not available at the decision point. So the canonical fix is
+a careful pass: either thread the episode's realised register band into the
+transposition decision, or pick the direction per-episode that keeps the capped
+drift inside [floor, ceiling] (preferring the variety direction, falling back to
+the safe one). The secondary lever — breaking
+`follower_transform_schedule = transform_schedule` for contrasting per-voice
+treatment — is register-safe and untouched here; it is the lower-risk variety
+axis if the transposition pass is deferred. Stays `open`.
