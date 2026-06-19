@@ -43,6 +43,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",         # L004, persistent, outside exemptions
+    "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -62,6 +63,7 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "spacing",
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",   # L004 outside intentional contexts (item 7)
+    "exposed_second",   # #0062: never a gate — informs and steers the generators
 })
 
 # Voice crossing is a fault only when PERSISTENT: voice 0 sounding

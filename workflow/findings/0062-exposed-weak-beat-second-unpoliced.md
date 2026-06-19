@@ -81,3 +81,46 @@ strong-beat entry clangs (#0056) and episode parallels (#0057) are gone —
 the next layer down. Same scoping lesson as [[0054]] (fix at the layer that
 can satisfy the requirement); same shared-gate construction as
 [[0056-cs-knot-pinning-entry-strongbeat-clang]].
+
+## Update (2026-06-19) — detection landed; root cause is TWO sub-classes
+
+Implementing the fix corrected the root cause. The class splits by where the
+exposed second is GENERATED, and the two halves need different prevention:
+
+1. **Entry-side (the bar-24 repro).** The clang is between the two stretto
+   voices inside the entry render. **PREVENTED** for free: the new checker
+   warning is counted by the #0050 entry-planner realised-fault grid
+   (`_best_candidate_for_treatment` keys on `(errors, warning_count)` of the
+   faults a candidate ADDS), so it now selects a stretto delay/register that
+   does not add the exposed second. On re-compose, seed-42's bar-24 second is
+   gone (the stretto re-rendered, 298→299 notes, no new strong-beat fault).
+
+2. **Episode-side (the bar-17 repro + bars 14/18 on the swept seeds).** The
+   finding's stated direction — "extend the episode joint solve's dissonance
+   term" — is **wrong**. These seconds are between FIGURATION sub-beat notes
+   (seed-42 bar-14 `A3` is a diminution note), not skeleton knots. The joint
+   solve (#0057) controls skeleton ATTACK verticals; the figuration engine
+   fills sub-beats per voice with no cross-voice realised-pitch coupling. So
+   this is the **#0023/#0028 realised-pitch-leak class at the sub-beat
+   level**, entangled with the figuration leaps of
+   [[0063-episode-upper-voice-clumsy-leaps-melodic-tritone]]. A prototype
+   pricing the leap-isolated second in `solve_episode_pair` (interior term +
+   terminal surcharge) was **corpus-inert** — it changed no swept output,
+   because the offending notes are not in the skeleton solve — and was
+   **reverted** ("a validator that has never failed proves nothing"; the
+   [[0058-joint-solve-misses-parallel-across-a-rest]] precedent).
+
+**Landed this commit (detection, D010 "guards detect"):** a falsifiable
+checker guard `_check_exposed_seconds` — a literal vertical 2nd on a weak
+beat where a voice is leap-isolated (leapt in and out), via the exposure test
+`_voice_leap_isolated`. R015's either-voice lenience wrongly forgives bar 17
+(the lower voice is a clean neighbour while the upper is plonked in by leap).
+New `exposed_second` warning kind (never gates). Four fixtures (reject the
+isolated 2nd; accept a neighbour 2nd; no double-flag on strong beats;
+sub-eighth figuration gate). Full suite 569 green.
+
+**Remaining (prevention of the episode sub-class):** the sub-beat figuration
+realised-pitch coupling — the systemic #0023/#0028 follow-up, to be ordered
+with the figuration calibration ([[0063-episode-upper-voice-clumsy-leaps-melodic-tritone]],
+v1.6 Phase B2): a figuration-engine change, not a checker or joint-solve one.
+Disposition stays `open` until the episode side is prevented.

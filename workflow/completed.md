@@ -1,5 +1,55 @@
 # Completed
 
+## 2026-06-19 22:05 — #0062 detection landed (exposed weak-beat 2nd); entry-side prevented, episode-side re-scoped
+
+First v1.6 fix, taken from the M0 sixth-listening (operator flagged seed-42
+bars 17 and 24 as dissonant). Diagnosed the class: a literal vertical 2nd on
+a WEAK beat where a voice is leap-isolated (leapt in AND out), which the
+strong-beat-scoped R015 check never sees and whose either-voice lenience
+forgives (at bar 17 the lower voice is a clean neighbour while the upper is
+plonked in by leap and leaps an octave away).
+
+**Landed (detection, D010):** `_check_exposed_seconds` in `piece_checker.py`
++ the `_voice_leap_isolated` exposure test; new `exposed_second` warning kind
+(never gates). Four falsifiable fixtures (reject the isolated 2nd; accept a
+neighbour 2nd; no double-flag with the strong-beat guard; sub-eighth
+figuration gate). Suite 569 green; validate.py OK.
+
+**Root cause corrected to TWO sub-classes** (the finding's stated direction
+was wrong):
+- *Entry-side* (bar 24): the stretto-pair vertical. **Prevented for free** —
+  the #0050 entry-planner realised-fault grid already keys on
+  `(errors, warning_count)`, so the new warning makes it pick a stretto
+  delay that does not add the clang. Seed-42's bar-24 second is gone on
+  re-compose (298→299 notes, no new strong-beat fault).
+- *Episode-side* (bars 14/17/18): between FIGURATION sub-beat notes, NOT
+  skeleton knots — the #0023/#0028 realised-pitch-leak class at the sub-beat
+  level, entangled with #0063's figuration leaps. A `solve_episode_pair`
+  prototype (interior + terminal surcharge) was **corpus-inert** (the notes
+  aren't in the skeleton solve) and was **reverted** (#0058 precedent).
+
+#0062 stays `open`: the episode sub-class is not yet PREVENTED (a figuration-
+engine change, v1.6 Phase B2 with #0063). Final corpus: seed 13 clean (0
+exposed), 42 has 2 (bars 14/17, episode), 3331 has 1 (bar 18, episode); all
+still 0 errors.
+
+**Bob.** The second voice's downbeat clang in the seed-42 stretto (the bar-24
+spot) is gone — the entry now sits on a clean delay where it used to grind a
+2nd. The two episode rubs the ear catches (bars 14–17, the wide-leap zigzag)
+are unchanged: they live in the figuration, not the entry, and were not
+touched this pass. Re-rendered seed-42 WAV for the operator to confirm the
+stretto improved.
+
+**Chaz.** The exposed second is one fault class with two generation loci.
+The checker is the single authority that sees both; adding the guard there
+(D010) makes the class visible and, because the #0050 grid already consumes
+realised warnings, prevents the entry-side at no extra cost. The episode-side
+is architecturally distinct — the joint solve owns skeleton attack verticals
+only, so a solver-side price is inert against figuration sub-beat notes; that
+is the long-tracked #0023 realised-pitch-coupling gap and belongs to the
+figuration pass, not here. The inert prototype was removed rather than
+shipped dark.
+
 ## 2026-06-19 — #0050 implemented (stretto subject-vs-subject clang: render-level delay selection)
 
 Took #0050. Ran the gated instrumented solve (full/C/3331, span 10, penalty

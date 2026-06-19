@@ -280,6 +280,92 @@ def check_accepts_sub_eighth_figuration_on_strong_beat() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Exposed weak-beat second (#0062)
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_exposed_weak_beat_second() -> None:
+    """A literal vertical 2nd on a WEAK beat where a voice is leap-isolated
+    (the bar-17 repro shape): upper voice leaps in and is terminal, forming a
+    minor 2nd with the lower voice on beat 4. The strong-beat dissonance check
+    never sees it (beat 4 is weak), so only `exposed_second` should fire."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), H, 0),       # C5 over E4: m6 on beat 1
+        _n(76, H, Q, 0),                 # E5 over G4: M6 on beat 3
+        _n(60, Q * 3, Q, 0),             # C4 on beat 4: leapt into (E5->C4), terminal
+        _n(64, Fraction(0), H, 1),       # E4
+        _n(67, H, Q, 1),                 # G4 on beat 3
+        _n(59, Q * 3, Q, 1),             # B3 on beat 4: C4/B3 = minor 2nd
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "exposed_second" in _kinds(faults), (
+        f"Exposed leap-isolated weak-beat 2nd must be flagged, got {faults}"
+    )
+    assert "voice_crossing" not in _kinds(faults), (
+        f"Upper stayed above the lower; no crossing expected: {faults}"
+    )
+
+
+def check_accepts_neighbour_tone_weak_second() -> None:
+    """A weak-beat 2nd where the dissonant voice is a NEIGHBOUR (step in, step
+    out) is idiomatic figuration and must NOT be flagged: a lower neighbour
+    B4 (C5->B4->C5) over a sustained A4 makes a major 2nd on beat 2, but B4 is
+    approached and left by step, so no voice is leap-isolated."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), Q, 0),       # C5
+        _n(71, Q, Q, 0),                 # B4 (lower neighbour) on beat 2: B4/A4 = M2
+        _n(72, H, Q, 0),                 # C5 (step back)
+        _n(72, Q * 3, Q, 0),             # C5
+        _n(69, Fraction(0), H, 1),       # A4 sustained under beats 1-2
+        _n(64, H, H, 1),                 # E4 under beats 3-4 (C5/E4 = m6)
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "exposed_second" not in _kinds(faults), (
+        f"Neighbour-tone weak-beat 2nd wrongly flagged: {faults}"
+    )
+
+
+def check_strong_beat_second_is_not_an_exposed_second() -> None:
+    """The exposed_second guard is the WEAK-beat complement of the strong-beat
+    dissonance check — they must never double-flag. A leap-isolated 2nd on a
+    STRONG beat is an unprepared_dissonance, not an exposed_second."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), H, 0),       # C5 over E4: m6 on beat 1
+        _n(60, H, Q, 0),                 # C4 on beat 3 (strong): leapt into, leaps away
+        _n(72, Q * 3, Q, 0),             # C5 (leaps away)
+        _n(64, Fraction(0), H, 1),       # E4
+        _n(59, H, H, 1),                 # B3 under beat 3: C4/B3 = minor 2nd
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    kinds: set[str] = _kinds(faults)
+    assert "unprepared_dissonance" in kinds, (
+        f"Strong-beat leap-isolated 2nd must be an unprepared_dissonance: {faults}"
+    )
+    assert "exposed_second" not in kinds, (
+        f"A strong-beat 2nd must not also be flagged exposed_second: {faults}"
+    )
+
+
+def check_sub_eighth_exposed_second_is_figuration_not_flagged() -> None:
+    """The figuration duration gate applies on weak beats too: a leap-isolated
+    2nd whose member is briefer than an eighth is melodic figuration brushing
+    the beat, not a structural vertical, and must NOT be flagged."""
+    notes: list[Note] = [
+        _n(72, Fraction(0), H, 0),       # C5 over E4
+        _n(76, H, Q, 0),                 # E5 on beat 3
+        _n(60, Q * 3, S, 0),             # C4 semiquaver on beat 4: leapt into
+        _n(79, Q * 3 + S, Q - S, 0),     # G5 (leaps away), fills the bar
+        _n(64, Fraction(0), H, 1),       # E4
+        _n(67, H, Q, 1),                 # G4
+        _n(59, Q * 3, Q, 1),             # B3: C4(1/16)/B3 = m2 but C4 sub-eighth
+    ]
+    faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
+    assert "exposed_second" not in _kinds(faults), (
+        f"Sub-eighth figuration wrongly flagged as an exposed second: {faults}"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Mutation: range and spacing
 # ---------------------------------------------------------------------------
 
