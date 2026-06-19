@@ -392,6 +392,64 @@ def _octave_shift_if_needed(
     return new_pls, new_knots
 
 
+def _uncrossed_opening_knots(
+    f_knots: list[EpisodeKnot],
+    leader_open_pos: int,
+    follower_base_pos: int,
+    follower_is_above: bool,
+) -> tuple[list[EpisodeKnot], int]:
+    """Shift ALL of the follower's knots by whole octaves so its realised
+    OPENING (`follower_base_pos + first-knot pl`) sits on the correct side of
+    the leader's realised opening -- the upper-ROLE voice not below the
+    lower-ROLE voice (R014/L004). This prevents a crossed SEED vertical at
+    source (#0060): the seed is the hard continuity anchor the joint solve
+    cannot move, so a crossing there persists (the follower sustains it) and
+    neither the soft interior knots (#0054) nor the soft crossing cost
+    (#0059) can clear it. Prevention here is deterministic (A005) and upstream
+    of the solve, not a downstream fix (D008).
+
+    A whole-octave shift preserves the follower's pitch classes and internal
+    shape -- it only relocates its register, the #0015 register-continuity
+    move. The shift is NOT clamped to the follower's nominal pl range: the
+    joint solve widens its pl bounds to include every knot pl
+    (`episode_solver._build`/`_voice_legal`), so the realised `base_pos + pl`
+    opening is honoured and the stored `opening_octave` stays correct (the
+    solved pls carry the shift). Returns the (possibly shifted) knots and the
+    applied shift (0 when already uncrossed). Bounded to three octaves so a
+    pathological inversion degrades to the soft cost rather than looping."""
+    assert f_knots, "follower must have at least the opening knot"
+    open_pl: int = f_knots[0].pitch_level
+    open_pos: int = follower_base_pos + open_pl
+    uncrossed: bool = (
+        open_pos >= leader_open_pos if follower_is_above
+        else open_pos <= leader_open_pos
+    )
+    if uncrossed:
+        return f_knots, 0
+
+    direction: int = 7 if follower_is_above else -7
+    shift: int = 0
+    for k in range(1, 4):
+        cand: int = k * direction
+        cand_pos: int = follower_base_pos + open_pl + cand
+        cand_ok: bool = (
+            cand_pos >= leader_open_pos if follower_is_above
+            else cand_pos <= leader_open_pos
+        )
+        if cand_ok:
+            shift = cand
+            break
+    if shift == 0:
+        return f_knots, 0
+
+    shifted: list[EpisodeKnot] = [
+        EpisodeKnot(onset=k.onset, degree=k.degree,
+                    pitch_level=k.pitch_level + shift)
+        for k in f_knots
+    ]
+    return shifted, shift
+
+
 def _snap_pl_to_degree(
     pl: int,
     desired_degree: int,
@@ -1609,6 +1667,26 @@ def render_episode(
                 bar_length=bar_length,
                 start_seam=_start_seam_for(leader_res=l_result),
             )
+            # Prevent a crossed SEED vertical at source (#0060): if this rep's
+            # transposed opening would seed the upper-role voice below the
+            # lower-role voice, shift the follower a whole octave onto the
+            # correct side BEFORE the joint solve, so the seed (the hard
+            # continuity anchor) never opens crossed. Done before the end-seam
+            # veto, which then re-derives the last knot in the corrected
+            # register.
+            f_knots, open_shift = _uncrossed_opening_knots(
+                f_knots=f_knots,
+                leader_open_pos=leader_base_pos + l_result.pitch_levels[0],
+                follower_base_pos=follower_base_pos,
+                follower_is_above=(follower_voice == 0),
+            )
+            if open_shift != 0:
+                get_tracer().trace_decision(
+                    f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
+                    f"follower opening shifted {open_shift:+d} to uncross the "
+                    f"rep seed vertical (upper-role voice not below lower, "
+                    f"R014/#0060)"
+                )
             if is_last_rep and not has_free_tail and next_seam is not None:
                 f_knots = _end_seam_follower_knots(
                     f_knots=f_knots,

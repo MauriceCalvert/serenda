@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-06-19 — #0060 implemented (prevent the crossed rep seed at source; no hard veto)
+
+A repetition could open with the upper-ROLE voice below the lower-ROLE
+voice: the transposed skeleton's per-rep opening, with the fixed
+`opening_octave`, can invert the hands, and the seed is the hard continuity
+anchor the joint solve cannot move, so the follower sustains the crossing
+(persistent, L004). `_uncrossed_opening_knots` (`episode_renderer.py`) now
+shifts the whole follower knot set by the minimal whole octave(s) so its
+realised opening sits on the correct side of the leader's, in the main
+repetition path before the joint solve. The seed never opens crossed; the
+#0059-corrected soft crossing cost handles the interior.
+
+Deliberately did NOT add the realised-vertical hard crossing veto the
+finding's Direction step 2 contemplated: the finding's own Asymmetry
+section shows a per-position veto over-fires on L004-legal momentary
+crossings, and concludes the persistent class must be prevented at the
+opening register, not vetoed at realisation. So step 1 (prevention) is the
+canonical fix; the hard veto is unnecessary and harmful.
+
+Seed 42: both episode persistent crossings (bars 7-13, incl. the rep-2
+seam) gone, hands cleanly separated (RH octave 4, LH octave 3); warnings
+5 -> 3, errors 0. Corpus: persistent crossings fell on seeds 200/3331/42;
+residue is the exposition and dominant-pedal paths (out of scope). No new
+errors (seed 200's error is byte-identical to baseline -- the #0058
+parallel-across-a-rest). Fixtures in `CheckUncrossedOpeningKnots`. Full
+suite 555 green; `validate.py` OK.
+
 ## 2026-06-19 — #0059 implemented (joint-solve register costs in the realised base_pos+pl frame)
 
 `solve_episode_pair`'s pairwise spacing and crossing costs compared the

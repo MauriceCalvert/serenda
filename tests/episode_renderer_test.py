@@ -9,6 +9,7 @@ from episode.episode_renderer import (
     _decouple_locked_knots,
     _extend_grid,
     _slot_root_third_degrees,
+    _uncrossed_opening_knots,
 )
 from episode.episode_solver import EpisodeKnot
 from episode.rhythm_transform import (
@@ -358,3 +359,70 @@ class CheckDecoupleLockedKnots:
         assert onsets == [Fraction(0), Fraction(1, 2), Fraction(1)], (
             f"thinned mask kept {onsets}"
         )
+
+
+class CheckUncrossedOpeningKnots:
+    """#0060: prevent a crossed rep SEED at source by shifting the follower's
+    knots a whole octave onto the correct side of the leader's opening."""
+
+    @staticmethod
+    def _knots(open_pl: int) -> list[EpisodeKnot]:
+        # Two knots so the shift is observed to move the WHOLE voice, not just
+        # the seed (a seed-only shift would leave a register tear).
+        return [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=open_pl),
+            EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=open_pl + 2),
+        ]
+
+    def check_lower_role_follower_above_is_shifted_down(self) -> None:
+        """The repro shape: leader is the upper role and opens at diatonic
+        pos 32; the lower-role follower (base_pos 32, opening pl 2) opens at
+        34 -- a third ABOVE. The follower must drop a whole octave so its
+        opening (27) sits at or below the leader's (32). FALSIFIES the fix:
+        without the shift the follower stays crossed at 34."""
+        knots, shift = _uncrossed_opening_knots(
+            f_knots=self._knots(open_pl=2),
+            leader_open_pos=32,
+            follower_base_pos=32,
+            follower_is_above=False,
+        )
+        assert shift == -7, shift
+        # Every knot moved by the same octave (shape preserved).
+        assert [k.pitch_level for k in knots] == [-5, -3]
+        assert 32 + knots[0].pitch_level <= 32, "still crossed"
+
+    def check_upper_role_follower_below_is_shifted_up(self) -> None:
+        """Mirror: the follower is the upper role but opens below the leader;
+        it must rise onto the correct side."""
+        knots, shift = _uncrossed_opening_knots(
+            f_knots=self._knots(open_pl=0),
+            leader_open_pos=30,
+            follower_base_pos=20,
+            follower_is_above=True,
+        )
+        assert shift == 14, shift  # 20 + 0 + 14 = 34 >= 30; +7 -> 27 < 30
+        assert 20 + knots[0].pitch_level >= 30
+
+    def check_clean_opening_is_untouched(self) -> None:
+        """An already-uncrossed opening returns shift 0 and the SAME knots --
+        the prevention never perturbs a clean seed (byte-identical companion)."""
+        original = self._knots(open_pl=1)
+        knots, shift = _uncrossed_opening_knots(
+            f_knots=original,
+            leader_open_pos=20,
+            follower_base_pos=28,  # follower opens at 29, above leader 20
+            follower_is_above=True,
+        )
+        assert shift == 0
+        assert knots is original
+
+    def check_equal_opening_is_not_crossed(self) -> None:
+        """Equal realised openings are NOT a crossing (the boundary case);
+        no shift is applied."""
+        _knots, shift = _uncrossed_opening_knots(
+            f_knots=self._knots(open_pl=0),
+            leader_open_pos=20,
+            follower_base_pos=20,
+            follower_is_above=False,
+        )
+        assert shift == 0

@@ -5,7 +5,7 @@ severity: medium
 scope: episode/episode_planner, episode/episode_renderer
 rules: [L004, R014, D010, D008]
 blocked_by: [59]
-disposition: open
+disposition: implemented
 ---
 
 # A repetition opens with the upper voice below the lower (crossed seam), a persistent crossing the joint solve cannot fix -- this blocks making voice crossing a hard constraint
@@ -92,3 +92,58 @@ whose raw opening crosses, asserting the assigned opening does not cross
 (and a clean opening left untouched); (b) the solver veto fixture -- a
 crossed free/soft-knot pair the veto re-pitches to a non-crossing surface,
 plus a clean pair left byte-identical.
+
+## Resolution
+
+Implemented **step 1 only** -- prevention at the opening register. Step 2
+(a hard realised-vertical crossing veto in `solve_episode_pair`) was
+deliberately NOT added: this finding's own "Asymmetry" section shows a
+blanket per-position veto over-fires on L004-legal momentary crossings
+during diminutions, and concludes the persistent class "must be prevented
+where it is decided (the opening register), not vetoed where it is
+realised." That conclusion is decisive; with the seed uncrossed, the
+now-correctly-framed soft crossing cost ([[0059-joint-solve-compares-pitch-levels-across-voices-without-base-offset]])
+discourages momentary interior crossings without forbidding the legal ones.
+
+`_uncrossed_opening_knots` (`episode_renderer.py`) shifts the WHOLE follower
+knot set by the minimal whole octave(s) so its realised opening
+(`follower_base_pos + first-knot pl`) sits on the correct side of the
+leader's realised opening -- the upper-ROLE voice never below the
+lower-ROLE voice. It runs in the main repetition path after
+`_prepare_follower` and before the end-seam veto (which then re-derives the
+last knot in the corrected register) and before the joint solve. The seed
+(the hard continuity anchor) therefore never opens crossed, so the follower
+stops sustaining an inverted register. A whole-octave shift preserves pitch
+classes and the follower's internal shape -- the #0015 register-continuity
+move, deterministic (A005), upstream of the solve (D008/D010). The shift is
+not clamped to the follower's nominal pl range because the joint solve
+widens its pl bounds to every knot pl, so the realised `base_pos + pl`
+opening is honoured and the stored `opening_octave` stays correct (the
+solved pls carry the shift).
+
+Repro (seed 42): the two episode persistent crossings (offsets 7.5-9.375 and
+9.875-12.75, episode bars 7-13, including the rep-2 seam this finding names)
+are gone. Right hand stays in octave 4, left hand settles into octave 3
+across the span where the left previously sat above the right for over a
+bar. Warnings 5 -> 3, errors 0. Across the swept corpus persistent crossings
+fell (seed 200 3 -> 1, 3331 4 -> 3, 42 3 -> 1); the residue is the
+EXPOSITION (subject/CS region, offset 3-6 -- a different mechanism) and the
+dominant-PEDAL rep path (`_pedal_follower`, separate from the normal
+follower solve), neither of which this finding scopes ("a repetition opens
+crossed"). No new errors anywhere; seed 200's lone error is byte-identical
+to baseline -- the pre-existing
+[[0058-joint-solve-misses-parallel-across-a-rest]] parallel.
+
+Falsifiable fixtures (`tests/episode_renderer_test.py`,
+`CheckUncrossedOpeningKnots`): a lower-role follower opening above the
+leader is shifted down an octave; an upper-role follower opening below is
+shifted up (two octaves where one does not clear it); a clean opening
+returns shift 0 and the SAME knot list (untouched); an equal realised
+opening is not treated as a crossing. Dropping the shift logic falsifies the
+first two. Full suite 555 passing; `validate.py` OK.
+
+R014's "never relaxed" is realised for the structural (persistent)
+crossing class -- prevented at source -- while L004's momentary-crossing
+license is preserved. The general hard-crossing veto the title contemplated
+is shown unnecessary (and harmful) by the asymmetry; the seed prevention is
+the canonical fix.
