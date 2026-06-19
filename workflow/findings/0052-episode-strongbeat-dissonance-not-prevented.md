@@ -4,8 +4,8 @@ slug: episode-strongbeat-dissonance-not-prevented
 severity: low
 scope: episode/episode_solver, episode/figuration, checker/piece_checker
 rules: [R015, D013, D010, D008]
-blocked_by: [54]
-disposition: open
+blocked_by: []
+disposition: implemented
 ---
 
 # Episode strong-beat dissonance is unpriced — the CS knob cannot reach it (bar 11)
@@ -69,3 +69,20 @@ filed so the queue is complete and the episode-side gap is not lost
 inside the systemic [[0023]]/[[0028]] follow-up. Falsifiable fixture
 required (an episode strong-beat dissonance the prevention removes) plus
 a zero-weight identity test.
+
+## Resolution (2026-06-19)
+
+The bar-11 strong-beat fourth no longer reproduces. Composing
+`briefs/full.yaml --seed 3331` (default tunables) yields 0 errors and no
+`unprepared_dissonance` at bar 11 (offset 10.0); the only bar-11 warning now
+is a register crossing (#0044 family), not the R015 fourth.
+
+Mechanism: the episode joint pair solve (#0057) replaced the per-voice solve,
+and the follower's now-soft interior knots (#0054) let the pinned strong-beat
+degree move off the dissonant vertical -- the correction the CS-objective price
+could never make because the degree was a hard knot. Where the strong-beat
+dissonance sits in the pre-cadential zone it is additionally a HARD veto
+(cadence-scoped per D012); elsewhere it is the soft cost the moved knot
+escapes. Either way the specific repro is gone. Verified on the default-tunable
+seed; the original lab repro used `subject_max_span_diatonic: 10`, the same
+seed and section.

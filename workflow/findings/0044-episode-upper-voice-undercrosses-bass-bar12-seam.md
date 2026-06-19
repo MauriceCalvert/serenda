@@ -4,9 +4,18 @@ slug: episode-upper-voice-undercrosses-bass-bar12-seam
 severity: medium
 scope: episode/figuration, checker/piece_checker
 rules: [L004, D010, D008, D011]
-blocked_by: [54]
+blocked_by: []
 disposition: open
 ---
+
+> **Unblocked from #0054 (2026-06-19, implemented).** #0054's soft-knot
+> mechanism re-pitches pinned FOLLOWER degrees to satisfy hard parallel /
+> cadence-dissonance rules, but voice crossing is a SOFT cost in the joint
+> solve, NOT a hard constraint -- so a pinned crossing is not yet prevented.
+> The free tail now goes through `solve_episode_pair`; re-confirm this repro
+> (the lab `subject_max_span_diatonic: 10` case) and, if it persists, decide
+> whether crossing should join parallels/cadence-dissonance as a hard
+> realised-vertical constraint (then the soft knots would correct it too).
 
 # Episode free tail: the upper voice plunges to C3 and sits below the lower voice for a full bar — detected, not prevented
 

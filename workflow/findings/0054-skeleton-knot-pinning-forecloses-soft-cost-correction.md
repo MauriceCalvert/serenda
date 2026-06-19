@@ -5,7 +5,7 @@ severity: high
 scope: episode/episode_planner, episode/episode_solver
 rules: [D008, D010]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Skeleton knot pinning forecloses any soft-cost correction at the pinned degree (strong-beat dissonance & crossing)
@@ -83,3 +83,28 @@ knot onset, and asserts the constructed knot is re-pitched to a legal
 level — with a companion fixture proving a legal subject is left
 untouched (the constraint must not over-fire and distort clean
 skeletons).
+
+## Resolution (2026-06-19)
+
+Resolved as part of the episode joint pair solve (#0057). The finding's
+lever -- a pinned knot has one legal pitch level, so no soft cost can move it
+-- is broken by making the FOLLOWER's interior (and free-tail last) knots
+**soft**: a tight window (`EPISODE_SOFT_KNOT_WINDOW`) around the skeleton
+pitch with a steep pull (`EPISODE_SOFT_KNOT_PULL`). The knot stays exact
+wherever counterpoint permits and yields the minimal diatonic step only where
+a hard rule (parallel perfect, or a pre-cadential strong-beat dissonance)
+would otherwise pin a defect -- the planner-side "constrain what gets pinned,
+pick the nearest legal level" realised through the one solve (A002), at source
+(D008/D010), deterministically (A005). The renderer escalates the window
+(2->4->7) so the solve is always feasible. The leader (subject) stays hard.
+
+Scope: this resolves the PARALLEL and (D012-scoped) cadence strong-beat
+dissonance cases at pinned degrees. The CROSSING aspect named in the title is
+a soft cost, not made hard here; the residual free-tail crossing is tracked by
+[[0044-episode-upper-voice-undercrosses-bass-bar12-seam]] (now unblocked). The
+strong-beat dissonance at episode bar 11 of the seed-3331 audition
+([[0052-episode-strongbeat-dissonance-not-prevented]]) no longer reproduces.
+Falsifiable fixtures: `tests/episode_solver_test.py::CheckSolveEpisodePair`
+(`check_rejects_pinned_parallel_fifths`,
+`check_rejects_pinned_unprepared_strong_dissonance`,
+`check_free_follower_routes_around_parallel`).

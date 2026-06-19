@@ -1,5 +1,59 @@
 # Completed
 
+## 2026-06-19 16:10 #0057/#0054/#0052 implemented -- episode joint pair solve; realised-parallel repair machinery deleted
+
+Replaced the two sequential blind per-voice episode solves with a single
+**joint pair solve** (`solve_episode_pair`) over the merged grid of both
+voices' attack onsets. On that grid every position is a common offset, so the
+realised vertical is always `(leader_pl, follower_pl)` and the hard
+constraints -- parallel perfects (always) and unprepared strong-beat
+dissonance (cadence-scoped, D012) -- are checked on the TRUE realised surface
+(D013), preventing the defect at source (D008/D010) instead of repairing it.
+
+A repetition pins every note as a knot, so a parallel baked into the
+transposed subject+CS material has no solver freedom. The follower's interior
+(and, on a directed free tail, last) knots are made **soft** (a tight window
+with a steep pull): the skeleton stays exact except for the minimal step a
+hard rule forces -- #0054's planner-side "nearest legal level", realised
+through the one solve (A002). The window escalates (2->4->7) so the solve is
+always feasible. Cross-rep and section-seam parallels (a per-rep solve's blind
+spot) are prevented by a `PairBoundary` the solve's termination vetoes
+paralleling into.
+
+**Deleted** (the smell the operator flagged twice): `_rep_parallels`,
+`_plain_skeleton_solve`, the cross-repetition look-back, the free-tail
+`find_pair_parallels` fallback, the #0008 soft fallback, the independent-leader
+fallback, `_voice_natural_notes`, and every "plain skeleton / left to the
+checker (#0023)" trace. No repair line survives any swept seed.
+
+**Bob.** Seed 13's two grinding parallel-fifth spots in the episodes (bars 8
+and 22) are gone -- the lines now move independently where they used to lock.
+Seed 123's run of five free-tail parallels is gone too. The episodes still
+sing; nothing went stiff or organum-ish. Harmonic quality nudged UP (seed 13
+0.600 -> 0.609). High confidence the episode parallels are gone on the targets;
+the remaining blemishes are entry/stretto clangs (a different section) and a
+couple of register crossings, both pre-existing.
+
+**Chaz.** The architecture was inverted: the generator solved each voice blind
+and a downstream pass detected-and-resuppressed what it produced -- a D008/D010
+violation laundered as a D015 deferral. The joint solve makes the checker's
+error conditions hard-infeasible on the realised surface, so the repair has
+nothing left to do and is removed. The one residue a per-rep solve cannot see
+-- the next rep's pinned opening -- is handed in as a boundary constraint, not
+patched after. Soft knots are the load-bearing idea: the skeleton's authority
+is kept (steep pull) but yields the minimal diatonic step exactly where a hard
+rule would otherwise pin a defect, which is #0054's "constrain what gets
+pinned" made literal. Falsified by fixtures that return None on a pinned
+parallel / cadence dissonance and route around a free one.
+
+Scope honesty: this drains the episode-realisation cluster (#0057 parallels,
+#0054 pinned-degree correction, #0052 the bar-11 episode strong-beat
+dissonance, now gone). It does NOT touch the SUBJECT/stretto clangs (#0050) or
+the entry region -- a different solve -- which stay open. One residual,
+#0058: a parallel between a voice's consecutive notes across a rest/gap (where
+the merged-grid model assumes a sustain) is still missed; pre-existing,
+non-regression.
+
 ## 2026-06-19 13:17 #0056 implemented -- exposition entry clangs (double counterpoint + R014 seed relaxation)
 
 Fixed the recurring entry `unprepared_dissonance` (the 06-18 checkpoint's

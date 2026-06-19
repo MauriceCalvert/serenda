@@ -5,7 +5,7 @@ severity: high
 scope: episode/episode_planner, episode/episode_renderer
 rules: [D012, D013]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Episode realisation can emit parallel fifths the generation guards miss
@@ -86,3 +86,24 @@ construction, not the solve.
 Needs a falsifiable fixture: a merged-grid pair placement that yields a
 parallel fifth which the joint solve must reject (and a companion clean pair
 it must leave intact).
+
+## Resolution (2026-06-19)
+
+Implemented the joint pair solve (`episode_solver.solve_episode_pair`) and
+wired it into both the main repetition path and the free tail of
+`episode_renderer.render_episode`, replacing the two sequential blind solves.
+Parallel perfects are a hard constraint on the merged-grid realised vertical
+(D013); the repair machinery (`_rep_parallels`, `_plain_skeleton_solve`, the
+cross-rep look-back, the free-tail `find_pair_parallels` fallback) is deleted.
+Pinned-knot conflicts are corrected by soft follower knots (#0054); cross-rep
+and section-seam parallels are prevented by a `PairBoundary` termination veto.
+
+The seed-13 repro is clean (both episode parallel-fifth ERRORS gone, harmonic
+quality 0.600 -> 0.609); seed-13 of the original report no longer reproduces.
+Full/{13,42,3331} 0 errors; swept seeds show no new errors and no surviving
+repair line. Falsifiable fixtures in `tests/episode_solver_test.py`
+(`CheckSolveEpisodePair`).
+
+Residual (split out, not a regression): a parallel between a voice's
+consecutive notes across a REST is still missed because the merged grid models
+the gap as a sustain -- [[0058-joint-solve-misses-parallel-across-a-rest]].
