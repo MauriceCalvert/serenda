@@ -20,6 +20,11 @@ from subject_generator.metre import bar_length
 # Domain constants (section 1.4, 1.5)
 # ---------------------------------------------------------------------------
 
+def _dbg(msg: str) -> None:
+    import sys
+    print(f"[pair-diag] {msg}", file=sys.stderr)
+
+
 PERFECT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 4})
 
 TRITONE_PAIRS_MAJOR: frozenset[frozenset[int]] = frozenset({
@@ -1563,6 +1568,15 @@ class PairVoiceInput:
     contour_apex: int = 4
     contour_apex_pos: float = 0.65
     final_pl: int | None = None
+    # #0054: soft interior knots. When knot_window > 0, this voice's INTERIOR
+    # knots (not the first or last anchor) may deviate up to knot_window
+    # diatonic steps from the skeleton pitch, paying knot_pull per step. The
+    # skeleton stays authoritative wherever counterpoint permits; a knot
+    # yields the minimal step only when a hard rule (parallel / strong-beat
+    # dissonance) would otherwise make the pinned vertical infeasible -- the
+    # planner-side "pick the nearest legal level" realised through the solve.
+    knot_window: int = 0
+    knot_pull: float = 0.0
 
 
 def _vertical_dissonant(upper_degree: int, lower_degree: int, mode: str) -> bool:
@@ -1676,6 +1690,7 @@ def solve_episode_pair(
     phrase_position_start: float = 0.0,
     phrase_position_end: float = 1.0,
     config: SolverConfig | None = None,
+    debug_label: str | None = None,
 ) -> tuple[SolverResult, SolverResult] | None:
     """Co-optimise both episode voices on the merged grid.
 
@@ -1738,11 +1753,37 @@ def solve_episode_pair(
     n: int = len(merged)
     beat: list[str] = [classify_beat(onset=o, metre=metre) for o in merged]
 
-    def _legal(gp: GridPosition, lo: int, hi: int) -> list[int]:
-        if gp.is_knot:
+    def _voice_legal(
+        grid_pos: list[GridPosition], lo: int, hi: int, window: int,
+    ) -> tuple[list[list[int]], list[int | None]]:
+        """Per-grid-index (legal pls, knot anchor). A non-knot ranges freely;
+        a knot is the singleton skeleton pl -- except an INTERIOR knot of a
+        soft voice (window > 0), which may deviate within +/-window and pays
+        the knot_pull toward its anchor (#0054)."""
+        gn: int = len(grid_pos)
+        legal: list[list[int]] = []
+        anchor: list[int | None] = []
+        for i, gp in enumerate(grid_pos):
+            if not gp.is_knot:
+                legal.append(list(range(lo, hi + 1)))
+                anchor.append(None)
+                continue
             assert gp.knot_pl is not None
-            return [gp.knot_pl]
-        return list(range(lo, hi + 1))
+            kpl: int = gp.knot_pl
+            if window > 0 and 0 < i < gn - 1:
+                win: list[int] = [
+                    pl for pl in range(kpl - window, kpl + window + 1)
+                    if lo <= pl <= hi
+                ]
+                legal.append(win if win else [kpl])
+                anchor.append(kpl)
+            else:
+                legal.append([kpl])
+                anchor.append(None)
+        return legal, anchor
+
+    l_legal, l_anchor = _voice_legal(l_grid_pos, l_low, l_high, leader.knot_window)
+    f_legal, f_anchor = _voice_legal(f_grid_pos, f_low, f_high, follower.knot_window)
 
     l_od: int = leader.opening_degree
     f_od: int = follower.opening_degree
@@ -1780,12 +1821,10 @@ def solve_episode_pair(
         l_att: bool = l_i is not None
         f_att: bool = f_i is not None
 
-        l_cands_base: list[int] | None = (
-            _legal(l_grid_pos[l_i], l_low, l_high) if l_att else None
-        )
-        f_cands_base: list[int] | None = (
-            _legal(f_grid_pos[f_i], f_low, f_high) if f_att else None
-        )
+        l_cands_base: list[int] | None = l_legal[l_i] if l_att else None
+        f_cands_base: list[int] | None = f_legal[f_i] if f_att else None
+        l_anchor_p: int | None = l_anchor[l_i] if l_att else None
+        f_anchor_p: int | None = f_anchor[f_i] if f_att else None
         # pp is "real" (history exists) only from a voice's 3rd attack on,
         # matching the single-voice t>=2 rule (its grid index >= 2).
         l_pp_real: bool = l_att and l_i >= 2
@@ -1897,6 +1936,14 @@ def solve_episode_pair(
                     # === SOFT COSTS ===
                     c: float = base_cost + susp_chain
 
+                    # Soft-knot pull (#0054): a deviating interior knot pays
+                    # toward its skeleton pitch, so the solve keeps the
+                    # skeleton exact unless a hard rule forces a step away.
+                    if l_anchor_p is not None and l_c != l_anchor_p:
+                        c += leader.knot_pull * abs(l_c - l_anchor_p)
+                    if f_anchor_p is not None and f_c != f_anchor_p:
+                        c += follower.knot_pull * abs(f_c - f_anchor_p)
+
                     # Leader melodic (only when it attacks)
                     if l_att:
                         c += _voice_melodic_cost(
@@ -1980,6 +2027,14 @@ def solve_episode_pair(
             curr_pred = {s: curr_pred[s] for s, _cc in top}
 
         if not curr_cost:
+            if debug_label is not None:
+                _dbg(
+                    f"{debug_label}: pair DP died at merged pos {p} "
+                    f"onset={o} beat={bs} prev_beat={prev_bs} "
+                    f"l_att={l_att} l_cands={l_cands_base} "
+                    f"f_att={f_att} f_cands={f_cands_base} "
+                    f"prev_states={len(cost_map[p - 1])}"
+                )
             return None
         cost_map[p] = curr_cost
         pred_map[p] = curr_pred

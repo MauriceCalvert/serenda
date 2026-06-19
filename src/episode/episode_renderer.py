@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels, is_parallel_perfect_pair
+from common.constants import EPISODE_SOFT_KNOT_PULL, EPISODE_SOFT_KNOT_WINDOW
 from common.domain import (
     EpisodeSpec,
     GeneratedSubjectPair,
@@ -26,9 +27,11 @@ from episode.episode_solver import (
     TRITONE_PAIRS_MINOR,
     EpisodeKnot,
     ExistingVoiceGrid,
+    PairVoiceInput,
     SolverResult,
     classify_beat,
     load_solver_config,
+    solve_episode_pair,
     solve_episode_voice,
 )
 from episode.figure_select import (
@@ -1931,12 +1934,6 @@ def render_episode(
                     harmonic_grid=harmonic_grid, frame_key=key,
                     bar_length=bar_length,
                 )
-            existing: ExistingVoiceGrid = ExistingVoiceGrid(
-                degrees=resampled_degs,
-                pitch_levels=resampled_pls,
-                opening_degree=upper_opening,
-                is_above=(leader_voice == 0),
-            )
             f_chord: list[frozenset[int]] | None = _grid_chord_context(
                 grid=f_grid, harmonic_grid=harmonic_grid, frame_key=key,
             )
@@ -1948,23 +1945,46 @@ def render_episode(
                 rep_onset=rep_onset, bar_length=bar_length,
                 figure_history=figure_history,
             )
-            f_result: SolverResult | None = solve_episode_voice(
-                rhythm_grid=list(f_grid.positions),
-                knots=f_knots, existing_voice=existing,
-                pl_low=pl_low_lower, pl_high=pl_high_lower,
-                opening_degree=lower_opening,
+            # Joint pair solve (#0057): co-optimise both voices on the merged
+            # grid so realised parallel perfects (D013) and unprepared strong-
+            # beat dissonances (R015) are infeasible by construction (D008/
+            # D010). The solo leader solve above is used only to build the
+            # follower knots (decouple/seam, #0017/#0008); the joint solve
+            # re-optimises both voices' pitches together. None => a pinned-knot
+            # conflict the planner must resolve (#0054).
+            pair: tuple[SolverResult, SolverResult] | None = solve_episode_pair(
+                leader=PairVoiceInput(
+                    rhythm_grid=list(l_grid.positions), knots=l_knots,
+                    pl_low=pl_low_upper, pl_high=pl_high_upper,
+                    opening_degree=upper_opening, is_above=(leader_voice == 0),
+                    chord_tones_per_beat=l_chord,
+                    leading_tone_per_beat=l_lt, figure_targets=l_fig,
+                ),
+                follower=PairVoiceInput(
+                    rhythm_grid=list(f_grid.positions), knots=f_knots,
+                    pl_low=pl_low_lower, pl_high=pl_high_lower,
+                    opening_degree=lower_opening,
+                    is_above=(follower_voice == 0),
+                    chord_tones_per_beat=f_chord, figure_targets=f_fig,
+                    knot_window=EPISODE_SOFT_KNOT_WINDOW,
+                    knot_pull=EPISODE_SOFT_KNOT_PULL,
+                ),
                 metre=metre, mode=mode,
-                chord_tones_per_beat=f_chord,
-                figure_targets=f_fig,
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
             )
-            if f_result is not None:
-                leader_result = l_result
-                follower_result = f_result
+            if pair is not None:
+                leader_result, follower_result = pair
                 leader_grid = l_grid
                 follower_grid = f_grid
                 break
+            get_tracer().trace_decision(
+                f"L2e Episode bar {int(rep_onset / bar_length) + 1}: joint "
+                f"pair solve infeasible ({l_t.type}/{f_t.type}) -- pinned "
+                f"conflict (#0054 candidate); "
+                f"leader knots {len(l_knots)}/{len(l_grid.positions)} "
+                f"follower knots {len(f_knots)}/{len(f_grid.positions)}"
+            )
 
         # If follower failed against leader, fall back to the SOFT
         # leader-aware solve (#0008 class 4): hard pairwise blocks off

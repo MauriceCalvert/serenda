@@ -301,3 +301,16 @@ HUMANISATION_INEGALES_MAX_RATIO: float = 3.0
 # General onset/duration floors (whole notes).
 HUMANISATION_MIN_DURATION_WHOLE: float = 0.01
 HUMANISATION_CONSECUTIVE_EPSILON_WHOLE: float = 0.01
+
+# Episode joint pair solve -- soft interior knots (#0054 / #0057). A
+# repetition pins every skeleton note as a knot, so a parallel or strong-beat
+# dissonance baked into the transposed subject+CS material has no solver
+# freedom to escape. The follower's INTERIOR knots are allowed to deviate up
+# to EPISODE_SOFT_KNOT_WINDOW diatonic steps from the skeleton pitch, paying
+# EPISODE_SOFT_KNOT_PULL per step, so the skeleton stays exact wherever
+# counterpoint permits and yields the minimal step only where a hard rule
+# (parallel / unprepared strong dissonance) forces it. The pull dominates the
+# ordinary soft costs (step/contour/spacing are O(1-30)) so a clean knot never
+# drifts to shave a soft point; it is finite so a hard veto always overrides.
+EPISODE_SOFT_KNOT_WINDOW: int = 2
+EPISODE_SOFT_KNOT_PULL: float = 100.0
