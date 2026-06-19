@@ -62,6 +62,35 @@ liveliness the leaps also provide; over-damping returns the bland,
 pitch-circling subjects v1.5's gesture work was fighting. Order this by the
 M0 verdict against the other Phase B items.
 
+## Investigation (2026-06-19) — a per-figure filter does NOT reach the bar-16 leap
+
+Built the "cheap hard guard" the Direction proposes: a `_figure_has_tritone_leap`
+tier in `figure_select._fill_gap` demoting any figure whose realised degree
+path leaps the deg-4/deg-7 tritone, so a clean alternative is always preferred
+(graceful fallback to the tritone figure only when nothing else fits). It is
+**not byte-identical** (seed-42's BASS figuration changed, bars 22-24 — a real
+tritone removal where the vocabulary offered an alternative), but the **bar-16
+melody tritone survived unchanged**. Two reasons, both putting the named case
+out of a per-figure filter's reach:
+
+1. The `C5→F#5` leap lands on / departs from a **skeleton KNOT** (or a tiled
+   gap), i.e. it is a figure-boundary / figure-vs-knot juxtaposition, not a
+   single figure's interior move. The filter checks one figure's own degrees.
+2. Even taken as one figure, the gap for that (interval, length) has **no
+   non-tritone exact-fit alternative** — a vocabulary gap. The fallback keeps
+   the tritone because leaving the gap shapeless is worse.
+
+So the contained filter churns the EASY cases (where an alternative exists)
+without fixing the operator's named one, and was **reverted** (churn without
+the headline benefit, unverified by ear; the [[0058-joint-solve-misses-parallel-across-a-rest]]
+"inert/partial complexity" rule). Same wall as
+[[0062-exposed-weak-beat-second-unpoliced]]'s episode side: both the clumsy
+leap and the exposed second sit at the **pinned-knot realised surface**, where
+the real levers are (a) the joint solve gaining KNOT freedom to route around a
+clash/leap (the deep #0023/#0028 pass, regression-prone, churns the batch), or
+(b) extending the figure VOCABULARY so a clean alternative exists (Andante
+table, v1.6 Phase D). Not a per-figure or per-voice selection filter.
+
 ## Notes
 
 Low severity: one episode of one seed, a quality nick on an otherwise
