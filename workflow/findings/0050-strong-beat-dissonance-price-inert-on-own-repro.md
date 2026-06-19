@@ -2,10 +2,10 @@
 id: 50
 slug: strong-beat-dissonance-price-inert-on-own-repro
 severity: medium
-scope: subject_generator/solver, subject_generator/countersubject
+scope: subject_generator/solver, subject_generator/countersubject, planner/entry_planner
 rules: [R015, D010, A005]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The #0036 strong-beat dissonance price is structurally inert on its in-scope stretto clangs (bars 23, 26)
@@ -98,6 +98,76 @@ seventh, arm B removes it), but on the actual repro piece it is inert.
 
 [[0036]] is `implemented`; whether it becomes `superseded` depends on the
 instrumented outcome and the fix here. Recorded, not silently re-flagged.
+
+## Resolution (2026-06-19)
+
+**Instrumented solve (the gated deliverable).** Set `subject_max_span_diatonic
+=10`, swept `strong_beat_dissonance_penalty` to 500, and counted the cost vars
+the #0036 block emits on `full/C/3331`:
+
+- `prefix_len=0` in EVERY CS solve → sub-cause 1 ("pinned CS degree") **refuted**.
+  There is no prefix pinning anything.
+- **Zero** cost vars emitted at any weight → sub-cause 2 ("no matching offset")
+  **confirmed** — byte-identical at 0/20/500, exactly the repro's symptom.
+- Deeper cause from the .note/.trace: at bars 22–26 BOTH voices play the
+  **subject** kopfmotiv (C-B-D-C) offset by the stretto delay. The clang at
+  22.0 is the follower's sustained **leading tone B** (kopfmotiv note 2, deg 7)
+  against the leader's downbeat **C** (a fortspinnung body note). **No CS note
+  participates.** The #0036 price prices CS degrees only, so it is **inert here
+  by DOMAIN, not by tuning or pinning** — no finite weight can ever act. The
+  header's reframe (subject-vs-subject, fixable via the stretto delay) is right;
+  the "no-match repair in the CS solve" branch is moot (no CS note to reprice).
+
+**Structural fix — stretto-delay selection at the render (D010: generators
+prevent).** First prototyped a subject-generator re-selection that screened
+candidate delays with `check_piece` at the canonical pair-gate registers
+(`build_voice_events`). It was **reverted**: those registers differ from the
+real entry registers, so a delay it called clean clanged at render (seed 42
+regressed 3→4 warnings, the stretto clang merely shifted from beat 1 to beat 3).
+A register-approximate screen cannot be the authority.
+
+The reliable place is `entry_planner._best_candidate_for_treatment`, which
+already searches a register grid and ranks candidates by the faults their
+REALISED entry ADDS (`check_piece`, #0008 seam contract). Added the stretto
+**delay** as a search dimension (`_stretto_delay_candidates`): the canonical
+kopfmotiv-length delay is tried FIRST, then the nearest beat-aligned delays that
+keep a REAL stretto (the follower overlaps the leader for ≥
+`STRETTO_MIN_OVERLAP_FRACTION` = 1/2 of the subject span, so a clang-dodging
+delay can never hollow the device into a near-sequential entry). The grid picks
+the delay with the fewest realised added faults at the ACTUAL registers.
+Because the canonical delay is always in the set and tried first, the result is
+**strictly non-regressing** (it never picks a worse delay) and **byte-identical
+wherever the canonical delay is already best**.
+
+**Verified.**
+- Repro `full/C/3331` (span 10): stretto delay 3/4 → **1/2**; the #0050 clangs
+  at 23.1 and 26.1 are **gone** (4 → 2 warnings; the remaining 9.3/11.1 are the
+  split-out [[0051-entry-simultaneous-attack-strongbeat-dissonance-unpriced]] /
+  [[0052-episode-strongbeat-dissonance-not-prevented]] classes, not this one).
+- `v1_freude_c` seed 42: stretto delay 3/4 → 1/2, **5 → 3 warnings**.
+- `full` seeds 7/13/100/200: each fewer warnings; seeds 1/42 byte-identical
+  (their canonical delay was already best). No new errors anywhere; determinism
+  preserved (byte-identical re-runs). Full suite 560 → 565 passing; new
+  falsifiable fixture `CheckStrettoDelayCandidates` (rejects hollow,
+  overlap-floor-violating delays).
+
+**A pathological subject is honestly left warned.** Exhaustive screening shows
+some subjects (the repro's at certain registers, seed-42's at default span)
+admit no clean REAL stretto delay at all — every real-overlap delay clangs. For
+those the canonical stretto stands with its D012 warning: a real stretto with a
+mild, cadence-scoped warning beats a clang-free but hollow, near-sequential
+entry that is a stretto in name only. "Fixable via the stretto delay" is true
+where a clean real delay exists and false where none does; the search decides
+per subject.
+
+**Scope note resolved.** The lab slider `strong_beat_dissonance_penalty`
+advertised reach over "bars 4, 6, 23, 26"; the instrument proves it cannot
+touch the stretto pair (23, 26). Its manifest description now states it is
+CS-only and that the stretto subject-vs-subject clangs are prevented by the
+entry planner's stretto-delay selection, not this slider.
+
+[[0036]] stays `implemented` (a legitimate CS-only price with passing synthetic
+fixtures; it is simply out of domain for stretto clangs), NOT superseded.
 
 ## Scope/name note (separate, smaller defect)
 

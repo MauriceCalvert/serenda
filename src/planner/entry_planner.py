@@ -17,6 +17,7 @@ from common.constants import (
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
     PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
+    STRETTO_MIN_OVERLAP_FRACTION,
 )
 from common.domain import (
     CadenceSpec,
@@ -833,6 +834,34 @@ def _build_entry(
     return best_spec
 
 
+def _stretto_delay_candidates(
+    canonical: Fraction,
+    subject_durations: list[Fraction],
+    metre: tuple[int, int],
+) -> list[Fraction | None]:
+    """Stretto entry delays to try, canonical first (#0050).
+
+    The canonical kopfmotiv-length delay leads; the rest are the beat-
+    aligned delays that keep a REAL stretto -- the follower overlaps the
+    leader for at least STRETTO_MIN_OVERLAP_FRACTION of the subject span,
+    so a clang-dodging delay can never degenerate the device into a near-
+    sequential entry -- ordered by nearness to the canonical (the tightest
+    surviving stretto first). The render-level grid search picks among
+    these by realised fault count, so the canonical stands unless a
+    cleaner real delay exists."""
+    beat: Fraction = Fraction(1, metre[1])
+    span: Fraction = sum(subject_durations, Fraction(0))
+    max_offset: Fraction = span * (Fraction(1) - STRETTO_MIN_OVERLAP_FRACTION)
+    others: list[Fraction] = []
+    off: Fraction = beat
+    while off <= max_offset:
+        if off != canonical:
+            others.append(off)
+        off += beat
+    others.sort(key=lambda o: (abs(o - canonical), o))
+    return [canonical, *others]
+
+
 def _best_candidate_for_treatment(
     bar: int,
     local_key: str,
@@ -861,12 +890,27 @@ def _best_candidate_for_treatment(
         scoring=scoring,
         total_bars=total_bars,
     )
-    delay: Fraction | None = None
+    # Stretto entry delay (#0050). The canonical kopfmotiv-length offset
+    # is tried FIRST, then the nearest beat-aligned delays that keep a
+    # REAL stretto (the follower overlaps the leader for at least
+    # STRETTO_MIN_OVERLAP_FRACTION of the subject span). The grid search
+    # below picks the delay whose REALISED entry adds the fewest faults,
+    # at the ACTUAL registers -- so a delay that lands the follower's
+    # sustained leading tone on the leader's strong beat (the #0050
+    # subject-vs-subject clang the CS-solve price cannot reach) is dropped
+    # when a cleaner delay exists, and the canonical delay stands when it
+    # does not. Canonical-first makes the result byte-identical wherever
+    # the canonical delay is already best.
+    delay_candidates: list[Fraction | None] = [None]
     if treatment == "stretto":
         assert pair.stretto_offset is not None, (
             "stretto treatment selected without a viable stretto offset"
         )
-        delay = pair.stretto_offset
+        delay_candidates = _stretto_delay_candidates(
+            canonical=pair.stretto_offset,
+            subject_durations=pair.subject_durations,
+            metre=pair.metre,
+        )
 
     bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
     # Hard range for candidate evaluation = instrument span (S001:
@@ -890,59 +934,62 @@ def _best_candidate_for_treatment(
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
     best_key: tuple[int, int] | None = None
-    for lead_drop in (0, 12, 5, 17):
-        for delta in CS_ANCHOR_CANDIDATES:
-            register, octaves = _fit_and_assign(
-                treatment=treatment,
-                pair=pair,
-                key=local_key,
-                register=dict(base_register),
-                lead_voice=lead_voice,
-                cs_voice=cs_voice,
-                scoring=scoring,
-                bar=bar,
-                cs_anchor_below=delta,
-                lead_drop=lead_drop,
-            )
-            candidate: EntrySpec = EntrySpec(
-                bar=bar,
-                local_key=local_key,
-                lead_voice=lead_voice,
-                treatment=treatment,
-                register=register,
-                delay=delay,
-                entry_bars=entry_bars,
-                octaves=octaves,
-            )
-            notes = render_entry(
-                spec=candidate, pair=pair, bar_length=bl,
-                anacrusis=anacrusis,
-            )
-            # The gate rejects on ERRORS (D012 tiers, item 10); among
-            # error-free candidates it prefers the fewest WARNINGS
-            # (item 7: crossing/huddling candidates lose to clean
-            # ones without hard-vetoing the treatment). Deterministic:
-            # first candidate with the best (errors, warnings) wins.
-            # With seam context the candidate answers only for the
-            # faults it ADDS (#0008): the cross-seam D013 pair walk
-            # now sees the adjacent stamps.
-            all_faults = _new_faults(
-                faults=check_piece(
-                    notes=context + notes,
-                    metre=pair.metre,
-                    voice_ranges=voice_ranges,
-                ),
-                baseline=baseline,
-            )
-            errors = [f for f in all_faults if f.severity == "error"]
-            warning_count: int = len(all_faults) - len(errors)
-            if not errors and warning_count == 0:
-                return candidate, []
-            key: tuple[int, int] = (len(errors), warning_count)
-            if best_key is None or key < best_key:
-                best_key = key
-                best_spec = candidate
-                best_errors = errors
+    # Canonical delay first across the whole register grid, so a stretto
+    # whose canonical delay is already best is byte-identical (#0050).
+    for delay in delay_candidates:
+        for lead_drop in (0, 12, 5, 17):
+            for delta in CS_ANCHOR_CANDIDATES:
+                register, octaves = _fit_and_assign(
+                    treatment=treatment,
+                    pair=pair,
+                    key=local_key,
+                    register=dict(base_register),
+                    lead_voice=lead_voice,
+                    cs_voice=cs_voice,
+                    scoring=scoring,
+                    bar=bar,
+                    cs_anchor_below=delta,
+                    lead_drop=lead_drop,
+                )
+                candidate: EntrySpec = EntrySpec(
+                    bar=bar,
+                    local_key=local_key,
+                    lead_voice=lead_voice,
+                    treatment=treatment,
+                    register=register,
+                    delay=delay,
+                    entry_bars=entry_bars,
+                    octaves=octaves,
+                )
+                notes = render_entry(
+                    spec=candidate, pair=pair, bar_length=bl,
+                    anacrusis=anacrusis,
+                )
+                # The gate rejects on ERRORS (D012 tiers, item 10); among
+                # error-free candidates it prefers the fewest WARNINGS
+                # (item 7: crossing/huddling candidates lose to clean
+                # ones without hard-vetoing the treatment). Deterministic:
+                # first candidate with the best (errors, warnings) wins.
+                # With seam context the candidate answers only for the
+                # faults it ADDS (#0008): the cross-seam D013 pair walk
+                # now sees the adjacent stamps.
+                all_faults = _new_faults(
+                    faults=check_piece(
+                        notes=context + notes,
+                        metre=pair.metre,
+                        voice_ranges=voice_ranges,
+                    ),
+                    baseline=baseline,
+                )
+                errors = [f for f in all_faults if f.severity == "error"]
+                warning_count: int = len(all_faults) - len(errors)
+                if not errors and warning_count == 0:
+                    return candidate, []
+                key: tuple[int, int] = (len(errors), warning_count)
+                if best_key is None or key < best_key:
+                    best_key = key
+                    best_spec = candidate
+                    best_errors = errors
 
     assert best_spec is not None and best_errors is not None
     return best_spec, best_errors

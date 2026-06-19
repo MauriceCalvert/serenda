@@ -343,3 +343,15 @@ FIGURE_TILE_SNAP_MAX: int = 4
 # the gate still protects the final approach into the seam.
 TAIL_FIGURE_PHRASE_START: float = 0.0
 TAIL_FIGURE_PHRASE_END: float = 1.0
+
+# Stretto delay re-selection (#0050). When the canonical kopfmotiv-length
+# stretto delay would land a subject-vs-subject unprepared strong-beat
+# dissonance (or parallel), the entry planner's realised-fault grid
+# (entry_planner._stretto_delay_candidates / _best_candidate_for_treatment)
+# searches alternative delays -- but only ones that keep a REAL stretto:
+# the follower must overlap the leader for at least this fraction of the
+# subject span, else the "stretto" degenerates into a near-sequential
+# entry and the device is lost. If no clean delay clears this floor, the
+# canonical delay stands and the clang remains a D012 warning (better a
+# real stretto with a mild, cadence-scoped warning than a hollow one).
+STRETTO_MIN_OVERLAP_FRACTION: Fraction = Fraction(1, 2)

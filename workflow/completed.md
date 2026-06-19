@@ -1,5 +1,50 @@
 # Completed
 
+## 2026-06-19 — #0050 implemented (stretto subject-vs-subject clang: render-level delay selection)
+
+Took #0050. Ran the gated instrumented solve (full/C/3331, span 10, penalty
+swept to 500): `prefix_len=0` everywhere REFUTES the "pinned CS degree"
+sub-cause; ZERO #0036 cost vars emitted CONFIRMS "no matching offset". The
+.note/.trace show the real cause: at bars 22–26 both voices play the SUBJECT
+kopfmotiv offset by the stretto delay, and the clang is the follower's sustained
+leading tone (deg 7) against the leader's downbeat tonic — **no CS note
+participates**, so the #0036 CS-solve price is inert by DOMAIN at any weight.
+
+Fix at source. First prototyped a subject-generator delay re-selection screened
+with check_piece at canonical pair-gate registers — **reverted**: those registers
+differ from the real entry registers, so a "clean" delay clanged at render (seed
+42 regressed 3→4 warnings). Moved the selection to the authority that has the
+REAL registers: `entry_planner._best_candidate_for_treatment` already ranks
+candidates by the faults their realised entry ADDS (#0008). Added the stretto
+delay as a search dimension (`_stretto_delay_candidates`): canonical
+kopfmotiv-length delay first, then nearest beat-aligned delays that keep a real
+stretto (follower overlaps ≥ STRETTO_MIN_OVERLAP_FRACTION=1/2 of the subject
+span). The grid picks the delay with fewest realised added faults — canonical
+always in the set and first, so it is strictly non-regressing and byte-identical
+where the canonical is already best.
+
+Verified: repro stretto clangs 23.1/26.1 GONE (delay 3/4→1/2, 4→2 warns;
+remaining 9.3/11.1 are #0051/#0052). v1_freude_c seed 42: 5→3 warns (3/4→1/2).
+full seeds 7/13/100/200 improved; 1/42 byte-identical. No new errors;
+deterministic. Full suite 565 passing (new `CheckStrettoDelayCandidates`,
+rejects hollow delays). Subjects that admit no clean real stretto keep the
+canonical delay + D012 warning (a real stretto with a mild warning beats a
+hollow one). Manifest slider desc corrected (CS-only; cannot reach the stretto
+pair). #0036 stays implemented (out of domain here, not wrong). Disposition →
+implemented.
+
+**Bob**: bars 23–26 of the audition no longer catch — where the second entry's
+leading tone used to grind against the first voice's downbeat, the entries now
+sit a half-bar apart and the leading tone clears before the strong beat; the
+imitation still bites (a half-note overlap, a real stretto, not a limp echo).
+On the seed-42 invention the same tightening removes two sour downbeats.
+**Chaz**: the clang was a subject-vs-subject vertical at the kopfmotiv-length
+delay; no CS variable touches it, so the #0036 CS objective term was provably
+inert (zero cost vars, prefix_len 0). Prevention moved to the entry planner's
+realised-fault grid, now ranging over delay as well as register; the minimiser
+selects the delay whose actual rendered entry adds the fewest faults, falling
+back to the canonical when none is cleaner.
+
 ## 2026-06-19 — #0042 implemented (episode free tail: tiled sub-beat grid + figure-gap tiling)
 
 Took #0042 (episode directed free tail rhythmically dead — bare crotchets,

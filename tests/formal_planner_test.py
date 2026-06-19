@@ -313,11 +313,22 @@ def _scalar_canon_pair() -> GeneratedSubjectPair:
 
 
 def check_irreducible_stretto_parallel_is_rejected_at_source() -> None:
-    """#0023 Layer 2: a stretto whose self-imitation parallels at every
-    octave anchoring is rejected by the realisation gate and replaced by
-    a fault-free treatment -- never shipped with the parallel. Falsifiable
-    on both arms: the stretto candidate itself must parallel, and the
-    entry the gate ships must not."""
+    """#0023 Layer 2 + #0050: the realisation gate never ships a stretto
+    with a self-imitation parallel.
+
+    The octave-canon fixture parallels octaves at its canonical octave
+    delay, and the octave class is invariant under both octave shift and
+    voice inversion -- so with the delay PINNED to the canonical (the
+    pre-#0050 world, here forced by stubbing the delay candidate set) the
+    anchor grid cannot escape it and the gate must fall back to a
+    fault-free non-stretto entry. Falsifiable: stub-pinned, the stretto
+    candidate must parallel AND the shipped entry must not be a stretto.
+
+    #0050 adds the stretto DELAY as a search dimension: at a non-octave
+    delay the same scale imitates in thirds/sevenths, not octaves, so the
+    gate now PREFERS re-delaying to a clean stretto over dropping the
+    device. Falsifiable: with the full candidate set the shipped entry is
+    a parallel-free stretto whose delay has moved off the canonical."""
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
@@ -328,32 +339,58 @@ def check_irreducible_stretto_parallel_is_rejected_at_source() -> None:
         total_bars=total_bars, curve_name="arch", scoring=scoring,
     )
     bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
+    canonical: Fraction = pair.stretto_offset
 
-    # Arm 1: the stretto candidate, on its own, must carry a parallel
-    # the octave-anchor grid cannot escape (else the fixture is vacuous).
-    _spec, stretto_faults = entry_planner._best_candidate_for_treatment(
-        bar=10, local_key="C", lead_voice=1, treatment="stretto",
-        entry_bars=2, pair=pair, arc=arc, scoring=scoring,
-        total_bars=total_bars,
+    # --- Pre-#0050 world: delay pinned to the canonical octave offset. ---
+    real_candidates = entry_planner._stretto_delay_candidates
+    entry_planner._stretto_delay_candidates = (
+        lambda canonical, subject_durations, metre: [canonical]
     )
-    assert any(f.kind == "parallel_perfect" for f in stretto_faults), (
-        f"fixture is not an irreducible-parallel stretto: {stretto_faults}"
-    )
+    try:
+        # Arm 1: pinned, the stretto candidate carries a parallel the
+        # octave-anchor grid cannot escape (else the fixture is vacuous).
+        _spec, pinned_faults = entry_planner._best_candidate_for_treatment(
+            bar=10, local_key="C", lead_voice=1, treatment="stretto",
+            entry_bars=2, pair=pair, arc=arc, scoring=scoring,
+            total_bars=total_bars,
+        )
+        assert any(f.kind == "parallel_perfect" for f in pinned_faults), (
+            f"fixture is not an irreducible-at-canonical stretto: {pinned_faults}"
+        )
+        # Arm 2: pinned, _build_entry falls back to a fault-free non-stretto.
+        pinned_spec = entry_planner._build_entry(
+            bar=10, local_key="C", lead_voice=1, treatment="stretto",
+            entry_bars=2, pair=pair, arc=arc, scoring=scoring,
+            total_bars=total_bars, voice_count=2,
+        )
+        assert pinned_spec.treatment != "stretto", (
+            "the parallel-faulting stretto was shipped, not rejected"
+        )
+        pinned_notes = render_entry(spec=pinned_spec, pair=pair, bar_length=bl)
+        assert not any(
+            f.kind == "parallel_perfect"
+            for f in check_piece(notes=pinned_notes, metre=pair.metre)
+        ), "the fallback entry still parallels"
+    finally:
+        entry_planner._stretto_delay_candidates = real_candidates
 
-    # Arm 2: _build_entry rejects it for a fault-free, non-stretto entry.
+    # --- #0050 world: the delay search resolves the parallel in place. ---
     spec = entry_planner._build_entry(
         bar=10, local_key="C", lead_voice=1, treatment="stretto",
         entry_bars=2, pair=pair, arc=arc, scoring=scoring,
         total_bars=total_bars, voice_count=2,
     )
-    assert spec.treatment != "stretto", (
-        "the parallel-faulting stretto was shipped, not rejected"
+    assert spec.treatment == "stretto", (
+        "a clean re-delayed stretto exists; the gate dropped the device anyway"
+    )
+    assert spec.delay != canonical, (
+        "the gate kept the paralleling canonical delay instead of re-delaying"
     )
     notes = render_entry(spec=spec, pair=pair, bar_length=bl)
-    faults = check_piece(notes=notes, metre=pair.metre)
-    assert not any(f.kind == "parallel_perfect" for f in faults), (
-        f"the fallback entry still parallels: {faults}"
-    )
+    assert not any(
+        f.kind == "parallel_perfect"
+        for f in check_piece(notes=notes, metre=pair.metre)
+    ), "the re-delayed stretto still parallels"
 
 
 def _force_flush_peroration_args() -> dict:
