@@ -458,3 +458,92 @@ rhythm as the subject, so it aligns like the subject) and its dominant
 harmonic context handled. Operator decision: invest in this generation
 change, or accept the entry clangs as the D012-tolerable warnings the
 checker already classes them.
+
+## IMPLEMENTATION PLAN -- Option A (generate the CS as double counterpoint) [2026-06-19]
+
+Operator decision: implement Option A. Self-contained spec; all line
+numbers are current as of this commit.
+
+### The change (one core edit + verification)
+
+**1. Build a `fixed_answer` voice and feed it to the cs1 solve.**
+In `src/subject_generator/generate.py`, `_generate_single_seed`:
+- `fixed_subject` is built at ~line 242 (FixedVoice with subject
+  degrees/durations/onsets, `distance=brief.inversion_distances[0]`,
+  `pitch_levels=<subject pls>`). The cs1 call is at ~line 280:
+  `generate_countersubject(... fixed_voices=[fixed_subject] ...)`.
+  `generate_answer` (~line 270) has already produced `answer_degrees`,
+  `answer_durations`.
+- After the answer is generated, build:
+  ```python
+  answer_onsets = build_onset_list(durations=answer_durations)
+  # answer pitch levels: mirror exordium_recipe._answer_pitch_levels
+  if len(answer_degrees) == len(subject_degrees):
+      _raw = [s_pl + ((((a - s) + 3) % 7) - 3)
+              for s, a, s_pl in zip(subject_degrees, answer_degrees,
+                                    <SUBJECT_PITCH_LEVELS>)]
+      answer_pls = [pl - _raw[0] for pl in _raw]
+  else:
+      answer_pls = compute_pitch_levels(degrees=answer_degrees)  # import from harmony
+  fixed_answer = FixedVoice(
+      degrees=answer_degrees, durations=answer_durations,
+      onsets=answer_onsets, distance=brief.inversion_distances[0],
+      pitch_levels=answer_pls,   # #0028 realised-pitch coupling
+  )
+  ```
+  `<SUBJECT_PITCH_LEVELS>` MUST be the exact list the pair stores as
+  `subject_pitch_levels` (the same list used to build `fixed_subject`'s
+  `pitch_levels` at line ~258 -- trace that variable; it is `cand.pitch_levels`
+  for gesture-led, else the continuation-solved subject pls). Getting
+  this wrong silently mis-registers the answer (the pitch_levels only
+  affect 4th/5th register, not the 2nd/7th classes, so a mistake degrades
+  but does not break -- still, match it).
+- Change the cs1 call to `fixed_voices=[fixed_subject, fixed_answer]`.
+  Leave the CS2 call (~line 356, `[fixed_subject, fixed_cs1]`) UNCHANGED.
+
+**2. Verify `solve_pitch_sequence` applies its strong-beat / dissonance
+machinery to ALL fixed voices, not just `fixed_voices[0]`.** In
+`src/subject_generator/solver.py` the dissonance/motion costs and Step 2
+consonance gate iterate `ctx.fixed_voices`; confirm the loops are over
+the whole list (CS2 already relies on this for `[subject, cs1]`, so it
+should hold). If any term hard-codes `fixed_voices[0]`, generalise it.
+This is a SOFT coupling, so two fixed voices relax rather than going
+infeasible (the gate-reject lesson, Diag 10) -- the solve always returns
+a CS, now biased consonant against both.
+
+### Gotchas (verified during diagnosis)
+- Do NOT also hard-reject via `_pair_answer_faults` at the gate FIRST --
+  that caused seed-42 infeasibility (Diag 10). Let the SOLVE do the work.
+  Optionally, AFTER confirming feasibility, re-add `_pair_answer_faults`
+  as a SCORING preference (prefer the pair with fewest combined
+  subject+answer faults), never a hard reject.
+- The kopfmotiv PREFIX of the CS is derived from the subject only
+  (`_adjust_for_consonance`, `transform.py`); it does not see the answer.
+  Residual prefix-vs-answer clangs may remain; the body solve covers the
+  rest. If prefix clangs persist, extend `_adjust_for_consonance` to also
+  check the answer (secondary).
+- This fixes the STATEMENT/answer entries (#0051). The STRETTO clangs
+  (#0050) are subject-vs-subject at the stretto offset -- a SEPARATE fix
+  (stretto delay), not touched here.
+- Earlier CS-solve edits regressed (Diags 7, attempt 1/2) -- those added
+  a strong-beat PENALTY term. This is different (a fixed VOICE via the
+  existing coupling), but the payoff is still uncertain until run; revert
+  on regression.
+
+### Verification protocol (MANDATORY before claiming the fix)
+1. Recompose Full/{13,42,3331} at default tunables. Confirm ALL THREE
+   generate (no infeasibility / no timeout blow-up; the 2-fixed-voice
+   solve is slower -- watch wall time).
+2. Confirm the entry-region `unprepared_dissonance` warnings drop
+   (census in this finding's Repro: 42 had 4.3/5.3/6.1/6.3, etc.).
+3. Full test suite green (`python -m pytest -q`) -- this changes EVERY
+   pair, so subject-generator tests may shift; investigate any change.
+4. No new hard errors in any of the three pieces.
+5. Bob->Chaz checkpoint (CLAUDE.md) -- this is audible, unlike the soft
+   terms.
+6. Ship a falsifiable fixture: a subject whose CS is clean vs subject but
+   would clang vs answer; assert the two-fixed-voice solve produces a CS
+   consonant against both (and a zero-effect check that single-fixed-voice
+   behaviour is unchanged when no answer is passed).
+On success: flip #0056 (and its dependents #0050 re: statement part,
+#0051) dispositions with ## Resolution; log completed.md; commit.
