@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-06-19 22:45 — M0 subjects listening: seed-44 fault filed as #0067
+
+Operator ran the M0 sixth-listening **subjects** pass (lab subjects tab,
+3 each from seeds 13 / 3331 / 42 → strips 13-15, 3331-3333, 42-44). All
+sang except **seed 44** (key C, saved `full-C-44`): a clash "around bar
+2.5."
+
+Located it: the pair's statement alignment **ends on an exposed,
+voice-crossed, unresolved major 2nd** — subject cadences C–B–G (degree 5)
+under the countersubject's sustained final A (degree 6, half note to the
+close), CS a tone above. Ran the real `check_piece` on the statement
+realisation: it fires exactly one fault, `exposed_second @ 2.75` (the
+#0062 detector). But the subject-pair gate
+`generate._pair_statement_faults` filters to a two-kind allowlist
+(`parallel_perfect`, `unprepared_dissonance`), drops `exposed_second`,
+and admits the pair — which the audition then reports `clean: true` by
+construction. Filed as **#0067** (medium); repro fixture committed at
+`tools/lab/subjects/full-C-44.subject.yaml`.
+
+OD-1 consequence: the subjects pass is **not** clean — the drain is not
+yet ratified. #0067 is the subject-generation sibling of #0062. The
+full-piece M0 batch and the operator's B-tier ranking (OD-2/OD-3) remain
+outstanding. No fix attempted (Phase-B, wire-but-zeroed, ear-gated).
+
 ## 2026-06-19 22:30 — lab: system player follows the loaded roll; save shows full path
 
 Two operator-reported lab papercuts, both in `tools/lab/`.
