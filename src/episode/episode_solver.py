@@ -12,8 +12,9 @@ from pathlib import Path
 
 import yaml
 
+from checker.piece_checker import is_parallel_perfect_pair
 from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
-from subject_generator.harmony import wrap_degree
+from subject_generator.harmony import diatonic_pos_to_midi, wrap_degree
 from subject_generator.metre import bar_length
 
 # ---------------------------------------------------------------------------
@@ -1577,6 +1578,12 @@ class PairVoiceInput:
     # planner-side "pick the nearest legal level" realised through the solve.
     knot_window: int = 0
     knot_pull: float = 0.0
+    # When True, the LAST knot is also soft (within knot_window). Used for a
+    # directed free tail, whose final knot is a target the tail steers toward
+    # rather than a hard structural pin -- so it may yield the minimal step to
+    # keep the realised surface clean. The first knot stays the hard anchor
+    # (the continuity seed from the previous repetition).
+    knot_soft_last: bool = False
 
 
 def _vertical_dissonant(upper_degree: int, lower_degree: int, mode: str) -> bool:
@@ -1677,6 +1684,24 @@ def _pair_dissonance_cost(
     return weak + tritone
 
 
+@dataclass(frozen=True)
+class PairBoundary:
+    """The next repetition's pinned opening vertical, for the cross-rep
+    boundary veto (#0023, prevention at source). The joint solve rejects a
+    final vertical whose realised motion into this opening forms a parallel
+    perfect -- the per-rep solve's one blind spot, since rep N+1's opening is
+    fixed and outside rep N's grid. The follower's soft last knot guarantees a
+    non-paralleling final vertical exists. MIDI is computed via the same
+    (base_pos + pl) realisation the renderer uses, so the check sees the
+    pitches that will actually sound."""
+    next_leader_midi: int
+    next_follower_midi: int
+    leader_base_pos: int
+    follower_base_pos: int
+    root_pc: int
+    scale: tuple[int, ...]
+
+
 # Joint state: (leader_pp, leader_pv, follower_pp, follower_pv) -- each
 # voice's two most recent ATTACK pitch levels (pv = currently sounding).
 PairState = tuple[int, int, int, int]
@@ -1690,6 +1715,7 @@ def solve_episode_pair(
     phrase_position_start: float = 0.0,
     phrase_position_end: float = 1.0,
     config: SolverConfig | None = None,
+    boundary: PairBoundary | None = None,
     debug_label: str | None = None,
 ) -> tuple[SolverResult, SolverResult] | None:
     """Co-optimise both episode voices on the merged grid.
@@ -1755,11 +1781,13 @@ def solve_episode_pair(
 
     def _voice_legal(
         grid_pos: list[GridPosition], lo: int, hi: int, window: int,
+        soft_last: bool,
     ) -> tuple[list[list[int]], list[int | None]]:
         """Per-grid-index (legal pls, knot anchor). A non-knot ranges freely;
-        a knot is the singleton skeleton pl -- except an INTERIOR knot of a
-        soft voice (window > 0), which may deviate within +/-window and pays
-        the knot_pull toward its anchor (#0054)."""
+        a knot is the singleton skeleton pl -- except a soft knot (window > 0)
+        which may deviate within +/-window and pays the knot_pull toward its
+        anchor (#0054). Interior knots are soft; the last knot is soft only
+        when soft_last; the first knot (the seed) is always the hard anchor."""
         gn: int = len(grid_pos)
         legal: list[list[int]] = []
         anchor: list[int | None] = []
@@ -1770,7 +1798,9 @@ def solve_episode_pair(
                 continue
             assert gp.knot_pl is not None
             kpl: int = gp.knot_pl
-            if window > 0 and 0 < i < gn - 1:
+            is_interior: bool = 0 < i < gn - 1
+            is_soft_last: bool = soft_last and i == gn - 1 and i > 0
+            if window > 0 and (is_interior or is_soft_last):
                 win: list[int] = [
                     pl for pl in range(kpl - window, kpl + window + 1)
                     if lo <= pl <= hi
@@ -1782,16 +1812,26 @@ def solve_episode_pair(
                 anchor.append(None)
         return legal, anchor
 
-    l_legal, l_anchor = _voice_legal(l_grid_pos, l_low, l_high, leader.knot_window)
-    f_legal, f_anchor = _voice_legal(f_grid_pos, f_low, f_high, follower.knot_window)
+    l_legal, l_anchor = _voice_legal(
+        l_grid_pos, l_low, l_high, leader.knot_window, leader.knot_soft_last,
+    )
+    f_legal, f_anchor = _voice_legal(
+        f_grid_pos, f_low, f_high, follower.knot_window, follower.knot_soft_last,
+    )
 
     l_od: int = leader.opening_degree
     f_od: int = follower.opening_degree
-    l_final: int | None = leader.final_pl if leader.final_pl is not None else (
-        l_grid_pos[-1].knot_pl
+    # A soft last knot is not a hard termination target -- its knot_pull
+    # already steers toward the anchor while leaving it free to yield a step.
+    l_final: int | None = (
+        None if leader.knot_soft_last and leader.knot_window > 0
+        else (leader.final_pl if leader.final_pl is not None
+              else l_grid_pos[-1].knot_pl)
     )
-    f_final: int | None = follower.final_pl if follower.final_pl is not None else (
-        f_grid_pos[-1].knot_pl
+    f_final: int | None = (
+        None if follower.knot_soft_last and follower.knot_window > 0
+        else (follower.final_pl if follower.final_pl is not None
+              else f_grid_pos[-1].knot_pl)
     )
 
     n_minus1: int = max(n - 1, 1)
@@ -1922,8 +1962,14 @@ def solve_episode_pair(
                     # elsewhere; D012 forbids applying the Fux-strict rule
                     # uniformly. So this is hard only in the pre-cadential zone
                     # (phrase_frac >= cadence_onset); outside it the dissonance
-                    # stays a soft cost. Legal where at least one attacking
-                    # voice treats it (suspension or accented passing). ---
+                    # stays a soft cost. "Unprepared" must be PROVABLE: it
+                    # requires knowing the resolver's approach. When the only
+                    # attacking voice has no in-solve approach history (the
+                    # seed vertical, or a first attack -- its preparation is
+                    # cross-boundary, e.g. the previous repetition's note),
+                    # the dissonance is not provably unprepared, so it is not
+                    # vetoed. Otherwise it is legal only where an attacker with
+                    # known approach treats it (suspension or accented passing). ---
                     if (
                         prev_bs == "strong"
                         and phrase_frac_prev >= cfg.cadence_onset
@@ -1940,7 +1986,10 @@ def solve_episode_pair(
                                 voice_pl=l_pv, departure_pl=l_c,
                             )
                         )
-                        if not treated:
+                        approach_known: bool = (
+                            (f_att and f_pp_real) or (l_att and l_pp_real)
+                        )
+                        if approach_known and not treated:
                             continue
 
                     # === SOFT COSTS ===
@@ -2049,24 +2098,51 @@ def solve_episode_pair(
         cost_map[p] = curr_cost
         pred_map[p] = curr_pred
 
-    # Termination: prefer states matching both voices' final pls.
-    best: PairState | None = None
-    best_cost: float = inf
-    for st, c in cost_map[n - 1].items():
-        if l_final is not None and st[1] != l_final:
-            continue
-        if f_final is not None and st[3] != f_final:
-            continue
-        if c < best_cost:
-            best_cost = c
-            best = st
-    if best is None:
+    # Termination: prefer states matching both voices' final pls, and (when a
+    # boundary is given) not paralleling into the next rep's pinned opening.
+    def _boundary_ok(st: PairState) -> bool:
+        if boundary is None:
+            return True
+        last_l: int = diatonic_pos_to_midi(
+            pos=boundary.leader_base_pos + st[1],
+            root_pc=boundary.root_pc, scale=boundary.scale,
+        )
+        last_f: int = diatonic_pos_to_midi(
+            pos=boundary.follower_base_pos + st[3],
+            root_pc=boundary.root_pc, scale=boundary.scale,
+        )
+        return not is_parallel_perfect_pair(
+            a1=last_l, b1=last_f,
+            a2=boundary.next_leader_midi, b2=boundary.next_follower_midi,
+        )
+
+    def _pick(require_final: bool, require_boundary: bool) -> PairState | None:
+        chosen: PairState | None = None
+        lo: float = inf
         for st, c in cost_map[n - 1].items():
-            if c < best_cost:
-                best_cost = c
-                best = st
+            if require_final and l_final is not None and st[1] != l_final:
+                continue
+            if require_final and f_final is not None and st[3] != f_final:
+                continue
+            if require_boundary and not _boundary_ok(st):
+                continue
+            if c < lo:
+                lo = c
+                chosen = st
+        return chosen
+
+    # Final-pl match + boundary-clean is the ideal; relax the boundary, then
+    # the final-pl match, before giving up (the soft last knot almost always
+    # offers a boundary-clean final vertical).
+    best: PairState | None = (
+        _pick(require_final=True, require_boundary=True)
+        or _pick(require_final=False, require_boundary=True)
+        or _pick(require_final=True, require_boundary=False)
+        or _pick(require_final=False, require_boundary=False)
+    )
     if best is None:
         return None
+    best_cost: float = cost_map[n - 1][best]
 
     # Backtrack the merged path, then sample each voice at its own grid.
     path: list[PairState] = [best]

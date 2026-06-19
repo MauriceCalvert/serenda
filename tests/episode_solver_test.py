@@ -913,24 +913,41 @@ class CheckSolveEpisodePair:
                                  metre=(4, 4), mode="major")
         assert out is None, "pinned parallel fifths must be infeasible"
 
-    def check_rejects_pinned_unprepared_strong_dissonance(self) -> None:
-        """A dissonant strong-beat knot pair (a fourth, approached from
-        nothing) cannot be left without an unprepared-dissonance error, so in
-        the CADENCE ZONE (where R015 is an error, D012) the solve is infeasible
-        -> None. FALSIFIES the cadence-scoped R015 hard veto."""
-        grid = [(Fraction(0), Fraction(1, 2)), (Fraction(1, 2), Fraction(1, 2))]
+    # Three half-notes: onsets 0, 1/2, 1 are all strong beats (downbeat and
+    # mid-bar in 4/4). The interior strong vertical (pos 1) is a leap-
+    # approached fourth -- provably unprepared (neither suspension nor accented
+    # passing) -- and all positions are pinned, so leaving it has no escape.
+    _DISS_GRID = [
+        (Fraction(0), Fraction(1, 2)),
+        (Fraction(1, 2), Fraction(1, 2)),
+        (Fraction(1), Fraction(1, 2)),
+    ]
+
+    def _diss_voices(self) -> tuple[PairVoiceInput, PairVoiceInput]:
+        # Both voices LEAP into the interior fourth (pos 1) and leap away, so
+        # it is neither a suspension nor an accented passing tone in either
+        # voice -- a provably unprepared strong dissonance.
         leader = PairVoiceInput(
-            rhythm_grid=grid,
+            rhythm_grid=self._DISS_GRID,
             knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
-                   EpisodeKnot(onset=Fraction(1, 2), degree=2, pitch_level=1)],
+                   EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+                   EpisodeKnot(onset=Fraction(1), degree=2, pitch_level=1)],
             pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
         )
         follower = PairVoiceInput(
-            rhythm_grid=grid,
-            knots=[EpisodeKnot(onset=Fraction(0), degree=4, pitch_level=0),
-                   EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=1)],
-            pl_low=-7, pl_high=7, opening_degree=4, is_above=True,
+            rhythm_grid=self._DISS_GRID,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=3, pitch_level=2),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=6, pitch_level=5),
+                   EpisodeKnot(onset=Fraction(1), degree=5, pitch_level=4)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
         )
+        return leader, follower
+
+    def check_rejects_pinned_unprepared_strong_dissonance(self) -> None:
+        """An interior strong-beat fourth, leap-approached (provably
+        unprepared) and pinned, cannot be left in the CADENCE ZONE (where R015
+        is an error, D012) -> None. FALSIFIES the cadence-scoped R015 veto."""
+        leader, follower = self._diss_voices()
         out = solve_episode_pair(
             leader=leader, follower=follower, metre=(4, 4), mode="major",
             phrase_position_start=1.0, phrase_position_end=1.0,
@@ -940,21 +957,9 @@ class CheckSolveEpisodePair:
     def check_noncadence_strong_dissonance_is_soft_not_hard(self) -> None:
         """D012: outside the cadence zone an unprepared strong dissonance is a
         WARNING, not an error -- the joint solve must NOT hard-veto it. The
-        same pinned fourth that is infeasible in the cadence zone solves fine
-        at phrase position 0 (it is priced, not forbidden)."""
-        grid = [(Fraction(0), Fraction(1, 2)), (Fraction(1, 2), Fraction(1, 2))]
-        leader = PairVoiceInput(
-            rhythm_grid=grid,
-            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
-                   EpisodeKnot(onset=Fraction(1, 2), degree=2, pitch_level=1)],
-            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
-        )
-        follower = PairVoiceInput(
-            rhythm_grid=grid,
-            knots=[EpisodeKnot(onset=Fraction(0), degree=4, pitch_level=0),
-                   EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=1)],
-            pl_low=-7, pl_high=7, opening_degree=4, is_above=True,
-        )
+        same pinned fourth solves fine at phrase position 0 (priced, not
+        forbidden)."""
+        leader, follower = self._diss_voices()
         out = solve_episode_pair(
             leader=leader, follower=follower, metre=(4, 4), mode="major",
             phrase_position_start=0.0, phrase_position_end=0.0,
