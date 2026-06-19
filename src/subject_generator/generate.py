@@ -38,8 +38,12 @@ from subject_generator.continuation import (
     _semitones_to_diatonic_leap,
     search_continuations,
 )
-from subject_generator.countersubject import generate_countersubject
+from subject_generator.countersubject import (
+    double_counterpoint_dud_beats,
+    generate_countersubject,
+)
 from subject_generator.gestures import gesture_seeds
+from subject_generator.harmony import answer_pitch_levels
 from subject_generator.kopfmotiv import search_kopfmotiv
 from subject_generator.sg_constants import GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
@@ -276,14 +280,76 @@ def _generate_single_seed(
             answer_key_path=brief.answer_key_path,
             home_key=brief.home_key,
         )
-        # Phase 4b: CS1 generation against subject only (no answer constraint).
+        # #0056: the countersubject accompanies the ANSWER at the second
+        # exposition entry, not only the subject. A CS solved against the
+        # subject alone is single counterpoint; the tonally-mutated answer
+        # then clangs against it on entry strong beats. Solve the CS as
+        # DOUBLE counterpoint by handing it the answer as a SECOND fixed
+        # voice (the solver's consonance gate and parallel guard iterate
+        # all fixed voices; a soft coupling relaxes rather than emptying the
+        # feasible set, unlike a hard answer-gate which exhausted the retry
+        # budget). The answer shares the subject's rhythm so it aligns the
+        # same way; its realised contour comes from the shared authority.
+        answer_onsets: list[Fraction] = build_onset_list(durations=answer_durations)
+        answer_pls: list[int] = (
+            answer_pitch_levels(
+                subject_degrees=subject_degrees,
+                answer_degrees=answer_degrees,
+                subject_pitch_levels=cand.pitch_levels,
+            )
+            if cand.gesture is not None else []
+        )
+        fixed_answer: FixedVoice = FixedVoice(
+            degrees=answer_degrees,
+            durations=answer_durations,
+            onsets=answer_onsets,
+            distance=brief.inversion_distances[0],
+            # Mirror fixed_subject's #0028 gating: the realised-pitch
+            # coupling (and the SELECTION-time realised-clean filter) is on
+            # only for gesture-born subjects, so `coupled` stays True iff
+            # the subject is coupled -- the enumerated path is unchanged
+            # except for the new degree-class answer constraints.
+            pitch_levels=answer_pls,
+        )
+        # #0056 dud filter: screen the (subject, answer) set for a strong
+        # beat where NO CS degree is consonant with both (a forced clang no
+        # CS can dodge). Cheap degree-class arithmetic -- runs before the
+        # expensive CS solve, so a genuinely infeasible pair is dropped
+        # without paying for a CP-SAT solve. Rare now that the Step 2 R014
+        # relaxation no longer manufactures false duds; the DEBUG log keeps
+        # it as an instrument (KEEP/DUD per candidate, with the offending
+        # beat) when generation is traced.
+        dud_beats: list[tuple[Fraction, list[int]]] = double_counterpoint_dud_beats(
+            fixed_voices=[fixed_subject, fixed_answer],
+            inversion_distances=brief.inversion_distances,
+            mode=brief.mode,
+            metre=brief.metre,
+            span=sum(subject_durations),
+        )
+        gesture_tag: str = cand.gesture if cand.gesture is not None else "enum"
+        if dud_beats:
+            onset0, degs0 = dud_beats[0]
+            _logger.debug(
+                "DUD seed=%d head=%s gesture=%s: %d forced-clang beat(s); "
+                "first @%s subj=%d ans=%d (no consonant CS)",
+                seed, tuple(cand.km_degrees), gesture_tag, len(dud_beats),
+                onset0, degs0[0], degs0[1],
+            )
+            continue
+        _logger.debug(
+            "KEEP seed=%d head=%s gesture=%s subj=%s ans=%s: "
+            "double-counterpoint feasible",
+            seed, tuple(cand.km_degrees), gesture_tag,
+            tuple(subject_degrees), tuple(answer_degrees),
+        )
+        # Phase 4b: CS1 generation as double counterpoint against subject + answer.
         cs1_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
             brief=brief,
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
             km_degrees=cand.km_degrees,
             km_durations=cand.km_durations,
-            fixed_voices=[fixed_subject],
+            fixed_voices=[fixed_subject, fixed_answer],
             harmonic_slots=harmonic_slots,
             objective_weights=objective_weights,
             max_leap_diatonic=max_leap_diatonic,

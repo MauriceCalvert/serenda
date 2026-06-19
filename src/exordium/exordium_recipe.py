@@ -12,7 +12,7 @@ from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
 )
-from subject_generator.harmony import compute_pitch_levels
+from subject_generator.harmony import answer_pitch_levels, compute_pitch_levels
 
 from common.constants import _ROOT
 
@@ -173,28 +173,13 @@ def resolve_material(
 
 
 def _answer_pitch_levels(pair: GeneratedSubjectPair) -> list[int]:
-    """The answer restates the subject's CONTOUR; its pitch levels come
-    from the subject's, adjusted by the per-note degree delta of tonal
-    mutations. Reconstructing them from degrees alone
-    (compute_pitch_levels) takes the shortest diatonic path per move
-    and flips every leap of a fifth or wider into its inversion — an
-    octave answer then drifts octaves away from the subject's shape.
-    Falls back to reconstruction only when the answer's note count
-    differs (modulating real answers)."""
-    if len(pair.answer_degrees) != len(pair.subject_degrees):
-        return compute_pitch_levels(degrees=pair.answer_degrees)
-    pls: list[int] = []
-    for s_deg, a_deg, s_pl in zip(
-        pair.subject_degrees, pair.answer_degrees, pair.subject_pitch_levels,
-    ):
-        delta: int = ((a_deg - s_deg + 3) % 7) - 3
-        pls.append(s_pl + delta)
-    # Normalise to the pair convention pl[0] = 0 (#0016): a FIFTH
-    # answer shifts every pl uniformly (-3), which the octave-anchored
-    # writers reject — they anchor the OPENING note and expect
-    # relative levels. Octave answers have delta 0 throughout, so the
-    # invention path is untouched.
-    return [p - pls[0] for p in pls]
+    """The answer's realised contour, derived from the subject's (the
+    shared authority lives in harmony.answer_pitch_levels, #0056)."""
+    return answer_pitch_levels(
+        subject_degrees=pair.subject_degrees,
+        answer_degrees=pair.answer_degrees,
+        subject_pitch_levels=pair.subject_pitch_levels,
+    )
 
 
 def _invert_degrees(degrees: list[int]) -> list[int]:

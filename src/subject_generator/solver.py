@@ -7,14 +7,11 @@ from ortools.sat.python import cp_model
 
 from subject_generator.sg_constants import (
     CONSONANT_INTERVAL_CLASSES,
-    MAJOR_SEMITONES,
-    MINOR_SEMITONES,
     STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS,
 )
 from subject_generator.harmony import (
-    combined_safe_intervals,
+    consonant_cs_degrees,
     degree_distance,
-    safe_intervals_for_distance,
 )
 from subject_generator.metre import degree_sounding_at, is_strong_beat_onset
 
@@ -259,50 +256,30 @@ def solve_pitch_sequence(
                 [d[k + 1]], resolve_consonant,
             ).only_enforce_if(r)
 
-    # Step 2: Strong-beat consonance (C03)
-    # The solver freely picks any degree that is consonant with all fixed
-    # voices under the inversion distance and forms no tritone. Chord
-    # membership is implicit (every degree belongs to some diatonic chord).
-    safe_set: frozenset[int] = combined_safe_intervals(
-        distances=ctx.inversion_distances,
-    )
+    # Step 2: Strong-beat consonance (C03 seed + per-voice R015), via the
+    # shared predicate harmony.consonant_cs_degrees so the CS solve and the
+    # #0056 dud filter agree exactly. The predicate seeds with the tonic
+    # chord-membership set and applies the R014 relaxation -- yielding that
+    # seed to per-voice consonance when the two conflict, instead of
+    # reporting a false clang (the old inline gate failed the solve here,
+    # manufacturing the #0056 double-counterpoint "duds").
     for k in ctx.strong_indices:
         onset_k: Fraction = onsets[k]
-        # Start with all degrees, filter by inversion safety.
-        allowed: list[int] = [
-            deg for deg in range(1, 8) if ((deg - 1) % 7) in safe_set
-        ]
-        # R014 relaxation: if inversion safety eliminates everything, allow all.
-        if not allowed:
-            allowed = list(range(1, 8))
-        # Intersect with pairwise consonance from fixed voices.
-        scale_st: dict[int, int] = (
-            MAJOR_SEMITONES if ctx.mode == "major" else MINOR_SEMITONES
-        )
-        for fv in ctx.fixed_voices:
-            fv_deg: int = degree_sounding_at(
-                position=onset_k,
-                onsets=fv.onsets,
-                degrees=fv.degrees,
+        fixed_at_k: list[tuple[int, int, bool]] = [
+            (
+                degree_sounding_at(
+                    position=onset_k, onsets=fv.onsets, degrees=fv.degrees,
+                ),
+                fv.distance,
+                fv.consonance_only,
             )
-            if fv.consonance_only:
-                fv_safe: frozenset[int] = CONSONANT_INTERVAL_CLASSES
-            else:
-                fv_safe = safe_intervals_for_distance(
-                    dist=fv.distance,
-                )
-            allowed = [
-                a for a in allowed
-                if (fv_deg - a) % 7 in fv_safe
-            ]
-            # Diminished fifth guard — remove tritones on strong beats.
-            allowed = [
-                a for a in allowed
-                if not (
-                    (fv_deg - a) % 7 == 4
-                    and (scale_st[fv_deg] - scale_st[a]) % 12 == 6
-                )
-            ]
+            for fv in ctx.fixed_voices
+        ]
+        allowed: list[int] = list(consonant_cs_degrees(
+            fixed=fixed_at_k,
+            inversion_distances=ctx.inversion_distances,
+            mode=ctx.mode,
+        ))
         # C04: Exclude variable intervals on strong beats (hard).
         if ctx.variable_intervals and ctx.fixed_voices:
             fv0: FixedVoice = ctx.fixed_voices[0]

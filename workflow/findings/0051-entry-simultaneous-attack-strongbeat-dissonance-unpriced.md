@@ -5,15 +5,16 @@ severity: medium
 scope: subject_generator/solver, subject_generator/countersubject, checker/piece_checker
 rules: [R015, D012, D010]
 blocked_by: [56]
-disposition: open
+disposition: implemented
 ---
 
 # Entry simultaneous-attack strong-beat dissonances fall between the #0036 price and the D012-relaxed Step 2 gate (bars 4, 6)
 
-> **Blocked on #0056 (2026-06-18):** the simultaneous-attack CS degrees
-> are knot-pinned, so a priced solver path cannot reach them; the fix is
-> upstream CS knot construction. Tracked by #0056 (the CS sibling of the
-> episode-side #0054).
+> **Resolved by #0056.** The diagnosis below (a #0036-price/Step-2 gap)
+> was the wrong frame: the real cause was the CS being single counterpoint
+> against the answer, plus an R014 priority inversion in the Step 2 seed.
+> Fixing #0056 (double-counterpoint CS solve + R014 relaxation) removed
+> these entry clangs. See `## Resolution`.
 
 The entry-region class of the seed-3331 strong-beat audition. Siblings:
 [[0050-strong-beat-dissonance-price-inert-on-own-repro]] (stretto CS,
@@ -76,3 +77,16 @@ attack degrees at 3.5/5.0 are solver variables before pricing them, else
 this finding inherits [[0050]]'s structural-inertness problem. Falsifiable
 fixture required (a simultaneous CS strong-beat seventh the price must
 remove) plus a zero-weight identity test.
+
+## Resolution
+
+Superseded by [[0056-cs-knot-pinning-entry-strongbeat-clang]]. The entry
+clangs were not a pricing gap but single-vs-double counterpoint: the CS
+was consonant against the subject, not the answer it actually accompanies,
+and the Step 2 tonic chord-membership seed (with a too-narrow R014
+relaxation) blocked the consonant-and-invertible CS degree that would have
+fixed it. #0056's double-counterpoint solve + R014 relaxation eliminate the
+bar-4/6 entry `unprepared_dissonance` warnings on Full {42, 3331, 13}. No
+new pricing term was needed; the "price, not hard reject" direction above
+is moot.
+

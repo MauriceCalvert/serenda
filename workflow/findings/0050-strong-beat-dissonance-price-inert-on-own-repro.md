@@ -4,16 +4,17 @@ slug: strong-beat-dissonance-price-inert-on-own-repro
 severity: medium
 scope: subject_generator/solver, subject_generator/countersubject
 rules: [R015, D010, A005]
-blocked_by: [56]
+blocked_by: []
 disposition: open
 ---
 
 # The #0036 strong-beat dissonance price is structurally inert on its in-scope stretto clangs (bars 23, 26)
 
-> **Blocked on #0056 (2026-06-18):** this finding's own "Cause" (pinned
-> CS degree) is the knot-pinning root cause, CS-side. The fix is upstream
-> CS knot construction, not a CS weight. Tracked by #0056 (the CS sibling
-> of the episode-side #0054).
+> **Unblocked from #0056 (2026-06-19).** #0056 fixed the EXPOSITION-entry
+> clangs (single-vs-double counterpoint + an R014 seed inversion). The
+> STRETTO clangs here are a separate mechanism -- subject-vs-subject at the
+> stretto offset, fixable via the stretto delay, not the CS solve -- so
+> this is now independent and READY.
 
 This is the CS-solve class of the seed-3331 strong-beat audition. The
 other two classes the same audition surfaced are split out:

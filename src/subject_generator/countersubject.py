@@ -24,9 +24,14 @@ from subject_generator.sg_constants import (
 from subject_generator.harmony import (
     compute_diatonic_bounds,
     compute_variable_intervals,
+    consonant_cs_degrees,
     parse_key,
 )
-from subject_generator.metre import bar_length
+from subject_generator.metre import (
+    bar_length,
+    degree_sounding_at,
+    strong_beat_onsets_in_range,
+)
 from subject_generator.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
@@ -77,6 +82,43 @@ def _load_cs_weights() -> dict[str, int]:
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+
+def double_counterpoint_dud_beats(
+    fixed_voices: list[FixedVoice],
+    inversion_distances: list[int],
+    mode: str,
+    metre: tuple[int, int],
+    span: Fraction,
+) -> list[tuple[Fraction, list[int]]]:
+    """Metric strong-beat onsets in [0, span) where NO CS degree is
+    consonant with all *fixed_voices* simultaneously (#0056).
+
+    Such a beat forces a clang no CS rhythm or pitch can dodge, so the
+    (subject, answer, ...) set is a DUD for double counterpoint. Returns
+    (onset, [fv_degree per voice]) per dud beat; an empty list means a
+    clean double-counterpoint CS is feasible at every strong beat. Cheap:
+    degree-class set arithmetic over metric strong beats, no CP-SAT -- so
+    the whole candidate pool can be screened before the expensive CS
+    solve."""
+    duds: list[tuple[Fraction, list[int]]] = []
+    for onset in strong_beat_onsets_in_range(
+        start=Fraction(0), end=span, metre=metre,
+    ):
+        fixed: list[tuple[int, int, bool]] = []
+        fv_degs: list[int] = []
+        for fv in fixed_voices:
+            deg: int = degree_sounding_at(
+                position=onset, onsets=fv.onsets, degrees=fv.degrees,
+            )
+            fixed.append((deg, fv.distance, fv.consonance_only))
+            fv_degs.append(deg)
+        allowed: frozenset[int] = consonant_cs_degrees(
+            fixed=fixed, inversion_distances=inversion_distances, mode=mode,
+        )
+        if not allowed:
+            duds.append((onset, fv_degs))
+    return duds
 
 
 def generate_countersubject(
@@ -235,7 +277,7 @@ def _cs_realised_clean(
     cs_pitch_levels: list[int],
 ) -> bool:
     """True iff the solved CS, realised in the canonical statement alignment
-    against the fixed voices, is free of D013 parallels and unprepared
+    against EACH fixed voice, is free of D013 parallels and unprepared
     dissonances in every gate-key mode.
 
     The realised-pitch authority (#0028): same realisation
@@ -246,25 +288,37 @@ def _cs_realised_clean(
     feasible set, so the clean CS for the same subject stay reachable (unlike
     the reverted hard Step 8c, which over-constrained to infeasibility).
     Voice anchors mirror the gate: subject oct 5, then one octave lower per
-    voice (fixed_voices first, the solved CS last)."""
+    voice (fixed_voices first, the solved CS last).
+
+    Each fixed voice is checked PAIRWISE against the CS, not as one combined
+    texture (#0056): the subject and the answer (the double-counterpoint
+    fixed voices) are alternative accompaniments that never sound together,
+    so a 3-voice realisation would fabricate a spurious subject-vs-answer
+    clash that no candidate CS could clear, dropping the whole subject.
+    Pairwise is also behaviour-preserving for the CS2 case -- the only pair
+    it omits (subject-vs-cs1) is already validated by the cs1 pair gate at
+    the identical anchors, so the CS-vs-fixed verticals it does judge are
+    byte-identical to the former combined check."""
     from checker.piece_checker import check_piece
     from subject_generator.generate import _pair_gate_keys
     from subject_generator.harmony import realise_statement_voices
     n_fixed: int = len(fixed_voices)
-    voices: list[tuple[list[int], list[Fraction], list[int], int]] = [
-        (list(fv.degrees), list(fv.durations), list(fv.pitch_levels), 5 - i)
-        for i, fv in enumerate(fixed_voices)
-    ]
-    voices.append((
-        list(cs_degrees), list(cs_durations), list(cs_pitch_levels), 5 - n_fixed,
-    ))
     for key in _pair_gate_keys(brief=brief):
-        notes = realise_statement_voices(voices=voices, key=key, metre=brief.metre)
-        faults = check_piece(notes=notes, metre=brief.metre)
-        if any(
-            f.kind in ("parallel_perfect", "unprepared_dissonance") for f in faults
-        ):
-            return False
+        for i, fv in enumerate(fixed_voices):
+            voices: list[tuple[list[int], list[Fraction], list[int], int]] = [
+                (list(fv.degrees), list(fv.durations), list(fv.pitch_levels), 5 - i),
+                (list(cs_degrees), list(cs_durations), list(cs_pitch_levels),
+                 5 - n_fixed),
+            ]
+            notes = realise_statement_voices(
+                voices=voices, key=key, metre=brief.metre,
+            )
+            faults = check_piece(notes=notes, metre=brief.metre)
+            if any(
+                f.kind in ("parallel_perfect", "unprepared_dissonance")
+                for f in faults
+            ):
+                return False
     return True
 
 

@@ -1,5 +1,41 @@
 # Completed
 
+## 2026-06-19 13:17 #0056 implemented -- exposition entry clangs (double counterpoint + R014 seed relaxation)
+
+Fixed the recurring entry `unprepared_dissonance` (the 06-18 checkpoint's
+loud blemish, bars 4-6 in all three seeds). Two compounding causes, both
+verified; the 06-18 "knot-pinning" diagnosis below was REFUTED.
+
+1. The CS was single counterpoint (consonant vs the SUBJECT) but the
+   exposition plays it against the ANSWER. Now solved as DOUBLE counterpoint
+   -- the answer is a second fixed voice in the CS1 solve (`generate.py`),
+   its realised contour from `harmony.answer_pitch_levels` (shared with
+   `exordium_recipe`).
+2. Solver Step 2 seeded the CS degree set by interval to the TONIC (C03);
+   the R014 relaxation fired only when that seed emptied ALONE, never when
+   it left `{1,3,6}` and per-voice consonance then emptied THAT -- a lower-
+   priority chord-membership rule manufacturing a false clang over R015.
+   A/B proved 100% of the apparent duds were false. Fix: one shared gate
+   `harmony.consonant_cs_degrees` (tonic seed, R014-relaxed to per-voice
+   consonance; additive, feasible beats byte-identical), called by BOTH the
+   solver Step 2 and a new cheap `countersubject.double_counterpoint_dud_beats`
+   pre-screen so the solve and the filter agree by construction.
+
+**Bob.** The downbeat collision when the second voice joins the theme is
+gone on all three seeds -- the entries pair up cleanly. The closes still
+land; the entry now reads as consonant. High confidence on the entries.
+
+**Chaz.** The clang was never knot-pinning or a missing price; it was the
+single/double-CP mismatch plus the R014 seed inversion. Removing the false-
+dud wall also dissolved the subject-pool exhaustion at the default pool (no
+widening needed). One consequence: removing the wall shifted seed 13's
+subject selection, exposing episode parallel fifths (bars 8, 22) -- a
+separate realised-surface mechanism, filed #0057.
+
+Results: entry clangs eliminated on Full {42, 3331, 13}; full suite green
+(541). #0051 (entry simultaneous-attack) implemented (superseded by #0056);
+#0050 (stretto) unblocked, stays open as a separate mechanism; #0057 filed.
+
 ## 2026-06-18 Bob -> Chaz checkpoint: Full / seeds 13, 42, 3331 (after the harmonic + episode-clang fixes)
 
 Pieces read: `output/ckpt_{42,3331,13}/full_C_*.note` (briefs/full.yaml,
