@@ -213,6 +213,88 @@ class CheckFigureSelection:
         assert targets == [None, 2, 1, None]
 
 
+class CheckLongGapTiling:
+    """#0042: a gap wider than any single figure is tiled into a
+    sequence of chord-tone-bounded figures, not left empty."""
+
+    def check_long_gap_is_tiled_not_left_empty(self) -> None:
+        # 14 quaver positions spanning a fifth: no figure is 14 long, so
+        # the old exact-fit code left the whole span empty. Tiling fills
+        # it with several figures and shapes most interior positions.
+        grid: TransformedGrid = _grid_of(
+            durs=[Fraction(1, 8)] * 14,
+            knot_mask=[True] + [False] * 12 + [True],
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(13, 8), degree=5, pitch_level=4),
+        ]
+        hg: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
+        ))
+        targets, names = figure_targets_for_voice(
+            knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
+            mode="major", density_pref="high",
+            phrase_start=0.0, phrase_end=0.5, cadence_onset=0.65,
+            bass=False,
+        )
+        assert len(names) >= 2, f"expected several tiles, got {names}"
+        assert sum(1 for t in targets if t is not None) >= 4, targets
+
+    def check_tiling_is_deterministic(self) -> None:
+        grid: TransformedGrid = _grid_of(
+            durs=[Fraction(1, 8)] * 14,
+            knot_mask=[True] + [False] * 12 + [True],
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(13, 8), degree=5, pitch_level=4),
+        ]
+        hg: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
+        ))
+        runs = [
+            figure_targets_for_voice(
+                knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
+                mode="major", density_pref="high",
+                phrase_start=0.0, phrase_end=0.5, cadence_onset=0.65,
+                bass=False,
+            )
+            for _ in range(3)
+        ]
+        assert runs[0] == runs[1] == runs[2]
+
+    def check_short_unfillable_gap_is_not_tiled(self) -> None:
+        # A 3-position gap spanning a seventh (delta -6) has no length-3
+        # melodic figure for that interval (the table jumps 4 -> 7) AND
+        # is below the tiling floor (FIGURE_TILE_MIN_GAP = 5): it must
+        # stay empty, not tile. The falsifiable floor -- tiling must not
+        # fire here.
+        grid: TransformedGrid = _grid_of(
+            durs=[Fraction(1, 8)] * 3,
+            knot_mask=[True, False, True],
+        )
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=7),
+            EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+        ]
+        hg: HarmonicGrid = HarmonicGrid(slots=(
+            _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
+        ))
+        table = load_melodic_figures()
+        assert not any(len(f.degrees) == 3 for f in table.get(-6, ())), (
+            "fixture invalid: a length-3 seventh figure now exists"
+        )
+        targets, names = figure_targets_for_voice(
+            knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
+            mode="major", density_pref="high",
+            phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
+            bass=False,
+        )
+        assert names == [], names
+        assert all(t is None for t in targets), targets
+
+
 class CheckSolverFollowsFigure:
     def check_free_position_lands_on_figure_target(self) -> None:
         # One free position between knots a third apart; without a

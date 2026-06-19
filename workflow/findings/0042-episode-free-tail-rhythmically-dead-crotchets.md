@@ -5,7 +5,7 @@ severity: medium
 scope: episode/figuration
 rules: [D005]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # An episode's free tail over static harmony is rhythmically dead — a bare crotchet skeleton
@@ -79,3 +79,55 @@ reconsider the hardcoded 0.8–1.0 phrase window for tails that lead to a
 
 D005: rhythmic patterns should be computed to fill the span, not left as
 the raw skeleton when a single figure cannot span it.
+
+## Resolution (2026-06-19)
+
+The "Direction (viable)" above (tile figure TARGETS over the long gap) was
+**necessary but not sufficient** — and the root cause had a second layer the
+finding missed. Figure targets only bias the solver's pitch CHOICE at the
+grid positions that already exist; they do not subdivide rhythm. The tail's
+deadness is primarily a **grid-density** defect, not a missing-figure defect:
+
+- Confirmed by comparing durations: the alive bars 7–10 carry
+  semiquavers/quavers (a diminished grid); the dead bars 12–13 are *uniformly*
+  `0.25` (crotchets).
+- The free tail built its grid with a hardcoded `"original"` transform
+  (`episode_renderer.py` §13), and even after switching to the last
+  repetition's diminish transform, the bulk of the multi-bar tail was filled
+  by `_extend_grid`, which pads the remainder with **beat-aligned crotchets**.
+  So the sub-beat surface only ever covered the first ~3/4 of the span.
+
+Two coupled fixes, both at source:
+
+1. **`figure_select.py` — gap tiling.** Factored the per-gap fill into
+   `_fill_gap` and added `_tile_gap`: a gap wider than the longest figure
+   (`FIGURE_MAX_LEN`) is split into ~`FIGURE_TILE_SEG_POSITIONS`-position
+   segments whose interior boundaries are placed on chord tones (the nearest
+   to the straight-line pitch interpolation, `_snap_to_chord_tone`), emitted
+   as SOFT figure targets — never hard solver knots, so feasibility is
+   unchanged (the dead-end the finding already ruled out). Each segment is
+   shaped by the ordinary selection. Below `FIGURE_TILE_MIN_GAP` nothing
+   tiles (falsifiable floor, fixture `check_short_unfillable_gap_is_not_tiled`).
+
+2. **`episode_renderer.py` §13 — tiled sub-beat tail.** The tail now inherits
+   the last repetition's leader/follower rhythm transform (the diminish-class
+   surface of the approach) and `_tiled_tail_grid` REPEATS that transform's
+   sub-beat duration pattern across the whole `[tail_onset, episode_end)` span
+   instead of crotchet-padding the remainder. The tail-figure cadence window
+   moved from the hardcoded `0.8–1.0` (whole tail in the cadence zone, every
+   non-cadential figure gated out) to `0.0–1.0` (`TAIL_FIGURE_PHRASE_*`): the
+   directed tail is a passing transition, not a cadential close, so its body
+   carries ordinary figuration while the gate still protects the final
+   approach into the seam.
+
+Constants in `common/constants.py` (`FIGURE_MAX_LEN`,
+`FIGURE_TILE_SEG_POSITIONS`, `FIGURE_TILE_MIN_GAP`, `FIGURE_TILE_SNAP_MAX`,
+`TAIL_FIGURE_PHRASE_START/END`).
+
+**Verified.** `invention_C_42` bars 12–13 went from 16 uniform crotchets to a
+quaver/semiquaver surface in both voices (neighbour/passing motion), 0 errors,
+byte-identical re-run (A005). 5-seed batch (13/42/100/3331/7) feasible with no
+new errors — the seed-100 bar-9.2 parallel-fifths error is pre-existing
+(identical in baseline, a separate defect). Full suite 560 passing; new
+fixtures: `CheckLongGapTiling` (figure_select), `CheckTiledTailGrid`
+(episode_renderer).

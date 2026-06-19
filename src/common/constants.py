@@ -314,3 +314,32 @@ HUMANISATION_CONSECUTIVE_EPSILON_WHOLE: float = 0.01
 # drifts to shave a soft point; it is finite so a hard veto always overrides.
 EPISODE_SOFT_KNOT_WINDOW: int = 2
 EPISODE_SOFT_KNOT_PULL: float = 100.0
+
+# Diminution-figure gap TILING (#0042). A single figure shapes a knot
+# gap only when its length equals the gap exactly (figure_select); the
+# longest figure in the vocabulary is FIGURE_MAX_LEN positions, so a
+# gap longer than that -- the episode's directed free tail is one huge
+# two-knot gap -- matches nothing and is left as a bare crotchet
+# skeleton. Such a gap is instead TILED: split into segments of about
+# FIGURE_TILE_SEG_POSITIONS grid positions each, with interior segment
+# boundaries placed on chord tones (soft figure targets, NOT hard
+# solver knots, so feasibility is unchanged), and every segment shaped
+# by the ordinary per-gap selection. FIGURE_TILE_MIN_GAP is the
+# smallest gap worth tiling (two length-3 segments sharing one
+# boundary); FIGURE_TILE_SNAP_MAX bounds the diatonic search for a
+# chord tone near a boundary's interpolated pitch level.
+FIGURE_MAX_LEN: int = 8
+FIGURE_TILE_SEG_POSITIONS: int = 5
+FIGURE_TILE_MIN_GAP: int = 5
+FIGURE_TILE_SNAP_MAX: int = 4
+
+# Episode free-tail figure cadence-gate window (#0042). The directed
+# free tail is a passing transition into the next section, NOT a
+# cadential close (a real cadence is rendered separately by the cadence
+# renderer). The old hardcoded 0.8-1.0 window placed the WHOLE tail in
+# the figure cadence zone, gating out every non-cadential diminution
+# and leaving the tail a bare skeleton. Treating the tail as its own
+# phrase (0.0-1.0) lets its body carry the ordinary figuration while
+# the gate still protects the final approach into the seam.
+TAIL_FIGURE_PHRASE_START: float = 0.0
+TAIL_FIGURE_PHRASE_END: float = 1.0

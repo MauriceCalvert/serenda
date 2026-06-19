@@ -11,7 +11,12 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
-from common.constants import EPISODE_SOFT_KNOT_PULL, EPISODE_SOFT_KNOT_WINDOW
+from common.constants import (
+    EPISODE_SOFT_KNOT_PULL,
+    EPISODE_SOFT_KNOT_WINDOW,
+    TAIL_FIGURE_PHRASE_END,
+    TAIL_FIGURE_PHRASE_START,
+)
 from common.domain import (
     EpisodeSpec,
     GeneratedSubjectPair,
@@ -216,6 +221,44 @@ def _extend_grid(
         knot_mask=tuple(knot_mask),
         transform_name=grid.transform_name,
         dotted_short_mask=tuple(shorts),
+    )
+
+
+def _tiled_tail_grid(
+    base_durations: tuple[Fraction, ...],
+    transform: TransformSpec,
+    tail_onset: Fraction,
+    episode_end: Fraction,
+) -> TransformedGrid:
+    """Free-position grid covering [tail_onset, episode_end) by TILING
+    the transform's sub-beat duration pattern (#0042).
+
+    apply_transform shapes ONE skeleton statement (~one bar); the
+    directed free tail spans several bars, so the dense pattern is
+    repeated to fill the whole span instead of padding the remainder
+    with beat-aligned crotchets (the rhythmically dead tail). Every
+    position is free -- the tail's only knots are its two explicit
+    endpoints, so the joint solve stays exactly as constrained as
+    before. The final tile is shortened to land on episode_end."""
+    base: TransformedGrid = apply_transform(
+        base_durations=base_durations, transform=transform,
+    )
+    pattern: tuple[Fraction, ...] = tuple(d for _o, d in base.positions)
+    assert pattern, "transform produced an empty duration pattern"
+    positions: list[tuple[Fraction, Fraction]] = []
+    onset: Fraction = tail_onset
+    i: int = 0
+    while onset < episode_end:
+        dur: Fraction = pattern[i % len(pattern)]
+        if onset + dur > episode_end:
+            dur = episode_end - onset
+        positions.append((onset, dur))
+        onset += dur
+        i += 1
+    return TransformedGrid(
+        positions=tuple(positions),
+        knot_mask=tuple(False for _ in positions),
+        transform_name=transform.name,
     )
 
 
@@ -1836,29 +1879,32 @@ def render_episode(
         # Grids from skeleton durations — keeps the rhythmic profile
         # of the kopfmotiv and CS but with all positions free (no pinned
         # pitches).  Only the two endpoints are knots.
-        original_t: TransformSpec = _get_transform(name="original", transforms=transforms)
-        leader_free_grid: TransformedGrid = apply_transform(
+        # #0042: the tail inherits the LAST repetition's rhythm transform
+        # (the diminish-class surface the planner chose for the approach),
+        # not a hardcoded "original", and the transform's sub-beat pattern
+        # is TILED across the whole tail span rather than the span being
+        # padded with beat-aligned crotchets (_extend_grid). Forcing
+        # crotchets left the directed tail rhythmically dead against the
+        # live diminutions immediately before it; the tiled sub-beat grid
+        # restores the surface (the figure tiler then shapes its gap).
+        tail_l_transform: TransformSpec = _get_transform(
+            name=spec.transform_schedule[-1], transforms=transforms,
+        )
+        tail_f_transform: TransformSpec = _get_transform(
+            name=spec.follower_transform_schedule[-1], transforms=transforms,
+        )
+        leader_free_grid: TransformedGrid = _tiled_tail_grid(
             base_durations=spec.skeleton.upper_durations,
-            transform=original_t, onset_offset=tail_onset,
-        )
-        leader_free_grid = _extend_grid(
-            grid=leader_free_grid, target_end=episode_end, metre=metre,
-        )
-        follower_free_grid: TransformedGrid = apply_transform(
-            base_durations=spec.skeleton.lower_durations,
-            transform=original_t, onset_offset=tail_onset,
+            transform=tail_l_transform,
+            tail_onset=tail_onset, episode_end=episode_end,
         )
         # #0024: the follower's tail grid must cover the same span as
-        # the leader's — truncation alone left the lower voice silent
-        # for the tail's remainder (C_42 v1_5 bars 9.5-13, the
-        # batch-wide solos). Extend with beat-aligned free positions,
-        # then truncate (a lower line longer than the tail still ends
-        # at the boundary).
-        follower_free_grid = _extend_grid(
-            grid=follower_free_grid, target_end=episode_end, metre=metre,
-        )
-        follower_free_grid = _truncate_grid(
-            grid=follower_free_grid, boundary=episode_end,
+        # the leader's — the tiler fills [tail_onset, episode_end] for
+        # both, so the lower voice is never left silent for the remainder.
+        follower_free_grid: TransformedGrid = _tiled_tail_grid(
+            base_durations=spec.skeleton.lower_durations,
+            transform=tail_f_transform,
+            tail_onset=tail_onset, episode_end=episode_end,
         )
 
         lf_first: Fraction = leader_free_grid.positions[0][0]
@@ -2009,7 +2055,9 @@ def render_episode(
         ft_l_fig: list[int | None] = _figure_targets(
             knots=ft_l_knots, grid=leader_free_grid,
             harmonic_grid=harmonic_grid, key=key, mode=mode,
-            transform_type="original", phrase_start=0.8, phrase_end=1.0,
+            transform_type=tail_l_transform.type,
+            phrase_start=TAIL_FIGURE_PHRASE_START,
+            phrase_end=TAIL_FIGURE_PHRASE_END,
             cadence_onset=cadence_onset, voice=leader_voices[-1],
             rep_onset=tail_onset, bar_length=bar_length,
             figure_history=figure_history,
@@ -2066,7 +2114,9 @@ def render_episode(
             ft_f_fig: list[int | None] = _figure_targets(
                 knots=ft_f_knots, grid=follower_free_grid,
                 harmonic_grid=harmonic_grid, key=key, mode=mode,
-                transform_type="original", phrase_start=0.8, phrase_end=1.0,
+                transform_type=tail_f_transform.type,
+                phrase_start=TAIL_FIGURE_PHRASE_START,
+                phrase_end=TAIL_FIGURE_PHRASE_END,
                 cadence_onset=cadence_onset, voice=1 - leader_voices[-1],
                 rep_onset=tail_onset, bar_length=bar_length,
                 figure_history=figure_history,

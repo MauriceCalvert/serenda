@@ -9,6 +9,7 @@ from episode.episode_renderer import (
     _decouple_locked_knots,
     _extend_grid,
     _slot_root_third_degrees,
+    _tiled_tail_grid,
     _uncrossed_opening_knots,
 )
 from episode.episode_solver import EpisodeKnot
@@ -426,3 +427,50 @@ class CheckUncrossedOpeningKnots:
             follower_is_above=False,
         )
         assert shift == 0
+
+
+class CheckTiledTailGrid:
+    """#0042: the directed free tail tiles the transform's sub-beat
+    pattern across the whole span instead of padding with crotchets."""
+
+    def check_tail_is_sub_beat_across_whole_span(self) -> None:
+        # A 2-into-1 diminish transform turns crotchets into quavers;
+        # over a 3-bar tail every position must stay a quaver -- no
+        # crotchet padding in the remainder (the dead-tail regression).
+        transform: TransformSpec = TransformSpec(
+            name="diminish_two", type="diminish",
+            subdivisions=(2, 2, 2, 2), subdivision_pattern="equal",
+            min_input_duration=Fraction(1, 8), weight=1.0, scope="any",
+        )
+        grid: TransformedGrid = _tiled_tail_grid(
+            base_durations=(Fraction(1, 4),) * 4,
+            transform=transform,
+            tail_onset=Fraction(10), episode_end=Fraction(13),
+        )
+        onsets = [o for o, _d in grid.positions]
+        durs = [d for _o, d in grid.positions]
+        # Covers the whole span exactly, contiguously, all free.
+        assert onsets[0] == Fraction(10)
+        assert grid.positions[-1][0] + grid.positions[-1][1] == Fraction(13)
+        for (o0, d0), (o1, _d1) in zip(grid.positions, grid.positions[1:]):
+            assert o0 + d0 == o1, "tail positions must be contiguous"
+        assert not any(grid.knot_mask), "tail positions are all free"
+        # The whole tail is sub-beat: NO crotchet survives the tiling.
+        assert all(d <= Fraction(1, 8) for d in durs), durs
+
+    def check_original_transform_tail_stays_at_skeleton_grid(self) -> None:
+        # An "original" transform has nothing to subdivide: the tail is
+        # the skeleton rhythm tiled, not denser (the tiler must not
+        # invent density the transform did not ask for).
+        transform: TransformSpec = TransformSpec(
+            name="original", type="original",
+            subdivisions=(1, 1), subdivision_pattern="equal",
+            min_input_duration=Fraction(1, 4), weight=1.0, scope="any",
+        )
+        grid: TransformedGrid = _tiled_tail_grid(
+            base_durations=(Fraction(1, 2),) * 2,
+            transform=transform,
+            tail_onset=Fraction(10), episode_end=Fraction(13),
+        )
+        assert grid.positions[-1][0] + grid.positions[-1][1] == Fraction(13)
+        assert all(d == Fraction(1, 2) for _o, d in grid.positions)

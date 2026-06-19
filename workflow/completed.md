@@ -1,5 +1,48 @@
 # Completed
 
+## 2026-06-19 — #0042 implemented (episode free tail: tiled sub-beat grid + figure-gap tiling)
+
+Took #0042 (episode directed free tail rhythmically dead — bare crotchets,
+`invention_C_42` bars 12–14). The finding's stated fix (tile figure TARGETS
+over the long gap) was **necessary but not sufficient**: figure targets only
+shape pitch at existing grid positions, they do not subdivide rhythm. Compared
+durations and found the real layer — the alive bars 7–10 are a diminished grid
+(semiquavers/quavers), the dead bars 12–13 are uniform crotchets. Root cause:
+the free tail hardcoded the `"original"` transform AND `_extend_grid` pads the
+multi-bar remainder with beat-aligned crotchets, so the sub-beat surface only
+covered the first ~3/4 of the span.
+
+Two coupled at-source fixes:
+1. **figure_select.py** — factored the per-gap fill into `_fill_gap`; added
+   `_tile_gap` (split an over-long gap into ~5-position segments bounded on
+   chord tones, emitted as SOFT figure targets — not hard knots, so the solve
+   stays as feasible as the two-endpoint version; the dead-end the finding
+   already ruled out). Falsifiable floor below `FIGURE_TILE_MIN_GAP`.
+2. **episode_renderer.py §13** — the tail inherits the last repetition's
+   diminish-class transform and `_tiled_tail_grid` tiles that sub-beat pattern
+   across the whole `[tail_onset, episode_end)` span (no crotchet padding); the
+   tail-figure cadence window moved 0.8–1.0 → 0.0–1.0 (the directed tail is a
+   passing transition, not a cadential close).
+
+Constants in common/constants.py. **Verified**: bars 12–13 now a
+quaver/semiquaver neighbour/passing surface in both voices, 0 errors,
+byte-identical re-run; 5-seed batch feasible, no new errors (seed-100 bar-9.2
+parallel-fifths is pre-existing). Full suite 560 passing (5 new fixtures:
+`CheckLongGapTiling`, `CheckTiledTailGrid`). Disposition → implemented.
+
+**Bob**: the dead bars now move — the upper voice circles C with neighbour
+quavers while the lower voice walks in quavers and the odd held crotchet, the
+hands trading sub-beat motion instead of trudging in lock-step. It breathes
+where it was inert; low-confidence caveat that the upper voice circles C rather
+heavily (B–C–D neighbour idling) — purposeful winding-down vs mild aimlessness
+is a judgement for the ear, but it is unmistakably no longer a skeleton.
+**Chaz**: the tail grid derives from the last rep's `diminish_two` transform
+tiled by `_tiled_tail_grid` (replacing `_extend_grid` crotchet padding); the
+#0057 joint pair solve free-fills the dense positions under its existing
+voice-leading cost (passing/neighbour motion), and the figure tiler shapes the
+gap where the segment (interval,length) has vocabulary. No fault introduced in
+the tail; the run's 5 warnings sit at bars 4/8/22/23/29, none in 11–13.
+
 ## 2026-06-19 — #0058 investigated, re-scoped (NOT a merged-grid phantom; a pinned last-rep→free-tail seam)
 
 Took #0058 (joint solve misses a parallel across a rest, seed 200 error

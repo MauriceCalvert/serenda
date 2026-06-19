@@ -33,10 +33,16 @@ from pathlib import Path
 
 import yaml
 
+from common.constants import (
+    FIGURE_MAX_LEN,
+    FIGURE_TILE_MIN_GAP,
+    FIGURE_TILE_SEG_POSITIONS,
+    FIGURE_TILE_SNAP_MAX,
+)
 from common.domain import HarmonicGrid, HarmonicSlot
 from episode.episode_solver import EpisodeKnot
 from episode.rhythm_transform import TransformedGrid
-from planner.harmonic_planner import slot_at
+from planner.harmonic_planner import chord_degrees_in_frame, slot_at
 
 _FIGURATION_DIR: Path = (
     Path(__file__).resolve().parents[2] / "data" / "figuration"
@@ -128,6 +134,11 @@ def load_melodic_figures() -> dict[int, tuple[Figure, ...]]:
             assert fig.delta == delta, (
                 f"{path.name}:{fig.name}: degrees end at {fig.delta}, "
                 f"file declares delta {delta}"
+            )
+            assert len(fig.degrees) <= FIGURE_MAX_LEN, (
+                f"{path.name}:{fig.name}: {len(fig.degrees)} positions "
+                f"exceeds FIGURE_MAX_LEN {FIGURE_MAX_LEN}; raise the "
+                f"constant (the gap-tiling trigger keys off it)"
             )
             table.setdefault(delta, []).append(fig)
     _melodic_cache = {d: tuple(figs) for d, figs in table.items()}
@@ -244,91 +255,271 @@ def figure_targets_for_voice(
         gap_len: int = b - a + 1
         if gap_len < 3:
             continue  # no free positions to shape
-        delta: int = k_b.pitch_level - k_a.pitch_level
-
-        slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=k_a.onset)
-        slot_raised: bool = bool(slot.raised_natural_pcs)
-        phrase_frac: float = phrase_start + (
-            (phrase_end - phrase_start) * (a / max(n - 1, 1))
+        placed_fig: bool = _fill_gap(
+            a=a, b=b, pl_a=k_a.pitch_level, deg_a=k_a.degree,
+            delta=k_b.pitch_level - k_a.pitch_level, onset_a=k_a.onset,
+            grid=grid, harmonic_grid=harmonic_grid, frame_key=frame_key,
+            mode=mode, density_pref=density_pref, phrase_start=phrase_start,
+            phrase_end=phrase_end, cadence_onset=cadence_onset, n=n,
+            tables=tables, bass=bass, recent=recent, targets=targets,
+            names=names,
         )
-        in_cadence_zone: bool = phrase_frac >= cadence_onset
-        gap_durs: tuple[Fraction, ...] = tuple(
-            d for _o, d in grid.positions[a:b + 1]
-        )
-
-        ranked: list[tuple[tuple[int, int, int], Figure]] = []
-        for table in tables:
-            for fig in table.get(delta, ()):
-                # Exact fit only: the figure's notes map one-to-one
-                # onto the gap positions, departure and arrival on the
-                # knots. (Arrival-anchored shorter figures were tried
-                # and rejected: the mid-gap return to the departure
-                # pitch manufactures the very leap the vocabulary
-                # exists to remove.)
-                if len(fig.degrees) != gap_len:
-                    continue
-                if mode == "minor" and not fig.minor_safe:
-                    continue
-                if fig.requires_leading_tone and not slot_raised:
-                    continue
-                if in_cadence_zone and not fig.cadential_safe:
-                    continue
-                duration_mismatch: int = int(
-                    fig.durations is not None and fig.durations != gap_durs
-                )
-                tier: tuple[int, int, int] = (
-                    int(not fig.is_smooth),
-                    abs(
-                        _DENSITY_RANK[fig.max_density]
-                        - _DENSITY_RANK[density_pref]
-                    ),
-                    duration_mismatch,
-                )
-                ranked.append((tier, fig))
-            if ranked:
-                break  # bass table takes precedence for the bass voice
-        if not ranked:
+        if placed_fig:
             continue
-
-        # Weighted draw from the best tier, Rule of Three applied.
-        # Blocked figures fall through to worse tiers before being
-        # tolerated at all (a forced repeat beats no figure).
-        prior: list[str] = list(recent) + names
-        chosen: Figure | None = None
-        for tier_key in sorted({t for t, _f in ranked}):
-            pool: list[Figure] = sorted(
-                (f for t, f in ranked
-                 if t == tier_key and not _blocked_by_history(
-                     fig=f, prior=prior,
-                 )),
-                key=lambda f: f.name,
+        # No single figure spans the gap. A gap wider than the longest
+        # figure (FIGURE_MAX_LEN) -- the episode's directed free tail is
+        # one such two-knot span -- is TILED into chord-tone-bounded
+        # segments, each shaped on its own; a smaller unfillable gap is
+        # left to the solver's free fill.
+        if gap_len >= FIGURE_TILE_MIN_GAP:
+            _tile_gap(
+                a=a, b=b, pl_a=k_a.pitch_level, deg_a=k_a.degree,
+                pl_b=k_b.pitch_level, grid=grid, harmonic_grid=harmonic_grid,
+                frame_key=frame_key, mode=mode, density_pref=density_pref,
+                phrase_start=phrase_start, phrase_end=phrase_end,
+                cadence_onset=cadence_onset, n=n, tables=tables, bass=bass,
+                recent=recent, targets=targets, names=names,
             )
-            if pool:
-                total: float = sum(f.weight for f in pool)
-                x: float = _unit_interval(
-                    token=(
-                        f"{k_a.onset}|{delta}|{k_a.pitch_level}"
-                        f"|{bass}|{len(prior)}"
-                    ),
-                ) * total
-                for f in pool:
-                    x -= f.weight
-                    if x <= 0:
-                        chosen = f
-                        break
-                chosen = chosen if chosen is not None else pool[-1]
-                break
-        if chosen is None:
-            # Every candidate is history-blocked: tolerate the repeat
-            # from the best tier rather than leave the gap shapeless.
-            best_tier: tuple[int, int, int] = min(t for t, _f in ranked)
-            chosen = sorted(
-                (f for t, f in ranked if t == best_tier),
-                key=lambda f: f.name,
-            )[0]
-
-        for i in range(1, len(chosen.degrees) - 1):
-            targets[a + i] = k_a.pitch_level + chosen.degrees[i]
-        names.append(chosen.name)
 
     return targets, names
+
+
+def _fill_gap(
+    *,
+    a: int,
+    b: int,
+    pl_a: int,
+    deg_a: int,
+    delta: int,
+    onset_a: Fraction,
+    grid: TransformedGrid,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    mode: str,
+    density_pref: str,
+    phrase_start: float,
+    phrase_end: float,
+    cadence_onset: float,
+    n: int,
+    tables: list[dict[int, tuple[Figure, ...]]],
+    bass: bool,
+    recent: tuple[str, ...],
+    targets: list[int | None],
+    names: list[str],
+) -> bool:
+    """Shape ONE gap of grid positions [a, b] (departure pitch level
+    pl_a, arrival pl_a + delta) with a single best-ranked figure. Writes
+    the interior targets and appends the chosen figure name in place.
+    Returns True iff a figure was placed (no exactly-fitting candidate
+    survives the filters -> False, gap left untouched)."""
+    gap_len: int = b - a + 1
+    if gap_len < 3:
+        return False
+    slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset_a)
+    slot_raised: bool = bool(slot.raised_natural_pcs)
+    phrase_frac: float = phrase_start + (
+        (phrase_end - phrase_start) * (a / max(n - 1, 1))
+    )
+    in_cadence_zone: bool = phrase_frac >= cadence_onset
+    gap_durs: tuple[Fraction, ...] = tuple(
+        d for _o, d in grid.positions[a:b + 1]
+    )
+
+    ranked: list[tuple[tuple[int, int, int], Figure]] = []
+    for table in tables:
+        for fig in table.get(delta, ()):
+            # Exact fit only: the figure's notes map one-to-one
+            # onto the gap positions, departure and arrival on the
+            # knots. (Arrival-anchored shorter figures were tried
+            # and rejected: the mid-gap return to the departure
+            # pitch manufactures the very leap the vocabulary
+            # exists to remove.)
+            if len(fig.degrees) != gap_len:
+                continue
+            if mode == "minor" and not fig.minor_safe:
+                continue
+            if fig.requires_leading_tone and not slot_raised:
+                continue
+            if in_cadence_zone and not fig.cadential_safe:
+                continue
+            duration_mismatch: int = int(
+                fig.durations is not None and fig.durations != gap_durs
+            )
+            tier: tuple[int, int, int] = (
+                int(not fig.is_smooth),
+                abs(
+                    _DENSITY_RANK[fig.max_density]
+                    - _DENSITY_RANK[density_pref]
+                ),
+                duration_mismatch,
+            )
+            ranked.append((tier, fig))
+        if ranked:
+            break  # bass table takes precedence for the bass voice
+    if not ranked:
+        return False
+
+    # Weighted draw from the best tier, Rule of Three applied.
+    # Blocked figures fall through to worse tiers before being
+    # tolerated at all (a forced repeat beats no figure).
+    prior: list[str] = list(recent) + names
+    chosen: Figure | None = None
+    for tier_key in sorted({t for t, _f in ranked}):
+        pool: list[Figure] = sorted(
+            (f for t, f in ranked
+             if t == tier_key and not _blocked_by_history(
+                 fig=f, prior=prior,
+             )),
+            key=lambda f: f.name,
+        )
+        if pool:
+            total: float = sum(f.weight for f in pool)
+            x: float = _unit_interval(
+                token=(
+                    f"{onset_a}|{delta}|{pl_a}"
+                    f"|{bass}|{len(prior)}"
+                ),
+            ) * total
+            for f in pool:
+                x -= f.weight
+                if x <= 0:
+                    chosen = f
+                    break
+            chosen = chosen if chosen is not None else pool[-1]
+            break
+    if chosen is None:
+        # Every candidate is history-blocked: tolerate the repeat
+        # from the best tier rather than leave the gap shapeless.
+        best_tier: tuple[int, int, int] = min(t for t, _f in ranked)
+        chosen = sorted(
+            (f for t, f in ranked if t == best_tier),
+            key=lambda f: f.name,
+        )[0]
+
+    for i in range(1, len(chosen.degrees) - 1):
+        targets[a + i] = pl_a + chosen.degrees[i]
+    names.append(chosen.name)
+    return True
+
+
+def _degree_of_pl(deg_a: int, pl_a: int, pl: int) -> int:
+    """The 1-based diatonic degree at pitch level *pl*, given that
+    *pl_a* sits on degree *deg_a* (each +1 pitch level == +1 degree)."""
+    return ((deg_a - 1 + (pl - pl_a)) % 7) + 1
+
+
+def _outward_offsets(limit: int) -> list[int]:
+    """0, -1, +1, -2, +2, ... up to +/- *limit* -- nearest-first, with
+    the descending side preferred at each tie for determinism."""
+    out: list[int] = [0]
+    for d in range(1, limit + 1):
+        out.extend((-d, d))
+    return out
+
+
+def _snap_to_chord_tone(
+    *,
+    pl_lin: int,
+    onset: Fraction,
+    deg_a: int,
+    pl_a: int,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+) -> int:
+    """Pitch level nearest *pl_lin* whose degree is a chord tone of the
+    slot sounding at *onset* (a consonant segment boundary). Falls back
+    to *pl_lin* when no chord tone lies within FIGURE_TILE_SNAP_MAX
+    diatonic steps."""
+    slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset)
+    chord: frozenset[int] = chord_degrees_in_frame(
+        slot=slot, frame_key=frame_key,
+    )
+    for off in _outward_offsets(FIGURE_TILE_SNAP_MAX):
+        pl: int = pl_lin + off
+        if _degree_of_pl(deg_a=deg_a, pl_a=pl_a, pl=pl) in chord:
+            return pl
+    return pl_lin
+
+
+def _segment_bounds(a: int, b: int, seg: int) -> list[int]:
+    """Split grid positions [a, b] into *seg* consecutive segments of
+    >= 3 positions each (sharing one boundary position with the next),
+    as even as the span allows. Returns the seg+1 boundary indices."""
+    span: int = b - a
+    base: int = span // seg
+    assert base >= 2, f"segment span {span} cannot hold {seg} 3-position tiles"
+    rem: int = span % seg
+    bounds: list[int] = [a]
+    cur: int = a
+    for i in range(seg):
+        cur += base + (1 if i < rem else 0)
+        bounds.append(cur)
+    assert bounds[-1] == b, f"segment bounds {bounds} do not reach {b}"
+    return bounds
+
+
+def _tile_gap(
+    *,
+    a: int,
+    b: int,
+    pl_a: int,
+    deg_a: int,
+    pl_b: int,
+    grid: TransformedGrid,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    mode: str,
+    density_pref: str,
+    phrase_start: float,
+    phrase_end: float,
+    cadence_onset: float,
+    n: int,
+    tables: list[dict[int, tuple[Figure, ...]]],
+    bass: bool,
+    recent: tuple[str, ...],
+    targets: list[int | None],
+    names: list[str],
+) -> None:
+    """Tile an over-long gap [a, b] with a sequence of figures (#0042).
+
+    The gap is split into segments of about FIGURE_TILE_SEG_POSITIONS
+    positions; each interior boundary is placed on the chord tone
+    nearest the straight-line pitch interpolation between the endpoints,
+    becoming a SOFT figure target (never a hard solver knot, so the
+    episode solve stays exactly as feasible as with the two endpoint
+    knots alone). Each segment is then shaped by the ordinary per-gap
+    selection -- a segment whose (interval, length) has no figure is
+    simply left to the solver's free fill."""
+    span: int = b - a
+    seg: int = max(2, round(span / (FIGURE_TILE_SEG_POSITIONS - 1)))
+    seg = min(seg, span // 2)  # every segment keeps >= 3 positions
+    bounds: list[int] = _segment_bounds(a=a, b=b, seg=seg)
+
+    # Interior boundary pitch levels: chord tone nearest the line a->b.
+    pls: list[int] = [pl_a]
+    for w in bounds[1:-1]:
+        pl_lin: int = pl_a + round((pl_b - pl_a) * (w - a) / span)
+        pls.append(_snap_to_chord_tone(
+            pl_lin=pl_lin, onset=grid.positions[w][0], deg_a=deg_a,
+            pl_a=pl_a, harmonic_grid=harmonic_grid, frame_key=frame_key,
+        ))
+    pls.append(pl_b)
+
+    # Pin each interior boundary as a soft target so the segments connect
+    # through the chosen chord tone even where a segment is free-filled.
+    for idx, w in enumerate(bounds[1:-1], start=1):
+        targets[w] = pls[idx]
+
+    for i in range(seg):
+        wa: int = bounds[i]
+        wb: int = bounds[i + 1]
+        _fill_gap(
+            a=wa, b=wb, pl_a=pls[i],
+            deg_a=_degree_of_pl(deg_a=deg_a, pl_a=pl_a, pl=pls[i]),
+            delta=pls[i + 1] - pls[i], onset_a=grid.positions[wa][0],
+            grid=grid, harmonic_grid=harmonic_grid, frame_key=frame_key,
+            mode=mode, density_pref=density_pref, phrase_start=phrase_start,
+            phrase_end=phrase_end, cadence_onset=cadence_onset, n=n,
+            tables=tables, bass=bass, recent=recent, targets=targets,
+            names=names,
+        )
