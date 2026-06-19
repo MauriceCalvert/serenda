@@ -418,3 +418,43 @@ all operator-level:
 CONFIRMATION still owed (one clean computation): print the gate's
 `realise_statement_voices` verticals vs the rendered-entry verticals for
 seed 42 bar 4, to confirm the 4th/5th register inversion at 4.3/5.3.
+
+## Diagnostic 10 (2026-06-19) -- ROOT CAUSE CONFIRMED + gate-only validation is infeasible
+
+VERIFIED the full chain (no assumptions left):
+- The standard_exposition recipe plays voice 1 = ANSWER, voice 0 =
+  counter_subject at subject_end (`data/exordia/standard_exposition.yaml`).
+- The answer is a CORRECT tonal answer (traced by hand against
+  `answer_generator.py`: tonic-region head +4 (fifth), then +3 (fourth)
+  after the dominant-region mutation at note 2; reproduces
+  `[5,6,3,4,1,2,3,4,2,3,4,2,5]` exactly). Recipe + answer are faultless.
+- The pair gate validates the CS against the SUBJECT only
+  (`_pair_statement_faults`); it never checks the CS against the ANSWER
+  it actually accompanies. CS-vs-subject is clean (gate passes); the
+  tonally-mutated answer makes CS-vs-answer clang -> the entry clang.
+
+So the true root cause is: **the countersubject is single counterpoint
+(validated/designed against the subject only) but the exposition uses it
+as double counterpoint (against the answer).** NOT CS knot-pinning (the
+title), NOT the CS-solve strong-beat penalty (refuted), NOT register
+inversion. The earlier diagnostics were all wrong turns; this is verified.
+
+ATTEMPTED FIX (gate-only validation): added `_pair_answer_faults` (realise
+answer + cs1, reject on parallel/unprepared), wired into the pair gate.
+Result: **seed 42 fails to generate at all** -- the gate rejects every
+candidate (the CS is never built to suit the answer), exhausting the
+retry budget. Reverted. Lesson: validation cannot keep a pair the
+generator is not TRYING to produce.
+
+THE REAL FIX: generate the CS as double counterpoint -- solve it against
+BOTH the subject AND the answer, by adding the answer as a second
+FIXED VOICE in `generate_countersubject` (the CS solve already supports
+multiple fixed voices; it is used that way for CS2 against [subject,
+cs1]). As a relaxable solve objective it finds a compromise CS consonant
+against both, rather than exhausting like a hard gate reject. This is how
+Bach composes a recurring countersubject. Caveats: changes every pair
+(regression risk -> full suite + Bob), needs the answer aligned (same
+rhythm as the subject, so it aligns like the subject) and its dominant
+harmonic context handled. Operator decision: invest in this generation
+change, or accept the entry clangs as the D012-tolerable warnings the
+checker already classes them.
