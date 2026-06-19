@@ -1517,3 +1517,556 @@ def solve_episode_voice(
     )
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# Joint pair solve (#0057 / #0054 / #0044 / #0050 / #0051 / #0052)
+# ---------------------------------------------------------------------------
+#
+# The per-voice solve above optimises one voice against a FIXED partner. On
+# the realised episode surface that leaves two leaks the checker then flags
+# (D013, R015): the leader is solved blind to the follower (it has no partner
+# to be checked against), and the follower sees only an attack-sampled
+# resample of the leader, so a leader diminution landing during a follower
+# sustain (or vice versa) realises a parallel / strong-beat dissonance that
+# neither solve saw. The renderer used to detect these post-hoc and suppress
+# diminutions ("repair") -- an illegal downstream fix (D008/D010).
+#
+# `solve_episode_pair` removes the leak at source: both voices are optimised
+# TOGETHER on the merged grid (the sorted union of their attack onsets). On
+# that grid every position is a common offset, so the realised vertical is
+# always (leader_pl, follower_pl) and the hard constraints -- parallel
+# perfects and unprepared strong-beat dissonance -- are checked on the TRUE
+# realised surface (D013). A vertical the constraints forbid is infeasible by
+# construction (D010 prevention, A005 deterministic). A conflict between two
+# pinned knots makes the solve infeasible (returns None): that residue is a
+# planner defect (#0054 -- re-pitch the knot), not a solver one.
+
+
+@dataclass(frozen=True)
+class PairVoiceInput:
+    """One voice's problem for the joint pair solve.
+
+    Mirrors the per-voice `solve_episode_voice` arguments. `is_above` is the
+    register contract (this voice should sound above its partner); it drives
+    the voice-crossing cost only.
+    """
+    rhythm_grid: list[tuple[Fraction, Fraction]]
+    knots: list[EpisodeKnot]
+    pl_low: int
+    pl_high: int
+    opening_degree: int
+    is_above: bool
+    chord_tones_per_beat: list[frozenset[int]] | None = None
+    leading_tone_per_beat: list[int | None] | None = None
+    figure_targets: list[int | None] | None = None
+    contour_apex: int = 4
+    contour_apex_pos: float = 0.65
+    final_pl: int | None = None
+
+
+def _vertical_dissonant(upper_degree: int, lower_degree: int, mode: str) -> bool:
+    """True when the diatonic vertical (upper voice over lower voice) is
+    dissonant. The interval class MUST be measured lower->upper: a fifth read
+    from the bass is class 4 (consonant), but the same pair read top-down is
+    class 3 (a fourth, dissonant). Tritones are dissonant regardless."""
+    interval: int = (upper_degree - lower_degree) % 7
+    tritone_set: frozenset[frozenset[int]] = (
+        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    )
+    if frozenset({upper_degree, lower_degree}) in tritone_set:
+        return True
+    return interval not in CONSONANT_INTERVAL_CLASSES
+
+
+def _dissonance_treated(
+    approach_pl: int | None, voice_pl: int, departure_pl: int,
+) -> bool:
+    """True when a voice treats a dissonance it holds correctly: a
+    suspension (held from the approach, resolving down by step) or an
+    accented passing tone (step in, step out, one direction). Orientation-
+    independent -- it concerns one voice's own melodic motion."""
+    if (
+        approach_pl is not None
+        and approach_pl == voice_pl
+        and departure_pl == voice_pl - 1
+    ):
+        return True
+    if approach_pl is not None:
+        a_step: int = abs(voice_pl - approach_pl)
+        d_step: int = abs(departure_pl - voice_pl)
+        a_dir: int = voice_pl - approach_pl
+        d_dir: int = departure_pl - voice_pl
+        if (
+            a_step == 1 and d_step == 1
+            and a_dir != 0 and d_dir != 0
+            and (a_dir > 0) == (d_dir > 0)
+        ):
+            return True
+    return False
+
+
+def _pair_dissonance_cost(
+    upper_degree: int,
+    lower_degree: int,
+    beat_strength: str,
+    approach_pl: int | None,
+    voice_pl: int,
+    departure_pl: int,
+    mode: str,
+    config: SolverConfig,
+) -> float:
+    """Soft cost of an oriented vertical dissonance, attributed to the
+    resolving voice (`voice_pl` = its sounding pl, `approach_pl`/`departure_pl`
+    its prior/next attack). Mirrors `dissonance_at_departure` but with the
+    interval measured lower->upper. The strong-beat ERROR case is hard-vetoed
+    upstream; this still prices the prepared/passing strong dissonances."""
+    interval: int = (upper_degree - lower_degree) % 7
+    tritone_set: frozenset[frozenset[int]] = (
+        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    )
+    is_tritone: bool = frozenset({upper_degree, lower_degree}) in tritone_set
+    tritone: float = config.tritone_surcharge if is_tritone else 0.0
+    if not is_tritone and interval in CONSONANT_INTERVAL_CLASSES:
+        return 0.0
+    if beat_strength == "strong":
+        if (
+            approach_pl is not None
+            and approach_pl == voice_pl
+            and departure_pl == voice_pl - 1
+        ):
+            return config.suspension_reward + tritone
+        if approach_pl is not None:
+            a_step: int = abs(voice_pl - approach_pl)
+            d_step: int = abs(departure_pl - voice_pl)
+            a_dir: int = voice_pl - approach_pl
+            d_dir: int = departure_pl - voice_pl
+            if (
+                a_step == 1 and d_step == 1
+                and a_dir != 0 and d_dir != 0
+                and (a_dir > 0) == (d_dir > 0)
+            ):
+                return config.accented_passing_cost + tritone
+        return config.unprepared_strong_dissonance + tritone
+    approach_by_step: bool = (
+        approach_pl is not None and abs(voice_pl - approach_pl) == 1
+    )
+    departure_by_step: bool = abs(departure_pl - voice_pl) == 1
+    if approach_by_step and departure_by_step:
+        weak: float = config.passing_tone_cost
+    elif approach_by_step or departure_by_step:
+        weak = config.half_resolved_cost
+    else:
+        weak = config.unresolved_dissonance_cost
+    if beat_strength == "moderate":
+        weak *= config.moderate_beat_multiplier
+    return weak + tritone
+
+
+# Joint state: (leader_pp, leader_pv, follower_pp, follower_pv) -- each
+# voice's two most recent ATTACK pitch levels (pv = currently sounding).
+PairState = tuple[int, int, int, int]
+
+
+def solve_episode_pair(
+    leader: PairVoiceInput,
+    follower: PairVoiceInput,
+    metre: tuple[int, int],
+    mode: str,
+    phrase_position_start: float = 0.0,
+    phrase_position_end: float = 1.0,
+    config: SolverConfig | None = None,
+) -> tuple[SolverResult, SolverResult] | None:
+    """Co-optimise both episode voices on the merged grid.
+
+    Returns (leader_result, follower_result) sampled at each voice's OWN
+    grid, or None when the hard constraints admit no path -- a pinned-knot
+    conflict the planner must resolve (#0054). The melodic costs of each
+    voice fire at that voice's attacks; the pairwise costs and the hard
+    parallel / strong-beat-dissonance vetoes fire on the realised vertical at
+    every merged position.
+
+    The follower is the voice licensed to suspend (a repeated pitch into a
+    dissonant strong beat that then resolves down by step); the leader, like
+    a cantus, may never repeat. The dissonance at a departed vertical is
+    attributed to whichever voice attacks next (the resolver).
+    """
+    cfg: SolverConfig = config if config is not None else load_solver_config()
+
+    # --- per-voice grids (reuse the single-voice builder) ---
+    l_grid_pos: list[GridPosition] = _build_grid(
+        rhythm_grid=leader.rhythm_grid, knots=leader.knots, metre=metre,
+        chord_tones_per_beat=leader.chord_tones_per_beat,
+        leading_tone_per_beat=leader.leading_tone_per_beat,
+    )
+    f_grid_pos: list[GridPosition] = _build_grid(
+        rhythm_grid=follower.rhythm_grid, knots=follower.knots, metre=metre,
+        chord_tones_per_beat=follower.chord_tones_per_beat,
+        leading_tone_per_beat=follower.leading_tone_per_beat,
+    )
+
+    # Widen pl ranges to include all knot pls (the skeleton is authoritative).
+    l_low: int = min([leader.pl_low] + [k.pitch_level for k in leader.knots])
+    l_high: int = max([leader.pl_high] + [k.pitch_level for k in leader.knots])
+    f_low: int = min([follower.pl_low] + [k.pitch_level for k in follower.knots])
+    f_high: int = max([follower.pl_high] + [k.pitch_level for k in follower.knots])
+
+    l_contour: list[int] = _compute_contour_targets(
+        grid=l_grid_pos, pl_low=l_low, pl_high=l_high,
+        contour_apex=leader.contour_apex, contour_apex_pos=leader.contour_apex_pos,
+    )
+    f_contour: list[int] = _compute_contour_targets(
+        grid=f_grid_pos, pl_low=f_low, pl_high=f_high,
+        contour_apex=follower.contour_apex, contour_apex_pos=follower.contour_apex_pos,
+    )
+
+    l_onset_idx: dict[Fraction, int] = {
+        gp.onset: i for i, gp in enumerate(l_grid_pos)
+    }
+    f_onset_idx: dict[Fraction, int] = {
+        gp.onset: i for i, gp in enumerate(f_grid_pos)
+    }
+
+    merged: list[Fraction] = sorted(set(l_onset_idx) | set(f_onset_idx))
+    assert merged[0] == l_grid_pos[0].onset == f_grid_pos[0].onset, (
+        "Both voices must open on the merged grid's first onset"
+    )
+    assert l_grid_pos[0].is_knot and f_grid_pos[0].is_knot, (
+        "Both voices' first grid position must be a knot (the seed vertical)"
+    )
+
+    n: int = len(merged)
+    beat: list[str] = [classify_beat(onset=o, metre=metre) for o in merged]
+
+    def _legal(gp: GridPosition, lo: int, hi: int) -> list[int]:
+        if gp.is_knot:
+            assert gp.knot_pl is not None
+            return [gp.knot_pl]
+        return list(range(lo, hi + 1))
+
+    l_od: int = leader.opening_degree
+    f_od: int = follower.opening_degree
+    l_final: int | None = leader.final_pl if leader.final_pl is not None else (
+        l_grid_pos[-1].knot_pl
+    )
+    f_final: int | None = follower.final_pl if follower.final_pl is not None else (
+        f_grid_pos[-1].knot_pl
+    )
+
+    n_minus1: int = max(n - 1, 1)
+    inf: float = INF
+
+    # Seed: both voices attack the first onset (both knots).
+    l_seed: int = l_grid_pos[0].knot_pl
+    f_seed: int = f_grid_pos[0].knot_pl
+    assert l_seed is not None and f_seed is not None
+    seed: PairState = (l_seed, l_seed, f_seed, f_seed)
+
+    cost_map: list[dict[PairState, float]] = [{} for _ in range(n)]
+    pred_map: list[dict[PairState, PairState | None]] = [{} for _ in range(n)]
+    cost_map[0][seed] = 0.0
+    pred_map[0][seed] = None
+
+    for p in range(1, n):
+        o: Fraction = merged[p]
+        bs: str = beat[p]
+        prev_bs: str = beat[p - 1]
+        phrase_frac: float = phrase_position_start + (
+            (phrase_position_end - phrase_position_start) * (p / n_minus1)
+        )
+
+        l_i: int | None = l_onset_idx.get(o)
+        f_i: int | None = f_onset_idx.get(o)
+        l_att: bool = l_i is not None
+        f_att: bool = f_i is not None
+
+        l_cands_base: list[int] | None = (
+            _legal(l_grid_pos[l_i], l_low, l_high) if l_att else None
+        )
+        f_cands_base: list[int] | None = (
+            _legal(f_grid_pos[f_i], f_low, f_high) if f_att else None
+        )
+        # pp is "real" (history exists) only from a voice's 3rd attack on,
+        # matching the single-voice t>=2 rule (its grid index >= 2).
+        l_pp_real: bool = l_att and l_i >= 2
+        f_pp_real: bool = f_att and f_i >= 2
+
+        curr_cost: dict[PairState, float] = {}
+        curr_pred: dict[PairState, PairState | None] = {}
+
+        for st, base_cost in cost_map[p - 1].items():
+            l_pp, l_pv, f_pp, f_pv = st
+            l_cands: list[int] = l_cands_base if l_att else [l_pv]
+            f_cands: list[int] = f_cands_base if f_att else [f_pv]
+
+            l_pv_deg: int = _pl_to_degree(pl=l_pv, opening_degree=l_od)
+            f_pv_deg: int = _pl_to_degree(pl=f_pv, opening_degree=f_od)
+
+            for l_c in l_cands:
+                l_c_deg: int = _pl_to_degree(pl=l_c, opening_degree=l_od)
+                l_dir: int = l_c - l_pv
+                for f_c in f_cands:
+                    f_dir: int = f_c - f_pv
+
+                    # --- HARD: spacing ceiling (HC2) ---
+                    if abs(l_c - f_c) > cfg.max_spacing:
+                        continue
+
+                    f_c_deg: int = _pl_to_degree(pl=f_c, opening_degree=f_od)
+
+                    # Oriented vertical (lower voice up): consonance/perfect
+                    # class is direction-sensitive, so measure from whichever
+                    # voice is the register bass to the voice above it. The
+                    # leader's register contract (is_above) fixes the order.
+                    if leader.is_above:
+                        up_c_deg, lo_c_deg = l_c_deg, f_c_deg
+                        up_pv_deg, lo_pv_deg = l_pv_deg, f_pv_deg
+                    else:
+                        up_c_deg, lo_c_deg = f_c_deg, l_c_deg
+                        up_pv_deg, lo_pv_deg = f_pv_deg, l_pv_deg
+                    curr_iv: int = (up_c_deg - lo_c_deg) % 7
+
+                    # --- HARD: anti-stasis / suspension license ---
+                    # Leader, like a cantus, may never repeat its sounding
+                    # pitch on an attack.
+                    if l_att and l_c == l_pv:
+                        continue
+                    f_repeat: bool = f_att and f_c == f_pv
+                    susp_chain: float = 0.0
+                    if f_repeat:
+                        licensed: bool = (
+                            bs == "strong"
+                            and phrase_frac >= cfg.suspension_zone_onset
+                            and (not f_pp_real or f_pp != f_pv)
+                            and _vertical_dissonant(up_c_deg, lo_c_deg, mode)
+                        )
+                        if not licensed:
+                            continue
+                        if f_pp_real and f_pp == f_pv + 1:
+                            susp_chain = cfg.suspension_chain_reward
+                    # Suspension resolution: after a licensed follower repeat
+                    # (its previous two attacks equal), the only legal next
+                    # follower move is a step down (R015).
+                    if (
+                        f_att and f_pp_real and f_pp == f_pv
+                        and f_c != f_pv - 1
+                    ):
+                        continue
+
+                    both_move: bool = l_dir != 0 and f_dir != 0
+
+                    # --- HARD: parallel perfects (HC3) on realised vertical ---
+                    if both_move:
+                        prev_iv: int = (up_pv_deg - lo_pv_deg) % 7
+                        if (
+                            prev_iv in PERFECT_INTERVAL_CLASSES
+                            and curr_iv in PERFECT_INTERVAL_CLASSES
+                            and prev_iv == curr_iv
+                            and (f_dir > 0) == (l_dir > 0)
+                        ):
+                            continue
+                        # HC6: similar-motion leaps into a perfect consonance
+                        if (
+                            (f_dir > 0) == (l_dir > 0)
+                            and abs(f_dir) >= 2 and abs(l_dir) >= 2
+                            and curr_iv in PERFECT_INTERVAL_CLASSES
+                        ):
+                            continue
+
+                    # --- HARD: unprepared strong-beat dissonance (R015) on
+                    # the DEPARTED vertical. Legal only if at least one voice
+                    # attacking now treats it (suspension or accented passing):
+                    # the checker errors only when NEITHER voice is prepared. ---
+                    if prev_bs == "strong" and _vertical_dissonant(
+                        up_pv_deg, lo_pv_deg, mode
+                    ):
+                        treated: bool = (
+                            f_att and _dissonance_treated(
+                                approach_pl=(f_pp if f_pp_real else None),
+                                voice_pl=f_pv, departure_pl=f_c,
+                            )
+                        ) or (
+                            l_att and _dissonance_treated(
+                                approach_pl=(l_pp if l_pp_real else None),
+                                voice_pl=l_pv, departure_pl=l_c,
+                            )
+                        )
+                        if not treated:
+                            continue
+
+                    # === SOFT COSTS ===
+                    c: float = base_cost + susp_chain
+
+                    # Leader melodic (only when it attacks)
+                    if l_att:
+                        c += _voice_melodic_cost(
+                            pp=(l_pp if l_pp_real else None), pv=l_pv, cc=l_c,
+                            deg=l_c_deg, beat=bs, phrase_frac=phrase_frac,
+                            final_pl=l_final,
+                            chord_tones=l_grid_pos[l_i].chord_tones,
+                            lt_deg=l_grid_pos[l_i].leading_tone_degree,
+                            figure_t=(leader.figure_targets[l_i]
+                                      if leader.figure_targets is not None else None),
+                            contour_t=l_contour[l_i], cfg=cfg,
+                        )
+                    if f_att:
+                        c += _voice_melodic_cost(
+                            pp=(f_pp if f_pp_real else None), pv=f_pv, cc=f_c,
+                            deg=f_c_deg, beat=bs, phrase_frac=phrase_frac,
+                            final_pl=f_final,
+                            chord_tones=f_grid_pos[f_i].chord_tones,
+                            lt_deg=f_grid_pos[f_i].leading_tone_degree,
+                            figure_t=(follower.figure_targets[f_i]
+                                      if follower.figure_targets is not None else None),
+                            contour_t=f_contour[f_i], cfg=cfg,
+                        )
+
+                    # Pairwise costs on the realised vertical (oriented).
+                    c += motion_cost(
+                        prev_follower_pl=f_pv, curr_follower_pl=f_c,
+                        prev_leader_pl=l_pv, curr_leader_pl=l_c, config=cfg,
+                    )
+                    # Direct motion into a perfect consonance (similar motion).
+                    if (
+                        both_move and (f_dir > 0) == (l_dir > 0)
+                        and curr_iv in PERFECT_INTERVAL_CLASSES
+                    ):
+                        c += cfg.direct_perfect_cost
+                    c += spacing_cost(follower_pl=f_c, leader_pl=l_c, config=cfg)
+                    # Perfect consonance on a strong beat (soft taste cost).
+                    if bs == "strong" and curr_iv in PERFECT_INTERVAL_CLASSES:
+                        c += cfg.perfect_on_strong_cost
+                    # Voice crossing: is_above means the LEADER sounds above
+                    # the follower (the kernel's contract).
+                    c += voice_crossing_cost(
+                        follower_pl=f_c, leader_pl=l_c,
+                        is_above=leader.is_above, config=cfg,
+                    )
+                    # Dissonance soft cost on the departed vertical (oriented),
+                    # attributed to the resolver (the voice attacking now).
+                    # Weak/moderate dissonances stay soft; the strong-beat
+                    # ERROR case was already hard-vetoed above.
+                    if f_att:
+                        c += _pair_dissonance_cost(
+                            upper_degree=up_pv_deg, lower_degree=lo_pv_deg,
+                            beat_strength=prev_bs,
+                            approach_pl=(f_pp if f_pp_real else None),
+                            voice_pl=f_pv, departure_pl=f_c,
+                            mode=mode, config=cfg,
+                        )
+                    elif l_att:
+                        c += _pair_dissonance_cost(
+                            upper_degree=up_pv_deg, lower_degree=lo_pv_deg,
+                            beat_strength=prev_bs,
+                            approach_pl=(l_pp if l_pp_real else None),
+                            voice_pl=l_pv, departure_pl=l_c,
+                            mode=mode, config=cfg,
+                        )
+
+                    new_l_pp: int = l_pv if l_att else l_pp
+                    new_l_pv: int = l_c if l_att else l_pv
+                    new_f_pp: int = f_pv if f_att else f_pp
+                    new_f_pv: int = f_c if f_att else f_pv
+                    ns: PairState = (new_l_pp, new_l_pv, new_f_pp, new_f_pv)
+
+                    if ns not in curr_cost or c < curr_cost[ns]:
+                        curr_cost[ns] = c
+                        curr_pred[ns] = st
+
+        # Beam prune
+        if len(curr_cost) > cfg.beam_width:
+            top = sorted(curr_cost.items(), key=lambda x: x[1])[:cfg.beam_width]
+            curr_cost = {s: cc for s, cc in top}
+            curr_pred = {s: curr_pred[s] for s, _cc in top}
+
+        if not curr_cost:
+            return None
+        cost_map[p] = curr_cost
+        pred_map[p] = curr_pred
+
+    # Termination: prefer states matching both voices' final pls.
+    best: PairState | None = None
+    best_cost: float = inf
+    for st, c in cost_map[n - 1].items():
+        if l_final is not None and st[1] != l_final:
+            continue
+        if f_final is not None and st[3] != f_final:
+            continue
+        if c < best_cost:
+            best_cost = c
+            best = st
+    if best is None:
+        for st, c in cost_map[n - 1].items():
+            if c < best_cost:
+                best_cost = c
+                best = st
+    if best is None:
+        return None
+
+    # Backtrack the merged path, then sample each voice at its own grid.
+    path: list[PairState] = [best]
+    for p in range(n - 1, 0, -1):
+        pr: PairState | None = pred_map[p].get(path[-1])
+        assert pr is not None, f"Pair backtrack failed at merged position {p}"
+        path.append(pr)
+    path.reverse()
+
+    l_pls_by_onset: dict[Fraction, int] = {}
+    f_pls_by_onset: dict[Fraction, int] = {}
+    for p, st in enumerate(path):
+        l_pls_by_onset[merged[p]] = st[1]
+        f_pls_by_onset[merged[p]] = st[3]
+
+    l_pls: list[int] = [l_pls_by_onset[gp.onset] for gp in l_grid_pos]
+    f_pls: list[int] = [f_pls_by_onset[gp.onset] for gp in f_grid_pos]
+    l_degs: list[int] = [_pl_to_degree(pl=pl, opening_degree=l_od) for pl in l_pls]
+    f_degs: list[int] = [_pl_to_degree(pl=pl, opening_degree=f_od) for pl in f_pls]
+
+    leader_result: SolverResult = SolverResult(
+        degrees=tuple(l_degs), pitch_levels=tuple(l_pls),
+        total_cost=best_cost, cost_breakdown=tuple({} for _ in l_pls),
+    )
+    follower_result: SolverResult = SolverResult(
+        degrees=tuple(f_degs), pitch_levels=tuple(f_pls),
+        total_cost=best_cost, cost_breakdown=tuple({} for _ in f_pls),
+    )
+    return (leader_result, follower_result)
+
+
+def _voice_melodic_cost(
+    pp: int | None,
+    pv: int,
+    cc: int,
+    deg: int,
+    beat: str,
+    phrase_frac: float,
+    final_pl: int | None,
+    chord_tones: frozenset[int] | None,
+    lt_deg: int | None,
+    figure_t: int | None,
+    contour_t: int,
+    cfg: SolverConfig,
+) -> float:
+    """A single voice's melodic (voice-internal) cost for an attack moving
+    pv -> cc. Mirrors the melodic terms of `transition_cost`; the run penalty
+    is omitted to match `_find_path`'s inner loop."""
+    total: float = step_cost(prev_pl=pv, curr_pl=cc, config=cfg)
+    total += leap_recovery_cost(prev_prev_pl=pp, prev_pl=pv, curr_pl=cc, config=cfg)
+    total += zigzag_cost(prev_prev_pl=pp, prev_pl=pv, curr_pl=cc, config=cfg)
+    total += pitch_return_cost(prev_prev_pl=pp, curr_pl=cc, config=cfg)
+    total += chord_tone_cost(
+        follower_degree=deg, chord_tones=chord_tones,
+        beat_strength=beat, config=cfg,
+    )
+    if lt_deg is not None and deg == lt_deg:
+        total += cfg.leading_tone_bonus
+    if final_pl is not None:
+        total += phrase_position_cost(
+            curr_pl=cc, target_pl=final_pl,
+            phrase_position=phrase_frac, config=cfg,
+        )
+    if figure_t is not None:
+        total += cfg.figure_target_cost * abs(cc - figure_t)
+    else:
+        total += contour_cost(curr_pl=cc, contour_target_pl=contour_t, config=cfg)
+    return total

@@ -11,7 +11,9 @@ from episode.episode_solver import (
     PERFECT_INTERVAL_CLASSES,
     EpisodeKnot,
     ExistingVoiceGrid,
+    PairVoiceInput,
     SolverConfig,
+    solve_episode_pair,
     chord_tone_cost,
     contour_cost,
     direct_perfect_cost,
@@ -807,3 +809,191 @@ class CheckLeadingToneBonus:
         assert result.degrees[1] != 7, (
             f"bonus fired without a warrant: {result.degrees}"
         )
+
+
+# ---------------------------------------------------------------------------
+# 9.x Joint pair solve (#0057 / #0054 / #0044 / #0050 / #0051 / #0052)
+# ---------------------------------------------------------------------------
+
+
+def _quarter_grid(n: int) -> list[tuple[Fraction, Fraction]]:
+    return [(Fraction(i, 4), Fraction(1, 4)) for i in range(n)]
+
+
+def _merged_parallels(
+    leader,
+    follower,
+    l_grid: list[tuple[Fraction, Fraction]],
+    f_grid: list[tuple[Fraction, Fraction]],
+    l_od: int,
+    f_od: int,
+) -> list[Fraction]:
+    """Onsets where the realised pair forms a parallel perfect across the
+    previous merged common offset (the surface the checker would flag)."""
+    def deg(pl: int, od: int) -> int:
+        return ((od - 1 + pl) % 7) + 1
+
+    l_at: dict[Fraction, int] = {
+        o: leader.pitch_levels[i] for i, (o, _d) in enumerate(l_grid)
+    }
+    f_at: dict[Fraction, int] = {
+        o: follower.pitch_levels[i] for i, (o, _d) in enumerate(f_grid)
+    }
+    merged: list[Fraction] = sorted(set(l_at) | set(f_at))
+    l_sound: list[int] = []
+    f_sound: list[int] = []
+    lc: int = l_at[merged[0]]
+    fc: int = f_at[merged[0]]
+    for o in merged:
+        lc = l_at.get(o, lc)
+        fc = f_at.get(o, fc)
+        l_sound.append(lc)
+        f_sound.append(fc)
+    bad: list[Fraction] = []
+    for i in range(1, len(merged)):
+        l_dir: int = l_sound[i] - l_sound[i - 1]
+        f_dir: int = f_sound[i] - f_sound[i - 1]
+        if l_dir == 0 or f_dir == 0:
+            continue
+        prev_iv: int = (deg(f_sound[i - 1], f_od) - deg(l_sound[i - 1], l_od)) % 7
+        curr_iv: int = (deg(f_sound[i], f_od) - deg(l_sound[i], l_od)) % 7
+        if (
+            prev_iv in PERFECT_INTERVAL_CLASSES
+            and curr_iv in PERFECT_INTERVAL_CLASSES
+            and prev_iv == curr_iv
+            and (l_dir > 0) == (f_dir > 0)
+        ):
+            bad.append(merged[i])
+    return bad
+
+
+class CheckSolveEpisodePair:
+    def check_clean_pair_returns_knots(self) -> None:
+        """A consonant, parallel-free all-knot pair solves to exactly its
+        knots (the constraint must not distort a clean skeleton)."""
+        grid = _quarter_grid(4)
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=o, degree=((2 + (i % 2)) % 7) + 1,
+                               pitch_level=2 + (i % 2))
+                   for i, (o, _d) in enumerate(grid)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=o, degree=((i % 2)) + 1, pitch_level=i % 2)
+                   for i, (o, _d) in enumerate(grid)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+        )
+        out = solve_episode_pair(leader=leader, follower=follower,
+                                 metre=(4, 4), mode="major")
+        assert out is not None, "clean pair must be feasible"
+        lr, fr = out
+        assert lr.pitch_levels == (2, 3, 2, 3), lr.pitch_levels
+        assert fr.pitch_levels == (0, 1, 0, 1), fr.pitch_levels
+
+    def check_rejects_pinned_parallel_fifths(self) -> None:
+        """Two all-knot voices pinned into ascending parallel fifths have no
+        feasible realised path -> None (the residue the planner must fix,
+        #0054). FALSIFIES the HC3 veto: drop it and this returns a result."""
+        grid = _quarter_grid(2)
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=6, pitch_level=5)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
+        )
+        out = solve_episode_pair(leader=leader, follower=follower,
+                                 metre=(4, 4), mode="major")
+        assert out is None, "pinned parallel fifths must be infeasible"
+
+    def check_rejects_pinned_unprepared_strong_dissonance(self) -> None:
+        """A dissonant strong-beat opening knot pair (a fourth, approached
+        from nothing) cannot be left without an unprepared-dissonance error,
+        so the solve is infeasible -> None. FALSIFIES the R015 hard veto."""
+        grid = [(Fraction(0), Fraction(1, 2)), (Fraction(1, 2), Fraction(1, 2))]
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=2, pitch_level=1)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=4, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=1)],
+            pl_low=-7, pl_high=7, opening_degree=4, is_above=True,
+        )
+        out = solve_episode_pair(leader=leader, follower=follower,
+                                 metre=(4, 4), mode="major")
+        assert out is None, "pinned unprepared strong dissonance must be infeasible"
+
+    def check_free_follower_routes_around_parallel(self) -> None:
+        """Endpoints pinned to fifths, the middle free: the organum path
+        (stepwise parallel fifths) is forbidden, so the free middle position
+        must break the parallel. The solve succeeds and is parallel-free."""
+        grid = _quarter_grid(3)
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=7, pitch_level=6)],
+            pl_low=0, pl_high=7, opening_degree=1, is_above=True,
+        )
+        out = solve_episode_pair(leader=leader, follower=follower,
+                                 metre=(4, 4), mode="major")
+        assert out is not None, "must be feasible by breaking the parallel"
+        lr, fr = out
+        bad = _merged_parallels(
+            leader=lr, follower=fr, l_grid=grid, f_grid=grid,
+            l_od=1, f_od=1,
+        )
+        assert not bad, f"realised parallel perfect at {bad}"
+        assert fr.pitch_levels[1] != 5, fr.pitch_levels
+
+    def check_subgrid_parallel_seen_across_sustain(self) -> None:
+        """The #0057 mechanism: the leader runs on quavers (a diminution)
+        while the follower sustains across them, then the follower MOVES at
+        its next attack. The previous common offset is then a leader sub-grid
+        note -- exactly the offset the attack-sampled per-voice solve resampled
+        away. On the merged grid that offset is real, so a sub-grid parallel
+        is prevented. Leader free interior, follower endpoints organum-fifths:
+        the solve stays feasible and parallel-free on the full merged grid
+        (sub-grid offsets included)."""
+        l_grid = [(Fraction(i, 8), Fraction(1, 8)) for i in range(5)]
+        f_grid = [(Fraction(0), Fraction(1, 4)),
+                  (Fraction(1, 4), Fraction(1, 4)),
+                  (Fraction(1, 2), Fraction(1, 4))]
+        leader = PairVoiceInput(
+            rhythm_grid=l_grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=f_grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=4),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=7, pitch_level=6)],
+            pl_low=0, pl_high=7, opening_degree=1, is_above=True,
+        )
+        out = solve_episode_pair(leader=leader, follower=follower,
+                                 metre=(4, 4), mode="major")
+        assert out is not None, "must be feasible with a free leader interior"
+        lr, fr = out
+        bad = _merged_parallels(
+            leader=lr, follower=fr, l_grid=l_grid, f_grid=f_grid,
+            l_od=1, f_od=1,
+        )
+        assert not bad, f"realised sub-grid parallel at {bad}"
