@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-06-19 23:30 — #0067 fix wired (crossed minor 2nd), corrected from a wrong first diagnosis
+
+Clearing the M0 subjects findings (operator: "ready for phase b"), #0067
+first. Re-diagnosed it from the data and **reversed the initial call**:
+
+- First hypothesis (terminal exposed 2nd) was **wrong** — seed 3331
+  (liked) has a byte-identical close, so it can't be the discriminator,
+  and gating it would have silently re-rolled an approved subject.
+- The real fault, confirmed across the whole M0 batch in the C-major
+  home-key statement (the key the subjects tab plays): a **crossed minor
+  2nd** at onset 1.75 ("bar 2.5") — the CS a *semitone* above the
+  subject. Seed 44 is the only seed with one; the liked seeds have none,
+  an uncrossed minor 2nd, or a crossed *major* 2nd (all tolerated).
+  check_piece misses it entirely (stepwise, so #0062's leap-isolation
+  never fires).
+
+**Landed (wire-but-zeroed):** `REJECT_CROSSED_MINOR_SECOND`
+(sg_tunables `reject_crossed_minor_second`, default 0). `_attempt_pair`
+rejects a pair whose **home-key** statement holds a crossed minor 2nd
+(`_crossed_minor_seconds` over `_realise_pair_statement`). Home-key only
+because a crossing's quality is mode-dependent (unlike the
+transposition-invariant parallel/dissonance walk) — judging every mode
+would re-roll 13/3331 on their A-minor crossings. Lab toggle added
+(subject·pair group). Four falsifiable fixtures.
+
+**Evaluation (real lab audition path, same operator knobs):** with the
+flag armed, 13/42/43/3331 are **byte-identical** (no regression) and
+seed 44 alone changes to `4d05b06d…` with no home-key crossed minor 2nd.
+Suite 576 green; validate.py OK.
+
+**Not closed:** awaits the operator arming the lab knob, regenerating
+seed 44, and auditioning the replacement (closes on the ear, not a soft
+term). #0062 episode-side and #0063 still to clear.
+
 ## 2026-06-19 22:45 — M0 subjects listening: seed-44 fault filed as #0067
 
 Operator ran the M0 sixth-listening **subjects** pass (lab subjects tab,

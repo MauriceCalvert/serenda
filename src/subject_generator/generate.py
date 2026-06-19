@@ -27,6 +27,7 @@ from subject_generator.sg_constants import (
     LINE_SPAN_SAFETY_CEILING,
     LINE_SPAN_SOFT_TARGET,
     OBLIQUE_MOTION_BONUS,
+    REJECT_CROSSED_MINOR_SECOND,
     SEED_COUNT,
     SPAN_BONUS,
     SPAN_EXCESS_PENALTY,
@@ -563,6 +564,76 @@ _PAIR_SEED_STRIDE: int = 100_003  # prime stride keeps retry seeds disjoint
 MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
 
 
+# The octave-invariant hard faults the statement walk always rejects on:
+# parallels survive any octave anchoring, an unprepared dissonance is a
+# clang at any transposition. A crossed minor 2nd is NOT here — check_piece
+# does not emit it (the clash is stepwise, so #0062's leap-isolation test
+# never fires), and a crossing's quality (major vs minor 2nd) is mode-
+# dependent, so unlike these it is NOT judged across every journey mode but
+# in the home key alone (see _attempt_pair, #0067).
+_PAIR_GATE_HARD_KINDS: tuple[str, ...] = (
+    "parallel_perfect", "unprepared_dissonance",
+)
+
+
+def _realise_pair_statement(pair: GeneratedSubjectPair, key: str) -> list:
+    """The pair's canonical statement alignment in *key* — subject anchored
+    an octave above the CS, contours from the pair's own pitch levels. The
+    one place the statement is realised for both the parallel/dissonance walk
+    and the crossed-second check."""
+    from subject_generator.harmony import realise_statement_voices
+    return realise_statement_voices(
+        voices=[
+            (list(pair.subject_degrees), list(pair.subject_durations),
+             list(pair.subject_pitch_levels), 5),
+            (list(pair.cs1_degrees), list(pair.cs1_durations),
+             list(pair.cs1_pitch_levels), 4),
+        ],
+        key=key,
+        metre=pair.metre,
+    )
+
+
+def _crossed_minor_seconds(notes: list) -> list:
+    """Vertical minor 2nds (a semitone) where the lower-role voice (1, the
+    countersubject) crosses ABOVE the upper-role voice (0, the subject) —
+    the harsh 'wrong-side' semitone the ear flags (#0067, seed 44 bar 2.5).
+
+    The discriminator the ear uses, confirmed across the M0 batch: an
+    UNCROSSED minor 2nd (subject above CS) and a CROSSED MAJOR 2nd (seeds
+    13/3331, liked) are both tolerated; only the crossed semitone offends.
+    check_piece misses it because the notes are stepwise (no leap isolation,
+    so the #0062 detector is silent), which is why this lives in the gate.
+
+    Sampled at every onset — the sounding sonority changes only at attacks —
+    so a clash where one voice sustains under the other's attack is caught.
+    Returns a PieceFault per offending offset so the gate and its rejection
+    log treat it like any other intrinsic statement fault."""
+    from checker.piece_checker import PieceFault
+    hits: list = []
+    for t in sorted({n.onset for n in notes}):
+        sounding: dict = {}
+        for n in notes:
+            if n.onset <= t < n.onset + n.duration:
+                sounding[n.voice] = n
+        upper = sounding.get(0)
+        lower = sounding.get(1)
+        if upper is None or lower is None:
+            continue
+        if lower.pitch > upper.pitch and (lower.pitch - upper.pitch) % 12 == 1:
+            hits.append(PieceFault(
+                kind="crossed_minor_second",
+                onset=t,
+                voices=(0, 1),
+                detail=(
+                    f"crossed minor 2nd: countersubject (v1, {lower.pitch}) a "
+                    f"semitone ABOVE the subject (v0, {upper.pitch}) — the harsh "
+                    f"'wrong-side' clash the ear flags (#0067)"
+                ),
+            ))
+    return hits
+
+
 def _pair_statement_faults(
     pair: GeneratedSubjectPair,
     key: str,
@@ -573,22 +644,9 @@ def _pair_statement_faults(
     downstream octave anchoring can remove them while the contour
     (the pair explicit pitch levels) is honoured."""
     from checker.piece_checker import check_piece
-    from subject_generator.harmony import realise_statement_voices
-    notes = realise_statement_voices(
-        voices=[
-            (list(pair.subject_degrees), list(pair.subject_durations),
-             list(pair.subject_pitch_levels), 5),
-            (list(pair.cs1_degrees), list(pair.cs1_durations),
-             list(pair.cs1_pitch_levels), 4),
-        ],
-        key=key,
-        metre=pair.metre,
-    )
+    notes = _realise_pair_statement(pair=pair, key=key)
     faults = check_piece(notes=notes, metre=pair.metre)
-    return [
-        f for f in faults
-        if f.kind in ("parallel_perfect", "unprepared_dissonance")
-    ]
+    return [f for f in faults if f.kind in _PAIR_GATE_HARD_KINDS]
 
 
 def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
@@ -644,6 +702,15 @@ def _attempt_pair(
     faults: list = []
     for key in _pair_gate_keys(brief=brief):
         faults.extend(_pair_statement_faults(pair=pair, key=key))
+    if REJECT_CROSSED_MINOR_SECOND:
+        # A crossing's quality is mode-dependent (a crossed major 2nd in the
+        # home key is a crossed minor 2nd in the relative minor), so unlike
+        # the parallel/dissonance walk above this is judged in the HOME KEY
+        # only — the key the subjects-tab audition plays and the operator's
+        # ear ruled on (#0067). Wire-but-zeroed: skipped entirely by default.
+        faults.extend(_crossed_minor_seconds(
+            notes=_realise_pair_statement(pair=pair, key=brief.home_key),
+        ))
     if faults:
         _log_statement_rejection(pair=pair, seed=seed, faults=faults)
         return None

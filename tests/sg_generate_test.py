@@ -327,6 +327,96 @@ def check_generate_pair_invertible() -> None:
 
 
 # ---------------------------------------------------------------------------
+# #0067 — the pair-statement gate must reject a CROSSED minor 2nd (the lower
+# voice a semitone above the subject) when armed, and stay byte-identical
+# when zeroed. The discriminator the M0 ear used: an uncrossed minor 2nd and
+# a crossed MAJOR 2nd are tolerated; only the crossed semitone offends.
+# Notes are realised octave-normalised (subject anchor 5, CS anchor 4), so a
+# crossing is the CS midi rising above the subject's.
+# ---------------------------------------------------------------------------
+
+
+def _note(onset, pitch, voice, duration="1/4"):
+    from types import SimpleNamespace
+    return SimpleNamespace(onset=Fraction(onset), pitch=pitch, voice=voice,
+                           duration=Fraction(duration))
+
+
+def check_crossed_minor_second_rejects_crossed_semitone() -> None:
+    """Seed 44's clash: v1 a semitone ABOVE v0 (B3=59 under C4=60, crossed)
+    is the fault the gate must catch."""
+    from subject_generator.generate import _crossed_minor_seconds
+    notes = [_note(0, 59, 0), _note(0, 60, 1)]   # v1 (60) one semitone over v0 (59)
+    hits = _crossed_minor_seconds(notes=notes)
+    assert [f.onset for f in hits] == [Fraction(0)], (
+        f"a crossed minor 2nd must be caught; got {[(f.kind, f.onset) for f in hits]}"
+    )
+
+
+def check_crossed_minor_second_ignores_tolerated_clashes() -> None:
+    """Falsifiable guard: an UNCROSSED minor 2nd (subject above CS, the
+    tolerated 0.625 case) and a CROSSED MAJOR 2nd (seeds 13/3331, liked)
+    must both pass — only the crossed semitone is the fault."""
+    from subject_generator.generate import _crossed_minor_seconds
+    uncrossed_m2 = [_note(0, 60, 0), _note(0, 59, 1)]   # v0 above v1 by a semitone
+    crossed_M2 = [_note(0, 55, 0), _note(0, 57, 1)]     # v1 a WHOLE tone over v0
+    assert _crossed_minor_seconds(notes=uncrossed_m2) == [], (
+        "an uncrossed minor 2nd (subject above CS) must be tolerated"
+    )
+    assert _crossed_minor_seconds(notes=crossed_M2) == [], (
+        "a crossed MAJOR 2nd (seeds 13/3331) must be tolerated"
+    )
+
+
+def _seed44_pairlike():
+    """The seed-44 pair's musical content as a lightweight stand-in.
+    Verbatim from tools/lab/subjects/full-C-44.subject.yaml — its statement
+    in C major holds the crossed minor 2nd the operator flagged at bar 2.5."""
+    from types import SimpleNamespace
+    f = lambda xs: [Fraction(x) for x in xs]
+    return SimpleNamespace(
+        subject_degrees=[1, 7, 2, 1, 5, 6, 7, 1, 6, 7, 1, 3, 2, 1, 7, 5],
+        subject_durations=f(["1/8", "1/4", "1/8", "1/4", "1/16", "1/16",
+                             "1/8", "1/2", "1/4", "1/4", "3/8", "1/16",
+                             "1/16", "1/8", "1/8", "1/4"]),
+        subject_pitch_levels=[0, -1, 1, 0, -3, -2, -1, 0, -2, -1, 0, 2, 1,
+                              0, -1, -3],
+        cs1_degrees=[3, 4, 5, 2, 6, 7, 1, 2, 6, 4, 5, 1, 7, 6, 4, 3, 2, 6],
+        cs1_durations=f(["1/8"] * 8 + ["1/2"] + ["1/8"] * 8 + ["1/2"]),
+        cs1_pitch_levels=[0, 1, 2, -1, 3, 4, 5, 6, 3, 1, 2, 5, 4, 3, 1, 0,
+                          -1, 3],
+        metre=(4, 4),
+    )
+
+
+def check_home_key_realisation_catches_seed44() -> None:
+    """The home-key statement of the seed-44 pair carries the crossed minor
+    2nd at bar 2 beat 4 (onset 1.75). This is the realisation + detection the
+    armed gate runs in the home key — the operator-flagged clash."""
+    from subject_generator.generate import (
+        _crossed_minor_seconds, _realise_pair_statement,
+    )
+    notes = _realise_pair_statement(pair=_seed44_pairlike(), key="C")
+    hits = _crossed_minor_seconds(notes=notes)
+    assert [float(f.onset) for f in hits] == [1.75], (
+        f"the seed-44 home-key statement must flag a crossed minor 2nd at "
+        f"1.75; got {[(f.kind, float(f.onset)) for f in hits]}"
+    )
+
+
+def check_pair_statement_faults_excludes_crossed_second() -> None:
+    """_pair_statement_faults stays pure — its allowlist is the two hard
+    kinds only. The seed-44 statement holds a crossed minor 2nd and an
+    exposed_second (#0062 warning), but neither is a gate hard-kind, so the
+    per-key walk returns nothing. The crossed-2nd check lives in _attempt_pair
+    (home-key-scoped), not here."""
+    from subject_generator.generate import _pair_statement_faults
+    assert _pair_statement_faults(pair=_seed44_pairlike(), key="C") == [], (
+        "the per-key statement walk must not gate on crossed/ exposed seconds"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Fugue code path tests
 # ---------------------------------------------------------------------------
 

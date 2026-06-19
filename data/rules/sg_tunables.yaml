@@ -33,6 +33,17 @@ kopfmotiv_min_pool: 20       # pool refills below this size
 
 # --- Pair quality ---
 complementarity_min: 0.3     # min rhythmic complementarity subject/CS
+# #0067 (v1.6 M0, wire-but-zeroed): reject a pair whose statement alignment
+# contains a CROSSED minor 2nd — the lower-role voice (countersubject)
+# sounding a semitone ABOVE the subject. This is the seed-44 "bar 2.5"
+# clash the ear flagged; check_piece misses it (the notes are stepwise, so
+# #0062's leap-isolation test never fires). It is the discriminator the ear
+# uses: a crossed MAJOR 2nd (seeds 13/3331) and an uncrossed minor 2nd
+# (subject above CS) are both tolerated; only the crossed semitone offends.
+# 0 = frozen behaviour (the clash is admitted). 1 = the gate rejects it,
+# forcing the deterministic retry to a cleaner pair. Awaits the M0 subjects
+# re-audition before the default moves.
+reject_crossed_minor_second: 0
 
 # --- Subject continuation objective weights (phase 3 CP-SAT) ---
 figure_weight: 100           # figure regularity

@@ -219,6 +219,15 @@ SLOTS_PER_WHOLE_NOTE:  int = 16
 COMPLEMENTARITY_MIN: float = tunable_float("complementarity_min")
 PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 
+# #0067 (v1.6 M0, wire-but-zeroed): when set, the pair-statement gate also
+# rejects a pair whose statement contains a CROSSED minor 2nd (the lower-
+# role voice a semitone above the subject — the seed-44 "bar 2.5" clash
+# check_piece misses). 0 = frozen behaviour (the clash is admitted); the
+# gate's hard kinds stay parallel_perfect / unprepared_dissonance only.
+REJECT_CROSSED_MINOR_SECOND: bool = bool(
+    tunable_int("reject_crossed_minor_second"),
+)
+
 # ---------------------------------------------------------------------------
 # Suspension chain weights
 # ---------------------------------------------------------------------------
