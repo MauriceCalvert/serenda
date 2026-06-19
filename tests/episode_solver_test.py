@@ -914,9 +914,10 @@ class CheckSolveEpisodePair:
         assert out is None, "pinned parallel fifths must be infeasible"
 
     def check_rejects_pinned_unprepared_strong_dissonance(self) -> None:
-        """A dissonant strong-beat opening knot pair (a fourth, approached
-        from nothing) cannot be left without an unprepared-dissonance error,
-        so the solve is infeasible -> None. FALSIFIES the R015 hard veto."""
+        """A dissonant strong-beat knot pair (a fourth, approached from
+        nothing) cannot be left without an unprepared-dissonance error, so in
+        the CADENCE ZONE (where R015 is an error, D012) the solve is infeasible
+        -> None. FALSIFIES the cadence-scoped R015 hard veto."""
         grid = [(Fraction(0), Fraction(1, 2)), (Fraction(1, 2), Fraction(1, 2))]
         leader = PairVoiceInput(
             rhythm_grid=grid,
@@ -930,9 +931,35 @@ class CheckSolveEpisodePair:
                    EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=1)],
             pl_low=-7, pl_high=7, opening_degree=4, is_above=True,
         )
-        out = solve_episode_pair(leader=leader, follower=follower,
-                                 metre=(4, 4), mode="major")
+        out = solve_episode_pair(
+            leader=leader, follower=follower, metre=(4, 4), mode="major",
+            phrase_position_start=1.0, phrase_position_end=1.0,
+        )
         assert out is None, "pinned unprepared strong dissonance must be infeasible"
+
+    def check_noncadence_strong_dissonance_is_soft_not_hard(self) -> None:
+        """D012: outside the cadence zone an unprepared strong dissonance is a
+        WARNING, not an error -- the joint solve must NOT hard-veto it. The
+        same pinned fourth that is infeasible in the cadence zone solves fine
+        at phrase position 0 (it is priced, not forbidden)."""
+        grid = [(Fraction(0), Fraction(1, 2)), (Fraction(1, 2), Fraction(1, 2))]
+        leader = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=2, pitch_level=1)],
+            pl_low=-7, pl_high=7, opening_degree=1, is_above=False,
+        )
+        follower = PairVoiceInput(
+            rhythm_grid=grid,
+            knots=[EpisodeKnot(onset=Fraction(0), degree=4, pitch_level=0),
+                   EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=1)],
+            pl_low=-7, pl_high=7, opening_degree=4, is_above=True,
+        )
+        out = solve_episode_pair(
+            leader=leader, follower=follower, metre=(4, 4), mode="major",
+            phrase_position_start=0.0, phrase_position_end=0.0,
+        )
+        assert out is not None, "non-cadence strong dissonance must stay soft"
 
     def check_free_follower_routes_around_parallel(self) -> None:
         """Endpoints pinned to fifths, the middle free: the organum path

@@ -1815,6 +1815,9 @@ def solve_episode_pair(
         phrase_frac: float = phrase_position_start + (
             (phrase_position_end - phrase_position_start) * (p / n_minus1)
         )
+        phrase_frac_prev: float = phrase_position_start + (
+            (phrase_position_end - phrase_position_start) * ((p - 1) / n_minus1)
+        )
 
         l_i: int | None = l_onset_idx.get(o)
         f_i: int | None = f_onset_idx.get(o)
@@ -1913,11 +1916,18 @@ def solve_episode_pair(
                             continue
 
                     # --- HARD: unprepared strong-beat dissonance (R015) on
-                    # the DEPARTED vertical. Legal only if at least one voice
-                    # attacking now treats it (suspension or accented passing):
-                    # the checker errors only when NEITHER voice is prepared. ---
-                    if prev_bs == "strong" and _vertical_dissonant(
-                        up_pv_deg, lo_pv_deg, mode
+                    # the DEPARTED vertical -- CADENCE-SCOPED (D012). The
+                    # checker errors on an unprepared strong dissonance only at
+                    # an authentic cadence and downgrades it to a warning
+                    # elsewhere; D012 forbids applying the Fux-strict rule
+                    # uniformly. So this is hard only in the pre-cadential zone
+                    # (phrase_frac >= cadence_onset); outside it the dissonance
+                    # stays a soft cost. Legal where at least one attacking
+                    # voice treats it (suspension or accented passing). ---
+                    if (
+                        prev_bs == "strong"
+                        and phrase_frac_prev >= cfg.cadence_onset
+                        and _vertical_dissonant(up_pv_deg, lo_pv_deg, mode)
                     ):
                         treated: bool = (
                             f_att and _dissonance_treated(
