@@ -326,7 +326,7 @@ function fmt(v, step) {
   return Number(v).toFixed(d);
 }
 // Persistent panels — re-parented across renders, never rebuilt.
-let candsPane = null, runsPane = null, subjPane = null;
+let candsPane = null, runsPane = null, subjPane = null, gpPane = null;
 
 function persistOrder(root) {
   // Merge: panels currently hidden by a chip filter must keep their
@@ -377,6 +377,7 @@ function renderGroups() {
   if (!candsPane) candsPane = $("candspanel");
   if (!runsPane) runsPane = $("runspanel");
   if (!subjPane) subjPane = $("subjectspanel");
+  if (!gpPane) gpPane = $("gesturepoolpanel");
   let sgPanel = null;
   for (const g of state.manifest.groups) {
     if (state.hidden[g.id]) continue;   // hidden via its chip toggle
@@ -413,6 +414,8 @@ function renderGroups() {
     root.appendChild(div);
     if (g.id === "subject_kopfmotiv") sgPanel = div;
   }
+  gpPane.dataset.wid = "gesturepoolpanel";
+  root.appendChild(gpPane);
   candsPane.dataset.wid = "candspanel";
   runsPane.dataset.wid = "runspanel";
   subjPane.dataset.wid = "subjectspanel";
