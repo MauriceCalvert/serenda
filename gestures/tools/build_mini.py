@@ -72,15 +72,10 @@ def _select_piece_ids(
     return sorted(rng.sample(all_ids, n_pieces))
 
 
-def build_mini(
-    src_path: str,
-    dst_path: str,
-    n_pieces: int,
-    n_notes: int,
-    like_patterns: Optional[List[str]],
-    seed: int,
-) -> None:
+def build_subset(src_path: str, dst_path: str, piece_ids: List[int], n_notes: int) -> None:
+    """Copy a schema-faithful subset: given pieces, first n_notes of each."""
     assert os.path.exists(src_path), f"source db not found: {src_path}"
+    assert piece_ids, "no piece ids to extract"
     if os.path.exists(dst_path):
         os.remove(dst_path)
     src = sqlite3.connect(f"file:{src_path}?mode=ro", uri=True)
@@ -88,12 +83,9 @@ def build_mini(
 
     tables = [t for t in _PIECE_SCOPED if _table_exists(src, t)] + ["tNote"]
     _create_schema(src, dst, tables)
-
-    piece_ids = _select_piece_ids(src, n_pieces, like_patterns, seed)
     id_list = ",".join(str(p) for p in piece_ids)
 
     note_columns = _columns(src, "tNote")
-    total_notes = 0
     for table in _PIECE_SCOPED:
         if not _table_exists(src, table):
             continue
@@ -104,28 +96,41 @@ def build_mini(
         ).fetchall()
         _insert_rows(dst, table, columns, rows)
 
-    # tNote: first n_notes per piece, ordered like the production loader.
-    for piece_id in piece_ids:
-        track_rows = src.execute(
-            "SELECT ID FROM tTrack WHERE piece=?", (piece_id,)
-        ).fetchall()
-        track_ids = [r[0] for r in track_rows]
-        if not track_ids:
-            continue
-        track_list = ",".join(str(t) for t in track_ids)
-        note_rows = src.execute(
-            f"SELECT {', '.join(note_columns)} FROM tNote "
-            f"WHERE track IN ({track_list}) "
-            f"ORDER BY rawOffset, -midiNote, rawDuration LIMIT {n_notes}"
-        ).fetchall()
-        _insert_rows(dst, "tNote", note_columns, note_rows)
-        total_notes += len(note_rows)
+    # tNote: first n_notes per piece in ONE windowed pass (per-piece queries are
+    # catastrophic on a large unindexed source).
+    aliased = ", ".join(f"n.{c}" for c in note_columns)
+    note_rows = src.execute(
+        f"SELECT {', '.join(note_columns)} FROM ("
+        f"  SELECT {aliased}, ROW_NUMBER() OVER ("
+        f"    PARTITION BY t.piece ORDER BY n.rawOffset, -n.midiNote, n.rawDuration"
+        f"  ) AS rn"
+        f"  FROM tNote n JOIN tTrack t ON n.track = t.ID"
+        f"  WHERE t.piece IN ({id_list})"
+        f") WHERE rn <= {n_notes}"
+    ).fetchall()
+    _insert_rows(dst, "tNote", note_columns, note_rows)
+    total_notes = len(note_rows)
 
     dst.commit()
     dst.close()
     src.close()
     print(f"{os.path.basename(dst_path)}: {len(piece_ids)} pieces, {total_notes} notes "
-          f"(<= {n_notes}/piece), like={like_patterns}")
+          f"(<= {n_notes}/piece)")
+
+
+def build_mini(
+    src_path: str,
+    dst_path: str,
+    n_pieces: int,
+    n_notes: int,
+    like_patterns: Optional[List[str]],
+    seed: int,
+) -> None:
+    assert os.path.exists(src_path), f"source db not found: {src_path}"
+    src = sqlite3.connect(f"file:{src_path}?mode=ro", uri=True)
+    piece_ids = _select_piece_ids(src, n_pieces, like_patterns, seed)
+    src.close()
+    build_subset(src_path, dst_path, piece_ids, n_notes)
 
 
 def main() -> None:

@@ -22,10 +22,14 @@ from typing import Dict, List, Optional, Tuple
 
 from source.datalayer.db import get_db
 from source.diatonic.core.key import Key
+from source.utility.inferkeysignature import InferKeySignature
 from source.utility.quantise import quantise_duration
 
 from pipeline.constants import RHYTHM_GRID
 from pipeline.corpus_io import build_key
+
+# Reused across pieces -- construction only sets fixed tonal profiles.
+_INFERER = InferKeySignature()
 
 # Opening notes live near offset 0; this bound keeps the window scan tiny.
 _RAW_OFFSET_BOUND: float = 32.0
@@ -155,12 +159,39 @@ def _build_opening(raw_rows: List, max_notes: int, num: int, den: int) -> List[O
     return notes
 
 
-def load_openings(like_patterns: Optional[List[str]], max_notes: int, window: int = 24) -> List[PieceOpening]:
+@dataclass
+class _PitchDur:
+    """Minimal duck-typed note for key_signature (it reads .midiNote, .Duration)."""
+    midiNote: int
+    Duration: float
+
+
+def _key_for(piece_meta: Dict[str, str], raw_rows: List) -> Optional[Key]:
+    """Inferred key: prefer the stored inferpitch/infermode; else infer with the
+    project's cadence-weighted InferKeySignature over the fetched pitches
+    (recovers pieces all.db left un-keyed). Tonal Baroque states the home key at
+    the opening, so the opening window is a reliable sample."""
+    key = build_key(piece_meta.get("inferpitch"), piece_meta.get("infermode"))
+    if key is not None:
+        return key
+    sample = [
+        _PitchDur(int(row["midiNote"]), float(row["rawDuration"]))
+        for row in raw_rows
+        if 0 <= int(row["midiNote"]) <= 127
+    ]
+    if not sample:
+        return None
+    name, mode = _INFERER.find_key_signature(sample)
+    return build_key(name, mode)
+
+
+def load_openings(like_patterns: Optional[List[str]], max_notes: int, window: int = 64) -> List[PieceOpening]:
     """Opening of every matching piece's earliest voice (the FULL corpus).
 
     No cleanliness filter: discovery runs over everyone (coarse rhythm); the
     fine rhythm of each candidate is sourced downstream from its notated
-    (on_grid) occurrences.
+    (on_grid) occurrences. window is wide enough that the Krumhansl-Schmuckler
+    fallback has a real pitch sample when a piece lacks a stored key.
     """
     assert max_notes >= 2, "need at least 2 notes for a pattern"
     assert window >= max_notes, "window must cover max_notes after collapsing"
@@ -174,7 +205,7 @@ def load_openings(like_patterns: Optional[List[str]], max_notes: int, window: in
             continue
         piece_meta = meta.get(piece_id, {})
         num, den = _time_signature(piece_meta)
-        key = build_key(piece_meta.get("inferpitch"), piece_meta.get("infermode"))
+        key = _key_for(piece_meta, raw_rows)
         notes = _build_opening(raw_rows, max_notes, num, den)
         openings.append(PieceOpening(
             piece_id=piece_id, source_file=source_file, key=key, notes=notes,

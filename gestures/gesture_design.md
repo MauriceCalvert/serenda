@@ -45,10 +45,24 @@ milestone-1 approach, not reasons to stop:
    pitch side is exact. The pitch may still shatter one perceptual figure
    into near-variants; a contour loosening is left open (see §Open).
 
-4. **Distinctiveness denominator quality.** Log-odds vs a pooled baseline
-   assumes the baseline corpora are clean and comparable in size/quantise.
-   Milestone 1 does not normalise for corpus-size or per-composer voicing
-   differences beyond the per-1k-figures rate; this is a known coarseness.
+4. **Distinctiveness denominator: now Baroque (was the limitation).** The
+   dedicated corpus has only two Baroque composers (Bach, Scarlatti); the rest
+   are Classical/Romantic, so "distinctive vs baseline" meant "distinctive vs a
+   later era" — surfacing generic *Baroque* traits, not *Bachian* ones. Fixed by
+   lifting Bach's contemporaries out of `all.db` (`tools/build_baroque.py`:
+   Handel, Vivaldi, Telemann, Purcell, Pachelbel, Corelli, Rameau → compact
+   opening DBs) and making the baseline **Baroque-only** (with Scarlatti). Effect
+   on real data: chromatic figures `(10,1)`-family rise to the top while generic
+   stepwise runs `(10,10)` sink (12/58) — Bach's chromaticism is what separates
+   him from his peers, not stepwise motion they all share. Still not normalised
+   for corpus size (Bach has more pieces than Telemann); raw + per-1k both shown.
+
+   *Key inference:* `all.db` carries `inferpitch` for only ~38% of these pieces,
+   so the loader falls back to the project's cadence-weighted
+   `InferKeySignature` (vendored) over the opening window when a stored key is
+   absent — tonal Baroque states its home key at the opening, so this recovers
+   nearly all pieces (Handel 506/508 keyed). Stored `inferpitch` is still
+   preferred where present.
 
 5. **Metric anchor is shifted (verified).** The extractor rebased every
    piece so its first note is at Offset 0 / bar 1 / beat 1 (1882/1883 pieces

@@ -22,7 +22,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.join(_HERE, "corpus")
 _OUT = os.path.join(_HERE, "out", "mined_head_gestures.yaml")
 
-_BASELINE_DBS: Tuple[str, ...] = ("haydn", "mozart", "scarlatti", "liszt")
+# Baroque-only baseline (Bach's contemporaries) so "distinctive vs baseline"
+# means distinctively BACH, not merely distinctively Baroque-vs-later-eras.
+_BASELINE_DBS: Tuple[str, ...] = (
+    "scarlatti", "handel", "vivaldi", "telemann", "purcell", "pachelbel", "corelli", "rameau",
+)
 
 
 def _mine_db(db_name: str, like_patterns) -> Tuple[Dict[str, MinedFigure], int, int, int]:

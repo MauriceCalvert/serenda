@@ -23,7 +23,7 @@ from pipeline.render import RenderedGesture, write_audition_midi
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.join(_HERE, "corpus")
 _OUT_DIR = os.path.join(_HERE, "out")
-_COMPOSERS: Tuple[str, ...] = ("bach", "haydn", "mozart", "scarlatti", "liszt")
+_COMPOSERS: Tuple[str, ...] = ("bach", "scarlatti", "handel", "vivaldi", "telemann")
 _TOP = 8
 
 
