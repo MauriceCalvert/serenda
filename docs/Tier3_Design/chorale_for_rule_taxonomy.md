@@ -100,10 +100,12 @@ Cite it there if that architecture is ever defended in writing.
   context*) and this taxonomy (what *role* a rule plays) are orthogonal
   and complementary — together they make the rule corpus both DRY in
   application and typed in intent. Sequence them together.
-- **`Pachet_Roy_Markov_Constraints.md`:** a learned Markov model is just a
-  large set of **H-rules** (weighted preferences). A finished role-tagged
-  loader is the natural socket the Markov layer plugs into — build the
-  taxonomy first and the Markov objective terms have a clean home.
+- **`Pachet_Roy_Markov_Constraints.md` (RULED OUT):** a learned Markov
+  model would have been just a large set of **H-rules** (weighted
+  preferences), and a role-tagged loader would have been its socket. That
+  approach is ruled out (no feasible corpus) — so the H-rules this
+  taxonomy organises must stay **hand-authored**, not learned. The
+  taxonomy work is unaffected; only its corpus-fed tenant is gone.
 
 ## 7. One-line summary
 

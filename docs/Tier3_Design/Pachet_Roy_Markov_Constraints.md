@@ -1,9 +1,40 @@
 # Markov Constraints (Pachet & Roy): Ideas to Lift
 
-**Status:** design note, deferred. Sibling to `strasheela.md`. Not to be
-implemented until the findings queue is drained. This is the one external
-idea identified so far that can move the **music**, not just the hygiene —
-so it is recorded carefully and kept separate from the refactor notes.
+**Status: RULED OUT (operator, 2026-06-20).** Infeasible for Sérenda. The
+technique is parasitic on a learned Markov model, which requires a usable
+corpus; the operator has previously attempted corpus exploration and found
+it impossible. There is no corpus-free variant — a hand-authored
+transition table is just the existing `ObjectiveWeights` under another
+name. **Do not re-propose.** Retained only as a record of why, and of the
+boundary it sets on any future corpus-derived idea (see §0). The original
+design note follows below the line for reference.
+
+## 0. Why it is ruled out
+
+A usable corpus would need Bach subjects encoded in Sérenda's exact
+scale-degree representation **and** segmented into kopfmotiv /
+fortspinnung / kadenz zones. Those labels exist in no source — building
+them means first solving the analysis problem (functional degree + zone
+boundaries) merely to obtain training data for the generation problem,
+over a few hundred heterogeneous subjects too sparse and varied for a
+Markov model to learn more than mush. The corpus is the prerequisite, and
+the prerequisite is the wall.
+
+**Boundary this sets:** the killer is the *corpus*, not the *method*. Any
+future idea that depends on learning from an encoded, zone-segmented Bach
+corpus inherits the same wall (e.g. learning the heuristic rules of
+`chorale_for_rule_taxonomy.md` from data, or any statistical idiom model).
+Idiom in Sérenda must come from **hand-authored** rules/weights, not
+learned ones, until the corpus-encoding problem is independently solved.
+
+---
+
+**[Original design note — reference only, superseded by §0.]**
+
+**Status (original):** design note, deferred. Sibling to `strasheela.md`.
+This is the one external idea identified so far that could move the
+**music**, not just the hygiene — recorded carefully and kept separate
+from the refactor notes.
 
 **Sources:**
 - Pachet & Roy, *Markov Constraints: Steerable Generation of Markov
