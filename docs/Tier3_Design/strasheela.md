@@ -1,10 +1,14 @@
 # Strasheela: Ideas to Lift
 
-**Status:** design note, deferred. Not to be implemented until the
-findings queue is drained (operator ruling, 2026-06-19). This document
-records *what* to take from Strasheela and *how* to integrate it, so the
-work can start from the verdict rather than from a re-reading of 5,800
-lines of Oz.
+**Status:** §2 **delivered** (v1.6 Phase A1, 2026-06-20). The
+`for_simultaneous_pairs` applicator and the `VerticalPair` record live in
+`src/checker/piece_checker.py`; the three sites (`_check_voice_crossing`,
+`_check_spacing`, `_check_parallel_perfects`) consume it, and
+`find_pair_parallels` shares the `_verticals_for_pair` offset walk. Landed
+bit-for-bit identical on Full/{13,42,3331} with the falsifiable applicator
+fixture §6.4 names. §1's "leave" rows and §3/§5's "do not lift" boundaries
+stand unchanged. This document records *what* was taken from Strasheela and
+*what* was deliberately left, so the boundary is not re-litigated.
 
 **Source studied:** `D:\Downloads\strasheela-master\strasheela` — Torsten
 Anders' constraint-based CAC system in Oz/Mozart (2014 release). Relevant

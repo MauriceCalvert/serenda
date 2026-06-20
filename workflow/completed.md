@@ -1,5 +1,55 @@
 # Completed
 
+## 2026-06-20 11:33 — v1.6 Phase A1: the Strasheela context applicator (no behaviour change)
+
+Delivered §2 of `docs/Tier3_Design/strasheela.md` (deferred "until the
+findings queue is drained" — condition met). The three checker vertical
+walks that each re-stated the same common-offset iteration collapse into
+one applicator; each rule shrinks to its body.
+
+- New in `src/checker/piece_checker.py`: `VerticalPair` (frozen record of
+  one common-offset vertical), `for_simultaneous_pairs(by_voice, rule,
+  pair_selector)` (the `(context-selector, rule)` interface — which voice
+  pairs, which common offsets, what is sounding, higher-voice-canonical-
+  first de-dup, all in ONE place), `_verticals_for_pair` (the single
+  common-offset walk), `_pair_parallels_from_verticals`, and the pair
+  selectors `_all_voice_pairs` / `_adjacent_voice_pairs`.
+- Migrated `_check_voice_crossing` (fold with run state),
+  `_check_spacing` (per-offset, adjacent pairs only), and
+  `_check_parallel_perfects` (consecutive-vertical) to the applicator.
+  `find_pair_parallels` — the at-source generator authority — now shares
+  `_verticals_for_pair`, so checker and generator cannot drift to
+  attack-only sampling independently.
+- **Bit-for-bit identical** on Full/{13,42,3331}: `.note` (generation),
+  `.trace` (checker output), and `.mid` (humanised render) all diff clean
+  against a pre-refactor baseline cut at f6e22c6.
+- Falsifiable fixture (strasheela.md §6.4): `check_applicator_visits_
+  sustain_masked_offset` pins the applicator visiting the offset where
+  only one voice attacks; proven to bite by mutating `_pair_common_offsets`
+  to intersection sampling (the new fixture + both existing sustain-masked
+  guards failed, then reverted). Plus `check_applicator_dedups_voice_
+  pairs_canonical_first`. Suite 576 → 578 green; validate.py OK.
+- Docs: strasheela.md status flipped to delivered; piece_checker.md
+  "Common offsets (D013)" gains a one-line pointer to the applicator.
+  (The design note's suggested pointer target was subject_architecture.md,
+  but that doc covers subject-zone generation, not the piece checker's
+  vertical walks — the faithful home is the piece_checker spec.)
+
+**Bob (perceptual):** Nothing to assess. The rendered output is
+byte-identical to the f6e22c6 baseline on all three corpus pieces — same
+notes, same faults, same .mid. A refactor the ear cannot detect is the
+correct outcome here; there is no new sound to judge.
+
+**Chaz (architectural):** A007/D013 consolidation. The common-offset
+context selection had three independent restatements (`piece_checker.py`
+voice-crossing, spacing, parallel-perfect sites); it now has one,
+`for_simultaneous_pairs`, with `_verticals_for_pair` as the single
+sustain-aware sampling locus shared with the `find_pair_parallels`
+at-source authority. No solver change, no new vertical rule, no lift of
+Strasheela's dataflow-suspended simultaneity (§3 — CP-SAT has no
+analogue). The next vertical rule reuses the applicator instead of
+pasting the walk a fourth time.
+
 ## 2026-06-20 — #0067 closed: default armed after operator audition; lab moved to worktree
 
 Operator auditioned the seed-44 pair both ways in the lab (saved

@@ -16,6 +16,7 @@ Spec: docs/Tier4_Specs/piece_checker.md.
 """
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -57,6 +58,25 @@ class PieceFault:
     voices:   tuple[int, ...]    # 0-based voice indices involved
     detail:   str                # human-readable diagnosis
     severity: str = "error"      # D012 tier; assigned by check_piece
+
+
+@dataclass(frozen=True)
+class VerticalPair:
+    """One common offset of a voice pair where both voices sound (D013).
+
+    The realised vertical the simultaneous-pair applicator
+    (`for_simultaneous_pairs`) hands to a rule: the two sounding notes at
+    offset `t`, the higher voice (`va`, lower index = upper staff)
+    canonical-first. A rule that needs the previous vertical (parallels)
+    walks consecutive items; a rule with run state (crossing) folds over
+    the sequence. The context selection that produces these — which voice
+    pairs, which offsets, what is sounding — lives in the applicator and
+    nowhere else (docs/Tier3_Design/strasheela.md §2.3)."""
+    va: int
+    vb: int
+    t:  Fraction
+    na: Note
+    nb: Note
 
 
 # ---------------------------------------------------------------------------
@@ -211,43 +231,39 @@ def _check_voice_crossing(
     def exempt(t: Fraction) -> bool:
         return any(start <= t < end for start, end in exempt_windows)
 
-    faults: list[PieceFault] = []
-    voices: list[int] = sorted(by_voice.keys())
-    for i, va in enumerate(voices):
-        for vb in voices[i + 1:]:
-            offsets: list[Fraction] = _pair_common_offsets(
-                a_notes=by_voice[va], b_notes=by_voice[vb],
-            )
-            run_start: Fraction | None = None
-            run_end: Fraction | None = None
-            for t in offsets:
-                na: Note | None = _note_sounding_at(vnotes=by_voice[va], position=t)
-                nb: Note | None = _note_sounding_at(vnotes=by_voice[vb], position=t)
-                assert na is not None and nb is not None
-                crossed: bool = na.pitch < nb.pitch and not exempt(t)
-                if crossed:
-                    if run_start is None:
-                        run_start = t
-                    run_end = min(
-                        na.onset + na.duration, nb.onset + nb.duration,
-                    )
-                    continue
-                if run_start is not None and run_end is not None:
-                    if run_end - run_start >= min_span:
-                        faults.append(_crossing_fault(
-                            va=va, vb=vb, start=run_start, end=run_end,
-                        ))
-                run_start = None
-                run_end = None
+    def rule(verticals: list[VerticalPair]) -> list[PieceFault]:
+        faults: list[PieceFault] = []
+        run_start: Fraction | None = None
+        run_end: Fraction | None = None
+
+        def flush() -> None:
             if (
                 run_start is not None
                 and run_end is not None
                 and run_end - run_start >= min_span
             ):
                 faults.append(_crossing_fault(
-                    va=va, vb=vb, start=run_start, end=run_end,
+                    va=verticals[-1].va, vb=verticals[-1].vb,
+                    start=run_start, end=run_end,
                 ))
-    return faults
+
+        for vp in verticals:
+            crossed: bool = vp.na.pitch < vp.nb.pitch and not exempt(vp.t)
+            if crossed:
+                if run_start is None:
+                    run_start = vp.t
+                run_end = min(
+                    vp.na.onset + vp.na.duration,
+                    vp.nb.onset + vp.nb.duration,
+                )
+                continue
+            flush()
+            run_start = None
+            run_end = None
+        flush()
+        return faults
+
+    return for_simultaneous_pairs(by_voice=by_voice, rule=rule)
 
 
 def _crossing_fault(
@@ -461,31 +477,26 @@ def _check_spacing(
 ) -> list[PieceFault]:
     """Adjacent voices (by index) must stay within the spacing ceiling
     at every common offset."""
-    faults: list[PieceFault] = []
-    voices: list[int] = sorted(by_voice.keys())
-    for upper, lower in zip(voices, voices[1:]):
-        offsets: list[Fraction] = _pair_common_offsets(
-            a_notes=by_voice[upper],
-            b_notes=by_voice[lower],
-        )
-        for t in offsets:
-            na: Note | None = _note_sounding_at(vnotes=by_voice[upper], position=t)
-            nb: Note | None = _note_sounding_at(vnotes=by_voice[lower], position=t)
-            if na is None or nb is None:
-                continue
-            gap: int = abs(na.pitch - nb.pitch)
+    def rule(verticals: list[VerticalPair]) -> list[PieceFault]:
+        faults: list[PieceFault] = []
+        for vp in verticals:
+            gap: int = abs(vp.na.pitch - vp.nb.pitch)
             if gap <= max_spacing_semitones:
                 continue
             faults.append(PieceFault(
                 kind="spacing",
-                onset=t,
-                voices=(upper, lower),
+                onset=vp.t,
+                voices=(vp.va, vp.vb),
                 detail=(
-                    f"voices {upper}/{lower} are {gap} semitones apart "
+                    f"voices {vp.va}/{vp.vb} are {gap} semitones apart "
                     f"(ceiling {max_spacing_semitones})"
                 ),
             ))
-    return faults
+        return faults
+
+    return for_simultaneous_pairs(
+        by_voice=by_voice, rule=rule, pair_selector=_adjacent_voice_pairs,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -539,6 +550,112 @@ def is_parallel_perfect_pair(
     return (da > 0) == (db > 0)
 
 
+# ---------------------------------------------------------------------------
+# The simultaneous-pair applicator (Strasheela ForSimultaneousPairs,
+# docs/Tier3_Design/strasheela.md §2.3): one place that selects which
+# voice pairs and which common offsets a vertical rule sees.
+# ---------------------------------------------------------------------------
+
+
+def _all_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
+    """Every unordered voice pair once, higher voice canonical-first
+    (Strasheela PosX>PosY de-dup, ScoreMapping.oz:997)."""
+    return [
+        (voices[i], vb)
+        for i in range(len(voices))
+        for vb in voices[i + 1:]
+    ]
+
+
+def _adjacent_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
+    """Index-adjacent voice pairs only — the spacing ceiling is a
+    neighbouring-voice contract, not an all-pairs one."""
+    return list(zip(voices, voices[1:]))
+
+
+def _verticals_for_pair(
+    va: int,
+    vb: int,
+    a_notes: list[Note],
+    b_notes: list[Note],
+) -> list[VerticalPair]:
+    """The common-offset walk for one voice pair (D013): every offset
+    where both voices sound, in time order. The single locus of the
+    sustain-aware sampling — `find_pair_parallels` (the at-source
+    generator authority) and `for_simultaneous_pairs` (the checker
+    applicator) both consume it, so neither can drift back to attack-only
+    sampling independently."""
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
+    verticals: list[VerticalPair] = []
+    for t in offsets:
+        na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
+        nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
+        assert na is not None and nb is not None, (
+            f"_verticals_for_pair: common offset {t} lost a note — "
+            f"_pair_common_offsets returned an offset where voice "
+            f"{va if na is None else vb} is silent"
+        )
+        verticals.append(VerticalPair(va=va, vb=vb, t=t, na=na, nb=nb))
+    return verticals
+
+
+def for_simultaneous_pairs(
+    by_voice: dict[int, list[Note]],
+    rule: Callable[[list[VerticalPair]], list[PieceFault]],
+    pair_selector: Callable[[list[int]], list[tuple[int, int]]] = _all_voice_pairs,
+) -> list[PieceFault]:
+    """Apply `rule` once per voice pair, handing it that pair's sequence
+    of common-offset verticals (docs/Tier3_Design/strasheela.md §2.3).
+
+    The Strasheela `ForSimultaneousPairs` interface (context-selector,
+    rule): the context selection — which voice pairs (`pair_selector`),
+    which common offsets, what is sounding there, higher-voice-canonical-
+    first — lives HERE, in exactly one place (A007, D013). Each vertical
+    rule shrinks to its body: a per-offset test (spacing), a consecutive-
+    vertical test (parallels), or a fold with run state (crossing).
+    `_pair_common_offsets` / `_note_sounding_at` are the internals of this
+    primitive and are not called from rule bodies."""
+    voices: list[int] = sorted(by_voice.keys())
+    faults: list[PieceFault] = []
+    for va, vb in pair_selector(voices):
+        verticals: list[VerticalPair] = _verticals_for_pair(
+            va=va, vb=vb, a_notes=by_voice[va], b_notes=by_voice[vb],
+        )
+        faults.extend(rule(verticals))
+    return faults
+
+
+def _pair_parallels_from_verticals(
+    verticals: list[VerticalPair],
+) -> list[PieceFault]:
+    """D013 parallel-perfect rule over one pair's common-offset verticals:
+    consecutive verticals in similar motion into the same perfect class.
+    Shared by the checker applicator (`_check_parallel_perfects`) and the
+    at-source authority (`find_pair_parallels`)."""
+    faults: list[PieceFault] = []
+    for prev, cur in zip(verticals, verticals[1:]):
+        if not is_parallel_perfect_pair(
+            a1=prev.na.pitch, b1=prev.nb.pitch,
+            a2=cur.na.pitch, b2=cur.nb.pitch,
+        ):
+            continue
+        name: str = (
+            "octave/unison" if abs(prev.na.pitch - prev.nb.pitch) % 12 == 0
+            else "fifth"
+        )
+        faults.append(PieceFault(
+            kind="parallel_perfect",
+            onset=cur.t,
+            voices=(cur.va, cur.vb),
+            detail=(
+                f"parallel {name}s {prev.t}->{cur.t}: "
+                f"{prev.na.pitch}/{prev.nb.pitch} -> "
+                f"{cur.na.pitch}/{cur.nb.pitch}"
+            ),
+        ))
+    return faults
+
+
 def find_pair_parallels(
     a_notes: list[Note],
     b_notes: list[Note],
@@ -568,17 +685,9 @@ def find_pair_parallels(
 def _check_parallel_perfects(
     by_voice: dict[int, list[Note]],
 ) -> list[PieceFault]:
-    faults: list[PieceFault] = []
-    voices: list[int] = sorted(by_voice.keys())
-    for i, va in enumerate(voices):
-        for vb in voices[i + 1:]:
-            faults.extend(_check_pair_parallels(
-                va=va,
-                vb=vb,
-                a_notes=by_voice[va],
-                b_notes=by_voice[vb],
-            ))
-    return faults
+    return for_simultaneous_pairs(
+        by_voice=by_voice, rule=_pair_parallels_from_verticals,
+    )
 
 
 def _check_pair_parallels(
@@ -587,30 +696,9 @@ def _check_pair_parallels(
     a_notes: list[Note],
     b_notes: list[Note],
 ) -> list[PieceFault]:
-    faults: list[PieceFault] = []
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
-    for o1, o2 in zip(offsets, offsets[1:]):
-        a1: Note | None = _note_sounding_at(vnotes=a_notes, position=o1)
-        b1: Note | None = _note_sounding_at(vnotes=b_notes, position=o1)
-        a2: Note | None = _note_sounding_at(vnotes=a_notes, position=o2)
-        b2: Note | None = _note_sounding_at(vnotes=b_notes, position=o2)
-        assert a1 is not None and b1 is not None, "common offset lost a note"
-        assert a2 is not None and b2 is not None, "common offset lost a note"
-        if not is_parallel_perfect_pair(
-            a1=a1.pitch, b1=b1.pitch, a2=a2.pitch, b2=b2.pitch,
-        ):
-            continue
-        name: str = "octave/unison" if abs(a1.pitch - b1.pitch) % 12 == 0 else "fifth"
-        faults.append(PieceFault(
-            kind="parallel_perfect",
-            onset=o2,
-            voices=(va, vb),
-            detail=(
-                f"parallel {name}s {o1}->{o2}: "
-                f"{a1.pitch}/{b1.pitch} -> {a2.pitch}/{b2.pitch}"
-            ),
-        ))
-    return faults
+    return _pair_parallels_from_verticals(_verticals_for_pair(
+        va=va, vb=vb, a_notes=a_notes, b_notes=b_notes,
+    ))
 
 
 # ---------------------------------------------------------------------------
