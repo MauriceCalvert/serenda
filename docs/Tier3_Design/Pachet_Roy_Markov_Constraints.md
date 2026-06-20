@@ -51,7 +51,44 @@ imitative counterpoint.
 model** of §4 Phase 1. The only thing genuinely gated on more work is
 *zone-conditioned* idiom, and even that is heuristic detection, not the
 impossible hand-encoding the earlier ruling claimed. The design note below
-stands — it is not superseded.
+stands — it is not superseded. **But feasibility was never the real
+question — see §0.5.**
+
+## 0.5 Historical reality check — low value, by Maurice's own record
+
+Feasibility (§0) is settled: the corpus exists, it is local-scoped, and a
+local realiser is explicitly part of the target architecture. The honest
+question is **value**, and Maurice's own ~7-year record (≈12 learned
+architectures; `D:\projects\Barok\Design`, esp. `whyGPTFailsAtMusic.md`
+and `GlobalPlan.txt`) argues the value is **low**:
+
+- **It targets the layer that already works.** Every learned attempt that
+  failed, failed at *structure / form / long-range repetition* — never at
+  *local* idiom. Local note prediction consistently produced "nice" /
+  "very good" surface (`composer`, `melody`). A Markov melodic bias
+  improves exactly that already-adequate local layer and does **nothing**
+  for structure — which serenda already handles explicitly (planner +
+  constraints + figures). It solves a problem serenda does not have.
+- **It is the weakest form of the thing he moved past.** A low-order
+  Markov model *is* statistical sampling — weaker than the transformers
+  that already gave "nice but structureless" output. Maurice's stated aim
+  is to "learn in a smarter way than statistical sampling" and he
+  "suspect[s] vanilla autoregression won't cut it." Importing Pachet–Roy
+  wholesale walks back toward the approach he deliberately left.
+- **What his record actually endorses for serenda.** `countercpsat`:
+  *"rule-based ideas can work."* That is the constraint path serenda is
+  on. The one learned bright spot, `melody` (*"produces very good
+  results"*), is worth understanding on its own terms **before** importing
+  any textbook learned method — investigate *why melody worked*, don't
+  graft Pachet on top.
+
+**Revised recommendation:** do not build this as an idiom engine. It is
+feasible but redundant against the figure system and orthogonal to the
+real open problem (structure), which is not corpus-learnable per the
+postmortem. Keep the note as the considered *reason not to*, not a TODO.
+See the `corpus-learning-postmortem` memory and `whyGPTFailsAtMusic.md`.
+
+---
 
 ---
 
