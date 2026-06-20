@@ -100,12 +100,13 @@ Cite it there if that architecture is ever defended in writing.
   context*) and this taxonomy (what *role* a rule plays) are orthogonal
   and complementary — together they make the rule corpus both DRY in
   application and typed in intent. Sequence them together.
-- **`Pachet_Roy_Markov_Constraints.md` (RULED OUT):** a learned Markov
-  model would have been just a large set of **H-rules** (weighted
-  preferences), and a role-tagged loader would have been its socket. That
-  approach is ruled out (no feasible corpus) — so the H-rules this
-  taxonomy organises must stay **hand-authored**, not learned. The
-  taxonomy work is unaffected; only its corpus-fed tenant is gone.
+- **`Pachet_Roy_Markov_Constraints.md` (feasible — corpus found):** a
+  learned Markov model is just a large set of **H-rules** (weighted
+  preferences), and a role-tagged loader is the natural socket it plugs
+  into. With `D:\projects\Barok\barok\db\bach.db` identified as a usable
+  corpus (1,883 pieces, key already inferred), the learned-H-rule path is
+  back on the table — build the taxonomy first and the learned objective
+  terms have a clean home alongside the hand-authored ones.
 
 ## 7. One-line summary
 

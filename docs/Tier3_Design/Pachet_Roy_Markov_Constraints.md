@@ -1,40 +1,66 @@
 # Markov Constraints (Pachet & Roy): Ideas to Lift
 
-**Status: RULED OUT (operator, 2026-06-20).** Infeasible for Sérenda. The
-technique is parasitic on a learned Markov model, which requires a usable
-corpus; the operator has previously attempted corpus exploration and found
-it impossible. There is no corpus-free variant — a hand-authored
-transition table is just the existing `ObjectiveWeights` under another
-name. **Do not re-propose.** Retained only as a record of why, and of the
-boundary it sets on any future corpus-derived idea (see §0). The original
-design note follows below the line for reference.
+**Status: FEASIBLE — reinstated (operator, 2026-06-20).** An earlier
+ruling marked this RULED OUT on the assumption that no usable corpus could
+exist. That assumption was wrong. `D:\projects\Barok\barok\db\bach.db` is
+a machine-readable corpus of **1,883 Bach pieces / 3.83M notes** with per-
+piece key already inferred (`tMeta.inferpitch` / `infermode`). The corpus
+wall does not hold. This remains a *design note*, deferred until the
+findings queue drains — but it is back on the table as the one identified
+lever that could move the **music**, not just the hygiene.
 
-## 0. Why it is ruled out
+## 0. Corpus: what exists, and the real (narrower) boundary
 
-A usable corpus would need Bach subjects encoded in Sérenda's exact
-scale-degree representation **and** segmented into kopfmotiv /
-fortspinnung / kadenz zones. Those labels exist in no source — building
-them means first solving the analysis problem (functional degree + zone
-boundaries) merely to obtain training data for the generation problem,
-over a few hundred heterogeneous subjects too sparse and varied for a
-Markov model to learn more than mush. The corpus is the prerequisite, and
-the prerequisite is the wall.
+**The corpus exists and is rich.** `bach.db` (SQLite; schema in
+`D:\projects\Barok\barok\db\barok.sql`): `tNote` (midiNote, Offset,
+Duration, bar, beat) per `tTrack` (voice) per `tPiece`, with `tMeta`
+carrying inferred key (`inferpitch` / `infermode`) and `tTimeSignature`.
+1,883 pieces, 3.83M notes, including the 2-part Inventions (BWV772–786),
+3-part Sinfonias (BWV787–801), and hundreds of fugue movements — on-target
+imitative counterpoint.
 
-**Boundary this sets:** the killer is the *corpus*, not the *method*. Any
-future idea that depends on learning from an encoded, zone-segmented Bach
-corpus inherits the same wall (e.g. learning the heuristic rules of
-`chorale_for_rule_taxonomy.md` from data, or any statistical idiom model).
-Idiom in Sérenda must come from **hand-authored** rules/weights, not
-learned ones, until the corpus-encoding problem is independently solved.
+**What the earlier wall got wrong:**
+- *"Needs functional-degree encoding we can't produce."* Key is already
+  inferred per piece. MIDI → scale-degree is `midiNote − tonic (mod 12)` —
+  arithmetic, no analysis problem to solve.
+- *"Too sparse — a few hundred heterogeneous subjects → mush."* 3.83M
+  notes across every voice, not subjects-only. A low-order melodic Markov
+  model trains comfortably.
+- *"Subjects aren't extractable."* In an invention/fugue the subject is
+  voice 1 up to the entry of voice 2 — **detectable from the data** via
+  the second track's first onset. Structural subject extraction is a
+  heuristic, not a hand-labelling project.
+
+**What survives as a genuine (but narrower) limit:**
+- **Zone sub-segmentation** (kopfmotiv / fortspinnung / kadenz *within* a
+  subject) is still unlabelled. A *zone-conditioned* idiom model needs
+  cadence / heuristic detection first — feasible, but extra work. A
+  **zone-agnostic** melodic model needs none of it.
+- **No functional-harmony labels.** Verticals are computable from offsets
+  (real Bach simultaneities), but Roman-numeral function is not given.
+- **Data hygiene, not a blocker.** The collection mixes J.S. and C.P.E.
+  Bach (Wq. numbers present) and includes works flagged "spurious" /
+  attributed — filter by composer / BWV. Use the *inferred* key, not the
+  notated signature: `badkey` flags 1,013 signature-vs-inference
+  mismatches and the inference is the trustworthy field (e.g. BWV781,
+  notated C-major signature, correctly inferred G major). Enharmonic
+  spelling in `tScale` is sharps-only — harmless for degree computation,
+  lossy for spelling-sensitive work.
+
+**Net:** the feasible first target is the **zone-agnostic melodic idiom
+model** of §4 Phase 1. The only thing genuinely gated on more work is
+*zone-conditioned* idiom, and even that is heuristic detection, not the
+impossible hand-encoding the earlier ruling claimed. The design note below
+stands — it is not superseded.
 
 ---
 
-**[Original design note — reference only, superseded by §0.]**
+**[Original design note follows.]**
 
 **Status (original):** design note, deferred. Sibling to `strasheela.md`.
-This is the one external idea identified so far that could move the
-**music**, not just the hygiene — recorded carefully and kept separate
-from the refactor notes.
+The one external idea identified so far that could move the **music**, not
+just the hygiene — recorded carefully and kept separate from the refactor
+notes.
 
 **Sources:**
 - Pachet & Roy, *Markov Constraints: Steerable Generation of Markov
