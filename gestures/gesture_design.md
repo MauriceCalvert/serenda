@@ -39,15 +39,27 @@ milestone-1 approach, not reasons to stop:
    the real verdict — instantiating candidates into subjects and listening
    — is milestone 2 and is out of scope here.
 
-3. **Equivalence relation.** Strict exact degree-interval+rhythm signatures
-   may shatter one perceptual figure into many near-variants. Milestone 1
-   ships strict-only; the right loosening (rhythm-augmentation-invariant /
-   contour) is the load-bearing unknown and is left open (see §Open).
+3. **Equivalence relation.** We reuse `DiatonicPattern.signature()` =
+   (exact degree-intervals, GCD-normalised durations), so the rhythm side is
+   already *augmentation-invariant* (1/8-1/8-1/4 == 1/4-1/4-1/2), while the
+   pitch side is exact. The pitch may still shatter one perceptual figure
+   into near-variants; a contour loosening is left open (see §Open).
 
 4. **Distinctiveness denominator quality.** Log-odds vs a pooled baseline
    assumes the baseline corpora are clean and comparable in size/quantise.
    Milestone 1 does not normalise for corpus-size or per-composer voicing
    differences beyond the per-1k-figures rate; this is a known coarseness.
+
+5. **Metric anchor is shifted (verified).** The extractor rebased every
+   piece so its first note is at Offset 0 / bar 1 / beat 1 (1882/1883 pieces
+   have first-note beat = 1.0), and `Piece.notes()` re-applies the shift; the
+   true upbeat survives only in `rawOffset`. Head *shape* is unaffected
+   (intervals + relative durations are shift-invariant), but: (a) `beat` is
+   useless for metre, so `metre_filter` cannot be auto-derived; (b) emitted
+   `bars` are first-note-relative, not edition bars (fine for heads — play
+   from the start). **Milestone-2 caveat:** interior tail/kadenz provenance
+   will have bar numbers systematically off by the anacrusis; recovering true
+   metre there needs `rawOffset` + time signature, not the shifted `bar`.
 
 ---
 
@@ -197,8 +209,23 @@ file and promotes by hand. **Never auto-write the live vocabulary.**
   reveals "Bach not Handel" specifically). `all.db` minus Bach = cheap pool.
 - **Thresholds:** `min_occurrences`, `min_pieces` (≥3 today), min/max length
   per role (heads short → `min_length≈3`, below archived default 4), α.
-- **Rhythm grid:** confirm `Note.Duration` whole-note fractions match the
-  vocabulary's fraction strings (`"1/8"`, `"3/16"`, …).
+- **Rhythm grid (RESOLVED):** heads are read on the **1/32 grid** — binary +
+  dotted (3/16, 3/8, 7/16), but **NOT triplets**. Hard-learned lesson: dotted
+  already makes quantising hard and triplets make it impossible (they sit on no
+  binary grid; a mixed grid is ill-posed). So triplets are never force-snapped
+  — a head containing one fails the grid test and is dropped. 32 divides 96, so
+  values stay exact through `signature()`. We do **not** use the shared
+  `quantise_duration` (powers-of-2 only — it mangles dotted into the wrong
+  power of 2; NB `Piece.notes()` therefore coarsens dotted rhythms corpus-wide,
+  a latent barok-loader issue, out of scope but worth a finding). This is
+  reading, not quantising: clean durations are already exact.
+- **Sheet-music vs human-played (RESOLVED):** a notated head's durations are
+  exact on the grid; a performance sits off it (piece 21: 0.2474). The earlier
+  "almost all human" reading was an artefact of testing against the coarse
+  power-of-2 grid (a real 7/16 looked "off"). The fix folds both filters into
+  one head-scoped test: **all head durations exact on 1/32 ⇒ notated AND
+  triplet-free**. `clean_only=True` (default) keeps only those; toggle off to
+  snap performance heads (the risky quantisation the coarse grid exists for).
 
 ---
 
