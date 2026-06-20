@@ -124,3 +124,43 @@ realised-pitch coupling — the systemic #0023/#0028 follow-up, to be ordered
 with the figuration calibration ([[0063-episode-upper-voice-clumsy-leaps-melodic-tritone]],
 v1.6 Phase B2): a figuration-engine change, not a checker or joint-solve one.
 Disposition stays `open` until the episode side is prevented.
+
+## Update (2026-06-20) — diagnosis sharpened; #0062-episode == #0063, two cost paths
+
+Operator merged #0062-episode with #0063 ("build the joint fix"). Traced
+the seed-42 repro precisely and confirmed they are ONE figuration-realisation
+defect in the bars-14-17 G episode, voice 0:
+
+- **16.75 (the clang):** v0 `C4`(60) under v1 `B3`(59) — v0's line is
+  `A4->G4->C4->C5`, so the C4 is leapt into (5th down) and out (octave up):
+  leap-isolated AND **octave-displaced** (a C in the C5-register line dropped
+  an octave). It is a chord tone of IV (C=root) realised in the wrong octave.
+- **15.5 (the #0063 tritone):** v0 `C5->F#5` — the diatonic 4<->7 tritone of
+  G, a melodic leap.
+
+Both are clumsy v0 figuration notes; the clang is a *symptom* of the clumsy
+leap, not an independent dissonance. The figure targets are RELATIVE to the
+gap's start knot (`pl_a + degrees[i]`), so a figure cannot octave-displace by
+itself — these are free-fill / pulled realisations.
+
+**Why "price it in the solve" is inert — sharpened.** The episode has TWO
+melodic-cost paths: `_find_path` (the SOLO / leader DP, `episode_solver.py`
+~896, inlined costs) and `_voice_melodic_cost` (the PAIR / follower per-voice
+cost, ~2213, which calls the standalone `step_cost`/`zigzag_cost`/... fns). A
+wire-but-zeroed `melodic_tritone_cost` added to `_find_path` ALONE, armed and
+swept: it moved seeds 13/3331 (their tritones are in solo/leader voices) but
+left **seed 42 byte-identical even at weight 200** — seed 42's bar-16 tritone
+is in the **pair/follower** path, which `_find_path` does not own. So the
+"corpus-inert" the prior note saw is really *single-cost-path coverage*: a
+term must live in BOTH `_find_path` and `_voice_melodic_cost` (ideally a
+shared `melodic_tritone_penalty` helper; `_voice_melodic_cost` lacks
+`prev_deg`/`mode` and must be threaded them).
+
+**And it must be surgical.** Arming the blanket melodic-tritone term PERTURBED
+the LIKED seeds 13/3331 — exactly the "trade two clangs for stiff episodes"
+risk. The term should fire only on the EXPOSED/clumsy sub-class (an
+unresolved leap-isolated tritone), not every melodic tritone (a tritone
+inside a smooth fill or resolved by step is idiomatic). The octave-displaced
+C4 (#0062) is a separate lever again — the figure-target/register pull
+(`figure_target_cost` 5.0/pl drags the voice to a low target), not the
+tritone term. Both land wire-but-zeroed and close only on a lab audition.
