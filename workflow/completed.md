@@ -1,5 +1,60 @@
 # Completed
 
+## 2026-06-20 12:44 — #0066 closed: ceiling-aware episode uncross shift
+
+The #0060 follower-uncross octave shift (`episode_renderer.
+_uncrossed_opening_knots`) ignored the tessitura/compass ceiling, so
+uncrossing a crossed rep seed could push the upper voice off the top of
+the instrument (the reported A6=93 over an F1-F6 harpsichord — a hard
+range error).
+
+Fix: a candidate octave shift is accepted only when EVERY shifted knot's
+realised pitch stays inside the follower's tessitura band
+`[planning_low(), planning_high()]` — the band #0018 reserves so the
+figuration the joint solve lays over the knots keeps headroom on the
+instrument (the A6 was a *figure* ~7 semitones above knots that were
+themselves under the hard ceiling, so a knot-vs-hard-range check would
+have missed it). When no shift both uncrosses AND stays in band, the seed
+is left crossed (shift 0) and the soft crossing cost (#0059) absorbs it —
+a logged crossing warning is strictly less bad than an off-instrument
+note. Leader-down (Direction #1's preferred alternative) was not taken:
+the leader is the already-solo-solved, seam-connected pinned voice, so
+re-pitching it here is non-local; declining the shift satisfies the
+requirement without relocating the breach.
+
+Verification:
+- Full shipping corpus Full/{13,42,3331}: **byte-identical** (its uncross
+  shifts never breach the tessitura → no-op).
+- `invention`/Freude 30-seed sweep: pre-fix carries hard range errors off
+  the harpsichord (pitch 93/91/90 — incl. the reported A6); post-fix
+  **zero range errors**, ceiling-block fires on 8 real pieces; net hard
+  errors on the ceiling-block seeds 8 → 3 (seeds 7/13/16 cleared).
+- Honest caveat: one marginal non-corpus piece (seed 18) trades its
+  declined shift for a parallel exposed elsewhere (1 → 2) — a #0058-class
+  seam interaction, logged as a todo watch item, not a corpus regression.
+- Falsifiable fixtures in `CheckUncrossedOpeningKnots`: a breaching +14 is
+  refused (pre-#0066 took it); an in-ceiling +7 is still taken (no #0060
+  regression). Suite 581 green; validate.py OK.
+
+**Bob (perceptual):** On the handful of pieces this touched, the upper
+voice no longer leaps up off the top of the keyboard and squeaks an A6
+that the harpsichord cannot play; the line stays inside its singing range.
+Where the only way up and over the other voice would have left the
+instrument, the two voices briefly cross instead — a momentary tangle of
+who-is-on-top, which is a far gentler blemish than a note that simply is
+not there. On the three reference pieces nothing changed at all; they
+sound note-for-note as before.
+
+**Chaz (architectural):** `_uncrossed_opening_knots` now consults
+`Instrument.planning_high/low()` for the follower before committing an
+octave shift, via a `diatonic_pos_to_midi` realisation of each shifted
+knot; an out-of-band shift is rejected and the function returns the
+unshifted knots (shift 0), routing the crossed seed to the existing #0059
+soft cost. The ceiling that #0018 wired into four planner consumers is now
+on this renderer code path too. Deterministic and upstream of the solve
+(A005/D008); the call site gains `Instrument`, `root_pc`, `scale`, and the
+tessitura bounds from `scoring.assignments[follower_voice]`.
+
 ## 2026-06-20 11:48 — v1.6 Phase A2: humanisation declarative flag-table (narrow, no behaviour change)
 
 Operator-ruled scope: **narrow extraction**, not the literal "rewrite

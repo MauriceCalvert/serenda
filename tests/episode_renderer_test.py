@@ -375,6 +375,12 @@ class CheckUncrossedOpeningKnots:
             EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=open_pl + 2),
         ]
 
+    # A tessitura band wide enough not to interfere with the basic uncross
+    # logic (F1-F6 harpsichord sounding range); the ceiling-aware fixtures
+    # below tighten it deliberately.
+    _WIDE_CEILING: int = 89
+    _WIDE_FLOOR: int = 29
+
     def check_lower_role_follower_above_is_shifted_down(self) -> None:
         """The repro shape: leader is the upper role and opens at diatonic
         pos 32; the lower-role follower (base_pos 32, opening pl 2) opens at
@@ -386,6 +392,8 @@ class CheckUncrossedOpeningKnots:
             leader_open_pos=32,
             follower_base_pos=32,
             follower_is_above=False,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=self._WIDE_CEILING, floor_midi=self._WIDE_FLOOR,
         )
         assert shift == -7, shift
         # Every knot moved by the same octave (shape preserved).
@@ -400,6 +408,8 @@ class CheckUncrossedOpeningKnots:
             leader_open_pos=30,
             follower_base_pos=20,
             follower_is_above=True,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=self._WIDE_CEILING, floor_midi=self._WIDE_FLOOR,
         )
         assert shift == 14, shift  # 20 + 0 + 14 = 34 >= 30; +7 -> 27 < 30
         assert 20 + knots[0].pitch_level >= 30
@@ -413,9 +423,48 @@ class CheckUncrossedOpeningKnots:
             leader_open_pos=20,
             follower_base_pos=28,  # follower opens at 29, above leader 20
             follower_is_above=True,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=self._WIDE_CEILING, floor_midi=self._WIDE_FLOOR,
         )
         assert shift == 0
         assert knots is original
+
+    def check_uncross_shift_breaching_ceiling_is_refused(self) -> None:
+        """#0066: when the only uncrossing up-shift lands a knot above the
+        tessitura ceiling, the shift is REFUSED -- the seed is left crossed
+        (shift 0, knots unchanged) so the soft crossing cost absorbs it,
+        rather than emitting an off-instrument note. FALSIFIES the fix: the
+        pre-#0066 code took the +14 shift here regardless of the ceiling.
+
+        Same geometry as the shifted-up case (only +14 uncrosses), but the
+        ceiling is set below the +14 knots' realised pitch (pos 34 -> MIDI
+        71, pos 36 -> 74), so no in-band uncrossing shift exists."""
+        original = self._knots(open_pl=0)
+        knots, shift = _uncrossed_opening_knots(
+            f_knots=original,
+            leader_open_pos=30,
+            follower_base_pos=20,
+            follower_is_above=True,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=70, floor_midi=self._WIDE_FLOOR,
+        )
+        assert shift == 0, shift
+        assert knots is original, "breaching shift must leave the knots untouched"
+
+    def check_in_ceiling_uncross_shift_is_still_taken(self) -> None:
+        """#0066 must not regress #0060: a +7 shift that uncrosses AND stays
+        under the tessitura ceiling is still taken. +7 knots realise to MIDI
+        59 (pos 27) and 62 (pos 29), both under an 84 (C6) ceiling."""
+        knots, shift = _uncrossed_opening_knots(
+            f_knots=self._knots(open_pl=0),
+            leader_open_pos=24,         # +7 -> pos 27 >= 24 uncrosses
+            follower_base_pos=20,
+            follower_is_above=True,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=84, floor_midi=self._WIDE_FLOOR,
+        )
+        assert shift == 7, shift
+        assert [k.pitch_level for k in knots] == [7, 9]
 
     def check_equal_opening_is_not_crossed(self) -> None:
         """Equal realised openings are NOT a crossing (the boundary case);
@@ -425,6 +474,8 @@ class CheckUncrossedOpeningKnots:
             leader_open_pos=20,
             follower_base_pos=20,
             follower_is_above=False,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=self._WIDE_CEILING, floor_midi=self._WIDE_FLOOR,
         )
         assert shift == 0
 
