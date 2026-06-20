@@ -134,8 +134,9 @@ audition plays, not an intrinsic CS defect — the realised piece re-voices
 octaves — so a CS-solve constraint would bake a judging-frame convention
 into the model and tighten the deliberately-free weak-beat space.
 
-Default moved to **1** (`data/rules/sg_tunables.yaml`); the lab knob
-remains for A/B. Detection lives in the gate (`_crossed_minor_seconds`
+Default moved to **1** (`data/rules/sg_tunables.yaml`); the curated lab
+knob was dropped once the ruling landed (f6e22c6). Detection lives in the
+gate (`_crossed_minor_seconds`
 over the home-key `_realise_pair_statement`); a `check_piece`-side
 detector (D010, so composed pieces are guarded too) is filed as a loose
 item in `workflow/todo.md`.
