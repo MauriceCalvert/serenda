@@ -17,6 +17,8 @@ from checker.piece_checker import (
 # the imported function itself as a test.
 from checker.piece_checker import check_piece as _check_piece
 from checker.piece_checker import find_pair_parallels as _find_pair_parallels
+from checker.piece_checker import for_simultaneous_pairs as _for_simultaneous_pairs
+from checker.piece_checker import VerticalPair
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -179,6 +181,57 @@ def check_accepts_oblique_motion_into_fifth() -> None:
     ]
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
     assert "parallel_perfect" not in _kinds(faults), f"Oblique flagged: {faults}"
+
+
+# ---------------------------------------------------------------------------
+# The simultaneous-pair applicator (Strasheela ForSimultaneousPairs,
+# docs/Tier3_Design/strasheela.md §2.3). The context selection — which
+# pairs, which common offsets — lives here for every vertical rule.
+# ---------------------------------------------------------------------------
+
+
+def check_applicator_visits_sustain_masked_offset() -> None:
+    """The applicator's falsifiable obligation: it must hand a rule the
+    common offset where only ONE voice attacks (the sustaining voice's
+    non-attack point). If it ever reverted to attack-only sampling the
+    sustain offset 1/4 would vanish and this fails — the #0023/#0028 leak.
+
+    upper: B4(0) C5(1/4) D5(1/2); lower: F4(0, held to 1/2) G4(1/2)."""
+    by_voice: dict[int, list[Note]] = {
+        0: [_n(71, Fraction(0), Q, 0), _n(72, Q, Q, 0), _n(74, H, Q, 0)],
+        1: [_n(65, Fraction(0), H, 1), _n(67, H, Q, 1)],
+    }
+    seen: list[Fraction] = []
+
+    def probe(verticals: list[VerticalPair]) -> list[PieceFault]:
+        seen.extend(vp.t for vp in verticals)
+        return []
+
+    _for_simultaneous_pairs(by_voice=by_voice, rule=probe)
+    assert seen == [Fraction(0), Q, H], (
+        f"applicator must visit the sustain-masked offset 1/4 (attack-only "
+        f"sampling regression if 1/4 is absent); saw {seen}"
+    )
+
+
+def check_applicator_dedups_voice_pairs_canonical_first() -> None:
+    """Each unordered voice pair is visited once, higher voice (lower
+    index) canonical-first — the de-dup three sites used to restate."""
+    by_voice: dict[int, list[Note]] = {
+        0: [_n(72, Fraction(0), Q, 0)],
+        1: [_n(67, Fraction(0), Q, 1)],
+        2: [_n(60, Fraction(0), Q, 2)],
+    }
+    pairs: list[tuple[int, int]] = []
+
+    def probe(verticals: list[VerticalPair]) -> list[PieceFault]:
+        pairs.extend((vp.va, vp.vb) for vp in verticals[:1])
+        return []
+
+    _for_simultaneous_pairs(by_voice=by_voice, rule=probe)
+    assert pairs == [(0, 1), (0, 2), (1, 2)], (
+        f"de-dup/canonical order wrong: {pairs}"
+    )
 
 
 # ---------------------------------------------------------------------------

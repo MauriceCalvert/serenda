@@ -5,7 +5,7 @@ severity: high
 scope: episode/episode_renderer.py (_uncrossed_opening_knots)
 rules: [L003, R014]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The episode follower-uncross octave shift (#0060) is not clamped to the tessitura/compass ceiling, so uncrossing a seed vertical can push the upper voice off the top of the instrument — a hard range error #0018's consumers do not cover
@@ -124,3 +124,54 @@ not a reopening. Interacts with [[0060-crossed-rep-opening-seam-blocks-hard-cros
 (the soft crossing cost the fix can fall back to). Same scoping lesson as
 [[0054]] — fix at the layer that can satisfy the requirement (the register
 move), not by widening the range check.
+
+## Resolution
+
+`_uncrossed_opening_knots` (`episode/episode_renderer.py`) is now
+ceiling-aware. A candidate octave shift is accepted only when EVERY
+shifted knot's realised pitch (`diatonic_pos_to_midi(follower_base_pos +
+pl + shift)`) stays inside the follower's tessitura band
+`[planning_low(), planning_high()]` — the band #0018 reserves precisely so
+the figuration the joint solve lays over these knots keeps its headroom on
+the instrument. When no octave shift both uncrosses AND stays in band, the
+seed is left crossed (shift 0) so the soft crossing cost (#0059) absorbs
+it; the call site traces the fallback. The threshold is the tessitura per
+the finding's Direction #1 / Test #1, not the hard sounding range: the
+reported A6=93 came from a *figure* peaking ~7 semitones above knots that
+were themselves only at D6=86 (< the F6/89 hard ceiling), so a knot-vs-hard
+check would not have caught it — the tessitura↔sounding margin is what the
+figure must fit inside.
+
+**Leader-down not taken.** Direction #1 lists "shift the leader down" as
+the preferred alternative to the crossing fallback, but at this call site
+the leader is the already-solo-solved, seam-connected pinned voice
+(`l_result`); re-pitching it is non-local and would break leader
+continuity. The finding lists "accept the soft crossing" as a valid
+alternative, and a logged crossing warning is strictly less bad than an
+off-instrument hard error — so the fix declines the breaching shift rather
+than relocating it (it does not "push the follower further up").
+
+**Verification.**
+- The Full shipping corpus (Full/{13,42,3331}) is **byte-identical** —
+  those C-major pieces take uncross shifts (+14/+7/-14/-7) but none breach
+  the tessitura, so the fix is a no-op there.
+- Real-piece before/after on the `invention`/Freude brief (the run-0037
+  family; today's seed-3331 piece no longer has run-0037's bar-10 +14
+  form, so a 30-seed sweep stood in for the exact artifact). Pre-fix, real
+  pieces carry hard range errors off the F1–F6 harpsichord — `pitch 93`
+  (the reported A6), `91`, `90` — on seeds {7,13,16,…}. Post-fix: **zero
+  range errors across 30 seeds**; the ceiling-block fires on 8 real pieces.
+  Net hard-error count on the ceiling-block seeds fell 8 → 3 (seeds 7/13/16
+  cleared entirely).
+- Caveat (honest): on one marginal *non-corpus* invention piece (seed 18)
+  the crossing fallback re-pitched the joint solve and exposed a
+  parallel-perfect elsewhere (1 → 2 hard errors) — a [[0059]]/[[0060]]/[[0058]]
+  -class seam interaction on an already-faulty piece, not a shipping-corpus
+  regression. Filed as a watch item; does not block this fix.
+- Falsifiable tests (`tests/episode_renderer_test.py`,
+  `CheckUncrossedOpeningKnots`): `check_uncross_shift_breaching_ceiling_is_
+  refused` (the breaching +14 is declined → shift 0, knots untouched; the
+  pre-#0066 code took it) and `check_in_ceiling_uncross_shift_is_still_
+  taken` (a +7 under the ceiling is still taken — no #0060 regression). The
+  three prior uncross fixtures carry the new bounds. Suite green;
+  validate.py OK.

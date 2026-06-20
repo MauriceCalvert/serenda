@@ -38,7 +38,12 @@ from common.constants import (
     HUMANISATION_STEP_SEMITONES,
     HUMANISATION_TICKS_PER_WHOLE,
 )
-from humanisation.analysis import NoteContext, PerfNote
+from humanisation.analysis import (
+    FlagContribution,
+    NoteContext,
+    PerfNote,
+    sum_flag_contributions,
+)
 from humanisation.profile import (
     ArticulationProfile,
     HumanisationProfile,
@@ -97,21 +102,35 @@ def _rubato_offsets(contexts: list[NoteContext], tempo_bpm: int,
 # ---------------------------------------------------------------------------
 
 
+def _agogic_rules(profile: TimingProfile) -> tuple[FlagContribution, ...]:
+    """The agogic lean as declarative additive contributions (ms): a delay
+    onto downbeats and phrase peaks, an anticipation of syncopes (negative),
+    and a lean onto melodic peaks/leaps. Same order as the former if-chain;
+    addition is order-independent."""
+    return (
+        FlagContribution(
+            applies=lambda ctx: ctx.metric.is_downbeat,
+            amount=profile.agogic_downbeat_ms),
+        FlagContribution(
+            applies=lambda ctx: abs(ctx.phrase.distance_to_peak)
+            < HUMANISATION_PHRASE_PEAK_BAND,
+            amount=profile.agogic_peak_ms),
+        FlagContribution(
+            applies=lambda ctx: ctx.metric.is_syncopation,
+            amount=profile.agogic_syncopation_ms),
+        FlagContribution(
+            applies=lambda ctx: ctx.melodic.is_peak or ctx.melodic.is_leap,
+            amount=HUMANISATION_AGOGIC_MELODIC_EMPHASIS_MS),
+    )
+
+
 def _agogic_offsets(contexts: list[NoteContext],
                     profile: TimingProfile) -> list[float]:
-    offsets: list[float] = []
-    for ctx in contexts:
-        ms: float = 0.0
-        if ctx.metric.is_downbeat:
-            ms += profile.agogic_downbeat_ms
-        if abs(ctx.phrase.distance_to_peak) < HUMANISATION_PHRASE_PEAK_BAND:
-            ms += profile.agogic_peak_ms
-        if ctx.metric.is_syncopation:
-            ms += profile.agogic_syncopation_ms
-        if ctx.melodic.is_peak or ctx.melodic.is_leap:
-            ms += HUMANISATION_AGOGIC_MELODIC_EMPHASIS_MS
-        offsets.append(ms / _MS_PER_SECOND)
-    return offsets
+    rules: tuple[FlagContribution, ...] = _agogic_rules(profile)
+    return [
+        sum_flag_contributions(ctx=ctx, rules=rules) / _MS_PER_SECOND
+        for ctx in contexts
+    ]
 
 
 def _melodic_lead_offsets(contexts: list[NoteContext],

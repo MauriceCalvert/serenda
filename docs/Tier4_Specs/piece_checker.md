@@ -120,6 +120,14 @@ one voice sustains while the other attacks, they share an offset that
 is not an attack of the sustaining voice, and attack-only checking
 misses what happens there.
 
+The walk lives in one place: the `for_simultaneous_pairs` applicator
+selects which voice pairs and which common offsets every vertical rule
+sees, handing each rule that pair's `VerticalPair` sequence (Strasheela
+`ForSimultaneousPairs`; docs/Tier3_Design/strasheela.md §2.3).
+`find_pair_parallels` — the at-source generator authority — shares the
+same `_verticals_for_pair` offset walk, so checker and generator cannot
+drift to attack-only sampling independently.
+
 ### `parallel_perfect` (D013)
 
 At each pair of adjacent common offsets: fault when the semitone

@@ -71,6 +71,10 @@ so "better/worse" is anchored, not remembered.
 These were blocked on the drain by explicit ruling and are now unblocked.
 Each is bit-identical on the regression corpus; none needs an audition.
 
+**Both delivered 2026-06-20**, bit-for-bit identical on Full/{13,42,3331}
+(.note, .trace, .mid all diff clean vs the f6e22c6 baseline). A1 as ruled;
+A2 to the operator-ruled **narrow** scope (see below). Phase A is closed.
+
 **A1 — the Strasheela context applicator** (design ruled and delivered in
 `docs/Tier3_Design/strasheela.md`, deferred "until the findings queue is
 drained" — that condition is now met). Collapse the checker's three
@@ -98,6 +102,20 @@ identical render. *What this requires that a mechanical rewrite does not
 address:* the models are calibrated by feel; a rules-as-data form must keep
 every coefficient addressable by the same single intensity dial, or it
 trades A001 cleanliness for a worse tuning surface.
+
+*Operator ruling (2026-06-20): narrow extraction.* On inspection the
+literal "rewrite every model" realises exactly that worse-tuning-surface
+harm — the articulation gate chain is non-commutative (`min`/`*`/`max`,
+order load-bearing) and rubato / envelope / motor / contour / metric are
+continuous scalar formulas, not the flag-dispatch A001 governs. So only
+the genuinely additive boolean-flag contributions were lifted into one
+shared declarative applicator (`sum_flag_contributions` over a
+`FlagContribution` tuple, in `humanisation/analysis.py`): the four agogic
+flags, the two voice-balance flags, and the two flag arms of harmonic
+tension. The continuous/non-commutative formulas stay as calibrated local
+formulas. Coefficients remain typed profile fields / constants, addressed
+by the same single intensity dial (applied once, downstream). Delivered
+byte-identical.
 
 ## Phase B — variety and calibration (ear-ordered, freeze-protocol)
 

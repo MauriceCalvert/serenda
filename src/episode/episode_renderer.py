@@ -22,6 +22,7 @@ from common.domain import (
     GeneratedSubjectPair,
     HarmonicGrid,
     HarmonicSlot,
+    Instrument,
     Note,
     PairedSkeleton,
     Scoring,
@@ -440,6 +441,10 @@ def _uncrossed_opening_knots(
     leader_open_pos: int,
     follower_base_pos: int,
     follower_is_above: bool,
+    root_pc: int,
+    scale: tuple[int, ...],
+    ceiling_midi: int,
+    floor_midi: int,
 ) -> tuple[list[EpisodeKnot], int]:
     """Shift ALL of the follower's knots by whole octaves so its realised
     OPENING (`follower_base_pos + first-knot pl`) sits on the correct side of
@@ -457,9 +462,22 @@ def _uncrossed_opening_knots(
     joint solve widens its pl bounds to include every knot pl
     (`episode_solver._build`/`_voice_legal`), so the realised `base_pos + pl`
     opening is honoured and the stored `opening_octave` stays correct (the
-    solved pls carry the shift). Returns the (possibly shifted) knots and the
-    applied shift (0 when already uncrossed). Bounded to three octaves so a
-    pathological inversion degrades to the soft cost rather than looping."""
+    solved pls carry the shift).
+
+    Ceiling-aware (#0066): a candidate shift is accepted only when EVERY
+    shifted knot's realised pitch stays inside the follower's tessitura band
+    `[floor_midi, ceiling_midi]` (`Instrument.planning_low/high`). The
+    tessitura ceiling exists precisely to leave headroom for the figuration
+    the joint solve lays over these knots (#0018); a knot pushed to the hard
+    sounding ceiling would let that figure squeak off the top of the
+    instrument (the A6 over an F1-F6 harpsichord this finding reports). When
+    no octave shift uncrosses AND stays in band, the seed is left crossed
+    (shift 0) so the soft crossing cost (#0059) absorbs it -- a logged
+    crossing warning is strictly less bad than an off-instrument hard range
+    error. Bounded to three octaves so a pathological inversion degrades
+    rather than looping. Returns the (possibly shifted) knots and the applied
+    shift (0 when already uncrossed, or when every uncrossing shift breaches
+    the band)."""
     assert f_knots, "follower must have at least the opening knot"
     open_pl: int = f_knots[0].pitch_level
     open_pos: int = follower_base_pos + open_pl
@@ -470,6 +488,16 @@ def _uncrossed_opening_knots(
     if uncrossed:
         return f_knots, 0
 
+    def in_band(shift: int) -> bool:
+        for k in f_knots:
+            midi: int = diatonic_pos_to_midi(
+                pos=follower_base_pos + k.pitch_level + shift,
+                root_pc=root_pc, scale=scale,
+            )
+            if not (floor_midi <= midi <= ceiling_midi):
+                return False
+        return True
+
     direction: int = 7 if follower_is_above else -7
     shift: int = 0
     for k in range(1, 4):
@@ -479,7 +507,7 @@ def _uncrossed_opening_knots(
             cand_pos >= leader_open_pos if follower_is_above
             else cand_pos <= leader_open_pos
         )
-        if cand_ok:
+        if cand_ok and in_band(shift=cand):
             shift = cand
             break
     if shift == 0:
@@ -1717,11 +1745,21 @@ def render_episode(
             # continuity anchor) never opens crossed. Done before the end-seam
             # veto, which then re-derives the last knot in the corrected
             # register.
+            follower_inst: Instrument = scoring.assignments[follower_voice]
+            pre_open_pos: int = follower_base_pos + f_knots[0].pitch_level
+            was_crossed: bool = (
+                pre_open_pos < leader_base_pos + l_result.pitch_levels[0]
+                if follower_voice == 0
+                else pre_open_pos > leader_base_pos + l_result.pitch_levels[0]
+            )
             f_knots, open_shift = _uncrossed_opening_knots(
                 f_knots=f_knots,
                 leader_open_pos=leader_base_pos + l_result.pitch_levels[0],
                 follower_base_pos=follower_base_pos,
                 follower_is_above=(follower_voice == 0),
+                root_pc=root_pc, scale=scale,
+                ceiling_midi=follower_inst.planning_high(),
+                floor_midi=follower_inst.planning_low(),
             )
             if open_shift != 0:
                 get_tracer().trace_decision(
@@ -1729,6 +1767,14 @@ def render_episode(
                     f"follower opening shifted {open_shift:+d} to uncross the "
                     f"rep seed vertical (upper-role voice not below lower, "
                     f"R014/#0060)"
+                )
+            elif was_crossed:
+                get_tracer().trace_decision(
+                    f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
+                    f"rep seed vertical left crossed -- every uncrossing octave "
+                    f"shift would breach the follower tessitura ceiling "
+                    f"({follower_inst.planning_high()}); accepting the soft "
+                    f"crossing (#0059) over an off-instrument note (#0066)"
                 )
             if is_last_rep and not has_free_tail and next_seam is not None:
                 f_knots = _end_seam_follower_knots(
