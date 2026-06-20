@@ -1,5 +1,45 @@
 # Completed
 
+## 2026-06-20 15:46 — M0 sixth listening RATIFIED (OD-1 = PASS); all three seeds
+
+Re-cut Full/{13,42,3331} at the ship config (humanised `harpsichord/baroque`
+default, tempo 96, `gesture_pool_bias 0.5`) into `output/lab/run-m0`
+(gitignored). All three checker-clean (0 errors). Wrote the Bob→Chaz
+checkpoint and put it under the operator's ears.
+
+- **13, 3331:** sound fine.
+- **42:** "slightly less, can't say why." Asked Bob. Bob localized it to 42's
+  **back third** — the D-minor episode/stretto carries the grit (two
+  unprepared strong-beat seconds + chromatic crowding), and the climax
+  descends straight into that dark detour with no transitional bar. Also:
+  **42 shares 3331's exact 3-bar opening** (both seeded by the
+  `rhythmic_syncopated` head — a property of the wide-open `full` *test*
+  affect, which admits all 23 heads; would not survive a real rhetorical
+  brief). Bob ranked **13 ≈ 3331 > 42**, all three perceptually clean enough
+  to ratify.
+- **Operator verdict: RATIFY.** Seed 42 accepted WITH its residual
+  #0062/#0063 grit as tolerable colour — **relaxing** the prior M0's
+  "42 not Bob-clean until #0062 lands" bar. #0062 (medium) and #0063 (low)
+  remain open as Phase-B-flavoured polish, no longer M0 blockers.
+
+**Build/topology note.** Ran on master (`efa80db`). A recalled memory
+(session 30949b60) claims Phase A (A1 `for_simultaneous_pairs` applicator,
+A2 humanisation flag-table) and #0066 were delivered 2026-06-20 — but they
+are **NOT in master**: `for_simultaneous_pairs` is absent from `src/` and
+#0066 is open/high. That code line is stranded or was dropped. So in the
+canonical line **Phase A is still pending and #0066 (high) still open.**
+Flagged to the operator; the M0 audition itself is unaffected (#0066's fix
+was reported bit-identical on the Full corpus, and A1/A2 are bit-identical
+refactors).
+
+**Strategic turning point (operator, this session).** The system has crossed
+into the *checker-clean / subtle-flaw* regime — no errors, only flaws the
+ear catches faintly but can't name. The operator flagged that he is "starting
+to be incapable of faulting" the output. Recorded as the acceptance-
+methodology pivot; see memory `serenda-acceptance-instrument-turning-point`.
+The ordering of Phase B is now open (pull the measurement instrument forward
+vs proceed B1-first) — pending operator decision.
+
 ## 2026-06-20 14:52 — #0064 parked (superseded): notation output is off-plan and the writer it fixes is unbuilt
 
 Operator asked to "do finding 64." Diagnosed the premise as nonexistent:
