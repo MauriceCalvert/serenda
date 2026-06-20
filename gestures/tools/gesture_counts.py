@@ -12,10 +12,18 @@ import json
 import os
 from typing import Dict
 
+import yaml
+
 from pipeline.corpus_io import open_corpus
 from pipeline.fastload import load_openings
 from pipeline.mine import mine_openings
 from pipeline.quality import is_head_candidate
+
+# serenda's own hand-authored vocabulary -- the 'sérenda' home composer.
+_HEAD_GESTURES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..",
+    "data", "subject_gestures", "head_gestures.yaml",
+)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.join(_HERE, "..", "corpus")
@@ -40,6 +48,18 @@ def main() -> None:
                 sum(1 for c in occ if c >= n) for n in range(1, _MAX_FLOOR + 1)
             ]
         out[name] = {"pieces": len(openings) - skipped, "byLength": by_length}
+
+    # 'sérenda': serenda's hand-authored head_gestures.yaml (not mined). These
+    # are curated, so no occurrence floor applies -- counts are constant across
+    # floors; the head-window slider still selects by note length.
+    with open(_HEAD_GESTURES, encoding="ascii") as handle:
+        vocab = yaml.safe_load(handle)
+    lengths = [len(g["interval_types"]) + 1 for g in vocab.values()]
+    by_length = {
+        str(length): [lengths.count(length)] * _MAX_FLOOR for length in _LENGTHS
+    }
+    out["sérenda"] = {"pieces": len(vocab), "byLength": by_length}
+
     out_dir = os.path.join(_HERE, "..", "out")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "gesture_counts.json")

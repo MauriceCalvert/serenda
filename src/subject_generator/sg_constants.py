@@ -79,7 +79,11 @@ KM_MIN_NOTES:         int = 3
 # km_max = length_bars + KM_MAX_NOTES_OFFSET; tunable so the kopfmotiv
 # head-note ceiling can be widened (admits longer head gestures) without
 # a code change (lab: subject generator group).
-KM_MAX_NOTES_OFFSET:  int = tunable_int("km_max_notes_offset")
+KM_MAX_NOTES_OFFSET:  int = (
+    int(os.environ["SERENDA_KM_MAX_NOTES_OFFSET"])
+    if os.environ.get("SERENDA_KM_MAX_NOTES_OFFSET")
+    else tunable_int("km_max_notes_offset")
+)
 KAD_MIN_NOTES:        int = 2
 FORT_MIN_NOTES:       int = 3
 MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
@@ -300,7 +304,11 @@ LINE_SPAN_SAFETY_CEILING:  int = tunable_int("line_span_safety_ceiling")
 # [0, 1], so 1.0 puts every surviving gesture above every v8
 # candidate. At 0 the gesture path is not even instantiated — the
 # generator (including its rng stream) is byte-identical v8.
-GESTURE_POOL_BIAS:        float = tunable_float("gesture_pool_bias")
+GESTURE_POOL_BIAS:        float = (
+    float(os.environ["SERENDA_GESTURE_POOL_BIAS"])
+    if os.environ.get("SERENDA_GESTURE_POOL_BIAS")
+    else tunable_float("gesture_pool_bias")
+)
 
 # #0027 (affect-owned gesture admission): the kopfmotiv interest gates
 # (no_repeat, tonic cap, characteristic leap -- _passes_interest_filters)

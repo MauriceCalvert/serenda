@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import itertools
 import logging
+import os
 import random
 from dataclasses import dataclass
 from fractions import Fraction
@@ -37,9 +38,10 @@ from subject_generator.sg_constants import (
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-_GESTURES_PATH: Path = (
-    Path(__file__).resolve().parents[2]
-    / "data" / "subject_gestures" / "head_gestures.yaml"
+_GESTURES_PATH: Path = Path(
+    os.environ.get("SERENDA_HEAD_GESTURES")
+    or (Path(__file__).resolve().parents[2]
+        / "data" / "subject_gestures" / "head_gestures.yaml")
 )
 
 # Interval-type vocabulary (head_gestures.yaml header). `direction` is
