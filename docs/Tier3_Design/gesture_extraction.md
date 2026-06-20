@@ -66,6 +66,17 @@ State these before coding (the project's design discipline):
    cliché. The miner expands and grounds the vocabulary; the subjects-tab
    audition stays the final filter.
 
+6. **The operator cannot read staff notation.** Acceptance is **by ear and
+   by provenance**, never by visual inspection of a degree sequence. Two
+   consequences the design must honour: (a) every emitted candidate
+   carries a *listenable* pointer — the source piece + bar range — so the
+   operator can hear the real Bach instance the figure was mined from; and
+   (b) final judgement is always a rendered audition (a candidate
+   instantiated into a subject and played), never "does this tuple look
+   Bachian?". The statistical provenance (frequency, distinctiveness, which
+   BWV) is what lets a non-reader *trust* a candidate enough to bother
+   auditioning it.
+
 ---
 
 ## 2. The data
@@ -244,9 +255,13 @@ integration.
    log-odds vs baseline; sort.
 7. **Bridge + emit (§6).** Top-N → `workflow/mined_head_gestures.yaml`
    with provenance.
-8. **Eyeball.** Operator compares to the 24 hand-authored heads: do the
-   top mined figures look recognisably Bach? Does the falsifiable fixture
-   (§4) hold (lamento > plain scale)?
+8. **Audition, not eyeball (§1.6).** The operator cannot read the tuples.
+   So: (a) the automated falsifiable fixture (§4) must hold (lamento >
+   plain scale) — that is the machine check; (b) for each top-N candidate,
+   emit its source BWV + bar range so the operator can play the real Bach
+   passage; (c) the real verdict is milestone 2 — instantiate candidates
+   into subjects and let the operator listen. Never ask "does this look
+   Bach?"
 
 Milestone 2 (only if 1 convinces): tail_cells via skyline; wire a few
 operator-promoted gestures into `head_gestures.yaml` and run the existing
@@ -282,7 +297,10 @@ gesture audition (`tools/gesture_sweep.py`, subjects tab).
   runtime behaviour changes until the operator promotes a gesture).
 - **Falsifiable fixture (§4):** characteristic figure outranks generic
   scale. Required.
-- **Operator eyeball:** do the top mined heads read as Bach?
+- **Operator audition (NOT visual — §1.6):** play the source BWV passage
+  each top candidate was mined from, and (milestone 2+) render candidates
+  into subjects and listen. The operator cannot judge a degree tuple by
+  sight.
 - **Ultimate test (milestone 2+):** subjects built from operator-promoted
   mined gestures beat the current ones in a subjects-tab audition. Judged
   by ear (Bob), not by diff.
