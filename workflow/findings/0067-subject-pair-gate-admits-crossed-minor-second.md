@@ -5,7 +5,7 @@ severity: medium
 scope: subject_generator/generate.py (_attempt_pair, _crossed_minor_seconds)
 rules: [D012, D013]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # A crossed minor 2nd in the home-key statement (countersubject a semitone above the subject) goes undetected and the subject-pair gate admits it
@@ -108,8 +108,34 @@ crossed minor 2nd, forcing the deterministic retry to a cleaner pair.
 
 ## M0 consequence (OD-1)
 
-The subjects pass is **not** ratified clean until the seed-44 replacement
+The subjects pass is ratified for this seed once the seed-44 replacement
 is auditioned. A check_piece-side detector for crossed semitones (so full
 pieces are guarded too, not just subject generation) is a candidate
 follow-up, deferred to keep this change's blast radius to subject
 generation.
+
+## Resolution
+
+Operator auditioned both pairs in the lab (2026-06-20): saved
+`full-C-44-0` (`reject_crossed_minor_second=0`, hash `bce45ae8…`) and
+`full-C-44-1` (`=1`, hash `4d05b06d…`). Verdict: *"-1 sounds better, no
+clang."* `full-C-44-0`/`-1` are very different (a whole new pair, since
+the gate rejects and the deterministic retry re-rolls); `full-C-42-0`/`-1`
+are identical (seed 42 has no crossed minor 2nd — the no-op confirms the
+fix is targeted).
+
+Architecture ruled (operator asked: fix the CS instead?): keep the
+**gate**, not a CS-solve constraint. The statement walk is already the
+single authority for intrinsic pair faults (parallels, dissonances) and
+works by reject-and-retry; the crossed minor 2nd is the same class.
+Gate-and-retry is prevention, not a downstream fix (D008). And the
+crossing is a property of the fixed-anchor statement alignment the
+audition plays, not an intrinsic CS defect — the realised piece re-voices
+octaves — so a CS-solve constraint would bake a judging-frame convention
+into the model and tighten the deliberately-free weak-beat space.
+
+Default moved to **1** (`data/rules/sg_tunables.yaml`); the lab knob
+remains for A/B. Detection lives in the gate (`_crossed_minor_seconds`
+over the home-key `_realise_pair_statement`); a `check_piece`-side
+detector (D010, so composed pieces are guarded too) is filed as a loose
+item in `workflow/todo.md`.

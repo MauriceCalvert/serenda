@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-06-20 — #0067 closed: default armed after operator audition; lab moved to worktree
+
+Operator auditioned the seed-44 pair both ways in the lab (saved
+`full-C-44-0` flag 0 vs `full-C-44-1` flag 1): verdict *"-1 sounds
+better, no clang."* Seed 42 saved both ways was identical (no crossed
+minor 2nd → the fix is a no-op there), confirming it is targeted.
+
+Asked whether a CS-solve fix would be more canonical; ruled **no** — the
+statement walk is the single authority for intrinsic pair faults and
+works by reject-and-retry (prevention, not a downstream fix, D008); the
+crossing is a property of the fixed-anchor statement the audition plays,
+not an intrinsic CS defect, so a CS constraint would bake a judging-frame
+convention into the model and tighten the deliberately-free weak-beat
+space. Kept the gate.
+
+- `reject_crossed_minor_second` default 0 → **1** (sg_tunables.yaml);
+  #0067 flipped to `implemented` with a Resolution.
+- check_piece-side detector (D010 completeness, so composed pieces are
+  guarded too) filed as a loose item in todo.md — no piece repro yet.
+
+Lab plumbing (this session): the lab now runs from the worktree
+(`great-engelbart-296aff`). Two fixes were needed — the worktree branch
+was fast-forwarded to carry the work (it had been committed to maurice
+by mistake), and a directory **junction** `fluidsynth/` → the main
+checkout's was added so HQ render works (the folder is gitignored, so a
+worktree lacks it; without it the soundfont dropdown locks to "FluidR3
+(browser)" and playback falls to the broken browser path).
+
 ## 2026-06-19 23:30 — #0067 fix wired (crossed minor 2nd), corrected from a wrong first diagnosis
 
 Clearing the M0 subjects findings (operator: "ready for phase b"), #0067

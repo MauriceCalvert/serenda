@@ -10,6 +10,14 @@ live in v1_3_plan.md: D013 pair gate -> item 11 (option B, freeze
 amendment signed off); criterion-2 gate -> item 10 (D012 severity
 tiers, gate = zero ERRORS, pedal exemption amending R015).)
 
+check_piece should DETECT a crossed minor 2nd (the lower-role voice a
+semitone above the upper at a common offset), so composed PIECES are
+guarded for it, not just subject generation. #0067 prevents it at the
+subject-pair gate (`generate._crossed_minor_seconds`), but the piece
+checker still misses it (D010: guards detect, generators prevent). No
+current piece repro — file a finding if one surfaces in a composed
+episode/entry; until then this is hardening.
+
 Add Andante's full 28K diminution table to episode_solver.
 
 Audit Andante's 30+ Viterbi cost terms (docs/Tier4_Specs/viterbi_specs.md)
