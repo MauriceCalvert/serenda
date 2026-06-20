@@ -25,8 +25,10 @@ gestures/
 │       └── utils/           # accidentals  (+ config.py)
 ├── corpus/                  # gitignored binaries
 │   ├── barok.sql            # schema reference
-│   ├── bach.db              # 305M — the mining corpus (1,883 pieces)
-│   └── haydn / mozart / scarlatti / liszt .db   # baseline denominator for distinctiveness
+│   ├── bach.db              # the mining corpus (1,883 pieces)
+│   └── scarlatti / handel / vivaldi / telemann / purcell / pachelbel / corelli / rameau .db
+│                            # Baroque baseline (Bach's contemporaries; Handel..Rameau
+│                            # lifted from all.db via tools/build_baroque.py)
 └── vocab/                   # serenda's hand-authored target schemas (the promotion targets)
     └── head_gestures.yaml, tail_cells.yaml, kadenz_formulas.yaml
 reference/                   # rationale (read-only): gesture_extraction.md (the spec),

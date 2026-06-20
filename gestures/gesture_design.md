@@ -101,12 +101,14 @@ The only genuinely new component is **cross-composer distinctiveness**
   notes). Schema `barok.sql`: `tNote(midiNote, Offset, Duration, bar,
   beat, …)` → `tTrack(piece, number=voice)` → `tPiece(composer,
   sourceFile)`; `tMeta(piece, type, value)`.
-- **Key (load-bearing):** use inferred key `tMeta.inferpitch` /
-  `infermode`, **never** notated `keypitch`/`keymode`. `tMeta.badkey`
-  flags mismatches (~1,013 pieces). MIDI→degree = `midiNote − tonic (mod
-  12)` → diatonic degree + accidental.
-- **Baseline:** `haydn.db`, `mozart.db`, `scarlatti.db` (pooled non-Bach),
-  or `all.db` minus Bach. Same folder.
+- **Key (load-bearing):** prefer inferred `tMeta.inferpitch`/`infermode`,
+  **never** notated `keypitch`/`keymode`; when absent (most all.db-derived
+  pieces) fall back to the cadence-weighted `InferKeySignature` over the
+  opening. MIDI→degree = `midiNote − tonic (mod 12)` → degree + accidental.
+- **Baseline (Baroque only):** `scarlatti.db` + Bach's contemporaries lifted
+  from `all.db` (`handel, vivaldi, telemann, purcell, pachelbel, corelli,
+  rameau`). Post-Baroque composers are deliberately excluded — comparing Bach
+  to a later era surfaces generic Baroque traits, not Bachian ones.
 - **Open read-only:** `file:bach.db?mode=ro`.
 
 ---

@@ -1,7 +1,7 @@
 """Smoke run of the head miner against the tiny test corpora.
 
-Subject = bach_mini.db (50 random imitative pieces), baseline = mozart_mini.db
-(50 random pieces), built by tools/build_mini.py. Mines ALL pieces in each
+Subject = bach_mini.db (50 random imitative pieces), baseline = handel_mini.db
+(50 random Baroque pieces), built by tools/build_mini.py. Mines ALL pieces in each
 (the mini DBs are already curated) and relaxes the favourite gate, since with
 only 50 pieces a head rarely recurs >=3 times. Validates the whole
 load->slice->scale-degree->signature->distinctiveness->bridge->emit chain on
@@ -38,7 +38,7 @@ def _mine(db_name: str):
 
 def main() -> None:
     bach_table, bach_total = _mine("bach_mini")
-    base_table, base_total = _mine("mozart_mini")
+    base_table, base_total = _mine("handel_mini")
 
     scored = score(
         bach_table, bach_total, base_table, base_total,
