@@ -47,24 +47,31 @@ def _pool(tables: List[Dict[str, MinedFigure]]) -> Dict[str, MinedFigure]:
     return pooled
 
 
-def main() -> None:
-    print("== Bach (imitative subjects) ==")
+def collect_scored(verbose: bool = True):
+    """Mine Bach subjects vs the pooled baseline and return ranked ScoredFigures."""
+    if verbose:
+        print("== Bach (imitative subjects) ==")
     bach_table, bach_total, bach_skipped, bach_pieces = _mine_db("bach", list(BACH_IMITATIVE_LIKE))
-    print(f"  pieces={bach_pieces} windows={bach_total} skipped={bach_skipped} "
-          f"signatures={len(bach_table)}")
-
+    if verbose:
+        print(f"  pieces={bach_pieces} windows={bach_total} skipped={bach_skipped} "
+              f"signatures={len(bach_table)}")
     baseline_tables: List[Dict[str, MinedFigure]] = []
     baseline_total = 0
     for db_name in _BASELINE_DBS:
         table, total, skipped, n_pieces = _mine_db(db_name, None)
         baseline_tables.append(table)
         baseline_total += total
-        print(f"== baseline {db_name}: pieces={n_pieces} windows={total} "
-              f"skipped={skipped} signatures={len(table)}")
+        if verbose:
+            print(f"== baseline {db_name}: pieces={n_pieces} windows={total} "
+                  f"skipped={skipped} signatures={len(table)}")
     baseline_table = _pool(baseline_tables)
-    print(f"== baseline pooled: windows={baseline_total} signatures={len(baseline_table)}")
+    if verbose:
+        print(f"== baseline pooled: windows={baseline_total} signatures={len(baseline_table)}")
+    return score(bach_table, bach_total, baseline_table, baseline_total)
 
-    scored = score(bach_table, bach_total, baseline_table, baseline_total)
+
+def main() -> None:
+    scored = collect_scored()
     print(f"== scored (passed favourite gate): {len(scored)}")
 
     written = write_candidates(scored, _OUT, TOP_N)
