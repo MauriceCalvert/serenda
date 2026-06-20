@@ -1,17 +1,17 @@
-"""Per-composer reusable-gesture counts at each occurrence floor (1..10).
+"""Per-composer reusable-gesture counts by window length and occurrence floor.
 
-For each composer, counts distinct head gestures (signature = pitch + coarse
-rhythm, junk-gated) that recur at least N times, for N in 1..10 -- the data the
-pool widget's 'min gestures' slider reads. A gesture's count == pieces it opens.
-Emits JSON: {composer: {pieces, counts:[N=1..10]}}.
+For each composer, mines opening windows of 2..8 notes and counts distinct head
+gestures (signature = pitch + coarse rhythm, junk-gated) of each length that
+recur at least N times, for N in 1..10 -- the data the pool widget's two sliders
+('head window' length, 'min gestures' floor) read. A gesture's count == pieces
+it opens. Emits JSON: {composer: {pieces, byLength: {L: [N=1..10]}}}.
 
     PYTHONPATH=. <barok-venv>/python tools/gesture_counts.py
 """
 import json
 import os
-from typing import Dict, List
+from typing import Dict
 
-from pipeline.constants import HEAD_WINDOW_LENGTHS
 from pipeline.corpus_io import open_corpus
 from pipeline.fastload import load_openings
 from pipeline.mine import mine_openings
@@ -21,6 +21,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.join(_HERE, "..", "corpus")
 _COMPOSERS = ("bach", "corelli", "handel", "pachelbel", "purcell",
               "rameau", "scarlatti", "telemann", "vivaldi")
+_LENGTHS = tuple(range(2, 9))   # head window: 2..8 notes
 _MAX_FLOOR = 10
 
 
@@ -29,18 +30,26 @@ def main() -> None:
     out: Dict[str, Dict] = {}
     for name in _COMPOSERS:
         open_corpus(os.path.join(corpus, f"{name}.db"))
-        openings = load_openings(None, max(HEAD_WINDOW_LENGTHS))
-        table, _total, skipped = mine_openings(openings, HEAD_WINDOW_LENGTHS)
-        counts = [f.count for f in table.values() if is_head_candidate(f.intervals)]
-        by_floor: List[int] = [sum(1 for c in counts if c >= n) for n in range(1, _MAX_FLOOR + 1)]
-        out[name] = {"pieces": len(openings) - skipped, "counts": by_floor}
+        openings = load_openings(None, max(_LENGTHS))
+        table, _total, skipped = mine_openings(openings, _LENGTHS)
+        candidates = [f for f in table.values() if is_head_candidate(f.intervals)]
+        by_length: Dict[str, list] = {}
+        for length in _LENGTHS:
+            occ = [f.count for f in candidates if len(f.intervals) + 1 == length]
+            by_length[str(length)] = [
+                sum(1 for c in occ if c >= n) for n in range(1, _MAX_FLOOR + 1)
+            ]
+        out[name] = {"pieces": len(openings) - skipped, "byLength": by_length}
     out_dir = os.path.join(_HERE, "..", "out")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "gesture_counts.json")
     with open(out_path, "w", encoding="utf-8") as handle:
         json.dump(out, handle)
-    print(json.dumps(out))
-    print(f"\nwrote {os.path.normpath(out_path)}")
+    print(f"wrote {os.path.normpath(out_path)}")
+    for name in _COMPOSERS:
+        row = out[name]
+        at4 = {L: row["byLength"][L][2] for L in ("3", "4", "5", "6")}
+        print(f"  {name:<10} pieces={row['pieces']:<5} L3-6 @floor3 = {at4}")
 
 
 if __name__ == "__main__":
