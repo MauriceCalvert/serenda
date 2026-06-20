@@ -27,21 +27,25 @@ _COMPOSERS: Tuple[str, ...] = ("bach", "scarlatti", "handel", "vivaldi", "telema
 _TOP = 8
 
 
-def _composer_top(db_name: str) -> List[MinedFigure]:
+def _composer_top(db_name: str) -> Tuple[List[MinedFigure], int]:
+    """Return (top-8 figures by frequency, number of pieces mined with a key)."""
     open_corpus(os.path.join(_CORPUS, f"{db_name}.db"))
     openings = load_openings(None, max(HEAD_WINDOW_LENGTHS))
-    table, _total, _skipped = mine_openings(openings, HEAD_WINDOW_LENGTHS)
+    table, _total, skipped = mine_openings(openings, HEAD_WINDOW_LENGTHS)
+    total_pieces = len(openings) - skipped
     figures = [f for f in table.values() if is_head_candidate(f.intervals)]
     figures.sort(key=lambda f: (f.count, f.num_pieces), reverse=True)
-    return figures[:_TOP]
+    return figures[:_TOP], total_pieces
 
 
 def main() -> None:
     os.makedirs(_OUT_DIR, exist_ok=True)
     results: Dict[str, List[MinedFigure]] = {}
+    pieces: Dict[str, int] = {}
     for composer in _COMPOSERS:
-        figures = _composer_top(composer)
+        figures, total_pieces = _composer_top(composer)
         results[composer] = figures
+        pieces[composer] = total_pieces
         gestures = [
             RenderedGesture(label=f"{composer}#{i + 1}", intervals=f.intervals, durations=f.modal_durations)
             for i, f in enumerate(figures)
@@ -49,22 +53,28 @@ def main() -> None:
         write_audition_midi(gestures, _OUT_DIR, f"{composer}.mid")
         print(f"{composer}: wrote {len(figures)} gestures -> out/{composer}.mid")
 
+    # Cells = % of that composer's pieces opening with the gesture (count == #pieces
+    # for a signature), so corpora of different sizes compare fairly.
     lines: List[str] = []
-    header = "| composer | " + " | ".join(f"G{i + 1}" for i in range(_TOP)) + " |"
-    lines.append(header)
-    lines.append("|" + "---|" * (_TOP + 1))
-    for composer in _COMPOSERS:
-        cells = [str(f.count) for f in results[composer]]
-        cells += [""] * (_TOP - len(cells))
-        lines.append(f"| {composer} | " + " | ".join(cells) + " |")
+    lines.append("Normalised: each cell = % of that composer's pieces that open with the gesture.")
     lines.append("")
-    lines.append("Legend (gesture shape per cell; intervals in tenths of a scale degree):")
+    lines.append("| composer | pieces | " + " | ".join(f"G{i + 1}" for i in range(_TOP)) + " |")
+    lines.append("|" + "---|" * (_TOP + 2))
     for composer in _COMPOSERS:
-        lines.append(f"\n{composer}:")
+        total = pieces[composer]
+        cells = [f"{100.0 * f.count / total:.1f}" for f in results[composer]]
+        cells += [""] * (_TOP - len(cells))
+        lines.append(f"| {composer} | {total} | " + " | ".join(cells) + " |")
+    lines.append("")
+    lines.append("Legend (gesture shape per cell; %=of pieces; intervals in tenths of a scale degree):")
+    for composer in _COMPOSERS:
+        total = pieces[composer]
+        lines.append(f"\n{composer} ({total} pieces):")
         for i, f in enumerate(results[composer]):
             rhythm = "-".join(rhythm_strings(f.modal_durations))
+            pct = 100.0 * f.count / total
             lines.append(
-                f"  G{i + 1}: occ={f.count:<3d} pieces={f.num_pieces:<3d} "
+                f"  G{i + 1}: {pct:4.1f}% ({f.count:<3d}/{total}) "
                 f"{f.intervals}  {rhythm}  (e.g. {_bwv(f.example.source_file)})"
             )
 
