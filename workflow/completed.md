@@ -1,5 +1,52 @@
 # Completed
 
+## 2026-06-20 11:48 — v1.6 Phase A2: humanisation declarative flag-table (narrow, no behaviour change)
+
+Operator-ruled scope: **narrow extraction**, not the literal "rewrite
+every model." On inspection the full rewrite realises the exact harm the
+plan warned of — the articulation gate chain is non-commutative
+(`min`/`*`/`max`, order load-bearing) and rubato / envelope / motor /
+contour / metric are continuous scalar formulas, not the flag-dispatch
+A001 governs. Forcing them into a YAML op-DSL would lose profile.py's
+typed defaults and add a faulty-data surface for a worse tuning dial.
+
+Lifted only the genuinely additive boolean-flag contributions into one
+shared declarative applicator:
+
+- `humanisation/analysis.py`: `FlagContribution` (frozen: `applies`
+  predicate + `amount`) and `sum_flag_contributions(ctx, rules)` — adds
+  every amount whose predicate holds, left-to-right over firing rules
+  (byte-matches the if-chain it replaces).
+- `timing.py` `_agogic_offsets`: the four agogic flags (downbeat, phrase
+  peak, syncopation, melodic peak/leap) → `_agogic_rules`.
+- `dynamics.py` `_balance_offsets`: melody / thematic → `_balance_rules`.
+- `dynamics.py` `_tension_offsets`: the two flag arms (resolution drop,
+  prepared-dissonance boost) → `_tension_flag_rules`; the continuous
+  `tension * boost` term stays an inline scalar formula.
+- Left untouched (correctly): rubato, envelope, motor, contour, metric,
+  melodic-lead (has a `*=` factor), and the whole articulation gate chain.
+
+Every coefficient stays a typed profile field / constant, addressed by the
+same single intensity dial (applied once, downstream — the rewrite does
+not move where intensity acts). **Byte-identical render** on
+Full/{13,42,3331}: .mid, .humanise.json, .note, .trace all 12/12 diff
+clean vs the f6e22c6 baseline → determinism (A005) preserved. New
+falsifiable unit test `check_flag_contributions_add_only_when_predicate_
+holds`. Suite 578 → 579 green; validate.py OK.
+
+**Bob (perceptual):** Nothing to assess — the render is byte-identical to
+the f6e22c6 baseline, same .mid down to the last tick. The correct outcome
+for a no-behaviour-change refactor.
+
+**Chaz (architectural):** A001/A007 on the additive humanisation models.
+Three hand-rolled `if cond: total += k` accumulation chains (agogic,
+balance, tension flags) now share one applicator over a `FlagContribution`
+data tuple; the continuous and non-commutative models are deliberately not
+forced through it, because pure-addition order-independence is the
+precondition the applicator assumes and they do not meet it. No coefficient
+left the typed profile/constant layer, so the single-intensity-dial tuning
+surface is unchanged.
+
 ## 2026-06-20 11:33 — v1.6 Phase A1: the Strasheela context applicator (no behaviour change)
 
 Delivered §2 of `docs/Tier3_Design/strasheela.md` (deferred "until the

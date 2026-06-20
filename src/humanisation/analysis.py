@@ -16,6 +16,7 @@ andante's lyric-string heuristics with structure supplied by the caller
 (phrase spans and thematic spans derived from the FormalPlan), so the
 layer stays independent of Sérenda's domain types (A006).
 """
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -121,6 +122,39 @@ class NoteContext:
     harmonic: HarmonicContext
     melodic: MelodicContext
     voice: VoiceContext
+
+
+# ---------------------------------------------------------------------------
+# Declarative additive flag contributions (A1-style rule application for the
+# humanisation models, v1.6 Phase A2). The additive flag models — agogic
+# timing, dynamic voice balance, the flag arms of harmonic tension — share
+# this one applicator instead of each hand-rolling an `if cond: total += k`
+# chain (A001/A007). NOT used for the non-commutative articulation gate
+# chain or the continuous curve models (rubato, envelope, motor, contour,
+# metric): those are order-dependent or scalar formulas, not flag sums.
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FlagContribution:
+    """One additive contribution to a humanisation offset: when `applies`
+    holds for a note's context, `amount` is added. The amount stays
+    addressable by the single intensity dial, which scales the summed
+    offset once, downstream — the rewrite does not move where intensity
+    applies."""
+    applies: Callable[["NoteContext"], bool]
+    amount: float
+
+
+def sum_flag_contributions(
+    ctx: "NoteContext",
+    rules: tuple[FlagContribution, ...],
+) -> float:
+    """Add every contribution whose predicate holds for `ctx`. Pure
+    addition — order-independent — so the rule tuple's order never changes
+    the result. Evaluated left-to-right over the firing rules, matching the
+    `if`-chain it replaces byte-for-byte."""
+    return sum(rule.amount for rule in rules if rule.applies(ctx=ctx))
 
 
 # ---------------------------------------------------------------------------

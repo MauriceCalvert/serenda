@@ -26,7 +26,12 @@ from common.constants import (
     HUMANISATION_RESOLUTION_VELOCITY_DROP,
     HUMANISATION_TENSION_AUDIBLE,
 )
-from humanisation.analysis import NoteContext, PerfNote
+from humanisation.analysis import (
+    FlagContribution,
+    NoteContext,
+    PerfNote,
+    sum_flag_contributions,
+)
 from humanisation.profile import DynamicsProfile, HumanisationProfile
 
 
@@ -59,19 +64,32 @@ def _metric_offsets(contexts: list[NoteContext],
     ]
 
 
+def _tension_flag_rules() -> tuple[FlagContribution, ...]:
+    """The two flag arms of harmonic-tension velocity: a resolution
+    releases (drops), a prepared dissonance leans in (boosts). The
+    continuous dissonance-tension term (tension * boost) is a scalar
+    formula, applied separately in `_tension_offsets`."""
+    return (
+        FlagContribution(
+            applies=lambda ctx: ctx.harmonic.is_resolution,
+            amount=-HUMANISATION_RESOLUTION_VELOCITY_DROP),
+        FlagContribution(
+            applies=lambda ctx: ctx.harmonic.is_prepared_dissonance,
+            amount=HUMANISATION_PREPARED_VELOCITY_BOOST),
+    )
+
+
 def _tension_offsets(contexts: list[NoteContext],
-                     profile: DynamicsProfile) -> list[int]:
+                     profile: DynamicsProfile) -> list[float]:
     boost: int = profile.harmonic_tension_boost
-    offsets: list[int] = []
+    rules: tuple[FlagContribution, ...] = _tension_flag_rules()
+    offsets: list[float] = []
     for ctx in contexts:
-        value: int = 0
-        if ctx.harmonic.tension > HUMANISATION_TENSION_AUDIBLE:
-            value += round(ctx.harmonic.tension * boost)
-        if ctx.harmonic.is_resolution:
-            value -= HUMANISATION_RESOLUTION_VELOCITY_DROP
-        if ctx.harmonic.is_prepared_dissonance:
-            value += HUMANISATION_PREPARED_VELOCITY_BOOST
-        offsets.append(value)
+        continuous: float = (
+            round(ctx.harmonic.tension * boost)
+            if ctx.harmonic.tension > HUMANISATION_TENSION_AUDIBLE else 0
+        )
+        offsets.append(continuous + sum_flag_contributions(ctx=ctx, rules=rules))
     return offsets
 
 
@@ -87,17 +105,24 @@ def _contour_offsets(notes: list[PerfNote],
     return offsets
 
 
+def _balance_rules(profile: DynamicsProfile) -> tuple[FlagContribution, ...]:
+    """Voice balance: melody and thematic material brought forward."""
+    return (
+        FlagContribution(
+            applies=lambda ctx: ctx.voice.is_melody,
+            amount=profile.voice_balance_melody),
+        FlagContribution(
+            applies=lambda ctx: ctx.voice.is_thematic,
+            amount=profile.voice_balance_thematic),
+    )
+
+
 def _balance_offsets(contexts: list[NoteContext],
-                     profile: DynamicsProfile) -> list[int]:
-    offsets: list[int] = []
-    for ctx in contexts:
-        value: int = 0
-        if ctx.voice.is_melody:
-            value += profile.voice_balance_melody
-        if ctx.voice.is_thematic:
-            value += profile.voice_balance_thematic
-        offsets.append(value)
-    return offsets
+                     profile: DynamicsProfile) -> list[float]:
+    rules: tuple[FlagContribution, ...] = _balance_rules(profile)
+    return [
+        sum_flag_contributions(ctx=ctx, rules=rules) for ctx in contexts
+    ]
 
 
 def _fit_to_window(raws: list[float], vmin: int, vmax: int) -> list[float]:
@@ -140,9 +165,9 @@ def apply_dynamics(notes: list[PerfNote], contexts: list[NoteContext],
     vmax: int = dynamics.velocity_max
     envelope: list[float] = _envelope(contexts, dynamics)
     metric: list[int] = _metric_offsets(contexts, dynamics)
-    tension: list[int] = _tension_offsets(contexts, dynamics)
+    tension: list[float] = _tension_offsets(contexts, dynamics)
     contour: list[int] = _contour_offsets(notes, dynamics)
-    balance: list[int] = _balance_offsets(contexts, dynamics)
+    balance: list[float] = _balance_offsets(contexts, dynamics)
 
     raws: list[float] = []
     for i, note in enumerate(notes):

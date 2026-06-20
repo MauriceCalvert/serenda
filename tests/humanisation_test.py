@@ -14,7 +14,18 @@ import pytest
 
 from common.domain import Note
 from humanisation import humanise, load_profile
-from humanisation.analysis import PhraseSpan, phrases_by_bar
+from humanisation.analysis import (
+    FlagContribution,
+    HarmonicContext,
+    MelodicContext,
+    MetricContext,
+    NoteContext,
+    PhraseContext,
+    PhraseSpan,
+    VoiceContext,
+    phrases_by_bar,
+    sum_flag_contributions,
+)
 from humanisation.profile import (
     HumanisationProfile,
     _DEFAULT_ARTICULATION,
@@ -268,3 +279,45 @@ def check_phrases_by_bar_marks_the_final_span_cadential() -> None:
     assert len(spans) == 2
     assert spans[-1].is_cadential
     assert not spans[0].is_cadential
+
+
+# --- Declarative flag contributions (A2) -------------------------------------
+
+
+def _flag_ctx(is_downbeat: bool, is_melody: bool) -> NoteContext:
+    """A neutral NoteContext with two fields the test toggles."""
+    return NoteContext(
+        phrase=PhraseContext(
+            phrase_id=0, position_in_phrase=0.0, distance_to_peak=0.0,
+            is_phrase_boundary=False, boundary_type="none"),
+        metric=MetricContext(
+            metric_weight=0.0, is_downbeat=is_downbeat, is_syncopation=False,
+            beat_subdivision=1, bar_position=0.0),
+        harmonic=HarmonicContext(
+            tension=0.0, is_resolution=False, is_prepared_dissonance=False,
+            interval_class=0),
+        melodic=MelodicContext(
+            interval_from_previous=0, is_leap=False, is_peak=False,
+            is_trough=False, contour_direction=0),
+        voice=VoiceContext(
+            is_melody=is_melody, is_thematic=False, activity_ratio=1.0,
+            voice_id=0),
+    )
+
+
+def check_flag_contributions_add_only_when_predicate_holds() -> None:
+    """sum_flag_contributions includes an amount iff its predicate holds.
+    The unconditional-sum regression (ignoring `applies`) would wrongly add
+    the non-firing 7.0 onto a non-melody note."""
+    rules = (
+        FlagContribution(
+            applies=lambda ctx: ctx.metric.is_downbeat, amount=5.0),
+        FlagContribution(
+            applies=lambda ctx: ctx.voice.is_melody, amount=7.0),
+    )
+    downbeat_inner = _flag_ctx(is_downbeat=True, is_melody=False)
+    assert sum_flag_contributions(ctx=downbeat_inner, rules=rules) == 5.0
+    both = _flag_ctx(is_downbeat=True, is_melody=True)
+    assert sum_flag_contributions(ctx=both, rules=rules) == 12.0
+    neither = _flag_ctx(is_downbeat=False, is_melody=False)
+    assert sum_flag_contributions(ctx=neither, rules=rules) == 0
