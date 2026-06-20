@@ -43,6 +43,8 @@ def _entry(scored: ScoredFigure) -> Dict:
         "provenance": {
             "bach_occurrences": scored.bach_count,
             "bach_pieces": scored.bach_pieces,
+            "bach_notated_occurrences": figure.num_clean,
+            "rhythm_source": "notated" if figure.rhythm_is_notated else "coarse_fallback",
             "baseline_occurrences": scored.baseline_count,
             "freq_bach_per_1k": round(scored.freq_bach, 3),
             "freq_baseline_per_1k": round(scored.freq_baseline, 3),

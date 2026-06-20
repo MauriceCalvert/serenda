@@ -43,7 +43,8 @@ def _pool(tables: List[Dict[str, MinedFigure]]) -> Dict[str, MinedFigure]:
                 pooled[signature] = merged
                 existing = merged
             existing.occurrences.extend(figure.occurrences)
-            existing.duration_tuples.update(figure.duration_tuples)
+            existing.clean_fine.update(figure.clean_fine)
+            existing.coarse.update(figure.coarse)
     return pooled
 
 

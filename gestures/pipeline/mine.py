@@ -1,15 +1,17 @@
-"""Aggregate anchored opening windows across a corpus by signature.
+"""Aggregate opening windows by signature -- the split discovery/emission design.
 
-The unit of frequency is one opening window per (piece, length). Identical
-windows across pieces accumulate under one DiatonicPattern.signature() -- the
-shared keyspace also used for the baseline, so Bach and baseline counts are
-directly comparable. This deliberately does NOT use SIATEC: SIATEC finds
-repeats *within* one sequence, but a subject states its head once; the head
-signal is cross-subject, which is exactly what aggregation by signature
+The DISCOVERY signature is pitch-intervals + COARSE (power-of-2) rhythm, mined
+over the full corpus: identical contours with the same gross rhythm accumulate
+under one signature regardless of fine rhythm or cleanliness, so counts and
+distinctiveness are robust and every composer (incl. performance-MIDI Scarlatti)
+contributes. This deliberately does NOT use SIATEC: a subject states its head
+once, so the head signal is cross-subject, which aggregation by signature
 captures.
 
-Openings arrive from fastload on the 1/32 grid (binary + dotted, triplet-free);
-by default only notated, triplet-free heads are mined.
+The EMITTED rhythm comes from the notated (on_grid) occurrences of each
+signature -- the modal fine 1/32 rhythm -- so dotted figures stay faithful in
+the candidate the operator hears. Falls back to the modal coarse rhythm only
+when a contour has no notated exemplar.
 """
 import hashlib
 from collections import Counter
@@ -20,7 +22,7 @@ from source.diatonic.core.note import DiatonicNote
 from source.diatonic.core.pattern import DiatonicPattern
 
 from pipeline.constants import HEAD_WINDOW_LENGTHS
-from pipeline.fastload import PieceOpening
+from pipeline.fastload import OpeningNote, PieceOpening
 
 
 @dataclass
@@ -30,15 +32,17 @@ class Occurrence:
     source_file: str
     first_bar: int
     last_bar: int
+    is_clean: bool   # head notated (all durations exact on 1/32)
 
 
 @dataclass
 class MinedFigure:
-    """All occurrences of one signature, plus what's needed to render it."""
+    """All occurrences of one discovery signature, plus rhythm for emission."""
     signature: str
     intervals: Tuple[int, ...]
     occurrences: List[Occurrence] = field(default_factory=list)
-    duration_tuples: Counter = field(default_factory=Counter)
+    clean_fine: Counter = field(default_factory=Counter)   # fine rhythm, notated occs
+    coarse: Counter = field(default_factory=Counter)        # coarse rhythm, all occs
 
     @property
     def count(self) -> int:
@@ -49,13 +53,25 @@ class MinedFigure:
         return len(set(occ.piece_id for occ in self.occurrences))
 
     @property
+    def num_clean(self) -> int:
+        return sum(1 for occ in self.occurrences if occ.is_clean)
+
+    @property
+    def rhythm_is_notated(self) -> bool:
+        return len(self.clean_fine) > 0
+
+    @property
     def modal_durations(self) -> Tuple[float, ...]:
-        """The most common absolute rhythm among occurrences (signatures are
-        augmentation-invariant, so the absolute rhythm must come from data)."""
-        return self.duration_tuples.most_common(1)[0][0]
+        """Fine rhythm from notated occurrences; coarse fallback if none."""
+        source = self.clean_fine if self.clean_fine else self.coarse
+        return source.most_common(1)[0][0]
 
     @property
     def example(self) -> Occurrence:
+        """Prefer a notated occurrence so the operator auditions a clean source."""
+        for occ in self.occurrences:
+            if occ.is_clean:
+                return occ
         return self.occurrences[0]
 
 
@@ -63,31 +79,25 @@ def _signature(pattern: DiatonicPattern) -> str:
     return hashlib.sha256(str(pattern.signature()).encode()).hexdigest()[:16]
 
 
-def _to_diatonic(opening: PieceOpening) -> List[DiatonicNote]:
-    """Opening notes -> diatonic notes. opening.key must be present."""
-    key = opening.key
-    assert key is not None, "caller must check key is not None"
-    result: List[DiatonicNote] = []
-    for note in opening.notes:
+def _diatonic(window: List[OpeningNote], key, durations: Tuple[float, ...]) -> List[DiatonicNote]:
+    """Build diatonic notes (pitch from key; given durations) with rising offsets."""
+    notes: List[DiatonicNote] = []
+    offset = 0.0
+    for note, duration in zip(window, durations):
         degree, accidental = key.pitch_to_scale_degree(note.midi)
-        result.append(DiatonicNote(
-            scale_degree=degree,
-            accidental=accidental,
-            duration=note.duration,
-            offset=note.offset,
+        notes.append(DiatonicNote(
+            scale_degree=degree, accidental=accidental,
+            duration=duration, offset=offset,
         ))
-    return result
+        offset += duration
+    return notes
 
 
 def mine_openings(
     openings: List[PieceOpening],
     lengths: Tuple[int, ...] = HEAD_WINDOW_LENGTHS,
 ) -> Tuple[Dict[str, MinedFigure], int, int]:
-    """Returns (signature -> MinedFigure, total_windows, pieces_skipped).
-
-    total_windows is the denominator for per-1k frequency. pieces_skipped
-    counts pieces with no inferred key or too few opening notes.
-    """
+    """Returns (signature -> MinedFigure, total_windows, pieces_skipped)."""
     assert len(lengths) > 0, "need at least one window length"
     table: Dict[str, MinedFigure] = {}
     total_windows: int = 0
@@ -97,11 +107,15 @@ def mine_openings(
         if opening.key is None or len(opening.notes) < smallest:
             skipped += 1
             continue
-        diatonic = _to_diatonic(opening)
         for length in lengths:
-            if len(diatonic) < length:
+            if len(opening.notes) < length:
                 continue
-            pattern = DiatonicPattern.from_notes(diatonic[:length])
+            window = opening.notes[:length]
+            coarse_durations = tuple(note.coarse_duration for note in window)
+            fine_durations = tuple(note.fine_duration for note in window)
+            window_clean = all(note.on_grid for note in window)
+            # discovery signature: pitch contour + coarse rhythm
+            pattern = DiatonicPattern.from_notes(_diatonic(window, opening.key, coarse_durations))
             signature = _signature(pattern)
             total_windows += 1
             figure = table.get(signature)
@@ -111,8 +125,11 @@ def mine_openings(
             figure.occurrences.append(Occurrence(
                 piece_id=opening.piece_id,
                 source_file=opening.source_file,
-                first_bar=opening.notes[0].bar,
-                last_bar=opening.notes[length - 1].bar,
+                first_bar=window[0].bar,
+                last_bar=window[length - 1].bar,
+                is_clean=window_clean,
             ))
-            figure.duration_tuples[pattern.durations] += 1
+            figure.coarse[coarse_durations] += 1
+            if window_clean:
+                figure.clean_fine[fine_durations] += 1
     return table, total_windows, skipped

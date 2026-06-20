@@ -1,23 +1,20 @@
-"""Fast opening-window loader, rhythm-faithful.
+"""Fast opening-window loader for the split discovery/emission design.
 
 A head only needs the first few notes of one voice, so we fetch just the
 opening raw notes via one windowed query (seconds at corpus scale, vs minutes
-for Piece.notes() which loads + normalises + chordifies every note).
+for Piece.notes()).
 
-Rhythm handling DIVERGES from Piece.notes() on purpose. That loader snaps
-durations with quantise_duration -- powers of 2 only -- which mangles the
-dotted (3/16, 3/8) rhythms that head_gestures.yaml itself uses. We instead read
-durations on the 1/32 grid: binary + dotted, but NOT triplets (hard-learned --
-triplets can't be robustly quantised). 32 divides 96, so values stay exact
-through DiatonicPattern.signature(). The true (unshifted) metric position lives
-only in rawOffset; bar is derived here (stored bar is shifted to 1 -- see the
-corpus-offset-shifted memory).
+Each note carries TWO durations, for the two jobs rhythm does here:
+  - coarse_duration = quantise_duration(raw)  -- powers of 2, robust on noisy
+    (human-performed) input. Used for the DISCOVERY signature, over the FULL
+    corpus, so frequency/distinctiveness are robust and every composer counts.
+  - fine_duration = snap_to_grid(raw, 1/32)   -- binary + dotted, triplet-free.
+    Used for the EMITTED rhythm, but only from notes that were already exact on
+    1/32 (on_grid) -- i.e. notated. That keeps dotted figures faithful in the
+    candidate the operator hears, while the coarse grid handles coverage.
 
-By default (clean_only) we mine only heads whose durations are all exact on
-1/32 -- one test that means BOTH notated (performance MIDI sits off the grid,
-e.g. piece 21's arbitrary floats) AND triplet-free. This is reading, not
-quantising: clean durations are already exact (verified -- track 4393 sits
-exactly on 1/32). Performance heads need the coarse quantiser and are excluded.
+The true (unshifted) metric position lives only in rawOffset; bar is derived
+here (stored bar is shifted to 1 -- see the corpus-offset-shifted memory).
 """
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -25,6 +22,7 @@ from typing import Dict, List, Optional, Tuple
 
 from source.datalayer.db import get_db
 from source.diatonic.core.key import Key
+from source.utility.quantise import quantise_duration
 
 from pipeline.constants import RHYTHM_GRID
 from pipeline.corpus_io import build_key
@@ -38,9 +36,10 @@ _GRID_TOL: float = 1e-6
 @dataclass
 class OpeningNote:
     midi: int
-    offset: float     # 1/96-snapped, piece-shifted (first note -> 0)
-    duration: float   # 1/96-snapped (dotted/triplet preserved)
-    bar: int          # 1-based, derived from offset + time signature
+    bar: int               # 1-based, derived from a fine-snapped offset
+    coarse_duration: float  # quantise_duration(raw) -- power of 2, for discovery
+    fine_duration: float    # snap_to_grid(raw, 1/32) -- for emission
+    on_grid: bool           # raw exact on 1/32 (notated, triplet-free)
 
 
 @dataclass
@@ -59,15 +58,13 @@ def snap_to_grid(value: float, grid: int = RHYTHM_GRID) -> float:
 def is_on_grid(value: float, grid: int = RHYTHM_GRID) -> bool:
     """True if value is (within tolerance) an exact multiple of 1/grid.
 
-    A head where every duration is on the 1/32 grid is both notated (a human
-    performance would not land exactly) and triplet-free (1/12, 1/24 are off
-    the grid) -- the sheet-vs-human filter and no-triplet filter at once.
+    On the 1/32 grid this means notated (a human performance would not land
+    exactly) AND triplet-free (1/12, 1/24 are off the grid).
     """
     return abs(value * grid - round(value * grid)) < _GRID_TOL
 
 
 def _piece_filter(like_patterns: Optional[List[str]]) -> Tuple[str, str]:
-    """Return (extra JOIN, trailing AND-clause) restricting to matching pieces."""
     if not like_patterns:
         return "", ""
     clause = " OR ".join(f"p.sourceFile LIKE '{pat}'" for pat in like_patterns)
@@ -130,53 +127,40 @@ def _time_signature(meta: Dict[str, str]) -> Tuple[int, int]:
     return num_i, den_i
 
 
-def _snap_opening(
-    raw_rows: List, max_notes: int, num: int, den: int
-) -> Tuple[List[OpeningNote], bool]:
-    """Earliest voice, same-offset collapsed to top note, 1/32-snapped.
-
-    Returns (notes, head_exact) where head_exact is True iff every emitted
-    duration was already exact on the 1/32 grid (notated, triplet-free).
-    """
+def _build_opening(raw_rows: List, max_notes: int, num: int, den: int) -> List[OpeningNote]:
+    """Earliest voice, same-offset collapsed to top note; both grids computed."""
     earliest_track = raw_rows[0]["track"]
     voice = [r for r in raw_rows if r["track"] == earliest_track]
     shift = voice[0]["rawOffset"]
     bar_length = num / den
     notes: List[OpeningNote] = []
     seen_offsets: set = set()
-    head_exact = True
     for row in voice:
         offset = snap_to_grid(row["rawOffset"] - shift)
         if offset in seen_offsets:
             continue
         seen_offsets.add(offset)
         raw_duration = row["rawDuration"]
-        if not is_on_grid(raw_duration):
-            head_exact = False
-        # clamp to one grid step so a grace note never snaps to zero duration
-        duration = max(1, round(raw_duration * RHYTHM_GRID)) / RHYTHM_GRID
+        # clamp so a grace note never snaps to zero duration
+        fine = max(1, round(raw_duration * RHYTHM_GRID)) / RHYTHM_GRID
         notes.append(OpeningNote(
             midi=int(row["midiNote"]),
-            offset=offset,
-            duration=duration,
             bar=int(offset / bar_length) + 1,
+            coarse_duration=quantise_duration(raw_duration),
+            fine_duration=fine,
+            on_grid=is_on_grid(raw_duration),
         ))
         if len(notes) >= max_notes:
             break
-    return notes, head_exact
+    return notes
 
 
-def load_openings(
-    like_patterns: Optional[List[str]],
-    max_notes: int,
-    window: int = 24,
-    clean_only: bool = True,
-) -> List[PieceOpening]:
-    """Opening of every matching piece's earliest voice, rhythm-faithful.
+def load_openings(like_patterns: Optional[List[str]], max_notes: int, window: int = 24) -> List[PieceOpening]:
+    """Opening of every matching piece's earliest voice (the FULL corpus).
 
-    With clean_only (default), keeps only heads whose durations are exact on
-    the 1/32 grid -- i.e. notated and triplet-free; performance MIDI and
-    triplet heads are excluded.
+    No cleanliness filter: discovery runs over everyone (coarse rhythm); the
+    fine rhythm of each candidate is sourced downstream from its notated
+    (on_grid) occurrences.
     """
     assert max_notes >= 2, "need at least 2 notes for a pattern"
     assert window >= max_notes, "window must cover max_notes after collapsing"
@@ -191,9 +175,7 @@ def load_openings(
         piece_meta = meta.get(piece_id, {})
         num, den = _time_signature(piece_meta)
         key = build_key(piece_meta.get("inferpitch"), piece_meta.get("infermode"))
-        notes, head_exact = _snap_opening(raw_rows, max_notes, num, den)
-        if clean_only and not head_exact:
-            continue
+        notes = _build_opening(raw_rows, max_notes, num, den)
         openings.append(PieceOpening(
             piece_id=piece_id, source_file=source_file, key=key, notes=notes,
         ))

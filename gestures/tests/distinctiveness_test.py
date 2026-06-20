@@ -25,8 +25,9 @@ def _figure(signature: str, intervals: Tuple[int, ...], count: int) -> MinedFigu
             source_file=f"{signature}_{piece_id}.mid",
             first_bar=1,
             last_bar=1,
+            is_clean=True,
         ))
-    figure.duration_tuples = Counter({(0.125,) * (len(intervals) + 1): count})
+    figure.clean_fine = Counter({(0.125,) * (len(intervals) + 1): count})
     return figure
 
 

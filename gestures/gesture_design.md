@@ -209,23 +209,20 @@ file and promotes by hand. **Never auto-write the live vocabulary.**
   reveals "Bach not Handel" specifically). `all.db` minus Bach = cheap pool.
 - **Thresholds:** `min_occurrences`, `min_pieces` (≥3 today), min/max length
   per role (heads short → `min_length≈3`, below archived default 4), α.
-- **Rhythm grid (RESOLVED):** heads are read on the **1/32 grid** — binary +
-  dotted (3/16, 3/8, 7/16), but **NOT triplets**. Hard-learned lesson: dotted
-  already makes quantising hard and triplets make it impossible (they sit on no
-  binary grid; a mixed grid is ill-posed). So triplets are never force-snapped
-  — a head containing one fails the grid test and is dropped. 32 divides 96, so
-  values stay exact through `signature()`. We do **not** use the shared
-  `quantise_duration` (powers-of-2 only — it mangles dotted into the wrong
-  power of 2; NB `Piece.notes()` therefore coarsens dotted rhythms corpus-wide,
-  a latent barok-loader issue, out of scope but worth a finding). This is
-  reading, not quantising: clean durations are already exact.
-- **Sheet-music vs human-played (RESOLVED):** a notated head's durations are
-  exact on the grid; a performance sits off it (piece 21: 0.2474). The earlier
-  "almost all human" reading was an artefact of testing against the coarse
-  power-of-2 grid (a real 7/16 looked "off"). The fix folds both filters into
-  one head-scoped test: **all head durations exact on 1/32 ⇒ notated AND
-  triplet-free**. `clean_only=True` (default) keeps only those; toggle off to
-  snap performance heads (the risky quantisation the coarse grid exists for).
+- **Rhythm: split discovery/emission (RESOLVED).** Rhythm does two jobs that
+  want different grids, so we split them:
+  - *Discovery* (frequency + distinctiveness signature): pitch contour +
+    **coarse power-of-2** rhythm (`quantise_duration`), over the **full corpus**
+    — robust on performance MIDI (powers of 2 are the well-posed grid for noisy
+    input) and counts every composer (recovers Scarlatti's 1048 from 15).
+  - *Emission* (the rhythm the operator hears): the modal **fine 1/32** rhythm
+    from the **notated** occurrences of that contour (`on_grid` = exact on 1/32
+    ⇒ notated AND triplet-free), so dotted (3/16, 3/8) stays faithful. Coarse
+    fallback only when a contour has no notated exemplar (`rhythm_source` flags
+    which). Hard-learned lesson honoured: triplets are never on the fine grid,
+    so they are never force-snapped into a wrong binary value.
+  - NB `Piece.notes()` uses `quantise_duration`, so it coarsens dotted rhythms
+    corpus-wide — a latent barok-loader issue, out of scope but worth a finding.
 
 ---
 
