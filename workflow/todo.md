@@ -45,3 +45,25 @@ Decide whether to reinstate the stochastic-drift and touch-variation
 models as a *planner-side seeded* draw (the seed chosen in the planner,
 the executor replaying it deterministically) -- the only A005-legal way
 to add the "human imprecision" the design wanted. Omitted in the port.
+
+## Future: corpus gesture extraction (BLOCKED — defer until SATB is nailed down)
+
+Mine Bach's distinctive recurring figures from the SQLite corpus
+(`D:\projects\Barok\barok\db\bach.db`, 1,883 pieces) and curate them into
+the hand-authored gesture vocabulary (`data/subject_gestures/`). This is
+the one corpus use consistent with the figure-driven architecture: it
+outputs DATA for the generate side, never a learned solver objective or
+structure learning (both proven dead ends across ~7 years of prior work).
+
+The whole pipeline already exists across the codebase (datalayer, ILP
+melody extraction, BarokV4 SIATEC/vocabulary); the only new component is a
+cross-composer distinctiveness score ("frequent in Bach AND rare in
+Haydn/Mozart/Scarlatti" = recognisably Bach). Acceptance is by ear +
+provenance, not score reading (operator cannot read notation).
+
+Full prototype-from-cold spec: `docs/Tier3_Design/gesture_extraction.md`.
+Sibling survey notes (Strasheela applicator, CHORAL rule-taxonomy, and the
+RULED-OUT Markov-constraints) are in the same Tier3_Design folder.
+
+DO NOT START until SATB / four-part writing is nailed down (operator,
+2026-06-20). This is fruit for a future version.
