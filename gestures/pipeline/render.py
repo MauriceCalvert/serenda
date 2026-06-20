@@ -59,7 +59,7 @@ def gesture_to_pitches(intervals: Tuple[int, ...], key: Key) -> List[int]:
     return pitches
 
 
-def _gesture_notes(gesture: RenderedGesture, key: Key, bar_offset: float) -> Tuple[List[Note], float]:
+def _gesture_notes(gesture: RenderedGesture, key: Key, bar_offset: float, rest_bars: int) -> Tuple[List[Note], float]:
     """Notes for one gesture starting at bar_offset; returns (notes, next bar_offset)."""
     pitches = gesture_to_pitches(gesture.intervals, key)
     assert len(pitches) == len(gesture.durations), "pitch/duration length mismatch"
@@ -70,25 +70,27 @@ def _gesture_notes(gesture: RenderedGesture, key: Key, bar_offset: float) -> Tup
         offset += duration
     total = offset - bar_offset
     bars_used = max(1, math.ceil(total / _BAR_WHOLES))
-    next_offset = bar_offset + (bars_used + 1) * _BAR_WHOLES  # +1 rest bar between
+    next_offset = bar_offset + (bars_used + rest_bars) * _BAR_WHOLES
     return notes, next_offset
 
 
 def write_audition_midi(
-    gestures: List[RenderedGesture], output_folder: str, file_name: str
+    gestures: List[RenderedGesture], output_folder: str, file_name: str, rest_bars: int = 0
 ) -> List[int]:
-    """One gesture per fresh bar (rest bar between), C major, via MidiWriter.
+    """One gesture per fresh bar (rest_bars empty bars between), C major.
 
-    Returns the 1-based start bar of each gesture (for a manifest).
+    rest_bars=0 (default) means consecutive barlines with no completely-silent
+    bar between gestures. Returns the 1-based start bar of each gesture.
     """
     assert len(gestures) > 0, "nothing to render"
+    assert rest_bars >= 0, "rest_bars must be >= 0"
     key = major_key()
     notes: List[Note] = []
     start_bars: List[int] = []
     bar_offset = 0.0
     for gesture in gestures:
         start_bars.append(int(round(bar_offset / _BAR_WHOLES)) + 1)
-        gesture_notes, bar_offset = _gesture_notes(gesture, key, bar_offset)
+        gesture_notes, bar_offset = _gesture_notes(gesture, key, bar_offset, rest_bars)
         notes.extend(gesture_notes)
     # NB: MidiWriter.write_midi saves file_name relative to CWD (it ignores
     # output_folder, unlike write_piece) -- so pass the full path.
