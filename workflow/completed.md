@@ -1,5 +1,36 @@
 # Completed
 
+## 2026-06-20 14:52 — #0064 parked (superseded): notation output is off-plan and the writer it fixes is unbuilt
+
+Operator asked to "do finding 64." Diagnosed the premise as nonexistent:
+#0064 fixes a voice→`<part>` mapping in `musicxml_writer`, but there is
+**no `musicxml_writer.py`** — `src/` holds only `driver.py` / `tracer.py`
++ packages; `docs/Tier4_Specs/musicxml_writer.md` is a spec for an unbuilt
+module, and the driver emits `.note` / `.mid` / `.trace` / `.humanise.json`
+only. The finding itself admits "no seeded repro." It is also off the v1.6
+plan (ear-driven musical quality, not notation). The genuinely novel core —
+the format-agnostic `staff_layout` resolver — is buildable and falsifiably
+testable standalone, but only *after* the writer exists to carry its tags.
+
+Operator ruling (AskUserQuestion): **don't build — stay on plan.**
+
+- `#0064` disposition `open` → **`superseded`**; added a `## Status` block
+  recording the unbuilt-writer prerequisite and pointing at the parked
+  todo entry. Design body preserved verbatim as the pickup record.
+- `workflow/todo.md` → new **"Future: notation output — MusicXML /
+  LilyPond"** item, ordered writer-first (build `musicxml_writer` from spec
+  → #0064 `staff_layout` resolver → #0065 tempo term → `lilypond_writer`),
+  acceptance by falsifiable layout tests not score reading.
+- `validate.py` OK (67 valid); `todo.cmd` now 6 ready / 61 closed — #0064
+  no longer presents as a ready "fix the writer" task.
+
+**Sibling flagged, not actioned:** #0065 (affect-sourced tempo term *for
+score output*) is the identical off-plan/notation case and is still READY.
+Recommend the same parked treatment; left for an operator call since the
+ruling named only #0064.
+
+Docs-only change (workflow markdown); no code touched.
+
 ## 2026-06-20 — #0067 closed: default armed after operator audition; lab moved to worktree
 
 Operator auditioned the seed-44 pair both ways in the lab (saved

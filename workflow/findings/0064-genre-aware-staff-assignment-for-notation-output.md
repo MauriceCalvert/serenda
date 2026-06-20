@@ -5,10 +5,34 @@ severity: medium
 scope: output/musicxml_writer, output/output_port, output/lilypond_writer (new), output/staff_layout (new)
 rules: [A005, A006, D002, D008]
 blocked_by: []
-disposition: open
+disposition: superseded
 ---
 
 # Notation output maps voice→part, so keyboard genres engrave as N separate one-line staves instead of a braced grand staff — the layout is idiomatically wrong, and a fixed voice→staff map cannot fix it because the music crosses voices
+
+## Status — superseded by parked future-work (operator ruling 2026-06-20)
+
+Parked. The "current behaviour" this finding fixes **does not exist yet**:
+there is no `musicxml_writer.py` — `src/` holds only `driver.py`,
+`tracer.py`, and the package dirs; `docs/Tier4_Specs/musicxml_writer.md`
+is a spec for an unbuilt module, and the driver emits `.note` / `.mid` /
+`.trace` / `.humanise.json` only, with no notation path wired anywhere. So
+the queue was presenting this as a ready "stop mapping voices to parts" fix
+when the thing to amend has not been built. It is also off the v1.6 plan,
+which is ear-driven musical quality (M0 → B1/B2), not notation output.
+
+The work is reframed writer-first in `workflow/todo.md` →
+**"Future: notation output"**, which orders the prerequisite chain
+correctly (build `musicxml_writer` from its spec → this finding's
+`staff_layout` resolver → [[0065-affect-sourced-tempo-term-for-score-output]]
+tempo term → `lilypond_writer`). The design below is preserved verbatim as
+the record that entry points back at, so nothing is reconstructed when the
+work is picked up.
+
+Reopen as a live finding only when notation output is on-plan **and**
+`musicxml_writer.py` exists to carry the per-note staff tags. Acceptance is
+by the falsifiable layout tests below (programmatic), never by score
+reading — the operator judges by ear and does not read notation.
 
 ## Origin (notation-output design discussion, 2026-06-19)
 

@@ -67,3 +67,36 @@ RULED-OUT Markov-constraints) are in the same Tier3_Design folder.
 
 DO NOT START until SATB / four-part writing is nailed down (operator,
 2026-06-20). This is fruit for a future version.
+
+## Future: notation output — MusicXML / LilyPond (BLOCKED — off-plan; writer unbuilt)
+
+Emit publication-grade score files (`.musicxml`, later LilyPond → PDF)
+alongside the existing `.note` / `.mid` / `.trace`. This is **off the v1.6
+plan** (which is ear-driven musical quality, not notation) and is gated on
+a prerequisite that does not exist yet: there is **no `musicxml_writer.py`**
+— only the spec `docs/Tier4_Specs/musicxml_writer.md`. Build it writer-first,
+each rung shippable:
+
+1. **`musicxml_writer.py` from its spec** — the whole serializer
+   (pitch/divisions, rest gap-filling, key+time sigs, analytical lyrics),
+   ~30 specced falsifiable tests. Wire into `driver.py`. *Until this rung
+   exists there is nothing for the staff-layout work to amend.*
+2. **`staff_layout` resolver — finding #0064** (now `superseded`, design
+   preserved there). A format-agnostic, deterministic (A005) pure function
+   `(notes, genre, scoring, thresholds) → per-note (staff_index,
+   stem_direction)` at the output boundary (A006): keyboard genres engrave
+   as one braced 2-staff part with register + hysteresis/min-dwell
+   assignment, not N unbraced staves nor a crossing-blind voice→staff map.
+3. **Tempo presentation — finding #0065** (affect-sourced tempo term for the
+   score header; identical off-plan/notation status — recommend the same
+   parked treatment when picked up).
+4. **`lilypond_writer.py`** — shares the resolver's tags; `PianoStaff` with
+   `\change Staff`, cross-staff beaming as the Rolls-Royce finish.
+
+Acceptance for rungs 2–4 is by the resolver's **falsifiable layout tests**
+(crossing note → expected staff; transient boundary-crosser → stays home;
+mis-tagged fixture → REJECT), never by score reading — the operator judges
+by ear and does not read notation.
+
+DO NOT START until notation output is on-plan (operator, 2026-06-20). Fruit
+for a future version.
