@@ -208,6 +208,9 @@ class LabHandler(BaseHTTPRequestHandler):
                 {"subjects": lab_core.list_subjects()},
             ))
             return
+        if route == "/api/gestures/counts":
+            self._guard(lambda: self._send_json(self._gesture_counts()))
+            return
         if route.startswith("/api/job/"):
             self._guard(lambda: self._send_json(
                 _api_job(job_id=route.split("/")[3]),
@@ -310,6 +313,18 @@ class LabHandler(BaseHTTPRequestHandler):
             fn()
         except Exception as exc:  # noqa: BLE001
             self._fail(message=f"{type(exc).__name__}: {exc}", code=500)
+
+    def _gesture_counts(self) -> dict:
+        # Per-composer reusable-gesture counts by occurrence floor, produced by
+        # gestures/tools/gesture_counts.py. The lab only reads this data file --
+        # the gesture-mining pipeline (separate, vendored under gestures/) owns
+        # producing it.
+        path: Path = lab_core.LAB_DIR.parent.parent / "gestures" / "out" / "gesture_counts.json"
+        assert path.exists(), (
+            f"gesture counts not generated -- run "
+            f"gestures/tools/gesture_counts.py (expected {path})"
+        )
+        return json.loads(path.read_text(encoding="utf-8"))
 
 
 class LabServer(ThreadingHTTPServer):

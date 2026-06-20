@@ -183,6 +183,17 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
   <div id="flowpane">
     <div class="chips" id="chips"></div>
     <div class="groups" id="groups"></div>
+    <div class="panel" id="gesturepoolpanel" style="display:none">
+      <h3 title="Which composers' mined head-gesture vocabularies feed the pool. The slider sets how many times a gesture must recur to count; each composer shows qualifying gestures / total pieces. Counts come from gestures/tools/gesture_counts.py.">gesture pool
+        <span class="reset" id="gpAll" title="Tick every composer.">all</span>
+        <span class="reset" id="gpNone" title="Untick every composer.">none</span></h3>
+      <div class="knob">
+        <label title="A gesture must open at least this many of the composer's pieces to count toward the pool.">min gestures</label>
+        <input type="range" id="gpMin" min="1" max="10" step="1" value="3">
+        <span class="val" id="gpMinVal">3</span>
+      </div>
+      <div id="gpList"></div>
+    </div>
     <div class="panel" id="subjectspanel" style="display:none">
       <h3 title="Your keepers: subjects saved from the candidates pane, stored with full provenance (brief + seed + knobs + a fingerprint of the notes) in tools/lab/subjects/.">library <span class="reset" id="refreshsubs" title="Re-read the library folder.">refresh</span></h3>
       <div class="cands" id="library"></div>
@@ -1123,6 +1134,49 @@ async function refreshPresets() {
 }
 
 // ---------- init ----------
+async function loadGesturePool() {
+  let data;
+  try { data = await api("/api/gestures/counts"); }
+  catch (e) { return; }
+  state.gestureData = data;
+  const list = $("gpList");
+  list.innerHTML = "";
+  Object.keys(data).sort().forEach(name => {
+    const row = document.createElement("label");
+    row.style.cssText = "display:flex; align-items:center; gap:8px; margin:3px 0; cursor:pointer;";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.className = "gpCb"; cb.value = name; cb.checked = (name === "bach");
+    const nm = document.createElement("span");
+    nm.style.cssText = "flex:1; text-transform:capitalize;"; nm.textContent = name;
+    const cnt = document.createElement("span");
+    cnt.className = "gpCnt"; cnt.dataset.c = name;
+    cnt.style.cssText = "color:var(--muted); font-variant-numeric:tabular-nums;";
+    row.append(cb, nm, cnt);
+    list.append(row);
+  });
+  const render = () => {
+    const t = parseInt($("gpMin").value, 10);
+    $("gpMinVal").textContent = t;
+    document.querySelectorAll(".gpCnt").forEach(el => {
+      const d = data[el.dataset.c];
+      el.textContent = d.counts[t - 1] + "/" + d.pieces;
+    });
+  };
+  $("gpMin").oninput = render;
+  $("gpAll").onclick = () => document.querySelectorAll(".gpCb").forEach(c => c.checked = true);
+  $("gpNone").onclick = () => document.querySelectorAll(".gpCb").forEach(c => c.checked = false);
+  render();
+  $("gesturepoolpanel").style.display = "";
+}
+
+function gesturePoolSelection() {
+  return {
+    min: parseInt($("gpMin").value, 10),
+    composers: Array.from(document.querySelectorAll(".gpCb"))
+      .filter(c => c.checked).map(c => c.value),
+  };
+}
+
 async function init() {
   state.meta = await api("/api/meta").catch(e => { err(e.message); });
   if (!state.meta) return;
@@ -1241,6 +1295,7 @@ async function init() {
     sel.value = "";
   };
   await loadManifest();
+  await loadGesturePool();
   await refreshPresets();
   await refreshRuns();
   if (state.runs.length) { selectRun(state.runs[0].id); await loadNotes(state.runs[0].id); }

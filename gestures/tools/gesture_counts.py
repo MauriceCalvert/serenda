@@ -34,7 +34,13 @@ def main() -> None:
         counts = [f.count for f in table.values() if is_head_candidate(f.intervals)]
         by_floor: List[int] = [sum(1 for c in counts if c >= n) for n in range(1, _MAX_FLOOR + 1)]
         out[name] = {"pieces": len(openings) - skipped, "counts": by_floor}
+    out_dir = os.path.join(_HERE, "..", "out")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "gesture_counts.json")
+    with open(out_path, "w", encoding="utf-8") as handle:
+        json.dump(out, handle)
     print(json.dumps(out))
+    print(f"\nwrote {os.path.normpath(out_path)}")
 
 
 if __name__ == "__main__":
