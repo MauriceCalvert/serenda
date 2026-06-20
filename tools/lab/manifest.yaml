@@ -454,12 +454,6 @@ groups:
         max: 100
         step: 1
         desc: "How many complete subjects are built per opening gesture before the generator picks. More = better choices, slower seeds."
-      - key: reject_crossed_minor_second
-        label: reject crossed minor 2nd
-        min: 0
-        max: 1
-        step: 1
-        desc: "When 1, reject any subject+countersubject pair whose statement contains a CROSSED minor 2nd — the countersubject poking a semitone ABOVE the subject — forcing the generator to pick a different pair for that seed. This is the seed-44 'bar 2.5' clash the ear flagged (#0067); a crossed MAJOR 2nd and an uncrossed minor 2nd are left alone. 0 = the frozen behaviour that admitted it. Audition lever: turn to 1, regenerate the flagged seed, and listen to the replacement."
     scan_desc: "Pair-scoring weight vector entry — one quality's share of the verdict that ranks finished subject+CS pairs."
     scan_docs:
       fugue_weights.0: "Fugue pair-scoring weight 1/6: stretto viability — can the opening overlap itself? The heaviest factor for fugues (these six should roughly sum to 1)."
