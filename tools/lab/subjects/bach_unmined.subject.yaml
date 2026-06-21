@@ -1,5 +1,5 @@
-name: full-C-44
-created: '2026-06-19 21:52:23'
+name: bach_unmined
+created: '2026-06-20 22:50:21'
 brief:
   genre: full
   affect: Full
@@ -7,92 +7,93 @@ brief:
   home_key: C
   tension_curve: arch
 overrides:
+  data/rules/sg_tunables.yaml::reject_crossed_minor_second: 1
   data/rules/sg_tunables.yaml::subject_max_span_diatonic: 10
-  data/rules/cs_weights.yaml::strong_beat_dissonance_penalty: 40
-seed: 44
+  data/episode/solver_config.yaml::step_costs.6: 30
+seed: 13
 pair:
   subject_degrees:
   - 1
+  - 1
+  - 2
+  - 7
+  - 1
+  - 6
+  - 5
+  - 4
   - 7
   - 2
-  - 1
+  - 3
   - 5
   - 6
-  - 7
-  - 1
-  - 6
-  - 7
-  - 1
-  - 3
-  - 2
   - 1
   - 7
   - 5
   subject_durations:
-  - 1/8
-  - 1/4
-  - 1/8
-  - 1/4
+  - 3/16
   - 1/16
+  - 3/16
   - 1/16
-  - 1/8
   - 1/2
-  - 1/4
-  - 1/4
-  - 3/8
   - 1/16
   - 1/16
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  - 1/2
   - 1/8
   - 1/8
   - 1/4
   subject_pitch_levels:
   - 0
-  - -1
-  - 1
   - 0
+  - 1
+  - -1
+  - 0
+  - -2
+  - -3
+  - -4
+  - -8
+  - -6
+  - -5
   - -3
   - -2
-  - -1
-  - 0
-  - -2
-  - -1
-  - 0
-  - 2
-  - 1
   - 0
   - -1
   - -3
   answer_degrees:
   - 5
+  - 5
+  - 6
+  - 3
+  - 4
+  - 2
+  - 1
+  - 7
   - 3
   - 5
-  - 4
+  - 6
   - 1
   - 2
-  - 3
-  - 4
-  - 2
-  - 3
-  - 4
-  - 6
-  - 5
   - 4
   - 3
   - 1
   answer_durations:
-  - 1/8
-  - 1/4
-  - 1/8
-  - 1/4
+  - 3/16
   - 1/16
+  - 3/16
   - 1/16
-  - 1/8
   - 1/2
-  - 1/4
-  - 1/4
-  - 3/8
   - 1/16
   - 1/16
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  - 1/2
   - 1/8
   - 1/8
   - 1/4
@@ -100,22 +101,22 @@ pair:
   cs1_degrees:
   - 3
   - 4
+  - 1
+  - 7
+  - 6
   - 5
   - 2
-  - 6
-  - 7
-  - 1
-  - 2
-  - 6
+  - 3
   - 4
-  - 5
   - 1
   - 7
   - 6
+  - 5
   - 4
   - 3
   - 2
   - 6
+  - 7
   cs1_durations:
   - 1/8
   - 1/8
@@ -132,42 +133,42 @@ pair:
   - 1/8
   - 1/8
   - 1/8
-  - 1/8
-  - 1/8
-  - 1/2
+  - 1/4
+  - 1/4
+  - 1/4
   cs1_pitch_levels:
   - 0
   - 1
+  - 5
+  - 4
+  - 3
   - 2
   - -1
-  - 3
-  - 4
-  - 5
-  - 6
-  - 3
+  - 0
   - 1
-  - 2
   - 5
   - 4
   - 3
+  - 2
   - 1
   - 0
   - -1
   - 3
+  - 4
   cs1_transform: cp_sat
   home_key: C
   metre:
   - 4
   - 4
   kopfmotiv_end: 4
-  gesture: rhythmic_syncopated
-pair_hash: bce45ae81a07cfe9956ab37375353cdd8bd15675b920c1c79571c0e53647f38a
+  gesture: rhythmic_dotted_4
+pair_hash: 12b5d6d954dd8a03a5c75b572a18bc557257961d2a5900a22d9c8b7731a36aa5
 scores:
-  overall: 0.94
+  overall: 1
   stretto_viability: 1
   inversion_consonance: 1
   tonal_answer_compat: 1
-  cell_independence: 0.5
+  cell_independence: 1
   melodic_quality: 1
   cell_sequenceability: 1
   genre_type: fugue
@@ -176,7 +177,7 @@ gate:
   reasons: []
 audition_notes:
 - onset: 0
-  duration: 0.125
+  duration: 0.1875
   midi: 60
   voice: 0
   degree: 1
@@ -186,32 +187,37 @@ audition_notes:
   voice: 1
   degree: 3
 - onset: 0.125
-  duration: 0.25
-  midi: 59
-  voice: 0
-  degree: 7
-- onset: 0.125
   duration: 0.125
   midi: 53
   voice: 1
   degree: 4
+- onset: 0.1875
+  duration: 0.0625
+  midi: 60
+  voice: 0
+  degree: 1
 - onset: 0.25
-  duration: 0.125
-  midi: 55
-  voice: 1
-  degree: 5
-- onset: 0.375
-  duration: 0.125
+  duration: 0.1875
   midi: 62
   voice: 0
   degree: 2
+- onset: 0.25
+  duration: 0.125
+  midi: 60
+  voice: 1
+  degree: 1
 - onset: 0.375
   duration: 0.125
-  midi: 50
+  midi: 59
   voice: 1
-  degree: 2
+  degree: 7
+- onset: 0.4375
+  duration: 0.0625
+  midi: 59
+  voice: 0
+  degree: 7
 - onset: 0.5
-  duration: 0.25
+  duration: 0.5
   midi: 60
   voice: 0
   degree: 1
@@ -222,108 +228,98 @@ audition_notes:
   degree: 6
 - onset: 0.625
   duration: 0.125
-  midi: 59
-  voice: 1
-  degree: 7
-- onset: 0.75
-  duration: 0.0625
-  midi: 55
-  voice: 0
-  degree: 5
-- onset: 0.75
-  duration: 0.125
-  midi: 60
-  voice: 1
-  degree: 1
-- onset: 0.8125
-  duration: 0.0625
-  midi: 57
-  voice: 0
-  degree: 6
-- onset: 0.875
-  duration: 0.125
-  midi: 59
-  voice: 0
-  degree: 7
-- onset: 0.875
-  duration: 0.125
-  midi: 62
-  voice: 1
-  degree: 2
-- onset: 1
-  duration: 0.5
-  midi: 60
-  voice: 0
-  degree: 1
-- onset: 1
-  duration: 0.5
-  midi: 57
-  voice: 1
-  degree: 6
-- onset: 1.5
-  duration: 0.25
-  midi: 57
-  voice: 0
-  degree: 6
-- onset: 1.5
-  duration: 0.125
-  midi: 53
-  voice: 1
-  degree: 4
-- onset: 1.625
-  duration: 0.125
   midi: 55
   voice: 1
   degree: 5
-- onset: 1.75
-  duration: 0.25
-  midi: 59
-  voice: 0
-  degree: 7
-- onset: 1.75
-  duration: 0.125
-  midi: 60
-  voice: 1
-  degree: 1
-- onset: 1.875
-  duration: 0.125
-  midi: 59
-  voice: 1
-  degree: 7
-- onset: 2
-  duration: 0.375
-  midi: 60
-  voice: 0
-  degree: 1
-- onset: 2
-  duration: 0.125
-  midi: 57
-  voice: 1
-  degree: 6
-- onset: 2.125
-  duration: 0.125
-  midi: 53
-  voice: 1
-  degree: 4
-- onset: 2.25
-  duration: 0.125
-  midi: 52
-  voice: 1
-  degree: 3
-- onset: 2.375
-  duration: 0.0625
-  midi: 64
-  voice: 0
-  degree: 3
-- onset: 2.375
+- onset: 0.75
   duration: 0.125
   midi: 50
   voice: 1
   degree: 2
-- onset: 2.4375
+- onset: 0.875
+  duration: 0.125
+  midi: 52
+  voice: 1
+  degree: 3
+- onset: 1
   duration: 0.0625
-  midi: 62
+  midi: 57
   voice: 0
+  degree: 6
+- onset: 1
+  duration: 0.5
+  midi: 53
+  voice: 1
+  degree: 4
+- onset: 1.0625
+  duration: 0.0625
+  midi: 55
+  voice: 0
+  degree: 5
+- onset: 1.125
+  duration: 0.125
+  midi: 53
+  voice: 0
+  degree: 4
+- onset: 1.25
+  duration: 0.125
+  midi: 47
+  voice: 0
+  degree: 7
+- onset: 1.375
+  duration: 0.125
+  midi: 50
+  voice: 0
+  degree: 2
+- onset: 1.5
+  duration: 0.25
+  midi: 52
+  voice: 0
+  degree: 3
+- onset: 1.5
+  duration: 0.125
+  midi: 60
+  voice: 1
+  degree: 1
+- onset: 1.625
+  duration: 0.125
+  midi: 59
+  voice: 1
+  degree: 7
+- onset: 1.75
+  duration: 0.25
+  midi: 55
+  voice: 0
+  degree: 5
+- onset: 1.75
+  duration: 0.125
+  midi: 57
+  voice: 1
+  degree: 6
+- onset: 1.875
+  duration: 0.125
+  midi: 55
+  voice: 1
+  degree: 5
+- onset: 2
+  duration: 0.5
+  midi: 57
+  voice: 0
+  degree: 6
+- onset: 2
+  duration: 0.125
+  midi: 53
+  voice: 1
+  degree: 4
+- onset: 2.125
+  duration: 0.125
+  midi: 52
+  voice: 1
+  degree: 3
+- onset: 2.25
+  duration: 0.25
+  midi: 50
+  voice: 1
   degree: 2
 - onset: 2.5
   duration: 0.125
@@ -331,7 +327,7 @@ audition_notes:
   voice: 0
   degree: 1
 - onset: 2.5
-  duration: 0.5
+  duration: 0.25
   midi: 57
   voice: 1
   degree: 6
@@ -345,10 +341,15 @@ audition_notes:
   midi: 55
   voice: 0
   degree: 5
+- onset: 2.75
+  duration: 0.25
+  midi: 59
+  voice: 1
+  degree: 7
 home_key: C
 metre:
 - 4
 - 4
 bars: 3
-mid_name: bce45ae81a07cfe9
-mid_name_subject: bce45ae81a07cfe9s
+mid_name: 12b5d6d954dd8a03
+mid_name_subject: 12b5d6d954dd8a03s
