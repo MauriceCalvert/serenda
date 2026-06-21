@@ -18,7 +18,6 @@ from subject_generator.objective import KopfmotivCandidate
 def _make_brief(
     metre: tuple[int, int] = (4, 4),
     ascending_bias: float = 0.5,
-    allowed_gestures: frozenset[str] = frozenset(),
 ) -> ResolvedBrief:
     return ResolvedBrief(
         genre="invention",
@@ -57,7 +56,6 @@ def _make_brief(
             chromaticism="none",
             min_characteristic_leap_semitones=4,
         ),
-        allowed_gestures=allowed_gestures,
     )
 
 
@@ -132,32 +130,32 @@ def check_forced_direction_descends_the_lamento() -> None:
         assert all(iv == -1 for iv in s.intervals), s.intervals
 
 
-def check_search_admits_only_allowlisted_gestures() -> None:
-    """#0027: admission is allow-list membership. An allow-listed gesture
-    enters the pool (biased, name-tagged); a metre-compatible but
-    unlisted gesture is never admitted, even though it would have passed
-    the old gates."""
-    brief: ResolvedBrief = _make_brief(
-        allowed_gestures=frozenset({"triadic_leap_fill"}),
-    )
+def check_search_admits_every_gesture_no_allow_list() -> None:
+    """composer_gesture_steering 2.1: the affect allow-list is removed, so
+    admission is unconditional. BOTH a former-listed and a former-unlisted
+    gesture must now enter the pool (biased, name-tagged), subject only to
+    the e/f/g legality. Falsifiable: a re-introduced allow-list gate would
+    drop the second gesture and fail this check."""
+    brief: ResolvedBrief = _make_brief()
     rhythm_patterns: list[list[Fraction]] = [[Fraction(1, 8)] * 3]
-    # triadic_leap_fill shape: leap up 4, back -1, back -1 -> degrees
-    # 1,5,4,3 close on a chord tone of I, so the strong-beat chord gate
-    # admits it.
-    listed: GestureSeed = GestureSeed(
+    # Both shapes close on a chord tone of I (degrees 1,5,4,3), so the
+    # strong-beat chord gate admits them; they differ only by name.
+    first: GestureSeed = GestureSeed(
         name="triadic_leap_fill",
         intervals=(4, -1, -1),
         durations=(
             Fraction(1, 4), Fraction(1, 8), Fraction(1, 8), Fraction(1, 4),
         ),
     )
-    # triadic_wide_4 is a valid leap-bearing shape the OLD gates would
-    # have admitted, but it is NOT in this brief's allow-list.
-    unlisted: GestureSeed = GestureSeed(
+    # Under the old allow-list this name was NOT listed and was rejected;
+    # it must now be admitted purely on its (legal) shape. A DISTINCT rhythm
+    # keeps it in its own per-rhythm-best slot, so the check measures
+    # admission, not the rhythm-dedup tie-break.
+    second: GestureSeed = GestureSeed(
         name="triadic_wide_4",
         intervals=(4, -1, -1),
         durations=(
-            Fraction(1, 4), Fraction(1, 8), Fraction(1, 8), Fraction(1, 4),
+            Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8),
         ),
     )
     pool: list[KopfmotivCandidate] = search_kopfmotiv(
@@ -165,28 +163,25 @@ def check_search_admits_only_allowlisted_gestures() -> None:
         harmonic_slots=["I"],
         rhythm_patterns=rhythm_patterns,
         rng=random.Random(42),
-        gesture_seeds=[listed, unlisted],
+        gesture_seeds=[first, second],
         gesture_bias=10.0,
     )
     tagged: list[KopfmotivCandidate] = [c for c in pool if c.gesture is not None]
-    assert tagged, "the allow-listed gesture must be admitted"
-    assert {c.gesture for c in tagged} == {"triadic_leap_fill"}, (
-        "an unlisted gesture must never be admitted, regardless of shape"
+    assert {c.gesture for c in tagged} == {"triadic_leap_fill", "triadic_wide_4"}, (
+        "every legal gesture must be admitted now that the allow-list is gone"
     )
     # The 10.0 bias dwarfs the 0..1 score range (slot security) and
-    # clamps to full positional promotion: the gesture-born candidate
-    # must lead the pool the continuation will consume.
-    assert pool[0].gesture == "triadic_leap_fill"
+    # clamps to full positional promotion: a gesture-born candidate must
+    # lead the pool the continuation will consume.
+    assert pool[0].gesture in ("triadic_leap_fill", "triadic_wide_4")
     assert pool[0].degrees == (1, 5, 4, 3)
 
 
-def check_allowlisted_gesture_bypasses_interest_gates() -> None:
-    """#0027: the interest heuristics never judge a curated gesture. An
-    all-stepwise head (which the characteristic_leap gate rejects on
-    enumerated candidates) is admitted when the affect allow-lists it."""
-    brief: ResolvedBrief = _make_brief(
-        allowed_gestures=frozenset({"scalar_run_4"}),
-    )
+def check_gesture_bypasses_interest_gates() -> None:
+    """The interest heuristics never judge a curated gesture. An all-stepwise
+    head (which the characteristic_leap gate rejects on enumerated
+    candidates) is admitted as a gesture regardless."""
+    brief: ResolvedBrief = _make_brief()
     # scalar_run_4: three ascending steps -> degrees 1,2,3,4. No realised
     # leap, so _passes_interest_filters (characteristic_leap) would reject
     # it as an enumerated candidate. Strong beat 0 (degree 1) is a chord
@@ -208,8 +203,8 @@ def check_allowlisted_gesture_bypasses_interest_gates() -> None:
     )
     tagged: list[KopfmotivCandidate] = [c for c in pool if c.gesture is not None]
     assert {c.gesture for c in tagged} == {"scalar_run_4"}, (
-        "an allow-listed all-step head must bypass the characteristic_leap "
-        "interest gate"
+        "an all-step head admitted as a gesture must bypass the "
+        "characteristic_leap interest gate"
     )
     assert pool[0].degrees == (1, 2, 3, 4)
 

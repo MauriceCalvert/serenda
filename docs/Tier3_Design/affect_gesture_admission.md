@@ -1,9 +1,19 @@
 # Affect-owned gesture admission (gesture-gate + affect leap-model rethink)
 
-Status: APPROVED 2026-06-15 (operator); not yet implemented.
-Supersedes the Phase S `gesture_gate_waivers` mechanism
-(docs/Tier3_Design/subject_gestures.md). Tracked by finding
-0027-affect-owned-gesture-admission.
+Status: SUPERSEDED 2026-06-21 by `composer_gesture_steering.md` (§2.1/§4).
+The `allowed_gestures` hard allow-list this doc proposes was implemented
+(#0027) and has now been **removed**: it is a hand-maintained taste
+artifact, barely rendered anything in practice (#0028), and collided with
+any swapped (mined) pool. Admission is now unconditional (every pool gesture
+is admitted, subject only to the hard e/f/g legality and the D013/R015
+statement walk) and character is steered SOFTLY by `gesture_pool_bias` plus
+a computed affect/mode congruence term. The problem analysis below stays
+valid; the allow-list *solution* does not -- read
+`composer_gesture_steering.md` for the current design.
+
+Original status: APPROVED 2026-06-15 (operator). Superseded the Phase S
+`gesture_gate_waivers` mechanism (docs/Tier3_Design/subject_gestures.md).
+Tracked by finding 0027-affect-owned-gesture-admission.
 
 ## Problem (evidence)
 

@@ -87,11 +87,12 @@ line_span_safety_ceiling: 16  # hard pair reject only past this (was 13)
 # the YAML default's type, and this knob takes fractional values.)
 gesture_pool_bias: 0.5
 
-# #0027 (affect-owned gesture admission): the Phase S `gesture_gate_waivers`
-# knob is retired. Gesture admission is now the affect's allow-list
-# (data/rhetoric/affects/*.yaml allowed_gestures), not a global per-gate
-# suppress switch. The enumerator's interest gates judge enumerated
-# candidates only.
+# gesture_pool_bias is the soft score bonus a curated gesture seed gets on
+# admission to the kopfmotiv pool. Admission itself is NOT gated by affect
+# (the #0027 allow-list was removed, composer_gesture_steering.md 2.1): every
+# pool gesture is admitted, subject only to the hard e/f/g legality and the
+# D013 statement walk, and shaped by this bias (+ the affect/mode congruence
+# steer). The enumerator's interest gates judge enumerated candidates only.
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30

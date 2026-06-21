@@ -19,15 +19,3 @@ notes_per_bar:        [4, 7]
 rhythmic_archetype:   running
 sequenceability_weight: 0.90
 archetype_bias_refinement: [scalar, sequence, triadic]
-# Affect-owned gesture admission (#0027). PROVISIONAL -- derived from
-# each gesture's character vs Freude (joy favours driving/open/graceful/
-# energetic/flowing/sturdy). Awaiting the operator's subjects-tab
-# audition; not a final ruling.
-allowed_gestures:
-  - scalar_run_4          # driving
-  - scalar_run_6          # energetic
-  - scalar_run_3_34       # flowing
-  - triadic_ascending_3   # open
-  - triadic_leap_fill     # graceful
-  - rhythmic_hammer       # driving
-  - dance_bourree_upbeat  # sturdy

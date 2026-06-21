@@ -72,14 +72,18 @@ def search_kopfmotiv(
       consonance, stretto). The interest heuristics run HERE and only
       here.
 
-    * CURATED gestures (gesture_seeds) are admitted by AFFECT POLICY:
-      a seed enters the pool iff its name is in brief.allowed_gestures.
-      The interest heuristics never judge it (a gesture repeats notes or
-      runs stepwise on purpose), and its head leaps are licensed by the
-      allow-list rather than the affect's max_leap_semitones (that cap
-      governs only the generated continuation / CS). The e/f/g legality
-      checks in _evaluate_candidate stay HARD for gestures too --
-      chord membership and CS solvability are correctness, not taste.
+    * CURATED gestures (gesture_seeds) are admitted UNCONDITIONALLY
+      (steer-not-dictate, composer_gesture_steering.md 2.1: the #0027
+      affect allow-list is removed). The interest heuristics never judge
+      a seed (a gesture repeats notes or runs stepwise on purpose), and
+      its head leaps are licensed by the gesture itself, not the affect's
+      max_leap_semitones (that cap governs only the generated continuation
+      / CS). What still constrains a seed is HARD: the e/f/g legality
+      checks in _evaluate_candidate (chord membership, inversion
+      consonance, stretto) here, and the D013/R015 statement walk
+      downstream -- correctness, not taste. Character is shaped by the
+      soft gesture_bias (and the affect/mode congruence steer), never a
+      hard gate.
 
     gesture_seeds (Phase S S1, v1_5 OD-A route c): concrete
     (interval-tuple, rhythm) instantiations of the head-gesture
@@ -143,18 +147,17 @@ def search_kopfmotiv(
                 if candidate is not None:
                     all_candidates.append(candidate)
 
-    # #0027: curated gestures join the pool by AFFECT POLICY, not by the
-    # enumerator's heuristics. Admission is allow-list membership; the
-    # interest gates and the affect head max-leap never run on them. Only
-    # _evaluate_candidate's e/f/g legality (chord membership, inversion
-    # consonance, stretto -- hard correctness) can still drop a seed.
+    # Curated gestures join the pool unconditionally (the #0027 affect
+    # allow-list is removed). The interest gates and the affect head
+    # max-leap never run on them; only _evaluate_candidate's e/f/g legality
+    # (chord membership, inversion consonance, stretto -- hard correctness)
+    # can still drop a seed here, and the D013/R015 statement walk does so
+    # downstream. Selection is shaped by gesture_bias, not a hard gate.
     if gesture_seeds:
         import dataclasses as _dc
 
         admitted: dict[str, int] = {}
         for seed in gesture_seeds:
-            if seed.name not in brief.allowed_gestures:
-                continue
             degrees = [brief.opening_degree]
             for iv in seed.intervals:
                 degrees.append(((degrees[-1] - 1 + iv) % 7) + 1)
@@ -178,7 +181,7 @@ def search_kopfmotiv(
             ))
             admitted[seed.name] = admitted.get(seed.name, 0) + 1
         _logger.debug(
-            "gesture seeds admitted by the affect allow-list (post e/f/g): %s",
+            "gesture seeds admitted (post e/f/g legality): %s",
             sorted(admitted.items()),
         )
 

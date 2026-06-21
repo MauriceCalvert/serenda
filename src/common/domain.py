@@ -335,14 +335,6 @@ class ResolvedBrief:
     # scales the whole performance layer at render time.
     humanisation_intensity: float = HUMANISATION_DEFAULT_INTENSITY
     anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
-    # Affect-owned gesture admission (#0027): the head gestures this
-    # affect admits, by name. A curated gesture is instantiated for the
-    # subject only if its name is listed here -- the affect's "yes" is
-    # the entire character filter for gestures (the enumerator-tuned
-    # interest gates never judge a curated gesture). Empty = admit none
-    # (the v8 enumeration is the floor). Validated against
-    # head_gestures.yaml at resolve time.
-    allowed_gestures:       frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)

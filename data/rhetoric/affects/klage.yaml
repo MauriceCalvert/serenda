@@ -19,13 +19,3 @@ notes_per_bar:        [3, 5]
 rhythmic_archetype:   suspensive
 sequenceability_weight: 0.20
 archetype_bias_refinement: [chromatic, compound]
-# Affect-owned gesture admission (#0027). PROVISIONAL -- derived from
-# each gesture's character vs Klage (grief favours lament/grave/solemn/
-# tense/dramatic). Awaiting the operator's subjects-tab audition; not a
-# final ruling.
-allowed_gestures:
-  - chromatic_lamento_4   # lament
-  - chromatic_descent_6   # grave
-  - chromatic_neighbour   # tense
-  - scalar_run_held_start # solemn
-  - compound_held_run     # dramatic

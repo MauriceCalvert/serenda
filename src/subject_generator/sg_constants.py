@@ -310,15 +310,14 @@ GESTURE_POOL_BIAS:        float = (
     else tunable_float("gesture_pool_bias")
 )
 
-# #0027 (affect-owned gesture admission): the kopfmotiv interest gates
-# (no_repeat, tonic cap, characteristic leap -- _passes_interest_filters)
-# are memorability heuristics for the MACHINE-ENUMERATED pool only; they
-# never judge a curated gesture. A gesture's admission is the affect's
-# allow-list membership (ResolvedBrief.allowed_gestures), declared in the
-# affect YAML. The Phase S `gesture_gate_waivers` mechanism (a global
-# per-gate suppress switch) is retired -- it was the wrong granularity
-# (global, not per-affect) and the wrong question (suppress a quality
-# check rather than declare musical compatibility).
+# The kopfmotiv interest gates (no_repeat, tonic cap, characteristic leap
+# -- _passes_interest_filters) are memorability heuristics for the
+# MACHINE-ENUMERATED pool only; they never judge a curated gesture. A
+# gesture is admitted UNCONDITIONALLY (the #0027 affect allow-list was
+# removed, composer_gesture_steering.md 2.1) and shaped by GESTURE_POOL_BIAS
+# (+ the affect/mode congruence steer); the only hard constraints on a seed
+# are e/f/g legality and the D013/R015 statement walk. The Phase S
+# `gesture_gate_waivers` mechanism is retired.
 
 # Structural guard, not calibration: cartesian interval resolution per
 # gesture is capped here (current data peaks at 8 instantiations).

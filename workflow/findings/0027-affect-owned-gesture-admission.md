@@ -2,7 +2,7 @@
 id: 27
 slug: affect-owned-gesture-admission
 severity: medium
-disposition: implemented
+disposition: superseded
 scope: subject_generator/kopfmotiv, rhetoric/affects, subject_generator/generate
 rules: [D010, A003, L003, R014, D008]
 blocked_by: []
@@ -163,3 +163,21 @@ OPEN for the operator (raised in completed.md): (1) the PROVISIONAL
 per-affect allow-list contents (subjects-tab audition); (2) where the
 line-span cost lives (continuation / CS / both -- currently both) and its
 weight/target (currently 25 / 13).
+
+## Superseded (2026-06-21)
+
+The `allowed_gestures` hard allow-list (Move 1/2/3) is **removed**, per
+`docs/Tier3_Design/composer_gesture_steering.md` §2.1. The allow-list was a
+hand-maintained taste artifact that barely rendered anything in practice
+(open item 1 above was never closed by audition), gated on a soft property
+(L003 tension), and collided with any swapped mined pool (a mined gesture
+name trips the resolve-time assert). Admission is now **unconditional**:
+every pool gesture is admitted, constrained only by the hard e/f/g legality
+(retained) and the D013/R015 statement walk (#0028, unchanged); character is
+steered SOFTLY by `gesture_pool_bias` plus a computed affect/mode congruence
+term (§2.3). Move 4 (line span hard-reject -> relaxable cost) is independent
+and stays. Removed: the `allowed_gestures` field
+(`common/domain.py`), its parse/validate (`brief_resolver.py`), the
+kopfmotiv gate, and the nine affect-YAML blocks. The #0028 visibility WARN
+(gesture-born pair hits D013 -> visible enumerated fallback) stays and is now
+more load-bearing, since more gestures reach the statement walk.

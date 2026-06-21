@@ -19,12 +19,3 @@ notes_per_bar:        [3, 5]
 rhythmic_archetype:   dotted
 sequenceability_weight: 0.60
 archetype_bias_refinement: [scalar, compound]
-# Affect-owned gesture admission (#0027). PROVISIONAL -- character vs
-# Zaertlichkeit (gentle tenderness favours graceful/flowing/stately/open).
-# Awaiting the operator's subjects-tab audition; not a final ruling.
-allowed_gestures:
-  - triadic_leap_fill       # graceful
-  - dance_minuet_step       # graceful
-  - scalar_run_3_34         # flowing
-  - scalar_run_dotted_start # stately
-  - triadic_ascending_3     # open

@@ -1,8 +1,10 @@
-# Full — test affect; admits the entire head-gesture vocabulary.
-# Not a rhetorical affect: it exists to exercise gesture admission
-# (#0027) with every curated opening on the table. Tonal knobs mirror
-# Freude (bright major, permissive) so the gesture list is the only
-# variable under test.
+# Full — test affect; bright-major permissive baseline.
+# Not a rhetorical affect: it exists to exercise the full gesture pool with
+# no character constraint. Tonal knobs mirror Freude (bright major,
+# permissive). Admission is no longer affect-gated (the allow-list was
+# removed) -- every pool gesture is admitted and shaped only by the soft
+# bias / affect-mode congruence steer, so this affect now just means
+# "permissive major, all gestures on the table".
 
 name:    Full
 mode:    major
@@ -22,37 +24,3 @@ notes_per_bar:        [4, 7]
 rhythmic_archetype:   mixed
 sequenceability_weight: 0.90
 archetype_bias_refinement: [scalar, sequence, triadic]
-
-# Every head gesture in head_gestures.yaml (all 23). This is a test
-# affect: it admits the whole vocabulary so the subjects-tab audition
-# can see what each gesture produces regardless of character fit.
-allowed_gestures:
-  # scalar
-  - scalar_run_4
-  - scalar_run_held_start
-  - scalar_run_dotted_start
-  - scalar_run_6
-  - scalar_run_3_34
-  # triadic
-  - triadic_ascending_3
-  - triadic_ascending_4
-  - triadic_leap_fill
-  - triadic_wide_4
-  # chromatic
-  - chromatic_lamento_4
-  - chromatic_neighbour
-  - chromatic_descent_6
-  # rhythmic
-  - rhythmic_dotted_4
-  - rhythmic_repeated_accel
-  - rhythmic_syncopated
-  - rhythmic_lombard
-  - rhythmic_hammer
-  # compound
-  - compound_held_run
-  - compound_dotted_run
-  - compound_repeated_run
-  # dance
-  - dance_gigue_leaps
-  - dance_minuet_step
-  - dance_bourree_upbeat

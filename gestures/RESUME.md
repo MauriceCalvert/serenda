@@ -51,11 +51,14 @@ The pool reaches the generator through serenda's existing `gesture_seeds` +
   `gesture_counts.py` adds it, floor-independent). **Regenerate `out/gesture_counts.json`
   to make the widget show the sérenda row** (committed code, JSON not yet regenerated).
 
-## BLOCKER — next task: "get rid of allow lists"
-Composing with the mined pool fails:
-`AssertionError: affect 'Full': allowed_gestures names 'scalar_run_4', not a head gesture`.
-The affect's `allowed_gestures` allowlist names hand-authored gestures absent from the
-mined pool. User decided: **remove the affect-owned gesture allow-list entirely.**
+## BLOCKER — RESOLVED (2026-06-21, composer_gesture_steering.md Phase 2.1)
+The affect `allowed_gestures` allow-list is **removed** (it tripped the
+resolve-time assert on any swapped/mined pool, and was a hard reject on a soft
+property). Gesture admission is now unconditional; a mined pool no longer
+collides with a per-affect name list. See `docs/Tier3_Design/composer_gesture_steering.md`
+§2.1 and the 2026-06-21 Phase-2.1 entry in `workflow/completed.md`. The footprint
+below is the survey that was actioned (kept for the record); #0068 captures the
+one regression it surfaced (an episode-infeasible subject hard-aborts the renderer).
 
 Footprint (surveyed, NOT yet changed):
 - `src/subject_generator/kopfmotiv.py:156` — the gate `if seed.name not in brief.allowed_gestures: continue` (+ docstring :76). Remove → all seeds admitted (still subject to hard gates/scoring/bias).

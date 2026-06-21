@@ -1,11 +1,14 @@
 # Phase S design — subjects that sing (v1_5, OD-A)
 
-> **SUPERSEDED in part (2026-06-15, #0027).** The Step-3 gate split and
-> the `gesture_gate_waivers` data contract described below are RETIRED.
-> Gesture admission is now the affect's `allowed_gestures` allow-list,
-> the interest gates judge enumerated candidates only, and the affect
-> head max-leap no longer gates an allow-listed gesture. See
-> docs/Tier3_Design/affect_gesture_admission.md. The S1 instantiation /
+> **SUPERSEDED in part (2026-06-15 #0027; 2026-06-21 removal).** The Step-3
+> gate split and the `gesture_gate_waivers` data contract described below
+> are RETIRED. Gesture admission is now UNCONDITIONAL: the #0027
+> `allowed_gestures` allow-list was added and has since been removed
+> (composer_gesture_steering.md §2.1) -- every pool gesture is admitted,
+> the interest gates judge enumerated candidates only, the affect head
+> max-leap never gates a gesture, and character is steered softly by
+> `gesture_pool_bias` + an affect/mode congruence term. See
+> docs/Tier3_Design/composer_gesture_steering.md. The S1 instantiation /
 > pool-bias machinery (gesture_seeds, GESTURE_POOL_BIAS) below is still
 > live and accurate.
 
@@ -43,10 +46,11 @@ subjects-tab audition verdict. As-built S1 deltas from this design
 
 > **RETIRED 2026-06-15 (#0027).** This entire section describes the
 > `gesture_gate_waivers` mechanism, which is deleted. Admission is now
-> the affect `allowed_gestures` allow-list; the interest gates run on
+> unconditional (the #0027 `allowed_gestures` allow-list was added then
+> removed, composer_gesture_steering.md §2.1); the interest gates run on
 > enumerated candidates only. The text below is kept as historical
 > record of the superseded approach. See
-> docs/Tier3_Design/affect_gesture_admission.md.
+> docs/Tier3_Design/composer_gesture_steering.md.
 
 The S1 statement above ("the v8 gates do the rest", "gates intact")
 described the wire-but-zeroed default. The gate machinery now supports

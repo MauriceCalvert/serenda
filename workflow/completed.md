@@ -1,5 +1,64 @@
 # Completed
 
+## 2026-06-21 17:05 — composer_gesture_steering Phase 2.1: remove the affect gesture allow-list
+
+Implemented §2.1 of `docs/Tier3_Design/composer_gesture_steering.md`: the
+`#0027` affect-owned `allowed_gestures` hard gate is removed at source
+(steer-not-dictate; it was a hard reject on a soft property, L003, and it
+collided with any swapped mined pool). Curated gesture seeds now enter the
+kopfmotiv pool UNCONDITIONALLY, constrained only by the hard e/f/g legality
+and the D013/R015 statement walk; character is shaped softly by
+`gesture_pool_bias` (and, next, the affect/mode congruence steer).
+
+Removed: the `allowed_gestures` field (`common/domain.py`), its
+parse/validate (`brief_resolver.py` + the now-unused `load_head_gestures`
+import), the kopfmotiv admission gate, and the `allowed_gestures:` blocks in
+all 9 affect YAMLs. Updated: `generate.py` / `sg_constants.py` /
+`sg_tunables.yaml` comments + the #0028 fallback WARN; the
+`affect_gesture_admission.md` / `subject_gestures.md` docs (superseded
+banners); `full.yaml` header. `#0027` flipped to `superseded`.
+
+**Falsifiable fixtures:** `sg_gestures_test.check_search_admits_every_gesture_no_allow_list`
+(a former-unlisted gesture is now admitted -- a re-introduced gate fails it)
+and `check_gesture_bypasses_interest_gates`. The 4 brief_resolver allow-list
+checks (which tested the removed plumbing) were deleted.
+
+**Risk verification (the §2.1 feasibility-shift risk).**
+- Acceptance corpus **byte-identical**: `briefs/full.yaml` seeds 42 and 3331
+  diff clean (.note) pre/post removal. The `Full` affect's allow-list listed
+  all 23 gestures, so the gate was inert there -- the removal cannot change
+  its output, and provably does not.
+- Legacy `briefs/v1_2_klage_am.yaml` seeds 99/2026: render 0 errors
+  (subjects may differ -- a now-admitted gesture can lead -- but stay clean).
+- **One regression, filed as #0068:** legacy `v1_freude_c` seed 13 now hard-
+  aborts in the episode renderer (`episode_renderer.py:1858`, "Joint pair
+  solve failed at rep 0"). The gesture `rhythmic_dotted_4` (never in Freude's
+  old list) leads a subject that passes the statement walk but is
+  episode-infeasible; the renderer asserts instead of degrading (a D015
+  violation the allow-list was masking). Independent of the gesture work;
+  out of scope for the removal. (`full` seed 13 still hits the pre-existing
+  #0030 retry-exhaustion, unrelated.)
+
+**Bob (perceptual).** On the acceptance corpus there is nothing new to hear:
+Full/{42,3331} are bit-for-bit the same line, same entries, same close. The
+character question -- do the affects that previously hand-picked their
+openings sound better or worse now that every opening is on the table -- is
+exactly the subjects-tab audition this change sets up, and it is the
+operator's ear to call, per affect, not mine.
+
+**Chaz (architectural).** `Full` admitted the entire vocabulary by name, so
+`if seed.name not in brief.allowed_gestures: continue` never fired for it;
+deleting the gate is a no-op on that path and the .note hashes confirm it.
+The live delta is confined to affects whose list was a strict subset
+(Freude, Klage, ...), where the admitted-seed set grows. One such grown set
+(Freude+seed 13) selects `rhythmic_dotted_4`, whose subject the episode joint
+solve cannot realise at rep 0; the renderer's hard assert (not a graceful
+subject-reject) is the single point that turns a feasibility miss into a
+pipeline abort -- root cause is `episode_renderer.py:1858`, not the gesture
+layer. Filed #0068.
+
+serenda suite 578 green, validate.py OK (68 findings).
+
 ## 2026-06-21 16:10 — composer_gesture_steering Phase 1: per-composer miner + habitat provenance
 
 Implemented Phase 1 of `docs/Tier3_Design/composer_gesture_steering.md` in the
