@@ -6,6 +6,16 @@ records the concrete build decisions, the reuse plan, and the gaps the
 chosen approach does not yet close. It is the workspace design, not a
 re-statement of the spec — read the spec for full rationale.
 
+> **Superseded for output shape (2026-06-21).** This file describes the
+> milestone-1 build: Bach-only mining (imitative filter), one
+> `mined_head_gestures.yaml`. The miner is now **per-composer** — every
+> composer is mined uniformly (no genre filter) and scored against the pool of
+> the rest, emitting one `out/<composer>_head_gestures.yaml` apiece, each with
+> full habitat provenance (mode/key spread, chromatic fraction, all
+> occurrences). The current design is
+> `docs/Tier3_Design/composer_gesture_steering.md`; the references below to a
+> single Bach file and to imitative-only slicing are historical.
+
 ---
 
 ## Goal (one line)

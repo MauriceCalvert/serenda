@@ -1,5 +1,50 @@
 # Completed
 
+## 2026-06-21 16:10 — composer_gesture_steering Phase 1: per-composer miner + habitat provenance
+
+Implemented Phase 1 of `docs/Tier3_Design/composer_gesture_steering.md` in the
+`gestures/` workspace. The miner was Bach-only (imitative-genre filter) emitting
+one flat `mined_head_gestures.yaml` with a single `example` per figure. It now:
+
+- **Uniform extraction (1.1):** deleted `BACH_IMITATIVE_LIKE`; every composer is
+  mined the same way (the opening of every piece, no genre filter), comparable
+  by construction. One `COMPOSERS` constant replaces two duplicated lists.
+- **Per-composer split (1.2):** `run_mine_heads.py` loops all 9 composers; each
+  is scored against the pool of the rest and emitted to
+  `out/<composer>_head_gestures.yaml`, entries named
+  `<composer>_<archetype>_<direction>_NN`. The lab union of selected composers
+  is collision-free by construction.
+- **Full provenance (1.3):** `Occurrence` carries inferred `tonic`/`mode` and a
+  per-window `is_chromatic`; `MinedFigure` exposes `mode_distribution`,
+  `key_distribution`, `chromatic_fraction` as computed properties (no stored
+  state to drift). `emit` replaces the single `example` with `examples` (every
+  occurrence, sorted) plus a `habitat` block. Provenance keys are
+  composer-agnostic (`occurrences`, not `bach_occurrences`).
+- **Canonical/DRY (A007):** the two duplicated mining cores (`run_mine_heads`,
+  `build_pool_yaml`) and three `_pool`/`_contourize` copies are unified into one
+  `pipeline/collect.py` (`mine_composer`, `collapse_by_contour`, `pool_tables`,
+  `score_against_others`, `collect_per_composer`); the scorer is renamed
+  composer-agnostically (`own_*`/`freq_own`). `compare_composers`, `run_mini`,
+  `build_pool_yaml` all route through it.
+
+**Falsifiable fixtures (1.4):** new `habitat_test.py` (7 checks: minor-only ->
+minor-weighted mode, major-only -> major, inverted-label rejected, chromatic
+fraction counts, key_distribution per tonic, sorted-most-common) and
+`emit_test.py` (3 checks: examples lists ALL occurrences sorted, names carry the
+composer prefix, a distinctive figure lands in the target composer's file and
+NOT another's). gestures suite 31 green (was 21).
+
+**Pipeline run (real corpus, all 9 composer DBs built from bach/scarlatti +
+all.db contemporaries).** Bach's top distinctive head is an ascending chromatic
+step-pair concentrated in minor keys (F#m/Bm/Fm/Am/Em...), `chromatic_fraction`
+1.0 — the melodic-minor/chromatic-fourth inflection, recognisably Bachian, and
+the habitat routes it to minor exactly as the steer needs. Chromatic detection
+verified across the corpus (24 fully-chromatic entries, 110 diatonic). Small
+corpora (corelli/pachelbel/rameau) emit 0-1 candidates as the spec's §6.4
+accepts.
+
+Generate side untouched (the allow-list removal + congruence steer are Phase
+2/3, next). serenda suite 581 green, validate.py OK.
 ## 2026-06-21 23:33 — Lab user manual (musician-facing) + #0068 (derive popups from it)
 
 Wrote `tools/lab/MANUAL.md`: a complete, one-paragraph-per-knob reference

@@ -26,6 +26,9 @@ def _figure(signature: str, intervals: Tuple[int, ...], count: int) -> MinedFigu
             first_bar=1,
             last_bar=1,
             is_clean=True,
+            tonic="C",
+            mode="major",
+            is_chromatic=False,
         ))
     figure.clean_fine = Counter({(0.125,) * (len(intervals) + 1): count})
     return figure
@@ -67,7 +70,7 @@ def check_pure_frequency_would_be_wrong() -> None:
     """Guard: confirms the test is not vacuous -- frequency alone disagrees."""
     scored = _scored()
     by_sig = {s.figure.signature: s for s in scored}
-    assert by_sig["scale"].bach_count > by_sig["lamento"].bach_count, (
+    assert by_sig["scale"].own_count > by_sig["lamento"].own_count, (
         "fixture invalid: scale must have the higher raw count for the check to bite"
     )
 

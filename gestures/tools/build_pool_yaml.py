@@ -16,22 +16,17 @@ hand-authored vocabulary -- the A/B against the sérenda defaults.
 import argparse
 import os
 from fractions import Fraction
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 import yaml
 
 from pipeline.bridge import archetype, interval_types, rhythm_strings
-from pipeline.corpus_io import open_corpus
-from pipeline.distinctiveness import score
-from pipeline.fastload import load_openings
-from pipeline.mine import MinedFigure, mine_openings
-from pipeline.quality import is_head_candidate
+from pipeline.collect import CountedTable, collapse_by_contour, mine_composer, score_against_others
+from pipeline.constants import COMPOSERS
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.join(_HERE, "..", "corpus")
 _HEAD_GESTURES = os.path.join(_HERE, "..", "..", "data", "subject_gestures", "head_gestures.yaml")
-_ALL = ("bach", "corelli", "handel", "pachelbel", "purcell",
-        "rameau", "scarlatti", "telemann", "vivaldi")
 _VALID = {Fraction(1, 16), Fraction(1, 8), Fraction(3, 16),
           Fraction(1, 4), Fraction(3, 8), Fraction(1, 2), Fraction(3, 4)}
 
@@ -40,39 +35,10 @@ def _rhythm_ok(durations: Tuple[float, ...]) -> bool:
     return all(Fraction(d).limit_denominator(64) in _VALID for d in durations)
 
 
-def _contourize(db_name: str, lengths: Tuple[int, ...]) -> Tuple[Dict[str, MinedFigure], int]:
-    open_corpus(os.path.join(_CORPUS, f"{db_name}.db"))
-    openings = load_openings(None, max(lengths))
-    table, total, _skipped = mine_openings(openings, lengths)
-    merged: Dict[str, MinedFigure] = {}
-    for fig in table.values():
-        if not is_head_candidate(fig.intervals):
-            continue
-        key = str(fig.intervals)
-        target = merged.get(key)
-        if target is None:
-            target = MinedFigure(signature=key, intervals=fig.intervals)
-            merged[key] = target
-        target.occurrences.extend(fig.occurrences)
-        target.clean_fine.update(fig.clean_fine)
-        target.coarse.update(fig.coarse)
-    return merged, total
-
-
-def _pool(tables: List[Tuple[Dict[str, MinedFigure], int]]) -> Tuple[Dict[str, MinedFigure], int]:
-    pooled: Dict[str, MinedFigure] = {}
-    total = 0
-    for table, count in tables:
-        total += count
-        for key, fig in table.items():
-            target = pooled.get(key)
-            if target is None:
-                target = MinedFigure(signature=key, intervals=fig.intervals)
-                pooled[key] = target
-            target.occurrences.extend(fig.occurrences)
-            target.clean_fine.update(fig.clean_fine)
-            target.coarse.update(fig.coarse)
-    return pooled, total
+def _contour_table(db_name: str, lengths: Tuple[int, ...]) -> CountedTable:
+    """Mine one composer's openings, collapsed to contour-keyed figures."""
+    table, total = mine_composer(_CORPUS, db_name, lengths)
+    return collapse_by_contour(table), total
 
 
 def main() -> None:
@@ -88,16 +54,14 @@ def main() -> None:
     selected = [c.replace("sérenda", "serenda") for c in args.composers]
     mined = [c for c in selected if c != "serenda"]
     for c in mined:
-        assert c in _ALL, f"unknown composer {c!r}; known: {_ALL}"
-    tables = {c: _contourize(c, lengths) for c in set(_ALL) | set(mined)}
+        assert c in COMPOSERS, f"unknown composer {c!r}; known: {COMPOSERS}"
+    tables = {c: _contour_table(c, lengths) for c in set(COMPOSERS) | set(mined)}
 
     doc: Dict[str, dict] = {}
     for composer in mined:
-        own_table, own_total = tables[composer]
-        others = [tables[o] for o in _ALL if o != composer]
-        other_table, other_total = _pool(others)
-        scored = score(own_table, own_total, other_table, other_total,
-                       min_occurrences=args.min, min_pieces=args.min)
+        others = [tables[o] for o in COMPOSERS if o != composer]
+        scored = score_against_others(tables[composer], others,
+                                      min_occurrences=args.min, min_pieces=args.min)
         kept = 0
         for sf in scored:
             if kept >= args.top:

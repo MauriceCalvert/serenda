@@ -18,26 +18,41 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
+from source.diatonic.core.key import Key
 from source.diatonic.core.note import DiatonicNote
 from source.diatonic.core.pattern import DiatonicPattern
 
 from pipeline.constants import HEAD_WINDOW_LENGTHS
+from pipeline.corpus_io import mode_name, tonic_name
 from pipeline.fastload import OpeningNote, PieceOpening
 
 
 @dataclass
 class Occurrence:
-    """One window occurrence, with a listenable pointer back to the source."""
+    """One window occurrence, with a listenable pointer back to the source.
+
+    Carries the source piece's inferred tonal habitat (tonic/mode) and whether
+    this window used any non-diatonic pitch, so the figure's aggregate habitat
+    can route the affect/mode congruence steer downstream.
+    """
     piece_id: int
     source_file: str
     first_bar: int
     last_bar: int
-    is_clean: bool   # head notated (all durations exact on 1/32)
+    is_clean: bool       # head notated (all durations exact on 1/32)
+    tonic: str           # inferred tonic note name, e.g. "F"
+    mode: str            # "major" / "minor"
+    is_chromatic: bool   # any window note non-diatonic vs the inferred key
 
 
 @dataclass
 class MinedFigure:
-    """All occurrences of one discovery signature, plus rhythm for emission."""
+    """All occurrences of one discovery signature, plus rhythm for emission.
+
+    The habitat aggregates (mode/key distributions, chromatic fraction) are
+    computed from `occurrences` on demand -- never stored -- so they cannot
+    drift from the occurrence list as figures are merged across composers.
+    """
     signature: str
     intervals: Tuple[int, ...]
     occurrences: List[Occurrence] = field(default_factory=list)
@@ -67,8 +82,31 @@ class MinedFigure:
         return source.most_common(1)[0][0]
 
     @property
+    def mode_distribution(self) -> Counter:
+        """How many occurrences sit in minor vs major sources."""
+        return Counter(occ.mode for occ in self.occurrences)
+
+    @property
+    def key_distribution(self) -> Counter:
+        """How many occurrences sit in each tonic key, e.g. {'Dm': 2, 'Gm': 1}."""
+        return Counter(f"{occ.tonic}{'m' if occ.mode == 'minor' else ''}"
+                       for occ in self.occurrences)
+
+    @property
+    def chromatic_fraction(self) -> float:
+        """Fraction of occurrences that used a non-diatonic pitch (0.0 if none)."""
+        if not self.occurrences:
+            return 0.0
+        return sum(1 for occ in self.occurrences if occ.is_chromatic) / len(self.occurrences)
+
+    @property
+    def examples(self) -> List[Occurrence]:
+        """All occurrences, ordered for a reproducible audition list / YAML."""
+        return sorted(self.occurrences, key=lambda occ: (occ.piece_id, occ.first_bar))
+
+    @property
     def example(self) -> Occurrence:
-        """Prefer a notated occurrence so the operator auditions a clean source."""
+        """A single listenable pointer; prefer a notated (clean) source."""
         for occ in self.occurrences:
             if occ.is_clean:
                 return occ
@@ -79,7 +117,7 @@ def _signature(pattern: DiatonicPattern) -> str:
     return hashlib.sha256(str(pattern.signature()).encode()).hexdigest()[:16]
 
 
-def _diatonic(window: List[OpeningNote], key, durations: Tuple[float, ...]) -> List[DiatonicNote]:
+def _diatonic(window: List[OpeningNote], key: Key, durations: Tuple[float, ...]) -> List[DiatonicNote]:
     """Build diatonic notes (pitch from key; given durations) with rising offsets."""
     notes: List[DiatonicNote] = []
     offset = 0.0
@@ -107,6 +145,8 @@ def mine_openings(
         if opening.key is None or len(opening.notes) < smallest:
             skipped += 1
             continue
+        tonic = tonic_name(opening.key)
+        mode = mode_name(opening.key)
         for length in lengths:
             if len(opening.notes) < length:
                 continue
@@ -114,8 +154,11 @@ def mine_openings(
             coarse_durations = tuple(note.coarse_duration for note in window)
             fine_durations = tuple(note.fine_duration for note in window)
             window_clean = all(note.on_grid for note in window)
-            # discovery signature: pitch contour + coarse rhythm
-            pattern = DiatonicPattern.from_notes(_diatonic(window, opening.key, coarse_durations))
+            # one diatonic reduction drives both the discovery signature (pitch
+            # contour + coarse rhythm) and the chromatic flag (any accidental).
+            dnotes = _diatonic(window, opening.key, coarse_durations)
+            pattern = DiatonicPattern.from_notes(dnotes)
+            window_chromatic = any(dnote.accidental != 0 for dnote in dnotes)
             signature = _signature(pattern)
             total_windows += 1
             figure = table.get(signature)
@@ -128,6 +171,9 @@ def mine_openings(
                 first_bar=window[0].bar,
                 last_bar=window[length - 1].bar,
                 is_clean=window_clean,
+                tonic=tonic,
+                mode=mode,
+                is_chromatic=window_chromatic,
             ))
             figure.coarse[coarse_durations] += 1
             if window_clean:

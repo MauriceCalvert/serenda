@@ -119,7 +119,10 @@ scale-degree mapping. Carry it through:
 - Per-composer files are emitted and a known Bach-distinctive shape lands in
   `bach_head_gestures.yaml`, not in another composer's file.
 
-**Emitted entry schema (after 1.3):**
+**Emitted entry schema (after 1.3).** Provenance keys are composer-agnostic
+(`occurrences`, not `bach_occurrences`) because every composer's file uses the
+same emitter; entry names carry the composer prefix instead. One file per
+composer: `out/<composer>_head_gestures.yaml`.
 ```yaml
 bach_chromatic_descending_07:
   archetype: chromatic            # from real source pitches, pre-reduction
@@ -129,16 +132,22 @@ bach_chromatic_descending_07:
   character: null                 # operator may label
   metre_filter: null
   provenance:
-    bach_occurrences: 3
+    occurrences: 3                # in the target composer
+    pieces: 3                     # distinct target-composer pieces
+    notated_occurrences: 2        # how many were exact on the 1/32 grid
+    rhythm_source: notated        # notated | coarse_fallback
+    baseline_occurrences: 0       # in the pooled others
+    freq_per_1k: 0.42
+    freq_baseline_per_1k: 0.0
     distinctiveness: 1.42
     rank: 4.27
     habitat:
       mode_distribution: {minor: 3, major: 0}
-      key_distribution: {Dm: 2, Gm: 1}
+      key_distribution: {Dm: 2, Gm: 1}   # most common first
       chromatic_fraction: 1.0
-    examples:
+    examples:                     # ALL occurrences, sorted by (piece, first_bar)
       - {bwv: BWV780, source_file: ..., bars: "1-1", clean: true, tonic: F, mode: minor}
-      - ...                       # ALL occurrences, sorted
+      - ...
 ```
 
 ### Phase 2 — Consumer steering (generation)

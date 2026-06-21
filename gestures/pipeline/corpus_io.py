@@ -12,7 +12,17 @@ from source.datalayer import db as _db
 from source.datalayer.piece import Piece
 from source.diatonic.core.key import Key, Mode
 
-from pipeline.constants import PITCH_CLASS_BY_NAME
+from pipeline.constants import PITCH_CLASS_BY_NAME, TONIC_NAMES
+
+
+def mode_name(key: Key) -> str:
+    """'major' / 'minor' for a Key's mode (habitat provenance)."""
+    return "major" if key.mode == Mode.MAJOR else "minor"
+
+
+def tonic_name(key: Key) -> str:
+    """Sharp-spelled tonic note name, e.g. 'F' (habitat provenance)."""
+    return TONIC_NAMES[key.tonic]
 
 
 def open_corpus(db_path: str) -> None:

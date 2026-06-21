@@ -11,48 +11,38 @@ real data, fast. Not a quality run -- see run_mine_heads.py for the full corpus.
 """
 import os
 
-from pipeline.constants import HEAD_WINDOW_LENGTHS, TOP_N
-from pipeline.corpus_io import open_corpus
-from pipeline.distinctiveness import score
+from pipeline.collect import mine_composer, score_against_others
+from pipeline.constants import TOP_N
 from pipeline.emit import write_candidates
-from pipeline.fastload import load_openings
-from pipeline.mine import mine_openings
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.join(_HERE, "corpus")
-_OUT = os.path.join(_HERE, "out", "mined_head_gestures_mini.yaml")
+_OUT = os.path.join(_HERE, "out", "bach_head_gestures_mini.yaml")
 
 # Relaxed gate for the tiny corpus (full run uses the constants.py defaults).
 _MINI_MIN_OCCURRENCES = 2
 _MINI_MIN_PIECES = 2
 
 
-def _mine(db_name: str):
-    open_corpus(os.path.join(_CORPUS, f"{db_name}.db"))
-    openings = load_openings(None, max(HEAD_WINDOW_LENGTHS))
-    table, total, skipped = mine_openings(openings, HEAD_WINDOW_LENGTHS)
-    print(f"{db_name}: pieces={len(openings)} windows={total} skipped={skipped} "
-          f"signatures={len(table)}")
-    return table, total
-
-
 def main() -> None:
-    bach_table, bach_total = _mine("bach_mini")
-    base_table, base_total = _mine("handel_mini")
+    bach = mine_composer(_CORPUS, "bach_mini")
+    base = mine_composer(_CORPUS, "handel_mini")
+    print(f"bach_mini: windows={bach[1]} signatures={len(bach[0])}")
+    print(f"handel_mini: windows={base[1]} signatures={len(base[0])}")
 
-    scored = score(
-        bach_table, bach_total, base_table, base_total,
+    scored = score_against_others(
+        bach, [base],
         min_occurrences=_MINI_MIN_OCCURRENCES, min_pieces=_MINI_MIN_PIECES,
     )
     print(f"scored (passed relaxed gate): {len(scored)}")
 
-    written = write_candidates(scored, _OUT, TOP_N)
+    written = write_candidates(scored, _OUT, TOP_N, "bach")
     print(f"wrote {written} candidates -> {_OUT}")
 
-    print("\nTop (rank | bach/base | distinct | intervals):")
+    print("\nTop (rank | own/base | distinct | intervals):")
     for scored_figure in scored[:15]:
         print(f"  {scored_figure.rank:6.2f} | "
-              f"{scored_figure.bach_count:2d}/{scored_figure.baseline_count:<2d} | "
+              f"{scored_figure.own_count:2d}/{scored_figure.baseline_count:<2d} | "
               f"d={scored_figure.distinctiveness:+5.2f} | "
               f"{scored_figure.figure.intervals}")
 

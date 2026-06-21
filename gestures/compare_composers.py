@@ -13,13 +13,11 @@ import os
 from typing import Dict, List, Tuple
 
 from pipeline.bridge import rhythm_strings
-from pipeline.constants import HEAD_WINDOW_LENGTHS
-from pipeline.corpus_io import open_corpus
-from pipeline.distinctiveness import ScoredFigure, score
-from pipeline.emit import _bwv
-from pipeline.fastload import load_openings
-from pipeline.mine import MinedFigure, mine_openings
-from pipeline.quality import is_head_candidate
+from pipeline.collect import (
+    CountedTable, collapse_by_contour, mine_composer, score_against_others,
+)
+from pipeline.distinctiveness import ScoredFigure
+from pipeline.emit import _source_id
 from pipeline.render import RenderedGesture, write_audition_midi
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,64 +30,30 @@ _MIN_OCCURRENCES = 2
 _MIN_PIECES = 2
 
 
-def _contourize(table: Dict[str, MinedFigure]) -> Dict[str, MinedFigure]:
-    """Merge signatures sharing a pitch contour (intervals) into one figure,
-    keyed by the contour, so rhythm variants of one shape collapse."""
-    merged: Dict[str, MinedFigure] = {}
-    for figure in table.values():
-        if not is_head_candidate(figure.intervals):
-            continue
-        key = str(figure.intervals)
-        target = merged.get(key)
-        if target is None:
-            target = MinedFigure(signature=key, intervals=figure.intervals)
-            merged[key] = target
-        target.occurrences.extend(figure.occurrences)
-        target.clean_fine.update(figure.clean_fine)
-        target.coarse.update(figure.coarse)
-    return merged
-
-
-def _pool(tables: List[Dict[str, MinedFigure]]) -> Tuple[Dict[str, MinedFigure], int]:
-    """Pool several contour tables into one (summed), with total windows."""
-    pooled: Dict[str, MinedFigure] = {}
-    total = 0
-    for table in tables:
-        for key, figure in table.items():
-            target = pooled.get(key)
-            if target is None:
-                target = MinedFigure(signature=key, intervals=figure.intervals)
-                pooled[key] = target
-            target.occurrences.extend(figure.occurrences)
-            target.clean_fine.update(figure.clean_fine)
-            target.coarse.update(figure.coarse)
-            total += figure.count
-    return pooled, total
-
-
-def _mine_composer(db_name: str) -> Tuple[Dict[str, MinedFigure], int, int]:
-    """Return (contour table, total windows, pieces mined with a key)."""
-    open_corpus(os.path.join(_CORPUS, f"{db_name}.db"))
-    openings = load_openings(None, max(HEAD_WINDOW_LENGTHS))
-    table, total_windows, skipped = mine_openings(openings, HEAD_WINDOW_LENGTHS)
-    return _contourize(table), total_windows, (len(openings) - skipped)
+def _contour_table(db_name: str) -> CountedTable:
+    """Mine one composer's openings, collapsed to contour-keyed figures."""
+    table, total = mine_composer(_CORPUS, db_name)
+    return collapse_by_contour(table), total
 
 
 def main() -> None:
     os.makedirs(_OUT_DIR, exist_ok=True)
-    contours: Dict[str, Dict[str, MinedFigure]] = {}
-    windows: Dict[str, int] = {}
-    pieces: Dict[str, int] = {}
-    for composer in _COMPOSERS:
-        contours[composer], windows[composer], pieces[composer] = _mine_composer(composer)
+    contours: Dict[str, CountedTable] = {
+        composer: _contour_table(composer) for composer in _COMPOSERS
+    }
+    # denominator for the "% of pieces" cells: pieces that contributed any head.
+    pieces: Dict[str, int] = {
+        composer: len({occ.piece_id for figure in contours[composer][0].values()
+                       for occ in figure.occurrences})
+        for composer in _COMPOSERS
+    }
 
     # Per composer: rank its contours by distinctiveness vs all the OTHERS pooled.
     distinctive: Dict[str, List[ScoredFigure]] = {}
     for composer in _COMPOSERS:
         others = [contours[c] for c in _COMPOSERS if c != composer]
-        others_table, others_total = _pool(others)
-        scored = score(
-            contours[composer], windows[composer], others_table, others_total,
+        scored = score_against_others(
+            contours[composer], others,
             min_occurrences=_MIN_OCCURRENCES, min_pieces=_MIN_PIECES,
         )
         distinctive[composer] = scored[:_TOP]
@@ -110,7 +74,7 @@ def main() -> None:
     lines.append("|" + "---|" * (_TOP + 2))
     for composer in _COMPOSERS:
         total = pieces[composer]
-        cells = [f"{100.0 * s.bach_count / total:.1f}" for s in distinctive[composer]]
+        cells = [f"{100.0 * s.own_count / total:.1f}" for s in distinctive[composer]]
         cells += [""] * (_TOP - len(cells))
         lines.append(f"| {composer} | {total} | " + " | ".join(cells) + " |")
     lines.append("")
@@ -122,11 +86,11 @@ def main() -> None:
         for i, s in enumerate(distinctive[composer]):
             figure = s.figure
             rhythm = "-".join(rhythm_strings(figure.modal_durations))
-            pct = 100.0 * s.bach_count / total
+            pct = 100.0 * s.own_count / total
             lines.append(
-                f"  G{i + 1}: {pct:4.1f}% (self {s.bach_count:<3d} / others {s.baseline_count:<4d}) "
+                f"  G{i + 1}: {pct:4.1f}% (self {s.own_count:<3d} / others {s.baseline_count:<4d}) "
                 f"d={s.distinctiveness:+4.2f}  {figure.intervals}  {rhythm}  "
-                f"(e.g. {_bwv(figure.example.source_file)})"
+                f"(e.g. {_source_id(figure.example.source_file)})"
             )
 
     report = "\n".join(lines)

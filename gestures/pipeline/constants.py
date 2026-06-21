@@ -22,13 +22,21 @@ PITCH_CLASS_BY_NAME: Dict[str, int] = {
     "B": 11, "Cb": 11,
 }
 
-# --- what counts as a Bach "subject" piece (imitative texture) ---
-BACH_IMITATIVE_LIKE: Tuple[str, ...] = (
-    "%Invention%",
-    "%Sinfonia%",
-    "%Fugue%",
-    "%Fuga%",
-    "%Contrapunctus%",
+# --- int -> sharp-spelled note name (the inverse of PITCH_CLASS_BY_NAME) ---
+# Matches Key.__str__'s spelling, so tonic provenance reads as the operator
+# expects. Used for the habitat tonic label (corpus_io.tonic_name).
+TONIC_NAMES: Tuple[str, ...] = (
+    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+)
+
+# --- the mined corpus: every composer is mined the same way (uniform path). ---
+# One distinctiveness pass per composer scores it against the pool of all the
+# others, so a single source-of-truth list drives both the audition emit
+# (run_mine_heads.py) and the loader-valid pool (tools/build_pool_yaml.py).
+# Bach has no privileged genre filter -- comparability is by construction.
+COMPOSERS: Tuple[str, ...] = (
+    "bach", "corelli", "handel", "pachelbel", "purcell",
+    "rameau", "scarlatti", "telemann", "vivaldi",
 )
 
 # --- head window: anchored at the subject's first note, a few short lengths ---
