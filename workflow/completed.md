@@ -1,5 +1,47 @@
 # Completed
 
+## 2026-06-21 18:25 — composer_gesture_steering Phase 3.2: lab key palette + steering-cycle status
+
+**Phase 3.2 (lab key dropdown -- full palette with suggestions).** The
+`#homekey` dropdown was filled from the affect's `key_set` only. It now offers
+all 24 keys (both modes) via `fillKeySelect` (`tools/lab/static/index.html`):
+an `auto` option, then a "Suggested" optgroup (the affect's `key_set`), then
+"Major"/"Minor" optgroups for the rest. Keys are spelled so every root parses
+in the resolver's sharp/flat tables; `auto` still picks from `key_set`. With
+§3.1 mode resolution, forcing e.g. `Ebm` on a major affect now correctly runs
+the piece in minor. Lab/serve tests green (presentation only; no compose-path
+change).
+
+### composer_gesture_steering cycle status
+
+Delivered this cycle (each its own commit, suite green + validate.py OK):
+- **Phase 1** -- per-composer miner + tonal-habitat provenance (`gestures/`).
+- **Phase 2.1** -- affect gesture allow-list removed at source; #0068 filed.
+- **Phase 2.3** -- affect/mode congruence head steer, wire-but-zeroed.
+- **Phase 3.1** -- mode resolved from a forced home_key.
+- **Phase 3.2** -- lab full key palette.
+- **Phase 2.2** (composer = pool selection) was already wired via
+  `SERENDA_HEAD_GESTURES`; the per-composer files (Phase 1) make the lab union
+  meaningful. No new code needed.
+
+Deliberately NOT done this cycle (gated, by design):
+- **Phase 2.4 -- tail congruence soft cost.** Adds a term to the CORE CP-SAT
+  continuation objective (`solver.py`, closing region near the `closing_degrees`
+  slot, mirroring the line-span soft cost). The doc defers its congruence
+  SIGNAL ("contour-direction / register / mode-character") to implementation
+  time and puts its weight under §8 operator-audition gates. Guessing a CP-SAT
+  term before the head steer (2.3) is auditioned is premature (the head steer's
+  ear verdict should shape the tail) and a regression risk to the core solver.
+  Do it as a deliberate pass once 2.3 is heard, with the signal chosen by ear.
+- **Phase 3.3 -- audition sort knob.** Presentation-only ("and/or" in the
+  spec); the audition surface already sorts by rank. Low-value follow-up.
+
+**Next operator step:** audition 2.3. Build a mined pool
+(`gestures/tools/build_pool_yaml.py --composers <c>`), point
+`SERENDA_HEAD_GESTURES` at it, raise `SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT`
+on a minor brief, and judge by ear whether minor-habitat openings start leading
+minor pieces. That verdict scopes 2.4.
+
 ## 2026-06-21 18:05 — composer_gesture_steering Phase 2.3: affect/mode congruence steer (wire-but-zeroed)
 
 Implemented §2.3: a soft steer that nudges gesture selection toward the

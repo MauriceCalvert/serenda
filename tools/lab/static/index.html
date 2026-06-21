@@ -266,9 +266,33 @@ function fillSelect(sel, items, value) {
   }
   if (value !== undefined) sel.value = value;
 }
+// All 24 keys (both modes), spelled so every root parses in the resolver's
+// sharp/flat pitch-class tables. Phase 3.2: the affect's key_set is offered as
+// "Suggested"; the rest of the palette lets the operator force any key/mode.
+const ALL_MAJOR_KEYS = ["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const ALL_MINOR_KEYS = ["Cm","C#m","Dm","Ebm","Em","Fm","F#m","Gm","G#m","Am","Bbm","Bm"];
+function fillKeySelect(sel, suggested) {
+  sel.innerHTML = "";
+  const auto = document.createElement("option");
+  auto.value = "auto"; auto.textContent = "auto"; sel.appendChild(auto);
+  const addGroup = (label, keys) => {
+    if (!keys.length) return;
+    const g = document.createElement("optgroup"); g.label = label;
+    for (const k of keys) {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = k; g.appendChild(o);
+    }
+    sel.appendChild(g);
+  };
+  const sugg = new Set(suggested || []);
+  addGroup("Suggested", suggested || []);
+  addGroup("Major", ALL_MAJOR_KEYS.filter(k => !sugg.has(k)));
+  addGroup("Minor", ALL_MINOR_KEYS.filter(k => !sugg.has(k)));
+  sel.value = "auto";
+}
 function onAffectChange() {
   const a = state.meta.affects[$("affect").value];
-  fillSelect($("homekey"), ["auto"].concat(a.keys));
+  fillKeySelect($("homekey"), a.keys);
   $("curve").value = a.default_tension_curve;
   loadManifest();
 }
