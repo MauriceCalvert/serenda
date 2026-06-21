@@ -1,5 +1,26 @@
 # Completed
 
+## 2026-06-21 23:33 — Lab user manual (musician-facing) + #0068 (derive popups from it)
+
+Wrote `tools/lab/MANUAL.md`: a complete, one-paragraph-per-knob reference
+for the lab, in plain musical language (no engine jargon — no
+solver/reward/penalty/pool talk), covering every curated AND scanned
+control across all eleven knob panels plus the gesture-pool and
+tension-curve editors. Audience: trained musicians, light/witty tone.
+
+Filed **#0068** (open, medium, A007): the lab's hover help is hand-copied
+in `manifest.yaml` (`desc`/`scan_docs`/`scan_desc`) and has drifted from
+the manual — four show-all controls (`reject_crossed_minor_second`, the
+three `line_span_*`) display a wrong generic "weight vector" tooltip, and
+`leading_tone_bonus`/`figure_target_cost` show blank. The finding requires
+the popups be **derived on-the-fly from `MANUAL.md`** (single source of
+truth): per-knob anchors keyed by `<rel_file>::<key>`, a resolver in
+`build_manifest`, removal of the duplicated prose from `manifest.yaml`, and
+falsifiable coverage/regression tests. The mislabel defect is subsumed.
+
+No code or composition changed — documentation + tracking only, so no
+pipeline run / Bob→Chaz checkpoint. `validate.py` OK (68 findings valid).
+
 ## 2026-06-21 14:48 — B1/#0061 register-aware transposition chooser: NEGATIVE result (reproduces the spacing regression)
 
 Built the register-aware same-key transposition chooser the operator
