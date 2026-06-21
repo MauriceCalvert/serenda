@@ -5,7 +5,7 @@ severity: low
 scope: episode/episode_planner
 rules: [D005, D004]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # Every episode's sequential transposition is the same ascending step (+1), so the sequences sound predictable across the piece
@@ -144,3 +144,61 @@ the safe one). The secondary lever — breaking
 `follower_transform_schedule = transform_schedule` for contrasting per-voice
 treatment — is register-safe and untouched here; it is the lower-risk variety
 axis if the transposition pass is deferred. Stays `open`.
+
+## Investigation (2026-06-21) — register-aware chooser also regresses; the real constraint is INTER-VOICE SPACING
+
+Built the "thread the realised register band into the decision" fix the
+2026-06-19 note proposed: hoisted `_compute_register` above the transposition
+decision in `plan_episodes` and added a register-aware chooser
+(`_same_key_transposition` / `_drift_fits_register`, gated wire-but-zeroed on
+`EPISODE_TRANSPOSITION_VARIETY`). The chooser alternates the step direction by
+gap order, estimates the capped drift in semitones, and falls back to the safe
+step when the drift + a conservative margin would leave the LEAD voice's band.
+
+**It reproduces the same regression.** Armed and swept Full/{13,42,3331}:
+- **42 / 3331 byte-identical** to gate-off — bands too narrow, every episode
+  falls back to +1. No variety (the "collapses to the constant" risk, realised).
+- **13 regressed 2 → 16 warnings** (14 spacing + 2 crossings), identical to the
+  2026-06-19 blind-flip. The bars-11-16 G episode (gap_idx 1) descended and at
+  bar 12 voice 1 dove to G2(43) while voice 0 held G5(79) — 36 st apart, past
+  the 30-st spacing ceiling.
+
+**Root cause, sharpened — single-voice register is the WRONG model.** The
+binding constraint is the **inter-voice spacing** (L-spacing, ceiling 30 st),
+not whether one voice stays in its own band. `_assign_octaves`
+(`episode_planner.py`) octave-normalises EACH voice independently into its own
+register; under a descending sequential transposition the follower wraps to a
+lower octave at its band floor while the lead does not, so the pair
+**decouples** and the spacing blows. A lead-only drift check is structurally
+blind to this. Even a two-voice band check is only an approximation, because
+the divergence is produced by the per-voice octave wrap DOWNSTREAM of the
+planner decision (in `_assign_octaves` / the renderer), not at the planner's
+band estimate.
+
+**Two independent attempts have now fallen to this same cause.** The canonical
+fix is therefore NOT a smarter planner-side direction picker. It must either
+(a) make octave assignment **pair-coupled** so a transposed sequence keeps the
+two voices within the spacing band (both wrap together, or neither), then the
+direction is free; or (b) take the **register-safe follower-transform lever**
+(`follower_transform_schedule = transform_schedule` placeholder,
+`episode_planner.py:1004`) as the variety axis instead of transposition — it
+does not touch octave placement and so cannot decouple the voices. Direction is
+an operator call. Wire-but-zeroed scaffolding from this attempt is held at
+default (byte-identical) pending that call; not committed.
+
+## Resolution (2026-06-21) — WONTFIX
+
+Operator ruling: close as `wontfix`. Two independent attempts (the 2026-06-19
+blind direction-flip and the 2026-06-21 register-aware chooser) both reproduce
+the inter-voice spacing regression, because the perceived constant is a
+*symptom* of per-voice independent octave assignment decoupling the pair under
+any transposition that is not the historical ascending step. The genuine fixes
+(pair-coupled octave assignment, or moving the variety axis to the
+follower-transform schedule) cost more than this low-severity, post-v1
+"occasionally predictable sequences" note is worth at this stage. The episode
+transposition stays the constant ascending step. The scaffolding was reverted
+(no dead wire-but-zeroed code shipped); the diagnosis above is retained as the
+record of why the obvious fix is unsafe, should the spacing-decoupling cause be
+revisited (it is the same root as the per-voice octave-wrap class). The
+follower-transform placeholder (`episode_planner.py:1004`) remains a separate,
+register-safe variety axis available to a future cycle.

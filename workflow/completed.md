@@ -1,5 +1,47 @@
 # Completed
 
+## 2026-06-21 14:48 — B1/#0061 register-aware transposition chooser: NEGATIVE result (reproduces the spacing regression)
+
+Built the register-aware same-key transposition chooser the operator
+selected for B1. Landed wire-but-zeroed (`EPISODE_TRANSPOSITION_VARIETY`,
+default False), byte-identical on Full/{13,42,3331} (.note + .trace all
+diff clean vs the stashed baseline). Suite 585 green, validate.py OK.
+
+**Lab audition (gate flipped True locally, reverted after).**
+- **42 / 3331: byte-identical to gate-off** — no variety produced. Their
+  episode register bands are too narrow for the capped drift + margin, so
+  every same-key episode falls back to the safe +1. (The "variety collapses
+  to the constant" risk flagged in #0061's direction, realised.)
+- **13: REGRESSED 2 → 16 warnings** (14 spacing + 2 pre-existing crossings)
+  — the *exact* failure the 2026-06-19 blind-flip hit. The bars-11-16 G
+  episode (gap_idx 1) took the descending step; at bar 12 voice 1 dove to
+  **G2 (43)** while voice 0 held **G5 (79)** — 36 st apart, past the 30-st
+  ceiling.
+
+**Bob (perceptual):** the armed seed-13 episode tears a hole in the middle
+of the texture — two thin lines three octaves apart with nothing between,
+the opposite of the close two-part weave the rest of the piece keeps. Not
+shippable. 42/3331 unchanged (no variety to hear).
+
+**Chaz (architectural):** the binding constraint is **inter-voice spacing**,
+not single-voice register. `_assign_octaves` octave-normalises each voice
+*independently* into its own band; under a descending sequential
+transposition the follower wraps to a lower octave at its band floor while
+the lead does not, decoupling the pair and blowing the spacing ceiling. A
+single-voice (lead-only) drift check is structurally blind to this — and
+even a two-voice band check would only approximate it, because the divergence
+is produced by the per-voice octave wrap downstream of the planner decision,
+in `_assign_octaves`/the renderer. This is the second independent attempt to
+fall to the same root cause. Diagnosis recorded in #0061; direction is now
+an operator decision (spacing-aware model vs the register-safe
+follower-transform lever vs shelve post-v1).
+
+**Operator ruling: close #0061 `wontfix`.** Two independent attempts fall to
+the same spacing-decoupling cause; the genuine fixes cost more than this
+low-sev post-v1 note is worth now. The wire-but-zeroed scaffolding was
+**reverted** (no dead code shipped); only the sharpened diagnosis + this log
+are committed. The episode transposition stays the constant ascending step.
+
 ## 2026-06-20 15:46 — M0 sixth listening RATIFIED (OD-1 = PASS); all three seeds
 
 Re-cut Full/{13,42,3331} at the ship config (humanised `harpsichord/baroque`
