@@ -930,7 +930,7 @@ The 6 most influential KTH parameters mapped to our config:
 | Ritardando extent | last 15–20% of phrase | `rubato.cadence_ritardando_start` |
 | Phrase arc magnitude | ±0.03–0.05 | `rubato.max_acceleration/deceleration` |
 | Metrical weight k | 0.03–0.05 | `metric.hierarchy_strength` (rescale) |
-| Articulation ratio | 0.85 | `articulation.default_duration_factor` |
+| Articulation ratio | 0.85 | `articulation.default_gate` |
 | Velocity range | ±8–12 units | `dynamics.phrase_envelope_strength` |
 
 ### A.10 Honest Assessment
@@ -953,3 +953,123 @@ and the expressive vocabulary narrower.
 **Integration**: Slots between .note generation and MIDI rendering
 
 This isn't a hack. It's a proper model of musical expression—layered, parameterised, and grounded in musicological research. The professional musician won't just fail to wince; they'll wonder who played it.
+
+
+---
+
+## Addendum (2026-06-21): Sustained Instruments and the Render Target
+
+The engine above was built and tuned for plucked/struck keyboards
+(harpsichord, piano, clavichord). Extending Serenda renders to the baroque
+ensemble — winds and bowed strings — changes what the performance pass must
+emit, because the physics differ.
+
+### The plucked/struck vs sustained split
+
+A plucked or struck note is fixed at the instant it sounds: once the jack
+releases the string or the hammer leaves it, nothing about that note can
+change. So for keyboards the whole expressive surface is *onset timing*,
+*velocity*, and *articulation (duration/overlap)* — exactly what Modules 2–4
+already produce. This is the easy case, and it is why a good harpsichord
+render is convincing with the data we already generate.
+
+A bowed or blown note keeps living after its attack. The player shapes
+loudness and timbre continuously across its whole length — bow pressure and
+speed, breath. None of that is expressible as onset + velocity + duration. It
+requires a *continuous control stream per note*, which the current MIDI path
+does not emit. That is the gap to close before wind/string renders will
+satisfy an expert ear.
+
+### What sustained instruments additionally require
+
+Per note, on top of the existing timing/velocity/articulation output, with
+each voice on its own track/channel:
+
+1. **Continuous intensity curve.** A controller stream that moves throughout
+   the note — commonly CC1 for the dynamic-layer crossfade (which controls
+   both loudness and brightness), with CC11 as a volume trim on top. A held
+   note must not sit at a flat level; it wants shape (the messa di voce —
+   grow, peak, taper). A flat sustained note is the single clearest tell that
+   no human played it. Because the analysis layer already knows phrase
+   position (§1.1) and harmonic tension (§1.3), the curve is derivable from
+   data we already compute: rise into the phrase peak, relax at cadences,
+   shape each long note. This is the natural home for the work §4.2 Attack
+   Shaping gestured at but never built — generalised from attack-only to a
+   full per-note envelope.
+
+2. **Articulation selection as keyswitches.** Legato / sustain / staccato /
+   trill chosen per note or phrase and emitted as the target library's
+   keyswitches (notes outside the playing range that flip articulation),
+   rather than expressed only through duration as in §4.1. Baroque set:
+   slurred legato, detached non-legato, staccato, trills/ornaments as real
+   notes. The slur/phrase data already in the analysis layer drives the
+   selection.
+
+3. **Vibrato as ornament, not constant.** Where the library exposes a vibrato
+   controller, baroque style uses it sparingly and expressively, not as a
+   permanent wash. If a vibrato-intent flag can be derived (long notes,
+   cadential arrivals), drive that controller; otherwise select the
+   no/low-vibrato patches.
+
+4. **Legato via deliberate overlap.** Overlapping note ends trigger true
+   legato transition samples in the target libraries; clean separation
+   triggers fresh attacks. §4.1's duration/overlap logic is the right lever —
+   it now carries sample-engine consequences, so slur intent must be explicit,
+   not incidental.
+
+Determinism: all of the above is a deterministic function of phrase/metric/
+harmonic context, not an RNG draw, so it stays within A005 like every other
+shipped model.
+
+### Mapping is per-target configuration, not hard-coded
+
+The exact CC numbers and keyswitch layout differ between targets — Pianoteq
+(keyboards) and the SINE player (Orchestral Tools winds/strings) do not agree,
+and a third target would differ again. The emitter must treat the
+CC/keyswitch map as a config table keyed by target, the same way §5.1 keeps
+instrument parameters in data files: one mechanical intermediate
+representation, per-target translation at emit time. The precise SINE and
+Pianoteq mappings come from their manuals and belong under
+`data/humanisation/targets/` (or equivalent), never in code.
+
+### The render stack these notes assume
+
+Split by physics, unavoidable:
+
+- **Harpsichord / fortepiano / piano** → Pianoteq (Pro), physically modelled.
+  Renders MIDI → WAV standalone and from its command line, so solo keyboard
+  needs no host. Temperament and concert pitch are set in Pianoteq, not in our
+  data: a well-temperament (Werckmeister / Kirnberger / Vallotti / meantone),
+  never equal temperament, for baroque; pitch A = 415 Hz if period pitch is
+  wanted. The Ruckers harpsichord pack (two 8' + one 4' registers) is the
+  reference instrument — coupled 8' registration avoids the thin
+  single-register "tinny" sound.
+- **Winds, bowed strings, choir** → Orchestral Tools Miroire (the Baroque
+  Bundle: gut-string violins/violas with period bows; baroque flute, oboe,
+  oboe d'amore, oboe da caccia; basso continuo of double bass + 2 celli +
+  bassoon; valveless brass; early-music choir; recorded at A = 415 mapped down
+  a semitone). Runs in the free SINE player.
+- **Organ** → Hauptwerk (sampled real historic pipe organs), separate host.
+  Pianoteq has no organ.
+
+Host for multi-voice ensemble rendering: **Reaper** ($60 personal licence,
+perpetual, scriptable in Python/Lua, batch + command-line render). Chosen
+deliberately over a notation host (Dorico/Sibelius): a notation program
+applies its *own* performance interpretation on playback, which would fight
+the shaping this engine produces. We want a host that plays our humanised MIDI
+literally and adds nothing. Reaper doubles as the scriptable headless renderer
+for the pipeline — one project template per ensemble, each voice routed to its
+Pianoteq/SINE instance with the target's CC/keyswitch map, triggered offline.
+Not needed until ensemble work begins; solo keyboard goes straight through
+Pianoteq.
+
+### Honest assessment (extends A.10)
+
+The harpsichord is the easy win and the engine already clears it. Winds and
+strings raise the bar sharply: the continuous-curve work above is necessary
+but not obviously sufficient, because evolving bowed/blown tone is precisely
+where samples betray themselves to a specialist. Getting them past expert ears
+depends far more on the expression data we feed than on the library — a static
+MIDI file with no continuous shaping will sound like samples to an early-music
+specialist no matter how good Miroire is. Treat convincing solo keyboard as
+achieved; convincing ensemble is the open problem.

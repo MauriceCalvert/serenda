@@ -9,6 +9,7 @@ You **MUST** read these files now and keep them in the foreground:
 ## GIT
 You must not make modifications on master, you must work in your own branch in D:\projects\Barok\barok\source\serenda\.claude\worktrees.
 When merging onto master or fast-forwarding it you must fast-forward branch maurice as well.
+Do not create your worktree until you have something to file on it.
 
 ## Work Tracking
 
