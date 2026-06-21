@@ -18,7 +18,7 @@ doubles as a **stopping criterion**.
 
 ## 0. Why this is the right corpus use (read first)
 
-Maurice spent ~7 years proving that *learning musical structure* from a
+Maurice spent ~2 years proving that *learning musical structure* from a
 corpus fails (see the `corpus-learning-postmortem` memory and
 `Design/whyGPTFailsAtMusic.md`). serenda's answer is explicit structure + a
 figure-driven surface. **This note does not relitigate that.**

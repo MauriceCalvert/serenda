@@ -67,7 +67,7 @@ Mine Bach's distinctive recurring figures from the SQLite corpus
 the hand-authored gesture vocabulary (`data/subject_gestures/`). This is
 the one corpus use consistent with the figure-driven architecture: it
 outputs DATA for the generate side, never a learned solver objective or
-structure learning (both proven dead ends across ~7 years of prior work).
+structure learning (both proven dead ends across ~2 years of prior work).
 
 The whole pipeline already exists across the codebase (datalayer, ILP
 melody extraction, BarokV4 SIATEC/vocabulary); the only new component is a
