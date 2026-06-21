@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-21 17:30 — composer_gesture_steering Phase 3.1: resolve mode from a forced home_key
+
+Implemented §3.1. Before: `mode = affect_data["mode"]` and a forced `home_key`
+was used verbatim, so forcing `D#m` on Freude silently yielded D# *major* (the
+trailing `m` was dropped and the affect's mode won). Now `mode` is RESOLVED:
+when `home_key` is forced (and not the `auto` sentinel), mode is parsed from
+the key string (`endswith('m')` -> minor; no note name ends in `m`); `auto` or
+an omitted key keeps the affect's mode and draws from its `key_set`. Because
+every downstream consumer reads the single `mode` variable -- the key journey,
+the cadence labels (`i`/`v` vs `I`/`V`), and the §2.3 gesture steer to come --
+resolving it once at the home_key site keeps the whole chain coherent. Also
+fixes a latent bug: `home_key: auto` was previously taken as a literal key.
+
+Accepted consequence (per the design): the affect's melodic knobs stay tuned
+for its native mode, so forcing the opposite mode runs them uncalibrated --
+mechanically valid, the operator's call.
+
+Falsifiable fixtures (brief_resolver_test): forced minor key flips a major
+affect to minor (and the subject_key_path tonic follows); forced major flips a
+minor affect; `auto` keeps the affect mode and resolves to a real key; a
+same-mode forced key does not spuriously flip. Acceptance corpus unaffected
+(briefs/full.yaml forces `C` on the major `Full`, mode unchanged).
+
+serenda suite green, validate.py OK.
+
 ## 2026-06-21 17:05 — composer_gesture_steering Phase 2.1: remove the affect gesture allow-list
 
 Implemented §2.1 of `docs/Tier3_Design/composer_gesture_steering.md`: the

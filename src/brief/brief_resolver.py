@@ -228,8 +228,17 @@ def resolve(
     # Step 3 -- Choose home_key and build subject_key_path.
     seed = int(brief.get("seed", DEFAULT_SEED))
 
-    if "home_key" in brief:
-        home_key = brief["home_key"]
+    # Phase 3.1 (composer_gesture_steering.md): a forced home_key carries its
+    # OWN mode (a trailing 'm' = minor; no note name ends in 'm'). Resolve mode
+    # from it so forcing the opposite mode actually drives the whole chain --
+    # the key journey (below), the cadence labels, and the affect/mode gesture
+    # steer -- instead of the 'm' being silently dropped and the affect's mode
+    # winning. 'auto' (or an omitted home_key) keeps the affect's mode and
+    # picks a key from its key_set (which already encodes that mode).
+    forced_key = brief.get("home_key")
+    if forced_key is not None and forced_key != "auto":
+        home_key = forced_key
+        mode = "minor" if home_key.strip().endswith("m") else "major"
     else:
         home_key = random.Random(seed).choice(key_set)
 

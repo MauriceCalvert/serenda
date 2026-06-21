@@ -37,6 +37,59 @@ def check_resolve_minimal_minor(dirs):
     assert result.mode == "minor"
 
 
+# ---------------------------------------------------------------------------
+# Phase 3.1 (composer_gesture_steering): a forced home_key resolves the mode
+# ---------------------------------------------------------------------------
+
+
+def check_forced_minor_key_flips_major_affect_mode(dirs):
+    """Forcing a minor home_key on a major affect must resolve mode=minor --
+    the trailing 'm' is no longer silently dropped (the §3.1 bug). Falsifiable:
+    before the fix this returned 'major' and forced D#m yielded D# major."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "affect": "Freude", "home_key": "Am"},
+    )
+    assert result.home_key == "Am"
+    assert result.mode == "minor", "a forced minor key must win over the major affect"
+    # the single mode variable drives the cadence labels -> minor tonic area
+    assert result.subject_key_path[0] == "Am"
+
+
+def check_forced_major_key_flips_minor_affect_mode(dirs):
+    """Forcing a major home_key on a minor affect must resolve mode=major."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "affect": "Klage", "home_key": "C"},
+    )
+    assert result.mode == "major", "a forced major key must win over the minor affect"
+
+
+def check_auto_home_key_keeps_affect_mode(dirs):
+    """'auto' is a sentinel, not a literal key: mode stays the affect's and the
+    key is drawn from its key_set (which encodes that mode)."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "affect": "Klage", "home_key": "auto"},
+    )
+    assert result.mode == "minor", "auto must keep the affect's (minor) mode"
+    assert result.home_key != "auto", "auto must resolve to a real key, not stay literal"
+    assert result.home_key.endswith("m"), "Klage's key_set is minor"
+
+
+def check_forced_same_mode_key_does_not_spuriously_flip(dirs):
+    """A forced key matching the affect's mode leaves mode unchanged."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "affect": "Freude", "home_key": "G"},
+    )
+    assert result.mode == "major" and result.home_key == "G"
+
+
 def check_anacrusis_from_genre_with_brief_override(dirs):
     """v1.2 item 6: the invention genre carries a 1/8 entrance breath;
     a brief can override it (including back to zero)."""
