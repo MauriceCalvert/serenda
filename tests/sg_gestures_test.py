@@ -5,24 +5,29 @@ import random
 from fractions import Fraction
 
 from common.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
+import subject_generator.kopfmotiv as kopfmotiv_module
 from subject_generator.gestures import (
     GestureSeed,
     _interval_choices,
+    _minor_affinity,
     gesture_seeds,
     load_head_gestures,
+    mode_congruence,
 )
 from subject_generator.kopfmotiv import search_kopfmotiv
 from subject_generator.objective import KopfmotivCandidate
+from subject_generator.sg_constants import GESTURE_MODE_CONGRUENCE_WEIGHT
 
 
 def _make_brief(
     metre: tuple[int, int] = (4, 4),
     ascending_bias: float = 0.5,
+    mode: str = "major",
 ) -> ResolvedBrief:
     return ResolvedBrief(
         genre="invention",
         affect="Freude",
-        mode="major",
+        mode=mode,
         home_key="C",
         subject_key_path=["C"],
         answer_key_path=None,
@@ -218,3 +223,88 @@ def check_search_without_seeds_carries_no_gesture() -> None:
         rng=random.Random(42),
     )
     assert pool and all(c.gesture is None for c in pool)
+
+
+# ---------------------------------------------------------------------------
+# Phase 2.3 (composer_gesture_steering): affect/mode congruence soft steer
+# ---------------------------------------------------------------------------
+
+
+def check_minor_affinity_parsed_from_habitat() -> None:
+    """A mined pool entry's mode_distribution -> minor_affinity; absent -> None."""
+    mined = {"provenance": {"habitat": {"mode_distribution": {"minor": 3, "major": 1}}}}
+    assert _minor_affinity(mined) == 0.75
+    assert _minor_affinity({"archetype": "scalar"}) is None, "no habitat -> None"
+    empty = {"provenance": {"habitat": {"mode_distribution": {"minor": 0, "major": 0}}}}
+    assert _minor_affinity(empty) is None, "empty distribution -> None, not 0/0"
+
+
+def check_mode_congruence_matches_resolved_mode() -> None:
+    """Congruence is the minor-affinity in a minor piece, its complement in a
+    major one, and 0 (no steer) when the gesture has no habitat."""
+    assert mode_congruence("minor", 0.8) == 0.8
+    assert abs(mode_congruence("major", 0.8) - 0.2) < 1e-9
+    assert mode_congruence("minor", None) == 0.0
+    assert mode_congruence("major", None) == 0.0
+
+
+def check_congruence_weight_zeroed_by_default() -> None:
+    """Wire-but-zeroed: the steer adds exactly 0 at the shipped default."""
+    assert GESTURE_MODE_CONGRUENCE_WEIGHT == 0.0
+
+
+def _hab_seed(name: str, minor_affinity: float, durations: tuple[Fraction, ...]) -> GestureSeed:
+    # degrees 1,5,4,3 close on a chord tone of I, so e/f/g admit the seed.
+    return GestureSeed(
+        name=name, intervals=(4, -1, -1), durations=durations,
+        minor_affinity=minor_affinity,
+    )
+
+
+def check_mode_steer_promotes_congruent_gesture(monkeypatch) -> None:
+    """With the weight raised, a minor-habitat gesture must lead a minor piece
+    over an equally-shaped major-habitat gesture. Falsifiable: at weight 0 the
+    two tie on base score and the habitat cannot decide the order."""
+    monkeypatch.setattr(kopfmotiv_module, "GESTURE_MODE_CONGRUENCE_WEIGHT", 5.0)
+    brief: ResolvedBrief = _make_brief(mode="minor")
+    minor_hab = _hab_seed("minor_hab", 1.0,
+                          (Fraction(1, 4), Fraction(1, 8), Fraction(1, 8), Fraction(1, 4)))
+    major_hab = _hab_seed("major_hab", 0.0,
+                          (Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8)))
+    pool: list[KopfmotivCandidate] = search_kopfmotiv(
+        brief=brief,
+        harmonic_slots=["I"],
+        rhythm_patterns=[[Fraction(1, 8)] * 3],
+        rng=random.Random(42),
+        gesture_seeds=[major_hab, minor_hab],  # major first: order must NOT decide
+        gesture_bias=10.0,
+    )
+    tagged = [c for c in pool if c.gesture is not None]
+    assert {c.gesture for c in tagged} == {"minor_hab", "major_hab"}, "both admitted"
+    assert pool[0].gesture == "minor_hab", (
+        "the minor-habitat gesture must lead the minor piece under the steer"
+    )
+
+
+def check_mode_steer_inert_when_zeroed(monkeypatch) -> None:
+    """At weight 0 the selection order must NOT depend on habitat: swapping the
+    two seeds' mode affinities leaves the pool order identical (byte-identity
+    guarantee). Falsifiable: if congruence leaked into selection at weight 0,
+    swapping affinities would reorder the pool."""
+    monkeypatch.setattr(kopfmotiv_module, "GESTURE_MODE_CONGRUENCE_WEIGHT", 0.0)
+    brief: ResolvedBrief = _make_brief(mode="minor")
+    durs_a = (Fraction(1, 4), Fraction(1, 8), Fraction(1, 8), Fraction(1, 4))
+    durs_b = (Fraction(1, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8))
+
+    def order(aff_a: float, aff_b: float) -> list[str]:
+        seeds = [_hab_seed("A", aff_a, durs_a), _hab_seed("B", aff_b, durs_b)]
+        pool = search_kopfmotiv(
+            brief=brief, harmonic_slots=["I"],
+            rhythm_patterns=[[Fraction(1, 8)] * 3], rng=random.Random(42),
+            gesture_seeds=seeds, gesture_bias=10.0,
+        )
+        return [c.gesture for c in pool if c.gesture is not None]
+
+    assert order(1.0, 0.0) == order(0.0, 1.0), (
+        "with the weight zeroed, habitat must not influence the pool order"
+    )

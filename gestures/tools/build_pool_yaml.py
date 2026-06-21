@@ -77,6 +77,17 @@ def main() -> None:
             }
             if set(types) != {"hold"}:
                 entry["force_direction"] = direction
+            # Carry the mode habitat so the generator's affect/mode congruence
+            # steer (2.3) can read it; the loader reads exactly this path.
+            modes = fig.mode_distribution
+            entry["provenance"] = {
+                "habitat": {
+                    "mode_distribution": {
+                        "minor": modes.get("minor", 0),
+                        "major": modes.get("major", 0),
+                    },
+                },
+            }
             doc[f"{composer}_{entry['archetype']}_{kept:02d}"] = entry
             kept += 1
 

@@ -15,8 +15,10 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
+from subject_generator.gestures import mode_congruence
 from subject_generator.sg_constants import (
     CHORD_TONES,
+    GESTURE_MODE_CONGRUENCE_WEIGHT,
     KM_LEAP_FLOOR_DIATONIC,
     KM_MIN_CHARACTERISTIC_LEAPS,
     KM_TONIC_MAX_COUNT,
@@ -152,7 +154,10 @@ def search_kopfmotiv(
     # max-leap never run on them; only _evaluate_candidate's e/f/g legality
     # (chord membership, inversion consonance, stretto -- hard correctness)
     # can still drop a seed here, and the D013/R015 statement walk does so
-    # downstream. Selection is shaped by gesture_bias, not a hard gate.
+    # downstream. Selection is shaped SOFTLY by gesture_bias plus the
+    # affect/mode congruence steer (2.3), not a hard gate.
+    # name -> affect/mode congruence in [0,1], for the positional steer below.
+    congruence_by_name: dict[str, float] = {}
     if gesture_seeds:
         import dataclasses as _dc
 
@@ -179,6 +184,9 @@ def search_kopfmotiv(
                 score=candidate.score + gesture_bias,
                 gesture=seed.name,
             ))
+            congruence_by_name[seed.name] = mode_congruence(
+                brief.mode, seed.minor_affinity,
+            )
             admitted[seed.name] = admitted.get(seed.name, 0) + 1
         _logger.debug(
             "gesture seeds admitted (post e/f/g legality): %s",
@@ -256,11 +264,20 @@ def search_kopfmotiv(
         # is scaled by (1 - bias), so at 1.0 gestures lead the pool
         # in their shuffled relative order and at small values they
         # barely move. Deterministic; never runs at bias 0.
+        #
+        # 2.3 affect/mode congruence steer rides THIS channel (not the
+        # score, which the shuffle erases for selection): a gesture whose
+        # mined habitat matches the piece's mode is pulled further to the
+        # front by congruence * weight. At the zeroed weight (default) the
+        # pull is 0 and the order is byte-identical.
         if gesture_seeds and gesture_bias > 0:
             fraction: float = min(gesture_bias, 1.0)
             keyed: list[tuple[float, int, int, KopfmotivCandidate]] = [
                 (
-                    i * (1.0 - fraction) if c.gesture is not None else float(i),
+                    (i * (1.0 - fraction)
+                     - congruence_by_name.get(c.gesture, 0.0)
+                     * GESTURE_MODE_CONGRUENCE_WEIGHT)
+                    if c.gesture is not None else float(i),
                     0 if c.gesture is not None else 1,  # gestures win ties
                     i,
                     c,

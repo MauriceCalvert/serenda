@@ -94,6 +94,14 @@ gesture_pool_bias: 0.5
 # D013 statement walk, and shaped by this bias (+ the affect/mode congruence
 # steer). The enumerator's interest gates judge enumerated candidates only.
 
+# Affect/mode congruence steer (composer_gesture_steering.md 2.3). Soft bonus
+# = congruence([0,1]) * weight, where congruence matches the piece's resolved
+# mode to a gesture's MINED mode habitat (so it only bites on a pool that
+# carries habitat -- the hand-authored vocabulary has none). Wire-but-zeroed
+# at 0.0: byte-identical until the operator raises it by audition. Re-ranks,
+# never gates.
+gesture_mode_congruence_weight: 0.0
+
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30
 oblique_motion_bonus: 20

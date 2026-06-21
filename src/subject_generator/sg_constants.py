@@ -310,6 +310,19 @@ GESTURE_POOL_BIAS:        float = (
     else tunable_float("gesture_pool_bias")
 )
 
+# Affect/mode congruence steer (composer_gesture_steering.md 2.3). A soft
+# score bonus = congruence([0,1]) * this weight, added to a gesture seed's
+# kopfmotiv score, where congruence is the match between the piece's resolved
+# mode and the gesture's mined mode habitat. Wire-but-zeroed: at the default
+# 0.0 it adds exactly 0.0, so the generator is byte-identical regardless of
+# gesture_pool_bias; it re-ranks, never gates (steer-not-dictate, L003). The
+# weight is a taste knob, audition-set.
+GESTURE_MODE_CONGRUENCE_WEIGHT: float = (
+    float(os.environ["SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT"])
+    if os.environ.get("SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT")
+    else tunable_float("gesture_mode_congruence_weight")
+)
+
 # The kopfmotiv interest gates (no_repeat, tonic cap, characteristic leap
 # -- _passes_interest_filters) are memorability heuristics for the
 # MACHINE-ENUMERATED pool only; they never judge a curated gesture. A

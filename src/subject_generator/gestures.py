@@ -69,10 +69,56 @@ _gestures_cache: dict[str, dict] | None = None
 @dataclass(frozen=True)
 class GestureSeed:
     """One concrete instantiation of a head gesture: a signed interval
-    tuple plus its coupled rhythm, ready for the kopfmotiv gates."""
-    name:      str
-    intervals: tuple[int, ...]
-    durations: tuple[Fraction, ...]
+    tuple plus its coupled rhythm, ready for the kopfmotiv gates.
+
+    `minor_affinity` is the fraction of the gesture's MINED occurrences that
+    sat in minor-key sources (None for the hand-authored vocabulary, which
+    carries no mined habitat). It feeds the affect/mode congruence steer
+    (composer_gesture_steering.md 2.3); it never gates."""
+    name:           str
+    intervals:      tuple[int, ...]
+    durations:      tuple[Fraction, ...]
+    minor_affinity: float | None = None
+
+
+def _minor_affinity(gesture: dict) -> float | None:
+    """Fraction of a mined gesture's occurrences in minor keys, or None when
+    the entry carries no habitat (the hand-authored vocabulary). Defensive:
+    the habitat is external (mined-pool) YAML."""
+    provenance = gesture.get("provenance")
+    if not isinstance(provenance, dict):
+        return None
+    habitat = provenance.get("habitat")
+    if not isinstance(habitat, dict):
+        return None
+    distribution = habitat.get("mode_distribution")
+    if not isinstance(distribution, dict):
+        return None
+    minor = distribution.get("minor", 0)
+    major = distribution.get("major", 0)
+    assert (
+        isinstance(minor, int) and isinstance(major, int)
+        and minor >= 0 and major >= 0
+    ), (
+        f"mode_distribution must be non-negative ints, got {distribution!r} "
+        f"-- fix the mined pool, do not coerce"
+    )
+    total = minor + major
+    if total == 0:
+        return None
+    return minor / total
+
+
+def mode_congruence(piece_mode: str, minor_affinity: float | None) -> float:
+    """Congruence in [0, 1] between the piece's resolved mode and a gesture's
+    mined mode habitat. Returns 0.0 (no steer) when the gesture carries no
+    habitat -- the steer only biases gestures whose provenance says where they
+    live. A minor-habitat gesture scores high in a minor piece, low in a major
+    one. It re-ranks; it never gates (steer-not-dictate, L003)."""
+    if minor_affinity is None:
+        return 0.0
+    assert piece_mode in ("major", "minor"), f"unexpected piece mode {piece_mode!r}"
+    return minor_affinity if piece_mode == "minor" else 1.0 - minor_affinity
 
 
 def load_head_gestures() -> dict[str, dict]:
@@ -133,6 +179,7 @@ def load_head_gestures() -> dict[str, dict]:
             ),
             "force_direction": direction,
             "archetype": str(g.get("archetype", "")),
+            "minor_affinity": _minor_affinity(g),
         }
     _gestures_cache = out
     return out
@@ -219,6 +266,7 @@ def gesture_seeds(
                 name=name,
                 intervals=tuple(combo),
                 durations=durations,
+                minor_affinity=g["minor_affinity"],
             ))
             count += 1
     _logger.debug(

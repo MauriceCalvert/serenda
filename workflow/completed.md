@@ -1,5 +1,46 @@
 # Completed
 
+## 2026-06-21 18:05 — composer_gesture_steering Phase 2.3: affect/mode congruence steer (wire-but-zeroed)
+
+Implemented §2.3: a soft steer that nudges gesture selection toward the
+piece's resolved mode, on the existing gesture-pool channel.
+
+- `gestures.py`: `GestureSeed` gains `minor_affinity` (fraction of a mined
+  gesture's occurrences in minor keys, None for the hand-authored vocabulary);
+  `load_head_gestures` parses it from `provenance.habitat.mode_distribution`
+  (defensive -- external pool YAML); `mode_congruence(piece_mode, affinity)`
+  returns [0,1] (the affinity in a minor piece, its complement in major, 0 when
+  no habitat).
+- **Channel correction (what the doc's "add to score" did not address):** the
+  kopfmotiv pool is *shuffled* and selection runs off a POSITIONAL promotion,
+  so a score bonus is inert for selection (and an inert wired cost is exactly
+  what the queue-drain bar forbids). The congruence therefore rides the same
+  positional channel `gesture_pool_bias` uses: a congruent gesture is pulled
+  further to the front by `congruence * GESTURE_MODE_CONGRUENCE_WEIGHT`. The
+  doc says "on the existing GESTURE_POOL_BIAS channel" -- the positional
+  promotion IS that channel.
+- New tunable `gesture_mode_congruence_weight` (default 0.0,
+  env `SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT`), audition-set.
+- `build_pool_yaml.py` now emits `provenance.habitat.mode_distribution` per
+  pool entry, so a mined pool carries the habitat the steer reads (the loader
+  reads exactly that path; hand-authored entries have none -> no steer).
+
+Falsifiable fixtures (sg_gestures_test): `_minor_affinity` parsing (incl.
+0/0 -> None); `mode_congruence` values; the weight is 0.0 by default; the steer
+PROMOTES a minor-habitat gesture to lead a minor piece when the weight is
+raised; and is INERT when zeroed (swapping the two seeds' affinities leaves the
+pool order identical).
+
+**Acceptance.** Wire-but-zeroed verified: `briefs/full.yaml` seed 42 .note is
+byte-identical pre/post 2.3 at the default weight. gestures 31 green, serenda
+suite green, validate.py OK.
+
+**Operator audition (next, §8, by ear).** Build a mined pool
+(`tools/build_pool_yaml.py --composers <c>`), point `SERENDA_HEAD_GESTURES` at
+it, raise `SERENDA_GESTURE_MODE_CONGRUENCE_WEIGHT` on a minor brief, and listen:
+do minor-habitat openings start leading minor pieces? The weight is a taste
+knob, not data.
+
 ## 2026-06-21 17:30 — composer_gesture_steering Phase 3.1: resolve mode from a forced home_key
 
 Implemented §3.1. Before: `mode = affect_data["mode"]` and a forced `home_key`
