@@ -576,19 +576,40 @@ _PAIR_GATE_HARD_KINDS: tuple[str, ...] = (
 )
 
 
-def _realise_pair_statement(pair: GeneratedSubjectPair, key: str) -> list:
-    """The pair's canonical statement alignment in *key* — subject anchored
-    an octave above the CS, contours from the pair's own pitch levels. The
-    one place the statement is realised for both the parallel/dissonance walk
-    and the crossed-second check."""
+def _realise_statement_notes(
+    subject_degrees: list[int],
+    subject_durations: list,
+    subject_pitch_levels: list[int],
+    cs_degrees: list[int],
+    cs_durations: list,
+    cs_pitch_levels: list[int],
+    key: str,
+    metre: tuple[int, int],
+) -> list:
+    """Realise the canonical (upper = subject oct 5, lower = cs oct 4)
+    statement in *key*. The ONE realiser the gate and CS selection both use,
+    so they cannot drift on the anchor — load-bearing because crossing is
+    octave-sensitive (parallels are not)."""
     from subject_generator.harmony import realise_statement_voices
     return realise_statement_voices(
         voices=[
-            (list(pair.subject_degrees), list(pair.subject_durations),
-             list(pair.subject_pitch_levels), 5),
-            (list(pair.cs1_degrees), list(pair.cs1_durations),
-             list(pair.cs1_pitch_levels), 4),
+            (list(subject_degrees), list(subject_durations), list(subject_pitch_levels), 5),
+            (list(cs_degrees), list(cs_durations), list(cs_pitch_levels), 4),
         ],
+        key=key,
+        metre=metre,
+    )
+
+
+def _realise_pair_statement(pair: GeneratedSubjectPair, key: str) -> list:
+    """The pair's canonical statement alignment in *key* (subject above CS)."""
+    return _realise_statement_notes(
+        subject_degrees=pair.subject_degrees,
+        subject_durations=pair.subject_durations,
+        subject_pitch_levels=pair.subject_pitch_levels,
+        cs_degrees=pair.cs1_degrees,
+        cs_durations=pair.cs1_durations,
+        cs_pitch_levels=pair.cs1_pitch_levels,
         key=key,
         metre=pair.metre,
     )
@@ -634,19 +655,43 @@ def _crossed_minor_seconds(notes: list) -> list:
     return hits
 
 
+def _statement_hard_faults(
+    subject_degrees: list[int],
+    subject_durations: list,
+    subject_pitch_levels: list[int],
+    cs_degrees: list[int],
+    cs_durations: list,
+    cs_pitch_levels: list[int],
+    key: str,
+    metre: tuple[int, int],
+) -> list:
+    """Octave-invariant hard faults (parallels, unprepared dissonances) in the
+    canonical statement in *key*. Raw-list core shared by the pair object
+    wrapper and the multi-key authority."""
+    from checker.piece_checker import check_piece
+    notes = _realise_statement_notes(
+        subject_degrees=subject_degrees, subject_durations=subject_durations,
+        subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
+        cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
+        key=key, metre=metre,
+    )
+    return [f for f in check_piece(notes=notes, metre=metre)
+            if f.kind in _PAIR_GATE_HARD_KINDS]
+
+
 def _pair_statement_faults(
     pair: GeneratedSubjectPair,
     key: str,
 ) -> list:
     """Hard faults intrinsic to the pair in its canonical statement
-    alignment in *key* (subject above CS, anchors from the pair own
-    pitch levels). Parallels found here are octave-invariant: no
-    downstream octave anchoring can remove them while the contour
-    (the pair explicit pitch levels) is honoured."""
-    from checker.piece_checker import check_piece
-    notes = _realise_pair_statement(pair=pair, key=key)
-    faults = check_piece(notes=notes, metre=pair.metre)
-    return [f for f in faults if f.kind in _PAIR_GATE_HARD_KINDS]
+    alignment in *key* (subject above CS). Parallels found here are
+    octave-invariant. Thin pair wrapper over _statement_hard_faults."""
+    return _statement_hard_faults(
+        subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,
+        subject_pitch_levels=pair.subject_pitch_levels, cs_degrees=pair.cs1_degrees,
+        cs_durations=pair.cs1_durations, cs_pitch_levels=pair.cs1_pitch_levels,
+        key=key, metre=pair.metre,
+    )
 
 
 def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
@@ -660,6 +705,46 @@ def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
             modes_seen.add(mode)
             keys.append(key)
     return keys
+
+
+def statement_pair_faults(
+    subject_degrees: list[int],
+    subject_durations: list,
+    subject_pitch_levels: list[int],
+    cs_degrees: list[int],
+    cs_durations: list,
+    cs_pitch_levels: list[int],
+    brief: ResolvedBrief,
+    metre: tuple[int, int],
+) -> list:
+    """THE single authority for the hard faults the pair gate flags on an
+    (upper = subject, lower = cs1) statement: D013 parallels + unprepared
+    dissonances in EVERY journey-mode key, plus a HOME-key crossed minor 2nd
+    when REJECT_CROSSED_MINOR_SECOND (#0067).
+
+    Both the pair gate (_attempt_pair) and CS selection
+    (countersubject._cs_realised_clean) call this, so the gate predicate and
+    the predicate the CS solver optimises toward cannot drift -- the drift
+    (selection omitting the crossing and using a wider anchor) is what dropped
+    gesture heads to enumerated fallback (#0028)."""
+    faults: list = []
+    for key in _pair_gate_keys(brief=brief):
+        faults.extend(_statement_hard_faults(
+            subject_degrees=subject_degrees, subject_durations=subject_durations,
+            subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
+            cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
+            key=key, metre=metre,
+        ))
+    # The crossing is mode-dependent, so it is judged in the HOME key alone --
+    # the key the audition plays and the ear ruled on (#0067).
+    if REJECT_CROSSED_MINOR_SECOND:
+        faults.extend(_crossed_minor_seconds(notes=_realise_statement_notes(
+            subject_degrees=subject_degrees, subject_durations=subject_durations,
+            subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,
+            cs_durations=cs_durations, cs_pitch_levels=cs_pitch_levels,
+            key=brief.home_key, metre=metre,
+        )))
+    return faults
 
 
 # Retry attempts run concurrently, but parallelism here is speculative:
@@ -699,18 +784,20 @@ def _attempt_pair(
             seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
         )
         return None
-    faults: list = []
-    for key in _pair_gate_keys(brief=brief):
-        faults.extend(_pair_statement_faults(pair=pair, key=key))
-    if REJECT_CROSSED_MINOR_SECOND:
-        # A crossing's quality is mode-dependent (a crossed major 2nd in the
-        # home key is a crossed minor 2nd in the relative minor), so unlike
-        # the parallel/dissonance walk above this is judged in the HOME KEY
-        # only — the key the subjects-tab audition plays and the operator's
-        # ear ruled on (#0067). Wire-but-zeroed: skipped entirely by default.
-        faults.extend(_crossed_minor_seconds(
-            notes=_realise_pair_statement(pair=pair, key=brief.home_key),
-        ))
+    # The pair gate predicate -- the single authority CS selection also calls
+    # (statement_pair_faults), so the two cannot drift (#0028). Parallels and
+    # unprepared dissonances in every journey-mode key; a crossed minor 2nd in
+    # the home key when REJECT_CROSSED_MINOR_SECOND (#0067).
+    faults: list = statement_pair_faults(
+        subject_degrees=pair.subject_degrees,
+        subject_durations=pair.subject_durations,
+        subject_pitch_levels=pair.subject_pitch_levels,
+        cs_degrees=pair.cs1_degrees,
+        cs_durations=pair.cs1_durations,
+        cs_pitch_levels=pair.cs1_pitch_levels,
+        brief=brief,
+        metre=pair.metre,
+    )
     if faults:
         _log_statement_rejection(pair=pair, seed=seed, faults=faults)
         return None

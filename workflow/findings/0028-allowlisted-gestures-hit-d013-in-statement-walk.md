@@ -295,3 +295,30 @@ clean) -- same `check_piece` authority, cannot create infeasibility. See
 verification. The next obstacle (some gesture pairs render but fail the
 episode planner's kopfmotiv-skeleton extraction, e.g. seed 44) is
 [[0033-episode-planner-kopfmotiv-skeleton-unviable-for-gesture-pairs]].
+
+## Predicate drift closed (2026-06-21)
+
+The selection-time filter (`countersubject._cs_realised_clean`, the #0032
+rework) and the pair gate (`generate._attempt_pair`) were TWO copies of "is
+this statement clean", and they drifted: the gate later gained a home-key
+crossed-minor-2nd reject (`reject_crossed_minor_second: 1`, #0067) that the
+selection filter never mirrored, AND the filter realised the CS an extra
+octave lower (oct `5 - n_fixed`) where a crossing -- octave-sensitive, unlike
+parallels -- cannot appear. So the solver picked a CS it judged clean, the
+gate rejected it on the crossing, and the gesture was lost to enumerated
+fallback. Reproduced with the mined pool: `bach_chromatic_10` led Klage/Am/3331
+and was rejected on `crossed_minor_second`.
+
+Fix: one authority, `generate.statement_pair_faults(subject, cs, brief)` --
+parallels/dissonances in every journey-mode key + the home-key crossed 2nd,
+realised at the gate's anchor (subject oct 5, cs oct 4). Both `_attempt_pair`
+and `_cs_realised_clean` (subject-vs-cs pairing) call it; the answer pairing
+keeps its parallel-only pairwise check (#0056). Gate path byte-identical
+(Full/42 .note diff clean); enumerated CS selection untouched
+(`_cs_realised_clean` runs only for coupled/gesture solves). Post-fix
+`bach_chromatic_10` SURVIVES to render on Klage/Am/3331 (0 errors), gesture
+character intact. Falsifiable guard: `sg_generate_test`
+`check_cs_selection_agrees_with_gate_on_crossing` and
+`check_statement_pair_faults_is_the_superset_authority` -- a CS the gate
+rejects on a crossing is now declined by the selection filter; a re-divergence
+fails them. Full suite green, validate.py OK.

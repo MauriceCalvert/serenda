@@ -1,5 +1,50 @@
 # Completed
 
+## 2026-06-21 19:20 — #0028 root cause: unify the gate / CS-selection statement predicate
+
+Diagnosed why mined (and curated) head gestures keep getting dropped to
+enumerated subjects, and fixed it canonically.
+
+**Root cause (operator's smell: "two slightly different pieces of code"):**
+the pair gate (`generate._attempt_pair`) and the CS-selection filter
+(`countersubject._cs_realised_clean`) were two copies of "is this statement
+clean", and they had DRIFTED on two axes:
+1. **Fault kinds.** The gate gained a home-key crossed-minor-2nd reject
+   (`reject_crossed_minor_second: 1`, #0067); the selection filter never
+   mirrored it -- it checked only parallels/dissonances.
+2. **Anchor.** The gate realises the pair at subject oct 5 / cs oct 4 (the
+   tight canonical texture, where crossing is real); the filter realised the
+   cs at oct `5 - n_fixed` = oct 3 -- two octaves down, where a crossing
+   cannot occur. Parallels are octave-invariant so this never mattered for
+   them; crossing is octave-SENSITIVE, so the filter was structurally blind to
+   it.
+
+So the solver picked a CS it judged clean, the gate rejected it on the
+crossing, and -- the head being gesture-fixed -- the retry escaped to an
+enumerated subject. Confirmed end-to-end: `bach_chromatic_10` (mined chromatic,
+82% minor-habitat) led Klage/Am/3331, rejected on `crossed_minor_second`,
+fell back.
+
+**Canonical fix:** one authority, `generate.statement_pair_faults(subject, cs,
+brief)` -- parallels/dissonances in every journey-mode key + the home-key
+crossed 2nd, at the gate's anchor. Both `_attempt_pair` and `_cs_realised_clean`
+(subject-vs-cs pairing) call it; they can no longer drift. Extracted via thin
+shared helpers (`_realise_statement_notes`, `_statement_hard_faults`); the
+`_pair_statement_faults` / `_realise_pair_statement` wrappers stay for tests.
+The answer pairing keeps its parallel-only pairwise check (#0056).
+
+**Result:** `bach_chromatic_10` now SURVIVES to render on Klage/Am/3331 (0
+errors) -- the mined minor-habitat chromatic head finally reaches output, the
+2.3 steer's selection made audible.
+
+**Acceptance.** Gate path byte-identical (Full/42 .note diff clean);
+enumerated CS selection untouched (`_cs_realised_clean` runs only for
+coupled/gesture solves). Falsifiable guards (sg_generate_test):
+`check_cs_selection_agrees_with_gate_on_crossing` and
+`check_statement_pair_faults_is_the_superset_authority` -- a re-divergence
+fails them. Full suite 584 passed / 3 skipped, validate.py OK. #0028 updated
+(Predicate drift closed).
+
 ## 2026-06-21 18:25 — composer_gesture_steering Phase 3.2: lab key palette + steering-cycle status
 
 **Phase 3.2 (lab key dropdown -- full palette with suggestions).** The

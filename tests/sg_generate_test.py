@@ -408,11 +408,64 @@ def check_pair_statement_faults_excludes_crossed_second() -> None:
     """_pair_statement_faults stays pure — its allowlist is the two hard
     kinds only. The seed-44 statement holds a crossed minor 2nd and an
     exposed_second (#0062 warning), but neither is a gate hard-kind, so the
-    per-key walk returns nothing. The crossed-2nd check lives in _attempt_pair
-    (home-key-scoped), not here."""
+    per-key walk returns nothing. The crossed-2nd check lives in the shared
+    authority (statement_pair_faults), not the per-key helper."""
     from subject_generator.generate import _pair_statement_faults
     assert _pair_statement_faults(pair=_seed44_pairlike(), key="C") == [], (
         "the per-key statement walk must not gate on crossed/ exposed seconds"
+    )
+
+
+def _seed44_brief():
+    from types import SimpleNamespace
+    return SimpleNamespace(home_key="C", subject_key_path=["C"],
+                           mode="major", metre=(4, 4))
+
+
+def check_statement_pair_faults_is_the_superset_authority(monkeypatch) -> None:
+    """statement_pair_faults is the SINGLE gate predicate: where the per-key
+    walk omits the crossing, the authority flags the seed-44 home-key crossed
+    minor 2nd. (#0028: the gate and CS selection share exactly this.)"""
+    import subject_generator.generate as gen
+    monkeypatch.setattr(gen, "REJECT_CROSSED_MINOR_SECOND", 1)
+    pair = _seed44_pairlike()
+    faults = gen.statement_pair_faults(
+        subject_degrees=pair.subject_degrees, subject_durations=pair.subject_durations,
+        subject_pitch_levels=pair.subject_pitch_levels, cs_degrees=pair.cs1_degrees,
+        cs_durations=pair.cs1_durations, cs_pitch_levels=pair.cs1_pitch_levels,
+        brief=_seed44_brief(), metre=pair.metre,
+    )
+    assert any(f.kind == "crossed_minor_second" for f in faults), (
+        f"the authority must flag the seed-44 crossing; got {[f.kind for f in faults]}"
+    )
+
+
+def check_cs_selection_agrees_with_gate_on_crossing(monkeypatch) -> None:
+    """The DRY invariant the fix restores (#0028): CS selection and the pair
+    gate share ONE predicate, so a CS the gate rejects on a crossed minor 2nd
+    is ALSO declined by _cs_realised_clean. Pre-fix this returned True -- the
+    selection check realised at a wider anchor where the crossing cannot appear
+    and never checked the crossing kind -- so the gesture's CS looked clean here
+    and was dropped by the gate, losing the gesture (the run-0001 symptom).
+
+    _cs_realised_clean reads only degrees/durations/pitch_levels off each fixed
+    voice, so a light stand-in suffices; one fixed voice (the subject) means the
+    answer-pairing loop is empty and only the gate predicate runs."""
+    from types import SimpleNamespace
+    import subject_generator.generate as gen
+    monkeypatch.setattr(gen, "REJECT_CROSSED_MINOR_SECOND", 1)
+    from subject_generator.countersubject import _cs_realised_clean
+    pair = _seed44_pairlike()
+    subject_fv = SimpleNamespace(
+        degrees=pair.subject_degrees, durations=pair.subject_durations,
+        pitch_levels=pair.subject_pitch_levels,
+    )
+    assert _cs_realised_clean(
+        brief=_seed44_brief(), fixed_voices=[subject_fv],
+        cs_degrees=pair.cs1_degrees, cs_durations=pair.cs1_durations,
+        cs_pitch_levels=pair.cs1_pitch_levels,
+    ) is False, (
+        "CS selection must decline a CS the gate rejects on a crossed minor 2nd"
     )
 
 

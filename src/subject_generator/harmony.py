@@ -298,7 +298,7 @@ def realise_statement_voices(
     realised MIDI uses the voice's OWN explicit pitch-level contour
     (octave-invariant under whole-octave anchoring, so every interval the
     D013 walk judges is preserved). All voices start at onset 0. Single
-    source of truth for the pair gate (generate._pair_statement_faults)
+    source of truth for the pair gate (generate.statement_pair_faults)
     and the CS selection filter (countersubject) -- both feed the result
     to checker.piece_checker.check_piece, the realised-pitch authority.
 
