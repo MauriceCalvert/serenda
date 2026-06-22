@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-22 13:25 — #0058: diagnosis corrected (stale seam framing); recommend deferral to #0070
+
+Re-ran the seed-200 repro: fault 10.4 (parallel octaves 79/67->76/64) is now
+at offsets 9.375->9.75 INSIDE "Episode bars 7-12 C" (mid-episode), NOT at a
+last-rep -> free-tail seam as the 2026-06-19 re-scope assumed (the episode
+structure drifted under it). Built a seam veto to that spec; it never fired
+(wrong location) and was reverted uncommitted. The offending E5 is a sub-beat
+figuration fill across a voice-0 rest — the same #0023/#0028 / #0062-episode
+realised-pitch leak; the only true prevention is rest-aware previous-attack
+tracking in the core joint-solve parallel guard, a risky change to the hot
+path for a LOW-severity single non-accepted seed that is already DETECTED
+(error 10.4). Recommend deferring the prevention into the #0070 figuration
+rebuild (as #0062-episode was). Finding diagnosis updated; disposition left
+`open` pending operator decision (defer/wontfix). No code committed.
+
 ## 2026-06-22 13:20 — #0068: lab knob help derived from MANUAL.md (one source of truth)
 
 The lab hover-help (`desc`) was hand-duplicated in `manifest.yaml` and had

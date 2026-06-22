@@ -95,3 +95,30 @@ seam veto must re-pitch the resolvable side (and a clean seam left untouched).
 > on 2026-06-19 after the joint-solve work (#0057/#0059/#0060). Stays `open`.
 > The merged-grid rest-awareness fix was implemented and reverted (inert on the
 > corpus, did not reach the seam); see `completed.md`.
+
+## Update (2026-06-22) — the seam framing is STALE; this is the sub-beat figuration leak, deferred to #0070
+
+Re-running the seed-200 repro on the current code: fault `10.4` (`79/67 ->
+76/64`, parallel octaves) is now at offsets **9.375 -> 9.75 INSIDE "Episode
+bars 7-12 C" (bar 10, mid-episode)** — NOT at a last-rep -> free-tail seam.
+The episode structure drifted under the 2026-06-19 re-scope, so the
+"last-rep → free-tail seam veto" direction targets a boundary this repro no
+longer has. A seam veto built to that spec composed seed 200 with the fault
+intact and never fired (it was reverted, uncommitted).
+
+The offending note (`E5` at 9.75, voice 0) is a **sub-beat figuration fill**,
+not a skeleton knot, and voice 0 **rests** 9.5 -> 9.75 while voice 1 attacks
+through. So this is the same class as #0062-episode and the #0023/#0028
+realised-pitch leak: the merged grid models the resting voice as sustaining,
+so the joint guard sees a phantom 9.5 vertical that breaks the parallel the
+checker (rest-aware) correctly reports. Knot-level vetoes cannot reach it —
+the notes are figuration.
+
+The only true prevention is rest-aware previous-ATTACK tracking inside the
+joint-solve parallel guard (the hot HC3 path) — a core-solver change, risky to
+the liked seeds, on a LOW-severity single non-accepted seed (200 is not in the
+M0 set {13,42,3331}) that is **already detected** (it surfaces as error
+`10.4`). Recommend: treat as #0062-episode was — **defer the prevention into
+the [[0070-episode-figuration-head-agnostic-so-distinctive-heads-are-inaudible]]
+figuration rebuild** rather than bolt a rest-awareness pass onto the core
+guard. Disposition decision pending operator (open vs wontfix-defer).
