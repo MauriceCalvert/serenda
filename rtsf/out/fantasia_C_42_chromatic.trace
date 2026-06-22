@@ -1,0 +1,18 @@
+=== fantasia / chromatic_panel / C ===
+L1 ChromaticPanel: seed=42000129 regions=12 score=-13.966 (R=9.777 I=-0.466 arc=2.068)
+L2 region bar 1: V (D) in C remoteness=0
+L2 region bar 2: I (T) in C remoteness=0
+L2 region bar 3: I (T) in C remoteness=0
+L2 region bar 4: I (T) in C remoteness=0
+L2 region bar 5: V (D) in C remoteness=0
+L2 region bar 6: I (T) in C remoteness=0
+L2 region bar 7: IV (PD) in C remoteness=0
+L2 region bar 8: V (D) in Gb remoteness=11
+L2 region bar 9: I (T) in C remoteness=0
+L2 region bar 10: IV (PD) in C remoteness=0
+L2 region bar 11: V (D) in C remoteness=0
+L2 region bar 12: I (T) in C remoteness=0
+L2f Figuration bars 1-7 in C: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 8-8 in Gb: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 9-12 in C: chromatic-neighbour figure (v0) over held bass (v1)
+L3 Total: 108 notes

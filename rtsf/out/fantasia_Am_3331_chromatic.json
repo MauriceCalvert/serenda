@@ -1,0 +1,98 @@
+{
+  "home_key": "Am",
+  "seed": 3331010009,
+  "figure_family": "chromatic",
+  "score": -12.53689405607109,
+  "r_term": 14.37331177831111,
+  "i_term": -0.7343703915384736,
+  "selector": -6.483695102862918,
+  "arc_cost": 1.1269361019384065,
+  "vl_term": 3.090909090909091,
+  "regions": [
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Em",
+      "remoteness": 1
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Em",
+      "remoteness": 1
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Em",
+      "remoteness": 1
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Db",
+      "remoteness": 6
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Db",
+      "remoteness": 6
+    },
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "Db",
+      "remoteness": 6
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Db",
+      "remoteness": 6
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Db",
+      "remoteness": 6
+    },
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    }
+  ],
+  "vl_cost": [
+    3.0,
+    2.0,
+    2.0,
+    3.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0,
+    2.0,
+    5.0,
+    2.0
+  ]
+}

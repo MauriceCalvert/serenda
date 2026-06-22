@@ -1,0 +1,84 @@
+{
+  "home_key": "Am",
+  "seed": 42000152,
+  "figure_family": "arpeggio",
+  "score": -12.121494633247526,
+  "r_term": 8.143882341314063,
+  "i_term": -0.35723263780696013,
+  "selector": -3.6147855743325854,
+  "arc_cost": 1.7794550425065128,
+  "vl_term": 2.7777777777777777,
+  "regions": [
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Ebm",
+      "remoteness": 11
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Am",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Am",
+      "remoteness": 0
+    }
+  ],
+  "vl_cost": [
+    5.0,
+    2.0,
+    4.0,
+    4.0,
+    0.0,
+    0.0,
+    3.0,
+    5.0,
+    2.0
+  ]
+}

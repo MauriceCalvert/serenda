@@ -1,0 +1,21 @@
+# The closed production set of the tonal-functional grammar (Appendix B.1).
+# Each rule: id, lhs -> rhs, a PCFG weight, a key-transform (kind + param)
+# with the remoteness it spends, and, for terminals (rhs []), the
+# (numeral, function) region it emits. The two curated chromatic edges from
+# the earlier exploration reappear here as licensed leaf productions:
+# tonicize_cm_flat6 (the cm_flat6 edge) and pivot_dim7_tritone (the trapdoor),
+# now firing only under a structural parent, never context-free.
+# Compact one-line entries keep this within M007's 50-line bound.
+productions:
+  - {id: piece_frame,        lhs: Piece, rhs: [TR, CAD], weight: 1.00, transform: identity,         param: "",        remoteness: 0}
+  - {id: cad_authentic,      lhs: CAD,   rhs: [D, T],   weight: 1.00, transform: identity,          param: "",        remoteness: 0, max_budget: 3}
+  - {id: prolong,            lhs: TR,    rhs: [TR, TR], weight: 0.40, transform: identity,          param: "",        remoteness: 0}
+  - {id: cadence,            lhs: TR,    rhs: [D, T],   weight: 0.35, transform: identity,          param: "",        remoteness: 0, max_budget: 3}
+  - {id: tonicize_dominant,  lhs: TR,    rhs: [TR],     weight: 0.20, transform: fifth,             param: "up",      remoteness: 1}
+  - {id: tonicize_cm_flat6,  lhs: TR,    rhs: [TR],     weight: 0.06, transform: chromatic_mediant, param: "b6",      remoteness: 3}
+  - {id: tr_tonic,           lhs: TR,    rhs: [],       weight: 0.30, transform: identity,          param: "",        remoteness: 0, emits: [I, T]}
+  - {id: predominant,        lhs: D,     rhs: [PD, D],  weight: 0.25, transform: identity,          param: "",        remoteness: 0, max_budget: 2}
+  - {id: pivot_dim7_tritone, lhs: D,     rhs: [D],      weight: 0.03, transform: enharmonic_pivot,  param: "tritone", remoteness: 11, pivot: dim7}
+  - {id: d_dominant,         lhs: D,     rhs: [],       weight: 0.40, transform: identity,          param: "",        remoteness: 0, emits: [V, D]}
+  - {id: pd_subdominant,     lhs: PD,    rhs: [],       weight: 1.00, transform: identity,          param: "",        remoteness: 0, emits: [IV, PD]}
+  - {id: t_tonic,            lhs: T,     rhs: [],       weight: 1.00, transform: identity,          param: "",        remoteness: 0, emits: [I, T]}

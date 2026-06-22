@@ -1,5 +1,63 @@
 # Completed
 
+## 2026-06-22 15:53 — chromatic harmonic planner IMPLEMENTED (rtsf/, listenable .mid)
+
+Implemented `docs/Tier3_Design/chromatic_planner.md` as a self-contained
+package under `rtsf/` (operator instruction: "create a folder rtsf in the
+root, put everything there"). The deliverable is a set of eight listenable
+`.mid` fantasia panels in `rtsf/out/` (30-36 s each, harpsichord, 2 voices),
+each with a mechanical `.note`, a `.trace`, and a `.json` provenance record
+(seed + chosen derivation + score breakdown).
+
+All four layers built as pure, typed modules, data-driven (A003), seeded in
+the planner / deterministic in the executor (A005), reusing the shipped engine
+through narrow seams (A007) and adding **nothing** to `src/`:
+
+- **L1 Rohrmeier grammar** (`chromatic/grammar.py` + YAML productions): a
+  seeded PCFG over T/PD/D within a key. Recursive tonicization is the chromatic
+  engine — remoteness reached by stacked, individually-licensed local
+  key-transforms (the chromaticism is the key journey; each chord is diatonic
+  in its own key). Budget = exact bar span (every candidate fills the panel, so
+  the reducibility comparison is fair and triviality cannot win). A locked
+  `CAD` frame forces the home-key cadential close. Ships a falsifiable tree
+  validator (rejects an unlicensed remote key jump).
+- **L2 Tymoczko geometry** (`chromatic/geometry.py`): minimal-displacement
+  orbifold voicer + per-adjacency `vl_cost`. Hard cap = impossibility guard
+  (D008); the graded smoothness preference feeds the selector (§4.3).
+  Falsifiable: a tritone leap (cost 6) is pruned at a tight cap, a fifth
+  (cost 3) accepted.
+- **L3 Schmidhuber selector** (`chromatic/selector.py`): `R(tree) = -log P`
+  under the PCFG + `I(seq)`, an online variable-order IDyOM predictor measuring
+  learning-progress. Falsifiable: cliché (constant) and noise (uniform) streams
+  both score below a coherent-novel exemplar.
+- **L4 Farbood arc** (`chromatic/arc.py`): realised harmonic-tension curve
+  (remoteness + function, leaky-integrated) vs a planned dual-tension arch,
+  scored by DTW. Falsifiable: a climax-aligned remoteness peak beats an
+  early peak. Dual-tension arc kept local (`PlannedArc`), not retrofitted onto
+  `DramaturgicArc` (§8: that widening is an architecture gap to file).
+- **§7 compose** (`chromatic/compose.py`): generate-and-select over K seeded
+  coherent candidates; `score = -αR + βI - λ·arc - γ·vl`.
+- **render** (`chromatic/panel_render.py`): the chosen skeleton → `HarmonicGrid`
+  + `FigurationSpec` spans → `.mid` through the shipped figure-over-bass
+  renderer (D004) + humanisation + MIDI writer. Nothing downstream changed.
+
+Weights calibrated (the probe-loop / ear role, §5.2/§10) so the arc dramaturgy
+leads: the selected panels leave home, reach a remote region (Ab, Db, Gb, Eb,
+chromatic mediants) at the climax, and return home to a clean IV-V-I.
+
+Tests: `rtsf/tests/` — 27 pass, including the four §10 falsifiable fixtures.
+The package is isolated from `src/`, so the main suite is unaffected by
+construction (full suite flagged for the operator, not run here).
+
+**Bob → Chaz checkpoint:** Bob — the harmonic journey reads as intentional
+(leaves home, darkens to the flat side, returns and cadences); the surface is
+rhythmically uniform (unbroken eighths, one figure/chord per bar, static bass),
+the gait of a study not a free fantasia. Chaz — the journey is the planner
+(grammar + arc-fit + locked home cadence), working as designed; the uniformity
+is the shipped figuration renderer (one region = one bar in `build_grid`; fixed
+arpeggio at a constant subdivision), a surface concern the design explicitly
+hands to the figure renderer (D004), not a planner defect.
+
 ## 2026-06-22 — chromatic harmonic planner design note (the M4 fantasia synthesis)
 
 Filed `docs/Tier3_Design/chromatic_planner.md` — an exploratory,

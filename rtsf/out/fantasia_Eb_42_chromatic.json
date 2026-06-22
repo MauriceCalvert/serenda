@@ -1,0 +1,98 @@
+{
+  "home_key": "Eb",
+  "seed": 42000129,
+  "figure_family": "chromatic",
+  "score": -13.965560781527293,
+  "r_term": 9.776750746158024,
+  "i_term": -0.4664346148090972,
+  "selector": -4.377134913272307,
+  "arc_cost": 2.0675610125182917,
+  "vl_term": 2.6363636363636362,
+  "regions": [
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "A",
+      "remoteness": 11
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Eb",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Eb",
+      "remoteness": 0
+    }
+  ],
+  "vl_cost": [
+    3.0,
+    0.0,
+    0.0,
+    3.0,
+    3.0,
+    3.0,
+    2.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0
+  ]
+}
