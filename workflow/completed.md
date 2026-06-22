@@ -1,5 +1,21 @@
 # Completed
 
+## 2026-06-22 12:10 — #0062: WONTFIX the prevention; detection is the standing contract
+
+After Bob validated the melodic-tritone lever (armed 100/200 over the three M0
+seeds), the operator ruled "fix or wontfix." Bob's finding: the lever is
+correct and safe (only seed 42 moves, only bar 8, a real exposed-tritone
+smoothed `B3-F4-C4`->`B3-C4-B3`; 13/3331 byte-identical) but it is the WRONG
+tool for the originating clang — bar 16's `C5->F#5` tritone resolves by step
+(idiomatic, term correctly silent), and the bar-17 clang the ear caught is an
+octave-displaced fill, a separate unbuilt lever. "Fixing" means a THIRD
+mechanism for a single seed-specific weak-beat clang that is already DETECTED
+(`exposed_second` warns -> reject the seed). With the operator no longer able
+to fault the music by ear, the only driver for the third lever is gone, and
+the octave-displaced fill belongs to the #0070 figuration rebuild anyway.
+Flipped #0062 to `wontfix`. Kept (not reverted): the detection guard and the
+zeroed melodic-tritone lever.
+
 ## 2026-06-22 11:30 — #0062/#0063: exposed-melodic-tritone lever, wire-but-zeroed in both cost paths
 
 Built the melodic-tritone lever the #0062 (2026-06-20) update specified.

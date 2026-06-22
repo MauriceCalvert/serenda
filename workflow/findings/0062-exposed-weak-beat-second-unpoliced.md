@@ -5,7 +5,7 @@ severity: medium
 scope: episode/episode_solver, checker/piece_checker
 rules: [R015, D012, D013]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # An exposed vertical 2nd on a weak final beat, sustained to the bar seam and resolved by leap, is unpoliced — the ear catches it, the checker does not
@@ -202,3 +202,41 @@ this finding reserves for the operator's lab audition. The second lever (the
 octave-displacement figure-target pull for the #0062 C4) is not yet built.
 Closes only when a lab audition confirms the exposed clangs are gone without
 stiffening the liked seeds.
+
+## Resolution (2026-06-22) — WONTFIX the prevention; detection is the contract
+
+Operator ruling after the nth attempt: "either we fix it or declare wontfix."
+Bob validated the just-landed melodic-tritone lever (armed at 100 and 200,
+all three M0 seeds re-composed against zeroed baselines):
+
+- The lever is technically correct and safe: at both weights only seed 42
+  moves, and only at bar 8 — its lower voice's exposed tritone `B3->F4->C4`
+  (leapt in, left by leap, frame key C) smooths to the stepwise `B3->C4->B3`.
+  Seeds 13 and 3331 are byte-identical (no stiffening). No new faults.
+- But it is the WRONG TOOL for the originating clang. The bar-16 `C5->F#5`
+  tritone (frame G) **resolves by step** (`F#5->E5`), so it is idiomatic and
+  the term correctly ignores it. The note the ear actually caught — bar-17
+  `C4` (16.75) under `B3`, a minor 2nd — is reached by a leap of a 5th and
+  left by a leap of an octave: an **octave-displaced fill**, the SEPARATE
+  lever this finding reserved, not a melodic tritone.
+
+So "fixing" #0062 means starting a THIRD mechanism (octave-displacement /
+register coherence) after the detection guard and the tritone lever. Weighed
+against: the defect is one weak-beat clang, seed-42-specific in the M0 batch
+(13/3331 clean), and **already detected** — `_check_exposed_seconds` warns, so
+a piece that trips `exposed_second` is a reject candidate. The operator can no
+longer fault the music by ear (the remaining errors are below his threshold;
+see the acceptance-labour split: Bob rules correctness, operator rules taste),
+so the only driver for a third lever — an audible-taste complaint — is gone.
+And the octave-displaced fill is a symptom of the head-blind, register-careless
+figuration that #0070 must rebuild anyway; bolting on a register clamp now
+patches a floorboard in a room about to be gutted.
+
+**Shipped and kept (not reverted):** (1) the `_check_exposed_seconds` checker
+guard + `exposed_second` warning — the standing contract; a seed that trips it
+is rejectable. (2) the `melodic_tritone_penalty` lever in both cost paths,
+wire-but-zeroed — available if ever wanted, inert by default.
+
+**Deferred into [[0070-episode-figuration-head-agnostic-so-distinctive-heads-are-inaudible]]:**
+dedicated prevention of the octave-displaced fill, as part of the figuration
+rebuild rather than a bolt-on.
