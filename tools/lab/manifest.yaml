@@ -1,19 +1,21 @@
-# Sérenda lab knob manifest.
+# Sérenda lab knob manifest — STRUCTURE ONLY.
 #
 # Each group maps to one data YAML file. `curated` knobs render by
-# default with the given range and description; if `scan_rest` is true
-# every remaining numeric leaf of the file appears under the group's
-# "show all" expander with a heuristic range. `scan_keys` restricts the
-# scan to leaves with those final key names. `scan_docs` documents
-# scanned (uncurated) knobs by exact dotted key; `scan_desc` is the
-# fallback description for scanned knobs without an entry.
-# `{affect}`/`{genre}` in a file path are substituted from the current
-# brief, so the group always edits the file the pipeline will read.
+# default with the given range; if `scan_rest` is true every remaining
+# numeric leaf of the file appears under the group's "show all" expander
+# with a heuristic range. `scan_keys` restricts the scan to leaves with
+# those final key names. `{affect}`/`{genre}` in a file path are
+# substituted from the current brief, so the group always edits the file
+# the pipeline will read.
 #
-# Descriptions are written for a musician who does not know the
-# codebase: what the knob is, what turning it does to the sound, when
-# to touch it. The UI appends "file::key · default" automatically —
-# don't repeat those here.
+# Knob help (the hover popup `desc`) is NOT here. It is derived at
+# manifest-build time from tools/lab/MANUAL.md — the single source of
+# truth (#0068, law A007). Each knob's paragraph in MANUAL.md is preceded
+# by an invisible anchor `<!-- knob: <file>::<key> -->`; build_manifest
+# resolves every emitted knob's id (templated affect/genre ids normalised
+# back to {affect}/{genre}) to that paragraph. To change a popup, edit
+# MANUAL.md — never re-introduce a `desc:`/`scan_desc:`/`scan_docs:` key
+# here (the lab_manual_help validators reject duplicated prose).
 
 groups:
   - id: solver_dissonance
@@ -26,47 +28,36 @@ groups:
         min: -60
         max: 0
         step: 1
-        desc: "A suspension is the classic baroque dissonance: a note held over from the previous harmony so it clashes on the strong beat, then resolves down by step. The episode solver writes its lines by scoring thousands of candidates; this is the discount a properly prepared suspension earns. It's negative because it offsets cost: at 0 the solver is indifferent to suspensions, at -40 it chases them at almost any price. What you hear: more (or fewer) held-over clashes that melt into resolution."
       - key: unprepared_strong_dissonance
         label: unprepared strong diss.
         min: 0
         max: 240
         step: 5
-        desc: "The big hammer keeping strong beats consonant. A dissonance on a strong beat is only legitimate if it was 'prepared' (the clashing note was already sounding); one that appears out of nowhere gets this penalty. Lower it and naked clashes start landing on downbeats — quickly sounds wrong-note-ish rather than expressive. Raise it and strong beats become strictly consonant."
       - key: unresolved_dissonance_cost
         label: unresolved dissonance
         min: 0
         max: 120
         step: 5
-        desc: "Baroque grammar says a dissonance must resolve, normally down by step. This is the penalty for a clash that never resolves at all — the voice just walks away from it. Lowering this legalises abandoned dissonances, which sounds modern/wrong in this style; there is rarely a reason to touch it."
       - key: half_resolved_cost
         label: half-resolved dissonance
         min: 0
         max: 40
         step: 1
-        desc: "Milder sibling of the unresolved penalty: the clash does resolve, but late or by leap instead of cleanly down by step. Lower = more casual resolutions tolerated; higher = textbook resolutions only."
       - key: tritone_surcharge
         label: tritone surcharge
         min: 0
         max: 160
         step: 5
-        desc: "Extra penalty when the two voices form a tritone (the 'diabolus in musica' — three whole tones, e.g. F against B), on top of normal dissonance handling. High keeps the texture sweet; low lets the spikiest interval of the style appear more freely. Tritones do occur in Bach — always with harmonic purpose (dominant sevenths), which this blunt penalty can't distinguish."
       - key: passing_tone_cost
         label: passing tone cost
         min: 0
         max: 10
         step: 0.5
-        desc: "A passing tone is the mildest dissonance there is: a note walking by step between two chord tones on a weak beat. Near 0 = passing tones are free (normal baroque practice); raising it makes even these gentle in-between notes expensive, pushing lines toward pure chord tones — stiffer, more skeletal melody."
       - key: accented_passing_cost
         label: accented passing cost
         min: 0
         max: 20
         step: 1
-        desc: "Like a passing tone, but landing on the stronger part of the beat — a noticeable expressive sting. Lower = more of these accented in-between notes; higher = passing motion confined to weak beats."
-    scan_docs:
-      moderate_beat_multiplier: "Beats come in strengths (downbeat strongest, off-beats weakest). Dissonance penalties are scaled by beat strength, and this is the multiplier for the middle tier (e.g. beat 3 in 4/4). Higher = mid-strength beats treated almost as strictly as downbeats."
-      suspension_zone_onset: "Suspensions are only licensed late in a phrase, as tension gathers toward the cadence. This is where the licence opens, as a fraction of the phrase: 0.5 = suspensions allowed from halfway on. Lower = suspensions everywhere (risks restless mid-phrase syncopation, the thing v1.2 calibrated away); higher = saved for just before the close."
-      suspension_chain_reward: "Bonus (negative = reward) when one suspension's resolution immediately becomes the preparation of the next — the chained 7-6 sequences that make baroque sequences ache. More negative = the solver links suspensions into chains rather than placing them singly."
 
   - id: solver_melody
     title: "solver · melody"
@@ -78,61 +69,41 @@ groups:
         min: 0
         max: 60
         step: 1
-        desc: "Good melodic manners: after a leap, the line should turn back by step ('leap recovery'), like a singer regaining balance. This is the penalty for leaping and then just carrying on. Lower it for wilder, more instrumental lines; raise it for strict vocal-style contour."
       - key: zigzag_cost
         label: zigzag cost
         min: 0
         max: 10
         step: 0.5
-        desc: "Penalty per change of direction when the line flip-flops up-down-up-down every note. A little zigzag is lively; constant zigzag sounds aimless, like noodling. Raise to force more purposeful, sustained directions."
       - key: pitch_return_cost
         label: pitch return cost
         min: 0
         max: 16
         step: 1
-        desc: "Penalty for immediately bouncing back to the note just left (A-B-A). These oscillations sound like a trill that forgot to commit. Raise to suppress them; lower if you want more neighbour-note wobble."
       - key: run_penalty_per_step
         label: run penalty / step
         min: 0
         max: 20
         step: 1
-        desc: "A 'run' is the line marching in one direction step after step. Lovely up to a point — beyond the threshold (next knob) each extra step costs this much. Raise to break up long scales; lower to let the lines pour up and down."
       - key: run_penalty_threshold
         label: run threshold
         min: 2
         max: 8
         step: 1
-        desc: "How many same-direction steps are free before the run penalty starts charging. At 4, a five-note scale fragment starts costing; at 8, full octave runs go unpunished."
       - key: max_run
         label: max run (hard)
         min: 2
         max: 10
         step: 1
-        desc: "The hard ceiling on same-direction steps — beyond this, candidate lines are simply discarded, no matter how good otherwise. The soft penalty discourages; this forbids. Keep it above the run threshold or scales disappear entirely."
       - key: contour_cost_per_step
         label: contour deviation
         min: 0
         max: 10
         step: 0.5
-        desc: "The planner sketches a target shape for each episode line (where it should arc up, where it should settle). This is the cost per scale-step the actual line strays from that sketch. High = lines obediently trace the planned dramatic shape; low = local note-to-note quality wins over the big arc."
       - key: melodic_tritone_penalty
         label: melodic tritone (exposed)
         min: 0
         max: 160
         step: 5
-        desc: "Penalty for an exposed melodic tritone WITHIN one voice — a bare leap of an augmented fourth / diminished fifth (F up to B) that the line then walks away from by leap instead of resolving by step. This is the angular 'clang' the ear catches on a final weak beat; it is separate from the tritone surcharge in the dissonance group, which is about the two voices clashing vertically. A tritone that gets filled in or steps to resolve pays nothing. At 0 the solver ignores melodic tritones (current default); raise it to smooth out the spiky leap-and-run lines. Tritones do occur melodically in Bach, always going somewhere — so over-raising stiffens otherwise lively figuration."
-    scan_docs:
-      max_stasis: "Hard limit on how long a voice may sit still repeating the same pitch (in consecutive events) before candidates are discarded. At 1, a voice may never freeze in place during an episode."
-      step_costs.0: "Melodic interval price list, entry 0: repeating the same pitch (unison). The solver pays this every time a voice doesn't move. Raise to keep lines in motion."
-      step_costs.1: "Interval price list, entry 1: moving by step to the next scale note. Default 0 — stepwise motion is the free, preferred currency of melody."
-      step_costs.2: "Interval price list, entry 2: a third (skip). Cheap — thirds are the friendly small leap."
-      step_costs.3: "Interval price list, entry 3: a fourth. Noticeably more expensive; used when the line needs reach."
-      step_costs.4: "Interval price list, entry 4: a fifth."
-      step_costs.5: "Interval price list, entry 5: a sixth — already a dramatic gesture in this style."
-      step_costs.6: "Interval price list, entry 6: a seventh. Very expensive; sevenths are angular and rare."
-      step_costs.7: "Interval price list, entry 7: the octave. Expensive but idiomatic — octave drops/lifts do occur."
-      step_beyond_octave_base: "Base penalty for any leap wider than an octave. These barely exist in two-part baroque writing; lower this only as an experiment."
-      step_beyond_octave_per: "Additional penalty per scale-step beyond the octave, on top of the base. Makes a tenth cost more than a ninth."
 
   - id: solver_motion
     title: "solver · motion & spacing"
@@ -145,63 +116,41 @@ groups:
         min: -16
         max: 0
         step: 0.5
-        desc: "Reward (negative cost) when the voices move in opposite directions — one rises while the other falls. Contrary motion is the gold standard of two-part counterpoint: it keeps the voices sounding independent. More negative = the solver works harder for it; you hear lines that breathe apart rather than travel together."
       - key: similar_penalty
         label: similar penalty
         min: 0
         max: 10
         step: 0.5
-        desc: "Cost when both voices move in the same direction at once. Too much similar motion and the duet collapses into a melody with a shadow. Raise for stricter independence; lower to allow more parallel sweeps."
       - key: direct_perfect_cost
         label: direct perfect
         min: 0
         max: 120
         step: 5
-        desc: "Approaching a perfect interval (fifth or octave) with both voices moving the same direction — a 'hidden' parallel. The ear half-hears forbidden parallel fifths even though none literally occur. Textbook counterpoint forbids it between outer voices; this is the fine for doing it anyway."
       - key: voice_crossing_base
         label: crossing base
         min: 0
         max: 40
         step: 1
-        desc: "Cost for the lower voice climbing above the upper (or vice versa). Brief crossings are legitimate spice; sustained ones confuse which line is which. This is the flat fee per crossing — the per-semitone surcharge is under show-all."
       - key: ideal_spacing_low
         label: ideal spacing low
         min: 3
         max: 12
         step: 1
-        desc: "The voices have a comfort zone for how far apart they sit, measured in semitones; inside it, spacing costs nothing. This is the zone's floor (7 = a fifth apart). Below it the voices start crowding each other."
       - key: ideal_spacing_high
         label: ideal spacing high
         min: 8
         max: 20
         step: 1
-        desc: "Ceiling of the free spacing zone (14 = a ninth). Above it the texture starts paying the 'too far apart' costs — wide spacing sounds airy at first, then disconnected, like two unrelated solos."
       - key: cost_spacing_tight
         label: tight spacing cost
         min: 0
         max: 30
         step: 1
-        desc: "Penalty when the voices sit closer than the tight threshold (closer than about a fourth). Crowded voices blur into each other and invite collisions. Raise to keep daylight between the lines."
       - key: cadence_bonus
         label: cadence bonus
         min: -10
         max: 0
         step: 0.5
-        desc: "A small across-the-board discount for events in the closing stretch of an episode, making the solver more permissive as it drives toward the cadence. More negative = looser, more energetic approach to closes."
-    scan_docs:
-      oblique_bonus: "Reward for oblique motion: one voice holds still while the other moves. The third motion type besides contrary and similar; at 0 it is treated as neutral."
-      spacing_critical: "Semitone distance below which spacing is 'critical' (alarmingly crowded) and earns the critical cost. 4 = within a major third."
-      spacing_tight: "Semitone distance below which spacing counts as 'tight' (but not yet critical). Between here and the ideal-low floor, the tight cost applies."
-      spacing_wide: "Semitone distance above which spacing counts as 'wide' and starts costing. Between ideal-high and here is a mild no-man's land."
-      cost_spacing_critical: "Penalty for critically crowded spacing (voices almost on top of each other)."
-      cost_spacing_wide: "Penalty for wide spacing — gentler than the crowding penalties because air hurts less than collision."
-      cost_spacing_extreme: "Additional penalty as spacing goes beyond 'wide' toward the hard maximum."
-      max_spacing: "Hard ceiling on voice separation in semitones — candidates exceeding it are discarded outright. 21 = an octave plus a fifth."
-      perfect_on_strong_cost: "Mild cost for landing a perfect consonance (fifth/octave) on a strong beat. Perfect intervals sound hollow and medieval when they punctuate every downbeat; this nudges strong beats toward warmer thirds and sixths."
-      non_chord_tone_cost: "Cost for a note that isn't part of the harmony the grid prescribes for that moment, beyond its dissonance treatment. Raise for plainer, more chordal lines; lower for freer decoration."
-      voice_crossing_per_step: "Surcharge per semitone of depth when voices cross — a grazing cross costs little, a deep one a lot."
-      cadence_onset: "Where the cadential approach zone begins, as a fraction of the episode (0.65 = final third). Inside it the cadence bonus applies."
-      beam_width: "The episode solver builds lines step by step, keeping only the best N partial solutions alive at each step (a 'beam search'). This is N. Bigger = better lines, slower composes; smaller = faster, sloppier. Not a taste knob — touch only if composes feel slow or good lines seem to be missed."
 
   - id: countersubject
     title: "countersubject"
@@ -214,19 +163,16 @@ groups:
         min: 0
         max: 100
         step: 5
-        desc: "The live control for chained suspensions in the countersubject — each clash resolving directly into preparing the next, the engine of those aching baroque sequences. This is the magnitude the generator-side 'CS suspension chain weight' switches on. Higher = the CS deliberately weaves chained dissonance against the subject; 0 = chains are unsought (the pre-v1.2 sound)."
       - key: suspension_individual_bonus
         label: suspension each (gate)
         min: 0
         max: 60
         step: 5
-        desc: "The live control for single (unchained) suspensions in the countersubject. The chain gate above stacks on top of this. Raise for a CS that leans into expressive clashes even when it can't chain them."
       - key: strong_beat_dissonance_penalty
         label: strong-beat dissonance price
         min: 0
         max: 40
         step: 2
-        desc: "CS-ONLY. Discourages an unprepared dissonance on a strong beat when a SUBJECT (or answer) attack lands while the COUNTERSUBJECT sustains under it — the exposition-entry clang class. 0 = the frozen sound, clangs allowed; raise to make the CS solve prefer clean strong beats and pay a known cost when it cannot. Seconds and sevenths are penalised harder than fourths (a CS note resolving down by step is exempt, so it never fights a real suspension). It does NOT reach the stretto subject-vs-subject clangs (a sustained leading tone of one subject entry against another's strong beat — run-0032 bars 23, 26): no CS note participates there, so no weight on this slider can touch them (#0050, instrumented). Those are prevented at source by the entry planner's stretto-delay selection."
       # --- sg_tunables.yaml: the CS objective + span knobs (moved here) ---
       - key: contrary_motion_bonus
         file: data/rules/sg_tunables.yaml
@@ -234,42 +180,36 @@ groups:
         min: 0
         max: 80
         step: 5
-        desc: "When the countersubject is composed against the subject, reward per strong beat where they move in opposite directions. The CS counterpart of the episode solver's contrary bonus: higher = a CS that visibly mirrors and balances the subject."
       - key: stepwise_bonus
         file: data/rules/sg_tunables.yaml
         label: CS stepwise motion
         min: 0
         max: 80
         step: 5
-        desc: "Reward for the countersubject moving by step. Raise for a smooth, flowing CS under an angular subject; lower if the CS may be as jumpy as the subject. NOTE: before v1.4 this knob was accidentally disconnected (the CS solve hardcoded 0); it is live now, and the default moved to 0 to preserve the v8 sound."
       - key: oblique_motion_bonus
         file: data/rules/sg_tunables.yaml
         label: CS oblique motion
         min: 0
         max: 80
         step: 5
-        desc: "CS objective reward for oblique motion against the subject (one part holds while the other moves) — the third motion type besides contrary and similar. At 0 it is treated as neutral."
       - key: cs_max_descent_diatonic
         file: data/rules/sg_tunables.yaml
         label: CS max descent
         min: 0
         max: 12
         step: 1
-        desc: "How far the countersubject may sink, net, below its starting point (in scale steps). Keeps the CS from burrowing under the texture."
       - key: suspension_chain_bonus
         file: data/rules/sg_tunables.yaml
         label: CS suspension chain weight
         min: 0
         max: 100
         step: 5
-        desc: "Generator-side weight for chained suspensions in the CS solve. This is the magnitude; the 'suspension chain (gate)' above (cs_weights.yaml) is what switches it on. With the gate at 0 this has no effect."
       - key: suspension_individual_bonus
         file: data/rules/sg_tunables.yaml
         label: CS suspension each weight
         min: 0
         max: 60
         step: 5
-        desc: "Generator-side weight per single suspension in the CS solve — gated by 'suspension each (gate)' above (cs_weights.yaml), same as the chain weight."
 
   - id: affect
     title: "affect · {affect}"
@@ -282,39 +222,31 @@ groups:
         min: 0
         max: 1
         step: 0.05
-        desc: "When the generator picks the subject's next note, this is the probability it moves by step (to the neighbouring scale note) rather than leaping. 0.70 gives smooth, singable lines with occasional leaps; lower gives craggier, more instrumental melody."
       - key: interval_vocabulary.ascending_bias
         label: ascending bias
         min: 0
         max: 1
         step: 0.05
-        desc: "Probability that a melodic move goes up rather than down. 0.5 is directionless; 0.6 gives the gentle upward optimism of Freude; below 0.5 lines tend to sink (lament territory)."
       - key: interval_vocabulary.max_leap_semitones
         label: max leap (st)
         min: 3
         max: 12
         step: 1
-        desc: "The widest melodic leap this affect's subjects may contain, in semitones (7 = a fifth, 12 = an octave). Small = contained, vocal lines. Large = dramatic reaches — Zorn (anger) allows the full octave."
       - key: sequenceability_weight
         label: sequenceability
         min: 0
         max: 1
         step: 0.05
-        desc: "How strongly subject candidates are rewarded for surviving sequential treatment — being repeated a step lower/higher without producing forbidden parallels. High (Freude: 0.9) = subjects engineered for the sequence-driven episodes; low = freer subjects that the episodes will have to handle more carefully."
       - key: notes_per_bar.0
         label: notes/bar min
         min: 2
         max: 8
         step: 1
-        desc: "Lower bound on note density in generated subjects. Together with the max this sets the basic energy level: 4–7 is running-quaver Freude; 3–5 the broader Klage."
       - key: notes_per_bar.1
         label: notes/bar max
         min: 3
         max: 9
         step: 1
-        desc: "Upper bound on note density. Raise both bounds for busier, more virtuosic subjects; lower both for broad, singing ones."
-    scan_docs:
-      interval_vocabulary.min_characteristic_leap_semitones: "The smallest interval that counts as a 'characteristic leap' — the memorable jump that gives a subject its profile (the kopfmotiv is required to contain at least one; see the subject · kopfmotiv group). 4 semitones = a major third."
 
   - id: subject_kopfmotiv
     title: "subject · kopfmotiv"
@@ -326,61 +258,51 @@ groups:
         min: 0
         max: 1
         step: 0.05
-        desc: "Phase S S1 (v1.5): admits the curated head-gesture vocabulary — hammer strokes, leap-and-fill triads, dance openings — as candidate subject openings alongside the machine-enumerated ones, and adds this bonus to their ranking score. Opening scores run 0-1, so 0.2 is a thumb on the scale and 1.0 means a surviving gesture always wins. At 0 the gestures are not even considered (the frozen v8 sound). Gesture-born subjects show their gesture's name on the candidate card."
       - key: km_leap_floor_diatonic
         label: kopfmotiv leap floor
         min: 2
         max: 6
         step: 1
-        desc: "Smallest interval that counts as a characteristic leap in the opening gesture, in scale steps (3 = a fourth). Raise it and only bigger jumps satisfy the 'min leaps' requirement."
       - key: km_min_characteristic_leaps
         label: kopfmotiv min leaps
         min: 0
         max: 3
         step: 1
-        desc: "How many characteristic leaps (jumps of at least the leap floor) the opening gesture MUST contain. At 1, every subject opens with at least one memorable jump; at 0, purely stepwise openings become legal."
       - key: kopfmotiv_min_pool
         label: kopfmotiv min pool
         min: 1
         max: 60
         step: 1
-        desc: "If quality filtering leaves fewer opening gestures than this, the generator relaxes to refill the pool. Raise for more enforced variety."
       - key: kopfmotiv_quality_threshold
         label: kopfmotiv quality min
         min: 0
         max: 1
         step: 0.05
-        desc: "Opening gestures are quality-scored 0–1, and only those above this bar enter the pool. Raise toward 0.9 for fewer, choicer openings (generation may slow or fail as the pool starves); lower to admit rougher ones."
       - key: kopfmotiv_span_fugue
         label: kopfmotiv span fugue
         min: 3
         max: 12
         step: 1
-        desc: "Widest range the opening gesture may cover for fugue subjects, in scale steps. Fugue openings are kept tighter (5 ≈ a sixth) than invention openings because they must survive stretto."
       - key: kopfmotiv_span_inv
         label: kopfmotiv span inv
         min: 3
         max: 16
         step: 1
-        desc: "Widest range the opening gesture may cover for invention subjects (9 ≈ a tenth) — inventions can afford rangier openings."
       - key: km_tonic_max_count
         label: kopfmotiv tonic max
         min: 0
         max: 4
         step: 1
-        desc: "How many times the tonic note may appear inside the opening gesture itself (stricter than the whole-subject cap)."
       - key: kopfmotiv_top_k
         label: kopfmotiv top-k
         min: 1
         max: 20
         step: 1
-        desc: "How many of the best opening gestures are carried forward into full-subject building. Small = the generator commits to its few favourites; large = more variety explored per seed, at some cost in generation time."
       - key: km_max_notes_offset
         label: kopfmotiv head-note ceiling
         min: 0
         max: 6
         step: 1
-        desc: "Head-note ceiling. The opening gesture (kopfmotiv) may carry up to subject_length_bars + this many notes. Raise it to admit longer, denser head gestures - six-note scale runs, hammered repeated-note openings - that otherwise don't fit the head; lower it for terser openings. Pairs with the genre group's subject length: a longer subject already lifts the ceiling."
 
   - id: subject_line
     title: "subject · line"
@@ -392,55 +314,46 @@ groups:
         min: 0
         max: 50
         step: 1
-        desc: "Small reward for upward melodic moves that agree with the affect's ascending bias. Raising it pushes subjects toward climbing shapes regardless of affect."
       - key: figure_weight
         label: figure regularity
         min: 0
         max: 300
         step: 5
-        desc: "After the opening motif, the generator composes the rest of the subject with an optimiser. 'Figures' are stock baroque melodic patterns — turns, scale runs, broken chords. Every time a candidate continuation lands one cleanly, it earns this many points. High = subjects built almost entirely from classic figures (idiomatic, safe, can turn generic); low = freer, stranger lines. At 100 this is the loudest voice in the objective — the other bonuses are 10–50."
       - key: leap_bonus
         label: leap bonus
         min: 0
         max: 80
         step: 5
-        desc: "Reward for characteristic leaps in the subject continuation — the jumps that give a theme its memorable profile. Higher = jumpier, more angular subjects; lower = subjects that live by step."
       - key: span_bonus
         label: span bonus
         min: 0
         max: 100
         step: 5
-        desc: "Reward for a subject using a wide pitch range — up to the soft limit (next knobs). Wide subjects feel bold and instrumental; narrow ones feel contained and vocal. Works against the span-excess penalty as a push-pull pair."
       - key: span_excess_penalty
         label: span excess penalty
         min: 0
         max: 120
         step: 5
-        desc: "Penalty per scale-step the subject's total range exceeds the soft limit. The counterweight to the span bonus: together they say 'be bold, but not sprawling'."
       - key: span_soft_limit
         label: span soft limit
         min: 4
         max: 16
         step: 1
-        desc: "The preferred maximum subject range, in scale steps (10 ≈ a tenth). Below it the span bonus rewards width; beyond it the excess penalty bites. Raise both limits to breed rangy, sweeping subjects."
       - key: subject_max_span_diatonic
         label: subject max span
         min: 6
         max: 21
         step: 1
-        desc: "Hard ceiling on the whole subject's range, in scale steps (14 = two octaves). The pair gate separately rejects pairs too wide to keep both voices on the keyboard."
       - key: subject_step_weight
         label: subject stepwise weight
         min: 0
         max: 80
         step: 5
-        desc: "The leap-diet lever (v1.4, OD-2). Reward for the SUBJECT moving by step, scaled by the affect's own step bias (Klage 0.60 walks more than Freude). 0 = the frozen v8 objective. The sweep's shortlist pairs this with the leap bonus: try 40 here with leap bonus 10."
       - key: tonic_max_recurrence
         label: tonic recurrence max
         min: 1
         max: 4
         step: 1
-        desc: "How often the subject may restate the tonic (home) note. Hammering the tonic makes a theme static and obvious; this caps it. Raise to allow more grounded, tonic-anchored subjects."
 
   - id: subject_pair
     title: "subject · pair scoring"
@@ -453,27 +366,11 @@ groups:
         min: 0
         max: 1
         step: 0.05
-        desc: "Minimum rhythmic complementarity between subject and CS (0–1): when one moves, the other should hold. Below this bar the pair is rejected as rhythmic lock-step. Raise toward 0.5 for pairs that interlock like gears."
       - key: phase3_subject_cap
         label: subjects per kopfmotiv
         min: 1
         max: 100
         step: 1
-        desc: "How many complete subjects are built per opening gesture before the generator picks. More = better choices, slower seeds."
-    scan_desc: "Pair-scoring weight vector entry — one quality's share of the verdict that ranks finished subject+CS pairs."
-    scan_docs:
-      fugue_weights.0: "Fugue pair-scoring weight 1/6: stretto viability — can the opening overlap itself? The heaviest factor for fugues (these six should roughly sum to 1)."
-      fugue_weights.1: "Fugue weight 2/6: inversion consonance — does the pair still sound good with the voices swapped octave-wise?"
-      fugue_weights.2: "Fugue weight 3/6: tonal answer compatibility — how gracefully the subject survives the answer's adjustments."
-      fugue_weights.3: "Fugue weight 4/6: cell independence — are the subject's halves distinct enough to develop separately?"
-      fugue_weights.4: "Fugue weight 5/6: melodic quality — penalty-free, well-shaped line."
-      fugue_weights.5: "Fugue weight 6/6: cell sequenceability — does the material survive sequential transposition?"
-      invention_weights.0: "Invention pair-scoring weight 1/6: cell sequenceability — the heaviest factor for inventions, whose episodes live on sequences."
-      invention_weights.1: "Invention weight 2/6: inversion consonance."
-      invention_weights.2: "Invention weight 3/6: tonal answer compatibility."
-      invention_weights.3: "Invention weight 4/6: cell independence."
-      invention_weights.4: "Invention weight 5/6: melodic quality."
-      invention_weights.5: "Invention weight 6/6: stretto viability — least important for inventions."
 
   - id: rhythm_transforms
     title: "episode rhythm transforms"
@@ -481,13 +378,11 @@ groups:
     label_from_sibling: name
     scan_keys: [weight]
     note: "Episodes vary the subject's rhythm by subdividing or stretching it. Each transform has a selection weight — its share of the lottery when an episode picks a treatment."
-    scan_desc: "Selection weight for this rhythm transform — its relative probability when an episode picks how to vary the subject's rhythm. 0 disables the transform entirely; doubling a weight roughly doubles how often you hear that treatment."
 
   - id: tension_curve
     title: "tension curves"
     file: data/rhetoric/tension_curves.yaml
     type: curves
-    desc: "The piece-length dramatic arc: how much tension (register, density, dissonance appetite) the planner aims for at each point from start (left) to finish (right). Drag the points. Only the curve named in the brief's tension-curve field affects the piece — the others are bystanders here."
 
   - id: genre
     title: "genre · {genre}"
@@ -499,4 +394,3 @@ groups:
         min: 1
         max: 4
         step: 1
-        desc: "How many bars long the subject is - the theme stated at the start and answered in the other voice, then quoted at every later entry. 2 is the compact v1 invention subject; 3 gives a roomier theme and a bigger opening-gesture budget (it lifts the head-note ceiling too, so longer head gestures fit). Raising it lengthens every piece and changes all output - a major move, audition afterward."

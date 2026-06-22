@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-22 13:20 — #0068: lab knob help derived from MANUAL.md (one source of truth)
+
+The lab hover-help (`desc`) was hand-duplicated in `manifest.yaml` and had
+drifted — six knobs wrong/blank against `MANUAL.md`. Now derived at
+manifest-build time from the manual (A007).
+
+- `MANUAL.md`: 120 invisible `<!-- knob: <file>::<key> -->` anchors, one per
+  template id, each before the paragraph it documents; templated affect/genre
+  ids use `{affect}`/`{genre}`; per-element lists (step_costs.N, *_weights.N,
+  .points) anchor every element to the one list paragraph.
+- `lab_core.py`: `parse_manual()` + `resolve_desc()` (+ `_template_id`,
+  `_strip_markdown`); all three `desc` emit sites in `build_manifest` (curated,
+  scan, curve) resolve from the manual; dead `scan_docs` plumbing removed.
+- `manifest.yaml`: removed 61 `desc:`, 2 `scan_desc:`, 5 `scan_docs:`;
+  structure (labels/ranges/scan flags/`note`/cross-file `file:`) kept.
+- `tests/lab_manual_help_test.py`: the four required validators + parser-level
+  negative fixtures (missing anchor, duplicate anchor, empty paragraph,
+  placeholder/blank, and the four-mislabel "weight vector" guard).
+
+Built by a subagent against the finding spec; I independently verified:
+across all 9 affects × 3 genres (178 unique ids) every emitted knob resolves
+to exactly one non-empty paragraph; the four mislabels
+(`reject_crossed_minor_second`, three `line_span_*`) and the two previously
+blank (`leading_tone_bonus`, `figure_target_cost`) now read correctly. Two
+knobs had NO manual prose at all (`melodic_tritone_penalty` — migrated from its
+retired manifest desc; `gesture_mode_congruence_weight` — a latent fifth
+mislabel, paragraph authored from sg_constants/kopfmotiv); both flagged for
+operator copy review.
+
 ## 2026-06-22 12:10 — #0062: WONTFIX the prevention; detection is the standing contract
 
 After Bob validated the melodic-tritone lever (armed 100/200 over the three M0
