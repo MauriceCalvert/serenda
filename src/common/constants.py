@@ -466,11 +466,18 @@ FIGURATION_PHRASE_BARS: int = 6
 # against the figure and parallel-clean. Whole-note units summing to one 4/4
 # bar; scaled to the bar length by the renderer.
 FIGURATION_BASS_RHYTHMS: tuple[tuple[Fraction, ...], ...] = (
-    (Fraction(1, 1),),                                  # semibreve
-    (Fraction(1, 2), Fraction(1, 2)),                   # minims
-    (Fraction(1, 4),) * 4,                              # crotchets
-    (Fraction(1, 8),) * 8,                              # quavers
+    (Fraction(1, 1),),                                  # semibreve  (held)
+    (Fraction(1, 2), Fraction(1, 2)),                   # minims     (held)
+    (Fraction(1, 4),) * 4,                              # crotchets  (the walking line)
 )
+
+# prelude_full.md S3c: from this bass-rhythm section onward (crotchets and
+# faster), the bass stops repeating one pitch and becomes a WALKING LINE — an
+# independent melodic voice stepping through the harmony to the next chord
+# (operator, 2026-06-22: "after the minim bass run the bass should break into a
+# real tune of its own"). The semibreve and minim sections (indices 0-1) stay a
+# held, re-articulated pitch; the walk begins at the crotchet section.
+FIGURATION_WALKING_BASS_SECTION: int = 2
 
 # The bar's voiced chord tones, as diatonic offsets above the upper base
 # (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the

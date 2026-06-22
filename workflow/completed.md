@@ -1,5 +1,37 @@
 # Completed
 
+## 2026-06-22 (23:30) — Prelude S3c: the bass becomes a walking line
+
+Operator: "just speeding up the bass is naive, it's just repeated notes over
+the bar. After the minim bass run the bass should break into a real tune of
+its own — one that if I listen to the bass solo, it would be meaningful. I
+think this is walking bass?" Yes.
+
+Built the walking bass (`_walking_bass`): from the crotchet section onward
+(`FIGURATION_WALKING_BASS_SECTION`), the bass stops repeating one pitch and
+becomes an independent line — one note per beat, departing the bar's anchor
+and approaching the NEXT bar's anchor by step (lookahead to the next anchor).
+**Strong beats take a chord tone** (consonant with the chord-tone figure, no
+R015 strong-beat dissonance); **weak beats take a passing step** between them;
+the final beat is the step approach, chosen so the figure-close-over-bass
+vertical stays imperfect (the bar-line seam invariant). This is genuine
+2-voice counterpoint, so every beat is generated **parallel-clean at source**
+(`_walk_parallel` refuses any beat that would make a parallel perfect with the
+figure — prevention, never a repair pass, per D008/D010), and kept inside the
+no-crossing / spacing window below the figure.
+
+The bass progression now caps at crotchets (semibreve → minim → crotchet
+WALK): a quaver walk outran the available scale steps and stalled into the
+repeated notes the operator rejected, so the walk lives at crotchet pace where
+it stays melodic.
+
+Pipeline (42, 3331): **0 errors / 0 warnings**. The bass walks real lines
+(seed 42 bars 14-19: G F#-G-F#-E E-C-C-B C-D-E F#-G-A). harm_q 0.76 (the
+walking texture's passing tones, not a fault). figuration + periodic green
+(29). Residual: a bar too constrained for a clean step still repeats a note
+(rare). Ear verdict PENDING. Remaining: the climax (dominant pedal + closing
+cadenza) and S4 (applied dominants + ornaments).
+
 ## 2026-06-22 (22:45) — Prelude S3b: the bass gathers pace
 
 Operator: "both bass lines are boring, no rhythm… the bass needs to gather
