@@ -219,6 +219,44 @@ descending-fifths body visiting degrees the old {I,IV,V} loop never reached
 and not the tiled loop). figuration_test + periodic_test green (29 passed).
 Full suite + validate.py: TO RUN (runtests.cmd).
 
+## 2026-06-22 18:25 — Chromatic-planner generalisation: investigated, ruled premature
+
+Operator question: could the four-layer chromatic_planner.md ideas (Rohrmeier
+grammar, Tymoczko geometry, Schmidhuber/IDyOM selector, Farbood arc) be
+generalised to improve the diatonic music? Ran three cheap deterministic
+probes against the Bach sample corpus before committing to anything.
+
+**Findings (diagnostic only, no engine change):**
+- The Schmidhuber **learning-progress selector** has no discriminating power on
+  surface note streams (interval/pc/duration) — it only means something on the
+  grammar's T/PD/D *derivation* stream, which the diatonic models don't emit.
+  So that idea is coupled to building the grammar, not a standalone win.
+- A **Bach-distribution ruler** (per-piece KL to corpus) works and is stable:
+  our diatonic inventions sit *inside* Bach's own leave-one-out spread on
+  interval/pc (pitch surface is already in-idiom); the rtsf fantasias correctly
+  read OUTSIDE.
+- The monoculture (#0070) is an **inter-piece variety** question, not a
+  per-piece one. Mean pairwise JS within our set vs within Bach (transposition-
+  invariant features, so de-confounded): melodic-interval variety 0.64x Bach
+  (mild), **rhythmic variety 0.13x Bach (severe)** — our pieces are nearly
+  rhythmically identical to each other, and per-piece rhythm also diverges most
+  from Bach. The measurable deficit is rhythm/figuration, which NONE of the
+  chromatic-planner layers (all pitch/harmony) addresses.
+
+**Operator ruling: premature optimisation.** No ear has called rhythm a defect;
+the ratified next step (M2 Probe 2, the minuet gait) is itself the rhythmic-
+identity work; and driving a generator toward a distributional target is the
+project's named failure mode (chromatic_planner.md A.3/A.4). The ruler is kept
+as a DIAGNOSTIC to confirm a heard defect later — never as an objective. No
+target set, #0070 left as-is.
+
+**Committed:** `tools/bach_ruler.py` (the consolidated ruler; per-piece KL +
+inter-piece JS over interval/pc/duration vs the bachsamples corpus). The two
+working probes were merged into this one self-contained tool; the
+selector-falsification probe was a one-shot and discarded (its negative result
+is recorded above). Tests: none touched (analysis tool, no engine change);
+runtests.cmd not run this session — flag for the next engine-touching commit.
+
 ## 2026-06-22 — M2 Probe 1 fairness fix: binary repeats (the masked form, made audible)
 
 Operator audition of the first Probe-1 render: minuet and prelude sounded
