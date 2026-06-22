@@ -387,6 +387,36 @@ FIGURATION_FIGURE_OFFSETS: tuple[int, ...] = (2, 4, 7, 4)
 # subject). Whole-note units.
 FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
 
+# Probe-2 figure families (prelude_probe.md §5, the #0070 idiom test). The
+# deterministic lock knob `figure_family` (brief/genre field, A005: a static
+# per-piece choice replayed in the executor, never RNG in realisation) selects
+# which family the figuration renderer realises.
+VALID_FIGURE_FAMILIES: frozenset[str] = frozenset({"arpeggio", "chromatic"})
+FIGURE_FAMILY_DEFAULT: str = "arpeggio"
+
+# The chromatic family (§5.2: a REAL chromatic exemplar, not scalar-vs-triadic):
+# each strong/landing eighth is a chord tone, each weak eighth is the chromatic
+# LOWER NEIGHBOUR of the next chord tone (a semitone below it), resolving up by
+# step. Pattern over 8 eighths as (chord-tone diatonic offset above the root,
+# is_neighbour): the neighbour of a tone T sounds T-1 semitone. Opens and ends
+# on the third (chord tone) so bar seams stay consonant and diatonic.
+FIGURATION_CHROMATIC_PATTERN: tuple[tuple[int, bool], ...] = (
+    (2, False),  # third  (chord tone, downbeat)
+    (4, True),   # fifth-1 (chromatic lower neighbour, weak)
+    (4, False),  # fifth  (chord tone, resolution)
+    (7, True),   # octave-1 (chromatic lower neighbour, weak)
+    (7, False),  # octave (chord tone, beat 3)
+    (4, True),   # fifth-1 (chromatic lower neighbour, weak)
+    (4, False),  # fifth  (chord tone)
+    (2, False),  # third  (chord tone, bar-end landing)
+)
+
+# A figural chromatic tone (passing/neighbour) is licit without a harmonic-grid
+# warrant only when it is brief — a sustained chromatic note is a harmonic
+# member and must be warranted. Whole-note units (an eighth qualifies; a
+# half note does not). Amended L010.
+FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
+
 # Register targets (MIDI) for placing each voice's chord root per bar. The
 # upper (figuring) voice arpeggiates above; the lower holds the supporting
 # bass below (PD-6 figure-over-bass texture). The octave is chosen nearest

@@ -14,8 +14,17 @@ from pathlib import Path
 import pytest
 import yaml
 
+from fractions import Fraction
+
 from brief.brief_resolver import resolve
-from common.domain import CadenceSpec, FigurationSpec
+from checker.piece_checker import _check_chromatic_warrant
+from common.domain import (
+    CadenceSpec,
+    FigurationSpec,
+    HarmonicGrid,
+    HarmonicSlot,
+    Note,
+)
 from driver import compose
 from figuration.figuration_renderer import render_figuration
 from planner import formal_planner
@@ -195,6 +204,119 @@ def check_figuration_render_upper_above_lower(dirs):
             )
             checked += 1
     assert checked > 0
+
+
+# ---------------------------------------------------------------------------
+# Probe 2 — figural chromatic warrant (amended L010) and the family lock
+# ---------------------------------------------------------------------------
+
+
+def _tonic_c_grid() -> HarmonicGrid:
+    """A single C-major tonic slot over [0, 4) — no harmonic chromatic
+    warrant (raised_natural_pcs empty), so any chromatic note must earn the
+    FIGURAL warrant or be flagged."""
+    return HarmonicGrid(slots=(HarmonicSlot(
+        start=Fraction(0), end=Fraction(4), local_key="C",
+        function="T", numeral="I", root_pc=0,
+        chord_pcs=frozenset({0, 4, 7}), raised_natural_pcs=frozenset(),
+        is_dominant_prep=False,
+    ),))
+
+
+def _eighth(pitch: int, onset: Fraction, dur: Fraction = Fraction(1, 8)) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=dur, voice=0, degree=1)
+
+
+def check_figural_chromatic_neighbour_licensed():
+    """A brief C# stepping by a semitone to a licit D (chromatic passing) is
+    licensed without a grid warrant (amended L010)."""
+    notes = [
+        _eighth(60, Fraction(0)),          # C  (diatonic)
+        _eighth(61, Fraction(1, 8)),       # C# (chromatic, resolves up to D)
+        _eighth(62, Fraction(2, 8)),       # D  (diatonic, licit)
+    ]
+    faults = _check_chromatic_warrant(by_voice={0: notes}, harmonic_grid=_tonic_c_grid())
+    assert not faults, f"figural chromatic passing must be licensed: {faults}"
+
+
+def check_leap_isolated_chromatic_rejected():
+    """A C# approached AND left by leap is no passing tone — still a hard
+    fault. Falsifiable: this is the fixture the figural warrant must reject."""
+    notes = [
+        _eighth(57, Fraction(0)),          # A
+        _eighth(61, Fraction(1, 8)),       # C# (leapt to and from)
+        _eighth(65, Fraction(2, 8)),       # F
+    ]
+    faults = _check_chromatic_warrant(by_voice={0: notes}, harmonic_grid=_tonic_c_grid())
+    assert any(f.kind == "unwarranted_chromatic" for f in faults), (
+        "a leap-isolated chromatic note must remain unwarranted"
+    )
+
+
+def check_sustained_chromatic_rejected():
+    """A chromatic note longer than FIGURAL_CHROMATIC_MAX_DURATION is a
+    harmonic member, not figuration — still a hard fault even though it
+    resolves by a semitone. Falsifiable: proves the duration cap bites."""
+    notes = [
+        _eighth(60, Fraction(0)),
+        _eighth(61, Fraction(1, 8), dur=Fraction(1, 2)),  # C# half note
+        _eighth(62, Fraction(5, 8)),
+    ]
+    faults = _check_chromatic_warrant(by_voice={0: notes}, harmonic_grid=_tonic_c_grid())
+    assert any(f.kind == "unwarranted_chromatic" for f in faults), (
+        "a sustained chromatic note must not earn the figural warrant"
+    )
+
+
+def check_figure_family_validated(dirs):
+    """An unknown figure_family is a hard error (no silent fallback)."""
+    with pytest.raises(ValueError, match="figure_family"):
+        resolve(
+            genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
+            brief={"genre": "prelude", "figure_family": "wholetone"},
+        )
+
+
+def check_chromatic_prelude_faultless_and_chromatic(dirs):
+    """The chromatic family renders fault-free AND introduces genuinely
+    out-of-key pitch classes the arpeggio family never sounds (so the
+    contrast is chromatic-vs-arpeggio, not scalar-vs-triadic)."""
+    arp = compose(
+        brief_dict={"genre": "prelude", "seed": 3331, "home_key": "C",
+                    "figure_family": "arpeggio"},
+        output_dir=None, total_bars=34, trace=False, humanise_profile=None,
+    )
+    chrom = compose(
+        brief_dict={"genre": "prelude", "seed": 3331, "home_key": "C",
+                    "figure_family": "chromatic"},
+        output_dir=None, total_bars=34, trace=False, humanise_profile=None,
+    )
+    assert not [f for f in chrom.faults if f.severity == "error"], (
+        f"chromatic prelude has hard faults: "
+        f"{[(f.kind, f.detail) for f in chrom.faults if f.severity == 'error']}"
+    )
+    arp_pcs = {n.pitch % 12 for n in arp.notes}
+    chrom_pcs = {n.pitch % 12 for n in chrom.notes}
+    new_pcs = chrom_pcs - arp_pcs
+    assert new_pcs, (
+        "the chromatic family must sound pitch classes the arpeggio never does"
+    )
+    # The two families must produce different surfaces on the same brief.
+    assert [n.pitch for n in arp.notes] != [n.pitch for n in chrom.notes]
+
+
+def check_default_family_is_arpeggio(dirs):
+    """Omitting figure_family yields the arpeggio family (Probe-1 default)."""
+    default = compose(
+        brief_dict={"genre": "prelude", "seed": 3331, "home_key": "C"},
+        output_dir=None, total_bars=34, trace=False, humanise_profile=None,
+    )
+    arp = compose(
+        brief_dict={"genre": "prelude", "seed": 3331, "home_key": "C",
+                    "figure_family": "arpeggio"},
+        output_dir=None, total_bars=34, trace=False, humanise_profile=None,
+    )
+    assert [n.pitch for n in default.notes] == [n.pitch for n in arp.notes]
 
 
 def check_prelude_renders_fault_free(dirs):

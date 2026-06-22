@@ -672,6 +672,7 @@ def compose(
             figuration_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bl,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                figure_family=brief.figure_family,
             )
             all_notes.extend(figuration_notes)
             tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)

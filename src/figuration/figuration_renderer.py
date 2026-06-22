@@ -20,10 +20,12 @@ import logging
 from fractions import Fraction
 
 from common.constants import (
+    FIGURATION_CHROMATIC_PATTERN,
     FIGURATION_FIGURE_NOTE_VALUE,
     FIGURATION_FIGURE_OFFSETS,
     FIGURATION_LOWER_TARGET_MIDI,
     FIGURATION_UPPER_TARGET_MIDI,
+    VALID_FIGURE_FAMILIES,
 )
 from common.domain import (
     FigurationSpec,
@@ -115,35 +117,104 @@ def _bar_figure_positions(
     return onsets
 
 
+def _bar_base_positions(
+    bar: int,
+    spec: FigurationSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    max_offset: int,
+) -> tuple[HarmonicSlot, int, int]:
+    """The bar's slot and the upper/lower diatonic base positions
+    (octave * 7 + root degree - 1), with each voice's octave chosen near
+    its register target. Shared by both figure families."""
+    upper_voice: int = spec.lead_voice
+    lower_voice: int = 1 - upper_voice
+    bar_start: Fraction = (bar - 1) * bar_length
+    slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
+    root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
+    upper_oct: int = _voice_octave(
+        root_degree=root_degree, frame_key=frame_key,
+        target_midi=FIGURATION_UPPER_TARGET_MIDI, max_offset=max_offset,
+        inst_low=scoring.assignments[upper_voice].sounding_low,
+        inst_high=scoring.assignments[upper_voice].sounding_high,
+    )
+    lower_oct: int = _voice_octave(
+        root_degree=root_degree, frame_key=frame_key,
+        target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
+        inst_low=scoring.assignments[lower_voice].sounding_low,
+        inst_high=scoring.assignments[lower_voice].sounding_high,
+    )
+    return (
+        slot,
+        upper_oct * 7 + (root_degree - 1),
+        lower_oct * 7 + (root_degree - 1),
+    )
+
+
+def _spell_chord_tone(natural_midi: int, slot: HarmonicSlot) -> int:
+    """Raise a natural chord-tone MIDI by a semitone where the slot warrants
+    it (a leading tone under a functioning dominant — the OD-1/B2 chord
+    raise). Inline equivalent of spell_lines' chord-raise pass for a leaping
+    figure (no stepwise-descent exception applies to an arpeggio); used by
+    the chromatic path, which computes final MIDI directly so its explicit
+    chromatic neighbours bypass spell_lines."""
+    if natural_midi % 12 in slot.raised_natural_pcs:
+        return natural_midi + 1
+    return natural_midi
+
+
 def render_figuration(
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    figure_family: str,
 ) -> list[Note]:
-    """Render one figuration span to Notes (figure over bass).
+    """Render one figuration span to Notes (figure over bass), in the
+    family the lock selects (Probe 2 / prelude_probe.md §5).
 
-    Per bar, the slot chord (from the progression grid) is realised as:
-    the upper voice arpeggiating chord tones at a fixed subdivision (the
-    figure), the lower voice sustaining the chord root (the bass). Pitches
-    are natural-scale MIDI in the span's own key, then grid-spelled
-    (spell_lines) so dominant leading tones sound. Both voices are sorted
-    by onset; the caller threads them with the rest of the piece.
+    Per bar the slot chord (from the progression grid) is realised as a
+    figure in the upper voice over a held bass root in the lower voice.
+    The "arpeggio" family arpeggiates chord tones (Probe 1); the
+    "chromatic" family threads chromatic lower neighbours between them.
+    Both voices are sorted by onset; the caller threads them with the
+    rest of the piece.
 
     No-parallel-perfect by construction: the bass is static within each
     bar, so the moving upper voice over it is oblique motion (never
     parallel); the figure opens each bar on the third, so consecutive bar
     downbeats are parallel thirds, never octaves (D013).
     """
+    assert figure_family in VALID_FIGURE_FAMILIES, (
+        f"unknown figure_family {figure_family!r}"
+    )
+    if figure_family == "chromatic":
+        return _render_chromatic_span(
+            spec=spec, scoring=scoring, bar_length=bar_length,
+            harmonic_grid=harmonic_grid,
+        )
+    return _render_arpeggio_span(
+        spec=spec, scoring=scoring, bar_length=bar_length,
+        harmonic_grid=harmonic_grid,
+    )
+
+
+def _render_arpeggio_span(
+    spec: FigurationSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    harmonic_grid: HarmonicGrid,
+) -> list[Note]:
+    """The arpeggio family (Probe 1): chord tones only, natural-scale MIDI
+    grid-spelled by spell_lines (dominant leading tones sound)."""
     upper_voice: int = spec.lead_voice
     lower_voice: int = 1 - upper_voice
     frame_key: str = spec.from_key
     root_pc, mode = parse_key(key=frame_key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-
-    upper_inst = scoring.assignments[upper_voice]
-    lower_inst = scoring.assignments[lower_voice]
     max_offset: int = max(FIGURATION_FIGURE_OFFSETS)
 
     # (onset, duration, natural-midi, degree) per voice, before spelling.
@@ -154,27 +225,12 @@ def render_figuration(
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
-        # The whole-bar slot's root anchors the bar's chord; the figure
-        # then reads each note's own slot (sub-bar prep splits, if any).
-        bar_slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
-        root_degree: int = _root_degree_in_frame(
-            slot=bar_slot, frame_key=frame_key,
+        _slot, upper_base_pos, lower_base_pos = _bar_base_positions(
+            bar=bar, spec=spec, scoring=scoring, bar_length=bar_length,
+            harmonic_grid=harmonic_grid, frame_key=frame_key,
+            max_offset=max_offset,
         )
 
-        upper_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=frame_key,
-            target_midi=FIGURATION_UPPER_TARGET_MIDI, max_offset=max_offset,
-            inst_low=upper_inst.sounding_low, inst_high=upper_inst.sounding_high,
-        )
-        lower_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=frame_key,
-            target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
-            inst_low=lower_inst.sounding_low, inst_high=lower_inst.sounding_high,
-        )
-        upper_base_pos: int = upper_oct * 7 + (root_degree - 1)
-        lower_base_pos: int = lower_oct * 7 + (root_degree - 1)
-
-        # Upper voice: the broken-chord figure.
         onsets: list[Fraction] = _bar_figure_positions(
             bar_start=bar_start, bar_end=bar_end,
         )
@@ -182,28 +238,23 @@ def render_figuration(
             dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
             offset: int = FIGURATION_FIGURE_OFFSETS[i % len(FIGURATION_FIGURE_OFFSETS)]
             pos: int = upper_base_pos + offset
-            midi: int = diatonic_pos_to_midi(
-                pos=pos, root_pc=root_pc, scale=scale,
-            )
-            degree: int = (pos % 7) + 1
-            raw[upper_voice].append((onset, dur, midi, degree))
+            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+            raw[upper_voice].append((onset, dur, midi, (pos % 7) + 1))
 
-        # Lower voice: the supporting bass, one held root per bar.
         bass_midi: int = diatonic_pos_to_midi(
             pos=lower_base_pos, root_pc=root_pc, scale=scale,
         )
         raw[lower_voice].append(
-            (bar_start, bar_end - bar_start, bass_midi, root_degree),
+            (bar_start, bar_end - bar_start, bass_midi, (lower_base_pos % 7) + 1),
         )
 
     get_tracer().trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
-        f"{spec.start_bar + spec.bars - 1} in {frame_key}: broken-chord "
+        f"{spec.start_bar + spec.bars - 1} in {frame_key}: arpeggio "
         f"figure (v{upper_voice}) over held bass (v{lower_voice})"
     )
 
-    # Chromatic spelling over both lines together against the grid — the
-    # same coordinated pass the other renderers use (one mode per slot).
+    # Coordinated chromatic spelling over both lines against the grid.
     ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = sorted(
         raw.items(),
     )
@@ -216,7 +267,6 @@ def render_figuration(
         ],
         grid=harmonic_grid,
     )
-
     notes: list[Note] = []
     for (voice, items), pitches in zip(ordered, spelled):
         for (onset, dur, _nat, degree), pitch in zip(items, pitches):
@@ -224,5 +274,77 @@ def render_figuration(
                 pitch=pitch, onset=onset, duration=dur, voice=voice,
                 degree=degree,
             ))
+    notes.sort(key=lambda n: (n.onset, n.voice))
+    return notes
+
+
+def _render_chromatic_span(
+    spec: FigurationSpec,
+    scoring: Scoring,
+    bar_length: Fraction,
+    harmonic_grid: HarmonicGrid,
+) -> list[Note]:
+    """The chromatic family (Probe 2, §5.2): each weak eighth is the
+    chromatic LOWER NEIGHBOUR of the next chord tone (a semitone below it,
+    resolving up by step). Final MIDI is computed directly — the explicit
+    chromatic neighbours bypass spell_lines (whose chord-raise pass is
+    applied inline to chord tones via _spell_chord_tone). Every chromatic
+    neighbour resolves by a semitone to a licit chord tone, so the figural
+    chromatic warrant (amended L010) licenses it; the neighbours fall on
+    weak beats, so no strong-beat dissonance arises."""
+    upper_voice: int = spec.lead_voice
+    lower_voice: int = 1 - upper_voice
+    frame_key: str = spec.from_key
+    root_pc, mode = parse_key(key=frame_key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    max_offset: int = max(off for off, _n in FIGURATION_CHROMATIC_PATTERN)
+
+    notes: list[Note] = []
+    for bar in range(spec.start_bar, spec.start_bar + spec.bars):
+        bar_start: Fraction = (bar - 1) * bar_length
+        bar_end: Fraction = bar * bar_length
+        slot, upper_base_pos, lower_base_pos = _bar_base_positions(
+            bar=bar, spec=spec, scoring=scoring, bar_length=bar_length,
+            harmonic_grid=harmonic_grid, frame_key=frame_key,
+            max_offset=max_offset,
+        )
+
+        onsets: list[Fraction] = _bar_figure_positions(
+            bar_start=bar_start, bar_end=bar_end,
+        )
+        for i, onset in enumerate(onsets):
+            dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
+            offset, is_neighbour = FIGURATION_CHROMATIC_PATTERN[
+                i % len(FIGURATION_CHROMATIC_PATTERN)
+            ]
+            pos: int = upper_base_pos + offset
+            chord_tone: int = _spell_chord_tone(
+                natural_midi=diatonic_pos_to_midi(
+                    pos=pos, root_pc=root_pc, scale=scale,
+                ),
+                slot=slot,
+            )
+            midi: int = chord_tone - 1 if is_neighbour else chord_tone
+            notes.append(Note(
+                pitch=midi, onset=onset, duration=dur, voice=upper_voice,
+                degree=(pos % 7) + 1,
+            ))
+
+        bass_midi: int = _spell_chord_tone(
+            natural_midi=diatonic_pos_to_midi(
+                pos=lower_base_pos, root_pc=root_pc, scale=scale,
+            ),
+            slot=slot,
+        )
+        notes.append(Note(
+            pitch=bass_midi, onset=bar_start, duration=bar_end - bar_start,
+            voice=lower_voice, degree=(lower_base_pos % 7) + 1,
+        ))
+
+    get_tracer().trace_decision(
+        f"L2f Figuration bars {spec.start_bar}-"
+        f"{spec.start_bar + spec.bars - 1} in {frame_key}: chromatic-neighbour "
+        f"figure (v{upper_voice}) over held bass (v{lower_voice})"
+    )
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

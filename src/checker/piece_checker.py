@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
+    FIGURAL_CHROMATIC_MAX_DURATION,
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_DEFAULT_RANGE,
     PIECE_ERROR_KINDS,
@@ -31,7 +32,7 @@ from common.constants import (
     PIECE_VERTICAL_MIN_DURATION,
     PIECE_WARNING_KINDS,
 )
-from common.domain import HarmonicGrid, Note
+from common.domain import HarmonicGrid, HarmonicSlot, Note
 from planner.harmonic_planner import natural_scale_pcs, slot_at
 from subject_generator.metre import bar_length, is_strong_beat_onset
 
@@ -142,7 +143,7 @@ def check_piece(
         ))
     if harmonic_grid is not None:
         faults.extend(_check_chromatic_warrant(
-            notes=notes,
+            by_voice=by_voice,
             harmonic_grid=harmonic_grid,
         ))
         faults.extend(_check_cross_relations(
@@ -322,48 +323,92 @@ def _assign_severities(
     ]
 
 
+def _pitch_is_licit(pitch: int, slot: HarmonicSlot) -> bool:
+    """A pitch licensed by its slot's HARMONIC warrant (amended L007/L010):
+    diatonic to the slot's natural scale, a raised diatonic the slot
+    requires (raised_natural_pcs), or the melodic-minor 6th in a slot that
+    raises the 7th."""
+    scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
+    pc: int = pitch % 12
+    if pc in scale:
+        return True
+    natural: int = (pc - 1) % 12
+    return (
+        natural in slot.raised_natural_pcs
+        or (natural == scale[5] and scale[6] in slot.raised_natural_pcs)
+    )
+
+
 def _check_chromatic_warrant(
-    notes: list[Note],
+    by_voice: dict[int, list[Note]],
     harmonic_grid: HarmonicGrid,
 ) -> list[PieceFault]:
-    """Amended L007/L010 (OD-1/B2): a sounded pitch outside its slot's
-    natural scale is licensed only as a raised diatonic the slot
-    requires (raised_natural_pcs — leading tones under functioning
-    dominants, including tonicised degrees) or as the melodic-minor
-    6th in a slot that raises the 7th. Anything else is unwarranted
+    """Amended L007/L010 (OD-1/B2; figural amendment 2026-06-22): a sounded
+    pitch outside its slot's natural scale is licensed as a raised diatonic
+    the slot requires (raised_natural_pcs — leading tones under functioning
+    dominants) or the melodic-minor 6th (the HARMONIC warrant), OR as a brief
+    FIGURAL chromatic tone — a passing/neighbour note that steps by a semitone
+    to a harmonically licit pitch in the adjacent same-voice note (the
+    chromatic passing tone / chromatic neighbour the prelude figure idiom
+    needs, prelude_probe.md §5.2). A sustained chromatic note
+    (> FIGURAL_CHROMATIC_MAX_DURATION) is a harmonic member, not figuration,
+    and still requires the harmonic warrant. Anything else is unwarranted
     chromaticism."""
     faults: list[PieceFault] = []
-    for n in sorted(notes, key=lambda n: (n.onset, n.voice)):
-        slot = slot_at(grid=harmonic_grid, onset=n.onset)
-        scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
-        pc: int = n.pitch % 12
-        if pc in scale:
-            continue
-        natural: int = (pc - 1) % 12
-        licensed: bool = (
-            natural in slot.raised_natural_pcs
-            or (natural == scale[5] and scale[6] in slot.raised_natural_pcs)
-        )
-        if licensed:
-            continue
-        if natural in scale:
-            detail: str = (
-                f"raised pitch {n.pitch} (pc {pc}) lacks dominant-function "
-                f"warrant in slot {slot.numeral} {slot.function} "
-                f"of {slot.local_key}"
-            )
-        else:
-            detail = (
-                f"pitch {n.pitch} (pc {pc}) is neither diatonic to "
-                f"{slot.local_key} nor a raised diatonic"
-            )
-        faults.append(PieceFault(
-            kind="unwarranted_chromatic",
-            onset=n.onset,
-            voices=(n.voice,),
-            detail=detail,
-        ))
+    for voice in sorted(by_voice):
+        vnotes: list[Note] = by_voice[voice]
+        for i, n in enumerate(vnotes):
+            slot = slot_at(grid=harmonic_grid, onset=n.onset)
+            if _pitch_is_licit(pitch=n.pitch, slot=slot):
+                continue
+            # Figural warrant: a brief chromatic note stepping by a semitone
+            # to a licit neighbour (its resolution) is a passing/neighbour
+            # tone, licensed without a grid warrant.
+            if n.duration <= FIGURAL_CHROMATIC_MAX_DURATION and (
+                _steps_to_licit(vnotes, i + 1, n, harmonic_grid)
+                or _steps_to_licit(vnotes, i - 1, n, harmonic_grid)
+            ):
+                continue
+            scale: tuple[int, ...] = natural_scale_pcs(key=slot.local_key)
+            pc: int = n.pitch % 12
+            natural: int = (pc - 1) % 12
+            if natural in scale:
+                detail: str = (
+                    f"raised pitch {n.pitch} (pc {pc}) lacks dominant-function "
+                    f"warrant in slot {slot.numeral} {slot.function} "
+                    f"of {slot.local_key}"
+                )
+            else:
+                detail = (
+                    f"pitch {n.pitch} (pc {pc}) is neither diatonic to "
+                    f"{slot.local_key} nor a raised diatonic, and is not a "
+                    f"figural chromatic (no semitone resolution to a licit tone)"
+                )
+            faults.append(PieceFault(
+                kind="unwarranted_chromatic",
+                onset=n.onset,
+                voices=(n.voice,),
+                detail=detail,
+            ))
     return faults
+
+
+def _steps_to_licit(
+    vnotes: list[Note],
+    j: int,
+    n: Note,
+    harmonic_grid: HarmonicGrid,
+) -> bool:
+    """True iff vnotes[j] exists, sits a semitone from *n*, and is itself a
+    harmonically licit pitch at its own slot — i.e. *n* resolves (or is
+    approached) by a semitone to a licit tone (the figural-chromatic warrant)."""
+    if not 0 <= j < len(vnotes):
+        return False
+    nbr: Note = vnotes[j]
+    if abs(n.pitch - nbr.pitch) != 1:
+        return False
+    nbr_slot = slot_at(grid=harmonic_grid, onset=nbr.onset)
+    return _pitch_is_licit(pitch=nbr.pitch, slot=nbr_slot)
 
 
 def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:

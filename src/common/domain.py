@@ -366,6 +366,10 @@ class ResolvedBrief:
     # no subject). Many genres share one model. Defaults to "imitative" so
     # every existing genre and construction site is unaffected.
     composition_model:      str = "imitative"
+    # The figure family for the figuration model (Probe 2, the #0070 idiom
+    # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
+    # Deterministic per piece (A005). Inert for the imitative model.
+    figure_family:          str = "arpeggio"
 
 
 @dataclass(frozen=True)

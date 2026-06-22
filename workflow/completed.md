@@ -1,5 +1,85 @@
 # Completed
 
+## 2026-06-22 13:01 WEST — Probe 2: the #0070 idiom test (chromatic vs arpeggio figure families)
+
+Probe 1 having passed (the prelude reads as a distinct genre), the gate
+(prelude_probe.md §9, PD-3) fired Probe 2: hold the prelude form constant,
+vary ONLY the figure family, and ask by ear whether figure-idiom drives
+character. Operator ruled (2026-06-22) for the spec-faithful **chromatic vs
+arpeggio** contrast (§5.2), which required amending a Tier-1 law.
+
+**Built:**
+- **Figure-family lock (A005-clean).** `figure_family` brief/genre field
+  ("arpeggio" | "chromatic"), validated in `brief_resolver`, on
+  `ResolvedBrief`, threaded driver → `render_figuration`. A static per-piece
+  choice replayed in the executor — no RNG in realisation. Default "arpeggio"
+  (Probe-1 output byte-identical).
+- **The chromatic family** (`figuration_renderer._render_chromatic_span`):
+  each weak eighth is the chromatic LOWER NEIGHBOUR of the next chord tone
+  (a semitone below, resolving up), chord tones on strong/landing beats.
+  Final MIDI computed inline (`_spell_chord_tone` for warranted leading tones)
+  so the explicit chromatic neighbours bypass spell_lines. The fifth's
+  neighbour is reliably out-of-key (F# under G in C, C# under D in G), so the
+  surface is genuinely chromatic, not scalar-vs-triadic.
+- **Tier-1 warrant amendment (L010, figural).** `piece_checker.
+  _check_chromatic_warrant` now licenses a BRIEF chromatic tone
+  (≤ FIGURAL_CHROMATIC_MAX_DURATION = 1/4) that steps by a semitone to a
+  harmonically-licit pitch in the adjacent same-voice note (a chromatic
+  passing tone / neighbour). A sustained chromatic note still needs the
+  harmonic warrant. laws.md L010 amended in the same commit.
+
+**Tests:** `tests/figuration_test.py` now 16 (added: warrant licenses a
+figural passing tone; REJECTS a leap-isolated chromatic; REJECTS a sustained
+chromatic — the duration cap bites; figure_family validated; chromatic
+prelude faultless AND sounds out-of-key pcs the arpeggio never does; default
+== arpeggio). Regression: piece_checker + brief_resolver + formal/harmonic
+125/125 green. validate.py clean. **Full suite (`runtests.cmd`) NOT run —
+left for the operator.**
+
+**Pipeline A/B (same brief Full/3331, C, 34 bars, harpsichord/baroque):**
+`output/prelude_probe2/{arpeggio,chromatic}/prelude_C_3331.{note,mid,trace}`.
+Both **0 errors, 0 warnings**, 286 notes. Deterministic.
+
+### Bob → Chaz checkpoint
+
+**Bob (perceptual, .note/.trace — high confidence on the visible data; the
+character verdict is the operator's ear):**
+Same skeleton in both: a hand spinning a figure each bar over a slow tread of
+bass, I–IV–V–I, out to the dominant and home. But the surface is repainted.
+The arpeggio version steps cleanly through the chord — E, G, C, G — open air
+between the notes. The chromatic version slides into every arrival from a
+semitone below: E, *F‑sharp*, G, then *B*, C; in the dominant bars it leans
+through *C‑sharp* onto D and *F‑sharp* onto G. Every chord tone is now
+approached by a little half‑step sigh, so the line reads as oiled, sinuous,
+faintly aching where the plain arpeggio read as bright and square. It is the
+same harmony and the same shape wearing a different skin. Whether the ear
+hears that skin as a *different character* — enough to say figure‑idiom drives
+the affect, and so settle #0070 — is the call I leave to the audition. What I
+can report: the chromatic inflections are real out‑of‑key notes, not a busier
+diatonic line, and the close is as clean as the arpeggio (no clashes).
+
+**Chaz (architectural, disjoint vocabulary):**
+Bob says "the chromatic version slides in from a semitone below every arrival."
+Cause: `_render_chromatic_span` emits `FIGURATION_CHROMATIC_PATTERN` — weak
+eighths carry `chord_tone - 1` semitone, strong/landing eighths the chord tone;
+the family is selected by `brief.figure_family` (the deterministic lock) routed
+driver → `render_figuration`. Bob says "real out-of-key notes, but the close is
+clean (no faults)." Cause: each neighbour resolves by +1 semitone to a licit
+chord tone, so `_check_chromatic_warrant`'s amended figural clause licenses it
+(brief + semitone-to-licit); neighbours sit on weak beats, so the strong-beat
+dissonance check never fires — 0 errors, 0 warnings. Bob says "same harmony and
+shape." Cause: identical grid and `FigurationSpec` placement; only the upper
+voice's per-eighth pitch generation differs by family. The arpeggio path is
+untouched (still spell_lines) — `default == arpeggio` byte-identical, so Probe 1
+is preserved. No unwired mechanism reused; the chromatic family + the L010
+figural warrant are the new #0070 machinery the spec named.
+
+**Status: awaiting operator audition.** Probe 2 passes iff the chromatic and
+arpeggio preludes sound *different in character*. A pass → **finish #0070**
+(the head→family figure steer) with confidence. A fail → **re-aim #0070**
+(the lever is harmonic rhythm / register / the solve, not figure family).
+#0070's finding file stays untouched until that verdict.
+
 ## 2026-06-22 12:20 WEST — Probe 1: the figuration (prelude) composition_model, branch-in-place
 
 First non-imitative `composition_model` shipped (prelude_probe.md, PD-1 GO).

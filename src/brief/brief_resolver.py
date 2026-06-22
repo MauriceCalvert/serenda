@@ -13,10 +13,12 @@ from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
 from exordium.exordium_recipe import load_recipe
 from common.constants import (
     _ROOT,
+    FIGURE_FAMILY_DEFAULT,
     HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_JOURNEY_SALT,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_EXORDIUM,
+    VALID_FIGURE_FAMILIES,
 )
 
 DEFAULT_SEED: int = 42
@@ -96,6 +98,16 @@ def resolve(
             f"got {composition_model!r}"
         )
     is_imitative = composition_model == "imitative"
+
+    # Probe 2 figure-family lock (figuration model only): the deterministic
+    # idiom selector. Defaults to the arpeggio family; validated against the
+    # closed set so a typo is a hard error, not a silent fallback.
+    figure_family = str(merged.get("figure_family", FIGURE_FAMILY_DEFAULT))
+    if figure_family not in VALID_FIGURE_FAMILIES:
+        raise ValueError(
+            f"figure_family must be in {VALID_FIGURE_FAMILIES}, "
+            f"got {figure_family!r}"
+        )
 
     if is_imitative:
         subject_length_bars = merged.get("subject_length_bars")
@@ -390,6 +402,7 @@ def resolve(
     return ResolvedBrief(
         genre=brief["genre"],
         composition_model=composition_model,
+        figure_family=figure_family,
         affect=affect_name,
         mode=mode,
         home_key=home_key,
