@@ -5,7 +5,7 @@ severity: low
 scope: episode/episode_solver, episode/episode_renderer
 rules: [D013]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # The joint pair solve misses a parallel between a voice's consecutive notes across a rest/gap
@@ -121,4 +121,14 @@ M0 set {13,42,3331}) that is **already detected** (it surfaces as error
 `10.4`). Recommend: treat as #0062-episode was — **defer the prevention into
 the [[0070-episode-figuration-head-agnostic-so-distinctive-heads-are-inaudible]]
 figuration rebuild** rather than bolt a rest-awareness pass onto the core
-guard. Disposition decision pending operator (open vs wontfix-defer).
+guard.
+
+## Resolution (2026-06-22) — WONTFIX as standalone; deferred to #0070
+
+Operator chose deferral. Marked `wontfix` as a standalone item: the prevention
+(rest-aware previous-attack tracking in the joint-solve parallel guard) is
+folded into the [[0070-episode-figuration-head-agnostic-so-distinctive-heads-are-inaudible]]
+figuration rebuild, exactly as the #0062 episode sub-class was. The parallel
+remains DETECTED (checker error 10.4) — that is the standing contract — and it
+is a single non-accepted seed (200 ∉ M0 {13,42,3331}). No bolt-on change to
+the core parallel guard.
