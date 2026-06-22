@@ -1,5 +1,57 @@
 # Completed
 
+## 2026-06-22 18:30 WEST — #0070 re-aimed (wontfix): chromatic character lives in the figuration model, not invention episodes
+
+The "finish #0070" branch (prelude_probe.md §9, PD-3) was built end to end —
+the head→family episode figure steer, a chromatic figure family, and finally a
+solver chromatic-passing channel — and auditioned A/B (chromatic-head vs
+triadic-head invention, A minor / Klage, same seed). **The operator's ear ruled
+it does not change character; #0070 is wontfix, re-aimed.** All experimental
+code was reverted (working tree clean); only the finding, this log, and
+prelude_probe.md §9 record the outcome.
+
+**What was tried (and why each failed):**
+1. Family descriptor + `archetype → family` steer (laws-clean, A005). Inert on
+   the scalar/triadic axis: figure family is gap-GEOMETRY-bound (short gaps ⇒
+   leaps, long gaps ⇒ runs), so a scalar head and a triadic head render
+   identically — the head cannot override geometry.
+2. The chromatic axis is the only geometry-independent one. Post-solve
+   inflection produced WRONG notes (the chromatic tone leaps to the arrival
+   instead of resolving by step; and verticals it never priced). Step-resolving
+   neighbours only → clean but ≈1 chromatic tone per piece (too faint).
+3. A real solver change (chromatic-passing channel exempting the anti-stasis
+   veto so a passing tone may share a neighbour's pitch level, priced as a
+   step) placed dense passing tones — but they leap in/out in the bass and at
+   register boundaries (co-equal counterpoint moves both voices), reading as
+   wrong notes; gated to the upper voice it went sparse again.
+
+**The architectural finding (the re-aim).** Probe 2 proved figure-idiom drives
+character — but in the prelude's **figure-over-bass** texture, where a held bass
+keeps the chromatic upper line clean by construction (oblique motion, no leap,
+no clash). It does NOT transplant to the invention's two co-equal moving
+voices. So audible chromatic character is a property of the figuration
+`composition_model`, not of invention episodes; invention blandness is a
+genre-pluralism question (a chromatic-charactered keyboard piece *is* a
+prelude), pursued via genre_pluralism.md — not by chromaticising episodes.
+
+**Bob (perceptual — the only verdict that mattered):** chromatic-head and
+triadic-head inventions did not sound different in character; the chromatic
+inflections read as occasional wrong/harsh notes (a leaning tone that leaps
+away, a clash against the moving partner), not as colour. The prelude's
+chromatic family, by contrast, sounds like character — that texture is the
+difference. Operator ear, decisive.
+
+**Chaz (architectural — diagnosis only):** the seam was clean to build (a data
+descriptor, one ranking key, an optional solver channel threaded planner→
+executor, no RNG, non-chromatic pieces byte-identical). The wall is not the
+wiring but the texture: a chromatic passing tone requires stepwise approach AND
+departure AND an undisturbed vertical; co-equal two-voice counterpoint supplies
+none reliably, whereas figure-over-bass supplies all three. The constraint is
+in the composition_model, exactly where genre_pluralism.md places it.
+
+**Disposition:** #0070 → `wontfix` with `## Resolution`. Working tree reverted
+to master state; no code shipped. validate.py clean.
+
 ## 2026-06-22 13:01 WEST — Probe 2: the #0070 idiom test (chromatic vs arpeggio figure families)
 
 Probe 1 having passed (the prelude reads as a distinct genre), the gate

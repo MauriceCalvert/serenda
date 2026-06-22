@@ -293,8 +293,24 @@ weakest test setting, risking an inert-wiring false close — forbidden by
 - Probe 2 says it does not → **re-aim #0070** (the lever is harmonic
   rhythm / register / the solve, not figure family).
 
-Queue note: `todo.cmd` will still list #0070 as READY (the finding is
-unedited by design). This gate lives here and in `workflow/completed.md`.
+### Outcome of the "finish #0070" branch (2026-06-22): re-aimed by ear
+
+The head→episode figure steer was built end to end and auditioned. The
+operator's ear ruled it does **not** make a chromatic-head invention sound
+different in character from a triadic-head one, so #0070 is **wontfix
+(re-aimed)** — see its `## Resolution`. The decisive finding: Probe 2's result
+("figure-idiom drives character") holds **only in the figure-over-bass texture
+of the prelude**, where the held bass keeps the chromatic line clean by
+construction. It does NOT transplant to the invention's co-equal episode
+counterpoint, where a chromatic passing/neighbour either leaps or clashes
+(both voices move). So audible per-piece chromatic character is a property of
+the **figuration `composition_model`** (this probe's own deliverable), not of
+invention episodes. The blandness of inventions is a genre-pluralism question,
+not an episode-figuration one. All experimental episode-chromatic code was
+reverted; the finding records why so it is not rebuilt.
+
+Queue note: `todo.cmd` will no longer list #0070 as READY (now `wontfix`).
+This gate and its outcome live here and in `workflow/completed.md`.
 
 ---
 

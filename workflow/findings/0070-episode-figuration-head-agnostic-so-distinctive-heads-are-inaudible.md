@@ -2,7 +2,7 @@
 id: 70
 slug: episode-figuration-head-agnostic-so-distinctive-heads-are-inaudible
 severity: medium
-disposition: open
+disposition: wontfix
 scope: episode (Phase F figuration), subject_generator
 rules: [D005, D004]
 blocked_by: []
@@ -103,3 +103,45 @@ Related: [[corpus-learning-postmortem]] (don't learn structure),
 `docs/Tier3_Design/subject_gestures.md` (the figure-driven thesis),
 `docs/Tier3_Design/composer_gesture_steering.md` (the head-side work this
 exposes the ceiling of).
+
+## Resolution — wontfix (re-aimed, operator ear ruling 2026-06-22)
+
+The head→episode figure steer was built and auditioned end to end, and the
+operator's ear ruled it does NOT make a chromatic-head invention sound
+different in character from a triadic-head one. The lever is re-aimed, not
+the blandness concern dismissed: **audible head character in the invention is
+not reachable by steering episode figuration**, for two structural reasons
+discovered by building it:
+
+1. **Scalar vs triadic is gap-geometry-bound, not head-steerable.** In the
+   diminution pool a figure's idiom family is a function of the gap it fills
+   (short gaps ⇒ leaps/triadic, long gaps ⇒ runs/scalar). The head cannot
+   override geometry, so a scalar head and a triadic head render *identically*.
+   The family descriptor + `archetype → family` steer is laws-clean and A005
+   deterministic, but inert on this axis.
+
+2. **The chromatic axis is the only geometry-independent one, and it does not
+   transplant to co-equal episode counterpoint.** Four approaches were tried
+   (post-solve inflection; clean step-resolving neighbours only; a solver
+   chromatic-passing channel exempting the anti-stasis veto so a passing tone
+   may share a neighbour's pitch level; the same gated to the upper voice).
+   Each yielded either WRONG notes (the chromatic tone leaps in/out, or clashes
+   vertically, because both voices move) or colour too faint to change
+   character (≈1 clean chromatic tone per 30-bar piece). A chromatic
+   passing/neighbour needs stepwise voice-leading on both sides AND an
+   undisturbed vertical; the invention's two co-equal moving voices supply
+   neither reliably.
+
+**Where the character actually lives (the re-aim).** The prelude probe (Probe
+2, `docs/Tier3_Design/prelude_probe.md`) PROVED figure-idiom drives character —
+but in **figure-over-bass** texture, where the held bass makes the chromatic
+upper line clean by construction (oblique motion, no leap, no clash). So the
+audible chromatic character is a property of the **figuration `composition_
+model`** (the prelude), not of invention episodes. Invention blandness is a
+genre-pluralism question (a chromatic-charactered keyboard piece *is* a
+prelude, which already works), not an episode-figuration defect.
+
+Do not re-attempt the head→episode chromatic steer. The genre-pluralism
+programme (`docs/Tier3_Design/genre_pluralism.md`) is the route to audible
+per-piece character. All experimental code was reverted; this finding records
+why, so the lever is not rebuilt.
