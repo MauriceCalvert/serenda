@@ -57,7 +57,7 @@ resolve-time assert on any swapped/mined pool, and was a hard reject on a soft
 property). Gesture admission is now unconditional; a mined pool no longer
 collides with a per-affect name list. See `docs/Tier3_Design/composer_gesture_steering.md`
 §2.1 and the 2026-06-21 Phase-2.1 entry in `workflow/completed.md`. The footprint
-below is the survey that was actioned (kept for the record); #0068 captures the
+below is the survey that was actioned (kept for the record); #0069 captures the
 one regression it surfaced (an episode-infeasible subject hard-aborts the renderer).
 
 Footprint (surveyed, NOT yet changed):

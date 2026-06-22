@@ -61,7 +61,7 @@ change).
 
 Delivered this cycle (each its own commit, suite green + validate.py OK):
 - **Phase 1** -- per-composer miner + tonal-habitat provenance (`gestures/`).
-- **Phase 2.1** -- affect gesture allow-list removed at source; #0068 filed.
+- **Phase 2.1** -- affect gesture allow-list removed at source; #0069 filed.
 - **Phase 2.3** -- affect/mode congruence head steer, wire-but-zeroed.
 - **Phase 3.1** -- mode resolved from a forced home_key.
 - **Phase 3.2** -- lab full key palette.
@@ -183,7 +183,7 @@ checks (which tested the removed plumbing) were deleted.
   its output, and provably does not.
 - Legacy `briefs/v1_2_klage_am.yaml` seeds 99/2026: render 0 errors
   (subjects may differ -- a now-admitted gesture can lead -- but stay clean).
-- **One regression, filed as #0068:** legacy `v1_freude_c` seed 13 now hard-
+- **One regression, filed as #0069:** legacy `v1_freude_c` seed 13 now hard-
   aborts in the episode renderer (`episode_renderer.py:1858`, "Joint pair
   solve failed at rep 0"). The gesture `rhythmic_dotted_4` (never in Freude's
   old list) leads a subject that passes the statement walk but is
@@ -208,7 +208,7 @@ The live delta is confined to affects whose list was a strict subset
 solve cannot realise at rep 0; the renderer's hard assert (not a graceful
 subject-reject) is the single point that turns a feasibility miss into a
 pipeline abort -- root cause is `episode_renderer.py:1858`, not the gesture
-layer. Filed #0068.
+layer. Filed #0069.
 
 serenda suite 578 green, validate.py OK (68 findings).
 

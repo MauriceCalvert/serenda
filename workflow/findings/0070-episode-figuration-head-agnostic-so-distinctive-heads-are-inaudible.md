@@ -1,5 +1,5 @@
 ---
-id: 69
+id: 70
 slug: episode-figuration-head-agnostic-so-distinctive-heads-are-inaudible
 severity: medium
 disposition: open
