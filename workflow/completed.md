@@ -1,5 +1,97 @@
 # Completed
 
+## 2026-06-22 12:20 WEST — Probe 1: the figuration (prelude) composition_model, branch-in-place
+
+First non-imitative `composition_model` shipped (prelude_probe.md, PD-1 GO).
+Form-only probe: an all-figuration prelude (ZERO subject entries) on the same
+brief/seed as a `full` invention, for an A/B by the operator's ear. **Not the
+#0070 idiom test (Probe 2); #0070 untouched and still gated.**
+
+**Built (branch-in-place, the three coupled seams + one new generator):**
+- `composition_model` plumbed: `ResolvedBrief.composition_model` (default
+  "imitative"), read + validated in `brief_resolver`. New
+  `data/genres/prelude.genre.yaml` (`figuration`, 2-voice, 4/4, I→V→I plan).
+- `brief_resolver`: imitative knobs (subject_length_bars / inversion_distances
+  / stretto / opening_degree / codetta / archetype_bias / development_journey_*)
+  gated on the model — figuration omits them, gets inert defaults; the
+  exposition/answer journey framing is replaced by a tonic-framed plan; the
+  exordium recipe is not loaded.
+- `domain`: new `FigurationSpec` (placement only — no skeleton) +
+  `FormalPlan.figurations`.
+- `formal_planner`: figuration branch (no pair, no entries) — `_figuration_spans`
+  (non-cadence runs, split at key boundaries) + `validate_figuration_invariants`
+  (coverage / non-overlap / last-PAC; entry-coverage family dropped). Shared
+  cadence checks factored into `_validate_cadence_invariants`.
+- `harmonic_planner` (FAIRNESS FIX §4.4): `_figuration_bar_proto` builds the
+  grid from a fixed cadential progression (`FIGURATION_PROGRESSION_DEGREES`
+  = I-IV-V-I, cycled) — NOT `_episode_bar_proto`'s transposition sequence
+  (#0061). `_apply_dominant_prep` extended to figuration owners (V before
+  cadences, V/V→V at the close). `pair` made optional.
+- NEW `figuration/figuration_renderer.py` (FAIRNESS FIX §4.5): figure-over-bass
+  texture — upper voice arpeggiates one generic broken chord per bar
+  (`FIGURATION_FIGURE_OFFSETS`, opens on the third), lower voice holds the
+  chord root. RNG-free (A005); grid-spelled like the other renderers.
+- `driver.compose()`: figuration branch — skip generate/exordium/entries,
+  render cadences + figuration body. `_plan_sections` + `tracer` learn the
+  figuration section.
+
+**Tests:** `tests/figuration_test.py` (10, all green) — falsifiable: the
+figuration invariants reject gap/overlap/non-PAC; the *imitative* invariants
+reject an entry-less plan (the figuration model genuinely needs its own set);
+the knob gate relaxes for figuration AND still bites for imitative (tmp-genre
+fixtures). Targeted regression: brief_resolver/formal_planner/harmonic_planner
+77/77 green. `validate.py` clean. **Full suite (`runtests.cmd`) NOT run — left
+for the operator per standing preference.**
+
+**Pipeline run (A/B, same brief Full/3331, C, 34 bars, harpsichord/baroque):**
+`output/prelude_probe/{prelude,full}_C_3331.{note,mid,trace}`. prelude: 286
+notes, **0 errors, 0 warnings**. full: 345 notes, 0 errors, 7 warnings.
+Deterministic (recompose byte-identical).
+
+### Bob → Chaz checkpoint
+
+**Bob (perceptual, .note/.trace data — high confidence on the visible data;
+the genre verdict is the operator's ear, not mine):**
+The prelude opens with a single hand spinning a broken chord — E G C G, up
+and back, in unbroken quavers — while the other hand sets down one low note a
+bar and lets it ring: C, then F, then G beneath it. There is no tune to speak
+of and nothing answers anything; it is one continuous figured surface over a
+slow tread of bass. The harmony walks somewhere and comes home — I, IV, V, I
+each four bars, out to the dominant for a central stretch (the figure simply
+re-spells onto G), then back — and it leans hard onto a dominant just before
+each close. Set beside the `full` on the same seed, that one states a shaped
+melodic idea up front and hands it between the voices with answers and busy
+counterpoint. The two surfaces could not be more unalike to the eye: a
+moto-perpetuo arpeggiation versus a subject-and-answer weave. Whether the ear
+hears *two genres* and not merely "the same machine with the tune deleted" is
+the one call I will not make for you — that is the audition. What I can say
+with confidence: this is NOT the aimless ascending sequence the fairness
+argument warned of; the bass has direction and a home. Clean throughout — no
+clashes, no flagged faults in the figured body.
+
+**Chaz (architectural, disjoint vocabulary):**
+Bob says "one continuous figured surface, no answering." Cause: the driver
+takes the `composition_model == "figuration"` branch — `generate()` and the
+exordium/entry renderers are not called; `plan.entries`/`plan.episodes` are
+empty by construction (`formal_planner` figuration branch). Location:
+`driver.compose`, `formal_planner.plan`. Bob says "the harmony walks and comes
+home, not an aimless climb." Cause: the figuration bars draw their root from
+`FIGURATION_PROGRESSION_DEGREES` via `harmonic_planner._figuration_bar_proto`,
+not from `_episode_bar_proto`'s `transposition_interval * repetition` sequence;
+`_apply_dominant_prep` supplies the pre-cadence V. This is the §4.4 fairness
+fix — the form-test cannot return a false negative on the harmony's account.
+Bob says "broken chord, opens E G C — the third, not the root." Cause:
+`figuration_renderer` arpeggiates `FIGURATION_FIGURE_OFFSETS = (2,4,7,4)` above
+the slot root; the held bass is a single per-bar root note. The third-opening
+keeps consecutive downbeats parallel thirds and the static bass forces oblique
+motion — the parallel-perfect count is 0 by construction, confirmed by the
+checker (0 faults). No unwired mechanism reused; the new content generator is
+the one genuinely new capability the §11 audit named.
+
+**Status: awaiting operator audition.** Probe 1 passes iff the prelude reads
+as a *different genre* from the same-brief `full`. On a "yes" → Probe 2 fires
+(the #0070 idiom test). On a "no" → re-aim #0070.
+
 ## 2026-06-22 — Genre-pluralism thesis + prelude probe spec (design only; #0070 gated)
 
 Design cycle, no code. Triggered by the operator's observation that every

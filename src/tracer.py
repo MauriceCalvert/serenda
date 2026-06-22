@@ -12,6 +12,7 @@ from common.domain import (
     CadenceSpec,
     EntrySpec,
     EpisodeSpec,
+    FigurationSpec,
     FormalPlan,
     Note,
 )
@@ -99,7 +100,7 @@ class PipelineTracer:
 
     def trace_render_section(
         self,
-        spec: EntrySpec | EpisodeSpec | CadenceSpec,
+        spec: EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec,
         notes: list[Note],
         plan: FormalPlan,
     ) -> None:
@@ -116,6 +117,11 @@ class PipelineTracer:
         elif isinstance(spec, EpisodeSpec):
             self._lines.append(
                 f"L3 Episode bars {spec.start_bar}-"
+                f"{spec.start_bar + spec.bars - 1} -> {per_voice}"
+            )
+        elif isinstance(spec, FigurationSpec):
+            self._lines.append(
+                f"L3 Figuration bars {spec.start_bar}-"
                 f"{spec.start_bar + spec.bars - 1} -> {per_voice}"
             )
         else:

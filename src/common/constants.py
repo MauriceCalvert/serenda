@@ -357,3 +357,41 @@ TAIL_FIGURE_PHRASE_END: float = 1.0
 # canonical delay stands and the clang remains a D012 warning (better a
 # real stretto with a mild, cadence-scoped warning than a hollow one).
 STRETTO_MIN_OVERLAP_FRACTION: Fraction = Fraction(1, 2)
+
+# ---------------------------------------------------------------------------
+# Figuration model — the prelude (docs/Tier3_Design/prelude_probe.md)
+# ---------------------------------------------------------------------------
+
+# Probe-1 harmonic spine (§4.4, the fairness fix). A figuration bar's chord
+# is drawn from this fixed cadential skeleton, cycled across each span and
+# indexed by the bar's position within the span. Goal-directed functional
+# harmony (I -> IV -> V -> I) that RETURNS home — the deliberate opposite of
+# _episode_bar_proto's ascending-+1 transposition sequence (#0061), so the
+# form-test cannot fail on the harmony's account. The cadence stamps and the
+# dominant-prep override supply the actual cadential V -> I at span ends.
+FIGURATION_PROGRESSION_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
+
+# Probe-1 figure family (§3, §4.5): ONE generic broken-chord arpeggiation,
+# no idiom tag (idiom is Probe 2, not now). Diatonic offsets above the slot
+# chord's root that the upper voice arpeggiates, in order: 3rd, 5th, octave,
+# 5th — a rocking arpeggio arch. The figure opens on the THIRD (not the root)
+# so the downbeat vertical against the bass root is an imperfect consonance:
+# consecutive bar downbeats are then parallel thirds/sixths (licit), never the
+# parallel octaves a root-opening arpeggio over a moving bass would risk
+# (D013). Capped at the octave (offset 7) so the upper voice and the low bass
+# never breach PIECE_MAX_SPACING_SEMITONES.
+FIGURATION_FIGURE_OFFSETS: tuple[int, ...] = (2, 4, 7, 4)
+
+# The broken-chord subdivision: a steady stream of these note values fills
+# each figuration bar (an eighth-note moto in 4/4 — flowing figuration, not a
+# subject). Whole-note units.
+FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
+
+# Register targets (MIDI) for placing each voice's chord root per bar. The
+# upper (figuring) voice arpeggiates above; the lower holds the supporting
+# bass below (PD-6 figure-over-bass texture). The octave is chosen nearest
+# these targets and clamped to the instrument so the whole arpeggio stays on
+# the keyboard (deterministic, A005). The gap keeps the upper arpeggio's apex
+# within the spacing ceiling of the bass.
+FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
+FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3

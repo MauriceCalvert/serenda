@@ -46,6 +46,7 @@ from humanisation.analysis import PhraseSpan
 from planner.harmonic_planner import spell_lines
 from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
+from figuration.figuration_renderer import render_figuration
 from exordium.exordium_recipe import load_recipe, resolve_recipe
 from exordium.exordium_writer import (
     _Event,
@@ -312,6 +313,12 @@ def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
             start=(ep.start_bar - 1) * bl,
             end=(ep.start_bar - 1 + ep.bars) * bl,
         ))
+    for fg in plan.figurations:
+        sections.append(PieceSection(
+            name=f"figuration@{fg.start_bar}",
+            start=(fg.start_bar - 1) * bl,
+            end=(fg.start_bar - 1 + fg.bars) * bl,
+        ))
     for c in plan.cadences:
         sections.append(PieceSection(
             name=f"cadence@{c.bar}",
@@ -573,18 +580,22 @@ def compose(
         trace_name=trace_name,
     )
 
-    # The D013/R015 statement walk lives in the generator's own pair
-    # gate since v1.3 item 11 (ruling B): generate() only emits
-    # piece-clean pairs — every caller sees the same subjects the
-    # pipeline composes.
-    pair: GeneratedSubjectPair = generate(brief=brief)
-    if pair.gesture is not None:
-        # Phase S S1 (D003): name the head gesture that seeded the
-        # subject's kopfmotiv (only set when gesture_pool_bias != 0).
-        tracer.trace_decision(
-            f"L1 Subject: kopfmotiv seeded by head gesture "
-            f"{pair.gesture} (Phase S S1)"
-        )
+    # The figuration model (the prelude) opens cold on figuration: no
+    # subject is generated or stated (prelude_probe.md §4, PD-2). The
+    # imitative model generates its piece-clean pair as before — the
+    # generator's own pair gate (v1.3 item 11) means every caller sees
+    # the same subjects the pipeline composes.
+    is_figuration: bool = brief.composition_model == "figuration"
+    pair: GeneratedSubjectPair | None = None
+    if not is_figuration:
+        pair = generate(brief=brief)
+        if pair.gesture is not None:
+            # Phase S S1 (D003): name the head gesture that seeded the
+            # subject's kopfmotiv (only set when gesture_pool_bias != 0).
+            tracer.trace_decision(
+                f"L1 Subject: kopfmotiv seeded by head gesture "
+                f"{pair.gesture} (Phase S S1)"
+            )
 
     plan: FormalPlan = formal_planner.plan(
         brief=brief,
@@ -597,41 +608,44 @@ def compose(
 
     bl: Fraction = bar_length(metre=brief.metre)
 
-    # --- Render. Exposition entries (the first voice_count, by bar) are
-    # rendered by the exordium recipe; later entries by the entry renderer.
-    entries_by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
-    exposition: list[EntrySpec] = entries_by_bar[:plan.voice_count]
-    development: list[EntrySpec] = entries_by_bar[plan.voice_count:]
-    exposition_end: Fraction = (
-        exposition[-1].bar - 1 + exposition[-1].entry_bars
-    ) * bl
-
     all_notes: list[Note] = []
 
-    exordium_notes: list[Note] = render_exordium(
-        pair=pair, brief=brief, exposition_end=exposition_end,
-        harmonic_grid=plan.harmonic_grid,
-    )
-    all_notes.extend(exordium_notes)
-    for e in exposition:
-        section_notes: list[Note] = [
-            n for n in exordium_notes
-            if (e.bar - 1) * bl <= n.onset < (e.bar - 1 + e.entry_bars) * bl
-        ]
-        tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
+    # --- Render. The imitative model renders its exposition (exordium
+    # recipe) + development entries here; the figuration model has no
+    # entries and renders its body below (after the shared cadences).
+    if not is_figuration:
+        assert pair is not None
+        entries_by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
+        exposition: list[EntrySpec] = entries_by_bar[:plan.voice_count]
+        development: list[EntrySpec] = entries_by_bar[plan.voice_count:]
+        exposition_end: Fraction = (
+            exposition[-1].bar - 1 + exposition[-1].entry_bars
+        ) * bl
 
-    for e in development:
-        entry_notes: list[Note] = render_entry(
-            spec=e, pair=pair, bar_length=bl,
+        exordium_notes: list[Note] = render_exordium(
+            pair=pair, brief=brief, exposition_end=exposition_end,
             harmonic_grid=plan.harmonic_grid,
-            anacrusis=brief.anacrusis,
         )
-        all_notes.extend(entry_notes)
-        tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
-        tracer.trace_decision(
-            f"L2d Entry bar {e.bar}: treatment={e.treatment} "
-            f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
-        )
+        all_notes.extend(exordium_notes)
+        for e in exposition:
+            section_notes: list[Note] = [
+                n for n in exordium_notes
+                if (e.bar - 1) * bl <= n.onset < (e.bar - 1 + e.entry_bars) * bl
+            ]
+            tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
+
+        for e in development:
+            entry_notes: list[Note] = render_entry(
+                spec=e, pair=pair, bar_length=bl,
+                harmonic_grid=plan.harmonic_grid,
+                anacrusis=brief.anacrusis,
+            )
+            all_notes.extend(entry_notes)
+            tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
+            tracer.trace_decision(
+                f"L2d Entry bar {e.bar}: treatment={e.treatment} "
+                f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
+            )
 
     # Cadences are deterministic stamps: render them BEFORE the
     # episodes so the seam contract (#0008, OD-E) can hand each
@@ -647,12 +661,26 @@ def compose(
         all_notes.extend(cadence_notes)
         tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
 
+    sections: list[PieceSection] = _plan_sections(plan=plan)
+
+    # The figuration body (prelude_probe.md §4.5): figure over bass,
+    # realised directly from the progression grid. No adaptive seam
+    # threading — the held bass makes every span parallel-safe with its
+    # neighbours by construction.
+    if is_figuration:
+        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
+            figuration_notes: list[Note] = render_figuration(
+                spec=fg, scoring=scoring, bar_length=bl,
+                metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+            )
+            all_notes.extend(figuration_notes)
+            tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
+
     # Episodes render in TIME order — the only adaptive renderer, so
     # by the time an episode renders, everything before it (stamps
     # plus earlier episodes) is real sounded music. Each receives the
     # previous music's closing vertical and, when the next section is
     # a stamp, that stamp's opening vertical (render-ahead).
-    sections: list[PieceSection] = _plan_sections(plan=plan)
     for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
         ep_start: Fraction = (ep.start_bar - 1) * bl
         ep_end: Fraction = ep_start + ep.bars * bl

@@ -45,12 +45,14 @@ from common.constants import (
     CADENCE_TEMPLATES_SELF_PREPARED,
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
+    FIGURATION_PROGRESSION_DEGREES,
     HARMONIC_FUNCTIONS,
 )
 from common.domain import (
     CadenceSpec,
     EntrySpec,
     EpisodeSpec,
+    FigurationSpec,
     GeneratedSubjectPair,
     HarmonicGrid,
     HarmonicSlot,
@@ -525,6 +527,36 @@ def _episode_bar_proto(
     )
 
 
+def _figuration_bar_proto(
+    bar: int,
+    figuration: FigurationSpec,
+    key: str,
+    bl: Fraction,
+) -> _Proto:
+    """Chord for one bar of a figuration span (prelude_probe.md §4.4).
+
+    The fairness fix: the root comes from a fixed cadential progression
+    (FIGURATION_PROGRESSION_DEGREES), cycled across the span and indexed
+    by the bar's position within it — goal-directed functional harmony,
+    NOT the subject-fragment transposition sequence _episode_bar_proto
+    replays (#0061). The dominant-prep override (below) still supplies
+    the cadential V at span ends."""
+    start, end = _bar_window(bar=bar, bl=bl)
+    idx: int = bar - figuration.start_bar
+    assert 0 <= idx < figuration.bars, (
+        f"bar {bar} outside figuration span "
+        f"[{figuration.start_bar}, {figuration.start_bar + figuration.bars})"
+    )
+    root: int = FIGURATION_PROGRESSION_DEGREES[
+        idx % len(FIGURATION_PROGRESSION_DEGREES)
+    ]
+    return _Proto(
+        start=start, end=end, local_key=key, root_degree=root,
+        force_dominant=False, secondary_target=None,
+        numeral_override=None, is_dominant_prep=False,
+    )
+
+
 def _apply_dominant_prep(
     protos: list[_Proto],
     cadences: list[CadenceSpec],
@@ -565,7 +597,7 @@ def _apply_dominant_prep(
         )
         zone: list[int] = []
         b: int = c.bar - c.bars
-        while len(zone) < prep_n and b >= 1 and owner[b][0] == "episode":
+        while len(zone) < prep_n and b >= 1 and owner[b][0] in ("episode", "figuration"):
             zone.append(b)
             b -= 1
         if not zone:
@@ -727,13 +759,18 @@ def plan_harmonic_grid(
     episodes: list[EpisodeSpec],
     total_bars: int,
     metre: tuple[int, int],
-    pair: GeneratedSubjectPair,
+    pair: GeneratedSubjectPair | None = None,
+    figurations: list[FigurationSpec] | None = None,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
     Requires the coverage the formal-planner invariants guarantee:
-    every bar owned by exactly one entry, episode or cadence."""
+    every bar owned by exactly one entry, episode, figuration or cadence.
+    The imitative model fills entries/episodes (and passes `pair`); the
+    figuration model fills `figurations` (and needs no pair — no subject
+    is consulted)."""
     bl: Fraction = bar_length(metre=metre)
+    figurations = figurations or []
 
     owner: dict[int, tuple[str, object]] = {}
     for e in entries:
@@ -742,6 +779,9 @@ def plan_harmonic_grid(
     for ep in episodes:
         for b in range(ep.start_bar, ep.start_bar + ep.bars):
             owner[b] = ("episode", ep)
+    for fg in figurations:
+        for b in range(fg.start_bar, fg.start_bar + fg.bars):
+            owner[b] = ("figuration", fg)
     for c in cadences:
         for b in range(c.bar - c.bars + 1, c.bar + 1):
             owner[b] = ("cadence", c)
@@ -759,8 +799,14 @@ def plan_harmonic_grid(
             protos.extend(_cadence_bar_protos(bar=bar, cadence=spec, bl=bl))
         elif kind == "entry":
             assert isinstance(spec, EntrySpec)
+            assert pair is not None, "entry harmony needs the subject pair"
             protos.append(_entry_bar_proto(
                 bar=bar, entry=spec, key=key, bl=bl, pair=pair,
+            ))
+        elif kind == "figuration":
+            assert isinstance(spec, FigurationSpec)
+            protos.append(_figuration_bar_proto(
+                bar=bar, figuration=spec, key=key, bl=bl,
             ))
         else:
             assert isinstance(spec, EpisodeSpec)
