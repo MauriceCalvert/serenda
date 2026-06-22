@@ -1,0 +1,149 @@
+"""The composition_model strategy interface (the Form-axis grammar).
+
+genre_pluralism.md §11: a composition_model is *data-driven code* — a
+strategy, selected by registry dispatch on the `composition_model` name,
+never an `if composition_model == ...` chain through resolver / planner /
+driver. Each concrete model encapsulates the model-divergent behaviour at
+the three coupling seams the §11 code review identified:
+
+  1. resolve  — which knobs it reads (resolve_knobs), whether it loads an
+                exordium recipe (prepare_exordium), how it builds the key
+                journey (journey_labels), what brief-time warnings it
+                emits (emit_warnings).
+  2. plan     — its section grammar and invariant subset (build_sections).
+  3. render   — whether it needs a subject pair (generate_pair) and how it
+                renders its body sections (render_body).
+
+Everything else (cadence planning, the harmonic spine, humanisation, the
+checker, the final sort + writers) is genre-agnostic and stays in the
+shared orchestrators. Adding a model is a new subclass + a registry entry
++ a genre YAML — no edits to the orchestrators.
+"""
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from fractions import Fraction
+from pathlib import Path
+
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    EntrySpec,
+    EpisodeSpec,
+    FigurationSpec,
+    FormalPlan,
+    GeneratedSubjectPair,
+    HarmonicGrid,
+    Note,
+    ResolvedBrief,
+    Scoring,
+)
+
+
+@dataclass(frozen=True)
+class ModelKnobs:
+    """The subject/answer-geometry knob bundle a model contributes to the
+    ResolvedBrief. The imitative model validates these from the genre YAML;
+    the non-imitative models supply inert, schema-valid defaults (no knob is
+    read on their path) so the shared ResolvedBrief stays fully typed."""
+
+    subject_length_bars: int
+    inversion_distances: list[int]
+    stretto: str
+    opening_degree: int
+    codetta: str
+    archetype_bias: list[str]
+
+
+@dataclass(frozen=True)
+class PlanSections:
+    """A model's planned sections + the harmonic grid built over them. The
+    imitative model fills entries/episodes and leaves figurations empty; the
+    figuration model does the reverse. The genre_pluralism R1 typed-sections
+    generalisation lives, for now, in these three parallel lists."""
+
+    entries: list[EntrySpec]
+    episodes: list[EpisodeSpec]
+    figurations: list[FigurationSpec]
+    harmonic_grid: HarmonicGrid
+
+
+class CompositionModel(ABC):
+    """One Form-axis grammar. Subclasses are stateless singletons held in the
+    registry (composition_model/__init__.py)."""
+
+    #: the `composition_model` value this strategy answers to.
+    name: str
+
+    # --- Seam 1: resolve -----------------------------------------------------
+
+    @abstractmethod
+    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+        """Validate (imitative) or default (non-imitative) the subject knobs."""
+
+    @abstractmethod
+    def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
+        """Load the exordium recipe iff this model has an exposition."""
+
+    @abstractmethod
+    def journey_labels(
+        self,
+        *,
+        merged: dict,
+        mode_key: str,
+        tonic: str,
+        dominant_label: str,
+        answer_interval: int,
+        seed: int,
+        scope: str,
+    ) -> list[str]:
+        """The Roman-numeral key-journey labels this model travels (when the
+        brief does not pin an explicit key_journey)."""
+
+    @abstractmethod
+    def emit_warnings(
+        self, *, merged: dict, stretto: str, archetype: str,
+    ) -> None:
+        """Brief-time advisory warnings (e.g. L021 stretto/inversion geometry).
+        No-op for models without subject geometry."""
+
+    # --- Seam 3a: content ----------------------------------------------------
+
+    @abstractmethod
+    def generate_pair(
+        self, *, brief: ResolvedBrief, tracer: object,
+    ) -> GeneratedSubjectPair | None:
+        """Generate the subject pair (imitative) or None (no subject)."""
+
+    # --- Seam 2: plan --------------------------------------------------------
+
+    @abstractmethod
+    def build_sections(
+        self,
+        *,
+        brief: ResolvedBrief,
+        pair: GeneratedSubjectPair | None,
+        scoring: Scoring,
+        arc: DramaturgicArc,
+        cadences: list[CadenceSpec],
+        key_journey: list[tuple[int, str]],
+        total_bars: int,
+    ) -> PlanSections:
+        """Build the model's sections, validate its invariant subset, and
+        build the harmonic grid over them."""
+
+    # --- Seam 3b: render -----------------------------------------------------
+
+    @abstractmethod
+    def render_body(
+        self,
+        *,
+        brief: ResolvedBrief,
+        plan: FormalPlan,
+        pair: GeneratedSubjectPair | None,
+        scoring: Scoring,
+        bar_length: Fraction,
+        tracer: object,
+    ) -> list[Note]:
+        """Render the model's body sections (everything but the shared
+        cadences and the shared adaptive episodes the driver renders)."""

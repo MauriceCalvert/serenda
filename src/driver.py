@@ -32,37 +32,26 @@ from common.constants import (
 )
 from common.domain import (
     EntrySpec,
-    ExordiumEvent,
     FormalPlan,
     GeneratedSubjectPair,
-    HarmonicGrid,
     Instrument,
     Note,
     ResolvedBrief,
     Scoring,
 )
+from composition_model import get_model
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
-from planner.harmonic_planner import spell_lines
-from entry.entry_renderer import render_entry
 from episode.episode_renderer import render_episode
-from figuration.figuration_renderer import render_figuration
-from exordium.exordium_recipe import load_recipe, resolve_recipe
 from exordium.exordium_writer import (
     _Event,
-    _find_safe_octave,
-    _pick_voice_octave,
     _write_mid,
     _write_note,
 )
 from planner import formal_planner
 from scorer.evaluation_scorer import PieceScores, score_piece
-from subject_generator.generate import generate
 from subject_generator.metre import bar_length
-from subject_generator.subject_writer import (
-    VOICE_VELOCITIES,
-    degrees_to_midi_with_octave,
-)
+from subject_generator.subject_writer import VOICE_VELOCITIES
 from tracer import Fault, get_tracer, reset_tracer, set_trace_enabled
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -140,148 +129,6 @@ def harpsichord_scoring() -> Scoring:
         },
         preferences={0: "high", 1: "low"},
     )
-
-
-# ---------------------------------------------------------------------------
-# Exordium rendering (exposition section)
-# ---------------------------------------------------------------------------
-
-
-def render_exordium(
-    pair: GeneratedSubjectPair,
-    brief: ResolvedBrief,
-    exposition_end: Fraction,
-    harmonic_grid: HarmonicGrid,
-) -> list[Note]:
-    """Render the exordium recipe into Notes, R016-bounded to the
-    exposition window [0, exposition_end).
-
-    Octave choice reuses the exordium machinery's deterministic
-    pickers (collision/crossing-aware); degrees are preserved from the
-    resolved recipe events so the .note carries them. Chromatic
-    spelling runs over ALL voices together at the end (spell_lines,
-    v1_3_plan item 4): the exposition's voices agree on one mode per
-    slot — the bar-4 false relation of the v1.2 Am pieces (#0014)
-    cannot recur.
-    """
-    recipe = load_recipe(name=brief.exordium)
-    resolved: list[ExordiumEvent] = resolve_recipe(
-        recipe=recipe, pair=pair, brief=brief,
-    )
-    key: str = pair.home_key
-    raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
-    voice_octaves: dict[int, int] = {}
-    voice_events: dict[int, list[_Event]] = {}
-
-    for rev in resolved:
-        if rev.material == "silent":
-            continue
-        if rev.voice not in voice_octaves:
-            if not voice_octaves:
-                octave: int = _pick_voice_octave(
-                    degrees=rev.degrees,
-                    pitch_levels=rev.pitch_levels,
-                    home_key=key,
-                    opening_degree=rev.degrees[0],
-                    default_octave=brief.opening_octave,
-                )
-            else:
-                first_voice: int = min(voice_octaves)
-                octave = voice_octaves[first_voice] - (rev.voice - first_voice)
-        else:
-            octave = voice_octaves[rev.voice]
-
-        other_events: list[_Event] = []
-        for v, evs in voice_events.items():
-            if v != rev.voice:
-                other_events.extend(evs)
-        rev_end: Fraction = rev.onset + sum(rev.durations, Fraction(0))
-        overlapping: list[_Event] = [
-            e for e in other_events
-            if e.onset < rev_end and rev.onset < e.onset + e.duration
-        ]
-        if overlapping:
-            octave = _find_safe_octave(
-                degrees=rev.degrees,
-                pitch_levels=rev.pitch_levels,
-                durations=rev.durations,
-                other_events=overlapping,
-                home_key=key,
-                default_octave=octave,
-                start=rev.onset,
-            )
-        voice_octaves[rev.voice] = octave
-
-        pitches: list[int] = degrees_to_midi_with_octave(
-            degrees=rev.degrees,
-            pitch_levels=rev.pitch_levels,
-            home_key=key,
-            opening_degree=rev.degrees[0],
-            opening_octave=octave,
-        )
-        # Anacrusis (v1.2 Phase R item 6): subject/answer entrances
-        # take the breath — first note delayed and shortened; later
-        # onsets unchanged so the recipe's event chaining holds.
-        breath: Fraction = Fraction(0)
-        if (
-            rev.material in ("subject", "answer", "subject_inverted")
-            and rev.durations
-            and brief.anacrusis > 0
-        ):
-            breath = (
-                brief.anacrusis if rev.durations[0] > brief.anacrusis
-                else rev.durations[0] / 2
-            )
-
-        onset: Fraction = rev.onset
-        for i, (degree, dur, pitch) in enumerate(
-            zip(rev.degrees, rev.durations, pitches)
-        ):
-            note_onset: Fraction = onset + breath if i == 0 else onset
-            note_dur: Fraction = dur - breath if i == 0 else dur
-            if note_onset >= exposition_end:
-                break  # R016: drop
-            actual: Fraction = min(note_dur, exposition_end - note_onset)
-            raw_by_voice.setdefault(rev.voice, []).append(
-                (note_onset, actual, degree, pitch)
-            )
-            # Octave bookkeeping uses natural pitches; the +/-1 of a
-            # later raise cannot change a collision-avoidance octave.
-            voice_events.setdefault(rev.voice, []).append(_Event(
-                onset=note_onset, duration=actual, pitch=pitch,
-                channel=rev.voice, velocity=VOICE_VELOCITIES[rev.voice],
-            ))
-            onset += dur
-
-    notes: list[Note] = []
-    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = (
-        sorted(raw_by_voice.items())
-    )
-    for _voice, items in ordered:
-        items.sort(key=lambda t: t[0])
-    spelled_lines: list[list[int]] = spell_lines(
-        lines=[
-            ([m for _o, _d, _g, m in items], [o for o, _d, _g, _m in items])
-            for _voice, items in ordered
-        ],
-        grid=harmonic_grid,
-    )
-    for (voice, items), pitches_v in zip(ordered, spelled_lines):
-        for (note_onset, actual, degree, _nat), pitch in zip(items, pitches_v):
-            notes.append(Note(
-                pitch=pitch, onset=note_onset, duration=actual,
-                voice=voice, degree=degree,
-            ))
-
-    # Tie suspensions (#0037, A007): the exposition's counter-subject may
-    # carry a re-articulated suspension repeat; merge it through the same
-    # shared tie the statement realiser (the CS gate) and the entry/
-    # episode renderers use, so the exposition shows the suspension the
-    # gate approved rather than an R015 re-articulation. Byte-identical
-    # off the suspension path (no equal-pitch strong-beat repeat to merge).
-    from subject_generator.harmony import tie_suspensions
-    notes = tie_suspensions(notes=notes, metre=brief.metre)
-    return notes
 
 
 # ---------------------------------------------------------------------------
@@ -580,22 +427,15 @@ def compose(
         trace_name=trace_name,
     )
 
-    # The figuration model (the prelude) opens cold on figuration: no
-    # subject is generated or stated (prelude_probe.md §4, PD-2). The
-    # imitative model generates its piece-clean pair as before — the
-    # generator's own pair gate (v1.3 item 11) means every caller sees
-    # the same subjects the pipeline composes.
-    is_figuration: bool = brief.composition_model == "figuration"
-    pair: GeneratedSubjectPair | None = None
-    if not is_figuration:
-        pair = generate(brief=brief)
-        if pair.gesture is not None:
-            # Phase S S1 (D003): name the head gesture that seeded the
-            # subject's kopfmotiv (only set when gesture_pool_bias != 0).
-            tracer.trace_decision(
-                f"L1 Subject: kopfmotiv seeded by head gesture "
-                f"{pair.gesture} (Phase S S1)"
-            )
+    # The Form-axis grammar decides whether a subject pair is generated:
+    # the imitative model generates its piece-clean pair (its own pair gate,
+    # v1.3 item 11, means every caller sees the subjects the pipeline
+    # composes); the figuration model opens cold on figuration with no
+    # subject (prelude_probe.md §4, PD-2). Registry dispatch, not a branch.
+    model = get_model(brief.composition_model)
+    pair: GeneratedSubjectPair | None = model.generate_pair(
+        brief=brief, tracer=tracer,
+    )
 
     plan: FormalPlan = formal_planner.plan(
         brief=brief,
@@ -610,47 +450,23 @@ def compose(
 
     all_notes: list[Note] = []
 
-    # --- Render. The imitative model renders its exposition (exordium
-    # recipe) + development entries here; the figuration model has no
-    # entries and renders its body below (after the shared cadences).
-    if not is_figuration:
-        assert pair is not None
-        entries_by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
-        exposition: list[EntrySpec] = entries_by_bar[:plan.voice_count]
-        development: list[EntrySpec] = entries_by_bar[plan.voice_count:]
-        exposition_end: Fraction = (
-            exposition[-1].bar - 1 + exposition[-1].entry_bars
-        ) * bl
-
-        exordium_notes: list[Note] = render_exordium(
-            pair=pair, brief=brief, exposition_end=exposition_end,
-            harmonic_grid=plan.harmonic_grid,
-        )
-        all_notes.extend(exordium_notes)
-        for e in exposition:
-            section_notes: list[Note] = [
-                n for n in exordium_notes
-                if (e.bar - 1) * bl <= n.onset < (e.bar - 1 + e.entry_bars) * bl
-            ]
-            tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
-
-        for e in development:
-            entry_notes: list[Note] = render_entry(
-                spec=e, pair=pair, bar_length=bl,
-                harmonic_grid=plan.harmonic_grid,
-                anacrusis=brief.anacrusis,
-            )
-            all_notes.extend(entry_notes)
-            tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
-            tracer.trace_decision(
-                f"L2d Entry bar {e.bar}: treatment={e.treatment} "
-                f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
-            )
+    # --- Render the model's body sections. The imitative model renders its
+    # exposition (exordium recipe) + development entries; the figuration
+    # model renders its figure-over-bass spans. Both are non-adaptive
+    # stamps (they read no prior music), so the shared cadences and the
+    # adaptive episodes below render against them afterwards. The final
+    # all_notes.sort canonicalises order, so the body/cadence interleaving
+    # is not output-bearing — only that the episodes render last.
+    body_notes: list[Note] = model.render_body(
+        brief=brief, plan=plan, pair=pair, scoring=scoring,
+        bar_length=bl, tracer=tracer,
+    )
+    all_notes.extend(body_notes)
 
     # Cadences are deterministic stamps: render them BEFORE the
     # episodes so the seam contract (#0008, OD-E) can hand each
-    # episode the adjacent stamps' verticals. Entries (also stamps,
-    # rendered above) and the exordium are already in all_notes.
+    # episode the adjacent stamps' verticals. The model body (entries /
+    # exordium / figuration) is already in all_notes.
     for c in plan.cadences:
         cadence_notes: list[Note] = render_cadence(
             spec=c,
@@ -662,20 +478,6 @@ def compose(
         tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
 
     sections: list[PieceSection] = _plan_sections(plan=plan)
-
-    # The figuration body (prelude_probe.md §4.5): figure over bass,
-    # realised directly from the progression grid. No adaptive seam
-    # threading — the held bass makes every span parallel-safe with its
-    # neighbours by construction.
-    if is_figuration:
-        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            figuration_notes: list[Note] = render_figuration(
-                spec=fg, scoring=scoring, bar_length=bl,
-                metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=brief.figure_family,
-            )
-            all_notes.extend(figuration_notes)
-            tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
 
     # Episodes render in TIME order — the only adaptive renderer, so
     # by the time an episode renders, everything before it (stamps
@@ -807,3 +609,4 @@ def compose(
         mid_path=mid_path,
         trace_path=trace_path,
     )
+

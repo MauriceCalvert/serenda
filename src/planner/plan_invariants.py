@@ -1,0 +1,156 @@
+"""FormalPlan runtime invariants — a mirror of validation/formal_plan.als.
+
+These are pure predicates over the planned sections: coverage,
+non-overlap, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
+coverage. They live here (not in formal_planner) so the composition_model
+strategies can import them without a cycle: formal_planner imports the
+model registry, the registry's strategies import these predicates. The
+"declarative registry each model subsets" of genre_pluralism.md §11 is
+exactly this — selection (which subset a model runs) is the strategy's
+job; the predicate bodies stay shared code here.
+
+formal_planner re-exports the public names, so external callers and the
+figuration_test fixtures keep importing them from formal_planner.
+"""
+
+from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, FigurationSpec
+
+
+def _entry_range(e: EntrySpec) -> range:
+    return range(e.bar, e.bar + e.entry_bars)
+
+
+def _episode_range(ep: EpisodeSpec) -> range:
+    return range(ep.start_bar, ep.start_bar + ep.bars)
+
+
+def _cadence_range(c: CadenceSpec) -> range:
+    return range(c.bar - c.bars + 1, c.bar + 1)
+
+
+def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
+    """Cadence kind/span consistency and last-cadence-PAC — the part of
+    the formal-plan invariants every composition_model shares (a piece
+    of any model must close with a final PAC)."""
+    for c in cadences:
+        if c.cadence_type in ("PAC", "IAC", "DC") and c.bars != 2:
+            raise ValueError(
+                f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
+                f"(formal_plan.als PAC_IAC_DC_SpanTwo)"
+            )
+        if c.cadence_type == "HC" and c.bars not in (1, 2):
+            raise ValueError(
+                f"HC at bar {c.bar} spans {c.bars} bars "
+                f"(formal_plan.als HCSpanOneOrTwo)"
+            )
+    if not cadences:
+        raise ValueError("plan has no cadences (formal_plan.als wf_plan)")
+    last: CadenceSpec = max(cadences, key=lambda c: c.bar)
+    if last.cadence_type != "PAC":
+        raise ValueError(
+            f"last cadence at bar {last.bar} is {last.cadence_type}, not PAC "
+            f"(formal_plan.als LastCadenceIsPAC)"
+        )
+
+
+def validate_plan_invariants(
+    entries: list[EntrySpec],
+    episodes: list[EpisodeSpec],
+    cadences: list[CadenceSpec],
+    total_bars: int,
+    voice_count: int,
+) -> None:
+    """Raise ValueError on any violated formal_plan.als invariant (the
+    imitative model's full set: coverage + the entry-coverage family)."""
+    # Coverage map: bar -> owning sections.
+    owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
+    for e in entries:
+        for b in _entry_range(e):
+            assert 1 <= b <= total_bars, f"entry bar {b} out of bounds"
+            owners[b].append(f"Entry@{e.bar}")
+    for ep in episodes:
+        for b in _episode_range(ep):
+            assert 1 <= b <= total_bars, f"episode bar {b} out of bounds"
+            owners[b].append(f"Episode@{ep.start_bar}")
+    for c in cadences:
+        for b in _cadence_range(c):
+            assert 1 <= b <= total_bars, f"cadence bar {b} out of bounds"
+            owners[b].append(f"Cadence@{c.bar}")
+
+    gaps: list[int] = [b for b, o in owners.items() if len(o) == 0]
+    if gaps:
+        raise ValueError(f"Coverage gaps at bars {gaps} (formal_plan.als NoGaps)")
+    overlaps: list[str] = [
+        f"bar {b}: {' + '.join(o)}" for b, o in owners.items() if len(o) > 1
+    ]
+    if overlaps:
+        raise ValueError(
+            "Section overlaps (formal_plan.als no_cross_overlap): "
+            + "; ".join(overlaps)
+        )
+
+    # Stretto iff delay.
+    for e in entries:
+        if (e.treatment == "stretto") != (e.delay is not None):
+            raise ValueError(
+                f"Entry at bar {e.bar}: treatment {e.treatment!r} with "
+                f"delay {e.delay!r} (formal_plan.als StrettoIffDelay)"
+            )
+
+    validate_cadence_invariants(cadences=cadences)
+
+    # Voice coverage and index validity.
+    leads: set[int] = {e.lead_voice for e in entries}
+    for v in range(voice_count):
+        if v not in leads:
+            raise ValueError(
+                f"voice {v} never leads an entry (formal_plan.als AllVoicesCovered)"
+            )
+    for e in entries:
+        if not 0 <= e.lead_voice < voice_count:
+            raise ValueError(f"entry lead_voice {e.lead_voice} out of range")
+    for ep in episodes:
+        if not 0 <= ep.lead_voice < voice_count:
+            raise ValueError(f"episode lead_voice {ep.lead_voice} out of range")
+    if len(entries) < voice_count:
+        raise ValueError(
+            f"{len(entries)} entries < {voice_count} voices "
+            f"(formal_plan.als EntryCountAtLeastVoices)"
+        )
+
+
+def validate_figuration_invariants(
+    figurations: list[FigurationSpec],
+    cadences: list[CadenceSpec],
+    total_bars: int,
+) -> None:
+    """The figuration model's invariant set (prelude_probe.md §4.2):
+    coverage / non-overlap / last-cadence-PAC. The entry-coverage family
+    (every voice leads an entry, entries >= voice_count, stretto-iff-delay)
+    is dropped — it is false for a prelude by design."""
+    owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
+    for fg in figurations:
+        assert fg.bars >= 1, f"figuration span at bar {fg.start_bar} has no bars"
+        for b in range(fg.start_bar, fg.start_bar + fg.bars):
+            assert 1 <= b <= total_bars, f"figuration bar {b} out of bounds"
+            owners[b].append(f"Figuration@{fg.start_bar}")
+    for c in cadences:
+        for b in range(c.bar - c.bars + 1, c.bar + 1):
+            assert 1 <= b <= total_bars, f"cadence bar {b} out of bounds"
+            owners[b].append(f"Cadence@{c.bar}")
+
+    gaps: list[int] = [b for b, o in owners.items() if len(o) == 0]
+    if gaps:
+        raise ValueError(
+            f"Figuration coverage gaps at bars {gaps} (formal_plan.als NoGaps)"
+        )
+    overlaps: list[str] = [
+        f"bar {b}: {' + '.join(o)}" for b, o in owners.items() if len(o) > 1
+    ]
+    if overlaps:
+        raise ValueError(
+            "Figuration section overlaps (formal_plan.als no_cross_overlap): "
+            + "; ".join(overlaps)
+        )
+
+    validate_cadence_invariants(cadences=cadences)

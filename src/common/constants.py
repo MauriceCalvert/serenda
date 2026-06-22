@@ -394,6 +394,29 @@ FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset({"arpeggio", "chromatic"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
+# Imitative-model knob vocabularies (the subject/answer geometry the
+# imitative composition_model validates from the genre YAML). Kept here per
+# the constants law so the imitative strategy and the shared brief_resolver
+# read one definition without an import cycle.
+VALID_STRETTO: frozenset[str] = frozenset(
+    {"none", "optional", "expected", "required"})
+VALID_CODETTA: frozenset[str] = frozenset({"none", "optional", "required"})
+VALID_ARCHETYPES: frozenset[str] = frozenset(
+    {"scalar", "triadic", "chromatic", "compound", "sequence"})
+VALID_INVERSION_STEPS: frozenset[int] = frozenset({7, 9, 11})
+VALID_ANSWER_INTERVALS: frozenset[int] = frozenset({5, 8})
+
+# L021 advisory warnings the imitative model emits at brief-resolution time
+# when the requested subject/stretto geometry is known to over-constrain.
+STRETTO_SEQUENCE_WARNING: str = (
+    "stretto=required with archetype=sequence: span limit 5st will reject all "
+    "sequence heads; consider archetype=scalar or stretto=expected"
+)
+TRIPLE_INVERSION_WARNING: str = (
+    "inversion_distances=[9,11] with stretto=required: combined consonance "
+    "check is highly restrictive; expect frequent relaxation"
+)
+
 # The chromatic family (§5.2: a REAL chromatic exemplar, not scalar-vs-triadic):
 # each strong/landing eighth is a chord tone, each weak eighth is the chromatic
 # LOWER NEIGHBOUR of the next chord tone (a semitone below it), resolving up by

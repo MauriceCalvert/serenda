@@ -1,6 +1,5 @@
 """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
 
-import itertools
 import logging
 import random
 from fractions import Fraction
@@ -10,41 +9,28 @@ import yaml
 
 from planner import key_journey_resolver
 from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
-from exordium.exordium_recipe import load_recipe
+from composition_model import VALID_COMPOSITION_MODELS, get_model
 from common.constants import (
     _ROOT,
     FIGURE_FAMILY_DEFAULT,
     HUMANISATION_DEFAULT_INTENSITY,
-    SEED_FORM_JOURNEY_SALT,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_EXORDIUM,
+    STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
+    VALID_ANSWER_INTERVALS,
+    VALID_ARCHETYPES,
     VALID_FIGURE_FAMILIES,
 )
 
 DEFAULT_SEED: int = 42
 
-VALID_COMPOSITION_MODELS: frozenset = frozenset({"imitative", "figuration"})
-VALID_STRETTO: frozenset = frozenset({"none", "optional", "expected", "required"})
 VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
 VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
-VALID_CODETTA: frozenset = frozenset({"none", "optional", "required"})
-VALID_ARCHETYPES: frozenset = frozenset({"scalar", "triadic", "chromatic", "compound", "sequence"})
 VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augmented_sixth"})
 VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
 VALID_MODES: frozenset = frozenset({"major", "minor"})
 VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
-VALID_INVERSION_STEPS: frozenset = frozenset({7, 9, 11})
-VALID_ANSWER_INTERVALS: frozenset = frozenset({5, 8})
 EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
-
-STRETTO_SEQUENCE_WARNING: str = (
-    "stretto=required with archetype=sequence: span limit 5st will reject all "
-    "sequence heads; consider archetype=scalar or stretto=expected"
-)
-TRIPLE_INVERSION_WARNING: str = (
-    "inversion_distances=[9,11] with stretto=required: combined consonance "
-    "check is highly restrictive; expect frequent relaxation"
-)
 
 logger = logging.getLogger(__name__)
 
@@ -94,10 +80,10 @@ def resolve(
     composition_model = str(merged.get("composition_model", "imitative"))
     if composition_model not in VALID_COMPOSITION_MODELS:
         raise ValueError(
-            f"composition_model must be in {VALID_COMPOSITION_MODELS}, "
+            f"composition_model must be in {sorted(VALID_COMPOSITION_MODELS)}, "
             f"got {composition_model!r}"
         )
-    is_imitative = composition_model == "imitative"
+    model = get_model(composition_model)
 
     # Probe 2 figure-family lock (figuration model only): the deterministic
     # idiom selector. Defaults to the arpeggio family; validated against the
@@ -109,41 +95,17 @@ def resolve(
             f"got {figure_family!r}"
         )
 
-    if is_imitative:
-        subject_length_bars = merged.get("subject_length_bars")
-        if not isinstance(subject_length_bars, int) or isinstance(subject_length_bars, bool) or subject_length_bars <= 0:
-            raise ValueError(
-                f"subject_length_bars must be a single positive integer (bars), "
-                f"got {subject_length_bars!r}"
-            )
-
-        inversion_distances = merged.get("inversion_distances")
-        if (
-            not isinstance(inversion_distances, list)
-            or len(inversion_distances) == 0
-            or not all(x in VALID_INVERSION_STEPS for x in inversion_distances)
-            or len(inversion_distances) != voice_count - 1
-        ):
-            raise ValueError(
-                f"inversion_distances must be non-empty list of values in {VALID_INVERSION_STEPS} "
-                f"with len == voice_count - 1 ({voice_count - 1}), got {inversion_distances!r}"
-            )
-
-        stretto = merged.get("stretto")
-        if stretto not in VALID_STRETTO:
-            raise ValueError(f"stretto must be in {VALID_STRETTO}, got {stretto!r}")
-
-        opening_degree = merged.get("opening_degree")
-        if opening_degree not in {1, 5}:
-            raise ValueError(f"opening_degree must be 1 or 5, got {opening_degree!r}")
-    else:
-        # Figuration omits the imitative knobs; supply inert, schema-valid
-        # defaults so the shared ResolvedBrief stays fully typed. None of
-        # these is read on the figuration path (no subject is generated).
-        subject_length_bars = 1
-        inversion_distances = [7] * (voice_count - 1)
-        stretto = "none"
-        opening_degree = 1
+    # The Form-axis grammar owns the subject/answer geometry knobs: the
+    # imitative model validates them from the genre YAML; non-imitative
+    # models supply inert, schema-valid defaults so the shared ResolvedBrief
+    # stays fully typed (genre_pluralism.md §11).
+    knobs = model.resolve_knobs(merged=merged, voice_count=voice_count)
+    subject_length_bars = knobs.subject_length_bars
+    inversion_distances = knobs.inversion_distances
+    stretto = knobs.stretto
+    opening_degree = knobs.opening_degree
+    codetta = knobs.codetta
+    archetype_bias = knobs.archetype_bias
 
     harmonic_rhythm = merged.get("harmonic_rhythm")
     if harmonic_rhythm not in VALID_HARMONIC_RHYTHM:
@@ -152,25 +114,6 @@ def resolve(
     scope = merged.get("scope")
     if scope not in VALID_SCOPE:
         raise ValueError(f"scope must be in {VALID_SCOPE}, got {scope!r}")
-
-    if is_imitative:
-        codetta = merged.get("codetta")
-        if codetta not in VALID_CODETTA:
-            raise ValueError(f"codetta must be in {VALID_CODETTA}, got {codetta!r}")
-
-        archetype_bias = merged.get("archetype_bias")
-        if (
-            not isinstance(archetype_bias, list)
-            or len(archetype_bias) == 0
-            or not all(x in VALID_ARCHETYPES for x in archetype_bias)
-        ):
-            raise ValueError(
-                f"archetype_bias must be a non-empty list of values in {VALID_ARCHETYPES}, "
-                f"got {archetype_bias!r}"
-            )
-    else:
-        codetta = "none"
-        archetype_bias = ["scalar"]
 
     # Parse instrument_profile.
     profile_dict = merged.get("instrument_profile", {})
@@ -296,58 +239,30 @@ def resolve(
         exordium_name = random.Random(
             seed + SEED_FORM_TIER2_SALT,
         ).choice(available)
-    if is_imitative:
-        # The exordium recipe is the exposition realiser; a prelude opens
-        # cold on figuration (no exposition), so its recipe is never loaded.
-        load_recipe(name=exordium_name, exordia_dir=EXORDIA_DIR)
+    # The exordium recipe is the imitative exposition realiser; a prelude
+    # opens cold on figuration (no exposition), so its recipe is never
+    # loaded. The model decides (genre_pluralism.md §11).
+    model.prepare_exordium(exordium_name=exordium_name, exordia_dir=EXORDIA_DIR)
 
     mode_key: str = "major" if mode == "major" else "minor"
     tonic: str = "I" if mode == "major" else "i"
     dominant_label: str = "V" if mode == "major" else "v"
 
     if "key_journey" in brief:
+        # An explicit brief route overrides every model's default plan.
         journey_labels = brief["key_journey"]
-    elif not is_imitative:
-        # Figuration key plan (prelude_probe.md §4): no subject/answer
-        # exposition pair — a tonic-framed development route. The route is
-        # the genre's development_journey_* if it ships one, else the
-        # minimal I -> V -> I prelude arc. truncate_journey honours scope.
-        dev_journey: list[str] = merged.get(
-            f"development_journey_{mode_key}", [dominant_label],
-        )
-        dev_journey = key_journey_resolver.truncate_journey(
-            journey=dev_journey, scope=merged["scope"],
-        )
-        journey_labels = [tonic] + dev_journey + [tonic]
     else:
-        dev_journey = merged[f"development_journey_{mode_key}"]
-        dev_journey = key_journey_resolver.truncate_journey(
-            journey=dev_journey,
+        # Each Form-axis grammar travels its own key journey (the imitative
+        # exposition+development route, the figuration tonic-framed arc).
+        journey_labels = model.journey_labels(
+            merged=merged,
+            mode_key=mode_key,
+            tonic=tonic,
+            dominant_label=dominant_label,
+            answer_interval=answer_interval,
+            seed=seed,
             scope=merged["scope"],
         )
-        # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed
-        # choice from the genre pool — the full pool or any
-        # order-preserving subset one key shorter. Two seeds stop
-        # travelling the same road.
-        if len(dev_journey) >= 3:
-            variants: list[list[str]] = [list(dev_journey)]
-            for combo in itertools.combinations(
-                range(len(dev_journey)), len(dev_journey) - 1,
-            ):
-                variants.append([dev_journey[i] for i in combo])
-            dev_journey = random.Random(
-                seed + SEED_FORM_JOURNEY_SALT,
-            ).choice(variants)
-
-        # Mode-aware tonic labels (#0012): ROMAN_OFFSETS distinguishes
-        # "I" (major tonic) from "i" (minor tonic); hardcoded uppercase
-        # spelled minor briefs' tonic areas in the parallel major.
-        if answer_interval == 5:
-            exposition_labels: list[str] = [tonic, dominant_label]
-        else:
-            exposition_labels = [tonic, tonic]
-
-        journey_labels = exposition_labels + dev_journey + [tonic]
 
     subject_key_path = key_journey_resolver.resolve_journey(
         home_key=home_key,
@@ -383,13 +298,10 @@ def resolve(
         f"breath"
     )
 
-    # L021 warnings (before building ResolvedBrief). Imitative-only — they
-    # speak to subject/stretto geometry the figuration model does not have.
-    if is_imitative:
-        if stretto == "required" and archetype == "sequence":
-            logger.warning(STRETTO_SEQUENCE_WARNING)
-        if list(merged["inversion_distances"]) == [9, 11] and stretto == "required":
-            logger.warning(TRIPLE_INVERSION_WARNING)
+    # L021 warnings (before building ResolvedBrief): the model emits any
+    # brief-time advisories that speak to its own geometry (imitative
+    # stretto/inversion; the figuration model has none).
+    model.emit_warnings(merged=merged, stretto=stretto, archetype=archetype)
 
     # Step 9 -- Build and return ResolvedBrief.
     humanisation_intensity = float(

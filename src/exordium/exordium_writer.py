@@ -28,7 +28,6 @@ if str(_ROOT) not in sys.path:
 
 import mido
 
-from brief.brief_resolver import resolve
 from common.domain import (
     CellTables,
     ExordiumEvent,
@@ -554,6 +553,10 @@ def _write_note(
 
 def main() -> None:
     """Generate once, write exordium demos for both genres, cell parade, and subject YAML."""
+    # Lazy import: the brief resolver pulls in the composition_model registry,
+    # which imports this module's section renderer — a cycle if taken at module
+    # load. main() is CLI-only, so importing here keeps the library path acyclic.
+    from brief.brief_resolver import resolve
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Exordium listening demo writer",
     )

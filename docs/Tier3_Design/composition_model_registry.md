@@ -1,0 +1,77 @@
+# composition_model registry — the strategy refactor (delivered)
+
+*Delivered 2026-06-22. The "strategy refactor" genre_pluralism.md §11
+staged as the prerequisite to model #2 (periodic): convert the
+`is_imitative` / `is_figuration` branch-in-place (built for the M1 prelude
+probe) into A001-clean registry dispatch, so models 2–4 land on clean
+rails instead of re-touching the invention path four times.*
+
+---
+
+## 1. What it is
+
+A `composition_model` is **data-driven code** — a strategy object,
+selected by registry dispatch on the model name, never an `if
+composition_model == ...` chain. The closed model set lives in
+[`src/composition_model/`](../../src/composition_model/):
+
+- `base.py` — the `CompositionModel` ABC + the two shared carriers
+  `ModelKnobs` (the subject/answer geometry a model contributes to the
+  ResolvedBrief) and `PlanSections` (the sections + harmonic grid a model
+  builds).
+- `imitative.py`, `figuration.py` — the two concrete grammars.
+- `__init__.py` — the `MODELS` registry, `VALID_COMPOSITION_MODELS`, and
+  `get_model(name)`.
+
+## 2. The three seams it dispatches
+
+The §11 code review found the imitative coupling concentrated in three
+seams. Each is now one `get_model(...).<method>(...)` call:
+
+| Seam | Orchestrator | Strategy methods |
+|---|---|---|
+| **resolve** | `brief.brief_resolver.resolve` | `resolve_knobs`, `prepare_exordium`, `journey_labels`, `emit_warnings` |
+| **plan** | `planner.formal_planner.plan` | `build_sections` (sections + invariant subset + harmonic grid) |
+| **render** | `driver.compose` | `generate_pair`, `render_body` |
+
+Everything else — the key/arc/cadence spine, the harmonic grid builder,
+the cadence and episode renderers, humanisation, the checker, the final
+`all_notes.sort` + writers — is genre-agnostic and untouched. The shared
+plan invariants moved to [`planner/plan_invariants.py`](../../src/planner/plan_invariants.py)
+(the "declarative registry each model subsets": predicate bodies are
+shared code, the *selection* of which subset is the strategy's job);
+`formal_planner` re-exports them for back-compat.
+
+## 3. Why the output is byte-identical
+
+The refactor is behaviour-preserving and was proven so: the composed note
+stream (onset, pitch, duration, voice) hashes identically pre/post for
+`invention`, `full`, `fugue_2`, and `prelude`. Two facts make this safe:
+
+- **`render_body` order is not output-bearing.** `compose` re-sorts
+  `all_notes` by `(onset, voice)` before writing, so only the *adaptive*
+  episodes (which read prior music for the #0008 seam contract) are
+  order-sensitive, and they still render last.
+- The moved code (`render_exordium` → `exordium/exordium_section.py`, the
+  validators, `_figuration_spans`) is verbatim, not rewritten.
+
+## 4. Import direction (the one rule)
+
+The orchestrators import the registry; **the strategies must not import the
+orchestrators back.** This forced three relocations (plan invariants,
+`render_exordium`, the L021 warning constants → `common/constants.py`) and
+made three pre-existing CLI-only `from brief.brief_resolver import resolve`
+imports lazy (`exordium_writer`, `subject_writer`, and `main()` bodies).
+The library import graph is acyclic; only CLI `main()` paths reach the
+resolver.
+
+## 5. Adding a model (the dividend)
+
+A new Form-axis grammar is now: **a new `CompositionModel` subclass + one
+registry entry + a genre YAML.** No edits to resolver, planner, or driver.
+The `composition_model_test` pins this — every registered strategy must
+implement the full interface, so a half-built model cannot register, and
+`get_model` rejects an unknown name with the known set.
+
+*Next:* the periodic model (M2, the dances) is the first to land on these
+rails. See [genre_pluralism.md](genre_pluralism.md) §8.

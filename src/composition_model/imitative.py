@@ -1,0 +1,289 @@
+"""The imitative composition_model — subject stated, answered, developed.
+
+The engine's original (and still only fully-developed) grammar: fugue,
+invention, sinfonia, ricercar. A subject pair is generated, stated through
+the exordium exposition, then developed across entries and episodes over a
+subject-fragment-sequenced harmonic grid. This strategy holds exactly the
+behaviour that used to live behind `is_imitative` in brief_resolver,
+formal_planner and driver.
+"""
+
+import itertools
+import logging
+import random
+from fractions import Fraction
+from pathlib import Path
+
+from common.constants import (
+    SEED_FORM_JOURNEY_SALT,
+    SEED_FORM_TIER2_SALT,
+    SEED_FORM_VARIES_VOICE_ORDER,
+    STRETTO_SEQUENCE_WARNING,
+    TRIPLE_INVERSION_WARNING,
+    VALID_ARCHETYPES,
+    VALID_CODETTA,
+    VALID_INVERSION_STEPS,
+    VALID_STRETTO,
+)
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    EntrySpec,
+    FormalPlan,
+    GeneratedSubjectPair,
+    HarmonicGrid,
+    Note,
+    ResolvedBrief,
+    Scoring,
+)
+from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from episode.episode_planner import plan_episodes
+from exordium.exordium_recipe import load_recipe
+from exordium.exordium_section import render_exordium
+from entry.entry_renderer import render_entry
+from planner import entry_planner, key_journey_resolver
+from planner.harmonic_planner import plan_harmonic_grid
+from planner.plan_invariants import validate_plan_invariants
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+
+class ImitativeModel(CompositionModel):
+    name = "imitative"
+
+    # --- Seam 1: resolve -----------------------------------------------------
+
+    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+        subject_length_bars = merged.get("subject_length_bars")
+        if (
+            not isinstance(subject_length_bars, int)
+            or isinstance(subject_length_bars, bool)
+            or subject_length_bars <= 0
+        ):
+            raise ValueError(
+                f"subject_length_bars must be a single positive integer (bars), "
+                f"got {subject_length_bars!r}"
+            )
+
+        inversion_distances = merged.get("inversion_distances")
+        if (
+            not isinstance(inversion_distances, list)
+            or len(inversion_distances) == 0
+            or not all(x in VALID_INVERSION_STEPS for x in inversion_distances)
+            or len(inversion_distances) != voice_count - 1
+        ):
+            raise ValueError(
+                f"inversion_distances must be non-empty list of values in "
+                f"{VALID_INVERSION_STEPS} with len == voice_count - 1 "
+                f"({voice_count - 1}), got {inversion_distances!r}"
+            )
+
+        stretto = merged.get("stretto")
+        if stretto not in VALID_STRETTO:
+            raise ValueError(f"stretto must be in {VALID_STRETTO}, got {stretto!r}")
+
+        opening_degree = merged.get("opening_degree")
+        if opening_degree not in {1, 5}:
+            raise ValueError(f"opening_degree must be 1 or 5, got {opening_degree!r}")
+
+        codetta = merged.get("codetta")
+        if codetta not in VALID_CODETTA:
+            raise ValueError(f"codetta must be in {VALID_CODETTA}, got {codetta!r}")
+
+        archetype_bias = merged.get("archetype_bias")
+        if (
+            not isinstance(archetype_bias, list)
+            or len(archetype_bias) == 0
+            or not all(x in VALID_ARCHETYPES for x in archetype_bias)
+        ):
+            raise ValueError(
+                f"archetype_bias must be a non-empty list of values in "
+                f"{VALID_ARCHETYPES}, got {archetype_bias!r}"
+            )
+
+        return ModelKnobs(
+            subject_length_bars=subject_length_bars,
+            inversion_distances=list(inversion_distances),
+            stretto=stretto,
+            opening_degree=opening_degree,
+            codetta=codetta,
+            archetype_bias=list(archetype_bias),
+        )
+
+    def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
+        # The exordium recipe is the exposition realiser; load it so a bad
+        # name fails at resolve time, not deep in render.
+        load_recipe(name=exordium_name, exordia_dir=exordia_dir)
+
+    def journey_labels(
+        self,
+        *,
+        merged: dict,
+        mode_key: str,
+        tonic: str,
+        dominant_label: str,
+        answer_interval: int,
+        seed: int,
+        scope: str,
+    ) -> list[str]:
+        dev_journey: list[str] = merged[f"development_journey_{mode_key}"]
+        dev_journey = key_journey_resolver.truncate_journey(
+            journey=dev_journey, scope=scope,
+        )
+        # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed choice
+        # from the genre pool — the full pool or any order-preserving subset
+        # one key shorter. Two seeds stop travelling the same road.
+        if len(dev_journey) >= 3:
+            variants: list[list[str]] = [list(dev_journey)]
+            for combo in itertools.combinations(
+                range(len(dev_journey)), len(dev_journey) - 1,
+            ):
+                variants.append([dev_journey[i] for i in combo])
+            dev_journey = random.Random(
+                seed + SEED_FORM_JOURNEY_SALT,
+            ).choice(variants)
+
+        # Mode-aware tonic labels (#0012): "I" (major) vs "i" (minor).
+        if answer_interval == 5:
+            exposition_labels: list[str] = [tonic, dominant_label]
+        else:
+            exposition_labels = [tonic, tonic]
+        return exposition_labels + dev_journey + [tonic]
+
+    def emit_warnings(
+        self, *, merged: dict, stretto: str, archetype: str,
+    ) -> None:
+        if stretto == "required" and archetype == "sequence":
+            _logger.warning(STRETTO_SEQUENCE_WARNING)
+        if list(merged["inversion_distances"]) == [9, 11] and stretto == "required":
+            _logger.warning(TRIPLE_INVERSION_WARNING)
+
+    # --- Seam 3a: content ----------------------------------------------------
+
+    def generate_pair(
+        self, *, brief: ResolvedBrief, tracer: object,
+    ) -> GeneratedSubjectPair | None:
+        from subject_generator.generate import generate
+        pair: GeneratedSubjectPair = generate(brief=brief)
+        if pair.gesture is not None:
+            # Phase S S1 (D003): name the head gesture that seeded the
+            # subject's kopfmotiv (only set when gesture_pool_bias != 0).
+            tracer.trace_decision(
+                f"L1 Subject: kopfmotiv seeded by head gesture "
+                f"{pair.gesture} (Phase S S1)"
+            )
+        return pair
+
+    # --- Seam 2: plan --------------------------------------------------------
+
+    def build_sections(
+        self,
+        *,
+        brief: ResolvedBrief,
+        pair: GeneratedSubjectPair | None,
+        scoring: Scoring,
+        arc: DramaturgicArc,
+        cadences: list[CadenceSpec],
+        key_journey: list[tuple[int, str]],
+        total_bars: int,
+    ) -> PlanSections:
+        assert pair is not None, "the imitative model needs a subject pair"
+        entry_voice_order: list[int] | None = None
+        if SEED_FORM_VARIES_VOICE_ORDER:
+            # Tier-2 seed knob (OD-1: wired but frozen at default False).
+            entry_voice_order = random.Random(
+                brief.seed + SEED_FORM_TIER2_SALT,
+            ).choice([[0, 1], [1, 0]])
+
+        entries: list[EntrySpec] = entry_planner.plan_entries(
+            key_journey=key_journey,
+            cadences=cadences,
+            arc=arc,
+            pair=pair,
+            voice_count=brief.voice_count,
+            total_bars=total_bars,
+            scoring=scoring,
+            entry_voice_order=entry_voice_order,
+            anacrusis=brief.anacrusis,
+        )
+        episodes = plan_episodes(
+            entries=entries,
+            cadences=cadences,
+            key_journey=key_journey,
+            pair=pair,
+            voice_count=brief.voice_count,
+            total_bars=total_bars,
+            arc=arc,
+            scoring=scoring,
+            scope=brief.scope,
+        )
+        validate_plan_invariants(
+            entries=entries,
+            episodes=episodes,
+            cadences=cadences,
+            total_bars=total_bars,
+            voice_count=brief.voice_count,
+        )
+        harmonic_grid: HarmonicGrid = plan_harmonic_grid(
+            key_journey=key_journey,
+            cadences=cadences,
+            entries=entries,
+            episodes=episodes,
+            total_bars=total_bars,
+            metre=brief.metre,
+            pair=pair,
+        )
+        return PlanSections(
+            entries=entries,
+            episodes=episodes,
+            figurations=[],
+            harmonic_grid=harmonic_grid,
+        )
+
+    # --- Seam 3b: render -----------------------------------------------------
+
+    def render_body(
+        self,
+        *,
+        brief: ResolvedBrief,
+        plan: FormalPlan,
+        pair: GeneratedSubjectPair | None,
+        scoring: Scoring,
+        bar_length: Fraction,
+        tracer: object,
+    ) -> list[Note]:
+        assert pair is not None, "the imitative model needs a subject pair"
+        bl: Fraction = bar_length
+        notes: list[Note] = []
+        entries_by_bar: list[EntrySpec] = sorted(plan.entries, key=lambda e: e.bar)
+        exposition: list[EntrySpec] = entries_by_bar[:plan.voice_count]
+        development: list[EntrySpec] = entries_by_bar[plan.voice_count:]
+        exposition_end: Fraction = (
+            exposition[-1].bar - 1 + exposition[-1].entry_bars
+        ) * bl
+
+        exordium_notes: list[Note] = render_exordium(
+            pair=pair, brief=brief, exposition_end=exposition_end,
+            harmonic_grid=plan.harmonic_grid,
+        )
+        notes.extend(exordium_notes)
+        for e in exposition:
+            section_notes: list[Note] = [
+                n for n in exordium_notes
+                if (e.bar - 1) * bl <= n.onset < (e.bar - 1 + e.entry_bars) * bl
+            ]
+            tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
+
+        for e in development:
+            entry_notes: list[Note] = render_entry(
+                spec=e, pair=pair, bar_length=bl,
+                harmonic_grid=plan.harmonic_grid,
+                anacrusis=brief.anacrusis,
+            )
+            notes.extend(entry_notes)
+            tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)
+            tracer.trace_decision(
+                f"L2d Entry bar {e.bar}: treatment={e.treatment} "
+                f"delay={e.delay} octaves={ {v: o[0] for v, o in e.octaves.items()} }"
+            )
+        return notes

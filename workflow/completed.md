@@ -1,5 +1,41 @@
 # Completed
 
+## 2026-06-22 — composition_model strategy refactor (M2 step 1: clean rails before periodic)
+
+genre_pluralism.md §11 staged the strategy refactor as the prerequisite to
+model #2: the M1 prelude was wired branch-in-place (`is_imitative` /
+`is_figuration` booleans through brief_resolver, formal_planner, driver),
+which is the A001 violation §11 names. Converted it to **registry dispatch**
+on `composition_model` before touching periodic, so the dividend (freeze the
+working invention path behind the interface) lands once, not four times.
+
+**Delivered** (see `docs/Tier3_Design/composition_model_registry.md`):
+- New `src/composition_model/` package: `CompositionModel` ABC +
+  `ModelKnobs` / `PlanSections` carriers (base.py), `ImitativeModel`,
+  `FigurationModel`, and the `MODELS` registry + `get_model`.
+- The three seams now dispatch: resolve (`resolve_knobs`,
+  `prepare_exordium`, `journey_labels`, `emit_warnings`), plan
+  (`build_sections`), render (`generate_pair`, `render_body`).
+- Relocations to keep the import graph acyclic: plan invariants →
+  `planner/plan_invariants.py` (formal_planner re-exports); `render_exordium`
+  → `exordium/exordium_section.py`; L021 warning + imitative knob-vocabulary
+  constants → `common/constants.py`. Three CLI-only `from brief.brief_resolver
+  import resolve` imports (exordium_writer, subject_writer) made lazy.
+
+**Verified behaviour-preserving by construction *and* by hash**: the composed
+note stream (onset, pitch, duration, voice) is byte-identical pre/post across
+`invention`, `full`, `fugue_2`, `prelude` (sha256 match, git-stash A/B). The
+moved code is verbatim; render order is non-output-bearing because compose
+re-sorts before writing and episodes still render last.
+
+Tests: brief_resolver / formal_planner / figuration / driver (80) green;
+new `composition_model_test` (4) pins the dispatch contract (unknown-model
+rejection, keys==names, full-interface implementation). Full suite pending
+out-of-band (runtests.cmd). validate.py: 70 findings valid.
+
+Next: M2 proper — the periodic model + the minuet genre, landing as a third
+strategy with no orchestrator edits.
+
 ## 2026-06-22 — chromatic harmonic planner design note (the M4 fantasia synthesis)
 
 Filed `docs/Tier3_Design/chromatic_planner.md` — an exploratory,

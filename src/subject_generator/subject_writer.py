@@ -38,7 +38,6 @@ if str(_ROOT) not in sys.path:
 
 from itertools import accumulate
 
-from brief.brief_resolver import resolve
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from subject_generator.cells import Cell
 from subject_generator.generate import generate
@@ -760,6 +759,10 @@ def _generate_one(
     key: str | None,
 ) -> tuple[GeneratedSubjectPair, ResolvedBrief, int]:
     """Resolve a brief for one seed and generate its subject pair (process-pool task)."""
+    # Lazy import: brief_resolver pulls in the composition_model registry,
+    # whose strategies import this package — a cycle at module load. This
+    # helper is CLI/demo-only, so the local import keeps the library acyclic.
+    from brief.brief_resolver import resolve
     brief_dict: dict = {"genre": genre, "affect": affect, "seed": seed}
     if key is not None:
         brief_dict["home_key"] = key
