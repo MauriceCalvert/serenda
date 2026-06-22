@@ -251,7 +251,16 @@ moves, and an operator ear verdict — not a green checker — closes it.
   length, deterministic, no new vocabulary) is the safe default; a small
   seeded chord-loop gives more variety but is more design. The probe only
   needs *a* credible progression — recommend the fixed skeleton for Probe
-  1, defer the loop.
+  1, defer the loop. *Ruled 2026-06-22 (post-probe): the Probe-1 placeholder
+  was `FIGURATION_PROGRESSION_DEGREES = (1,4,5,1)` cycled one chord per bar.
+  It passed the form-test but the operator's ear later judged it "a series
+  of arpeggios, not a prelude" — a four-chord loop is not a progression. The
+  real source is now a **through-composed functional progression**: a
+  tonic-anchored DESCENDING CIRCLE OF FIFTHS (the WTC backbone), span-length
+  adaptive, in the shared `planner/progression_planner.py`
+  (`plan_figuration_progression`), carried per span on `FigurationSpec.progression`.
+  This is the through-composed harmonic engine; the minuet/periodic and the
+  future ground models reuse it. See completed.md 2026-06-22 (19:00).*
 - **PD-6 — texture bend (§4.5).** Accept the figure-over-bass texture for
   the prelude (bending genre_phases' hold-texture-constant law), or insist
   on co-equal two-voice counterpoint to keep the texture axis frozen and

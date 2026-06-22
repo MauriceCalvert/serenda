@@ -28,6 +28,7 @@ from common.domain import (
 from driver import compose
 from figuration.figuration_renderer import render_figuration
 from planner import formal_planner
+from planner.progression_planner import plan_figuration_progression
 
 
 @pytest.fixture
@@ -44,6 +45,15 @@ def _cad(bar: int, ctype: str = "PAC", local_key: str = "C") -> CadenceSpec:
     return CadenceSpec(
         bar=bar, cadence_type=ctype, local_key=local_key,
         suspension=None, bars=bars, octaves={}, template=None,
+    )
+
+
+def _fig(start_bar: int, bars: int, from_key: str = "C") -> FigurationSpec:
+    """A figuration span with its through-composed progression filled in,
+    as the model builds it (plan_figuration_progression)."""
+    return FigurationSpec(
+        start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=0,
+        progression=plan_figuration_progression(span_bars=bars),
     )
 
 
@@ -125,7 +135,7 @@ def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
 
 
 def check_figuration_invariants_accept_full_coverage():
-    figs = [FigurationSpec(start_bar=1, bars=11, from_key="C", lead_voice=0)]
+    figs = [_fig(start_bar=1, bars=11)]
     cads = [_cad(bar=13)]  # spans 12-13
     formal_planner.validate_figuration_invariants(
         figurations=figs, cadences=cads, total_bars=13,
@@ -134,7 +144,7 @@ def check_figuration_invariants_accept_full_coverage():
 
 def check_figuration_invariants_reject_coverage_gap():
     """Bar 11 owned by no section — must be rejected."""
-    figs = [FigurationSpec(start_bar=1, bars=10, from_key="C", lead_voice=0)]
+    figs = [_fig(start_bar=1, bars=10)]
     cads = [_cad(bar=13)]  # spans 12-13; bar 11 is a gap
     with pytest.raises(ValueError, match="coverage gaps"):
         formal_planner.validate_figuration_invariants(
@@ -145,8 +155,8 @@ def check_figuration_invariants_reject_coverage_gap():
 def check_figuration_invariants_reject_overlap():
     """Two spans claiming the same bar — must be rejected."""
     figs = [
-        FigurationSpec(start_bar=1, bars=6, from_key="C", lead_voice=0),
-        FigurationSpec(start_bar=5, bars=7, from_key="C", lead_voice=0),
+        _fig(start_bar=1, bars=6),
+        _fig(start_bar=5, bars=7),
     ]
     cads = [_cad(bar=13)]
     with pytest.raises(ValueError, match="overlaps"):
@@ -157,7 +167,7 @@ def check_figuration_invariants_reject_overlap():
 
 def check_figuration_invariants_reject_non_pac_close():
     """A figuration piece must still close with a PAC (shared invariant)."""
-    figs = [FigurationSpec(start_bar=1, bars=12, from_key="C", lead_voice=0)]
+    figs = [_fig(start_bar=1, bars=12)]
     cads = [_cad(bar=13, ctype="HC")]  # final is HC, not PAC
     with pytest.raises(ValueError, match="not PAC"):
         formal_planner.validate_figuration_invariants(
@@ -317,6 +327,62 @@ def check_default_family_is_arpeggio(dirs):
         output_dir=None, total_bars=34, trace=False, humanise_profile=None,
     )
     assert [n.pitch for n in default.notes] == [n.pitch for n in arp.notes]
+
+
+# ---------------------------------------------------------------------------
+# Through-composed harmonic engine — the descending circle of fifths
+# ---------------------------------------------------------------------------
+
+
+def check_progression_rejects_zero_bars():
+    """A span must have at least one bar. Falsifiable: the planner asserts
+    rather than returning an empty progression that would leave bars
+    rootless."""
+    with pytest.raises(AssertionError, match=">= 1 bar"):
+        plan_figuration_progression(span_bars=0)
+
+
+def check_progression_is_tonic_anchored_and_resolves():
+    """The walk opens on the tonic and resolves home via its dominant, so
+    the harmony hands cleanly to the cadence (no span-ending V -> IV
+    retrogression, #0053)."""
+    for span_bars in range(1, 40):
+        prog = plan_figuration_progression(span_bars=span_bars)
+        assert len(prog) == span_bars, "one degree per bar"
+        assert prog[0] == 1, f"span of {span_bars} must open on the tonic"
+        if span_bars >= 2:
+            assert prog[-1] == 1, f"span of {span_bars} must resolve home"
+        if span_bars >= 3:
+            assert prog[-2] == 5, (
+                f"span of {span_bars} must close V -> I, got {prog[-2:]}"
+            )
+
+
+def check_progression_walks_descending_fifths_not_the_old_loop():
+    """The body is a descending circle of fifths (each root a fifth below
+    the last: degree + 3 mod 7), NOT the retired four-chord (1,4,5,1)
+    bar-loop. Falsifiable: this rejects any regression to the ostinato the
+    operator's ear failed.
+
+    (A *short* span legitimately resolves to I-IV-V-I, so the test is not
+    "never (1,4,5,1)" — it is that a long span genuinely moves: it visits
+    degrees the old loop's {I, IV, V} never reached, and is not that loop
+    tiled.)"""
+    prog = plan_figuration_progression(span_bars=8)
+    # The interior (before the tonic resolution) descends by fifths.
+    interior = prog[:-2]
+    for a, b in zip(interior, interior[1:]):
+        assert b == ((a - 1 + 3) % 7) + 1, (
+            f"{a} -> {b} is not a descending fifth"
+        )
+    # A full-cycle span visits degrees the {I, IV, V} ostinato never did.
+    long_prog = plan_figuration_progression(span_bars=11)
+    assert set(long_prog) - {1, 4, 5}, (
+        f"the progression never leaves the old loop's chords: {long_prog}"
+    )
+    # And it is not that four-chord loop tiled across the span.
+    tiled = tuple((1, 4, 5, 1)[i % 4] for i in range(11))
+    assert long_prog != tiled, "progression collapsed to the tiled loop"
 
 
 def check_prelude_renders_fault_free(dirs):

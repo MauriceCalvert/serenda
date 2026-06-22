@@ -1,5 +1,61 @@
 # Completed
 
+## 2026-06-22 (19:00) — Prelude: the through-composed harmonic engine (PD-5 answered)
+
+Operator revisited the prelude: *"a nice series of arpeggios, but nowhere
+near a real prelude."* Grounded the verdict in the trace — the harmonic
+spine was `FIGURATION_PROGRESSION_DEGREES = (1,4,5,1)` cycled one chord per
+bar, i.e. an I–IV–V–I ostinato. A loop is not a progression; a prelude's
+identity is that its harmony is a journey. Operator ruling: build the
+through-composed harmonic engine on the prelude (depth-first in appearance,
+breadth-first in effect — it is the shared substrate the minuet and ground
+both need; the prelude isolates it under the cleanest texture).
+
+**Built (the deferred PD-5 decision, now answered).** The progression
+source is a real composed functional progression, not a bar-loop:
+
+- `planner/progression_planner.py` (new, shared): `plan_figuration_progression(span_bars)`
+  emits a DESCENDING CIRCLE OF FIFTHS from the tonic (I IV vii iii vi ii V,
+  wrapping to I) — the canonical prelude backbone — sized to the span and
+  tonic-anchored at both ends (final bar → I; penultimate → V) so the
+  sequence resolves home before the cadence stamp, with no V→IV
+  retrogression into a self-prepared cadence (#0053). Pure function of span
+  length (A005).
+- `DESCENDING_FIFTHS_DEGREE_CYCLE = (1,4,7,3,6,2,5)` replaces the deleted
+  `FIGURATION_PROGRESSION_DEGREES` in constants.py.
+- `FigurationSpec.progression: tuple[int,...]` (one root degree per bar) —
+  the model supplies the shape; `_figuration_spans` (shared by prelude AND
+  the periodic/minuet model) fills it via `_span`.
+- `harmonic_planner._figuration_bar_proto` reads `figuration.progression[idx]`
+  instead of the loop; the `_resolve` dominant-upgrade gives the cycle's
+  interior V→I arrivals their leading tones for free.
+
+**Pipeline run (output/prelude_revisit/, seeds 42 & 3331, mechanical+humanised).**
+Bar-by-bar harmony now moves every bar: span 1 (C) = I IV vii iii vi ii V I
+IV V I (was I IV V I ×). Both seeds **0 errors / 0 warnings**. harm_q
+0.803→0.772 (the cycle visits vii°/iii — the metric registering real motion,
+not a fault); key_corr up 0.827→0.856. Handoff verified: bar 11 I (T) →
+cadence bar 12 IV (PD), no retrogression.
+
+**Bob:** the figure is unchanged but the floor now walks downhill through
+the whole ring of chords and lands home, instead of rocking between three;
+the piece travels. Two internal arrivals in the long span (bars 8, 11) may
+read slightly sectional — flagged for the ear. **Chaz:** spine is now
+model-supplied and through-composed, lives in the shared span builder so the
+minuet inherits it; determinism and the #0053 contract preserved.
+
+Sent both humanised .mid for audition. **Ear verdict pending.** Follow-on
+levers if the ear wants more (not built): applied/secondary dominants inside
+the sequence, voice-led inversions for a stepwise bass, a closing flourish
+(prelude-only). Side-note filed: #0071 (cadences have no perceptible
+variety — cross-cutting, medium).
+
+Tests: figuration_test grows 3 falsifiable progression tests (rejects
+0-bar span; asserts tonic-anchoring/resolution across 1–39 bars; asserts
+descending-fifths body visiting degrees the old {I,IV,V} loop never reached
+and not the tiled loop). figuration_test + periodic_test green (29 passed).
+Full suite + validate.py: TO RUN (runtests.cmd).
+
 ## 2026-06-22 — M2 Probe 1 fairness fix: binary repeats (the masked form, made audible)
 
 Operator audition of the first Probe-1 render: minuet and prelude sounded

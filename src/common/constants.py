@@ -365,11 +365,18 @@ STRETTO_MIN_OVERLAP_FRACTION: Fraction = Fraction(1, 2)
 # Probe-1 harmonic spine (§4.4, the fairness fix). A figuration bar's chord
 # is drawn from this fixed cadential skeleton, cycled across each span and
 # indexed by the bar's position within the span. Goal-directed functional
-# harmony (I -> IV -> V -> I) that RETURNS home — the deliberate opposite of
-# _episode_bar_proto's ascending-+1 transposition sequence (#0061), so the
-# form-test cannot fail on the harmony's account. The cadence stamps and the
-# dominant-prep override supply the actual cadential V -> I at span ends.
-FIGURATION_PROGRESSION_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
+# The through-composed harmonic engine (progression_planner.py): the prelude
+# spine is a DESCENDING CIRCLE OF FIFTHS from the tonic — the canonical
+# prelude backbone (WTC model). One full cycle of seven root degrees, each a
+# fifth below the last (I IV vii iii vi ii V); the eighth step returns to I.
+# This replaces the old (1, 4, 5, 1) bar-loop placeholder, whose four-chord
+# ostinato the operator's ear read as "a series of arpeggios, not a prelude"
+# (2026-06-22): a loop is not a progression. progression_planner anchors the
+# walk on the tonic at both ends so the sequence resolves home before the
+# cadence stamp takes over (no V -> IV retrogression into a self-prepared
+# cadence's pre-dominant, #0053). Degrees are diatonic in the span's local
+# key; chord quality per mode is assigned downstream by _resolve.
+DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
 
 # Probe-1 figure family (§3, §4.5): ONE generic broken-chord arpeggiation,
 # no idiom tag (idiom is Probe 2, not now). Diatonic offsets above the slot

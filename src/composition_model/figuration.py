@@ -26,6 +26,18 @@ from planner import key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
+from planner.progression_planner import plan_figuration_progression
+
+
+def _span(start_bar: int, bars: int, from_key: str) -> FigurationSpec:
+    """One figuration span carrying its model-supplied through-composed
+    progression — the descending circle of fifths sized to the span
+    (progression_planner.plan_figuration_progression). The upper voice (0)
+    figures, the lower (1) supports the bass."""
+    return FigurationSpec(
+        start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=0,
+        progression=plan_figuration_progression(span_bars=bars),
+    )
 
 
 def _figuration_spans(
@@ -36,8 +48,8 @@ def _figuration_spans(
     """The figuration body: maximal runs of non-cadence bars, split at
     key-journey boundaries so each span sounds in ONE local key
     (prelude_probe.md §4.3). Covers every non-cadence bar from bar 1; the
-    cadence stamps own the rest. The upper voice (0) figures, the lower (1)
-    supports the bass."""
+    cadence stamps own the rest. Each span carries its own through-composed
+    progression (see _span)."""
     cadence_bars: set[int] = set()
     for c in cadences:
         for b in range(c.bar - c.bars + 1, c.bar + 1):
@@ -49,9 +61,8 @@ def _figuration_spans(
     for bar in range(1, total_bars + 1):
         if bar in cadence_bars:
             if start is not None:
-                spans.append(FigurationSpec(
-                    start_bar=start, bars=bar - start,
-                    from_key=span_key, lead_voice=0,
+                spans.append(_span(
+                    start_bar=start, bars=bar - start, from_key=span_key,
                 ))
                 start = None
             continue
@@ -59,15 +70,13 @@ def _figuration_spans(
         if start is None:
             start, span_key = bar, key
         elif key != span_key:
-            spans.append(FigurationSpec(
-                start_bar=start, bars=bar - start,
-                from_key=span_key, lead_voice=0,
+            spans.append(_span(
+                start_bar=start, bars=bar - start, from_key=span_key,
             ))
             start, span_key = bar, key
     if start is not None:
-        spans.append(FigurationSpec(
-            start_bar=start, bars=total_bars + 1 - start,
-            from_key=span_key, lead_voice=0,
+        spans.append(_span(
+            start_bar=start, bars=total_bars + 1 - start, from_key=span_key,
         ))
     return spans
 

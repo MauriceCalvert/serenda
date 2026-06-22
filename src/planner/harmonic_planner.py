@@ -45,7 +45,6 @@ from common.constants import (
     CADENCE_TEMPLATES_SELF_PREPARED,
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
-    FIGURATION_PROGRESSION_DEGREES,
     HARMONIC_FUNCTIONS,
 )
 from common.domain import (
@@ -535,21 +534,26 @@ def _figuration_bar_proto(
 ) -> _Proto:
     """Chord for one bar of a figuration span (prelude_probe.md §4.4).
 
-    The fairness fix: the root comes from a fixed cadential progression
-    (FIGURATION_PROGRESSION_DEGREES), cycled across the span and indexed
-    by the bar's position within it — goal-directed functional harmony,
-    NOT the subject-fragment transposition sequence _episode_bar_proto
-    replays (#0061). The dominant-prep override (below) still supplies
-    the cadential V at span ends."""
+    The root is the bar's degree of the span's through-composed
+    progression (the model-supplied descending circle of fifths,
+    progression_planner) — goal-directed functional harmony that moves
+    every bar, NOT the old four-chord bar-loop nor the subject-fragment
+    transposition sequence _episode_bar_proto replays (#0061). The
+    dominant-prep override (below) still supplies the cadential V at span
+    ends; the progression is tonic-resolved so the handoff does not
+    retrogress (#0053)."""
     start, end = _bar_window(bar=bar, bl=bl)
     idx: int = bar - figuration.start_bar
     assert 0 <= idx < figuration.bars, (
         f"bar {bar} outside figuration span "
         f"[{figuration.start_bar}, {figuration.start_bar + figuration.bars})"
     )
-    root: int = FIGURATION_PROGRESSION_DEGREES[
-        idx % len(FIGURATION_PROGRESSION_DEGREES)
-    ]
+    assert len(figuration.progression) == figuration.bars, (
+        f"figuration span at bar {figuration.start_bar} has "
+        f"{len(figuration.progression)} progression degrees for "
+        f"{figuration.bars} bars (progression_planner must emit one per bar)"
+    )
+    root: int = figuration.progression[idx]
     return _Proto(
         start=start, end=end, local_key=key, root_degree=root,
         force_dominant=False, secondary_target=None,

@@ -16,6 +16,7 @@ from common.domain import CadenceSpec, FigurationSpec
 from composition_model import get_model
 from driver import compose
 from planner.plan_invariants import validate_periodic_invariants
+from planner.progression_planner import plan_figuration_progression
 
 
 @pytest.fixture
@@ -38,19 +39,24 @@ def _full_coverage_figs(total_bars: int, cads: list[CadenceSpec]) -> list[Figura
     """Figuration spans covering every non-cadence bar (so coverage passes
     and the binary-structure check is what bites)."""
     cad_bars = {b for c in cads for b in range(c.bar - c.bars + 1, c.bar + 1)}
+
+    def _span(start_bar: int, bars: int) -> FigurationSpec:
+        return FigurationSpec(
+            start_bar=start_bar, bars=bars, from_key="C", lead_voice=0,
+            progression=plan_figuration_progression(span_bars=bars),
+        )
+
     spans: list[FigurationSpec] = []
     start = None
     for bar in range(1, total_bars + 1):
         if bar in cad_bars:
             if start is not None:
-                spans.append(FigurationSpec(start_bar=start, bars=bar - start,
-                                             from_key="C", lead_voice=0))
+                spans.append(_span(start_bar=start, bars=bar - start))
                 start = None
         elif start is None:
             start = bar
     if start is not None:
-        spans.append(FigurationSpec(start_bar=start, bars=total_bars + 1 - start,
-                                    from_key="C", lead_voice=0))
+        spans.append(_span(start_bar=start, bars=total_bars + 1 - start))
     return spans
 
 

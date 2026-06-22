@@ -202,10 +202,12 @@ class FigurationSpec:
     progression-driven harmonic grid (figure over bass), not by
     sequencing a PairedSkeleton. See docs/Tier3_Design/prelude_probe.md
     §4.3-4.5."""
-    start_bar:  int   # 1-based
-    bars:       int   # bars covered
-    from_key:   str   # local key the span sounds in (constant across the span)
-    lead_voice: int   # the figuring (upper) voice; the other supports the bass
+    start_bar:    int                # 1-based
+    bars:         int                # bars covered
+    from_key:     str                # local key the span sounds in (constant across the span)
+    lead_voice:   int                # the figuring (upper) voice; the other supports the bass
+    progression:  tuple[int, ...]    # one root degree per bar (the model-supplied
+                                     # through-composed harmony; len == bars)
 
 
 @dataclass(frozen=True)
