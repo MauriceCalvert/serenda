@@ -20,4 +20,5 @@ popd
 
 echo.
 if %FAIL%==0 (echo ALL SUITES PASSED) else (echo SUITE FAILURES — see output above)
+pause
 exit /b %FAIL%
