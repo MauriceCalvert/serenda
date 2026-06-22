@@ -1,0 +1,85 @@
+{
+  "home_key": "C",
+  "seed": 13000074,
+  "figure_family": "arpeggio",
+  "score": -11.646066406282571,
+  "r_term": 8.129158586479203,
+  "i_term": -0.6295506835827888,
+  "selector": -3.88121411817447,
+  "arc_cost": 1.5245464053603588,
+  "vl_term": 3.3333333333333335,
+  "stasis": 0,
+  "regions": [
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "Ab",
+      "remoteness": 3
+    },
+    {
+      "numeral": "IV",
+      "function": "PD",
+      "key": "C",
+      "remoteness": 0
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "C",
+      "remoteness": 0
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "C",
+      "remoteness": 0
+    }
+  ],
+  "vl_cost": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    6.0,
+    3.0
+  ]
+}
