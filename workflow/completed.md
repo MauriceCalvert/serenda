@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-22 (21:45) — Repo-wide LF normalisation (B)
+
+Followed the targeted EOL fix (A) with the full normalisation. `.gitattributes`
+now declares `* text=auto` (all text -> LF in the blob) with explicit `binary`
+rules for .mid/.png and the other non-text types so normalisation never touches
+them. `git add --renormalize .` converted the 185 CRLF blobs + 4 mixed-ending
+files (.gitignore, a test, two findings) to LF; the 593 already-LF files are
+untouched. Verified across a sample of .py/.yaml/.md/.gitignore that every
+staged change is EOL-only (HEAD-blob == staged-blob modulo CR) -- no content
+edits. Binaries confirmed absent from the staged set.
+
+runtests.cmd NOT run -- normalisation is line-ending-only and Python/YAML are
+LF-native, but the breadth (50 .py restaged) warrants a suite run before the
+next feature commit. Flagged.
+
 ## 2026-06-22 (21:43) — Line-ending fix: log.cmd writer + targeted .gitattributes
 
 The activity-log head-edit kept fouling on CRLF/LF mismatch. Root cause: the

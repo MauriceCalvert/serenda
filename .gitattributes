@@ -1,10 +1,29 @@
-# Line-ending policy.
+# Repo-wide line-ending policy.
 #
-# core.autocrlf is off and most of the tree is left as-authored on purpose
-# (27 markdown docs are intentionally CRLF in the blob), so a blanket rule
-# would churn unrelated files. Instead, pin ONLY the files we actively
-# prepend to or edit in place: a stray Windows text-mode rewrite would
-# otherwise flip them LF->CRLF silently and break the next exact-match edit.
-# Both targets are already LF in the blob, so this is zero-churn.
-workflow/completed.md      text eol=lf
-workflow/findings/*.md     text eol=lf
+# The repo is ~76% LF in the blob already (majority LF in every text type),
+# and the tooling that writes these files (the editor, git, the agents) emits
+# LF. So normalise ALL text to LF in the blob; a stray Windows text-mode
+# rewrite can no longer silently flip a file and break the next exact-match
+# edit. Binaries are marked explicitly so normalisation never touches them.
+* text=auto
+
+# Binary types — never normalise (content is not line-oriented).
+*.mid  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.db   binary
+*.sf2  binary
+*.sf3  binary
+*.wav  binary
+*.mp3  binary
+*.zip  binary
+*.gz   binary
+
+# Files we prepend to or edit in place: pin LF in the working tree too, so a
+# checkout is LF regardless of a contributor's core.autocrlf. (text=auto would
+# already store them LF; this is belt-and-braces on the files that fouled.)
+workflow/completed.md   text eol=lf
+workflow/findings/*.md  text eol=lf
