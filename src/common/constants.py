@@ -456,28 +456,29 @@ FIGURATION_FIGURE_RHYTHMS: tuple[tuple[tuple[int, Fraction], ...], ...] = (
 # above must hold at least as many patterns as a piece has sections.
 FIGURATION_PHRASE_BARS: int = 6
 
-# prelude_full.md S3b: the bass GATHERS PACE across the piece (operator,
-# 2026-06-22: "starting with semibreves, move on with minims, then crotchets
-# and so on so that the piece enrichens"). The bass holds one voice-led pitch
-# per bar, re-articulated at the section's pace — section 0 a semibreve, then
-# minims, crotchets, quavers — indexed by the global section index and CLAMPED
-# to the fastest, so it accelerates monotonically and never resets. The pitch
-# is constant within the bar, so the faster re-articulation stays oblique
-# against the figure and parallel-clean. Whole-note units summing to one 4/4
-# bar; scaled to the bar length by the renderer.
-FIGURATION_BASS_RHYTHMS: tuple[tuple[Fraction, ...], ...] = (
-    (Fraction(1, 1),),                                  # semibreve  (held)
-    (Fraction(1, 2), Fraction(1, 2)),                   # minims     (held)
-    (Fraction(1, 4),) * 4,                              # crotchets  (the walking line)
-)
+# prelude_full.md S3 (bass redesigned 2026-06-22): the bass is a MELODIC
+# WALKING LINE whose RHYTHM varies fast<->slow, driven by HARMONY and CONTOUR
+# — NOT a blocky per-section pace ramp (semibreve->minim->crotchet, operator
+# "totally wrong: 6 semibreves, a dozen minims, a raft of crotchets") and NOT a
+# density-cell heuristic (both rejected). Per bar the bass walks the crotchet
+# grid (the accepted S3c melodic pitch logic, _walking_bass); then its rhythm
+# is voiced FROM THE LINE ITSELF:
+#   - a bar on a DRIVING function (a dominant / pre-dominant, or the last bar
+#     before a cadence) RUNS: each crotchet that steps a THIRD to the next is
+#     bridged by a passing quaver, so the bar flows in running eighths (a real
+#     running passage, the drive through harmonic tension);
+#   - a bar on a stable (tonic) function BREATHES: crotchets, and any pitch the
+#     line would merely REPEAT is held as one SUSTAINED note (the old quaver-
+#     walk stall becomes a breath, never a re-articulation).
+# So sustained notes and running passages alternate as the harmony does
+# (musically motivated), never a uniform moto and never a section ramp.
+FIGURATION_BASS_BEAT_VALUE: Fraction = Fraction(1, 4)   # the walking grid (crotchet)
+FIGURATION_BASS_RUN_VALUE: Fraction = Fraction(1, 8)    # the running subdivision (quaver)
 
-# prelude_full.md S3c: from this bass-rhythm section onward (crotchets and
-# faster), the bass stops repeating one pitch and becomes a WALKING LINE — an
-# independent melodic voice stepping through the harmony to the next chord
-# (operator, 2026-06-22: "after the minim bass run the bass should break into a
-# real tune of its own"). The semibreve and minim sections (indices 0-1) stay a
-# held, re-articulated pitch; the walk begins at the crotchet section.
-FIGURATION_WALKING_BASS_SECTION: int = 2
+# The harmonic functions whose bars RUN; every other bar breathes. The last bar
+# before a cadence always runs (the drive to the cadence) whatever its function.
+# A static per-piece choice replayed in the executor (A005), never RNG.
+FIGURATION_BASS_DRIVE_FUNCTIONS: frozenset[str] = frozenset({"D", "PD"})
 
 # The bar's voiced chord tones, as diatonic offsets above the upper base
 # (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the

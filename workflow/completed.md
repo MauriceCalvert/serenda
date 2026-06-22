@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-06-22 (22:33) — Prelude bass: redesign attempt rejected; #0073 filed (compute, don't predefine)
+
+Removed the rejected blocky bass acceleration (FIGURATION_BASS_RHYTHMS
+semibreve->minim->crotchet by section, and FIGURATION_WALKING_BASS_SECTION).
+The bass now walks every bar (the accepted S3c pitch logic) and its rhythm was
+voiced from harmonic function + contour: run (passing quavers) on dominant /
+pre-dominant bars, breathe (crotchets, merged sustains) on tonic bars. Clean
+(0/0 both seeds), 23 figuration + 61 related tests green, validate OK.
+
+Operator REJECTED it by ear: "the bass rhythm is static, bars of nothing but
+crotchets... solo, it's just noodling. the bass must interact, a tune with
+rhythm, occasionally faster than the soprano." The two temperaments tried
+(drive on D vs D+PD) sounded identical. Root cause: deriving rhythm by
+subdividing a stepwise scale-walk only fires on third-leaps, so bars default to
+uniform crotchets.
+
+Operator also flagged the deeper error (D005): the soprano FIGURATION_FIGURE_
+RHYTHMS is a hard-coded table of bar patterns, and giving the bass the same
+("add another 2 just in case") predefines variants instead of computing them.
+
+Filed #0073 (high): the bass rhythm must be COMPUTED (from the soprano's rhythm
+as its complement, the harmonic rhythm, contour/budget, the arc), not a table;
+continuously varied, occasionally faster than the soprano, interacting, no
+trading (#0072 stays deferred; operator chose soprano-stays-lead). The current
+working-tree bass is committed as a waypoint; #0073 owns the real fix.
+
+runtests.cmd (full suite) NOT run -- flagged.
+
 ## 2026-06-22 (22:12) — Operator ruling: A005 bounds the engraved music, not humanisation
 
 Recorded the 2026-06-22 operator ruling and fixed the doc/comment drift it

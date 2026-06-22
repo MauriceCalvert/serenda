@@ -217,6 +217,90 @@ def check_figuration_render_upper_above_lower(dirs):
 
 
 # ---------------------------------------------------------------------------
+# prelude_full.md S3 — the contour/harmony-driven bass rhythm
+# ---------------------------------------------------------------------------
+
+
+def check_bass_passing_pos_only_fills_thirds():
+    """A passing quaver bridges only a THIRD (two diatonic steps) — the one gap
+    a single passing tone fills stepwise on both sides. Falsifiable: a step
+    needs no passing and a fourth cannot be filled by one clean step."""
+    from figuration.figuration_renderer import _bass_passing_pos
+    assert _bass_passing_pos(pos=0, nxt=2) == 1     # a third up -> the middle
+    assert _bass_passing_pos(pos=4, nxt=2) == 3     # a third down -> the middle
+    assert _bass_passing_pos(pos=0, nxt=1) is None  # a step
+    assert _bass_passing_pos(pos=0, nxt=3) is None  # a fourth
+    assert _bass_passing_pos(pos=5, nxt=5) is None  # a repeat
+
+
+# A constant figure pitch makes the parallel guard inert (oblique motion never
+# forms a parallel), isolating the merge / subdivide rhythm logic under test.
+def _bass_rhythm_kw(positions, next_anchor_pos, drive):
+    return dict(
+        positions=positions,
+        onsets=[Fraction(i, 4) for i in range(len(positions))],
+        next_anchor_pos=next_anchor_pos, drive=drive,
+        fig_at=lambda when: 100, fig_floor_midi=99, bass_floor_midi=0,
+        inst_low=0, inst_high=127, pos_midi=lambda p: p,
+    )
+
+
+def check_bass_rhythm_merges_repeats_to_sustain():
+    """Consecutive equal positions collapse to ONE sustained attack — the old
+    quaver-walk stall becomes a breath, never a re-articulation. Falsifiable: a
+    per-beat emitter returns four attacks for a static line."""
+    from figuration.figuration_renderer import _voice_bass_rhythm
+    attacks = _voice_bass_rhythm(
+        **_bass_rhythm_kw(positions=[5, 5, 5, 5], next_anchor_pos=5, drive=True),
+    )
+    assert attacks == [(Fraction(0), 5)], attacks
+
+
+def check_bass_rhythm_runs_on_drive_breathes_otherwise():
+    """A third-leap WITHIN a drive bar inserts a passing quaver (a run); the
+    same line on a stable bar stays bare crotchets (a breath). Falsifiable:
+    proves the run is gated on BOTH the drive flag and a third gap, and that the
+    passing quaver lands on the off-eighth (running eighths)."""
+    from figuration.figuration_renderer import _voice_bass_rhythm
+    line = [0, 2, 4, 6]  # an ascending arpeggio: each step a third up
+    run = _voice_bass_rhythm(
+        **_bass_rhythm_kw(positions=line, next_anchor_pos=7, drive=True),
+    )
+    breathe = _voice_bass_rhythm(
+        **_bass_rhythm_kw(positions=line, next_anchor_pos=7, drive=False),
+    )
+    assert breathe == [
+        (Fraction(0), 0), (Fraction(1, 4), 2),
+        (Fraction(1, 2), 4), (Fraction(3, 4), 6),
+    ], breathe
+    assert len(run) > len(breathe), (run, breathe)
+    assert any(onset == Fraction(1, 8) for onset, _p in run), run
+    # The bar's LAST attack (the seam note) is never subdivided.
+    assert run[-1] == (Fraction(3, 4), 6), run
+
+
+def check_prelude_bass_mixes_sustained_and_running(dirs):
+    """The rendered prelude bass MIXES sustained notes and running passages
+    (the operator brief), not one blocky value per section. Falsifiable: the
+    rejected held-then-uniform-crotchet bass had no running eighths, and its
+    walking sections had no sustained note."""
+    r = compose(
+        brief_dict={"genre": "prelude", "seed": 42, "home_key": "C"},
+        output_dir=None, total_bars=None, trace=False, humanise_profile=None,
+    )
+    bl = r.plan.bar_length
+    fig_bars: set[int] = set()
+    for fg in r.plan.figurations:
+        fig_bars.update(range(fg.start_bar, fg.start_bar + fg.bars))
+    bass_fracs: list[Fraction] = [
+        n.duration / bl for n in r.notes
+        if n.voice == 1 and int(n.onset / bl) + 1 in fig_bars
+    ]
+    assert any(f <= Fraction(1, 8) for f in bass_fracs), "no running eighths"
+    assert any(f >= Fraction(1, 2) for f in bass_fracs), "no sustained note"
+
+
+# ---------------------------------------------------------------------------
 # Probe 2 — figural chromatic warrant (amended L010) and the family lock
 # ---------------------------------------------------------------------------
 
