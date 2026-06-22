@@ -21,7 +21,7 @@ from fractions import Fraction
 
 from common.constants import (
     FIGURATION_BASS_INVERSION_OFFSETS,
-    FIGURATION_BASS_RHYTHM,
+    FIGURATION_BASS_RHYTHMS,
     FIGURATION_BASS_ROOT_BIAS,
     FIGURATION_CHORD_TONE_LADDER,
     FIGURATION_CHROMATIC_PATTERN,
@@ -333,8 +333,9 @@ def _render_arpeggio_span(
     across the span instead of the octave-above-root that merely tracked the
     harmony (the old "runs of arpeggios"). The bar's figure rhythm is drawn
     from FIGURATION_FIGURE_RHYTHMS by a global cursor (*pattern_start* +
-    the within-span phrase index) so no rhythm repeats in a piece (S3); the
-    bass re-articulates (FIGURATION_BASS_RHYTHM) rather than holding a semibreve.
+    the within-span phrase index) so no rhythm repeats in a piece (S3a); the
+    bass re-articulates at the section's pace (FIGURATION_BASS_RHYTHMS, clamped
+    by the section index) so it gathers pace across the piece (S3b).
 
     Parallel-clean by an IMPERFECT-ENDPOINT invariant (no per-bar guard): the
     bass is constant within the bar (oblique motion mid-bar), and the figure
@@ -430,9 +431,12 @@ def _render_arpeggio_span(
             bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
             pos_of_role=tones, pos_midi=pos_midi,
         )
+        # S3b: the bass gathers pace — its re-articulation rate accelerates with
+        # the section index, clamped to the fastest so it never resets.
+        bass_idx: int = min(pattern_idx, len(FIGURATION_BASS_RHYTHMS) - 1)
         _emit_scaled(
             items=raw[lower_voice],
-            pattern=[(0, d) for d in FIGURATION_BASS_RHYTHM],
+            pattern=[(0, d) for d in FIGURATION_BASS_RHYTHMS[bass_idx]],
             bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
             pos_of_role=[bass_pos], pos_midi=pos_midi,
         )

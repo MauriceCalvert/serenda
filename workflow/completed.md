@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-06-22 (22:45) — Prelude S3b: the bass gathers pace
+
+Operator: "both bass lines are boring, no rhythm… the bass needs to gather
+pace. Starting with semibreves, move on with minims, then crotchets and so
+on so that the piece enrichens." Also: 3331 sounded like it repeated its
+rhythm after the first cadence (the patterns don't repeat — flowing→running
+— but both are busy semiquaver figures, so the change was inaudible).
+
+Built the accelerating bass:
+- `FIGURATION_BASS_RHYTHMS` — an ORDERED progression slow→fast: semibreve,
+  minims, crotchets, quavers — replacing the single two-minim bass rhythm.
+- Selected by the global section index, **clamped to the fastest** so the
+  bass accelerates monotonically across the piece and never resets. The bass
+  holds one voice-led pitch per bar (re-articulated faster), so the texture
+  still parallel-clean (constant pitch → oblique against the figure).
+
+This also differentiates the sections by BASS PACE, so the bar after each
+cadence now sounds distinct even when the adjacent figure rhythms are
+similar — the 3331 "repeat" perception.
+
+Pipeline (42, 3331): **0 errors / 0 warnings**, harm_q 0.83. Bass attacks/bar
+accelerate 1→2→4→8 across the sections (seed 42: semibreve 1-6, minims 7-11,
+crotchets 14-19, quavers 20-30). figuration + periodic tests green (29). Ear
+verdict PENDING. Remaining: the climax gestures (dominant pedal + closing
+cadenza) and S4 colour (applied dominants + ornaments).
+
 ## 2026-06-22 (22:15) — Prelude S3a: a different figure rhythm per section
 
 Operator audition of S1+S2 ("both quite good"), with a precise note: 3331's

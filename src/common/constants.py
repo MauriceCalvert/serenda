@@ -456,11 +456,21 @@ FIGURATION_FIGURE_RHYTHMS: tuple[tuple[tuple[int, Fraction], ...], ...] = (
 # above must hold at least as many patterns as a piece has sections.
 FIGURATION_PHRASE_BARS: int = 6
 
-# The bass re-articulates the harmony (two minims) instead of one semibreve —
-# rhythm without a pitch change, so the figure-over-bass motion stays oblique
-# and parallel-clean (the bass becomes a real voice-led LINE in S2). Whole-note
-# units summing to one 4/4 bar; scaled to the actual bar length by the renderer.
-FIGURATION_BASS_RHYTHM: tuple[Fraction, ...] = (Fraction(1, 2), Fraction(1, 2))
+# prelude_full.md S3b: the bass GATHERS PACE across the piece (operator,
+# 2026-06-22: "starting with semibreves, move on with minims, then crotchets
+# and so on so that the piece enrichens"). The bass holds one voice-led pitch
+# per bar, re-articulated at the section's pace — section 0 a semibreve, then
+# minims, crotchets, quavers — indexed by the global section index and CLAMPED
+# to the fastest, so it accelerates monotonically and never resets. The pitch
+# is constant within the bar, so the faster re-articulation stays oblique
+# against the figure and parallel-clean. Whole-note units summing to one 4/4
+# bar; scaled to the bar length by the renderer.
+FIGURATION_BASS_RHYTHMS: tuple[tuple[Fraction, ...], ...] = (
+    (Fraction(1, 1),),                                  # semibreve
+    (Fraction(1, 2), Fraction(1, 2)),                   # minims
+    (Fraction(1, 4),) * 4,                              # crotchets
+    (Fraction(1, 8),) * 8,                              # quavers
+)
 
 # The bar's voiced chord tones, as diatonic offsets above the upper base
 # (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the
