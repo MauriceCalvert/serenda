@@ -120,6 +120,7 @@ class SolverConfig:
     unprepared_strong_dissonance: float
     moderate_beat_multiplier: float
     tritone_surcharge: float
+    melodic_tritone_penalty: float
 
     spacing_critical: int
     spacing_tight: int
@@ -188,6 +189,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         unprepared_strong_dissonance=float(raw["unprepared_strong_dissonance"]),
         moderate_beat_multiplier=float(raw["moderate_beat_multiplier"]),
         tritone_surcharge=float(raw["tritone_surcharge"]),
+        melodic_tritone_penalty=float(raw["melodic_tritone_penalty"]),
         spacing_critical=int(raw["spacing_critical"]),
         spacing_tight=int(raw["spacing_tight"]),
         ideal_spacing_low=int(raw["ideal_spacing_low"]),
@@ -383,6 +385,54 @@ def zigzag_cost(
     if (dir_a > 0) != (dir_b > 0):
         return config.zigzag_cost
     return 0.0
+
+
+def melodic_tritone_penalty(
+    prev_prev_pl: int | None,
+    prev_pl: int,
+    curr_pl: int,
+    prev_prev_degree: int | None,
+    prev_degree: int,
+    mode: str,
+    config: SolverConfig,
+) -> float:
+    """#0062/#0063: price an EXPOSED melodic tritone -- a direct 4<->7
+    (major) / 2<->6 (minor) leap, the mode's augmented 4th / diminished 5th,
+    that is NOT resolved by step. The tritone leap is prev_prev -> prev; the
+    exit is prev -> curr. A tritone filled in by step, or one resolved by
+    step on exit, is idiomatic and pays nothing; only the leap-isolated,
+    step-unresolved tritone -- the clumsy clang the M0 sixth listening flagged
+    (seed 42 bar 16, C5->F#5 in G) -- is surcharged.
+
+    Must live in BOTH melodic-cost paths (`_find_path` solo/leader and
+    `_voice_melodic_cost` pair/follower): a term in one alone is corpus-inert
+    for any subject whose offending tritone sits in the other voice -- the
+    single-cost-path trap that made the prior attempts read as 'inert'
+    (#0062, 2026-06-20).
+
+    Wire-but-zeroed: 0.0 by default, armed and calibrated by ear in the lab.
+    The threshold is 'ear-sized', not derivable -- a blanket melodic-tritone
+    ban perturbs the liked seeds (13/3331), so it must close on an audition,
+    not a sweep (no-default-without-audition rule)."""
+    if config.melodic_tritone_penalty == 0.0:
+        return 0.0
+    if prev_prev_pl is None or prev_prev_degree is None:
+        return 0.0
+    # The tritone must be a direct adjacent leap (a fourth or a fifth);
+    # a compound / octave-displaced tritone is a SEPARATE lever (the
+    # figure-target / register pull, #0062), not this term.
+    leg: int = abs(prev_pl - prev_prev_pl)
+    if leg not in (3, 4):
+        return 0.0
+    tritone_set: frozenset[frozenset[int]] = (
+        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    )
+    if frozenset({prev_prev_degree, prev_degree}) not in tritone_set:
+        return 0.0
+    # Resolved by step on exit (either direction) -> idiomatic, no surcharge.
+    if abs(curr_pl - prev_pl) == 1:
+        return 0.0
+    return config.melodic_tritone_penalty
 
 
 def pitch_return_cost(
@@ -972,6 +1022,7 @@ def _find_path(
     cfg_upsd: float = config.unprepared_strong_dissonance
     cfg_mod_mult: float = config.moderate_beat_multiplier
     cfg_tritone: float = config.tritone_surcharge
+    cfg_mtp: float = config.melodic_tritone_penalty
 
     tritone_set: frozenset[frozenset[int]] = (
         TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
@@ -1171,6 +1222,19 @@ def _find_path(
                     # Pitch return
                     if cpl == pp_val:
                         total_c += cfg_pitch_return
+
+                    # Exposed melodic tritone (#0062/#0063), wire-but-zeroed:
+                    # the leap pp->prev is a 4<->7 tritone left by leap (not
+                    # resolved by step). Guarded on the hoisted weight so the
+                    # hot DP loop pays nothing when the term is disabled
+                    # (the default / swept-corpus case).
+                    if cfg_mtp != 0.0:
+                        pp_deg_mt: int = ((od_minus1 + pp_val) % 7) + 1
+                        total_c += melodic_tritone_penalty(
+                            prev_prev_pl=pp_val, prev_pl=pv, curr_pl=cpl,
+                            prev_prev_degree=pp_deg_mt, prev_degree=prev_deg,
+                            mode=mode, config=config,
+                        )
 
                 # Run penalty: omitted from inner loop for performance.
                 # Run tracking would multiply state space by 3*max_run.
@@ -2033,6 +2097,9 @@ def solve_episode_pair(
                             figure_t=(leader.figure_targets[l_i]
                                       if leader.figure_targets is not None else None),
                             contour_t=l_contour[l_i], cfg=cfg,
+                            pp_deg=(_pl_to_degree(pl=l_pp, opening_degree=l_od)
+                                    if l_pp_real else None),
+                            pv_deg=l_pv_deg, mode=mode,
                         )
                     if f_att:
                         c += _voice_melodic_cost(
@@ -2044,6 +2111,9 @@ def solve_episode_pair(
                             figure_t=(follower.figure_targets[f_i]
                                       if follower.figure_targets is not None else None),
                             contour_t=f_contour[f_i], cfg=cfg,
+                            pp_deg=(_pl_to_degree(pl=f_pp, opening_degree=f_od)
+                                    if f_pp_real else None),
+                            pv_deg=f_pv_deg, mode=mode,
                         )
 
                     # Pairwise costs on the realised vertical (oriented).
@@ -2208,14 +2278,24 @@ def _voice_melodic_cost(
     figure_t: int | None,
     contour_t: int,
     cfg: SolverConfig,
+    pp_deg: int | None,
+    pv_deg: int,
+    mode: str,
 ) -> float:
     """A single voice's melodic (voice-internal) cost for an attack moving
     pv -> cc. Mirrors the melodic terms of `transition_cost`; the run penalty
-    is omitted to match `_find_path`'s inner loop."""
+    is omitted to match `_find_path`'s inner loop. pp_deg/pv_deg/mode are
+    threaded only for the exposed-melodic-tritone term (#0062/#0063), which
+    must price the follower path too -- the leader-only wiring was inert for
+    seed 42 (its tritone is in the follower voice)."""
     total: float = step_cost(prev_pl=pv, curr_pl=cc, config=cfg)
     total += leap_recovery_cost(prev_prev_pl=pp, prev_pl=pv, curr_pl=cc, config=cfg)
     total += zigzag_cost(prev_prev_pl=pp, prev_pl=pv, curr_pl=cc, config=cfg)
     total += pitch_return_cost(prev_prev_pl=pp, curr_pl=cc, config=cfg)
+    total += melodic_tritone_penalty(
+        prev_prev_pl=pp, prev_pl=pv, curr_pl=cc,
+        prev_prev_degree=pp_deg, prev_degree=pv_deg, mode=mode, config=cfg,
+    )
     total += chord_tone_cost(
         follower_degree=deg, chord_tones=chord_tones,
         beat_strength=beat, config=cfg,

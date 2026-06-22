@@ -1,5 +1,40 @@
 # Completed
 
+## 2026-06-22 11:30 — #0062/#0063: exposed-melodic-tritone lever, wire-but-zeroed in both cost paths
+
+Built the melodic-tritone lever the #0062 (2026-06-20) update specified.
+`melodic_tritone_penalty(...)` in `episode_solver.py` surcharges an EXPOSED
+melodic tritone — a direct 4<->7 (major) / 2<->6 (minor) leap of a fourth or
+fifth left by leap, not resolved by step; filled / step-resolved / compound
+tritones pay nothing. Wired into BOTH melodic-cost paths (`_find_path` solo
+DP, guarded on the hoisted weight; `_voice_melodic_cost` pair/follower, with
+`pp_deg`/`pv_deg`/`mode` threaded in). This is the fix for the
+single-cost-path inertness that got the prior attempts reverted.
+
+**Files:** `src/episode/episode_solver.py` (shared helper; both paths; config
+field), `data/episode/solver_config.yaml` (`melodic_tritone_penalty: 0.0`,
+wire-but-zeroed), `tools/lab/manifest.yaml` (lab knob in `solver · melody`),
+`tests/episode_melodic_tritone_test.py` (7 falsifiable fixtures).
+
+**Pipeline (armability proof, the bar the prior attempts failed):** armed at
+100 in both paths, `full` seed 42 re-composes with 6 changed note lines (the
+leader-only attempt was byte-identical at weight 200). At the shipped 0.0 the
+output is byte-identical to the pre-wiring `full` seed 42 — inert when off,
+liked seeds untouched.
+
+**Bob (perceptual):** nothing to audition yet — the term ships at 0.0, so the
+corpus sounds exactly as before. The lever exists for the operator to arm in
+the lab and listen for the exposed-tritone clang (seed 42's weak-beat seconds)
+softening without the liked seeds (13/3331) going stiff.
+
+**Chaz (architectural):** the term lives in the layer that owns the realised
+melodic surface, in BOTH cost paths, so it is no longer single-path-inert
+(the diagnosed failure of the two prior reverts). Determinism holds (A005);
+the hot DP loop is unaffected when zeroed (weight-guarded). DRY: one shared
+helper, not two copies. Stays wire-but-zeroed per the no-default-without-
+audition rule — disposition `open`, closes only on a lab audition. The second
+lever (octave-displacement figure-target pull) is not yet built.
+
 ## 2026-06-22 10:51 — #0069: episode joint solve no longer aborts on an episode-infeasible subject
 
 The episode renderer treated an infeasible joint pair solve as a fatal

@@ -164,3 +164,41 @@ inside a smooth fill or resolved by step is idiomatic). The octave-displaced
 C4 (#0062) is a separate lever again — the figure-target/register pull
 (`figure_target_cost` 5.0/pl drags the voice to a low target), not the
 tritone term. Both land wire-but-zeroed and close only on a lab audition.
+
+## Update (2026-06-22) — the melodic-tritone lever landed in BOTH cost paths, wire-but-zeroed
+
+Built the first of the two levers the prior update specified: a shared
+`melodic_tritone_penalty(...)` helper in `episode_solver.py`, surcharging an
+EXPOSED melodic tritone — a direct 4<->7 (major) / 2<->6 (minor) leap of a
+fourth/fifth that is left by leap rather than resolved by step. A tritone
+filled in or step-resolved pays nothing; a compound / octave-displaced tritone
+is excluded (that is the separate figure-target lever, not this one).
+
+Wired into **both** melodic-cost paths, which is the whole point — the prior
+attempts were single-path and so corpus-inert:
+- `_find_path` (solo/leader DP), guarded on the hoisted weight so the hot loop
+  pays nothing when zeroed.
+- `_voice_melodic_cost` (pair/follower), threaded `pp_deg`/`pv_deg`/`mode`
+  (the fields the 2026-06-20 update said it lacked).
+
+Config field `melodic_tritone_penalty: 0.0` (wire-but-zeroed,
+no-default-without-audition). Lab knob "melodic tritone (exposed)" in the
+`solver · melody` group. Falsifiable unit fixtures in
+`tests/episode_melodic_tritone_test.py` (rejects the exposed major/minor
+tritone; accepts step-resolved, non-tritone, compound, and weight-0).
+
+**Armability proven (the bar the prior attempts failed):** with the term armed
+at 100 in both paths, `full` seed 42 re-composes to a DIFFERENT surface
+(6 changed note lines) — whereas the leader-only attempt left seed 42
+byte-identical even at weight 200. With the term at the shipped 0.0 it is
+byte-identical to the pre-wiring output (inert when off; the liked seeds are
+untouched). So the mechanism reaches the follower-path tritones and is real,
+not inert.
+
+**Disposition stays `open`.** What landed is the armable mechanism, not the
+calibration. The weight-100 probe moved bar 8, not the bar-16 region cited
+above — which tritones to catch and at what weight is the "ear-sized" decision
+this finding reserves for the operator's lab audition. The second lever (the
+octave-displacement figure-target pull for the #0062 C4) is not yet built.
+Closes only when a lab audition confirms the exposed clangs are gone without
+stiffening the liked seeds.

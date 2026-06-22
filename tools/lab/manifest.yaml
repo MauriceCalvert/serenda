@@ -115,6 +115,12 @@ groups:
         max: 10
         step: 0.5
         desc: "The planner sketches a target shape for each episode line (where it should arc up, where it should settle). This is the cost per scale-step the actual line strays from that sketch. High = lines obediently trace the planned dramatic shape; low = local note-to-note quality wins over the big arc."
+      - key: melodic_tritone_penalty
+        label: melodic tritone (exposed)
+        min: 0
+        max: 160
+        step: 5
+        desc: "Penalty for an exposed melodic tritone WITHIN one voice — a bare leap of an augmented fourth / diminished fifth (F up to B) that the line then walks away from by leap instead of resolving by step. This is the angular 'clang' the ear catches on a final weak beat; it is separate from the tritone surcharge in the dissonance group, which is about the two voices clashing vertically. A tritone that gets filled in or steps to resolve pays nothing. At 0 the solver ignores melodic tritones (current default); raise it to smooth out the spiky leap-and-run lines. Tritones do occur melodically in Bach, always going somewhere — so over-raising stiffens otherwise lively figuration."
     scan_docs:
       max_stasis: "Hard limit on how long a voice may sit still repeating the same pitch (in consecutive events) before candidates are discarded. At 1, a voice may never freeze in place during an episode."
       step_costs.0: "Melodic interval price list, entry 0: repeating the same pitch (unison). The solver pays this every time a voice doesn't move. Raise to keep lines in motion."
