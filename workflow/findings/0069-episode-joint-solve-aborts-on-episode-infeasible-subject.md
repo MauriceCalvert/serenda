@@ -2,7 +2,7 @@
 id: 69
 slug: episode-joint-solve-aborts-on-episode-infeasible-subject
 severity: medium
-disposition: open
+disposition: implemented
 scope: episode/episode_renderer, subject_generator/generate
 rules: [D015, D008]
 blocked_by: []
@@ -63,3 +63,41 @@ episode joint solve should fall back to a guaranteed-feasible realisation
 (D008: prevent at the layer that owns the constraint). Both are
 episode-solver-domain changes, deliberately out of scope for the allow-list
 removal that surfaced this. Filed so the regression is not silent.
+
+## Resolution
+
+Took the second option (guaranteed-feasible fallback at the layer that owns
+episode realisation, D008) over subject rejection. D015 is decisive: its whole
+rationale is "produce the full output for diagnosis," and subject rejection
+throws the offending subject away, producing none. The fallback also needed no
+new mechanism -- `solve_episode_voice(hard_constraints=False,
+existing_voice=<leader>)` is the dormant v1.3 leader-aware *organum* mode
+(documented at `episode_solver.py:1407`, no longer called since the #0057 joint
+solve). It is single-voice-feasible by construction (pairwise perfect /
+dissonance blocks drop to soft costs), deterministic (A005), and any residual
+vertical is left to the checker (D010 detects, never a downstream repair).
+
+- `episode_renderer.py`: new helper `_organum_follower(...)`. The rep-loop
+  assert at the old `:1858` is demoted -- when no transform pair admits a clean
+  joint solve, the renderer falls back to organum (captured from the first
+  feasible-leader transform) and logs the degradation (`logger.warning` +
+  `trace_decision`, non-silent). The assert now fires only when the *leader*
+  solo solve fails for every transform (a genuinely unstable state, not a
+  feasibility fault).
+- The sibling free-tail joint solve had the identical fatal assert (same
+  pathology, scoped here to "rep 0" but shared). Fixed in the same commit:
+  solve the tail leader solo, then the follower as organum.
+- Subject generation is untouched: it cannot cheaply know episode feasibility,
+  and D015 wants the output rendered for audition rather than silently
+  regenerated.
+
+Test: `tests/episode_infeasible_fallback_test.py` forces every
+`solve_episode_pair` to return `None` (the leader solo solve left intact) and
+asserts `render_episode` renders both voices to the boundary and logs the
+`#0069` organum warning -- it must not raise. Falsifiable: under the pre-fix
+fatal assert this raises `AssertionError`.
+
+Acceptance by ear is deferred to the pipeline checkpoint: the legacy
+`v1_freude_c` seed 13 (the repro) should now render rather than abort. (The
+pre-existing `full` seed 13 #0030 retry-exhaustion case is independent and
+unaffected.)

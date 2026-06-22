@@ -1,5 +1,60 @@
 # Completed
 
+## 2026-06-22 10:51 — #0069: episode joint solve no longer aborts on an episode-infeasible subject
+
+The episode renderer treated an infeasible joint pair solve as a fatal
+`assert` (`episode_renderer.py:1858` and the sibling free-tail assert) — a
+D015 violation: a statement-clean but episode-infeasible subject (e.g. legacy
+`v1_freude_c` seed 13 after the #0027 allow-list removal) aborted the whole
+compose instead of producing output for diagnosis.
+
+**Fix (canonical, D015/D008/D010/A005):** when no transform pair admits a
+clean JOINT solve against the pinned leader, fall back to the dormant v1.3
+leader-aware *organum* mode — `solve_episode_voice(hard_constraints=False,
+existing_voice=<leader>)` — which was documented at `episode_solver.py:1407`
+but no longer called since the #0057 joint solve. No new mechanism; the
+follower is single-voice-feasible by construction and any residual vertical is
+left to the checker (D010 detects, D008 no downstream repair). The repro
+turned out to fail at the LEADER solo solve (not the follower), so the leader
+is likewise relaxed to its guaranteed-feasible single-voice solve when its
+hard solve fails; a relaxed (faulty) leader can never win the clean joint
+solve, so it only ever contributes the fallback. The same fix is applied to
+the free-tail joint solve (identical pathology). The assert now fires only for
+a genuinely unstable single-voice solve, never a feasibility fault. The
+fallback is non-silent: `logger.warning` + `trace_decision`.
+
+**Files:** `src/episode/episode_renderer.py` (new `_organum_follower` helper;
+rep-loop leader relaxation + organum fallback; free-tail leader relaxation +
+organum fallback). Test: `tests/episode_infeasible_fallback_test.py` (forces
+every `solve_episode_pair` → None, asserts render completes + logs the #0069
+organum warning; falsifiable — the pre-fix assert raises).
+
+**Pipeline (composes, not the suite — tests deferred to the operator per the
+new no-suite policy):**
+- `v1_freude_c` seed 13 (repro): now 33 bars, 400 notes, 0 errors, organum at
+  bars 7/8/11/12/21/22 (`harm_q` 0.607 — the diagnostic roughness D015 wants).
+- Acceptance corpus `full` 42/3331, `v1_2_klage_am` 99/2026: all render,
+  0 errors, **no** organum fallback fired — clean-solving pieces unchanged.
+
+**Bob (perceptual):** the seed-13 piece now exists as audio. Its three
+fallback stretches (bars 7–8, 11–12, 21–22) carry the unprepared dissonances
+and the persistent voice-crossing the checker logged, so those passages will
+read as harsher / more clashing than a clean episode — a degraded-but-present
+realisation. Whether that is tolerable or the seed should be rejected is an
+audition call, the operator's by ear. The acceptance-corpus pieces are
+perceptually untouched (no fallback engaged).
+
+**Chaz (architectural):** the renderer is now D015-compliant — it never aborts
+on a feasibility fault; the full output is produced for diagnosis. The fix
+reuses an existing solver mode rather than inventing a repair (A007), is not a
+downstream fix (the layer that owns episode realisation produces a
+guaranteed-feasible surface and leaves residual verticals to the checker,
+D008/D010), and stays deterministic (A005). The open policy question — reject
+an episode-infeasible subject upstream so no rough piece is produced — is
+deliberately not taken here: subject generation cannot cheaply test episode
+feasibility, and D015 prefers the rendered-for-diagnosis output. #0070 (the
+blandness lever) is the larger episode-surface item and remains open.
+
 ## 2026-06-22 — Genre-pluralism thesis + prelude probe spec (design only; #0070 gated)
 
 Design cycle, no code. Triggered by the operator's observation that every
