@@ -20,10 +20,14 @@ import logging
 from fractions import Fraction
 
 from common.constants import (
+    FIGURATION_BASS_RHYTHM,
+    FIGURATION_CHORD_TONE_LADDER,
     FIGURATION_CHROMATIC_PATTERN,
     FIGURATION_FIGURE_NOTE_VALUE,
-    FIGURATION_FIGURE_OFFSETS,
+    FIGURATION_FIGURE_RHYTHM,
     FIGURATION_LOWER_TARGET_MIDI,
+    FIGURATION_MELODY_PEAK_INDICES,
+    FIGURATION_THIRD_LADDER_INDEX,
     FIGURATION_UPPER_TARGET_MIDI,
     VALID_FIGURE_FAMILIES,
 )
@@ -202,25 +206,70 @@ def render_figuration(
     )
 
 
+def _emit_scaled(
+    items: list[tuple[Fraction, Fraction, int, int]],
+    pattern: list[tuple[int, Fraction]],
+    bar_start: Fraction,
+    bar_end: Fraction,
+    bar_length: Fraction,
+    pos_of_role: list[int],
+    pos_midi,
+) -> None:
+    """Lay one bar of a (role, nominal-duration) pattern onto *items*,
+    scaling nominal whole-note durations to the actual bar length. The final
+    note is clamped so the figure never spills past the barline (defensive:
+    odd metres / rounding)."""
+    t: Fraction = bar_start
+    for role, nominal in pattern:
+        if t >= bar_end:
+            break
+        dur: Fraction = min(nominal * bar_length, bar_end - t)
+        pos: int = pos_of_role[role]
+        items.append((t, dur, pos_midi(pos), (pos % 7) + 1))
+        t += nominal * bar_length
+
+
 def _render_arpeggio_span(
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,
 ) -> list[Note]:
-    """The arpeggio family (Probe 1): chord tones only, natural-scale MIDI
-    grid-spelled by spell_lines (dominant leading tones sound)."""
+    """The arpeggio family (prelude_full.md S1): a voiced broken-chord figure
+    in MIXED rhythm with an EMERGENT MELODY on top.
+
+    Per bar the slot chord is voiced as a three-tone stack [THIRD, mid, peak]
+    above the bass (FIGURATION_CHORD_TONE_LADDER). The PEAK is chosen as the
+    chord tone nearest the previous bar's peak, so a stepwise top line rises
+    across the span instead of the octave-above-root that merely tracked the
+    harmony (the old "runs of arpeggios"). FIGURATION_FIGURE_RHYTHM lays the
+    stack out in quavers + semiquavers; the bass re-articulates
+    (FIGURATION_BASS_RHYTHM) rather than holding one semibreve.
+
+    Parallel-clean by an IMPERFECT-ENDPOINT invariant (no per-bar guard): the
+    bass is constant within the bar (oblique motion mid-bar), and the figure
+    opens a span on the 10th and closes EVERY bar on the THIRD — both imperfect
+    consonances above the bass. A boundary vertical that is a third can never
+    be a parallel PERFECT, so neither the bar boundary nor the span<->cadence
+    seam (whose cadence notes are rendered elsewhere) can clash. The bass
+    becomes a real voice-led LINE in S2."""
     upper_voice: int = spec.lead_voice
     lower_voice: int = 1 - upper_voice
     frame_key: str = spec.from_key
     root_pc, mode = parse_key(key=frame_key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    max_offset: int = max(FIGURATION_FIGURE_OFFSETS)
+    ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
+    third_off: int = ladder[FIGURATION_THIRD_LADDER_INDEX]
+    max_offset: int = max(ladder)
+
+    def pos_midi(pos: int) -> int:
+        return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
 
     # (onset, duration, natural-midi, degree) per voice, before spelling.
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
         upper_voice: [], lower_voice: [],
     }
+    prev_peak_midi: int | None = None
 
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
@@ -231,27 +280,44 @@ def _render_arpeggio_span(
             max_offset=max_offset,
         )
 
-        onsets: list[Fraction] = _bar_figure_positions(
-            bar_start=bar_start, bar_end=bar_end,
-        )
-        for i, onset in enumerate(onsets):
-            dur: Fraction = min(FIGURATION_FIGURE_NOTE_VALUE, bar_end - onset)
-            offset: int = FIGURATION_FIGURE_OFFSETS[i % len(FIGURATION_FIGURE_OFFSETS)]
-            pos: int = upper_base_pos + offset
-            midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
-            raw[upper_voice].append((onset, dur, midi, (pos % 7) + 1))
+        # Emergent melody: pick the peak nearest the previous bar's peak. The
+        # span's first bar opens on the 10th (the imperfect peak) so the
+        # cadence -> span seam is parallel-clean.
+        if prev_peak_midi is None:
+            peak_idx: int = FIGURATION_MELODY_PEAK_INDICES[-1]
+        else:
+            peak_idx = min(
+                FIGURATION_MELODY_PEAK_INDICES,
+                key=lambda i: abs(pos_midi(upper_base_pos + ladder[i]) - prev_peak_midi),
+            )
+        peak_off: int = ladder[peak_idx]
+        prev_peak_midi = pos_midi(upper_base_pos + peak_off)
+        # [THIRD, mid, peak]: the imperfect third anchor, the highest chord
+        # tone between it and the peak, and the emergent-melody peak.
+        mid_off: int = max((o for o in ladder if third_off < o < peak_off), default=third_off)
+        tones: list[int] = [
+            upper_base_pos + third_off,
+            upper_base_pos + mid_off,
+            upper_base_pos + peak_off,
+        ]
 
-        bass_midi: int = diatonic_pos_to_midi(
-            pos=lower_base_pos, root_pc=root_pc, scale=scale,
+        _emit_scaled(
+            items=raw[upper_voice], pattern=list(FIGURATION_FIGURE_RHYTHM),
+            bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
+            pos_of_role=tones, pos_midi=pos_midi,
         )
-        raw[lower_voice].append(
-            (bar_start, bar_end - bar_start, bass_midi, (lower_base_pos % 7) + 1),
+        _emit_scaled(
+            items=raw[lower_voice],
+            pattern=[(0, d) for d in FIGURATION_BASS_RHYTHM],
+            bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
+            pos_of_role=[lower_base_pos], pos_midi=pos_midi,
         )
 
     get_tracer().trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1} in {frame_key}: arpeggio "
-        f"figure (v{upper_voice}) over held bass (v{lower_voice})"
+        f"figure with emergent melody (v{upper_voice}) over re-articulated "
+        f"bass (v{lower_voice})"
     )
 
     # Coordinated chromatic spelling over both lines against the grid.

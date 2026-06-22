@@ -1,5 +1,54 @@
 # Completed
 
+## 2026-06-22 (20:30) — Prelude S1: the figure breathes (rhythm + emergent melody)
+
+Operator, after the harmonic engine: *"the harmony moves nicely but it's
+still just runs of arpeggios, not a prelude… I want a full prelude that Bach
+would be proud of, all the bells and whistles — and rhythm, not just
+semibreves and quavers."* Grounded the verdict in the notes: the figure
+spelled each chord as a root-position arpeggio, identical shape every bar;
+the bass leaped with the root (no line); no melody emerged (top = octave-
+above-root, leaping with the harmony); two rhythmic values in the whole
+piece. That is chord-spelling, not a prelude.
+
+Opened design note **docs/Tier3_Design/prelude_full.md**: the figuration
+model graduating from "spell each chord" to "compose a prelude", staged —
+**S1 rhythm + emergent melody** (this), S2 voice-led moving bass, S3 arc
+(dominant pedal + cadenza + sections), S4 colour (applied dominants) +
+ornaments. Reuse inventory recorded (diminution vocabulary, episode
+voice-leading solver, harmony helpers).
+
+**S1 shipped.** `figuration_renderer._render_arpeggio_span` rewritten:
+- Mixed-rhythm figure (`FIGURATION_FIGURE_RHYTHM`: quavers + semiquavers, a
+  recurring broken-chord cell), replacing the uniform-quaver moto.
+- Emergent stepwise melody: the figure's PEAK is the chord tone nearest the
+  previous bar's peak (a top line that sings, vs the old octave-above-root).
+- Bass re-articulates (`FIGURATION_BASS_RHYTHM`, two minims) instead of one
+  semibreve.
+- Parallel-clean by an IMPERFECT-ENDPOINT invariant (no per-bar guard): the
+  figure opens a span on the 10th and closes EVERY bar on the THIRD — both
+  imperfect above the bass — so no bar boundary and no span<->cadence seam
+  can be a parallel PERFECT, whatever the (separately rendered) cadence
+  notes are. Replaced an earlier boundary-guard attempt that could not see
+  the cadence seam.
+- `FIGURATION_FIGURE_OFFSETS` (the old uniform arpeggio) deleted.
+
+Pipeline (seeds 42, 3331): **0 errors / 0 warnings** both. Five distinct
+note values now (was two); the emergent melody steps (e.g. seed 42 peaks
+E5→F5→…). harm_q 0.833/0.837. The chromatic family (Probe 2) path is
+unchanged this stage.
+
+**Bob:** the texture finally moves — a top line that steps and sings over a
+pulsing bass and a mixed-rhythm broken chord, not one shape hammered in
+even eighths. **Chaz:** still figure-over-bass with a per-bar-anchored bass
+(no LINE yet) and one figure pattern; S2 (voice-led walking bass) and S3
+(arc/pedal/cadenza) are where it becomes a real prelude. The
+imperfect-endpoint invariant is the load-bearing idea — it makes a moving
+top parallel-safe without threading the cadence into the renderer.
+
+Tests: figuration_test + periodic_test green (29). Ear verdict on S1 PENDING;
+S2-S4 queued. Full suite + validate.py: validate OK; full suite to run.
+
 ## 2026-06-22 (19:00) — Prelude: the through-composed harmonic engine (PD-5 answered)
 
 Operator revisited the prelude: *"a nice series of arpeggios, but nowhere

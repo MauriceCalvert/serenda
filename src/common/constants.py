@@ -378,21 +378,49 @@ STRETTO_MIN_OVERLAP_FRACTION: Fraction = Fraction(1, 2)
 # key; chord quality per mode is assigned downstream by _resolve.
 DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
 
-# Probe-1 figure family (§3, §4.5): ONE generic broken-chord arpeggiation,
-# no idiom tag (idiom is Probe 2, not now). Diatonic offsets above the slot
-# chord's root that the upper voice arpeggiates, in order: 3rd, 5th, octave,
-# 5th — a rocking arpeggio arch. The figure opens on the THIRD (not the root)
-# so the downbeat vertical against the bass root is an imperfect consonance:
-# consecutive bar downbeats are then parallel thirds/sixths (licit), never the
-# parallel octaves a root-opening arpeggio over a moving bass would risk
-# (D013). Capped at the octave (offset 7) so the upper voice and the low bass
-# never breach PIECE_MAX_SPACING_SEMITONES.
-FIGURATION_FIGURE_OFFSETS: tuple[int, ...] = (2, 4, 7, 4)
-
 # The broken-chord subdivision: a steady stream of these note values fills
 # each figuration bar (an eighth-note moto in 4/4 — flowing figuration, not a
-# subject). Whole-note units.
+# subject). Whole-note units. Used by the chromatic family (Probe 2) and the
+# uniform fallback; the arpeggio family's bar rhythm is FIGURATION_FIGURE_RHYTHM.
 FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
+
+# --- prelude_full.md S1: the figure breathes -------------------------------
+# The arpeggio family's bar rhythm: a recurring broken-chord figure in MIXED
+# note values (quavers + semiquavers), not the Probe-1 uniform-quaver moto the
+# operator's ear failed ("rhythm, not just semibreves and quavers", 2026-06-22).
+# Each entry is (tone_role, duration): tone_role indexes the bar's voiced
+# chord-tone stack [THIRD, mid, peak] (role 0/1/2). PEAK is the emergent melody
+# the renderer threads stepwise across bars. The figure OPENS on the peak (a
+# bright downbeat) and CLOSES on the THIRD — an imperfect consonance above the
+# bass — so the bar-boundary and the span->cadence seam can never be a parallel
+# PERFECT (the third over the root is a third, not a fifth/octave); the same
+# imperfect-endpoint trick the held-bass figure used. Durations are whole-note
+# units summing to one 4/4 bar; the renderer scales them to the bar length.
+FIGURATION_FIGURE_RHYTHM: tuple[tuple[int, Fraction], ...] = (
+    (2, Fraction(1, 8)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),   # beat 1: peak third mid
+    (2, Fraction(1, 8)), (1, Fraction(1, 16)), (0, Fraction(1, 16)),   # beat 2: peak mid third
+    (0, Fraction(1, 16)), (1, Fraction(1, 16)),
+    (2, Fraction(1, 16)), (1, Fraction(1, 16)),                        # beat 3: run third->peak
+    (2, Fraction(1, 8)), (0, Fraction(1, 8)),                          # beat 4: peak, THIRD (closes imperfect)
+)
+
+# The bass re-articulates the harmony (two minims) instead of one semibreve —
+# rhythm without a pitch change, so the figure-over-bass motion stays oblique
+# and parallel-clean (the bass becomes a real voice-led LINE in S2). Whole-note
+# units summing to one 4/4 bar; scaled to the actual bar length by the renderer.
+FIGURATION_BASS_RHYTHM: tuple[Fraction, ...] = (Fraction(1, 2), Fraction(1, 2))
+
+# The bar's voiced chord tones, as diatonic offsets above the upper base
+# (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the
+# upper members (indices 2..4: 5th, octave, 10th) nearest the previous bar's
+# peak; index 4 (the 10th, imperfect above the bass) opens a span so the
+# cadence->span seam is parallel-clean. The figure's THIRD anchor is ladder[1]
+# (offset 2); the mid is the highest chord tone between the third and the peak.
+# Capped at the 10th so the figure top stays within PIECE_MAX_SPACING_SEMITONES
+# of the bass.
+FIGURATION_CHORD_TONE_LADDER: tuple[int, ...] = (0, 2, 4, 7, 9)
+FIGURATION_MELODY_PEAK_INDICES: tuple[int, ...] = (2, 3, 4)
+FIGURATION_THIRD_LADDER_INDEX: int = 1
 
 # Probe-2 figure families (prelude_probe.md §5, the #0070 idiom test). The
 # deterministic lock knob `figure_family` (brief/genre field, A005: a static
