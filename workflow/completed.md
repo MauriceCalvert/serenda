@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-06-22 — Genre-pluralism thesis + prelude probe spec (design only; #0070 gated)
+
+Design cycle, no code. Triggered by the operator's observation that every
+output is "an invention of one flavour or another" (the #0070 blandness
+finding seen at form scale).
+
+**Filed two design docs (`docs/Tier3_Design/`):**
+- `genre_pluralism.md` — the thesis. `composition_model` is the Form axis
+  of a (Form × Texture × Idiom) space; a model is a grammar (code,
+  data-parameterised), a genre is a point (data). Five in-scope keyboard
+  models (charter GP-1..4, ruled 2026-06-22): imitative (built), figuration,
+  periodic, variation/ground, sectional — order ratified. Outer ring
+  (text/forces/borrowed tunes) OOS. §11 coupling audit + staged refactor
+  verdict; §12 portability rules (R1 section-neutral `FormalPlan`, R2
+  swappable tonal harmony provider) to keep future Classical/Renaissance
+  ports unblocked.
+- `prelude_probe.md` — first instance (the `figuration` model). Staged:
+  Probe 1 (form only) → Probe 2 (idiom only = the #0070 adjudicator).
+
+**Coupling audit (code review, three parallel reviewers):** engine is
+invention-coupled at the top, already model-neutral at the bottom. Spine
+(arc/key/cadence/harmonic planners, episode+cadence renderers, checker,
+humanisation) is genre-agnostic — `episode_renderer`'s `pair` arg is dead;
+`composition_model` field is inert. Cost concentrates in three seams
+(brief_resolver/generate, formal_planner invariants, driver) + a new
+figure-over-grid content generator.
+
+**GATE: #0070 is blocked on the prelude probe (Probe 2)** and must not be
+implemented/closed until then (see `prelude_probe.md` §9). The #0070
+finding is left UNEDITED per operator instruction, so `todo.cmd` still
+lists it READY — the gate is recorded in the docs, not the finding's
+`blocked_by`. Next concrete step: Probe 1, branch-in-place, in a fresh
+session.
+
 ## 2026-06-21 19:20 — #0028 root cause: unify the gate / CS-selection statement predicate
 
 Diagnosed why mined (and curated) head gestures keep getting dropped to
