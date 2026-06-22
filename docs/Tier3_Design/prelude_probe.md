@@ -240,7 +240,9 @@ moves, and an operator ear verdict — not a green checker — closes it.
   subject statement anywhere, figuration from bar 1, the purest form-only
   isolation.
 - **PD-3 — Probe 2 trigger.** Fire the idiom test only on a Probe-1 "yes,
-  distinct genre" verdict; otherwise re-aim #0070 without it.
+  distinct genre" verdict; otherwise re-aim #0070 without it. *Ruled
+  2026-06-22: Probe 1 PASSED by operator audition (`prelude_C_3331` "wildly
+  different" to `full_C_3331`, faultless). Probe 2 FIRES.*
 - **PD-4 — cycle placement.** Treat genre pluralism as the v1.7 thesis
   with this probe as its M0, or slot Probe 1 into the current cycle ahead
   of the remaining #0070/#0061/#0058 queue?
@@ -263,6 +265,11 @@ moves, and an operator ear verdict — not a green checker — closes it.
 Probe 2 returns its verdict.** The #0070 finding file is deliberately left
 untouched (no `blocked_by` edit) per operator instruction; this section is
 the authoritative record of the gate.
+
+> **Probe 1 PASSED (operator audition, 2026-06-22).** The all-figuration
+> prelude reads as a distinct genre from the same-brief invention, so the
+> form gate is cleared and **Probe 2 fires**. #0070 stays gated on *Probe 2's*
+> verdict (the figure-idiom test below), not Probe 1's.
 
 Rationale: #0070's acceptance is by ear (a chromatic head and a triadic
 head must sound *different in character*), and whether figure-idiom is even

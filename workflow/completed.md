@@ -88,9 +88,18 @@ motion — the parallel-perfect count is 0 by construction, confirmed by the
 checker (0 faults). No unwired mechanism reused; the new content generator is
 the one genuinely new capability the §11 audit named.
 
-**Status: awaiting operator audition.** Probe 1 passes iff the prelude reads
-as a *different genre* from the same-brief `full`. On a "yes" → Probe 2 fires
-(the #0070 idiom test). On a "no" → re-aim #0070.
+**OPERATOR VERDICT (2026-06-22): PROBE 1 PASSES.** Audition: `prelude_C_3331`
+is "wildly different" to `full_C_3331` — reads as a different genre, not merely
+different notes — and "faultless, a little repetitive." The repetition is the
+two deliberately-minimal Probe-1 choices held constant to isolate form: one
+generic figure shape per bar (figure-family variety = Probe 2 / most of #0070)
+and the identical I-IV-V-I cycle (harmonic monotony = #0061). Both are
+downstream targets, not Probe-1 defects.
+
+**GATE OPENS (prelude_probe.md §9, PD-3): Probe 2 fires** — the #0070 idiom
+adjudicator (hold the Probe-1 prelude form constant; vary ONLY the figure
+family: a chromatic exemplar vs an arpeggio family, same brief). A Probe-2
+pass ratifies the #0070 fix as worth building; a fail re-aims #0070.
 
 ## 2026-06-22 — Genre-pluralism thesis + prelude probe spec (design only; #0070 gated)
 
