@@ -52,6 +52,20 @@ def check_panel_leaves_home_somewhere() -> None:
     assert reached_remote
 
 
+def check_no_adjacent_verbatim_regions() -> None:
+    # Regression guard: adjacent regions identical in (numeral, function, key)
+    # render as verbatim bars. The dominating stasis veto must eliminate them
+    # whenever the candidate pool contains a moving alternative.
+    for key in ("C", "Am", "Eb", "G", "F", "D"):
+        for seed in (13, 42, 3331, 7):
+            regions = _plan(key, 10, seed).skeleton.regions
+            keys = [(r.numeral, r.function, r.key) for r in regions]
+            adjacent_dups = [i for i in range(len(keys) - 1) if keys[i] == keys[i + 1]]
+            assert not adjacent_dups, (
+                f"{key}/{seed}: verbatim adjacency at bars {adjacent_dups}"
+            )
+
+
 def check_render_writes_a_nonempty_mid(tmp_path: Path) -> None:
     result = _plan("C", 8, 13)
     mid = write_panel(

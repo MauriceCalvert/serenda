@@ -1,67 +1,68 @@
 {
   "home_key": "C",
-  "seed": 42000129,
+  "seed": 42000166,
   "figure_family": "chromatic",
-  "score": -13.965560781527293,
-  "r_term": 9.776750746158024,
+  "score": -16.639211032474595,
+  "r_term": 15.756076308727474,
   "i_term": -0.4664346148090972,
-  "selector": -4.377134913272307,
-  "arc_cost": 2.0675610125182917,
-  "vl_term": 2.6363636363636362,
+  "selector": -6.768865138300088,
+  "arc_cost": 2.035768291725445,
+  "vl_term": 3.4545454545454546,
+  "stasis": 0,
   "regions": [
     {
       "numeral": "V",
       "function": "D",
-      "key": "C",
-      "remoteness": 0
+      "key": "Eb",
+      "remoteness": 4
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 0
+      "key": "Eb",
+      "remoteness": 4
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 0
+      "key": "Ab",
+      "remoteness": 3
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 0
+      "key": "B",
+      "remoteness": 7
     },
     {
       "numeral": "V",
       "function": "D",
-      "key": "C",
-      "remoteness": 0
+      "key": "Ab",
+      "remoteness": 3
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 0
+      "key": "Ab",
+      "remoteness": 3
     },
     {
       "numeral": "IV",
       "function": "PD",
-      "key": "C",
-      "remoteness": 0
+      "key": "Eb",
+      "remoteness": 4
     },
     {
       "numeral": "V",
       "function": "D",
-      "key": "Gb",
-      "remoteness": 11
+      "key": "Eb",
+      "remoteness": 4
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 0
+      "key": "Eb",
+      "remoteness": 4
     },
     {
       "numeral": "IV",
@@ -84,14 +85,14 @@
   ],
   "vl_cost": [
     3.0,
-    0.0,
-    0.0,
-    3.0,
     3.0,
     3.0,
     2.0,
     3.0,
+    0.0,
+    6.0,
     3.0,
+    6.0,
     6.0,
     3.0
   ]

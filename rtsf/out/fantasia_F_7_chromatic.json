@@ -1,61 +1,62 @@
 {
   "home_key": "F",
-  "seed": 7000032,
+  "seed": 7000066,
   "figure_family": "chromatic",
-  "score": -13.020032062522818,
-  "r_term": 9.309533927819468,
-  "i_term": -0.8454646468441449,
-  "selector": -4.569278217971932,
-  "arc_cost": 1.7751884611377218,
-  "vl_term": 2.7,
+  "score": -13.88135824133028,
+  "r_term": 15.31050986220564,
+  "i_term": -0.4993929880993203,
+  "selector": -6.6235969329815765,
+  "arc_cost": 1.4144403270871764,
+  "vl_term": 3.2,
+  "stasis": 0,
   "regions": [
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 1
+      "key": "G",
+      "remoteness": 2
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 1
-    },
-    {
-      "numeral": "I",
-      "function": "T",
-      "key": "C",
-      "remoteness": 1
-    },
-    {
-      "numeral": "I",
-      "function": "T",
-      "key": "C",
-      "remoteness": 1
+      "key": "A",
+      "remoteness": 4
     },
     {
       "numeral": "V",
       "function": "D",
-      "key": "C",
-      "remoteness": 1
+      "key": "G",
+      "remoteness": 2
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 1
+      "key": "G",
+      "remoteness": 2
     },
     {
       "numeral": "V",
       "function": "D",
-      "key": "C",
-      "remoteness": 1
+      "key": "A",
+      "remoteness": 4
     },
     {
       "numeral": "I",
       "function": "T",
-      "key": "C",
-      "remoteness": 1
+      "key": "A",
+      "remoteness": 4
+    },
+    {
+      "numeral": "V",
+      "function": "D",
+      "key": "D",
+      "remoteness": 3
+    },
+    {
+      "numeral": "I",
+      "function": "T",
+      "key": "D",
+      "remoteness": 3
     },
     {
       "numeral": "IV",
@@ -77,14 +78,14 @@
     }
   ],
   "vl_cost": [
-    0.0,
-    0.0,
-    0.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
     6.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    0.0,
+    3.0,
+    2.0,
     6.0,
     3.0
   ]

@@ -186,6 +186,7 @@ def _provenance(result: PanelResult, home_key: str, figure_family: str) -> dict:
         "selector": result.selector,
         "arc_cost": result.arc_cost,
         "vl_term": result.vl_term,
+        "stasis": result.stasis,
         "regions": [
             {"numeral": r.numeral, "function": r.function, "key": r.key,
              "remoteness": r.remoteness}

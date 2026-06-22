@@ -117,4 +117,5 @@ class PanelResult:
     selector:  float   # -alpha*R + beta*I
     arc_cost:  float   # DTW(realised, planned)
     vl_term:   float   # mean orbifold voice-leading cost (smoothness)
-    score:     float   # selector - lambda*arc_cost - gamma*vl_term
+    stasis:    int     # count of adjacent regions identical in (numeral, function, key)
+    score:     float   # selector - lambda*arc_cost - gamma*vl_term - delta*stasis

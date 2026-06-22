@@ -1,16 +1,20 @@
 === fantasia / chromatic_panel / F ===
-L1 ChromaticPanel: seed=7000032 regions=11 score=-13.020 (R=9.310 I=-0.845 arc=1.775)
-L2 region bar 1: I (T) in C remoteness=1
-L2 region bar 2: I (T) in C remoteness=1
-L2 region bar 3: I (T) in C remoteness=1
-L2 region bar 4: I (T) in C remoteness=1
-L2 region bar 5: V (D) in C remoteness=1
-L2 region bar 6: I (T) in C remoteness=1
-L2 region bar 7: V (D) in C remoteness=1
-L2 region bar 8: I (T) in C remoteness=1
+L1 ChromaticPanel: seed=7000066 regions=11 score=-13.881 (R=15.311 I=-0.499 arc=1.414)
+L2 region bar 1: I (T) in G remoteness=2
+L2 region bar 2: I (T) in A remoteness=4
+L2 region bar 3: V (D) in G remoteness=2
+L2 region bar 4: I (T) in G remoteness=2
+L2 region bar 5: V (D) in A remoteness=4
+L2 region bar 6: I (T) in A remoteness=4
+L2 region bar 7: V (D) in D remoteness=3
+L2 region bar 8: I (T) in D remoteness=3
 L2 region bar 9: IV (PD) in F remoteness=0
 L2 region bar 10: V (D) in F remoteness=0
 L2 region bar 11: I (T) in F remoteness=0
-L2f Figuration bars 1-8 in C: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 1-1 in G: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 2-2 in A: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 3-4 in G: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 5-6 in A: chromatic-neighbour figure (v0) over held bass (v1)
+L2f Figuration bars 7-8 in D: chromatic-neighbour figure (v0) over held bass (v1)
 L2f Figuration bars 9-11 in F: chromatic-neighbour figure (v0) over held bass (v1)
 L3 Total: 99 notes

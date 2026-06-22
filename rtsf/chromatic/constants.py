@@ -13,8 +13,10 @@ from fractions import Fraction
 # --- Section 7 pipeline -----------------------------------------------------
 
 # K in s7: candidate derivations drawn per panel. The grammar concentrates
-# its support on coherent regions, so a few dozen seeded draws suffice.
-CHROMATIC_CANDIDATE_DRAWS: int = 32
+# its support on coherent regions, so a few dozen seeded draws suffice; the
+# pool is wide enough to almost always contain a fully-moving (stasis-free)
+# candidate for the dominating stasis veto to pick.
+CHROMATIC_CANDIDATE_DRAWS: int = 48
 
 # Selector weights (s5.2). selector = -alpha*R + beta*I. Calibrated (the role
 # the probe loop / operator ear owns, s5.2/s10) so the arc dramaturgy leads:
@@ -30,6 +32,15 @@ SELECTOR_I_WEIGHT: float = 1.0   # beta  (information-dynamics)
 # voice-leading; small, so it breaks ties toward smoothness without vetoing an
 # otherwise excellent chromatic candidate.
 SELECTOR_VL_WEIGHT: float = 0.5
+
+# Stasis penalty: cost per ADJACENT pair of regions identical in
+# (numeral, function, key). Such a pair renders as two verbatim bars (the
+# figure renderer draws the same arpeggio for the same chord in the same key),
+# which reads as mechanical padding. Set to DOMINATE the other terms (which sum
+# to ~O(20)): effectively a lexicographic veto - a candidate with fewer
+# verbatim adjacencies always wins, ties broken by the musical score, so the
+# planner emits harmonic motion every bar unless no draw can avoid it.
+SELECTOR_STASIS_WEIGHT: float = 100.0
 
 # lambda in s7: weight of the Farbood arc-fit penalty in the panel score. Set
 # high so the planned tension arch leads selection - the planner reaches remote

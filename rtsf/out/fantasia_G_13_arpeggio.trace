@@ -1,16 +1,15 @@
 === fantasia / chromatic_panel / G ===
-L1 ChromaticPanel: seed=13000065 regions=10 score=-12.736 (R=14.117 I=-0.101 arc=1.289)
-L2 region bar 1: IV (PD) in G remoteness=7
-L2 region bar 2: V (D) in G remoteness=7
-L2 region bar 3: I (T) in G remoteness=7
-L2 region bar 4: V (D) in Eb remoteness=10
-L2 region bar 5: I (T) in Eb remoteness=10
-L2 region bar 6: V (D) in G remoteness=7
-L2 region bar 7: I (T) in G remoteness=7
+L1 ChromaticPanel: seed=13000074 regions=10 score=-11.646 (R=8.129 I=-0.630 arc=1.525)
+L2 region bar 1: I (T) in Eb remoteness=3
+L2 region bar 2: V (D) in Eb remoteness=3
+L2 region bar 3: I (T) in Eb remoteness=3
+L2 region bar 4: V (D) in Eb remoteness=3
+L2 region bar 5: I (T) in Eb remoteness=3
+L2 region bar 6: V (D) in Eb remoteness=3
+L2 region bar 7: I (T) in Eb remoteness=3
 L2 region bar 8: IV (PD) in G remoteness=0
 L2 region bar 9: V (D) in G remoteness=0
 L2 region bar 10: I (T) in G remoteness=0
-L2f Figuration bars 1-3 in G: arpeggio figure (v0) over held bass (v1)
-L2f Figuration bars 4-5 in Eb: arpeggio figure (v0) over held bass (v1)
-L2f Figuration bars 6-10 in G: arpeggio figure (v0) over held bass (v1)
+L2f Figuration bars 1-7 in Eb: arpeggio figure (v0) over held bass (v1)
+L2f Figuration bars 8-10 in G: arpeggio figure (v0) over held bass (v1)
 L3 Total: 90 notes

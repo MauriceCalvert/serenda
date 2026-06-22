@@ -8,6 +8,7 @@
   "selector": -6.248717699423764,
   "arc_cost": 1.276438347426038,
   "vl_term": 3.2,
+  "stasis": 0,
   "regions": [
     {
       "numeral": "I",

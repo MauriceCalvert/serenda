@@ -26,9 +26,17 @@ from chromatic.constants import (
     ARC_FIT_WEIGHT,
     CANDIDATE_SEED_MULTIPLIER,
     CHROMATIC_CANDIDATE_DRAWS,
+    SELECTOR_STASIS_WEIGHT,
     SELECTOR_VL_WEIGHT,
 )
-from chromatic.cp_types import Derivation, PanelResult, PanelSpec, PlannedArc, VoicedSkeleton
+from chromatic.cp_types import (
+    ChordRegion,
+    Derivation,
+    PanelResult,
+    PanelSpec,
+    PlannedArc,
+    VoicedSkeleton,
+)
 from chromatic.grammar import derive
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -37,6 +45,15 @@ _logger: logging.Logger = logging.getLogger(__name__)
 def _candidate_seed(seed: int, i: int) -> int:
     """Deterministic seed for candidate i (A005: arithmetic, not hash())."""
     return seed * CANDIDATE_SEED_MULTIPLIER + i
+
+
+def _stasis_count(regions: tuple[ChordRegion, ...]) -> int:
+    """Adjacent region pairs identical in (numeral, function, key) - each one
+    renders as two verbatim bars."""
+    return sum(
+        1 for a, b in zip(regions, regions[1:])
+        if (a.numeral, a.function, a.key) == (b.numeral, b.function, b.key)
+    )
 
 
 def _score_candidate(
@@ -50,11 +67,17 @@ def _score_candidate(
     vl_term: float = (
         sum(voiced.vl_cost) / len(voiced.vl_cost) if voiced.vl_cost else 0.0
     )
-    score: float = sel - ARC_FIT_WEIGHT * afit - SELECTOR_VL_WEIGHT * vl_term
+    stasis: int = _stasis_count(regions=derivation.regions)
+    score: float = (
+        sel
+        - ARC_FIT_WEIGHT * afit
+        - SELECTOR_VL_WEIGHT * vl_term
+        - SELECTOR_STASIS_WEIGHT * stasis
+    )
     return PanelResult(
         skeleton=voiced, derivation=derivation, seed=seed,
         r_term=r_term, i_term=i_term, selector=sel, arc_cost=afit,
-        vl_term=vl_term, score=score,
+        vl_term=vl_term, stasis=stasis, score=score,
     )
 
 

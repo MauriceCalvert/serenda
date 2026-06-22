@@ -58,7 +58,19 @@ is the shipped figuration renderer (one region = one bar in `build_grid`; fixed
 arpeggio at a constant subdivision), a surface concern the design explicitly
 hands to the figure renderer (D004), not a planner defect.
 
-## 2026-06-22 — chromatic harmonic planner design note (the M4 fantasia synthesis)
+## 2026-06-22 16:01 — chromatic planner: stasis veto (verbatim-bar fix)
+
+Operator ear caught verbatim bar repetition (e.g. fantasia_C_42 bars 2-4 all
+I/C). Cause: the grammar's prolongation bottoms into runs of identical adjacent
+tonic regions, and the figure renderer draws the same arpeggio for the same
+chord+key+octave -> byte-identical bars. Fix (planner-side; the shipped figure
+renderer is untouched, D004): a dominating stasis penalty in the panel score
+(`SELECTOR_STASIS_WEIGHT = 100`, effectively a lexicographic veto) counts
+adjacent regions identical in (numeral, function, key); candidate pool widened
+to 48 draws. All eight panels now render stasis-free (harmonic motion every
+bar). Regression guard added (compose_test). rtsf/tests: 28 pass.
+
+## 2026-06-22 15:53 — chromatic harmonic planner IMPLEMENTED (rtsf/, listenable .mid)
 
 Filed `docs/Tier3_Design/chromatic_planner.md` — an exploratory,
 non-normative design note for the chromatic harmonic planner, the hardest
