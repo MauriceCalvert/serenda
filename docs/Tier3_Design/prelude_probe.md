@@ -270,6 +270,13 @@ the authoritative record of the gate.
 > prelude reads as a distinct genre from the same-brief invention, so the
 > form gate is cleared and **Probe 2 fires**. #0070 stays gated on *Probe 2's*
 > verdict (the figure-idiom test below), not Probe 1's.
+>
+> **Probe 2 PASSED (operator audition, 2026-06-22).** A chromatic-family
+> prelude and an arpeggio-family prelude, same brief, sound different in
+> character ("anna magdalena would love it"). **Figure-idiom drives character
+> → #0070 is RATIFIED and unblocked: finish it** (the head→family figure
+> steer). The figure-family descriptor, a chromatic exemplar, the
+> deterministic lock, and the L010 figural-chromatic warrant are built.
 
 Rationale: #0070's acceptance is by ear (a chromatic head and a triadic
 head must sound *different in character*), and whether figure-idiom is even
@@ -282,7 +289,7 @@ weakest test setting, risking an inert-wiring false close — forbidden by
 [serenda-queue-drain-acceptance-bar].
 
 - Probe 2 says figure-idiom drives character → **finish #0070** with
-  confidence (the head→family steer).
+  confidence (the head→family steer). ← **RULED 2026-06-22: this branch.**
 - Probe 2 says it does not → **re-aim #0070** (the lever is harmonic
   rhythm / register / the solve, not figure family).
 

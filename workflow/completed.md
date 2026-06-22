@@ -74,11 +74,20 @@ untouched (still spell_lines) — `default == arpeggio` byte-identical, so Probe
 is preserved. No unwired mechanism reused; the chromatic family + the L010
 figural warrant are the new #0070 machinery the spec named.
 
-**Status: awaiting operator audition.** Probe 2 passes iff the chromatic and
-arpeggio preludes sound *different in character*. A pass → **finish #0070**
-(the head→family figure steer) with confidence. A fail → **re-aim #0070**
-(the lever is harmonic rhythm / register / the solve, not figure family).
-#0070's finding file stays untouched until that verdict.
+**OPERATOR VERDICT (2026-06-22): PROBE 2 PASSES.** Audition: "probe 2 is
+perfect, anna magdalena would love it" — the chromatic and arpeggio preludes
+sound *different in character* (and idiomatic). **Figure-idiom drives
+perceived character.**
+
+**#0070 IS RATIFIED AND UNBLOCKED.** The blandness thesis is confirmed: the
+audible character lives in the figure idiom, so steering the invention's
+episode figuration by the head's archetype is worth building. Most of the
+machinery now exists and is proven (the figure-family descriptor concept, a
+chromatic exemplar, the deterministic family lock, the L010 figural-chromatic
+warrant). **Next: finish #0070** — the head→family figure steer in the
+invention episodes (the subject's head archetype biases the episode figure
+family so distinctive heads become audible). The genre_pluralism §11.2
+strategy refactor is the other now-unblocked path (before model #2, periodic).
 
 ## 2026-06-22 12:20 WEST — Probe 1: the figuration (prelude) composition_model, branch-in-place
 
