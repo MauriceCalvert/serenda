@@ -26,8 +26,9 @@ from common.constants import (
     FIGURATION_CHORD_TONE_LADDER,
     FIGURATION_CHROMATIC_PATTERN,
     FIGURATION_FIGURE_NOTE_VALUE,
-    FIGURATION_FIGURE_RHYTHM,
+    FIGURATION_FIGURE_RHYTHMS,
     FIGURATION_LOWER_TARGET_MIDI,
+    FIGURATION_PHRASE_BARS,
     FIGURATION_MELODY_PEAK_INDICES,
     FIGURATION_UPPER_TARGET_MIDI,
     PIECE_MAX_SPACING_SEMITONES,
@@ -171,6 +172,13 @@ def _spell_chord_tone(natural_midi: int, slot: HarmonicSlot) -> int:
     return natural_midi
 
 
+def span_phrase_count(bars: int) -> int:
+    """How many figure-rhythm sections (phrases) a span of *bars* occupies —
+    one per FIGURATION_PHRASE_BARS, rounded up. The driver advances the global
+    rhythm cursor by this between spans so no rhythm repeats (S3)."""
+    return (bars + FIGURATION_PHRASE_BARS - 1) // FIGURATION_PHRASE_BARS
+
+
 def render_figuration(
     spec: FigurationSpec,
     scoring: Scoring,
@@ -178,21 +186,19 @@ def render_figuration(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     figure_family: str,
+    pattern_start: int = 0,
 ) -> list[Note]:
     """Render one figuration span to Notes (figure over bass), in the
     family the lock selects (Probe 2 / prelude_probe.md §5).
 
     Per bar the slot chord (from the progression grid) is realised as a
-    figure in the upper voice over a held bass root in the lower voice.
-    The "arpeggio" family arpeggiates chord tones (Probe 1); the
-    "chromatic" family threads chromatic lower neighbours between them.
-    Both voices are sorted by onset; the caller threads them with the
-    rest of the piece.
+    figure in the upper voice over a voice-led bass in the lower voice. The
+    "arpeggio" family arpeggiates chord tones in a per-section rhythm
+    (prelude_full.md S1-S3); the "chromatic" family threads chromatic lower
+    neighbours between them. *pattern_start* is the global figure-rhythm
+    cursor at this span's first bar, so each section draws an unused rhythm.
 
-    No-parallel-perfect by construction: the bass is static within each
-    bar, so the moving upper voice over it is oblique motion (never
-    parallel); the figure opens each bar on the third, so consecutive bar
-    downbeats are parallel thirds, never octaves (D013).
+    Parallel-clean by construction: see _render_arpeggio_span.
     """
     assert figure_family in VALID_FIGURE_FAMILIES, (
         f"unknown figure_family {figure_family!r}"
@@ -204,7 +210,7 @@ def render_figuration(
         )
     return _render_arpeggio_span(
         spec=spec, scoring=scoring, bar_length=bar_length,
-        harmonic_grid=harmonic_grid,
+        harmonic_grid=harmonic_grid, pattern_start=pattern_start,
     )
 
 
@@ -315,17 +321,20 @@ def _render_arpeggio_span(
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,
+    pattern_start: int,
 ) -> list[Note]:
-    """The arpeggio family (prelude_full.md S1): a voiced broken-chord figure
-    in MIXED rhythm with an EMERGENT MELODY on top.
+    """The arpeggio family (prelude_full.md S1-S3): a voiced broken-chord figure
+    in MIXED rhythm with an EMERGENT MELODY on top, the rhythm changing per
+    section.
 
-    Per bar the slot chord is voiced as a three-tone stack [THIRD, mid, peak]
+    Per bar the slot chord is voiced as a three-tone stack [anchor, mid, peak]
     above the bass (FIGURATION_CHORD_TONE_LADDER). The PEAK is chosen as the
     chord tone nearest the previous bar's peak, so a stepwise top line rises
     across the span instead of the octave-above-root that merely tracked the
-    harmony (the old "runs of arpeggios"). FIGURATION_FIGURE_RHYTHM lays the
-    stack out in quavers + semiquavers; the bass re-articulates
-    (FIGURATION_BASS_RHYTHM) rather than holding one semibreve.
+    harmony (the old "runs of arpeggios"). The bar's figure rhythm is drawn
+    from FIGURATION_FIGURE_RHYTHMS by a global cursor (*pattern_start* +
+    the within-span phrase index) so no rhythm repeats in a piece (S3); the
+    bass re-articulates (FIGURATION_BASS_RHYTHM) rather than holding a semibreve.
 
     Parallel-clean by an IMPERFECT-ENDPOINT invariant (no per-bar guard): the
     bass is constant within the bar (oblique motion mid-bar), and the figure
@@ -406,8 +415,18 @@ def _render_arpeggio_span(
         ]
         prev_bass_midi = bass_midi
 
+        # S3: this bar's figure rhythm — a fresh, unused pattern per section
+        # (the global cursor never repeats within a piece).
+        pattern_idx: int = pattern_start + (bar - spec.start_bar) // FIGURATION_PHRASE_BARS
+        assert pattern_idx < len(FIGURATION_FIGURE_RHYTHMS), (
+            f"figure-rhythm vocabulary exhausted at section {pattern_idx} "
+            f"(have {len(FIGURATION_FIGURE_RHYTHMS)}): this prelude has more "
+            f"sections than distinct rhythms. Add patterns to "
+            f"FIGURATION_FIGURE_RHYTHMS or raise FIGURATION_PHRASE_BARS."
+        )
         _emit_scaled(
-            items=raw[upper_voice], pattern=list(FIGURATION_FIGURE_RHYTHM),
+            items=raw[upper_voice],
+            pattern=list(FIGURATION_FIGURE_RHYTHMS[pattern_idx]),
             bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
             pos_of_role=tones, pos_midi=pos_midi,
         )

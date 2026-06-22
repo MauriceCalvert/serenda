@@ -31,7 +31,7 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
-from figuration.figuration_renderer import render_figuration
+from figuration.figuration_renderer import render_figuration, span_phrase_count
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
@@ -223,12 +223,14 @@ class PeriodicModel(CompositionModel):
         # Surface held constant for Probe 1: figure over bass (Probe 2 will
         # swap this for the metric-gait surface).
         notes: list[Note] = []
+        pattern_cursor: int = 0
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             figuration_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=brief.figure_family,
+                figure_family=brief.figure_family, pattern_start=pattern_cursor,
             )
+            pattern_cursor += span_phrase_count(bars=fg.bars)
             notes.extend(figuration_notes)
             tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
         return notes

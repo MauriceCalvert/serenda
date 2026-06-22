@@ -21,7 +21,7 @@ from common.domain import (
     Scoring,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
-from figuration.figuration_renderer import render_figuration
+from figuration.figuration_renderer import render_figuration, span_phrase_count
 from planner import key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
@@ -188,17 +188,19 @@ class FigurationModel(CompositionModel):
         bar_length: Fraction,
         tracer: object,
     ) -> list[Note]:
-        # The figuration body (prelude_probe.md §4.5): figure over bass,
-        # realised directly from the progression grid. No adaptive seam
-        # threading — the held bass makes every span parallel-safe with its
-        # neighbours by construction.
+        # The figuration body (prelude_probe.md §4.5, prelude_full.md): figure
+        # over a voice-led bass, realised from the progression grid. The global
+        # rhythm cursor advances by each span's phrase count so no figure rhythm
+        # repeats across the piece (S3).
         notes: list[Note] = []
+        pattern_cursor: int = 0
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             figuration_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=brief.figure_family,
+                figure_family=brief.figure_family, pattern_start=pattern_cursor,
             )
+            pattern_cursor += span_phrase_count(bars=fg.bars)
             notes.extend(figuration_notes)
             tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
         return notes

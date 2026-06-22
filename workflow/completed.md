@@ -1,5 +1,35 @@
 # Completed
 
+## 2026-06-22 (22:15) — Prelude S3a: a different figure rhythm per section
+
+Operator audition of S1+S2 ("both quite good"), with a precise note: 3331's
+6-bar opening span on one rhythm was "just right"; seed 42's 11-bar span on
+one rhythm "had me nodding off"; and both restarted the SAME rhythm after the
+cadence — "I was begging for a different rhythm after each cadence". Then:
+"make sure each rhythm only appears once."
+
+Built the sectional-rhythm half of S3:
+- `FIGURATION_FIGURE_RHYTHMS` — a vocabulary of 8 distinct broken-chord bar
+  rhythms (flowing / running semiquavers / dotted gallop / broad song /
+  patter / sigh / rocking / Lombard snap), each opening on the peak and
+  closing on role 0 (so the imperfect-endpoint parallel invariant holds for
+  every pattern).
+- `FIGURATION_PHRASE_BARS = 6`: a section holds one rhythm for at most 6 bars
+  — a short span stays one rhythm, a long span changes partway (seed 42's
+  11-bar span 1 now switches at bar 7).
+- A **strictly-increasing global cursor** (`span_phrase_count` advances it
+  between spans; within a span, `+ phrase_index`) so **no rhythm repeats in a
+  piece** — hence a different rhythm after every cadence. Asserts (clear
+  message) if a piece has more sections than the vocabulary.
+
+Pipeline (seeds 42, 3331): **0 errors / 0 warnings**, harm_q 0.83. Both use
+5 distinct rhythms, none repeated; seed 42 spans: flowing→running |cad|
+dotted→broad |cad| patter; 3331's 6-bar span stays one rhythm. 8 patterns
+give margin against longer preludes. figuration + periodic + harmonic +
+progression tests green (54 + 29). Full suite via runtests.cmd (not yet run).
+Ear verdict PENDING; remaining S3 (dominant pedal + closing cadenza) and S4
+(applied dominants + ornaments) still queued.
+
 ## 2026-06-22 (21:30) — Prelude S2: the bass becomes a voice-led line
 
 Operator ratified S1 ("it's excellent") and said proceed with S2-S4. S2:

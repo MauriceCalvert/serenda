@@ -384,25 +384,77 @@ DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
 # uniform fallback; the arpeggio family's bar rhythm is FIGURATION_FIGURE_RHYTHM.
 FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
 
-# --- prelude_full.md S1: the figure breathes -------------------------------
-# The arpeggio family's bar rhythm: a recurring broken-chord figure in MIXED
-# note values (quavers + semiquavers), not the Probe-1 uniform-quaver moto the
-# operator's ear failed ("rhythm, not just semibreves and quavers", 2026-06-22).
+# --- prelude_full.md S1/S3: the figure breathes, and changes per section ---
+# The arpeggio family's bar rhythms: a VOCABULARY of broken-chord figures in
+# MIXED note values, not one uniform pattern. The operator's ear (2026-06-22):
+# 6 bars of one rhythm is "just right", 11 bars drags, and the SAME rhythm
+# resuming after every cadence — "I was begging for a different rhythm after
+# each cadence". So the renderer assigns a different rhythm per section
+# (FIGURATION_PHRASE_BARS) keyed off the span index, cycling this vocabulary.
+#
 # Each entry is (tone_role, duration): tone_role indexes the bar's voiced
-# chord-tone stack [THIRD, mid, peak] (role 0/1/2). PEAK is the emergent melody
-# the renderer threads stepwise across bars. The figure OPENS on the peak (a
-# bright downbeat) and CLOSES on the THIRD — an imperfect consonance above the
-# bass — so the bar-boundary and the span->cadence seam can never be a parallel
-# PERFECT (the third over the root is a third, not a fifth/octave); the same
-# imperfect-endpoint trick the held-bass figure used. Durations are whole-note
-# units summing to one 4/4 bar; the renderer scales them to the bar length.
-FIGURATION_FIGURE_RHYTHM: tuple[tuple[int, Fraction], ...] = (
-    (2, Fraction(1, 8)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),   # beat 1: peak third mid
-    (2, Fraction(1, 8)), (1, Fraction(1, 16)), (0, Fraction(1, 16)),   # beat 2: peak mid third
-    (0, Fraction(1, 16)), (1, Fraction(1, 16)),
-    (2, Fraction(1, 16)), (1, Fraction(1, 16)),                        # beat 3: run third->peak
-    (2, Fraction(1, 8)), (0, Fraction(1, 8)),                          # beat 4: peak, THIRD (closes imperfect)
+# chord-tone stack [anchor, mid, peak] (role 0/1/2). PEAK is the emergent
+# melody the renderer threads stepwise across bars. EVERY pattern OPENS on the
+# peak (a bright downbeat) and CLOSES on role 0 (the low anchor — re-chosen at
+# render time as a chord tone IMPERFECT above the bass), so the bar boundary
+# and the span->cadence seam can never be a parallel PERFECT. Durations are
+# whole-note units summing to one 4/4 bar; scaled to the bar length.
+FIGURATION_FIGURE_RHYTHMS: tuple[tuple[tuple[int, Fraction], ...], ...] = (
+    # "flowing" — quavers + semiquavers, a rocking broken chord
+    (
+        (2, Fraction(1, 8)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
+        (2, Fraction(1, 8)), (1, Fraction(1, 16)), (0, Fraction(1, 16)),
+        (0, Fraction(1, 16)), (1, Fraction(1, 16)),
+        (2, Fraction(1, 16)), (1, Fraction(1, 16)),
+        (2, Fraction(1, 8)), (0, Fraction(1, 8)),
+    ),
+    # "running" — even semiquavers, a driving moto perpetuo
+    (
+        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
+        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
+        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
+        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (2, Fraction(1, 16)), (0, Fraction(1, 16)),
+    ),
+    # "dotted" — dotted-quaver + semiquaver, a lilting gallop
+    (
+        (2, Fraction(3, 16)), (1, Fraction(1, 16)), (2, Fraction(3, 16)), (1, Fraction(1, 16)),
+        (0, Fraction(3, 16)), (1, Fraction(1, 16)), (2, Fraction(3, 16)), (0, Fraction(1, 16)),
+    ),
+    # "broad" — crotchets + quavers, a calmer, song-like section
+    (
+        (2, Fraction(1, 4)), (1, Fraction(1, 8)), (0, Fraction(1, 8)),
+        (2, Fraction(1, 8)), (1, Fraction(1, 8)), (0, Fraction(1, 4)),
+    ),
+    # "patter" — a semiquaver flurry that settles into quavers
+    (
+        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (2, Fraction(1, 16)), (0, Fraction(1, 16)),
+        (2, Fraction(1, 8)), (1, Fraction(1, 8)), (2, Fraction(1, 8)), (0, Fraction(1, 8)),
+        (2, Fraction(1, 8)), (0, Fraction(1, 8)),
+    ),
+    # "sigh" — a held melody note in the middle of the bar, lyrical
+    (
+        (2, Fraction(1, 8)), (1, Fraction(1, 8)), (2, Fraction(1, 4)),
+        (1, Fraction(1, 8)), (0, Fraction(1, 8)), (2, Fraction(1, 8)), (0, Fraction(1, 8)),
+    ),
+    # "rocking" — an even quaver oscillation, peak against the low anchor
+    (
+        (2, Fraction(1, 8)), (0, Fraction(1, 8)), (1, Fraction(1, 8)), (0, Fraction(1, 8)),
+        (2, Fraction(1, 8)), (0, Fraction(1, 8)), (1, Fraction(1, 8)), (0, Fraction(1, 8)),
+    ),
+    # "snap" — a Lombard short-long (semiquaver on the beat, dotted after)
+    (
+        (2, Fraction(1, 16)), (0, Fraction(3, 16)), (2, Fraction(1, 16)), (1, Fraction(3, 16)),
+        (2, Fraction(1, 16)), (1, Fraction(3, 16)), (2, Fraction(1, 16)), (0, Fraction(3, 16)),
+    ),
 )
+
+# A section holds one figure rhythm for at most this many bars: a short span
+# (the operator's "6 bars, just right") stays one rhythm; a long span (the "11
+# bars, nodding off") changes partway. Sections consume rhythms from a
+# strictly-increasing cursor so NO rhythm repeats within a piece (operator,
+# 2026-06-22) — hence a different rhythm after each cadence, and the vocabulary
+# above must hold at least as many patterns as a piece has sections.
+FIGURATION_PHRASE_BARS: int = 6
 
 # The bass re-articulates the harmony (two minims) instead of one semibreve —
 # rhythm without a pitch change, so the figure-over-bass motion stays oblique
