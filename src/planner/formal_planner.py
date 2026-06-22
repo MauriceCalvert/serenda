@@ -33,8 +33,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_figuration_invariants,
     validate_plan_invariants,
 )
-from planner import arc_planner, cadence_planner
-from planner.key_planner import allocate_key_bars
+from planner import arc_planner
 from subject_generator.metre import bar_length
 from tracer import get_tracer
 
@@ -47,17 +46,22 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # `prelude` is the figuration probe genre (prelude_probe.md). Its bar
 # geometry mirrors `full` so a prelude and a full invention can be
 # auditioned on the same brief/seed with form as the only variable.
+# `minuet` is the periodic (binary-form) probe genre (periodic_probe.md).
+# Its bar geometry is EVEN so the binary midpoint splits two symmetric
+# halves; the range step is 4 (whole 4-bar phrase units), all even.
 GENRE_DEFAULT_BARS: dict[str, int] = {
     "invention": 34,
     "fugue_2":   48,
     "full":      34,
     "prelude":   34,
+    "minuet":    16,
 }
 GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
     "fugue_2":   20,
     "full":      12,
     "prelude":   12,
+    "minuet":    8,
 }
 # Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
 # breathing room. An explicit total_bars (brief/CLI) overrides.
@@ -66,6 +70,7 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "fugue_2":   (44, 52),
     "full":      (30, 40),
     "prelude":   (30, 40),
+    "minuet":    (16, 16),
 }
 
 
@@ -113,37 +118,36 @@ def plan(
             f"{brief.voice_count} voices"
         )
 
-    key_journey: list[tuple[int, str]] = allocate_key_bars(
-        keys=brief.subject_key_path,
+    arc: DramaturgicArc = arc_planner.plan_arc(
+        total_bars=bars,
+        curve_name=tension_curve,
+        scoring=scoring,
+    )
+    # The Form-axis grammar owns its spine (the key journey + cadence plan)
+    # and its sections (genre_pluralism.md §11; registry dispatch, not a
+    # branch). The default spine is the shared allocate+plan_cadences; the
+    # periodic model overrides it for binary I→V ‖ V→I motion.
+    model = get_model(brief.composition_model)
+    key_journey: list[tuple[int, str]]
+    cadences: list[CadenceSpec]
+    key_journey, cadences = model.plan_spine(
+        brief=brief,
         total_bars=bars,
         jitter_rng=jitter_rng,
+        arc=arc,
+        scoring=scoring,
+        metre=brief.metre,
+        templates_path=CADENCE_TEMPLATES_PATH,
+        inversion_interval=brief.inversion_distances[0],
     )
     get_tracer().trace_decision(
         f"L1 SeedForm: bars={bars} "
         f"journey={'-'.join(brief.subject_key_path)} "
         f"jitter={'on' if jitter_rng is not None else 'off'}"
     )
-    arc: DramaturgicArc = arc_planner.plan_arc(
-        total_bars=bars,
-        curve_name=tension_curve,
-        scoring=scoring,
-    )
-    cadences: list[CadenceSpec] = cadence_planner.plan_cadences(
-        key_journey=key_journey,
-        arc=arc,
-        total_bars=bars,
-        metre=brief.metre,
-        scoring=scoring,
-        templates_path=CADENCE_TEMPLATES_PATH,
-        inversion_interval=brief.inversion_distances[0],
-    )
     bl: Fraction = bar_length(metre=brief.metre)
 
-    # The Form-axis grammar builds its own sections + invariant subset +
-    # harmonic grid (genre_pluralism.md §11; registry dispatch, not a
-    # branch). The shared spine above (key journey, arc, cadences) is
-    # model-agnostic; only the section grammar diverges.
-    sections: PlanSections = get_model(brief.composition_model).build_sections(
+    sections: PlanSections = model.build_sections(
         brief=brief,
         pair=pair,
         scoring=scoring,

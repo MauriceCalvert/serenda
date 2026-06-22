@@ -10,11 +10,12 @@ not an edit to any orchestrator.
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import FigurationModel
 from composition_model.imitative import ImitativeModel
+from composition_model.periodic import PeriodicModel
 
 # The closed model set. Keys MUST match each strategy's `name` and the
 # `composition_model` values a genre YAML may declare.
 MODELS: dict[str, CompositionModel] = {
-    m.name: m for m in (ImitativeModel(), FigurationModel())
+    m.name: m for m in (ImitativeModel(), FigurationModel(), PeriodicModel())
 }
 
 VALID_COMPOSITION_MODELS: frozenset[str] = frozenset(MODELS)

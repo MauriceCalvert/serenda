@@ -1,0 +1,28 @@
+name:                minuet
+composition_model:   periodic
+# Humanisation expressive intensity in [0, 1] (the one performance knob).
+# Mirrors prelude/full so a minuet, a prelude and an invention can be
+# auditioned on the same brief/seed with form as the only variable.
+humanisation_intensity: 0.35
+default_affect:      Full
+# Probe 1 holds metre AND surface constant (4/4, the prelude's figure-over-
+# bass) so the ONE audible variable is the binary symmetric form. The
+# minuet's triple-time gait is Probe 2 — it needs 3/4 cadence templates
+# (the cadence library is 4/4-only today) plus the metric-gait surface.
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A periodic genre carries NONE of the imitative subject/answer knobs and no
+# development_journey: the periodic model's plan_spine builds the binary
+# I -> V || V -> I journey itself (the dominant tonicised at the midpoint,
+# the tonic regained for the second half), so the genre declares only metre,
+# voices and the performance knob. brief_resolver gates the subject knobs on
+# composition_model (periodic_probe.md).
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

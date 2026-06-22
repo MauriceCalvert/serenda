@@ -1,5 +1,65 @@
 # Completed
 
+## 2026-06-22 — M2 Probe 1: the periodic (binary dance) model — the minuet form
+
+Built the **periodic** composition_model on the registry rails, staged as
+M1 was (one thing at a time). **Probe 1 introduces the binary symmetric
+FORM only**, surface and metre held constant (4/4 figure-over-bass, the
+prelude's texture) so the one audible variable is the form. See
+`docs/Tier3_Design/periodic_probe.md`.
+
+**Delivered:**
+- `PeriodicModel` (`src/composition_model/periodic.py`), registered with no
+  orchestrator edits — the refactor's dividend.
+- A new `plan_spine` strategy seam (concrete default on the ABC =
+  the shared `allocate_key_bars` + arc-driven `plan_cadences`, verified
+  byte-identical for invention/full/fugue_2/prelude). The periodic model
+  OVERRIDES it for binary motion: key journey `I → V(midpoint) → I` + two
+  structural cadences (medial PAC in the dominant at `total_bars//2`, final
+  PAC in the tonic). This is the genre_pluralism R1 model-defined-sections
+  seam at the spine — the thing the M1 refactor did not yet expose.
+- `validate_periodic_invariants` (falsifiable: rejects a medial cadence in
+  the tonic, off-midpoint, or absent).
+- `data/genres/minuet.genre.yaml` (periodic, 4/4, 16 bars even → symmetric
+  halves). `minuet` bar geometry added to formal_planner.
+- Tests: `periodic_test` (8) + the suite above (91 total in the touched set)
+  green. validate.py clean.
+
+**Pipeline run** (output/m2_probe1/, seed 3331, C): minuet vs prelude vs
+full, all fault-free. minuet = 16 bars, medial PAC in **G** at bar 8, final
+PAC in **C** at bar 16. The harmonic trace shows bars 7–8 are a real IV–V–I
+in G (the dominant genuinely tonicised — a half-close, not a passing V),
+bar 9 returns to C, final IV–V–I in C.
+
+**Bob (perceptual):** The binary form has a clear audible spine. The piece
+divides cleanly in two at bar 8 by a firm authentic cadence in the
+dominant — the ear hears an arrival and a half-way "comma", then a restart
+that works home to a final full stop in the tonic. That midpoint dominant
+arrival + symmetric return is exactly the gesture that separates a dance's
+binary frame from the prelude's open-ended wandering, which never strongly
+arrives until the end. Caveat by ear: the SURFACE is still the prelude's
+running figuration, so this will read as "a binary-framed figuration piece,"
+not yet a minuet — there is no triple-time lilt and no phrased tune. Whether
+the binary frame alone reads as a distinct *genre* (Probe 1's question) is
+the operator's audition to rule; the structural ingredient is unambiguously
+present. Hard-correctness: clean (0 errors), cadences land where the form
+demands.
+
+**Chaz (architectural):** The periodic model is a true peer of imitative
+and figuration — registered by data, dispatched by the registry, zero
+`if composition_model` in any orchestrator. The one real structural addition
+is the `plan_spine` seam: the M1 refactor generalised resolve/plan/render
+but left the *spine* (key allocation + cadence placement) computed upstream
+of the strategy, which the binary midpoint cadence cannot express. Exposing
+it as a default-preserving override is the correct, minimal generalisation
+(R1 model-defined sections), and the byte-identical hash across the four
+existing genres proves the default path is untouched. The surface reuse
+(figuration renderer) is deliberate Probe-1 scope control, not coupling: the
+periodic render_body is a separate method, free to diverge in Probe 2. Debt
+surfaced and recorded, not hidden: 3/4 cadence templates are absent (the
+cadence library is 4/4-only), which is why triple metre is Probe 2 — a
+genuine gap the gait work must close.
+
 ## 2026-06-22 — composition_model strategy refactor (M2 step 1: clean rails before periodic)
 
 genre_pluralism.md §11 staged the strategy refactor as the prerequisite to

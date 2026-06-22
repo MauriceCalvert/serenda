@@ -20,6 +20,7 @@ shared orchestrators. Adding a model is a new subclass + a registry entry
 + a genre YAML — no edits to the orchestrators.
 """
 
+import random
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from fractions import Fraction
@@ -38,6 +39,8 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from planner.cadence_planner import plan_cadences
+from planner.key_planner import allocate_key_bars
 
 
 @dataclass(frozen=True)
@@ -115,7 +118,45 @@ class CompositionModel(ABC):
     ) -> GeneratedSubjectPair | None:
         """Generate the subject pair (imitative) or None (no subject)."""
 
-    # --- Seam 2: plan --------------------------------------------------------
+    # --- Seam 2a: spine ------------------------------------------------------
+
+    def plan_spine(
+        self,
+        *,
+        brief: ResolvedBrief,
+        total_bars: int,
+        jitter_rng: "random.Random | None",
+        arc: DramaturgicArc,
+        scoring: Scoring,
+        metre: tuple[int, int],
+        templates_path: Path,
+        inversion_interval: int,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        """The model-agnostic spine: the key-bar journey + the cadence plan.
+
+        The default is the shared behaviour the imitative and figuration
+        models both use — `allocate_key_bars` (last arrival anchored late)
+        + the arc-driven `plan_cadences`. A model whose *time-governor*
+        differs (the periodic model's binary I→V ‖ V→I motion, with a
+        structural medial cadence at the midpoint) overrides this; the
+        genre_pluralism R1 "model-defined sections" seam at the spine."""
+        key_journey: list[tuple[int, str]] = allocate_key_bars(
+            keys=brief.subject_key_path,
+            total_bars=total_bars,
+            jitter_rng=jitter_rng,
+        )
+        cadences: list[CadenceSpec] = plan_cadences(
+            key_journey=key_journey,
+            arc=arc,
+            total_bars=total_bars,
+            metre=metre,
+            scoring=scoring,
+            templates_path=templates_path,
+            inversion_interval=inversion_interval,
+        )
+        return key_journey, cadences
+
+    # --- Seam 2b: sections ---------------------------------------------------
 
     @abstractmethod
     def build_sections(

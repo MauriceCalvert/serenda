@@ -154,3 +154,45 @@ def validate_figuration_invariants(
         )
 
     validate_cadence_invariants(cadences=cadences)
+
+
+def validate_periodic_invariants(
+    figurations: list[FigurationSpec],
+    cadences: list[CadenceSpec],
+    total_bars: int,
+    home_key: str,
+    dominant_key: str,
+) -> None:
+    """The periodic (dance) model's invariant set (genre_pluralism.md §4):
+    the figuration coverage set PLUS the binary-form contract — two
+    symmetric halves divided by a structural MEDIAL cadence that tonicises
+    the dominant (I→V), and a final PAC back in the tonic (V→I). This is
+    what makes a dance a dance rather than a through-composed prelude, so
+    it is the invariant the figuration set lacks."""
+    validate_figuration_invariants(
+        figurations=figurations, cadences=cadences, total_bars=total_bars,
+    )
+    by_bar: list[CadenceSpec] = sorted(cadences, key=lambda c: c.bar)
+    if len(by_bar) < 2:
+        raise ValueError(
+            "periodic binary form needs a medial and a final cadence "
+            f"(got {len(by_bar)})"
+        )
+    medial: CadenceSpec = by_bar[-2]
+    final: CadenceSpec = by_bar[-1]
+    if final.local_key != home_key:
+        raise ValueError(
+            f"periodic final cadence must close in the tonic {home_key!r}, "
+            f"got {final.local_key!r}"
+        )
+    if medial.local_key != dominant_key:
+        raise ValueError(
+            f"periodic medial cadence must tonicise the dominant "
+            f"{dominant_key!r} (the I→V half-close), got {medial.local_key!r}"
+        )
+    midpoint: int = total_bars // 2
+    if abs(medial.bar - midpoint) > 1:
+        raise ValueError(
+            f"periodic medial cadence at bar {medial.bar} is not at the "
+            f"binary midpoint {midpoint}: the two halves are not symmetric"
+        )
