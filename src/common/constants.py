@@ -384,101 +384,51 @@ DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
 # uniform fallback; the arpeggio family's bar rhythm is FIGURATION_FIGURE_RHYTHM.
 FIGURATION_FIGURE_NOTE_VALUE: Fraction = Fraction(1, 8)
 
-# --- prelude_full.md S1/S3: the figure breathes, and changes per section ---
-# The arpeggio family's bar rhythms: a VOCABULARY of broken-chord figures in
-# MIXED note values, not one uniform pattern. The operator's ear (2026-06-22):
-# 6 bars of one rhythm is "just right", 11 bars drags, and the SAME rhythm
-# resuming after every cadence — "I was begging for a different rhythm after
-# each cadence". So the renderer assigns a different rhythm per section
-# (FIGURATION_PHRASE_BARS) keyed off the span index, cycling this vocabulary.
+# --- finding #0073: COMPUTED figuration rhythm (retires the rhythm tables) ---
+# Both figuration voices' rhythms are COMPUTED per bar from a musical budget and
+# realised through rhythm_enum.enumerate_rhythm_patterns (the SAME partition
+# engine the subject generator uses — A002, A007), NOT chosen from a predefined
+# bar-pattern table. The retired FIGURATION_FIGURE_RHYTHMS (8 hand-authored
+# soprano bar rhythms) and the blocky bass-rhythm constants were a D005
+# violation: "compute patterns from budget, don't predefine variants" (operator,
+# 2026-06-22/23). See figuration/rhythm_budget.py and finding #0073.
 #
-# Each entry is (tone_role, duration): tone_role indexes the bar's voiced
-# chord-tone stack [anchor, mid, peak] (role 0/1/2). PEAK is the emergent
-# melody the renderer threads stepwise across bars. EVERY pattern OPENS on the
-# peak (a bright downbeat) and CLOSES on role 0 (the low anchor — re-chosen at
-# render time as a chord tone IMPERFECT above the bass), so the bar boundary
-# and the span->cadence seam can never be a parallel PERFECT. Durations are
-# whole-note units summing to one 4/4 bar; scaled to the bar length.
-FIGURATION_FIGURE_RHYTHMS: tuple[tuple[tuple[int, Fraction], ...], ...] = (
-    # "flowing" — quavers + semiquavers, a rocking broken chord
-    (
-        (2, Fraction(1, 8)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
-        (2, Fraction(1, 8)), (1, Fraction(1, 16)), (0, Fraction(1, 16)),
-        (0, Fraction(1, 16)), (1, Fraction(1, 16)),
-        (2, Fraction(1, 16)), (1, Fraction(1, 16)),
-        (2, Fraction(1, 8)), (0, Fraction(1, 8)),
-    ),
-    # "running" — even semiquavers, a driving moto perpetuo
-    (
-        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
-        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
-        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (0, Fraction(1, 16)), (1, Fraction(1, 16)),
-        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (2, Fraction(1, 16)), (0, Fraction(1, 16)),
-    ),
-    # "dotted" — dotted-quaver + semiquaver, a lilting gallop
-    (
-        (2, Fraction(3, 16)), (1, Fraction(1, 16)), (2, Fraction(3, 16)), (1, Fraction(1, 16)),
-        (0, Fraction(3, 16)), (1, Fraction(1, 16)), (2, Fraction(3, 16)), (0, Fraction(1, 16)),
-    ),
-    # "broad" — crotchets + quavers, a calmer, song-like section
-    (
-        (2, Fraction(1, 4)), (1, Fraction(1, 8)), (0, Fraction(1, 8)),
-        (2, Fraction(1, 8)), (1, Fraction(1, 8)), (0, Fraction(1, 4)),
-    ),
-    # "patter" — a semiquaver flurry that settles into quavers
-    (
-        (2, Fraction(1, 16)), (1, Fraction(1, 16)), (2, Fraction(1, 16)), (0, Fraction(1, 16)),
-        (2, Fraction(1, 8)), (1, Fraction(1, 8)), (2, Fraction(1, 8)), (0, Fraction(1, 8)),
-        (2, Fraction(1, 8)), (0, Fraction(1, 8)),
-    ),
-    # "sigh" — a held melody note in the middle of the bar, lyrical
-    (
-        (2, Fraction(1, 8)), (1, Fraction(1, 8)), (2, Fraction(1, 4)),
-        (1, Fraction(1, 8)), (0, Fraction(1, 8)), (2, Fraction(1, 8)), (0, Fraction(1, 8)),
-    ),
-    # "rocking" — an even quaver oscillation, peak against the low anchor
-    (
-        (2, Fraction(1, 8)), (0, Fraction(1, 8)), (1, Fraction(1, 8)), (0, Fraction(1, 8)),
-        (2, Fraction(1, 8)), (0, Fraction(1, 8)), (1, Fraction(1, 8)), (0, Fraction(1, 8)),
-    ),
-    # "snap" — a Lombard short-long (semiquaver on the beat, dotted after)
-    (
-        (2, Fraction(1, 16)), (0, Fraction(3, 16)), (2, Fraction(1, 16)), (1, Fraction(3, 16)),
-        (2, Fraction(1, 16)), (1, Fraction(3, 16)), (2, Fraction(1, 16)), (0, Fraction(3, 16)),
-    ),
-)
+# SOPRANO (the LEAD figure): a target note count per bar = density x beats, the
+# density rising with the arc toward the span's cadence and thickening on a
+# driving harmony. The lead holds its figure across a stretch, so the count
+# moves with the arc (slowly) — one figure per section, denser into the climax.
+FIGURATION_SOPRANO_DENSITY_CALM: Fraction = Fraction(2, 1)    # notes/beat, arc trough
+FIGURATION_SOPRANO_DENSITY_PEAK: Fraction = Fraction(11, 4)   # notes/beat, arc crest
 
-# A section holds one figure rhythm for at most this many bars: a short span
-# (the operator's "6 bars, just right") stays one rhythm; a long span (the "11
-# bars, nodding off") changes partway. Sections consume rhythms from a
-# strictly-increasing cursor so NO rhythm repeats within a piece (operator,
-# 2026-06-22) — hence a different rhythm after each cadence, and the vocabulary
-# above must hold at least as many patterns as a piece has sections.
-FIGURATION_PHRASE_BARS: int = 6
+# BASS (the COMPLEMENT): a note-count band whose centre is the soprano's inverse
+# (active where the soprano sustains, sustained where it runs — req. 3+4 of
+# #0073) PLUS the bar's harmonic tension, so the bass rhythm turns over with the
+# HARMONY and not only as the soprano's complement — the finding's "the harmonic
+# rhythm sizes the run." Tension sweeps the descending-fifths progression, so a
+# held soprano no longer freezes the bass into an unvaried stretch. From the band
+# the renderer picks the member most rhythmically COMPLEMENTARY to the realised
+# soprano (score_rhythmic_complementarity, a deterministic argmax, A005).
+#   bass_centre = round(TOTAL x beats) - soprano_count + tension (+ drive bonus)
+FIGURATION_BASS_COMPLEMENT_TOTAL: Fraction = Fraction(13, 4)  # notes/beat, shared budget
+FIGURATION_BASS_DRIVE_BONUS: int = 1                         # +notes on a drive bar
+FIGURATION_BASS_BAND_RADIUS: int = 0                         # band is centre +/- this
 
-# prelude_full.md S3 (bass redesigned 2026-06-22): the bass is a MELODIC
-# WALKING LINE whose RHYTHM varies fast<->slow, driven by HARMONY and CONTOUR
-# — NOT a blocky per-section pace ramp (semibreve->minim->crotchet, operator
-# "totally wrong: 6 semibreves, a dozen minims, a raft of crotchets") and NOT a
-# density-cell heuristic (both rejected). Per bar the bass walks the crotchet
-# grid (the accepted S3c melodic pitch logic, _walking_bass); then its rhythm
-# is voiced FROM THE LINE ITSELF:
-#   - a bar on a DRIVING function (a dominant / pre-dominant, or the last bar
-#     before a cadence) RUNS: each crotchet that steps a THIRD to the next is
-#     bridged by a passing quaver, so the bar flows in running eighths (a real
-#     running passage, the drive through harmonic tension);
-#   - a bar on a stable (tonic) function BREATHES: crotchets, and any pitch the
-#     line would merely REPEAT is held as one SUSTAINED note (the old quaver-
-#     walk stall becomes a breath, never a re-articulation).
-# So sustained notes and running passages alternate as the harmony does
-# (musically motivated), never a uniform moto and never a section ramp.
-FIGURATION_BASS_BEAT_VALUE: Fraction = Fraction(1, 4)   # the walking grid (crotchet)
-FIGURATION_BASS_RUN_VALUE: Fraction = Fraction(1, 8)    # the running subdivision (quaver)
+# The driving functions that thicken BOTH budgets (a dominant / pre-dominant);
+# the last bar before a cadence also drives (the approach to the close).
+FIGURATION_DRIVE_FUNCTIONS: frozenset[str] = frozenset({"D", "PD"})
 
-# The harmonic functions whose bars RUN; every other bar breathes. The last bar
-# before a cadence always runs (the drive to the cadence) whatever its function.
-# A static per-piece choice replayed in the executor (A005), never RNG.
-FIGURATION_BASS_DRIVE_FUNCTIONS: frozenset[str] = frozenset({"D", "PD"})
+# Floor note values. The bass floor equals the soprano's fastest value (a
+# semiquaver) so on a thinning-soprano bar the bass may briefly OUTRUN it
+# (req. 3); the engine never emits a value finer than the floor.
+FIGURATION_SOPRANO_MIN_DURATION: Fraction = Fraction(1, 16)
+FIGURATION_BASS_MIN_DURATION: Fraction = Fraction(1, 16)
+
+# A figuration validator (checker) rejects an UNVARIED bass: a bar whose attacks
+# are all one value (a "bar of nothing but crotchets"), or this many consecutive
+# bars sharing one duration multiset (an unvaried stretch). Falsifiable guard
+# for #0073 — the rejected static bass trips it.
+FIGURATION_BASS_UNIFORM_MIN_ATTACKS: int = 3     # a bar this dense, all-equal, is uniform
+FIGURATION_BASS_MAX_UNVARIED_BARS: int = 2       # > this many identical bars is a stall
 
 # The bar's voiced chord tones, as diatonic offsets above the upper base
 # (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the
@@ -490,6 +440,15 @@ FIGURATION_BASS_DRIVE_FUNCTIONS: frozenset[str] = frozenset({"D", "PD"})
 # PIECE_MAX_SPACING_SEMITONES of the bass.
 FIGURATION_CHORD_TONE_LADDER: tuple[int, ...] = (0, 2, 4, 7, 9)
 FIGURATION_MELODY_PEAK_INDICES: tuple[int, ...] = (2, 3, 4)
+
+# The broken-chord shape the soprano figure traces over the bar's voiced stack
+# [anchor(0), mid(1), peak(2)]: a rocking peak-mid-anchor-mid wave cycled across
+# however many attacks the computed rhythm gives (finding #0073). The figure is
+# forced to OPEN on the peak (a bright downbeat, the emergent melody note threaded
+# stepwise across bars) and CLOSE on the anchor (role 0, the chord tone IMPERFECT
+# above the bass), so the bar boundary and span->cadence seam can never be a
+# parallel PERFECT — the role assignment, not a hand-authored bar pattern.
+FIGURATION_FIGURE_ROLE_WAVE: tuple[int, ...] = (2, 1, 0, 1)
 
 # prelude_full.md S2: the bass is a voice-led LINE, not a re-rooted root. Per
 # bar the bass takes the chord ROOT or its 3RD (these diatonic offsets above

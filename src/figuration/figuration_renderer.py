@@ -20,17 +20,14 @@ import logging
 from fractions import Fraction
 
 from common.constants import (
-    FIGURATION_BASS_BEAT_VALUE,
-    FIGURATION_BASS_DRIVE_FUNCTIONS,
     FIGURATION_BASS_INVERSION_OFFSETS,
     FIGURATION_BASS_ROOT_BIAS,
-    FIGURATION_BASS_RUN_VALUE,
     FIGURATION_CHORD_TONE_LADDER,
     FIGURATION_CHROMATIC_PATTERN,
+    FIGURATION_DRIVE_FUNCTIONS,
     FIGURATION_FIGURE_NOTE_VALUE,
-    FIGURATION_FIGURE_RHYTHMS,
+    FIGURATION_FIGURE_ROLE_WAVE,
     FIGURATION_LOWER_TARGET_MIDI,
-    FIGURATION_PHRASE_BARS,
     FIGURATION_MELODY_PEAK_INDICES,
     FIGURATION_UPPER_TARGET_MIDI,
     PIECE_MAX_SPACING_SEMITONES,
@@ -43,6 +40,14 @@ from common.domain import (
     Note,
     Scoring,
 )
+from figuration.figuration_checker import figuration_bass_rhythm_faults
+from figuration.rhythm_budget import (
+    bass_note_band,
+    choose_bass_rhythm,
+    choose_soprano_rhythm,
+    harmonic_tension,
+    soprano_note_count,
+)
 from planner.harmonic_planner import natural_scale_pcs, slot_at, spell_lines
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
@@ -50,6 +55,7 @@ from subject_generator.harmony import (
     diatonic_pos_to_midi,
     parse_key,
 )
+from subject_generator.metre import is_strong_beat_onset
 from tracer import get_tracer
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -174,13 +180,6 @@ def _spell_chord_tone(natural_midi: int, slot: HarmonicSlot) -> int:
     return natural_midi
 
 
-def span_phrase_count(bars: int) -> int:
-    """How many figure-rhythm sections (phrases) a span of *bars* occupies —
-    one per FIGURATION_PHRASE_BARS, rounded up. The driver advances the global
-    rhythm cursor by this between spans so no rhythm repeats (S3)."""
-    return (bars + FIGURATION_PHRASE_BARS - 1) // FIGURATION_PHRASE_BARS
-
-
 def render_figuration(
     spec: FigurationSpec,
     scoring: Scoring,
@@ -188,17 +187,15 @@ def render_figuration(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     figure_family: str,
-    pattern_start: int = 0,
 ) -> list[Note]:
     """Render one figuration span to Notes (figure over bass), in the
     family the lock selects (Probe 2 / prelude_probe.md §5).
 
     Per bar the slot chord (from the progression grid) is realised as a
     figure in the upper voice over a voice-led bass in the lower voice. The
-    "arpeggio" family arpeggiates chord tones in a per-section rhythm
-    (prelude_full.md S1-S3); the "chromatic" family threads chromatic lower
-    neighbours between them. *pattern_start* is the global figure-rhythm
-    cursor at this span's first bar, so each section draws an unused rhythm.
+    "arpeggio" family arpeggiates chord tones in a COMPUTED rhythm (the budget
+    engine, finding #0073); the "chromatic" family threads chromatic lower
+    neighbours between them.
 
     Parallel-clean by construction: see _render_arpeggio_span.
     """
@@ -211,8 +208,8 @@ def render_figuration(
             harmonic_grid=harmonic_grid,
         )
     return _render_arpeggio_span(
-        spec=spec, scoring=scoring, bar_length=bar_length,
-        harmonic_grid=harmonic_grid, pattern_start=pattern_start,
+        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+        harmonic_grid=harmonic_grid,
     )
 
 
@@ -274,7 +271,41 @@ def _walk_parallel(
     return bd != 0 and bd == fd
 
 
-def _walking_bass(
+def _first_legal_bass(
+    cands: list[int],
+    prev_m: int,
+    pf: int,
+    tf: int,
+    last: bool,
+    close_midi: int,
+    fig_floor_midi: int,
+    bass_floor_midi: int,
+    inst_low: int,
+    inst_high: int,
+    allow_repeat: bool,
+    pos_midi,
+) -> int | None:
+    """The first candidate position that is on the instrument, below the figure
+    (no crossing) and inside the spacing window, does not re-strike *prev_m*
+    (unless *allow_repeat* — the last-resort pass), forms no parallel perfect
+    with the figure (D013), and — at the bar's last onset — does not sit a
+    perfect below the figure's closing note (the imperfect-seam invariant).
+    Returns None if every candidate is refused."""
+    for c in cands:
+        m: int = pos_midi(c)
+        if m < inst_low or m > inst_high or m >= fig_floor_midi or m < bass_floor_midi:
+            continue
+        if not allow_repeat and m == prev_m:
+            continue
+        if last and (close_midi - m) % 12 in (0, 7):
+            continue
+        if _walk_parallel(prev_m, pf, m, tf):
+            continue
+        return c
+    return None
+
+
+def _walk_bass_pitches(
     onsets: list[Fraction],
     is_strong: list[bool],
     anchor_pos: int,
@@ -288,15 +319,17 @@ def _walking_bass(
     inst_high: int,
     pos_midi,
 ) -> list[int]:
-    """A WALKING bass for one bar (prelude_full.md S3c): an independent line,
-    one note per *onset*, departing the bar's anchor and approaching the NEXT
-    bar's anchor by step. STRONG beats take a CHORD TONE (root/3rd/5th —
-    consonant with the chord-tone figure, R015); WEAK beats take a passing step
-    between them. The final beat is the step approach to the next anchor, chosen
-    so the bar's closing vertical (figure-close over this note) stays imperfect
-    and the bar-line seam parallel-clean. Every beat is refused if it would make
-    a parallel perfect with the figure (D013) or leave the no-crossing / spacing
-    window below the figure — prevention at source, never repair."""
+    """A NON-STALLING walking bass pitch for each engine onset (finding #0073):
+    the bar's rhythm comes from the partition engine; this lays the melodic line
+    over it. The first onset takes the bar anchor; STRONG onsets take a chord
+    tone (root/3rd/5th), WEAK onsets a passing step, the LAST onset the step
+    approach to the next bar's anchor.
+
+    The line NEVER re-strikes a pitch to fill time (the rejected stall): it
+    always moves by step/neighbour, ranging the register as needed so a fast
+    passage has somewhere to go. Equal pitches are refused first and only
+    admitted as a last resort if every move is otherwise illegal. Parallel- and
+    seam-cleanliness are enforced at source (_first_legal_bass), never repaired."""
     chord_offsets: tuple[int, ...] = (0, 2, 4)  # root, 3rd, 5th in the bass
     positions: list[int] = [anchor_pos]
     n: int = len(onsets)
@@ -316,104 +349,33 @@ def _walking_bass(
         elif is_strong[k]:
             mid_target: float = (prev_m + nxt_m) / 2
             cands = sorted(
-                {chord_root_pos + o + 7 * oc for o in chord_offsets for oc in (-2, -1, 0, 1)},
+                {chord_root_pos + o + 7 * oc
+                 for o in chord_offsets for oc in (-2, -1, 0, 1)},
                 key=lambda p: abs(pos_midi(p) - mid_target),
             )
         else:
+            # Weak onsets step from the previous note — prev itself is excluded
+            # so a passing tone always MOVES (the non-stalling rule).
             target_m: float = prev_m + (nxt_m - prev_m) / (n - k)
             cands = sorted(
-                {prev - 2, prev - 1, prev, prev + 1, prev + 2},
+                {prev - 2, prev - 1, prev + 1, prev + 2},
                 key=lambda p: abs(pos_midi(p) - target_m),
             )
-        chosen: int | None = None
-        for c in cands:
-            m: int = pos_midi(c)
-            if m < inst_low or m > inst_high or m >= fig_floor_midi or m < bass_floor_midi:
-                continue
-            if last and (close_midi - m) % 12 in (0, 7):
-                continue
-            if _walk_parallel(prev_m, pf, m, tf):
-                continue
-            chosen = c
-            break
+        chosen: int | None = _first_legal_bass(
+            cands=cands, prev_m=prev_m, pf=pf, tf=tf, last=last,
+            close_midi=close_midi, fig_floor_midi=fig_floor_midi,
+            bass_floor_midi=bass_floor_midi, inst_low=inst_low,
+            inst_high=inst_high, allow_repeat=False, pos_midi=pos_midi,
+        )
+        if chosen is None:
+            chosen = _first_legal_bass(
+                cands=cands, prev_m=prev_m, pf=pf, tf=tf, last=last,
+                close_midi=close_midi, fig_floor_midi=fig_floor_midi,
+                bass_floor_midi=bass_floor_midi, inst_low=inst_low,
+                inst_high=inst_high, allow_repeat=True, pos_midi=pos_midi,
+            )
         positions.append(chosen if chosen is not None else prev)
     return positions
-
-
-def _bass_passing_pos(pos: int, nxt: int) -> int | None:
-    """The single diatonic passing position between *pos* and *nxt* when they
-    are a THIRD apart (two diatonic steps), else None. A third is the only gap
-    one passing tone fills stepwise on BOTH sides — the run-bar subdivision."""
-    if abs(nxt - pos) != 2:
-        return None
-    return pos + (1 if nxt > pos else -1)
-
-
-def _voice_bass_rhythm(
-    positions: list[int],
-    onsets: list[Fraction],
-    next_anchor_pos: int,
-    drive: bool,
-    fig_at,
-    fig_floor_midi: int,
-    bass_floor_midi: int,
-    inst_low: int,
-    inst_high: int,
-    pos_midi,
-) -> list[tuple[Fraction, int]]:
-    """Voice the crotchet walking line *positions* into a VARIED rhythm
-    (prelude_full.md S3, bass redesigned): returns (onset, position) attacks —
-    the renderer derives each duration from the gap to the next attack.
-
-    Two contour-driven transforms, both at source (D008, no repair pass):
-      - MERGE: consecutive equal positions collapse to ONE attack, so a pitch
-        the walk would re-strike is held as a SUSTAINED note (the old quaver-
-        walk stall becomes a breath). Applies on every bar.
-      - SUBDIVIDE (drive bars only): when a held attack steps a THIRD to the
-        next attack WITHIN the bar, a passing quaver is inserted in its tail, so
-        the bar flows in running eighths. The passing tone is refused unless it
-        is a clean diatonic step below the figure (parallel-clean, in the
-        no-crossing / spacing window) — the generator then keeps the crotchet.
-
-    The bar's LAST attack is never subdivided: it is the seam note the figure
-    closes imperfect above (the bar-line parallel invariant), so it stays
-    whole."""
-    run_value: Fraction = FIGURATION_BASS_RUN_VALUE
-    attacks: list[tuple[Fraction, int]] = []
-    i: int = 0
-    while i < len(positions):
-        pos: int = positions[i]
-        j: int = i
-        while j + 1 < len(positions) and positions[j + 1] == pos:
-            j += 1
-        onset: Fraction = onsets[i]
-        end: Fraction = (
-            onsets[j + 1] if j + 1 < len(onsets)
-            else onsets[-1] + FIGURATION_BASS_BEAT_VALUE
-        )
-        is_last: bool = j + 1 >= len(positions)
-        passing: int | None = (
-            _bass_passing_pos(pos=pos, nxt=positions[j + 1])
-            if drive and not is_last else None
-        )
-        attacks.append((onset, pos))
-        if passing is None:
-            i = j + 1
-            continue
-        pass_onset: Fraction = end - run_value
-        pm: int = pos_midi(passing)
-        clean: bool = (
-            bass_floor_midi <= pm < fig_floor_midi
-            and inst_low <= pm <= inst_high
-            and not _walk_parallel(
-                pos_midi(pos), fig_at(onset), pm, fig_at(pass_onset))
-            and not _walk_parallel(
-                pm, fig_at(pass_onset), pos_midi(positions[j + 1]), fig_at(end))
-        )
-        if clean:
-            attacks.append((pass_onset, passing))
-        i = j + 1
-    return attacks
 
 
 def _span_open_voicing(
@@ -451,60 +413,36 @@ def _span_open_voicing(
     return best[1], best[2]
 
 
-def _emit_scaled(
-    items: list[tuple[Fraction, Fraction, int, int]],
-    pattern: list[tuple[int, Fraction]],
-    bar_start: Fraction,
-    bar_end: Fraction,
-    bar_length: Fraction,
-    pos_of_role: list[int],
-    pos_midi,
-) -> None:
-    """Lay one bar of a (role, nominal-duration) pattern onto *items*,
-    scaling nominal whole-note durations to the actual bar length. The final
-    note is clamped so the figure never spills past the barline (defensive:
-    odd metres / rounding)."""
-    t: Fraction = bar_start
-    for role, nominal in pattern:
-        if t >= bar_end:
-            break
-        dur: Fraction = min(nominal * bar_length, bar_end - t)
-        pos: int = pos_of_role[role]
-        items.append((t, dur, pos_midi(pos), (pos % 7) + 1))
-        t += nominal * bar_length
-
-
 def _render_arpeggio_span(
     spec: FigurationSpec,
     scoring: Scoring,
     bar_length: Fraction,
+    metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
-    pattern_start: int,
 ) -> list[Note]:
-    """The arpeggio family (prelude_full.md S1-S3): a voiced broken-chord figure
-    in MIXED rhythm with an EMERGENT MELODY on top, the rhythm changing per
-    section.
+    """The arpeggio family (prelude_full.md S1-S3, rhythm recomputed by #0073):
+    a voiced broken-chord figure in a COMPUTED rhythm with an EMERGENT MELODY on
+    top, over a non-stalling walking bass whose rhythm is the soprano's
+    complement.
 
     Per bar the slot chord is voiced as a three-tone stack [anchor, mid, peak]
     above the bass (FIGURATION_CHORD_TONE_LADDER). The PEAK is chosen as the
     chord tone nearest the previous bar's peak, so a stepwise top line rises
-    across the span instead of the octave-above-root that merely tracked the
-    harmony (the old "runs of arpeggios"). The bar's figure rhythm is drawn
-    from FIGURATION_FIGURE_RHYTHMS by a global cursor (*pattern_start* +
-    the within-span phrase index) so no rhythm repeats in a piece (S3a); the
-    bass walks the crotchet grid as a melodic line (_walking_bass) and
-    _voice_bass_rhythm voices its RHYTHM from the line and the bar's harmonic
-    function — running eighths through harmonic tension, breathing crotchets
-    and sustained notes on stable bars (S3, bass redesigned).
+    across the span. Both voices' rhythms are COMPUTED from a per-bar budget and
+    realised through the shared partition engine (rhythm_budget, A002/D005), not
+    drawn from a table: the soprano figure gets a note count rising with the arc
+    and on a driving harmony (it holds a figure across a stretch); the bass gets
+    the INVERSE band and the renderer picks the member most rhythmically
+    complementary to the realised soprano (it runs where the soprano sustains,
+    sustains where it runs). The soprano's role wave forces the figure to open on
+    the peak and close on the anchor; the bass walks step-wise over the engine's
+    onsets, never re-striking a pitch.
 
-    Parallel-clean by an IMPERFECT-ENDPOINT invariant (no per-bar guard): the
-    bass is constant within the bar (oblique motion mid-bar), and the figure
-    opens a span and closes EVERY bar on a chord tone IMPERFECT above that
-    bar's bass. A boundary vertical that is a third/sixth can never be a
-    parallel PERFECT, so neither the bar boundary nor the span<->cadence seam
-    (whose cadence notes are rendered elsewhere) can clash — and this holds for
-    the S2 voice-led bass, which moves through inversions rather than re-rooting
-    one root."""
+    Parallel-clean by an IMPERFECT-ENDPOINT invariant: the figure closes EVERY
+    bar on a chord tone IMPERFECT above the bass note sounding under it, so the
+    bar boundary and the span<->cadence seam can never be a parallel PERFECT; the
+    walking bass additionally refuses, at source, any onset that would form a
+    parallel perfect with the figure (D013) — prevention, never repair."""
     upper_voice: int = spec.lead_voice
     lower_voice: int = 1 - upper_voice
     frame_key: str = spec.from_key
@@ -576,38 +514,40 @@ def _render_arpeggio_span(
         ]
         prev_bass_midi = bass_midi
 
-        # S3: this bar's figure rhythm — a fresh, unused pattern per section
-        # (the global cursor never repeats within a piece).
-        pattern_idx: int = pattern_start + (bar - spec.start_bar) // FIGURATION_PHRASE_BARS
-        assert pattern_idx < len(FIGURATION_FIGURE_RHYTHMS), (
-            f"figure-rhythm vocabulary exhausted at section {pattern_idx} "
-            f"(have {len(FIGURATION_FIGURE_RHYTHMS)}): this prelude has more "
-            f"sections than distinct rhythms. Add patterns to "
-            f"FIGURATION_FIGURE_RHYTHMS or raise FIGURATION_PHRASE_BARS."
+        # Arc + drive: density rises toward the span's cadence and on a driving
+        # harmony (a span's last bar always drives — the approach to the close).
+        # The lead figure's count moves with the arc; the bass takes the inverse.
+        arc_pos: Fraction = Fraction(bar - spec.start_bar, max(1, spec.bars - 1))
+        is_pre_cadence: bool = bar == spec.start_bar + spec.bars - 1
+        drive: bool = slot.function in FIGURATION_DRIVE_FUNCTIONS or is_pre_cadence
+
+        # The SOPRANO figure rhythm — COMPUTED from the budget — then this bar's
+        # broken-chord shape (the role wave: open on the peak, close on the
+        # anchor, so the figure top is the emergent melody and the close is
+        # imperfect above the bass).
+        s_count: int = soprano_note_count(
+            arc_pos=arc_pos, metre=metre, bar_length=bar_length,
         )
+        s_durs: list[Fraction] = choose_soprano_rhythm(
+            bar_length=bar_length, metre=metre, zone_onset=bar_start, count=s_count,
+        )
+        roles: list[int] = [
+            FIGURATION_FIGURE_ROLE_WAVE[i % len(FIGURATION_FIGURE_ROLE_WAVE)]
+            for i in range(len(s_durs))
+        ]
+        roles[0] = 2  # open on the peak
+        if len(roles) > 1:
+            roles[-1] = 0  # close on the anchor (imperfect above the bass)
         fig_start: int = len(raw[upper_voice])
-        _emit_scaled(
-            items=raw[upper_voice],
-            pattern=list(FIGURATION_FIGURE_RHYTHMS[pattern_idx]),
-            bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
-            pos_of_role=tones, pos_midi=pos_midi,
-        )
+        t: Fraction = bar_start
+        for role, dur in zip(roles, s_durs):
+            pos: int = tones[role]
+            raw[upper_voice].append((t, dur, pos_midi(pos), (pos % 7) + 1))
+            t += dur
         bar_fig: list[tuple[Fraction, Fraction, int, int]] = raw[upper_voice][fig_start:]
 
-        # The bass WALKS the crotchet grid every bar (the accepted S3c melodic
-        # line); _voice_bass_rhythm then voices its RHYTHM from the line and the
-        # bar's harmonic function — running eighths on a driving bar, breathing
-        # crotchets / sustained notes on a stable one.
-        bass_onsets: list[Fraction] = []
-        t: Fraction = bar_start
-        while t < bar_end:
-            bass_onsets.append(t)
-            t += FIGURATION_BASS_BEAT_VALUE
-        # Strong beats fall on the half-bar grid (beats 1 and 3 in 4/4).
-        half: Fraction = bar_length / 2
-        is_strong: list[bool] = [
-            (o - bar_start) % half == 0 for o in bass_onsets
-        ]
+        # The next bar's bass anchor — the walk's target, and the contour
+        # distance (diatonic steps) that sizes the bass run.
         if bar + 1 < spec.start_bar + spec.bars:
             _ns, next_ub, next_lb = _bar_base_positions(
                 bar=bar + 1, spec=spec, scoring=scoring, bar_length=bar_length,
@@ -636,35 +576,55 @@ def _render_arpeggio_span(
         bass_floor_midi: int = max(
             bass_inst.sounding_low, fig_hi - PIECE_MAX_SPACING_SEMITONES,
         )
-        positions: list[int] = _walking_bass(
+
+        # The BASS rhythm — the soprano's COMPLEMENT: an inverse-density band,
+        # floored to cover the contour to the next anchor, from which the most
+        # rhythmically complementary partition is chosen (it runs where the
+        # soprano sustains, sustains where it runs). The walk then lays a
+        # non-stalling melodic line over those onsets.
+        contour_steps: int = abs(next_anchor_pos - bass_pos)
+        tension: int = harmonic_tension(root_pc=slot.root_pc, tonic_pc=root_pc)
+        band: tuple[int, int] = bass_note_band(
+            soprano_count=s_count, drive=drive, tension=tension,
+            contour_steps=contour_steps, metre=metre, bar_length=bar_length,
+        )
+        b_durs: list[Fraction] = choose_bass_rhythm(
+            bar_length=bar_length, metre=metre, zone_onset=bar_start,
+            band=band, soprano_durations=s_durs,
+        )
+        bass_onsets: list[Fraction] = []
+        t = bar_start
+        for d in b_durs:
+            bass_onsets.append(t)
+            t += d
+        is_strong: list[bool] = [
+            is_strong_beat_onset(onset=o, metre=metre) for o in bass_onsets
+        ]
+        positions: list[int] = _walk_bass_pitches(
             onsets=bass_onsets, is_strong=is_strong, anchor_pos=bass_pos,
             next_anchor_pos=next_anchor_pos, chord_root_pos=lower_base_pos,
-            close_midi=pos_midi(upper_base_pos + close_off),
-            fig_at=fig_at, fig_floor_midi=fig_lo,
+            close_midi=bar_fig[-1][2], fig_at=fig_at, fig_floor_midi=fig_lo,
             bass_floor_midi=bass_floor_midi,
             inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
             pos_midi=pos_midi,
         )
-        # The bar runs (eighths) on a driving function or as the drive into a
-        # cadence (its last bar); otherwise it breathes (crotchets / sustains).
-        is_pre_cadence: bool = bar == spec.start_bar + spec.bars - 1
-        drive: bool = (
-            slot.function in FIGURATION_BASS_DRIVE_FUNCTIONS or is_pre_cadence
-        )
-        attacks: list[tuple[Fraction, int]] = _voice_bass_rhythm(
-            positions=positions, onsets=bass_onsets,
-            next_anchor_pos=next_anchor_pos, drive=drive, fig_at=fig_at,
-            fig_floor_midi=fig_lo, bass_floor_midi=bass_floor_midi,
-            inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
-            pos_midi=pos_midi,
-        )
-        for k, (onset, pos) in enumerate(attacks):
-            nxt_onset: Fraction = (
-                attacks[k + 1][0] if k + 1 < len(attacks) else bar_end
+        # Emit, coalescing consecutive equal pitches into ONE sustained note (a
+        # held bass, never a re-articulation) — the sole place a repeat becomes
+        # a tie rather than a re-strike.
+        k: int = 0
+        while k < len(positions):
+            j: int = k
+            while j + 1 < len(positions) and positions[j + 1] == positions[k]:
+                j += 1
+            onset: Fraction = bass_onsets[k]
+            end: Fraction = (
+                bass_onsets[j + 1] if j + 1 < len(bass_onsets) else bar_end
             )
-            raw[lower_voice].append((
-                onset, nxt_onset - onset, pos_midi(pos), (pos % 7) + 1,
-            ))
+            bpos: int = positions[k]
+            raw[lower_voice].append(
+                (onset, end - onset, pos_midi(bpos), (bpos % 7) + 1),
+            )
+            k = j + 1
 
     get_tracer().trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
@@ -694,6 +654,16 @@ def _render_arpeggio_span(
                 degree=degree,
             ))
     notes.sort(key=lambda n: (n.onset, n.voice))
+
+    # The bass rhythm is COMPUTED never to stall; this guard detects a regression
+    # at source (D010, #0073) — the budget should make it unreachable.
+    stalls: list[str] = figuration_bass_rhythm_faults(
+        notes=notes, spec=spec, bar_length=bar_length,
+    )
+    assert not stalls, (
+        "figuration bass stalled despite the computed-rhythm budget — fix the "
+        f"budget/walk in rhythm_budget.py, not here (#0073): {stalls}"
+    )
     return notes
 
 

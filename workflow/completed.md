@@ -1,5 +1,51 @@
 # Completed
 
+## 2026-06-22 (23:26) — #0073 figuration rhythm: one computed engine, both voices
+
+Retired the figuration rhythm TABLES (FIGURATION_FIGURE_RHYTHMS + the
+blocky bass-rhythm constants + the cross-span cursor + the rejected
+_walking_bass/_voice_bass_rhythm) and replaced them with one computed
+budget realised through the subject generator's partition engine
+(rhythm_enum) â€” A002/A007/D005. Operator decision: one engine, both
+voices.
+
+New figuration/rhythm_budget.py: soprano note count rises with the arc
+(the lead holds a figure per section, denser into the cadence); the bass
+takes the INVERSE band plus the bar's circle-of-fifths harmonic tension
+and is chosen as the soprano's rhythmic COMPLEMENT
+(score_rhythmic_complementarity, deterministic argmax â€” A005). The bass
+pitch is a non-stalling walk over the engine's onsets (never re-strikes a
+pitch). New figuration/figuration_checker.py rejects a uniform bass bar
+or an unvaried multi-bar stretch (falsifiable, reject fixtures shipped);
+wired as a post-render guard on the arpeggio family.
+
+Result (seed 42): bass count 3-10 (sustains to semiquaver runs), 8
+distinct bar rhythms over 26 bars, durations 1/16..1/2 incl. dotted,
+bursts denser than the soprano where it thins, no uniform bar / no
+unvaried stretch. 0 hard faults on seeds 42/3331; renders byte-
+deterministic. 4 residual warnings are mid-phrase unprepared P4/tritone
+(D012 downgrade), not hard faults. Closes on the operator's ear.
+
+Bob (perceptual): the bass now has a rhythmic profile, not a crotchet
+drone â€” it breathes on stable bars (held halves), runs semiquavers under
+harmonic tension, and turns over faster than the soprano where the figure
+thins. Soloed it traces a stepwise tune. Caveat for the ear: the soprano
+figure repeats within a section (by design, the held lead) and a few
+mid-phrase fourths are unprepared.
+
+Chaz (architectural): the rhythm vocabulary is no longer data masquerading
+as a table â€” both voices flow from one partition engine shared with the
+subject generator, so the D005/A002 violation is closed at the root, not
+patched. Variation is emergent (arc + harmonic tension + complement), not
+enumerated. The one seam to watch: the bass's per-bar variation leans on
+the harmonic-tension signal sweeping the descending-fifths progression; a
+genre whose harmony sits still would lean harder on the soprano complement
+and could re-approach a stretch â€” the guard would catch it.
+
+NOTE: runtests.cmd still needs running (full suite). Pre-existing,
+unrelated: rtsf/chromatic/panel_render.py builds FigurationSpec without
+'progression' (fails on base commit too) â€” out of scope for #0073.
+
 ## 2026-06-22 (22:33) — Prelude bass: redesign attempt rejected; #0073 filed (compute, don't predefine)
 
 Removed the rejected blocky bass acceleration (FIGURATION_BASS_RHYTHMS

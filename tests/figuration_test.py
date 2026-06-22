@@ -217,87 +217,149 @@ def check_figuration_render_upper_above_lower(dirs):
 
 
 # ---------------------------------------------------------------------------
-# prelude_full.md S3 — the contour/harmony-driven bass rhythm
+# #0073 — the COMPUTED bass rhythm (the soprano's complement) and its guard
 # ---------------------------------------------------------------------------
 
 
-def check_bass_passing_pos_only_fills_thirds():
-    """A passing quaver bridges only a THIRD (two diatonic steps) — the one gap
-    a single passing tone fills stepwise on both sides. Falsifiable: a step
-    needs no passing and a fourth cannot be filled by one clean step."""
-    from figuration.figuration_renderer import _bass_passing_pos
-    assert _bass_passing_pos(pos=0, nxt=2) == 1     # a third up -> the middle
-    assert _bass_passing_pos(pos=4, nxt=2) == 3     # a third down -> the middle
-    assert _bass_passing_pos(pos=0, nxt=1) is None  # a step
-    assert _bass_passing_pos(pos=0, nxt=3) is None  # a fourth
-    assert _bass_passing_pos(pos=5, nxt=5) is None  # a repeat
-
-
-# A constant figure pitch makes the parallel guard inert (oblique motion never
-# forms a parallel), isolating the merge / subdivide rhythm logic under test.
-def _bass_rhythm_kw(positions, next_anchor_pos, drive):
-    return dict(
-        positions=positions,
-        onsets=[Fraction(i, 4) for i in range(len(positions))],
-        next_anchor_pos=next_anchor_pos, drive=drive,
-        fig_at=lambda when: 100, fig_floor_midi=99, bass_floor_midi=0,
-        inst_low=0, inst_high=127, pos_midi=lambda p: p,
-    )
-
-
-def check_bass_rhythm_merges_repeats_to_sustain():
-    """Consecutive equal positions collapse to ONE sustained attack — the old
-    quaver-walk stall becomes a breath, never a re-articulation. Falsifiable: a
-    per-beat emitter returns four attacks for a static line."""
-    from figuration.figuration_renderer import _voice_bass_rhythm
-    attacks = _voice_bass_rhythm(
-        **_bass_rhythm_kw(positions=[5, 5, 5, 5], next_anchor_pos=5, drive=True),
-    )
-    assert attacks == [(Fraction(0), 5)], attacks
-
-
-def check_bass_rhythm_runs_on_drive_breathes_otherwise():
-    """A third-leap WITHIN a drive bar inserts a passing quaver (a run); the
-    same line on a stable bar stays bare crotchets (a breath). Falsifiable:
-    proves the run is gated on BOTH the drive flag and a third gap, and that the
-    passing quaver lands on the off-eighth (running eighths)."""
-    from figuration.figuration_renderer import _voice_bass_rhythm
-    line = [0, 2, 4, 6]  # an ascending arpeggio: each step a third up
-    run = _voice_bass_rhythm(
-        **_bass_rhythm_kw(positions=line, next_anchor_pos=7, drive=True),
-    )
-    breathe = _voice_bass_rhythm(
-        **_bass_rhythm_kw(positions=line, next_anchor_pos=7, drive=False),
-    )
-    assert breathe == [
-        (Fraction(0), 0), (Fraction(1, 4), 2),
-        (Fraction(1, 2), 4), (Fraction(3, 4), 6),
-    ], breathe
-    assert len(run) > len(breathe), (run, breathe)
-    assert any(onset == Fraction(1, 8) for onset, _p in run), run
-    # The bar's LAST attack (the seam note) is never subdivided.
-    assert run[-1] == (Fraction(3, 4), 6), run
+def _fig_bars(r) -> set[int]:
+    bars: set[int] = set()
+    for fg in r.plan.figurations:
+        bars.update(range(fg.start_bar, fg.start_bar + fg.bars))
+    return bars
 
 
 def check_prelude_bass_mixes_sustained_and_running(dirs):
     """The rendered prelude bass MIXES sustained notes and running passages
-    (the operator brief), not one blocky value per section. Falsifiable: the
-    rejected held-then-uniform-crotchet bass had no running eighths, and its
-    walking sections had no sustained note."""
+    (the operator brief, #0073), not one blocky value. Falsifiable: the rejected
+    static bass had no running eighths and no sustained note together."""
     r = compose(
         brief_dict={"genre": "prelude", "seed": 42, "home_key": "C"},
         output_dir=None, total_bars=None, trace=False, humanise_profile=None,
     )
     bl = r.plan.bar_length
-    fig_bars: set[int] = set()
-    for fg in r.plan.figurations:
-        fig_bars.update(range(fg.start_bar, fg.start_bar + fg.bars))
+    fig_bars: set[int] = _fig_bars(r)
     bass_fracs: list[Fraction] = [
         n.duration / bl for n in r.notes
         if n.voice == 1 and int(n.onset / bl) + 1 in fig_bars
     ]
     assert any(f <= Fraction(1, 8) for f in bass_fracs), "no running eighths"
     assert any(f >= Fraction(1, 2) for f in bass_fracs), "no sustained note"
+
+
+def check_prelude_bass_outruns_soprano_somewhere(dirs):
+    """The bass occasionally turns over FASTER than the soprano where the
+    soprano thins (#0073 req. 3): both voices share the semiquaver floor, so
+    "faster" is more attacks in the bar, not a finer value. Falsifiable: a bass
+    that only ever complemented a denser soprano would never out-attack it."""
+    from collections import defaultdict
+    r = compose(
+        brief_dict={"genre": "prelude", "seed": 42, "home_key": "C"},
+        output_dir=None, total_bars=None, trace=False, humanise_profile=None,
+    )
+    bl = r.plan.bar_length
+    fig_bars: set[int] = _fig_bars(r)
+    scount: dict[int, int] = defaultdict(int)
+    bcount: dict[int, int] = defaultdict(int)
+    bmin: dict[int, list[Fraction]] = defaultdict(list)
+    smin: dict[int, list[Fraction]] = defaultdict(list)
+    for n in r.notes:
+        bar = int(n.onset / bl) + 1
+        if bar not in fig_bars:
+            continue
+        if n.voice == 0:
+            scount[bar] += 1
+            smin[bar].append(n.duration)
+        else:
+            bcount[bar] += 1
+            bmin[bar].append(n.duration)
+    outruns = [b for b in bcount if b in scount and bcount[b] > scount[b]]
+    assert outruns, "the bass never turns over faster (more attacks) than the soprano"
+    # And where it bursts, it reaches the soprano's fastest value (its floor).
+    assert any(min(bmin[b]) <= min(smin[b]) for b in outruns), "bass burst is not fast"
+
+
+def check_prelude_bass_has_no_stall(dirs):
+    """End-to-end: the live prelude bass trips NO stall in the #0073 guard — no
+    uniform bar, no unvaried multi-bar stretch. Falsifiable via the guard's own
+    reject fixtures below; this asserts the renderer itself stays clean."""
+    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    r = compose(
+        brief_dict={"genre": "prelude", "seed": 42, "home_key": "C"},
+        output_dir=None, total_bars=None, trace=False, humanise_profile=None,
+    )
+    for fg in r.plan.figurations:
+        faults = figuration_bass_rhythm_faults(
+            notes=r.notes, spec=fg, bar_length=r.plan.bar_length,
+        )
+        assert not faults, f"bass stalled: {faults}"
+
+
+def _checker_spec(bars: int) -> FigurationSpec:
+    return _fig(start_bar=1, bars=bars)
+
+
+def _bass(onset: Fraction, dur: Fraction) -> Note:
+    return Note(pitch=48, onset=onset, duration=dur, voice=1, degree=1)
+
+
+def _sop(bar: int) -> Note:
+    return Note(pitch=72, onset=Fraction(bar), duration=Fraction(1), voice=0, degree=1)
+
+
+def check_bass_guard_rejects_uniform_bar():
+    """The #0073 guard's reject fixture: a bar of nothing but crotchets is
+    flagged uniform. Falsifiable — a varied bar in its place (the next test)
+    passes, so the guard is not vacuously rejecting."""
+    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    notes = [_sop(0)] + [_bass(Fraction(i, 4), Fraction(1, 4)) for i in range(4)]
+    faults = figuration_bass_rhythm_faults(
+        notes=notes, spec=_checker_spec(1), bar_length=Fraction(1),
+    )
+    assert any("uniform" in f for f in faults), faults
+
+
+def check_bass_guard_rejects_unvaried_stretch():
+    """The #0073 guard's other reject fixture: the SAME (varied-within-bar)
+    rhythm held for three bars is an unvaried stretch. Falsifiable: two bars of
+    it pass (a brief repeat is allowed) — the third trips the guard."""
+    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    notes: list[Note] = []
+    for b in range(3):
+        notes.append(_sop(b))
+        base = Fraction(b)
+        notes += [_bass(base, Fraction(1, 2)),
+                  _bass(base + Fraction(1, 2), Fraction(1, 4)),
+                  _bass(base + Fraction(3, 4), Fraction(1, 4))]
+    faults = figuration_bass_rhythm_faults(
+        notes=notes, spec=_checker_spec(3), bar_length=Fraction(1),
+    )
+    assert any("unvaried stretch" in f for f in faults), faults
+    # Two bars of the same rhythm is NOT a stretch — the threshold bites at 3.
+    two = [n for n in notes if n.onset < Fraction(2)]
+    assert not figuration_bass_rhythm_faults(
+        notes=two, spec=_checker_spec(2), bar_length=Fraction(1),
+    )
+
+
+def check_bass_guard_accepts_varied_bass():
+    """A genuinely varied bass (a different rhythm each bar) trips nothing —
+    proving the guard accepts the clean case it is meant to pass."""
+    from figuration.figuration_checker import figuration_bass_rhythm_faults
+    rhythms = [
+        [Fraction(1, 2), Fraction(1, 4), Fraction(1, 4)],
+        [Fraction(1, 4), Fraction(1, 4), Fraction(1, 2)],
+        [Fraction(1, 4), Fraction(1, 2), Fraction(1, 4)],
+    ]
+    notes: list[Note] = []
+    for b, rh in enumerate(rhythms):
+        notes.append(_sop(b))
+        t = Fraction(b)
+        for d in rh:
+            notes.append(_bass(t, d))
+            t += d
+    assert not figuration_bass_rhythm_faults(
+        notes=notes, spec=_checker_spec(3), bar_length=Fraction(1),
+    )
 
 
 # ---------------------------------------------------------------------------

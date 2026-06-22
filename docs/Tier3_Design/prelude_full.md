@@ -88,7 +88,12 @@ first).
 - **S3 — the arc.** Section the piece: opening statement, sequential body,
   a **dominant pedal** under quickening figuration, a **cadenza/flourish**
   that breaks the figure before the final cadence, a final sustained chord.
-  Figuration density and harmonic rhythm vary by section (arc-driven).
+  Figuration density and harmonic rhythm vary (arc-driven). Both voices'
+  rhythms are COMPUTED per bar from a musical budget and realised through the
+  subject generator's partition engine (the shared `rhythm_enum`, A002), NOT
+  selected from a table of bar patterns: the soprano figure's note count rises
+  with the arc; the bass takes the inverse band plus the bar's harmonic
+  tension and is chosen as the soprano's rhythmic complement (#0073).
 - **S4 — colour & polish.** Applied/secondary dominants through the
   sequence; cadential ornaments (trill/mordent); tierce de Picardie / a
   weighted final sonority.

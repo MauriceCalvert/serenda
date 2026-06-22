@@ -5,7 +5,7 @@ severity: high
 scope: figuration/figuration_renderer
 rules: [D005, A003, A001, A005]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The figuration bass needs a COMPUTED, continuously-varying walking rhythm
@@ -105,3 +105,60 @@ crotchets, or any unvaried multi-bar stretch.
 
 Related: docs/Tier3_Design/prelude_full.md (S3), #0072 (figure-trading,
 deferred), #0071 (cadence variety).
+
+## Resolution
+
+The diagnosis the operator forced (two interrupts on the first plan) reframed
+the fix: `FIGURATION_FIGURE_RHYTHMS` (soprano) and the bass-rhythm constants are
+the SAME D005 violation in two coats, and the project ALREADY owns the computed
+rhythm engine the soprano table was standing in for — `rhythm_enum.py`
+(`enumerate_rhythm_patterns`, `score_rhythmic_complementarity`,
+`_has_duration_run`), used by the subject generator. So this is an A002 (same
+engine for all transforms) / A007 (DRY) consolidation, not a from-scratch
+build; `data/figuration/{diminutions,bass_diminutions}.yaml` were NOT adopted —
+the first is pitch-only, the second is another predefined rhythm table.
+
+Operator decision (AskUserQuestion, 2026-06-23): **one engine, both voices**.
+
+What landed:
+
+- **Retired the tables.** `FIGURATION_FIGURE_RHYTHMS`, `FIGURATION_PHRASE_BARS`,
+  `FIGURATION_BASS_BEAT_VALUE/RUN_VALUE/DRIVE_FUNCTIONS`, the cross-span rhythm
+  cursor (`span_phrase_count` / `pattern_start`) and the rejected
+  `_walking_bass` / `_voice_bass_rhythm` (subdivide-on-thirds + drive-on-function,
+  rejected approach #4) are all gone.
+- **`figuration/rhythm_budget.py` (new)** computes both voices' rhythms per bar
+  from a musical budget and realises them through `rhythm_enum`:
+  - SOPRANO (lead): a note count rising with the arc toward the span's cadence
+    (`soprano_note_count`); the figure shape is the role wave
+    `FIGURATION_FIGURE_ROLE_WAVE` (open on the peak / emergent melody, close on
+    the anchor / imperfect-above-bass), so the parallel invariant is preserved
+    without a table.
+  - BASS (complement): an inverse-density band — `TOTAL*beats - soprano_count`
+    — PLUS the bar's circle-of-fifths `harmonic_tension` (the per-bar signal
+    that keeps the bass from freezing under a held soprano), from which the most
+    rhythmically COMPLEMENTARY partition is chosen
+    (`score_rhythmic_complementarity`, argmax — deterministic, A005).
+  - Both deterministic argmin/argmax over a total-ordering key; two renders are
+    byte-identical (verified).
+- **Pitch line:** `_walk_bass_pitches` lays a NON-STALLING walk over the engine's
+  onsets (chord tone on strong beats, step between, approach the next anchor,
+  never re-striking a pitch); equal pitches coalesce to one sustained note only
+  as a tie. Parallel-/seam-clean at source (`_first_legal_bass`).
+- **Validator (falsifiable):** `figuration/figuration_checker.py` rejects a
+  uniform bass bar and an unvaried multi-bar stretch; wired as a post-render
+  assertion on the arpeggio family (chromatic's held bass is exempt). Reject
+  fixtures in `tests/figuration_test.py`; budget unit tests in
+  `tests/rhythm_budget_test.py`.
+
+Result (seed 42, natural length): figuration bass count ranges 3–10 (sustains to
+semiquaver runs), 8 distinct bar rhythms across 26 bars, durations 1/16…1/2
+including dotted, bursts denser than the soprano where the soprano thins, NO
+uniform bar and NO unvaried stretch; 0 hard faults on seeds 42/3331 (and a
+seed sweep). The 4 remaining warnings are mid-phrase unprepared P4/tritone
+verticals (D012 cadence-scoped downgrade), not hard faults.
+
+**Closes on the operator's ear, not this checker.** The bass is delivered as a
+soloable, continuously-varying tune for audition; if the ear wants the
+within-section soprano repetition broken further, or the unprepared fourths
+gone, those are budget/selection tunings on top of this engine, not a redesign.
