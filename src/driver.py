@@ -373,6 +373,41 @@ def _first_vertical_within(
     return {0: na.pitch, 1: nb.pitch}
 
 
+def _expand_reprises(
+    events: list[_Event],
+    reprises: list[tuple[int, int]],
+    bar_length: Fraction,
+) -> list[_Event]:
+    """Realise repeats at performance time (A004). Each reprise is an
+    inclusive 1-based bar range; in performance order, each is sounded
+    twice, the segments laid contiguously — so binary [(1,8),(9,16)] plays
+    A A B B. The reprises must partition the piece (the periodic model's
+    two halves do); an empty list returns the events unchanged (the
+    through-composed models perform once)."""
+    if not reprises:
+        return events
+    out: list[_Event] = []
+    cursor: Fraction = Fraction(0)
+    for start_bar, end_bar in reprises:
+        seg_start: Fraction = (start_bar - 1) * bar_length
+        seg_end: Fraction = end_bar * bar_length
+        seg_len: Fraction = seg_end - seg_start
+        segment: list[_Event] = [
+            e for e in events if seg_start <= e.onset < seg_end
+        ]
+        for _pass in range(2):
+            for e in segment:
+                out.append(_Event(
+                    onset=cursor + (e.onset - seg_start),
+                    duration=e.duration,
+                    pitch=e.pitch,
+                    channel=e.channel,
+                    velocity=e.velocity,
+                ))
+            cursor += seg_len
+    return out
+
+
 def _faults_to_trace(
     faults: list[PieceFault],
     bl: Fraction,
@@ -586,6 +621,15 @@ def compose(
             mid_events = humanise_events_from_sidecar(
                 sidecar, brief.humanisation_intensity,
             )
+        # Repeats are performance, not composition (A004): the .note stays
+        # each-section-once (it is the composition); only the rendered .mid
+        # sounds the model's reprised sections twice (the binary dance's
+        # ‖: A :‖: B :‖). No-op for the through-composed models.
+        mid_events = _expand_reprises(
+            events=mid_events,
+            reprises=model.reprise_bars(plan=plan),
+            bar_length=bl,
+        )
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         _write_note(events=note_events, metre=brief.metre, path=note_path)

@@ -232,3 +232,13 @@ class PeriodicModel(CompositionModel):
             notes.extend(figuration_notes)
             tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
         return notes
+
+    # --- Seam 3c: performance (A004) -----------------------------------------
+
+    def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
+        # The binary dance is performed ‖: A :‖: B :‖ — each symmetric half
+        # sounded twice. The repeat is what makes the binary form audible by
+        # ear (it was the missing fairness ingredient in the first Probe-1
+        # render, where an identical figuration surface masked the form).
+        midpoint: int = plan.total_bars // 2
+        return [(1, midpoint), (midpoint + 1, plan.total_bars)]

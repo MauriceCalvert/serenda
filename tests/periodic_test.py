@@ -123,6 +123,67 @@ def check_minuet_composes_symmetric_binary(dirs):
     assert not errors, f"minuet has hard faults: {[(f.kind, f.detail) for f in errors]}"
 
 
+def check_periodic_reprises_are_the_two_halves():
+    """The binary halves are returned as the repeated sections; the
+    through-composed models repeat nothing."""
+    from composition_model import MODELS
+
+    class _Plan:
+        total_bars = 16
+    assert get_model("periodic").reprise_bars(plan=_Plan()) == [(1, 8), (9, 16)]
+    for name in ("imitative", "figuration"):
+        assert MODELS[name].reprise_bars(plan=_Plan()) == [], (
+            f"{name} must perform once (no repeats)"
+        )
+
+
+def check_reprise_expander_realises_A_A_B_B():
+    """‖: A :‖: B :‖ — each segment sounded twice, laid contiguously.
+    Falsifiable: a play-once realiser would not duplicate the segments."""
+    from fractions import Fraction
+
+    from driver import _expand_reprises
+    from exordium.exordium_writer import _Event
+
+    evs = [
+        _Event(onset=Fraction(b), duration=Fraction(1), pitch=60 + b,
+               channel=0, velocity=80)
+        for b in range(4)  # bl=1: one note per bar at bars 1..4
+    ]
+    out = _expand_reprises(events=evs, reprises=[(1, 2), (3, 4)],
+                           bar_length=Fraction(1))
+    assert [(str(e.onset), e.pitch) for e in out] == [
+        ("0", 60), ("1", 61),   # A
+        ("2", 60), ("3", 61),   # A again
+        ("4", 62), ("5", 63),   # B
+        ("6", 62), ("7", 63),   # B again
+    ]
+    # Empty reprises is the play-once no-op (the through-composed models).
+    assert _expand_reprises(events=evs, reprises=[], bar_length=Fraction(1)) == evs
+
+
+def check_minuet_mid_is_repeated_but_note_is_not(dirs, tmp_path):
+    """A004: the .mid sounds each half twice (binary repeat), the .note (the
+    composition) is each-half-once. Falsifiable: without the reprise
+    expansion the .mid would be the same length as the .note's span."""
+    import mido
+
+    from driver import compose
+
+    r = compose(
+        brief_dict={"genre": "minuet", "seed": 3331, "home_key": "C"},
+        output_dir=tmp_path,
+    )
+    mid = mido.MidiFile(str(r.mid_path))
+    mid_ticks = max(sum(m.time for m in tr) for tr in mid.tracks)
+    composed_span_bars = r.plan.total_bars
+    perf_bars = mid_ticks / (mid.ticks_per_beat * 4)
+    # Two equal halves each repeated => twice the composed span.
+    assert abs(perf_bars - 2 * composed_span_bars) < 1.0, (
+        f"performance {perf_bars:.1f} bars != 2 x composed {composed_span_bars}"
+    )
+
+
 def check_minuet_resolves_without_imitative_knobs(dirs):
     """The minuet YAML carries no subject/answer knobs (periodic states no
     subject). Falsifiable: before the model gate, resolve threw on the first

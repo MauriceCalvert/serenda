@@ -33,10 +33,23 @@ minuet against the same-brief prelude (through-composed) and full
 exact midpoint and the symmetric return — reads as a distinct genre, the
 periodic form is real and Probe 2 fires.
 
-This holds metre at 4/4 *and* surface constant: the ONE audible variable is
-the binary form. (A probe that can return a false negative is worse than no
-probe — prelude_probe §3. Varying metre or surface here would confound the
-form test.)
+This holds metre at 4/4 *and* the figure-spinning surface constant: the ONE
+audible variable is the binary form. (A probe that can return a false
+negative is worse than no probe — prelude_probe §3. Varying metre or the
+surface *idiom* here would confound the form test.)
+
+**Amendment (2026-06-22, after the first audition).** The first render held
+the surface *too* constant: minuet and prelude shared their first 54 notes
+(bars 1–6 byte-identical) and both cadenced at bar 8, so they sounded
+identical — the binary form was masked, a false negative. The missing
+ingredient is the binary form's own defining audible marker: the
+**repeats**, ‖: A :‖: B :‖. Repeats are *performance* (A004), not a surface
+idiom, so adding them is still a form-only test — it does not import the
+gait. Realised via the `reprise_bars` model hook + `_expand_reprises` at
+MIDI-write time (the .note / checker / scorer stay each-half-once; only the
+.mid sounds each half twice). Without the repeat, "binary form held under an
+identical surface" is genuinely inaudible — which is itself the lesson the
+repeat encodes.
 
 ### Probe 2 — *gait only*: "does the metric-gait surface make it a minuet?" (deferred)
 

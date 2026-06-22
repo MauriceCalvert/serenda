@@ -188,3 +188,16 @@ class CompositionModel(ABC):
     ) -> list[Note]:
         """Render the model's body sections (everything but the shared
         cadences and the shared adaptive episodes the driver renders)."""
+
+    # --- Seam 3c: performance (A004) -----------------------------------------
+
+    def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
+        """The repeated sections, as inclusive 1-based bar ranges, in
+        performance order. A004: repeats are *performance*, not composition —
+        the composed notes (the .note, the checker, the scorer) stay
+        each-section-once; only the rendered .mid sounds each listed range
+        twice (‖: range :‖). The default is no repeats (the through-composed
+        imitative and figuration models). The periodic model returns its two
+        binary halves, so the dance is heard ‖: A :‖: B :‖ — the defining
+        audible marker of binary form (genre_pluralism.md §9)."""
+        return []

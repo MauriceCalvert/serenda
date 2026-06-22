@@ -1,5 +1,36 @@
 # Completed
 
+## 2026-06-22 — M2 Probe 1 fairness fix: binary repeats (the masked form, made audible)
+
+Operator audition of the first Probe-1 render: minuet and prelude sounded
+**identical**. Diagnosis (confirmed): the two share their first 54 notes
+(bars 1–6 byte-identical) and both cadence at bar 8 — I held the figuration
+surface *too* constant, the exact false-negative trap prelude_probe §3 warns
+of ("the thing held constant must be the thing under test, and only that").
+A continuous figuration surface has no phrasing/repeats, so the binary form
+was masked: the medial cadence just read as one of the prelude's interior
+cadences. The fix is the missing fairness ingredient, not a re-aim.
+
+**Binary repeats (A004 performance).** The defining audible marker of binary
+form is ‖: A :‖: B :‖ — each half heard twice. Added:
+- `reprise_bars` model hook on the ABC (default `[]` = perform once; the
+  through-composed imitative/figuration models inherit it). The periodic
+  model returns its two halves `[(1, mid), (mid+1, N)]`.
+- `_expand_reprises` in the driver: realises the repeats at MIDI-write time
+  only. The .note (the composition), the checker and the scorer stay
+  each-half-once; only the .mid sounds A A B B. Empty reprises = no-op, so
+  the existing genres are byte-identical (hash unchanged) and their .mid is
+  untouched.
+
+Re-render (output/m2_probe1/): minuet .mid is now **32 performed bars** (16
+composed × the two repeats), prelude unchanged at 30. The minuet is now
+heard as 8 bars + the same 8 bars + a contrasting 8 + the same 8 — the
+binary frame the prelude lacks. Awaiting re-audition.
+
+Tests: periodic_test grows the reprise checks (expander realises A A B B,
+periodic returns the halves, imitative/figuration return none, .mid is 2×
+the .note span); suite green; existing-genre note hashes unchanged.
+
 ## 2026-06-22 — M2 Probe 1: the periodic (binary dance) model — the minuet form
 
 Built the **periodic** composition_model on the registry rails, staged as
