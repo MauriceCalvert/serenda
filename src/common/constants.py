@@ -413,14 +413,26 @@ FIGURATION_BASS_RHYTHM: tuple[Fraction, ...] = (Fraction(1, 2), Fraction(1, 2))
 # The bar's voiced chord tones, as diatonic offsets above the upper base
 # (root, 3rd, 5th, octave, 10th). The emergent-melody PEAK is chosen from the
 # upper members (indices 2..4: 5th, octave, 10th) nearest the previous bar's
-# peak; index 4 (the 10th, imperfect above the bass) opens a span so the
-# cadence->span seam is parallel-clean. The figure's THIRD anchor is ladder[1]
-# (offset 2); the mid is the highest chord tone between the third and the peak.
-# Capped at the 10th so the figure top stays within PIECE_MAX_SPACING_SEMITONES
-# of the bass.
+# peak. The figure's closing/low anchor is the lowest of these tones that is
+# IMPERFECT above the bar's bass (computed at render time, since the S2 bass is
+# inverted), and the mid is the highest chord tone between the anchor and the
+# peak. Capped at the 10th so the figure top stays within
+# PIECE_MAX_SPACING_SEMITONES of the bass.
 FIGURATION_CHORD_TONE_LADDER: tuple[int, ...] = (0, 2, 4, 7, 9)
 FIGURATION_MELODY_PEAK_INDICES: tuple[int, ...] = (2, 3, 4)
-FIGURATION_THIRD_LADDER_INDEX: int = 1
+
+# prelude_full.md S2: the bass is a voice-led LINE, not a re-rooted root. Per
+# bar the bass takes the chord ROOT or its 3RD (these diatonic offsets above
+# the chord root), in any octave, nearest the previous bass note, so it steps
+# instead of leaping with the harmony (the alternating root/first-inversion
+# sequence bass). The 5th-in-bass (a 6-4 chord) is excluded — it is an
+# unstable, special-function sonority, not a free passing bass. The root is
+# preferred by FIGURATION_BASS_ROOT_BIAS so the harmony keeps its foundation
+# and only inverts to avoid a leap. The figure's closing tone is re-chosen as
+# the lowest chord tone IMPERFECT above whatever bass results, so the
+# imperfect-endpoint parallel invariant holds for an inverted bass too.
+FIGURATION_BASS_INVERSION_OFFSETS: tuple[int, ...] = (0, 2)
+FIGURATION_BASS_ROOT_BIAS: int = 3
 
 # Probe-2 figure families (prelude_probe.md §5, the #0070 idiom test). The
 # deterministic lock knob `figure_family` (brief/genre field, A005: a static

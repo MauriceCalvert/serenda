@@ -20,15 +20,17 @@ import logging
 from fractions import Fraction
 
 from common.constants import (
+    FIGURATION_BASS_INVERSION_OFFSETS,
     FIGURATION_BASS_RHYTHM,
+    FIGURATION_BASS_ROOT_BIAS,
     FIGURATION_CHORD_TONE_LADDER,
     FIGURATION_CHROMATIC_PATTERN,
     FIGURATION_FIGURE_NOTE_VALUE,
     FIGURATION_FIGURE_RHYTHM,
     FIGURATION_LOWER_TARGET_MIDI,
     FIGURATION_MELODY_PEAK_INDICES,
-    FIGURATION_THIRD_LADDER_INDEX,
     FIGURATION_UPPER_TARGET_MIDI,
+    PIECE_MAX_SPACING_SEMITONES,
     VALID_FIGURE_FAMILIES,
 )
 from common.domain import (
@@ -206,6 +208,85 @@ def render_figuration(
     )
 
 
+def _imperfect_above(upper_midi: int, bass_midi: int) -> bool:
+    """True if *upper_midi* sits an imperfect consonance (a third/sixth — not a
+    unison/octave/fifth) above *bass_midi*. The figure's boundary notes must
+    satisfy this so a seam can never be a parallel PERFECT (D013)."""
+    return (upper_midi - bass_midi) % 12 not in (0, 7)
+
+
+def _bass_line_pos(
+    root_base_pos: int,
+    prev_bass_midi: int | None,
+    ceil_midi: int,
+    inst_low: int,
+    inst_high: int,
+    pos_midi,
+) -> int:
+    """The bar's bass position (prelude_full.md S2): the chord tone — root, 3rd
+    or 5th, in any octave — nearest the previous bass note, so the bass walks by
+    step (an alternating-inversion sequence line) instead of leaping with the
+    root. Kept on the instrument and below the figure register (no crossing);
+    the first bar seeds from the bass register target."""
+    target: int = (
+        prev_bass_midi if prev_bass_midi is not None
+        else FIGURATION_LOWER_TARGET_MIDI
+    )
+    best_pos: int | None = None
+    best_dist: int | None = None
+    for inv in FIGURATION_BASS_INVERSION_OFFSETS:
+        for oct_shift in range(-2, 3):
+            pos: int = root_base_pos + inv + 7 * oct_shift
+            m: int = pos_midi(pos)
+            if m < inst_low or m > inst_high or m >= ceil_midi:
+                continue
+            # Prefer the root: it only inverts when an inversion is closer than
+            # the root by more than the bias (so the harmony keeps its bass).
+            dist: int = abs(m - target) + (0 if inv == 0 else FIGURATION_BASS_ROOT_BIAS)
+            if best_dist is None or dist < best_dist:
+                best_dist, best_pos = dist, pos
+    assert best_pos is not None, (
+        f"no bass chord tone fits the register [{inst_low}, {inst_high}) "
+        f"below {ceil_midi}"
+    )
+    return best_pos
+
+
+def _span_open_voicing(
+    upper_base_pos: int,
+    lower_base_pos: int,
+    ladder: tuple[int, ...],
+    peak_indices: tuple[int, ...],
+    inst_low: int,
+    inst_high: int,
+    pos_midi,
+) -> tuple[int, int]:
+    """The first bar of a span: pick (bass_pos, peak_offset) whose downbeat
+    vertical (peak over bass) is IMPERFECT — so the cadence -> span seam can
+    never be a parallel perfect whatever the cadence played — AND within the
+    spacing ceiling, preferring the highest peak then a bass near the register
+    target. Brute-forced over the chord-tone inversions and the upper peaks (a
+    handful of combinations), deterministic."""
+    ceil_midi: int = pos_midi(upper_base_pos)
+    best: tuple[tuple[int, int], int, int] | None = None
+    for peak_i in peak_indices:
+        peak_off: int = ladder[peak_i]
+        pk: int = pos_midi(upper_base_pos + peak_off)
+        for inv in FIGURATION_BASS_INVERSION_OFFSETS:
+            for oct_shift in range(-2, 3):
+                bpos: int = lower_base_pos + inv + 7 * oct_shift
+                bm: int = pos_midi(bpos)
+                if bm < inst_low or bm > inst_high or bm >= ceil_midi:
+                    continue
+                if pk - bm > PIECE_MAX_SPACING_SEMITONES or not _imperfect_above(pk, bm):
+                    continue
+                key: tuple[int, int] = (pk, -abs(bm - FIGURATION_LOWER_TARGET_MIDI))
+                if best is None or key > best[0]:
+                    best = (key, bpos, peak_off)
+    assert best is not None, "no clean span-open voicing fits the register"
+    return best[1], best[2]
+
+
 def _emit_scaled(
     items: list[tuple[Fraction, Fraction, int, int]],
     pattern: list[tuple[int, Fraction]],
@@ -248,19 +329,20 @@ def _render_arpeggio_span(
 
     Parallel-clean by an IMPERFECT-ENDPOINT invariant (no per-bar guard): the
     bass is constant within the bar (oblique motion mid-bar), and the figure
-    opens a span on the 10th and closes EVERY bar on the THIRD — both imperfect
-    consonances above the bass. A boundary vertical that is a third can never
-    be a parallel PERFECT, so neither the bar boundary nor the span<->cadence
-    seam (whose cadence notes are rendered elsewhere) can clash. The bass
-    becomes a real voice-led LINE in S2."""
+    opens a span and closes EVERY bar on a chord tone IMPERFECT above that
+    bar's bass. A boundary vertical that is a third/sixth can never be a
+    parallel PERFECT, so neither the bar boundary nor the span<->cadence seam
+    (whose cadence notes are rendered elsewhere) can clash — and this holds for
+    the S2 voice-led bass, which moves through inversions rather than re-rooting
+    one root."""
     upper_voice: int = spec.lead_voice
     lower_voice: int = 1 - upper_voice
     frame_key: str = spec.from_key
     root_pc, mode = parse_key(key=frame_key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
-    third_off: int = ladder[FIGURATION_THIRD_LADDER_INDEX]
     max_offset: int = max(ladder)
+    bass_inst = scoring.assignments[lower_voice]
 
     def pos_midi(pos: int) -> int:
         return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
@@ -270,6 +352,7 @@ def _render_arpeggio_span(
         upper_voice: [], lower_voice: [],
     }
     prev_peak_midi: int | None = None
+    prev_bass_midi: int | None = None
 
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
@@ -280,26 +363,48 @@ def _render_arpeggio_span(
             max_offset=max_offset,
         )
 
-        # Emergent melody: pick the peak nearest the previous bar's peak. The
-        # span's first bar opens on the 10th (the imperfect peak) so the
-        # cadence -> span seam is parallel-clean.
+        # S2: a voice-led bass (the chord tone nearest the previous bass) and
+        # the emergent-melody peak (nearest the previous peak). A span's first
+        # bar instead brute-forces an imperfect, spacing-safe opening voicing,
+        # since it has no in-span predecessor and faces the cadence seam.
         if prev_peak_midi is None:
-            peak_idx: int = FIGURATION_MELODY_PEAK_INDICES[-1]
+            bass_pos, peak_off = _span_open_voicing(
+                upper_base_pos=upper_base_pos, lower_base_pos=lower_base_pos,
+                ladder=ladder, peak_indices=FIGURATION_MELODY_PEAK_INDICES,
+                inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+                pos_midi=pos_midi,
+            )
         else:
-            peak_idx = min(
+            bass_pos = _bass_line_pos(
+                root_base_pos=lower_base_pos, prev_bass_midi=prev_bass_midi,
+                ceil_midi=pos_midi(upper_base_pos),
+                inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+                pos_midi=pos_midi,
+            )
+            peak_idx: int = min(
                 FIGURATION_MELODY_PEAK_INDICES,
                 key=lambda i: abs(pos_midi(upper_base_pos + ladder[i]) - prev_peak_midi),
             )
-        peak_off: int = ladder[peak_idx]
+            peak_off: int = ladder[peak_idx]
+        bass_midi: int = pos_midi(bass_pos)
         prev_peak_midi = pos_midi(upper_base_pos + peak_off)
-        # [THIRD, mid, peak]: the imperfect third anchor, the highest chord
-        # tone between it and the peak, and the emergent-melody peak.
-        mid_off: int = max((o for o in ladder if third_off < o < peak_off), default=third_off)
+
+        # The figure CLOSES (and the bar's low anchor is) the lowest chord tone
+        # imperfect above this bar's bass — the parallel invariant, generalised
+        # to the inverted bass. mid is the highest chord tone between them.
+        close_off: int = min(
+            o for o in ladder
+            if _imperfect_above(pos_midi(upper_base_pos + o), bass_midi)
+        )
+        mid_off: int = max(
+            (o for o in ladder if close_off < o < peak_off), default=close_off,
+        )
         tones: list[int] = [
-            upper_base_pos + third_off,
+            upper_base_pos + close_off,
             upper_base_pos + mid_off,
             upper_base_pos + peak_off,
         ]
+        prev_bass_midi = bass_midi
 
         _emit_scaled(
             items=raw[upper_voice], pattern=list(FIGURATION_FIGURE_RHYTHM),
@@ -310,14 +415,14 @@ def _render_arpeggio_span(
             items=raw[lower_voice],
             pattern=[(0, d) for d in FIGURATION_BASS_RHYTHM],
             bar_start=bar_start, bar_end=bar_end, bar_length=bar_length,
-            pos_of_role=[lower_base_pos], pos_midi=pos_midi,
+            pos_of_role=[bass_pos], pos_midi=pos_midi,
         )
 
     get_tracer().trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1} in {frame_key}: arpeggio "
-        f"figure with emergent melody (v{upper_voice}) over re-articulated "
-        f"bass (v{lower_voice})"
+        f"figure with emergent melody (v{upper_voice}) over voice-led bass "
+        f"(v{lower_voice})"
     )
 
     # Coordinated chromatic spelling over both lines against the grid.

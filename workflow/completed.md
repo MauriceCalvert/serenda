@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-06-22 (21:30) — Prelude S2: the bass becomes a voice-led line
+
+Operator ratified S1 ("it's excellent") and said proceed with S2-S4. S2:
+the bass is no longer a re-articulated root — per bar it takes the chord
+root or its 3rd (root / first inversion; the 6-4 second inversion is
+excluded as an unstable special-function sonority), in the octave nearest
+the previous bass, so it walks instead of leaping. A root bias
+(`FIGURATION_BASS_ROOT_BIAS`) keeps the harmony's foundation — the bass
+inverts only when an inversion is materially closer than the root —
+so the line still clearly outlines the circle of fifths (seed 42:
+C F B E A D G …) while smoothing where a root would lurch.
+
+The S1 imperfect-endpoint parallel invariant is **generalised to the
+inverted bass**: the figure's closing/low anchor is re-chosen each bar as
+the lowest chord tone IMPERFECT above that bar's (possibly inverted) bass,
+and a span's first bar brute-forces an imperfect, spacing-safe opening
+voicing (`_span_open_voicing`) — so no bar boundary and no span<->cadence
+seam can be a parallel perfect, and the >30-st spacing warnings an early
+greedy bass produced are gone.
+
+Pipeline (seeds 42, 3331): **0 errors / 0 warnings**; harm_q back to
+0.85/0.86 (an early inversion-happy bass dropped it to 0.65 via 6-4 chords
+— fixed by excluding 2nd inversion + the root bias). figuration_test +
+periodic_test green (29). Ear verdict PENDING; S3 (arc: dominant pedal +
+cadenza + sections) and S4 (applied dominants + ornaments) next.
+
 ## 2026-06-22 (20:30) — Prelude S1: the figure breathes (rhythm + emergent melody)
 
 Operator, after the harmonic engine: *"the harmony moves nicely but it's
