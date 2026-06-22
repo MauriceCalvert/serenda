@@ -1110,6 +1110,57 @@ def _prepare_follower(
     return f_knots, resampled_degs, resampled_pls
 
 
+def _organum_follower(
+    f_grid: TransformedGrid,
+    f_knots: list[EpisodeKnot],
+    resampled_degs: tuple[int, ...],
+    resampled_pls: tuple[int, ...],
+    leader_opening: int,
+    leader_is_above: bool,
+    lower_opening: int,
+    pl_low: int,
+    pl_high: int,
+    f_chord: list[frozenset[int]] | None,
+    f_fig: list[int | None],
+    metre: tuple[int, int],
+    mode: str,
+    phrase_start: float,
+    phrase_end: float,
+) -> SolverResult | None:
+    """#0069 guaranteed-feasible fallback for an episode-infeasible subject.
+
+    When no transform pair admits a clean JOINT solve against the pinned
+    leader -- the D013/R015 hard blocks stay infeasible even at a
+    full-octave follower window -- solve the follower SOLO with the leader
+    as a soft-cost-only existing voice (hard_constraints=False, the v1.3
+    leader-aware organum mode). Pairwise perfect/dissonance blocks then
+    cannot fail the solve, so a realisation always exists; any residual
+    parallel is left for the checker to flag rather than aborting the whole
+    compose (D015: log + continue, never abort on a feasibility fault; D008:
+    handled in the layer that owns episode realisation). Deterministic
+    (A005): same inputs, same path. The follower's knots stay hard anchors,
+    so the opening/seam contracts the caller already wrote into f_knots are
+    honoured."""
+    return solve_episode_voice(
+        rhythm_grid=list(f_grid.positions),
+        knots=f_knots,
+        existing_voice=ExistingVoiceGrid(
+            degrees=resampled_degs,
+            pitch_levels=resampled_pls,
+            opening_degree=leader_opening,
+            is_above=leader_is_above,
+        ),
+        pl_low=pl_low, pl_high=pl_high,
+        opening_degree=lower_opening,
+        metre=metre, mode=mode,
+        chord_tones_per_beat=f_chord,
+        figure_targets=f_fig,
+        phrase_position_start=phrase_start,
+        phrase_position_end=phrase_end,
+        hard_constraints=False,
+    )
+
+
 def _grid_chord_context(
     grid: TransformedGrid,
     harmonic_grid: HarmonicGrid,
@@ -1596,6 +1647,12 @@ def render_episode(
         follower_result = None
         leader_grid: TransformedGrid | None = None
         follower_grid: TransformedGrid | None = None
+        # #0069: the organum fallback captured from the first feasible-leader
+        # transform whose joint solve fails, applied only if EVERY transform
+        # pair fails (a clean joint solve on any pair still wins).
+        organum: tuple[
+            SolverResult, SolverResult, TransformedGrid, TransformedGrid
+        ] | None = None
 
         for l_t, f_t in transform_pairs:
             # Leader
@@ -1698,6 +1755,30 @@ def render_episode(
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
             )
+            if l_result is None:
+                # #0069: the leader's own line is infeasible under hard
+                # constraints for this transform. A clean result is then
+                # impossible (the joint solve only ADDS the follower's
+                # constraints), but the subject must still render for
+                # diagnosis (D015). Relax the leader to the guaranteed-feasible
+                # single-voice solve (hard blocks off) so this rep can fall
+                # back to organum below; the joint solve, re-solving the leader
+                # from the same knots under hard constraints, will still fail,
+                # so a relaxed leader only ever contributes the fallback, never
+                # a clean win on this or a later transform.
+                l_result = solve_episode_voice(
+                    rhythm_grid=list(l_grid.positions),
+                    knots=l_knots, existing_voice=None,
+                    pl_low=pl_low_upper, pl_high=pl_high_upper,
+                    opening_degree=upper_opening,
+                    metre=metre, mode=mode,
+                    chord_tones_per_beat=l_chord,
+                    leading_tone_per_beat=l_lt,
+                    figure_targets=l_fig,
+                    phrase_position_start=phrase_start,
+                    phrase_position_end=phrase_end,
+                    hard_constraints=False,
+                )
             if l_result is None:
                 continue
 
@@ -1854,10 +1935,45 @@ def render_episode(
                 leader_grid = l_grid
                 follower_grid = f_grid
                 break
+            # #0069: this transform pair's joint solve is infeasible at every
+            # follower window. Remember a guaranteed-feasible organum fallback
+            # (computed once, from the first pair with a feasible leader) so a
+            # statement-clean but episode-infeasible subject still renders for
+            # diagnosis instead of aborting (D015). A clean joint solve on a
+            # later transform pair still overrides this.
+            if organum is None:
+                f_solo: SolverResult | None = _organum_follower(
+                    f_grid=f_grid, f_knots=f_knots,
+                    resampled_degs=resampled_degs,
+                    resampled_pls=resampled_pls,
+                    leader_opening=upper_opening,
+                    leader_is_above=(leader_voice == 0),
+                    lower_opening=lower_opening,
+                    pl_low=pl_low_lower, pl_high=pl_high_lower,
+                    f_chord=f_chord, f_fig=f_fig,
+                    metre=metre, mode=mode,
+                    phrase_start=phrase_start, phrase_end=phrase_end,
+                )
+                if f_solo is not None:
+                    organum = (l_result, f_solo, l_grid, f_grid)
+
+        if leader_result is None and organum is not None:
+            leader_result, follower_result, leader_grid, follower_grid = organum
+            fallback_msg: str = (
+                f"Episode bar {int(rep_onset / bar_length) + 1}: no transform "
+                f"pair admits a clean joint solve against the pinned leader "
+                f"even at a full-octave follower window; fell back to "
+                f"leader-aware organum (solo follower, hard blocks off). "
+                f"Residual verticals are left to the checker "
+                f"(#0069/#0054, D015)."
+            )
+            logger.warning(fallback_msg)
+            get_tracer().trace_decision(f"L2e {fallback_msg}")
 
         assert leader_result is not None and follower_result is not None, (
-            f"Joint pair solve failed at rep {r} even at a full-octave "
-            f"follower window -- a pinned leader/seed conflict (#0054)"
+            f"Episode rep {r}: the leader solo solve failed for every "
+            f"transform, so there is no leader to anchor a follower against "
+            f"-- an unstable solve state, not a feasibility fault (#0069)."
         )
         assert leader_grid is not None and follower_grid is not None
 
@@ -2209,10 +2325,70 @@ def render_episode(
                 )
                 if ft_pair is not None:
                     break
-            assert ft_pair is not None, (
-                "Joint pair solve failed for the free tail even at a full-"
-                "octave follower window -- a pinned leader/seed conflict (#0054)"
-            )
+            if ft_pair is None:
+                # #0069: no clean joint tail solve even at a full-octave
+                # follower window. Solve the leader solo, then the follower as
+                # leader-aware organum (hard blocks off) so the tail still
+                # renders for diagnosis instead of aborting (D015). Mirrors the
+                # rep-loop fallback; residual verticals are the checker's.
+                ft_leader_fb: SolverResult | None = solve_episode_voice(
+                    rhythm_grid=list(leader_free_grid.positions),
+                    knots=ft_l_knots, existing_voice=None,
+                    pl_low=pl_lo_u, pl_high=pl_hi_u, opening_degree=upper_open,
+                    metre=metre, mode=mode, leading_tone_per_beat=ft_l_lt,
+                    figure_targets=ft_l_fig,
+                    phrase_position_start=0.8, phrase_position_end=1.0,
+                )
+                if ft_leader_fb is None:
+                    # #0069: relax the tail leader too (hard blocks off) rather
+                    # than abort on a feasibility fault (D015), mirroring the
+                    # rep loop.
+                    ft_leader_fb = solve_episode_voice(
+                        rhythm_grid=list(leader_free_grid.positions),
+                        knots=ft_l_knots, existing_voice=None,
+                        pl_low=pl_lo_u, pl_high=pl_hi_u,
+                        opening_degree=upper_open,
+                        metre=metre, mode=mode, leading_tone_per_beat=ft_l_lt,
+                        figure_targets=ft_l_fig,
+                        phrase_position_start=0.8, phrase_position_end=1.0,
+                        hard_constraints=False,
+                    )
+                assert ft_leader_fb is not None, (
+                    "Episode free-tail leader solve failed even with hard "
+                    "blocks off -- an unstable single-voice solve, not a "
+                    "feasibility fault (#0069)."
+                )
+                ft_resamp_degs, ft_resamp_pls = _resample_to_grid(
+                    result=ft_leader_fb,
+                    source_grid=list(leader_free_grid.positions),
+                    target_grid=list(follower_free_grid.positions),
+                )
+                ft_follower_fb: SolverResult | None = _organum_follower(
+                    f_grid=follower_free_grid, f_knots=ft_f_knots,
+                    resampled_degs=ft_resamp_degs,
+                    resampled_pls=ft_resamp_pls,
+                    leader_opening=upper_open,
+                    leader_is_above=(leader_voices[-1] == 0),
+                    lower_opening=lower_open,
+                    pl_low=pl_lo_l, pl_high=pl_hi_l,
+                    f_chord=None, f_fig=ft_f_fig,
+                    metre=metre, mode=mode,
+                    phrase_start=0.8, phrase_end=1.0,
+                )
+                assert ft_follower_fb is not None, (
+                    "Episode free-tail organum follower solve failed even "
+                    "with hard blocks off (#0069)."
+                )
+                ft_pair = (ft_leader_fb, ft_follower_fb)
+                tail_fallback_msg: str = (
+                    f"Episode bar {int(tail_onset / bar_length) + 1}: free "
+                    f"tail joint solve infeasible even at a full-octave "
+                    f"follower window; fell back to leader-aware organum "
+                    f"(solo follower, hard blocks off). Residual verticals are "
+                    f"left to the checker (#0069/#0054, D015)."
+                )
+                logger.warning(tail_fallback_msg)
+                get_tracer().trace_decision(f"L2e {tail_fallback_msg}")
             ft_leader, ft_follower = ft_pair
 
         results.append(RepetitionResult(

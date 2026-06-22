@@ -190,6 +190,156 @@ adjudicator (hold the Probe-1 prelude form constant; vary ONLY the figure
 family: a chromatic exemplar vs an arpeggio family, same brief). A Probe-2
 pass ratifies the #0070 fix as worth building; a fail re-aims #0070.
 
+## 2026-06-22 13:25 — #0058: diagnosis corrected (stale seam framing); recommend deferral to #0070
+
+Re-ran the seed-200 repro: fault 10.4 (parallel octaves 79/67->76/64) is now
+at offsets 9.375->9.75 INSIDE "Episode bars 7-12 C" (mid-episode), NOT at a
+last-rep -> free-tail seam as the 2026-06-19 re-scope assumed (the episode
+structure drifted under it). Built a seam veto to that spec; it never fired
+(wrong location) and was reverted uncommitted. The offending E5 is a sub-beat
+figuration fill across a voice-0 rest — the same #0023/#0028 / #0062-episode
+realised-pitch leak; the only true prevention is rest-aware previous-attack
+tracking in the core joint-solve parallel guard, a risky change to the hot
+path for a LOW-severity single non-accepted seed that is already DETECTED
+(error 10.4). Recommend deferring the prevention into the #0070 figuration
+rebuild (as #0062-episode was). Finding diagnosis updated; disposition left
+`open` pending operator decision (defer/wontfix). No code committed.
+
+## 2026-06-22 13:20 — #0068: lab knob help derived from MANUAL.md (one source of truth)
+
+The lab hover-help (`desc`) was hand-duplicated in `manifest.yaml` and had
+drifted — six knobs wrong/blank against `MANUAL.md`. Now derived at
+manifest-build time from the manual (A007).
+
+- `MANUAL.md`: 120 invisible `<!-- knob: <file>::<key> -->` anchors, one per
+  template id, each before the paragraph it documents; templated affect/genre
+  ids use `{affect}`/`{genre}`; per-element lists (step_costs.N, *_weights.N,
+  .points) anchor every element to the one list paragraph.
+- `lab_core.py`: `parse_manual()` + `resolve_desc()` (+ `_template_id`,
+  `_strip_markdown`); all three `desc` emit sites in `build_manifest` (curated,
+  scan, curve) resolve from the manual; dead `scan_docs` plumbing removed.
+- `manifest.yaml`: removed 61 `desc:`, 2 `scan_desc:`, 5 `scan_docs:`;
+  structure (labels/ranges/scan flags/`note`/cross-file `file:`) kept.
+- `tests/lab_manual_help_test.py`: the four required validators + parser-level
+  negative fixtures (missing anchor, duplicate anchor, empty paragraph,
+  placeholder/blank, and the four-mislabel "weight vector" guard).
+
+Built by a subagent against the finding spec; I independently verified:
+across all 9 affects × 3 genres (178 unique ids) every emitted knob resolves
+to exactly one non-empty paragraph; the four mislabels
+(`reject_crossed_minor_second`, three `line_span_*`) and the two previously
+blank (`leading_tone_bonus`, `figure_target_cost`) now read correctly. Two
+knobs had NO manual prose at all (`melodic_tritone_penalty` — migrated from its
+retired manifest desc; `gesture_mode_congruence_weight` — a latent fifth
+mislabel, paragraph authored from sg_constants/kopfmotiv); both flagged for
+operator copy review.
+
+## 2026-06-22 12:10 — #0062: WONTFIX the prevention; detection is the standing contract
+
+After Bob validated the melodic-tritone lever (armed 100/200 over the three M0
+seeds), the operator ruled "fix or wontfix." Bob's finding: the lever is
+correct and safe (only seed 42 moves, only bar 8, a real exposed-tritone
+smoothed `B3-F4-C4`->`B3-C4-B3`; 13/3331 byte-identical) but it is the WRONG
+tool for the originating clang — bar 16's `C5->F#5` tritone resolves by step
+(idiomatic, term correctly silent), and the bar-17 clang the ear caught is an
+octave-displaced fill, a separate unbuilt lever. "Fixing" means a THIRD
+mechanism for a single seed-specific weak-beat clang that is already DETECTED
+(`exposed_second` warns -> reject the seed). With the operator no longer able
+to fault the music by ear, the only driver for the third lever is gone, and
+the octave-displaced fill belongs to the #0070 figuration rebuild anyway.
+Flipped #0062 to `wontfix`. Kept (not reverted): the detection guard and the
+zeroed melodic-tritone lever.
+
+## 2026-06-22 11:30 — #0062/#0063: exposed-melodic-tritone lever, wire-but-zeroed in both cost paths
+
+Built the melodic-tritone lever the #0062 (2026-06-20) update specified.
+`melodic_tritone_penalty(...)` in `episode_solver.py` surcharges an EXPOSED
+melodic tritone — a direct 4<->7 (major) / 2<->6 (minor) leap of a fourth or
+fifth left by leap, not resolved by step; filled / step-resolved / compound
+tritones pay nothing. Wired into BOTH melodic-cost paths (`_find_path` solo
+DP, guarded on the hoisted weight; `_voice_melodic_cost` pair/follower, with
+`pp_deg`/`pv_deg`/`mode` threaded in). This is the fix for the
+single-cost-path inertness that got the prior attempts reverted.
+
+**Files:** `src/episode/episode_solver.py` (shared helper; both paths; config
+field), `data/episode/solver_config.yaml` (`melodic_tritone_penalty: 0.0`,
+wire-but-zeroed), `tools/lab/manifest.yaml` (lab knob in `solver · melody`),
+`tests/episode_melodic_tritone_test.py` (7 falsifiable fixtures).
+
+**Pipeline (armability proof, the bar the prior attempts failed):** armed at
+100 in both paths, `full` seed 42 re-composes with 6 changed note lines (the
+leader-only attempt was byte-identical at weight 200). At the shipped 0.0 the
+output is byte-identical to the pre-wiring `full` seed 42 — inert when off,
+liked seeds untouched.
+
+**Bob (perceptual):** nothing to audition yet — the term ships at 0.0, so the
+corpus sounds exactly as before. The lever exists for the operator to arm in
+the lab and listen for the exposed-tritone clang (seed 42's weak-beat seconds)
+softening without the liked seeds (13/3331) going stiff.
+
+**Chaz (architectural):** the term lives in the layer that owns the realised
+melodic surface, in BOTH cost paths, so it is no longer single-path-inert
+(the diagnosed failure of the two prior reverts). Determinism holds (A005);
+the hot DP loop is unaffected when zeroed (weight-guarded). DRY: one shared
+helper, not two copies. Stays wire-but-zeroed per the no-default-without-
+audition rule — disposition `open`, closes only on a lab audition. The second
+lever (octave-displacement figure-target pull) is not yet built.
+
+## 2026-06-22 10:51 — #0069: episode joint solve no longer aborts on an episode-infeasible subject
+
+The episode renderer treated an infeasible joint pair solve as a fatal
+`assert` (`episode_renderer.py:1858` and the sibling free-tail assert) — a
+D015 violation: a statement-clean but episode-infeasible subject (e.g. legacy
+`v1_freude_c` seed 13 after the #0027 allow-list removal) aborted the whole
+compose instead of producing output for diagnosis.
+
+**Fix (canonical, D015/D008/D010/A005):** when no transform pair admits a
+clean JOINT solve against the pinned leader, fall back to the dormant v1.3
+leader-aware *organum* mode — `solve_episode_voice(hard_constraints=False,
+existing_voice=<leader>)` — which was documented at `episode_solver.py:1407`
+but no longer called since the #0057 joint solve. No new mechanism; the
+follower is single-voice-feasible by construction and any residual vertical is
+left to the checker (D010 detects, D008 no downstream repair). The repro
+turned out to fail at the LEADER solo solve (not the follower), so the leader
+is likewise relaxed to its guaranteed-feasible single-voice solve when its
+hard solve fails; a relaxed (faulty) leader can never win the clean joint
+solve, so it only ever contributes the fallback. The same fix is applied to
+the free-tail joint solve (identical pathology). The assert now fires only for
+a genuinely unstable single-voice solve, never a feasibility fault. The
+fallback is non-silent: `logger.warning` + `trace_decision`.
+
+**Files:** `src/episode/episode_renderer.py` (new `_organum_follower` helper;
+rep-loop leader relaxation + organum fallback; free-tail leader relaxation +
+organum fallback). Test: `tests/episode_infeasible_fallback_test.py` (forces
+every `solve_episode_pair` → None, asserts render completes + logs the #0069
+organum warning; falsifiable — the pre-fix assert raises).
+
+**Pipeline (composes, not the suite — tests deferred to the operator per the
+new no-suite policy):**
+- `v1_freude_c` seed 13 (repro): now 33 bars, 400 notes, 0 errors, organum at
+  bars 7/8/11/12/21/22 (`harm_q` 0.607 — the diagnostic roughness D015 wants).
+- Acceptance corpus `full` 42/3331, `v1_2_klage_am` 99/2026: all render,
+  0 errors, **no** organum fallback fired — clean-solving pieces unchanged.
+
+**Bob (perceptual):** the seed-13 piece now exists as audio. Its three
+fallback stretches (bars 7–8, 11–12, 21–22) carry the unprepared dissonances
+and the persistent voice-crossing the checker logged, so those passages will
+read as harsher / more clashing than a clean episode — a degraded-but-present
+realisation. Whether that is tolerable or the seed should be rejected is an
+audition call, the operator's by ear. The acceptance-corpus pieces are
+perceptually untouched (no fallback engaged).
+
+**Chaz (architectural):** the renderer is now D015-compliant — it never aborts
+on a feasibility fault; the full output is produced for diagnosis. The fix
+reuses an existing solver mode rather than inventing a repair (A007), is not a
+downstream fix (the layer that owns episode realisation produces a
+guaranteed-feasible surface and leaves residual verticals to the checker,
+D008/D010), and stays deterministic (A005). The open policy question — reject
+an episode-infeasible subject upstream so no rough piece is produced — is
+deliberately not taken here: subject generation cannot cheaply test episode
+feasibility, and D015 prefers the rendered-for-diagnosis output. #0070 (the
+blandness lever) is the larger episode-surface item and remains open.
+
 ## 2026-06-22 — Genre-pluralism thesis + prelude probe spec (design only; #0070 gated)
 
 Design cycle, no code. Triggered by the operator's observation that every

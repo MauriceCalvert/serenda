@@ -27,6 +27,15 @@ accented_passing_cost: 6.0
 unprepared_strong_dissonance: 120.0
 moderate_beat_multiplier: 3.0
 tritone_surcharge: 80.0
+# #0062/#0063: surcharge for an EXPOSED MELODIC tritone -- a direct 4<->7
+# (major) / 2<->6 (minor) leap within ONE voice's line that is left by leap
+# rather than resolved by step (the clumsy clang the M0 sixth listening
+# flagged on seed 42 bar 16). Distinct from tritone_surcharge above, which is
+# the VERTICAL clash between the two voices. Default 0: wired into BOTH
+# melodic-cost paths but inert until auditioned -- a blanket ban perturbs the
+# liked seeds, so the threshold is sized by ear in the lab, not swept
+# (no-default-without-audition rule, ruling 7).
+melodic_tritone_penalty: 0.0
 
 spacing_critical: 4
 spacing_tight: 6

@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,7 @@ import yaml
 LAB_DIR: Path = Path(__file__).resolve().parent
 ROOT: Path = LAB_DIR.parent.parent
 MANIFEST_PATH: Path = LAB_DIR / "manifest.yaml"
+MANUAL_PATH: Path = LAB_DIR / "MANUAL.md"
 PRESETS_DIR: Path = LAB_DIR / "presets"
 SUBJECTS_DIR: Path = LAB_DIR / "subjects"
 LAB_OUTPUT_DIR: Path = ROOT / "output" / "lab"
@@ -174,10 +176,136 @@ def _label_for(group: dict, doc: object, key: str) -> str:
     return key.replace("_", " ").replace(".", " · ")
 
 
+# ---------------------------------------------------------------------------
+# Knob help, derived from MANUAL.md (the single source of truth, #0068)
+# ---------------------------------------------------------------------------
+#
+# MANUAL.md is the musician-facing reference. Each knob's paragraph is
+# preceded by one or more invisible anchors carrying its knob id:
+#
+#     <!-- knob: data/episode/solver_config.yaml::leap_no_recovery -->
+#
+# Anchors render to nothing so the manual reads cleanly. build_manifest
+# sets every emitted knob's `desc` from the paragraph its id anchors to —
+# manifest.yaml no longer carries prose. Editing the manual is the only
+# edit needed to change a popup.
+
+_ANCHOR_RE: re.Pattern[str] = re.compile(
+    r"^<!--\s*knob:\s*(?P<id>\S+?)\s*-->\s*$",
+)
+# A knob paragraph leads with a bold label block, an optional italic
+# qualifier, then an em dash, then the prose: this strips that lead-in so
+# the tooltip carries pure prose (the UI re-appends "— {id} · default
+# {value}", so repeating the label/default here would be noise). The
+# qualifier may itself contain em dashes, hence it is matched explicitly
+# before the separating dash.
+_LEAD_IN_RE: re.Pattern[str] = re.compile(
+    r"^\*\*.+?\*\*"            # **label `(default)`**
+    r"(?:\s*\*\(.*?\)\*)?"     # optional  *(qualifier — may hold dashes)*
+    r"\s*[—-]\s*",        # the separating em dash (or hyphen)
+    re.DOTALL,
+)
+
+
+def _strip_markdown(text: str) -> str:
+    """Plain-text the tooltip prose: drop the leading bold-label/default
+    block and any italic qualifier, then remove residual emphasis markers
+    and code ticks, and collapse whitespace to single spaces."""
+    body: str = _LEAD_IN_RE.sub("", text.strip())
+    body = body.replace("**", "").replace("`", "")
+    # Italic markers: strip lone asterisks used for emphasis (the lead-in
+    # already removed any qualifier span).
+    body = body.replace("*", "")
+    return re.sub(r"\s+", " ", body).strip()
+
+
+def parse_manual(path: Path = MANUAL_PATH) -> dict[str, str]:
+    """Parse MANUAL.md into {knob_id: plain-text paragraph}.
+
+    A run of one or more anchor lines binds every named id to the prose
+    block that immediately follows (up to the next blank line, anchor, or
+    heading). Templated affect/genre ids keep their `{affect}`/`{genre}`
+    form here; resolve_desc normalises a concrete id before lookup. Throws
+    on a duplicate id so two paragraphs can never claim the same knob."""
+    assert path.exists(), (
+        f"MANUAL.md not found at {path}; knob help is derived from it (#0068)"
+    )
+    lines: list[str] = path.read_text(encoding="utf-8").splitlines()
+    out: dict[str, str] = {}
+    i: int = 0
+    n: int = len(lines)
+    while i < n:
+        m: re.Match[str] | None = _ANCHOR_RE.match(lines[i].strip())
+        if m is None:
+            i += 1
+            continue
+        ids: list[str] = []
+        while i < n:
+            am: re.Match[str] | None = _ANCHOR_RE.match(lines[i].strip())
+            if am is None:
+                break
+            ids.append(am.group("id"))
+            i += 1
+        # Skip blank lines between the anchors and their paragraph.
+        while i < n and not lines[i].strip():
+            i += 1
+        body_lines: list[str] = []
+        while i < n:
+            stripped: str = lines[i].strip()
+            if not stripped:
+                break
+            if _ANCHOR_RE.match(stripped) or stripped.startswith("#"):
+                break
+            body_lines.append(lines[i])
+            i += 1
+        paragraph: str = _strip_markdown("\n".join(body_lines))
+        assert paragraph, (
+            f"MANUAL.md anchor(s) {ids} precede an empty paragraph; "
+            f"every knob anchor must back real prose"
+        )
+        for knob_id in ids:
+            assert knob_id not in out, (
+                f"MANUAL.md anchors knob id {knob_id!r} more than once; "
+                f"each knob must have exactly one paragraph"
+            )
+            out[knob_id] = paragraph
+    return out
+
+
+def _template_id(knob_id: str) -> str:
+    """Normalise a concrete affect/genre knob id back to the templated
+    form the manual anchors use, so one paragraph serves every affect and
+    genre (e.g. .../freude.yaml::x -> .../{affect}.yaml::x)."""
+    out: str = re.sub(
+        r"data/rhetoric/affects/[^/]+\.yaml",
+        "data/rhetoric/affects/{affect}.yaml",
+        knob_id,
+    )
+    return re.sub(
+        r"data/genres/[^/]+\.genre\.yaml",
+        "data/genres/{genre}.genre.yaml",
+        out,
+    )
+
+
+def resolve_desc(knob_id: str, manual: dict[str, str]) -> str:
+    """The tooltip prose for *knob_id*, looked up in the parsed manual via
+    its templated form. Throws if the manual documents no such knob — a
+    missing paragraph is a defect, not a silent blank (#0068)."""
+    tid: str = _template_id(knob_id)
+    assert tid in manual, (
+        f"No MANUAL.md paragraph for knob {knob_id!r} (template {tid!r}); "
+        f"add an anchor `<!-- knob: {tid} -->` before its paragraph"
+    )
+    return manual[tid]
+
+
 def build_manifest(affect: str, genre: str) -> dict:
     """The UI manifest: groups of knobs with current defaults read from
     the live data files. Curated knobs first, then (if the group scans)
-    every remaining numeric leaf as uncurated 'show all' entries."""
+    every remaining numeric leaf as uncurated 'show all' entries. Every
+    knob's `desc` is derived from MANUAL.md (#0068)."""
+    manual: dict[str, str] = parse_manual()
     raw: object = load_yaml(path=MANIFEST_PATH)
     assert isinstance(raw, dict) and "groups" in raw, (
         f"{MANIFEST_PATH} must be a dict with a 'groups' list"
@@ -194,17 +322,14 @@ def build_manifest(affect: str, genre: str) -> dict:
     # Curated keys per file across ALL groups, so a scan_rest group does
     # not re-emit knobs a sibling group of the same file curates (this
     # also keeps a knob moved into another widget out of its origin
-    # file's "show all"); and scan_docs merged per file, so documentation
-    # may live in whichever group it thematically belongs to.
+    # file's "show all"). Knob help no longer lives here — it is derived
+    # from MANUAL.md per knob id (#0068).
     curated_by_file: dict[str, set[str]] = {}
-    scan_docs_by_file: dict[str, dict] = {}
     for group in raw["groups"]:
-        grel: str = group["file"].format(affect=affect.lower(), genre=genre)
         for entry in group.get("curated", []):
             curated_by_file.setdefault(
                 _entry_file(group=group, entry=entry), set(),
             ).add(entry["key"])
-        scan_docs_by_file.setdefault(grel, {}).update(group.get("scan_docs", {}))
     doc_cache: dict[str, object] = {}
 
     def _doc_for(rel: str) -> object:
@@ -225,14 +350,15 @@ def build_manifest(affect: str, genre: str) -> dict:
         if group.get("type") == "curves":
             assert isinstance(doc, dict), f"{rel_file} must map curve names to points"
             for name, spec in doc.items():
+                cid: str = _knob_id(rel_file=rel_file, key=f"{name}.points")
                 knobs.append({
-                    "id": _knob_id(rel_file=rel_file, key=f"{name}.points"),
+                    "id": cid,
                     "key": f"{name}.points",
                     "label": str(name),
                     "type": "curve",
                     "value": spec["points"],
                     "curated": True,
-                    "desc": group.get("desc", ""),
+                    "desc": resolve_desc(knob_id=cid, manual=manual),
                 })
             knobs.sort(key=lambda k: k["label"].lower())
             groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
@@ -246,8 +372,9 @@ def build_manifest(affect: str, genre: str) -> dict:
                 f"Curated knob {key!r} in {erel} is not numeric: {value!r}"
             )
             seen.add(key)
+            eid: str = _knob_id(rel_file=erel, key=key)
             knobs.append({
-                "id": _knob_id(rel_file=erel, key=key),
+                "id": eid,
                 "key": key,
                 "label": entry.get("label", key.replace("_", " ")),
                 "type": "number",
@@ -256,20 +383,19 @@ def build_manifest(affect: str, genre: str) -> dict:
                 "max": entry["max"],
                 "step": entry["step"],
                 "curated": True,
-                "desc": entry.get("desc", ""),
+                "desc": resolve_desc(knob_id=eid, manual=manual),
             })
         scan_keys: list[str] | None = group.get("scan_keys")
         if group.get("scan_rest", False) or scan_keys is not None:
-            scan_docs: dict = scan_docs_by_file.get(rel_file, {})
-            scan_desc: str = group.get("scan_desc", "")
             for key, value in scan_numeric_leaves(doc=doc):
                 if key in seen:
                     continue
                 if scan_keys is not None and key.split(".")[-1] not in scan_keys:
                     continue
                 lo, hi, step = default_range(value=value)
+                sid: str = _knob_id(rel_file=rel_file, key=key)
                 knobs.append({
-                    "id": _knob_id(rel_file=rel_file, key=key),
+                    "id": sid,
                     "key": key,
                     "label": _label_for(group=group, doc=doc, key=key),
                     "type": "number",
@@ -278,7 +404,7 @@ def build_manifest(affect: str, genre: str) -> dict:
                     "max": hi,
                     "step": step,
                     "curated": False,
-                    "desc": scan_docs.get(key, scan_desc),
+                    "desc": resolve_desc(knob_id=sid, manual=manual),
                 })
         # Alphabetical within the widget (the UI shows curated and
         # show-all sections separately; each comes out sorted).
