@@ -1,5 +1,32 @@
 # Completed
 
+## 2026-06-22 — chromatic harmonic planner design note (the M4 fantasia synthesis)
+
+Filed `docs/Tier3_Design/chromatic_planner.md` — an exploratory,
+non-normative design note for the chromatic harmonic planner, the hardest
+component of the M4 sectional/fantasia model (fantasia_notes.md §3.1).
+
+The note's spine is a **paradigm flip**: stop trying to *detect*
+intentionality in a chord succession (bottom-up search + post-hoc score,
+which is unsolved) and instead *guarantee* it by **top-down derivation**.
+Intentional ⟺ reduces ⟺ admits a short derivation. Four published layers
+compose: **Rohrmeier grammar** (coherence by construction — and it
+sidesteps the corpus postmortem because the grammar is authored, not
+learned), **Tymoczko orbifold geometry** (transition smoothness as a
+measurable path length), **Schmidhuber compression-progress** (which
+derivation is *interesting* — the inverted-U, operationalised via the
+IDyOM information-content proxy), and **Farbood tension** (the validated
+arc the derivation must hit, via DTW fit).
+
+Records the explored-and-dropped path (Appendix A): free graph walk,
+TPS-as-objective, max-structure, the learned reward model, corpus
+structure-learning — all bottom-up. Ships implementation-grade schemas
+(Appendix B). The two curated chromatic edges sketched in discussion
+(`cm_flat6`, `dim7_pivot_tritone`) reappear as grammar **leaf
+productions**, now licensed by a structural parent so they cannot fire
+context-free. No code; design only. Sits downstream of the genre order
+(GP-2): figuration → periodic → variation/ground → **sectional (M4)**.
+
 ## 2026-06-22 18:30 WEST — #0070 re-aimed (wontfix): chromatic character lives in the figuration model, not invention episodes
 
 The "finish #0070" branch (prelude_probe.md §9, PD-3) was built end to end —
