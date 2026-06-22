@@ -56,9 +56,11 @@ chain) stay as local formulas by operator ruling — forcing them into a
 data DSL would worsen the tuning surface. Byte-identical render.
 
 Decide whether to reinstate the stochastic-drift and touch-variation
-models as a *planner-side seeded* draw (the seed chosen in the planner,
-the executor replaying it deterministically) -- the only A005-legal way
-to add the "human imprecision" the design wanted. Omitted in the port.
+models as a true render-time RNG draw (fresh seed per render, logged so a
+take can be replayed; pinning opt-in). Per the 2026-06-22 operator ruling,
+A005 bounds the engraved music, not the performance pass, so live RNG is
+legal here -- no planner-seeded replay required. Gated on C2 (add only if
+the deterministic layer reads as mechanically regular). Omitted in the port.
 
 ## Future: corpus gesture extraction (BLOCKED — defer until SATB is nailed down)
 

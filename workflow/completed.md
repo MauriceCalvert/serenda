@@ -1,5 +1,28 @@
 # Completed
 
+## 2026-06-22 (22:12) — Operator ruling: A005 bounds the engraved music, not humanisation
+
+Recorded the 2026-06-22 operator ruling and fixed the doc/comment drift it
+exposes. A005 (RNG in planner, determinism in executor) governs everything
+up to and including the engraved music â€” composition, the .note file, the
+score must stay byte-reproducible. Performance is OOS; humanisation is the
+one sanctioned exception, and because it sits past the engraving boundary
+A005 does not reach it. Humanisation may therefore use a true render-time
+RNG: a second render of the same piece differs, as a human performance
+would (default fresh seed per render, log the seed so a take can be replayed,
+pinning opt-in).
+
+This supersedes the prior "planner-seeded replay is the only A005-legal
+path" framing. The dropped Â§2.5 stochastic-drift and Â§3.5 touch-variation
+models are now PERMITTED, not forbidden â€” still unbuilt and still gated on
+C2 (add only if the deterministic layer reads as mechanically regular
+against the Bach samples), but the legality blocker is removed.
+
+No behaviour change. Touched: v1_6_plan.md (C3 rewritten + ruling), CLAUDE.md
+(scoped the realisation-determinism rule), workflow/todo.md, humanisation.md
+(status block + Â§5.1 profile comments), and the now-stale rationale in
+src/humanisation/{__init__,timing,dynamics,engine,profile}.py.
+
 ## 2026-06-22 (21:45) — Repo-wide LF normalisation (B)
 
 Followed the targeted EOL fix (A) with the full normalisation. `.gitattributes`

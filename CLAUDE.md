@@ -106,6 +106,12 @@ Avoid nested `if` — use early returns.
 All constants must reside in `common/constants.py`.
 Any function that "fixes" things is illegal; fix at source.
 The realisation layer must be deterministic: no random number generation.
+This bounds composition through the engraved music (the `.note` file / score
+must be byte-reproducible). The humanisation performance pass is the one
+sanctioned exception (operator ruling 2026-06-22): it sits past the engraving
+boundary, so A005 does not reach it and it may use a true render-time RNG —
+two renders of the same piece differing is correct, as a human performance
+would. See `docs/Tier5_Guides/humanisation.md` and v1.6 plan item C3.
 
 ---
 

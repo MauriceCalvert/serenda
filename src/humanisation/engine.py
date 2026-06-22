@@ -6,9 +6,12 @@ articulation stages, and adapts the result back into HumanisedNote values
 (Fraction onset/duration on the tick grid, plus an explicit velocity)
 ready for the MIDI writer.
 
-Determinism: every stage is a pure function of the input notes, the
-profile, and the supplied structure. There is no RNG, so identical inputs
-always yield identical output (A005).
+Determinism: every shipped stage is a pure function of the input notes, the
+profile, and the supplied structure, so identical inputs yield identical
+output today. This is a property of the current models, not a constraint A005
+imposes on this layer — the 2026-06-22 operator ruling holds A005 bounds the
+engraved music, not the performance pass, so a render-time RNG stage (drift /
+touch variation) may be added here later (plan C3).
 """
 from dataclasses import dataclass
 from fractions import Fraction

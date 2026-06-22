@@ -178,12 +178,28 @@ performances under `docs/Tier6_Reference/andante/viterbi/bachsamples/`, per
 the design's Validation Strategy. Until then the intensity defaults are
 hand-tuning, not measurement.
 
-**C3 — planner-side seeded stochastic.** Decide whether to reinstate the
-dropped stochastic-drift / touch-variation models as a *planner-seeded*
-draw (seed chosen in the planner, replayed deterministically in the
-executor) — the only A005-legal way to add the human imprecision the
-humanisation design wanted. Defaults to "no" unless C2 shows the
-deterministic layer reads as mechanically regular against the Bach samples.
+**C3 — humanisation stochastic (live RNG).** Reinstate the dropped
+stochastic-drift / touch-variation models as a true render-time RNG draw.
+*Whether* to add them is still gated on C2 (do it only if the deterministic
+layer reads as mechanically regular against the Bach samples); what changes
+here is the *mechanism*. Each render draws a fresh seed, so a second render
+of the same piece differs — exactly as a human performance would; log the
+seed so any take can be replayed, and allow pinning a seed on demand
+(default = fresh). Tests assert distributional properties or pin a seed,
+never exact onsets.
+
+*Operator ruling (2026-06-22): A005 bounds the engraved music, not the
+performance.* A005 (RNG in planner, determinism in executor) governs
+everything up to and including the engraved music — composition, the
+`.note` file, the score must be byte-reproducible. Performance is OOS;
+humanisation is the one sanctioned exception to that OOS rule, and because
+it sits past the engraving boundary A005 does not reach it. Humanisation
+may therefore use a true RNG, and non-reproducible renders are correct by
+design. This supersedes the earlier "planner-seeded replay is the only
+A005-legal path" framing — in this item and in `docs/Tier5_Guides/
+humanisation.md` (§2.5, §3.5, §5.1). The engraving layer stays deterministic
+because the engine already shapes only the rendered `.mid`, leaving the
+`.note` / checker / scorer mechanical.
 
 ## Phase D — the Andante lifts (large, conditional)
 

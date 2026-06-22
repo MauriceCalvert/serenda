@@ -10,7 +10,9 @@ fitted into the instrument's velocity window (see `_fit_to_window`):
   contour          — higher notes a touch louder
   balance          — melody and thematic material brought forward
 
-The andante white-noise "touch variation" model is omitted (RNG; A005).
+The andante white-noise "touch variation" model is not yet built — permitted,
+not forbidden: the 2026-06-22 operator ruling holds A005 bounds the engraved
+music, not this performance pass, so render-time RNG may be added (plan C3).
 """
 import math
 from dataclasses import replace

@@ -18,10 +18,17 @@ Scope of the port versus this plan:
   motor, notes inégales), the dynamics models (phrase envelope, metric
   weight, harmonic tension, contour, balance), and articulation
   (duration). Profiles load from `data/humanisation/`.
-- **Deliberately omitted** — §2.5 Stochastic Drift and §3.5 Touch
-  Variation. Both are RNG and would break the realisation-determinism
-  law (A005). They may return only as a *planner-side seeded* draw the
-  executor replays, never as live render-time randomness.
+- **Not yet built (now permitted)** — §2.5 Stochastic Drift and §3.5 Touch
+  Variation. The port omitted them, originally on the reading that their RNG
+  would break A005. The 2026-06-22 operator ruling corrects that: A005 bounds
+  the engraved music (composition / `.note` / score must be byte-
+  reproducible), not the humanisation performance pass, which is the
+  sanctioned exception to performance-being-OOS and sits past the engraving
+  boundary. So humanisation may use a true render-time RNG. They may return
+  as a live RNG draw — fresh seed per render (so a second render differs, as
+  a human performance would), logged so any take can be replayed, with
+  pinning opt-in. Whether to add them is gated on the §"Validation Strategy"
+  corpus comparison (plan items C2/C3).
 - **Not yet built** — §4.2 Attack Shaping (no sample-envelope control in
   the MIDI path) and the §"Validation Strategy" corpus comparison.
 
@@ -570,8 +577,8 @@ timing:
     rubato_max_decel: 0.95         # restrained cadential ritardando
     rubato_cadence_start: 0.85     # where the ritardando begins (phrase pos)
     motor_interval_coef: 6.0       # ms per semitone beyond an octave
-    stochastic_sigma: 0.006        # loaded but NOT used (RNG; A005)
-    stochastic_theta: 0.3          # loaded but NOT used (RNG; A005)
+    stochastic_sigma: 0.006        # loaded; drift model not yet built (C3)
+    stochastic_theta: 0.3          # loaded; drift model not yet built (C3)
 dynamics:
     velocity_min: 70               # compressed window (minimal dynamics)
     velocity_max: 90
@@ -582,7 +589,7 @@ dynamics:
     contour_range: 5
     voice_balance_melody: 5
     voice_balance_thematic: 3
-    touch_variation: 2             # loaded but NOT used (RNG; A005)
+    touch_variation: 2             # loaded; touch model not yet built (C3)
 articulation:
     default_gate: 0.88             # crisp
     legato_gate: 1.02

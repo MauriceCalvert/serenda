@@ -13,8 +13,10 @@ Four additive models emit an offset in **seconds** per note —
 tempo, adds the inégales deltas, and quantises onset and duration to the
 MIDI-tick grid so the result is an exact Fraction-compatible value.
 
-The andante Ornstein-Uhlenbeck stochastic-drift model is omitted: it is
-RNG and would break the determinism law (A005).
+The andante Ornstein-Uhlenbeck stochastic-drift model is not yet built. It
+is permitted, not forbidden — the 2026-06-22 operator ruling holds A005
+bounds the engraved music, not this performance pass, so a true render-time
+RNG may be wired here (plan C3).
 """
 import math
 from dataclasses import dataclass, replace

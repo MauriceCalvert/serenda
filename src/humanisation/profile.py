@@ -29,10 +29,12 @@ class TimingProfile:
     rubato_peak_position: float   # phrase position of peak tempo
     rubato_cadence_start: float   # phrase position the ritardando begins
     motor_interval_coef: float    # ms per semitone beyond an octave
-    # Retained from the source schema but NOT consumed: the O-U drift
-    # model is RNG and violates A005, so it is not wired. Kept so the
-    # profile YAML round-trips and a planner-side seeded variant can be
-    # added later without a schema change.
+    # Retained from the source schema but not yet consumed: the O-U drift
+    # model is unbuilt, not illegal. Per the 2026-06-22 operator ruling A005
+    # bounds the engraved music, not the humanisation performance pass, so a
+    # true render-time RNG is permitted here; see plan item C3. Kept so the
+    # profile YAML round-trips and the drift model can be wired later without
+    # a schema change.
     stochastic_sigma: float
     stochastic_theta: float
 
@@ -48,7 +50,8 @@ class DynamicsProfile:
     contour_range: int
     voice_balance_melody: int
     voice_balance_thematic: int
-    # Retained but NOT consumed (RNG; A005).
+    # Retained but not yet consumed (touch model unbuilt; permitted under the
+    # 2026-06-22 ruling — see stochastic_* above and plan item C3).
     touch_variation: int
 
 
