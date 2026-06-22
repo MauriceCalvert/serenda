@@ -1,0 +1,10 @@
+# Line-ending policy.
+#
+# core.autocrlf is off and most of the tree is left as-authored on purpose
+# (27 markdown docs are intentionally CRLF in the blob), so a blanket rule
+# would churn unrelated files. Instead, pin ONLY the files we actively
+# prepend to or edit in place: a stray Windows text-mode rewrite would
+# otherwise flip them LF->CRLF silently and break the next exact-match edit.
+# Both targets are already LF in the blob, so this is zero-churn.
+workflow/completed.md      text eol=lf
+workflow/findings/*.md     text eol=lf

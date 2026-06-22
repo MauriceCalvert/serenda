@@ -30,8 +30,11 @@ in `workflow/archive/`.
 - Larger or looser work items without a single repro live in
   `workflow/todo.md`. Prefer a finding when there is a concrete repro
   so the queue stays complete.
-- `workflow/completed.md` is the activity log; append a dated entry at
-  the top for each major piece of work.
+- `workflow/completed.md` is the activity log; add a dated entry at the
+  top for each major piece of work. Use `log.cmd "Short title"` (body on
+  stdin) — it prepends newline-safely and never churns LF/CRLF. Do **not**
+  hand-edit the head: a stray whole-file rewrite flips the EOL and breaks
+  the next exact-match edit.
 
 If there is no instruction from the user, run `todo.cmd` and propose
 the top READY finding.
@@ -79,7 +82,8 @@ After completing all code changes, you MUST:
    Bob's assessment first (perceptual only), then Chaz's diagnosis
    (architectural only). Never mix the two vocabularies.
 
-3. **Document what you did at the top of completed.md with date and timestamp**.
+3. **Document what you did at the top of completed.md** via
+   `log.cmd "Short title"` (date and timestamp are stamped for you).
 
 4. **If the work closes a finding**, flip its `disposition` to
    `implemented` and append `## Resolution` in the same commit as the

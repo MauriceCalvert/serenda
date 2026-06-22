@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-06-22 (21:43) — Line-ending fix: log.cmd writer + targeted .gitattributes
+
+The activity-log head-edit kept fouling on CRLF/LF mismatch. Root cause: the
+repo had no line-ending policy (core.autocrlf=false, no .gitattributes), so a
+whole-file rewrite in Windows text mode silently flipped completed.md LF->CRLF
+and the next exact-match prepend failed. Measured the repo: 76% LF blobs
+(majority LF in every text type, incl. .cmd), so LF is the de-facto convention;
+CRLF-everywhere would churn ~600 files and fight the LF-emitting tooling.
+
+Fix (A), two layers:
+- `.gitattributes` pins ONLY the files we prepend/edit -- workflow/completed.md
+  and workflow/findings/*.md -- to `text eol=lf`. Both already LF in blob, so
+  zero churn; the 27 intentionally-CRLF docs are left alone.
+- `workflow/tools/log.py` + `log.cmd`: a newline-preserving prepend writer
+  (mirrors todo.cmd). Reads bytes, detects the file's EOL, inserts the entry
+  under the `# Completed` anchor, copies the tail verbatim -- nothing below the
+  new entry is ever rewritten. Body on stdin (no shell-quoting); stamp auto.
+- log_test.py: falsifiable checks (preserves LF, preserves CRLF, byte-verbatim
+  tail, reflows a pasted LF body to the file EOL, rejects a non-anchor head).
+- CLAUDE.md updated to make `log.cmd` the canonical path (this entry was
+  written with it).
+
+A repo-wide LF normalisation (B) follows as its own commit.
+
 ## 2026-06-22 (23:30) — Prelude S3c: the bass becomes a walking line
 
 Operator: "just speeding up the bass is naive, it's just repeated notes over
