@@ -38,9 +38,11 @@ def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
                 f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
                 f"(formal_plan.als PAC_IAC_DC_SpanTwo)"
             )
-        if c.cadence_type == "HC" and c.bars not in (1, 2):
+        # HC and the Phrygian half (#0071) both end open on V in one (or two)
+        # bars; neither is a full close.
+        if c.cadence_type in ("HC", "PHRYGIAN") and c.bars not in (1, 2):
             raise ValueError(
-                f"HC at bar {c.bar} spans {c.bars} bars "
+                f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
                 f"(formal_plan.als HCSpanOneOrTwo)"
             )
     if not cadences:

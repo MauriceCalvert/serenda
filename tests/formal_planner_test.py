@@ -217,38 +217,10 @@ def check_register_target_within_range_all_bars() -> None:
 # ---------------------------------------------------------------------------
 
 
-def check_cadence_type_table() -> None:
-    assert cadence_planner.cadence_type_for(tension=0.1, structural_weight="final") == "PAC"
-    # v1.1 item 4: a peak-tension major arrival refuses to close.
-    assert cadence_planner.cadence_type_for(tension=0.8, structural_weight="major") == "DC"
-    assert cadence_planner.cadence_type_for(tension=0.9, structural_weight="final") == "PAC"
-    assert cadence_planner.cadence_type_for(tension=0.7, structural_weight="major") == "PAC"
-    assert cadence_planner.cadence_type_for(tension=0.45, structural_weight="major") == "IAC"
-    assert cadence_planner.cadence_type_for(tension=0.2, structural_weight="major") == "HC"
-    # v1.3 item 9 (operator: resolve): the minor DC row — a
-    # peak-tension minor arrival also refuses to close.
-    assert cadence_planner.cadence_type_for(tension=0.9, structural_weight="minor") == "DC"
-    assert cadence_planner.cadence_type_for(tension=0.5, structural_weight="minor") == "HC"
-
-
-def check_cadence_template_selection() -> None:
-    """v1.1 item 3c: PAC templates vary with tension; other types keep
-    their base template."""
-    assert cadence_planner.template_for(
-        cadence_type="PAC", tension=0.8, is_final=False,
-    ) == "cadenza_doppia"
-    assert cadence_planner.template_for(
-        cadence_type="PAC", tension=0.5, is_final=False,
-    ) == "cadenza_composta"
-    assert cadence_planner.template_for(
-        cadence_type="PAC", tension=0.45, is_final=True,
-    ) == "cadenza_trillata"
-    assert cadence_planner.template_for(
-        cadence_type="PAC", tension=0.2, is_final=True,
-    ) == "cadenza_composta"
-    assert cadence_planner.template_for(
-        cadence_type="HC", tension=0.9, is_final=False,
-    ) == "half_cadence"
+# The old tension type-table (`cadence_type_for`) and tension template-table
+# (`template_for`) were replaced by the canonical cadence policy (finding
+# #0071): type follows the structural slot, realisation follows the tells and a
+# seeded variant. Those decisions are now covered by cadence_policy_test.py.
 
 
 def check_suspension_table() -> None:
@@ -411,9 +383,10 @@ def _force_flush_peroration_args() -> dict:
 
     def _cad(bar: int, is_final: bool) -> CadenceSpec:
         tension: float = arc_planner.tension_at(arc=arc, bar=bar)
-        template_name: str = cadence_planner.template_for(
-            cadence_type="PAC", tension=tension, is_final=is_final,
-        )
+        # This fixture only needs a valid 2-bar PAC; the composta is the
+        # ungated default realisation (the peroration logic under test is
+        # independent of which PAC template is stamped).
+        template_name: str = "cadenza_composta"
         return CadenceSpec(
             bar=bar, cadence_type="PAC", local_key="C",
             suspension=cadence_planner.suspension_for(

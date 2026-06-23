@@ -1,5 +1,68 @@
 # Completed
 
+## 2026-06-23 (14:34) — Canonical cadence engine (slot/strength/type/tells) — #0071
+
+Goal (operator /goal): "in all generated pieces I hear the same cadences every
+time ... devise and implement a canonical, universal, elegant cadence solution."
+Implements the operator's design note docs/Tier3_Design/cadence_notes.md.
+
+WHAT CHANGED (selection only; the renderer still stamps spec.template):
+- New canonical policy: data/cadences/policy.yaml + src/cadence/cadence_policy.py
+  (A003). Three axes: structure->slot (assign_slot), slot->(strength,type) by a
+  seeded variant (cadence_for_slot), type+strength+metre->tells (cadence_tells)
+  which select the realisation template (realise) from a per-type menu.
+- cadence_planner: cadence_type_for + template_for REMOVED; plan_cadences and a
+  shared build_cadence_spec drive every cadence through the policy. Seeded
+  cadence_rng = Random(seed + SEED_CADENCE_VARIANT_SALT), threaded via
+  formal_planner -> model.plan_spine (A005: RNG in planner, deterministic
+  replay). periodic medial is now the DOUBLE-BAR slot (IAC/PAC by draw).
+- New renderable PHRYGIAN type (minor iv6->V, 1 bar, bass (b)6->5 semitone):
+  template, harmonic proto, invariant; renders checker-clean.
+- Deferred (wired+traced): HEMIOLA tell metric reshape (grid-seam risk) and
+  PLAGAL coda (piece-length change). EVADED/ELIDED = passing-mod demotion.
+- Falsifiable validator: load_policy rejects 4 malformed-policy fixtures.
+- Docs updated (cadence_planner.md, cadence_renderer.md, cadence_notes.md);
+  finding #0071 documented, kept OPEN pending the ear.
+
+VERIFICATION: targeted suites green (cadence_policy 12, cadence_renderer 18,
+formal_planner, periodic, harmonic_planner); validate.py OK; Full/{13,42,3331}
+fault-clean; cross-run deterministic per seed. Full pytest NOT run here â€” needs
+runtests.cmd.
+
+BOB (perceptual): The monotony is broken at the level that matters most â€” the
+KIND of cadence now changes within a piece and between pieces. full/13 reads
+IAC@17 -> deceptive@26 -> PAC@33; full/42 withholds twice (DC, DC) before the
+close; Am/99 closes a major section authentically, evades at the Em peak, then
+lands the home PAC. The deceptive at the tension peak is a real "refusal to
+settle" the old all-PAC surface never gave. The minuet's double bar is no
+longer a carbon copy of its final: seed 13 closes both perfectly but seed 3331
+makes the double bar imperfect (IAC) against a brilliant trillata finish. The
+final close itself varies â€” plain composta, doubled doppia, or trilled.
+Caveats I can hear coming: in a 2-cadence piece the variant can still draw the
+same realisation template twice (full/13 is composta+composta), so the type
+contrast carries the variety, not the gesture; the suspension colour is a flat
+7-6 everywhere because this corpus is Jv=-7 (PR-021, pre-existing, not this
+change); and the hemiola I see flagged on the minuet is NOT yet audible (its
+reshape is deferred). This needs a real audition of the humanised render before
+I'll sign it off â€” I'm reading structure, not hearing timbre and feel.
+
+CHAZ (architectural): Selection collapsed to one data-driven authority
+(A002/A003): a single policy file and one pure-function module, consumed
+identically by every composition_model through one build_cadence_spec. The
+tension type-table and tension template-table are gone (D005: the cadence is
+computed from slot/strength/tells + a budgeted seeded draw, not predefined per
+genre). RNG sits in the planner and replays deterministically (A005);
+engraving stays byte-reproducible per seed (verified). Blast radius was
+contained â€” 8 files touched, the renderer untouched in its note-synthesis path
+(it stamps whatever template the policy names). PHRYGIAN is wired end to end
+(type set, proto, invariant, self-prepared guard, template) rather than
+half-supported. The validator is falsifiable (4 rejected fixtures), satisfying
+the finding's bar. Residual debts, all documented: the suspension VALUE still
+flows from the legacy suspension_for(tension, Jv) rather than a policy-driven
+tell value, so the tells model and the suspension field coexist at one seam;
+hemiola realisation and the plagal coda are carried but not placed. None block
+the variety win; all are named in cadence_notes.md and #0071.
+
 ## 2026-06-23 (13:30) — M2 Probe 2b -- the minuet gait + a de-plodded performance (successful)
 
 The periodic model now ships a real minuet. Probe 2 (the gait) built and

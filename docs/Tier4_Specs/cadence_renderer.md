@@ -31,6 +31,13 @@ common/constants.py):
 | IAC | `cadenza_composta` | soprano final degree -> 3 (mediant) |
 | DC  | `cadenza_composta` | bass final degree -> 6, in the preceding (dominant) note's octave — 5 -> 6 is a step, not a leap to the planned tonic octave |
 | HC  | `half_cadence`     | none |
+| PHRYGIAN | `phrygian_cadence` | none (the minor iv6 -> V half close, #0071; bass (b)6 -> 5 semitone, ends open on V — no degree substitution, no tonic raise) |
+
+The default template per type is `CADENCE_TEMPLATE_FOR_TYPE`; the canonical
+policy (`cadence_policy.realise`) overrides it per cadence via
+`CadenceSpec.template`, so a PAC may stamp `cadenza_doppia`/`cadenza_trillata`
+instead of the composta default (finding #0071). The renderer is unchanged by
+this: it stamps whatever `spec.template` names.
 
 `template.bars` must equal `spec.bars` (asserted: a mismatch is a
 planner/template disagreement, not a runtime condition).

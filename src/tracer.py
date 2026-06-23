@@ -85,9 +85,13 @@ class PipelineTracer:
                 f"{ep.from_key} -> {ep.to_key}",
             ))
         for c in plan.cadences:
+            prov: str = ""
+            if c.slot is not None:
+                tells: str = "+".join(c.tells) if c.tells else "-"
+                prov = f" [{c.slot} s{c.strength} {c.template} tells={tells}]"
             sections.append((
                 c.bar - c.bars + 1,
-                f"L2 Cadence bar {c.bar} {c.local_key} {c.cadence_type}",
+                f"L2 Cadence bar {c.bar} {c.local_key} {c.cadence_type}{prov}",
             ))
         for _, line in sorted(sections, key=lambda t: t[0]):
             self._lines.append(line)

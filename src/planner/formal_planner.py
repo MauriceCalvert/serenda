@@ -14,6 +14,7 @@ from fractions import Fraction
 
 from common.constants import (
     CADENCE_TEMPLATES_PATH,
+    SEED_CADENCE_VARIANT_SALT,
     SEED_FORM_BARS_SALT,
     SEED_FORM_JITTER_SALT,
 )
@@ -128,6 +129,11 @@ def plan(
     # branch). The default spine is the shared allocate+plan_cadences; the
     # periodic model overrides it for binary I→V ‖ V→I motion.
     model = get_model(brief.composition_model)
+    # The cadence variant stream (A005: RNG in the planner). Seeded from the
+    # brief so a piece's cadence choices are reproducible, and salted so the
+    # stream is decorrelated from the form draws. Pinned bars or seed-form
+    # both get a live cadence stream — the variety is independent of seed-form.
+    cadence_rng: random.Random = random.Random(brief.seed + SEED_CADENCE_VARIANT_SALT)
     key_journey: list[tuple[int, str]]
     cadences: list[CadenceSpec]
     key_journey, cadences = model.plan_spine(
@@ -139,6 +145,7 @@ def plan(
         metre=brief.metre,
         templates_path=CADENCE_TEMPLATES_PATH,
         inversion_interval=brief.inversion_distances[0],
+        cadence_rng=cadence_rng,
     )
     get_tracer().trace_decision(
         f"L1 SeedForm: bars={bars} "

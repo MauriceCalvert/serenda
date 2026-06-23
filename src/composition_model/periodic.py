@@ -15,6 +15,7 @@ figure-over-bass. That is what turns the binary form into a minuet. See
 docs/Tier3_Design/periodic_probe.md.
 """
 
+import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -28,6 +29,12 @@ from common.domain import (
     Note,
     ResolvedBrief,
     Scoring,
+)
+from cadence.cadence_policy import CadencePolicy, load_policy
+from common.constants import (
+    CADENCE_POLICY_PATH,
+    CADENCE_SLOT_DOUBLE_BAR,
+    CADENCE_SLOT_FINAL,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
@@ -102,6 +109,7 @@ class PeriodicModel(CompositionModel):
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
+        cadence_rng: "random.Random",
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
         dom_key: str = dominant(home_key)
@@ -116,59 +124,32 @@ class PeriodicModel(CompositionModel):
             (midpoint + 1, home_key),
         ]
 
+        # The two structural cadences run through the canonical policy
+        # (finding #0071): the medial is the binary DOUBLE-BAR slot (IAC or
+        # PAC by the seeded draw, with period tells), the close is the FINAL
+        # slot (PAC). Both are 2-bar full cadences in this form.
+        policy: CadencePolicy = load_policy(CADENCE_POLICY_PATH)
         cadences: list[CadenceSpec] = [
-            self._cadence(
-                bar=midpoint, local_key=dom_key, arc=arc, scoring=scoring,
-                total_bars=total_bars, metre=metre, templates_path=templates_path,
-                inversion_interval=inversion_interval, is_final=False,
+            cadence_planner.build_cadence_spec(
+                bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key,
+                tension=arc_planner.tension_at(arc=arc, bar=midpoint),
+                arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+                templates_path=templates_path, policy=policy,
+                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             ),
-            self._cadence(
-                bar=total_bars, local_key=home_key, arc=arc, scoring=scoring,
-                total_bars=total_bars, metre=metre, templates_path=templates_path,
-                inversion_interval=inversion_interval, is_final=True,
+            cadence_planner.build_cadence_spec(
+                bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
+                tension=arc_planner.tension_at(arc=arc, bar=total_bars),
+                arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+                templates_path=templates_path, policy=policy,
+                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             ),
         ]
+        assert all(c.bars == _CADENCE_BARS for c in cadences), (
+            "the binary dance expects 2-bar cadences; the DOUBLE-BAR/FINAL "
+            "slots must emit only full cadences"
+        )
         return key_journey, cadences
-
-    def _cadence(
-        self,
-        *,
-        bar: int,
-        local_key: str,
-        arc: DramaturgicArc,
-        scoring: Scoring,
-        total_bars: int,
-        metre: tuple[int, int],
-        templates_path: Path,
-        inversion_interval: int,
-        is_final: bool,
-    ) -> CadenceSpec:
-        """A full PAC at *bar* in *local_key*, built exactly as
-        cadence_planner does (so the renderer treats it identically)."""
-        tension: float = arc_planner.tension_at(arc=arc, bar=bar)
-        template_name: str = cadence_planner.template_for(
-            cadence_type="PAC", tension=tension, is_final=is_final,
-        )
-        return CadenceSpec(
-            bar=bar,
-            cadence_type="PAC",
-            local_key=local_key,
-            suspension=cadence_planner.suspension_for(
-                tension=tension, inversion_interval=inversion_interval,
-            ),
-            bars=_CADENCE_BARS,
-            octaves=cadence_planner._octaves_for(
-                template_name=template_name,
-                local_key=local_key,
-                start_bar=bar - _CADENCE_BARS + 1,
-                arc=arc,
-                scoring=scoring,
-                total_bars=total_bars,
-                metre=metre,
-                templates_path=templates_path,
-            ),
-            template=template_name,
-        )
 
     # --- Seam 2b: sections ---------------------------------------------------
 

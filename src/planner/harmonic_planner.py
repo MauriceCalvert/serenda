@@ -349,6 +349,22 @@ def _cadence_bar_protos(
     key: str = cadence.local_key
     is_resolution: bool = bar == cadence.bar
 
+    if cadence.cadence_type == "PHRYGIAN":
+        # Minor iv6 -> V in one bar (#0071): subdominant (PD, bass on (b)6)
+        # then the dominant. is_resolution is always true (one bar); the
+        # cadence ends open on V. The iv|V split is the half-bar, matching
+        # the phrygian_cadence template so the leading-tone-free dominant
+        # spells cleanly.
+        half_p: Fraction = start + bl / 2
+        return [
+            _Proto(start=start, end=half_p, local_key=key, root_degree=4,
+                   force_dominant=False, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+            _Proto(start=half_p, end=end, local_key=key, root_degree=5,
+                   force_dominant=True, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+        ]
+
     if cadence.cadence_type == "HC":
         if is_resolution:
             return [_Proto(

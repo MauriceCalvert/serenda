@@ -1,39 +1,60 @@
 # Spec: cadence_planner.py
 
-**Responsibility:** Place cadences at key arrival points — intermediate
-(HC, IAC) and final (PAC) alike. Specify type and suspension from the
-tension curve. All cadences are rendered as formulaic stamps by
-`cadence_renderer.py`; v1 has no separate closing generator (the
-`formal_section_generators.md` design this spec once deferred to was
-never written).
+**Responsibility:** Place cadences at key arrival points (the budget and
+overlap rules below), then select each one through the canonical cadence
+policy (finding #0071; `cadence_policy.py`, `data/cadences/policy.yaml`):
+the TYPE follows the structural slot, not a raw-tension table, and the
+realisation follows the period tells and a seeded variant. All cadences
+are rendered as stamps by `cadence_renderer.py`.
+
+This replaced the old `cadence_type_for` tension type-table and the
+tension-only `template_for` (both removed): outside the imitative genres
+every cadence used to collapse to PAC, and the dominant type realised as
+one of three near-identical fixed formulas. Now the type varies with the
+slot (so the dances and prelude reach half / deceptive / phrygian closes)
+and the realisation varies with the tells and a per-cadence seeded draw.
 
 **File:** `cadence_planner.py`
-**Data:** `data/cadences/templates.yaml`
+**Data:** `data/cadences/templates.yaml` (stamps), `data/cadences/policy.yaml`
+(the slot/strength/type/tell tables). Design: `docs/Tier3_Design/cadence_notes.md`.
 
 ---
 
 ## Functions
 
-### `plan_cadences(key_journey: list[tuple[int, str]], arc: DramaturgicArc, total_bars: int, bar_length: Fraction, scoring: Scoring, templates_path: Path, inversion_interval: int) -> list[CadenceSpec]`
+### `plan_cadences(key_journey, arc, total_bars, metre, scoring, templates_path, inversion_interval, cadence_rng, policy_path=CADENCE_POLICY_PATH) -> list[CadenceSpec]`
 
-Returns one CadenceSpec per key arrival plus the final cadence.
+Returns one CadenceSpec per surviving key arrival plus the final cadence.
+`cadence_rng` is the planner's per-piece variant stream
+(`random.Random(seed + SEED_CADENCE_VARIANT_SALT)`, built in
+`formal_planner`): A005-legal (RNG in the planner, replayed deterministically
+in the executor), so a piece's cadence choices are reproducible per seed and
+differ across seeds.
+
+Each surviving arrival's structural role is mapped to a slot
+(`cadence_policy.assign_slot` by `is_final` / `is_medial` / tension), then
+`build_cadence_spec` draws the type, tells and realisation through the policy.
+The medial-of-a-binary-form slot (DOUBLE-BAR) is supplied by the periodic
+model's spine override, which also calls `build_cadence_spec`.
 
 Rules:
-- Final cadence: PAC, resolution bar = `total_bars`, consuming 2 bars.
-  (An earlier draft said `total_bars - 1`, which leaves the last bar
-  uncovered and contradicts formal_plan.als NoGaps.)
+- Final cadence: FINAL slot (always PAC), resolution bar = `total_bars`,
+  consuming 2 bars. (An earlier draft said `total_bars - 1`, which leaves
+  the last bar uncovered and contradicts formal_plan.als NoGaps.)
 - Intermediate cadences: resolution bar = 1 bar before the next key
   area's start bar (the 2-bar cadence then occupies the two bars
   preceding the arrival). E.g. if the next area starts at bar 12,
   resolution falls at bar 11.
 - A computed intermediate cadence whose resolution bar equals
   `total_bars - 1` is merged with the final cadence (no duplicate).
-- `cadence_type_for` determines the type from tension and structural
-  weight.
+- `build_cadence_spec` determines the type (via the slot policy), the
+  tells, the realisation template and the octaves; see below.
 - `suspension_for` determines the suspension from tension and
-  inversion distance (PR-021: no 4-3 at Jv = -7).
+  inversion distance (PR-021: no 4-3 at Jv = -7). It is set only for the
+  authentic-resolving types (PAC/IAC/DC); HC/PHRYGIAN end on V and carry
+  no suspension.
 - Bars consumed: PAC, IAC, and DC cadences consume 2 bars (bars = 2).
-  HC cadences consume 1 bar (bars = 1).
+  HC and PHRYGIAN (both end open on V) consume 1 bar (bars = 1).
 - local_key for each CadenceSpec: the key active at the resolution bar —
   the last entry in key_journey whose bar <= resolution_bar.
 - **Octave assignment:** For each CadenceSpec, load `templates.yaml`,
@@ -55,22 +76,32 @@ via the logging module naming the dropped arrival and its bar. This
 is not an error; it is a foreseeable consequence of arc proportions
 for shorter pieces. Do not raise.
 
-### `cadence_type_for(tension: float, structural_weight: str) -> str`
+### Type selection — the canonical policy (`cadence_policy.py`, finding #0071)
 
-| structural_weight | tension          | type  |
-|---|---|---|
-| "final"           | any              | "PAC" |
-| "major"           | >= 0.75          | "DC"  |
-| "major"           | 0.6 <= t < 0.75  | "PAC" |
-| "major"           | 0.3 <= t < 0.6   | "IAC" |
-| "major"           | < 0.3            | "HC"  |
-| "minor"           | >= 0.75          | "DC"  |
-| "minor"           | < 0.75           | "HC"  |
+`build_cadence_spec` runs the three policy axes. The TYPE table is gone;
+instead:
 
-The DC rows: a peak-tension arrival refuses to close. v1.1 item 4
-added the major row; v1.3 item 9 (operator: resolve) the minor row —
-bass 5 -> 6 lands on the natural submediant, the classic deception in
-minor. Final cadences carry weight "final" and are always PAC.
+1. `assign_slot(is_final, is_medial, tension)` -> slot. FINAL if final;
+   DOUBLE-BAR if the binary medial; else by arc tension —
+   `>= CADENCE_PEAK_TENSION` (0.75) -> PHRASE-EXTENSION (refuses to close);
+   `< CADENCE_OPEN_TENSION` (0.35) -> PHRASE-ANTECEDENT (open); the middle
+   band -> SECTION-END (authentic). The peak threshold reuses the historical
+   "peak refuses to close" ruling (v1.1/v1.3).
+2. `cadence_for_slot(slot, variant, is_minor)` -> (strength, type). The slot's
+   permitted types and target strength are `data/cadences/policy.yaml`
+   `by_position`; a seeded `variant` indexes the permitted list. PHRYGIAN is
+   filtered out in major keys.
+3. `cadence_tells(type, strength, is_triple)` -> the period ornaments
+   (`policy.yaml` `tells`); `realise(...)` then picks the realisation
+   template from the per-type menu (see below).
+
+`policy.yaml` `slots_by_model` is the placement layer (which slots a form
+exposes). The final close is always FINAL -> PAC; `validate_cadence_invariants`
+still asserts the last cadence is PAC. PHRYGIAN is the minor iv6 -> V half
+close (one bar, ends on V); EVADED/ELIDED are realised as the budget's
+passing-modulation demotion, not as stamps; PLAGAL/coda and the HEMIOLA tell's
+metric reshape are carried but not yet placed/realised
+(`docs/Tier3_Design/cadence_notes.md`).
 
 ### Cadence budget (v1.3 item 2, OD-2 ruling)
 
@@ -86,23 +117,19 @@ inventions modulate more than they close; before v1.3 every arrival
 earned a stamp and the middle of every piece was a stamp-entry-stamp
 treadmill (third listening, observation 2).
 
-### `template_for(cadence_type: str, tension: float, is_final: bool) -> str`
+### Realisation menu — `realise(...)` (`cadence_policy.py`)
 
-PAC templates vary with the moment (v1.1 item 3c; thresholds in
-common/constants.py): a peak-tension intermediate PAC stamps
-`cadenza_doppia`, a hot final close `cadenza_trillata`, otherwise
-`cadenza_composta`. Non-PAC types keep their base template. The chosen
-name is stored on `CadenceSpec.template` so planner octave assignment
-and the renderer agree; all selected templates span 2 bars.
-
-"major" = principal key arrival to a major key (tonic, dominant).
-"minor" = arrival to a minor key, or a secondary or passing arrival.
-
-Note: "minor"-weight arrivals below the DC threshold produce HC.
-This covers all arrivals to a minor key (including the relative minor,
-which is a principal structural area but receives "minor" weight because
-its mode is minor) and all secondary or passing arrivals. The tension
-curve reaches them only through the DC row (v1.3 item 9).
+The realisation varies WITHIN a type, so one PAC is not always the same
+gesture. `policy.yaml` `realisation` lists, per type, an ordered menu of
+candidate templates with optional gates (a required tell and/or a minimum
+strength). `realise` keeps the candidates whose gates pass and whose template
+exists for the metre, then picks by the seeded `variant`. The last (ungated,
+metre-complete) candidate is the always-available default, so the result is
+never empty. Example (PAC): `cadenza_trillata` if the trill tell fires,
+`cadenza_doppia` if the suspension tell fires at strength >= 4, else
+`cadenza_composta`. The chosen name is stored on `CadenceSpec.template` so the
+planner's octave assignment and the renderer agree; every menu template for a
+2-bar type spans 2 bars (PHRYGIAN/HC span 1).
 
 ### `suspension_for(tension: float, inversion_interval: int) -> str | None`
 
@@ -134,7 +161,7 @@ would produce a 7-6 suspension in an already sparse texture.
 
 Returns the bars consumed by this cadence.
 For a 2-bar cadence with resolution at bar `b`: `range(b - 1, b + 1)`.
-For a 1-bar HC: `range(b, b + 1)`.
+For a 1-bar HC/PHRYGIAN: `range(b, b + 1)`.
 
 ---
 
@@ -152,35 +179,17 @@ is a correct musical choice, not an error. No fix is required.
 
 ## Tests
 
-### `test_plan_cadences_final_is_pac`
-Assert the last CadenceSpec has `cadence_type == "PAC"` and
-`bar == total_bars - 1`.
+Placement (`plan_cadences`) and the canonical policy (`cadence_policy`) are
+tested separately. The final cadence is always PAC; the last-cadence-PAC
+invariant lives in `validate_cadence_invariants`.
 
-### `test_plan_cadences_count`
-For a 3-area key journey: assert the result has 3 CadenceSpecs.
-
-### `test_plan_cadences_no_overlap`
-Assert no two CadenceSpecs in the result have overlapping bar ranges.
-
-### `test_plan_cadences_close_arrivals_merges`
-Assert that when two key arrivals are 2 bars apart, `plan_cadences`
-returns one fewer CadenceSpec (not a ValueError), and logs a warning.
-
-### `test_cadence_type_final`
-Assert `cadence_type_for(0.1, "final") == "PAC"`.
-
-### `test_cadence_type_major_high`
-Assert `cadence_type_for(0.8, "major") == "PAC"`.
-
-### `test_cadence_type_major_mid`
-Assert `cadence_type_for(0.45, "major") == "IAC"`.
-
-### `test_cadence_type_major_low`
-Assert `cadence_type_for(0.2, "major") == "HC"`.
-
-### `test_cadence_type_minor`
-Assert `cadence_type_for(0.9, "minor") == "DC"` and
-`cadence_type_for(0.5, "minor") == "HC"` (v1.3 item 9).
+The cadence-policy decisions and its falsifiable validator (a placed slot
+emitting a non-renderable type, a gated default realisation, a model with no
+final slot, a realisation requiring an undefined tell — each REJECTED by
+`load_policy`) are covered by `tests/cadence_policy_test.py`. The Phrygian
+stamp render is covered by `tests/cadence_renderer_test.py`. The minuet
+end-to-end (medial = DOUBLE-BAR authentic close, final = PAC, fault-clean) is
+covered by `tests/periodic_test.py`.
 
 ### `test_suspension_high`
 Assert `suspension_for(0.8, 9) == "4-3"` (4-3 permitted at Jv = -9).

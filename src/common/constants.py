@@ -152,9 +152,12 @@ CADENCE_TEMPLATE_FOR_TYPE: dict[str, str] = {
     "IAC": "cadenza_composta",
     "DC":  "cadenza_composta",
     "HC":  "half_cadence",
+    "PHRYGIAN": "phrygian_cadence",
 }
 
-CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC"})
+# PHRYGIAN is the minor iv6 -> V half close (finding #0071): a one-bar open
+# cadence whose defining gesture is the bass semitone descent (b)6 -> 5.
+CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC", "PHRYGIAN"})
 CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 
 # Cadence templates whose FIRST bar already opens on the pre-dominant
@@ -168,7 +171,7 @@ CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 # unaffected). A new template that opens on its pre-dominant must be
 # added here so the generator inherits the guard without edits (A001).
 CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
-    "cadenza_composta", "cadenza_doppia",
+    "cadenza_composta", "cadenza_doppia", "phrygian_cadence",
 })
 
 # ---------------------------------------------------------------------------
@@ -190,6 +193,48 @@ KRUMHANSL_MINOR: tuple[float, ...] = (
 # cadenza_trillata. Below the thresholds the plain composta stands.
 CADENCE_DOPPIA_MIN_TENSION: float = 0.70
 CADENCE_TRILLATA_MIN_TENSION: float = 0.40
+
+# ---------------------------------------------------------------------------
+# Canonical cadence policy (finding #0071; docs/Tier3_Design/cadence_notes.md)
+# ---------------------------------------------------------------------------
+# The slot/strength/type/tells tables are RULES, so they live in data (A003);
+# this file owns only the enumeration names, the file path, the seed salt, and
+# the two structure->slot tension thresholds.
+CADENCE_POLICY_PATH: Path = _ROOT / "data" / "cadences" / "policy.yaml"
+
+# Structural slots a cadence may fill (cadence_policy / policy.yaml keys).
+CADENCE_SLOT_FINAL: str = "final"
+CADENCE_SLOT_DOUBLE_BAR: str = "double-bar"
+CADENCE_SLOT_SECTION_END: str = "section-end"
+CADENCE_SLOT_PHRASE_EXTENSION: str = "phrase-extension"
+CADENCE_SLOT_PHRASE_ANTECEDENT: str = "phrase-antecedent"
+CADENCE_SLOT_CODA: str = "coda"
+CADENCE_SLOTS: frozenset[str] = frozenset({
+    CADENCE_SLOT_FINAL, CADENCE_SLOT_DOUBLE_BAR, CADENCE_SLOT_SECTION_END,
+    CADENCE_SLOT_PHRASE_EXTENSION, CADENCE_SLOT_PHRASE_ANTECEDENT,
+    CADENCE_SLOT_CODA,
+})
+
+# Cadence strength: inverse to distance from the end (5 = final stop, 1 = none).
+CADENCE_STRENGTH_FINAL: int = 5
+CADENCE_STRENGTH_MIN: int = 1
+CADENCE_STRENGTH_MAX: int = 5
+
+# Period "tells" (ornaments) a cadence may carry.
+CADENCE_TELL_SUSPENSION_4_3: str = "suspension-4-3"
+CADENCE_TELL_TRILL: str = "cadential-trill"
+CADENCE_TELL_HEMIOLA: str = "hemiola"
+
+# structure -> slot tension thresholds (assign_slot). At/above PEAK an interior
+# arrival refuses to close (phrase-extension -> deceptive); below OPEN it stays
+# open (phrase-antecedent -> half / phrygian); between, it closes authentically
+# (section-end -> PAC / IAC). PEAK reuses the historical DC trigger (v1.3 item 9).
+CADENCE_PEAK_TENSION: float = 0.75
+CADENCE_OPEN_TENSION: float = 0.35
+
+# Salt for the per-cadence variant draw (A005: RNG in the planner). Distinct
+# from the form salts so the cadence stream is decorrelated from bars/jitter.
+SEED_CADENCE_VARIANT_SALT: int = 419
 
 # Harmonic-interval quality by semitone class: imperfect consonances
 # carry the texture (1.0), perfect consonances are stable but empty

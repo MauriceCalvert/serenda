@@ -62,6 +62,31 @@ half_cadence:
       degrees: [1, 5]
       durations: ["1/2", "1/2"]
 
+# The Phrygian half cadence (#0071): minor iv6 -> V. The defining gesture is
+# the bass falling a semitone (b)6 -> 5 (the Phrygian step) while the soprano
+# steps up 4 -> 5; the outer voices converge to the octave on the dominant by
+# contrary motion. One bar, ending open on V (no tonic). The iv|V boundary
+# falls on the half-bar so the harmonic grid (_cadence_bar_protos PHRYGIAN)
+# spells it as iv first, dominant second. Minor only -- the selector emits it
+# only when the local key is minor.
+phrygian_cadence:
+  "3/4":
+    bars: 1
+    soprano:
+      degrees: [4, 5]
+      durations: ["3/8", "3/8"]
+    bass:
+      degrees: [6, 5]
+      durations: ["3/8", "3/8"]
+  "4/4":
+    bars: 1
+    soprano:
+      degrees: [4, 5]
+      durations: ["1/2", "1/2"]
+    bass:
+      degrees: [6, 5]
+      durations: ["1/2", "1/2"]
+
 comma:
   "3/4":
     bars: 1

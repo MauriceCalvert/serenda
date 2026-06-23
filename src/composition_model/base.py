@@ -131,6 +131,7 @@ class CompositionModel(ABC):
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
+        cadence_rng: "random.Random",
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         """The model-agnostic spine: the key-bar journey + the cadence plan.
 
@@ -153,6 +154,7 @@ class CompositionModel(ABC):
             scoring=scoring,
             templates_path=templates_path,
             inversion_interval=inversion_interval,
+            cadence_rng=cadence_rng,
         )
         return key_journey, cadences
 

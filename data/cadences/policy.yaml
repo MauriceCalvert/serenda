@@ -1,0 +1,74 @@
+# Canonical cadence policy (finding #0071; design docs/Tier3_Design/cadence_notes.md).
+#
+# A cadence is decided on three orthogonal, data-driven axes:
+#   1. structure -> slot            (cadence_planner.assign_slot, by tension/role)
+#   2. slot -> (strength, types)    (by_position; a seeded variant picks the type)
+#   3. type + strength + metre -> tells   (tells; the tells SELECT the realisation)
+#
+# Cadence strength is inverse to distance from the end: only the final close is
+# a full stop. Interior joints are weakened (open, deceptive) so the music keeps
+# moving. Period "tells" (hemiola in triple metre, the 4-3 suspension, the
+# cadential trill) attach automatically to strong authentic cadences and choose
+# the realisation template -- they are NOT predefined per piece (D005/A003).
+
+# The authentic family (V -> I closes). Tells that require an authentic cadence
+# test membership here.
+authentic: [PAC, IAC]
+
+# slot -> {strength, types in preference order}. The seeded variant indexes the
+# type list (modulo its length), so the same slot yields different types across
+# seeds and across positions in one piece. PHRYGIAN is filtered out in major
+# keys by the selector (it is the minor iv6 -> V close).
+by_position:
+  final:             {strength: 5, types: [PAC]}
+  double-bar:        {strength: 4, types: [IAC, PAC]}
+  section-end:       {strength: 4, types: [PAC, IAC, PHRYGIAN]}
+  phrase-extension:  {strength: 1, types: [DC]}
+  phrase-antecedent: {strength: 2, types: [HC, PHRYGIAN]}
+  # CODA / PLAGAL is carried for canonical completeness but not yet placed by any
+  # model (a plagal coda extends the piece past the final close -- a form change
+  # that needs its own audition). No slots_by_model entry lists it.
+  coda:              {strength: 2, types: [PLAGAL]}
+
+# composition_model -> which structural slots its form exposes. This is the
+# placement layer: a binary dance closes its halves and antecedents; a fugue /
+# prelude closes sections and lets interior joints stay open or deceptive. The
+# final close is universal.
+slots_by_model:
+  imitative:  [final, section-end, phrase-extension, phrase-antecedent]
+  figuration: [final, section-end, phrase-extension, phrase-antecedent]
+  periodic:   [final, double-bar, phrase-antecedent]
+
+# tell -> the conditions under which it attaches. A tell fires when the cadence
+# meets its minimum strength and (where required) is authentic / in triple metre.
+#   suspension-4-3  : sets the CadenceSpec.suspension field (via suspension_for).
+#   cadential-trill : selects a trill-bearing realisation template (trillata).
+#   hemiola         : WIRED, realisation pending -- recorded on the spec and
+#                     traced so a triple-metre dance can pick it up, but it does
+#                     not yet reshape the stamp (the metric reshape carries a
+#                     harmonic-grid seam risk that warrants its own audition).
+tells:
+  suspension-4-3:  {min_strength: 3, requires_authentic: true,  requires_triple: false}
+  cadential-trill: {min_strength: 4, requires_authentic: true,  requires_triple: false}
+  hemiola:         {min_strength: 4, requires_authentic: false, requires_triple: true}
+
+# type -> ordered realisation candidates. Each candidate names a template in
+# data/cadences/templates.yaml and optional gates (a required tell and/or a
+# minimum strength). The selector keeps the candidates whose gates pass AND
+# whose template exists for the metre, then picks by the seeded variant. The
+# last (ungated) candidate is the always-available default, so the list is never
+# empty. This is where one type (a PAC) realises as several different gestures.
+realisation:
+  PAC:
+    - {template: cadenza_trillata, requires_tell: cadential-trill}
+    - {template: cadenza_doppia,   requires_tell: suspension-4-3, min_strength: 4}
+    - {template: cadenza_composta}
+  IAC:
+    - {template: cadenza_doppia,   requires_tell: suspension-4-3, min_strength: 4}
+    - {template: cadenza_composta}
+  DC:
+    - {template: cadenza_composta}
+  HC:
+    - {template: half_cadence}
+  PHRYGIAN:
+    - {template: phrygian_cadence}

@@ -133,6 +133,28 @@ def check_render_hc_one_bar() -> None:
     assert [n.degree for n in soprano] == [3, 2]
 
 
+def check_render_phrygian_minor_half_close() -> None:
+    """The Phrygian half (#0071): minor iv6 -> V in one bar. Bass falls a
+    semitone (b)6 -> 5, soprano steps up 4 -> 5; the outer voices converge to
+    the octave on the dominant, and the stamp is checker-clean (no parallels)."""
+    spec: CadenceSpec = CadenceSpec(
+        bar=6, cadence_type="PHRYGIAN", local_key="Am", suspension=None, bars=1,
+        octaves={0: [4, 4], 1: [3, 3]}, template="phrygian_cadence",
+        slot="section-end", strength=4, tells=(),
+    )
+    notes: list[Note] = render_cadence(spec=spec, metre=METRE, templates_path=TEMPLATES)
+    assert len(notes) == 4
+    assert all(Fraction(5) <= n.onset < Fraction(6) for n in notes)
+    soprano: list[Note] = sorted((n for n in notes if n.voice == 0), key=lambda n: n.onset)
+    bass: list[Note] = sorted((n for n in notes if n.voice == 1), key=lambda n: n.onset)
+    assert [n.degree for n in soprano] == [4, 5]
+    assert [n.degree for n in bass] == [6, 5]
+    # Bass (b)6 -> 5 is a descending semitone; outer voices reach an octave on V.
+    assert bass[0].pitch - bass[1].pitch == 1
+    assert soprano[1].pitch - bass[1].pitch == 12
+    assert not _check_piece(notes=notes, metre=METRE), "phrygian stamp has faults"
+
+
 def check_render_iac_soprano_ends_on_mediant() -> None:
     notes: list[Note] = render_cadence(
         spec=_spec(cadence_type="IAC"),

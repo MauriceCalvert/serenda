@@ -74,3 +74,48 @@ Not yet designed. Candidate levers, to be ordered by ear:
 Any fix ships under the cycle's wire-but-zeroed + lab-audition discipline
 and closes only on an operator ear verdict, not a green checker. A new
 cadence-selection validator must ship with a fixture it rejects.
+
+## Implementation (landed; disposition stays `open` pending the ear)
+
+Built the canonical cadence engine the operator's design note
+(`docs/Tier3_Design/cadence_notes.md`) specifies. Three orthogonal,
+data-driven axes (`src/cadence/cadence_policy.py` + `data/cadences/policy.yaml`,
+A003):
+
+1. **structure -> slot** (`assign_slot`): final / double-bar / section-end /
+   phrase-extension / phrase-antecedent, read from `is_final` / `is_medial` /
+   arc tension. Replaces `cadence_type_for`'s raw-tension type table.
+2. **slot -> (strength, type)** (`cadence_for_slot`), a seeded `variant`
+   (A005: `random.Random(seed + SEED_CADENCE_VARIANT_SALT)` in the planner)
+   picking the type. This kills root cause 1: every model now reaches
+   HC / IAC / DC / PAC (and PHRYGIAN in minor) by slot; nothing hard-codes PAC
+   but the FINAL close. The periodic model's medial is the DOUBLE-BAR slot
+   (IAC or PAC by draw), no longer always PAC.
+3. **type + strength + metre -> tells** (`cadence_tells`), and the tells +
+   variant **select the realisation** (`realise`) from a per-type template
+   menu. This kills root cause 2: one PAC realises as composta / doppia /
+   trillata across positions and seeds, not one fixed formula.
+
+Selection is the only thing that changed; the renderer still stamps whatever
+`CadenceSpec.template` names. Added the new renderable **PHRYGIAN** type
+(minor iv6 -> V, one bar, bass (b)6 -> 5 semitone) — template, harmonic proto,
+invariant, renders checker-clean.
+
+Evidence: the ratified Full corpus (`briefs/full.yaml` seeds 13/42/3331) stays
+fault-clean and now reads `IAC->DC->PAC`, `DC->DC->PAC`, `PAC->DC->PAC`
+(was PAC-dominated); minuet medials draw IAC or PAC by seed; cross-run cadence
+output is deterministic per seed (A005). Provenance is in the trace
+(`L2 Cadence ... [slot sN template tells=...]`).
+
+Falsifiable validator: `cadence_policy.load_policy` cross-validation REJECTS a
+placed slot that emits a non-renderable type, a gated default realisation, a
+model with no FINAL slot, and a realisation requiring an undefined tell —
+fixtures in `tests/cadence_policy_test.py`.
+
+Deferred (wired/traced, realisation pending — see cadence_notes.md): the
+HEMIOLA tell's metric reshape (harmonic-grid seam risk) and the PLAGAL coda
+(piece-length change). EVADED/ELIDED remain the budget's passing-modulation
+demotion, not stamps.
+
+**Disposition stays `open`:** per the cycle bar this closes only on an operator
+ear verdict (audition the humanised default render), not the green checker.

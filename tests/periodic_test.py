@@ -110,8 +110,10 @@ def check_periodic_model_registered_and_named():
 
 def check_minuet_composes_symmetric_binary(dirs):
     """End-to-end: the minuet genre yields two symmetric halves split by a
-    medial PAC in the dominant, closing on a final PAC in the tonic, with
-    zero hard faults — and zero entries (the defining non-imitative shape)."""
+    medial authentic close in the dominant (the DOUBLE-BAR slot -- PAC or IAC
+    by the seeded draw, finding #0071), closing on a final PAC in the tonic,
+    with zero hard faults -- and zero entries (the defining non-imitative
+    shape)."""
     r = compose(
         brief_dict={"genre": "minuet", "seed": 3331, "home_key": "C"},
         output_dir=None, trace=False, humanise_profile=None,
@@ -121,8 +123,10 @@ def check_minuet_composes_symmetric_binary(dirs):
     cads = sorted(r.plan.cadences, key=lambda c: c.bar)
     assert len(cads) == 2
     medial, final = cads
-    assert medial.cadence_type == "PAC" and medial.local_key == "G"
+    assert medial.cadence_type in ("PAC", "IAC") and medial.local_key == "G"
+    assert medial.slot == "double-bar"
     assert final.cadence_type == "PAC" and final.local_key == "C"
+    assert final.slot == "final"
     assert final.bar == r.plan.total_bars
     assert medial.bar == r.plan.total_bars // 2  # symmetric halves
     errors = [f for f in r.faults if f.severity == "error"]

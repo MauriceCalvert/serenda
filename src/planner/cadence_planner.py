@@ -1,23 +1,35 @@
-"""Cadence planner — places cadences at key arrivals (spec:
-docs/Tier4_Specs/cadence_planner.md).
+"""Cadence planner — places cadences at key arrivals and selects each one
+through the canonical cadence policy (finding #0071; cadence_policy.py).
+Spec: docs/Tier4_Specs/cadence_planner.md.
 
-All cadences, including the final PAC, are planned here and rendered
-by cadence_renderer. The final PAC resolves at total_bars (the
-earlier spec draft said total_bars - 1, which leaves the last bar
-uncovered and contradicts formal_plan.als NoGaps; corrected in the
-spec alongside this implementation).
+The placement (which arrivals close, the budget, overlap) is unchanged.
+What changed is the SELECTION: the type now follows the structural slot
+(`assign_slot` by role/tension), not a raw-tension type table, so
+non-imitative genres no longer collapse to all-PAC; a seeded variant
+(A005: RNG in the planner) picks among the slot's permitted types and
+among the realisation templates, so cadences vary across positions in one
+piece and across seeds. All cadences, including the final PAC at
+total_bars, run through `build_cadence_spec`.
 """
 
 import logging
+import random
 from fractions import Fraction
 from pathlib import Path
 
+from cadence.cadence_policy import (
+    CadencePolicy,
+    assign_slot,
+    cadence_for_slot,
+    cadence_tells,
+    load_policy,
+    realise,
+)
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import (
     CADENCE_BUDGET_BARS_PER,
-    CADENCE_DOPPIA_MIN_TENSION,
-    CADENCE_TEMPLATE_FOR_TYPE,
-    CADENCE_TRILLATA_MIN_TENSION,
+    CADENCE_POLICY_PATH,
+    CADENCE_SLOT_FINAL,
     PIECE_MAX_SPACING_SEMITONES,
 )
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
@@ -30,32 +42,23 @@ _logger: logging.Logger = logging.getLogger(__name__)
 HC_BARS: int = 1
 FULL_CADENCE_BARS: int = 2
 
+# Types whose stamp spans a single bar (HC and the minor iv6 -> V phrygian
+# both end open on the dominant); everything else is a 2-bar full cadence.
+_ONE_BAR_TYPES: frozenset[str] = frozenset({"HC", "PHRYGIAN"})
 
-def cadence_type_for(tension: float, structural_weight: str) -> str:
-    """Type table (cadence_planner.md).
+# Types that resolve THROUGH a dominant to a goal chord, so a cadential
+# suspension over that dominant is meaningful (PAC/IAC -> tonic, DC -> vi).
+# HC / PHRYGIAN end on the dominant itself, so they carry no suspension.
+_AUTHENTIC_RESOLVING: frozenset[str] = frozenset({"PAC", "IAC", "DC"})
 
-    The DC rows: a peak-tension arrival refuses to close — the
-    deceptive resolution is the cheapest genuine surprise in the
-    system. v1.1 item 4 added the major row; v1.3 item 9 (operator:
-    resolve) adds the minor row — bass 5 -> 6 lands on the natural
-    submediant, the classic deception in minor, which the renderer's
-    DC substitution already supports. Final cadences are always PAC.
-    """
-    if structural_weight == "final":
-        return "PAC"
-    if structural_weight == "major":
-        if tension >= 0.75:
-            return "DC"
-        if tension >= 0.6:
-            return "PAC"
-        if tension >= 0.3:
-            return "IAC"
-        return "HC"
-    if structural_weight == "minor":
-        if tension >= 0.75:
-            return "DC"
-        return "HC"
-    assert False, f"Unknown structural_weight {structural_weight!r}"
+# Upper bound for the per-cadence variant draws (the value is only ever
+# taken modulo a short option list, so any wide range will do).
+_VARIANT_MAX: int = 1_000_000
+
+
+def _bars_for_type(cadence_type: str) -> int:
+    """Bars a cadence of this type consumes."""
+    return HC_BARS if cadence_type in _ONE_BAR_TYPES else FULL_CADENCE_BARS
 
 
 def suspension_for(tension: float, inversion_interval: int) -> str | None:
@@ -72,23 +75,70 @@ def cadence_bar_range(spec: CadenceSpec) -> range:
     return range(spec.bar - spec.bars + 1, spec.bar + 1)
 
 
-def template_for(cadence_type: str, tension: float, is_final: bool) -> str:
-    """Template selection by tension (v1.1 item 3c).
+def build_cadence_spec(
+    *,
+    bar: int,
+    slot: str,
+    local_key: str,
+    tension: float,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+    metre: tuple[int, int],
+    templates_path: Path,
+    policy: CadencePolicy,
+    inversion_interval: int,
+    cadence_rng: random.Random,
+) -> CadenceSpec:
+    """The canonical per-cadence pipeline shared by every composition_model:
+    slot -> (strength, type) -> tells -> realisation template -> octaves.
 
-    PACs vary with the moment: a peak-tension intermediate PAC stamps
-    the suspension-laden cadenza_doppia, a hot final close the
-    brilliant cadenza_trillata. All selected templates span 2 bars,
-    so CadenceSpec.bars and the coverage invariants are unaffected.
+    Two seeded draws (A005: RNG in the planner) decorrelate the type choice
+    from the realisation choice, so two same-type cadences can still wear
+    different gestures.
     """
-    if cadence_type != "PAC":
-        return CADENCE_TEMPLATE_FOR_TYPE[cadence_type]
-    if is_final:
-        if tension >= CADENCE_TRILLATA_MIN_TENSION:
-            return "cadenza_trillata"
-        return "cadenza_composta"
-    if tension >= CADENCE_DOPPIA_MIN_TENSION:
-        return "cadenza_doppia"
-    return "cadenza_composta"
+    is_minor: bool = not is_major(key=local_key)
+    is_triple: bool = metre[0] == 3
+    type_variant: int = cadence_rng.randint(0, _VARIANT_MAX)
+    real_variant: int = cadence_rng.randint(0, _VARIANT_MAX)
+
+    strength, cadence_type = cadence_for_slot(
+        policy=policy, slot=slot, variant=type_variant, is_minor=is_minor,
+    )
+    tells: tuple[str, ...] = cadence_tells(
+        policy=policy, ctype=cadence_type, strength=strength, is_triple=is_triple,
+    )
+    template_name: str = realise(
+        policy=policy, ctype=cadence_type, strength=strength, tells=tells,
+        metre=metre, variant=real_variant, templates_path=templates_path,
+    )
+    bars: int = _bars_for_type(cadence_type)
+    suspension: str | None = (
+        suspension_for(tension=tension, inversion_interval=inversion_interval)
+        if cadence_type in _AUTHENTIC_RESOLVING else None
+    )
+    octaves: dict[int, list[int]] = _octaves_for(
+        template_name=template_name,
+        local_key=local_key,
+        start_bar=bar - bars + 1,
+        arc=arc,
+        scoring=scoring,
+        total_bars=total_bars,
+        metre=metre,
+        templates_path=templates_path,
+    )
+    return CadenceSpec(
+        bar=bar,
+        cadence_type=cadence_type,
+        local_key=local_key,
+        suspension=suspension,
+        bars=bars,
+        octaves=octaves,
+        template=template_name,
+        slot=slot,
+        strength=strength,
+        tells=tells,
+    )
 
 
 def _octaves_for(
@@ -202,28 +252,34 @@ def plan_cadences(
     scoring: Scoring,
     templates_path: Path,
     inversion_interval: int,
+    cadence_rng: random.Random,
+    policy_path: Path = CADENCE_POLICY_PATH,
 ) -> list[CadenceSpec]:
     """One cadence per key arrival WITHIN THE BUDGET plus the final
     PAC at total_bars. Arrivals beyond the budget become passing
     modulations (v1.3 item 2): the key changes inside the episode, no
     stamp, no entry after it — lowest-tension arrivals demote first
-    (Bach's inventions modulate more than they close)."""
+    (Bach's inventions modulate more than they close).
+
+    Each surviving arrival's structural role is mapped to a slot
+    (`assign_slot`); the type, tells and realisation are then drawn
+    through the canonical policy (`build_cadence_spec`). The final close
+    is the FINAL slot (always PAC). Placement and demotion are unchanged."""
     assert len(key_journey) >= 1, "empty key journey"
 
+    policy: CadencePolicy = load_policy(policy_path)
     home_key: str = key_journey[0][1]
 
-    candidates: list[tuple[float, int, str, str]] = []  # (tension, bar, type, key)
-
-    # Intermediate: resolve one bar before each later arrival.
+    # (tension, resolution_bar, slot, local_key) — slot from role, not type.
+    candidates: list[tuple[float, int, str, str]] = []
     for arrival_bar, arrival_key in key_journey[1:]:
         resolution: int = arrival_bar - 1
         if resolution >= total_bars - 1:
             continue  # merges into the final cadence
         tension: float = arc_planner.tension_at(arc=arc, bar=resolution)
-        weight: str = "major" if is_major(key=arrival_key) else "minor"
-        ctype: str = cadence_type_for(tension=tension, structural_weight=weight)
+        slot: str = assign_slot(is_final=False, is_medial=False, tension=tension)
         local_key: str = key_at_bar(key_journey=key_journey, bar=resolution)
-        candidates.append((tension, resolution, ctype, local_key))
+        candidates.append((tension, resolution, slot, local_key))
 
     budget: int = cadence_budget(total_bars=total_bars)
     if len(candidates) > budget:
@@ -233,9 +289,9 @@ def plan_cadences(
         demoted: list[tuple[float, int, str, str]] = by_tension[
             : len(candidates) - budget
         ]
-        for tension, bar, ctype, local_key in demoted:
+        for tension, bar, slot, local_key in demoted:
             get_tracer().trace_decision(
-                f"L2 Cadence bar {bar} {local_key} {ctype} demoted: "
+                f"L2 Cadence bar {bar} {local_key} {slot} demoted: "
                 f"passing modulation (budget {budget}, tension "
                 f"{tension:.2f})"
             )
@@ -246,65 +302,48 @@ def plan_cadences(
         kept: set[int] = {c[1] for c in by_tension[len(candidates) - budget:]}
         candidates = [c for c in candidates if c[1] in kept]
 
-    planned: list[tuple[int, str, str]] = [
-        (bar, ctype, local_key) for _t, bar, ctype, local_key in candidates
-    ]
+    # Build specs in bar order so the seeded draws are deterministic, then the
+    # final close. Demoted candidates above never draw.
+    specs: list[CadenceSpec] = []
+    for tension, bar, slot, local_key in sorted(candidates, key=lambda c: c[1]):
+        specs.append(build_cadence_spec(
+            bar=bar, slot=slot, local_key=local_key, tension=tension,
+            arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+            templates_path=templates_path, policy=policy,
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+        ))
+    specs.append(build_cadence_spec(
+        bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
+        tension=arc_planner.tension_at(arc=arc, bar=total_bars),
+        arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+        templates_path=templates_path, policy=policy,
+        inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+    ))
 
-    # Final PAC resolves on the last bar, in the home key.
-    planned.append((total_bars, "PAC", home_key))
-
-    # Overlap demotion: earlier arrival drops when bar ranges collide.
-    accepted: list[tuple[int, str, str]] = []
-    for item in sorted(planned, key=lambda t: t[0]):
-        bar, ctype, local_key = item
-        bars: int = HC_BARS if ctype == "HC" else FULL_CADENCE_BARS
-        rng: set[int] = set(range(bar - bars + 1, bar + 1))
-        collision: tuple[int, str, str] | None = None
+    # Overlap demotion: earlier cadence drops when bar ranges collide.
+    accepted: list[CadenceSpec] = []
+    for spec in sorted(specs, key=lambda s: s.bar):
+        rng: set[int] = set(range(spec.bar - spec.bars + 1, spec.bar + 1))
+        collision: CadenceSpec | None = None
         for prev in accepted:
-            pbars: int = HC_BARS if prev[1] == "HC" else FULL_CADENCE_BARS
-            if rng & set(range(prev[0] - pbars + 1, prev[0] + 1)):
+            if rng & set(range(prev.bar - prev.bars + 1, prev.bar + 1)):
                 collision = prev
                 break
         if collision is not None:
             _logger.warning(
                 "cadence at bar %d (%s) demoted: overlaps cadence at bar %d; "
                 "key arrival treated as passing modulation",
-                collision[0], collision[1], bar,
+                collision.bar, collision.cadence_type, spec.bar,
             )
             accepted.remove(collision)
-        accepted.append(item)
+        accepted.append(spec)
 
-    specs: list[CadenceSpec] = []
-    for bar, ctype, local_key in sorted(accepted, key=lambda t: t[0]):
-        bars = HC_BARS if ctype == "HC" else FULL_CADENCE_BARS
-        is_final: bool = bar == total_bars
-        tension = arc_planner.tension_at(arc=arc, bar=bar)
-        template_name: str = template_for(
-            cadence_type=ctype, tension=tension, is_final=is_final,
-        )
-        specs.append(CadenceSpec(
-            bar=bar,
-            cadence_type=ctype,
-            local_key=local_key,
-            suspension=suspension_for(
-                tension=tension, inversion_interval=inversion_interval,
-            ),
-            bars=bars,
-            octaves=_octaves_for(
-                template_name=template_name,
-                local_key=local_key,
-                start_bar=bar - bars + 1,
-                arc=arc,
-                scoring=scoring,
-                total_bars=total_bars,
-                metre=metre,
-                templates_path=templates_path,
-            ),
-            template=template_name,
-        ))
+    specs = sorted(accepted, key=lambda s: s.bar)
+    for spec in specs:
         _logger.debug(
-            "cadence: bar %d %s (%s) in %s (final=%s)",
-            bar, ctype, template_name, local_key, is_final,
+            "cadence: bar %d %s (%s) slot=%s str=%s tells=%s in %s",
+            spec.bar, spec.cadence_type, spec.template, spec.slot,
+            spec.strength, spec.tells, spec.local_key,
         )
 
     assert specs[-1].cadence_type == "PAC" and specs[-1].bar == total_bars, (
