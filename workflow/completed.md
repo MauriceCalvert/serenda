@@ -42,6 +42,58 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (23:17) — Phase 2a — #0074 per-voice compass clamp + voice_instrument_model doc
+
+v1.7 Phase 2a. The #0074 compass clamp: gate each voice on the range of
+the instrument actually scored to it, not one piece-wide union over all
+voices (the consort-collapse hole).
+
+The scoring source and per-voice checker already existed (Phase 1). The
+fix is at the model:
+- Instrument.body (common/domain.py): physical-instrument identity. Two
+  bindings with the same body are the same physical instrument. The
+  harpsichord's two hands share body "harpsichord"; each consort voice's
+  body is its own instrument name.
+- Scoring.voice_compass(): group voices by body, union within each body,
+  give each voice its body's compass (A006). The driver gate calls it
+  instead of building the global union band.
+
+Also wrote the missing Phase-1 normative deliverable
+docs/Tier3_Design/voice_instrument_model.md â€” the canonical
+Form x Texture x Forces x Idiom decomposition, the binding object, the
+continuo-bass exception (OD-1), and the playability coupling. Its absence
+was found while doing 2a.
+
+Bob: nothing to hear. The clamp feeds only the fault dashboard, never the
+.note â€” no note moved. The keyboard render is byte-identical; the consort
+render is the same audio as before (a soft-synth plays the out-of-compass
+recorder notes regardless). 2a is a truth-in-reporting change: the engine
+now admits which consort notes a real recorder could not play. Bob
+abstains on a silent change.
+
+Chaz: the union-collapse hole is closed at the model, not patched at the
+gate â€” voice_compass reaches the instrument through Scoring (A006), and
+the body grouping is the one fact that distinguishes a keyboard's two
+hands (one body, shared compass â€” the union is the correct degenerate
+case) from a consort (N bodies, N tight gates). The keyboard stays
+byte-identical by construction (one body -> the old union); proven both
+ways by the fixture. The detector/prevent split is honoured: #0074 is the
+driver gate (detector, D010); the 35 below-floor consort breaches it now
+exposes are the generator-prevention side, filed as #0079 rather than
+papered over with a downstream transpose (D008).
+
+Falsifiable fixture tests/playability_compass_test.py (3 checks): a
+soprano/bass recorder consort faults a bass-register pitch on the soprano
+voice AND pins that the old union band leaves it silent; the keyboard
+case asserts shared body + clean hand redistribution. Doc drift fixed in
+playability.md sec7/sec10 (stale union code block; the "only harpsichord
+loads" claim, stale since Phase 1).
+
+#0074 implemented + Resolution. Filed #0079 (consort below-floor breaches,
+generator prevent). validate.py OK (78 findings). Full tests/ suite green
+(706 passed); operator runs runtests.cmd. Composed invention_C_42 (1
+error, unchanged) and sinfonia_C_42 (35 range faults, all below-floor).
+
 ## 2026-06-23 (22:49) — Close #0076 — sinfonia cs2 reject-at-source
 
 #0076 (HIGH), found by the joint-3 spike's multi-seed sweep: the sinfonia

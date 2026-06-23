@@ -124,6 +124,10 @@ def harpsichord_scoring() -> Scoring:
             tessitura_high=int(tess_high) if tess_high is not None else None,
             tessitura_low=int(tess_low) if tess_low is not None else None,
             gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
+            # Both hands ride ONE physical harpsichord: same body, so the
+            # compass clamp (#0074) unions them — a line crossing into the
+            # other hand's register is keyboard writing (S001), not a fault.
+            body="harpsichord",
         )
 
     return Scoring(
@@ -173,6 +177,10 @@ def _monophonic_instrument(name: str) -> Instrument:
         tessitura_high=int(tess_high) if tess_high is not None else None,
         tessitura_low=int(tess_low) if tess_low is not None else None,
         gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
+        # One consort voice = its own physical instrument: its own body, so
+        # the compass clamp (#0074) gates this voice on THIS instrument's
+        # range alone, not the consort-wide union.
+        body=name,
     )
 
 
@@ -634,16 +642,14 @@ def compose(
     tracer.trace_render_total(total_notes=len(all_notes))
 
     # --- Piece-level hard-fault gate (acceptance criterion 2).
-    # Hard range = the INSTRUMENT's span for every voice. The per-hand
-    # actuator ranges drive register planning (texture), but a voice
-    # line crossing into the other hand's territory is ordinary
-    # keyboard writing, not a fault (S001: performance practice — hand
-    # redistribution — is out of scope).
-    inst_lo: int = min(i.sounding_low for i in scoring.assignments.values())
-    inst_hi: int = max(i.sounding_high for i in scoring.assignments.values())
-    voice_ranges: dict[int, tuple[int, int]] = {
-        v: (inst_lo, inst_hi) for v in scoring.assignments
-    }
+    # Hard range = each voice clamped to the compass of the physical
+    # instrument it rides (#0074). On a keyboard the two hands share one
+    # body, so this is the union of both hands' ranges — a line crossing
+    # into the other hand's territory is ordinary keyboard writing, not a
+    # fault (S001). On a consort each voice rides a distinct instrument and
+    # gets its own tight compass, closing the consort-collapse hole where
+    # the piece-wide union let a soprano voice take a bass-register pitch.
+    voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,

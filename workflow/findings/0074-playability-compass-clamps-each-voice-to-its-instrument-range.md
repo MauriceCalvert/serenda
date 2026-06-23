@@ -5,7 +5,7 @@ severity: medium
 scope: driver
 rules: [A006, L017, D010]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Playability, compass clamp: gate each voice on its own instrument's range
@@ -71,3 +71,43 @@ still NOT fault on ordinary hand redistribution (the union case survives).
 
 Related: #0075 (full playability — reach/polyphony/leaps), playability.md
 §5 (range = effortless compass), §10 (standing gaps).
+
+## Resolution
+
+The scoring source already existed (Phase 1: `scoring_from_forces` loads
+one instrument per voice; the checker's `_check_ranges` is already
+per-voice). The defect was purely the driver collapsing every voice to
+one piece-wide union band. Closed at the model:
+
+- `Instrument.body` (`common/domain.py`) carries the physical-instrument
+  identity: two bindings with the same body are the same physical
+  instrument. `harpsichord_scoring` sets both hands to body
+  `"harpsichord"`; `_monophonic_instrument` sets each consort voice's
+  body to its own name.
+- `Scoring.voice_compass()` groups voices by body, unions within each
+  body, and gives each voice its body's compass (A006 — through the
+  model). The driver gate (`driver.py`) now calls it instead of building
+  the global union.
+
+A keyboard is one body, so both hands get the same union compass the old
+code produced — the 2-voice corpus is byte-identical (and the `.note`
+never consumed `voice_ranges` anyway: the clamp feeds only the fault
+dashboard, not the composition). A consort gets N tight gates, closing
+the collapse hole.
+
+Falsifiable fixture `tests/playability_compass_test.py`: a soprano
+recorder [72,95] / bass recorder [53,76] consort — pitch 55 on the
+soprano voice (legal in the union [53,95], a fifth below the soprano
+floor) now raises a `range` fault, and the test pins that the *old union*
+band leaves it silent (so a regression to the union stops discriminating
+and fails the test). The keyboard case asserts the hands share one body
+and a right-hand line dipping into left-hand register stays clean.
+
+Verified by compose: keyboard `invention_C_42` unchanged (1 error, the
+pre-existing voice_crossing); consort `sinfonia_C_42` now reports 35
+`range` faults — all voices below their recorder's floor, the breaches
+the union masked. Those are the *generator-prevention* side (D010),
+filed as **#0079**; #0074 is the detector and is satisfied. Doc drift
+fixed in `playability.md` §7 (the union code block and the "only
+harpsichord is loaded" claim, stale since Phase 1) and the new
+`voice_instrument_model.md` §5.

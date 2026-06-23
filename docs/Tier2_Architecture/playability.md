@@ -269,15 +269,20 @@ behaviour.
 | Field | Read by | Effect |
 |---|---|---|
 | `actuators[].name` | `driver`, `exordium_writer` | locate `right_hand` / `left_hand` |
-| `actuators[].range` | `driver` → `Instrument.sounding_*` | hard range fault (§8) |
+| `actuators[].range` | `driver` → `Instrument.sounding_*` | per-voice compass clamp (§8) |
 | `actuators[].tessitura_high` | `driver`, `exordium_writer` | register ceiling, exordium budget |
 | `actuators[].tessitura_low` | `driver` | register floor |
 
-…and **only from `harpsichord.yaml`**. The driver hard-wires the
-harpsichord scoring (v1 plan ruling 2); no other instrument file is
-loaded by the live pipeline. `violin.yaml`, the recorders,
-`flute_concert.yaml`, `piano.yaml`, and `viol_bass.yaml` are a
-documented library that nothing currently reads.
+The driver loads **two scoring paths** (v1.7 Forces, A003): the default
+`harpsichord_scoring()` (the duet — one body, both hands) when a genre
+names no `forces:`, and `scoring_from_forces()` (one monophonic
+instrument per voice) when it does. So the recorders are live data for a
+consort genre (`sinfonia`), and the range of each scored instrument is
+enforced per voice (§8, #0074). `violin.yaml`, `flute_concert.yaml`,
+`piano.yaml`, `cello.yaml`, the oboe/bassoon, and `viol_bass.yaml` remain
+a documented library no genre scores yet — their `range` would be live
+the moment a `forces:` named them; everything past `range` (reach,
+polyphony) is still inert (below).
 
 ### Declared but inert (no consumer in `src/`)
 
@@ -383,11 +388,14 @@ not yet exist (§10) — author with care; the data is unchecked.
 
 - **Reach and polyphony unenforced.** The entire `reach` block,
   `max_simultaneous`, and `actuators[].max_leap` have no consumer (§7).
-  Closing this means a playability evaluator that, given a chord or a
-  passage and an instrument, decides reachability from the reach model —
-  and a scoring path that loads instruments other than the hard-wired
-  harpsichord. Until then the model under-constrains: any pitch in range
-  is deemed playable regardless of chordal density or string geometry.
+  The scoring path that loads non-harpsichord instruments now exists
+  (v1.7 Forces, `scoring_from_forces`), and the per-voice `range` clamp
+  is live (#0074). What is still missing is a playability evaluator that,
+  given a chord or a passage and an instrument, decides reachability from
+  the reach model — #0075. Until then the model under-constrains: any
+  pitch in a voice's compass is deemed playable regardless of chordal
+  density or string geometry (no consort voice emits a chord today, so
+  nothing fails on it yet).
 - **No schema validator.** Nothing in `tests/` enumerates
   `data/instruments/` or rejects a malformed file. A falsifiable
   validator (with fixtures it must reject — a missing `range`, a

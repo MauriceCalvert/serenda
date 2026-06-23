@@ -95,6 +95,13 @@ class Instrument:
     # unchanged; a consort instrument (recorder = 74) overrides it from its
     # YAML, so the SAT consort no longer plays back as a harpsichord (TV-3).
     gm_program: int = MIDI_PROGRAM_HARPSICHORD
+    # Physical-instrument identity (#0074, voice_instrument_model.md §3):
+    # two bindings with the same body are the SAME physical instrument — a
+    # keyboard's two hands ride one harpsichord, so they share one body and
+    # one playable compass; a consort's voices each have their own body.
+    # Empty falls back to `name` in voice_compass(), so a bare Instrument
+    # still groups sanely by its own name (one voice, one body).
+    body: str = ""
 
     def __post_init__(self) -> None:
         assert self.tessitura_high is None or (
@@ -129,6 +136,34 @@ class Instrument:
 class Scoring:
     assignments: dict[int, Instrument]  # voice_index -> Instrument
     preferences: dict[int, str]         # voice_index -> "high" | "mid" | "low"
+
+    def voice_compass(self) -> dict[int, tuple[int, int]]:
+        """Per-voice hard playable compass (#0074, voice_instrument_model.md
+        §5): each voice clamps to the full sounding range of the *physical
+        instrument* it rides, grouped by `Instrument.body`.
+
+        Voices sharing one body (a keyboard's two hands) share that body's
+        UNION compass — a hand straying into the other's register is
+        performance practice (S001), not a fault, so the union is the
+        correct degenerate case there. Voices on distinct bodies (a
+        consort) each clamp to their own instrument. The old driver
+        collapsed EVERY voice to one piece-wide union, which is the
+        consort-collapse hole this method closes: on a recorder consort
+        the global union widens to [lowest_low, highest_high] and a
+        soprano voice handed a bass pitch passed the gate.
+
+        A keyboard (single body) returns the same union for both voices as
+        the old code did, so the 2-voice corpus is byte-identical."""
+        by_body: dict[str, list[int]] = {}
+        for voice, inst in self.assignments.items():
+            by_body.setdefault(inst.body or inst.name, []).append(voice)
+        compass: dict[int, tuple[int, int]] = {}
+        for voices in by_body.values():
+            lo: int = min(self.assignments[v].sounding_low for v in voices)
+            hi: int = max(self.assignments[v].sounding_high for v in voices)
+            for v in voices:
+                compass[v] = (lo, hi)
+        return compass
 
 
 @dataclass(frozen=True)
