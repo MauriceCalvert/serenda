@@ -235,10 +235,32 @@ fallback if the ear prefers it.)
    solo-only suite could not see (the #0023 `pre`-attack fallback). No caller
    uses the multi-voice path yet, so composition output is unchanged; sub-step
    3 wires it into the renderer.
-3. Layer the third (middle) voice: solve its line against the frozen pair
-   and assemble three-voice notes.
+3. **DONE.** The interior voice is layered against the frozen outer pair in
+   `render_episode` (`_layer_middle_voice`) and assembled in `_degrees_to_notes`.
+   It rides the MERGED grid of the two outer voices (the sorted union of their
+   attack onsets), so every realised vertical with either outer voice is a
+   middle grid position — closing the #0023 realised-parallel leak the
+   per-voice grid left open (the same reason solve_episode_pair merges). The
+   solve uses oriented interval classes (an outer voice a fifth ABOVE the
+   middle must read as a fifth, not a fourth — the unoriented legacy convention
+   missed the upper-voice parallels) and soft-last-knot window escalation
+   (2 -> 4 -> 7), so the hard-constrained solve closes cleanly rather than
+   relaxing into a parallel; the D015 guaranteed-feasible relaxation is the
+   never-yet-fired backstop. The middle ALWAYS sounds (no rest, no
+   single-neighbour fallback — either reintroduces the dropped voice's clash).
+   *Result:* the sinfonia gains 50 clean episode-middle notes (voice 1:
+   26 -> 76) with ZERO new errors; the outer pair is byte-identical to before
+   and the five two-voice genres are unchanged to the byte. The 12 remaining
+   errors are the pre-existing ENTRY-placed middle's range breaches (bars 4-6),
+   untouched here — that is the entry side, item 4/the T1b-entry work. The new
+   warnings are the reactive middle's soft flaws (G1): strong-beat dissonances
+   the solver prices but does not veto, an occasional 1-2 voice crossing, an
+   exposed 2nd — the material the T4 audition weighs for the B->A gate.
 4. Planner completeness: the middle voice's own `register`/`opening_octave`
-   (the pair is already populated) and its rhythm/figuration budget.
+   (NOW anchored on the tonic in its register, _compute_octaves) and its
+   rhythm/figuration budget (today it rides the merged outer grid). The
+   ENTRY-placed middle's register breach (the 12 sinfonia errors) is the
+   matching entry-side fix.
 
 This is the 1–2 week critical path; built and pipeline-checked in the
 sub-steps above, not one shot. Sub-step 1 landed @<commit>.

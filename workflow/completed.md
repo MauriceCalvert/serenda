@@ -1,5 +1,51 @@
 # Completed
 
+## 2026-06-23 (20:50) — Three-voice T1b sub-step 3 — episode middle voice layered
+
+Layered the interior voice against the frozen outer pair in render_episode
+(_layer_middle_voice) and assembled it in _degrees_to_notes. The middle has
+no skeleton (D005, computed); it rides the MERGED grid of the two outer
+voices (sorted union of their attack onsets) so every realised vertical with
+either outer voice is one of its grid positions â€” closing the #0023 realised-
+parallel leak the per-voice grid left open (the same reason solve_episode_pair
+merges).
+
+Three solver additions, all gated so the two-voice path is byte-identical:
+- ORIENTED interval classes (oriented_intervals). The legacy single-voice
+  solve measured (this - neighbour) % 7, correct only for a neighbour BELOW.
+  A middle has a neighbour ABOVE; a fifth up read as a fourth (class 3) and
+  its parallel slipped the perfect-class veto. Oriented by is_above it reads
+  as the fifth it is and is caught. This was THE bug behind the leaked
+  parallels; the falsifiable fixture proves the unoriented path misses it.
+- SOFT last knot (soft_last_window/pull), the single-voice analogue of
+  solve_episode_pair's knot_soft_last: a free line's close deviates within a
+  window (escalated 2->4->7) so the HARD solve closes cleanly instead of
+  relaxing into a parallel.
+- _pl_range_and_octave returns the re-anchored octave so the middle's base_pos
+  and pl bounds share one frame (realising in a different octave than the
+  bounds were measured against threw the voice an octave low, off-instrument).
+
+The middle ALWAYS sounds: hard solve with soft-close escalation, then the
+sanctioned D015 guaranteed-feasible relaxation as a never-yet-fired backstop.
+NO rest and NO single-neighbour fallback â€” either reintroduces the dropped
+voice's clash.
+
+Bob (perceptual): the sinfonia's episodes now carry a third recorder line
+instead of falling to a duet. It is a reactive inner voice (subordinate, not
+co-equal â€” the named gap G1), but it sounds with the pair, not against it.
+(Truthful consort timbres still pending: the .mid stamps harpsichord on every
+channel â€” next.)
+
+Chaz (architectural): +50 clean episode-middle notes (voice 1: 26 -> 76),
+ZERO new errors. Outer pair byte-identical to before; the five two-voice
+genres unchanged to the .note byte. The 12 remaining sinfonia errors are the
+pre-existing ENTRY-placed middle's range breaches (bars 4-6), untouched â€” the
+entry side, a separate fix. The +7 warnings are the reactive middle's soft
+flaws (strong-beat dissonances priced-not-vetoed, an occasional crossing, an
+exposed 2nd) â€” the T4 audition's B->A material. 99 solver+episode +
+127 checker/driver/cadence/humanise tests green; validate.py green. Full
+suite not run (standing convention) â€” flag runtests.cmd.
+
 ## 2026-06-23 (19:30) — Three-voice T1b sub-step 2 — frozen multi-voice solver context
 
 Generalized episode_solver._find_path from a single existing_voice

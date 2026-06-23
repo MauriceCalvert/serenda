@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from fractions import Fraction
 
-from common.constants import EPISODE_DRIFT_CAP_DIATONIC
+from common.constants import EPISODE_DRIFT_CAP_DIATONIC, MIDDLE_VOICE_ANCHOR_DEGREE
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -816,6 +816,20 @@ def _compute_octaves(
             degrees=list(skeleton.lower_degrees),
             key=key,
             register=register[follower],
+        )
+
+    # Interior (middle) voices have no skeleton line — they are layered as a
+    # computed free line against the frozen outer pair (three_voice_texture.md
+    # T1b sub-step 3, D005). They still need an anchor octave for the layering
+    # solve's pl-zero reference; anchor each on the tonic (degree 1) inside its
+    # own register. For two voices this loop is empty (lead + follower already
+    # cover {0, 1}), so two-voice octaves are unchanged.
+    for voice in sorted(register):
+        if voice in octaves:
+            continue
+        octaves[voice] = _assign_octaves(
+            degrees=[MIDDLE_VOICE_ANCHOR_DEGREE], key=key,
+            register=register[voice],
         )
 
     return octaves

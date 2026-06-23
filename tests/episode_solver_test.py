@@ -1245,3 +1245,81 @@ class CheckFrozenMultiVoiceContext:
                 pl_low=-7, pl_high=7, opening_degree=1,
                 metre=(4, 4), mode="major",
             )
+
+
+class CheckOrientedAndSoftLastKnot:
+    """Two layering features (three_voice_texture.md T1b sub-step 3):
+    oriented interval classes (a parallel with an ABOVE neighbour must read as
+    the perfect class it is, not its complement) and a soft last knot (a free
+    line's close may deviate within a window to clear a pinned conflict). Both
+    are off by default — the two-voice path is byte-identical — so each ships
+    with a fixture that FAILS without the flag."""
+
+    _GRID3: list[tuple[Fraction, Fraction]] = [
+        (Fraction(0), Fraction(1, 4)),
+        (Fraction(1, 4), Fraction(1, 4)),
+        (Fraction(1, 2), Fraction(1, 4)),
+    ]
+    _ASCEND_KNOTS: list[EpisodeKnot] = [
+        EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+        EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+        EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+    ]
+    # A neighbour a fifth ABOVE the line, ascending in lock-step: a parallel
+    # fifth at every step. Measured (this - neighbour) it reads as class 3 (a
+    # fourth) and slips the perfect-class veto; oriented (neighbour - this) it
+    # is class 4 and is caught.
+    _ABOVE_FIFTH: FrozenNeighbour = FrozenNeighbour(
+        degrees=(5, 6, 7), pitch_levels=(0, 1, 2),
+        opening_degree=5, is_above=True, reg_off=0,
+    )
+
+    def _solve(self, oriented: bool):
+        return solve_episode_voice(
+            rhythm_grid=self._GRID3, knots=self._ASCEND_KNOTS,
+            existing_voice=None, frozen_neighbours=(self._ABOVE_FIFTH,),
+            pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major", oriented_intervals=oriented,
+        )
+
+    def check_unoriented_misses_parallel_with_above_neighbour(self) -> None:
+        # The bug the orientation flag exists to fix: measured the legacy way,
+        # the parallel fifth with the upper voice is invisible and accepted.
+        assert self._solve(oriented=False) is not None
+
+    def check_oriented_rejects_parallel_with_above_neighbour(self) -> None:
+        # Oriented, the same line is a parallel fifth and is rejected.
+        assert self._solve(oriented=True) is None
+
+    def check_soft_last_knot_clears_a_pinned_spacing_breach(self) -> None:
+        # The final knot is pinned a 25th above the neighbour — beyond the
+        # spacing ceiling, so every approach is hard-vetoed and the hard solve
+        # is infeasible. A soft window lets the close drop to a reachable
+        # level, so the line exists; the pull keeps it as near the anchor as
+        # the ceiling permits.
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+        ]
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+            EpisodeKnot(onset=Fraction(1, 4), degree=5, pitch_level=25),
+        ]
+        nb = FrozenNeighbour(
+            degrees=(1, 1), pitch_levels=(0, 0),
+            opening_degree=1, is_above=False, reg_off=0,
+        )
+        kwargs = dict(
+            rhythm_grid=grid, knots=knots, existing_voice=None,
+            frozen_neighbours=(nb,), pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major",
+        )
+        assert solve_episode_voice(**kwargs) is None
+        soft = solve_episode_voice(
+            **kwargs, soft_last_window=10, soft_last_pull=2.0,
+        )
+        assert soft is not None
+        # The close deviated from the pinned anchor to a level inside the
+        # spacing ceiling (<= 21 above the neighbour at pl 0).
+        assert soft.pitch_levels[-1] != 25
+        assert soft.pitch_levels[-1] <= 21

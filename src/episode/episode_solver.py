@@ -995,8 +995,30 @@ def _find_path(
     final_pl: int | None,
     config: SolverConfig,
     hard_constraints: bool,
+    soft_last_window: int = 0,
+    soft_last_pull: float = 0.0,
+    oriented_intervals: bool = False,
 ) -> SolverResult | None:
     n: int = len(grid)
+    # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
+    # legacy single-neighbour solve measures every vertical class as
+    # (this_voice - neighbour) % 7, which is correct only when the neighbour is
+    # BELOW (the two-voice follower convention). A middle voice has a neighbour
+    # ABOVE it (an outer voice a fifth up reads as a "fourth", class 3, so its
+    # parallel fifth slips past the perfect-class veto). When oriented_intervals
+    # is set, each neighbour's class is measured lower->upper by its is_above,
+    # matching solve_episode_pair. Off by default, so the legacy path (and a
+    # below-neighbour, where oriented == legacy) is byte-identical.
+    # Soft last knot (three_voice_texture.md T1b sub-step 3): a free computed
+    # line (the layered middle voice) has no structural final pitch, only an
+    # anchor it is pulled toward. When soft_last_window > 0 the final knot may
+    # deviate up to that many diatonic steps from its anchor, paying
+    # soft_last_pull per step, so the solver can close on a clean vertical
+    # instead of failing on a pinned one — the single-voice analogue of
+    # solve_episode_pair's knot_soft_last. Zero (the default) keeps the final
+    # knot a hard pin, byte-identical to the old behaviour.
+    soft_last: bool = soft_last_window > 0 and n >= 2 and grid[-1].is_knot
+    soft_last_anchor: int | None = grid[-1].knot_pl if soft_last else None
 
     # Frozen multi-voice context (three_voice_texture.md T1b sub-step 2).
     # `neighbours` is empty for a solo line and a one-element tuple for the
@@ -1116,7 +1138,17 @@ def _find_path(
         # Legal pitch levels at this position
         if gp.is_knot:
             assert gp.knot_pl is not None
-            legal_pls: list[int] = [gp.knot_pl]
+            if soft_last and t == n - 1:
+                # The final knot may deviate within +/- the soft window
+                # (clamped to range), paying the pull toward its anchor below.
+                legal_pls: list[int] = [
+                    pl for pl in range(
+                        gp.knot_pl - soft_last_window, gp.knot_pl + soft_last_window + 1
+                    )
+                    if pl_low <= pl <= pl_high
+                ] or [gp.knot_pl]
+            else:
+                legal_pls = [gp.knot_pl]
         else:
             legal_pls = list(range(pl_low, pl_high + 1))
 
@@ -1196,10 +1228,13 @@ def _find_path(
                         diss_any: bool = False
                         for j in range(n_nb):
                             ld_j: int = lcd[j]
+                            if oriented_intervals and nb_above[j]:
+                                iv_susp: int = (ld_j - curr_deg) % 7
+                            else:
+                                iv_susp = (curr_deg - ld_j) % 7
                             if (
                                 _tri_lookup[curr_deg][ld_j]
-                                or ((curr_deg - ld_j) % 7)
-                                not in CONSONANT_INTERVAL_CLASSES
+                                or iv_susp not in CONSONANT_INTERVAL_CLASSES
                             ):
                                 diss_any = True
                                 break
@@ -1242,8 +1277,12 @@ def _find_path(
                             # (#0023 realised-parallel leak).
                             l_dir: int = lcv[j] - lpar[j]
                             if f_dir != 0 and l_dir != 0:
-                                prev_iv: int = (prev_deg - lpard[j]) % 7
-                                curr_iv: int = (curr_deg - lcd[j]) % 7
+                                if oriented_intervals and nb_above[j]:
+                                    prev_iv: int = (lpard[j] - prev_deg) % 7
+                                    curr_iv: int = (lcd[j] - curr_deg) % 7
+                                else:
+                                    prev_iv = (prev_deg - lpard[j]) % 7
+                                    curr_iv = (curr_deg - lcd[j]) % 7
                                 if (
                                     prev_iv in PERFECT_INTERVAL_CLASSES
                                     and curr_iv in PERFECT_INTERVAL_CLASSES
@@ -1257,7 +1296,7 @@ def _find_path(
                                     f_step: int = f_dir if f_dir > 0 else -f_dir
                                     l_step: int = l_dir if l_dir > 0 else -l_dir
                                     if f_step >= 2 and l_step >= 2:
-                                        curr_iv2: int = (curr_deg - lcd[j]) % 7
+                                        curr_iv2 = curr_iv
                                         if curr_iv2 in PERFECT_INTERVAL_CLASSES:
                                             vetoed = True
                                             break
@@ -1353,6 +1392,15 @@ def _find_path(
                         d_cont = -d_cont
                     total_c += cfg_contour_per_step * d_cont
 
+                # Soft last-knot pull: a deviating final knot pays toward its
+                # anchor, so the solver keeps the anchor exact unless a clean
+                # close needs a step away (inert when soft_last is off).
+                if soft_last and t == n - 1 and cpl != soft_last_anchor:
+                    d_anchor: int = cpl - soft_last_anchor
+                    if d_anchor < 0:
+                        d_anchor = -d_anchor
+                    total_c += soft_last_pull * d_anchor
+
                 # === PAIRWISE COSTS (only with leader) ===
                 # Folded over every frozen neighbour: each contributes its full
                 # pairwise cost, summed in tuple order. For a single neighbour
@@ -1383,12 +1431,18 @@ def _find_path(
 
                         # Direct perfect cost
                         if f_dir2 != 0 and l_dir2 != 0 and f_dir2 * l_dir2 > 0:
-                            arr_iv: int = (curr_deg - lcd_j) % 7
+                            if oriented_intervals and above_j:
+                                arr_iv: int = (lcd_j - curr_deg) % 7
+                            else:
+                                arr_iv = (curr_deg - lcd_j) % 7
                             if arr_iv in PERFECT_INTERVAL_CLASSES:
                                 total_c += cfg_direct_perfect
 
                         # Dissonance at departure (evaluate prev note)
-                        iv_prev: int = (prev_deg - lpd_j) % 7
+                        if oriented_intervals and above_j:
+                            iv_prev: int = (lpd_j - prev_deg) % 7
+                        else:
+                            iv_prev = (prev_deg - lpd_j) % 7
                         is_tri: bool = _tri_lookup[prev_deg][lpd_j]
                         tri_cost: float = cfg_tritone if is_tri else 0.0
 
@@ -1444,7 +1498,10 @@ def _find_path(
 
                         # Interval quality (strong beats)
                         if curr_bi == 2:
-                            iv_q: int = (curr_deg - lcd_j) % 7
+                            if oriented_intervals and above_j:
+                                iv_q: int = (lcd_j - curr_deg) % 7
+                            else:
+                                iv_q = (curr_deg - lcd_j) % 7
                             if iv_q in PERFECT_INTERVAL_CLASSES:
                                 total_c += cfg_perfect_strong
 
@@ -1483,9 +1540,11 @@ def _find_path(
         if not curr_cost_map:
             return None
 
-    # Termination: find lowest-cost state at final beat
+    # Termination: find lowest-cost state at final beat. A soft last knot has
+    # no fixed target (its anchor only pulls), so any windowed final pl wins on
+    # cost — do not pin the termination to the anchor.
     final_target: int | None = final_pl
-    if final_target is None and grid[-1].is_knot:
+    if final_target is None and grid[-1].is_knot and not soft_last:
         final_target = grid[-1].knot_pl
 
     best_state: State | None = None
@@ -1557,6 +1616,9 @@ def solve_episode_voice(
     config: SolverConfig | None = None,
     hard_constraints: bool = True,
     frozen_neighbours: tuple[FrozenNeighbour, ...] | None = None,
+    soft_last_window: int = 0,
+    soft_last_pull: float = 0.0,
+    oriented_intervals: bool = False,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -1699,6 +1761,9 @@ def solve_episode_voice(
         final_pl=final_pl,
         config=cfg,
         hard_constraints=hard_constraints,
+        soft_last_window=soft_last_window,
+        soft_last_pull=soft_last_pull,
+        oriented_intervals=oriented_intervals,
     )
 
     return result
