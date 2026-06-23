@@ -30,6 +30,7 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_PROFILE,
+    MIDI_PROGRAM_HARPSICHORD,
 )
 from common.domain import (
     EntrySpec,
@@ -106,6 +107,8 @@ def harpsichord_scoring() -> Scoring:
     rh: dict = actuators["right_hand"]
     lh: dict = actuators["left_hand"]
 
+    gm: object = data.get("gm_program")
+
     def _inst(name: str, actuator: dict) -> Instrument:
         rng: list[int] = actuator["range"]
         tess_high: object = actuator.get("tessitura_high")
@@ -120,6 +123,7 @@ def harpsichord_scoring() -> Scoring:
             monophonic=True,
             tessitura_high=int(tess_high) if tess_high is not None else None,
             tessitura_low=int(tess_low) if tess_low is not None else None,
+            gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
         )
 
     return Scoring(
@@ -157,6 +161,7 @@ def _monophonic_instrument(name: str) -> Instrument:
     )
     tess_high: object = actuator.get("tessitura_high")
     tess_low: object = actuator.get("tessitura_low")
+    gm: object = data.get("gm_program")
     return Instrument(
         name=name,
         sounding_low=int(rng[0]),
@@ -167,6 +172,7 @@ def _monophonic_instrument(name: str) -> Instrument:
         monophonic=True,
         tessitura_high=int(tess_high) if tess_high is not None else None,
         tessitura_low=int(tess_low) if tess_low is not None else None,
+        gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
     )
 
 
@@ -716,6 +722,9 @@ def compose(
             home_key=brief.home_key,
             path=mid_path,
             tempo_bpm=tempo,
+            programs={
+                v: inst.gm_program for v, inst in scoring.assignments.items()
+            },
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 

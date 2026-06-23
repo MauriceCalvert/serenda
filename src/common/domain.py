@@ -5,7 +5,11 @@
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from common.constants import DEFAULT_TEMPO_BPM, HUMANISATION_DEFAULT_INTENSITY
+from common.constants import (
+    DEFAULT_TEMPO_BPM,
+    HUMANISATION_DEFAULT_INTENSITY,
+    MIDI_PROGRAM_HARPSICHORD,
+)
 
 
 TREATMENT_VOCABULARY: frozenset[str] = frozenset({
@@ -86,6 +90,11 @@ class Instrument:
     # unchanged.
     tessitura_high: int | None = None
     tessitura_low: int | None = None
+    # General MIDI program for a truthful rendered audition (the .note score is
+    # timbre-agnostic). Defaults to the harpsichord so the keyboard genres are
+    # unchanged; a consort instrument (recorder = 74) overrides it from its
+    # YAML, so the SAT consort no longer plays back as a harpsichord (TV-3).
+    gm_program: int = MIDI_PROGRAM_HARPSICHORD
 
     def __post_init__(self) -> None:
         assert self.tessitura_high is None or (

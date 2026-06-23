@@ -1,5 +1,23 @@
 # Completed
 
+## 2026-06-23 (20:59) — Per-voice GM programs — truthful consort audition
+
+The shared .mid writer (exordium_writer._write_mid, used by the compose
+pipeline) stamped the harpsichord GM program on every channel, so the SAT
+recorder consort played back as a harpsichord. Made it per-voice: Instrument
+gains gm_program (default harpsichord, so keyboard genres are unchanged); the
+recorder YAMLs declare gm_program 74 (GM Recorder); the driver passes a
+voice -> program map to _write_mid, which stamps each channel's own program
+and falls back to harpsichord for any unmapped channel.
+
+Bob: the sinfonia now auditions as three recorders, not a harpsichord trio.
+Chaz: data-driven (A003) â€” the program rides the instrument YAML, no hard-coded
+per-genre branching. .note is timbre-agnostic and byte-identical; keyboard
+.mid unchanged (program 6); sinfonia .mid now program 74 on all three
+channels. Falsifiable tests: per-channel programs are stamped; an unmapped
+channel falls back to harpsichord (never silently program 0). 18 driver +
+midi-writer tests green; validate.py green. Full suite not run (flag runtests).
+
 ## 2026-06-23 (20:50) — Three-voice T1b sub-step 3 — episode middle voice layered
 
 Layered the interior voice against the frozen outer pair in render_episode

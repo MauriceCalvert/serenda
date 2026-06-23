@@ -476,8 +476,14 @@ def _write_mid(
     home_key: str,
     path: Path,
     tempo_bpm: int,
+    programs: dict[int, int] | None = None,
 ) -> None:
-    """Write MIDI file from a raw event list."""
+    """Write MIDI file from a raw event list.
+
+    `programs` maps a channel (= voice) to its General MIDI program, so a
+    consort renders with each voice's own timbre (TV-3). A channel absent from
+    the map — and the whole map when None (the keyboard genres and the exordium
+    demos) — keeps the harpsichord, so those renders are unchanged."""
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(
@@ -500,7 +506,11 @@ def _write_mid(
         raw: list[tuple[int, int, mido.Message]] = []
         raw.append((0, -1, mido.Message(
             "program_change", channel=ch,
-            program=MIDI_PROGRAM_HARPSICHORD, time=0,
+            program=(
+                programs.get(ch, MIDI_PROGRAM_HARPSICHORD)
+                if programs is not None else MIDI_PROGRAM_HARPSICHORD
+            ),
+            time=0,
         )))
         for ev in events:
             if ev.channel != ch:
