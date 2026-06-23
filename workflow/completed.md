@@ -1,5 +1,97 @@
 # Completed
 
+## 2026-06-23 (21:11) — Sinfonia: S-A-B exposition + alto/tenor/bass consort (audition steers)
+
+Operator audition 2026-06-23 of the three-voice sinfonia flagged three things;
+fixed two (the third is bigger, deferred):
+
+1. Bars 7-9 were EMPTY: the standard_exposition recipe only states two voices
+   (S in v0, A in v1, CS in v0), so the third voice never entered. Added a
+   dedicated three_part_exposition recipe (S-A-B): the subject migrates down
+   through all three voices â€” v2 states the subject at answer_end while v1
+   carries cs1 and v0 carries cs2. New material counter_subject_2 -> the pair's
+   second counter-subject (generated for voice_count >= 3). The two-voice
+   genres keep standard_exposition, untouched and byte-identical. Bars 7-9 now
+   carry all three voices.
+3. The soprano recorder read squeaky: revoiced the consort down to
+   alto/tenor/bass (forces [recorder_alto, recorder_tenor, recorder_bass]).
+
+Still open (deferred, operator said "just want a feel, no need for 0 errors"):
+2. The middle voice is silent ~bars 17-22 â€” those spans are a 2-voice cadence
+   (T2 not done) and a 2-voice stretto entry (render_entry caps at one counter
+   voice), plus a pedal-rep episode. Filling them needs the 3-voice cadence and
+   3-voice development-entry work. The new low lines also breach the bass floor
+   in places (range errors) â€” left for now per the steer.
+
+Bob: warmer consort, and the exposition now reads as a real three-part entry
+cascade instead of dropping a voice. Chaz: 2-voice genres byte-identical;
+exordium/recipe tests green (21). Note count 234 -> 319 (third entry +
+episode middle). Full suite not run (flag runtests.cmd).
+
+## 2026-06-23 (20:59) — Per-voice GM programs — truthful consort audition
+
+The shared .mid writer (exordium_writer._write_mid, used by the compose
+pipeline) stamped the harpsichord GM program on every channel, so the SAT
+recorder consort played back as a harpsichord. Made it per-voice: Instrument
+gains gm_program (default harpsichord, so keyboard genres are unchanged); the
+recorder YAMLs declare gm_program 74 (GM Recorder); the driver passes a
+voice -> program map to _write_mid, which stamps each channel's own program
+and falls back to harpsichord for any unmapped channel.
+
+Bob: the sinfonia now auditions as three recorders, not a harpsichord trio.
+Chaz: data-driven (A003) â€” the program rides the instrument YAML, no hard-coded
+per-genre branching. .note is timbre-agnostic and byte-identical; keyboard
+.mid unchanged (program 6); sinfonia .mid now program 74 on all three
+channels. Falsifiable tests: per-channel programs are stamped; an unmapped
+channel falls back to harpsichord (never silently program 0). 18 driver +
+midi-writer tests green; validate.py green. Full suite not run (flag runtests).
+
+## 2026-06-23 (20:50) — Three-voice T1b sub-step 3 — episode middle voice layered
+
+Layered the interior voice against the frozen outer pair in render_episode
+(_layer_middle_voice) and assembled it in _degrees_to_notes. The middle has
+no skeleton (D005, computed); it rides the MERGED grid of the two outer
+voices (sorted union of their attack onsets) so every realised vertical with
+either outer voice is one of its grid positions â€” closing the #0023 realised-
+parallel leak the per-voice grid left open (the same reason solve_episode_pair
+merges).
+
+Three solver additions, all gated so the two-voice path is byte-identical:
+- ORIENTED interval classes (oriented_intervals). The legacy single-voice
+  solve measured (this - neighbour) % 7, correct only for a neighbour BELOW.
+  A middle has a neighbour ABOVE; a fifth up read as a fourth (class 3) and
+  its parallel slipped the perfect-class veto. Oriented by is_above it reads
+  as the fifth it is and is caught. This was THE bug behind the leaked
+  parallels; the falsifiable fixture proves the unoriented path misses it.
+- SOFT last knot (soft_last_window/pull), the single-voice analogue of
+  solve_episode_pair's knot_soft_last: a free line's close deviates within a
+  window (escalated 2->4->7) so the HARD solve closes cleanly instead of
+  relaxing into a parallel.
+- _pl_range_and_octave returns the re-anchored octave so the middle's base_pos
+  and pl bounds share one frame (realising in a different octave than the
+  bounds were measured against threw the voice an octave low, off-instrument).
+
+The middle ALWAYS sounds: hard solve with soft-close escalation, then the
+sanctioned D015 guaranteed-feasible relaxation as a never-yet-fired backstop.
+NO rest and NO single-neighbour fallback â€” either reintroduces the dropped
+voice's clash.
+
+Bob (perceptual): the sinfonia's episodes now carry a third recorder line
+instead of falling to a duet. It is a reactive inner voice (subordinate, not
+co-equal â€” the named gap G1), but it sounds with the pair, not against it.
+(Truthful consort timbres still pending: the .mid stamps harpsichord on every
+channel â€” next.)
+
+Chaz (architectural): +50 clean episode-middle notes (voice 1: 26 -> 76),
+ZERO new errors. Outer pair byte-identical to before; the five two-voice
+genres unchanged to the .note byte. The 12 remaining sinfonia errors are the
+pre-existing ENTRY-placed middle's range breaches (bars 4-6), untouched â€” the
+entry side, a separate fix. The +7 warnings are the reactive middle's soft
+flaws (strong-beat dissonances priced-not-vetoed, an occasional crossing, an
+exposed 2nd) â€” the T4 audition's B->A material. 99 solver+episode +
+127 checker/driver/cadence/humanise tests green; validate.py green. Full
+suite not run (standing convention) â€” flag runtests.cmd.
+
 ## 2026-06-23 (20:26) — Open v1.7 plan — Texture & Forces; archive v1.6
 
 Opened v1.7 â€” the Texture & Forces cycle â€” superseding v1.6 (complete:
@@ -17,6 +109,108 @@ voices (C(4,2)=6 pairwise, approach-A/B becomes pressing). Carried debt:
 humanisation validation/stochastic (v1.6 C2/C3) + Andante horizon (Phase D).
 Archived v1_6_plan.md; updated CLAUDE.md to point at v1_7. validate.py green.
 
+## 2026-06-23 (19:30) — Three-voice T1b sub-step 2 — frozen multi-voice solver context
+
+Generalized episode_solver._find_path from a single existing_voice
+(ExistingVoiceGrid) to a FROZEN MULTI-VOICE context: an ordered
+tuple[FrozenNeighbour, ...]. Every hard veto (spacing ceiling, parallel-
+perfect HC3, similar-leap HC6) and every soft pairwise term (motion, direct-
+perfect, dissonance, spacing, interval-quality, voice-crossing) now folds
+over all neighbours: a hard veto fires if ANY neighbour forbids the move;
+soft costs sum each neighbour's contribution in tuple order. FrozenNeighbour
+adds reg_off (neighbour.base_pos - solved.base_pos, #0059) so register costs
+are measured in the solved voice's realised frame while pitch-class costs
+stay anchor-independent. solve_episode_voice keeps existing_voice (lifted to
+one reg_off==0 neighbour) and gains a mutually-exclusive frozen_neighbours.
+
+Bob (perceptual): nothing to hear. Composition output is byte-identical
+across all five two-voice genres AND the sinfonia (invention 32/314/1/4,
+minuet 16/86/0, prelude 32/434/0/5, chaconne 32/161/0, sinfonia 32/234/12/3;
+.note sha256 unchanged). Plumbing under the audible surface; the middle voice
+is not layered until sub-step 3.
+
+Chaz (architectural): the singular-context blind spot is closed at the DP
+layer. The fold reduces to the exact legacy arithmetic, in the same float
+order, for a one-neighbour reg_off==0 context, so two-voice is byte-identical
+by construction, not by luck. Falsifiable fixture CheckFrozenMultiVoiceContext
+rejects a middle line that parallels the NON-adjacent outer voice only when
+both neighbours are in context; it caught a real parallel-check-previous
+indexing slip (the #0023 pre-attack fallback) the solo-only suite could not
+see. 59 solver + 96 episode unit tests green. No caller uses the multi-voice
+path yet (sub-step 3 wires it), so the change is inert in composition.
+
+Full pytest suite NOT run (standing convention); targeted episode + solver
+suites green. Flagging it needs a runtests.cmd pass.
+
+## 2026-06-23 (18:47) — Three-voice T1b step 1b: sinfonia composes end-to-end (3 voices)
+
+T1b sub-step 1b (seam contract + outer-pair everywhere) DONE â€” the sinfonia
+now COMPOSES END-TO-END as a three-voice piece (32 bars, 234 notes across
+voices 0/1/2, playable .note/.mid).
+
+The #0008 seam contract carries every present voice: driver._seam_vertical_at
+(replaces _split_pair) anchors the common offset on the outer pair and samples
+all voices sounding there. The renderer seam vetoes (_start_seam_for, end-seam
+PairBoundary, pedal seam, follower end-seam, free-tail seam) are now defensive:
+a veto needing a voice the adjacent section did not sound is skipped (no
+vertical to parallel against). Two stray 2-voice idioms generalized:
+_degrees_to_notes follower_v (derives the pair from spec.opening_octave) and
+entry_planner development-entry cs_voice (opposite outer voice, guarded so an
+interior lead never collides â€” was producing channel -1 when the tenor led).
+
+All five 2-voice genres byte-identical: invention 32/314/1/4, minuet 16/86/0,
+prelude 32/434/0, chaconne 32/161/0. validate.py green (73 findings).
+
+The 12 remaining sinfonia errors are the UN-LAYERED middle voice clashing with
+the outer pair (parallel_perfect/unprepared_dissonance/exposed_second/spacing/
+voice_crossing) â€” episodes still render only the outer pair and the middle is
+present only where entries placed it. Sub-step 3 (layer the middle voice
+against the frozen pair) is the fix and the audible payoff. NOT yet auditioned
+(premature until the middle is a proper continuous line).
+
+## 2026-06-23 (18:24) — Three-voice T1b step 1: episode outer-pair generalization
+
+T1b sub-step 1 (episode structural-pair generalization) DONE.
+
+render_episode + episode_planner now agree the episode skeleton rides the
+OUTER voice pair (top + bottom), with any interior voice layered separately
+(not yet built). A _pair_other(v) = top+bottom-v abstraction replaces every
+1 - leader_voice / != 1 / 1 - leader_voices[-1]; _figure_targets takes a
+bass_voice param instead of testing voice==1; the planner alternates
+lead_voice over {voice_count-1, 0} and assigns the two skeleton lines to
+{lead, (voice_count-1)-lead}.
+
+Byte-identical for the five two-voice genres BY CONSTRUCTION (every form
+reduces to the old literal when voice_count==2). Verified: invention exact
+at 32/314/1/4; minuet 16/86/0, prelude 32/434/0, chaconne 32/161/0 all
+unchanged. The sinfonia now renders the outer pair and the break has moved
+deeper, into the #0008 pairwise seam contract (driver _last_vertical_before
+returns {0,1}); that and the middle-voice layer (sub-steps 1b/2/3) remain.
+
+## 2026-06-23 (18:10) — Three-voice texture: T0+T1a (Forces axis + consort scoring)
+
+Three-voice texture milestone opened (Texture axis, chosen over M4 sectional).
+Operator rulings TV-1/TV-2/TV-3 (docs/Tier3_Design/three_voice_texture.md):
+3 voices via sequential layering (approach B), voiced as a SAT recorder
+consort â€” TV-3 amends charter GP-3 to reopen the Forces axis.
+
+T0 (plumbing) DONE: new sinfonia genre + brief; voice_count threaded through
+the imitative knob schema (inversion_distances per-additional-voice) and the
+three genre-keyed bar tables in formal_planner. Cheap-reveal validated the
+predicted break order exactly.
+
+T1a (consort scoring) DONE: declarative Forces axis (A003) â€” genre `forces:`
+list -> ResolvedBrief.forces (validated in brief_resolver) -> driver
+scoring_from_forces() loads one monophonic instrument per voice, replacing
+hard-coded harpsichord_scoring when forces is set. 2-voice genres (forces
+absent) keep the harpsichord path byte-identical (invention smoke: 32 bars,
+314 notes, 1 error â€” baseline unchanged). validate.py green.
+
+T1b STARTED: entry-planner 2-voice gate relaxed to {2,3}; the exposition/
+development/peroration layout is already N-voice-shaped. Traced to the real
+critical path â€” render_episode renders a 2-line PairedSkeleton; the third
+voice must be layered against the frozen pair (design recorded). NOT yet
+built. Savepoint commit before the shared-renderer surgery.
 ## 2026-06-23 (15:52) — M3 chaconne — occasional ground-bass walk (operator steer)
 
 Operator auditioned the M3 chaconnes (2026-06-23): "all good, the ground bass

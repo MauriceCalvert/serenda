@@ -71,3 +71,33 @@ def check_program_change_precedes_tick_zero_notes(tmp_path: Path) -> None:
                 assert not seen_note, (
                     "program_change appears after note events"
                 )
+
+
+def _programs_in(path: Path) -> dict[int, int]:
+    mid = mido.MidiFile(str(path))
+    return {
+        m.channel: m.program
+        for t in mid.tracks for m in t if m.type == "program_change"
+    }
+
+
+def check_per_channel_programs_are_stamped(tmp_path: Path) -> None:
+    # A consort passes a voice -> GM program map; each channel gets its own
+    # timbre (TV-3, so the recorder consort no longer plays as a harpsichord).
+    path: Path = tmp_path / "consort.mid"
+    _write_mid(
+        events=_two_voice_events(), metre=(4, 4), home_key="C",
+        path=path, tempo_bpm=96, programs={0: 74, 1: 74},
+    )
+    assert _programs_in(path) == {0: 74, 1: 74}
+
+
+def check_missing_channel_falls_back_to_harpsichord(tmp_path: Path) -> None:
+    # A channel absent from the map keeps the harpsichord default, so a partial
+    # map never silently drops a voice to program 0.
+    path: Path = tmp_path / "partial.mid"
+    _write_mid(
+        events=_two_voice_events(), metre=(4, 4), home_key="C",
+        path=path, tempo_bpm=96, programs={0: 74},
+    )
+    assert _programs_in(path) == {0: 74, 1: MIDI_PROGRAM_HARPSICHORD}

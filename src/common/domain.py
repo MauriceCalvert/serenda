@@ -5,7 +5,11 @@
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from common.constants import DEFAULT_TEMPO_BPM, HUMANISATION_DEFAULT_INTENSITY
+from common.constants import (
+    DEFAULT_TEMPO_BPM,
+    HUMANISATION_DEFAULT_INTENSITY,
+    MIDI_PROGRAM_HARPSICHORD,
+)
 
 
 TREATMENT_VOCABULARY: frozenset[str] = frozenset({
@@ -86,6 +90,11 @@ class Instrument:
     # unchanged.
     tessitura_high: int | None = None
     tessitura_low: int | None = None
+    # General MIDI program for a truthful rendered audition (the .note score is
+    # timbre-agnostic). Defaults to the harpsichord so the keyboard genres are
+    # unchanged; a consort instrument (recorder = 74) overrides it from its
+    # YAML, so the SAT consort no longer plays back as a harpsichord (TV-3).
+    gm_program: int = MIDI_PROGRAM_HARPSICHORD
 
     def __post_init__(self) -> None:
         assert self.tessitura_high is None or (
@@ -402,6 +411,13 @@ class ResolvedBrief:
     # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
     # Deterministic per piece (A005). Inert for the imitative model.
     figure_family:          str = "arpeggio"
+    # The Forces axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
+    # monophonic instrument file name per voice, e.g.
+    # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
+    # driver scores each voice on its own instrument (a consort) instead of
+    # the default harpsichord RH/LH pair. None = the keyboard default; len
+    # equals voice_count when present.
+    forces:                 tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)

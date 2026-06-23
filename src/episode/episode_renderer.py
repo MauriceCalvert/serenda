@@ -14,6 +14,7 @@ from checker.piece_checker import is_parallel_perfect_pair
 from common.constants import (
     EPISODE_SOFT_KNOT_PULL,
     EPISODE_SOFT_KNOT_WINDOW,
+    MIDDLE_VOICE_ANCHOR_DEGREE,
     TAIL_FIGURE_PHRASE_END,
     TAIL_FIGURE_PHRASE_START,
 )
@@ -33,6 +34,7 @@ from episode.episode_solver import (
     TRITONE_PAIRS_MINOR,
     EpisodeKnot,
     ExistingVoiceGrid,
+    FrozenNeighbour,
     PairBoundary,
     PairVoiceInput,
     SolverResult,
@@ -92,6 +94,16 @@ class RepetitionResult:
     upper_opening_octave: int     # octave used for pl_range computation
     lower_opening_degree: int
     lower_opening_octave: int
+    # Interior (middle) voice layered against the frozen outer pair
+    # (three_voice_texture.md T1b sub-step 3). None for two-voice genres and
+    # for repetitions where the middle solve was infeasible (the voice simply
+    # rests there). Its grid is its own (it carries no skeleton line).
+    middle_voice: int | None = None
+    middle_degrees: tuple[int, ...] | None = None
+    middle_pitch_levels: tuple[int, ...] | None = None
+    middle_grid: tuple[tuple[Fraction, Fraction], ...] | None = None
+    middle_opening_degree: int | None = None
+    middle_opening_octave: int | None = None
 
 
 @dataclass(frozen=True)
@@ -1038,10 +1050,12 @@ def _figure_targets(
     rep_onset: Fraction,
     bar_length: Fraction,
     figure_history: dict[int, list[str]],
+    bass_voice: int,
 ) -> list[int | None]:
     """Diminution-figure targets for one voice's grid (v1_4 Phase F),
     traced with the selected figure names (D003). The bass voice
-    (voice 1) draws from the bass table first. *figure_history* is
+    (voice == bass_voice, the lowest in play) draws from the bass table
+    first. *figure_history* is
     the per-voice selection accumulator across the episode's
     repetitions: it feeds the Rule of Three (no figure sequences more
     than twice in a row) and is extended here."""
@@ -1050,7 +1064,7 @@ def _figure_targets(
         frame_key=key, mode=mode,
         density_pref=DENSITY_BY_TRANSFORM_TYPE[transform_type],
         phrase_start=phrase_start, phrase_end=phrase_end,
-        cadence_onset=cadence_onset, bass=(voice == 1),
+        cadence_onset=cadence_onset, bass=(voice == bass_voice),
         recent=tuple(figure_history.get(voice, [])),
     )
     if names:
@@ -1211,14 +1225,14 @@ def _grid_leading_tone_context(
     return out
 
 
-def _compute_pl_range(
+def _pl_range_and_octave(
     spec: EpisodeSpec,
     voice: int,
     opening_degree: int,
     key: str,
     instrument_range: tuple[int, int],
-) -> tuple[int, int]:
-    """Compute pitch-level range for a voice from its register and opening octave.
+) -> tuple[int, int, int]:
+    """Pitch-level range AND the anchor octave it is measured in.
 
     The planner's opening_octave was assigned for the voice's
     UNTRANSPOSED line opening; per-repetition sequential transposition
@@ -1228,7 +1242,14 @@ def _compute_pl_range(
     pl-zero reference, so re-anchor deterministically: try octaves by
     distance from the planned one (lower first on ties), widening the
     register by semitone steps only if no octave lands inside.
-    """
+
+    The returned octave is the frame the (pl_lo, pl_hi) are relative to
+    (`base_pos = octave * 7 + (opening_degree - 1)`). A caller that realises
+    pitches from these bounds MUST anchor on this octave, not the planner's —
+    they differ whenever the re-anchoring fired (e.g. a layered interior voice
+    whose anchor key differs from the planner's). _compute_pl_range discards
+    it, which is correct only for callers whose planned octave is always the
+    chosen one (the skeleton-pinned outer voices)."""
     lo_midi, hi_midi = spec.register[voice]
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
@@ -1250,16 +1271,33 @@ def _compute_pl_range(
                 pos=o * 7 + (opening_degree - 1), root_pc=root_pc, scale=scale,
             )
             if lo_w <= midi <= hi_w:
-                return compute_diatonic_bounds(
+                pl_lo, pl_hi = compute_diatonic_bounds(
                     lo=lo_w, hi=hi_w,
                     root_pc=root_pc, mode=mode,
                     opening_degree=opening_degree,
                     opening_octave=o,
                 )
+                return pl_lo, pl_hi, o
     assert False, (
         f"No anchor octave for degree {opening_degree} near register "
         f"({lo_midi}, {hi_midi}) in {key!r}"
     )
+
+
+def _compute_pl_range(
+    spec: EpisodeSpec,
+    voice: int,
+    opening_degree: int,
+    key: str,
+    instrument_range: tuple[int, int],
+) -> tuple[int, int]:
+    """Pitch-level range for a skeleton-pinned voice (the chosen anchor octave
+    is the planner's, so it is discarded; see _pl_range_and_octave)."""
+    pl_lo, pl_hi, _o = _pl_range_and_octave(
+        spec=spec, voice=voice, opening_degree=opening_degree,
+        key=key, instrument_range=instrument_range,
+    )
+    return pl_lo, pl_hi
 
 
 def _resample_to_grid(
@@ -1361,16 +1399,36 @@ def _degrees_to_notes(
 
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
+    # The skeleton's two lines ride the outer pair the planner recorded in
+    # opening_octave; the follower is its opposite member (1 - leader for two
+    # voices, 0<->2 for a three-voice consort).
+    _pair: list[int] = sorted(spec.opening_octave)
     for rep_idx, rep in enumerate(results):
         leader_v: int = leader_voices[rep_idx]
-        follower_v: int = 1 - leader_v
+        follower_v: int = _pair[0] + _pair[-1] - leader_v
 
-        for voice, grid_positions, pls, open_deg, open_oct in (
+        lines: list[tuple[int, tuple[tuple[Fraction, Fraction], ...],
+                          tuple[int, ...], int, int]] = [
             (leader_v, rep.upper_grid, rep.upper_pitch_levels,
              rep.upper_opening_degree, rep.upper_opening_octave),
             (follower_v, rep.lower_grid, rep.lower_pitch_levels,
              rep.lower_opening_degree, rep.lower_opening_octave),
-        ):
+        ]
+        # The layered interior voice (three_voice_texture.md T1b sub-step 3),
+        # present only where the middle solve found a clean line.
+        if rep.middle_voice is not None:
+            assert (
+                rep.middle_grid is not None
+                and rep.middle_pitch_levels is not None
+                and rep.middle_opening_degree is not None
+                and rep.middle_opening_octave is not None
+            ), "middle_voice set but its line fields are incomplete"
+            lines.append((
+                rep.middle_voice, rep.middle_grid, rep.middle_pitch_levels,
+                rep.middle_opening_degree, rep.middle_opening_octave,
+            ))
+
+        for voice, grid_positions, pls, open_deg, open_oct in lines:
             base_pos: int = open_oct * 7 + (open_deg - 1)
             for i, (onset, dur) in enumerate(grid_positions):
                 if onset >= episode_end:
@@ -1406,6 +1464,162 @@ def _degrees_to_notes(
 
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes
+
+
+def _frozen_outer_neighbour(
+    result: SolverResult,
+    source_grid: tuple[tuple[Fraction, Fraction], ...],
+    target_grid: list[tuple[Fraction, Fraction]],
+    opening_degree: int,
+    base_pos: int,
+    middle_base_pos: int,
+    is_above: bool,
+) -> FrozenNeighbour:
+    """Lift one solved outer voice to a FrozenNeighbour in the middle voice's
+    realised frame: resample it onto the middle's grid (sustain-aware, plus the
+    #0023 pre-attack samples for the parallel check) and set reg_off so its
+    pitch levels are compared in the middle's anchor frame (#0059)."""
+    degs, pls = _resample_to_grid(
+        result=result, source_grid=list(source_grid), target_grid=target_grid,
+    )
+    pre: tuple[int, ...] = _resample_pre_attack_pls(
+        result=result, source_grid=list(source_grid), target_grid=target_grid,
+    )
+    return FrozenNeighbour(
+        degrees=degs, pitch_levels=pls, opening_degree=opening_degree,
+        is_above=is_above, pre_pitch_levels=pre,
+        reg_off=base_pos - middle_base_pos,
+    )
+
+
+def _layer_middle_voice(
+    middle_voice: int,
+    top_voice: int,
+    leader_voice: int,
+    leader_result: SolverResult,
+    leader_grid: TransformedGrid,
+    leader_base_pos: int,
+    leader_opening_degree: int,
+    follower_voice: int,
+    follower_result: SolverResult,
+    follower_grid: TransformedGrid,
+    follower_base_pos: int,
+    follower_opening_degree: int,
+    spec: EpisodeSpec,
+    key: str,
+    metre: tuple[int, int],
+    mode: str,
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+    phrase_start: float,
+    phrase_end: float,
+) -> tuple[SolverResult, list[tuple[Fraction, Fraction]], int, int]:
+    """Layer the interior voice as a free line against the frozen outer pair
+    (three_voice_texture.md T1b sub-step 3). The two outer voices are already
+    solved; freeze them and solve the middle against BOTH with the generalized
+    multi-voice solver (every pairwise constraint folds over both neighbours).
+
+    The middle carries no skeleton (D005: it is computed, not predefined). It
+    rides the MERGED grid of the two outer voices — the sorted union of their
+    attack onsets — so every realised vertical with either outer voice lands on
+    one of its grid positions. Solving on the per-voice follower grid alone
+    leaves the #0023 realised-parallel leak: a leader move during a follower
+    sustain is a common offset the middle's grid never sampled, so the fold
+    cannot see it. On the merged grid that offset is a middle attack and the
+    hard parallel veto fires (the same reason solve_episode_pair merges).
+
+    The middle opens and closes on its register anchor (pl 0), the interior
+    free. It ALWAYS sounds: the clean hard-constrained solve is preferred, and
+    where the pinned endpoints admit none, the guaranteed-feasible relaxation
+    (hard_constraints=False — soft costs still steer away from clashes, no hard
+    veto can fail) realises it deterministically, residual verticals left to
+    the checker (D015: log + continue, never abort; the same sanctioned
+    realisation the outer pair uses for an episode-infeasible subject)."""
+    open_deg: int = MIDDLE_VOICE_ANCHOR_DEGREE
+    mid_inst: Instrument = scoring.assignments[middle_voice]
+    # The pl bounds AND the octave they are framed in must come from one
+    # source: realising with a different octave than the bounds were measured
+    # against pushes the voice off its instrument (the bounds re-anchor when
+    # the layering key differs from the planner's).
+    pl_low, pl_high, open_oct = _pl_range_and_octave(
+        spec=spec, voice=middle_voice, opening_degree=open_deg, key=key,
+        instrument_range=(mid_inst.sounding_low, mid_inst.sounding_high),
+    )
+    mid_base_pos: int = open_oct * 7 + (open_deg - 1)
+
+    # Merged grid: the sorted union of both outer voices' attack onsets, each
+    # position running to the next onset (the last to the later of the two
+    # voices' ends), so the middle attacks wherever either outer voice does.
+    l_pos: tuple[tuple[Fraction, Fraction], ...] = leader_grid.positions
+    f_pos: tuple[tuple[Fraction, Fraction], ...] = follower_grid.positions
+    span_end: Fraction = max(l_pos[-1][0] + l_pos[-1][1], f_pos[-1][0] + f_pos[-1][1])
+    onsets: list[Fraction] = sorted(
+        {o for o, _d in l_pos} | {o for o, _d in f_pos}
+    )
+    grid_positions: list[tuple[Fraction, Fraction]] = [
+        (o, (onsets[i + 1] if i + 1 < len(onsets) else span_end) - o)
+        for i, o in enumerate(onsets)
+    ]
+    knots: list[EpisodeKnot] = [
+        EpisodeKnot(onset=grid_positions[0][0], degree=open_deg, pitch_level=0),
+        EpisodeKnot(onset=grid_positions[-1][0], degree=open_deg, pitch_level=0),
+    ]
+    mid_chord: list[frozenset[int]] = [
+        chord_degrees_in_frame(
+            slot=slot_at(grid=harmonic_grid, onset=onset), frame_key=key,
+        )
+        for onset, _dur in grid_positions
+    ]
+
+    nb_leader: FrozenNeighbour = _frozen_outer_neighbour(
+        result=leader_result, source_grid=l_pos,
+        target_grid=grid_positions, opening_degree=leader_opening_degree,
+        base_pos=leader_base_pos, middle_base_pos=mid_base_pos,
+        is_above=(leader_voice == top_voice),
+    )
+    nb_follower: FrozenNeighbour = _frozen_outer_neighbour(
+        result=follower_result, source_grid=f_pos,
+        target_grid=grid_positions, opening_degree=follower_opening_degree,
+        base_pos=follower_base_pos, middle_base_pos=mid_base_pos,
+        is_above=(follower_voice == top_voice),
+    )
+
+    # The middle's opening is the hard continuity seed; its CLOSE is a soft
+    # anchor (no structural final pitch — it is a free line, D005). Widen the
+    # soft window (2 -> 4 -> 7) under hard constraints until a clean line
+    # exists, exactly as the outer pair escalates its follower knot window: a
+    # wide-enough close always clears a pinned conflict, so the hard solve —
+    # which alone forbids the realised parallels — succeeds rather than relaxing
+    # into one. Only if a full-octave soft close still fails (a genuinely
+    # over-determined frame) does the guaranteed-feasible relaxation realise the
+    # line, residual verticals left to the checker (D015: log + continue).
+    for window in (EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7):
+        result: SolverResult | None = solve_episode_voice(
+            rhythm_grid=grid_positions, knots=knots, existing_voice=None,
+            frozen_neighbours=(nb_leader, nb_follower),
+            pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
+            metre=metre, mode=mode, chord_tones_per_beat=mid_chord,
+            phrase_position_start=phrase_start, phrase_position_end=phrase_end,
+            soft_last_window=window, soft_last_pull=EPISODE_SOFT_KNOT_PULL,
+            oriented_intervals=True,
+        )
+        if result is not None:
+            return (result, grid_positions, open_deg, open_oct)
+    result = solve_episode_voice(
+        rhythm_grid=grid_positions, knots=knots, existing_voice=None,
+        frozen_neighbours=(nb_leader, nb_follower),
+        pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
+        metre=metre, mode=mode, chord_tones_per_beat=mid_chord,
+        phrase_position_start=phrase_start, phrase_position_end=phrase_end,
+        hard_constraints=False, soft_last_window=7,
+        soft_last_pull=EPISODE_SOFT_KNOT_PULL, oriented_intervals=True,
+    )
+    assert result is not None, (
+        f"Middle voice {middle_voice} layering found no line even with hard "
+        f"constraints relaxed — the guaranteed-feasible solve cannot fail "
+        f"(grid of {len(grid_positions)} positions)"
+    )
+    return (result, grid_positions, open_deg, open_oct)
 
 
 # ---------------------------------------------------------------------------
@@ -1461,6 +1675,26 @@ def render_episode(
 
     exchange_at: int = spec.exchange_at if spec.exchange_at is not None else spec.repetition_count
 
+    # The structural pair: the two outer voices carry the skeleton's two
+    # lines; any interior voice is layered separately (three_voice_texture.md
+    # T1b). For the two-voice genres these are {0, 1} and every expression
+    # below is byte-identical to the old literal `1`/`1 - v` forms.
+    voices_present: list[int] = sorted(scoring.assignments)
+    top_voice: int = voices_present[0]
+    bottom_voice: int = voices_present[-1]
+    # Interior voices carry no skeleton line; they are layered against the
+    # frozen outer pair (three_voice_texture.md T1b sub-step 3). Empty for the
+    # two-voice genres, so every middle path below is inert and the output is
+    # byte-identical. A three-voice consort has the single middle voice {1}.
+    middle_voices: list[int] = [
+        v for v in voices_present if v not in (top_voice, bottom_voice)
+    ]
+
+    def _pair_other(v: int) -> int:
+        """The opposite member of the structural (outer) pair. For {0, 1}
+        this is 1 - v; for a three-voice consort's {0, 2} it maps 0<->2."""
+        return top_voice + bottom_voice - v
+
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
     leader_voices: list[int] = []
@@ -1472,9 +1706,9 @@ def render_episode(
 
         # Determine leader for this repetition
         leader_voice: int = (
-            spec.lead_voice if r < exchange_at else 1 - spec.lead_voice
+            spec.lead_voice if r < exchange_at else _pair_other(spec.lead_voice)
         )
-        follower_voice: int = 1 - leader_voice
+        follower_voice: int = _pair_other(leader_voice)
 
         rep_onset: Fraction = episode_onset + cumulative_offset
         is_last_rep: bool = (r == spec.repetition_count - 1)
@@ -1493,7 +1727,7 @@ def render_episode(
         is_prep_rep: bool = _span_is_dominant_prep(
             harmonic_grid=harmonic_grid, start=rep_onset, end=rep_end,
         )
-        if is_prep_rep and follower_voice != 1:
+        if is_prep_rep and follower_voice != bottom_voice:
             leader_voice, follower_voice = follower_voice, leader_voice
         leader_voices.append(leader_voice)
 
@@ -1581,7 +1815,7 @@ def render_episode(
                 harmonic_grid=harmonic_grid,
                 start=next_onset, end=next_onset + statement_span,
             )
-            if not (next_prep and follower_voice != 1):
+            if not (next_prep and follower_voice != bottom_voice):
                 next_trans: int = spec.transposition_interval * (r + 1) + spec.pl_offset
                 n_up_deg, n_up_pls = _transpose_voice(
                     degrees=upper_deg, pitch_levels=upper_pls,
@@ -1609,6 +1843,7 @@ def render_episode(
         elif (
             is_last_rep and not has_free_tail and next_seam is not None
             and not is_prep_rep
+            and leader_voice in next_seam and follower_voice in next_seam
         ):
             # The last repetition abuts the NEXT SECTION; its opening
             # (next_seam) is the fixed boundary the final vertical must not
@@ -1624,8 +1859,14 @@ def render_episode(
 
         def _start_seam_for(leader_res: SolverResult) -> StartSeam | None:
             """Start-side contract: only the episode's FIRST repetition
-            abuts the previous section."""
-            if r != 0 or prev_seam is None:
+            abuts the previous section. Skipped when the previous section
+            did not sound both voices of this pair (e.g. a voice that has
+            not yet entered): there is no vertical to parallel against."""
+            if (
+                r != 0 or prev_seam is None
+                or leader_voice not in prev_seam
+                or follower_voice not in prev_seam
+            ):
                 return None
             return StartSeam(
                 prev_leader_midi=prev_seam[leader_voice],
@@ -1669,6 +1910,7 @@ def render_episode(
                 if (
                     is_prep_rep and is_last_rep and not has_free_tail
                     and next_seam is not None
+                    and leader_voice in next_seam and follower_voice in next_seam
                 ):
                     # End-side seam contract over a pedal (#0008): the
                     # lower pitch is the fixed pedal, so the leader's
@@ -1741,7 +1983,7 @@ def render_episode(
                 phrase_start=phrase_start, phrase_end=phrase_end,
                 cadence_onset=cadence_onset, voice=leader_voice,
                 rep_onset=rep_onset, bar_length=bar_length,
-                figure_history=figure_history,
+                figure_history=figure_history, bass_voice=bottom_voice,
             )
             l_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(l_grid.positions),
@@ -1857,7 +2099,10 @@ def render_episode(
                     f"({follower_inst.planning_high()}); accepting the soft "
                     f"crossing (#0059) over an off-instrument note (#0066)"
                 )
-            if is_last_rep and not has_free_tail and next_seam is not None:
+            if (
+                is_last_rep and not has_free_tail and next_seam is not None
+                and leader_voice in next_seam and follower_voice in next_seam
+            ):
                 f_knots = _end_seam_follower_knots(
                     f_knots=f_knots,
                     leader_final_midi=diatonic_pos_to_midi(
@@ -1881,7 +2126,7 @@ def render_episode(
                 phrase_start=phrase_start, phrase_end=phrase_end,
                 cadence_onset=cadence_onset, voice=follower_voice,
                 rep_onset=rep_onset, bar_length=bar_length,
-                figure_history=figure_history,
+                figure_history=figure_history, bass_voice=bottom_voice,
             )
             # Joint pair solve (#0057) with soft-knot escalation: co-optimise
             # both voices on the merged grid so realised parallel perfects
@@ -1986,6 +2231,37 @@ def render_episode(
             lower_open_deg = lower_opening
             follower_open_oct = spec.opening_octave[follower_voice]
 
+        # 7b. Layer the interior voice against the now-frozen outer pair
+        # (three_voice_texture.md T1b sub-step 3). Inert for two-voice genres
+        # (middle_voices empty). The outer voices are framed by the SAME
+        # anchors stored below, so the middle is solved against the pitches
+        # that will actually sound. A pedal repetition keeps its two-voice
+        # texture (the sequence over a held pedal); the middle joins on the
+        # normal repetitions.
+        mid_v: int | None = None
+        mid_result: SolverResult | None = None
+        mid_grid_positions: list[tuple[Fraction, Fraction]] | None = None
+        mid_open_deg: int | None = None
+        mid_open_oct: int | None = None
+        if middle_voices and pedal_opening is None:
+            mid_v = middle_voices[0]
+            mid_result, mid_grid_positions, mid_open_deg, mid_open_oct = (
+                _layer_middle_voice(
+                    middle_voice=mid_v, top_voice=top_voice,
+                    leader_voice=leader_voice, leader_result=leader_result,
+                    leader_grid=leader_grid,
+                    leader_base_pos=leader_open_oct * 7 + (upper_opening - 1),
+                    leader_opening_degree=upper_opening,
+                    follower_voice=follower_voice,
+                    follower_result=follower_result, follower_grid=follower_grid,
+                    follower_base_pos=follower_open_oct * 7 + (lower_open_deg - 1),
+                    follower_opening_degree=lower_open_deg,
+                    spec=spec, key=key, metre=metre, mode=mode,
+                    harmonic_grid=harmonic_grid, scoring=scoring,
+                    phrase_start=phrase_start, phrase_end=phrase_end,
+                )
+            )
+
         results.append(RepetitionResult(
             upper_degrees=leader_result.degrees,
             upper_pitch_levels=leader_result.pitch_levels,
@@ -1999,6 +2275,16 @@ def render_episode(
             upper_opening_octave=leader_open_oct,
             lower_opening_degree=lower_open_deg,
             lower_opening_octave=follower_open_oct,
+            middle_voice=mid_v if mid_result is not None else None,
+            middle_degrees=mid_result.degrees if mid_result is not None else None,
+            middle_pitch_levels=(
+                mid_result.pitch_levels if mid_result is not None else None
+            ),
+            middle_grid=(
+                tuple(mid_grid_positions) if mid_grid_positions is not None else None
+            ),
+            middle_opening_degree=mid_open_deg,
+            middle_opening_octave=mid_open_oct,
         ))
 
         # 12. Advance by statement_span (beat-aligned)
@@ -2030,11 +2316,11 @@ def render_episode(
             ),
         )
         pl_lo_l, pl_hi_l = _compute_pl_range(
-            spec=spec, voice=1 - leader_voices[-1],
+            spec=spec, voice=_pair_other(leader_voices[-1]),
             opening_degree=lower_open, key=key,
             instrument_range=(
-                scoring.assignments[1 - leader_voices[-1]].sounding_low,
-                scoring.assignments[1 - leader_voices[-1]].sounding_high,
+                scoring.assignments[_pair_other(leader_voices[-1])].sounding_low,
+                scoring.assignments[_pair_other(leader_voices[-1])].sounding_high,
             ),
         )
 
@@ -2112,15 +2398,19 @@ def render_episode(
         tail_is_pedal: bool = _span_is_dominant_prep(
             harmonic_grid=harmonic_grid, start=tail_onset, end=episode_end,
         )
-        if next_seam is not None:
-            ft_lead_v: int = leader_voices[-1]
+        ft_lead_v: int = leader_voices[-1]
+        if (
+            next_seam is not None
+            and ft_lead_v in next_seam
+            and _pair_other(ft_lead_v) in next_seam
+        ):
             ft_next_up: int = next_seam[ft_lead_v]
-            ft_next_lo: int = next_seam[1 - ft_lead_v]
+            ft_next_lo: int = next_seam[_pair_other(ft_lead_v)]
             ft_upper_base: int = (
                 spec.opening_octave[ft_lead_v] * 7 + (upper_open - 1)
             )
             ft_lower_base: int = (
-                spec.opening_octave[1 - ft_lead_v] * 7 + (lower_open - 1)
+                spec.opening_octave[_pair_other(ft_lead_v)] * 7 + (lower_open - 1)
             )
             ft_tiers: tuple[frozenset[int], ...] = (
                 _slot_root_third_degrees(slot=end_slot, frame_key=key),
@@ -2130,7 +2420,7 @@ def render_episode(
             if tail_is_pedal:
                 ftp_deg, ftp_oct = _pedal_anchor(
                     spec=spec, key=key, span_start=tail_onset,
-                    follower_voice=1 - ft_lead_v,
+                    follower_voice=_pair_other(ft_lead_v),
                     harmonic_grid=harmonic_grid, scoring=scoring,
                 )
                 ft_lower_final: int = diatonic_pos_to_midi(
@@ -2222,7 +2512,7 @@ def render_episode(
             phrase_end=TAIL_FIGURE_PHRASE_END,
             cadence_onset=cadence_onset, voice=leader_voices[-1],
             rep_onset=tail_onset, bar_length=bar_length,
-            figure_history=figure_history,
+            figure_history=figure_history, bass_voice=bottom_voice,
         )
 
         # Follower free tail — a dominant pedal when the whole tail lies
@@ -2234,7 +2524,7 @@ def render_episode(
         # gone. The follower's interior knots are soft (#0054) for the rare
         # pinned conflict.
         tail_lower_open_deg: int = lower_open
-        tail_lower_open_oct: int = spec.opening_octave[1 - leader_voices[-1]]
+        tail_lower_open_oct: int = spec.opening_octave[_pair_other(leader_voices[-1])]
         ft_leader: SolverResult
         if tail_is_pedal:
             ft_leader_solo: SolverResult | None = solve_episode_voice(
@@ -2252,7 +2542,7 @@ def render_episode(
             ft_follower, follower_free_grid, p_deg, p_oct = _pedal_follower(
                 spec=spec, key=key,
                 span_start=tail_onset, span_end=episode_end,
-                follower_voice=1 - leader_voices[-1],
+                follower_voice=_pair_other(leader_voices[-1]),
                 harmonic_grid=harmonic_grid,
                 scoring=scoring, bar_length=bar_length,
             )
@@ -2260,7 +2550,7 @@ def render_episode(
             tail_lower_open_oct = p_oct
             get_tracer().trace_decision(
                 f"L2e Episode bar {int(tail_onset / bar_length) + 1}: "
-                f"dominant pedal in voice {1 - leader_voices[-1]} "
+                f"dominant pedal in voice {_pair_other(leader_voices[-1])} "
                 f"(prep zone, free tail)"
             )
         else:
@@ -2279,9 +2569,9 @@ def render_episode(
                 transform_type=tail_f_transform.type,
                 phrase_start=TAIL_FIGURE_PHRASE_START,
                 phrase_end=TAIL_FIGURE_PHRASE_END,
-                cadence_onset=cadence_onset, voice=1 - leader_voices[-1],
+                cadence_onset=cadence_onset, voice=_pair_other(leader_voices[-1]),
                 rep_onset=tail_onset, bar_length=bar_length,
-                figure_history=figure_history,
+                figure_history=figure_history, bass_voice=bottom_voice,
             )
             # Escalate the follower's soft-knot window until feasible: a
             # directed free tail anchors only its endpoints, so a wide-enough
@@ -2294,7 +2584,7 @@ def render_episode(
                 spec.opening_octave[leader_voices[-1]] * 7 + (upper_open - 1)
             )
             ft_follower_base_pos: int = (
-                spec.opening_octave[1 - leader_voices[-1]] * 7 + (lower_open - 1)
+                spec.opening_octave[_pair_other(leader_voices[-1])] * 7 + (lower_open - 1)
             )
             ft_pair: tuple[SolverResult, SolverResult] | None = None
             for ft_window in (
@@ -2313,7 +2603,7 @@ def render_episode(
                         rhythm_grid=list(follower_free_grid.positions),
                         knots=ft_f_knots, pl_low=pl_lo_l, pl_high=pl_hi_l,
                         opening_degree=lower_open,
-                        is_above=(1 - leader_voices[-1] == 0),
+                        is_above=(_pair_other(leader_voices[-1]) == top_voice),
                         base_pos=ft_follower_base_pos,
                         figure_targets=ft_f_fig,
                         knot_window=ft_window,

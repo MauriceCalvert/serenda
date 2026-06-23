@@ -676,3 +676,10 @@ GROUND_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)
 # near the cycle middle, climbing a fourth-ish above the register base.
 GROUND_MELODY_PEAK_FRACTION: Fraction = Fraction(1, 2)
 GROUND_MELODY_ARCH_PEAK_STEPS: int = 4
+
+# Three-voice texture (three_voice_texture.md T1b sub-step 3). An interior
+# (middle) voice carries no skeleton line — it is a computed free line layered
+# against the frozen outer pair (D005). It still needs a pl-zero anchor for the
+# layering solve; it is anchored on the tonic (degree 1) inside its own
+# register, and its per-repetition opening/closing knots return to that anchor.
+MIDDLE_VOICE_ANCHOR_DEGREE: int = 1

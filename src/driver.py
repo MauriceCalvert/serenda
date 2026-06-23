@@ -30,6 +30,7 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_PROFILE,
+    MIDI_PROGRAM_HARPSICHORD,
 )
 from common.domain import (
     EntrySpec,
@@ -106,6 +107,8 @@ def harpsichord_scoring() -> Scoring:
     rh: dict = actuators["right_hand"]
     lh: dict = actuators["left_hand"]
 
+    gm: object = data.get("gm_program")
+
     def _inst(name: str, actuator: dict) -> Instrument:
         rng: list[int] = actuator["range"]
         tess_high: object = actuator.get("tessitura_high")
@@ -120,6 +123,7 @@ def harpsichord_scoring() -> Scoring:
             monophonic=True,
             tessitura_high=int(tess_high) if tess_high is not None else None,
             tessitura_low=int(tess_low) if tess_low is not None else None,
+            gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
         )
 
     return Scoring(
@@ -128,6 +132,68 @@ def harpsichord_scoring() -> Scoring:
             1: _inst(name="harpsichord_lh", actuator=lh),
         },
         preferences={0: "high", 1: "low"},
+    )
+
+
+def _monophonic_instrument(name: str) -> Instrument:
+    """Build an Instrument from a single-actuator (monophonic) instrument
+    file, e.g. a recorder. One voice rides one such instrument, so the
+    instrument's whole range is the voice's register frame — no hand-sharing
+    (three_voice_texture.md TV-3, G3 dissolved)."""
+    path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
+    assert path.exists(), (
+        f"Forces names instrument {name!r} but {path} does not exist; "
+        f"fix the genre's forces list or add the instrument file"
+    )
+    with path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    actuators: list = data["actuators"]
+    assert len(actuators) == 1, (
+        f"a forces voice rides ONE monophonic actuator, but {name!r} has "
+        f"{len(actuators)} actuators; forces is for single-line instruments "
+        f"(recorders, flute), not the harpsichord pair"
+    )
+    actuator: dict = actuators[0]
+    rng: list[int] = actuator["range"]
+    assert len(rng) == 2 and rng[0] < rng[1], (
+        f"{name!r} actuator range must be [low, high] with low < high, "
+        f"got {rng!r}"
+    )
+    tess_high: object = actuator.get("tessitura_high")
+    tess_low: object = actuator.get("tessitura_low")
+    gm: object = data.get("gm_program")
+    return Instrument(
+        name=name,
+        sounding_low=int(rng[0]),
+        sounding_high=int(rng[1]),
+        written_low=int(rng[0]),
+        written_high=int(rng[1]),
+        transposition=0,
+        monophonic=True,
+        tessitura_high=int(tess_high) if tess_high is not None else None,
+        tessitura_low=int(tess_low) if tess_low is not None else None,
+        gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
+    )
+
+
+def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
+    """Score a consort: voice i rides instrument forces[i] (top to bottom).
+    The declarative Forces axis (A003) — the genre's `forces:` list drives
+    the scoring instead of the hard-coded harpsichord pair. Highest voice
+    prefers "high", lowest "low", any inner voices "mid"."""
+    assert len(forces) >= 1, "forces must name at least one instrument"
+    n: int = len(forces)
+
+    def _pref(i: int) -> str:
+        if i == 0:
+            return "high"
+        if i == n - 1:
+            return "low"
+        return "mid"
+
+    return Scoring(
+        assignments={i: _monophonic_instrument(name) for i, name in enumerate(forces)},
+        preferences={i: _pref(i) for i in range(n)},
     )
 
 
@@ -314,18 +380,44 @@ def humanise_events_from_sidecar(
     ]
 
 
-def _split_pair(notes: list[Note]) -> tuple[list[Note], list[Note]] | None:
-    """Sorted per-voice note lists for the two-voice texture, or None
-    when either voice is absent."""
-    a: list[Note] = sorted(
-        (n for n in notes if n.voice == 0), key=lambda n: n.onset,
-    )
-    b: list[Note] = sorted(
-        (n for n in notes if n.voice == 1), key=lambda n: n.onset,
-    )
+def _by_voice_sorted(notes: list[Note]) -> dict[int, list[Note]]:
+    """Per-voice onset-sorted note lists, one entry per voice present."""
+    out: dict[int, list[Note]] = {}
+    for v in sorted({n.voice for n in notes}):
+        out[v] = sorted((n for n in notes if n.voice == v), key=lambda n: n.onset)
+    return out
+
+
+def _seam_vertical_at(
+    by_voice: dict[int, list[Note]],
+    pick: int,
+) -> dict[int, int] | None:
+    """The sounded vertical of EVERY present voice at the common offset
+    *pick* selects from the OUTER pair's shared offsets (#0008 seam
+    contract). pick=-1 = the last such offset, 0 = the first. The outer
+    pair anchors the offset (it is the widest, always-present frame the
+    D013 walk compares across the boundary); interior voices are sampled
+    too when they sound there. For the two-voice texture the outer pair is
+    {0, 1} and the result is byte-identical to the old pair-only form."""
+    voices: list[int] = sorted(by_voice)
+    if len(voices) < 2:
+        return None
+    a: list[Note] = by_voice[voices[0]]
+    b: list[Note] = by_voice[voices[-1]]
     if not a or not b:
         return None
-    return a, b
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
+    if not offsets:
+        return None
+    t: Fraction = offsets[pick]
+    seam: dict[int, int] = {}
+    for v in voices:
+        nv: Note | None = _note_sounding_at(vnotes=by_voice[v], position=t)
+        if nv is not None:
+            seam[v] = nv.pitch
+    # The outer pair sounds at a shared offset by construction.
+    assert voices[0] in seam and voices[-1] in seam
+    return seam
 
 
 def _last_vertical_before(
@@ -333,20 +425,12 @@ def _last_vertical_before(
     boundary: Fraction,
 ) -> dict[int, int] | None:
     """The sounded vertical at the LAST common offset before *boundary*
-    (#0008 seam contract): exactly the pair the D013 walk will compare
-    with the next section's opening."""
-    pair = _split_pair(notes=[n for n in notes if n.onset < boundary])
-    if pair is None:
-        return None
-    a, b = pair
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
-    if not offsets:
-        return None
-    t: Fraction = offsets[-1]
-    na: Note | None = _note_sounding_at(vnotes=a, position=t)
-    nb: Note | None = _note_sounding_at(vnotes=b, position=t)
-    assert na is not None and nb is not None
-    return {0: na.pitch, 1: nb.pitch}
+    (#0008 seam contract): the frame the D013 walk compares with the next
+    section's opening."""
+    return _seam_vertical_at(
+        by_voice=_by_voice_sorted([n for n in notes if n.onset < boundary]),
+        pick=-1,
+    )
 
 
 def _first_vertical_within(
@@ -354,23 +438,13 @@ def _first_vertical_within(
     start: Fraction,
     end: Fraction,
 ) -> dict[int, int] | None:
-    """The sounded vertical at the FIRST common offset inside
-    [start, end) — the adjacent stamp's opening as the D013 walk sees
-    it (#0008 seam contract)."""
-    pair = _split_pair(
-        notes=[n for n in notes if start <= n.onset < end],
+    """The sounded vertical at the FIRST common offset inside [start, end)
+    — the adjacent stamp's opening as the D013 walk sees it (#0008 seam
+    contract)."""
+    return _seam_vertical_at(
+        by_voice=_by_voice_sorted([n for n in notes if start <= n.onset < end]),
+        pick=0,
     )
-    if pair is None:
-        return None
-    a, b = pair
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
-    if not offsets:
-        return None
-    t: Fraction = offsets[0]
-    na: Note | None = _note_sounding_at(vnotes=a, position=t)
-    nb: Note | None = _note_sounding_at(vnotes=b, position=t)
-    assert na is not None and nb is not None
-    return {0: na.pitch, 1: nb.pitch}
 
 
 def _expand_reprises(
@@ -454,7 +528,11 @@ def compose(
     )
     tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
-    scoring: Scoring = harpsichord_scoring()
+    scoring: Scoring = (
+        scoring_from_forces(brief.forces)
+        if brief.forces is not None
+        else harpsichord_scoring()
+    )
 
     set_trace_enabled(trace)
     tracer = reset_tracer()
@@ -644,6 +722,9 @@ def compose(
             home_key=brief.home_key,
             path=mid_path,
             tempo_bpm=tempo,
+            programs={
+                v: inst.gm_program for v, inst in scoring.assignments.items()
+            },
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 

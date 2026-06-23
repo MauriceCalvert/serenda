@@ -3,6 +3,10 @@
 
 name: recorder_tenor
 
+# General MIDI program 74 (Recorder) for a truthful rendered
+# audition — the consort no longer plays back as a harpsichord (TV-3).
+gm_program: 74
+
 actuators:
   - name: breath
     range: [60, 83]

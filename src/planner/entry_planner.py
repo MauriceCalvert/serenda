@@ -521,7 +521,13 @@ def plan_entries(
 
     anacrusis: the entrance breath (v1.2 item 6); the realisation gate
     renders candidates with it so the gate judges what will sound."""
-    assert voice_count == 2, "v1 plans two voices (v1_plan ruling 2)"
+    # Two-voice keyboard or three-voice consort (three_voice_texture.md,
+    # TV-1/TV-3). The exposition, development and peroration layout below is
+    # written over entry_voice_order / range(voice_count), so it carries N
+    # voices; brief_resolver already pins voice_count to {2, 3}.
+    assert voice_count in (2, 3), (
+        f"voice_count must be 2 or 3, got {voice_count}"
+    )
     if entry_voice_order is None:
         entry_voice_order = list(range(voice_count))
     if sorted(entry_voice_order) != list(range(voice_count)):
@@ -882,7 +888,14 @@ def _best_candidate_for_treatment(
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
-    cs_voice: int = 1 - lead_voice  # v1: two voices
+    # The CS rides the opposite OUTER voice; when the lead is itself an
+    # interior voice (a development entry can lead from the middle) the CS
+    # falls to the top voice instead so it never collides with the lead.
+    # For two voices this is 1 - lead_voice (provisional for three voices:
+    # full interior counterpoint is the layered-middle work, T1b step 3).
+    _present: list[int] = sorted(scoring.assignments)
+    _opposite: int = _present[0] + _present[-1] - lead_voice
+    cs_voice: int = _opposite if _opposite != lead_voice else _present[0]
     base_register: dict[int, tuple[int, int]] = _registers_for_entry(
         voices=sorted([lead_voice, cs_voice]),
         bar=bar,

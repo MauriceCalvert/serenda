@@ -71,6 +71,46 @@ class ExistingVoiceGrid:
 
 
 @dataclass(frozen=True)
+class FrozenNeighbour:
+    """One frozen neighbour voice in a multi-voice solve context
+    (three_voice_texture.md T1b sub-step 2). The single-voice solver
+    optimises one line against ONE fixed `ExistingVoiceGrid`; the middle
+    voice of a three-voice texture must be solved against the frozen OUTER
+    PAIR, so `_find_path` folds every pairwise cost term (spacing, crossing,
+    dissonance, parallel-perfect) over an ordered tuple of these.
+
+    Carries the same data as `ExistingVoiceGrid` plus `reg_off`, the diatonic
+    offset that brings this neighbour's pitch levels into the SOLVED voice's
+    realisation frame (#0059): `neighbour.base_pos - solved.base_pos`. Register
+    facts (spacing, voice-crossing) are measured on the realised positions, so
+    the neighbour's pl is compared as `pl + reg_off`. Pitch-class facts
+    (dissonance, parallels) go through `_pl_to_degree` and are anchor-
+    independent, so they ignore `reg_off`. When the two voices share an anchor
+    (`reg_off == 0`) every comparison reduces to the raw-pl one — so a context
+    of one `reg_off == 0` neighbour is byte-identical to the old single
+    `ExistingVoiceGrid` path (the two-voice invariant)."""
+    degrees: tuple[int, ...]
+    pitch_levels: tuple[int, ...]
+    opening_degree: int
+    is_above: bool
+    pre_pitch_levels: tuple[int, ...] | None = None
+    reg_off: int = 0
+
+
+def _neighbour_from_existing(ev: ExistingVoiceGrid) -> FrozenNeighbour:
+    """Lift the single-voice `ExistingVoiceGrid` to a one-element frozen
+    context with `reg_off == 0` (shared anchor, the two-voice convention)."""
+    return FrozenNeighbour(
+        degrees=ev.degrees,
+        pitch_levels=ev.pitch_levels,
+        opening_degree=ev.opening_degree,
+        is_above=ev.is_above,
+        pre_pitch_levels=ev.pre_pitch_levels,
+        reg_off=0,
+    )
+
+
+@dataclass(frozen=True)
 class GridPosition:
     onset: Fraction
     duration: Fraction
@@ -943,7 +983,7 @@ State = tuple[int, int]
 
 def _find_path(
     grid: list[GridPosition],
-    existing_voice: ExistingVoiceGrid | None,
+    neighbours: tuple[FrozenNeighbour, ...],
     pl_low: int,
     pl_high: int,
     opening_degree: int,
@@ -955,27 +995,61 @@ def _find_path(
     final_pl: int | None,
     config: SolverConfig,
     hard_constraints: bool,
+    soft_last_window: int = 0,
+    soft_last_pull: float = 0.0,
+    oriented_intervals: bool = False,
 ) -> SolverResult | None:
     n: int = len(grid)
+    # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
+    # legacy single-neighbour solve measures every vertical class as
+    # (this_voice - neighbour) % 7, which is correct only when the neighbour is
+    # BELOW (the two-voice follower convention). A middle voice has a neighbour
+    # ABOVE it (an outer voice a fifth up reads as a "fourth", class 3, so its
+    # parallel fifth slips past the perfect-class veto). When oriented_intervals
+    # is set, each neighbour's class is measured lower->upper by its is_above,
+    # matching solve_episode_pair. Off by default, so the legacy path (and a
+    # below-neighbour, where oriented == legacy) is byte-identical.
+    # Soft last knot (three_voice_texture.md T1b sub-step 3): a free computed
+    # line (the layered middle voice) has no structural final pitch, only an
+    # anchor it is pulled toward. When soft_last_window > 0 the final knot may
+    # deviate up to that many diatonic steps from its anchor, paying
+    # soft_last_pull per step, so the solver can close on a clean vertical
+    # instead of failing on a pinned one — the single-voice analogue of
+    # solve_episode_pair's knot_soft_last. Zero (the default) keeps the final
+    # knot a hard pin, byte-identical to the old behaviour.
+    soft_last: bool = soft_last_window > 0 and n >= 2 and grid[-1].is_knot
+    soft_last_anchor: int | None = grid[-1].knot_pl if soft_last else None
 
-    # Leader defaults when no existing voice
-    has_leader: bool = existing_voice is not None
-    leader_pls: tuple[int, ...] = existing_voice.pitch_levels if has_leader else tuple(0 for _ in range(n))
-    leader_opening: int = existing_voice.opening_degree if has_leader else 1
-    is_above: bool = existing_voice.is_above if has_leader else False
-    # Leader value at the common offset immediately BEFORE each of this
-    # voice's attacks — used only by the parallel-perfect check so it
-    # catches a leader move landing during this voice's sustain (#0023
-    # realised-parallel leak). None -> use the attack-sampled previous.
-    leader_pre_pls: tuple[int, ...] | None = (
-        existing_voice.pre_pitch_levels
-        if has_leader and existing_voice.pre_pitch_levels is not None
-        else None
-    )
+    # Frozen multi-voice context (three_voice_texture.md T1b sub-step 2).
+    # `neighbours` is empty for a solo line and a one-element tuple for the
+    # two-voice case (where it is byte-identical to the old single
+    # `ExistingVoiceGrid` path). Every pairwise cost term folds over all
+    # neighbours: a hard veto fires if ANY neighbour forbids the move, and the
+    # soft costs sum each neighbour's contribution in tuple order. Per-neighbour
+    # frozen arrays are hoisted here, out of the hot loop. `nb_pre` resolves the
+    # parallel-check pre-attack samples to the attack-sampled pls where a
+    # neighbour gives none, so the inner loop reads one array unconditionally
+    # (the #0023 realised-parallel leak fix, per neighbour).
+    has_leader: bool = len(neighbours) > 0
+    n_nb: int = len(neighbours)
+    nb_pls: list[tuple[int, ...]] = [nb.pitch_levels for nb in neighbours]
+    # Parallel-check "previous" source, read at index t: a neighbour's value at
+    # the common offset just BEFORE this voice's attack. Where the neighbour
+    # supplies pre_pitch_levels, that array already carries it; otherwise it is
+    # the attack-sampled previous, so a one-step right shift puts pitch_levels
+    # [t-1] at index t (index 0 is a never-read placeholder — the parallel
+    # block runs only for t >= 1).
+    nb_pre: list[tuple[int, ...]] = [
+        nb.pre_pitch_levels if nb.pre_pitch_levels is not None
+        else (nb.pitch_levels[0],) + nb.pitch_levels[:-1]
+        for nb in neighbours
+    ]
+    nb_lod1: list[int] = [nb.opening_degree - 1 for nb in neighbours]
+    nb_above: list[bool] = [nb.is_above for nb in neighbours]
+    nb_reg: list[int] = [nb.reg_off for nb in neighbours]
 
     # Precompute constants for the inner loop
     od_minus1: int = opening_degree - 1
-    lod_minus1: int = leader_opening - 1
     step_costs_tuple: tuple[float, ...] = config.step_costs
     step_costs_len: int = len(step_costs_tuple)
     cfg_leap_no_recovery: float = config.leap_no_recovery
@@ -1064,7 +1138,17 @@ def _find_path(
         # Legal pitch levels at this position
         if gp.is_knot:
             assert gp.knot_pl is not None
-            legal_pls: list[int] = [gp.knot_pl]
+            if soft_last and t == n - 1:
+                # The final knot may deviate within +/- the soft window
+                # (clamped to range), paying the pull toward its anchor below.
+                legal_pls: list[int] = [
+                    pl for pl in range(
+                        gp.knot_pl - soft_last_window, gp.knot_pl + soft_last_window + 1
+                    )
+                    if pl_low <= pl <= pl_high
+                ] or [gp.knot_pl]
+            else:
+                legal_pls = [gp.knot_pl]
         else:
             legal_pls = list(range(pl_low, pl_high + 1))
 
@@ -1080,14 +1164,22 @@ def _find_path(
         )
         chord_t: frozenset[int] | None = gp.chord_tones
         lt_deg: int | None = gp.leading_tone_degree
-        lp_prev: int = leader_pls[t - 1]
-        lp_curr: int = leader_pls[t]
-        # Parallel-check previous: the leader's value at the common
-        # offset just before this voice's attack at t (its latest attack
-        # < onset[t]); equals lp_prev when no leader attack falls in the
-        # gap (#0023). Used ONLY in the HC3/HC6 parallel block below.
-        lp_prev_par: int = leader_pre_pls[t] if leader_pre_pls is not None else lp_prev
-        l_prev_deg_par: int = ((lod_minus1 + lp_prev_par) % 7) + 1
+        # Per-neighbour frozen values at this grid position, hoisted out of
+        # the state/candidate loops (they do not depend on the solved voice).
+        # `lcv`/`lpv` are each neighbour's sounding pl now / at the previous
+        # attack; `lpar` its value at the common offset just before this
+        # voice's attack (the #0023 parallel-check previous; equals lpv when
+        # no neighbour attack falls in the gap). `lcd`/`lpd`/`lpard` are the
+        # diatonic degrees of those (pitch-class facts, anchor-independent).
+        # `lreg` is the neighbour brought into the solved voice's realised
+        # frame (`pl + reg_off`, #0059) for the register costs only.
+        lcv: list[int] = [a[t] for a in nb_pls]
+        lpv: list[int] = [a[t - 1] for a in nb_pls]
+        lpar: list[int] = [a[t] for a in nb_pre]
+        lcd: list[int] = [((nb_lod1[j] + lcv[j]) % 7) + 1 for j in range(n_nb)]
+        lpd: list[int] = [((nb_lod1[j] + lpv[j]) % 7) + 1 for j in range(n_nb)]
+        lpard: list[int] = [((nb_lod1[j] + lpar[j]) % 7) + 1 for j in range(n_nb)]
+        lreg: list[int] = [lcv[j] + nb_reg[j] for j in range(n_nb)]
 
         curr_cost_map: dict[State, float] = {}
         curr_pred_map: dict[State, State | None] = {}
@@ -1102,7 +1194,6 @@ def _find_path(
 
             # Precompute prev degree
             prev_deg: int = ((od_minus1 + pv) % 7) + 1
-            l_prev_deg: int = ((lod_minus1 + lp_prev) % 7) + 1
 
             for cpl in legal_pls:
                 diff: int = cpl - pv
@@ -1114,7 +1205,6 @@ def _find_path(
 
                 # --- Degree computation ---
                 curr_deg: int = ((od_minus1 + cpl) % 7) + 1
-                l_curr_deg: int = ((lod_minus1 + lp_curr) % 7) + 1
 
                 # === HARD CONSTRAINTS ===
                 chain_reward: float = 0.0
@@ -1132,16 +1222,28 @@ def _find_path(
                     # preparation that IS the previous resolution (prev
                     # reached by step down) is a 7-6 chain link.
                     if pv == cpl:
+                        # The held pitch must be dissonant against AT LEAST
+                        # ONE neighbour to be a suspension preparation; with a
+                        # single neighbour this is exactly the old test.
+                        diss_any: bool = False
+                        for j in range(n_nb):
+                            ld_j: int = lcd[j]
+                            if oriented_intervals and nb_above[j]:
+                                iv_susp: int = (ld_j - curr_deg) % 7
+                            else:
+                                iv_susp = (curr_deg - ld_j) % 7
+                            if (
+                                _tri_lookup[curr_deg][ld_j]
+                                or iv_susp not in CONSONANT_INTERVAL_CLASSES
+                            ):
+                                diss_any = True
+                                break
                         licensed: bool = (
                             has_leader
                             and curr_bi == 2
                             and phrase_frac >= cfg_susp_zone
                             and (t < 2 or pp_val != pv)
-                            and (
-                                _tri_lookup[curr_deg][l_curr_deg]
-                                or ((curr_deg - l_curr_deg) % 7)
-                                not in CONSONANT_INTERVAL_CLASSES
-                            )
+                            and diss_any
                         )
                         if not licensed:
                             continue
@@ -1154,36 +1256,52 @@ def _find_path(
                         continue
 
                     if has_leader and pv != cpl:
-                        # HC2: spacing ceiling
-                        sp_dist: int = cpl - lp_curr
-                        if sp_dist < 0:
-                            sp_dist = -sp_dist
-                        if sp_dist > cfg_max_spacing:
-                            continue
-
-                        # HC3: parallel perfects. The "previous" leader
-                        # vertical is taken at the common offset just
-                        # before this attack (lp_prev_par), so a leader
-                        # move landing during this voice's sustain is
-                        # seen (#0023 realised-parallel leak).
+                        # Hard vetoes folded over every frozen neighbour: a
+                        # move forbidden against ANY of them is infeasible. For
+                        # a single neighbour this is exactly the old block.
                         f_dir: int = diff
-                        l_dir: int = lp_curr - lp_prev_par
-                        both_move: bool = f_dir != 0 and l_dir != 0
-                        if both_move:
-                            prev_iv: int = (prev_deg - l_prev_deg_par) % 7
-                            curr_iv: int = (curr_deg - l_curr_deg) % 7
-                            if prev_iv in PERFECT_INTERVAL_CLASSES and curr_iv in PERFECT_INTERVAL_CLASSES:
-                                if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
-                                    continue
+                        vetoed: bool = False
+                        for j in range(n_nb):
+                            # HC2: spacing ceiling (realised frame, #0059).
+                            sp_dist: int = cpl - lreg[j]
+                            if sp_dist < 0:
+                                sp_dist = -sp_dist
+                            if sp_dist > cfg_max_spacing:
+                                vetoed = True
+                                break
 
-                            # HC6: similar-motion leaps into perfect consonance
-                            if (f_dir > 0) == (l_dir > 0):
-                                f_step: int = f_dir if f_dir > 0 else -f_dir
-                                l_step: int = l_dir if l_dir > 0 else -l_dir
-                                if f_step >= 2 and l_step >= 2:
-                                    curr_iv2: int = (curr_deg - l_curr_deg) % 7
-                                    if curr_iv2 in PERFECT_INTERVAL_CLASSES:
-                                        continue
+                            # HC3: parallel perfects. The "previous" neighbour
+                            # vertical is taken at the common offset just
+                            # before this attack (lpar), so a neighbour move
+                            # landing during this voice's sustain is seen
+                            # (#0023 realised-parallel leak).
+                            l_dir: int = lcv[j] - lpar[j]
+                            if f_dir != 0 and l_dir != 0:
+                                if oriented_intervals and nb_above[j]:
+                                    prev_iv: int = (lpard[j] - prev_deg) % 7
+                                    curr_iv: int = (lcd[j] - curr_deg) % 7
+                                else:
+                                    prev_iv = (prev_deg - lpard[j]) % 7
+                                    curr_iv = (curr_deg - lcd[j]) % 7
+                                if (
+                                    prev_iv in PERFECT_INTERVAL_CLASSES
+                                    and curr_iv in PERFECT_INTERVAL_CLASSES
+                                ):
+                                    if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
+                                        vetoed = True
+                                        break
+
+                                # HC6: similar-motion leaps into perfect consonance
+                                if (f_dir > 0) == (l_dir > 0):
+                                    f_step: int = f_dir if f_dir > 0 else -f_dir
+                                    l_step: int = l_dir if l_dir > 0 else -l_dir
+                                    if f_step >= 2 and l_step >= 2:
+                                        curr_iv2 = curr_iv
+                                        if curr_iv2 in PERFECT_INTERVAL_CLASSES:
+                                            vetoed = True
+                                            break
+                        if vetoed:
+                            continue
 
                 # === SOFT COSTS ===
                 total_c: float = chain_reward
@@ -1274,93 +1392,126 @@ def _find_path(
                         d_cont = -d_cont
                     total_c += cfg_contour_per_step * d_cont
 
+                # Soft last-knot pull: a deviating final knot pays toward its
+                # anchor, so the solver keeps the anchor exact unless a clean
+                # close needs a step away (inert when soft_last is off).
+                if soft_last and t == n - 1 and cpl != soft_last_anchor:
+                    d_anchor: int = cpl - soft_last_anchor
+                    if d_anchor < 0:
+                        d_anchor = -d_anchor
+                    total_c += soft_last_pull * d_anchor
+
                 # === PAIRWISE COSTS (only with leader) ===
+                # Folded over every frozen neighbour: each contributes its full
+                # pairwise cost, summed in tuple order. For a single neighbour
+                # (the two-voice case) the loop runs once and every term is
+                # added in the same order as the old block, so the result is
+                # byte-identical. Register costs (spacing, crossing) read the
+                # neighbour in the realised frame (lreg, #0059); pitch-class
+                # costs (motion, direct-perfect, dissonance, interval-quality)
+                # are anchor-independent.
                 if has_leader:
                     f_dir2: int = diff
-                    l_dir2: int = lp_curr - lp_prev
+                    for j in range(n_nb):
+                        lc_j2: int = lcv[j]
+                        lp_j2: int = lpv[j]
+                        lcd_j: int = lcd[j]
+                        lpd_j: int = lpd[j]
+                        lreg_j: int = lreg[j]
+                        above_j: bool = nb_above[j]
+                        l_dir2: int = lc_j2 - lp_j2
 
-                    # Motion cost
-                    if f_dir2 * l_dir2 < 0:
-                        total_c += cfg_contrary
-                    elif f_dir2 == 0 or l_dir2 == 0:
-                        total_c += cfg_oblique
-                    else:
-                        total_c += cfg_similar
+                        # Motion cost
+                        if f_dir2 * l_dir2 < 0:
+                            total_c += cfg_contrary
+                        elif f_dir2 == 0 or l_dir2 == 0:
+                            total_c += cfg_oblique
+                        else:
+                            total_c += cfg_similar
 
-                    # Direct perfect cost
-                    if f_dir2 != 0 and l_dir2 != 0 and f_dir2 * l_dir2 > 0:
-                        arr_iv: int = (curr_deg - l_curr_deg) % 7
-                        if arr_iv in PERFECT_INTERVAL_CLASSES:
-                            total_c += cfg_direct_perfect
+                        # Direct perfect cost
+                        if f_dir2 != 0 and l_dir2 != 0 and f_dir2 * l_dir2 > 0:
+                            if oriented_intervals and above_j:
+                                arr_iv: int = (lcd_j - curr_deg) % 7
+                            else:
+                                arr_iv = (curr_deg - lcd_j) % 7
+                            if arr_iv in PERFECT_INTERVAL_CLASSES:
+                                total_c += cfg_direct_perfect
 
-                    # Dissonance at departure (evaluate prev note)
-                    iv_prev: int = (prev_deg - l_prev_deg) % 7
-                    is_tri: bool = _tri_lookup[prev_deg][l_prev_deg]
-                    tri_cost: float = cfg_tritone if is_tri else 0.0
+                        # Dissonance at departure (evaluate prev note)
+                        if oriented_intervals and above_j:
+                            iv_prev: int = (lpd_j - prev_deg) % 7
+                        else:
+                            iv_prev = (prev_deg - lpd_j) % 7
+                        is_tri: bool = _tri_lookup[prev_deg][lpd_j]
+                        tri_cost: float = cfg_tritone if is_tri else 0.0
 
-                    if is_tri or iv_prev not in CONSONANT_INTERVAL_CLASSES:
-                        if prev_bi == 2:  # strong
-                            if pp_pl is not None and pp_pl == pv and cpl == pv - 1:
-                                total_c += cfg_susp + tri_cost
-                            elif pp_pl is not None:
-                                a_s: int = pv - pp_pl
-                                d_s: int = cpl - pv
-                                if a_s < 0:
-                                    a_s = -a_s
-                                d_s_abs: int = d_s if d_s >= 0 else -d_s
-                                if (
-                                    a_s == 1 and d_s_abs == 1
-                                    and (pv - pp_pl) != 0 and d_s != 0
-                                    and ((pv - pp_pl) > 0) == (d_s > 0)
-                                ):
-                                    total_c += cfg_apt + tri_cost
+                        if is_tri or iv_prev not in CONSONANT_INTERVAL_CLASSES:
+                            if prev_bi == 2:  # strong
+                                if pp_pl is not None and pp_pl == pv and cpl == pv - 1:
+                                    total_c += cfg_susp + tri_cost
+                                elif pp_pl is not None:
+                                    a_s: int = pv - pp_pl
+                                    d_s: int = cpl - pv
+                                    if a_s < 0:
+                                        a_s = -a_s
+                                    d_s_abs: int = d_s if d_s >= 0 else -d_s
+                                    if (
+                                        a_s == 1 and d_s_abs == 1
+                                        and (pv - pp_pl) != 0 and d_s != 0
+                                        and ((pv - pp_pl) > 0) == (d_s > 0)
+                                    ):
+                                        total_c += cfg_apt + tri_cost
+                                    else:
+                                        total_c += cfg_upsd + tri_cost
                                 else:
                                     total_c += cfg_upsd + tri_cost
                             else:
-                                total_c += cfg_upsd + tri_cost
+                                a_by_step: bool = pp_pl is not None and abs(pv - pp_pl) == 1
+                                d_by_step: bool = abs(cpl - pv) == 1
+                                if a_by_step and d_by_step:
+                                    wc: float = cfg_pt_cost
+                                elif a_by_step or d_by_step:
+                                    wc = cfg_half_res
+                                else:
+                                    wc = cfg_unres
+                                if prev_bi == 1:  # moderate
+                                    wc *= cfg_mod_mult
+                                total_c += wc + tri_cost
+
+                        # Spacing cost (realised frame)
+                        sp_d: int = cpl - lreg_j
+                        if sp_d < 0:
+                            sp_d = -sp_d
+                        if sp_d < sp_crit:
+                            total_c += csp_crit * (sp_crit - sp_d) + csp_tight * (sp_tight - sp_crit)
+                        elif sp_d < sp_tight:
+                            total_c += csp_tight * (sp_tight - sp_d)
+                        elif sp_d < sp_il:
+                            total_c += 2.0 * (sp_il - sp_d)
+                        elif sp_d <= sp_ih:
+                            pass
+                        elif sp_d <= sp_wide:
+                            total_c += csp_wide * (sp_d - sp_ih)
                         else:
-                            a_by_step: bool = pp_pl is not None and abs(pv - pp_pl) == 1
-                            d_by_step: bool = abs(cpl - pv) == 1
-                            if a_by_step and d_by_step:
-                                wc: float = cfg_pt_cost
-                            elif a_by_step or d_by_step:
-                                wc = cfg_half_res
+                            total_c += csp_wide * (sp_wide - sp_ih) + csp_extreme * (sp_d - sp_wide)
+
+                        # Interval quality (strong beats)
+                        if curr_bi == 2:
+                            if oriented_intervals and above_j:
+                                iv_q: int = (lcd_j - curr_deg) % 7
                             else:
-                                wc = cfg_unres
-                            if prev_bi == 1:  # moderate
-                                wc *= cfg_mod_mult
-                            total_c += wc + tri_cost
+                                iv_q = (curr_deg - lcd_j) % 7
+                            if iv_q in PERFECT_INTERVAL_CLASSES:
+                                total_c += cfg_perfect_strong
 
-                    # Spacing cost
-                    sp_d: int = cpl - lp_curr
-                    if sp_d < 0:
-                        sp_d = -sp_d
-                    if sp_d < sp_crit:
-                        total_c += csp_crit * (sp_crit - sp_d) + csp_tight * (sp_tight - sp_crit)
-                    elif sp_d < sp_tight:
-                        total_c += csp_tight * (sp_tight - sp_d)
-                    elif sp_d < sp_il:
-                        total_c += 2.0 * (sp_il - sp_d)
-                    elif sp_d <= sp_ih:
-                        pass
-                    elif sp_d <= sp_wide:
-                        total_c += csp_wide * (sp_d - sp_ih)
-                    else:
-                        total_c += csp_wide * (sp_wide - sp_ih) + csp_extreme * (sp_d - sp_wide)
-
-                    # Interval quality (strong beats)
-                    if curr_bi == 2:
-                        iv_q: int = (curr_deg - l_curr_deg) % 7
-                        if iv_q in PERFECT_INTERVAL_CLASSES:
-                            total_c += cfg_perfect_strong
-
-                    # Voice crossing
-                    if is_above and cpl > lp_curr:
-                        depth: int = cpl - lp_curr
-                        total_c += cfg_vc_base + cfg_vc_per * depth
-                    elif not is_above and cpl < lp_curr:
-                        depth = lp_curr - cpl
-                        total_c += cfg_vc_base + cfg_vc_per * depth
+                        # Voice crossing (realised frame)
+                        if above_j and cpl > lreg_j:
+                            depth: int = cpl - lreg_j
+                            total_c += cfg_vc_base + cfg_vc_per * depth
+                        elif not above_j and cpl < lreg_j:
+                            depth = lreg_j - cpl
+                            total_c += cfg_vc_base + cfg_vc_per * depth
 
                 cum: float = prev_cost + total_c
                 new_state: State = (pv, cpl)
@@ -1389,9 +1540,11 @@ def _find_path(
         if not curr_cost_map:
             return None
 
-    # Termination: find lowest-cost state at final beat
+    # Termination: find lowest-cost state at final beat. A soft last knot has
+    # no fixed target (its anchor only pulls), so any windowed final pl wins on
+    # cost — do not pin the termination to the anchor.
     final_target: int | None = final_pl
-    if final_target is None and grid[-1].is_knot:
+    if final_target is None and grid[-1].is_knot and not soft_last:
         final_target = grid[-1].knot_pl
 
     best_state: State | None = None
@@ -1462,6 +1615,10 @@ def solve_episode_voice(
     contour_apex_pos: float = 0.65,
     config: SolverConfig | None = None,
     hard_constraints: bool = True,
+    frozen_neighbours: tuple[FrozenNeighbour, ...] | None = None,
+    soft_last_window: int = 0,
+    soft_last_pull: float = 0.0,
+    oriented_intervals: bool = False,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -1473,6 +1630,12 @@ def solve_episode_voice(
     solve, but the soft costs (direct perfects, motion, dissonance,
     spacing) still steer away from octave-locking — a leaderless
     fallback used to copy the leader's contour as organum.
+
+    `frozen_neighbours` (three_voice_texture.md T1b sub-step 2) solves this
+    voice against an ordered tuple of frozen neighbours — the middle voice of
+    a three-voice texture against its frozen outer pair. Every pairwise cost
+    folds over all of them. It is mutually exclusive with `existing_voice`
+    (the two-voice convenience), which lifts to a single reg_off==0 neighbour.
     """
     # Assertions (section 8)
     assert len(rhythm_grid) >= 2, f"rhythm_grid must have >= 2 positions, got {len(rhythm_grid)}"
@@ -1499,23 +1662,37 @@ def solve_episode_voice(
         f"Last knot onset {knots[-1].onset} != last grid onset {rhythm_grid[-1][0]}"
     )
 
-    # Existing voice length
-    if existing_voice is not None:
-        assert len(existing_voice.degrees) == len(rhythm_grid), (
-            f"existing_voice has {len(existing_voice.degrees)} entries, "
+    # Build the frozen multi-voice context. An explicit `frozen_neighbours`
+    # (the three-voice middle solved against its outer pair) takes precedence;
+    # otherwise a single `existing_voice` lifts to a one-element reg_off==0
+    # context (byte-identical to the old single-neighbour path); a bare solo is
+    # the empty tuple.
+    assert not (existing_voice is not None and frozen_neighbours is not None), (
+        "Pass existing_voice OR frozen_neighbours, never both"
+    )
+    if frozen_neighbours is not None:
+        neighbours: tuple[FrozenNeighbour, ...] = frozen_neighbours
+    elif existing_voice is not None:
+        neighbours = (_neighbour_from_existing(existing_voice),)
+    else:
+        neighbours = ()
+
+    # Every neighbour's per-position arrays must align with the grid.
+    for nb in neighbours:
+        assert len(nb.degrees) == len(rhythm_grid), (
+            f"neighbour has {len(nb.degrees)} degree entries, "
             f"grid has {len(rhythm_grid)}"
         )
-        assert len(existing_voice.pitch_levels) == len(rhythm_grid), (
-            f"existing_voice pitch_levels has {len(existing_voice.pitch_levels)} entries, "
+        assert len(nb.pitch_levels) == len(rhythm_grid), (
+            f"neighbour has {len(nb.pitch_levels)} pitch_level entries, "
             f"grid has {len(rhythm_grid)}"
         )
         assert (
-            existing_voice.pre_pitch_levels is None
-            or len(existing_voice.pre_pitch_levels) == len(rhythm_grid)
+            nb.pre_pitch_levels is None
+            or len(nb.pre_pitch_levels) == len(rhythm_grid)
         ), (
-            f"existing_voice pre_pitch_levels has "
-            f"{len(existing_voice.pre_pitch_levels or ())} entries, "
-            f"grid has {len(rhythm_grid)}"
+            f"neighbour pre_pitch_levels has {len(nb.pre_pitch_levels or ())} "
+            f"entries, grid has {len(rhythm_grid)}"
         )
 
     # Chord tones length
@@ -1572,7 +1749,7 @@ def solve_episode_voice(
 
     result: SolverResult | None = _find_path(
         grid=grid,
-        existing_voice=existing_voice,
+        neighbours=neighbours,
         pl_low=pl_low,
         pl_high=pl_high,
         opening_degree=opening_degree,
@@ -1584,6 +1761,9 @@ def solve_episode_voice(
         final_pl=final_pl,
         config=cfg,
         hard_constraints=hard_constraints,
+        soft_last_window=soft_last_window,
+        soft_last_pull=soft_last_pull,
+        oriented_intervals=oriented_intervals,
     )
 
     return result

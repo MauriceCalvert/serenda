@@ -19,7 +19,7 @@ from common.constants import _ROOT
 EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
 
 VALID_MATERIALS: frozenset[str] = frozenset({
-    "subject", "answer", "counter_subject",
+    "subject", "answer", "counter_subject", "counter_subject_2",
     "subject_inverted", "silent",
 })
 
@@ -160,6 +160,21 @@ def resolve_material(
             list(pair.cs1_degrees),
             list(pair.cs1_durations),
             list(pair.cs1_pitch_levels),
+        )
+    if material == "counter_subject_2":
+        # The second counter-subject — the third voice's line under the
+        # subject's third entry (three_voice_texture.md). Generated only for a
+        # voice_count >= 3 pair; a recipe that names it for a two-voice brief
+        # is a recipe error, not a silent drop.
+        assert pair.cs2_degrees is not None, (
+            "recipe uses counter_subject_2 but the pair has no second "
+            "counter-subject (cs2 is generated only for voice_count >= 3)"
+        )
+        assert pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
+        return (
+            list(pair.cs2_degrees),
+            list(pair.cs2_durations),
+            list(pair.cs2_pitch_levels),
         )
     if material == "subject_inverted":
         inverted: list[int] = _invert_degrees(degrees=pair.subject_degrees)
