@@ -83,6 +83,15 @@ What each axis owns, and where it lives:
   {independent, mixed, chordal}` (the demoted-homophony knob), and the
   **max-coincident-attacks** rule — *at most `voice_count − 1` voices may
   share an attack offset* (the "never all attack together" constraint).
+  Texture also sets **the bass's role**: in imitative texture the bass is
+  a *true voice* (it states the subject, it contends); in figural/chordal
+  texture it is a *continuo bass* — foundational, harmonically determined,
+  not a co-equal contrapuntal voice. This distinction is the load-bearing
+  exception to OD-1 (the joint solve runs over co-equal *contenders*, and
+  a continuo bass is not one). It is already latent in the models:
+  `FigurationSpec` reads as *"lead_voice = the figuring upper voice; the
+  other supports the bass"*, and variation/ground fixes the bass as the
+  given substrate.
 - **Forces** owns the *timbre carriage*: the declarative `forces:` list,
   and the **binding** voice → instrument. The binding is the new data
   object: `static` (a constant `dict[voice → Instrument]`, today's
@@ -263,6 +272,18 @@ Pull into this cycle only on OD-4.
   *greedy sequential layering of the free voices* is thrown away. The one
   open sub-question is A's granularity (joint-pair hybrid vs full joint) —
   Phase 5c, recommendation hybrid-first.
+
+  *The continuo-bass exception (operator, 2026-06-23).* A solves the
+  **co-equal contenders**, not `voice_count`. Freezing a voice is B's sin
+  only when the voice is a *peer*; freezing a voice that is legitimately
+  *prior* is correct. So a continuo bass (figural/chordal texture), a
+  ground bass (variation), and a voice currently stating the subject all
+  stay **frozen context** — A's `FrozenNeighbour` input, not a free
+  dimension. The joint dimension K is therefore the co-equal count, which a
+  continuo bass and any fixed entry both reduce below the voice count. The
+  `domainᴷ` full-blowup needs four *simultaneously-free co-equal* voices —
+  which continuo and subject entries prevent — so this exception is what
+  keeps A tractable.
 - **OD-2 — is dynamic orchestration composition or performance?** The
   case-2 time-varying binding. If a voice merely changes *timbre* (same
   pitches), it is performance and may be render-time. If "tutti" *adds
