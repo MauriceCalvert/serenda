@@ -5,7 +5,7 @@
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from common.constants import HUMANISATION_DEFAULT_INTENSITY
+from common.constants import DEFAULT_TEMPO_BPM, HUMANISATION_DEFAULT_INTENSITY
 
 
 TREATMENT_VOCABULARY: frozenset[str] = frozenset({
@@ -361,6 +361,10 @@ class ResolvedBrief:
     # exception). The single knob the operator twiddles per genre; it
     # scales the whole performance layer at render time.
     humanisation_intensity: float = HUMANISATION_DEFAULT_INTENSITY
+    # Playback tempo (quarter-note BPM), owned by the genre like the
+    # humanisation knob: a dance carries its characteristic speed. The CLI
+    # may override it; absent both, DEFAULT_TEMPO_BPM applies.
+    tempo_bpm:              int = DEFAULT_TEMPO_BPM
     anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
     # The composition_model (Form axis): the spine-grammar selector
     # (docs/Tier3_Design/genre_pluralism.md). "imitative" is today's

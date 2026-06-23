@@ -53,7 +53,10 @@ TICKS_PER_WHOLE: int = 4 * TICKS_PER_QUARTER   # 1920
 
 GAP_BARS: int = 1
 
-VOICE_VELOCITIES: tuple[int, ...] = (84, 72, 64)   # subject, CS1, CS2
+# The mechanical base velocity per voice (the humanisation anchor). Set in the
+# mid-range so the dynamics shaping can open BOTH ways — quiet notes draw truly
+# soft and accents ring out (a high anchor pins the soft end up). Lead loudest.
+VOICE_VELOCITIES: tuple[int, ...] = (68, 58, 50)   # subject, CS1, CS2
 CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 

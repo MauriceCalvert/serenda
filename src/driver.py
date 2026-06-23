@@ -28,6 +28,7 @@ from checker.piece_checker import (
 from common.constants import (
     _ROOT,
     CADENCE_TEMPLATES_PATH,
+    DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_PROFILE,
 )
 from common.domain import (
@@ -59,7 +60,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
 INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
-DEFAULT_TEMPO_BPM: int = 96
 
 
 @dataclasses.dataclass(frozen=True)
@@ -429,12 +429,16 @@ def _faults_to_trace(
 def compose(
     brief_dict: dict,
     output_dir: Path | None = None,
-    tempo_bpm: int = DEFAULT_TEMPO_BPM,
+    tempo_bpm: int | None = None,
     total_bars: int | None = None,
     trace: bool = True,
     humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
+
+    `tempo_bpm` overrides the playback tempo; when None (the default) the
+    genre's own tempo is used (a dance carries its characteristic speed),
+    falling back to DEFAULT_TEMPO_BPM for genres that declare none.
 
     `humanise_profile` ("instrument/style", e.g. "harpsichord/baroque")
     is the default renderer: the deterministic humanisation layer shapes
@@ -448,6 +452,7 @@ def compose(
         affects_dir=AFFECTS_DIR,
         brief=brief_dict,
     )
+    tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     scoring: Scoring = harpsichord_scoring()
 
@@ -479,7 +484,7 @@ def compose(
         tension_curve=curve,
         total_bars=total_bars,
     )
-    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo_bpm)
+    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo)
 
     bl: Fraction = bar_length(metre=brief.metre)
 
@@ -609,7 +614,7 @@ def compose(
                 sections=sections,
                 bl=bl,
                 metre=brief.metre,
-                tempo_bpm=tempo_bpm,
+                tempo_bpm=tempo,
                 spec=humanise_profile,
                 home_key=brief.home_key,
             )
@@ -638,7 +643,7 @@ def compose(
             metre=brief.metre,
             home_key=brief.home_key,
             path=mid_path,
-            tempo_bpm=tempo_bpm,
+            tempo_bpm=tempo,
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 

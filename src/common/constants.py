@@ -224,6 +224,11 @@ HUMANISATION_TICKS_PER_WHOLE: int = 1920
 # so the shaping reads as a performer breathing, not a special effect.
 HUMANISATION_DEFAULT_INTENSITY: float = 0.35
 
+# Default playback tempo (quarter-note beats per minute) when neither the
+# genre nor the caller specifies one. A genre may set its own characteristic
+# tempo (e.g. a dance), exactly as it sets humanisation_intensity.
+DEFAULT_TEMPO_BPM: int = 96
+
 # The default performance profile: humanisation is the standard renderer,
 # applied to every composed .mid unless a caller opts out (the .note
 # artifact and the checker/scorer always see the mechanical notes).
@@ -524,3 +529,26 @@ FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 # within the spacing ceiling of the bass.
 FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
 FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
+
+# ---------------------------------------------------------------------------
+# Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)
+# ---------------------------------------------------------------------------
+# The dance surface: a singable MELODY (upper voice) over a light supporting
+# bass (lower voice), in place of the figure-over-bass. The melody is a
+# motif-rhythm walk arching across each phrase; the bass reuses the figuration
+# walk machinery at a calmer note budget. All deterministic (A005); the motif
+# rhythm is COMPUTED from the partition engine, not predefined (#0073 lesson).
+GAIT_MELODY_TARGET_MIDI: int = 67        # ~G4 — the tune sings above the bass
+# The melody's per-bar anchor chord tone climbs up to this many diatonic steps
+# above its register base at the phrase peak, then falls to the cadence (the
+# phrase arch — a tune rises and returns, it does not wander).
+GAIT_MELODY_ARCH_PEAK_STEPS: int = 4
+GAIT_MELODY_PEAK_FRACTION: Fraction = Fraction(3, 5)  # peak ~60% through a phrase
+GAIT_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)   # a tune is not faster than 1/8
+# The motif: the recurring rhythmic cell that makes the melody a tune (one cell
+# per piece, restated every statement bar; a cadence bar lengthens its close).
+# A count window, not a fixed pattern — the cell is chosen from the engine.
+GAIT_MOTIF_COUNT_RANGE: tuple[int, int] = (3, 4)
+# The light minuet bass: far calmer than the prelude's running walk (a dance
+# accompaniment supports, it does not chatter). Notes per bar, clamped to fit.
+GAIT_BASS_NOTE_RANGE: tuple[int, int] = (1, 3)

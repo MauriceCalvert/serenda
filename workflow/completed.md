@@ -1,5 +1,67 @@
 # Completed
 
+## 2026-06-23 (13:30) — M2 Probe 2b -- the minuet gait + a de-plodded performance (successful)
+
+The periodic model now ships a real minuet. Probe 2 (the gait) built and
+ACCEPTED by ear ("a successful minuet"; le mieux est l'ennemi du bien).
+
+THE GAIT (composition). New figuration/gait_renderer.py realises each
+non-cadence span as a SINGABLE MELODY over a light bass, in 3/4, replacing
+the prelude's figure-over-bass. The melody is a motif-rhythm walk arched
+across the phrase: one recurring asymmetric cell (the tune, not a figure)
+that attacks every strong beat, chord tones on the strong beats, steps
+between, a peak near the phrase middle. The bass takes a chord tone on each
+strong beat chosen CONSONANT below the melody and parallel-clean against it
+(the figuration "bass adapts to the lead" idea, with consonance added so the
+exposed two-part texture is fault-free where the first cut had strong-beat
+4ths/tritones). Motif rhythm COMPUTED from the partition engine, not a table
+(#0073). PeriodicModel.render_body calls it instead of render_figuration --
+registry dispatch, no orchestrator edits. Minuet genre flips to 3/4.
+Deterministic (A005). v1 tune is deterministic-from-context; seed-driven
+melodic variety is a deliberate follow-up.
+
+GENRE TEMPO (new feature). Tempo is now a genre-owned knob (like
+humanisation_intensity): brief_resolver reads `tempo`, ResolvedBrief carries
+tempo_bpm, compose() uses it unless the CLI overrides (--tempo). DEFAULT_TEMPO_BPM
+moved to constants.py. The minuet carries 159 BPM.
+
+THE PERFORMANCE (humanisation), de-plodded by operator ear over several rounds.
+The bare minuet exposed that the performance layer plodded: expression was
+invested in velocity (near-inaudible on a harpsichord) while timing/articulation
+were uniform and too subtle to hear. What landed (global to harpsichord/baroque):
+- Phrase tempo ARCH: timing._tempo_multiplier now eases to rubato_peak_position
+  then relaxes (the breath the doc always described but the code did not do --
+  it only had a late ritardando). The warmth knob.
+- METRIC articulation: a new ArticulationProfile.metric_articulation -- weak
+  beats lift, strong beats land (the dance bounce, not uniform detachment).
+- SINGING melody: ArticulationProfile.melody_legato -- the melody voice connects
+  (warmth) while the light default_gate keeps the bass crisp.
+- Velocity: this soundfont DOES render velocity as dynamics, so the window was
+  widened and the base (VOICE_VELOCITIES) lowered into the mid-range so quiet-
+  vs-loud is apparent and the soft end opens; shaping coefficients raised.
+- Shorter default gate (lighter touch); bigger agogic peak lean.
+
+Tests: new gait_test.py (clean render = the consonance invariant; determinism;
+the strong-beat-pulse motif, with a falsifier). humanisation merge test made
+robust to coefficient tuning. periodic reprise test made metre-agnostic (it had
+a 4/4 assumption the 3/4 flip exposed). 107 touched-area tests green; validate.py
+OK. Full suite (runtests.cmd) NOT run -- flagged.
+
+Bob (perceptual): a real minuet now -- a triple-time tune you can hum, a neighbour
+motif arching to a peak and returning, the first half cadencing to the dominant
+and the second restating then closing home. The performance dances: it breathes
+(phrase arch), the melody sings over a light buoyant bass, strong beats land and
+weak beats lift, and there is light and shade. No longer a beginner sight-reading.
+Caveat: the tune is one minuet per key until seed-variety lands.
+
+Chaz (architectural): the gait is a true surface peer -- render_body dispatches
+to it with zero orchestrator edits, reusing the figuration octave/parallel/spelling
+core. The performance work is the v1.6 C2/C3 territory reached early by ear, not
+measurement -- the arch/articulation/legato are now real models, not near-zero
+coefficients; the velocity finding (a wide, mid-anchored window) corrects the
+"dynamics are wasted on harpsichord" assumption. The one debt: these were tuned
+blind against one ear on one piece; a validation corpus (C2) would anchor them.
+
 ## 2026-06-23 (11:24) — M2 Probe 2a -- 3/4 cadence templates; Probe 1 ruled by ear
 
 Re-auditioned M2 Probe 1 (binary form) per operator request, then opened

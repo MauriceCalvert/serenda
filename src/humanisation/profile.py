@@ -64,6 +64,14 @@ class ArticulationProfile:
     fast_passage_gate: float
     notes_inegales_ratio: float
     notes_inegales_threshold: float
+    # Weak-beat lift: how strongly a note's gate shortens as its metric weight
+    # falls (0 = every note detaches identically — uniform, plodding; higher =
+    # weak beats lift while strong beats stay full, the dance's bounce).
+    metric_articulation: float = 0.0
+    # Melodic legato: the melody voice's gate is multiplied by this, so the tune
+    # connects and SINGS (warmth) while the accompaniment stays light and crisp.
+    # 1.0 = the melody is articulated like everything else (no singing line).
+    melody_legato: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -217,6 +225,9 @@ def _articulation(data: dict[str, Any]) -> ArticulationProfile:
             "notes_inegales_ratio", base.notes_inegales_ratio),
         notes_inegales_threshold=data.get(
             "notes_inegales_threshold", base.notes_inegales_threshold),
+        metric_articulation=data.get(
+            "metric_articulation", base.metric_articulation),
+        melody_legato=data.get("melody_legato", base.melody_legato),
     )
 
 

@@ -182,11 +182,19 @@ def check_minuet_mid_is_repeated_but_note_is_not(dirs, tmp_path):
     )
     mid = mido.MidiFile(str(r.mid_path))
     mid_ticks = max(sum(m.time for m in tr) for tr in mid.tracks)
-    composed_span_bars = r.plan.total_bars
-    perf_bars = mid_ticks / (mid.ticks_per_beat * 4)
-    # Two equal halves each repeated => twice the composed span.
-    assert abs(perf_bars - 2 * composed_span_bars) < 1.0, (
-        f"performance {perf_bars:.1f} bars != 2 x composed {composed_span_bars}"
+    mid_quarters = mid_ticks / mid.ticks_per_beat
+    # The composed span in quarter-beats, metre-agnostic: note onsets are in
+    # whole-note units, so a whole note is four quarters. (The minuet is 3/4, so
+    # a bar-count comparison would be wrong — finding the 4/4 assumption.)
+    composed_quarters = float(
+        max(n.onset + n.duration for n in r.notes)
+    ) * 4
+    # A004: the two equal halves are each repeated => the .mid is TWICE the
+    # composed span, whatever the metre. Without _expand_reprises the .mid would
+    # equal the composed span (the falsifying case).
+    assert abs(mid_quarters - 2 * composed_quarters) < 4.0, (
+        f"performance {mid_quarters:.1f} quarters != 2 x composed "
+        f"{composed_quarters:.1f}"
     )
 
 

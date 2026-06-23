@@ -65,15 +65,27 @@ def _seconds_to_whole(seconds: float, tempo_bpm: int) -> float:
 
 
 def _tempo_multiplier(position: float, profile: TimingProfile) -> float:
-    """Steady before the cadence, then an ease-in ritardando to max_decel.
+    """A phrase tempo ARCH: ease forward to a peak of motion near
+    rubato_peak_position, then relax to a ritardando (max_decel) by the
+    phrase end. This is the breath that makes a phrase sound shaped rather
+    than metronomic — the warmth a flat tempo lacks.
 
-    (The andante early-acceleration arm was removed there because its
-    cumulative effect cancelled the ritardando; this port keeps that fix.)"""
-    if position < profile.rubato_cadence_start:
-        return 1.0
-    span: float = max(1.0 - profile.rubato_cadence_start, 1e-9)
-    t: float = (position - profile.rubato_cadence_start) / span
-    return 1.0 - (1.0 - profile.rubato_max_decel) * math.sin(t * math.pi / 2)
+    The early-acceleration arm was previously dropped (its cumulative effect
+    eats into the ritardando), but a flat tempo reads as plodding; the arch is
+    re-introduced as a *gentle* push (rubato_max_accel just above 1) so the
+    phrase leans in and the cadential relaxation still dominates the tail. The
+    per-phrase cumulative resets each phrase (`_rubato_offsets`), so the slight
+    net stretch never drifts across phrases."""
+    peak: float = profile.rubato_peak_position
+    if position <= peak:
+        t: float = position / peak if peak > 0.0 else 1.0
+        return 1.0 + (profile.rubato_max_accel - 1.0) * math.sin(t * math.pi / 2)
+    t = (position - peak) / max(1.0 - peak, 1e-9)
+    return (
+        profile.rubato_max_accel
+        + (profile.rubato_max_decel - profile.rubato_max_accel)
+        * math.sin(t * math.pi / 2)
+    )
 
 
 def _rubato_offsets(contexts: list[NoteContext], tempo_bpm: int,

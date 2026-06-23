@@ -2,9 +2,14 @@
 # Minimal dynamic range, crisp articulation, prominent melodic lead
 
 timing:
-  melodic_lead_ms: 18.0
+  # The melody sings AHEAD of the bass: a larger lead so the hands are not
+  # locked together on every strong beat (the homophonic lockstep that reads
+  # as a beginner playing both hands in clunking unison).
+  melodic_lead_ms: 28.0
   agogic_downbeat_ms: 12.0
-  agogic_peak_ms: 20.0
+  # Linger audibly on the phrase peak -- the expressive "lean" on the most
+  # important note of a phrase, a chief source of warmth on the harpsichord.
+  agogic_peak_ms: 46.0
   agogic_syncopation_ms: -15.0
   rubato_max_accel: 1.05
   rubato_max_decel: 0.95
@@ -15,15 +20,20 @@ timing:
   motor_interval_coef: 6.0
 
 dynamics:
-  velocity_min: 70
-  velocity_max: 90
-  phrase_envelope_strength: 0.3
+  # This soundfont DOES render velocity as dynamics (operator's finding), so a
+  # WIDE window makes quiet-vs-loud apparent, and the shaping coefficients are
+  # raised so notes actually span it: strong beats and phrase peaks ring out,
+  # weak beats and phrase troughs draw back. Timing carries the lilt; these
+  # carry the light-and-shade.
+  velocity_min: 38
+  velocity_max: 102
+  phrase_envelope_strength: 0.75
   phrase_peak_position: 0.4
-  metric_weight_range: 4
-  harmonic_tension_boost: 6
-  contour_range: 5
-  voice_balance_melody: 5
-  voice_balance_thematic: 3
+  metric_weight_range: 12
+  harmonic_tension_boost: 12
+  contour_range: 10
+  voice_balance_melody: 11
+  voice_balance_thematic: 6
   touch_variation: 2
 
 articulation:

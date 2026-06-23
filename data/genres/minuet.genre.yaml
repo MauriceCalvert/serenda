@@ -1,19 +1,19 @@
 name:                minuet
 composition_model:   periodic
-# Humanisation expressive intensity in [0, 1] (the one performance knob).
-# Mirrors prelude/full so a minuet, a prelude and an invention can be
-# auditioned on the same brief/seed with form as the only variable.
-humanisation_intensity: 0.35
+# Performance knobs owned by the genre. A minuet is a brisk triple-time
+# dance, so it carries its own tempo (a quarter-note pulse well above the
+# 96 default); humanisation 0.5 gives a livelier performer touch.
+humanisation_intensity: 0.6
+tempo:               159
 default_affect:      Full
 # Probe 1 (binary form, 4/4, figure surface) was auditioned and ruled by
 # ear: the binary form ALONE does not read as a distinct genre -- a minuet's
 # identity lives in its gait, not its cadential skeleton (periodic_probe.md
-# section 2, Probe 1 outcome). Probe 2 builds that gait. The 3/4 templates
-# are now authored (2a). The metre flip to 3/4 lands WITH the metric-gait
-# surface (2b) -- the gait is inherently triple-time, and the figure-over-
-# bass surface does not transplant to 3/4 (its rhythm budget stalls), so
-# flipping metre before the surface swap would be throwaway. Stays 4/4 here.
-metre:               [4, 4]
+# section 2, Probe 1 outcome). Probe 2 builds that gait: triple metre (here)
+# PLUS the metric-gait surface (gait_renderer -- a phrased melody over a light
+# bass, replacing the figure-over-bass). The 3/4 cadence templates it needs
+# were authored in 2a. This is the minuet's identity proper.
+metre:               [3, 4]
 voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium

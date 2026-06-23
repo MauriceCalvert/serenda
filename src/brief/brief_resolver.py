@@ -12,6 +12,7 @@ from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
 from composition_model import VALID_COMPOSITION_MODELS, get_model
 from common.constants import (
     _ROOT,
+    DEFAULT_TEMPO_BPM,
     FIGURE_FAMILY_DEFAULT,
     HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_TIER2_SALT,
@@ -310,6 +311,11 @@ def resolve(
         f"humanisation_intensity must lie in [0, 1], got "
         f"{humanisation_intensity}; fix the genre file or brief"
     )
+    tempo_bpm = int(merged.get("tempo", DEFAULT_TEMPO_BPM))
+    assert tempo_bpm > 0, (
+        f"tempo must be a positive integer BPM, got {tempo_bpm}; "
+        f"fix the genre file or brief"
+    )
 
     return ResolvedBrief(
         genre=brief["genre"],
@@ -342,5 +348,6 @@ def resolve(
         contour=contour,
         interval_vocabulary=interval_vocabulary,
         humanisation_intensity=humanisation_intensity,
+        tempo_bpm=tempo_bpm,
         anacrusis=anacrusis,
     )

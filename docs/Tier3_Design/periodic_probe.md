@@ -1,10 +1,11 @@
 # Periodic probe — the binary dance form (M2), staged as M1 was
 
-*Design note, opened 2026-06-22. Status: Probe 1 auditioned and RULED by
-ear (2026-06-23): the binary form ALONE does not read as a distinct genre.
-Probe 2 (the gait) is in progress, staged 2a (triple-metre infra, the 3/4
-cadence templates — done) then 2b (the metric-gait surface). The second
-instance of the genre-pluralism thesis
+*Design note, opened 2026-06-22. Status: COMPLETE — Probe 1 ruled (form alone
+is not the genre) and Probe 2 (the gait) built and ACCEPTED by ear
+(2026-06-23, "a successful minuet"): triple metre + a singable melody over a
+light bass (2b), on the 3/4 cadence templates (2a), with the harpsichord
+performance retuned out of its plod. The `periodic` model now ships a real
+minuet. The second instance of the genre-pluralism thesis
 ([genre_pluralism.md](genre_pluralism.md), the `periodic` model), landing
 on the [composition_model_registry.md](composition_model_registry.md)
 rails the M1 prelude's branch-in-place was refactored into.*
@@ -68,7 +69,7 @@ spine is correct and clean and stays); it confirms what §5 and the
 gait, not its cadential skeleton.** Probe 1's question is answered "no," and
 the work moves to the gait — where the genre actually is.
 
-### Probe 2 — *the gait*: "does the metric-gait surface make it a minuet?" (in progress)
+### Probe 2 — *the gait*: ACCEPTED by ear (operator, 2026-06-23) — "successful minuet"
 
 Introduces the dance's identity proper: **triple metre** and the
 **metric-gait surface** (a phrased melody+accompaniment in the minuet rhythm,
@@ -86,12 +87,42 @@ minuet." Staged so the gait still lands one coherent change at a time:
   to 3/4 (its #0073 rhythm budget stalls), so flipping metre while that
   surface is still in place would be throwaway. The minuet genre stays 4/4
   until 2b swaps the surface and the metre together.
-- **2b — the metric-gait surface (next).** Replace figure-over-bass with a
-  phrased melody + accompaniment in 3/4, COMPUTED not predefined (the #0073
-  lesson: reuse the singing-subject and rhythm-budget machinery; no
-  `bass_pattern` table). The metre flips to 3/4 here, with the surface. This
-  is the one auditioned as "a minuet." Cadence variety (#0071) is folded in
-  where the dance's form demands it (a medial half-cadence vs the final PAC).
+- **2b — the metric-gait surface (done, 2026-06-23; operator-accepted).** A new
+  `gait_renderer` ([src/figuration/gait_renderer.py](../../src/figuration/gait_renderer.py))
+  realises each non-cadence span as a SINGABLE MELODY over a light bass, in
+  3/4, replacing the figure-over-bass. The melody is a motif-rhythm walk
+  arched across the phrase (a recurring asymmetric cell — the tune, not a
+  figure — that attacks every strong beat; chord tones on the strong beats,
+  steps between, a peak near the phrase middle); the bass takes a chord tone on
+  each strong beat chosen CONSONANT below the melody and parallel-clean against
+  it (the figuration "bass adapts to the lead" idea, with consonance added so
+  the exposed two-part texture is fault-free). The motif rhythm is COMPUTED
+  from the partition engine, not a table (#0073 lesson). `PeriodicModel.render_body`
+  calls it instead of `render_figuration` — registry dispatch, no orchestrator
+  edits. The minuet genre flips to 3/4 here. Tested in `gait_test.py` (clean
+  render = the consonance invariant, determinism, the strong-beat-pulse motif).
+  *Seed-driven melodic variety is a deliberate follow-up* — the v1 tune is
+  deterministic-from-context (the same minuet per key), A005-legal to vary via
+  a planner seed later.
+
+  **The performance (humanisation) was retuned for the dance in the same pass.**
+  The bare exposed minuet revealed the performance layer was *plodding* — its
+  expression was invested in velocity (near-inaudible on a harpsichord) while
+  its timing/articulation were uniform and calibrated too subtly to hear.
+  Retuned, by operator ear, over several rounds to "a successful minuet":
+  a **phrase tempo arch** (timing._tempo_multiplier now eases to the
+  rubato_peak_position then relaxes — the breath that the doc always described
+  but the code did not implement), **metric articulation** (weak beats lift,
+  strong beats land — the dance bounce), a **singing melody** (voice-dependent
+  legato — the tune connects while the bass stays light), a **genre tempo**
+  (the minuet carries its own 159 BPM; a new genre-owned knob like
+  humanisation_intensity), and a **wider, lower-anchored velocity window** so
+  quiet-vs-loud is apparent. These are global to the harpsichord/baroque
+  profile (so all keyboard genres gain the breath), tuned blind by the engine
+  against the operator's ear as the only meter.
+
+Cadence variety (#0071) stays open — folded in only as far as the dance's
+two structural PACs need; the broader cadence-variety lift is still its finding.
 
 ## 3. Probe 1 — what was built
 

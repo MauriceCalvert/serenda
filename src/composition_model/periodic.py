@@ -6,13 +6,13 @@ suite dances (minuet, gigue, bourrée, gavotte, sarabande, allemande,
 courante).
 
 This is M2, staged as the prelude (M1) was — one thing at a time
-(genre_phases law). **Probe 1 (this) introduces the binary symmetric FORM**:
-two equal halves split by a structural medial cadence that tonicises the
-dominant, returning to a final tonic PAC. The surface is held constant —
-the figuration figure-over-bass texture of the prelude is reused unchanged —
-so the only variable under audition is the form. **Probe 2 (deferred)** adds
-the metric-gait surface (the melodic dance idiom) once Probe 1's form reads
-as a distinct genre. See docs/Tier3_Design/periodic_probe.md.
+(genre_phases law). **Probe 1 introduced the binary symmetric FORM** (two
+equal halves split by a medial dominant cadence, returning to a final tonic
+PAC) and was ruled by ear: the form alone does not read as a distinct genre.
+**Probe 2 builds the GAIT** — the dance's identity proper: triple metre and a
+phrased melody-over-accompaniment surface (gait_renderer), in place of the
+figure-over-bass. That is what turns the binary form into a minuet. See
+docs/Tier3_Design/periodic_probe.md.
 """
 
 from fractions import Fraction
@@ -31,7 +31,7 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
-from figuration.figuration_renderer import render_figuration
+from figuration.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
@@ -220,17 +220,18 @@ class PeriodicModel(CompositionModel):
         bar_length: Fraction,
         tracer: object,
     ) -> list[Note]:
-        # Surface held constant for Probe 1: figure over bass (Probe 2 will
-        # swap this for the metric-gait surface).
+        # Probe 2: the metric-gait surface — a phrased melody over a light
+        # bass (gait_renderer), filling each non-cadence span. This is the
+        # dance's identity; the spans are the same figuration spans (covering
+        # every non-cadence bar), now realised as a tune, not a figure.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            figuration_notes: list[Note] = render_figuration(
+            gait_notes: list[Note] = render_gait(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=brief.figure_family,
             )
-            notes.extend(figuration_notes)
-            tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)
+            notes.extend(gait_notes)
+            tracer.trace_render_section(spec=fg, notes=gait_notes, plan=plan)
         return notes
 
     # --- Seam 3c: performance (A004) -----------------------------------------

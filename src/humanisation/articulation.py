@@ -23,6 +23,14 @@ from humanisation.profile import ArticulationProfile, HumanisationProfile
 def _duration_factor(note: PerfNote, ctx: NoteContext,
                      profile: ArticulationProfile) -> float:
     factor: float = profile.default_gate
+    # Metric lift: a note's gate shortens as its metric weight falls, so weak
+    # beats lift and the strong beats land full-length. Without this every note
+    # detaches by the same fraction and the performance plods (no dance bounce);
+    # this is the articulation grammar that differentiates the beats of the bar.
+    factor *= 1.0 - profile.metric_articulation * (1.0 - ctx.metric.metric_weight)
+    # The melody connects and sings (warmth); the accompaniment stays light.
+    if ctx.voice.is_melody:
+        factor *= profile.melody_legato
     if ctx.phrase.is_phrase_boundary:
         factor *= profile.phrase_end_gate
     if note.duration < HUMANISATION_FAST_NOTE_WHOLE:

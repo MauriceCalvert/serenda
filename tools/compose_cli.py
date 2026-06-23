@@ -31,7 +31,7 @@ class _SeedTask(NamedTuple):
     brief_dict: dict
     seed: int
     out: Path
-    tempo: int
+    tempo: int | None
     bars: int | None
     humanise: str | None
 
@@ -99,7 +99,10 @@ def main() -> int:
     parser.add_argument("brief", type=Path)
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
-    parser.add_argument("--tempo", type=int, default=96)
+    parser.add_argument(
+        "--tempo", type=int, default=None,
+        help="override playback tempo (BPM); default uses the genre's tempo",
+    )
     parser.add_argument("--bars", type=int, default=None)
     parser.add_argument(
         "--workers", type=int, default=0,

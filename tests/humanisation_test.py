@@ -77,13 +77,29 @@ def _dynamics_only_profile(**dynamics_overrides: object) -> HumanisationProfile:
 
 
 def check_style_overrides_instrument_in_merge() -> None:
+    # Test the merge CONTRACT, not the tuned values (which the operator
+    # iterates on): an instrument-only field is kept, a field set by both is
+    # the style's, a style-only field is supplied. Read the raw YAML so a
+    # coefficient tweak never breaks this.
+    import yaml
+
+    from common.constants import _ROOT
+
+    hp_dir: Path = _ROOT / "data" / "humanisation"
+    hp: dict = yaml.safe_load((hp_dir / "instruments" / "harpsichord.yaml").read_text())
+    bq: dict = yaml.safe_load((hp_dir / "styles" / "baroque.yaml").read_text())
     profile = load_profile(instrument="harpsichord", style="baroque")
-    # Instrument keeps its velocity window; style overrides the gate and
-    # supplies the notes-inégales ratio.
-    assert profile.dynamics.velocity_min == 70
-    assert profile.dynamics.velocity_max == 90
-    assert profile.articulation.default_gate == 0.85
-    assert profile.articulation.notes_inegales_ratio == 1.5
+    # velocity window is set by the instrument only -> kept from the instrument
+    assert "velocity_min" not in bq.get("dynamics", {})
+    assert profile.dynamics.velocity_min == hp["dynamics"]["velocity_min"]
+    # default_gate is set by BOTH -> the style (baroque) wins
+    assert profile.articulation.default_gate == bq["articulation"]["default_gate"]
+    assert profile.articulation.default_gate != hp["articulation"]["default_gate"]
+    # notes_inegales_ratio is set by the style only -> supplied by it
+    assert (
+        profile.articulation.notes_inegales_ratio
+        == bq["articulation"]["notes_inegales_ratio"]
+    )
 
 
 def check_profile_rejects_inverted_velocity_window() -> None:
