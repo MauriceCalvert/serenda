@@ -1,0 +1,26 @@
+# Cello (violoncello) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# Bowed, tuned in fifths C2 G2 D3 A3 — the bass of the violin family, an
+# octave below the viola. Curved bridge, so double stops rather than the
+# viol's three-string chords. The effortless compass keeps to the neck
+# and lower thumb positions; the high virtuoso register is trimmed off.
+
+name: cello
+
+actuators:
+  - name: bow
+    range: [36, 74]
+    max_simultaneous: 2
+    max_leap: 12
+    reach:
+      method: strings
+      strings:
+        C2: 36
+        G2: 43
+        D3: 50
+        A3: 57
+      max_position: 14
+      finger_reach: [0, 1, 2, 3]
+      combinable: [[C2, G2], [G2, D3], [D3, A3]]
+      max_gap: 1

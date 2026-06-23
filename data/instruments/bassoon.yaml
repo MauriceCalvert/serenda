@@ -1,0 +1,15 @@
+# Baroque bassoon (dulcian) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The baroque double-reed bass: low B♭1 up through the effortless tenor
+# register. The unreliable extreme top is trimmed off. Non-transposing.
+
+name: bassoon
+
+actuators:
+  - name: breath
+    range: [34, 69]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic

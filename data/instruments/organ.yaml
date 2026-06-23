@@ -1,0 +1,28 @@
+# Organ (manual only — no pedals) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# A single 8' manual modelled as two hands, exactly like the harpsichord.
+# The baroque manual compass is C2–C6 (four octaves) and both hands
+# command all of it effortlessly, so the range is the full manual with no
+# separate tessitura. Pedals are deliberately omitted (operator ruling):
+# a pedalboard would be a third actuator with its own range and a single
+# "foot" reach, added when a voice is assigned to it.
+
+name: organ
+
+actuators:
+  - name: right_hand
+    range: [53, 84]
+    max_simultaneous: 3
+    max_leap: 24
+    reach:
+      method: span
+      span: 10
+
+  - name: left_hand
+    range: [36, 67]
+    max_simultaneous: 3
+    max_leap: 24
+    reach:
+      method: span
+      span: 10

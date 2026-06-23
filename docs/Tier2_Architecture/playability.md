@@ -47,13 +47,17 @@ Current inventory:
 |---|---|---|---|---|---|
 | `harpsichord.yaml` | `harpsichord` | `right_hand`, `left_hand` | `span` | 53–89 / 29–65 | 3 |
 | `piano.yaml` | `keyboard` ⚠ | `right_hand`, `left_hand` | `span` | 48–96 / 36–72 | 3 |
+| `organ.yaml` | `organ` | `right_hand`, `left_hand` | `span` | 53–84 / 36–67 | 3 |
 | `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 62–83 | 1 |
 | `recorder_soprano.yaml` | `recorder_soprano` | `breath` | `monophonic` | 72–95 | 1 |
 | `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–88 | 1 |
 | `recorder_tenor.yaml` | `recorder_tenor` | `breath` | `monophonic` | 60–83 | 1 |
 | `recorder_bass.yaml` | `recorder_bass` | `breath` | `monophonic` | 53–76 | 1 |
+| `oboe.yaml` | `oboe` | `breath` | `monophonic` | 60–84 | 1 |
+| `bassoon.yaml` | `bassoon` | `breath` | `monophonic` | 34–69 | 1 |
 | `violin.yaml` | `violin` | `bow` | `strings` | 55–84 | 2 |
 | `viol_bass.yaml` | `viol_bass` | `bow` | `strings` | 38–72 | 3 |
+| `cello.yaml` | `cello` | `bow` | `strings` | 36–74 | 2 |
 
 ⚠ `piano.yaml` declares `name: keyboard`, not `piano` — a known
 inconsistency (§9). All pitches are concert-pitch MIDI integers

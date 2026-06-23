@@ -1,0 +1,15 @@
+# Baroque oboe (hautbois) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The two-keyed baroque oboe. Effortless compass C4–C6 (two octaves);
+# the strained top above d''' is trimmed off. Non-transposing.
+
+name: oboe
+
+actuators:
+  - name: breath
+    range: [60, 84]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic
