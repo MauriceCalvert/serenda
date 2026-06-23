@@ -11,11 +11,14 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import FigurationModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
+from composition_model.variation import VariationModel
 
 # The closed model set. Keys MUST match each strategy's `name` and the
 # `composition_model` values a genre YAML may declare.
 MODELS: dict[str, CompositionModel] = {
-    m.name: m for m in (ImitativeModel(), FigurationModel(), PeriodicModel())
+    m.name: m for m in (
+        ImitativeModel(), FigurationModel(), PeriodicModel(), VariationModel(),
+    )
 }
 
 VALID_COMPOSITION_MODELS: frozenset[str] = frozenset(MODELS)

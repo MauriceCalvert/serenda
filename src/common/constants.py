@@ -644,3 +644,29 @@ GAIT_MOTIF_COUNT_RANGE: tuple[int, int] = (3, 4)
 # The light minuet bass: far calmer than the prelude's running walk (a dance
 # accompaniment supports, it does not chatter). Notes per bar, clamped to fit.
 GAIT_BASS_NOTE_RANGE: tuple[int, int] = (1, 3)
+
+# ---------------------------------------------------------------------------
+# Variation / ground surface (the chaconne, M3)
+# ---------------------------------------------------------------------------
+# genre_pluralism.md §4/§9: the most engine-native model. A fixed harmonic
+# GROUND recurs every cycle while the upper voice is freshly composed and
+# progressively animated -- the terraced chaconne build. The ground IS the
+# harmonic grid; the recurrence is of a substrate, not of notes, so A004 is
+# untouched (GP-4: a ground is composed, not a repeat sign).
+#
+# The ground: a closed four-bar minor progression i - iv - V - i, one root
+# degree per bar. CLOSED (it returns to the tonic each cycle) so the final
+# cycle's V -> i becomes the piece's final PAC, and the bar that hands off to
+# the cadence is the subdominant (a pre-dominant) -- the approach never
+# retrogresses (#0053).
+GROUND_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
+# The variation arc: the upper voice's note budget per bar rises across the
+# cycles, from a sparse statement to a running surface (the chaconne's
+# cumulative animation). COMPUTED from the cycle index (D005), not tabled, and
+# genre-owned -- the build is intrinsic to the form, not borrowed from the
+# affect's tension curve. The minimum attacks the two strong beats of the
+# triple bar (a fresh chord tone on each, so the vertical over the held ground
+# bass stays consonant); the maximum is a running eighth-note surface in 3/4.
+GROUND_VARIATION_DENSITY_RANGE: tuple[int, int] = (2, 6)
+# The variation surface is no faster than an eighth note (a tune, not a tremolo).
+GROUND_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)

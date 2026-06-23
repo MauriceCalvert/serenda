@@ -34,6 +34,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_cadence_invariants,
     validate_figuration_invariants,
     validate_plan_invariants,
+    validate_variation_invariants,
 )
 from planner import arc_planner
 from subject_generator.metre import bar_length
@@ -51,12 +52,17 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # `minuet` is the periodic (binary-form) probe genre (periodic_probe.md).
 # Its bar geometry is EVEN so the binary midpoint splits two symmetric
 # halves; the range step is 4 (whole 4-bar phrase units), all even.
+# `chaconne` is the variation/ground genre (variation_probe.md). Its bar
+# geometry is a MULTIPLE OF THE GROUND LENGTH (4) so whole ground cycles tile
+# the body exactly, the final cycle handing its closing two bars to the PAC;
+# 32 bars = seven full ground statements plus the cadential lead-in.
 GENRE_DEFAULT_BARS: dict[str, int] = {
     "invention": 34,
     "fugue_2":   48,
     "full":      34,
     "prelude":   34,
     "minuet":    16,
+    "chaconne":  32,
 }
 GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
@@ -64,6 +70,7 @@ GENRE_MIN_BARS: dict[str, int] = {
     "full":      12,
     "prelude":   12,
     "minuet":    8,
+    "chaconne":  8,
 }
 # Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
 # breathing room. An explicit total_bars (brief/CLI) overrides.
@@ -73,6 +80,7 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "full":      (30, 40),
     "prelude":   (30, 40),
     "minuet":    (16, 16),
+    "chaconne":  (32, 32),
 }
 
 

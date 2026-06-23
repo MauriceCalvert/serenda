@@ -1,5 +1,65 @@
 # Completed
 
+## 2026-06-23 (15:30) — M3 — the variation/ground model (a minor chaconne)
+
+M3 BUILT (genre_pluralism.md GP-2, the third model: figuration -> periodic ->
+**variation/ground** -> sectional). genre `chaconne` -> composition_model
+`variation`. Three files to audition: output/m3/chaconne_{Am,Cm,Em}_42.mid
+(seed 42, humanised default render, one chaconne per key -- the minuet's
+deterministic-from-context pattern). Design: docs/Tier3_Design/variation_probe.md.
+
+WHAT WAS BUILT
+- VariationModel (src/composition_model/variation.py), registered in the
+  registry -- no orchestrator edits (the Â§11 promise holds for the 4th model).
+- A closed four-bar ground i-iv-V-i (GROUND_DEGREES), tiled as whole cycles;
+  the final cycle hands its closing V->i to the one structural PAC. Single-key
+  spine (a ground is tonic-anchored); a chaconne is continuous, so exactly one
+  cadence.
+- ground_renderer.py: the bass STATES the ground (chord root, one note/bar,
+  held -- bit-identical every cycle, the recurring substrate); the melody is
+  the VARIATION (the gait's chord-tone walk reused, A002/A007) whose note
+  budget per bar BUILDS across cycles (2->6), COMPUTED from the cycle index
+  (D005), genre-owned. The ground is sacred, so the melody yields at parallels
+  (threaded across cycle seams) and is register-capped to the spacing ceiling.
+- validate_variation_invariants: ground-recurrence + continuity; ships 4
+  falsifiable fixtures it rejects. 14 variation tests pass; periodic/figuration/
+  gait/driver tests (48) still green; validate.py OK.
+
+All three render with ZERO hard faults, zero warnings (Am/Cm/Em).
+
+BOB (perceptual)
+The ear should lock onto a slow minor tread that comes round again and again
+-- the same four-bar bass (A-D-E-A in the Am take), seven times -- while the
+right hand grows over it: first a bare two-note-per-bar outline, then three,
+four, by the sixth turn a running line. That cumulative animation over a fixed
+bass is the chaconne gesture, and it is here by construction, not by accident.
+The close is satisfying on paper: the only chromatic colour in the piece, a
+V-of-V, leans into the final dominant, and the leading tone resolves up to the
+tonic in a full perfect cadence. The open question is purely a matter of
+listening, and only the operator can answer it: under a stately one-note-
+per-bar bass, does the two-voice texture sing, or does it sound thin -- a tune
+and a plod rather than a duet? If thin, the fix is a more active ground bass
+(a moving line inside the same fixed harmony), a surface lift, not a form
+change. NEEDS THE OPERATOR'S EARS -- I judge structure, not taste.
+
+CHAZ (architectural)
+The model is the cleanest instance of the Â§11 registry promise so far: a new
+subclass + one MODELS entry + one genre YAML + three GENRE_BARS dict rows, and
+nothing in the resolver/planner/driver was touched. The Â§9 claim that
+variation/ground is the most engine-native model is borne out -- the ground
+needed no new harmonic machinery: it IS a FigurationSpec progression, and
+plan_harmonic_grid lays the recurring substrate for free through the existing
+figuration path. The one genuine new capability is the inverted voice-leading
+discipline: the gait lets the bass adapt to the melody, but a ground bass
+cannot move, so the melody carries the parallel-avoidance (D013, threaded
+across cycle seams to survive the dominant-prep override) and the spacing
+guard (the melody is capped under PIECE_MAX_SPACING_SEMITONES because the bass
+cannot rise). Both are prevention at source (D008), no downstream repair.
+Determinism holds (A005): density is a pure function of the cycle index, the
+.note is byte-reproducible (deterministic test passes). DEBT: the closed
+i-iv-V-i ground and the linear density ramp are the simplest credible choices;
+seed-driven ground/contour variety is the analogue of the minuet's named
+follow-up, deferred until the ear rules on the single deterministic instance.
 ## 2026-06-23 (15:58) — Minuet variety deepened to structure: harmony + rhythmic architecture
 
 Operator verdict on the first variety cut: "technically different but all cut
