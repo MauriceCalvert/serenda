@@ -42,6 +42,47 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (23:39) — Phase 3a/3b — simultaneity knob + max-coincident-attacks rule
+
+v1.7 Phase 3a + 3b. The Texture-axis simultaneity knob and the
+"never all attack together" rule it governs.
+
+3a â€” the knob:
+- common/constants.py: VALID_SIMULTANEITIES {independent, chordal, mixed},
+  SIMULTANEITY_DEFAULT = independent.
+- ResolvedBrief.simultaneity (defaulted independent, so every genre is
+  unchanged); brief_resolver validates it against the closed set.
+
+3b â€” the max-coincident-attacks rule (at most voice_count-1 voices may
+share an attack offset â€” never a full tutti attack):
+- piece_checker._check_max_coincident_attacks: a D013 common-offset
+  detector. Flags any offset where ALL voices attack, gated on
+  simultaneity != independent and cadence-exempt (a cadential arrival
+  SHOULD sound together â€” D012-style scoping). New error-tier fault kind
+  coincident_attack.
+- driver passes brief.simultaneity + plan.voice_count to check_piece.
+
+Bob: nothing to hear â€” no genre selects chordal yet, so the corpus is
+byte-identical (the guard never runs under independent texture). The knob
+and the rule are the scaffolding the chordal generator (3c) will stand
+on. Bob abstains.
+
+Chaz: the Texture knob is declarative (A003), defaulted so the whole
+corpus is untouched; the rule is a falsifiable common-offset guard (D013)
+gated on the knob and cadence-scoped (the D012 precedent for "not Fux
+everywhere"). It detects; the chordal generator will prevent at source
+(D010) in 3c. Inert under independent simultaneity â€” invention seed 42 is
+unchanged (1 error, 4 warnings). The detector ships with four fixtures: a
+tutti block flagged under chordal, the same block silent under
+independent, the block exempt inside a cadence, and a correct chordal
+passage (one voice always held off) clean.
+
+validate.py OK (78). Touched tests green (95 passed); 4 new in
+piece_checker_test, 3 new in brief_resolver_test. Full suite flagged
+(runtests.cmd). NOTE: 3c (the chordal generator that makes a genre
+actually sound chordal) is not yet built â€” 3a/3b are the knob and the
+detector it will answer to.
+
 ## 2026-06-23 (23:30) — Phase 2b — the Forces x Texture playability seam (#0075 partial)
 
 v1.7 Phase 2b. Built the Forces-conditioned playability seam â€” the

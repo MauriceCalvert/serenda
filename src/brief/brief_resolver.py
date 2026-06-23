@@ -18,10 +18,12 @@ from common.constants import (
     HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_EXORDIUM,
+    SIMULTANEITY_DEFAULT,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     VALID_ANSWER_INTERVALS,
     VALID_ARCHETYPES,
     VALID_FIGURE_FAMILIES,
+    VALID_SIMULTANEITIES,
 )
 
 DEFAULT_SEED: int = 42
@@ -95,6 +97,17 @@ def resolve(
         raise ValueError(
             f"figure_family must be in {VALID_FIGURE_FAMILIES}, "
             f"got {figure_family!r}"
+        )
+
+    # Texture-axis simultaneity (Phase 3, voice_instrument_model.md §2): the
+    # declarative knob for how the voices align in time, validated against
+    # the closed set (voice_count is already pinned to {2,3} above, so a
+    # chord always has the voices to sound).
+    simultaneity = str(merged.get("simultaneity", SIMULTANEITY_DEFAULT))
+    if simultaneity not in VALID_SIMULTANEITIES:
+        raise ValueError(
+            f"simultaneity must be in {sorted(VALID_SIMULTANEITIES)}, "
+            f"got {simultaneity!r}"
         )
 
     # The Form-axis grammar owns the subject/answer geometry knobs: the
@@ -376,6 +389,7 @@ def resolve(
         exordium=exordium_name,
         instrument_profile=instrument_profile,
         forces=forces,
+        simultaneity=simultaneity,
         seed=seed,
         sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype,

@@ -656,6 +656,8 @@ def compose(
         sections=sections,
         voice_ranges=voice_ranges,
         harmonic_grid=plan.harmonic_grid,
+        simultaneity=brief.simultaneity,
+        voice_count=plan.voice_count,
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, bl=bl, metre=brief.metre,

@@ -9,6 +9,7 @@ from common.constants import (
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_INTENSITY,
     MIDI_PROGRAM_HARPSICHORD,
+    SIMULTANEITY_DEFAULT,
 )
 
 
@@ -453,6 +454,12 @@ class ResolvedBrief:
     # the default harpsichord RH/LH pair. None = the keyboard default; len
     # equals voice_count when present.
     forces:                 tuple[str, ...] | None = None
+    # The Texture axis simultaneity (voice_instrument_model.md §2): how the
+    # voices align in time — "independent" (free counterpoint, today),
+    # "chordal" (attack together as intervals over a bass), or "mixed".
+    # Read by the grid solve; defaults to independent so every existing
+    # genre is unchanged (Phase 3).
+    simultaneity:           str = SIMULTANEITY_DEFAULT
 
 
 @dataclass(frozen=True)
