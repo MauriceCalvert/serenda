@@ -201,6 +201,31 @@ replayed in the executor), D009 (`phrase_index`-driven).
 
 Prove the stack is N-general, not 3-special, by reaching four. SATB.
 
+**The working dimension is three, not four (operator, 2026-06-23).** Given
+the continuo-bass exception, the only texture with *four simultaneously-free
+co-equal voices* is dense four-voice free counterpoint — no continuo bass,
+no voice frozen on a subject entry: the **intense fugue** (a stretto climax,
+a four-voice ricercar in full flight). Everywhere else K caps at three: a
+4-voice continuo/chordal/dance texture freezes the bass (3 contenders); a
+normal 4-voice fugue has ≥1 voice stating the subject (≤3 free); the 3-voice
+consort is 3 by definition. So **joint-3 is the workhorse, and it is the same
+solver in Phase 1 and Phase 5** — the joint-3 DP that gives the consort its
+co-equal middle voice is the identical solver that covers every 4-voice
+continuo texture (freeze the bass into context). "Approach A for four"
+therefore mostly reduces to "joint-3 with the bass frozen"; genuine joint-4
+(or the pair-hybrid that approximates it) shrinks to the single intense-fugue
+corner.
+
+*This does not make joint-3 cheap.* A joint DP's transition cost scales as
+`domain^(2K)`: K=2 is `domain⁴` (today's pair solve), **K=3 is `domain⁶`**
+(naively ~10⁹/column), K=4 is `domain⁸` (infeasible naive — beam search
+mandatory for the intense fugue). The saving grace is that legal verticals
+are far fewer than `domainᴷ` — spacing/crossing/dissonance vetoes kill most
+combinations before the DP sees them — but that is an empirical claim. So
+**the tractability spike applies at K=3, not just K=4, and it is the real
+gate on the whole solver**: it is where Phase 1's joint-3 build lives or
+dies, not a Phase-5 nicety for the rare four-contender case.
+
 - **5a — lift the ceiling.** `voice_count ∈ {2,3}` → `{2,3,4}` in the
   resolver; trace every `== 3` / pair assumption the 3-voice build left.
 - **5b — the combinatorics bite at four.** Three voices have three
@@ -229,11 +254,13 @@ Prove the stack is N-general, not 3-special, by reaching four. SATB.
   **Recommendation: build the hybrid first**, escalate to full joint only
   if the ear hears the outer voices as rigid. *What the goal requires that
   this does not yet address:* A was deferred originally because the joint
-  DP's cost is unproven — so Phase 5 **opens with a tractability spike**
-  (measure the hybrid DP's state count and solve time on a real four-voice
-  episode) before committing the build. The naive full-joint DP is
-  exponential in voice count; if even the hybrid's cost is marginal,
-  full-joint is off the table without pruning.
+  DP's cost is unproven — so the build **opens with a tractability spike**,
+  and the spike measures **joint-3 first** (the `domain⁶` workhorse — its
+  legal-state count and solve time on a real episode), because that is the
+  dimension nearly every texture uses; only then the four-contender case.
+  The naive full-joint DP is exponential in voice count; if even joint-3's
+  pruned cost is marginal, the four-contender intense fugue needs beam
+  search, not a wider DP.
 - **5d — the medium that proves it (OD-3).** SATB consort first (cheapest:
   one line per instrument, no cross-voice playability), with keyboard
   four-voice — the hardest two-hands reconciliation — gated on whether the
