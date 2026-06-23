@@ -1,5 +1,36 @@
 # Completed
 
+## 2026-06-23 (22:46) — Lab 'changed only' dead-end (#0078)
+
+Reported: "lab is broken, only displays titles." Diagnosed it was not
+broken code â€” the HTML served on the operator's port was byte-identical
+to a working instance (only LF vs CRLF differed). The breakage was
+persisted client state: the "changed only" filter chip with zero
+overrides. In that state every knob panel rendered its title and no
+rows, and the "show all" escape link is suppressed in changed mode, so
+the page reopened (chip is persisted) as a wall of bare titles with no
+way out.
+
+Fix at source in renderGroups (tools/lab/static/index.html): in changed
+mode, skip any group with no changed knob, and when none qualify render
+one empty-state panel with a one-click "show all groups" link back to
+the unfiltered view. Filed #0078, marked implemented.
+
+Bob: nothing to hear â€” no notes, plan, or render changed; this is a
+control-surface fix with no musical output. Bob abstains.
+
+Chaz: the dead-end is removed at its source (D010 â€” generator prevents
+the bad state rather than emitting it); no downstream patch, no guard
+bolted on after the fact. The empty-state path reuses the existing
+.showall affordance and flips the same chip state the chips already
+own, so there is one code path for "return to all groups", not two.
+Verified in the live preview by DOM assertion: changed+zero-overrides
+yields 0 bare-title knob panels + the escape link; clicking it restores
+all 11 panels (62 rows); a single override shows exactly its one panel.
+
+NOTE: full pytest suite not run (operator runs runtests.cmd); change is
+HTML/JS only, untouched by the python suite.
+
 ## 2026-06-23 (21:11) — Sinfonia: S-A-B exposition + alto/tenor/bass consort (audition steers)
 
 Operator audition 2026-06-23 of the three-voice sinfonia flagged three things;

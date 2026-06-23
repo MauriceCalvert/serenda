@@ -408,8 +408,13 @@ function renderGroups() {
   if (!subjPane) subjPane = $("subjectspanel");
   if (!gpPane) gpPane = $("gesturepoolpanel");
   let sgPanel = null;
+  let shownGroups = 0;
   for (const g of state.manifest.groups) {
     if (state.hidden[g.id]) continue;   // hidden via its chip toggle
+    // In "changed only" mode a group with no changed knob is pure noise:
+    // an empty titled panel with no escape link (the "show all" affordance
+    // is suppressed below). Skip it; D010 — prevent the dead-end, not emit it.
+    if (state.chip === "changed" && changedCount(g) === 0) continue;
     const div = document.createElement("div"); div.className = "panel";
     const curated = g.knobs.filter(k => k.curated);
     const rest = g.knobs.filter(k => !k.curated);
@@ -441,7 +446,20 @@ function renderGroups() {
     }
     div.dataset.wid = g.id;
     root.appendChild(div);
+    shownGroups++;
     if (g.id === "subject_kopfmotiv") sgPanel = div;
+  }
+  // Nothing changed yet but the filter is on: render one empty-state panel
+  // with a one-click way back, instead of a wall of bare titles.
+  if (state.chip === "changed" && shownGroups === 0) {
+    const empty = document.createElement("div"); empty.className = "panel";
+    const msg = document.createElement("div"); msg.className = "gnote"; msg.style.margin = "0 0 4px";
+    msg.textContent = "No knobs changed yet — nothing to show in “changed only”.";
+    const back = document.createElement("span"); back.className = "showall";
+    back.textContent = "show all groups";
+    back.onclick = () => { state.chip = "all"; persist(); renderChips(); renderGroups(); };
+    empty.append(msg, back);
+    root.appendChild(empty);
   }
   gpPane.dataset.wid = "gesturepoolpanel";
   root.appendChild(gpPane);
