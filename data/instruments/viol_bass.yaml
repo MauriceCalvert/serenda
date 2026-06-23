@@ -1,0 +1,31 @@
+# Bass viol (viola da gamba / basse de viole) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The standard 6-string bass viol, tuned in fourths around a central
+# third — D2 G2 C3 E3 A3 D4, the lute/viol tuning. Fretted (gut frets a
+# semitone apart, so a hand position reaches four consecutive frets, not
+# the violin's diatonic spacing), bowed underhand, held da gamba (on the
+# leg). The flatter bridge makes three-string chords idiomatic — the
+# French solo repertoire (Marais, Sainte-Colombe) leans on them — where
+# the violin's curved bridge holds it to double stops.
+
+name: viol_bass
+
+actuators:
+  - name: bow
+    range: [38, 76]
+    max_simultaneous: 3
+    max_leap: 12
+    reach:
+      method: strings
+      strings:
+        D2: 38
+        G2: 43
+        C3: 48
+        E3: 52
+        A3: 57
+        D4: 62
+      max_position: 12
+      finger_reach: [0, 1, 2, 3, 4]
+      combinable: [[D2, G2], [G2, C3], [C3, E3], [E3, A3], [A3, D4]]
+      max_gap: 1
