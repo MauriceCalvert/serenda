@@ -42,6 +42,37 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (23:53) — Phase 3c scoped as #0080 — chordal needs the joint voice-leader
+
+v1.7 Phase 3c assessment. The chordal homophony generator is filed as
+#0080 rather than rushed: a correct chordal texture must voice-lead the
+chord progression (a naive block-chord stamp makes parallel fifths the
+piece_checker rejects), and that vertical-as-a-unit voice-leading is the
+approach-A joint solve the plan deferred to Phase 5c ("chordal texture is
+the case most likely to force approach A"). There is no reusable chord
+voice-leader in src/ (the cadence renderer only voices templated cadence
+chords), so 3c is a Phase-5-scale build, not a contained milestone.
+
+All the scaffolding 3c needs is now in place and verified: the 3a
+simultaneity knob, the 3b max-coincident-attacks guard, the 2b keyboard
+vertical_veto, and the grid's chord_pcs. #0080 records the precise
+remaining build (voice-led chords, the continuo-bass freeze per OD-1, the
+3b rhythm, the 2b playability pass) and its acceptance (clean compose +
+operator ear).
+
+Bob: nothing new to hear â€” no chordal genre is realised yet; this is a
+scoping decision, not a render. Bob abstains.
+
+Chaz: the honest boundary. 3a/3b/2b are the falsifiable, corpus-safe
+pieces and they shipped; 3c is the one that needs the joint voice-leader,
+so it is filed where the queue can see it rather than papered over with a
+parallel-fifth stamp (D008: no downstream fix; the voice-leader is the
+fix-at-source). v1_7_plan.md Phase 2/3/4 status updated; doc and code now
+agree.
+
+validate.py OK. Filed #0080. Phase 2 DONE, Phase 3a/3b DONE + 3c filed,
+Phase 4 machinery DONE (round_robin default, woven opt-in).
+
 ## 2026-06-23 (23:50) — Phase 4 — first-class seed-varied LeadSchedule
 
 v1.7 Phase 4. Lift the lead rotation out of entry_planner's inline

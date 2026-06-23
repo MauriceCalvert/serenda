@@ -151,6 +151,12 @@ Forces has silently changed the duet.
 
 ## Phase 2 — Forces as a first-class axis
 
+**Status (2026-06-23): DONE.** 2a closed #0074; 2c landed the static
+binding + registry validation; 2b delivered the keyboard span veto + the
+schema validator (the #0075 Phase-3-enabling slice; viol geometry +
+per-actuator max_leap are the documented #0075 residual). The
+consort-below-floor breaches the clamp exposed are filed as #0079.
+
 Make instrumentation declarative and close the playability findings.
 
 - **2a — #0074 compass clamp (READY).** Each voice clamps to its
@@ -167,6 +173,13 @@ Make instrumentation declarative and close the playability findings.
   surface (A003), validated against the instrument registry.
 
 ## Phase 3 — the chordal texture (the demoted homophony)
+
+**Status (2026-06-23): 3a + 3b DONE; 3c FILED as #0080.** The knob and the
+max-coincident-attacks guard landed; 3c (the chordal homophony generator)
+needs a chord *voice-leader* — a naive block-chord stamp makes parallel
+fifths the checker rejects, so 3c couples to the approach-A joint solve
+(Phase 5c), exactly as the note below foresaw. All scaffolding (3a knob,
+3b rule, 2b veto, grid `chord_pcs`) is in place; #0080 is the build.
 
 The case-3 texture: voices that attack together as intervals over a bass,
 on the existing single-keyboard Forces.
@@ -188,6 +201,13 @@ layering) survives Phase 1's gate for *independent* texture, chordal
 texture is the case most likely to force approach A.
 
 ## Phase 4 — the lead-rotation schedule (Form)
+
+**Status (2026-06-23): DONE (machinery), default conservative.** The
+first-class `LeadSchedule` landed: `round_robin` reproduces the historical
+alternation byte-identically (the default, so the corpus is untouched) and
+`woven` is the seed-varied strategy, opt-in via the `lead_strategy` knob
+and ready for the operator to audition and flip. The named further
+strategies (answer-driven, episodic) plug into the same object.
 
 Lift lead rotation out of `entry_planner`'s implicit alternation into a
 first-class, seed-varied `LeadSchedule` (round-robin / answer-driven /
