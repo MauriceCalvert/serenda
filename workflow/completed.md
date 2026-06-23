@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-06-23 (21:11) — Sinfonia: S-A-B exposition + alto/tenor/bass consort (audition steers)
+
+Operator audition 2026-06-23 of the three-voice sinfonia flagged three things;
+fixed two (the third is bigger, deferred):
+
+1. Bars 7-9 were EMPTY: the standard_exposition recipe only states two voices
+   (S in v0, A in v1, CS in v0), so the third voice never entered. Added a
+   dedicated three_part_exposition recipe (S-A-B): the subject migrates down
+   through all three voices â€” v2 states the subject at answer_end while v1
+   carries cs1 and v0 carries cs2. New material counter_subject_2 -> the pair's
+   second counter-subject (generated for voice_count >= 3). The two-voice
+   genres keep standard_exposition, untouched and byte-identical. Bars 7-9 now
+   carry all three voices.
+3. The soprano recorder read squeaky: revoiced the consort down to
+   alto/tenor/bass (forces [recorder_alto, recorder_tenor, recorder_bass]).
+
+Still open (deferred, operator said "just want a feel, no need for 0 errors"):
+2. The middle voice is silent ~bars 17-22 â€” those spans are a 2-voice cadence
+   (T2 not done) and a 2-voice stretto entry (render_entry caps at one counter
+   voice), plus a pedal-rep episode. Filling them needs the 3-voice cadence and
+   3-voice development-entry work. The new low lines also breach the bass floor
+   in places (range errors) â€” left for now per the steer.
+
+Bob: warmer consort, and the exposition now reads as a real three-part entry
+cascade instead of dropping a voice. Chaz: 2-voice genres byte-identical;
+exordium/recipe tests green (21). Note count 234 -> 319 (third entry +
+episode middle). Full suite not run (flag runtests.cmd).
+
 ## 2026-06-23 (20:59) — Per-voice GM programs — truthful consort audition
 
 The shared .mid writer (exordium_writer._write_mid, used by the compose
