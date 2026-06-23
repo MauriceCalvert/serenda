@@ -284,18 +284,33 @@ a documented library no genre scores yet — their `range` would be live
 the moment a `forces:` named them; everything past `range` (reach,
 polyphony) is still inert (below).
 
+### Consumed by the playability seam (v1.7 Phase 2b, #0075)
+
+`src/forces/playability.py` is the consumer for the reach/polyphony
+fields that the vertical veto needs:
+
+| Field | Read by | Effect |
+|---|---|---|
+| `actuators[].reach.method` | `playability` | dispatch span / monophonic / strings |
+| `actuators[].reach.span` | `playability.ActuatorReach.can_hold` | keyboard hand-span veto |
+| `actuators[].max_simultaneous` | `playability.body_can_hold` | polyphony cap per actuator |
+| the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator |
+
+The veto is inert in the live engine (one monophonic line per voice, no
+chords today); it is the seam Phase 3c wires through the chordal solve.
+
 ### Declared but inert (no consumer in `src/`)
 
-- The entire `reach` block — `method`, `strings`, `max_position`,
-  `finger_reach`, `combinable`, `max_gap`. No string/fret/span geometry
-  is evaluated anywhere.
-- `max_simultaneous` — polyphony per actuator is never checked. Nothing
-  stops a `monophonic` recorder from being handed a chord, or a viol
-  from being given a four-note stop.
+- The string-reach **geometry** — `strings` as a reach map, `max_position`,
+  `finger_reach`, `combinable` (as a *reachability* relation), `max_gap`.
+  The veto treats a `strings` actuator by `max_simultaneous` only; the
+  fret geometry is recorded but unenforced (no chordal string texture
+  exists). The schema validator does check its *shape* (the `strings` map
+  and `combinable` pairs). The residual slice of #0075.
 - `actuators[].max_leap` — never read. (The leap ceiling that *is*
   enforced lives on `InstrumentProfile.max_leap`, which is resolved from
   the brief/affect, not from these files — a separate path. The two
-  share a name and must not be confused.)
+  share a name and must not be confused.) The residual slice of #0075.
 - The `monophonic` flag on `Instrument` — the loader hard-codes it to
   `True` for the harpsichord hands; no YAML field feeds it.
 
@@ -396,11 +411,12 @@ not yet exist (§10) — author with care; the data is unchecked.
   pitch in a voice's compass is deemed playable regardless of chordal
   density or string geometry (no consort voice emits a chord today, so
   nothing fails on it yet).
-- **No schema validator.** Nothing in `tests/` enumerates
-  `data/instruments/` or rejects a malformed file. A falsifiable
-  validator (with fixtures it must reject — a missing `range`, a
-  `strings` map with a duplicate key, a `combinable` pair naming an
-  unknown string) is owed before the library is leaned on.
+- **Schema validator — landed (Phase 2b).** `forces.playability.
+  validate_instrument_data` enumerates and validates `data/instruments/`
+  in `tests/forces_playability_test.py`, rejecting a missing `range`, a
+  `span` method with no span, a monophonic actuator claiming polyphony, a
+  duplicate actuator name, and a `combinable` pair naming an unknown
+  string. The library is now answerable for its own shape.
 - **`piano.yaml` declares `name: keyboard`.** The stem and the declared
   name disagree. Resolve by renaming the file to `keyboard.yaml` or the
   field to `piano` once a consumer cares which is correct.

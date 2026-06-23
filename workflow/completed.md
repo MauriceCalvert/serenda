@@ -42,6 +42,49 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (23:30) — Phase 2b — the Forces x Texture playability seam (#0075 partial)
+
+v1.7 Phase 2b. Built the Forces-conditioned playability seam â€” the
+cross-voice veto a single keyboard imposes that a consort dissolves â€” and
+the falsifiable instrument-schema validator the library was owed.
+
+New: src/forces/playability.py
+- ActuatorReach / InstrumentReach: the reach model loaded from the
+  instrument YAML (range, span, max_simultaneous, method).
+- vertical_veto / body_can_hold: given a vertical grouped by physical
+  body, brute-force whether the body's actuators can hold it â€” a
+  keyboard's two hands within span+range+max_simultaneous, a monophonic
+  instrument's single breath. For a consort it is vacuous (one line per
+  instrument); for a keyboard it is the two-hands / hand-span veto. This
+  is the hook Phase 3c's chordal solve calls.
+- validate_instrument_data: the falsifiable schema validator â€” rejects a
+  missing range, a span method with no span, a monophonic actuator
+  claiming polyphony, a duplicate actuator name, a combinable pair naming
+  an unknown string. Enumerates the whole shipped library in the test.
+
+Bob: nothing to hear â€” the seam is inert in the live engine (one
+monophonic line per voice, no chords), so no note moved. Its value is
+that Phase 3 can now ask "can two hands hold this chord?" before
+committing it. Bob abstains.
+
+Chaz: the reach fields that were declared-but-inert since the library was
+authored (playability.md Â§7) now have a consumer reached through the data
+(A006, A003) â€” the body name is the file stem, so the keyboard's two
+hands resolve to one harpsichord.yaml, and the same code path serves
+consort and keyboard with no register-name branching (D011). The veto is
+a pure feasibility predicate over the actuators, so it is testable in
+isolation and ships with the fixtures it must reject (D010 + CLAUDE.md
+testing rule): a wide chord no two hands can hold, a chord on a recorder,
+five malformed files. It is built once, here, not threaded into the solve
+yet â€” Phase 3c does that wiring, so 2b changes no pipeline output.
+
+#0075 PARTIAL: the recorder/keyboard/malformed slice (what Phase 3 needs)
+is delivered; the viol fret geometry and per-actuator max_leap are the
+documented residual (low priority, no chordal string texture). Finding
+kept open with the partial recorded. Doc drift fixed in playability.md
+Â§7/Â§10. validate.py OK (78). Tests green (53 in the touched slice; 12 new
+in forces_playability_test). Full suite flagged (runtests.cmd).
+
 ## 2026-06-23 (23:24) — Phase 2c — the static binding + forces validated against the registry
 
 v1.7 Phase 2c. Formalise Scoring.assignments as the canonical STATIC
