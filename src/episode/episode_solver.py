@@ -1960,6 +1960,16 @@ class PairBoundary:
 PairState = tuple[int, int, int, int]
 
 
+# --- Tractability-spike instrumentation (v1.7 Phase 1 gate) ----------------
+# When this sink is a list, `solve_episode_pair` appends one dict per call
+# recording the real K=2 problem dimensions and the UNPRUNED reachable-state
+# count per column (captured before the beam prune). This is the empirical
+# baseline the joint-K spike (`joint_tractability.py`) validates its own K=2
+# count against, and the real-input source it builds the joint-3 problem from.
+# Default None: the production solve pays nothing and is byte-identical.
+PAIR_SPIKE_SINK: list[dict] | None = None
+
+
 def solve_episode_pair(
     leader: PairVoiceInput,
     follower: PairVoiceInput,
@@ -2108,6 +2118,9 @@ def solve_episode_pair(
     pred_map: list[dict[PairState, PairState | None]] = [{} for _ in range(n)]
     cost_map[0][seed] = 0.0
     pred_map[0][seed] = None
+
+    # Spike: per-column unpruned reachable-state counts (None = inactive).
+    spike_cols: list[dict] | None = [] if PAIR_SPIKE_SINK is not None else None
 
     for p in range(1, n):
         o: Fraction = merged[p]
@@ -2350,6 +2363,19 @@ def solve_episode_pair(
                         curr_cost[ns] = c
                         curr_pred[ns] = st
 
+        # Spike: capture the UNPRUNED reachable-state count for this column,
+        # plus the predecessor count and candidate-vertical sizes that produced
+        # it, before the beam prune discards the tail.
+        if spike_cols is not None:
+            spike_cols.append({
+                "merged_pos": p,
+                "beat": bs,
+                "prev_states": len(cost_map[p - 1]),
+                "l_cands": len(l_cands_base) if l_att else 1,
+                "f_cands": len(f_cands_base) if f_att else 1,
+                "unpruned_states": len(curr_cost),
+            })
+
         # Beam prune
         if len(curr_cost) > cfg.beam_width:
             top = sorted(curr_cost.items(), key=lambda x: x[1])[:cfg.beam_width]
@@ -2442,6 +2468,21 @@ def solve_episode_pair(
         degrees=tuple(f_degs), pitch_levels=tuple(f_pls),
         total_cost=best_cost, cost_breakdown=tuple({} for _ in f_pls),
     )
+
+    if PAIR_SPIKE_SINK is not None:
+        assert spike_cols is not None
+        PAIR_SPIKE_SINK.append({
+            "n": n,
+            "l_domain": l_high - l_low + 1,
+            "f_domain": f_high - f_low + 1,
+            "beam_width": cfg.beam_width,
+            "columns": spike_cols,
+            "leader": leader,
+            "follower": follower,
+            "metre": metre,
+            "mode": mode,
+        })
+
     return (leader_result, follower_result)
 
 

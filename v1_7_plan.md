@@ -216,15 +216,43 @@ therefore mostly reduces to "joint-3 with the bass frozen"; genuine joint-4
 (or the pair-hybrid that approximates it) shrinks to the single intense-fugue
 corner.
 
-*This does not make joint-3 cheap.* A joint DP's transition cost scales as
-`domain^(2K)`: K=2 is `domain⁴` (today's pair solve), **K=3 is `domain⁶`**
-(naively ~10⁹/column), K=4 is `domain⁸` (infeasible naive — beam search
-mandatory for the intense fugue). The saving grace is that legal verticals
-are far fewer than `domainᴷ` — spacing/crossing/dissonance vetoes kill most
-combinations before the DP sees them — but that is an empirical claim. So
-**the tractability spike applies at K=3, not just K=4, and it is the real
-gate on the whole solver**: it is where Phase 1's joint-3 build lives or
-dies, not a Phase-5 nicety for the rare four-contender case.
+*This does not make joint-3 cheap.* A joint DP's per-column transition cost is
+`states × candidate-verticals`. The state carries each voice's **two** most
+recent attack pitch levels (the melodic-shape costs look two attacks back — see
+`PairState` in `episode_solver`), so a faithful joint-K state is `domain^(2K)`
+and the transition is `domain^(2K) · domain^K = domain^(3K)` — for K=2 that is
+the `domain⁶` the existing pair loop runs, and **K=3 is `domain⁹`**, not the
+`domain⁶` an earlier draft of this plan guessed. But `domain` here is *diatonic
+pitch levels* (~7–13, measured), not chromatic, and — decisively — **the
+production solver is already a beam search** (`solver_config.yaml:
+beam_width = 500`): each column keeps ≤ `beam_width` states, so the per-column
+cost is bounded at `beam_width · domain^K` regardless of the naive blowup. The
+naive unpruned DP is therefore irrelevant; the live question is **beam
+adequacy** — how many legal states arise per column before the prune, and so how
+small a fraction the fixed beam keeps as K grows.
+
+**Measured — the Phase-1 tractability spike (`tools/tractability_spike.py`,
+`src/episode/joint_tractability.py`), on 57 real sinfonia episodes:**
+- `domain` D = **7–13** diatonic pitch levels/voice; per-transition wall =
+  **4.61 µs** (measured on the production pair solver).
+- **K=2 already prunes hard and is operator-approved:** up to **5 501** legal
+  states/column (mean ~640) against the 500-wide beam — it already keeps only
+  ~9 %, and that is the ratified sinfonia.
+- **K=3** reaches up to **~184 k** states/column (mean ~6 k; the count-only
+  model under-reports the real solver ~2×, so true ≈ double). The same 500-beam
+  would keep ~0.3–8 %.
+- **Compute is feasible:** ~1.6 s/episode → **~18 s/piece** at beam = 500;
+  raising the beam to restore K=2-like coverage scales the cost linearly
+  (beam ≈ 2 500 → ~90 s/piece — heavy but viable).
+
+So the spike's verdict inverts the plan's framing: **joint-3 does not "live or
+die" on compute — it is feasible. It lives or dies on whether a 500-wide (or
+modestly widened) beam still *sings* at the thinner coverage.** That is an EAR
+question, and there is good prior: K=2 already runs at ~9 % beam coverage and
+the operator accepted it. The spike thus de-risks approach A: build it, and let
+the ear set `beam_width` for three voices. K=4 (the lone four-contender intense
+fugue) is the only case where even the beam cost bites hard — beam search
+mandatory there, as already ruled (5c).
 
 - **5a — lift the ceiling.** `voice_count ∈ {2,3}` → `{2,3,4}` in the
   resolver; trace every `== 3` / pair assumption the 3-voice build left.
@@ -255,12 +283,14 @@ dies, not a Phase-5 nicety for the rare four-contender case.
   if the ear hears the outer voices as rigid. *What the goal requires that
   this does not yet address:* A was deferred originally because the joint
   DP's cost is unproven — so the build **opens with a tractability spike**,
-  and the spike measures **joint-3 first** (the `domain⁶` workhorse — its
-  legal-state count and solve time on a real episode), because that is the
-  dimension nearly every texture uses; only then the four-contender case.
-  The naive full-joint DP is exponential in voice count; if even joint-3's
-  pruned cost is marginal, the four-contender intense fugue needs beam
-  search, not a wider DP.
+  and the spike measures **joint-3 first** (the workhorse — its legal-state
+  count and solve time on a real episode), because that is the dimension
+  nearly every texture uses; only then the four-contender case.
+  **DONE (Phase-1 spike, 2026-06-23):** measured on 57 real sinfonia episodes
+  (`tools/tractability_spike.py`). Joint-3 is compute-feasible (~18 s/piece at
+  beam = 500, 4.61 µs/transition); the production solver is already a beam
+  search, so the gate is beam adequacy/quality, not the DP cost. Numbers and
+  verdict in the Phase-5 preamble above. K=4 remains beam-mandatory.
 - **5d — the medium that proves it (OD-3).** SATB consort first (cheapest:
   one line per instrument, no cross-voice playability), with keyboard
   four-voice — the hardest two-hands reconciliation — gated on whether the

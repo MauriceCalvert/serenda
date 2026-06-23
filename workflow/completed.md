@@ -74,6 +74,48 @@ all 11 panels (62 rows); a single override shows exactly its one panel.
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 HTML/JS only, untouched by the python suite.
 
+## 2026-06-23 (22:28) — Joint-3 tractability spike — Phase 1 gate
+
+Closed the v1.7 Phase-1 question "estimate the combinations for approach A"
+with a MEASURED spike, not algebra (operator: "phase 1 closes with listening
+and estimating the number of combinations for approach a").
+
+New: src/episode/joint_tractability.py (measure_joint_k â€” count-only forward
+reachability over the production hard vetoes, generalised to K voices),
+tools/tractability_spike.py (composes real sinfonia episodes, captures the
+real outer-pair solver problems via a new inert PAIR_SPIKE_SINK in
+episode_solver, builds a faithful inner voice, measures K=2/K=3), and
+tests/joint_tractability_test.py (3 falsifiable checks incl. an
+impossible-spacing fixture it must reject). The pair-solver instrumentation is
+guarded by PAIR_SPIKE_SINK is None -> 2-voice corpus byte-identical.
+
+Measured on 57 real sinfonia episodes:
+- domain D = 7-13 diatonic pls/voice; per-transition wall = 4.61 us.
+- KEY: the production solver is ALREADY a beam search (beam_width=500). So
+  joint-K is never a compute question - per column it is beam_width * D^K.
+- K=2 already prunes HARD and is operator-approved: up to 5501 legal
+  states/col (mean ~640) vs the 500 beam - keeps ~9%.
+- K=3: up to ~184k states/col (mean ~6k; count-only model under-reports the
+  real solver ~2x). Compute feasible: ~1.6 s/episode, ~18 s/piece at beam=500.
+- Verdict (inverts the plan's "lives or dies on compute"): joint-3 is
+  compute-feasible; it lives or dies on whether a 500-wide (or modestly
+  widened) beam still SINGS at the thinner coverage - an EAR question, with
+  good prior since K=2 already runs at ~9% coverage and was accepted.
+
+Doc drift fixed: v1_7_plan.md Phase 5 - corrected the cost model (state carries
+a 2-pl memory per voice -> transitions are D^(3K) not D^(2K); D is diatonic
+7-13 not chromatic ~30), recorded the measured numbers, marked 5c spike DONE.
+
+Found + filed #0076 (HIGH): the sinfonia three_part_exposition recipe requires
+cs2 but pair generation does not guarantee it - 3 of 8 probed seeds (7,2,100)
+abort compose. Seed-dependent, so the single-seed (42) audition missed it.
+
+Chaz: the spike reuses the production vetoes rather than reimplementing them;
+the measurement is count-only because reachability is a function of the hard
+vetoes alone. PAIR_SPIKE_SINK is a clean seam - inert by default, no A005
+exposure. Full suite NOT run (flag runtests.cmd); targeted
+joint_tractability_test green (3 passed), validate.py green (76 findings).
+
 ## 2026-06-23 (21:11) — Sinfonia: S-A-B exposition + alto/tenor/bass consort (audition steers)
 
 Operator audition 2026-06-23 of the three-voice sinfonia flagged three things;
