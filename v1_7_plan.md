@@ -126,9 +126,12 @@ Land the 3-voice consort end-to-end on master, behind the canonical model.
   the checker iterates voice pairs from one place — Phase 1d is wiring N
   pairs through it, not re-writing the rules. Note A1 as the down-payment.
 - **1e — the gate (was T4).** Compose the sinfonia at the converged head;
-  Bob → Chaz checkpoint; the operator's **B → A ruling** (OD-1): does the
-  *reactive* middle voice (sequential layering, approach B) sing, or does
-  it demand the deferred joint N-voice solve (approach A)?
+  Bob → Chaz checkpoint. Per the 2026-06-23 ruling (OD-1) approach B is
+  **interim, not the destination** — so this gate no longer asks *which
+  architecture*; it asks only whether B-on-three **sings well enough to
+  ship as an interim consort release** while approach A is built. If the
+  reactive middle is audibly an afterthought even at three voices, A is
+  pulled forward instead of shipping B.
 
 *What this requires that "merge the branch" does not address:* the branch
 was byte-identical to the 2-voice corpus *by construction* (the fold
@@ -197,12 +200,31 @@ Prove the stack is N-general, not 3-special, by reaching four. SATB.
   hold across four registers, and the cadence formulas (Phase 1c) must
   voice a four-note arrival. The "never all attack together" rule (3b) at
   four voices is the audible texture marker, not an edge case.
-- **5c — approach A becomes pressing.** Sequential layering (B) layers
-  one reactive voice against a frozen context; at four voices that is
-  *three* reactive voices each blind to the ones layered after it — the
-  named gap G1 compounds. Whether four voices demand the joint N-voice DP
-  (approach A) is the sharpest form of OD-1, and Phase 5 is where it is
-  answered, not deferred again.
+- **5c — build approach A (the joint solver).** A is mandatory here
+  (OD-1, ruled). B fails at four for a structural reason: the inner voices
+  (alto, tenor) are where four-part counterpoint lives — they must avoid
+  faults against *both* outer voices *and each other* — and B solves them
+  one at a time against frozen context, so each is blind to the ones
+  layered after it and can box them into a fault with no backtracking
+  across the seam. The open sub-question is A's **granularity**, and the
+  ear decides:
+    - *joint-pair hybrid* — outer pair solved jointly (the #0057 merged
+      grid), then the **inner pair solved jointly against the frozen outer
+      pair**. Makes alto and tenor co-equal *with each other* — where the
+      clashes actually are — at a DP state space of `domain²` per column,
+      the same order as today's pair solve.
+    - *full joint* — all free voices solved at once: state = a tuple of K
+      pitch-levels per column, `domainᴷ`, beam-search territory. Adds only
+      the outer voices yielding to the inner — a smaller gain at much
+      higher cost.
+  **Recommendation: build the hybrid first**, escalate to full joint only
+  if the ear hears the outer voices as rigid. *What the goal requires that
+  this does not yet address:* A was deferred originally because the joint
+  DP's cost is unproven — so Phase 5 **opens with a tractability spike**
+  (measure the hybrid DP's state count and solve time on a real four-voice
+  episode) before committing the build. The naive full-joint DP is
+  exponential in voice count; if even the hybrid's cost is marginal,
+  full-joint is off the table without pruning.
 - **5d — the medium that proves it (OD-3).** SATB consort first (cheapest:
   one line per instrument, no cross-voice playability), with keyboard
   four-voice — the hardest two-hands reconciliation — gated on whether the
@@ -230,10 +252,17 @@ Pull into this cycle only on OD-4.
 
 ## Operator decisions (v1.7)
 
-- **OD-1 — approach B or approach A?** Does reactive sequential layering
-  sing, or does co-equal counterpoint demand the joint N-voice DP? Asked
-  first at three voices (Phase 1e), answered for real at four (Phase 5c).
-  Gates the solver's core shape for the rest of the cycle.
+- **OD-1 — RULED (operator, 2026-06-23): approach A is the destination.**
+  Sequential layering (B) cannot be the long-term solver; the joint
+  N-voice solve (A) must be built, and is **mandatory at four voices**
+  (Phase 5c). B stays only as interim three-voice scaffold (Phase 1) that
+  exercises the surrounding N-voice plumbing — cadence, checker, Forces,
+  the binding — against a working piece while A is built. *What survives
+  from B:* the frozen-multi-voice context fold (T1b sub-step 2) is
+  permanent — A reuses it to honour fixed subject/answer entries; only the
+  *greedy sequential layering of the free voices* is thrown away. The one
+  open sub-question is A's granularity (joint-pair hybrid vs full joint) —
+  Phase 5c, recommendation hybrid-first.
 - **OD-2 — is dynamic orchestration composition or performance?** The
   case-2 time-varying binding. If a voice merely changes *timbre* (same
   pitches), it is performance and may be render-time. If "tutti" *adds
