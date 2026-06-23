@@ -31,6 +31,7 @@ from fractions import Fraction
 from common.constants import (
     FIGURATION_LOWER_TARGET_MIDI,
     GAIT_MELODY_TARGET_MIDI,
+    GROUND_DEGREES,
     GROUND_MELODY_MIN_DURATION,
     GROUND_VARIATION_DENSITY_RANGE,
     PIECE_MAX_SPACING_SEMITONES,
@@ -48,7 +49,9 @@ from figuration.figuration_renderer import (
     _walk_parallel,
 )
 from figuration.gait_renderer import (
+    _BASS_CHORD_OFFSETS,
     _CHORD_OFFSETS,
+    _CONSONANT_ABOVE_BASS,
     _MELODY_MAX_OFFSET,
     _arch_offset,
     _attacks_all_strong_beats,
@@ -155,6 +158,68 @@ def _ground_anchor(
     return pool[0]
 
 
+def _bass_surprise_bars(
+    cycle_index: int, n_cycles: int, cycle_len: int,
+) -> frozenset[int]:
+    """The (0-based) bars of this cycle whose ground bass takes an occasional
+    'walk' — the seasoning that livens a passacaglia's otherwise static tread
+    (operator steer, 2026-06-23). Sparse and COMPUTED (D005/A005), not every
+    cycle: the first two cycles state the plain ground so the ear learns it,
+    then every other FULL cycle decorates ONE bar, rotating which root-move it
+    walks so the surprise itself varies. The short closing cycle (handed to the
+    cadence) and the final bar of any cycle (a cross-cycle seam) are left plain."""
+    if cycle_len < len(GROUND_DEGREES):
+        return frozenset()
+    if cycle_index < 2 or cycle_index % 2 != 0:
+        return frozenset()
+    return frozenset({(cycle_index // 2) % (cycle_len - 1)})
+
+
+def _bass_walk_tone(
+    bar_start: Fraction,
+    bar_length: Fraction,
+    strong_offsets: list[Fraction],
+    root_pos: int,
+    root_midi: int,
+    next_root_midi: int,
+    mel_at,
+    inst_low: int,
+    inst_high: int,
+    pos_midi,
+) -> tuple[int, int] | None:
+    """A chord tone struck on the bar's SECOND strong beat that walks the ground
+    toward the next bar's root — the occasional bass surprise. It must be a real
+    move (not the held root again), sound below and consonant under the melody
+    there, and complete no parallel perfect on either side of the beat (into it
+    from the downbeat, and out of it to the next root — D013). Returns
+    (position, midi) or None, in which case the bar keeps its plain held root —
+    so the surprise can never introduce a fault (it is prevention at source,
+    D008, with a clean fallback)."""
+    beat3: Fraction = bar_start + strong_offsets[1]
+    mel1: int = mel_at(bar_start)
+    mel3: int = mel_at(beat3)
+    mel_next: int = mel_at(bar_start + bar_length)
+    legal: list[tuple[int, int]] = []
+    for o in _BASS_CHORD_OFFSETS:
+        for oc in range(-2, 3):
+            pos: int = root_pos + o + 7 * oc
+            m: int = pos_midi(pos)
+            if m < inst_low or m > inst_high or m >= mel3 or m == root_midi:
+                continue
+            if (mel3 - m) % 12 not in _CONSONANT_ABOVE_BASS:
+                continue
+            if _walk_parallel(root_midi, mel1, m, mel3):
+                continue
+            if _walk_parallel(m, mel3, next_root_midi, mel_next):
+                continue
+            legal.append((pos, m))
+    if not legal:
+        return None
+    # Prefer the tone that walks NEAREST the next root (a connecting step), then
+    # the lower one (a bass leans down toward its goal).
+    return min(legal, key=lambda t: (abs(t[1] - next_root_midi), t[1]))
+
+
 def render_variation(
     spec: FigurationSpec,
     cycle_index: int,
@@ -247,20 +312,15 @@ def render_variation(
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
         mel_voice: [], bass_voice: [],
     }
+
+    # --- Melody pass: open each bar on a seam-safe anchor, then walk at this
+    # cycle's density. The melody is computed FIRST so the occasional bass
+    # surprise below can be checked against the actual sounding line. ---
     seam_bass_midi: int | None = prev_seam[0] if prev_seam is not None else None
     prev_mel_midi: int | None = prev_seam[1] if prev_seam is not None else None
     for i, bar in enumerate(bars):
         bar_start: Fraction = (bar - 1) * bar_length
-        bar_end: Fraction = bar * bar_length
         _slot, mel_base, _bb = bases(bar)
-
-        # --- Bass: the ground note, struck once and held the full bar. ---
-        raw[bass_voice].append((
-            bar_start, bar_end - bar_start, bass_midis[i],
-            (bass_positions[i] % 7) + 1,
-        ))
-
-        # --- Melody: open on a seam-safe anchor, then walk at this density. ---
         anchor: int = _ground_anchor(
             base_pos=mel_base, target_pos=mel_base + _arch_offset(i=i, n=n),
             prev_bass_midi=(bass_midis[i - 1] if i > 0 else seam_bass_midi),
@@ -287,6 +347,54 @@ def render_variation(
         for onset, dur, mp in zip(onsets, durs, mel_positions):
             raw[mel_voice].append((onset, dur, pos_midi(mp), (mp % 7) + 1))
         prev_mel_midi = pos_midi(mel_positions[-1])
+
+    # The melody pitch sounding at any offset (natural midi, pre-spelling) — the
+    # context the bass-walk check reads.
+    flat_mel: list[tuple[Fraction, int]] = sorted(
+        (o, m) for o, _d, m, _g in raw[mel_voice]
+    )
+
+    def mel_at(when: Fraction) -> int:
+        cur: int = flat_mel[0][1]
+        for onset, midi in flat_mel:
+            if onset > when:
+                break
+            cur = midi
+        return cur
+
+    # --- Bass pass: the fixed ground, struck once and held the full bar — with
+    # an occasional checked 'walk' on a later cycle (the surprise that adds
+    # life). The downbeat is always the ground root, so the harmony and the
+    # recurrence stay intact; the walk only fills the bar's second half. ---
+    surprise: frozenset[int] = _bass_surprise_bars(
+        cycle_index=cycle_index, n_cycles=n_cycles, cycle_len=n,
+    )
+    for i, bar in enumerate(bars):
+        bar_start = (bar - 1) * bar_length
+        bar_end: Fraction = bar * bar_length
+        root_midi: int = bass_midis[i]
+        root_pos: int = bass_positions[i]
+        root_deg: int = (root_pos % 7) + 1
+        walk: tuple[int, int] | None = None
+        if i in surprise and i + 1 < n:
+            walk = _bass_walk_tone(
+                bar_start=bar_start, bar_length=bar_length,
+                strong_offsets=strong_offsets, root_pos=root_pos,
+                root_midi=root_midi, next_root_midi=bass_midis[i + 1],
+                mel_at=mel_at, inst_low=bass_inst.sounding_low,
+                inst_high=bass_inst.sounding_high, pos_midi=pos_midi,
+            )
+        if walk is None:
+            raw[bass_voice].append(
+                (bar_start, bar_end - bar_start, root_midi, root_deg),
+            )
+            continue
+        split: Fraction = bar_start + strong_offsets[1]
+        walk_pos, walk_midi = walk
+        raw[bass_voice].append((bar_start, split - bar_start, root_midi, root_deg))
+        raw[bass_voice].append(
+            (split, bar_end - split, walk_midi, (walk_pos % 7) + 1),
+        )
 
     get_tracer().trace_decision(
         f"L2v Variation cycle {cycle_index + 1}/{n_cycles} bars "

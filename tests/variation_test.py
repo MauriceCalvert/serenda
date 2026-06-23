@@ -189,15 +189,17 @@ def check_chaconne_composes_ground_with_zero_faults():
 
 
 def check_chaconne_ground_bass_recurs():
-    """The defining property: the ground bass is a FIXED substrate — every
-    full cycle states the identical bass pitches. Falsifiable: a freely
-    recomposed bass (or a per-cycle transposition) would differ between cycles."""
+    """The defining property: the ground bass is a FIXED substrate — every full
+    cycle states the identical bass DOWNBEAT roots (the harmony recurs intact).
+    Falsifiable: a freely recomposed bass (or a per-cycle transposition) would
+    differ between cycles. (The occasional beat-3 walk decorates the bar without
+    touching the downbeat root — see check_chaconne_bass_has_occasional_surprise.)"""
     r = compose(
         brief_dict={"genre": "chaconne", "seed": 42, "home_key": "Am"},
         output_dir=None, trace=False, humanise_profile=None,
     )
     bl = r.plan.bar_length
-    bass = _bass_by_bar(r.notes, bl)
+    bass = _bass_by_bar(r.notes, bl)  # the bar's DOWNBEAT (first) bass note
     n_full = (r.plan.total_bars - 2) // _GROUND_LEN  # whole cycles before the cadence
     assert n_full >= 3, f"expected several ground cycles, got {n_full}"
     cycles = [
@@ -205,6 +207,31 @@ def check_chaconne_ground_bass_recurs():
         for c in range(n_full)
     ]
     assert len(set(cycles)) == 1, f"ground bass does not recur intact: {cycles}"
+
+
+def check_chaconne_bass_has_occasional_surprise():
+    """Operator steer (2026-06-23): the ground bass takes an occasional walk to
+    add life. A later cycle carries a bar with a SECOND bass note (a beat-3 walk
+    tone) over the unchanged downbeat root. Falsifiable two ways: a purely static
+    ground would have exactly one bass note per body bar (no surprise), and a
+    bass that walked every bar would not be 'occasional'."""
+    from collections import Counter
+
+    r = compose(
+        brief_dict={"genre": "chaconne", "seed": 42, "home_key": "Am"},
+        output_dir=None, trace=False, humanise_profile=None,
+    )
+    bl = r.plan.bar_length
+    body_bars = r.plan.total_bars - 2  # bars 1..body are the ground (not the cadence)
+    per_bar = Counter(
+        int(n.onset / bl) + 1 for n in r.notes
+        if n.voice == 1 and int(n.onset / bl) + 1 <= body_bars
+    )
+    walked = [bar for bar, c in per_bar.items() if c >= 2]
+    assert walked, "the ground bass never walks — no surprise was emitted"
+    assert len(walked) <= body_bars // _GROUND_LEN, (
+        f"the bass walks on {len(walked)} of {body_bars} bars — not occasional"
+    )
 
 
 def check_chaconne_variation_surface_builds():

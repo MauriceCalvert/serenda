@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-06-23 (15:52) — M3 chaconne — occasional ground-bass walk (operator steer)
+
+Operator auditioned the M3 chaconnes (2026-06-23): "all good, the ground bass
+is appropriate but a little occasional surprise would add life." Answered with
+a sparse, computed ground-bass WALK in ground_renderer.py.
+
+WHAT CHANGED
+- The plain held-root ground stays the default. On a sparse subset of later
+  full cycles (_bass_surprise_bars: first two cycles plain so the ear learns
+  the ground, then every other full cycle decorates ONE bar, rotating which
+  root-move it walks), the bass strikes a chord tone on beat 3 that leans
+  toward the next bar's root.
+- The DOWNBEAT stays the ground root, so harmony + recurrence are untouched
+  (the ground still recurs intact -- verified: A3-D3-E3-A3 every cycle, walks
+  only fill the bar's second half).
+- The walk tone is rendered AFTER the melody and CHECKED against it (consonant,
+  parallel-clean both sides of the beat, D013); falls back to the plain held
+  root whenever nothing is safe -> can never add a fault (D008 + clean
+  fallback). It is a rhythmic-architecture change to the bass voice, not a
+  contour costume (the "surface variety is not real variety" steer).
+
+All three keys re-render with ZERO hard faults (Am/Cm/Em). Am walks: bar 10
+F3 (iv->V), bar 19 B3 (V->i), bar 25 C3 (i->iv) -- three connecting tones on
+three different root-moves. 15 variation tests pass (added a falsifiable
+surprise test: a static ground has one bass note/body bar; a walk-every-bar
+bass is not "occasional"). gait/periodic suites green; validate.py OK.
+
+BOB: after a couple of plain turns that fix the ground in the ear, the bass
+now occasionally steps off the downbeat and leans into the next chord -- a
+small forward tug that breaks the tread without unsettling it. Sparse enough
+to stay a surprise, not a new ostinato. Whether 2-3 events per piece is the
+right dose is the operator's ear to judge on the re-render.
+CHAZ: the surprise is contained entirely in the bass pass of ground_renderer;
+the model, the grid, the invariants and the melody are untouched. Safety comes
+from ordering (melody first, bass checked against it) + a fallback to the held
+root, so the walk is strictly additive and fault-free by construction. The
+schedule is deterministic (A005), so the .note stays byte-reproducible.
+
 ## 2026-06-23 (15:30) — M3 — the variation/ground model (a minor chaconne)
 
 M3 BUILT (genre_pluralism.md GP-2, the third model: figuration -> periodic ->

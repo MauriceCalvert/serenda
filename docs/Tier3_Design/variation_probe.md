@@ -1,9 +1,12 @@
 # Variation/ground probe — the chaconne (M3)
 
-Status: BUILT 2026-06-23, awaiting operator ear-audition. genre `chaconne`
--> composition_model `variation`. The third model in the ratified order
-(genre_pluralism.md GP-2: figuration -> periodic -> **variation/ground** ->
-sectional), and per §9 the **most engine-native** of the five.
+Status: BUILT 2026-06-23; the ground + variations ACCEPTED by ear (operator,
+2026-06-23: "chaconnes are all good, the ground bass is appropriate") with one
+steer — "a little occasional surprise would add life" — now answered by the
+ground-bass walk (§3). genre `chaconne` -> composition_model `variation`. The
+third model in the ratified order (genre_pluralism.md GP-2: figuration ->
+periodic -> **variation/ground** -> sectional), and per §9 the **most
+engine-native** of the five.
 
 ## 1. Why this exists
 
@@ -74,6 +77,21 @@ cycle boundaries so the dominant-prep override of the final lead-in stays clean;
 and the melody register is capped so its reachable top stays within the spacing
 ceiling above the fixed bass (`PIECE_MAX_SPACING_SEMITONES`), since the bass
 cannot rise to meet a high melody.
+
+**The occasional bass surprise** (operator steer, 2026-06-23 — "a little
+occasional surprise would add life"). The plain held-root ground is the
+default; on a sparse, COMPUTED subset of later cycles (`_bass_surprise_bars` —
+the first two cycles stay plain so the ear learns the ground, then every other
+full cycle decorates ONE bar, rotating which root-move it walks), the bass
+*walks*: it strikes a chord tone on the bar's second strong beat that leans
+toward the next bar's root. The **downbeat stays the ground root**, so the
+harmony and the recurrence are untouched — only the bar's second half moves.
+Because the bass cannot freely adapt, the walk tone is checked against the
+already-composed melody (consonant under it, parallel-clean on both sides of the
+beat, D013) and **falls back to the plain held root whenever nothing is safe** —
+so the surprise can never introduce a fault (prevention at source, D008, with a
+clean fallback). This is a *rhythmic-architecture* variation of the bass voice
+(per the "surface variety is not real variety" steer), not a contour costume.
 
 **The invariant set** (`validate_variation_invariants`): the figuration
 coverage set PLUS the ground-recurrence + continuity contract — every interior
