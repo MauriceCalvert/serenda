@@ -1,5 +1,22 @@
 # Completed
 
+## 2026-06-23 (20:26) — Open v1.7 plan — Texture & Forces; archive v1.6
+
+Opened v1.7 â€” the Texture & Forces cycle â€” superseding v1.6 (complete:
+M0 ratified, Phase A bit-identical; its surface-variety levers #0061/#0058/
+#0070 all closed wontfix, #0070 re-aimed: the blandness ceiling IS the
+two-voice harpsichord duet, not its surface). v1.7 adopts the canonical
+(Form x Texture x Forces x Idiom) decomposition normatively, converges the
+two split lines (Forces/instruments on master; 3-voice Texture stranded on
+cool-mccarthy, unmerged, 5 behind), and foresees four voices. Phases:
+1 converge 3 voices on master (rebase + finish T1b layering/T2 cadence/
+T3 checker via the A1 applicator/T4 gate); 2 Forces axis (#0074/#0075, the
+Forces x Texture playability seam, the static binding object); 3 chordal
+texture + never-all-attack rule; 4 first-class LeadSchedule (Form); 5 four
+voices (C(4,2)=6 pairwise, approach-A/B becomes pressing). Carried debt:
+humanisation validation/stochastic (v1.6 C2/C3) + Andante horizon (Phase D).
+Archived v1_6_plan.md; updated CLAUDE.md to point at v1_7. validate.py green.
+
 ## 2026-06-23 (15:52) — M3 chaconne — occasional ground-bass walk (operator steer)
 
 Operator auditioned the M3 chaconnes (2026-06-23): "all good, the ground bass

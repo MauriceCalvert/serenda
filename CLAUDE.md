@@ -2,7 +2,7 @@
 
 You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
-2. `v1_6_plan.md` — the current build plan and operator rulings (prior cycles archived in `workflow/archive/plans/`)
+2. `v1_7_plan.md` — the current build plan and operator rulings (prior cycles archived in `workflow/archive/plans/`)
 3. `workflow/chaz.md` — your architectural diagnosis persona
 4. `workflow/bob.md` — your musical ear
 
