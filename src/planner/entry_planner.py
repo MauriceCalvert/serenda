@@ -888,7 +888,14 @@ def _best_candidate_for_treatment(
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
-    cs_voice: int = 1 - lead_voice  # v1: two voices
+    # The CS rides the opposite OUTER voice; when the lead is itself an
+    # interior voice (a development entry can lead from the middle) the CS
+    # falls to the top voice instead so it never collides with the lead.
+    # For two voices this is 1 - lead_voice (provisional for three voices:
+    # full interior counterpoint is the layered-middle work, T1b step 3).
+    _present: list[int] = sorted(scoring.assignments)
+    _opposite: int = _present[0] + _present[-1] - lead_voice
+    cs_voice: int = _opposite if _opposite != lead_voice else _present[0]
     base_register: dict[int, tuple[int, int]] = _registers_for_entry(
         voices=sorted([lead_voice, cs_voice]),
         bar=bar,

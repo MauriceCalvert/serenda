@@ -1363,9 +1363,13 @@ def _degrees_to_notes(
 
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
+    # The skeleton's two lines ride the outer pair the planner recorded in
+    # opening_octave; the follower is its opposite member (1 - leader for two
+    # voices, 0<->2 for a three-voice consort).
+    _pair: list[int] = sorted(spec.opening_octave)
     for rep_idx, rep in enumerate(results):
         leader_v: int = leader_voices[rep_idx]
-        follower_v: int = 1 - leader_v
+        follower_v: int = _pair[0] + _pair[-1] - leader_v
 
         for voice, grid_positions, pls, open_deg, open_oct in (
             (leader_v, rep.upper_grid, rep.upper_pitch_levels,
@@ -1624,6 +1628,7 @@ def render_episode(
         elif (
             is_last_rep and not has_free_tail and next_seam is not None
             and not is_prep_rep
+            and leader_voice in next_seam and follower_voice in next_seam
         ):
             # The last repetition abuts the NEXT SECTION; its opening
             # (next_seam) is the fixed boundary the final vertical must not
@@ -1639,8 +1644,14 @@ def render_episode(
 
         def _start_seam_for(leader_res: SolverResult) -> StartSeam | None:
             """Start-side contract: only the episode's FIRST repetition
-            abuts the previous section."""
-            if r != 0 or prev_seam is None:
+            abuts the previous section. Skipped when the previous section
+            did not sound both voices of this pair (e.g. a voice that has
+            not yet entered): there is no vertical to parallel against."""
+            if (
+                r != 0 or prev_seam is None
+                or leader_voice not in prev_seam
+                or follower_voice not in prev_seam
+            ):
                 return None
             return StartSeam(
                 prev_leader_midi=prev_seam[leader_voice],
@@ -1684,6 +1695,7 @@ def render_episode(
                 if (
                     is_prep_rep and is_last_rep and not has_free_tail
                     and next_seam is not None
+                    and leader_voice in next_seam and follower_voice in next_seam
                 ):
                     # End-side seam contract over a pedal (#0008): the
                     # lower pitch is the fixed pedal, so the leader's
@@ -1872,7 +1884,10 @@ def render_episode(
                     f"({follower_inst.planning_high()}); accepting the soft "
                     f"crossing (#0059) over an off-instrument note (#0066)"
                 )
-            if is_last_rep and not has_free_tail and next_seam is not None:
+            if (
+                is_last_rep and not has_free_tail and next_seam is not None
+                and leader_voice in next_seam and follower_voice in next_seam
+            ):
                 f_knots = _end_seam_follower_knots(
                     f_knots=f_knots,
                     leader_final_midi=diatonic_pos_to_midi(
@@ -2127,15 +2142,19 @@ def render_episode(
         tail_is_pedal: bool = _span_is_dominant_prep(
             harmonic_grid=harmonic_grid, start=tail_onset, end=episode_end,
         )
-        if next_seam is not None:
-            ft_lead_v: int = leader_voices[-1]
+        ft_lead_v: int = leader_voices[-1]
+        if (
+            next_seam is not None
+            and ft_lead_v in next_seam
+            and _pair_other(ft_lead_v) in next_seam
+        ):
             ft_next_up: int = next_seam[ft_lead_v]
-            ft_next_lo: int = next_seam[1 - ft_lead_v]
+            ft_next_lo: int = next_seam[_pair_other(ft_lead_v)]
             ft_upper_base: int = (
                 spec.opening_octave[ft_lead_v] * 7 + (upper_open - 1)
             )
             ft_lower_base: int = (
-                spec.opening_octave[1 - ft_lead_v] * 7 + (lower_open - 1)
+                spec.opening_octave[_pair_other(ft_lead_v)] * 7 + (lower_open - 1)
             )
             ft_tiers: tuple[frozenset[int], ...] = (
                 _slot_root_third_degrees(slot=end_slot, frame_key=key),
@@ -2145,7 +2164,7 @@ def render_episode(
             if tail_is_pedal:
                 ftp_deg, ftp_oct = _pedal_anchor(
                     spec=spec, key=key, span_start=tail_onset,
-                    follower_voice=1 - ft_lead_v,
+                    follower_voice=_pair_other(ft_lead_v),
                     harmonic_grid=harmonic_grid, scoring=scoring,
                 )
                 ft_lower_final: int = diatonic_pos_to_midi(

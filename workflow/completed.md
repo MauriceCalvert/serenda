@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-06-23 (18:47) — Three-voice T1b step 1b: sinfonia composes end-to-end (3 voices)
+
+T1b sub-step 1b (seam contract + outer-pair everywhere) DONE â€” the sinfonia
+now COMPOSES END-TO-END as a three-voice piece (32 bars, 234 notes across
+voices 0/1/2, playable .note/.mid).
+
+The #0008 seam contract carries every present voice: driver._seam_vertical_at
+(replaces _split_pair) anchors the common offset on the outer pair and samples
+all voices sounding there. The renderer seam vetoes (_start_seam_for, end-seam
+PairBoundary, pedal seam, follower end-seam, free-tail seam) are now defensive:
+a veto needing a voice the adjacent section did not sound is skipped (no
+vertical to parallel against). Two stray 2-voice idioms generalized:
+_degrees_to_notes follower_v (derives the pair from spec.opening_octave) and
+entry_planner development-entry cs_voice (opposite outer voice, guarded so an
+interior lead never collides â€” was producing channel -1 when the tenor led).
+
+All five 2-voice genres byte-identical: invention 32/314/1/4, minuet 16/86/0,
+prelude 32/434/0, chaconne 32/161/0. validate.py green (73 findings).
+
+The 12 remaining sinfonia errors are the UN-LAYERED middle voice clashing with
+the outer pair (parallel_perfect/unprepared_dissonance/exposed_second/spacing/
+voice_crossing) â€” episodes still render only the outer pair and the middle is
+present only where entries placed it. Sub-step 3 (layer the middle voice
+against the frozen pair) is the fix and the audible payoff. NOT yet auditioned
+(premature until the middle is a proper continuous line).
+
 ## 2026-06-23 (18:24) — Three-voice T1b step 1: episode outer-pair generalization
 
 T1b sub-step 1 (episode structural-pair generalization) DONE.

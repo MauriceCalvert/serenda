@@ -374,18 +374,44 @@ def humanise_events_from_sidecar(
     ]
 
 
-def _split_pair(notes: list[Note]) -> tuple[list[Note], list[Note]] | None:
-    """Sorted per-voice note lists for the two-voice texture, or None
-    when either voice is absent."""
-    a: list[Note] = sorted(
-        (n for n in notes if n.voice == 0), key=lambda n: n.onset,
-    )
-    b: list[Note] = sorted(
-        (n for n in notes if n.voice == 1), key=lambda n: n.onset,
-    )
+def _by_voice_sorted(notes: list[Note]) -> dict[int, list[Note]]:
+    """Per-voice onset-sorted note lists, one entry per voice present."""
+    out: dict[int, list[Note]] = {}
+    for v in sorted({n.voice for n in notes}):
+        out[v] = sorted((n for n in notes if n.voice == v), key=lambda n: n.onset)
+    return out
+
+
+def _seam_vertical_at(
+    by_voice: dict[int, list[Note]],
+    pick: int,
+) -> dict[int, int] | None:
+    """The sounded vertical of EVERY present voice at the common offset
+    *pick* selects from the OUTER pair's shared offsets (#0008 seam
+    contract). pick=-1 = the last such offset, 0 = the first. The outer
+    pair anchors the offset (it is the widest, always-present frame the
+    D013 walk compares across the boundary); interior voices are sampled
+    too when they sound there. For the two-voice texture the outer pair is
+    {0, 1} and the result is byte-identical to the old pair-only form."""
+    voices: list[int] = sorted(by_voice)
+    if len(voices) < 2:
+        return None
+    a: list[Note] = by_voice[voices[0]]
+    b: list[Note] = by_voice[voices[-1]]
     if not a or not b:
         return None
-    return a, b
+    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
+    if not offsets:
+        return None
+    t: Fraction = offsets[pick]
+    seam: dict[int, int] = {}
+    for v in voices:
+        nv: Note | None = _note_sounding_at(vnotes=by_voice[v], position=t)
+        if nv is not None:
+            seam[v] = nv.pitch
+    # The outer pair sounds at a shared offset by construction.
+    assert voices[0] in seam and voices[-1] in seam
+    return seam
 
 
 def _last_vertical_before(
@@ -393,20 +419,12 @@ def _last_vertical_before(
     boundary: Fraction,
 ) -> dict[int, int] | None:
     """The sounded vertical at the LAST common offset before *boundary*
-    (#0008 seam contract): exactly the pair the D013 walk will compare
-    with the next section's opening."""
-    pair = _split_pair(notes=[n for n in notes if n.onset < boundary])
-    if pair is None:
-        return None
-    a, b = pair
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
-    if not offsets:
-        return None
-    t: Fraction = offsets[-1]
-    na: Note | None = _note_sounding_at(vnotes=a, position=t)
-    nb: Note | None = _note_sounding_at(vnotes=b, position=t)
-    assert na is not None and nb is not None
-    return {0: na.pitch, 1: nb.pitch}
+    (#0008 seam contract): the frame the D013 walk compares with the next
+    section's opening."""
+    return _seam_vertical_at(
+        by_voice=_by_voice_sorted([n for n in notes if n.onset < boundary]),
+        pick=-1,
+    )
 
 
 def _first_vertical_within(
@@ -414,23 +432,13 @@ def _first_vertical_within(
     start: Fraction,
     end: Fraction,
 ) -> dict[int, int] | None:
-    """The sounded vertical at the FIRST common offset inside
-    [start, end) — the adjacent stamp's opening as the D013 walk sees
-    it (#0008 seam contract)."""
-    pair = _split_pair(
-        notes=[n for n in notes if start <= n.onset < end],
+    """The sounded vertical at the FIRST common offset inside [start, end)
+    — the adjacent stamp's opening as the D013 walk sees it (#0008 seam
+    contract)."""
+    return _seam_vertical_at(
+        by_voice=_by_voice_sorted([n for n in notes if start <= n.onset < end]),
+        pick=0,
     )
-    if pair is None:
-        return None
-    a, b = pair
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a, b_notes=b)
-    if not offsets:
-        return None
-    t: Fraction = offsets[0]
-    na: Note | None = _note_sounding_at(vnotes=a, position=t)
-    nb: Note | None = _note_sounding_at(vnotes=b, position=t)
-    assert na is not None and nb is not None
-    return {0: na.pitch, 1: nb.pitch}
 
 
 def _expand_reprises(

@@ -198,12 +198,22 @@ fallback if the ear prefers it.)
    old literal when `voice_count == 2`) — verified: invention 32/314/1,
    minuet/prelude/chaconne unchanged. The sinfonia now renders the outer
    pair correctly and the break has moved deeper.
-1b. **NEXT (discovered).** The `#0008` seam contract is pairwise: `driver.
-   _last_vertical_before` / `_first_vertical_within` build `{0: …, 1: …}`
-   via `_split_pair`, and the renderer's `_start_seam_for` reads
-   `prev_seam[follower_voice]` (now 2). The seam dict must carry the outer
-   pair (and later the middle); this touches the D013 pairwise seam-parallel
-   check, so it overlaps T3.
+1b. **DONE.** The `#0008` seam contract now carries every present voice:
+   `driver._seam_vertical_at` (replacing `_split_pair`) anchors the common
+   offset on the outer pair and samples all voices that sound there. The
+   renderer's seam vetoes (`_start_seam_for`, the end-seam `PairBoundary`,
+   the pedal seam, the follower end-seam, the free-tail seam) are now
+   defensive: a veto that needs a voice the adjacent section did not sound
+   is skipped (no vertical to parallel against). Two stray two-voice idioms
+   were also generalized — `_degrees_to_notes`' `follower_v` (derives the
+   pair from `spec.opening_octave`) and `entry_planner`'s development-entry
+   `cs_voice` (the opposite outer voice, guarded so an interior lead never
+   collides). **Result: the sinfonia composes end-to-end as a three-voice
+   piece** (32 bars, 234 notes across voices 0/1/2, playable .note/.mid).
+   All five two-voice genres byte-identical (invention 32/314/1/4,
+   minuet 16/86/0, prelude 32/434/0, chaconne 32/161/0). The 12 remaining
+   errors are the un-layered middle voice clashing with the outer pair
+   (parallel/dissonance/spacing) — resolved by sub-step 3.
 2. Generalize `ExistingVoiceGrid` → a frozen multi-voice context and fold
    the `_find_path` cost terms (spacing, crossing, dissonance,
    parallel-perfect) over all frozen neighbours.
