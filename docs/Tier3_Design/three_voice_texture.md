@@ -214,9 +214,27 @@ fallback if the ear prefers it.)
    minuet 16/86/0, prelude 32/434/0, chaconne 32/161/0). The 12 remaining
    errors are the un-layered middle voice clashing with the outer pair
    (parallel/dissonance/spacing) — resolved by sub-step 3.
-2. Generalize `ExistingVoiceGrid` → a frozen multi-voice context and fold
-   the `_find_path` cost terms (spacing, crossing, dissonance,
-   parallel-perfect) over all frozen neighbours.
+2. **DONE.** `episode_solver._find_path` now solves one voice against a
+   FROZEN MULTI-VOICE CONTEXT — an ordered `tuple[FrozenNeighbour, ...]`
+   replacing the single `existing_voice: ExistingVoiceGrid | None`. Every
+   hard veto (spacing ceiling, parallel-perfect HC3, similar-leap HC6) and
+   every soft pairwise term (motion, direct-perfect, dissonance, spacing,
+   interval-quality, voice-crossing) folds over all neighbours: a hard veto
+   fires if ANY neighbour forbids the move; the soft costs sum each
+   neighbour's contribution in tuple order. `FrozenNeighbour` adds `reg_off`
+   (`neighbour.base_pos - solved.base_pos`, #0059) so register costs are
+   measured in the solved voice's realised frame while pitch-class costs stay
+   anchor-independent. `solve_episode_voice` keeps `existing_voice` (lifted to
+   one `reg_off == 0` neighbour) and gains a mutually-exclusive
+   `frozen_neighbours`. **Two-voice byte-identical** (all 5 genres + sinfonia
+   unchanged to the byte; 59 solver unit tests green). Falsifiable fixture
+   (`CheckFrozenMultiVoiceContext`): a middle line clean against the oblique
+   outer voice but paralleling the OTHER outer voice is REJECTED only when the
+   fold consults both — the singular-context blind spot, closed. Building this
+   surfaced and fixed a parallel-check-previous indexing slip the
+   solo-only suite could not see (the #0023 `pre`-attack fallback). No caller
+   uses the multi-voice path yet, so composition output is unchanged; sub-step
+   3 wires it into the renderer.
 3. Layer the third (middle) voice: solve its line against the frozen pair
    and assemble three-voice notes.
 4. Planner completeness: the middle voice's own `register`/`opening_octave`

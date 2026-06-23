@@ -11,6 +11,7 @@ from episode.episode_solver import (
     PERFECT_INTERVAL_CLASSES,
     EpisodeKnot,
     ExistingVoiceGrid,
+    FrozenNeighbour,
     PairVoiceInput,
     SolverConfig,
     solve_episode_pair,
@@ -1132,3 +1133,115 @@ class CheckSolveEpisodePair:
         assert out_a[0].pitch_levels == out_b[0].pitch_levels
         assert out_a[1].pitch_levels == out_b[1].pitch_levels
         assert out_a[0].total_cost == out_b[0].total_cost
+
+
+# ---------------------------------------------------------------------------
+# 9.x Frozen multi-voice context (three_voice_texture.md T1b sub-step 2)
+# ---------------------------------------------------------------------------
+
+
+class CheckFrozenMultiVoiceContext:
+    """The middle voice of a three-voice texture is solved against the frozen
+    OUTER PAIR, so `_find_path` folds every pairwise constraint over an
+    ordered tuple of neighbours. The singular-context solver saw ONE
+    neighbour, so a clash against the OTHER outer voice was its blind spot;
+    the fold must close it."""
+
+    # A fully-pinned ascending middle line (degrees 1-2-3). Every grid
+    # position is a knot, so the path is determined and the solve is purely a
+    # feasibility check on the realised verticals.
+    _GRID: list[tuple[Fraction, Fraction]] = [
+        (Fraction(0), Fraction(1, 4)),
+        (Fraction(1, 4), Fraction(1, 4)),
+        (Fraction(1, 2), Fraction(1, 4)),
+    ]
+    _KNOTS: list[EpisodeKnot] = [
+        EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+        EpisodeKnot(onset=Fraction(1, 4), degree=2, pitch_level=1),
+        EpisodeKnot(onset=Fraction(1, 2), degree=3, pitch_level=2),
+    ]
+    # Oblique lower voice (holds degree 1): cannot parallel anything.
+    _NB_OBLIQUE: FrozenNeighbour = FrozenNeighbour(
+        degrees=(1, 1, 1), pitch_levels=(0, 0, 0),
+        opening_degree=1, is_above=False, reg_off=-5,
+    )
+    # Upper voice a fifth above (degrees 4-5-6), ascending in lock-step with
+    # the middle: a parallel fifth at every step. reg_off=0 keeps the realised
+    # spacing (3 diatonic steps) well inside the ceiling, so the ONLY hard
+    # veto is the parallel — not a spacing breach.
+    _NB_PARALLEL: FrozenNeighbour = FrozenNeighbour(
+        degrees=(4, 5, 6), pitch_levels=(3, 4, 5),
+        opening_degree=1, is_above=True, reg_off=0,
+    )
+
+    def _solve(self, neighbours: tuple[FrozenNeighbour, ...]):
+        return solve_episode_voice(
+            rhythm_grid=self._GRID, knots=self._KNOTS, existing_voice=None,
+            pl_low=-7, pl_high=7, opening_degree=1,
+            metre=(4, 4), mode="major",
+            frozen_neighbours=neighbours,
+        )
+
+    def check_oblique_neighbour_alone_is_feasible(self) -> None:
+        # The middle line is clean against the oblique voice by itself.
+        assert self._solve((self._NB_OBLIQUE,)) is not None
+
+    def check_parallel_neighbour_alone_is_rejected(self) -> None:
+        # The parallel fifth makes the line infeasible against that voice.
+        assert self._solve((self._NB_PARALLEL,)) is None
+
+    def check_fold_rejects_clash_with_non_adjacent_neighbour(self) -> None:
+        # THE falsifiable case: the line is fine against the oblique voice but
+        # parallels the OTHER outer voice. A solver that consulted only the
+        # first neighbour would wrongly accept it; the fold must reject it.
+        assert self._solve((self._NB_OBLIQUE, self._NB_PARALLEL)) is None
+        # Order independence: the clashing voice in either slot is caught.
+        assert self._solve((self._NB_PARALLEL, self._NB_OBLIQUE)) is None
+
+    def check_single_neighbour_byte_identical_to_existing_voice(self) -> None:
+        # A one-element reg_off==0 context must reproduce the legacy single
+        # `existing_voice` solve bit-for-bit (the two-voice invariant), soft
+        # costs and all — so an interior-free line that actually optimises.
+        grid: list[tuple[Fraction, Fraction]] = [
+            (Fraction(0), Fraction(1, 4)),
+            (Fraction(1, 4), Fraction(1, 4)),
+            (Fraction(1, 2), Fraction(1, 4)),
+            (Fraction(3, 4), Fraction(1, 4)),
+        ]
+        knots: list[EpisodeKnot] = [
+            EpisodeKnot(onset=Fraction(0), degree=5, pitch_level=0),
+            EpisodeKnot(onset=Fraction(3, 4), degree=1, pitch_level=3),
+        ]
+        leader = ExistingVoiceGrid(
+            degrees=(1, 2, 3, 4), pitch_levels=(0, 1, 2, 3),
+            opening_degree=1, is_above=True,
+        )
+        nb = FrozenNeighbour(
+            degrees=(1, 2, 3, 4), pitch_levels=(0, 1, 2, 3),
+            opening_degree=1, is_above=True, reg_off=0,
+        )
+        kwargs = dict(
+            rhythm_grid=grid, knots=knots, pl_low=-7, pl_high=7,
+            opening_degree=5, metre=(4, 4), mode="major",
+        )
+        r_legacy = solve_episode_voice(existing_voice=leader, **kwargs)
+        r_frozen = solve_episode_voice(
+            existing_voice=None, frozen_neighbours=(nb,), **kwargs,
+        )
+        assert r_legacy is not None and r_frozen is not None
+        assert r_frozen.pitch_levels == r_legacy.pitch_levels
+        assert r_frozen.degrees == r_legacy.degrees
+        assert r_frozen.total_cost == r_legacy.total_cost
+
+    def check_existing_voice_and_frozen_neighbours_are_mutually_exclusive(self) -> None:
+        with pytest.raises(AssertionError):
+            solve_episode_voice(
+                rhythm_grid=self._GRID, knots=self._KNOTS,
+                existing_voice=ExistingVoiceGrid(
+                    degrees=(1, 1, 1), pitch_levels=(0, 0, 0),
+                    opening_degree=1, is_above=False,
+                ),
+                frozen_neighbours=(self._NB_OBLIQUE,),
+                pl_low=-7, pl_high=7, opening_degree=1,
+                metre=(4, 4), mode="major",
+            )

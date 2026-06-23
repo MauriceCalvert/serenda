@@ -1,5 +1,38 @@
 # Completed
 
+## 2026-06-23 (19:30) — Three-voice T1b sub-step 2 — frozen multi-voice solver context
+
+Generalized episode_solver._find_path from a single existing_voice
+(ExistingVoiceGrid) to a FROZEN MULTI-VOICE context: an ordered
+tuple[FrozenNeighbour, ...]. Every hard veto (spacing ceiling, parallel-
+perfect HC3, similar-leap HC6) and every soft pairwise term (motion, direct-
+perfect, dissonance, spacing, interval-quality, voice-crossing) now folds
+over all neighbours: a hard veto fires if ANY neighbour forbids the move;
+soft costs sum each neighbour's contribution in tuple order. FrozenNeighbour
+adds reg_off (neighbour.base_pos - solved.base_pos, #0059) so register costs
+are measured in the solved voice's realised frame while pitch-class costs
+stay anchor-independent. solve_episode_voice keeps existing_voice (lifted to
+one reg_off==0 neighbour) and gains a mutually-exclusive frozen_neighbours.
+
+Bob (perceptual): nothing to hear. Composition output is byte-identical
+across all five two-voice genres AND the sinfonia (invention 32/314/1/4,
+minuet 16/86/0, prelude 32/434/0/5, chaconne 32/161/0, sinfonia 32/234/12/3;
+.note sha256 unchanged). Plumbing under the audible surface; the middle voice
+is not layered until sub-step 3.
+
+Chaz (architectural): the singular-context blind spot is closed at the DP
+layer. The fold reduces to the exact legacy arithmetic, in the same float
+order, for a one-neighbour reg_off==0 context, so two-voice is byte-identical
+by construction, not by luck. Falsifiable fixture CheckFrozenMultiVoiceContext
+rejects a middle line that parallels the NON-adjacent outer voice only when
+both neighbours are in context; it caught a real parallel-check-previous
+indexing slip (the #0023 pre-attack fallback) the solo-only suite could not
+see. 59 solver + 96 episode unit tests green. No caller uses the multi-voice
+path yet (sub-step 3 wires it), so the change is inert in composition.
+
+Full pytest suite NOT run (standing convention); targeted episode + solver
+suites green. Flagging it needs a runtests.cmd pass.
+
 ## 2026-06-23 (18:47) — Three-voice T1b step 1b: sinfonia composes end-to-end (3 voices)
 
 T1b sub-step 1b (seam contract + outer-pair everywhere) DONE â€” the sinfonia
