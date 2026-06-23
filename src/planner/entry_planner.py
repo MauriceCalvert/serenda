@@ -9,6 +9,7 @@ register. Spec: docs/Tier4_Specs/entry_planner.md.
 
 import logging
 import math
+import random
 from collections import Counter
 from fractions import Fraction
 
@@ -16,6 +17,7 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DOMINANT_PREP_BARS_FINAL,
     DOMINANT_PREP_BARS_INTERMEDIATE,
+    LEAD_STRATEGY_DEFAULT,
     PL_ANCHOR_REGISTER_MARGIN_SEMITONES,
     STRETTO_MIN_OVERLAP_FRACTION,
 )
@@ -24,6 +26,7 @@ from common.domain import (
     DramaturgicArc,
     EntrySpec,
     GeneratedSubjectPair,
+    LeadSchedule,
     Note,
     Scoring,
 )
@@ -506,6 +509,35 @@ def _fit_and_assign(
 # ---------------------------------------------------------------------------
 
 
+def plan_lead_schedule(
+    *,
+    voice_count: int,
+    entry_voice_order: list[int],
+    strategy: str,
+    rng: "random.Random | None",
+) -> LeadSchedule:
+    """The Form-axis lead-rotation schedule (Phase 4) for the rotating
+    (development/peroration) entries.
+
+    `round_robin` reproduces the historical fixed alternation exactly — the
+    lead cycles through `entry_voice_order` by entry index — so a genre on
+    the default is byte-identical. `woven` draws a seed-varied lead order
+    (A005: from the planner's rng), a permutation of the voices so every
+    voice still leads its fair share but not in a fixed ascending cycle, so
+    turn-taking reads as conversation rather than a metronome."""
+    if strategy == "round_robin":
+        return LeadSchedule(strategy=strategy, order=tuple(entry_voice_order))
+    assert strategy == "woven", (
+        f"unknown lead_strategy {strategy!r}; brief_resolver validates this"
+    )
+    assert rng is not None, (
+        "the woven lead strategy is seed-varied and needs an rng (A005)"
+    )
+    woven: list[int] = list(entry_voice_order)
+    rng.shuffle(woven)
+    return LeadSchedule(strategy=strategy, order=tuple(woven))
+
+
 def plan_entries(
     key_journey: list[tuple[int, str]],
     cadences: list[CadenceSpec],
@@ -516,6 +548,8 @@ def plan_entries(
     scoring: Scoring,
     entry_voice_order: list[int] | None = None,
     anacrusis: Fraction = Fraction(0),
+    lead_strategy: str = LEAD_STRATEGY_DEFAULT,
+    lead_rng: "random.Random | None" = None,
 ) -> list[EntrySpec]:
     """Entries for exposition, development, and peroration.
 
@@ -535,6 +569,16 @@ def plan_entries(
             f"entry_voice_order {entry_voice_order} is not a permutation of "
             f"range({voice_count})"
         )
+
+    # The lead-rotation schedule (Phase 4): which voice leads each rotating
+    # (development/peroration) entry. round_robin reproduces the old fixed
+    # alternation exactly; woven is seed-varied.
+    lead_schedule: LeadSchedule = plan_lead_schedule(
+        voice_count=voice_count,
+        entry_voice_order=entry_voice_order,
+        strategy=lead_strategy,
+        rng=lead_rng,
+    )
 
     subject_bars: Fraction = sum(pair.subject_durations, Fraction(0)) / (
         Fraction(pair.metre[0], pair.metre[1])
@@ -598,7 +642,7 @@ def plan_entries(
                 c.bar,
             )
             continue
-        lead: int = entry_voice_order[dev_index % voice_count]
+        lead: int = lead_schedule.lead_for(dev_index)
         local_key = key_at_bar(key_journey=key_journey, bar=bar)
         tension: float = arc_planner.tension_at(arc=arc, bar=bar)
         treatment: str = treatment_for(
@@ -662,7 +706,7 @@ def plan_entries(
         pero_bar = candidate
         break
     if pero_bar >= 1:
-        lead = entry_voice_order[dev_index % voice_count]
+        lead = lead_schedule.lead_for(dev_index)
         local_key = key_at_bar(key_journey=key_journey, bar=pero_bar)
         tension = arc_planner.tension_at(arc=arc, bar=pero_bar)
         treatment = treatment_for(

@@ -42,6 +42,49 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (23:50) — Phase 4 — first-class seed-varied LeadSchedule
+
+v1.7 Phase 4. Lift the lead rotation out of entry_planner's inline
+`entry_voice_order[dev_index % voice_count]` into a first-class,
+seed-varied LeadSchedule (Form axis).
+
+- common/domain.py: LeadSchedule(strategy, order) with lead_for(index) â€”
+  which voice leads each rotating (development/peroration) entry, indexed
+  by the entry index (D009). The exposition still states each voice once
+  in entry_voice_order; only the rotating entries are scheduled.
+- entry_planner.plan_lead_schedule: round_robin reproduces the historical
+  fixed alternation exactly; woven draws a seed-varied lead permutation
+  from the planner's rng (A005). plan_entries builds it and both lead
+  sites read schedule.lead_for(dev_index).
+- imitative model passes brief.lead_strategy + Random(seed +
+  SEED_FORM_LEAD_SALT). brief_resolver validates the lead_strategy knob;
+  ResolvedBrief.lead_strategy defaults to round_robin.
+
+Bob: on the default (round_robin) nothing changes â€” invention seed 42 is
+byte-identical, so the corpus sounds exactly as before. woven sounds a
+different order of who-takes-the-subject-next: the sinfonia at seed 42
+composes a different piece (320->319 notes, the lead handoffs reshuffled).
+Whether the woven conversation sounds better than the metronome is the
+operator's ear (taste) â€” flagged for audition, not self-approved. Bob
+confirms it composes and the lead order genuinely moves.
+
+Chaz: the lead rotation is now a data object drawn once in the planner and
+replayed deterministically (A005), not a modulo buried in two call sites.
+round_robin is byte-identical by construction (order = entry_voice_order,
+lead_for = order[i % n]) and PROVEN so by a compose-diff against the
+pre-Phase-4 .note. woven is the seed-varied strategy, opt-in via the
+lead_strategy knob so the corpus default is untouched until the operator
+flips it; the object is the seam the plan's further strategies
+(answer-driven, episodic) plug into. Seed-determinism and balance are
+pinned by falsifiable unit tests (woven is always a permutation of the
+voices, deterministic per seed, and demonstrably differs from the fixed
+cycle for some seed).
+
+validate.py OK (78). Touched tests green (106 in the slice; 5 new in
+lead_schedule_test, 3 new in brief_resolver_test). round_robin invention
+seed 42 byte-identical to pre-Phase-4; woven sinfonia seed 42 composes and
+diverges. Full suite flagged (runtests.cmd).
+
 ## 2026-06-23 (23:39) — Phase 3a/3b — simultaneity knob + max-coincident-attacks rule
 
 v1.7 Phase 3a + 3b. The Texture-axis simultaneity knob and the

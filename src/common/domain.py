@@ -8,6 +8,7 @@ from fractions import Fraction
 from common.constants import (
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_INTENSITY,
+    LEAD_STRATEGY_DEFAULT,
     MIDI_PROGRAM_HARPSICHORD,
     SIMULTANEITY_DEFAULT,
 )
@@ -199,6 +200,27 @@ class EntrySpec:
     delay:      Fraction | None              # stretto/imitation offset in beats; None for all other treatments
     entry_bars: int                          # bars occupied: ceil(sum(pair.subject_durations) / pair.bar_length)
     octaves:    dict[int, list[int]]         # voice_index -> [octave per note in that voice's rendered sequence]
+
+
+@dataclass(frozen=True)
+class LeadSchedule:
+    """The Form-axis lead-rotation schedule (Phase 4,
+    voice_instrument_model.md §2): which voice is melodically primary at
+    each *rotating* entry (the development/peroration entries — the
+    exposition states each voice once in `entry_voice_order` and is not
+    rotated). `order` is the cycle of lead voices; `lead_for` indexes it by
+    the rotating-entry index (D009: phrase_index-driven). Drawn once in the
+    planner from the seed (A005) and replayed in the executor, so the
+    schedule is deterministic per piece."""
+    strategy: str
+    order:    tuple[int, ...]   # the lead-voice cycle; never empty
+
+    def __post_init__(self) -> None:
+        assert self.order, "LeadSchedule.order must be non-empty"
+
+    def lead_for(self, index: int) -> int:
+        """The lead voice for the index-th rotating entry."""
+        return self.order[index % len(self.order)]
 
 
 @dataclass(frozen=True)
@@ -460,6 +482,12 @@ class ResolvedBrief:
     # Read by the grid solve; defaults to independent so every existing
     # genre is unchanged (Phase 3).
     simultaneity:           str = SIMULTANEITY_DEFAULT
+    # The Form-axis lead-rotation strategy (Phase 4): how the lead hands off
+    # across the development/peroration entries. "round_robin" is the
+    # historical fixed alternation; "woven" is seed-varied. Drawn in the
+    # planner (A005); defaults to round_robin so every existing genre is
+    # byte-identical.
+    lead_strategy:          str = LEAD_STRATEGY_DEFAULT
 
 
 @dataclass(frozen=True)

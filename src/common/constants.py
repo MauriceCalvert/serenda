@@ -131,6 +131,7 @@ SEED_FORM_BARS_SALT: int = 101
 SEED_FORM_JITTER_SALT: int = 211
 SEED_FORM_TIER2_SALT: int = 307
 SEED_FORM_JOURNEY_SALT: int = 2
+SEED_FORM_LEAD_SALT: int = 409  # the woven lead-rotation draw (Phase 4)
 
 # Default concert-pitch range used when no per-voice ranges are given
 # (harpsichord sounding range, data/instruments/harpsichord.yaml).
@@ -560,6 +561,17 @@ FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 VALID_SIMULTANEITIES: frozenset[str] = frozenset(
     {"independent", "chordal", "mixed"})
 SIMULTANEITY_DEFAULT: str = "independent"
+
+# Form-axis lead-rotation strategy (voice_instrument_model.md §2, Phase 4):
+# which voice carries the lead at each rotating (development/peroration)
+# entry, and where primacy hands off. "round_robin" is the historical fixed
+# alternation (entry_voice_order cycled by entry index); "woven" draws a
+# seed-varied lead order so turn-taking reads as conversation, not a
+# metronome. A declarative per-genre knob (A003) drawn in the planner and
+# replayed in the executor (A005), defaulting to round_robin so every
+# existing genre is byte-identical.
+VALID_LEAD_STRATEGIES: frozenset[str] = frozenset({"round_robin", "woven"})
+LEAD_STRATEGY_DEFAULT: str = "round_robin"
 
 # Imitative-model knob vocabularies (the subject/answer geometry the
 # imitative composition_model validates from the genre YAML). Kept here per

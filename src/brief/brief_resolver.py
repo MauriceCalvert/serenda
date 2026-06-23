@@ -17,12 +17,14 @@ from common.constants import (
     INSTRUMENTS_DIR,
     HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_TIER2_SALT,
+    LEAD_STRATEGY_DEFAULT,
     SEED_FORM_VARIES_EXORDIUM,
     SIMULTANEITY_DEFAULT,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     VALID_ANSWER_INTERVALS,
     VALID_ARCHETYPES,
     VALID_FIGURE_FAMILIES,
+    VALID_LEAD_STRATEGIES,
     VALID_SIMULTANEITIES,
 )
 
@@ -108,6 +110,17 @@ def resolve(
         raise ValueError(
             f"simultaneity must be in {sorted(VALID_SIMULTANEITIES)}, "
             f"got {simultaneity!r}"
+        )
+
+    # Form-axis lead-rotation strategy (Phase 4): the declarative knob for
+    # how the lead hands off across rotating entries. round_robin (default)
+    # is byte-identical to the historical fixed alternation; woven is
+    # seed-varied. Validated against the closed set.
+    lead_strategy = str(merged.get("lead_strategy", LEAD_STRATEGY_DEFAULT))
+    if lead_strategy not in VALID_LEAD_STRATEGIES:
+        raise ValueError(
+            f"lead_strategy must be in {sorted(VALID_LEAD_STRATEGIES)}, "
+            f"got {lead_strategy!r}"
         )
 
     # The Form-axis grammar owns the subject/answer geometry knobs: the
@@ -390,6 +403,7 @@ def resolve(
         instrument_profile=instrument_profile,
         forces=forces,
         simultaneity=simultaneity,
+        lead_strategy=lead_strategy,
         seed=seed,
         sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype,

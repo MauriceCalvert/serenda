@@ -206,6 +206,33 @@ def check_simultaneity_unknown_value_rejected(dirs):
         )
 
 
+def check_lead_strategy_defaults_to_round_robin(dirs):
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention"},
+    )
+    assert result.lead_strategy == "round_robin"
+
+
+def check_lead_strategy_woven_resolves(dirs):
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "lead_strategy": "woven"},
+    )
+    assert result.lead_strategy == "woven"
+
+
+def check_lead_strategy_unknown_value_rejected(dirs):
+    with pytest.raises(ValueError, match="lead_strategy"):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=dirs["affects_dir"],
+            brief={"genre": "invention", "lead_strategy": "freeform"},
+        )
+
+
 def check_resolve_brief_overrides_genre(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],

@@ -16,6 +16,7 @@ from pathlib import Path
 
 from common.constants import (
     SEED_FORM_JOURNEY_SALT,
+    SEED_FORM_LEAD_SALT,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_VOICE_ORDER,
     STRETTO_SEQUENCE_WARNING,
@@ -207,6 +208,10 @@ class ImitativeModel(CompositionModel):
             scoring=scoring,
             entry_voice_order=entry_voice_order,
             anacrusis=brief.anacrusis,
+            lead_strategy=brief.lead_strategy,
+            # The woven lead schedule is seed-varied (A005: drawn in the
+            # planner, replayed in the executor). round_robin ignores it.
+            lead_rng=random.Random(brief.seed + SEED_FORM_LEAD_SALT),
         )
         episodes = plan_episodes(
             entries=entries,
