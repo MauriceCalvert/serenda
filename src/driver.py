@@ -30,6 +30,7 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_PROFILE,
+    INSTRUMENTS_DIR,
     MIDI_PROGRAM_HARPSICHORD,
 )
 from common.domain import (
@@ -60,7 +61,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
-INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
 
 
 @dataclasses.dataclass(frozen=True)

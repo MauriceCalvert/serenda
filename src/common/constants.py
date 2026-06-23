@@ -140,6 +140,11 @@ PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
 # Cadence renderer (docs/Tier4_Specs/cadence_renderer.md)
 # ---------------------------------------------------------------------------
 
+# The instrument registry (the Forces axis, A003). One YAML per instrument;
+# the `forces:` genre surface validates its names against this directory and
+# the driver loads each named file when scoring (voice_instrument_model.md §3).
+INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
+
 # The cadence stamp formula table (moved here from formal_planner for
 # the N6 seam contract: the entry gate renders adjacent cadences ahead).
 CADENCE_TEMPLATES_PATH: Path = _ROOT / "data" / "cadences" / "templates.yaml"

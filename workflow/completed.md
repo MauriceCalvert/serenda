@@ -42,6 +42,37 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (23:24) — Phase 2c — the static binding + forces validated against the registry
+
+v1.7 Phase 2c. Formalise Scoring.assignments as the canonical STATIC
+binding (voice -> Instrument) of the voice/instrument model, and make the
+`forces:` genre surface validate against the instrument registry.
+
+- common/constants.py: INSTRUMENTS_DIR centralised here (the registry,
+  A003); driver.py drops its private copy and imports it (DRY, A007).
+- brief/brief_resolver.py: the forces list is now validated name-by-name
+  against data/instruments/ at resolve time â€” a name with no <name>.yaml
+  raises at the declarative surface, not deep in the scoring pass.
+- The binding object itself is documented in voice_instrument_model.md Â§3
+  (static dict today; the time-varying `schedule` stays gated behind
+  OD-2): 2a already delivered its machinery (Instrument.body,
+  Scoring.voice_compass).
+
+Bob: nothing to hear â€” a load-time validator and a constant move; no note
+changes. Bob abstains.
+
+Chaz: the binding is now validated where it is declared (fail-fast at the
+brief, A003), and there is one INSTRUMENTS_DIR, not two. The deep
+_monophonic_instrument assert stays as the last-line guard, but the
+authoring error now surfaces with a clear message before any composition
+work begins. No downstream fix; the registry is the single source.
+
+Falsifiable fixtures (tests/brief_resolver_test.py): a valid sinfonia
+consort resolves and carries forces through; a forces list naming a
+non-existent instrument (tromba_marina) raises ValueError at resolve â€”
+drop the registry check and it stops raising. validate.py OK (78). driver
++ brief_resolver tests green (38). Full suite flagged (runtests.cmd).
+
 ## 2026-06-23 (23:17) — Phase 2a — #0074 per-voice compass clamp + voice_instrument_model doc
 
 v1.7 Phase 2a. The #0074 compass clamp: gate each voice on the range of

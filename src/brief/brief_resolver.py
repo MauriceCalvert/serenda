@@ -14,6 +14,7 @@ from common.constants import (
     _ROOT,
     DEFAULT_TEMPO_BPM,
     FIGURE_FAMILY_DEFAULT,
+    INSTRUMENTS_DIR,
     HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_TIER2_SALT,
     SEED_FORM_VARIES_EXORDIUM,
@@ -156,6 +157,17 @@ def resolve(
                 f"equal voice_count ({voice_count}), got {len(forces_raw)}: "
                 f"{forces_raw!r}; fix the genre file or brief"
             )
+        # Validate the declarative binding against the instrument registry
+        # (A003, voice_instrument_model.md §3): a `forces:` name with no
+        # data/instruments/<name>.yaml is an authoring error, caught here at
+        # the declarative surface rather than deep in the scoring pass.
+        for f in forces_raw:
+            if not (INSTRUMENTS_DIR / f"{f}.yaml").exists():
+                raise ValueError(
+                    f"forces names instrument {f!r} but "
+                    f"{INSTRUMENTS_DIR / f'{f}.yaml'} does not exist; "
+                    f"fix the genre's forces list or add the instrument file"
+                )
         forces = tuple(forces_raw)
 
     subject_modulates = bool(merged.get("subject_modulates", False))

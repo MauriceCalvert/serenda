@@ -151,6 +151,32 @@ def check_minor_brief_journey_keeps_minor_tonic(dirs):
     assert "A" not in path, f"parallel-major tonic in journey: {path}"
 
 
+def check_forces_valid_consort_resolves(dirs):
+    """The sinfonia consort names three real recorders — it resolves and
+    carries the binding through to ResolvedBrief.forces (2c)."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "sinfonia"},
+    )
+    assert result.forces == ("recorder_alto", "recorder_tenor", "recorder_bass")
+
+
+def check_forces_unknown_instrument_rejected_at_resolve(dirs):
+    """A forces name with no instrument file is an authoring error caught
+    at the declarative surface (A003), not deep in the scoring pass.
+    Falsifiable: drop the registry check and this stops raising."""
+    with pytest.raises(ValueError, match="does not exist"):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=dirs["affects_dir"],
+            brief={
+                "genre": "sinfonia",
+                "forces": ["recorder_alto", "recorder_tenor", "tromba_marina"],
+            },
+        )
+
+
 def check_resolve_brief_overrides_genre(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
