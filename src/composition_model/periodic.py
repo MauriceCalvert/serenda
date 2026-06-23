@@ -16,6 +16,7 @@ docs/Tier3_Design/periodic_probe.md.
 """
 
 import random
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from common.domain import (
     DramaturgicArc,
     FigurationSpec,
     FormalPlan,
+    GaitVariant,
     GeneratedSubjectPair,
     HarmonicGrid,
     Note,
@@ -35,6 +37,9 @@ from common.constants import (
     CADENCE_POLICY_PATH,
     CADENCE_SLOT_DOUBLE_BAR,
     CADENCE_SLOT_FINAL,
+    GAIT_PEAK_FRACTION_CHOICES,
+    GAIT_PEAK_STEPS_CHOICES,
+    GAIT_VARIANT_RANK_SPACE,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
@@ -163,12 +168,24 @@ class PeriodicModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
+        content_rng: "random.Random",
     ) -> PlanSections:
-        # Probe 1 holds the surface constant: the figure-over-bass spans of
-        # the prelude fill every non-cadence bar of the binary form.
+        # The binary spine's spans, then the seed-driven melodic variety: one
+        # GaitVariant per piece (a minuet has a single recurring motif, so the
+        # same variant is stamped on every span), drawn here in the planner so
+        # the tune varies by seed yet renders deterministically (A005). The
+        # renderer maps each rank onto whatever legal candidates exist, so every
+        # draw is a valid tune — there is no illegal variant.
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
         )
+        variant: GaitVariant = GaitVariant(
+            motif_rank=content_rng.randrange(GAIT_VARIANT_RANK_SPACE),
+            cadence_rank=content_rng.randrange(GAIT_VARIANT_RANK_SPACE),
+            peak_fraction=content_rng.choice(GAIT_PEAK_FRACTION_CHOICES),
+            peak_steps=content_rng.choice(GAIT_PEAK_STEPS_CHOICES),
+        )
+        figurations = [replace(fg, gait_variant=variant) for fg in figurations]
         validate_periodic_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
             home_key=brief.home_key, dominant_key=dominant(brief.home_key),

@@ -171,9 +171,15 @@ class CompositionModel(ABC):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
+        content_rng: "random.Random",
     ) -> PlanSections:
         """Build the model's sections, validate its invariant subset, and
-        build the harmonic grid over them."""
+        build the harmonic grid over them.
+
+        `content_rng` is the planner's surface-content variety stream (A005:
+        RNG in the planner). A model uses it to draw seed-varying body choices
+        — the periodic model draws its gait melody variant from it; models
+        with no such variety ignore it."""
 
     # --- Seam 3b: render -----------------------------------------------------
 

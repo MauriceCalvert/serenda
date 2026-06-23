@@ -6,6 +6,7 @@ toccata figuration. This strategy holds the behaviour that used to live
 behind `is_figuration` in brief_resolver, formal_planner and driver.
 """
 
+import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -153,6 +154,8 @@ class FigurationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
+        content_rng: "random.Random",  # no surface variety here; the prelude
+                                       # renders a figure, not a seed-varying tune
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,

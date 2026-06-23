@@ -15,6 +15,7 @@ from fractions import Fraction
 from common.constants import (
     CADENCE_TEMPLATES_PATH,
     SEED_CADENCE_VARIANT_SALT,
+    SEED_CONTENT_VARIANT_SALT,
     SEED_FORM_BARS_SALT,
     SEED_FORM_JITTER_SALT,
 )
@@ -154,6 +155,12 @@ def plan(
     )
     bl: Fraction = bar_length(metre=brief.metre)
 
+    # The surface-content variety stream (A005: RNG in the planner), salted to
+    # decorrelate it from the form and cadence streams. The periodic model draws
+    # its per-piece gait melody variant from this; other models ignore it.
+    content_rng: random.Random = random.Random(
+        brief.seed + SEED_CONTENT_VARIANT_SALT
+    )
     sections: PlanSections = model.build_sections(
         brief=brief,
         pair=pair,
@@ -162,6 +169,7 @@ def plan(
         cadences=cadences,
         key_journey=key_journey,
         total_bars=bars,
+        content_rng=content_rng,
     )
 
     formal_plan: FormalPlan = FormalPlan(

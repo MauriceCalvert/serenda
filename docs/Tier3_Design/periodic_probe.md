@@ -101,9 +101,26 @@ minuet." Staged so the gait still lands one coherent change at a time:
   calls it instead of `render_figuration` — registry dispatch, no orchestrator
   edits. The minuet genre flips to 3/4 here. Tested in `gait_test.py` (clean
   render = the consonance invariant, determinism, the strong-beat-pulse motif).
-  *Seed-driven melodic variety is a deliberate follow-up* — the v1 tune is
-  deterministic-from-context (the same minuet per key), A005-legal to vary via
-  a planner seed later.
+
+  **Seed-driven melodic variety (the M2 follow-up) — DELIVERED.** The tune now
+  varies by seed: a per-piece `GaitVariant` (`common/domain.py`) carries the
+  statement-motif rank, the cadence-cell rank, and the phrase arch's peak
+  fraction and height. It is drawn in the planner (`PeriodicModel.build_sections`
+  from the `content_rng` stream salted by `SEED_CONTENT_VARIANT_SALT`, A005:
+  RNG in the planner) and stamped on every span of the piece (a minuet keeps one
+  recurring motif), so two seeds in the same key yield different but equally
+  legal minuets while a single seed renders deterministically. The renderer maps
+  each rank modulo the live candidate count, so there is no illegal draw —
+  verified fault-clean over an 8-key × 40-seed sweep (`gait_test.py`
+  `check_minuet_gait_clean_across_seeds`). That sweep also surfaced and fixed two
+  latent seam defects the single-tune v1 never exercised: (1) the gait melody now
+  follows the harmonic grid's PER-BAR local key, so a cadence's dominant-prep
+  bar (which the grid tonicises a bar before the stamp) no longer sounds the span
+  key's degree (the F-natural-under-a-tonicised-G `unwarranted_chromatic`); and
+  (2) the bass is forced imperfect at BOTH span↔cadence seams against the melody
+  pitch sounding there (the span's last note may be a weak note over the held
+  bass), so neither seam can complete a parallel perfect into the fixed cadence
+  stamp (D013/D008, prevention at source).
 
   **The performance (humanisation) was retuned for the dance in the same pass.**
   The bare exposed minuet revealed the performance layer was *plodding* — its

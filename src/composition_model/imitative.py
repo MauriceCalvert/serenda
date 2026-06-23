@@ -186,6 +186,8 @@ class ImitativeModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
+        content_rng: "random.Random",  # unused: the imitative body is subject-
+                                       # derived, not a seed-varying surface
     ) -> PlanSections:
         assert pair is not None, "the imitative model needs a subject pair"
         entry_voice_order: list[int] | None = None

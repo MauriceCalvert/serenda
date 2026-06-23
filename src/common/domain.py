@@ -192,6 +192,22 @@ class EpisodeSpec:
 
 
 @dataclass(frozen=True)
+class GaitVariant:
+    """The per-piece melodic-surface choices for the periodic gait (the
+    minuet's tune), drawn in the planner (A005: RNG in the planner) so a
+    piece's tune varies by seed yet renders deterministically. The renderer
+    maps each choice onto whatever legal candidates the metre/key admit
+    (the ranks index modulo the candidate count), so EVERY variant yields a
+    valid tune by construction — there is no illegal draw. One variant per
+    piece: a minuet has a single recurring motif, so the choice is shared
+    across the body's spans, not redrawn per span."""
+    motif_rank:    int       # rank into the ranked statement-motif candidates
+    cadence_rank:  int       # rank into the ranked cadence-cell candidates
+    peak_fraction: Fraction  # where the phrase arch peaks (fraction of the phrase)
+    peak_steps:    int        # diatonic steps the arch climbs to its peak
+
+
+@dataclass(frozen=True)
 class FigurationSpec:
     """One figuration span of a prelude (composition_model: figuration).
 
@@ -208,6 +224,9 @@ class FigurationSpec:
     lead_voice:   int                # the figuring (upper) voice; the other supports the bass
     progression:  tuple[int, ...]    # one root degree per bar (the model-supplied
                                      # through-composed harmony; len == bars)
+    gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece
+                                     # melodic variety draw (None for the prelude,
+                                     # which renders a figure, not a gait)
 
 
 @dataclass(frozen=True)

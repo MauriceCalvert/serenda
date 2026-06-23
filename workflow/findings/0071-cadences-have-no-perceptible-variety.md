@@ -5,7 +5,7 @@ severity: medium
 scope: planner/cadence_planner
 rules: [D005, A003]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Cadences have no perceptible variety anywhere
@@ -117,5 +117,19 @@ HEMIOLA tell's metric reshape (harmonic-grid seam risk) and the PLAGAL coda
 (piece-length change). EVADED/ELIDED remain the budget's passing-modulation
 demotion, not stamps.
 
-**Disposition stays `open`:** per the cycle bar this closes only on an operator
-ear verdict (audition the humanised default render), not the green checker.
+## Resolution
+
+Operator ear verdict 2026-06-23: **approved.** Auditioned the humanised
+default render; the cadence variety reads — the corpus no longer sounds
+PAC-monotonous (`IAC->DC->PAC`, `DC->DC->PAC`, `PAC->DC->PAC`), minuet
+medials draw IAC or PAC by seed, and the new PHRYGIAN close is audible in
+minor. The canonical slot/tells engine (`src/cadence/cadence_policy.py` +
+`data/cadences/policy.yaml`, merged @9c59c4d) is accepted; both root causes
+(PAC-only type collapse outside imitative genres; three near-identical PAC
+templates) are answered by the structure->slot->(strength,type)->tells->
+realisation pipeline.
+
+Deferred items remain deferred, not blocking this close: the HEMIOLA tell's
+metric reshape and the PLAGAL coda (both wired/traced, realisation pending —
+see `docs/Tier3_Design/cadence_notes.md`). EVADED/ELIDED stay the budget's
+passing-modulation demotion, not stamps.

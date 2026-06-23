@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-06-23 (15:27) — Minuet seed-driven melodic variety + #0071 closed
+
+Closed finding #0071 (cadence variety) â€” operator approved by ear; flipped
+disposition to implemented with a Resolution section.
+
+Built the M2 follow-up: seed-driven melodic variety for the minuet. The tune
+was deterministic-from-context (one minuet per key); it now varies by seed.
+
+WHAT: a per-piece GaitVariant (common/domain.py) â€” statement-motif rank,
+cadence-cell rank, arch peak fraction + height. Drawn in the planner
+(PeriodicModel.build_sections, content_rng salted by SEED_CONTENT_VARIANT_SALT;
+A005 RNG-in-planner) and stamped on every span (a minuet keeps one recurring
+motif). render_gait consumes it deterministically: ranks index modulo the live
+candidate count (no illegal draw); the arch peak/height come from
+GAIT_PEAK_FRACTION_CHOICES / GAIT_PEAK_STEPS_CHOICES. build_sections gained a
+content_rng seam param across all three models (imitative/figuration ignore it).
+
+TWO LATENT SEAM DEFECTS the variety sweep exposed and fixed at source:
+1. The gait melody now follows the harmonic grid's PER-BAR local key, not the
+   span's nominal key. A cadence's dominant-prep re-keys the span's final bar
+   (grid tonicises the dominant a bar before the stamp); the melody used to
+   sound the span key's degree there (F-natural under a tonicised G ->
+   unwarranted_chromatic). D008/D013.
+2. The gait bass is forced imperfect at BOTH span<->cadence seams against the
+   melody pitch SOUNDING at the seam (the span's last note can be a weak note
+   over the held last bass â€” a strong-beat-only guard missed it), so neither
+   seam can complete a parallel perfect into the fixed cadence stamp.
+
+EVIDENCE: 8-key x 40-seed sweep (320 minuets) all hard-fault clean; ratified
+corpus (full.yaml seeds 42/3331) still clean; gait/periodic/figuration tests
+43 passed. New falsifiable tests: melody varies by seed, seed-stable,
+clean-across-seeds (the sweep), motif rank selects distinct cells.
+
+AUDITION: output/minuet_variety/minuet_C_{1,3,5,10,14}.mid â€” same key, five
+distinct motif cells + varying contour, for the operator's ear.
+
+NOTE: full pytest suite not run here (runtests.cmd) â€” flagged for the operator.
+
 ## 2026-06-23 (14:34) — Canonical cadence engine (slot/strength/type/tells) — #0071
 
 Goal (operator /goal): "in all generated pieces I hear the same cadences every

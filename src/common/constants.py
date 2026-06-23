@@ -236,6 +236,12 @@ CADENCE_OPEN_TENSION: float = 0.35
 # from the form salts so the cadence stream is decorrelated from bars/jitter.
 SEED_CADENCE_VARIANT_SALT: int = 419
 
+# Salt for the surface-content variant draw (A005: RNG in the planner) — the
+# stream that varies a model's body surface by seed. Today the periodic model's
+# gait melody (a different minuet per seed, same key); decorrelated from the
+# form and cadence streams by its own salt.
+SEED_CONTENT_VARIANT_SALT: int = 523
+
 # Harmonic-interval quality by semitone class: imperfect consonances
 # carry the texture (1.0), perfect consonances are stable but empty
 # (0.7), everything else is dissonant (0.0). Strong beats weigh double.
@@ -584,11 +590,21 @@ FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
 # walk machinery at a calmer note budget. All deterministic (A005); the motif
 # rhythm is COMPUTED from the partition engine, not predefined (#0073 lesson).
 GAIT_MELODY_TARGET_MIDI: int = 67        # ~G4 — the tune sings above the bass
-# The melody's per-bar anchor chord tone climbs up to this many diatonic steps
-# above its register base at the phrase peak, then falls to the cadence (the
-# phrase arch — a tune rises and returns, it does not wander).
-GAIT_MELODY_ARCH_PEAK_STEPS: int = 4
-GAIT_MELODY_PEAK_FRACTION: Fraction = Fraction(3, 5)  # peak ~60% through a phrase
+# The phrase arch — the melody's per-bar anchor chord tone climbs above its
+# register base to a peak near the phrase middle, then falls to the cadence (a
+# tune rises and returns, it does not wander). Seed-driven melodic variety (M2
+# follow-up): the peak's placement and height are drawn per piece from these
+# menus so the tune's contour varies by seed. Every choice is a valid arch by
+# construction (peak in the phrase's middle, height within the melody's
+# reachable span — see _MELODY_MAX_OFFSET).
+GAIT_PEAK_FRACTION_CHOICES: tuple[Fraction, ...] = (
+    Fraction(2, 5), Fraction(1, 2), Fraction(3, 5),
+)
+GAIT_PEAK_STEPS_CHOICES: tuple[int, ...] = (3, 4, 5)
+# The planner draws a motif/cadence rank in [0, this); the renderer takes it
+# modulo the live candidate count, so any rank lands on a legal cell. Far larger
+# than any metre's candidate count, so the modulo spreads evenly across them.
+GAIT_VARIANT_RANK_SPACE: int = 1000
 GAIT_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)   # a tune is not faster than 1/8
 # The motif: the recurring rhythmic cell that makes the melody a tune (one cell
 # per piece, restated every statement bar; a cadence bar lengthens its close).

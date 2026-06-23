@@ -30,15 +30,15 @@ from fractions import Fraction
 
 from common.constants import (
     FIGURATION_LOWER_TARGET_MIDI,
-    GAIT_MELODY_ARCH_PEAK_STEPS,
     GAIT_MELODY_MIN_DURATION,
-    GAIT_MELODY_PEAK_FRACTION,
     GAIT_MELODY_TARGET_MIDI,
     GAIT_MOTIF_COUNT_RANGE,
+    GAIT_PEAK_STEPS_CHOICES,
     PIECE_MAX_SPACING_SEMITONES,
 )
 from common.domain import (
     FigurationSpec,
+    GaitVariant,
     HarmonicGrid,
     HarmonicSlot,
     Note,
@@ -62,9 +62,10 @@ from tracer import get_tracer
 
 logger: logging.Logger = logging.getLogger(__name__)
 
-# The melody's reachable span above its register base (the peak chord tone plus
-# the highest arch step), so _voice_octave keeps the whole tune on the keyboard.
-_MELODY_MAX_OFFSET: int = GAIT_MELODY_ARCH_PEAK_STEPS + 4
+# The melody's reachable span above its register base (the highest arch peak any
+# variant can climb to, plus the highest arch step), so _voice_octave keeps the
+# whole tune on the keyboard whichever peak height the seed draws.
+_MELODY_MAX_OFFSET: int = max(GAIT_PEAK_STEPS_CHOICES) + 4
 # Chord-tone diatonic offsets above a bar's root base: root, third, fifth, octave.
 _CHORD_OFFSETS: tuple[int, ...] = (0, 2, 4, 7)
 # The bass takes only the triad members (no octave-doubling search needed).
@@ -105,14 +106,21 @@ def _attacks_all_strong_beats(
 
 
 def _gait_motif(
-    bar_length: Fraction, metre: tuple[int, int],
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    motif_rank: int = 0,
+    cadence_rank: int = 0,
 ) -> tuple[list[Fraction], list[Fraction]]:
     """The two recurring rhythmic cells of the tune, COMPUTED from the partition
     engine (not a table — #0073): a *statement* cell (every phrase bar) and a
     settled *cadence* cell (the bar that hands off to the cadence stamp). Both
     must ATTACK every strong beat (the dance pulse; a fresh chord tone on each).
-    Among those, the statement is the most rhythmically varied (an asymmetric
-    motif, D006); the cadence cell rests longest on its final note."""
+
+    The candidates are ranked — statement by rhythmic variety (asymmetric, D006);
+    cadence by how long it rests on its final note — and `*_rank` selects among
+    them modulo the candidate count. rank 0 is the canonical (most-varied /
+    most-settled) cell; a seed-drawn rank picks another legal cell, giving a
+    different tune per seed while every choice still attacks every strong beat."""
     strong: list[Fraction] = _strong_beat_offsets(bar_length=bar_length, metre=metre)
     statement_cands: list[list[Fraction]] = [
         p for p in enumerate_rhythm_patterns(
@@ -125,10 +133,11 @@ def _gait_motif(
         if _attacks_all_strong_beats(p, strong)
     ]
     assert statement_cands, "no gait motif rhythm attacks every strong beat"
-    statement: list[Fraction] = sorted(
+    statement_ranked: list[list[Fraction]] = sorted(
         statement_cands,
         key=lambda p: (-len(set(p)), -p[0], len(p), p),
-    )[0]
+    )
+    statement: list[Fraction] = statement_ranked[motif_rank % len(statement_ranked)]
     cadence_cands: list[list[Fraction]] = [
         p for p in enumerate_rhythm_patterns(
             zone_duration=bar_length, metre=metre, zone_onset=Fraction(0),
@@ -140,26 +149,28 @@ def _gait_motif(
         if _attacks_all_strong_beats(p, strong)
     ]
     assert cadence_cands, "no gait cadence-bar rhythm attacks every strong beat"
-    cadence: list[Fraction] = sorted(
+    cadence_ranked: list[list[Fraction]] = sorted(
         cadence_cands,
         key=lambda p: (-p[-1], len(p), p),
-    )[0]
+    )
+    cadence: list[Fraction] = cadence_ranked[cadence_rank % len(cadence_ranked)]
     return statement, cadence
 
 
-def _arch_offset(i: int, n: int) -> int:
+def _arch_offset(i: int, n: int, peak_fraction: Fraction, peak_steps: int) -> int:
     """The phrase arch: diatonic steps the bar-*i* (of *n*) melodic anchor sits
-    above the register base — rising to GAIT_MELODY_ARCH_PEAK_STEPS near the
-    phrase's peak fraction, falling back toward the cadence. A tune rises and
-    returns; it does not wander."""
+    above the register base — rising to *peak_steps* near *peak_fraction* of the
+    phrase, falling back toward the cadence. A tune rises and returns; it does
+    not wander. The peak's height and placement are the seed-drawn variant's, so
+    the melodic contour varies by seed."""
     if n <= 1:
         return 0
-    peak: int = round((n - 1) * GAIT_MELODY_PEAK_FRACTION)
+    peak: int = round((n - 1) * peak_fraction)
     if i <= peak:
         frac: Fraction = Fraction(i, peak) if peak > 0 else Fraction(0)
     else:
         frac = Fraction(n - 1 - i, n - 1 - peak)
-    return round(GAIT_MELODY_ARCH_PEAK_STEPS * frac)
+    return round(peak_steps * frac)
 
 
 def _nearest_chord_tone(base_pos: int, target_pos: int, pos_midi) -> int:
@@ -198,7 +209,7 @@ def _walk_melody_pitches(
     onsets: list[Fraction],
     is_strong: list[bool],
     anchor_pos: int,
-    next_anchor_pos: int,
+    next_anchor_midi: int,
     chord_base_pos: int,
     inst_low: int,
     inst_high: int,
@@ -208,10 +219,16 @@ def _walk_melody_pitches(
     other STRONG onsets take the chord tone nearest a point between here and the
     next anchor; WEAK onsets step toward the next anchor (a passing/neighbour
     tone). Stepwise and non-stalling, leaps capped at a sixth — singable. The
-    bass (laid after) is what keeps the vertical consonant and parallel-clean."""
+    bass (laid after) is what keeps the vertical consonant and parallel-clean.
+
+    `pos_midi` and `chord_base_pos` are THIS bar's (diatonic to its grid slot's
+    local key); `next_anchor_midi` is the next bar's anchor already resolved to a
+    MIDI pitch in ITS key, so the aim survives a key change at the bar seam (a
+    cadence's dominant prep re-keys the span's final bar — a position cannot be
+    interpreted across two keys, but a target pitch can)."""
     positions: list[int] = [anchor_pos]
     n: int = len(onsets)
-    nxt_m: int = pos_midi(next_anchor_pos)
+    nxt_m: int = next_anchor_midi
     for k in range(1, n):
         prev: int = positions[-1]
         prev_m: int = pos_midi(prev)
@@ -249,16 +266,22 @@ def _gait_bass_pos(
     bass_base_pos: int,
     inst_low: int,
     inst_high: int,
-    want_imperfect: bool,
+    seam_mel_midi: int | None,
     pos_midi,
 ) -> int:
     """A chord tone (root/3rd/5th, any octave) sounding below *mel_midi*,
     CONSONANT under it (no fourth/tritone/second), within the spacing window,
     forming no parallel perfect with the melody's move (D013), the root
-    preferred and the line kept stepwise from the previous bass note. On a span
-    open *want_imperfect* additionally bars an octave/fifth so the cadence->span
-    seam cannot be a parallel perfect. Falls back to the nearest consonant tone
-    if the stepwise/parallel preferences cannot all be met."""
+    preferred and the line kept stepwise from the previous bass note.
+
+    At a span seam *seam_mel_midi* names the melody pitch that SOUNDS at the seam
+    against this (sustained) bass — the span's first melody note at its open, its
+    last at its close (which may be a weak note under the held last bass, not the
+    note on this bass's own onset). The bass is then forced imperfect under that
+    seam note (no octave/fifth), so neither span seam can complete a parallel
+    perfect into the abutting cadence stamp. None off the seam. Falls back to the
+    nearest consonant tone if the stepwise/parallel preferences cannot all be
+    met."""
     target: int = prev_bass_midi if prev_bass_midi is not None else FIGURATION_LOWER_TARGET_MIDI
     legal: list[tuple[int, int, int]] = []  # (pos, midi, interval_class)
     for o in _BASS_CHORD_OFFSETS:
@@ -270,8 +293,14 @@ def _gait_bass_pos(
             iv: int = (mel_midi - m) % 12
             if iv not in _CONSONANT_ABOVE_BASS:
                 continue
-            if want_imperfect and iv in (0, 7):
-                continue
+            if seam_mel_midi is not None:
+                # Imperfect AND consonant under the pitch sounding at the seam,
+                # so the seam vertical cannot be one end of a parallel perfect.
+                if m >= seam_mel_midi:
+                    continue
+                seam_iv: int = (seam_mel_midi - m) % 12
+                if seam_iv in (0, 7) or seam_iv not in _CONSONANT_ABOVE_BASS:
+                    continue
             if (
                 prev_pos is not None and prev_bass_midi is not None
                 and prev_mel_midi is not None
@@ -316,56 +345,77 @@ def render_gait(
     singable melody over a light, consonant bass. See the module docstring."""
     mel_voice: int = spec.lead_voice
     bass_voice: int = 1 - mel_voice
-    frame_key: str = spec.from_key
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     mel_inst = scoring.assignments[mel_voice]
     bass_inst = scoring.assignments[bass_voice]
+    variant: GaitVariant | None = spec.gait_variant
+    assert variant is not None, (
+        "render_gait needs a GaitVariant on the spec; the periodic model draws "
+        "it in build_sections (A005). A None variant means a non-periodic span "
+        "reached the gait renderer."
+    )
 
-    def pos_midi(pos: int) -> int:
-        return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+    def key_pos_midi(local_key: str):
+        """A pos->midi mapper for *local_key*'s diatonic scale."""
+        rpc, md = parse_key(key=local_key)
+        sc: tuple[int, ...] = MAJOR_SCALE_ST if md == "major" else MINOR_SCALE_ST
+        return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=rpc, scale=sc)
 
-    statement, cadence_cell = _gait_motif(bar_length=bar_length, metre=metre)
+    statement, cadence_cell = _gait_motif(
+        bar_length=bar_length, metre=metre,
+        motif_rank=variant.motif_rank, cadence_rank=variant.cadence_rank,
+    )
     strong_offsets: list[Fraction] = _strong_beat_offsets(
         bar_length=bar_length, metre=metre,
     )
     bars: list[int] = list(range(spec.start_bar, spec.start_bar + spec.bars))
     n: int = len(bars)
 
-    def bases(bar: int) -> tuple[HarmonicSlot, int, int]:
-        """The bar's slot and the melody/bass register base positions
-        (octave * 7 + root degree - 1), each octave near its register target."""
+    # Per-bar harmonic frame: each bar is diatonic to ITS grid slot's local key,
+    # NOT the span's nominal from_key. A cadence's dominant prep re-keys the
+    # span's final bar(s) (the grid tonicises the dominant a bar before the
+    # stamp); the melody and bass must follow the grid there, or they sound the
+    # span key's degree where the grid wants the tonicised key's (e.g. F-natural
+    # under a tonicised G dominant, flagged unwarranted_chromatic). D013/D008:
+    # the grid is the harmonic authority and the generator honours it at source.
+    bar_pm: list = []
+    mel_base: list[int] = []
+    bass_base: list[int] = []
+    for bar in bars:
         bar_start: Fraction = (bar - 1) * bar_length
         slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
-        root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
+        local_key: str = slot.local_key
+        root_degree: int = _root_degree_in_frame(slot=slot, frame_key=local_key)
         mel_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=frame_key,
+            root_degree=root_degree, frame_key=local_key,
             target_midi=GAIT_MELODY_TARGET_MIDI, max_offset=_MELODY_MAX_OFFSET,
             inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
         )
         bass_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=frame_key,
+            root_degree=root_degree, frame_key=local_key,
             target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
             inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
         )
-        return (
-            slot,
-            mel_oct * 7 + (root_degree - 1),
-            bass_oct * 7 + (root_degree - 1),
-        )
+        bar_pm.append(key_pos_midi(local_key))
+        mel_base.append(mel_oct * 7 + (root_degree - 1))
+        bass_base.append(bass_oct * 7 + (root_degree - 1))
 
-    # Per-bar melodic anchor (chord tone on the phrase arch), precomputed so
-    # each bar's walk can aim at the next bar's anchor.
-    anchors: list[int] = []
-    for i, bar in enumerate(bars):
-        _slot, mel_base_pos, _bb = bases(bar)
-        anchors.append(
-            _nearest_chord_tone(
-                base_pos=mel_base_pos,
-                target_pos=mel_base_pos + _arch_offset(i=i, n=n),
-                pos_midi=pos_midi,
-            )
+    # Per-bar melodic anchor (chord tone on the phrase arch), as both a position
+    # (in its bar's key) and a resolved MIDI pitch, so the next bar's walk can
+    # aim at it across a key seam.
+    anchor_pos: list[int] = []
+    anchor_midi: list[int] = []
+    for i in range(n):
+        ap: int = _nearest_chord_tone(
+            base_pos=mel_base[i],
+            target_pos=mel_base[i] + _arch_offset(
+                i=i, n=n,
+                peak_fraction=variant.peak_fraction,
+                peak_steps=variant.peak_steps,
+            ),
+            pos_midi=bar_pm[i],
         )
+        anchor_pos.append(ap)
+        anchor_midi.append(bar_pm[i](ap))
 
     # (onset, duration, natural-midi, degree) per voice, before spelling.
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
@@ -376,9 +426,9 @@ def render_gait(
     prev_mel_midi: int | None = None
 
     for i, bar in enumerate(bars):
-        bar_start: Fraction = (bar - 1) * bar_length
+        bar_start = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
-        _slot, mel_base_pos, bass_base_pos = bases(bar)
+        pos_midi = bar_pm[i]
 
         # --- Melody: the motif (cadence cell on the span's last bar). ---
         durs: list[Fraction] = cadence_cell if i == n - 1 else statement
@@ -390,10 +440,10 @@ def render_gait(
         is_strong: list[bool] = [
             is_strong_beat_onset(onset=o, metre=metre) for o in onsets
         ]
-        next_anchor: int = anchors[i + 1] if i + 1 < n else anchors[i]
+        next_anchor_m: int = anchor_midi[i + 1] if i + 1 < n else anchor_midi[i]
         mel_positions: list[int] = _walk_melody_pitches(
-            onsets=onsets, is_strong=is_strong, anchor_pos=anchors[i],
-            next_anchor_pos=next_anchor, chord_base_pos=mel_base_pos,
+            onsets=onsets, is_strong=is_strong, anchor_pos=anchor_pos[i],
+            next_anchor_midi=next_anchor_m, chord_base_pos=mel_base[i],
             inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
             pos_midi=pos_midi,
         )
@@ -417,12 +467,24 @@ def render_gait(
                 bass_onsets[j + 1] if j + 1 < len(bass_onsets) else bar_end
             )
             mel_now: int = mel_at(onset)
+            # Force the bass imperfect at BOTH span seams so neither can complete
+            # a parallel perfect into the abutting cadence stamp: the span's first
+            # vertical (the cadence->span seam, against the first melody note) and
+            # its last (the span->cadence seam, against the LAST melody note —
+            # which sounds over this held last bass and may be a weak note past
+            # this beat's onset, the case a strong-beat-only guard misses).
+            # Mirrors the cross-rep PairBoundary; #0058's seam-veto idea at source.
+            seam_mel: int | None = None
+            if i == 0 and j == 0:
+                seam_mel = mel_now
+            elif i == n - 1 and j == len(bass_onsets) - 1:
+                seam_mel = mel_bar[-1][2]
             bpos: int = _gait_bass_pos(
                 prev_pos=prev_bass_pos, prev_bass_midi=prev_bass_midi,
                 prev_mel_midi=prev_mel_midi, mel_midi=mel_now,
-                bass_base_pos=bass_base_pos,
+                bass_base_pos=bass_base[i],
                 inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
-                want_imperfect=(i == 0 and j == 0),
+                seam_mel_midi=seam_mel,
                 pos_midi=pos_midi,
             )
             raw[bass_voice].append(
@@ -434,7 +496,9 @@ def render_gait(
 
     get_tracer().trace_decision(
         f"L2g Gait bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
-        f"{frame_key}: melody (v{mel_voice}) over light bass (v{bass_voice})"
+        f"{spec.from_key}: melody (v{mel_voice}) over light bass (v{bass_voice}) "
+        f"[variant motif={variant.motif_rank} cad={variant.cadence_rank} "
+        f"peak={variant.peak_fraction}@{variant.peak_steps}]"
     )
 
     ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = sorted(
