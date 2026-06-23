@@ -5,7 +5,7 @@ name: recorder_alto
 
 actuators:
   - name: breath
-    range: [65, 91]
+    range: [65, 88]
     max_simultaneous: 1
     max_leap: 12
     reach:

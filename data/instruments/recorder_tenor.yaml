@@ -5,7 +5,7 @@ name: recorder_tenor
 
 actuators:
   - name: breath
-    range: [60, 86]
+    range: [60, 83]
     max_simultaneous: 1
     max_leap: 12
     reach:

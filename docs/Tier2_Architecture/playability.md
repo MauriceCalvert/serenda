@@ -43,17 +43,17 @@ src/checker/piece_checker.py      enforces the range fault
 
 Current inventory:
 
-| File | `name` | actuators | reach method | sounding range | poly |
+| File | `name` | actuators | reach method | range (effortless compass) | poly |
 |---|---|---|---|---|---|
 | `harpsichord.yaml` | `harpsichord` | `right_hand`, `left_hand` | `span` | 53–89 / 29–65 | 3 |
 | `piano.yaml` | `keyboard` ⚠ | `right_hand`, `left_hand` | `span` | 48–96 / 36–72 | 3 |
-| `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 62–86 | 1 |
-| `recorder_soprano.yaml` | `recorder_soprano` | `breath` | `monophonic` | 72–98 | 1 |
-| `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–91 | 1 |
-| `recorder_tenor.yaml` | `recorder_tenor` | `breath` | `monophonic` | 60–86 | 1 |
-| `recorder_bass.yaml` | `recorder_bass` | `breath` | `monophonic` | 53–79 | 1 |
-| `violin.yaml` | `violin` | `bow` | `strings` | 55–91 | 2 |
-| `viol_bass.yaml` | `viol_bass` | `bow` | `strings` | 38–76 | 3 |
+| `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 62–83 | 1 |
+| `recorder_soprano.yaml` | `recorder_soprano` | `breath` | `monophonic` | 72–95 | 1 |
+| `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–88 | 1 |
+| `recorder_tenor.yaml` | `recorder_tenor` | `breath` | `monophonic` | 60–83 | 1 |
+| `recorder_bass.yaml` | `recorder_bass` | `breath` | `monophonic` | 53–76 | 1 |
+| `violin.yaml` | `violin` | `bow` | `strings` | 55–84 | 2 |
+| `viol_bass.yaml` | `viol_bass` | `bow` | `strings` | 38–72 | 3 |
 
 ⚠ `piano.yaml` declares `name: keyboard`, not `piano` — a known
 inconsistency (§9). All pitches are concert-pitch MIDI integers
@@ -110,9 +110,13 @@ notes the one file that currently breaks this.
     <reach>
 ```
 
-`range` is the **hard** playability limit — a note outside it is a
-fault (§8). `tessitura_*` is the **soft** idiomatic band the planner
-budgets against; lines visit beyond it but do not live there.
+`range` is the **effortless compass** — the band a competent player
+commands without strain, authored as the comfortable range rather than
+the instrument's theoretical extreme. It is the enforced limit: a note
+outside it is a fault (§8). `tessitura_*` is an optional finer planning
+band, used only where a soft hint distinct from the range is genuinely
+needed (currently the keyboard hand-split, §5); most instruments carry
+the single `range` band and no tessitura.
 
 `max_simultaneous` declares chordal capacity: `1` for a wind or any
 truly monophonic line, `2` for the violin's double stops, `3` for a
@@ -183,17 +187,24 @@ collision.
 
 ---
 
-## 5. Range versus tessitura (#0018, v1_5 OD-C)
+## 5. Range, and the optional tessitura (#0018, v1_5 OD-C)
 
-Two ceilings, two purposes:
+`range` is the one band an instrument normally carries: the **effortless
+compass**, what a competent player commands without strain. We do not
+author the theoretical extreme and then walk it back — the range *is*
+the comfortable band, and the checker enforces it directly (§8). For a
+bowed instrument the bottom is the lowest open string (effortless); the
+top is trimmed to where the instrument stops being comfortable. This
+keeps every voice in the register where its patch sounds right, which is
+the whole of the playability guarantee for monophonic scoring.
 
-- **`range`** — the hard playability limit. The instrument physically
-  cannot sound outside it. Crossing it is an error fault (§8).
-- **`tessitura_high` / `tessitura_low`** — the idiomatic planning band.
-  Period writing *visits* the extreme keys; it does not *live* there.
-  Planners cap register arcs and apex pitches inside the tessitura
-  (soft, **L003** hints); the hard range is untouched and the checker's
-  range fault is unchanged.
+`tessitura_high` / `tessitura_low` are an **optional** second band, used
+only where a soft planning hint must differ from the enforced range. The
+sole current case is the keyboard, whose full compass is effortless but
+whose register *budget* is narrower (#0018): the planner caps arcs and
+apex pitches inside the tessitura (soft, **L003** hints) while the range
+fault stays bound to the full compass. A wind or string instrument needs
+no tessitura — its range already is the idiomatic band.
 
 `tessitura_high` must satisfy `sounding_low < tessitura_high ≤
 sounding_high`; `tessitura_low` must satisfy `sounding_low ≤
@@ -336,10 +347,13 @@ and texture rules independent of the instrument.
    (`recorder_bass` → `viol_bass`).
 2. **Pick the reach method** by physical type: wind → `monophonic`;
    keyboard hand → `span`; bowed/plucked → `strings`.
-3. **Ranges in concert-pitch MIDI.** `range[0]` is the lowest sounding
-   pitch (for a string instrument, the lowest open string). Make the
-   bounds honest hard limits, not idiomatic ones — use `tessitura_*`
-   for the idiomatic band.
+3. **Range in concert-pitch MIDI = the effortless compass.** Author what
+   a competent player commands without strain, not the theoretical
+   extreme. `range[0]` is the lowest sounding pitch — for a bowed
+   instrument the lowest open string, which is effortless; trim the top
+   to where the instrument stops being comfortable. Do **not** add
+   `tessitura_*` unless a planning band distinct from the range is
+   genuinely needed (the keyboard hand-split, §5).
 4. **Fill the reach block** even though it is inert (§7): it is the
    documented intent and the reference for when the consumer is built.
    For `strings`, ensure the open-string map keys are unique (use

@@ -5,7 +5,7 @@ name: violin
 
 actuators:
   - name: bow
-    range: [55, 91]
+    range: [55, 84]
     max_simultaneous: 2
     max_leap: 12
     reach:

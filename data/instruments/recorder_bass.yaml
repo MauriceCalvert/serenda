@@ -5,7 +5,7 @@ name: recorder_bass
 
 actuators:
   - name: breath
-    range: [53, 79]
+    range: [53, 76]
     max_simultaneous: 1
     max_leap: 12
     reach:

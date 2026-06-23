@@ -13,7 +13,7 @@ name: viol_bass
 
 actuators:
   - name: bow
-    range: [38, 76]
+    range: [38, 72]
     max_simultaneous: 3
     max_leap: 12
     reach:
