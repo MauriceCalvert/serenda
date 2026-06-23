@@ -172,6 +172,9 @@ class VariationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
+        content_rng: "random.Random",  # unused: the chaconne's variation is
+                                       # COMPUTED from the cycle index (D005),
+                                       # not seed-drawn (a ground is fixed)
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _ground_spans(
             home_key=brief.home_key, total_bars=total_bars,

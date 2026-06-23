@@ -670,3 +670,9 @@ GROUND_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
 GROUND_VARIATION_DENSITY_RANGE: tuple[int, int] = (2, 6)
 # The variation surface is no faster than an eighth note (a tune, not a tremolo).
 GROUND_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)
+# The variation melody's phrase arch — a FIXED shape per cycle (the chaconne's
+# variety is the density build + the occasional bass walk, not a seed-varying
+# contour, so the arch peak is pinned, not drawn from the gait's menus). Peak
+# near the cycle middle, climbing a fourth-ish above the register base.
+GROUND_MELODY_PEAK_FRACTION: Fraction = Fraction(1, 2)
+GROUND_MELODY_ARCH_PEAK_STEPS: int = 4

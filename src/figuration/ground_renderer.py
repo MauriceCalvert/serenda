@@ -32,7 +32,9 @@ from common.constants import (
     FIGURATION_LOWER_TARGET_MIDI,
     GAIT_MELODY_TARGET_MIDI,
     GROUND_DEGREES,
+    GROUND_MELODY_ARCH_PEAK_STEPS,
     GROUND_MELODY_MIN_DURATION,
+    GROUND_MELODY_PEAK_FRACTION,
     GROUND_VARIATION_DENSITY_RANGE,
     PIECE_MAX_SPACING_SEMITONES,
 )
@@ -304,7 +306,10 @@ def render_variation(
     for i, bar in enumerate(bars):
         _slot, mel_base, _bb = bases(bar)
         aim.append(_nearest_chord_tone(
-            base_pos=mel_base, target_pos=mel_base + _arch_offset(i=i, n=n),
+            base_pos=mel_base, target_pos=mel_base + _arch_offset(
+                i=i, n=n, peak_fraction=GROUND_MELODY_PEAK_FRACTION,
+                peak_steps=GROUND_MELODY_ARCH_PEAK_STEPS,
+            ),
             pos_midi=pos_midi,
         ))
 
@@ -322,7 +327,10 @@ def render_variation(
         bar_start: Fraction = (bar - 1) * bar_length
         _slot, mel_base, _bb = bases(bar)
         anchor: int = _ground_anchor(
-            base_pos=mel_base, target_pos=mel_base + _arch_offset(i=i, n=n),
+            base_pos=mel_base, target_pos=mel_base + _arch_offset(
+                i=i, n=n, peak_fraction=GROUND_MELODY_PEAK_FRACTION,
+                peak_steps=GROUND_MELODY_ARCH_PEAK_STEPS,
+            ),
             prev_bass_midi=(bass_midis[i - 1] if i > 0 else seam_bass_midi),
             prev_mel_midi=prev_mel_midi,
             this_bass_midi=bass_midis[i],
@@ -340,7 +348,7 @@ def render_variation(
         next_anchor: int = aim[i + 1] if i + 1 < n else aim[i]
         mel_positions: list[int] = _walk_melody_pitches(
             onsets=onsets, is_strong=is_strong, anchor_pos=anchor,
-            next_anchor_pos=next_anchor, chord_base_pos=mel_base,
+            next_anchor_midi=pos_midi(next_anchor), chord_base_pos=mel_base,
             inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
             pos_midi=pos_midi,
         )
