@@ -42,6 +42,27 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-23 (22:49) — Close #0076 — sinfonia cs2 reject-at-source
+
+#0076 (HIGH), found by the joint-3 spike's multi-seed sweep: the sinfonia
+three_part_exposition recipe states counter_subject_2, but pair generation
+emitted pairs with cs2=None â€” 3/8 probed seeds aborted mid-compose.
+
+Fixed at source in subject_generator/generate.py: when generate_countersubject
+returns None for a voice_count>=3 candidate, REJECT the candidate (continue) â€”
+mirroring the cs1-infeasible / hard-violation / too-few-cells skips already in
+the loop â€” instead of falling through and returning an invalid pair. If no
+candidate yields a cs2 the seed comes back cleanly infeasible (existing
+MAX_PAIR_ATTEMPTS path), never a downstream assertion. Two-voice genres never
+enter the cs2 block â†’ inert, byte-identical (D008/D010: prevent at source).
+
+Verified: the three previously-aborting seeds now compose â€” 7->382, 2->403,
+100->343 notes (residual range/middle errors are the deferred rough edges, not
+aborts). Falsifiable fixture sg_generate_test.check_three_voice_pair_never_lacks_cs2
+asserts a 3-voice pair is never returned with cs2 absent (seeds 42,7); fails
+against the pre-fix fall-through. Disposition implemented + Resolution.
+
+Full suite NOT run (flag runtests.cmd).
 
 ## 2026-06-23 (22:46) — Lab 'changed only' dead-end (#0078)
 

@@ -445,6 +445,19 @@ def _generate_single_seed(
                     answer_durations=cs2_durations,
                     zone_boundaries=zone_bounds,
                 )
+            # #0076: a voice_count >= 3 genre needs cs2 for its third voice
+            # (the three_part_exposition recipe states counter_subject_2). A
+            # candidate whose cs2 solve failed cannot satisfy it, so REJECT it
+            # and keep searching — mirroring the cs1-infeasible skip above —
+            # rather than returning a pair the recipe will abort on downstream
+            # (D010 prevent at source, not a downstream patch). Two-voice genres
+            # never enter the cs2 block, so this is inert for them.
+            if cs2_degrees is None:
+                _logger.debug(
+                    "  cs2 infeasible for voice_count=%d subject %s, skipping",
+                    brief.voice_count, cand.km_degrees,
+                )
+                continue
         generate_codetta(
             brief=brief,
             kadenz_last_degree=subject_degrees[-1],

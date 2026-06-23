@@ -5,7 +5,7 @@ severity: high
 scope: exordium/exordium_recipe, subject_generator
 rules: [D008, D010]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Sinfonia `three_part_exposition` aborts when the pair has no second counter-subject
@@ -59,3 +59,24 @@ it; only a multi-seed sweep does.
 Every seed that yields a piece-clean three-voice pair composes a sinfonia
 (no `cs2`-missing abort), with the third voice entering in the exposition.
 Ships with a fixture: a seed currently in the failing set must compose green.
+
+## Resolution
+
+Fixed at source in `src/subject_generator/generate.py` (the candidate loop).
+The diagnosis held: when `generate_countersubject` returned `None` (cs2 solve
+failed) the candidate fell through and was **returned anyway** with
+`cs2_degrees=None`, while the sibling failures (cs1-infeasible, hard
+violations, too-few episode cells) all `continue` to the next candidate. Added
+the matching rejection — for a `voice_count >= 3` candidate that reaches the
+cs2 block, `cs2_degrees is None` now `continue`s, so the search moves to the
+next candidate (and, if none yields a cs2, the seed comes back cleanly
+infeasible via the existing `MAX_PAIR_ATTEMPTS` path, not a mid-compose
+assertion). Two-voice genres never enter the cs2 block, so they are inert and
+byte-identical.
+
+Verified: the three previously-aborting seeds now compose end to end —
+`7 → 382 notes`, `2 → 403`, `100 → 343` (32/37/31 bars; the residual range /
+middle-voice errors are the deferred rough edges, not aborts). Falsifiable
+fixture: `tests/sg_generate_test.py::check_three_voice_pair_never_lacks_cs2`
+asserts a three-voice pair is never returned with `cs2` absent across seeds
+including 2/7/100 — it fails against the pre-fix fall-through.
