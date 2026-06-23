@@ -131,6 +131,66 @@ def harpsichord_scoring() -> Scoring:
     )
 
 
+def _monophonic_instrument(name: str) -> Instrument:
+    """Build an Instrument from a single-actuator (monophonic) instrument
+    file, e.g. a recorder. One voice rides one such instrument, so the
+    instrument's whole range is the voice's register frame — no hand-sharing
+    (three_voice_texture.md TV-3, G3 dissolved)."""
+    path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
+    assert path.exists(), (
+        f"Forces names instrument {name!r} but {path} does not exist; "
+        f"fix the genre's forces list or add the instrument file"
+    )
+    with path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    actuators: list = data["actuators"]
+    assert len(actuators) == 1, (
+        f"a forces voice rides ONE monophonic actuator, but {name!r} has "
+        f"{len(actuators)} actuators; forces is for single-line instruments "
+        f"(recorders, flute), not the harpsichord pair"
+    )
+    actuator: dict = actuators[0]
+    rng: list[int] = actuator["range"]
+    assert len(rng) == 2 and rng[0] < rng[1], (
+        f"{name!r} actuator range must be [low, high] with low < high, "
+        f"got {rng!r}"
+    )
+    tess_high: object = actuator.get("tessitura_high")
+    tess_low: object = actuator.get("tessitura_low")
+    return Instrument(
+        name=name,
+        sounding_low=int(rng[0]),
+        sounding_high=int(rng[1]),
+        written_low=int(rng[0]),
+        written_high=int(rng[1]),
+        transposition=0,
+        monophonic=True,
+        tessitura_high=int(tess_high) if tess_high is not None else None,
+        tessitura_low=int(tess_low) if tess_low is not None else None,
+    )
+
+
+def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
+    """Score a consort: voice i rides instrument forces[i] (top to bottom).
+    The declarative Forces axis (A003) — the genre's `forces:` list drives
+    the scoring instead of the hard-coded harpsichord pair. Highest voice
+    prefers "high", lowest "low", any inner voices "mid"."""
+    assert len(forces) >= 1, "forces must name at least one instrument"
+    n: int = len(forces)
+
+    def _pref(i: int) -> str:
+        if i == 0:
+            return "high"
+        if i == n - 1:
+            return "low"
+        return "mid"
+
+    return Scoring(
+        assignments={i: _monophonic_instrument(name) for i, name in enumerate(forces)},
+        preferences={i: _pref(i) for i in range(n)},
+    )
+
+
 # ---------------------------------------------------------------------------
 # Assembly
 # ---------------------------------------------------------------------------
@@ -454,7 +514,11 @@ def compose(
     )
     tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
-    scoring: Scoring = harpsichord_scoring()
+    scoring: Scoring = (
+        scoring_from_forces(brief.forces)
+        if brief.forces is not None
+        else harpsichord_scoring()
+    )
 
     set_trace_enabled(trace)
     tracer = reset_tracer()

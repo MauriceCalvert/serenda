@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-23 (18:10) — Three-voice texture: T0+T1a (Forces axis + consort scoring)
+
+Three-voice texture milestone opened (Texture axis, chosen over M4 sectional).
+Operator rulings TV-1/TV-2/TV-3 (docs/Tier3_Design/three_voice_texture.md):
+3 voices via sequential layering (approach B), voiced as a SAT recorder
+consort â€” TV-3 amends charter GP-3 to reopen the Forces axis.
+
+T0 (plumbing) DONE: new sinfonia genre + brief; voice_count threaded through
+the imitative knob schema (inversion_distances per-additional-voice) and the
+three genre-keyed bar tables in formal_planner. Cheap-reveal validated the
+predicted break order exactly.
+
+T1a (consort scoring) DONE: declarative Forces axis (A003) â€” genre `forces:`
+list -> ResolvedBrief.forces (validated in brief_resolver) -> driver
+scoring_from_forces() loads one monophonic instrument per voice, replacing
+hard-coded harpsichord_scoring when forces is set. 2-voice genres (forces
+absent) keep the harpsichord path byte-identical (invention smoke: 32 bars,
+314 notes, 1 error â€” baseline unchanged). validate.py green.
+
+T1b STARTED: entry-planner 2-voice gate relaxed to {2,3}; the exposition/
+development/peroration layout is already N-voice-shaped. Traced to the real
+critical path â€” render_episode renders a 2-line PairedSkeleton; the third
+voice must be layered against the frozen pair (design recorded). NOT yet
+built. Savepoint commit before the shared-renderer surgery.
+
 ## 2026-06-23 (15:52) — M3 chaconne — occasional ground-bass walk (operator steer)
 
 Operator auditioned the M3 chaconnes (2026-06-23): "all good, the ground bass

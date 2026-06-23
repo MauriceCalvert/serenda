@@ -10,6 +10,31 @@ live in v1_3_plan.md: D013 pair gate -> item 11 (option B, freeze
 amendment signed off); criterion-2 gate -> item 10 (D012 severity
 tiers, gate = zero ERRORS, pedal exemption amending R015).)
 
+## Three-voice texture (Texture axis, milestone)
+
+Add a third voice — see `docs/Tier3_Design/three_voice_texture.md`
+(operator rulings TV-1 ADOPTED, TV-2 = sequential layering, 2026-06-23).
+Chosen over M4 sectional because the blandness ceiling (#0070) is a
+texture symptom, not a form one. Staged T0→T4 in the design doc:
+
+- **T0** — `sinfonia.genre.yaml` (`voice_count: 3`) + thread voice_count
+  through brief_resolver→formal_planner→scoring; observe the first hard
+  break and confirm it matches the predicted seam order. (cheap reveal)
+- **T1** — generalize episode context `ExistingVoiceGrid`→ a frozen
+  multi-voice frame; fold `_find_path` cost terms over all frozen
+  neighbours (DP state stays single-voice). Includes G2 (3rd exposition
+  entry) and G3 (per-voice register budget).
+- **T2** — cadence renderer N voices (drop `assert len==2`, indexed-voice
+  template).
+- **T3** — checker 3-voice rules over `_all_voice_pairs`.
+- **T4** — integration + Bob→Chaz audition + the B→A escalation gate
+  (does the reactive middle (G1) sound subordinate?).
+
+Named gaps the operator has accepted up front: G1 middle voice reactive
+not co-equal; G2 3-voice exposition unscoped; G3 register budget. A
+joint N-voice DP (approach A) is the deferred purity upgrade, gated on
+T4's ear verdict.
+
 check_piece should DETECT a crossed minor 2nd (the lower-role voice a
 semitone above the upper at a common offset), so composed PIECES are
 guarded for it, not just subject generation. #0067 prevents it at the

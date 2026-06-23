@@ -1,0 +1,8 @@
+# Three-voice texture probe (docs/Tier3_Design/three_voice_texture.md, T0).
+# Same brief as v1_freude_c but genre: sinfonia (voice_count 3). Used to
+# observe the first hard break in the three-voice build.
+genre:         sinfonia
+affect:        Freude
+home_key:      C
+tension_curve: arch
+seed:          42

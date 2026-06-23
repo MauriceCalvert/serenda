@@ -63,6 +63,7 @@ GENRE_DEFAULT_BARS: dict[str, int] = {
     "prelude":   34,
     "minuet":    16,
     "chaconne":  32,
+    "sinfonia":  34,
 }
 GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
@@ -71,6 +72,7 @@ GENRE_MIN_BARS: dict[str, int] = {
     "prelude":   12,
     "minuet":    8,
     "chaconne":  8,
+    "sinfonia":  12,
 }
 # Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
 # breathing room. An explicit total_bars (brief/CLI) overrides.
@@ -81,6 +83,7 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "prelude":   (30, 40),
     "minuet":    (16, 16),
     "chaconne":  (32, 32),
+    "sinfonia":  (30, 40),
 }
 
 

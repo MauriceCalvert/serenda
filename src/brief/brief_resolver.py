@@ -136,6 +136,28 @@ def resolve(
         breath_unit=breath_unit,
     )
 
+    # Forces axis (three_voice_texture.md TV-3): an optional per-voice
+    # consort. Absent -> the keyboard default (None). When present it is one
+    # monophonic instrument name per voice, so its length pins to
+    # voice_count; the driver loads each named instrument file when scoring.
+    forces_raw = merged.get("forces")
+    forces: tuple[str, ...] | None = None
+    if forces_raw is not None:
+        if not isinstance(forces_raw, list) or not all(
+            isinstance(f, str) for f in forces_raw
+        ):
+            raise ValueError(
+                f"forces must be a list of instrument-file names (strings), "
+                f"got {forces_raw!r}; fix the genre file or brief"
+            )
+        if len(forces_raw) != voice_count:
+            raise ValueError(
+                f"forces lists one instrument per voice, so its length must "
+                f"equal voice_count ({voice_count}), got {len(forces_raw)}: "
+                f"{forces_raw!r}; fix the genre file or brief"
+            )
+        forces = tuple(forces_raw)
+
     subject_modulates = bool(merged.get("subject_modulates", False))
     opening_octave = int(merged.get("opening_octave", 4))
 
@@ -341,6 +363,7 @@ def resolve(
         answer_interval=answer_interval,
         exordium=exordium_name,
         instrument_profile=instrument_profile,
+        forces=forces,
         seed=seed,
         sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype,

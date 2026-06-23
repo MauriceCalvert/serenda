@@ -402,6 +402,13 @@ class ResolvedBrief:
     # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
     # Deterministic per piece (A005). Inert for the imitative model.
     figure_family:          str = "arpeggio"
+    # The Forces axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
+    # monophonic instrument file name per voice, e.g.
+    # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
+    # driver scores each voice on its own instrument (a consort) instead of
+    # the default harpsichord RH/LH pair. None = the keyboard default; len
+    # equals voice_count when present.
+    forces:                 tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
