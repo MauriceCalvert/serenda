@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-06-23 (18:24) — Three-voice T1b step 1: episode outer-pair generalization
+
+T1b sub-step 1 (episode structural-pair generalization) DONE.
+
+render_episode + episode_planner now agree the episode skeleton rides the
+OUTER voice pair (top + bottom), with any interior voice layered separately
+(not yet built). A _pair_other(v) = top+bottom-v abstraction replaces every
+1 - leader_voice / != 1 / 1 - leader_voices[-1]; _figure_targets takes a
+bass_voice param instead of testing voice==1; the planner alternates
+lead_voice over {voice_count-1, 0} and assigns the two skeleton lines to
+{lead, (voice_count-1)-lead}.
+
+Byte-identical for the five two-voice genres BY CONSTRUCTION (every form
+reduces to the old literal when voice_count==2). Verified: invention exact
+at 32/314/1/4; minuet 16/86/0, prelude 32/434/0, chaconne 32/161/0 all
+unchanged. The sinfonia now renders the outer pair and the break has moved
+deeper, into the #0008 pairwise seam contract (driver _last_vertical_before
+returns {0,1}); that and the middle-voice layer (sub-steps 1b/2/3) remain.
+
 ## 2026-06-23 (18:10) — Three-voice texture: T0+T1a (Forces axis + consort scoring)
 
 Three-voice texture milestone opened (Texture axis, chosen over M4 sectional).

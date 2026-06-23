@@ -1038,10 +1038,12 @@ def _figure_targets(
     rep_onset: Fraction,
     bar_length: Fraction,
     figure_history: dict[int, list[str]],
+    bass_voice: int,
 ) -> list[int | None]:
     """Diminution-figure targets for one voice's grid (v1_4 Phase F),
     traced with the selected figure names (D003). The bass voice
-    (voice 1) draws from the bass table first. *figure_history* is
+    (voice == bass_voice, the lowest in play) draws from the bass table
+    first. *figure_history* is
     the per-voice selection accumulator across the episode's
     repetitions: it feeds the Rule of Three (no figure sequences more
     than twice in a row) and is extended here."""
@@ -1050,7 +1052,7 @@ def _figure_targets(
         frame_key=key, mode=mode,
         density_pref=DENSITY_BY_TRANSFORM_TYPE[transform_type],
         phrase_start=phrase_start, phrase_end=phrase_end,
-        cadence_onset=cadence_onset, bass=(voice == 1),
+        cadence_onset=cadence_onset, bass=(voice == bass_voice),
         recent=tuple(figure_history.get(voice, [])),
     )
     if names:
@@ -1461,6 +1463,19 @@ def render_episode(
 
     exchange_at: int = spec.exchange_at if spec.exchange_at is not None else spec.repetition_count
 
+    # The structural pair: the two outer voices carry the skeleton's two
+    # lines; any interior voice is layered separately (three_voice_texture.md
+    # T1b). For the two-voice genres these are {0, 1} and every expression
+    # below is byte-identical to the old literal `1`/`1 - v` forms.
+    voices_present: list[int] = sorted(scoring.assignments)
+    top_voice: int = voices_present[0]
+    bottom_voice: int = voices_present[-1]
+
+    def _pair_other(v: int) -> int:
+        """The opposite member of the structural (outer) pair. For {0, 1}
+        this is 1 - v; for a three-voice consort's {0, 2} it maps 0<->2."""
+        return top_voice + bottom_voice - v
+
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
     leader_voices: list[int] = []
@@ -1472,9 +1487,9 @@ def render_episode(
 
         # Determine leader for this repetition
         leader_voice: int = (
-            spec.lead_voice if r < exchange_at else 1 - spec.lead_voice
+            spec.lead_voice if r < exchange_at else _pair_other(spec.lead_voice)
         )
-        follower_voice: int = 1 - leader_voice
+        follower_voice: int = _pair_other(leader_voice)
 
         rep_onset: Fraction = episode_onset + cumulative_offset
         is_last_rep: bool = (r == spec.repetition_count - 1)
@@ -1493,7 +1508,7 @@ def render_episode(
         is_prep_rep: bool = _span_is_dominant_prep(
             harmonic_grid=harmonic_grid, start=rep_onset, end=rep_end,
         )
-        if is_prep_rep and follower_voice != 1:
+        if is_prep_rep and follower_voice != bottom_voice:
             leader_voice, follower_voice = follower_voice, leader_voice
         leader_voices.append(leader_voice)
 
@@ -1581,7 +1596,7 @@ def render_episode(
                 harmonic_grid=harmonic_grid,
                 start=next_onset, end=next_onset + statement_span,
             )
-            if not (next_prep and follower_voice != 1):
+            if not (next_prep and follower_voice != bottom_voice):
                 next_trans: int = spec.transposition_interval * (r + 1) + spec.pl_offset
                 n_up_deg, n_up_pls = _transpose_voice(
                     degrees=upper_deg, pitch_levels=upper_pls,
@@ -1741,7 +1756,7 @@ def render_episode(
                 phrase_start=phrase_start, phrase_end=phrase_end,
                 cadence_onset=cadence_onset, voice=leader_voice,
                 rep_onset=rep_onset, bar_length=bar_length,
-                figure_history=figure_history,
+                figure_history=figure_history, bass_voice=bottom_voice,
             )
             l_result: SolverResult | None = solve_episode_voice(
                 rhythm_grid=list(l_grid.positions),
@@ -1881,7 +1896,7 @@ def render_episode(
                 phrase_start=phrase_start, phrase_end=phrase_end,
                 cadence_onset=cadence_onset, voice=follower_voice,
                 rep_onset=rep_onset, bar_length=bar_length,
-                figure_history=figure_history,
+                figure_history=figure_history, bass_voice=bottom_voice,
             )
             # Joint pair solve (#0057) with soft-knot escalation: co-optimise
             # both voices on the merged grid so realised parallel perfects
@@ -2030,11 +2045,11 @@ def render_episode(
             ),
         )
         pl_lo_l, pl_hi_l = _compute_pl_range(
-            spec=spec, voice=1 - leader_voices[-1],
+            spec=spec, voice=_pair_other(leader_voices[-1]),
             opening_degree=lower_open, key=key,
             instrument_range=(
-                scoring.assignments[1 - leader_voices[-1]].sounding_low,
-                scoring.assignments[1 - leader_voices[-1]].sounding_high,
+                scoring.assignments[_pair_other(leader_voices[-1])].sounding_low,
+                scoring.assignments[_pair_other(leader_voices[-1])].sounding_high,
             ),
         )
 
@@ -2222,7 +2237,7 @@ def render_episode(
             phrase_end=TAIL_FIGURE_PHRASE_END,
             cadence_onset=cadence_onset, voice=leader_voices[-1],
             rep_onset=tail_onset, bar_length=bar_length,
-            figure_history=figure_history,
+            figure_history=figure_history, bass_voice=bottom_voice,
         )
 
         # Follower free tail — a dominant pedal when the whole tail lies
@@ -2234,7 +2249,7 @@ def render_episode(
         # gone. The follower's interior knots are soft (#0054) for the rare
         # pinned conflict.
         tail_lower_open_deg: int = lower_open
-        tail_lower_open_oct: int = spec.opening_octave[1 - leader_voices[-1]]
+        tail_lower_open_oct: int = spec.opening_octave[_pair_other(leader_voices[-1])]
         ft_leader: SolverResult
         if tail_is_pedal:
             ft_leader_solo: SolverResult | None = solve_episode_voice(
@@ -2252,7 +2267,7 @@ def render_episode(
             ft_follower, follower_free_grid, p_deg, p_oct = _pedal_follower(
                 spec=spec, key=key,
                 span_start=tail_onset, span_end=episode_end,
-                follower_voice=1 - leader_voices[-1],
+                follower_voice=_pair_other(leader_voices[-1]),
                 harmonic_grid=harmonic_grid,
                 scoring=scoring, bar_length=bar_length,
             )
@@ -2260,7 +2275,7 @@ def render_episode(
             tail_lower_open_oct = p_oct
             get_tracer().trace_decision(
                 f"L2e Episode bar {int(tail_onset / bar_length) + 1}: "
-                f"dominant pedal in voice {1 - leader_voices[-1]} "
+                f"dominant pedal in voice {_pair_other(leader_voices[-1])} "
                 f"(prep zone, free tail)"
             )
         else:
@@ -2279,9 +2294,9 @@ def render_episode(
                 transform_type=tail_f_transform.type,
                 phrase_start=TAIL_FIGURE_PHRASE_START,
                 phrase_end=TAIL_FIGURE_PHRASE_END,
-                cadence_onset=cadence_onset, voice=1 - leader_voices[-1],
+                cadence_onset=cadence_onset, voice=_pair_other(leader_voices[-1]),
                 rep_onset=tail_onset, bar_length=bar_length,
-                figure_history=figure_history,
+                figure_history=figure_history, bass_voice=bottom_voice,
             )
             # Escalate the follower's soft-knot window until feasible: a
             # directed free tail anchors only its endpoints, so a wide-enough
@@ -2294,7 +2309,7 @@ def render_episode(
                 spec.opening_octave[leader_voices[-1]] * 7 + (upper_open - 1)
             )
             ft_follower_base_pos: int = (
-                spec.opening_octave[1 - leader_voices[-1]] * 7 + (lower_open - 1)
+                spec.opening_octave[_pair_other(leader_voices[-1])] * 7 + (lower_open - 1)
             )
             ft_pair: tuple[SolverResult, SolverResult] | None = None
             for ft_window in (
@@ -2313,7 +2328,7 @@ def render_episode(
                         rhythm_grid=list(follower_free_grid.positions),
                         knots=ft_f_knots, pl_low=pl_lo_l, pl_high=pl_hi_l,
                         opening_degree=lower_open,
-                        is_above=(1 - leader_voices[-1] == 0),
+                        is_above=(_pair_other(leader_voices[-1]) == top_voice),
                         base_pos=ft_follower_base_pos,
                         figure_targets=ft_f_fig,
                         knot_window=ft_window,

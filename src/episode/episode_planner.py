@@ -798,7 +798,11 @@ def _compute_octaves(
 ) -> dict[int, list[int]]:
     """Assign octaves for both voices of the skeleton."""
     octaves: dict[int, list[int]] = {}
-    follower: int = 1 - lead_voice if voice_count == 2 else (lead_voice + 1) % voice_count
+    # The skeleton's two lines ride the OUTER pair: lead and its opposite
+    # outer voice (three_voice_texture.md T1b). For two voices this is
+    # 1 - lead_voice; for three it maps 0<->2, matching the renderer's
+    # _pair_other. Requires lead_voice to be an outer voice {0, n-1}.
+    follower: int = (voice_count - 1) - lead_voice
 
     if lead_voice in register:
         octaves[lead_voice] = _assign_octaves(
@@ -986,8 +990,11 @@ def plan_episodes(
                 gap_start, available, total_planned,
             )
 
-        # 7. Lead voice alternates starting at voice 1
-        lead_voice: int = 1 if gap_idx % 2 == 0 else 0
+        # 7. Lead of the skeleton's outer pair alternates between the two
+        # outer voices, starting at the bottom voice. For two voices that is
+        # {1, 0}; for a three-voice consort {2, 0} (the middle voice is
+        # layered, not a skeleton line — three_voice_texture.md T1b).
+        lead_voice: int = (voice_count - 1) if gap_idx % 2 == 0 else 0
 
         # 8. Register and octaves
         register: dict[int, tuple[int, int]] = _compute_register(

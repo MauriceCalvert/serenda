@@ -188,16 +188,29 @@ follower pair and layer whichever voice is left — is recorded as the
 fallback if the ear prefers it.)
 
 **Sub-steps (each run-the-pipeline checkpointed):**
-1. Make `render_episode` pair-index-agnostic: derive the structural pair's
-   two voice indices from the spec (outer voices) instead of assuming
-   {0, 1} / `1 - leader_voice`.
+1. **DONE.** `render_episode` + `episode_planner` agree the structural pair
+   is the **outer** voices: a `_pair_other(v) = top + bottom - v` abstraction
+   replaces every `1 - leader_voice` / `!= 1` / `1 - leader_voices[-1]`, and
+   `_figure_targets` takes `bass_voice` instead of testing `voice == 1`. The
+   planner alternates `lead_voice` over `{voice_count-1, 0}` and assigns the
+   skeleton's two lines to `{lead, (voice_count-1) - lead}`. Byte-identical
+   for the five two-voice genres by construction (every form reduces to the
+   old literal when `voice_count == 2`) — verified: invention 32/314/1,
+   minuet/prelude/chaconne unchanged. The sinfonia now renders the outer
+   pair correctly and the break has moved deeper.
+1b. **NEXT (discovered).** The `#0008` seam contract is pairwise: `driver.
+   _last_vertical_before` / `_first_vertical_within` build `{0: …, 1: …}`
+   via `_split_pair`, and the renderer's `_start_seam_for` reads
+   `prev_seam[follower_voice]` (now 2). The seam dict must carry the outer
+   pair (and later the middle); this touches the D013 pairwise seam-parallel
+   check, so it overlaps T3.
 2. Generalize `ExistingVoiceGrid` → a frozen multi-voice context and fold
    the `_find_path` cost terms (spacing, crossing, dissonance,
    parallel-perfect) over all frozen neighbours.
-3. Layer the third voice: solve its line against the frozen pair and
-   assemble three-voice notes.
-4. Planner completeness: populate `register`/`opening_octave` for all three
-   voices; carry the third voice's rhythm/figuration budget.
+3. Layer the third (middle) voice: solve its line against the frozen pair
+   and assemble three-voice notes.
+4. Planner completeness: the middle voice's own `register`/`opening_octave`
+   (the pair is already populated) and its rhythm/figuration budget.
 
-This is the 1–2 week critical path; it is built and pipeline-checked in the
-four sub-steps above, not one shot.
+This is the 1–2 week critical path; built and pipeline-checked in the
+sub-steps above, not one shot. Sub-step 1 landed @<commit>.
