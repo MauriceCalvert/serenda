@@ -1,7 +1,10 @@
 # Periodic probe — the binary dance form (M2), staged as M1 was
 
-*Design note, opened 2026-06-22. Status: Probe 1 BUILT, awaiting operator
-ear ruling. The second instance of the genre-pluralism thesis
+*Design note, opened 2026-06-22. Status: Probe 1 auditioned and RULED by
+ear (2026-06-23): the binary form ALONE does not read as a distinct genre.
+Probe 2 (the gait) is in progress, staged 2a (triple-metre infra, the 3/4
+cadence templates — done) then 2b (the metric-gait surface). The second
+instance of the genre-pluralism thesis
 ([genre_pluralism.md](genre_pluralism.md), the `periodic` model), landing
 on the [composition_model_registry.md](composition_model_registry.md)
 rails the M1 prelude's branch-in-place was refactored into.*
@@ -51,13 +54,44 @@ MIDI-write time (the .note / checker / scorer stay each-half-once; only the
 identical surface" is genuinely inaudible — which is itself the lesson the
 repeat encodes.
 
-### Probe 2 — *gait only*: "does the metric-gait surface make it a minuet?" (deferred)
+### Probe 1 outcome (operator audition, 2026-06-23): RULED — form alone is not the genre
 
-Gated on Probe 1. Introduces the dance's identity proper: **triple metre**
-(which needs 3/4 cadence templates — the cadence library is 4/4-only today)
-and the **metric-gait surface** (a phrased melody+accompaniment in the
-minuet rhythm, replacing the figure-over-bass). This is what turns "a
-binary form" into "a minuet."
+Re-rendered `output/m2_probe1/` (minuet vs prelude vs full, seed 3331, C,
+the binary form with its ‖: A :‖: B :‖ repeats) and put under the operator's
+ear. Verdict: the minuet and the prelude use *"identical material, just
+shuffled differently — close to identical"*; only `full` (imitative) sounds
+*"completely different."* So **binary form ALONE, under an identical surface
+and metre, does not read as a distinct genre** — exactly the limit the staging
+flagged as a risk. This is not a defect in the periodic model (the binary
+spine is correct and clean and stays); it confirms what §5 and the
+[m2-periodic-state] note already held: **a minuet's identity lives in its
+gait, not its cadential skeleton.** Probe 1's question is answered "no," and
+the work moves to the gait — where the genre actually is.
+
+### Probe 2 — *the gait*: "does the metric-gait surface make it a minuet?" (in progress)
+
+Introduces the dance's identity proper: **triple metre** and the
+**metric-gait surface** (a phrased melody+accompaniment in the minuet rhythm,
+replacing the figure-over-bass). This is what turns "a binary form" into "a
+minuet." Staged so the gait still lands one coherent change at a time:
+
+- **2a — triple-metre infrastructure (done, 2026-06-23).** The 3/4 cadence
+  templates the gait needs: `cadenza_doppia`, `cadenza_trillata` (the two a
+  PAC can select by tension) and `cadenza_grande` now carry 3/4 variants
+  ([data/cadences/templates.yaml](../../data/cadences/templates.yaml)),
+  re-barred from the 4/4 originals and the proven 3/4 `cadenza_composta`,
+  verified parallel-clean (D013) across major/minor and suspension in
+  `cadence_renderer_test.py` with a falsifying bad-3/4 fixture. The metre
+  flip itself is held for 2b: the figure-over-bass surface does NOT transplant
+  to 3/4 (its #0073 rhythm budget stalls), so flipping metre while that
+  surface is still in place would be throwaway. The minuet genre stays 4/4
+  until 2b swaps the surface and the metre together.
+- **2b — the metric-gait surface (next).** Replace figure-over-bass with a
+  phrased melody + accompaniment in 3/4, COMPUTED not predefined (the #0073
+  lesson: reuse the singing-subject and rhythm-budget machinery; no
+  `bass_pattern` table). The metre flips to 3/4 here, with the surface. This
+  is the one auditioned as "a minuet." Cadence variety (#0071) is folded in
+  where the dance's form demands it (a medial half-cadence vs the final PAC).
 
 ## 3. Probe 1 — what was built
 

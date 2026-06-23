@@ -5,10 +5,14 @@ composition_model:   periodic
 # auditioned on the same brief/seed with form as the only variable.
 humanisation_intensity: 0.35
 default_affect:      Full
-# Probe 1 holds metre AND surface constant (4/4, the prelude's figure-over-
-# bass) so the ONE audible variable is the binary symmetric form. The
-# minuet's triple-time gait is Probe 2 — it needs 3/4 cadence templates
-# (the cadence library is 4/4-only today) plus the metric-gait surface.
+# Probe 1 (binary form, 4/4, figure surface) was auditioned and ruled by
+# ear: the binary form ALONE does not read as a distinct genre -- a minuet's
+# identity lives in its gait, not its cadential skeleton (periodic_probe.md
+# section 2, Probe 1 outcome). Probe 2 builds that gait. The 3/4 templates
+# are now authored (2a). The metre flip to 3/4 lands WITH the metric-gait
+# surface (2b) -- the gait is inherently triple-time, and the figure-over-
+# bass surface does not transplant to 3/4 (its rhythm budget stalls), so
+# flipping metre before the surface swap would be throwaway. Stays 4/4 here.
 metre:               [4, 4]
 voice_count:         2
 harmonic_rhythm:     bar

@@ -20,6 +20,8 @@ from checker.piece_checker import check_piece as _check_piece
 
 TEMPLATES: Path = _ROOT / "data" / "cadences" / "templates.yaml"
 METRE: tuple[int, int] = (4, 4)
+METRE_3_4: tuple[int, int] = (3, 4)
+_METRE_FOR_KEY: dict[str, tuple[int, int]] = {"4/4": (4, 4), "3/4": (3, 4)}
 
 
 def _spec(
@@ -263,13 +265,14 @@ def _stamp_parallel_faults(
     name: str,
     local_key: str,
     suspension: str | None,
+    metre: tuple[int, int] = METRE,
 ) -> list:
     """parallel_perfect faults of one rendered template stamp.
 
     Interval class is octave-invariant, so flat per-voice octaves
     expose every degree-level parallel the template data carries."""
     template: CadenceTemplate = load_cadence_template(
-        templates_path=templates_path, name=name, metre=METRE,
+        templates_path=templates_path, name=name, metre=metre,
     )
     spec: CadenceSpec = CadenceSpec(
         bar=template.bars,
@@ -284,34 +287,37 @@ def _stamp_parallel_faults(
         template=name,
     )
     notes: list[Note] = render_cadence(
-        spec=spec, metre=METRE, templates_path=templates_path,
+        spec=spec, metre=metre, templates_path=templates_path,
     )
-    faults = _check_piece(notes=notes, metre=METRE)
+    faults = _check_piece(notes=notes, metre=metre)
     return [f for f in faults if f.kind == "parallel_perfect"]
 
 
 def check_no_template_carries_internal_parallels() -> None:
-    """Every live template, with and without a suspension, in major
-    and minor, renders free of D013 parallels (finding #0022: the old
-    trillata bass walked a fourth sixteenth under the soprano's tonic,
-    making 1/4 -> 2/5 — parallel fifths no octave choice can fix)."""
+    """Every live template, in EVERY metre it declares, with and without
+    a suspension, in major and minor, renders free of D013 parallels
+    (finding #0022: the old trillata bass walked a fourth sixteenth under
+    the soprano's tonic, making 1/4 -> 2/5 — parallel fifths no octave
+    choice can fix). Sweeps the 3/4 variants (the minuet's triple-time
+    gait, M2 Probe 2a) alongside the 4/4 ones."""
     import yaml
 
     with TEMPLATES.open(encoding="ascii") as fh:
         data: dict = yaml.safe_load(fh)
     for name, metres in data.items():
-        if "4/4" not in metres:
-            continue
-        for key in ("C", "Am"):
-            for susp in (None, "7-6"):
-                faults = _stamp_parallel_faults(
-                    templates_path=TEMPLATES, name=name,
-                    local_key=key, suspension=susp,
-                )
-                assert faults == [], (
-                    f"{name} ({key}, suspension={susp}) carries internal "
-                    f"parallels: {faults}"
-                )
+        for metre_key, metre in _METRE_FOR_KEY.items():
+            if metre_key not in metres:
+                continue
+            for key in ("C", "Am"):
+                for susp in (None, "7-6"):
+                    faults = _stamp_parallel_faults(
+                        templates_path=TEMPLATES, name=name,
+                        local_key=key, suspension=susp, metre=metre,
+                    )
+                    assert faults == [], (
+                        f"{name} ({metre_key}, {key}, suspension={susp}) "
+                        f"carries internal parallels: {faults}"
+                    )
 
 
 def check_template_validator_rejects_old_trillata(tmp_path: Path) -> None:
@@ -337,6 +343,31 @@ def check_template_validator_rejects_old_trillata(tmp_path: Path) -> None:
     )
     assert len(faults) == 1, f"old trillata must show its parallel, got {faults}"
     assert "fifth" in faults[0].detail
+
+
+def check_template_validator_rejects_bad_3_4(tmp_path: Path) -> None:
+    """Falsifiability for the 3/4 sweep: a 3/4 doppia whose bass doubles
+    the soprano's degree line (parallel octaves by construction) must be
+    flagged by the same walk, so the 3/4 coverage in
+    check_no_template_carries_internal_parallels is not vacuous."""
+    bad: str = (
+        "cadenza_doppia:\n"
+        '  "3/4":\n'
+        "    bars: 2\n"
+        "    soprano:\n"
+        "      degrees: [4, 3, 2, 7, 1]\n"
+        '      durations: ["1/4", "1/4", "1/4", "1/4", "1/2"]\n'
+        "    bass:\n"
+        "      degrees: [4, 3, 2, 7, 1]\n"
+        '      durations: ["1/4", "1/4", "1/4", "1/4", "1/2"]\n'
+    )
+    path: Path = tmp_path / "bad_doppia_3_4.yaml"
+    path.write_text(bad, encoding="ascii")
+    faults = _stamp_parallel_faults(
+        templates_path=path, name="cadenza_doppia",
+        local_key="C", suspension=None, metre=METRE_3_4,
+    )
+    assert faults, "bad 3/4 doppia (bass doubles soprano) must show parallels"
 
 
 def check_trillata_strong_beats_consonant_and_clean() -> None:

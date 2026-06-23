@@ -1,5 +1,54 @@
 # Completed
 
+## 2026-06-23 (11:24) — M2 Probe 2a -- 3/4 cadence templates; Probe 1 ruled by ear
+
+Re-auditioned M2 Probe 1 (binary form) per operator request, then opened
+Probe 2 (the gait) staged 2a/2b.
+
+PROBE 1 RULED BY EAR (operator, 2026-06-23). Re-rendered output/m2_probe1/
+(minuet vs prelude vs full, seed 3331, C, binary form with the A A B B
+repeats) to harpsichord WAV. Operator verdict: minuet and prelude use
+"identical material, just shuffled differently -- close to identical"; only
+full (imitative) is "completely different"; and the minuet is (correctly
+noticed) still 4/4. So binary form ALONE, under an identical surface and
+metre, does NOT read as a distinct genre -- the staging's flagged risk,
+confirmed. Not a defect: the binary spine is correct and stays. The genre
+lives in the gait, not the cadential skeleton (m2-periodic-state note).
+Probe 1's question is answered "no"; work moves to the gait.
+
+PROBE 2 STAGING. The gait bundles two new variables (triple metre + the
+melody+accompaniment surface). To keep one coherent change at a time and
+avoid throwaway work, staged:
+- 2a (this commit): the 3/4 cadence templates the gait needs. cadenza_doppia
+  and cadenza_trillata (the two a PAC selects by tension) plus cadenza_grande
+  now carry 3/4 variants, re-barred from the 4/4 originals and the proven 3/4
+  cadenza_composta. Verified parallel-clean (D013) across major/minor and
+  with/without suspension, with a falsifying bad-3/4 fixture (bass doubles the
+  soprano line) the same walk rejects.
+- 2b (next): the metric-gait surface -- a phrased melody + accompaniment in
+  3/4, COMPUTED not predefined (the #0073 lesson: reuse the singing-subject +
+  rhythm-budget machinery; no bass_pattern table). The metre flips to 3/4
+  THERE, with the surface.
+
+WHY THE METRE FLIP IS HELD FOR 2b. Flipping the minuet to 3/4 now showed the
+figure-over-bass surface does not transplant: its #0073 rhythm budget stalls
+the bass in triple time (figuration_checker rejects it). Fixing a surface 2b
+deletes is throwaway, so the minuet genre stays 4/4 until 2b swaps surface and
+metre together. The minuet remains renderable (4/4) at this commit.
+
+Chaz (architectural): 2a is pure cadence-library infra -- adds 3/4 keys to
+three templates, no selection-logic change, 4/4 paths byte-unaffected. The
+load+sum validation and the D013 parallel sweep both now cover 3/4. Bob: no
+new audible artifact this commit (2a is infra; the minuet stays 4/4) -- the
+audition comes with 2b's gait.
+
+Tests: cadence_renderer_test 17 pass (incl. the 3/4 sweep + falsifier);
+formal_planner/harmonic_planner/periodic/figuration 102 pass; validate.py OK
+(73 findings). Full suite (runtests.cmd) NOT run -- flagged.
+
+New: briefs/minuet_probe.yaml (audition brief). Touched: templates.yaml,
+minuet.genre.yaml (comment only), periodic_probe.md, cadence_renderer_test.py.
+
 ## 2026-06-22 (23:26) — #0073 figuration rhythm: one computed engine, both voices
 
 Retired the figuration rhythm TABLES (FIGURATION_FIGURE_RHYTHMS + the
