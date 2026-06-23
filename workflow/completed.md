@@ -1,5 +1,38 @@
 # Completed
 
+## 2026-06-23 (15:58) — Minuet variety deepened to structure: harmony + rhythmic architecture
+
+Operator verdict on the first variety cut: "technically different but all cut
+from exactly the same harmonic and rhythmical model." Deepened the seed variety
+from surface to STRUCTURE, two new per-piece axes on GaitVariant (planner-drawn
+from content_rng, A005; stamped on every span):
+
+HARMONY: one root-degree progression cycle drawn from GAIT_PROGRESSION_CYCLES
+(descending fifths / galant I-V-vi / ascending step / plagal rocking /
+submediant), fitted to span length and tonic-resolved at the close by
+plan_figuration_progression(cycle=...). Two minuets in the same key now differ
+in phrase harmony, still handing cleanly to the structural cadences. Prelude
+keeps the default cycle (figuration model untouched).
+
+RHYTHMIC ARCHITECTURE: the phrase is no longer one repeated cell â€” a PRIMARY and
+a contrasting SECONDARY statement cell are arranged across the bars by a drawn
+plan (GAIT_RHYTHM_PLANS: AAAA / AABA / ABAB / ABAA), last bar the cadence cell.
+Both cells attack every strong beat, so the bass-consonance invariant holds.
+
+THIRD LATENT DEFECT fixed at source: the within-gait parallel check compared the
+new bass to the melody at the PREVIOUS bass's onset; once bars carry different
+cells a weak melody note moves under the held bass between two bass attacks. The
+check now uses the melody sounding just before the bass change (mel_just_before),
+which also subsumes the earlier span-seam guard.
+
+EVIDENCE: 12-key x 50-seed sweep (600 minuets) all hard-fault clean; gait
+10 / periodic / figuration tests 44 passed; new falsifiable tests (harmony
+varies by seed; phrase rhythm has internal contrast vs the all-primary plan).
+Audition: output/minuet_variety/minuet_C_{1,2,3,5,7,11}.mid â€” distinct
+progression AND rhythmic plan per seed.
+
+NOTE: full pytest not run here (runtests.cmd) â€” flagged for the operator.
+
 ## 2026-06-23 (15:27) — Minuet seed-driven melodic variety + #0071 closed
 
 Closed finding #0071 (cadence variety) â€” operator approved by ear; flipped

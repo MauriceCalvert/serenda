@@ -39,6 +39,7 @@ from common.constants import (
     CADENCE_SLOT_FINAL,
     GAIT_PEAK_FRACTION_CHOICES,
     GAIT_PEAK_STEPS_CHOICES,
+    GAIT_PROGRESSION_CYCLES,
     GAIT_VARIANT_RANK_SPACE,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
@@ -48,6 +49,7 @@ from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
+from planner.progression_planner import plan_figuration_progression
 
 # A binary dance's two structural cadences both span the full two bars.
 _CADENCE_BARS: int = 2
@@ -170,22 +172,37 @@ class PeriodicModel(CompositionModel):
         total_bars: int,
         content_rng: "random.Random",
     ) -> PlanSections:
-        # The binary spine's spans, then the seed-driven melodic variety: one
-        # GaitVariant per piece (a minuet has a single recurring motif, so the
-        # same variant is stamped on every span), drawn here in the planner so
-        # the tune varies by seed yet renders deterministically (A005). The
-        # renderer maps each rank onto whatever legal candidates exist, so every
-        # draw is a valid tune — there is no illegal variant.
+        # The binary spine's spans, then the per-piece seed-driven variety
+        # (A005, planner-drawn, replayed deterministically). Two independent
+        # axes, both stamped on EVERY span (a minuet keeps one identity):
+        #   - HARMONY: one root-degree progression cycle from the repertoire, so
+        #     two minuets in the same key differ in their phrase harmony, not
+        #     only the surface (the operator's "same harmonic model" verdict).
+        #   - MELODY: one GaitVariant (motif/cadence-cell rank, arch peak), so
+        #     the tune's rhythm and contour vary. The renderer maps each rank
+        #     onto whatever legal candidates exist — there is no illegal draw.
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
         )
+        cycle: tuple[int, ...] = content_rng.choice(GAIT_PROGRESSION_CYCLES)
         variant: GaitVariant = GaitVariant(
             motif_rank=content_rng.randrange(GAIT_VARIANT_RANK_SPACE),
+            secondary_rank=content_rng.randrange(GAIT_VARIANT_RANK_SPACE),
+            rhythm_plan_rank=content_rng.randrange(GAIT_VARIANT_RANK_SPACE),
             cadence_rank=content_rng.randrange(GAIT_VARIANT_RANK_SPACE),
             peak_fraction=content_rng.choice(GAIT_PEAK_FRACTION_CHOICES),
             peak_steps=content_rng.choice(GAIT_PEAK_STEPS_CHOICES),
         )
-        figurations = [replace(fg, gait_variant=variant) for fg in figurations]
+        figurations = [
+            replace(
+                fg,
+                gait_variant=variant,
+                progression=plan_figuration_progression(
+                    span_bars=fg.bars, cycle=cycle,
+                ),
+            )
+            for fg in figurations
+        ]
         validate_periodic_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
             home_key=brief.home_key, dominant_key=dominant(brief.home_key),

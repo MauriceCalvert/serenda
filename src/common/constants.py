@@ -434,6 +434,24 @@ STRETTO_MIN_OVERLAP_FRACTION: Fraction = Fraction(1, 2)
 # key; chord quality per mode is assigned downstream by _resolve.
 DESCENDING_FIFTHS_DEGREE_CYCLE: tuple[int, ...] = (1, 4, 7, 3, 6, 2, 5)
 
+# Minuet harmonic-progression repertoire (M2 follow-up, harmonic-variety lever):
+# the periodic model draws ONE of these root-degree cycles per piece (A005,
+# planner-seeded) so two minuets in the same key differ in HARMONY, not only in
+# the melodic surface. Each is fitted to the span length and tonic-resolved at
+# the close by plan_figuration_progression (penultimate V, final I), so every
+# variant hands cleanly to the cadence; the differing flavour lives in the
+# phrase interior. The first entry is the canonical descending-fifths cycle (the
+# pre-variety default). Only cycles that render fault-clean across the key/seed
+# sweep belong here — the repertoire is "progressions the two-part gait realises
+# clean", not every conceivable degree string.
+GAIT_PROGRESSION_CYCLES: tuple[tuple[int, ...], ...] = (
+    (1, 4, 7, 3, 6, 2, 5),  # descending fifths — the circular, learned default
+    (1, 5, 6, 4, 2, 5),     # I V vi IV ii V — galant, a deceptive lean early
+    (1, 2, 3, 4, 5, 6),     # ascending step — a rising harmonic line
+    (1, 4, 1, 4, 2, 5),     # I IV I IV ii V — subdominant rocking, plagal colour
+    (1, 6, 4, 2, 7, 5),     # I vi IV ii vii V — a softer submediant opening
+)
+
 # The broken-chord subdivision: a steady stream of these note values fills
 # each figuration bar (an eighth-note moto in 4/4 — flowing figuration, not a
 # subject). Whole-note units. Used by the chromatic family (Probe 2) and the
@@ -605,6 +623,19 @@ GAIT_PEAK_STEPS_CHOICES: tuple[int, ...] = (3, 4, 5)
 # modulo the live candidate count, so any rank lands on a legal cell. Far larger
 # than any metre's candidate count, so the modulo spreads evenly across them.
 GAIT_VARIANT_RANK_SPACE: int = 1000
+# Rhythmic-architecture variety (M2 follow-up, rhythm lever): the phrase is not
+# one cell repeated — a PRIMARY and a contrasting SECONDARY statement cell are
+# arranged across the non-cadence bars by one of these plans (drawn per piece).
+# 0 = primary, 1 = secondary, applied modulo the plan length over the bars; the
+# final bar is always the settled cadence cell. Both cells attack every strong
+# beat, so the bass-consonance invariant is untouched whichever plan is drawn.
+# The first plan is all-primary (the single-motif phrase, the pre-variety shape).
+GAIT_RHYTHM_PLANS: tuple[tuple[int, ...], ...] = (
+    (0,),           # AAAA… — one recurring motif (coherent, the plain default)
+    (0, 0, 1, 0),   # AABA  — the motif with a contrasting third bar
+    (0, 1),         # ABAB  — alternating statement and answer
+    (0, 1, 0, 0),   # ABAA  — a contrasting second bar, then the motif settles
+)
 GAIT_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)   # a tune is not faster than 1/8
 # The motif: the recurring rhythmic cell that makes the melody a tune (one cell
 # per piece, restated every statement bar; a cadence bar lengthens its close).

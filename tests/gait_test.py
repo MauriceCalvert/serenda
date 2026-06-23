@@ -81,6 +81,23 @@ def check_minuet_melody_varies_by_seed() -> None:
     )
 
 
+def check_minuet_harmony_varies_by_seed() -> None:
+    """Harmonic-variety lever: the per-phrase root-degree progression is drawn
+    from GAIT_PROGRESSION_CYCLES by seed, so two minuets in the same key differ
+    in HARMONY, not only in the melodic surface (the operator's 'same harmonic
+    model' verdict). Falsifiable: when the progression was the fixed descending
+    fifths these were identical across seeds."""
+    progs = {
+        s: tuple(tuple(fg.progression) for fg in
+                 sorted(_minuet(seed=s).plan.figurations, key=lambda f: f.start_bar))
+        for s in (1, 5, 10)
+    }
+    assert len(set(progs.values())) > 1, (
+        f"minuet harmony must vary by seed; got one progression across "
+        f"seeds {list(progs)}"
+    )
+
+
 def check_minuet_melody_is_seed_stable() -> None:
     """A005: the variety is planner-drawn and replayed, so the SAME seed always
     yields the SAME tune (a different render of the same piece is not a
@@ -114,6 +131,30 @@ def check_gait_motif_rank_selects_distinct_cells() -> None:
         "the motif rank must reach more than one statement cell; got a single "
         f"cell across ranks: {set(cells.values())}"
     )
+
+
+def check_minuet_phrase_rhythm_has_internal_contrast() -> None:
+    """Rhythmic-architecture lever: a contrasting rhythm plan arranges a primary
+    and a secondary cell across the phrase, so the bars are not one repeated
+    rhythm. Falsifiable: the all-primary plan (rank 0) yields one bar rhythm
+    (plus the cadence cell); a contrasting plan yields more."""
+    from common.domain import GaitVariant
+    from figuration.gait_renderer import _phrase_rhythm, _statement_candidates
+
+    bl = Fraction(3, 4)
+    metre = (3, 4)
+    assert len(_statement_candidates(bl, metre)) >= 2  # variety needs alternatives
+
+    def distinct_nonfinal(plan_rank: int) -> int:
+        v = GaitVariant(
+            motif_rank=0, secondary_rank=1, rhythm_plan_rank=plan_rank,
+            cadence_rank=0, peak_fraction=Fraction(1, 2), peak_steps=4,
+        )
+        rows = _phrase_rhythm(bl, metre, v, 6)
+        return len({tuple(r) for r in rows[:-1]})  # exclude the cadence bar
+
+    assert distinct_nonfinal(0) == 1, "the all-primary plan must repeat one cell"
+    assert distinct_nonfinal(2) > 1, "an ABAB plan must give bar-to-bar contrast"
 
 
 def check_gait_motif_attacks_every_strong_beat() -> None:

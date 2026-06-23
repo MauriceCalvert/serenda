@@ -23,10 +23,18 @@ harmonic_planner._resolve, so the shape is mode-agnostic here.
 from common.constants import DESCENDING_FIFTHS_DEGREE_CYCLE
 
 
-def plan_figuration_progression(span_bars: int) -> tuple[int, ...]:
-    """The root-degree progression for one figuration span: a descending
-    circle of fifths from the tonic (I IV vii iii vi ii V, wrapping back to
-    I), tonic-anchored at both ends.
+def plan_figuration_progression(
+    span_bars: int,
+    cycle: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE,
+) -> tuple[int, ...]:
+    """The root-degree progression for one figuration span: walk the given
+    *cycle* of diatonic degrees (default a descending circle of fifths,
+    I IV vii iii vi ii V), tonic-anchored at both ends.
+
+    The cycle selects the harmonic flavour (the minuet draws one per piece from
+    GAIT_PROGRESSION_CYCLES for harmonic variety; the prelude keeps the default).
+    Whatever the cycle, the tail is resolved home so the sequence hands cleanly
+    to the cadence — the variety lives in the phrase interior.
 
     One degree per bar. The walk opens on the tonic (cycle[0] == 1) and is
     resolved home at the close so the harmony hands cleanly to the cadence:
@@ -48,7 +56,9 @@ def plan_figuration_progression(span_bars: int) -> tuple[int, ...]:
     assert span_bars >= 1, (
         f"a figuration span must have >= 1 bar, got {span_bars}"
     )
-    cycle: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE
+    assert cycle and cycle[0] == 1, (
+        f"a progression cycle must open on the tonic (degree 1), got {cycle}"
+    )
     degrees: list[int] = [cycle[i % len(cycle)] for i in range(span_bars)]
     if span_bars >= 2:
         degrees[-1] = 1   # resolve the sequence home (T -> cadence PD)

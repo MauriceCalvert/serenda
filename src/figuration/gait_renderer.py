@@ -34,6 +34,7 @@ from common.constants import (
     GAIT_MELODY_TARGET_MIDI,
     GAIT_MOTIF_COUNT_RANGE,
     GAIT_PEAK_STEPS_CHOICES,
+    GAIT_RHYTHM_PLANS,
     PIECE_MAX_SPACING_SEMITONES,
 )
 from common.domain import (
@@ -105,24 +106,16 @@ def _attacks_all_strong_beats(
     return all(o in onsets for o in strong_offsets)
 
 
-def _gait_motif(
-    bar_length: Fraction,
-    metre: tuple[int, int],
-    motif_rank: int = 0,
-    cadence_rank: int = 0,
-) -> tuple[list[Fraction], list[Fraction]]:
-    """The two recurring rhythmic cells of the tune, COMPUTED from the partition
-    engine (not a table — #0073): a *statement* cell (every phrase bar) and a
-    settled *cadence* cell (the bar that hands off to the cadence stamp). Both
-    must ATTACK every strong beat (the dance pulse; a fresh chord tone on each).
-
-    The candidates are ranked — statement by rhythmic variety (asymmetric, D006);
-    cadence by how long it rests on its final note — and `*_rank` selects among
-    them modulo the candidate count. rank 0 is the canonical (most-varied /
-    most-settled) cell; a seed-drawn rank picks another legal cell, giving a
-    different tune per seed while every choice still attacks every strong beat."""
+def _statement_candidates(
+    bar_length: Fraction, metre: tuple[int, int],
+) -> list[list[Fraction]]:
+    """The statement rhythmic cells (one per phrase bar), COMPUTED from the
+    partition engine (not a table — #0073) and ranked by rhythmic variety (most
+    asymmetric first, D006). Every candidate ATTACKS every strong beat (the dance
+    pulse; a fresh chord tone on each, so no passing tone sustains across a strong
+    beat to clash with the bass)."""
     strong: list[Fraction] = _strong_beat_offsets(bar_length=bar_length, metre=metre)
-    statement_cands: list[list[Fraction]] = [
+    cands: list[list[Fraction]] = [
         p for p in enumerate_rhythm_patterns(
             zone_duration=bar_length, metre=metre, zone_onset=Fraction(0),
             zone="fortspinnung", bl=bar_length,
@@ -132,13 +125,18 @@ def _gait_motif(
         )
         if _attacks_all_strong_beats(p, strong)
     ]
-    assert statement_cands, "no gait motif rhythm attacks every strong beat"
-    statement_ranked: list[list[Fraction]] = sorted(
-        statement_cands,
-        key=lambda p: (-len(set(p)), -p[0], len(p), p),
-    )
-    statement: list[Fraction] = statement_ranked[motif_rank % len(statement_ranked)]
-    cadence_cands: list[list[Fraction]] = [
+    assert cands, "no gait motif rhythm attacks every strong beat"
+    return sorted(cands, key=lambda p: (-len(set(p)), -p[0], len(p), p))
+
+
+def _cadence_candidates(
+    bar_length: Fraction, metre: tuple[int, int],
+) -> list[list[Fraction]]:
+    """The settled cadence-bar cells (the bar that hands off to the cadence
+    stamp), ranked by how long they rest on the final note. Each attacks every
+    strong beat."""
+    strong: list[Fraction] = _strong_beat_offsets(bar_length=bar_length, metre=metre)
+    cands: list[list[Fraction]] = [
         p for p in enumerate_rhythm_patterns(
             zone_duration=bar_length, metre=metre, zone_onset=Fraction(0),
             zone="fortspinnung", bl=bar_length,
@@ -148,13 +146,55 @@ def _gait_motif(
         )
         if _attacks_all_strong_beats(p, strong)
     ]
-    assert cadence_cands, "no gait cadence-bar rhythm attacks every strong beat"
-    cadence_ranked: list[list[Fraction]] = sorted(
-        cadence_cands,
-        key=lambda p: (-p[-1], len(p), p),
-    )
-    cadence: list[Fraction] = cadence_ranked[cadence_rank % len(cadence_ranked)]
-    return statement, cadence
+    assert cands, "no gait cadence-bar rhythm attacks every strong beat"
+    return sorted(cands, key=lambda p: (-p[-1], len(p), p))
+
+
+def _gait_motif(
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    motif_rank: int = 0,
+    cadence_rank: int = 0,
+) -> tuple[list[Fraction], list[Fraction]]:
+    """The primary statement cell and the cadence cell, each selected from its
+    ranked candidates modulo the candidate count. rank 0 is the canonical
+    (most-varied / most-settled) cell; a seed-drawn rank picks another legal cell.
+    Every choice still attacks every strong beat."""
+    stmt: list[list[Fraction]] = _statement_candidates(bar_length, metre)
+    cad: list[list[Fraction]] = _cadence_candidates(bar_length, metre)
+    return stmt[motif_rank % len(stmt)], cad[cadence_rank % len(cad)]
+
+
+def _phrase_rhythm(
+    bar_length: Fraction,
+    metre: tuple[int, int],
+    variant: "GaitVariant",
+    n_bars: int,
+) -> list[list[Fraction]]:
+    """The per-bar rhythm of a phrase: not one cell repeated, but a PRIMARY and a
+    contrasting SECONDARY statement cell arranged across the bars by the variant's
+    seed-drawn rhythm plan (e.g. AABA, ABAB), the last bar always the settled
+    cadence cell. This is the rhythmic-architecture variety: the phrase has
+    bar-to-bar rhythmic shape, not a single repeated motif — while every bar
+    still attacks every strong beat (both cells do), so the bass consonance
+    guarantee is untouched. A degenerate plan (or secondary == primary) collapses
+    to the single-motif phrase, which stays legal."""
+    stmt: list[list[Fraction]] = _statement_candidates(bar_length, metre)
+    primary: list[Fraction] = stmt[variant.motif_rank % len(stmt)]
+    secondary: list[Fraction] = stmt[variant.secondary_rank % len(stmt)]
+    plan: tuple[int, ...] = GAIT_RHYTHM_PLANS[
+        variant.rhythm_plan_rank % len(GAIT_RHYTHM_PLANS)
+    ]
+    cadence_cell: list[Fraction] = _cadence_candidates(bar_length, metre)[
+        variant.cadence_rank % len(_cadence_candidates(bar_length, metre))
+    ]
+    rows: list[list[Fraction]] = []
+    for i in range(n_bars):
+        if i == n_bars - 1:
+            rows.append(cadence_cell)
+            continue
+        rows.append(secondary if plan[i % len(plan)] else primary)
+    return rows
 
 
 def _arch_offset(i: int, n: int, peak_fraction: Fraction, peak_steps: int) -> int:
@@ -360,15 +400,17 @@ def render_gait(
         sc: tuple[int, ...] = MAJOR_SCALE_ST if md == "major" else MINOR_SCALE_ST
         return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=rpc, scale=sc)
 
-    statement, cadence_cell = _gait_motif(
-        bar_length=bar_length, metre=metre,
-        motif_rank=variant.motif_rank, cadence_rank=variant.cadence_rank,
-    )
     strong_offsets: list[Fraction] = _strong_beat_offsets(
         bar_length=bar_length, metre=metre,
     )
     bars: list[int] = list(range(spec.start_bar, spec.start_bar + spec.bars))
     n: int = len(bars)
+    # The phrase's per-bar rhythm: primary/secondary cells arranged by the
+    # variant's rhythm plan, last bar the cadence cell (rhythmic-architecture
+    # variety). One cell per bar; every cell attacks every strong beat.
+    phrase: list[list[Fraction]] = _phrase_rhythm(
+        bar_length=bar_length, metre=metre, variant=variant, n_bars=n,
+    )
 
     # Per-bar harmonic frame: each bar is diatonic to ITS grid slot's local key,
     # NOT the span's nominal from_key. A cadence's dominant prep re-keys the
@@ -423,15 +465,29 @@ def render_gait(
     }
     prev_bass_pos: int | None = None
     prev_bass_midi: int | None = None
-    prev_mel_midi: int | None = None
+
+    def mel_just_before(when: Fraction) -> int | None:
+        """The melody pitch sounding just before *when* — the last note that
+        attacks strictly earlier. This is the melody at the previous common-offset
+        vertical against the held previous bass: the parallel check must use IT,
+        not the melody at the previous bass's own onset, because a weak melody
+        note can move under the sustained bass between two bass attacks (the case
+        a strong-beat-only guard misses once bars carry different rhythmic cells)."""
+        last: int | None = None
+        for o, _d, midi, _g in raw[mel_voice]:
+            if o < when:
+                last = midi
+            else:
+                break
+        return last
 
     for i, bar in enumerate(bars):
         bar_start = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
         pos_midi = bar_pm[i]
 
-        # --- Melody: the motif (cadence cell on the span's last bar). ---
-        durs: list[Fraction] = cadence_cell if i == n - 1 else statement
+        # --- Melody: this bar's cell from the phrase rhythm plan. ---
+        durs: list[Fraction] = phrase[i]
         onsets: list[Fraction] = []
         t: Fraction = bar_start
         for d in durs:
@@ -481,7 +537,7 @@ def render_gait(
                 seam_mel = mel_bar[-1][2]
             bpos: int = _gait_bass_pos(
                 prev_pos=prev_bass_pos, prev_bass_midi=prev_bass_midi,
-                prev_mel_midi=prev_mel_midi, mel_midi=mel_now,
+                prev_mel_midi=mel_just_before(onset), mel_midi=mel_now,
                 bass_base_pos=bass_base[i],
                 inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
                 seam_mel_midi=seam_mel,
@@ -492,7 +548,6 @@ def render_gait(
             )
             prev_bass_pos = bpos
             prev_bass_midi = pos_midi(bpos)
-            prev_mel_midi = mel_now
 
     get_tracer().trace_decision(
         f"L2g Gait bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "

@@ -122,6 +122,30 @@ minuet." Staged so the gait still lands one coherent change at a time:
   bass), so neither seam can complete a parallel perfect into the fixed cadence
   stamp (D013/D008, prevention at source).
 
+  **Variety deepened to STRUCTURE (operator verdict 2026-06-23).** The first cut
+  varied only the surface; the operator's ear read the minuets as "technically
+  different but all cut from exactly the same harmonic and rhythmical model." Two
+  structural axes were added to `GaitVariant`, both per-piece, planner-drawn from
+  the same `content_rng`, stamped on every span:
+  - **Harmony** — one root-degree progression cycle drawn from
+    `GAIT_PROGRESSION_CYCLES` (descending fifths, galant I–V–vi, ascending step,
+    plagal rocking, submediant), fitted to the span length and tonic-resolved at
+    the close by `plan_figuration_progression(cycle=…)`, so two minuets differ in
+    phrase harmony while still handing cleanly to the structural cadences. The
+    repertoire is empirically "cycles the two-part gait realises clean".
+  - **Rhythmic architecture** — the phrase is no longer one repeated cell: a
+    PRIMARY and a contrasting SECONDARY statement cell are arranged across the
+    bars by a drawn plan (`GAIT_RHYTHM_PLANS`: AAAA / AABA / ABAB / ABAA), last
+    bar the cadence cell. Both cells attack every strong beat, so the
+    bass-consonance invariant is untouched.
+  This pass exposed and fixed a third latent defect at source: the within-gait
+  parallel check compared the new bass to the melody at the PREVIOUS bass's
+  onset, but once bars carry different rhythmic cells a weak melody note moves
+  under the held bass between two bass attacks — the check now uses the melody
+  sounding just before the bass change (`mel_just_before`), which also subsumes
+  the earlier seam guard. Verified fault-clean over a 12-key × 50-seed sweep
+  (600 minuets).
+
   **The performance (humanisation) was retuned for the dance in the same pass.**
   The bare exposed minuet revealed the performance layer was *plodding* — its
   expression was invested in velocity (near-inaudible on a harpsichord) while

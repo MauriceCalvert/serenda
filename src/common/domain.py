@@ -201,10 +201,12 @@ class GaitVariant:
     valid tune by construction — there is no illegal draw. One variant per
     piece: a minuet has a single recurring motif, so the choice is shared
     across the body's spans, not redrawn per span."""
-    motif_rank:    int       # rank into the ranked statement-motif candidates
-    cadence_rank:  int       # rank into the ranked cadence-cell candidates
-    peak_fraction: Fraction  # where the phrase arch peaks (fraction of the phrase)
-    peak_steps:    int        # diatonic steps the arch climbs to its peak
+    motif_rank:      int       # rank into the ranked statement-motif candidates (primary cell)
+    secondary_rank:  int       # rank of the contrasting secondary statement cell
+    rhythm_plan_rank: int      # which per-phrase arrangement of primary/secondary
+    cadence_rank:    int       # rank into the ranked cadence-cell candidates
+    peak_fraction:   Fraction  # where the phrase arch peaks (fraction of the phrase)
+    peak_steps:      int       # diatonic steps the arch climbs to its peak
 
 
 @dataclass(frozen=True)
