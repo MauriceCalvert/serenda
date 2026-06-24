@@ -93,7 +93,6 @@ class ObjectiveWeights:
     figure_weight: int
     ascending_bonus: int
     contrary_motion_bonus: int
-    oblique_motion_bonus: int
     span_bonus: int = 0
     leap_bonus: int = 0
     span_excess_penalty: int = 0
@@ -137,7 +136,6 @@ class SolverContext:
     tonic_max_recurrence: int
     max_leap_diatonic: int
     contour: str
-    ascending_bias: float
     objective_weights: ObjectiveWeights
     time_limit_ms: int
     suspension_types: frozenset[str] = dataclasses.field(default_factory=frozenset)
