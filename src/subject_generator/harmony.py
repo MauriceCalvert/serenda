@@ -121,18 +121,6 @@ def consonant_cs_degrees(
     ))
 
 
-def has_consonant_pair(
-    degree: int,
-    chord_tones: frozenset[int],
-    safe_set: frozenset[int],
-) -> bool:
-    """True if *degree* can form a safe interval with some chord tone."""
-    for other in chord_tones:
-        if (degree - other) % 7 in safe_set:
-            return True
-    return False
-
-
 def semitones(degree: int, mode: str) -> int:
     """Semitone offset from tonic for a diatonic degree."""
     table: dict[int, int] = MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
@@ -195,12 +183,6 @@ def answer_pitch_levels(
     # Octave answers have delta 0 throughout, so the invention path is
     # untouched.
     return [p - pls[0] for p in pls]
-
-
-def is_consonant_at_all_distances(degree: int, distances: list[int]) -> bool:
-    """True if degree is consonant at every inversion distance simultaneously."""
-    safe: frozenset[int] = combined_safe_intervals(distances=distances)
-    return ((degree - 1) % 7) in safe
 
 
 KEY_PC: dict[str, int] = {
@@ -375,24 +357,3 @@ def compute_diatonic_bounds(
         f"(opening should be in range)"
     )
     return (pl_lo, pl_hi)
-
-
-def least_faulty_chord_tones(
-    chord_tones: frozenset[int],
-    subj_deg: int,
-    cs1_deg: int,
-    safe_subj_cs2: frozenset[int],
-    safe_cs1_cs2: frozenset[int],
-) -> list[int]:
-    """Return chord tones sorted by fewest distance violations (for CS2 fallback)."""
-    scored: list[tuple[int, int]] = []
-    for c in chord_tones:
-        faults: int = 0
-        if (subj_deg - c) % 7 not in safe_subj_cs2:
-            faults += 1
-        if (cs1_deg - c) % 7 not in safe_cs1_cs2:
-            faults += 1
-        scored.append((faults, c))
-    scored.sort(key=lambda x: x[0])
-    best_faults: int = scored[0][0]
-    return [c for f, c in scored if f == best_faults]

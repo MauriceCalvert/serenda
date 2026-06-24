@@ -87,15 +87,6 @@ def _parse_key(key: str) -> tuple[int, str]:
 # Pitch helpers (module-private)
 # ---------------------------------------------------------------------------
 
-def _degree_to_pitch_class(degree: int, key: str) -> int:
-    """Return pitch class (0-11) for a 1-based diatonic degree in the given key."""
-    root_pc, mode = _parse_key(key=key)
-    semitone_table: dict[int, int] = (
-        MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
-    )
-    return (root_pc + semitone_table[degree]) % 12
-
-
 def _degree_and_octave_to_midi(
     degree: int,
     octave: int,
