@@ -12,6 +12,7 @@ import logging
 from fractions import Fraction
 
 import episode.episode_renderer as er
+import episode.render_repetition as rr
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
@@ -78,10 +79,13 @@ def check_infeasible_joint_solve_falls_back_to_organum_not_abort(
     degradation -- not an AssertionError."""
     # The leader solo solve (solve_episode_voice) is left intact; only the
     # joint pair solve is forced infeasible, reproducing "leader fine,
-    # follower joint-infeasible against the pinned leader".
-    monkeypatch.setattr(er, "solve_episode_pair", lambda **kwargs: None)
+    # follower joint-infeasible against the pinned leader". The pair solve and
+    # the #0069 organum warning now live in the render_repetition phase module
+    # (the renderer split behind episode_renderer's facade), so patch and read
+    # the warning there -- patch where the name is looked up.
+    monkeypatch.setattr(rr, "solve_episode_pair", lambda **kwargs: None)
 
-    with caplog.at_level(logging.WARNING, logger=er.logger.name):
+    with caplog.at_level(logging.WARNING, logger=rr.logger.name):
         notes: list[Note] = er.render_episode(
             spec=_spec(),
             pair=None,  # unused by the renderer

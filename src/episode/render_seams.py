@@ -1,0 +1,278 @@
+"""Seam / boundary and dominant-pedal helpers for the episode renderer.
+
+The end-side seam contract (#0008) keeps an episode's final vertical from
+completing a D013 parallel into the next stamp's opening; the dominant-pedal
+helpers realise a prep-zone span as a held bass (Phase H item 4).
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+
+from checker.piece_checker import is_parallel_perfect_pair
+from common.domain import (
+    EpisodeSpec,
+    HarmonicGrid,
+    HarmonicSlot,
+    Scoring,
+)
+from common.treatment_table import pedal_type
+from episode.episode_solver import (
+    EpisodeKnot,
+    SolverResult,
+)
+from episode.render_grids import _snap_pl_to_degree
+from episode.render_knots import _slot_root_third_degrees
+from episode.rhythm_transform import TransformedGrid
+from planner.harmonic_planner import (
+    chord_degrees_in_frame,
+    natural_scale_pcs,
+    slot_at,
+)
+from tracer import get_tracer
+from subject_generator.harmony import (
+    MAJOR_SCALE_ST,
+    MINOR_SCALE_ST,
+    diatonic_pos_to_midi,
+    parse_key,
+)
+
+
+def _seam_safe_final_pl(
+    base_pl: int,
+    opening_degree: int,
+    base_pos: int,
+    other_final_midi: int,
+    next_self_midi: int,
+    next_other_midi: int,
+    chord_tiers: tuple[frozenset[int], ...],
+    pl_bounds: tuple[int, int],
+    root_pc: int,
+    scale: tuple[int, ...],
+) -> int | None:
+    """End-side seam contract (#0008): the nearest pitch level to
+    *base_pl* (snap radius, earlier tiers first) whose final vertical
+    against *other_final_midi* does not complete a D013 parallel into
+    the next section's opening (next_self over next_other, same voice
+    order as self/other). Octave alternatives cannot help — interval
+    class is octave-invariant — so escaping the veto means changing
+    the DEGREE, and the tiers keep that change harmonic (root/third,
+    full chord, any degree). None when every candidate is vetoed."""
+    lo, hi = pl_bounds
+    for tier in chord_tiers:
+        candidates: list[int] = sorted(
+            {
+                _snap_pl_to_degree(
+                    pl=base_pl, desired_degree=d,
+                    opening_degree=opening_degree,
+                )
+                for d in tier
+            },
+            key=lambda c: (abs(c - base_pl), c),
+        )
+        for cand in candidates:
+            if not lo <= cand <= hi:
+                continue
+            cand_midi: int = diatonic_pos_to_midi(
+                pos=base_pos + cand, root_pc=root_pc, scale=scale,
+            )
+            if not is_parallel_perfect_pair(
+                a1=cand_midi, b1=other_final_midi,
+                a2=next_self_midi, b2=next_other_midi,
+            ):
+                return cand
+    return None
+
+
+def _end_seam_chord_tiers(
+    harmonic_grid: HarmonicGrid,
+    onset: Fraction,
+    frame_key: str,
+) -> tuple[frozenset[int], ...]:
+    """Degree tiers for the end-seam veto, mirroring the #0017
+    re-derivation's relaxation: root/third, full chord, any degree."""
+    slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset)
+    return (
+        _slot_root_third_degrees(slot=slot, frame_key=frame_key),
+        chord_degrees_in_frame(slot=slot, frame_key=frame_key),
+        frozenset(range(1, 8)),
+    )
+
+
+def _end_seam_follower_knots(
+    f_knots: list[EpisodeKnot],
+    leader_final_midi: int,
+    next_leader_midi: int,
+    next_follower_midi: int,
+    lower_opening: int,
+    follower_base_pos: int,
+    pl_low: int,
+    pl_high: int,
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    bar_length: Fraction,
+) -> list[EpisodeKnot]:
+    """End-side seam contract for the last repetition's follower
+    (#0008): when the episode's final vertical would complete a D013
+    parallel into the next stamp's opening, the follower's final knot
+    moves to the nearest chord-tone pitch level that breaks the pair
+    (the leader's final is its own knot — moving one voice suffices).
+    Unresolvable seams are traced and left to the checker (D015)."""
+    root_pc, mode = parse_key(key=frame_key)
+    scale: tuple[int, ...] = (
+        MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    )
+    last: EpisodeKnot = f_knots[-1]
+    final_midi: int = diatonic_pos_to_midi(
+        pos=follower_base_pos + last.pitch_level,
+        root_pc=root_pc, scale=scale,
+    )
+    if not is_parallel_perfect_pair(
+        a1=leader_final_midi, b1=final_midi,
+        a2=next_leader_midi, b2=next_follower_midi,
+    ):
+        return f_knots
+    safe: int | None = _seam_safe_final_pl(
+        base_pl=last.pitch_level,
+        opening_degree=lower_opening,
+        base_pos=follower_base_pos,
+        other_final_midi=leader_final_midi,
+        next_self_midi=next_follower_midi,
+        next_other_midi=next_leader_midi,
+        chord_tiers=_end_seam_chord_tiers(
+            harmonic_grid=harmonic_grid, onset=last.onset,
+            frame_key=frame_key,
+        ),
+        pl_bounds=(pl_low, pl_high),
+        root_pc=root_pc, scale=scale,
+    )
+    bar: int = int(last.onset / bar_length) + 1
+    if safe is None or safe == last.pitch_level:
+        get_tracer().trace_decision(
+            f"L2e Episode bar {bar}: end-seam veto unresolved — every "
+            f"candidate completes the parallel; left to the checker "
+            f"(#0008)"
+        )
+        return f_knots
+    out: list[EpisodeKnot] = list(f_knots)
+    out[-1] = EpisodeKnot(
+        onset=last.onset,
+        degree=((lower_opening - 1 + safe) % 7) + 1,
+        pitch_level=safe,
+    )
+    get_tracer().trace_decision(
+        f"L2e Episode bar {bar}: follower final knot pl "
+        f"{last.pitch_level} -> {safe} vetoes the seam parallel into "
+        f"the next stamp (#0008)"
+    )
+    return out
+
+
+def _span_is_dominant_prep(
+    harmonic_grid: HarmonicGrid,
+    start: Fraction,
+    end: Fraction,
+) -> bool:
+    """True iff every slot overlapping [start, end) is dominant prep."""
+    assert start < end
+    covered: bool = False
+    for s in harmonic_grid.slots:
+        if s.end <= start or s.start >= end:
+            continue
+        covered = True
+        if not s.is_dominant_prep:
+            return False
+    return covered
+
+
+def _pedal_anchor(
+    spec: EpisodeSpec,
+    key: str,
+    span_start: Fraction,
+    follower_voice: int,
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+) -> tuple[int, int]:
+    """(degree, octave) of the dominant pedal pitch for a prep span
+    (extracted from _pedal_follower for the end-seam veto, #0008 —
+    the pedal pitch is fixed, so the seam contract must know it
+    before the leader's tail knot is built)."""
+    slot = slot_at(grid=harmonic_grid, onset=span_start)
+    degree_index: int = (
+        4 if pedal_type(name="pedal_dominant") == "dominant" else 0
+    )
+    pedal_pc: int = natural_scale_pcs(key=slot.local_key)[degree_index]
+    frame_pcs: tuple[int, ...] = natural_scale_pcs(key=key)
+    assert pedal_pc in frame_pcs, (
+        f"dominant pedal pc {pedal_pc} of {slot.local_key!r} is not "
+        f"diatonic to the episode frame {key!r}"
+    )
+    degree: int = frame_pcs.index(pedal_pc) + 1
+
+    lo, hi = spec.register[follower_voice]
+    inst = scoring.assignments[follower_voice]
+    lo = max(lo, inst.sounding_low)
+    hi = min(hi, inst.sounding_high)
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    octave: int | None = None
+    for o in range(1, 9):
+        midi: int = diatonic_pos_to_midi(
+            pos=o * 7 + (degree - 1), root_pc=root_pc, scale=scale,
+        )
+        if lo <= midi <= hi:
+            octave = o
+            break
+    assert octave is not None, (
+        f"no octave places the dominant pedal (degree {degree} of "
+        f"{key!r}) inside register ({lo}, {hi})"
+    )
+    return degree, octave
+
+
+def _pedal_follower(
+    spec: EpisodeSpec,
+    key: str,
+    span_start: Fraction,
+    span_end: Fraction,
+    follower_voice: int,
+    harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
+    bar_length: Fraction,
+) -> tuple[SolverResult, TransformedGrid, int, int]:
+    """Dominant pedal for the follower over a prep span (item 4).
+
+    One re-struck note per bar segment on the pedal root of the
+    prep's local key (the V/V slot sounds over the same pedal — the
+    classic dominant-pedal idiom). The pedal's TYPE comes from the
+    treatment table (v1_4 M7, OD-6): pedal_dominant declares
+    pedal_type: dominant, which selects the 5th degree; a tonic pedal
+    would select the 1st. Returns (result, grid, opening_degree,
+    opening_octave); pitch levels are all zero so the anchor IS the
+    pedal pitch. _tie_suspensions merges the bar attacks into held
+    notes (bar starts are strong beats)."""
+    degree, octave = _pedal_anchor(
+        spec=spec, key=key, span_start=span_start,
+        follower_voice=follower_voice,
+        harmonic_grid=harmonic_grid, scoring=scoring,
+    )
+
+    positions: list[tuple[Fraction, Fraction]] = []
+    t: Fraction = span_start
+    while t < span_end:
+        bar_end: Fraction = ((t // bar_length) + 1) * bar_length
+        seg_end: Fraction = min(bar_end, span_end)
+        positions.append((t, seg_end - t))
+        t = seg_end
+    n: int = len(positions)
+    result: SolverResult = SolverResult(
+        degrees=tuple([degree] * n),
+        pitch_levels=tuple([0] * n),
+        total_cost=0.0,
+        cost_breakdown=tuple({} for _ in range(n)),
+    )
+    grid: TransformedGrid = TransformedGrid(
+        positions=tuple(positions),
+        knot_mask=tuple([False] * n),
+        transform_name="pedal_dominant",
+    )
+    return result, grid, degree, octave
