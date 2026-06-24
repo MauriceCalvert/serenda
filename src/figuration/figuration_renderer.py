@@ -31,6 +31,7 @@ from common.constants import (
     FIGURATION_MELODY_PEAK_INDICES,
     FIGURATION_UPPER_TARGET_MIDI,
     PIECE_MAX_SPACING_SEMITONES,
+    PIECE_PERFECT_SEMITONE_CLASSES,
     VALID_FIGURE_FAMILIES,
 )
 from common.domain import (
@@ -218,7 +219,7 @@ def _imperfect_above(upper_midi: int, bass_midi: int) -> bool:
     """True if *upper_midi* sits an imperfect consonance (a third/sixth — not a
     unison/octave/fifth) above *bass_midi*. The figure's boundary notes must
     satisfy this so a seam can never be a parallel PERFECT (D013)."""
-    return (upper_midi - bass_midi) % 12 not in (0, 7)
+    return (upper_midi - bass_midi) % 12 not in PIECE_PERFECT_SEMITONE_CLASSES
 
 
 def _bass_line_pos(
@@ -302,7 +303,7 @@ def _first_legal_bass(
             continue
         if not allow_repeat and m == prev_m:
             continue
-        if last and (close_midi - m) % 12 in (0, 7):
+        if last and (close_midi - m) % 12 in PIECE_PERFECT_SEMITONE_CLASSES:
             continue
         if _walk_parallel(prev_m, pf, m, tf):
             continue

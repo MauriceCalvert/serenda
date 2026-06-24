@@ -35,7 +35,9 @@ from common.constants import (
     GAIT_MOTIF_COUNT_RANGE,
     GAIT_PEAK_STEPS_CHOICES,
     GAIT_RHYTHM_PLANS,
+    PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_MAX_SPACING_SEMITONES,
+    PIECE_PERFECT_SEMITONE_CLASSES,
 )
 from common.domain import (
     FigurationSpec,
@@ -77,7 +79,10 @@ _MELODY_MAX_LEAP: int = 5
 # Consonant intervals above the bass (mod 12): octave/unison, minor/major third,
 # fifth, minor/major sixth. A fourth (5), a second (1/2), the tritone (6) and a
 # seventh (10/11) are dissonant against the bass and refused on strong beats.
-_CONSONANT_ABOVE_BASS: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})
+# This IS the checker's notion of consonance (#0088, A007/L017): one canonical
+# definition in common/constants.py, re-exported here under the renderer-local
+# name the gait/ground bass guards read. ground_renderer imports this name.
+_CONSONANT_ABOVE_BASS: frozenset[int] = PIECE_CONSONANT_SEMITONE_CLASSES
 
 
 def _strong_beat_offsets(bar_length: Fraction, metre: tuple[int, int]) -> list[Fraction]:
@@ -339,7 +344,7 @@ def _gait_bass_pos(
                 if m >= seam_mel_midi:
                     continue
                 seam_iv: int = (seam_mel_midi - m) % 12
-                if seam_iv in (0, 7) or seam_iv not in _CONSONANT_ABOVE_BASS:
+                if seam_iv in PIECE_PERFECT_SEMITONE_CLASSES or seam_iv not in _CONSONANT_ABOVE_BASS:
                     continue
             if (
                 prev_pos is not None and prev_bass_midi is not None
@@ -369,7 +374,7 @@ def _gait_bass_pos(
         key=lambda t: (
             0 if t[2] == 0 else 1,
             abs(t[1] - target),
-            0 if (mel_midi - t[1]) % 12 not in (0, 7) else 1,
+            0 if (mel_midi - t[1]) % 12 not in PIECE_PERFECT_SEMITONE_CLASSES else 1,
         ),
     )[0]
 

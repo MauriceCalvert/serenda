@@ -9,6 +9,10 @@ from common.domain import (
     SubjectPair,
     VoiceEvent,
 )
+# Semitone tables have a single home in sg_constants (#0088, A007/L017): they
+# are subject_generator-wide. Re-bound to the module-level names this checker
+# (and its importers) already use, so the public surface is unchanged.
+from subject_generator.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -21,10 +25,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 CHECKER_LEAD_REGISTER: tuple[int, int] = (60, 74)
 CHECKER_CS_REGISTER: tuple[int, int] = (43, 57)
 PERFECT_INTERVALS_MOD12: frozenset[int] = frozenset({0, 7})
-
-# Semitone offsets from tonic for each diatonic degree, by mode.
-MAJOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
-MINOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 3, 4: 5, 5: 7, 6: 8, 7: 10}
 
 # Root pitch classes for key parsing.
 _ROOT_PITCH_CLASS: dict[str, int] = {

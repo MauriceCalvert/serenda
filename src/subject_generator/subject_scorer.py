@@ -16,7 +16,13 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from subject_generator.sg_constants import CHORD_TONES, tunable_floats
+from subject_generator.sg_constants import (
+    CHORD_TONES,
+    MAJOR_SEMITONES,
+    MINOR_SEMITONES,
+    tunable_floats,
+)
+from subject_generator.harmony import combined_safe_intervals
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -50,12 +56,11 @@ MELODIC_PENALTY_PER_FAULT: float = 0.1
 MAX_CONSECUTIVE_SAME_DIR_STEPS: int = 4
 MIN_RANGE_SEMITONES: int = 4
 
-# Semitone tables for range calculation.
-_MAJOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
-_MINOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 3, 4: 5, 5: 7, 6: 8, 7: 10}
-
-# Consonant interval classes for inversion checking.
-_CONSONANT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 2, 4, 5})
+# Semitone tables and the consonant-interval set and the safe-interval helpers
+# are imported from their single homes (sg_constants / harmony) -- #0088,
+# A007/L017. The former local copies (_MAJOR_SEMITONES / _MINOR_SEMITONES /
+# _CONSONANT_INTERVAL_CLASSES and the _safe_intervals helpers) were verbatim
+# duplicates and are deleted.
 
 # Sequenceability transposition intervals (diatonic steps).
 SEQ_THIRD: int = 2
@@ -99,24 +104,6 @@ def _strong_beat_onsets(
     return result
 
 
-def _safe_intervals_for_distance(dist: int) -> frozenset[int]:
-    """Return interval classes safe at inversion distance *dist*."""
-    safe: set[int] = set()
-    for i in range(7):
-        inv: int = (dist - i) % 7
-        if i in _CONSONANT_INTERVAL_CLASSES and inv in _CONSONANT_INTERVAL_CLASSES:
-            safe.add(i)
-    return frozenset(safe)
-
-
-def _combined_safe_intervals(distances: list[int]) -> frozenset[int]:
-    """Intersection of safe sets across all inversion distances."""
-    if not distances:
-        return _CONSONANT_INTERVAL_CLASSES
-    result: frozenset[int] = _safe_intervals_for_distance(dist=distances[0])
-    for d in distances[1:]:
-        result = result & _safe_intervals_for_distance(dist=d)
-    return result
 
 
 def _derive_genre_type(brief: ResolvedBrief) -> str:
@@ -128,7 +115,7 @@ def _derive_genre_type(brief: ResolvedBrief) -> str:
 
 def _semitone_for_degree(degree: int, mode: str) -> int:
     """Semitone offset from tonic for a diatonic degree."""
-    table: dict[int, int] = _MAJOR_SEMITONES if mode == "major" else _MINOR_SEMITONES
+    table: dict[int, int] = MAJOR_SEMITONES if mode == "major" else MINOR_SEMITONES
     return table[degree]
 
 
@@ -227,7 +214,7 @@ def score_inversion_consonance(
     if not strong_onsets:
         return 1.0
 
-    safe_set: frozenset[int] = _combined_safe_intervals(
+    safe_set: frozenset[int] = combined_safe_intervals(
         distances=brief.inversion_distances,
     )
 

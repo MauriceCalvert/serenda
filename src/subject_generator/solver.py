@@ -106,6 +106,11 @@ class ObjectiveWeights:
     # the common offset Step 2's attack-only consonance gate cannot see
     # (D013). 0 = no term (the solve is byte-identical to v8). CS only.
     strong_beat_dissonance_penalty: int = 0
+    # Direction-continuity reward (#0088): bonus per consecutive interval pair
+    # that shares melodic direction, penalising zigzag lines. Threaded through
+    # the weights dataclass like every sibling objective term rather than left
+    # inline in the model build; the default reproduces the frozen value.
+    continuity_weight: int = 40
 
 
 @dataclasses.dataclass(frozen=True)
@@ -735,7 +740,7 @@ def solve_pitch_sequence(
     # Penalises zigzag melodies where every note reverses direction.
     # Uses pitch levels (unambiguous direction) not degrees.
     if n >= 3:
-        continuity_weight: int = 40
+        continuity_weight: int = ctx.objective_weights.continuity_weight
         for k in range(n - 2):
             # iv[k] = pl[k+1] - pl[k], iv[k+1] = pl[k+2] - pl[k+1]
             # Same direction if both positive or both negative.

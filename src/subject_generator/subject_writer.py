@@ -41,6 +41,9 @@ from itertools import accumulate
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from subject_generator.cells import Cell
 from subject_generator.generate import generate
+# Scale-semitone tables have a single home in harmony (#0088, A007/L017),
+# re-bound to the module-level names this writer already uses.
+from subject_generator.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +63,6 @@ VOICE_VELOCITIES: tuple[int, ...] = (68, 58, 50)   # subject, CS1, CS2
 CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 
-
-MAJOR_SCALE_ST: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
-MINOR_SCALE_ST: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 10)
 
 KEY_PC: dict[str, int] = {
     "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
