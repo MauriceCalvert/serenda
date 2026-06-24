@@ -36,6 +36,14 @@ from subject_generator.sg_constants import (
     VALID_DURATIONS,
 )
 
+__all__ = [
+    "GestureSeed",
+    "gesture_seeds",
+    "load_head_gestures",
+    "mode_congruence",
+]
+
+
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _GESTURES_PATH: Path = Path(

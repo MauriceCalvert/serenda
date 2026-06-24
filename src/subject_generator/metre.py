@@ -6,6 +6,17 @@ from subject_generator.sg_constants import (
     VALID_DURATIONS,
 )
 
+__all__ = [
+    "bar_length",
+    "build_onset_list",
+    "degree_sounding_at",
+    "is_strong_beat_onset",
+    "nearest_valid_duration",
+    "slots_per_bar",
+    "split_to_valid",
+    "strong_beat_onsets_in_range",
+]
+
 
 def slots_per_bar(harmonic_rhythm: str, metre: tuple[int, int]) -> int:
     """Return the number of harmonic-rhythm slots per bar."""

@@ -10,6 +10,13 @@ from common.domain import (
     SubjectPair,
 )
 
+__all__ = [
+    "SubjectLibrary",
+    "consonance_set",
+    "inversion_check",
+    "validate_pair",
+]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

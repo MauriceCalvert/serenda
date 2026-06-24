@@ -21,6 +21,14 @@ from subject_generator.metre import (
 )
 from common.constants import _ROOT
 
+__all__ = [
+    "classify_beats",
+    "enumerate_km_rhythm_patterns",
+    "enumerate_rhythm_patterns",
+    "score_rhythmic_complementarity",
+]
+
+
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _KM_TEMPLATES_PATH: Path = _ROOT / "data" / "rhetoric" / "km_rhythm_templates.yaml"

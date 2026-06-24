@@ -8,6 +8,26 @@ from subject_generator.sg_constants import (
     MINOR_SEMITONES,
 )
 
+__all__ = [
+    "KEY_PC",
+    "MAJOR_SCALE_ST",
+    "MINOR_SCALE_ST",
+    "answer_pitch_levels",
+    "combined_safe_intervals",
+    "compute_diatonic_bounds",
+    "compute_pitch_levels",
+    "compute_variable_intervals",
+    "consonant_cs_degrees",
+    "degree_distance",
+    "diatonic_pos_to_midi",
+    "parse_key",
+    "realise_statement_voices",
+    "safe_intervals_for_distance",
+    "semitones",
+    "tie_suspensions",
+    "wrap_degree",
+]
+
 
 def compute_variable_intervals(distances: list[int]) -> frozenset[int]:
     """Return intervals that are consonant in the original but dissonant after inversion.

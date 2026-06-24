@@ -33,6 +33,15 @@ from typing import NamedTuple
 import mido
 
 from common.constants import _ROOT
+
+__all__ = [
+    "AFFECTS_DIR",
+    "GENRES_DIR",
+    "TICKS_PER_QUARTER",
+    "VOICE_VELOCITIES",
+    "degrees_to_midi_with_octave",
+]
+
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 

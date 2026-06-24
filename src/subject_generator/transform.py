@@ -20,6 +20,14 @@ from subject_generator.metre import (
     is_strong_beat_onset,
 )
 
+__all__ = [
+    "TransformResult",
+    "apply_compound_transform",
+    "apply_transform",
+    "check_metric_accent",
+    "generate_cs_kopfmotiv_candidates",
+]
+
 
 # ---------------------------------------------------------------------------
 # Dataclass

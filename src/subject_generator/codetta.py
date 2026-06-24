@@ -13,6 +13,8 @@ from subject_generator.sg_constants import (
 from subject_generator.harmony import degree_distance, wrap_degree
 from subject_generator.metre import bar_length, nearest_valid_duration
 
+__all__ = ["generate_codetta"]
+
 
 def generate_codetta(
     brief: ResolvedBrief,

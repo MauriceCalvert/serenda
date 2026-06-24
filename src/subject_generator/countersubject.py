@@ -48,6 +48,8 @@ from subject_generator.transform import (
     generate_cs_kopfmotiv_candidates,
 )
 
+__all__ = ["double_counterpoint_dud_beats", "generate_countersubject"]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

@@ -24,6 +24,17 @@ from subject_generator.sg_constants import (
 )
 from subject_generator.harmony import combined_safe_intervals
 
+__all__ = [
+    "FUGUE_WEIGHTS",
+    "INVENTION_WEIGHTS",
+    "score",
+    "score_cell_independence",
+    "score_cell_sequenceability",
+    "score_inversion_consonance",
+    "score_melodic_quality",
+    "score_stretto_viability",
+]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -102,8 +113,6 @@ def _strong_beat_onsets(
             result.append(onset)
         onset = onset + beat_unit
     return result
-
-
 
 
 def _derive_genre_type(brief: ResolvedBrief) -> str:
