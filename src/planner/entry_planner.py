@@ -631,14 +631,33 @@ def plan_entries(
         (c for c in cadences if c is not final_cadence), key=lambda c: c.bar,
     )
     dev_index: int = 0
+    # Bars already occupied by placed entries (exposition first, then each
+    # development entry as it is scheduled). The shift below must avoid these
+    # as well as cadence bars, or two development entries from densely-spaced
+    # intermediate cadences double-book a bar (#0091, D008).
+    taken: set[int] = set()
+    for e in entries:
+        taken.update(range(e.bar, e.bar + e.entry_bars))
     for c in intermediate:
         bar = c.bar + 1
-        # Shift earlier if the entry would land inside any cadence.
-        while any(b in cadence_bars for b in range(bar, bar + entry_bars)):
+        # Shift earlier if the entry would land inside a cadence OR overlap an
+        # already-placed entry, but never below bar 1.
+        while bar >= 1 and any(
+            b in cadence_bars or b in taken
+            for b in range(bar, bar + entry_bars)
+        ):
             bar -= 1
-        if bar < 1 or bar + entry_bars - 1 > total_bars:
+        if (
+            bar < 1
+            or bar + entry_bars - 1 > total_bars
+            or any(
+                b in cadence_bars or b in taken
+                for b in range(bar, bar + entry_bars)
+            )
+        ):
             _logger.warning(
-                "development entry after cadence at bar %d does not fit; skipped",
+                "development entry after cadence at bar %d does not fit "
+                "(no clear non-overlapping slot); skipped",
                 c.bar,
             )
             continue
@@ -669,6 +688,7 @@ def plan_entries(
                 pair=pair, anacrusis=anacrusis,
             ),
         ))
+        taken.update(range(bar, bar + entry_bars))
         dev_index += 1
 
     # --- Peroration: one entry ending DOMINANT_PREP_BARS_FINAL bars
@@ -735,11 +755,21 @@ def plan_entries(
         ))
 
     entries.sort(key=lambda e: e.bar)
-    for e1, e2 in zip(entries, entries[1:]):
-        assert e1.bar + e1.entry_bars <= e2.bar, (
-            f"entries at bars {e1.bar} and {e2.bar} overlap"
-        )
-    return entries
+    # Post-condition guard (D010 detect / D015 do-not-abort): overlaps are
+    # prevented at source above. If one still slips through, log it and drop
+    # the later entry rather than abort, so the full piece is still generated
+    # for diagnosis. For valid plans this is a no-op (deduped == entries).
+    deduped: list[EntrySpec] = []
+    for e in entries:
+        if deduped and e.bar < deduped[-1].bar + deduped[-1].entry_bars:
+            _logger.warning(
+                "entry at bar %d overlaps the entry at bar %d (%d bars); "
+                "dropped -- this is a planning fault to fix at source",
+                e.bar, deduped[-1].bar, deduped[-1].entry_bars,
+            )
+            continue
+        deduped.append(e)
+    return deduped
 
 
 # Candidate CS anchor intervals below the lead's opening pitch, in
