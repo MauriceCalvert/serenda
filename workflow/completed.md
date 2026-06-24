@@ -1,5 +1,16 @@
 # Completed
 
+## 2026-06-24 (16:17) — Architectural-hygiene cycle: episode_renderer physical split (cycle complete)
+
+Completes the cycle. episode_renderer.py split 3410->302-line facade + 8
+render_* modules (solve/types/grids/knots/seams/middle/repetition/free_tail),
+clean import DAG, no forced cycles. Facade re-exports the full public +
+test-reached surface; one monkeypatch test re-pointed to the new call site
+(patch-at-source). Byte-identical (guard 6/1), full suite 762, validate OK.
+
+Both episode monsters are now gone: solver 3053->163 facade (+5), renderer
+3410->302 facade (+8). master+maurice in sync.
+
 ## 2026-06-24 (15:31) — Architectural-hygiene cycle (Waves 0-2): guard, dead-code, DRY, module splits
 
 Operator finding: issue-resolution time rising steeply from code bloat. A

@@ -33,15 +33,12 @@ throughout (guard 6/1; full suite 762).
   delivered as `docs/Tier3_Design/subject_generator_decomposition.md` (the
   solver↔countersubject / kopfmotiv↔objective restructure is future work,
   NOT to be split blind — see the note).
-- **PARTIAL — `episode/episode_renderer.py`** — the `render_episode`
-  god-function IS decomposed (1213→~80 statement lines; `_render_repetition`
-  / `_render_free_tail` / `_solve_with_window_escalation` extracted; pure-core
-  accumulators via frozen `_EpisodeContext`/`_RepetitionOutput`; `__all__`
-  added). BUT the extracted functions stayed in-file: `episode_renderer.py`
-  is now 3410 lines — the largest module in the repo. **TODO: physically
-  split** the extracted top-level functions + dataclasses + seam/grid helpers
-  into `episode/render_*.py` modules behind a preserved `episode_renderer`
-  facade (mechanical move of already-extracted symbols; guard-gated).
+- **DONE — `episode/episode_renderer.py`** — the `render_episode` god-function
+  decomposed (1213→~80 statement lines; pure-core accumulators via frozen
+  `_EpisodeContext`/`_RepetitionOutput`), THEN physically split: 3410→302-line
+  facade + `render_solve/types/grids/knots/seams/middle/repetition/free_tail`
+  (clean import DAG, no forced cycles). Facade re-exports the full public +
+  test-reached surface.
 - **Follow-ups filed**: #0090 (renderer/solver crossing + dissonance taxonomy
   fork — deferred, needs cross-package edit). The `subject_generator`
   decomposition note and an optional `nearest_pos_in_register(...)` util
