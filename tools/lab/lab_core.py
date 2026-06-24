@@ -105,6 +105,29 @@ def get_at(doc: object, dotted: str) -> object:
     return node
 
 
+def has_at(doc: object, dotted: str) -> bool:
+    """Non-asserting sibling of get_at: True when the dotted path resolves,
+    False if any segment is missing or out of range. For optional curated
+    knobs whose key is genre-specific by design — e.g. subject_length_bars is
+    absent from figuration/variation genres (data/genres/prelude.genre.yaml
+    documents this), so the genre widget must simply omit the knob there
+    rather than aborting the whole manifest."""
+    node: object = doc
+    for seg in dotted.split("."):
+        if isinstance(node, list):
+            if not seg.lstrip("-").isdigit():
+                return False
+            idx: int = int(seg)
+            if not -len(node) <= idx < len(node):
+                return False
+            node = node[idx]
+            continue
+        if not isinstance(node, dict) or seg not in node:
+            return False
+        node = node[seg]
+    return True
+
+
 def set_at(doc: object, dotted: str, value: object) -> None:
     """Set the leaf at *dotted*, preserving the original's int-ness so
     YAML round-trips cleanly (beam_width stays an int)."""
@@ -367,6 +390,11 @@ def build_manifest(affect: str, genre: str) -> dict:
             key: str = entry["key"]
             erel: str = _entry_file(group=group, entry=entry)
             edoc: object = doc if erel == rel_file else _doc_for(erel)
+            # An optional curated knob names a key that only some genres/
+            # affects carry. Absent → omit the knob, don't abort the manifest.
+            # A required knob with a missing key still throws (typo safety).
+            if entry.get("optional", False) and not has_at(doc=edoc, dotted=key):
+                continue
             value: object = get_at(doc=edoc, dotted=key)
             assert _is_number(value), (
                 f"Curated knob {key!r} in {erel} is not numeric: {value!r}"

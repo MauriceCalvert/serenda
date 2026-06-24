@@ -1,5 +1,44 @@
 # Completed
 
+## 2026-06-24 (10:52) — Lab manifest aborts for subjectless genres (#0082)
+
+The real cause of "lab only displays titles" (the #0078 changed-only fix
+addressed a different, secondary dead-end). For prelude/minuet/chaconne
+the /api/manifest call threw and the frontend swallowed it silently, so
+no knob panels rendered.
+
+Root cause: manifest.yaml's genre widget curates subject_length_bars,
+read from data/genres/{genre}.genre.yaml. That key exists only for
+imitative genres; figuration (prelude) and variation (chaconne, minuet)
+omit it by design (documented in prelude.genre.yaml). build_manifest
+resolved it with get_at, which asserts on a missing key â€” aborting the
+ENTIRE manifest, not just the one knob.
+
+Fix at source: lab_core.has_at (non-asserting path probe); curated
+entries may set optional:true and are omitted when the key is absent
+(required knobs with a missing key still throw â€” typo safety). manifest
+.yaml marks subject_length_bars optional. Frontend loadManifest now
+shows a red banner on failure instead of a blank page (D003). The
+failing genres were untested â€” every build_manifest check used
+invention/fugue_2; added an all-genres regression + has_at truth table +
+optional-omit + still-throws fixtures.
+
+Verified on a live fixed server: prelude/minuet/chaconne now return 11
+groups; prelude's genre panel omits subject_length_bars, invention keeps
+it. Tests 22/22 in lab_core_test; validator 77 OK.
+
+Bob: nothing to hear â€” no notes, plan, or render changed. Bob abstains.
+
+Chaz: the defect was a rule-data overreach (A003) â€” a curated knob
+asserted genre-uniformity for a genre-specific key. The fix keeps the
+data declarative (an optional flag, not code branching on genre) and
+falsifiable (required missing keys still abort). The second fault, a
+silent load failure presenting as a blank UI, is closed at the boundary
+where the error crosses into the client (D003), not patched downstream.
+
+NOTE: full pytest suite not run (operator runs runtests.cmd); change is
+lab-scoped python + the static HTML.
+
 ## 2026-06-23 (22:46) — Lab 'changed only' dead-end (#0078)
 
 Reported: "lab is broken, only displays titles." Diagnosed it was not

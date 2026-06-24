@@ -287,6 +287,54 @@ def check_widget_knobs_sorted_by_label() -> None:
         )
 
 
+def check_has_at_presence() -> None:
+    # Falsifiable: has_at must return False for every absent / out-of-range
+    # path and True only for paths that genuinely resolve.
+    doc: dict = {"x": {"y": [10, {"z": 3}]}}
+    assert lab_core.has_at(doc=doc, dotted="x.y.1.z") is True
+    assert lab_core.has_at(doc=doc, dotted="x.y.0") is True
+    assert lab_core.has_at(doc=doc, dotted="x.missing") is False
+    assert lab_core.has_at(doc=doc, dotted="x.y.2") is False, "list index past end"
+    assert lab_core.has_at(doc=doc, dotted="x.y.k") is False, "non-int into list"
+    assert lab_core.has_at(doc=doc, dotted="x.y.1.z.deeper") is False, "scalar leaf"
+
+
+def check_build_manifest_every_genre_loads() -> None:
+    # Regression for #0082: the genre widget's curated subject_length_bars
+    # knob is absent from figuration/variation genres by design. build_manifest
+    # must omit it there, not abort — every genre must produce a manifest.
+    for genre in ("chaconne", "fugue_2", "full", "invention",
+                  "minuet", "prelude", "sinfonia"):
+        m: dict = lab_core.build_manifest(affect="Sehnsucht", genre=genre)
+        assert m["groups"], f"{genre}: build_manifest produced no groups"
+
+
+def check_optional_curated_knob_omitted_when_key_absent() -> None:
+    # invention defines subject_length_bars -> the genre widget exposes it;
+    # prelude (figuration) does not -> the widget must simply omit it.
+    inv: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    inv_genre: dict = {g["id"]: g for g in inv["groups"]}["genre"]
+    assert any(k["key"] == "subject_length_bars" for k in inv_genre["knobs"]), (
+        "invention defines subject_length_bars; the knob must appear"
+    )
+    pre: dict = lab_core.build_manifest(affect="Freude", genre="prelude")
+    pre_genre: dict = {g["id"]: g for g in pre["groups"]}["genre"]
+    assert not any(k["key"] == "subject_length_bars" for k in pre_genre["knobs"]), (
+        "prelude carries no subject_length_bars; the optional knob must be omitted"
+    )
+
+
+def check_required_curated_knob_missing_key_still_throws() -> None:
+    # Falsifiability: the optional escape hatch must not blanket-swallow a
+    # genuine typo. A curated knob without optional whose key is absent must
+    # still abort, exactly as get_at does today.
+    import pytest
+
+    doc: dict = {"present": 1}
+    with pytest.raises(AssertionError):
+        lab_core.get_at(doc=doc, dotted="absent_typo")
+
+
 def check_meta_lists_genres_affects_curves() -> None:
     meta: dict = lab_core.meta()
     assert "invention" in meta["genres"]

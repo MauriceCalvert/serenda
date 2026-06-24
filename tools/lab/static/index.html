@@ -307,7 +307,11 @@ function brief() {
 
 // ---------- manifest / knobs ----------
 async function loadManifest() {
-  const m = await api(`/api/manifest?affect=${encodeURIComponent($("affect").value)}&genre=${encodeURIComponent($("genre").value)}`);
+  // Surface a manifest failure as a red banner. Silently swallowing it left
+  // the panel area blank ("only displays titles") with no clue why.
+  const m = await api(`/api/manifest?affect=${encodeURIComponent($("affect").value)}&genre=${encodeURIComponent($("genre").value)}`)
+    .catch(e => { err(`manifest failed for ${$("genre").value}/${$("affect").value}: ${e.message}`); return null; });
+  if (!m) return;
   state.manifest = m;
   state.defaults = {}; state.knobInfo = {};
   for (const g of m.groups) for (const k of g.knobs) {

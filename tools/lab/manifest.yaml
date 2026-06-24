@@ -390,6 +390,10 @@ groups:
     note: "Structural skeleton the current genre hands every piece. These reshape all pieces of this genre at once, not a single seed - touch deliberately and re-audition."
     curated:
       - key: subject_length_bars
+        # Imitative genres only: figuration (prelude) and variation
+        # (chaconne, minuet) carry no subject, so this key is absent there
+        # by design — omit the knob rather than abort the manifest.
+        optional: true
         label: subject length (bars)
         min: 1
         max: 4
