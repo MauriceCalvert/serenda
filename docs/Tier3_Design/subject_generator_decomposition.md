@@ -225,6 +225,17 @@ Each subsection closes one section-6 gap with a concrete, byte-identity-gated
 plan. Grounded in a structural pass over `solver.py` / `generate.py` /
 `objective.py` (2026-06-24); the new facts are cited inline.
 
+> **Build status (2026-06-24).** The §7.1 proof foundation is BUILT and the
+> §7.5 model-snapshot unknown is RESOLVED — see the inline updates below. The
+> §7.2 dead-field quick win is DONE (`ascending_bias`/`oblique_motion_bonus`
+> removed, byte-identical). A new constraint emerged: the model-snapshot proved
+> the countersubject **suspension reification** and **strong-beat-dissonance**
+> blocks are unreachable through `compose()` (#0092) — Bob ruled them a
+> regression to RESTORE, not dead code. So the contributor refactor (§2) must
+> KEEP those blocks as live countersubject contributors; their restoration is a
+> separate, output-changing, operator-auditioned build, not part of the
+> byte-identical decomposition.
+
 ### 7.1 Prove the seams; do not assume them (addresses §6 bullet 1)
 
 The hazard is real: the inert-default discipline that guarantees byte-identity
@@ -328,14 +339,20 @@ withdrawn from the future wave.
 
 Per CLAUDE.md "Designing", applied recursively:
 
-- **The model-snapshot's own reproducibility is unproven.** §7.1 leans on
-  capturing the CpModel's ordered constraints/terms as a stable golden, but
-  whether OR-Tools emits constraint order and variable/constraint names
-  deterministically across runs (and across ortools versions) is not
-  established. A snapshot harness that itself flakes proves nothing — its
-  determinism must be validated before the refactor relies on it, and the input
-  set it covers (the guard's five are too few to exercise CS-suspension order)
-  is unspecified.
+- **~~The model-snapshot's own reproducibility is unproven.~~ RESOLVED
+  (2026-06-24).** Built as `tests/cs_solver_model_snapshot_test.py`: ortools
+  9.15 emits the CpModel deterministically run-to-run (`str(CpModel.Proto())`
+  built twice is byte-identical), and the representation embeds no
+  addresses/run-varying ids (variables are deterministic strings `d_0`,
+  `susp_rep_3`, `sbd_…` referenced by integer creation-index; constraints/terms
+  in emission order) — so it is committable as a golden and a constraint
+  re-order fails it even when the `.note` is unchanged (falsifiability
+  self-test included). The input-coverage gap is also closed: the byte-identity
+  guard is broadened to **12** inputs (5 + 7 countersubject-exercising). One new
+  finding (#0092): the suspension-reification and strong-beat-dissonance blocks
+  are unreachable through `compose()` — the model-snapshot's crafted
+  single-fixed-voice contexts are the ONLY thing that exercises them, which is
+  exactly the order-fragile surface the refactor most needs proven.
 - **The registry's type model for the two scorer asymmetries is unspecified.**
   The facts show (a) the weight-map key `sequence` and the candidate field
   `n_transposable_levels` are the same axis under different names, and (b)
