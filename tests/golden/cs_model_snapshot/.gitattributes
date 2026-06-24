@@ -1,0 +1,8 @@
+# CP-SAT model-snapshot goldens: the str(CpModel.Proto()) text the solver
+# emits, captured in constraint-emission order. The snapshot test writes them
+# with LF (newline="\n") and compares against a universal-newline read, so the
+# blob and working tree must both be LF for a fresh checkout to match. The
+# repo-wide `* text=auto` already stores them LF; this pins LF in the working
+# tree too, so a contributor's core.autocrlf cannot flip them and break the
+# exact-text comparison the golden relies on.
+*.model.txt text eol=lf

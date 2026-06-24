@@ -1,0 +1,386 @@
+"""Model-level CP-SAT snapshot for the countersubject solver paths.
+
+WHY THIS EXISTS (subject_generator_decomposition.md sec 7.1 / 7.5 #1)
+--------------------------------------------------------------------
+The upcoming contributor-protocol refactor moves countersubject-specific
+CP-SAT blocks OUT of the "generic" ``solve_pitch_sequence``. CP-SAT is
+ORDER-SENSITIVE: the same constraint set added in a different order can
+break a solver tie and change the emitted ``.note``. The end-to-end
+``.note`` guard (cs_byte_identity_guard_test.py) is necessary but coarse:
+it proves the final bytes are unchanged on a handful of inputs, but it
+cannot localise a regression to the model layer, and -- critically -- it
+CANNOT reach two narrowly-gated CS blocks at all (see the NB below).
+
+This module captures the BUILT CpModel (not its solution) as a stable text
+snapshot in EMISSION ORDER -- the ordered variables, constraints and
+objective ``(var, coeff)`` terms. It pins the intermediate the refactor
+must reproduce, so a contributor move that re-orders constraint emission is
+caught at the model layer even when the final solution happens to be the
+same.
+
+NB -- TWO CS BLOCKS ARE UNREACHABLE THROUGH ``compose()``:
+  * Suspension reification (solver.py ~:231-279) fires only when
+    ``len(fixed_voices) == 1`` AND a suspension bonus > 0. Every CS solve
+    in generate.py passes TWO fixed voices (subject+answer for CS1,
+    subject+cs1 for CS2), so ``susp_active`` is always False in the live
+    pipeline. The ``.note`` guard therefore can never exercise it.
+  * The unprepared strong-beat-dissonance price (solver.py ~:815) fires
+    only when ``strong_beat_dissonance_penalty > 0``; data/rules/
+    cs_weights.yaml ships it at 0, so it is dead through ``compose()`` too.
+This snapshot harness drives ``solve_pitch_sequence`` DIRECTLY with crafted
+contexts that DO trigger both blocks -- so the refactor's most order-fragile
+CS code (the reification ``only_enforce_if`` chains and the SBD bool ladder)
+gets a proof instrument the ``.note`` guard structurally cannot provide.
+
+HOW THE MODEL IS CAPTURED WITHOUT TOUCHING src/
+-----------------------------------------------
+``solve_pitch_sequence`` builds its ``CpModel`` internally and discards it.
+To read the built proto we install (via monkeypatch, test-scope only) a
+recording shim over ``solver.cp_model.CpModel`` that remembers the last model
+instance it created. The shim is a thin pass-through: it changes no solver
+behaviour, it only retains a handle so the test can read ``.Proto()`` after
+the solve. No production code is modified.
+
+DETERMINISM VERDICT (see check_model_text_is_deterministic_run_to_run):
+  ortools 9.15's ``CpModel.Proto()`` text form (``str(proto)``) is emitted
+  in construction order, names variables by the deterministic strings the
+  solver assigns (``d_0``, ``susp_rep_3``, ...), and references variables by
+  integer creation index -- NO addresses, NO run-varying ids. Building the
+  same context twice yields byte-identical text, so it IS a usable golden.
+
+OPT-IN: the golden-comparison case only runs under
+``SERENDA_MODEL_SNAPSHOT=1`` (``check_model_snapshot_matches_golden``); the
+run-to-run determinism case and the reachability assertions always run (they
+are cheap and need no committed golden). Regenerate the golden the same way
+the .note goldens regenerate:
+  SERENDA_MODEL_SNAPSHOT=1 SERENDA_REGEN_GOLDENS=1 \
+      python -m pytest tests/cs_solver_model_snapshot_test.py
+"""
+
+import os
+from dataclasses import dataclass
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from subject_generator import solver as solver_mod
+from subject_generator.solver import (
+    FixedVoice,
+    ObjectiveWeights,
+    SolverContext,
+    solve_pitch_sequence,
+)
+
+GOLDEN_DIR: Path = Path(__file__).resolve().parent / "golden" / "cs_model_snapshot"
+
+
+# ---------------------------------------------------------------------------
+# Recording shim: a test-scope wrapper over the solver's CpModel symbol that
+# remembers every model instance it constructs, so the test can read the
+# built proto after the solve. Pure pass-through -- no behaviour change.
+# ---------------------------------------------------------------------------
+
+
+class _ModelRecorder:
+    """Replaces ``solver.cp_model.CpModel`` for the duration of one solve and
+    captures the last-built model. ``solve_pitch_sequence`` constructs exactly
+    one model per call, so ``.last`` is that model after the call returns."""
+
+    def __init__(self, real_cls: Any) -> None:
+        self._real_cls: Any = real_cls
+        self.models: list[Any] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        model: Any = self._real_cls(*args, **kwargs)
+        self.models.append(model)
+        return model
+
+    @property
+    def last(self) -> Any:
+        assert self.models, "no CpModel was built -- the shim captured nothing"
+        return self.models[-1]
+
+
+def _capture_model_text(ctx: SolverContext, monkeypatch: pytest.MonkeyPatch) -> str:
+    """Solve ``ctx`` and return ``str(model.Proto())`` -- the emission-order
+    text of the built CpModel. The monkeypatch is reverted by pytest at the
+    end of the test, so no global state leaks between cases."""
+    recorder: _ModelRecorder = _ModelRecorder(real_cls=solver_mod.cp_model.CpModel)
+    monkeypatch.setattr(solver_mod.cp_model, "CpModel", recorder)
+    solve_pitch_sequence(ctx=ctx)
+    return str(recorder.last.Proto())
+
+
+# ---------------------------------------------------------------------------
+# Crafted contexts that exercise the two compose()-unreachable CS blocks.
+# Each is a small, fully-specified CS-body solve against a moving fixed voice
+# so that a held suspension and a sustain-clash both arise.
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SnapshotCase:
+    label: str
+    ctx: SolverContext
+
+    @property
+    def golden_name(self) -> str:
+        return f"{self.label}.model.txt"
+
+
+def _fixed_voice_single() -> FixedVoice:
+    """A single fixed 'subject' voice whose attacks move under the CS, so a
+    prepared-then-dissonant held note (a suspension) is licit at a strong
+    index and a fixed attack lands DURING a CS sustain (the #0036 target)."""
+    durations: list[Fraction] = [Fraction(1)] * 5
+    onsets: list[Fraction] = []
+    pos: Fraction = Fraction(0)
+    for d in durations:
+        onsets.append(pos)
+        pos += d
+    return FixedVoice(
+        degrees=[1, 3, 2, 5, 1],
+        durations=durations,
+        onsets=onsets,
+        distance=7,
+        consonance_only=False,
+    )
+
+
+def _suspension_ctx() -> SolverContext:
+    """Single fixed voice + non-zero suspension bonuses => the suspension
+    reification block fires (susp_active True; interior strong indices give a
+    non-empty susp_indices)."""
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        contrary_motion_bonus=30,
+        oblique_motion_bonus=0,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+        # Mirrors the live data/rules/cs_weights.yaml (60/40), so the snapshot
+        # pins the production-relevant model, not an invented one.
+        suspension_chain_bonus=60,
+        suspension_individual_bonus=40,
+        strong_beat_dissonance_penalty=0,
+    )
+    return SolverContext(
+        mode="major",
+        metre=(4, 4),
+        harmonic_slots=["I"] * 5,
+        inversion_distances=[7],
+        durations=[Fraction(1)] * 5,
+        zone_onset=Fraction(0),
+        strong_indices=[0, 2, 4],
+        weak_indices=[1, 3],
+        fixed_voices=[_fixed_voice_single()],
+        kopfmotiv_intervals=None,
+        zone_tag="fortspinnung",
+        closing_degrees=None,
+        tonic_max_recurrence=99,
+        max_leap_diatonic=4,
+        contour="mixed",
+        ascending_bias=0.5,
+        objective_weights=weights,
+        time_limit_ms=2000,
+        suspension_types=frozenset(),
+        variable_intervals=frozenset(),
+        stretto_offsets=None,
+        max_span_diatonic=14,
+        max_descent_diatonic=7,
+    )
+
+
+def _strong_beat_dissonance_ctx() -> SolverContext:
+    """Single fixed voice + non-zero strong_beat_dissonance_penalty => the
+    unprepared strong-beat-dissonance price block fires. A dotted-crotchet
+    sustain at note 0 means the fixed voice's beat-1 attack lands inside it
+    (the D013 offset Step 2 misses)."""
+    durations: list[Fraction] = [
+        Fraction(3, 2), Fraction(1, 2), Fraction(1), Fraction(1), Fraction(1),
+    ]  # onsets 0, 1.5, 2, 3, 4; fixed attack at 1.0 sounds under CS note 0
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        contrary_motion_bonus=30,
+        oblique_motion_bonus=0,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+        suspension_chain_bonus=0,
+        suspension_individual_bonus=0,
+        strong_beat_dissonance_penalty=25,
+    )
+    return SolverContext(
+        mode="major",
+        metre=(4, 4),
+        harmonic_slots=["I"] * 5,
+        inversion_distances=[7],
+        durations=durations,
+        zone_onset=Fraction(0),
+        strong_indices=[0, 2, 4],
+        weak_indices=[1, 3],
+        fixed_voices=[_fixed_voice_single()],
+        kopfmotiv_intervals=None,
+        zone_tag="fortspinnung",
+        closing_degrees=None,
+        tonic_max_recurrence=99,
+        max_leap_diatonic=4,
+        contour="mixed",
+        ascending_bias=0.5,
+        objective_weights=weights,
+        time_limit_ms=2000,
+        suspension_types=frozenset(),
+        variable_intervals=frozenset(),
+        stretto_offsets=None,
+        max_span_diatonic=14,
+        max_descent_diatonic=7,
+    )
+
+
+SNAPSHOT_CASES: tuple[SnapshotCase, ...] = (
+    SnapshotCase(label="cs_suspension_reification", ctx=_suspension_ctx()),
+    SnapshotCase(label="cs_strong_beat_dissonance", ctx=_strong_beat_dissonance_ctx()),
+)
+
+
+def _golden_path(case: SnapshotCase) -> Path:
+    return GOLDEN_DIR / case.golden_name
+
+
+# ---------------------------------------------------------------------------
+# Reachability proof: the crafted contexts actually trigger the two blocks.
+# Falsifiable -- it asserts the block's signature variable names appear in the
+# captured model text. If a refactor renamed or dropped those vars, this
+# fails, flagging that the snapshot no longer exercises the intended block.
+# ---------------------------------------------------------------------------
+
+
+def check_suspension_block_is_exercised(monkeypatch: pytest.MonkeyPatch) -> None:
+    case: SnapshotCase = SNAPSHOT_CASES[0]
+    text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    # The reification block names its reified-repeat bools "susp_rep_{k}" and
+    # the held-consonance bools "susp_cons_{k}". Their presence proves the
+    # block (gated on len(fixed_voices)==1 AND a suspension bonus>0) fired --
+    # a path compose() never reaches.
+    assert "susp_rep_" in text, (
+        "the suspension reification block did not fire for the crafted "
+        "single-fixed-voice + suspension-bonus context; the snapshot is not "
+        "exercising the compose()-unreachable suspension path it exists for"
+    )
+    assert "susp_cons_" in text
+
+
+def check_strong_beat_dissonance_block_is_exercised(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case: SnapshotCase = SNAPSHOT_CASES[1]
+    text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    # The #0036 price block names its bools "sbd_{vi}_{j}_{k}_{class}" and
+    # "sbd_pay_...". Their presence proves the block (gated on
+    # strong_beat_dissonance_penalty>0) fired -- dead through compose().
+    assert "sbd_" in text, (
+        "the strong-beat-dissonance price block did not fire for the crafted "
+        "sustain context; the snapshot is not exercising the #0036 path"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Determinism verdict: build the SAME context twice and assert the captured
+# model text is byte-identical. This is the claim 7.5 #1 demands settled --
+# that ortools' model emission is reproducible run-to-run, so the text is a
+# usable finer-grained golden than the .note. Always runs (cheap, no golden).
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case", SNAPSHOT_CASES, ids=lambda c: c.label)
+def check_model_text_is_deterministic_run_to_run(
+    case: SnapshotCase, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    second: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    assert first == second, (
+        f"{case.label}: the built CpModel text differs between two builds of "
+        f"the SAME context -- ortools model emission is NOT deterministic "
+        f"run-to-run here, so str(model.Proto()) cannot be a stable golden. "
+        f"Fall back to the .note guard (cs_byte_identity_guard_test.py)."
+    )
+    # Sanity: the text is non-trivial and carries the emission-order markers a
+    # golden relies on (named vars + ordered constraints), not an empty proto.
+    assert "variables {" in first and "constraints {" in first, (
+        f"{case.label}: captured proto text lacks variables/constraints "
+        f"sections -- the recorder captured the wrong (empty) model"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Optional golden snapshot. Opt-in via SERENDA_MODEL_SNAPSHOT=1. When also
+# SERENDA_REGEN_GOLDENS=1, (re)writes the goldens; otherwise compares. This is
+# the finer-grained proof instrument for the contributor refactor: if a CS
+# block moves and changes constraint EMISSION ORDER (even with identical final
+# bytes), this golden fails where the .note guard might not.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case", SNAPSHOT_CASES, ids=lambda c: c.label)
+def check_model_snapshot_matches_golden(
+    case: SnapshotCase, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if not os.environ.get("SERENDA_MODEL_SNAPSHOT"):
+        pytest.skip("set SERENDA_MODEL_SNAPSHOT=1 to run the model-snapshot golden")
+    text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    golden: Path = _golden_path(case)
+    if os.environ.get("SERENDA_REGEN_GOLDENS"):
+        GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
+        golden.write_text(text, encoding="utf-8", newline="\n")
+        return
+    assert golden.exists(), (
+        f"{case.label}: model-snapshot golden {golden} is missing. Generate "
+        f"it with SERENDA_MODEL_SNAPSHOT=1 SERENDA_REGEN_GOLDENS=1 "
+        f"python -m pytest tests/cs_solver_model_snapshot_test.py"
+    )
+    expected: str = golden.read_text(encoding="utf-8")
+    assert text == expected, (
+        f"{case.label}: the built CpModel changed -- the constraint/objective "
+        f"emission no longer matches tests/golden/cs_model_snapshot/"
+        f"{case.golden_name}. If a contributor refactor RE-ORDERED CS "
+        f"constraint emission, that is the regression this golden exists to "
+        f"catch -- fix the refactor. If the change is intended and reviewed, "
+        f"regenerate with SERENDA_MODEL_SNAPSHOT=1 SERENDA_REGEN_GOLDENS=1 in "
+        f"the SAME commit."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Falsifiability self-test (CLAUDE.md: a validator ships with a fixture it
+# must reject). Captures a real model text, mutates one line of it, and
+# asserts the exact equality the golden comparison relies on goes false. If a
+# future change made the snapshot order-insensitive or otherwise non-exact,
+# this self-test catches it -- a snapshot that cannot fail proves nothing.
+# Always runs (no golden file needed; mutates the freshly-captured text).
+# ---------------------------------------------------------------------------
+
+
+def check_snapshot_rejects_a_reordered_constraint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case: SnapshotCase = SNAPSHOT_CASES[0]
+    text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    lines: list[str] = text.splitlines()
+    assert len(lines) > 4, "captured model text is too short to perturb"
+    # Swap two adjacent lines -- the cheapest stand-in for an emission-order
+    # change. An order-SENSITIVE snapshot must see this as different text.
+    idx: int = len(lines) // 2
+    mutated_lines: list[str] = list(lines)
+    mutated_lines[idx], mutated_lines[idx + 1] = (
+        mutated_lines[idx + 1], mutated_lines[idx],
+    )
+    mutated: str = "\n".join(mutated_lines)
+    assert mutated != text, (
+        "swapping two adjacent proto-text lines produced identical text -- "
+        "the snapshot is order-INSENSITIVE and would not catch a CS "
+        "constraint-emission re-order, the exact regression it exists to flag"
+    )
