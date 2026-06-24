@@ -5,7 +5,7 @@ severity: low
 scope: subject_generator, planner
 rules: [A007]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Eighteen unreferenced module-level symbols (and one whole module) are dead
@@ -44,3 +44,22 @@ Delete each symbol after re-confirming zero references; cascade to imports
 and helpers that become zero-ref as a result; delete a whole module when its
 surface goes empty. Removing unreferenced code cannot change output —
 behaviour-preserving by construction; the full suite must stay green.
+
+## Resolution
+
+Merged @99bf729 (branch commit 2144815). **-1016 LOC**, all pure deletions:
+
+- Whole modules removed: `stretto_analyser.py` (218) and
+  `stretto_constraints.py` (325) — neither was imported anywhere; the live
+  `score_stretto` references are to `score_stretto_viability`, a distinct
+  symbol, untouched.
+- In-file symbols + their zero-ref cascades removed from `harmony.py`,
+  `cells.py` (cascade: `adjust_cell_pitches`, `_score_cell_quality`,
+  `_preserves_cell_contour` + dead imports), `kopfmotiv.py`, `metre.py`,
+  `subject_checker.py`, `subject_writer.py`, `subject_yaml.py` (kept —
+  `save_subject_yaml` is live, only `load_subject_yaml` removed),
+  `cadence_planner.py`, `formal_planner.py`, `thematic_transform.py`.
+- Nothing skipped for live references. Suite green (773 passed),
+  `validate.py` OK, and `full.yaml` seed 13 produced a `.note`/`.mid`
+  **byte-identical** to the pre-change baseline.
+
