@@ -218,3 +218,149 @@ Per CLAUDE.md "Designing":
 - **The shared `subject_checker` cluster (section 3.3) has no measured churn
   evidence here.** It is an A007 smell by inspection; before promoting a facade,
   confirm it actually co-changes rather than being a stable shared import.
+
+## 7. Propositions addressing section 6
+
+Each subsection closes one section-6 gap with a concrete, byte-identity-gated
+plan. Grounded in a structural pass over `solver.py` / `generate.py` /
+`objective.py` (2026-06-24); the new facts are cited inline.
+
+### 7.1 Prove the seams; do not assume them (addresses §6 bullet 1)
+
+The hazard is real: the inert-default discipline that guarantees byte-identity
+today (a CS term defaulted to 0 = no behaviour change) is exactly what the
+contributor refactor dismantles, and CP-SAT is **order-sensitive** — two model
+builds that add the *same* constraint set in a *different order* can break a
+solver tie and change the emitted `.note`. So the `.note` guard alone is
+necessary but not sufficient locality: it cannot tell a transparent move from a
+lucky one on five inputs.
+
+Two-part proposition:
+
+1. **A model/score characterization snapshot, landed BEFORE any seam.** For the
+   solver: a test that captures, for a fixed input set, the **ordered** list of
+   constraints and objective `(var, coeff)` terms the model build emits (the
+   CpModel, not its solution). For the scorer: a snapshot of each candidate's
+   five normalised components + weighted total + tie-break key. These pin the
+   *intermediate* the refactor must reproduce, localising a regression to the
+   model/score layer instead of only the final bytes. This is the falsifiable
+   fixture the validator rule demands for the refactor itself.
+2. **Strangler-fig in two phases, guard + snapshot after each.**
+   - *Phase A — wrap in place.* Introduce the `ModelContribution` protocol (and
+     the scoring registry) but register the **existing inline blocks verbatim,
+     in the same module, in the same emission order**. Nothing moves package;
+     the model build merely iterates contributors that are the current blocks
+     lifted unchanged. Prove `.note` byte-identical AND the model snapshot
+     unchanged. This proves the *seam mechanism* is transparent before any code
+     relocates.
+   - *Phase B — relocate.* Move the CS contributors to `countersubject.py` and
+     the viewpoint functions to the registry, preserving order and content.
+     Because Phase A already proved the iteration transparent, Phase B is a pure
+     file-move of already-seamed callables. Guard + snapshot again.
+
+### 7.2 Decompose `SolverContext` first — it is the prerequisite (addresses §6 bullet 2)
+
+`SolverContext` is 28 fields (`solver.py:123-152`); the contributor protocol
+needs clean typed inputs, so this lands first. The structural pass shows 22/28
+group cleanly:
+
+- **Dead-field quick win (do first, byte-identical by construction):**
+  `SolverContext.ascending_bias` is declared and **never read** in the solver;
+  `ObjectiveWeights.oblique_motion_bonus` is declared and **gated nowhere**.
+  Delete both — 28→27, 15→14 — guard-proven (unread ⇒ no behaviour change).
+- **Named frozen sub-objects:** `MelodicSpec` (the ~15 subject-melodic core:
+  mode, metre, harmonic_slots, durations, zone_onset, strong/weak_indices,
+  kopfmotiv_intervals, zone_tag, closing_degrees, contour, prefix/preceding,
+  the leap/recurrence caps), `RegisterBounds` (the 5 span/descent/pl-bounds),
+  `CounterpointSpec` (fixed_voices, suspension_types, variable_intervals,
+  stretto_offsets), with `objective_weights` + `time_limit_ms` at top level.
+- **Reclassify the seam fields the facts exposed.** `strong_indices`, `metre`,
+  `durations` are fundamentally melodic-rhythmic context that the CS terms also
+  read — they belong in `MelodicSpec`, and CS contributors read it
+  one-directionally (CS depends on core, never the reverse — the same inversion
+  §2 prescribes). `inversion_distances` is *not* CS-only: `consonant_cs_degrees`
+  reads it on every strong beat even with zero fixed voices (`solver.py:301`),
+  so it is part of the strong-beat-consonance **core** contributor, not
+  `CounterpointSpec`. Sequence the `ObjectiveWeights` split (§2 point 2) with
+  this so a CS contributor closes over `CounterpointSpec` + CS weights and a
+  core contributor over `MelodicSpec` + core weights.
+
+### 7.3 `generate.py` needs its own split, independent of the seams (addresses §6 bullet 3)
+
+Verdict from the pass: **yes, on its own.** `_generate_single_seed`
+(`generate.py:123-535`, ≈413 lines) is a god-function interleaving five
+pipeline phases (harmonic skeleton → km-rhythm → gesture seeds → kopfmotiv
+search → weights setup) with a multi-stage per-candidate accept/reject loop
+(answer → #0056 dud filter → CS1 → cell catalogue → pair-quality gate → CS2 →
+codetta → genre/episode gates). The rest of the file (`_attempt_pair`, the
+statement-walk authority) is already clean and small.
+
+Proposition — the same god-function decomposition the renderer just had, with
+pure-core accumulators:
+
+1. Extract the per-candidate loop body (`:221-532`) into
+   `_try_candidate(cand, seed_ctx) -> GeneratedSubjectPair | None` (the
+   accept/reject cascade; `None` = reject, the natural early-return shape).
+2. Extract the per-seed setup (`:139-220`) into `_prepare_seed(...) ->
+   _SeedContext` (a frozen bundle of the skeleton/rhythm/search/weights).
+3. `_generate_single_seed` becomes: `prepare → for cand in search: r =
+   _try_candidate(cand, ctx); if r: return r`.
+
+This is parallel to the two contract seams, NOT downstream of them — lowest
+coupling risk, so it can go first or independently. Guard-gated.
+
+### 7.4 Drop the `subject_checker` facade — it is premature (addresses §6 bullet 4)
+
+**Retracted.** Churn data settles it: `subject_checker.py` has been touched in
+**5 commits ever** (created 2026-03-25), and **zero** are a behavioural change
+to the four shared symbols — the co-changes with `kopfmotiv`/`objective` are all
+repo-wide mechanical sweeps (the SG reorg, the episode-integration bulk, the
+`__all__` sweep, dead-code removal). For contrast `kopfmotiv.py` has 18 commits
+and `objective.py` 14, each churning far more on its own. `subject_checker` is a
+**stable shared import**, not a coupling smell; the four symbols are already
+declared in its `__all__` (the safe wave did that), and that documentation is
+the correct, sufficient amount of formalisation. Building a facade would be
+abstraction with no recurring multi-file edit to absorb — premature by the
+project's own "search/measure before writing" discipline. This design point is
+withdrawn from the future wave.
+
+### 7.5 What these propositions still do not address
+
+Per CLAUDE.md "Designing", applied recursively:
+
+- **The model-snapshot's own reproducibility is unproven.** §7.1 leans on
+  capturing the CpModel's ordered constraints/terms as a stable golden, but
+  whether OR-Tools emits constraint order and variable/constraint names
+  deterministically across runs (and across ortools versions) is not
+  established. A snapshot harness that itself flakes proves nothing — its
+  determinism must be validated before the refactor relies on it, and the input
+  set it covers (the guard's five are too few to exercise CS-suspension order)
+  is unspecified.
+- **The registry's type model for the two scorer asymmetries is unspecified.**
+  The facts show (a) the weight-map key `sequence` and the candidate field
+  `n_transposable_levels` are the same axis under different names, and (b)
+  `melodic` is weighted but **excluded** from both tie-break tuples
+  (`objective.py:401-423`) — the tie-break is the four integer-count axes,
+  genre-permuted, not all five components. A registry must model "a viewpoint
+  that weights but does not tie-break" and "a viewpoint whose weight-name ≠ its
+  field-name" as first-class; §3 names these but does not design the type.
+- **The `_try_candidate` accept/reject cascade may have tighter inter-stage
+  coupling than `render_episode` did.** CS2 consumes CS1's output, the
+  pair-quality gate consumes the answer, etc.; whether the stage state bundles
+  into one frozen `_SeedContext` cleanly or carries genuine ordering
+  dependencies that resist a per-stage split is unverified. The renderer
+  precedent suggests it is doable, but the SG cascade is not the same shape.
+- **No success metric for the couplings is defined.** The whole premise is
+  fewer lockstep edits; that is a *prediction*. The proposition should commit to
+  a falsifiable target — after the seams, a CS-suspension change touches only
+  `countersubject.py` + the CS weights object, never `solver.py`; a new scoring
+  viewpoint is one registry entry, not four sites — and treat the coupling as
+  unclosed until a real feature change exercises it. Until then the churn
+  reduction is asserted, not measured.
+- **Sequencing across the three decompositions is only partially ordered.**
+  §7.2 (context split) must precede the `ObjectiveWeights` split which must
+  precede the contributor protocol (§7.1); §7.3 (`generate.py`) is independent.
+  But the contributor protocol's effect on CP-SAT emission order is the live
+  hazard, and the safe interleaving of "split the weights object" with "move the
+  CS block to a contributor" — without a transient state that changes order — is
+  not worked out here.
