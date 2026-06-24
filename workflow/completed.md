@@ -42,6 +42,27 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-24 (10:37) — Operator ear 2026-06-24: woven>round_robin; bars 16-18 hollow = #0081
+
+Operator audition 2026-06-24 of the Phase-4 renders (sinfonia seed 42):
+
+- WOVEN preferred over round_robin by ear ("better; bars 10-12 nice").
+  Phase 4's seed-varied lead rotation is an ear win on this seed â€” a
+  signal toward making woven the default after broader (multi-seed)
+  audition. Not flipped yet (one data point; plan ground rule: defaults
+  audition first).
+- Bars 16-18 "particularly poor" in BOTH renders (so not lead-rotation).
+  Diagnosed from the .note: the middle voice (tenor) is SILENT bars 17-22
+  (0 notes), and the bass voice sits at midi 71-79 (B4-G5) across 16-18
+  with no foundation â€” the texture collapses to two lines stacked high
+  over a hole. This is the deferred "middle silent ~17-22" rough edge;
+  filed as #0081 (HIGH) with the concrete repro.
+- The keyboard invention render is the known v1.6 duet "noodling" ceiling
+  (byte-identical to master) â€” not from this work; included only as the
+  no-regression check.
+
+No code change this entry â€” diagnosis + finding. validate.py OK.
+
 ## 2026-06-23 (23:53) — Phase 3c scoped as #0080 — chordal needs the joint voice-leader
 
 v1.7 Phase 3c assessment. The chordal homophony generator is filed as

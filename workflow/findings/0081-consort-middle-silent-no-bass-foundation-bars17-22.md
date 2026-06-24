@@ -1,0 +1,68 @@
+---
+id: 81
+slug: consort-middle-silent-no-bass-foundation
+severity: high
+scope: episode/solve, planner/entry
+rules: [D002, D010, D011]
+blocked_by: []
+disposition: open
+---
+
+# Three-voice consort: middle voice drops out and the bass loses its floor (hollow development)
+
+## Origin
+
+Operator ear audition 2026-06-24 of the sinfonia (seed 42, both
+round_robin and woven): "misses structure and direction; bass 16,17,18
+are particularly poor" — the same in both renders, so it is not a
+lead-rotation effect. This is the deferred "middle silent ~bars 17-22"
+rough edge ([[three-voice-texture-state]]) made into a concrete repro.
+
+## Current behaviour (the defect)
+
+Measured on `output/p4_sinf_rr/sinfonia_C_42.note`, bars 14-22:
+
+- **The middle voice (track 1, tenor) goes completely silent.** Notes per
+  bar: 14→5, 15→4, 16→2, **17→0, 18→0, 19→0, 20→0, 21→0, 22→0**. The
+  interior voice simply stops for six bars.
+- **The bass voice (track 2) abandons the bass register.** Across bars
+  16-18 it sounds B4-G5 (midi 71-79) — at or above the top voice — with
+  nothing under it. There is no harmonic floor.
+
+So the texture collapses to two lines stacked high with a hole where the
+foundation and the interior should be: top-heavy, directionless, hollow.
+This is the audible cost of the interim approach-B middle (the reactive
+layer goes quiet when it cannot place itself) compounded with a
+development span where the lowest voice carries a line up high and no
+voice is left to anchor the bass.
+
+## Requirement
+
+In a 3-voice consort the texture must keep a sounding interior voice and a
+harmonic floor through the development/episode spans — the interior does
+not drop out for six bars, and some voice anchors the bass when the
+nominal bass voice rises to carry a line (D002: the foundation is a
+propagated constraint, not optional fill; D011: voice-agnostic — the
+"bass role" is a function the texture must fill, not a fixed voice index).
+This is the layer where approach A (the joint-3 solve) earns its keep:
+the co-equal middle is solved with the outer pair rather than layered
+reactively and left to fall silent (OD-1, [[v1-7-texture-forces-cycle]]).
+
+## Repro
+
+`python tools/compose_cli.py briefs/sinfonia_probe.yaml --seed 42 --out
+output/x`; in `x/sinfonia_C_42.note`, track 1 has zero notes in bars
+17-22 and track 2 sounds midi 71-79 across bars 16-18.
+
+## Acceptance
+
+The 3-voice consort sustains three audible voices with a real bass floor
+through the development (no multi-bar interior dropout, no foundation-less
+span), operator-accepted by ear. Falsifiable fixture: a compose whose
+trace shows a >=2-bar window where an interior voice has zero notes while
+outer voices sound must be flagged (a coverage guard), and bars 17-22 of
+sinfonia seed 42 must clear it after the fix.
+
+Related: [[three-voice-texture-state]] (the deferred rough edge), #0079
+(consort below-floor — the other half of the bass problem), #0080 (the
+joint solver this shares), voice_instrument_model.md §4 (the bass role).
