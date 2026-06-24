@@ -599,6 +599,7 @@ def compose(
             metre=brief.metre,
             templates_path=CADENCE_TEMPLATES_PATH,
             harmonic_grid=plan.harmonic_grid,
+            scoring=scoring,
         )
         all_notes.extend(cadence_notes)
         tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)

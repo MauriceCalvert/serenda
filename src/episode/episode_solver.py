@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import product
 from pathlib import Path
 
 import yaml
@@ -2533,3 +2534,520 @@ def _voice_melodic_cost(
     else:
         total += contour_cost(curr_pl=cc, contour_target_pl=contour_t, config=cfg)
     return total
+
+
+# ---------------------------------------------------------------------------
+# Joint N-voice solve (approach A — v1.7 Phase 5c / #0081)
+# ---------------------------------------------------------------------------
+#
+# `solve_episode_pair` co-optimises TWO voices on the merged grid; the third
+# (consort middle) voice was layered reactively against the frozen outer pair
+# (`episode_renderer._layer_middle_voice`), and that reactive layer is exactly
+# what falls silent in #0081. OD-1 ruled approach A — the joint solve over
+# co-equal contenders — the destination. `solve_episode_joint` is that solve,
+# generalised to K co-equal FREE voices.
+#
+# It is the EPISODE solver: during an episode no voice states the subject, so
+# all present voices are co-equal contenders (K = voice_count). A voice that is
+# legitimately PRIOR — a continuo bass, a ground bass, a voice currently
+# stating the subject — is NOT a contender; it stays frozen context on the
+# existing `solve_episode_voice(frozen_neighbours=...)` path (the continuo-bass
+# exception, OD-1). So this function takes only free voices and no frozen
+# context: K here is the co-equal count, < voice_count whenever a prior voice
+# is present.
+#
+# The model is `solve_episode_pair`'s, lifted from one pair to every pair:
+#   * each free voice's full melodic cost via `_voice_melodic_cost` (the SAME
+#     follower-path cost every voice now pays — consolidating the two-cost-path
+#     trap, [[episode-solver-two-cost-paths]]: a term in only one path is inert
+#     for the others, and in a joint solve every voice is its own line);
+#   * every PAIRWISE term (motion, direct-perfect, dissonance, voice-crossing,
+#     perfect-on-strong) summed over all C(K,2) pairs, oriented by realised
+#     register (#0059); spacing (hard ceiling + soft cost) between ADJACENT
+#     voices in realised order only — soprano-to-bass distance is not a spacing
+#     fault, only neighbour distance is;
+#   * the hard vetoes — anti-stasis/suspension per voice, parallel-perfect
+#     (HC3) and similar-leap-into-perfect (HC6) over all pairs, pre-cadential
+#     strong-beat dissonance (R015, D012 cadence-scoped) over all pairs.
+# Beam-pruned per column exactly as the pair solve, so the joint state space
+# stays bounded (A005: deterministic, no RNG; the beam is order-stable).
+JointState = tuple[int, ...]  # flat (pp0, pv0, pp1, pv1, ...), one pair per voice
+
+
+def _joint_legal_anchor(
+    grid_pos: list[GridPosition], lo: int, hi: int, window: int, soft_last: bool,
+) -> tuple[list[list[int]], list[int | None]]:
+    """Per-grid-index (legal pls, soft-knot anchor) for one free voice. Mirrors
+    `solve_episode_pair._voice_legal`: a non-knot ranges freely; a knot is its
+    singleton skeleton pl, except a soft interior knot (or the last knot when
+    soft_last) which may deviate within +/-window and pays the pull toward its
+    anchor (#0054). The first knot (the seed) is always the hard anchor."""
+    gn: int = len(grid_pos)
+    legal: list[list[int]] = []
+    anchor: list[int | None] = []
+    for i, gp in enumerate(grid_pos):
+        if not gp.is_knot:
+            legal.append(list(range(lo, hi + 1)))
+            anchor.append(None)
+            continue
+        assert gp.knot_pl is not None
+        kpl: int = gp.knot_pl
+        is_interior: bool = 0 < i < gn - 1
+        is_soft_last: bool = soft_last and i == gn - 1 and i > 0
+        if window > 0 and (is_interior or is_soft_last):
+            win: list[int] = [
+                pl for pl in range(kpl - window, kpl + window + 1) if lo <= pl <= hi
+            ]
+            legal.append(win if win else [kpl])
+            anchor.append(kpl)
+        else:
+            legal.append([kpl])
+            anchor.append(None)
+    return legal, anchor
+
+
+def solve_episode_joint(
+    voices: list[PairVoiceInput],
+    metre: tuple[int, int],
+    mode: str,
+    phrase_position_start: float = 0.0,
+    phrase_position_end: float = 1.0,
+    config: SolverConfig | None = None,
+    debug_label: str | None = None,
+) -> tuple[SolverResult, ...] | None:
+    """Co-optimise K co-equal free voices on their merged attack grid
+    (approach A, OD-1). `voices` is in nominal register order, TOP FIRST
+    (index 0 = highest); that order is the voice-crossing contract (voice a
+    should sound above voice b for a < b). Returns one SolverResult per voice,
+    sampled at that voice's OWN grid, or None when the hard constraints admit
+    no path. K=2 is handled by `solve_episode_pair` (untouched, byte-identical
+    corpus); the renderer routes here only at K>=3.
+
+    Each voice's melodic cost fires at its own attacks; the pairwise costs and
+    the hard parallel / strong-beat-dissonance vetoes fire on the realised
+    vertical at every merged position, folded over all voice pairs. The
+    register frame is shared (#0059): a voice's pl `c` realises at diatonic
+    position `voices[i].base_pos + c`, so spacing and crossing compare realised
+    positions, while pitch-class facts (dissonance, parallels) go through
+    `_pl_to_degree` and are anchor-independent. A free voice may suspend
+    (repeat into a licensed strong-beat dissonance resolving down by step) —
+    voice-agnostic (D011), unlike the pair where only the follower may.
+    """
+    cfg: SolverConfig = config if config is not None else load_solver_config()
+    k: int = len(voices)
+    assert k >= 2, "joint solve needs at least two co-equal voices"
+
+    grids: list[list[GridPosition]] = [
+        _build_grid(
+            rhythm_grid=v.rhythm_grid, knots=v.knots, metre=metre,
+            chord_tones_per_beat=v.chord_tones_per_beat,
+            leading_tone_per_beat=v.leading_tone_per_beat,
+        )
+        for v in voices
+    ]
+    lows: list[int] = [
+        min([v.pl_low] + [kn.pitch_level for kn in v.knots]) for v in voices
+    ]
+    highs: list[int] = [
+        max([v.pl_high] + [kn.pitch_level for kn in v.knots]) for v in voices
+    ]
+    contours: list[list[int]] = [
+        _compute_contour_targets(
+            grid=grids[i], pl_low=lows[i], pl_high=highs[i],
+            contour_apex=voices[i].contour_apex,
+            contour_apex_pos=voices[i].contour_apex_pos,
+        )
+        for i in range(k)
+    ]
+    onset_idx: list[dict[Fraction, int]] = [
+        {gp.onset: j for j, gp in enumerate(grids[i])} for i in range(k)
+    ]
+    merged: list[Fraction] = sorted(set().union(*[set(d) for d in onset_idx]))
+    n: int = len(merged)
+    assert all(merged[0] == grids[i][0].onset for i in range(k)), (
+        "every voice must open on the merged grid's first onset"
+    )
+    assert all(grids[i][0].is_knot for i in range(k)), (
+        "every voice's first grid position must be a knot (the seed vertical)"
+    )
+    beat: list[str] = [classify_beat(onset=o, metre=metre) for o in merged]
+
+    legals: list[list[list[int]]] = []
+    anchors: list[list[int | None]] = []
+    for i in range(k):
+        lg, an = _joint_legal_anchor(
+            grids[i], lows[i], highs[i], voices[i].knot_window,
+            voices[i].knot_soft_last,
+        )
+        legals.append(lg)
+        anchors.append(an)
+
+    ods: list[int] = [v.opening_degree for v in voices]
+    bases: list[int] = [v.base_pos for v in voices]
+    pulls: list[float] = [v.knot_pull for v in voices]
+    # A soft last knot is steered by its pull, not pinned as a hard final.
+    finals: list[int | None] = [
+        None if voices[i].knot_soft_last and voices[i].knot_window > 0
+        else (voices[i].final_pl if voices[i].final_pl is not None
+              else grids[i][-1].knot_pl)
+        for i in range(k)
+    ]
+
+    n_minus1: int = max(n - 1, 1)
+
+    seeds: list[int] = [grids[i][0].knot_pl for i in range(k)]
+    assert all(s is not None for s in seeds), "every voice must open on a knot"
+    seed: JointState = tuple(x for s in seeds for x in (s, s))
+
+    cost_map: list[dict[JointState, float]] = [{} for _ in range(n)]
+    pred_map: list[dict[JointState, JointState | None]] = [{} for _ in range(n)]
+    cost_map[0][seed] = 0.0
+    pred_map[0][seed] = None
+
+    tritone_set: frozenset[frozenset[int]] = (
+        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    )
+
+    for p in range(1, n):
+        o: Fraction = merged[p]
+        bs: str = beat[p]
+        prev_bs: str = beat[p - 1]
+        phrase_frac: float = phrase_position_start + (
+            (phrase_position_end - phrase_position_start) * (p / n_minus1)
+        )
+        phrase_frac_prev: float = phrase_position_start + (
+            (phrase_position_end - phrase_position_start) * ((p - 1) / n_minus1)
+        )
+
+        idx: list[int | None] = [onset_idx[i].get(o) for i in range(k)]
+        att: list[bool] = [idx[i] is not None for i in range(k)]
+        pp_real: list[bool] = [att[i] and idx[i] >= 2 for i in range(k)]
+        cand_base: list[list[int] | None] = [
+            legals[i][idx[i]] if att[i] else None for i in range(k)
+        ]
+        anchor_p: list[int | None] = [
+            anchors[i][idx[i]] if att[i] else None for i in range(k)
+        ]
+        chord_t: list[frozenset[int] | None] = [
+            grids[i][idx[i]].chord_tones if att[i] else None for i in range(k)
+        ]
+        lt_deg: list[int | None] = [
+            grids[i][idx[i]].leading_tone_degree if att[i] else None
+            for i in range(k)
+        ]
+        figure_t: list[int | None] = [
+            (voices[i].figure_targets[idx[i]]
+             if att[i] and voices[i].figure_targets is not None else None)
+            for i in range(k)
+        ]
+        contour_t: list[int] = [
+            contours[i][idx[i]] if att[i] else 0 for i in range(k)
+        ]
+
+        curr_cost: dict[JointState, float] = {}
+        curr_pred: dict[JointState, JointState | None] = {}
+
+        for st, base_cost in cost_map[p - 1].items():
+            pv: list[int] = [st[2 * i + 1] for i in range(k)]
+            pp: list[int] = [st[2 * i] for i in range(k)]
+            cands: list[list[int]] = [
+                cand_base[i] if att[i] else [pv[i]] for i in range(k)
+            ]
+            pv_deg: list[int] = [
+                _pl_to_degree(pl=pv[i], opening_degree=ods[i]) for i in range(k)
+            ]
+
+            for combo in product(*cands):
+                # --- HARD: anti-stasis / suspension license (per voice) ---
+                vetoed: bool = False
+                susp_chain: float = 0.0
+                for i in range(k):
+                    if not att[i]:
+                        continue
+                    # Suspension resolution: a voice that repeated last attack
+                    # (it suspended) may only step down now (R015).
+                    if pp_real[i] and pp[i] == pv[i] and combo[i] != pv[i] - 1:
+                        vetoed = True
+                        break
+                    if combo[i] != pv[i]:
+                        continue
+                    # A repeat is admitted only as a licensed suspension: a
+                    # strong beat in the suspension zone, dissonant against at
+                    # least one other sounding voice, not already chained.
+                    if not (bs == "strong" and phrase_frac >= cfg.suspension_zone_onset):
+                        vetoed = True
+                        break
+                    if pp_real[i] and pp[i] == pv[i]:
+                        vetoed = True
+                        break
+                    deg_i: int = pv_deg[i]
+                    diss_any: bool = False
+                    for j in range(k):
+                        if j == i:
+                            continue
+                        deg_j: int = _pl_to_degree(pl=combo[j], opening_degree=ods[j])
+                        r_i: int = bases[i] + combo[i]
+                        r_j: int = bases[j] + combo[j]
+                        up_d, lo_d = (deg_i, deg_j) if r_i >= r_j else (deg_j, deg_i)
+                        if (
+                            frozenset({deg_i, deg_j}) in tritone_set
+                            or (up_d - lo_d) % 7 not in CONSONANT_INTERVAL_CLASSES
+                        ):
+                            diss_any = True
+                            break
+                    if not diss_any:
+                        vetoed = True
+                        break
+                    if pp_real[i] and pp[i] == pv[i] + 1:
+                        susp_chain += cfg.suspension_chain_reward
+                if vetoed:
+                    continue
+
+                r_now: list[int] = [bases[i] + combo[i] for i in range(k)]
+                r_prev: list[int] = [bases[i] + pv[i] for i in range(k)]
+                degs_now: list[int] = [
+                    _pl_to_degree(pl=combo[i], opening_degree=ods[i]) for i in range(k)
+                ]
+
+                # --- HARD: spacing ceiling between adjacent voices (realised) ---
+                order: list[int] = sorted(range(k), key=lambda i: r_now[i])
+                for a, b in zip(order, order[1:]):
+                    if r_now[b] - r_now[a] > cfg.max_spacing:
+                        vetoed = True
+                        break
+                if vetoed:
+                    continue
+
+                # --- HARD: all-pair parallel-perfect (HC3) and HC6 ---
+                for a in range(k):
+                    for b in range(a + 1, k):
+                        a_dir: int = combo[a] - pv[a]
+                        b_dir: int = combo[b] - pv[b]
+                        if a_dir == 0 or b_dir == 0:
+                            continue
+                        if (a_dir > 0) != (b_dir > 0):
+                            continue
+                        if r_now[a] >= r_now[b]:
+                            up, lo = a, b
+                        else:
+                            up, lo = b, a
+                        prev_iv: int = (
+                            _pl_to_degree(pl=pv[up], opening_degree=ods[up])
+                            - _pl_to_degree(pl=pv[lo], opening_degree=ods[lo])
+                        ) % 7
+                        curr_iv: int = (degs_now[up] - degs_now[lo]) % 7
+                        if (
+                            prev_iv in PERFECT_INTERVAL_CLASSES
+                            and curr_iv in PERFECT_INTERVAL_CLASSES
+                            and prev_iv == curr_iv
+                        ):
+                            vetoed = True
+                            break
+                        if (
+                            abs(a_dir) >= 2 and abs(b_dir) >= 2
+                            and curr_iv in PERFECT_INTERVAL_CLASSES
+                        ):
+                            vetoed = True
+                            break
+                    if vetoed:
+                        break
+                if vetoed:
+                    continue
+
+                # --- HARD: pre-cadential strong-beat dissonance (R015, D012
+                # cadence-scoped) on the departed vertical, over all pairs. The
+                # dissonance must be provably unprepared: a resolver (an
+                # attacking voice in the pair) with a known approach must treat
+                # it (suspension / accented passing), else it is vetoed. When no
+                # attacker has an in-solve approach the preparation is
+                # cross-boundary and the vertical is not provably unprepared. ---
+                if prev_bs == "strong" and phrase_frac_prev >= cfg.cadence_onset:
+                    for a in range(k):
+                        for b in range(a + 1, k):
+                            if r_prev[a] >= r_prev[b]:
+                                up, lo = a, b
+                            else:
+                                up, lo = b, a
+                            up_pd: int = _pl_to_degree(pl=pv[up], opening_degree=ods[up])
+                            lo_pd: int = _pl_to_degree(pl=pv[lo], opening_degree=ods[lo])
+                            if not _vertical_dissonant(up_pd, lo_pd, mode):
+                                continue
+                            approach_known: bool = False
+                            treated: bool = False
+                            for v_idx in (a, b):
+                                if not att[v_idx]:
+                                    continue
+                                if pp_real[v_idx]:
+                                    approach_known = True
+                                if _dissonance_treated(
+                                    approach_pl=(pp[v_idx] if pp_real[v_idx] else None),
+                                    voice_pl=pv[v_idx], departure_pl=combo[v_idx],
+                                ):
+                                    treated = True
+                            if approach_known and not treated:
+                                vetoed = True
+                                break
+                        if vetoed:
+                            break
+                    if vetoed:
+                        continue
+
+                # === SOFT COSTS ===
+                c: float = base_cost + susp_chain
+
+                # Soft-knot pull (#0054): a deviating soft knot pays toward its
+                # skeleton pitch.
+                for i in range(k):
+                    if anchor_p[i] is not None and combo[i] != anchor_p[i]:
+                        c += pulls[i] * abs(combo[i] - anchor_p[i])
+
+                # Each attacking voice's full melodic cost (the consolidated
+                # follower-path cost — every co-equal voice pays it).
+                for i in range(k):
+                    if not att[i]:
+                        continue
+                    c += _voice_melodic_cost(
+                        pp=(pp[i] if pp_real[i] else None), pv=pv[i], cc=combo[i],
+                        deg=degs_now[i], beat=bs, phrase_frac=phrase_frac,
+                        final_pl=finals[i],
+                        chord_tones=chord_t[i], lt_deg=lt_deg[i],
+                        figure_t=figure_t[i], contour_t=contour_t[i], cfg=cfg,
+                        pp_deg=(_pl_to_degree(pl=pp[i], opening_degree=ods[i])
+                                if pp_real[i] else None),
+                        pv_deg=pv_deg[i], mode=mode,
+                    )
+
+                # Pairwise costs on the realised vertical, summed over all pairs.
+                # Spacing is adjacent-only (handled inside via realised order
+                # being irrelevant to the soft curve — every pair's distance is
+                # priced, but the hard ceiling above already bounds non-adjacent
+                # pairs; the soft spacing curve on a wide soprano-bass pair adds
+                # only the benign "wide" term, matching the pair solve's single
+                # pairing being the adjacent one).
+                for a in range(k):
+                    for b in range(a + 1, k):
+                        if r_now[a] >= r_now[b]:
+                            up, lo = a, b
+                        else:
+                            up, lo = b, a
+                        up_cd: int = degs_now[up]
+                        lo_cd: int = degs_now[lo]
+                        curr_iv2: int = (up_cd - lo_cd) % 7
+                        a_dir2: int = combo[a] - pv[a]
+                        b_dir2: int = combo[b] - pv[b]
+
+                        c += motion_cost(
+                            prev_follower_pl=pv[b], curr_follower_pl=combo[b],
+                            prev_leader_pl=pv[a], curr_leader_pl=combo[a], config=cfg,
+                        )
+                        if (
+                            a_dir2 != 0 and b_dir2 != 0 and (a_dir2 > 0) == (b_dir2 > 0)
+                            and curr_iv2 in PERFECT_INTERVAL_CLASSES
+                        ):
+                            c += cfg.direct_perfect_cost
+                        if bs == "strong" and curr_iv2 in PERFECT_INTERVAL_CLASSES:
+                            c += cfg.perfect_on_strong_cost
+
+                # Spacing soft cost: adjacent realised pairs only.
+                for a, b in zip(order, order[1:]):
+                    c += spacing_cost(
+                        follower_pl=r_now[b], leader_pl=r_now[a], config=cfg,
+                    )
+
+                # Voice crossing: nominal order is the contract (a above b for
+                # a < b); cost when the realised register inverts it (#0059).
+                for a in range(k):
+                    for b in range(a + 1, k):
+                        c += voice_crossing_cost(
+                            follower_pl=r_now[b], leader_pl=r_now[a],
+                            is_above=True, config=cfg,
+                        )
+
+                # Dissonance soft cost on the departed vertical (oriented),
+                # attributed once per pair to a resolving attacker.
+                for a in range(k):
+                    for b in range(a + 1, k):
+                        resolver: int | None = (
+                            a if att[a] else (b if att[b] else None)
+                        )
+                        if resolver is None:
+                            continue
+                        if r_prev[a] >= r_prev[b]:
+                            up, lo = a, b
+                        else:
+                            up, lo = b, a
+                        c += _pair_dissonance_cost(
+                            upper_degree=_pl_to_degree(pl=pv[up], opening_degree=ods[up]),
+                            lower_degree=_pl_to_degree(pl=pv[lo], opening_degree=ods[lo]),
+                            beat_strength=prev_bs,
+                            approach_pl=(pp[resolver] if pp_real[resolver] else None),
+                            voice_pl=pv[resolver], departure_pl=combo[resolver],
+                            mode=mode, config=cfg,
+                        )
+
+                ns: JointState = tuple(
+                    x
+                    for i in range(k)
+                    for x in ((pv[i], combo[i]) if att[i] else (pp[i], pv[i]))
+                )
+                if ns not in curr_cost or c < curr_cost[ns]:
+                    curr_cost[ns] = c
+                    curr_pred[ns] = st
+
+        if len(curr_cost) > cfg.beam_width:
+            top = sorted(curr_cost.items(), key=lambda x: x[1])[:cfg.beam_width]
+            curr_cost = {s: cc for s, cc in top}
+            curr_pred = {s: curr_pred[s] for s, _cc in top}
+
+        if not curr_cost:
+            if debug_label is not None:
+                _dbg(
+                    f"{debug_label}: joint DP died at merged pos {p} onset={o} "
+                    f"beat={bs} att={att} prev_states={len(cost_map[p - 1])}"
+                )
+            return None
+        cost_map[p] = curr_cost
+        pred_map[p] = curr_pred
+
+    # Termination: prefer states matching every voice's final pl (a hard last
+    # knot); relax to lowest cost when no state matches (soft-last voices).
+    def _pick(require_final: bool) -> JointState | None:
+        chosen: JointState | None = None
+        lo_c: float = INF
+        for st, cc in cost_map[n - 1].items():
+            if require_final and any(
+                finals[i] is not None and st[2 * i + 1] != finals[i]
+                for i in range(k)
+            ):
+                continue
+            if cc < lo_c:
+                lo_c = cc
+                chosen = st
+        return chosen
+
+    best: JointState | None = _pick(require_final=True) or _pick(require_final=False)
+    if best is None:
+        return None
+    best_cost: float = cost_map[n - 1][best]
+
+    path: list[JointState] = [best]
+    for p in range(n - 1, 0, -1):
+        pr: JointState | None = pred_map[p].get(path[-1])
+        assert pr is not None, f"joint backtrack failed at merged position {p}"
+        path.append(pr)
+    path.reverse()
+
+    results: list[SolverResult] = []
+    for i in range(k):
+        pls_by_onset: dict[Fraction, int] = {
+            merged[p]: st[2 * i + 1] for p, st in enumerate(path)
+        }
+        pls: list[int] = [pls_by_onset[gp.onset] for gp in grids[i]]
+        degs: list[int] = [
+            _pl_to_degree(pl=pl, opening_degree=ods[i]) for pl in pls
+        ]
+        results.append(SolverResult(
+            degrees=tuple(degs), pitch_levels=tuple(pls),
+            total_cost=best_cost, cost_breakdown=tuple({} for _ in pls),
+        ))
+    return tuple(results)

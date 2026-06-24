@@ -25,7 +25,11 @@ from common.constants import (
     CADENCE_TEMPLATE_FOR_TYPE,
     CADENCE_TYPES,
 )
-from common.domain import CadenceSpec, HarmonicGrid, Note
+from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
+from episode.episode_renderer import (
+    interior_outer_from_line,
+    layer_interior_voice,
+)
 from planner.harmonic_planner import spell_lines
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
@@ -121,12 +125,19 @@ def render_cadence(
     metre: tuple[int, int],
     templates_path: Path,
     harmonic_grid: HarmonicGrid | None = None,
+    scoring: Scoring | None = None,
 ) -> list[Note]:
     """Render a CadenceSpec into absolute-time Notes.
 
     The cadence occupies bars [spec.bar - spec.bars + 1 .. spec.bar]
     (1-based, resolution bar last). R016 is asserted: every emitted
     note lies inside that window.
+
+    The template stamps the structural soprano + bass. When `scoring` names
+    more than those two voices (a consort, #0081) the interior voice(s) are
+    filled by `layer_interior_voice` against the frozen outer pair, so a
+    three-voice cadence sounds three voices instead of leaving the tenor
+    silent. Two-voice genres pass no extra voice and stay byte-identical.
     """
     assert spec.cadence_type in CADENCE_TYPES, (
         f"Unknown cadence_type {spec.cadence_type!r}; expected {sorted(CADENCE_TYPES)}"
@@ -244,6 +255,32 @@ def render_cadence(
             notes.append(Note(
                 pitch=pitch, onset=onset, duration=dur,
                 voice=voice, degree=degree,
+            ))
+
+    # Interior voice(s) for a consort cadence (#0081): solve a free line
+    # against the frozen structural outer pair so the tenor sounds through the
+    # cadence. Needs the harmonic grid (chord context + spelling); the
+    # two-voice case names no interior voice and is byte-identical.
+    interior_voices: list[int] = (
+        [v for v in sorted(scoring.assignments)
+         if v not in (soprano_voice, bass_voice)]
+        if scoring is not None else []
+    )
+    if interior_voices and harmonic_grid is not None:
+        sop_outer = interior_outer_from_line(
+            voice=soprano_voice, raw_line=list(sop_raw), key=spec.local_key,
+        )
+        bass_outer = interior_outer_from_line(
+            voice=bass_voice, raw_line=list(bass_raw), key=spec.local_key,
+        )
+        for iv in interior_voices:
+            inst = scoring.assignments[iv]
+            notes.extend(layer_interior_voice(
+                outers=[sop_outer, bass_outer], interior_voice=iv,
+                interior_compass=(inst.sounding_low, inst.sounding_high),
+                key=spec.local_key, metre=metre, mode=mode,
+                harmonic_grid=harmonic_grid, top_voice=soprano_voice,
+                phrase_start=0.8, phrase_end=1.0,
             ))
 
     # R016: the time-window contract, asserted before returning.

@@ -42,6 +42,46 @@ where the error crosses into the client (D003), not patched downstream.
 
 NOTE: full pytest suite not run (operator runs runtests.cmd); change is
 lab-scoped python + the static HTML.
+## 2026-06-24 (12:25) — Joint-3 consort solver + three-voice coverage (#0081 dropout)
+
+Built approach A (OD-1): `solve_episode_joint`, the K co-equal-voice joint DP on
+the merged attack grid (all-pairs spacing/parallel/crossing/dissonance vetoes +
+each voice's full melodic cost, beam-pruned), and wired it into the consort so a
+three-free-voice episode rep is co-optimised jointly instead of layering the
+middle reactively. A Phase-1 quality spike (tools/joint3_spike.py) cleared it on
+all 13 real seed-42 episodes (feasible, middle always sounds, beam 500). Then
+closed the rest of #0081's silence â€” which the diagnosis showed was NOT the
+episode middle but four coverage gaps: the episode free tail, the cadence
+(rendered 2 voices), and the stretto entry (third voice silent). A shared
+`layer_interior_voice` (the surviving frozen-fold solve) now fills the cadence
+and entry interiors; the free tail layers its middle. Result: every bar from
+voice-entry onward sounds three voices (only the legitimate exposition entrances
+stay thin). 2-voice corpus byte-identical (invention/minuet/chaconne hashes);
+falsifiable tests/joint_solver_test.py (coverage + parallel-free + a pinned
+parallel-octave it must reject). 65 solver + 42 renderer tests green.
+
+== Bob (perceptual) ==
+The development no longer collapses to two thin lines with a hole through it: the
+interior voice sings continuously from the first full entry to the close, the
+cadences and the stretto entries are full-voiced, and the texture reads as a
+real three-part consort rather than a duet with gaps. Two blemishes remain to
+the ear: the bass climbs into the middle of the texture in the A-minor episode
+and at the deceptive cadences, so the floor sounds thin there; and a couple of
+cadential downbeats have a faintly tart fourth in the inner voice. Not yet
+auditioned with the soundfont â€” presented for the operator's ear.
+
+== Chaz (architectural) ==
+The reactive sequential layer (approach B) is replaced in episode reps by the
+co-equal joint-K DP (approach A); the frozen-fold solve survives, now as the one
+mechanism for legitimately-prior voices (the cadence's structural outer pair, the
+subject statements) via a single shared `layer_interior_voice`. The 2-voice path
+never enters the new code, so the corpus is byte-identical by construction. The
+residual `range` faults (35-72 per consort seed) are upstream of the solve â€” the
+planner's register anchor clusters the consort voices (#0081 now blocked_by
+#0079); the joint solve faithfully respects the anchors it is handed. The few
+interior-fill parallels/fourths are the stamp-interior frozen-fold meeting the
+strict pairwise checker at squeezed cadence registers, plus a spelling leak.
+
 ## 2026-06-24 (10:37) — Operator ear 2026-06-24: woven>round_robin; bars 16-18 hollow = #0081
 
 Operator audition 2026-06-24 of the Phase-4 renders (sinfonia seed 42):

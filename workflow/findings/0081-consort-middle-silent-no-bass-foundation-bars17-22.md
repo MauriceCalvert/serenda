@@ -4,7 +4,7 @@ slug: consort-middle-silent-no-bass-foundation
 severity: high
 scope: episode/solve, planner/entry
 rules: [D002, D010, D011]
-blocked_by: []
+blocked_by: [79]
 disposition: open
 ---
 
@@ -66,3 +66,46 @@ sinfonia seed 42 must clear it after the fix.
 Related: [[three-voice-texture-state]] (the deferred rough edge), #0079
 (consort below-floor — the other half of the bass problem), #0080 (the
 joint solver this shares), voice_instrument_model.md §4 (the bass role).
+
+## Progress — the dropout (silence) half is resolved; the floor tracks #0079
+
+The diagnosis split this finding's repro into two distinct causes, and the
+silence — the primary, operator-heard symptom — is the one this build closes:
+
+**The silence was four separate coverage gaps, not one.** Bars 17-22 of seed 42:
+- **17-18** — the episode *free tail* (a directed two-voice tail) never layered
+  the interior voice;
+- **19-20, 25-26, 31-32** — the *cadence* renderer rendered only soprano + bass;
+- **21-23, 27-29** — a *stretto entry* states the subject in two voices and left
+  the third (already-entered) voice silent.
+None of these is the episode-*rep* reactive middle (which already sounded in its
+spans). All four are now filled — every bar from voice-entry onward sounds three
+voices; the only remaining silences are the legitimate exposition entrances
+(voices that have not yet entered).
+
+**What landed (this build, approach A / OD-1):**
+- `episode_solver.solve_episode_joint` — the K co-equal-voice joint DP on the
+  merged grid (all-pairs vetoes + each voice's full melodic cost, beam-pruned).
+  A Phase-1 quality spike (`tools/joint3_spike.py`) confirmed it feasible on all
+  13 real seed-42 episodes with the middle always sounding, at beam 500.
+- The episode renderer routes a three-free-voice rep through the joint solve
+  (gated on `middle_voices` + non-pedal), replacing the reactive layer; the
+  middle now rides the solve as a co-equal contender, not an afterthought.
+- The interior voice is carried through the episode free tail, and a shared
+  `layer_interior_voice` (the surviving frozen-fold solve, OD-1) fills the
+  N-voice cadence and the three-voice stretto entry.
+- 2-voice corpus byte-identical (invention/minuet/chaconne hashes unchanged);
+  falsifiable `tests/joint_solver_test.py` (coverage + parallel-free + a pinned
+  parallel-octave the solver must reject).
+
+**What remains (the "real bass floor" half → #0079).** The bass still sits high
+in places (e.g. seed 42 bar 16, and the deceptive-cadence bass) because the
+*planner register anchor* clusters the consort voices — the joint solve faithfully
+respects the anchors it is given. This is exactly #0079 (consort lines written
+off their instrument floor); the 35-72 `range` faults per consort seed are that
+finding, not the coverage work. So full acceptance here (a *real bass floor*)
+is **blocked on #0079**; the dropout half is done.
+
+Residual interior-fill faults (a few per piece): upper-voice fourths at squeezed
+cadences and an occasional spelling-induced parallel in a stretto fill — polish,
+tracked here until the operator auditions.

@@ -282,10 +282,19 @@ class ImitativeModel(CompositionModel):
             tracer.trace_render_section(spec=e, notes=section_notes, plan=plan)
 
         for e in development:
+            # The non-stating voices that have already entered (#0081): in a
+            # three-voice stretto the subject sounds in two voices and the
+            # third would otherwise fall silent. By the development every voice
+            # has entered, so fill each voice absent from this entry's
+            # statements as a free interior line.
+            interior_voices: list[int] = [
+                v for v in sorted(scoring.assignments) if v not in e.octaves
+            ]
             entry_notes: list[Note] = render_entry(
                 spec=e, pair=pair, bar_length=bl,
                 harmonic_grid=plan.harmonic_grid,
                 anacrusis=brief.anacrusis,
+                scoring=scoring, interior_voices=interior_voices,
             )
             notes.extend(entry_notes)
             tracer.trace_render_section(spec=e, notes=entry_notes, plan=plan)

@@ -16,10 +16,20 @@ Spec: docs/Tier4_Specs/entry_renderer.md.
 import logging
 from fractions import Fraction
 
-from common.domain import EntrySpec, GeneratedSubjectPair, HarmonicGrid, Note
+from common.domain import (
+    EntrySpec,
+    GeneratedSubjectPair,
+    HarmonicGrid,
+    Note,
+    Scoring,
+)
 from common.treatment_table import (
     fragment_follower_delay,
     fragment_head_size,
+)
+from episode.episode_renderer import (
+    interior_outer_from_line,
+    layer_interior_voice,
 )
 from planner.harmonic_planner import spell_lines
 from subject_generator.harmony import (
@@ -97,11 +107,21 @@ def render_entry(
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid | None = None,
     anacrusis: Fraction = Fraction(0),
+    scoring: Scoring | None = None,
+    interior_voices: list[int] | None = None,
 ) -> list[Note]:
     """Render a development/peroration EntrySpec into Notes.
 
     anacrusis applies to SUBJECT-bearing lines only (the entrance
-    gesture); the counter-subject keeps flowing."""
+    gesture); the counter-subject keeps flowing.
+
+    `interior_voices` (with `scoring`) names voices that have already entered
+    but do not state the subject in THIS entry (a three-voice stretto states
+    the subject in two voices, #0081). Each is filled by `layer_interior_voice`
+    as a free line against the two frozen subject statements, so the consort
+    sounds all its voices through a development entry instead of leaving one
+    silent. None/empty (exposition statements, two-voice genres) is
+    byte-identical."""
     start: Fraction = (spec.bar - 1) * bar_length
     end: Fraction = start + spec.entry_bars * bar_length
     key: str = spec.local_key
@@ -238,6 +258,36 @@ def render_entry(
             notes.append(Note(
                 pitch=pitch, onset=onset, duration=dur,
                 voice=voice, degree=deg,
+            ))
+
+    # Interior voice(s) for a three-voice development entry (#0081): the
+    # subject is stated in two voices (frozen, prior); fill the already-entered
+    # non-stating voice(s) as a free line against them so the consort sounds
+    # all three voices through the entry. Needs the harmonic grid and the
+    # rendered subject lines; the exposition (statement) entries and two-voice
+    # genres pass none and are byte-identical.
+    if interior_voices and scoring is not None and harmonic_grid is not None:
+        _rp, e_mode = parse_key(key=key)
+        stated_voices: list[int] = sorted(raw_by_voice)
+        outers = [
+            interior_outer_from_line(
+                voice=v,
+                raw_line=[(o, nat, deg, dur) for o, dur, deg, nat in raw_by_voice[v]],
+                key=key,
+            )
+            for v in stated_voices
+        ]
+        top_voice: int = min(scoring.assignments)
+        for iv in interior_voices:
+            if iv in raw_by_voice:
+                continue
+            inst = scoring.assignments[iv]
+            notes.extend(layer_interior_voice(
+                outers=outers, interior_voice=iv,
+                interior_compass=(inst.sounding_low, inst.sounding_high),
+                key=key, metre=pair.metre, mode=e_mode,
+                harmonic_grid=harmonic_grid, top_voice=top_voice,
+                phrase_start=0.0, phrase_end=1.0,
             ))
 
     # Tie suspensions (#0037, A007): the CS may carry a re-articulated
