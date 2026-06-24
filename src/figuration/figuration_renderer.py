@@ -40,6 +40,7 @@ from common.domain import (
     Note,
     Scoring,
 )
+from checker.piece_checker import is_parallel_perfect_pair
 from figuration.figuration_checker import figuration_bass_rhythm_faults
 from figuration.rhythm_budget import (
     bass_note_band,
@@ -262,13 +263,17 @@ def _walk_parallel(
 ) -> bool:
     """True if the bass moving prev_bass->this_bass under the figure moving
     prev_fig->this_fig is a parallel perfect (both same direction into the same
-    perfect interval mod 12). The walking bass uses this to refuse a beat."""
-    i1: int = (prev_fig - prev_bass) % 12
-    if i1 not in (0, 7) or (this_fig - this_bass) % 12 != i1:
-        return False
-    bd: int = (this_bass > prev_bass) - (this_bass < prev_bass)
-    fd: int = (this_fig > prev_fig) - (this_fig < prev_fig)
-    return bd != 0 and bd == fd
+    perfect interval mod 12). The walking bass uses this to refuse a beat.
+
+    Delegates to the checker's authority (#0087, A007/L017): the two verticals
+    are (figure-over-bass) before and after the move, so the figure is the
+    upper-voice argument and the bass the lower. There is exactly one MIDI
+    parallel-perfect predicate in the codebase and it lives in piece_checker;
+    this seam guard must agree with the checker that judges the result, by
+    construction rather than by coincidence."""
+    return is_parallel_perfect_pair(
+        a1=prev_fig, b1=prev_bass, a2=this_fig, b2=this_bass,
+    )
 
 
 def _first_legal_bass(

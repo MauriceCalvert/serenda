@@ -49,6 +49,16 @@ _VALID_PAIRS_BY_INTERVAL: dict[int, list[tuple[int, int]]] = {
     for interval in range(-6, 7)
 }
 
+# The DEGREE-CLASS (mod 7) perfect-interval set: unison/octave (0) and fifth
+# (4 diatonic steps). This is the deliberately weaker pre-realisation predicate
+# (#0087): it operates on degree classes, not realised MIDI, so it cannot see
+# the sustain-masked common offsets the checker's MIDI authority
+# (piece_checker.is_parallel_perfect_pair) catches. The fork is intentional;
+# the only requirement (#0087) is that its perfect-class literal be named, not
+# re-typed inline. Module-private by reach: only _build_parallel_forbidden_pairs
+# uses it.
+_PERFECT_DEGREE_CLASSES: frozenset[int] = frozenset({0, 4})
+
 
 # ---------------------------------------------------------------------------
 # Dataclasses
@@ -928,7 +938,7 @@ def _build_parallel_forbidden_pairs(
         for b in range(1, 8):
             int_prev: int = (fv_deg_prev - a) % 7
             int_curr: int = (fv_deg_curr - b) % 7
-            if int_prev != int_curr or int_prev not in (0, 4):
+            if int_prev != int_curr or int_prev not in _PERFECT_DEGREE_CLASSES:
                 continue
             dir_cs: int = b - a
             if dir_cs != 0 and (dir_fv > 0) == (dir_cs > 0):
