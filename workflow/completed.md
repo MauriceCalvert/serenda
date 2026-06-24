@@ -1,5 +1,66 @@
 # Completed
 
+## 2026-06-24 (22:58) — Wave-4b: relocate CS contributors -> solver CS-agnostic
+
+v1.7 Wave-4b: relocated the 7 countersubject-specific ModelContribution
+contributors out of solver.py so solve_pitch_sequence's BODY is CS-agnostic.
+
+Split into three modules to break the import cycle (countersubject.py already
+imports solve_pitch_sequence from solver.py, so the CS contributors cannot live
+in countersubject.py):
+  * solver_seam.py (LEAF) -- the shared seam: the 7 input dataclasses
+    (FixedVoice/ObjectiveWeights/CounterpointWeights/MelodicSpec/RegisterBounds/
+    CounterpointSpec/SolverContext), the ModelContribution protocol, BuildState,
+    the ABORT sentinel, _PERFECT_DEGREE_CLASSES + _build_parallel_forbidden_pairs.
+    Imports only stdlib/cp_model/harmony/metre/sg_constants -- never solver,
+    countersubject, or cs_contributions.
+  * cs_contributions.py -- the 7 CS contributors (idx 1, 2, 11, 12, 22, 23, 24),
+    importing only solver_seam + leaf modules. Never imports solver/countersubject.
+  * solver.py -- keeps _build_core_spine + the 18 core contributors + the ordered
+    _CONTRIBUTORS list + the solve_pitch_sequence driver; imports the seam and
+    the CS contributors and RE-EXPORTS every public seam name (ABORT, BuildState,
+    ModelContribution + the 7 dataclasses) so countersubject/generate/continuation
+    and every test that does `from subject_generator.solver import X` resolve
+    unchanged. No importer's import line had to change.
+
+Import DAG (acyclic): solver_seam (leaf) <- {solver, cs_contributions};
+cs_contributions <- solver. Nothing imports solver back from the seam side.
+
+Pure code-move + import restructure; the built CP-SAT model is unchanged. The
+_CONTRIBUTORS list order is byte-for-byte preserved.
+
+PROOFS:
+  * Model-snapshot golden (SERENDA_MODEL_SNAPSHOT=1): 17 passed, byte-identical,
+    NO golden regen -- the decisive emission-order proof.
+  * Import sanity: solver/countersubject/cs_contributions/generate/continuation/
+    solver_seam all import with no ImportError / no cycle.
+  * Agnosticism grep: ZERO of {counterpoint,suspension,contrary,stretto,
+    dissonance,parallel} tokens in solve_pitch_sequence's body. The only
+    suspension-token hits in core contributor bodies (idx 8 _DegreePlCoupling,
+    idx 14 _OscillationRepeatBans) are comments on the sanctioned one-directional
+    st.rep_bool reads (spec sec 7 #4's documented asterisk), not CS logic.
+  * New falsifiability fixture tests/cs_contributor_reorder_test.py: swaps idx
+    23/24 in a COPY of _CONTRIBUTORS and asserts the built model text CHANGES
+    (RED on swap), with a no-op-swap control proving the assertion is
+    non-vacuous; the real list stays deterministic (green). 3 passed.
+  * Byte-identity guards (not sinfonia): 12 passed, .note byte-identical.
+  * Full suite: 807 passed, 7 skipped.
+  * validate.py: OK (89 findings valid).
+
+Bob (perceptual): no audible change is possible. The engraved .note output is
+byte-for-byte identical to the pre-refactor head (the model-snapshot golden and
+the .note byte-identity guards both confirm it), so every piece sounds exactly
+as it did before -- same notes, same rhythm, same counterpoint.
+
+Chaz (architectural): solve_pitch_sequence's body now contains zero
+countersubject logic. The CS contributors moved to cs_contributions; the shared
+seam moved to the leaf solver_seam; the cycle is broken by the leaf. solver.py
+re-exports every public seam name, so no downstream importer's import line
+changed. var-creation-index order and add_*/objective-append ordinals are
+unchanged (proven by the model-snapshot golden), so byte-identity holds. The
+one honest asterisk is the sanctioned st.rep_bool read by core idx 8 + idx 14
+(core reads a CS-published handle one-directionally), documented in-code.
+
 ## 2026-06-24 (20:14) — Wave-3: decompose SolverContext into MelodicSpec/RegisterBounds/CounterpointSpec
 
 v1.7 Wave-3: decomposed the SolverContext god-object (27 fields after the
