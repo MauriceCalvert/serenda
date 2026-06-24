@@ -3,11 +3,13 @@
 import logging
 import random
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from fractions import Fraction
 
 from subject_generator.answer_generator import generate_answer
 from common.domain import (
     CellTables,
+    ContinuationCandidate,
     GeneratedSubjectPair,
     ResolvedBrief,
     SubjectZones,
@@ -49,6 +51,7 @@ from subject_generator.sg_constants import GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
 from subject_generator.metre import bar_length, build_onset_list
 from subject_generator.objective import (
+    KopfmotivCandidate,
     PairQualityScore,
     score_pair_quality,
 )
@@ -119,14 +122,34 @@ def _generate_raw(
 # Single-seed pipeline
 # ---------------------------------------------------------------------------
 
-def _generate_single_seed(
+@dataclass(frozen=True)
+class _SeedContext:
+    """Per-seed setup the candidate loop reads (Phase 0-3 shared state).
+
+    Frozen: every field is an immutable binding. `rng` is the one mutable
+    object reference -- the shared `random.Random` threaded through the
+    continuation search, the CS solves and the codetta draw; the loop and
+    its helpers advance it in place, so it is carried by reference, not
+    snapshotted. Holding the reference does not mutate the context.
+    """
+    rng: random.Random
+    bl: Fraction
+    total_dur: Fraction
+    harmonic_slots: list[str]
+    objective_weights: ObjectiveWeights
+    closing_degrees: frozenset[int]
+    max_leap_diatonic: int
+    kopfmotiv_candidates: list[KopfmotivCandidate]
+
+
+def _prepare_seed(
     brief: ResolvedBrief,
     seed: int,
-) -> GeneratedSubjectPair | None:
-    """Run the full pipeline for one seed.
-
-    Returns the first subject that passes all downstream gates, or None.
-    """
+) -> _SeedContext | None:
+    """Run the per-seed setup (harmonic skeleton -> km-rhythm -> gesture
+    seeds -> kopfmotiv search -> shared objective-weights). Returns the
+    frozen `_SeedContext` the candidate loop reads, or None when no
+    kopfmotiv rhythm pattern or candidate survives (the seed is dead)."""
     rng: random.Random = random.Random(seed)
     bl: Fraction = bar_length(metre=brief.metre)
     length_bars: int = brief.subject_length_bars
@@ -212,143 +235,240 @@ def _generate_single_seed(
     max_leap_diatonic: int = _semitones_to_diatonic_leap(
         max_leap_semitones=brief.interval_vocabulary.max_leap_semitones,
     )
-
-    # Phase 3+: Continuation search interleaved with CS/answer/cell-table
-    # processing.  The generator yields candidates in score-ranked order;
-    # we return the first subject that passes all downstream gates.
-    for cand in search_continuations(
-        kopfmotiv_candidates=kopfmotiv_candidates,
-        brief=brief,
-        harmonic_slots=harmonic_slots,
+    return _SeedContext(
         rng=rng,
+        bl=bl,
+        total_dur=total_dur,
+        harmonic_slots=harmonic_slots,
         objective_weights=objective_weights,
         closing_degrees=closing_degrees,
         max_leap_diatonic=max_leap_diatonic,
-        max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC,
-        total_dur=total_dur,
-    ):
-        zones: SubjectZones = compute_zone_boundaries(
-            km_notes=len(cand.km_degrees),
-            fort_notes=len(cand.fort_degrees),
-            kad_notes=len(cand.kad_degrees),
-        )
-        subject_degrees: list[int] = list(cand.km_degrees) + cand.fort_degrees + cand.kad_degrees
-        subject_durations: list[Fraction] = (
-            list(cand.km_durations) + list(cand.fort_rhythm) + list(cand.kad_rhythm)
-        )
-        # Reject cross-zone duration runs (individual zones pass but the
-        # boundary creates a longer run than MAX_CONSECUTIVE_SAME_DURATION).
-        if _has_duration_run(pattern=subject_durations):
-            _logger.debug("  REJECTED: cross-zone duration run for subject %s", cand.km_degrees)
-            continue
-        subject_onsets: list[Fraction] = build_onset_list(durations=subject_durations)
-        fixed_subject: FixedVoice = FixedVoice(
+        kopfmotiv_candidates=kopfmotiv_candidates,
+    )
+
+
+def _try_candidate(
+    cand: ContinuationCandidate,
+    ctx: _SeedContext,
+    brief: ResolvedBrief,
+    seed: int,
+) -> GeneratedSubjectPair | None:
+    """Run the per-candidate accept/reject cascade for one continuation
+    candidate (answer -> #0056 dud filter -> CS1 -> cell catalogue ->
+    pair-quality gate -> CS2 -> codetta -> genre/episode gates).
+
+    Returns the assembled pair when the candidate clears every gate, or
+    None to REJECT it (the loop then advances to the next candidate -- the
+    natural early-return shape of the former `continue`s). Inter-stage
+    state (the answer the dud filter and pair gate read, CS1's output the
+    CS2 solve and every catalogue rebuild consume) is threaded through
+    locals here; nothing shared is mutated. The shared `ctx.rng` is the
+    one exception by design -- the CS/codetta draws advance it in place so
+    the burned-seed sequence stays byte-identical to the inline loop."""
+    harmonic_slots: list[str] = ctx.harmonic_slots
+    objective_weights: ObjectiveWeights = ctx.objective_weights
+    max_leap_diatonic: int = ctx.max_leap_diatonic
+    rng: random.Random = ctx.rng
+    bl: Fraction = ctx.bl
+
+    zones: SubjectZones = compute_zone_boundaries(
+        km_notes=len(cand.km_degrees),
+        fort_notes=len(cand.fort_degrees),
+        kad_notes=len(cand.kad_degrees),
+    )
+    subject_degrees: list[int] = list(cand.km_degrees) + cand.fort_degrees + cand.kad_degrees
+    subject_durations: list[Fraction] = (
+        list(cand.km_durations) + list(cand.fort_rhythm) + list(cand.kad_rhythm)
+    )
+    # Reject cross-zone duration runs (individual zones pass but the
+    # boundary creates a longer run than MAX_CONSECUTIVE_SAME_DURATION).
+    if _has_duration_run(pattern=subject_durations):
+        _logger.debug("  REJECTED: cross-zone duration run for subject %s", cand.km_degrees)
+        return None
+    subject_onsets: list[Fraction] = build_onset_list(durations=subject_durations)
+    fixed_subject: FixedVoice = FixedVoice(
+        degrees=subject_degrees,
+        durations=subject_durations,
+        onsets=subject_onsets,
+        distance=brief.inversion_distances[0],
+        # #0028 ask 1: hand the CS solver the subject's realised
+        # pitch-level contour so it couples at the realised surface
+        # over the union of common offsets, not the attack-sampled %7
+        # approximation -- a gesture head's CS now avoids the parallel
+        # at solve time instead of being dropped by the statement walk.
+        # GATED to gesture-born subjects: the plain enumerated heads
+        # already solve a clean CS via the legacy gates, so leaving
+        # them on the degree-class coupling keeps every non-gesture
+        # subject byte-identical (the realised constraint only ever
+        # rescues a gesture that would otherwise be dropped, never
+        # churns a clean enumerated line).
+        pitch_levels=(
+            list(cand.pitch_levels) if cand.gesture is not None else []
+        ),
+    )
+    # Phase 4a: Answer generation.
+    if brief.answer_interval == 8:
+        answer_type: str = "octave"
+    else:
+        answer_type = _detect_answer_type(
             degrees=subject_degrees,
-            durations=subject_durations,
-            onsets=subject_onsets,
-            distance=brief.inversion_distances[0],
-            # #0028 ask 1: hand the CS solver the subject's realised
-            # pitch-level contour so it couples at the realised surface
-            # over the union of common offsets, not the attack-sampled %7
-            # approximation -- a gesture head's CS now avoids the parallel
-            # at solve time instead of being dropped by the statement walk.
-            # GATED to gesture-born subjects: the plain enumerated heads
-            # already solve a clean CS via the legacy gates, so leaving
-            # them on the degree-class coupling keeps every non-gesture
-            # subject byte-identical (the realised constraint only ever
-            # rescues a gesture that would otherwise be dropped, never
-            # churns a clean enumerated line).
+            opening_degree=brief.opening_degree,
+        )
+    answer_degrees, answer_durations = generate_answer(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        answer_type=answer_type,
+        opening_degree=brief.opening_degree,
+        subject_modulates=brief.subject_modulates,
+        answer_key_path=brief.answer_key_path,
+        home_key=brief.home_key,
+    )
+    # #0056: the countersubject accompanies the ANSWER at the second
+    # exposition entry, not only the subject. A CS solved against the
+    # subject alone is single counterpoint; the tonally-mutated answer
+    # then clangs against it on entry strong beats. Solve the CS as
+    # DOUBLE counterpoint by handing it the answer as a SECOND fixed
+    # voice (the solver's consonance gate and parallel guard iterate
+    # all fixed voices; a soft coupling relaxes rather than emptying the
+    # feasible set, unlike a hard answer-gate which exhausted the retry
+    # budget). The answer shares the subject's rhythm so it aligns the
+    # same way; its realised contour comes from the shared authority.
+    answer_onsets: list[Fraction] = build_onset_list(durations=answer_durations)
+    answer_pls: list[int] = (
+        answer_pitch_levels(
+            subject_degrees=subject_degrees,
+            answer_degrees=answer_degrees,
+            subject_pitch_levels=cand.pitch_levels,
+        )
+        if cand.gesture is not None else []
+    )
+    fixed_answer: FixedVoice = FixedVoice(
+        degrees=answer_degrees,
+        durations=answer_durations,
+        onsets=answer_onsets,
+        distance=brief.inversion_distances[0],
+        # Mirror fixed_subject's #0028 gating: the realised-pitch
+        # coupling (and the SELECTION-time realised-clean filter) is on
+        # only for gesture-born subjects, so `coupled` stays True iff
+        # the subject is coupled -- the enumerated path is unchanged
+        # except for the new degree-class answer constraints.
+        pitch_levels=answer_pls,
+    )
+    # #0056 dud filter: screen the (subject, answer) set for a strong
+    # beat where NO CS degree is consonant with both (a forced clang no
+    # CS can dodge). Cheap degree-class arithmetic -- runs before the
+    # expensive CS solve, so a genuinely infeasible pair is dropped
+    # without paying for a CP-SAT solve. Rare now that the Step 2 R014
+    # relaxation no longer manufactures false duds; the DEBUG log keeps
+    # it as an instrument (KEEP/DUD per candidate, with the offending
+    # beat) when generation is traced.
+    dud_beats: list[tuple[Fraction, list[int]]] = double_counterpoint_dud_beats(
+        fixed_voices=[fixed_subject, fixed_answer],
+        inversion_distances=brief.inversion_distances,
+        mode=brief.mode,
+        metre=brief.metre,
+        span=sum(subject_durations),
+    )
+    gesture_tag: str = cand.gesture if cand.gesture is not None else "enum"
+    if dud_beats:
+        onset0, degs0 = dud_beats[0]
+        _logger.debug(
+            "DUD seed=%d head=%s gesture=%s: %d forced-clang beat(s); "
+            "first @%s subj=%d ans=%d (no consonant CS)",
+            seed, tuple(cand.km_degrees), gesture_tag, len(dud_beats),
+            onset0, degs0[0], degs0[1],
+        )
+        return None
+    _logger.debug(
+        "KEEP seed=%d head=%s gesture=%s subj=%s ans=%s: "
+        "double-counterpoint feasible",
+        seed, tuple(cand.km_degrees), gesture_tag,
+        tuple(subject_degrees), tuple(answer_degrees),
+    )
+    # Phase 4b: CS1 generation as double counterpoint against subject + answer.
+    cs1_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
+        brief=brief,
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        km_degrees=cand.km_degrees,
+        km_durations=cand.km_durations,
+        fixed_voices=[fixed_subject, fixed_answer],
+        harmonic_slots=harmonic_slots,
+        objective_weights=objective_weights,
+        max_leap_diatonic=max_leap_diatonic,
+        rng=rng,
+        zones=zones,
+        stretto_offset=cand.km_stretto_offset,
+    )
+    if cs1_gen is None:
+        _logger.debug("  CS1 infeasible for subject %s, skipping", cand.km_degrees)
+        return None
+    cs1_degrees, cs1_pitch_levels, cs1_durations, cs1_transform = cs1_gen
+    # Build cell catalogue with subject + CS1
+    zone_bounds: dict[str, tuple[int, int]] = {
+        "kopfmotiv": (0, zones.kopfmotiv_end),
+        "fortspinnung": (zones.kopfmotiv_end, zones.fortspinnung_end),
+        "kadenz": (zones.fortspinnung_end, zones.kadenz_end),
+    }
+    catalogue: CellCatalogue = build_cell_catalogue(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        cs_degrees=cs1_degrees,
+        cs_durations=cs1_durations,
+        answer_degrees=None,
+        answer_durations=None,
+        zone_boundaries=zone_bounds,
+    )
+    # Pair quality gate
+    pair_score: PairQualityScore = score_pair_quality(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        cs_degrees=cs1_degrees,
+        cs_durations=cs1_durations,
+        brief=brief,
+        harmonic_slots=harmonic_slots,
+        cell_catalogue=catalogue,
+    )
+    _logger.debug(
+        "  Pair quality: total=%.3f hard_violations=%d fragment_yield=%d seq=%d",
+        pair_score.total, pair_score.hard_violations,
+        pair_score.fragment_yield, pair_score.sequenceable_levels,
+    )
+    if pair_score.hard_violations > 0:
+        _logger.debug(
+            "  REJECTED: hard_violations=%d for subject %s",
+            pair_score.hard_violations, cand.km_degrees,
+        )
+        return None
+    if brief.genre == "invention" and pair_score.sequenceable_levels == 0:
+        _logger.debug(
+            "  REJECTED: seq=0 unusable for invention, subject %s",
+            cand.km_degrees,
+        )
+        return None
+    # Phase 5: CS2 (if needed)
+    cs2_degrees: list[int] | None = None
+    cs2_pitch_levels: list[int] | None = None
+    cs2_durations: list[Fraction] | None = None
+    cs2_transform: str | None = None
+    if brief.voice_count >= 3 and len(brief.inversion_distances) >= 2:
+        cs1_onsets: list[Fraction] = build_onset_list(durations=cs1_durations)
+        fixed_cs1: FixedVoice = FixedVoice(
+            degrees=cs1_degrees,
+            durations=cs1_durations,
+            onsets=cs1_onsets,
+            distance=brief.inversion_distances[1],
             pitch_levels=(
-                list(cand.pitch_levels) if cand.gesture is not None else []
+                list(cs1_pitch_levels) if cand.gesture is not None else []
             ),
         )
-        # Phase 4a: Answer generation.
-        if brief.answer_interval == 8:
-            answer_type: str = "octave"
-        else:
-            answer_type = _detect_answer_type(
-                degrees=subject_degrees,
-                opening_degree=brief.opening_degree,
-            )
-        answer_degrees, answer_durations = generate_answer(
-            subject_degrees=subject_degrees,
-            subject_durations=subject_durations,
-            answer_type=answer_type,
-            opening_degree=brief.opening_degree,
-            subject_modulates=brief.subject_modulates,
-            answer_key_path=brief.answer_key_path,
-            home_key=brief.home_key,
-        )
-        # #0056: the countersubject accompanies the ANSWER at the second
-        # exposition entry, not only the subject. A CS solved against the
-        # subject alone is single counterpoint; the tonally-mutated answer
-        # then clangs against it on entry strong beats. Solve the CS as
-        # DOUBLE counterpoint by handing it the answer as a SECOND fixed
-        # voice (the solver's consonance gate and parallel guard iterate
-        # all fixed voices; a soft coupling relaxes rather than emptying the
-        # feasible set, unlike a hard answer-gate which exhausted the retry
-        # budget). The answer shares the subject's rhythm so it aligns the
-        # same way; its realised contour comes from the shared authority.
-        answer_onsets: list[Fraction] = build_onset_list(durations=answer_durations)
-        answer_pls: list[int] = (
-            answer_pitch_levels(
-                subject_degrees=subject_degrees,
-                answer_degrees=answer_degrees,
-                subject_pitch_levels=cand.pitch_levels,
-            )
-            if cand.gesture is not None else []
-        )
-        fixed_answer: FixedVoice = FixedVoice(
-            degrees=answer_degrees,
-            durations=answer_durations,
-            onsets=answer_onsets,
-            distance=brief.inversion_distances[0],
-            # Mirror fixed_subject's #0028 gating: the realised-pitch
-            # coupling (and the SELECTION-time realised-clean filter) is on
-            # only for gesture-born subjects, so `coupled` stays True iff
-            # the subject is coupled -- the enumerated path is unchanged
-            # except for the new degree-class answer constraints.
-            pitch_levels=answer_pls,
-        )
-        # #0056 dud filter: screen the (subject, answer) set for a strong
-        # beat where NO CS degree is consonant with both (a forced clang no
-        # CS can dodge). Cheap degree-class arithmetic -- runs before the
-        # expensive CS solve, so a genuinely infeasible pair is dropped
-        # without paying for a CP-SAT solve. Rare now that the Step 2 R014
-        # relaxation no longer manufactures false duds; the DEBUG log keeps
-        # it as an instrument (KEEP/DUD per candidate, with the offending
-        # beat) when generation is traced.
-        dud_beats: list[tuple[Fraction, list[int]]] = double_counterpoint_dud_beats(
-            fixed_voices=[fixed_subject, fixed_answer],
-            inversion_distances=brief.inversion_distances,
-            mode=brief.mode,
-            metre=brief.metre,
-            span=sum(subject_durations),
-        )
-        gesture_tag: str = cand.gesture if cand.gesture is not None else "enum"
-        if dud_beats:
-            onset0, degs0 = dud_beats[0]
-            _logger.debug(
-                "DUD seed=%d head=%s gesture=%s: %d forced-clang beat(s); "
-                "first @%s subj=%d ans=%d (no consonant CS)",
-                seed, tuple(cand.km_degrees), gesture_tag, len(dud_beats),
-                onset0, degs0[0], degs0[1],
-            )
-            continue
-        _logger.debug(
-            "KEEP seed=%d head=%s gesture=%s subj=%s ans=%s: "
-            "double-counterpoint feasible",
-            seed, tuple(cand.km_degrees), gesture_tag,
-            tuple(subject_degrees), tuple(answer_degrees),
-        )
-        # Phase 4b: CS1 generation as double counterpoint against subject + answer.
-        cs1_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
+        cs2_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
             brief=brief,
             subject_degrees=subject_degrees,
             subject_durations=subject_durations,
             km_degrees=cand.km_degrees,
             km_durations=cand.km_durations,
-            fixed_voices=[fixed_subject, fixed_answer],
+            fixed_voices=[fixed_subject, fixed_cs1],
             harmonic_slots=harmonic_slots,
             objective_weights=objective_weights,
             max_leap_diatonic=max_leap_diatonic,
@@ -356,178 +476,138 @@ def _generate_single_seed(
             zones=zones,
             stretto_offset=cand.km_stretto_offset,
         )
-        if cs1_gen is None:
-            _logger.debug("  CS1 infeasible for subject %s, skipping", cand.km_degrees)
-            continue
-        cs1_degrees, cs1_pitch_levels, cs1_durations, cs1_transform = cs1_gen
-        # Build cell catalogue with subject + CS1
-        zone_bounds: dict[str, tuple[int, int]] = {
-            "kopfmotiv": (0, zones.kopfmotiv_end),
-            "fortspinnung": (zones.kopfmotiv_end, zones.fortspinnung_end),
-            "kadenz": (zones.fortspinnung_end, zones.kadenz_end),
-        }
-        catalogue: CellCatalogue = build_cell_catalogue(
-            subject_degrees=subject_degrees,
-            subject_durations=subject_durations,
-            cs_degrees=cs1_degrees,
-            cs_durations=cs1_durations,
-            answer_degrees=None,
-            answer_durations=None,
-            zone_boundaries=zone_bounds,
-        )
-        # Pair quality gate
-        pair_score: PairQualityScore = score_pair_quality(
-            subject_degrees=subject_degrees,
-            subject_durations=subject_durations,
-            cs_degrees=cs1_degrees,
-            cs_durations=cs1_durations,
-            brief=brief,
-            harmonic_slots=harmonic_slots,
-            cell_catalogue=catalogue,
-        )
-        _logger.debug(
-            "  Pair quality: total=%.3f hard_violations=%d fragment_yield=%d seq=%d",
-            pair_score.total, pair_score.hard_violations,
-            pair_score.fragment_yield, pair_score.sequenceable_levels,
-        )
-        if pair_score.hard_violations > 0:
-            _logger.debug(
-                "  REJECTED: hard_violations=%d for subject %s",
-                pair_score.hard_violations, cand.km_degrees,
-            )
-            continue
-        if brief.genre == "invention" and pair_score.sequenceable_levels == 0:
-            _logger.debug(
-                "  REJECTED: seq=0 unusable for invention, subject %s",
-                cand.km_degrees,
-            )
-            continue
-        # Phase 5: CS2 (if needed)
-        cs2_degrees: list[int] | None = None
-        cs2_pitch_levels: list[int] | None = None
-        cs2_durations: list[Fraction] | None = None
-        cs2_transform: str | None = None
-        if brief.voice_count >= 3 and len(brief.inversion_distances) >= 2:
-            cs1_onsets: list[Fraction] = build_onset_list(durations=cs1_durations)
-            fixed_cs1: FixedVoice = FixedVoice(
-                degrees=cs1_degrees,
-                durations=cs1_durations,
-                onsets=cs1_onsets,
-                distance=brief.inversion_distances[1],
-                pitch_levels=(
-                    list(cs1_pitch_levels) if cand.gesture is not None else []
-                ),
-            )
-            cs2_gen: tuple[list[int], list[int], list[Fraction], str] | None = generate_countersubject(
-                brief=brief,
+        if cs2_gen is not None:
+            cs2_degrees, cs2_pitch_levels, cs2_durations, cs2_transform = cs2_gen
+            catalogue = build_cell_catalogue(
                 subject_degrees=subject_degrees,
                 subject_durations=subject_durations,
-                km_degrees=cand.km_degrees,
-                km_durations=cand.km_durations,
-                fixed_voices=[fixed_subject, fixed_cs1],
-                harmonic_slots=harmonic_slots,
-                objective_weights=objective_weights,
-                max_leap_diatonic=max_leap_diatonic,
-                rng=rng,
-                zones=zones,
-                stretto_offset=cand.km_stretto_offset,
+                cs_degrees=cs1_degrees,
+                cs_durations=cs1_durations,
+                answer_degrees=cs2_degrees,
+                answer_durations=cs2_durations,
+                zone_boundaries=zone_bounds,
             )
-            if cs2_gen is not None:
-                cs2_degrees, cs2_pitch_levels, cs2_durations, cs2_transform = cs2_gen
-                catalogue = build_cell_catalogue(
-                    subject_degrees=subject_degrees,
-                    subject_durations=subject_durations,
-                    cs_degrees=cs1_degrees,
-                    cs_durations=cs1_durations,
-                    answer_degrees=cs2_degrees,
-                    answer_durations=cs2_durations,
-                    zone_boundaries=zone_bounds,
-                )
-            # #0076: a voice_count >= 3 genre needs cs2 for its third voice
-            # (the three_part_exposition recipe states counter_subject_2). A
-            # candidate whose cs2 solve failed cannot satisfy it, so REJECT it
-            # and keep searching — mirroring the cs1-infeasible skip above —
-            # rather than returning a pair the recipe will abort on downstream
-            # (D010 prevent at source, not a downstream patch). Two-voice genres
-            # never enter the cs2 block, so this is inert for them.
-            if cs2_degrees is None:
-                _logger.debug(
-                    "  cs2 infeasible for voice_count=%d subject %s, skipping",
-                    brief.voice_count, cand.km_degrees,
-                )
-                continue
-        generate_codetta(
-            brief=brief,
-            kadenz_last_degree=subject_degrees[-1],
-            answer_opening_degree=answer_degrees[0],
-            rng=rng,
+        # #0076: a voice_count >= 3 genre needs cs2 for its third voice
+        # (the three_part_exposition recipe states counter_subject_2). A
+        # candidate whose cs2 solve failed cannot satisfy it, so REJECT it
+        # and keep searching — mirroring the cs1-infeasible skip above —
+        # rather than returning a pair the recipe will abort on downstream
+        # (D010 prevent at source, not a downstream patch). Two-voice genres
+        # never enter the cs2 block, so this is inert for them.
+        if cs2_degrees is None:
+            _logger.debug(
+                "  cs2 infeasible for voice_count=%d subject %s, skipping",
+                brief.voice_count, cand.km_degrees,
+            )
+            return None
+    generate_codetta(
+        brief=brief,
+        kadenz_last_degree=subject_degrees[-1],
+        answer_opening_degree=answer_degrees[0],
+        rng=rng,
+    )
+    # Final catalogue rebuild with answer
+    catalogue = build_cell_catalogue(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        cs_degrees=cs1_degrees,
+        cs_durations=cs1_durations,
+        answer_degrees=answer_degrees,
+        answer_durations=answer_durations,
+        zone_boundaries=zone_bounds,
+        bar_length=bl,
+        metre=brief.metre,
+    )
+    # Build cell tables (vertical + horizontal)
+    tables: CellTables = build_cell_tables(
+        cells=list(catalogue.cells),
+        inversion_distances=brief.inversion_distances,
+        metre=brief.metre,
+        bar_length=bl,
+    )
+    # Rejection: at least 2 episode-fit cells
+    if len(tables.episode_fit_cells) < 2:
+        _logger.warning(
+            "  REJECTED: episode_fit_cells=%d < 2 for subject %s",
+            len(tables.episode_fit_cells),
+            subject_degrees,
         )
-        # Final catalogue rebuild with answer
-        catalogue = build_cell_catalogue(
-            subject_degrees=subject_degrees,
-            subject_durations=subject_durations,
-            cs_degrees=cs1_degrees,
-            cs_durations=cs1_durations,
-            answer_degrees=answer_degrees,
-            answer_durations=answer_durations,
-            zone_boundaries=zone_bounds,
-            bar_length=bl,
-            metre=brief.metre,
+        return None
+    # Inventions: at least one pair clean at transposition +/-1
+    if brief.genre == "invention":
+        has_step_seq: bool = any(
+            entry.transposition in (-1, 1)
+            for elist in tables.vertical.values()
+            for entry in elist
         )
-        # Build cell tables (vertical + horizontal)
-        tables: CellTables = build_cell_tables(
-            cells=list(catalogue.cells),
-            inversion_distances=brief.inversion_distances,
-            metre=brief.metre,
-            bar_length=bl,
-        )
-        # Rejection: at least 2 episode-fit cells
-        if len(tables.episode_fit_cells) < 2:
+        if not has_step_seq:
             _logger.warning(
-                "  REJECTED: episode_fit_cells=%d < 2 for subject %s",
-                len(tables.episode_fit_cells),
+                "  REJECTED: no step-sequence cell pair for invention, subject %s",
                 subject_degrees,
             )
-            continue
-        # Inventions: at least one pair clean at transposition +/-1
-        if brief.genre == "invention":
-            has_step_seq: bool = any(
-                entry.transposition in (-1, 1)
-                for elist in tables.vertical.values()
-                for entry in elist
-            )
-            if not has_step_seq:
-                _logger.warning(
-                    "  REJECTED: no step-sequence cell pair for invention, subject %s",
-                    subject_degrees,
-                )
-                continue
-        _logger.info("Seed %d: subject passed all gates", seed)
-        if cand.gesture is not None:
-            _logger.info("  kopfmotiv seeded by head gesture %r", cand.gesture)
-        return GeneratedSubjectPair(
-            subject_degrees=subject_degrees,
-            subject_durations=subject_durations,
-            answer_degrees=answer_degrees,
-            answer_durations=answer_durations,
-            answer_type=answer_type,
-            cs1_degrees=cs1_degrees,
-            cs1_durations=cs1_durations,
-            cs2_degrees=cs2_degrees,
-            cs2_durations=cs2_durations,
-            subject_pitch_levels=cand.pitch_levels,
-            cs1_pitch_levels=cs1_pitch_levels,
-            cs2_pitch_levels=cs2_pitch_levels,
-            zones=zones,
-            home_key=brief.home_key,
-            metre=brief.metre,
-            stretto_offset=cand.km_stretto_offset,
-            cs1_transform=cs1_transform,
-            cs2_transform=cs2_transform,
-            cell_catalogue=catalogue,
-            cell_tables=tables,
-            gesture=cand.gesture,
+            return None
+    _logger.info("Seed %d: subject passed all gates", seed)
+    if cand.gesture is not None:
+        _logger.info("  kopfmotiv seeded by head gesture %r", cand.gesture)
+    return GeneratedSubjectPair(
+        subject_degrees=subject_degrees,
+        subject_durations=subject_durations,
+        answer_degrees=answer_degrees,
+        answer_durations=answer_durations,
+        answer_type=answer_type,
+        cs1_degrees=cs1_degrees,
+        cs1_durations=cs1_durations,
+        cs2_degrees=cs2_degrees,
+        cs2_durations=cs2_durations,
+        subject_pitch_levels=cand.pitch_levels,
+        cs1_pitch_levels=cs1_pitch_levels,
+        cs2_pitch_levels=cs2_pitch_levels,
+        zones=zones,
+        home_key=brief.home_key,
+        metre=brief.metre,
+        stretto_offset=cand.km_stretto_offset,
+        cs1_transform=cs1_transform,
+        cs2_transform=cs2_transform,
+        cell_catalogue=catalogue,
+        cell_tables=tables,
+        gesture=cand.gesture,
+    )
+
+
+def _generate_single_seed(
+    brief: ResolvedBrief,
+    seed: int,
+) -> GeneratedSubjectPair | None:
+    """Run the full pipeline for one seed.
+
+    Returns the first subject that passes all downstream gates, or None.
+    """
+    ctx: _SeedContext | None = _prepare_seed(brief=brief, seed=seed)
+    if ctx is None:
+        return None
+
+    # Phase 3+: Continuation search interleaved with CS/answer/cell-table
+    # processing.  The generator yields candidates in score-ranked order;
+    # we return the first subject that passes all downstream gates.
+    for cand in search_continuations(
+        kopfmotiv_candidates=ctx.kopfmotiv_candidates,
+        brief=brief,
+        harmonic_slots=ctx.harmonic_slots,
+        rng=ctx.rng,
+        objective_weights=ctx.objective_weights,
+        closing_degrees=ctx.closing_degrees,
+        max_leap_diatonic=ctx.max_leap_diatonic,
+        max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC,
+        total_dur=ctx.total_dur,
+    ):
+        result: GeneratedSubjectPair | None = _try_candidate(
+            cand=cand,
+            ctx=ctx,
+            brief=brief,
+            seed=seed,
         )
+        if result is not None:
+            return result
 
     _logger.info("Seed %d: no subjects survived", seed)
     return None
