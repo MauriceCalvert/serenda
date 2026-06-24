@@ -39,11 +39,13 @@ throughout (guard 6/1; full suite 762).
   facade + `render_solve/types/grids/knots/seams/middle/repetition/free_tail`
   (clean import DAG, no forced cycles). Facade re-exports the full public +
   test-reached surface.
-- **Follow-ups filed**: #0090 (renderer/solver crossing + dissonance taxonomy
-  fork — deferred, needs cross-package edit). The `subject_generator`
-  decomposition note and an optional `nearest_pos_in_register(...)` util
+- **DONE — #0090** (renderer/solver crossing + dissonance taxonomy fork) —
+  unified into leaf module `episode/voice_leading.py` (`is_crossed`,
+  `dissonance_class`, rehomed `TRITONE_PAIRS_*`); byte-equivalent (the forks
+  had not drifted). Remaining future work: the `subject_generator`
+  decomposition note, and an optional `nearest_pos_in_register(...)` util
   (~9 octave-search loops; register-clamp edge cases differ per site —
-  byte-identity gates it) remain future work.
+  byte-identity gates it).
 
 ## Three-voice texture (Texture axis, milestone)
 

@@ -1,5 +1,15 @@
 # Completed
 
+## 2026-06-24 (16:52) — Close #0090: unify renderer/solver crossing + dissonance taxonomy
+
+New leaf episode/voice_leading.py single-sources is_crossed() and the diatonic
+dissonance_class() classifier (+ rehomed TRITONE_PAIRS_*); renderer
+(_uncrossed_opening_knots, was_crossed, _decouple_locked_knots) and solver
+(dissonance_at_departure, voice_crossing_cost) consume it, each keeping its own
+strong/weak-beat + cost policy. Facade re-exports TRITONE_PAIRS_* unchanged.
+Byte-identical (guard 6/1) â€” the two forks had NOT drifted. Suite 770. Closes
+the last queued item from the architectural-hygiene cycle.
+
 ## 2026-06-24 (16:17) — Architectural-hygiene cycle: episode_renderer physical split (cycle complete)
 
 Completes the cycle. episode_renderer.py split 3410->302-line facade + 8
