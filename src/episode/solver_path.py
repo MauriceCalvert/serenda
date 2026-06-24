@@ -1,0 +1,827 @@
+"""Single-voice diatonic second-order pathfinder.
+
+`solve_episode_voice` optimises ONE voice against an ordered tuple of frozen
+neighbours (the two-voice follower lifts to a single reg_off==0 neighbour).
+`_find_path` is its beam-search DP core.
+
+`_find_path` deliberately INLINES the melodic soft-cost terms in its hot loop
+(config hoisted to locals, abs unrolled, run_penalty dropped to cap the DP
+state) as a performance contract — the named functions in `solver_costs` are
+the same arithmetic, and `tests/solver_cost_equivalence_test.py` proves the
+inline expressions equal the shared functions across the input space, so the
+two cannot silently drift. The byte-identity guard does not catch speed
+regressions, hence the explicit inline + equivalence test rather than calling
+the shared functions from the inner loop.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+
+from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+
+from episode.solver_costs import melodic_tritone_penalty
+from episode.solver_types import (
+    INF,
+    PERFECT_INTERVAL_CLASSES,
+    TRITONE_PAIRS_MAJOR,
+    TRITONE_PAIRS_MINOR,
+    EpisodeKnot,
+    ExistingVoiceGrid,
+    FrozenNeighbour,
+    GridPosition,
+    SolverConfig,
+    SolverResult,
+    State,
+    _build_grid,
+    _compute_contour_targets,
+    _neighbour_from_existing,
+    load_solver_config,
+)
+
+
+def _find_path(
+    grid: list[GridPosition],
+    neighbours: tuple[FrozenNeighbour, ...],
+    pl_low: int,
+    pl_high: int,
+    opening_degree: int,
+    mode: str,
+    contour_targets: list[int],
+    figure_targets: list[int | None] | None,
+    phrase_start: float,
+    phrase_end: float,
+    final_pl: int | None,
+    config: SolverConfig,
+    hard_constraints: bool,
+    soft_last_window: int = 0,
+    soft_last_pull: float = 0.0,
+    oriented_intervals: bool = False,
+) -> SolverResult | None:
+    n: int = len(grid)
+    # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
+    # legacy single-neighbour solve measures every vertical class as
+    # (this_voice - neighbour) % 7, which is correct only when the neighbour is
+    # BELOW (the two-voice follower convention). A middle voice has a neighbour
+    # ABOVE it (an outer voice a fifth up reads as a "fourth", class 3, so its
+    # parallel fifth slips past the perfect-class veto). When oriented_intervals
+    # is set, each neighbour's class is measured lower->upper by its is_above,
+    # matching solve_episode_pair. Off by default, so the legacy path (and a
+    # below-neighbour, where oriented == legacy) is byte-identical.
+    # Soft last knot (three_voice_texture.md T1b sub-step 3): a free computed
+    # line (the layered middle voice) has no structural final pitch, only an
+    # anchor it is pulled toward. When soft_last_window > 0 the final knot may
+    # deviate up to that many diatonic steps from its anchor, paying
+    # soft_last_pull per step, so the solver can close on a clean vertical
+    # instead of failing on a pinned one — the single-voice analogue of
+    # solve_episode_pair's knot_soft_last. Zero (the default) keeps the final
+    # knot a hard pin, byte-identical to the old behaviour.
+    soft_last: bool = soft_last_window > 0 and n >= 2 and grid[-1].is_knot
+    soft_last_anchor: int | None = grid[-1].knot_pl if soft_last else None
+
+    # Frozen multi-voice context (three_voice_texture.md T1b sub-step 2).
+    # `neighbours` is empty for a solo line and a one-element tuple for the
+    # two-voice case (where it is byte-identical to the old single
+    # `ExistingVoiceGrid` path). Every pairwise cost term folds over all
+    # neighbours: a hard veto fires if ANY neighbour forbids the move, and the
+    # soft costs sum each neighbour's contribution in tuple order. Per-neighbour
+    # frozen arrays are hoisted here, out of the hot loop. `nb_pre` resolves the
+    # parallel-check pre-attack samples to the attack-sampled pls where a
+    # neighbour gives none, so the inner loop reads one array unconditionally
+    # (the #0023 realised-parallel leak fix, per neighbour).
+    has_leader: bool = len(neighbours) > 0
+    n_nb: int = len(neighbours)
+    nb_pls: list[tuple[int, ...]] = [nb.pitch_levels for nb in neighbours]
+    # Parallel-check "previous" source, read at index t: a neighbour's value at
+    # the common offset just BEFORE this voice's attack. Where the neighbour
+    # supplies pre_pitch_levels, that array already carries it; otherwise it is
+    # the attack-sampled previous, so a one-step right shift puts pitch_levels
+    # [t-1] at index t (index 0 is a never-read placeholder — the parallel
+    # block runs only for t >= 1).
+    nb_pre: list[tuple[int, ...]] = [
+        nb.pre_pitch_levels if nb.pre_pitch_levels is not None
+        else (nb.pitch_levels[0],) + nb.pitch_levels[:-1]
+        for nb in neighbours
+    ]
+    nb_lod1: list[int] = [nb.opening_degree - 1 for nb in neighbours]
+    nb_above: list[bool] = [nb.is_above for nb in neighbours]
+    nb_reg: list[int] = [nb.reg_off for nb in neighbours]
+
+    # Precompute constants for the inner loop
+    od_minus1: int = opening_degree - 1
+    step_costs_tuple: tuple[float, ...] = config.step_costs
+    step_costs_len: int = len(step_costs_tuple)
+    cfg_leap_no_recovery: float = config.leap_no_recovery
+    cfg_zigzag: float = config.zigzag_cost
+    cfg_pitch_return: float = config.pitch_return_cost
+    cfg_run_threshold: int = config.run_penalty_threshold
+    cfg_run_per_step: float = config.run_penalty_per_step
+    cfg_contour_per_step: float = config.contour_cost_per_step
+    cfg_figure_target: float = config.figure_target_cost
+    cfg_max_spacing: int = config.max_spacing
+    cfg_beam_width: int = config.beam_width
+    cfg_max_run: int = config.max_run
+    cfg_contrary: float = config.contrary_bonus
+    cfg_oblique: float = config.oblique_bonus
+    cfg_similar: float = config.similar_penalty
+    cfg_direct_perfect: float = config.direct_perfect_cost
+    cfg_cadence_onset: float = config.cadence_onset
+    cfg_cadence_bonus: float = config.cadence_bonus
+    cfg_nct: float = config.non_chord_tone_cost
+    cfg_lt_bonus: float = config.leading_tone_bonus
+    cfg_perfect_strong: float = config.perfect_on_strong_cost
+    cfg_vc_base: float = config.voice_crossing_base
+    cfg_vc_per: float = config.voice_crossing_per_step
+
+    # Spacing config
+    sp_crit: int = config.spacing_critical
+    sp_tight: int = config.spacing_tight
+    sp_il: int = config.ideal_spacing_low
+    sp_ih: int = config.ideal_spacing_high
+    sp_wide: int = config.spacing_wide
+    csp_crit: float = config.cost_spacing_critical
+    csp_tight: float = config.cost_spacing_tight
+    csp_wide: float = config.cost_spacing_wide
+    csp_extreme: float = config.cost_spacing_extreme
+
+    # Dissonance config
+    cfg_pt_cost: float = config.passing_tone_cost
+    cfg_half_res: float = config.half_resolved_cost
+    cfg_unres: float = config.unresolved_dissonance_cost
+    cfg_susp: float = config.suspension_reward
+    cfg_susp_zone: float = config.suspension_zone_onset
+    cfg_susp_chain: float = config.suspension_chain_reward
+    cfg_apt: float = config.accented_passing_cost
+    cfg_upsd: float = config.unprepared_strong_dissonance
+    cfg_mod_mult: float = config.moderate_beat_multiplier
+    cfg_tritone: float = config.tritone_surcharge
+    cfg_mtp: float = config.melodic_tritone_penalty
+
+    tritone_set: frozenset[frozenset[int]] = (
+        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    )
+    # Precompute tritone as a 7x7 bool lookup for O(1) inner-loop check
+    _tri_lookup: list[list[bool]] = [[False] * 8 for _ in range(8)]
+    for _tp in tritone_set:
+        _tpl: list[int] = sorted(_tp)
+        _tri_lookup[_tpl[0]][_tpl[1]] = True
+        _tri_lookup[_tpl[1]][_tpl[0]] = True
+
+    # Precompute beat strengths as integers for fast comparison
+    # 0=weak, 1=moderate, 2=strong
+    _BS_MAP: dict[str, int] = {"weak": 0, "moderate": 1, "strong": 2}
+    beat_ints: list[int] = [_BS_MAP[g.beat_strength] for g in grid]
+
+    # Beat 0: must be a knot
+    assert grid[0].is_knot, "First grid position must be a knot"
+    seed_pl: int = grid[0].knot_pl
+    assert seed_pl is not None
+    seed_state: State = (seed_pl, seed_pl)
+
+    # cost_map[t] maps State -> cumulative cost
+    # pred_map[t] maps State -> predecessor State
+    cost_map: list[dict[State, float]] = [{} for _ in range(n)]
+    pred_map: list[dict[State, State | None]] = [{} for _ in range(n)]
+
+    cost_map[0][seed_state] = 0.0
+    pred_map[0][seed_state] = None
+
+    n_minus1: int = max(n - 1, 1)
+
+    for t in range(1, n):
+        gp: GridPosition = grid[t]
+        curr_bi: int = beat_ints[t]
+        prev_bi: int = beat_ints[t - 1]
+        pp_bi: int = beat_ints[t - 2] if t >= 2 else -1
+
+        # Legal pitch levels at this position
+        if gp.is_knot:
+            assert gp.knot_pl is not None
+            if soft_last and t == n - 1:
+                # The final knot may deviate within +/- the soft window
+                # (clamped to range), paying the pull toward its anchor below.
+                legal_pls: list[int] = [
+                    pl for pl in range(
+                        gp.knot_pl - soft_last_window, gp.knot_pl + soft_last_window + 1
+                    )
+                    if pl_low <= pl <= pl_high
+                ] or [gp.knot_pl]
+            else:
+                legal_pls = [gp.knot_pl]
+        else:
+            legal_pls = list(range(pl_low, pl_high + 1))
+
+        phrase_frac: float = phrase_start + (phrase_end - phrase_start) * (t / n_minus1)
+
+        target_pl: int = final_pl if final_pl is not None else (
+            grid[-1].knot_pl if grid[-1].knot_pl is not None else 0
+        )
+
+        contour_t: int = contour_targets[t]
+        figure_t: int | None = (
+            figure_targets[t] if figure_targets is not None else None
+        )
+        chord_t: frozenset[int] | None = gp.chord_tones
+        lt_deg: int | None = gp.leading_tone_degree
+        # Per-neighbour frozen values at this grid position, hoisted out of
+        # the state/candidate loops (they do not depend on the solved voice).
+        # `lcv`/`lpv` are each neighbour's sounding pl now / at the previous
+        # attack; `lpar` its value at the common offset just before this
+        # voice's attack (the #0023 parallel-check previous; equals lpv when
+        # no neighbour attack falls in the gap). `lcd`/`lpd`/`lpard` are the
+        # diatonic degrees of those (pitch-class facts, anchor-independent).
+        # `lreg` is the neighbour brought into the solved voice's realised
+        # frame (`pl + reg_off`, #0059) for the register costs only.
+        lcv: list[int] = [a[t] for a in nb_pls]
+        lpv: list[int] = [a[t - 1] for a in nb_pls]
+        lpar: list[int] = [a[t] for a in nb_pre]
+        lcd: list[int] = [((nb_lod1[j] + lcv[j]) % 7) + 1 for j in range(n_nb)]
+        lpd: list[int] = [((nb_lod1[j] + lpv[j]) % 7) + 1 for j in range(n_nb)]
+        lpard: list[int] = [((nb_lod1[j] + lpar[j]) % 7) + 1 for j in range(n_nb)]
+        lreg: list[int] = [lcv[j] + nb_reg[j] for j in range(n_nb)]
+
+        curr_cost_map: dict[State, float] = {}
+        curr_pred_map: dict[State, State | None] = {}
+
+        prev_items: list[tuple[State, float]] = list(cost_map[t - 1].items())
+
+        for prev_state, prev_cost in prev_items:
+            pp_val: int = prev_state[0]
+            pv: int = prev_state[1]
+
+            pp_pl: int | None = pp_val if t >= 2 else None
+
+            # Precompute prev degree
+            prev_deg: int = ((od_minus1 + pv) % 7) + 1
+
+            for cpl in legal_pls:
+                diff: int = cpl - pv
+
+                # Early skip: steps beyond octave are almost always pruned
+                abs_diff: int = diff if diff >= 0 else -diff
+                if abs_diff > 7 and not gp.is_knot:
+                    continue
+
+                # --- Degree computation ---
+                curr_deg: int = ((od_minus1 + cpl) % 7) + 1
+
+                # === HARD CONSTRAINTS ===
+                chain_reward: float = 0.0
+                if hard_constraints:
+                    # HC1 with suspension license (v1.1 item 1; v1.2
+                    # item 7 adds the pre-cadential zone gate and the
+                    # chain reward): a repeat is admitted ONLY as a
+                    # suspension preparation — into a strong beat that
+                    # is dissonant against the leader, never twice in a
+                    # row, and only at phrase positions past the
+                    # suspension zone onset. The existing dissonance
+                    # machinery then rewards the prepared dissonance
+                    # (cfg_susp at the departure evaluation) and the
+                    # resolution rule below forces the step down. A
+                    # preparation that IS the previous resolution (prev
+                    # reached by step down) is a 7-6 chain link.
+                    if pv == cpl:
+                        # The held pitch must be dissonant against AT LEAST
+                        # ONE neighbour to be a suspension preparation; with a
+                        # single neighbour this is exactly the old test.
+                        diss_any: bool = False
+                        for j in range(n_nb):
+                            ld_j: int = lcd[j]
+                            if oriented_intervals and nb_above[j]:
+                                iv_susp: int = (ld_j - curr_deg) % 7
+                            else:
+                                iv_susp = (curr_deg - ld_j) % 7
+                            if (
+                                _tri_lookup[curr_deg][ld_j]
+                                or iv_susp not in CONSONANT_INTERVAL_CLASSES
+                            ):
+                                diss_any = True
+                                break
+                        licensed: bool = (
+                            has_leader
+                            and curr_bi == 2
+                            and phrase_frac >= cfg_susp_zone
+                            and (t < 2 or pp_val != pv)
+                            and diss_any
+                        )
+                        if not licensed:
+                            continue
+                        if t >= 2 and pp_val == pv + 1:
+                            chain_reward = cfg_susp_chain
+                    # Suspension resolution: after a licensed repeat the
+                    # only legal move is a step down (R015: suspensions
+                    # resolve downward by step, no exception).
+                    if t >= 2 and pp_val == pv and cpl != pv - 1:
+                        continue
+
+                    if has_leader and pv != cpl:
+                        # Hard vetoes folded over every frozen neighbour: a
+                        # move forbidden against ANY of them is infeasible. For
+                        # a single neighbour this is exactly the old block.
+                        f_dir: int = diff
+                        vetoed: bool = False
+                        for j in range(n_nb):
+                            # HC2: spacing ceiling (realised frame, #0059).
+                            sp_dist: int = cpl - lreg[j]
+                            if sp_dist < 0:
+                                sp_dist = -sp_dist
+                            if sp_dist > cfg_max_spacing:
+                                vetoed = True
+                                break
+
+                            # HC3: parallel perfects. The "previous" neighbour
+                            # vertical is taken at the common offset just
+                            # before this attack (lpar), so a neighbour move
+                            # landing during this voice's sustain is seen
+                            # (#0023 realised-parallel leak).
+                            l_dir: int = lcv[j] - lpar[j]
+                            if f_dir != 0 and l_dir != 0:
+                                if oriented_intervals and nb_above[j]:
+                                    prev_iv: int = (lpard[j] - prev_deg) % 7
+                                    curr_iv: int = (lcd[j] - curr_deg) % 7
+                                else:
+                                    prev_iv = (prev_deg - lpard[j]) % 7
+                                    curr_iv = (curr_deg - lcd[j]) % 7
+                                if (
+                                    prev_iv in PERFECT_INTERVAL_CLASSES
+                                    and curr_iv in PERFECT_INTERVAL_CLASSES
+                                ):
+                                    if prev_iv == curr_iv and (f_dir > 0) == (l_dir > 0):
+                                        vetoed = True
+                                        break
+
+                                # HC6: similar-motion leaps into perfect consonance
+                                if (f_dir > 0) == (l_dir > 0):
+                                    f_step: int = f_dir if f_dir > 0 else -f_dir
+                                    l_step: int = l_dir if l_dir > 0 else -l_dir
+                                    if f_step >= 2 and l_step >= 2:
+                                        curr_iv2 = curr_iv
+                                        if curr_iv2 in PERFECT_INTERVAL_CLASSES:
+                                            vetoed = True
+                                            break
+                        if vetoed:
+                            continue
+
+                # === SOFT COSTS ===
+                total_c: float = chain_reward
+
+                # Step cost
+                step: int = diff if diff >= 0 else -diff
+                if step < step_costs_len:
+                    total_c += step_costs_tuple[step]
+                else:
+                    total_c += config.step_beyond_octave_base + config.step_beyond_octave_per * (step - 7)
+
+                # Leap recovery
+                if pp_pl is not None:
+                    ps: int = pv - pp_val
+                    if ps < 0:
+                        ps = -ps
+                    if ps >= 2:
+                        cs: int = step
+                        if cs != 1:
+                            total_c += cfg_leap_no_recovery
+                        else:
+                            pd: int = pv - pp_val
+                            cd: int = diff
+                            if (pd > 0) == (cd > 0):
+                                total_c += cfg_leap_no_recovery
+
+                    # Zigzag
+                    sa: int = ps
+                    sb: int = step
+                    if sa == 1 and sb == 1:
+                        da: int = pv - pp_val
+                        db: int = diff
+                        if da != 0 and db != 0 and (da > 0) != (db > 0):
+                            total_c += cfg_zigzag
+
+                    # Pitch return
+                    if cpl == pp_val:
+                        total_c += cfg_pitch_return
+
+                    # Exposed melodic tritone (#0062/#0063), wire-but-zeroed:
+                    # the leap pp->prev is a 4<->7 tritone left by leap (not
+                    # resolved by step). Guarded on the hoisted weight so the
+                    # hot DP loop pays nothing when the term is disabled
+                    # (the default / swept-corpus case).
+                    if cfg_mtp != 0.0:
+                        pp_deg_mt: int = ((od_minus1 + pp_val) % 7) + 1
+                        total_c += melodic_tritone_penalty(
+                            prev_prev_pl=pp_val, prev_pl=pv, curr_pl=cpl,
+                            prev_prev_degree=pp_deg_mt, prev_degree=prev_deg,
+                            mode=mode, config=config,
+                        )
+
+                # Run penalty: omitted from inner loop for performance.
+                # Run tracking would multiply state space by 3*max_run.
+                # The run_penalty function is exposed for unit testing.
+
+                # Chord tone cost (strong beats only)
+                if curr_bi == 2 and chord_t is not None and curr_deg not in chord_t:
+                    total_c += cfg_nct
+
+                # Leading-tone bonus (#0046/#0047): reward landing on the
+                # functioning dominant's leading-tone degree so spell_lines
+                # has a tone to raise. A soft pull at any position in the
+                # span (not a knot, D010/cf. #0042), inert at weight 0.
+                if lt_deg is not None and curr_deg == lt_deg:
+                    total_c += cfg_lt_bonus
+
+                # Phrase position cost
+                if phrase_frac >= cfg_cadence_onset:
+                    d_target: int = cpl - target_pl
+                    if d_target < 0:
+                        d_target = -d_target
+                    if d_target <= 2:
+                        total_c += cfg_cadence_bonus * phrase_frac
+
+                # Figure-target cost (v1_4 Phase F): where a diminution
+                # figure shapes this position, its path replaces the
+                # generic contour pull.
+                if figure_t is not None:
+                    d_fig: int = cpl - figure_t
+                    if d_fig < 0:
+                        d_fig = -d_fig
+                    total_c += cfg_figure_target * d_fig
+                else:
+                    # Contour cost
+                    d_cont: int = cpl - contour_t
+                    if d_cont < 0:
+                        d_cont = -d_cont
+                    total_c += cfg_contour_per_step * d_cont
+
+                # Soft last-knot pull: a deviating final knot pays toward its
+                # anchor, so the solver keeps the anchor exact unless a clean
+                # close needs a step away (inert when soft_last is off).
+                if soft_last and t == n - 1 and cpl != soft_last_anchor:
+                    d_anchor: int = cpl - soft_last_anchor
+                    if d_anchor < 0:
+                        d_anchor = -d_anchor
+                    total_c += soft_last_pull * d_anchor
+
+                # === PAIRWISE COSTS (only with leader) ===
+                # Folded over every frozen neighbour: each contributes its full
+                # pairwise cost, summed in tuple order. For a single neighbour
+                # (the two-voice case) the loop runs once and every term is
+                # added in the same order as the old block, so the result is
+                # byte-identical. Register costs (spacing, crossing) read the
+                # neighbour in the realised frame (lreg, #0059); pitch-class
+                # costs (motion, direct-perfect, dissonance, interval-quality)
+                # are anchor-independent.
+                if has_leader:
+                    f_dir2: int = diff
+                    for j in range(n_nb):
+                        lc_j2: int = lcv[j]
+                        lp_j2: int = lpv[j]
+                        lcd_j: int = lcd[j]
+                        lpd_j: int = lpd[j]
+                        lreg_j: int = lreg[j]
+                        above_j: bool = nb_above[j]
+                        l_dir2: int = lc_j2 - lp_j2
+
+                        # Motion cost
+                        if f_dir2 * l_dir2 < 0:
+                            total_c += cfg_contrary
+                        elif f_dir2 == 0 or l_dir2 == 0:
+                            total_c += cfg_oblique
+                        else:
+                            total_c += cfg_similar
+
+                        # Direct perfect cost
+                        if f_dir2 != 0 and l_dir2 != 0 and f_dir2 * l_dir2 > 0:
+                            if oriented_intervals and above_j:
+                                arr_iv: int = (lcd_j - curr_deg) % 7
+                            else:
+                                arr_iv = (curr_deg - lcd_j) % 7
+                            if arr_iv in PERFECT_INTERVAL_CLASSES:
+                                total_c += cfg_direct_perfect
+
+                        # Dissonance at departure (evaluate prev note)
+                        if oriented_intervals and above_j:
+                            iv_prev: int = (lpd_j - prev_deg) % 7
+                        else:
+                            iv_prev = (prev_deg - lpd_j) % 7
+                        is_tri: bool = _tri_lookup[prev_deg][lpd_j]
+                        tri_cost: float = cfg_tritone if is_tri else 0.0
+
+                        if is_tri or iv_prev not in CONSONANT_INTERVAL_CLASSES:
+                            if prev_bi == 2:  # strong
+                                if pp_pl is not None and pp_pl == pv and cpl == pv - 1:
+                                    total_c += cfg_susp + tri_cost
+                                elif pp_pl is not None:
+                                    a_s: int = pv - pp_pl
+                                    d_s: int = cpl - pv
+                                    if a_s < 0:
+                                        a_s = -a_s
+                                    d_s_abs: int = d_s if d_s >= 0 else -d_s
+                                    if (
+                                        a_s == 1 and d_s_abs == 1
+                                        and (pv - pp_pl) != 0 and d_s != 0
+                                        and ((pv - pp_pl) > 0) == (d_s > 0)
+                                    ):
+                                        total_c += cfg_apt + tri_cost
+                                    else:
+                                        total_c += cfg_upsd + tri_cost
+                                else:
+                                    total_c += cfg_upsd + tri_cost
+                            else:
+                                a_by_step: bool = pp_pl is not None and abs(pv - pp_pl) == 1
+                                d_by_step: bool = abs(cpl - pv) == 1
+                                if a_by_step and d_by_step:
+                                    wc: float = cfg_pt_cost
+                                elif a_by_step or d_by_step:
+                                    wc = cfg_half_res
+                                else:
+                                    wc = cfg_unres
+                                if prev_bi == 1:  # moderate
+                                    wc *= cfg_mod_mult
+                                total_c += wc + tri_cost
+
+                        # Spacing cost (realised frame)
+                        sp_d: int = cpl - lreg_j
+                        if sp_d < 0:
+                            sp_d = -sp_d
+                        if sp_d < sp_crit:
+                            total_c += csp_crit * (sp_crit - sp_d) + csp_tight * (sp_tight - sp_crit)
+                        elif sp_d < sp_tight:
+                            total_c += csp_tight * (sp_tight - sp_d)
+                        elif sp_d < sp_il:
+                            total_c += 2.0 * (sp_il - sp_d)
+                        elif sp_d <= sp_ih:
+                            pass
+                        elif sp_d <= sp_wide:
+                            total_c += csp_wide * (sp_d - sp_ih)
+                        else:
+                            total_c += csp_wide * (sp_wide - sp_ih) + csp_extreme * (sp_d - sp_wide)
+
+                        # Interval quality (strong beats)
+                        if curr_bi == 2:
+                            if oriented_intervals and above_j:
+                                iv_q: int = (lcd_j - curr_deg) % 7
+                            else:
+                                iv_q = (curr_deg - lcd_j) % 7
+                            if iv_q in PERFECT_INTERVAL_CLASSES:
+                                total_c += cfg_perfect_strong
+
+                        # Voice crossing (realised frame)
+                        if above_j and cpl > lreg_j:
+                            depth: int = cpl - lreg_j
+                            total_c += cfg_vc_base + cfg_vc_per * depth
+                        elif not above_j and cpl < lreg_j:
+                            depth = lreg_j - cpl
+                            total_c += cfg_vc_base + cfg_vc_per * depth
+
+                cum: float = prev_cost + total_c
+                new_state: State = (pv, cpl)
+
+                if new_state not in curr_cost_map or cum < curr_cost_map[new_state]:
+                    curr_cost_map[new_state] = cum
+                    curr_pred_map[new_state] = prev_state
+
+        # Beam prune
+        if len(curr_cost_map) > cfg_beam_width:
+            sorted_states: list[tuple[State, float]] = sorted(
+                curr_cost_map.items(), key=lambda x: x[1]
+            )
+            pruned_cost: dict[State, float] = {}
+            pruned_pred: dict[State, State | None] = {}
+            for i in range(cfg_beam_width):
+                s, c = sorted_states[i]
+                pruned_cost[s] = c
+                pruned_pred[s] = curr_pred_map[s]
+            curr_cost_map = pruned_cost
+            curr_pred_map = pruned_pred
+
+        cost_map[t] = curr_cost_map
+        pred_map[t] = curr_pred_map
+
+        if not curr_cost_map:
+            return None
+
+    # Termination: find lowest-cost state at final beat. A soft last knot has
+    # no fixed target (its anchor only pulls), so any windowed final pl wins on
+    # cost — do not pin the termination to the anchor.
+    final_target: int | None = final_pl
+    if final_target is None and grid[-1].is_knot and not soft_last:
+        final_target = grid[-1].knot_pl
+
+    best_state: State | None = None
+    best_cost: float = INF
+
+    for state, c in cost_map[n - 1].items():
+        if final_target is not None and state[1] != final_target:
+            continue
+        if c < best_cost:
+            best_cost = c
+            best_state = state
+
+    # If no state matches the final target, take the best regardless
+    if best_state is None:
+        for state, c in cost_map[n - 1].items():
+            if c < best_cost:
+                best_cost = c
+                best_state = state
+
+    if best_state is None:
+        return None
+
+    # Backtrack
+    path_states: list[State] = [best_state]
+    for t in range(n - 1, 0, -1):
+        pred: State | None = pred_map[t].get(path_states[-1])
+        assert pred is not None, f"Backtrack failed at position {t}"
+        path_states.append(pred)
+    path_states.reverse()
+
+    pitch_levels: list[int] = []
+    degrees: list[int] = []
+    breakdowns: list[dict[str, float]] = [{}] * n
+
+    for st in path_states:
+        pl: int = st[1]
+        pitch_levels.append(pl)
+        degrees.append(((od_minus1 + pl) % 7) + 1)
+
+    return SolverResult(
+        degrees=tuple(degrees),
+        pitch_levels=tuple(pitch_levels),
+        total_cost=best_cost,
+        cost_breakdown=tuple(breakdowns),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Public API (section 6)
+# ---------------------------------------------------------------------------
+
+def solve_episode_voice(
+    rhythm_grid: list[tuple[Fraction, Fraction]],
+    knots: list[EpisodeKnot],
+    existing_voice: ExistingVoiceGrid | None,
+    pl_low: int,
+    pl_high: int,
+    opening_degree: int,
+    metre: tuple[int, int],
+    mode: str,
+    chord_tones_per_beat: list[frozenset[int]] | None = None,
+    leading_tone_per_beat: list[int | None] | None = None,
+    figure_targets: list[int | None] | None = None,
+    phrase_position_start: float = 0.0,
+    phrase_position_end: float = 1.0,
+    final_pl: int | None = None,
+    contour_apex: int = 4,
+    contour_apex_pos: float = 0.65,
+    config: SolverConfig | None = None,
+    hard_constraints: bool = True,
+    frozen_neighbours: tuple[FrozenNeighbour, ...] | None = None,
+    soft_last_window: int = 0,
+    soft_last_pull: float = 0.0,
+    oriented_intervals: bool = False,
+) -> SolverResult | None:
+    """Find the optimal diatonic path through the rhythm grid.
+
+    Returns None if hard constraints block all transitions — the caller
+    should retry with a lighter transform.
+
+    hard_constraints=False is the renderer's leader-aware FALLBACK
+    mode (v1.3, #0008 class 4): pairwise blocks cannot fail the
+    solve, but the soft costs (direct perfects, motion, dissonance,
+    spacing) still steer away from octave-locking — a leaderless
+    fallback used to copy the leader's contour as organum.
+
+    `frozen_neighbours` (three_voice_texture.md T1b sub-step 2) solves this
+    voice against an ordered tuple of frozen neighbours — the middle voice of
+    a three-voice texture against its frozen outer pair. Every pairwise cost
+    folds over all of them. It is mutually exclusive with `existing_voice`
+    (the two-voice convenience), which lifts to a single reg_off==0 neighbour.
+    """
+    # Assertions (section 8)
+    assert len(rhythm_grid) >= 2, f"rhythm_grid must have >= 2 positions, got {len(rhythm_grid)}"
+    assert len(knots) >= 2, f"knots must have >= 2 entries, got {len(knots)}"
+
+    # Knots strictly increasing
+    for i in range(1, len(knots)):
+        assert knots[i].onset > knots[i - 1].onset, (
+            f"Knot onsets not strictly increasing: {knots[i - 1].onset} >= {knots[i].onset}"
+        )
+
+    # Knot onsets must correspond to grid onsets
+    grid_onsets: set[Fraction] = {onset for onset, _ in rhythm_grid}
+    for k in knots:
+        assert k.onset in grid_onsets, (
+            f"Knot onset {k.onset} not in rhythm_grid onsets"
+        )
+
+    # First/last alignment
+    assert knots[0].onset == rhythm_grid[0][0], (
+        f"First knot onset {knots[0].onset} != first grid onset {rhythm_grid[0][0]}"
+    )
+    assert knots[-1].onset == rhythm_grid[-1][0], (
+        f"Last knot onset {knots[-1].onset} != last grid onset {rhythm_grid[-1][0]}"
+    )
+
+    # Build the frozen multi-voice context. An explicit `frozen_neighbours`
+    # (the three-voice middle solved against its outer pair) takes precedence;
+    # otherwise a single `existing_voice` lifts to a one-element reg_off==0
+    # context (byte-identical to the old single-neighbour path); a bare solo is
+    # the empty tuple.
+    assert not (existing_voice is not None and frozen_neighbours is not None), (
+        "Pass existing_voice OR frozen_neighbours, never both"
+    )
+    if frozen_neighbours is not None:
+        neighbours: tuple[FrozenNeighbour, ...] = frozen_neighbours
+    elif existing_voice is not None:
+        neighbours = (_neighbour_from_existing(existing_voice),)
+    else:
+        neighbours = ()
+
+    # Every neighbour's per-position arrays must align with the grid.
+    for nb in neighbours:
+        assert len(nb.degrees) == len(rhythm_grid), (
+            f"neighbour has {len(nb.degrees)} degree entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+        assert len(nb.pitch_levels) == len(rhythm_grid), (
+            f"neighbour has {len(nb.pitch_levels)} pitch_level entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+        assert (
+            nb.pre_pitch_levels is None
+            or len(nb.pre_pitch_levels) == len(rhythm_grid)
+        ), (
+            f"neighbour pre_pitch_levels has {len(nb.pre_pitch_levels or ())} "
+            f"entries, grid has {len(rhythm_grid)}"
+        )
+
+    # Chord tones length
+    if chord_tones_per_beat is not None:
+        assert len(chord_tones_per_beat) == len(rhythm_grid), (
+            f"chord_tones_per_beat has {len(chord_tones_per_beat)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+
+    # Leading-tone targets length (#0046/#0047)
+    if leading_tone_per_beat is not None:
+        assert len(leading_tone_per_beat) == len(rhythm_grid), (
+            f"leading_tone_per_beat has {len(leading_tone_per_beat)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+
+    # Figure targets length (v1_4 Phase F)
+    if figure_targets is not None:
+        assert len(figure_targets) == len(rhythm_grid), (
+            f"figure_targets has {len(figure_targets)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+
+    # Opening position reachable
+    assert pl_low <= 0 <= pl_high, (
+        f"Opening position (pl=0) not in range [{pl_low}, {pl_high}]"
+    )
+
+    # Widen range to include all knot PLs — the skeleton is authoritative.
+    for k in knots:
+        pl_low = min(pl_low, k.pitch_level)
+        pl_high = max(pl_high, k.pitch_level)
+
+    # Load config
+    cfg: SolverConfig = config if config is not None else load_solver_config()
+
+    # Build grid
+    grid: list[GridPosition] = _build_grid(
+        rhythm_grid=rhythm_grid,
+        knots=knots,
+        metre=metre,
+        chord_tones_per_beat=chord_tones_per_beat,
+        leading_tone_per_beat=leading_tone_per_beat,
+    )
+
+    # Contour targets
+    contour_targets: list[int] = _compute_contour_targets(
+        grid=grid,
+        pl_low=pl_low,
+        pl_high=pl_high,
+        contour_apex=contour_apex,
+        contour_apex_pos=contour_apex_pos,
+    )
+
+    result: SolverResult | None = _find_path(
+        grid=grid,
+        neighbours=neighbours,
+        pl_low=pl_low,
+        pl_high=pl_high,
+        opening_degree=opening_degree,
+        mode=mode,
+        contour_targets=contour_targets,
+        figure_targets=figure_targets,
+        phrase_start=phrase_position_start,
+        phrase_end=phrase_position_end,
+        final_pl=final_pl,
+        config=cfg,
+        hard_constraints=hard_constraints,
+        soft_last_window=soft_last_window,
+        soft_last_pull=soft_last_pull,
+        oriented_intervals=oriented_intervals,
+    )
+
+    return result

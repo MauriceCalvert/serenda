@@ -1666,17 +1666,38 @@ of the solved path IS the quality score. The research document
 
 ## 11. File Dependencies
 
+The solver is split behind a preserved public import surface (the
+architectural-hygiene cycle, 2026-06-24): `episode_solver.py` is now a thin
+FACADE that re-exports every public name from the cohesive submodules below,
+so importers (`episode_renderer`, `figure_select`, `joint_tractability`, the
+spike tools, the tests) resolve unchanged.
+
 ```
 src/episode/
     __init__.py              # empty (L018)
-    episode_solver.py        # this spec
-    solver_config.py         # SolverConfig dataclass + YAML loader
+    episode_solver.py        # this spec — FACADE: __all__ re-exports the
+                             #   public surface; forwards the runtime-mutable
+                             #   PAIR_SPIKE_SINK through to solver_pair
+    solver_types.py          # constants, dataclasses (EpisodeKnot,
+                             #   ExistingVoiceGrid, FrozenNeighbour,
+                             #   GridPosition, SolverResult, SolverConfig),
+                             #   YAML loader, grid / degree / beat helpers
+    solver_costs.py          # named pure soft-cost term functions
+                             #   (the single source of truth, §5)
+    solver_constraints.py    # hard_constraint_cost, transition_cost (tested
+                             #   reference), oriented dissonance helpers
+    solver_path.py           # _find_path + solve_episode_voice (single voice)
+    solver_pair.py           # solve_episode_pair / solve_episode_joint,
+                             #   PairVoiceInput, PairBoundary,
+                             #   _voice_melodic_cost, PAIR_SPIKE_SINK
 
 data/episode/
     solver_config.yaml       # default constants (§3)
 
 tests/
-    test_episode_solver.py   # all tests (§9)
+    episode_solver_test.py        # all tests (§9)
+    solver_cost_equivalence_test.py  # proves _find_path's inlined melodic
+                                  #   terms equal the shared solver_costs funcs
 ```
 
 Imports from existing Sérenda code:
