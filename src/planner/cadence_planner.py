@@ -70,11 +70,6 @@ def suspension_for(tension: float, inversion_interval: int) -> str | None:
     return None
 
 
-def cadence_bar_range(spec: CadenceSpec) -> range:
-    """Bars consumed by this cadence."""
-    return range(spec.bar - spec.bars + 1, spec.bar + 1)
-
-
 def build_cadence_spec(
     *,
     bar: int,

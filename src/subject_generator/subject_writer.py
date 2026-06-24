@@ -114,16 +114,6 @@ def _bar_length(metre: tuple[int, int]) -> Fraction:
     return Fraction(metre[0], metre[1])
 
 
-def _degree_to_opening_midi(degree: int, home_key: str, octave: int) -> int:
-    """Exact MIDI for the first note of a voice given an explicit octave."""
-    root_pc, mode = _parse_key(home_key=home_key)
-    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    idx = degree - 1
-    oct_adj, step = divmod(idx, 7)
-    pc = (root_pc + scale[step]) % 12
-    return _pc_and_octave_to_midi(pc=pc, root_pc=root_pc, octave=octave + oct_adj)
-
-
 def degrees_to_midi_with_octave(
     degrees: list[int],
     pitch_levels: list[int],

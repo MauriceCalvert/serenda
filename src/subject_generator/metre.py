@@ -3,7 +3,6 @@
 from fractions import Fraction
 
 from subject_generator.sg_constants import (
-    SLOTS_PER_WHOLE_NOTE,
     VALID_DURATIONS,
 )
 
@@ -56,16 +55,6 @@ def strong_beat_onsets_in_range(
                 result.append(t)
             beat += strong_step
     return result
-
-
-def duration_to_slots(dur: Fraction) -> int:
-    """Convert whole-note duration to X2-tick slots (crotchet = 4 slots)."""
-    slots: Fraction = dur * SLOTS_PER_WHOLE_NOTE
-    assert slots == int(slots), (
-        f"Duration {dur} does not convert to integer slots; "
-        f"result {slots} is not integral"
-    )
-    return int(slots)
 
 
 def build_onset_list(durations: list[Fraction]) -> list[Fraction]:

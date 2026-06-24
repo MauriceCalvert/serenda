@@ -56,15 +56,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # geometry is a MULTIPLE OF THE GROUND LENGTH (4) so whole ground cycles tile
 # the body exactly, the final cycle handing its closing two bars to the PAC;
 # 32 bars = seven full ground statements plus the cadential lead-in.
-GENRE_DEFAULT_BARS: dict[str, int] = {
-    "invention": 34,
-    "fugue_2":   48,
-    "full":      34,
-    "prelude":   34,
-    "minuet":    16,
-    "chaconne":  32,
-    "sinfonia":  34,
-}
 GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
     "fugue_2":   20,
@@ -85,14 +76,6 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "chaconne":  (32, 32),
     "sinfonia":  (30, 40),
 }
-
-
-def default_total_bars(genre: str) -> int:
-    assert genre in GENRE_DEFAULT_BARS, (
-        f"No default bar count for genre {genre!r}; known: "
-        f"{sorted(GENRE_DEFAULT_BARS)}"
-    )
-    return GENRE_DEFAULT_BARS[genre]
 
 
 def plan(

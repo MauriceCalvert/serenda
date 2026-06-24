@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from common.domain import GeneratedSubjectPair, SubjectZones
+from common.domain import GeneratedSubjectPair
 from subject_generator.harmony import compute_pitch_levels
 
 
@@ -16,11 +16,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 def _frac_list(values: list[Fraction]) -> list[str]:
     """Convert Fraction list to string list for YAML."""
     return [str(v) for v in values]
-
-
-def _parse_frac_list(values: list[str]) -> list[Fraction]:
-    """Parse string list back to Fraction list."""
-    return [Fraction(v) for v in values]
 
 
 def save_subject_yaml(
@@ -106,70 +101,3 @@ def save_subject_yaml(
             allow_unicode=False,
         )
     _logger.info("Saved subject YAML: %s", path)
-
-
-def load_subject_yaml(
-    path: Path,
-) -> GeneratedSubjectPair:
-    """Load a .subject.yaml and reconstruct a GeneratedSubjectPair.
-
-    Returns pair with the fifth answer (fugue convention).
-    Cell catalogue and cell tables are not restored -- rebuild from the pair.
-    """
-    with path.open("r", encoding="utf-8") as fh:
-        data: dict = yaml.safe_load(fh)
-    assert isinstance(data, dict), f"Expected mapping, got {type(data).__name__}"
-    prov: dict = data["provenance"]
-    subj: dict = data["subject"]
-    zones_d: dict = data["zones"]
-    fifth: dict = data["fifth_answer"]
-    cs1: dict = data["cs1"]
-    cs2_d: dict | None = data.get("cs2")
-    subject_degrees: list[int] = subj["degrees"]
-    subject_durations: list[Fraction] = _parse_frac_list(values=subj["durations"])
-    subject_pitch_levels: list[int] = subj["pitch_levels"]
-    cs1_degrees: list[int] = cs1["degrees"]
-    cs1_durations: list[Fraction] = _parse_frac_list(values=cs1["durations"])
-    cs1_pitch_levels: list[int] = cs1["pitch_levels"]
-    fifth_degrees: list[int] = fifth["degrees"]
-    fifth_durations: list[Fraction] = _parse_frac_list(values=fifth["durations"])
-    fifth_type: str = fifth["answer_type"]
-    zones: SubjectZones = SubjectZones(
-        kopfmotiv_end=zones_d["kopfmotiv_end"],
-        fortspinnung_end=zones_d["fortspinnung_end"],
-        kadenz_end=zones_d["kadenz_end"],
-        codetta_end=zones_d.get("codetta_end"),
-    )
-    stretto_raw = prov.get("stretto_offset")
-    stretto_offset: Fraction | None = Fraction(stretto_raw) if stretto_raw is not None else None
-    cs2_degrees: list[int] | None = None
-    cs2_durations: list[Fraction] | None = None
-    cs2_pitch_levels: list[int] | None = None
-    cs2_transform: str | None = None
-    if cs2_d is not None:
-        cs2_degrees = cs2_d["degrees"]
-        cs2_durations = _parse_frac_list(values=cs2_d["durations"])
-        cs2_pitch_levels = cs2_d["pitch_levels"]
-        cs2_transform = cs2_d.get("transform")
-    return GeneratedSubjectPair(
-        subject_degrees=subject_degrees,
-        subject_durations=subject_durations,
-        answer_degrees=fifth_degrees,
-        answer_durations=fifth_durations,
-        answer_type=fifth_type,
-        cs1_degrees=cs1_degrees,
-        cs1_durations=cs1_durations,
-        cs2_degrees=cs2_degrees,
-        cs2_durations=cs2_durations,
-        subject_pitch_levels=subject_pitch_levels,
-        cs1_pitch_levels=cs1_pitch_levels,
-        cs2_pitch_levels=cs2_pitch_levels,
-        zones=zones,
-        home_key=prov["home_key"],
-        metre=tuple(prov["metre"]),
-        stretto_offset=stretto_offset,
-        cs1_transform=cs1["transform"],
-        cs2_transform=cs2_transform,
-        cell_catalogue=None,
-        cell_tables=None,
-    )

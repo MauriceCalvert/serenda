@@ -83,40 +83,6 @@ def diminish(pattern: IntervalPattern) -> IntervalPattern:
     return IntervalPattern(intervals=new_intervals, start_duration=new_start)
 
 
-def extract_interval_pattern(
-    degrees:   list[int],
-    durations: list[Fraction],
-) -> IntervalPattern:
-    """Build an IntervalPattern from a sérenda 1-based degree sequence.
-
-    degrees:   1-based diatonic degrees (tonic=1 through 7).
-    durations: whole-note durations, one per note.
-
-    Returns an IntervalPattern with signed diatonic steps (degree[i+1] -
-    degree[i]), where steps crossing an octave boundary (e.g. 7->1) are
-    computed modulo 7 with sign preserved.
-    """
-    assert len(degrees) >= 2, (
-        f"Need at least 2 notes for an interval pattern, got {len(degrees)}."
-    )
-    assert len(degrees) == len(durations), (
-        f"degrees ({len(degrees)}) and durations ({len(durations)}) must have equal length."
-    )
-    intervals: list[tuple[int, Fraction]] = []
-    for i in range(len(degrees) - 1):
-        raw_step: int = degrees[i + 1] - degrees[i]
-        # normalise to range [-3, 4] to reflect the shortest diatonic path
-        while raw_step > 4:
-            raw_step -= 7
-        while raw_step < -3:
-            raw_step += 7
-        intervals.append((raw_step, durations[i + 1]))
-    return IntervalPattern(
-        intervals=tuple(intervals),
-        start_duration=durations[0],
-    )
-
-
 def invert(pattern: IntervalPattern) -> IntervalPattern:
     """Negate every interval sign.  Durations unchanged.
 
