@@ -23,13 +23,16 @@ Two kinds of term live here:
 """
 from __future__ import annotations
 
-from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
-
 from episode.solver_types import (
     PERFECT_INTERVAL_CLASSES,
     SolverConfig,
     TRITONE_PAIRS_MAJOR,
     TRITONE_PAIRS_MINOR,
+)
+from episode.voice_leading import (
+    DissonanceClass,
+    dissonance_class,
+    is_crossed,
 )
 
 # ---------------------------------------------------------------------------
@@ -247,17 +250,19 @@ def dissonance_at_departure(
     mode: str,
     config: SolverConfig,
 ) -> float:
-    interval: int = (follower_degree - leader_degree) % 7
-
-    # Tritone check
-    tritone_set: frozenset[frozenset[int]] = (
-        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
+    # Classify the vertical via the shared taxonomy (#0090). CONSONANCE returns
+    # zero; the tritone surcharge rides only on the TRITONE class, exactly as
+    # the former open-coded `is_tritone` flag did. The strong/weak-beat policy
+    # below is this caller's own.
+    cls: DissonanceClass = dissonance_class(
+        upper_degree=follower_degree, lower_degree=leader_degree, mode=mode,
     )
-    is_tritone: bool = frozenset({follower_degree, leader_degree}) in tritone_set
-    tritone: float = config.tritone_surcharge if is_tritone else 0.0
-
-    if not is_tritone and interval in CONSONANT_INTERVAL_CLASSES:
+    if cls == DissonanceClass.CONSONANCE:
         return 0.0
+
+    tritone: float = (
+        config.tritone_surcharge if cls == DissonanceClass.TRITONE else 0.0
+    )
 
     # Dissonant interval (or tritone override)
     if beat_strength == "strong":
@@ -349,10 +354,13 @@ def voice_crossing_cost(
     is_above: bool,
     config: SolverConfig,
 ) -> float:
-    if is_above and follower_pl > leader_pl:
-        depth: int = follower_pl - leader_pl
-        return config.voice_crossing_base + config.voice_crossing_per_step * depth
-    if not is_above and follower_pl < leader_pl:
-        depth = leader_pl - follower_pl
-        return config.voice_crossing_base + config.voice_crossing_per_step * depth
-    return 0.0
+    # `is_above` is the LEADER's side (the kernel's contract), so the FOLLOWER
+    # is on the opposite side; a crossing is the follower landing on the wrong
+    # side of the leader. The shared predicate decides crossing (#0090); the
+    # depth/cost weighting is this caller's own policy.
+    if not is_crossed(
+        pos=follower_pl, other_pos=leader_pl, pos_is_above=not is_above,
+    ):
+        return 0.0
+    depth: int = abs(follower_pl - leader_pl)
+    return config.voice_crossing_base + config.voice_crossing_per_step * depth

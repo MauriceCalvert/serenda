@@ -16,18 +16,21 @@ import yaml
 
 from subject_generator.metre import bar_length
 
+# The tritone pair sets are owned by the leaf `voice_leading` module (their
+# canonical low-level home, #0090). They are re-exported here -- and onward by
+# the `episode_solver` facade -- so every importer of
+# `episode.solver_types.TRITONE_PAIRS_*` (and `episode.episode_solver`) resolves
+# unchanged.
+from episode.voice_leading import (
+    TRITONE_PAIRS_MAJOR,
+    TRITONE_PAIRS_MINOR,
+)
+
 # ---------------------------------------------------------------------------
 # Domain constants (section 1.4, 1.5)
 # ---------------------------------------------------------------------------
 
 PERFECT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 4})
-
-TRITONE_PAIRS_MAJOR: frozenset[frozenset[int]] = frozenset({
-    frozenset({4, 7}),
-})
-TRITONE_PAIRS_MINOR: frozenset[frozenset[int]] = frozenset({
-    frozenset({2, 6}),
-})
 
 INF: float = float("inf")
 

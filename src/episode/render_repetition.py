@@ -65,6 +65,7 @@ from episode.rhythm_transform import (
     TransformedGrid,
     apply_transform,
 )
+from episode.voice_leading import is_crossed
 from tracer import get_tracer
 from subject_generator.harmony import (
     diatonic_pos_to_midi,
@@ -481,10 +482,13 @@ def _render_repetition(
         # register.
         follower_inst: Instrument = scoring.assignments[follower_voice]
         pre_open_pos: int = follower_base_pos + f_knots[0].pitch_level
-        was_crossed: bool = (
-            pre_open_pos < leader_base_pos + l_result.pitch_levels[0]
-            if follower_voice == 0
-            else pre_open_pos > leader_base_pos + l_result.pitch_levels[0]
+        # voice 0 is the top voice, so `follower_voice == 0` is "the follower
+        # should sit above". The shared crossing predicate (#0090) decides the
+        # wrong-side test; this site keeps its own logging policy.
+        was_crossed: bool = is_crossed(
+            pos=pre_open_pos,
+            other_pos=leader_base_pos + l_result.pitch_levels[0],
+            pos_is_above=(follower_voice == 0),
         )
         f_knots, open_shift = _uncrossed_opening_knots(
             f_knots=f_knots,

@@ -16,8 +16,6 @@ from common.domain import (
     HarmonicSlot,
 )
 from episode.episode_solver import (
-    TRITONE_PAIRS_MAJOR,
-    TRITONE_PAIRS_MINOR,
     EpisodeKnot,
     classify_beat,
 )
@@ -27,6 +25,11 @@ from episode.figure_select import (
 )
 from episode.render_types import StartSeam
 from episode.rhythm_transform import TransformedGrid
+from episode.voice_leading import (
+    DissonanceClass,
+    dissonance_class,
+    is_crossed,
+)
 from planner.harmonic_planner import (
     chord_degrees_in_frame,
     natural_scale_pcs,
@@ -202,9 +205,8 @@ def _uncrossed_opening_knots(
     assert f_knots, "follower must have at least the opening knot"
     open_pl: int = f_knots[0].pitch_level
     open_pos: int = follower_base_pos + open_pl
-    uncrossed: bool = (
-        open_pos >= leader_open_pos if follower_is_above
-        else open_pos <= leader_open_pos
+    uncrossed: bool = not is_crossed(
+        pos=open_pos, other_pos=leader_open_pos, pos_is_above=follower_is_above,
     )
     if uncrossed:
         return f_knots, 0
@@ -224,9 +226,9 @@ def _uncrossed_opening_knots(
     for k in range(1, 4):
         cand: int = k * direction
         cand_pos: int = follower_base_pos + open_pl + cand
-        cand_ok: bool = (
-            cand_pos >= leader_open_pos if follower_is_above
-            else cand_pos <= leader_open_pos
+        cand_ok: bool = not is_crossed(
+            pos=cand_pos, other_pos=leader_open_pos,
+            pos_is_above=follower_is_above,
         )
         if cand_ok and in_band(shift=cand):
             shift = cand
@@ -317,9 +319,6 @@ def _decouple_locked_knots(
         MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     )
     first_grid_onset: Fraction = f_grid.positions[0][0]
-    tritone_pairs: frozenset[frozenset[int]] = (
-        TRITONE_PAIRS_MAJOR if mode == "major" else TRITONE_PAIRS_MINOR
-    )
 
     def dominant_offset(knots: list[EpisodeKnot]) -> tuple[int, int]:
         offsets: list[int] = [
@@ -384,12 +383,17 @@ def _decouple_locked_knots(
             # dissonance no soft cost can move (the knot has one legal
             # level). Reject the dissonant classes at the choice point so
             # the re-derivation picks a consonant chord tone instead.
-            # Classes 1/6 (2nd/7th) are dissonant under inversion either
-            # way; the tritone is handled below; the 4th is register-
-            # dependent and left to the crossing/spacing guards.
-            if knot_is_strong and ic in (1, 6):
+            # SECOND_SEVENTH (2nd/7th) is dissonant under inversion either
+            # way; the TRITONE is handled below; the FOURTH is register-
+            # dependent and left to the crossing/spacing guards. The class
+            # is the shared taxonomy (#0090); the strong-beat policy is
+            # this caller's own.
+            cls: DissonanceClass = dissonance_class(
+                upper_degree=cand_deg, lower_degree=lead_deg, mode=mode,
+            )
+            if knot_is_strong and cls == DissonanceClass.SECOND_SEVENTH:
                 return False
-            if frozenset({cand_deg, lead_deg}) in tritone_pairs:
+            if cls == DissonanceClass.TRITONE:
                 return False
             # Start-side seam contract (#0008): the FIRST knot may not
             # complete a D013 parallel from the previous section's
