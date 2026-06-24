@@ -13,6 +13,7 @@ import pytest
 from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
 from subject_generator.solver import (
     CounterpointSpec,
+    CounterpointWeights,
     FixedVoice,
     MelodicSpec,
     ObjectiveWeights,
@@ -60,9 +61,11 @@ def _run_susp_test(
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=figure_weight,
         ascending_bonus=ascending_bonus,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
         contrary_motion_bonus=contrary_motion_bonus,
-        suspension_chain_bonus=suspension_chain_bonus,
         suspension_individual_bonus=suspension_individual_bonus,
+        suspension_chain_bonus=suspension_chain_bonus,
     )
 
     ctx: SolverContext = SolverContext(
@@ -88,6 +91,7 @@ def _run_susp_test(
             suspension_types=frozenset({"7-6", "2-3"}),
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=5000,
     )
 

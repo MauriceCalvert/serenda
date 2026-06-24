@@ -6,6 +6,7 @@ from fractions import Fraction
 
 from common.domain import ResolvedBrief, SubjectZones
 from subject_generator.sg_constants import (
+    CONTRARY_MOTION_BONUS,
     CS_FEASIBLE_EARLY_EXIT,
     CS_MAX_DESCENT_DIATONIC,
     CS_MIN_NOTE_DURATION,
@@ -39,6 +40,7 @@ from subject_generator.rhythm_enum import (
 )
 from subject_generator.solver import (
     CounterpointSpec,
+    CounterpointWeights,
     FixedVoice,
     MelodicSpec,
     ObjectiveWeights,
@@ -152,17 +154,22 @@ def generate_countersubject(
     cs_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=objective_weights.figure_weight,
         ascending_bonus=objective_weights.ascending_bonus,
-        contrary_motion_bonus=objective_weights.contrary_motion_bonus,
-        suspension_chain_bonus=expressive["suspension_chain_bonus"],
-        suspension_individual_bonus=expressive["suspension_individual_bonus"],
         stepwise_bonus=STEPWISE_BONUS,
         leap_bonus=LEAP_BONUS,
         # #0027 Move 4: the CS line span also feeds the (demoted) hard
         # reject, so the CS solve carries the same relaxable texture cost.
         line_span_excess_penalty=objective_weights.line_span_excess_penalty,
         line_span_soft_target=objective_weights.line_span_soft_target,
-        # #0036: wire-but-zeroed unprepared strong-beat dissonance price.
+    )
+    # The four counterpoint-only weights (Wave 4a-1 split): contrary motion is
+    # the subject solve's constant (CONTRARY_MOTION_BONUS, the value the subject
+    # path always carried), the suspension bonuses and the #0036 strong-beat
+    # dissonance price come wire-but-zeroed from cs_weights.yaml.
+    cs_cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         strong_beat_dissonance_penalty=expressive["strong_beat_dissonance_penalty"],
+        suspension_individual_bonus=expressive["suspension_individual_bonus"],
+        suspension_chain_bonus=expressive["suspension_chain_bonus"],
     )
     susp_types: frozenset[str] = frozenset()
 
@@ -200,6 +207,7 @@ def generate_countersubject(
         zone_duration=sum(subject_durations),
         zone_onset=Fraction(0),
         objective_weights=cs_weights,
+        counterpoint_weights=cs_cp_weights,
         max_leap_diatonic=max_leap_diatonic,
         rng=rng,
         zone_tag="cs",
@@ -360,6 +368,7 @@ def _solve_best_cs_safe(
     zone_duration: Fraction,
     zone_onset: Fraction,
     objective_weights: ObjectiveWeights,
+    counterpoint_weights: CounterpointWeights,
     max_leap_diatonic: int,
     rng: random.Random,
     zone_tag: str = "cs",
@@ -481,6 +490,7 @@ def _solve_best_cs_safe(
                 stretto_offsets=stretto_offsets,
             ),
             objective_weights=objective_weights,
+            counterpoint_weights=counterpoint_weights,
             time_limit_ms=CS_SOLVER_TIME_LIMIT_MS,
         )
         solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=ctx)

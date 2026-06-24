@@ -68,6 +68,7 @@ import pytest
 from subject_generator import solver as solver_mod
 from subject_generator.solver import (
     CounterpointSpec,
+    CounterpointWeights,
     FixedVoice,
     MelodicSpec,
     ObjectiveWeights,
@@ -171,15 +172,17 @@ def _suspension_ctx() -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
         span_bonus=0,
         leap_bonus=20,
         stepwise_bonus=15,
-        # Mirrors the live data/rules/cs_weights.yaml (60/40), so the snapshot
-        # pins the production-relevant model, not an invented one.
-        suspension_chain_bonus=60,
-        suspension_individual_bonus=40,
+    )
+    # Mirrors the live data/rules/cs_weights.yaml (60/40), so the snapshot pins
+    # the production-relevant model, not an invented one.
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
         strong_beat_dissonance_penalty=0,
+        suspension_individual_bonus=40,
+        suspension_chain_bonus=60,
     )
     return SolverContext(
         melodic=MelodicSpec(
@@ -209,6 +212,7 @@ def _suspension_ctx() -> SolverContext:
             stretto_offsets=None,
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=2000,
     )
 
@@ -224,13 +228,15 @@ def _strong_beat_dissonance_ctx() -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
         span_bonus=0,
         leap_bonus=20,
         stepwise_bonus=15,
-        suspension_chain_bonus=0,
-        suspension_individual_bonus=0,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
         strong_beat_dissonance_penalty=25,
+        suspension_individual_bonus=0,
+        suspension_chain_bonus=0,
     )
     return SolverContext(
         melodic=MelodicSpec(
@@ -260,6 +266,7 @@ def _strong_beat_dissonance_ctx() -> SolverContext:
             stretto_offsets=None,
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=2000,
     )
 
@@ -274,13 +281,15 @@ def _double_counterpoint_ctx() -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
         span_bonus=0,
         leap_bonus=20,
         stepwise_bonus=15,
-        suspension_chain_bonus=0,
-        suspension_individual_bonus=0,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
         strong_beat_dissonance_penalty=0,
+        suspension_individual_bonus=0,
+        suspension_chain_bonus=0,
     )
     return SolverContext(
         melodic=MelodicSpec(
@@ -313,6 +322,7 @@ def _double_counterpoint_ctx() -> SolverContext:
             stretto_offsets=None,
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=2000,
     )
 
@@ -326,17 +336,20 @@ def _line_span_ctx() -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
         span_bonus=0,
         leap_bonus=20,
         stepwise_bonus=15,
-        suspension_chain_bonus=0,
-        suspension_individual_bonus=0,
-        strong_beat_dissonance_penalty=0,
         # Non-zero so block H emits the line-span excess term; tiny target so
-        # the excess upper bound is positive and the var is created.
+        # the excess upper bound is positive and the var is created. line_span_*
+        # STAYS on ObjectiveWeights (block H is voice-agnostic, not CS).
         line_span_excess_penalty=50,
         line_span_soft_target=2,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
+        strong_beat_dissonance_penalty=0,
+        suspension_individual_bonus=0,
+        suspension_chain_bonus=0,
     )
     return SolverContext(
         melodic=MelodicSpec(
@@ -369,6 +382,7 @@ def _line_span_ctx() -> SolverContext:
             stretto_offsets=None,
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=2000,
     )
 
@@ -381,13 +395,15 @@ def _stretto_ctx() -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
         span_bonus=0,
         leap_bonus=20,
         stepwise_bonus=15,
-        suspension_chain_bonus=0,
-        suspension_individual_bonus=0,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
         strong_beat_dissonance_penalty=0,
+        suspension_individual_bonus=0,
+        suspension_chain_bonus=0,
     )
     return SolverContext(
         melodic=MelodicSpec(
@@ -419,6 +435,7 @@ def _stretto_ctx() -> SolverContext:
             stretto_offsets=[Fraction(1)],
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=2000,
     )
 
@@ -434,13 +451,15 @@ def _abort_ctx() -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
         span_bonus=0,
         leap_bonus=20,
         stepwise_bonus=15,
-        suspension_chain_bonus=0,
-        suspension_individual_bonus=0,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
         strong_beat_dissonance_penalty=0,
+        suspension_individual_bonus=0,
+        suspension_chain_bonus=0,
     )
     return SolverContext(
         melodic=MelodicSpec(
@@ -473,6 +492,7 @@ def _abort_ctx() -> SolverContext:
             stretto_offsets=None,
         ),
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
         time_limit_ms=2000,
     )
 

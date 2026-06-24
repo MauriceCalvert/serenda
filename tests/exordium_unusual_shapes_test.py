@@ -31,7 +31,6 @@ from subject_generator.layer1_harmony import build_harmonic_skeleton
 from subject_generator.metre import bar_length, build_onset_list
 from subject_generator.sg_constants import (
     ASCENDING_BONUS,
-    CONTRARY_MOTION_BONUS,
     FIGURE_WEIGHT,
     LEAP_BONUS,
     OBLIQUE_MOTION_BONUS,
@@ -199,7 +198,6 @@ def check_real_cs_solver_pitch_levels_degree_consistent() -> None:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
         ascending_bonus=ASCENDING_BONUS,
-        contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         span_bonus=SPAN_BONUS,
         leap_bonus=LEAP_BONUS,
         span_excess_penalty=SPAN_EXCESS_PENALTY,
