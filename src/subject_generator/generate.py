@@ -22,7 +22,6 @@ from subject_generator.cells import (
 from subject_generator.codetta import generate_codetta
 from subject_generator.sg_constants import (
     ASCENDING_BONUS,
-    CONTRARY_MOTION_BONUS,
     FIGURE_WEIGHT,
     LEAP_BONUS,
     LINE_SPAN_EXCESS_PENALTY,
@@ -215,7 +214,6 @@ def _prepare_seed(
     objective_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
         ascending_bonus=ASCENDING_BONUS,
-        contrary_motion_bonus=CONTRARY_MOTION_BONUS,
         span_bonus=span_bonus,
         leap_bonus=LEAP_BONUS,
         span_excess_penalty=SPAN_EXCESS_PENALTY,

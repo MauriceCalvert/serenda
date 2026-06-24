@@ -17,6 +17,7 @@ from subject_generator.metre import degree_sounding_at, is_strong_beat_onset
 
 __all__ = [
     "CounterpointSpec",
+    "CounterpointWeights",
     "FixedVoice",
     "MelodicSpec",
     "ObjectiveWeights",
@@ -93,15 +94,19 @@ class FixedVoice:
 
 @dataclasses.dataclass(frozen=True)
 class ObjectiveWeights:
+    """Subject-melodic objective weights, read on EVERY solve (subject and CS
+    alike). The counterpoint-only weights (contrary motion, suspension bonuses,
+    strong-beat dissonance price) live on ``CounterpointWeights`` -- they are
+    read only behind a ``fixed_voices``/suspension gate, so they have no home
+    here. ``line_span_*`` STAYS: block H is voice-agnostic (no ``fixed_voices``
+    gate), so its weights are core, not CS."""
+
     figure_weight: int
     ascending_bonus: int
-    contrary_motion_bonus: int
     span_bonus: int = 0
     leap_bonus: int = 0
     span_excess_penalty: int = 0
     span_soft_limit: int = 10
-    suspension_chain_bonus: int = 0
-    suspension_individual_bonus: int = 0
     stepwise_bonus: int = 0
     # #0027 Move 4: line span (the two voices' coupling width) as a
     # RELAXABLE texture cost rather than a hard post-hoc reject -- the
@@ -110,16 +115,33 @@ class ObjectiveWeights:
     # off; the solve is unchanged).
     line_span_excess_penalty: int = 0
     line_span_soft_target: int = 13
-    # #0036: price (do not constrain) an unprepared strong-beat
-    # dissonance at a fixed-voice attack landing DURING a CS sustain --
-    # the common offset Step 2's attack-only consonance gate cannot see
-    # (D013). 0 = no term (the solve is byte-identical to v8). CS only.
-    strong_beat_dissonance_penalty: int = 0
     # Direction-continuity reward (#0088): bonus per consecutive interval pair
     # that shares melodic direction, penalising zigzag lines. Threaded through
     # the weights dataclass like every sibling objective term rather than left
     # inline in the model build; the default reproduces the frozen value.
     continuity_weight: int = 40
+
+
+@dataclasses.dataclass(frozen=True)
+class CounterpointWeights:
+    """The counterpoint-only objective weights -- read only behind a
+    ``fixed_voices`` (contrary motion, strong-beat dissonance) or suspension
+    (the two suspension bonuses) gate. The subject path passes a default
+    ``CounterpointWeights()`` (all 0); each CS contributor hits its
+    ``if weight > 0`` gate and emits nothing, so re-homing these values out of
+    ``ObjectiveWeights`` is model-invisible (the proto carries no field names;
+    the same 0 reaches the same gate)."""
+
+    # Reward per strong-beat contrary move against a fixed voice (CS only).
+    contrary_motion_bonus: int = 0
+    # #0036: price (do not constrain) an unprepared strong-beat dissonance at a
+    # fixed-voice attack landing DURING a CS sustain -- the common offset
+    # Step 2's attack-only consonance gate cannot see (D013). 0 = no term. CS
+    # only.
+    strong_beat_dissonance_penalty: int = 0
+    # #0037 suspension bonuses (CS only, gated alongside a single fixed voice).
+    suspension_individual_bonus: int = 0
+    suspension_chain_bonus: int = 0
 
 
 @dataclasses.dataclass(frozen=True)
@@ -189,14 +211,18 @@ class SolverContext:
     """Container grouping the solver's inputs into named sub-objects.
 
     The solver reads ``ctx.melodic.<field>``, ``ctx.register.<field>`` and
-    ``ctx.counterpoint.<field>``; ``objective_weights`` and ``time_limit_ms``
-    are infrastructure and stay top-level (decomposition sec 7.2; M004).
+    ``ctx.counterpoint.<field>``; ``objective_weights``,
+    ``counterpoint_weights`` and ``time_limit_ms`` are infrastructure and stay
+    top-level (decomposition sec 7.2; M004). The CS contributors read
+    ``ctx.counterpoint_weights.<f>``; the core melodic terms read
+    ``ctx.objective_weights.<f>``.
     """
 
     melodic: MelodicSpec
     register: RegisterBounds
     counterpoint: CounterpointSpec
     objective_weights: ObjectiveWeights
+    counterpoint_weights: CounterpointWeights
     time_limit_ms: int
 
 
@@ -277,8 +303,8 @@ def solve_pitch_sequence(
     # 2-voice CS-vs-subject solve this finding targets, v1 scope); the
     # multi-voice suspension is deferred. len != 1 -> byte-identical.
     susp_active: bool = len(ctx.counterpoint.fixed_voices) == 1 and (
-        ctx.objective_weights.suspension_individual_bonus > 0
-        or ctx.objective_weights.suspension_chain_bonus > 0
+        ctx.counterpoint_weights.suspension_individual_bonus > 0
+        or ctx.counterpoint_weights.suspension_chain_bonus > 0
     )
     prefix_n0: int = (
         len(ctx.melodic.prefix_degrees) if ctx.melodic.prefix_degrees is not None else 0
@@ -813,7 +839,7 @@ def solve_pitch_sequence(
             objective_terms.append(same_dir * continuity_weight)
 
     # Contrary motion (CS only)
-    if ctx.counterpoint.fixed_voices and ctx.objective_weights.contrary_motion_bonus > 0:
+    if ctx.counterpoint.fixed_voices and ctx.counterpoint_weights.contrary_motion_bonus > 0:
         fv0: FixedVoice = ctx.counterpoint.fixed_voices[0]
         prev_fv_deg: int | None = None
         prev_strong_idx: int | None = None
@@ -840,7 +866,7 @@ def solve_pitch_sequence(
                             contrary.negated()
                         )
                     objective_terms.append(
-                        contrary * ctx.objective_weights.contrary_motion_bonus
+                        contrary * ctx.counterpoint_weights.contrary_motion_bonus
                     )
             prev_fv_deg = fv_d
             prev_strong_idx = k
@@ -860,8 +886,8 @@ def solve_pitch_sequence(
     # (#0036): price, not constrain -- a hard veto over a fixed-pitch
     # entry empties the feasible region (the #0032 precedent). Default
     # weight 0 adds no term, so the solve stays byte-identical to v8.
-    if ctx.counterpoint.fixed_voices and ctx.objective_weights.strong_beat_dissonance_penalty > 0:
-        penalty: int = ctx.objective_weights.strong_beat_dissonance_penalty
+    if ctx.counterpoint.fixed_voices and ctx.counterpoint_weights.strong_beat_dissonance_penalty > 0:
+        penalty: int = ctx.counterpoint_weights.strong_beat_dissonance_penalty
         for vi, fv in enumerate(ctx.counterpoint.fixed_voices):
             for j, fv_onset in enumerate(fv.onsets):
                 if not is_strong_beat_onset(onset=fv_onset, metre=ctx.melodic.metre):
@@ -939,7 +965,7 @@ def solve_pitch_sequence(
             model.add(pl[k + 1] == pl[k] - 1).only_enforce_if(rep_bool[k])
             susp_vars.append((k, rep_bool[k]))
             objective_terms.append(
-                rep_bool[k] * ctx.objective_weights.suspension_individual_bonus
+                rep_bool[k] * ctx.counterpoint_weights.suspension_individual_bonus
             )
         for (k1, s1), (k2, s2) in zip(susp_vars, susp_vars[1:]):
             chain: cp_model.IntVar = model.new_bool_var(name=f"susp_chain_{k1}_{k2}")
@@ -948,7 +974,7 @@ def solve_pitch_sequence(
                 chain.negated()
             )
             objective_terms.append(
-                chain * ctx.objective_weights.suspension_chain_bonus
+                chain * ctx.counterpoint_weights.suspension_chain_bonus
             )
 
     if objective_terms:

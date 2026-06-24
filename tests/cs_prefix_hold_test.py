@@ -17,6 +17,7 @@ from fractions import Fraction
 
 from subject_generator.solver import (
     CounterpointSpec,
+    CounterpointWeights,
     MelodicSpec,
     ObjectiveWeights,
     RegisterBounds,
@@ -29,8 +30,11 @@ def _weights() -> ObjectiveWeights:
     return ObjectiveWeights(
         figure_weight=100,
         ascending_bonus=10,
-        contrary_motion_bonus=30,
     )
+
+
+def _cp_weights() -> CounterpointWeights:
+    return CounterpointWeights(contrary_motion_bonus=30)
 
 
 def _cs_ctx(
@@ -59,6 +63,7 @@ def _cs_ctx(
         register=RegisterBounds(),
         counterpoint=CounterpointSpec(fixed_voices=[]),
         objective_weights=_weights(),
+        counterpoint_weights=_cp_weights(),
         time_limit_ms=2000,
     )
 

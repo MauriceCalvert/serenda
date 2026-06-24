@@ -21,6 +21,7 @@ from subject_generator.rhythm_enum import (
 )
 from subject_generator.solver import (
     CounterpointSpec,
+    CounterpointWeights,
     MelodicSpec,
     ObjectiveWeights,
     RegisterBounds,
@@ -149,6 +150,7 @@ def search_continuations(
                     ),
                     counterpoint=CounterpointSpec(fixed_voices=[]),
                     objective_weights=objective_weights,
+                    counterpoint_weights=CounterpointWeights(),
                     time_limit_ms=SOLVER_TIME_LIMIT_MS,
                 )
                 fort_solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=fort_ctx)
@@ -196,6 +198,7 @@ def search_continuations(
                         ),
                         counterpoint=CounterpointSpec(fixed_voices=[]),
                         objective_weights=objective_weights,
+                        counterpoint_weights=CounterpointWeights(),
                         time_limit_ms=SOLVER_TIME_LIMIT_MS,
                     )
                     kad_solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=kad_ctx)

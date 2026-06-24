@@ -10,6 +10,7 @@ from subject_generator.harmony import (
 )
 from subject_generator.solver import (
     CounterpointSpec,
+    CounterpointWeights,
     FixedVoice,
     MelodicSpec,
     ObjectiveWeights,
@@ -22,13 +23,19 @@ from subject_generator.solver import (
 def _default_weights(
     figure_weight: int = 100,
     ascending_bonus: int = 10,
-    contrary_motion_bonus: int = 30,
 ) -> ObjectiveWeights:
     return ObjectiveWeights(
         figure_weight=figure_weight,
         ascending_bonus=ascending_bonus,
-        contrary_motion_bonus=contrary_motion_bonus,
     )
+
+
+def _default_cp_weights(
+    contrary_motion_bonus: int = 30,
+) -> CounterpointWeights:
+    """The counterpoint-only default (Wave 4a-1 split): contrary motion at 30,
+    the value the old flat ``_default_weights`` carried on ObjectiveWeights."""
+    return CounterpointWeights(contrary_motion_bonus=contrary_motion_bonus)
 
 
 import dataclasses as _dataclasses
@@ -70,13 +77,16 @@ def _make_ctx(**overrides) -> SolverContext:
         max_leap_diatonic=4,
         contour="mixed",
         objective_weights=_default_weights(),
+        counterpoint_weights=_default_cp_weights(),
         time_limit_ms=2000,
     )
     flat.update(overrides)
     melodic_kwargs: dict = {k: v for k, v in flat.items() if k in _MELODIC_FIELDS}
     register_kwargs: dict = {k: v for k, v in flat.items() if k in _REGISTER_FIELDS}
     cp_kwargs: dict = {k: v for k, v in flat.items() if k in _COUNTERPOINT_FIELDS}
-    top_keys: frozenset[str] = frozenset({"objective_weights", "time_limit_ms"})
+    top_keys: frozenset[str] = frozenset(
+        {"objective_weights", "counterpoint_weights", "time_limit_ms"}
+    )
     unrouted: set[str] = set(flat) - _MELODIC_FIELDS - _REGISTER_FIELDS - (
         _COUNTERPOINT_FIELDS
     ) - top_keys
@@ -89,6 +99,7 @@ def _make_ctx(**overrides) -> SolverContext:
         register=RegisterBounds(**register_kwargs),
         counterpoint=CounterpointSpec(**cp_kwargs),
         objective_weights=flat["objective_weights"],
+        counterpoint_weights=flat["counterpoint_weights"],
         time_limit_ms=flat["time_limit_ms"],
     )
 
@@ -288,8 +299,10 @@ def _sbd_ctx(penalty: int) -> SolverContext:
     weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=0,
         ascending_bonus=10,
-        contrary_motion_bonus=0,
         span_bonus=100,
+    )
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=0,
         strong_beat_dissonance_penalty=penalty,
     )
     return _make_ctx(
@@ -298,6 +311,7 @@ def _sbd_ctx(penalty: int) -> SolverContext:
         weak_indices=[1],
         fixed_voices=[fv],
         objective_weights=weights,
+        counterpoint_weights=cp_weights,
     )
 
 
