@@ -51,73 +51,20 @@ from figuration.rhythm_budget import (
     soprano_note_count,
 )
 from figuration._emit import spell_and_emit
-from planner.harmonic_planner import natural_scale_pcs, slot_at
-from subject_generator.harmony import (
-    MAJOR_SCALE_ST,
-    MINOR_SCALE_ST,
-    diatonic_pos_to_midi,
-    parse_key,
-)
+from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
+from planner.harmonic_planner import slot_at
+from subject_generator.harmony import parse_key
 from subject_generator.metre import is_strong_beat_onset
 from tracer import get_tracer
 
+# render_figuration is the public entry. _walk_parallel is a private helper but
+# is imported by name from the sibling figuration-family renderers (gait,
+# ground) and a delegation test; __all__ governs only `import *`, so those
+# explicit cross-module imports are unaffected. The per-bar register primitives
+# (_root_degree_in_frame, _voice_octave) now live in _skeleton.
+__all__: list[str] = ["render_figuration"]
+
 logger: logging.Logger = logging.getLogger(__name__)
-
-
-def _root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
-    """The slot chord's root as a 1-based degree of *frame_key*'s natural
-    scale. A raised root (a cross-frame secondary dominant) maps to the
-    degree one semitone below it, as chord_degrees_in_frame does."""
-    pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
-    for d in range(1, 8):
-        if pcs[d - 1] == slot.root_pc:
-            return d
-    for d in range(1, 8):
-        if (pcs[d - 1] + 1) % 12 == slot.root_pc:
-            return d
-    assert False, (
-        f"slot root pc {slot.root_pc} maps to no degree in frame {frame_key!r}"
-    )
-
-
-def _voice_octave(
-    root_degree: int,
-    frame_key: str,
-    target_midi: int,
-    max_offset: int,
-    inst_low: int,
-    inst_high: int,
-) -> int:
-    """Octave placing this bar's chord root nearest *target_midi* while
-    keeping the whole figure (root .. root+max_offset) on the instrument.
-
-    Choosing the octave by distance to a FIXED target gives register
-    continuity: a high root degree picks a lower octave than a low one, so
-    successive bars' figures hover in the same band rather than leaping
-    with the harmony."""
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    best_oct: int | None = None
-    best_dist: int | None = None
-    for o in range(0, 9):
-        base_pos: int = o * 7 + (root_degree - 1)
-        root_midi: int = diatonic_pos_to_midi(
-            pos=base_pos, root_pc=root_pc, scale=scale,
-        )
-        top_midi: int = diatonic_pos_to_midi(
-            pos=base_pos + max_offset, root_pc=root_pc, scale=scale,
-        )
-        if root_midi < inst_low or top_midi > inst_high:
-            continue
-        dist: int = abs(root_midi - target_midi)
-        if best_dist is None or dist < best_dist:
-            best_dist, best_oct = dist, o
-    assert best_oct is not None, (
-        f"no octave places the figuration root (degree {root_degree} of "
-        f"{frame_key!r}, span +{max_offset}) inside instrument range "
-        f"[{inst_low}, {inst_high}]"
-    )
-    return best_oct
 
 
 def _bar_figure_positions(
@@ -151,23 +98,20 @@ def _bar_base_positions(
     lower_voice: int = 1 - upper_voice
     bar_start: Fraction = (bar - 1) * bar_length
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
-    root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
-    upper_oct: int = _voice_octave(
-        root_degree=root_degree, frame_key=frame_key,
-        target_midi=FIGURATION_UPPER_TARGET_MIDI, max_offset=max_offset,
-        inst_low=scoring.assignments[upper_voice].sounding_low,
-        inst_high=scoring.assignments[upper_voice].sounding_high,
-    )
-    lower_oct: int = _voice_octave(
-        root_degree=root_degree, frame_key=frame_key,
-        target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
-        inst_low=scoring.assignments[lower_voice].sounding_low,
-        inst_high=scoring.assignments[lower_voice].sounding_high,
-    )
     return (
         slot,
-        upper_oct * 7 + (root_degree - 1),
-        lower_oct * 7 + (root_degree - 1),
+        voice_base_pos(
+            slot=slot, frame_key=frame_key,
+            target_midi=FIGURATION_UPPER_TARGET_MIDI, max_offset=max_offset,
+            inst_low=scoring.assignments[upper_voice].sounding_low,
+            inst_high=scoring.assignments[upper_voice].sounding_high,
+        ),
+        voice_base_pos(
+            slot=slot, frame_key=frame_key,
+            target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
+            inst_low=scoring.assignments[lower_voice].sounding_low,
+            inst_high=scoring.assignments[lower_voice].sounding_high,
+        ),
     )
 
 
@@ -453,14 +397,11 @@ def _render_arpeggio_span(
     upper_voice: int = spec.lead_voice
     lower_voice: int = 1 - upper_voice
     frame_key: str = spec.from_key
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    frame_tonic_pc: int = parse_key(key=frame_key)[0]
     ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
     max_offset: int = max(ladder)
     bass_inst = scoring.assignments[lower_voice]
-
-    def pos_midi(pos: int) -> int:
-        return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+    pos_midi: PosMidi = key_pos_midi(key=frame_key)
 
     # (onset, duration, natural-midi, degree) per voice, before spelling.
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
@@ -590,7 +531,9 @@ def _render_arpeggio_span(
         # soprano sustains, sustains where it runs). The walk then lays a
         # non-stalling melodic line over those onsets.
         contour_steps: int = abs(next_anchor_pos - bass_pos)
-        tension: int = harmonic_tension(root_pc=slot.root_pc, tonic_pc=root_pc)
+        tension: int = harmonic_tension(
+            root_pc=slot.root_pc, tonic_pc=frame_tonic_pc,
+        )
         band: tuple[int, int] = bass_note_band(
             soprano_count=s_count, drive=drive, tension=tension,
             contour_steps=contour_steps, metre=metre, bar_length=bar_length,
@@ -673,8 +616,7 @@ def _render_chromatic_span(
     upper_voice: int = spec.lead_voice
     lower_voice: int = 1 - upper_voice
     frame_key: str = spec.from_key
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    pos_midi: PosMidi = key_pos_midi(key=frame_key)
     max_offset: int = max(off for off, _n in FIGURATION_CHROMATIC_PATTERN)
 
     notes: list[Note] = []
@@ -697,9 +639,7 @@ def _render_chromatic_span(
             ]
             pos: int = upper_base_pos + offset
             chord_tone: int = _spell_chord_tone(
-                natural_midi=diatonic_pos_to_midi(
-                    pos=pos, root_pc=root_pc, scale=scale,
-                ),
+                natural_midi=pos_midi(pos),
                 slot=slot,
             )
             midi: int = chord_tone - 1 if is_neighbour else chord_tone
@@ -709,9 +649,7 @@ def _render_chromatic_span(
             ))
 
         bass_midi: int = _spell_chord_tone(
-            natural_midi=diatonic_pos_to_midi(
-                pos=lower_base_pos, root_pc=root_pc, scale=scale,
-            ),
+            natural_midi=pos_midi(lower_base_pos),
             slot=slot,
         )
         notes.append(Note(

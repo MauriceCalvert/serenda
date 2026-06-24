@@ -45,11 +45,7 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_renderer import (
-    _root_degree_in_frame,
-    _voice_octave,
-    _walk_parallel,
-)
+from figuration.figuration_renderer import _walk_parallel
 from figuration.gait_renderer import (
     _BASS_CHORD_OFFSETS,
     _CHORD_OFFSETS,
@@ -62,16 +58,16 @@ from figuration.gait_renderer import (
     _walk_melody_pitches,
 )
 from figuration._emit import spell_and_emit
+from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from planner.harmonic_planner import slot_at
-from subject_generator.harmony import (
-    MAJOR_SCALE_ST,
-    MINOR_SCALE_ST,
-    diatonic_pos_to_midi,
-    parse_key,
-)
 from subject_generator.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import enumerate_rhythm_patterns
 from tracer import get_tracer
+
+# render_variation is the public render entry; density_for_cycle is the public
+# density schedule the variation tests import. The leading-underscore helpers
+# are private to this module.
+__all__: list[str] = ["render_variation", "density_for_cycle"]
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -244,13 +240,9 @@ def render_variation(
     mel_voice: int = spec.lead_voice
     bass_voice: int = 1 - mel_voice
     frame_key: str = spec.from_key
-    root_pc, mode = parse_key(key=frame_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     mel_inst = scoring.assignments[mel_voice]
     bass_inst = scoring.assignments[bass_voice]
-
-    def pos_midi(pos: int) -> int:
-        return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+    pos_midi: PosMidi = key_pos_midi(key=frame_key)
 
     strong_offsets: list[Fraction] = _strong_beat_offsets(
         bar_length=bar_length, metre=metre,
@@ -272,23 +264,25 @@ def render_variation(
         the two-voice spacing legal — PIECE_MAX_SPACING_SEMITONES, D-spacing)."""
         bar_start: Fraction = (bar - 1) * bar_length
         slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
-        root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
-        bass_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=frame_key,
+        bass_base: int = voice_base_pos(
+            slot=slot, frame_key=frame_key,
             target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
             inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
         )
-        bass_base: int = bass_oct * 7 + (root_degree - 1)
+        # The fixed ground cannot rise to meet a high melody, so the MELODY's
+        # octave is capped to hold the two-voice spacing: its instrument-high is
+        # lowered to the spacing ceiling above this bar's bass. The cap is the
+        # caller's (this renderer's) decision; voice_base_pos just honours it.
         mel_ceiling: int = min(
             mel_inst.sounding_high,
             pos_midi(bass_base) + PIECE_MAX_SPACING_SEMITONES,
         )
-        mel_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=frame_key,
+        mel_base: int = voice_base_pos(
+            slot=slot, frame_key=frame_key,
             target_midi=GAIT_MELODY_TARGET_MIDI, max_offset=_MELODY_MAX_OFFSET,
             inst_low=mel_inst.sounding_low, inst_high=mel_ceiling,
         )
-        return (slot, mel_oct * 7 + (root_degree - 1), bass_base)
+        return (slot, mel_base, bass_base)
 
     # The fixed ground bass: the chord root of each bar, low register. A pure
     # function of the ground degree + key, so it is identical every cycle.

@@ -1,0 +1,143 @@
+"""The shared figuration-family per-bar base-position skeleton (#0089, A007).
+
+The three figuration-family renderers — figuration_renderer (arpeggio /
+chromatic), gait_renderer and ground_renderer — each open their per-bar setup
+the same way: they build a ``pos -> midi`` mapper for a diatonic key, and they
+resolve each voice's per-bar register base from the bar's chord root (degree in
+the frame) and a register target. Those steps were written out in each renderer.
+
+This module owns the per-bar register primitives the whole family shares:
+
+``_root_degree_in_frame(slot, frame_key)``
+    The slot chord's root as a 1-based degree of *frame_key*'s natural scale.
+
+``_voice_octave(...)``
+    The octave placing a voice's chord root nearest a register target while
+    keeping its figure span on the instrument.
+
+``key_pos_midi(key)``
+    The ``pos -> midi`` closure over ``diatonic_pos_to_midi`` for one diatonic
+    key. gait built this as a local ``key_pos_midi``; figuration and ground
+    inlined the same one-key form. One definition now.
+
+``voice_base_pos(...)``
+    One voice's per-bar diatonic base position ``octave * 7 + (root - 1)``: the
+    composition of the two primitives above. The three renderers differ ONLY in
+    the arguments they pass — figuration drives both voices off ``from_key`` with
+    UPPER/LOWER targets; gait keys each bar off ``slot.local_key``; ground caps
+    the melody's instrument-high to hold the two-voice spacing. Those real
+    differences stay at the call sites; the identical composition lives here.
+
+These are the family's lowest-level register building blocks, so they live here
+(the skeleton) and the renderers import them; the skeleton itself depends only
+on the harmony/planner primitives, never back on a renderer (no import cycle).
+The helper is figuration-family-specific (it speaks the renderers' base-position
+representation), so it stays in the figuration package rather than common/.
+"""
+
+from typing import Callable
+
+from common.domain import HarmonicSlot
+from planner.harmonic_planner import natural_scale_pcs
+from subject_generator.harmony import (
+    MAJOR_SCALE_ST,
+    MINOR_SCALE_ST,
+    diatonic_pos_to_midi,
+    parse_key,
+)
+
+# A pos -> midi mapper for one diatonic key: takes a diatonic position
+# (octave * 7 + degree - 1) and returns its MIDI pitch.
+PosMidi = Callable[[int], int]
+
+
+def _root_degree_in_frame(slot: HarmonicSlot, frame_key: str) -> int:
+    """The slot chord's root as a 1-based degree of *frame_key*'s natural
+    scale. A raised root (a cross-frame secondary dominant) maps to the
+    degree one semitone below it, as chord_degrees_in_frame does."""
+    pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
+    for d in range(1, 8):
+        if pcs[d - 1] == slot.root_pc:
+            return d
+    for d in range(1, 8):
+        if (pcs[d - 1] + 1) % 12 == slot.root_pc:
+            return d
+    assert False, (
+        f"slot root pc {slot.root_pc} maps to no degree in frame {frame_key!r}"
+    )
+
+
+def _voice_octave(
+    root_degree: int,
+    frame_key: str,
+    target_midi: int,
+    max_offset: int,
+    inst_low: int,
+    inst_high: int,
+) -> int:
+    """Octave placing this bar's chord root nearest *target_midi* while
+    keeping the whole figure (root .. root+max_offset) on the instrument.
+
+    Choosing the octave by distance to a FIXED target gives register
+    continuity: a high root degree picks a lower octave than a low one, so
+    successive bars' figures hover in the same band rather than leaping
+    with the harmony."""
+    root_pc, mode = parse_key(key=frame_key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    best_oct: int | None = None
+    best_dist: int | None = None
+    for o in range(0, 9):
+        base_pos: int = o * 7 + (root_degree - 1)
+        root_midi: int = diatonic_pos_to_midi(
+            pos=base_pos, root_pc=root_pc, scale=scale,
+        )
+        top_midi: int = diatonic_pos_to_midi(
+            pos=base_pos + max_offset, root_pc=root_pc, scale=scale,
+        )
+        if root_midi < inst_low or top_midi > inst_high:
+            continue
+        dist: int = abs(root_midi - target_midi)
+        if best_dist is None or dist < best_dist:
+            best_dist, best_oct = dist, o
+    assert best_oct is not None, (
+        f"no octave places the figuration root (degree {root_degree} of "
+        f"{frame_key!r}, span +{max_offset}) inside instrument range "
+        f"[{inst_low}, {inst_high}]"
+    )
+    return best_oct
+
+
+def key_pos_midi(key: str) -> PosMidi:
+    """The ``pos -> midi`` mapper for *key*'s diatonic scale: a closure that
+    sends a diatonic position to its MIDI pitch via ``diatonic_pos_to_midi``.
+
+    Pure: the returned closure captures only the parsed root pitch-class and
+    scale, never mutable state."""
+    root_pc, mode = parse_key(key=key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+
+
+def voice_base_pos(
+    slot: HarmonicSlot,
+    frame_key: str,
+    target_midi: int,
+    max_offset: int,
+    inst_low: int,
+    inst_high: int,
+) -> int:
+    """One voice's per-bar diatonic base position ``octave * 7 + (root - 1)``.
+
+    Resolve the bar's chord root as a degree of *frame_key*'s natural scale,
+    pick the octave placing that root nearest *target_midi* while keeping the
+    figure span (root .. root + *max_offset*) inside [*inst_low*, *inst_high*],
+    and combine them. *inst_high* is the caller's: a renderer that must cap the
+    voice (ground, to hold the two-voice spacing) passes a lowered ceiling, so
+    the cap stays the caller's decision and this helper stays a pure
+    composition of the two register primitives."""
+    root_degree: int = _root_degree_in_frame(slot=slot, frame_key=frame_key)
+    octave: int = _voice_octave(
+        root_degree=root_degree, frame_key=frame_key, target_midi=target_midi,
+        max_offset=max_offset, inst_low=inst_low, inst_high=inst_high,
+    )
+    return octave * 7 + (root_degree - 1)

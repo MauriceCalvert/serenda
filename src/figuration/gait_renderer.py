@@ -36,7 +36,6 @@ from common.constants import (
     GAIT_PEAK_STEPS_CHOICES,
     GAIT_RHYTHM_PLANS,
     PIECE_CONSONANT_SEMITONE_CLASSES,
-    PIECE_MAX_SPACING_SEMITONES,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
 from common.domain import (
@@ -47,22 +46,19 @@ from common.domain import (
     Note,
     Scoring,
 )
-from figuration.figuration_renderer import (
-    _root_degree_in_frame,
-    _voice_octave,
-    _walk_parallel,
-)
+from figuration.figuration_renderer import _walk_parallel
 from figuration._emit import spell_and_emit
+from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from planner.harmonic_planner import slot_at
-from subject_generator.harmony import (
-    MAJOR_SCALE_ST,
-    MINOR_SCALE_ST,
-    diatonic_pos_to_midi,
-    parse_key,
-)
 from subject_generator.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import enumerate_rhythm_patterns
 from tracer import get_tracer
+
+# render_gait is the public entry. The leading-underscore cells and constants
+# (_statement_candidates, _CHORD_OFFSETS, ...) are private but imported by name
+# by ground_renderer and the gait tests; __all__ governs only `import *`, so
+# those explicit imports are unaffected.
+__all__: list[str] = ["render_gait"]
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -400,12 +396,6 @@ def render_gait(
         "reached the gait renderer."
     )
 
-    def key_pos_midi(local_key: str):
-        """A pos->midi mapper for *local_key*'s diatonic scale."""
-        rpc, md = parse_key(key=local_key)
-        sc: tuple[int, ...] = MAJOR_SCALE_ST if md == "major" else MINOR_SCALE_ST
-        return lambda pos: diatonic_pos_to_midi(pos=pos, root_pc=rpc, scale=sc)
-
     strong_offsets: list[Fraction] = _strong_beat_offsets(
         bar_length=bar_length, metre=metre,
     )
@@ -425,27 +415,24 @@ def render_gait(
     # span key's degree where the grid wants the tonicised key's (e.g. F-natural
     # under a tonicised G dominant, flagged unwarranted_chromatic). D013/D008:
     # the grid is the harmonic authority and the generator honours it at source.
-    bar_pm: list = []
+    bar_pm: list[PosMidi] = []
     mel_base: list[int] = []
     bass_base: list[int] = []
     for bar in bars:
         bar_start: Fraction = (bar - 1) * bar_length
         slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
         local_key: str = slot.local_key
-        root_degree: int = _root_degree_in_frame(slot=slot, frame_key=local_key)
-        mel_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=local_key,
+        bar_pm.append(key_pos_midi(key=local_key))
+        mel_base.append(voice_base_pos(
+            slot=slot, frame_key=local_key,
             target_midi=GAIT_MELODY_TARGET_MIDI, max_offset=_MELODY_MAX_OFFSET,
             inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
-        )
-        bass_oct: int = _voice_octave(
-            root_degree=root_degree, frame_key=local_key,
+        ))
+        bass_base.append(voice_base_pos(
+            slot=slot, frame_key=local_key,
             target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
             inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
-        )
-        bar_pm.append(key_pos_midi(local_key))
-        mel_base.append(mel_oct * 7 + (root_degree - 1))
-        bass_base.append(bass_oct * 7 + (root_degree - 1))
+        ))
 
     # Per-bar melodic anchor (chord tone on the phrase arch), as both a position
     # (in its bar's key) and a resolved MIDI pitch, so the next bar's walk can
