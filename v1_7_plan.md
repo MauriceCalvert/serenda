@@ -395,3 +395,52 @@ terms cannot close a finding whose target is structurally pinned — fix at
 the layer that can satisfy the requirement. The realisation layer stays
 deterministic up to the engraving boundary (A005); humanisation past it is
 the one sanctioned RNG exception.
+
+## Architectural-hygiene cycle (opened 2026-06-24)
+
+Operator finding: issue-resolution time is rising steeply, driven by code
+bloat — `episode_renderer.py` (2726 lines, one 1097-line function, 22%
+direct test coverage) and `episode_solver.py` (2494) lead, but a deep
+four-front analysis re-aimed the cause: the real taxes are **forked logic
+that must be hand-synced** (#0087 parallel detection, #0088 constant drift),
+**god-functions that block local reasoning**, **cross-file duplication
+forcing lockstep edits**, and **dead-code noise** (#0089, all in the
+hardest-churned packages). Pure file-splitting was rejected — it would have
+targeted the *least*-churned big file (`episode_solver`, additive and
+62%-tested) and left the god-functions and forks intact.
+
+### Operator rulings (2026-06-24)
+
+- **Constants — tiered by reach** (amends the CLAUDE.md law): cross-module /
+  normative → `common/constants.py`; single-module → module-private;
+  single-function → local. No inline magic numbers; no constant duplicated
+  across files.
+- **Side effects — pure core, I/O at edges**: domain / realisation functions
+  become pure (return values, no hidden mutation, no module-level mutable
+  state); I/O confined to driver / writers (A006); the humanisation
+  render-time RNG stays (past the engraving boundary); accumulator threading
+  via explicit returns is permitted.
+- Interface surfaces expose only what is necessary (`__all__`, privatise
+  helpers); large modules split behind a **preserved public import surface**
+  so siblings never need editing; DRY applied universally.
+
+### Wave plan (each agent owns disjoint files; behaviour byte-identical)
+
+The enabling guard is the **engraved-score byte-identity test** — the same
+hash-identity infrastructure F0086 calls for ("land it first as the guard").
+Every extraction is proven against it; the humanisation pass is excluded.
+
+- **Wave 0** (parallel): byte-identity guard (new `tests/` only) ∥ dead-code
+  deletion #0089 (`subject_generator/` + `planner/`).
+- **Wave 1**: cross-cutting hygiene — tiered constants #0088 + parallel-
+  detection dedup #0087 + verbatim-copy DRY + the figuration/gait/ground
+  shared emit-tail. Cannot shard (touches all of `src/`); byte-identity gated.
+- **Wave 2** (parallel by subsystem): `episode/` split (renderer phases +
+  solver cost/constraint/path/pair modules, melodic cost-term unification)
+  ∥ `figuration/` shared skeleton + interface + purity ∥ `subject_generator/`
+  internal split + interface + purity. Each preserves its public import
+  surface; byte-identity gated.
+
+The module-split / interface-tightening / purity-audit work items (no single
+defect repro) are tracked in `workflow/todo.md`; the forked-logic, constant-
+drift and dead-code defects are findings #0087–#0089. Next free id #0090.

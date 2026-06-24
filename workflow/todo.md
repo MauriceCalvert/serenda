@@ -10,6 +10,42 @@ live in v1_3_plan.md: D013 pair gate -> item 11 (option B, freeze
 amendment signed off); criterion-2 gate -> item 10 (D012 severity
 tiers, gate = zero ERRORS, pedal exemption amending R015).)
 
+## Architectural-hygiene cycle (opened 2026-06-24)
+
+Module-split / interface / purity work with no single defect repro (the
+forked-logic, constant-drift and dead-code *defects* are findings
+#0087–#0089). Rulings and the wave plan live in `v1_7_plan.md`
+("Architectural-hygiene cycle"). All gated by the engraved-score
+byte-identity guard; each item owns disjoint files and preserves its
+public import surface.
+
+- **Split `episode/episode_renderer.py`** — extract `_render_repetition`
+  and `_render_free_tail` from the 1097-line `render_episode` (thread the
+  `cumulative_offset` / `leader_voices` / `figure_history` / `results`
+  accumulators by explicit return); extract a `_solve_with_window_escalation`
+  helper (four copies today). Tighten the public surface; purity pass.
+- **Split `episode/episode_solver.py`** — costs / hard-constraints / path /
+  pair behind a preserved `episode_solver` facade; unify the *melodic*
+  cost terms only (`_find_path` inline block, `_voice_melodic_cost`,
+  `transition_cost`) — leave the pairwise/hard fork intact (orientation-
+  frame and hardness genuinely differ; `_find_path` inlining is a perf
+  contract). Note `transition_cost` / `hard_constraint_cost` / `run_penalty`
+  are production-dead, kept alive only as the tested reference surface.
+- **`figuration/` shared skeleton** — extract the byte-identical spell-and-
+  emit tail and the per-bar base-position setup shared by figuration / gait /
+  ground into one helper; interface + purity pass.
+- **Interface tightening** — `__all__` + privatise helpers across split
+  modules so each exposes only what callers need.
+- **Purity audit** — pure core / I/O at edges (ruling 2026-06-24): remove
+  module-level mutable state and argument mutation in the realisation layer;
+  confine I/O to driver / writers.
+- **Investigate `subject_generator/` coupling** — the real churn epicentre
+  (`solver`↔`countersubject` 0.48, `kopfmotiv`↔`objective` 0.53 co-change).
+  Semantic coupling, not size; needs its own analysis before any refactor —
+  do **not** split blind. Optional, higher-risk: a shared
+  `nearest_pos_in_register(...)` util to unify the ~9 octave-search loops
+  (register-clamp edge cases differ per call site — byte-identity gates it).
+
 ## Three-voice texture (Texture axis, milestone)
 
 Add a third voice — see `docs/Tier3_Design/three_voice_texture.md`

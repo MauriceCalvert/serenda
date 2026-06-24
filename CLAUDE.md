@@ -103,7 +103,13 @@ Obvious defaults are good. If there is any doubt, throw.
 Do not say `if ...: raise` — use asserts.
 When you throw, the message must make the fix obvious.
 Avoid nested `if` — use early returns.
-All constants must reside in `common/constants.py`.
+Constants live at minimal scope by reach (operator ruling 2026-06-24,
+supersedes the former "all constants in `common/constants.py`" rule): a
+constant used across modules, or carrying normative force, lives in
+`common/constants.py`; a constant used by a single module is module-private
+in that module; a constant used by a single function is local to it. Never
+inline a magic number, and never duplicate a constant across files — a value
+shared by two sites is hoisted to the narrowest scope that covers both.
 Any function that "fixes" things is illegal; fix at source.
 The realisation layer must be deterministic: no random number generation.
 This bounds composition through the engraved music (the `.note` file / score
