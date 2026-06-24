@@ -9,8 +9,11 @@ from subject_generator.harmony import (
     safe_intervals_for_distance,
 )
 from subject_generator.solver import (
+    CounterpointSpec,
     FixedVoice,
+    MelodicSpec,
     ObjectiveWeights,
+    RegisterBounds,
     SolverContext,
     solve_pitch_sequence,
 )
@@ -28,9 +31,29 @@ def _default_weights(
     )
 
 
+import dataclasses as _dataclasses
+
+# Field-name sets driven off the dataclasses themselves, so a flat override
+# routes to the right sub-object even if a field later moves group.
+_MELODIC_FIELDS: frozenset[str] = frozenset(
+    f.name for f in _dataclasses.fields(MelodicSpec)
+)
+_REGISTER_FIELDS: frozenset[str] = frozenset(
+    f.name for f in _dataclasses.fields(RegisterBounds)
+)
+_COUNTERPOINT_FIELDS: frozenset[str] = frozenset(
+    f.name for f in _dataclasses.fields(CounterpointSpec)
+)
+
+
 def _make_ctx(**overrides) -> SolverContext:
-    """Build a minimal SolverContext with sensible defaults."""
-    defaults: dict = dict(
+    """Build a minimal SolverContext from FLAT keyword overrides.
+
+    Accepts the legacy flat field names (``mode=...``, ``fixed_voices=...``,
+    ``max_span_diatonic=...``) and partitions them into MelodicSpec /
+    RegisterBounds / CounterpointSpec, plus the two top-level fields. Keeps
+    the test call sites unchanged while SolverContext is now grouped."""
+    flat: dict = dict(
         mode="major",
         metre=(4, 4),
         harmonic_slots=["I"],
@@ -49,8 +72,25 @@ def _make_ctx(**overrides) -> SolverContext:
         objective_weights=_default_weights(),
         time_limit_ms=2000,
     )
-    defaults.update(overrides)
-    return SolverContext(**defaults)
+    flat.update(overrides)
+    melodic_kwargs: dict = {k: v for k, v in flat.items() if k in _MELODIC_FIELDS}
+    register_kwargs: dict = {k: v for k, v in flat.items() if k in _REGISTER_FIELDS}
+    cp_kwargs: dict = {k: v for k, v in flat.items() if k in _COUNTERPOINT_FIELDS}
+    top_keys: frozenset[str] = frozenset({"objective_weights", "time_limit_ms"})
+    unrouted: set[str] = set(flat) - _MELODIC_FIELDS - _REGISTER_FIELDS - (
+        _COUNTERPOINT_FIELDS
+    ) - top_keys
+    assert not unrouted, (
+        f"_make_ctx got override(s) {sorted(unrouted)} matching no SolverContext "
+        f"sub-object field; add them to a sub-object or fix the test"
+    )
+    return SolverContext(
+        melodic=MelodicSpec(**melodic_kwargs),
+        register=RegisterBounds(**register_kwargs),
+        counterpoint=CounterpointSpec(**cp_kwargs),
+        objective_weights=flat["objective_weights"],
+        time_limit_ms=flat["time_limit_ms"],
+    )
 
 
 def check_solver_respects_chord_membership() -> None:
@@ -178,7 +218,7 @@ def check_solver_cs_pairwise_consonance() -> None:
     assert result is not None
     degrees, _pls = result
     safe: frozenset[int] = safe_intervals_for_distance(dist=7)
-    for k in ctx.strong_indices:
+    for k in ctx.melodic.strong_indices:
         interval: int = (fv.degrees[k] - degrees[k]) % 7
         assert interval in safe, (
             f"Interval {interval} at index {k} not in safe set {safe}"

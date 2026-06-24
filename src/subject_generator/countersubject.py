@@ -38,8 +38,11 @@ from subject_generator.rhythm_enum import (
     score_rhythmic_complementarity,
 )
 from subject_generator.solver import (
+    CounterpointSpec,
     FixedVoice,
+    MelodicSpec,
     ObjectiveWeights,
+    RegisterBounds,
     SolverContext,
     solve_pitch_sequence,
 )
@@ -449,30 +452,36 @@ def _solve_best_cs_safe(
         if prefix_degrees is not None and len(cs_rhythm) >= len(prefix_degrees):
             effective_prefix = prefix_degrees
         ctx: SolverContext = SolverContext(
-            mode=brief.mode,
-            metre=brief.metre,
-            harmonic_slots=harmonic_slots,
-            inversion_distances=brief.inversion_distances,
-            durations=cs_rhythm,
-            zone_onset=zone_onset,
-            strong_indices=cs_strong,
-            weak_indices=cs_weak,
-            fixed_voices=fixed_voices,
-            kopfmotiv_intervals=None,
-            zone_tag=zone_tag,
-            closing_degrees=closing_degrees,
-            tonic_max_recurrence=99,  # effectively unlimited for countersubject
-            max_leap_diatonic=max_leap_diatonic,
-            contour="mixed",
+            melodic=MelodicSpec(
+                mode=brief.mode,
+                metre=brief.metre,
+                harmonic_slots=harmonic_slots,
+                inversion_distances=brief.inversion_distances,
+                durations=cs_rhythm,
+                zone_onset=zone_onset,
+                strong_indices=cs_strong,
+                weak_indices=cs_weak,
+                kopfmotiv_intervals=None,
+                zone_tag=zone_tag,
+                closing_degrees=closing_degrees,
+                tonic_max_recurrence=99,  # effectively unlimited for countersubject
+                max_leap_diatonic=max_leap_diatonic,
+                contour="mixed",
+                prefix_degrees=effective_prefix,
+            ),
+            register=RegisterBounds(
+                max_span_diatonic=cs_span,
+                max_descent_diatonic=CS_MAX_DESCENT_DIATONIC,
+                tessitura_pl_bounds=cs_tess,
+            ),
+            counterpoint=CounterpointSpec(
+                fixed_voices=fixed_voices,
+                suspension_types=suspension_types,
+                variable_intervals=variable_intervals,
+                stretto_offsets=stretto_offsets,
+            ),
             objective_weights=objective_weights,
             time_limit_ms=CS_SOLVER_TIME_LIMIT_MS,
-            suspension_types=suspension_types,
-            prefix_degrees=effective_prefix,
-            variable_intervals=variable_intervals,
-            stretto_offsets=stretto_offsets,
-            max_span_diatonic=cs_span,
-            max_descent_diatonic=CS_MAX_DESCENT_DIATONIC,
-            tessitura_pl_bounds=cs_tess,
         )
         solution: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=ctx)
         if solution is None:

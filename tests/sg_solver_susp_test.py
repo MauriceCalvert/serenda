@@ -12,8 +12,11 @@ import pytest
 
 from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
 from subject_generator.solver import (
+    CounterpointSpec,
     FixedVoice,
+    MelodicSpec,
     ObjectiveWeights,
+    RegisterBounds,
     SolverContext,
     solve_pitch_sequence,
 )
@@ -63,24 +66,29 @@ def _run_susp_test(
     )
 
     ctx: SolverContext = SolverContext(
-        mode="major",
-        metre=(4, 4),
-        harmonic_slots=["I"],
-        inversion_distances=[7],
-        durations=durations,
-        zone_onset=Fraction(0),
-        strong_indices=strong,
-        weak_indices=weak,
-        fixed_voices=[fv],
-        kopfmotiv_intervals=None,
-        zone_tag="cs_fortspinnung",
-        closing_degrees=None,
-        tonic_max_recurrence=99,
-        max_leap_diatonic=3,
-        contour="mixed",
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"],
+            inversion_distances=[7],
+            durations=durations,
+            zone_onset=Fraction(0),
+            strong_indices=strong,
+            weak_indices=weak,
+            kopfmotiv_intervals=None,
+            zone_tag="cs_fortspinnung",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=3,
+            contour="mixed",
+        ),
+        register=RegisterBounds(),
+        counterpoint=CounterpointSpec(
+            fixed_voices=[fv],
+            suspension_types=frozenset({"7-6", "2-3"}),
+        ),
         objective_weights=weights,
         time_limit_ms=5000,
-        suspension_types=frozenset({"7-6", "2-3"}),
     )
 
     solved: tuple[list[int], list[int]] | None = solve_pitch_sequence(ctx=ctx)

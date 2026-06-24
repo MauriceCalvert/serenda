@@ -16,7 +16,10 @@ by design. These tests drive the solver directly with both shapes.
 from fractions import Fraction
 
 from subject_generator.solver import (
+    CounterpointSpec,
+    MelodicSpec,
     ObjectiveWeights,
+    RegisterBounds,
     SolverContext,
     solve_pitch_sequence,
 )
@@ -36,24 +39,27 @@ def _cs_ctx(
 ) -> SolverContext:
     """A CS-zone solver context with a fixed (possibly repeating) prefix."""
     return SolverContext(
-        mode="major",
-        metre=(4, 4),
-        harmonic_slots=["I"],
-        inversion_distances=[7],
-        durations=[Fraction(1, 4)] * n_notes,
-        zone_onset=Fraction(0),
-        strong_indices=[0, 2],
-        weak_indices=[i for i in range(n_notes) if i not in (0, 2)],
-        fixed_voices=[],
-        kopfmotiv_intervals=None,
-        zone_tag="cs",
-        closing_degrees=None,
-        tonic_max_recurrence=99,
-        max_leap_diatonic=4,
-        contour="mixed",
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"],
+            inversion_distances=[7],
+            durations=[Fraction(1, 4)] * n_notes,
+            zone_onset=Fraction(0),
+            strong_indices=[0, 2],
+            weak_indices=[i for i in range(n_notes) if i not in (0, 2)],
+            kopfmotiv_intervals=None,
+            zone_tag="cs",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=4,
+            contour="mixed",
+            prefix_degrees=prefix_degrees,
+        ),
+        register=RegisterBounds(),
+        counterpoint=CounterpointSpec(fixed_voices=[]),
         objective_weights=_weights(),
         time_limit_ms=2000,
-        prefix_degrees=prefix_degrees,
     )
 
 
