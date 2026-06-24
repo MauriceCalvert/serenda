@@ -1,26 +1,57 @@
-"""CP-SAT constraint solver for pitch sequences."""
+"""CP-SAT constraint solver for pitch sequences.
 
-import dataclasses
+The solver's BODY is countersubject-AGNOSTIC (Wave 4b): the 7 CS-specific
+contributors live in ``cs_contributions``, and the shared seam (the input
+dataclasses, the ``ModelContribution`` protocol, ``BuildState``, ``ABORT``,
+and the parallel-perfect helper) lives in the LEAF ``solver_seam``. This
+module imports both, references the CS contributors in its ordered
+``_CONTRIBUTORS`` list, and RE-EXPORTS every public seam name so existing
+importers of ``subject_generator.solver`` resolve unchanged.
+
+The import DAG is acyclic: ``solver_seam`` is a leaf (stdlib + cp_model +
+harmony/metre/sg_constants); both ``solver`` and ``cs_contributions`` import
+the seam; ``solver`` imports ``cs_contributions``; nothing imports ``solver``
+back from the seam or ``cs_contributions``. ``countersubject`` keeps importing
+``solve_pitch_sequence`` (and the re-exported dataclasses) from ``solver``.
+"""
+
 from fractions import Fraction
-from typing import Protocol
 
 from ortools.sat.python import cp_model
 
-from subject_generator.sg_constants import (
-    CONSONANT_INTERVAL_CLASSES,
-    STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS,
+from subject_generator.harmony import degree_distance
+# Re-export the seam's public names from ``solver`` (Wave 4b): every existing
+# importer does ``from subject_generator.solver import X`` -- keep X resolving.
+from subject_generator.solver_seam import (
+    ABORT,
+    BuildState,
+    CounterpointSpec,
+    CounterpointWeights,
+    FixedVoice,
+    MelodicSpec,
+    ModelContribution,
+    ObjectiveWeights,
+    RegisterBounds,
+    SolverContext,
 )
-from subject_generator.harmony import (
-    consonant_cs_degrees,
-    degree_distance,
+from subject_generator.cs_contributions import (
+    _ContraryMotionObj,
+    _ParallelPerfectAvoidance,
+    _StrettoCompatibility,
+    _StrongBeatConsonanceGate,
+    _StrongBeatDissonanceObj,
+    _SuspensionReification,
+    _SuspensionRewardObj,
 )
-from subject_generator.metre import degree_sounding_at, is_strong_beat_onset
 
 __all__ = [
+    "ABORT",
+    "BuildState",
     "CounterpointSpec",
     "CounterpointWeights",
     "FixedVoice",
     "MelodicSpec",
+    "ModelContribution",
     "ObjectiveWeights",
     "RegisterBounds",
     "SolverContext",
@@ -61,250 +92,14 @@ _VALID_PAIRS_BY_INTERVAL: dict[int, list[tuple[int, int]]] = {
     for interval in range(-6, 7)
 }
 
-# The DEGREE-CLASS (mod 7) perfect-interval set: unison/octave (0) and fifth
-# (4 diatonic steps). This is the deliberately weaker pre-realisation predicate
-# (#0087): it operates on degree classes, not realised MIDI, so it cannot see
-# the sustain-masked common offsets the checker's MIDI authority
-# (piece_checker.is_parallel_perfect_pair) catches. The fork is intentional;
-# the only requirement (#0087) is that its perfect-class literal be named, not
-# re-typed inline. Module-private by reach: only _build_parallel_forbidden_pairs
-# uses it.
-_PERFECT_DEGREE_CLASSES: frozenset[int] = frozenset({0, 4})
-
-
 # ---------------------------------------------------------------------------
-# Dataclasses
+# Seam-hosted names (Wave 4b): the input dataclasses, the ModelContribution
+# protocol, BuildState, the ABORT sentinel and the parallel-perfect helper now
+# live in the leaf ``solver_seam`` (imported + re-exported above). The CS
+# contributors live in ``cs_contributions`` (imported above). What remains here
+# is the var-index spine, the core (CS-agnostic) contributors, the ordered
+# ``_CONTRIBUTORS`` list, and the public ``solve_pitch_sequence`` driver.
 # ---------------------------------------------------------------------------
-
-
-@dataclasses.dataclass(frozen=True)
-class FixedVoice:
-    degrees: list[int]
-    durations: list[Fraction]
-    onsets: list[Fraction]
-    distance: int
-    consonance_only: bool = False
-    # #0028 ask 1: the voice's explicit pitch-level contour. When present,
-    # the solver couples the solved voice against this voice at the
-    # REALISED pitch level over the union of common offsets (not just the
-    # solved voice's strong-beat attacks, %7) -- catching a solved-voice
-    # attack during a sustained note and the realised octave. Empty keeps
-    # the legacy degree-class strong-beat coupling only (byte-identical).
-    pitch_levels: list[int] = dataclasses.field(default_factory=list)
-
-
-@dataclasses.dataclass(frozen=True)
-class ObjectiveWeights:
-    """Subject-melodic objective weights, read on EVERY solve (subject and CS
-    alike). The counterpoint-only weights (contrary motion, suspension bonuses,
-    strong-beat dissonance price) live on ``CounterpointWeights`` -- they are
-    read only behind a ``fixed_voices``/suspension gate, so they have no home
-    here. ``line_span_*`` STAYS: block H is voice-agnostic (no ``fixed_voices``
-    gate), so its weights are core, not CS."""
-
-    figure_weight: int
-    ascending_bonus: int
-    span_bonus: int = 0
-    leap_bonus: int = 0
-    span_excess_penalty: int = 0
-    span_soft_limit: int = 10
-    stepwise_bonus: int = 0
-    # #0027 Move 4: line span (the two voices' coupling width) as a
-    # RELAXABLE texture cost rather than a hard post-hoc reject -- the
-    # solve prefers a line within the soft target, widening only when a
-    # sanctioned gesture cannot be kept coupled. 0 = no term (the cost is
-    # off; the solve is unchanged).
-    line_span_excess_penalty: int = 0
-    line_span_soft_target: int = 13
-    # Direction-continuity reward (#0088): bonus per consecutive interval pair
-    # that shares melodic direction, penalising zigzag lines. Threaded through
-    # the weights dataclass like every sibling objective term rather than left
-    # inline in the model build; the default reproduces the frozen value.
-    continuity_weight: int = 40
-
-
-@dataclasses.dataclass(frozen=True)
-class CounterpointWeights:
-    """The counterpoint-only objective weights -- read only behind a
-    ``fixed_voices`` (contrary motion, strong-beat dissonance) or suspension
-    (the two suspension bonuses) gate. The subject path passes a default
-    ``CounterpointWeights()`` (all 0); each CS contributor hits its
-    ``if weight > 0`` gate and emits nothing, so re-homing these values out of
-    ``ObjectiveWeights`` is model-invisible (the proto carries no field names;
-    the same 0 reaches the same gate)."""
-
-    # Reward per strong-beat contrary move against a fixed voice (CS only).
-    contrary_motion_bonus: int = 0
-    # #0036: price (do not constrain) an unprepared strong-beat dissonance at a
-    # fixed-voice attack landing DURING a CS sustain -- the common offset
-    # Step 2's attack-only consonance gate cannot see (D013). 0 = no term. CS
-    # only.
-    strong_beat_dissonance_penalty: int = 0
-    # #0037 suspension bonuses (CS only, gated alongside a single fixed voice).
-    suspension_individual_bonus: int = 0
-    suspension_chain_bonus: int = 0
-
-
-@dataclasses.dataclass(frozen=True)
-class MelodicSpec:
-    """The subject-melodic core read on every solve (subject and CS alike).
-
-    These fields describe the melodic-rhythmic shape the solver realises:
-    the mode, metre, rhythm, beat classification, junction context, contour,
-    and the leap/recurrence caps. The countersubject path reads several of
-    them too (``strong_indices``, ``metre``, ``durations``, ``zone_onset``,
-    ``harmonic_slots``) -- that read is ONE-DIRECTIONAL: the CS-specific terms
-    depend on this core, never the reverse, mirroring the section-2 inversion
-    in the decomposition design.
-
-    ``inversion_distances`` lives here, NOT in ``CounterpointSpec``: it is read
-    by ``consonant_cs_degrees`` on every strong beat even with zero fixed
-    voices (the tonic-chord seed), so it is part of the strong-beat-consonance
-    core, not a CS-only field (decomposition sec 7.2).
-    """
-
-    mode: str
-    metre: tuple[int, int]
-    harmonic_slots: list[str]
-    inversion_distances: list[int]
-    durations: list[Fraction]
-    zone_onset: Fraction
-    strong_indices: list[int]
-    weak_indices: list[int]
-    kopfmotiv_intervals: tuple[int, ...] | None
-    zone_tag: str
-    closing_degrees: frozenset[int] | None
-    tonic_max_recurrence: int
-    max_leap_diatonic: int
-    contour: str
-    prefix_degrees: list[int] | None = None
-    preceding_degree: int | None = None
-
-
-@dataclasses.dataclass(frozen=True)
-class RegisterBounds:
-    """Register/tessitura constraints: span, descent floor, and pitch-level
-    bounds. All optional -- their absence means the corresponding constraint
-    is not emitted."""
-
-    max_span_diatonic: int | None = None
-    max_descent_diatonic: int | None = None
-    initial_pitch_level: int = 0
-    global_pl_bounds: tuple[int, int] | None = None
-    tessitura_pl_bounds: tuple[int, int] | None = None
-
-
-@dataclasses.dataclass(frozen=True)
-class CounterpointSpec:
-    """The genuinely CS-only fields -- read only when ``fixed_voices`` is
-    non-empty (or, for ``suspension_types``, alongside the CS suspension
-    bonuses). The subject path leaves these at their empty defaults, so every
-    CS-gated block is inert there."""
-
-    fixed_voices: list[FixedVoice] = dataclasses.field(default_factory=list)
-    suspension_types: frozenset[str] = dataclasses.field(default_factory=frozenset)
-    variable_intervals: frozenset[int] = dataclasses.field(default_factory=frozenset)
-    stretto_offsets: list[Fraction] | None = None
-
-
-@dataclasses.dataclass(frozen=True)
-class SolverContext:
-    """Container grouping the solver's inputs into named sub-objects.
-
-    The solver reads ``ctx.melodic.<field>``, ``ctx.register.<field>`` and
-    ``ctx.counterpoint.<field>``; ``objective_weights``,
-    ``counterpoint_weights`` and ``time_limit_ms`` are infrastructure and stay
-    top-level (decomposition sec 7.2; M004). The CS contributors read
-    ``ctx.counterpoint_weights.<f>``; the core melodic terms read
-    ``ctx.objective_weights.<f>``.
-    """
-
-    melodic: MelodicSpec
-    register: RegisterBounds
-    counterpoint: CounterpointSpec
-    objective_weights: ObjectiveWeights
-    counterpoint_weights: CounterpointWeights
-    time_limit_ms: int
-
-
-# ---------------------------------------------------------------------------
-# ModelContribution protocol + BuildState (Wave 4a-2)
-# ---------------------------------------------------------------------------
-#
-# ``solve_pitch_sequence`` builds one CP-SAT model as an ORDERED sequence of
-# constraint/variable/objective-term emissions. CP-SAT byte-identity is the
-# var-creation-index order plus the add_*/objective-append ordinal, so the
-# model is reproducible only if that emission sequence never moves. Wave 4a-2
-# wraps each former inline block as a ``ModelContribution`` whose ``emit`` is a
-# VERBATIM move of the block body -- same ``model.*`` call sequence, same
-# var-creation order -- with the cross-block locals re-homed onto ``BuildState``
-# so no contributor recomputes a var at a drifted creation index. The driver
-# runs the contributors in list order, so the wrap is emission-order-preserving
-# by construction. Nothing relocates to another module this wave (that is 4b).
-
-# Sentinel set on ``BuildState.aborted`` in place of the inline ``return None``
-# that Step 2 used when a strong-beat consonance gate empties. The driver reads
-# it after each ``emit`` and returns None, preserving the original early-out.
-ABORT: bool = True
-
-
-@dataclasses.dataclass
-class BuildState:
-    """Mutable scratch threaded through the contributors in emission order.
-
-    INTENTIONALLY NOT frozen (L022's exemption: "Mutable state is permitted ...
-    in local function variables"). ``BuildState`` is the local accumulator of a
-    single ``solve_pitch_sequence`` call -- it never crosses a call boundary as
-    a shared object; ``emit`` mutates it in place so each ``add_*`` keeps its
-    exact append ordinal (batching would reorder). It carries the COMPLETE
-    cross-block locals: omitting any would force a contributor to recompute it,
-    creating a CP-SAT var at a drifted creation index and breaking byte
-    identity (spec sec 2).
-
-    Lifecycle of the late-bound fields (created by the contributor that owns
-    them; ``None`` until then):
-      * ``pl``          -- list, created by ``_PitchLevels`` (idx 6)
-      * ``span_tuples`` -- list, created by ``_Pl0Anchor`` (idx 7)
-      * ``pl_min``/``pl_max``/``span_lo``/``span_hi`` -- created by
-        ``_SpanBlock`` (idx 10) only when ``n >= 2``; ``pl_min``/``pl_max`` are
-        read by the span-excess penalty (idx 17) by IDENTITY, ``span_lo``/
-        ``span_hi`` by the line-span cost (idx 18); both pairs are DISTINCT
-        ``cp_model.IntVar`` handles and are NEVER recomputed.
-      * ``rep_bool``    -- dict, written by ``_SuspensionReification`` (idx 1),
-        read by idx 2 (susp_cons gate), idx 8, idx 14, idx 24.
-    """
-
-    # --- var-index spine (drawn by _build_core_spine) ---
-    model: cp_model.CpModel
-    n: int
-    onsets: list[Fraction]
-    prefix_len: int
-    max_span: int
-    pl_lb: int
-    pl_ub: int
-    d: list[cp_model.IntVar]
-    # --- late-bound, owned by the contributor noted in the docstring ---
-    objective_terms: list[cp_model.LinearExpr]
-    rep_bool: dict[int, cp_model.IntVar]
-    aborted: bool = False
-    pl: list[cp_model.IntVar] | None = None
-    span_tuples: list[tuple[int, int, int, int]] | None = None
-    pl_min: cp_model.IntVar | None = None
-    pl_max: cp_model.IntVar | None = None
-    span_lo: cp_model.IntVar | None = None
-    span_hi: cp_model.IntVar | None = None
-
-
-class ModelContribution(Protocol):
-    """One ordered model-build step. ``emit`` is a verbatim move of the former
-    inline block: it appends to ``st.model`` / ``st.objective_terms`` in
-    emission order, reads/writes its cross-block locals via ``st.<field>``, and
-    keeps its inline gate as the FIRST statement (early-return when the gate is
-    false -- gates never move to the driver). A block that aborts mid-build sets
-    ``st.aborted = ABORT`` instead of returning None."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        ...
 
 
 def _build_core_spine(ctx: SolverContext, n: int) -> BuildState:
@@ -371,10 +166,14 @@ def _build_core_spine(ctx: SolverContext, n: int) -> BuildState:
 
 
 # ---------------------------------------------------------------------------
-# Contributors (idx 0..24, emission order). Each ``emit`` is a verbatim move of
-# the former inline block; the inline ``if <gate>:`` guard is the first
-# statement (early-return when false). ``[CS]`` blocks relocate to
-# countersubject.py in 4b; this wave keeps them inline here.
+# Core (CS-agnostic) contributors. Each ``emit`` is a verbatim move of the
+# former inline block; the inline ``if <gate>:`` guard is the first statement
+# (early-return when false). The 7 ``[CS]`` contributors (idx 1, 2, 11, 12, 22,
+# 23, 24) live in ``cs_contributions`` (Wave 4b); they are imported above and
+# slotted into ``_CONTRIBUTORS`` at their original emission positions, so the
+# built model is byte-identical. The classes defined below are the core
+# contributors at idx 0, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19,
+# 20, 21.
 # ---------------------------------------------------------------------------
 
 
@@ -402,154 +201,6 @@ class _JunctionD0:
             )
             st.model.add_allowed_assignments(
                 [st.d[0]], [(a,) for a in allowed_junction],
-            )
-
-
-class _SuspensionReification:
-    """idx 1 ([CS], #0092 keep-live). Writes ``st.rep_bool``. The suspension
-    reification block -- gated on a single fixed voice + a suspension bonus.
-    Co-producer with idx 2 (``susp_cons_`` is born inside idx 2, gated on this
-    block's ``rep_bool``)."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        # #0037: suspension reification (CS only, gated on the suspension
-        # weights). A real suspension is a note HELD into a strong beat where
-        # it turns dissonant, then resolving DOWN by step; the realiser ties
-        # the held equal-pitch pair (_tie_suspensions) into one sustained note
-        # the R015 checker accepts. The held shape d[k]==d[k-1] is otherwise
-        # forbidden three ways -- the adjacent-repeat ban, the a==b-free span
-        # table, and Step 2's consonance gate -- so the pre-#0037 suspension
-        # reward (pl[k]==pl[k-1]) could never reify and was dead. This block
-        # opens each of those EXACTLY at a sanctioned suspension index and
-        # nowhere else: a held repeat is admitted only as a prepared
-        # (consonant at the prep onset) dissonance (the fixed voice has moved
-        # underneath the held degree) that resolves down by step. When the
-        # suspension weights are 0 (the subject path) susp_indices is empty
-        # and every downstream guard is unchanged -- byte-identical to v8.
-        # A suspension is a relationship between the solved voice and ONE
-        # other voice: the held note is consonant against that voice at the
-        # prep, dissonant when it moves, and resolves down. Reifying it
-        # against a single fixed voice cannot keep it prepared/resolving
-        # against a SECOND fixed voice, so a multi-fixed-voice solve (the
-        # fugue's CS2, against subject + CS1) would emit a dissonance that is
-        # a valid suspension against one voice and an unprepared clash against
-        # the other. Restrict the feature to the single-fixed-voice case (the
-        # 2-voice CS-vs-subject solve this finding targets, v1 scope); the
-        # multi-voice suspension is deferred. len != 1 -> byte-identical.
-        susp_active: bool = len(ctx.counterpoint.fixed_voices) == 1 and (
-            ctx.counterpoint_weights.suspension_individual_bonus > 0
-            or ctx.counterpoint_weights.suspension_chain_bonus > 0
-        )
-        prefix_n0: int = st.prefix_len
-        susp_indices: list[int] = [
-            k for k in ctx.melodic.strong_indices
-            if susp_active and 1 <= k <= st.n - 2 and (k - 1) >= prefix_n0
-        ]
-        if susp_indices:
-            fv_s: FixedVoice = ctx.counterpoint.fixed_voices[0]
-            for k in susp_indices:
-                r: cp_model.IntVar = st.model.new_bool_var(name=f"susp_rep_{k}")
-                st.model.add(st.d[k] == st.d[k - 1]).only_enforce_if(r)
-                st.model.add(st.d[k] != st.d[k - 1]).only_enforce_if(r.negated())
-                st.rep_bool[k] = r
-                fv_deg_prep: int = degree_sounding_at(
-                    position=st.onsets[k - 1], onsets=fv_s.onsets, degrees=fv_s.degrees,
-                )
-                fv_deg_susp: int = degree_sounding_at(
-                    position=st.onsets[k], onsets=fv_s.onsets, degrees=fv_s.degrees,
-                )
-                prep_consonant: list[tuple[int]] = [
-                    (a,) for a in range(1, 8)
-                    if (fv_deg_prep - a) % 7 in CONSONANT_INTERVAL_CLASSES
-                ]
-                susp_dissonant: list[tuple[int]] = [
-                    (a,) for a in range(1, 8)
-                    if (fv_deg_susp - a) % 7 not in CONSONANT_INTERVAL_CLASSES
-                ]
-                fv_deg_res: int = degree_sounding_at(
-                    position=st.onsets[k + 1], onsets=fv_s.onsets, degrees=fv_s.degrees,
-                )
-                resolve_consonant: list[tuple[int]] = [
-                    (a,) for a in range(1, 8)
-                    if (fv_deg_res - a) % 7 in CONSONANT_INTERVAL_CLASSES
-                ]
-                # The held degree (d[k]==d[k-1]) must be consonant where it is
-                # struck and dissonant where it is held; its step-down
-                # resolution d[k+1] must land on a consonance. All three fire
-                # only when the repeat actually fires.
-                st.model.add_allowed_assignments([st.d[k]], prep_consonant).only_enforce_if(r)
-                st.model.add_allowed_assignments([st.d[k]], susp_dissonant).only_enforce_if(r)
-                st.model.add_allowed_assignments(
-                    [st.d[k + 1]], resolve_consonant,
-                ).only_enforce_if(r)
-
-
-class _StrongBeatConsonanceGate:
-    """idx 2 ([CS], core-seeded -- always fires). Step 2: strong-beat
-    consonance, reading ``st.rep_bool`` (idx 1). Block B/C04 stays INLINE here
-    (no ordinal of its own). May abort (sets ``st.aborted``). ``susp_cons_`` is
-    born here, gated on idx 1's ``rep_bool``."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        # Step 2: Strong-beat consonance (C03 seed + per-voice R015), via the
-        # shared predicate harmony.consonant_cs_degrees so the CS solve and the
-        # #0056 dud filter agree exactly. The predicate seeds with the tonic
-        # chord-membership set and applies the R014 relaxation -- yielding that
-        # seed to per-voice consonance when the two conflict, instead of
-        # reporting a false clang (the old inline gate failed the solve here,
-        # manufacturing the #0056 double-counterpoint "duds").
-        for k in ctx.melodic.strong_indices:
-            onset_k: Fraction = st.onsets[k]
-            fixed_at_k: list[tuple[int, int, bool]] = [
-                (
-                    degree_sounding_at(
-                        position=onset_k, onsets=fv.onsets, degrees=fv.degrees,
-                    ),
-                    fv.distance,
-                    fv.consonance_only,
-                )
-                for fv in ctx.counterpoint.fixed_voices
-            ]
-            allowed: list[int] = list(consonant_cs_degrees(
-                fixed=fixed_at_k,
-                inversion_distances=ctx.melodic.inversion_distances,
-                mode=ctx.melodic.mode,
-            ))
-            # C04: Exclude variable intervals on strong beats (hard).
-            if ctx.counterpoint.variable_intervals and ctx.counterpoint.fixed_voices:
-                fv0: FixedVoice = ctx.counterpoint.fixed_voices[0]
-                fv0_deg: int = degree_sounding_at(
-                    position=onset_k,
-                    onsets=fv0.onsets,
-                    degrees=fv0.degrees,
-                )
-                non_variable: list[int] = [
-                    a for a in allowed
-                    if (fv0_deg - a) % 7 not in ctx.counterpoint.variable_intervals
-                ]
-                if non_variable:
-                    allowed = non_variable
-            if k in st.rep_bool:
-                # #0037: a sanctioned suspension may hold a dissonance here.
-                # Require d[k] consonant OR the held-repeat bool -- the repeat
-                # carries its own prepared/dissonant/resolving validity. An
-                # empty consonant set does not abort: the suspension is the
-                # remaining feasible option.
-                cons_k: cp_model.IntVar = st.model.new_bool_var(name=f"susp_cons_{k}")
-                allowed_set: set[int] = set(allowed)
-                st.model.add_allowed_assignments(
-                    [st.d[k], cons_k],
-                    [(a, 1) for a in allowed]
-                    + [(a, 0) for a in range(1, 8) if a not in allowed_set],
-                )
-                st.model.add_bool_or([cons_k, st.rep_bool[k]])
-                continue
-            if not allowed:
-                st.aborted = ABORT
-                return
-            st.model.add_allowed_assignments(
-                [st.d[k]],
-                [(a,) for a in allowed],
             )
 
 
@@ -785,93 +436,6 @@ class _SpanBlock:
             st.span_hi = span_hi
 
 
-class _ParallelPerfectAvoidance:
-    """idx 11 ([CS]). Step 8: pairwise parallel-fifth avoidance per fixed
-    voice."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        # Step 8: Pairwise parallel-fifth avoidance (CS only)
-        for fv in ctx.counterpoint.fixed_voices:
-            prev_strong_k: int | None = None
-            for k in ctx.melodic.strong_indices:
-                if prev_strong_k is None:
-                    prev_strong_k = k
-                    continue
-                fv_deg_prev: int = degree_sounding_at(
-                    position=st.onsets[prev_strong_k],
-                    onsets=fv.onsets,
-                    degrees=fv.degrees,
-                )
-                fv_deg_curr: int = degree_sounding_at(
-                    position=st.onsets[k],
-                    onsets=fv.onsets,
-                    degrees=fv.degrees,
-                )
-                forbidden: list[tuple[int, int]] = _build_parallel_forbidden_pairs(
-                    fv_deg_prev=fv_deg_prev,
-                    fv_deg_curr=fv_deg_curr,
-                )
-                if forbidden:
-                    st.model.add_forbidden_assignments(
-                        [st.d[prev_strong_k], st.d[k]],
-                        forbidden,
-                    )
-                prev_strong_k = k
-
-
-class _StrettoCompatibility:
-    """idx 12 ([CS]). Step 8b: stretto compatibility (R6/PR-043)."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        # Step 8b: Stretto compatibility (R6/PR-043)
-        # At each stretto offset, forbid parallel perfect intervals between the
-        # CS and the incoming subject entry.
-        if ctx.counterpoint.stretto_offsets and ctx.counterpoint.fixed_voices:
-            fv_stretto: FixedVoice = ctx.counterpoint.fixed_voices[0]
-            for s_offset in ctx.counterpoint.stretto_offsets:
-                # Incoming subject starts at s_offset relative to CS start.
-                # For each pair of consecutive CS note indices that overlap
-                # with the incoming subject, forbid parallel 5ths/8ves.
-                prev_k: int | None = None
-                prev_incoming_deg: int | None = None
-                for k in range(st.n):
-                    shifted_pos: Fraction = st.onsets[k] - s_offset
-                    if shifted_pos < Fraction(0):
-                        continue
-                    total_fv_dur: Fraction = sum(fv_stretto.durations)
-                    if shifted_pos >= total_fv_dur:
-                        continue
-                    incoming_deg: int = degree_sounding_at(
-                        position=shifted_pos,
-                        onsets=fv_stretto.onsets,
-                        degrees=fv_stretto.degrees,
-                    )
-                    if prev_k is not None and prev_incoming_deg is not None:
-                        forbidden_stretto: list[tuple[int, int]] = _build_parallel_forbidden_pairs(
-                            fv_deg_prev=prev_incoming_deg,
-                            fv_deg_curr=incoming_deg,
-                        )
-                        if forbidden_stretto:
-                            st.model.add_forbidden_assignments(
-                                [st.d[prev_k], st.d[k]],
-                                forbidden_stretto,
-                            )
-                    prev_k = k
-                    prev_incoming_deg = incoming_deg
-
-        # Step 8c (#0028): the realised-pitch D013 coupling is NOT a solver
-        # constraint. Encoding it as a hard forbidden-set over-constrained the
-        # CS solve to infeasibility for some gesture subjects that have
-        # plenty of realised-clean CS (seed 2026 regressed: feasible -> no
-        # feasible CS at all, gesture dropped). It is now enforced at
-        # SELECTION time instead -- countersubject._solve_best_cs_safe solves
-        # freely, then DECLINES any CS whose realised statement walk has a
-        # D013 parallel (the check_piece authority) and picks best-by-score
-        # among the clean survivors. A selection filter can never make a
-        # clean-feasible CS disappear; a hard veto can. FixedVoice.pitch_levels
-        # is retained because that filter reads it to realise the fixed voice.
-
-
 class _FigurePlacement:
     """idx 13 (core). Step 9: figure placement (kopfmotiv cell + inversion).
     Appends to ``st.objective_terms``."""
@@ -1098,171 +662,12 @@ class _DirectionContinuityObj:
                 st.objective_terms.append(same_dir * continuity_weight)
 
 
-class _ContraryMotionObj:
-    """idx 22 ([CS]). Contrary-motion reward against a fixed voice."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        # Contrary motion (CS only)
-        if ctx.counterpoint.fixed_voices and ctx.counterpoint_weights.contrary_motion_bonus > 0:
-            fv0: FixedVoice = ctx.counterpoint.fixed_voices[0]
-            prev_fv_deg: int | None = None
-            prev_strong_idx: int | None = None
-            for k in ctx.melodic.strong_indices:
-                fv_d: int = degree_sounding_at(
-                    position=st.onsets[k],
-                    onsets=fv0.onsets,
-                    degrees=fv0.degrees,
-                )
-                if prev_fv_deg is not None and prev_strong_idx is not None:
-                    fv_dir: int = fv_d - prev_fv_deg
-                    if fv_dir != 0:
-                        contrary: cp_model.IntVar = st.model.new_bool_var(
-                            name=f"contrary_{k}",
-                        )
-                        if fv_dir > 0:
-                            st.model.add(st.d[k] < st.d[prev_strong_idx]).only_enforce_if(contrary)
-                            st.model.add(st.d[k] >= st.d[prev_strong_idx]).only_enforce_if(
-                                contrary.negated()
-                            )
-                        else:
-                            st.model.add(st.d[k] > st.d[prev_strong_idx]).only_enforce_if(contrary)
-                            st.model.add(st.d[k] <= st.d[prev_strong_idx]).only_enforce_if(
-                                contrary.negated()
-                            )
-                        st.objective_terms.append(
-                            contrary * ctx.counterpoint_weights.contrary_motion_bonus
-                        )
-                prev_fv_deg = fv_d
-                prev_strong_idx = k
-
-
-class _StrongBeatDissonanceObj:
-    """idx 23 ([CS], #0036 / #0092 keep-live). Unprepared strong-beat
-    dissonance price block; ``sbd_*`` bools."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        assert st.pl is not None
-        pl: list[cp_model.IntVar] = st.pl
-        # Unprepared strong-beat dissonance price (CS only, #0036).
-        # Step 2 forces every CS strong-beat ATTACK consonant, but a fixed
-        # voice whose own attack lands on a strong beat WHILE a CS note
-        # sustains shares a common offset that is not a CS attack -- the
-        # D013 gap Step 2 cannot reach. Price that vertical, stratified by
-        # diatonic interval class (seconds/sevenths above fourths), so the
-        # solve has a gradient away from a clang when a consonant CS degree
-        # is equally available. A sustained CS note may legitimately carry
-        # the dissonance as a suspension; exempt the note that resolves DOWN
-        # by step into its successor (R015's only justification for a
-        # dissonance held into a strong beat -- it cannot be an accented
-        # passing tone because it does not attack here). Operator direction
-        # (#0036): price, not constrain -- a hard veto over a fixed-pitch
-        # entry empties the feasible region (the #0032 precedent). Default
-        # weight 0 adds no term, so the solve stays byte-identical to v8.
-        if ctx.counterpoint.fixed_voices and ctx.counterpoint_weights.strong_beat_dissonance_penalty > 0:
-            penalty: int = ctx.counterpoint_weights.strong_beat_dissonance_penalty
-            for vi, fv in enumerate(ctx.counterpoint.fixed_voices):
-                for j, fv_onset in enumerate(fv.onsets):
-                    if not is_strong_beat_onset(onset=fv_onset, metre=ctx.melodic.metre):
-                        continue
-                    # CS note sounding at the fixed-voice attack.
-                    k_sound: int | None = None
-                    for k in range(st.n):
-                        if st.onsets[k] <= fv_onset < st.onsets[k] + ctx.melodic.durations[k]:
-                            k_sound = k
-                            break
-                    if k_sound is None:
-                        continue
-                    # A simultaneous CS attack is a CS strong index already
-                    # governed by Step 2's hard consonance gate -- skip it.
-                    if st.onsets[k_sound] == fv_onset:
-                        continue
-                    fv_attack_deg: int = fv.degrees[j]
-                    # The CS note may resolve the dissonance downward by step
-                    # (a suspension). pl is the realised pitch level, so a
-                    # downward step is pl[k+1] == pl[k] - 1.
-                    resolves_down: cp_model.IntVar | None = None
-                    if k_sound + 1 < st.n:
-                        resolves_down = st.model.new_bool_var(
-                            name=f"sbd_res_{vi}_{j}_{k_sound}",
-                        )
-                        st.model.add(
-                            pl[k_sound + 1] == pl[k_sound] - 1
-                        ).only_enforce_if(resolves_down)
-                        st.model.add(
-                            pl[k_sound + 1] != pl[k_sound] - 1
-                        ).only_enforce_if(resolves_down.negated())
-                    for diss_class, class_weight in (
-                        STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS.items()
-                    ):
-                        # The single CS degree forming this interval class
-                        # against the attacking fixed degree.
-                        diss_deg: int = ((fv_attack_deg - diss_class - 1) % 7) + 1
-                        is_diss: cp_model.IntVar = st.model.new_bool_var(
-                            name=f"sbd_{vi}_{j}_{k_sound}_{diss_class}",
-                        )
-                        st.model.add(st.d[k_sound] == diss_deg).only_enforce_if(is_diss)
-                        st.model.add(st.d[k_sound] != diss_deg).only_enforce_if(
-                            is_diss.negated()
-                        )
-                        priced: cp_model.IntVar = st.model.new_bool_var(
-                            name=f"sbd_pay_{vi}_{j}_{k_sound}_{diss_class}",
-                        )
-                        if resolves_down is None:
-                            st.model.add(priced == is_diss)
-                        else:
-                            st.model.add_bool_and(
-                                [is_diss, resolves_down.negated()]
-                            ).only_enforce_if(priced)
-                            st.model.add_bool_or(
-                                [is_diss.negated(), resolves_down]
-                            ).only_enforce_if(priced.negated())
-                        st.objective_terms.append(
-                            -priced * (penalty * class_weight)
-                        )
-
-
-class _SuspensionRewardObj:
-    """idx 24 ([CS], #0037 / #0092 keep-live). Suspension reward + resolution;
-    reads ``st.rep_bool``."""
-
-    def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        assert st.pl is not None
-        pl: list[cp_model.IntVar] = st.pl
-        # Suspension reward + resolution (CS only, #0037). rep_bool[k] is the
-        # held repeat reified above: a degree struck consonant at k-1 and held
-        # into the strong beat k where the fixed voice has moved it into a
-        # dissonance (Step 2 + the setup block). Require it to resolve DOWN by
-        # step (pl, unambiguous direction) -- that completes the suspension --
-        # then reward it. The realiser's _tie_suspensions merges the equal-
-        # pitch (k-1, k) pair into the sustained note the R015 checker accepts,
-        # so a rewarded suspension survives the CS realised-clean gate instead
-        # of being declined as an unprepared re-articulation (the #0037 defect).
-        # susp_indices is empty unless the suspension weights are nonzero, so
-        # the subject path is byte-identical to v8.
-        if st.rep_bool:
-            susp_vars: list[tuple[int, cp_model.IntVar]] = []
-            for k in sorted(st.rep_bool):
-                st.model.add(pl[k + 1] == pl[k] - 1).only_enforce_if(st.rep_bool[k])
-                susp_vars.append((k, st.rep_bool[k]))
-                st.objective_terms.append(
-                    st.rep_bool[k] * ctx.counterpoint_weights.suspension_individual_bonus
-                )
-            for (k1, s1), (k2, s2) in zip(susp_vars, susp_vars[1:]):
-                chain: cp_model.IntVar = st.model.new_bool_var(name=f"susp_chain_{k1}_{k2}")
-                st.model.add_bool_and([s1, s2]).only_enforce_if(chain)
-                st.model.add_bool_or([s1.negated(), s2.negated()]).only_enforce_if(
-                    chain.negated()
-                )
-                st.objective_terms.append(
-                    chain * ctx.counterpoint_weights.suspension_chain_bonus
-                )
-
-
 # The ordered contributor list -- list index == emission order (spec sec 3).
 # idx 1 (_SuspensionReification) and idx 2 (_StrongBeatConsonanceGate) are
 # inseparable co-producers (susp_cons_ is born inside idx 2, gated on rep_bool
-# from idx 1); they stay two entries. The `[CS]` entries relocate to
-# countersubject.py in 4b; this wave keeps them inline here.
+# from idx 1); they stay two entries. The `[CS]` entries (idx 1, 2, 11, 12, 22,
+# 23, 24) are imported from ``cs_contributions`` (Wave 4b relocated them out of
+# this module); the list ORDER is unchanged, so the built model is byte-identical.
 _CONTRIBUTORS: list[ModelContribution] = [
     _JunctionD0(),                  # 0  core
     _SuspensionReification(),       # 1  [CS] #0092 keep-live, writes rep_bool
@@ -1343,32 +748,6 @@ def solve_pitch_sequence(
 # ---------------------------------------------------------------------------
 # Private helpers (alphabetical)
 # ---------------------------------------------------------------------------
-
-
-def _build_parallel_forbidden_pairs(
-    fv_deg_prev: int,
-    fv_deg_curr: int,
-) -> list[tuple[int, int]]:
-    """Return (a, b) pairs that create parallel perfect intervals (unison/fifth).
-
-    Checks whether the CS pair (a, b) would move in parallel motion with
-    the fixed voice moving from *fv_deg_prev* to *fv_deg_curr* while both
-    steps land on the same perfect interval (unison or fifth).
-    """
-    dir_fv: int = fv_deg_curr - fv_deg_prev
-    if dir_fv == 0:
-        return []
-    forbidden: list[tuple[int, int]] = []
-    for a in range(1, 8):
-        for b in range(1, 8):
-            int_prev: int = (fv_deg_prev - a) % 7
-            int_curr: int = (fv_deg_curr - b) % 7
-            if int_prev != int_curr or int_prev not in _PERFECT_DEGREE_CLASSES:
-                continue
-            dir_cs: int = b - a
-            if dir_cs != 0 and (dir_fv > 0) == (dir_cs > 0):
-                forbidden.append((a, b))
-    return forbidden
 
 
 def _both_directions(raw: int) -> tuple[int, int]:
