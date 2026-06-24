@@ -133,10 +133,16 @@ class SnapshotCase:
         return f"{self.label}.model.txt"
 
 
-def _fixed_voice_single() -> FixedVoice:
-    """A single fixed 'subject' voice whose attacks move under the CS, so a
-    prepared-then-dissonant held note (a suspension) is licit at a strong
-    index and a fixed attack lands DURING a CS sustain (the #0036 target)."""
+def _fixed_voice(
+    degrees: list[int],
+    consonance_only: bool = False,
+) -> FixedVoice:
+    """A fixed voice over five crotchets whose attacks move under the CS.
+    The single-voice cases pass [1, 3, 2, 5, 1] so a prepared-then-dissonant
+    held note (a suspension) is licit at a strong index and a fixed attack
+    lands DURING a CS sustain (the #0036 target). The two-voice and abort
+    cases pass additional voices so the live double-counterpoint shape (and
+    an over-constrained empty strong beat) are exercised."""
     durations: list[Fraction] = [Fraction(1)] * 5
     onsets: list[Fraction] = []
     pos: Fraction = Fraction(0)
@@ -144,12 +150,18 @@ def _fixed_voice_single() -> FixedVoice:
         onsets.append(pos)
         pos += d
     return FixedVoice(
-        degrees=[1, 3, 2, 5, 1],
+        degrees=degrees,
         durations=durations,
         onsets=onsets,
         distance=7,
-        consonance_only=False,
+        consonance_only=consonance_only,
     )
+
+
+def _fixed_voice_single() -> FixedVoice:
+    """The single moving 'subject' voice the suspension/SBD cases couple
+    against (its attacks move under the CS)."""
+    return _fixed_voice(degrees=[1, 3, 2, 5, 1])
 
 
 def _suspension_ctx() -> SolverContext:
@@ -252,10 +264,231 @@ def _strong_beat_dissonance_ctx() -> SolverContext:
     )
 
 
+def _double_counterpoint_ctx() -> SolverContext:
+    """TWO moving fixed voices -- the live compose() shape (subject+answer for
+    CS1, subject+cs1 for CS2). The pre-existing snapshot cases use ONE fixed
+    voice; this closes the witness gap (spec sec 1). The parallel-perfect
+    avoidance block (Step 8) iterates over EVERY fixed voice and emits a
+    per-voice forbidden-assignments table, so two moving voices produce
+    strictly more forbidden tables than one -- the reachability proof below."""
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        contrary_motion_bonus=30,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+        suspension_chain_bonus=0,
+        suspension_individual_bonus=0,
+        strong_beat_dissonance_penalty=0,
+    )
+    return SolverContext(
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"] * 5,
+            inversion_distances=[7],
+            durations=[Fraction(1)] * 5,
+            zone_onset=Fraction(0),
+            strong_indices=[0, 2, 4],
+            weak_indices=[1, 3],
+            kopfmotiv_intervals=None,
+            zone_tag="fortspinnung",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=4,
+            contour="mixed",
+        ),
+        register=RegisterBounds(
+            max_span_diatonic=14,
+            max_descent_diatonic=7,
+        ),
+        counterpoint=CounterpointSpec(
+            fixed_voices=[
+                _fixed_voice(degrees=[1, 3, 2, 5, 1]),
+                _fixed_voice(degrees=[5, 1, 4, 2, 5]),
+            ],
+            suspension_types=frozenset(),
+            variable_intervals=frozenset(),
+            stretto_offsets=None,
+        ),
+        objective_weights=weights,
+        time_limit_ms=2000,
+    )
+
+
+def _line_span_ctx() -> SolverContext:
+    """``line_span_excess_penalty>0`` AND ``global_pl_bounds`` set so the
+    running-global span (``eff_min``/``eff_max``) is what the line-span cost
+    measures, distinct from this zone's local ``pl_min``/``pl_max`` (Step 7b /
+    block H). The soft target is deliberately tiny so the excess var is born.
+    Exercises the eff_*-vs-pl_* split the single-voice cases never reach."""
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        contrary_motion_bonus=30,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+        suspension_chain_bonus=0,
+        suspension_individual_bonus=0,
+        strong_beat_dissonance_penalty=0,
+        # Non-zero so block H emits the line-span excess term; tiny target so
+        # the excess upper bound is positive and the var is created.
+        line_span_excess_penalty=50,
+        line_span_soft_target=2,
+    )
+    return SolverContext(
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"] * 5,
+            inversion_distances=[7],
+            durations=[Fraction(1)] * 5,
+            zone_onset=Fraction(0),
+            strong_indices=[0, 2, 4],
+            weak_indices=[1, 3],
+            kopfmotiv_intervals=None,
+            zone_tag="fortspinnung",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=4,
+            contour="mixed",
+        ),
+        register=RegisterBounds(
+            max_span_diatonic=14,
+            max_descent_diatonic=7,
+            # global_pl_bounds set => eff_min/eff_max materialise as the running
+            # global span the line-span cost reads instead of pl_min/pl_max.
+            global_pl_bounds=(-2, 4),
+        ),
+        counterpoint=CounterpointSpec(
+            fixed_voices=[_fixed_voice_single()],
+            suspension_types=frozenset(),
+            variable_intervals=frozenset(),
+            stretto_offsets=None,
+        ),
+        objective_weights=weights,
+        time_limit_ms=2000,
+    )
+
+
+def _stretto_ctx() -> SolverContext:
+    """``stretto_offsets`` set => the stretto-compatibility block (Step 8b)
+    fires, forbidding parallel perfects between the CS and the incoming
+    subject entry shifted by the offset. Adds forbidden-assignment tables the
+    non-stretto cases do not have -- the reachability proof below."""
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        contrary_motion_bonus=30,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+        suspension_chain_bonus=0,
+        suspension_individual_bonus=0,
+        strong_beat_dissonance_penalty=0,
+    )
+    return SolverContext(
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"] * 5,
+            inversion_distances=[7],
+            durations=[Fraction(1)] * 5,
+            zone_onset=Fraction(0),
+            strong_indices=[0, 2, 4],
+            weak_indices=[1, 3],
+            kopfmotiv_intervals=None,
+            zone_tag="fortspinnung",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=4,
+            contour="mixed",
+        ),
+        register=RegisterBounds(
+            max_span_diatonic=14,
+            max_descent_diatonic=7,
+        ),
+        counterpoint=CounterpointSpec(
+            fixed_voices=[_fixed_voice_single()],
+            suspension_types=frozenset(),
+            variable_intervals=frozenset(),
+            # One stretto entry a crotchet in: the incoming subject overlaps
+            # the CS, so the block emits parallel-perfect forbidden pairs.
+            stretto_offsets=[Fraction(1)],
+        ),
+        objective_weights=weights,
+        time_limit_ms=2000,
+    )
+
+
+def _abort_ctx() -> SolverContext:
+    """Over-constrained fixed voices: two consonance-only voices at degrees 4
+    and 5 sounding together leave NO CS degree consonant with both at the
+    strong beats, so Step 2's strong-beat consonance gate empties and
+    ``solve_pitch_sequence`` returns None (the exact early-out the 4a-2 ABORT
+    sentinel replaces). This is build-deterministic -- the empty allowed set
+    is a property of the model build, not of solver search -- so the None is
+    reproducible (spec sec 7.5 #5: abort<->return-None proven, not asserted)."""
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        contrary_motion_bonus=30,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+        suspension_chain_bonus=0,
+        suspension_individual_bonus=0,
+        strong_beat_dissonance_penalty=0,
+    )
+    return SolverContext(
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"] * 5,
+            inversion_distances=[7],
+            durations=[Fraction(1)] * 5,
+            zone_onset=Fraction(0),
+            strong_indices=[0, 2, 4],
+            weak_indices=[1, 3],
+            kopfmotiv_intervals=None,
+            zone_tag="fortspinnung",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=4,
+            contour="mixed",
+        ),
+        register=RegisterBounds(
+            max_span_diatonic=14,
+            max_descent_diatonic=7,
+        ),
+        counterpoint=CounterpointSpec(
+            fixed_voices=[
+                _fixed_voice(degrees=[4, 4, 4, 4, 4], consonance_only=True),
+                _fixed_voice(degrees=[5, 5, 5, 5, 5], consonance_only=True),
+            ],
+            suspension_types=frozenset(),
+            variable_intervals=frozenset(),
+            stretto_offsets=None,
+        ),
+        objective_weights=weights,
+        time_limit_ms=2000,
+    )
+
+
 SNAPSHOT_CASES: tuple[SnapshotCase, ...] = (
     SnapshotCase(label="cs_suspension_reification", ctx=_suspension_ctx()),
     SnapshotCase(label="cs_strong_beat_dissonance", ctx=_strong_beat_dissonance_ctx()),
+    SnapshotCase(label="cs_double_counterpoint", ctx=_double_counterpoint_ctx()),
+    SnapshotCase(label="cs_line_span", ctx=_line_span_ctx()),
+    SnapshotCase(label="cs_stretto", ctx=_stretto_ctx()),
 )
+
+# The abort case is NOT a golden-snapshot case: it returns None at Step 2, so
+# it builds only a partial model. Its proof is the None return itself
+# (check_abort_context_returns_none), not an emission-order golden.
+_ABORT_CASE: SnapshotCase = SnapshotCase(label="cs_abort", ctx=_abort_ctx())
 
 
 def _golden_path(case: SnapshotCase) -> Path:
@@ -296,6 +529,114 @@ def check_strong_beat_dissonance_block_is_exercised(
     assert "sbd_" in text, (
         "the strong-beat-dissonance price block did not fire for the crafted "
         "sustain context; the snapshot is not exercising the #0036 path"
+    )
+
+
+def _case_by_label(label: str) -> SnapshotCase:
+    """Resolve a snapshot case by label so the reachability checks survive a
+    reordering of SNAPSHOT_CASES (they target a block, not a list position)."""
+    matches: list[SnapshotCase] = [c for c in SNAPSHOT_CASES if c.label == label]
+    assert len(matches) == 1, f"expected exactly one case labelled {label!r}"
+    return matches[0]
+
+
+# The proto renders an add_forbidden_assignments table as a `table` constraint
+# carrying `negated: true`. Counting that marker localises the parallel-perfect
+# avoidance / stretto emission without depending on a per-voice variable name.
+_FORBIDDEN_TABLE_MARKER: str = "negated: true"
+
+
+def check_double_counterpoint_emits_two_voice_forbidden_tables(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec sec 1 proof column: TWO-voice add_forbidden_assignments in the
+    double-counterpoint case. The parallel-perfect avoidance block (Step 8)
+    emits one forbidden-assignments table per moving fixed voice, so the
+    two-voice model carries strictly more forbidden tables than the
+    one-voice suspension case -- proving the SECOND voice's block fired."""
+    two_voice_text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_double_counterpoint").ctx,
+        monkeypatch=monkeypatch,
+    )
+    one_voice_text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_suspension_reification").ctx,
+        monkeypatch=monkeypatch,
+    )
+    two_voice_tables: int = two_voice_text.count(_FORBIDDEN_TABLE_MARKER)
+    one_voice_tables: int = one_voice_text.count(_FORBIDDEN_TABLE_MARKER)
+    assert two_voice_tables > one_voice_tables, (
+        "the double-counterpoint case did not emit more forbidden-assignment "
+        f"tables ({two_voice_tables}) than the single-fixed-voice case "
+        f"({one_voice_tables}); the second fixed voice's parallel-perfect "
+        "avoidance block did not fire -- the snapshot is not exercising the "
+        "live two-fixed-voice shape it was added for"
+    )
+
+
+def check_line_span_eff_bounds_distinct_from_local(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec sec 1 proof column: eff_min/eff_max distinct from pl_min/pl_max in
+    the line-span case. global_pl_bounds materialises the running-global span
+    vars (eff_min/eff_max); the local-zone span vars (pl_min/pl_max) coexist;
+    and line_span_excess_penalty>0 with a tiny target creates the cost var.
+    All four named vars present proves block H read the global span, not the
+    local one -- the eff_*-vs-pl_* split the single-voice cases never reach."""
+    text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_line_span").ctx, monkeypatch=monkeypatch,
+    )
+    assert 'name: "eff_min"' in text and 'name: "eff_max"' in text, (
+        "eff_min/eff_max not emitted for the line-span case; global_pl_bounds "
+        "did not materialise the running-global span vars block H reads"
+    )
+    assert 'name: "pl_min"' in text and 'name: "pl_max"' in text, (
+        "pl_min/pl_max not emitted; the local-zone span vars block H must be "
+        "DISTINCT from are missing -- the eff_*-vs-pl_* split is not exercised"
+    )
+    assert 'name: "line_span_excess"' in text, (
+        "line_span_excess not emitted; block H's relaxable line-span cost did "
+        "not fire (penalty>0 with a tiny soft target should create the var)"
+    )
+
+
+def check_stretto_emits_forbidden_tables(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec sec 1 proof column: stretto forbidden-assignments in the stretto
+    case. Step 8b forbids parallel perfects between the CS and the incoming
+    subject entry shifted by the offset, so a context WITH stretto_offsets
+    carries strictly more forbidden tables than the same shape without."""
+    stretto_text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_stretto").ctx, monkeypatch=monkeypatch,
+    )
+    no_stretto_text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_suspension_reification").ctx,
+        monkeypatch=monkeypatch,
+    )
+    stretto_tables: int = stretto_text.count(_FORBIDDEN_TABLE_MARKER)
+    no_stretto_tables: int = no_stretto_text.count(_FORBIDDEN_TABLE_MARKER)
+    assert stretto_tables > no_stretto_tables, (
+        "the stretto case did not emit more forbidden-assignment tables "
+        f"({stretto_tables}) than the no-stretto case ({no_stretto_tables}); "
+        "the stretto-compatibility block (Step 8b) did not fire -- the "
+        "snapshot is not exercising the stretto_offsets shape it was added for"
+    )
+
+
+def check_abort_context_returns_none() -> None:
+    """Spec sec 7.5 #5: the over-constrained ``cs_abort`` context returns None.
+    Two consonance-only fixed voices a fourth apart empty Step 2's strong-beat
+    consonance gate, so solve_pitch_sequence early-returns None at build time.
+    This pins the abort<->return-None equivalence the 4a-2 ABORT sentinel must
+    preserve. Falsifiable: a feasible context here would make it fail."""
+    result: tuple[list[int], list[int]] | None = solve_pitch_sequence(
+        ctx=_ABORT_CASE.ctx,
+    )
+    assert result is None, (
+        "the cs_abort context was expected to be infeasible (over-constrained "
+        "fixed voices empty Step 2's strong-beat consonance gate) but "
+        f"solve_pitch_sequence returned {result!r}; the abort path the 4a-2 "
+        "ABORT sentinel replaces is no longer exercised"
     )
 
 
