@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-06-24 (11:27) — Dance idiom model — design doc
+
+Wrote docs/Tier3_Design/dance_idiom_model.md â€” the complete, code-ready design for composable dances by parameterisation. A dance is a metric-rhythmic idiom fragment (metre/upbeat/rhythm-fingerprint/felt-beat tempo) overlaid via data/dances/<name>.dance.yaml, binding to an existing Form model (periodic/variation/imitative) â€” no new composition_model. Governing principle: the brief is sovereign (every brief realisable; inert parameter = defect). Covers overlay precedence, the rhythm_profile-as-bias (D005), the tempo/beat_unit conversion, the anacrusis/upbeat seam, the metre accent seam, ground_type for chaconne vs passacaglia, and the lab surface (optgroup keyed off the dance: field + a {dance} manifest group). Embeds findings F0083 (upbeat blocker), F0084 (accent must bite, with falsifier), F0085 (compound-metre gait spike), F0086 (byte-identity guard). No code yet, per operator.
+
 ## 2026-06-24 (10:52) — Lab manifest aborts for subjectless genres (#0082)
 
 The real cause of "lab only displays titles" (the #0078 changed-only fix
