@@ -286,7 +286,7 @@ infeasibility. Plain consonance is the correct musical requirement.
 consonance with EVERY fixed voice:
 
 ```
-for fv in ctx.fixed_voices:
+for fv in ctx.counterpoint.fixed_voices:
     if fv.consonance_only:
         fv_safe = CONSONANT_INTERVAL_CLASSES
     else:

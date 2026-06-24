@@ -358,37 +358,69 @@ class KopfmotivCandidate:
 
 ### `SolverContext`
 
+`SolverContext` is a CONTAINER of three named frozen sub-objects plus two
+top-level infrastructure fields (v1.7 Wave-3 M004 decomposition). The solver
+reads `ctx.melodic.<field>`, `ctx.register.<field>`, `ctx.counterpoint.<field>`.
+
 ```python
 @dataclasses.dataclass(frozen=True)
-class SolverContext:
-    """All inputs needed to build a CP-SAT pitch model."""
+class MelodicSpec:
+    """Subject-melodic core, read on every solve (subject AND CS)."""
     mode: str                              # "major" or "minor"
     metre: tuple[int, int]
     harmonic_slots: list[str]              # one chord per harmonic-rhythm slot
-    inversion_distances: list[int]         # e.g. [7] or [9, 11]; Jv = -d for each d
+    inversion_distances: list[int]         # [7] or [9, 11]; Jv = -d. NOT CS-only:
+                                           # consonant_cs_degrees seeds the tonic
+                                           # chord from it with zero fixed voices.
     durations: list[Fraction]              # rhythm pattern for this voice
     zone_onset: Fraction                   # onset of first note in the piece
     strong_indices: list[int]              # indices of strong-beat notes
-    weak_indices: list[int]               # indices of weak-beat notes
-    fixed_voices: list[FixedVoice]         # all prior voices (empty for subject)
-    kopfmotiv_intervals: tuple[int, ...] | None  # for figure-placement objective
-    zone_tag: str                          # "fortspinnung", "kadenz", "cs_kopfmotiv",
-                                           # "cs_fortspinnung", "cs_kadenz"
+    weak_indices: list[int]                # indices of weak-beat notes
+    kopfmotiv_intervals: tuple[int, ...] | None  # figure-placement objective
+    zone_tag: str                          # "fortspinnung", "kadenz", "cs", ...
     closing_degrees: frozenset[int] | None # required final degree (Kadenz only)
-    tonic_max_recurrence: int              # TONIC_MAX_RECURRENCE
+    tonic_max_recurrence: int
     max_leap_diatonic: int                 # from interval_vocabulary
     contour: str                           # "arch", "ascending", "descending", "mixed"
-    ascending_bias: float                  # from interval_vocabulary
+    prefix_degrees: list[int] | None = None       # fixed kopfmotiv prefix
+    preceding_degree: int | None = None           # junction constraint
+
+
+@dataclasses.dataclass(frozen=True)
+class RegisterBounds:
+    """Register/tessitura constraints; all optional (absent = not emitted)."""
+    max_span_diatonic: int | None = None          # cumulative pitch span limit
+    max_descent_diatonic: int | None = None
+    initial_pitch_level: int = 0
+    global_pl_bounds: tuple[int, int] | None = None
+    tessitura_pl_bounds: tuple[int, int] | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class CounterpointSpec:
+    """Genuinely CS-only fields, read only when fixed_voices is non-empty."""
+    fixed_voices: list[FixedVoice]                # all prior voices (empty for subject)
+    suspension_types: frozenset[str]              # e.g. {"7-6", "2-3"} (PR-032)
+    variable_intervals: frozenset[int]            # dissonant-treatment intervals (PR-022)
+    stretto_offsets: list[Fraction] | None        # CS-vs-incoming check (PR-043)
+
+
+@dataclasses.dataclass(frozen=True)
+class SolverContext:
+    """Container grouping the solver's inputs into named sub-objects."""
+    melodic: MelodicSpec
+    register: RegisterBounds
+    counterpoint: CounterpointSpec
     objective_weights: ObjectiveWeights    # configurable weight bundle
-    time_limit_ms: int                     # solver time limit
-    # Pair-design extensions
-    allow_suspensions: bool                # True for CS fortspinnung/kadenz zones
-    suspension_types: frozenset[str]       # e.g. {"7-6", "2-3"} at Jv=-7 (PR-032)
-    variable_intervals: frozenset[int]     # intervals requiring dissonant treatment (PR-022)
-    stretto_offsets: list[Fraction] | None # offsets to check CS vs incoming subject (PR-043)
-    preceding_degree: int | None           # last degree of preceding zone (junction constraint)
-    max_span_diatonic: int | None          # cumulative pitch span limit (SOLVER_MAX_SPAN_DIATONIC)
+    time_limit_ms: int                     # solver time limit (deterministic ms)
 ```
+
+> NOTE (doc-drift flag, finding #0093): the `solve_pitch_sequence` return
+> shape below and the `ObjectiveWeights` field list are stale from earlier
+> waves (the function returns `(degrees, pitch_levels)`, not `list[int]`; the
+> live `ObjectiveWeights` omits `oblique_motion_bonus`/`ascending_bias` and
+> carries the `span_*`/`line_span_*`/`continuity_weight` terms). Those
+> pre-existed this wave's grouping change and are tracked separately.
 
 ### `FixedVoice`
 
@@ -474,10 +506,10 @@ if INFEASIBLE.
      out the tessitura across a zone. Default 7 = one octave.
 
 3. **Pairwise constraints (CS phases only).** For each FixedVoice in
-   `ctx.fixed_voices`, at each strong-beat index `k`:
+   `ctx.counterpoint.fixed_voices`, at each strong-beat index `k`:
    - Compute the fixed voice's degree sounding at the onset of d[k].
    - The interval (fixed_degree - d[k]) % 7 must be in the safe set
-     for that voice's Jv value. Variable intervals (ctx.variable_intervals)
+     for that voice's Jv value. Variable intervals (ctx.counterpoint.variable_intervals)
      are excluded from the safe set at strong beats unless the note is a
      properly prepared suspension (PR-022). Encoded as AllowedAssignments
      on d[k].

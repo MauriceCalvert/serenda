@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-24 (20:14) — Wave-3: decompose SolverContext into MelodicSpec/RegisterBounds/CounterpointSpec
+
+v1.7 Wave-3: decomposed the SolverContext god-object (27 fields after the
+Wave-1 dead-field removal; M004 threshold 15) into three named frozen
+sub-objects -- MelodicSpec (16), RegisterBounds (5), CounterpointSpec (4) --
+with objective_weights + time_limit_ms left top-level. SolverContext is now a
+5-field container; the solver reads ctx.<group>.<field>.
+
+Pure field-regrouping, byte-identical by construction. inversion_distances
+classified into MelodicSpec (read by consonant_cs_degrees on every strong
+beat even with zero fixed voices, the tonic-chord seed -- NOT CS-only); the
+shared core fields strong_indices/metre/durations/zone_onset/harmonic_slots
+live in MelodicSpec and the CS terms read them one-directionally.
+
+Updated all 8 construction sites (continuation.py x2, countersubject.py,
+and the 5 test builders incl. _make_ctx's flat->grouped partitioner driven
+off dataclasses.fields). Updated the Tier4 spec dataclass block and the
+ctx.<group>.<field> access references in Tier4 + pitch_realization.md; filed
+#0093 for the pre-existing Tier4 return-shape/ObjectiveWeights staleness.
+
+PROOFS: model-snapshot golden byte-identical (SERENDA_MODEL_SNAPSHOT=1, 7
+passed -- the decisive proof for a pure regroup); fast guard subset 12 passed
+byte-identical (not sinfonia); sg_solver + susp + cs_prefix_hold 25 passed;
+validate.py OK. Full suite (incl. sinfonia) still needs runtests.cmd.
+
 ## 2026-06-24 (16:52) — Close #0090: unify renderer/solver crossing + dissonance taxonomy
 
 New leaf episode/voice_leading.py single-sources is_crossed() and the diatonic
