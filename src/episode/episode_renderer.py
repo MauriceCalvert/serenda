@@ -7,8 +7,10 @@ docs/Tier4_Specs/episode_renderer_v2.md.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TypeVar
 
 from checker.piece_checker import is_parallel_perfect_pair
 from common.constants import (
@@ -73,6 +75,45 @@ from subject_generator.harmony import (
 from subject_generator.metre import bar_length as compute_bar_length
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+# Widest soft-knot window the escalation tries before giving up: a full
+# diatonic octave (7 steps). At this width a soft last/interior knot can
+# reach any degree, so a clean realised surface against the pinned context
+# always exists if one exists at all. Module-private: this is the terminal
+# rung of every episode soft-window escalation and is meaningless outside it.
+_FULL_OCTAVE_KNOT_WINDOW: int = 7
+
+# The soft-knot windows the escalation walks, narrow to widest (#0054): the
+# skeleton-exact default, twice it, then the full octave. Shared by every
+# escalation caller so the rungs never drift apart.
+_SOFT_KNOT_WINDOWS: tuple[int, ...] = (
+    EPISODE_SOFT_KNOT_WINDOW,
+    EPISODE_SOFT_KNOT_WINDOW * 2,
+    _FULL_OCTAVE_KNOT_WINDOW,
+)
+
+_EscalationT = TypeVar("_EscalationT")
+
+
+def _solve_with_window_escalation(
+    solve: Callable[[int], _EscalationT | None],
+) -> tuple[_EscalationT, int] | None:
+    """Run *solve* at each soft-knot window in turn (narrow to widest, the
+    #0054 escalation), returning the first feasible result paired with the
+    window that produced it, or None when every rung is infeasible.
+
+    The escalation rationale is identical at all four call sites — leader/
+    follower pair, joint-3 middle, reactive middle layer, and free tail: a
+    pinned conflict that a narrow soft window cannot dodge clears once the
+    window is wide enough, so widening (rather than relaxing a hard
+    constraint) is what keeps the realised surface clean (D008/D010). The
+    returned window lets the caller emit its own widen trace; None lets the
+    caller fall to its own guaranteed-feasible backstop (D015)."""
+    for window in _SOFT_KNOT_WINDOWS:
+        result: _EscalationT | None = solve(window)
+        if result is not None:
+            return result, window
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -1625,8 +1666,8 @@ def _layer_middle_voice(
     # into one. Only if a full-octave soft close still fails (a genuinely
     # over-determined frame) does the guaranteed-feasible relaxation realise the
     # line, residual verticals left to the checker (D015: log + continue).
-    for window in (EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7):
-        result: SolverResult | None = solve_episode_voice(
+    def _solve_middle(window: int) -> SolverResult | None:
+        return solve_episode_voice(
             rhythm_grid=grid_positions, knots=knots, existing_voice=None,
             frozen_neighbours=(nb_leader, nb_follower),
             pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
@@ -1635,15 +1676,19 @@ def _layer_middle_voice(
             soft_last_window=window, soft_last_pull=EPISODE_SOFT_KNOT_PULL,
             oriented_intervals=True,
         )
-        if result is not None:
-            return (result, grid_positions, open_deg, open_oct)
-    result = solve_episode_voice(
+
+    escalated: tuple[SolverResult, int] | None = (
+        _solve_with_window_escalation(solve=_solve_middle)
+    )
+    if escalated is not None:
+        return (escalated[0], grid_positions, open_deg, open_oct)
+    result: SolverResult | None = solve_episode_voice(
         rhythm_grid=grid_positions, knots=knots, existing_voice=None,
         frozen_neighbours=(nb_leader, nb_follower),
         pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
         metre=metre, mode=mode, chord_tones_per_beat=mid_chord,
         phrase_position_start=phrase_start, phrase_position_end=phrase_end,
-        hard_constraints=False, soft_last_window=7,
+        hard_constraints=False, soft_last_window=_FULL_OCTAVE_KNOT_WINDOW,
         soft_last_pull=EPISODE_SOFT_KNOT_PULL, oriented_intervals=True,
     )
     assert result is not None, (
@@ -1696,7 +1741,7 @@ def _solve_three_voice_joint(
         follower_grid=follower_grid, spec=spec, key=key,
         harmonic_grid=harmonic_grid, scoring=scoring,
     )
-    for window in (EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7):
+    def _solve_joint(window: int) -> dict[int, SolverResult] | None:
         middle_input: PairVoiceInput = PairVoiceInput(
             rhythm_grid=grid_positions, knots=knots,
             pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
@@ -1719,20 +1764,26 @@ def _solve_three_voice_joint(
             phrase_position_start=phrase_start, phrase_position_end=phrase_end,
         )
         if trio is None:
-            continue
-        by_result: dict[int, SolverResult] = {
+            return None
+        return {
             ordered_voices[i]: trio[i] for i in range(len(ordered_voices))
         }
-        if window > EPISODE_SOFT_KNOT_WINDOW:
-            get_tracer().trace_decision(
-                f"L2e Episode: joint-3 solve widened the middle knot window to "
-                f"{window} to clear a pinned conflict (#0081/#0054)"
-            )
-        return (
-            by_result[leader_voice], by_result[follower_voice],
-            by_result[middle_voice], grid_positions, open_deg, open_oct,
+
+    escalated: tuple[dict[int, SolverResult], int] | None = (
+        _solve_with_window_escalation(solve=_solve_joint)
+    )
+    if escalated is None:
+        return None
+    by_result, window = escalated
+    if window > EPISODE_SOFT_KNOT_WINDOW:
+        get_tracer().trace_decision(
+            f"L2e Episode: joint-3 solve widened the middle knot window to "
+            f"{window} to clear a pinned conflict (#0081/#0054)"
         )
-    return None
+    return (
+        by_result[leader_voice], by_result[follower_voice],
+        by_result[middle_voice], grid_positions, open_deg, open_oct,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1925,9 +1976,8 @@ def layer_interior_voice(
             is_above=(o.voice == top_voice),
         ))
 
-    result: SolverResult | None = None
-    for window in (EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7):
-        result = solve_episode_voice(
+    def _solve_interior(window: int) -> SolverResult | None:
+        return solve_episode_voice(
             rhythm_grid=grid_positions, knots=knots, existing_voice=None,
             frozen_neighbours=tuple(neighbours),
             pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
@@ -1936,8 +1986,13 @@ def layer_interior_voice(
             soft_last_window=window, soft_last_pull=EPISODE_SOFT_KNOT_PULL,
             oriented_intervals=True,
         )
-        if result is not None:
-            break
+
+    escalated: tuple[SolverResult, int] | None = (
+        _solve_with_window_escalation(solve=_solve_interior)
+    )
+    result: SolverResult | None = (
+        escalated[0] if escalated is not None else None
+    )
     if result is None:
         result = solve_episode_voice(
             rhythm_grid=grid_positions, knots=knots, existing_voice=None,
@@ -1945,7 +2000,7 @@ def layer_interior_voice(
             pl_low=pl_low, pl_high=pl_high, opening_degree=open_deg,
             metre=metre, mode=mode, chord_tones_per_beat=mid_chord,
             phrase_position_start=phrase_start, phrase_position_end=phrase_end,
-            hard_constraints=False, soft_last_window=7,
+            hard_constraints=False, soft_last_window=_FULL_OCTAVE_KNOT_WINDOW,
             soft_last_pull=EPISODE_SOFT_KNOT_PULL, oriented_intervals=True,
         )
     assert result is not None, (
@@ -2540,10 +2595,10 @@ def render_episode(
             # until feasible -- a wide-enough follower always finds a clean
             # surface against the pinned leader -- so no downstream repair is
             # needed. The first knot stays the hard opening anchor.
-            for f_window in (
-                EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7,
-            ):
-                pair = solve_episode_pair(
+            def _solve_rep_pair(
+                f_window: int,
+            ) -> tuple[SolverResult, SolverResult] | None:
+                return solve_episode_pair(
                     leader=PairVoiceInput(
                         rhythm_grid=list(l_grid.positions), knots=l_knots,
                         pl_low=pl_low_upper, pl_high=pl_high_upper,
@@ -2568,15 +2623,21 @@ def render_episode(
                     phrase_position_end=phrase_end,
                     boundary=boundary,
                 )
-                if pair is not None:
-                    if f_window > EPISODE_SOFT_KNOT_WINDOW:
-                        get_tracer().trace_decision(
-                            f"L2e Episode bar "
-                            f"{int(rep_onset / bar_length) + 1}: joint pair "
-                            f"solve widened follower knot window to {f_window} "
-                            f"to clear a pinned conflict (#0054)"
-                        )
-                    break
+
+            escalated_pair: tuple[
+                tuple[SolverResult, SolverResult], int
+            ] | None = _solve_with_window_escalation(solve=_solve_rep_pair)
+            if escalated_pair is not None:
+                pair, f_window = escalated_pair
+                if f_window > EPISODE_SOFT_KNOT_WINDOW:
+                    get_tracer().trace_decision(
+                        f"L2e Episode bar "
+                        f"{int(rep_onset / bar_length) + 1}: joint pair "
+                        f"solve widened follower knot window to {f_window} "
+                        f"to clear a pinned conflict (#0054)"
+                    )
+            else:
+                pair = None
             if pair is not None:
                 leader_result, follower_result = pair
                 leader_grid = l_grid
@@ -2992,11 +3053,10 @@ def render_episode(
             ft_follower_base_pos: int = (
                 spec.opening_octave[_pair_other(leader_voices[-1])] * 7 + (lower_open - 1)
             )
-            ft_pair: tuple[SolverResult, SolverResult] | None = None
-            for ft_window in (
-                EPISODE_SOFT_KNOT_WINDOW, EPISODE_SOFT_KNOT_WINDOW * 2, 7,
-            ):
-                ft_pair = solve_episode_pair(
+            def _solve_tail_pair(
+                ft_window: int,
+            ) -> tuple[SolverResult, SolverResult] | None:
+                return solve_episode_pair(
                     leader=PairVoiceInput(
                         rhythm_grid=list(leader_free_grid.positions),
                         knots=ft_l_knots, pl_low=pl_lo_u, pl_high=pl_hi_u,
@@ -3019,8 +3079,13 @@ def render_episode(
                     metre=metre, mode=mode,
                     phrase_position_start=0.8, phrase_position_end=1.0,
                 )
-                if ft_pair is not None:
-                    break
+
+            escalated_tail: tuple[
+                tuple[SolverResult, SolverResult], int
+            ] | None = _solve_with_window_escalation(solve=_solve_tail_pair)
+            ft_pair: tuple[SolverResult, SolverResult] | None = (
+                escalated_tail[0] if escalated_tail is not None else None
+            )
             if ft_pair is None:
                 # #0069: no clean joint tail solve even at a full-octave
                 # follower window. Solve the leader solo, then the follower as
