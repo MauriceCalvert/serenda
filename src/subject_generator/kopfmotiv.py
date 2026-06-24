@@ -32,8 +32,8 @@ from subject_generator.harmony import (
     combined_safe_intervals,
     semitones,
 )
+from subject_generator.km_types import KopfmotivCandidate
 from subject_generator.objective import (
-    KopfmotivCandidate,
     rank_candidates,
     score_kopfmotiv,
 )
