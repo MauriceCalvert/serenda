@@ -200,7 +200,6 @@ def check_real_cs_solver_pitch_levels_degree_consistent() -> None:
         figure_weight=FIGURE_WEIGHT,
         ascending_bonus=ASCENDING_BONUS,
         contrary_motion_bonus=CONTRARY_MOTION_BONUS,
-        oblique_motion_bonus=OBLIQUE_MOTION_BONUS,
         span_bonus=SPAN_BONUS,
         leap_bonus=LEAP_BONUS,
         span_excess_penalty=SPAN_EXCESS_PENALTY,

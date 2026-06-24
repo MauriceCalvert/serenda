@@ -27,7 +27,6 @@ def _weights() -> ObjectiveWeights:
         figure_weight=100,
         ascending_bonus=10,
         contrary_motion_bonus=30,
-        oblique_motion_bonus=20,
     )
 
 
@@ -52,7 +51,6 @@ def _cs_ctx(
         tonic_max_recurrence=99,
         max_leap_diatonic=4,
         contour="mixed",
-        ascending_bias=0.5,
         objective_weights=_weights(),
         time_limit_ms=2000,
         prefix_degrees=prefix_degrees,

@@ -150,7 +150,6 @@ def generate_countersubject(
         figure_weight=objective_weights.figure_weight,
         ascending_bonus=objective_weights.ascending_bonus,
         contrary_motion_bonus=objective_weights.contrary_motion_bonus,
-        oblique_motion_bonus=objective_weights.oblique_motion_bonus,
         suspension_chain_bonus=expressive["suspension_chain_bonus"],
         suspension_individual_bonus=expressive["suspension_individual_bonus"],
         stepwise_bonus=STEPWISE_BONUS,
@@ -465,7 +464,6 @@ def _solve_best_cs_safe(
             tonic_max_recurrence=99,  # effectively unlimited for countersubject
             max_leap_diatonic=max_leap_diatonic,
             contour="mixed",
-            ascending_bias=0.5,
             objective_weights=objective_weights,
             time_limit_ms=CS_SOLVER_TIME_LIMIT_MS,
             suspension_types=suspension_types,

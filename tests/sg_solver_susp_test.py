@@ -30,7 +30,6 @@ def _run_susp_test(
     figure_weight: int = 0,
     contrary_motion_bonus: int = 0,
     ascending_bonus: int = 0,
-    oblique_motion_bonus: int = 0,
     fixed_degrees: list[int] | None = None,
 ) -> list[int] | None:
     """Run the solver with the given weights and report results."""
@@ -59,7 +58,6 @@ def _run_susp_test(
         figure_weight=figure_weight,
         ascending_bonus=ascending_bonus,
         contrary_motion_bonus=contrary_motion_bonus,
-        oblique_motion_bonus=oblique_motion_bonus,
         suspension_chain_bonus=suspension_chain_bonus,
         suspension_individual_bonus=suspension_individual_bonus,
     )
@@ -80,7 +78,6 @@ def _run_susp_test(
         tonic_max_recurrence=99,
         max_leap_diatonic=3,
         contour="mixed",
-        ascending_bias=0.5,
         objective_weights=weights,
         time_limit_ms=5000,
         suspension_types=frozenset({"7-6", "2-3"}),
@@ -221,7 +218,6 @@ def check_susp_2bar_production_weights() -> None:
         figure_weight=100,
         contrary_motion_bonus=30,
         ascending_bonus=10,
-        oblique_motion_bonus=20,
     )
     assert result is not None, "Solver should find a feasible solution"
 

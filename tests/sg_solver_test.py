@@ -20,13 +20,11 @@ def _default_weights(
     figure_weight: int = 100,
     ascending_bonus: int = 10,
     contrary_motion_bonus: int = 30,
-    oblique_motion_bonus: int = 20,
 ) -> ObjectiveWeights:
     return ObjectiveWeights(
         figure_weight=figure_weight,
         ascending_bonus=ascending_bonus,
         contrary_motion_bonus=contrary_motion_bonus,
-        oblique_motion_bonus=oblique_motion_bonus,
     )
 
 
@@ -48,7 +46,6 @@ def _make_ctx(**overrides) -> SolverContext:
         tonic_max_recurrence=2,
         max_leap_diatonic=4,
         contour="mixed",
-        ascending_bias=0.5,
         objective_weights=_default_weights(),
         time_limit_ms=2000,
     )
@@ -252,7 +249,6 @@ def _sbd_ctx(penalty: int) -> SolverContext:
         figure_weight=0,
         ascending_bonus=10,
         contrary_motion_bonus=0,
-        oblique_motion_bonus=0,
         span_bonus=100,
         strong_beat_dissonance_penalty=penalty,
     )
