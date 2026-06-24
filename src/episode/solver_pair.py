@@ -311,6 +311,21 @@ def solve_episode_pair(
     assert l_seed is not None and f_seed is not None
     seed: PairState = (l_seed, l_seed, f_seed, f_seed)
 
+    # `_pl_to_degree` is a hot modular one-liner the inner DP walk calls per
+    # state and per candidate (millions of times). The opening degree is fixed
+    # for the solve and every legal pitch level lies in the voice's
+    # [low, high] band (`_voice_legal` ranges over exactly that), so the whole
+    # mapping is precomputable once. A flat dict drops the per-call overhead;
+    # byte-identical (same value for every pl either voice can take).
+    l_deg: dict[int, int] = {
+        pl: _pl_to_degree(pl=pl, opening_degree=l_od)
+        for pl in range(l_low, l_high + 1)
+    }
+    f_deg: dict[int, int] = {
+        pl: _pl_to_degree(pl=pl, opening_degree=f_od)
+        for pl in range(f_low, f_high + 1)
+    }
+
     cost_map: list[dict[PairState, float]] = [{} for _ in range(n)]
     pred_map: list[dict[PairState, PairState | None]] = [{} for _ in range(n)]
     cost_map[0][seed] = 0.0
@@ -347,16 +362,34 @@ def solve_episode_pair(
         curr_cost: dict[PairState, float] = {}
         curr_pred: dict[PairState, PairState | None] = {}
 
+        # Per-column memo of the single-voice melodic cost. `_voice_melodic_cost`
+        # is pure and, within a column, depends only on a voice's own
+        # (prev_prev, prev, curr) pitch levels -- beat, phrase fraction and the
+        # grid slot are column-constant. But the nested state x l_c x f_c walk
+        # recomputes the leader cost for every unrelated follower candidate (and
+        # vice versa), so the same value is paid for thousands of times. The memo
+        # returns the IDENTICAL float, accumulated at the same point, so the
+        # solved path is byte-identical -- it just stops re-deriving it. This was
+        # ~40% of the episode-solver self-time.
+        l_cost_memo: dict[tuple[int, int, int], float] = {}
+        f_cost_memo: dict[tuple[int, int, int], float] = {}
+        # The pairwise costs are pure too: motion on (l_pv, l_c, f_pv, f_c), and
+        # spacing/crossing only on the realised candidate pair (l_c, f_c) since
+        # reg_off is solve-constant. Same per-column reuse argument, same
+        # byte-identical accumulation (each value added at its original point).
+        motion_memo: dict[tuple[int, int, int, int], float] = {}
+        geom_memo: dict[tuple[int, int], tuple[float, float]] = {}
+
         for st, base_cost in cost_map[p - 1].items():
             l_pp, l_pv, f_pp, f_pv = st
             l_cands: list[int] = l_cands_base if l_att else [l_pv]
             f_cands: list[int] = f_cands_base if f_att else [f_pv]
 
-            l_pv_deg: int = _pl_to_degree(pl=l_pv, opening_degree=l_od)
-            f_pv_deg: int = _pl_to_degree(pl=f_pv, opening_degree=f_od)
+            l_pv_deg: int = l_deg[l_pv]
+            f_pv_deg: int = f_deg[f_pv]
 
             for l_c in l_cands:
-                l_c_deg: int = _pl_to_degree(pl=l_c, opening_degree=l_od)
+                l_c_deg: int = l_deg[l_c]
                 l_dir: int = l_c - l_pv
                 for f_c in f_cands:
                     f_dir: int = f_c - f_pv
@@ -367,7 +400,7 @@ def solve_episode_pair(
                     if abs(l_c - f_c_reg) > cfg.max_spacing:
                         continue
 
-                    f_c_deg: int = _pl_to_degree(pl=f_c, opening_degree=f_od)
+                    f_c_deg: int = f_deg[f_c]
 
                     # Oriented vertical (lower voice up): consonance/perfect
                     # class is direction-sensitive, so measure from whichever
@@ -476,48 +509,80 @@ def solve_episode_pair(
                     if f_anchor_p is not None and f_c != f_anchor_p:
                         c += follower.knot_pull * abs(f_c - f_anchor_p)
 
-                    # Leader melodic (only when it attacks)
+                    # Leader melodic (only when it attacks). Memoised per
+                    # column on the leader's own (pp, pv, cc) -- invariant
+                    # across the follower candidates.
                     if l_att:
-                        c += _voice_melodic_cost(
-                            pp=(l_pp if l_pp_real else None), pv=l_pv, cc=l_c,
-                            deg=l_c_deg, beat=bs, phrase_frac=phrase_frac,
-                            final_pl=l_final,
-                            chord_tones=l_grid_pos[l_i].chord_tones,
-                            lt_deg=l_grid_pos[l_i].leading_tone_degree,
-                            figure_t=(leader.figure_targets[l_i]
-                                      if leader.figure_targets is not None else None),
-                            contour_t=l_contour[l_i], cfg=cfg,
-                            pp_deg=(_pl_to_degree(pl=l_pp, opening_degree=l_od)
-                                    if l_pp_real else None),
-                            pv_deg=l_pv_deg, mode=mode,
-                        )
+                        l_key: tuple[int, int, int] = (l_pp, l_pv, l_c)
+                        l_mc: float | None = l_cost_memo.get(l_key)
+                        if l_mc is None:
+                            l_mc = _voice_melodic_cost(
+                                pp=(l_pp if l_pp_real else None), pv=l_pv, cc=l_c,
+                                deg=l_c_deg, beat=bs, phrase_frac=phrase_frac,
+                                final_pl=l_final,
+                                chord_tones=l_grid_pos[l_i].chord_tones,
+                                lt_deg=l_grid_pos[l_i].leading_tone_degree,
+                                figure_t=(leader.figure_targets[l_i]
+                                          if leader.figure_targets is not None else None),
+                                contour_t=l_contour[l_i], cfg=cfg,
+                                pp_deg=(_pl_to_degree(pl=l_pp, opening_degree=l_od)
+                                        if l_pp_real else None),
+                                pv_deg=l_pv_deg, mode=mode,
+                            )
+                            l_cost_memo[l_key] = l_mc
+                        c += l_mc
                     if f_att:
-                        c += _voice_melodic_cost(
-                            pp=(f_pp if f_pp_real else None), pv=f_pv, cc=f_c,
-                            deg=f_c_deg, beat=bs, phrase_frac=phrase_frac,
-                            final_pl=f_final,
-                            chord_tones=f_grid_pos[f_i].chord_tones,
-                            lt_deg=f_grid_pos[f_i].leading_tone_degree,
-                            figure_t=(follower.figure_targets[f_i]
-                                      if follower.figure_targets is not None else None),
-                            contour_t=f_contour[f_i], cfg=cfg,
-                            pp_deg=(_pl_to_degree(pl=f_pp, opening_degree=f_od)
-                                    if f_pp_real else None),
-                            pv_deg=f_pv_deg, mode=mode,
-                        )
+                        f_key: tuple[int, int, int] = (f_pp, f_pv, f_c)
+                        f_mc: float | None = f_cost_memo.get(f_key)
+                        if f_mc is None:
+                            f_mc = _voice_melodic_cost(
+                                pp=(f_pp if f_pp_real else None), pv=f_pv, cc=f_c,
+                                deg=f_c_deg, beat=bs, phrase_frac=phrase_frac,
+                                final_pl=f_final,
+                                chord_tones=f_grid_pos[f_i].chord_tones,
+                                lt_deg=f_grid_pos[f_i].leading_tone_degree,
+                                figure_t=(follower.figure_targets[f_i]
+                                          if follower.figure_targets is not None else None),
+                                contour_t=f_contour[f_i], cfg=cfg,
+                                pp_deg=(_pl_to_degree(pl=f_pp, opening_degree=f_od)
+                                        if f_pp_real else None),
+                                pv_deg=f_pv_deg, mode=mode,
+                            )
+                            f_cost_memo[f_key] = f_mc
+                        c += f_mc
 
                     # Pairwise costs on the realised vertical (oriented).
-                    c += motion_cost(
-                        prev_follower_pl=f_pv, curr_follower_pl=f_c,
-                        prev_leader_pl=l_pv, curr_leader_pl=l_c, config=cfg,
-                    )
+                    mkey: tuple[int, int, int, int] = (l_pv, l_c, f_pv, f_c)
+                    mtc: float | None = motion_memo.get(mkey)
+                    if mtc is None:
+                        mtc = motion_cost(
+                            prev_follower_pl=f_pv, curr_follower_pl=f_c,
+                            prev_leader_pl=l_pv, curr_leader_pl=l_c, config=cfg,
+                        )
+                        motion_memo[mkey] = mtc
+                    c += mtc
                     # Direct motion into a perfect consonance (similar motion).
                     if (
                         both_move and (f_dir > 0) == (l_dir > 0)
                         and curr_iv in PERFECT_INTERVAL_CLASSES
                     ):
                         c += cfg.direct_perfect_cost
-                    c += spacing_cost(follower_pl=f_c_reg, leader_pl=l_c, config=cfg)
+                    # Spacing + crossing depend only on the realised candidate
+                    # pair; memoise the pair and add each at its original point.
+                    gkey: tuple[int, int] = (l_c, f_c)
+                    geom: tuple[float, float] | None = geom_memo.get(gkey)
+                    if geom is None:
+                        geom = (
+                            spacing_cost(
+                                follower_pl=f_c_reg, leader_pl=l_c, config=cfg,
+                            ),
+                            voice_crossing_cost(
+                                follower_pl=f_c_reg, leader_pl=l_c,
+                                is_above=leader.is_above, config=cfg,
+                            ),
+                        )
+                        geom_memo[gkey] = geom
+                    c += geom[0]
                     # Perfect consonance on a strong beat (soft taste cost).
                     if bs == "strong" and curr_iv in PERFECT_INTERVAL_CLASSES:
                         c += cfg.perfect_on_strong_cost
@@ -525,10 +590,7 @@ def solve_episode_pair(
                     # the follower (the kernel's contract). Measured in the
                     # realised frame so an actual register inversion is seen
                     # even when the voices anchor in different octaves (#0059).
-                    c += voice_crossing_cost(
-                        follower_pl=f_c_reg, leader_pl=l_c,
-                        is_above=leader.is_above, config=cfg,
-                    )
+                    c += geom[1]
                     # Dissonance soft cost on the departed vertical (oriented),
                     # attributed to the resolver (the voice attacking now).
                     # Weak/moderate dissonances stay soft; the strong-beat

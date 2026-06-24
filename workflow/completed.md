@@ -1,5 +1,59 @@
 # Completed
 
+## 2026-06-25 (01:32) — compose performance: 4.6x byte-identical (CS solves parallel + episode-DP memo + checker O(n^2)->O(n))
+
+Single compose (full/C/42) cut from ~48s to ~10.5s (4.6x), byte-identical
+throughout: 12 byte-identity goldens (invention/fugue_2/sinfonia across
+seeds/keys) pass, 65 episode/joint solver unit tests pass, and seeds 42/13/3331
+md5-match the pre-change .note at every step. Profiled-then-attacked, all
+changes semantics-preserving (no solver budget or candidate-count touched).
+
+ROOT CAUSE 1 (72% of compose) -- countersubject._solve_best_cs_safe solved its
+~150 CS rhythm candidates in a SEQUENTIAL python loop. Each candidate is an
+independent num_workers=1, deterministic-time CP-SAT solve (#0020), so its
+incumbent is invariant to concurrent load. They now fan out across a single
+process-wide bounded ThreadPoolExecutor (_shared_cs_pool, cpu_count workers);
+the accept/score/early-exit selection replays IN ORDER over the solved
+candidates, so the chosen CS is unchanged. The CS solve is ~97% GIL-released
+C++, so threads give near-linear speedup. generate_pair 33.6s -> 4.5s.
+
+ROOT CAUSE 2 -- episode.solver_pair.solve_episode_pair recomputed each pure
+per-voice melodic cost (and motion/spacing/crossing) once per UNRELATED
+counter-voice candidate in the nested state x l_c x f_c walk. Per-column memos
+keyed on each cost's real inputs return the identical float at the identical
+accumulation point: _voice_melodic_cost calls 1.96M -> 29.5k. Plus a
+precomputed pl->degree map (kills 3.58M _pl_to_degree calls). render_episode
+7.4s -> 3.2s.
+
+ROOT CAUSE 3 -- checker._pair_common_offsets / _verticals_for_pair did a
+per-offset linear _note_sounding_at scan (and redundantly twice), O(n^2) with
+Fraction compares. A monotonic-pointer merge walk (_sounding_walk) over the
+sorted attacks makes it O(n). The realisation-gate candidate grid in
+_build_entry calls check_piece hundreds of times: plan 5.4s -> 1.6s, final
+check 0.6s -> 0.1s.
+
+NEGATIVE RESULT -- speculative ATTEMPT parallelism (PAIR_ATTEMPT_WORKERS>1) on
+top of the shared CS pool regressed >15x at W=8: each extra attempt drags its
+whole GIL-bound CS selection (a check_piece per kept candidate) into GIL
+contention + core oversubscription. Kept W=1; one attempt already saturates the
+pool. compose_cli divides cores across processes (SERENDA_CS_SOLVE_WORKERS) so
+multi-seed batches don't oversubscribe.
+
+CEILING -- the residual ~10.5s is serial CP-SAT subject solves (~2.2s, can't
+overlap without the W>1 disaster) + the seam-chained episode DP (~3.2s,
+beam_width=500 is output-bearing). A literal 10x OVERALL needs output-changing
+solver-budget / candidate-cap cuts -- ear-gated, not autonomous.
+
+Bob (perceptual): nothing new to hear -- every guard input and test seed is
+byte-for-byte the prior .note. This is behind the engraving boundary; the music
+is untouched by construction.
+
+Chaz (architectural): the change is the four root causes above. The load-bearing
+invariant is #0020's deterministic-time budget: it makes each CP-SAT solve a
+pure function of its model, independent of the machine, which is the licence to
+solve them concurrently byte-identically. The memos and the O(n) checker walk
+are pure-function caching / algorithmic, no contract moved.
+
 ## 2026-06-24 (23:29) — subject_generator decomposition COMPLETE (§7 Waves 1-4) + fugue entry-overlap fix
 
 The full Â§7 decomposition (docs/Tier3_Design/subject_generator_decomposition.md)

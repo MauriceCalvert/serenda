@@ -144,6 +144,14 @@ def main() -> int:
     if workers == 1 or len(tasks) == 1:
         results = [_compose_seed(task) for task in tasks]
     else:
+        # Each seed-process fans its countersubject solves out over its own
+        # thread pool (countersubject._shared_cs_pool). Left unbounded, every
+        # process would size that pool to the full core count and the
+        # `workers` processes together would oversubscribe the machine many
+        # times over. Divide the cores across the processes so the CS pools sum
+        # to roughly the core count; the child reads this on import.
+        cores: int = os.cpu_count() or 1
+        os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
         with ProcessPoolExecutor(max_workers=workers) as pool:
             results = list(pool.map(_compose_seed, tasks))
 

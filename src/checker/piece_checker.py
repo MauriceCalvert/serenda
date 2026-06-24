@@ -600,6 +600,29 @@ def _check_spacing(
 # ---------------------------------------------------------------------------
 
 
+def _sounding_walk(
+    vnotes: list[Note],
+    positions: list[Fraction],
+) -> list[Note | None]:
+    """The note of *vnotes* sounding at each of *positions*, or None per rest.
+
+    *positions* MUST be sorted ascending and *vnotes* sorted by onset and
+    non-overlapping (the monophonic-voice invariant `_split_by_voice`
+    asserts). One monotonic pointer then replaces `_note_sounding_at`'s
+    per-position linear scan, so a common-offset walk over n attacks is O(n),
+    not O(n²). Byte-identical: at each position it yields exactly the note (or
+    None) `_note_sounding_at` would — a note sounds at *t* iff
+    `onset <= t < onset + duration`, so a note ending exactly at *t* is past."""
+    out: list[Note | None] = []
+    i: int = 0
+    n: int = len(vnotes)
+    for t in positions:
+        while i < n and vnotes[i].onset + vnotes[i].duration <= t:
+            i += 1
+        out.append(vnotes[i] if i < n and vnotes[i].onset <= t else None)
+    return out
+
+
 def _pair_common_offsets(
     a_notes: list[Note],
     b_notes: list[Note],
@@ -611,15 +634,15 @@ def _pair_common_offsets(
     an attack of the sustaining voice. Checking attacks alone misses
     these cases.
     """
-    attacks: set[Fraction] = {n.onset for n in a_notes} | {n.onset for n in b_notes}
-    common: list[Fraction] = []
-    for t in sorted(attacks):
-        if _note_sounding_at(vnotes=a_notes, position=t) is None:
-            continue
-        if _note_sounding_at(vnotes=b_notes, position=t) is None:
-            continue
-        common.append(t)
-    return common
+    attacks: list[Fraction] = sorted(
+        {n.onset for n in a_notes} | {n.onset for n in b_notes}
+    )
+    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=attacks)
+    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=attacks)
+    return [
+        t for t, na, nb in zip(attacks, a_sound, b_sound)
+        if na is not None and nb is not None
+    ]
 
 
 def is_parallel_perfect_pair(
@@ -681,16 +704,19 @@ def _verticals_for_pair(
     generator authority) and `for_simultaneous_pairs` (the checker
     applicator) both consume it, so neither can drift back to attack-only
     sampling independently."""
-    offsets: list[Fraction] = _pair_common_offsets(a_notes=a_notes, b_notes=b_notes)
+    # One merged walk yields the common offsets AND the sounding notes
+    # together (the old form recomputed `_note_sounding_at` here for offsets
+    # `_pair_common_offsets` had already probed): O(n), not O(n²), and
+    # byte-identical — same offsets, same notes, same order.
+    attacks: list[Fraction] = sorted(
+        {n.onset for n in a_notes} | {n.onset for n in b_notes}
+    )
+    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=attacks)
+    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=attacks)
     verticals: list[VerticalPair] = []
-    for t in offsets:
-        na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
-        nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
-        assert na is not None and nb is not None, (
-            f"_verticals_for_pair: common offset {t} lost a note — "
-            f"_pair_common_offsets returned an offset where voice "
-            f"{va if na is None else vb} is silent"
-        )
+    for t, na, nb in zip(attacks, a_sound, b_sound):
+        if na is None or nb is None:
+            continue
         verticals.append(VerticalPair(va=va, vb=vb, t=t, na=na, nb=nb))
     return verticals
 

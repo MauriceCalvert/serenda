@@ -836,16 +836,17 @@ def statement_pair_faults(
     return faults
 
 
-# Retry attempts run concurrently, but parallelism here is speculative:
-# a pool of W computes W attempts when the lowest-index passing one may
-# come sooner. CP-SAT releases the GIL during solve, yet the kopfmotiv
-# scoring is GIL-bound, so each extra speculative attempt steals GIL time
-# from the one we actually need. Measured across the batch seeds, W=2 is
-# the largest pool that NEVER regresses a subject (every subject is at
-# least as fast, the many-attempt ones ~1.7x); W>=3 wins more on the
-# slowest subjects but slows the few-attempt ones, so it is not the
-# default. Raising this trades per-subject consistency for peak speed.
-PAIR_ATTEMPT_WORKERS: int = 2
+# Retry attempts run SERIALLY (W=1). The countersubject solves -- the bulk of
+# an attempt's cost -- are now fanned out across a shared, bounded thread pool
+# (see countersubject.py `_solve_best_cs_safe`), so one attempt already uses
+# every core. Running attempts concurrently on top of that does NOT help: the
+# per-attempt SUBJECT solve it would overlap is small, while each speculative
+# attempt drags its whole GIL-bound CS SELECTION (a `check_piece` per kept
+# candidate) into contention with the others -- measured catastrophic (a
+# >15x regression at W=8). Serial attempts keep each attempt on the full pool
+# and add no speculative GIL pressure. Byte-identical either way (generate()
+# returns the lowest-index passer).
+PAIR_ATTEMPT_WORKERS: int = 1
 
 
 def _attempt_pair(
