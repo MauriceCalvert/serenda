@@ -17,34 +17,36 @@ forked-logic, constant-drift and dead-code *defects* are findings
 #0087–#0089). Rulings and the wave plan live in `v1_7_plan.md`
 ("Architectural-hygiene cycle"). All gated by the engraved-score
 byte-identity guard; each item owns disjoint files and preserves its
-public import surface.
+public import surface. Waves 0–2 landed 2026-06-24, byte-identical
+throughout (guard 6/1; full suite 762).
 
-- **Split `episode/episode_renderer.py`** — extract `_render_repetition`
-  and `_render_free_tail` from the 1097-line `render_episode` (thread the
-  `cumulative_offset` / `leader_voices` / `figure_history` / `results`
-  accumulators by explicit return); extract a `_solve_with_window_escalation`
-  helper (four copies today). Tighten the public surface; purity pass.
-- **Split `episode/episode_solver.py`** — costs / hard-constraints / path /
-  pair behind a preserved `episode_solver` facade; unify the *melodic*
-  cost terms only (`_find_path` inline block, `_voice_melodic_cost`,
-  `transition_cost`) — leave the pairwise/hard fork intact (orientation-
-  frame and hardness genuinely differ; `_find_path` inlining is a perf
-  contract). Note `transition_cost` / `hard_constraint_cost` / `run_penalty`
-  are production-dead, kept alive only as the tested reference surface.
-- **`figuration/` shared skeleton** — extract the byte-identical spell-and-
-  emit tail and the per-bar base-position setup shared by figuration / gait /
-  ground into one helper; interface + purity pass.
-- **Interface tightening** — `__all__` + privatise helpers across split
-  modules so each exposes only what callers need.
-- **Purity audit** — pure core / I/O at edges (ruling 2026-06-24): remove
-  module-level mutable state and argument mutation in the realisation layer;
-  confine I/O to driver / writers.
-- **Investigate `subject_generator/` coupling** — the real churn epicentre
-  (`solver`↔`countersubject` 0.48, `kopfmotiv`↔`objective` 0.53 co-change).
-  Semantic coupling, not size; needs its own analysis before any refactor —
-  do **not** split blind. Optional, higher-risk: a shared
-  `nearest_pos_in_register(...)` util to unify the ~9 octave-search loops
-  (register-clamp edge cases differ per call site — byte-identity gates it).
+- **DONE — Split `episode/episode_solver.py`** — 3053→163-line facade +
+  `solver_types/costs/constraints/path/pair`. Melodic terms single-sourced in
+  `solver_costs`; `_voice_melodic_cost`/`transition_cost` call them; `_find_path`
+  keeps its inlined hot loop (perf contract) with an equivalence test proving
+  inline == function. Pairwise/hard fork left intact.
+- **DONE — `figuration/` shared skeleton** — Wave 1 extracted the emit-tail
+  (`_emit.py`); Wave 2 extracted the base-position setup (`_skeleton.py`).
+  `__all__` on all three renderers.
+- **DONE — `subject_generator/` interface + purity** — `__all__` on 22
+  modules; purity audited (already compliant). Coupling investigation
+  delivered as `docs/Tier3_Design/subject_generator_decomposition.md` (the
+  solver↔countersubject / kopfmotiv↔objective restructure is future work,
+  NOT to be split blind — see the note).
+- **PARTIAL — `episode/episode_renderer.py`** — the `render_episode`
+  god-function IS decomposed (1213→~80 statement lines; `_render_repetition`
+  / `_render_free_tail` / `_solve_with_window_escalation` extracted; pure-core
+  accumulators via frozen `_EpisodeContext`/`_RepetitionOutput`; `__all__`
+  added). BUT the extracted functions stayed in-file: `episode_renderer.py`
+  is now 3410 lines — the largest module in the repo. **TODO: physically
+  split** the extracted top-level functions + dataclasses + seam/grid helpers
+  into `episode/render_*.py` modules behind a preserved `episode_renderer`
+  facade (mechanical move of already-extracted symbols; guard-gated).
+- **Follow-ups filed**: #0090 (renderer/solver crossing + dissonance taxonomy
+  fork — deferred, needs cross-package edit). The `subject_generator`
+  decomposition note and an optional `nearest_pos_in_register(...)` util
+  (~9 octave-search loops; register-clamp edge cases differ per site —
+  byte-identity gates it) remain future work.
 
 ## Three-voice texture (Texture axis, milestone)
 

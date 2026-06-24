@@ -1,5 +1,49 @@
 # Completed
 
+## 2026-06-24 (15:31) — Architectural-hygiene cycle (Waves 0-2): guard, dead-code, DRY, module splits
+
+Operator finding: issue-resolution time rising steeply from code bloat. A
+deep four-front analysis (episode_renderer, episode_solver, cross-file
+duplication, churn/dead-code) re-aimed the cause away from raw file size to:
+forked logic that must be hand-synced, god-functions blocking local
+reasoning, cross-file duplication forcing lockstep edits, and dead-code
+noise. Two operator rulings: constants tiered-by-reach (amended the CLAUDE.md
+law); side effects = pure core / I/O at edges (humanisation RNG stays).
+
+Executed as gated waves of disjoint-file agents, every step proven
+byte-identical against a new engraved-score byte-identity guard.
+
+Wave 0 â€” byte-identity guard (5 canonical inputs, one per composition model,
+engraved .note via compose(humanise_profile=None); falsifiability self-test;
+*.note marked binary). Dead-code: -1016 LOC, 18 unreferenced symbols + 2
+orphan modules removed (#0089).
+
+Wave 1 â€” parallel-perfect detection de-forked: _walk_parallel delegates to
+is_parallel_perfect_pair authority (#0087). Theory constants collapsed to
+single homes per tiered-by-reach; continuity_weight folded into
+ObjectiveWeights (#0088). Figuration emit-tail extracted to _emit.py.
+
+Wave 2 â€” episode_solver split 3053->163-line facade + solver_types/costs/
+constraints/path/pair; melodic cost terms single-sourced (with an inline-vs-
+function equivalence test for _find_path's perf-critical loop). Figuration
+base-position skeleton -> _skeleton.py. subject_generator: __all__ on 22
+modules, purity audited clean, coupling decomposition design note delivered.
+episode_renderer: render_episode god-function decomposed 1213->~80 statement
+lines (pure-core accumulators via frozen _EpisodeContext/_RepetitionOutput);
+extracted _render_repetition/_render_free_tail/_solve_with_window_escalation.
+
+Final integrated tree: byte-identity guard 6/1, full suite 762 passed,
+validate OK. Bob (perceptual): nothing new to hear â€” all five canonical
+pieces are note-for-note identical; this was structure-only. Chaz
+(architectural): the cost-evaluation and theory-constant forks are closed at
+source, the two episode monsters' god-functions are gone, public surfaces are
+explicit (__all__) behind preserved facades.
+
+Outstanding: episode_renderer.py is still one 3410-line module (god-function
+decomposed but extracted functions not yet moved to render_*.py modules) â€”
+queued in todo.md. #0090 filed (renderer/solver crossing+dissonance taxonomy
+fork, deferred). subject_generator coupling restructure is future work.
+
 ## 2026-06-24 (11:27) — Dance idiom model — design doc
 
 Wrote docs/Tier3_Design/dance_idiom_model.md â€” the complete, code-ready design for composable dances by parameterisation. A dance is a metric-rhythmic idiom fragment (metre/upbeat/rhythm-fingerprint/felt-beat tempo) overlaid via data/dances/<name>.dance.yaml, binding to an existing Form model (periodic/variation/imitative) â€” no new composition_model. Governing principle: the brief is sovereign (every brief realisable; inert parameter = defect). Covers overlay precedence, the rhythm_profile-as-bias (D005), the tempo/beat_unit conversion, the anacrusis/upbeat seam, the metre accent seam, ground_type for chaconne vs passacaglia, and the lab surface (optgroup keyed off the dance: field + a {dance} manifest group). Embeds findings F0083 (upbeat blocker), F0084 (accent must bite, with falsifier), F0085 (compound-metre gait spike), F0086 (byte-identity guard). No code yet, per operator.
