@@ -47,6 +47,39 @@ throughout (guard 6/1; full suite 762).
   (~9 octave-search loops; register-clamp edge cases differ per site —
   byte-identity gates it).
 
+## Lab UI improvements (operator notes, 2026-06-24)
+
+Merged from the operator's `lab_improvements` scratch. Scope: `tools/lab`
+(`manifest.yaml`, `static/index.html`, `lab_core.py`).
+
+1. Top-bar **pieces | subjects** toggle: when *pieces* is selected, hide all
+   subject widgets; when *subjects* is selected, hide all non-subject widgets.
+2. Hide any widget that is empty for the current selection (e.g. genre
+   chaconne).
+3. Tension-curve points show a hand cursor on rollover but cannot be changed —
+   make them draggable/editable.
+4. The message window under the piano roll must be vertically resizeable
+   together with the piano roll.
+5. Countersubject widget: the strong-beat-dissonance control still defaults to
+   0 — that was an acceptance-testing affordance, intended to be hardwired
+   afterwards. See **#0092** (Bob ruled the SBD penalty should come off 0;
+   restoration is output-changing and operator-auditioned).
+
+## subject_generator parameter rework (operator notes, 2026-06-24)
+
+Merged from the operator's `subject_generator_rework` scratch. These are
+musical parameter-tuning intentions — they change output, so they are
+**ear-gated (not byte-identity-gated)** and distinct from the structural
+decomposition tracked in `docs/Tier3_Design/subject_generator_decomposition.md`.
+Audition before any default moves.
+
+- **kopfmotiv (km):** gesture pool = 0.5; min leaps = 1; min pool = 10;
+  top-k = 5; quality-min = 0.9; leap floor = 4. Unify the per-genre span
+  (fugue 5 / invention 9) into a single **span 5–12**. Remove `tonic_max`
+  (the tonic-saturation cap).
+- **subject line:** the ascending-bonus range 0..50 should **center at 25**;
+  **delete** figure-regularity.
+
 ## Three-voice texture (Texture axis, milestone)
 
 Add a third voice — see `docs/Tier3_Design/three_voice_texture.md`
