@@ -1,7 +1,10 @@
 # Wave 4 Implementation Spec — solver↔countersubject `ModelContribution` protocol
 
-Status: BUILD SPEC (2026-06-24), produced by an adversarial design panel
-(recon → 3 designs → adversarial judge → synthesis). Implements §2/§7.1 of
+Status: **IMPLEMENTED 2026-06-24 @ ea13555** (all four sub-waves 4a-0/4a-1/4a-2/4b
+landed byte-identical; model-snapshot byte-identical throughout; the
+deliberate-reorder falsifiability fixture is `tests/cs_contributor_reorder_test.py`).
+BUILD SPEC produced by an adversarial design panel (recon → 3 designs →
+adversarial judge → synthesis). Implements §2/§7.1 of
 `subject_generator_decomposition.md`. Backbone = order-forensic, grafted with
 clean-protocol's falsifiability fixture + agnosticism proof and
 strangler-minimal's ABORT sentinel + golden-never-regenerated discipline.

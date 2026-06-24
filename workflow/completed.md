@@ -1,5 +1,53 @@
 # Completed
 
+## 2026-06-24 (23:29) — subject_generator decomposition COMPLETE (§7 Waves 1-4) + fugue entry-overlap fix
+
+The full Â§7 decomposition (docs/Tier3_Design/subject_generator_decomposition.md)
+shipped, byte-identical throughout. Master+maurice @ ea13555.
+
+WAVE 1 â€” proof corpus + dead fields. Byte-identity guard broadened to 12
+countersubject-exercising inputs + a CP-SAT model-snapshot instrument
+(str(CpModel.Proto()) golden, proven deterministic under ortools 9.15). Dead
+ObjectiveWeights.oblique_motion_bonus + SolverContext.ascending_bias removed.
+
+WAVE 2 â€” generate.py _generate_single_seed god-function 413->~39 lines
+(_prepare_seed + _try_candidate, pure-core, rng-by-ref documented). kopfmotiv
+scoring is now a viewpoint registry (kopfmotiv_viewpoints.py) + km_types value
+module; the two asymmetries (sequence==n_transposable_levels rename; melodic
+weighted-but-tie-break-excluded) encoded, with a score-equivalence fixture that
+caught a ULP drift.
+
+WAVE 3 â€” SolverContext 27-field god-object -> 5-field container
+(MelodicSpec/RegisterBounds/CounterpointSpec). Model-snapshot byte-identical
+(the decisive proof for a pure regrouping).
+
+WAVE 4 â€” designed by an 8-agent adversarial workflow (recon -> 3 designs ->
+adversarial judge -> synthesis) that caught a witness gap (snapshot saw only
+single-fixed-voice; live uses two) -> sub-wave 4a-0 broadened it first.
+4a-1 split ObjectiveWeights -> +CounterpointWeights (6th SolverContext field).
+4a-2 wrapped the entire model build into BuildState + a 25-entry ordered
+ModelContribution list (byte-identical first try, no bisect). 4b relocated the
+7 CS contributors to cs_contributions.py behind the solver_seam.py leaf,
+breaking the solver<->countersubject cycle; solve_pitch_sequence is now
+CS-agnostic (grep-proven). A deliberate-reorder falsifiability fixture proves
+the order-gate bites.
+
+SEPARATE: #0091 fixed â€” fugue_2/Am/seed 42 aborted compose() on overlapping
+development entries (D015 violation); the scheduler now avoids taken bars and
+the post-condition logs-and-drops instead of asserting.
+
+Bob (perceptual): nothing new to hear â€” every guard input is byte-for-byte the
+prior output; this was structure-only. Chaz (architectural): both couplings the
+churn analysis flagged are now seams â€” solver is a CS-agnostic constraint engine
+fed CS contributions; kopfmotiv search and objective scoring meet at a value
+type + a viewpoint registry. SolverContext/ObjectiveWeights are decomposed.
+
+OPEN follow-ups (filed, not done): #0092 (Bob ruled RESTORE the dead
+suspension/SBD blocks â€” output-changing, operator-auditioned, NOT in this
+byte-identical program); #0093 (Tier4 doc staleness); #0094 (model-snapshot
+gate is opt-in â€” wire into pre-commit). The operator's lab-UI + km-parameter
+rework notes are in todo.md (ear-gated).
+
 ## 2026-06-24 (22:58) — Wave-4b: relocate CS contributors -> solver CS-agnostic
 
 v1.7 Wave-4b: relocated the 7 countersubject-specific ModelContribution

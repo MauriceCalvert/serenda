@@ -42,10 +42,18 @@ throughout (guard 6/1; full suite 762).
 - **DONE — #0090** (renderer/solver crossing + dissonance taxonomy fork) —
   unified into leaf module `episode/voice_leading.py` (`is_crossed`,
   `dissonance_class`, rehomed `TRITONE_PAIRS_*`); byte-equivalent (the forks
-  had not drifted). Remaining future work: the `subject_generator`
-  decomposition note, and an optional `nearest_pos_in_register(...)` util
-  (~9 octave-search loops; register-clamp edge cases differ per site —
-  byte-identity gates it).
+  had not drifted).
+- **DONE — `subject_generator` decomposition (§7 Waves 1-4)** — investigated
+  (`docs/Tier3_Design/subject_generator_decomposition.md`) THEN built, all
+  byte-identical @ea13555: generate.py god-function split; kopfmotiv scoring
+  viewpoint registry; SolverContext/ObjectiveWeights decomposed; solver↔CS
+  inverted via a `ModelContribution` protocol (CS theory in `cs_contributions`
+  behind `solver_seam`, `solve_pitch_sequence` CS-agnostic). Wave 4 designed by
+  an adversarial design workflow. Open follow-ups: #0092 (restore the dead
+  suspension/SBD blocks — output-changing, ear-gated), #0093 (Tier4 doc),
+  #0094 (model-snapshot opt-in gate). Optional remaining: a
+  `nearest_pos_in_register(...)` util (~9 octave-search loops; register-clamp
+  edge cases differ per site — byte-identity gates it).
 
 ## Lab UI improvements (operator notes, 2026-06-24)
 
