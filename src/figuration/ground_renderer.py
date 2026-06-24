@@ -61,7 +61,8 @@ from figuration.gait_renderer import (
     _strong_beat_offsets,
     _walk_melody_pitches,
 )
-from planner.harmonic_planner import slot_at, spell_lines
+from figuration._emit import spell_and_emit
+from planner.harmonic_planner import slot_at
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -411,24 +412,6 @@ def render_variation(
         f"(v{mel_voice})"
     )
 
-    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = sorted(
-        raw.items(),
-    )
-    for _v, items in ordered:
-        items.sort(key=lambda t: t[0])
-    spelled: list[list[int]] = spell_lines(
-        lines=[
-            ([m for _o, _d, m, _g in items], [o for o, _d, _m, _g in items])
-            for _v, items in ordered
-        ],
-        grid=harmonic_grid,
-    )
-    notes: list[Note] = []
-    for (voice, items), pitches in zip(ordered, spelled):
-        for (onset, dur, _nat, degree), pitch in zip(items, pitches):
-            notes.append(Note(
-                pitch=pitch, onset=onset, duration=dur, voice=voice,
-                degree=degree,
-            ))
-    notes.sort(key=lambda n: (n.onset, n.voice))
-    return notes
+    # Coordinated chromatic spelling over both lines, then canonically-sorted
+    # Notes (the shared figuration-family tail).
+    return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)

@@ -50,7 +50,8 @@ from figuration.rhythm_budget import (
     harmonic_tension,
     soprano_note_count,
 )
-from planner.harmonic_planner import natural_scale_pcs, slot_at, spell_lines
+from figuration._emit import spell_and_emit
+from planner.harmonic_planner import natural_scale_pcs, slot_at
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -639,27 +640,9 @@ def _render_arpeggio_span(
         f"(v{lower_voice})"
     )
 
-    # Coordinated chromatic spelling over both lines against the grid.
-    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]] = sorted(
-        raw.items(),
-    )
-    for _v, items in ordered:
-        items.sort(key=lambda t: t[0])
-    spelled: list[list[int]] = spell_lines(
-        lines=[
-            ([m for _o, _d, m, _g in items], [o for o, _d, _m, _g in items])
-            for _v, items in ordered
-        ],
-        grid=harmonic_grid,
-    )
-    notes: list[Note] = []
-    for (voice, items), pitches in zip(ordered, spelled):
-        for (onset, dur, _nat, degree), pitch in zip(items, pitches):
-            notes.append(Note(
-                pitch=pitch, onset=onset, duration=dur, voice=voice,
-                degree=degree,
-            ))
-    notes.sort(key=lambda n: (n.onset, n.voice))
+    # Coordinated chromatic spelling over both lines against the grid, then
+    # emit canonically-sorted Notes (the shared figuration-family tail).
+    notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
 
     # The bass rhythm is COMPUTED never to stall; this guard detects a regression
     # at source (D010, #0073) — the budget should make it unreachable.
