@@ -1,6 +1,5 @@
 """Kopfmotiv scoring, ranking, and pair quality assessment."""
 
-import dataclasses
 from fractions import Fraction
 
 from common.domain import IntervalPoint, ResolvedBrief, VoiceEvent
@@ -25,6 +24,12 @@ from subject_generator.metre import (
     degree_sounding_at,
     is_strong_beat_onset,
 )
+from subject_generator.km_types import KopfmotivCandidate, PairQualityScore
+from subject_generator.kopfmotiv_viewpoints import (
+    RawComponents,
+    profile_for_genre,
+    weighted_total,
+)
 
 __all__ = [
     "KopfmotivCandidate",
@@ -43,64 +48,15 @@ __all__ = [
 # Constants
 # ---------------------------------------------------------------------------
 
-@dataclasses.dataclass(frozen=True)
-class PairQualityScore:
-    """Multi-viewpoint quality assessment of a subject+CS pair."""
-    solo_melody_subject: float
-    solo_melody_cs: float
-    pair_consonance: float
-    invertibility_clean: bool
-    stretto_clean_offsets: int
-    sequenceable_levels: int
-    fragment_yield: int
-    total: float
-    hard_violations: int
-
+# `KopfmotivCandidate` and `PairQualityScore` are defined in `km_types` (the
+# shared value-types module) and imported above; they are listed in `__all__`
+# so external importers that do
+# `from subject_generator.objective import KopfmotivCandidate` keep resolving
+# unchanged (neither module owns the shape).
 
 CANONICAL_KEYS: tuple[str, ...] = (
     "C", "G", "D", "A", "E", "F", "Bb", "Am", "Em", "Dm", "Cm",
 )
-
-# Per-genre kopfmotiv scoring weights (subject_architecture.md §18.9).
-# Melodic quality gets 1/3 of total; remaining components share 2/3.
-MELODIC_WEIGHT: float = 1 / 3
-
-FUGUE_KM_WEIGHTS: dict[str, float] = {
-    "stretto": 0.40 * (1 - MELODIC_WEIGHT),
-    "inversion": 0.25 * (1 - MELODIC_WEIGHT),
-    "fragmentation": 0.20 * (1 - MELODIC_WEIGHT),
-    "sequence": 0.15 * (1 - MELODIC_WEIGHT),
-    "melodic": MELODIC_WEIGHT,
-}
-INVENTION_KM_WEIGHTS: dict[str, float] = {
-    "sequence": 0.40 * (1 - MELODIC_WEIGHT),
-    "inversion": 0.25 * (1 - MELODIC_WEIGHT),
-    "fragmentation": 0.20 * (1 - MELODIC_WEIGHT),
-    "stretto": 0.15 * (1 - MELODIC_WEIGHT),
-    "melodic": MELODIC_WEIGHT,
-}
-
-
-# ---------------------------------------------------------------------------
-# Dataclass (imported by sg_kopfmotiv)
-# ---------------------------------------------------------------------------
-
-@dataclasses.dataclass(frozen=True)
-class KopfmotivCandidate:
-    degrees: tuple[int, ...]
-    durations: tuple[Fraction, ...]
-    pitch_levels: tuple[int, ...]
-    stretto_offset: Fraction
-    score: float
-    n_clean_stretto_offsets: int
-    n_clean_inversion_keys: int
-    n_transposable_levels: int
-    fragmentation_score: int
-    melodic_score: float
-    # Phase S S1: the head gesture this candidate was instantiated
-    # from; None for the v8 brute enumeration. Rides through the
-    # continuation into the pair for the trace and the subjects tab.
-    gesture: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -395,30 +351,21 @@ def rank_candidates(
 
     The genre_type is used during score_kopfmotiv to compute the weighted
     total, so by the time candidates reach this function their .score
-    already reflects genre-specific priorities.  Sort by score alone;
-    break ties by stretto (fugue) or sequence (invention) count.
+    already reflects genre-specific priorities.  Sort by score, then break
+    ties by the genre's four integer-count tie-break axes.
+
+    The tie-break order is NOT restated here: it is derived from the
+    viewpoint registry's per-genre profile, which declares exactly the four
+    `tie_break` viewpoints in the genre-permuted order and resolves each to
+    its bound `KopfmotivCandidate` field (the `sequence` -> `n_transposable_levels`
+    rename is bound there, and the weighted-only `melodic` axis is excluded
+    from the key there).
     """
-    if genre_type == "fugue":
-        return sorted(
-            candidates,
-            key=lambda c: (
-                c.score,
-                c.n_clean_stretto_offsets,
-                c.n_clean_inversion_keys,
-                c.n_transposable_levels,
-                c.fragmentation_score,
-            ),
-            reverse=True,
-        )
+    profile = profile_for_genre(genre_type=genre_type)
+    fields: tuple[str, ...] = profile.tie_break_fields()
     return sorted(
         candidates,
-        key=lambda c: (
-            c.score,
-            c.n_transposable_levels,
-            c.n_clean_inversion_keys,
-            c.n_clean_stretto_offsets,
-            c.fragmentation_score,
-        ),
+        key=lambda c: (c.score, *(getattr(c, f) for f in fields)),
         reverse=True,
     )
 
@@ -462,15 +409,6 @@ def score_kopfmotiv(
         metre=brief.metre,
     )
 
-    # Normalise each component to [0, 1] before weighting.
-    # Theoretical maxima: stretto offsets → note count; inversion keys →
-    # len(CANONICAL_KEYS); transposable levels → 5; fragmentation → 1.
-    max_stretto: int = max(1, len(degrees))
-    norm_stretto: float = n_stretto / max_stretto
-    norm_inv: float = n_inv / len(CANONICAL_KEYS)
-    norm_trans: float = n_trans / 5
-    norm_frag: float = float(frag)
-
     melodic: float = _score_melodic_quality(
         degrees=degrees,
         span_limit=span_limit,
@@ -479,15 +417,24 @@ def score_kopfmotiv(
         contour=brief.contour,
     )
 
-    weights: dict[str, float] = (
-        FUGUE_KM_WEIGHTS if genre_type == "fugue" else INVENTION_KM_WEIGHTS
+    # The viewpoint registry owns normalisation + weighting.  Each viewpoint
+    # maps a RawComponents field into [0, 1] and the genre profile weight-sums
+    # them in the registry's declaration order (stretto, inversion,
+    # fragmentation, sequence, melodic) — the same order, and the same
+    # denominators (note count for stretto, len(CANONICAL_KEYS) for inversion,
+    # 5 for sequence, 1 for fragmentation), so the weighted total is identical.
+    raw: RawComponents = RawComponents(
+        n_clean_stretto_offsets=n_stretto,
+        n_clean_inversion_keys=n_inv,
+        n_transposable_levels=n_trans,
+        fragmentation_score=frag,
+        melodic_score=melodic,
+        n_degrees=len(degrees),
+        n_inversion_keys=len(CANONICAL_KEYS),
     )
-    total_score: float = (
-        weights["stretto"] * norm_stretto
-        + weights["inversion"] * norm_inv
-        + weights["fragmentation"] * norm_frag
-        + weights["sequence"] * norm_trans
-        + weights["melodic"] * melodic
+    total_score: float = weighted_total(
+        raw=raw,
+        profile=profile_for_genre(genre_type=genre_type),
     )
 
     return KopfmotivCandidate(
