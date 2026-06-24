@@ -5,6 +5,8 @@ from fractions import Fraction
 from common.domain import ResolvedBrief, SubjectZones
 from subject_generator.metre import bar_length, slots_per_bar
 
+__all__ = ["chord_at_onset", "compute_zone_boundaries"]
+
 
 def chord_at_onset(
     onset: Fraction,

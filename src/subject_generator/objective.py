@@ -26,6 +26,18 @@ from subject_generator.metre import (
     is_strong_beat_onset,
 )
 
+__all__ = [
+    "KopfmotivCandidate",
+    "PairQualityScore",
+    "compute_fragmentation_score",
+    "count_clean_inversion_keys",
+    "count_clean_stretto_offsets",
+    "count_transposable_levels",
+    "rank_candidates",
+    "score_kopfmotiv",
+    "score_pair_quality",
+]
+
 
 # ---------------------------------------------------------------------------
 # Constants

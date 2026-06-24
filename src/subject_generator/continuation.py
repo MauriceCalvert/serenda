@@ -25,6 +25,8 @@ from subject_generator.solver import (
     solve_pitch_sequence,
 )
 
+__all__ = ["search_continuations"]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -220,7 +222,6 @@ def search_continuations(
         "Phase 3 complete: %d unique subjects, %d fort infeasible, %d kad infeasible",
         n_yielded, n_fort_infeasible, n_kad_infeasible,
     )
-
 
 
 # ---------------------------------------------------------------------------

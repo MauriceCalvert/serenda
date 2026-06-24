@@ -19,6 +19,8 @@ from subject_generator.harmony import (
     wrap_degree,
 )
 
+__all__ = ["build_cell_tables"]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

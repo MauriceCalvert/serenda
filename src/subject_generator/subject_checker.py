@@ -14,6 +14,18 @@ from common.domain import (
 # (and its importers) already use, so the public surface is unchanged.
 from subject_generator.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 
+__all__ = [
+    "CHECKER_CS_REGISTER",
+    "CHECKER_LEAD_REGISTER",
+    "build_voice_events",
+    "check_pair",
+    "check_treatment",
+    "compute_cell_stretch_map",
+    "compute_interval_sequence",
+    "detect_parallel_faults",
+    "find_common_offsets",
+]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

@@ -1,6 +1,9 @@
 """Generate the tonal or real answer for a subject."""
 from fractions import Fraction
 
+__all__ = ["generate_answer"]
+
+
 TONAL_TRANSPOSITION_TONIC_REGION:    int = 4  # diatonic steps up (fifth)
 TONAL_TRANSPOSITION_DOMINANT_REGION: int = 3  # diatonic steps up (fourth)
 

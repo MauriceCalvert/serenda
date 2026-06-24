@@ -9,6 +9,8 @@ import yaml
 from common.domain import GeneratedSubjectPair
 from subject_generator.harmony import compute_pitch_levels
 
+__all__ = ["save_subject_yaml"]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

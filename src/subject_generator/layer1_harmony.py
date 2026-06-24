@@ -9,6 +9,8 @@ from subject_generator.sg_constants import (
 )
 from subject_generator.metre import slots_per_bar
 
+__all__ = ["build_harmonic_skeleton"]
+
 
 def build_harmonic_skeleton(
     brief: ResolvedBrief,

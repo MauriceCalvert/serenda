@@ -15,6 +15,13 @@ from subject_generator.harmony import (
 )
 from subject_generator.metre import degree_sounding_at, is_strong_beat_onset
 
+__all__ = [
+    "FixedVoice",
+    "ObjectiveWeights",
+    "SolverContext",
+    "solve_pitch_sequence",
+]
+
 
 # ---------------------------------------------------------------------------
 # Module-level derived lookup tables

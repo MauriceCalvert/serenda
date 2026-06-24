@@ -40,6 +40,8 @@ from subject_generator.objective import (
 from subject_generator.rhythm_enum import classify_beats
 from subject_generator.zones import chord_at_onset
 
+__all__ = ["search_kopfmotiv"]
+
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
