@@ -351,6 +351,17 @@ crisply; turn it down to let the ornaments be loose suggestions. It never
 overrides the rules of consonance and voice-leading — an ornament guides
 the line, it doesn't govern it.
 
+<!-- knob: data/episode/solver_config.yaml::anti_planing_pull -->
+**anti planing pull `(100.0)`** — When two episode voices start moving in
+lockstep — same rhythm, same direction, gliding in bare parallel like one
+thickened line (organum) — Sérenda pushes the following voice onto a
+mirror shape so the two pull apart into a real conversation. This sets how
+hard that push is; it has to be strong, because it is fighting the natural
+pull of the two lines to plane together. It only acts where that lockstep
+would otherwise happen, so ordinary episodes are untouched. Turn it down
+to tolerate more parallel gliding; leave it high to keep the voices
+independent.
+
 ---
 
 ## Panel: countersubject
