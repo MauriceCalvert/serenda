@@ -36,14 +36,23 @@ what keeps the merges race-free.
 - **Prune your own worktree once `master` is confirmed at your branch tip.**
   The worktree is external (a sibling of the repo, never your cwd), so the
   session removes it itself — no longer the operator's job. Only after the ff
-  has landed and `git log -1 master` shows your commit: unlink any fluidsynth
-  junction first (link-only — never recurse into the junction), then
-  `git worktree remove serenda-wt\<topic>`, `git branch -d s/<topic>` (safe
-  delete — it is merged, so `-d` not `-D`), and `git worktree prune`. Never
-  prune before the ff lands on `master`: that ff is the only confirmation the
-  work is safe. If `remove` leaves an empty folder behind (a file lock or a
-  stale junction), leave the folder — `git worktree prune` clears the admin
-  record and the operator removes the husk.
+  has landed and `git log -1 master` shows your commit, run from the **main
+  checkout** (never from inside the worktree you are removing):
+  1. unlink any fluidsynth junction first — link-only, never recurse into the
+     junction;
+  2. `git worktree remove serenda-wt\<topic>`;
+  3. confirm the branch is in `master` with
+     `git merge-base --is-ancestor s/<topic> master`, then
+     `git branch -D s/<topic>`. Use `-D`, not `-d`: `-d` checks the branch
+     against the checked-out `maurice`, which never contains your work, so it
+     false-negatives with "not fully merged" — the ancestry-vs-`master` check
+     above is the real safety gate;
+  4. `git worktree prune` to clear the admin record.
+
+  Never prune before the ff lands on `master`: that ff is the only confirmation
+  the work is safe. If `remove` leaves an empty folder behind (a file lock or a
+  stale junction), leave the folder — `prune` still clears the admin record and
+  the operator removes the husk.
 
 ## Work Tracking
 
