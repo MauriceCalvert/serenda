@@ -1009,6 +1009,16 @@ def solve_episode_joint(
         curr_cost: dict[JointState, float] = {}
         curr_pred: dict[JointState, JointState | None] = {}
 
+        # Per-column memo of each voice's melodic cost. `_voice_melodic_cost`
+        # is pure and, within a column, depends only on that voice's own
+        # (prev_prev, prev, curr) pitch levels. But the product(*cands) walk
+        # revisits a voice's (pp, pv, cc) once per COMBINATION of the other
+        # voices' candidates, so the same value is paid for ~domain^(K-1) times.
+        # The memo returns the IDENTICAL float at the IDENTICAL accumulation
+        # point, so the solved path is byte-identical -- the same memo that
+        # cut solve_episode_pair's self-time, lifted to K voices.
+        vmc_memo: dict[tuple[int, int, int, int], float] = {}
+
         for st, base_cost in cost_map[p - 1].items():
             pv: list[int] = [st[2 * i + 1] for i in range(k)]
             pp: list[int] = [st[2 * i] for i in range(k)]
@@ -1168,16 +1178,21 @@ def solve_episode_joint(
                 for i in range(k):
                     if not att[i]:
                         continue
-                    c += _voice_melodic_cost(
-                        pp=(pp[i] if pp_real[i] else None), pv=pv[i], cc=combo[i],
-                        deg=degs_now[i], beat=bs, phrase_frac=phrase_frac,
-                        final_pl=finals[i],
-                        chord_tones=chord_t[i], lt_deg=lt_deg[i],
-                        figure_t=figure_t[i], contour_t=contour_t[i], cfg=cfg,
-                        pp_deg=(_pl_to_degree(pl=pp[i], opening_degree=ods[i])
-                                if pp_real[i] else None),
-                        pv_deg=pv_deg[i], mode=mode,
-                    )
+                    vkey: tuple[int, int, int, int] = (i, pp[i], pv[i], combo[i])
+                    vmc: float | None = vmc_memo.get(vkey)
+                    if vmc is None:
+                        vmc = _voice_melodic_cost(
+                            pp=(pp[i] if pp_real[i] else None), pv=pv[i], cc=combo[i],
+                            deg=degs_now[i], beat=bs, phrase_frac=phrase_frac,
+                            final_pl=finals[i],
+                            chord_tones=chord_t[i], lt_deg=lt_deg[i],
+                            figure_t=figure_t[i], contour_t=contour_t[i], cfg=cfg,
+                            pp_deg=(_pl_to_degree(pl=pp[i], opening_degree=ods[i])
+                                    if pp_real[i] else None),
+                            pv_deg=pv_deg[i], mode=mode,
+                        )
+                        vmc_memo[vkey] = vmc
+                    c += vmc
 
                 # Pairwise costs on the realised vertical, summed over all pairs.
                 # Spacing is adjacent-only (handled inside via realised order
