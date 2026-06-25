@@ -13,6 +13,7 @@ from composition_model import VALID_COMPOSITION_MODELS, get_model
 from common.constants import (
     _ROOT,
     DEFAULT_TEMPO_BPM,
+    FIGURATION_FIGURE_TRADING_DEFAULT,
     FIGURE_FAMILY_DEFAULT,
     INSTRUMENTS_DIR,
     HUMANISATION_DEFAULT_INTENSITY,
@@ -100,6 +101,21 @@ def resolve(
             f"figure_family must be in {VALID_FIGURE_FAMILIES}, "
             f"got {figure_family!r}"
         )
+
+    # Figure-trading opt-in (finding #0072, figuration model only): when True the
+    # model alternates the running figure between the soprano and bass registers
+    # across spans (the BWV 856 trade). Defaults off so a composed prelude is
+    # byte-identical. A strict bool — a typo'd string is a hard error, not a
+    # truthy accident (defensive: the brief/YAML is untrusted external data).
+    figure_trading_raw = merged.get(
+        "figure_trading", FIGURATION_FIGURE_TRADING_DEFAULT,
+    )
+    if not isinstance(figure_trading_raw, bool):
+        raise ValueError(
+            f"figure_trading must be a boolean (true/false), got "
+            f"{figure_trading_raw!r}; fix the genre file or brief"
+        )
+    figure_trading: bool = figure_trading_raw
 
     # Texture-axis simultaneity (Phase 3, voice_instrument_model.md §2): the
     # declarative knob for how the voices align in time, validated against
@@ -381,6 +397,7 @@ def resolve(
         genre=brief["genre"],
         composition_model=composition_model,
         figure_family=figure_family,
+        figure_trading=figure_trading,
         affect=affect_name,
         mode=mode,
         home_key=home_key,

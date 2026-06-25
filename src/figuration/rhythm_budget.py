@@ -42,6 +42,16 @@ from subject_generator.sg_constants import VALID_DURATIONS
 
 logger: logging.Logger = logging.getLogger(__name__)
 
+# Figure-trading walk oscillation (finding #0072). When the bass leads, the slow
+# upper walk takes the figure's complement every bar; on a flat stretch (constant
+# figure count and harmony) the band would freeze and the walk's rhythm stall
+# (the #0073 guard, now on the walk voice). A small deterministic period-3
+# oscillation of the band centre (-1, 0, +1 by bar index) keeps the slow line a
+# MOVING melodic line — never the same rhythm three bars running — while staying
+# the figure's inverse-density complement in spirit. Module-private: only this
+# budget reads it.
+_TRADE_WALK_OSCILLATION: tuple[int, ...] = (0, 1, -1)
+
 # The coarsest value the engine can emit: a bar cannot be filled by fewer than
 # ceil(bar_length / _LONGEST) attacks, so every note count is floored to it (a
 # "fully sustained" bar is this many tied-feeling long notes, since
@@ -156,6 +166,7 @@ def bass_note_band(
     contour_steps: int,
     metre: tuple[int, int],
     bar_length: Fraction,
+    variety_index: int | None = None,
 ) -> tuple[int, int]:
     """The bass's attack-count band: a shared activity total minus the soprano's
     count (so a running soprano leaves the bass sustaining and a sustaining
@@ -163,7 +174,14 @@ def bass_note_band(
     turns over with the harmony, not only as the soprano's complement), bumped on
     a drive bar and floored so the band is wide enough to WALK to the next anchor
     (*contour_steps* diatonic steps). Returned as centre +/- the band radius,
-    clamped to the bar."""
+    clamped to the bar.
+
+    *variety_index* (finding #0072): when the figure leads from the bass the slow
+    upper walk takes this band every bar; a flat stretch would freeze it. Passing
+    the bar index applies a small period-3 oscillation to the centre so adjacent
+    bars never share a count (hence never the same partition) — the slow line
+    keeps moving. None (the soprano-led default and every other caller) leaves the
+    band untouched, so the engraved bytes are unchanged."""
     beats: int = metre[0]
     floor_n: int = _min_attacks(bar_length=bar_length)
     ceil_n: int = _max_attacks(bar_length=bar_length, min_duration=FIGURATION_BASS_MIN_DURATION)
@@ -171,6 +189,8 @@ def bass_note_band(
     centre: int = total - soprano_count + tension
     if drive:
         centre += FIGURATION_BASS_DRIVE_BONUS
+    if variety_index is not None:
+        centre += _TRADE_WALK_OSCILLATION[variety_index % len(_TRADE_WALK_OSCILLATION)]
     centre = max(centre, contour_steps + 1)
     centre = _clamp(centre, floor_n, ceil_n)
     return (
@@ -205,15 +225,27 @@ def choose_bass_rhythm(
     zone_onset: Fraction,
     band: tuple[int, int],
     soprano_durations: list[Fraction],
+    variety_index: int | None = None,
 ) -> list[Fraction]:
     """The bass rhythm: of the band's run-free partitions, the one whose onsets
     fall most often BETWEEN the soprano's (the complement — it moves where the
-    soprano rests), tie-broken by metric fit then the pattern itself (A005)."""
+    soprano rests), tie-broken by metric fit then the pattern itself (A005).
+
+    *variety_index* (finding #0072): when the figure leads from the bass, the
+    SLOW upper walk takes this complement bar after bar; on a flat stretch
+    (constant figure count and harmony) the pure argmax would lock onto one
+    pattern and the walk's rhythm would freeze (the #0073 stall, now assessed on
+    the walk voice). Passing the bar's index ROTATES the choice among the
+    partitions that tie at the BEST (complementarity, metric-fit) — never trading
+    away complementarity, only the final pattern tiebreak — so consecutive bars
+    differ when a tie exists. None (the soprano-led default and every other
+    caller) keeps the historical single argmin, so the engraved bytes are
+    unchanged."""
     patterns: list[list[Fraction]] = _enumerate(
         bar_length=bar_length, metre=metre, zone_onset=zone_onset,
         count_range=band, min_duration=FIGURATION_BASS_MIN_DURATION,
     )
-    return sorted(
+    ranked: list[list[Fraction]] = sorted(
         patterns,
         key=lambda p: (
             -score_rhythmic_complementarity(
@@ -223,4 +255,27 @@ def choose_bass_rhythm(
             -_metric_fit(p, zone_onset, metre),
             p,
         ),
-    )[0]
+    )
+    if variety_index is None:
+        return ranked[0]
+    # Rotate within the best-tier prefix: the partitions sharing the top
+    # (complementarity, metric-fit). The pattern tiebreak orders the prefix
+    # stably, so indexing it by the bar is deterministic (A005).
+    best_key: tuple[Fraction, Fraction] = (
+        score_rhythmic_complementarity(
+            fixed_durations=[soprano_durations],
+            cs_durations=ranked[0], zone_onset=zone_onset,
+        ),
+        _metric_fit(ranked[0], zone_onset, metre),
+    )
+    prefix: list[list[Fraction]] = [
+        p for p in ranked
+        if (
+            score_rhythmic_complementarity(
+                fixed_durations=[soprano_durations],
+                cs_durations=p, zone_onset=zone_onset,
+            ),
+            _metric_fit(p, zone_onset, metre),
+        ) == best_key
+    ]
+    return prefix[variety_index % len(prefix)]

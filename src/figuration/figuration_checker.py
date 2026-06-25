@@ -27,13 +27,18 @@ def figuration_bass_rhythm_faults(
     """Return one message per unvaried figuration-bass bar or stretch in *spec*
     (an empty list means the bass is varied — the clean case).
 
-    The bass voice (the non-lead voice) is bucketed into bars. A bar is UNIFORM
-    if it has at least FIGURATION_BASS_UNIFORM_MIN_ATTACKS attacks all of one
-    duration; a STRETCH is more than FIGURATION_BASS_MAX_UNVARIED_BARS
+    The WALK voice (the slow melodic line, not the running figure) is bucketed
+    into bars. A bar is UNIFORM if it has at least FIGURATION_BASS_UNIFORM_MIN_ATTACKS
+    attacks all of one duration; a STRETCH is more than FIGURATION_BASS_MAX_UNVARIED_BARS
     consecutive bars whose onset-ordered rhythm is identical (a moved long note
     is variation, so the rhythm is compared in time order, not as a multiset).
-    Both are the stalls #0073 forbids."""
-    bass_voice: int = 1 - spec.lead_voice
+    Both are the stalls #0073 forbids.
+
+    The walk voice follows the span's register role (finding #0072): it is
+    ``1 - lead_voice`` (the lower voice) when the soprano leads and ``lead_voice``
+    (the upper voice) when the bass leads — the line that is NOT the figure."""
+    figure_voice: int = spec.lead_voice if spec.lead_role == "soprano" else 1 - spec.lead_voice
+    bass_voice: int = 1 - figure_voice
     faults: list[str] = []
     per_bar: dict[int, tuple[Fraction, ...]] = {}
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):

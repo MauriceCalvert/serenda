@@ -7,6 +7,7 @@ from fractions import Fraction
 
 from common.constants import (
     DEFAULT_TEMPO_BPM,
+    FIGURATION_LEAD_ROLES,
     HUMANISATION_DEFAULT_INTENSITY,
     LEAD_STRATEGY_DEFAULT,
     MIDI_PROGRAM_HARPSICHORD,
@@ -326,6 +327,22 @@ class FigurationSpec:
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece
                                      # melodic variety draw (None for the prelude,
                                      # which renders a figure, not a gait)
+    # Which REGISTER carries the running figure this span (finding #0072, the
+    # BWV 856 trade). "soprano" (the default) runs the fast figure in the HIGH
+    # register over a slow melodic walking line below; "bass" runs the figure
+    # in the LOW register under a slow melodic line above. The figure voice is
+    # always the louder-attacking line and the slow line its melodic complement;
+    # which voice INDEX each maps to is owned by the renderer, which keeps voice
+    # 0 above voice 1 (L004). Defaults to "soprano" so a non-trading prelude is
+    # byte-identical. Validated against FIGURATION_LEAD_ROLES at construction.
+    lead_role:    str = "soprano"
+
+    def __post_init__(self) -> None:
+        assert self.lead_role in FIGURATION_LEAD_ROLES, (
+            f"FigurationSpec.lead_role must be one of "
+            f"{sorted(FIGURATION_LEAD_ROLES)}, got {self.lead_role!r}; fix the "
+            f"figuration model's span builder, not the spec"
+        )
 
 
 @dataclass(frozen=True)
@@ -499,6 +516,13 @@ class ResolvedBrief:
     # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
     # Deterministic per piece (A005). Inert for the imitative model.
     figure_family:          str = "arpeggio"
+    # Figure-trading opt-in (finding #0072, figuration model only): when True the
+    # running figure alternates between the soprano and bass registers across
+    # spans (the BWV 856 trade — the lead voice runs the fast figure while the
+    # other sings a slow melodic walking line, roles trading between sections).
+    # Defaults off so a composed prelude is byte-identical; an opt-in auditioned
+    # by ear. Inert for every non-figuration model.
+    figure_trading:         bool = False
     # The Forces axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
     # monophonic instrument file name per voice, e.g.
     # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the

@@ -17,6 +17,7 @@ tones and secondary dominants colour the figure for free.
 """
 
 import logging
+from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (
@@ -29,6 +30,7 @@ from common.constants import (
     FIGURATION_FIGURE_ROLE_WAVE,
     FIGURATION_LOWER_TARGET_MIDI,
     FIGURATION_MELODY_PEAK_INDICES,
+    FIGURATION_MELODY_TROUGH_INDICES,
     FIGURATION_UPPER_TARGET_MIDI,
     PIECE_MAX_SPACING_SEMITONES,
     PIECE_PERFECT_SEMITONE_CLASSES,
@@ -82,35 +84,77 @@ def _bar_figure_positions(
     return onsets
 
 
+@dataclass(frozen=True)
+class _LineRoles:
+    """The per-span register-role binding (finding #0072). The FIGURE rides one
+    register and the WALK the complementary one; which voice INDEX each maps to
+    is fixed here so voice 0 stays above voice 1 (L004) whichever leads.
+
+    soprano-leads (the default, byte-identical): figure in the HIGH register =
+    voice 0; walk in the LOW register = voice 1. bass-leads: figure in the LOW
+    register = voice 1; walk in the HIGH register = voice 0. ``fig_is_upper`` is
+    the vertical sense the producers and guards read (the figure on top, or the
+    walk on top)."""
+    fig_voice:     int   # voice index carrying the running figure
+    walk_voice:    int   # voice index carrying the slow melodic line
+    fig_target:    int   # register target (MIDI) for the figure's base octave
+    walk_target:   int   # register target (MIDI) for the walk's base octave
+    fig_is_upper:  bool  # True: figure above walk (soprano-leads); False: below
+
+
+def _line_roles(spec: FigurationSpec) -> _LineRoles:
+    """Resolve the span's register-role binding from ``spec.lead_role``. Voice
+    ``spec.lead_voice`` is the historical figuring voice (always the HIGH-register
+    voice in the keyboard scoring); ``1 - lead_voice`` is its pair. The figure
+    rides the HIGH-register voice when the soprano leads and the LOW-register
+    voice when the bass leads, so the higher-sounding line is always
+    ``lead_voice`` (voice 0) — no crossing."""
+    upper_voice: int = spec.lead_voice
+    lower_voice: int = 1 - upper_voice
+    if spec.lead_role == "bass":
+        return _LineRoles(
+            fig_voice=lower_voice, walk_voice=upper_voice,
+            fig_target=FIGURATION_LOWER_TARGET_MIDI,
+            walk_target=FIGURATION_UPPER_TARGET_MIDI,
+            fig_is_upper=False,
+        )
+    return _LineRoles(
+        fig_voice=upper_voice, walk_voice=lower_voice,
+        fig_target=FIGURATION_UPPER_TARGET_MIDI,
+        walk_target=FIGURATION_LOWER_TARGET_MIDI,
+        fig_is_upper=True,
+    )
+
+
 def _bar_base_positions(
     bar: int,
-    spec: FigurationSpec,
+    roles: _LineRoles,
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,
     frame_key: str,
     max_offset: int,
 ) -> tuple[HarmonicSlot, int, int]:
-    """The bar's slot and the upper/lower diatonic base positions
-    (octave * 7 + root degree - 1), with each voice's octave chosen near
-    its register target. Shared by both figure families."""
-    upper_voice: int = spec.lead_voice
-    lower_voice: int = 1 - upper_voice
+    """The bar's slot and the FIGURE / WALK diatonic base positions
+    (octave * 7 + root degree - 1), each voice's octave chosen near its register
+    target. The figure carries the whole arpeggio span (``max_offset``); the walk
+    is a single line (offset 0). Shared by both figure families; the register
+    role (which line is higher) is owned by *roles* (finding #0072)."""
     bar_start: Fraction = (bar - 1) * bar_length
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
     return (
         slot,
         voice_base_pos(
             slot=slot, frame_key=frame_key,
-            target_midi=FIGURATION_UPPER_TARGET_MIDI, max_offset=max_offset,
-            inst_low=scoring.assignments[upper_voice].sounding_low,
-            inst_high=scoring.assignments[upper_voice].sounding_high,
+            target_midi=roles.fig_target, max_offset=max_offset,
+            inst_low=scoring.assignments[roles.fig_voice].sounding_low,
+            inst_high=scoring.assignments[roles.fig_voice].sounding_high,
         ),
         voice_base_pos(
             slot=slot, frame_key=frame_key,
-            target_midi=FIGURATION_LOWER_TARGET_MIDI, max_offset=0,
-            inst_low=scoring.assignments[lower_voice].sounding_low,
-            inst_high=scoring.assignments[lower_voice].sounding_high,
+            target_midi=roles.walk_target, max_offset=0,
+            inst_low=scoring.assignments[roles.walk_voice].sounding_low,
+            inst_high=scoring.assignments[roles.walk_voice].sounding_high,
         ),
     )
 
@@ -170,19 +214,24 @@ def _imperfect_above(upper_midi: int, bass_midi: int) -> bool:
 def _bass_line_pos(
     root_base_pos: int,
     prev_bass_midi: int | None,
+    seed_target_midi: int,
+    floor_midi: int,
     ceil_midi: int,
     inst_low: int,
     inst_high: int,
     pos_midi,
 ) -> int:
-    """The bar's bass position (prelude_full.md S2): the chord tone — root, 3rd
-    or 5th, in any octave — nearest the previous bass note, so the bass walks by
-    step (an alternating-inversion sequence line) instead of leaping with the
-    root. Kept on the instrument and below the figure register (no crossing);
-    the first bar seeds from the bass register target."""
+    """The bar's WALK anchor (prelude_full.md S2): the chord tone — root, 3rd or
+    5th, in any octave — nearest the previous walk note, so the line walks by step
+    (an alternating-inversion sequence line) instead of leaping with the root.
+    Kept on the instrument and inside the walk's register window (floor_midi,
+    ceil_midi) — its side of the figure (no crossing, finding #0072); the first
+    bar seeds from *seed_target_midi* (the walk's register target).
+
+    The window is [floor_midi, ceil_midi): the figure sits on the other side of
+    it, so confining the anchor here keeps voice 0 above voice 1 whichever leads."""
     target: int = (
-        prev_bass_midi if prev_bass_midi is not None
-        else FIGURATION_LOWER_TARGET_MIDI
+        prev_bass_midi if prev_bass_midi is not None else seed_target_midi
     )
     best_pos: int | None = None
     best_dist: int | None = None
@@ -190,7 +239,7 @@ def _bass_line_pos(
         for oct_shift in range(-2, 3):
             pos: int = root_base_pos + inv + 7 * oct_shift
             m: int = pos_midi(pos)
-            if m < inst_low or m > inst_high or m >= ceil_midi:
+            if m < inst_low or m > inst_high or m >= ceil_midi or m < floor_midi:
                 continue
             # Prefer the root: it only inverts when an inversion is closer than
             # the root by more than the bias (so the harmony keeps its bass).
@@ -198,8 +247,8 @@ def _bass_line_pos(
             if best_dist is None or dist < best_dist:
                 best_dist, best_pos = dist, pos
     assert best_pos is not None, (
-        f"no bass chord tone fits the register [{inst_low}, {inst_high}) "
-        f"below {ceil_midi}"
+        f"no walk chord tone fits the register [{inst_low}, {inst_high}) "
+        f"inside [{floor_midi}, {ceil_midi})"
     )
     return best_pos
 
@@ -229,22 +278,29 @@ def _first_legal_bass(
     tf: int,
     last: bool,
     close_midi: int,
-    fig_floor_midi: int,
-    bass_floor_midi: int,
+    walk_low_midi: int,
+    walk_high_midi: int,
     inst_low: int,
     inst_high: int,
     allow_repeat: bool,
     pos_midi,
 ) -> int | None:
-    """The first candidate position that is on the instrument, below the figure
-    (no crossing) and inside the spacing window, does not re-strike *prev_m*
-    (unless *allow_repeat* — the last-resort pass), forms no parallel perfect
-    with the figure (D013), and — at the bar's last onset — does not sit a
-    perfect below the figure's closing note (the imperfect-seam invariant).
-    Returns None if every candidate is refused."""
+    """The first candidate position that is on the instrument, inside the walk's
+    register window [walk_low_midi, walk_high_midi) (its side of the figure — no
+    crossing, finding #0072), does not re-strike *prev_m* (unless *allow_repeat*
+    — the last-resort pass), forms no parallel perfect with the figure (D013),
+    and — at the bar's last onset — is not a perfect interval from the figure's
+    closing note (the imperfect-seam invariant). Returns None if every candidate
+    is refused.
+
+    The window [low, high) is the figure's spacing band on whichever side the
+    walk sits: below the figure when the soprano leads, above it when the bass
+    leads. The parallel and seam checks are interval-class predicates (mod 12),
+    so they hold whichever line is on top — the only thing the register role
+    flips is the window."""
     for c in cands:
         m: int = pos_midi(c)
-        if m < inst_low or m > inst_high or m >= fig_floor_midi or m < bass_floor_midi:
+        if m < inst_low or m > inst_high or m >= walk_high_midi or m < walk_low_midi:
             continue
         if not allow_repeat and m == prev_m:
             continue
@@ -264,13 +320,13 @@ def _walk_bass_pitches(
     chord_root_pos: int,
     close_midi: int,
     fig_at,
-    fig_floor_midi: int,
-    bass_floor_midi: int,
+    walk_low_midi: int,
+    walk_high_midi: int,
     inst_low: int,
     inst_high: int,
     pos_midi,
 ) -> list[int]:
-    """A NON-STALLING walking bass pitch for each engine onset (finding #0073):
+    """A NON-STALLING walking line pitch for each engine onset (finding #0073):
     the bar's rhythm comes from the partition engine; this lays the melodic line
     over it. The first onset takes the bar anchor; STRONG onsets take a chord
     tone (root/3rd/5th), WEAK onsets a passing step, the LAST onset the step
@@ -280,8 +336,14 @@ def _walk_bass_pitches(
     always moves by step/neighbour, ranging the register as needed so a fast
     passage has somewhere to go. Equal pitches are refused first and only
     admitted as a last resort if every move is otherwise illegal. Parallel- and
-    seam-cleanliness are enforced at source (_first_legal_bass), never repaired."""
-    chord_offsets: tuple[int, ...] = (0, 2, 4)  # root, 3rd, 5th in the bass
+    seam-cleanliness are enforced at source (_first_legal_bass), never repaired.
+
+    The walk's register window [walk_low_midi, walk_high_midi) is its side of the
+    figure — below when the soprano leads, above when the bass leads (finding
+    #0072). The candidate shapes are register-agnostic (octaves about the chord
+    root, step neighbours about the previous note), so the same generator serves
+    either side; only the window flips."""
+    chord_offsets: tuple[int, ...] = (0, 2, 4)  # root, 3rd, 5th
     positions: list[int] = [anchor_pos]
     n: int = len(onsets)
     nxt_m: int = pos_midi(next_anchor_pos)
@@ -314,15 +376,15 @@ def _walk_bass_pitches(
             )
         chosen: int | None = _first_legal_bass(
             cands=cands, prev_m=prev_m, pf=pf, tf=tf, last=last,
-            close_midi=close_midi, fig_floor_midi=fig_floor_midi,
-            bass_floor_midi=bass_floor_midi, inst_low=inst_low,
+            close_midi=close_midi, walk_low_midi=walk_low_midi,
+            walk_high_midi=walk_high_midi, inst_low=inst_low,
             inst_high=inst_high, allow_repeat=False, pos_midi=pos_midi,
         )
         if chosen is None:
             chosen = _first_legal_bass(
                 cands=cands, prev_m=prev_m, pf=pf, tf=tf, last=last,
-                close_midi=close_midi, fig_floor_midi=fig_floor_midi,
-                bass_floor_midi=bass_floor_midi, inst_low=inst_low,
+                close_midi=close_midi, walk_low_midi=walk_low_midi,
+                walk_high_midi=walk_high_midi, inst_low=inst_low,
                 inst_high=inst_high, allow_repeat=True, pos_midi=pos_midi,
             )
         positions.append(chosen if chosen is not None else prev)
@@ -330,36 +392,63 @@ def _walk_bass_pitches(
 
 
 def _span_open_voicing(
-    upper_base_pos: int,
-    lower_base_pos: int,
+    fig_base_pos: int,
+    walk_base_pos: int,
     ladder: tuple[int, ...],
     peak_indices: tuple[int, ...],
+    fig_is_upper: bool,
+    walk_target_midi: int,
     inst_low: int,
     inst_high: int,
     pos_midi,
 ) -> tuple[int, int]:
-    """The first bar of a span: pick (bass_pos, peak_offset) whose downbeat
-    vertical (peak over bass) is IMPERFECT — so the cadence -> span seam can
-    never be a parallel perfect whatever the cadence played — AND within the
-    spacing ceiling, preferring the highest peak then a bass near the register
-    target. Brute-forced over the chord-tone inversions and the upper peaks (a
-    handful of combinations), deterministic."""
-    ceil_midi: int = pos_midi(upper_base_pos)
+    """The first bar of a span: pick (walk_pos, peak_offset) whose downbeat
+    vertical (figure peak vs walk anchor) is IMPERFECT — so the cadence -> span
+    seam can never be a parallel perfect whatever the cadence played — AND within
+    the spacing ceiling, with the walk on its side of the figure peak (no
+    crossing). Preference: the most outward peak (the brightest top when the
+    figure leads, the deepest bottom when the bass leads), then a walk anchor near
+    its register target. Brute-forced over the chord-tone inversions and the peaks
+    (a handful of combinations), deterministic.
+
+    Register-role generalised (finding #0072): when the figure is the upper line
+    the walk anchor must sit BELOW the figure's lowest tone; when the figure is the
+    lower line the walk sits ABOVE its highest tone (the figure's INNER edge facing
+    the walk — its whole arpeggio span stays on its side, no crossing whichever
+    close is later chosen). ``walk_target_midi`` is the walk voice's register
+    target; its octave is searched on the walk instrument [inst_low, inst_high]."""
+    # The figure's edge facing the walk: its lowest tone (offset 0) when it leads
+    # from above — the soprano-leads cap, byte-identical — its highest tone
+    # (max ladder offset) when it leads from below.
+    edge_midi: int = (
+        pos_midi(fig_base_pos) if fig_is_upper
+        else pos_midi(fig_base_pos + max(ladder))
+    )
     best: tuple[tuple[int, int], int, int] | None = None
     for peak_i in peak_indices:
         peak_off: int = ladder[peak_i]
-        pk: int = pos_midi(upper_base_pos + peak_off)
+        pk: int = pos_midi(fig_base_pos + peak_off)
         for inv in FIGURATION_BASS_INVERSION_OFFSETS:
             for oct_shift in range(-2, 3):
-                bpos: int = lower_base_pos + inv + 7 * oct_shift
-                bm: int = pos_midi(bpos)
-                if bm < inst_low or bm > inst_high or bm >= ceil_midi:
+                wpos: int = walk_base_pos + inv + 7 * oct_shift
+                wm: int = pos_midi(wpos)
+                if wm < inst_low or wm > inst_high:
                     continue
-                if pk - bm > PIECE_MAX_SPACING_SEMITONES or not _imperfect_above(pk, bm):
+                if fig_is_upper and wm >= edge_midi:
                     continue
-                key: tuple[int, int] = (pk, -abs(bm - FIGURATION_LOWER_TARGET_MIDI))
+                if not fig_is_upper and wm <= edge_midi:
+                    continue
+                hi_m: int = pk if fig_is_upper else wm
+                lo_m: int = wm if fig_is_upper else pk
+                if hi_m - lo_m > PIECE_MAX_SPACING_SEMITONES or not _imperfect_above(hi_m, lo_m):
+                    continue
+                # Prefer the most OUTWARD figure peak (brightest top when the
+                # figure leads from above, deepest bottom when from below), then a
+                # walk anchor near its register target.
+                peak_key: int = pk if fig_is_upper else -pk
+                key: tuple[int, int] = (peak_key, -abs(wm - walk_target_midi))
                 if best is None or key > best[0]:
-                    best = (key, bpos, peak_off)
+                    best = (key, wpos, peak_off)
     assert best is not None, "no clean span-open voicing fits the register"
     return best[1], best[2]
 
@@ -390,77 +479,114 @@ def _render_arpeggio_span(
     onsets, never re-striking a pitch.
 
     Parallel-clean by an IMPERFECT-ENDPOINT invariant: the figure closes EVERY
-    bar on a chord tone IMPERFECT above the bass note sounding under it, so the
+    bar on a chord tone IMPERFECT against the walk note sounding with it, so the
     bar boundary and the span<->cadence seam can never be a parallel PERFECT; the
-    walking bass additionally refuses, at source, any onset that would form a
-    parallel perfect with the figure (D013) — prevention, never repair."""
-    upper_voice: int = spec.lead_voice
-    lower_voice: int = 1 - upper_voice
+    walking line additionally refuses, at source, any onset that would form a
+    parallel perfect with the figure (D013) — prevention, never repair.
+
+    Figure-trading (finding #0072): which REGISTER carries the figure is owned by
+    ``spec.lead_role`` via ``_line_roles``. The default ("soprano") runs the
+    figure HIGH (voice 0) over the slow line LOW (voice 1) — byte-identical to the
+    pre-trade engine. With ``lead_role == "bass"`` the figure runs LOW (voice 1)
+    and the slow melodic line sings HIGH (voice 0); voice 0 still stays above
+    voice 1 (L004), and every parallel/seam guard holds whichever line leads
+    because it is an interval-class (mod-12) predicate, not a register test."""
+    roles: _LineRoles = _line_roles(spec=spec)
+    fig_voice: int = roles.fig_voice
+    walk_voice: int = roles.walk_voice
     frame_key: str = spec.from_key
     frame_tonic_pc: int = parse_key(key=frame_key)[0]
     ladder: tuple[int, ...] = FIGURATION_CHORD_TONE_LADDER
     max_offset: int = max(ladder)
-    bass_inst = scoring.assignments[lower_voice]
+    # The figure's emergent-melody extreme reaches AWAY from the slow line: the
+    # ladder's high end when the figure leads from above, its low end from below
+    # (finding #0072). The role wave still opens on this extreme and closes on the
+    # imperfect anchor nearest the slow line.
+    peak_indices: tuple[int, ...] = (
+        FIGURATION_MELODY_PEAK_INDICES if roles.fig_is_upper
+        else FIGURATION_MELODY_TROUGH_INDICES
+    )
+    walk_inst = scoring.assignments[walk_voice]
     pos_midi: PosMidi = key_pos_midi(key=frame_key)
 
     # (onset, duration, natural-midi, degree) per voice, before spelling.
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
-        upper_voice: [], lower_voice: [],
+        fig_voice: [], walk_voice: [],
     }
     prev_peak_midi: int | None = None
-    prev_bass_midi: int | None = None
+    prev_walk_midi: int | None = None
 
     for bar in range(spec.start_bar, spec.start_bar + spec.bars):
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
-        slot, upper_base_pos, lower_base_pos = _bar_base_positions(
-            bar=bar, spec=spec, scoring=scoring, bar_length=bar_length,
+        slot, fig_base_pos, walk_base_pos = _bar_base_positions(
+            bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             max_offset=max_offset,
         )
 
-        # S2: a voice-led bass (the chord tone nearest the previous bass) and
+        # S2: a voice-led walk (the chord tone nearest the previous walk note) and
         # the emergent-melody peak (nearest the previous peak). A span's first
         # bar instead brute-forces an imperfect, spacing-safe opening voicing,
         # since it has no in-span predecessor and faces the cadence seam.
         if prev_peak_midi is None:
-            bass_pos, peak_off = _span_open_voicing(
-                upper_base_pos=upper_base_pos, lower_base_pos=lower_base_pos,
-                ladder=ladder, peak_indices=FIGURATION_MELODY_PEAK_INDICES,
-                inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+            walk_pos, peak_off = _span_open_voicing(
+                fig_base_pos=fig_base_pos, walk_base_pos=walk_base_pos,
+                ladder=ladder, peak_indices=peak_indices,
+                fig_is_upper=roles.fig_is_upper, walk_target_midi=roles.walk_target,
+                inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
                 pos_midi=pos_midi,
             )
         else:
-            bass_pos = _bass_line_pos(
-                root_base_pos=lower_base_pos, prev_bass_midi=prev_bass_midi,
-                ceil_midi=pos_midi(upper_base_pos),
-                inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+            walk_pos = _bass_line_pos(
+                root_base_pos=walk_base_pos, prev_bass_midi=prev_walk_midi,
+                seed_target_midi=roles.walk_target,
+                floor_midi=(walk_inst.sounding_low if roles.fig_is_upper
+                            else pos_midi(fig_base_pos + max_offset) + 1),
+                ceil_midi=(pos_midi(fig_base_pos) if roles.fig_is_upper
+                           else walk_inst.sounding_high + 1),
+                inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
                 pos_midi=pos_midi,
             )
             peak_idx: int = min(
-                FIGURATION_MELODY_PEAK_INDICES,
-                key=lambda i: abs(pos_midi(upper_base_pos + ladder[i]) - prev_peak_midi),
+                peak_indices,
+                key=lambda i: abs(pos_midi(fig_base_pos + ladder[i]) - prev_peak_midi),
             )
             peak_off: int = ladder[peak_idx]
-        bass_midi: int = pos_midi(bass_pos)
-        prev_peak_midi = pos_midi(upper_base_pos + peak_off)
+        walk_midi: int = pos_midi(walk_pos)
+        prev_peak_midi = pos_midi(fig_base_pos + peak_off)
 
-        # The figure CLOSES (and the bar's low anchor is) the lowest chord tone
-        # imperfect above this bar's bass — the parallel invariant, generalised
-        # to the inverted bass. mid is the highest chord tone between them.
-        close_off: int = min(
+        # The figure CLOSES (and the bar's inner anchor is) the chord tone nearest
+        # the walk that is IMPERFECT against this bar's walk note — the parallel
+        # invariant, generalised to either register role. When the figure leads
+        # from above the anchor is the LOWEST such tone (the close reaches DOWN
+        # toward the walk); from below it is the HIGHEST (the close reaches UP).
+        # mid is the chord tone between the anchor and the peak.
+        imperfect_offs: list[int] = [
             o for o in ladder
-            if _imperfect_above(pos_midi(upper_base_pos + o), bass_midi)
-        )
-        mid_off: int = max(
-            (o for o in ladder if close_off < o < peak_off), default=close_off,
-        )
-        tones: list[int] = [
-            upper_base_pos + close_off,
-            upper_base_pos + mid_off,
-            upper_base_pos + peak_off,
+            if _imperfect_above(
+                max(pos_midi(fig_base_pos + o), walk_midi),
+                min(pos_midi(fig_base_pos + o), walk_midi),
+            )
         ]
-        prev_bass_midi = bass_midi
+        assert imperfect_offs, (
+            f"no figure chord tone is imperfect against the walk at bar {bar}"
+        )
+        close_off: int = min(imperfect_offs) if roles.fig_is_upper else max(imperfect_offs)
+        if roles.fig_is_upper:
+            mid_off: int = max(
+                (o for o in ladder if close_off < o < peak_off), default=close_off,
+            )
+        else:
+            mid_off = min(
+                (o for o in ladder if peak_off < o < close_off), default=close_off,
+            )
+        tones: list[int] = [
+            fig_base_pos + close_off,
+            fig_base_pos + mid_off,
+            fig_base_pos + peak_off,
+        ]
+        prev_walk_midi = walk_midi
 
         # Arc + drive: density rises toward the span's cadence and on a driving
         # harmony (a span's last bar always drives — the approach to the close).
@@ -469,47 +595,52 @@ def _render_arpeggio_span(
         is_pre_cadence: bool = bar == spec.start_bar + spec.bars - 1
         drive: bool = slot.function in FIGURATION_DRIVE_FUNCTIONS or is_pre_cadence
 
-        # The SOPRANO figure rhythm — COMPUTED from the budget — then this bar's
-        # broken-chord shape (the role wave: open on the peak, close on the
-        # anchor, so the figure top is the emergent melody and the close is
-        # imperfect above the bass).
+        # The FIGURE rhythm — COMPUTED from the budget — then this bar's
+        # broken-chord shape (the role wave: open on the peak — the outward
+        # extreme — close on the anchor — the chord tone IMPERFECT against the
+        # slow line — so the figure's outward note is the emergent melody and the
+        # seam is parallel-clean whichever register leads).
         s_count: int = soprano_note_count(
             arc_pos=arc_pos, metre=metre, bar_length=bar_length,
         )
         s_durs: list[Fraction] = choose_soprano_rhythm(
             bar_length=bar_length, metre=metre, zone_onset=bar_start, count=s_count,
         )
-        roles: list[int] = [
+        wave_roles: list[int] = [
             FIGURATION_FIGURE_ROLE_WAVE[i % len(FIGURATION_FIGURE_ROLE_WAVE)]
             for i in range(len(s_durs))
         ]
-        roles[0] = 2  # open on the peak
-        if len(roles) > 1:
-            roles[-1] = 0  # close on the anchor (imperfect above the bass)
-        fig_start: int = len(raw[upper_voice])
+        wave_roles[0] = 2  # open on the peak (the outward extreme)
+        if len(wave_roles) > 1:
+            wave_roles[-1] = 0  # close on the anchor (imperfect against the slow line)
+        fig_start: int = len(raw[fig_voice])
         t: Fraction = bar_start
-        for role, dur in zip(roles, s_durs):
+        for role, dur in zip(wave_roles, s_durs):
             pos: int = tones[role]
-            raw[upper_voice].append((t, dur, pos_midi(pos), (pos % 7) + 1))
+            raw[fig_voice].append((t, dur, pos_midi(pos), (pos % 7) + 1))
             t += dur
-        bar_fig: list[tuple[Fraction, Fraction, int, int]] = raw[upper_voice][fig_start:]
+        bar_fig: list[tuple[Fraction, Fraction, int, int]] = raw[fig_voice][fig_start:]
 
-        # The next bar's bass anchor — the walk's target, and the contour
-        # distance (diatonic steps) that sizes the bass run.
+        # The next bar's walk anchor — the walk's target, and the contour
+        # distance (diatonic steps) that sizes the run.
         if bar + 1 < spec.start_bar + spec.bars:
-            _ns, next_ub, next_lb = _bar_base_positions(
-                bar=bar + 1, spec=spec, scoring=scoring, bar_length=bar_length,
+            _ns, next_fb, next_wb = _bar_base_positions(
+                bar=bar + 1, roles=roles, scoring=scoring, bar_length=bar_length,
                 harmonic_grid=harmonic_grid, frame_key=frame_key,
                 max_offset=max_offset,
             )
             next_anchor_pos: int = _bass_line_pos(
-                root_base_pos=next_lb, prev_bass_midi=bass_midi,
-                ceil_midi=pos_midi(next_ub),
-                inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+                root_base_pos=next_wb, prev_bass_midi=walk_midi,
+                seed_target_midi=roles.walk_target,
+                floor_midi=(walk_inst.sounding_low if roles.fig_is_upper
+                            else pos_midi(next_fb + max_offset) + 1),
+                ceil_midi=(pos_midi(next_fb) if roles.fig_is_upper
+                           else walk_inst.sounding_high + 1),
+                inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
                 pos_midi=pos_midi,
             )
         else:
-            next_anchor_pos = bass_pos
+            next_anchor_pos = walk_pos
 
         def fig_at(when: Fraction, _bf=bar_fig) -> int:
             cur: int = _bf[0][2]
@@ -521,26 +652,42 @@ def _render_arpeggio_span(
 
         fig_lo: int = min(m for _o, _d, m, _g in bar_fig)
         fig_hi: int = max(m for _o, _d, m, _g in bar_fig)
-        bass_floor_midi: int = max(
-            bass_inst.sounding_low, fig_hi - PIECE_MAX_SPACING_SEMITONES,
-        )
+        # The walk's register window — its side of the figure within the spacing
+        # ceiling (finding #0072). Below the figure when it leads from above (the
+        # historical band), above the figure when it leads from below.
+        if roles.fig_is_upper:
+            walk_low_midi: int = max(
+                walk_inst.sounding_low, fig_hi - PIECE_MAX_SPACING_SEMITONES,
+            )
+            walk_high_midi: int = fig_lo
+        else:
+            walk_low_midi = fig_hi + 1
+            walk_high_midi = min(
+                walk_inst.sounding_high + 1, fig_lo + PIECE_MAX_SPACING_SEMITONES + 1,
+            )
 
-        # The BASS rhythm — the soprano's COMPLEMENT: an inverse-density band,
+        # The WALK rhythm — the figure's COMPLEMENT: an inverse-density band,
         # floored to cover the contour to the next anchor, from which the most
-        # rhythmically complementary partition is chosen (it runs where the
-        # soprano sustains, sustains where it runs). The walk then lays a
-        # non-stalling melodic line over those onsets.
-        contour_steps: int = abs(next_anchor_pos - bass_pos)
+        # rhythmically complementary partition is chosen (it runs where the figure
+        # sustains, sustains where it runs). The walk then lays a non-stalling
+        # melodic line over those onsets.
+        contour_steps: int = abs(next_anchor_pos - walk_pos)
         tension: int = harmonic_tension(
             root_pc=slot.root_pc, tonic_pc=frame_tonic_pc,
         )
         band: tuple[int, int] = bass_note_band(
             soprano_count=s_count, drive=drive, tension=tension,
             contour_steps=contour_steps, metre=metre, bar_length=bar_length,
+            variety_index=(None if roles.fig_is_upper else bar - spec.start_bar),
         )
+        # When the bass leads, the SLOW upper walk takes this complement every
+        # bar; pass the bar index so a flat stretch rotates the walk's rhythm
+        # instead of freezing it (finding #0072). The soprano-led path passes
+        # None — its engraved bytes are unchanged.
         b_durs: list[Fraction] = choose_bass_rhythm(
             bar_length=bar_length, metre=metre, zone_onset=bar_start,
             band=band, soprano_durations=s_durs,
+            variety_index=(None if roles.fig_is_upper else bar - spec.start_bar),
         )
         bass_onsets: list[Fraction] = []
         t = bar_start
@@ -551,11 +698,11 @@ def _render_arpeggio_span(
             is_strong_beat_onset(onset=o, metre=metre) for o in bass_onsets
         ]
         positions: list[int] = _walk_bass_pitches(
-            onsets=bass_onsets, is_strong=is_strong, anchor_pos=bass_pos,
-            next_anchor_pos=next_anchor_pos, chord_root_pos=lower_base_pos,
-            close_midi=bar_fig[-1][2], fig_at=fig_at, fig_floor_midi=fig_lo,
-            bass_floor_midi=bass_floor_midi,
-            inst_low=bass_inst.sounding_low, inst_high=bass_inst.sounding_high,
+            onsets=bass_onsets, is_strong=is_strong, anchor_pos=walk_pos,
+            next_anchor_pos=next_anchor_pos, chord_root_pos=walk_base_pos,
+            close_midi=bar_fig[-1][2], fig_at=fig_at, walk_low_midi=walk_low_midi,
+            walk_high_midi=walk_high_midi,
+            inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
             pos_midi=pos_midi,
         )
         # Emit, coalescing consecutive equal pitches into ONE sustained note (a
@@ -571,7 +718,7 @@ def _render_arpeggio_span(
                 bass_onsets[j + 1] if j + 1 < len(bass_onsets) else bar_end
             )
             bpos: int = positions[k]
-            raw[lower_voice].append(
+            raw[walk_voice].append(
                 (onset, end - onset, pos_midi(bpos), (bpos % 7) + 1),
             )
             k = j + 1
@@ -579,8 +726,8 @@ def _render_arpeggio_span(
     get_tracer().trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1} in {frame_key}: arpeggio "
-        f"figure with emergent melody (v{upper_voice}) over voice-led bass "
-        f"(v{lower_voice})"
+        f"figure ({spec.lead_role}-led) with emergent melody (v{fig_voice}) over "
+        f"voice-led walk (v{walk_voice})"
     )
 
     # Coordinated chromatic spelling over both lines against the grid, then
@@ -613,8 +760,18 @@ def _render_chromatic_span(
     neighbour resolves by a semitone to a licit chord tone, so the figural
     chromatic warrant (amended L010) licenses it; the neighbours fall on
     weak beats, so no strong-beat dissonance arises."""
-    upper_voice: int = spec.lead_voice
-    lower_voice: int = 1 - upper_voice
+    # The chromatic family is a held-bass texture (one bass note per bar): it has
+    # no walking line to trade with, so figure-trading (finding #0072) does not
+    # apply. A "bass"-led request here is a planning error — the figure would
+    # cross a static bass — so assert rather than silently mis-voice.
+    assert spec.lead_role == "soprano", (
+        f"the chromatic figure family has a held bass, not a trading walk; "
+        f"lead_role must be 'soprano', got {spec.lead_role!r} — only the "
+        f"arpeggio family trades (finding #0072). Fix the figuration model."
+    )
+    roles: _LineRoles = _line_roles(spec=spec)
+    upper_voice: int = roles.fig_voice
+    lower_voice: int = roles.walk_voice
     frame_key: str = spec.from_key
     pos_midi: PosMidi = key_pos_midi(key=frame_key)
     max_offset: int = max(off for off, _n in FIGURATION_CHROMATIC_PATTERN)
@@ -624,7 +781,7 @@ def _render_chromatic_span(
         bar_start: Fraction = (bar - 1) * bar_length
         bar_end: Fraction = bar * bar_length
         slot, upper_base_pos, lower_base_pos = _bar_base_positions(
-            bar=bar, spec=spec, scoring=scoring, bar_length=bar_length,
+            bar=bar, roles=roles, scoring=scoring, bar_length=bar_length,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             max_offset=max_offset,
         )

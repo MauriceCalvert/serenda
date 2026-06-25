@@ -522,6 +522,12 @@ FIGURATION_BASS_MAX_UNVARIED_BARS: int = 2       # > this many identical bars is
 # PIECE_MAX_SPACING_SEMITONES of the bass.
 FIGURATION_CHORD_TONE_LADDER: tuple[int, ...] = (0, 2, 4, 7, 9)
 FIGURATION_MELODY_PEAK_INDICES: tuple[int, ...] = (2, 3, 4)
+# When the BASS leads (finding #0072) the figure runs in the LOW register and
+# its emergent melody reaches DOWNWARD: the "peak" (the outward, salient extreme
+# of the broken chord) is the LOW end of the ladder (root / 3rd / 5th, indices
+# 0..2), while the bar-boundary anchor reaches UP toward the slow line above. The
+# soprano-leads peak (above) uses FIGURATION_MELODY_PEAK_INDICES.
+FIGURATION_MELODY_TROUGH_INDICES: tuple[int, ...] = (0, 1, 2)
 
 # The broken-chord shape the soprano figure traces over the bar's voiced stack
 # [anchor(0), mid(1), peak(2)]: a rocking peak-mid-anchor-mid wave cycled across
@@ -627,6 +633,26 @@ FIGURAL_CHROMATIC_MAX_DURATION: Fraction = Fraction(1, 4)
 # within the spacing ceiling of the bass.
 FIGURATION_UPPER_TARGET_MIDI: int = 64   # ~E4
 FIGURATION_LOWER_TARGET_MIDI: int = 52   # ~E3
+
+# Figure-trading register roles (finding #0072, the BWV 856 model). Which
+# REGISTER carries the running figure for one figuration span: "soprano" runs
+# the fast figure in the HIGH register over a slow melodic line below (the
+# historical default, byte-identical); "bass" runs the figure in the LOW
+# register under a slow melodic line above. The figure is always the
+# faster-attacking line and the slow line its melodic complement; the renderer
+# owns which voice INDEX each maps to and keeps voice 0 above voice 1 (L004).
+# Normative closed set, read by the domain (spec validation), the figuration
+# renderer/checker, the figuration model and the brief resolver, so it lives
+# here per the constants law.
+FIGURATION_LEAD_ROLES: frozenset[str] = frozenset({"soprano", "bass"})
+FIGURATION_LEAD_ROLE_DEFAULT: str = "soprano"
+
+# Figure-trading opt-in (finding #0072). When False (the default) every span
+# leads from the soprano register, so a composed prelude is byte-identical to
+# the pre-trade engine; when True the model alternates lead_role across spans
+# (the figure passes between the hands). A static per-piece brief/genre flag
+# replayed in the executor (A005), never RNG in realisation.
+FIGURATION_FIGURE_TRADING_DEFAULT: bool = False
 
 # ---------------------------------------------------------------------------
 # Periodic gait surface (the minuet tune + accompaniment, M2 Probe 2b)

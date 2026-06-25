@@ -29,57 +29,104 @@ from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.progression_planner import plan_figuration_progression
 
+# A span must be at least this many bars to host a figure trade (finding
+# #0072): a running passage that passes to the other hand needs room, so a
+# one-bar span inherits the prior register role rather than flipping for a
+# single bar. Module-private (only the figuration model's lead-role planner
+# reads it), so it lives here at minimal scope.
+_MIN_TRADE_SPAN_BARS: int = 2
 
-def _span(start_bar: int, bars: int, from_key: str) -> FigurationSpec:
+
+def _span(
+    start_bar: int, bars: int, from_key: str, lead_role: str,
+) -> FigurationSpec:
     """One figuration span carrying its model-supplied through-composed
     progression — the descending circle of fifths sized to the span
-    (progression_planner.plan_figuration_progression). The upper voice (0)
-    figures, the lower (1) supports the bass."""
+    (progression_planner.plan_figuration_progression). *lead_role* selects which
+    register runs the figure this span (finding #0072): "soprano" (the default,
+    figure high over a slow line below) or "bass" (figure low under a slow line
+    above). The voice INDEX each maps to is owned by the renderer (voice 0 stays
+    above voice 1)."""
     return FigurationSpec(
         start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=0,
         progression=plan_figuration_progression(span_bars=bars),
+        lead_role=lead_role,
     )
+
+
+def _assign_lead_roles(
+    spans: list[tuple[int, int, str]], figure_trading: bool,
+) -> list[str]:
+    """The per-span register lead role (finding #0072). With trading OFF every
+    span leads from the soprano (byte-identical to the pre-trade engine). With
+    trading ON the figure TRADES between the hands across sections: the prelude
+    opens in the bright soprano register and the lead flips at each span that is
+    long enough to host a real running passage (a trade needs room — a one-bar
+    span inherits the prior role rather than flipping for a single bar, so the
+    placement follows the section BUDGET, not a blind per-index toggle, D005).
+
+    *spans* is the (start_bar, bars, key) list in playing order."""
+    if not figure_trading:
+        return ["soprano"] * len(spans)
+    roles: list[str] = []
+    current: str = "soprano"  # the prelude opens bright (the historical register)
+    for i, (_start, bars, _key) in enumerate(spans):
+        if i == 0:
+            roles.append(current)
+            continue
+        # A span long enough to carry a running figure flips the lead; a
+        # too-short span (no room for a trade) holds the previous role.
+        if bars >= _MIN_TRADE_SPAN_BARS:
+            current = "bass" if current == "soprano" else "soprano"
+        roles.append(current)
+    return roles
 
 
 def _figuration_spans(
     cadences: list[CadenceSpec],
     key_journey: list[tuple[int, str]],
     total_bars: int,
+    figure_trading: bool = False,
 ) -> list[FigurationSpec]:
     """The figuration body: maximal runs of non-cadence bars, split at
     key-journey boundaries so each span sounds in ONE local key
     (prelude_probe.md §4.3). Covers every non-cadence bar from bar 1; the
-    cadence stamps own the rest. Each span carries its own through-composed
-    progression (see _span)."""
+    cadence stamps own the rest. *figure_trading* defaults False (no trade) so
+    the shared callers — the periodic gait model reuses this span-splitter — stay
+    byte-identical; only the prelude opts in. Each span carries its own
+    through-composed
+    progression (see _span) and its register lead role (see _assign_lead_roles,
+    finding #0072)."""
     cadence_bars: set[int] = set()
     for c in cadences:
         for b in range(c.bar - c.bars + 1, c.bar + 1):
             cadence_bars.add(b)
 
-    spans: list[FigurationSpec] = []
+    placements: list[tuple[int, int, str]] = []
     start: int | None = None
     span_key: str | None = None
     for bar in range(1, total_bars + 1):
         if bar in cadence_bars:
             if start is not None:
-                spans.append(_span(
-                    start_bar=start, bars=bar - start, from_key=span_key,
-                ))
+                placements.append((start, bar - start, span_key))
                 start = None
             continue
         key: str = key_at_bar(key_journey=key_journey, bar=bar)
         if start is None:
             start, span_key = bar, key
         elif key != span_key:
-            spans.append(_span(
-                start_bar=start, bars=bar - start, from_key=span_key,
-            ))
+            placements.append((start, bar - start, span_key))
             start, span_key = bar, key
     if start is not None:
-        spans.append(_span(
-            start_bar=start, bars=total_bars + 1 - start, from_key=span_key,
-        ))
-    return spans
+        placements.append((start, total_bars + 1 - start, span_key))
+
+    lead_roles: list[str] = _assign_lead_roles(
+        spans=placements, figure_trading=figure_trading,
+    )
+    return [
+        _span(start_bar=s, bars=b, from_key=k, lead_role=role)
+        for (s, b, k), role in zip(placements, lead_roles)
+    ]
 
 
 class FigurationModel(CompositionModel):
@@ -159,6 +206,7 @@ class FigurationModel(CompositionModel):
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
+            figure_trading=brief.figure_trading,
         )
         validate_figuration_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
