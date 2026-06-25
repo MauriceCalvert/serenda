@@ -1,5 +1,28 @@
 # Completed
 
+## 2026-06-25 (14:14) — File #0101 -- lab Family (archetype) knob is provenance-only
+
+Diagnosed (operator-reported) that the lab "Family" dropdown changes no notes
+for any genre. The control (index.html:135/304) sets brief["archetype"] -- the
+SUBJECT melodic family -- but a whole-tree search for `.archetype` shows the
+chosen value reaches only exordium_writer.py:758 (provenance YAML) and
+subject_stats.py:178 (print). It never enters subject generation: search_kopfmotiv
+scores diatonic interval tuples with no archetype term and `rng.shuffle`
+(kopfmotiv.py:259) erases score bias from selection; the archetype-tagged
+head-gesture vocabulary is admitted only when GESTURE_POOL_BIAS != 0 (the
+wire-but-zeroed v8 default) and even then is never matched to brief.archetype.
+For figuration/periodic/variation the model also hardcodes archetype_bias=
+["scalar"].
+
+Filed #0101 (medium, open) with the operator-chosen approach: (1) make an
+explicit archetype pin steer kopfmotiv SELECTION via the positional channel
+(byte-safe -- corpus does not pin, so guards stay green; pinned outputs are
+ear-gated), and (2) grey the Family control for genres whose model ignores it.
+Recorded the build's real gaps: the diatonic enumerator cannot express
+chromatic, and sequence has no head-gesture entry and needs a new constructor --
+so option 1 is an ear-gated generative build, not a wiring change. Engine work
+queued, not done in this commit.
+
 ## 2026-06-25 (14:00) — Prelude figure-trading (#0072) + filed sinfonia dissonance (#0100)
 
 #0072 prelude figure-trading integrated (default OFF, byte-identical across all genres; trading behind the figure_trading knob, ear-gated). Figure trades soprano<->bass across spans (BWV 856), parallel guards generalised to whichever voice leads, no crossing. Follow-up #0099 (mid-span density) filed, blocked on the #0072 ear verdict. Also filed #0100 (medium): 3 unprepared strong-beat fourths (R015 errors) #0092's CS-suspension work left in the 3-voice sinfonia (its gate audited only the 2-voice invention); #0079 took the sinfonia 60->3, these 3 are the residue.
