@@ -561,6 +561,27 @@ changed, both byte-identity guards are trivially unchanged.
   clean on the vertical rules); homogeneous degeneracy byte-identical.
 - *Gate:* keyboard byte-identical; consort output now legitimately changes.
 
+**Build note (F4a, 2026-06-25 — done, byte-identical).** Split into F4a
+(refactor, byte-identical) and F4b (behaviour, output-changing), mirroring the
+F3 split. **F4a (landed):** `solve_episode_joint` now re-sources each co-equal
+voice's attack *domain* and *melodic cost* from a function realiser
+(`function_realisers`) instead of open-coding them. With no schedule
+(`functions=None`, the default) every contender realises as `lead` — the
+unrestricted `ThematicCost` that delegates to `_voice_melodic_cost` — so the
+merged-timeline DP, the hard vetoes, the pairwise terms, the soft-knot pull, the
+per-column memo, the beam prune and the termination are all unchanged and the
+output is byte-identical. A `functions: list[str] | None` param is the F4b seam.
+The degeneracy guard (`tests/joint_degeneracy_test.py`) pins the pre-rework
+output on four fixtures (k=2/3, chord tones, leading tones, figures, soft-knot
+windows, register offsets) and passes. The realiser↔`solver_pair` import cycle is
+broken with a local import. **F4b (remaining):** (1) switch the joint solve's
+merged-onset source from the per-voice `rhythm_grid` to `contribution.grid` so
+the computed heterogeneous grids (FD-10) actually take effect rather than being
+silently dropped; (2) thread `lead_material` to follower realisers (FD-5);
+(3) the F2 live wiring (FormalPlan `FunctionSchedule` field, phrase-grid
+sourcing, seed via `SEED_FORM_FUNCTION_SALT`); (4) re-run the tractability spike.
+Consort output changes only at F4b.
+
 ### F5 — Tessitura pass (planner, derived)
 - Derive per-`(voice,phrase)` register targets from the function table
   (§3.6), via the #0079 register-anchor machinery; feed

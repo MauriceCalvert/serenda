@@ -1,5 +1,65 @@
 # Completed
 
+## 2026-06-25 (23:26) — F4a: solve_episode_joint re-sourced from realiser contributions (byte-identical)
+
+F4 split into F4a (refactor, byte-identical) and F4b (behaviour, output-changing),
+mirroring the F3 split. F4a landed on branch s/cfunction.
+
+**What.** solve_episode_joint now consumes a function-realiser VoiceContribution
+per co-equal voice for that voice's attack DOMAIN (legal pls + soft-knot anchor)
+and per-transition MELODIC COST, instead of open-coding grids/legals/contours and
+calling _voice_melodic_cost inline. The merged event-timeline DP, the hard vetoes
+(anti-stasis/suspension, spacing ceiling, parallel-perfect HC3/HC6, pre-cadential
+dissonance), the pairwise vertical terms (motion, direct-perfect, spacing,
+crossing, dissonance), the soft-knot pull, the per-column memo, the beam prune and
+the termination are UNCHANGED -- the ownership split (design section 2): the
+realiser owns horizontal identity, the joint solve owns cross-voice vertical
+validity.
+
+**Degeneracy (byte-identical).** With no schedule (functions=None, the default)
+every contender realises as `lead` -- the unrestricted ThematicCost that delegates
+to _voice_melodic_cost -- so the output is byte-identical. A new
+`functions: list[str] | None` param is the F4b seam. The function_realisers <->
+solver_pair import cycle is broken with a local import inside solve_episode_joint
+(the realiser delegates the thematic cost back to _voice_melodic_cost here).
+
+**Guard.** tests/joint_degeneracy_test.py pins the PRE-REWORK output (pitch_levels
+per voice + total_cost) on four fixtures -- k=2 and k=3, chord tones, leading
+tones, figure targets, soft-knot windows, register offsets -- captured from the
+pre-F4a solve. The reworked solve reproduces them exactly. Falsifiable: any cost
+term or wiring drift moves a golden. This is the design's mandated degeneracy
+guard (section 3.5).
+
+**Verification.** Adversarial 3-lens review (byte-identity / laws / correctness-
+F4b): byte-identity CLEAN (DP/vetoes/pairwise/memo/beam/termination unchanged;
+ThematicCost delegates with identical args; legals-from-domain preserve order;
+finals consistent; lazy import breaks the cycle). Laws clean after ASCII-fixing one
+en-dash and a stale `cands` type annotation (list->tuple from the domain). The
+correctness lens flagged THREE latent F4b issues -- all documented as F4b tasks,
+none an F4a bug. Existing joint_solver_test (coverage / parallel-free / forced-
+parallel rejection) still green; F3 realiser tests still green; validate.py OK
+(99 findings). Direct smokes only (no pytest suite run).
+
+**Bob -> Chaz.** F4a changes no audible output (byte-identical), so nothing new to
+audition. Chaz: the joint solve now consumes the F3 realiser contract (the
+realisers are finally load-bearing) but every voice still pays the historic
+per-voice melodic cost, because no schedule and no computed grids are active yet.
+
+TESTS NEED RUNNING: runtests.cmd + both byte-identity guards (engraved-.note;
+SERENDA_MODEL_SNAPSHOT=1 ... cs_solver_model_snapshot_test.py) + the new
+joint_degeneracy_test.py -> expect GREEN / byte-identical. The 7 cs_* reds are the
+known #0102 baseline.
+
+NEXT (F4b / F5, per the design dependency graph F5 precedes F4b turn-on):
+(1) read merged onsets from contribution.grid (not the per-voice rhythm_grid) so
+the computed heterogeneous grids (FD-10) take effect rather than being silently
+dropped; (2) thread lead_material to follower realisers (FD-5; today they assert-
+fail loudly without it); (3) the F2 live wiring (FormalPlan FunctionSchedule field,
+phrase-grid sourcing, seed via SEED_FORM_FUNCTION_SALT); (4) re-run the tractability
+spike. Consort output changes only at F4b -- needs the operator's slow guard + ear.
+F5 (per-(voice,phrase) tessitura from the function table, section 3.6) feeds the
+realisers and should precede the F4b turn-on.
+
 ## 2026-06-25 (22:25) — F3: contrapuntal-function realiser family (executor contract, byte-identical)
 
 The EXECUTOR contract of the contrapuntal-function model is built on branch

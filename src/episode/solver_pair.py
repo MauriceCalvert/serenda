@@ -896,6 +896,7 @@ def solve_episode_joint(
     phrase_position_start: float = 0.0,
     phrase_position_end: float = 1.0,
     config: SolverConfig | None = None,
+    functions: list[str] | None = None,
     debug_label: str | None = None,
 ) -> tuple[SolverResult, ...] | None:
     """Co-optimise K co-equal free voices on their merged attack grid
@@ -915,10 +916,49 @@ def solve_episode_joint(
     `_pl_to_degree` and are anchor-independent. A free voice may suspend
     (repeat into a licensed strong-beat dissonance resolving down by step) —
     voice-agnostic (D011), unlike the pair where only the follower may.
+
+    `functions` (F4a) names the contrapuntal function each voice realises
+    (function_realisers, FD-9); its per-voice attack domain and melodic cost
+    come from that realiser, while this solve keeps the cross-voice vertical
+    validity (parallels, dissonance, spacing, crossing -- the ownership split,
+    design section 2). `None` (no schedule) realises every co-equal contender as
+    `lead`, whose cost IS today's `_voice_melodic_cost`, so the solve is
+    byte-identical (the degeneracy guard). The schedule-driven functions and the
+    heterogeneous computed grids (FD-10) are turned on in F4b.
     """
     cfg: SolverConfig = config if config is not None else load_solver_config()
     k: int = len(voices)
     assert k >= 2, "joint solve needs at least two co-equal voices"
+    assert functions is None or len(functions) == k, (
+        f"functions must name one realiser per voice (k={k}), got {functions}"
+    )
+
+    # F4a: each co-equal voice's HORIZONTAL identity -- attack domain and
+    # melodic cost -- is produced by a function realiser (function_realisers,
+    # FD-9) rather than open-coded here. The merged event-timeline DP, the
+    # pairwise vertical terms and the hard vetoes below are unchanged: they are
+    # the joint solve's function-agnostic responsibility (the ownership split,
+    # design section 2). With no schedule (functions is None) every contender
+    # realises as `lead` -- the unrestricted thematic cost that IS today's
+    # per-voice `_voice_melodic_cost` -- so the solve stays BYTE-IDENTICAL
+    # (joint_degeneracy_test). The imports are local to break the
+    # function_realisers <-> solver_pair cycle (the realiser delegates the
+    # thematic cost back to `_voice_melodic_cost` in this module).
+    from common.constants import LEAD_FUNCTION
+    from episode.function_realisers import (
+        RealiseRequest,
+        VoiceContribution,
+        realise,
+    )
+    contribs: list[VoiceContribution] = [
+        realise(
+            function=(functions[i] if functions is not None else LEAD_FUNCTION),
+            request=RealiseRequest(
+                voice=voices[i], metre=metre, mode=mode, config=cfg,
+            ),
+        )
+        for i in range(k)
+    ]
 
     grids: list[list[GridPosition]] = [
         _build_grid(
@@ -927,20 +967,6 @@ def solve_episode_joint(
             leading_tone_per_beat=v.leading_tone_per_beat,
         )
         for v in voices
-    ]
-    lows: list[int] = [
-        min([v.pl_low] + [kn.pitch_level for kn in v.knots]) for v in voices
-    ]
-    highs: list[int] = [
-        max([v.pl_high] + [kn.pitch_level for kn in v.knots]) for v in voices
-    ]
-    contours: list[list[int]] = [
-        _compute_contour_targets(
-            grid=grids[i], pl_low=lows[i], pl_high=highs[i],
-            contour_apex=voices[i].contour_apex,
-            contour_apex_pos=voices[i].contour_apex_pos,
-        )
-        for i in range(k)
     ]
     onset_idx: list[dict[Fraction, int]] = [
         {gp.onset: j for j, gp in enumerate(grids[i])} for i in range(k)
@@ -955,20 +981,23 @@ def solve_episode_joint(
     )
     beat: list[str] = [classify_beat(onset=o, metre=metre) for o in merged]
 
-    legals: list[list[list[int]]] = []
-    anchors: list[list[int | None]] = []
-    for i in range(k):
-        lg, an = _joint_legal_anchor(
-            grids[i], lows[i], highs[i], voices[i].knot_window,
-            voices[i].knot_soft_last,
-        )
-        legals.append(lg)
-        anchors.append(an)
+    # (legal pls, soft-knot anchor) per cell come from each realiser's domain --
+    # the same `_joint_legal_anchor` output the joint solve used to compute here.
+    # The cadence final pl is folded into each voice's realiser cost.
+    legals: list[list[tuple[int, ...]]] = [
+        [cell.legal_pls for cell in contribs[i].domain] for i in range(k)
+    ]
+    anchors: list[list[int | None]] = [
+        [cell.anchor for cell in contribs[i].domain] for i in range(k)
+    ]
 
     ods: list[int] = [v.opening_degree for v in voices]
     bases: list[int] = [v.base_pos for v in voices]
     pulls: list[float] = [v.knot_pull for v in voices]
-    # A soft last knot is steered by its pull, not pinned as a hard final.
+    # Termination targets: a hard last knot pins the voice's final pl; a soft
+    # last knot is steered by its pull, not pinned (the cadence pull itself is
+    # folded into the realiser cost). Same rule as each voice's realiser
+    # final_pl, used here only to bias the final-state choice.
     finals: list[int | None] = [
         None if voices[i].knot_soft_last and voices[i].knot_window > 0
         else (voices[i].final_pl if voices[i].final_pl is not None
@@ -1005,26 +1034,11 @@ def solve_episode_joint(
         idx: list[int | None] = [onset_idx[i].get(o) for i in range(k)]
         att: list[bool] = [idx[i] is not None for i in range(k)]
         pp_real: list[bool] = [att[i] and idx[i] >= 2 for i in range(k)]
-        cand_base: list[list[int] | None] = [
+        cand_base: list[tuple[int, ...] | None] = [
             legals[i][idx[i]] if att[i] else None for i in range(k)
         ]
         anchor_p: list[int | None] = [
             anchors[i][idx[i]] if att[i] else None for i in range(k)
-        ]
-        chord_t: list[frozenset[int] | None] = [
-            grids[i][idx[i]].chord_tones if att[i] else None for i in range(k)
-        ]
-        lt_deg: list[int | None] = [
-            grids[i][idx[i]].leading_tone_degree if att[i] else None
-            for i in range(k)
-        ]
-        figure_t: list[int | None] = [
-            (voices[i].figure_targets[idx[i]]
-             if att[i] and voices[i].figure_targets is not None else None)
-            for i in range(k)
-        ]
-        contour_t: list[int] = [
-            contours[i][idx[i]] if att[i] else 0 for i in range(k)
         ]
 
         curr_cost: dict[JointState, float] = {}
@@ -1043,7 +1057,7 @@ def solve_episode_joint(
         for st, base_cost in cost_map[p - 1].items():
             pv: list[int] = [st[2 * i + 1] for i in range(k)]
             pp: list[int] = [st[2 * i] for i in range(k)]
-            cands: list[list[int]] = [
+            cands: list[tuple[int, ...] | list[int]] = [
                 cand_base[i] if att[i] else [pv[i]] for i in range(k)
             ]
             pv_deg: list[int] = [
@@ -1202,15 +1216,15 @@ def solve_episode_joint(
                     vkey: tuple[int, int, int, int] = (i, pp[i], pv[i], combo[i])
                     vmc: float | None = vmc_memo.get(vkey)
                     if vmc is None:
-                        vmc = _voice_melodic_cost(
-                            pp=(pp[i] if pp_real[i] else None), pv=pv[i], cc=combo[i],
-                            deg=degs_now[i], beat=bs, phrase_frac=phrase_frac,
-                            final_pl=finals[i],
-                            chord_tones=chord_t[i], lt_deg=lt_deg[i],
-                            figure_t=figure_t[i], contour_t=contour_t[i], cfg=cfg,
-                            pp_deg=(_pl_to_degree(pl=pp[i], opening_degree=ods[i])
-                                    if pp_real[i] else None),
-                            pv_deg=pv_deg[i], mode=mode,
+                        # The voice's function realiser owns this melodic cost
+                        # (F4a). `lead` -> ThematicCost, which delegates to
+                        # `_voice_melodic_cost` with these exact arguments, so
+                        # the value is byte-identical to the inlined call.
+                        vmc = contribs[i].cost(
+                            grid_index=idx[i],
+                            prev_prev_pl=(pp[i] if pp_real[i] else None),
+                            prev_pl=pv[i], curr_pl=combo[i],
+                            beat=bs, phrase_frac=phrase_frac,
                         )
                         vmc_memo[vkey] = vmc
                     c += vmc
