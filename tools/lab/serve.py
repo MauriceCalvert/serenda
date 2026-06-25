@@ -26,6 +26,25 @@ _compose_lock: threading.Lock = threading.Lock()
 _jobs: dict[str, dict] = {}
 _jobs_guard: threading.Lock = threading.Lock()
 _job_seq: int = 0
+# Terminal (done/error) jobs are RETAINED after the client reads them, so
+# a poll whose HTTP response never arrived can be retried and still
+# recover the result. Memory is bounded by evicting oldest-first once more
+# than this many terminal jobs accumulate.
+_JOB_RETENTION: int = 32
+
+
+def _evict_terminal_jobs() -> None:
+    """Drop the oldest terminal jobs beyond _JOB_RETENTION.
+
+    Caller must hold _jobs_guard. Running jobs are never evicted; job ids
+    are ``j<seq>`` with seq monotonic, so integer order is age order.
+    """
+    terminal: list[str] = sorted(
+        (jid for jid, job in _jobs.items() if job["status"] != "running"),
+        key=lambda jid: int(jid[1:]),
+    )
+    for jid in terminal[: max(0, len(terminal) - _JOB_RETENTION)]:
+        _jobs.pop(jid, None)
 
 
 def _api_compose(body: dict) -> dict:
@@ -49,6 +68,7 @@ def _api_compose(body: dict) -> dict:
         _job_seq += 1
         job_id: str = f"j{_job_seq}"
         _jobs[job_id] = {"status": "running"}
+        _evict_terminal_jobs()
 
     def _work() -> None:
         # Thread boundary: a failure must land in the job record the
@@ -62,20 +82,23 @@ def _api_compose(body: dict) -> dict:
                     overrides=overrides,
                     seeds=seeds,
                 )
-            _jobs[job_id] = {"status": "done", "runs": records}
+            result: dict = {"status": "done", "runs": records}
         except Exception as exc:  # noqa: BLE001
-            _jobs[job_id] = {"status": "error",
-                             "error": f"{type(exc).__name__}: {exc}"}
+            result = {"status": "error",
+                      "error": f"{type(exc).__name__}: {exc}"}
+        with _jobs_guard:
+            _jobs[job_id] = result
 
     threading.Thread(target=_work, daemon=True).start()
     return {"job": job_id}
 
 
 def _api_job(job_id: str) -> dict:
+    # Idempotent: terminal jobs are retained (evicted oldest-first at
+    # submit time), so a retried poll after a dropped response still
+    # recovers the result instead of failing with "Unknown job".
     job: dict | None = _jobs.get(job_id)
     assert job is not None, f"Unknown job: {job_id}"
-    if job["status"] != "running":
-        _jobs.pop(job_id, None)
     return job
 
 

@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-25 (12:27) — Lab: job polling no longer loses results (Unknown job)
+
+Fixed the lab's `AssertionError: Unknown job: jN`. `serve._api_job`
+DELETED a compose job the first time it was read as terminal
+(done/error). When a poll's HTTP response was dropped -- which this
+stdlib server is known to do (see the pythonw/stderr "Failed to fetch"
+comments) -- the result was gone forever, and `pollJob`'s retries each
+hit the deleted job and surfaced "Unknown job" instead of the real
+compose outcome. So a perfectly valid brief (e.g. invention / freude,
+notes_per_bar [6,9], both within the manifest slider ranges) could fail
+in the UI even though the compose itself succeeded or carried a real
+error.
+
+Fix: polling is now idempotent. Terminal jobs are RETAINED after a read,
+so a retried poll recovers the result. Memory is bounded by
+_evict_terminal_jobs() at submit time (oldest-first, running jobs never
+evicted, cap _JOB_RETENTION=32). All _jobs mutations now hold
+_jobs_guard (insert+evict, and the worker's terminal write).
+
+Falsifiable tests in tools/lab/serve_test.py: idempotent terminal read
+(fails under the old pop-on-read), unknown-id still rejected, eviction
+drops oldest / keeps running + newest, no-op under cap. No musical
+output changed -> Bob/Chaz checkpoint N/A. Full src/ suite not run (this
+is lab plumbing) -- run runtests.cmd to confirm.
+
 ## 2026-06-25 (12:25) — perf(episode): joint K-voice solver melodic-cost memo (sinfonia render_episode 6.9->5.4s)
 
 Follow-up to the subject-search parallelization: the SINFONIA path was untouched
