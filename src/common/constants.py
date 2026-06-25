@@ -614,6 +614,14 @@ FOLLOWER_FUNCTION: str = "follower"
 # #0081/#0079 guard — the consort can never again lose its foundation.
 FOUNDATION_FUNCTIONS: frozenset[str] = frozenset({"walking", "filler"})
 FUNCTIONS_PATH: Path = _ROOT / "data" / "texture" / "functions.yaml"
+# The preference rules + thresholds the planner's function-schedule brain
+# draws from (A003, §3.3). Weights are first-guess, ear-tuned in F6.
+FUNCTION_PREFERENCES_PATH: Path = (
+    _ROOT / "data" / "texture" / "function_preferences.yaml")
+# Seed salt for the function-schedule draw (A005: decorrelates the stream from
+# the lead/cadence/content draws). A distinct prime — see the salts near
+# SEED_FORM_LEAD_SALT.
+SEED_FORM_FUNCTION_SALT: int = 541
 
 # Imitative-model knob vocabularies (the subject/answer geometry the
 # imitative composition_model validates from the genre YAML). Kept here per

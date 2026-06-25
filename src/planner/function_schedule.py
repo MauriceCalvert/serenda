@@ -145,20 +145,22 @@ def validate_function_schedule(
                 )
 
     for p in range(1, schedule.phrase_count):
-        violations.extend(_redeal_violations(
+        violations.extend(redeal_violations(
             prev=schedule.table[p - 1], cur=schedule.table[p], phrase=p,
         ))
     return violations
 
 
-def _redeal_violations(
+def redeal_violations(
     *,
     prev: tuple[str, ...],
     cur: tuple[str, ...],
     phrase: int,
 ) -> list[str]:
-    """The staggered-handoff check for one phrase boundary (FD-7). A
-    coordinated lead handoff (the lead leaving one voice and arriving at
+    """The staggered-handoff check for one phrase boundary (FD-7) — the single
+    source of the §3.2 staggered rule, shared by `validate_function_schedule`
+    (which reports it) and the preference DP (which filters transitions on it).
+    A coordinated lead handoff (the lead leaving one voice and arriving at
     another) is ONE sanctioned event; outside it at most one further voice may
     change. More than that is a global re-deal."""
     changed: list[int] = [v for v in range(len(cur)) if prev[v] != cur[v]]
