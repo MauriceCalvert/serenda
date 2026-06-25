@@ -1,5 +1,41 @@
 # Completed
 
+## 2026-06-25 (20:52) — F1+F2: FunctionSchedule object + preference brain (planner side complete)
+
+The PLANNER side of the contrapuntal-function model is complete on branch
+s/cfunction (docs/Tier3_Design/contrapuntal_function_model.md). All additive
+and off the live render path -> byte-identical by construction.
+
+**F1 (commit 3a679d8) â€” the object.** FunctionSchedule (table[phrase][voice]
+-> function) with universal invariants in __post_init__ (rectangular, known
+functions, exactly one lead). FUNCTIONS vocabulary + data/texture/functions.yaml
+(A003). default_function_schedule (lead+followers = today's assignment) +
+validate_function_schedule (foundation present [consort-scoped] + no global
+re-deal [FD-7 staggered handoff]). Reconciliation ruling: LeadSchedule
+(entry-grid) and FunctionSchedule (phrase-grid) are bridged via lead_order(),
+not merged; LeadSchedule untouched -> byte-identical.
+
+**F2 (commit cf8226e) â€” the brain.** data/texture/function_preferences.yaml
+(weighted rules + thresholds, A003). function_preferences.py: load + validate,
+extract_phrase_signals (motion rate / harmony-static / tension band off the
+plan) + entries_begin_map, and plan_function_schedule â€” a constrained Viterbi
+over legal per-phrase states, transitions hard-filtered by the Â§3.2 staggered
+rule, seed tiebreak (A005, salt 541). Verified by a direct smoke run: moving
+harmony walks the bass, static fills it, an entry pulls the lead, a camping
+lead hands off, foundation always held, deterministic per seed.
+
+Scoping: F2 delivers the brain as pure unit-tested planner functions; the live
+consort wiring (phrase-grid sourcing + the FormalPlan field) rides with F4
+where the schedule is realised and the integrated result is guard-verified.
+
+NEXT: F3 (executor) â€” the byte-identity-critical refactor of the episode
+solver (_find_path -> _make_lead, _voice_melodic_cost -> _make_follower) plus
+_make_walking/_make_filler. This is the high-risk structural stretch; the
+byte-identity guards should be run on F0-F2 first.
+
+TESTS NEED RUNNING: runtests.cmd + both byte-identity guards (engraved-.note +
+CP-SAT snapshot) â€” F0-F2 expect GREEN/byte-identical (no engraved-layer change).
+
 ## 2026-06-25 (20:24) — F0 prerequisites: voice_crossing topology scoping + consort re-render timbre (#0103, #0104)
 
 Landed the two hard prerequisites (F0) for the contrapuntal-function model
