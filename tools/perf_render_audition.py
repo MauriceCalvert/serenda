@@ -34,22 +34,25 @@ class AuditionCase:
     genre: str
     target_name: str
     note: str
+    affect: str = "Freude"
+    key: str | None = None   # None -> the CLI --key
 
 
 CASES: tuple[AuditionCase, ...] = (
     AuditionCase("sinfonia", "sine_baroque",
-                 "winds, CC1 dynamic (for the eventual SINE render)"),
+                 "winds, CC1 dynamic + keyswitch (for the eventual SINE render)"),
     AuditionCase("sinfonia", "gm_soundfont",
                  "winds, CC11 amplitude (the fluidsynth-audible bloom)"),
     AuditionCase("invention", "pianoteq_harpsichord",
-                 "keyboard, velocity mode -- MUST be byte-identical (no CC)"),
-    AuditionCase("invention", "gm_soundfont",
-                 "keyboard material through the cc path (CC11)"),
+                 "keyboard 2-voice, velocity mode -- MUST be byte-identical (no CC, no roll)"),
+    AuditionCase("chaconne", "pianoteq_harpsichord",
+                 "keyboard chordal -- block chords roll (P4)", affect="Klage", key="Am"),
 )
 
 
-def _brief(genre: str, key: str, seed: int) -> dict:
-    return {"genre": genre, "affect": "Freude", "home_key": key,
+def _brief(case: "AuditionCase", key: str, seed: int) -> dict:
+    return {"genre": case.genre, "affect": case.affect,
+            "home_key": case.key if case.key is not None else key,
             "tension_curve": "arch", "seed": seed}
 
 
@@ -71,28 +74,61 @@ def _describe(path: Path, target: RenderTarget) -> list[str]:
     by_chan: dict[int, list[tuple[int, mido.Message]]] = _abs_events(path)
     lines: list[str] = []
     dyn_cc: int | None = target.dynamic_cc
+    ks_notes: set[int] = set(target.keyswitch.values())
     for ch in sorted(by_chan):
         msgs: list[tuple[int, mido.Message]] = by_chan[ch]
-        notes: int = sum(1 for _t, m in msgs if m.type == "note_on")
+        # a keyswitch fires as a velocity-1 note_on on an out-of-range note
+        ks_fires: int = sum(
+            1 for _t, m in msgs
+            if m.type == "note_on" and m.velocity == 1 and m.note in ks_notes)
+        notes: int = sum(
+            1 for _t, m in msgs if m.type == "note_on" and m.note not in ks_notes)
         cc_values: list[int] = [
             m.value for _t, m in msgs
             if m.type == "control_change" and dyn_cc is not None
             and m.control == dyn_cc
         ]
-        held = max(
-            ((m.note, t) for t, m in msgs if m.type == "note_on"),
-            default=None, key=lambda _x: 0,
-        )
+        ks_part: str = f"  keyswitches: {ks_fires}" if ks_notes else ""
         if cc_values:
             distinct: int = len(set(cc_values))
             lines.append(
                 f"    ch{ch}: {notes:3d} notes  CC{dyn_cc}: {len(cc_values):4d} "
                 f"events, {distinct:3d} distinct, range {min(cc_values)}-"
-                f"{max(cc_values)}"
+                f"{max(cc_values)}{ks_part}"
             )
         else:
-            lines.append(f"    ch{ch}: {notes:3d} notes  (no dynamic CC)")
+            lines.append(f"    ch{ch}: {notes:3d} notes  (no dynamic CC){ks_part}")
     return lines
+
+
+def _chord_roll_evidence(path: Path, target: RenderTarget) -> str:
+    """Count block chords whose notes were spread to distinct onset ticks (P4)."""
+    if target.chord_roll_ms <= 0.0:
+        return "    (target has no chord roll)"
+    mid = mido.MidiFile(str(path))
+    by_chan: dict[int, list[tuple[int, mido.Message]]] = _abs_events(path)
+    # group note_ons (real notes) by channel, then look for tight ascending runs
+    spreads: int = 0
+    for ch, msgs in by_chan.items():
+        ons: list[int] = sorted(
+            t for t, m in msgs if m.type == "note_on" and m.velocity > 1)
+        # a chord spread shows up as >=3 onsets within one roll window
+        i: int = 0
+        while i < len(ons):
+            window = [t for t in ons if ons[i] <= t < ons[i] + 4 * 9 + 1]
+            if len(window) >= 3 and len(set(window)) >= 3:
+                spreads += 1
+                i += len(window)
+            else:
+                i += 1
+    return f"    block-chord spreads detected: {spreads}"
+
+
+def main_describe_extra(mid: Path, target: RenderTarget) -> list[str]:
+    extra: list[str] = []
+    if target.chord_roll_ms > 0.0:
+        extra.append(_chord_roll_evidence(mid, target))
+    return extra
 
 
 def _held_note_cc_shape(path: Path, target: RenderTarget) -> str:
@@ -150,7 +186,7 @@ def main() -> None:
         target: RenderTarget = load_target(case.target_name)
         out_dir: Path = args.out / f"{case.genre}_{case.target_name}"
         result = compose(
-            brief_dict=_brief(case.genre, args.key, args.seed),
+            brief_dict=_brief(case, args.key, args.seed),
             output_dir=out_dir,
             trace=False,
             target=target,
@@ -162,6 +198,7 @@ def main() -> None:
         if mid is not None:
             report.extend(_describe(mid, target))
             report.append(_held_note_cc_shape(mid, target))
+            report.extend(main_describe_extra(mid, target))
     print("\n".join(report))
 
 

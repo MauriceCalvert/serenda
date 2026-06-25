@@ -51,6 +51,7 @@ from subject_generator.subject_writer import (
     GENRES_DIR,
     AFFECTS_DIR,
     TICKS_PER_QUARTER,
+    TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
 
@@ -109,6 +110,16 @@ CELL_PARADE_GAP: Fraction = Fraction(1)  # one whole-note gap between clips
 # CC/keyswitch path of `_write_mid`; the keyboard byte-identity path never
 # reaches it.
 _EXPRESSION_TRIM_VALUE: int = 100
+
+# Chord roll + voicing (perf-render P4). A block chord — a vertical of at least
+# this many notes attacking at one tick — is spread by the target's
+# chord_roll_ms per note (lowest-first for direction up) and its top note's
+# velocity is lifted. A 2-note contrapuntal vertical stays unrolled, so a
+# non-chordal keyboard genre is byte-identical through any target; and with
+# target=None (the corpus path) the roll never runs at all.
+_BLOCK_CHORD_MIN_NOTES: int = 3
+_TOP_OF_CHORD_VELOCITY_LIFT: int = 6
+_MS_PER_MINUTE: int = 60_000
 
 
 # ---------------------------------------------------------------------------
@@ -605,6 +616,48 @@ def _build_cell_parade_events(
 # ---------------------------------------------------------------------------
 
 
+def _apply_chord_roll(
+    events: list[_Event],
+    target: RenderTarget | None,
+    tempo_bpm: int,
+) -> list[_Event]:
+    """Spread block chords (perf-render P4): a vertical of at least
+    `_BLOCK_CHORD_MIN_NOTES` notes attacking at one tick is staggered by the
+    target's `chord_roll_ms` per note (lowest-first for direction up, highest
+    first for down), and the top note's velocity is lifted. `target=None`, a zero
+    `chord_roll_ms`, or a texture with no block chords leaves the events
+    untouched — so the corpus path and every contrapuntal genre are
+    byte-identical."""
+    if target is None or target.chord_roll_ms <= 0.0:
+        return events
+    roll_ticks: int = round(
+        target.chord_roll_ms * TICKS_PER_QUARTER * tempo_bpm / _MS_PER_MINUTE)
+    if roll_ticks <= 0:
+        return events
+    by_onset: dict[int, list[int]] = {}
+    for i, ev in enumerate(events):
+        by_onset.setdefault(_to_ticks(ev.onset), []).append(i)
+    out: list[_Event] = list(events)
+    for indices in by_onset.values():
+        if len(indices) < _BLOCK_CHORD_MIN_NOTES:
+            continue
+        ordered: list[int] = sorted(
+            indices, key=lambda i: events[i].pitch,
+            reverse=not target.chord_roll_up)
+        top_index: int = max(indices, key=lambda i: events[i].pitch)
+        for rank, i in enumerate(ordered):
+            ev: _Event = events[i]
+            delay: Fraction = Fraction(rank * roll_ticks, TICKS_PER_WHOLE)
+            velocity: int = (
+                min(MIDI_DATA_MAX, ev.velocity + _TOP_OF_CHORD_VELOCITY_LIFT)
+                if i == top_index else ev.velocity
+            )
+            out[i] = _Event(
+                onset=ev.onset + delay, duration=ev.duration, pitch=ev.pitch,
+                channel=ev.channel, velocity=velocity)
+    return out
+
+
 def _dynamic_cc_points(
     chan_events: list[_Event],
     curve: ControlCurve,
@@ -716,7 +769,10 @@ def _write_mid(
     identical to today**: the keyboard corpus path supplies neither, so the
     emit branches are skipped and the note ordering is unchanged (kind_order
     program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears
-    when a target asks for it)."""
+    when a target asks for it). Chord roll (perf-render P4) likewise only fires
+    for a target whose chord_roll_ms is positive and only on block chords, so the
+    corpus and every contrapuntal genre keep their onsets."""
+    events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(

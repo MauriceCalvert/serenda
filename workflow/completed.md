@@ -1,5 +1,46 @@
 # Completed
 
+## 2026-06-26 (00:39) — Perf-render P4 — chord roll + voicing + END Bob/Chaz checkpoint (P0-P4 pass the ear)
+
+**Phase P4 of the performance-render build â€” chord roll + voicing** (s/performance-render).
+
+`_apply_chord_roll` (exordium_writer.py): a block chord â€” >= _BLOCK_CHORD_MIN_NOTES
+(3) notes attacking at one tick â€” is spread by the target chord_roll_ms per note
+(lowest-first for direction up) and the top note velocity is lifted. Fires only
+for a target with chord_roll_ms>0 and only on 3+ verticals, so target=None (the
+corpus) and every <=2-voice contrapuntal genre stay byte-identical. Tests:
+perf_render_chord_roll (block-chord stagger 0/9/18 ticks, top lift, direction
+down, 2-note vertical byte-identical, consort no-roll). All perf-render 54 pass.
+
+FINAL PIPELINE (tools/perf_render_audition.py, seed 42): sinfonia x{sine,gm},
+invention/pianoteq, chaconne/pianoteq.
+- sinfonia/sine: CC1 ch0 60-95 / ch1 47-74 / ch2 39-63; bloom 77->86->78;
+  KEYSWITCHES FIRE 69/19/16 (P3 end-to-end).
+- invention/pianoteq + chaconne/pianoteq: no CC, block-chord spreads 0 (both are
+  2-voice contrapuntal -> byte-identical; P4 dormant, as designed).
+
+END BOB (perceptual): The wind blooms and eases as at P2, the three voices hold
+three balanced loudness tiers, the dynamic rides the phrase (no wah-wah). New:
+articulation now READS â€” the top line arms legato/staccato (69 changes), inner
+voices crisp up on fast notes (19, 16); the line speaks legato where it sings and
+detaches where it scurries. I listened for the harpsichord chord-spread; it does
+not appear on these two keyboard pieces, which is right â€” both are two-voice
+counterpoint, no block chords to roll, so the harpsichord plays exactly as
+before. Keyboard untouched by ear. Verdict: P0-P4 pass the ear. Standing watches
+(taste, operator): the bass softest CC (~39) is hushed; only the top voice draws
+legato keyswitches (inner voices detach only on fast notes).
+
+END CHAZ (architectural): keyswitches fire <- articulation_label + _build_render
+_curves wire labels into VoiceCurves for the keyswitch target; the label key
+int(_to_fraction(onset)*1920) equals _write_mid _to_ticks(onset), so they align.
+inner voices fire only staccato <- is_melody is voice==0, so the legato rule fires
+only on the top voice. 0 chord spreads <- _apply_chord_roll needs 3 simultaneous
+attacks; the keyboard genres render 2 channels, so no vertical reaches 3 â€” the
+same gate that guarantees contrapuntal byte-identity. keyboard unchanged <-
+velocity-mode builds no curves and rolls nothing on <3 verticals; corpus passes
+target=None. WAV not produced: fluidsynth absent in this env (gitignored);
+per-voice audition MIDI delivered, operator renders via SINE/fluidsynth.
+
 ## 2026-06-26 (00:31) — Perf-render P3 — articulation labels + keyswitch wiring (gate unchanged, keyboard byte-identical)
 
 **Phase P3 of the performance-render build â€” articulation labels + keyswitches** (s/performance-render).
