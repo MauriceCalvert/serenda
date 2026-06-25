@@ -552,6 +552,14 @@ class ResolvedBrief:
     # planner (A005); defaults to round_robin so every existing genre is
     # byte-identical.
     lead_strategy:          str = LEAD_STRATEGY_DEFAULT
+    # True only when the brief EXPLICITLY pinned `archetype` (the lab Family
+    # control / an operator brief), False when `archetype` was seed-drawn from
+    # the model's `archetype_bias` (#0101). The kopfmotiv archetype steer fires
+    # ONLY on a pin (A005): corpus pieces never pin, so the engraved corpus is
+    # byte-identical and no golden regen is needed; only pinned lab outputs
+    # change, and those are ear-gated. Defaults False so every existing brief
+    # and construction site is unaffected.
+    archetype_pinned:       bool = False
 
 
 @dataclass(frozen=True)

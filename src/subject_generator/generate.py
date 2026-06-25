@@ -180,8 +180,17 @@ def _prepare_seed(
     # pool change, byte-identical v8. A non-zero bias admits the
     # head-gesture vocabulary as candidate seeds through the same
     # gates.
+    # #0101: a pinned `chromatic` archetype is NOT expressible by the diatonic
+    # enumerator (no semitones), so it is honoured by turning the dormant
+    # head-gesture path ON and letting the kopfmotiv archetype steer pull the
+    # chromatic-tagged seeds forward. This fires only on the pin, so the
+    # unpinned corpus stays byte-identical (A005); the bias stays 0, so the
+    # seeds enter the pool but the gesture-congruence steer is inert.
+    want_gesture_path: bool = GESTURE_POOL_BIAS != 0 or (
+        brief.archetype_pinned and brief.archetype == "chromatic"
+    )
     seeds_for_search = None
-    if GESTURE_POOL_BIAS != 0:
+    if want_gesture_path:
         seeds_for_search = gesture_seeds(
             brief=brief, total_dur=total_dur, length_bars=length_bars,
             bl=bl, rng=rng,

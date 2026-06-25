@@ -372,7 +372,12 @@ def resolve(
 
     # Step 4 -- Choose archetype (the subject's interval idiom; inert on the
     # figuration path, where archetype_bias defaulted to ["scalar"]).
-    if "archetype" in brief:
+    # archetype_pinned (#0101): the kopfmotiv archetype steer fires only on an
+    # EXPLICIT pin (A005). A seed draw from archetype_bias is NOT a pin, so a
+    # corpus piece (which never carries `archetype` in its brief) leaves the
+    # steer dormant and stays byte-identical.
+    archetype_pinned: bool = "archetype" in brief
+    if archetype_pinned:
         archetype = brief["archetype"]
         if archetype not in VALID_ARCHETYPES:
             raise ValueError(f"archetype {archetype!r} not in VALID_ARCHETYPES")
@@ -434,6 +439,7 @@ def resolve(
         subject_key_path=subject_key_path,
         answer_key_path=answer_key_path,
         archetype=archetype,
+        archetype_pinned=archetype_pinned,
         metre=tuple(metre),
         voice_count=voice_count,
         subject_length_bars=subject_length_bars,
