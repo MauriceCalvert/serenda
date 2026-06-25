@@ -31,6 +31,7 @@ from subject_generator.harmony import (
 from subject_generator.metre import (
     bar_length,
     degree_sounding_at,
+    is_strong_beat_onset,
     strong_beat_onsets_in_range,
 )
 from subject_generator.rhythm_enum import (
@@ -59,6 +60,19 @@ __all__ = ["double_counterpoint_dud_beats", "generate_countersubject"]
 _logger: logging.Logger = logging.getLogger(__name__)
 
 _CS_WEIGHTS_CACHE: dict[str, int] | None = None
+
+# Selection-time reward per true suspension a candidate CS carries (#0092).
+# The CP-SAT objective makes EACH solve prefer a suspension for its own
+# rhythm, but the cross-rhythm selection below scores by variety - harsh, and
+# a held suspension repeat costs one variety point (its adjacent pair is a
+# held equal pitch). Left unrewarded, the bland species-one candidate wins
+# the selection even when a suspension-carrying candidate exists -- the exact
+# "correct verticals, no pull" Bob ruled against. This bonus (per real,
+# step-down-resolving suspension) sits above the 10-per-degree variety scale
+# so a candidate that LEANS is preferred to one that does not, while still
+# yielding to the harsh-contact penalty (a suspension is never worth a
+# genuine clang). Module-private by reach: only _solve_best_cs_safe reads it.
+SUSPENSION_SELECTION_BONUS: int = 25
 
 
 def _load_cs_weights() -> dict[str, int]:
@@ -278,6 +292,46 @@ def _count_harsh_contacts(
                         if (scale_st[fv_d] - scale_st[cs_d]) % 12 == 6:
                             count += 1
                     break
+    return count
+
+
+def _count_suspensions(
+    cs_degrees: list[int],
+    cs_pitch_levels: list[int],
+    cs_durations: list[Fraction],
+    cs_onset: Fraction,
+    metre: tuple[int, int],
+) -> int:
+    """Count true suspensions in a solved CS: a note held (same degree AND
+    same realised pitch level) from a weak onset into a STRONG-beat onset,
+    resolving DOWN by step (pl[k+1] == pl[k] - 1).
+
+    These are exactly the held repeats the solver's suspension reification
+    emits (#0092): the reification only admits the held shape at a sanctioned
+    suspension index, and the suspension-reward block hard-enforces the
+    step-down resolution, so a held equal-pitch strong-beat pair that steps
+    down is a genuine prepared+resolved suspension -- not a bare clash. The
+    realiser (harmony.tie_suspensions) merges the held pair into the one
+    sustained note R015 accepts. Selection rewards each so a leaning CS wins
+    over a species-one one (the #0092 ear ruling)."""
+    cs_onsets: list[Fraction] = []
+    pos: Fraction = cs_onset
+    for dur in cs_durations:
+        cs_onsets.append(pos)
+        pos += dur
+    count: int = 0
+    for k in range(1, len(cs_degrees)):
+        if cs_degrees[k] != cs_degrees[k - 1]:
+            continue
+        if cs_pitch_levels[k] != cs_pitch_levels[k - 1]:
+            continue
+        if not is_strong_beat_onset(onset=cs_onsets[k], metre=metre):
+            continue
+        if k + 1 >= len(cs_pitch_levels):
+            continue
+        if cs_pitch_levels[k + 1] != cs_pitch_levels[k] - 1:
+            continue
+        count += 1
     return count
 
 
@@ -536,7 +590,18 @@ def _solve_best_cs_safe(
                 fixed_voices=fixed_voices,
                 mode=brief.mode,
             )
-            score: int = variety * 10 - harsh_penalty * 15
+            # #0092: reward a CS that LEANS -- a prepared, step-down-resolving
+            # suspension -- so a leaning candidate is preferred over a bland
+            # species-one one. Counts only true suspensions (the held equal-
+            # pitch strong-beat pair the reification emits, resolving down).
+            suspension_bonus: int = _count_suspensions(
+                cs_degrees=degrees_out,
+                cs_pitch_levels=pls_out,
+                cs_durations=cs_rhythm,
+                cs_onset=zone_onset,
+                metre=brief.metre,
+            ) * SUSPENSION_SELECTION_BONUS
+            score: int = variety * 10 - harsh_penalty * 15 + suspension_bonus
             if score > best_score:
                 best_score = score
                 best_result = (degrees_out, pls_out, cs_rhythm)

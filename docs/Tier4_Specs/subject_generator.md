@@ -564,21 +564,51 @@ None if INFEASIBLE.
      byte-identical. A selection filter can never make a clean-feasible CS
      disappear; a hard veto can.
 
-   **Suspension chain support** (when `ctx.counterpoint.suspension_types` is
-   non-empty and a `ctx.counterpoint_weights.suspension_*_bonus` is set):
-   For each strong-beat index `k` in the CS:
-   - BoolVar `is_suspension[k]`: True when d[k] is a suspension.
-   - When `is_suspension[k]` is True:
-     - Preparation: d[k-1] (preceding weak beat) must be consonant with
-       the fixed voice (PR-030).
-     - Dissonance: d[k] held from d[k-1] (same pitch, tied across
-       barline). Encoded as `d[k] == d[k-1]`.
-     - Resolution: d[k+1] must be `d[k] - 1` (down by step, PR-031).
-     - Suspension type: the interval at d[k] must match one of
-       ctx.counterpoint.suspension_types (e.g. 7 for 7-6, 2 for 2-3). At Jv = -7,
-       only {"7-6", "2-3"} are permitted (PR-032).
-   - Constraints enforced via OnlyEnforceIf(is_suspension[k]).
-   - When `is_suspension[k]` is False, standard consonance applies.
+   **Suspension reification** (`_SuspensionReification`, idx 1, CS only;
+   #0037 / #0092). Active when `len(ctx.counterpoint.fixed_voices) >= 1` AND a
+   `ctx.counterpoint_weights.suspension_*_bonus > 0` (the subject path passes
+   all-zero `CounterpointWeights`, so the block is inert there). The reference
+   voice -- the one the held note LEANS against -- is the SUBJECT,
+   `fixed_voices[0]` (always the subject in every live CS solve: subject+answer
+   for CS1, subject+cs1 for CS2). The block was formerly gated on
+   `len(fixed_voices) == 1`, which made it dead through `compose()` once the CS
+   solve grew its second fixed voice (#0092); it is now generalised to the
+   two-fixed-voice shape.
+
+   For each sanctioned suspension index `k` (a strong-beat index with
+   `1 <= k <= n-2` and `k-1` past the fixed prefix) a reified-repeat BoolVar
+   `susp_rep_{k}` is created, and `r := susp_rep_{k}` means `d[k] == d[k-1]`
+   (the held repeat; `r` negated means `d[k] != d[k-1]`). `r` is written to
+   `st.rep_bool[k]` and read by the strong-beat consonance gate (idx 2, which
+   licenses the held dissonance via `susp_cons_{k}` OR `rep_bool[k]`), the
+   degree<->pl coupling (idx 8, which admits the held equal-pitch transition at
+   `k`), the repeat bans (idx 14, which exempt the sanctioned held repeat), and
+   the suspension-reward objective (idx 24). When `r` is true:
+   - Preparation: `d[k]` (= the held `d[k-1]`) must be CONSONANT with the
+     SUBJECT sounding at the prep onset `onsets[k-1]`.
+   - Dissonance: `d[k]` must be DISSONANT with the subject sounding at the
+     suspension onset `onsets[k]` (the subject has moved underneath the held
+     note, turning it dissonant).
+   - Resolution: `d[k+1]` must be consonant with the subject sounding at
+     `onsets[k+1]`; the reward block (idx 24) additionally forces
+     `pl[k+1] == pl[k] - 1` (down by step). Against every OTHER fixed voice
+     (the answer, or cs1) the RESOLUTION `d[k+1]` must also be consonant -- but
+     consonance against the other voice is NOT demanded at the suspension onset
+     itself: where the other voice doubles the subject's degree (subject and
+     answer in unison/octaves at an entry, including the cadence tonic) the held
+     dissonance is the SAME suspension against both voices, licensed because it
+     resolves down by step to a consonance against every voice. Demanding
+     consonance against the doubled voice at the suspension onset would empty
+     the cadence.
+   - All constraints fire via `OnlyEnforceIf(susp_rep_{k})`; when `r` is false
+     standard consonance applies (the index is not a suspension).
+
+   The realiser (`harmony.tie_suspensions`) merges the held equal-pitch
+   `(k-1, k)` pair into the one sustained note R015 accepts, so a rewarded
+   suspension survives the CS realised-clean gate rather than being declined as
+   an unprepared re-articulation. `ctx.counterpoint.suspension_types` is no
+   longer the gate (it is retained for the legacy interval-type metadata); the
+   suspension fires off the bonuses, not the type set.
 
    **Stretto compatibility check** (when ctx.counterpoint.stretto_offsets is not None):
    For each stretto offset in ctx.counterpoint.stretto_offsets:
@@ -616,20 +646,31 @@ None if INFEASIBLE.
      BoolVar `contrary_k` = CS moves in opposite direction.
      Objective: `+= contrary_k * contrary_motion_bonus`.
 
-   Strong-beat dissonance price (CS only, #0036, when
-   `ctx.counterpoint_weights.strong_beat_dissonance_penalty` > 0):
+   Strong-beat dissonance price (CS only, #0036 / #0092, when
+   `ctx.counterpoint_weights.strong_beat_dissonance_penalty` > 0; lifted off 0
+   in `data/rules/cs_weights.yaml` by #0092):
    - Price (do not constrain) an unprepared strong-beat dissonance at a
      fixed-voice attack landing DURING a CS sustain -- the case the
      attack-only consonance gate cannot see. Objective subtracts the price.
+   - The note that resolves DOWN by step into its successor is EXEMPT (it is a
+     suspension, not an unprepared clash). With the reification now live
+     (#0092) the licensed dissonance is the prepared, step-down-resolving
+     suspension; this price discourages the bare unprepared downbeat clash.
 
-   Suspension bonuses (CS only, when `ctx.counterpoint.suspension_types` is
-   non-empty and a `ctx.counterpoint_weights.suspension_*_bonus` > 0):
-   - Individual: each sanctioned suspension index `k` carries
-     `+= rep_bool[k] * suspension_individual_bonus`.
-   - Chain: for each consecutive pair of suspensions `k` and `k+2` (linked
-     suspensions where resolution becomes preparation), BoolVar
-     `chain_k = is_suspension[k] AND is_suspension[k+2]`. Objective:
-     `+= chain_k * suspension_chain_bonus`.
+   Suspension bonuses (CS only, when a
+   `ctx.counterpoint_weights.suspension_*_bonus > 0`; #0037 / #0092):
+   - Individual: each sanctioned suspension index `k` (a held `rep_bool[k]`)
+     carries `+= rep_bool[k] * suspension_individual_bonus`.
+   - Chain: for each consecutive pair of reified suspensions `(k1, k2)`,
+     BoolVar `chain = rep_bool[k1] AND rep_bool[k2]`. Objective:
+     `+= chain * suspension_chain_bonus`.
+   - Note: the bonuses bias each INDIVIDUAL solve toward a suspension for its
+     own rhythm; the cross-rhythm SELECTION (`countersubject._solve_best_cs_safe`)
+     additionally rewards a candidate carrying a true (step-down-resolving)
+     suspension by `SUSPENSION_SELECTION_BONUS` per suspension, so a leaning CS
+     wins over a species-one one even though a held repeat costs a variety point
+     (#0092). The selection still yields to the harsh-contact penalty -- a
+     suspension is never preferred over avoiding a genuine clang.
 
 5. **Solve.** `solver.parameters.max_deterministic_time = time_limit_ms / 1000`
    (#0020: CP-SAT DETERMINISTIC time, not wall-clock, so the same brief + seed

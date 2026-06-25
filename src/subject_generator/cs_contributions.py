@@ -50,9 +50,9 @@ from subject_generator.solver_seam import (
 
 class _SuspensionReification:
     """idx 1 ([CS], #0092 keep-live). Writes ``st.rep_bool``. The suspension
-    reification block -- gated on a single fixed voice + a suspension bonus.
-    Co-producer with idx 2 (``susp_cons_`` is born inside idx 2, gated on this
-    block's ``rep_bool``)."""
+    reification block -- gated on at least one fixed voice + a suspension bonus,
+    suspending against the SUBJECT (``fixed_voices[0]``). Co-producer with idx 2
+    (``susp_cons_`` is born inside idx 2, gated on this block's ``rep_bool``)."""
 
     def emit(self, ctx: SolverContext, st: BuildState) -> None:
         # #0037: suspension reification (CS only, gated on the suspension
@@ -70,16 +70,25 @@ class _SuspensionReification:
         # suspension weights are 0 (the subject path) susp_indices is empty
         # and every downstream guard is unchanged -- byte-identical to v8.
         # A suspension is a relationship between the solved voice and ONE
-        # other voice: the held note is consonant against that voice at the
-        # prep, dissonant when it moves, and resolves down. Reifying it
-        # against a single fixed voice cannot keep it prepared/resolving
-        # against a SECOND fixed voice, so a multi-fixed-voice solve (the
-        # fugue's CS2, against subject + CS1) would emit a dissonance that is
-        # a valid suspension against one voice and an unprepared clash against
-        # the other. Restrict the feature to the single-fixed-voice case (the
-        # 2-voice CS-vs-subject solve this finding targets, v1 scope); the
-        # multi-voice suspension is deferred. len != 1 -> byte-identical.
-        susp_active: bool = len(ctx.counterpoint.fixed_voices) == 1 and (
+        # reference voice: the held note is consonant against that voice at the
+        # prep, dissonant when it moves, and resolves down by step. The
+        # reference is the SUBJECT -- always fixed_voices[0] in every live CS
+        # solve (subject+answer for CS1, subject+cs1 for CS2; generate.py). The
+        # SECOND fixed voice (the answer, or cs1) is NOT the lean-against voice:
+        # a dissonance that suspends against the subject must not be a bare
+        # unprepared, UNRESOLVING clash against it. So while d[k] turns dissonant
+        # against the subject, its step-down RESOLUTION is required consonant
+        # against EVERY voice (the per-other-voice constraint below). The
+        # suspension onset itself is NOT required consonant against the other
+        # voice: where the other voice doubles the subject's degree (subject and
+        # answer in unison/octaves at an invention's entries, including the
+        # cadence tonic) the held dissonance is the SAME suspension against both
+        # voices, licensed because it resolves down by step to a consonance
+        # against both. That keeps the gesture a real suspension on the whole
+        # texture, not a valid lean on one voice and an unresolving clang on the
+        # other (the #0092 generalisation -- the former len==1 gate let this
+        # block die the moment the CS solve grew its second fixed voice).
+        susp_active: bool = len(ctx.counterpoint.fixed_voices) >= 1 and (
             ctx.counterpoint_weights.suspension_individual_bonus > 0
             or ctx.counterpoint_weights.suspension_chain_bonus > 0
         )
@@ -89,17 +98,18 @@ class _SuspensionReification:
             if susp_active and 1 <= k <= st.n - 2 and (k - 1) >= prefix_n0
         ]
         if susp_indices:
-            fv_s: FixedVoice = ctx.counterpoint.fixed_voices[0]
+            subject_fv: FixedVoice = ctx.counterpoint.fixed_voices[0]
+            other_fvs: list[FixedVoice] = list(ctx.counterpoint.fixed_voices[1:])
             for k in susp_indices:
                 r: cp_model.IntVar = st.model.new_bool_var(name=f"susp_rep_{k}")
                 st.model.add(st.d[k] == st.d[k - 1]).only_enforce_if(r)
                 st.model.add(st.d[k] != st.d[k - 1]).only_enforce_if(r.negated())
                 st.rep_bool[k] = r
                 fv_deg_prep: int = degree_sounding_at(
-                    position=st.onsets[k - 1], onsets=fv_s.onsets, degrees=fv_s.degrees,
+                    position=st.onsets[k - 1], onsets=subject_fv.onsets, degrees=subject_fv.degrees,
                 )
                 fv_deg_susp: int = degree_sounding_at(
-                    position=st.onsets[k], onsets=fv_s.onsets, degrees=fv_s.degrees,
+                    position=st.onsets[k], onsets=subject_fv.onsets, degrees=subject_fv.degrees,
                 )
                 prep_consonant: list[tuple[int]] = [
                     (a,) for a in range(1, 8)
@@ -110,21 +120,49 @@ class _SuspensionReification:
                     if (fv_deg_susp - a) % 7 not in CONSONANT_INTERVAL_CLASSES
                 ]
                 fv_deg_res: int = degree_sounding_at(
-                    position=st.onsets[k + 1], onsets=fv_s.onsets, degrees=fv_s.degrees,
+                    position=st.onsets[k + 1], onsets=subject_fv.onsets, degrees=subject_fv.degrees,
                 )
                 resolve_consonant: list[tuple[int]] = [
                     (a,) for a in range(1, 8)
                     if (fv_deg_res - a) % 7 in CONSONANT_INTERVAL_CLASSES
                 ]
                 # The held degree (d[k]==d[k-1]) must be consonant where it is
-                # struck and dissonant where it is held; its step-down
-                # resolution d[k+1] must land on a consonance. All three fire
-                # only when the repeat actually fires.
+                # struck and dissonant where it is held AGAINST THE SUBJECT; its
+                # step-down resolution d[k+1] must land on a consonance against
+                # the subject. All three fire only when the repeat actually fires.
                 st.model.add_allowed_assignments([st.d[k]], prep_consonant).only_enforce_if(r)
                 st.model.add_allowed_assignments([st.d[k]], susp_dissonant).only_enforce_if(r)
                 st.model.add_allowed_assignments(
                     [st.d[k + 1]], resolve_consonant,
                 ).only_enforce_if(r)
+                # Against every OTHER fixed voice (the answer, or cs1) the
+                # held suspension's RESOLUTION must land consonant. The lean is
+                # against the subject; but a held degree dissonant against the
+                # subject is, where the other voice happens to sound the same
+                # degree (subject and answer move in unison/octaves at an
+                # invention's entries), the SAME dissonance against the other
+                # voice -- and that is a valid suspension against it too, BECAUSE
+                # it resolves down by step to a consonance against every voice.
+                # So the licence is: do not also demand consonance against the
+                # other voice AT the suspension onset (that empties the cadence,
+                # where subject and answer both sound the tonic and no held
+                # dissonance could be consonant against the doubled voice); only
+                # require the step-down resolution to be consonant against it.
+                # A dissonance against the other voice that does NOT resolve
+                # down to consonance is still excluded -- the resolution gate is
+                # what keeps the held clash a prepared suspension on the whole
+                # texture rather than an unprepared, unresolving clang.
+                for other_fv in other_fvs:
+                    other_deg_res: int = degree_sounding_at(
+                        position=st.onsets[k + 1], onsets=other_fv.onsets, degrees=other_fv.degrees,
+                    )
+                    other_consonant_res: list[tuple[int]] = [
+                        (a,) for a in range(1, 8)
+                        if (other_deg_res - a) % 7 in CONSONANT_INTERVAL_CLASSES
+                    ]
+                    st.model.add_allowed_assignments(
+                        [st.d[k + 1]], other_consonant_res,
+                    ).only_enforce_if(r)
 
 
 class _StrongBeatConsonanceGate:

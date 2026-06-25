@@ -5,7 +5,7 @@ severity: medium
 scope: subject_generator/solver, subject_generator/countersubject, data/cs_weights
 rules: [D008]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Countersubject suspension reification and strong-beat-dissonance price never fire in production
@@ -96,3 +96,64 @@ is byte-safe against the `.note` guard (they do not affect live output) — but
 it also means the contributor refactor must NOT silently bless the deadness:
 resolve this finding first (fire-or-remove), so the refactor moves a live
 feature or deletes a dead one, not "preserves" an accident.
+
+## Resolution
+
+Implemented on branch `drain-0092-cs-suspension` (output-changing, ear-gated
+per Bob's RESTORE ruling). The fix is the full gesture, not a gate flip.
+
+**1. Suspension reification generalised to the live two-fixed-voice CS solve**
+(`src/subject_generator/cs_contributions.py`, `_SuspensionReification`). The
+gate moved from `len(fixed_voices) == 1` to `len(fixed_voices) >= 1`. The
+suspension now leans against the SUBJECT (`fixed_voices[0]`, always the subject
+in every live solve: subject+answer for CS1, subject+cs1 for CS2). The
+prep/dissonance/resolution windows are computed against the subject as before.
+For every OTHER fixed voice (the answer, or cs1) the RESOLUTION is required
+consonant -- but consonance against the other voice is NOT demanded at the
+suspension onset. Where the other voice doubles the subject's degree (subject
+and answer in unison/octaves at an entry, including the cadence tonic) the held
+dissonance is the same suspension against both voices, licensed because it
+resolves down by step to a consonance against every voice. Demanding
+susp-onset consonance against the doubled voice empties the cadence (proven:
+forcing any suspension was infeasible across all 16 live CS contexts of
+invention seed 7 with that stricter rule).
+
+**2. `strong_beat_dissonance_penalty` lifted off 0** (`data/rules/cs_weights.yaml`,
+0 -> 25). The SBD block exempts the note that resolves down by step (a
+suspension), so the prepared, resolving suspension is licensed while the bare
+unprepared downbeat clash is discouraged. 25 sits below the suspension bonuses
+(60/40) so the solve prefers a real suspension to a clean downbeat, and a clean
+downbeat to an unprepared clash.
+
+**3. Selection-time suspension reward** (`src/subject_generator/countersubject.py`,
+`_count_suspensions` + `SUSPENSION_SELECTION_BONUS = 25`). The CP-SAT objective
+biases each INDIVIDUAL solve toward a suspension for its own rhythm, but the
+cross-rhythm selection scored by `variety - harsh` discarded suspension-carrying
+candidates (a held repeat costs a variety point). Without this, the reification
+fired (124/124 solves reached it) but NO suspension survived selection
+(0/124 in the kept CS). The selection now rewards each true (step-down-resolving)
+suspension so a leaning CS wins over a species-one one, while still yielding to
+the harsh-contact penalty.
+
+**Deliberate `.note` change.** The subject path passes all-zero
+`CounterpointWeights`, so subjects and the CS-less genres (minuet, chaconne,
+prelude) stay byte-identical; only the 9 CS-bearing goldens changed
+(invention/fugue/full/sinfonia). Goldens regenerated under
+`SERENDA_REGEN_GOLDENS=1`. Model-snapshot golden regenerated with a new
+`cs_two_voice_suspension` case pinning the production two-fixed-voice
+suspension constraints; the always-on #0094 gate is green.
+
+**Falsifiable proof** (`tests/cs_suspension_two_voice_test.py`): a real
+two-fixed-voice solve emits `susp_rep_`/`susp_cons_` (absent when the bonuses
+are 0); the engraved invention seed-7 and fugue countersubjects each carry a
+prepared+resolved suspension (held dissonant, stepping down to consonance), the
+fugue's landing in the cadence region (a bass 2-3 -- the inverted voicing of
+Bob's named 4-3, the subject being the fixed upper voice); and a fixture that
+re-solves with the bonuses forced to 0 asserts NO suspension survives (fails if
+the feature is ever turned back off).
+
+**Bob's verdict (perceptual, gate render):** the countersubject now leans. In
+the invention the lower voice's entry at bar 5 holds a tight second across the
+downbeat and sags down to settle -- the lean that was missing. The fugue sings
+it through bars 6-15: held dissonances on strong beats, grinding then stepping
+down, including into the cadence at bar 11. Correct-and-polite is gone.

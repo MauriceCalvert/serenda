@@ -8,11 +8,16 @@
 suspension_chain_bonus: 60
 suspension_individual_bonus: 40
 
-# #0036 (wire-but-zeroed): price an unprepared strong-beat dissonance
-# at a subject attack that lands during a CS sustain (the D013 offset
-# Step 2's attack-only consonance gate misses). Stratified by interval
-# class in sg_constants.STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS
-# (seconds/sevenths above fourths). Default 0 keeps the CS solve
-# byte-identical; the operator moves it off zero only after auditioning
-# the run-0025 entry clangs, per the no-defaults-without-audition rule.
-strong_beat_dissonance_penalty: 0
+# #0036 / #0092: price an unprepared strong-beat dissonance at a fixed-
+# voice attack that lands during a CS sustain (the D013 offset Step 2's
+# attack-only consonance gate misses). Stratified by interval class in
+# sg_constants.STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS (seconds/sevenths
+# above fourths). Lifted off 0 (#0092, ear-gated): with the suspension
+# reification now live (it suspends against the subject and is consonant
+# against every other voice), the LICENSED dissonance is the prepared,
+# step-down-resolving suspension -- which the SBD block exempts (it does
+# not price a note that resolves down by step) -- while the bare,
+# unprepared downbeat clash is discouraged. 25 sits below the suspension
+# bonuses (60/40) so the solve prefers a real suspension to a clean
+# downbeat consonance, and a clean consonance to an unprepared clash.
+strong_beat_dissonance_penalty: 25

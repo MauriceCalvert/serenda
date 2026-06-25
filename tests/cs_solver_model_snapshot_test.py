@@ -18,19 +18,26 @@ must reproduce, so a contributor move that re-orders constraint emission is
 caught at the model layer even when the final solution happens to be the
 same.
 
-NB -- TWO CS BLOCKS ARE UNREACHABLE THROUGH ``compose()``:
-  * Suspension reification (solver.py ~:231-279) fires only when
-    ``len(fixed_voices) == 1`` AND a suspension bonus > 0. Every CS solve
-    in generate.py passes TWO fixed voices (subject+answer for CS1,
-    subject+cs1 for CS2), so ``susp_active`` is always False in the live
-    pipeline. The ``.note`` guard therefore can never exercise it.
-  * The unprepared strong-beat-dissonance price (solver.py ~:815) fires
-    only when ``strong_beat_dissonance_penalty > 0``; data/rules/
-    cs_weights.yaml ships it at 0, so it is dead through ``compose()`` too.
-This snapshot harness drives ``solve_pitch_sequence`` DIRECTLY with crafted
-contexts that DO trigger both blocks -- so the refactor's most order-fragile
-CS code (the reification ``only_enforce_if`` chains and the SBD bool ladder)
-gets a proof instrument the ``.note`` guard structurally cannot provide.
+NB -- HISTORY: both CS blocks below WERE unreachable through ``compose()``
+until #0092 restored them:
+  * Suspension reification (``cs_contributions._SuspensionReification``) was
+    gated on ``len(fixed_voices) == 1`` AND a suspension bonus > 0. Every CS
+    solve in generate.py passes TWO fixed voices (subject+answer for CS1,
+    subject+cs1 for CS2), so ``susp_active`` was always False in the live
+    pipeline. #0092 GENERALISED the gate to ``len(fixed_voices) >= 1`` (suspend
+    against the subject, fixed_voices[0]; resolution consonant against every
+    other voice), so the block now fires through ``compose()`` -- the
+    ``cs_two_voice_suspension`` case below pins that live shape, and
+    cs_suspension_two_voice_test.py is the production-reachability proof.
+  * The unprepared strong-beat-dissonance price
+    (``cs_contributions._StrongBeatDissonanceObj``) fires only when
+    ``strong_beat_dissonance_penalty > 0``; #0092 lifted it off 0 in
+    data/rules/cs_weights.yaml, so it is now live through ``compose()`` too.
+This snapshot harness STILL drives ``solve_pitch_sequence`` DIRECTLY with
+crafted contexts -- the model-layer proof instrument localises an emission-
+order regression more precisely than the end-to-end ``.note`` guard, and the
+single-fixed-voice cases (cs_suspension_reification, cs_strong_beat_dissonance)
+remain useful witnesses of the per-voice blocks in isolation.
 
 HOW THE MODEL IS CAPTURED WITHOUT TOUCHING src/
 -----------------------------------------------
@@ -329,6 +336,68 @@ def _double_counterpoint_ctx() -> SolverContext:
     )
 
 
+def _two_voice_suspension_ctx() -> SolverContext:
+    """TWO moving fixed voices AND non-zero suspension bonuses -- the LIVE
+    double-counterpoint suspension shape (#0092). Before #0092 the reification
+    was gated on len(fixed_voices)==1, so it was dead through compose(); now it
+    suspends against the SUBJECT (fixed_voices[0]) and requires the resolution
+    consonant against every OTHER fixed voice too. This case pins the
+    additional per-other-voice resolution-consonance AllowedAssignments the
+    single-fixed-voice suspension case (_suspension_ctx) cannot emit -- so the
+    #0094 always-on gate tracks the new constraints' emission order. The subject
+    (voice 0) moves under the held CS so a prepared suspension is licit; the
+    answer (voice 1) is a second moving voice whose resolution-consonance the
+    new block enforces."""
+    weights: ObjectiveWeights = ObjectiveWeights(
+        figure_weight=100,
+        ascending_bonus=10,
+        span_bonus=0,
+        leap_bonus=20,
+        stepwise_bonus=15,
+    )
+    # Mirrors the live data/rules/cs_weights.yaml (60/40 + SBD 25 after #0092).
+    cp_weights: CounterpointWeights = CounterpointWeights(
+        contrary_motion_bonus=30,
+        strong_beat_dissonance_penalty=25,
+        suspension_individual_bonus=40,
+        suspension_chain_bonus=60,
+    )
+    return SolverContext(
+        melodic=MelodicSpec(
+            mode="major",
+            metre=(4, 4),
+            harmonic_slots=["I"] * 5,
+            inversion_distances=[7],
+            durations=[Fraction(1)] * 5,
+            zone_onset=Fraction(0),
+            strong_indices=[0, 2, 4],
+            weak_indices=[1, 3],
+            kopfmotiv_intervals=None,
+            zone_tag="fortspinnung",
+            closing_degrees=None,
+            tonic_max_recurrence=99,
+            max_leap_diatonic=4,
+            contour="mixed",
+        ),
+        register=RegisterBounds(
+            max_span_diatonic=14,
+            max_descent_diatonic=7,
+        ),
+        counterpoint=CounterpointSpec(
+            fixed_voices=[
+                _fixed_voice(degrees=[1, 5, 6, 6, 1]),
+                _fixed_voice(degrees=[3, 3, 4, 4, 3]),
+            ],
+            suspension_types=frozenset(),
+            variable_intervals=frozenset(),
+            stretto_offsets=None,
+        ),
+        objective_weights=weights,
+        counterpoint_weights=cp_weights,
+        time_limit_ms=2000,
+    )
+
+
 def _line_span_ctx() -> SolverContext:
     """``line_span_excess_penalty>0`` AND ``global_pl_bounds`` set so the
     running-global span (``eff_min``/``eff_max``) is what the line-span cost
@@ -503,6 +572,9 @@ SNAPSHOT_CASES: tuple[SnapshotCase, ...] = (
     SnapshotCase(label="cs_suspension_reification", ctx=_suspension_ctx()),
     SnapshotCase(label="cs_strong_beat_dissonance", ctx=_strong_beat_dissonance_ctx()),
     SnapshotCase(label="cs_double_counterpoint", ctx=_double_counterpoint_ctx()),
+    SnapshotCase(
+        label="cs_two_voice_suspension", ctx=_two_voice_suspension_ctx(),
+    ),
     SnapshotCase(label="cs_line_span", ctx=_line_span_ctx()),
     SnapshotCase(label="cs_stretto", ctx=_stretto_ctx()),
 )
@@ -538,6 +610,39 @@ def check_suspension_block_is_exercised(monkeypatch: pytest.MonkeyPatch) -> None
         "exercising the compose()-unreachable suspension path it exists for"
     )
     assert "susp_cons_" in text
+
+
+def check_two_voice_suspension_block_is_exercised(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#0092: the reification fires for the LIVE two-fixed-voice shape (it was
+    gated on len(fixed_voices)==1 before #0092, so this path was dead through
+    compose()). The two-voice case emits the SAME susp_rep_/susp_cons_ bools as
+    the single-voice case PLUS a per-other-voice resolution-consonance
+    AllowedAssignments at each suspension index, so it carries strictly more
+    constraints than the single-voice suspension case -- the proof the second
+    fixed voice's suspension handling fired."""
+    two_voice_text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_two_voice_suspension").ctx,
+        monkeypatch=monkeypatch,
+    )
+    one_voice_text: str = _capture_model_text(
+        ctx=_case_by_label(label="cs_suspension_reification").ctx,
+        monkeypatch=monkeypatch,
+    )
+    assert "susp_rep_" in two_voice_text, (
+        "the suspension reification did not fire for the LIVE two-fixed-voice "
+        "shape -- the #0092 generalisation (len>=1, suspend against the "
+        "subject) is not in effect"
+    )
+    assert two_voice_text.count("constraints {") > one_voice_text.count(
+        "constraints {",
+    ), (
+        "the two-fixed-voice suspension case did not emit more constraints "
+        "than the single-fixed-voice case -- the per-other-voice "
+        "resolution-consonance constraint the #0092 generalisation adds for "
+        "the second fixed voice did not fire"
+    )
 
 
 def check_strong_beat_dissonance_block_is_exercised(
