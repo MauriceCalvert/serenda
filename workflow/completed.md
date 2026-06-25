@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-06-26 (00:03) — Perf-render P1 — curve/keyswitch emitter, off by default (byte-identical)
+
+**Phase P1 of the performance-render build** (the keystone) â€” branch s/performance-render.
+
+Extended `_write_mid` (src/exordium/exordium_writer.py) with optional `target:
+RenderTarget` + `curves: dict[int, VoiceCurves]` params (spec Â§3):
+- cc-mode target + per-voice dynamic curve -> densified dynamic CC stream
+  (`_dynamic_cc_points`, breakpoints not spam, consecutive de-dup, onset point
+  first so it precedes the note_on) + a fixed expression-CC trim.
+- keyswitch-mode target + per-voice articulation labels -> `_append_keyswitch`
+  fires the mapped out-of-range note a tick before onset (vel 1); unmapped
+  label = silent no-op.
+- kind_order extended (cc/ks = 0, alongside note_off; note_on = 1), so with no
+  target the note ordering and bytes are UNCHANGED.
+BYTE-IDENTITY KEYSTONE verified: a keyboard event list with target=None and
+with a velocity-mode target carrying a curve emit identical bytes.
+Tests: perf_render_emit_test.py (spec Â§5 rows 2-6) 6 + midi_writer 4 = 10 pass.
+Guards: model-snapshot + invention_C_42 .note guard green (composition untouched,
+compose still calls _write_mid with no target).
+
 ## 2026-06-25 (23:56) — Perf-render P0 — target descriptor layer
 
 **Phase P0 of the performance-render build** (branch s/performance-render).
