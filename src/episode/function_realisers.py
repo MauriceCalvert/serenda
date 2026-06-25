@@ -125,14 +125,42 @@ class RealiseRequest:
     targets) as the established `PairVoiceInput` bundle the joint solve already
     speaks. `metre` / `mode` / `config` are the solve-level context, and
     `lead_material` is the FD-5 referential input the follower needs (the lead's
-    recent motif). The OD-1 frozen prior voices and the F5 tessitura target are
-    threaded by later phases (F4 / F5); they are not needed to produce a
-    co-equal voice's grid / domain / cost in F3."""
+    recent motif). The OD-1 frozen prior voices are threaded by a later phase
+    (F4b).
+
+    `tessitura_target` (F5, design section 3.6) is the per-(voice, phrase)
+    register target -- a realised diatonic position (`base_pos + pl` frame) the
+    voice is softly pulled toward, derived from its contrapuntal function in the
+    planner (`function_schedule.derive_tessitura_targets`). `None` (the
+    keyboard / unscheduled path, and every F3/F4a call) leaves the register-pull
+    INERT, so the contribution is byte-identical to the pre-F5 one. The consort
+    path passes a target in F4b."""
     voice: PairVoiceInput
     metre: tuple[int, int]
     mode: str
     config: SolverConfig
     lead_material: object | None = None
+    tessitura_target: int | None = None
+
+
+# ---------------------------------------------------------------------------
+# Tessitura register-pull (F5, design section 3.6)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RegisterPull:
+    """The F5 tessitura pull (design section 3.6): a soft pull on a voice toward
+    a target REALISED diatonic position (the `base_pos + pl` frame the joint
+    solve realises spacing / crossing in, #0059). The target is derived from the
+    voice's contrapuntal function in the planner
+    (`function_schedule.derive_tessitura_targets`): lead -> foreground; walking
+    -> low; filler -> the inner gap between the outer voices; follower -> near
+    the lead. A voice realised off its target pays `weight` per diatonic step.
+    Present only on the scheduled consort path (F4b); `None` elsewhere leaves
+    the term inert (byte-identical)."""
+    target: int     # the realised diatonic position to pull toward
+    weight: float   # per-step pull cost; first-guess, ear-tuned in F6
 
 
 # ---------------------------------------------------------------------------
@@ -143,12 +171,29 @@ class RealiseRequest:
 @dataclass(frozen=True)
 class _VoiceCostBase:
     """Context every melodic-cost oracle reads: the voice's opening degree (to
-    map a pitch level to a diatonic degree) and its per-cell chord-tone sets."""
+    map a pitch level to a diatonic degree), its per-cell chord-tone sets, its
+    register anchor `base_pos` (to realise a pitch level as `base_pos + pl`,
+    #0059), and its optional F5 tessitura `register_pull`. `register_pull` is
+    `None` on the keyboard / unscheduled path, so `_register_cost` returns 0.0
+    and the oracle is byte-identical to the pre-F5 cost (the F3/F4a guards)."""
     opening_degree: int
     chord_tones: tuple[frozenset[int] | None, ...]
+    base_pos: int
+    register_pull: RegisterPull | None
 
     def _degree(self, pl: int) -> int:
         return _pl_to_degree(pl=pl, opening_degree=self.opening_degree)
+
+    def _register_cost(self, curr_pl: int) -> float:
+        """The F5 tessitura pull (design section 3.6): `weight` per diatonic
+        step the realised position `base_pos + curr_pl` lies from the target.
+        INERT (0.0) when no target is set -- the keyboard / unscheduled path --
+        so adding it keeps the contribution byte-identical (0.0 is the float
+        additive identity)."""
+        if self.register_pull is None:
+            return 0.0
+        realised: int = self.base_pos + curr_pl
+        return self.register_pull.weight * abs(realised - self.register_pull.target)
 
 
 @dataclass(frozen=True)
@@ -200,7 +245,7 @@ class ThematicCost(_VoiceCostBase):
             pp_deg=pp_deg,
             pv_deg=self._degree(prev_pl),
             mode=self.mode,
-        )
+        ) + self._register_cost(curr_pl)
 
 
 @dataclass(frozen=True)
@@ -239,7 +284,7 @@ class WalkingCost(_VoiceCostBase):
             total += self.profile.static_penalty
         elif step >= 2:
             total += self.profile.leap_penalty * (step - 1)
-        return total
+        return total + self._register_cost(curr_pl)
 
 
 @dataclass(frozen=True)
@@ -271,7 +316,7 @@ class FillerCost(_VoiceCostBase):
         chord: frozenset[int] | None = self.chord_tones[grid_index]
         if chord is not None and self._degree(curr_pl) not in chord:
             total += self.profile.chord_completion
-        return total
+        return total + self._register_cost(curr_pl)
 
 
 # ---------------------------------------------------------------------------
@@ -358,6 +403,25 @@ def load_function_cost_profiles(path: Path = FUNCTIONS_PATH) -> FunctionCostProf
 # Shared per-voice construction
 # ---------------------------------------------------------------------------
 
+# The F5 tessitura per-step pull weight (design section 3.6). Module-private:
+# the register-pull is a single-module executor concern (the operator's
+# constant-scoping ruling, 2026-06-24). First-guess magnitude -- the SHAPE (a
+# linear pull toward the function-derived target) is fixed; the number is
+# ear-tuned in F6 alongside the placement fractions and the walking/filler
+# magnitudes (design section 6). Sane against the O(1-3) melodic/profile costs:
+# a voice three steps off its target pays ~1.8, comparable to a chord-tone miss.
+_TESSITURA_PULL_WEIGHT: float = 0.6
+
+
+def _register_pull(tessitura_target: int | None) -> RegisterPull | None:
+    """Build the F5 register-pull from a request's tessitura target, or `None`
+    when the request carries no target (the keyboard / unscheduled path) -- which
+    leaves the realiser's register term inert and the contribution
+    byte-identical to the pre-F5 one (the equivalence + degeneracy guards)."""
+    if tessitura_target is None:
+        return None
+    return RegisterPull(target=tessitura_target, weight=_TESSITURA_PULL_WEIGHT)
+
 
 @dataclass(frozen=True)
 class _VoiceSkeleton:
@@ -440,6 +504,8 @@ def _thematic_contribution(
     cost: ThematicCost = ThematicCost(
         opening_degree=v.opening_degree,
         chord_tones=skel.chord_tones,
+        base_pos=v.base_pos,
+        register_pull=_register_pull(request.tessitura_target),
         mode=request.mode,
         config=request.config,
         leading_tone=leading_tone,
@@ -481,6 +547,7 @@ def _make_walking(request: RealiseRequest) -> VoiceContribution:
     profile: WalkingCostProfile = load_function_cost_profiles().walking
     cost: WalkingCost = WalkingCost(
         opening_degree=v.opening_degree, chord_tones=skel.chord_tones,
+        base_pos=v.base_pos, register_pull=_register_pull(request.tessitura_target),
         profile=profile,
     )
     return VoiceContribution(
@@ -497,6 +564,7 @@ def _make_filler(request: RealiseRequest) -> VoiceContribution:
     profile: FillerCostProfile = load_function_cost_profiles().filler
     cost: FillerCost = FillerCost(
         opening_degree=v.opening_degree, chord_tones=skel.chord_tones,
+        base_pos=v.base_pos, register_pull=_register_pull(request.tessitura_target),
         profile=profile,
     )
     return VoiceContribution(

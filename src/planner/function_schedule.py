@@ -20,23 +20,35 @@ executor. This module owns:
   harmonic foundation present every phrase (consort-scoped), and no global
   re-deal between adjacent phrases (the staggered-handoff rule, FD-7). A
   falsifiable gate, returned as a list of violation messages (empty = legal).
+- `derive_tessitura_targets` (F5, §3.6) — the per-(voice, phrase) register
+  target derived FROM the schedule's functions (lead → foreground; walking →
+  low; filler → the inner gap between the outer voices; follower → near the
+  lead). Downstream of the schedule (function determines tessitura, not the
+  reverse). Pure; dispatched by a per-function deriver registry (A001), so a
+  future function is a new deriver, not a new branch. The targets feed each
+  realiser's `RealiseRequest.tessitura_target` (the executor's register-pull).
 
-F1 is inert: this module is not yet called from the live plan() path; the
-consort path consumes it in F2.
+The schedule builder is the planner side; `derive_tessitura_targets` is wired
+into the live consort solve in F4b. These are pure functions, exercised by
+fixtures.
 """
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import yaml
 
 from common.constants import (
+    FILLER_FUNCTION,
     FOLLOWER_FUNCTION,
     FOUNDATION_FUNCTIONS,
     FUNCTIONS,
     FUNCTIONS_PATH,
     LEAD_FUNCTION,
+    WALKING_FUNCTION,
 )
 from common.domain import FunctionSchedule
 
@@ -176,3 +188,160 @@ def redeal_violations(
         f"staggered handoff (FD-7); at most one voice may change outside the "
         f"handoff"
     ]
+
+
+# ---------------------------------------------------------------------------
+# The tessitura pass (F5, §3.6) — register targets derived from the schedule
+# ---------------------------------------------------------------------------
+
+# Where in its own register band a voice aims, by function (§3.6): the lead sits
+# high (foreground / prominent), the walking foundation low. Fractions of the
+# band [low, high]; first-guess, ear-tuned in F6 (design §6). Module-private —
+# a single-module planner placement concern (the constant-scoping ruling,
+# 2026-06-24).
+_LEAD_BAND_FRACTION: float = 0.8
+_WALKING_BAND_FRACTION: float = 0.15
+
+
+@dataclass(frozen=True)
+class _TessituraContext:
+    """Everything a per-function tessitura deriver reads to place one
+    (voice, phrase) cell's register target (§3.6), in the realised
+    diatonic-position frame (`base_pos + pl`, #0059)."""
+    band: tuple[int, int]   # this voice's own realised register band (lo, hi)
+    voice: int              # the voice's slot index (0 = top of the ladder, FD-2)
+    voice_count: int
+    top_centre: float       # the top slot's band centre — the gap ceiling
+    bottom_centre: float    # the bottom slot's band centre — the gap floor
+    lead_target: int        # this phrase's lead target (the follower defers to it)
+
+
+def _band_target(band: tuple[int, int], fraction: float) -> int:
+    """A register target `fraction` of the way up the band [lo, hi]."""
+    lo, hi = band
+    return round(lo + fraction * (hi - lo))
+
+
+def _lead_target(ctx: _TessituraContext) -> int:
+    """lead → foreground / prominent: high in its own band."""
+    return _band_target(ctx.band, _LEAD_BAND_FRACTION)
+
+
+def _walking_target(ctx: _TessituraContext) -> int:
+    """walking → the moving harmonic floor: low in its own band."""
+    return _band_target(ctx.band, _WALKING_BAND_FRACTION)
+
+
+def _filler_target(ctx: _TessituraContext) -> int:
+    """filler → the proportionate inner gap between the outer voices (§3.6): an
+    inner voice at slot s sits s/(V-1) of the way from the top slot's centre to
+    the bottom slot's, clamped into its own band. One inner voice lands at the
+    midpoint; several fan out evenly. A filler whose band overlaps the lead's
+    register is thereby pulled DOWN into the gap — the resolution of the #0079
+    'the recorders sit too close together' complaint."""
+    lo, hi = ctx.band
+    span: int = max(ctx.voice_count - 1, 1)
+    frac: float = ctx.voice / span
+    raw: float = ctx.top_centre + (ctx.bottom_centre - ctx.top_centre) * frac
+    return max(lo, min(hi, round(raw)))
+
+
+def _follower_target(ctx: _TessituraContext) -> int:
+    """follower → near the lead: the lead's target, clamped into its own band
+    (as close to the lead as its instrument allows)."""
+    lo, hi = ctx.band
+    return max(lo, min(hi, ctx.lead_target))
+
+
+# Per-function target derivers (A001 / A003: dispatch on data, not an if-chain
+# over function names — mirrors the executor's REALISERS registry). A function
+# added to FUNCTIONS without a deriver here is a hard error at derive time (a
+# test pins the registry to the vocabulary).
+_TESSITURA_DERIVERS: dict[str, Callable[[_TessituraContext], int]] = {
+    LEAD_FUNCTION: _lead_target,
+    WALKING_FUNCTION: _walking_target,
+    FILLER_FUNCTION: _filler_target,
+    FOLLOWER_FUNCTION: _follower_target,
+}
+
+
+def derive_tessitura_targets(
+    *,
+    schedule: FunctionSchedule,
+    bands: dict[int, tuple[int, int]],
+) -> dict[tuple[int, int], int]:
+    """Per-(voice, phrase) tessitura target derived from the schedule's function
+    assignment (§3.6), in the realised diatonic-position frame (`base_pos + pl`,
+    #0059) — the same frame the executor's register-pull reads. `bands` is each
+    voice's own realised register band (lo, hi), built from its #0079-anchored
+    base position and legal pl range (`tessitura_bands_from_anchors`), keyed by
+    slot index (0 = top of the SATB ladder, FD-2).
+
+    The bands MUST descend by slot (the ladder): a caller that mis-orders them —
+    an outer voice's band sitting below an inner one's — is rejected here, since
+    the inner-gap maths assume the ladder. This is the falsifiable gate F5 ships.
+    Returns `{(voice, phrase): target}` for every cell."""
+    voice_count: int = schedule.voice_count
+    assert set(bands) == set(range(voice_count)), (
+        f"bands must cover exactly voices [0, {voice_count}); got "
+        f"{sorted(bands)} for a {voice_count}-voice schedule"
+    )
+    for v in range(voice_count):
+        lo, hi = bands[v]
+        assert lo <= hi, f"voice {v} band [{lo}, {hi}] is inverted (lo > hi)"
+    centres: list[float] = [
+        (bands[v][0] + bands[v][1]) / 2.0 for v in range(voice_count)
+    ]
+    for v in range(voice_count - 1):
+        assert centres[v] >= centres[v + 1], (
+            f"band centres must descend by slot (the SATB ladder, FD-2): voice "
+            f"{v} centre {centres[v]} sits below voice {v + 1} centre "
+            f"{centres[v + 1]} — the tessitura gap maths assume the ladder"
+        )
+    top_centre: float = centres[0]
+    bottom_centre: float = centres[voice_count - 1]
+
+    out: dict[tuple[int, int], int] = {}
+    for p in range(schedule.phrase_count):
+        lead_voice: int = schedule.lead_for(phrase_index=p)
+        lead_target: int = _band_target(bands[lead_voice], _LEAD_BAND_FRACTION)
+        for v in range(voice_count):
+            func: str = schedule.function_for(voice=v, phrase_index=p)
+            deriver: Callable[[_TessituraContext], int] | None = (
+                _TESSITURA_DERIVERS.get(func)
+            )
+            assert deriver is not None, (
+                f"no tessitura deriver for function {func!r}; the registry "
+                f"covers {sorted(_TESSITURA_DERIVERS)} — the vocabulary is "
+                f"{sorted(FUNCTIONS)} (A003 drift, §3.6)"
+            )
+            out[(v, p)] = deriver(_TessituraContext(
+                band=bands[v], voice=v, voice_count=voice_count,
+                top_centre=top_centre, bottom_centre=bottom_centre,
+                lead_target=lead_target,
+            ))
+    return out
+
+
+def tessitura_bands_from_anchors(
+    *,
+    base_pos: dict[int, int],
+    pl_range: dict[int, tuple[int, int]],
+) -> dict[int, tuple[int, int]]:
+    """Build each voice's realised register band (the `base_pos + pl` frame the
+    realiser pulls in, #0059) from its register anchor and legal pl range — the
+    bridge `derive_tessitura_targets` consumes. The pl range is anchored against
+    the instrument's planning band (#0079, `Scoring.voice_planning_band`)
+    upstream when the planner chooses the octave, so this band inherits that
+    frame: deriving the gap in the same frame the executor realises keeps
+    tessitura and counterpoint commensurate. Keys are slot indices (0 = top)."""
+    assert set(base_pos) == set(pl_range), (
+        f"base_pos voices {sorted(base_pos)} and pl_range voices "
+        f"{sorted(pl_range)} must match"
+    )
+    bands: dict[int, tuple[int, int]] = {}
+    for v in base_pos:
+        lo, hi = pl_range[v]
+        assert lo <= hi, f"voice {v} pl_range [{lo}, {hi}] is inverted"
+        bands[v] = (base_pos[v] + lo, base_pos[v] + hi)
+    return bands

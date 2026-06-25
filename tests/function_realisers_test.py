@@ -36,10 +36,12 @@ from episode.episode_solver import (
 )
 from episode.function_realisers import (
     REALISERS,
+    _TESSITURA_PULL_WEIGHT,
     DomainCell,
     FillerCost,
     MelodicCostOracle,
     RealiseRequest,
+    RegisterPull,
     ThematicCost,
     VoiceContribution,
     WalkingCost,
@@ -89,10 +91,16 @@ def _voice(
     )
 
 
-def _request(voice: PairVoiceInput, *, lead_material: object | None = None) -> RealiseRequest:
+def _request(
+    voice: PairVoiceInput,
+    *,
+    lead_material: object | None = None,
+    tessitura_target: int | None = None,
+) -> RealiseRequest:
     return RealiseRequest(
         voice=voice, metre=(4, 4), mode="major",
         config=load_solver_config(), lead_material=lead_material,
+        tessitura_target=tessitura_target,
     )
 
 
@@ -369,6 +377,92 @@ def check_filler_profile_without_motion_pull_is_rejected(tmp_path) -> None:
     )
     with pytest.raises(AssertionError, match="positive"):
         load_function_cost_profiles(path=bad)
+
+
+# ---------------------------------------------------------------------------
+# The F5 tessitura register-pull (section 3.6)
+# ---------------------------------------------------------------------------
+
+
+def check_register_pull_is_inert_without_a_target() -> None:
+    """No tessitura target -> no register_pull -> the oracle is the pre-F5 cost
+    (the equivalence + degeneracy guards rest on this). The thematic-equivalence
+    sweep is re-run here under the explicit `tessitura_target=None` request."""
+    v = _voice()
+    contribution = realise(function=LEAD_FUNCTION, request=_request(v))
+    assert contribution.cost.register_pull is None
+    assert _assert_thematic_matches(contribution.cost, v) > 0
+
+
+def check_register_pull_adds_exactly_the_weighted_distance() -> None:
+    """With a target set, the oracle is the no-target cost PLUS
+    weight * |base_pos + curr_pl - target|, and nothing else -- a clean additive
+    pull that vanishes exactly at the target."""
+    v = _voice()  # base_pos = 1*7 + (1-1) = 7
+    target = v.base_pos + 1
+    none_c = realise(function=LEAD_FUNCTION, request=_request(v))
+    pull_c = realise(
+        function=LEAD_FUNCTION, request=_request(v, tessitura_target=target),
+    )
+    assert pull_c.cost.register_pull == RegisterPull(
+        target=target, weight=_TESSITURA_PULL_WEIGHT,
+    )
+    for cc in (-2, 0, 1, 3):
+        base = none_c.cost(
+            grid_index=2, prev_prev_pl=None, prev_pl=0, curr_pl=cc,
+            beat="weak", phrase_frac=0.5,
+        )
+        pulled = pull_c.cost(
+            grid_index=2, prev_prev_pl=None, prev_pl=0, curr_pl=cc,
+            beat="weak", phrase_frac=0.5,
+        )
+        extra = _TESSITURA_PULL_WEIGHT * abs((v.base_pos + cc) - target)
+        assert pulled == base + extra, (cc, pulled, base, extra)
+    # At the target the pull is zero -- the cost equals the no-target cost.
+    at_target = target - v.base_pos
+    assert pull_c.cost(
+        grid_index=2, prev_prev_pl=None, prev_pl=0, curr_pl=at_target,
+        beat="weak", phrase_frac=0.5,
+    ) == none_c.cost(
+        grid_index=2, prev_prev_pl=None, prev_pl=0, curr_pl=at_target,
+        beat="weak", phrase_frac=0.5,
+    )
+
+
+def check_register_pull_corrects_a_filler_toward_the_gap() -> None:
+    """A filler with a low gap target prefers the gap pitch over a high
+    (lead-register) pitch MORE than it does without the target: the pull tilts
+    the preference downward into the gap. The motion / chord terms cancel in the
+    difference-of-differences, isolating the register pull (section 3.6)."""
+    v = _voice()
+    gap_target = v.base_pos + 1
+    none_c = realise(function=FILLER_FUNCTION, request=_request(v))
+    pull_c = realise(
+        function=FILLER_FUNCTION, request=_request(v, tessitura_target=gap_target),
+    )
+
+    def cost(c: VoiceContribution, cc: int) -> float:
+        return c.cost(
+            grid_index=3, prev_prev_pl=None, prev_pl=2, curr_pl=cc,
+            beat="weak", phrase_frac=0.5,
+        )
+
+    high, gap = 4, 1
+    delta_pull = cost(pull_c, high) - cost(pull_c, gap)
+    delta_none = cost(none_c, high) - cost(none_c, gap)
+    assert delta_pull > delta_none, (delta_pull, delta_none)
+
+
+def check_register_pull_applies_to_walking_too() -> None:
+    """The pull is a shared term on every function (section 3.6): a walking
+    contribution carries the register_pull when a target is set."""
+    v = _voice()
+    pull_c = realise(
+        function=WALKING_FUNCTION,
+        request=_request(v, tessitura_target=v.base_pos),
+    )
+    assert isinstance(pull_c.cost, WalkingCost)
+    assert pull_c.cost.register_pull is not None
 
 
 # ---------------------------------------------------------------------------

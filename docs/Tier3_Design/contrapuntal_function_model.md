@@ -445,8 +445,10 @@ function** (FD-4): `lead` → foreground/prominent; `walking` → low; `filler`
 tessitura, not the reverse — there is no chicken-and-egg because "lowest
 slot" is static, FD-2). It is the same machinery as #0079
 (`Scoring.voice_planning_band()` / register anchors) and feeds each
-realiser's `slot.tessitura_target`, which the realiser's contour cost
-anchors on. This is where the "the three recorders should be further
+realiser's `tessitura_target`, which the realiser adds as an **independent
+register-pull term** — `weight * |base_pos + curr_pl - target|` per
+transition, inert (and so byte-identical) when no target is set (see the F5
+Build note). This is where the "the three recorders should be further
 apart" complaint is actually resolved.
 
 ---
@@ -590,6 +592,47 @@ Consort output changes only at F4b.
   the gap between the outer voices (assert tessitura ordering matches
   function on a fixture). *Fixture:* a filler placed in the lead's register
   must be corrected to the gap.
+
+**Build note (F5, 2026-06-25 — built, byte-identical).** Two pieces, both off
+the live path (the live wiring is F4b, with the rest of the consort turn-on):
+
+- **Planner derivation** (`planner/function_schedule.derive_tessitura_targets`):
+  pure `(FunctionSchedule, per-voice bands) -> {(voice, phrase): target}`. The
+  target is a REALISED diatonic position (`base_pos + pl`, #0059 — the frame the
+  executor realises spacing/crossing in, so tessitura and counterpoint are
+  commensurate), derived from the assigned function: `lead` → high in its band
+  (foreground); `walking` → low; `filler` → the proportionate inner gap between
+  the outer voices' band centres (an inner voice at slot s sits `s/(V-1)` of the
+  way down, clamped to its own band — so a filler overlapping the lead's register
+  is pulled DOWN into the gap, the #0079 "recorders sit too close" resolution);
+  `follower` → the lead's target clamped to its own band (near the lead). The
+  filler placement is purely slot-geometric (it does not read which slot holds
+  the lead), so "the lead sits above the inner filler" holds for the common
+  lead-at-top layout but is NOT a universal invariant under FD-4: a filler in a
+  higher slot than a lower-slot lead legitimately lands above it.
+  Dispatch is a per-function deriver registry (A001/A003, mirroring the executor
+  `REALISERS`), so a future function is a new deriver, not a branch. The bands
+  come from each voice's #0079-anchored `base_pos` + legal pl range
+  (`tessitura_bands_from_anchors`), keyed by slot (0 = top, FD-2). The
+  falsifiable gate it ships: the bands MUST descend by slot (the SATB ladder) —
+  a caller that mis-orders them is rejected by an assertion (the gap maths assume
+  the ladder). Tests: `tests/function_tessitura_test.py` (ordering, the
+  filler-into-gap pull, follower-near-lead, registry coverage, ladder rejection,
+  the band bridge).
+- **Executor register-pull** (`episode/function_realisers.py`): a new optional
+  `RealiseRequest.tessitura_target` (defaults `None`) and a `RegisterPull` on the
+  shared `_VoiceCostBase`, so all four oracles add `weight * |base_pos + curr_pl
+  - target|` per transition. With no target — every F3/F4a call, and the whole
+  keyboard/unscheduled path — `register_pull` is `None`, the term is `0.0`, and
+  the contribution is BYTE-IDENTICAL (0.0 is the float additive identity; the
+  thematic-equivalence sweep and `joint_degeneracy_test` stay green). The
+  per-step weight and the lead/walking placement fractions are module-private
+  first-guess constants (the constant-scoping ruling), ear-tuned in F6 (§6).
+  Tests added to `tests/function_realisers_test.py`: the pull is inert without a
+  target; with one it adds exactly the weighted distance and vanishes at the
+  target; it tilts a filler toward a low gap target. Since no engraving-layer
+  file changed and the live path passes no target, both byte-identity guards are
+  unchanged.
 
 ### F6 — Integration, audition, tuning
 - Wire schedule → tessitura → realisers → merged joint solve end-to-end for

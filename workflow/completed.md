@@ -1,5 +1,23 @@
 # Completed
 
+## 2026-06-25 (23:57) — F5 tessitura pass (contrapuntal-function model)
+
+Built F5 of the contrapuntal-function model (docs/Tier3_Design/contrapuntal_function_model.md section 3.6) on s/cfunction. OFF the live path, byte-identical; the live wiring is F4b.
+
+Two pieces:
+- Planner derivation (planner/function_schedule.py): pure derive_tessitura_targets(schedule, bands) -> {(voice, phrase): target}, a realised diatonic position (base_pos + pl, #0059) derived from the assigned function -- lead -> high in band; walking -> low; filler -> the proportionate inner gap between the outer voices' band centres (clamped to own band, so a filler overlapping the lead's register is pulled down into the gap, the #0079 resolution); follower -> the lead's target clamped to its own band. Dispatch via a per-function deriver registry (A001, mirrors the executor REALISERS). Bands come from each voice's #0079-anchored base_pos + pl range (tessitura_bands_from_anchors). Falsifiable gate: the bands MUST descend by slot (the SATB ladder, FD-2) -- a mis-ordered caller is rejected by assertion.
+- Executor register-pull (episode/function_realisers.py): new optional RealiseRequest.tessitura_target (default None) + a RegisterPull on the shared _VoiceCostBase; all four cost oracles add weight*|base_pos+curr_pl-target| per transition. With no target (every F3/F4a call + the whole keyboard/unscheduled path) register_pull is None, the term is 0.0, and the contribution is BYTE-IDENTICAL (0.0 is the float additive identity). The per-step weight + the lead/walking placement fractions are module-private first-guess constants (constant-scoping ruling), ear-tuned in F6.
+
+Tests: new tests/function_tessitura_test.py (ordering, the filler-into-gap pull, follower-near-lead, registry coverage, ladder/voice-coverage/inverted-band rejection, the band bridge); extended tests/function_realisers_test.py (pull inert without a target; with one it adds exactly the weighted distance and vanishes at the target; it tilts a filler toward a low gap target). Smokes green: function_tessitura_test, the realiser register-pull + thematic-equivalence sweep, and joint_degeneracy_test (still byte-identical). validate.py clean.
+
+Adversarial review (Workflow, 3 lenses: byte-identity / laws / correctness + synthesis): CODE clean -- byte-identity holds by construction, determinism holds, the falsifiable gate is present and tested, constants correctly module-private. Fixed the two doc-precision findings in this commit (section 3.6 said "contour cost" -> now "independent register-pull term"; scoped the "lead above inner filler" reading to the lead-at-top layout since the filler target is slot-geometric under FD-4). Dropped one finding (L019 non-ASCII -- a pre-existing dead-letter convention the file has carried since F1, not an F5 regression).
+
+Bob -> Chaz: F5 is off-live and byte-identical, so Bob has nothing new to hear (no fabricated perceptual assessment). Chaz: the ownership split holds -- tessitura is a planner-derived target threaded as an inert-by-default executor term; the consort output does not change until F4b turns it on.
+
+Operator must run (out of band, per "never run the suite"): runtests.cmd; the two byte-identity guards (pytest tests/byte_identity_guard_test.py tests/cs_byte_identity_guard_test.py -q; the 7 cs_* reds are the known #0102 baseline); the F4a degeneracy guard (pytest tests/joint_degeneracy_test.py -q); and the model snapshot (SERENDA_MODEL_SNAPSHOT=1 pytest tests/cs_solver_model_snapshot_test.py -q).
+
+NEXT: F4b (executor structural + live wiring) -- the output-changing phase: switch the joint solve's merged-onset source to contribution.grid (heterogeneous grids, FD-10), turn on the computed walking/filler grids, thread lead_material (FD-5), and the F2 live wiring (FormalPlan FunctionSchedule field + phrase-grid sourcing + SEED_FORM_FUNCTION_SALT). Then F6 (operator-gated ear).
+
 ## 2026-06-25 (23:26) — F4a: solve_episode_joint re-sourced from realiser contributions (byte-identical)
 
 F4 split into F4a (refactor, byte-identical) and F4b (behaviour, output-changing),
