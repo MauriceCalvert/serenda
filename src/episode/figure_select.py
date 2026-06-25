@@ -98,6 +98,17 @@ class Figure:
             for a, b in zip(self.degrees, self.degrees[1:])
         )
 
+    @property
+    def contour_signs(self) -> tuple[int, ...]:
+        """The per-step direction signs of the realised contour: +1 up,
+        -1 down, 0 a repeat. Two figures fused into organum (#0095) iff
+        they span the same number of grid positions AND share this
+        sequence -- same attack grid, same direction at every attack."""
+        return tuple(
+            (b > a) - (b < a)
+            for a, b in zip(self.degrees, self.degrees[1:])
+        )
+
 
 _melodic_cache: dict[int, tuple[Figure, ...]] | None = None
 _bass_cache: dict[int, tuple[Figure, ...]] | None = None
@@ -219,8 +230,14 @@ def figure_targets_for_voice(
     cadence_onset: float,
     bass: bool,
     recent: tuple[str, ...] = (),
-) -> tuple[list[int | None], list[str]]:
-    """Per-grid-position figure targets (None = no figure) + names.
+    leader_contours: dict[Fraction, tuple[int, ...]] | None = None,
+) -> tuple[
+    list[int | None], list[str], dict[Fraction, tuple[int, ...]],
+    list[int | None],
+]:
+    """Per-grid-position figure targets (None = no figure) + names +
+    the per-gap contour map this voice realised + per-position
+    anti-planing targets (#0095; None where no inversion was forced).
 
     For each consecutive knot pair with free positions between, a
     figure fitting the gap exactly is drawn from the best-ranked
@@ -231,11 +248,27 @@ def figure_targets_for_voice(
     interval forever. *recent* is the voice's selection history from
     earlier repetitions; the Rule of Three blocks a third consecutive
     statement of the same figure. Fully deterministic per piece.
+
+    Texture independence (#0095, D010 PREVENT): *leader_contours* maps a
+    co-rendered leader gap's start onset to the leader figure's contour
+    signs (`Figure.contour_signs`). When the follower fills a gap whose
+    onset AND span match a leader gap and the only surviving candidate
+    would reproduce the leader's direction sequence, both voices fuse
+    into one thickened line moving in parallel (organum). The selection
+    rejects a planing candidate and prefers a direction-independent one;
+    if no independent figure of the right span exists (several intervals
+    hold exactly one), it substitutes the figure's MIRROR contour on the
+    anti-planing channel, which the solver pulls toward strongly enough to
+    win against the leader's contour. The returned contour map lets the
+    caller pass THIS voice's contours down to the next voice it renders
+    against. None (the leader's own call) applies no constraint.
     """
     assert density_pref in _DENSITY_RANK, f"density_pref {density_pref!r}"
     n: int = len(grid.positions)
     targets: list[int | None] = [None] * n
+    anti_planing: list[int | None] = [None] * n
     names: list[str] = []
+    contours: dict[Fraction, tuple[int, ...]] = {}
 
     onset_to_idx: dict[Fraction, int] = {
         onset: i for i, (onset, _d) in enumerate(grid.positions)
@@ -255,16 +288,26 @@ def figure_targets_for_voice(
         gap_len: int = b - a + 1
         if gap_len < 3:
             continue  # no free positions to shape
-        placed_fig: bool = _fill_gap(
+        # Independence is asserted only where the follower's gap shares
+        # BOTH the leader's start onset AND its span (#0095): an off-grid
+        # gap already differs in attack, so it cannot plane.
+        lead_signs: tuple[int, ...] | None = (
+            leader_contours.get(k_a.onset)
+            if leader_contours is not None else None
+        )
+        if lead_signs is not None and len(lead_signs) != gap_len - 1:
+            lead_signs = None
+        placed_signs: tuple[int, ...] | None = _fill_gap(
             a=a, b=b, pl_a=k_a.pitch_level, deg_a=k_a.degree,
             delta=k_b.pitch_level - k_a.pitch_level, onset_a=k_a.onset,
             grid=grid, harmonic_grid=harmonic_grid, frame_key=frame_key,
             mode=mode, density_pref=density_pref, phrase_start=phrase_start,
             phrase_end=phrase_end, cadence_onset=cadence_onset, n=n,
             tables=tables, bass=bass, recent=recent, targets=targets,
-            names=names,
+            names=names, leader_signs=lead_signs, anti_planing=anti_planing,
         )
-        if placed_fig:
+        if placed_signs is not None:
+            contours[k_a.onset] = placed_signs
             continue
         # No single figure spans the gap. A gap wider than the longest
         # figure (FIGURE_MAX_LEN) -- the episode's directed free tail is
@@ -281,7 +324,7 @@ def figure_targets_for_voice(
                 recent=recent, targets=targets, names=names,
             )
 
-    return targets, names
+    return targets, names, contours, anti_planing
 
 
 def _fill_gap(
@@ -306,15 +349,28 @@ def _fill_gap(
     recent: tuple[str, ...],
     targets: list[int | None],
     names: list[str],
-) -> bool:
+    leader_signs: tuple[int, ...] | None = None,
+    anti_planing: list[int | None] | None = None,
+) -> tuple[int, ...] | None:
     """Shape ONE gap of grid positions [a, b] (departure pitch level
     pl_a, arrival pl_a + delta) with a single best-ranked figure. Writes
     the interior targets and appends the chosen figure name in place.
-    Returns True iff a figure was placed (no exactly-fitting candidate
-    survives the filters -> False, gap left untouched)."""
+    Returns the placed figure's contour signs, or None when no figure was
+    placed (no exactly-fitting candidate survives the filters -> gap left
+    untouched).
+
+    Texture independence (#0095): *leader_signs* are the co-aligned
+    leader gap's contour signs (None when no leader gap shares this onset
+    and span). A candidate whose own signs equal them would plane into
+    organum; it is demoted behind every direction-independent figure. If
+    an independent figure exists it is chosen normally. If the only span-
+    fitting figure still planes (several intervals hold exactly one), its
+    interior is MIRRORED about the gap's straight line and written to
+    *anti_planing* — a strong solver pull that drives the follower
+    contrary to the leader where the weak ordinary figure pull could not."""
     gap_len: int = b - a + 1
     if gap_len < 3:
-        return False
+        return None
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset_a)
     slot_raised: bool = bool(slot.raised_natural_pcs)
     phrase_frac: float = phrase_start + (
@@ -325,7 +381,10 @@ def _fill_gap(
         d for _o, d in grid.positions[a:b + 1]
     )
 
-    ranked: list[tuple[tuple[int, int, int], Figure]] = []
+    def planes(fig: Figure) -> bool:
+        return leader_signs is not None and fig.contour_signs == leader_signs
+
+    ranked: list[tuple[tuple[int, int, int, int], Figure]] = []
     for table in tables:
         for fig in table.get(delta, ()):
             # Exact fit only: the figure's notes map one-to-one
@@ -345,7 +404,11 @@ def _fill_gap(
             duration_mismatch: int = int(
                 fig.durations is not None and fig.durations != gap_durs
             )
-            tier: tuple[int, int, int] = (
+            # #0095: planing against the leader is the FIRST tier key, so
+            # every direction-independent figure outranks every planing
+            # one; ties within a tier still resolve on smoothness/density.
+            tier: tuple[int, int, int, int] = (
+                int(planes(fig)),
                 int(not fig.is_smooth),
                 abs(
                     _DENSITY_RANK[fig.max_density]
@@ -357,7 +420,7 @@ def _fill_gap(
         if ranked:
             break  # bass table takes precedence for the bass voice
     if not ranked:
-        return False
+        return None
 
     # Weighted draw from the best tier, Rule of Three applied.
     # Blocked figures fall through to worse tiers before being
@@ -390,16 +453,71 @@ def _fill_gap(
     if chosen is None:
         # Every candidate is history-blocked: tolerate the repeat
         # from the best tier rather than leave the gap shapeless.
-        best_tier: tuple[int, int, int] = min(t for t, _f in ranked)
+        best_tier: tuple[int, int, int, int] = min(t for t, _f in ranked)
         chosen = sorted(
             (f for t, f in ranked if t == best_tier),
             key=lambda f: f.name,
         )[0]
 
-    for i in range(1, len(chosen.degrees) - 1):
+    # #0095: if the only figure that fits this co-aligned gap still planes
+    # with the leader, do not copy it -- the demotion above means `chosen`
+    # planes only when no direction-independent candidate exists at all (for
+    # several intervals the table holds exactly one figure of a given span).
+    # Mirror the figure's interior about the straight line through the gap
+    # endpoints, so the follower's interior runs CONTRARY to the leader's
+    # while keeping the same departure and arrival knots, snapping each
+    # mirrored target to the slot's nearest chord tone so the inverted shape
+    # stays consonant. Written to the dedicated anti-planing channel, which
+    # the solve pulls toward far more strongly than the ordinary figure pull
+    # (it must overcome the leader's contour that manufactures the organum).
+    deg_len: int = len(chosen.degrees)
+    if planes(chosen):
+        assert anti_planing is not None, (
+            "a planing figure can only be reached when leader_signs is set, "
+            "and that caller always supplies the anti_planing channel"
+        )
+        inverted: tuple[int, ...] = _inverted_interior(
+            degrees=chosen.degrees, delta=delta,
+        )
+        snapped: list[int] = [0]
+        for i in range(1, deg_len - 1):
+            onset_i: Fraction = grid.positions[a + i][0]
+            ap: int = _snap_to_chord_tone(
+                pl_lin=pl_a + inverted[i], onset=onset_i,
+                deg_a=deg_a, pl_a=pl_a,
+                harmonic_grid=harmonic_grid, frame_key=frame_key,
+            )
+            anti_planing[a + i] = ap
+            snapped.append(ap - pl_a)
+        snapped.append(delta)
+        names.append(f"{chosen.name}~inverted")
+        # The realised contour the follower is now pulled toward, reported so
+        # the NEXT voice (if any) sees the true shape, not the copied figure.
+        return tuple(
+            (b > a_) - (b < a_) for a_, b in zip(snapped, snapped[1:])
+        )
+
+    for i in range(1, deg_len - 1):
         targets[a + i] = pl_a + chosen.degrees[i]
     names.append(chosen.name)
-    return True
+    return chosen.contour_signs
+
+
+def _inverted_interior(degrees: tuple[int, ...], delta: int) -> tuple[int, ...]:
+    """Reflect a figure's interior degrees about the straight line through
+    its endpoints (0 -> delta over len-1 positions), so a follower forced
+    onto the leader's lone fitting figure traces the MIRROR contour
+    (contrary motion) instead of copying it (#0095). The endpoints (the
+    knots) are preserved exactly. Pure integer reflection: target[i] =
+    round(2 * line[i]) - degrees[i] with line[i] = delta * i / (len-1)."""
+    n: int = len(degrees)
+    assert n >= 3, f"need an interior to invert, got {n} degrees"
+    out: list[int] = [0]
+    for i in range(1, n - 1):
+        line2: int = round(2 * delta * i / (n - 1))
+        out.append(line2 - degrees[i])
+    out.append(delta)
+    return tuple(out)
 
 
 def _degree_of_pl(deg_a: int, pl_a: int, pl: int) -> int:

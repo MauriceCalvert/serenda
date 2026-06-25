@@ -75,7 +75,7 @@ class CheckFigureSelection:
         hg: HarmonicGrid = HarmonicGrid(slots=(
             _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
         ))
-        targets, names = figure_targets_for_voice(
+        targets, names, _contours, _anti = figure_targets_for_voice(
             knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
             mode="major", density_pref="medium",
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
@@ -126,7 +126,7 @@ class CheckFigureSelection:
         ))
 
         def pick(recent: tuple[str, ...]) -> str:
-            _t, names = figure_targets_for_voice(
+            _t, names, _contours, _anti = figure_targets_for_voice(
                 knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
                 mode="major", density_pref="medium",
                 phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
@@ -154,7 +154,7 @@ class CheckFigureSelection:
         hg: HarmonicGrid = HarmonicGrid(slots=(
             _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
         ))
-        _t, names = figure_targets_for_voice(
+        _t, names, _contours, _anti = figure_targets_for_voice(
             knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
             mode="major", density_pref="medium",
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
@@ -174,7 +174,7 @@ class CheckFigureSelection:
         hg: HarmonicGrid = HarmonicGrid(slots=(
             _slot(chord_pcs=frozenset({9, 0, 4}), root_pc=9),
         ))
-        _targets, names = figure_targets_for_voice(
+        _targets, names, _contours, _anti = figure_targets_for_voice(
             knots=knots, grid=grid, harmonic_grid=hg, frame_key="Am",
             mode="minor", density_pref="medium",
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
@@ -201,7 +201,7 @@ class CheckFigureSelection:
         hg: HarmonicGrid = HarmonicGrid(slots=(
             _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
         ))
-        targets, names = figure_targets_for_voice(
+        targets, names, _contours, _anti = figure_targets_for_voice(
             knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
             mode="major", density_pref="medium",
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,
@@ -232,7 +232,7 @@ class CheckLongGapTiling:
         hg: HarmonicGrid = HarmonicGrid(slots=(
             _slot(chord_pcs=frozenset({0, 4, 7}), root_pc=0),
         ))
-        targets, names = figure_targets_for_voice(
+        targets, names, _contours, _anti = figure_targets_for_voice(
             knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
             mode="major", density_pref="high",
             phrase_start=0.0, phrase_end=0.5, cadence_onset=0.65,
@@ -285,7 +285,7 @@ class CheckLongGapTiling:
         assert not any(len(f.degrees) == 3 for f in table.get(-6, ())), (
             "fixture invalid: a length-3 seventh figure now exists"
         )
-        targets, names = figure_targets_for_voice(
+        targets, names, _contours, _anti = figure_targets_for_voice(
             knots=knots, grid=grid, harmonic_grid=hg, frame_key="C",
             mode="major", density_pref="high",
             phrase_start=0.0, phrase_end=0.3, cadence_onset=0.65,

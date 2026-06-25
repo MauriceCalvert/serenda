@@ -203,19 +203,51 @@ class CheckDecoupleLockedKnots:
             rep_onset=Fraction(0), bar_length=BAR,
         )
         assert result != knots
+        # The re-derived knots are chord tones of the I slot (degrees 1, 3,
+        # 5 = C, E, G) on the follower's own side (a third or more below the
+        # leader). #0095 widened the target from root/third alone to any
+        # chord tone where the nearest root/third would PLANE with the
+        # leader, so the fifth (degree 5) is now a legal re-derivation target.
         for k, lead_pl in zip(result, leader):
-            assert k.degree in {1, 3}, f"knot degree {k.degree} not root/third"
+            assert k.degree in {1, 3, 5}, (
+                f"knot degree {k.degree} not a I-chord tone"
+            )
             assert k.pitch_level <= lead_pl - 2, (
                 f"knot pl {k.pitch_level} closer than a third below "
                 f"leader pl {lead_pl}"
             )
-        for a, b in zip(result, result[1:]):
-            assert a.pitch_level != b.pitch_level, "consecutive equal knots"
+        # #0095: a single held (oblique) knot is now permitted where it
+        # breaks the planing -- oblique motion is legitimate counterpoint and
+        # strictly better than copying the leader's direction. The line must
+        # still not be WHOLLY static, so no value may dominate.
         offsets: list[int] = [
             k.pitch_level - lead for k, lead in zip(result, leader)
         ]
         worst: int = max(offsets.count(o) for o in set(offsets))
         assert worst * 2 <= len(result), f"still locked: offsets {offsets}"
+        pls_set: set[int] = {k.pitch_level for k in result}
+        assert len(pls_set) >= 2, f"line collapsed to one pitch {pls_set}"
+        # #0095 falsifiable: the leader rises 0->1->2->3 then drops to 0. A
+        # pure nearest-chord-tone re-derivation tracks that rise (all knots a
+        # fixed third below = planing). The planing-avoidance must break the
+        # direction lock, so at least one follower knot move runs CONTRARY or
+        # OBLIQUE to the leader's. Drop the planes_dir key and every follower
+        # knot rises with the leader and this assertion fails.
+        f_pls: list[int] = [k.pitch_level for k in result]
+        lead_moves: list[int] = [
+            (b > a) - (b < a) for a, b in zip(leader, leader[1:])
+        ]
+        foll_moves: list[int] = [
+            (b > a) - (b < a) for a, b in zip(f_pls, f_pls[1:])
+        ]
+        assert any(
+            fm == 0 or fm != lm
+            for lm, fm in zip(lead_moves, foll_moves)
+            if lm != 0
+        ), (
+            "every follower knot move planes with the leader -- the #0095 "
+            f"direction guard did not fire (follower pls {f_pls})"
+        )
 
     def check_constant_offset_lock_is_detected(self) -> None:
         # The retired frame-shift mitigation produced exactly this
@@ -327,8 +359,13 @@ class CheckDecoupleLockedKnots:
             rep_onset=Fraction(0), bar_length=BAR,
         )
         assert result != knots
+        # Chord tones of the I slot (degrees 1, 3, 5) on the follower's own
+        # side -- a third or more ABOVE the leader (L004). #0095 admits the
+        # fifth as a target where the nearest root/third would plane.
         for k, lead_pl in zip(result, leader):
-            assert k.degree in {1, 3}, f"knot degree {k.degree} not root/third"
+            assert k.degree in {1, 3, 5}, (
+                f"knot degree {k.degree} not a I-chord tone"
+            )
             assert k.pitch_level >= lead_pl + 2, (
                 f"upper follower knot pl {k.pitch_level} not above "
                 f"leader pl {lead_pl}"

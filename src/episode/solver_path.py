@@ -57,6 +57,7 @@ def _find_path(
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
     cadence_strong_consonance: bool = False,
+    anti_planing_targets: list[int | None] | None = None,
 ) -> SolverResult | None:
     n: int = len(grid)
     # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
@@ -118,6 +119,7 @@ def _find_path(
     cfg_run_per_step: float = config.run_penalty_per_step
     cfg_contour_per_step: float = config.contour_cost_per_step
     cfg_figure_target: float = config.figure_target_cost
+    cfg_anti_planing: float = config.anti_planing_pull
     cfg_max_spacing: int = config.max_spacing
     cfg_beam_width: int = config.beam_width
     cfg_max_run: int = config.max_run
@@ -252,6 +254,9 @@ def _find_path(
         contour_t: int = contour_targets[t]
         figure_t: int | None = (
             figure_targets[t] if figure_targets is not None else None
+        )
+        anti_planing_t: int | None = (
+            anti_planing_targets[t] if anti_planing_targets is not None else None
         )
         chord_t: frozenset[int] | None = gp.chord_tones
         lt_deg: int | None = gp.leading_tone_degree
@@ -530,7 +535,14 @@ def _find_path(
                 # Figure-target cost (v1_4 Phase F): where a diminution
                 # figure shapes this position, its path replaces the
                 # generic contour pull.
-                if figure_t is not None:
+                if anti_planing_t is not None:
+                    # #0095: strong pull toward the substituted inverted
+                    # target, superseding the figure / contour pull here.
+                    d_ap: int = cpl - anti_planing_t
+                    if d_ap < 0:
+                        d_ap = -d_ap
+                    total_c += cfg_anti_planing * d_ap
+                elif figure_t is not None:
                     d_fig: int = cpl - figure_t
                     if d_fig < 0:
                         d_fig = -d_fig
@@ -770,6 +782,7 @@ def solve_episode_voice(
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
     cadence_strong_consonance: bool = False,
+    anti_planing_targets: list[int | None] | None = None,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -874,6 +887,13 @@ def solve_episode_voice(
             f"grid has {len(rhythm_grid)}"
         )
 
+    # Anti-planing targets length (#0095)
+    if anti_planing_targets is not None:
+        assert len(anti_planing_targets) == len(rhythm_grid), (
+            f"anti_planing_targets has {len(anti_planing_targets)} entries, "
+            f"grid has {len(rhythm_grid)}"
+        )
+
     # Opening position reachable
     assert pl_low <= 0 <= pl_high, (
         f"Opening position (pl=0) not in range [{pl_low}, {pl_high}]"
@@ -923,6 +943,7 @@ def solve_episode_voice(
         soft_last_pull=soft_last_pull,
         oriented_intervals=oriented_intervals,
         cadence_strong_consonance=cadence_strong_consonance,
+        anti_planing_targets=anti_planing_targets,
     )
 
     return result
