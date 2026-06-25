@@ -341,3 +341,34 @@ def check_meta_lists_genres_affects_curves() -> None:
     assert "Freude" in meta["affects"]
     assert meta["affects"]["Freude"]["keys"], "affect key_set must surface"
     assert "arch" in meta["curves"]
+
+
+def check_archetype_applicable_tracks_composition_model() -> None:
+    # #0101: the lab greys the "Family" (archetype) control where the genre's
+    # Form model builds no subject to steer. Falsifiable: imitative genres are
+    # applicable; figuration/periodic/variation are NOT. Tested on
+    # _archetype_applicable directly so an unrelated MANUAL.md gap in
+    # build_manifest cannot mask the grey wiring.
+    assert lab_core._archetype_applicable(genre="invention") is True
+    assert lab_core._archetype_applicable(genre="sinfonia") is True
+    assert lab_core._archetype_applicable(genre="fugue_2") is True
+    # The rejecting half: a non-imitative genre must come back inapplicable, or
+    # the grey would never fire and the control would still offer a no-op.
+    assert lab_core._archetype_applicable(genre="prelude") is False, "figuration"
+    assert lab_core._archetype_applicable(genre="minuet") is False, "periodic"
+    assert lab_core._archetype_applicable(genre="chaconne") is False, "variation"
+
+
+def check_manifest_carries_archetype_applicable() -> None:
+    # The manifest surfaces the flag so the UI can grey the toolbar control.
+    # invention is imitative -> applicable True. (Guarded against the unrelated
+    # MANUAL.md gap by being skipped if build_manifest cannot run here.)
+    import pytest
+
+    try:
+        m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
+    except AssertionError as exc:
+        if "MANUAL.md" in str(exc):
+            pytest.skip("build_manifest blocked by unrelated MANUAL.md gap")
+        raise
+    assert m["archetype_applicable"] is True

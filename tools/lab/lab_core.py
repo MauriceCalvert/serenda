@@ -438,7 +438,33 @@ def build_manifest(affect: str, genre: str) -> dict:
         # show-all sections separately; each comes out sorted).
         knobs.sort(key=lambda k: k["label"].lower())
         groups_out.append({**_group_head(group=group, affect=affect, genre=genre), "knobs": knobs})
-    return {"groups": groups_out}
+    # The toolbar "Family" (archetype) control steers the SUBJECT, which only
+    # the imitative Form model builds; figuration/periodic/variation fix
+    # archetype_bias=["scalar"] and ignore the pin (#0101). Surface the
+    # applicability so the UI can grey the control where it is genuinely inert,
+    # rather than offer a knob that no-ops (L021).
+    return {
+        "groups": groups_out,
+        "archetype_applicable": _archetype_applicable(genre=genre),
+    }
+
+
+def _archetype_applicable(genre: str) -> bool:
+    """True iff the genre's Form model honours the archetype pin (#0101).
+
+    Only the imitative model builds a subject the kopfmotiv archetype steer can
+    shape; figuration/periodic/variation fix the subject archetype to scalar and
+    consume the pin nowhere. Reads the genre's composition_model from data so a
+    new imitative genre is covered automatically. Defensive: external YAML."""
+    path: Path = ROOT / "data" / "genres" / f"{genre}.genre.yaml"
+    assert path.exists(), f"Genre file not found for manifest: {path}"
+    doc: object = load_yaml(path=path)
+    assert isinstance(doc, dict), f"Genre file must be a mapping: {path}"
+    model: object = doc.get("composition_model", "imitative")
+    assert isinstance(model, str), (
+        f"composition_model must be a string in {path}, got {model!r}"
+    )
+    return model == "imitative"
 
 
 def _group_head(group: dict, affect: str, genre: str) -> dict:

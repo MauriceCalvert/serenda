@@ -103,8 +103,15 @@ set `answer_key_path = None`.
 **Step 4 — Choose archetype.**
 
 If `brief` contains `"archetype"`, validate it is in `VALID_ARCHETYPES`
-and use it. Otherwise choose randomly from `archetype_bias` using
-`random.Random(seed + 1).choice(archetype_bias)`.
+and use it; set `archetype_pinned = True`. Otherwise choose randomly from
+`archetype_bias` using `random.Random(seed + 1).choice(archetype_bias)` and
+leave `archetype_pinned = False`.
+
+`archetype_pinned` is the determinism gate for the imitative kopfmotiv
+archetype steer (#0101): the steer biases subject SELECTION toward the pinned
+family only when the value was explicitly pinned, never on a seed draw. Corpus
+pieces do not pin `archetype`, so the engraved corpus stays byte-identical (A005)
+and only pinned lab outputs change.
 
 **Step 5 — Determine answer type from opening_degree.**
 

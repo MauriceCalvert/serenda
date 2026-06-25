@@ -329,6 +329,41 @@ GESTURE_MODE_CONGRUENCE_WEIGHT: float = (
 # gesture is capped here (current data peaks at 8 instantiations).
 KM_GESTURE_MAX_INSTANTIATIONS: int = 16
 
+# Archetype steer (#0101). When the brief EXPLICITLY pins `archetype`, the
+# kopfmotiv SELECTION is biased toward heads of that family. The bias rides the
+# POSITIONAL channel (the shuffle erases score for selection), so a matched
+# head is pulled forward in the shuffled pool by its match ratio in [0,1] scaled
+# by this weight. Large enough that a fully-matching head leads the pool ahead of
+# an unmatched one; the within-family relative shuffle order is preserved. Fires
+# only on a pin, so the unpinned corpus is byte-identical (A005).
+KM_ARCHETYPE_STEER_WEIGHT: float = 1000.0
+
+# Diatonic interval magnitudes that classify a candidate's family profile
+# (#0101). A step is a second, a third is a skip, a leap is >= a fourth (the
+# v8 enumerator's KM_LEAP_FLOOR_DIATONIC). These are the family fingerprints the
+# positional steer matches enumerated candidates against.
+KM_ARCHETYPE_STEP_INTERVAL:  int = 1  # |diatonic interval| of a scalar step
+KM_ARCHETYPE_THIRD_INTERVAL: int = 2  # |diatonic interval| of a triadic third
+
+# Sequence head constructor (#0101). A pinned `sequence` archetype builds the
+# kopfmotiv as a short cell restated at a fixed diatonic transposition, so the
+# head literally "repeats at a different pitch". The cell spans this many notes
+# (the repeat doubles it). The internal cell interval and the restatement
+# (transposition) interval are each drawn from these signed diatonic
+# vocabularies; the constructor enumerates every (internal, transposition) pair
+# with internal != transposition (the asymmetry that makes the repeat audible,
+# D006) and lets the e/f/g legality gates keep the heads that land chord tones
+# on strong beats. Ordered so the construction is deterministic.
+KM_SEQUENCE_CELL_NOTES:        int = 2   # notes in the cell before the restatement
+KM_SEQUENCE_CELL_INTERVALS:    tuple[int, ...] = (-1, 1, -2, 2)  # within the cell
+KM_SEQUENCE_TRANSPOSE_INTERVALS: tuple[int, ...] = (2, -2, 1, -1)  # of the restatement
+# A sequence whose cell and transposition are BOTH plain steps (a stepwise
+# neighbour figure) is only weakly a "sequence" -- it reads as a scale that
+# happens to restate. Its match coverage is scaled by this floor factor so a
+# leapier constructed sequence outranks it, keeping the pinned-sequence head
+# distinct from the pinned-scalar head. In (0, 1).
+KM_SEQUENCE_STEPWISE_FACTOR:   float = 0.5
+
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")
 STEPWISE_BONUS:           int = tunable_int("stepwise_bonus")
