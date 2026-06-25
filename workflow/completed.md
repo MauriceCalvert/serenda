@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-06-25 (20:24) — F0 prerequisites: voice_crossing topology scoping + consort re-render timbre (#0103, #0104)
+
+Landed the two hard prerequisites (F0) for the contrapuntal-function model
+(docs/Tier3_Design/contrapuntal_function_model.md), on branch s/cfunction
+(external worktree). Both touch checker-severity / lab-render only â€” no
+engraved-layer change, so both byte-identity guards are expected unchanged.
+
+**F0.a â€” #0103 (commit da4fd46).** The voice-crossing check fired the
+keyboard hand-identity rule (#0015) on every piece, flooding consort traces
+with bogus warnings. Added Scoring.voice_bodies() as the single body-id
+convention (hoisted the duplicated `body or name` out of voice_compass /
+voice_planning_band via a shared _voices_by_body, A007); threaded voice_bodies
+into check_piece -> _check_voice_crossing, which now visits shared-body pairs
+only via _shared_body_pair_selector. voice_bodies=None (partial fixtures,
+entry/CS pre-grid gates) keeps the historic all-pairs keyboard behaviour.
+Driver passes scoring.voice_bodies(). Spec updated. Two falsifiable fixtures:
+identical geometry, shared body still flagged, distinct bodies silent.
+
+**F0.b â€” #0104 (commit 438564b).** The lab intensity-slider re-render
+(rehumanise_wav) dropped the consort GM programs -> recorder consort played
+back as harpsichord. build_humanise_sidecar now persists a "programs" field;
+compose() computes the per-voice program map once and carries it into both the
+base .mid and the sidecar (A007); programs_from_sidecar reads it back (coerces
+str keys, None for old runs); rehumanise_wav threads it to _write_mid.
+Humanisation guide updated. Three falsifiable fixtures compose the exact
+reader->writer pair.
+
+validate.py OK (99 findings). TESTS NEED RUNNING: runtests.cmd + both
+byte-identity guards (python -m pytest tests/byte_identity_guard_test.py -q;
+SERENDA_MODEL_SNAPSHOT=1 python -m pytest -k snapshot) â€” F0 expects both
+GREEN/byte-identical (no engraved-layer change).
+
+Next: F1 (FunctionSchedule object, inert) is unblocked.
+
 ## 2026-06-25 (19:03) — Queue drain Wave 4 — #0099 closed; #0098 deferred
 
 ï»¿Parallel queue-drain, Wave 4 (final). Master had advanced under the drain to
