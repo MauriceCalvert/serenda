@@ -285,8 +285,23 @@ HUMANISATION_DEFAULT_INTENSITY: float = 0.35
 
 # Default playback tempo (quarter-note beats per minute) when neither the
 # genre nor the caller specifies one. A genre may set its own characteristic
-# tempo (e.g. a dance), exactly as it sets humanisation_intensity.
+# tempo (e.g. a dance), exactly as it sets humanisation_intensity. It is also
+# the bpm an UNMARKED affect (tempo_term is None, e.g. an urtext invention)
+# falls back to, so an unmarked piece still plays at a playable speed even
+# though no tempo word is printed (finding #0065).
 DEFAULT_TEMPO_BPM: int = 96
+
+# The closed set of Italian tempo terms an affect may carry as its tempo
+# *character* (ResolvedBrief.tempo_term, finding #0065). Normative and
+# cross-module: brief_resolver validates the affect YAML against it (faulty
+# external data is rejected at resolve time, not deep in the planner), and the
+# planner's term->bpm ladder is keyed by the same words. ``None`` is NOT a
+# member -- it is the first-class "leave the score unmarked" case, handled
+# outside this set. Keep in sync with planner.tempo._TERM_BASE_BPM.
+VALID_TEMPO_TERMS: frozenset[str] = frozenset({
+    "Grave", "Largo", "Larghetto", "Adagio", "Andante", "Maestoso",
+    "Moderato", "Allegretto", "Allegro", "Vivace", "Presto",
+})
 
 # The default performance profile: humanisation is the standard renderer,
 # applied to every composed .mid unless a caller opts out (the .note

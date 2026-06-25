@@ -6,6 +6,9 @@ mode:    minor
 key_character: dark
 key_set: [Cm, Dm, Em, Am]
 
+# Tempo character (finding #0065): heavy grief moves gravely.
+tempo_term: Grave
+
 interval_vocabulary:
   step_bias:            0.60
   max_leap_semitones:   9

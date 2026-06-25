@@ -11,6 +11,13 @@ mode:    major
 key_character: bright
 key_set: [C, G, D, A, F]
 
+# Tempo character (finding #0065): NONE. Full is the non-rhetorical, character-
+# free baseline (it carries no Affekt), so it carries no tempo word either --
+# the honest urtext-invention case where the engraved score is left unmarked
+# and the piece still plays at the historical default bpm. tempo_term is
+# absent (== null/None), which is first-class, not a defect.
+tempo_term: null
+
 interval_vocabulary:
   step_bias:            0.70
   max_leap_semitones:   7

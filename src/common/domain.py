@@ -503,8 +503,18 @@ class ResolvedBrief:
     humanisation_intensity: float = HUMANISATION_DEFAULT_INTENSITY
     # Playback tempo (quarter-note BPM), owned by the genre like the
     # humanisation knob: a dance carries its characteristic speed. The CLI
-    # may override it; absent both, DEFAULT_TEMPO_BPM applies.
+    # may override it; absent both, DEFAULT_TEMPO_BPM applies. Derived in the
+    # planner from tempo_term x metre x notes_per_bar (finding #0065) when the
+    # genre/CLI declare no explicit tempo.
     tempo_bpm:              int = DEFAULT_TEMPO_BPM
+    # Tempo *character* sourced from the affect tables (finding #0065): an
+    # Italian tempo term (e.g. "Allegro", "Grave") or None. The engraved score
+    # prints the term (never a bare number); None means "leave the score
+    # unmarked" -- the honest default for an urtext Bach invention, where a
+    # fabricated marking would be less authentic than nothing. The bpm above
+    # is derived FROM this term (intent flows down, D002/D005), not bucketed
+    # from the number.
+    tempo_term:             str | None = None
     anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
     # The composition_model (Form axis): the spine-grammar selector
     # (docs/Tier3_Design/genre_pluralism.md). "imitative" is today's
