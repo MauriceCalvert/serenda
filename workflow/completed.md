@@ -1,5 +1,49 @@
 # Completed
 
+## 2026-06-25 (11:04) — compose perf: parallelize subject continuation search (~3x on hard seeds)
+
+The invention compose (v1_freude_c, seed 3331, 30 bars) ran ~38s; ~90% was
+generate_pair and within that the SUBJECT continuation search
+(continuation.search_continuations) solved its fort/kad candidates in a SERIAL
+python loop -- ~32s of 65 fort + 109 kad CP-SAT solves -- while the
+countersubject search was already parallel.
+
+SHIPPED @ a0dc14b (master+maurice, byte-identical): each candidate is an
+independent num_workers=1 deterministic-time solve (#0020), so a split's ~8-18
+forts (then each feasible fort's first two kads) now solve on a shared pool
+(subject_generator.solve_pool.solve_batch), replaying the dedup / per-stratum /
+kad-attempt selection in the original order so the rng (split shuffles, then the
+consumer's _try_candidate draws) is untouched. The countersubject pool was
+folded into solve_pool too (one bounded pool; the two searches never overlap --
+the generator is paused at each yield while the per-candidate CS search runs).
+invention/3331: ~38s -> ~12s, byte-identical (invention 42/3331 + full + the
+generated pair all unchanged).
+
+NEGATIVE RESULTS (operator waived byte-identity, "pedal to the metal", A005 held
+throughout):
+- Cross-split BATCHING (pull split-jobs in growing parallel batches, eager
+  shuffle consumption): deterministic and a valid different subject, but it
+  OVER-SOLVES -- it eagerly solves km-candidates the lazy within-split search
+  skips (137 forts vs 65, 236 kads vs 114), and the parallelism does not pay for
+  the extra work. 15.5s > 12s. Reverted. The lazy-per-split + parallel-within-
+  split structure is the sweet spot.
+- Budget HALVING (SOLVER 800->400, CS 200->100): only ~2s (12.3 -> 10.1s) --
+  most solves finish before the budget, so only the budget-bound ones shorten --
+  while warnings rose (3331 4->6, 42 3->8: measurably rougher counterpoint).
+  Poor trade; reverted.
+
+CEILING: the residual ~12s is ~90% subject+CS pair generation, already 6.5x
+parallel; it is an inherently serial, thorough search (303 solves/pair). Further
+speed needs a real quality sacrifice for little gain.
+
+Bob (perceptual): nothing new to hear -- the shipped change is byte-identical;
+every invention renders exactly as before.
+
+Chaz (architectural): the shipped change is the within-split fan-out above; the
+load-bearing invariant is #0020's deterministic-time budget, which makes each
+solve a pure function of its model and licenses the concurrency. Batching and
+budget cuts were measured and rejected for the reasons logged.
+
 ## 2026-06-25 (01:32) — compose performance: 4.6x byte-identical (CS solves parallel + episode-DP memo + checker O(n^2)->O(n))
 
 Single compose (full/C/42) cut from ~48s to ~10.5s (4.6x), byte-identical
