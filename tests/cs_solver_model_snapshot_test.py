@@ -48,13 +48,15 @@ DETERMINISM VERDICT (see check_model_text_is_deterministic_run_to_run):
   integer creation index -- NO addresses, NO run-varying ids. Building the
   same context twice yields byte-identical text, so it IS a usable golden.
 
-OPT-IN: the golden-comparison case only runs under
-``SERENDA_MODEL_SNAPSHOT=1`` (``check_model_snapshot_matches_golden``); the
-run-to-run determinism case and the reachability assertions always run (they
-are cheap and need no committed golden). Regenerate the golden the same way
-the .note goldens regenerate:
-  SERENDA_MODEL_SNAPSHOT=1 SERENDA_REGEN_GOLDENS=1 \
-      python -m pytest tests/cs_solver_model_snapshot_test.py
+ALWAYS-ON (finding #0094): the golden-comparison case
+(``check_model_snapshot_matches_golden``) runs in EVERY plain ``pytest`` /
+runtests.cmd invocation -- it builds CpModels only (no full render), so its
+cost is acceptable for the default suite, and a contributor constraint-
+emission re-order fails the default run, not only under an env var. This
+mirrors cs_byte_identity_guard_test.py: the COMPARE is unconditional, only the
+REGEN (``check_regenerate_model_snapshot_goldens``) is env-gated. Regenerate
+the golden the same way the .note goldens regenerate:
+  SERENDA_REGEN_GOLDENS=1 python -m pytest tests/cs_solver_model_snapshot_test.py
 """
 
 import os
@@ -689,29 +691,28 @@ def check_model_text_is_deterministic_run_to_run(
 
 
 # ---------------------------------------------------------------------------
-# Optional golden snapshot. Opt-in via SERENDA_MODEL_SNAPSHOT=1. When also
-# SERENDA_REGEN_GOLDENS=1, (re)writes the goldens; otherwise compares. This is
+# Golden snapshot comparison -- ALWAYS-ON (finding #0094). The order golden is
 # the finer-grained proof instrument for the contributor refactor: if a CS
 # block moves and changes constraint EMISSION ORDER (even with identical final
-# bytes), this golden fails where the .note guard might not.
+# bytes), this golden fails where the .note guard might not. It builds CpModels
+# only (no full render) so it is cheap enough to run in the default suite,
+# matching the cs_byte_identity_guard_test.py convention: the COMPARE runs
+# unconditionally, only the REGEN is env-gated. This makes a contributor
+# re-order fail a plain ``pytest`` / runtests.cmd run, not only under
+# ``SERENDA_MODEL_SNAPSHOT=1``.
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("case", SNAPSHOT_CASES, ids=lambda c: c.label)
-def check_model_snapshot_matches_golden(
-    case: SnapshotCase, monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    if not os.environ.get("SERENDA_MODEL_SNAPSHOT"):
-        pytest.skip("set SERENDA_MODEL_SNAPSHOT=1 to run the model-snapshot golden")
-    text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+def _assert_text_matches_golden(case: SnapshotCase, text: str) -> None:
+    """Compare a captured (or perturbed) model text against ``case``'s committed
+    golden, asserting exact equality. This is the SINGLE comparison path the
+    always-on guard and the falsifiability self-test below both drive (A007), so
+    the self-test proves the guard the DEFAULT suite runs -- not a private
+    re-implementation of it."""
     golden: Path = _golden_path(case)
-    if os.environ.get("SERENDA_REGEN_GOLDENS"):
-        GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
-        golden.write_text(text, encoding="utf-8", newline="\n")
-        return
     assert golden.exists(), (
         f"{case.label}: model-snapshot golden {golden} is missing. Generate "
-        f"it with SERENDA_MODEL_SNAPSHOT=1 SERENDA_REGEN_GOLDENS=1 "
+        f"it with SERENDA_REGEN_GOLDENS=1 "
         f"python -m pytest tests/cs_solver_model_snapshot_test.py"
     )
     expected: str = golden.read_text(encoding="utf-8")
@@ -721,38 +722,87 @@ def check_model_snapshot_matches_golden(
         f"{case.golden_name}. If a contributor refactor RE-ORDERED CS "
         f"constraint emission, that is the regression this golden exists to "
         f"catch -- fix the refactor. If the change is intended and reviewed, "
-        f"regenerate with SERENDA_MODEL_SNAPSHOT=1 SERENDA_REGEN_GOLDENS=1 in "
-        f"the SAME commit."
+        f"regenerate with SERENDA_REGEN_GOLDENS=1 in the SAME commit."
     )
 
 
+def check_regenerate_model_snapshot_goldens(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """(Re)write every model-snapshot golden. Env-gated like the .note guard's
+    regen case so a normal run never rewrites a golden -- only an explicit
+    ``SERENDA_REGEN_GOLDENS=1`` does, in the SAME commit as an intended,
+    reviewed model change."""
+    if not os.environ.get("SERENDA_REGEN_GOLDENS"):
+        pytest.skip("set SERENDA_REGEN_GOLDENS=1 to (re)write the model goldens")
+    GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
+    for case in SNAPSHOT_CASES:
+        text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+        _golden_path(case).write_text(text, encoding="utf-8", newline="\n")
+
+
+@pytest.mark.parametrize("case", SNAPSHOT_CASES, ids=lambda c: c.label)
+def check_model_snapshot_matches_golden(
+    case: SnapshotCase, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
+    _assert_text_matches_golden(case=case, text=text)
+
+
 # ---------------------------------------------------------------------------
-# Falsifiability self-test (CLAUDE.md: a validator ships with a fixture it
-# must reject). Captures a real model text, mutates one line of it, and
-# asserts the exact equality the golden comparison relies on goes false. If a
-# future change made the snapshot order-insensitive or otherwise non-exact,
-# this self-test catches it -- a snapshot that cannot fail proves nothing.
-# Always runs (no golden file needed; mutates the freshly-captured text).
+# Falsifiability fixture (CLAUDE.md: a validator ships with a fixture it must
+# reject; finding #0094: the gate must BITE BY DEFAULT). This drives the EXACT
+# comparison path the always-on guard runs (``_assert_text_matches_golden``)
+# against a deliberately RE-ORDERED model text and asserts it raises. Because
+# the comparison reads the committed golden from disk and is itself unguarded,
+# a passing self-test here proves a contributor constraint-emission re-order
+# would FAIL a plain ``pytest`` run -- the structural guarantee #0094 demands.
+# A snapshot that cannot fail proves nothing.
 # ---------------------------------------------------------------------------
 
 
-def check_snapshot_rejects_a_reordered_constraint(
+def _reorder_two_constraints(text: str) -> str:
+    """Swap two adjacent ``constraints {`` blocks in proto text -- a faithful
+    stand-in for a contributor moving one CS constraint past another (the exact
+    emission-order regression the golden exists to catch). Returns text that
+    differs from ``text`` only by that re-order."""
+    marker: str = "constraints {"
+    blocks: list[int] = [
+        i for i, line in enumerate(text.splitlines()) if line.strip().startswith(marker)
+    ]
+    assert len(blocks) >= 2, (
+        "captured model text has fewer than two constraint blocks to swap -- "
+        "cannot stage an emission-order re-order for the falsifiability fixture"
+    )
+    lines: list[str] = text.splitlines()
+    first_start: int = blocks[0]
+    second_start: int = blocks[1]
+    second_end: int = blocks[2] if len(blocks) > 2 else len(lines)
+    head: list[str] = lines[:first_start]
+    block_one: list[str] = lines[first_start:second_start]
+    block_two: list[str] = lines[second_start:second_end]
+    tail: list[str] = lines[second_end:]
+    reordered: list[str] = head + block_two + block_one + tail
+    return "\n".join(reordered)
+
+
+def check_default_gate_rejects_a_reordered_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     case: SnapshotCase = SNAPSHOT_CASES[0]
     text: str = _capture_model_text(ctx=case.ctx, monkeypatch=monkeypatch)
-    lines: list[str] = text.splitlines()
-    assert len(lines) > 4, "captured model text is too short to perturb"
-    # Swap two adjacent lines -- the cheapest stand-in for an emission-order
-    # change. An order-SENSITIVE snapshot must see this as different text.
-    idx: int = len(lines) // 2
-    mutated_lines: list[str] = list(lines)
-    mutated_lines[idx], mutated_lines[idx + 1] = (
-        mutated_lines[idx + 1], mutated_lines[idx],
-    )
-    mutated: str = "\n".join(mutated_lines)
-    assert mutated != text, (
-        "swapping two adjacent proto-text lines produced identical text -- "
-        "the snapshot is order-INSENSITIVE and would not catch a CS "
+    # Sanity: the unperturbed capture matches the committed golden -- i.e. the
+    # always-on guard is GREEN before we perturb, so the rejection below is
+    # attributable to the re-order and not to a stale golden.
+    _assert_text_matches_golden(case=case, text=text)
+    reordered: str = _reorder_two_constraints(text=text)
+    assert reordered != text, (
+        "swapping two constraint blocks produced identical text -- the snapshot "
+        "is order-INSENSITIVE and the default gate would not catch a CS "
         "constraint-emission re-order, the exact regression it exists to flag"
     )
+    # Feed the re-ordered text through the SAME comparison the default suite
+    # runs. It must reject it -- proving the gate bites without SERENDA_MODEL_
+    # SNAPSHOT=1, against the committed golden, in a plain pytest run.
+    with pytest.raises(AssertionError):
+        _assert_text_matches_golden(case=case, text=reordered)
