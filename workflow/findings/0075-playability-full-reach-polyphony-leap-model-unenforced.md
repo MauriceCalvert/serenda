@@ -5,7 +5,7 @@ severity: low
 scope: checker
 rules: [A003, A006, D010, D011]
 blocked_by: [74]
-disposition: open
+disposition: implemented
 ---
 
 # Playability, full model: the reach / polyphony / leap schema is inert
@@ -112,3 +112,58 @@ the residual above.**
 
 Related: #0074, playability.md §7 (implementation status), §10 (gaps),
 voice_instrument_model.md §5.
+
+## Resolution
+
+Implemented 2026-06-25 on `drain-0075-playability-residual`. The two
+residual consumers are built in `src/forces/playability.py`; both are
+voice-agnostic (D011), reach the instrument through the data model (A003 /
+A006), and ship with the falsifiable fixtures they must reject
+(`tests/forces_playability_test.py`). Byte-identical to the composed
+corpus: no `src/` engine module imports `forces.playability`, so the live
+pipeline never fires these checks — the engraved-`.note` guard passes
+unchanged (`byte_identity_guard_test.py`, `-k "not sinfonia"`: 5 passed).
+
+**1. String-reach geometry consumer (`multistop_reachable`).** A
+double/multi-stop is reachable iff every sounding pitch is stoppable on a
+*distinct* string within `max_position` / `finger_reach` (`StringGeometry.
+stoppable_on`: a stopped pitch is `open + position_shift + finger_offset`,
+`0 <= position_shift <= max_position`, `finger_offset in finger_reach`),
+and the chosen strings form a **contiguous `combinable` run** within
+`max_gap` (ordered by string index, each consecutive pair combinable and
+gap <= max_gap — so the viol's three-string chord D2-G2-C3 is legal even
+though the outer pair is not, while a wide non-adjacent pair is not). The
+geometry is loaded onto `ActuatorReach.geometry` and feeds through
+`can_hold` -> `body_can_hold` -> `vertical_veto`. Owed fixture, REJECTED:
+an unreachable double-stop on the viol — two distinct pitches (39, 41)
+that lie in the D2 string's band alone, so they can only be stopped on the
+same string and the bow cannot sound both (`check_viol_unreachable_double_
+stop_is_rejected`, plus the wide-non-combinable and body-level
+`vertical_veto` variants).
+
+**2. Per-actuator `max_leap` consumer (`leap_veto` /
+`effective_leap_ceiling`).** The "which wins" question of §10 is resolved
+**both bind**: the per-instrument PHYSICAL ceiling (`actuators[].max_leap`)
+and the brief/affect STYLISTIC ceiling (`InstrumentProfile.max_leap`) come
+from independent sources and neither subsumes the other, so the effective
+ceiling is the stricter (`min`). Confirmed against §10, which only warns
+"must not assume the profile value already covers it" and decrees no
+precedence — `min` is the canonical reading consistent with that warning
+(a leap may exceed neither). §10 is updated to record the resolution. The
+per-actuator value is loaded onto `ActuatorReach.max_leap` (it was dropped
+before). Owed fixture, REJECTED: a per-actuator leap breach — a
+14-semitone leap on the viol bow exceeds the physical ceiling (12) even
+when the stylistic ceiling (24) would allow it (`check_per_actuator_leap_
+breach_is_rejected`), with the dual (`check_stylistic_leap_breach_is_
+rejected_even_within_physical`) proving the stylistic side binds too.
+
+**Schema shape checks added** (a consumer must answer for its data): the
+validator now rejects a missing/non-positive per-actuator `max_leap`, a
+missing/negative `max_position`, a `finger_reach` that is empty or omits
+`0`, a non-positive `max_gap`, and a `combinable` pair naming the same
+string twice — each with its own rejecting fixture.
+
+Test result: `forces_playability_test.py` 29 passed (was 13). The
+pre-existing toy fixtures were brought up to the stricter schema (they now
+carry `max_leap` and the geometry fields). `workflow/tools/validate.py`:
+clean.

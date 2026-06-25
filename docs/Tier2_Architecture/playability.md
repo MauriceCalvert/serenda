@@ -294,23 +294,27 @@ fields that the vertical veto needs:
 | `actuators[].reach.method` | `playability` | dispatch span / monophonic / strings |
 | `actuators[].reach.span` | `playability.ActuatorReach.can_hold` | keyboard hand-span veto |
 | `actuators[].max_simultaneous` | `playability.body_can_hold` | polyphony cap per actuator |
+| `actuators[].reach.strings` | `playability.multistop_reachable` | open-string stopping geometry |
+| `actuators[].reach.max_position` | `playability.StringGeometry.stoppable_on` | position-shift bound |
+| `actuators[].reach.finger_reach` | `playability.StringGeometry.stoppable_on` | finger-frame offsets |
+| `actuators[].reach.combinable` | `playability.multistop_reachable` | which strings the bow combines |
+| `actuators[].reach.max_gap` | `playability.multistop_reachable` | string-index gap bound |
+| `actuators[].max_leap` | `playability.leap_veto` | PHYSICAL leap ceiling (see §10) |
 | the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator |
 
-The veto is inert in the live engine (one monophonic line per voice, no
-chords today); it is the seam Phase 3c wires through the chordal solve.
+The veto and the geometry / leap consumers are inert in the live engine
+(one monophonic line per voice, no chords today); they are the seam
+Phase 3c wires through the chordal solve. The string-reach geometry
+(`multistop_reachable`) decides whether a double / multi-stop is
+physically reachable — every sounding pitch stoppable on a distinct
+string within `max_position` / `finger_reach`, the chosen strings a
+contiguous `combinable` run within `max_gap` — which is what makes a viol
+play differently from a violin in the model (#0075, was the residual).
+`leap_veto` reads the per-actuator `max_leap` and combines it with the
+stylistic ceiling per §10.
 
 ### Declared but inert (no consumer in `src/`)
 
-- The string-reach **geometry** — `strings` as a reach map, `max_position`,
-  `finger_reach`, `combinable` (as a *reachability* relation), `max_gap`.
-  The veto treats a `strings` actuator by `max_simultaneous` only; the
-  fret geometry is recorded but unenforced (no chordal string texture
-  exists). The schema validator does check its *shape* (the `strings` map
-  and `combinable` pairs). The residual slice of #0075.
-- `actuators[].max_leap` — never read. (The leap ceiling that *is*
-  enforced lives on `InstrumentProfile.max_leap`, which is resolved from
-  the brief/affect, not from these files — a separate path. The two
-  share a name and must not be confused.) The residual slice of #0075.
 - The `monophonic` flag on `Instrument` — the loader hard-codes it to
   `True` for the harpsichord hands; no YAML field feeds it.
 
@@ -338,14 +342,19 @@ fallback when no scoring supplies a band is `PIECE_DEFAULT_RANGE =
 
 ### Consequence for new instruments
 
-Adding an instrument file is purely additive and breaks nothing — no
-test enumerates or schema-validates the directory. But until a consumer
-exists, a new file contributes **only its `range`**, and only if a
-scoring loads it (none does outside the harpsichord). The fields that
-distinguish instrument families — reach geometry, chordal capacity —
-are recorded for the future, not active today. State this plainly when
-adding one; do not imply a viol plays differently from a violin in the
-current engine, because it does not.
+Adding an instrument file is purely additive and breaks nothing, but it
+is no longer unchecked: `validate_instrument_data` enumerates and
+schema-validates the whole directory (`forces_playability_test.py`), so a
+malformed file is rejected. Every field now has a **consumer** — range
+(driver), span / polyphony (the vertical veto), the string-reach geometry
+(`multistop_reachable`), and the per-actuator leap (`leap_veto`). What is
+still true is that the **live pipeline exercises only `range`**: it writes
+one monophonic line per voice, so the veto / geometry / leap consumers
+have nothing to fire on until a chordal texture emits a chord (Phase 3c).
+So a viol *would* play differently from a violin the moment a chordal
+string texture exists — the model now expresses the difference and the
+consumer reads it — but no current genre scores such a texture, so today
+the distinction is expressed-and-tested, not yet heard.
 
 ---
 
@@ -378,39 +387,46 @@ and texture rules independent of the instrument.
    to where the instrument stops being comfortable. Do **not** add
    `tessitura_*` unless a planning band distinct from the range is
    genuinely needed (the keyboard hand-split, §5).
-4. **Fill the reach block** even though it is inert (§7): it is the
-   documented intent and the reference for when the consumer is built.
-   For `strings`, ensure the open-string map keys are unique (use
-   scientific names if letters collide) and list only the string pairs
-   the bridge actually lets the bow sound together.
+4. **Fill the reach block** — it is now *consumed* (§7), not just
+   documented intent: `validate_instrument_data` rejects a malformed
+   block and `multistop_reachable` reads the geometry. For `strings`,
+   ensure the open-string map keys are unique (use scientific names if
+   letters collide), include `0` in `finger_reach` (the open / base
+   finger), and list only the string pairs the bridge actually lets the
+   bow sound together. Every actuator needs a positive `max_leap`.
 5. **A worked example — the bass viol.** `viol_bass.yaml` models the
    6-string *basse de viole* (viola da gamba), lute/viol tuning
    `D2 G2 C3 E3 A3 D4`. It differs from the violin in exactly the ways
-   the model can express: a 6-string set tuned in fourths-around-a-third
-   rather than 4 strings in fifths; a chromatic `finger_reach`
-   (`[0,1,2,3,4]`, fretted) rather than the violin's diatonic
-   `[0,2,3,5]`; `max_simultaneous: 3` for the flat bridge's three-string
-   chords rather than the violin's `2`. Every one of those distinctions
-   is currently inert (§7) — recorded so the viol is *right* when reach
-   enforcement lands, not so it sounds different today.
+   the model can express *and now enforce*: a 6-string set tuned in
+   fourths-around-a-third rather than 4 strings in fifths; a chromatic
+   `finger_reach` (`[0,1,2,3,4]`, fretted) rather than the violin's
+   diatonic `[0,2,3,5]`; `max_simultaneous: 3` for the flat bridge's
+   three-string chords rather than the violin's `2`. The string-reach
+   consumer (`multistop_reachable`) reads every one of those — so a viol
+   *would* play a chord the violin cannot — but the live pipeline emits no
+   chord yet, so the difference is expressed-and-tested, not yet heard
+   (§7).
 
-A validator that enforces this schema and rejects malformed files does
-not yet exist (§10) — author with care; the data is unchecked.
+`validate_instrument_data` enforces this schema and rejects malformed
+files (§10); the directory is checked on every test run. Author with
+care, but a malformed file now fails loudly rather than shipping silently.
 
 ---
 
 ## 10. Known gaps and inconsistencies
 
-- **Reach and polyphony unenforced.** The entire `reach` block,
-  `max_simultaneous`, and `actuators[].max_leap` have no consumer (§7).
-  The scoring path that loads non-harpsichord instruments now exists
-  (v1.7 Forces, `scoring_from_forces`), and the per-voice `range` clamp
-  is live (#0074). What is still missing is a playability evaluator that,
-  given a chord or a passage and an instrument, decides reachability from
-  the reach model — #0075. Until then the model under-constrains: any
-  pitch in a voice's compass is deemed playable regardless of chordal
-  density or string geometry (no consort voice emits a chord today, so
-  nothing fails on it yet).
+- **Reach and polyphony — now consumed (#0075 closed).** Every field of
+  the `reach` block, `max_simultaneous`, and `actuators[].max_leap` has a
+  consumer in `forces.playability` (§7): the vertical veto (span /
+  monophonic polyphony, Phase 2b), the string-reach geometry
+  (`multistop_reachable`: `strings` / `max_position` / `finger_reach` /
+  `combinable` / `max_gap` decide double-stop reachability), and the
+  per-actuator leap veto (`leap_veto`). All are inert in the live engine
+  (one monophonic line per voice — nothing emits a chord today), so each
+  ships with the fixture it must reject (`forces_playability_test.py`).
+  The seam Phase 3c wires through the chordal solve. Until a chordal
+  texture exists the model is fully *expressed* but unexercised by the
+  pipeline.
 - **Schema validator — landed (Phase 2b).** `forces.playability.
   validate_instrument_data` enumerates and validates `data/instruments/`
   in `tests/forces_playability_test.py`, rejecting a missing `range`, a
@@ -424,11 +440,18 @@ not yet exist (§10) — author with care; the data is unchecked.
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in
   D, recorder fingering pitch) will need the loader and schema extended.
-- **`max_leap` is overloaded.** The actuator field and
-  `InstrumentProfile.max_leap` share a name but come from different
-  sources (instrument file vs brief/affect) and only the latter is
-  enforced. A future reader of the actuator field must not assume the
-  profile value already covers it.
+- **`max_leap` is overloaded — both ceilings bind (resolved, #0075).**
+  The actuator field and `InstrumentProfile.max_leap` share a name but
+  come from different sources: the per-instrument **physical** ceiling
+  (what the body can reach, `actuators[].max_leap`) and the brief/affect
+  **stylistic** ceiling (what the affect permits,
+  `InstrumentProfile.max_leap`). Neither subsumes the other, so the "which
+  wins" question is answered: **BOTH bind, and the effective ceiling is
+  the stricter (min)** — a leap may exceed neither the physical limit nor
+  the stylistic one. `forces.playability.effective_leap_ceiling` /
+  `leap_veto` implement this; `leap_veto` names which of the two binds in
+  its veto string. A future reader of either field must not assume the
+  other already covers it.
 
 These are tracked as findings where a concrete repro exists; this
 section is the standing list so the gap between schema and engine is
