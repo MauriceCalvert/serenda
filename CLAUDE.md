@@ -33,8 +33,17 @@ what keeps the merges race-free.
   `master`.** A session never commits to it, fast-forwards it, or syncs it. The
   operator pulls `master` into `maurice` (`git merge --ff-only master`) when their
   own tree is clean, at their convenience.
-- Prune your worktree per the documented procedure when done; never
-  `git worktree remove` and never delete the folder (the operator does that).
+- **Prune your own worktree once `master` is confirmed at your branch tip.**
+  The worktree is external (a sibling of the repo, never your cwd), so the
+  session removes it itself — no longer the operator's job. Only after the ff
+  has landed and `git log -1 master` shows your commit: unlink any fluidsynth
+  junction first (link-only — never recurse into the junction), then
+  `git worktree remove serenda-wt\<topic>`, `git branch -d s/<topic>` (safe
+  delete — it is merged, so `-d` not `-D`), and `git worktree prune`. Never
+  prune before the ff lands on `master`: that ff is the only confirmation the
+  work is safe. If `remove` leaves an empty folder behind (a file lock or a
+  stale junction), leave the folder — `git worktree prune` clears the admin
+  record and the operator removes the husk.
 
 ## Work Tracking
 
