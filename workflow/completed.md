@@ -420,6 +420,29 @@ SERENDA_MODEL_SNAPSHOT=1 python -m pytest -k snapshot) â€” F0 expects both
 GREEN/byte-identical (no engraved-layer change).
 
 Next: F1 (FunctionSchedule object, inert) is unblocked.
+## 2026-06-25 (23:43) — Sinfonia retargeted to flute/clarinet/bassoon wind trio
+
+Retargeted the three-voice sinfonia forces from the alto/tenor/bass recorder
+consort to a stepped flute/clarinet/bassoon wind trio, for the SINE / Berlin
+Free Orchestra render path (recorders absent from the baroque libraries; a
+same-register set such as flute/oboe/bassoon collides â€” three imitative voices
+need stepped registers, TV-3 amended 2026-06-25).
+
+- sinfonia.genre.yaml: forces [flute_concert, clarinet, bassoon]
+- clarinet.yaml: new (middle voice, gm_program 71)
+- flute_concert.yaml: compass [62,83] -> [60,91] (the B5 ceiling was
+  unrealistically low and clipped the subject top, producing spurious range
+  faults); gm_program 73
+- bassoon.yaml: gm_program 70 (truthful audition)
+- brief_resolver_test assertion -> winds; stale consort comment fixed;
+  three_voice_texture.md TV-3 amendment
+
+Pipeline: seeds 13/256 compose clean; seed 42 has 2 parallel octaves
+(clarinet/bassoon overlap). Auditioned through SINE/BFO per-voice in Reaper.
+PENDING (operator runs tests): sinfonia byte-identity goldens need regen
+(SERENDA_REGEN_GOLDENS=1) since the composition changed, and the full suite
+needs re-running. The flute compass change may touch any test asserting
+[62,83].
 
 ## 2026-06-25 (19:03) — Queue drain Wave 4 — #0099 closed; #0098 deferred
 

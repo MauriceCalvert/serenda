@@ -1,11 +1,20 @@
 # Concert flute (traversière) playability constraints
 # See: docs/Tier2_Architecture/playability.md
+#
+# Compass C4–G6: the flute's effortless range, with only the strained
+# altissimo above G6 trimmed off. (The earlier [62,83] cap was unrealistically
+# low — B5 is mid-range for a flute — and clipped the subject's natural top,
+# producing spurious range faults when the sinfonia moved off the recorders.)
 
 name: flute_concert
 
+# General MIDI program 73 (Flute) for a truthful rendered audition — the
+# wind trio plays its scored timbre, not the harpsichord default (#0104).
+gm_program: 73
+
 actuators:
   - name: breath
-    range: [62, 83]
+    range: [60, 91]
     max_simultaneous: 1
     max_leap: 12
     reach:

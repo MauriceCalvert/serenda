@@ -27,8 +27,11 @@ from exordium.exordium_writer import (
 )
 from subject_generator.subject_writer import degrees_to_midi_with_octave
 
-# The real sinfonia consort (briefs/sinfonia_probe.yaml forces): an
-# alto / tenor / bass recorder, each its own physical body.
+# A recorder consort (alto / tenor / bass), each its own physical body. This
+# was the original #0079 case and remains the falsifiability fixture because
+# its ranges exhibit the below-floor defect; the sinfonia default has since
+# moved to a flute/oboe/bassoon wind trio (2026-06-25), but the register-floor
+# logic is instrument-agnostic, so the recorder band still proves it has teeth.
 _ALTO: tuple[int, int] = (65, 88)
 _TENOR: tuple[int, int] = (60, 83)
 _BASS: tuple[int, int] = (53, 76)

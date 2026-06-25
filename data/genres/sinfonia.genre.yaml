@@ -9,12 +9,15 @@ humanisation_intensity: 0.35
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         3
-# Forces axis (three_voice_texture.md TV-3): an alto/tenor/bass recorder
-# consort, one monophonic instrument per voice, top to bottom. Each recorder
-# IS one voice, so there is no three-voices-on-two-hands problem. Voiced down
-# off the soprano (operator audition 2026-06-23: the soprano read squeaky); the
-# alto/tenor/bass band sits in a warmer register.
-forces:              [recorder_alto, recorder_tenor, recorder_bass]
+# Forces axis (three_voice_texture.md TV-3, amended 2026-06-25): a stepped
+# flute / clarinet / bassoon wind trio, one monophonic instrument per voice,
+# top to bottom. Each wind IS one voice on its own body, so there is no
+# three-voices-on-two-hands problem (G3 stays dissolved). Replaces the
+# alto/tenor/bass recorder consort. Stepped registers (NOT three winds of the
+# same register, which collide): flute_concert [60,91] top, clarinet [50,82]
+# middle, bassoon [34,69] bottom. Renders on the (free) Berlin Free Orchestra
+# in SINE; all three are standard orchestral winds it carries.
+forces:              [flute_concert, clarinet, bassoon]
 subject_length_bars: 3
 # Per-additional-voice (len == voice_count - 1): the imitative model
 # reads one entry interval per voice beyond the first. Three voices =

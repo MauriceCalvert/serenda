@@ -6,6 +6,10 @@
 
 name: bassoon
 
+# General MIDI program 70 (Bassoon) for a truthful rendered audition — the
+# wind trio plays its scored timbre, not the harpsichord default (#0104).
+gm_program: 70
+
 actuators:
   - name: breath
     range: [34, 69]

@@ -152,14 +152,14 @@ def check_minor_brief_journey_keeps_minor_tonic(dirs):
 
 
 def check_forces_valid_consort_resolves(dirs):
-    """The sinfonia consort names three real recorders — it resolves and
+    """The sinfonia wind trio names three real instruments — it resolves and
     carries the binding through to ResolvedBrief.forces (2c)."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
         brief={"genre": "sinfonia"},
     )
-    assert result.forces == ("recorder_alto", "recorder_tenor", "recorder_bass")
+    assert result.forces == ("flute_concert", "clarinet", "bassoon")
 
 
 def check_forces_unknown_instrument_rejected_at_resolve(dirs):
