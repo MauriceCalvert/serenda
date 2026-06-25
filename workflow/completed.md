@@ -1,5 +1,52 @@
 # Completed
 
+## 2026-06-25 (18:04) — Queue drain Wave 2 — #0080 + #0101 integrated; #0098 held; #0102 filed
+
+ï»¿Parallel queue-drain, Wave 2. Bob-quality gate (not byte-identity). Three
+workers ran off master on external worktrees; two integrated, one held.
+
+INTEGRATED:
+- #0080 (s/chordal-texture): the Phase-3c chordal homophony generator. A
+  registry-dispatched `chordal` composition_model subclassing FigurationModel,
+  a new chorale genre + brief. The continuo bass is frozen PRIOR context
+  (OD-1); the upper voices are voice-led as a unit through the frozen-fold
+  solve_episode_voice (the approach-A core), so all parallel/spacing/dissonance
+  vetoes fire at source (D004/D010). 3b rhythm: bass holds the downbeat, chords
+  answer just after, so no offset is shared by all voices. chorale_C_42: 0
+  coincident_attack, 0 parallel_perfect, 0 spacing, veto clean. Falsifiable: a
+  block-chord stamp must FAIL the parallel check. Existing corpus byte-identical.
+- #0101 (s/archetype-knob): the lab Family knob now STEERS the subject for
+  imitative genres (was provenance-only). On an explicit archetype pin, the
+  kopfmotiv positional channel is biased per family ? scalar/triadic/compound by
+  diatonic-profile classification, chromatic by activating the dormant
+  head-gesture path, sequence by a NEW transposed-cell head constructor. The lab
+  greys the control for figuration/periodic/variation. Determinism: fires ONLY on
+  a pin, so the unpinned corpus is byte-identical (guard unchanged). Five pinned
+  families now engrave five DISTINCT heads.
+
+HELD (regression ? sent back to refine):
+- #0098 (s/subject-span-fit): the compass-fit re-span fixes range faults on
+  seeds 7/256 (8->0 each) BUT regresses the canonical sinfonia_C_42 from 0
+  errors to 4 parallel_perfect ? its tighter line-span SOFT target reshapes even
+  in-compass subjects (seed 42 fit already), squeezing the consort voices into
+  parallels. Fails the same-or-better gate on the audition piece. Refinement:
+  least-intervention ? leave in-compass subjects byte-identical, re-span only the
+  genuinely-too-wide seeds, and do not manufacture parallels. Branch retained.
+
+INTEGRATOR FIXES / DEBT FOUND:
+- Fixed a Wave-1 regression: #0095's anti_planing_pull leaf had no MANUAL.md
+  paragraph, so build_manifest threw and 9 lab_core tests failed on master.
+  Documented the knob; lab_core green (24/24).
+- Filed #0102: the earlier #0092 CS-suspension restore left 11 two-voice CS
+  tests red on master (stale consonance/invertibility invariants +
+  un-regenerated cs_byte_identity goldens). Pre-existing; not silently
+  regenerated ? it needs an invertibility-invariant judgment (possibly ear).
+
+Verification: all three workers' falsifiable tests pass on the merged tree
+(#0080/#0101 + lab fix, 57 + 24); byte_identity goldens byte-identical to
+master (no corpus change); sinfonia_C_42 0 errors; validate.py OK (97 findings).
+Full runtests.cmd still owed before final, per standing preference.
+
 ## 2026-06-25 (16:38) — Queue drain Wave 1 — #0096/#0097/#0100/#0095/#0065 integrated
 
 ï»¿Parallel queue-drain, Wave 1 of N. Operator ruling this session: the
