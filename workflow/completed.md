@@ -1,35 +1,15 @@
 # Completed
 
-## 2026-06-25 (11:17) — model-snapshot gate now default-on
+## 2026-06-25 (11:31) — Queue-drain Lane M — #0068 #0093 #0094 #0075 (cascade #0096)
 
-Closed finding #0094. The CP-SAT model-snapshot order-golden compare
-(tests/cs_solver_model_snapshot_test.py::check_model_snapshot_matches_golden)
-was SKIPPED unless SERENDA_MODEL_SNAPSHOT=1, so a plain pytest / runtests.cmd
-run did not enforce CS constraint-emission byte-identity. Made the compare
-ALWAYS-ON, matching the cs_byte_identity_guard_test.py convention: the COMPARE
-runs unconditionally, only the REGEN is env-gated (SERENDA_REGEN_GOLDENS=1).
-Chose always-on over a pre-commit hook because a fresh checkout has no hook
-installed, whereas an always-on test cannot be silently bypassed.
+Lane M of the queue-drain orchestration: four mechanical / byte-identical findings drained in parallel by worktree-isolated agents, integrated linearly onto `lanem` and fast-forwarded to master+maurice.
 
-Compare logic factored into a shared _assert_text_matches_golden(case, text)
-so the always-on guard and the falsifiability fixture drive ONE comparison
-path (A007). Regen split into check_regenerate_model_snapshot_goldens. Module
-docstring updated (the OPT-IN paragraph now documents always-on + the regen
-recipe) â€” doc drift is a defect.
+- **#0068** lab knob help â€” verified the MANUAL.md-derived implementation (already shipped at b50dd45) against the full contract: 4 falsifiable validators green and proven non-vacuous, 120/120 knob ids anchored, manifest.yaml prose fully retired. Closed.
+- **#0093** Tier4 solver spec â€” re-synced docs/Tier4_Specs/subject_generator.md to solver.py/solver_seam.py (return is tuple[degrees, pitch_levels]; live ObjectiveWeights; new CounterpointWeights subsection; removed dead oblique_motion_bonus / ascending_bias / allow_suspensions). Cascade: filed #0096.
+- **#0094** model-snapshot gate â€” made the CP-SAT order-gate default-on (removed the SERENDA_MODEL_SNAPSHOT=1 skip; regen now gated on SERENDA_REGEN_GOLDENS=1). New fixture re-orders a model and fails the DEFAULT suite (proven empirically by perturbing solver.py).
+- **#0075** playability residual â€” wired the viol/violin string-reach geometry consumer (combinable/max_position/finger_reach/max_gap) and the per-actuator max_leap consumer; effective leap ceiling = min(physical, stylistic), confirmed against playability.md Â§10. Fixtures reject an unreachable double-stop and a per-actuator leap breach. Docs Â§7/Â§9/Â§10 + voice_instrument_model.md Â§5 updated.
 
-Falsifiable (CLAUDE.md): check_default_gate_rejects_a_reordered_model captures
-a real model, asserts it matches the golden, re-orders two adjacent
-constraints { } blocks, and feeds the result through the SAME comparison the
-default suite runs, asserting it raises. Verified empirically by temporarily
-swapping add_min_equality/add_max_equality emission order in solver.py: all 5
-golden-compare cases FAILED a plain pytest run (they would have SKIPPED
-before); reverted byte-identical.
-
-Byte-identity: no src/ change; snapshot goldens untouched (regen reproduces
-them byte-for-byte); no engraved .note affected. Default run: 17 passed,
-1 skipped (the env-gated regen). validate.py: OK (90 findings).
-
-Full suite (runtests.cmd) NOT run by me â€” flag for the operator.
+Byte-identity: all four leave the engraved .note corpus unchanged (byte_identity_guard 35 passed incl. sinfonia consort). Cascade finding #0096 (dead OBLIQUE_MOTION_BONUS constant, src/subject_generator) filed open.
 
 ## 2026-06-25 (11:04) — compose perf: parallelize subject continuation search (~3x on hard seeds)
 
