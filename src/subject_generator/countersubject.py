@@ -1,10 +1,7 @@
 """Phase 4: Countersubject generation via CP-SAT with transformed kopfmotiv prefix."""
 
 import logging
-import os
 import random
-import threading
-from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 
 from common.domain import ResolvedBrief, SubjectZones
@@ -41,6 +38,7 @@ from subject_generator.rhythm_enum import (
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
 )
+from subject_generator.solve_pool import SOLVE_WORKERS, solve_batch
 from subject_generator.solver import (
     CounterpointSpec,
     CounterpointWeights,
@@ -49,7 +47,6 @@ from subject_generator.solver import (
     ObjectiveWeights,
     RegisterBounds,
     SolverContext,
-    solve_pitch_sequence,
 )
 from subject_generator.transform import (
     TransformResult,
@@ -60,39 +57,6 @@ __all__ = ["double_counterpoint_dud_beats", "generate_countersubject"]
 
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-# CS rhythm candidates are solved in parallel (see _solve_best_cs_safe). Each
-# solve is independent and bounded by CP-SAT DETERMINISTIC time (#0020), so its
-# incumbent does not depend on how many sibling solves share the machine --
-# concurrency is byte-identical, only faster. Default to one worker per core; a
-# multi-seed batch (compose_cli's ProcessPool) sets SERENDA_CS_SOLVE_WORKERS
-# lower so the per-process pools do not oversubscribe the shared cores.
-_CS_SOLVE_WORKERS: int = max(
-    1, int(os.environ.get("SERENDA_CS_SOLVE_WORKERS", os.cpu_count() or 1))
-)
-
-# A single process-wide pool shared by ALL countersubject solves, across every
-# concurrent pair attempt. One bounded pool means overlapping attempts funnel
-# their CS solves through the SAME cores, instead of each attempt spawning its
-# own _CS_SOLVE_WORKERS-thread pool and oversubscribing the machine. That lets
-# generate() run attempts concurrently (overlapping the serial subject solves)
-# while the CS solves still collectively use the cores at most once over. Lazily
-# built; never explicitly shut down (concurrent.futures' atexit joins it at
-# interpreter exit). Determinism is unaffected -- each solve is num_workers=1
-# under a deterministic-time budget (#0020), independent of the pool.
-_cs_pool: ThreadPoolExecutor | None = None
-_cs_pool_lock: threading.Lock = threading.Lock()
-
-
-def _shared_cs_pool() -> ThreadPoolExecutor:
-    global _cs_pool
-    if _cs_pool is None:
-        with _cs_pool_lock:
-            if _cs_pool is None:
-                _cs_pool = ThreadPoolExecutor(
-                    max_workers=_CS_SOLVE_WORKERS, thread_name_prefix="cs_solve",
-                )
-    return _cs_pool
 
 _CS_WEIGHTS_CACHE: dict[str, int] | None = None
 
@@ -539,14 +503,11 @@ def _solve_best_cs_safe(
     best_result: tuple[list[int], list[int], list[Fraction]] | None = None
     best_score: int = -1
     n_feasible: int = 0
-    pool: ThreadPoolExecutor = _shared_cs_pool()
-    batch_size: int = max(1, min(len(cs_rhythms), _CS_SOLVE_WORKERS))
+    batch_size: int = max(1, min(len(cs_rhythms), SOLVE_WORKERS))
     for batch_start in range(0, len(cs_rhythms), batch_size):
         batch: list[list[Fraction]] = cs_rhythms[batch_start:batch_start + batch_size]
         ctxs: list[SolverContext] = [_ctx_for(r) for r in batch]
-        solutions: list[tuple[list[int], list[int]] | None] = list(
-            pool.map(lambda c: solve_pitch_sequence(ctx=c), ctxs)
-        )
+        solutions: list[tuple[list[int], list[int]] | None] = solve_batch(ctxs)
         early_exit: bool = False
         for cs_rhythm, solution in zip(batch, solutions):
             if solution is None:
