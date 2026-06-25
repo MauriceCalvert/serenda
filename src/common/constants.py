@@ -594,6 +594,27 @@ SIMULTANEITY_DEFAULT: str = "independent"
 VALID_LEAD_STRATEGIES: frozenset[str] = frozenset({"round_robin", "woven"})
 LEAD_STRATEGY_DEFAULT: str = "round_robin"
 
+# Contrapuntal-function vocabulary (the function/role layer of the Texture
+# axis, docs/Tier3_Design/contrapuntal_function_model.md FD-5). Each free voice
+# holds one of these per phrase; the function shapes its attack grid and
+# melodic cost, and hands off between voices over the piece so the texture
+# reads as direction and conversation rather than N co-equal lines. Normative
+# and cross-module — the planner builds the schedule (function_schedule.py),
+# the executor's realiser family dispatches on it (F3). The per-function
+# realiser/grid PROFILES are data (data/texture/functions.yaml, A003); these
+# names are the normative vocabulary the data must mirror (a test asserts they
+# agree). `pedal` / `free` are deferred (FD-5): a static-harmony low filler is
+# the pedal today.
+FUNCTIONS: frozenset[str] = frozenset(
+    {"lead", "follower", "walking", "filler"})
+LEAD_FUNCTION: str = "lead"
+FOLLOWER_FUNCTION: str = "follower"
+# The harmonic-foundation functions (§3.2): the consort's bass floor is
+# present every phrase iff the lowest active slot holds one of these. The
+# #0081/#0079 guard — the consort can never again lose its foundation.
+FOUNDATION_FUNCTIONS: frozenset[str] = frozenset({"walking", "filler"})
+FUNCTIONS_PATH: Path = _ROOT / "data" / "texture" / "functions.yaml"
+
 # Imitative-model knob vocabularies (the subject/answer geometry the
 # imitative composition_model validates from the genre YAML). Kept here per
 # the constants law so the imitative strategy and the shared brief_resolver

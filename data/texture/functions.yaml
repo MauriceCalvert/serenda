@@ -1,0 +1,18 @@
+# The contrapuntal-function vocabulary — the function/role layer of the
+# Texture axis (docs/Tier3_Design/contrapuntal_function_model.md FD-5, §3.1).
+#
+# Each free voice holds one of these functions per phrase. A function names:
+#   realiser  the executor producer that realises it (the registry key, F3)
+#   thematic  whether it carries thematic material (lead/follower do; the
+#             follower carries it REFERENTIALLY — it needs the lead's recent
+#             motif as input, FD-5/§3.4)
+#
+# The keys mirror common.constants.FUNCTIONS (the normative vocabulary); a
+# test asserts they agree, so the data and the constant cannot drift (A003).
+# `pedal` / `free` are deferred (FD-5): a static-harmony low `filler` is the
+# pedal behaviour today.
+functions:
+  lead:     { realiser: lead,     thematic: true }
+  follower: { realiser: follower, thematic: true }
+  walking:  { realiser: walking,  thematic: false }
+  filler:   { realiser: filler,   thematic: false }
