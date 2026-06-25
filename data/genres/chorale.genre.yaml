@@ -1,0 +1,39 @@
+name:                chorale
+composition_model:   chordal
+# The Texture-axis case-3 genre (voice_instrument_model.md §6, finding #0080):
+# a homophonic keyboard chorale — chords moving together over a continuo bass,
+# voice-led from chord to chord. Same figuration SPINE as the prelude (subject-
+# free, progression-driven), but the grid is voiced as a block, not a figure.
+humanisation_intensity: 0.35
+default_affect:      Full
+metre:               [4, 4]
+# Three voices: two upper chord voices over a continuo bass. voice_count - 1
+# upper voices attack together (the chord); the bass is frozen/syncopated.
+voice_count:         3
+# The Texture knob (Phase 3a): voices attack together as a chord over a bass.
+# This opts the genre INTO the chordal render path and the 3b max-coincident-
+# attacks guard; every other genre defaults to independent and is unchanged.
+simultaneity:        chordal
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# The default keyboard Forces (no `forces:` -> the harpsichord pair): the
+# single-body keyboard is exactly the 2b vertical_veto target (two hands /
+# hand-span). A chordal genre realised on a keyboard is the case the playability
+# seam (#0075) was built for.
+
+# A chordal genre carries NONE of the imitative subject/answer knobs: like the
+# prelude it opens cold on the grid and never states a subject (brief_resolver
+# gates those knobs on composition_model).
+
+# The chorale key plan: tonic-framed, no subject/answer exposition pair.
+# brief_resolver builds [I] + this + [I]; the I -> V -> I arc is the smallest
+# credible homophonic journey.
+development_journey_major: [V]
+development_journey_minor: [v]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

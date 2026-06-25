@@ -47,6 +47,7 @@ from episode.render_solve import (
 from episode.render_types import InteriorOuter, StartSeam
 from episode.rhythm_transform import TransformedGrid
 from episode.solver_constraints import _vertical_dissonant
+from episode.solver_types import PERFECT_INTERVAL_CLASSES
 from planner.harmonic_planner import (
     chord_degrees_in_frame,
     slot_at,
@@ -536,11 +537,22 @@ def _consonant_interior_knot_pl(
     pl_high: int,
     mode: str,
     chord_tones: frozenset[int],
+    imperfect_against: InteriorOuter | None = None,
 ) -> int:
     """The interior pitch level (offset from `mid_base_pos`) to PIN the knot at
     `onset` to: the level nearest the register anchor (pl 0) whose degree is
     consonant against EVERY frozen outer sounding there, oriented by realised
     register (#0100).
+
+    `imperfect_against` (the chordal boundary invariant, #0080): when given, the
+    pinned vertical must also be an IMPERFECT consonance (a third / sixth, not a
+    unison / octave / fifth) against that one outer sounding here. A span's
+    boundary chord pinned imperfect against the bass cannot start or end a
+    parallel PERFECT into the adjacent stamp — the same imperfect-endpoint
+    invariant the figuration renderer uses to keep its span/cadence seams
+    parallel-clean. When no level is both consonant-against-all and imperfect-
+    against that outer, the imperfect requirement is dropped (D015: realise, the
+    checker owns the residue) rather than failing to pin a knot.
 
     The interior knots were formerly hard-pinned to pl 0 -- the local tonic
     (`open_deg`) -- blind to the outer voices' verticals. At a pre-dominant
@@ -590,7 +602,28 @@ def _consonant_interior_knot_pl(
     consonant: list[int] = [p for p in candidates if _consonant_at(p)]
     if not consonant:
         return 0
-    # Among the consonant levels nearest the anchor, prefer a chord tone.
+
+    def _imperfect_at(p: int) -> bool:
+        # True iff this interior level is an imperfect consonance (degree class
+        # not a unison/octave/fifth, PERFECT_INTERVAL_CLASSES) against the
+        # designated outer sounding here, oriented by realised register.
+        assert imperfect_against is not None
+        interior_pos: int = mid_base_pos + p
+        interior_deg: int = ((open_deg - 1 + p) % 7) + 1
+        outer_deg, outer_pos = _outer_at_onset(o=imperfect_against, onset=onset)
+        if outer_pos > interior_pos:
+            up_d, lo_d = outer_deg, interior_deg
+        else:
+            up_d, lo_d = interior_deg, outer_deg
+        return (up_d - lo_d) % 7 not in PERFECT_INTERVAL_CLASSES
+
+    if imperfect_against is not None:
+        imperfect: list[int] = [p for p in consonant if _imperfect_at(p)]
+        if imperfect:
+            consonant = imperfect
+
+    # Among the (consonant, optionally imperfect) levels nearest the anchor,
+    # prefer a chord tone.
     consonant.sort(
         key=lambda p: (
             abs(p),
@@ -642,26 +675,48 @@ def layer_interior_voice(
     top_voice: int,
     phrase_start: float = 0.0,
     phrase_end: float = 1.0,
+    register_target_midi: int | None = None,
+    boundary_imperfect_against: InteriorOuter | None = None,
 ) -> list[Note]:
-    """Solve a free interior voice against the two frozen prior voices `outers`
-    and return its spelled Notes. The interior rides the MERGED grid of the
-    outers (so every realised outer vertical lands on an interior position),
-    opens/closes on its register anchor (pl 0, the interior free, D005), and is
-    solved by the frozen-fold single-voice solver with oriented intervals — the
-    SAME solve the episode middle uses, so the stamp interior is a real moving
-    line, not a static chord pad. Always sounds: hard solve preferred, the
-    guaranteed-feasible relaxation as the D015 backstop."""
+    """Solve a free voice against the frozen prior voices `outers` and return
+    its spelled Notes. The voice rides the MERGED grid of the outers (so every
+    realised outer vertical lands on one of its positions), opens/closes on its
+    register anchor (pl 0, the line free, D005), and is solved by the frozen-fold
+    single-voice solver with oriented intervals — the SAME solve the episode
+    middle uses, so the line is real moving counterpoint, not a static chord pad.
+    Always sounds: hard solve preferred, the guaranteed-feasible relaxation as
+    the D015 backstop.
+
+    `register_target_midi` chooses the band the voice is anchored in. None (the
+    default) anchors it on the MEAN realised pitch of the outers, so it sits
+    BETWEEN them — the interior-voice case (a consort middle, a cadence/entry
+    inner voice, #0081). A chordal upper voice instead sits ABOVE the continuo
+    bass, so the chordal renderer passes its own high/mid register target and the
+    voice is anchored there rather than collapsing onto the bass.
+
+    `boundary_imperfect_against` (the chordal seam invariant, #0080): when given,
+    the voice's open/close knots are pinned to a chord tone IMPERFECT against that
+    outer (the bass), so the span's boundary verticals between this voice and the
+    bass are a third/sixth, never a perfect — a span boundary then cannot start or
+    end a parallel perfect into the adjacent stamp (the figuration model's
+    imperfect-endpoint invariant, applied to the chordal top voice). None (the
+    default) keeps the historic consonant-only pin, byte-identical."""
     open_deg: int = MIDDLE_VOICE_ANCHOR_DEGREE
     root_pc, _mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    # Anchor the interior in the register the outer voices actually occupy this
-    # stamp (their mean realised pitch), so it sits BETWEEN them and does not
-    # cross the bass when the cadence places the bass high (#0081).
-    outer_midis: list[int] = [
-        diatonic_pos_to_midi(pos=o.base_pos + pl, root_pc=root_pc, scale=scale)
-        for o in outers for pl in o.pitch_levels
-    ]
-    target_centre: float = sum(outer_midis) / len(outer_midis)
+    # Anchor the voice in its register target. The default is the register the
+    # outer voices occupy (their mean realised pitch), so an interior voice sits
+    # BETWEEN them and does not cross the bass when the cadence places the bass
+    # high (#0081); a caller placing a voice above the frozen context (a chordal
+    # upper voice) passes an explicit target so it is seated in its own band.
+    if register_target_midi is not None:
+        target_centre: float = float(register_target_midi)
+    else:
+        outer_midis: list[int] = [
+            diatonic_pos_to_midi(pos=o.base_pos + pl, root_pc=root_pc, scale=scale)
+            for o in outers for pl in o.pitch_levels
+        ]
+        target_centre = sum(outer_midis) / len(outer_midis)
     pl_low, pl_high, open_oct = _interior_range_and_octave(
         compass=interior_compass, opening_degree=open_deg, key=key,
         target_centre=target_centre,
@@ -693,12 +748,12 @@ def layer_interior_voice(
     open_knot_pl: int = _consonant_interior_knot_pl(
         outers=outers, onset=grid_positions[0][0], mid_base_pos=mid_base_pos,
         open_deg=open_deg, pl_low=pl_low, pl_high=pl_high, mode=mode,
-        chord_tones=mid_chord[0],
+        chord_tones=mid_chord[0], imperfect_against=boundary_imperfect_against,
     )
     close_knot_pl: int = _consonant_interior_knot_pl(
         outers=outers, onset=grid_positions[-1][0], mid_base_pos=mid_base_pos,
         open_deg=open_deg, pl_low=pl_low, pl_high=pl_high, mode=mode,
-        chord_tones=mid_chord[-1],
+        chord_tones=mid_chord[-1], imperfect_against=boundary_imperfect_against,
     )
     knots: list[EpisodeKnot] = [
         EpisodeKnot(

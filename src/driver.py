@@ -93,12 +93,22 @@ def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
     return str(data["default_tension_curve"])
 
 
-def harpsichord_scoring() -> Scoring:
-    """v1 scoring: harpsichord, right hand = voice 0, left hand = voice 1.
+def harpsichord_scoring(voice_count: int = 2) -> Scoring:
+    """Keyboard scoring: all voices ride ONE harpsichord (one body), the top
+    voice on the right hand, the bottom on the left, any inner voices on the
+    right hand's register too.
 
-    The instrument file models actuators (hands), not abstract voices;
-    mapping hand ranges to the two voices gives each voice a real,
-    playable register."""
+    The instrument file models actuators (hands), not abstract voices; mapping
+    hand ranges to voices gives each voice a real, playable register. For the
+    historical duet (voice_count == 2) this is byte-identical to the old
+    right-hand/left-hand pair. A chordal keyboard texture (voice_count == 3)
+    seats the extra upper voice on the right hand — every voice still shares the
+    `harpsichord` body, so the playability veto (#0075) groups them under one
+    physical instrument (the two-hands / hand-span check), not a consort."""
+    assert voice_count >= 2, (
+        f"keyboard scoring needs at least two voices (a line per hand), "
+        f"got {voice_count}"
+    )
     path: Path = INSTRUMENTS_DIR / "harpsichord.yaml"
     assert path.exists(), f"Instrument file not found: {path}"
     with path.open(encoding="utf-8") as fh:
@@ -130,13 +140,19 @@ def harpsichord_scoring() -> Scoring:
             body="harpsichord",
         )
 
-    return Scoring(
-        assignments={
-            0: _inst(name="harpsichord_rh", actuator=rh),
-            1: _inst(name="harpsichord_lh", actuator=lh),
-        },
-        preferences={0: "high", 1: "low"},
-    )
+    # The bottom voice takes the left hand; every voice above it the right hand.
+    # The duet keeps voice 0 = rh, voice 1 = lh exactly (byte-identical).
+    bass_voice: int = voice_count - 1
+    assignments: dict[int, Instrument] = {}
+    preferences: dict[int, str] = {}
+    for v in range(voice_count):
+        if v == bass_voice:
+            assignments[v] = _inst(name="harpsichord_lh", actuator=lh)
+            preferences[v] = "low"
+        else:
+            assignments[v] = _inst(name="harpsichord_rh", actuator=rh)
+            preferences[v] = "high" if v == 0 else "mid"
+    return Scoring(assignments=assignments, preferences=preferences)
 
 
 def _monophonic_instrument(name: str) -> Instrument:
@@ -539,7 +555,7 @@ def compose(
     scoring: Scoring = (
         scoring_from_forces(brief.forces)
         if brief.forces is not None
-        else harpsichord_scoring()
+        else harpsichord_scoring(voice_count=brief.voice_count)
     )
 
     set_trace_enabled(trace)
