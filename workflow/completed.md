@@ -1,5 +1,28 @@
 # Completed
 
+## 2026-06-25 (18:41) — Contrapuntal-function model design + findings #0103/#0104
+
+Filed docs/Tier3_Design/contrapuntal_function_model.md â€” the function/role
+layer of the Texture axis (the cure for the "correct but lifeless" consort).
+Per-voice contrapuntal functions {lead, follower, walking, filler}, assigned
+per phrase by a planner-side FunctionSchedule (generalises LeadSchedule),
+realised by a registry of contributor-altitude `_make_*` realisers feeding a
+merged-timeline joint solve. Decisions FD-1..FD-13 with rationale, high-level +
+detailed design, and an F0..F6 implementation plan executable from cold.
+Extends voice_instrument_model.md Â§2 (Texture).
+
+Filed two defects found in the run-0038 investigation (operator: consort
+sounded wrong in the lab):
+- #0103 voice_crossing check is topology-blind â€” fires the keyboard
+  "hand identity lost, #0015" rule on a consort, where register crossing is
+  idiomatic. Hard prerequisite for the function build (handoff creates
+  crossing). Warning-tier, so no gate/score impact today.
+- #0104 lab rehumanise_wav drops the consort's GM programs â€” the
+  intensity-slider mids render as harpsichord (prog 6) instead of recorder
+  (prog 74); base .mid is correct. Audition unblocker.
+
+Design + work-tracking only; no code change, so no pipeline/Bob-Chaz run.
+
 ## 2026-06-25 (18:13) — Queue drain Wave 3 — #0081 closed, #0063 wontfix, #0099 tuning, #0098 refining
 
 ï»¿Parallel queue-drain, Wave 3 ? the Bob-ruling findings (operator delegated the
