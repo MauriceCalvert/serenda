@@ -5,7 +5,7 @@ severity: medium
 scope: src/checker/piece_checker (_check_voice_crossing, _crossing_fault), src/driver (check_piece call), src/common/domain (Scoring/Instrument.body)
 rules: [L004, D011, D012]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The voice-crossing check is topology-blind: it fires the keyboard "hand identity" rule on a consort, where crossing is idiomatic
@@ -101,3 +101,45 @@ checker does not touch generation); only consort warnings disappear.
   — the same shared-body distinction, applied to the dual rule.
 - Found alongside `#0104` (lab re-humanise drops the consort GM programs) in
   the run-0038 investigation.
+
+## Resolution
+
+Implemented 2026-06-25 (F0.a, branch `s/cfunction`). The crossing rule is now
+scoped to **shared-body voice pairs**, per-pair, derived from the body
+topology that already exists in the scoring model.
+
+- **Single source of body identity (A007).** Added `Scoring.voice_bodies()`
+  (`src/common/domain.py`): `{voice: inst.body or inst.name}`. The
+  `body or name` fallback was already duplicated inline in `voice_compass()`
+  and `voice_planning_band()`; both now route through a shared
+  `Scoring._voices_by_body()` grouping, so the topology convention lives in one
+  place. Pure refactor — the two range methods return identical dicts (the
+  byte-identity guard covers it).
+- **Threaded into the checker.** `check_piece` takes `voice_bodies:
+  dict[int, str] | None`; it passes it to `_check_voice_crossing`, which builds
+  a `_shared_body_pair_selector` for `for_simultaneous_pairs`: the rule visits
+  only pairs whose two voices map to the same body. `voice_bodies is None`
+  (partial fixtures, the entry/CS pre-grid gates) keeps the historic all-pairs
+  behaviour, so those callers and the keyboard corpus are unchanged. The
+  selector asserts every checked voice has a body when a map is supplied.
+- **Driver wiring.** `compose()` passes `voice_bodies=scoring.voice_bodies()`
+  alongside `voice_ranges=scoring.voice_compass()` — the same body topology
+  drives both the range gate (#0074) and the crossing scope.
+- **The `#0015` "hand identity lost" message** now reaches the fault only on
+  the shared-body path (a keyboard); a consort never produces it.
+
+Determinism / byte-identity: the checker does not touch generation, and the
+`voice_compass`/`voice_planning_band` refactor preserves their output exactly,
+so the engraved-`.note` guard and CP-SAT snapshot are unaffected. Keyboard
+pieces produce the identical fault set; only consort `voice_crossing` warnings
+disappear.
+
+Falsifiable fixtures (`tests/piece_checker_test.py`):
+- `check_persistent_crossing_on_shared_body_still_flagged` — a persistent
+  cross with both voices on one body still emits `voice_crossing` (the rule is
+  not gutted).
+- `check_persistent_crossing_on_distinct_bodies_silent` — the **identical**
+  geometry on two distinct bodies emits **no** `voice_crossing`. The existing
+  `check_persistent_crossing_flagged` (no topology supplied → fires) is the
+  falsifying contrast: only the body topology differs, and it flips the
+  verdict.

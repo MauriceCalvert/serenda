@@ -721,6 +721,44 @@ def check_crossing_exempt_section_stays_silent() -> None:
     assert "voice_crossing" not in _kinds(faults)
 
 
+def check_persistent_crossing_on_shared_body_still_flagged() -> None:
+    """#0103: the SAME persistent crossing as check_persistent_crossing_flagged,
+    but with both voices declared on one physical body (a keyboard's two hands).
+    Crossing loses hand identity (#0015) — the rule must still fire, so the
+    topology scoping does not gut the keyboard case."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
+        _n(64, Fraction(0), H, 1), _n(65, H, H, 1),      # E4 F4 above
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_bodies={0: "harpsichord", 1: "harpsichord"},
+    )
+    assert "voice_crossing" in _kinds(faults), (
+        f"shared-body persistent crossing must still be flagged: {faults}"
+    )
+
+
+def check_persistent_crossing_on_distinct_bodies_silent() -> None:
+    """#0103 (FD-12): the SAME geometry that fires on a keyboard must be SILENT
+    on a consort. The two voices ride distinct physical bodies (recorder alto
+    vs tenor), where register inversion is idiomatic counterpoint, not a lost
+    hand identity. Falsifiable contrast: identical notes to
+    check_persistent_crossing_flagged (which fires with no topology) — only the
+    body topology differs, and it flips the verdict to silent."""
+    notes: list[Note] = [
+        _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
+        _n(64, Fraction(0), H, 1), _n(65, H, H, 1),      # E4 F4 above
+    ]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_bodies={0: "recorder_alto", 1: "recorder_tenor"},
+    )
+    assert "voice_crossing" not in _kinds(faults), (
+        f"distinct-body (consort) crossing must be silent (#0103): {faults}"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Phase 3b — the max-coincident-attacks rule (chordal texture).
 # At most voice_count-1 voices may share an attack offset: never a full

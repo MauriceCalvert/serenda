@@ -140,6 +140,29 @@ class Scoring:
     assignments: dict[int, Instrument]  # voice_index -> Instrument
     preferences: dict[int, str]         # voice_index -> "high" | "mid" | "low"
 
+    def voice_bodies(self) -> dict[int, str]:
+        """Per-voice physical-body id (voice_instrument_model.md §3): the key
+        that decides whether two voices ride the SAME physical instrument.
+        Two voices share a body iff this returns the same id — a keyboard's
+        two hands (one body) versus a consort's distinct instruments (one body
+        each). The `body or name` fallback is the single convention for body
+        identity (A007); `voice_compass()`, `voice_planning_band()`, and the
+        crossing check (#0103) all derive their topology from it here and
+        nowhere else."""
+        return {
+            voice: (inst.body or inst.name)
+            for voice, inst in self.assignments.items()
+        }
+
+    def _voices_by_body(self) -> dict[str, list[int]]:
+        """Voices grouped by physical body, in assignment order. The grouping
+        `voice_compass()` and `voice_planning_band()` share (A007); both union
+        a range across each body's voices."""
+        by_body: dict[str, list[int]] = {}
+        for voice, body in self.voice_bodies().items():
+            by_body.setdefault(body, []).append(voice)
+        return by_body
+
     def voice_compass(self) -> dict[int, tuple[int, int]]:
         """Per-voice hard playable compass (#0074, voice_instrument_model.md
         §5): each voice clamps to the full sounding range of the *physical
@@ -157,11 +180,8 @@ class Scoring:
 
         A keyboard (single body) returns the same union for both voices as
         the old code did, so the 2-voice corpus is byte-identical."""
-        by_body: dict[str, list[int]] = {}
-        for voice, inst in self.assignments.items():
-            by_body.setdefault(inst.body or inst.name, []).append(voice)
         compass: dict[int, tuple[int, int]] = {}
-        for voices in by_body.values():
+        for voices in self._voices_by_body().values():
             lo: int = min(self.assignments[v].sounding_low for v in voices)
             hi: int = max(self.assignments[v].sounding_high for v in voices)
             for v in voices:
@@ -187,11 +207,8 @@ class Scoring:
         the exordium exposition, the entry planner, and the episode planner
         all reach the instrument through this one method instead of each
         re-deriving a union across `assignments`."""
-        by_body: dict[str, list[int]] = {}
-        for voice, inst in self.assignments.items():
-            by_body.setdefault(inst.body or inst.name, []).append(voice)
         band: dict[int, tuple[int, int]] = {}
-        for voices in by_body.values():
+        for voices in self._voices_by_body().values():
             lo: int = min(self.assignments[v].planning_low() for v in voices)
             hi: int = max(self.assignments[v].planning_high() for v in voices)
             for v in voices:

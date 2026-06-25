@@ -68,6 +68,16 @@ silent. The entry realisation gate prefers the fewest warnings among
 error-free anchor candidates, so huddling/crossing candidates lose
 deterministically.
 
+Topology-scoped (#0103): the crossing prohibition is the keyboard
+hand-identity constraint (#0015) — it only applies between two voices on
+the SAME physical body. `check_piece` takes `voice_bodies`
+(`Scoring.voice_bodies()`); the check visits shared-body pairs only, so a
+keyboard's two hands are still gated while a consort's distinct
+instruments (where register inversion is idiomatic counterpoint) are
+silent. With `voice_bodies` omitted (partial fixtures, the entry/CS
+pre-grid gates) every pair is treated as shared — the historic all-pairs
+behaviour.
+
 ### Pedal exemption (R015 as amended, same ruling)
 
 A dissonant strong-beat interval is NOT flagged when the lower of

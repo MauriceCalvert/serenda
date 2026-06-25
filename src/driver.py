@@ -666,6 +666,9 @@ def compose(
     # fault (S001). On a consort each voice rides a distinct instrument and
     # gets its own tight compass, closing the consort-collapse hole where
     # the piece-wide union let a soprano voice take a bass-register pitch.
+    # The voice-crossing check is scoped on the same body topology (#0103):
+    # register inversion is a fault only within one physical body (a
+    # keyboard's two hands), idiomatic between a consort's distinct bodies.
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
@@ -675,6 +678,7 @@ def compose(
         harmonic_grid=plan.harmonic_grid,
         simultaneity=brief.simultaneity,
         voice_count=plan.voice_count,
+        voice_bodies=scoring.voice_bodies(),
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, bl=bl, metre=brief.metre,

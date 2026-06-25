@@ -94,6 +94,7 @@ def check_piece(
     harmonic_grid: HarmonicGrid | None = None,
     simultaneity: str = "independent",
     voice_count: int | None = None,
+    voice_bodies: dict[int, str] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -106,6 +107,10 @@ def check_piece(
     When given, every sounded pitch outside its slot's natural scale
     must be licensed by the slot; when None the check is skipped
     (pre-grid fixtures and the entry planner's pre-grid gate).
+    voice_bodies: per-voice physical-body id (Scoring.voice_bodies); scopes
+    the voice-crossing check to shared-body voice pairs only (#0103). When
+    None (partial fixtures / no scoring) every pair is treated as shared, the
+    historic keyboard behaviour — so the keyboard corpus is unchanged.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -156,6 +161,7 @@ def check_piece(
         by_voice=by_voice,
         metre=metre,
         sections=sections,
+        voice_bodies=voice_bodies,
     ))
     if simultaneity != "independent":
         faults.extend(_check_max_coincident_attacks(
@@ -224,11 +230,19 @@ def _check_voice_crossing(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
     sections: list[PieceSection] | None,
+    voice_bodies: dict[int, str] | None = None,
 ) -> list[PieceFault]:
     """L004 (v1_3_plan item 7): persistent crossing — the lower-index
     voice sounding BELOW the higher-index voice for at least half a
     bar — outside crossing_exempt sections (intentional invertible
-    counterpoint). The #0015 interlocked-register class."""
+    counterpoint). The #0015 interlocked-register class.
+
+    Topology-scoped (#0103, FD-12): crossing is a fault only between two
+    voices that ride the SAME physical body (a keyboard's two hands lose
+    their hand identity, #0015). Voices on distinct bodies (a consort) each
+    ride an independent instrument, where register inversion is idiomatic
+    counterpoint, not a fault — so the rule visits shared-body pairs only.
+    `voice_bodies` None keeps the historic all-pairs (keyboard) behaviour."""
     from common.constants import VOICE_CROSSING_MIN_BAR_FRACTION
 
     bl: Fraction = bar_length(metre=metre)
@@ -272,7 +286,36 @@ def _check_voice_crossing(
         flush()
         return faults
 
-    return for_simultaneous_pairs(by_voice=by_voice, rule=rule)
+    return for_simultaneous_pairs(
+        by_voice=by_voice, rule=rule,
+        pair_selector=_shared_body_pair_selector(voice_bodies=voice_bodies),
+    )
+
+
+def _shared_body_pair_selector(
+    voice_bodies: dict[int, str] | None,
+) -> Callable[[list[int]], list[tuple[int, int]]]:
+    """The pair_selector the crossing check applies its rule over: shared-body
+    voice pairs only (#0103). Two voices share a body iff `voice_bodies` maps
+    them to the same id (`Scoring.voice_bodies`). When `voice_bodies` is None
+    (partial fixtures / no scoring) every pair is shared — the historic
+    all-pairs keyboard behaviour, so the keyboard corpus is byte-identical."""
+    if voice_bodies is None:
+        return _all_voice_pairs
+
+    def selector(voices: list[int]) -> list[tuple[int, int]]:
+        missing: list[int] = [v for v in voices if v not in voice_bodies]
+        assert not missing, (
+            f"_check_voice_crossing: voice_bodies has no body for voices "
+            f"{missing}; the driver must map every voice to its instrument "
+            f"body (Scoring.voice_bodies) before scoping the crossing check"
+        )
+        return [
+            (va, vb) for va, vb in _all_voice_pairs(voices)
+            if voice_bodies[va] == voice_bodies[vb]
+        ]
+
+    return selector
 
 
 def _crossing_fault(
