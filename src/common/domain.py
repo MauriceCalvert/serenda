@@ -531,6 +531,12 @@ class FormalPlan:
     # branch-in-place precursor to the genre_pluralism R1 typed-sections
     # generalisation.
     figurations:        list[FigurationSpec] = field(default_factory=list)
+    # The contrapuntal-function schedule (voice x phrase -> function, the Texture
+    # function/role layer, contrapuntal_function_model.md section 3.2). Drawn in
+    # the planner from the seed (A005), replayed in the executor. Defaulted None
+    # for plans built before the function layer; the driver populates it (a
+    # consort draws plan_function_schedule, a keyboard the inert default).
+    function_schedule:  FunctionSchedule | None = None
 
 
 @dataclass(frozen=True)

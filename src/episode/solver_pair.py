@@ -20,6 +20,7 @@ import sys
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
+from typing import TYPE_CHECKING
 
 from checker.piece_checker import is_parallel_perfect_pair
 from subject_generator.harmony import diatonic_pos_to_midi
@@ -58,6 +59,10 @@ from episode.solver_types import (
     classify_beat,
     load_solver_config,
 )
+
+
+if TYPE_CHECKING:
+    from common.domain import HarmonicGrid
 
 
 def _dbg(msg: str) -> None:
@@ -897,6 +902,9 @@ def solve_episode_joint(
     phrase_position_end: float = 1.0,
     config: SolverConfig | None = None,
     functions: list[str] | None = None,
+    tessitura_targets: list[int | None] | None = None,
+    harmonic_grid: "HarmonicGrid | None" = None,
+    frame_key: str | None = None,
     debug_label: str | None = None,
 ) -> tuple[SolverResult, ...] | None:
     """Co-optimise K co-equal free voices on their merged attack grid
@@ -923,14 +931,28 @@ def solve_episode_joint(
     validity (parallels, dissonance, spacing, crossing -- the ownership split,
     design section 2). `None` (no schedule) realises every co-equal contender as
     `lead`, whose cost IS today's `_voice_melodic_cost`, so the solve is
-    byte-identical (the degeneracy guard). The schedule-driven functions and the
-    heterogeneous computed grids (FD-10) are turned on in F4b.
+    byte-identical (the degeneracy guard).
+
+    `tessitura_targets` (F5) is a per-voice register target (joint order);
+    `harmonic_grid` / `frame_key` (F4b) let a foundation voice (walking / filler)
+    compute its heterogeneous attack grid (FD-10) and read chord context at the
+    new onsets. A follower (FD-5) is handed the lead voice's input as its
+    referential `lead_material`. The grids the merged timeline walks now come from
+    each realiser's `grid_positions` (the realiser's own single build), so a
+    computed grid is consumed directly. With `functions is None` every voice is
+    `lead`, its grid is the voice's `rhythm_grid`, the targets / harmonic grid /
+    lead_material are never consulted, and the solve stays BYTE-IDENTICAL (the
+    degeneracy guard).
     """
     cfg: SolverConfig = config if config is not None else load_solver_config()
     k: int = len(voices)
     assert k >= 2, "joint solve needs at least two co-equal voices"
     assert functions is None or len(functions) == k, (
         f"functions must name one realiser per voice (k={k}), got {functions}"
+    )
+    assert tessitura_targets is None or len(tessitura_targets) == k, (
+        f"tessitura_targets must give one target per voice (k={k}), got "
+        f"{tessitura_targets}"
     )
 
     # F4a: each co-equal voice's HORIZONTAL identity -- attack domain and
@@ -944,30 +966,45 @@ def solve_episode_joint(
     # (joint_degeneracy_test). The imports are local to break the
     # function_realisers <-> solver_pair cycle (the realiser delegates the
     # thematic cost back to `_voice_melodic_cost` in this module).
-    from common.constants import LEAD_FUNCTION
+    from common.constants import FOLLOWER_FUNCTION, LEAD_FUNCTION
     from episode.function_realisers import (
         RealiseRequest,
         VoiceContribution,
         realise,
+    )
+    # The follower (FD-5) is handed the lead voice's input as its referential
+    # `lead_material`. The schedule guarantees exactly one lead per phrase
+    # (FunctionSchedule invariant), so the index is unambiguous. functions=None
+    # -> no follower -> lead_material never built or consulted (byte-identical).
+    lead_idx: int | None = (
+        functions.index(LEAD_FUNCTION) if functions is not None else None
     )
     contribs: list[VoiceContribution] = [
         realise(
             function=(functions[i] if functions is not None else LEAD_FUNCTION),
             request=RealiseRequest(
                 voice=voices[i], metre=metre, mode=mode, config=cfg,
+                tessitura_target=(
+                    tessitura_targets[i] if tessitura_targets is not None else None
+                ),
+                lead_material=(
+                    voices[lead_idx]
+                    if (functions is not None and functions[i] == FOLLOWER_FUNCTION)
+                    else None
+                ),
+                harmonic_grid=harmonic_grid,
+                frame_key=frame_key,
             ),
         )
         for i in range(k)
     ]
 
-    grids: list[list[GridPosition]] = [
-        _build_grid(
-            rhythm_grid=v.rhythm_grid, knots=v.knots, metre=metre,
-            chord_tones_per_beat=v.chord_tones_per_beat,
-            leading_tone_per_beat=v.leading_tone_per_beat,
-        )
-        for v in voices
-    ]
+    # The merged timeline walks each voice's OWN grid, taken directly from its
+    # realiser contribution (the realiser's single grid build, indexed identically
+    # to its domain / cost -- A007). For lead / follower this is the voice's
+    # rhythm_grid (byte-identical); for a computed walking / filler grid (FD-10)
+    # it is the heterogeneous attack grid.
+    grids: list[list[GridPosition]] = [list(c.grid_positions) for c in contribs]
     onset_idx: list[dict[Fraction, int]] = [
         {gp.onset: j for j, gp in enumerate(grids[i])} for i in range(k)
     ]
@@ -1361,5 +1398,9 @@ def solve_episode_joint(
         results.append(SolverResult(
             degrees=tuple(degs), pitch_levels=tuple(pls),
             total_cost=best_cost, cost_breakdown=tuple({} for _ in pls),
+            # The voice's realised attack grid (the realiser's own), so the
+            # caller renders a computed walking / filler grid (FD-10) at its
+            # true onsets. Homogeneous lead -> this IS the input grid.
+            grid=contribs[i].grid,
         ))
     return tuple(results)

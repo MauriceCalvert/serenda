@@ -31,7 +31,9 @@ from episode.voice_leading import (
     is_crossed,
 )
 from planner.harmonic_planner import (
+    chord_context_at_onsets,
     chord_degrees_in_frame,
+    leading_tone_context_at_onsets,
     natural_scale_pcs,
     slot_at,
 )
@@ -587,14 +589,12 @@ def _grid_chord_context(
     Replaces the v1 per-repetition transposed numerals (v1_2_plan
     Phase H item 1): each position reads the slot sounding at its
     absolute onset, converted into *frame_key* degrees so the solver
-    compares like with like."""
-    return [
-        chord_degrees_in_frame(
-            slot=slot_at(grid=harmonic_grid, onset=onset),
-            frame_key=frame_key,
-        )
-        for onset, _dur in grid.positions
-    ]
+    compares like with like. Delegates to the onset-addressable
+    `chord_context_at_onsets` (A007; the F4b realisers share that source)."""
+    return chord_context_at_onsets(
+        harmonic_grid=harmonic_grid, frame_key=frame_key,
+        onsets=[onset for onset, _dur in grid.positions],
+    )
 
 
 def _grid_leading_tone_context(
@@ -612,16 +612,10 @@ def _grid_leading_tone_context(
     raises that degree where the grid warrants the chromatic). None
     where no dominant warrants a raise (the bonus stays inert there) or
     where the raised pc is not diatonic in the frame (defensive: a
-    cross-frame secondary dominant -- skip rather than misassign)."""
-    frame_pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
-    out: list[int | None] = []
-    for onset, _dur in grid.positions:
-        slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=onset)
-        lt: int | None = None
-        if slot.function == "D":
-            for pc in sorted(slot.raised_natural_pcs):
-                if pc in frame_pcs:
-                    lt = frame_pcs.index(pc) + 1
-                    break
-        out.append(lt)
-    return out
+    cross-frame secondary dominant -- skip rather than misassign).
+    Delegates to the onset-addressable `leading_tone_context_at_onsets`
+    (A007; the F4b realisers share that source)."""
+    return leading_tone_context_at_onsets(
+        harmonic_grid=harmonic_grid, frame_key=frame_key,
+        onsets=[onset for onset, _dur in grid.positions],
+    )

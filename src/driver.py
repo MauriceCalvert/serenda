@@ -11,6 +11,7 @@ raised (D015).
 import dataclasses
 import json
 import logging
+import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -32,6 +33,7 @@ from common.constants import (
     HUMANISATION_DEFAULT_PROFILE,
     INSTRUMENTS_DIR,
     MIDI_PROGRAM_HARPSICHORD,
+    SEED_FORM_FUNCTION_SALT,
 )
 from common.domain import (
     EntrySpec,
@@ -43,6 +45,8 @@ from common.domain import (
     Scoring,
 )
 from composition_model import get_model
+from planner.function_preferences import build_function_schedule
+from planner.function_schedule import ScheduledFunctions
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from episode.episode_renderer import render_episode
@@ -265,27 +269,43 @@ def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
     return sorted(sections, key=lambda s: s.start)
 
 
-def _humanisation_phrases(
+def _phrase_bounds(
     sections: list[PieceSection],
     total_whole: Fraction,
-) -> list[PhraseSpan]:
-    """Partition [0, total_whole) into contiguous phrases at section
-    starts. A span is cadential when a cadence section opens within it —
-    that is where the ritardando and the breath belong."""
+) -> list[tuple[Fraction, Fraction, bool]]:
+    """Partition [0, total_whole) into contiguous phrases at section starts, as
+    EXACT (start, end, is_cadential) Fraction spans. A span is cadential when a
+    cadence section opens within it. The Fraction core shared by
+    `_humanisation_phrases` (the float-stamped humanisation grid) and the
+    contrapuntal-function schedule (which needs exact onsets to align its phrase
+    rows with the renderer's rep onsets, A007)."""
     starts: list[Fraction] = sorted(
         {s.start for s in sections} | {Fraction(0)})
     cadence_starts: set[Fraction] = {
         s.start for s in sections if s.name.startswith("cadence")}
     bounds: list[Fraction] = [b for b in starts if b < total_whole]
     bounds.append(total_whole)
-    spans: list[PhraseSpan] = []
+    spans: list[tuple[Fraction, Fraction, bool]] = []
     for lo, hi in zip(bounds, bounds[1:]):
         is_cadential: bool = any(lo <= cs < hi for cs in cadence_starts)
-        spans.append(PhraseSpan(
-            start=float(lo), end=float(hi), is_cadential=is_cadential))
+        spans.append((lo, hi, is_cadential))
     if not spans:
-        return [PhraseSpan(start=0.0, end=float(total_whole), is_cadential=True)]
+        return [(Fraction(0), total_whole, True)]
     return spans
+
+
+def _humanisation_phrases(
+    sections: list[PieceSection],
+    total_whole: Fraction,
+) -> list[PhraseSpan]:
+    """The humanisation phrase grid: `_phrase_bounds` stamped to float
+    PhraseSpans (the humanisation layer is float-keyed). Byte-identical to the
+    historic partition -- the bounds are the same, only the float cast moved into
+    the shared core."""
+    return [
+        PhraseSpan(start=float(lo), end=float(hi), is_cadential=cad)
+        for lo, hi, cad in _phrase_bounds(sections=sections, total_whole=total_whole)
+    ]
 
 
 def _thematic_spans(plan: FormalPlan, bl: Fraction) -> list[tuple[float, float]]:
@@ -640,6 +660,32 @@ def compose(
 
     sections: list[PieceSection] = _plan_sections(plan=plan)
 
+    # F4b: the contrapuntal-function schedule (voice x phrase -> function, the
+    # Texture function/role layer). A CONSORT (voices on distinct bodies) draws
+    # the seed-varied preference schedule and drives its joint solve with it; a
+    # keyboard (shared body) gets the inert default and is NEVER wired into the
+    # joint solve (function_plan stays None), so the corpus is byte-identical.
+    # The schedule is paired with the exact phrase grid for render-time row
+    # lookup; the plan carries it for the trace.
+    phrase_grid: list[tuple[Fraction, Fraction, bool]] = _phrase_bounds(
+        sections=sections, total_whole=plan.total_bars * bl,
+    )
+    is_consort: bool = len(set(scoring.voice_bodies().values())) > 1
+    function_schedule = build_function_schedule(
+        voice_count=plan.voice_count, is_consort=is_consort, phrases=phrase_grid,
+        harmonic_grid=plan.harmonic_grid, arc=plan.arc, bar_length=bl,
+        entries=plan.entries,
+        rng=random.Random(brief.seed ^ SEED_FORM_FUNCTION_SALT),
+    )
+    plan = dataclasses.replace(plan, function_schedule=function_schedule)
+    function_plan: ScheduledFunctions | None = (
+        ScheduledFunctions(
+            schedule=function_schedule,
+            phrase_spans=tuple((s, e) for s, e, _c in phrase_grid),
+        )
+        if is_consort else None
+    )
+
     # Episodes render in TIME order — the only adaptive renderer, so
     # by the time an episode renders, everything before it (stamps
     # plus earlier episodes) is real sounded music. Each receives the
@@ -662,6 +708,7 @@ def compose(
             bar_length=bl,
             metre=brief.metre,
             harmonic_grid=plan.harmonic_grid,
+            function_plan=function_plan,
             prev_seam=_last_vertical_before(notes=all_notes, boundary=ep_start),
             next_seam=(
                 _first_vertical_within(

@@ -584,6 +584,69 @@ silently dropped; (2) thread `lead_material` to follower realisers (FD-5);
 sourcing, seed via `SEED_FORM_FUNCTION_SALT`); (4) re-run the tractability spike.
 Consort output changes only at F4b.
 
+**Build note (F4b, 2026-06-26 — done; consort output changes, keyboard
+byte-identical).** Hardened against a find-the-holes design pass (4 blockers
+caught before coding). The executor structural turn-on + the F2 live wiring:
+
+- **The realiser owns one grid build.** `VoiceContribution` now carries
+  `grid_positions` (the realiser's own `GridPosition` list); `solve_episode_joint`
+  reads `grids[i]` from it instead of calling `_build_grid` a second time, so the
+  realiser's domain / cost and the solve's grid are provably the same
+  object-graph, indexed identically (A007) — mandatory once a grid is
+  heterogeneous. For lead / follower this IS the voice's `rhythm_grid`, so the
+  homogeneous path is the strict identity (the degeneracy invariant; the
+  `functions=None` guard stays green).
+- **Computed grids (FD-10).** `_make_walking` computes a steady pulse at the
+  metre beat unit; `_make_filler` re-articulates only on a harmonic change
+  (sustained between — a static-harmony low filler is the pedal, FD-5). The grid
+  onset set unions in EVERY knot onset + the boundaries, with a hard coverage
+  assert (episode voices carry interior structural knots — `_build_grid` would
+  silently un-knot any the coarse grid dropped). Per-cell chord / leading-tone
+  context is read from the `harmonic_grid` at the computed onsets
+  (`chord_context_at_onsets` / `leading_tone_context_at_onsets`, shared with
+  `render_knots` via the onset-addressable helpers) — NOT re-sampled from the
+  voice's own arrays, which would inherit a stale chord across an in-gap change.
+  Lead / follower stay pinned to `rhythm_grid` (their figure / contour arrays are
+  index-aligned); the figure-driven lead grid is deferred to F6.
+- **The realised grid flows back.** A foundation voice's grid differs from its
+  input, so `SolverResult` carries the realised `grid`; the renderer
+  (`render_repetition`, `_solve_three_voice_joint`) zips degrees / pitch_levels
+  against it. `None` on the pair path and the homogeneous joint path → the input
+  grid → byte-identical.
+- **`lead_material` + tessitura threading.** `solve_episode_joint` finds the lead
+  and hands its input to every follower (FD-5: the follower realiser asserts it
+  present), and applies `tessitura_targets[i]` per voice. `functions=None` → no
+  follower, no targets consulted → byte-identical.
+- **F2 live wiring.** `FormalPlan.function_schedule` (defaulted) is populated by
+  the driver: a CONSORT (voices on distinct bodies) draws `plan_function_schedule`
+  over the exact phrase grid (`_phrase_bounds`, the Fraction core factored out of
+  `_humanisation_phrases`) seeded by `SEED_FORM_FUNCTION_SALT`; a keyboard gets
+  the inert default and is NEVER wired into the joint solve (`function_plan`
+  stays `None`), so the keyboard corpus is byte-identical *structurally*. The
+  per-rep function row is resolved at the rep's onset (`ScheduledFunctions.row_at`)
+  and passed, with the F5 tessitura targets, into the joint solve.
+- **Slot↔register.** A consort crosses voices freely (FD-12/#0103), so in a live
+  rep the bottom slot's band can ride above an inner one's — the F5 tessitura
+  derivation's slot-ladder precondition was too strict and crashed the live
+  sinfonia. Generalised: the inner-gap maths key on the realised register rank
+  (the actual highest / lowest sounding bands), not the static slot. The F5
+  ladder-rejection fixture became a crossing-robustness fixture (see the §3.6
+  note below).
+- *Verification:* `joint_degeneracy_test` byte-identical; new
+  `tests/function_realisers_f4b_test.py` (computed grids; knot-coverage union;
+  feasible heterogeneous solve returning realised grids). Pipeline run: the
+  sinfonia consort composes with **0 checker errors on seed 42**, and an A/B
+  (schedule on vs forced `functions=None`) confirms the consort output
+  legitimately changes; crucially the hard-error COUNT is **identical** ON vs
+  OFF on every audition seed (42: 0/0, 13: 2/2, 3331: 21/21) — F4b adds no
+  correctness regression, and the consort's pre-existing non-42 errors (range /
+  parallel) are an F6 ear-tuning target, not introduced here. Invention / minuet
+  / chaconne (keyboard) compose clean. The tractability spike
+  re-run and `beam_width` are F6 ear questions. The cross-rep walking/filler seam
+  (a foundation final could form a parallel into the next rep that the joint
+  solve's in-rep veto does not see across the boundary) is flagged for the F6 ear
+  — the consort path is outside the byte-identity guard.
+
 ### F5 — Tessitura pass (planner, derived)
 - Derive per-`(voice,phrase)` register targets from the function table
   (§3.6), via the #0079 register-anchor machinery; feed
@@ -602,22 +665,25 @@ the live path (the live wiring is F4b, with the rest of the consort turn-on):
   executor realises spacing/crossing in, so tessitura and counterpoint are
   commensurate), derived from the assigned function: `lead` → high in its band
   (foreground); `walking` → low; `filler` → the proportionate inner gap between
-  the outer voices' band centres (an inner voice at slot s sits `s/(V-1)` of the
-  way down, clamped to its own band — so a filler overlapping the lead's register
-  is pulled DOWN into the gap, the #0079 "recorders sit too close" resolution);
-  `follower` → the lead's target clamped to its own band (near the lead). The
-  filler placement is purely slot-geometric (it does not read which slot holds
-  the lead), so "the lead sits above the inner filler" holds for the common
-  lead-at-top layout but is NOT a universal invariant under FD-4: a filler in a
-  higher slot than a lower-slot lead legitimately lands above it.
-  Dispatch is a per-function deriver registry (A001/A003, mirroring the executor
-  `REALISERS`), so a future function is a new deriver, not a branch. The bands
-  come from each voice's #0079-anchored `base_pos` + legal pl range
-  (`tessitura_bands_from_anchors`), keyed by slot (0 = top, FD-2). The
-  falsifiable gate it ships: the bands MUST descend by slot (the SATB ladder) —
-  a caller that mis-orders them is rejected by an assertion (the gap maths assume
-  the ladder). Tests: `tests/function_tessitura_test.py` (ordering, the
-  filler-into-gap pull, follower-near-lead, registry coverage, ladder rejection,
+  the outer voices' band centres (a voice at REGISTER rank r sits `r/(V-1)` of
+  the way down, clamped to its own band — so a filler overlapping the lead's
+  register is pulled DOWN into the gap, the #0079 "recorders sit too close"
+  resolution); `follower` → the lead's target clamped to its own band (near the
+  lead). **(F4b generalisation):** the gap keys on the realised REGISTER rank
+  (the actual highest / lowest sounding bands), not the static slot — F5 first
+  asserted a slot ladder, but a consort crosses voices freely (FD-12/#0103) and
+  the live sinfonia legitimately rides a bottom slot above an inner one, so the
+  ladder precondition was wrong and is gone. "The lead sits above the inner
+  filler" therefore holds for the common lead-at-top, register-ordered layout but
+  is not a universal invariant under FD-4. Dispatch is a per-function deriver
+  registry (A001/A003, mirroring the executor `REALISERS`), so a future function
+  is a new deriver, not a branch. The bands come from each voice's #0079-anchored
+  `base_pos` + legal pl range (`tessitura_bands_from_anchors`). The falsifiable
+  gates it ships: every voice banded (coverage) and each band valid (lo <= hi);
+  a crossed-band fixture proves the gap is by register, not slot.
+  Tests: `tests/function_tessitura_test.py` (ordering, the
+  filler-into-gap pull, follower-near-lead, registry coverage, crossing
+  robustness,
   the band bridge).
 - **Executor register-pull** (`episode/function_realisers.py`): a new optional
   `RealiseRequest.tessitura_target` (defaults `None`) and a `RegisterPull` on the

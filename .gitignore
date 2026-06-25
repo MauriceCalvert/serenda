@@ -40,3 +40,8 @@ fluidsynth/
 
 # Claude Code session transcripts (per-project state, not source)
 .claude/projects/
+
+# Stray artifact from a misparsed `SERENDA_MODEL_SNAPSHOT=1` env assignment
+# (the model-snapshot guard's env var, swallowed as a redirect target). Not
+# source; ignored so it can never be swept into a commit.
+SERENDA_MODEL_SNAPSHOT

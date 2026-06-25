@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TYPE_CHECKING
 
 from common.domain import (
     EpisodeSpec,
@@ -16,6 +17,9 @@ from common.domain import (
     Scoring,
 )
 from episode.rhythm_transform import TransformSpec
+
+if TYPE_CHECKING:
+    from planner.function_schedule import ScheduledFunctions
 
 
 @dataclass(frozen=True)
@@ -89,6 +93,10 @@ class _EpisodeContext:
     top_voice: int
     bottom_voice: int
     middle_voices: list[int]
+    # The contrapuntal-function schedule resolver (F4b), or None for the
+    # keyboard / duet path (which never reaches the joint solve). When present
+    # (a consort), the rep's joint-3 solve reads its function row + tessitura.
+    function_plan: "ScheduledFunctions | None" = None
 
     def pair_other(self, v: int) -> int:
         """The opposite member of the structural (outer) pair. For {0, 1}

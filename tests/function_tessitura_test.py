@@ -124,20 +124,31 @@ def check_targets_cover_every_cell() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Falsifiable rejection: the SATB ladder precondition
+# Crossing robustness: the gap keys on realised register, not the slot
 # ---------------------------------------------------------------------------
 
 
-def check_mis_ordered_bands_are_rejected() -> None:
-    """The derivation assumes the SATB ladder (slot 0 highest). A caller that
-    passes an outer band sitting below an inner one is rejected -- without this
-    gate the inner-gap maths would silently invert."""
-    inverted = {0: (0, 8), 1: (10, 18), 2: (20, 28)}  # ascending, not descending
+def check_crossed_bands_place_filler_by_register() -> None:
+    """A consort crosses freely (FD-12/#0103): in a rep the bottom slot's band
+    may sit ABOVE an inner slot's. The derivation must NOT reject this -- the
+    inner-gap maths key on the realised register rank, so the filler still lands
+    between the actual highest- and lowest-sounding bands, not the slot extremes.
+    (This is the live sinfonia case that the old slot-ladder assert wrongly
+    crashed on.)"""
+    # slot 2's band (centre 14) crosses above slot 1's (centre 4). Centres are
+    # [24, 4, 14], so the filler (voice 2) is at REGISTER rank 1 (the middle):
+    # frac 0.5 -> 24 + (4 - 24) * 0.5 = 14, clamped into its own band (10, 18).
+    # The OLD slot-keyed maths would use frac = voice 2 / 2 = 1.0 -> 4, clamped
+    # to the band's low edge 10 -- so the exact value 14 (not 10) is what proves
+    # the gap is keyed by register, not slot. A within-gap bound alone has no
+    # teeth here (10 and 14 both lie in [4, 24]).
+    crossed = {0: (20, 28), 1: (0, 8), 2: (10, 18)}
     schedule = FunctionSchedule(
-        table=((LEAD_FUNCTION, FILLER_FUNCTION, WALKING_FUNCTION),),
+        table=((LEAD_FUNCTION, WALKING_FUNCTION, FILLER_FUNCTION),),
     )
-    with pytest.raises(AssertionError, match="ladder"):
-        derive_tessitura_targets(schedule=schedule, bands=inverted)
+    targets = derive_tessitura_targets(schedule=schedule, bands=crossed)
+    filler_t = targets[(2, 0)]                 # the filler, at register rank 1
+    assert filler_t == 14, filler_t            # register-keyed; slot-keyed = 10
 
 
 def check_bands_must_cover_every_voice() -> None:

@@ -43,7 +43,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import TYPE_CHECKING, Callable, Protocol
 
 import yaml
 
@@ -63,6 +63,9 @@ from episode.solver_types import (
     _compute_contour_targets,
     _pl_to_degree,
 )
+
+if TYPE_CHECKING:
+    from common.domain import HarmonicGrid
 
 
 # ---------------------------------------------------------------------------
@@ -103,12 +106,24 @@ class MelodicCostOracle(Protocol):
 @dataclass(frozen=True)
 class VoiceContribution:
     """One free voice's contribution to the joint solve (section 3.4): its
-    attack `grid` (onset, duration cells -- the homogeneous shared grid in F3),
-    its per-cell pitch `domain`, and its per-transition `cost` oracle. The joint
-    solve (F4) consumes K of these and owns the cross-voice vertical validity."""
+    attack `grid` (onset, duration cells), its per-cell pitch `domain`, its
+    per-transition `cost` oracle, and the `grid_positions` the joint solve reads
+    directly. The joint solve (F4) consumes K of these and owns the cross-voice
+    vertical validity.
+
+    `grid_positions` is the realiser's OWN built `GridPosition` list -- the
+    SINGLE SOURCE the joint solve indexes for onsets, knots (seed / final pls),
+    beat strength and the result resample. Carrying it (F4b) instead of having
+    the solve rebuild it with `_build_grid` keeps the realiser's domain / cost
+    (indexed to this grid) and the solve's grid provably the same object-graph
+    (A007), which is mandatory once walking / filler emit a HETEROGENEOUS grid
+    (FD-10) that differs from the voice's own `rhythm_grid`. For lead / follower
+    the grid is the voice's `rhythm_grid` unchanged, so `grid_positions` equals
+    what the solve built before -- byte-identical."""
     grid: tuple[tuple[Fraction, Fraction], ...]
     domain: tuple[DomainCell, ...]
     cost: MelodicCostOracle
+    grid_positions: tuple[GridPosition, ...]
 
 
 # ---------------------------------------------------------------------------
@@ -134,13 +149,25 @@ class RealiseRequest:
     planner (`function_schedule.derive_tessitura_targets`). `None` (the
     keyboard / unscheduled path, and every F3/F4a call) leaves the register-pull
     INERT, so the contribution is byte-identical to the pre-F5 one. The consort
-    path passes a target in F4b."""
+    path passes a target in F4b.
+
+    `harmonic_grid` / `frame_key` (F4b) are the onset-addressable harmonic source
+    a COMPUTED grid (walking / filler, FD-10) reads its per-cell chord tones and
+    leading tone from -- at onsets that need not lie on the voice's own rhythm
+    grid, so re-sampling `voice.chord_tones_per_beat` (itself this source sampled
+    at the voice's own onsets) would inherit a stale chord across an in-gap
+    harmonic change. `None` (the F3 cost-shape unit tests, and lead / follower
+    whose grid is the voice's own) keeps the homogeneous shared grid; the live
+    consort path always supplies them, so the foundation voices get their
+    computed grids."""
     voice: PairVoiceInput
     metre: tuple[int, int]
     mode: str
     config: SolverConfig
     lead_material: object | None = None
     tessitura_target: int | None = None
+    harmonic_grid: "HarmonicGrid | None" = None
+    frame_key: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -435,12 +462,24 @@ class _VoiceSkeleton:
     chord_tones: tuple[frozenset[int] | None, ...]
 
 
-def _voice_skeleton(request: RealiseRequest) -> _VoiceSkeleton:
+def _voice_skeleton(
+    request: RealiseRequest,
+    *,
+    grid: list[tuple[Fraction, Fraction]],
+    chord_tones: list[frozenset[int]] | None,
+    leading_tone: list[int | None] | None,
+) -> _VoiceSkeleton:
+    """Build the grid_pos / domain / chord scaffolding on `grid` with the given
+    per-cell harmonic context. For lead / follower `grid` is the voice's own
+    `rhythm_grid` and the context is the voice's own arrays (the identity, so the
+    skeleton matches the joint solve's pre-F4b build byte-for-byte). For walking /
+    filler `grid` is the COMPUTED attack grid (FD-10) and the context is sourced
+    from the harmonic grid at the computed onsets (`_foundation_grid`)."""
     v: PairVoiceInput = request.voice
     grid_pos: list[GridPosition] = _build_grid(
-        rhythm_grid=v.rhythm_grid, knots=v.knots, metre=request.metre,
-        chord_tones_per_beat=v.chord_tones_per_beat,
-        leading_tone_per_beat=v.leading_tone_per_beat,
+        rhythm_grid=grid, knots=v.knots, metre=request.metre,
+        chord_tones_per_beat=chord_tones,
+        leading_tone_per_beat=leading_tone,
     )
     # Widen the pl band to cover all knot pls -- the skeleton is authoritative,
     # exactly as the joint solve widens lows[i] / highs[i].
@@ -460,6 +499,121 @@ def _voice_skeleton(request: RealiseRequest) -> _VoiceSkeleton:
         grid_pos=tuple(grid_pos), pl_low=lo, pl_high=hi,
         domain=domain, chord_tones=chord,
     )
+
+
+def _homogeneous_context(
+    request: RealiseRequest,
+) -> tuple[
+    list[tuple[Fraction, Fraction]],
+    list[frozenset[int]] | None,
+    list[int | None] | None,
+]:
+    """The voice's own grid + harmonic arrays -- the identity context lead /
+    follower (and the F3 cost-shape unit tests) realise on, leaving the grid the
+    voice's `rhythm_grid` unchanged (byte-identical)."""
+    v: PairVoiceInput = request.voice
+    return list(v.rhythm_grid), v.chord_tones_per_beat, v.leading_tone_per_beat
+
+
+def _foundation_grid(
+    request: RealiseRequest, *, kind: str,
+) -> tuple[
+    list[tuple[Fraction, Fraction]],
+    list[frozenset[int]] | None,
+    list[int | None] | None,
+]:
+    """The COMPUTED attack grid + harmonic context for a foundation function
+    (FD-10, D005: compute the rhythm from the harmonic budget). `kind` is
+    'walking' (a steady pulse at the metre beat unit -- the moving floor) or
+    'filler' (re-articulate only on a harmonic change, sustain between -- a low
+    filler under a static harmony is the pedal, FD-5).
+
+    Without a harmonic grid (the F3 cost-shape unit tests) there is no authority
+    to compute or sample a heterogeneous grid against, so the homogeneous shared
+    grid is emitted -- the cost SHAPE still applies, the grid does not change.
+
+    The onset set ALWAYS unions in every knot onset and the first / last
+    boundary, so no structural knot is dropped (an episode voice carries an
+    interior knot per skeleton note -- `_build_grid` only pins a knot whose onset
+    lands on a grid cell, and silently un-knots the rest) and the cross-rep seam
+    anchors (seed / final) survive. A dropped knot is a hard error here, not a
+    silent free-floating pitch."""
+    v: PairVoiceInput = request.voice
+    if request.harmonic_grid is None:
+        return _homogeneous_context(request)
+    assert request.frame_key is not None, (
+        "a computed foundation grid needs frame_key alongside harmonic_grid "
+        "(the harmonic context is read in the frame key, F4b / section 3.4)"
+    )
+    first: Fraction = v.rhythm_grid[0][0]
+    last: Fraction = v.rhythm_grid[-1][0]
+    span_end: Fraction = v.rhythm_grid[-1][0] + v.rhythm_grid[-1][1]
+    raw: set[Fraction] = _foundation_onsets(
+        kind=kind, request=request, first=first, last=last,
+    )
+    onsets: list[Fraction] = sorted(
+        (raw | {k.onset for k in v.knots} | {first, last})
+    )
+    onsets = [o for o in onsets if first <= o <= last]
+    knot_onsets: set[Fraction] = {k.onset for k in v.knots}
+    missing: set[Fraction] = knot_onsets - set(onsets)
+    assert not missing, (
+        f"computed {kind} grid dropped knot onsets {sorted(missing)} -- a "
+        f"structural pitch would float free (FD-10 union must cover every knot)"
+    )
+    assert onsets[0] == first and onsets[-1] == last, (
+        f"computed {kind} grid must open on {first} and close on {last} (the "
+        f"seam anchors); got [{onsets[0]}, {onsets[-1]}]"
+    )
+    grid: list[tuple[Fraction, Fraction]] = [
+        (o, (onsets[i + 1] if i + 1 < len(onsets) else span_end) - o)
+        for i, o in enumerate(onsets)
+    ]
+    from planner.harmonic_planner import (  # local: avoid a module-load cycle
+        chord_context_at_onsets,
+        leading_tone_context_at_onsets,
+    )
+    chord: list[frozenset[int]] = chord_context_at_onsets(
+        harmonic_grid=request.harmonic_grid, frame_key=request.frame_key,
+        onsets=onsets,
+    )
+    lt: list[int | None] = leading_tone_context_at_onsets(
+        harmonic_grid=request.harmonic_grid, frame_key=request.frame_key,
+        onsets=onsets,
+    )
+    assert len(chord) == len(grid) == len(lt), (
+        f"computed {kind} context length {len(chord)}/{len(lt)} != grid "
+        f"{len(grid)} -- the per-cell arrays must align with the attack grid"
+    )
+    return grid, chord, lt
+
+
+def _foundation_onsets(
+    *, kind: str, request: RealiseRequest, first: Fraction, last: Fraction,
+) -> set[Fraction]:
+    """The function-specific attack onsets over [first, last) BEFORE the knot /
+    boundary union: walking subdivides at the metre beat unit, PHASE-LOCKED to
+    the span start (`first + n*beat`, not the absolute bar grid -- so an upbeat
+    span still walks evenly from its own opening); filler re-articulates at each
+    harmonic change within the span (sustained between). The first-guess beat
+    subdivision is ear-tuned in F6 (design section 6). The dispatch is over the
+    two foundation kinds this private helper serves, not the full vocabulary."""
+    if kind == WALKING_FUNCTION:
+        beat: Fraction = Fraction(1, request.metre[1])
+        out: set[Fraction] = set()
+        o: Fraction = first
+        while o < last:
+            out.add(o)
+            o += beat
+        return out
+    assert kind == FILLER_FUNCTION, (
+        f"_foundation_onsets serves only walking / filler, got {kind!r}"
+    )
+    assert request.harmonic_grid is not None  # _foundation_grid guarantees it
+    return {
+        s.start for s in request.harmonic_grid.slots
+        if first < s.start < last
+    }
 
 
 def _final_pl(voice: PairVoiceInput, grid_pos: tuple[GridPosition, ...]) -> int | None:
@@ -493,13 +647,28 @@ def _thematic_contribution(
         "the follower carries thematic material REFERENTIALLY -- it needs the "
         "lead's recent motif as input (FD-5 / section 3.4); pass lead_material"
     )
-    skel: _VoiceSkeleton = _voice_skeleton(request)
+    # A thematic voice keeps the voice's OWN grid (F4b): its figure / contour
+    # arrays are index-aligned to rhythm_grid, so the computed-grid path (FD-10)
+    # is walking / filler only. The figure-driven lead grid (section 3.4) is an
+    # F6 refinement; pin the homogeneous grid here so the index-keyed cost reads
+    # stay valid and the contribution stays byte-identical.
+    grid, chord_ctx, lt_ctx = _homogeneous_context(request)
+    skel: _VoiceSkeleton = _voice_skeleton(
+        request, grid=grid, chord_tones=chord_ctx, leading_tone=lt_ctx,
+    )
     contour: list[int] = _compute_contour_targets(
         grid=list(skel.grid_pos), pl_low=skel.pl_low, pl_high=skel.pl_high,
         contour_apex=v.contour_apex, contour_apex_pos=v.contour_apex_pos,
     )
     leading_tone: tuple[int | None, ...] = tuple(
         gp.leading_tone_degree for gp in skel.grid_pos
+    )
+    figure: tuple[int | None, ...] | None = (
+        tuple(v.figure_targets) if v.figure_targets is not None else None
+    )
+    assert len(contour) == len(skel.grid_pos), "contour misaligned with the grid"
+    assert figure is None or len(figure) == len(skel.grid_pos), (
+        "figure_targets misaligned with the grid (thematic stays homogeneous)"
     )
     cost: ThematicCost = ThematicCost(
         opening_degree=v.opening_degree,
@@ -510,14 +679,18 @@ def _thematic_contribution(
         config=request.config,
         leading_tone=leading_tone,
         contour_targets=tuple(contour),
-        figure_targets=(
-            tuple(v.figure_targets) if v.figure_targets is not None else None
-        ),
+        figure_targets=figure,
         final_pl=_final_pl(v, skel.grid_pos),
     )
-    return VoiceContribution(
+    contribution: VoiceContribution = VoiceContribution(
         grid=tuple(v.rhythm_grid), domain=skel.domain, cost=cost,
+        grid_positions=skel.grid_pos,
     )
+    assert contribution.grid == tuple(v.rhythm_grid), (
+        "a thematic (lead / follower) contribution must keep the voice's own "
+        "rhythm_grid in F4b (the computed grid is walking / filler only)"
+    )
+    return contribution
 
 
 def _make_lead(request: RealiseRequest) -> VoiceContribution:
@@ -538,12 +711,28 @@ def _make_follower(request: RealiseRequest) -> VoiceContribution:
     return _thematic_contribution(request, require_lead_material=True)
 
 
+def _foundation_skeleton(
+    request: RealiseRequest, *, kind: str,
+) -> tuple[list[tuple[Fraction, Fraction]], _VoiceSkeleton]:
+    """The COMPUTED grid (FD-10) + its skeleton for a foundation function,
+    shared by walking and filler (they diverge only in the cost shape). Returns
+    the grid (to publish as the contribution's grid) and the skeleton (domain /
+    grid_positions / chord)."""
+    grid, chord_ctx, lt_ctx = _foundation_grid(request, kind=kind)
+    skel: _VoiceSkeleton = _voice_skeleton(
+        request, grid=grid, chord_tones=chord_ctx, leading_tone=lt_ctx,
+    )
+    return grid, skel
+
+
 def _make_walking(request: RealiseRequest) -> VoiceContribution:
-    """The walking foundation: a moving harmonic floor. F3 keeps its grid
-    homogeneous (the shared rhythm grid); the computed even-subdivision grid
-    from the harmonic-change rate (FD-10, D005) is turned on in F4."""
+    """The walking foundation: a moving harmonic floor. F4b computes a steady
+    grid at the metre beat unit (FD-10, D005) when a harmonic grid is supplied;
+    without one it emits the homogeneous shared grid (the cost shape still
+    applies). The cost rewards a chord tone on every attack plus directed step
+    motion."""
     v: PairVoiceInput = request.voice
-    skel: _VoiceSkeleton = _voice_skeleton(request)
+    grid, skel = _foundation_skeleton(request, kind=WALKING_FUNCTION)
     profile: WalkingCostProfile = load_function_cost_profiles().walking
     cost: WalkingCost = WalkingCost(
         opening_degree=v.opening_degree, chord_tones=skel.chord_tones,
@@ -551,16 +740,20 @@ def _make_walking(request: RealiseRequest) -> VoiceContribution:
         profile=profile,
     )
     return VoiceContribution(
-        grid=tuple(v.rhythm_grid), domain=skel.domain, cost=cost,
+        grid=tuple(grid), domain=skel.domain, cost=cost,
+        grid_positions=skel.grid_pos,
     )
 
 
 def _make_filler(request: RealiseRequest) -> VoiceContribution:
-    """The filler: inner harmonic completion. F3 keeps its grid homogeneous;
-    the sparse / sustained grid (re-articulating on chord change, FD-10) is
-    turned on in F4."""
+    """The filler: inner harmonic completion. F4b computes a sparse / sustained
+    grid that re-articulates only on a harmonic change (FD-10) when a harmonic
+    grid is supplied; without one it emits the homogeneous shared grid. A low
+    filler under a static harmony re-articulates nowhere -- one sustained note,
+    the pedal behaviour (FD-5). The cost minimises motion and completes the
+    chord."""
     v: PairVoiceInput = request.voice
-    skel: _VoiceSkeleton = _voice_skeleton(request)
+    grid, skel = _foundation_skeleton(request, kind=FILLER_FUNCTION)
     profile: FillerCostProfile = load_function_cost_profiles().filler
     cost: FillerCost = FillerCost(
         opening_degree=v.opening_degree, chord_tones=skel.chord_tones,
@@ -568,7 +761,8 @@ def _make_filler(request: RealiseRequest) -> VoiceContribution:
         profile=profile,
     )
     return VoiceContribution(
-        grid=tuple(v.rhythm_grid), domain=skel.domain, cost=cost,
+        grid=tuple(grid), domain=skel.domain, cost=cost,
+        grid_positions=skel.grid_pos,
     )
 
 

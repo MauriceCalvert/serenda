@@ -127,6 +127,15 @@ class SolverResult:
     pitch_levels: tuple[int, ...]
     total_cost: float
     cost_breakdown: tuple[dict[str, float], ...]
+    # The voice's REALISED attack grid (onset, duration cells), when it differs
+    # from the grid the caller passed in -- a contrapuntal-function foundation
+    # voice (walking / filler) computes its own heterogeneous grid (FD-10,
+    # contrapuntal_function_model.md section 3.5), so degrees / pitch_levels are
+    # sampled at THIS grid, not the input one. `None` everywhere else (the pair
+    # and per-voice solves, and the joint solve's homogeneous lead path where the
+    # realised grid IS the input grid), so the caller falls back to the grid it
+    # already holds and the corpus is byte-identical.
+    grid: tuple[tuple[Fraction, Fraction], ...] | None = None
 
 
 @dataclass(frozen=True)

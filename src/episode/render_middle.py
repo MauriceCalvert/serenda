@@ -353,6 +353,48 @@ def _layer_middle_voice(
     return (result, grid_positions, open_deg, open_oct)
 
 
+def _joint_functions_and_tessitura(
+    *,
+    func_row: tuple[str, ...] | None,
+    by_voice: dict[int, PairVoiceInput],
+    ordered_voices: list[int],
+) -> tuple[list[str] | None, list[int | None] | None]:
+    """Resolve the scheduled function row + F5 tessitura targets into the joint
+    solve's voice order (base_pos descending). Returns (None, None) -- the
+    byte-identical unscheduled path -- when there is no row, or when the joint's
+    voices are not the schedule's full voice set (a >3-voice consort solves a
+    subset here; wiring a partial row would mis-place the foundation/lead, so it
+    is deferred -- F4b scope is the 3-voice consort).
+
+    The tessitura derivation keys the inner-gap on the realised REGISTER rank,
+    not the static slot, so it TOLERATES a consort that crosses voices
+    (FD-12/#0103) -- exactly what stopped the live sinfonia crashing. The only
+    gates are this partial-voice-set early return plus the derivation's own
+    coverage (every voice banded) and band-validity (lo <= hi) asserts. The
+    `functions` list is built in the joint's base_pos order from the slot-keyed
+    row, so the foundation / lead land on whichever voices hold those slots."""
+    if func_row is None:
+        return None, None
+    voice_count: int = len(func_row)
+    if set(by_voice) != set(range(voice_count)):
+        return None, None
+    from common.domain import FunctionSchedule
+    from planner.function_schedule import (
+        derive_tessitura_targets,
+        tessitura_bands_from_anchors,
+    )
+    bands: dict[int, tuple[int, int]] = tessitura_bands_from_anchors(
+        base_pos={v: by_voice[v].base_pos for v in by_voice},
+        pl_range={v: (by_voice[v].pl_low, by_voice[v].pl_high) for v in by_voice},
+    )
+    targets: dict[tuple[int, int], int] = derive_tessitura_targets(
+        schedule=FunctionSchedule(table=(func_row,)), bands=bands,
+    )
+    functions: list[str] = [func_row[v] for v in ordered_voices]
+    tessitura: list[int | None] = [targets[(v, 0)] for v in ordered_voices]
+    return functions, tessitura
+
+
 def _solve_three_voice_joint(
     leader_input: PairVoiceInput,
     follower_input: PairVoiceInput,
@@ -370,6 +412,7 @@ def _solve_three_voice_joint(
     scoring: Scoring,
     phrase_start: float,
     phrase_end: float,
+    func_row: tuple[str, ...] | None = None,
 ) -> tuple[
     SolverResult, SolverResult, SolverResult,
     list[tuple[Fraction, Fraction]], int, int,
@@ -412,10 +455,16 @@ def _solve_three_voice_joint(
         ordered_voices: list[int] = sorted(
             by_voice, key=lambda v: by_voice[v].base_pos, reverse=True,
         )
+        functions, tessitura = _joint_functions_and_tessitura(
+            func_row=func_row, by_voice=by_voice, ordered_voices=ordered_voices,
+        )
         trio: tuple[SolverResult, ...] | None = solve_episode_joint(
             voices=[by_voice[v] for v in ordered_voices],
             metre=metre, mode=mode,
             phrase_position_start=phrase_start, phrase_position_end=phrase_end,
+            functions=functions, tessitura_targets=tessitura,
+            harmonic_grid=(harmonic_grid if functions is not None else None),
+            frame_key=(key if functions is not None else None),
         )
         if trio is None:
             return None
@@ -434,9 +483,18 @@ def _solve_three_voice_joint(
             f"L2e Episode: joint-3 solve widened the middle knot window to "
             f"{window} to clear a pinned conflict (#0081/#0054)"
         )
+    # The middle's REALISED grid (the realiser's own): a lead / follower middle
+    # keeps the merged outer grid built above (byte-identical), but a scheduled
+    # walking / filler middle (F4b) computes its own heterogeneous grid (FD-10),
+    # so the renderer must zip degrees / pitch_levels against it -- not the input
+    # merged grid the cells no longer match.
+    mid_result: SolverResult = by_result[middle_voice]
+    mid_grid: list[tuple[Fraction, Fraction]] = (
+        list(mid_result.grid) if mid_result.grid is not None else grid_positions
+    )
     return (
         by_result[leader_voice], by_result[follower_voice],
-        by_result[middle_voice], grid_positions, open_deg, open_oct,
+        mid_result, mid_grid, open_deg, open_oct,
     )
 
 

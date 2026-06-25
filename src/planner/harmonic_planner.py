@@ -155,6 +155,53 @@ def chord_degrees_in_frame(
     return frozenset(out)
 
 
+def chord_context_at_onsets(
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    onsets: list[Fraction],
+) -> list[frozenset[int]]:
+    """Chord-tone degrees (in *frame_key*) at each onset, read from the
+    HarmonicGrid slot sounding there. The onset-addressable form of the
+    per-grid chord context (`episode.render_knots._grid_chord_context`, which
+    delegates here). The F4b function realisers query it to build a COMPUTED
+    attack grid's chord context at onsets that need not lie on any voice's own
+    rhythm grid (FD-10) -- re-sampling the voice's own `chord_tones_per_beat`
+    (itself this query sampled at the voice's onsets) would inherit a stale
+    chord across an in-gap harmonic change, so the realiser goes to the source."""
+    return [
+        chord_degrees_in_frame(
+            slot=slot_at(grid=harmonic_grid, onset=o), frame_key=frame_key,
+        )
+        for o in onsets
+    ]
+
+
+def leading_tone_context_at_onsets(
+    harmonic_grid: HarmonicGrid,
+    frame_key: str,
+    onsets: list[Fraction],
+) -> list[int | None]:
+    """Leading-tone degree (in *frame_key*) at each onset, or None where no
+    functioning dominant warrants a raise (#0046/#0047). The onset-addressable
+    form of `episode.render_knots._grid_leading_tone_context` (which delegates
+    here). A functioning-dominant slot (function 'D' with a raised natural pc
+    diatonic to the frame) contributes its leading-tone degree; otherwise None
+    (the bonus stays inert, or the raised pc is cross-frame -- skip rather than
+    misassign)."""
+    frame_pcs: tuple[int, ...] = natural_scale_pcs(key=frame_key)
+    out: list[int | None] = []
+    for o in onsets:
+        slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=o)
+        lt: int | None = None
+        if slot.function == "D":
+            for pc in sorted(slot.raised_natural_pcs):
+                if pc in frame_pcs:
+                    lt = frame_pcs.index(pc) + 1
+                    break
+        out.append(lt)
+    return out
+
+
 def spell_line(
     midis: list[int],
     onsets: list[Fraction],

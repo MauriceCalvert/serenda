@@ -41,7 +41,11 @@ from common.constants import (
 )
 from common.domain import DramaturgicArc, EntrySpec, FunctionSchedule, HarmonicGrid
 from planner.arc_planner import tension_at
-from planner.function_schedule import redeal_violations, validate_function_schedule
+from planner.function_schedule import (
+    default_function_schedule,
+    redeal_violations,
+    validate_function_schedule,
+)
 
 # Two scores within this of the best are a tie the seed breaks (A005). Kept
 # tiny (exact ties only) for determinism clarity; a wider near-optimal band is
@@ -434,3 +438,41 @@ def plan_function_schedule(
         f"the function-schedule DP produced an illegal schedule: {violations}"
     )
     return schedule
+
+
+def build_function_schedule(
+    *,
+    voice_count: int,
+    is_consort: bool,
+    phrases: list[tuple[Fraction, Fraction, bool]],
+    harmonic_grid: HarmonicGrid,
+    arc: DramaturgicArc,
+    bar_length: Fraction,
+    entries: list[EntrySpec],
+    rng: random.Random,
+) -> FunctionSchedule:
+    """The driver-facing schedule builder (the F4b live-wiring seam). A CONSORT
+    (voices on distinct bodies) draws the seed-varied preference schedule
+    (`plan_function_schedule`); a keyboard / duet gets the inert default (the
+    primary voice leads every phrase, the rest follow) -- it never reaches the
+    joint solve, so its schedule is documentation only and the corpus stays
+    byte-identical. `phrases` is the exact Fraction phrase grid
+    (`driver._phrase_bounds`); the result is paired with it in a
+    `ScheduledFunctions` by the caller for render-time row lookup."""
+    assert phrases, "need at least one phrase to schedule"
+    if not is_consort:
+        return default_function_schedule(
+            voice_count=voice_count, lead_per_phrase=[0] * len(phrases),
+        )
+    prefs: FunctionPreferences = load_function_preferences()
+    signals: list[PhraseSignals] = extract_phrase_signals(
+        phrases=phrases, harmonic_grid=harmonic_grid, arc=arc,
+        bar_length=bar_length, prefs=prefs,
+    )
+    begins: set[tuple[int, int]] = entries_begin_map(
+        entries=entries, phrases=phrases, bar_length=bar_length,
+    )
+    return plan_function_schedule(
+        voice_count=voice_count, phrase_signals=signals,
+        entry_begins=begins, prefs=prefs, rng=rng,
+    )

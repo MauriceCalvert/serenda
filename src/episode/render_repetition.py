@@ -117,6 +117,13 @@ def _render_repetition(
     follower_voice: int = _pair_other(leader_voice)
 
     rep_onset: Fraction = episode_onset + cumulative_offset
+    # F4b: the contrapuntal-function row governing the phrase this rep falls in
+    # (one function per voice/slot), or None for the keyboard / duet path (no
+    # schedule -> the joint solve realises every voice as lead, byte-identical).
+    func_row: tuple[str, ...] | None = (
+        ctx.function_plan.row_at(rep_onset)
+        if ctx.function_plan is not None else None
+    )
     is_last_rep: bool = (r == spec.repetition_count - 1)
     has_free_tail: bool = spec.target_pitch_level is not None
     rep_end: Fraction = min(
@@ -595,6 +602,7 @@ def _render_repetition(
                 spec=spec, key=key, metre=metre, mode=mode,
                 harmonic_grid=harmonic_grid, scoring=scoring,
                 phrase_start=phrase_start, phrase_end=phrase_end,
+                func_row=func_row,
             )
             if three is not None:
                 (leader_result, follower_result, _mid_res,
@@ -750,13 +758,26 @@ def _render_repetition(
             )
         )
 
+    # An outer voice scheduled walking / filler (F4b) realises a heterogeneous
+    # grid (FD-10), carried on the result; the renderer must zip its degrees /
+    # pitch_levels against THAT grid. A thematic outer voice (lead / follower),
+    # the pair-solve path, and the whole functions=None corpus leave result.grid
+    # None, so the input grid is used -- byte-identical.
+    upper_grid: tuple[tuple[Fraction, Fraction], ...] = (
+        leader_result.grid if leader_result.grid is not None
+        else leader_grid.positions
+    )
+    lower_grid: tuple[tuple[Fraction, Fraction], ...] = (
+        follower_result.grid if follower_result.grid is not None
+        else follower_grid.positions
+    )
     rep_result: RepetitionResult = RepetitionResult(
         upper_degrees=leader_result.degrees,
         upper_pitch_levels=leader_result.pitch_levels,
         lower_degrees=follower_result.degrees,
         lower_pitch_levels=follower_result.pitch_levels,
-        upper_grid=leader_grid.positions,
-        lower_grid=follower_grid.positions,
+        upper_grid=upper_grid,
+        lower_grid=lower_grid,
         onset_offset=rep_onset,
         total_cost=leader_result.total_cost + follower_result.total_cost,
         upper_opening_degree=upper_opening,

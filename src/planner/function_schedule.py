@@ -36,6 +36,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Callable
 
@@ -51,6 +52,33 @@ from common.constants import (
     WALKING_FUNCTION,
 )
 from common.domain import FunctionSchedule
+
+
+@dataclass(frozen=True)
+class ScheduledFunctions:
+    """A FunctionSchedule paired with the EXACT phrase spans it was drawn over
+    (the contrapuntal-function model's render-time resolver, §3.2). The renderer
+    holds one of these for a consort piece and asks `row_at(onset)` for the
+    function row (one function per voice/slot) governing the phrase a repetition
+    falls in. The 2-voice keyboard never builds one (it never reaches the joint
+    solve), so the corpus stays byte-identical."""
+    schedule: FunctionSchedule
+    phrase_spans: tuple[tuple[Fraction, Fraction], ...]  # (start, end) per phrase
+
+    def __post_init__(self) -> None:
+        assert len(self.phrase_spans) == self.schedule.phrase_count, (
+            f"ScheduledFunctions: {len(self.phrase_spans)} phrase spans but "
+            f"{self.schedule.phrase_count} schedule rows -- they must align"
+        )
+
+    def row_at(self, onset: Fraction) -> tuple[str, ...]:
+        """The function row (per voice/slot) for the phrase containing `onset`.
+        Onsets at or past the last boundary resolve to the final phrase (a
+        repetition's last attack may sit exactly on the piece end)."""
+        for i, (start, end) in enumerate(self.phrase_spans):
+            if start <= onset < end:
+                return self.schedule.table[i]
+        return self.schedule.table[-1]
 
 
 def load_function_profiles(path: Path = FUNCTIONS_PATH) -> dict[str, dict]:
@@ -209,11 +237,12 @@ class _TessituraContext:
     (voice, phrase) cell's register target (§3.6), in the realised
     diatonic-position frame (`base_pos + pl`, #0059)."""
     band: tuple[int, int]   # this voice's own realised register band (lo, hi)
-    voice: int              # the voice's slot index (0 = top of the ladder, FD-2)
+    voice: int              # the voice's slot index (0 = top of the SATB ladder, FD-2)
     voice_count: int
-    top_centre: float       # the top slot's band centre — the gap ceiling
-    bottom_centre: float    # the bottom slot's band centre — the gap floor
+    top_centre: float       # the highest-sounding band centre — the gap ceiling
+    bottom_centre: float    # the lowest-sounding band centre — the gap floor
     lead_target: int        # this phrase's lead target (the follower defers to it)
+    register_rank: int      # 0 = highest-sounding voice .. V-1 = lowest (by band centre)
 
 
 def _band_target(band: tuple[int, int], fraction: float) -> int:
@@ -233,15 +262,18 @@ def _walking_target(ctx: _TessituraContext) -> int:
 
 
 def _filler_target(ctx: _TessituraContext) -> int:
-    """filler → the proportionate inner gap between the outer voices (§3.6): an
-    inner voice at slot s sits s/(V-1) of the way from the top slot's centre to
-    the bottom slot's, clamped into its own band. One inner voice lands at the
-    midpoint; several fan out evenly. A filler whose band overlaps the lead's
-    register is thereby pulled DOWN into the gap — the resolution of the #0079
-    'the recorders sit too close together' complaint."""
+    """filler → the proportionate inner gap between the outer voices (§3.6): a
+    voice at REGISTER rank r (0 = highest sounding) sits r/(V-1) of the way from
+    the highest band centre to the lowest, clamped into its own band. The gap is
+    keyed to the realised register, NOT the static slot, because a consort
+    crosses freely (FD-12/#0103) — the "outer" voices are whichever sound highest
+    and lowest, so the maths stay valid when a low instrument rides above an
+    inner one. One inner voice lands at the midpoint; several fan out evenly. A
+    filler whose band overlaps the lead's register is thereby pulled DOWN into
+    the gap — the resolution of the #0079 'recorders sit too close' complaint."""
     lo, hi = ctx.band
     span: int = max(ctx.voice_count - 1, 1)
-    frac: float = ctx.voice / span
+    frac: float = ctx.register_rank / span
     raw: float = ctx.top_centre + (ctx.bottom_centre - ctx.top_centre) * frac
     return max(lo, min(hi, round(raw)))
 
@@ -275,12 +307,15 @@ def derive_tessitura_targets(
     #0059) — the same frame the executor's register-pull reads. `bands` is each
     voice's own realised register band (lo, hi), built from its #0079-anchored
     base position and legal pl range (`tessitura_bands_from_anchors`), keyed by
-    slot index (0 = top of the SATB ladder, FD-2).
+    voice (= slot) index.
 
-    The bands MUST descend by slot (the ladder): a caller that mis-orders them —
-    an outer voice's band sitting below an inner one's — is rejected here, since
-    the inner-gap maths assume the ladder. This is the falsifiable gate F5 ships.
-    Returns `{(voice, phrase): target}` for every cell."""
+    The inner-gap maths key on the REALISED register, not the static slot: the
+    "outer" voices are whichever bands sound highest and lowest, and an inner
+    filler sits proportionately between them by its register rank. So a consort
+    that crosses voices (FD-12/#0103 — a low instrument riding above an inner
+    one) is handled, not rejected. The only input gates are coverage (every voice
+    banded) and band validity (lo <= hi). Returns `{(voice, phrase): target}` for
+    every cell."""
     voice_count: int = schedule.voice_count
     assert set(bands) == set(range(voice_count)), (
         f"bands must cover exactly voices [0, {voice_count}); got "
@@ -292,14 +327,17 @@ def derive_tessitura_targets(
     centres: list[float] = [
         (bands[v][0] + bands[v][1]) / 2.0 for v in range(voice_count)
     ]
-    for v in range(voice_count - 1):
-        assert centres[v] >= centres[v + 1], (
-            f"band centres must descend by slot (the SATB ladder, FD-2): voice "
-            f"{v} centre {centres[v]} sits below voice {v + 1} centre "
-            f"{centres[v + 1]} — the tessitura gap maths assume the ladder"
+    top_centre: float = max(centres)
+    bottom_centre: float = min(centres)
+    # Register rank: 0 = highest-sounding band .. V-1 = lowest. Ties break by
+    # voice index (deterministic). The gap fraction is by realised register, so
+    # the derivation is robust to voice crossing (the slot order need not equal
+    # the register order in a given rep).
+    register_rank: dict[int, int] = {
+        v: r for r, v in enumerate(
+            sorted(range(voice_count), key=lambda i: (-centres[i], i))
         )
-    top_centre: float = centres[0]
-    bottom_centre: float = centres[voice_count - 1]
+    }
 
     out: dict[tuple[int, int], int] = {}
     for p in range(schedule.phrase_count):
@@ -318,7 +356,7 @@ def derive_tessitura_targets(
             out[(v, p)] = deriver(_TessituraContext(
                 band=bands[v], voice=v, voice_count=voice_count,
                 top_centre=top_centre, bottom_centre=bottom_centre,
-                lead_target=lead_target,
+                lead_target=lead_target, register_rank=register_rank[v],
             ))
     return out
 
