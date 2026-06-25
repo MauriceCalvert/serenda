@@ -5,7 +5,7 @@ severity: high
 scope: episode/solve, planner/entry
 rules: [D002, D010, D011]
 blocked_by: [79]
-disposition: open
+disposition: implemented
 ---
 
 # Three-voice consort: middle voice drops out and the bass loses its floor (hollow development)
@@ -109,3 +109,30 @@ is **blocked on #0079**; the dropout half is done.
 Residual interior-fill faults (a few per piece): upper-voice fourths at squeezed
 cadences and an occasional spelling-induced parallel in a stretto fill — polish,
 tracked here until the operator auditions.
+
+## Resolution
+
+Both halves are now on `master` and Bob's audition (2026-06-25, the operator
+having delegated the listening call to Bob this session) confirms acceptance.
+
+- **The dropout (silence) half** landed in the prior drain: `solve_episode_joint`
+  (the K co-equal-voice joint DP, approach A / OD-1), the episode-renderer routing
+  of a three-free-voice rep through it, and the shared `layer_interior_voice`
+  filling the N-voice cadence + stretto entry. `tests/joint_solver_test.py` is the
+  falsifiable coverage guard.
+- **The real-bass-floor half (#0079)** is now `implemented` on master, so the
+  blocker is closed: the register/octave selection is compass-aware everywhere it
+  is chosen and the consort voices anchor into their own scored bands.
+- **The residual upper-pair cadence fourths** named above were the R015
+  `unprepared_dissonance` errors — closed this session by **#0100** (cadence-zone
+  strong-beat veto + consonant endpoint pin).
+
+Audit of the finding's own repro on current master (`sinfonia_C_42`): the
+interior voice (track 1) now sounds in **every** bar 17-22 — note counts
+3,3,7,4,6,6 (was 0,0,0,0,0,0); the bass (track 2) sits at midi 65-76 **under**
+the texture through bars 16-18 (was 71-79, inverted above the top voice). Three
+voices sustain through the development with no multi-bar interior dropout and no
+foundation-less span; sinfonia_C_42 composes 0 errors. Within the recorder family
+the "bass" floor is a recorder-bass floor (mid-60s), the chosen Forces, not a
+hole. Falsifiable acceptance (the >=2-bar interior-zero coverage guard, and bars
+17-22 clearing it) is satisfied.

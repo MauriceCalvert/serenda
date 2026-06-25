@@ -5,7 +5,7 @@ severity: low
 scope: episode/figuration
 rules: [R014, D005]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # An episode's upper-voice figuration leaps wide and makes an ascending melodic tritone, so the line reads as clumsy
@@ -97,3 +97,28 @@ Low severity: one episode of one seed, a quality nick on an otherwise
 "close to faultless" / "nice" batch. Filed as the concrete instance behind
 the M0 "clumsy" note, to be ordered by ear in Phase B2 alongside
 [[0061-episode-transposition-interval-constant-across-piece]].
+
+## Disposition: wontfix (2026-06-25, Bob ruling)
+
+Two independent reasons, either sufficient:
+
+1. **The named repro no longer reproduces.** On current master,
+   `full.yaml --seed 42` voice 0 bars 15-16 is `B5 A5 B5 / D5 E5 D5` then
+   `F#5 E5 F#5 / F#5 E5 D5 / F#5 E5 D5` — a contained neighbour/stepwise line,
+   no interval wider than a third, **no C5→F#5 ascending tritone**. The many
+   cycles since M0 (cadence engine, joint solve, figuration changes) reshaped
+   this episode; the specific clumsy passage the operator flagged is gone.
+2. **The contained fix is the wrong tool and was already reverted.** This
+   finding's own Investigation built the per-figure tritone filter, found it
+   churns the easy cases without reaching the named boundary leap, and reverted
+   it (churn without the headline benefit). The general class — a realised
+   episode melodic tritone — is reachable only by the regression-prone joint-solve
+   knot-freedom pass or the Andante figure-vocabulary extension, which the v1.7
+   plan defers as the carried-debt horizon (CD-3), explicitly NOT to be pulled
+   before texture is exhausted. Over-damping returns the bland pitch-circling the
+   gesture work fought ([[interesting-over-academic]]).
+
+So there is nothing to fix at this finding's tier: the instance is gone and the
+class belongs to a deferred horizon, not a per-figure filter. If a future ear
+flags a *new* concrete clumsy leap, file it fresh against the joint solve /
+vocabulary work rather than reopening this M0 instance.
