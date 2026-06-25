@@ -5,7 +5,7 @@ severity: medium
 scope: planner/register, episode/figuration
 rules: [D010, D011, A006]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Consort lines are written below their instrument's floor (the prevent side of #0074)
@@ -63,3 +63,57 @@ chosen register/octaves for each voice lie within
 
 Related: #0074 (the gate that exposes this), #0075 (the full reach
 model), voice_instrument_model.md §5, playability.md §8.
+
+## Resolution
+
+The register / octave SELECTION is now compass-aware everywhere it is
+chosen, reaching each voice's scored instrument through the scoring model
+(A006, D010 prevent, D011 voice-agnostic), with the keyboard byte-identical.
+
+**Exposition (the measured defect — 30 of 35 seed-42 faults, all
+below-floor).** `exordium_section.render_exordium` now takes `scoring` and
+seats each voice in the band of its own body. The first voice picks within
+its band (`_pick_voice_octave` parameterised with `floor`/`ceiling`); the
+former blind octave stack `first - (voice - first)` becomes a *preference*
+that a consort voice anchors into its own band (`_anchor_octave_in_band`),
+and the collision dodge (`_find_safe_octave`) prices floor/ceiling against
+that band and — for a consort voice — hard-excludes any octave that leaves
+the compass when an in-band octave exists (`band_is_hard`, R014: range never
+relaxed). Voices that share a body (a keyboard's two hands) keep the historic
+shared frame and blind stacking, so the keyboard is byte-identical. The
+floor-only fallback in `_pick_voice_octave` (which could park a wide line
+above the ceiling) was replaced by a least-breach choice.
+
+**Entry / episode / cadence (the rest #0074 exposed).** The entry planner
+(`_fit_and_assign`), the episode emit (`_degrees_to_notes`), the development
+entry emit (`entry_renderer.render_entry`), and the deceptive-cadence bass
+(`cadence_renderer`) all seat each line in its voice's compass via the new
+single-source `Scoring.voice_planning_band()` and the shared
+`best_octave_shift_into_compass` (a re-anchored / transposed line whose
+stored octave left the compass is shifted by whole octaves into it before
+spelling; contour and degrees preserved, L025). The keyboard's wide
+single-body band yields a zero shift, so it is byte-identical.
+
+**Result.** Seed 42: 35 → 2 range faults; the 30 below-floor stacking faults
+are gone (alto/tenor/bass now sit at medians 77 / 71 / 65, a real bass
+floor, no register inversion). Seed 13: 0. The episode/cadence anchor
+overflow (mixed above/below, bars 11-30) is gone. The keyboard byte-identity
+guard passes unchanged (`-k "not sinfonia"`); all four sinfonia goldens were
+regenerated (deliberate musical change — voices lifted / anchored into
+compass): `sinfonia_C_42` c0a004f1 → ac38cf15, `sinfonia_C_7` 0677d414 →
+106f74aa, `sinfonia_Em_42` d2f5b52d → 28283032, `sinfonia_G_7` 7bdd532b →
+65da84f2.
+
+**Residue (filed #0098, not this finding's class).** A subject/answer wider
+than the narrow recorder compass can poke one semitone past an edge at every
+integer octave — the octave answer's leading tone falling a semitone below a
+recorder whose floor IS the tonic (seed 42 bars 4/27), and wide subjects
+(seed 256). The octave choice is provably least-breach; the residue is a
+generator-side subject-span-vs-compass conflict the diatonic octave grid
+cannot remove. It is a different defect class from the blind octave stacking
+this finding measured; #0098 owns it.
+
+Falsifiable fixture: `tests/consort_register_floor_test.py` reconstructs the
+pre-fix blind octave stack on the real sinfonia consort band, asserts it DID
+drop a voice below its floor, and asserts the band anchor now keeps every
+voice in compass (`CheckFalsifiability`).

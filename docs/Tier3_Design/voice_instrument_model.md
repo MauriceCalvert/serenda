@@ -178,6 +178,37 @@ hole: it groups voices by `body`, unions within each body, and gives each
 voice its body's compass. The keyboard (one body) is byte-identical to
 the old union; the consort (N bodies) gets N tight gates.
 
+### The prevention side (#0079): generators keep each voice on its instrument
+
+`voice_compass()` is the **detect** side (D010). The **prevent** side is
+that the generators choose each voice's octave inside the band of the
+instrument scored to it — never the consort-wide union — *at the point the
+octave is chosen*, voice-agnostically (D011), reaching the instrument
+through the scoring model (A006). The exposition (exordium) used to stack
+each lower voice one octave below the first (`octave = first - (voice -
+first)`), blind to the scored instrument, so a recorder consort wrote
+voices a third-to-a-sixth below their floor. Now:
+
+- The **exposition** octave picker / collision dodge price floor and ceiling
+  against each voice's own band; voices sharing a body keep the historic
+  keyboard frame (the right hand's planning band) and blind stacking, so the
+  keyboard is byte-identical, while a consort voice is seated in its own
+  instrument's compass.
+- The **entry planner**, the **episode renderer**, and the **cadence
+  renderer** anchor each line into the per-voice planning band via the
+  single-source `Scoring.voice_planning_band()` (the planning analogue of
+  `voice_compass()`: it groups voices by body and gives each its body's
+  union planning band — the keyboard's piece-wide frame, a consort voice's
+  own band). A line whose stored anchor would leave the compass is shifted
+  by whole octaves into it before realisation (`best_octave_shift_into_
+  compass`) — the contour and degrees are preserved (L025), only the
+  register moves. On the wide single-body keyboard the shift is always zero.
+
+The octave choice is always the **least-breach** placement at the diatonic
+octave grid. A subject/answer wider than the narrow consort compass can
+still poke one semitone past an edge at every integer octave — that residue
+is a generator-side span conflict (#0097), not a register-selection defect.
+
 ### The full reach model (#0075, low priority)
 
 Past the bare `range`, the instrument schema declares `reach` (string/

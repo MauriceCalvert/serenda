@@ -87,9 +87,15 @@ SUBJECT_MIDI_CEILING: int = _load_tessitura_ceiling()
 # Ceiling-excess pricing in _find_safe_octave: superlinear, so a large
 # breach (the #0008 class 1 escape, e.g. G6 = +7) costs more than the
 # collision it dodges (1000), while a 1-2 semitone visit above the
-# tessitura stays affordable.
+# tessitura stays affordable. The floor is priced linearly (FLOOR_DEFICIT_*)
+# because the keyboard frame floor is a SOFT register preference, not a hard
+# bound — the left hand legitimately lives below it. A consort voice, whose
+# band IS its hard instrument compass, instead passes band_is_hard=True so an
+# out-of-band octave is excluded outright (R014: range never relaxed), rather
+# than merely priced (#0079).
 CEILING_EXCESS_LINEAR: float = 50.0
 CEILING_EXCESS_QUADRATIC: float = 150.0
+FLOOR_DEFICIT_LINEAR: float = 50.0
 
 # Cell parade settings.
 CELL_PARADE_MAX_PAIRS: int = 100
@@ -107,36 +113,123 @@ def _pick_voice_octave(
     home_key: str,
     opening_degree: int,
     default_octave: int,
+    floor: int = SUBJECT_MIDI_FLOOR,
+    ceiling: int = SUBJECT_MIDI_CEILING,
 ) -> int:
-    """Choose an opening octave that keeps a voice within sensible register."""
+    """Choose an opening octave that keeps a voice within its register band.
+
+    *floor* / *ceiling* are the voice's compass band. They default to the
+    keyboard-wide tessitura band (the single harpsichord body); a consort
+    voice rides its OWN instrument, so the caller passes that instrument's
+    planning band (#0079, A006: reach the instrument through the scoring
+    model). Voice-agnostic (D011): the band is the only register input, so
+    no soprano/bass branching is needed."""
+    assert floor < ceiling, (
+        f"_pick_voice_octave: band floor {floor} must be below ceiling "
+        f"{ceiling}; fix the instrument compass passed by the caller"
+    )
+
+    def line_at(octave: int) -> list[int]:
+        return degrees_to_midi_with_octave(
+            degrees=degrees,
+            pitch_levels=pitch_levels,
+            home_key=home_key,
+            opening_degree=opening_degree,
+            opening_octave=octave,
+        )
+
     for offset in range(0, 4):
         for direction in (0, 1, -1):
             oct: int = default_octave + direction * offset
             if oct < 1 or oct > 7:
                 continue
-            midi: list[int] = degrees_to_midi_with_octave(
-                degrees=degrees,
-                pitch_levels=pitch_levels,
-                home_key=home_key,
-                opening_degree=opening_degree,
-                opening_octave=oct,
-            )
-            if min(midi) >= SUBJECT_MIDI_FLOOR and max(midi) <= SUBJECT_MIDI_CEILING:
+            midi: list[int] = line_at(octave=oct)
+            if min(midi) >= floor and max(midi) <= ceiling:
                 return oct
-    for offset in range(0, 4):
-        oct = default_octave + offset
-        if oct > 7:
-            break
-        midi = degrees_to_midi_with_octave(
+    # No octave seats the whole line in band (the line is wider than the
+    # compass, or it straddles an edge at the octave grid). Choose the
+    # least-breach octave (#0079): the former fallback checked only the floor
+    # and so could park a wide line above the ceiling. Ties to the octave
+    # nearest the default, then the lower octave (deterministic, A005).
+    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-default|, oct)
+    for oct in range(1, 8):
+        line: list[int] = line_at(octave=oct)
+        excess: int = sum(
+            max(0, floor - p) + max(0, p - ceiling) for p in line
+        )
+        candidates.append((excess, abs(oct - default_octave), oct))
+    return min(candidates)[2]
+
+
+def _anchor_octave_in_band(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    preferred_octave: int,
+    floor: int,
+    ceiling: int,
+) -> int:
+    """The opening octave that seats a voice's line inside its compass band
+    [*floor*, *ceiling*], preferring *preferred_octave* (the keyboard's
+    octave-per-voice stack) when it already fits.
+
+    #0079 (D010 prevent, A006, D011): a consort voice rides its own
+    instrument, so the exposition's blind octave stack
+    ``first - (voice - first)`` drops lower voices below their floor. This
+    seats each voice in ITS instrument's band at the moment the octave is
+    chosen — never a downstream transpose (D008). When the preferred octave
+    fits the band it wins (so a keyboard whose stack already lands in
+    compass is byte-identical); otherwise the octave whose line has the
+    least total out-of-band excess wins, ties broken toward the preferred
+    octave then the lower octave (deterministic, A005). The band is the
+    only register input (D011: no voice-name branching)."""
+    assert floor < ceiling, (
+        f"_anchor_octave_in_band: band floor {floor} must be below ceiling "
+        f"{ceiling}; fix the instrument compass passed by the caller"
+    )
+
+    def line_for(octave: int) -> list[int]:
+        return degrees_to_midi_with_octave(
             degrees=degrees,
             pitch_levels=pitch_levels,
             home_key=home_key,
-            opening_degree=opening_degree,
-            opening_octave=oct,
+            opening_degree=degrees[0],
+            opening_octave=octave,
         )
-        if min(midi) >= SUBJECT_MIDI_FLOOR:
-            return oct
-    return default_octave
+
+    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-pref|, oct)
+    for octave in range(1, 8):
+        line: list[int] = line_for(octave=octave)
+        excess: int = sum(
+            max(0, floor - p) + max(0, p - ceiling) for p in line
+        )
+        candidates.append((excess, abs(octave - preferred_octave), octave))
+    best_excess, _dist, best_oct = min(candidates)
+    return best_oct
+
+
+def _octaves_in_band(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    floor: int,
+    ceiling: int,
+) -> set[int]:
+    """The opening octaves whose whole line lies within [*floor*, *ceiling*].
+    Used by the hard-band collision dodge (#0079): the set of octaves that
+    keep a consort voice on its instrument."""
+    in_band: set[int] = set()
+    for octave in range(1, 8):
+        line: list[int] = degrees_to_midi_with_octave(
+            degrees=degrees,
+            pitch_levels=pitch_levels,
+            home_key=home_key,
+            opening_degree=degrees[0],
+            opening_octave=octave,
+        )
+        if all(floor <= p <= ceiling for p in line):
+            in_band.add(octave)
+    return in_band
 
 
 def _build_onsets(durations: list[Fraction]) -> list[Fraction]:
@@ -158,19 +251,52 @@ def _find_safe_octave(
     default_octave: int,
     start: Fraction = Fraction(0),
     voice_below: bool = False,
+    floor: int = SUBJECT_MIDI_FLOOR,
+    ceiling: int = SUBJECT_MIDI_CEILING,
+    band_is_hard: bool = False,
 ) -> int:
     """Find an opening octave that avoids collisions with already-rendered events.
 
     When *voice_below* is True the candidate voice must stay strictly below
     *other_events* (L004).  Crossings are penalised at 500 per crossing note.
-    """
+
+    *floor* / *ceiling* are the candidate voice's compass band, defaulting to
+    the keyboard-wide tessitura band. When *band_is_hard* (a consort voice
+    rides its own instrument, so the band IS its hard compass, #0079/R014),
+    any octave whose line leaves [floor, ceiling] is excluded outright as
+    long as some octave keeps the line in band — the collision dodge may
+    never drive a consort line off its instrument. The keyboard frame floor
+    is a SOFT preference (the left hand lives below it), so the keyboard
+    leaves band_is_hard False and the historic soft pricing stands —
+    byte-identical. Voice-agnostic (D011)."""
+    assert floor < ceiling, (
+        f"_find_safe_octave: band floor {floor} must be below ceiling "
+        f"{ceiling}; fix the instrument compass passed by the caller"
+    )
     my_onsets: list[Fraction] = [start + o for o in _build_onsets(durations)]
+    in_band_octaves: set[int] = (
+        _octaves_in_band(
+            degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+            floor=floor, ceiling=ceiling,
+        )
+        if band_is_hard else set()
+    )
+    # Default to an in-band octave when the band is hard and one exists, so a
+    # default_octave that itself leaves the compass is never the fallback
+    # (R014). Nearest to the requested default, ties to the lower octave.
     best_oct: int = default_octave
+    if band_is_hard and in_band_octaves and default_octave not in in_band_octaves:
+        best_oct = min(in_band_octaves, key=lambda o: (abs(o - default_octave), o))
     best_penalty: float = float("inf")
     for offset in range(0, 4):
         for direction in (0, 1, -1):
             oct: int = default_octave + direction * offset
             if oct < 1 or oct > 7:
+                continue
+            if band_is_hard and in_band_octaves and oct not in in_band_octaves:
+                # R014: a consort voice's compass is hard. When an in-band
+                # octave exists, never let the collision dodge pick one that
+                # leaves the instrument (#0079).
                 continue
             my_midi: list[int] = degrees_to_midi_with_octave(
                 degrees=degrees,
@@ -193,8 +319,8 @@ def _find_safe_octave(
                     my_durations=durations,
                     other_events=other_events,
                 )
-            ceiling_excess: int = max(0, max(my_midi) - SUBJECT_MIDI_CEILING)
-            floor_deficit: int = max(0, SUBJECT_MIDI_FLOOR - min(my_midi))
+            ceiling_excess: int = max(0, max(my_midi) - ceiling)
+            floor_deficit: int = max(0, floor - min(my_midi))
             # Mean vertical gap to the other voice beyond two octaves is
             # penalised: the old weights happily parked the answer 3-4
             # octaves below the subject to dodge a 3-semitone collision.
@@ -211,7 +337,7 @@ def _find_safe_octave(
                 + 500.0 * crossing
                 + CEILING_EXCESS_LINEAR * ceiling_excess
                 + CEILING_EXCESS_QUADRATIC * ceiling_excess * ceiling_excess
-                + 50.0 * floor_deficit
+                + FLOOR_DEFICIT_LINEAR * floor_deficit
                 + 100.0 * gap_excess
             )
             if penalty < best_penalty:

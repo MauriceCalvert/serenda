@@ -42,6 +42,11 @@ from subject_generator.sg_constants import VALID_DURATIONS
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
+# Lowest octave index the deceptive-cadence bass may be dropped to when
+# keeping degree 6 inside a narrow instrument's compass (#0079). Matches the
+# MIDI_OCTAVE_MIN floor the planners' octave search uses.
+CADENCE_MIN_OCTAVE: int = 1
+
 
 @dataclass(frozen=True)
 class CadenceVoiceLine:
@@ -192,6 +197,31 @@ def render_cadence(
         # leap to the planned tonic octave. Deterministic from explicit
         # data: reuse the preceding bass note's octave.
         bass_octaves[-1] = bass_octaves[-2]
+        # ...but keep degree 6 inside the bass instrument's compass (#0079):
+        # reusing the dominant's (often high) octave can drive the deceptive
+        # 6 above a narrow consort bass's ceiling. Drop it by whole octaves
+        # until it fits — still a stepwise 5 -> 6 (an octave lower), chosen
+        # explicitly here, never adjusted downstream (L025, D008). On the
+        # keyboard the bass compass is wide, so this never fires and the
+        # cadence is byte-identical.
+        if scoring is not None:
+            bass_hi: int = scoring.assignments[bass_voice].sounding_high
+            _root_pc, _mode = parse_key(key=spec.local_key)
+            _scale: tuple[int, ...] = (
+                MAJOR_SCALE_ST if _mode == "major" else MINOR_SCALE_ST
+            )
+
+            def _deceptive_6_midi(octave: int) -> int:
+                return diatonic_pos_to_midi(
+                    pos=octave * 7 + (bass_degrees[-1] - 1),
+                    root_pc=_root_pc, scale=_scale,
+                )
+
+            while (
+                bass_octaves[-1] > CADENCE_MIN_OCTAVE
+                and _deceptive_6_midi(bass_octaves[-1]) > bass_hi
+            ):
+                bass_octaves[-1] -= 1
 
     sop_positions: list[tuple[int, int, Fraction]] = _to_positions(
         degrees=soprano_degrees,

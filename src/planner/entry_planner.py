@@ -481,21 +481,21 @@ def _fit_and_assign(
             elif is_lead and lead_drop:
                 lo_r, hi_r = fitted[voice]
                 target = (lo_r + hi_r) // 2 - lead_drop
+            # The voice's own body planning band (#0079): a keyboard's two
+            # hands share one body, so this is the historic piece-wide union
+            # (byte-identical); a consort voice rides its own instrument, so
+            # the line is anchored inside THAT recorder's compass instead of
+            # the consort-wide union it used to overflow (A006, A007 via the
+            # single-source Scoring.voice_planning_band).
+            band_floor, band_ceiling = scoring.voice_planning_band()[voice]
             octaves[voice] = pl_anchored_octaves(
                 degrees=degrees,
                 pitch_levels=pls,
                 key=key,
                 register=fitted[voice],
                 first_target=target,
-                # Keyboard-wide tessitura band (#0018 / v1_5 OD-C):
-                # the line may visit the extreme keys, never camp
-                # beyond them.
-                ceiling=max(
-                    i.planning_high() for i in scoring.assignments.values()
-                ),
-                floor=min(
-                    i.planning_low() for i in scoring.assignments.values()
-                ),
+                ceiling=band_ceiling,
+                floor=band_floor,
             )
             if is_lead:
                 lead_first_pitch = _degree_octave_midi(

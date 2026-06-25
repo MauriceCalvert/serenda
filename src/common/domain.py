@@ -167,6 +167,36 @@ class Scoring:
                 compass[v] = (lo, hi)
         return compass
 
+    def voice_planning_band(self) -> dict[int, tuple[int, int]]:
+        """Per-voice register-planning band (#0079): the tessitura band
+        (planning_low / planning_high) of the *physical body* a voice rides,
+        grouped by `Instrument.body` exactly as `voice_compass()` groups the
+        hard compass.
+
+        This is the soft register frame generators budget octaves against —
+        the planning analogue of `voice_compass()`'s hard gate. Voices sharing
+        one body (a keyboard's two hands) share that body's UNION planning
+        band, so a keyboard genre keeps the historic piece-wide planning
+        frame and stays byte-identical. Voices on distinct bodies (a consort)
+        each get their own instrument's planning band, so an octave chosen
+        against this band lands a consort voice inside its own instrument
+        rather than the consort-wide union (the consort-floor leak, A006).
+
+        Single source of truth for the per-voice planning frame (A007/L017):
+        the exordium exposition, the entry planner, and the episode planner
+        all reach the instrument through this one method instead of each
+        re-deriving a union across `assignments`."""
+        by_body: dict[str, list[int]] = {}
+        for voice, inst in self.assignments.items():
+            by_body.setdefault(inst.body or inst.name, []).append(voice)
+        band: dict[int, tuple[int, int]] = {}
+        for voices in by_body.values():
+            lo: int = min(self.assignments[v].planning_low() for v in voices)
+            hi: int = max(self.assignments[v].planning_high() for v in voices)
+            for v in voices:
+                band[v] = (lo, hi)
+        return band
+
 
 @dataclass(frozen=True)
 class SubjectPair:

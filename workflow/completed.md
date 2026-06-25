@@ -1,5 +1,54 @@
 # Completed
 
+## 2026-06-25 (13:35) — consort register floor reconciled onto #0092 (#0079)
+
+Reconciled the already-built #0079 (consort register/octave selection made
+compass-aware) onto the current mainline tip 373ac68, which already carries the
+merged #0092 CS-suspension restore. #0079 was built on the pre-#0092 tip
+af6e125; its source is disjoint from #0092's CS code and the joint-solver
+memoize, so the 9 source files + test + 2 docs + finding applied clean by
+checkout from drain-0079-consort-floor. The sinfonia goldens, however, are
+changed by BOTH findings, so they were regenerated from the COMBINED code.
+
+What landed:
+- Source (consort register-selection only): Scoring.voice_planning_band()
+  (per-body planning band â€” a keyboard's two hands share one body and keep the
+  historic piece-wide union, byte-identical; a consort voice gets its own
+  instrument's band); _pick_voice_octave / _anchor_octave_in_band least-breach
+  octave choice; best_octave_shift_into_compass emit-time lift; the entry/
+  episode/cadence renderers and entry_planner reach the instrument through the
+  one planning-band method.
+- Goldens regenerated from combined code (SERENDA_REGEN_GOLDENS=1, both
+  byte_identity and cs_byte_identity guards). ONLY the 4 sinfonia goldens
+  changed vs base (sinfonia_C_42, sinfonia_C_7, sinfonia_Em_42, sinfonia_G_7);
+  invention/minuet/chaconne/prelude/fugue_2/full stayed byte-identical, proving
+  #0079 touches only the consort and composes cleanly with #0092.
+- Renumber: #0079's residual was filed 0097, but 0097 is taken on mainline
+  (dead-suspension-bonus, from #0092). Re-filed as 0098 (open), id and the two
+  cross-references in 0079's Resolution updated to #0098. No 0097 subject-span
+  file exists.
+
+Gate (briefs/sinfonia_probe.yaml, combined code), #0074 range faults:
+  seed 42 -> 0  (pre-#0092 drain saw 2; #0092 reshuffled the C42 subject to one
+                 that fits â€” strictly fewer, not more)
+  seed 7  -> 8  (#0098 residual: #0092 changed seed 7's subject to a 29-semitone
+                 line vs the 24-semitone alto compass; no octave shift can seat
+                 a line wider than the instrument â€” #0079's choice is provably
+                 least-breach; generator-side, owned by #0098)
+  seed 13 -> 0  (narrow subject fits)
+Bob: combined seed 42 sits each consort voice exactly on its instrument floor
+(alto 65..88, tenor 60..83, bass 53..76 â€” three distinct registers, no
+collapse, 0 range faults: the #0079 win) while the final PAC reifies a
+suspension-4-3 and the inner/CS voices lean on strong beats (the #0092 win);
+the two reconcile cleanly, no new clash. Seed 7's breaches are the wide-subject
+residual, not a register collapse (voices still distinct).
+
+Gates: byte_identity + cs_byte_identity guards 17 passed / 2 skipped (regen
+funcs); tests/consort_register_floor_test.py 6 passed (falsifiable);
+validate.py OK 93 findings (0079 implemented, 0098 open, no dup ids).
+Branch drain-0079-reconciled; NOT merged. Gate renders in
+output/gate/0079-consort-floor/.
+
 ## 2026-06-25 (13:01) — CS suspension + strong-beat-dissonance restored (#0092)
 
 Restored the countersubject suspension reification + strong-beat-dissonance price so they fire in production (Bob-accepted). The reification was gated on len(fixed_voices)==1 but every live CS solve passes two fixed voices, so it was dead through compose(); generalised to suspend against the subject, lifted strong_beat_dissonance_penalty 0â†’25, added a selection-time bonus so the prepared suspension survives cross-rhythm selection. Invention/fugue/full/sinfonia CS goldens regenerated (deliberate); minuet/chaconne/prelude byte-identical. New model-snapshot case cs_two_voice_suspension; always-on #0094 gate green. Falsifiable fixture asserts the suspension appears in the engraved CS and vanishes when zeroed. Cascade: filed #0097.

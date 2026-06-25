@@ -271,7 +271,7 @@ class ImitativeModel(CompositionModel):
 
         exordium_notes: list[Note] = render_exordium(
             pair=pair, brief=brief, exposition_end=exposition_end,
-            harmonic_grid=plan.harmonic_grid,
+            harmonic_grid=plan.harmonic_grid, scoring=scoring,
         )
         notes.extend(exordium_notes)
         for e in exposition:

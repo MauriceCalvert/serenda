@@ -77,6 +77,59 @@ __all__ = [
 ]
 
 
+def best_octave_shift_into_compass(
+    pitches: list[int], compass: tuple[int, int]
+) -> int:
+    """The whole-octave shift (in OCTAVES, may be negative) that, applied to
+    every pitch, minimises the line's total breach of *compass*, preferring no
+    shift.
+
+    #0079 (D010 prevent, A006, L025): a re-anchored or sequentially-transposed
+    line whose realised octave drives notes off the voice's instrument is
+    lifted/dropped by whole octaves into compass — deterministic (ties to the
+    smaller shift, then the lower placement), never a per-note proximity guess;
+    the contour is preserved exactly. On a wide single-body keyboard compass
+    the zero shift always wins, so the keyboard render is byte-identical.
+    Voice-agnostic (D011): the compass is the only input. The unit is octaves
+    so callers in pitch-level space (×7 positions) and MIDI space (×12
+    semitones) share one selection (A007)."""
+    lo, hi = compass
+
+    def breach(shift: int) -> int:
+        return sum(
+            max(0, lo - (p + 12 * shift)) + max(0, (p + 12 * shift) - hi)
+            for p in pitches
+        )
+
+    # A line never exceeds the instrument's compass in octaves; -8..8 covers
+    # every reachable MIDI octave for any real range.
+    best: tuple[int, int, int] = min(
+        (breach(shift), abs(shift), shift) for shift in range(-8, 9)
+    )
+    return best[2]
+
+
+def _anchor_pos_in_compass(
+    base_pos: int,
+    pls: tuple[int, ...],
+    root_pc: int,
+    scale: tuple[int, ...],
+    compass: tuple[int, int],
+) -> int:
+    """Shift *base_pos* by whole octaves (7 diatonic positions) so the line's
+    realised pitches sit inside *compass*, preferring no shift (#0079). The
+    line's contour (the pls) is untouched; only its register placement moves.
+    On the keyboard the stored anchor already fits the wide single-body
+    compass, so the shift is zero and the episode is byte-identical."""
+    pitches: list[int] = [
+        _pl_to_midi(pl=pl, base_pos=base_pos, root_pc=root_pc, scale=scale)[2]
+        for pl in pls
+    ]
+    return base_pos + 7 * best_octave_shift_into_compass(
+        pitches=pitches, compass=compass
+    )
+
+
 def _degrees_to_notes(
     results: list[RepetitionResult],
     spec: EpisodeSpec,
@@ -84,6 +137,7 @@ def _degrees_to_notes(
     episode_end: Fraction,
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
+    scoring: Scoring,
 ) -> list[Note]:
     """Convert all repetition results to Note objects with MIDI pitches.
 
@@ -92,9 +146,16 @@ def _degrees_to_notes(
     voice line (spell_line — the OD-1/B2 raise component of L025).
     R016 truncation: notes extending beyond episode_end are
     truncated; notes starting at or after it dropped.
-    """
+
+    Each line's anchor is seated inside its voice's instrument compass
+    (#0079): a sequentially-transposed or re-anchored episode line whose
+    stored anchor would drive notes off the instrument is shifted by whole
+    octaves into compass before realisation (D010 prevent, A006). The
+    keyboard's wide single-body compass already contains the stored anchor,
+    so the shift is zero and the keyboard episode is byte-identical."""
     root_pc, key_mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if key_mode == "major" else MINOR_SCALE_ST
+    compass_of: dict[int, tuple[int, int]] = scoring.voice_compass()
 
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
@@ -128,7 +189,13 @@ def _degrees_to_notes(
             ))
 
         for voice, grid_positions, pls, open_deg, open_oct in lines:
-            base_pos: int = open_oct * 7 + (open_deg - 1)
+            base_pos: int = _anchor_pos_in_compass(
+                base_pos=open_oct * 7 + (open_deg - 1),
+                pls=pls,
+                root_pc=root_pc,
+                scale=scale,
+                compass=compass_of[voice],
+            )
             for i, (onset, dur) in enumerate(grid_positions):
                 if onset >= episode_end:
                     break
@@ -277,7 +344,7 @@ def render_episode(
     notes: list[Note] = _degrees_to_notes(
         results=results, spec=spec, key=key,
         episode_end=episode_end, leader_voices=leader_voices,
-        harmonic_grid=harmonic_grid,
+        harmonic_grid=harmonic_grid, scoring=scoring,
     )
 
     # 17. Tie suspensions (v1.1 item 1): the solver's HC1 license only

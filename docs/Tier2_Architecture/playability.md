@@ -269,8 +269,8 @@ behaviour.
 | Field | Read by | Effect |
 |---|---|---|
 | `actuators[].name` | `driver`, `exordium_writer` | locate `right_hand` / `left_hand` |
-| `actuators[].range` | `driver` → `Instrument.sounding_*` | per-voice compass clamp (§8) |
-| `actuators[].tessitura_high` | `driver`, `exordium_writer` | register ceiling, exordium budget |
+| `actuators[].range` | `driver` → `Instrument.sounding_*` | per-voice compass clamp (§8, detect); and the prevent side — exordium / entry / episode / cadence seat each voice's octave inside this band via `Scoring.voice_planning_band()` (#0079) |
+| `actuators[].tessitura_high` | `driver`, `exordium_writer` | register ceiling, exordium budget (per-voice band, #0079) |
 | `actuators[].tessitura_low` | `driver` | register floor |
 
 The driver loads **two scoring paths** (v1.7 Forces, A003): the default
