@@ -6,6 +6,9 @@ mode:    major
 key_character: dark
 key_set: [D, A, Bb, G]
 
+# Tempo character (finding #0065): assertive confidence drives forward.
+tempo_term: Allegro
+
 interval_vocabulary:
   step_bias:            0.55
   max_leap_semitones:   9

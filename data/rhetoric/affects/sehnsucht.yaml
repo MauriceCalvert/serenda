@@ -6,6 +6,9 @@ mode:    minor
 key_character: dark
 key_set: [Am, Em, Bm, Dm]
 
+# Tempo character (finding #0065): yearning walks, unhurried.
+tempo_term: Andante
+
 interval_vocabulary:
   step_bias:            0.50
   max_leap_semitones:   9

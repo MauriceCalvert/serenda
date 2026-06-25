@@ -8,11 +8,12 @@ from pathlib import Path
 import yaml
 
 from planner import key_journey_resolver
+from planner.tempo import derive_tempo_bpm
 from common.domain import IntervalVocabulary, InstrumentProfile, ResolvedBrief
 from composition_model import VALID_COMPOSITION_MODELS, get_model
 from common.constants import (
     _ROOT,
-    DEFAULT_TEMPO_BPM,
+    VALID_TEMPO_TERMS,
     FIGURATION_FIGURE_TRADING_DEFAULT,
     FIGURE_FAMILY_DEFAULT,
     INSTRUMENTS_DIR,
@@ -228,6 +229,20 @@ def resolve(
     rhythmic_archetype = affect_data["rhythmic_archetype"]
     notes_per_bar_raw = affect_data["notes_per_bar"]
     contour = affect_data.get("contour", "mixed")
+
+    # Affect-sourced tempo character (finding #0065). Absent OR an explicit
+    # null is first-class -- it means "leave the score unmarked" (the urtext
+    # invention). A present value must be one of the closed term set; a typo is
+    # a hard error, not a silent fallback (the affect YAML is untrusted
+    # external data). The bpm is derived from this below, in the planner.
+    tempo_term_raw = affect_data.get("tempo_term")
+    if tempo_term_raw is not None and tempo_term_raw not in VALID_TEMPO_TERMS:
+        raise ValueError(
+            f"affect {affect_name!r} tempo_term must be null or one of "
+            f"{sorted(VALID_TEMPO_TERMS)}, got {tempo_term_raw!r}; "
+            f"fix the affect file"
+        )
+    tempo_term: str | None = tempo_term_raw
     sequenceability_weight = float(affect_data["sequenceability_weight"])
     key_set = affect_data["key_set"]
     iv = affect_data["interval_vocabulary"]
@@ -387,7 +402,22 @@ def resolve(
         f"humanisation_intensity must lie in [0, 1], got "
         f"{humanisation_intensity}; fix the genre file or brief"
     )
-    tempo_bpm = int(merged.get("tempo", DEFAULT_TEMPO_BPM))
+    # Tempo bpm (finding #0065). An explicit `tempo:` in the genre or brief is
+    # sovereign -- a dance carries its characteristic notated speed (the minuet
+    # declares 159) and the operator may pin any piece. Absent an explicit
+    # value, the bpm DESCENDS from the affect's tempo character: the planner
+    # derives it from tempo_term x metre x notes_per_bar, so the same term
+    # lands at a different bpm in a different context (intent flows down,
+    # D002/D005). An unmarked affect (tempo_term is None) derives to the
+    # historical default, so an unmarked piece still plays.
+    if "tempo" in merged:
+        tempo_bpm = int(merged["tempo"])
+    else:
+        tempo_bpm = derive_tempo_bpm(
+            tempo_term=tempo_term,
+            metre=tuple(metre),
+            notes_per_bar=tuple(notes_per_bar_raw),
+        )
     assert tempo_bpm > 0, (
         f"tempo must be a positive integer BPM, got {tempo_bpm}; "
         f"fix the genre file or brief"
@@ -429,5 +459,6 @@ def resolve(
         interval_vocabulary=interval_vocabulary,
         humanisation_intensity=humanisation_intensity,
         tempo_bpm=tempo_bpm,
+        tempo_term=tempo_term,
         anacrusis=anacrusis,
     )

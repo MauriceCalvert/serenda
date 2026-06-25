@@ -6,6 +6,9 @@ mode:    major
 key_character: bright
 key_set: [F, Bb, Eb, C]
 
+# Tempo character (finding #0065): gentle tenderness, a walking pace.
+tempo_term: Andante
+
 interval_vocabulary:
   step_bias:            0.75
   max_leap_semitones:   5

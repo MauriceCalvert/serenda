@@ -6,6 +6,9 @@ mode:    minor
 key_character: dark
 key_set: [Dm, Cm, Gm, Bm]
 
+# Tempo character (finding #0065): violent agitation, headlong.
+tempo_term: Presto
+
 interval_vocabulary:
   step_bias:            0.45
   max_leap_semitones:   12

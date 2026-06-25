@@ -6,6 +6,9 @@ mode:    major
 key_character: dark
 key_set: [D, G, A, Bb]
 
+# Tempo character (finding #0065): ceremonial grandeur, dotted fanfare.
+tempo_term: Maestoso
+
 interval_vocabulary:
   step_bias:            0.45
   max_leap_semitones:   12

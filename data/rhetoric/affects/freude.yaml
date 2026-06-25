@@ -6,6 +6,10 @@ mode:    major
 key_character: bright
 key_set: [C, G, D, A, F]
 
+# Tempo character (finding #0065): joy runs -- a brisk Allegro. The planner
+# derives the bpm from this term in the piece's metre/density context.
+tempo_term: Allegro
+
 interval_vocabulary:
   step_bias:            0.70
   max_leap_semitones:   7
