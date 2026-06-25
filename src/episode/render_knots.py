@@ -339,6 +339,7 @@ def _decouple_locked_knots(
     rederived: list[EpisodeKnot] = []
     prev_pl: int | None = None
     prev_iv: int | None = None
+    prev_lead_pl: int | None = None
     for k in f_knots:
         idx: int | None = onset_to_idx.get(k.onset)
         if idx is None:
@@ -413,13 +414,46 @@ def _decouple_locked_knots(
                     return False
             return True
 
+        # #0095 (D010 PREVENT, knot level): the leader's move from the
+        # previous re-derived knot to this one. Re-deriving each follower
+        # knot to the chord tone NEAREST the leader (`abs(pl - lead_pl)`
+        # alone) makes the follower knots track the leader's contour
+        # DIRECTION, so the two voices' knot lines plane in parallel even
+        # though the vertical interval now varies (the seed-3331 bars 11-12
+        # bare-fourths organum: the follower knots move down a step exactly
+        # where the leader knots move down a step). Prefer a candidate whose
+        # move from the previous follower knot runs CONTRARY (or oblique) to
+        # the leader's move over the same span, breaking the planing at the
+        # structural pins that anchor the whole bar (the knots carry a hard
+        # pull the weak figure pull could not). Pure directional preference:
+        # where the leader holds or this is the first re-derived knot the
+        # term is inert and the nearest-chord-tone choice stands, so a bar
+        # with no planing direction is unchanged.
+        lead_dir: int = (
+            (lead_pl > prev_lead_pl) - (lead_pl < prev_lead_pl)
+            if prev_lead_pl is not None else 0
+        )
+
+        def planes_dir(pl: int) -> bool:
+            if prev_pl is None or lead_dir == 0:
+                return False
+            foll_dir: int = (pl > prev_pl) - (pl < prev_pl)
+            return foll_dir != 0 and foll_dir == lead_dir
+
         chord_degs: frozenset[int] = chord_degrees_in_frame(
             slot=slot, frame_key=frame_key,
         )
         all_degs: frozenset[int] = frozenset(range(1, 8))
+        # Tiers relax root/third -> full chord -> any degree. Normally the
+        # first non-empty tier wins (it carries the chord's identity). But
+        # when EVERY candidate in that tier would plane against the leader,
+        # widen into the next tier to find a direction-independent chord
+        # tone (#0095): a planing pin reinstates the very organum the
+        # decouple exists to break, and a wider chord tone that moves
+        # contrarily is strictly better than the nearest planing one.
         candidates: list[int] = []
         for tier in (targets, chord_degs, all_degs):
-            candidates = [
+            tier_cands: list[int] = [
                 lead_pl + sign * delta
                 for delta in range(2, 16)
                 if ((lower_opening - 1 + lead_pl + sign * delta) % 7) + 1
@@ -427,7 +461,10 @@ def _decouple_locked_knots(
                 and pl_low <= lead_pl + sign * delta <= pl_high
                 and knot_safe(pl=lead_pl + sign * delta)
             ]
-            if candidates:
+            candidates = candidates + [
+                c for c in tier_cands if c not in candidates
+            ]
+            if candidates and any(not planes_dir(c) for c in candidates):
                 break
         if not candidates:
             # The leader sits flush against the follower's territory;
@@ -435,14 +472,23 @@ def _decouple_locked_knots(
             rederived.append(k)
             prev_pl = k.pitch_level
             prev_iv = interval_class(pl=k.pitch_level)
+            prev_lead_pl = lead_pl
             continue
+
         ranked: list[int] = sorted(
             candidates,
             key=lambda pl: (
-                pl == prev_pl,
+                # A follower knot moving the SAME way as the leader plants
+                # the planing the realised line then fills in (#0095) -- the
+                # defect this decouple exists to break, so it is the primary
+                # key: an oblique (held) or contrary chord-tone pin is always
+                # preferred over a planing one. Inert at the first re-derived
+                # knot and where the leader holds (planes_dir is False there).
+                planes_dir(pl=pl),
                 # Consecutive knots on the same perfect class would be
                 # parallel fifths if the solver follows the pins.
                 interval_class(pl=pl) == 4 and prev_iv == 4,
+                pl == prev_pl,
                 abs(pl - lead_pl),
             ),
         )
@@ -454,6 +500,7 @@ def _decouple_locked_knots(
         ))
         prev_pl = new_pl
         prev_iv = interval_class(pl=new_pl)
+        prev_lead_pl = lead_pl
     get_tracer().trace_decision(
         f"L2e Episode bar {bar}: follower knots contour-locked to "
         f"leader (offset {offset}, {count}/{len(f_knots)}); knots "
@@ -494,21 +541,32 @@ def _figure_targets(
     bar_length: Fraction,
     figure_history: dict[int, list[str]],
     bass_voice: int,
-) -> list[int | None]:
+    leader_contours: dict[Fraction, tuple[int, ...]] | None = None,
+) -> tuple[
+    list[int | None], dict[Fraction, tuple[int, ...]], list[int | None],
+]:
     """Diminution-figure targets for one voice's grid (v1_4 Phase F),
     traced with the selected figure names (D003). The bass voice
     (voice == bass_voice, the lowest in play) draws from the bass table
     first. *figure_history* is
     the per-voice selection accumulator across the episode's
     repetitions: it feeds the Rule of Three (no figure sequences more
-    than twice in a row) and is extended here."""
-    targets, names = figure_targets_for_voice(
+    than twice in a row) and is extended here.
+
+    Returns the per-position figure targets, this voice's per-gap contour
+    map, AND the per-position anti-planing targets (#0095). The leader's
+    caller passes *leader_contours* None and captures the returned map; the
+    follower's caller threads that map in so the texture-independence guard
+    can substitute a mirror contour where a figure would otherwise plane
+    against the leader in a co-aligned gap."""
+    targets, names, contours, anti_planing = figure_targets_for_voice(
         knots=knots, grid=grid, harmonic_grid=harmonic_grid,
         frame_key=key, mode=mode,
         density_pref=DENSITY_BY_TRANSFORM_TYPE[transform_type],
         phrase_start=phrase_start, phrase_end=phrase_end,
         cadence_onset=cadence_onset, bass=(voice == bass_voice),
         recent=tuple(figure_history.get(voice, [])),
+        leader_contours=leader_contours,
     )
     if names:
         get_tracer().trace_decision(
@@ -516,7 +574,7 @@ def _figure_targets(
             f"v{voice} figures {names} (Phase F)"
         )
         figure_history.setdefault(voice, []).extend(names)
-    return targets
+    return targets, contours, anti_planing
 
 
 def _grid_chord_context(

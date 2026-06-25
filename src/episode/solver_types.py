@@ -181,6 +181,7 @@ class SolverConfig:
 
     contour_cost_per_step: float
     figure_target_cost: float
+    anti_planing_pull: float
 
     beam_width: int
     max_run: int
@@ -245,6 +246,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         cadence_onset=float(raw["cadence_onset"]),
         contour_cost_per_step=float(raw["contour_cost_per_step"]),
         figure_target_cost=float(raw["figure_target_cost"]),
+        anti_planing_pull=float(raw["anti_planing_pull"]),
         beam_width=int(raw["beam_width"]),
         max_run=int(raw["max_run"]),
         max_stasis=int(raw["max_stasis"]),

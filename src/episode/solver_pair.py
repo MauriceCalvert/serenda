@@ -114,6 +114,13 @@ class PairVoiceInput:
     chord_tones_per_beat: list[frozenset[int]] | None = None
     leading_tone_per_beat: list[int | None] | None = None
     figure_targets: list[int | None] | None = None
+    # #0095: per-position anti-planing inverted targets. Where set (None
+    # elsewhere) the voice pays cfg.anti_planing_pull per step away from
+    # the mirror contour the figure selector substituted to keep this
+    # voice from copying the other's lone fitting figure into organum. A
+    # far stronger pull than figure_targets, because it must overcome the
+    # leader contour that otherwise reproduces the parallel motion.
+    anti_planing_targets: list[int | None] | None = None
     contour_apex: int = 4
     contour_apex_pos: float = 0.65
     final_pl: int | None = None
@@ -524,6 +531,9 @@ def solve_episode_pair(
                                 lt_deg=l_grid_pos[l_i].leading_tone_degree,
                                 figure_t=(leader.figure_targets[l_i]
                                           if leader.figure_targets is not None else None),
+                                anti_planing_t=(leader.anti_planing_targets[l_i]
+                                                if leader.anti_planing_targets is not None
+                                                else None),
                                 contour_t=l_contour[l_i], cfg=cfg,
                                 pp_deg=(_pl_to_degree(pl=l_pp, opening_degree=l_od)
                                         if l_pp_real else None),
@@ -543,6 +553,9 @@ def solve_episode_pair(
                                 lt_deg=f_grid_pos[f_i].leading_tone_degree,
                                 figure_t=(follower.figure_targets[f_i]
                                           if follower.figure_targets is not None else None),
+                                anti_planing_t=(follower.anti_planing_targets[f_i]
+                                                if follower.anti_planing_targets is not None
+                                                else None),
                                 contour_t=f_contour[f_i], cfg=cfg,
                                 pp_deg=(_pl_to_degree(pl=f_pp, opening_degree=f_od)
                                         if f_pp_real else None),
@@ -761,6 +774,7 @@ def _voice_melodic_cost(
     pp_deg: int | None,
     pv_deg: int,
     mode: str,
+    anti_planing_t: int | None = None,
 ) -> float:
     """A single voice's melodic (voice-internal) cost for an attack moving
     pv -> cc. The SAME melodic source of truth `transition_cost` assembles —
@@ -791,7 +805,14 @@ def _voice_melodic_cost(
             curr_pl=cc, target_pl=final_pl,
             phrase_position=phrase_frac, config=cfg,
         )
-    if figure_t is not None:
+    if anti_planing_t is not None:
+        # #0095: a substituted inverted target the figure selector set to
+        # keep this voice off the other's lone fitting figure. A strong
+        # dedicated pull (it must beat the leader's contour and smoothness
+        # that manufacture the organum); supersedes the ordinary figure /
+        # contour pull at this position.
+        total += cfg.anti_planing_pull * abs(cc - anti_planing_t)
+    elif figure_t is not None:
         total += cfg.figure_target_cost * abs(cc - figure_t)
     else:
         total += contour_cost(curr_pl=cc, contour_target_pl=contour_t, config=cfg)

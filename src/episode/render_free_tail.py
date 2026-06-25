@@ -311,7 +311,9 @@ def _render_free_tail(
         ft_l_lt: list[int | None] = _grid_leading_tone_context(
             grid=leader_free_grid, harmonic_grid=harmonic_grid, frame_key=key,
         )
-        ft_l_fig: list[int | None] = _figure_targets(
+        ft_l_fig: list[int | None]
+        ft_l_contours: dict[Fraction, tuple[int, ...]]
+        ft_l_fig, ft_l_contours, _ft_l_anti = _figure_targets(
             knots=ft_l_knots, grid=leader_free_grid,
             harmonic_grid=harmonic_grid, key=key, mode=mode,
             transform_type=tail_l_transform.type,
@@ -370,7 +372,11 @@ def _render_free_tail(
                     pitch_level=target_lower_pl,
                 ),
             ]
-            ft_f_fig: list[int | None] = _figure_targets(
+            # #0095: thread the leader's free-tail contours so the
+            # follower's tail figuration cannot plane against it either.
+            ft_f_fig: list[int | None]
+            ft_f_anti: list[int | None]
+            ft_f_fig, _ft_f_contours, ft_f_anti = _figure_targets(
                 knots=ft_f_knots, grid=follower_free_grid,
                 harmonic_grid=harmonic_grid, key=key, mode=mode,
                 transform_type=tail_f_transform.type,
@@ -379,6 +385,7 @@ def _render_free_tail(
                 cadence_onset=cadence_onset, voice=_pair_other(leader_voices[-1]),
                 rep_onset=tail_onset, bar_length=bar_length,
                 figure_history=figure_history, bass_voice=bottom_voice,
+                leader_contours=ft_l_contours,
             )
             # Escalate the follower's soft-knot window until feasible: a
             # directed free tail anchors only its endpoints, so a wide-enough
@@ -411,7 +418,7 @@ def _render_free_tail(
                         opening_degree=lower_open,
                         is_above=(_pair_other(leader_voices[-1]) == top_voice),
                         base_pos=ft_follower_base_pos,
-                        figure_targets=ft_f_fig,
+                        figure_targets=ft_f_fig, anti_planing_targets=ft_f_anti,
                         knot_window=ft_window,
                         knot_pull=EPISODE_SOFT_KNOT_PULL,
                         knot_soft_last=True,

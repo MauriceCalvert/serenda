@@ -70,6 +70,17 @@ contour_cost_per_step: 1.5
 # contour locally, far below the dissonance/parallel prices - a
 # figure guides, counterpoint rules.
 figure_target_cost: 5.0
+# #0095: per-step pull toward an ANTI-PLANING inverted figure target —
+# the mirror contour the figure selector substitutes when the follower
+# would otherwise copy the leader's lone fitting figure (same attack
+# grid + same direction = organum). Far stronger than the ordinary
+# figure pull (figure_target_cost) because here it must overcome the
+# leader's own contour and the cheapest-consonant-path smoothness that
+# together MANUFACTURE the parallel motion; still below the hard
+# dissonance/parallel prices, so counterpoint rules. Inert wherever the
+# selector sets no inverted target (every non-planing gap), so the
+# corpus is unchanged except in the bars this guard rewrites.
+anti_planing_pull: 100.0
 
 beam_width: 500
 max_run: 6

@@ -389,7 +389,11 @@ def _render_repetition(
         l_lt: list[int | None] = _grid_leading_tone_context(
             grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
         )
-        l_fig: list[int | None] = _figure_targets(
+        l_fig: list[int | None]
+        l_contours: dict[Fraction, tuple[int, ...]]
+        # The leader has no leader to plane against, so its anti-planing
+        # channel is always empty; discard it.
+        l_fig, l_contours, _l_anti = _figure_targets(
             knots=l_knots, grid=l_grid, harmonic_grid=harmonic_grid,
             key=key, mode=mode, transform_type=l_t.type,
             phrase_start=phrase_start, phrase_end=phrase_end,
@@ -535,13 +539,24 @@ def _render_repetition(
         f_chord: list[frozenset[int]] | None = _grid_chord_context(
             grid=f_grid, harmonic_grid=harmonic_grid, frame_key=key,
         )
-        f_fig: list[int | None] = _figure_targets(
+        # #0095 (D010 PREVENT): the follower's figure selection is made
+        # aware of the leader's per-gap contours, so a follower figure that
+        # would share the leader's attack grid AND its direction across a
+        # co-aligned gap (organum) is refused in favour of a direction-
+        # independent figure; where the only span-fitting figure planes, the
+        # selector substitutes its mirror on the anti-planing channel, which
+        # the pair/joint solve pulls toward strongly enough to break the
+        # parallel motion.
+        f_fig: list[int | None]
+        f_anti: list[int | None]
+        f_fig, _f_contours, f_anti = _figure_targets(
             knots=f_knots, grid=f_grid, harmonic_grid=harmonic_grid,
             key=key, mode=mode, transform_type=f_t.type,
             phrase_start=phrase_start, phrase_end=phrase_end,
             cadence_onset=cadence_onset, voice=follower_voice,
             rep_onset=rep_onset, bar_length=bar_length,
             figure_history=figure_history, bass_voice=bottom_voice,
+            leader_contours=l_contours,
         )
         # Approach A (OD-1, #0081): a three-voice rep co-optimises all
         # three voices jointly — the interior voice is a co-equal contender,
@@ -570,7 +585,7 @@ def _render_repetition(
                     opening_degree=lower_opening,
                     is_above=(follower_voice == top_voice),
                     base_pos=follower_base_pos, chord_tones_per_beat=f_chord,
-                    figure_targets=f_fig,
+                    figure_targets=f_fig, anti_planing_targets=f_anti,
                     knot_window=EPISODE_SOFT_KNOT_WINDOW,
                     knot_pull=EPISODE_SOFT_KNOT_PULL, knot_soft_last=True,
                 ),
@@ -620,6 +635,7 @@ def _render_repetition(
                     is_above=(follower_voice == 0),
                     base_pos=follower_base_pos,
                     chord_tones_per_beat=f_chord, figure_targets=f_fig,
+                    anti_planing_targets=f_anti,
                     knot_window=f_window, knot_pull=EPISODE_SOFT_KNOT_PULL,
                     knot_soft_last=True,
                 ),
