@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-06-25 (13:41) — fix(tracer): .trace writes UTF-8, not ASCII
+
+Symptom: lab run-0025 `compose()` aborted at its final step with
+`UnicodeEncodeError: 'â€”' ... ordinal not in range(128)`. The `.note`
+and `.mid` had already written successfully (driver.py:740 logged them);
+only `tracer.write()` crashed.
+
+Cause: `PipelineTracer.write` wrote the `.trace` with `encoding="ascii"`.
+The trace aggregates free-form decision/fault messages from ~30
+planner/renderer call sites (D003), many of which legitimately contain
+em-dashes; a single non-ASCII character aborted the entire compose run.
+
+Fix: `encoding="ascii"` -> `"utf-8"` in `src/tracer.py`. Canonical, not a
+strip-the-char workaround: the `.trace` is human-readable diagnostic text,
+and forbidding non-ASCII across every message site is whack-a-mole. The
+byte-reproducibility guard (A005) lives on the `.note` score (CSV/numeric,
+ASCII-safe by construction) â€” verified the other `encoding="ascii"`
+read/write sites (`.note` parse in lab_core, templates, YAML) are
+unaffected and left ASCII.
+
+Test: `tests/tracer_test.py::check_write_accepts_non_ascii_message` writes
+an em-dash decision line and asserts a UTF-8 round-trip. Falsifiable: under
+the old `encoding="ascii"` it raised `UnicodeEncodeError`, the run-0025
+repro.
+
+No musical output changed (the engraved `.note`/`.mid` were already
+correct), so no Bob/Chaz checkpoint applies.
+
 ## 2026-06-25 (13:35) — consort register floor reconciled onto #0092 (#0079)
 
 Reconciled the already-built #0079 (consort register/octave selection made

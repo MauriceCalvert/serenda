@@ -169,7 +169,7 @@ class PipelineTracer:
             return None
         target_dir.mkdir(parents=True, exist_ok=True)
         path: Path = target_dir / f"{self._name}.trace"
-        path.write_text(self.get_output(), encoding="ascii")
+        path.write_text(self.get_output(), encoding="utf-8")
         _logger.info("trace written: %s", path)
         return path
 
