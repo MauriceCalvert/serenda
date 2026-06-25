@@ -1,5 +1,15 @@
 # Completed
 
+## 2026-06-25 (14:22) — Parallel-session git model: master sole line, external worktrees, maurice decoupled
+
+Reworked CLAUDE.md's GIT + Work Tracking conventions for safe parallel sessions (documentation only, no code change).
+
+- master is the single shared integration line â€” never checked out, so advancing it is a race-free ref move; sessions ff/merge their branch into master only and retry on a race.
+- Sessions work on s/<topic> branches in EXTERNAL worktrees under serenda-wt/ (a sibling of the repo, NEVER nested in serenda/). A nested worktree silently falls through to maurice's checkout if its .git gitfile breaks or a tool resolves a path against the repo root â€” the two data-leak incidents of the 2026-06-25 drain. External worktrees error out instead.
+- maurice is decoupled: the operator's personal working branch, pulled from master (merge --ff-only master) at will, never synced by a session. Drops the old "ff master and maurice together" lockstep that raced the operator's live commits.
+- Flat branch names (no X and X/y directory/file ref collisions). Slow checks (byte-identity guard ~13 min) run on-branch, then an atomic ff. Finding-id collisions across parallel branches are expected and renumbered by the integrator at merge.
+- completed.md stays single-file (cleanup.py-managed); parallel head-conflicts resolve by keeping both blocks.
+
 ## 2026-06-25 (14:14) — File #0101 -- lab Family (archetype) knob is provenance-only
 
 Diagnosed (operator-reported) that the lab "Family" dropdown changes no notes

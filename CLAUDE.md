@@ -7,9 +7,31 @@ You **MUST** read these files now and keep them in the foreground:
 4. `workflow/bob.md` — your musical ear
 
 ## GIT
-You must not make modifications on master, you must work in your own branch in D:\projects\Barok\barok\source\serenda\.claude\worktrees.
-When merging onto master or fast-forwarding it you must fast-forward branch maurice as well.
-Do not create your worktree until you have something to file on it.
+
+`master` is the single shared integration line, so that several sessions can
+work in parallel without colliding. Never commit on `master` directly and never
+check it out — advancing it is a ref move, not a working-tree operation, which is
+what keeps the merges race-free.
+
+- **Work on your own branch in an EXTERNAL worktree** under
+  `D:\projects\Barok\barok\source\serenda-wt\` — a *sibling* of the repo, **never
+  nested inside `serenda\`**. A worktree nested in the repo can silently fall
+  through to the main checkout (`maurice`) if its `.git` gitfile breaks or a tool
+  resolves a path against the repo root; an external worktree errors out instead
+  of corrupting mainline. Name the branch `s/<topic>` (flat); never create two
+  branches named `X` and `X/y` (a git directory/file ref collision deletes one).
+  Don't create the worktree until you have something to file on it.
+- **Integrate by fast-forwarding (or merging) your branch into `master` only.**
+  Because `master` is not checked out, the ff is a cheap ref update: on a race
+  (another session advanced `master` first), re-read its tip and retry — never
+  hold the merge window open. For a slow check (the byte-identity guard renders
+  the corpus, ~13 min), run it on your branch FIRST, then do the atomic ff.
+- **`maurice` is the operator's personal working branch, not a mirror of
+  `master`.** A session never commits to it, fast-forwards it, or syncs it. The
+  operator pulls `master` into `maurice` (`git merge --ff-only master`) when their
+  own tree is clean, at their convenience.
+- Prune your worktree per the documented procedure when done; never
+  `git worktree remove` and never delete the folder (the operator does that).
 
 ## Work Tracking
 
@@ -21,8 +43,12 @@ in `workflow/archive/`.
   `workflow/findings/NNNN-slug.md` with front-matter (`id`, `slug`,
   `severity` ∈ {high, medium, low}, `disposition` ∈ {open, implemented,
   wontfix, duplicate, superseded}, `scope` (package/module), `rules`
-  (law ids from laws.md), `blocked_by`). Use the next free id. An
-  `implemented` finding needs a `## Resolution` section.
+  (law ids from laws.md), `blocked_by`). Use the next free id (scan both
+  `workflow/findings/` and `workflow/findings/archive/` for the max). Ids may
+  collide across parallel branches — that is expected, not an error; the
+  integrator renumbers a colliding finding to the next free id (file + `id:`
+  field) when merging it to `master`. An `implemented` finding needs a
+  `## Resolution` section.
 - `todo.cmd` at the repo root (→ `workflow/tools/todo.py`) prints the
   ready/blocked queue; `workflow/tools/validate.py` checks invariants
   (wire it into a pre-commit hook — see workflow/README.md). Run
@@ -30,11 +56,12 @@ in `workflow/archive/`.
 - Larger or looser work items without a single repro live in
   `workflow/todo.md`. Prefer a finding when there is a concrete repro
   so the queue stays complete.
-- `workflow/completed.md` is the activity log; add a dated entry at the
-  top for each major piece of work. Use `log.cmd "Short title"` (body on
-  stdin) — it prepends newline-safely and never churns LF/CRLF. Do **not**
-  hand-edit the head: a stray whole-file rewrite flips the EOL and breaks
-  the next exact-match edit.
+- `workflow/completed.md` is the activity log: `log.cmd "Short title"` (body on
+  stdin) prepends a dated `## ` block, newline-safe (never churns LF/CRLF), and
+  `cleanup.py` trims it, archiving older dated blocks under `workflow/archive/`.
+  Do **not** hand-edit the head. When two parallel branches each prepended a
+  block, the integrator resolves the head-conflict by **keeping both** (newest
+  first); the tail stays byte-verbatim, so the conflict is local to the head.
 
 If there is no instruction from the user, run `todo.cmd` and propose
 the top READY finding.
