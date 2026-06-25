@@ -1,0 +1,9 @@
+# Pianoteq harpsichord (Ruckers, coupled 8', well-temperament, A=415).
+# A plucked/struck target: velocity IS the dynamic, so the dynamic curve is
+# sampled at the onset to one velocity and NO CC is emitted. This keeps the
+# keyboard corpus byte-identical (perf-render spec 2.2).
+dynamic:      {mode: velocity}
+articulation: {mode: duration}
+vibrato:      none
+pedal:        none
+chord_roll:   {ms_per_note: 12, direction: up}

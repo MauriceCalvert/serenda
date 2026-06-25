@@ -1,0 +1,8 @@
+# Orchestral Tools SINE baroque winds/strings -- a sustained target whose
+# loudness rides CC1 (the bloom a held wind note needs and the harpsichord
+# cannot express), trimmed by CC11. Articulation selects a legato / staccato /
+# trill sample via keyswitch; vibrato rides CC21 (perf-render spec 2.2).
+dynamic:      {mode: cc, dynamic_cc: 1, expression_cc: 11}
+articulation: {mode: keyswitch, map: {legato: 24, staccato: 26, trill: 28}}
+vibrato:      {cc: 21}
+pedal:        none

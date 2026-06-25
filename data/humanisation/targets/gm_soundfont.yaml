@@ -1,0 +1,8 @@
+# FluidSynth / MuseScore-General -- the cheap lab audition. CC11 (expression =
+# amplitude) is the one piece of the dynamic curve a static soundfont honours,
+# so even this audition gets a loudness swell. The CC1 dynamic-layer crossfade
+# and keyswitches are unsupported and silently no-op (perf-render spec 2.2).
+dynamic:      {mode: cc, dynamic_cc: 11}
+articulation: {mode: duration}
+vibrato:      none
+pedal:        none

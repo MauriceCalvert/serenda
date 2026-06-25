@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-25 (23:56) — Perf-render P0 — target descriptor layer
+
+**Phase P0 of the performance-render build** (branch s/performance-render).
+
+Landed the target descriptor layer, wired to nothing yet (pure new code):
+- `src/humanisation/curve.py` â€” `ControlCurve` (breakpoint, piecewise-linear,
+  [0,1] intensity; single-breakpoint = the keyboard constant) + `Breakpoint`,
+  `constant_curve`. Falsifiable: rejects empty/non-monotonic/out-of-range.
+- `src/humanisation/target.py` â€” `RenderTarget` (validation in `__post_init__`,
+  L017), `VoiceCurves`, `build_target`, `load_target`. dynamic.mode encodes the
+  plucked/sustained split.
+- `data/humanisation/targets/{pianoteq_harpsichord,sine_baroque,gm_soundfont}.yaml`.
+- Tests: curve_test.py + target_test.py (spec Â§5 row 1 rejections + the three
+  shipped descriptors accepted). 21 passed.
+
 ## 2026-06-25 (19:03) — Queue drain Wave 4 — #0099 closed; #0098 deferred
 
 ï»¿Parallel queue-drain, Wave 4 (final). Master had advanced under the drain to
