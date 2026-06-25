@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-06-25 (14:54) — wt.cmd external-worktree helper
+
+Built `wt.cmd` (`workflow/tools/wt.py` + `wt_test.py`): creates the
+per-session EXTERNAL worktree the git model mandates -- branch `s/<topic>`
+off `master`, checked out at the repo's sibling `serenda-wt/<topic>`.
+Refuses a non-slug topic and a branch/path collision before touching git
+(6 falsifiable unit tests green; collision guard smoke-tested live).
+Discoverability pointers added to CLAUDE.md GIT and workflow/README.
+
+Filed on branch `s/wt-helper`. Integration to `master` deferred: `master`
+is currently checked out in the main worktree (contra CLAUDE.md "never
+check it out"), so an ff would dirty the operator's tree. Once the main
+checkout is moved to `maurice`, `git update-ref refs/heads/master
+s/wt-helper` is the clean cheap ff.
+
 ## 2026-06-25 (14:22) — Parallel-session git model: master sole line, external worktrees, maurice decoupled
 
 Reworked CLAUDE.md's GIT + Work Tracking conventions for safe parallel sessions (documentation only, no code change).
