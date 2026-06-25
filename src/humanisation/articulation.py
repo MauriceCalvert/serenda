@@ -6,7 +6,8 @@ it: phrase endings breathe, fast notes crisp up, leaps detach slightly,
 and peaks / resolutions are allowed to sing a little longer. The result
 multiplies the note's duration. Durations are quantised to the tick grid.
 """
-from dataclasses import replace
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 
 from common.constants import (
     HUMANISATION_FAST_NOTE_WHOLE,
@@ -42,6 +43,62 @@ def _duration_factor(note: PerfNote, ctx: NoteContext,
     if ctx.harmonic.is_resolution:
         factor = max(factor, HUMANISATION_RESOLUTION_MIN_GATE)
     return factor
+
+
+# ---------------------------------------------------------------------------
+# Abstract articulation labels (perf-render P3, design 4).
+#
+# Each note carries an abstract label chosen from the already-computed
+# slur/phrase/metric/harmonic context. The keyboard realisation is unchanged
+# (the duration gate above); a keyswitch target realises the label as the
+# target's keyswitch. The label and the duration gate read the SAME signals, so
+# overlap and keyswitch agree (design 4). The rules are a priority-ordered list
+# (first match wins) -- declarative, not an if-chain (A001).
+# ---------------------------------------------------------------------------
+
+# legato  : a connected, singing line (the melody)
+# tenuto  : a note held to its full length (peaks, cadential arrivals sing)
+# staccato: a short, detached note (fast passage-work)
+# non_legato: the default, lightly-detached touch
+ARTICULATION_LABELS: frozenset[str] = frozenset(
+    {"legato", "tenuto", "staccato", "non_legato"})
+_DEFAULT_LABEL: str = "non_legato"
+
+
+@dataclass(frozen=True)
+class _LabelRule:
+    """One priority-ordered articulation classification: when `applies` holds
+    for a note's (note, context), `label` is chosen and later rules are
+    skipped."""
+
+    applies: Callable[[PerfNote, NoteContext], bool]
+    label: str
+
+
+_LABEL_RULES: tuple[_LabelRule, ...] = (
+    # A cadential resolution or a melodic peak sings -> held to length.
+    _LabelRule(applies=lambda note, ctx: ctx.harmonic.is_resolution, label="tenuto"),
+    _LabelRule(applies=lambda note, ctx: ctx.melodic.is_peak, label="tenuto"),
+    # A fast note detaches (passage-work) regardless of voice.
+    _LabelRule(
+        applies=lambda note, ctx: note.duration < HUMANISATION_FAST_NOTE_WHOLE,
+        label="staccato"),
+    # A leap detaches a touch (the gate shortens it too, so they agree).
+    _LabelRule(applies=lambda note, ctx: ctx.melodic.is_leap, label="non_legato"),
+    # The melody voice connects and sings.
+    _LabelRule(applies=lambda note, ctx: ctx.voice.is_melody, label="legato"),
+)
+
+
+def articulation_label(note: PerfNote, ctx: NoteContext) -> str:
+    """The abstract articulation label for one note (perf-render P3): the first
+    rule whose predicate holds, else the lightly-detached default. Pure function
+    of the analysis context, so it is deterministic and replayable (A005 does
+    not reach this performance layer, but it stays pinnable anyway)."""
+    for rule in _LABEL_RULES:
+        if rule.applies(note, ctx):
+            return rule.label
+    return _DEFAULT_LABEL
 
 
 def apply_articulation(notes: list[PerfNote], contexts: list[NoteContext],

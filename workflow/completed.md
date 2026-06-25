@@ -1,5 +1,23 @@
 # Completed
 
+## 2026-06-26 (00:31) — Perf-render P3 — articulation labels + keyswitch wiring (gate unchanged, keyboard byte-identical)
+
+**Phase P3 of the performance-render build â€” articulation labels + keyswitches** (s/performance-render).
+
+`articulation_label` (src/humanisation/articulation.py): a priority-ordered
+declarative rule list (A001) picks an abstract label â€” resolution/peak sing ->
+tenuto, fast -> staccato, leap -> non_legato, melody -> legato, else non_legato
+â€” agreeing with the duration gate (overlap/keyswitch consistent). The duration
+gate itself is UNCHANGED, so the keyboard stays byte-identical.
+`humanise_with_labels` (engine.py): returns the SAME HumanisedNote list as
+humanise (proven equal in test) plus per-voice labels keyed by humanised onset
+tick; humanise() now delegates. Driver: humanise_events_and_labels_from_sidecar
++ _build_render_curves wire labels into VoiceCurves ONLY for a keyswitch-mode
+target (None for velocity/duration -> byte-identity). Tests:
+perf_render_articulation (label precedence, humanise-equivalence, driver wiring)
+â€” 39 pass with humanisation/emit/dynamics regression. End-to-end keyswitch
+emission confirmed in the final P0-P4 audition.
+
 ## 2026-06-26 (00:20) — Perf-render P2 — dynamics-as-curve + Bob/Chaz checkpoint (wind alive, keyboard byte-identical)
 
 **Phase P2 of the performance-render build â€” dynamics as a curve** (s/performance-render).

@@ -21,8 +21,8 @@ from common.constants import (
     HUMANISATION_DEFAULT_INTENSITY,
     HUMANISATION_TICKS_PER_WHOLE,
 )
-from humanisation.analysis import PerfNote, PhraseSpan, build_contexts
-from humanisation.articulation import apply_articulation
+from humanisation.analysis import NoteContext, PerfNote, PhraseSpan, build_contexts
+from humanisation.articulation import apply_articulation, articulation_label
 from humanisation.dynamics import apply_dynamics
 from humanisation.profile import HumanisationProfile
 from humanisation.timing import apply_timing
@@ -81,13 +81,71 @@ def humanise(
         f"intensity must lie in [0, 1], got {intensity}"
     )
 
-    perf: list[PerfNote] = []
+    performed, _labels = humanise_with_labels(
+        notes=notes,
+        base_velocity=base_velocity,
+        profile=profile,
+        metre=metre,
+        tempo_bpm=tempo_bpm,
+        bar_length=bar_length,
+        phrases=phrases,
+        thematic_spans=thematic_spans,
+        intensity=intensity,
+    )
+    return performed
+
+
+def _articulation_labels(
+    base_perf: list[PerfNote],
+    shaped: list[PerfNote],
+    contexts: list[NoteContext],
+) -> dict[int, dict[int, str]]:
+    """Per-voice abstract articulation labels keyed by the note's HUMANISED
+    onset tick. The label reads the analysis context and the note's NOMINAL
+    duration (`base_perf`), but is keyed by the SHAPED onset so it lines up with
+    the event the writer emits. Aligned by `PerfNote.index`, robust to any model
+    reordering."""
+    labels: dict[int, dict[int, str]] = {}
+    for shaped_note in shaped:
+        base: PerfNote = base_perf[shaped_note.index]
+        ctx: NoteContext = contexts[shaped_note.index]
+        label: str = articulation_label(note=base, ctx=ctx)
+        tick: int = int(_to_fraction(shaped_note.onset) * HUMANISATION_TICKS_PER_WHOLE)
+        labels.setdefault(shaped_note.voice, {})[tick] = label
+    return labels
+
+
+def humanise_with_labels(
+    notes: Sequence[SourceNote],
+    base_velocity: Mapping[int, int],
+    profile: HumanisationProfile,
+    metre: tuple[int, int],
+    tempo_bpm: int,
+    bar_length: Fraction,
+    phrases: Sequence[PhraseSpan],
+    thematic_spans: Sequence[tuple[float, float]] = (),
+    intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
+    """As `humanise`, plus the per-voice abstract articulation labels keyed by
+    HUMANISED onset tick (perf-render P3), for a keyswitch-mode render target.
+    The HumanisedNote list is byte-identical to `humanise`; the labels are an
+    extra output a velocity/duration target ignores."""
+    if not notes:
+        return [], {}
+    assert tempo_bpm > 0, f"tempo_bpm must be positive, got {tempo_bpm}"
+    assert bar_length > 0, f"bar_length must be positive, got {bar_length}"
+    assert phrases, "humanise requires at least one phrase span"
+    assert 0.0 <= intensity <= 1.0, (
+        f"intensity must lie in [0, 1], got {intensity}"
+    )
+
+    base_perf: list[PerfNote] = []
     for i, note in enumerate(notes):
         assert note.voice in base_velocity, (
             f"no base velocity for voice {note.voice}; supply one per voice"
         )
         onset_whole: float = float(note.onset)
-        perf.append(PerfNote(
+        base_perf.append(PerfNote(
             index=i,
             pitch=note.pitch,
             onset=onset_whole,
@@ -99,9 +157,10 @@ def humanise(
 
     metre_str: str = f"{metre[0]}/{metre[1]}"
     bar_whole: float = float(bar_length)
-    contexts = build_contexts(perf, metre_str, bar_whole, list(phrases))
+    contexts = build_contexts(base_perf, metre_str, bar_whole, list(phrases))
 
     enabled: tuple[str, ...] = profile.enabled_models
+    perf: list[PerfNote] = base_perf
     if "timing" in enabled:
         perf = apply_timing(perf, contexts, profile, tempo_bpm, intensity)
     if "dynamics" in enabled:
@@ -120,4 +179,6 @@ def humanise(
         for n in perf
     ]
     performed.sort(key=lambda n: (n.onset, n.voice))
-    return performed
+    labels: dict[int, dict[int, str]] = _articulation_labels(
+        base_perf=base_perf, shaped=perf, contexts=contexts)
+    return performed, labels
