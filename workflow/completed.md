@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-06-25 (14:00) — Prelude figure-trading (#0072) + filed sinfonia dissonance (#0100)
+
+#0072 prelude figure-trading integrated (default OFF, byte-identical across all genres; trading behind the figure_trading knob, ear-gated). Figure trades soprano<->bass across spans (BWV 856), parallel guards generalised to whichever voice leads, no crossing. Follow-up #0099 (mid-span density) filed, blocked on the #0072 ear verdict. Also filed #0100 (medium): 3 unprepared strong-beat fourths (R015 errors) #0092's CS-suspension work left in the 3-voice sinfonia (its gate audited only the 2-voice invention); #0079 took the sinfonia 60->3, these 3 are the residue.
+
 ## 2026-06-25 (13:41) — fix(tracer): .trace writes UTF-8, not ASCII
 
 Symptom: lab run-0025 `compose()` aborted at its final step with
