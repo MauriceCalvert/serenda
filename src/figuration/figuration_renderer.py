@@ -320,6 +320,7 @@ def _walk_bass_pitches(
     chord_root_pos: int,
     close_midi: int,
     fig_at,
+    fig_before,
     walk_low_midi: int,
     walk_high_midi: int,
     inst_low: int,
@@ -350,7 +351,13 @@ def _walk_bass_pitches(
     for k in range(1, n):
         prev: int = positions[-1]
         prev_m: int = pos_midi(prev)
-        pf: int = fig_at(onsets[k - 1])
+        # The prior figure pitch the checker pairs against the walk note sustained
+        # into onsets[k] is the figure note IMMEDIATELY before onsets[k], not the
+        # one at the walk's previous onset (they differ only when the walk sustains
+        # across intervening figure attacks — the sustain-leak the guard must close
+        # to agree with the checker, #0099). Contiguous walk/figure onsets make
+        # this equal to fig_at(onsets[k-1]), so the soprano-led corpus is unchanged.
+        pf: int = fig_before(onsets[k])
         tf: int = fig_at(onsets[k])
         last: bool = k == n - 1
         if last:
@@ -650,6 +657,25 @@ def _render_arpeggio_span(
                 cur = midi
             return cur
 
+        def fig_before(when: Fraction, _bf=bar_fig) -> int:
+            """The figure pitch sounding IMMEDIATELY before *when* — the last
+            figure onset STRICTLY less than *when* (the bar's first figure note if
+            none precedes). This is the figure pitch the checker pairs against the
+            walk note that the walk is SUSTAINING into *when*: the parallel guard
+            must see the same prior vertical the checker does, or a parallel that
+            forms while the figure attacks UNDER a sustained walk note slips past
+            the guard and only the checker catches it (the #0023/#0028 sustain-leak
+            class, now reachable on the bass-led walk whose sparser line sustains
+            across several figure attacks, #0099). For a walk onset contiguous with
+            a figure onset this equals fig_at(prev walk onset), so the soprano-led
+            corpus is unaffected."""
+            cur: int = _bf[0][2]
+            for onset, _d, midi, _g in _bf:
+                if onset >= when:
+                    break
+                cur = midi
+            return cur
+
         fig_lo: int = min(m for _o, _d, m, _g in bar_fig)
         fig_hi: int = max(m for _o, _d, m, _g in bar_fig)
         # The walk's register window — its side of the figure within the spacing
@@ -700,7 +726,8 @@ def _render_arpeggio_span(
         positions: list[int] = _walk_bass_pitches(
             onsets=bass_onsets, is_strong=is_strong, anchor_pos=walk_pos,
             next_anchor_pos=next_anchor_pos, chord_root_pos=walk_base_pos,
-            close_midi=bar_fig[-1][2], fig_at=fig_at, walk_low_midi=walk_low_midi,
+            close_midi=bar_fig[-1][2], fig_at=fig_at, fig_before=fig_before,
+            walk_low_midi=walk_low_midi,
             walk_high_midi=walk_high_midi,
             inst_low=walk_inst.sounding_low, inst_high=walk_inst.sounding_high,
             pos_midi=pos_midi,

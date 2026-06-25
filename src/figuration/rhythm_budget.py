@@ -52,6 +52,25 @@ logger: logging.Logger = logging.getLogger(__name__)
 # budget reads it.
 _TRADE_WALK_OSCILLATION: tuple[int, ...] = (0, 1, -1)
 
+# Figure-trading SLOW-LINE arc (finding #0099). When the bass leads, the slow
+# upper line is sized from its OWN descending arc — sparser as the running figure
+# accelerates — NOT as the figure's arithmetic complement (which floored NEAR the
+# figure mid-span, where the figure's harmonic tension peaked, narrowing the very
+# fast/slow contrast the trade exists for). The centre interpolates from
+# _TRADE_SLOW_COUNT_CALM attacks where the figure runs at its calmest to
+# _TRADE_SLOW_COUNT_BUSY where the figure peaks, so the singing line BREATHES
+# WIDER under the busiest figure. The centre is then capped a clear margin
+# (_TRADE_SLOW_MARGIN attacks) below the figure's own count — the trade's
+# fast/slow gap is held by construction, never approached — and floored only to
+# what the contour walk needs (the cap wins on conflict: a span that asked the
+# walk to traverse more steps than the figure has attacks is degenerate, and the
+# below-figure guarantee is the point of the trade). Module-private: only this
+# budget's bass-led path reads them. The soprano-led complement path is
+# untouched, so the corpus stays byte-identical (trading is opt-in).
+_TRADE_SLOW_COUNT_CALM: int = 5   # slow-line attacks where the figure is calmest
+_TRADE_SLOW_COUNT_BUSY: int = 3   # slow-line attacks where the figure peaks
+_TRADE_SLOW_MARGIN: int = 2       # the slow line stays at least this far below the figure
+
 # The coarsest value the engine can emit: a bar cannot be filled by fewer than
 # ceil(bar_length / _LONGEST) attacks, so every note count is floored to it (a
 # "fully sustained" bar is this many tied-feeling long notes, since
@@ -135,6 +154,24 @@ def harmonic_tension(root_pc: int, tonic_pc: int) -> int:
     return min(steps, 12 - steps)
 
 
+def _soprano_count_for_density(
+    density: Fraction,
+    metre: tuple[int, int],
+    bar_length: Fraction,
+) -> int:
+    """The figure's attack count for a given notes-per-beat *density*: density x
+    beats, clamped to what the bar can hold. The single place the figure density
+    becomes a count, so the arc endpoints (soprano_note_count) and the figure's
+    count RANGE (soprano_count_range) clamp identically."""
+    beats: int = metre[0]
+    count: int = round(density * beats)
+    return _clamp(
+        count,
+        _min_attacks(bar_length=bar_length),
+        _max_attacks(bar_length=bar_length, min_duration=FIGURATION_SOPRANO_MIN_DURATION),
+    )
+
+
 def soprano_note_count(
     arc_pos: Fraction,
     metre: tuple[int, int],
@@ -145,18 +182,80 @@ def soprano_note_count(
     crest, times the beat count, clamped to what the bar can hold. The LEAD
     follows the ARC alone (a figure held across a stretch, thickening toward the
     cadence) — the harmony's bar-to-bar churn drives the BASS, not the lead."""
-    beats: int = metre[0]
     density: Fraction = (
         FIGURATION_SOPRANO_DENSITY_CALM
         + (FIGURATION_SOPRANO_DENSITY_PEAK - FIGURATION_SOPRANO_DENSITY_CALM)
         * arc_pos
     )
-    count: int = round(density * beats)
-    return _clamp(
-        count,
-        _min_attacks(bar_length=bar_length),
-        _max_attacks(bar_length=bar_length, min_duration=FIGURATION_SOPRANO_MIN_DURATION),
+    return _soprano_count_for_density(
+        density=density, metre=metre, bar_length=bar_length,
     )
+
+
+def soprano_count_range(
+    metre: tuple[int, int],
+    bar_length: Fraction,
+) -> tuple[int, int]:
+    """The figure's (calmest, busiest) attack count across the whole arc — the
+    counts at arc_pos 0 and 1. Used to normalise a bar's figure count to its
+    position in the figure's own dynamic range, so the figure-trading slow line
+    can be sized from the figure's INTENSITY (finding #0099) without re-deriving
+    the density constants. Derived from the same clamp as soprano_note_count, so
+    the endpoints agree by construction (A007)."""
+    return (
+        _soprano_count_for_density(
+            density=FIGURATION_SOPRANO_DENSITY_CALM, metre=metre, bar_length=bar_length,
+        ),
+        _soprano_count_for_density(
+            density=FIGURATION_SOPRANO_DENSITY_PEAK, metre=metre, bar_length=bar_length,
+        ),
+    )
+
+
+def _trade_slow_centre(
+    soprano_count: int,
+    contour_steps: int,
+    variety_index: int,
+    metre: tuple[int, int],
+    bar_length: Fraction,
+    floor_n: int,
+    ceil_n: int,
+) -> int:
+    """The figure-trading slow line's attack-count centre, sized from its OWN
+    descending arc (finding #0099) instead of the figure's arithmetic complement.
+
+    The old complement (total - figure_count + tension) FLOORED near the figure
+    exactly mid-span, where the figure's harmonic tension peaked — narrowing the
+    fast/slow contrast the trade exists for. Here the slow line breathes WIDER as
+    the figure accelerates: its count interpolates from _TRADE_SLOW_COUNT_CALM
+    where the figure runs at its calmest down to _TRADE_SLOW_COUNT_BUSY where the
+    figure peaks, by the figure's position in its OWN dynamic range (D005 — a
+    melody contour, not the figure's inverse). The period-3 oscillation still
+    keeps adjacent bars from sharing a count (#0072, the anti-stall).
+
+    Ordering is load-bearing: the contour-walk floor is applied FIRST, then the
+    below-figure CAP overrides it — the trade's fast/slow gap (at least
+    _TRADE_SLOW_MARGIN attacks below the figure) is held by construction, never
+    approached, even when a wide contour would otherwise demand more onsets than
+    the figure has. The final clamp to [floor_n, ceil_n] keeps the count fillable
+    (a degenerate span whose figure is sparser than _TRADE_SLOW_MARGIN + floor_n
+    falls back to floor_n rather than the cap)."""
+    fig_min, fig_max = soprano_count_range(metre=metre, bar_length=bar_length)
+    span: int = fig_max - fig_min
+    intensity: Fraction = (
+        Fraction(_clamp(soprano_count, fig_min, fig_max) - fig_min, span)
+        if span > 0 else Fraction(0)
+    )
+    base: int = round(
+        _TRADE_SLOW_COUNT_CALM
+        + (_TRADE_SLOW_COUNT_BUSY - _TRADE_SLOW_COUNT_CALM) * intensity
+    )
+    centre: int = base + _TRADE_WALK_OSCILLATION[
+        variety_index % len(_TRADE_WALK_OSCILLATION)
+    ]
+    centre = max(centre, contour_steps + 1)        # the walk needs onsets to step
+    centre = min(centre, soprano_count - _TRADE_SLOW_MARGIN)  # ... but stay below the figure
+    return _clamp(centre, floor_n, ceil_n)
 
 
 def bass_note_band(
@@ -168,29 +267,43 @@ def bass_note_band(
     bar_length: Fraction,
     variety_index: int | None = None,
 ) -> tuple[int, int]:
-    """The bass's attack-count band: a shared activity total minus the soprano's
-    count (so a running soprano leaves the bass sustaining and a sustaining
-    soprano lets the bass run) PLUS the bar's harmonic *tension* (so the rhythm
-    turns over with the harmony, not only as the soprano's complement), bumped on
-    a drive bar and floored so the band is wide enough to WALK to the next anchor
-    (*contour_steps* diatonic steps). Returned as centre +/- the band radius,
+    """The bass's attack-count band, returned as centre +/- the band radius,
     clamped to the bar.
 
-    *variety_index* (finding #0072): when the figure leads from the bass the slow
-    upper walk takes this band every bar; a flat stretch would freeze it. Passing
-    the bar index applies a small period-3 oscillation to the centre so adjacent
-    bars never share a count (hence never the same partition) — the slow line
-    keeps moving. None (the soprano-led default and every other caller) leaves the
-    band untouched, so the engraved bytes are unchanged."""
-    beats: int = metre[0]
+    Soprano-led (the default, *variety_index* None — every non-trading caller):
+    the centre is a shared activity total minus the soprano's count (so a running
+    soprano leaves the bass sustaining and a sustaining soprano lets the bass run)
+    PLUS the bar's harmonic *tension* (so the rhythm turns over with the harmony,
+    not only as the soprano's complement), bumped on a drive bar and floored so the
+    band is wide enough to WALK to the next anchor (*contour_steps* diatonic
+    steps). Unchanged, so the engraved corpus stays byte-identical.
+
+    Bass-led / figure-trading (*variety_index* not None — finding #0072): the SLOW
+    upper walk takes this band every bar. Its centre is sized from its OWN
+    descending arc (_trade_slow_centre, finding #0099) — sparser as the running
+    figure peaks, capped a clear margin below the figure — NOT as the figure's
+    arithmetic complement, which floored near the figure mid-span and narrowed the
+    trade's fast/slow contrast. *tension* and the drive bonus do not reach this
+    path: they thicken the COMPLEMENT, which is exactly what dragged the slow line
+    up to the figure (#0099); the slow line's variety comes from its arc and the
+    oscillation instead."""
     floor_n: int = _min_attacks(bar_length=bar_length)
     ceil_n: int = _max_attacks(bar_length=bar_length, min_duration=FIGURATION_BASS_MIN_DURATION)
+    if variety_index is not None:
+        centre: int = _trade_slow_centre(
+            soprano_count=soprano_count, contour_steps=contour_steps,
+            variety_index=variety_index, metre=metre, bar_length=bar_length,
+            floor_n=floor_n, ceil_n=ceil_n,
+        )
+        return (
+            _clamp(centre - FIGURATION_BASS_BAND_RADIUS, floor_n, ceil_n),
+            _clamp(centre + FIGURATION_BASS_BAND_RADIUS, floor_n, ceil_n),
+        )
+    beats: int = metre[0]
     total: int = round(FIGURATION_BASS_COMPLEMENT_TOTAL * beats)
-    centre: int = total - soprano_count + tension
+    centre = total - soprano_count + tension
     if drive:
         centre += FIGURATION_BASS_DRIVE_BONUS
-    if variety_index is not None:
-        centre += _TRADE_WALK_OSCILLATION[variety_index % len(_TRADE_WALK_OSCILLATION)]
     centre = max(centre, contour_steps + 1)
     centre = _clamp(centre, floor_n, ceil_n)
     return (
