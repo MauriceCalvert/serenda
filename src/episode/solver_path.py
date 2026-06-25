@@ -56,6 +56,7 @@ def _find_path(
     soft_last_window: int = 0,
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
+    cadence_strong_consonance: bool = False,
 ) -> SolverResult | None:
     n: int = len(grid)
     # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
@@ -205,6 +206,38 @@ def _find_path(
                     )
                     if pl_low <= pl <= pl_high
                 ] or [gp.knot_pl]
+                # The departed-vertical veto below cannot reach the FINAL note
+                # (it has no successor transition), so a soft-last window could
+                # still slide the interior's cadence arrival onto a bare fourth
+                # under the soprano (#0100). When the cadence guard is on and the
+                # arrival is a strong beat, keep only the windowed pls consonant
+                # against every frozen neighbour (oriented by realised register);
+                # fall back to the full window if none clears (D015: realise,
+                # checker owns the residue).
+                if cadence_strong_consonance and beat_ints[t] == 2 and has_leader:
+                    consonant_final: list[int] = []
+                    for pl in legal_pls:
+                        c_deg: int = ((od_minus1 + pl) % 7) + 1
+                        clean: bool = True
+                        for j in range(n_nb):
+                            nd: int = ((nb_lod1[j] + nb_pls[j][t]) % 7) + 1
+                            n_reg: int = nb_pls[j][t] + nb_reg[j]
+                            if n_reg == pl:
+                                continue
+                            if n_reg > pl:
+                                up_d, lo_d = nd, c_deg
+                            else:
+                                up_d, lo_d = c_deg, nd
+                            if (
+                                _tri_lookup[c_deg][nd]
+                                or (up_d - lo_d) % 7 not in CONSONANT_INTERVAL_CLASSES
+                            ):
+                                clean = False
+                                break
+                        if clean:
+                            consonant_final.append(pl)
+                    if consonant_final:
+                        legal_pls = consonant_final
             else:
                 legal_pls = [gp.knot_pl]
         else:
@@ -360,6 +393,65 @@ def _find_path(
                                             break
                         if vetoed:
                             continue
+
+                    # HARD: cadence-zone strong-beat dissonance (R015, D012
+                    # cadence-scoped). The single-voice analogue of the joint
+                    # solve's veto (solver_pair): a free interior layered against
+                    # frozen outers only PRICED an unprepared strong-beat
+                    # dissonance against an upper neighbour, so a cadence-stamp
+                    # downbeat fourth under the soprano slipped past as a soft
+                    # cost (#0100). Mirror the joint guarantee here for the
+                    # cadence/entry interior (cadence_strong_consonance): the
+                    # DEPARTED vertical (prev) must be consonant against every
+                    # neighbour, or treated by THIS voice -- a suspension (held
+                    # from the approach, resolving down by step) or an accented
+                    # passing tone (step in, step out). The interior is the only
+                    # mover, so "provably unprepared" is just: its approach is
+                    # known (t >= 2) and it does not treat the clash. Gated on
+                    # the cadence zone (phrase_frac_prev) so the veto matches the
+                    # checker's D012 cadence-bar error scope. Off by default, so
+                    # every other _find_path caller is byte-identical.
+                    if (
+                        cadence_strong_consonance
+                        and prev_bi == 2
+                        and t >= 2
+                        and pp_pl is not None
+                    ):
+                        phrase_frac_prev: float = (
+                            phrase_start
+                            + (phrase_end - phrase_start) * ((t - 1) / n_minus1)
+                        )
+                        if phrase_frac_prev >= cfg_cadence_onset:
+                            treated_susp: bool = (
+                                pp_pl == pv and cpl == pv - 1
+                            )
+                            a_step_c: int = pv - pp_pl
+                            d_step_c: int = cpl - pv
+                            treated_apt: bool = (
+                                a_step_c != 0 and d_step_c != 0
+                                and (a_step_c if a_step_c > 0 else -a_step_c) == 1
+                                and (d_step_c if d_step_c > 0 else -d_step_c) == 1
+                                and (a_step_c > 0) == (d_step_c > 0)
+                            )
+                            if not (treated_susp or treated_apt):
+                                cad_vetoed: bool = False
+                                for j in range(n_nb):
+                                    lpd_v: int = lpd[j]
+                                    if oriented_intervals and nb_above[j]:
+                                        up_v: int = lpd_v
+                                        lo_v: int = prev_deg
+                                    else:
+                                        up_v = prev_deg
+                                        lo_v = lpd_v
+                                    iv_v: int = (up_v - lo_v) % 7
+                                    if (
+                                        _tri_lookup[prev_deg][lpd_v]
+                                        or iv_v not in CONSONANT_INTERVAL_CLASSES
+                                    ):
+                                        cad_vetoed = True
+                                        break
+                                if cad_vetoed:
+                                    continue
 
                 # === SOFT COSTS ===
                 total_c: float = chain_reward
@@ -677,6 +769,7 @@ def solve_episode_voice(
     soft_last_window: int = 0,
     soft_last_pull: float = 0.0,
     oriented_intervals: bool = False,
+    cadence_strong_consonance: bool = False,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -694,6 +787,13 @@ def solve_episode_voice(
     a three-voice texture against its frozen outer pair. Every pairwise cost
     folds over all of them. It is mutually exclusive with `existing_voice`
     (the two-voice convenience), which lifts to a single reg_off==0 neighbour.
+
+    `cadence_strong_consonance` (#0100) HARD-vetoes an unprepared strong-beat
+    dissonance against any frozen neighbour inside the cadence zone, the
+    single-voice analogue of the joint solve's R015 veto. The cadence/entry
+    interior layered against a frozen outer pair (`layer_interior_voice`) sets
+    it so a stamp downbeat cannot land a bare fourth under the frozen soprano;
+    every other caller leaves it off and is byte-identical.
     """
     # Assertions (section 8)
     assert len(rhythm_grid) >= 2, f"rhythm_grid must have >= 2 positions, got {len(rhythm_grid)}"
@@ -822,6 +922,7 @@ def solve_episode_voice(
         soft_last_window=soft_last_window,
         soft_last_pull=soft_last_pull,
         oriented_intervals=oriented_intervals,
+        cadence_strong_consonance=cadence_strong_consonance,
     )
 
     return result
