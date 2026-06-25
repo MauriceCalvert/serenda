@@ -14,6 +14,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FINDINGS_DIR = REPO_ROOT / "workflow" / "findings"
+# Closed findings are moved into this subdir by tools/cleanup.py to keep
+# the live dir small. The store reads BOTH locations, so the move is
+# physical only: #id references, id-uniqueness, and blocked_by integrity
+# are unaffected by where a finding file physically lives.
+ARCHIVE_SUBDIR = "archive"
 LAWS_GLOB = "docs/Tier1_Normative/laws.md"
 FILENAME_RE = re.compile(r"^(\d{4})-[a-z0-9-]+\.md$")
 LAW_ID_RE = re.compile(r"^- \*\*([A-Z]\d{3})\*\*", re.MULTILINE)
@@ -51,11 +56,32 @@ class FindingStore:
     ) -> None:
         assert findings_dir.is_dir(), f"no findings dir: {findings_dir}"
         self._by_id: dict[int, Finding] = {}
-        for path in sorted(findings_dir.iterdir()):
-            if FILENAME_RE.match(path.name):
-                found = self._parse(path)
-                assert found.id not in self._by_id, f"duplicate id {found.id}"
-                self._by_id[found.id] = found
+        for path in self._finding_paths(findings_dir):
+            found = self._parse(path)
+            prior = self._by_id.get(found.id)
+            assert prior is None, (
+                f"duplicate finding id {found.id}: {path.name} and "
+                f"{prior.path.name}. A finding must live in exactly one of "
+                f"findings/ or findings/{ARCHIVE_SUBDIR}/, never both."
+            )
+            self._by_id[found.id] = found
+
+    @staticmethod
+    def _finding_paths(
+        findings_dir: Path,
+    ) -> list[Path]:
+        """Every finding file in the live dir and its archive/ subdir.
+
+        Sorted by basename so load order is stable regardless of which
+        directory a finding physically lives in.
+        """
+        candidates: list[Path] = []
+        for directory in (findings_dir, findings_dir / ARCHIVE_SUBDIR):
+            if directory.is_dir():
+                candidates.extend(
+                    p for p in directory.iterdir() if FILENAME_RE.match(p.name)
+                )
+        return sorted(candidates, key=lambda p: p.name)
 
     def all(self) -> list[Finding]:
         """Every finding, ordered by id."""

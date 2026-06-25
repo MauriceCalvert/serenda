@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-25 (12:10) — Tooling: cleanup.py archives closed findings
+
+Adapted `workflow/tools/cleanup.py` so its housekeeping pass also moves
+every CLOSED finding (disposition != open) out of `workflow/findings/`
+into `workflow/findings/archive/`, alongside the existing completed.md
+trim. 82 of 91 findings archived; the live dir now holds only the 9 open.
+
+The move is PHYSICAL only. `findings_lib.FindingStore` now reads both
+`findings/` and `findings/archive/`, so #id references, id-uniqueness,
+and blocked_by integrity are untouched: validate.py still reports
+"OK: 91 findings valid" and todo.py the identical "8 ready, 1 blocked,
+82 closed" before and after the move. Files are renamed (git sees R100,
+bytes verbatim), never rewritten, so no EOL flip. Idempotent: a second
+run moves nothing.
+
+Falsifiable tests ship with rejection fixtures: cleanup_test.py (closed
+move / open stay, cross-move blocked_by resolution, idempotency, refuse
+a finding duplicated across both dirs) and findings_lib_test.py
+(dual-read load + duplicate-id refusal). README layout + tools list
+updated.
+
+No musical output changed, so the Bob/Chaz checkpoint does not apply
+(pure workflow tooling). Full src/ suite not run (it does not import
+workflow/tools/) -- run runtests.cmd to confirm.
+
 ## 2026-06-25 (11:31) — Queue-drain Lane M — #0068 #0093 #0094 #0075 (cascade #0096)
 
 Lane M of the queue-drain orchestration: four mechanical / byte-identical findings drained in parallel by worktree-isolated agents, integrated linearly onto `lanem` and fast-forwarded to master+maurice.

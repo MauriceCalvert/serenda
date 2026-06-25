@@ -15,12 +15,22 @@ workflow/
   todo.md          loose work items without a single repro
   completed.md     activity log; one dated entry per major piece of work
   findings/        one markdown file per finding: NNNN-slug.md
-  tools/           findings_lib.py, todo.py, validate.py
+    archive/       closed findings, moved here by tools/cleanup.py
+  tools/           findings_lib.py, todo.py, validate.py, cleanup.py, log.py
   archive/         retired conductor/player docs, old completed logs
 ```
 
 Root `todo.cmd` prints the queue (`tools/todo.py`) then checks
 invariants (`tools/validate.py`).
+
+`tools/cleanup.py` is the housekeeping pass: it trims `completed.md`
+(archiving older dated blocks under `archive/`) and moves every CLOSED
+finding (disposition != `open`) out of `findings/` into
+`findings/archive/`, keeping the live finding dir to open work only.
+The move is physical only — `findings_lib.FindingStore` reads both
+`findings/` and `findings/archive/`, so `#id` references, id-uniqueness,
+and `blocked_by` integrity hold regardless of where a finding lives.
+Re-running is a no-op.
 
 ## Finding file format
 

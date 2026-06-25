@@ -1,4 +1,20 @@
-"""Trim workflow/completed.md, archiving older dated blocks.
+"""Workflow housekeeping: trim completed.md and archive closed findings.
+
+Two independent jobs, both idempotent, run together by main():
+
+  1. Trim workflow/completed.md, archiving older dated blocks (below).
+  2. Move every CLOSED finding (disposition != open) out of
+     workflow/findings/ into workflow/findings/archive/, so the live
+     finding dir holds only open (and reference) work.
+
+Finding archiving is a PHYSICAL move only. findings_lib.FindingStore
+reads workflow/findings/ AND workflow/findings/archive/, so #id
+references, id-uniqueness, and blocked_by integrity are unaffected by
+where a finding file lives -- validate.py and todo.py keep working
+across the move. The file is renamed, never rewritten, so its bytes
+(and line endings) are preserved verbatim.
+
+--- completed.md trimming ---
 
 completed.md is the activity log: a `# Completed` preamble followed by
 dated work blocks, one per major piece of work, newest first:
@@ -37,10 +53,13 @@ from __future__ import annotations
 import pathlib
 import re
 
+from findings_lib import ARCHIVE_SUBDIR, FindingStore
+
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent  # workflow/
 COMPLETED: pathlib.Path = ROOT / "completed.md"
 ARCHIVE_DIR: pathlib.Path = ROOT / "archive"
 ARCHIVE_GLOB: str = "completed_*.md"
+FINDINGS_DIR: pathlib.Path = ROOT / "findings"
 NEWLINE: str = "\r\n"
 HEADING_RE: re.Pattern[str] = re.compile(r"^## ", re.MULTILINE)
 # A dated block is a `## ` section whose HEADING LINE contains an ISO
@@ -87,7 +106,7 @@ def _write(path: pathlib.Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline=NEWLINE)
 
 
-def main() -> None:
+def trim_completed() -> None:
     """Merge completed.md + archive, dedupe, rewrite the canonical layout."""
     assert COMPLETED.exists(), (
         f"completed.md not found at {COMPLETED} -- run from the serenda repo "
@@ -164,6 +183,48 @@ def main() -> None:
         )
     print(f"deduped          {len(blocks_live) + len(blocks_archive) - len(merged)} "
           f"duplicate block(s) dropped")
+
+
+def archive_findings(findings_dir: pathlib.Path = FINDINGS_DIR) -> int:
+    """Move every closed finding into ``findings_dir``/archive/.
+
+    A finding is closed when its disposition is not ``open``. The file is
+    renamed (bytes preserved verbatim), not rewritten. Already-archived
+    findings are skipped, so re-running is a no-op. Returns the number of
+    findings moved this run.
+    """
+    assert findings_dir.is_dir(), (
+        f"findings dir not found at {findings_dir} -- run from the serenda "
+        f"repo (this script resolves paths relative to workflow/tools/)."
+    )
+    archive_dir: pathlib.Path = findings_dir / ARCHIVE_SUBDIR
+    store: FindingStore = FindingStore(findings_dir)
+    moved: int = 0
+    for finding in store.all():
+        if finding.is_open():
+            continue
+        if finding.path.parent == archive_dir:
+            continue
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        dest: pathlib.Path = archive_dir / finding.path.name
+        assert not dest.exists(), (
+            f"{dest} already exists; refusing to overwrite. Finding "
+            f"#{finding.id} is duplicated between findings/ and "
+            f"findings/{ARCHIVE_SUBDIR}/ -- delete the stale copy first."
+        )
+        finding.path.rename(dest)
+        moved += 1
+    return moved
+
+
+def main() -> None:
+    """Run both housekeeping jobs: trim completed.md, archive closed findings."""
+    trim_completed()
+    moved: int = archive_findings()
+    print(
+        f"findings         {moved} closed finding(s) archived "
+        f"-> findings/{ARCHIVE_SUBDIR}/"
+    )
 
 
 if __name__ == "__main__":
