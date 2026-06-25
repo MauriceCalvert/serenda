@@ -205,9 +205,16 @@ voices a third-to-a-sixth below their floor. Now:
   register moves. On the wide single-body keyboard the shift is always zero.
 
 The octave choice is always the **least-breach** placement at the diatonic
-octave grid. A subject/answer wider than the narrow consort compass can
-still poke one semitone past an edge at every integer octave — that residue
-is a generator-side span conflict (#0097), not a register-selection defect.
+octave grid. A subject/answer wider than the narrow consort compass would
+still poke one semitone past an edge at every integer octave — a generator-side
+span conflict, not a register-selection defect. That residue is now prevented
+at the source (#0098): the subject generator binds its span budget to the
+tightest SCORED voice's compass, **minus an octave of grid slack**, so it never
+emits a subject the narrowest voice cannot octave-seat. The budget reaches the
+instrument through the data (A006: `forces.playability.tightest_voice_compass`
+-> `subject_generator.harmony.max_diatonic_span_for_semitones`), and clamps the
+generator's three span controls for a consort while leaving the keyboard (one
+wide body) byte-identical.
 
 ### The full reach model (#0075, low priority)
 

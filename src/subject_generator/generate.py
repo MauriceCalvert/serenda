@@ -44,7 +44,10 @@ from subject_generator.countersubject import (
     generate_countersubject,
 )
 from subject_generator.gestures import gesture_seeds
-from subject_generator.harmony import answer_pitch_levels
+from subject_generator.harmony import (
+    answer_pitch_levels,
+    max_diatonic_span_for_semitones,
+)
 from subject_generator.kopfmotiv import search_kopfmotiv
 from subject_generator.sg_constants import GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
@@ -70,6 +73,41 @@ _logger: logging.Logger = logging.getLogger(__name__)
 KADENZ_CLOSING_DEGREES_MAJOR: frozenset[int] = frozenset({2, 5})
 KADENZ_CLOSING_DEGREES_MINOR: frozenset[int] = frozenset({2, 5})
 KADENZ_CLOSING_DEGREES_MODULATING: frozenset[int] = frozenset({1})
+
+
+def _compass_span_budget(brief: ResolvedBrief) -> int | None:
+    """The diatonic-span budget the SCORED forces impose on the subject line,
+    or None when no scoring narrows it (a keyboard, whose single wide body
+    never binds the span).
+
+    #0098 / R014 / A006: a consort voice rides a narrow monophonic instrument
+    (a recorder spans ~23 semitones). The line-span constants are calibrated
+    for the keyboard's wide union and let a subject span past a recorder's
+    compass at every octave — a range the forces cannot play. The fix binds
+    the span budget to the TIGHTEST scored voice's compass AT GENERATION: the
+    generator never emits a subject wider than the narrowest voice that must
+    state it, so the #0079 octave selection can then seat subject, answer and
+    every entry inside its instrument. Reached through the instrument data
+    (A006: `brief.forces` -> the YAML range -> the guaranteed diatonic span).
+    Returns None for the keyboard (forces is None), so its span controls keep
+    their constants unchanged and the keyboard corpus is byte-identical."""
+    if brief.forces is None:
+        return None
+    from forces.playability import tightest_voice_compass
+    return max_diatonic_span_for_semitones(
+        compass_semitones=tightest_voice_compass(forces=brief.forces),
+    )
+
+
+def _clamp_to_budget(constant: int, brief: ResolvedBrief) -> int:
+    """Clamp a span constant to the scored-forces budget (only ever tighten,
+    never loosen): `min(constant, budget)` when the forces bind the span, else
+    the constant unchanged (#0098)."""
+    budget: int | None = _compass_span_budget(brief=brief)
+    if budget is None:
+        return constant
+    return min(constant, budget)
+
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -232,7 +270,12 @@ def _prepare_seed(
         # texture cost (the subject line is the wider voice; its span drove
         # the old hard reject). The CS solve carries it too (countersubject).
         line_span_excess_penalty=LINE_SPAN_EXCESS_PENALTY,
-        line_span_soft_target=LINE_SPAN_SOFT_TARGET,
+        # #0098: bind the soft line-span target to the tightest scored voice's
+        # compass for a consort (only tighten), so the solve prefers a line
+        # that fits the narrow recorder. The keyboard keeps the constant.
+        line_span_soft_target=_clamp_to_budget(
+            constant=LINE_SPAN_SOFT_TARGET, brief=brief,
+        ),
     )
     closing_degrees: frozenset[int] = (
         KADENZ_CLOSING_DEGREES_MODULATING if brief.subject_modulates
@@ -604,7 +647,13 @@ def _generate_single_seed(
         objective_weights=ctx.objective_weights,
         closing_degrees=ctx.closing_degrees,
         max_leap_diatonic=ctx.max_leap_diatonic,
-        max_span_diatonic=SUBJECT_MAX_SPAN_DIATONIC,
+        # #0098: the HARD per-voice span cap is the one that lets a subject
+        # wider than a recorder through. Bind it to the tightest scored voice's
+        # compass for a consort (R014: range is hard, prevented at generation,
+        # D010); the keyboard keeps SUBJECT_MAX_SPAN_DIATONIC (byte-identical).
+        max_span_diatonic=_clamp_to_budget(
+            constant=SUBJECT_MAX_SPAN_DIATONIC, brief=brief,
+        ),
         total_dur=ctx.total_dur,
     ):
         result: GeneratedSubjectPair | None = _try_candidate(
@@ -875,12 +924,20 @@ def _attempt_pair(
     pair: GeneratedSubjectPair = _generate_raw(brief=attempt_brief)
     subject_span: int = max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
     cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-    if max(subject_span, cs_span) > MAX_LINE_SPAN_DIATONIC:
+    # #0098: the HARD safety ceiling is the last line of R014 defence — a pair
+    # wider than the tightest scored voice's compass is genuinely unplayable
+    # (no octave seats it), so it is rejected at generation, not written off
+    # the instrument. Bound to the compass budget for a consort; the keyboard
+    # keeps MAX_LINE_SPAN_DIATONIC (byte-identical).
+    span_ceiling: int = _clamp_to_budget(
+        constant=MAX_LINE_SPAN_DIATONIC, brief=brief,
+    )
+    if max(subject_span, cs_span) > span_ceiling:
         _logger.info(
             "pair from seed %d rejected: line span %d diatonic steps "
             "exceeds the safety ceiling %d (the line-span SOFT cost in the "
             "solve preferred narrower; this pair is genuinely unplayable)",
-            seed, max(subject_span, cs_span), MAX_LINE_SPAN_DIATONIC,
+            seed, max(subject_span, cs_span), span_ceiling,
         )
         return None
     # The pair gate predicate -- the single authority CS selection also calls

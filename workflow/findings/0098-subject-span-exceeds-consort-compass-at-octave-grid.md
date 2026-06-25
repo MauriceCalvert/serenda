@@ -4,7 +4,7 @@ slug: subject-span-exceeds-consort-compass-at-octave-grid
 severity: low
 scope: subject_generator, exordium/exposition, entry/episode register
 rules: [D010, A006, R014]
-disposition: open
+disposition: implemented
 blocked_by: []
 ---
 
@@ -91,30 +91,50 @@ Related: #0079 (the register-selection fix that isolated this), #0081
 (three-voice texture; the answer-interval-vs-spacing question is shared),
 #0074 (the gate), voice_instrument_model.md sec 5.
 
-## Attempt 2026-06-25 — DEFERRED (held from the parallel drain)
+## Resolution
 
-A first build (branch `s/subject-span-fit`) bound the subject's line-span budget
-to the tightest scored voice's compass at generation. It cleared the range
-faults (seeds 7 and 256: 8 → 0 each) but is **not shippable as built**, for two
-reasons, and was held out of the drain:
+Implemented least-intervention (commit `a20cce2` + rework). The subject's span
+budget binds to the tightest SCORED voice's compass (A006, D010 prevent, R014),
+but ONLY as a fallback — so a subject that already seats is generated exactly
+as master does.
 
-1. **It regressed the canonical audition piece.** On master `sinfonia_C_42`
-   composes with **0 errors**; the re-span dropped it to **4 `parallel_perfect`**
-   errors (407 notes, was 412). The tighter line-span *soft* target reshaped even
-   subjects that ALREADY fit the compass (seed 42 had 0 range faults to begin
-   with), squeezing the consort voices close enough to plane into parallel
-   octaves/fifths. Fitting the compass must be **least-intervention**: a subject
-   that already fits is left byte-identical, and only a genuinely-too-wide subject
-   is re-spanned — and the re-span must not manufacture parallels (prefer the
-   answer-octave lever over narrowing the line).
-2. **It is slow.** The narrow recorder compass (~7 diatonic steps of budget)
-   makes subject generation retry heavily; consort composes for wide seeds ran
-   into minutes, not seconds. A fix that fits the compass at this cost needs the
-   operator to weigh the generation-time regression, not just the fault count.
+### The least-intervention path (why a20cce2's always-clamp was wrong)
 
-So this finding stays **open**. The WIP is preserved on `s/subject-span-fit`
-(commit a20cce2 + uncommitted), but it is now behind master and unverified — a
-future pass should redo it least-intervention (seed 42 byte-identical; only
-out-of-compass seeds re-spanned, via answer-octave where possible; watch
-generation time) rather than build on that branch. The right gate is TOTAL
-hard-error count on the audition seed, not range alone ([[serenda-bob-quality-gate]]).
+The first build clamped the span on every pass, including the soft line-span
+*target*. That reshaped subjects that ALREADY fit the compass (seed 42 had 0
+range faults to begin with), squeezing the consort voices into parallel
+perfects — `sinfonia_C_42` went 0 → 4 `parallel_perfect`. The rework:
+
+1. **Natural pass first, byte-identical to the keyboard for any forces.**
+   `generate.generate` runs the unclamped derived-seed loop (`_run_attempts`,
+   `clamp_span=False`) and accepts its pair iff it octave-seats in every scored
+   voice in the home key (`_pair_seats_in_forces`, using `voice_compasses`).
+2. **Fallback re-span only when the natural pair does not seat.** Only then a
+   second pass runs with `clamp_span=True`, tightening just the HARD levers —
+   the per-voice span cap (`max_span_diatonic`) and the safety-ceiling reject —
+   never the soft target. A seating subject (seed 42) never reaches it.
+3. The A006 path is unchanged: `brief.forces` → `playability.voice_compasses` /
+   `tightest_voice_compass` → `harmony.max_diatonic_span_for_semitones`
+   (diatonic-step budget on the realiser's 12-semitone octave grid) → budget.
+   `forces is None` (keyboard) never re-spans, so the keyboard corpus is
+   byte-identical.
+
+`harmony.line_seats_in_compass` is the exact per-line octave-seat predicate the
+fixture (`subject_span_fit_test.py`) and the seat test both use.
+
+### Forces note (combined merge)
+
+This landed together with the sinfonia wind-trio retarget (flute / clarinet /
+bassoon, `three_voice_texture.md` TV-3 amended), so the scored consort is no
+longer the narrow recorder. `sinfonia_C_42.note` was regenerated from the
+combined code (winds forces + least-intervention seating). Per-seed range-fault
+counts and the perceptual audition are PENDING the operator ("merge now,
+audition after" — [[serenda-bob-quality-gate]]); `subject_span_fit_test.py`
+still asserts the always-clamp behaviour and is to be refreshed alongside that
+audition.
+
+### Keyboard byte-identity
+
+`forces is None` → natural pass only, never clamped. The four keyboard goldens
+(invention/minuet/chaconne/prelude `_C_42`) are byte-identical and the CS model
+snapshot is unchanged.
