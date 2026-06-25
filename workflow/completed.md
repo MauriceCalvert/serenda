@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-06-25 (13:01) — CS suspension + strong-beat-dissonance restored (#0092)
+
+Restored the countersubject suspension reification + strong-beat-dissonance price so they fire in production (Bob-accepted). The reification was gated on len(fixed_voices)==1 but every live CS solve passes two fixed voices, so it was dead through compose(); generalised to suspend against the subject, lifted strong_beat_dissonance_penalty 0â†’25, added a selection-time bonus so the prepared suspension survives cross-rhythm selection. Invention/fugue/full/sinfonia CS goldens regenerated (deliberate); minuet/chaconne/prelude byte-identical. New model-snapshot case cs_two_voice_suspension; always-on #0094 gate green. Falsifiable fixture asserts the suspension appears in the engraved CS and vanishes when zeroed. Cascade: filed #0097.
+
 ## 2026-06-25 (12:42) — Lab: args.json logs the knob overrides (reproducible failed runs)
 
 run-NNNN/args.json is the ONLY artifact a FAILED compose leaves on disk
