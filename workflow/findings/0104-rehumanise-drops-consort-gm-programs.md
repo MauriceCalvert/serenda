@@ -5,7 +5,7 @@ severity: medium
 scope: tools/lab/lab_core (rehumanise_wav), src/driver (build_humanise_sidecar), src/exordium/exordium_writer (_write_mid)
 rules: [A006]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The lab intensity-slider re-render drops the consort's GM programs: consort auditions play back as harpsichord, not the scored instruments
@@ -95,3 +95,39 @@ re-humanised consort `.mid` program bytes change — and they were wrong.
   unblocker for the function-model build.
 - Found alongside `#0103` (voice-crossing check topology-blind) in the
   run-0038 investigation.
+
+## Resolution
+
+Implemented 2026-06-25 (F0.b, branch `s/cfunction`), following the resolution
+path above.
+
+1. **Persist (`src/driver.py`).** `build_humanise_sidecar` takes
+   `programs: dict[int, int]` and writes a `"programs"` field with JSON-string
+   keys (`{str(v): int(p)}`), alongside `base_velocity`.
+2. **Compute once (`compose`).** The per-voice program map
+   (`{v: inst.gm_program for v, inst in scoring.assignments.items()}`) was
+   previously inlined only at the base `_write_mid` call; it is now a single
+   local `programs` carried into BOTH the base `.mid` and the sidecar (A007),
+   so the slider re-render replays the same timbre the base render used.
+3. **Read back (`programs_from_sidecar`).** A symmetric reader coerces the
+   string keys back to int voice indices, and returns `None` when the field is
+   absent — a sidecar predating this change falls back to the harpsichord
+   exactly as before (no regression for old runs).
+4. **Thread (`tools/lab/lab_core.rehumanise_wav`).** Passes
+   `programs=programs_from_sidecar(sidecar)` to `_write_mid`, which already
+   stamps a per-channel program (proved by `tests/midi_writer_test.py`).
+
+The `.note` never sees programs (it is timbre-agnostic, A005), so the
+engraved-layer guards are unaffected; keyboard sidecars are byte-identical
+(their program *is* 6, persisted or not).
+
+Falsifiable fixtures (`tests/humanise_sidecar_programs_test.py`) compose the
+exact reader→writer pair `rehumanise_wav` uses:
+- `check_consort_sidecar_re_render_carries_recorder_program` — a consort
+  sidecar (`{"programs": {"0":74,...}}`) re-renders with program 74 on every
+  channel; today's path dropped it and emitted 6.
+- `check_sidecar_without_programs_falls_back_to_harpsichord` — a sidecar with
+  no `programs` key yields `None` → the harpsichord default (old-run safety,
+  keyboard byte-identity).
+- `check_programs_from_sidecar_coerces_json_string_keys` — the JSON-string
+  voice keys coerce back to int indices so they align with event channels.

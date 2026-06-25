@@ -326,6 +326,7 @@ def build_humanise_sidecar(
     tempo_bpm: int,
     spec: str,
     home_key: str,
+    programs: dict[int, int],
 ) -> dict:
     """A self-contained, JSON-serialisable record of everything the
     humanisation pass needs to replay at *any* intensity: the mechanical
@@ -333,7 +334,10 @@ def build_humanise_sidecar(
     next to a run so the lab can re-humanise (and re-render) on an
     intensity change without recomposing.
 
-    `spec` is "instrument/style" (e.g. "harpsichord/baroque")."""
+    `spec` is "instrument/style" (e.g. "harpsichord/baroque").
+    `programs` maps voice -> GM program; persisted (JSON-string keys) so the
+    re-render carries each voice's scored timbre instead of defaulting to the
+    harpsichord (#0104). Read back with `programs_from_sidecar`."""
     instrument, _, style = spec.partition("/")
     assert instrument and style, (
         f"humanise profile must be 'instrument/style', got {spec!r}"
@@ -348,6 +352,7 @@ def build_humanise_sidecar(
         "bar_length": _frac(bl),
         "home_key": home_key,
         "base_velocity": {str(v): VOICE_VELOCITIES[v] for v in sorted(voices)},
+        "programs": {str(v): int(p) for v, p in programs.items()},
         "phrases": [[p.start, p.end, p.is_cadential] for p in phrases],
         "thematic_spans": [
             [a, b] for a, b in _thematic_spans(plan=plan, bl=bl)
@@ -358,6 +363,19 @@ def build_humanise_sidecar(
             for n in notes
         ],
     }
+
+
+def programs_from_sidecar(sidecar: dict) -> dict[int, int] | None:
+    """The per-voice GM program map persisted by `build_humanise_sidecar`,
+    with its JSON-string keys coerced back to int voice indices (#0104).
+    Returns None when the sidecar predates the field (a run rendered before
+    programs were persisted) so the re-render falls back to the harpsichord
+    default exactly as it did then — no regression for old runs, and keyboard
+    sidecars (whose program *is* the harpsichord) are unaffected either way."""
+    raw = sidecar.get("programs")
+    if raw is None:
+        return None
+    return {int(v): int(p) for v, p in raw.items()}
 
 
 def humanise_events_from_sidecar(
@@ -701,6 +719,13 @@ def compose(
     mid_path: Path | None = None
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)
+        # Per-voice GM programs (TV-3): the consort's scored timbre. Computed
+        # once and carried into BOTH the rendered .mid and the humanise sidecar
+        # so the lab re-render replays the same timbre (#0104), not the
+        # harpsichord default. The .note is timbre-agnostic and never sees it.
+        programs: dict[int, int] = {
+            v: inst.gm_program for v, inst in scoring.assignments.items()
+        }
         note_events: list[_Event] = [
             _Event(
                 onset=n.onset,
@@ -724,6 +749,7 @@ def compose(
                 tempo_bpm=tempo,
                 spec=humanise_profile,
                 home_key=brief.home_key,
+                programs=programs,
             )
             # Persist the replay record so the lab can re-humanise at a new
             # intensity without recomposing (listen-loop), then render.
@@ -751,9 +777,7 @@ def compose(
             home_key=brief.home_key,
             path=mid_path,
             tempo_bpm=tempo,
-            programs={
-                v: inst.gm_program for v, inst in scoring.assignments.items()
-            },
+            programs=programs,
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 

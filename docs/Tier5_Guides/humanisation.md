@@ -47,7 +47,9 @@ overrides it for standalone files.
 
 To tune by ear, compose persists a self-contained replay record beside
 each run (`<run>.humanise.json`: the mechanical notes plus the
-plan-derived phrase/thematic structure). The lab's intensity slider hits
+plan-derived phrase/thematic structure, and the per-voice GM programs so
+the re-render keeps each voice's scored timbre rather than defaulting to
+the harpsichord, #0104). The lab's intensity slider hits
 `GET /api/run/<id>/wav?intensity=X`, which replays that record through the
 *same* humanisation pass at the new value and re-renders — **no
 recompose** (`driver.build_humanise_sidecar` /

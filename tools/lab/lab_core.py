@@ -751,18 +751,22 @@ def rehumanise_wav(run_id: int, intensity: float, sf2_name: str = "") -> Path:
     src_dir: str = str(ROOT / "src")
     if src_dir not in sys.path:
         sys.path.insert(0, src_dir)
-    from driver import humanise_events_from_sidecar
+    from driver import humanise_events_from_sidecar, programs_from_sidecar
     from exordium.exordium_writer import _write_mid
 
     events = humanise_events_from_sidecar(sidecar, float(intensity))
     stem: str = sidecars[0].name[: -len(".humanise.json")]
     mid: Path = run_dir / f"{stem}.i{intensity:.2f}.mid"
+    # Carry the scored per-voice timbre into the re-render (#0104): without it
+    # a consort played back as a harpsichord (program 6). A sidecar predating
+    # the field yields None -> the harpsichord default, unchanged for old runs.
     _write_mid(
         events=events,
         metre=tuple(sidecar["metre"]),
         home_key=sidecar["home_key"],
         path=mid,
         tempo_bpm=int(sidecar["tempo_bpm"]),
+        programs=programs_from_sidecar(sidecar),
     )
     return render_wav(mid_path=mid, sf2_name=sf2_name)
 
