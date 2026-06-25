@@ -5,7 +5,7 @@ severity: medium
 scope: tools/lab (manifest.yaml, lab_core.py build_manifest, static/index.html knobRow; tools/lab/MANUAL.md)
 rules: [A007]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Lab knob help text is hand-duplicated in manifest.yaml and has already drifted; it must be derived on-the-fly from tools/lab/MANUAL.md
@@ -120,3 +120,51 @@ A validator that has never failed proves nothing — it must reject these:
   implementation.
 - Out of scope: rewording any description (the manual is the agreed copy);
   rendering markdown in the tooltip (plain text is fine).
+
+## Resolution
+
+`MANUAL.md` is now the single source of truth for every knob popup; the
+duplicated prose is gone from `manifest.yaml` and the help is derived
+on-the-fly at manifest-build time (A007).
+
+- **Anchors.** Each knob paragraph in `tools/lab/MANUAL.md` is preceded by
+  one or more invisible `<!-- knob: <rel_file>::<key> -->` comments (120
+  template ids). Shared-prose paragraphs repeat the anchor (the two
+  suspension switch/strength pairs, the three spacing boundary lines, etc.);
+  affect/genre ids use the `{affect}`/`{genre}` template; per-element list
+  ids (`step_costs.0..7`, `transforms.N.weight`, `fugue_weights.0..5`,
+  `invention_weights.0..5`, `*.points`) each anchor to the one paragraph
+  documenting the whole list/curve.
+- **Resolver in `lab_core`.** `parse_manual()` reads the manual once into
+  `{knob_id: plain-text paragraph}` (throws on a duplicate id);
+  `_template_id()` normalises a concrete affect/genre id back to its
+  template; `resolve_desc()` looks it up and throws if a knob has no
+  paragraph (a missing popup is a defect, never a silent blank).
+  `_strip_markdown()` drops the leading bold-label/default block and italic
+  qualifier so the tooltip is pure prose — the UI still appends
+  `— {id} · default {value}` itself (`static/index.html` knobRow, line ~490
+  unchanged). `build_manifest` sets every emitted knob's `desc` from the
+  resolver.
+- **Retired prose.** `manifest.yaml` carries no `desc:`/`scan_docs:`/
+  `scan_desc:` key anywhere — only structure (label, min/max/step, note,
+  file, scan flags). A header comment forbids re-introducing them.
+
+**Falsifiable validators** ship in `tests/lab_manual_help_test.py` (10
+checks, all green). Each of the four required guards is non-vacuous —
+breaking the real artifact the way the finding names makes the matching
+positive validator raise: (a) coverage — strip an anchor and an emitted
+knob no longer resolves; (b) no-orphan — add an anchor for a renamed key
+and the membership check flags it; (c) no-empty/placeholder — reinstate the
+generic "weight vector" fallback or a blank and the guard fires; (d)
+regression — reintroduce "weight vector" into
+`reject_crossed_minor_second` / the three `line_span_*` paragraphs and the
+guard fires. Parser-level negatives reject a duplicate anchor and an empty
+paragraph, and a positive check pins the lead-in/emphasis stripping.
+
+**Coverage proof:** across the full 9 affects × 3 genres cross-product
+(3240 emitted knob instances → 178 distinct concrete ids → 120 template
+ids), every id resolves to exactly one of the 120 anchored paragraphs;
+zero unanchored, zero orphan anchors.
+
+Lab tooling only — no engraved `.note` change, byte-identical to the
+composed corpus. `validate.py` green (90 findings valid).
