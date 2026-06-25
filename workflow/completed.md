@@ -1,5 +1,45 @@
 # Completed
 
+## 2026-06-25 (16:38) — Queue drain Wave 1 — #0096/#0097/#0100/#0095/#0065 integrated
+
+ï»¿Parallel queue-drain, Wave 1 of N. Operator ruling this session: the
+acceptance gate is **Bob "same or better quality"**, not byte-identity
+(byte-identity stays only as an informational tripwire); Bob makes the
+listening calls. Four findings drained on four parallel external worktrees
+off master, then integrated here.
+
+- #0096 + #0097 (s/dead-bonus-constants): removed the dead OBLIQUE_MOTION_BONUS
+  and SUSPENSION_CHAIN/INDIVIDUAL_BONUS constants + their sg_tunables entries;
+  collapsed suspension docs to the single live cs_weights.yaml source (40/60);
+  fixed rules.md, Tier4 spec, lab manifest+MANUAL drift. Output byte-identical.
+- #0100 (s/r015-consort-fourths): the three unprepared strong-beat fourths in
+  the sinfonia upper pair were decided by the consort cadence interior voice
+  (render_middle.layer_interior_voice -> solver_path._find_path), not the CS
+  solve. Added a cadence-zone hard veto of unprepared strong-beat dissonance
+  vs a frozen neighbour + a consonant endpoint-knot pin. Sinfonia R015 errors
+  3->0 (seeds 42/7/13), cadence 4-3 lean preserved.
+- #0095 (s/contour-lock-independence): the follower shared the leader's attack
+  grid AND contour direction below the knot layer. Added a figuration
+  anti-planing channel + a dedicated solver pull + widened knot re-derivation,
+  all gated on a co-aligned planing gap (D010 prevent) with a falsifiable
+  planing detector. Seed-3331 hard fault 1->0; bar-12 organum broken.
+- #0065 (s/affect-tempo-term): tempo_term:str|None on the affect (None
+  first-class = unmarked, the honest invention default); term*metre*density
+  -> bpm as a pure planner leaf (planner/tempo.py); engraved_tempo_marking
+  builder. No musicxml writer exists yet (Tier4-spec only), so term display is
+  delivered as the tested pure function, LilyPond explicitly out of scope.
+  .note unchanged (tempo is MIDI/trace metadata), goldens untouched by it.
+
+Integration: solver_path.py conflict (both episode branches added a kwarg)
+resolved by keeping both (cadence_strong_consonance + anti_planing_targets,
+orthogonal). Goldens regenerated from the COMBINED tree -- sinfonia_C_42 and
+invention_C_42 moved; minuet/chaconne/prelude byte-identical. Combined
+sinfonia_C_42: 3 errors -> 0, warnings 15 -> 14. All four branches'
+falsifiable tests (30) pass on the merged tree; validate.py OK.
+
+Full pytest suite (runtests.cmd) still needs an operator run before this is
+final; flagged not run per standing preference.
+
 ## 2026-06-25 (14:54) — wt.cmd external-worktree helper
 
 Built `wt.cmd` (`workflow/tools/wt.py` + `wt_test.py`): creates the
