@@ -526,6 +526,33 @@ def next_run_id() -> int:
     return max(taken, default=0) + 1
 
 
+def compose_args(
+    brief: dict,
+    tempo_bpm: int,
+    total_bars: int | None,
+    overrides: dict[str, object],
+    run_dir: Path,
+    result_path: Path,
+) -> dict:
+    """The complete, reproducible record of one compose's inputs.
+
+    Written to args.json BEFORE the subprocess runs, so a run that FAILS
+    (and therefore writes no run.json) is still fully reproducible from
+    disk. Every setting that shapes the piece must be here: the brief
+    (genre/affect/seed/tension_curve/...), the tempo and bar count, AND
+    the knob overrides patched into the shadow data -- the last were the
+    one missing piece, which made failed runs un-reproducible.
+    """
+    return {
+        "brief": brief,
+        "tempo_bpm": tempo_bpm,
+        "total_bars": total_bars,
+        "overrides": overrides,
+        "out_dir": str(run_dir),
+        "result_path": str(result_path),
+    }
+
+
 def run_compose(
     brief: dict,
     tempo_bpm: int,
@@ -540,13 +567,14 @@ def run_compose(
     run_dir.mkdir(parents=True, exist_ok=False)
     args_path: Path = run_dir / "args.json"
     result_path: Path = run_dir / "result.json"
-    args_path.write_text(json.dumps({
-        "brief": brief,
-        "tempo_bpm": tempo_bpm,
-        "total_bars": total_bars,
-        "out_dir": str(run_dir),
-        "result_path": str(result_path),
-    }), encoding="utf-8")
+    args_path.write_text(json.dumps(compose_args(
+        brief=brief,
+        tempo_bpm=tempo_bpm,
+        total_bars=total_bars,
+        overrides=overrides,
+        run_dir=run_dir,
+        result_path=result_path,
+    )), encoding="utf-8")
     runner: Path = shadow / "tools" / "lab" / "shadow_runner.py"
     assert runner.exists(), f"shadow_runner missing from shadow copy: {runner}"
     env: dict[str, str] = dict(os.environ)

@@ -1,5 +1,26 @@
 # Completed
 
+## 2026-06-25 (12:42) — Lab: args.json logs the knob overrides (reproducible failed runs)
+
+run-NNNN/args.json is the ONLY artifact a FAILED compose leaves on disk
+(a failed run writes no run.json), but it omitted the knob `overrides`
+-- so a run that died inside the pipeline could not be reproduced from
+disk. This bit a real diagnosis: a failed invention/Freude run gave no
+record of the notes_per_bar override that caused it.
+
+Fix: extracted lab_core.compose_args() -- the complete, reproducible
+record of a compose's inputs (brief, tempo_bpm, total_bars, AND
+overrides) -- and run_compose now writes that to args.json. The
+successful-run record (run.json) already carried overrides; this brings
+args.json to parity so failed and successful runs are equally
+reproducible. The audition path's _audition_args.json is left as-is: it
+lives inside the shadow dir and is deleted with it (transient, not a
+provenance artifact).
+
+Falsifiable tests in tools/lab/lab_core_test.py: every setting present
+(fails if overrides is dropped), and JSON round-trip preserves overrides
++ a None bar count. No musical output changed -> Bob/Chaz N/A.
+
 ## 2026-06-25 (12:27) — Lab: job polling no longer loses results (Unknown job)
 
 Fixed the lab's `AssertionError: Unknown job: jN`. `serve._api_job`
