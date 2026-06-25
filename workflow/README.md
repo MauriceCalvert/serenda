@@ -16,12 +16,18 @@ workflow/
   completed.md     activity log; one dated entry per major piece of work
   findings/        one markdown file per finding: NNNN-slug.md
     archive/       closed findings, moved here by tools/cleanup.py
-  tools/           findings_lib.py, todo.py, validate.py, cleanup.py, log.py
+  tools/           findings_lib.py, todo.py, validate.py, cleanup.py, log.py, wt.py
   archive/         retired conductor/player docs, old completed logs
 ```
 
 Root `todo.cmd` prints the queue (`tools/todo.py`) then checks
 invariants (`tools/validate.py`).
+
+Root `wt.cmd <topic>` (`tools/wt.py`) creates the per-session EXTERNAL
+worktree the git model mandates: branch `s/<topic>` off `master`, checked
+out at the repo's sibling `serenda-wt/<topic>`. It refuses a topic that
+is not a flat slug, or whose branch/path already exists, before touching
+git, so no half-made worktree is left behind. See CLAUDE.md GIT.
 
 `tools/cleanup.py` is the housekeeping pass: it trims `completed.md`
 (archiving older dated blocks under `archive/`) and moves every CLOSED
