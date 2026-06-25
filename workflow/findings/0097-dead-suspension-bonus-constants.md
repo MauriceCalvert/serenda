@@ -5,7 +5,7 @@ severity: low
 scope: subject_generator/sg_constants, data/rules/sg_tunables, subject_generator/rules.md
 rules: [A007, L017]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Dead SUSPENSION_*_BONUS constants duplicate the live cs_weights values at a stale magnitude
@@ -58,3 +58,41 @@ Pick the single source of truth (the live `cs_weights.yaml` pair) and:
 
 Byte-safe: the dead constants do not reach any solve, so removing them cannot
 change the engraved `.note` (guard-verifiable).
+
+## Resolution
+
+Picked the single source of truth — the live `data/rules/cs_weights.yaml`
+pair (`suspension_individual_bonus: 40`, `suspension_chain_bonus: 60`),
+threaded into `CounterpointWeights` and read by `cs_contributions.py` — and
+deleted the dead duplicate set entirely.
+
+Removed:
+- `SUSPENSION_CHAIN_BONUS` and `SUSPENSION_INDIVIDUAL_BONUS` from
+  `src/subject_generator/sg_constants.py` (the
+  `tunable_int("suspension_chain_bonus")` / `..._individual_bonus` lines
+  and their now-empty section header).
+- The `suspension_chain_bonus: 40` and `suspension_individual_bonus: 20`
+  entries from `data/rules/sg_tunables.yaml`, leaving a comment that points
+  the reader at `cs_weights.yaml` as the sole home of the suspension terms.
+- The two dead lab knobs in `tools/lab/manifest.yaml` (the
+  `sg_tunables.yaml`-sourced `suspension_chain_bonus` /
+  `suspension_individual_bonus` curated entries in the countersubject
+  group) and their MANUAL anchors. The `cs_weights.yaml` suspension knobs
+  (the live ones) stay. The MANUAL paragraphs, which previously documented
+  each gate as a "switch-and-strength pair" spanning both files, are
+  rewritten to describe the single live `cs_weights.yaml` knob.
+- The `SUSPENSION_CHAIN_BONUS: int = 40` line from the code-mirror block in
+  `docs/Tier4_Specs/subject_generator.md`, replaced with a pointer to
+  `cs_weights.yaml`.
+
+Doc-drift fix: `src/subject_generator/rules.md` §4.4 previously listed the
+suspension rows at the stale dead-constant magnitudes (20 individual / 40
+chain) under the deleted `SUSPENSION_*_BONUS` names. The two rows now name
+`cs_weights.yaml suspension_individual_bonus (40)` /
+`suspension_chain_bonus (60)` — the magnitudes the engine actually
+optimises toward.
+
+grep confirms `SUSPENSION_CHAIN_BONUS` / `SUSPENSION_INDIVIDUAL_BONUS`
+no longer appear anywhere in `src/`. The byte-identity guard
+(`tests/byte_identity_guard_test.py`) passes unchanged: the dead constants
+never reached a solve, so the engraved `.note` corpus is unchanged.

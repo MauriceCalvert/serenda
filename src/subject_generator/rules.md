@@ -196,9 +196,8 @@ The solver maximises a weighted sum of optional rewards and penalties:
 | Span bonus (d_max - d_min) | SPAN_BONUS (30) | Reward wider melodic range |
 | Leap bonus (abs_diff > 1) | LEAP_BONUS (20) | Reward non-stepwise intervals |
 | Contrary motion (CS moves opposite to fixed voice) | CONTRARY_MOTION_BONUS (30) | Reward contrary motion at strong beats |
-| Oblique motion | OBLIQUE_MOTION_BONUS (20) | (wired in weights, used during CS) |
-| Suspension individual | SUSPENSION_INDIVIDUAL_BONUS (20) | Reward each suspension |
-| Suspension chain (consecutive linked suspensions) | SUSPENSION_CHAIN_BONUS (40) | Reward suspension chains |
+| Suspension individual | cs_weights.yaml `suspension_individual_bonus` (40) | Reward each suspension |
+| Suspension chain (consecutive linked suspensions) | cs_weights.yaml `suspension_chain_bonus` (60) | Reward suspension chains |
 
 ### 4.5 Suspension Constraints
 

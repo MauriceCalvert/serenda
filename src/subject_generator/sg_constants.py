@@ -233,13 +233,6 @@ REJECT_CROSSED_MINOR_SECOND: bool = bool(
 )
 
 # ---------------------------------------------------------------------------
-# Suspension chain weights
-# ---------------------------------------------------------------------------
-
-SUSPENSION_CHAIN_BONUS: int = tunable_int("suspension_chain_bonus")
-SUSPENSION_INDIVIDUAL_BONUS: int = tunable_int("suspension_individual_bonus")
-
-# ---------------------------------------------------------------------------
 # Transformation safety ranking (index = rank, 0 = safest)
 # ---------------------------------------------------------------------------
 
@@ -338,7 +331,6 @@ KM_GESTURE_MAX_INSTANTIATIONS: int = 16
 
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:    int = tunable_int("contrary_motion_bonus")
-OBLIQUE_MOTION_BONUS:     int = tunable_int("oblique_motion_bonus")
 STEPWISE_BONUS:           int = tunable_int("stepwise_bonus")
 
 # CS rhythm pre-filtering cap

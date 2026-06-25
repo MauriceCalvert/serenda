@@ -33,7 +33,6 @@ from subject_generator.sg_constants import (
     ASCENDING_BONUS,
     FIGURE_WEIGHT,
     LEAP_BONUS,
-    OBLIQUE_MOTION_BONUS,
     SPAN_BONUS,
     SPAN_EXCESS_PENALTY,
     SPAN_SOFT_LIMIT,

@@ -359,23 +359,17 @@ the line, it doesn't govern it.
 subject.*
 
 <!-- knob: data/rules/cs_weights.yaml::suspension_chain_bonus -->
-<!-- knob: data/rules/sg_tunables.yaml::suspension_chain_bonus -->
-**suspension chain (gate) `(60)` & CS suspension chain weight `(40)`** —
-These two work as a pair, and both must be up to hear the effect: think of
-the first as switching the idea on and the second as setting how strongly.
-Together they decide how much the countersubject weaves *chained*
-suspensions against the subject — each clash resolving straight into
-preparing the next, the engine of those aching sequences. Turn both up for
-a countersubject that leans hard into linked expressive clashes; bring
-either to zero and the chains disappear.
+**suspension chain (gate) `(60)`** — How much the countersubject weaves
+*chained* suspensions against the subject — each clash resolving straight
+into preparing the next, the engine of those aching sequences. Turn it up
+for a countersubject that leans hard into linked expressive clashes; bring
+it to zero and the chains disappear.
 
 <!-- knob: data/rules/cs_weights.yaml::suspension_individual_bonus -->
-<!-- knob: data/rules/sg_tunables.yaml::suspension_individual_bonus -->
-**suspension each (gate) `(40)` & CS suspension each weight `(20)`** — The
-same switch-and-strength pair, but for *single*, unchained suspensions in
-the countersubject. Raise both for a countersubject that reaches for
-individual clashes against the subject even when it can't link them; zero
-either for a plainer, more consonant line.
+**suspension each (gate) `(40)`** — The same strength control, but for
+*single*, unchained suspensions in the countersubject. Raise it for a
+countersubject that reaches for individual clashes against the subject even
+when it can't link them; zero it for a plainer, more consonant line.
 
 <!-- knob: data/rules/cs_weights.yaml::strong_beat_dissonance_penalty -->
 **strong-beat dissonance price `(0)`** — How much the countersubject
@@ -400,12 +394,6 @@ it's freer to shadow the subject's direction.
 Turn it up for a flowing, mostly-stepwise line gliding beneath an angular
 subject; turn it down to let the countersubject be as jumpy as the subject
 itself.
-
-<!-- knob: data/rules/sg_tunables.yaml::oblique_motion_bonus -->
-**CS oblique motion `(20)`** — How much the countersubject favours holding
-a note while the subject moves (or the reverse) — the calm middle path
-between mirroring and shadowing. Turn it up for a more sustained,
-pedal-leaning countersubject; lower it and the line stays busier.
 
 <!-- knob: data/rules/sg_tunables.yaml::cs_max_descent_diatonic -->
 **CS max descent `(3)`** — How far the countersubject is allowed to sink,

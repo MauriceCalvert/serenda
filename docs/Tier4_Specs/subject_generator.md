@@ -85,7 +85,6 @@ ASCENDING_BONUS:        int = 10       # bonus per ascending move meeting bias
 
 # Objective weights (countersubject, Phase 4+)
 CONTRARY_MOTION_BONUS:  int = 30       # bonus per strong-beat contrary move
-OBLIQUE_MOTION_BONUS:   int = 20       # bonus per strong-beat oblique move
 
 # CS rhythm pre-filtering
 CS_RHYTHM_CANDIDATES_MAX: int = 50     # max rhythms passed to solver per CS voice
@@ -106,8 +105,9 @@ SEQUENCEABLE_LEVELS_MIN: int = 3       # PR-047: min diatonic transposition leve
 SEQUENCEABLE_LEVELS_PREFERRED: int = 4 # PR-048: preferred transposition levels
 PITCH_ADJUSTMENT_MAX_FRACTION: float = 1/3  # PR-038: max fraction of notes nudged
 
-# Suspension chain weights
-SUSPENSION_CHAIN_BONUS: int = 40       # bonus per linked suspension cycle in CS
+# Suspension weights live in data/rules/cs_weights.yaml
+# (suspension_individual_bonus=40, suspension_chain_bonus=60), threaded
+# into CounterpointWeights — not sg_constants.
 
 # Transformation safety ranking (index = rank, 0 = safest)
 TRANSFORM_SAFETY_ORDER: list[str] = [

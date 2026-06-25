@@ -186,30 +186,12 @@ groups:
         min: 0
         max: 80
         step: 5
-      - key: oblique_motion_bonus
-        file: data/rules/sg_tunables.yaml
-        label: CS oblique motion
-        min: 0
-        max: 80
-        step: 5
       - key: cs_max_descent_diatonic
         file: data/rules/sg_tunables.yaml
         label: CS max descent
         min: 0
         max: 12
         step: 1
-      - key: suspension_chain_bonus
-        file: data/rules/sg_tunables.yaml
-        label: CS suspension chain weight
-        min: 0
-        max: 100
-        step: 5
-      - key: suspension_individual_bonus
-        file: data/rules/sg_tunables.yaml
-        label: CS suspension each weight
-        min: 0
-        max: 60
-        step: 5
 
   - id: affect
     title: "affect · {affect}"

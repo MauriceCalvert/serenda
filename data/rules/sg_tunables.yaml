@@ -104,7 +104,6 @@ gesture_mode_congruence_weight: 0.0
 
 # --- Countersubject objective weights (phase 4+ CP-SAT) ---
 contrary_motion_bonus: 30
-oblique_motion_bonus: 20
 # Wired 2026-06-11 (v1_4 M2): the CS solve previously hardcoded its
 # stepwise term to 0 and this key was loaded but never consumed (a
 # dead knob, #0004's pattern; the historical 25 never sounded).
@@ -112,9 +111,13 @@ oblique_motion_bonus: 20
 # weight (one lever, two voices).
 stepwise_bonus: 40
 
-# --- Suspension weights (CP-SAT terms; cs_weights.yaml gates the CS ones) ---
-suspension_chain_bonus: 40
-suspension_individual_bonus: 20
+# The suspension CP-SAT terms live solely in data/rules/cs_weights.yaml
+# (suspension_chain_bonus / suspension_individual_bonus, threaded into
+# CounterpointWeights and read by cs_contributions.py). The former dead
+# duplicates here (and the oblique_motion_bonus knob above) were removed
+# 2026-06-25 (#0096/#0097): they loaded into sg_constants but no solver
+# consumed them, so editing them changed nothing — the single source of
+# truth is cs_weights.yaml.
 
 # NOTE: the driver's pair-gate span (max_line_span_diatonic, currently
 # a literal in driver.py) is deliberately NOT here yet — v1_3 item 11
