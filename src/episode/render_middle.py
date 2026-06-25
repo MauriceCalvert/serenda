@@ -46,6 +46,7 @@ from episode.render_solve import (
 )
 from episode.render_types import InteriorOuter, StartSeam
 from episode.rhythm_transform import TransformedGrid
+from episode.solver_constraints import _vertical_dissonant
 from planner.harmonic_planner import (
     chord_degrees_in_frame,
     slot_at,
@@ -513,6 +514,93 @@ def _midi_to_diatonic_pos(
     )
 
 
+def _outer_at_onset(o: InteriorOuter, onset: Fraction) -> tuple[int, int]:
+    """The (degree, realised diatonic position) of frozen outer `o` SOUNDING at
+    `onset` -- its last attack at or before the onset (sustain-aware), the same
+    vertical the checker reads at a common offset. The onset is a position on
+    the merged grid the outers built, so an at-or-before attack always exists."""
+    idx: int = 0
+    for i, (on, _dur) in enumerate(o.grid_positions):
+        if on > onset:
+            break
+        idx = i
+    return o.degrees[idx], o.base_pos + o.pitch_levels[idx]
+
+
+def _consonant_interior_knot_pl(
+    outers: list[InteriorOuter],
+    onset: Fraction,
+    mid_base_pos: int,
+    open_deg: int,
+    pl_low: int,
+    pl_high: int,
+    mode: str,
+    chord_tones: frozenset[int],
+) -> int:
+    """The interior pitch level (offset from `mid_base_pos`) to PIN the knot at
+    `onset` to: the level nearest the register anchor (pl 0) whose degree is
+    consonant against EVERY frozen outer sounding there, oriented by realised
+    register (#0100).
+
+    The interior knots were formerly hard-pinned to pl 0 -- the local tonic
+    (`open_deg`) -- blind to the outer voices' verticals. At a pre-dominant
+    cadence opening (the iv/IV soprano on degree 4 over a degree-4 bass) the
+    tonic interior lands a bare perfect fourth UNDER the frozen soprano on the
+    strong downbeat: an unprepared R015 dissonance the single-voice solve only
+    prices, never avoids, because the knot is hard. Choosing the pinned vertical
+    consonant at source (D008) removes the clang the price could not.
+
+    Orientation is by realised diatonic position (`mid_base_pos + p` vs the
+    outer's `base_pos + pl`), so an outer above is read top-down and one below
+    bottom-up -- exactly the (upper, lower) the checker judges. Ties (equal
+    distance from the anchor) prefer the lower level, then a chord tone, both
+    deterministic (A005). When no level clears every outer (a vertical no single
+    interior pitch can make consonant) the anchor pl 0 is the backstop -- the
+    solve and the checker then own the residue (D015), never an abort."""
+    sounding: list[tuple[int, int]] = [
+        _outer_at_onset(o=o, onset=onset) for o in outers
+    ]
+
+    def _consonant_at(p: int) -> bool:
+        interior_pos: int = mid_base_pos + p
+        interior_deg: int = ((open_deg - 1 + p) % 7) + 1
+        for outer_deg, outer_pos in sounding:
+            if outer_pos == interior_pos:
+                continue  # unison/octave doubling: consonant by definition
+            if outer_pos > interior_pos:
+                dissonant: bool = _vertical_dissonant(
+                    upper_degree=outer_deg, lower_degree=interior_deg, mode=mode,
+                )
+            else:
+                dissonant = _vertical_dissonant(
+                    upper_degree=interior_deg, lower_degree=outer_deg, mode=mode,
+                )
+            if dissonant:
+                return False
+        return True
+
+    candidates: list[int] = sorted(
+        range(pl_low, pl_high + 1),
+        key=lambda p: (
+            abs(p),
+            p,
+            0 if (((open_deg - 1 + p) % 7) + 1) in chord_tones else 1,
+        ),
+    )
+    consonant: list[int] = [p for p in candidates if _consonant_at(p)]
+    if not consonant:
+        return 0
+    # Among the consonant levels nearest the anchor, prefer a chord tone.
+    consonant.sort(
+        key=lambda p: (
+            abs(p),
+            0 if (((open_deg - 1 + p) % 7) + 1) in chord_tones else 1,
+            p,
+        ),
+    )
+    return consonant[0]
+
+
 def interior_outer_from_line(
     voice: int,
     raw_line: list[tuple[Fraction, int, int, Fraction]],
@@ -596,9 +684,33 @@ def layer_interior_voice(
         )
         for on, _dur in grid_positions
     ]
+    # Pin each interior knot to a vertical consonant against the frozen outers
+    # there (#0100), not blindly the tonic anchor (pl 0). A pre-dominant cadence
+    # opening put the tonic-pinned interior a bare fourth under the frozen
+    # soprano on the downbeat -- an unprepared R015 clang the single-voice solve
+    # could only price, never dodge, because the knot is hard. The degree (from
+    # the anchor + pl) stays inside the interior's band; only the level moves.
+    open_knot_pl: int = _consonant_interior_knot_pl(
+        outers=outers, onset=grid_positions[0][0], mid_base_pos=mid_base_pos,
+        open_deg=open_deg, pl_low=pl_low, pl_high=pl_high, mode=mode,
+        chord_tones=mid_chord[0],
+    )
+    close_knot_pl: int = _consonant_interior_knot_pl(
+        outers=outers, onset=grid_positions[-1][0], mid_base_pos=mid_base_pos,
+        open_deg=open_deg, pl_low=pl_low, pl_high=pl_high, mode=mode,
+        chord_tones=mid_chord[-1],
+    )
     knots: list[EpisodeKnot] = [
-        EpisodeKnot(onset=grid_positions[0][0], degree=open_deg, pitch_level=0),
-        EpisodeKnot(onset=grid_positions[-1][0], degree=open_deg, pitch_level=0),
+        EpisodeKnot(
+            onset=grid_positions[0][0],
+            degree=((open_deg - 1 + open_knot_pl) % 7) + 1,
+            pitch_level=open_knot_pl,
+        ),
+        EpisodeKnot(
+            onset=grid_positions[-1][0],
+            degree=((open_deg - 1 + close_knot_pl) % 7) + 1,
+            pitch_level=close_knot_pl,
+        ),
     ]
     neighbours: list[FrozenNeighbour] = []
     for o in outers:
@@ -621,7 +733,7 @@ def layer_interior_voice(
             metre=metre, mode=mode, chord_tones_per_beat=mid_chord,
             phrase_position_start=phrase_start, phrase_position_end=phrase_end,
             soft_last_window=window, soft_last_pull=EPISODE_SOFT_KNOT_PULL,
-            oriented_intervals=True,
+            oriented_intervals=True, cadence_strong_consonance=True,
         )
 
     escalated: tuple[SolverResult, int] | None = (
