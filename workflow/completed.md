@@ -1,5 +1,26 @@
 # Completed
 
+## 2026-06-25 (18:13) — Queue drain Wave 3 — #0081 closed, #0063 wontfix, #0099 tuning, #0098 refining
+
+ï»¿Parallel queue-drain, Wave 3 ? the Bob-ruling findings (operator delegated the
+listening call to Bob this session).
+
+- #0081 (high) CLOSED implemented. Both halves are on master (dropout =
+  solve_episode_joint joint DP; floor = #0079) and #0100 cleared the residual
+  cadence fourths. Bob audit of sinfonia_C_42: interior voice sounds in every
+  bar 17-22 (3/3/7/4/6/6, was all-zero), bass sits under at midi 65-76 (was
+  inverted at 71-79), 0 errors. Recorder-family "bass" floor is the chosen
+  Forces, not a hole.
+- #0063 (low) CLOSED wontfix. The named M0 clumsy tritone (full/seed42 bar 16
+  C5->F#5) no longer reproduces ? current line is contained/stepwise. The cheap
+  per-figure filter was already reverted as churn; the general realised-tritone
+  class is the deferred Andante vocabulary horizon (CD-3), not a per-figure veto.
+- #0099 (low) IN PROGRESS ? Bob ruled the mid-span fast/slow contrast THIN (the
+  bass-led slow line touches 8-9 attacks against the figure's 8-9 mid-span,
+  collapsing the trade's whole point; reproduces the finding's table exactly), so
+  it is the tuning case not wontfix. Tuning launched on its own worker.
+- #0098 (low) refinement in flight (held from Wave 2 for the seed-42 regression).
+
 ## 2026-06-25 (18:04) — Queue drain Wave 2 — #0080 + #0101 integrated; #0098 held; #0102 filed
 
 ï»¿Parallel queue-drain, Wave 2. Bob-quality gate (not byte-identity). Three
