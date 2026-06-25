@@ -1,5 +1,69 @@
 # Completed
 
+## 2026-06-25 (22:25) — F3: contrapuntal-function realiser family (executor contract, byte-identical)
+
+The EXECUTOR contract of the contrapuntal-function model is built on branch
+s/cfunction (docs/Tier3_Design/contrapuntal_function_model.md section 3.4).
+Additive and OFF the live render path -> byte-identical by construction.
+
+**What.** New src/episode/function_realisers.py: VoiceContribution / DomainCell,
+the RealiseRequest + realise() contract, the {function: realiser} registry
+(A001/A003 dispatch, no if-chain over names), and _make_{lead,follower,walking,
+filler}. constants.py gains WALKING_FUNCTION / FILLER_FUNCTION (FOUNDATION_
+FUNCTIONS de-magic'd to reference them); functions.yaml gains walking/filler
+`cost` profiles (A003).
+
+**lead / follower.** ThematicCost DELEGATES to solver_pair._voice_melodic_cost
+(A007 -- not re-derived) and calls it exactly as solve_episode_joint does today:
+figure target honoured, anti-planing pull omitted, deg/pv_deg/pp_deg and the
+per-position arrays indexed identically, finals mirrored. Proven term-for-term
+over a swept input space (3456 points each) by tests/function_realisers_test.py.
+lead and follower coincide in F3 except the follower's FD-5 lead_material
+contract; they diverge in grid/tessitura at F4/F5 (FD-9: they unify at the
+contributor altitude).
+
+**walking / filler.** Dedicated cost SHAPES (section 3.4) from the YAML profile:
+walking rewards a chord tone on every attack + directed stepwise motion; filler
+minimises motion + completes the chord. Grids stay HOMOGENEOUS (shared grid);
+the computed even-subdivision / sustained grids (FD-10) are F4. Magnitudes are
+first-guess, ear-tuned in F6.
+
+**Staging (Design P, matching F1/F2).** F3 builds and unit-tests the family but
+does NOT rewire the live solve_episode_joint / solve_episode_pair / _find_path
+bodies -- that wiring is F4, under the degeneracy guard, so all live-path surgery
+is confined to one phase. Change set is only constants.py (+4/-1) + functions.yaml
+(additive) + two new files; no engraving-layer file changed, so both byte-identity
+guards are trivially unchanged.
+
+**Tests (falsifiable).** Equivalence sweep (contour + figure forks) with a
+harness-is-live check that feeds the sweep a wrong oracle and asserts it is
+rejected; walking-prefers-chord-tones + static-penalty; filler-minimises-motion +
+completes-chord; loader rejection fixtures (zero / negative / missing weight ->
+raise); FD-5 lead_material contract (missing -> raise, present -> ok); registry
+covers FUNCTIONS; unknown function rejected; determinism (A005).
+
+**Verification.** Adversarial 4-lens review (byte-identity / laws / falsifiability
+/ contract-F4-fit): clean after fixing one vacuous harness-is-live test (it now
+genuinely rejects an off-by-one oracle). validate.py OK (99 findings). New module
++ test ASCII-clean (L019). Direct smoke green (follower/lead == _voice_melodic_cost
+across 3456 pts each; walking/filler behaviour; all rejection fixtures).
+
+**Bob -> Chaz.** F3 changes no audible output (byte-identical, off the live path),
+so there is nothing new to audition; Bob hears the unchanged corpus. Chaz: the
+realiser family is wired only into its own unit tests, not the render; the joint
+solve still pays _voice_melodic_cost directly. The realisers are auditioned in F6
+once F4 wires the schedule -> realiser -> merged-timeline solve.
+
+TESTS NEED RUNNING: runtests.cmd + both byte-identity guards (python -m pytest
+tests/byte_identity_guard_test.py; SERENDA_MODEL_SNAPSHOT=1 python -m pytest
+tests/cs_solver_model_snapshot_test.py) -> expect GREEN / byte-identical. The 7
+cs_* reds are the known #0102 baseline, not a regression.
+
+NEXT: F4 (executor, structural) -- rework solve_episode_joint to a merged-timeline
+walk consuming K VoiceContributions (heterogeneous grids, FD-10) with a degeneracy
+guard proving the homogeneous path bit-identical, PLUS the deferred F2 live wiring
+(FormalPlan FunctionSchedule field, seed via SEED_FORM_FUNCTION_SALT).
+
 ## 2026-06-25 (20:52) — F1+F2: FunctionSchedule object + preference brain (planner side complete)
 
 The PLANNER side of the contrapuntal-function model is complete on branch

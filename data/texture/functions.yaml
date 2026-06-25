@@ -11,8 +11,28 @@
 # test asserts they agree, so the data and the constant cannot drift (A003).
 # `pedal` / `free` are deferred (FD-5): a static-harmony low `filler` is the
 # pedal behaviour today.
+#
+# `cost` (walking / filler only, F3 / section 3.4): the weights the executor's
+# realiser shapes the voice's melodic cost with. lead / follower carry no
+# `cost` block -- they reuse the shared per-voice melodic SSOT
+# (solver_pair._voice_melodic_cost) unchanged, so the keyboard corpus stays
+# byte-identical. The magnitudes here are FIRST-GUESS, ear-tuned in F6 (design
+# section 6); the SHAPES are fixed by section 3.4.
 functions:
   lead:     { realiser: lead,     thematic: true }
   follower: { realiser: follower, thematic: true }
-  walking:  { realiser: walking,  thematic: false }
-  filler:   { realiser: filler,   thematic: false }
+  walking:
+    realiser: walking
+    thematic: false
+    # A walking bass: a chord tone on EVERY attack + directed stepwise motion.
+    cost:
+      chord_tone_attack: 3.0   # per attack landing off a chord tone (the floor)
+      static_penalty:    1.5   # a walking line moves -- penalise repeating a pitch
+      leap_penalty:      0.8   # per diatonic step beyond a single step (prefer steps)
+  filler:
+    realiser: filler
+    thematic: false
+    # Inner harmonic completion: minimise motion + complete the chord.
+    cost:
+      motion_penalty:    1.0   # inner glue sustains -- penalise motion per step
+      chord_completion:  2.0   # per attack landing off a chord tone (complete it)

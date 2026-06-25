@@ -530,6 +530,24 @@ reject.
   assertion.
 - *Gate:* both guards byte-identical (homogeneous grids, refactor only).
 
+**Build note (F3, 2026-06-25 — built, byte-identical).** Implemented as
+`src/episode/function_realisers.py`: `VoiceContribution` / `DomainCell`, the
+`RealiseRequest` + `realise()` contract, the `{function: realiser}` registry
+(A001/A003), and `_make_{lead,follower,walking,filler}`. Per the F1/F2 staging
+precedent (each built off the live path and consumed by a later phase), F3
+builds and unit-tests the family but does **not** rewire the live
+`solve_episode_joint` / `solve_episode_pair` / `_find_path` bodies — that wiring
+is **F4**, under the degeneracy guard, so all live-path surgery is confined to
+one phase. Consequently lead/follower do not *replace* `_voice_melodic_cost`;
+their `ThematicCost` oracle **delegates** to it (A007, no re-derivation),
+reproducing the joint solve's exact per-voice call — figure target honoured,
+anti-planing pull omitted — proven term-for-term over a swept input space by
+`tests/function_realisers_test.py`. walking/filler carry a YAML `cost` profile
+(`data/texture/functions.yaml`, first-guess magnitudes, ear-tuned in F6) and emit
+the homogeneous shared grid; the computed even-subdivision / sustained grids
+(FD-10) and the schedule→realiser wiring are F4. Because no engraving-layer file
+changed, both byte-identity guards are trivially unchanged.
+
 ### F4 — Merged-timeline joint solve (executor — structural)
 - Rework `solve_episode_joint` to walk a merged event timeline with
   sustains (§3.5), consuming K `VoiceContribution`s with **heterogeneous**

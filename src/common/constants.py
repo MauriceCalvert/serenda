@@ -609,10 +609,12 @@ FUNCTIONS: frozenset[str] = frozenset(
     {"lead", "follower", "walking", "filler"})
 LEAD_FUNCTION: str = "lead"
 FOLLOWER_FUNCTION: str = "follower"
+WALKING_FUNCTION: str = "walking"
+FILLER_FUNCTION: str = "filler"
 # The harmonic-foundation functions (§3.2): the consort's bass floor is
 # present every phrase iff the lowest active slot holds one of these. The
 # #0081/#0079 guard — the consort can never again lose its foundation.
-FOUNDATION_FUNCTIONS: frozenset[str] = frozenset({"walking", "filler"})
+FOUNDATION_FUNCTIONS: frozenset[str] = frozenset({WALKING_FUNCTION, FILLER_FUNCTION})
 FUNCTIONS_PATH: Path = _ROOT / "data" / "texture" / "functions.yaml"
 # The preference rules + thresholds the planner's function-schedule brain
 # draws from (A003, §3.3). Weights are first-guess, ear-tuned in F6.
