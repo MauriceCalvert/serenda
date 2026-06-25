@@ -1,5 +1,37 @@
 # Completed
 
+## 2026-06-25 (19:03) — Queue drain Wave 4 — #0099 closed; #0098 deferred
+
+ï»¿Parallel queue-drain, Wave 4 (final). Master had advanced under the drain to
+1575083 (operator's contrapuntal-function doc + findings #0103/#0104 + the
+updated worktree-prune SOP); #99 was rebased onto it cleanly and ff'd.
+
+- #0099 (s/figtrade-density) CLOSED implemented. Bob ruled the figure-trade
+  mid-span fast/slow contrast THIN, so it was the tuning case. The bass-led
+  slow line was an arithmetic complement of the figure (total - figure +
+  tension), so the harmony's mid-span tension peak floored it against the
+  figure. Now it is arc-sized from the figure's own normalised intensity,
+  capped below the figure. Bars 14-22 (seed 3331): slow now 6/4/4/4/3/3/4/5/4
+  against figure 8/9/9/9/9/10/10/10/10 ? stays >=2 below every bar, breathes at
+  ~0.4-0.5 mid-span (was 9/9 / 8/9 mud). 0 hard faults, no chatter/cross. A
+  latent parallel-perfect sustain-leak in the walk guard was fixed at source in
+  passing. Corpus byte-identical (figure-trading is opt-in/off).
+
+- #0098 DEFERRED (stays open). The compass-fit re-span attempt regressed the
+  canonical sinfonia_C_42 (0 -> 4 parallel_perfect, by reshaping the in-compass
+  seed-42 subject) AND is slow (narrow recorder compass -> heavy generation
+  retry, minute-scale composes). Held; WIP on s/subject-span-fit (behind master,
+  unverified). A future pass should redo it least-intervention. Note added to
+  the finding.
+
+DRAIN TOTAL this session: closed #0096 #0097 #0100 #0095 #0065 #0080 #0101
+#0081 #0063 #0099 (10); deferred #0098; filed #0102 (the prior #0092 drain left
+11 two-voice CS tests red on master ? stale invertibility invariants +
+un-regenerated cs_byte_identity goldens, needs an invertibility judgment).
+Fixed a self-inflicted Wave-1 lab regression (anti_planing_pull MANUAL gap).
+Full runtests.cmd still owed; expected red = the #0102 eleven (drain work is
+otherwise green on targeted tests).
+
 ## 2026-06-25 (18:41) — Contrapuntal-function model design + findings #0103/#0104
 
 Filed docs/Tier3_Design/contrapuntal_function_model.md â€” the function/role

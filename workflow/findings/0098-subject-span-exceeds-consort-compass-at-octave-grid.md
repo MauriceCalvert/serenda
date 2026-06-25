@@ -90,3 +90,31 @@ keyboard genres byte-identical and the subject's character preserved.
 Related: #0079 (the register-selection fix that isolated this), #0081
 (three-voice texture; the answer-interval-vs-spacing question is shared),
 #0074 (the gate), voice_instrument_model.md sec 5.
+
+## Attempt 2026-06-25 — DEFERRED (held from the parallel drain)
+
+A first build (branch `s/subject-span-fit`) bound the subject's line-span budget
+to the tightest scored voice's compass at generation. It cleared the range
+faults (seeds 7 and 256: 8 → 0 each) but is **not shippable as built**, for two
+reasons, and was held out of the drain:
+
+1. **It regressed the canonical audition piece.** On master `sinfonia_C_42`
+   composes with **0 errors**; the re-span dropped it to **4 `parallel_perfect`**
+   errors (407 notes, was 412). The tighter line-span *soft* target reshaped even
+   subjects that ALREADY fit the compass (seed 42 had 0 range faults to begin
+   with), squeezing the consort voices close enough to plane into parallel
+   octaves/fifths. Fitting the compass must be **least-intervention**: a subject
+   that already fits is left byte-identical, and only a genuinely-too-wide subject
+   is re-spanned — and the re-span must not manufacture parallels (prefer the
+   answer-octave lever over narrowing the line).
+2. **It is slow.** The narrow recorder compass (~7 diatonic steps of budget)
+   makes subject generation retry heavily; consort composes for wide seeds ran
+   into minutes, not seconds. A fix that fits the compass at this cost needs the
+   operator to weigh the generation-time regression, not just the fault count.
+
+So this finding stays **open**. The WIP is preserved on `s/subject-span-fit`
+(commit a20cce2 + uncommitted), but it is now behind master and unverified — a
+future pass should redo it least-intervention (seed 42 byte-identical; only
+out-of-compass seeds re-spanned, via answer-octave where possible; watch
+generation time) rather than build on that branch. The right gate is TOTAL
+hard-error count on the audition seed, not range alone ([[serenda-bob-quality-gate]]).
