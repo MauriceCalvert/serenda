@@ -411,16 +411,10 @@ class SolverContext:
     melodic: MelodicSpec
     register: RegisterBounds
     counterpoint: CounterpointSpec
-    objective_weights: ObjectiveWeights    # configurable weight bundle
+    objective_weights: ObjectiveWeights    # core melodic weight bundle (every solve)
+    counterpoint_weights: CounterpointWeights  # CS-only weight bundle (gated)
     time_limit_ms: int                     # solver time limit (deterministic ms)
 ```
-
-> NOTE (doc-drift flag, finding #0093): the `solve_pitch_sequence` return
-> shape below and the `ObjectiveWeights` field list are stale from earlier
-> waves (the function returns `(degrees, pitch_levels)`, not `list[int]`; the
-> live `ObjectiveWeights` omits `oblique_motion_bonus`/`ascending_bias` and
-> carries the `span_*`/`line_span_*`/`continuity_weight` terms). Those
-> pre-existed this wave's grouping change and are tracked separately.
 
 ### `FixedVoice`
 
@@ -436,14 +430,42 @@ class FixedVoice:
 
 ### `ObjectiveWeights`
 
+The core melodic objective weights, read on EVERY solve (subject and CS
+alike). The counterpoint-only weights live on `CounterpointWeights` (below);
+they are read only behind a `fixed_voices`/suspension gate, so they have no
+home here. `line_span_*` STAYS core: block H is voice-agnostic (no
+`fixed_voices` gate).
+
 ```python
 @dataclasses.dataclass(frozen=True)
 class ObjectiveWeights:
     figure_weight: int
     ascending_bonus: int
-    contrary_motion_bonus: int
-    oblique_motion_bonus: int
-    suspension_chain_bonus: int     # bonus per linked suspension cycle (CS zones)
+    span_bonus: int = 0                  # reward d_max - d_min
+    leap_bonus: int = 0                  # reward non-stepwise intervals
+    span_excess_penalty: int = 0         # penalise tessitura past the soft limit
+    span_soft_limit: int = 10            # soft span ceiling (diatonic)
+    stepwise_bonus: int = 0              # reward |degree step| == 1
+    line_span_excess_penalty: int = 0    # #0027 Move 4: relaxable line-span cost
+    line_span_soft_target: int = 13      # soft line-span target (diatonic)
+    continuity_weight: int = 40          # #0088: reward shared melodic direction
+```
+
+### `CounterpointWeights`
+
+The counterpoint-only objective weights, read only behind a `fixed_voices`
+(contrary motion, strong-beat dissonance) or suspension (the two suspension
+bonuses) gate. The subject path passes a default `CounterpointWeights()`
+(all 0); each CS contributor hits its `if weight > 0` gate and emits nothing.
+
+```python
+@dataclasses.dataclass(frozen=True)
+class CounterpointWeights:
+    contrary_motion_bonus: int = 0          # reward per strong-beat contrary move (CS)
+    strong_beat_dissonance_penalty: int = 0 # #0036: price an unprepared strong-beat
+                                            # dissonance during a CS sustain (CS)
+    suspension_individual_bonus: int = 0    # #0037: bonus per sanctioned suspension (CS)
+    suspension_chain_bonus: int = 0         # bonus per linked suspension cycle (CS)
 ```
 
 ### `solve_pitch_sequence`
@@ -451,11 +473,12 @@ class ObjectiveWeights:
 ```python
 def solve_pitch_sequence(
     ctx: SolverContext,
-) -> list[int] | None:
+) -> tuple[list[int], list[int]] | None:
 ```
 
-Builds and solves a CP-SAT model. Returns the degree sequence or None
-if INFEASIBLE.
+Builds and solves a CP-SAT model. Returns `(degrees, pitch_levels)` -- the
+solved degree sequence and the parallel cumulative pitch-level track -- or
+None if INFEASIBLE.
 
 **Model construction:**
 
@@ -490,13 +513,13 @@ if INFEASIBLE.
    Max leap: for each consecutive pair, `|d[k+1] - d[k]| <= max_leap_diatonic`.
    Encoded as AllowedAssignments on (d[k], d[k+1]).
 
-   Contour: depends on `ctx.contour`:
+   Contour: depends on `ctx.melodic.contour`:
    - "arch": d[0] <= d[mid], d[mid] >= d[last].
    - "descending": strict non-ascending step pairs via AllowedAssignments.
    - "ascending": d[last] >= d[0].
    - "mixed": no contour constraint.
 
-   Cumulative span (when `ctx.max_span_diatonic` is set):
+   Cumulative span (when `ctx.register.max_span_diatonic` is set):
    - Auxiliary variables `pl[k]` track cumulative diatonic pitch offset
      from position 0. `pl[0] = 0`; `pl[k+1] = pl[k] + degree_distance(d[k], d[k+1])`.
    - Encoded via AllowedAssignments on `(d[k], d[k+1], pl[k], pl[k+1])`
@@ -541,7 +564,8 @@ if INFEASIBLE.
      byte-identical. A selection filter can never make a clean-feasible CS
      disappear; a hard veto can.
 
-   **Suspension chain support** (when ctx.allow_suspensions is True):
+   **Suspension chain support** (when `ctx.counterpoint.suspension_types` is
+   non-empty and a `ctx.counterpoint_weights.suspension_*_bonus` is set):
    For each strong-beat index `k` in the CS:
    - BoolVar `is_suspension[k]`: True when d[k] is a suspension.
    - When `is_suspension[k]` is True:
@@ -551,13 +575,13 @@ if INFEASIBLE.
        barline). Encoded as `d[k] == d[k-1]`.
      - Resolution: d[k+1] must be `d[k] - 1` (down by step, PR-031).
      - Suspension type: the interval at d[k] must match one of
-       ctx.suspension_types (e.g. 7 for 7-6, 2 for 2-3). At Jv = -7,
+       ctx.counterpoint.suspension_types (e.g. 7 for 7-6, 2 for 2-3). At Jv = -7,
        only {"7-6", "2-3"} are permitted (PR-032).
    - Constraints enforced via OnlyEnforceIf(is_suspension[k]).
    - When `is_suspension[k]` is False, standard consonance applies.
 
-   **Stretto compatibility check** (when ctx.stretto_offsets is not None):
-   For each stretto offset in ctx.stretto_offsets:
+   **Stretto compatibility check** (when ctx.counterpoint.stretto_offsets is not None):
+   For each stretto offset in ctx.counterpoint.stretto_offsets:
    - Compute which CS notes overlap with the incoming subject entry at
      that offset.
    - At each overlap point, the interval between CS and incoming subject
@@ -586,25 +610,32 @@ if INFEASIBLE.
    - For each consecutive pair: BoolVar `asc_k = (d[k+1] > d[k])`.
      Objective: `+= asc_k * ascending_bonus`.
 
-   Contrary motion (CS only):
+   Contrary motion (CS only, when `ctx.counterpoint_weights.contrary_motion_bonus`
+   > 0):
    - For each strong-beat pair where the fixed voice moves:
      BoolVar `contrary_k` = CS moves in opposite direction.
      Objective: `+= contrary_k * contrary_motion_bonus`.
 
-   Oblique motion (CS only):
-   - For each strong beat where one voice sustains and the other moves:
-     BoolVar `oblique_k`. Objective: `+= oblique_k * oblique_motion_bonus`.
+   Strong-beat dissonance price (CS only, #0036, when
+   `ctx.counterpoint_weights.strong_beat_dissonance_penalty` > 0):
+   - Price (do not constrain) an unprepared strong-beat dissonance at a
+     fixed-voice attack landing DURING a CS sustain -- the case the
+     attack-only consonance gate cannot see. Objective subtracts the price.
 
-   Suspension chain (CS only, when allow_suspensions is True):
-   - For each consecutive pair of is_suspension[k] and is_suspension[k+2]
-     (linked suspensions where resolution becomes preparation):
-     BoolVar `chain_k = is_suspension[k] AND is_suspension[k+2]`.
-     Objective: `+= chain_k * suspension_chain_bonus`.
+   Suspension bonuses (CS only, when `ctx.counterpoint.suspension_types` is
+   non-empty and a `ctx.counterpoint_weights.suspension_*_bonus` > 0):
+   - Individual: each sanctioned suspension index `k` carries
+     `+= rep_bool[k] * suspension_individual_bonus`.
+   - Chain: for each consecutive pair of suspensions `k` and `k+2` (linked
+     suspensions where resolution becomes preparation), BoolVar
+     `chain_k = is_suspension[k] AND is_suspension[k+2]`. Objective:
+     `+= chain_k * suspension_chain_bonus`.
 
-5. **Solve.** `solver.parameters.max_time_in_seconds = time_limit_ms / 1000`.
-   `solver.parameters.num_workers = 0` (auto-detect cores).
-   If status is OPTIMAL or FEASIBLE: extract and return degrees.
-   If INFEASIBLE or MODEL_INVALID: return None.
+5. **Solve.** `solver.parameters.max_deterministic_time = time_limit_ms / 1000`
+   (#0020: CP-SAT DETERMINISTIC time, not wall-clock, so the same brief + seed
+   returns the same incumbent on any machine). `solver.parameters.num_workers
+   = 1` (single thread for determinism). If status is OPTIMAL or FEASIBLE:
+   return `(degrees, pitch_levels)`. Otherwise return None.
 
 ---
 
@@ -1026,9 +1057,11 @@ above threshold, use the best one.
 
 *Strategy B: CP-SAT.* If no catalogue cell fits, enumerate CS rhythm
 candidates for the fortspinnung zone, pre-filter by complementarity,
-and solve via `solve_pitch_sequence` with:
-- `allow_suspensions=True`
-- `suspension_types` derived from the required Jv values
+and solve via `solve_pitch_sequence` with a `ctx.counterpoint`
+(`CounterpointSpec`) carrying:
+- `suspension_types` derived from the required Jv values (non-empty enables
+  the suspension blocks; the suspension bonuses on `ctx.counterpoint_weights`
+  reward them)
 - `variable_intervals` computed from the Jv interval tables
 - `stretto_offsets` from the brief's viable stretto offsets
 
