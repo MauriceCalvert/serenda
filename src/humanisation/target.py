@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 import yaml
 
-from common.constants import _ROOT
+from common.constants import MIDI_DATA_MAX, _ROOT
 from humanisation.curve import ControlCurve
 
 DynamicMode = Literal["velocity", "cc"]
@@ -29,10 +29,9 @@ ArticMode = Literal["duration", "keyswitch"]
 
 _TARGETS_DIR: Path = _ROOT / "data" / "humanisation" / "targets"
 
-# MIDI CC / note numbers occupy 0..127. Defaults are the obvious ones (spec
-# 2.1): no chord roll, articulation by duration, a 16th-note CC grid.
+# MIDI CC / note numbers occupy 0..MIDI_DATA_MAX. Defaults are the obvious ones
+# (spec 2.1): no chord roll, articulation by duration, a 16th-note CC grid.
 _MIDI_CC_MIN: int = 0
-_MIDI_CC_MAX: int = 127
 _DEFAULT_DYNAMIC_MODE: str = "velocity"
 _DEFAULT_ARTIC_MODE: str = "duration"
 _DEFAULT_CHORD_ROLL_MS: float = 0.0
@@ -72,9 +71,9 @@ class RenderTarget:
             ("vibrato_cc", self.vibrato_cc),
             ("pedal_cc", self.pedal_cc),
         ):
-            assert cc is None or _MIDI_CC_MIN <= cc <= _MIDI_CC_MAX, (
+            assert cc is None or _MIDI_CC_MIN <= cc <= MIDI_DATA_MAX, (
                 f"render target {n!r}: {label} {cc} is outside "
-                f"{_MIDI_CC_MIN}..{_MIDI_CC_MAX}"
+                f"{_MIDI_CC_MIN}..{MIDI_DATA_MAX}"
             )
         if self.dynamic_mode == "cc":
             assert self.dynamic_cc is not None, (
@@ -94,9 +93,9 @@ class RenderTarget:
             f"of {sorted(_VALID_ARTIC_MODES)}"
         )
         for label, note in self.keyswitch.items():
-            assert _MIDI_CC_MIN <= note <= _MIDI_CC_MAX, (
+            assert _MIDI_CC_MIN <= note <= MIDI_DATA_MAX, (
                 f"render target {n!r}: keyswitch {label!r} -> note {note} is "
-                f"outside {_MIDI_CC_MIN}..{_MIDI_CC_MAX}"
+                f"outside {_MIDI_CC_MIN}..{MIDI_DATA_MAX}"
             )
         if self.artic_mode == "duration":
             assert not self.keyswitch, (

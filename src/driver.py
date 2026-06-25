@@ -45,6 +45,8 @@ from common.domain import (
 from composition_model import get_model
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
+from humanisation.curve import build_dynamic_curves
+from humanisation.target import RenderTarget, VoiceCurves
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
@@ -531,6 +533,7 @@ def compose(
     total_bars: int | None = None,
     trace: bool = True,
     humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
+    target: RenderTarget | None = None,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -544,6 +547,14 @@ def compose(
     checker and the scorer all keep the mechanical timing, because the
     performance shaping is a render-time concern, not a compositional
     one. Pass `humanise_profile=None` to render a mechanical .mid.
+
+    `target` (a RenderTarget) selects the render engine's dialect
+    (perf-render spec). The default `None` is byte-identical to today: no
+    CC, the keyboard corpus path. A `cc`-mode target (SINE / a GM
+    soundfont) makes the rendered .mid carry the per-voice dynamic curve as
+    its dynamic CC; a `velocity`-mode target (the harpsichord) emits no CC
+    and stays byte-identical. The .note and the guards are untouched either
+    way — only the rendered .mid changes, and only where the target asks.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -738,6 +749,20 @@ def compose(
             reprises=model.reprise_bars(plan=plan),
             bar_length=bl,
         )
+        # Performance-render: when a sustained (cc-mode) target is requested,
+        # derive the per-voice dynamic curve from the FINAL (post-reprise)
+        # events. The velocities already carry the dynamics shaping, so the
+        # curve rides the phrase and curve.sample(onset) recovers the velocity.
+        # A velocity-mode target (the keyboard default) and target=None get no
+        # curve, so the bytes do not move (byte-identity). The curve is
+        # intensity-dependent, so it is recomputed here (and on a lab replay)
+        # from the persisted sidecar's notes, never statically stored.
+        render_curves: dict[int, VoiceCurves] | None = None
+        if target is not None and target.dynamic_mode == "cc":
+            render_curves = {
+                voice: VoiceCurves(dynamic=curve)
+                for voice, curve in build_dynamic_curves(mid_events).items()
+            }
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         _write_note(events=note_events, metre=brief.metre, path=note_path)
@@ -750,6 +775,8 @@ def compose(
             programs={
                 v: inst.gm_program for v, inst in scoring.assignments.items()
             },
+            target=target,
+            curves=render_curves,
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 

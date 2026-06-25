@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT, MIDI_PROGRAM_HARPSICHORD
+from common.constants import _ROOT, MIDI_DATA_MAX, MIDI_PROGRAM_HARPSICHORD
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
@@ -103,13 +103,11 @@ FLOOR_DEFICIT_LINEAR: float = 50.0
 CELL_PARADE_MAX_PAIRS: int = 100
 CELL_PARADE_GAP: Fraction = Fraction(1)  # one whole-note gap between clips
 
-# Performance-render emit constants (perf-render spec 3). Used only by the
-# target-agnostic CC/keyswitch path of `_write_mid`; the keyboard byte-identity
-# path never reaches them.
-_MIDI_VALUE_MAX: int = 127
 # CC11 (expression) baseline for a sustained target that carries an expression
 # trim: a fixed level near the top so the dynamic CC (e.g. CC1) shapes the bloom
-# on top of it, not against it (spec 3.1).
+# on top of it, not against it (spec 3.1). Used only by the target-agnostic
+# CC/keyswitch path of `_write_mid`; the keyboard byte-identity path never
+# reaches it.
 _EXPRESSION_TRIM_VALUE: int = 100
 
 
@@ -627,8 +625,8 @@ def _dynamic_cc_points(
         grid: list[Fraction] = [ev.onset]
         grid.extend(j * step for j in range(first_k, last_k + 1))
         for whole in grid:
-            raw_value: float = curve.sample(whole) * _MIDI_VALUE_MAX
-            value: int = max(0, min(_MIDI_VALUE_MAX, round(raw_value)))
+            raw_value: float = curve.sample(whole) * MIDI_DATA_MAX
+            value: int = max(0, min(MIDI_DATA_MAX, round(raw_value)))
             if value != last_value:
                 points.append((_to_ticks(whole), value))
                 last_value = value

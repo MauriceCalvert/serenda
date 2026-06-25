@@ -1,5 +1,46 @@
 # Completed
 
+## 2026-06-26 (00:20) — Perf-render P2 — dynamics-as-curve + Bob/Chaz checkpoint (wind alive, keyboard byte-identical)
+
+**Phase P2 of the performance-render build â€” dynamics as a curve** (s/performance-render).
+
+`build_dynamic_curves` (src/humanisation/curve.py): per-voice polyline through
+note onsets at velocity/127 (so curve.sample(onset) recovers the velocity â€” the
+byte-identity anchor), plus a within-note messa di voce on EXPOSED SUSTAINED
+notes only (gated on _BLOOM_MIN_DURATION; suppressed for connected notes via
+_BLOOM_CONNECT_GAP_RATIO â€” the wah-wah guard). The velocities already carry the
+five dynamics models, so the polyline IS the phrase contour. Threaded through
+compose() via a new `target` param (default None = byte-identical corpus);
+cc-mode targets build curves from the FINAL post-reprise events. Shared
+MIDI_DATA_MAX hoisted to common/constants (A007). Tests: perf_render_dynamics
+(sample-at-onset identity, wah-wah guard, exposed-vs-connected bloom, CC stream)
++ rows 2-6; all perf-render 32 pass; humanisation/midi/driver + model-snapshot +
+invention .note guard green.
+
+PIPELINE (tools/perf_render_audition.py): sinfonia x{sine,gm} + invention
+x{pianoteq,gm}, seed 42 C. Data:
+- sinfonia/sine CC1: ch0 27 distinct 60-95, ch1 23 distinct 47-74, ch2 21
+  distinct 39-63; longest top note 77->86->78 = bloom (rises then falls).
+- invention/pianoteq: NO CC (velocity mode, byte-identity reference).
+
+BOB (perceptual): The held top note now swells and eases â€” soft attack, fuller
+middle, settles back (the messa di voce the wind lacked; before it just sat).
+The three voices sit in three overlapping loudness tiers: top brightest, middle
+singing clearly a step below, bass quietest but never silent â€” no inner voice
+drops out. The loudness drifts with the PHRASE, not the note: no per-note
+wah-wah (few distinct levels over many notes). The harpsichord invention is
+untouched. One ear-watch (low confidence, taste not fault): the bass softest
+moments are quite hushed. Verdict: the wind is alive; keyboard unchanged; P2
+passes the ear.
+
+CHAZ (architectural): swell <- _voice_breakpoints bloom + _dynamic_cc_points
+densify. three tiers <- velocity carries _balance_offsets, curve onset =
+velocity/127 (single source of truth, not re-derived). no wah-wah <- onset-only
+contour + bloom gated to long exposed notes. keyboard unchanged <- velocity-mode
+target => no curves built, _write_mid byte-identity branch (guards green). bass
+floor = vmin/127 (~39); lifting it is a data/humanisation tuning knob, operator
+taste, not a defect.
+
 ## 2026-06-26 (00:03) — Perf-render P1 — curve/keyswitch emitter, off by default (byte-identical)
 
 **Phase P1 of the performance-render build** (the keystone) â€” branch s/performance-render.
