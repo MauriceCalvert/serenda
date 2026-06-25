@@ -1,5 +1,38 @@
 # Completed
 
+## 2026-06-25 (12:25) — perf(episode): joint K-voice solver melodic-cost memo (sinfonia render_episode 6.9->5.4s)
+
+Follow-up to the subject-search parallelization: the SINFONIA path was untouched
+by it (the sinfonia's cost is 3-voice-specific). Composing a sinfonia is ~15-18s
+per seed (the lab's 60s is a multi-seed sweep -- it composes seeds serially --
+and/or a harder seed; audio render is fast, 0.9s).
+
+Sinfonia per-seed breakdown: generate_pair ~7.3s (subject + CS1 + CS2 double
+counterpoint, 248 CS solves, ALREADY 10.6x parallel via solve_pool -- near its
+limit) + render_episode ~6.9s (the 3-voice JOINT episode DP, state space
+domain^3) + plan ~1.7s.
+
+SHIPPED @ f7c1b7f (master+maurice, byte-identical): solve_episode_joint -- the
+K-voice lift of solve_episode_pair -- never got the pair's per-column melodic-
+cost memo. Its product(*cands) walk recomputed each voice's _voice_melodic_cost
+once per COMBINATION of the other voices' candidates (~domain^(K-1) times). Same
+pure-function per-column memo keyed on a voice's own (pp, pv, cc). render_episode
+sinfonia/C/42: 6.9 -> 5.4s; sinfonia .note byte-identical.
+
+A per-voice degree lookup (deg_of) was tried and REVERTED -- _pl_to_degree was
+not a measurable cost in the joint loop (render_episode unchanged at ~5.4s).
+
+CEILING: generate_pair is parallel-bound (the invention's cross-candidate
+restructuring over-solves; budget cuts roughen the music); the joint DP's
+domain^3 iteration is irreducible without changing the music. A single sinfonia
+won't drop much below ~14s. The real lever for a multi-seed SWEEP is composing
+seeds in parallel (the lab currently serializes them on purpose, since each
+compose already saturates the cores) -- a lab-level change, pending the
+operator's actual workflow.
+
+Bob: nothing new to hear -- byte-identical. Chaz: the joint memo above; same
+#0020 deterministic-time invariant licenses it.
+
 ## 2026-06-25 (12:10) — Tooling: cleanup.py archives closed findings
 
 Adapted `workflow/tools/cleanup.py` so its housekeeping pass also moves
