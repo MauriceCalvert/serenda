@@ -10,7 +10,7 @@ keyboard byte-identity path)."""
 from fractions import Fraction
 
 from common.domain import Note
-from driver import _build_render_curves
+from driver import _build_render_curves, _expand_reprise_labels
 from exordium.exordium_writer import _Event
 from humanisation import humanise, load_profile
 from humanisation.analysis import (
@@ -155,3 +155,30 @@ def check_build_render_curves_none_for_velocity_target() -> None:
 def check_build_render_curves_none_for_no_target() -> None:
     assert _build_render_curves(
         target=None, events=_events(), labels_by_voice={}) is None
+
+
+# ---------------------------------------------------------------------------
+# Reprise label remap: a keyswitch survives onto every repeated note (the HIGH
+# review fix). A label keyed by a pre-reprise tick must be re-keyed to each of
+# its post-reprise ticks, exactly as _expand_reprises remaps the event.
+# ---------------------------------------------------------------------------
+
+
+def check_reprise_labels_follow_the_repeat() -> None:
+    # Binary form A A B B: A = bars 1-2 ([0,2) whole), B = bars 3-4 ([2,4)).
+    bar: Fraction = Fraction(1)
+    labels = {0: {0: "legato", 2 * 1920: "staccato"}}   # one note in A, one in B
+    out = _expand_reprise_labels(
+        labels_by_voice=labels, reprises=[(1, 2), (3, 4)], bar_length=bar)
+    assert out[0] == {
+        0: "legato",          # A, first pass
+        2 * 1920: "legato",   # A, repeat
+        4 * 1920: "staccato",  # B, first pass
+        6 * 1920: "staccato",  # B, repeat
+    }, f"reprise labels did not follow the repeat: {out[0]}"
+
+
+def check_reprise_labels_noop_without_reprises() -> None:
+    labels = {0: {0: "legato"}}
+    assert _expand_reprise_labels(
+        labels_by_voice=labels, reprises=[], bar_length=Fraction(1)) is labels

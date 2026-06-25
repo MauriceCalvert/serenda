@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-06-26 (00:51) — Perf-render review hardening — reprise-label keyswitch fix + missing reject fixtures
+
+**Review hardening** of the performance-render build (s/performance-render), from an adversarial diff review.
+
+- HIGH (latent): keyswitch labels went stale through _expand_reprises â€” a
+  keyswitch render of a REPRISING genre (e.g. minuet + sine_baroque) dropped
+  keyswitches on every repeated note (label keyed by pre-reprise tick).
+  `_expand_reprise_labels` now remaps labels through the SAME A004 transform as
+  the events; wired into compose. Fixture: check_reprise_labels_follow_the_repeat.
+  (Byte-identity unaffected: corpus uses target=None; the dynamic CC was already
+  built post-reprise.)
+- MED: documented the deliberate cross-voice chord-roll scope (any 3+ simultaneity
+  on a chord-roll target = a chord to spread, the harpsichord idiom; consorts opt
+  out via chord_roll_ms 0).
+- MED: added the three missing rejecting fixtures (negative chord_roll_ms,
+  cc_resolution<1, velocity-mode carrying expression_cc) â€” all validators now
+  ship a fixture they must reject.
+- LOW: keyswitch velocity 1 -> named _KEYSWITCH_VELOCITY.
+
+Verification: 108 passed (all perf-render + humanisation/driver/midi regression +
+CP-SAT model snapshot + the FULL engraved keyboard byte-identity guard, all 5
+corpus inputs green). The only suite reds are the 11 pre-existing #0102 CS/sg
+failures (red on master, untouched by this render work).
+
 ## 2026-06-26 (00:39) — Perf-render P4 — chord roll + voicing + END Bob/Chaz checkpoint (P0-P4 pass the ear)
 
 **Phase P4 of the performance-render build â€” chord roll + voicing** (s/performance-render).

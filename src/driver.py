@@ -30,6 +30,7 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_PROFILE,
+    HUMANISATION_TICKS_PER_WHOLE,
     INSTRUMENTS_DIR,
     MIDI_PROGRAM_HARPSICHORD,
 )
@@ -555,6 +556,41 @@ def _expand_reprises(
     return out
 
 
+def _expand_reprise_labels(
+    labels_by_voice: dict[int, dict[int, str]],
+    reprises: list[tuple[int, int]],
+    bar_length: Fraction,
+) -> dict[int, dict[int, str]]:
+    """Remap the articulation labels through the SAME reprise transform as
+    `_expand_reprises` (A004), so a label still lines up with its note's
+    post-reprise onset tick. Without this, a keyswitch-mode render of a
+    reprising genre would drop the keyswitch on every repeated note (the label
+    key would still point at the pre-reprise tick). Mirrors `_expand_reprises`
+    note-for-note: each segment is sounded twice, the label onset (tick on the
+    humanisation grid) carried by `cursor + (onset - seg_start)` and re-ticked
+    exactly as the event is."""
+    if not reprises:
+        return labels_by_voice
+    out: dict[int, dict[int, str]] = {}
+    cursor: Fraction = Fraction(0)
+    for start_bar, end_bar in reprises:
+        seg_start: Fraction = (start_bar - 1) * bar_length
+        seg_end: Fraction = end_bar * bar_length
+        seg_len: Fraction = seg_end - seg_start
+        for _pass in range(2):
+            for voice, labels in labels_by_voice.items():
+                voice_out: dict[int, str] = out.setdefault(voice, {})
+                for tick, label in labels.items():
+                    onset: Fraction = Fraction(tick, HUMANISATION_TICKS_PER_WHOLE)
+                    if seg_start <= onset < seg_end:
+                        new_onset: Fraction = cursor + (onset - seg_start)
+                        new_tick: int = int(
+                            new_onset * HUMANISATION_TICKS_PER_WHOLE)
+                        voice_out[new_tick] = label
+            cursor += seg_len
+    return out
+
+
 def _faults_to_trace(
     faults: list[PieceFault],
     bl: Fraction,
@@ -795,10 +831,18 @@ def compose(
         # Repeats are performance, not composition (A004): the .note stays
         # each-section-once (it is the composition); only the rendered .mid
         # sounds the model's reprised sections twice (the binary dance's
-        # ‖: A :‖: B :‖). No-op for the through-composed models.
+        # ‖: A :‖: B :‖). No-op for the through-composed models. The
+        # articulation labels ride the SAME transform so a keyswitch render of
+        # a reprising genre keeps its keyswitches on the repeated material.
+        reprises: list[tuple[int, int]] = model.reprise_bars(plan=plan)
         mid_events = _expand_reprises(
             events=mid_events,
-            reprises=model.reprise_bars(plan=plan),
+            reprises=reprises,
+            bar_length=bl,
+        )
+        labels_by_voice = _expand_reprise_labels(
+            labels_by_voice=labels_by_voice,
+            reprises=reprises,
             bar_length=bl,
         )
         # Performance-render: a sustained (cc-mode) target gets the per-voice

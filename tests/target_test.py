@@ -107,6 +107,32 @@ def check_rejects_velocity_mode_carrying_a_cc() -> None:
         )
 
 
+def check_rejects_velocity_mode_carrying_an_expression_cc() -> None:
+    with pytest.raises(AssertionError):
+        build_target(
+            data={"dynamic": {"mode": "velocity", "expression_cc": 11}},
+            name="bad_velocity_expr",
+        )
+
+
+def check_rejects_negative_chord_roll_ms() -> None:
+    with pytest.raises(AssertionError):
+        build_target(
+            data={"dynamic": {"mode": "velocity"},
+                  "chord_roll": {"ms_per_note": -5}},
+            name="bad_roll",
+        )
+
+
+def check_rejects_cc_resolution_below_one() -> None:
+    with pytest.raises(AssertionError):
+        build_target(
+            data={"dynamic": {"mode": "velocity"},
+                  "cc_resolution_per_whole": 0},
+            name="bad_res",
+        )
+
+
 def check_voice_curves_defaults_are_empty() -> None:
     vc: VoiceCurves = VoiceCurves()
     assert vc.dynamic is None

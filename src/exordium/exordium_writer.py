@@ -121,6 +121,10 @@ _BLOCK_CHORD_MIN_NOTES: int = 3
 _TOP_OF_CHORD_VELOCITY_LIFT: int = 6
 _MS_PER_MINUTE: int = 60_000
 
+# A keyswitch note carries no audible velocity of its own (it only selects a
+# sample); the spec fixes it at 1 so it is never mistaken for a played note.
+_KEYSWITCH_VELOCITY: int = 1
+
 
 # ---------------------------------------------------------------------------
 # Octave / tessitura helpers
@@ -627,7 +631,14 @@ def _apply_chord_roll(
     first for down), and the top note's velocity is lifted. `target=None`, a zero
     `chord_roll_ms`, or a texture with no block chords leaves the events
     untouched — so the corpus path and every contrapuntal genre are
-    byte-identical."""
+    byte-identical.
+
+    Scope is deliberate: a vertical is grouped by onset tick ACROSS voices, so
+    any simultaneity of 3+ attacks on a chord-roll target is treated as a chord
+    to spread — this is the harpsichord idiom (the player rolls the chord
+    whatever its voice-leading origin). A consort opts out the right way, by
+    having no `chord_roll` in its descriptor (`chord_roll_ms` 0), so independent
+    wind/string lines are never desynchronised."""
     if target is None or target.chord_roll_ms <= 0.0:
         return events
     roll_ticks: int = round(
@@ -704,7 +715,7 @@ def _append_keyswitch(
         return
     ks_on: int = max(0, onset_tick - 1)
     raw.append((ks_on, 0, mido.Message(
-        "note_on", channel=ch, note=ks_note, velocity=1, time=0,
+        "note_on", channel=ch, note=ks_note, velocity=_KEYSWITCH_VELOCITY, time=0,
     )))
     raw.append((onset_tick, 0, mido.Message(
         "note_off", channel=ch, note=ks_note, velocity=0, time=0,
