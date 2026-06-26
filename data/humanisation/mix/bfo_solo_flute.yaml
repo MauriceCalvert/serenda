@@ -1,0 +1,16 @@
+# Orchestral Tools Berlin Free Orchestra solo flute -- articulation character
+# (render_mix spec section 1). The LEAD voice plays these fills at face value;
+# a ducked voice cushions them through the ensemble's balance.duck override.
+#
+# These reproduce the writer's old _KS_* LEAD constants EXACTLY (the byte-identity
+# the move out of exordium_writer turns on, spec row 5): legato 0.60, staccato
+# 0.20 + a 20-velocity bite, everything else (tenuto / non_legato) the 0.40
+# detach default, a 0.30 rest threshold. (The design section 1 example lists a
+# distinct tenuto 0.55; today's lead has no separate tenuto fill -- it took the
+# 0.40 default -- so shipping a tenuto entry would NOT reproduce today's render.
+# Byte-identity, the binding test, wins over the illustrative example.)
+articulation:
+  legato:   {fill: 0.60}                 # connected but re-attacks (no glide smear)
+  staccato: {fill: 0.20, velocity_boost: 20}  # short + harder attack transient
+default_fill:   0.40                      # tenuto / non_legato / unlabelled: clear separation
+rest_threshold: 0.30                      # gap-after > 0.30*inter-onset = a real rest; keep the attack

@@ -1,0 +1,31 @@
+# The three-voice consort the BFO render was hand-tuned for (2026-06-26),
+# generalised to data (render_mix spec section 2). It SUPERSEDES the sinfonia
+# genre's inline `forces:` (operator ruling 2026-06-26).
+#
+# Each voice carries two independent bindings (the axis separation):
+#   - instrument: the COMPOSE compass (recorder alto/tenor/bass) -- this is the
+#     map `forces:` already used, so the engraved .note is byte-identical.
+#   - mix:        the RENDER articulation (the BFO flute) -- the .mid plays the
+#     flute samples regardless of the composed instrument, exactly as today.
+# profile is the per-voice humanise profile (the consort humanises as harpsichord
+# today). pan is the static seat; send (reverb depth) defaults 0 until M5.
+voices:
+  - {index: 0, instrument: recorder_alto, profile: harpsichord, mix: bfo_solo_flute, pan: -0.2}
+  - {index: 1, instrument: recorder_tenor, profile: harpsichord, mix: bfo_solo_flute, pan:  0.2}
+  - {index: 2, instrument: recorder_bass,  profile: harpsichord, mix: bfo_solo_flute, pan:  0.0}
+
+# Balance: the lead sits at 0 dB and plays the flute's fills; every non-leading
+# voice ducks. velocity_trim + the articulation override reproduce today's
+# accomp EXACTLY (the duck table REPLACES the lead's: legato/anything -> 1.02
+# overlap glide, staccato a gentler 0.55, attack trimmed 14). level_db and
+# ramp_ms drive the M3 mix-level ride (re-apportioned there, ear-gated).
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 14
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

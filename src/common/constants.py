@@ -94,6 +94,19 @@ MIDI_PROGRAM_HARPSICHORD: int = 6
 MIDI_DATA_MAX: int = 127
 
 # ---------------------------------------------------------------------------
+# Render mix (docs/Tier4_Specs/render_mix.md) -- the bounds shared by the
+# instrument-mix / ensemble loaders AND the lead-timeline resolver, so they
+# live here rather than in one module (tiered-constants ruling: a value reached
+# by two sites is hoisted to the narrowest scope covering both; loader + resolver
+# = common). A fill above 2.0 is an authoring slip, not a 3x overlap; the dB and
+# trim bounds keep a faulty ensemble descriptor from driving the duck off a cliff.
+MAX_FILL: float = 2.0           # played-length / inter-onset ceiling (a real rest != fill 0)
+DUCK_DB_MIN: float = -24.0      # the deepest a duck level ride may pull a voice
+LEAD_DB_MAX: float = 6.0        # the highest a lead level may sit
+MAX_TRIM: int = 32              # the largest duck attack-bite velocity trim
+MAX_RAMP_MS: float = 2000.0     # the longest lead<->duck handoff ramp (ms, tempo-indep)
+
+# ---------------------------------------------------------------------------
 # HarmonicGrid (v1_2_plan Phase H; docs/Tier4_Specs/harmonic_grid.md)
 # ---------------------------------------------------------------------------
 

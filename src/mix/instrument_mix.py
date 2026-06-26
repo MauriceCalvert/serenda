@@ -1,0 +1,194 @@
+"""InstrumentMix: how one instrument *articulates* (render_mix spec section 1).
+
+One ``data/humanisation/mix/<instrument>.yaml`` per instrument-in-a-library. The
+played length of a note as a fraction of the gap to the next onset in the same
+voice (`fill`): ``< 1`` leaves a re-attack gap, ``> 1`` overlaps and triggers a
+sustained library's Mono legato glide. This is the portable articulation
+character -- every number the BFO consort tuned by hand on 2026-06-26 lives here
+as data (A003), not as a constant in the writer.
+
+The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
+missing label simply takes ``default_fill``; a bad value throws with a message
+that makes the fix obvious. The validation invariants live on the dataclasses'
+``__post_init__`` so EVERY construction path is checked, not only the YAML loader
+(L017). `fill` values are parsed as EXACT ``Fraction``s via ``Fraction(str(x))``
+so ``0.60`` is 3/5 (not the binary-float approximation) -- the byte-identity the
+move out of the writer's ``Fraction(60, 100)`` constants turns on (spec row 5).
+
+See docs/Tier3_Design/render_mix_model.md section 3 and
+docs/Tier4_Specs/render_mix.md section 1.
+"""
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from common.constants import MAX_FILL, MIDI_DATA_MAX, _ROOT
+from humanisation.articulation import ARTICULATION_LABELS
+
+_MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
+
+
+def fraction_field(value: Any, where: str) -> Fraction:
+    """Coerce a fill / threshold field to an EXACT Fraction. ``Fraction(str(x))``
+    reads ``0.60`` as 3/5 and the int ``1`` as 1 and the string ``"3/5"`` as 3/5
+    -- the authored decimal, never the binary-float approximation a raw
+    ``Fraction(0.60)`` would give (which would break the byte-identity move out of
+    the writer's ``Fraction(60, 100)`` constants)."""
+    assert isinstance(value, (int, float, str)) and not isinstance(value, bool), (
+        f"{where} must be a number or a 'p/q' string, got {value!r}"
+    )
+    return Fraction(str(value))
+
+
+@dataclass(frozen=True)
+class ArticFill:
+    """One articulation label's playing character: the played-length `fill`
+    (fraction of the inter-onset gap) and an optional `velocity_boost` added to
+    the note_on velocity (the LEAD applies it on a staccato bite; a ducked voice
+    never does -- spec section 5.1)."""
+
+    fill: Fraction
+    velocity_boost: int = 0
+
+    def __post_init__(self) -> None:
+        assert isinstance(self.fill, Fraction), (
+            f"ArticFill.fill must be a Fraction, got {type(self.fill).__name__}"
+        )
+        assert self.fill > 0, (
+            f"ArticFill.fill {self.fill} must be > 0; a zero-length note is never "
+            f"intended (a real rest is handled by rest_threshold, not fill 0)"
+        )
+        assert self.fill <= MAX_FILL, (
+            f"ArticFill.fill {self.fill} exceeds MAX_FILL {MAX_FILL}; a fill above "
+            f"2 is an authoring slip, not a 3x overlap"
+        )
+        assert isinstance(self.velocity_boost, int) and not isinstance(
+            self.velocity_boost, bool
+        ), (
+            f"ArticFill.velocity_boost must be an int, got "
+            f"{type(self.velocity_boost).__name__}"
+        )
+        assert 0 <= self.velocity_boost <= MIDI_DATA_MAX, (
+            f"ArticFill.velocity_boost {self.velocity_boost} is outside "
+            f"0..{MIDI_DATA_MAX}"
+        )
+
+
+@dataclass(frozen=True)
+class InstrumentMix:
+    """The articulation character of one instrument (spec section 1): a fill per
+    label, a default fill for the unlabelled / unknown label, and the rest
+    threshold above which a note already followed by a real rest keeps its
+    natural attack."""
+
+    name: str
+    by_label: dict[str, ArticFill] = field(default_factory=dict)
+    default_fill: Fraction = Fraction(2, 5)
+    rest_threshold: Fraction = Fraction(3, 10)
+
+    def __post_init__(self) -> None:
+        n: str = self.name
+        unknown: set[str] = set(self.by_label) - ARTICULATION_LABELS
+        assert not unknown, (
+            f"instrument mix {n!r}: unknown articulation label(s) "
+            f"{sorted(unknown)}; the legal set is {sorted(ARTICULATION_LABELS)} "
+            f"(A003 drift guard)"
+        )
+        assert isinstance(self.default_fill, Fraction) and self.default_fill > 0, (
+            f"instrument mix {n!r}: default_fill {self.default_fill} must be a "
+            f"Fraction > 0"
+        )
+        assert self.default_fill <= MAX_FILL, (
+            f"instrument mix {n!r}: default_fill {self.default_fill} exceeds "
+            f"MAX_FILL {MAX_FILL}"
+        )
+        assert isinstance(self.rest_threshold, Fraction) and (
+            0 < self.rest_threshold < 1
+        ), (
+            f"instrument mix {n!r}: rest_threshold {self.rest_threshold} must be "
+            f"strictly in (0, 1) -- it is a fraction of the inter-onset gap"
+        )
+
+    def fill_for(self, label: str | None) -> Fraction:
+        """The played-length fill for a note's label: its ``by_label`` entry, else
+        ``default_fill`` (the instrument simply does not distinguish that label).
+        A missing entry is not an error (spec section 1.1)."""
+        entry: ArticFill | None = self.by_label.get(label) if label else None
+        return entry.fill if entry is not None else self.default_fill
+
+    def boost_for(self, label: str | None) -> int:
+        """The velocity boost for a note's label (0 when the label is unmapped or
+        carries no boost). Applied to a LEAD note only (spec section 5.1)."""
+        entry: ArticFill | None = self.by_label.get(label) if label else None
+        return entry.velocity_boost if entry is not None else 0
+
+
+def parse_artic_fills(raw: Any, where: str) -> dict[str, ArticFill]:
+    """Parse a label -> ``{fill, velocity_boost}`` table into ``ArticFill``s,
+    validating every label against ``ARTICULATION_LABELS`` (A003 drift guard).
+    Shared by the instrument mix's ``articulation`` block and the ensemble duck's
+    ``articulation`` override (one shape for an articulation table, A007)."""
+    assert isinstance(raw, dict), (
+        f"{where} must be a mapping of label -> {{fill, velocity_boost}}, got "
+        f"{type(raw).__name__}"
+    )
+    by_label: dict[str, ArticFill] = {}
+    for label, spec in raw.items():
+        key: str = str(label)
+        assert key in ARTICULATION_LABELS, (
+            f"{where}: unknown articulation label {key!r}; the legal set is "
+            f"{sorted(ARTICULATION_LABELS)} (A003 drift guard)"
+        )
+        assert isinstance(spec, dict) and "fill" in spec, (
+            f"{where}: label {key!r} must be a mapping with a 'fill' key, got "
+            f"{spec!r}"
+        )
+        boost_raw: Any = spec.get("velocity_boost", 0)
+        assert isinstance(boost_raw, int) and not isinstance(boost_raw, bool), (
+            f"{where}: label {key!r} velocity_boost must be an int, got "
+            f"{boost_raw!r}"
+        )
+        by_label[key] = ArticFill(
+            fill=fraction_field(spec["fill"], f"{where} label {key!r} fill"),
+            velocity_boost=boost_raw,
+        )
+    return by_label
+
+
+def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
+    """Parse the descriptor form (design section 3) into a validated
+    ``InstrumentMix``. Defaults are applied here; the invariants are enforced by
+    the dataclasses' ``__post_init__``."""
+    assert isinstance(data, dict), (
+        f"instrument mix {name!r}: the top level must be a mapping, got "
+        f"{type(data).__name__}"
+    )
+    by_label: dict[str, ArticFill] = parse_artic_fills(
+        data.get("articulation", {}), f"instrument mix {name!r} articulation")
+    default_raw: Any = data.get("default_fill", "2/5")
+    rest_raw: Any = data.get("rest_threshold", "3/10")
+    return InstrumentMix(
+        name=name,
+        by_label=by_label,
+        default_fill=fraction_field(default_raw, f"instrument mix {name!r} default_fill"),
+        rest_threshold=fraction_field(rest_raw, f"instrument mix {name!r} rest_threshold"),
+    )
+
+
+def load_instrument_mix(name: str) -> InstrumentMix:
+    """Load and validate ``data/humanisation/mix/<name>.yaml``."""
+    path: Path = _MIX_DIR / f"{name}.yaml"
+    assert path.exists(), (
+        f"instrument mix {name!r} not found at {path}; add the descriptor YAML "
+        f"or fix the mix name"
+    )
+    with path.open(encoding="utf-8") as handle:
+        loaded: Any = yaml.safe_load(handle)
+    assert isinstance(loaded, dict), (
+        f"{path}: expected a YAML mapping at the top level, got "
+        f"{type(loaded).__name__}"
+    )
+    return build_instrument_mix(data=loaded, name=name)
