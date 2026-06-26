@@ -118,3 +118,13 @@ def check_load_splits_into_two_surfaces() -> None:
 def check_rejects_voice_count_mismatch() -> None:
     with pytest.raises(AssertionError):
         load_ensemble("bfo_wind_trio", voice_count=2)
+
+
+def check_scoring_function_rejects_an_ensemble_mix() -> None:
+    # row 3: the Scoring-building function takes the planner-facing binding ONLY;
+    # handing it the render-facing EnsembleMix is the A005-boundary breach the
+    # isinstance gate prevents. Falsifiable: drop the gate and this stops raising.
+    from driver import scoring_from_ensemble
+    _binding, mix = load_ensemble("bfo_wind_trio", voice_count=3)
+    with pytest.raises(AssertionError):
+        scoring_from_ensemble(mix)
