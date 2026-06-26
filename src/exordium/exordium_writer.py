@@ -125,6 +125,44 @@ _MS_PER_MINUTE: int = 60_000
 # sample); the spec fixes it at 1 so it is never mistaken for a played note.
 _KEYSWITCH_VELOCITY: int = 1
 
+# Keyswitch-target note phrasing (perf-render P3, design 4 "overlap and keyswitch
+# must agree"). A sampled library in a Mono/legato mode glides between any two
+# notes that touch or overlap, and re-attacks only across a clear gap. So for a
+# keyswitch target the note length is set from its label, as a fraction of the
+# gap to the next onset in the same voice: a `legato` note overlaps the next
+# onset (triggers the legato transition); everything else stops short of it (a
+# fresh attack); `staccato` stops well short. Applied only for keyswitch targets,
+# so velocity/duration (keyboard) renders are byte-identical.
+# Every keyswitch-target note RE-ATTACKS: a clear gap before the next onset stops
+# SINE's Mono mode gliding, which reads as "mushy". None overlap -- even a small
+# overlap triggered the legato transition and smeared the line (BFO ear,
+# 2026-06-26). legato keeps the most length, staccato the least.
+_KS_LEGATO_FILL: Fraction = Fraction(60, 100)     # 60% -> connected but re-attacks
+_KS_DETACH_FILL: Fraction = Fraction(40, 100)     # 40% -> clear separation
+_KS_STACCATO_FILL: Fraction = Fraction(20, 100)   # 20% -> short and crisp
+# Staccato hits harder: a velocity lift gives SINE a stronger attack transient.
+_KS_STACCATO_VELOCITY_BOOST: int = 20
+# A note that already ends this far (of the inter-onset) before the next note is
+# followed by a real rest: its natural attack is left alone, never stretched.
+_KS_REST_THRESHOLD: Fraction = Fraction(3, 10)
+_KS_FILL_BY_LABEL: dict[str, Fraction] = {
+    "legato": _KS_LEGATO_FILL,
+    "staccato": _KS_STACCATO_FILL,
+}
+
+# Voice 0 is the lead (the crisp settings above); the 2nd/3rd voices accompany.
+# They support rather than clash on a simultaneous attack: a velocity trim
+# softens their attack (loudness still rides CC1, so they stay present), and a
+# small overlap into the next onset makes SINE's Mono mode GLIDE them legato
+# instead of re-attacking hard (BFO ear, 2026-06-26).
+_LEAD_VOICE_CHANNEL: int = 0
+_KS_ACCOMP_VELOCITY_TRIM: int = 14
+_KS_ACCOMP_FILL: Fraction = Fraction(102, 100)        # overlap -> smooth glide
+_KS_ACCOMP_STACCATO_FILL: Fraction = Fraction(55, 100)  # gentler than the lead
+_KS_ACCOMP_FILL_BY_LABEL: dict[str, Fraction] = {
+    "staccato": _KS_ACCOMP_STACCATO_FILL,
+}
+
 
 # ---------------------------------------------------------------------------
 # Octave / tessitura helpers
@@ -669,6 +707,68 @@ def _apply_chord_roll(
     return out
 
 
+def _ks_velocity(velocity: int, label: str | None, is_lead: bool) -> int:
+    """The note-on velocity for a keyswitch note: the lead lifts staccato for a
+    harder attack; an accompaniment voice is trimmed softer so it does not clash
+    with the lead on a shared attack (its loudness still rides CC1)."""
+    if not is_lead:
+        return max(1, velocity - _KS_ACCOMP_VELOCITY_TRIM)
+    if label == "staccato":
+        return min(MIDI_DATA_MAX, velocity + _KS_STACCATO_VELOCITY_BOOST)
+    return velocity
+
+
+def _apply_keyswitch_phrasing(
+    events: list[_Event],
+    target: RenderTarget | None,
+    curves: dict[int, VoiceCurves] | None,
+) -> list[_Event]:
+    """Set note lengths from their articulation label for a keyswitch target
+    (perf-render P3, design 4 "overlap and keyswitch must agree"). A sampled
+    library in Mono/legato mode glides between notes that touch or overlap and
+    re-attacks only across a clear gap, so a uniform near-full length smears the
+    whole line into one slur. Here a `legato` note overlaps the next onset in its
+    voice (triggering the legato transition); everything else stops short for a
+    fresh attack, `staccato` shortest. A note already followed by a real rest is
+    left untouched. Untouched entirely for a non-keyswitch target or with no
+    labels, so the keyboard (velocity/duration) path stays byte-identical."""
+    if target is None or target.artic_mode != "keyswitch" or curves is None:
+        return events
+    out: list[_Event] = list(events)
+    by_chan: dict[int, list[int]] = {}
+    for i, ev in enumerate(events):
+        by_chan.setdefault(ev.channel, []).append(i)
+    for ch, indices in by_chan.items():
+        voice_curves: VoiceCurves | None = curves.get(ch)
+        if voice_curves is None or not voice_curves.articulation:
+            continue
+        labels: dict[int, str] = voice_curves.articulation
+        is_lead: bool = ch == _LEAD_VOICE_CHANNEL
+        fill_by_label: dict[str, Fraction] = (
+            _KS_FILL_BY_LABEL if is_lead else _KS_ACCOMP_FILL_BY_LABEL)
+        default_fill: Fraction = (
+            _KS_DETACH_FILL if is_lead else _KS_ACCOMP_FILL)
+        ordered: list[int] = sorted(indices, key=lambda i: events[i].onset)
+        for pos, i in enumerate(ordered):
+            if pos + 1 >= len(ordered):
+                continue   # last note in the voice keeps its length
+            ev: _Event = events[i]
+            nxt: _Event = events[ordered[pos + 1]]
+            inter: Fraction = nxt.onset - ev.onset
+            if inter <= 0:
+                continue   # simultaneous onset (a chord member): leave it
+            gap_after: Fraction = nxt.onset - (ev.onset + ev.duration)
+            if gap_after > inter * _KS_REST_THRESHOLD:
+                continue   # a real rest follows; keep the natural re-attack
+            label: str | None = labels.get(_to_ticks(ev.onset))
+            fill: Fraction = fill_by_label.get(label, default_fill)
+            out[i] = _Event(
+                onset=ev.onset, duration=inter * fill, pitch=ev.pitch,
+                channel=ev.channel,
+                velocity=_ks_velocity(ev.velocity, label, is_lead))
+    return out
+
+
 def _dynamic_cc_points(
     chan_events: list[_Event],
     curve: ControlCurve,
@@ -784,6 +884,8 @@ def _write_mid(
     for a target whose chord_roll_ms is positive and only on block chords, so the
     corpus and every contrapuntal genre keep their onsets."""
     events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
+    events = _apply_keyswitch_phrasing(
+        events=events, target=target, curves=curves)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(

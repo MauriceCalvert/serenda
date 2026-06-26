@@ -39,6 +39,14 @@ def check_ships_sine_baroque() -> None:
     assert t.vibrato_cc == 21
 
 
+def check_ships_berlin_free_orchestra() -> None:
+    t: RenderTarget = load_target("berlin_free_orchestra")
+    assert t.dynamic_mode == "cc"
+    assert t.dynamic_cc == 1 and t.expression_cc == 11
+    assert t.artic_mode == "keyswitch"
+    assert t.keyswitch == {"legato": 1, "tenuto": 2, "non_legato": 2, "staccato": 3}
+
+
 def check_ships_gm_soundfont() -> None:
     t: RenderTarget = load_target("gm_soundfont")
     assert t.dynamic_mode == "cc"

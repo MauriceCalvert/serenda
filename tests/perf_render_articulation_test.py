@@ -32,9 +32,10 @@ _FAST: float = 0.05   # clearly below the fast-note threshold
 
 
 def _ctx(is_resolution: bool = False, is_peak: bool = False,
-         is_leap: bool = False, is_melody: bool = False) -> NoteContext:
+         is_leap: bool = False, is_melody: bool = False,
+         interval: int = 0, position: float = 0.5) -> NoteContext:
     return NoteContext(
-        phrase=PhraseContext(phrase_id=0, position_in_phrase=0.5,
+        phrase=PhraseContext(phrase_id=0, position_in_phrase=position,
                              distance_to_peak=0.0, is_phrase_boundary=False,
                              boundary_type="none"),
         metric=MetricContext(metric_weight=0.5, is_downbeat=False,
@@ -42,7 +43,7 @@ def _ctx(is_resolution: bool = False, is_peak: bool = False,
                              bar_position=0.25),
         harmonic=HarmonicContext(tension=0.0, is_resolution=is_resolution,
                                  is_prepared_dissonance=False, interval_class=0),
-        melodic=MelodicContext(interval_from_previous=0, is_leap=is_leap,
+        melodic=MelodicContext(interval_from_previous=interval, is_leap=is_leap,
                                is_peak=is_peak, is_trough=False,
                                contour_direction=0),
         voice=VoiceContext(is_melody=is_melody, is_thematic=False,
@@ -71,8 +72,25 @@ def check_leap_is_non_legato() -> None:
     assert articulation_label(note=_note(_LONG), ctx=_ctx(is_leap=True)) == "non_legato"
 
 
-def check_melody_is_legato() -> None:
-    assert articulation_label(note=_note(_LONG), ctx=_ctx(is_melody=True)) == "legato"
+def check_melody_slurs_stepwise_mid_phrase() -> None:
+    # The melody slurs ONLY on a stepwise move inside the phrase.
+    assert articulation_label(
+        note=_note(_LONG),
+        ctx=_ctx(is_melody=True, interval=2, position=0.5)) == "legato"
+
+
+def check_melody_attacks_at_phrase_start() -> None:
+    # A fresh phrase start re-attacks (the line breathes, not one unbroken slur).
+    assert articulation_label(
+        note=_note(_LONG),
+        ctx=_ctx(is_melody=True, interval=2, position=0.0)) == "non_legato"
+
+
+def check_melody_repeated_note_attacks() -> None:
+    # A repeated pitch (interval 0) cannot slur -- it re-attacks.
+    assert articulation_label(
+        note=_note(_LONG),
+        ctx=_ctx(is_melody=True, interval=0, position=0.5)) == "non_legato"
 
 
 def check_default_is_non_legato() -> None:

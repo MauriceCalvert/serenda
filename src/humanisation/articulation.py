@@ -15,6 +15,7 @@ from common.constants import (
     HUMANISATION_MIN_DURATION_WHOLE,
     HUMANISATION_PEAK_MIN_GATE,
     HUMANISATION_RESOLUTION_MIN_GATE,
+    HUMANISATION_STEP_SEMITONES,
     HUMANISATION_TICKS_PER_WHOLE,
 )
 from humanisation.analysis import NoteContext, PerfNote
@@ -63,6 +64,11 @@ def _duration_factor(note: PerfNote, ctx: NoteContext,
 ARTICULATION_LABELS: frozenset[str] = frozenset(
     {"legato", "tenuto", "staccato", "non_legato"})
 _DEFAULT_LABEL: str = "non_legato"
+# The melody slurs only once it is INSIDE the phrase: a note at or before this
+# phrase position re-attacks (a fresh phrase start), so the line breathes
+# instead of smearing into one unbroken slur (perf-render P3 refinement, BFO
+# ear feedback 2026-06-26).
+_LEGATO_MIN_PHRASE_POSITION: float = 0.05
 
 
 @dataclass(frozen=True)
@@ -85,8 +91,18 @@ _LABEL_RULES: tuple[_LabelRule, ...] = (
         label="staccato"),
     # A leap detaches a touch (the gate shortens it too, so they agree).
     _LabelRule(applies=lambda note, ctx: ctx.melodic.is_leap, label="non_legato"),
-    # The melody voice connects and sings.
-    _LabelRule(applies=lambda note, ctx: ctx.voice.is_melody, label="legato"),
+    # The melody voice slurs ONLY within a phrase and ONLY stepwise: a leap
+    # (rule above) and a fresh phrase start re-attack, and a repeated pitch
+    # (interval 0) re-attacks too. Without this the whole top line is one
+    # unbroken slur with no attack -- a Mono keyswitch library glides every
+    # connected note (BFO ear feedback 2026-06-26).
+    _LabelRule(
+        applies=lambda note, ctx: (
+            ctx.voice.is_melody
+            and 0 < abs(ctx.melodic.interval_from_previous) <= HUMANISATION_STEP_SEMITONES
+            and ctx.phrase.position_in_phrase > _LEGATO_MIN_PHRASE_POSITION
+        ),
+        label="legato"),
 )
 
 

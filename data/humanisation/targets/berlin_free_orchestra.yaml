@@ -1,0 +1,10 @@
+# Orchestral Tools Berlin Free Orchestra (BFO) solo winds, played in SINE.
+# SINE reads Dynamics from CC1 (with a CC11 expression trim), so the dynamic
+# curve blooms a held note. Articulation is selected by keyswitch in SINE's
+# Mono / Switch mode: BFO's solo flute maps Sustains+LEG = C#-2 (MIDI 1),
+# Sustains = D-2 (MIDI 2), Staccato short = D#-2 (MIDI 3). Our labels map:
+# legato -> Sustains+LEG, tenuto / non_legato -> Sustains, staccato -> Staccato.
+dynamic:      {mode: cc, dynamic_cc: 1, expression_cc: 11}
+articulation: {mode: keyswitch, map: {legato: 1, tenuto: 2, non_legato: 2, staccato: 3}}
+vibrato:      none
+pedal:        none
