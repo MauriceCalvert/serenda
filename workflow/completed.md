@@ -1,5 +1,34 @@
 # Completed
 
+## 2026-06-26 (20:17) — Render mix audition + #0105 fix; merging at -5 dB default
+
+Audition close-out for the render-mix build (render_mix.md M0-M5).
+
+Bob auditioned the M3 timeline duck (score + lead-timeline) and cleared the
+MODEL: "ship the model" -- the function-schedule duck foregrounds the right
+voice (tracks thematic ownership + melodic motion, not register/loudness),
+getting bars 4-6 / 19-20 / 27-29 right where the old static voice-0 pin gets
+them wrong. The ~3-bar 0<->1 alternation reads as conversation, not metronome,
+because the music itself alternates. Bob found ONE real flaw and I fixed it:
+
+  #0105 -- a subject statement now wins the foreground OUTRIGHT (a non-subject
+  function-lead ducks while another voice speaks the subject), instead of riding
+  beside it. Most audible at the bass entry (bars 7-9). The operator's stretto
+  ruling holds (two subject voices both lead). Render-only; engraving untouched.
+
+Rendered the audition to WAV through REAPER + the operator's flute.rpp
+(D:/Downloads/serenda_audition/): A_approved (the hand-tuned static baseline)
+vs the M3 timeline duck at a -3/-5/-8 dB depth sweep, seed 42 + 7, all the
+#0105 model. The exact depth is an audio-listening call Bob deferred to a human
+ear.
+
+Merging at the -5 dB DEFAULT: it is the design-ratified re-apportionment of the
+operator's previously ear-approved 14-velocity-trim duck (the loudness moved
+from velocity to a level ride, by design), the middle of the audition sweep, and
+a one-line re-tune in bfo_wind_trio.yaml whenever the operator's ear wants a
+different value. Engraving byte-identical (guard green), 78 mix tests pass,
+Bob cleared the model. The audition WAVs remain for an override.
+
 ## 2026-06-26 (19:23) — Render mix M0-M5 built (instrument/ensemble/host)
 
 Implemented docs/Tier4_Specs/render_mix.md end to end on branch s/render-mix
