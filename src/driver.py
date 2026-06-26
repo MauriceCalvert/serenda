@@ -53,6 +53,8 @@ from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import humanise_with_labels
 from humanisation.target import RenderTarget, VoiceCurves
+from mix.ensemble import EnsembleBinding, EnsembleMix, load_ensemble
+from mix.resolve import MixPlan, static_mix_plan
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
@@ -69,6 +71,12 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
+
+# The M1/M2 transitional static lead voice for a consort render mix (today's
+# `_LEAD_VOICE_CHANNEL`): voice 0 leads the whole piece, every other voice ducks.
+# M3 replaces this with the lead timeline (FunctionSchedule x phrase grid).
+# Module-private -- a single-module render-wiring concern (constant-scoping ruling).
+_STATIC_LEAD_VOICE: int = 0
 
 
 @dataclasses.dataclass(frozen=True)
@@ -226,6 +234,42 @@ def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
     return Scoring(
         assignments={i: _monophonic_instrument(name) for i, name in enumerate(forces)},
         preferences={i: _pref(i) for i in range(n)},
+    )
+
+
+def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
+    """Score a consort from an ensemble's PLANNER-facing binding (render_mix spec
+    section 2.1). The binding carries instrument stems only -- exactly the map
+    `forces:` already used -- so this delegates to `scoring_from_forces` and the
+    Scoring (and thus the engraved .note) is byte-identical to the equivalent
+    `forces:` genre. The `isinstance` gate is the machine-enforced A005 boundary:
+    a render-bearing `EnsembleMix` can never reach the scoring pass (spec row 3)."""
+    assert isinstance(binding, EnsembleBinding), (
+        f"scoring_from_ensemble takes the planner-facing EnsembleBinding, not "
+        f"{type(binding).__name__}; the loader split keeps render fields "
+        f"(level_db, pan, mix...) out of scoring so they cannot perturb the "
+        f"engraved octave/compass decisions (A005 boundary)"
+    )
+    return scoring_from_forces(binding.instruments)
+
+
+def _assert_profiles_match(*, ensemble_mix: EnsembleMix, profile: str | None) -> None:
+    """The ensemble's per-voice humanise `profile` (render_mix spec section 2) must
+    agree with the render's humanise profile. The humanisation pass takes ONE
+    'instrument/style' profile today, so every voice's ensemble profile must equal
+    that instrument -- a heterogeneous-profile consort is a separate future axis
+    (per-voice humanisation), thrown on here rather than silently ignored, so the
+    `profile` field is a load-bearing contract, not decoration. A None profile (a
+    mechanical render) has nothing to match."""
+    if profile is None:
+        return
+    instrument, _, _style = profile.partition("/")
+    mismatched: list[str] = sorted({p for p in ensemble_mix.profiles if p != instrument})
+    assert not mismatched, (
+        f"ensemble profiles {mismatched} do not match the humanise instrument "
+        f"{instrument!r} (from humanise_profile {profile!r}); the humanisation "
+        f"pass is single-profile, so every voice's ensemble profile must equal "
+        f"the humanise instrument (per-voice humanisation is a separate axis)"
     )
 
 
@@ -684,11 +728,21 @@ def compose(
     )
     tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
-    scoring: Scoring = (
-        scoring_from_forces(brief.forces)
-        if brief.forces is not None
-        else harpsichord_scoring(voice_count=brief.voice_count)
-    )
+    # Scoring + the (optional) render mix. The ensemble SUPERSEDES forces (operator
+    # ruling 2026-06-26): its planner-facing binding drives the Scoring exactly as
+    # forces does (byte-identical .note), while its render-facing EnsembleMix is
+    # carried to the writer below. A `forces:` genre or the keyboard default carries
+    # no mix (None) -- the corpus render path is unchanged.
+    ensemble_mix: EnsembleMix | None = None
+    if brief.ensemble is not None:
+        binding, ensemble_mix = load_ensemble(
+            brief.ensemble, voice_count=brief.voice_count)
+        scoring: Scoring = scoring_from_ensemble(binding)
+        _assert_profiles_match(ensemble_mix=ensemble_mix, profile=humanise_profile)
+    elif brief.forces is not None:
+        scoring = scoring_from_forces(brief.forces)
+    else:
+        scoring = harpsichord_scoring(voice_count=brief.voice_count)
 
     set_trace_enabled(trace)
     tracer = reset_tracer()
@@ -930,6 +984,17 @@ def compose(
         # never statically stored (intensity-dependent).
         render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
             target=target, events=mid_events, labels_by_voice=labels_by_voice)
+        # The render mix (render_mix spec): a keyswitch-target render of a consort
+        # reads its articulation/velocity from the ensemble + a lead/duck role. M2
+        # pins the lead statically to voice 0 (today's behaviour); M3 swaps that for
+        # the lead timeline. A keyboard / forces / target=None render carries no
+        # mix, so its .mid is byte-identical.
+        render_mix: MixPlan | None = None
+        if ensemble_mix is not None and mid_events:
+            total: Fraction = max(e.onset + e.duration for e in mid_events)
+            render_mix = static_mix_plan(
+                ensemble_mix=ensemble_mix, lead_voice=_STATIC_LEAD_VOICE,
+                total=total)
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         _write_note(events=note_events, metre=brief.metre, path=note_path)
@@ -942,6 +1007,7 @@ def compose(
             programs=programs,
             target=target,
             curves=render_curves,
+            mix=render_mix,
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 

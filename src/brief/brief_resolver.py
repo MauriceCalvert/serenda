@@ -16,6 +16,7 @@ from common.constants import (
     VALID_TEMPO_TERMS,
     FIGURATION_FIGURE_TRADING_DEFAULT,
     FIGURE_FAMILY_DEFAULT,
+    ENSEMBLES_DIR,
     INSTRUMENTS_DIR,
     HUMANISATION_DEFAULT_INTENSITY,
     SEED_FORM_TIER2_SALT,
@@ -212,6 +213,32 @@ def resolve(
                     f"fix the genre's forces list or add the instrument file"
                 )
         forces = tuple(forces_raw)
+
+    # Ensemble (render_mix spec section 2): a named bundle that SUPERSEDES forces
+    # (operator ruling 2026-06-26). Validated thinly here (the file exists); the
+    # driver's `load_ensemble` does the deep validation (voice-count match, per-
+    # library files) because it owns the voice count and the scoring pass.
+    ensemble_raw = merged.get("ensemble")
+    ensemble: str | None = None
+    if ensemble_raw is not None:
+        if not isinstance(ensemble_raw, str) or not ensemble_raw:
+            raise ValueError(
+                f"ensemble must be a non-empty data/ensembles/<name> stem, got "
+                f"{ensemble_raw!r}; fix the genre file or brief"
+            )
+        if forces is not None:
+            raise ValueError(
+                f"a genre/brief names BOTH ensemble {ensemble_raw!r} and forces "
+                f"{list(forces)}; the ensemble supersedes forces -- drop one "
+                f"(operator ruling 2026-06-26)"
+            )
+        if not (ENSEMBLES_DIR / f"{ensemble_raw}.yaml").exists():
+            raise ValueError(
+                f"ensemble names {ensemble_raw!r} but "
+                f"{ENSEMBLES_DIR / f'{ensemble_raw}.yaml'} does not exist; "
+                f"fix the genre's ensemble or add the file"
+            )
+        ensemble = ensemble_raw
 
     subject_modulates = bool(merged.get("subject_modulates", False))
     opening_octave = int(merged.get("opening_octave", 4))
@@ -455,6 +482,7 @@ def resolve(
         exordium=exordium_name,
         instrument_profile=instrument_profile,
         forces=forces,
+        ensemble=ensemble,
         simultaneity=simultaneity,
         lead_strategy=lead_strategy,
         seed=seed,

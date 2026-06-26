@@ -661,6 +661,13 @@ class ResolvedBrief:
     # the default harpsichord RH/LH pair. None = the keyboard default; len
     # equals voice_count when present.
     forces:                 tuple[str, ...] | None = None
+    # The ensemble (render_mix spec section 2): a named data/ensembles/<name>.yaml
+    # that binds an instrument to each voice AND carries the render mix (profile /
+    # mix / pan / send / balance). It SUPERSEDES forces (operator ruling
+    # 2026-06-26): the binding drives the same Scoring forces does, while the mix
+    # half drives the post-engraving render. None = no ensemble (forces or the
+    # keyboard default). Mutually exclusive with forces.
+    ensemble:               str | None = None
     # The Texture axis simultaneity (voice_instrument_model.md §2): how the
     # voices align in time — "independent" (free counterpoint, today),
     # "chordal" (attack together as intervals over a bass), or "mixed".

@@ -151,15 +151,54 @@ def check_minor_brief_journey_keeps_minor_tonic(dirs):
     assert "A" not in path, f"parallel-major tonic in journey: {path}"
 
 
-def check_forces_valid_consort_resolves(dirs):
-    """The sinfonia wind trio names three real instruments — it resolves and
-    carries the binding through to ResolvedBrief.forces (2c)."""
+def check_sinfonia_resolves_an_ensemble_not_forces(dirs):
+    """The sinfonia wind trio is now bound by an ENSEMBLE (render_mix spec
+    section 2), which SUPERSEDES forces. The genre names ensemble:
+    bfo_wind_trio and resolves to it; forces is None."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
         brief={"genre": "sinfonia"},
     )
-    assert result.forces == ("flute_concert", "clarinet", "bassoon")
+    assert result.ensemble == "bfo_wind_trio"
+    assert result.forces is None
+
+
+def check_forces_override_still_resolves(dirs):
+    """forces remains a valid binding for a genre that names no ensemble; a brief
+    override names two real instruments and resolves through to .forces."""
+    result = resolve(
+        genres_dir=dirs["genres_dir"],
+        affects_dir=dirs["affects_dir"],
+        brief={"genre": "invention", "forces": ["flute_concert", "bassoon"]},
+    )
+    assert result.forces == ("flute_concert", "bassoon")
+    assert result.ensemble is None
+
+
+def check_ensemble_and_forces_are_mutually_exclusive(dirs):
+    """An ensemble supersedes forces, so naming BOTH is an authoring error (the
+    operator ruling). Falsifiable: drop the guard and this stops raising."""
+    with pytest.raises(ValueError, match="supersedes forces"):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=dirs["affects_dir"],
+            brief={"genre": "invention",
+                   "forces": ["flute_concert", "bassoon"],
+                   "ensemble": "bfo_wind_trio"},
+        )
+
+
+def check_unknown_ensemble_rejected_at_resolve(dirs):
+    """An ensemble name with no data/ensembles/<name>.yaml is caught at the
+    declarative surface. Falsifiable: drop the existence check and this stops
+    raising."""
+    with pytest.raises(ValueError, match="does not exist"):
+        resolve(
+            genres_dir=dirs["genres_dir"],
+            affects_dir=dirs["affects_dir"],
+            brief={"genre": "invention", "ensemble": "no_such_ensemble"},
+        )
 
 
 def check_forces_unknown_instrument_rejected_at_resolve(dirs):

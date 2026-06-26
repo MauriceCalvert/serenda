@@ -1,15 +1,21 @@
 """Checks for keyswitch-target note phrasing + voicing (perf-render, BFO ear
-2026-06-26). The lead voice plays crisp and detached; an accompaniment voice
-cushions under it (longer/legato, softer attack); staccato is short and hits
-harder. A velocity/duration target is left untouched (the keyboard byte-identity
-path). The exact fill/boost numbers are taste (and live in tunable constants);
-these pin the structural behaviour, not the values."""
+2026-06-26; render_mix M1/M2). The lead voice plays its instrument's fills crisp
+and detached; a ducked voice cushions under it (longer/legato, softer attack);
+staccato is short and hits harder. A velocity/duration target is left untouched
+(the keyboard byte-identity path). The fill/boost numbers are data now (the
+instrument mix + the ensemble duck); these pin the structural behaviour, sourcing
+the values from the shipped BFO wind-trio ensemble so they cannot drift."""
 from fractions import Fraction
 
 from exordium.exordium_writer import _Event, _apply_keyswitch_phrasing
 from humanisation.target import VoiceCurves, load_target
+from mix.ensemble import load_ensemble
+from mix.resolve import static_mix_plan
 
 _BFO = load_target("berlin_free_orchestra")   # cc + keyswitch
+_, _ENSEMBLE_MIX = load_ensemble("bfo_wind_trio", voice_count=3)
+# voice 0 leads, voices 1/2 duck -- the M1/M2 static role.
+_MIX = static_mix_plan(_ENSEMBLE_MIX, lead_voice=0, total=Fraction(4))
 
 
 def _ev(onset: Fraction, duration: Fraction, velocity: int, channel: int) -> _Event:
@@ -32,7 +38,7 @@ def check_accompaniment_is_longer_and_softer_than_lead() -> None:
                               _tick(Fraction(1, 4)): "non_legato"}
     curves = {0: VoiceCurves(articulation=dict(labels)),
               1: VoiceCurves(articulation=dict(labels))}
-    out = _apply_keyswitch_phrasing(events=events, target=_BFO, curves=curves)
+    out = _apply_keyswitch_phrasing(events=events, target=_BFO, curves=curves, mix=_MIX)
     first: dict[int, _Event] = {e.channel: e for e in out if e.onset == Fraction(0)}
     lead, accomp = first[0], first[1]
     assert accomp.duration > lead.duration, (
@@ -47,7 +53,7 @@ def check_staccato_lead_is_short_and_boosted() -> None:
     events: list[_Event] = _two(0)
     curves = {0: VoiceCurves(articulation={_tick(Fraction(0)): "staccato",
                                            _tick(Fraction(1, 4)): "non_legato"})}
-    out = _apply_keyswitch_phrasing(events=events, target=_BFO, curves=curves)
+    out = _apply_keyswitch_phrasing(events=events, target=_BFO, curves=curves, mix=_MIX)
     stacc = next(e for e in out if e.onset == Fraction(0))
     assert stacc.velocity > 80, "the staccato lead lifts velocity for a harder attack"
     assert stacc.duration < Fraction(1, 8), "the staccato note is short"
@@ -59,7 +65,7 @@ def check_rest_preserves_the_natural_attack() -> None:
                             _ev(Fraction(1), Fraction(1, 4), 80, 0)]
     curves = {0: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato",
                                            _tick(Fraction(1)): "non_legato"})}
-    out = _apply_keyswitch_phrasing(events=events, target=_BFO, curves=curves)
+    out = _apply_keyswitch_phrasing(events=events, target=_BFO, curves=curves, mix=_MIX)
     assert out[0].duration == Fraction(1, 8), "a rest-followed note keeps its length"
 
 
@@ -67,5 +73,17 @@ def check_non_keyswitch_target_is_untouched() -> None:
     events: list[_Event] = _two(0)
     out = _apply_keyswitch_phrasing(
         events=events, target=load_target("pianoteq_harpsichord"),
-        curves={0: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato"})})
+        curves={0: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato"})},
+        mix=_MIX)
     assert out == events, "a velocity/duration target gets no phrasing (byte-identity)"
+
+
+def check_no_mix_leaves_lengths_untouched() -> None:
+    # a keyswitch render with no ensemble keeps note lengths (only the keyswitch
+    # ARMS); the fill phrasing needs a mix.
+    events: list[_Event] = _two(0)
+    out = _apply_keyswitch_phrasing(
+        events=events, target=_BFO,
+        curves={0: VoiceCurves(articulation={_tick(Fraction(0)): "non_legato"})},
+        mix=None)
+    assert out == events, "no mix -> no fill phrasing (byte-identity)"

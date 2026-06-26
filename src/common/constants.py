@@ -166,6 +166,10 @@ PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})
 # the `forces:` genre surface validates its names against this directory and
 # the driver loads each named file when scoring (voice_instrument_model.md §3).
 INSTRUMENTS_DIR: Path = _ROOT / "data" / "instruments"
+# The named-ensemble bundles (render_mix spec section 2): who-plays-what + the
+# render mix. A top-level data dir (not under humanisation/) because an ensemble
+# crosses the A005 line -- its instrument binding composes, its mix renders.
+ENSEMBLES_DIR: Path = _ROOT / "data" / "ensembles"
 
 # The cadence stamp formula table (moved here from formal_planner for
 # the N6 seam contract: the entry gate renders adjacent cadences ahead).

@@ -102,9 +102,9 @@ def check_binding_exposes_no_render_attribute() -> None:
 
 
 def check_load_splits_into_two_surfaces() -> None:
-    binding, mix = load_ensemble("recorder_bfo_consort", voice_count=3)
+    binding, mix = load_ensemble("bfo_wind_trio", voice_count=3)
     assert isinstance(binding, EnsembleBinding) and isinstance(mix, EnsembleMix)
-    assert binding.instruments == ("recorder_alto", "recorder_tenor", "recorder_bass")
+    assert binding.instruments == ("flute_concert", "clarinet", "bassoon")
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.2, 0.2, 0.0)
     # the render surface carries the duck treatment; it reproduces today's accomp
@@ -115,4 +115,4 @@ def check_load_splits_into_two_surfaces() -> None:
 
 def check_rejects_voice_count_mismatch() -> None:
     with pytest.raises(AssertionError):
-        load_ensemble("recorder_bfo_consort", voice_count=2)
+        load_ensemble("bfo_wind_trio", voice_count=2)
