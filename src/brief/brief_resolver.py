@@ -239,6 +239,16 @@ def resolve(
                 f"fix the genre's ensemble or add the file"
             )
         ensemble = ensemble_raw
+        # The ensemble's binding IS the compose-side instrument map: populate
+        # forces from it so the subject generator's compass clamp and the scoring
+        # pass see the consort EXACTLY as a forces: genre does (render_mix spec
+        # section 2.1, 'feeds the compass clamp exactly as forces does'). Without
+        # this the consort would engrave as a keyboard (no compass clamp) and the
+        # .note would change for any seed whose subject needs the consort re-span.
+        # The render-mix half is loaded separately by the driver (the loader split).
+        from mix.ensemble import load_ensemble_binding
+        forces = load_ensemble_binding(
+            ensemble_raw, voice_count=voice_count).instruments
 
     subject_modulates = bool(merged.get("subject_modulates", False))
     opening_octave = int(merged.get("opening_octave", 4))

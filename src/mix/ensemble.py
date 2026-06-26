@@ -345,6 +345,21 @@ def load_ensemble(name: str, *, voice_count: int) -> tuple[EnsembleBinding, Ense
     its library file; the structural range invariants (on the dataclasses). The
     split is the machine-enforced A005-boundary contract: the two return values
     share no object, so a render field can never reach the planner."""
+    ensemble: Ensemble = _load_ensemble_object(name, voice_count=voice_count)
+    mix: EnsembleMix = EnsembleMix(
+        profiles=tuple(v.profile for v in ensemble.voices),
+        mixes=tuple(load_instrument_mix(v.mix) for v in ensemble.voices),
+        pans=tuple(v.pan for v in ensemble.voices),
+        sends=tuple(v.send for v in ensemble.voices),
+        balance=ensemble.balance,
+    )
+    return _binding_of(ensemble), mix
+
+
+def _load_ensemble_object(name: str, *, voice_count: int) -> Ensemble:
+    """Load + validate ``data/ensembles/<name>.yaml`` into an ``Ensemble`` (the
+    voice-count match and the per-library file-existence checks). Shared by
+    ``load_ensemble`` and ``load_ensemble_binding`` (A007)."""
     path: Path = _ENSEMBLES_DIR / f"{name}.yaml"
     assert path.exists(), (
         f"ensemble {name!r} not found at {path}; add the descriptor YAML or fix "
@@ -362,14 +377,19 @@ def load_ensemble(name: str, *, voice_count: int) -> tuple[EnsembleBinding, Ense
         f"{voice_count}; a binding must cover exactly the genre's voices"
     )
     validate_ensemble_libraries(ensemble)
-    binding: EnsembleBinding = EnsembleBinding(
-        instruments=tuple(v.instrument for v in ensemble.voices),
-    )
-    mix: EnsembleMix = EnsembleMix(
-        profiles=tuple(v.profile for v in ensemble.voices),
-        mixes=tuple(load_instrument_mix(v.mix) for v in ensemble.voices),
-        pans=tuple(v.pan for v in ensemble.voices),
-        sends=tuple(v.send for v in ensemble.voices),
-        balance=ensemble.balance,
-    )
-    return binding, mix
+    return ensemble
+
+
+def _binding_of(ensemble: Ensemble) -> EnsembleBinding:
+    return EnsembleBinding(
+        instruments=tuple(v.instrument for v in ensemble.voices))
+
+
+def load_ensemble_binding(name: str, *, voice_count: int) -> EnsembleBinding:
+    """The PLANNER-facing binding only (section 2.1), without loading the render
+    mixes. The brief resolver uses it to populate ``ResolvedBrief.forces`` from an
+    ensemble: the binding IS the compose-side instrument map, so the subject
+    generator's compass clamp and the scoring pass see the consort exactly as a
+    ``forces:`` genre does (the spec section 2.1 'feeds the compass clamp exactly
+    as forces does' contract -- byte-identical engraving)."""
+    return _binding_of(_load_ensemble_object(name, voice_count=voice_count))

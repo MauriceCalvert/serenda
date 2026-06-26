@@ -151,17 +151,19 @@ def check_minor_brief_journey_keeps_minor_tonic(dirs):
     assert "A" not in path, f"parallel-major tonic in journey: {path}"
 
 
-def check_sinfonia_resolves_an_ensemble_not_forces(dirs):
+def check_sinfonia_resolves_an_ensemble_and_its_binding(dirs):
     """The sinfonia wind trio is now bound by an ENSEMBLE (render_mix spec
-    section 2), which SUPERSEDES forces. The genre names ensemble:
-    bfo_wind_trio and resolves to it; forces is None."""
+    section 2), which SUPERSEDES forces. The genre names ensemble: bfo_wind_trio;
+    the ensemble's binding ALSO populates forces (the compose-side instrument map),
+    so the subject generator's compass clamp + scoring see the consort exactly as a
+    forces: genre did -- byte-identical engraving (spec section 2.1)."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
         brief={"genre": "sinfonia"},
     )
     assert result.ensemble == "bfo_wind_trio"
-    assert result.forces is None
+    assert result.forces == ("flute_concert", "clarinet", "bassoon")
 
 
 def check_forces_override_still_resolves(dirs):
