@@ -447,6 +447,11 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     brief_dict: dict = {"genre": args.genre, "affect": args.affect,
                         "home_key": args.key, "tension_curve": "arch",
                         "seed": args.seed}
+    # Override the genre's ensemble (e.g. to audition a duck-magnitude variant).
+    # The override supersedes the genre's ensemble: in the resolved brief and the
+    # compose, so the per-voice host build below reads it (render_mix spec 2).
+    if getattr(args, "ensemble", None):
+        brief_dict["ensemble"] = args.ensemble
     resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                        brief=brief_dict)
     result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False,
@@ -508,6 +513,8 @@ def main() -> None:
                              "omit to use the ensemble's per-voice fx_sources)")
     parser.add_argument("--mid", type=Path, help="multitrack MIDI to render")
     parser.add_argument("--genre", type=str, help="compose this genre instead")
+    parser.add_argument("--ensemble", type=str, default=None,
+                        help="override the genre's ensemble (audition a variant)")
     parser.add_argument("--target", type=str, help="render target descriptor")
     parser.add_argument("--affect", type=str, default="Freude")
     parser.add_argument("--seed", type=int, default=42)
