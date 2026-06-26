@@ -1,16 +1,20 @@
-"""Checks for the REAPER project generator (tools/reaper_render.py): the .rpp
-text tree round-trips a plugin FX chain verbatim, the MIDI is encoded on each
-voice's own channel, and a base project is cloned per voice with its FX state
-copied and per-instance ids dropped. The headless render itself needs REAPER and
-is exercised by hand."""
+"""Checks for the REAPER project generator (tools/reaper_render.py): the .rpp text
+tree round-trips a plugin FX chain verbatim, the MIDI is encoded on each voice's
+own channel, a per-voice base track is cloned with its FX state copied and
+per-instance ids dropped (M4), the mix-level CC7 ride becomes a <VOLENV> (M4), and
+one shared reverb bus receives a send per voice (M5). The headless render itself
+needs REAPER and is exercised by hand; here only the generated text is checked."""
 import sys
 from pathlib import Path
 
 import mido
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import reaper_render as rr  # noqa: E402
+from mix.reaper_host import build_reaper_host, ReaperHost  # noqa: E402
 
 _BASE: str = (
     '<REAPER_PROJECT 0.1 "7.75" 1 0\n'
@@ -18,6 +22,7 @@ _BASE: str = (
     '  RENDER_FILE ""\n'
     '  <TRACK {GUID}\n'
     '    NAME "Flute"\n'
+    '    VOLPAN 1 0 -1 -1 1\n'
     '    <FXCHAIN\n'
     '      <VST "VST3i: X (Vendor)" "X.vst3" 0 "" 1577<5653> ""\n'
     '        STATEBASE64LINE\n'
@@ -28,6 +33,60 @@ _BASE: str = (
     '  >\n'
     '>'
 )
+
+_REVERB: str = (
+    '<REAPER_PROJECT 0.1 "7.75" 1 0\n'
+    '  <TRACK {RGUID}\n'
+    '    NAME "Verb"\n'
+    '    <FXCHAIN\n'
+    '      <VST "VST3: ReaVerb" "reaverb.vst3" 0 "" 1<2> ""\n'
+    '        IRSTATE\n'
+    '      >\n'
+    '    >\n'
+    '  >\n'
+    '>'
+)
+
+
+def _prototype(text: str) -> "rr.Node":
+    return rr._first_track_of(rr.parse_rpp(text))
+
+
+def _two_voice_mid(with_cc7: bool = False) -> "mido.MidiFile":
+    mid = mido.MidiFile(ticks_per_beat=480)
+    tempo = mido.MidiTrack()
+    tempo.append(mido.MetaMessage("set_tempo", tempo=500000, time=0))
+    mid.tracks.append(tempo)
+    for ch in (0, 1):
+        tr = mido.MidiTrack()
+        if with_cc7:
+            tr.append(mido.Message("control_change", control=7, value=71, time=0, channel=ch))
+        tr.append(mido.Message("note_on", note=72, velocity=80, time=0, channel=ch))
+        if with_cc7:
+            tr.append(mido.Message("control_change", control=7, value=127, time=240, channel=ch))
+        tr.append(mido.Message("note_off", note=72, velocity=0, time=240, channel=ch))
+        mid.tracks.append(tr)
+    return mid
+
+
+def _specs(mid: "mido.MidiFile", protos: list["rr.Node"],
+           pans=None, sends=None) -> list["rr.VoiceTrackSpec"]:
+    voices = rr._voice_tracks(mid)
+    mids = [rr._voice_event_lines(t) for t in voices]
+    pans = pans or [0.0] * len(mids)
+    sends = sends or [0.0] * len(mids)
+    return [rr.VoiceTrackSpec(prototype=protos[i], voice=mids[i], pan=pans[i],
+                              send=sends[i], name=f"Voice {i + 1}")
+            for i in range(len(mids))]
+
+
+def _build(mid, specs, reverb=None) -> str:
+    return rr.build_project(
+        base_nodes=rr.parse_rpp(_BASE), specs=specs,
+        out_wav=Path("out.wav"), bpm=120.0, ppq=480, reverb_nodes=reverb)
+
+
+# --- round-trip + channel (kept from the original) -------------------------
 
 
 def check_rpp_parse_serialize_is_faithful() -> None:
@@ -42,39 +101,103 @@ def check_voice_event_lines_keep_the_source_channel() -> None:
     track.append(mido.Message("control_change", control=1, value=64, time=120, channel=2))
     track.append(mido.Message("note_off", note=72, velocity=0, time=360, channel=2))
     lines = rr._voice_event_lines(track).event_lines
-    # channel 2 -> status nibble 2: c2 / 92 / b2 / 82 (hex bytes)
     assert "E 0 c2 0a" in lines
-    assert "E 0 92 48 50" in lines       # note 0x48=72, vel 0x50=80
-    assert "E 120 b2 01 40" in lines     # CC1 = 0x40
+    assert "E 0 92 48 50" in lines
+    assert "E 120 b2 01 40" in lines
     assert "E 360 82 48 00" in lines
 
 
-def _two_voice_mid() -> "mido.MidiFile":
-    mid = mido.MidiFile(ticks_per_beat=480)
-    tempo = mido.MidiTrack()
-    tempo.append(mido.MetaMessage("set_tempo", tempo=500000, time=0))
-    mid.tracks.append(tempo)
-    for ch in (0, 1):
-        tr = mido.MidiTrack()
-        tr.append(mido.Message("note_on", note=72, velocity=80, time=0, channel=ch))
-        tr.append(mido.Message("note_off", note=72, velocity=0, time=480, channel=ch))
-        mid.tracks.append(tr)
-    return mid
+# --- M4: per-voice base + VOLENV + pan -------------------------------------
 
 
-def check_build_project_clones_fx_and_repoints_render(tmp_path: Path) -> None:
-    out = tmp_path / "out.wav"
-    project = rr.build_project(
-        base_nodes=rr.parse_rpp(_BASE), mid=_two_voice_mid(),
-        out_wav=out, only_voice=None)
+def check_clone_one_reduces_to_one_instrument(tmp_path: Path) -> None:
+    proto = _prototype(_BASE)
+    specs = rr.clone_one_specs(proto, _two_voice_mid(), only_voice=None)
+    project = _build(_two_voice_mid(), specs)
     assert project.count("<TRACK") == 2            # one cloned track per voice
     assert project.count("STATEBASE64LINE") == 2   # FX state copied to both
     assert "FXID" not in project                   # per-instance id dropped
-    assert str(out.resolve()) in project           # render output repointed
+    assert str(Path("out.wav")) in project         # render output repointed
 
 
-def check_build_project_single_voice(tmp_path: Path) -> None:
-    project = rr.build_project(
-        base_nodes=rr.parse_rpp(_BASE), mid=_two_voice_mid(),
-        out_wav=tmp_path / "v.wav", only_voice=2)
-    assert project.count("<TRACK") == 1            # only voice 2 rendered
+def check_per_voice_base_uses_distinct_prototypes() -> None:
+    # a mixed ensemble: voice 0 on the flute base, voice 1 on a different base
+    other = _prototype(_BASE.replace("STATEBASE64LINE", "OBOEBASE64LINE")
+                       .replace('NAME "Flute"', 'NAME "Oboe"'))
+    specs = _specs(_two_voice_mid(), [_prototype(_BASE), other])
+    project = _build(_two_voice_mid(), specs)
+    assert "STATEBASE64LINE" in project and "OBOEBASE64LINE" in project, (
+        "each voice instantiates its own fx_sources base track (M4)"
+    )
+
+
+def check_cc7_becomes_a_volenv_and_is_stripped() -> None:
+    vm = rr._voice_event_lines(rr._voice_tracks(_two_voice_mid(with_cc7=True))[0])
+    assert vm.level_points, "CC7 captured as level points for the VOLENV"
+    assert not any("b0 07" in ln for ln in vm.event_lines), (
+        "CC7 must be STRIPPED from the MIDI (realised as VOLENV, not doubled)"
+    )
+    specs = _specs(_two_voice_mid(with_cc7=True), [_prototype(_BASE)] * 2)
+    project = _build(_two_voice_mid(with_cc7=True), specs)
+    assert "<VOLENV" in project and "PT " in project, "the ride becomes a <VOLENV>"
+
+
+def check_pan_sets_volpan() -> None:
+    specs = _specs(_two_voice_mid(), [_prototype(_BASE)] * 2, pans=[-0.2, 0.2])
+    project = _build(_two_voice_mid(), specs)
+    assert "VOLPAN 1 -0.2000" in project and "VOLPAN 1 0.2000" in project
+
+
+def check_single_voice_render() -> None:
+    proto = _prototype(_BASE)
+    specs = rr.clone_one_specs(proto, _two_voice_mid(), only_voice=2)
+    project = _build(_two_voice_mid(), specs)
+    assert project.count("<TRACK") == 1
+
+
+# --- M5: the shared reverb bus ---------------------------------------------
+
+
+def check_reverb_is_one_bus_with_a_send_per_voice() -> None:
+    specs = _specs(_two_voice_mid(), [_prototype(_BASE)] * 2, sends=[0.3, 0.5])
+    project = _build(_two_voice_mid(), specs, reverb=rr.parse_rpp(_REVERB))
+    # one aux track named "Reverb Bus" + 3 voice/bus tracks total (2 voices + 1 aux)
+    assert project.count("<TRACK") == 3
+    assert project.count("AUXRECV") == 2, "one receive per voice"
+    assert "AUXRECV 0 0 0.300000" in project and "AUXRECV 1 0 0.500000" in project
+    assert "IRSTATE" in project, "the reverb FX state is copied to the bus"
+
+
+def check_no_reverb_means_no_aux() -> None:
+    specs = _specs(_two_voice_mid(), [_prototype(_BASE)] * 2)
+    project = _build(_two_voice_mid(), specs, reverb=None)
+    assert "AUXRECV" not in project and project.count("<TRACK") == 2
+
+
+# --- ReaperHost loader ------------------------------------------------------
+
+
+def _host(**over) -> dict:
+    base: dict = {"executable": "reaper.exe", "fx_sources": {"bfo_solo_flute": "f.rpp"}}
+    base.update(over)
+    return base
+
+
+def check_reaper_host_builds_and_defaults() -> None:
+    host = build_reaper_host(_host())
+    assert host.launch_flags == ("-newinst", "-nosplash")
+    assert host.render_verb == "-renderproject"
+    assert host.midi_ppq == 480 and host.tail_ms == 1500
+    assert host.reverb_bus is None
+    assert host.fx_source_for("bfo_solo_flute", "ens") == "f.rpp"
+
+
+def check_reaper_host_rejects_bad_format() -> None:
+    with pytest.raises(AssertionError):
+        build_reaper_host(_host(render_format="mp3"))
+
+
+def check_reaper_host_rejects_missing_fx_source() -> None:
+    host = build_reaper_host(_host())
+    with pytest.raises(AssertionError):
+        host.fx_source_for("oboe", "ens")

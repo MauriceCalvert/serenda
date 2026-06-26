@@ -1,0 +1,137 @@
+"""ReaperHost: the machine adapter for driving REAPER to audio (render_mix spec
+section 3). The ONE machine-specific descriptor -- the executable, the headless
+render conventions, and the map from a rendered timbre (a `mix` stem) to the saved
+REAPER project that holds that instrument's OPAQUE plugin state (the SINE/sampler
+`<FXCHAIN>` base64, which data can never author -- a permanent human step, design
+section 8.2).
+
+A006 (ports/adapters): this is the infrastructure the DOMAIN must not import. The
+composition pipeline (driver/compose) never imports it; only the `reaper_render`
+tool does, at render time. Defensive against faulty external YAML (CLAUDE.md
+Coding). File-existence is validated at RENDER time, not load time -- the
+descriptor may be authored on another machine (section 3.1), so the loader checks
+only structure/ranges; `reaper_render` checks the paths exist before it renders.
+
+See docs/Tier3_Design/render_mix_model.md section 2 and
+docs/Tier4_Specs/render_mix.md section 3.
+"""
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from common.constants import _ROOT
+
+_REAPER_YAML: Path = _ROOT / "reaper.yaml"
+
+_DEFAULT_LAUNCH_FLAGS: tuple[str, ...] = ("-newinst", "-nosplash")
+_DEFAULT_RENDER_VERB: str = "-renderproject"
+_DEFAULT_MIDI_PPQ: int = 480
+_DEFAULT_TAIL_MS: int = 1500
+_DEFAULT_RENDER_FORMAT: str = "inherit"
+_VALID_RENDER_FORMATS: frozenset[str] = frozenset({"inherit", "wav24", "wav16"})
+
+
+@dataclass(frozen=True)
+class ReaperHost:
+    """The REAPER host descriptor (spec section 3). ``fx_sources`` maps a rendered
+    timbre -- a ``mix`` stem, e.g. ``bfo_solo_flute`` -- to the saved ``.rpp`` whose
+    track carries that instrument's opaque FX state; the generator clones it as the
+    per-voice base track (section 5.5). ``reverb_bus`` is the saved aux ``.rpp``
+    (ReaVerb + IR + pre-delay + EQ); ``None`` disables reverb (section 5.4)."""
+
+    executable: str
+    launch_flags: tuple[str, ...]
+    render_verb: str
+    channel_per_voice: bool
+    midi_ppq: int
+    tail_ms: int
+    render_format: str
+    fx_sources: dict[str, str]
+    reverb_bus: str | None
+
+    def __post_init__(self) -> None:
+        assert isinstance(self.executable, str) and self.executable, (
+            f"reaper.yaml: executable must be a non-empty path, got "
+            f"{self.executable!r}"
+        )
+        assert self.render_format in _VALID_RENDER_FORMATS, (
+            f"reaper.yaml: render_format {self.render_format!r} is not one of "
+            f"{sorted(_VALID_RENDER_FORMATS)}"
+        )
+        assert isinstance(self.midi_ppq, int) and self.midi_ppq > 0, (
+            f"reaper.yaml: midi_ppq {self.midi_ppq} must be a positive int"
+        )
+        assert isinstance(self.tail_ms, int) and self.tail_ms >= 0, (
+            f"reaper.yaml: tail_ms {self.tail_ms} must be a non-negative int"
+        )
+        assert isinstance(self.fx_sources, dict) and self.fx_sources, (
+            f"reaper.yaml: fx_sources must be a non-empty mapping of mix-stem -> "
+            f".rpp path"
+        )
+        for stem, rpp in self.fx_sources.items():
+            assert isinstance(stem, str) and isinstance(rpp, str) and rpp, (
+                f"reaper.yaml: fx_sources[{stem!r}] must be a path string, got "
+                f"{rpp!r}"
+            )
+        assert self.reverb_bus is None or (
+            isinstance(self.reverb_bus, str) and self.reverb_bus
+        ), f"reaper.yaml: reverb_bus must be a path string or null, got {self.reverb_bus!r}"
+
+    def fx_source_for(self, mix_stem: str, ensemble_name: str) -> str:
+        """The saved ``.rpp`` whose track is the base for a voice playing
+        ``mix_stem`` (section 5.5). A mix with no ``fx_sources`` entry throws naming
+        it and the ensemble (the host cannot realise that voice -- section 3.1)."""
+        rpp: str | None = self.fx_sources.get(mix_stem)
+        assert rpp is not None, (
+            f"reaper.yaml: no fx_sources entry for {mix_stem!r}, named by ensemble "
+            f"{ensemble_name!r}; add the saved .rpp for that instrument (the "
+            f"generator needs its opaque plugin state to render that voice)"
+        )
+        return rpp
+
+
+def build_reaper_host(data: dict) -> ReaperHost:
+    """Parse the descriptor form into a validated ``ReaperHost``. Defaults are
+    applied here (section 3); the invariants are on ``__post_init__``."""
+    assert isinstance(data, dict), (
+        f"reaper.yaml: the top level must be a mapping, got {type(data).__name__}"
+    )
+    flags_raw: Any = data.get("launch_flags", list(_DEFAULT_LAUNCH_FLAGS))
+    assert isinstance(flags_raw, list) and all(
+        isinstance(f, str) for f in flags_raw
+    ), f"reaper.yaml: launch_flags must be a list of strings, got {flags_raw!r}"
+    fx_raw: Any = data.get("fx_sources", {})
+    assert isinstance(fx_raw, dict), (
+        f"reaper.yaml: fx_sources must be a mapping, got {type(fx_raw).__name__}"
+    )
+    return ReaperHost(
+        executable=str(data.get("executable", "")),
+        launch_flags=tuple(flags_raw),
+        render_verb=str(data.get("render_verb", _DEFAULT_RENDER_VERB)),
+        channel_per_voice=bool(data.get("channel_per_voice", True)),
+        midi_ppq=int(data.get("midi_ppq", _DEFAULT_MIDI_PPQ)),
+        tail_ms=int(data.get("tail_ms", _DEFAULT_TAIL_MS)),
+        render_format=str(data.get("render_format", _DEFAULT_RENDER_FORMAT)),
+        fx_sources={str(k): str(v) for k, v in fx_raw.items()},
+        reverb_bus=(
+            None if data.get("reverb_bus") is None else str(data["reverb_bus"])
+        ),
+    )
+
+
+def load_reaper_host(path: Path = _REAPER_YAML) -> ReaperHost:
+    """Load and validate ``reaper.yaml`` (defaults to the repo root). Structure and
+    ranges only -- file existence is the render-time check (section 3.1)."""
+    assert path.exists(), (
+        f"reaper.yaml not found at {path}; the REAPER host adapter needs it (copy "
+        f"the example and set your machine's executable + fx_sources paths)"
+    )
+    with path.open(encoding="utf-8") as handle:
+        loaded: Any = yaml.safe_load(handle)
+    assert isinstance(loaded, dict), (
+        f"{path}: expected a YAML mapping at the top level, got "
+        f"{type(loaded).__name__}"
+    )
+    return build_reaper_host(loaded)

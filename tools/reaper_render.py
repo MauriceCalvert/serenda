@@ -123,10 +123,18 @@ def _clone(node: Node) -> Node:
 # ---------------------------------------------------------------------------
 
 
+# MIDI CC 7 = channel volume: the mix-LEVEL ride the compose layer wrote (the
+# duck). For the REAPER host it is realised as an exact track <VOLENV> instead
+# (render_mix spec section 5.2), so it is STRIPPED from the emitted MIDI here and
+# captured as `level_points` -- writing both would double the duck.
+_LEVEL_CC: int = 7
+
+
 @dataclass(frozen=True)
 class _VoiceMidi:
     event_lines: list[str]
     end_ticks: int
+    level_points: list[tuple[int, int]]   # (abs_tick, CC7 value 0..127) -> VOLENV
 
 
 def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
@@ -134,16 +142,24 @@ def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
     channel (the source channel nibble is kept). Cloned instrument instances do
     not separate same-channel streams cleanly, so each voice stays on its own
     channel (voice 1/2/3 -> ch 1/2/3). Deltas are carried across any skipped meta
-    event so timing never drifts."""
+    event so timing never drifts. CC7 (the mix-level ride) is stripped and returned
+    as `level_points` -- the REAPER host realises it as a track <VOLENV> (section
+    5.2), so leaving it in the MIDI would double the duck."""
     lines: list[str] = []
+    level_points: list[tuple[int, int]] = []
     pending: int = 0
     end_ticks: int = 0
+    abs_tick: int = 0
     for msg in track:
         end_ticks += msg.time
+        abs_tick += msg.time
         delta: int = msg.time + pending
         channel: int = getattr(msg, "channel", 0)
         emitted: bool = True
-        if msg.type == "note_on" and msg.velocity > 0:
+        if msg.type == "control_change" and msg.control == _LEVEL_CC:
+            level_points.append((abs_tick, msg.value))
+            emitted = False   # stripped from the MIDI; realised as <VOLENV>
+        elif msg.type == "note_on" and msg.velocity > 0:
             lines.append(f"E {delta} {0x90 | channel:02x} {msg.note:02x} {msg.velocity:02x}")
         elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
             lines.append(f"E {delta} {0x80 | channel:02x} {msg.note:02x} 00")
@@ -155,7 +171,31 @@ def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
             emitted = False
         pending = 0 if emitted else delta
     lines.append("E 0 b0 7b 00")   # all-notes-off, REAPER's conventional tail
-    return _VoiceMidi(event_lines=lines, end_ticks=end_ticks)
+    return _VoiceMidi(
+        event_lines=lines, end_ticks=end_ticks, level_points=level_points)
+
+
+def _volenv_node(level_points: list[tuple[int, int]], ppq: int,
+                 bpm: float) -> Node | None:
+    """A track volume-automation envelope (<VOLENV>) from the stripped CC7 level
+    ride (spec section 5.2): each CC7 value 0..127 maps to a linear gain point
+    `(time_s, value/127)`. Exact and visible, and outside the loudness contest (it
+    is the mixer's level, not the player's CC). Returns None when the voice carried
+    no ride (the lead, or an M2 render -- then the track keeps its prototype's
+    volume)."""
+    if not level_points:
+        return None
+    sec_per_tick: float = (60.0 / bpm) / ppq
+    pts: list[str] = []
+    for tick, value in level_points:
+        time_s: float = tick * sec_per_tick
+        gain: float = value / 127.0
+        pts.append(f"    PT {time_s:.6f} {gain:.6f} 0")
+    return Node(
+        header="  <VOLENV",
+        children=["    ACT 1 -1", "    VIS 1 1 1", "    LANEHEIGHT 0 0",
+                  "    ARM 0", "    DEFSHAPE 0 -1 -1", *pts],
+        close="  >")
 
 
 def _tempo_bpm(mid: "mido.MidiFile") -> float:
@@ -196,23 +236,53 @@ def _midi_item_node(voice: _VoiceMidi, ppq: int, length_s: float,
         close="  >")
 
 
-def _voice_track_node(prototype: Node, voice: _VoiceMidi, ppq: int,
-                      length_s: float, name: str) -> Node:
-    """A cloned instrument track carrying one voice: the prototype's FX chain
-    and settings, its track GUID and FXID dropped (fresh per instance, so the
-    clones never collide), existing items removed, and this voice's MIDI item
-    appended after the FX chain."""
-    track: Node = _clone(prototype)
+def _set_volpan(track: Node, pan: float) -> None:
+    """Set the track's static pan (VOLPAN, spec section 5.3): replace the existing
+    VOLPAN leaf's pan field, or insert one at unity volume. `pan` is the ensemble's
+    lateral seat in [-1, 1]; it never changes with the lead."""
+    line: str = f"    VOLPAN 1 {pan:.4f} -1 -1 1"
+    for i, child in enumerate(track.children):
+        if isinstance(child, str) and child.strip().startswith("VOLPAN"):
+            indent: str = child[:len(child) - len(child.lstrip())]
+            track.children[i] = f"{indent}VOLPAN 1 {pan:.4f} -1 -1 1"
+            return
+    track.children.insert(1, line)
+
+
+@dataclass(frozen=True)
+class VoiceTrackSpec:
+    """One voice's render-track recipe (M4): the per-voice base `prototype` (its
+    fx_sources `.rpp` track, carrying that instrument's opaque plugin state), the
+    voice MIDI, the static `pan`, and the reverb `send` depth (M5)."""
+
+    prototype: Node
+    voice: _VoiceMidi
+    pan: float
+    send: float
+    name: str
+
+
+def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
+                      bpm: float) -> Node:
+    """A per-voice instrument track (spec section 5.5): the prototype's FX chain
+    and settings cloned, its track GUID and FXID dropped (fresh per instance, so
+    clones/instances never collide), existing items removed, the static pan set,
+    the mix-level ride written as a <VOLENV> (section 5.2), and this voice's MIDI
+    item appended after the FX chain."""
+    track: Node = _clone(spec.prototype)
     track.header = "<TRACK"   # drop the prototype's track GUID; REAPER reassigns
     _strip_leaf_lines(track, "FXID")
     track.children = [c for c in track.children
                       if not (isinstance(c, Node)
                               and c.header.strip().startswith("<ITEM"))]
-    # keep/replace the track name
     track.children = [c for c in track.children
                       if not (isinstance(c, str) and c.strip().startswith("NAME"))]
-    track.children.insert(0, f'    NAME "{name}"')
-    track.children.append(_midi_item_node(voice, ppq, length_s, name))
+    track.children.insert(0, f'    NAME "{spec.name}"')
+    _set_volpan(track, spec.pan)
+    volenv: Node | None = _volenv_node(spec.voice.level_points, ppq, bpm)
+    if volenv is not None:
+        track.children.append(volenv)
+    track.children.append(_midi_item_node(spec.voice, ppq, length_s, spec.name))
     return track
 
 
@@ -254,35 +324,66 @@ def _fresh_header(bpm: float, out_wav: Path) -> list[str]:
     ]
 
 
-def build_project(base_nodes: list[Node], mid: "mido.MidiFile",
-                  out_wav: Path, only_voice: int | None) -> str:
-    """Generate the render-ready project. If the template is a full project, it
-    is reused verbatim with its track(s) swapped for the piece's voices and its
-    render output repointed (so its real render settings carry over); a bare
-    track template falls back to a fresh, correctly-tokened header."""
-    prototype: Node | None = _find_first_track(base_nodes)
-    assert prototype is not None, "the template/project has no <TRACK> block"
-    voices: list["mido.MidiTrack"] = _voice_tracks(mid)
-    assert voices, "the MIDI has no sounding voices to render"
-    bpm: float = _tempo_bpm(mid)
-    ppq: int = mid.ticks_per_beat
-    voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
-    end_ticks: int = max(v.end_ticks for v in voice_midis)
-    length_s: float = end_ticks / ppq * (60.0 / bpm) + _RENDER_TAIL_MS / 1000.0
+def _reverb_aux_node(reverb_nodes: list[Node], specs: list[VoiceTrackSpec],
+                     voice_track_count: int) -> Node:
+    """The ONE shared reverb-bus aux track (spec section 5.4): the saved reverb
+    `.rpp`'s track (ReaVerb + IR + pre-delay + EQ) cloned, identity stripped, with
+    one AUXRECV per voice referencing that voice's track index, receive volume =
+    the voice's `send` (the apparent depth -- more send = further back). A single
+    room fed by all voices, never per-track (which would be incompatible rooms)."""
+    aux: Node = _clone(_first_track_of(reverb_nodes))
+    aux.header = "<TRACK"
+    _strip_leaf_lines(aux, "FXID")
+    aux.children = [c for c in aux.children
+                    if not (isinstance(c, Node)
+                            and c.header.strip().startswith("<ITEM"))]
+    aux.children = [c for c in aux.children
+                    if not (isinstance(c, str) and c.strip().startswith("NAME"))]
+    aux.children.insert(0, '    NAME "Reverb Bus"')
+    # AUXRECV <srctrack> <mode> <vol> <pan> <mute> ...; dry stays on the voice
+    # track, wet lives only here. Receive volume is the voice's send (linear).
+    for v, spec in enumerate(specs):
+        aux.children.insert(
+            1 + v,
+            f"    AUXRECV {v} 0 {spec.send:.6f} 0 0 0 0 0 0 -1:U 0 -1 ''")
+    return aux
 
-    indices: list[int] = (
-        list(range(len(voice_midis))) if only_voice is None
-        else [only_voice - 1]
-    )
-    assert all(0 <= i < len(voice_midis) for i in indices), (
-        f"--voice {only_voice} out of range; the piece has "
-        f"{len(voice_midis)} voices (1..{len(voice_midis)})"
-    )
+
+def _first_track_of(nodes: list[Node]) -> Node:
+    track: Node | None = _find_first_track(nodes)
+    assert track is not None, "the reverb-bus .rpp has no <TRACK> block"
+    return track
+
+
+def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
+                  out_wav: Path, *, bpm: float, ppq: int,
+                  tail_ms: int = _RENDER_TAIL_MS,
+                  reverb_nodes: list[Node] | None = None) -> str:
+    """Generate the render-ready project from per-voice track specs (M4). Each
+    voice rides its OWN base track (its fx_sources prototype), with the static pan
+    and the mix-level <VOLENV>. When `reverb_nodes` is given, exactly ONE shared
+    reverb aux is appended with an AUXRECV per voice (M5); the single-bus invariant
+    is asserted. A full base project keeps its render settings (output repointed);
+    a bare track template falls back to a fresh, correctly-tokened header."""
+    assert specs, "no voices to render"
+    end_ticks: int = max(s.voice.end_ticks for s in specs)
+    length_s: float = end_ticks / ppq * (60.0 / bpm) + tail_ms / 1000.0
     track_nodes: list[Node] = [
-        _voice_track_node(prototype=prototype, voice=voice_midis[i], ppq=ppq,
-                          length_s=length_s, name=f"Voice {i + 1}")
-        for i in indices
+        _voice_track_node(spec=spec, ppq=ppq, length_s=length_s, bpm=bpm)
+        for spec in specs
     ]
+    if reverb_nodes is not None:
+        aux: Node = _reverb_aux_node(reverb_nodes, specs, len(track_nodes))
+        track_nodes.append(aux)
+        reverb_aux_count: int = sum(
+            1 for t in track_nodes
+            if any(isinstance(c, str) and c.strip().startswith("AUXRECV")
+                   for c in t.children))
+        assert reverb_aux_count == 1, (
+            f"render_mix section 5.4: exactly one shared reverb bus is allowed, "
+            f"found {reverb_aux_count} aux tracks with sends -- a per-track reverb "
+            f"is rejected (it would be incompatible rooms)"
+        )
 
     project: Node | None = _find_project(base_nodes)
     if project is not None:
@@ -300,6 +401,27 @@ def build_project(base_nodes: list[Node], mid: "mido.MidiFile",
     return "\n".join([*lines, ">", ""])
 
 
+def clone_one_specs(prototype: Node, mid: "mido.MidiFile",
+                    only_voice: int | None) -> list[VoiceTrackSpec]:
+    """The degenerate single-instrument path (spec section 5.5): one saved track
+    cloned across every voice, centre pan, no reverb send. The `--template` flow
+    with no ensemble -- a flat consort with the same instrument on every line."""
+    voices: list["mido.MidiTrack"] = _voice_tracks(mid)
+    assert voices, "the MIDI has no sounding voices to render"
+    voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
+    indices: list[int] = (
+        list(range(len(voice_midis))) if only_voice is None
+        else [only_voice - 1])
+    assert all(0 <= i < len(voice_midis) for i in indices), (
+        f"--voice {only_voice} out of range; the piece has "
+        f"{len(voice_midis)} voices (1..{len(voice_midis)})")
+    return [
+        VoiceTrackSpec(prototype=prototype, voice=voice_midis[i], pan=0.0,
+                       send=0.0, name=f"Voice {i + 1}")
+        for i in indices
+    ]
+
+
 def _find_first_track(nodes: list[Node]) -> Node | None:
     """The first `<TRACK>` block anywhere in the tree -- so a saved track
     template (TRACK at top level) and a full project (TRACK nested under
@@ -314,24 +436,76 @@ def _find_first_track(nodes: list[Node]) -> Node | None:
     return None
 
 
-def _compose_mid(args: argparse.Namespace) -> Path:
-    from driver import compose
+def _compose(args: argparse.Namespace) -> tuple[Path, object]:
+    """Compose the genre and return its .mid path AND the resolved brief (so the
+    caller can read the brief's ensemble for the per-voice host build)."""
+    from driver import compose, GENRES_DIR, AFFECTS_DIR
+    from brief.brief_resolver import resolve
     from humanisation.target import load_target
     target = load_target(args.target) if args.target else None
     out_dir: Path = args.out.parent / f"_compose_{args.genre}_{args.target}"
-    brief: dict = {"genre": args.genre, "affect": args.affect,
-                   "home_key": args.key, "tension_curve": "arch",
-                   "seed": args.seed}
-    result = compose(brief_dict=brief, output_dir=out_dir, trace=False,
+    brief_dict: dict = {"genre": args.genre, "affect": args.affect,
+                        "home_key": args.key, "tension_curve": "arch",
+                        "seed": args.seed}
+    resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+                       brief=brief_dict)
+    result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False,
                      target=target)
     assert result.mid_path is not None, "compose produced no .mid"
-    return result.mid_path
+    return result.mid_path, resolved
+
+
+def _parsed_first_track(path: str, cache: dict[str, Node]) -> Node:
+    """The first <TRACK> of a saved .rpp, parsed once and memoised by path (so a
+    consort that reuses one fx_source parses it a single time)."""
+    if path not in cache:
+        cache[path] = _first_track_of(parse_rpp(Path(path).read_text(encoding="utf-8")))
+    return cache[path]
+
+
+def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
+                    mid: "mido.MidiFile",
+                    only_voice: int | None) -> tuple[list[VoiceTrackSpec], list[Node]]:
+    """Build the per-voice track specs from the ensemble + reaper.yaml (M4): each
+    voice's base track is its mix's fx_sources `.rpp`, its pan/send from the
+    ensemble. Returns the specs and the base project nodes (the first fx_source's
+    project, for its render settings)."""
+    voices: list["mido.MidiTrack"] = _voice_tracks(mid)
+    assert voices, "the MIDI has no sounding voices to render"
+    assert len(voices) == len(ensemble_mix.mixes), (
+        f"the .mid has {len(voices)} voices but ensemble {ensemble_name!r} binds "
+        f"{len(ensemble_mix.mixes)}; they must match"
+    )
+    voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
+    indices: list[int] = (
+        list(range(len(voice_midis))) if only_voice is None
+        else [only_voice - 1])
+    assert all(0 <= i < len(voice_midis) for i in indices), (
+        f"--voice {only_voice} out of range; the piece has "
+        f"{len(voice_midis)} voices")
+    cache: dict[str, Node] = {}
+    specs: list[VoiceTrackSpec] = []
+    for i in indices:
+        mix_stem: str = ensemble_mix.mixes[i].name
+        rpp: str = host.fx_source_for(mix_stem, ensemble_name)
+        assert Path(rpp).exists(), (
+            f"reaper.yaml fx_sources[{mix_stem!r}] = {rpp}, but that file does not "
+            f"exist at render time; save the instrument's REAPER project there")
+        specs.append(VoiceTrackSpec(
+            prototype=_parsed_first_track(rpp, cache), voice=voice_midis[i],
+            pan=ensemble_mix.pans[i], send=ensemble_mix.sends[i],
+            name=f"Voice {i + 1}"))
+    base_path: str = host.fx_source_for(ensemble_mix.mixes[indices[0]].name,
+                                        ensemble_name)
+    base_nodes: list[Node] = parse_rpp(Path(base_path).read_text(encoding="utf-8"))
+    return specs, base_nodes
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
-    parser.add_argument("--template", type=Path, required=True,
-                        help="saved REAPER track template (.RTrackTemplate)")
+    parser.add_argument("--template", type=Path,
+                        help="saved REAPER project/track template (clone-one path; "
+                             "omit to use the ensemble's per-voice fx_sources)")
     parser.add_argument("--mid", type=Path, help="multitrack MIDI to render")
     parser.add_argument("--genre", type=str, help="compose this genre instead")
     parser.add_argument("--target", type=str, help="render target descriptor")
@@ -341,38 +515,72 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True, help="output .wav")
     parser.add_argument("--voice", type=int, default=None,
                         help="render only this 1-based voice (default: all)")
-    parser.add_argument("--reaper", type=Path, default=Path(_DEFAULT_REAPER))
+    parser.add_argument("--reaper-config", type=Path, default=None,
+                        help="reaper.yaml (defaults to the repo root)")
     parser.add_argument("--no-render", action="store_true",
                         help="write the .rpp only; do not invoke REAPER")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     assert args.mid or args.genre, "give --mid or --genre to render"
-    assert args.template.exists(), (
-        f"template/project not found: {args.template}. Save a REAPER project (or "
-        f"track template) with one configured instrument track and pass it here."
-    )
-    mid_path: Path = args.mid if args.mid else _compose_mid(args)
     out_wav: Path = args.out.resolve()
     out_wav.parent.mkdir(parents=True, exist_ok=True)
 
-    base_nodes: list[Node] = parse_rpp(args.template.read_text(encoding="utf-8"))
+    resolved = None
+    if args.mid:
+        mid_path: Path = args.mid
+    else:
+        mid_path, resolved = _compose(args)
     mid = mido.MidiFile(str(mid_path))
+    bpm: float = _tempo_bpm(mid)
+    ppq: int = mid.ticks_per_beat
+
+    ensemble_name: str | None = getattr(resolved, "ensemble", None)
+    reverb_nodes: list[Node] | None = None
+    host = None
+    if ensemble_name is not None and args.template is None:
+        from mix.reaper_host import load_reaper_host
+        from mix.ensemble import load_ensemble
+        host = (load_reaper_host(args.reaper_config) if args.reaper_config
+                else load_reaper_host())
+        _binding, ensemble_mix = load_ensemble(
+            ensemble_name, voice_count=resolved.voice_count)
+        specs, base_nodes = _ensemble_specs(
+            host, ensemble_name, ensemble_mix, mid, args.voice)
+        if host.reverb_bus is not None:
+            assert Path(host.reverb_bus).exists(), (
+                f"reaper.yaml reverb_bus = {host.reverb_bus}, but that file does "
+                f"not exist at render time; save the reverb-bus REAPER project")
+            reverb_nodes = parse_rpp(
+                Path(host.reverb_bus).read_text(encoding="utf-8"))
+    else:
+        assert args.template is not None and args.template.exists(), (
+            f"no ensemble on the genre (or --template given): pass --template with "
+            f"one configured instrument track for the clone-one path")
+        base_nodes = parse_rpp(args.template.read_text(encoding="utf-8"))
+        prototype: Node | None = _find_first_track(base_nodes)
+        assert prototype is not None, "the template/project has no <TRACK> block"
+        specs = clone_one_specs(prototype, mid, args.voice)
+
+    tail_ms: int = host.tail_ms if host is not None else _RENDER_TAIL_MS
     project: str = build_project(
-        base_nodes=base_nodes, mid=mid, out_wav=out_wav, only_voice=args.voice)
+        base_nodes=base_nodes, specs=specs, out_wav=out_wav, bpm=bpm, ppq=ppq,
+        tail_ms=tail_ms, reverb_nodes=reverb_nodes)
     rpp_path: Path = out_wav.with_suffix(".rpp")
     rpp_path.write_text(project, encoding="utf-8")
-    rendered: int = 1 if args.voice is not None else len(_voice_tracks(mid))
-    logger.info("wrote project %s (%d track(s))", rpp_path, rendered)
+    logger.info("wrote project %s (%d voice track(s)%s)", rpp_path, len(specs),
+                ", +reverb bus" if reverb_nodes is not None else "")
 
     if args.no_render:
         logger.info("--no-render: skipping REAPER; inspect %s", rpp_path)
         return
-    assert args.reaper.exists(), (
-        f"REAPER not found at {args.reaper}; pass --reaper with the right path"
+    reaper_exe: Path = Path(host.executable) if host is not None else Path(_DEFAULT_REAPER)
+    assert reaper_exe.exists(), (
+        f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path"
     )
-    cmd: list[str] = [str(args.reaper), "-newinst", "-nosplash",
-                      "-renderproject", str(rpp_path)]
+    flags: list[str] = list(host.launch_flags) if host is not None else ["-newinst", "-nosplash"]
+    verb: str = host.render_verb if host is not None else "-renderproject"
+    cmd: list[str] = [str(reaper_exe), *flags, verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
     completed = subprocess.run(cmd, check=False)
     assert completed.returncode == 0, (

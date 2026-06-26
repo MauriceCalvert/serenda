@@ -1,0 +1,24 @@
+# REAPER host adapter (render_mix spec section 3) -- the ONE machine-specific
+# descriptor. Paths are validated at RENDER time, not load time (the descriptor
+# may be authored on another machine), so this committed copy carries the
+# operator's known paths; override per machine as needed.
+#
+# fx_sources maps a rendered timbre (a `mix` stem) to the saved REAPER project
+# whose track holds that instrument's OPAQUE plugin state (the SINE/BFO patch +
+# Mono/Switch + CC mapping -- a base64 <FXCHAIN> blob data can never author, the
+# permanent human step of design section 8.2). The bfo_wind_trio ensemble renders
+# all three voices through the BFO solo flute (one mix), so the per-voice base
+# tracks reduce to clone-one of this single saved project.
+executable:        "C:/Program Files/REAPER (x64)/reaper.exe"
+launch_flags:      [-newinst, -nosplash]   # fresh isolated instance, no splash
+render_verb:       -renderproject          # renders, then self-exits
+channel_per_voice: true                     # voice i -> MIDI channel i+1
+midi_ppq:          480
+tail_ms:           1500                      # release/hall padding after the last note
+render_format:     inherit                   # inherit the base project's <RENDER_CFG>
+fx_sources:
+  bfo_solo_flute:  "D:/Downloads/flute.rpp"
+# reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
+# reverb (per-voice `send` is then ignored). Set it to a saved bus to enable the
+# shared convolution room (section 5.4); the room is configured once, by hand.
+reverb_bus:        null
