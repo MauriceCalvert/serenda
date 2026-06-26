@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-06-26 (16:37) — Perf-render BFO consort render + REAPER tool + mix design
+
+**BFO consort render + REAPER render tool + data-driven mix design** (s/bfo-target, rebased onto cb9eff7).
+
+Made the wind sinfonia sing through Orchestral Tools SINE / Berlin Free
+Orchestra (solo flute x3), driven entirely from one command:
+- `data/humanisation/targets/berlin_free_orchestra.yaml`: CC1 dynamics +
+  keyswitch 1/2/3 (C#-2/D-2/D#-2 = SINE Mono/Switch articulations).
+- Articulation: selective melody legato (slurs only stepwise mid-phrase; phrase
+  starts + leaps + repeats re-attack, so the top line breathes, not one slur).
+- Keyswitch phrasing (_apply_keyswitch_phrasing): per-label note length + bite,
+  and the LEAD plays crisp while ACCOMPANIMENT ducks under it (softer attack +
+  legato glide) so a shared downbeat does not clash. Operator ear-tuned the
+  fills/velocity live (good enough; tuning continues).
+- `tools/reaper_render.py`: generates a .rpp from a saved base project + the
+  per-voice MIDI (FX state cloned verbatim, per-voice channel) and renders
+  headless via `reaper.exe -renderproject` -> WAV in one command (P6 manifest).
+- `docs/Tier3_Design/render_mix_model.md`: the data-driven mix design (target /
+  instrument / ensemble / reaper.yaml axes; the accompaniment duck is DYNAMIC,
+  driven by the composition lead timeline). UNDER OPERATOR REVIEW; not built.
+
+Keyboard + sinfonia .note byte-identical (the work is keyswitch-render-only).
+Tests: 119 pass incl. engraved byte-identity guard (master goldens) + model
+snapshot + new phrasing/target/reaper_render coverage.
+
 ## 2026-06-26 (16:29) — F6 ear-approved; merged master (perf-render) and regenerated sinfonia goldens
 
 Operator approved the F4b consort by ear (the F6 gate). Closing out the contrapuntal-function model.
