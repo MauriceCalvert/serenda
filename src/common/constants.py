@@ -87,6 +87,12 @@ NOTE_CSV_DECIMALS: int = 4
 # instrument 7 = harpsichord; program_change values are 0-based.
 MIDI_PROGRAM_HARPSICHORD: int = 6
 
+# The maximum value of a 7-bit MIDI data byte (velocity, CC value, note number).
+# Normative and shared by the render layer (target descriptors, the control-curve
+# realisation, the CC/keyswitch emitter), so it lives here rather than being
+# re-stated per module (A007 / tiered-constants ruling).
+MIDI_DATA_MAX: int = 127
+
 # ---------------------------------------------------------------------------
 # HarmonicGrid (v1_2_plan Phase H; docs/Tier4_Specs/harmonic_grid.md)
 # ---------------------------------------------------------------------------

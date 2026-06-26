@@ -16,6 +16,150 @@ Bob: the consort now realises differentiated contrapuntal functions -- the lowes
 
 Operator must run (out of band): runtests.cmd; the two byte-identity guards (the 7 cs_* reds = known #0102 baseline; the SINFONIA golden is now LEGITIMATELY red -- consort output changed by design, regenerate only after the F6 ear gate, do NOT mistake it for a regression); the F4a degeneracy guard; the model snapshot. NEXT: F6 (operator-gated ear) -- audition the consort (the lab re-render carries GM programs, #0104), ear-tune the preference weights / lead_tenure_target / tessitura bands / walking-filler magnitudes, and judge whether the consort sings.
 
+## 2026-06-26 (00:51) — Perf-render review hardening — reprise-label keyswitch fix + missing reject fixtures
+
+**Review hardening** of the performance-render build (s/performance-render), from an adversarial diff review.
+
+- HIGH (latent): keyswitch labels went stale through _expand_reprises â€” a
+  keyswitch render of a REPRISING genre (e.g. minuet + sine_baroque) dropped
+  keyswitches on every repeated note (label keyed by pre-reprise tick).
+  `_expand_reprise_labels` now remaps labels through the SAME A004 transform as
+  the events; wired into compose. Fixture: check_reprise_labels_follow_the_repeat.
+  (Byte-identity unaffected: corpus uses target=None; the dynamic CC was already
+  built post-reprise.)
+- MED: documented the deliberate cross-voice chord-roll scope (any 3+ simultaneity
+  on a chord-roll target = a chord to spread, the harpsichord idiom; consorts opt
+  out via chord_roll_ms 0).
+- MED: added the three missing rejecting fixtures (negative chord_roll_ms,
+  cc_resolution<1, velocity-mode carrying expression_cc) â€” all validators now
+  ship a fixture they must reject.
+- LOW: keyswitch velocity 1 -> named _KEYSWITCH_VELOCITY.
+
+Verification: 108 passed (all perf-render + humanisation/driver/midi regression +
+CP-SAT model snapshot + the FULL engraved keyboard byte-identity guard, all 5
+corpus inputs green). The only suite reds are the 11 pre-existing #0102 CS/sg
+failures (red on master, untouched by this render work).
+
+## 2026-06-26 (00:39) — Perf-render P4 — chord roll + voicing + END Bob/Chaz checkpoint (P0-P4 pass the ear)
+
+**Phase P4 of the performance-render build â€” chord roll + voicing** (s/performance-render).
+
+`_apply_chord_roll` (exordium_writer.py): a block chord â€” >= _BLOCK_CHORD_MIN_NOTES
+(3) notes attacking at one tick â€” is spread by the target chord_roll_ms per note
+(lowest-first for direction up) and the top note velocity is lifted. Fires only
+for a target with chord_roll_ms>0 and only on 3+ verticals, so target=None (the
+corpus) and every <=2-voice contrapuntal genre stay byte-identical. Tests:
+perf_render_chord_roll (block-chord stagger 0/9/18 ticks, top lift, direction
+down, 2-note vertical byte-identical, consort no-roll). All perf-render 54 pass.
+
+FINAL PIPELINE (tools/perf_render_audition.py, seed 42): sinfonia x{sine,gm},
+invention/pianoteq, chaconne/pianoteq.
+- sinfonia/sine: CC1 ch0 60-95 / ch1 47-74 / ch2 39-63; bloom 77->86->78;
+  KEYSWITCHES FIRE 69/19/16 (P3 end-to-end).
+- invention/pianoteq + chaconne/pianoteq: no CC, block-chord spreads 0 (both are
+  2-voice contrapuntal -> byte-identical; P4 dormant, as designed).
+
+END BOB (perceptual): The wind blooms and eases as at P2, the three voices hold
+three balanced loudness tiers, the dynamic rides the phrase (no wah-wah). New:
+articulation now READS â€” the top line arms legato/staccato (69 changes), inner
+voices crisp up on fast notes (19, 16); the line speaks legato where it sings and
+detaches where it scurries. I listened for the harpsichord chord-spread; it does
+not appear on these two keyboard pieces, which is right â€” both are two-voice
+counterpoint, no block chords to roll, so the harpsichord plays exactly as
+before. Keyboard untouched by ear. Verdict: P0-P4 pass the ear. Standing watches
+(taste, operator): the bass softest CC (~39) is hushed; only the top voice draws
+legato keyswitches (inner voices detach only on fast notes).
+
+END CHAZ (architectural): keyswitches fire <- articulation_label + _build_render
+_curves wire labels into VoiceCurves for the keyswitch target; the label key
+int(_to_fraction(onset)*1920) equals _write_mid _to_ticks(onset), so they align.
+inner voices fire only staccato <- is_melody is voice==0, so the legato rule fires
+only on the top voice. 0 chord spreads <- _apply_chord_roll needs 3 simultaneous
+attacks; the keyboard genres render 2 channels, so no vertical reaches 3 â€” the
+same gate that guarantees contrapuntal byte-identity. keyboard unchanged <-
+velocity-mode builds no curves and rolls nothing on <3 verticals; corpus passes
+target=None. WAV not produced: fluidsynth absent in this env (gitignored);
+per-voice audition MIDI delivered, operator renders via SINE/fluidsynth.
+
+## 2026-06-26 (00:31) — Perf-render P3 — articulation labels + keyswitch wiring (gate unchanged, keyboard byte-identical)
+
+**Phase P3 of the performance-render build â€” articulation labels + keyswitches** (s/performance-render).
+
+`articulation_label` (src/humanisation/articulation.py): a priority-ordered
+declarative rule list (A001) picks an abstract label â€” resolution/peak sing ->
+tenuto, fast -> staccato, leap -> non_legato, melody -> legato, else non_legato
+â€” agreeing with the duration gate (overlap/keyswitch consistent). The duration
+gate itself is UNCHANGED, so the keyboard stays byte-identical.
+`humanise_with_labels` (engine.py): returns the SAME HumanisedNote list as
+humanise (proven equal in test) plus per-voice labels keyed by humanised onset
+tick; humanise() now delegates. Driver: humanise_events_and_labels_from_sidecar
++ _build_render_curves wire labels into VoiceCurves ONLY for a keyswitch-mode
+target (None for velocity/duration -> byte-identity). Tests:
+perf_render_articulation (label precedence, humanise-equivalence, driver wiring)
+â€” 39 pass with humanisation/emit/dynamics regression. End-to-end keyswitch
+emission confirmed in the final P0-P4 audition.
+
+## 2026-06-26 (00:20) — Perf-render P2 — dynamics-as-curve + Bob/Chaz checkpoint (wind alive, keyboard byte-identical)
+
+**Phase P2 of the performance-render build â€” dynamics as a curve** (s/performance-render).
+
+`build_dynamic_curves` (src/humanisation/curve.py): per-voice polyline through
+note onsets at velocity/127 (so curve.sample(onset) recovers the velocity â€” the
+byte-identity anchor), plus a within-note messa di voce on EXPOSED SUSTAINED
+notes only (gated on _BLOOM_MIN_DURATION; suppressed for connected notes via
+_BLOOM_CONNECT_GAP_RATIO â€” the wah-wah guard). The velocities already carry the
+five dynamics models, so the polyline IS the phrase contour. Threaded through
+compose() via a new `target` param (default None = byte-identical corpus);
+cc-mode targets build curves from the FINAL post-reprise events. Shared
+MIDI_DATA_MAX hoisted to common/constants (A007). Tests: perf_render_dynamics
+(sample-at-onset identity, wah-wah guard, exposed-vs-connected bloom, CC stream)
++ rows 2-6; all perf-render 32 pass; humanisation/midi/driver + model-snapshot +
+invention .note guard green.
+
+PIPELINE (tools/perf_render_audition.py): sinfonia x{sine,gm} + invention
+x{pianoteq,gm}, seed 42 C. Data:
+- sinfonia/sine CC1: ch0 27 distinct 60-95, ch1 23 distinct 47-74, ch2 21
+  distinct 39-63; longest top note 77->86->78 = bloom (rises then falls).
+- invention/pianoteq: NO CC (velocity mode, byte-identity reference).
+
+BOB (perceptual): The held top note now swells and eases â€” soft attack, fuller
+middle, settles back (the messa di voce the wind lacked; before it just sat).
+The three voices sit in three overlapping loudness tiers: top brightest, middle
+singing clearly a step below, bass quietest but never silent â€” no inner voice
+drops out. The loudness drifts with the PHRASE, not the note: no per-note
+wah-wah (few distinct levels over many notes). The harpsichord invention is
+untouched. One ear-watch (low confidence, taste not fault): the bass softest
+moments are quite hushed. Verdict: the wind is alive; keyboard unchanged; P2
+passes the ear.
+
+CHAZ (architectural): swell <- _voice_breakpoints bloom + _dynamic_cc_points
+densify. three tiers <- velocity carries _balance_offsets, curve onset =
+velocity/127 (single source of truth, not re-derived). no wah-wah <- onset-only
+contour + bloom gated to long exposed notes. keyboard unchanged <- velocity-mode
+target => no curves built, _write_mid byte-identity branch (guards green). bass
+floor = vmin/127 (~39); lifting it is a data/humanisation tuning knob, operator
+taste, not a defect.
+
+## 2026-06-26 (00:03) — Perf-render P1 — curve/keyswitch emitter, off by default (byte-identical)
+
+**Phase P1 of the performance-render build** (the keystone) â€” branch s/performance-render.
+
+Extended `_write_mid` (src/exordium/exordium_writer.py) with optional `target:
+RenderTarget` + `curves: dict[int, VoiceCurves]` params (spec Â§3):
+- cc-mode target + per-voice dynamic curve -> densified dynamic CC stream
+  (`_dynamic_cc_points`, breakpoints not spam, consecutive de-dup, onset point
+  first so it precedes the note_on) + a fixed expression-CC trim.
+- keyswitch-mode target + per-voice articulation labels -> `_append_keyswitch`
+  fires the mapped out-of-range note a tick before onset (vel 1); unmapped
+  label = silent no-op.
+- kind_order extended (cc/ks = 0, alongside note_off; note_on = 1), so with no
+  target the note ordering and bytes are UNCHANGED.
+BYTE-IDENTITY KEYSTONE verified: a keyboard event list with target=None and
+with a velocity-mode target carrying a curve emit identical bytes.
+Tests: perf_render_emit_test.py (spec Â§5 rows 2-6) 6 + midi_writer 4 = 10 pass.
+Guards: model-snapshot + invention_C_42 .note guard green (composition untouched,
+compose still calls _write_mid with no target).
+
 ## 2026-06-25 (23:57) — F5 tessitura pass (contrapuntal-function model)
 
 Built F5 of the contrapuntal-function model (docs/Tier3_Design/contrapuntal_function_model.md section 3.6) on s/cfunction. OFF the live path, byte-identical; the live wiring is F4b.
@@ -34,6 +178,20 @@ Operator must run (out of band, per "never run the suite"): runtests.cmd; the tw
 
 NEXT: F4b (executor structural + live wiring) -- the output-changing phase: switch the joint solve's merged-onset source to contribution.grid (heterogeneous grids, FD-10), turn on the computed walking/filler grids, thread lead_material (FD-5), and the F2 live wiring (FormalPlan FunctionSchedule field + phrase-grid sourcing + SEED_FORM_FUNCTION_SALT). Then F6 (operator-gated ear).
 
+## 2026-06-25 (23:56) — Perf-render P0 — target descriptor layer
+
+**Phase P0 of the performance-render build** (branch s/performance-render).
+
+Landed the target descriptor layer, wired to nothing yet (pure new code):
+- `src/humanisation/curve.py` â€” `ControlCurve` (breakpoint, piecewise-linear,
+  [0,1] intensity; single-breakpoint = the keyboard constant) + `Breakpoint`,
+  `constant_curve`. Falsifiable: rejects empty/non-monotonic/out-of-range.
+- `src/humanisation/target.py` â€” `RenderTarget` (validation in `__post_init__`,
+  L017), `VoiceCurves`, `build_target`, `load_target`. dynamic.mode encodes the
+  plucked/sustained split.
+- `data/humanisation/targets/{pianoteq_harpsichord,sine_baroque,gm_soundfont}.yaml`.
+- Tests: curve_test.py + target_test.py (spec Â§5 row 1 rejections + the three
+  shipped descriptors accepted). 21 passed.
 ## 2026-06-25 (23:26) — F4a: solve_episode_joint re-sourced from realiser contributions (byte-identical)
 
 F4 split into F4a (refactor, byte-identical) and F4b (behaviour, output-changing),

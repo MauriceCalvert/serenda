@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import _ROOT, MIDI_PROGRAM_HARPSICHORD
+from common.constants import _ROOT, MIDI_DATA_MAX, MIDI_PROGRAM_HARPSICHORD
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
@@ -39,6 +39,8 @@ from exordium.exordium_recipe import load_recipe, resolve_recipe
 from subject_generator.subject_yaml import save_subject_yaml
 from subject_generator.cells import Cell
 from subject_generator.generate import generate
+from humanisation.curve import ControlCurve
+from humanisation.target import RenderTarget, VoiceCurves
 from subject_generator.subject_writer import (
     _Event,
     _add_voice,
@@ -49,6 +51,7 @@ from subject_generator.subject_writer import (
     GENRES_DIR,
     AFFECTS_DIR,
     TICKS_PER_QUARTER,
+    TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
 
@@ -100,6 +103,27 @@ FLOOR_DEFICIT_LINEAR: float = 50.0
 # Cell parade settings.
 CELL_PARADE_MAX_PAIRS: int = 100
 CELL_PARADE_GAP: Fraction = Fraction(1)  # one whole-note gap between clips
+
+# CC11 (expression) baseline for a sustained target that carries an expression
+# trim: a fixed level near the top so the dynamic CC (e.g. CC1) shapes the bloom
+# on top of it, not against it (spec 3.1). Used only by the target-agnostic
+# CC/keyswitch path of `_write_mid`; the keyboard byte-identity path never
+# reaches it.
+_EXPRESSION_TRIM_VALUE: int = 100
+
+# Chord roll + voicing (perf-render P4). A block chord — a vertical of at least
+# this many notes attacking at one tick — is spread by the target's
+# chord_roll_ms per note (lowest-first for direction up) and its top note's
+# velocity is lifted. A 2-note contrapuntal vertical stays unrolled, so a
+# non-chordal keyboard genre is byte-identical through any target; and with
+# target=None (the corpus path) the roll never runs at all.
+_BLOCK_CHORD_MIN_NOTES: int = 3
+_TOP_OF_CHORD_VELOCITY_LIFT: int = 6
+_MS_PER_MINUTE: int = 60_000
+
+# A keyswitch note carries no audible velocity of its own (it only selects a
+# sample); the spec fixes it at 1 so it is never mistaken for a played note.
+_KEYSWITCH_VELOCITY: int = 1
 
 
 # ---------------------------------------------------------------------------
@@ -596,6 +620,140 @@ def _build_cell_parade_events(
 # ---------------------------------------------------------------------------
 
 
+def _apply_chord_roll(
+    events: list[_Event],
+    target: RenderTarget | None,
+    tempo_bpm: int,
+) -> list[_Event]:
+    """Spread block chords (perf-render P4): a vertical of at least
+    `_BLOCK_CHORD_MIN_NOTES` notes attacking at one tick is staggered by the
+    target's `chord_roll_ms` per note (lowest-first for direction up, highest
+    first for down), and the top note's velocity is lifted. `target=None`, a zero
+    `chord_roll_ms`, or a texture with no block chords leaves the events
+    untouched — so the corpus path and every contrapuntal genre are
+    byte-identical.
+
+    Scope is deliberate: a vertical is grouped by onset tick ACROSS voices, so
+    any simultaneity of 3+ attacks on a chord-roll target is treated as a chord
+    to spread — this is the harpsichord idiom (the player rolls the chord
+    whatever its voice-leading origin). A consort opts out the right way, by
+    having no `chord_roll` in its descriptor (`chord_roll_ms` 0), so independent
+    wind/string lines are never desynchronised."""
+    if target is None or target.chord_roll_ms <= 0.0:
+        return events
+    roll_ticks: int = round(
+        target.chord_roll_ms * TICKS_PER_QUARTER * tempo_bpm / _MS_PER_MINUTE)
+    if roll_ticks <= 0:
+        return events
+    by_onset: dict[int, list[int]] = {}
+    for i, ev in enumerate(events):
+        by_onset.setdefault(_to_ticks(ev.onset), []).append(i)
+    out: list[_Event] = list(events)
+    for indices in by_onset.values():
+        if len(indices) < _BLOCK_CHORD_MIN_NOTES:
+            continue
+        ordered: list[int] = sorted(
+            indices, key=lambda i: events[i].pitch,
+            reverse=not target.chord_roll_up)
+        top_index: int = max(indices, key=lambda i: events[i].pitch)
+        for rank, i in enumerate(ordered):
+            ev: _Event = events[i]
+            delay: Fraction = Fraction(rank * roll_ticks, TICKS_PER_WHOLE)
+            velocity: int = (
+                min(MIDI_DATA_MAX, ev.velocity + _TOP_OF_CHORD_VELOCITY_LIFT)
+                if i == top_index else ev.velocity
+            )
+            out[i] = _Event(
+                onset=ev.onset + delay, duration=ev.duration, pitch=ev.pitch,
+                channel=ev.channel, velocity=velocity)
+    return out
+
+
+def _dynamic_cc_points(
+    chan_events: list[_Event],
+    curve: ControlCurve,
+    resolution: int,
+) -> list[tuple[int, int]]:
+    """Densify `curve` to (tick, value 0..127) CC points within each note's
+    sounding span at `resolution` points per whole-note, de-duplicating
+    consecutive identical values so the stream stays breakpoints, not CC spam
+    (perf-render spec 3.3). The point at each note's onset comes first, so
+    (sorted before the note_on) the voice's level is set as the note attacks."""
+    step: Fraction = Fraction(1, resolution)
+    points: list[tuple[int, int]] = []
+    last_value: int | None = None
+    for ev in sorted(chan_events, key=lambda e: e.onset):
+        end: Fraction = ev.onset + ev.duration
+        first_k: int = ev.onset // step + 1   # first grid index past the onset
+        last_k: int = end // step             # last grid index within the span
+        grid: list[Fraction] = [ev.onset]
+        grid.extend(j * step for j in range(first_k, last_k + 1))
+        for whole in grid:
+            raw_value: float = curve.sample(whole) * MIDI_DATA_MAX
+            value: int = max(0, min(MIDI_DATA_MAX, round(raw_value)))
+            if value != last_value:
+                points.append((_to_ticks(whole), value))
+                last_value = value
+    return points
+
+
+def _append_keyswitch(
+    raw: list[tuple[int, int, "mido.Message"]],
+    ch: int,
+    onset_tick: int,
+    label: str | None,
+    target: RenderTarget,
+) -> None:
+    """Arm the note's articulation keyswitch a tick before its onset (spec
+    3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
+    channel. An unmapped label (e.g. a gm soundfont's empty map) is a silent
+    no-op — an unsupported feature does nothing, it does not throw."""
+    if label is None:
+        return
+    ks_note: int | None = target.keyswitch.get(label)
+    if ks_note is None:
+        return
+    ks_on: int = max(0, onset_tick - 1)
+    raw.append((ks_on, 0, mido.Message(
+        "note_on", channel=ch, note=ks_note, velocity=_KEYSWITCH_VELOCITY, time=0,
+    )))
+    raw.append((onset_tick, 0, mido.Message(
+        "note_off", channel=ch, note=ks_note, velocity=0, time=0,
+    )))
+
+
+def _append_dynamic_cc(
+    raw: list[tuple[int, int, "mido.Message"]],
+    ch: int,
+    chan_events: list[_Event],
+    curve: ControlCurve,
+    target: RenderTarget,
+) -> None:
+    """Emit the target's dynamic CC stream from the voice's `dynamic` curve,
+    plus a fixed expression trim when the target carries an expression CC
+    (perf-render spec 3.1). The note_on velocity is still written by the
+    caller; loudness now rides the CC."""
+    assert target.dynamic_cc is not None, (
+        f"render target {target.name!r}: cc-mode dynamic emission needs a "
+        f"dynamic_cc (validation should have caught this)"
+    )
+    if target.expression_cc is not None and chan_events:
+        first_tick: int = _to_ticks(
+            min(chan_events, key=lambda e: e.onset).onset)
+        raw.append((first_tick, 0, mido.Message(
+            "control_change", channel=ch, control=target.expression_cc,
+            value=_EXPRESSION_TRIM_VALUE, time=0,
+        )))
+    for tick, value in _dynamic_cc_points(
+        chan_events=chan_events, curve=curve,
+        resolution=target.cc_resolution_per_whole,
+    ):
+        raw.append((tick, 0, mido.Message(
+            "control_change", channel=ch, control=target.dynamic_cc,
+            value=value, time=0,
+        )))
+
+
 def _write_mid(
     events: list[_Event],
     metre: tuple[int, int],
@@ -603,13 +761,29 @@ def _write_mid(
     path: Path,
     tempo_bpm: int,
     programs: dict[int, int] | None = None,
+    target: RenderTarget | None = None,
+    curves: dict[int, VoiceCurves] | None = None,
 ) -> None:
     """Write MIDI file from a raw event list.
 
     `programs` maps a channel (= voice) to its General MIDI program, so a
     consort renders with each voice's own timbre (TV-3). A channel absent from
     the map — and the whole map when None (the keyboard genres and the exordium
-    demos) — keeps the harpsichord, so those renders are unchanged."""
+    demos) — keeps the harpsichord, so those renders are unchanged.
+
+    `target` + `curves` add the target-agnostic performance channel
+    (perf-render spec 3). When a `cc`-mode target is supplied with a per-voice
+    `dynamic` ControlCurve, the curve is densified to the target's dynamic CC;
+    when a `keyswitch`-mode target is supplied with per-voice articulation
+    labels, each labelled note arms its keyswitch a tick before onset. **Absent
+    — or a `velocity`-mode target, or no curve for the voice — the bytes are
+    identical to today**: the keyboard corpus path supplies neither, so the
+    emit branches are skipped and the note ordering is unchanged (kind_order
+    program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears
+    when a target asks for it). Chord roll (perf-render P4) likewise only fires
+    for a target whose chord_roll_ms is positive and only on block chords, so the
+    corpus and every contrapuntal genre keep their onsets."""
+    events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(
@@ -638,9 +812,23 @@ def _write_mid(
             ),
             time=0,
         )))
-        for ev in events:
-            if ev.channel != ch:
-                continue
+        chan_events: list[_Event] = [e for e in events if e.channel == ch]
+        voice_curves: VoiceCurves | None = (
+            curves.get(ch) if curves is not None else None
+        )
+        emit_cc: bool = (
+            target is not None
+            and target.dynamic_mode == "cc"
+            and voice_curves is not None
+            and voice_curves.dynamic is not None
+        )
+        emit_ks: bool = (
+            target is not None
+            and target.artic_mode == "keyswitch"
+            and voice_curves is not None
+            and bool(voice_curves.articulation)
+        )
+        for ev in chan_events:
             abs_on: int = _to_ticks(ev.onset)
             abs_off: int = _to_ticks(ev.onset + ev.duration)
             raw.append((abs_on, 1, mido.Message(
@@ -649,6 +837,19 @@ def _write_mid(
             raw.append((abs_off, 0, mido.Message(
                 "note_off", channel=ch, note=ev.pitch, velocity=0, time=0,
             )))
+            if emit_ks:
+                assert voice_curves is not None  # narrowed by emit_ks
+                _append_keyswitch(
+                    raw=raw, ch=ch, onset_tick=abs_on,
+                    label=voice_curves.articulation.get(abs_on),
+                    target=target,
+                )
+        if emit_cc:
+            assert voice_curves is not None and voice_curves.dynamic is not None
+            _append_dynamic_cc(
+                raw=raw, ch=ch, chan_events=chan_events,
+                curve=voice_curves.dynamic, target=target,
+            )
         raw.sort(key=lambda x: (x[0], x[1]))
         track = mido.MidiTrack()
         prev: int = 0

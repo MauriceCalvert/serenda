@@ -31,6 +31,7 @@ from common.constants import (
     CADENCE_TEMPLATES_PATH,
     DEFAULT_TEMPO_BPM,
     HUMANISATION_DEFAULT_PROFILE,
+    HUMANISATION_TICKS_PER_WHOLE,
     INSTRUMENTS_DIR,
     MIDI_PROGRAM_HARPSICHORD,
     SEED_FORM_FUNCTION_SALT,
@@ -49,6 +50,9 @@ from planner.function_preferences import build_function_schedule
 from planner.function_schedule import ScheduledFunctions
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
+from humanisation.curve import ControlCurve, build_dynamic_curves
+from humanisation.engine import humanise_with_labels
+from humanisation.target import RenderTarget, VoiceCurves
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
@@ -398,13 +402,18 @@ def programs_from_sidecar(sidecar: dict) -> dict[int, int] | None:
     return {int(v): int(p) for v, p in raw.items()}
 
 
-def humanise_events_from_sidecar(
+def humanise_events_and_labels_from_sidecar(
     sidecar: dict, intensity: float,
-) -> list[_Event]:
+) -> tuple[list[_Event], dict[int, dict[int, str]]]:
     """Re-run the humanisation pass from a persisted sidecar at the given
-    intensity, producing MIDI events. Shared by compose (fresh sidecar)
-    and the lab's intensity slider (stored sidecar) — one code path, so
-    the slider hears exactly what compose would render at that value."""
+    intensity, producing MIDI events AND the per-voice abstract articulation
+    labels (perf-render P3, keyed by humanised onset tick). Shared by compose
+    (fresh sidecar) and the lab's intensity slider (stored sidecar) — one code
+    path, so the slider hears exactly what compose would render at that value.
+    The labels (and, in compose, the dynamic curve) are recomputed here rather
+    than stored in the sidecar JSON, because they depend on the replay
+    intensity — a statically stored curve would be wrong at any other slider
+    position."""
     instrument, _, style = str(sidecar["profile"]).partition("/")
     profile = load_profile(instrument=instrument, style=style)
     notes: list[_SidecarNote] = [
@@ -422,7 +431,7 @@ def humanise_events_from_sidecar(
         for p in sidecar["phrases"]
     ]
     thematic = [(float(a), float(b)) for a, b in sidecar["thematic_spans"]]
-    performed = humanise(
+    performed, labels = humanise_with_labels(
         notes=notes,
         base_velocity=base_velocity,
         profile=profile,
@@ -433,13 +442,54 @@ def humanise_events_from_sidecar(
         thematic_spans=thematic,
         intensity=intensity,
     )
-    return [
+    events: list[_Event] = [
         _Event(
             onset=p.onset, duration=p.duration, pitch=p.pitch,
             channel=p.voice, velocity=p.velocity,
         )
         for p in performed
     ]
+    return events, labels
+
+
+def humanise_events_from_sidecar(
+    sidecar: dict, intensity: float,
+) -> list[_Event]:
+    """The events-only sidecar replay (back-compat for the lab and tests). See
+    `humanise_events_and_labels_from_sidecar`."""
+    events, _labels = humanise_events_and_labels_from_sidecar(
+        sidecar=sidecar, intensity=intensity)
+    return events
+
+
+def _build_render_curves(
+    target: RenderTarget | None,
+    events: list[_Event],
+    labels_by_voice: dict[int, dict[int, str]],
+) -> dict[int, VoiceCurves] | None:
+    """The per-voice curves/labels the writer needs for a render target
+    (perf-render P2/P3). `None` for `target=None` or a velocity+duration target
+    (the keyboard byte-identity path): nothing for the writer to emit. A cc-mode
+    target gets the dynamic curve (built from the final events); a keyswitch-mode
+    target gets the articulation labels."""
+    if target is None:
+        return None
+    want_cc: bool = target.dynamic_mode == "cc"
+    want_ks: bool = target.artic_mode == "keyswitch"
+    if not (want_cc or want_ks):
+        return None
+    dynamic: dict[int, ControlCurve] = (
+        build_dynamic_curves(events) if want_cc else {})
+    voices: set[int] = set(dynamic)
+    if want_ks:
+        voices |= set(labels_by_voice)
+    return {
+        voice: VoiceCurves(
+            dynamic=dynamic.get(voice),
+            articulation=labels_by_voice.get(voice, {}) if want_ks else {},
+        )
+        for voice in voices
+    }
 
 
 def _by_voice_sorted(notes: list[Note]) -> dict[int, list[Note]]:
@@ -544,6 +594,41 @@ def _expand_reprises(
     return out
 
 
+def _expand_reprise_labels(
+    labels_by_voice: dict[int, dict[int, str]],
+    reprises: list[tuple[int, int]],
+    bar_length: Fraction,
+) -> dict[int, dict[int, str]]:
+    """Remap the articulation labels through the SAME reprise transform as
+    `_expand_reprises` (A004), so a label still lines up with its note's
+    post-reprise onset tick. Without this, a keyswitch-mode render of a
+    reprising genre would drop the keyswitch on every repeated note (the label
+    key would still point at the pre-reprise tick). Mirrors `_expand_reprises`
+    note-for-note: each segment is sounded twice, the label onset (tick on the
+    humanisation grid) carried by `cursor + (onset - seg_start)` and re-ticked
+    exactly as the event is."""
+    if not reprises:
+        return labels_by_voice
+    out: dict[int, dict[int, str]] = {}
+    cursor: Fraction = Fraction(0)
+    for start_bar, end_bar in reprises:
+        seg_start: Fraction = (start_bar - 1) * bar_length
+        seg_end: Fraction = end_bar * bar_length
+        seg_len: Fraction = seg_end - seg_start
+        for _pass in range(2):
+            for voice, labels in labels_by_voice.items():
+                voice_out: dict[int, str] = out.setdefault(voice, {})
+                for tick, label in labels.items():
+                    onset: Fraction = Fraction(tick, HUMANISATION_TICKS_PER_WHOLE)
+                    if seg_start <= onset < seg_end:
+                        new_onset: Fraction = cursor + (onset - seg_start)
+                        new_tick: int = int(
+                            new_onset * HUMANISATION_TICKS_PER_WHOLE)
+                        voice_out[new_tick] = label
+            cursor += seg_len
+    return out
+
+
 def _faults_to_trace(
     faults: list[PieceFault],
     bl: Fraction,
@@ -569,6 +654,7 @@ def compose(
     total_bars: int | None = None,
     trace: bool = True,
     humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
+    target: RenderTarget | None = None,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -582,6 +668,14 @@ def compose(
     checker and the scorer all keep the mechanical timing, because the
     performance shaping is a render-time concern, not a compositional
     one. Pass `humanise_profile=None` to render a mechanical .mid.
+
+    `target` (a RenderTarget) selects the render engine's dialect
+    (perf-render spec). The default `None` is byte-identical to today: no
+    CC, the keyboard corpus path. A `cc`-mode target (SINE / a GM
+    soundfont) makes the rendered .mid carry the per-voice dynamic curve as
+    its dynamic CC; a `velocity`-mode target (the harpsichord) emits no CC
+    and stays byte-identical. The .note and the guards are untouched either
+    way — only the rendered .mid changes, and only where the target asks.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -786,6 +880,7 @@ def compose(
         # The .note artifact stays mechanical (it is the composition); only
         # the rendered .mid carries the performance shaping when requested.
         mid_events: list[_Event] = note_events
+        labels_by_voice: dict[int, dict[int, str]] = {}
         if humanise_profile is not None:
             sidecar: dict = build_humanise_sidecar(
                 notes=all_notes,
@@ -799,22 +894,42 @@ def compose(
                 programs=programs,
             )
             # Persist the replay record so the lab can re-humanise at a new
-            # intensity without recomposing (listen-loop), then render.
+            # intensity without recomposing (listen-loop), then render. The
+            # dynamic curve and articulation labels are recomputed from this
+            # record per intensity, not stored (they are intensity-dependent).
             (output_dir / f"{trace_name}.humanise.json").write_text(
                 json.dumps(sidecar), encoding="utf-8",
             )
-            mid_events = humanise_events_from_sidecar(
-                sidecar, brief.humanisation_intensity,
+            mid_events, labels_by_voice = (
+                humanise_events_and_labels_from_sidecar(
+                    sidecar, brief.humanisation_intensity,
+                )
             )
         # Repeats are performance, not composition (A004): the .note stays
         # each-section-once (it is the composition); only the rendered .mid
         # sounds the model's reprised sections twice (the binary dance's
-        # ‖: A :‖: B :‖). No-op for the through-composed models.
+        # ‖: A :‖: B :‖). No-op for the through-composed models. The
+        # articulation labels ride the SAME transform so a keyswitch render of
+        # a reprising genre keeps its keyswitches on the repeated material.
+        reprises: list[tuple[int, int]] = model.reprise_bars(plan=plan)
         mid_events = _expand_reprises(
             events=mid_events,
-            reprises=model.reprise_bars(plan=plan),
+            reprises=reprises,
             bar_length=bl,
         )
+        labels_by_voice = _expand_reprise_labels(
+            labels_by_voice=labels_by_voice,
+            reprises=reprises,
+            bar_length=bl,
+        )
+        # Performance-render: a sustained (cc-mode) target gets the per-voice
+        # dynamic curve, derived from the FINAL (post-reprise) events; a
+        # keyswitch-mode target gets the articulation labels. A velocity+duration
+        # target (the keyboard default) and target=None get neither, so the
+        # bytes do not move (byte-identity). The curve/labels are recomputed,
+        # never statically stored (intensity-dependent).
+        render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
+            target=target, events=mid_events, labels_by_voice=labels_by_voice)
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         _write_note(events=note_events, metre=brief.metre, path=note_path)
@@ -825,6 +940,8 @@ def compose(
             path=mid_path,
             tempo_bpm=tempo,
             programs=programs,
+            target=target,
+            curves=render_curves,
         )
         _logger.info("wrote %s and %s", note_path, mid_path)
 
