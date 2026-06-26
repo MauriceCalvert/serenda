@@ -1,5 +1,15 @@
 # Completed
 
+## 2026-06-26 (16:29) — F6 ear-approved; merged master (perf-render) and regenerated sinfonia goldens
+
+Operator approved the F4b consort by ear (the F6 gate). Closing out the contrapuntal-function model.
+
+- Master had advanced to 3dfed77 (perf-render P0-P4) while the model was built. Merged master into s/cfunction (merge 3299389); 3 conflicting files resolved: driver.py (kept F0.b's programs_from_sidecar + adopted perf-render's humanise_events_and_labels_from_sidecar rename + combined programs/target/curves in _write_mid), common/constants.py (auto, additive), completed.md (timestamp-interleaved both heads, newest first).
+- Re-verified byte-identity on the MERGED tree: invention_C_7 / invention_G_42 / fugue_2_Cm_7 / full_C_7 are bit-identical to master (perf-render is .note-identical, F4b never touches keyboard); the sinfonia matches the approved F4b output.
+- Regenerated the 4 SINFONIA byte-identity goldens to the approved consort output (sinfonia_C_42 main guard + sinfonia_C_7/Em_42/G_7 cs guard). sinfonia_C_42's golden was master's output (green pre-F4b) -> its change is purely the approved consort. The keyboard goldens (invention/fugue/full) + the sg_generate reds are LEFT as the operator's deferred #0092/#0102 baseline -- not the consort, byte-identical to master, untouched.
+
+NEXT: atomic ff master -> s/cfunction tip; prune the worktree. Operator runs the slow guard to confirm (sinfonia now green; the #0102 keyboard/CS reds remain their separate open item).
+
 ## 2026-06-26 (01:36) — F4b structural turn-on + live wiring (contrapuntal-function model)
 
 Built F4b of the contrapuntal-function model (docs/Tier3_Design/contrapuntal_function_model.md sections 3.4-3.5) on s/cfunction. The OUTPUT-CHANGING executor turn-on + F2 live wiring for the consort. Hardened against a find-the-holes design pass (4 blockers caught before coding) and a 3-lens adversarial review (3 must-fixes applied).
