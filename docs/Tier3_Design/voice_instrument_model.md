@@ -114,6 +114,15 @@ load with a message that names the missing file. When `forces:` is
 absent the binding defaults to the harpsichord pair (the duet), so every
 pre-Forces genre is unchanged.
 
+> **Superseded at M2 by `ensemble:`** (render-mix model, RATIFIED 2026-06-26,
+> `render_mix_model.md` §4 / `Tier4_Specs/render_mix.md` §2). A genre will name
+> `ensemble: <name>` and a first-class `data/ensembles/<name>.yaml` becomes the
+> single source of truth for the binding — the same top-to-bottom `forces[i]`
+> map, plus the render-time mix (profile / pan / send / duck). The loader splits
+> it across the A005 line, handing the planner the `instrument` stems *only*.
+> `forces:` remains the description here until M2 lands; the binding map is
+> identical, so the migration is byte-identical.
+
 ### Physical instrument identity (`Instrument.body`)
 
 Two bindings can name the **same physical instrument** — a keyboard's

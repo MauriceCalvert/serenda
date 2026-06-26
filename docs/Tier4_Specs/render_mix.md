@@ -1,0 +1,370 @@
+# Spec — Render Mix (instrument / ensemble / host)
+
+Design: `docs/Tier3_Design/render_mix_model.md` (RATIFIED 2026-06-26). This spec
+pins the field-level data contracts, the lead-timeline resolver, and the
+realise-to-REAPER rules. Normative where it says MUST; everything is **defensive
+against faulty external YAML** (CLAUDE.md Coding — obvious defaults, else throw
+with a message that makes the fix obvious).
+
+The render-mix layer adds three descriptors to the existing **target** descriptor
+(`docs/Tier4_Specs/performance_render.md`, unchanged here):
+
+| descriptor | file | crosses A005? |
+|---|---|---|
+| instrument mix (§1) | `data/humanisation/mix/<instrument>.yaml` | no — render-only |
+| ensemble (§2) | `data/ensembles/<name>.yaml` | **the `instrument` binding does**; the rest is render-only |
+| REAPER host (§3) | `reaper.yaml` | no — machine adapter (A006) |
+
+All values below are a pure function of the composition + the four descriptors;
+no RNG in this layer (§7). The engraved `.note` and the CP-SAT snapshot are
+untouched by every rule here — the mix is post-engraving.
+
+---
+
+## 1. Instrument mix (`data/humanisation/mix/<instrument>.yaml`)
+
+The articulation character: played note length as a fraction of the gap to the
+next onset in the same voice. Portable — no machine paths.
+
+```
+ArticFill = frozen dataclass:
+    fill:           Fraction          # > 0; played length / inter-onset
+    velocity_boost: int = 0           # >= 0; added to note_on velocity (lead only)
+
+InstrumentMix = frozen dataclass:
+    name:           str
+    by_label:       dict[str, ArticFill]   # label -> fill; labels ⊆ ARTIC_LABELS
+    default_fill:   Fraction          # unlabelled / unknown label
+    rest_threshold: Fraction          # in (0, 1)
+```
+
+`ARTIC_LABELS = {legato, tenuto, staccato, non_legato}` — the set the performance
+layer already chooses (`articulation_label`). The shipped `bfo_solo_flute.yaml`
+reproduces today's `exordium_writer` constants exactly (§8): legato 0.60,
+non_legato/default 0.40, tenuto 0.55, staccato 0.20 + boost 20, rest_threshold
+0.30.
+
+### 1.1 Validation (falsifiable — a fixture MUST exist that each rejects)
+
+- every `fill` > 0; a `fill <= 0` throws naming the label (a zero-length note is
+  never intended — a real rest is handled by `rest_threshold`, not `fill: 0`).
+- `fill` MUST be `<= MAX_FILL` (= 2.0): a fill above 2 is an authoring slip, not
+  a 3× overlap.
+- `velocity_boost` in `0..MIDI_DATA_MAX`; default 0.
+- every key in `by_label` ∈ `ARTIC_LABELS`; an unknown label throws naming it and
+  listing the legal set (A003 drift guard).
+- `default_fill` > 0 and `<= MAX_FILL`; `rest_threshold` strictly in `(0, 1)`.
+- a missing `by_label` entry for a label ⇒ `default_fill` (not an error — the
+  instrument simply does not distinguish that label).
+
+---
+
+## 2. Ensemble (`data/ensembles/<name>.yaml`)
+
+The single named selection for *who plays what* + how the voices sit together.
+**Supersedes** the genre's inline `forces:` (operator ruling 2026-06-26): a genre
+names `ensemble: <name>` and this file is the source of truth for the binding.
+
+```
+EnsembleVoice = frozen dataclass:
+    index:      int          # 0-based voice slot; top-to-bottom (= old forces[i])
+    instrument: str          # stem in data/instruments/*.yaml      (COMPOSE — A005)
+    profile:    str          # stem in data/humanisation/instruments/*.yaml (RENDER)
+    mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1)
+    pan:        float        # in [-1, 1]; lateral seat
+    send:       float        # in [0, 1]; reverb send = depth (§5.4)
+
+DuckTreatment = frozen dataclass:
+    level_db:      float                       # in [DUCK_DB_MIN, 0]; OWNS balance
+    velocity_trim: int                         # in [0, MAX_TRIM]; attack bite only
+    articulation_override: dict[str, ArticFill] | None   # overlay on the duck's InstrumentMix
+    default_fill_override:  Fraction | None     # overlay on default_fill when ducked
+
+Balance = frozen dataclass:
+    ramp_ms: float                  # >= 0; lead<->duck transition (§4.3)
+    lead:    LeadTreatment          # level_db (in [0, LEAD_DB_MAX]); attack at instrument fills
+    duck:    DuckTreatment
+
+Ensemble = frozen dataclass:
+    name:    str
+    voices:  tuple[EnsembleVoice, ...]    # len == voice_count; index == position
+    balance: Balance
+```
+
+Constants (`common/constants.py` if they carry normative force across the loader
+and the resolver, else module-private): `DUCK_DB_MIN = -24.0`, `LEAD_DB_MAX = 6.0`,
+`MAX_TRIM = 32`, `MAX_RAMP_MS = 2000.0`.
+
+### 2.1 The loader split (the A005-boundary contract — MUST be machine-enforced)
+
+`load_ensemble(name)` MUST return **two distinct surfaces**, never one blended
+object:
+
+```
+EnsembleBinding = frozen dataclass:        # the ONLY thing the planner receives
+    instruments: tuple[str, ...]           # voice index -> instrument stem
+
+EnsembleMix = frozen dataclass:            # the ONLY thing the render layer receives
+    profiles, mixes, pans, sends, balance  # no instrument-compass data
+```
+
+- The planner-facing `EnsembleBinding` carries **instrument stems only** — no
+  `level_db`, `pan`, `send`, `profile`, or `mix`. A render field reaching the
+  planner is the failure this split prevents (it would break byte-reproducibility
+  by perturbing the engraved octave/compass decisions). Falsifiable: a test
+  asserts `EnsembleBinding` exposes no render attribute, and that the function
+  building `Scoring` accepts only `EnsembleBinding`.
+- `EnsembleBinding.instruments` feeds `driver.scoring_from_forces`'s successor
+  (`scoring_from_ensemble`) → `Scoring.assignments` → the #0074 compass clamp,
+  exactly as `forces:` does today. The consort path is unchanged downstream of the
+  binding.
+
+### 2.2 Validation (falsifiable)
+
+- `len(voices) == voice_count` of the selected genre — a 3-voice ensemble on a
+  4-voice genre throws naming **both** counts. (The count guard, §8.1.)
+- `index` values are exactly `0..voice_count-1`, each once; a gap or duplicate
+  throws.
+- every `instrument` resolves to `data/instruments/<stem>.yaml`; every `profile`
+  to `data/humanisation/instruments/<stem>.yaml`; every `mix` to
+  `data/humanisation/mix/<stem>.yaml`. A missing file throws naming the path
+  (the existing `forces:` registry-validation rule, extended to three libraries).
+- `pan` in `[-1, 1]`; `send` in `[0, 1]`; out of range throws.
+- `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
+  `[0, LEAD_DB_MAX]`; `velocity_trim` in `[0, MAX_TRIM]`; `ramp_ms` in
+  `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
+  value is small (§5.1, the ownership rule keeps balance in `level_db`).
+- `articulation_override` keys ⊆ `ARTIC_LABELS` (same guard as §1.1).
+- migration faithfulness: the existing `forces:` corpus expressed as an
+  equivalent ensemble MUST byte-reproduce (the binding is the same map).
+
+---
+
+## 3. REAPER host (`reaper.yaml`)
+
+The machine adapter (A006) — paths and REAPER conventions. The one file the
+domain must not import.
+
+```
+ReaperHost = frozen dataclass:
+    executable:         str            # path to reaper.exe; MUST exist at render time
+    launch_flags:       tuple[str,...] # default (-newinst, -nosplash)
+    render_verb:        str            # default -renderproject
+    channel_per_voice:  bool = True    # voice i -> MIDI channel i+1
+    midi_ppq:           int = 480      # > 0
+    tail_ms:            int = 1500     # >= 0
+    render_format:      str            # "inherit" | "wav24" | "wav16"
+    fx_sources:         dict[str, str] # instrument stem -> saved .rpp (opaque FX state)
+    reverb_bus:         str | None     # saved aux .rpp (ReaVerb+IR+pre-delay+EQ); None disables reverb
+```
+
+### 3.1 Validation
+
+- `executable` and (when set) `reverb_bus` and every `fx_sources` value MUST be
+  existing files **at render time** (not load time — the descriptor may be
+  authored on another machine); a missing path throws naming it.
+- every `instrument` named by the active ensemble MUST have an `fx_sources` entry
+  (else the host cannot realise that voice); a missing entry throws naming the
+  instrument and the ensemble (§5.5, the per-voice base-track requirement).
+- `midi_ppq > 0`; `tail_ms >= 0`; `render_format` ∈ the three literals.
+- `reverb_bus: None` ⇒ reverb disabled (no aux, sends ignored) — a valid, explicit
+  configuration, not an error.
+
+The opaque plugin state (the `<FXCHAIN>` base64 of a SINE instrument or ReaVerb)
+is **referenced, never authored** (design §8.2): the generator copies the chunk
+verbatim and strips per-instance identity (§5.5).
+
+---
+
+## 4. The lead-timeline resolver (`mix/resolve.py`, new)
+
+Builds, per voice, the **mix-level ride** (the duck) from the composition and the
+ensemble. Pure function of `FormalPlan` + `Ensemble` (§7).
+
+### 4.1 The timeline (no assembly — it already exists)
+
+The lead timeline is `FormalPlan.function_schedule` projected through the phrase
+grid:
+
+```
+lead_timeline: list[(span_lo, span_hi, leader)]
+  = [ (phrase.start, phrase.end, function_schedule.lead_for(p))
+      for p, phrase in enumerate(phrase_grid) ]
+```
+
+- `phrase_grid` is `driver._phrase_bounds` (exact `Fraction` spans, contiguous
+  over `[0, total)`).
+- `function_schedule.lead_for(p)` returns the single `lead` voice of phrase `p`
+  (`FunctionSchedule` guarantees **exactly one** — design §5). The timeline is
+  therefore **total and gapless**; there is no fallback case to spec.
+- `LeadSchedule` and `entries.lead_voice` are NOT consulted for the lead — the
+  function schedule subsumes them (design §5).
+
+### 4.2 The subject-statement exemption (stretto)
+
+A voice **stating the subject is never ducked**, even where the function schedule
+marks it non-lead (operator ruling 2026-06-26). The mask is the entry spans:
+
+```
+exempt(voice, t) = any(e.lead_voice == voice and span_of(e) contains t
+                       for e in FormalPlan.entries)
+```
+
+This requires widening `driver._thematic_spans` to carry `lead_voice` (it returns
+`(start, end)` only today). The effective role at `(voice, t)`:
+
+```
+role(voice, t) = LEAD  if voice == lead_timeline.leader_at(t) or exempt(voice, t)
+               = DUCK  otherwise
+```
+
+### 4.3 The mix-level ride + ramp clamp
+
+Per voice, a breakpoint curve in the **dB domain** (reusing the performance
+layer's breakpoint machinery, but valued in `level_db`, not `[0,1]`):
+
+- the curve steps to `balance.lead.level_db` over LEAD spans and
+  `balance.duck.level_db` over DUCK spans for that voice;
+- at each role change (a *handoff* at boundary `b` between adjacent spans of
+  durations `dA`, `dB`), the step is a linear ramp centred on `b` with half-width
+
+  ```
+  h_eff(b) = min(ramp_whole / 2, dA / 2, dB / 2)
+  ```
+
+  where `ramp_whole = ramp_ms / 1000 * (tempo_bpm / 60) / 4` (ms → whole-notes at
+  the piece tempo). Clamping each side to half of **each** adjacent span
+  guarantees two adjacent ramps never overlap and every span keeps a flat plateau
+  at its target level (design §8.4). A handoff between two short spans simply gets
+  a steeper ramp, never a click and never an overshoot.
+
+### 4.4 The ownership rule (design §8.5)
+
+The three attenuators are disentangled — each owns exactly one thing:
+
+- **`level_db` owns balance** — the mix-level ride of §4.3 is the *whole* loudness
+  relief. Nothing else attenuates for balance.
+- **`velocity_trim` owns attack bite** — a DUCK note's `note_on` velocity is
+  `max(1, velocity - velocity_trim)`; kept small, never a second fader.
+- **the `dynamic` (CC1) curve owns shape** — the resolver never writes it.
+
+---
+
+## 5. Realisation
+
+### 5.1 Articulation + velocity (replaces the `_KS_*` constants)
+
+`_apply_keyswitch_phrasing` (perf-render P3) is reparameterised: for each voice it
+reads the voice's `InstrumentMix` and its §4.3 role instead of module constants.
+
+- fill table = `instrument.by_label`, overlaid by `duck.articulation_override`
+  and `default_fill_override` when the role is DUCK;
+- LEAD: a `staccato` note adds `velocity_boost`; DUCK: every note trims
+  `velocity_trim` (§4.4);
+- `rest_threshold` and the "leave a note already followed by a real rest" rule are
+  unchanged (now read from the instrument, not `_KS_REST_THRESHOLD`).
+
+The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
+
+### 5.2 Mix level → automation / CC
+
+- **REAPER host**: the §4.3 dB ride is written as a track **`<VOLENV>`** envelope
+  in the generated `.rpp` — points `(time_s, gain)` with `gain = 10**(level_db/20)`.
+  Exact, visible, and outside the loudness contest (design item 7).
+- **non-REAPER MIDI target**: the same ride densifies to `level_cc` (CC7),
+  `value = round(127 * 10**(level_db/20))` clamped `0..127`, via the existing
+  `_dynamic_cc_points` machinery. CC7 only when no REAPER host is in play.
+
+### 5.3 Pan
+
+`pan` → the track's `VOLPAN` pan field in the generated `.rpp`. Static; never
+changes with the lead.
+
+### 5.4 The shared reverb bus (single-instance invariant)
+
+When `reverb_bus` is set, the generator (`reaper_render.py`):
+
+1. clones `reverb_bus` as **one** aux track (FX chain copied verbatim, identity
+   stripped — §5.5);
+2. emits one `AUXRECV` on that aux per voice track, referencing the voice's track
+   index, with receive volume = the voice's `send` (linear `0..1`); dry stays on
+   the voice track, wet lives only on the bus;
+3. **asserts exactly one reverb aux** for the render. The generator MUST reject
+   any configuration that would produce a per-track reverb (design §6.3). A `send`
+   on a voice with `reverb_bus: None` is ignored (no aux to receive it).
+
+### 5.5 Per-voice base tracks (supersedes clone-one)
+
+`build_project` selects the prototype **per voice** from `fx_sources`:
+`prototype_for(voice.instrument)` parses that instrument's saved `.rpp` once
+(memoised) and uses its `<TRACK>` as the prototype for that voice. Each voice
+track: FX chain copied verbatim, `<TRACK>` GUID dropped, `FXID` leaf lines
+stripped (`_strip_leaf_lines`), so clones/instances coexist with fresh identity.
+The degenerate single-instrument ensemble (all voices one instrument) reduces to
+today's clone-one and MUST byte-reproduce the current BFO `.rpp`.
+
+---
+
+## 6. Determinism
+
+Every rule in §1–§5 is a pure function of the `FormalPlan` (itself deterministic
+past the A005 boundary) and the four descriptors. The lead timeline is a pure
+function of `function_schedule × phrase_grid`; the duck ride is a pure function of
+the timeline + the ensemble; the ramp clamp is arithmetic on span durations. No
+RNG. Two renders of the same piece + descriptors are byte-identical. The mix sits
+past the engraving boundary like the rest of the performance layer (design §7).
+
+---
+
+## 7. Test matrix (each row ships a fixture it must reject/accept)
+
+1. **Instrument-mix loader rejects**: `fill: 0`; `fill: 2.5`; `velocity_boost:
+   200`; an unknown label key; `rest_threshold: 0`; `rest_threshold: 1`.
+2. **Ensemble loader rejects**: `len(voices) != voice_count` (names both); a
+   duplicate/missing `index`; a `pan: 1.5`; a `send: -0.1`; a `duck.level_db: 4`
+   (positive); a missing `instrument`/`profile`/`mix` file.
+3. **Loader split**: `EnsembleBinding` exposes no render attribute; the
+   `Scoring`-building function type-rejects an `EnsembleMix`. (The A005-boundary
+   guard, §2.1.)
+4. **Migration byte-identity**: a `forces:` genre and the equivalent `ensemble:`
+   render byte-identical `.note` and `.rpp`; the engraved-note guard + CP-SAT
+   snapshot stay green.
+5. **M1 byte-identity**: the BFO render with the `_KS_*` constants vs with
+   `mix/bfo_solo_flute.yaml` emits identical MIDI (the constant→data move is
+   faithful).
+6. **Lead timeline**: a 3-voice fugue's resolved timeline equals
+   `[(phrase.span, function_schedule.lead_for(p))]` for every phrase; the union of
+   spans is `[0, total)` with no gap and no overlap.
+7. **Stretto exemption**: a stretto fixture (two entries overlapping) — the
+   non-lead subject-voice's role is LEAD over its entry span (it is **not**
+   ducked); falsifiable against a resolver that consults only the function lead.
+8. **Ramp clamp**: a handoff between two spans each shorter than `ramp_whole`
+   yields `h_eff = min(dA, dB)/2`; two adjacent handoffs produce no overlapping
+   ramp and a non-empty plateau in any span longer than its bounding ramps.
+9. **Ownership**: under a duck, the `note_on` velocity drops by exactly
+   `velocity_trim` and the `dynamic` CC1 stream is unchanged vs the un-ducked
+   render (only `<VOLENV>`/CC7 carries the balance).
+10. **Reverb single bus**: a 3-voice render produces exactly one aux with three
+    `AUXRECV`s at the three `send` levels; the generator rejects a fixture that
+    asks for per-track reverb; `reverb_bus: None` produces no aux.
+11. **Per-voice base**: a mixed ensemble (flute + oboe + bassoon) instantiates a
+    distinct base track per voice; a missing `fx_sources` entry throws naming the
+    instrument.
+
+---
+
+## 8. Phase map (mirrors design §9)
+
+- **M0** — §1 + §2 schemas + `load_ensemble` (the §2.1 split) + validators; rows
+  1–3 green. Wired to nothing.
+- **M1** — §5.1 reads `InstrumentMix`; `_KS_*`/`_LEAD_VOICE_CHANNEL` deleted; row 5.
+- **M2** — `ensemble:` supersedes `forces:`; binding → `Scoring`; pan + a *static*
+  lead role (today's voice 0) with lead/duck treatment; rows 4 + (static) 9.
+- **M3** — §4 resolver replaces the static role: timeline + stretto exemption +
+  ramp clamp + the dB ride; rows 6–8.
+- **M4** — §3 `reaper.yaml` + §5.2/§5.3/§5.5 host generator (level `<VOLENV>`,
+  pan, per-voice base tracks); row 11.
+- **M5** — §5.4 shared reverb bus; row 10.
+
+Each phase: targeted tests + full suite + the byte-identity guard (engraved-note
++ CP-SAT snapshot) before commit.

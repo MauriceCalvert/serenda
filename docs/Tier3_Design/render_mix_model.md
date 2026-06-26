@@ -1,6 +1,7 @@
 # Render Mix Model — instrument, ensemble, and the REAPER host
 
-Status: DESIGN (2026-06-26). Builds on `docs/Tier3_Design/performance_render_model.md`
+Status: RATIFIED (2026-06-26). Field-level contracts in the companion spec
+`docs/Tier4_Specs/render_mix.md`. Builds on `docs/Tier3_Design/performance_render_model.md`
 (the target-agnostic performance layer) and `docs/Tier4_Specs/performance_render.md`.
 This document adds the **mix**: how a *specific instrument* articulates, how the
 *voices of an ensemble* sit together, and how the whole thing is driven to audio
@@ -42,7 +43,7 @@ the other.
 |---|---|---|---|
 | **Target** *(exists)* | `data/humanisation/targets/<engine>.yaml` | what MIDI dialect the engine speaks (dynamic CC, keyswitch map, chord roll) | render engine |
 | **Instrument mix** *(new)* | `data/humanisation/mix/<instrument>.yaml` | how this instrument *articulates* (note lengths, staccato bite) | instrument-in-a-library |
-| **Ensemble mix** *(new)* | `data/humanisation/ensembles/<name>.yaml` | how the voices *sit together* (lead/duck treatment, pan) | ensemble |
+| **Ensemble** *(new)* | `data/ensembles/<name>.yaml` | *who* plays each voice (the binding, ex-`forces:`) **and** how they sit together (lead/duck, pan) | ensemble |
 | **REAPER host** *(new)* | `reaper.yaml` | how to drive REAPER to audio, and where the opaque plugin state lives | machine |
 
 The separation is real, not bureaucratic: a BFO flute and a Spitfire flute speak
@@ -51,6 +52,16 @@ different CC/keyswitch *dialects* (target) yet may *articulate* alike
 (ensemble, not instrument); and none of that is about REAPER (host). A BFO flute
 on Hauptwerk would change only the target; voicing it as a quartet instead of a
 trio would change only the ensemble.
+
+The **Ensemble** is the one descriptor that crosses the A005 engraving line. It
+carries the **instrument binding** (which voice rides which instrument — the role
+the genre's inline `forces:` list plays today, which the ensemble **supersedes**:
+a genre names `ensemble: <name>` and the ensemble is the single source of truth
+for who plays what) *and* the render-time mix (duck/pan). The loader **splits** it
+(§4): the binding facet feeds the planner's `Scoring` / compass clamp
+(composition-time, re-engraves), the mix facet feeds the render layer
+(post-engraving, byte-identical notes). It is a thin layer that *references* the
+existing instrument libraries — it never redefines compass (A007).
 
 ## 2. `reaper.yaml` — the host port (A006)
 
@@ -69,12 +80,17 @@ tail_ms:      1500                      # release/hall padding after the last no
 render_format: inherit                  # inherit the base project's <RENDER_CFG> | wav24 | wav16
 fx_sources:                             # instrument name -> saved .rpp with that instrument's FX state
   bfo_solo_flute: "D:/Downloads/flute.rpp"
+reverb_bus:                             # the ONE shared room, configured once (§6.3)
+  "D:/IR/baroque_hall.rpp"              # saved aux: ReaVerb+IR (100% wet) + pre-delay + return EQ
 ```
 
 Keeping the SINE/sampler state **out of the data and only referenced** is
 deliberate and permanent: data can never author a plugin's binary state, so that
-one configuration stays a human step, once per instrument (§8.2). Everything
-else REAPER needs, the generator writes.
+one configuration stays a human step, once per instrument (§8.2). The
+`reverb_bus` is the **same boundary**: the convolution room (ReaVerb + the IR WAV
++ pre-delay + return EQ) is dialled in by ear once and saved as an aux track; the
+generator clones that one bus and routes the sends, but never authors the room.
+Everything else REAPER needs, the generator writes.
 
 ## 3. Instrument mix — the articulation character
 
@@ -99,33 +115,61 @@ The label set is the one the performance layer already chooses
 `velocity_boost` per label is the whole instrument character; a crisp baroque
 flute and a broad romantic one differ only in this table.
 
-## 4. Ensemble mix — voices, dynamic roles, balance
+## 4. Ensemble — the binding, dynamic roles, and balance
 
-The ensemble assigns an instrument to each voice and defines the **treatment**
-of the two structural roles — *lead* (the voice currently carrying the material)
-and *duck* (everyone else). It does **not** pin which voice is which; that is the
-lead timeline (§5).
+The ensemble is the single, named selection for *who plays what* (superseding the
+genre's inline `forces:`). It assigns an instrument to each voice and defines the
+**treatment** of the two structural roles — *lead* (the voice currently carrying
+the material) and *duck* (everyone else). It does **not** pin which voice is
+which; that is the lead timeline (§5). It is **portable** (no machine paths — the
+opaque `fx_source` stays in `reaper.yaml`, §2) and **thin**: each per-voice key
+*references* a stem in an existing library; the ensemble never redefines what
+those files own (A007).
 
 ```yaml
-# data/humanisation/ensembles/sine_consort_trio.yaml
-voices:
-  - {index: 0, instrument: bfo_solo_flute, pan: -0.2}
-  - {index: 1, instrument: bfo_solo_flute, pan:  0.2}
-  - {index: 2, instrument: bfo_solo_flute, pan:  0.0}
-lead_source: entries          # where "who leads when" comes from (§5): entries | lead_schedule | thematic
+# data/ensembles/sine_recorder_trio.yaml
+voices:                       # pan = lateral seat, send = depth into the shared room (§6.3)
+  - {index: 0, instrument: recorder_alto,  profile: recorder, mix: bfo_recorder, pan: -0.2, send: 0.18}
+  - {index: 1, instrument: recorder_tenor, profile: recorder, mix: bfo_recorder, pan:  0.2, send: 0.22}
+  - {index: 2, instrument: recorder_bass,  profile: recorder, mix: bfo_recorder, pan:  0.0, send: 0.28}
+# "who leads when" is NOT configured here — it is read from the composition's
+# FunctionSchedule (§5); the ensemble only defines the lead/duck treatment.
 balance:
+  ramp_ms: 120                # lead<->duck transition at each handoff; clamped to
+                              # fit short spans (§8.4) so a fast stretto never clicks
   lead:                       # the foreground voice in a span
     level_db: 0.0
   duck:                       # every non-leading voice in that span
-    level_db: -5.0            # drop back in the mix
-    velocity_trim: 14         # softer attack (loudness still rides the dynamic CC)
+    level_db: -5.0            # OWNS the balance: this is the whole loudness drop
+    velocity_trim: 14         # attack BITE only, kept small (§8.5) — not a 2nd fader
     articulation_override:    # and more legato, so it cushions instead of clashing
       default_fill: 1.02      # overlap -> glide
       staccato: {fill: 0.55}
+# instrument -> data/instruments/*.yaml           (compass/reach — COMPOSE, A005)
+# profile    -> data/humanisation/instruments/*.yaml (timing/dynamics — RENDER)
+# mix        -> data/humanisation/mix/*.yaml       (keyswitch fill/bite — RENDER, §3)
 ```
 
-- **`pan`** is static placement (a voice's seat on the stage), realised as the
-  track's pan; it does not change with the lead.
+- The three per-voice references resolve into the three existing libraries. Only
+  **`instrument`** crosses the engraving line — the loader hands the planner that
+  stem alone (→ `Scoring`, the #0074 compass clamp); `profile` / `mix` / `pan` /
+  `balance` reach only the render layer, so they can never perturb the engraved
+  notes. The split is enforced at the loader, not by convention.
+- **The binding supersedes `forces:`** (operator ruling 2026-06-26). The genre
+  selects `ensemble: <name>`; the ensemble's voice order is top-to-bottom, the
+  same ordering `forces[i]` meant. The genre still owns **Texture** (`voice_count`,
+  simultaneity); the ensemble owns the **Forces binding** + the mix. They join at
+  the voice count, which **must validate equal** — a 3-voice ensemble on a 4-voice
+  genre is an authoring error caught at load, naming both counts.
+- Selecting a different ensemble whose instruments have different compasses (or a
+  different voice count) **re-engraves** — an ensemble is a composition *input*,
+  not a render skin swapped over fixed notes. Re-voicing the *same* instruments
+  (duck/pan/profile only) leaves the notes byte-identical.
+- **`pan` + `send`** are static placement — a voice's seat in the room. `pan` is
+  the lateral seat (track pan); `send` is the **depth**: the amount fed to the one
+  shared reverb bus (§6.3), more send pushing the voice further back. Neither
+  changes with the lead. The close-mic'd samples are dry by design; `send` is the
+  only depth cue, so it is the per-voice knob that stages the ensemble in space.
 - **`balance.lead` / `balance.duck`** are the dynamic part. The *leader of a
   span* plays its instrument's articulation at `level_db: 0`; the others are
   ducked `level_db` lower, attack-trimmed, and pushed toward legato so they sink
@@ -139,22 +183,40 @@ composition's.
 
 ## 5. The lead timeline — who leads when (the high level)
 
-The pivot of the whole model. A **lead timeline** is a list of `(span, leader)`
-over the piece: at each moment, which voice carries the material. It is **read
-from the composition, never invented by the mix**, because the composition is
-the only thing that knows the counterpoint:
+The pivot of the whole model, and it **already exists**. The composition is the
+only thing that knows the counterpoint, and it has already drawn the lead: the
+**`FunctionSchedule` on the `FormalPlan`** (the contrapuntal-function layer,
+`contrapuntal_function_model.md` §3.2, attached at `driver.py`) assigns every
+`(voice, phrase)` a function, with **exactly one `lead` per phrase** — a
+structural invariant (`FunctionSchedule.__post_init__`: no headless or two-headed
+texture). Drawn once in the planner under A005, replayed in the executor:
+first-class and deterministic.
 
-- **Imitative entries.** `FormalPlan.entries[*]` already carry `lead_voice`,
-  `bar`, and `entry_bars` — a clean `(span, leader)` per subject statement.
-- **Episodes.** The texture LeadSchedule (round_robin / woven) assigns the lead
-  through episodes; its output is the same `(span, leader)` shape.
-- **Thematic spans.** `driver._thematic_spans` already marks where a voice
-  states the subject (used today by the dynamics balance term) — the coarse
-  fallback when a finer schedule is absent.
+Projected through the **phrase grid** (`driver._phrase_bounds`, which partitions
+`[0, total)` contiguously), it is a **total, gapless, time-native `(span,
+leader)` timeline** — no assembly, no precedence rule, no gaps: every instant has
+exactly one lead. The other "sources" are upstream or redundant, not parallel:
+`LeadSchedule` is **subsumed** by the function layer (its own docstring says so),
+and `entries.lead_voice` is *fed by* `LeadSchedule` upstream. The mix resolver
+reads `function_schedule.lead_for(phrase_index)` per phrase and applies
+`balance.lead` to the lead, `balance.duck` to the rest.
 
-The mix resolver builds one timeline from these, then, per voice per span,
-applies `balance.lead` if that voice is the span's leader and `balance.duck`
-otherwise. The `lead_source` field selects the finest available source.
+### The subject-statement exemption (stretto)
+
+The single-lead schedule discards one thing the duck must honour. In a
+**stretto**, two voices state the subject at once but only one is the phrase's
+`lead` — the other would duck *while stating the subject*. Operator ruling
+(2026-06-26): **a voice stating the subject is never ducked**, so a stretto's
+piled-up entries all stay foreground (the stretto is the point). The resolver
+layers an **exemption mask** over the timeline: any voice inside an entry span
+(`FormalPlan.entries[*]`, keyed by its `lead_voice`) is held at `lead` regardless
+of its function-schedule role. This is the one real, non-redundant job left for
+the entries source — and it requires widening `driver._thematic_spans` to carry
+the per-span `lead_voice` it currently drops.
+
+Handoffs land on **phrase boundaries** (the function layer's unit); a subject
+entering mid-phrase waits for the boundary. Accepted, not fixed — the phrase is
+the lead unit.
 
 This is the same fact the dynamics `voice_balance` term already leans on (melody
 / thematic forward); the mix promotes it from a per-note nudge to a **structural,
@@ -168,19 +230,44 @@ The mix produces, per voice, two new things on top of the performance layer's
 
 1. **A mix-level curve** (the duck). A second `ControlCurve` per voice — reusing
    the performance layer's breakpoint machinery — stepping between `lead` and
-   `duck` `level_db` along the lead timeline (with a short ramp at each handoff,
-   not a click). Realised target-agnostically: a `level_cc` (CC7 volume) for a
-   MIDI target, or a **track-volume automation envelope** written into the
-   generated `.rpp` for the REAPER host. The performance `dynamic` (CC1) is the
-   *player's* shaping; this level is the *mixer's* — orthogonal, multiplied at
-   the engine.
+   `duck` `level_db` along the lead timeline, ramping over `balance.ramp_ms` at
+   each handoff (clamped to fit short spans, §8.4), not a click. Realised
+   target-agnostically: a `level_cc` (CC7 volume) for a MIDI target, or a
+   **track-volume automation envelope** written into the generated `.rpp` for the
+   REAPER host. The performance `dynamic` (CC1) is the *player's* shaping; this
+   level is the *mixer's* — orthogonal, multiplied at the engine.
 2. **Per-span articulation + velocity** already realised by the keyswitch
    phrasing (`_apply_keyswitch_phrasing`), now reading `fill`/`trim` from the
    instrument + the active role instead of constants.
 
-`pan` is a static track pan (VOLPAN) in the generated project. Nothing here is
+`pan` is a static track pan (VOLPAN) in the generated project. Nothing in 1–2 is
 new MIDI vocabulary — it is the existing curve/keyswitch emitter parameterised
 by data.
+
+### 6.3 The shared reverb bus (depth staging)
+
+The close-mic'd library is deliberately dry; the job is to seat every instrument
+in **one coherent virtual space**. Coherence is the whole point, so the room is a
+**single shared reverb instance fed by all voices** — never a reverb per track,
+which renders several incompatible rooms. The generator realises this as REAPER
+routing, reusing the configure-once boundary (§2, §8.2):
+
+1. **One aux track, cloned from `reverb_bus`.** The saved bus carries ReaVerb +
+   the convolution IR at **100% wet**, a **pre-delay** (~20–40 ms, keeping the dry
+   attack clear so the sound doesn't turn to mush), and a **return EQ** (high-pass
+   ~150–250 Hz, gentle top roll-off — so the tail sits behind the instruments and
+   low rumble doesn't build). The generator copies that bus verbatim and strips
+   its identity exactly like a voice track; it never authors the room.
+2. **A send per voice, not an insert.** Each voice track keeps its dry signal and
+   feeds the aux through a REAPER send (`AUXRECV` on the bus, referencing the
+   voice track) at the voice's `send` level. **Send amount is the depth control** —
+   more send pushes a voice further back. Dry stays on the track; wet lives only
+   on the bus.
+
+The **invariant** is structural, the analogue of "one lead per phrase": exactly
+one reverb bus per render, every voice routed to it. The generator asserts it;
+the data cannot ask for a per-track room. Like the level ride, this is render-only
+(post-engraving) — it changes no notes.
 
 ## 7. Determinism
 
@@ -192,52 +279,157 @@ the FormalPlan; the duck is a pure function of the timeline and the ensemble.
 
 ## 8. What the goal requires that this design does not yet solve
 
-Stated up front (CLAUDE.md "Designing").
+Stated up front (CLAUDE.md "Designing"). Build-blocking gaps first, then the
+decisions to pin, then what is deliberately out of scope.
 
-1. **Per-voice instruments.** The schema supports `flute / clarinet / bassoon`
-   per voice (each names its own `mix/<x>.yaml` and `fx_source`), but
-   `reaper_render.py` currently *clones one* configured track across voices. It
-   must instead instantiate a *different* base track per voice — the in-place /
-   multi-base path. Until then the ensemble is restricted to one instrument
-   (the BFO trio's degenerate case).
-2. **The opaque plugin state stays human.** `fx_sources` references a saved
-   project per instrument; the sampler's binary state can never be authored as
-   data. This is a permanent boundary, not a TODO — the data drives everything
-   except that one setup.
-3. **The lead timeline is not yet a first-class composition output.** The pieces
-   exist (`entries.lead_voice`, the LeadSchedule, thematic spans) but there is no
-   single `lead_timeline` artifact on the `FormalPlan`/sidecar. The resolver
-   must either consume a new first-class timeline (cleanest) or assemble one from
-   the three sources (with the precedence `lead_schedule` > `entries` >
-   `thematic`). Assembling it is where the ambiguity (overlapping leaders, gaps
-   between sections) lives, and must be specced before build.
-4. **Reverb / FX sends are out of scope here** (operator decision: level + pan,
-   not bus routing). A later ensemble could add per-voice sends, but that pulls
-   REAPER bus/track-send topology into the generator and is deferred.
-5. **Level realisation is a choice to pin.** CC7 volume vs a written track
-   automation envelope: CC7 is target-agnostic but can fight an engine's own
-   gain staging; track automation is exact for the REAPER path but REAPER-only.
-   The spec must choose (recommendation: track-volume automation for the REAPER
-   host — exact and visible; CC7 only if a non-REAPER MIDI target needs it).
+1. **Per-voice instruments — the ensemble is the binding, but two consumers
+   still assume one instrument.** Resolved shape (operator ruling 2026-06-26):
+   `data/ensembles/<name>.yaml` is a first-class bundle that **supersedes**
+   `forces:` and is *split at the loader* across the A005 line — the `instrument`
+   stems feed the planner's `Scoring`/compass clamp (compose), the `profile` /
+   `mix` / `pan` / `balance` feed the render layer (§4). What that resolution does
+   *not* yet build:
+   - **The bundle, the loader-split, and the count guard.** There is no ensemble
+     loader yet, no `ensemble:` key on the genre, and nothing validates
+     `len(voices) == voice_count`. The split must be machine-enforced (the planner
+     receives the `instrument` stems *only*, never a render field) or a careless
+     consumer breaks byte-reproducibility. This is the composition-side half and
+     it precedes the host half.
+   - **`reaper_render.py` clones one prototype, not N.** The host generator picks
+     the *first* `<TRACK>` (`_find_first_track`) and `_clone`s that single
+     prototype across every voice (`build_project`, the
+     `_voice_track_node(prototype=prototype, …)` loop). Per-voice instruments need
+     the prototype chosen **per voice** — parse one base project/template per
+     distinct instrument from the host's `fx_sources` map and key it in as
+     `prototype_for(instrument_of(voice_i))`, not clone one N times.
+
+   Until both land the ensemble is the BFO trio's degenerate case (one
+   instrument); the count guard is what makes a mixed ensemble fail loud rather
+   than silently mono-timbre every voice on voice 0. §9 M4b.
+
+2. **The opaque plugin state stays human — and the copy-not-author mechanism is
+   what makes that safe.** `fx_sources` references a saved project per instrument
+   because the sampler's binary state — the `<FXCHAIN>` base64 chunk — can never
+   be authored as data. The generator only ever *copies* that chunk verbatim and
+   strips the per-instance identity around it (`_strip_leaf_lines(track, "FXID")`
+   and resetting the header to a bare `<TRACK>` so REAPER reassigns the GUID),
+   which is exactly what lets cloned/per-voice instances coexist without
+   colliding. Permanent boundary, not a TODO — data drives everything except that
+   one human setup.
+
+3. **The lead timeline — resolved: it already exists; the residual is the
+   stretto exemption.** The earlier framing here (no first-class timeline;
+   assemble from `lead_schedule > entries > thematic`; spec the stretto and gap
+   ambiguities) was wrong. The timeline *is* `FormalPlan.function_schedule ×
+   phrase grid` (§5): first-class, drawn under A005, gapless, and **one lead per
+   phrase by construction** — so the gap ambiguity dissolves and the two-headed
+   ambiguity is resolved upstream by the planner. Today's duck still pivots on the
+   static pin `is_lead = (ch == _LEAD_VOICE_CHANNEL == 0)`; M3 replaces that with
+   the schedule. What remains to build/spec:
+   - **Widen `driver._thematic_spans` to carry `lead_voice`.** It returns
+     `(start, end)` only today; the stretto exemption needs the per-span leader.
+   - **The stretto exemption mask** (operator ruling 2026-06-26: keep both
+     subject-voices un-ducked). The resolver holds any voice inside its entry span
+     at `lead`, overriding the function-schedule duck. Falsifiable: a stretto
+     fixture where the second entry is *not* ducked.
+   - **Phrase-granularity is accepted, not fixed.** Handoffs land on phrase
+     boundaries; a subject entering mid-phrase waits for the boundary. The phrase
+     is the lead unit, so this is a documented property, not a defect.
+
+4. **The handoff ramp — resolved: data field + clamp (agreed 2026-06-26).** The
+   lead↔duck transition is the ensemble field `balance.ramp_ms` — milliseconds,
+   tempo-independent like `tail_ms` / `chord_roll_ms` — with an obvious default.
+   The resolver clamps the *effective* ramp at each handoff so it can never exceed
+   the span it sits in: a handoff gives each side **at most half the shorter
+   adjacent span**, so two adjacent handoffs can never overlap and every span
+   keeps a flat plateau at its target level. A fast stretto handoff just gets a
+   proportionally shorter (steeper) ramp — never a click, never an overshoot. The
+   invariant (ramp fits, plateau preserved, no overlap) is the contract; the exact
+   half-span constant is a Tier4 detail. Part of §9 M3.
+
+5. **The duck's three attenuators — resolved: one owner each (agreed
+   2026-06-26).** A ducked note is potentially attenuated three ways — note-on
+   velocity (`velocity_trim`), mix level (`duck.level_db`), and the player's own
+   `dynamic` curve — and on a SINE keyswitch target both velocity and CC1 move
+   perceived loudness (CC1 = dynamics on SINE), so naively they compound to
+   inaudible. Ownership rule:
+   - **`level_db` owns balance.** The lead/accompaniment loudness relief is
+     delivered *entirely* by the mix-level ride. To change the balance, change
+     `level_db` and nothing else.
+   - **`velocity_trim` owns attack bite only.** It softens the ducked voice's
+     attack transient so a shared downbeat does not clash — a small nuance, *not*
+     how the voice is made quieter. On an engine where velocity also moves
+     loudness (SINE) it is bounded small, so its incidental loudness is seasoning,
+     not a second fader.
+   - **the `dynamic` (CC1) curve owns shape.** The player's phrase/crescendo
+     shaping; the duck never writes it. Level multiplies against it at the engine
+     (§6.1), orthogonal.
+
+   Build consequence: today's hardcoded duck is `velocity_trim` + articulation
+   only, with **no level ride at all**. So M3 does not *add* `level_db` on top of
+   the approved BFO balance — it **re-apportions**: the balance cut moves into
+   `level_db` while `velocity_trim` drops to a bite nuance, so the ear-approved
+   total duck is preserved, not doubled. Ear-gated. (This ownership split is also
+   why item 7 leans away from CC7 — CC7 would re-enter the loudness contest.)
+
+6. **Reverb — now in scope: one shared convolution send bus (operator ruling
+   2026-06-26, reversing the earlier deferral).** The room is realised as a single
+   shared ReaVerb aux fed by per-voice sends (§6.3), with `send` as the depth knob
+   (portable ensemble data) and the saved `reverb_bus` carrying the IR + pre-delay
+   + return EQ (host, configure-once — Option A, reusing the §8.2 boundary). What
+   this still needs built:
+   - **`reaper_render.py` grows the bus + send topology.** Today it only writes
+     voice tracks; it must clone `reverb_bus` as one extra aux and emit an
+     `AUXRECV` per voice at the voice's `send` level — the first time the generator
+     touches REAPER track-send routing.
+   - **The single-bus invariant is asserted, not optional.** Exactly one reverb
+     aux per render; the generator rejects any attempt at a per-track room.
+   - **`send` joins the portable ensemble schema** (next to `pan`); its unit
+     (0..1 fraction vs send-dB) is a Tier4 pin. Pre-delay / EQ stay baked in the
+     saved bus, not data (the Option-A trade).
+
+7. **Level realisation is a choice to pin.** CC7 volume vs a written track
+   automation envelope: CC7 is target-agnostic but can fight an engine's own gain
+   staging (and on SINE joins the loudness contest of item 5); a track envelope
+   (`<VOLENV>` in the generated `.rpp`) is exact for the REAPER path but
+   REAPER-only. Recommendation: **track-volume automation for the REAPER host** —
+   exact, visible, and outside the CC loudness contest; CC7 only if a non-REAPER
+   MIDI target ever needs it.
 
 ## 9. Staged build (each stage data-validated and ear-gated)
 
-- **M0 — descriptors + loader.** The three new schemas + a validated loader
-  (defensive against faulty YAML), wired to nothing. Falsifiable: the loader
-  rejects a bad fill / unknown role / missing instrument.
+- **M0 — descriptors + loader (the split point).** The new schemas + a validated
+  loader (defensive against faulty YAML), wired to nothing. The loader is where
+  the ensemble is split across the A005 line — it must expose the `instrument`
+  binding and the render facet through *separate* surfaces so the planner can
+  never reach a render field. Falsifiable: the loader rejects a bad fill / unknown
+  role / missing instrument / `len(voices) != voice_count`.
 - **M1 — instrument mix replaces the constants.** Move the `_KS_*` fills /
   boost / rest-threshold out of `exordium_writer.py` into
   `mix/bfo_solo_flute.yaml`; the keyswitch phrasing reads the instrument. Byte
   reproduction of the current BFO render proves the move is faithful.
-- **M2 — static ensemble (pan + fixed lead).** Voices → instruments, pan, and a
-  *static* lead voice (today's `voice 0`) with the lead/duck treatment. Proves
-  the role machinery before the timeline.
-- **M3 — the lead timeline.** Consume `entries.lead_voice` (+ episodes) into the
-  dynamic duck level ride. The audible test: the lead audibly hands off; the
-  accompaniment ducks under whoever holds the subject.
+- **M2 — ensemble supersedes `forces:` (binding + pan + fixed lead).** The genre
+  selects `ensemble: <name>`; the binding facet feeds `Scoring` (so the existing
+  consort path / compass clamp is driven by the ensemble, not the inline
+  `forces:`), and the render facet wires voices → pan + a *static* lead voice
+  (today's `voice 0`) with the lead/duck treatment. The existing `forces:` corpus
+  must byte-reproduce when expressed as an equivalent ensemble (the migration is
+  faithful), and the count guard rejects a mismatched pairing. Proves the binding
+  and the role machinery before the timeline.
+- **M3 — the lead timeline.** Replace the static `_LEAD_VOICE_CHANNEL` pin with
+  `FormalPlan.function_schedule × phrase grid` into the dynamic duck level ride,
+  plus the entry-span stretto exemption (§5). Falsifiable: a stretto fixture where
+  neither subject-voice ducks. Audible test: the lead hands off at phrase
+  boundaries; the accompaniment ducks under whoever holds the subject.
 - **M4 — `reaper.yaml` + the host generator.** `reaper_render.py` reads
   `reaper.yaml`, writes the level automation + pan, and (M4b) supports per-voice
   base tracks (§8.1).
+- **M5 — the shared reverb bus (§6.3).** `reaper_render.py` clones `reverb_bus`
+  as one aux and emits an `AUXRECV` per voice at its `send` level. Falsifiable:
+  the generator asserts exactly one reverb aux and rejects a per-track room; a
+  fixture with two voices at different `send` levels lands them at different
+  depths in the *same* room. Ear test: one coherent space, instruments staged
+  front-to-back by send, dry attacks intact.
 
-`render_mix_model.md` pins the contracts; the field-level specs land in a Tier4
-companion once this design is ratified.
+`render_mix_model.md` pins the contracts; the field-level specs live in the
+companion `docs/Tier4_Specs/render_mix.md` (ratified alongside this design).
