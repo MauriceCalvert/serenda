@@ -460,6 +460,30 @@ def reach_for_bodies(bodies: frozenset[str]) -> dict[str, InstrumentReach]:
     }
 
 
+def voice_compasses(forces: tuple[str, ...]) -> list[tuple[int, int]]:
+    """The absolute (lo, hi) sounding compass of each consort voice, in forces
+    order (A006: reach the instrument through its data file).
+
+    Each forces voice rides one monophonic body whose single actuator's
+    sounding range is its hard playable compass (#0074). The subject is stated
+    in every voice (and as an octave answer), so the seat test (#0098) reads
+    every voice's absolute range, not only the narrowest's width."""
+    assert forces, "voice_compasses: forces must name at least one instrument"
+    compasses: list[tuple[int, int]] = []
+    for name in forces:
+        reach: InstrumentReach = load_instrument_reach(
+            INSTRUMENTS_DIR / f"{name}.yaml"
+        )
+        assert len(reach.actuators) == 1, (
+            f"voice_compasses: a consort voice rides ONE monophonic actuator, "
+            f"but {reach.name!r} has {len(reach.actuators)}; forces is for "
+            f"single-line instruments"
+        )
+        actuator: ActuatorReach = reach.actuators[0]
+        compasses.append((actuator.lo, actuator.hi))
+    return compasses
+
+
 def tightest_voice_compass(forces: tuple[str, ...]) -> int:
     """The semitone span of the NARROWEST voice in a consort's forces (A006:
     reach the instrument through its data file).
@@ -471,17 +495,4 @@ def tightest_voice_compass(forces: tuple[str, ...]) -> int:
     (#0098). Each voice's compass is `hi - lo` in semitones; the subject's
     diatonic-span budget is derived from this by
     `harmony.max_diatonic_span_for_semitones`."""
-    assert forces, "tightest_voice_compass: forces must name at least one instrument"
-    reaches: list[InstrumentReach] = [
-        load_instrument_reach(INSTRUMENTS_DIR / f"{name}.yaml") for name in forces
-    ]
-    spans: list[int] = []
-    for reach in reaches:
-        assert len(reach.actuators) == 1, (
-            f"tightest_voice_compass: a consort voice rides ONE monophonic "
-            f"actuator, but {reach.name!r} has {len(reach.actuators)}; forces "
-            f"is for single-line instruments"
-        )
-        actuator: ActuatorReach = reach.actuators[0]
-        spans.append(actuator.hi - actuator.lo)
-    return min(spans)
+    return min(hi - lo for lo, hi in voice_compasses(forces=forces))

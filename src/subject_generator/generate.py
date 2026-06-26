@@ -46,6 +46,7 @@ from subject_generator.countersubject import (
 from subject_generator.gestures import gesture_seeds
 from subject_generator.harmony import (
     answer_pitch_levels,
+    line_seats_in_compass,
     max_diatonic_span_for_semitones,
 )
 from subject_generator.kopfmotiv import search_kopfmotiv
@@ -83,14 +84,13 @@ def _compass_span_budget(brief: ResolvedBrief) -> int | None:
     #0098 / R014 / A006: a consort voice rides a narrow monophonic instrument
     (a recorder spans ~23 semitones). The line-span constants are calibrated
     for the keyboard's wide union and let a subject span past a recorder's
-    compass at every octave — a range the forces cannot play. The fix binds
-    the span budget to the TIGHTEST scored voice's compass AT GENERATION: the
-    generator never emits a subject wider than the narrowest voice that must
-    state it, so the #0079 octave selection can then seat subject, answer and
-    every entry inside its instrument. Reached through the instrument data
-    (A006: `brief.forces` -> the YAML range -> the guaranteed diatonic span).
-    Returns None for the keyboard (forces is None), so its span controls keep
-    their constants unchanged and the keyboard corpus is byte-identical."""
+    compass at every octave — a range the forces cannot play. When the natural
+    subject genuinely cannot be octave-seated in the narrowest scored voice,
+    the fallback re-span pass binds the span budget to that voice's compass so
+    the generator emits a narrower, seatable subject. Reached through the
+    instrument data (A006: `brief.forces` -> the YAML range -> the guaranteed
+    diatonic span). Returns None for the keyboard (forces is None), which never
+    re-spans (its single body seats anything the constants admit)."""
     if brief.forces is None:
         return None
     from forces.playability import tightest_voice_compass
@@ -99,14 +99,62 @@ def _compass_span_budget(brief: ResolvedBrief) -> int | None:
     )
 
 
-def _clamp_to_budget(constant: int, brief: ResolvedBrief) -> int:
-    """Clamp a span constant to the scored-forces budget (only ever tighten,
-    never loosen): `min(constant, budget)` when the forces bind the span, else
-    the constant unchanged (#0098)."""
-    budget: int | None = _compass_span_budget(brief=brief)
-    if budget is None:
+def _clamp_to_budget(constant: int, brief: ResolvedBrief, clamp_span: bool) -> int:
+    """The span constant, tightened to the scored-forces compass budget ONLY on
+    the fallback re-span pass (`clamp_span=True`); otherwise the constant
+    unchanged (#0098).
+
+    Least intervention (the held first attempt's regression fix): the natural
+    pass (`clamp_span=False`) is byte-identical to the keyboard for every
+    forces, so a consort subject that already seats in the recorder (seed 42)
+    is generated EXACTLY as before — no soft target, no hard cap pulls it
+    narrower and squeezes the voices into parallels. The clamp engages only
+    when `generate` has proven the natural pair does not seat, and then only
+    tightens (`min(constant, budget)`)."""
+    if not clamp_span:
         return constant
+    budget: int | None = _compass_span_budget(brief=brief)
+    assert budget is not None, (
+        "clamp_span=True with no compass budget (forces is None); the re-span "
+        "pass must only run for scored forces -- fix the caller in `generate`"
+    )
     return min(constant, budget)
+
+
+def _pair_seats_in_forces(
+    pair: GeneratedSubjectPair,
+    brief: ResolvedBrief,
+) -> bool:
+    """Does the natural pair's subject octave-seat in every scored consort
+    voice in the HOME key (#0098)? True for the keyboard (no scored compass
+    binds it) and for a consort subject that already fits the recorder (e.g.
+    seed 42); False only when the subject is genuinely wider than, or
+    grid-straddles, a voice's compass in the exposition key — the case that
+    needs the fallback re-span.
+
+    The exposition states the subject and its octave answer in the HOME key
+    across the voices, so the home key is the binding seat test: a subject that
+    seats there seats both itself and its octave answer (`line_seats_in_compass`
+    tries every integer-octave placement). The later journey-key restatements
+    are octave-seated by the register selection (#0079) per voice — that
+    placement, not the subject's home-key span, owns their seating — so the
+    home-key test is the faithful generator-side signal. Seeds 42/13 (the
+    in-compass subjects, 0 range in the composed piece) seat here; seeds 7/256
+    (genuinely too wide) do not, in the home key, in every voice."""
+    if brief.forces is None:
+        return True
+    from forces.playability import voice_compasses
+    compasses: list[tuple[int, int]] = voice_compasses(forces=brief.forces)
+    return all(
+        line_seats_in_compass(
+            degrees=pair.subject_degrees,
+            pitch_levels=pair.subject_pitch_levels,
+            home_key=brief.home_key,
+            opening_degree=pair.subject_degrees[0],
+            compass=compass,
+        )
+        for compass in compasses
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -115,6 +163,7 @@ def _clamp_to_budget(constant: int, brief: ResolvedBrief) -> int:
 
 def _generate_raw(
     brief: ResolvedBrief,
+    clamp_span: bool = False,
 ) -> GeneratedSubjectPair:
     """Orchestrate the full CP-SAT subject generation pipeline.
 
@@ -122,6 +171,11 @@ def _generate_raw(
     attack-sampled PR-011/012 pair gate among them). The public
     `generate` wraps this with the D013/R015 common-offset statement
     walk (v1_3_plan item 11, ruling B) — call that, not this.
+
+    `clamp_span` (#0098): the fallback re-span pass. Default False is the
+    natural, master-identical generation; True tightens the span budget to the
+    scored consort compass (only when `generate` proved the natural pair does
+    not seat in the recorder).
     """
     base_rng: random.Random = random.Random(brief.seed)
     derived_seeds: list[int] = [
@@ -133,6 +187,7 @@ def _generate_raw(
         result: GeneratedSubjectPair | None = _generate_single_seed(
             brief=brief,
             seed=seed,
+            clamp_span=clamp_span,
         )
         if result is not None:
             z: SubjectZones = result.zones
@@ -177,11 +232,13 @@ class _SeedContext:
     closing_degrees: frozenset[int]
     max_leap_diatonic: int
     kopfmotiv_candidates: list[KopfmotivCandidate]
+    clamp_span: bool
 
 
 def _prepare_seed(
     brief: ResolvedBrief,
     seed: int,
+    clamp_span: bool,
 ) -> _SeedContext | None:
     """Run the per-seed setup (harmonic skeleton -> km-rhythm -> gesture
     seeds -> kopfmotiv search -> shared objective-weights). Returns the
@@ -258,6 +315,13 @@ def _prepare_seed(
     subject_stepwise_bonus: int = round(
         SUBJECT_STEP_WEIGHT * brief.interval_vocabulary.step_bias
     )
+    # #0098: on the natural pass the soft line-span target is the unchanged
+    # constant (in-compass generation byte-identical); on the fallback re-span
+    # pass it tightens toward the recorder compass so the solve prefers a line
+    # that fits. The hard span cap (the binding lever) clamps in step with it.
+    soft_target: int = _clamp_to_budget(
+        constant=LINE_SPAN_SOFT_TARGET, brief=brief, clamp_span=clamp_span,
+    )
     objective_weights: ObjectiveWeights = ObjectiveWeights(
         figure_weight=FIGURE_WEIGHT,
         ascending_bonus=ASCENDING_BONUS,
@@ -270,12 +334,16 @@ def _prepare_seed(
         # texture cost (the subject line is the wider voice; its span drove
         # the old hard reject). The CS solve carries it too (countersubject).
         line_span_excess_penalty=LINE_SPAN_EXCESS_PENALTY,
-        # #0098: bind the soft line-span target to the tightest scored voice's
-        # compass for a consort (only tighten), so the solve prefers a line
-        # that fits the narrow recorder. The keyboard keeps the constant.
-        line_span_soft_target=_clamp_to_budget(
-            constant=LINE_SPAN_SOFT_TARGET, brief=brief,
-        ),
+        # #0098: the soft line-span target is NOT bound to the consort compass.
+        # A soft target tighter than the constant reshapes a subject that
+        # already seats in the recorder (e.g. seed 42), squeezing the consort
+        # voices into parallel perfects (the held first attempt's regression).
+        # Least intervention: in-compass generation is identical to the
+        # keyboard's; the compass binds only the HARD span budget on the
+        # fallback re-span pass (see `generate`, `clamp_to_budget`), which fires
+        # only for a subject the natural pass leaves genuinely off the
+        # instrument.
+        line_span_soft_target=soft_target,
     )
     closing_degrees: frozenset[int] = (
         KADENZ_CLOSING_DEGREES_MODULATING if brief.subject_modulates
@@ -294,6 +362,7 @@ def _prepare_seed(
         closing_degrees=closing_degrees,
         max_leap_diatonic=max_leap_diatonic,
         kopfmotiv_candidates=kopfmotiv_candidates,
+        clamp_span=clamp_span,
     )
 
 
@@ -627,12 +696,15 @@ def _try_candidate(
 def _generate_single_seed(
     brief: ResolvedBrief,
     seed: int,
+    clamp_span: bool,
 ) -> GeneratedSubjectPair | None:
     """Run the full pipeline for one seed.
 
     Returns the first subject that passes all downstream gates, or None.
     """
-    ctx: _SeedContext | None = _prepare_seed(brief=brief, seed=seed)
+    ctx: _SeedContext | None = _prepare_seed(
+        brief=brief, seed=seed, clamp_span=clamp_span,
+    )
     if ctx is None:
         return None
 
@@ -647,12 +719,14 @@ def _generate_single_seed(
         objective_weights=ctx.objective_weights,
         closing_degrees=ctx.closing_degrees,
         max_leap_diatonic=ctx.max_leap_diatonic,
-        # #0098: the HARD per-voice span cap is the one that lets a subject
-        # wider than a recorder through. Bind it to the tightest scored voice's
-        # compass for a consort (R014: range is hard, prevented at generation,
-        # D010); the keyboard keeps SUBJECT_MAX_SPAN_DIATONIC (byte-identical).
+        # #0098: the HARD per-voice span cap is the binding lever. On the
+        # natural pass it is SUBJECT_MAX_SPAN_DIATONIC (byte-identical); on the
+        # fallback re-span pass it tightens to the scored consort compass
+        # (R014: range is hard, prevented at generation, D010) so a subject the
+        # recorder cannot seat is regenerated narrower.
         max_span_diatonic=_clamp_to_budget(
             constant=SUBJECT_MAX_SPAN_DIATONIC, brief=brief,
+            clamp_span=ctx.clamp_span,
         ),
         total_dur=ctx.total_dur,
     ):
@@ -910,27 +984,34 @@ PAIR_ATTEMPT_WORKERS: int = 1
 def _attempt_pair(
     brief: ResolvedBrief,
     attempt: int,
+    clamp_span: bool = False,
 ) -> GeneratedSubjectPair | None:
     """Run one raw-generation attempt; return its pair iff it clears the
     line-span cap and the D013/R015 statement walk in every journey mode,
     else None. Attempts are independent (own derived seed, no shared
-    mutable state), so they are safe to run concurrently."""
+    mutable state), so they are safe to run concurrently.
+
+    `clamp_span` (#0098): forwarded to the raw generation and the safety
+    ceiling. Default False is the natural pass; True (the re-span pass) tightens
+    the span budget to the scored consort compass."""
     import dataclasses as _dc
     seed: int = brief.seed + attempt * _PAIR_SEED_STRIDE
     attempt_brief: ResolvedBrief = _dc.replace(brief, seed=seed)
     _logger.info(
         "generating subject pair (seed %d, attempt %d)...", seed, attempt + 1,
     )
-    pair: GeneratedSubjectPair = _generate_raw(brief=attempt_brief)
+    pair: GeneratedSubjectPair = _generate_raw(
+        brief=attempt_brief, clamp_span=clamp_span,
+    )
     subject_span: int = max(pair.subject_pitch_levels) - min(pair.subject_pitch_levels)
     cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-    # #0098: the HARD safety ceiling is the last line of R014 defence — a pair
-    # wider than the tightest scored voice's compass is genuinely unplayable
-    # (no octave seats it), so it is rejected at generation, not written off
-    # the instrument. Bound to the compass budget for a consort; the keyboard
-    # keeps MAX_LINE_SPAN_DIATONIC (byte-identical).
+    # #0098: on the natural pass the safety ceiling is MAX_LINE_SPAN_DIATONIC
+    # (byte-identical); on the re-span pass it tightens to the scored consort
+    # compass, the last line of R014 defence — a pair wider than the tightest
+    # voice's compass is genuinely unplayable (no octave seats it), rejected at
+    # generation, not written off the instrument.
     span_ceiling: int = _clamp_to_budget(
-        constant=MAX_LINE_SPAN_DIATONIC, brief=brief,
+        constant=MAX_LINE_SPAN_DIATONIC, brief=brief, clamp_span=clamp_span,
     )
     if max(subject_span, cs_span) > span_ceiling:
         _logger.info(
@@ -999,6 +1080,33 @@ def _warm_lazy_caches() -> None:
     load_head_gestures()
 
 
+def _run_attempts(
+    brief: ResolvedBrief,
+    attempts: int,
+    clamp_span: bool,
+) -> GeneratedSubjectPair | None:
+    """The deterministic derived-seed retry loop: return the LOWEST-index pair
+    that clears the line-span cap and the D013/R015 statement walk, or None
+    when none of `attempts` does. Runs on the bounded thread pool, in batches;
+    byte-identical to a sequential first-pass-wins loop (the lowest-index
+    passer wins). `clamp_span` selects the natural (#0098 master-identical) or
+    the fallback re-span generation."""
+    with ThreadPoolExecutor(max_workers=PAIR_ATTEMPT_WORKERS) as pool:
+        for base in range(0, attempts, PAIR_ATTEMPT_WORKERS):
+            batch: list[int] = list(
+                range(base, min(base + PAIR_ATTEMPT_WORKERS, attempts))
+            )
+            for pair in pool.map(
+                lambda a: _attempt_pair(
+                    brief=brief, attempt=a, clamp_span=clamp_span,
+                ),
+                batch,
+            ):
+                if pair is not None:
+                    return pair
+    return None
+
+
 def generate(
     brief: ResolvedBrief,
     max_attempts: int | None = None,
@@ -1023,24 +1131,40 @@ def generate(
     success yields the identical pair -- only seeds whose first success
     lies beyond the cap are reported infeasible. Never lower the
     production default; that would turn slow-success into fast-failure
-    batch-wide."""
+    batch-wide.
+
+    #0098 (least intervention): the FIRST pass is unclamped — byte-identical to
+    the keyboard for any forces. For scored consort forces, if that natural
+    pair's subject does not octave-seat in every recorder voice
+    (`_pair_seats_in_forces`), and only then, a SECOND pass re-spans with the
+    span budget bound to the tightest voice's compass (R014, A006), yielding a
+    narrower seatable subject. A consort subject that already fits the recorder
+    (seed 42) never reaches the second pass, so it is generated exactly as
+    master does — no soft target reshapes it into the voices' parallels."""
     attempts: int = MAX_PAIR_ATTEMPTS if max_attempts is None else max_attempts
     assert attempts >= 1, (
         f"max_attempts must be >= 1, got {attempts}; the retry budget "
         f"needs at least one attempt"
     )
     _warm_lazy_caches()
-    with ThreadPoolExecutor(max_workers=PAIR_ATTEMPT_WORKERS) as pool:
-        for base in range(0, attempts, PAIR_ATTEMPT_WORKERS):
-            batch: list[int] = list(
-                range(base, min(base + PAIR_ATTEMPT_WORKERS, attempts))
-            )
-            for pair in pool.map(
-                lambda a: _attempt_pair(brief=brief, attempt=a), batch,
-            ):
-                if pair is not None:
-                    return pair
-    assert False, (
-        f"No piece-clean pair within {attempts} attempts from seed "
-        f"{brief.seed}."
+    # Natural pass: master-identical generation (no compass clamp).
+    natural: GeneratedSubjectPair | None = _run_attempts(
+        brief=brief, attempts=attempts, clamp_span=False,
     )
+    if natural is not None and _pair_seats_in_forces(pair=natural, brief=brief):
+        return natural
+    # The natural subject does not seat in the scored consort compass (or no
+    # natural pair survived): re-span bound to the tightest voice (#0098). The
+    # keyboard never reaches here (`_pair_seats_in_forces` is always True when
+    # forces is None), so the keyboard corpus is byte-identical.
+    if brief.forces is not None:
+        respanned: GeneratedSubjectPair | None = _run_attempts(
+            brief=brief, attempts=attempts, clamp_span=True,
+        )
+        if respanned is not None:
+            return respanned
+    assert natural is not None, (
+        f"No piece-clean pair within {attempts} attempts from seed "
+        f"{brief.seed} (neither the natural nor the re-span pass produced one)."
+    )
+    return natural
