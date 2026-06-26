@@ -1,5 +1,28 @@
 # Completed
 
+## 2026-06-26 (17:45) — Merged sinfonia winds + #0098 least-intervention into master
+
+Consolidated two deferred WIP worktree branches into master ("merge now,
+audition after") and cleaned up all worktrees.
+
+- s/subject-span-fit: committed the uncommitted least-intervention rework of
+  #0098 (natural pass byte-identical to keyboard; compass clamp only as a
+  fallback re-span when the natural pair does not octave-seat â€” supersedes
+  a20cce2's always-clamp, which regressed seed 42 into parallels). Rebased onto
+  master; resolved the 0098 finding-doc (Resolution rewritten for the rework)
+  and the sinfonia golden conflicts.
+- s/sinfonia-winds: cherry-picked the wind-trio retarget (sinfonia forces ->
+  flute/clarinet/bassoon, new clarinet.yaml, flute compass [62,83]->[60,91],
+  gm_programs, TV-3 doc + test updates). completed.md keep-both reconciled.
+- Regenerated sinfonia_C_42.note from the COMBINED code; only that golden moved
+  (keyboard goldens byte-identical -> rework inert for forces=None). validate.py OK.
+
+PENDING the operator (merge now, audition after): the sinfonia ear-audition and
+per-seed range-fault counts; subject_span_fit_test.py still asserts the old
+always-clamp behaviour and needs refreshing; the full suite needs running
+(runtests.cmd). Safety tags wip/sinfonia-winds-orig, wip/subject-span-fit-orig
+on the original tips until the operator confirms.
+
 ## 2026-06-26 (16:37) — Perf-render BFO consort render + REAPER tool + mix design
 
 **BFO consort render + REAPER render tool + data-driven mix design** (s/bfo-target, rebased onto cb9eff7).
