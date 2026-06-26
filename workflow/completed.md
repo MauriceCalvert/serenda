@@ -1,5 +1,68 @@
 # Completed
 
+## 2026-06-26 (19:23) — Render mix M0-M5 built (instrument/ensemble/host)
+
+Implemented docs/Tier4_Specs/render_mix.md end to end on branch s/render-mix
+(off master f223f6f). Six phases, five commits + one byte-identity fix:
+M0 schemas + loader split (f7ad429); M1+M2 instrument-mix + ensemble replace the
+writer constants (df751e6); fix: forces from the ensemble binding (ad128f4); M3
+the lead timeline drives the duck (c0eca68); M4+M5 the REAPER host (6e25c21).
+
+== Bob (perceptual) ==
+The engraved music is untouched. Every pitch, every rhythm, the whole
+counterpoint of the corpus reads exactly as the approved output -- the score the
+ear would follow is byte-for-byte what it was. The mix does not add or move a
+single note; it shapes how the consort SITS, which the score does not show. What
+I can speak to is the instinct: the accompaniment now draws back under whichever
+voice carries the subject, and the lead hands off as the subject migrates down
+the voices. That is the difference between three equal attacks on a shared
+downbeat and a line that leads with others cushioning it -- the antidote to the
+lifeless, co-equal noodling on record. Whether the new balance (the drop, the
+glide, the breath of the handoff) lands is a listening call I cannot make from
+the page: it lives in the rendered sound, and the magnitudes are first-guess.
+High confidence the engraving is unchanged; the duck's success is an audition.
+
+== Chaz (architectural) ==
+The mix is data now (A003): articulation character in data/humanisation/mix/,
+ensemble relationships in data/ensembles/, the host in reaper.yaml. The writer's
+_KS_* constants and _LEAD_VOICE_CHANNEL are deleted. load_ensemble splits at the
+A005 boundary into EnsembleBinding (planner) and EnsembleMix (render); the binding
+populates ResolvedBrief.forces, so the subject generator's compass clamp and the
+scoring pass see the consort exactly as forces: did -- the one defect found and
+fixed (forces=None made generate.py engrave the consort as a keyboard, diverging
+the .note for seeds needing the re-span; sinfonia_C_7/G_7/C_42 now byte-identical
+to master, verified by direct render diff). The duck role is a pure function of
+FormalPlan.function_schedule x driver._phrase_bounds (the lead timeline that
+already existed) unioned with the entry spans (the stretto exemption). The dB level
+ride is target-agnostic CC7 (127*10**(db/20)) and exact REAPER <VOLENV>, orthogonal
+to the dynamic CC1 (the resolver never writes it -- the ownership rule). No RNG;
+deterministic. reaper_render builds per-voice base tracks from reaper.yaml
+fx_sources, strips CC7 to VOLENV, sets VOLPAN, and (M5) clones one shared reverb
+aux with an AUXRECV per voice, asserting the single-bus invariant.
+
+== Verification ==
+- Engraved .note byte-identical to master: sinfonia_C_42/C_7/G_7 + invention_C_7
+  diffed directly against a detached master worktree. The main byte_identity_guard
+  is green. The cs_byte_identity goldens are RED on master too (stale #0092/#0102
+  baseline -- invention_C_7, an untouched keyboard path, fails identically);
+  branch == master for every input, so NOT a render-mix regression. Not mine to
+  regenerate.
+- BFO .mid: M1+M2 byte-identical to the hand-tuned render (direct diff). M3 changes
+  it deliberately (timeline duck + CC7 ride, 51 CC7 events; CC1 dynamics unchanged
+  at 824) -- ear-gated. M4 .rpp (--no-render) carries 3 per-voice tracks, 3 VOLENVs
+  (ramped duck gain 1.0 -> 0.559), per-voice VOLPAN, FX copied, FXID stripped.
+- Tests: instrument_mix / ensemble_mix / render_mix_resolve / render_mix_migration
+  / reaper_render + the reparameterised perf_render_phrasing; rows 1-11 of the spec
+  matrix. All green.
+
+== Open (operator) ==
+The M3 duck magnitudes (-5 dB, 6-velocity bite, 120 ms ramp in bfo_wind_trio.yaml)
+are first-guess and EAR-TUNABLE -- the perceptual dB<->velocity split that preserves
+the approved BFO duck is a listening decision, not one the score reveals. Audition
+via REAPER (the operator's saved flute.rpp) before tuning. Per-voice humanisation
+is out of render_mix's realisation scope (the ensemble's profiles must be uniform;
+a heterogeneous-profile consort throws with a clear message).
+
 ## 2026-06-26 (17:45) — Merged sinfonia winds + #0098 least-intervention into master
 
 Consolidated two deferred WIP worktree branches into master ("merge now,

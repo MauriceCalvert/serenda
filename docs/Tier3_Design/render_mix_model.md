@@ -1,7 +1,13 @@
 # Render Mix Model — instrument, ensemble, and the REAPER host
 
-Status: RATIFIED (2026-06-26). Field-level contracts in the companion spec
-`docs/Tier4_Specs/render_mix.md`. Builds on `docs/Tier3_Design/performance_render_model.md`
+Status: BUILT (2026-06-26) — M0-M5 implemented per the companion spec
+`docs/Tier4_Specs/render_mix.md` (instrument-mix + ensemble loader split, the
+lead-timeline duck with the stretto exemption + dB ride, and the REAPER host
+generator). The engraved `.note` is byte-identical to the pre-mix corpus (the
+binding feeds the compass clamp exactly as `forces:` did); the M3 duck magnitudes
+(`-5 dB` + a `6`-velocity bite + `120 ms` ramp, in `data/ensembles/bfo_wind_trio.yaml`)
+are first-guess and await an operator audition. Field-level contracts in the
+companion spec. Builds on `docs/Tier3_Design/performance_render_model.md`
 (the target-agnostic performance layer) and `docs/Tier4_Specs/performance_render.md`.
 This document adds the **mix**: how a *specific instrument* articulates, how the
 *voices of an ensemble* sit together, and how the whole thing is driven to audio
