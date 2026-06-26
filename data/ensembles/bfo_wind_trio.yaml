@@ -16,17 +16,25 @@ voices:
   - {index: 2, instrument: bassoon,       profile: harpsichord, mix: bfo_solo_flute, pan:  0.0}
 
 # Balance: the lead sits at 0 dB and plays the flute's fills; every non-leading
-# voice ducks. velocity_trim + the articulation override reproduce today's
-# accomp EXACTLY (the duck table REPLACES the lead's: anything -> 1.02 overlap
-# glide, staccato a gentler 0.55, attack trimmed 14). level_db and ramp_ms drive
-# the M3 mix-level ride (re-apportioned there, ear-gated).
+# voice ducks under whoever holds the material (the lead timeline, M3).
+#
+# The ownership rule (spec section 4.4) disentangles the three attenuators:
+#   - level_db OWNS the balance -- the whole loudness relief, a CC7 / VOLENV ride.
+#   - velocity_trim is attack BITE only (small, not a second fader).
+#   - the dynamic CC1 (the player's shaping) is never touched by the duck.
+# M3 RE-APPORTIONS today's ear-approved duck: the loudness moved from the old
+# velocity_trim 14 to level_db -5, and the trim dropped to a 6-velocity bite --
+# NOT 14 on top of -5 (which would double the duck). These two magnitudes are
+# first-guess and OPERATOR-EAR-TUNABLE (the perceptual dB<->velocity split is a
+# listening decision, not one the score reveals); the articulation override (the
+# overlap glide that cushions a shared attack) is unchanged from the approved BFO.
 balance:
   ramp_ms: 120.0
   lead:
     level_db: 0.0
   duck:
     level_db: -5.0
-    velocity_trim: 14
+    velocity_trim: 6
     default_fill: 1.02
     articulation:
       staccato: {fill: 0.55}

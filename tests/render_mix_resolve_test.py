@@ -1,0 +1,153 @@
+"""Checks for the M3 lead-timeline resolver (render_mix spec section 4 / test
+matrix rows 6-9): the timeline is the function schedule projected through the
+phrase grid (total + gapless), the stretto subject-statement exemption holds a
+non-lead subject voice un-ducked, the ramp clamp keeps every span a plateau with
+no overlap, and the ownership rule keeps the duck on level + a small bite (never
+the dynamic CC)."""
+from fractions import Fraction
+
+from common.domain import EntrySpec, FunctionSchedule
+from mix.ensemble import load_ensemble
+from mix.resolve import (
+    _build_ride,
+    _ramp_whole,
+    entry_lead_intervals,
+    lead_timeline,
+    resolve_mix_plan,
+)
+
+_, _EM = load_ensemble("bfo_wind_trio", voice_count=3)
+
+
+def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:
+    return [(Fraction(i), Fraction(i + 1), False) for i in range(n)]
+
+
+def _entry(bar: int, lead_voice: int, entry_bars: int) -> EntrySpec:
+    return EntrySpec(bar=bar, local_key="C", lead_voice=lead_voice,
+                     treatment="exposition", register={}, delay=None,
+                     entry_bars=entry_bars, octaves={})
+
+
+# --- row 6: the lead timeline ----------------------------------------------
+
+
+def check_lead_timeline_is_total_and_gapless() -> None:
+    fs = FunctionSchedule(table=(
+        ("lead", "follower", "walking"),
+        ("follower", "lead", "walking"),
+        ("walking", "follower", "lead"),
+    ))
+    grid = _grid(3)
+    tl = lead_timeline(fs, grid)
+    assert tl == [(Fraction(0), Fraction(1), 0),
+                  (Fraction(1), Fraction(2), 1),
+                  (Fraction(2), Fraction(3), 2)]
+    # union of spans is [0, 3) with no gap and no overlap
+    spans = [(lo, hi) for lo, hi, _v in tl]
+    assert spans == sorted(spans)
+    for (lo0, hi0), (lo1, _hi1) in zip(spans, spans[1:]):
+        assert hi0 == lo1, "phrase spans must be contiguous (no gap/overlap)"
+    assert spans[0][0] == Fraction(0) and spans[-1][1] == Fraction(3)
+
+
+# --- row 7: the stretto subject-statement exemption ------------------------
+
+
+def check_stretto_subject_voice_is_not_ducked() -> None:
+    # function schedule: voice 0 leads phrase 0. But an ENTRY states the subject
+    # in voice 1 over bars 1-2 (a stretto). Voice 1 must read LEAD there, not DUCK
+    # -- falsifiable against a resolver that consults only the function lead.
+    fs = FunctionSchedule(table=(
+        ("lead", "follower", "walking"),
+        ("lead", "follower", "walking"),
+        ("lead", "follower", "walking"),
+    ))
+    grid = _grid(3)
+    entries = [_entry(bar=1, lead_voice=0, entry_bars=2),
+               _entry(bar=1, lead_voice=1, entry_bars=2)]   # the stretto pair
+    plan = resolve_mix_plan(
+        _EM, function_schedule=fs, phrase_grid=grid, entries=entries,
+        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
+    # inside the entry span [0, 2): BOTH subject voices are LEAD
+    assert plan.is_lead(0, Fraction(1, 2)), "the function lead stays lead"
+    assert plan.is_lead(1, Fraction(1, 2)), (
+        "the stretto subject voice is exempt (un-ducked), not DUCK"
+    )
+    # after the entries, voice 1 ducks (function schedule has voice 0 leading)
+    assert not plan.is_lead(1, Fraction(5, 2))
+
+
+def check_entry_lead_intervals_merge_per_voice() -> None:
+    # two entries for voice 1: bars 1-2 and bar 4 (a one-bar gap at bar 3). They
+    # stay separate; touching spans would coalesce, a gap keeps them apart.
+    entries = [_entry(bar=1, lead_voice=1, entry_bars=2),
+               _entry(bar=4, lead_voice=1, entry_bars=1)]
+    intervals = entry_lead_intervals(entries, bar_length=Fraction(1))
+    assert intervals[1] == ((Fraction(0), Fraction(2)), (Fraction(3), Fraction(4)))
+
+
+# --- row 8: the ramp clamp -------------------------------------------------
+
+
+def check_ramp_clamps_to_half_the_shorter_span() -> None:
+    # LEAD [0,1] -> DUCK [1, 1.5]: a big ramp_whole clamps to min(dA,dB)/2 = 0.25
+    runs = [(Fraction(0), Fraction(1), True), (Fraction(1), Fraction(3, 2), False)]
+    ride = _build_ride(runs, lead_db=0.0, duck_db=-5.0, ramp_whole=Fraction(2))
+    onsets = [o for o, _db in ride.points]
+    assert Fraction(3, 4) in onsets and Fraction(5, 4) in onsets, (
+        "h_eff must clamp to min(dA,dB)/2 = 1/4 (the boundary at 1 +/- 1/4)"
+    )
+    # plateau at lead level over [0, 0.75]
+    assert ride.sample_db(Fraction(1, 2)) == 0.0
+    assert ride.sample_db(Fraction(7, 5)) == -5.0   # plateau at duck level
+
+
+def check_adjacent_handoffs_do_not_overlap() -> None:
+    # LEAD[0,1] DUCK[1,2] LEAD[2,3] with a SMALL ramp -> each span keeps a plateau
+    runs = [(Fraction(0), Fraction(1), True),
+            (Fraction(1), Fraction(2), False),
+            (Fraction(2), Fraction(3), True)]
+    ride = _build_ride(runs, lead_db=0.0, duck_db=-5.0, ramp_whole=Fraction(1, 5))
+    onsets = [o for o, _db in ride.points]
+    assert onsets == sorted(set(onsets)), "breakpoints strictly increasing, no overlap"
+    # the duck span [1,2] has a flat plateau at its centre (ramps are 1/20 wide)
+    assert ride.sample_db(Fraction(3, 2)) == -5.0
+    assert ride.sample_db(Fraction(1, 2)) == 0.0
+
+
+def check_ramp_whole_conversion() -> None:
+    # 120 ms at 100 bpm: 0.12 * (100/60) / 4 = 0.05 whole-notes
+    assert _ramp_whole(120.0, 100) == Fraction(1, 20)
+
+
+# --- row 9: the ownership rule (level ride per voice) ----------------------
+
+
+def check_duck_voice_rides_lower_than_lead_voice() -> None:
+    fs = FunctionSchedule(table=(("lead", "follower", "walking"),))
+    grid = _grid(1)
+    plan = resolve_mix_plan(
+        _EM, function_schedule=fs, phrase_grid=grid, entries=[],
+        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(1))
+    # voice 0 leads (0 dB), voices 1/2 duck (-5 dB) for the whole phrase
+    assert plan.level_rides[0].sample_db(Fraction(1, 2)) == 0.0
+    assert plan.level_rides[1].sample_db(Fraction(1, 2)) == -5.0
+    assert plan.level_rides[2].sample_db(Fraction(1, 2)) == -5.0
+
+
+def check_level_ride_realises_to_cc7_only() -> None:
+    # the level ride is CC7 (channel volume), never the dynamic CC -- the ownership
+    # rule keeps the balance out of the player's shaping (spec section 4.4 / 5.2).
+    from mix.resolve import LevelRide
+    from exordium.exordium_writer import _append_level_cc, _level_cc_points
+    ride = LevelRide(points=((Fraction(0), 0.0), (Fraction(1), -5.0)))
+    pts = _level_cc_points(ride, total=Fraction(1), resolution=4)
+    values = [v for _t, v in pts]
+    assert values[0] == 127, "0 dB -> CC7 127 (unity)"
+    assert 71 in values, "-5 dB -> CC7 71 (127 * 10**(-5/20))"
+    raw: list = []
+    _append_level_cc(raw=raw, ch=2, ride=ride, total=Fraction(1), resolution=4)
+    assert raw and all(m.control == 7 for _t, _k, m in raw), (
+        "the ride emits CC7 only, never the dynamic CC"
+    )

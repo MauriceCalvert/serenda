@@ -54,7 +54,7 @@ from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import humanise_with_labels
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import EnsembleBinding, EnsembleMix, load_ensemble
-from mix.resolve import MixPlan, static_mix_plan
+from mix.resolve import MixPlan, resolve_mix_plan
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
@@ -71,12 +71,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
-
-# The M1/M2 transitional static lead voice for a consort render mix (today's
-# `_LEAD_VOICE_CHANNEL`): voice 0 leads the whole piece, every other voice ducks.
-# M3 replaces this with the lead timeline (FunctionSchedule x phrase grid).
-# Module-private -- a single-module render-wiring concern (constant-scoping ruling).
-_STATIC_LEAD_VOICE: int = 0
 
 
 @dataclasses.dataclass(frozen=True)
@@ -984,17 +978,25 @@ def compose(
         # never statically stored (intensity-dependent).
         render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
             target=target, events=mid_events, labels_by_voice=labels_by_voice)
-        # The render mix (render_mix spec): a keyswitch-target render of a consort
-        # reads its articulation/velocity from the ensemble + a lead/duck role. M2
-        # pins the lead statically to voice 0 (today's behaviour); M3 swaps that for
-        # the lead timeline. A keyboard / forces / target=None render carries no
-        # mix, so its .mid is byte-identical.
+        # The render mix (render_mix spec section 4): a keyswitch-target render of a
+        # consort reads its articulation/velocity AND its mix-level ride from the
+        # ensemble + the LEAD TIMELINE (function_schedule x phrase_grid + the stretto
+        # subject-statement exemption). The duck follows whoever holds the material.
+        # A keyboard / forces / target=None render carries no mix, so its .mid is
+        # byte-identical. The timeline is in musical (pre-reprise) time, matching the
+        # phrase grid; a consort is through-composed (no reprises), so it aligns with
+        # the rendered events.
         render_mix: MixPlan | None = None
         if ensemble_mix is not None and mid_events:
-            total: Fraction = max(e.onset + e.duration for e in mid_events)
-            render_mix = static_mix_plan(
-                ensemble_mix=ensemble_mix, lead_voice=_STATIC_LEAD_VOICE,
-                total=total)
+            render_mix = resolve_mix_plan(
+                ensemble_mix=ensemble_mix,
+                function_schedule=function_schedule,
+                phrase_grid=phrase_grid,
+                entries=plan.entries,
+                bar_length=bl,
+                tempo_bpm=tempo,
+                total=plan.total_bars * bl,
+            )
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         _write_note(events=note_events, metre=brief.metre, path=note_path)

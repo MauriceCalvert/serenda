@@ -61,15 +61,22 @@ def check_lead_reproduces_old_constants() -> None:
     assert non_legato.velocity == 80
 
 
-def check_duck_reproduces_old_accompaniment() -> None:
+def check_duck_reproduces_old_accompaniment_fills() -> None:
     duck = _run(1, ["legato", "staccato", "non_legato"])
     by_onset = {e.onset: e for e in duck}
-    # the duck table REPLACES the lead's: legato/non_legato take the 1.02 default
+    # the duck FILLS are unchanged from the approved BFO accomp (the constants->data
+    # move): the duck table REPLACES the lead's -- legato/non_legato take the 1.02
+    # overlap-glide default, staccato a gentler 0.55.
     assert by_onset[Fraction(0)].duration == _INTER * Fraction(102, 100)
     assert by_onset[_INTER * 2].duration == _INTER * Fraction(102, 100)
-    assert by_onset[_INTER].duration == _INTER * Fraction(55, 100)   # staccato 0.55
+    assert by_onset[_INTER].duration == _INTER * Fraction(55, 100)
+    # the attack BITE is the ensemble's velocity_trim (M3 re-apportions it from the
+    # old 14 down to a small bite, the loudness moving to the level ride -- so this
+    # reads the live value rather than pinning the historical 14; the ownership
+    # rule, spec section 4.4).
+    trim: int = _EM.balance.duck.velocity_trim
     for e in duck:
-        assert e.velocity == 66, "every ducked note is trimmed 14 (80 -> 66)"
+        assert e.velocity == 80 - trim
 
 
 def check_rest_threshold_keeps_a_note_before_a_real_rest() -> None:

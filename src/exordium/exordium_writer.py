@@ -43,7 +43,7 @@ from humanisation.curve import ControlCurve
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import DuckTreatment
 from mix.instrument_mix import InstrumentMix
-from mix.resolve import MixPlan
+from mix.resolve import LevelRide, MixPlan
 from subject_generator.subject_writer import (
     _Event,
     _add_voice,
@@ -850,6 +850,55 @@ def _append_dynamic_cc(
         )))
 
 
+# MIDI CC 7 = channel volume: the mix-LEVEL ride (the duck), orthogonal to the
+# dynamic CC (the player's shaping) and multiplied at the engine (render_mix spec
+# section 5.2). The REAPER host realises the same ride as an exact track <VOLENV>
+# (M4); CC7 is the target-agnostic MIDI realisation.
+_LEVEL_CC: int = 7
+
+
+def _level_cc_points(
+    ride: "LevelRide", total: Fraction, resolution: int,
+) -> list[tuple[int, int]]:
+    """Densify a dB level ride to (tick, CC7 value 0..127) points over [0, total]
+    (spec section 5.2): ``value = round(127 * 10**(level_db/20))``, clamped. Sampled
+    at the CC grid UNION the ride's own breakpoints (so the ramp corners are exact,
+    not missed between grid points), de-duplicating consecutive equal values so the
+    stream stays breakpoints, not CC spam."""
+    step: Fraction = Fraction(1, resolution)
+    onsets: set[Fraction] = set()
+    k: int = 0
+    while k * step <= total:
+        onsets.add(k * step)
+        k += 1
+    onsets.update(o for o, _db in ride.points if Fraction(0) <= o <= total)
+    points: list[tuple[int, int]] = []
+    last_value: int | None = None
+    for onset in sorted(onsets):
+        gain: float = 10.0 ** (ride.sample_db(onset) / 20.0)
+        value: int = max(0, min(MIDI_DATA_MAX, round(MIDI_DATA_MAX * gain)))
+        if value != last_value:
+            points.append((_to_ticks(onset), value))
+            last_value = value
+    return points
+
+
+def _append_level_cc(
+    raw: list[tuple[int, int, "mido.Message"]],
+    ch: int,
+    ride: "LevelRide",
+    total: Fraction,
+    resolution: int,
+) -> None:
+    """Emit the voice's mix-level ride as a CC7 stream (spec section 5.2). The duck
+    OWNS balance here (section 4.4): CC7 is the whole loudness relief, written
+    separately from the dynamic CC (which the resolver never touches)."""
+    for tick, value in _level_cc_points(ride=ride, total=total, resolution=resolution):
+        raw.append((tick, 0, mido.Message(
+            "control_change", channel=ch, control=_LEVEL_CC, value=value, time=0,
+        )))
+
+
 def _write_mid(
     events: list[_Event],
     metre: tuple[int, int],
@@ -904,6 +953,9 @@ def _write_mid(
     ))
     mid.tracks.append(tempo_track)
     channels: list[int] = sorted({e.channel for e in events})
+    # The piece end (whole notes) -- the span the mix-level ride densifies over.
+    piece_end: Fraction = (
+        max((e.onset + e.duration for e in events), default=Fraction(0)))
     for ch in channels:
         raw: list[tuple[int, int, mido.Message]] = []
         raw.append((0, -1, mido.Message(
@@ -951,6 +1003,13 @@ def _write_mid(
             _append_dynamic_cc(
                 raw=raw, ch=ch, chan_events=chan_events,
                 curve=voice_curves.dynamic, target=target,
+            )
+        # The mix-level ride (the duck) as CC7, when the resolver built one for
+        # this voice (M3). Empty at M1/M2 -- no ride -> no CC7 -> byte-identical.
+        if target is not None and mix is not None and ch in mix.level_rides:
+            _append_level_cc(
+                raw=raw, ch=ch, ride=mix.level_rides[ch],
+                total=piece_end, resolution=target.cc_resolution_per_whole,
             )
         raw.sort(key=lambda x: (x[0], x[1]))
         track = mido.MidiTrack()

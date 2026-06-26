@@ -107,8 +107,10 @@ def check_load_splits_into_two_surfaces() -> None:
     assert binding.instruments == ("flute_concert", "clarinet", "bassoon")
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.2, 0.2, 0.0)
-    # the render surface carries the duck treatment; it reproduces today's accomp
-    assert mix.balance.duck.velocity_trim == 14
+    # the render surface carries the duck treatment (M3 re-apportioned: -5 dB level
+    # ride + a 6-velocity bite; the overlap-glide fills are the approved BFO accomp)
+    assert mix.balance.duck.level_db == -5.0
+    assert mix.balance.duck.velocity_trim == 6
     assert mix.balance.duck.fill_for("staccato", mix.mixes[1]) == Fraction(55, 100)
     assert mix.balance.duck.fill_for("legato", mix.mixes[1]) == Fraction(102, 100)
 
