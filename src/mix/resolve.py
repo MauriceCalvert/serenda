@@ -188,23 +188,57 @@ def entry_lead_intervals(
     return {v: _merge_intervals(spans) for v, spans in by_voice.items()}
 
 
+def _subtract_intervals(
+    a: tuple[tuple[Fraction, Fraction], ...],
+    b: tuple[tuple[Fraction, Fraction], ...],
+) -> tuple[tuple[Fraction, Fraction], ...]:
+    """``a`` minus ``b`` -- the parts of the (merged, sorted) intervals ``a`` not
+    covered by the (merged, sorted) intervals ``b``."""
+    if not b:
+        return tuple(a)
+    out: list[tuple[Fraction, Fraction]] = []
+    for lo, hi in a:
+        cursor: Fraction = lo
+        for blo, bhi in b:
+            if bhi <= cursor or blo >= hi:
+                continue
+            if blo > cursor:
+                out.append((cursor, blo))
+            cursor = max(cursor, bhi)
+            if cursor >= hi:
+                break
+        if cursor < hi:
+            out.append((cursor, hi))
+    return tuple(out)
+
+
 def _voice_lead_spans(
     voice: int,
     timeline: list[tuple[Fraction, Fraction, int]],
     exempt: tuple[tuple[Fraction, Fraction], ...],
+    all_exempt: tuple[tuple[Fraction, Fraction], ...],
     total: Fraction,
 ) -> tuple[tuple[Fraction, Fraction], ...]:
-    """A voice's merged LEAD spans: where the function schedule names it leader,
-    UNION where it states the subject (the stretto exemption). Clamped to
-    ``[0, total)``."""
-    spans: list[tuple[Fraction, Fraction]] = [
-        (lo, hi) for lo, hi, leader in timeline if leader == voice
+    """A voice's merged LEAD spans. It leads where it STATES the subject (the
+    stretto exemption -- always), UNION where the function schedule names it leader
+    AND no voice is stating the subject. A subject statement wins the foreground
+    OUTRIGHT (#0105, from Bob's audition): a non-subject function-lead is suppressed
+    while another voice speaks the subject, so the subject is heard over -- not
+    merely beside -- the lead. When TWO voices state the subject (a real stretto)
+    both are exempt and both lead (the operator's stretto ruling is preserved,
+    because each voice's own exempt span is added back after the subtraction)."""
+    func: tuple[tuple[Fraction, Fraction], ...] = _merge_intervals([
+        (max(lo, Fraction(0)), min(hi, total))
+        for lo, hi, leader in timeline if leader == voice
+    ])
+    func_clear: tuple[tuple[Fraction, Fraction], ...] = _subtract_intervals(
+        func, all_exempt)
+    own_exempt: list[tuple[Fraction, Fraction]] = [
+        (max(lo, Fraction(0)), min(hi, total)) for lo, hi in exempt
     ]
-    spans.extend(exempt)
-    clamped: list[tuple[Fraction, Fraction]] = [
-        (max(lo, Fraction(0)), min(hi, total)) for lo, hi in spans
-    ]
-    return _merge_intervals([(lo, hi) for lo, hi in clamped if lo < hi])
+    return _merge_intervals(
+        [s for s in func_clear if s[0] < s[1]]
+        + [s for s in own_exempt if s[0] < s[1]])
 
 
 def _role_runs(
@@ -300,14 +334,19 @@ def resolve_mix_plan(
         function_schedule, phrase_grid)
     exempt_by_voice: dict[int, tuple[tuple[Fraction, Fraction], ...]] = (
         entry_lead_intervals(entries, bar_length))
+    # The union of every voice's subject statements: where ANY voice speaks the
+    # subject, only the subject voice(s) lead -- a non-subject function-lead is
+    # suppressed there so the subject wins the foreground (#0105, Bob's audition).
+    all_exempt: tuple[tuple[Fraction, Fraction], ...] = _merge_intervals(
+        [span for spans in exempt_by_voice.values() for span in spans])
     balance: Balance = ensemble_mix.balance
     ramp_whole: Fraction = _ramp_whole(balance.ramp_ms, tempo_bpm)
     voices: dict[int, VoicePhrasing] = {}
     rides: dict[int, LevelRide] = {}
     for i, instrument in enumerate(ensemble_mix.mixes):
         lead_spans: tuple[tuple[Fraction, Fraction], ...] = _voice_lead_spans(
-            voice=i, timeline=timeline,
-            exempt=exempt_by_voice.get(i, ()), total=total)
+            voice=i, timeline=timeline, exempt=exempt_by_voice.get(i, ()),
+            all_exempt=all_exempt, total=total)
         voices[i] = VoicePhrasing(instrument=instrument, lead_spans=lead_spans)
         rides[i] = _build_ride(
             _role_runs(lead_spans, total),

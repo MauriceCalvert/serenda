@@ -5,7 +5,7 @@ severity: low
 scope: src/mix/resolve (_voice_lead_spans / role assignment), docs/Tier4_Specs/render_mix.md (section 4.2)
 rules: [A003]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # A subject statement rides BESIDE the function-lead, not OVER it: the duck does not let a non-lead subject voice win the foreground outright
@@ -56,3 +56,20 @@ M3 magnitudes (the perceptual win depends on the duck depth doing the work).
 Severity low: the duck MODEL is sound and shipped; this sharpens one subject
 entry per piece. Filed from Bob's audition so the model can merge while the
 refinement is queued.
+
+## Resolution
+
+`src/mix/resolve.py`: `_voice_lead_spans` now subtracts the union of ALL voices'
+subject-statement spans (`all_exempt`) from a voice's function-lead spans, then
+adds that voice's OWN subject statements back. So a non-subject function-lead is
+suppressed while any other voice speaks the subject, and the subject wins the
+foreground outright; a voice that states the subject always leads (the stretto
+ruling holds, because each subject voice's own exempt span survives the
+subtraction). `_subtract_intervals` is the supporting interval op.
+
+Spec `render_mix.md` section 4.2 `role()` updated to the new rule. Test
+`render_mix_resolve_test.check_subject_statement_suppresses_a_non_subject_function_lead`
+pins it (voice 0 function-lead throughout, voice 2 states the subject bars 7-9 →
+voice 2 leads, voice 0 ducks there; outside, voice 0 leads). The existing stretto
+test still passes (two subject voices both lead). Engraving untouched (render-only,
+the duck role); the magnitudes stay operator-ear-gated.

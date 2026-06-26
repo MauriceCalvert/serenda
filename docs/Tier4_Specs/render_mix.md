@@ -210,13 +210,24 @@ exempt(voice, t) = any(e.lead_voice == voice and span_of(e) contains t
                        for e in FormalPlan.entries)
 ```
 
-This requires widening `driver._thematic_spans` to carry `lead_voice` (it returns
-`(start, end)` only today). The effective role at `(voice, t)`:
+The exemption is realised from `FormalPlan.entries[*].lead_voice` + their spans
+(`entry_lead_intervals`), independent of `driver._thematic_spans`. The effective
+role at `(voice, t)` — a subject statement wins the foreground **outright**
+(#0105, from Bob's M3 audition: a subject voice must be heard *over*, not merely
+*beside*, the lead):
 
 ```
-role(voice, t) = LEAD  if voice == lead_timeline.leader_at(t) or exempt(voice, t)
-               = DUCK  otherwise
+any_subject(t) = any voice states the subject at t          # union of exempt(*, t)
+role(voice, t) = LEAD  if exempt(voice, t)                  # a subject voice always leads
+               = LEAD  if voice == leader_at(t) and not any_subject(t)
+               = DUCK  otherwise                            # incl. a non-subject function-lead
+                                                            #   while another voice speaks the subject
 ```
+
+When TWO voices state the subject at once (a real stretto), both are `exempt` and
+both `LEAD` (the operator's stretto ruling: the stretto is the point). A
+non-subject function-lead is suppressed only *while* a subject is sounding
+elsewhere; outside subject statements it leads normally.
 
 ### 4.3 The mix-level ride + ramp clamp
 

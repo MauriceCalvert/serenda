@@ -78,6 +78,27 @@ def check_stretto_subject_voice_is_not_ducked() -> None:
     assert not plan.is_lead(1, Fraction(5, 2))
 
 
+def check_subject_statement_suppresses_a_non_subject_function_lead() -> None:
+    # #0105 (Bob's audition): voice 0 is the function-lead throughout; voice 2 states
+    # the subject at bars 7-9 (= onset [6, 9)) where voice 0 does NOT. The subject
+    # must win the foreground OUTRIGHT -- voice 2 leads there and voice 0 ducks --
+    # not merely ride beside the lead. Falsifiable against the old "exempt OR
+    # function-lead both lead" rule, where voice 0 would stay up at bars 7-9.
+    fs = FunctionSchedule(table=tuple(
+        ("lead", "follower", "walking") for _ in range(9)))
+    plan = resolve_mix_plan(
+        _EM, function_schedule=fs, phrase_grid=_grid(9),
+        entries=[_entry(bar=7, lead_voice=2, entry_bars=3)],
+        bar_length=Fraction(1), tempo_bpm=100, total=Fraction(9))
+    assert plan.is_lead(2, Fraction(13, 2)), "the bass subject leads during 7-9"
+    assert not plan.is_lead(0, Fraction(13, 2)), (
+        "the non-subject function-lead is suppressed under the subject (#0105)"
+    )
+    # outside the subject statement the function-lead (voice 0) leads as normal
+    assert plan.is_lead(0, Fraction(1, 2))
+    assert not plan.is_lead(2, Fraction(1, 2))
+
+
 def check_entry_lead_intervals_merge_per_voice() -> None:
     # two entries for voice 1: bars 1-2 and bar 4 (a one-bar gap at bar 3). They
     # stay separate; touching spans would coalesce, a gap keeps them apart.
