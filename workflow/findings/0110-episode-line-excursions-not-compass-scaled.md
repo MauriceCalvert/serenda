@@ -3,7 +3,7 @@ id: 110
 slug: episode-line-excursions-not-compass-scaled
 severity: medium
 scope: episode/solver+renderer
-rules: [D010, A006, L025]
+rules: [D010, A006, A007, L017, L025]
 blocked_by: []
 disposition: open
 ---
@@ -84,3 +84,89 @@ clamp is ear-gated (too tight makes a consort line dull; too loose keeps the
 breach), and whether the duo's alto+bass pairing is even wanted is itself an
 open taste question (the invention's two equal voices span wider than alto+bass
 recorders cover).
+
+## Architecture audit (9-agent adversarial review, 2026-06-27)
+
+The operator suspected the "transposed skeleton knots / moving knots" machinery
+was a smell. Three independent architects (downstream-fixing, single-source-of-
+truth, and coordinate-frame lenses) returned **mixed, high confidence**, and
+converged: the *transposition* is sound, the *register-correction lattice* is
+the smell. This finding is one symptom of that lattice.
+
+**Not the smell — the transposition.** An episode is a Baroque diatonic
+sequence; moving the skeleton by `transposition_interval*r + pl_offset` per rep
+is the defining gesture, decided once from the key journey (`transposition_for`,
+episode_planner.py:116-129), accumulated in section_builder.py:172-173, capped at
+source (`EPISODE_DRIFT_CAP_DIATONIC`), and — decisively — the IDENTICAL formula
+drives the harmonic grid's slot roots (harmonic_planner.py:582-583), so harmony
+and voices sequence in lockstep. D005 done right.
+
+**The rat — three intertwined faults.**
+
+1. **No single source of truth for register (A007/L017).** NINE independent
+   sites decide or adjust a voice octave/register: `_compute_register`,
+   `_assign_octaves`, the `opening_octave` store, `_pl_range_and_octave` (re-
+   anchor), the per-rep drift, `_octave_shift_if_needed`,
+   `_uncrossed_opening_knots`, the emit-time `_anchor_pos_in_compass`, and the
+   `subject_generator` compass clamp (#0098, the only one at the correct layer).
+   The realised octave is the running SUM of one planner decision plus four
+   downstream corrections, knowable only at emit. Smoking gun of split
+   ownership: `_pl_range_and_octave`'s chosen octave is DISCARDED for the outer
+   voices (render_grids.py:336) but TRUSTED for the middle voice
+   (render_middle.py:191) — one function, two contradictory owners.
+
+2. **The compass is advisory, not authoritative.** `_pl_range_and_octave`
+   computes a compass-fit pl band (render_grids.py:305-306), then EVERY solver
+   boundary overrides it with `min/max(pl_low/high, knot_pls)` — comment "the
+   skeleton is authoritative" (solver_pair.py:221-225; solver_path.py:902-905;
+   function_realisers.py:484-487) — re-admitting exactly the drifted, off-compass
+   knots the band excluded. The solve runs on a deliberately un-clamped domain.
+
+3. **Wrong coordinate frame.** Drift is composed in non-octave diatonic steps
+   (`pl + diatonic_steps`), but the only register repair is whole-octave
+   (`best_octave_shift_into_compass` `12*shift`; `_octave_shift_if_needed` ±7).
+   A −4 (fifth) drift leaves residue 3 mod 7 that no octave shift cancels, and a
+   block shift corrects OFFSET but never SPAN — so the 27-st line cannot seat in
+   the 23-st recorder_bass compass by construction.
+
+The "moving knots" the operator smelled is the visible symptom: the per-rep
+`_uncrossed_opening_knots` (±7/±14), `_octave_shift_if_needed`, the #0017
+re-derive-then-thin (`_decouple_locked_knots`), and the #0066 "accept the soft
+crossing over an off-instrument note" surrender are a detect-then-repair cascade
+(the D010 inversion — guards repairing what generators should prevent) that
+structurally CANNOT succeed, because it repairs a sub-octave/span problem with
+octave-grained moves. #0095 already proved the #0017 layer is leaky (it needed
+two further backstops).
+
+## Canonical direction (supersedes the generation-only direction above)
+
+The three judges agree on the fix, and #0098 is the precedent — it fixed THIS
+EXACT CLASS one layer up (subject span wider than a narrow consort compass) at
+GENERATION, by binding the span to the tightest scored voice. Lift that to the
+episode-rep layer:
+
+- **One register authority.** Resolve each rep's `base_pos`/`opening_octave`
+  ONCE, from the DRIFTED line against the scored voice compass
+  (`Scoring.voice_compass` / `voice_planning_band`, A006), anchored for cross-rep
+  continuity (#0015/#0023). All downstream passes READ it; none re-decide. This
+  deletes `_uncrossed_opening_knots` (#0060), the `reg_off` threading (#0059),
+  `_octave_shift_if_needed`, and collapses the emit-time block seat to a read.
+- **Make the compass authoritative.** Stop the knot-pl widening from re-admitting
+  off-compass knots; clamp the knots into the compass-fit band before the solve,
+  so an off-instrument line is infeasible by construction (D010 prevent). Honour
+  the "skeleton is authoritative" diagnostic intent (D015 — the skeleton must
+  render) by SEATING the skeleton in-compass, not by letting it drag the line
+  off.
+- **Bound SPAN at the sequence-planning layer**, not just placement (the #0110
+  half) — the direct analogue of `generate._compass_span_budget`.
+- **Treat the #0017 contour-lock at extraction** (D004 — emit an independent
+  lower line), not by post-hoc knot re-derivation.
+
+**Byte-identity is the binding constraint and is achievable** the #0098 way: a
+keyboard's wide single-body compass makes every register pass a no-op today, so
+the consolidation must reduce to the identity transform when `forces is None`.
+Guard with BOTH the engraved-.note guard AND the CP-SAT model snapshot
+(`SERENDA_MODEL_SNAPSHOT=1`). Consort goldens (sinfonia) will change → ear gate
+(Bob "same or better"). Rep-seam octave continuity is a genuine refactor cost,
+not a one-line change — this is a staged refactor, scoped separately from the
+duo/taste question.
