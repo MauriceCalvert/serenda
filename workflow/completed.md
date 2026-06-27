@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-06-27 (16:35) — #0107 closed wontfix (ear-rejected); #0107/#0108 code junked
+
+#0107 (joint-3 development over-dense) CLOSED wontfix. The operator's chosen
+approach -- gate figuration by function -- was built + ear-auditioned on branch
+s/develop-texture and REJECTED: "after is almost worse, still far too dense,
+mushy, noodling". Thinning the FOUNDATION bass does not cure the mush (the mush
+is the two THEMATIC voices noodling at once), and noodling is a DIRECTION
+problem, not a note-count one. Re-aimed to a road-2 finding (direction +
+conversation: phrase goals, motivic shape, leading gesture handed between
+voices). Diagnosis recorded in the #0107 Resolution.
+
+JUNKED (not merged): the #0107 code (function_realisers._foundation_grid drops
+interior figured knots for foundation voices) and the #0108 code (resolve.py
+foreground-the-busiest-voice + tests) -- both lived on s/develop-texture, now
+discarded. #0108 stays OPEN (render-only, moot until the texture works; revive
+in road 2). Only this finding-closure lands on master.
+
+The session also closed #0102 (cs-suspension guards) earlier @538eab6.
+
 ## 2026-06-27 (15:37) — #0102: CS suspension invariants reconciled + 4 stale goldens regenerated
 
 #0102 closed (implemented) on branch s/cs-suspension-invariants. The #0092

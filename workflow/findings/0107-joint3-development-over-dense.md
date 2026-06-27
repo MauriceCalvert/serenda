@@ -5,7 +5,7 @@ severity: medium
 scope: src/episode (joint-3 development texture), src/composition_model (imitative)
 rules: [D005, D009]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # The joint-3 development runs all three voices busy at once — no textural relief ("lifeless noodling")
@@ -58,3 +58,37 @@ Couples with [[0108-render-mix-lead-not-tracking-active-voice]]: the
 over-density makes the wrong-voice lead more audible (the ducked-but-busier
 voice still dominates). Fixing the lead alone will not clear the mud; the
 density is the larger half.
+
+## Resolution
+
+**wontfix — the density framing was rejected by the operator's ear (2026-06-27);
+re-aimed to a direction/conversation finding (road 2).**
+
+Built and auditioned the operator's chosen approach (*gate figuration by
+function*) on branch `s/develop-texture` (now junked, unmerged). Ground truth
+(sinfonia seed 42): the Am development (bars 14-18) solves joint-3 as
+`func_row=(lead, follower, walking)`; the walking bass rendered as figured
+sixteenths because `function_realisers._foundation_grid` unioned the figured
+input grid's interior knots (one per skeleton note) back into the computed
+sparse grid -- so a foundation voice was forced to a figuring density. The fix
+(a foundation voice keeps only the `{first,last}` seam, dropping the interior
+figured knots) made the walking/filler bass genuinely sparse (bars 14-18 v2
+32->26; filler bars 24/30 v2 5->2, 0 errors, 2-voice corpus byte-identical).
+
+**Operator verdict on the `.mid`: "after is almost worse. still far too dense,
+mushy, noodling."** The diagnosis: thinning the FOUNDATION (bass) does not cure
+the mush -- the mush is the two THEMATIC voices (lead + follower) both noodling
+sixteenths at once, which "gate figuration by function" leaves figured by
+design. And per the operator's standing steer ([[joint3-consort-lifeless-noodling]],
+[[surface-variety-is-not-real-variety]]), **noodling is a DIRECTION problem, not
+a note-count one** -- even thinning the uppers would give "sparser noodling," not
+music. So the over-density framing of this finding is the wrong lever.
+
+The real cure is *direction + conversation*: figuration with phrase GOALS (a
+target it climbs/falls toward), motivic SHAPE (relating to the subject head, not
+generic sixteenth-fill), and a leading gesture HANDED between voices -- not more
+thinning. That is a fresh, bigger piece of work, opened as a new road-2 finding.
+
+[[0108-render-mix-lead-not-tracking-active-voice]] stays **open** (render-only;
+its active-voice-lead change was built + unit-tested on the junked branch but is
+moot until the texture has a clear active voice -- revive it in road 2).
