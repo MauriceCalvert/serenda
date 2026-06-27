@@ -36,11 +36,18 @@ Genres with ``stretto != "none"`` additionally pin:
 CS2 solve (generate.py ~:423-436) -- a SECOND ``generate_countersubject``
 against [subject, cs1].
 
-WHAT THIS GUARD CANNOT REACH: the single-fixed-voice suspension reification
-and the strong-beat-dissonance price are unreachable through ``compose()``
-(every live CS solve carries two fixed voices; the SBD weight ships at 0).
-Those two order-fragile blocks are proven instead by the model-level snapshot
-(cs_solver_model_snapshot_test.py), which drives the solver directly.
+WHAT #0092 MADE REACHABLE (was: unreachable): when this guard was written the
+suspension reification and the strong-beat-dissonance price were DEAD on the
+live path -- the reification gated on a SINGLE fixed voice (every live CS solve
+carries two) and the SBD weight shipped at 0 -- so both were proven only by the
+model-level snapshot (cs_solver_model_snapshot_test.py), which drives the solver
+directly. #0092 restored both on the LIVE path: the reification generalised to
+the two-fixed-voice CS (it leans on the subject, ``fixed_voices[0]``) and
+``data/rules/cs_weights.yaml`` now ships ``suspension_individual_bonus`` 40 /
+``suspension_chain_bonus`` 60 / ``strong_beat_dissonance_penalty`` 25 (all > 0).
+So a live CS solve can now reify a prepared suspension, and these end-to-end
+goldens pin whatever it emits; the model-level snapshot still ADDITIONALLY pins
+the order-fragile constraint emission directly.
 
 The render path, ``.note`` rationale (A005), and regeneration mechanism are
 IDENTICAL to byte_identity_guard_test.py -- this module reuses that contract,

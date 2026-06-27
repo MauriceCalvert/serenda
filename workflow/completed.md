@@ -1,5 +1,50 @@
 # Completed
 
+## 2026-06-27 (15:37) — #0102: CS suspension invariants reconciled + 4 stale goldens regenerated
+
+#0102 closed (implemented) on branch s/cs-suspension-invariants. The #0092
+CS-suspension restore left its strong-beat invariants and byte-identity goldens
+stale. This is a TEST + GOLDEN-SYNC change only -- the engraved composition
+output is unchanged, so no Bob/Chaz checkpoint applies (the regenerated goldens
+record the already-approved post-#0095 output).
+
+THE QUALITY JUDGMENT (the finding's ask). The CS strong-beat gate
+(cs_contributions._StrongBeatConsonanceGate, idx 2) is a HARD constraint: a
+strong-beat CS ATTACK is consonant OR rep_bool fires, and rep_bool firing IS the
+suspension reification (idx 1) enforcing -- by hard constraints -- a prep
+consonant against the subject, a dissonance at the beat, and a step-down
+resolution onto a consonance against every voice. So a dissonant strong-beat
+attack is NECESSARILY a correctly-prepared-and-resolved suspension, never an
+unprepared clash. The four failures were interval class 1 (a 2nd) and class 6
+(a 7th) -- textbook suspension classes. Relaxing the invariant to "consonant OR
+prepared-resolved suspension" is the correct reconciliation, not a blind relax.
+
+WHAT CHANGED.
+1. tests/sg_generate_test.py: the 4 strong-beat invariants (cs1_consonant,
+   pair_invertible, fugue_cs2_consonant, fugue_cs1_vs_cs2_consonant) now call a
+   shared predicate (_strong_beat_vertical_faults + _is_prepared_resolved_
+   suspension) that reconstructs the reification's guarantees from the realised
+   pre-tie degrees/pitch-levels. New falsifiable guard
+   check_strong_beat_suspension_predicate_is_falsifiable rejects (a) unprepared
+   (not-held), (b) held-but-unresolved, (c) clash-prepared dissonances; a
+   textbook 4-3 suspension passes.
+2. Goldens: 4 stale, not 7. #0092 (d6ed50f) regenerated all CS goldens in its
+   own commit, so the 3 sinfonia CS goldens are current (db84d00 re-wrote them
+   for the wind trio). Only the 4 TWO-VOICE goldens (invention_C_7,
+   invention_G_42, fugue_2_Cm_7, full_C_7) were stale -- re-staled by a later
+   CS-affecting change (#0095 regenerated the general guard's invention_C_42 at
+   5b58014 but not this guard's four). Regenerated those 4; the 3 sinfonias
+   re-render byte-identical.
+3. Doc drift: the cs_byte_identity_guard docstring claimed the suspension
+   reification + SBD price are unreachable through compose() and "SBD weight
+   ships at 0" -- both falsified by #0092 (weights 40/60/25). Corrected.
+
+TESTS. The 4 invariants + the falsifiability guard pass (pytest -k
+"consonant or invertible or suspension_predicate" -> 5 passed). The 4
+regenerated goldens pass byte-identity by construction (A005 determinism). Full
+runtests.cmd flagged for the operator (standing preference: operator runs the
+suite out of band).
+
 ## 2026-06-27 (15:01) — Docs: baroque instrument tessiture chart + workflow cleanup
 
 Added a reference chart of the Baroque instrument tessiture to the docs:

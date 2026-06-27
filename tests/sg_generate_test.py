@@ -11,6 +11,7 @@ from common.domain import (
     ResolvedBrief,
 )
 from subject_generator.sg_constants import (
+    CONSONANT_INTERVAL_CLASSES,
     VALID_DURATIONS,
 )
 from subject_generator.generate import generate
@@ -239,35 +240,145 @@ def check_generate_no_oscillation() -> None:
         )
 
 
+# ---------------------------------------------------------------------------
+# Strong-beat vertical invariant (#0102). #0092 restored PREPARED SUSPENSIONS
+# to the CS solve (cs_weights.yaml ships suspension_individual_bonus 40 /
+# suspension_chain_bonus 60 / strong_beat_dissonance_penalty 25, all > 0). The
+# hard strong-beat gate (cs_contributions._StrongBeatConsonanceGate) therefore
+# admits a dissonant CS degree at a strong-beat ATTACK in exactly one case: a
+# reified suspension (rep_bool) -- a degree struck consonant against the
+# subject, HELD (equal pitch level) into the strong beat where the subject has
+# moved underneath it into a dissonance, RESOLVING down by step to a
+# consonance. So the invariant is "consonant OR a correctly-prepared-and-
+# resolved suspension", NOT "always consonant". These helpers reconstruct that
+# predicate from the realised (pre-tie) degrees / pitch-levels generate()
+# returns; the suspension always leans on the SUBJECT (fixed_voices[0] in every
+# live CS solve -- cs_contributions._SuspensionReification). The falsifiable
+# guard check_strong_beat_suspension_predicate_is_falsifiable below proves the
+# exception still rejects an UNPREPARED clash, a held dissonance that does not
+# resolve down, and a dissonance prepared from a clash.
+# ---------------------------------------------------------------------------
+
+
+def _onsets(durations: list[Fraction]) -> list[Fraction]:
+    """Cumulative onset of each note from its duration list."""
+    onsets: list[Fraction] = []
+    cursor: Fraction = Fraction(0)
+    for dur in durations:
+        onsets.append(cursor)
+        cursor += dur
+    return onsets
+
+
+def _by_onset(
+    degrees: list[int], durations: list[Fraction],
+) -> list[tuple[Fraction, int]]:
+    return list(zip(_onsets(durations), degrees))
+
+
+def _degree_sounding_at(
+    onset: Fraction, by_onset: list[tuple[Fraction, int]],
+) -> int:
+    """The degree of a voice sounding at `onset` (its last attack at or before)."""
+    deg: int = by_onset[0][1]
+    for o, d in by_onset:
+        if o <= onset:
+            deg = d
+        else:
+            break
+    return deg
+
+
+def _is_prepared_resolved_suspension(
+    *,
+    i: int,
+    cs_degrees: list[int],
+    cs_pitch_levels: list[int],
+    cs_onsets: list[Fraction],
+    subject_by_onset: list[tuple[Fraction, int]],
+) -> bool:
+    """Is CS note `i` a genuine prepared-and-resolved suspension against the
+    subject? Mirrors the hard constraints _SuspensionReification imposes when
+    rep_bool[i] fires: HELD from a consonant prep, dissonant here, resolving
+    DOWN by step onto a consonance. A strong-beat dissonance that is not all of
+    these is an unprepared clash the invariant must still reject."""
+    if i < 1 or i + 1 >= len(cs_degrees):
+        return False
+    # Held: the suspension is the prep note sustained (equal pitch level). The
+    # realiser ties this equal-pitch pair into one note; pre-tie it is a repeat.
+    if cs_pitch_levels[i] != cs_pitch_levels[i - 1]:
+        return False
+    # Prepared: the prep struck consonant against the subject sounding there.
+    prep_subj: int = _degree_sounding_at(cs_onsets[i - 1], subject_by_onset)
+    if (prep_subj - cs_degrees[i - 1]) % 7 not in CONSONANT_INTERVAL_CLASSES:
+        return False
+    # Resolves DOWN by step (pitch level falls exactly one diatonic step).
+    if cs_pitch_levels[i + 1] != cs_pitch_levels[i] - 1:
+        return False
+    # The resolution lands consonant against the subject.
+    res_subj: int = _degree_sounding_at(cs_onsets[i + 1], subject_by_onset)
+    if (res_subj - cs_degrees[i + 1]) % 7 not in CONSONANT_INTERVAL_CLASSES:
+        return False
+    return True
+
+
+def _strong_beat_vertical_faults(
+    *,
+    cs_degrees: list[int],
+    cs_durations: list[Fraction],
+    cs_pitch_levels: list[int],
+    ref_by_onset: list[tuple[Fraction, int]],
+    subject_by_onset: list[tuple[Fraction, int]],
+    metre: tuple[int, int],
+    safe: frozenset[int],
+) -> list[str]:
+    """Strong-beat CS attacks whose interval against the reference voice is
+    neither in `safe` nor a prepared-resolved suspension against the subject.
+    An empty list means the voice is clean. `ref_by_onset` is the voice the
+    interval is MEASURED against (the subject, or CS1 for the CS1-vs-CS2 test);
+    `subject_by_onset` is always the voice the suspension LEANS on."""
+    cs_onsets: list[Fraction] = _onsets(cs_durations)
+    faults: list[str] = []
+    for i, onset in enumerate(cs_onsets):
+        if not is_strong_beat_onset(onset=onset, metre=metre):
+            continue
+        ref_deg: int = _degree_sounding_at(onset, ref_by_onset)
+        interval: int = (ref_deg - cs_degrees[i]) % 7
+        if interval in safe:
+            continue
+        if _is_prepared_resolved_suspension(
+            i=i, cs_degrees=cs_degrees, cs_pitch_levels=cs_pitch_levels,
+            cs_onsets=cs_onsets, subject_by_onset=subject_by_onset,
+        ):
+            continue
+        faults.append(
+            f"interval {interval} at onset {onset}: neither in safe set "
+            f"{safe} nor a prepared-resolved suspension"
+        )
+    return faults
+
+
 def check_generate_cs1_consonant() -> None:
-    """At every strong beat, subject-CS1 interval is in the safe set."""
+    """At every strong beat, the subject-CS1 interval is in the safe set OR a
+    correctly-prepared-and-resolved suspension (#0102 / #0092)."""
     brief: ResolvedBrief = _make_brief()
     result: GeneratedSubjectPair = generate(brief=brief)
     safe: frozenset[int] = combined_safe_intervals(
         distances=brief.inversion_distances,
     )
-    # Build subject onset list.
-    onset: Fraction = Fraction(0)
-    subj_by_onset: list[tuple[Fraction, int]] = []
-    for i, dur in enumerate(result.subject_durations):
-        subj_by_onset.append((onset, result.subject_degrees[i]))
-        onset += dur
-
-    cs_onset: Fraction = Fraction(0)
-    for i, dur in enumerate(result.cs1_durations):
-        if is_strong_beat_onset(onset=cs_onset, metre=brief.metre):
-            # Find subject degree sounding at this onset.
-            subj_deg: int = subj_by_onset[0][1]
-            for s_onset, s_deg in subj_by_onset:
-                if s_onset <= cs_onset:
-                    subj_deg = s_deg
-                else:
-                    break
-            interval: int = (subj_deg - result.cs1_degrees[i]) % 7
-            assert interval in safe, (
-                f"CS1 interval {interval} at onset {cs_onset} not in safe set {safe}"
-            )
-        cs_onset += dur
+    subj_by_onset: list[tuple[Fraction, int]] = _by_onset(
+        result.subject_degrees, result.subject_durations,
+    )
+    faults: list[str] = _strong_beat_vertical_faults(
+        cs_degrees=result.cs1_degrees,
+        cs_durations=result.cs1_durations,
+        cs_pitch_levels=result.cs1_pitch_levels,
+        ref_by_onset=subj_by_onset,
+        subject_by_onset=subj_by_onset,
+        metre=brief.metre,
+        safe=safe,
+    )
+    assert not faults, f"CS1 strong-beat verticals: {faults}"
 
 
 def check_generate_seed_variation() -> None:
@@ -333,31 +444,27 @@ def check_generate_has_cell_catalogue() -> None:
 
 
 def check_generate_pair_invertible() -> None:
-    """At every strong beat, subject-CS1 interval is in combined_safe_intervals([7])."""
+    """At every strong beat, the subject-CS1 interval is in
+    combined_safe_intervals([7]) OR a prepared-resolved suspension (PR-056;
+    #0102 / #0092 added the suspension exception)."""
     brief: ResolvedBrief = _make_brief()
     result: GeneratedSubjectPair = generate(brief=brief)
     safe: frozenset[int] = combined_safe_intervals(
         distances=brief.inversion_distances,
     )
-    onset: Fraction = Fraction(0)
-    subj_by_onset: list[tuple[Fraction, int]] = []
-    for i, dur in enumerate(result.subject_durations):
-        subj_by_onset.append((onset, result.subject_degrees[i]))
-        onset += dur
-    cs_onset: Fraction = Fraction(0)
-    for i, dur in enumerate(result.cs1_durations):
-        if is_strong_beat_onset(onset=cs_onset, metre=brief.metre):
-            subj_deg: int = subj_by_onset[0][1]
-            for s_onset, s_deg in subj_by_onset:
-                if s_onset <= cs_onset:
-                    subj_deg = s_deg
-                else:
-                    break
-            interval: int = (subj_deg - result.cs1_degrees[i]) % 7
-            assert interval in safe, (
-                f"PR-056: CS1 interval {interval} at onset {cs_onset} not in safe set {safe}"
-            )
-        cs_onset += dur
+    subj_by_onset: list[tuple[Fraction, int]] = _by_onset(
+        result.subject_degrees, result.subject_durations,
+    )
+    faults: list[str] = _strong_beat_vertical_faults(
+        cs_degrees=result.cs1_degrees,
+        cs_durations=result.cs1_durations,
+        cs_pitch_levels=result.cs1_pitch_levels,
+        ref_by_onset=subj_by_onset,
+        subject_by_onset=subj_by_onset,
+        metre=brief.metre,
+        safe=safe,
+    )
+    assert not faults, f"PR-056: CS1 strong-beat verticals: {faults}"
 
 
 # ---------------------------------------------------------------------------
@@ -557,59 +664,118 @@ def check_generate_fugue_cs2_contract(fugue_result: GeneratedSubjectPair) -> Non
 
 
 def check_generate_fugue_cs2_consonant(fugue_result: GeneratedSubjectPair) -> None:
-    """At every strong beat, subject-CS2 interval is in combined_safe_intervals([9, 11])."""
+    """At every strong beat, the subject-CS2 interval is in
+    combined_safe_intervals([9, 11]) OR a prepared-resolved suspension
+    (#0102 / #0092)."""
     result: GeneratedSubjectPair = fugue_result
     if result.cs2_degrees is None:
         pytest.skip("CS2 infeasible for this seed — best-effort as-built")
     assert result.cs2_durations is not None
+    assert result.cs2_pitch_levels is not None
     safe: frozenset[int] = combined_safe_intervals(
         distances=[9, 11],
     )
-    onset: Fraction = Fraction(0)
-    subj_by_onset: list[tuple[Fraction, int]] = []
-    for i, dur in enumerate(result.subject_durations):
-        subj_by_onset.append((onset, result.subject_degrees[i]))
-        onset += dur
-    cs2_onset: Fraction = Fraction(0)
-    for i, dur in enumerate(result.cs2_durations):
-        if is_strong_beat_onset(onset=cs2_onset, metre=(4, 4)):
-            subj_deg: int = subj_by_onset[0][1]
-            for s_onset, s_deg in subj_by_onset:
-                if s_onset <= cs2_onset:
-                    subj_deg = s_deg
-                else:
-                    break
-            interval: int = (subj_deg - result.cs2_degrees[i]) % 7
-            assert interval in safe, (
-                f"CS2 interval {interval} at onset {cs2_onset} not in safe set {safe}"
-            )
-        cs2_onset += dur
+    subj_by_onset: list[tuple[Fraction, int]] = _by_onset(
+        result.subject_degrees, result.subject_durations,
+    )
+    faults: list[str] = _strong_beat_vertical_faults(
+        cs_degrees=result.cs2_degrees,
+        cs_durations=result.cs2_durations,
+        cs_pitch_levels=result.cs2_pitch_levels,
+        ref_by_onset=subj_by_onset,
+        subject_by_onset=subj_by_onset,
+        metre=(4, 4),
+        safe=safe,
+    )
+    assert not faults, f"CS2 strong-beat verticals: {faults}"
 
 
 def check_generate_fugue_cs1_vs_cs2_consonant(fugue_result: GeneratedSubjectPair) -> None:
-    """At every strong beat, CS1-CS2 interval is in safe_intervals_for_distance(2)."""
+    """At every strong beat, the CS1-CS2 interval is in
+    safe_intervals_for_distance(2) OR CS2 is a prepared-resolved suspension.
+    CS2 suspends against the SUBJECT (fixed_voices[0]), not CS1; the held clash
+    is licensed against CS1 too because it resolves down by step to a consonance
+    against every voice (#0102 / #0092)."""
     result: GeneratedSubjectPair = fugue_result
     if result.cs2_degrees is None:
         pytest.skip("CS2 infeasible for this seed — best-effort as-built")
     assert result.cs2_durations is not None
+    assert result.cs2_pitch_levels is not None
     # Distance between CS1 and CS2: |11 - 9| = 2
     safe: frozenset[int] = safe_intervals_for_distance(dist=2)
-    cs1_onset: Fraction = Fraction(0)
-    cs1_by_onset: list[tuple[Fraction, int]] = []
-    for i, dur in enumerate(result.cs1_durations):
-        cs1_by_onset.append((cs1_onset, result.cs1_degrees[i]))
-        cs1_onset += dur
-    cs2_onset: Fraction = Fraction(0)
-    for i, dur in enumerate(result.cs2_durations):
-        if is_strong_beat_onset(onset=cs2_onset, metre=(4, 4)):
-            cs1_deg: int = cs1_by_onset[0][1]
-            for s_onset, s_deg in cs1_by_onset:
-                if s_onset <= cs2_onset:
-                    cs1_deg = s_deg
-                else:
-                    break
-            interval: int = (cs1_deg - result.cs2_degrees[i]) % 7
-            assert interval in safe, (
-                f"CS1-CS2 interval {interval} at onset {cs2_onset} not in safe set {safe}"
-            )
-        cs2_onset += dur
+    cs1_by_onset: list[tuple[Fraction, int]] = _by_onset(
+        result.cs1_degrees, result.cs1_durations,
+    )
+    subj_by_onset: list[tuple[Fraction, int]] = _by_onset(
+        result.subject_degrees, result.subject_durations,
+    )
+    faults: list[str] = _strong_beat_vertical_faults(
+        cs_degrees=result.cs2_degrees,
+        cs_durations=result.cs2_durations,
+        cs_pitch_levels=result.cs2_pitch_levels,
+        ref_by_onset=cs1_by_onset,
+        subject_by_onset=subj_by_onset,
+        metre=(4, 4),
+        safe=safe,
+    )
+    assert not faults, f"CS1-CS2 strong-beat verticals: {faults}"
+
+
+# ---------------------------------------------------------------------------
+# #0102 falsifiability: the suspension exception relaxed the four invariants
+# above from "always consonant" to "consonant OR prepared-resolved suspension".
+# A relaxed invariant proves nothing unless it still REJECTS a clash that is
+# not a genuine suspension. This fixture feeds the shared predicate synthetic
+# strong-beat dissonances and asserts each disallowed shape is still flagged,
+# while a textbook suspension passes. The subject holds degree 1 through beat 1
+# then moves to degree 2 at beat 3 (onset 1/2), so a CS degree consonant at the
+# prep turns dissonant where the subject moves under it -- the only thing that
+# makes a held repeat a suspension. metre 4/4, safe = combined_safe_intervals
+# ([7]) = {0, 2, 5}; the held degree 6 is a 3rd (class 2) at the prep and a
+# 4th (class 3, dissonant) once the subject reaches degree 2.
+# ---------------------------------------------------------------------------
+
+
+def _suspension_fixture_subject() -> list[tuple[Fraction, int]]:
+    # degree 1 over beats 1-2, degree 2 from beat 3 (onset 1/2) on.
+    return _by_onset([1, 2], [Fraction(1, 2), Fraction(1, 2)])
+
+
+def check_strong_beat_suspension_predicate_is_falsifiable() -> None:
+    quarter: list[Fraction] = [Fraction(1, 4)] * 4
+    subj: list[tuple[Fraction, int]] = _suspension_fixture_subject()
+    safe: frozenset[int] = combined_safe_intervals(distances=[7])
+
+    def faults(degrees: list[int], pls: list[int]) -> list[str]:
+        return _strong_beat_vertical_faults(
+            cs_degrees=degrees, cs_durations=quarter, cs_pitch_levels=pls,
+            ref_by_onset=subj, subject_by_onset=subj, metre=(4, 4), safe=safe,
+        )
+
+    # Positive control: a genuine 4-3 suspension at beat 3 (index 2). Degree 6
+    # is struck consonant under subject degree 1 (prep, index 1), held (equal
+    # pitch level) into beat 3 where subject degree 2 makes it a 4th, then
+    # resolves DOWN by step to degree 5 (a 6th vs degree 2, consonant). Index 0
+    # opens on a consonant 6th (degree 3 vs subject degree 1).
+    assert faults([3, 6, 6, 5], [2, 0, 0, -1]) == [], (
+        "a correctly-prepared-and-resolved suspension must pass"
+    )
+
+    # (a) UNPREPARED: the beat-3 dissonance is struck fresh, not held from the
+    # prep (pitch level differs) -- not a suspension.
+    assert faults([3, 6, 6, 5], [2, 0, 1, -1]), (
+        "an unprepared strong-beat dissonance (not held) must be rejected"
+    )
+
+    # (b) UNRESOLVED: held into beat 3 but the next note does not fall a step
+    # (pitch level rises) -- a held clash that never resolves down.
+    assert faults([3, 6, 6, 5], [2, 0, 0, 1]), (
+        "a held strong-beat dissonance that does not resolve down must be rejected"
+    )
+
+    # (c) PREP IS ITSELF A CLASH: held + resolves down, but the prep (degree 5
+    # under subject degree 1, a 4th) was dissonant, so the held note was never
+    # a consonance to suspend from.
+    assert faults([3, 5, 5, 4], [2, 0, 0, -1]), (
+        "a strong-beat dissonance prepared from a dissonance must be rejected"
+    )
