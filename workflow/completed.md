@@ -1,5 +1,28 @@
 # Completed
 
+## 2026-06-27 (14:49) — Baroque recorder consort: free dry VCSL/Sforzando render
+
+Replaced the reverb-drowned Berlin Free Orchestra render path with a free, dry,
+period-correct recorder consort played through VCSL in Plogue Sforzando. Operator
+approved both registers by ear; alto/tenor/bass preferred over soprano/alto/tenor.
+
+**Bob (perceptual):** the recorders are warm, pure and breathy -- no vibrato, no
+reed nasality. With BFO's baked Teldex hall gone and the source dry, the three
+lines separate cleanly and the imitative counterpoint speaks. The alto/tenor/bass
+grouping sits low and rounded; the soprano/alto/tenor sibling is more brilliant up
+top. Both are lovely; ATB is the keeper.
+
+**Chaz (architectural):** a render-layer addition only -- entirely past the A005
+engraving boundary, so the engraved .note is untouched (the consort is opt-in via
+--ensemble; the sinfonia genre default is unchanged). Pure data, no code: two
+ensemble descriptors (baroque_recorder_consort + _high), four vcsl_recorder mixes,
+and one render target. The target is velocity mode because the VCSL "- Sustain"
+SFZ are bare velocity-mapped sample sets (no CC / LFO / keyswitch), confirmed by
+reading the patch on disk. fx_sources gains the four recorder stems. The audition's
+rejected scaffolding (VPO flute/clarinet trio; the nasal oboe band) was removed so
+only the chosen consort lands. Genre-default switch (which would recompose the
+sinfonia corpus + regen goldens) is deferred as a separate decision.
+
 ## 2026-06-27 (13:58) — Drop clarinet -> oboe d'amore wind trio; resolve #0106 natural-brass harmonics
 
 Branch s/instrument-fixes off master af76006. Operator: clarinet is a

@@ -18,6 +18,13 @@ tail_ms:           1500                      # release/hall padding after the la
 render_format:     inherit                   # inherit the base project's <RENDER_CFG>
 fx_sources:
   bfo_solo_flute:  "D:/Downloads/flute.rpp"
+  # baroque_recorder_consort / _high (VCSL, free, DRY): edge-blown recorders -> no
+  # vibrato, no reed nasality. One saved Sforzando .rpp per VCSL Baroque recorder,
+  # the "- Sustain" patch (velocity-mapped; the vcsl_recorder target is velocity mode).
+  vcsl_recorder_soprano: "D:/Downloads/vcsl_recorder_soprano.rpp"
+  vcsl_recorder_alto:    "D:/Downloads/vcsl_recorder_alto.rpp"
+  vcsl_recorder_tenor:   "D:/Downloads/vcsl_recorder_tenor.rpp"
+  vcsl_recorder_bass:    "D:/Downloads/vcsl_recorder_bass.rpp"
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
 # reverb (per-voice `send` is then ignored). Set it to a saved bus to enable the
 # shared convolution room (section 5.4); the room is configured once, by hand.

@@ -1,0 +1,12 @@
+# VCSL Baroque alto recorder (Sforzando) -- articulation character (render_mix
+# spec section 1). The TOP voice of the recorder consort: edge-blown, so pure and
+# warm -- no vibrato, no reed nasality.
+#
+# Fills start from the ear-approved bfo_solo_flute numbers so the first consort
+# render isolates the instrument, not the tuning. A recorder's gentle speech and
+# narrow dynamic range are candidates for per-instrument tuning once auditioned.
+articulation:
+  legato:   {fill: 0.60}
+  staccato: {fill: 0.20, velocity_boost: 20}
+default_fill:   0.40
+rest_threshold: 0.30
