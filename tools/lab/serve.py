@@ -1,11 +1,15 @@
-"""Sérenda lab server — knob UI over the composition pipeline.
+"""Sérenda lab server — knob UI + YAML editor over the composition pipeline.
 
 Usage:
     python tools/lab/serve.py [--port 8765]
 
-Stdlib only. Serves static/index.html and a small JSON API; composes
-run one at a time (a lock serialises the shadow build + subprocess).
-The real source tree is read-only to the lab — see lab_core.
+Serves static/index.html and a small JSON API; composes run one at a time
+(a lock serialises the shadow build + subprocess). The compose/knob path
+keeps the real source tree read-only (see lab_core). The yaml-editor tab
+adds the one deliberate writer — the ``/api/yaml/commit`` route — which
+delegates to yaml_editor (the lab's single ruamel.yaml user) and only ever
+writes a file the editable-scope predicate admits. This module itself stays
+stdlib only; ruamel lives behind yaml_editor.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import lab_core
+import yaml_editor
 
 STATIC_DIR: Path = lab_core.LAB_DIR / "static"
 _compose_lock: threading.Lock = threading.Lock()
@@ -117,6 +122,50 @@ def _api_audition(body: dict) -> dict:
             tempo_bpm=int(body.get("tempo_bpm", 96)),
         )
     return {"candidates": candidates}
+
+
+def _api_yaml_preview(body: dict) -> dict:
+    """SHADOW-mode preview for the yaml editor: compose the brief with the
+    edit applied to a throwaway shadow, source untouched. Submitted as a
+    background job exactly like /api/compose (a structural edit recomposes,
+    which can take minutes); the client polls /api/job/<id> and reuses the
+    same runs/roll flow."""
+    global _job_seq
+    rel: str = body["path"]
+    edited: dict = body["model"]
+    base_sha: str = body["base_sha256"]
+    brief: dict = body["brief"]
+    assert isinstance(brief, dict) and "genre" in brief, "brief.genre is required"
+    seeds_raw: object = body.get("seeds") or [int(brief.get("seed", 42))]
+    assert isinstance(seeds_raw, list) and seeds_raw, "seeds must be a non-empty list"
+    seeds: list[int] = [int(s) for s in seeds_raw]
+    tempo: int = int(body.get("tempo_bpm", 96))
+    bars_raw: object = body.get("total_bars")
+    bars: int | None = int(bars_raw) if bars_raw else None
+    with _jobs_guard:
+        _job_seq += 1
+        job_id: str = f"j{_job_seq}"
+        _jobs[job_id] = {"status": "running"}
+        _evict_terminal_jobs()
+
+    def _work() -> None:
+        # Thread boundary: a failure must land in the polled job record, not
+        # die silently in a daemon thread (mirrors _api_compose).
+        try:
+            with _compose_lock:
+                records: list[dict] = yaml_editor.shadow_preview(
+                    rel=rel, edited=edited, base_sha=base_sha, brief=brief,
+                    tempo_bpm=tempo, total_bars=bars, seeds=seeds,
+                )
+            result: dict = {"status": "done", "runs": records}
+        except Exception as exc:  # noqa: BLE001
+            result = {"status": "error",
+                      "error": f"{type(exc).__name__}: {exc}"}
+        with _jobs_guard:
+            _jobs[job_id] = result
+
+    threading.Thread(target=_work, daemon=True).start()
+    return {"job": job_id}
 
 
 def _api_run_notes(run_id: int) -> dict:
@@ -220,6 +269,16 @@ class LabHandler(BaseHTTPRequestHandler):
                 lab_core.build_manifest(affect=affect, genre=genre),
             ))
             return
+        if route == "/api/yaml/files":
+            self._guard(lambda: self._send_json(
+                {"files": yaml_editor.list_editable_files()},
+            ))
+            return
+        if route == "/api/yaml/file":
+            self._guard(lambda: self._send_json(
+                yaml_editor.build_model(rel=q.get("path", [""])[0]),
+            ))
+            return
         if route == "/api/runs":
             self._guard(lambda: self._send_json({"runs": lab_core.list_runs()}))
             return
@@ -287,6 +346,21 @@ class LabHandler(BaseHTTPRequestHandler):
         route: str = url.path
         if route == "/api/compose":
             self._guard(lambda: self._send_json(_api_compose(body=body)))
+            return
+        if route == "/api/yaml/preview":
+            self._guard(lambda: self._send_json(_api_yaml_preview(body=body)))
+            return
+        if route == "/api/yaml/diff":
+            self._guard(lambda: self._send_json(yaml_editor.diff_only(
+                rel=body["path"], edited=body["model"],
+                expect_sha=body["base_sha256"],
+            )))
+            return
+        if route == "/api/yaml/commit":
+            self._guard(lambda: self._send_json(yaml_editor.commit_to_source(
+                rel=body["path"], edited=body["model"],
+                expect_sha=body["base_sha256"],
+            )))
             return
         if route == "/api/subjects/audition":
             self._guard(lambda: self._send_json(_api_audition(body=body)))
