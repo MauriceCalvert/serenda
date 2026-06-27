@@ -164,6 +164,53 @@ Enforcement: any change that adds a downstream corrector, a fix-function, or a
 guard that fires in normal operation is rejected in review; the falsifiable
 backstops ship with rejecting fixtures AND a corpus-wide zero-fire assertion.
 
+## Progress (road 3, 2026-06-27)
+
+**Stage 0 — DONE (byte-identical, incl. consort).** The capability PORT is built
+and threaded: `Instrument.harmonics_fundamental` / `physical_max_leap` /
+`max_simultaneous` flow from the YAML actuator through the object the planners
+read (`driver._capability_fields`); `Instrument.playable_pitches()` returns the
+natural-harmonic SET for a brass and `None` for every chromatic body;
+`VoiceCapability {compass, planning_band, playable_pitches, max_leap,
+max_simultaneous}` and `Scoring.voice_capabilities()/voice_capability(v)` build it
+once at scoring time (A007: compass/band reuse the body-grouped methods). No
+generator consumes it yet -> keyboard + wind-trio sinfonia .note byte-identical.
+Falsifiable fixtures: `tests/voice_capability_test.py` (a natural trumpet rejects
+an in-compass off-series pitch through the port; the seam is real, not a stub).
+
+**Stage 1 — DONE.** `countersubject._cs_tessitura_compass` binds the CS tessitura
+to the tightest SCORED voice's compass for a consort (the #0098 subject principle
+lifted to the CS, A006), keyboard = `HARPSICHORD_RH_LOW/HIGH` no-op. Keyboard and
+wind-trio byte-identical; a recorder consort's CS now sizes to the recorder, not a
+36-semitone keyboard hand.
+
+**Stage 2 — NOT landed; confirmed a STAGED REFACTOR, not a localized fix.** Two
+prevention levers were built and reverted after measuring:
+1. *Clamp knots to the body-union compass at construction* — keyboard
+   byte-identical, fixed duo seed 42 (4->0 with the free-tail clamp), but
+   over-constrains the joint solve: consort seed 7 went INFEASIBLE -> window
+   escalation -> **compose hang (>120 s)**, and the free-tail continuity-seed
+   clamp corrupted the directed tail.
+2. *Bound only the FREE (non-knot) legal pls to the compass in the solver*
+   (`PairVoiceInput.comp_pl_*`, `_voice_legal`) — cannot cause infeasibility, kept
+   the keyboard byte-identical and consort seed 42 clean, BUT did **not** fix the
+   frame-shifted seeds (duo 42 stayed 4) and still doubled compose time via
+   escalation.
+
+   **Root cause (the #0110 multi-frame tangle, now empirically pinned):** the
+   emit-time `_anchor_pos_in_compass` RE-FRAMES the solver's pl space (it shifts
+   the whole realised line by whole octaves AFTER the solve). A compass bound
+   applied in the SOLVER'S base_pos frame therefore does not survive to the
+   realised frame for any voice the seat shifts (the follower's `#0060` uncross,
+   the per-rep drift). Bounding/ clamping in ONE of the ~5 register frames cannot
+   make the realised line in-compass; the fix is the #0110 "ONE register
+   authority" collapse (resolve each rep's base_pos ONCE against the scored
+   compass; all downstream passes READ it; the emit seat becomes a no-op), which
+   is a genuine staged refactor, NOT a one-go change. Both attempts are reverted;
+   the episode files are byte-identical to master. **Next session: build the one
+   register authority first (delete the emit re-frame), THEN the compass bound is
+   trivially frame-correct.**
+
 ## Risks / invariants
 
 - **Byte-identity guard is a determinism net, NOT a correctness net.** It will

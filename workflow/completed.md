@@ -1,5 +1,35 @@
 # Completed
 
+## 2026-06-27 (19:05) — Road3 Part A capability port plus CS rebind
+
+Part A of road 3 (instrument-capability-first, #0111).
+
+STAGE 0 (capability PORT) -- DONE, byte-identical incl. consort:
+- domain.Instrument carries harmonics_fundamental / physical_max_leap /
+  max_simultaneous (from the YAML actuator via driver._capability_fields);
+  Instrument.playable_pitches() returns the natural-harmonic SET for a brass,
+  None for every chromatic body.
+- VoiceCapability + Scoring.voice_capabilities()/voice_capability(v), built once
+  at scoring time (A007: compass/band reuse the body-grouped methods). No
+  generator consumes it yet -> keyboard + wind-trio sinfonia .note byte-identical.
+- tests/voice_capability_test.py: a natural trumpet rejects an in-compass
+  off-series pitch through the port (the Phase-2 seam is real, not a stub).
+
+STAGE 1 (CS keyboard hardcode) -- DONE:
+- countersubject._cs_tessitura_compass binds the CS tessitura to the tightest
+  scored voice's compass for a consort (#0098 lifted to the CS, A006); keyboard =
+  HARPSICHORD_RH no-op. Keyboard + wind-trio byte-identical.
+
+STAGE 2 -- NOT landed; documented in #0111 as a STAGED REFACTOR. Two localized
+levers (knot clamp; free-note bound) built and reverted: the emit-time
+_anchor_pos_in_compass RE-FRAMES the solver pl space after the solve, so a
+compass bound in the solver frame does not survive to the realised frame
+(consort hang via escalation; duo unfixed). The fix is #0110's
+one-register-authority collapse first. Episode files byte-identical to master.
+
+ROAD 2 finding #0113 filed. Targeted tests green; validate.py OK; full
+runtests.cmd flagged (not run). Ear-gate: sinfonia render pending.
+
 ## 2026-06-27 (17:23) — Lab YAML editor tab (structure-inferred, shadow + comment-preserving commit)
 
 New `yaml` tab in tools/lab edits ANY config *.yaml. Widgets inferred from

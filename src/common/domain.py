@@ -107,6 +107,24 @@ class Instrument:
     # Empty falls back to `name` in voice_compass(), so a bare Instrument
     # still groups sanely by its own name (one voice, one body).
     body: str = ""
+    # The capability port's pitch-set lock (#0111, Phase-2 seam): the concert
+    # MIDI of a valveless natural brass's 1st partial. None for every chromatic
+    # body (the recorders, flute, the keyboard) — the data already lives in the
+    # YAML actuator + `ActuatorReach.harmonics`, this is the field that lets it
+    # flow through the object the planners read. Unused in Phase 1
+    # (`playable_pitches()` returns None whenever this is None); Phase 2 fills
+    # `VoiceCapability.playable_pitches` from it so a trumpet is a set-constructor
+    # drop-in, not a generator-interface change.
+    harmonics_fundamental: int | None = None
+    # The PHYSICAL leap ceiling of the carrying actuator (semitones), distinct
+    # from the stylistic `InstrumentProfile.max_leap` (forces/playability.py
+    # job 3). Carried for the capability port's seam; None = the actuator file
+    # declared none. Unconsumed in Phase 1 (the range dimension).
+    physical_max_leap: int | None = None
+    # Notes the carrying actuator can sound at once (1 for a monophonic line,
+    # the keyboard hand's polyphony otherwise). The capability port's
+    # simultaneity seam (chordal texture, Phase 3); 1 by default.
+    max_simultaneous: int = 1
 
     def __post_init__(self) -> None:
         assert self.tessitura_high is None or (
@@ -135,6 +153,56 @@ class Instrument:
         if self.tessitura_low is None:
             return self.sounding_low
         return self.tessitura_low
+
+    def playable_pitches(self) -> frozenset[int] | None:
+        """The hard pitch SET this instrument can sound across its compass
+        (#0111): None for every chromatic body (= every pitch in
+        [sounding_low, sounding_high]); the harmonic series of
+        `harmonics_fundamental` for a valveless natural brass. A range is the
+        contiguous degenerate case of an allowed set; the series is the general
+        case. The natural-brass branch reaches the one pure series-builder
+        (A007) via a lazy import so the common chromatic path never touches the
+        forces layer."""
+        if self.harmonics_fundamental is None:
+            return None
+        from forces.playability import natural_harmonics
+        return natural_harmonics(
+            fundamental=self.harmonics_fundamental,
+            lo=self.sounding_low, hi=self.sounding_high,
+        )
+
+
+@dataclass(frozen=True)
+class VoiceCapability:
+    """The per-voice instrument capability the generators choose WITHIN
+    (#0111): the canonical capability PORT carried by the domain, so every
+    generator reads ONE object (A007) instead of re-deriving a voice's means
+    from `Scoring.assignments`. A range is the contiguous degenerate case of an
+    allowed pitch set (`playable_pitches is None`); a natural-brass harmonic
+    series is the general case (Phase 2). Built once at brief/scoring time and
+    deterministic (A005: no RNG), one per voice.
+
+    `playable_pitches is None` means "every pitch in `compass`" — every
+    chromatic body and the keyboard. `compass` is the HARD sounding gate (the
+    range fault's authority, #0074); `planning_band` is the SOFT register frame
+    octaves are budgeted against (#0079). `max_leap` / `max_simultaneous` are
+    the Phase-2/3 seam (physical leap, chordal simultaneity), carried now so
+    later genres are set-constructor drop-ins, not interface surgery."""
+    compass:          tuple[int, int]        # hard sounding range (lo, hi), inclusive
+    planning_band:    tuple[int, int]        # soft register-planning band (lo, hi)
+    playable_pitches: frozenset[int] | None  # None = every pitch in compass (chromatic)
+    max_leap:         int | None             # physical leap ceiling (semitones); None = none declared
+    max_simultaneous: int                    # notes the carrying actuator holds at once
+
+    def allows(self, pitch: int) -> bool:
+        """Is `pitch` playable on this voice — in compass AND (natural brass)
+        on the harmonic series? The per-note membership the generators filter
+        candidate pitches through BEFORE selection (D010 prevent). For a
+        chromatic voice this is exactly the compass test."""
+        lo, hi = self.compass
+        if not (lo <= pitch <= hi):
+            return False
+        return self.playable_pitches is None or pitch in self.playable_pitches
 
 
 @dataclass(frozen=True)
@@ -216,6 +284,35 @@ class Scoring:
             for v in voices:
                 band[v] = (lo, hi)
         return band
+
+    def voice_capabilities(self) -> dict[int, "VoiceCapability"]:
+        """Per-voice `VoiceCapability` — the capability port the generators
+        choose within (#0111). compass / planning_band reuse the body-grouped
+        methods above (A007: one source of register topology); playable_pitches
+        is the instrument's harmonic-series lock (None for every chromatic body
+        and the keyboard, Phase 1); max_leap / max_simultaneous carry the
+        Phase-2/3 seam from the same instrument object the planners read (A006).
+        Pure and deterministic (A005), built once at scoring time."""
+        compass: dict[int, tuple[int, int]] = self.voice_compass()
+        band: dict[int, tuple[int, int]] = self.voice_planning_band()
+        caps: dict[int, VoiceCapability] = {}
+        for voice, inst in self.assignments.items():
+            caps[voice] = VoiceCapability(
+                compass=compass[voice],
+                planning_band=band[voice],
+                playable_pitches=inst.playable_pitches(),
+                max_leap=inst.physical_max_leap,
+                max_simultaneous=inst.max_simultaneous,
+            )
+        return caps
+
+    def voice_capability(self, voice: int) -> "VoiceCapability":
+        """The capability of one voice (the per-voice accessor the generators
+        reach for)."""
+        assert voice in self.assignments, (
+            f"voice {voice} not scored; assignments has {sorted(self.assignments)}"
+        )
+        return self.voice_capabilities()[voice]
 
 
 @dataclass(frozen=True)

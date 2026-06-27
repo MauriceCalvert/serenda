@@ -415,6 +415,27 @@ def _cs_realised_clean(
     return True
 
 
+def _cs_tessitura_compass(brief: ResolvedBrief) -> tuple[int, int]:
+    """The (lo, hi) compass the CS tessitura is budgeted against (#0111 Stage 1).
+
+    The keyboard CS rides the harpsichord right hand (byte-identical no-op,
+    `forces is None`); a SCORED consort binds the CS to the TIGHTEST scored
+    voice's compass — the #0098 subject-span principle lifted to the
+    countersubject (A006: reach the instrument through its data). #0098 re-spans
+    the SUBJECT to fit the recorder but left the CS deriving its tessitura from
+    `HARPSICHORD_RH_LOW/HIGH` unconditionally — a 36-semitone keyboard hand a
+    23-semitone recorder cannot play. The CS, like the subject, is stated against
+    entries in more than one voice, so the narrowest scored compass is the
+    binding one; ties break to the lowest floor (deterministic, A005). The
+    realiser's per-voice register selection (#0079) seats it into its actual
+    voice; this only sizes its span/register frame."""
+    if brief.forces is None:
+        return (HARPSICHORD_RH_LOW, HARPSICHORD_RH_HIGH)
+    from forces.playability import voice_compasses
+    compasses: list[tuple[int, int]] = voice_compasses(forces=brief.forces)
+    return min(compasses, key=lambda c: (c[1] - c[0], c[0]))
+
+
 def _solve_best_cs_safe(
     brief: ResolvedBrief,
     fixed_voices: list[FixedVoice],

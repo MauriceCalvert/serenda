@@ -103,6 +103,22 @@ def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
     return str(data["default_tension_curve"])
 
 
+def _capability_fields(actuator: dict) -> dict[str, int | None]:
+    """The capability-port fields read off an instrument's actuator block
+    (#0111 Stage 0): the natural-brass fundamental, the physical leap ceiling,
+    and the simultaneity. Shared by the keyboard and consort builders (A007) so
+    one actuator reading feeds `Instrument.harmonics_fundamental` /
+    `physical_max_leap` / `max_simultaneous`. Unconsumed in Phase 1."""
+    hf: object = actuator.get("harmonics_fundamental")
+    ml: object = actuator.get("max_leap")
+    ms: object = actuator.get("max_simultaneous")
+    return {
+        "harmonics_fundamental": int(hf) if hf is not None else None,
+        "physical_max_leap": int(ml) if ml is not None else None,
+        "max_simultaneous": int(ms) if ms is not None else 1,
+    }
+
+
 def harpsichord_scoring(voice_count: int = 2) -> Scoring:
     """Keyboard scoring: all voices ride ONE harpsichord (one body), the top
     voice on the right hand, the bottom on the left, any inner voices on the
@@ -148,6 +164,7 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
             # compass clamp (#0074) unions them — a line crossing into the
             # other hand's register is keyboard writing (S001), not a fault.
             body="harpsichord",
+            **_capability_fields(actuator),
         )
 
     # The bottom voice takes the left hand; every voice above it the right hand.
@@ -207,6 +224,7 @@ def _monophonic_instrument(name: str) -> Instrument:
         # the compass clamp (#0074) gates this voice on THIS instrument's
         # range alone, not the consort-wide union.
         body=name,
+        **_capability_fields(actuator),
     )
 
 
