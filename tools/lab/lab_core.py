@@ -446,6 +446,38 @@ def build_manifest(affect: str, genre: str) -> dict:
     return {
         "groups": groups_out,
         "archetype_applicable": _archetype_applicable(genre=genre),
+        **_genre_ensemble_meta(genre=genre),
+    }
+
+
+def _genre_ensemble_meta(genre: str) -> dict:
+    """The genre facts the toolbar's ensemble selector needs (genre-aware, so it
+    reloads with the manifest on every genre change).
+
+    ``genre_voice_count`` filters the ensemble list to the consorts that fit
+    (an ensemble binds one instrument per voice). ``genre_ensemble`` is the
+    genre's OWN default consort (or None = keyboard), shown on the "default"
+    entry. ``genre_has_forces`` flags a genre that pins an inline ``forces:``
+    list: the resolver forbids naming both forces and an ensemble, so an
+    override is impossible there and the control greys out. Defensive: external
+    YAML."""
+    path: Path = ROOT / "data" / "genres" / f"{genre}.genre.yaml"
+    assert path.exists(), f"Genre file not found for manifest: {path}"
+    doc: object = load_yaml(path=path)
+    assert isinstance(doc, dict), f"Genre file must be a mapping: {path}"
+    voice_count: object = doc.get("voice_count")
+    assert voice_count in {2, 3}, (
+        f"genre {genre!r} voice_count must be 2 or 3, got {voice_count!r}"
+    )
+    ensemble: object = doc.get("ensemble")
+    assert ensemble is None or (isinstance(ensemble, str) and ensemble), (
+        f"genre {genre!r} ensemble must be a non-empty string or absent, "
+        f"got {ensemble!r}"
+    )
+    return {
+        "genre_voice_count": voice_count,
+        "genre_ensemble": ensemble,
+        "genre_has_forces": "forces" in doc,
     }
 
 
@@ -1028,6 +1060,20 @@ def meta() -> dict:
             "keys": [str(k) for k in doc.get("key_set", [])],
             "default_tension_curve": doc.get("default_tension_curve", ""),
         }
+    # The ensemble (consort) registry: each data/ensembles/<name>.yaml bound to
+    # its voice count (the length of its `voices` list). The toolbar offers an
+    # ensemble only for a genre whose voice_count matches, because an ensemble
+    # binds exactly one instrument per voice (src/mix/ensemble.py load_ensemble).
+    ensembles: dict[str, int] = {}
+    ens_dir: Path = ROOT / "data" / "ensembles"
+    if ens_dir.exists():
+        for p in sorted(ens_dir.glob("*.yaml")):
+            doc = load_yaml(path=p)
+            voices: object = doc.get("voices") if isinstance(doc, dict) else None
+            assert isinstance(voices, list) and voices, (
+                f"Malformed ensemble file (need a non-empty 'voices' list): {p}"
+            )
+            ensembles[p.stem] = len(voices)
     curves_doc: object = load_yaml(
         path=ROOT / "data" / "rhetoric" / "tension_curves.yaml",
     )
@@ -1037,6 +1083,7 @@ def meta() -> dict:
         "affects": affects,
         "curves": sorted(curves_doc.keys()),
         "archetypes": ["scalar", "triadic", "chromatic", "compound", "sequence"],
+        "ensembles": ensembles,
         "default_tempo_bpm": 96,
     }
 
