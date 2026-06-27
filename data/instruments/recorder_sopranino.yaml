@@ -1,0 +1,19 @@
+# Sopranino recorder (in F) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The smallest of the common recorders, pitched a fourth above the
+# descant/soprano — the top of the recorder consort.
+
+name: recorder_sopranino
+
+# General MIDI program 74 (Recorder) for a truthful rendered audition,
+# matching the rest of the recorder family (TV-3).
+gm_program: 74
+
+actuators:
+  - name: breath
+    range: [77, 98]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic

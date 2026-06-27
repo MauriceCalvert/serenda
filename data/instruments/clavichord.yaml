@@ -1,0 +1,28 @@
+# Clavichord playability constraints
+# See: docs/Tier2_Architecture/voices.md
+#
+# The intimate struck-tangent keyboard, modelled as two hands exactly like
+# the harpsichord (one actuator per hand, `span` reach). The Baroque
+# clavichord compass is about four octaves, C2-C6; both hands command
+# their half effortlessly, so there is no separate tessitura band. Like
+# the other keyboards it carries no `gm_program`, so it auditions on the
+# harpsichord default until a genre scores it (GM has no clavichord voice).
+
+name: clavichord
+
+actuators:
+  - name: right_hand
+    range: [48, 84]
+    max_simultaneous: 3
+    max_leap: 24
+    reach:
+      method: span
+      span: 10
+
+  - name: left_hand
+    range: [36, 64]
+    max_simultaneous: 3
+    max_leap: 24
+    reach:
+      method: span
+      span: 10

@@ -1,5 +1,68 @@
 # Completed
 
+## 2026-06-27 (11:30) — Complete the Baroque instrument library (data/instruments)
+
+Expanded data/instruments from 14 to 31 instruments â€” the full Baroque
+collection, on branch s/instruments off master 6cb0caa. Purely additive:
+no genre or ensemble scores the new names, so the engraved corpus is
+byte-identical by construction (no consumer reads the new files).
+
+NEW (17):
+- Bowed violin family: viola.
+- Viol (gamba) consort: viol_treble (dessus), viol_tenor (taille),
+  violone (16' D-violone). Flat bridge, fretted, 6 strings; the
+  string-reach geometry (multistop_reachable) reads them.
+- Woodwinds: oboe_damore (in A), oboe_caccia (taille, in F),
+  recorder_sopranino, cornett (chromatic, fingered).
+- Slide brass: sackbut_alto / sackbut_tenor / sackbut_bass (chromatic).
+- Natural brass: trumpet_natural, horn_natural (see finding #0106).
+- Plucked continuo: lute, theorbo, baroque_guitar (one polyphonic span
+  unit â€” the fretting-hand reach; bowed combinable geometry does not
+  apply to a plucked instrument).
+- Keyboard: clavichord (two hands, span).
+
+Every file authored to playability.md Â§9: concert-pitch effortless
+compass, reach method by physical type, viol geometry with unique
+scientific string keys and finger_reach incl. 0. All 17 validate through
+the existing schema validator + loader.
+
+FILED #0106 (open, low): the natural trumpet/horn actuator model
+expresses the harmonic SPAN as a range but cannot express the
+harmonic-series pitch LOCK; they carry an in-file MODELLING LIMIT comment
+and must not be scored by a generator until the constraint lands. Slide
+brass (sackbut) and cornett are fully chromatic and need none of this.
+
+TESTS: added a falsifiable inventory + per-family shape test to
+forces_playability_test.py (full library present; winds monophonic;
+violin family curved-bridge double-stops; viols flat-bridge fretted
+6-string; plucked polyphonic span; keyboards two hands). Targeted file
+green: 35 passed. validate.py: 101 findings valid. Full suite flagged
+for runtests.cmd (never run in-session).
+
+DOCS: rebuilt playability.md Â§2 inventory table (full grouped collection,
+also fixing the pre-existing clarinet omission) and the Â§7 "documented
+library" enumeration; added the natural-brass harmonic-span footnote.
+
+--- Bob (perceptual) ---
+Nothing to hear: no piece scores these instruments yet, so no audition
+changed. The library is a shelf of voices, not a performance. When a
+future consort genre calls on the viol consort or the cornett-and-sackbut
+band, the timbres are now available; until then this is silent
+groundwork. No regression possible â€” the corpus sounds identical.
+
+--- Chaz (architectural) ---
+A clean additive extension of the Forces-axis registry (A003): 17 data
+files, no engine edits, each answerable to the existing schema validator.
+The one honest seam is natural brass â€” the actuator model is range-only,
+so the harmonic-series constraint is inexpressible; rather than fake it
+with a continuous range pretending to be chromatic, the gap is recorded
+loudly (in-file comment + finding #0106 + doc footnote), matching the
+project's existing "modelled-but-noted" treatment of transposition. The
+plucked instruments stretch the schema's three reach methods (no plucked
+geometry exists) and are modelled as a polyphonic span unit â€” documented
+as an approximation, not a silent compromise. Falsifiability is kept: the
+new inventory/shape test fails on a deleted file or a mis-shaped family.
+
 ## 2026-06-26 (20:17) — Render mix audition + #0105 fix; merging at -5 dB default
 
 Audition close-out for the render-mix build (render_mix.md M0-M5).

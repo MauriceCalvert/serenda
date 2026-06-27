@@ -1,0 +1,28 @@
+# Tenor viol (taille de viole) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The tenor of the viol (gamba) consort, between the treble and the bass:
+# 6 strings tuned in fourths around a central third, G2 C3 F3 A3 D4 G4 —
+# a fifth above the bass viol. Fretted, bowed underhand, held da gamba;
+# the flat bridge makes three-string chords idiomatic.
+
+name: viol_tenor
+
+actuators:
+  - name: bow
+    range: [43, 79]
+    max_simultaneous: 3
+    max_leap: 12
+    reach:
+      method: strings
+      strings:
+        G2: 43
+        C3: 48
+        F3: 53
+        A3: 57
+        D4: 62
+        G4: 67
+      max_position: 12
+      finger_reach: [0, 1, 2, 3, 4]
+      combinable: [[G2, C3], [C3, F3], [F3, A3], [A3, D4], [D4, G4]]
+      max_gap: 1

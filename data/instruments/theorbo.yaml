@@ -1,0 +1,21 @@
+# Theorbo (chitarrone) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The large plucked continuo bass: a fretted neck with a re-entrant top
+# pair tuned down an octave, plus a long extension of unfretted open bass
+# diapasons reaching down to G1. Plucked, so the bowed-string geometry
+# does not apply; modelled as one polyphonic unit with a `span` reach.
+# The span is deliberately generous because an open diapason and a fretted
+# melody note can sound far apart — wider than one fretting-hand reach —
+# which a single `span` only approximates. Sounding compass G1-C5.
+
+name: theorbo
+
+actuators:
+  - name: hands
+    range: [31, 72]
+    max_simultaneous: 5
+    max_leap: 24
+    reach:
+      method: span
+      span: 36

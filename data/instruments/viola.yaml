@@ -1,0 +1,27 @@
+# Viola playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The alto of the violin family: bowed, tuned in fifths C3 G3 D4 A4 — a
+# fifth below the violin, sharing the cello's three lower string names an
+# octave up. Curved bridge, so double stops rather than chords. The
+# effortless compass keeps to the neck and lower positions; the high
+# virtuoso register is trimmed off. Non-transposing.
+
+name: viola
+
+actuators:
+  - name: bow
+    range: [48, 81]
+    max_simultaneous: 2
+    max_leap: 12
+    reach:
+      method: strings
+      strings:
+        C3: 48
+        G3: 55
+        D4: 62
+        A4: 69
+      max_position: 12
+      finger_reach: [0, 2, 3, 5]
+      combinable: [[C3, G3], [G3, D4], [D4, A4]]
+      max_gap: 1

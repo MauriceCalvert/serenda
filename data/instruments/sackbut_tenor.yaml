@@ -1,0 +1,15 @@
+# Tenor sackbut (tenor trombone) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The tenor of the sackbut consort and its most common member. Slide
+# brass, fully chromatic. Effortless band E2-C5.
+
+name: sackbut_tenor
+
+actuators:
+  - name: breath
+    range: [40, 72]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic

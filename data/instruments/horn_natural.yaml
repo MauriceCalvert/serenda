@@ -1,0 +1,24 @@
+# Natural (Baroque) horn — corno da caccia — playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The valveless natural horn (cor de chasse / corno da caccia).
+#
+# MODELLING LIMIT: same as the natural trumpet — it sounds only the
+# harmonic series of its crook's fundamental (a fixed pitch SET, not a
+# chromatic compass), and the longer tube makes more of that series
+# usable, hence the wider range. The actuator model expresses only the
+# sounding `range` (D3-D6 in concert pitch for a D horn), not the
+# harmonic-series lock; see
+# workflow/findings/0106-natural-brass-harmonic-series.md.
+#
+# Transposing but authored at concert (sounding) pitch (playability.md §6).
+
+name: horn_natural
+
+actuators:
+  - name: breath
+    range: [50, 86]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic

@@ -1,0 +1,17 @@
+# Oboe da caccia (taille de hautbois) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The curved tenor oboe in F, ancestor of the cor anglais — it sounds a
+# fifth below the written oboe. Authored at concert (sounding) pitch
+# (playability.md §6): the real sounding band is F3-F5. Non-transposing
+# in the model.
+
+name: oboe_caccia
+
+actuators:
+  - name: breath
+    range: [53, 77]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic

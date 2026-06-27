@@ -41,27 +41,50 @@ src/exordium/exordium_writer.py   reads the tessitura ceiling
 src/checker/piece_checker.py      enforces the range fault
 ```
 
-Current inventory:
+Current inventory — the full Baroque collection, grouped by family:
 
 | File | `name` | actuators | reach method | range (effortless compass) | poly |
 |---|---|---|---|---|---|
 | `harpsichord.yaml` | `harpsichord` | `right_hand`, `left_hand` | `span` | 53–89 / 29–65 | 3 |
 | `piano.yaml` | `keyboard` ⚠ | `right_hand`, `left_hand` | `span` | 48–96 / 36–72 | 3 |
 | `organ.yaml` | `organ` | `right_hand`, `left_hand` | `span` | 53–84 / 36–67 | 3 |
-| `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 62–83 | 1 |
+| `clavichord.yaml` | `clavichord` | `right_hand`, `left_hand` | `span` | 48–84 / 36–64 | 3 |
+| `recorder_sopranino.yaml` | `recorder_sopranino` | `breath` | `monophonic` | 77–98 | 1 |
 | `recorder_soprano.yaml` | `recorder_soprano` | `breath` | `monophonic` | 72–95 | 1 |
 | `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–88 | 1 |
 | `recorder_tenor.yaml` | `recorder_tenor` | `breath` | `monophonic` | 60–83 | 1 |
 | `recorder_bass.yaml` | `recorder_bass` | `breath` | `monophonic` | 53–76 | 1 |
+| `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 62–83 | 1 |
 | `oboe.yaml` | `oboe` | `breath` | `monophonic` | 60–84 | 1 |
+| `oboe_damore.yaml` | `oboe_damore` | `breath` | `monophonic` | 57–81 | 1 |
+| `oboe_caccia.yaml` | `oboe_caccia` | `breath` | `monophonic` | 53–77 | 1 |
+| `clarinet.yaml` | `clarinet` | `breath` | `monophonic` | 50–82 | 1 |
 | `bassoon.yaml` | `bassoon` | `breath` | `monophonic` | 34–69 | 1 |
+| `cornett.yaml` | `cornett` | `breath` | `monophonic` | 57–84 | 1 |
+| `sackbut_alto.yaml` | `sackbut_alto` | `breath` | `monophonic` | 45–74 | 1 |
+| `sackbut_tenor.yaml` | `sackbut_tenor` | `breath` | `monophonic` | 40–72 | 1 |
+| `sackbut_bass.yaml` | `sackbut_bass` | `breath` | `monophonic` | 34–65 | 1 |
+| `trumpet_natural.yaml` | `trumpet_natural` | `breath` | `monophonic` | 62–86 † | 1 |
+| `horn_natural.yaml` | `horn_natural` | `breath` | `monophonic` | 50–86 † | 1 |
 | `violin.yaml` | `violin` | `bow` | `strings` | 55–84 | 2 |
-| `viol_bass.yaml` | `viol_bass` | `bow` | `strings` | 38–72 | 3 |
+| `viola.yaml` | `viola` | `bow` | `strings` | 48–81 | 2 |
 | `cello.yaml` | `cello` | `bow` | `strings` | 36–74 | 2 |
+| `viol_treble.yaml` | `viol_treble` | `bow` | `strings` | 50–84 | 3 |
+| `viol_tenor.yaml` | `viol_tenor` | `bow` | `strings` | 43–79 | 3 |
+| `viol_bass.yaml` | `viol_bass` | `bow` | `strings` | 38–72 | 3 |
+| `violone.yaml` | `violone` | `bow` | `strings` | 26–60 | 2 |
+| `lute.yaml` | `lute` | `hands` | `span` | 36–81 | 5 |
+| `theorbo.yaml` | `theorbo` | `hands` | `span` | 31–72 | 5 |
+| `baroque_guitar.yaml` | `baroque_guitar` | `hands` | `span` | 48–84 | 5 |
 
 ⚠ `piano.yaml` declares `name: keyboard`, not `piano` — a known
-inconsistency (§9). All pitches are concert-pitch MIDI integers
-(middle C = C4 = 60).
+inconsistency (§9). † the natural (valveless) trumpet and horn: the `range`
+is the *harmonic span* in concert pitch, not a chromatic compass — the
+harmonic-series pitch lock is not modelled (§10, finding #0106). All pitches
+are concert-pitch MIDI integers (middle C = C4 = 60). The plucked continuo
+(lute / theorbo / guitar) is modelled as one polyphonic `span` unit — the
+fretting-hand reach — because the bowed-string `combinable` geometry does not
+apply to a plucked instrument (§9).
 
 ---
 
@@ -278,11 +301,18 @@ The driver loads **two scoring paths** (v1.7 Forces, A003): the default
 names no `forces:`, and `scoring_from_forces()` (one monophonic
 instrument per voice) when it does. So the recorders are live data for a
 consort genre (`sinfonia`), and the range of each scored instrument is
-enforced per voice (§8, #0074). `violin.yaml`, `flute_concert.yaml`,
-`piano.yaml`, `cello.yaml`, the oboe/bassoon, and `viol_bass.yaml` remain
-a documented library no genre scores yet — their `range` would be live
-the moment a `forces:` named them; everything past `range` (reach,
-polyphony) is still inert (below).
+enforced per voice (§8, #0074). The rest of the collection — the violin
+family (`viola`, `cello`), the viol consort (`viol_treble` / `viol_tenor` /
+`viol_bass` / `violone`), the remaining winds (the rest of the recorder
+family, the oboe d'amore / da caccia, `cornett`), the slide and natural brass
+(`sackbut_*`, `trumpet_natural`, `horn_natural`), the plucked continuo
+(`lute`, `theorbo`, `baroque_guitar`), and the other keyboards (`piano`,
+`clavichord`) — is a documented library no genre scores yet: each one's
+`range` would be live the moment a `forces:` named it; everything past
+`range` (reach, polyphony) is still inert (below). The natural trumpet and
+horn additionally carry a constraint the model cannot yet express — the
+harmonic-series pitch lock — so they must not be scored by a generator until
+finding #0106 lands: their `range` is honest, their pitch *set* is not.
 
 ### Consumed by the playability seam (v1.7 Phase 2b, #0075)
 

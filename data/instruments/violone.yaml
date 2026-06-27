@@ -1,0 +1,30 @@
+# Violone (16' double-bass viol, violone in D) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The contrabass of the viol family and the 16' floor of the Baroque
+# continuo: the bass viol's pattern an octave lower — 6 strings tuned in
+# fourths around a central third, D1 G1 C2 E2 A2 D3, sounding an octave
+# below written. Fretted, bowed underhand, held da gamba. A single-line
+# continuo bass in practice, so the simultaneity cap stays conservative
+# despite the flat bridge. Authored at concert (sounding) pitch.
+
+name: violone
+
+actuators:
+  - name: bow
+    range: [26, 60]
+    max_simultaneous: 2
+    max_leap: 12
+    reach:
+      method: strings
+      strings:
+        D1: 26
+        G1: 31
+        C2: 36
+        E2: 40
+        A2: 45
+        D3: 50
+      max_position: 10
+      finger_reach: [0, 1, 2, 3, 4]
+      combinable: [[D1, G1], [G1, C2], [C2, E2], [E2, A2], [A2, D3]]
+      max_gap: 1

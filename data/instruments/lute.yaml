@@ -1,0 +1,21 @@
+# Baroque lute playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The plucked solo and continuo lute (the 11-course d-minor-tuned Baroque
+# lute, with bass diapasons). Plucked, not bowed, so the bowed-string
+# `combinable` geometry does not apply: any subset of courses can sound
+# together, bounded by the fretting hand's reach and the plucking fingers.
+# Modelled as one polyphonic unit with a `span` reach (the fretting-hand
+# pitch spread) — the closest fit the schema offers for a fretted plucked
+# instrument. Sounding compass C2-A5 (bass diapasons up to the high frets).
+
+name: lute
+
+actuators:
+  - name: hands
+    range: [36, 81]
+    max_simultaneous: 5
+    max_leap: 24
+    reach:
+      method: span
+      span: 31

@@ -1,0 +1,18 @@
+# Oboe d'amore (hautbois d'amour) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The mezzo-soprano oboe, pitched in A — it sounds a minor third below the
+# written oboe, with the oboe's two-octave compass shifted down. Authored
+# at concert (sounding) pitch: the transposition machinery is modelled but
+# not yet wired (playability.md §6), so the range is the real sounding
+# band A3-A5. Non-transposing in the model.
+
+name: oboe_damore
+
+actuators:
+  - name: breath
+    range: [57, 81]
+    max_simultaneous: 1
+    max_leap: 12
+    reach:
+      method: monophonic

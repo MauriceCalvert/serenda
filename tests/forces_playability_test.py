@@ -37,6 +37,87 @@ def check_every_shipped_instrument_validates() -> None:
         assert reach.actuators, path
 
 
+# ---------------------------------------------------------------------------
+# The Baroque instrument library — inventory and per-family shape
+# ---------------------------------------------------------------------------
+# The Forces-axis registry is the full Baroque collection. These checks are
+# falsifiable on the library itself: a deleted file fails the inventory (a
+# missing file silently narrows what a genre can score), and a member
+# authored in the wrong physical shape — a wind given polyphony, a viol given
+# 4 strings, a plucked continuo made monophonic — fails its family check.
+
+_BOWED_VIOLIN_FAMILY = ("violin", "viola", "cello")  # curved bridge: double stops
+_VIOL_CONSORT = ("viol_treble", "viol_tenor", "viol_bass", "violone")  # flat, fretted
+_MONOPHONIC_WINDS = (
+    "recorder_sopranino", "recorder_soprano", "recorder_alto",
+    "recorder_tenor", "recorder_bass",
+    "flute_concert", "oboe", "oboe_damore", "oboe_caccia", "clarinet",
+    "bassoon", "cornett",
+    "sackbut_alto", "sackbut_tenor", "sackbut_bass",
+    "trumpet_natural", "horn_natural",
+)
+_PLUCKED = ("lute", "theorbo", "baroque_guitar")  # one polyphonic span unit
+_KEYBOARDS = ("harpsichord", "organ", "clavichord", "piano")  # two-hand span
+
+
+def _reach(stem: str) -> InstrumentReach:
+    return load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml")
+
+
+def check_full_baroque_library_is_present() -> None:
+    expected = set(
+        _BOWED_VIOLIN_FAMILY + _VIOL_CONSORT + _MONOPHONIC_WINDS
+        + _PLUCKED + _KEYBOARDS
+    )
+    on_disk = {p.stem for p in INSTRUMENTS_DIR.glob("*.yaml")}
+    missing = expected - on_disk
+    assert not missing, f"instrument library missing files: {sorted(missing)}"
+
+
+def check_monophonic_winds_are_single_breath_monophonic() -> None:
+    for stem in _MONOPHONIC_WINDS:
+        reach = _reach(stem)
+        assert len(reach.actuators) == 1, stem
+        act = reach.actuators[0]
+        assert act.method == "monophonic", f"{stem}: {act.method}"
+        assert act.max_simultaneous == 1, stem
+        # A monophonic body cannot hold a chord — the veto is its proof.
+        assert not body_can_hold(pitches=(act.lo, act.lo + 7), reach=reach), stem
+
+
+def check_violin_family_is_curved_bridge_double_stops_only() -> None:
+    for stem in _BOWED_VIOLIN_FAMILY:
+        act = _reach(stem).actuators[0]
+        assert act.method == "strings", stem
+        assert act.max_simultaneous == 2, f"{stem}: a curved bridge bows double-stops"
+
+
+def check_viol_consort_is_flat_bridge_fretted_six_string() -> None:
+    for stem in _VIOL_CONSORT:
+        act = _reach(stem).actuators[0]
+        assert act.method == "strings" and act.geometry is not None, stem
+        assert len(act.geometry.strings) == 6, f"{stem}: a viol has 6 strings"
+        # Fretted: the chromatic finger frame includes the consecutive frets,
+        # unlike the violin family's diatonic [0, 2, 3, 5].
+        assert set(act.geometry.finger_reach) >= {0, 1, 2, 3, 4}, stem
+
+
+def check_plucked_continuo_is_a_polyphonic_span_unit() -> None:
+    for stem in _PLUCKED:
+        reach = _reach(stem)
+        assert len(reach.actuators) == 1, stem
+        act = reach.actuators[0]
+        assert act.method == "span" and act.span is not None, stem
+        assert act.max_simultaneous >= 3, f"{stem}: a plucked chord is polyphonic"
+
+
+def check_keyboards_are_two_span_hands() -> None:
+    for stem in _KEYBOARDS:
+        reach = _reach(stem)
+        assert len(reach.actuators) == 2, f"{stem}: a keyboard is two hands"
+        assert all(a.method == "span" for a in reach.actuators), stem
+
+
 def _good_keyboard() -> dict:
     return {
         "name": "toy_keyboard",

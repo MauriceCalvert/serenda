@@ -1,0 +1,31 @@
+# Treble viol (dessus de viole) playability constraints
+# See: docs/Tier2_Architecture/playability.md
+#
+# The treble of the viol (gamba) consort — the bass viol's pattern up an
+# octave: 6 strings tuned in fourths around a central third,
+# D3 G3 C4 E4 A4 D5. Fretted (gut frets a semitone apart, so a hand
+# position reaches consecutive frets, not the violin's diatonic spacing),
+# bowed underhand, held on the leg (da gamba). The flat bridge makes
+# three-string chords idiomatic where the violin's curved bridge holds it
+# to double stops.
+
+name: viol_treble
+
+actuators:
+  - name: bow
+    range: [50, 84]
+    max_simultaneous: 3
+    max_leap: 12
+    reach:
+      method: strings
+      strings:
+        D3: 50
+        G3: 55
+        C4: 60
+        E4: 64
+        A4: 69
+        D5: 74
+      max_position: 12
+      finger_reach: [0, 1, 2, 3, 4]
+      combinable: [[D3, G3], [G3, C4], [C4, E4], [E4, A4], [A4, D5]]
+      max_gap: 1
