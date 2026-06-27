@@ -203,15 +203,27 @@ voices a third-to-a-sixth below their floor. Now:
   keyboard frame (the right hand's planning band) and blind stacking, so the
   keyboard is byte-identical, while a consort voice is seated in its own
   instrument's compass.
-- The **entry planner**, the **episode renderer**, and the **cadence
-  renderer** anchor each line into the per-voice planning band via the
-  single-source `Scoring.voice_planning_band()` (the planning analogue of
-  `voice_compass()`: it groups voices by body and gives each its body's
-  union planning band — the keyboard's piece-wide frame, a consort voice's
-  own band). A line whose stored anchor would leave the compass is shifted
-  by whole octaves into it before realisation (`best_octave_shift_into_
-  compass`) — the contour and degrees are preserved (L025), only the
-  register moves. On the wide single-body keyboard the shift is always zero.
+- The **entry planner** and the **cadence renderer** anchor each line into
+  the per-voice planning band via the single-source
+  `Scoring.voice_planning_band()` (the planning analogue of `voice_compass()`:
+  it groups voices by body and gives each its body's union planning band — the
+  keyboard's piece-wide frame, a consort voice's own band). A line whose stored
+  anchor would leave the compass is shifted by whole octaves into it before
+  realisation (`render_grids.best_octave_shift_into_compass`) — the contour and
+  degrees are preserved (L025), only the register moves. On the wide single-body
+  keyboard the shift is always zero.
+- The **episode renderer** is capability-first (#0111 Stage 2-3): the register
+  is decided ONCE per repetition, *pre*-solve, by `render_grids.seat_voice`
+  (the same `best_octave_shift_into_compass` primitive applied to the rep's
+  knots), and the solver enumerates only pitch levels inside the seated compass
+  (`cap_filter_pls`), so the line is BORN in range (D010) instead of folded into
+  it afterward. The old emit-time seat (`_anchor_pos_in_compass`) is gone:
+  realisation reads the seated anchor. The keyboard-era per-seed octave
+  correctors (`_octave_shift_if_needed`, `_uncrossed_opening_knots`) are retained
+  for the single-body keyboard (where they are byte-identity-load-bearing and the
+  wide compass absorbs them) and skipped for a consort (where the seat authority
+  owns register). On the wide single-body keyboard the seat is always zero, so
+  the keyboard episode is byte-identical.
 
 The octave choice is always the **least-breach** placement at the diatonic
 octave grid. A subject/answer wider than the narrow consort compass would

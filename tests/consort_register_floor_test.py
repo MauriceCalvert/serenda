@@ -20,7 +20,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import Instrument, Scoring
-from episode.episode_renderer import best_octave_shift_into_compass
+from episode.render_grids import best_octave_shift_into_compass
 from exordium.exordium_writer import (
     _anchor_octave_in_band,
     _pick_voice_octave,

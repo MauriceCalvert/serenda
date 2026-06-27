@@ -35,6 +35,7 @@ from episode.solver_types import (
     _build_grid,
     _compute_contour_targets,
     _neighbour_from_existing,
+    cap_filter_pls,
     load_solver_config,
 )
 
@@ -58,6 +59,9 @@ def _find_path(
     oriented_intervals: bool = False,
     cadence_strong_consonance: bool = False,
     anti_planing_targets: list[int | None] | None = None,
+    comp_pl_low: int | None = None,
+    comp_pl_high: int | None = None,
+    allowed_pls: frozenset[int] | None = None,
 ) -> SolverResult | None:
     n: int = len(grid)
     # Oriented interval classes (three_voice_texture.md T1b sub-step 3). The
@@ -202,12 +206,12 @@ def _find_path(
             if soft_last and t == n - 1:
                 # The final knot may deviate within +/- the soft window
                 # (clamped to range), paying the pull toward its anchor below.
-                legal_pls: list[int] = [
-                    pl for pl in range(
+                legal_pls: list[int] = cap_filter_pls(
+                    [pl for pl in range(
                         gp.knot_pl - soft_last_window, gp.knot_pl + soft_last_window + 1
-                    )
-                    if pl_low <= pl <= pl_high
-                ] or [gp.knot_pl]
+                    ) if pl_low <= pl <= pl_high],
+                    comp_pl_low, comp_pl_high, allowed_pls,
+                ) or [gp.knot_pl]
                 # The departed-vertical veto below cannot reach the FINAL note
                 # (it has no successor transition), so a soft-last window could
                 # still slide the interior's cadence arrival onto a bare fourth
@@ -243,7 +247,9 @@ def _find_path(
             else:
                 legal_pls = [gp.knot_pl]
         else:
-            legal_pls = list(range(pl_low, pl_high + 1))
+            legal_pls = cap_filter_pls(
+                range(pl_low, pl_high + 1), comp_pl_low, comp_pl_high, allowed_pls,
+            )
 
         phrase_frac: float = phrase_start + (phrase_end - phrase_start) * (t / n_minus1)
 
@@ -783,11 +789,20 @@ def solve_episode_voice(
     oriented_intervals: bool = False,
     cadence_strong_consonance: bool = False,
     anti_planing_targets: list[int | None] | None = None,
+    comp_pl_low: int | None = None,
+    comp_pl_high: int | None = None,
+    allowed_pls: frozenset[int] | None = None,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
     Returns None if hard constraints block all transitions — the caller
     should retry with a lighter transform.
+
+    `comp_pl_low/comp_pl_high/allowed_pls` are the voice's capability bound
+    (#0111 Stage 2.1) in this solve's pl-frame: the path is enumerated only
+    within the instrument compass (and, for a natural brass, its harmonic-series
+    pl set), so an out-of-compass figure is never produced (D010 prevent).
+    comp_pl_low None = no capability threaded (a direct fixture) -> inert.
 
     hard_constraints=False is the renderer's leader-aware FALLBACK
     mode (v1.3, #0008 class 4): pairwise blocks cannot fail the
@@ -899,7 +914,10 @@ def solve_episode_voice(
         f"Opening position (pl=0) not in range [{pl_low}, {pl_high}]"
     )
 
-    # Widen range to include all knot PLs — the skeleton is authoritative.
+    # Widen range to include all knot PLs — the skeleton is authoritative. The
+    # band stays WIDE (it covers the hard-knot singletons the DP must place); the
+    # capability compass bound is applied to the FREE enumeration inside
+    # `_find_path` (#0111 Stage 2.1, cap_filter_pls), not by narrowing this band.
     for k in knots:
         pl_low = min(pl_low, k.pitch_level)
         pl_high = max(pl_high, k.pitch_level)
@@ -944,6 +962,9 @@ def solve_episode_voice(
         oriented_intervals=oriented_intervals,
         cadence_strong_consonance=cadence_strong_consonance,
         anti_planing_targets=anti_planing_targets,
+        comp_pl_low=comp_pl_low,
+        comp_pl_high=comp_pl_high,
+        allowed_pls=allowed_pls,
     )
 
     return result

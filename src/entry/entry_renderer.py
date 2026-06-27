@@ -28,10 +28,10 @@ from common.treatment_table import (
     fragment_head_size,
 )
 from episode.episode_renderer import (
-    best_octave_shift_into_compass,
     interior_outer_from_line,
     layer_interior_voice,
 )
+from episode.render_grids import best_octave_shift_into_compass
 from planner.harmonic_planner import spell_lines
 from subject_generator.harmony import (
     MAJOR_SCALE_ST,

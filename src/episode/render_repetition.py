@@ -30,6 +30,7 @@ from episode.render_grids import (
     _get_transform,
     _slice_lower_to_span,
     _transpose_voice,
+    seat_voice,
 )
 from episode.render_knots import (
     _build_knots,
@@ -201,12 +202,46 @@ def _render_repetition(
     # pitch levels with the same anchors _degrees_to_notes uses
     # (spec.opening_octave), so the vetoed verticals are the
     # naturals that will actually sound.
+    # The planner's opening octave is the UNSEATED anchor (the seam/boundary
+    # vetoes below run in this frame). The capability-first REGISTER AUTHORITY
+    # (#0111 Stage 2.3) seats each outer voice ONCE on its built knots further
+    # below (`_seat_voice`), after the knots and seams are fixed: the whole-octave
+    # seat moves from the post-solve emit (`_anchor_pos_in_compass`, now a read)
+    # to this single pre-solve decision, so the solver bound, the realised line
+    # and the stored octave all share ONE seated frame. Keyboard: the wide
+    # body-union compass already contains the line, so the seat is a zero shift
+    # and the anchor is unchanged (byte-identical).
     leader_base_pos: int = (
         spec.opening_octave[leader_voice] * 7 + (upper_opening - 1)
     )
     follower_base_pos: int = (
         spec.opening_octave[follower_voice] * 7 + (lower_opening - 1)
     )
+    leader_cap = scoring.voice_capability(leader_voice)
+    follower_cap = scoring.voice_capability(follower_voice)
+    # A consort scores each voice on its OWN physical body (distinct compasses);
+    # a keyboard rides ONE body (both hands share the harpsichord). The
+    # capability-first register authority (#0111) owns register on a consort, so
+    # the keyboard-era seed-uncross corrector (`_uncrossed_opening_knots`) is
+    # skipped there -- on a narrow body its whole-octave seed shift drove the
+    # line off-compass (the bar-10 dive). On the keyboard (single body) it is
+    # KEPT verbatim: its per-seed shifts are load-bearing and the wide compass
+    # absorbs them, so the keyboard stays byte-identical ("reduce to identity
+    # when forces is None", #0111 / phasea.md).
+    is_consort: bool = len(set(scoring.voice_bodies().values())) > 1
+    # Seat / capability-bound defaults (#0111 Stage 2.3): 0 / None = unseated,
+    # unbounded -- the byte-identical fallback the pedal / organum paths keep
+    # (their held-bass / solo-fallback lines are not skeleton sequences the
+    # register authority reshapes). The main skeleton path overwrites these once
+    # each voice's knots are built.
+    l_seat: int = 0
+    f_seat: int = 0
+    l_comp_lo: int | None = None
+    l_comp_hi: int | None = None
+    l_allowed: frozenset[int] | None = None
+    f_comp_lo: int | None = None
+    f_comp_hi: int | None = None
+    f_allowed: frozenset[int] | None = None
 
     # Cross-rep boundary (#0023, prevention at source): the next rep's
     # opening is the transposed skeleton, fixed and outside this rep's
@@ -390,6 +425,16 @@ def _render_repetition(
             pitch_levels=upper_pls_t, knots=l_knots,
             pl_low=pl_low_upper, pl_high=pl_high_upper,
         )
+        # Register authority (#0111 Stage 2.3): seat the leader ONCE on its built
+        # knots and derive its capability bound in the seated frame. The seat is
+        # the whole-octave placement the (now-collapsed) emit seat used to apply
+        # post-solve; here it is decided once, fed to the solver enumeration (the
+        # free notes are filtered to l_comp_*) and the stored octave. Keyboard:
+        # seat == 0, the band covers the whole line -> inert (byte-identical).
+        l_seat, l_comp_lo, l_comp_hi, l_allowed = seat_voice(
+            base_pos=leader_base_pos, knots=l_knots, capability=leader_cap,
+            root_pc=root_pc, scale=scale,
+        )
         l_chord: list[frozenset[int]] | None = _grid_chord_context(
             grid=l_grid, harmonic_grid=harmonic_grid, frame_key=key,
         )
@@ -419,6 +464,7 @@ def _render_repetition(
             figure_targets=l_fig,
             phrase_position_start=phrase_start,
             phrase_position_end=phrase_end,
+            comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi, allowed_pls=l_allowed,
         )
         if l_result is None:
             # #0069: the leader's own line is infeasible under hard
@@ -443,6 +489,7 @@ def _render_repetition(
                 phrase_position_start=phrase_start,
                 phrase_position_end=phrase_end,
                 hard_constraints=False,
+                comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi, allowed_pls=l_allowed,
             )
         if l_result is None:
             continue
@@ -484,47 +531,47 @@ def _render_repetition(
             bar_length=bar_length,
             start_seam=_start_seam_for(leader_res=l_result),
         )
-        # Prevent a crossed SEED vertical at source (#0060): if this rep's
-        # transposed opening would seed the upper-role voice below the
-        # lower-role voice, shift the follower a whole octave onto the
-        # correct side BEFORE the joint solve, so the seed (the hard
-        # continuity anchor) never opens crossed. Done before the end-seam
-        # veto, which then re-derives the last knot in the corrected
-        # register.
-        follower_inst: Instrument = scoring.assignments[follower_voice]
-        pre_open_pos: int = follower_base_pos + f_knots[0].pitch_level
-        # voice 0 is the top voice, so `follower_voice == 0` is "the follower
-        # should sit above". The shared crossing predicate (#0090) decides the
-        # wrong-side test; this site keeps its own logging policy.
-        was_crossed: bool = is_crossed(
-            pos=pre_open_pos,
-            other_pos=leader_base_pos + l_result.pitch_levels[0],
-            pos_is_above=(follower_voice == 0),
-        )
-        f_knots, open_shift = _uncrossed_opening_knots(
-            f_knots=f_knots,
-            leader_open_pos=leader_base_pos + l_result.pitch_levels[0],
-            follower_base_pos=follower_base_pos,
-            follower_is_above=(follower_voice == 0),
-            root_pc=root_pc, scale=scale,
-            ceiling_midi=follower_inst.planning_high(),
-            floor_midi=follower_inst.planning_low(),
-        )
-        if open_shift != 0:
-            get_tracer().trace_decision(
-                f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
-                f"follower opening shifted {open_shift:+d} to uncross the "
-                f"rep seed vertical (upper-role voice not below lower, "
-                f"R014/#0060)"
+        # Seed-uncross (#0060), KEYBOARD ONLY (#0111 Stage 3). On a consort the
+        # capability-first register authority (`seat_voice`) owns register, and
+        # this whole-octave seed shift would drag a narrow voice off-compass (the
+        # bar-10 dive); a residual seed crossing is the checker's to flag there
+        # (D015). On the keyboard (single wide body) the shift is load-bearing
+        # and harmless, so it is KEPT verbatim -> byte-identical.
+        if not is_consort:
+            follower_inst: Instrument = scoring.assignments[follower_voice]
+            pre_open_pos: int = follower_base_pos + f_knots[0].pitch_level
+            # voice 0 is the top voice, so `follower_voice == 0` is "the follower
+            # should sit above". The shared crossing predicate (#0090) decides
+            # the wrong-side test; this site keeps its own logging policy.
+            was_crossed: bool = is_crossed(
+                pos=pre_open_pos,
+                other_pos=leader_base_pos + l_result.pitch_levels[0],
+                pos_is_above=(follower_voice == 0),
             )
-        elif was_crossed:
-            get_tracer().trace_decision(
-                f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
-                f"rep seed vertical left crossed -- every uncrossing octave "
-                f"shift would breach the follower tessitura ceiling "
-                f"({follower_inst.planning_high()}); accepting the soft "
-                f"crossing (#0059) over an off-instrument note (#0066)"
+            f_knots, open_shift = _uncrossed_opening_knots(
+                f_knots=f_knots,
+                leader_open_pos=leader_base_pos + l_result.pitch_levels[0],
+                follower_base_pos=follower_base_pos,
+                follower_is_above=(follower_voice == 0),
+                root_pc=root_pc, scale=scale,
+                ceiling_midi=follower_inst.planning_high(),
+                floor_midi=follower_inst.planning_low(),
             )
+            if open_shift != 0:
+                get_tracer().trace_decision(
+                    f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
+                    f"follower opening shifted {open_shift:+d} to uncross the "
+                    f"rep seed vertical (upper-role voice not below lower, "
+                    f"R014/#0060)"
+                )
+            elif was_crossed:
+                get_tracer().trace_decision(
+                    f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
+                    f"rep seed vertical left crossed -- every uncrossing octave "
+                    f"shift would breach the follower tessitura ceiling "
+                    f"({follower_inst.planning_high()}); accepting the soft "
+                    f"crossing (#0059) over an off-instrument note (#0066)"
+                )
         if (
             is_last_rep and not has_free_tail and next_seam is not None
             and leader_voice in next_seam and follower_voice in next_seam
@@ -543,6 +590,14 @@ def _render_repetition(
                 harmonic_grid=harmonic_grid, frame_key=key,
                 bar_length=bar_length,
             )
+        # Register authority (#0111 Stage 2.3): seat the follower ONCE on its
+        # final knots (post uncross + end-seam) and derive its capability bound
+        # in the seated frame, exactly as the leader above. Keyboard: seat == 0,
+        # the band covers the line -> inert (byte-identical).
+        f_seat, f_comp_lo, f_comp_hi, f_allowed = seat_voice(
+            base_pos=follower_base_pos, knots=f_knots, capability=follower_cap,
+            root_pc=root_pc, scale=scale,
+        )
         f_chord: list[frozenset[int]] | None = _grid_chord_context(
             grid=f_grid, harmonic_grid=harmonic_grid, frame_key=key,
         )
@@ -585,6 +640,8 @@ def _render_repetition(
                     is_above=(leader_voice == top_voice),
                     base_pos=leader_base_pos, chord_tones_per_beat=l_chord,
                     leading_tone_per_beat=l_lt, figure_targets=l_fig,
+                    comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi,
+                    allowed_pls=l_allowed,
                 ),
                 follower_input=PairVoiceInput(
                     rhythm_grid=list(f_grid.positions), knots=f_knots,
@@ -595,6 +652,8 @@ def _render_repetition(
                     figure_targets=f_fig, anti_planing_targets=f_anti,
                     knot_window=EPISODE_SOFT_KNOT_WINDOW,
                     knot_pull=EPISODE_SOFT_KNOT_PULL, knot_soft_last=True,
+                    comp_pl_low=f_comp_lo, comp_pl_high=f_comp_hi,
+                    allowed_pls=f_allowed,
                 ),
                 leader_voice=leader_voice, follower_voice=follower_voice,
                 middle_voice=middle_voices[0], top_voice=top_voice,
@@ -635,6 +694,8 @@ def _render_repetition(
                     base_pos=leader_base_pos,
                     chord_tones_per_beat=l_chord,
                     leading_tone_per_beat=l_lt, figure_targets=l_fig,
+                    comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi,
+                    allowed_pls=l_allowed,
                 ),
                 follower=PairVoiceInput(
                     rhythm_grid=list(f_grid.positions), knots=f_knots,
@@ -646,6 +707,8 @@ def _render_repetition(
                     anti_planing_targets=f_anti,
                     knot_window=f_window, knot_pull=EPISODE_SOFT_KNOT_PULL,
                     knot_soft_last=True,
+                    comp_pl_low=f_comp_lo, comp_pl_high=f_comp_hi,
+                    allowed_pls=f_allowed,
                 ),
                 metre=metre, mode=mode,
                 phrase_position_start=phrase_start,
@@ -714,14 +777,18 @@ def _render_repetition(
     )
     assert leader_grid is not None and follower_grid is not None
 
-    # 7. Store
-    leader_open_oct = spec.opening_octave[leader_voice]
+    # 7. Store. The stored opening octave is the SEATED one (#0111 Stage 2.3:
+    # planner octave + the register authority's whole-octave seat), the single
+    # frame the emit reads (`_anchor_pos_in_compass` is now a read). Keyboard:
+    # seat == 0 -> the planner octave, byte-identical.
+    leader_open_oct = spec.opening_octave[leader_voice] + l_seat
     if pedal_opening is not None:
-        # The pedal's anchor IS its pitch (all pitch levels zero).
+        # The pedal's anchor IS its pitch (all pitch levels zero); a held bass
+        # is placed in range by the pedal planner, not the sequence seat.
         lower_open_deg, follower_open_oct = pedal_opening
     else:
         lower_open_deg = lower_opening
-        follower_open_oct = spec.opening_octave[follower_voice]
+        follower_open_oct = spec.opening_octave[follower_voice] + f_seat
 
     # 7b. The interior voice. Inert for two-voice genres (middle_voices
     # empty). When the joint-3 solve handled this rep (approach A, #0081)

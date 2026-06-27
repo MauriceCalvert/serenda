@@ -1000,13 +1000,16 @@ def _best_candidate_for_treatment(
         )
 
     bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
-    # Hard range for candidate evaluation = instrument span (S001:
-    # hand redistribution is performance practice, not notation).
-    inst_lo: int = min(i.sounding_low for i in scoring.assignments.values())
-    inst_hi: int = max(i.sounding_high for i in scoring.assignments.values())
-    voice_ranges: dict[int, tuple[int, int]] = {
-        v: (inst_lo, inst_hi) for v in scoring.assignments
-    }
+    # Hard range for candidate evaluation = each voice's PER-BODY compass
+    # (#0111: `Scoring.voice_compass()`), not a piece-wide union of every
+    # instrument's range. The union was a falsely-permissive backstop on a
+    # consort -- it green-lit an entry candidate handed another instrument's
+    # register (the consort-collapse hole #0074 closed for the checker, here
+    # closed for the realisation gate). A keyboard's two hands share one body,
+    # so voice_compass() returns the same union both hands had -> byte-identical;
+    # a consort gates each voice on its own instrument (S001: hand
+    # redistribution stays performance practice within a body).
+    voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     context: list[Note] = context_notes if context_notes is not None else []
     baseline: Counter = Counter(
         (f.kind, f.onset, f.voices, f.detail)

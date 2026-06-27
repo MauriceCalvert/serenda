@@ -13,8 +13,9 @@ from fractions import Fraction
 from common.domain import (
     EpisodeSpec,
     PairedSkeleton,
+    VoiceCapability,
 )
-from episode.episode_solver import SolverResult
+from episode.episode_solver import EpisodeKnot, SolverResult
 from episode.rhythm_transform import (
     TransformSpec,
     TransformedGrid,
@@ -264,6 +265,134 @@ def _nearest_pl_for_degrees(
         for d in sorted(degrees)
     ]
     return min(candidates, key=lambda c: (abs(c - pl), c))
+
+
+def best_octave_shift_into_compass(
+    pitches: list[int], compass: tuple[int, int]
+) -> int:
+    """The whole-octave shift (in OCTAVES, may be negative) that, applied to
+    every pitch, minimises the line's total breach of *compass*, preferring no
+    shift.
+
+    #0079 / #0111 (D010 prevent, A006, L025): the capability-first REGISTER
+    AUTHORITY (`seat_voice`) uses this ONCE, pre-solve, to seat a voice's
+    structural knots inside its instrument compass -- deterministic (ties to the
+    smaller shift, then the lower placement), never a per-note proximity guess;
+    the contour is preserved exactly. On a wide single-body keyboard compass the
+    zero shift always wins, so the keyboard anchor is unchanged. Voice-agnostic
+    (D011): the compass is the only input. The unit is octaves so callers in
+    pitch-level space (x7 positions) and MIDI space (x12 semitones) share one
+    selection (A007). The entry path (`entry_renderer`) also reads it for its own
+    seat; it lives here in the leaf grid module so every renderer imports it
+    without a cycle."""
+    lo, hi = compass
+
+    def breach(shift: int) -> int:
+        return sum(
+            max(0, lo - (p + 12 * shift)) + max(0, (p + 12 * shift) - hi)
+            for p in pitches
+        )
+
+    # -8..8 covers every reachable MIDI octave for any real range.
+    best: tuple[int, int, int] = min(
+        (breach(shift), abs(shift), shift) for shift in range(-8, 9)
+    )
+    return best[2]
+
+
+# The pl-frame compass scan window (#0111 Stage 2.1): a generous bound around
+# any anchor, covering every real instrument compass at any octave the planner
+# anchors to (8+ octaves either side). Module-private; a single function uses it.
+_CAPABILITY_SCAN_PLS: int = 60
+
+
+def capability_pl_bounds(
+    base_pos: int,
+    capability: VoiceCapability,
+    root_pc: int,
+    scale: tuple[int, ...],
+) -> tuple[int, int, frozenset[int] | None]:
+    """The voice's capability expressed in its OWN base_pos pitch-level frame
+    (#0111 Stage 2.1): `(comp_low, comp_high, allowed_pls)`, the inclusive pl band
+    whose realised pitch `diatonic_pos_to_midi(base_pos + pl)` lies inside the
+    instrument compass, plus -- for a natural brass -- the gapped set of in-series
+    pls (`None` for every chromatic body and the keyboard, where the band IS the
+    allowed set). The episode solver enumerates legal pls in THIS frame, so a
+    candidate is in-capability iff it falls in the band (and, brass, the set) --
+    the per-note analogue of the subject's #0098 span clamp lifted to the line.
+
+    Frame-correct BY CONSTRUCTION: it uses the solver's own `base_pos`, so the
+    bound never disagrees with the realised octave (the #0110 multi-frame defect
+    is impossible here). `diatonic_pos_to_midi` is monotonic in position, so a
+    bounded scan finds the band edges with no `compute_diatonic_bounds` opening
+    assert -- a tight consort with a drifted opening degree cannot crash this. For
+    a keyboard `capability.compass` is the wide body-union, so the band covers
+    every pl the solver enumerates and the bound is inert (byte-identical)."""
+    lo_midi, hi_midi = capability.compass
+    assert lo_midi <= hi_midi, f"empty capability compass {capability.compass}"
+    comp_low: int | None = None
+    comp_high: int | None = None
+    for pl in range(-_CAPABILITY_SCAN_PLS, _CAPABILITY_SCAN_PLS + 1):
+        midi: int = diatonic_pos_to_midi(
+            pos=base_pos + pl, root_pc=root_pc, scale=scale,
+        )
+        if lo_midi <= midi <= hi_midi:
+            if comp_low is None:
+                comp_low = pl
+            comp_high = pl
+    assert comp_low is not None and comp_high is not None, (
+        f"no pitch level within +/-{_CAPABILITY_SCAN_PLS} of base_pos {base_pos} "
+        f"realises inside compass {capability.compass} (root_pc {root_pc}); the "
+        f"anchor is unreachable on this instrument -- fix the register planner"
+    )
+    if capability.playable_pitches is None:
+        return comp_low, comp_high, None
+    allowed_pls: frozenset[int] = frozenset(
+        pl for pl in range(comp_low, comp_high + 1)
+        if diatonic_pos_to_midi(pos=base_pos + pl, root_pc=root_pc, scale=scale)
+        in capability.playable_pitches
+    )
+    return comp_low, comp_high, allowed_pls
+
+
+def seat_voice(
+    base_pos: int,
+    knots: "list[EpisodeKnot]",
+    capability: VoiceCapability,
+    root_pc: int,
+    scale: tuple[int, ...],
+) -> tuple[int, int, int, frozenset[int] | None]:
+    """The capability-first REGISTER AUTHORITY (#0111 Stage 2.3): decide a
+    voice's register ONCE, pre-solve, from its built knots against the
+    instrument capability. Returns `(seat_octaves, comp_low, comp_high,
+    allowed_pls)` where `seat_octaves` is the whole-octave shift that seats the
+    knots' realised pitches inside the compass and the `comp_*` band is the
+    capability bound in the SEATED frame (the pl values `p` -- offsets from the
+    voice's `base_pos` -- whose emit-realised pitch `base_pos + 7*seat + p` lies
+    in compass).
+
+    This replaces the post-solve emit-time seat (`_anchor_pos_in_compass`, #0110):
+    the whole-octave placement is now ONE decision read by the solver bound (the
+    free enumeration is filtered to `comp_*`), by the realised line (the rep
+    stores `opening_octave + seat`), and nowhere re-decided. A whole-octave seat
+    fixes OFFSET; the SPAN is held in-compass by the enumeration bound and, at the
+    line's structural level, by the subject/CS span clamps (#0098 / Stage 1), so a
+    line wider than the compass surfaces as a residual fault, never papered over
+    (D008). Keyboard: the wide body-union compass contains the knots at the
+    planner octave, so `seat == 0`, the band covers the whole line, and the
+    voice's anchor + enumeration are unchanged (byte-identical)."""
+    knot_pitches: list[int] = [
+        diatonic_pos_to_midi(pos=base_pos + k.pitch_level, root_pc=root_pc, scale=scale)
+        for k in knots
+    ]
+    seat: int = best_octave_shift_into_compass(
+        pitches=knot_pitches, compass=capability.compass,
+    )
+    comp_low, comp_high, allowed = capability_pl_bounds(
+        base_pos=base_pos + 7 * seat,
+        capability=capability, root_pc=root_pc, scale=scale,
+    )
+    return seat, comp_low, comp_high, allowed
 
 
 def _pl_range_and_octave(

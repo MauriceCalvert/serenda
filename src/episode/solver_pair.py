@@ -56,6 +56,7 @@ from episode.solver_types import (
     _build_grid,
     _compute_contour_targets,
     _pl_to_degree,
+    cap_filter_pls,
     classify_beat,
     load_solver_config,
 )
@@ -144,6 +145,17 @@ class PairVoiceInput:
     # keep the realised surface clean. The first knot stays the hard anchor
     # (the continuity seed from the previous repetition).
     knot_soft_last: bool = False
+    # The capability bound (#0111 Stage 2.1), in THIS voice's base_pos pl-frame:
+    # the inclusive compass band [comp_pl_low, comp_pl_high] and, for a natural
+    # brass, the gapped allowed-pl set (None for every chromatic body and the
+    # keyboard). The solver enumerates legal pls within this bound, so an
+    # out-of-compass figure is never produced (D010 prevent). comp_pl_low None =
+    # no capability threaded (a direct-solver fixture) -> the bound is inert and
+    # the enumeration is byte-identical. Built by render_grids.capability_pl_bounds
+    # at the render layer (where base_pos and the key are known).
+    comp_pl_low: int | None = None
+    comp_pl_high: int | None = None
+    allowed_pls: frozenset[int] | None = None
 
 
 @dataclass(frozen=True)
@@ -219,6 +231,11 @@ def solve_episode_pair(
     )
 
     # Widen pl ranges to include all knot pls (the skeleton is authoritative).
+    # The band stays WIDE so the per-pl degree precompute (l_deg/f_deg) and the
+    # hard-knot singletons it must look up are covered; the capability compass
+    # bound is applied to the FREE enumeration in `_voice_legal` (#0111 Stage 2.1,
+    # cap_filter_pls), not by narrowing this band (which would drop a hard knot
+    # from the degree map).
     l_low: int = min([leader.pl_low] + [k.pitch_level for k in leader.knots])
     l_high: int = max([leader.pl_high] + [k.pitch_level for k in leader.knots])
     f_low: int = min([follower.pl_low] + [k.pitch_level for k in follower.knots])
@@ -253,19 +270,27 @@ def solve_episode_pair(
 
     def _voice_legal(
         grid_pos: list[GridPosition], lo: int, hi: int, window: int,
-        soft_last: bool,
+        soft_last: bool, comp_low: int | None, comp_high: int | None,
+        allowed: frozenset[int] | None,
     ) -> tuple[list[list[int]], list[int | None]]:
-        """Per-grid-index (legal pls, knot anchor). A non-knot ranges freely;
-        a knot is the singleton skeleton pl -- except a soft knot (window > 0)
-        which may deviate within +/-window and pays the knot_pull toward its
-        anchor (#0054). Interior knots are soft; the last knot is soft only
-        when soft_last; the first knot (the seed) is always the hard anchor."""
+        """Per-grid-index (legal pls, knot anchor). A non-knot ranges freely
+        WITHIN the voice's capability (#0111 Stage 2.1 -- an out-of-compass
+        figure is never produced, D010 prevent); a knot is the singleton skeleton
+        pl -- except a soft knot (window > 0) which may deviate within +/-window
+        (capability-filtered) and pays the knot_pull toward its anchor (#0054).
+        Interior knots are soft; the last knot is soft only when soft_last; the
+        first knot (the seed) is always the hard anchor. A HARD knot is left at
+        its skeleton pl even off-compass (the skeleton must render, D015); the
+        register authority seats it -- a residual off-compass hard knot surfaces
+        as a checker fault, not papered over here."""
         gn: int = len(grid_pos)
         legal: list[list[int]] = []
         anchor: list[int | None] = []
         for i, gp in enumerate(grid_pos):
             if not gp.is_knot:
-                legal.append(list(range(lo, hi + 1)))
+                legal.append(cap_filter_pls(
+                    range(lo, hi + 1), comp_low, comp_high, allowed,
+                ))
                 anchor.append(None)
                 continue
             assert gp.knot_pl is not None
@@ -273,10 +298,11 @@ def solve_episode_pair(
             is_interior: bool = 0 < i < gn - 1
             is_soft_last: bool = soft_last and i == gn - 1 and i > 0
             if window > 0 and (is_interior or is_soft_last):
-                win: list[int] = [
-                    pl for pl in range(kpl - window, kpl + window + 1)
-                    if lo <= pl <= hi
-                ]
+                win: list[int] = cap_filter_pls(
+                    [pl for pl in range(kpl - window, kpl + window + 1)
+                     if lo <= pl <= hi],
+                    comp_low, comp_high, allowed,
+                )
                 legal.append(win if win else [kpl])
                 anchor.append(kpl)
             else:
@@ -286,9 +312,11 @@ def solve_episode_pair(
 
     l_legal, l_anchor = _voice_legal(
         l_grid_pos, l_low, l_high, leader.knot_window, leader.knot_soft_last,
+        leader.comp_pl_low, leader.comp_pl_high, leader.allowed_pls,
     )
     f_legal, f_anchor = _voice_legal(
         f_grid_pos, f_low, f_high, follower.knot_window, follower.knot_soft_last,
+        follower.comp_pl_low, follower.comp_pl_high, follower.allowed_pls,
     )
 
     l_od: int = leader.opening_degree
@@ -864,18 +892,22 @@ JointState = tuple[int, ...]  # flat (pp0, pv0, pp1, pv1, ...), one pair per voi
 
 def _joint_legal_anchor(
     grid_pos: list[GridPosition], lo: int, hi: int, window: int, soft_last: bool,
+    comp_low: int | None = None, comp_high: int | None = None,
+    allowed: frozenset[int] | None = None,
 ) -> tuple[list[list[int]], list[int | None]]:
     """Per-grid-index (legal pls, soft-knot anchor) for one free voice. Mirrors
-    `solve_episode_pair._voice_legal`: a non-knot ranges freely; a knot is its
-    singleton skeleton pl, except a soft interior knot (or the last knot when
-    soft_last) which may deviate within +/-window and pays the pull toward its
-    anchor (#0054). The first knot (the seed) is always the hard anchor."""
+    `solve_episode_pair._voice_legal`: a non-knot ranges freely WITHIN the voice's
+    capability (#0111 Stage 2.1); a knot is its singleton skeleton pl, except a
+    soft interior knot (or the last knot when soft_last) which may deviate within
+    +/-window (capability-filtered) and pays the pull toward its anchor (#0054).
+    The first knot (the seed) is always the hard anchor. comp_low None => no
+    capability threaded => inert (byte-identical)."""
     gn: int = len(grid_pos)
     legal: list[list[int]] = []
     anchor: list[int | None] = []
     for i, gp in enumerate(grid_pos):
         if not gp.is_knot:
-            legal.append(list(range(lo, hi + 1)))
+            legal.append(cap_filter_pls(range(lo, hi + 1), comp_low, comp_high, allowed))
             anchor.append(None)
             continue
         assert gp.knot_pl is not None
@@ -883,9 +915,10 @@ def _joint_legal_anchor(
         is_interior: bool = 0 < i < gn - 1
         is_soft_last: bool = soft_last and i == gn - 1 and i > 0
         if window > 0 and (is_interior or is_soft_last):
-            win: list[int] = [
-                pl for pl in range(kpl - window, kpl + window + 1) if lo <= pl <= hi
-            ]
+            win: list[int] = cap_filter_pls(
+                [pl for pl in range(kpl - window, kpl + window + 1) if lo <= pl <= hi],
+                comp_low, comp_high, allowed,
+            )
             legal.append(win if win else [kpl])
             anchor.append(kpl)
         else:

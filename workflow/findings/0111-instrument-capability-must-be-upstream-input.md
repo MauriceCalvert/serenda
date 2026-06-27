@@ -5,7 +5,7 @@ severity: high
 scope: architecture/forces+generators
 rules: [D008, D010, A006, A007, D004, A005]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The engine is keyboard-first: instrument capability must be an upstream generation input, not a downstream veto
@@ -237,3 +237,62 @@ prevention levers were built and reverted after measuring:
 - **Scope honesty:** no genre scores natural brass today, so the chromatic half
   is latent-defect remediation; the range half (Phase 1) fixes live defects
   (#0112/#0110, the CS hardcode) on the shipped consorts.
+
+## Resolution (Phase 1 ranges, Stage 2-3, 2026-06-27)
+
+Phase 1 (ranges) is COMPLETE for the episode path; the chromatic/brass half
+(Phase 2) stays the documented seam. Stage 0 (port) and Stage 1 (CS rebind)
+landed earlier (above); this records Stage 2-3.
+
+**Stage 2.1 — capability bound at enumeration (D010 prevent).** A per-pl
+membership filter (`solver_types.cap_filter_pls`) fed by the compass expressed in
+the solver's base_pos pl-frame (`render_grids.capability_pl_bounds`) bounds every
+free-note and soft-knot enumeration at ALL THREE sites and BOTH cost paths:
+`solver_pair._voice_legal`, `solver_path._find_path`, `solver_pair._joint_legal_anchor`
+(via `function_realisers._voice_skeleton`). The bound carries `playable_pitches`
+(None in Phase 1) so a natural-brass gapped set is a drop-in with NO generator
+interface change (the trumpet seam, proven by `tests/voice_capability_test.py` +
+the gapped-set case in `tests/episode_capability_bound_test.py`).
+
+**Stage 2.3 — one register authority.** `render_grids.seat_voice` resolves each
+rep's whole-octave seat ONCE from its built knots against the compass (the
+relocated `best_octave_shift_into_compass`), read by the solver bound and stored
+as the opening octave; threaded through `render_repetition` and `render_free_tail`.
+The post-solve emit seat (`episode_renderer._anchor_pos_in_compass`) is DELETED --
+`_degrees_to_notes` reads the seated anchor directly. The bound is frame-correct
+by construction (it shares base_pos), closing the #0110 multi-frame defect.
+
+**Stage 3 / D008.** The emit-time block-seat is gone. The keyboard-era octave
+correctors (`_octave_shift_if_needed`, `_uncrossed_opening_knots` + the #0066
+surrender) are GATED to the keyboard (single body): on a consort the seat
+authority owns register and they are skipped (their whole-octave seed shift drove
+the #0110 dive); on the keyboard they are load-bearing (per-seed shifts the
+whole-line seat cannot reproduce) and the wide compass absorbs them, so the
+keyboard stays byte-identical. NOT deleted (against the original plan, ratified by
+the adversarial design review): `_decouple_locked_knots` (#0017 is D004 planing
+prevention, a different rule family -- deleting it re-opens #0095's seed-3331
+parallels) and the `reg_off` realised-frame comparison (#0059 here is the
+co-equal-voice spacing frame, NOT the dead octave-correction threading the plan
+conflated it with; live tripwire `episode_solver_test.py:1061-1326`).
+
+**Acceptance.** Recorder duo (invention) + consort (sinfonia), seeds 42/13/7/3331
+-> ZERO out-of-compass notes at source (checker-DISABLED .note analysis: the
+generator's guarantee, D010). With the checker disabled the output is still 100%
+in-capability. Keyboard byte-identical across invention/sinfonia/full/minuet/
+prelude/chaconne (the wide body-union makes the seat 0 and the bound inert ->
+"identity when forces is None"). The prior knot-clamp's consort seed-7 hang does
+not recur (no hard clamp). Falsifiable: `tests/episode_capability_bound_test.py`.
+
+**Entry-path note (D014, not silent).** The entry/exposition/cadence/chordal
+seats are NOT routed through the authority -- they seat the duo + consort cleanly
+on every tested seed (0 entry/exposition range faults), so per phasea.md they are
+left, said explicitly. The entry realisation gate's piece-wide-union voice_ranges
+(`entry_planner.py`) WAS tightened to per-voice `Scoring.voice_compass()` so the
+gate is a faithful backstop across seeds (keyboard no-op). `spell_lines` stays
+instrument-blind (Phase 2 trumpet seam).
+
+## Residual (Phase 2, latent — no genre scores brass)
+Wire `harmonic_veto`/`leap_veto` into the checker (+ rejecting fixtures), fix the
+`body_can_hold` `len<=1` short-circuit, fill `playable_pitches` from
+`natural_harmonics`, and condition `spell_lines` raises on the set. The Stage-2.1
+interface already admits the set; Phase 2 only changes the set constructor.

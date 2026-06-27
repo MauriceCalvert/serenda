@@ -482,11 +482,14 @@ def _voice_skeleton(
         leading_tone_per_beat=leading_tone,
     )
     # Widen the pl band to cover all knot pls -- the skeleton is authoritative,
-    # exactly as the joint solve widens lows[i] / highs[i].
+    # exactly as the joint solve widens lows[i] / highs[i]. The band stays WIDE
+    # (it covers the hard knots); the capability compass bound is applied to the
+    # FREE enumeration in `_joint_legal_anchor` (#0111 Stage 2.1, cap_filter_pls).
     lo: int = min([v.pl_low] + [k.pitch_level for k in v.knots])
     hi: int = max([v.pl_high] + [k.pitch_level for k in v.knots])
     legals, anchors = _joint_legal_anchor(
         grid_pos, lo, hi, v.knot_window, v.knot_soft_last,
+        v.comp_pl_low, v.comp_pl_high, v.allowed_pls,
     )
     domain: tuple[DomainCell, ...] = tuple(
         DomainCell(legal_pls=tuple(legals[i]), anchor=anchors[i])

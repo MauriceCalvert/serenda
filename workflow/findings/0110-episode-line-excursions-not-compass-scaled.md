@@ -5,7 +5,7 @@ severity: medium
 scope: episode/solver+renderer
 rules: [D010, A006, A007, L017, L025]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Episode line excursions are not scaled to the voice's instrument compass
@@ -170,3 +170,45 @@ Guard with BOTH the engraved-.note guard AND the CP-SAT model snapshot
 (Bob "same or better"). Rep-seam octave continuity is a genuine refactor cost,
 not a one-line change — this is a staged refactor, scoped separately from the
 duo/taste question.
+
+## Resolution (Phase alpha / #0111 Stage 2-3, 2026-06-27)
+
+Closed as a symptom of #0111: the episode line is now BORN inside the carrying
+voice's compass (D010 prevent), so the whole-octave excursion the renderer could
+not reseat no longer occurs.
+
+**What landed (`src/episode/`):**
+- `render_grids.capability_pl_bounds(base_pos, capability, root_pc, scale)` and
+  `cap_filter_pls` (`solver_types`) express the voice compass in the solver's own
+  base_pos pl-frame and FILTER every free-note + soft-knot enumeration to it, at
+  all THREE enumeration sites (`solver_pair._voice_legal`, `solver_path._find_path`,
+  `solver_pair._joint_legal_anchor` via `function_realisers`) and both cost paths
+  (the two-cost-path trap). An out-of-compass figure is never enumerated.
+- `render_grids.seat_voice` is the ONE register authority (Stage 2.3): it seats a
+  rep's knots into compass by a single whole-octave shift (the relocated
+  `best_octave_shift_into_compass`), decided pre-solve, read by the solver bound
+  AND the stored opening octave. The emit-time `_anchor_pos_in_compass` block-seat
+  is DELETED -- realisation reads the seated anchor (`base_pos = open_oct*7 +
+  (open_deg-1)`). Threaded through `render_repetition` and `render_free_tail`.
+- The coordinate-frame defect (band computed in one octave, realised in another)
+  is gone: the bound and the realisation share `base_pos` by construction.
+
+**Acceptance proven:** recorder duo (invention) + recorder consort (sinfonia),
+seeds 42/13/7/3331 -> ZERO out-of-compass notes (direct .note analysis, checker
+DISABLED -> the generator's guarantee, D010). The prior knot-clamp's seed-7
+consort hang does not recur (no hard clamp; the bound + seat cannot go infeasible
+that way). Keyboard byte-identical across invention/sinfonia/full/minuet/prelude/
+chaconne (the wide body-union makes the seat a 0 shift and the bound inert ->
+"reduce to identity when forces is None"). Falsifiable fixture:
+`tests/episode_capability_bound_test.py` (an unbounded solve breaches; the bounded
+solve emits zero out-of-compass pls).
+
+**Scoped residual (documented, not silent):** the keyboard-era octave correctors
+`_octave_shift_if_needed` and `_uncrossed_opening_knots` are KEPT but gated to the
+keyboard (single body) -- they do per-seed octave shifts the whole-line seat
+cannot reproduce and are load-bearing for keyboard byte-identity; on a consort
+they are skipped (the seat authority owns register). `_decouple_locked_knots`
+(#0017, D004 planing prevention, distinct from the register lattice) and the
+`reg_off` realised-frame comparison (#0059, the co-equal-voice spacing frame, not
+the dead octave-correction threading) are KEPT. Their full removal needs the
+remaining keyboard-frame consolidation and is a separate item.

@@ -273,6 +273,36 @@ def _pl_to_degree(pl: int, opening_degree: int) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Capability bound (#0111 Stage 2.1/2.2): the per-voice instrument compass /
+# playable-pitch set, expressed in the solver's own base_pos pitch-level frame
+# (render_grids.capability_pl_bounds). The solver enumerates legal pls WITHIN
+# this bound, so an out-of-capability pl is never produced (D010 prevent) -- the
+# per-note analogue of the subject's #0098 span clamp. comp_low is None when no
+# capability was threaded (a direct-solver fixture or a pre-#0111 caller), making
+# every helper below inert so those callers stay byte-identical.
+# ---------------------------------------------------------------------------
+
+
+def cap_filter_pls(
+    pls: "list[int] | range",
+    comp_low: int | None,
+    comp_high: int | None,
+    allowed_pls: frozenset[int] | None,
+) -> list[int]:
+    """Keep only the pls inside the voice's capability: the compass band
+    [comp_low, comp_high] (the contiguous range case -- every chromatic body and
+    the keyboard) and, for a natural brass, the gapped `allowed_pls` set (#0111
+    Phase 2). One call shape for range and set (the trumpet seam). Iterates the
+    given order (a sorted range), so the result is deterministic (A005)."""
+    if comp_low is None:
+        return list(pls)
+    assert comp_high is not None
+    if allowed_pls is None:
+        return [pl for pl in pls if comp_low <= pl <= comp_high]
+    return [pl for pl in pls if comp_low <= pl <= comp_high and pl in allowed_pls]
+
+
+# ---------------------------------------------------------------------------
 # Beat classification (section 4.3)
 # ---------------------------------------------------------------------------
 

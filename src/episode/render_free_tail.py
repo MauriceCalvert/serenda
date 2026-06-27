@@ -30,6 +30,7 @@ from episode.render_grids import (
     _resample_to_grid,
     _snap_pl_to_degree,
     _tiled_tail_grid,
+    seat_voice,
 )
 from episode.render_knots import (
     _figure_targets,
@@ -308,6 +309,17 @@ def _render_free_tail(
                 pitch_level=target_upper_pl,
             ),
         ]
+        # Register authority (#0111 Stage 2.3): seat the tail leader ONCE on its
+        # endpoint knots and bound its tail figuration to the seated compass, as
+        # the rep loop does. Keyboard: seat == 0 -> inert (byte-identical).
+        ft_leader_base_pos: int = (
+            spec.opening_octave[leader_voices[-1]] * 7 + (upper_open - 1)
+        )
+        ftl_seat, ftl_comp_lo, ftl_comp_hi, ftl_allowed = seat_voice(
+            base_pos=ft_leader_base_pos, knots=ft_l_knots,
+            capability=scoring.voice_capability(leader_voices[-1]),
+            root_pc=root_pc, scale=scale,
+        )
         ft_l_lt: list[int | None] = _grid_leading_tone_context(
             grid=leader_free_grid, harmonic_grid=harmonic_grid, frame_key=key,
         )
@@ -343,6 +355,8 @@ def _render_free_tail(
                 metre=metre, mode=mode, leading_tone_per_beat=ft_l_lt,
                 figure_targets=ft_l_fig,
                 phrase_position_start=0.8, phrase_position_end=1.0,
+                comp_pl_low=ftl_comp_lo, comp_pl_high=ftl_comp_hi,
+                allowed_pls=ftl_allowed,
             )
             assert ft_leader_solo is not None, (
                 "Solver failed for free tail leader (pedal)"
@@ -372,6 +386,17 @@ def _render_free_tail(
                     pitch_level=target_lower_pl,
                 ),
             ]
+            # Register authority (#0111 Stage 2.3): seat the tail follower too,
+            # and carry the seat into its stored opening octave (the pedal branch
+            # keeps the pedal anchor).
+            ftf_seat, ftf_comp_lo, ftf_comp_hi, ftf_allowed = seat_voice(
+                base_pos=spec.opening_octave[_pair_other(leader_voices[-1])] * 7
+                + (lower_open - 1),
+                knots=ft_f_knots,
+                capability=scoring.voice_capability(_pair_other(leader_voices[-1])),
+                root_pc=root_pc, scale=scale,
+            )
+            tail_lower_open_oct = tail_lower_open_oct + ftf_seat
             # #0095: thread the leader's free-tail contours so the
             # follower's tail figuration cannot plane against it either.
             ft_f_fig: list[int | None]
@@ -392,11 +417,8 @@ def _render_free_tail(
             # window (with the last knot soft, the first the continuity seed)
             # always finds a clean realised surface -- deterministic (A005),
             # no downstream repair.
-            # Realised anchors for the register frame (#0059), the same bases
-            # `_degrees_to_notes` uses for the tail's two voices.
-            ft_leader_base_pos: int = (
-                spec.opening_octave[leader_voices[-1]] * 7 + (upper_open - 1)
-            )
+            # Realised anchor for the follower's register frame (#0059); the
+            # leader's was resolved with its seat above.
             ft_follower_base_pos: int = (
                 spec.opening_octave[_pair_other(leader_voices[-1])] * 7 + (lower_open - 1)
             )
@@ -411,6 +433,8 @@ def _render_free_tail(
                         is_above=(leader_voices[-1] == 0),
                         base_pos=ft_leader_base_pos,
                         leading_tone_per_beat=ft_l_lt, figure_targets=ft_l_fig,
+                        comp_pl_low=ftl_comp_lo, comp_pl_high=ftl_comp_hi,
+                        allowed_pls=ftl_allowed,
                     ),
                     follower=PairVoiceInput(
                         rhythm_grid=list(follower_free_grid.positions),
@@ -422,6 +446,8 @@ def _render_free_tail(
                         knot_window=ft_window,
                         knot_pull=EPISODE_SOFT_KNOT_PULL,
                         knot_soft_last=True,
+                        comp_pl_low=ftf_comp_lo, comp_pl_high=ftf_comp_hi,
+                        allowed_pls=ftf_allowed,
                     ),
                     metre=metre, mode=mode,
                     phrase_position_start=0.8, phrase_position_end=1.0,
@@ -446,6 +472,8 @@ def _render_free_tail(
                     metre=metre, mode=mode, leading_tone_per_beat=ft_l_lt,
                     figure_targets=ft_l_fig,
                     phrase_position_start=0.8, phrase_position_end=1.0,
+                    comp_pl_low=ftl_comp_lo, comp_pl_high=ftl_comp_hi,
+                    allowed_pls=ftl_allowed,
                 )
                 if ft_leader_fb is None:
                     # #0069: relax the tail leader too (hard blocks off) rather
@@ -460,6 +488,8 @@ def _render_free_tail(
                         figure_targets=ft_l_fig,
                         phrase_position_start=0.8, phrase_position_end=1.0,
                         hard_constraints=False,
+                        comp_pl_low=ftl_comp_lo, comp_pl_high=ftl_comp_hi,
+                        allowed_pls=ftl_allowed,
                     )
                 assert ft_leader_fb is not None, (
                     "Episode free-tail leader solve failed even with hard "
@@ -545,7 +575,7 @@ def _render_free_tail(
             onset_offset=tail_onset,
             total_cost=ft_leader.total_cost + ft_follower.total_cost,
             upper_opening_degree=upper_open,
-            upper_opening_octave=spec.opening_octave[leader_voices[-1]],
+            upper_opening_octave=spec.opening_octave[leader_voices[-1]] + ftl_seat,
             lower_opening_degree=tail_lower_open_deg,
             lower_opening_octave=tail_lower_open_oct,
             middle_voice=ft_mid_v if ft_mid_result is not None else None,

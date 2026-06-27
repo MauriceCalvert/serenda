@@ -1,5 +1,66 @@
 # Completed
 
+## 2026-06-27 (23:51) — Phase alpha: capability-first episode register authority (#0111/#0110)
+
+Part A of road3 (instrument-capability-first), Stage 2-3 on the EPISODE path,
+on the cherry-picked Stage 0 (VoiceCapability port) + Stage 1 (CS compass rebind).
+Closes #0111 (ranges) and #0110 (its symptom).
+
+WHAT LANDED (src/episode/):
+- Stage 2.1 (D010 PREVENT): a per-pl capability membership filter
+  (solver_types.cap_filter_pls) fed by the compass in the solver's base_pos
+  pl-frame (render_grids.capability_pl_bounds) bounds every free-note + soft-knot
+  enumeration at ALL THREE sites and BOTH cost paths (solver_pair._voice_legal,
+  solver_path._find_path, solver_pair._joint_legal_anchor via function_realisers).
+  playable_pitches carried (None now) so brass is a set-constructor drop-in.
+- Stage 2.3 (ONE register authority): render_grids.seat_voice seats each rep's
+  knots into compass ONCE pre-solve (the relocated best_octave_shift_into_compass),
+  read by the solver bound AND the stored opening octave; threaded through
+  render_repetition + render_free_tail. The emit-time _anchor_pos_in_compass
+  block-seat is DELETED -- realisation reads the seated anchor. Frame-correct by
+  construction (shares base_pos), closing the #0110 multi-frame defect.
+- Stage 3: kept the keyboard-era per-seed correctors (_octave_shift_if_needed,
+  _uncrossed_opening_knots + #0066 surrender) GATED to the keyboard (single body;
+  byte-identity-load-bearing, the wide compass absorbs them) and SKIPPED for a
+  consort (the seat owns register). NOT deleted (ratified by adversarial review):
+  _decouple_locked_knots (#0017 = D004 planing, re-opens #0095 if removed) and the
+  reg_off realised-frame comparison (#0059 co-equal spacing frame, not the dead
+  octave threading). entry_planner realisation-gate voice_ranges tightened to
+  per-voice voice_compass() (faithful backstop; keyboard no-op).
+
+ACCEPTANCE (verified via checker-DISABLED .note analysis = the generator guarantee):
+- Recorder duo (invention) seeds 42/13/7/3331: ZERO out-of-compass (was 4 @42).
+- Recorder consort (sinfonia) seeds 42/13/7/3331: ZERO; @42 byte-identical to
+  master (already in-compass -> bound/seat are no-ops).
+- Keyboard byte-identical across invention/sinfonia/full/minuet/prelude/chaconne
+  (identity when forces is None: wide body-union -> seat 0, bound inert).
+- The prior knot-clamp consort seed-7 hang does NOT recur (no hard clamp).
+- Falsifiable: tests/episode_capability_bound_test.py (unbounded solve breaches;
+  bounded solve emits zero out-of-compass pls). 165+ targeted tests green;
+  validate.py OK (108 findings). runtests.cmd FLAGGED (full suite not run here).
+
+BOB (perceptual, the duo is the only changed piece): the duo bass no longer dives
+off the instrument at bars 10-11 -- the 60->50 plunge below the F3 floor is now an
+in-range figure (60->62 then settling 53-57), so the line stays inside the
+recorder bass throughout; the contour reads as a contained turn rather than a
+plunge. The consort sinfonia is unchanged (it never breached at this seed). High
+confidence (file data), no sounded-tension claim.
+
+CHAZ (architectural): Bob's plunge = solver free-fill enumerated over the
+knot-widened band realised at an emit-reseated octave the solver never saw; the
+fix moves the whole-octave seat upstream (seat_voice) so the solver enumerates
+within the seated compass and emit only reads it -- the multi-frame tangle (#0110)
+is gone. The contour change on the duo is the figuration now drawn from the
+in-compass candidate set; correctness-level, taste is the operator's.
+
+PROCESS: front-loaded a 7-reader code map + 5-lens adversarial design review on the
+Stage-2 contract (caught the BLOCKER that "trust the re-anchored octave" breaks
+keyboard byte-identity -> seat via best_octave_shift on the knots instead, 0 for
+the keyboard). #0110 + #0111 -> implemented + Resolution; voice_instrument_model.md
+updated (D014). EAR-GATE: .mid before/after for duo + consort in
+D:/Downloads/serenda_phasea/; NOT merged, goldens NOT regenerated -- awaiting the
+operator audition before the atomic ff to master + maurice + worktree prune.
+
 ## 2026-06-27 (19:05) — Road3 Part A capability port plus CS rebind
 
 Part A of road 3 (instrument-capability-first, #0111).
