@@ -29,10 +29,15 @@ what keeps the merges race-free.
   (another session advanced `master` first), re-read its tip and retry — never
   hold the merge window open. For a slow check (the byte-identity guard renders
   the corpus, ~13 min), run it on your branch FIRST, then do the atomic ff.
-- **`maurice` is the operator's personal working branch, not a mirror of
-  `master`.** A session never commits to it, fast-forwards it, or syncs it. The
-  operator pulls `master` into `maurice` (`git merge --ff-only master`) when their
-  own tree is clean, at their convenience.
+- **`maurice` follows `master`** (operator ruling 2026-06-27, supersedes the
+  former "a session never syncs `maurice`"). After the integration ff advances
+  `master`, bring `maurice` up to it in the same close-out, so the operator's
+  branch tracks the integration line: from the **main checkout**, with a clean
+  `maurice` tree, `git merge --ff-only master`. Committing on `maurice` to keep
+  it current is sanctioned ("committing as necessary"); never rewrite its
+  history or force it. If `maurice`'s tree is dirty, or it carries its own
+  commits not in `master` so the `--ff-only` refuses, do **not** force — leave
+  it untouched and report, and the operator reconciles.
 - **Prune your own worktree once `master` is confirmed at your branch tip.**
   The worktree is external (a sibling of the repo, never your cwd), so the
   session removes it itself — no longer the operator's job. Only after the ff
@@ -44,9 +49,10 @@ what keeps the merges race-free.
   3. confirm the branch is in `master` with
      `git merge-base --is-ancestor s/<topic> master`, then
      `git branch -D s/<topic>`. Use `-D`, not `-d`: `-d` checks the branch
-     against the checked-out `maurice`, which never contains your work, so it
-     false-negatives with "not fully merged" — the ancestry-vs-`master` check
-     above is the real safety gate;
+     against the checked-out `maurice`, which may not yet contain your work
+     (if you prune before the `maurice` ff above), so it can false-negative
+     with "not fully merged" — the ancestry-vs-`master` check above is the
+     real safety gate regardless of close-out order;
   4. `git worktree prune` to clear the admin record.
 
   Never prune before the ff lands on `master`: that ff is the only confirmation
