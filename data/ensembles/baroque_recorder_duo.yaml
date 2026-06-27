@@ -1,0 +1,31 @@
+# The Baroque recorder DUO -- alto / bass recorder (render_mix spec section 2).
+# The two-voice sibling of baroque_recorder_consort: the same warm, pure,
+# vibrato-free edge-blown timbre, scored for the two-voice genres (invention,
+# fugue, prelude, minuet, chaconne) that the three-voice consorts cannot cover.
+#
+# Treble over a real bass floor -- the natural two-voice spread (the soprano/bass
+# division of an invention), top to bottom:
+#   - recorder_alto [65,88]  -- the treble (voice 0)
+#   - recorder_bass [53,76]  -- the floor  (voice 1)
+#
+# Rendered through VCSL's Baroque recorders in Sforzando, exactly as the consort:
+#   --target vcsl_recorder --ensemble baroque_recorder_duo
+# (The VCSL "- Sustain" SFZ are velocity-mapped with no CC/LFO, so the render
+# target is vcsl_recorder, not vpo_baroque.)
+#
+# profile stays `harpsichord`; pans/balance copied verbatim from the consort so
+# the only variable is the voice count.
+voices:
+  - {index: 0, instrument: recorder_alto, profile: harpsichord, mix: vcsl_recorder_alto, pan: -0.2}
+  - {index: 1, instrument: recorder_bass, profile: harpsichord, mix: vcsl_recorder_bass, pan:  0.2}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}
