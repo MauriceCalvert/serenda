@@ -9,6 +9,11 @@
 
 name: oboe_damore
 
+# General MIDI program 68 (Oboe) — the nearest GM voice to the oboe d'amore,
+# for a truthful rendered audition as the wind trio's middle voice (#0104),
+# matching flute (73) and bassoon (70).
+gm_program: 68
+
 actuators:
   - name: breath
     range: [57, 81]

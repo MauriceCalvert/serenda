@@ -1,5 +1,74 @@
 # Completed
 
+## 2026-06-27 (13:58) — Drop clarinet -> oboe d'amore wind trio; resolve #0106 natural-brass harmonics
+
+Branch s/instrument-fixes off master af76006. Operator: clarinet is a
+mistake (not baroque) -> remove; adapt bfo_wind_trio to a typical
+woodwind set; resolve #0106.
+
+WIND TRIO: removed clarinet.yaml; bfo_wind_trio + sinfonia middle voice
+-> oboe_damore (operator chose flute / oboe d'amore / bassoon, the
+stepped set, over plain-oboe (collides with flute) and the hautbois
+trio). oboe_damore gains gm_program 68 (scored render voice now, like
+flute 73 / bassoon 70). Updated brief_resolver/ensemble_mix/inventory
+tests, 4 docs (playability table also de-stale: flute 62-83 -> 60-91),
+the clarinet transposition example -> oboe d'amore. The narrower oboe
+d'amore compass [57,81] vs clarinet [50,82] re-seats the middle voice
+up (no range faults: oboe sits 60-77); the joint-3 counterpoint
+re-solved (~12% of notes), so the 4 sinfonia goldens were regenerated.
+The keyboard-CS goldens (fugue/full/invention) were left at master's
+baseline (they regen-changed = the operator's #0092/#0102 pre-existing
+red, NOT mine).
+
+#0106 RESOLVED: the natural-brass harmonic-series lock is now data the
+model expresses AND enforces (guard side). New actuator field
+harmonics_fundamental; natural_harmonics() computes the playable partial
+set within range; harmonic_veto() (per-note) + can_hold() enforce it;
+validator + 9 fixtures; trumpet_natural=38 (D2), horn_natural=26 (D1);
+playability.md Â§4.4/Â§7/Â§10. Built-but-inert (no genre scores brass), the
+generator-side preventer (D008) deferred like the reach/leap vetoes.
+
+AUDITION + EAR (operator): the oboe d'amore TIMBRE is good. But the
+lead/duck is wrong in bars 14-18 and 21-24 (soprano holds the lead while
+the alto is the busier voice; worsened because all 3 voices are too
+busy). A/B against the OLD clarinet version: byte-identical per-voice
+note counts AND lead assignment in those bars -> these are PRE-EXISTING
+(the joint-3 lifeless-noodling + the lead-tracks-function-not-activity
+issue), NOT caused by the swap. Filed #0107 (over-dense joint-3
+development) and #0108 (lead foregrounds function-lead not active voice);
+operator chose to commit the clean swap and tackle those separately.
+
+Audition artifacts: D:/Downloads/serenda_audition/sinfonia_C_42__oboe_damore__NEW.{wav,mid}
+(FluidSynth GM render of the new sinfonia, gm_soundfont target).
+
+--- Bob (perceptual) ---
+The oboe d'amore lands: a warm, reedy alto that steps cleanly between the
+flute on top and the bassoon below â€” the consort reads as three distinct
+registers, which is what the clarinet was standing in for. Timbre:
+approved. What is NOT right is the conversation in the development: bars
+14-18 and 21-24 have all three voices chattering sixteenths at once, and
+the foreground light is on the flute while the ear is pulled to the
+busier oboe. It muddies. But that muddle is in the notes and the
+lead-pointing, not the instrument â€” the clarinet did exactly the same
+thing in the same bars. The swap is a clean re-clothing; the noodling
+underneath is the old problem, now newly audible because the new timbre
+finally sounds like a baroque consort and you listen properly.
+
+--- Chaz (architectural) ---
+Two orthogonal changes on one worktree. (1) A data swap: clarinet out,
+oboe d'amore in, with the full reference graph chased (ensemble, genre,
+two tests, four docs, gm_program). The only output-changing consequence
+is the honest one â€” oboe d'amore's real compass re-seats the middle
+voice â€” handled by regenerating exactly the 4 affected sinfonia goldens
+and surgically restoring the keyboard-CS baseline. (2) #0106: a new
+optional actuator field + a computed playable-set + two enforcement seams
+(harmonic_veto per-note, can_hold per-vertical) + validator + fixtures,
+matching the established build-but-inert pattern of the reach/leap
+vetoes. The ear-flagged lead/density faults were proven pre-existing by
+A/B (identical counts + lead in the old version) and pushed to #0107 /
+#0108 rather than smuggled into this commit â€” the swap stays a clean,
+reviewable unit.
+
 ## 2026-06-27 (11:30) — Complete the Baroque instrument library (data/instruments)
 
 Expanded data/instruments from 14 to 31 instruments â€” the full Baroque

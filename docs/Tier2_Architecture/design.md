@@ -550,7 +550,7 @@ The instrument model carries:
   Sounding range: the lowest and highest sounding pitch (equal to
     written range for non-transposing instruments).
   Transposition: the interval between written and sounding pitch
-    (e.g. a Bb clarinet sounds a major second lower than written).
+    (e.g. an oboe d'amore in A sounds a minor third lower than written).
   Idiomatic constraints: intervals or passages that are technically
     possible but awkward or uncharacteristic for the instrument.
   Monophonic flag: whether the instrument can sustain more than

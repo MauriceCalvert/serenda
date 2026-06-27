@@ -8,7 +8,7 @@ this layer. Specs: `docs/Tier4_Specs/performance_render.md`.
 ## 0. Why (the felt problem)
 
 The 2026-06-25 wind audition made the gap concrete. The sinfonia, re-voiced to
-a flute/clarinet/bassoon trio and rendered through Orchestral Tools' SINE
+a stepped wind trio and rendered through Orchestral Tools' SINE
 player, was **inaudible on the inner voices** — not a routing fault (that was
 chased and cleared) but because SINE's winds take their loudness from **CC1**,
 and serenda emits **no CC at all**. A held wind note sat at the sample's *pp*

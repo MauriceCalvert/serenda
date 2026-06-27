@@ -163,7 +163,7 @@ def check_sinfonia_resolves_an_ensemble_and_its_binding(dirs):
         brief={"genre": "sinfonia"},
     )
     assert result.ensemble == "bfo_wind_trio"
-    assert result.forces == ("flute_concert", "clarinet", "bassoon")
+    assert result.forces == ("flute_concert", "oboe_damore", "bassoon")
 
 
 def check_forces_override_still_resolves(dirs):

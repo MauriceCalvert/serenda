@@ -37,17 +37,20 @@ hit on the monoculture. Operator chose Texture over Form (TV-1).
   (`data/instruments/recorder_{soprano,alto,tenor,bass}.yaml`, all
   `max_simultaneous: 1`). Forces becomes a declarative genre axis (a
   `forces:` list in the genre YAML), not hard-coded scoring (A003).
-- **TV-3 amended 2026-06-25 — forces = flute / clarinet / bassoon wind trio.**
+- **TV-3 amended 2026-06-25 — forces = a stepped wind trio.**
   The operator retargets the three-voice render to the (free) Berlin Free
-  Orchestra in Orchestral Tools' SINE player. The forces become
-  `[flute_concert, clarinet, bassoon]` — a *stepped* trio (flute high, clarinet
-  middle, bassoon low). A same-register set (flute + oboe + bassoon, tried
-  first) fails: flute and oboe collide in one register while the bassoon sits an
-  octave below, so three imitative voices cannot separate — the lesson is that
-  the trio must step like the alto/tenor/bass recorders did. The architecture is
-  unchanged: all three are monophonic single-body winds, so G3 stays dissolved
-  exactly as the recorder reading dissolved it. The recorder instrument files
-  remain for any future recorder-consort genre.
+  Orchestra in Orchestral Tools' SINE player. The forces are a *stepped* trio
+  (high / middle / low). A same-register set (flute + plain oboe + bassoon,
+  tried first) fails: flute and oboe collide in one register while the bassoon
+  sits an octave below, so three imitative voices cannot separate — the lesson
+  is that the trio must step like the alto/tenor/bass recorders did. The trio is
+  carried by the `bfo_wind_trio` ensemble. (Amended 2026-06-27: the middle voice
+  was a clarinet, dropped as not baroque; replaced by the **oboe d'amore**
+  `[57,81]`, the baroque alto double-reed that steps between flute_concert
+  `[60,91]` and bassoon `[34,69]`.) The architecture is unchanged: all three are
+  monophonic single-body winds, so G3 stays dissolved exactly as the recorder
+  reading dissolved it. The recorder instrument files remain for any future
+  recorder-consort genre.
 
 ## The seam (why B is cheap)
 
@@ -115,9 +118,9 @@ it does not by itself buy three-voice **counterpoint**. Named gaps:
 
 `sinfonia` (Bach's term for his three-part inventions): a clone of
 `invention.genre.yaml` with `voice_count: 3`, `composition_model:
-imitative`, and (TV-3, amended 2026-06-25) a `forces: [flute_concert,
-clarinet, bassoon]` list voicing it as a stepped wind trio. Proves the Texture
-axis is
+imitative`, and (TV-3, amended 2026-06-25/27) the `bfo_wind_trio` ensemble —
+flute_concert / oboe_damore / bassoon — voicing it as a stepped wind trio.
+Proves the Texture axis is
 orthogonal to the Form axis — the *same* imitative grammar, one more voice —
 and exercises the new Forces axis. No new model code (that is the charter's
 Form axis); this is a Texture + Forces change to shared machinery.

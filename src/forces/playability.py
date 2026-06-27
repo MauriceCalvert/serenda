@@ -48,6 +48,7 @@ jobs 2 and 3 retire the last of that inert surface.
 from __future__ import annotations
 
 import itertools
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -103,12 +104,22 @@ class ActuatorReach:
     max_leap:         int                  # PHYSICAL leap ceiling (semitones); see leap_veto
     span:             int | None           # semitones, method == "span"; else None
     geometry:         StringGeometry | None  # method == "strings"; else None
+    # The harmonic-series pitch lock of a valveless natural brass (#0106): the
+    # only pitches the lip can sound are the partials of the instrument's
+    # fundamental. None for every chromatic instrument (the common case); a
+    # frozenset of the playable concert-MIDI pitches when the YAML carries
+    # `harmonics_fundamental`. See natural_harmonics / harmonic_veto.
+    harmonics:        frozenset[int] | None = None
 
     def can_hold(self, pitches: tuple[int, ...]) -> bool:
         """Can this one actuator sound `pitches` together?"""
         if len(pitches) > self.max_simultaneous:
             return False
         if any(p < self.lo or p > self.hi for p in pitches):
+            return False
+        if self.harmonics is not None and any(p not in self.harmonics for p in pitches):
+            # A natural (valveless) brass can sound only its harmonic series
+            # (#0106) — an in-range chromatic pitch off the series is unplayable.
             return False
         if self.method == "span":
             assert self.span is not None, (
@@ -253,6 +264,63 @@ def leap_veto(
 
 
 # ---------------------------------------------------------------------------
+# Natural-brass harmonic-series lock (#0106): a valveless trumpet / horn
+# sounds ONLY the partials of its fundamental, not a chromatic compass.
+# ---------------------------------------------------------------------------
+
+
+def natural_harmonics(fundamental: int, lo: int, hi: int) -> frozenset[int]:
+    """The concert-MIDI pitches a valveless natural brass can sound within
+    `[lo, hi]`: the harmonic series of `fundamental`, each partial rounded to
+    the nearest equal-tempered semitone (#0106). Partial n sits
+    `round(12*log2(n))` semitones above the fundamental, so the set is gapped
+    low (wide-spaced partials) and dense high (crowded partials) — the real
+    natural-brass behaviour. The longer the tube (the lower the fundamental
+    for a given range), the denser the reachable set, which is why a baroque
+    horn is nearly chromatic in its top octave where a trumpet is still gapped.
+
+    A pitch rounding to a non-tempered partial (the 7th, 11th, 13th — the
+    "out-of-tune" partials the player lipped in practice) lands on its natural
+    rounded value; lipping/hand-stopping is a performance refinement past this
+    model (it does not enumerate which partials a player would adjust)."""
+    assert fundamental > 0, (
+        f"natural_harmonics: fundamental must be positive concert MIDI, got "
+        f"{fundamental}"
+    )
+    assert lo <= hi, f"natural_harmonics: empty range [{lo}, {hi}]"
+    out: set[int] = set()
+    n: int = 1
+    while True:
+        pitch: int = fundamental + round(12.0 * math.log2(n))
+        if pitch > hi:
+            break
+        if pitch >= lo:
+            out.add(pitch)
+        n += 1
+    return frozenset(out)
+
+
+def harmonic_veto(pitch: int, actuator: ActuatorReach) -> str | None:
+    """Return None if `pitch` is playable on `actuator`'s harmonic series (or
+    the actuator has no harmonic lock — every chromatic instrument); else a
+    reason naming the breach (#0106). This is the guard side (D010) of the
+    natural-brass pitch lock — the per-note analogue of the range fault. A
+    brass-scoring generator must PREVENT off-series pitches at source (D008);
+    that preventer is wired when such a genre exists (none does today), exactly
+    as the reach / leap vetoes wait on the chordal solve."""
+    if actuator.harmonics is None:
+        return None
+    if pitch in actuator.harmonics:
+        return None
+    return (
+        f"pitch {pitch} is not on actuator {actuator.name!r}'s harmonic series "
+        f"(a valveless natural brass sounds only its partials, not a chromatic "
+        f"compass); nearest playable: "
+        f"{min(actuator.harmonics, key=lambda h: abs(h - pitch))}"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Schema validation (the falsifiable consumer)
 # ---------------------------------------------------------------------------
 
@@ -301,6 +369,17 @@ def validate_instrument_data(data: object, source: str) -> None:
             f"{sorted(VALID_REACH_METHODS)}, got {method!r}"
         )
         _validate_reach_method(reach=reach, method=method, ms=ms, where=f"{where} ({aname})")
+        hf = act.get("harmonics_fundamental")
+        if hf is not None:
+            assert isinstance(hf, int) and hf > 0, (
+                f"{where} ({aname}): `harmonics_fundamental` must be a positive "
+                f"int (concert MIDI of the 1st partial), got {hf!r}"
+            )
+            assert natural_harmonics(fundamental=hf, lo=rng[0], hi=rng[1]), (
+                f"{where} ({aname}): `harmonics_fundamental` {hf} yields no "
+                f"partials within range {rng} — the instrument could sound "
+                f"nothing; fix the fundamental or the range"
+            )
 
 
 def _validate_reach_method(reach: dict, method: str, ms: int, where: str) -> None:
@@ -394,6 +473,14 @@ def load_instrument_reach(path: Path) -> InstrumentReach:
             geometry=(
                 _geometry_from_reach(reach=a["reach"])
                 if a["reach"]["method"] == "strings" else None
+            ),
+            harmonics=(
+                natural_harmonics(
+                    fundamental=int(a["harmonics_fundamental"]),
+                    lo=int(a["range"][0]),
+                    hi=int(a["range"][1]),
+                )
+                if a.get("harmonics_fundamental") is not None else None
             ),
         )
         for a in data["actuators"]

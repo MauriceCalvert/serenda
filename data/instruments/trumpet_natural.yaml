@@ -4,15 +4,15 @@
 # The valveless natural trumpet in D, the high clarino voice of the
 # Baroque tutti (Bach, Handel, Telemann).
 #
-# MODELLING LIMIT: a natural trumpet sounds ONLY the harmonic series of
-# its fundamental — its real constraint is a fixed pitch SET (diatonic
-# only in the high clarino register, gapped below), NOT a continuous
-# chromatic compass. The actuator model expresses only the sounding
-# `range` (the harmonic span in concert pitch, D4-D6 for a D trumpet); it
-# cannot express the harmonic-series lock, so a generator scoring this
-# instrument would emit unplayable chromatic lines until that constraint
-# is added. Tracked in
-# workflow/findings/0106-natural-brass-harmonic-series.md.
+# A natural trumpet sounds ONLY the harmonic series of its fundamental — a
+# fixed pitch SET (diatonic high in the clarino register, gapped below), not
+# a chromatic compass. `harmonics_fundamental` (#0106) declares that lock: the
+# 8' D trumpet's fundamental is D2 (38), so the partials within `range`
+# [62,86] are the playable set (partials 4-16: D4 F#4 A4 ... C#6 D6). The
+# `harmonic_veto` enforces it; a generator scoring this must write ON the
+# series (the generator-side preventer is wired when a brass genre exists —
+# none does yet, so the veto is the built-but-inert guard, like the reach /
+# leap vetoes). See workflow/findings/0106-natural-brass-harmonic-series.md.
 #
 # Transposing (in D) but authored at concert (sounding) pitch
 # (playability.md §6).
@@ -24,5 +24,7 @@ actuators:
     range: [62, 86]
     max_simultaneous: 1
     max_leap: 12
+    # D2 fundamental — the harmonic series within `range` IS the playable set.
+    harmonics_fundamental: 38
     reach:
       method: monophonic

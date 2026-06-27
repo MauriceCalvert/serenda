@@ -5,7 +5,7 @@ severity: low
 scope: data/instruments (trumpet_natural, horn_natural), src/forces/playability.py (actuator model)
 rules: [D010, A003]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The natural-brass actuator model expresses range but cannot express the harmonic-series pitch lock
@@ -66,3 +66,38 @@ The slide brass (`sackbut_*`) and the lip-blown-but-fingered `cornett` are
 **fully chromatic** and need none of this — they are modelled correctly by a
 plain monophonic range. This finding is specific to the valveless trumpet and
 horn.
+
+## Resolution
+
+Implemented 2026-06-27. The harmonic-series lock is now data the model both
+expresses and enforces (the guard side, D010); the generator-side preventer
+(D008) is deferred to whenever a brass-scoring genre is built, exactly as the
+#0075 reach / leap vetoes wait on the chordal solve.
+
+- **Schema field.** `actuators[].harmonics_fundamental` (optional, concert-MIDI
+  of the 1st partial) declares the lock. `validate_instrument_data` rejects a
+  non-positive fundamental and one that yields no partials within `range`
+  (the instrument could sound nothing).
+- **Consumer.** `forces.playability.natural_harmonics(fundamental, lo, hi)`
+  computes the playable set — partial *n* at `round(12·log₂ n)` semitones above
+  the fundamental, intersected with `range` — so `range` now bounds *which
+  partials* are reachable, not a chromatic band. `harmonic_veto(pitch,
+  actuator)` is the per-note guard (the analogue of the range fault); `can_hold`
+  rejects an off-series pitch so the vertical veto enforces it too. Both are
+  vacuous (return None / no effect) on every chromatic instrument.
+- **Data.** `trumpet_natural` carries `harmonics_fundamental: 38` (D2 — the 8'
+  D trumpet, partials 4-16 within [62,86]); `horn_natural` carries `26` (D1 —
+  the longer tube crowds the partials, so its top octave is nearly chromatic
+  while it stays gapped low). The "must not be scored" caveat is removed from
+  both files.
+- **Fixtures.** `forces_playability_test.py` adds the rejecting fixtures
+  (off-series `harmonic_veto`, off-series `can_hold`, an empty-set fundamental,
+  a non-positive fundamental) plus the partial-set / density / shipped-lock
+  assertions.
+- **Docs.** playability.md §4.4 (the field + consumers), §2 footnote, §7 tables,
+  and §10 (#0106 closed).
+
+Inert in the live engine: no genre scores brass, so the veto never fires today
+— the same built-but-inert state as the reach / leap vetoes. A brass-scoring
+generator must still write lines ON the series at source (D008) before it is
+wired; the guard is the safety net, not the substitute.

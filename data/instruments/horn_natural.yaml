@@ -3,12 +3,13 @@
 #
 # The valveless natural horn (cor de chasse / corno da caccia).
 #
-# MODELLING LIMIT: same as the natural trumpet — it sounds only the
-# harmonic series of its crook's fundamental (a fixed pitch SET, not a
-# chromatic compass), and the longer tube makes more of that series
-# usable, hence the wider range. The actuator model expresses only the
-# sounding `range` (D3-D6 in concert pitch for a D horn), not the
-# harmonic-series lock; see
+# Like the natural trumpet, it sounds only the harmonic series of its crook's
+# fundamental (#0106). Its tube is an octave longer, so its fundamental is D1
+# (26) — and because the partials crowd together up high, the reachable set
+# within `range` [50,86] is nearly chromatic in the top octave (clarino horn)
+# while staying gapped low, exactly the natural-horn behaviour. The
+# `harmonic_veto` enforces the set; the generator-side preventer is deferred
+# until a brass genre exists (built-but-inert guard, like the trumpet). See
 # workflow/findings/0106-natural-brass-harmonic-series.md.
 #
 # Transposing but authored at concert (sounding) pitch (playability.md §6).
@@ -20,5 +21,7 @@ actuators:
     range: [50, 86]
     max_simultaneous: 1
     max_leap: 12
+    # D1 fundamental — the harmonic series within `range` IS the playable set.
+    harmonics_fundamental: 26
     reach:
       method: monophonic

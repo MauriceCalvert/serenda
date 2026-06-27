@@ -104,7 +104,7 @@ def check_binding_exposes_no_render_attribute() -> None:
 def check_load_splits_into_two_surfaces() -> None:
     binding, mix = load_ensemble("bfo_wind_trio", voice_count=3)
     assert isinstance(binding, EnsembleBinding) and isinstance(mix, EnsembleMix)
-    assert binding.instruments == ("flute_concert", "clarinet", "bassoon")
+    assert binding.instruments == ("flute_concert", "oboe_damore", "bassoon")
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.2, 0.2, 0.0)
     # the render surface carries the duck treatment (M3 re-apportioned: -5 dB level

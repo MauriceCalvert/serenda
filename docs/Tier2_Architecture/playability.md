@@ -54,11 +54,10 @@ Current inventory — the full Baroque collection, grouped by family:
 | `recorder_alto.yaml` | `recorder_alto` | `breath` | `monophonic` | 65–88 | 1 |
 | `recorder_tenor.yaml` | `recorder_tenor` | `breath` | `monophonic` | 60–83 | 1 |
 | `recorder_bass.yaml` | `recorder_bass` | `breath` | `monophonic` | 53–76 | 1 |
-| `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 62–83 | 1 |
+| `flute_concert.yaml` | `flute_concert` | `breath` | `monophonic` | 60–91 | 1 |
 | `oboe.yaml` | `oboe` | `breath` | `monophonic` | 60–84 | 1 |
 | `oboe_damore.yaml` | `oboe_damore` | `breath` | `monophonic` | 57–81 | 1 |
 | `oboe_caccia.yaml` | `oboe_caccia` | `breath` | `monophonic` | 53–77 | 1 |
-| `clarinet.yaml` | `clarinet` | `breath` | `monophonic` | 50–82 | 1 |
 | `bassoon.yaml` | `bassoon` | `breath` | `monophonic` | 34–69 | 1 |
 | `cornett.yaml` | `cornett` | `breath` | `monophonic` | 57–84 | 1 |
 | `sackbut_alto.yaml` | `sackbut_alto` | `breath` | `monophonic` | 45–74 | 1 |
@@ -78,13 +77,14 @@ Current inventory — the full Baroque collection, grouped by family:
 | `baroque_guitar.yaml` | `baroque_guitar` | `hands` | `span` | 48–84 | 5 |
 
 ⚠ `piano.yaml` declares `name: keyboard`, not `piano` — a known
-inconsistency (§9). † the natural (valveless) trumpet and horn: the `range`
-is the *harmonic span* in concert pitch, not a chromatic compass — the
-harmonic-series pitch lock is not modelled (§10, finding #0106). All pitches
-are concert-pitch MIDI integers (middle C = C4 = 60). The plucked continuo
-(lute / theorbo / guitar) is modelled as one polyphonic `span` unit — the
-fretting-hand reach — because the bowed-string `combinable` geometry does not
-apply to a plucked instrument (§9).
+inconsistency (§9). † the natural (valveless) trumpet and horn sound only the
+harmonic series of their fundamental, not a chromatic compass; this is now
+modelled and enforced by `harmonics_fundamental` + `harmonic_veto` (§4.4,
+finding #0106), so the `range` bounds which partials are reachable rather than
+declaring a chromatic band. All pitches are concert-pitch MIDI integers
+(middle C = C4 = 60). The plucked continuo (lute / theorbo / guitar) is
+modelled as one polyphonic `span` unit — the fretting-hand reach — because the
+bowed-string `combinable` geometry does not apply to a plucked instrument (§9).
 
 ---
 
@@ -133,6 +133,7 @@ notes the one file that currently breaks this.
   max_leap: <int>         # hard ceiling on a melodic leap (semitones)
   tessitura_high: <int>   # optional planning ceiling (see §5)
   tessitura_low: <int>    # optional planning floor (see §5)
+  harmonics_fundamental: <int>  # optional; natural-brass harmonic lock (see §4.4)
   reach:                  # the reach model (see §4.3)
     <reach>
 ```
@@ -211,6 +212,40 @@ instrument. The violin uses bare letters (`G D A E`) because its open
 strings are distinct letters. The viol has two D strings (D2 and D4),
 so it uses scientific names (`D2 G2 C3 E3 A3 D4`) to avoid a key
 collision.
+
+### 4.4 The natural-brass harmonic lock (#0106)
+
+A valveless natural brass — the baroque trumpet (clarino) and horn (corno
+da caccia) — has no chromatic compass: the lip can select only the **harmonic
+series of the instrument's fundamental**. An in-`range` chromatic pitch off
+that series is unplayable. The optional actuator field declares it:
+
+```yaml
+- name: breath
+  range: [62, 86]
+  max_simultaneous: 1
+  max_leap: 12
+  harmonics_fundamental: 38   # concert MIDI of the 1st partial (D2 for a D trumpet)
+  reach:
+    method: monophonic
+```
+
+`harmonics_fundamental` is the concert-MIDI pitch of the fundamental. The
+playable set is computed (`forces.playability.natural_harmonics`): partial *n*
+sits `round(12·log₂ n)` semitones above the fundamental, and the set is the
+partials that fall inside `range`. So `range` no longer declares a chromatic
+band — it bounds *which partials* the instrument reaches. The set is gapped
+low (wide-spaced partials) and dense high (crowded partials); a lower
+fundamental (a longer tube) crowds it, which is why the horn is nearly
+chromatic in its top octave where the trumpet is still gapped.
+
+Consumers: `harmonic_veto(pitch, actuator)` is the per-note guard (the
+analogue of the range fault), and `can_hold` rejects an off-series pitch so
+the vertical veto enforces it too. Like the reach / leap vetoes, the guard is
+built but **inert** in the live engine — no genre scores brass yet — and a
+brass-scoring generator must PREVENT off-series pitches at source (D008). The
+field is absent on every chromatic instrument (the common case), where the
+lock does not apply and `harmonic_veto` is vacuous.
 
 ---
 
@@ -299,20 +334,22 @@ behaviour.
 The driver loads **two scoring paths** (v1.7 Forces, A003): the default
 `harpsichord_scoring()` (the duet — one body, both hands) when a genre
 names no `forces:`, and `scoring_from_forces()` (one monophonic
-instrument per voice) when it does. So the recorders are live data for a
-consort genre (`sinfonia`), and the range of each scored instrument is
-enforced per voice (§8, #0074). The rest of the collection — the violin
-family (`viola`, `cello`), the viol consort (`viol_treble` / `viol_tenor` /
-`viol_bass` / `violone`), the remaining winds (the rest of the recorder
-family, the oboe d'amore / da caccia, `cornett`), the slide and natural brass
-(`sackbut_*`, `trumpet_natural`, `horn_natural`), the plucked continuo
-(`lute`, `theorbo`, `baroque_guitar`), and the other keyboards (`piano`,
-`clavichord`) — is a documented library no genre scores yet: each one's
-`range` would be live the moment a `forces:` named it; everything past
-`range` (reach, polyphony) is still inert (below). The natural trumpet and
-horn additionally carry a constraint the model cannot yet express — the
-harmonic-series pitch lock — so they must not be scored by a generator until
-finding #0106 lands: their `range` is honest, their pitch *set* is not.
+instrument per voice) when it does. So the flute / oboe d'amore / bassoon
+wind trio is live data for the `sinfonia` consort (via the `bfo_wind_trio`
+ensemble), and the range of each scored instrument is enforced per voice
+(§8, #0074). The rest of the collection — the violin family (`viola`,
+`cello`), the viol consort (`viol_treble` / `viol_tenor` / `viol_bass` /
+`violone`), the unscored winds (the recorder family, `oboe`, `oboe_caccia`,
+`cornett`), the slide and natural brass (`sackbut_*`, `trumpet_natural`,
+`horn_natural`), the plucked continuo (`lute`, `theorbo`, `baroque_guitar`),
+and the other keyboards (`piano`, `clavichord`) — is a documented library no
+genre scores yet: each one's `range` would be live the moment a `forces:` or
+ensemble named it; everything past `range` (reach, polyphony, the harmonic
+lock) is still inert (below). The natural trumpet and horn now carry their
+harmonic-series pitch lock as data (`harmonics_fundamental`, §4.4, #0106),
+enforced by `harmonic_veto` — so the model expresses *which* pitches they can
+sound; a brass-scoring generator must still prevent off-series pitches at
+source (D008) before one is wired.
 
 ### Consumed by the playability seam (v1.7 Phase 2b, #0075)
 
@@ -330,6 +367,7 @@ fields that the vertical veto needs:
 | `actuators[].reach.combinable` | `playability.multistop_reachable` | which strings the bow combines |
 | `actuators[].reach.max_gap` | `playability.multistop_reachable` | string-index gap bound |
 | `actuators[].max_leap` | `playability.leap_veto` | PHYSICAL leap ceiling (see §10) |
+| `actuators[].harmonics_fundamental` | `playability.natural_harmonics` / `harmonic_veto` / `can_hold` | natural-brass harmonic-series lock (§4.4, #0106) |
 | the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator |
 
 The veto and the geometry / leap consumers are inert in the live engine
@@ -457,6 +495,15 @@ care, but a malformed file now fails loudly rather than shipping silently.
   The seam Phase 3c wires through the chordal solve. Until a chordal
   texture exists the model is fully *expressed* but unexercised by the
   pipeline.
+- **Natural-brass harmonic lock — now consumed (#0106 closed).** The
+  valveless trumpet / horn sound only the harmonic series of their
+  fundamental, not a chromatic compass. `actuators[].harmonics_fundamental`
+  declares it; `forces.playability.natural_harmonics` computes the playable
+  partials within `range`; `harmonic_veto` (per-note) and `can_hold` (vertical)
+  enforce it (§4.4). Inert in the live engine like the reach / leap vetoes (no
+  genre scores brass), so it ships with its rejecting fixtures
+  (`forces_playability_test.py`); a brass-scoring generator must prevent
+  off-series pitches at source (D008) when one is built.
 - **Schema validator — landed (Phase 2b).** `forces.playability.
   validate_instrument_data` enumerates and validates `data/instruments/`
   in `tests/forces_playability_test.py`, rejecting a missing `range`, a

@@ -13,9 +13,11 @@ from forces.playability import (
     InstrumentReach,
     body_can_hold,
     effective_leap_ceiling,
+    harmonic_veto,
     leap_veto,
     load_instrument_reach,
     multistop_reachable,
+    natural_harmonics,
     reach_for_bodies,
     validate_instrument_data,
     vertical_veto,
@@ -51,7 +53,7 @@ _VIOL_CONSORT = ("viol_treble", "viol_tenor", "viol_bass", "violone")  # flat, f
 _MONOPHONIC_WINDS = (
     "recorder_sopranino", "recorder_soprano", "recorder_alto",
     "recorder_tenor", "recorder_bass",
-    "flute_concert", "oboe", "oboe_damore", "oboe_caccia", "clarinet",
+    "flute_concert", "oboe", "oboe_damore", "oboe_caccia",
     "bassoon", "cornett",
     "sackbut_alto", "sackbut_tenor", "sackbut_bass",
     "trumpet_natural", "horn_natural",
@@ -413,4 +415,92 @@ def check_validator_rejects_non_positive_max_gap() -> None:
     bad = _good_viol()
     bad["actuators"][0]["reach"]["max_gap"] = 0
     with pytest.raises(AssertionError, match="max_gap"):
+        validate_instrument_data(data=bad, source="toy")
+
+
+# ---------------------------------------------------------------------------
+# Natural-brass harmonic-series lock (#0106)
+# ---------------------------------------------------------------------------
+
+
+def check_natural_harmonics_are_the_partials_within_range() -> None:
+    # The 8' D trumpet (fundamental D2 = 38) within [62, 86] is partials 4-16:
+    # D4(62) F#4(66) A4(69) C5(72) D5(74) E5(76) F#5(78) G#5(80) A5(81) Bb5(82)
+    # C6(84) C#6(85) D6(86) — gapped (the non-harmonic chromatic notes absent).
+    harm = natural_harmonics(fundamental=38, lo=62, hi=86)
+    assert harm == frozenset({62, 66, 69, 72, 74, 76, 78, 80, 81, 82, 84, 85, 86})
+    # The lipped scale degrees (G5=79, B5=83) are NOT natural partials.
+    assert 79 not in harm and 83 not in harm
+    # And the chromatic neighbours of D4 are absent — it is not a compass.
+    assert 63 not in harm and 64 not in harm and 65 not in harm
+
+
+def check_natural_harmonics_densen_for_a_lower_fundamental() -> None:
+    # The horn's longer tube (fundamental D1 = 26) crowds the partials, so its
+    # reachable set in the same top octave is strictly richer than the trumpet's.
+    horn = natural_harmonics(fundamental=26, lo=74, hi=86)
+    trumpet = natural_harmonics(fundamental=38, lo=74, hi=86)
+    assert trumpet < horn, (horn, trumpet)
+
+
+def check_shipped_natural_brass_carry_the_harmonic_lock() -> None:
+    for stem in ("trumpet_natural", "horn_natural"):
+        act = load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml").actuators[0]
+        assert act.harmonics is not None and act.harmonics, stem
+        # Every chromatic instrument leaves it None (the common case).
+    flute = load_instrument_reach(INSTRUMENTS_DIR / "flute_concert.yaml").actuators[0]
+    assert flute.harmonics is None
+
+
+def check_harmonic_veto_passes_a_partial_and_blocks_an_off_series_pitch() -> None:
+    trumpet = load_instrument_reach(INSTRUMENTS_DIR / "trumpet_natural.yaml").actuators[0]
+    assert harmonic_veto(pitch=72, actuator=trumpet) is None   # C5, partial 7
+    reason = harmonic_veto(pitch=79, actuator=trumpet)         # G5, off-series
+    assert reason is not None and "harmonic series" in reason, reason
+
+
+def check_harmonic_veto_is_vacuous_for_a_chromatic_actuator() -> None:
+    # A chromatic wind has no lock — the veto never fires (THE OWED no-op).
+    flute = load_instrument_reach(INSTRUMENTS_DIR / "flute_concert.yaml").actuators[0]
+    assert harmonic_veto(pitch=63, actuator=flute) is None
+
+
+def check_natural_brass_actuator_cannot_hold_an_off_series_pitch() -> None:
+    # THE OWED FIXTURE (#0106): can_hold enforces the harmonic lock per pitch,
+    # parallel to its range check. (A single note's playability is owned by the
+    # per-note harmonic_veto, so body_can_hold short-circuits one pitch to True
+    # by design, #0074 — the actuator-level can_hold is where the lock bites.)
+    act = load_instrument_reach(INSTRUMENTS_DIR / "trumpet_natural.yaml").actuators[0]
+    assert act.can_hold((74,))        # D5, partial 8 — playable
+    assert not act.can_hold((75,))    # Eb5, off-series — unplayable
+
+
+def _good_natural_brass() -> dict:
+    return {
+        "name": "toy_trumpet",
+        "actuators": [
+            {"name": "breath", "range": [62, 86], "max_simultaneous": 1,
+             "max_leap": 12, "harmonics_fundamental": 38,
+             "reach": {"method": "monophonic"}},
+        ],
+    }
+
+
+def check_validator_accepts_a_well_formed_natural_brass() -> None:
+    validate_instrument_data(data=_good_natural_brass(), source="toy")
+
+
+def check_validator_rejects_non_positive_harmonics_fundamental() -> None:
+    bad = _good_natural_brass()
+    bad["actuators"][0]["harmonics_fundamental"] = 0
+    with pytest.raises(AssertionError, match="harmonics_fundamental"):
+        validate_instrument_data(data=bad, source="toy")
+
+
+def check_validator_rejects_fundamental_with_no_partials_in_range() -> None:
+    # A fundamental ABOVE the range yields an empty playable set — the
+    # instrument could sound nothing. The validator must reject it.
+    bad = _good_natural_brass()
+    bad["actuators"][0]["harmonics_fundamental"] = 200
+    with pytest.raises(AssertionError, match="partials"):
         validate_instrument_data(data=bad, source="toy")
