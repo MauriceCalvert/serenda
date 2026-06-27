@@ -121,6 +121,53 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
 .cand .acts button { font-size: 11px; padding: 2px 8px; }
 .cand .sc { color: var(--muted); font-size: 11px; cursor: help; }
 .cands { max-height: 300px; overflow: auto; }
+/* ---- yaml editor tab ---- */
+#groups.yamlonly > .panel { display: none; }   /* #yamlpane shown via inline style in renderGroups */
+#yamlpane.shadow { border-left: 4px solid var(--accent); }
+#yamlpane.commit { border-left: 4px solid var(--bad); }
+.ybar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.ymodes { display: flex; gap: 0; }
+.ymode { border: 1px solid var(--border); padding: 3px 11px; cursor: pointer;
+  font-size: 12px; background: var(--panel); user-select: none; }
+.ymode:first-child { border-radius: 6px 0 0 6px; }
+.ymode:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+.ymode.on { color: #fff; font-weight: 600; }
+#ymode-shadow.on { background: var(--accent); border-color: var(--accent); }
+#ymode-commit.on { background: var(--bad); border-color: var(--bad); }
+.ybody { display: flex; gap: 10px; min-height: 220px; }
+.ytree { width: 248px; flex: none; max-height: 62vh; overflow: auto;
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px; font-size: 12px; }
+.ytree details { margin-left: 7px; }
+.ytree summary { cursor: pointer; color: var(--muted); padding: 1px 0; }
+.ytree .yfile { cursor: pointer; padding: 2px 5px; border-radius: 4px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.ytree .yfile:hover { background: var(--bg); }
+.ytree .yfile.sel { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.yform { flex: 1; min-width: 0; overflow: auto; max-height: 62vh; padding-right: 4px; }
+.ynode { margin: 2px 0; }
+.yform > .ynode > details, .ynode details { border-left: 1px solid var(--border);
+  padding-left: 9px; margin: 3px 0; }
+.ynode summary { font-weight: 600; cursor: pointer; }
+.yrow { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
+.yrow label.k { width: 168px; color: var(--muted); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; flex: none; cursor: help; }
+.yrow input[type=text], .yrow textarea { flex: 1; min-width: 80px; font: inherit;
+  border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+.yrow textarea { resize: vertical; }
+.yrow input[type=range] { flex: 1; accent-color: var(--accent); }
+.yrow .val { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.yrow.changed > label.k, .yrow.changed .val { color: var(--accent); font-weight: 700; }
+.ylist { border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; margin: 3px 0; }
+.ylist .litem { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0; }
+.ylist .litem .body { flex: 1; min-width: 0; }
+.ybtns { display: flex; gap: 2px; flex: none; }
+.ybtns button { font-size: 11px; padding: 0 6px; }
+.ybadge { font-size: 10px; border-radius: 8px; padding: 0 6px; background: var(--bg);
+  color: var(--muted); align-self: center; }
+.ydiff { background: #1e1e1e; color: #d6d6d6; border-radius: 8px; padding: 8px 10px;
+  max-height: 42vh; overflow: auto; font: 12px/1.45 ui-monospace, "Cascadia Code", monospace;
+  white-space: pre; margin-top: 8px; }
+.ydiff .add { color: #82d982; } .ydiff .del { color: #ec6a8a; } .ydiff .hh { color: #6fa8dc; }
 </style>
 </head>
 <body>
@@ -130,6 +177,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
   <span class="tabs">
     <span class="tab on" id="tab-pieces" title="Compose and audition whole pieces: full pipeline runs, the runs history, A/B comparison.">pieces</span>
     <span class="tab" id="tab-subjects" title="Work on raw material: generate subject candidates seed by seed (cheap, ~10s each), listen to them naked or with their countersubject, save the good ones to a library, and compose full pieces from keepers.">subjects</span>
+    <span class="tab" id="tab-yaml" title="Browse and edit any config YAML in the repo. Widgets are inferred from each file's structure; edits can be previewed by composing (shadow — the real file is never touched) or committed back to the file (comments and formatting preserved, with a diff shown first).">yaml</span>
   </span>
   <label>Ensemble <select id="ensemble" title="The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them. Only consorts whose voice count matches this genre are listed — two-voice genres are keyboard-only."></select></label>
   <label>Genre <select id="genre" title="What kind of piece to compose. Invention: two equal voices in dialogue. Fugue: stricter — the subject must survive overlapping itself (stretto), so subjects are generated more conservatively."></select></label>
@@ -216,6 +264,25 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
       </div>
       <div id="diff"></div>
     </div>
+    <div class="panel shadow" id="yamlpane" style="display:none">
+      <div class="ybar">
+        <span class="ymodes">
+          <span class="ymode on" id="ymode-shadow" title="Apply the edit to a throwaway shadow copy and COMPOSE a preview of the current brief — the real file on disk is never touched.">shadow · source untouched</span>
+          <span class="ymode" id="ymode-commit" title="Write the edit back to the real repo file. Comments and formatting are preserved; a unified diff is shown and you confirm before anything is written.">commit to source</span>
+        </span>
+        <span id="ypath" class="gnote" style="margin:0; font-weight:600;"></span>
+        <span style="flex:1"></span>
+        <button id="ypreview" title="Compose the current brief with this edit applied to a shadow copy. The result lands in the runs list and plays; the source file is not touched." disabled>preview compose</button>
+        <button id="ydiffbtn" style="display:none" title="Compute the exact unified diff this commit would apply — nothing is written.">show diff</button>
+        <button id="ywrite" class="primary" style="display:none" disabled title="Write the shown diff to the real file (atomic, verified).">write to file</button>
+        <span class="reset" id="yreload" title="Reload this file from disk, discarding unsaved edits.">reload</span>
+      </div>
+      <div class="ybody">
+        <div class="ytree" id="ytree"><div class="gnote">loading files…</div></div>
+        <div class="yform" id="yform"><div class="gnote">pick a file from the tree to edit it</div></div>
+      </div>
+      <pre class="ydiff" id="ydiff" style="display:none"></pre>
+    </div>
   </div>
 </div>
 
@@ -245,6 +312,7 @@ const state = {
   notes: null, noteRun: null, noteMeta: {tempo_bpm: 96, total_bars: 1},
   openTarget: null,         // what "system player" opens — tracks the loaded roll
   tab: "pieces", candidates: [], subjects: [], generating: false,
+  yaml: null, yamlFiles: null, yamlMode: "shadow",   // yaml editor tab
   audio: null, playing: false, startCtx: 0, startPos: 0, durSec: 0,
   scheduled: [], raf: 0, abActive: false,
   instName: localStorage.getItem("serenda_lab_inst") || "harpsichord",
@@ -429,7 +497,7 @@ function fmt(v, step) {
   return Number(v).toFixed(d);
 }
 // Persistent panels — re-parented across renders, never rebuilt.
-let candsPane = null, runsPane = null, subjPane = null, gpPane = null;
+let candsPane = null, runsPane = null, subjPane = null, gpPane = null, yamlPane = null;
 
 function persistOrder(root) {
   // Merge: panels currently hidden by a chip filter must keep their
@@ -481,6 +549,7 @@ function renderGroups() {
   if (!runsPane) runsPane = $("runspanel");
   if (!subjPane) subjPane = $("subjectspanel");
   if (!gpPane) gpPane = $("gesturepoolpanel");
+  if (!yamlPane) yamlPane = $("yamlpane");
   let sgPanel = null;
   let shownGroups = 0;
   for (const g of state.manifest.groups) {
@@ -545,7 +614,18 @@ function renderGroups() {
   else root.appendChild(candsPane);
   root.appendChild(subjPane);
   root.appendChild(runsPane);
+  yamlPane.dataset.wid = "yamlpane";
+  root.appendChild(yamlPane);
   applyOrder(root);
+  // On the yaml tab the knob chips + every knob panel hide (via .yamlonly CSS)
+  // and only #yamlpane shows; the roll pane stays for shadow-preview playback.
+  const isYaml = state.tab === "yaml";
+  $("chips").style.display = isYaml ? "none" : "";
+  root.classList.toggle("yamlonly", isYaml);
+  // Inline display beats the .yamlonly CSS, so the yaml pane is shown
+  // explicitly here (the CSS only HIDES the knob panels, which carry no
+  // inline display); 'block' overrides .yamlonly > .panel { display:none }.
+  yamlPane.style.display = isYaml ? "block" : "none";
   candsPane.style.display = state.tab === "subjects" ? "" : "none";
   subjPane.style.display = state.tab === "subjects" ? "" : "none";
   runsPane.style.display = state.tab === "pieces" ? "" : "none";
@@ -998,6 +1078,7 @@ function setTab(tab) {
   state.tab = tab;
   $("tab-pieces").className = "tab" + (tab === "pieces" ? " on" : "");
   $("tab-subjects").className = "tab" + (tab === "subjects" ? " on" : "");
+  $("tab-yaml").className = "tab" + (tab === "yaml" ? " on" : "");
   renderGroups();
 }
 function auditionToNotes(cand, voice) {
@@ -1201,6 +1282,265 @@ async function refreshSubjects() {
   for (const s of state.subjects) root.appendChild(candCard(s, true));
 }
 
+// ---------- yaml editor ----------
+function setYamlMode(mode) {
+  state.yamlMode = mode;
+  localStorage.setItem("serenda_lab_yamlmode", mode);
+  $("ymode-shadow").className = "ymode" + (mode === "shadow" ? " on" : "");
+  $("ymode-commit").className = "ymode" + (mode === "commit" ? " on" : "");
+  $("yamlpane").className = "panel " + mode;
+  $("ypreview").style.display = mode === "shadow" ? "" : "none";
+  $("ydiffbtn").style.display = mode === "commit" ? "" : "none";
+  $("ywrite").style.display = mode === "commit" ? "" : "none";
+  $("ydiff").style.display = "none";
+  $("ywrite").disabled = true;
+  updateYamlActions();
+}
+async function refreshYamlFiles() {
+  if (state.yamlFiles) return;   // the editable set is fixed for a session
+  const r = await api("/api/yaml/files").catch(e => { err(e.message); return null; });
+  if (!r) return;
+  state.yamlFiles = r.files;
+  buildYamlTree(r.files);
+  const last = localStorage.getItem("serenda_lab_yamlpath");
+  if (last && r.files.includes(last)) loadYamlFile(last);
+}
+function buildYamlTree(files) {
+  const root = $("ytree"); root.innerHTML = "";
+  const tree = {};
+  for (const rel of files) {
+    const parts = rel.split("/");
+    let node = tree;
+    for (let i = 0; i < parts.length - 1; i++) node = (node[parts[i]] = node[parts[i]] || {});
+    (node.__files = node.__files || []).push([parts[parts.length - 1], rel]);
+  }
+  const render = (node, parent, depth) => {
+    for (const name of Object.keys(node).filter(n => n !== "__files").sort()) {
+      const det = document.createElement("details");
+      det.open = depth < 1;
+      const sum = document.createElement("summary"); sum.textContent = name + "/";
+      det.appendChild(sum);
+      render(node[name], det, depth + 1);
+      parent.appendChild(det);
+    }
+    for (const [base, rel] of (node.__files || []).sort()) {
+      const f = document.createElement("div"); f.className = "yfile";
+      f.textContent = base; f.dataset.rel = rel; f.title = rel;
+      f.onclick = () => loadYamlFile(rel);
+      parent.appendChild(f);
+    }
+  };
+  render(tree, root, 0);
+}
+async function loadYamlFile(rel) {
+  const r = await api(`/api/yaml/file?path=${encodeURIComponent(rel)}`)
+    .catch(e => { err(e.message); return null; });
+  if (!r) return;
+  err("");
+  state.yaml = { path: rel, baseSha: r.sha256, model: r.model, diffChanged: false, structural: false };
+  stampYamlOrig(r.model);
+  localStorage.setItem("serenda_lab_yamlpath", rel);
+  $("ypath").textContent = rel;
+  document.querySelectorAll("#ytree .yfile").forEach(el =>
+    el.classList.toggle("sel", el.dataset.rel === rel));
+  $("ydiff").style.display = "none"; $("ywrite").disabled = true;
+  renderYamlForm();
+}
+function stampYamlOrig(node) {
+  if (node.kind === "map" || node.kind === "list") (node.children || []).forEach(stampYamlOrig);
+  else node._orig = JSON.stringify(node.value);
+}
+function yamlDirty() {
+  const y = state.yaml; if (!y) return false;
+  if (y.structural) return true;
+  let dirty = false;
+  const walk = n => {
+    if (n.kind === "map" || n.kind === "list") (n.children || []).forEach(walk);
+    else if (JSON.stringify(n.value) !== n._orig) dirty = true;
+  };
+  walk(y.model);
+  return dirty;
+}
+function markYamlStructural() { if (state.yaml) state.yaml.structural = true; }
+function yamlEdited() {   // any edit invalidates a previously-shown diff
+  $("ydiff").style.display = "none"; $("ywrite").disabled = true;
+  if (state.yaml) state.yaml.diffChanged = false;
+  updateYamlActions();
+}
+function updateYamlActions() {
+  $("ypreview").disabled = !(state.yaml && yamlDirty());
+}
+function renderYamlForm() {
+  const root = $("yform"); root.innerHTML = "";
+  if (!state.yaml) { root.innerHTML = `<div class="gnote">pick a file from the tree to edit it</div>`; return; }
+  root.appendChild(renderNode(state.yaml.model, null, 0));
+  updateYamlActions();
+}
+function renderNode(node, keyLabel, depth) {
+  if (node.kind === "map") return renderMapNode(node, keyLabel, depth);
+  if (node.kind === "list") return renderListNode(node, keyLabel, depth);
+  return renderScalarRow(node, keyLabel);
+}
+function renderMapNode(node, keyLabel, depth) {
+  const kids = (node.children || []).map(c => renderNode(c, c.key, depth + 1));
+  if (keyLabel === null) {
+    const div = document.createElement("div"); div.className = "ynode";
+    kids.forEach(c => div.appendChild(c));
+    return div;
+  }
+  const det = document.createElement("details"); det.className = "ynode"; det.open = depth < 2;
+  const sum = document.createElement("summary"); sum.textContent = keyLabel;
+  det.appendChild(sum); kids.forEach(c => det.appendChild(c));
+  return det;
+}
+function renderListNode(node, keyLabel, depth) {
+  const wrap = document.createElement("div"); wrap.className = "ynode";
+  const head = document.createElement("div"); head.className = "yrow";
+  const lab = document.createElement("label"); lab.className = "k";
+  lab.textContent = (keyLabel === null ? "(list)" : keyLabel) + ` [${node.children.length}]`;
+  const add = document.createElement("button"); add.textContent = "+ add";
+  add.title = "Append a new element (a structural edit — preview or diff before committing).";
+  add.onclick = () => { addYamlListItem(node); markYamlStructural(); renderYamlForm(); };
+  head.append(lab, add); wrap.appendChild(head);
+  const box = document.createElement("div"); box.className = "ylist";
+  node.children.forEach((child, i) => {
+    const item = document.createElement("div"); item.className = "litem";
+    const body = document.createElement("div"); body.className = "body";
+    body.appendChild(renderNode(child, child.kind === "map" || child.kind === "list" ? `#${i}` : null, depth + 1));
+    const btns = document.createElement("div"); btns.className = "ybtns";
+    btns.append(
+      yBtn("↑", () => moveYamlItem(node, i, -1)),
+      yBtn("↓", () => moveYamlItem(node, i, 1)),
+      yBtn("✕", () => { node.children.splice(i, 1); markYamlStructural(); renderYamlForm(); }));
+    item.append(body, btns); box.appendChild(item);
+  });
+  wrap.appendChild(box);
+  return wrap;
+}
+function yBtn(txt, fn) { const b = document.createElement("button"); b.textContent = txt; b.onclick = fn; return b; }
+function moveYamlItem(node, i, d) {
+  const j = i + d; if (j < 0 || j >= node.children.length) return;
+  [node.children[i], node.children[j]] = [node.children[j], node.children[i]];
+  markYamlStructural(); renderYamlForm();
+}
+function addYamlListItem(node) {
+  const tpl = node.children.length
+    ? JSON.parse(JSON.stringify(node.children[node.children.length - 1]))
+    : { kind: "str", value: "", path: "" };
+  const clearOids = n => { if ("oid" in n) n.oid = null; (n.children || []).forEach(clearOids); };
+  clearOids(tpl); tpl.oid = null; delete tpl._orig;
+  node.children.push(tpl);
+}
+function renderScalarRow(node, keyLabel) {
+  const row = document.createElement("div"); row.className = "yrow";
+  const lab = document.createElement("label"); lab.className = "k";
+  lab.textContent = keyLabel === null ? "•" : keyLabel;
+  lab.title = `${node.path || "(item)"} · ${node.kind}`;
+  row.appendChild(lab);
+  const mark = () => {
+    row.classList.toggle("changed", JSON.stringify(node.value) !== node._orig);
+    yamlEdited();
+  };
+  if (node.kind === "int" || node.kind === "float") {
+    const rng = document.createElement("input"); rng.type = "range";
+    rng.min = node.min; rng.max = node.max; rng.step = node.step; rng.value = node.value;
+    const num = document.createElement("input"); num.type = "number";
+    num.step = node.step; num.value = node.value; num.style.cssText = "width:92px; flex:none;";
+    const set = v => {
+      node.value = node.kind === "int" ? Math.round(v) : v;
+      rng.value = node.value; num.value = node.value; mark();
+    };
+    rng.oninput = () => set(parseFloat(rng.value));
+    num.oninput = () => { if (num.value !== "" && !isNaN(parseFloat(num.value))) set(parseFloat(num.value)); };
+    row.append(rng, num);
+  } else if (node.kind === "bool") {
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!node.value;
+    cb.style.cssText = "width:18px; height:18px;";
+    cb.onchange = () => { node.value = cb.checked; mark(); };
+    const tag = document.createElement("span"); tag.className = "gnote"; tag.style.margin = "0";
+    const sync = () => tag.textContent = cb.checked ? "true" : "false";
+    cb.addEventListener("change", sync); sync();
+    row.append(cb, tag);
+  } else if (node.kind === "str") {
+    const inp = document.createElement("input"); inp.type = "text"; inp.value = node.value;
+    inp.oninput = () => { node.value = inp.value; mark(); };
+    row.appendChild(inp);
+  } else if (node.kind === "blockstr") {
+    const ta = document.createElement("textarea");
+    ta.rows = Math.min(10, String(node.value).split("\n").length + 1); ta.value = node.value;
+    ta.oninput = () => { node.value = ta.value; markYamlStructural(); mark(); };
+    const badge = document.createElement("span"); badge.className = "ybadge";
+    badge.textContent = node.style === "literal" ? "| literal" : "> folded";
+    row.append(ta, badge);
+  } else if (node.kind === "null") {
+    const inp = document.createElement("input"); inp.type = "text";
+    inp.placeholder = "null — type to set a string value";
+    inp.value = "";
+    inp.oninput = () => {
+      if (inp.value === "") { node.kind = "null"; node.value = null; }
+      else { node.kind = "str"; node.value = inp.value; }
+      markYamlStructural(); mark();
+    };
+    row.appendChild(inp);
+  } else {
+    const span = document.createElement("span"); span.className = "gnote";
+    span.textContent = `(${node.kind})`; row.appendChild(span);
+  }
+  row.classList.toggle("changed", JSON.stringify(node.value) !== node._orig);
+  return row;
+}
+function renderYamlDiff(diff, changed) {
+  const box = $("ydiff"); box.style.display = "block"; box.innerHTML = "";
+  if (!changed || !diff) { box.innerHTML = `<span class="gnote">no change — the file would be left exactly as it is</span>`; return; }
+  for (const line of diff.split("\n")) {
+    const span = document.createElement("span");
+    if (line.startsWith("@@")) span.className = "hh";
+    else if (line.startsWith("+") && !line.startsWith("+++")) span.className = "add";
+    else if (line.startsWith("-") && !line.startsWith("---")) span.className = "del";
+    span.textContent = line + "\n"; box.appendChild(span);
+  }
+}
+async function yamlShowDiff() {
+  const y = state.yaml; if (!y) return;
+  const r = await api("/api/yaml/diff",
+    { path: y.path, model: y.model, base_sha256: y.baseSha })
+    .catch(e => { err(e.message); return null; });
+  if (!r) return;
+  y.diffChanged = r.changed;
+  renderYamlDiff(r.diff, r.changed);
+  $("ywrite").disabled = !r.changed;
+}
+async function yamlCommit() {
+  const y = state.yaml; if (!y) return;
+  const r = await api("/api/yaml/commit",
+    { path: y.path, model: y.model, base_sha256: y.baseSha })
+    .catch(e => { err(e.message); return null; });
+  if (!r) return;
+  info(r.written ? `wrote ${r.path}` : "no change to write");
+  await loadYamlFile(y.path);   // reload -> fresh sha + clean edit state
+}
+async function yamlPreview() {
+  const y = state.yaml; if (!y) return;
+  err(""); $("ypreview").disabled = true;
+  $("spin").classList.add("on"); $("spin").textContent = "composing preview…";
+  try {
+    const body = { path: y.path, model: y.model, base_sha256: y.baseSha,
+      brief: brief(), tempo_bpm: parseInt($("tempo").value || "96"),
+      total_bars: $("bars").value ? parseInt($("bars").value) : null,
+      seeds: [parseInt($("seed").value || "42")] };
+    const r = await api("/api/yaml/preview", body);
+    const job = await pollJob(r.job);
+    if (job.status === "error") { err(job.error); return; }
+    await refreshRuns();
+    const run = job.runs[0];
+    selectRun(run.id); await loadNotes(run.id); startPlayback(0);
+  } catch (e) { err(e.message); }
+  finally {
+    $("spin").classList.remove("on"); $("spin").textContent = "composing…";
+    updateYamlActions();
+  }
+}
+
 // ---------- presets / persistence ----------
 function persist() {
   localStorage.setItem("serenda_lab", JSON.stringify({
@@ -1382,6 +1722,14 @@ async function init() {
   $("refreshruns").onclick = refreshRuns;
   $("tab-pieces").onclick = () => setTab("pieces");
   $("tab-subjects").onclick = () => { setTab("subjects"); refreshSubjects(); };
+  $("tab-yaml").onclick = () => { setTab("yaml"); refreshYamlFiles(); };
+  $("ymode-shadow").onclick = () => setYamlMode("shadow");
+  $("ymode-commit").onclick = () => setYamlMode("commit");
+  $("ypreview").onclick = yamlPreview;
+  $("ydiffbtn").onclick = yamlShowDiff;
+  $("ywrite").onclick = yamlCommit;
+  $("yreload").onclick = () => { if (state.yaml) loadYamlFile(state.yaml.path); };
+  setYamlMode(localStorage.getItem("serenda_lab_yamlmode") || "shadow");
   const rollpane = $("rollpane"), splitter = $("splitter");
   const savedW = localStorage.getItem("serenda_lab_rollw");
   if (savedW) rollpane.style.width = savedW;
@@ -1435,6 +1783,7 @@ async function init() {
   await refreshRuns();
   if (state.runs.length) { selectRun(state.runs[0].id); await loadNotes(state.runs[0].id); }
   if (state.restoreTab === "subjects") { setTab("subjects"); refreshSubjects(); }
+  if (state.restoreTab === "yaml") { setTab("yaml"); refreshYamlFiles(); }
 }
 init();
 </script>

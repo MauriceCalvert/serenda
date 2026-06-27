@@ -574,6 +574,28 @@ def drop_shadow(shadow: Path) -> None:
         pass
 
 
+def apply_yaml_file_to_shadow(shadow: Path, rel: str, text: str) -> None:
+    """Overwrite one YAML file inside a shadow build with *text*.
+
+    The leaf-override pipeline (split_overrides/set_at) can express a value
+    change but not a STRUCTURAL edit (a list add/remove/reorder, a new key);
+    the yaml-editor preview hands the whole reconciled file here instead. The
+    write is scoped strictly under SHADOW_PARENT — the real tree is never
+    touched — and the patched file is parsed before the compose reads it, so a
+    malformed patch fails loudly here rather than deep in the pipeline."""
+    assert shadow.parent == SHADOW_PARENT, f"Not a shadow dir: {shadow}"
+    norm: str = rel.replace("\\", "/")
+    assert ".." not in Path(norm).parts, f"Path escape in shadow patch: {rel!r}"
+    target: Path = shadow / norm
+    assert target.exists(), f"Shadow patch targets unknown file: {rel}"
+    with target.open("w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    parsed: object = load_yaml(path=target)
+    assert isinstance(parsed, (dict, list)), (
+        f"Shadow patch for {rel} did not parse to a mapping or list"
+    )
+
+
 def next_run_id() -> int:
     LAB_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     taken: list[int] = [
@@ -681,10 +703,20 @@ def compose_batch(
     total_bars: int | None,
     overrides: dict[str, object],
     seeds: list[int],
+    file_patch: tuple[str, str] | None = None,
 ) -> list[dict]:
-    """Build one shadow, run one compose per seed."""
+    """Build one shadow, run one compose per seed.
+
+    *file_patch* (rel, text), when given, overwrites one whole YAML file in
+    the shadow AFTER the leaf overrides are patched — the yaml-editor's path
+    for a structural edit the leaf-override keys cannot express. Default None
+    leaves every existing caller byte-unaffected."""
     assert seeds, "compose_batch needs at least one seed"
     shadow: Path = build_shadow(overrides=overrides)
+    if file_patch is not None:
+        apply_yaml_file_to_shadow(
+            shadow=shadow, rel=file_patch[0], text=file_patch[1],
+        )
     try:
         records: list[dict] = []
         run_id: int = next_run_id()

@@ -6,7 +6,8 @@ Twiddle the guesswork values, click compose, hear the piece.
 python tools/lab/serve.py            # http://127.0.0.1:8765/
 ```
 
-Stdlib only (plus the project's existing yaml/mido). Tested with the
+Stdlib only (plus the project's existing yaml/mido, and `ruamel.yaml`
+for the YAML editor's comment-preserving commit path). Tested with the
 repo's Python 3.14.
 
 ## How it works
@@ -102,20 +103,62 @@ seed, overrides, pair payload + sha256, scores, audition notes);
 warning loudly if generator/data changes mean the subject no longer
 reproduces.
 
+## YAML editor tab
+
+Browse and edit **any** config `*.yaml` in the repo — the live `data/`
+tree, the `docs/Tier6_Reference` reference set, and the lab's own
+`manifest.yaml`/presets/subjects (`output/`, `.git`, caches and other
+generated trees are excluded; one predicate gates listing and writing,
+so the editable set equals the writable set). The file tree comes from
+`/api/yaml/files`; picking a file builds a typed widget form straight
+from its structure — numbers get a slider + spinbox, booleans a toggle,
+strings a text box, lists an add/remove/reorder editor, nested maps
+collapsible sections. No per-file manifest: the widget is inferred from
+the value in front of you.
+
+Two fates for an edit, chosen by the **shadow / commit** toggle:
+
+- **shadow · source untouched** (blue) — "preview compose" applies the
+  edit to a throwaway shadow copy and composes the current brief there,
+  exactly like the knob path; the result lands in the runs list and
+  plays. The real file is never written.
+- **commit to source** (red) — "show diff" renders the exact unified
+  diff the write would apply (nothing is written); "write to file" is
+  enabled only once a non-empty diff is shown. A **value** edit is
+  patched surgically into the original bytes, so every comment, column
+  alignment, flow-collection spacing and explicit `null` survives
+  byte-for-byte; a **structural** edit (add / remove / reorder a list
+  item, add / remove a key, edit a block scalar) is reconciled through a
+  `ruamel.yaml` round-trip tree that preserves the comments on surviving
+  nodes (list-element comments move with their element). Both paths
+  re-parse the bytes-to-be-written and abort if they do not decode to
+  exactly the edited model; the write is atomic and sha-guarded against a
+  concurrent change — so a bug aborts rather than corrupting tracked
+  source. v1 does not reorder or rename map keys (edit the file directly
+  for that), and it writes well-formed, not semantically validated, YAML
+  — use the shadow preview to validate an edit against the pipeline.
+
+`yaml_editor.py` is the lab's one `ruamel.yaml` user; `serve.py` and
+`lab_core.py` stay stdlib-faithful (`serve.py`'s `/api/yaml/commit` is
+the lab's one deliberate writer of tracked source).
+
 ## Files
 
 - `serve.py` — stdlib HTTP server + JSON API
 - `lab_core.py` — manifest build, YAML scan, shadow build, run records,
   subject audition/library
+- `yaml_editor.py` — the YAML editor backend: editable-scope predicate,
+  structure-inferred widget model, surgical value patch + ruamel
+  structural reconcile, proof-gated diff/commit, shadow preview
 - `shadow_runner.py` — subprocess entry; composes inside the shadow
 - `subject_runner.py` — subprocess entry; generates/scores/gates
   subject candidates inside the shadow
 - `setup_soundfonts.py` — install a free soundfont for HQ render
 - `manifest.yaml` — curated knob declarations (groups, ranges, docs)
-- `static/index.html` — the single-page UI (pieces + subjects tabs)
+- `static/index.html` — the single-page UI (pieces + subjects + yaml tabs)
 - `subjects/` — saved subject library (provenance + hashed pair)
 
-Tests: `python -m pytest tests/lab_core_test.py`.
+Tests: `python -m pytest tools/lab/lab_core_test.py tools/lab/yaml_editor_test.py`.
 
 ## Scope notes
 
