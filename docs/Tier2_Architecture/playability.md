@@ -86,6 +86,10 @@ declaring a chromatic band. All pitches are concert-pitch MIDI integers
 modelled as one polyphonic `span` unit — the fretting-hand reach — because the
 bowed-string `combinable` geometry does not apply to a plucked instrument (§9).
 
+A visual companion to this inventory — every range as a horizontal bar on a
+MIDI axis, sorted high to low and coloured by family — is in
+[`../Tier6_Reference/baroque_tessiture.md`](../Tier6_Reference/baroque_tessiture.md).
+
 ---
 
 ## 3. The three-level model
