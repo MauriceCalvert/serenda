@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-06-27 (17:23) — Lab YAML editor tab (structure-inferred, shadow + comment-preserving commit)
+
+New `yaml` tab in tools/lab edits ANY config *.yaml. Widgets inferred from
+each file's structure (number/bool/text, add/remove/reorder lists, nested
+collapsible maps) â€” no per-file manifest. Two fates per edit: SHADOW (apply
+to a throwaway shadow copy + compose a preview via compose_batch's new
+optional file_patch; source untouched) and COMMIT (write the real file). A
+value commit is patched surgically into the original bytes via ruamel
+line/col (comments, column alignment, flow spacing, explicit null all
+byte-preserved); a structural commit reconciles through a ruamel round-trip
+tree (comments on surviving nodes preserved; list-element comments move with
+their element via oid re-seat). Both paths are proof-gated (re-parse ==
+edited model, else abort) with an atomic, sha-guarded write.
+
+Pipeline/byte-identity: UNAFFECTED â€” engraving/realisation untouched;
+compose_batch's file_patch defaults None so every existing caller is
+byte-identical. No Bob/Chaz musical assessment applies (tooling, not
+composition). 15 falsifiable tests + 2 lab_core tests pass; verified
+byte-clean no-op round-trip across all 233 editable files; live-browser
+end-to-end (tree, form, edit, diff, mode toggle) confirmed. Decision this
+cycle: ruamel.yaml added (recorded in new requirements.txt) for the
+comment-preserving commit path. runtests.cmd (full suite) NOT run â€” flagged
+for operator.
+
 ## 2026-06-27 (16:35) — #0107 closed wontfix (ear-rejected); #0107/#0108 code junked
 
 #0107 (joint-3 development over-dense) CLOSED wontfix. The operator's chosen
