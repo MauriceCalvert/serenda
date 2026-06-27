@@ -1,0 +1,156 @@
+---
+id: 111
+slug: instrument-capability-must-be-upstream-input
+severity: high
+scope: architecture/forces+generators
+rules: [D008, D010, A006, A007, D004, A005]
+blocked_by: []
+disposition: open
+---
+
+# The engine is keyboard-first: instrument capability must be an upstream generation input, not a downstream veto
+
+## Thesis (operator, 2026-06-27) — CONFIRMED by an 11-agent audit
+
+"The engine was designed for keyboards, which have few range restrictions. Now
+that we have instruments with much tighter ranges — and some that cannot even
+play a chromatic scale — the whole thing is back-to-front."
+
+Eight readers (one per pipeline stage) + three architects (chromatic-reductio,
+ports-and-adapters, pragmatic-migration lenses) returned **confirmed /
+confirmed-with-nuance, high confidence**. The engine consults the instrument at
+only TWO boundaries — the subject span clamp at the front (#0098/#0074) and the
+checker range gate at the back — while the entire generative middle (exordium,
+entry, harmonic grid + spelling, episode, cadence, chordal) composes in an
+instrument-blind degree/diatonic-pitch frame that implicitly assumes a wide,
+fully-chromatic keyboard. Instrument capability lives as a DETECT-side veto
+library (`forces/playability.py`: `harmonic_veto`, `leap_veto`, `vertical_veto`)
+with almost no callers. That is the D010 inversion (guards detect what was never
+prevented) plus a D008 violation (downstream fixes).
+
+## The non-chromatic case is the reductio that proves it
+
+Range-clamping (the #0098 pattern) keeps a line *between* `lo` and `hi`; a
+natural brass needs its *pitch set* restricted to a harmonic series — a sparse,
+gapped, **non-octave-periodic** frozenset (`natural_harmonics`,
+playability.py:272). Three reasons this is categorically harder than tight range,
+not merely tighter:
+
+1. **Not an interval.** `domain.Instrument` (domain.py:81-138) carries only
+   `[sounding_low, sounding_high]` + a soft tessitura — no field can hold a set,
+   so the constraint cannot even reach generation through the model the planners
+   read. A subject can be in-range and span-legal yet land on pitch classes a
+   trumpet cannot lip.
+2. **No octave repair.** The only register repair anywhere is whole-octave
+   (`best_octave_shift_into_compass`, episode_renderer.py:84-132); the series is
+   not octave-periodic, so an octave shift can never move a note onto it — the
+   same primitive that fails #0110, now wrong *in principle*.
+3. **It is a harmony constraint, not just register.** `spell_lines` raises
+   leading tones and the V/V secondary dominant (harmonic_planner.py:95-103,
+   259-330) with zero instrument awareness — manufacturing exactly the off-series
+   accidentals a valveless brass cannot produce.
+
+The reductio's reductio: for a monophonic brass line the constraint is **neither
+prevented NOR detected** — `harmonic_veto` has zero callers, and its one nominal
+home `body_can_hold` short-circuits `len(pitches) <= 1 -> True`
+(playability.py:504-505) *before* the harmonics check, so a single-line consort
+voice never reaches the lock. The piece would engrave an unplayable note and the
+green gate + the byte-identity guard would pin it as canonical.
+
+## The seam to build from (#0098/#0074 — instrument-first done right)
+
+`subject_generator/generate.py:79-157`: `_compass_span_budget` reaches the
+instrument through its data (`brief.forces` -> YAML range ->
+`max_diatonic_span_for_semitones`) to a hard span budget, gated by
+`_pair_seats_in_forces`; and it collapses to a no-op for the keyboard
+(`forces is None -> None/True`), so the corpus is byte-identical. Its limits:
+RANGE/WIDTH only, SUBJECT only — it cannot express a pitch SET and does not reach
+the CS, exordium, entry, episode, cadence, or the spell raises.
+
+## Canonical architecture: a capability PORT carried by the domain
+
+Generalise #0098 from width to a per-voice **allowed-pitch SET**, threaded as a
+generation INPUT, with the keyboard as the all-permissive degenerate value.
+
+- **Domain field (the one missing piece):** add `harmonics_fundamental: int|None`
+  to `domain.Instrument` (data already in the YAML + `ActuatorReach.harmonics`,
+  but it cannot flow through the object the planners read).
+- **One value object per voice**, built once at brief/scoring time:
+  `VoiceCapability { compass, planning_band, playable_pitches: frozenset|None,
+  max_leap, max_simultaneous }`. `playable_pitches = None` means "all pitches in
+  compass" — every chromatic instrument and the keyboard. A **range is the
+  contiguous degenerate case of an allowed set; a harmonic series is the general
+  case.**
+- **Every generator receives it and chooses from it** (the per-note analogue of
+  the subject's per-line span clamp): the episode legal-pl enumeration
+  (`_voice_legal` solver_pair.py:268, `_find_path` solver_path), the
+  subject/continuation/CS solves, the chordal interior solve, and `spell_lines`
+  filter/snap candidate pitches to the carrying voice's set BEFORE choosing.
+- **Invert "the skeleton is authoritative."** Today the compass-fit pl band is
+  overridden by knot-pl widening (solver_pair.py:221, solver_path.py:902); for
+  scored forces the body clamps the widening, not the reverse (this is the #0110
+  register-authority consolidation). Keyboard set = everything -> widen unchanged
+  -> byte-identical.
+- **Wire the detect side as the falsifiable backstop:** add an
+  `off-harmonic-series` fault kind and call `harmonic_veto`/`leap_veto` from the
+  checker (today: zero callers) so prevention has a red-gate net.
+
+#0109 and #0110 are SYMPTOMS of this finding; the prior episode register-authority
+audit is the same inversion seen on one stage.
+
+## Phased plan — RANGES FIRST, trumpet-ready seam (operator directive)
+
+The directive: build the range dimension now; shape the seam so natural brass is
+a later drop-in, not a re-architecture. Because capability is modelled as a
+SET-valued port from day one (range = contiguous fill), Phase 2 only changes the
+thing CONSTRUCTING the set, not any generator interface.
+
+**Phase 1 (ranges only):**
+- Stage 0 — plumbing, byte-identical incl. consort: add
+  `Instrument.harmonics_fundamental` (unused) and `Scoring.voice_pitch_set(v)`
+  /`VoiceCapability`; `playable_pitches=None` everywhere. No consumer yet.
+- Stage 1 — fix the CS keyboard hardcode (the cheapest real range bug):
+  `countersubject.py:495-502` derives CS tessitura from `HARPSICHORD_RH_LOW/HIGH`
+  unconditionally; #0098 re-spans the subject but leaves the CS on the keyboard.
+  Bind it to the carrying voice's compass. Keyboard = harpsichord hand = no-op;
+  ear-gate + regen consort CS goldens only.
+- Stage 2 — make the compass authoritative + collapse the register deciders:
+  thread `VoiceCapability.compass` into the episode/entry/exordium octave
+  selectors as a HARD clamp, and clamp (not override) the knot-pl widening for
+  scored forces. This is the #0110 fix at source. Riskiest step — a contract
+  change — ear-gated; keyboard wide union -> no-op -> byte-identical.
+
+**Phase 2 (trumpets — LATER):**
+- Wire `harmonic_veto`/`leap_veto` into the checker (+ rejecting fixtures); fix
+  the `body_can_hold` `len<=1` short-circuit so a monophonic line reaches the
+  lock. (Turn silent -> red BEFORE any brass genre.)
+- Fill `playable_pitches` from `natural_harmonics`; feed it into the solver
+  legal-pl enumeration and condition `spell_lines`/dominant-prep raises
+  (snap-to-nearest-partial or decline). Generator interfaces unchanged.
+
+## Risks / invariants
+
+- **Byte-identity guard is a determinism net, NOT a correctness net.** It will
+  faithfully pin an unplayable brass .note as canonical once one is regenerated.
+  So the detect side (Phase 2 step 1) MUST precede any brass genre. Every
+  consort-changing step is Bob-ear-gated, not green-gated (the drain ruling:
+  "same or better quality").
+- **"Skeleton is authoritative" is a deliberate, documented invariant**, not an
+  omission. Clamping it to the body can make an over-transposed skeleton entry
+  infeasible (CP-SAT UNSAT) or pinched — the skeleton transposition itself may
+  need to become capability-aware upstream, or the #0098 re-span/seat fallback
+  must extend to episodes. This is the crux of Stage 2.
+- **Snap-vs-decline for off-series raises is a TASTE decision (operator)**, not
+  architecture; "any function that fixes things is illegal — fix at source": the
+  solver must be ALLOWED only legal pitches, and infeasibility is an outcome to
+  surface, not paper over.
+- **Determinism (A005):** every new filter must be pure with deterministic
+  iteration order, or the CP-SAT model snapshot trips even when the .note is
+  unchanged. Guard surface = the 12-input .note guard + the 6 CP-SAT snapshots.
+- **Do NOT touch:** the `forces is None` early-return no-op discipline
+  (generate.py:94-95; `voice_compass`/`voice_planning_band` body-union,
+  domain.py:184/203); the #0098 natural-first-then-re-span ordering (prevents the
+  seed-42 parallels regression); the humanisation RNG boundary (past engraving).
+- **Scope honesty:** no genre scores natural brass today, so the chromatic half
+  is latent-defect remediation; the range half (Phase 1) fixes live defects
+  (#0109/#0110, the CS hardcode) on the shipped consorts.
