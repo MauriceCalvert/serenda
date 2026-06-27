@@ -128,6 +128,42 @@ thing CONSTRUCTING the set, not any generator interface.
   legal-pl enumeration and condition `spell_lines`/dominant-prep raises
   (snap-to-nearest-partial or decline). Generator interfaces unchanged.
 
+## Discipline — the iron rod (D008 / D009 / D010, operator 2026-06-27)
+
+Every stage of this refactor is bound by the three generator laws, applied
+without exception. The whole point is to replace a detect-and-correct lattice
+with prevention; a half-applied rod rebuilds the lattice.
+
+- **D010 (generators prevent, guards detect).** Capability is a generator INPUT
+  that bounds the choice set BEFORE selection — the solver enumerates only
+  in-compass / in-`playable_pitches` candidates, so an unplayable pitch is never
+  produced. The checker range fault and (Phase 2) `harmonic_veto` are BACKSTOPS
+  that must NEVER fire on a composed piece. Acceptance test: with the checker
+  disabled the output is still 100% in-capability; the guard is redundant with
+  the generator's guarantee. CI gate: assert ZERO range/series faults across the
+  corpus. The tell that the rod held: wiring the guards changes not one in-corpus
+  note (if it does, prevention leaked).
+- **D008 (no downstream fixes).** The correction lattice is DELETED, not
+  extended: `_uncrossed_opening_knots`, `_octave_shift_if_needed`,
+  `_decouple_locked_knots` (#0017), the emit-time `best_octave_shift_into_compass`
+  block-seat, the #0066 "accept the crossing over an off-instrument note"
+  surrender, the "skeleton is authoritative" knot-pl widening. NO
+  snap-to-nearest-partial / octave-fold fix-function ("any function that fixes
+  things is illegal; fix at source"). Each decision is made once at the earliest
+  stage that owns it (register -> one planner authority; pitch-set -> the solver
+  domain; span -> generation #0098) and never repaired later. No legal choice ->
+  surface infeasibility (UNSAT), never paper over it.
+- **D009 (generators use phrase_index).** Every capability-aware generator stays
+  keyed on `phrase_index`, so the constraint is applied per phrase position as a
+  deterministic function of `(phrase_index, capability, brief)` (A005) — never a
+  piece-wide post-pass. The allowed set is consulted at the phrase-indexed grid
+  position (so it may be position-dependent — looser into a cadence) and stays
+  reproducible because it keys on `phrase_index`, not accumulated mutable state.
+
+Enforcement: any change that adds a downstream corrector, a fix-function, or a
+guard that fires in normal operation is rejected in review; the falsifiable
+backstops ship with rejecting fixtures AND a corpus-wide zero-fire assertion.
+
 ## Risks / invariants
 
 - **Byte-identity guard is a determinism net, NOT a correctness net.** It will
