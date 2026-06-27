@@ -364,6 +364,11 @@ function applyEnsembleApplicability(applicable) {
   const label = sel.closest("label");
   sel.disabled = !applicable;
   if (label) label.classList.toggle("inapplicable", !applicable);
+  // Self-explaining when greyed: the empty "default · keyboard" dropdown
+  // otherwise reads as broken rather than as a deliberate genre gate.
+  sel.title = applicable
+    ? "The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them."
+    : "No consort is available for this genre. The shipped consorts are all three-voice, so they fit only the three-voice genres (sinfonia, chorale); this genre's voices play on the keyboard, or it already fixes its own instruments. Switch Genre to sinfonia or chorale to pick a consort.";
 }
 
 // #0101: the "Family" (archetype) control steers the imitative subject only;
