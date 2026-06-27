@@ -115,3 +115,29 @@ def check_extract_skeletons_asserts_when_none_viable() -> None:
     )
     with pytest.raises(AssertionError):
         extract_all_skeletons(pair=barren)
+
+
+def check_first_episode_note_recovers_from_too_narrow_register() -> None:
+    """#0109: a tight consort compass clamps the lead register to (68, 78) =
+    G#4..F#5, which omits G entirely; degree 5 in C IS G, so the strict
+    in-bounds scan finds no octave. The FIRST note must fall back to reg±12 (the
+    extended search every LATER note already had) instead of asserting and
+    crashing the compose. Falsifiable: pre-fix this raised AssertionError."""
+    from episode.episode_planner import _assign_octaves
+    octaves = _assign_octaves(degrees=[5], key="C", register=(68, 78))
+    # C-major degree 5 -> semitone offset 7; midi = 7 + 12*(octave+1).
+    midi: int = 7 + 12 * (octaves[0] + 1)
+    assert midi % 12 == 7, f"degree 5 in C must be a G, got midi {midi}"
+    assert 68 - 12 <= midi <= 78 + 12, f"must fall within reg±12, got {midi}"
+    # Nearest the centre (73) within reg±12, lower octave on a tie -> G4 = 67.
+    assert midi == 67, f"expected G4=67 (just below the floor), got {midi}"
+
+
+def check_truly_unplaceable_register_still_asserts() -> None:
+    """The widened guard must not be dead: a register beyond the octave grid
+    (no G in (188, 222), the reg±12 search) still asserts rather than silently
+    placing nothing."""
+    import pytest
+    from episode.episode_planner import _assign_octaves
+    with pytest.raises(AssertionError, match="No octave places"):
+        _assign_octaves(degrees=[5], key="C", register=(200, 210))

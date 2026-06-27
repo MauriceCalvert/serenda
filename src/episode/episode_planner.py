@@ -753,9 +753,27 @@ def _assign_octaves(
                     if dist < best_dist or (dist == best_dist and o < best_oct):
                         best_dist = dist
                         best_oct = o
+            # Extended search if in-register failed: a register narrower than an
+            # octave -- a tight instrument compass clamped by _compute_register,
+            # whose width floor _MIN_REGISTER_WIDTH is only 7 -- need not contain
+            # every diatonic degree, so the strict-bounds scan can find no octave
+            # (a 10-semitone band omits one pitch class; for a recorder duo in C
+            # the lead register (68, 78) excluded G, and degree 5 IS G). Widen to
+            # reg +/-12 and take the octave nearest the centre, exactly as the
+            # i>0 branch widens around prev_midi; the hard compass stays the
+            # checker's. Without this the first note alone could not recover from
+            # a tight register, while every later note already could.
+            if best_oct < 0:
+                for o in range(0, 10):
+                    midi = sem_off + 12 * (o + 1)
+                    if reg_lo - 12 <= midi <= reg_hi + 12:
+                        dist = abs(midi - centre)
+                        if dist < best_dist or (dist == best_dist and o < best_oct):
+                            best_dist = dist
+                            best_oct = o
             assert best_oct >= 0, (
                 f"No octave places degree {deg} "
-                f"within register ({reg_lo}, {reg_hi})"
+                f"within extended register ({reg_lo - 12}, {reg_hi + 12})"
             )
             octaves.append(best_oct)
             prev_midi = sem_off + 12 * (best_oct + 1)
