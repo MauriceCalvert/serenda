@@ -12,7 +12,7 @@ disposition: open
 
 ## Origin (lab recorder duo on an invention, 2026-06-27)
 
-After #0109 unblocked the octave assignment, composing an invention on the
+After #0112 unblocked the octave assignment, composing an invention on the
 two-voice recorder duo (`baroque_recorder_duo`: recorder_alto `[65,88]` +
 recorder_bass `[53,76]`) composes but emits **range faults**: the lower voice
 sounds pitches outside its instrument.

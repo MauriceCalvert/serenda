@@ -95,7 +95,7 @@ generation INPUT, with the keyboard as the all-permissive degenerate value.
   `off-harmonic-series` fault kind and call `harmonic_veto`/`leap_veto` from the
   checker (today: zero callers) so prevention has a red-gate net.
 
-#0109 and #0110 are SYMPTOMS of this finding; the prior episode register-authority
+#0112 and #0110 are SYMPTOMS of this finding; the prior episode register-authority
 audit is the same inversion seen on one stage.
 
 ## Phased plan — RANGES FIRST, trumpet-ready seam (operator directive)
@@ -189,4 +189,4 @@ backstops ship with rejecting fixtures AND a corpus-wide zero-fire assertion.
   seed-42 parallels regression); the humanisation RNG boundary (past engraving).
 - **Scope honesty:** no genre scores natural brass today, so the chromatic half
   is latent-defect remediation; the range half (Phase 1) fixes live defects
-  (#0109/#0110, the CS hardcode) on the shipped consorts.
+  (#0112/#0110, the CS hardcode) on the shipped consorts.

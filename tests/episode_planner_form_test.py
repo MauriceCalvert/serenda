@@ -118,7 +118,7 @@ def check_extract_skeletons_asserts_when_none_viable() -> None:
 
 
 def check_first_episode_note_recovers_from_too_narrow_register() -> None:
-    """#0109: a tight consort compass clamps the lead register to (68, 78) =
+    """#0112: a tight consort compass clamps the lead register to (68, 78) =
     G#4..F#5, which omits G entirely; degree 5 in C IS G, so the strict
     in-bounds scan finds no octave. The FIRST note must fall back to reg±12 (the
     extended search every LATER note already had) instead of asserting and
