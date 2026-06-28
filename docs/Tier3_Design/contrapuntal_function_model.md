@@ -16,6 +16,14 @@ Read first, in this order, if you are picking this up cold:
    tractability spike).
 3. This doc.
 
+**Literature grounding (what the roles ARE):**
+`docs/Tier6_Reference/contrapuntal_role_taxonomy.md` — the citation-grounded
+taxonomy of textural/contrapuntal voice-roles (Rimsky-Korsakov, Forsyth, Wallace
+Berry, the fugal Satzlehre, the Algomus/ISMIR M/H/S work). The road-2 build
+(`#0113`) expands this doc's original four-function vocabulary toward that fuller
+set — countersubject / countermelody / free / pedal as distinct generative paths,
+one figure at a time. Read the taxonomy for *what the roles are* and *why*.
+
 ---
 
 ## 0. The problem in one paragraph
