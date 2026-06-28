@@ -52,7 +52,6 @@ from driver import compose
 #   minuet     periodic                     binary-form periodic
 #   chaconne   variation                    fixed-ground variation
 #   prelude    figuration                   figure-over-bass, no subject
-#   sinfonia   imitative + forces (consort) 3-voice consort scoring (forces)
 #
 # The trace_name (hence the .note filename) is "{genre}_{home_key}_{seed}".
 # ---------------------------------------------------------------------------
@@ -95,12 +94,6 @@ GUARD_INPUTS: tuple[GuardInput, ...] = (
     GuardInput(
         label="prelude_C_42",
         brief={"genre": "prelude", "affect": "Full",
-               "home_key": "C", "tension_curve": "arch", "seed": 42},
-        total_bars=None,
-    ),
-    GuardInput(
-        label="sinfonia_C_42",
-        brief={"genre": "sinfonia", "affect": "Freude",
                "home_key": "C", "tension_curve": "arch", "seed": 42},
         total_bars=None,
     ),

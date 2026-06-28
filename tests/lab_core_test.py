@@ -304,7 +304,7 @@ def check_build_manifest_every_genre_loads() -> None:
     # knob is absent from figuration/variation genres by design. build_manifest
     # must omit it there, not abort — every genre must produce a manifest.
     for genre in ("chaconne", "fugue_2", "full", "invention",
-                  "minuet", "prelude", "sinfonia"):
+                  "minuet", "prelude"):
         m: dict = lab_core.build_manifest(affect="Sehnsucht", genre=genre)
         assert m["groups"], f"{genre}: build_manifest produced no groups"
 
@@ -350,7 +350,6 @@ def check_archetype_applicable_tracks_composition_model() -> None:
     # _archetype_applicable directly so an unrelated MANUAL.md gap in
     # build_manifest cannot mask the grey wiring.
     assert lab_core._archetype_applicable(genre="invention") is True
-    assert lab_core._archetype_applicable(genre="sinfonia") is True
     assert lab_core._archetype_applicable(genre="fugue_2") is True
     # The rejecting half: a non-imitative genre must come back inapplicable, or
     # the grey would never fire and the control would still offer a no-op.
@@ -393,16 +392,10 @@ def check_meta_lists_ensembles_with_voice_counts() -> None:
 
 
 def check_genre_ensemble_meta_reports_voice_count_default_and_forces() -> None:
-    # The facts the ensemble selector filters on. Falsifiable both ways: a
-    # three-voice genre that declares its own consort reports it; a two-voice
-    # genre reports voice_count 2 and NO default consort (keyboard). Tested on
+    # The facts the ensemble selector filters on: a two-voice genre reports
+    # voice_count 2 and NO default consort (keyboard). Tested on
     # _genre_ensemble_meta directly so an unrelated MANUAL.md gap in
     # build_manifest cannot mask the wiring.
-    sinfonia: dict = lab_core._genre_ensemble_meta(genre="sinfonia")
-    assert sinfonia["genre_voice_count"] == 3
-    assert sinfonia["genre_ensemble"] == "bfo_wind_trio"
-    assert sinfonia["genre_has_forces"] is False
-
     invention: dict = lab_core._genre_ensemble_meta(genre="invention")
     assert invention["genre_voice_count"] == 2
     assert invention["genre_ensemble"] is None
@@ -425,11 +418,11 @@ def check_manifest_carries_genre_ensemble_context() -> None:
     import pytest
 
     try:
-        m: dict = lab_core.build_manifest(affect="Freude", genre="sinfonia")
+        m: dict = lab_core.build_manifest(affect="Freude", genre="invention")
     except AssertionError as exc:
         if "MANUAL.md" in str(exc):
             pytest.skip("build_manifest blocked by unrelated MANUAL.md gap")
         raise
-    assert m["genre_voice_count"] == 3
-    assert m["genre_ensemble"] == "bfo_wind_trio"
+    assert m["genre_voice_count"] == 2
+    assert m["genre_ensemble"] is None
     assert m["genre_has_forces"] is False

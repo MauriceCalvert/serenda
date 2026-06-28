@@ -56,9 +56,6 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # geometry is a MULTIPLE OF THE GROUND LENGTH (4) so whole ground cycles tile
 # the body exactly, the final cycle handing its closing two bars to the PAC;
 # 32 bars = seven full ground statements plus the cadential lead-in.
-# `chorale` is the chordal (homophonic) genre (finding #0080). It shares the
-# figuration spine, so its bar geometry mirrors the prelude's but shorter — a
-# homophonic chorale is a compact form (16-24 bars), one chord block per bar.
 GENRE_MIN_BARS: dict[str, int] = {
     "invention": 12,
     "fugue_2":   20,
@@ -66,8 +63,6 @@ GENRE_MIN_BARS: dict[str, int] = {
     "prelude":   12,
     "minuet":    8,
     "chaconne":  8,
-    "sinfonia":  12,
-    "chorale":   12,
 }
 # Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
 # breathing room. An explicit total_bars (brief/CLI) overrides.
@@ -78,8 +73,6 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "prelude":   (30, 40),
     "minuet":    (16, 16),
     "chaconne":  (32, 32),
-    "sinfonia":  (30, 40),
-    "chorale":   (16, 24),
 }
 
 

@@ -122,40 +122,6 @@ def check_generate_returns_pair() -> None:
     assert result.zones is not None
 
 
-def check_three_voice_pair_never_lacks_cs2() -> None:
-    """#0076: a voice_count >= 3 brief whose recipe needs cs2 must NEVER yield a
-    pair with cs2 absent — the generator rejects a cs2-infeasible candidate and
-    keeps searching. Seeds 2/7/100 returned a cs2=None pair before the fix (the
-    sinfonia then aborted in resolve_material); they must now either compose a
-    pair WITH cs2 or come back infeasible (None), but never a cs2-less pair.
-    The fixture this rejects: the pre-fix fall-through that emitted cs2=None."""
-    sinfonia_overrides: dict = dict(
-        genre="sinfonia",
-        voice_count=3,
-        subject_length_bars=3,
-        inversion_distances=[7, 7],
-        answer_interval=8,
-        exordium="three_part_exposition",
-    )
-    # Seed 7 was in the pre-fix failing set (cs2=None → sinfonia abort); seed
-    # 42 is the operator-ratified one. Two seeds keep the CP-SAT cost bounded
-    # while covering both the regression guard and the usable-pair witness.
-    seen_with_cs2: bool = False
-    for seed in (42, 7):
-        brief: ResolvedBrief = _make_brief(seed=seed, **sinfonia_overrides)
-        result = generate(brief=brief)
-        if result is None:
-            continue
-        assert result.cs2_degrees is not None, (
-            f"seed {seed}: three-voice pair has no cs2 — the cs2-infeasible "
-            f"candidate was not rejected (#0076 regression)"
-        )
-        assert result.cs2_durations is not None
-        assert result.cs2_pitch_levels is not None
-        seen_with_cs2 = True
-    assert seen_with_cs2, "no seed produced a usable three-voice pair"
-
-
 def check_generate_deterministic() -> None:
     """Same seed produces identical output."""
     brief: ResolvedBrief = _make_brief(seed=123)

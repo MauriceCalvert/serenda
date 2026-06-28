@@ -1,9 +1,0 @@
-# Chordal-texture audition brief (finding #0080). genre `chorale` ->
-# composition_model `chordal`, simultaneity `chordal`. Same key/seed shape as
-# prelude_probe.yaml so the homophonic block can be A/B'd against the figured
-# prelude on the same harmonic spine.
-genre:         chorale
-affect:        Full
-home_key:      C
-tension_curve: arch
-seed:          42
