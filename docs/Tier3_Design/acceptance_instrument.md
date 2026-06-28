@@ -6,6 +6,16 @@ conversation, only this file plus the codebase. It is the **corpus-as-
 measure** sibling of `gesture_extraction.md` (corpus-as-data); read that
 one's §0 too — the two share a philosophy and may share extraction code.
 
+> **UPDATE 2026-06-28 — the ruler is BUILT and falsification-tested** at the
+> gesture-profile altitude. A discriminator over per-voice gesture-verb
+> distributions separates every composer pair (Bach vs Telemann, the hardest,
+> p=0.005) **and** fails to separate Bach from himself (null at chance),
+> **and** loses its separation when contour order is scrambled (so it reads
+> order-borne character, not a bag-of-notes) — the validation #0067 asked for.
+> Reference impl `gestures/research/validate_method2.py`; full write-up and the
+> falsification fixtures in `gesture_stream_method.md` §2. Do not rebuild it
+> from cold — promote that script to a repo tool (finding 0118).
+
 **One-line goal.** Give the project a discriminator finer than the
 operator's unaided ear for the regime it has now entered — *checker-clean,
 only subtle flaws* — without making the corpus an author of the music. Two

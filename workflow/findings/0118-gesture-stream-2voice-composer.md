@@ -1,0 +1,72 @@
+---
+id: 118
+slug: gesture-stream-2voice-composer
+severity: medium
+scope: src/subject_generator, src/composition_model (2-voice), gestures/, tools (ruler)
+rules: [A003, A005, D004, D009]
+blocked_by: []
+disposition: open
+---
+
+# Build the validated gesture-stream layer into serenda's 2-voice composer
+
+## Thesis
+
+A session (2026-06-28) validated, end to end, that a **gesture-stream** —
+decoupled tonal + rhythmic verbs deployed as per-voice phrase streams — captures
+a composer's 2-voice *texture and voice-relationship*, and produced the
+**discriminator/ruler** that proves it. Full write-up:
+`docs/Tier3_Design/gesture_stream_method.md`. The throwaway generators reached
+their ceiling (they reinvent serenda's machinery, badly); the work now is to
+realise the validated layers inside serenda, where the concrete-subject,
+cadence, and voice-leading machinery already lives.
+
+## Repro (the measurable defect — the blandness ceiling, made measurable)
+
+serenda's 2-voice output cannot yet be shown to carry composer-distinct,
+order-borne character: there was **no automated oracle** (cf. the seven-path
+failure). The ruler now supplies one. Acceptance is no longer ear-only.
+
+## Deliverables
+
+1. **Promote the ruler to a repo tool** (the acceptance gate; do this FIRST).
+   From `gestures/research/validate_method2.py` → a maintained tool that scores
+   any 2-voice piece-set against `all.db` composer regions. Ship it as a
+   **falsifiable validator** with its fixtures (workflow/README discipline):
+   - must-flag: Bach vs Telemann reads *different* (p < ~0.05);
+   - must-not-flag: Bach vs Bach (random split) reads *same* (null ≈ chance);
+   - order invariant: contour-scrambled Bach-vs-Telemann loses significance.
+   A validator that cannot fail proves nothing — these are the rejection cases.
+
+2. **Author the gesture alphabet + deployment grammar** (corpus-as-data +
+   authored; NOT a runtime Markov surface — see doctrine in §0 of the design
+   note and `acceptance_instrument.md`). Alphabet: 7 tonal verbs (scale_up/down,
+   skip_up/down, neighbour, leap, repeat) + 6 rhythmic (run, sustain, dotted,
+   syncope, plain, other). Mined transitions/coordinations are **curated into
+   authored grammar rules**, not sampled at runtime.
+
+3. **The four generative layers** (A005-deterministic re-realiser):
+   - DIRECTION — authored phrase goal/arc biases selection (reuse arc_planner;
+     cf. the latent `contour_apex` hooks noted in [[0113-development-noodles-needs-direction-and-conversation]]);
+   - SUCCESSION — curated per-composer gesture order;
+   - CONVERSATION — joint two-voice coordination (melody runs / bass holds;
+     bass speaks at the cadence);
+   - MOTIVIC IDENTITY + IMITATION — a recurring **subject from serenda's
+     existing `subject_generator`** (the boundary, §4 of the design note:
+     gestures own texture, NOT melodic identity), answered by the other voice
+     for contrapuntal composers (imitation degree is mined, per composer).
+
+## Acceptance
+
+Ruler: serenda's 2-voice output lands in a real composer's region (not generic
+limbo) with order-borne character. Ear: operator audition (ruler detects
+*character*, not *taste* — the ear stays final). Keyboard byte-identity guard
+respected for anything not intentionally changed; ear-gate any corpus regen.
+
+## Relation
+
+Attacks the blandness ceiling [[0070]] with a measurable acceptance. Sits
+*above* `GestureSeed` (`subject_gestures.md`), realises the ruler of
+`acceptance_instrument.md`, extends the altitude of `gesture_extraction.md`.
+Design: `docs/Tier3_Design/gesture_stream_method.md`. Reference impls:
+`gestures/research/{validate_method,validate_method2,prove_gestures,prove_v2,prove_v3}.py`.
