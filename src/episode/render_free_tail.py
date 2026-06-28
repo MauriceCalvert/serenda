@@ -37,8 +37,7 @@ from episode.render_knots import (
     _grid_leading_tone_context,
     _slot_root_third_degrees,
 )
-from episode.render_middle import (
-    _layer_middle_voice,
+from episode.render_follower import (
     _organum_follower,
 )
 from episode.render_seams import (
@@ -98,7 +97,6 @@ def _render_free_tail(
     episode_end = ctx.episode_end
     top_voice = ctx.top_voice
     bottom_voice = ctx.bottom_voice
-    middle_voices = ctx.middle_voices
     _pair_other = ctx.pair_other
 
     # 13. Free tail: if target_pitch_level is set and there's remaining
@@ -529,42 +527,6 @@ def _render_free_tail(
                 get_tracer().trace_decision(f"L2e {tail_fallback_msg}")
             ft_leader, ft_follower = ft_pair
 
-        # Carry the interior voice through the directed free tail (#0081): the
-        # tail's outer pair is solved and directed toward its target register,
-        # so freeze it and layer the middle against it — the same reactive fill
-        # the rep path uses as its fallback. Without this the tail bars sound
-        # only two voices (the tenor silence at e.g. bars 17-18). Skipped for a
-        # two-voice genre (middle_voices empty) and a pedal tail (which keeps
-        # its two-voice texture over the held bass).
-        ft_mid_v: int | None = None
-        ft_mid_result: SolverResult | None = None
-        ft_mid_grid: list[tuple[Fraction, Fraction]] | None = None
-        ft_mid_open_deg: int | None = None
-        ft_mid_open_oct: int | None = None
-        if middle_voices and not tail_is_pedal:
-            ft_mid_v = middle_voices[0]
-            ft_mid_result, ft_mid_grid, ft_mid_open_deg, ft_mid_open_oct = (
-                _layer_middle_voice(
-                    middle_voice=ft_mid_v, top_voice=top_voice,
-                    leader_voice=leader_voices[-1], leader_result=ft_leader,
-                    leader_grid=leader_free_grid,
-                    leader_base_pos=(
-                        spec.opening_octave[leader_voices[-1]] * 7
-                        + (upper_open - 1)
-                    ),
-                    leader_opening_degree=upper_open,
-                    follower_voice=_pair_other(leader_voices[-1]),
-                    follower_result=ft_follower, follower_grid=follower_free_grid,
-                    follower_base_pos=(
-                        tail_lower_open_oct * 7 + (tail_lower_open_deg - 1)
-                    ),
-                    follower_opening_degree=tail_lower_open_deg,
-                    spec=spec, key=key, metre=metre, mode=mode,
-                    harmonic_grid=harmonic_grid, scoring=scoring,
-                    phrase_start=0.8, phrase_end=1.0,
-                )
-            )
-
         tail_result: RepetitionResult = RepetitionResult(
             upper_degrees=ft_leader.degrees,
             upper_pitch_levels=ft_leader.pitch_levels,
@@ -578,18 +540,6 @@ def _render_free_tail(
             upper_opening_octave=spec.opening_octave[leader_voices[-1]] + ftl_seat,
             lower_opening_degree=tail_lower_open_deg,
             lower_opening_octave=tail_lower_open_oct,
-            middle_voice=ft_mid_v if ft_mid_result is not None else None,
-            middle_degrees=(
-                ft_mid_result.degrees if ft_mid_result is not None else None
-            ),
-            middle_pitch_levels=(
-                ft_mid_result.pitch_levels if ft_mid_result is not None else None
-            ),
-            middle_grid=(
-                tuple(ft_mid_grid) if ft_mid_grid is not None else None
-            ),
-            middle_opening_degree=ft_mid_open_deg,
-            middle_opening_octave=ft_mid_open_oct,
         )
         return tail_result
     return None

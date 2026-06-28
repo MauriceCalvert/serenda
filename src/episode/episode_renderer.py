@@ -50,10 +50,6 @@ from episode.render_seams import (  # noqa: F401
     _end_seam_follower_knots,
     _seam_safe_final_pl,
 )
-from episode.render_middle import (
-    interior_outer_from_line,
-    layer_interior_voice,
-)
 from episode.render_repetition import _render_repetition
 from episode.render_free_tail import _render_free_tail
 from episode.render_types import (
@@ -69,15 +65,11 @@ from subject_generator.harmony import (
     parse_key,
 )
 
-# Public surface of this module: the episode renderer entry point and the two
-# stamp-interior helpers the cadence/entry renderers layer their middle voice
-# with. Every other name is a private implementation detail (`_`-prefixed);
-# the white-box tests that reach into them import by explicit name, which
-# `__all__` does not gate.
+# Public surface of this module: the episode renderer entry point. Every other
+# name is a private implementation detail (`_`-prefixed); the white-box tests
+# that reach into them import by explicit name, which `__all__` does not gate.
 __all__ = [
     "render_episode",
-    "interior_outer_from_line",
-    "layer_interior_voice",
 ]
 
 
@@ -112,8 +104,7 @@ def _degrees_to_notes(
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
     # The skeleton's two lines ride the outer pair the planner recorded in
-    # opening_octave; the follower is its opposite member (1 - leader for two
-    # voices, 0<->2 for a three-voice consort).
+    # opening_octave; the follower is its opposite member (1 - leader).
     _pair: list[int] = sorted(spec.opening_octave)
     for rep_idx, rep in enumerate(results):
         leader_v: int = leader_voices[rep_idx]
@@ -126,20 +117,6 @@ def _degrees_to_notes(
             (follower_v, rep.lower_grid, rep.lower_pitch_levels,
              rep.lower_opening_degree, rep.lower_opening_octave),
         ]
-        # The layered interior voice (three_voice_texture.md T1b sub-step 3),
-        # present only where the middle solve found a clean line.
-        if rep.middle_voice is not None:
-            assert (
-                rep.middle_grid is not None
-                and rep.middle_pitch_levels is not None
-                and rep.middle_opening_degree is not None
-                and rep.middle_opening_octave is not None
-            ), "middle_voice set but its line fields are incomplete"
-            lines.append((
-                rep.middle_voice, rep.middle_grid, rep.middle_pitch_levels,
-                rep.middle_opening_degree, rep.middle_opening_octave,
-            ))
-
         for voice, grid_positions, pls, open_deg, open_oct in lines:
             # The seated anchor (#0111 Stage 2.3): read it; do not re-seat.
             base_pos: int = open_oct * 7 + (open_deg - 1)
@@ -233,19 +210,10 @@ def render_episode(
     exchange_at: int = spec.exchange_at if spec.exchange_at is not None else spec.repetition_count
 
     # The structural pair: the two outer voices carry the skeleton's two
-    # lines; any interior voice is layered separately (three_voice_texture.md
-    # T1b). For the two-voice genres these are {0, 1} and every expression
-    # below is byte-identical to the old literal `1`/`1 - v` forms.
+    # lines. For the two-voice genres these are {0, 1}.
     voices_present: list[int] = sorted(scoring.assignments)
     top_voice: int = voices_present[0]
     bottom_voice: int = voices_present[-1]
-    # Interior voices carry no skeleton line; they are layered against the
-    # frozen outer pair (three_voice_texture.md T1b sub-step 3). Empty for the
-    # two-voice genres, so every middle path below is inert and the output is
-    # byte-identical. A three-voice consort has the single middle voice {1}.
-    middle_voices: list[int] = [
-        v for v in voices_present if v not in (top_voice, bottom_voice)
-    ]
 
     cumulative_offset: Fraction = Fraction(0)
     results: list[RepetitionResult] = []
@@ -265,7 +233,7 @@ def render_episode(
         statement_span=statement_span, exchange_at=exchange_at,
         episode_onset=episode_onset, episode_end=episode_end,
         top_voice=top_voice, bottom_voice=bottom_voice,
-        middle_voices=middle_voices, function_plan=function_plan,
+        function_plan=function_plan,
     )
 
     for r in range(spec.repetition_count):

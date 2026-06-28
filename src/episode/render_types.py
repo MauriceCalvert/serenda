@@ -37,16 +37,6 @@ class RepetitionResult:
     upper_opening_octave: int     # octave used for pl_range computation
     lower_opening_degree: int
     lower_opening_octave: int
-    # Interior (middle) voice layered against the frozen outer pair
-    # (three_voice_texture.md T1b sub-step 3). None for two-voice genres and
-    # for repetitions where the middle solve was infeasible (the voice simply
-    # rests there). Its grid is its own (it carries no skeleton line).
-    middle_voice: int | None = None
-    middle_degrees: tuple[int, ...] | None = None
-    middle_pitch_levels: tuple[int, ...] | None = None
-    middle_grid: tuple[tuple[Fraction, Fraction], ...] | None = None
-    middle_opening_degree: int | None = None
-    middle_opening_octave: int | None = None
 
 
 @dataclass(frozen=True)
@@ -92,15 +82,14 @@ class _EpisodeContext:
     episode_end: Fraction
     top_voice: int
     bottom_voice: int
-    middle_voices: list[int]
     # The contrapuntal-function schedule resolver (F4b), or None for the
-    # keyboard / duet path (which never reaches the joint solve). When present
-    # (a consort), the rep's joint-3 solve reads its function row + tessitura.
+    # keyboard / duet path. When present (a consort), the rep reads its
+    # function row + tessitura.
     function_plan: "ScheduledFunctions | None" = None
 
     def pair_other(self, v: int) -> int:
         """The opposite member of the structural (outer) pair. For {0, 1}
-        this is 1 - v; for a three-voice consort's {0, 2} it maps 0<->2."""
+        this is 1 - v."""
         return self.top_voice + self.bottom_voice - v
 
 
@@ -115,18 +104,3 @@ class _RepetitionOutput:
     result: RepetitionResult
     leader_voice: int
     advance: Fraction
-
-
-@dataclass(frozen=True)
-class InteriorOuter:
-    """One prior (frozen) outer voice as a rendered line, for
-    `layer_interior_voice`. `pitch_levels` are diatonic offsets from `base_pos`
-    (`base_pos + pl` is the realised diatonic position the renderer sounds);
-    `degrees` are 1-based diatonic degrees (the anchor-independent pitch-class
-    facts). One entry per attack on `grid_positions`."""
-    voice: int
-    degrees: tuple[int, ...]
-    pitch_levels: tuple[int, ...]
-    grid_positions: tuple[tuple[Fraction, Fraction], ...]
-    opening_degree: int
-    base_pos: int

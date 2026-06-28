@@ -59,14 +59,11 @@ from episode.solver_costs import (
     zigzag_cost,
 )
 from episode.solver_pair import (
-    JointState,
     PairBoundary,
     PairState,
     PairVoiceInput,
     _dbg,
-    _joint_legal_anchor,
     _voice_melodic_cost,
-    solve_episode_joint,
     solve_episode_pair,
 )
 from episode.solver_path import _find_path, solve_episode_voice
@@ -132,7 +129,6 @@ __all__ = [
     # Solvers
     "solve_episode_voice",
     "solve_episode_pair",
-    "solve_episode_joint",
     # Runtime-mutable spike sink (forwarded to solver_pair)
     "PAIR_SPIKE_SINK",
 ]

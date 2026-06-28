@@ -40,11 +40,9 @@ from episode.render_knots import (
     _octave_shift_if_needed,
     _uncrossed_opening_knots,
 )
-from episode.render_middle import (
-    _layer_middle_voice,
+from episode.render_follower import (
     _organum_follower,
     _prepare_follower,
-    _solve_three_voice_joint,
 )
 from episode.render_seams import (
     _end_seam_chord_tiers,
@@ -108,7 +106,6 @@ def _render_repetition(
     episode_end = ctx.episode_end
     top_voice = ctx.top_voice
     bottom_voice = ctx.bottom_voice
-    middle_voices = ctx.middle_voices
     _pair_other = ctx.pair_other
 
     # Determine leader for this repetition
@@ -341,14 +338,6 @@ def _render_repetition(
     organum: tuple[
         SolverResult, SolverResult, TransformedGrid, TransformedGrid
     ] | None = None
-    # Approach A (#0081): when this rep solves three co-equal voices the
-    # joint solve produces the middle line here; the post-loop layering is
-    # then skipped. None => 2-voice rep, or the joint was infeasible and
-    # fell back to the pair + reactive layer.
-    joint_middle: tuple[
-        int, SolverResult, list[tuple[Fraction, Fraction]], int, int
-    ] | None = None
-
     for l_t, f_t in transform_pairs:
         # Leader
         l_grid: TransformedGrid = apply_transform(
@@ -620,58 +609,6 @@ def _render_repetition(
             figure_history=figure_history, bass_voice=bottom_voice,
             leader_contours=l_contours,
         )
-        # Approach A (OD-1, #0081): a three-voice rep co-optimises all
-        # three voices jointly — the interior voice is a co-equal contender,
-        # not the reactive layer that falls silent. Gated on a real interior
-        # voice (middle_voices) and a non-pedal rep (a pedal rep keeps its
-        # two-voice sequence over the held bass). On joint infeasibility the
-        # block falls through to the pair solve + reactive layer (D015), so
-        # the two-voice corpus is byte-identical (it never enters here) and
-        # a 3-voice rep always renders.
-        if middle_voices and pedal_opening is None:
-            three: tuple[
-                SolverResult, SolverResult, SolverResult,
-                list[tuple[Fraction, Fraction]], int, int,
-            ] | None = _solve_three_voice_joint(
-                leader_input=PairVoiceInput(
-                    rhythm_grid=list(l_grid.positions), knots=l_knots,
-                    pl_low=pl_low_upper, pl_high=pl_high_upper,
-                    opening_degree=upper_opening,
-                    is_above=(leader_voice == top_voice),
-                    base_pos=leader_base_pos, chord_tones_per_beat=l_chord,
-                    leading_tone_per_beat=l_lt, figure_targets=l_fig,
-                    comp_pl_low=l_comp_lo, comp_pl_high=l_comp_hi,
-                    allowed_pls=l_allowed,
-                ),
-                follower_input=PairVoiceInput(
-                    rhythm_grid=list(f_grid.positions), knots=f_knots,
-                    pl_low=pl_low_lower, pl_high=pl_high_lower,
-                    opening_degree=lower_opening,
-                    is_above=(follower_voice == top_voice),
-                    base_pos=follower_base_pos, chord_tones_per_beat=f_chord,
-                    figure_targets=f_fig, anti_planing_targets=f_anti,
-                    knot_window=EPISODE_SOFT_KNOT_WINDOW,
-                    knot_pull=EPISODE_SOFT_KNOT_PULL, knot_soft_last=True,
-                    comp_pl_low=f_comp_lo, comp_pl_high=f_comp_hi,
-                    allowed_pls=f_allowed,
-                ),
-                leader_voice=leader_voice, follower_voice=follower_voice,
-                middle_voice=middle_voices[0], top_voice=top_voice,
-                leader_grid=l_grid, follower_grid=f_grid,
-                spec=spec, key=key, metre=metre, mode=mode,
-                harmonic_grid=harmonic_grid, scoring=scoring,
-                phrase_start=phrase_start, phrase_end=phrase_end,
-                func_row=func_row,
-            )
-            if three is not None:
-                (leader_result, follower_result, _mid_res,
-                 _mid_grid, _mid_od, _mid_oo) = three
-                leader_grid = l_grid
-                follower_grid = f_grid
-                joint_middle = (
-                    middle_voices[0], _mid_res, _mid_grid, _mid_od, _mid_oo,
-                )
-                break
         # Joint pair solve (#0057) with soft-knot escalation: co-optimise
         # both voices on the merged grid so realised parallel perfects
         # (D013) and pre-cadential strong dissonances (R015) are infeasible
@@ -790,41 +727,6 @@ def _render_repetition(
         lower_open_deg = lower_opening
         follower_open_oct = spec.opening_octave[follower_voice] + f_seat
 
-    # 7b. The interior voice. Inert for two-voice genres (middle_voices
-    # empty). When the joint-3 solve handled this rep (approach A, #0081)
-    # the co-equal middle is already solved — use it. Otherwise layer it
-    # reactively against the now-frozen outer pair (approach B, the
-    # fallback: a pedal rep, or a joint-infeasible rep). The outer voices
-    # are framed by the SAME anchors stored below, so the middle is solved
-    # against the pitches that will actually sound.
-    mid_v: int | None = None
-    mid_result: SolverResult | None = None
-    mid_grid_positions: list[tuple[Fraction, Fraction]] | None = None
-    mid_open_deg: int | None = None
-    mid_open_oct: int | None = None
-    if joint_middle is not None:
-        mid_v, mid_result, mid_grid_positions, mid_open_deg, mid_open_oct = (
-            joint_middle
-        )
-    elif middle_voices and pedal_opening is None:
-        mid_v = middle_voices[0]
-        mid_result, mid_grid_positions, mid_open_deg, mid_open_oct = (
-            _layer_middle_voice(
-                middle_voice=mid_v, top_voice=top_voice,
-                leader_voice=leader_voice, leader_result=leader_result,
-                leader_grid=leader_grid,
-                leader_base_pos=leader_open_oct * 7 + (upper_opening - 1),
-                leader_opening_degree=upper_opening,
-                follower_voice=follower_voice,
-                follower_result=follower_result, follower_grid=follower_grid,
-                follower_base_pos=follower_open_oct * 7 + (lower_open_deg - 1),
-                follower_opening_degree=lower_open_deg,
-                spec=spec, key=key, metre=metre, mode=mode,
-                harmonic_grid=harmonic_grid, scoring=scoring,
-                phrase_start=phrase_start, phrase_end=phrase_end,
-            )
-        )
-
     # An outer voice scheduled walking / filler (F4b) realises a heterogeneous
     # grid (FD-10), carried on the result; the renderer must zip its degrees /
     # pitch_levels against THAT grid. A thematic outer voice (lead / follower),
@@ -851,16 +753,6 @@ def _render_repetition(
         upper_opening_octave=leader_open_oct,
         lower_opening_degree=lower_open_deg,
         lower_opening_octave=follower_open_oct,
-        middle_voice=mid_v if mid_result is not None else None,
-        middle_degrees=mid_result.degrees if mid_result is not None else None,
-        middle_pitch_levels=(
-            mid_result.pitch_levels if mid_result is not None else None
-        ),
-        middle_grid=(
-            tuple(mid_grid_positions) if mid_grid_positions is not None else None
-        ),
-        middle_opening_degree=mid_open_deg,
-        middle_opening_octave=mid_open_oct,
     )
 
     # 12. Advance by statement_span (beat-aligned)
