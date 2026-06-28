@@ -142,7 +142,8 @@ def check_generate_honours_max_attempts(monkeypatch) -> None:
     """A low cap bounds the retry budget (#0029): with every attempt forced
     to fail, generate() gives up after the CAP, not the production 30."""
     import subject_generator.generate as gen
-    monkeypatch.setattr(gen, "_attempt_pair", lambda brief, attempt: None)
+    monkeypatch.setattr(
+        gen, "_attempt_pair", lambda brief, attempt, clamp_span: None)
     with pytest.raises(AssertionError, match="within 3 attempts"):
         generate(brief=_make_brief(), max_attempts=3)
 
