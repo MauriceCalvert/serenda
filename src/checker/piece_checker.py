@@ -92,8 +92,6 @@ def check_piece(
     voice_ranges: dict[int, tuple[int, int]] | None = None,
     max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
     harmonic_grid: HarmonicGrid | None = None,
-    simultaneity: str = "independent",
-    voice_count: int | None = None,
     voice_bodies: dict[int, str] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
@@ -163,12 +161,6 @@ def check_piece(
         sections=sections,
         voice_bodies=voice_bodies,
     ))
-    if simultaneity != "independent":
-        faults.extend(_check_max_coincident_attacks(
-            by_voice=by_voice,
-            voice_count=voice_count if voice_count is not None else len(by_voice),
-            sections=sections,
-        ))
 
     faults = _assign_severities(faults=faults, sections=sections)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
@@ -541,49 +533,6 @@ def _is_pedal_at(
         vnotes[end].onset + vnotes[end].duration - vnotes[start].onset
     )
     return span >= bl
-
-
-def _check_max_coincident_attacks(
-    by_voice: dict[int, list[Note]],
-    voice_count: int,
-    sections: list[PieceSection] | None,
-) -> list[PieceFault]:
-    """Texture rule (Phase 3b, D013 common-offset detector): at most
-    `voice_count - 1` voices may share an attack offset — never a full-tutti
-    attack. Chordal homophony must keep one voice off each shared attack so
-    it does not read as a wooden block; the chordal generator prevents this
-    at source (D010), this guard detects it.
-
-    Cadence sections are the sanctioned exception (D012-style scoping): a
-    cadential arrival SHOULD sound its chord together. Only meaningful when
-    every voice is present (a piece, not a partial fixture), so it returns
-    nothing if fewer than `voice_count` voices have sounded."""
-    if len(by_voice) < voice_count:
-        return []
-    cadence_windows: list[tuple[Fraction, Fraction]] = [
-        (s.start, s.end)
-        for s in (sections or [])
-        if s.name.startswith("cadence")
-    ]
-    onset_sets: list[set[Fraction]] = [
-        {n.onset for n in notes} for notes in by_voice.values()
-    ]
-    all_attack: set[Fraction] = set.intersection(*onset_sets)
-    faults: list[PieceFault] = []
-    for t in sorted(all_attack):
-        if any(start <= t < end for start, end in cadence_windows):
-            continue
-        faults.append(PieceFault(
-            kind="coincident_attack",
-            onset=t,
-            voices=tuple(sorted(by_voice.keys())),
-            detail=(
-                f"all {voice_count} voices attack together at {t} — chordal "
-                f"texture must leave one voice off the attack (at most "
-                f"{voice_count - 1} may share an offset), outside cadences"
-            ),
-        ))
-    return faults
 
 
 def _check_ranges(

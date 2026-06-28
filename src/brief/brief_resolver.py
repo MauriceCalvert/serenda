@@ -22,13 +22,11 @@ from common.constants import (
     SEED_FORM_TIER2_SALT,
     LEAD_STRATEGY_DEFAULT,
     SEED_FORM_VARIES_EXORDIUM,
-    SIMULTANEITY_DEFAULT,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
     VALID_ANSWER_INTERVALS,
     VALID_ARCHETYPES,
     VALID_FIGURE_FAMILIES,
     VALID_LEAD_STRATEGIES,
-    VALID_SIMULTANEITIES,
 )
 
 DEFAULT_SEED: int = 42
@@ -118,17 +116,6 @@ def resolve(
             f"{figure_trading_raw!r}; fix the genre file or brief"
         )
     figure_trading: bool = figure_trading_raw
-
-    # Texture-axis simultaneity (Phase 3, voice_instrument_model.md §2): the
-    # declarative knob for how the voices align in time, validated against
-    # the closed set (voice_count is already pinned to {2,3} above, so a
-    # chord always has the voices to sound).
-    simultaneity = str(merged.get("simultaneity", SIMULTANEITY_DEFAULT))
-    if simultaneity not in VALID_SIMULTANEITIES:
-        raise ValueError(
-            f"simultaneity must be in {sorted(VALID_SIMULTANEITIES)}, "
-            f"got {simultaneity!r}"
-        )
 
     # Form-axis lead-rotation strategy (Phase 4): the declarative knob for
     # how the lead hands off across rotating entries. round_robin (default)
@@ -493,7 +480,6 @@ def resolve(
         instrument_profile=instrument_profile,
         forces=forces,
         ensemble=ensemble,
-        simultaneity=simultaneity,
         lead_strategy=lead_strategy,
         seed=seed,
         sequenceability_weight=sequenceability_weight,

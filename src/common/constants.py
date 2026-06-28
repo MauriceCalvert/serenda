@@ -44,7 +44,6 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",         # L004, persistent, outside exemptions
     "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
-    "coincident_attack",      # Phase 3b: all voices attack together (chordal texture)
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -59,7 +58,6 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "range",
     "section_boundary",
     "unwarranted_chromatic",
-    "coincident_attack",  # a full-tutti attack in chordal texture gates
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "spacing",
@@ -596,15 +594,6 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 VALID_FIGURE_FAMILIES: frozenset[str] = frozenset({"arpeggio", "chromatic"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
-# Texture-axis simultaneity (voice_instrument_model.md §2, Phase 3): how the
-# voices align in time on the merged attack grid. "independent" is free
-# rhythmic counterpoint (today's only case); "chordal" is voices attacking
-# together as intervals over a bass (the demoted homophony); "mixed"
-# interleaves the two. A declarative per-genre knob (A003), defaulting to
-# independent so every existing genre is unchanged.
-VALID_SIMULTANEITIES: frozenset[str] = frozenset(
-    {"independent", "chordal", "mixed"})
-SIMULTANEITY_DEFAULT: str = "independent"
 
 # Form-axis lead-rotation strategy (voice_instrument_model.md §2, Phase 4):
 # which voice carries the lead at each rotating (development/peroration)

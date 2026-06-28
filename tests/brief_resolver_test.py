@@ -203,35 +203,6 @@ def check_forces_unknown_instrument_rejected_at_resolve(dirs):
         )
 
 
-def check_simultaneity_defaults_to_independent(dirs):
-    result = resolve(
-        genres_dir=dirs["genres_dir"],
-        affects_dir=dirs["affects_dir"],
-        brief={"genre": "invention"},
-    )
-    assert result.simultaneity == "independent"
-
-
-def check_simultaneity_chordal_resolves(dirs):
-    result = resolve(
-        genres_dir=dirs["genres_dir"],
-        affects_dir=dirs["affects_dir"],
-        brief={"genre": "invention", "simultaneity": "chordal"},
-    )
-    assert result.simultaneity == "chordal"
-
-
-def check_simultaneity_unknown_value_rejected(dirs):
-    """The Texture knob is a closed set; a typo is a hard error, not a
-    silent fallback. Falsifiable: widen VALID_SIMULTANEITIES and this passes."""
-    with pytest.raises(ValueError, match="simultaneity"):
-        resolve(
-            genres_dir=dirs["genres_dir"],
-            affects_dir=dirs["affects_dir"],
-            brief={"genre": "invention", "simultaneity": "block"},
-        )
-
-
 def check_lead_strategy_defaults_to_round_robin(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
