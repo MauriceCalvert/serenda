@@ -5,7 +5,7 @@ severity: medium
 scope: src/episode (figuration direction), src/planner (arc/function), src/mix (lead)
 rules: [D005, D009, A003]
 blocked_by: []
-disposition: open
+disposition: superseded
 ---
 
 # The sinfonia development noodles — it needs DIRECTION + CONVERSATION, not less density
@@ -74,3 +74,12 @@ Supersedes the density framing of [[0107-joint3-development-over-dense]]
 (wontfix). Couples [[0108-render-mix-lead-not-tracking-active-voice]] (open).
 Builds on the clean register layer [[0111-instrument-capability-must-be-upstream-input]]
 (Stage 0/1 landed) intends to provide.
+
+## Superseded
+
+The road2 contrapuntal-function direction (give development "direction and
+conversation" via the function/role schedule) was ear-rejected by the operator
+and excised on 2026-06-28 (branch `s/excise-3voice`): three-voice texture is a
+failure, the composer is 2-voice again. The function model is gone, so this
+finding's approach no longer has a home. Its render-mix lead concern is resolved
+separately by [[0108-render-mix-lead-not-tracking-active-voice]] (implemented).

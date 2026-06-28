@@ -5,7 +5,7 @@ severity: medium
 scope: src/mix/resolve (lead timeline / function_schedule), docs/Tier4_Specs/render_mix.md
 rules: [A003]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The render-mix lead foregrounds the function-lead even when another voice carries the active material
@@ -57,3 +57,14 @@ ear-checked, since who-leads is a listening decision the score does not settle.
 Couples with [[0107-joint3-development-over-dense]] — the over-dense texture
 makes this wrong-voice lead far more audible. Address density first or
 together; fixing the lead alone leaves the mud.
+
+## Resolution
+
+Implemented 2026-06-28 by the 3-voice excision (branch `s/excise-3voice`,
+Stage 4). The contrapuntal `function_schedule` is removed; `mix/resolve.lead_timeline`
+now foregrounds the **most-recent subject ENTRY per phrase** (voice 0 for a
+subject-free genre) instead of the function-lead — the duck tracks whoever last
+took the subject, the active material, which is exactly what this finding asked
+for. The subject-statement exemption (`entry_lead_intervals`) is unchanged.
+`render_mix_resolve_test` was rewritten onto the entry-based timeline; the duo
+`.mid` foreground changes accordingly (operator audition pending before merge).

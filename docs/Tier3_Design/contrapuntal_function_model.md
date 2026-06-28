@@ -1,6 +1,10 @@
 # The contrapuntal-function model — roles, schedule, and realisation
 
-Status: DESIGN (not yet built), authored 2026-06-25. This is the
+Status: RETIRED 2026-06-28 — the contrapuntal-function model was the road2
+direction the operator ruled a failure; excised (branch `s/excise-3voice`).
+The render-mix lead now reads the subject/entry rotation directly (closes
+#0108). Kept as a historical design record. Originally DESIGN (not yet built),
+authored 2026-06-25. This is the
 **function/role layer of the Texture axis**. It extends
 `voice_instrument_model.md` §2 (Texture) and follows Phase 4
 (`LeadSchedule`) and Phase 5 (the joint-N solve). It is the design that

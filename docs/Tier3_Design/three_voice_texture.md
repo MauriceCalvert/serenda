@@ -1,6 +1,9 @@
 # Three-voice texture — the Texture axis, first instance
 
-Status: DESIGN, opened 2026-06-23. Operator rulings TV-1, TV-2 below.
+Status: RETIRED 2026-06-28 — the three-voice Texture program was ear-rejected
+by the operator and excised (the composer is 2-voice again; branch
+`s/excise-3voice`). Kept as a historical design record. Originally DESIGN,
+opened 2026-06-23; operator rulings TV-1, TV-2 below.
 Sibling of `genre_pluralism.md` (the Form axis). This is the **Texture**
 axis of the (Form × Texture × Idiom) space: a change of how many voices
 sound, orthogonal to which formal grammar plans them.

@@ -1,9 +1,9 @@
 """Performance-render audition driver (perf-render P2 evaluation).
 
-Composes the wind sinfonia and a keyboard invention through several render
-targets and prints a per-voice dynamic-CC analysis, so Bob can judge the
-sustained render's aliveness (bloom/taper, balance, wah-wah) and confirm the
-keyboard is unchanged. This is the composition pipeline run as evaluation, not a
+Composes keyboard pieces through several render targets and prints a per-voice
+dynamic-CC analysis, so Bob can judge the sustained render's aliveness
+(bloom/taper, balance, wah-wah) and confirm the keyboard is unchanged. This is
+the composition pipeline run as evaluation, not a
 test (CLAUDE.md Pipeline and Evaluation).
 
     python tools/perf_render_audition.py [--seed 42] [--key C]
@@ -39,14 +39,10 @@ class AuditionCase:
 
 
 CASES: tuple[AuditionCase, ...] = (
-    AuditionCase("sinfonia", "sine_baroque",
-                 "winds, CC1 dynamic + keyswitch (for the eventual SINE render)"),
-    AuditionCase("sinfonia", "gm_soundfont",
-                 "winds, CC11 amplitude (the fluidsynth-audible bloom)"),
     AuditionCase("invention", "pianoteq_harpsichord",
                  "keyboard 2-voice, velocity mode -- MUST be byte-identical (no CC, no roll)"),
     AuditionCase("chaconne", "pianoteq_harpsichord",
-                 "keyboard chordal -- block chords roll (P4)", affect="Klage", key="Am"),
+                 "keyboard 2-voice variation/ground", affect="Klage", key="Am"),
 )
 
 

@@ -179,7 +179,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
     <span class="tab" id="tab-subjects" title="Work on raw material: generate subject candidates seed by seed (cheap, ~10s each), listen to them naked or with their countersubject, save the good ones to a library, and compose full pieces from keepers.">subjects</span>
     <span class="tab" id="tab-yaml" title="Browse and edit any config YAML in the repo. Widgets are inferred from each file's structure; edits can be previewed by composing (shadow — the real file is never touched) or committed back to the file (comments and formatting preserved, with a diff shown first).">yaml</span>
   </span>
-  <label>Ensemble <select id="ensemble" title="The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them. Only consorts whose voice count matches this genre are listed — two-voice genres are keyboard-only."></select></label>
+  <label>Ensemble <select id="ensemble" title="The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them. Only consorts whose voice count matches this genre are listed — a two-voice genre fits the recorder duo."></select></label>
   <label>Genre <select id="genre" title="What kind of piece to compose. Invention: two equal voices in dialogue. Fugue: stricter — the subject must survive overlapping itself (stretto), so subjects are generated more conservatively."></select></label>
   <label>Affekt <select id="affect" title="The piece's emotional character (Affektenlehre). Each affect is a data file bundling a key palette, melodic vocabulary (step/leap behaviour, allowed leaps), note density and a default tension curve. Switching affect changes what kind of subjects the generator writes — and switches the 'affect' knob panel to that file."></select></label>
   <label>Key <select id="homekey" title="Home key of the piece. 'auto' lets the seed pick from the affect's preferred keys; choosing one pins it. Minor keys end in m."></select></label>
@@ -422,9 +422,9 @@ function populateEnsembles() {
     o.value = n; o.textContent = n; sel.appendChild(o);
   }
   sel.value = fitting.includes(want) ? want : "";
-  // No consort fits a two-voice genre (the consorts are three-voice), and a
-  // genre that already pins forces: cannot also take an ensemble (the resolver
-  // forbids both) — grey the control rather than offer a no-op (L021).
+  // A genre that already pins forces: cannot also take an ensemble (the
+  // resolver forbids both) — grey the control rather than offer a no-op (L021).
+  // Every (two-voice) genre otherwise fits the recorder duo.
   applyEnsembleApplicability(fitting.length > 0 && !m.genre_has_forces);
 }
 function applyEnsembleApplicability(applicable) {
@@ -436,7 +436,7 @@ function applyEnsembleApplicability(applicable) {
   // otherwise reads as broken rather than as a deliberate genre gate.
   sel.title = applicable
     ? "The consort that plays the voices. 'default' keeps the genre's own scoring (keyboard, or the consort the genre itself declares). Picking a consort rebinds every voice to a named instrument: the lines are range-clamped to those instruments' compasses (so a few notes can move) and the render mix is re-balanced for them."
-    : "No consort is available for this genre. The shipped consorts are all three-voice, so they fit only the three-voice genres (sinfonia, chorale); this genre's voices play on the keyboard, or it already fixes its own instruments. Switch Genre to sinfonia or chorale to pick a consort.";
+    : "No consort is available for this genre — it already fixes its own instruments (forces:). Other genres play on the keyboard by default, or pick the recorder duo here.";
 }
 
 // #0101: the "Family" (archetype) control steers the imitative subject only;

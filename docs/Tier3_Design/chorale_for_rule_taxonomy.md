@@ -1,6 +1,8 @@
 # CHORAL's Rule Taxonomy (Ebcioğlu): Ideas to Lift
 
-**Status:** design note, deferred. Sibling to `strasheela.md`. Records the
+**Status:** RETIRED 2026-06-28 — the chorale genre / chordal texture was
+excised (branch `s/excise-3voice`). Kept as a historical design note. Sibling
+to `strasheela.md`. Records the
 one durable architectural idea from CHORAL — a *typed* rule taxonomy — and
 how it maps onto Sérenda's already-implicit hard/soft/generator split.
 This is a hygiene-and-organisation lever (like the applicator), not a

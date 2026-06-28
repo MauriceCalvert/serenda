@@ -120,7 +120,7 @@ class Instrument:
     physical_max_leap: int | None = None
     # Notes the carrying actuator can sound at once (1 for a monophonic line,
     # the keyboard hand's polyphony otherwise). The capability port's
-    # simultaneity seam (chordal texture, Phase 3); 1 by default.
+    # hand-reach seam (forces/playability vertical veto); 1 by default.
     max_simultaneous: int = 1
 
     def __post_init__(self) -> None:

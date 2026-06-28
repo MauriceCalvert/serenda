@@ -5,7 +5,7 @@ severity: medium
 scope: src/episode (solve_episode_joint, render_repetition)
 rules: [D010, D013, D008]
 blocked_by: []
-disposition: open
+disposition: superseded
 ---
 
 # The joint solve has no cross-rep boundary veto — a foundation final can parallel into the next rep
@@ -51,3 +51,9 @@ Component of the seven-path build
 §7 G8). Builds on the clean register layer
 [[0111-instrument-capability-must-be-upstream-input]] (the realised frame the
 boundary check measures in).
+
+## Superseded
+
+`solve_episode_joint` was excised on 2026-06-28 (branch `s/excise-3voice`): the
+operator ruled three-voice texture a failure and the composer is 2-voice again.
+There is no joint solve left to add a cross-rep boundary check to.

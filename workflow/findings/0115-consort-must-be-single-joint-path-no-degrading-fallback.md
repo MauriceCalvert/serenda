@@ -5,7 +5,7 @@ severity: medium
 scope: src/episode (render_repetition, render_free_tail, render_middle)
 rules: [D008, D015]
 blocked_by: []
-disposition: open
+disposition: superseded
 ---
 
 # The consort render still has degrading fallbacks — joint-3 must be the single path
@@ -55,3 +55,11 @@ Component of the seven-path build
 Enforces the operator fallback-is-a-sin ruling and couples
 [[0114-joint-solve-cross-rep-parallel-needs-jointboundary]] (the seam parallel the
 single path must close at source rather than via the deleted fallbacks).
+
+## Superseded
+
+The three-voice consort path (`solve_episode_joint` plus the reactive
+`render_middle` interior layer) was excised on 2026-06-28 (branch
+`s/excise-3voice`): the operator ruled three-voice texture a failure, so there is
+no consort joint path to make single. The composer is 2-voice; `render_middle`
+is renamed `render_follower` and keeps only the 2-voice follower prep.

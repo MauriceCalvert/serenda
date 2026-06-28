@@ -8,14 +8,14 @@ it as a track template, and this tool clones it across the piece's voices -- one
 voice per track on its own clean MIDI channel (no channel remapping by hand) --
 then renders via `reaper.exe -renderproject`, which renders and exits on its own.
 
-    # render an existing multitrack .mid through your configured flute track:
-    python tools/reaper_render.py --template flute.RTrackTemplate \
-        --mid output/.../sinfonia_C_42.mid --out mix.wav
+    # render an existing multitrack .mid through your configured recorder track:
+    python tools/reaper_render.py --template recorder.RTrackTemplate \
+        --mid output/.../invention_C_42.mid --out mix.wav
 
     # or compose first, then render:
-    python tools/reaper_render.py --template flute.RTrackTemplate \
-        --genre sinfonia --target berlin_free_orchestra --seed 42 --key C \
-        --out mix.wav
+    python tools/reaper_render.py --template recorder.RTrackTemplate \
+        --genre invention --ensemble baroque_recorder_duo --target vcsl_recorder \
+        --seed 42 --key C --out mix.wav
 
 Pass --no-render to only write the .rpp (inspect it before rendering). The
 REAPER path defaults to the standard Windows install; override with --reaper.
