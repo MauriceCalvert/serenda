@@ -5,7 +5,8 @@ brief to a rendered `.wav`. Unlike `design.md` (which carries the
 musical/architectural rationale with no code references), this document
 names the owning modules and the key functions, so a reader can jump
 from "what happens here" to "where it lives". It is the prose companion
-to the clickable pipeline diagram.*
+to the interactive pipeline page — `compose_pipeline.html` in this
+directory — which renders these stages as a click-through diagram.*
 
 **Snapshot: 2026-06-28.** The stage SEQUENCE, module ownership, and the
 A005 boundary are stable architecture. The `file:line` anchors are a

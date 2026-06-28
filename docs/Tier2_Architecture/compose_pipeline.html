@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sérenda — the compose pipeline</title>
+<style>
+  :root{
+    --bg:#faf9f5; --card:#fff; --ink:#1f1f1d; --muted:#6b6a65; --line:#e3e1d8;
+    --teal:#0f6e56; --teal-bg:#e1f5ee; --teal-line:#5dcaa5;
+    --coral:#8f3a1d; --coral-bg:#faece7; --coral-line:#f0997b;
+    --gray:#444441; --gray-bg:#f1efe8; --gray-line:#b4b2a9;
+    --code:#3c3489; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1b1b19; --card:#262624; --ink:#ECEAE3; --muted:#9b9a92; --line:#393936;
+      --teal:#5dcaa5; --teal-bg:#0e3a2f; --teal-line:#0f6e56;
+      --coral:#f0997b; --coral-bg:#3a2015; --coral-line:#8f3a1d;
+      --gray:#cfcdc4; --gray-bg:#2e2e2b; --gray-line:#5f5e5a;
+      --code:#afa9ec; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1140px;margin:0 auto;padding:28px 20px 60px;}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);margin:0 0 16px;max-width:70ch;}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 6px;font-size:13px;color:var(--muted);}
+  .legend b{font-weight:600}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  .hint{font-size:13px;color:var(--muted);margin:10px 0 22px;}
+  .hint kbd{font:inherit;background:var(--gray-bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr);gap:26px;align-items:start;}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+
+  .region{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px;}
+  .stages{display:flex;flex-direction:column;gap:9px;}
+  .step{display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gray-line);
+    border-radius:11px;padding:11px 13px;color:inherit;box-shadow:var(--shadow);transition:transform .08s,border-color .12s;}
+  .step:hover{transform:translateX(2px)}
+  .step:focus-visible{outline:2px solid var(--code);outline-offset:2px}
+  .step .badge{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;
+    background:var(--gray-bg);color:var(--gray);}
+  .step .tt{font-weight:600;font-size:14px}
+  .step .ss{font-size:12.5px;color:var(--muted)}
+  .step.c{border-left-color:var(--teal-line)} .step.c .badge{background:var(--teal-bg);color:var(--teal)}
+  .step.p{border-left-color:var(--coral-line)} .step.p .badge{background:var(--coral-bg);color:var(--coral)}
+  .step.active{border-color:var(--code);box-shadow:0 0 0 2px var(--code) inset,var(--shadow)}
+
+  .boundary{margin:14px 0;padding:11px 14px;border:1px dashed var(--gray-line);border-radius:11px;
+    background:var(--gray-bg);text-align:center;}
+  .boundary .bt{font-weight:700} .boundary .bs{font-size:12.5px;color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card)}
+  .chip.c{background:var(--teal-bg);color:var(--teal);border-color:var(--teal-line)}
+  .chip.p{background:var(--coral-bg);color:var(--coral);border-color:var(--coral-line)}
+  .chip.g{background:var(--gray-bg);color:var(--gray);border-color:var(--gray-line)}
+  .lbl{font-size:12px;color:var(--muted);margin:16px 0 7px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+  .panel{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;box-shadow:var(--shadow);min-height:200px;}
+  .panel .pn{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+  .panel h2{font-size:20px;margin:3px 0 10px}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .pill{font-size:12px;font-weight:600;border-radius:7px;padding:3px 9px}
+  .pill.det{background:var(--teal-bg);color:var(--teal)}
+  .pill.rnd{background:var(--coral-bg);color:var(--coral)}
+  .pill.mod{background:var(--gray-bg);color:var(--gray);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .pill.mod a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--gray-line)}
+  .pill.mod a:hover{border-bottom-style:solid;color:var(--code)}
+  .panel p{margin:0 0 12px}
+  .panel .h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+  .io{display:grid;grid-template-columns:1fr;gap:6px}
+  .io div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+  .io span{font-size:11px;font-weight:700;color:var(--muted);display:block;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  ul{margin:0;padding-left:18px} li{margin:4px 0}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--code);
+    background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap}
+  a.reflink{text-decoration:none}
+  a.reflink:hover code{border-color:var(--code);box-shadow:0 0 0 1px var(--code)}
+  a.reflink code{cursor:pointer}
+  .fn{margin:5px 0} .fn b{font-weight:600} .fn .r{color:var(--muted);font-size:13px}
+  .rng{background:var(--bg);border-left:3px solid var(--coral-line);border-radius:0 8px 8px 0;padding:9px 12px;font-size:13.5px}
+  .laws{display:flex;flex-wrap:wrap;gap:6px}
+  a.law{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;text-decoration:none;
+    background:var(--gray-bg);color:var(--gray);border:1px solid var(--gray-line);border-radius:6px;padding:2px 8px;cursor:pointer}
+  a.law:hover{color:var(--code);border-color:var(--code)}
+  footer{margin-top:34px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  footer a{color:var(--code)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sérenda — the compose pipeline</h1>
+  <p class="sub">From one YAML brief to one performance. The <code>.note</code> file is the A005 boundary: everything above it is deterministic per seed; everything below may use randomness without changing the engraved score.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:#1D9E75"></i><b>Compose &amp; engrave</b> — deterministic</span>
+    <span><i class="sw" style="background:#D85A30"></i><b>Perform &amp; render</b> — RNG allowed</span>
+    <span><i class="sw" style="background:#888780"></i>artifact / diagnostic</span>
+  </div>
+  <p class="hint">Click any numbered step to drill into it. <kbd>←</kbd> <kbd>→</kbd> step through stages. Inside a step, <b>file refs and law chips are links</b> (open in a new tab).</p>
+
+  <div class="grid">
+    <div class="flow">
+      <div class="region">① Compose &amp; engrave · deterministic per seed</div>
+      <div class="stages" id="composeStages"></div>
+
+      <div class="boundary">
+        <div class="bt"><code style="white-space:normal">.note</code> — engraved score</div>
+        <div class="bs">byte-reproducible · A005 boundary · written by
+          <a class="reflink" href="../../src/exordium/exordium_writer.py" target="_blank" rel="noopener" title="open src/exordium/exordium_writer.py"><code>_write_note (exordium_writer.py:1026)</code></a></div>
+      </div>
+
+      <div class="region">② Perform &amp; render · RNG allowed, score fixed</div>
+      <div class="stages" id="performStages"></div>
+
+      <div class="lbl">Artifacts — output/lab/run-NNNN</div>
+      <div class="row">
+        <span class="chip c">.note</span><span class="chip p">.mid</span>
+        <span class="chip p">.wav</span><span class="chip g">.trace</span>
+      </div>
+      <div class="lbl">Listen &amp; diagnose</div>
+      <div class="row">
+        <span class="chip g">Bob — listens by ear</span>
+        <span class="chip g">Chaz — diagnoses the build</span>
+      </div>
+    </div>
+
+    <aside class="panel" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <footer>
+    Snapshot 2026-06-28. Stage sequence, module ownership and the A005 boundary are stable; the
+    <code>file:line</code> anchors are a convenience and may drift — re-derive from <code>compose()</code> in
+    <a href="../../src/driver.py" target="_blank" rel="noopener">src/driver.py</a>. Prose companion:
+    <a href="compose_pipeline.md" target="_blank" rel="noopener">compose_pipeline.md</a>. Laws:
+    <a href="../Tier1_Normative/laws.md" target="_blank" rel="noopener">Tier1_Normative/laws.md</a>.
+    Source-verified by a 9-stage parallel read plus an accuracy-critic pass.
+  </footer>
+</div>
+
+<script>
+// --- relative-link helpers (page lives at docs/Tier2_Architecture/) ---
+const ROOT='../../';                                  // -> repo root
+const LAWS_HREF='../Tier1_Normative/laws.md';         // -> docs/Tier1_Normative/laws.md
+const LAWS={
+ A001:[5,'If-chains forbidden, use declarative rules'],
+ A003:[7,'Rules are data (YAML)'],
+ A004:[8,'Repeats are performance, not composition'],
+ A005:[9,'RNG in planner, determinism in executor'],
+ A006:[10,'Domain logic independent of infrastructure (ports/adapters)'],
+ A007:[11,'DRY'],
+ D010:[24,'Guards detect, generators prevent'],
+ D012:[26,'Guard scoping: parallels are errors; cadence-scoped rules downgraded to warnings elsewhere'],
+ D013:[27,'Parallel motion checked at common offsets, not attack points'],
+ D015:[29,'Abort only on instability; a musical fault is logged, never aborts'],
+ L025:[57,'Octave must be explicit; no proximity inference'],
+ R015:[82,'Passing dissonances approached and left by step; suspensions resolve down'],
+ R016:[84,'Time-window contract: renderers truncate notes past the section end'],
+};
+function repoRel(p){return (p.indexOf('src/')===0||p.indexOf('tools/')===0)?p:'src/'+p;}
+function srcLink(label){                               // 'brief/brief_resolver.py:47'
+  const path=repoRel(label.split(':')[0]);
+  return '<a class="reflink" href="'+ROOT+path+'" target="_blank" rel="noopener" title="open '+path+'"><code>'+label+'</code></a>';
+}
+function modLink(pair){                                // ['exordium','src/exordium']
+  return '<a href="'+ROOT+pair[1]+'" target="_blank" rel="noopener" title="open '+pair[1]+'">'+pair[0]+'</a>';
+}
+function lawChip(id){
+  const L=LAWS[id], tip=(L?id+' — '+L[1]+' (laws.md:'+L[0]+')':id).replace(/"/g,'&quot;');
+  return '<a class="law" href="'+LAWS_HREF+'" target="_blank" rel="noopener" title="'+tip+'">'+id+'</a>';
+}
+
+const STAGES=[
+ {n:1,ph:'c',title:'Resolve brief',mod:[['src/brief','src/brief']],sub:'YAML + brief → ResolvedBrief',det:'pre',
+  summary:'Loads the genre and affect YAML, overlays the operator brief, validates every field against closed sets, and freezes a ResolvedBrief that pins every global specification for all downstream stages.',
+  io:['operator brief dict + genre / affect / instrument / ensemble YAML','ResolvedBrief — seed, home key, mode, metre, voice count, key path, instrument profile, forces / ensemble'],
+  funcs:[['resolve','brief/brief_resolver.py:47','orchestrates load, overlay, validation, key resolution, construction'],['resolve_journey','planner/key_journey_resolver.py:40','Roman-numeral labels → concrete keys relative to home key'],['compose (caller)','driver.py:706','top-level driver entry']],
+  rng:'The seed is first consumed here — Random(seed) draws the home key (≈355), exordium recipe (≈368) and archetype (≈422); journey labels draw from seed + SEED_FORM_JOURNEY_SALT. Planning only; nothing downstream re-draws.',
+  gotchas:['Ensemble supersedes forces (operator ruling 2026-06-26): the ensemble binding feeds the compass clamp so .note stays byte-identical.','The chosen composition_model gates which knobs are validated — figuration models skip subject/answer geometry.'],
+  laws:['A005']},
+
+ {n:2,ph:'c',title:'Choose Form model',mod:[['src/composition_model','src/composition_model']],sub:'registry → Form grammar',det:'pre',
+  summary:'Registry dispatch picks the Form-axis grammar (imitative, figuration, periodic, variation, chordal) by name. The chosen strategy builds the section plan, validates its invariants and builds the harmonic grid.',
+  io:['ResolvedBrief (model name), pair | None, Scoring, arc, cadences, key journey','PlanSections (entries / episodes / figurations, harmonic grid) feeding the FormalPlan'],
+  funcs:[['get_model','composition_model/__init__.py:29','registry dispatcher; raises on unknown; enforces A001'],['ImitativeModel.build_sections','composition_model/imitative.py:180','concrete strategy: entries, episodes, invariants, grid'],['model.build_sections (call)','planner/formal_planner.py:163','invoked with the seeded content_rng']],
+  rng:'The surface-content variety stream (SEED_CONTENT_VARIANT_SALT, salted to decorrelate from the form and cadence draws) is passed to the model as content_rng. Periodic consumes it; the others ignore it.',
+  gotchas:['A001 — registry-only dispatch; no model branching in orchestrators.','Each model owns its section grammar and its invariant subset (Form × Texture × Forces × Idiom).'],
+  laws:['A001','A005']},
+
+ {n:3,ph:'c',title:'Generate subject',mod:[['src/subject_generator','src/subject_generator']],sub:'CP-SAT · seed → RNG',det:'pre',
+  summary:'For imitative models, runs the full CP-SAT pipeline: harmonic skeleton → kopfmotiv rhythm enumeration → kopfmotiv search → answer → countersubject (twice for three voices) → pair quality gating. Figuration models return None and build their own figuration later.',
+  io:['ResolvedBrief (seed, metre, subject length, voice count, interval vocabulary, …)','GeneratedSubjectPair — subject / answer / CS degrees, durations, pitch levels, transforms, zones, cell catalogue, stretto offset'],
+  funcs:[['generate','subject_generator/generate.py:1110','public API; deterministic retry loop, lowest-index passer wins'],['_generate_raw','subject_generator/generate.py:164','derive per-attempt seeds, run the CP-SAT pipeline'],['_prepare_seed','subject_generator/generate.py:238','per-seed setup: skeleton, rhythm enum, kopfmotiv search'],['generate_countersubject','subject_generator/countersubject.py:145','CP-SAT solve for the CS with the prefix fixed']],
+  rng:'base_rng = Random(brief.seed) (line 180) derives SEED_COUNT attempt seeds; each Random(seed) (line 247) drives skeleton choice, kopfmotiv search, CS solves and the codetta draw. No unseeded random(). Output is byte-identical per seed.',
+  gotchas:['The D013 / R015 statement-walk feasibility gate lives in the generator (≈931–1041) — a pair never escapes with octave-invariant parallels or unprepared dissonances.','Gesture-seeded subjects carry realised pitch-level coupling into the CS solver (#0028); enumerated subjects are zero-coupled (byte-identical legacy).'],
+  laws:['A005','D010','D013']},
+
+ {n:4,ph:'c',title:'Plan the form',mod:[['src/planner','src/planner']],sub:'arc · keys · cadences',det:'pre',
+  summary:'formal_planner.plan() assembles the complete FormalPlan: the dramaturgic arc (tension curve, climax bar, register apices), the key journey with bar allocation, cadence placement and selection, the harmonic grid, and — for consorts — the texture-function schedule (voice roles per phrase via a constrained DP).',
+  io:['ResolvedBrief, GeneratedSubjectPair | None, Scoring, tension_curve name','FormalPlan — entries, episodes, cadences, figurations, harmonic grid, arc, function schedule'],
+  funcs:[['formal_planner.plan','planner/formal_planner.py:86','the orchestrator; seeds all form draws, delegates to the model'],['arc_planner.plan_arc','planner/arc_planner.py:61','arc from a named tension-curve template (YAML)'],['build_function_schedule','planner/function_preferences.py:443','consort role assignment per phrase (lead / follow / inner / lowest)']],
+  rng:'All remaining form RNG is consumed here, via salted draws: form bars (SEED_FORM_BARS_SALT), key-arrival jitter (SEED_FORM_JITTER_SALT), cadence variant (SEED_CADENCE_VARIANT_SALT), content variant (SEED_CONTENT_VARIANT_SALT) and the function schedule (seed XOR SEED_FORM_FUNCTION_SALT). After this stage the plan is fully decided.',
+  gotchas:['Tension curves are YAML templates (A003), not hard-coded; the brief field or affect default selects the curve.','model.plan_spine / build_sections are strategy methods; periodic and variation override the spine for binary form.'],
+  laws:['A005','A003']},
+
+ {n:5,ph:'c',title:'Render the lines',mod:[['exordium','src/exordium'],['entry','src/entry'],['cadence','src/cadence'],['episode','src/episode']],sub:'deterministic executors',det:'pre',
+  summary:'Executes the plan into absolute-time Note objects (onset, duration, MIDI pitch, voice, degree). Four renderers run in sequence; their outputs are concatenated and sorted by (onset, voice). The episode renderer is a second CP-SAT solve.',
+  io:['FormalPlan, GeneratedSubjectPair, ResolvedBrief, Scoring, bar_length','list[Note] — four lists concatenated and sorted by (onset, voice)'],
+  funcs:[['render_exordium','exordium/exordium_section.py:38','the exposition: subject, answer, CS statements'],['render_entry','entry/entry_renderer.py:105','development / peroration entries (statement, inversion, stretto, fragmentation)'],['render_cadence','cadence/cadence_renderer.py:128','formulaic cadence stamps (PAC / HC / IAC / DC)'],['render_episode','episode/episode_renderer.py:187','adaptive episodes (repetition + free-tail solver) with seam guards']],
+  rng:'None — fully deterministic execution. No random import appears in any of the four renderer files (A005).',
+  gotchas:['Cadences render BEFORE episodes (seam contract #0008) so the episode solver can see the boundary verticals and avoid parallel seams.','Every pitch is explicit (degree, octave) — L025; octave-in-compass seating reads the planner octaves, never re-inferring from proximity. R016 windows are asserted.'],
+  laws:['A005','L025','R016']},
+
+ {n:6,ph:'c',title:'Check & score',mod:[['checker','src/checker'],['scorer','src/scorer']],sub:'validate · dashboard, no gate',det:'pre',
+  summary:'Validates the rendered piece (hard faults, severity-tiered) and computes an evaluation dashboard. Neither aborts the piece: the checker reports faults (errors gate acceptance downstream, warnings stay in the trace); the scorer is purely informational.',
+  io:['all_notes, metre, home_key, harmonic grid, sections, voice ranges','faults: list[PieceFault] + scores: PieceScores (smoothness, harmonic quality, key correlation)'],
+  funcs:[['check_piece','checker/piece_checker.py:88','detects all hard faults; severity-tiers per D012'],['for_simultaneous_pairs','checker/piece_checker.py:767','the sustain-aware common-offset pair sampler (A007), shared with at-source generators'],['score_piece','scorer/evaluation_scorer.py:49','dashboard (never fails): smoothness, harmonic quality, key correlation']],
+  rng:'None.',
+  gotchas:['D012 severity is contextual — unprepared dissonance is an error at cadences, a warning elsewhere; the checker is the sole authority.','Only error-severity faults gate acceptance; warnings are traced but not gating.'],
+  laws:['D012','A007','D015']},
+
+ {n:7,ph:'p',title:'Humanise',mod:[['src/humanisation','src/humanisation']],sub:'rubato · velocity · RNG ok',det:'post',
+  summary:'Reshapes the mechanical notes into a performance: micro-timing (rubato, agogic, melodic lead, motor), velocity dynamics (phrase envelope, metric weight, harmonic tension, contour, balance) and articulation (duration gating). An intensity (0–1) interpolates every adjustment toward neutral, so a render is replayable at any intensity without recomposing.',
+  io:['mechanical notes, HumanisationProfile, metre, tempo, phrase / thematic spans, intensity','HumanisedNote list (+ optional articulation labels for keyswitch libraries)'],
+  funcs:[['humanise_with_labels','humanisation/engine.py:118','entry point; runs analysis then the three passes'],['apply_timing','humanisation/timing.py:259','rubato, agogic, melodic-lead and motor models reshape onsets'],['apply_dynamics','humanisation/dynamics.py:156','scales velocity by phrase / metre / tension / contour / balance'],['apply_articulation','humanisation/articulation.py:120','context-driven duration gating'],['build_contexts','humanisation/analysis.py:478','derives per-note metric / melodic / harmonic / phrase context']],
+  rng:'The one sanctioned post-boundary RNG exception (operator ruling 2026-06-22): A005 bounds the engraved music, not the performance. The shipped code is still deterministic per intensity — no stochastic-drift model is built yet (plan item C3) — but render-time RNG is permitted here.',
+  gotchas:['Domain-decoupled via a SourceNote protocol (A006) — portable, takes phrase / thematic structure as parameters.','The .note is written from the mechanical events BEFORE humanisation reshapes the MIDI events.'],
+  laws:['A005','A006']},
+
+ {n:8,ph:'p',title:'Render MIDI + mix',mod:[['mix','src/mix'],['exordium','src/exordium']],sub:'forces: harpsichord / consort',det:'post',
+  summary:'Turns the (optionally humanised) events into a .mid — program changes, notes, optional CC curves, chord roll, keyswitch — and applies the consort ducking / lead mix plan. Writes both the mechanical .note and the performed .mid.',
+  io:['mechanical all_notes, humanise profile, RenderTarget | None, EnsembleMix | None, FunctionSchedule, intensity','.mid + .note + humanise sidecar JSON'],
+  funcs:[['humanise_events_and_labels_from_sidecar','driver.py:461','applies the humanisation pass (the RNG-exception locus)'],['_write_mid','exordium/exordium_writer.py:902','emits MIDI: programs, notes, optional CC + ducking, chord-roll / keyswitch (called from driver ≈1021)'],['resolve_mix_plan','mix/resolve.py:317','per-voice lead spans + level rides from ensemble + function schedule'],['_apply_keyswitch_phrasing','exordium/exordium_writer.py:710','reshapes note lengths from articulation labels (keyswitch mode only)']],
+  rng:'None beyond the humanisation it invokes (deterministic per intensity, no seed).',
+  gotchas:['Repeats (A004) are expanded here, post-humanisation — the .note is composed once, the .mid performs the repeat twice.','The mix (ducking / lead timeline) fires for consorts only; keyboard carries no mix and stays byte-identical to legacy.'],
+  laws:['A005','A004']},
+
+ {n:9,ph:'p',title:'Synthesize audio',mod:[['tools/lab','tools/lab'],['reaper_render','tools/reaper_render.py']],sub:'fluidsynth · REAPER + Sforzando',det:'post',
+  summary:'Converts the .mid to audio. The fast / free path runs FluidSynth with a named soundfont; the consort path assembles a REAPER project from per-voice track templates and renders it headless (Plogue Sforzando recorder consort).',
+  io:['mechanical MIDI events; RenderTarget; optional control curves / labels; MixPlan; soundfont name','.wav (FluidSynth) · .rpp project (REAPER)'],
+  funcs:[['render_wav','tools/lab/lab_core.py:763','render .mid → .wav via FluidSynth, cached per (mid, soundfont)'],['_fluidsynth','tools/lab/lab_core.py:838','invokes fluidsynth.exe headless (16-bit PCM)'],['build_project','tools/reaper_render.py:358','assembles the .rpp from per-voice tracks + optional reverb aux']],
+  rng:'None — pure synthesis.',
+  gotchas:['The two render paths never mix; the ensemble decides which.','Render faults never raise — they are reported and traced (D015).'],
+  laws:['A005','D015']},
+];
+
+const $=s=>document.querySelector(s);
+function fnHtml(f){return '<div class="fn"><b>'+f[0]+'</b> · '+srcLink(f[1])+'<br><span class="r">'+f[2]+'</span></div>';}
+function detail(s){
+  const detPill = s.det==='pre'
+    ? '<span class="pill det">deterministic · pre-.note</span>'
+    : '<span class="pill rnd">RNG allowed · post-.note</span>';
+  return ''
+    + '<div class="pn">STAGE '+s.n+'</div><h2>'+s.title+'</h2>'
+    + '<div class="pills"><span class="pill mod">'+s.mod.map(modLink).join(' · ')+'</span>'+detPill+'</div>'
+    + '<p>'+s.summary+'</p>'
+    + '<div class="io"><div><span>in</span>'+s.io[0]+'</div><div><span>out</span>'+s.io[1]+'</div></div>'
+    + '<div class="h">Key functions</div>'+s.funcs.map(fnHtml).join('')
+    + '<div class="h">Randomness / determinism</div><div class="rng">'+s.rng+'</div>'
+    + '<div class="h">Notes</div><ul>'+s.gotchas.map(g=>'<li>'+g+'</li>').join('')+'</ul>'
+    + '<div class="h">Governing laws</div><div class="laws">'+s.laws.map(lawChip).join('')+'</div>';
+}
+let current=1;
+function select(n){
+  current=n;
+  const s=STAGES.find(x=>x.n===n);
+  $('#detail').innerHTML=detail(s);
+  document.querySelectorAll('.step').forEach(b=>b.classList.toggle('active',+b.dataset.n===n));
+  if(window.matchMedia('(max-width:860px)').matches) $('#detail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function card(s){
+  const b=document.createElement('button');
+  b.className='step '+s.ph; b.dataset.n=s.n; b.type='button';
+  b.innerHTML='<span class="badge">'+s.n+'</span><span><span class="tt">'+s.title+'</span><br><span class="ss">'+s.sub+'</span></span>';
+  b.addEventListener('click',()=>select(s.n));
+  return b;
+}
+STAGES.forEach(s=>{(s.n<=6?$('#composeStages'):$('#performStages')).appendChild(card(s));});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') select(current%9+1);
+  if(e.key==='ArrowLeft') select((current+7)%9+1);
+});
+select(1);
+</script>
+</body>
+</html>
