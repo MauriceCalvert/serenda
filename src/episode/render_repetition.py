@@ -115,13 +115,6 @@ def _render_repetition(
     follower_voice: int = _pair_other(leader_voice)
 
     rep_onset: Fraction = episode_onset + cumulative_offset
-    # F4b: the contrapuntal-function row governing the phrase this rep falls in
-    # (one function per voice/slot), or None for the keyboard / duet path (no
-    # schedule -> the joint solve realises every voice as lead, byte-identical).
-    func_row: tuple[str, ...] | None = (
-        ctx.function_plan.row_at(rep_onset)
-        if ctx.function_plan is not None else None
-    )
     is_last_rep: bool = (r == spec.repetition_count - 1)
     has_free_tail: bool = spec.target_pitch_level is not None
     rep_end: Fraction = min(

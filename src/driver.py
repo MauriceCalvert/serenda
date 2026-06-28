@@ -47,7 +47,6 @@ from common.domain import (
 )
 from composition_model import get_model
 from planner.function_preferences import build_function_schedule
-from planner.function_schedule import ScheduledFunctions
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
@@ -821,12 +820,9 @@ def compose(
     sections: list[PieceSection] = _plan_sections(plan=plan)
 
     # F4b: the contrapuntal-function schedule (voice x phrase -> function, the
-    # Texture function/role layer). A CONSORT (voices on distinct bodies) draws
-    # the seed-varied preference schedule and drives its joint solve with it; a
-    # keyboard (shared body) gets the inert default and is NEVER wired into the
-    # joint solve (function_plan stays None), so the corpus is byte-identical.
-    # The schedule is paired with the exact phrase grid for render-time row
-    # lookup; the plan carries it for the trace.
+    # Texture function/role layer). Built for the render-mix lead timeline (the
+    # performance render foregrounds the lead voice) and carried on the plan for
+    # the trace; paired with the exact phrase grid for render-time row lookup.
     phrase_grid: list[tuple[Fraction, Fraction, bool]] = _phrase_bounds(
         sections=sections, total_whole=plan.total_bars * bl,
     )
@@ -838,13 +834,6 @@ def compose(
         rng=random.Random(brief.seed ^ SEED_FORM_FUNCTION_SALT),
     )
     plan = dataclasses.replace(plan, function_schedule=function_schedule)
-    function_plan: ScheduledFunctions | None = (
-        ScheduledFunctions(
-            schedule=function_schedule,
-            phrase_spans=tuple((s, e) for s, e, _c in phrase_grid),
-        )
-        if is_consort else None
-    )
 
     # Episodes render in TIME order — the only adaptive renderer, so
     # by the time an episode renders, everything before it (stamps
@@ -868,7 +857,6 @@ def compose(
             bar_length=bl,
             metre=brief.metre,
             harmonic_grid=plan.harmonic_grid,
-            function_plan=function_plan,
             prev_seam=_last_vertical_before(notes=all_notes, boundary=ep_start),
             next_seam=(
                 _first_vertical_within(

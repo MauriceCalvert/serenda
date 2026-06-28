@@ -16,7 +16,6 @@ never from one another, so the import graph stays a DAG.
 from __future__ import annotations
 
 from fractions import Fraction
-from typing import TYPE_CHECKING
 
 from common.domain import (
     EpisodeSpec,
@@ -27,8 +26,6 @@ from common.domain import (
 )
 from episode.episode_solver import load_solver_config
 
-if TYPE_CHECKING:
-    from planner.function_schedule import ScheduledFunctions
 from episode.episode_planner import _statement_span
 from episode.rhythm_transform import (
     TransformSpec,
@@ -168,7 +165,6 @@ def render_episode(
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
-    function_plan: "ScheduledFunctions | None" = None,
     prev_seam: dict[int, int] | None = None,
     next_seam: dict[int, int] | None = None,
 ) -> list[Note]:
@@ -233,7 +229,6 @@ def render_episode(
         statement_span=statement_span, exchange_at=exchange_at,
         episode_onset=episode_onset, episode_end=episode_end,
         top_voice=top_voice, bottom_voice=bottom_voice,
-        function_plan=function_plan,
     )
 
     for r in range(spec.repetition_count):
