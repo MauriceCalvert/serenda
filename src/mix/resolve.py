@@ -12,10 +12,9 @@ Two builders:
 - ``static_mix_plan`` (M1/M2) pins one lead voice for the whole piece -- today's
   ``voice 0``. It proves the instrument-mix + duck machinery while reproducing the
   hand-tuned BFO render byte-for-byte.
-- ``resolve_mix_plan`` (M3) builds the lead spans from the composition's
-  ``FunctionSchedule x phrase_grid`` (the lead timeline already exists -- design
-  section 5), with the stretto subject-statement exemption. That is the
-  structural, time-varying duck the operator asked for.
+- ``resolve_mix_plan`` (M3) builds the lead spans from the most-recent subject
+  entry per phrase (the lead timeline), with the subject-statement exemption.
+  That is the structural, time-varying duck the operator asked for.
 
 Pure: a ``MixPlan`` is a deterministic function of the ensemble + the plan (no
 RNG -- the mix sits past the A005 engraving boundary, spec section 6).
@@ -24,7 +23,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from common.constants import HUMANISATION_TICKS_PER_WHOLE
-from common.domain import EntrySpec, FunctionSchedule
+from common.domain import EntrySpec
 from mix.ensemble import Balance, DuckTreatment, EnsembleMix
 from mix.instrument_mix import InstrumentMix
 
@@ -151,24 +150,31 @@ def _merge_intervals(
 
 
 def lead_timeline(
-    function_schedule: FunctionSchedule,
+    entries: list[EntrySpec],
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
+    bar_length: Fraction,
 ) -> list[tuple[Fraction, Fraction, int]]:
     """The lead timeline (spec section 4.1): ``(span_lo, span_hi, leader)`` per
-    phrase, the function schedule projected through the phrase grid. The schedule
-    guarantees EXACTLY one lead per phrase, so the timeline is total and gapless --
-    there is no fallback case. ``LeadSchedule`` / ``entries.lead_voice`` are NOT
-    consulted for the lead; the function schedule subsumes them (design section
-    5)."""
-    assert function_schedule.phrase_count == len(phrase_grid), (
-        f"lead_timeline: {function_schedule.phrase_count} schedule rows but "
-        f"{len(phrase_grid)} phrases -- they must align (the schedule was drawn "
-        f"over this grid)"
+    phrase. The leader of a phrase is the lead voice of the most recent subject
+    ENTRY -- the foreground follows whoever last took the subject (#0108: track
+    the active material, not a fixed function-lead). A subject-free genre names
+    no entries, so voice 0 (the figural top) leads -- the historical static
+    default. The outright subject-statement exemption is added on top in
+    ``resolve_mix_plan`` (``entry_lead_intervals``)."""
+    if not entries:
+        return [(lo, hi, 0) for lo, hi, _cad in phrase_grid]
+    starts: list[tuple[Fraction, int]] = sorted(
+        ((e.bar - 1) * bar_length, e.lead_voice) for e in entries
     )
-    return [
-        (lo, hi, function_schedule.lead_for(phrase_index=p))
-        for p, (lo, hi, _cad) in enumerate(phrase_grid)
-    ]
+    out: list[tuple[Fraction, Fraction, int]] = []
+    for lo, hi, _cad in phrase_grid:
+        leader: int = starts[0][1]
+        for start, lv in starts:
+            if start > lo:
+                break
+            leader = lv
+        out.append((lo, hi, leader))
+    return out
 
 
 def entry_lead_intervals(
@@ -317,7 +323,6 @@ def _dedupe_increasing(
 def resolve_mix_plan(
     ensemble_mix: EnsembleMix,
     *,
-    function_schedule: FunctionSchedule,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     entries: list[EntrySpec],
     bar_length: Fraction,
@@ -325,13 +330,13 @@ def resolve_mix_plan(
     total: Fraction,
 ) -> MixPlan:
     """The M3 resolver (spec section 4): build each voice's LEAD spans from the
-    lead timeline (``function_schedule x phrase_grid``) plus the stretto
-    subject-statement exemption, and its dB level ride. The duck now follows
-    whoever holds the material -- the structural, time-varying balance the operator
-    asked for. Pure (deterministic past the A005 boundary, section 6)."""
+    lead timeline (the most-recent subject entry per phrase) plus the
+    subject-statement exemption, and its dB level ride. The duck follows whoever
+    holds the material -- the structural, time-varying balance the operator asked
+    for. Pure (deterministic past the A005 boundary, section 6)."""
     assert total > 0, f"resolve_mix_plan: total must be > 0, got {total}"
     timeline: list[tuple[Fraction, Fraction, int]] = lead_timeline(
-        function_schedule, phrase_grid)
+        entries, phrase_grid, bar_length)
     exempt_by_voice: dict[int, tuple[tuple[Fraction, Fraction], ...]] = (
         entry_lead_intervals(entries, bar_length))
     # The union of every voice's subject statements: where ANY voice speaks the

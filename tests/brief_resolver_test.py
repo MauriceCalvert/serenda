@@ -172,7 +172,7 @@ def check_ensemble_and_forces_are_mutually_exclusive(dirs):
             affects_dir=dirs["affects_dir"],
             brief={"genre": "invention",
                    "forces": ["flute_concert", "bassoon"],
-                   "ensemble": "bfo_wind_trio"},
+                   "ensemble": "baroque_recorder_duo"},
         )
 
 

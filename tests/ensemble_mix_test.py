@@ -102,11 +102,11 @@ def check_binding_exposes_no_render_attribute() -> None:
 
 
 def check_load_splits_into_two_surfaces() -> None:
-    binding, mix = load_ensemble("bfo_wind_trio", voice_count=3)
+    binding, mix = load_ensemble("baroque_recorder_duo", voice_count=2)
     assert isinstance(binding, EnsembleBinding) and isinstance(mix, EnsembleMix)
-    assert binding.instruments == ("flute_concert", "oboe_damore", "bassoon")
+    assert binding.instruments == ("recorder_alto", "recorder_bass")
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
-    assert mix.pans == (-0.2, 0.2, 0.0)
+    assert mix.pans == (-0.2, 0.2)
     # the render surface carries the duck treatment (M3 re-apportioned: -5 dB level
     # ride + a 6-velocity bite; the overlap-glide fills are the approved BFO accomp)
     assert mix.balance.duck.level_db == -5.0
@@ -117,7 +117,7 @@ def check_load_splits_into_two_surfaces() -> None:
 
 def check_rejects_voice_count_mismatch() -> None:
     with pytest.raises(AssertionError):
-        load_ensemble("bfo_wind_trio", voice_count=2)
+        load_ensemble("baroque_recorder_duo", voice_count=3)
 
 
 def check_scoring_function_rejects_an_ensemble_mix() -> None:
@@ -125,6 +125,6 @@ def check_scoring_function_rejects_an_ensemble_mix() -> None:
     # handing it the render-facing EnsembleMix is the A005-boundary breach the
     # isinstance gate prevents. Falsifiable: drop the gate and this stops raising.
     from driver import scoring_from_ensemble
-    _binding, mix = load_ensemble("bfo_wind_trio", voice_count=3)
+    _binding, mix = load_ensemble("baroque_recorder_duo", voice_count=2)
     with pytest.raises(AssertionError):
         scoring_from_ensemble(mix)

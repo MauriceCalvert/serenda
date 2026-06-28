@@ -379,10 +379,10 @@ def check_meta_lists_ensembles_with_voice_counts() -> None:
     # count the UI matches against the genre's voice_count.
     ensembles: dict = lab_core.meta()["ensembles"]
     assert isinstance(ensembles, dict) and ensembles, "meta() lists no ensembles"
-    # The shipped recorder consort is a three-voice binding.
-    assert ensembles.get("baroque_recorder_consort") == 3, (
-        f"baroque_recorder_consort should bind 3 voices, got "
-        f"{ensembles.get('baroque_recorder_consort')!r}"
+    # The shipped recorder duo is a two-voice binding.
+    assert ensembles.get("baroque_recorder_duo") == 2, (
+        f"baroque_recorder_duo should bind 2 voices, got "
+        f"{ensembles.get('baroque_recorder_duo')!r}"
     )
     # The scan agrees with the file on disk for every entry (no stale count).
     for name, vc in ensembles.items():

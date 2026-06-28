@@ -13,8 +13,8 @@ from mix.ensemble import load_ensemble
 from mix.resolve import static_mix_plan
 
 _BFO = load_target("berlin_free_orchestra")   # cc + keyswitch
-_, _ENSEMBLE_MIX = load_ensemble("bfo_wind_trio", voice_count=3)
-# voice 0 leads, voices 1/2 duck -- the M1/M2 static role.
+_, _ENSEMBLE_MIX = load_ensemble("baroque_recorder_duo", voice_count=2)
+# voice 0 leads, voice 1 ducks -- the M1/M2 static role.
 _MIX = static_mix_plan(_ENSEMBLE_MIX, lead_voice=0, total=Fraction(4))
 
 

@@ -8,9 +8,7 @@ from fractions import Fraction
 from common.constants import (
     DEFAULT_TEMPO_BPM,
     FIGURATION_LEAD_ROLES,
-    FUNCTIONS,
     HUMANISATION_DEFAULT_INTENSITY,
-    LEAD_FUNCTION,
     LEAD_STRATEGY_DEFAULT,
     MIDI_PROGRAM_HARPSICHORD,
 )
@@ -359,16 +357,9 @@ class LeadSchedule:
     planner from the seed (A005) and replayed in the executor, so the
     schedule is deterministic per piece.
 
-    The entry-grid lead view. The contrapuntal-function layer
-    (`FunctionSchedule`, contrapuntal_function_model.md §3.2) generalises and
-    subsumes this: a phrase's lead voice is the voice whose function is
-    'lead'. The two are differently indexed — this by rotating-ENTRY index,
-    FunctionSchedule by PHRASE index — so they are bridged, not merged:
-    `FunctionSchedule.lead_order()` is the phrase-grid projection of the same
-    lead concept, and the default schedule reproduces this `order` (a
-    consistency test holds them in step). The executor still reads the lead
-    here in F1; the function layer is inert until the consort path consumes
-    it (F2)."""
+    The entry-grid lead view: the executor reads the lead here, and the
+    render-mix lead timeline projects it onto the phrase grid (the performance
+    render foregrounds whoever last took the subject)."""
     strategy: str
     order:    tuple[int, ...]   # the lead-voice cycle; never empty
 
@@ -378,91 +369,6 @@ class LeadSchedule:
     def lead_for(self, index: int) -> int:
         """The lead voice for the index-th rotating entry."""
         return self.order[index % len(self.order)]
-
-
-@dataclass(frozen=True)
-class FunctionSchedule:
-    """voice × phrase → contrapuntal function (the Texture function/role layer,
-    contrapuntal_function_model.md §3.2). Drawn once in the planner from the
-    seed (A005), replayed deterministically in the executor. Generalises (and
-    subsumes the lead concept of) `LeadSchedule`: the lead voice in a phrase is
-    the voice whose function is 'lead'. Distinct from OD-2's instrument-binding
-    schedule (timbre).
-
-    `table[phrase_index][voice]` is the function name that voice holds in that
-    phrase. The UNIVERSAL well-formedness invariants are asserted here:
-    non-empty, rectangular (every phrase has the same voice count), every entry
-    a known function (FUNCTIONS), and exactly one 'lead' per phrase (no
-    headless or two-headed texture). One function per (voice, phrase) and every
-    voice present are structural — the row IS the per-voice assignment.
-
-    The CONTEXTUAL constraints — a harmonic foundation present every phrase,
-    and no global re-deal between adjacent phrases (§3.2) — are
-    consort/continuo-scoped and live in the planner's
-    `validate_function_schedule`, NOT here: the 2-voice keyboard default
-    (lead + follower) has no continuo floor, so a foundation assert would
-    wrongly reject it."""
-    table: tuple[tuple[str, ...], ...]   # table[phrase_index][voice] -> function
-
-    def __post_init__(self) -> None:
-        assert self.table, "FunctionSchedule.table must have at least one phrase"
-        width: int = len(self.table[0])
-        assert width > 0, (
-            "FunctionSchedule: a phrase must assign at least one voice"
-        )
-        for p, row in enumerate(self.table):
-            assert len(row) == width, (
-                f"FunctionSchedule: phrase {p} assigns {len(row)} voices, "
-                f"expected {width} — the table must be rectangular"
-            )
-            unknown: set[str] = set(row) - FUNCTIONS
-            assert not unknown, (
-                f"FunctionSchedule: phrase {p} has unknown functions "
-                f"{sorted(unknown)}; the vocabulary is {sorted(FUNCTIONS)} (FD-5)"
-            )
-            leads: int = row.count(LEAD_FUNCTION)
-            assert leads == 1, (
-                f"FunctionSchedule: phrase {p} has {leads} '{LEAD_FUNCTION}' "
-                f"voices, expected exactly one (no headless/two-headed texture)"
-            )
-
-    @property
-    def phrase_count(self) -> int:
-        return len(self.table)
-
-    @property
-    def voice_count(self) -> int:
-        return len(self.table[0])
-
-    def function_for(self, *, voice: int, phrase_index: int) -> str:
-        """The function `voice` holds in the given phrase."""
-        assert 0 <= phrase_index < self.phrase_count, (
-            f"phrase_index {phrase_index} out of [0, {self.phrase_count})"
-        )
-        row: tuple[str, ...] = self.table[phrase_index]
-        assert 0 <= voice < len(row), (
-            f"voice {voice} out of [0, {len(row)}) in phrase {phrase_index}"
-        )
-        return row[voice]
-
-    def lead_for(self, *, phrase_index: int) -> int:
-        """The voice whose function is 'lead' in this phrase (exactly one,
-        guaranteed by the invariant). The phrase-grid analogue of
-        `LeadSchedule.lead_for` (which is entry-grid indexed)."""
-        assert 0 <= phrase_index < self.phrase_count, (
-            f"phrase_index {phrase_index} out of [0, {self.phrase_count})"
-        )
-        return self.table[phrase_index].index(LEAD_FUNCTION)
-
-    def lead_order(self) -> tuple[int, ...]:
-        """The lead voice per phrase, in order — the lead projection of the
-        table, and the bridge to `LeadSchedule` (the entry-grid lead view).
-        The default schedule's `lead_order` reproduces the `LeadSchedule`
-        order, so the function layer subsumes it without the executor changing
-        what it reads in F1 (inert)."""
-        return tuple(
-            self.lead_for(phrase_index=p) for p in range(self.phrase_count)
-        )
 
 
 @dataclass(frozen=True)
@@ -627,12 +533,6 @@ class FormalPlan:
     # branch-in-place precursor to the genre_pluralism R1 typed-sections
     # generalisation.
     figurations:        list[FigurationSpec] = field(default_factory=list)
-    # The contrapuntal-function schedule (voice x phrase -> function, the Texture
-    # function/role layer, contrapuntal_function_model.md section 3.2). Drawn in
-    # the planner from the seed (A005), replayed in the executor. Defaulted None
-    # for plans built before the function layer; the driver populates it (a
-    # consort draws plan_function_schedule, a keyboard the inert default).
-    function_schedule:  FunctionSchedule | None = None
 
 
 @dataclass(frozen=True)

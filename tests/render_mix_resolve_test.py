@@ -1,12 +1,12 @@
 """Checks for the M3 lead-timeline resolver (render_mix spec section 4 / test
-matrix rows 6-9): the timeline is the function schedule projected through the
-phrase grid (total + gapless), the stretto subject-statement exemption holds a
-non-lead subject voice un-ducked, the ramp clamp keeps every span a plateau with
-no overlap, and the ownership rule keeps the duck on level + a small bite (never
+matrix rows 6-9): the timeline foregrounds the most-recent subject entry per
+phrase (total + gapless, #0108), the subject-statement exemption holds a non-lead
+subject voice un-ducked, the ramp clamp keeps every span a plateau with no
+overlap, and the ownership rule keeps the duck on level + a small bite (never
 the dynamic CC)."""
 from fractions import Fraction
 
-from common.domain import EntrySpec, FunctionSchedule
+from common.domain import EntrySpec
 from mix.ensemble import load_ensemble
 from mix.resolve import (
     _build_ride,
@@ -16,7 +16,7 @@ from mix.resolve import (
     resolve_mix_plan,
 )
 
-_, _EM = load_ensemble("bfo_wind_trio", voice_count=3)
+_, _EM = load_ensemble("baroque_recorder_duo", voice_count=2)
 
 
 def _grid(n: int) -> list[tuple[Fraction, Fraction, bool]]:
@@ -32,71 +32,72 @@ def _entry(bar: int, lead_voice: int, entry_bars: int) -> EntrySpec:
 # --- row 6: the lead timeline ----------------------------------------------
 
 
-def check_lead_timeline_is_total_and_gapless() -> None:
-    fs = FunctionSchedule(table=(
-        ("lead", "follower", "walking"),
-        ("follower", "lead", "walking"),
-        ("walking", "follower", "lead"),
-    ))
+def check_lead_timeline_follows_the_most_recent_entry() -> None:
+    # The foreground follows whoever last took the subject (#0108): voice 0 enters
+    # at bar 1, voice 1 at bar 3, so phrases 0-1 lead voice 0 and phrase 2 leads
+    # voice 1. Total and gapless over the grid.
     grid = _grid(3)
-    tl = lead_timeline(fs, grid)
+    entries = [_entry(bar=1, lead_voice=0, entry_bars=1),
+               _entry(bar=3, lead_voice=1, entry_bars=1)]
+    tl = lead_timeline(entries, grid, bar_length=Fraction(1))
     assert tl == [(Fraction(0), Fraction(1), 0),
-                  (Fraction(1), Fraction(2), 1),
-                  (Fraction(2), Fraction(3), 2)]
-    # union of spans is [0, 3) with no gap and no overlap
+                  (Fraction(1), Fraction(2), 0),
+                  (Fraction(2), Fraction(3), 1)]
     spans = [(lo, hi) for lo, hi, _v in tl]
-    assert spans == sorted(spans)
     for (lo0, hi0), (lo1, _hi1) in zip(spans, spans[1:]):
         assert hi0 == lo1, "phrase spans must be contiguous (no gap/overlap)"
     assert spans[0][0] == Fraction(0) and spans[-1][1] == Fraction(3)
+
+
+def check_lead_timeline_subject_free_genre_leads_voice_zero() -> None:
+    # A subject-free genre names no entries: voice 0 (the figural top) leads --
+    # the historical static default, falsifiable against an empty/crashing timeline.
+    tl = lead_timeline([], _grid(3), bar_length=Fraction(1))
+    assert tl == [(Fraction(0), Fraction(1), 0),
+                  (Fraction(1), Fraction(2), 0),
+                  (Fraction(2), Fraction(3), 0)]
 
 
 # --- row 7: the stretto subject-statement exemption ------------------------
 
 
 def check_stretto_subject_voice_is_not_ducked() -> None:
-    # function schedule: voice 0 leads phrase 0. But an ENTRY states the subject
-    # in voice 1 over bars 1-2 (a stretto). Voice 1 must read LEAD there, not DUCK
-    # -- falsifiable against a resolver that consults only the function lead.
-    fs = FunctionSchedule(table=(
-        ("lead", "follower", "walking"),
-        ("lead", "follower", "walking"),
-        ("lead", "follower", "walking"),
-    ))
+    # The timeline foregrounds voice 0 (its bar-1 entry). But an ENTRY also states
+    # the subject in voice 1 over bars 1-2 (a stretto). Voice 1 must read LEAD
+    # there, not DUCK -- falsifiable against a resolver that consults only the
+    # timeline lead.
     grid = _grid(3)
     entries = [_entry(bar=1, lead_voice=0, entry_bars=2),
                _entry(bar=1, lead_voice=1, entry_bars=2)]   # the stretto pair
     plan = resolve_mix_plan(
-        _EM, function_schedule=fs, phrase_grid=grid, entries=entries,
+        _EM, phrase_grid=grid, entries=entries,
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(3))
     # inside the entry span [0, 2): BOTH subject voices are LEAD
-    assert plan.is_lead(0, Fraction(1, 2)), "the function lead stays lead"
+    assert plan.is_lead(0, Fraction(1, 2)), "the timeline lead stays lead"
     assert plan.is_lead(1, Fraction(1, 2)), (
         "the stretto subject voice is exempt (un-ducked), not DUCK"
     )
-    # after the entries, voice 1 ducks (function schedule has voice 0 leading)
-    assert not plan.is_lead(1, Fraction(5, 2))
 
 
-def check_subject_statement_suppresses_a_non_subject_function_lead() -> None:
-    # #0105 (Bob's audition): voice 0 is the function-lead throughout; voice 2 states
-    # the subject at bars 7-9 (= onset [6, 9)) where voice 0 does NOT. The subject
-    # must win the foreground OUTRIGHT -- voice 2 leads there and voice 0 ducks --
-    # not merely ride beside the lead. Falsifiable against the old "exempt OR
-    # function-lead both lead" rule, where voice 0 would stay up at bars 7-9.
-    fs = FunctionSchedule(table=tuple(
-        ("lead", "follower", "walking") for _ in range(9)))
+def check_subject_statement_leads_outright_and_ducks_the_other_voice() -> None:
+    # #0105 (Bob's audition): voice 0 enters at bar 1 (timeline lead through the
+    # opening); voice 1 states the subject at bars 7-9 (= onset [6, 9)). There the
+    # subject wins the foreground OUTRIGHT -- voice 1 leads and voice 0 ducks --
+    # while voice 0 leads the opening. Falsifiable against a resolver that keeps
+    # the prior lead up under a later subject statement.
+    grid = _grid(9)
+    entries = [_entry(bar=1, lead_voice=0, entry_bars=1),
+               _entry(bar=7, lead_voice=1, entry_bars=3)]
     plan = resolve_mix_plan(
-        _EM, function_schedule=fs, phrase_grid=_grid(9),
-        entries=[_entry(bar=7, lead_voice=2, entry_bars=3)],
+        _EM, phrase_grid=grid, entries=entries,
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(9))
-    assert plan.is_lead(2, Fraction(13, 2)), "the bass subject leads during 7-9"
+    assert plan.is_lead(1, Fraction(13, 2)), "the subject voice leads during 7-9"
     assert not plan.is_lead(0, Fraction(13, 2)), (
-        "the non-subject function-lead is suppressed under the subject (#0105)"
+        "the non-subject voice is suppressed under the subject (#0105)"
     )
-    # outside the subject statement the function-lead (voice 0) leads as normal
+    # outside the later statement the opening lead (voice 0) leads as normal
     assert plan.is_lead(0, Fraction(1, 2))
-    assert not plan.is_lead(2, Fraction(1, 2))
+    assert not plan.is_lead(1, Fraction(1, 2))
 
 
 def check_entry_lead_intervals_merge_per_voice() -> None:
@@ -146,15 +147,14 @@ def check_ramp_whole_conversion() -> None:
 
 
 def check_duck_voice_rides_lower_than_lead_voice() -> None:
-    fs = FunctionSchedule(table=(("lead", "follower", "walking"),))
+    # No entries (a subject-free render): the timeline foregrounds voice 0, so
+    # voice 0 rides at lead level (0 dB) and voice 1 ducks (-5 dB) for the phrase.
     grid = _grid(1)
     plan = resolve_mix_plan(
-        _EM, function_schedule=fs, phrase_grid=grid, entries=[],
+        _EM, phrase_grid=grid, entries=[],
         bar_length=Fraction(1), tempo_bpm=100, total=Fraction(1))
-    # voice 0 leads (0 dB), voices 1/2 duck (-5 dB) for the whole phrase
     assert plan.level_rides[0].sample_db(Fraction(1, 2)) == 0.0
     assert plan.level_rides[1].sample_db(Fraction(1, 2)) == -5.0
-    assert plan.level_rides[2].sample_db(Fraction(1, 2)) == -5.0
 
 
 def check_level_ride_realises_to_cc7_only() -> None:

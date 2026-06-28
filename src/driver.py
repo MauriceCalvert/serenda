@@ -11,7 +11,6 @@ raised (D015).
 import dataclasses
 import json
 import logging
-import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -34,7 +33,6 @@ from common.constants import (
     HUMANISATION_TICKS_PER_WHOLE,
     INSTRUMENTS_DIR,
     MIDI_PROGRAM_HARPSICHORD,
-    SEED_FORM_FUNCTION_SALT,
 )
 from common.domain import (
     EntrySpec,
@@ -46,7 +44,6 @@ from common.domain import (
     Scoring,
 )
 from composition_model import get_model
-from planner.function_preferences import build_function_schedule
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
@@ -819,21 +816,12 @@ def compose(
 
     sections: list[PieceSection] = _plan_sections(plan=plan)
 
-    # F4b: the contrapuntal-function schedule (voice x phrase -> function, the
-    # Texture function/role layer). Built for the render-mix lead timeline (the
-    # performance render foregrounds the lead voice) and carried on the plan for
-    # the trace; paired with the exact phrase grid for render-time row lookup.
+    # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the
+    # render-mix lead timeline is resolved over (the performance render's
+    # time-varying duck, the most-recent subject entry per phrase).
     phrase_grid: list[tuple[Fraction, Fraction, bool]] = _phrase_bounds(
         sections=sections, total_whole=plan.total_bars * bl,
     )
-    is_consort: bool = len(set(scoring.voice_bodies().values())) > 1
-    function_schedule = build_function_schedule(
-        voice_count=plan.voice_count, is_consort=is_consort, phrases=phrase_grid,
-        harmonic_grid=plan.harmonic_grid, arc=plan.arc, bar_length=bl,
-        entries=plan.entries,
-        rng=random.Random(brief.seed ^ SEED_FORM_FUNCTION_SALT),
-    )
-    plan = dataclasses.replace(plan, function_schedule=function_schedule)
 
     # Episodes render in TIME order — the only adaptive renderer, so
     # by the time an episode renders, everything before it (stamps
@@ -984,8 +972,8 @@ def compose(
             target=target, events=mid_events, labels_by_voice=labels_by_voice)
         # The render mix (render_mix spec section 4): a keyswitch-target render of a
         # consort reads its articulation/velocity AND its mix-level ride from the
-        # ensemble + the LEAD TIMELINE (function_schedule x phrase_grid + the stretto
-        # subject-statement exemption). The duck follows whoever holds the material.
+        # ensemble + the LEAD TIMELINE (the most-recent subject entry per phrase +
+        # the subject-statement exemption). The duck follows whoever holds the material.
         # A keyboard / forces / target=None render carries no mix, so its .mid is
         # byte-identical. The timeline is in musical (pre-reprise) time, matching the
         # phrase grid; a consort is through-composed (no reprises), so it aligns with
@@ -994,7 +982,6 @@ def compose(
         if ensemble_mix is not None and mid_events:
             render_mix = resolve_mix_plan(
                 ensemble_mix=ensemble_mix,
-                function_schedule=function_schedule,
                 phrase_grid=phrase_grid,
                 entries=plan.entries,
                 bar_length=bl,
