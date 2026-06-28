@@ -1,5 +1,9 @@
 # Completed
 
+## 2026-06-28 (14:58) — phaseb2 seven-path plan + findings #0114/#0115
+
+Wrote phaseb2.md: the from-cold design + implementation plan for the SEVEN primary generative paths (lead / follower / countermelody / free / walking / filler / pedal) as distinct realisers, each with its own attack grid computed from budget (D005) and its own cost shape -- replacing phaseb.md, whose density framing led the prior attempt to thin figuration instead of building the paths. The plan: builds the three missing paths (countermelody / free / pedal), makes the follower a genuinely coarser gap-filling countersubject (kills the two-voices-figuring-16ths mush), disposes roles 8-13 (no role ignored, no deferral; D014-clean), wires arc-driven phrase direction + subject-head motivic shape, and mandates a SINGLE joint-3 consort path with no degrading fallback (graceful bail on UNSAT). Filed #0114 (JointBoundary cross-rep parallel) and #0115 (single-path / no-degrading-fallback) under #0113. Docs only; no code change.
+
 ## 2026-06-27 (23:51) — Phase alpha: capability-first episode register authority (#0111/#0110)
 
 Part A of road3 (instrument-capability-first), Stage 2-3 on the EPISODE path,
