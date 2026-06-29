@@ -189,8 +189,8 @@ def check_negative_technical_empty_pool_is_rejected(monkeypatch) -> None:
         genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
         brief={"genre": "minuet", "affect": "Full", "home_key": "C", "seed": 42},
     )
-    monkeypatch.setattr(melody_head, "gesture_seeds", lambda **kw: [])
-    with pytest.raises(AssertionError, match="head pool exhausted"):
+    monkeypatch.setattr(melody_head, "_load_pool", lambda composers: [])
+    with pytest.raises(AssertionError, match="head pool empty"):
         choose_head(
             brief=brief, span_bars=8, bl=Fraction(3, 4), rng=random.Random(0),
         )

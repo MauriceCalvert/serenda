@@ -1,5 +1,40 @@
 # Completed
 
+## 2026-06-29 (21:34) — Mined per-composer head vocabulary + wired into the melody core
+
+Replaced the hand-authored head-gesture vocabulary with a MINED per-composer
+vocabulary and wired it into the melody core (operator-approved).
+
+VOCABULARY (gestures/vocab/):
+- Mined bach/handel/telemann opening heads (4-6 notes, 1/32 grid) from the corpus
+  (bach.db; handel/telemann lifted from all.db via tools/build_baroque.py).
+- Per piece DEDUP (key + first-8 opening pitches + note-count within +-4, to
+  collapse the same work under two filenames): bach 1883->1542, handel 508->478,
+  telemann 102->75.
+- Dropped no-variety gestures (pure even-monotone runs); kept variety in shape or
+  rhythm. Best 50 by recurrence; full provenance (count, mode/key habitat,
+  occurrences); 'bars' dropped.
+- Contours shared by 2+ composers partitioned into shared_gestures.yaml.
+- Result: bach 50, handel 50, telemann 5 (data-starved), shared 50.
+- Scarlatti tried + REJECTED as a rhythm source: performance MIDI, ~1% clean grid
+  vs Bach 26%; shapes-only.
+- Retired the hand-authored head_gestures.yaml (gestures/vocab), and deleted the
+  dormant kadenz_formulas.yaml + tail_cells.yaml (gestures/vocab + data/). The
+  data/subject_gestures/head_gestures.yaml stays (the old subject_generator reads it).
+
+WIRING:
+- MELODY_HEAD_COMPOSERS=("bach","shared") + MELODY_HEAD_VOCAB_DIR in constants.
+- melody_head.choose_head now loads gestures/vocab/<composer>_gestures.yaml,
+  reduces to diatonic degrees, SKIPS chromatic heads (the core walks diatonic
+  positions), and prefers heads whose mined mode-habitat matches the piece mode.
+  Pool = 68 diatonic heads; empty-pool throws (L021).
+- OFF byte-identical (all 4 goldens); ON fault-clean across a 7-seed x 3-key sweep;
+  10/10 melody_core tests green; lawcheck clean. Auditions in
+  D:/Downloads/serenda_mined_heads.
+
+DEFERRED: chromatic-head support (unlocks the chromatic vocab); cadence/tail
+mining (needs phrase-end extraction); mode/composer pool tuning by ear.
+
 ## 2026-06-29 (19:58) — Melody core stage 2 (inc 1): binary halves differentiated, ear-approved
 
 Stage 2 increment 1 of the melody core (PERIODIC_USE_MELODY_CORE): the binary's

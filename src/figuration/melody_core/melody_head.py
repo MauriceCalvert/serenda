@@ -1,21 +1,82 @@
-"""Head-gesture choice for the melody core (stage 1).
+"""Head-gesture choice for the melody core -- mined per-composer vocabulary.
 
-``choose_head`` draws the phrase's opening motif from the curated Bach
-head-gesture vocabulary, filtered to the brief's metre (the 3/4 pool for a
-minuet) by reusing ``gesture_seeds`` (A007). It is called in the PLANNER
-(``PeriodicModel.build_sections``), where the seeded ``content_rng`` lives, so
-the executor stays RNG-free (A005); the chosen head is carried to the renderer
-on the ``GaitVariant``.
+``choose_head`` draws the phrase's opening motif from the MINED per-composer
+gesture pools (``gestures/vocab/<composer>_gestures.yaml``), replacing the retired
+hand-authored ``head_gestures.yaml``. Pools are unioned across
+``MELODY_HEAD_COMPOSERS``; the draw prefers heads whose mined habitat matches the
+piece mode (a minor piece opens from a minor-habitat head). Chromatic heads are
+skipped -- the core walks diatonic positions, so a chromatic head would collapse
+to a diatonic shadow; chromatic-head support is a later enhancement.
 
-The empty pool throws at source (L021: a degrading fallback is a sin) -- it never
-falls through to enumeration. The non-empty assert is the only safety net.
+Called in the PLANNER (``PeriodicModel.build_sections``), where the seeded
+``content_rng`` lives, so the executor stays RNG-free (A005). The empty pool
+throws at source (L021: a degrading fallback is a sin); never enumerate.
 """
 
 import random
 from fractions import Fraction
+from pathlib import Path
 
+import yaml
+
+from common.constants import MELODY_HEAD_COMPOSERS, MELODY_HEAD_VOCAB_DIR
 from common.domain import ResolvedBrief
-from subject_generator.gestures import GestureSeed, gesture_seeds
+from subject_generator.gestures import GestureSeed
+
+_TENTHS: int = 10  # a mined interval encodes diatonic_degree * 10 + accidental
+_pool_cache: dict[tuple[str, ...], list[GestureSeed]] = {}
+
+
+def _is_chromatic(intervals_raw: list) -> bool:
+    """True if any interval carries a chromatic accidental (a non-zero ones
+    place) -- such a head loses its identity under diatonic reduction."""
+    return any(int(iv) - round(int(iv) / _TENTHS) * _TENTHS != 0 for iv in intervals_raw)
+
+
+def _minor_affinity(habitat: object) -> float | None:
+    """Fraction of the head's mined occurrences in minor sources (None when it
+    has none). Defensive: the habitat is external (mined) YAML."""
+    assert isinstance(habitat, dict), f"gesture habitat must be a mapping, got {habitat!r}"
+    mode = habitat.get("mode")
+    assert isinstance(mode, dict), f"gesture habitat.mode must be a mapping, got {mode!r}"
+    minor = int(mode.get("minor", 0))
+    major = int(mode.get("major", 0))
+    total = minor + major
+    return minor / total if total else None
+
+
+def _seed(name: str, g: dict) -> GestureSeed:
+    """One mined gesture -> a GestureSeed in the core's diatonic-degree space."""
+    raw = g.get("intervals_raw")
+    rhythm = g.get("rhythm")
+    assert isinstance(raw, list) and raw, f"gesture {name!r}: intervals_raw must be a non-empty list"
+    assert isinstance(rhythm, list) and rhythm, f"gesture {name!r}: rhythm must be a non-empty list"
+    return GestureSeed(
+        name=name,
+        intervals=tuple(round(int(iv) / _TENTHS) for iv in raw),
+        durations=tuple(Fraction(str(r)) for r in rhythm),
+        minor_affinity=_minor_affinity(g.get("habitat")),
+    )
+
+
+def _load_pool(composers: tuple[str, ...]) -> list[GestureSeed]:
+    """The unioned, diatonic-only mined head pool for *composers* (cached)."""
+    if composers in _pool_cache:
+        return _pool_cache[composers]
+    seeds: list[GestureSeed] = []
+    for c in composers:
+        path: Path = MELODY_HEAD_VOCAB_DIR / f"{c}_gestures.yaml"
+        assert path.exists(), (
+            f"mined head vocab missing: {path} -- run the gesture miner and check "
+            f"MELODY_HEAD_COMPOSERS"
+        )
+        raw = yaml.safe_load(path.read_text(encoding="ascii"))
+        assert isinstance(raw, dict) and raw, f"{path}: must be a non-empty mapping of gestures"
+        for name in sorted(raw):
+            if not _is_chromatic(raw[name].get("intervals_raw", [])):
+                seeds.append(_seed(name, raw[name]))
+    _pool_cache[composers] = seeds
+    return seeds
 
 
 def choose_head(
@@ -25,27 +86,17 @@ def choose_head(
     bl: Fraction,
     rng: random.Random,
 ) -> GestureSeed:
-    """One curated head gesture compatible with the brief's metre. The budget
-    horizon is the whole phrase span, so the longer curated 3/4 heads survive
-    ``gesture_seeds``' note-count/duration filters. ``gesture_seeds`` draws each
-    direction-free gesture's direction off ``rng`` (a planner draw); the
-    selection index is one more planner draw, so the head is deterministic per
-    seed and varies across seeds (A005)."""
-    total_dur: Fraction = span_bars * bl
-    seeds: list[GestureSeed] = gesture_seeds(
-        brief=brief, total_dur=total_dur, length_bars=span_bars, bl=bl, rng=rng,
-    )
+    """One mined head, preferring the piece's mode habitat. ``span_bars``/``bl``
+    are reserved (the mined heads are budget-agnostic)."""
+    seeds: list[GestureSeed] = _load_pool(MELODY_HEAD_COMPOSERS)
     assert seeds, (
-        f"curated {brief.metre[0]}/{brief.metre[1]} head pool exhausted for "
-        f"affect {brief.affect!r} -- a brief bug, not a fallback (L021); mine "
-        f"more metre-compatible heads or widen the gesture budget, never fall "
-        f"through to enumeration"
+        f"mined head pool empty for {MELODY_HEAD_COMPOSERS} -- a vocab bug, not a "
+        f"fallback (L021); mine more heads, never enumerate"
     )
-    # Pick a GESTURE uniformly, then one of its instantiations -- so the opening
-    # head varies by seed across the curated vocabulary rather than collapsing
-    # onto whichever gesture happens to instantiate the most ways (a leap gesture
-    # fans out into many interval combos; a scalar gesture into one).
-    names: list[str] = sorted({s.name for s in seeds})
-    chosen: str = names[rng.randrange(len(names))]
-    instantiations: list[GestureSeed] = [s for s in seeds if s.name == chosen]
-    return instantiations[rng.randrange(len(instantiations))]
+    target_minor: bool = brief.mode == "minor"
+    congruent: list[GestureSeed] = [
+        s for s in seeds
+        if s.minor_affinity is None or (s.minor_affinity >= 0.5) == target_minor
+    ]
+    pool: list[GestureSeed] = congruent or seeds
+    return pool[rng.randrange(len(pool))]

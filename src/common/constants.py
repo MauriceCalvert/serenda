@@ -152,6 +152,16 @@ SEED_FORM_VARIES_EXORDIUM: bool = False
 # SERENDA_* knob convention; absent the env var the default is False.
 PERIODIC_USE_MELODY_CORE: bool = os.environ.get("SERENDA_PERIODIC_MELODY_CORE") == "1"
 
+# Melody-core head vocabulary: the MINED per-composer gesture pools the melody
+# core opens phrases from (gestures/vocab/<composer>_gestures.yaml), replacing
+# the retired hand-authored head_gestures.yaml on the melody-core path. The pool
+# is the union of these composers' files; the draw prefers heads whose mined
+# habitat matches the piece mode, and chromatic heads are skipped (the core is
+# diatonic-only until chromatic-head support lands). "shared" = the cross-
+# composer common idiom; "bach"/"handel" = each composer's distinctive heads.
+MELODY_HEAD_COMPOSERS: tuple[str, ...] = ("bach", "shared")
+MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "gestures" / "vocab"
+
 # Salts keeping the planner's independent draws decorrelated from the
 # brief resolver's (which uses seed and seed+1) and from each other.
 SEED_FORM_BARS_SALT: int = 101
