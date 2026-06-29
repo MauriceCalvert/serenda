@@ -1,0 +1,17 @@
+#!/bin/sh
+# serenda pre-commit hook (changed-files mode).
+#
+# Install once, from the repo root (Git Bash):
+#   cp workflow/tools/lawcheck/pre-commit.sample .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+#
+# It lints ONLY the staged .py files against the cheap-tier laws (so pre-existing
+# violations never block a commit, but any file you touch must comply), then runs
+# the findings validator.
+set -e
+root="$(git rev-parse --show-toplevel)"
+py_files="$(git diff --cached --name-only --diff-filter=ACM -- '*.py')"
+if [ -n "$py_files" ]; then
+    python "$root/workflow/tools/lawcheck/lawcheck_run.py" $py_files || exit 1
+fi
+exec python "$root/workflow/tools/validate.py"

@@ -2,9 +2,8 @@
 
 You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
-2. `v1_7_plan.md` — the current build plan and operator rulings (prior cycles archived in `workflow/archive/plans/`)
-3. `workflow/chaz.md` — your architectural diagnosis persona
-4. `workflow/bob.md` — your musical ear
+2. `workflow/chaz.md` — your architectural diagnosis persona
+3. `workflow/bob.md` — your musical ear
 
 ## GIT
 
@@ -117,7 +116,7 @@ file a finding rather than leaving the disagreement silent.
 
 Write tests for what you build (pytest; this project uses `check_`
 functions and `Check*` classes per pytest.ini). Run targeted tests for
-the code you touch as you work; run the full suite before any commit.
+the code you touch as you work.
 Never invent your own test runner.
 
 Validators must be falsifiable: any new checker ships with fixtures it

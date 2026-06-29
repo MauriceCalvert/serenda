@@ -1,4 +1,17 @@
-# Laws-to-Module Mapping
+# Laws-to-Module Mapping — RETIRED 2026-06-29
+
+> **RETIRED.** This hand-maintained law->module table is superseded and no longer
+> authoritative. It described the 2026-03 architecture (`renderer.py`, `planner.py`,
+> `midi_writer.py`, `output_port.py`, `musicxml_writer.py`, ...) which no longer
+> exists; the live tree is the `composition_model` registry + `driver.py` +
+> `episode/`/`entry/`/`exordium/`/`figuration/`/`humanisation/`/`mix/`. A static
+> ownership table rots (it had — see the dead module columns below).
+>
+> Per **E007** (laws are enforced by falsifiable checkers), the living replacement is
+> the checker suite under `workflow/tools/lawcheck/` plus `docs/Tier1_Normative/laws.md`
+> itself. Do not consult or update this file; it is kept only as history.
+
+---
 
 Produced: 2026-03-10
 Updated: 2026-03-11 (D001 abandoned; D015 added; L023 removed; L024 revoked; L025 added)

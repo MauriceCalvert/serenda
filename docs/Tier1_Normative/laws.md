@@ -1,5 +1,11 @@
 # Laws
 
+Consolidated 2026-06-29 (audit + cleanup). IDs are stable: code references laws by
+id, so kept laws keep their numbers and retired ids are mapped in the
+**Revoked / Merged** appendix rather than reused. Every law is enforced by a
+falsifiable checker where one is feasible (E007); a law without a feasible checker
+is a named review-gate.
+
 ## Architecture
 
 - **A001** If-chains forbidden, use declarative rules
@@ -9,30 +15,40 @@
 - **A005** RNG in planner, determinism in executor
 - **A006** Domain logic independent of infrastructure (ports/adapters)
 - **A007** DRY
+- **A008** Functional core, imperative shell. Generation is pure and deterministic; all file, render, MIDI, and other IO lives at the edges. A pure core is what makes ≤80-SLOC modules (M008), unit tests, and A005 determinism tractable.
+- **A009** Layering is enforced by import direction. Dependencies point one way: the executor (renderers, checker) must not import the planner; infrastructure must not import domain. This operationalises A006 and is checked statically.
 
 ## Design
 
-- **D001** *(abandoned -- deleted)*
 - **D002** Constraints propagate upward
 - **D003** Trace must debug without source
 - **D004** Separate melodic approach from harmonic formula
 - **D005** Compute patterns from budget, don't predefine variants
 - **D006** Motifs must be asymmetric
-- **D007** *(reserved — deleted)*
-- **D008** No downstream fixes
-- **D009** Generators must use phrase_index
+- **D008** Generators construct correct output; nothing downstream repairs it. The renderer receives well-formed input and emits it as-is — never adjusting, transposing, re-computing, patching, or quantising the realised surface. Pairs with D010 (guards detect, generators prevent) and A008 (functional core). Specifically forbidden (the former X/L anti-patterns): post-realisation pitch adjustment (X001); iterative fix loops (X002); global key-signature tracking at the MIDI level (X003); separate bar-fix and sequence-fix passes (X004); a repetition counter that resets to 0 each phrase (X005); planning-time MIDI octave resolution — anchors that store resolved pitches (X006); quantisation — fix upstream, never quantise down (L012).
 - **D010** Guards detect, generators prevent
 - **D011** Voice-agnostic generation: no soprano/bass branching in generators. A voice is defined by its role and its pair, not its register name
 - **D012** Guard scoping: parallel fifths/octaves are reported as errors (logged, added to the fault list; generation continues via substitution). Leading-tone resolution, dissonance preparation, and hidden-motion rules are cadence-scoped: required at authentic cadences, downgraded to warnings elsewhere. Never apply Fux-strict rules uniformly across all phrase positions.
 - **D013** Parallel motion is checked at common offsets — the moments where both voices are simultaneously sounding — not at the attack points of either voice alone. When one voice sustains while the other attacks, they share an offset that is not an attack point of the sustaining voice. Checking at attacks misses these cases.
-- **D014** "Known Limitation" sections are forbidden in all documents, including specs, design documents, and task briefs. Every identified limitation is either resolved before that document is considered complete, or escalated to a law or roadmap item that mandates resolution. Deferral without a binding resolution path is not permitted.
-- **D015** Aborting is permitted only when the program has become unstable (assertion failure, unrecoverable state). A counterpoint error such as a parallel fifth is an error: it is logged and added to the fault list; generation continues. Aborting on a musical fault is wrong -- it prevents the full output from being generated for diagnosis.
+- **D014** No loose deferral. A finished spec or design document may not park an unresolved problem in a "Known Limitation" prose section with no resolution path: every parked limitation carries an explicit escalation reference (a law, a finding, or a roadmap item). Gaps identified in the course of reaching a design decision — e.g. stating what the goal requires that the chosen approach does not address (CLAUDE.md, Designing) — are analysis, not deferral, and are permitted.
+- **D015** Aborting is permitted only when the program has become unstable (assertion failure, unrecoverable state). A counterpoint error such as a parallel fifth is an error: it is logged and added to the fault list; generation continues. Aborting on a musical fault is wrong -- it prevents the full output from being generated for diagnosis. (Config-time infeasibility is different — that throws at source, see L021.)
+- **D016** Only a few big knobs. Generation is steered by a small number of orthogonal knobs that each change generation *strategy* and carry a clear musical meaning. Proliferation of small weight-knobs (the former sg_tunables sprawl) is forbidden: a knob that merely nudges a cost weight is not a knob.
+
+## Process & Verification
+
+- **E001** Full end-to-end design before code. Interfaces, data flow, and contracts are designed and frozen up front. Generative *heuristics* (the musical knobs of D016) are tuned by ear inside those fixed interfaces — you cannot pre-spec "nice"; you can pre-spec the pipes it flows through.
+- **E002** All interfaces are defined before implementation. An interface change is a deliberate, documented event: the design document is updated in the same commit as the change.
+- **E003** Tests and their acceptance criteria are specced before the code they test. Technical acceptance is exact (bytes, faults, determinism, structural invariants); musical acceptance criteria are necessarily proxies (no parallel fifths, arch present, cadence lands, in-idiom interval range) — the operator's ear remains the final gate.
+- **E004** Every unit of generation ships at least four tests: positive and negative technical, positive and negative musical. The negative-musical test must reject a musically-bad fixture (a drone, a directionless walk, a palindrome) — operationalising "bad music" into a checkable property.
+- **E005** Coverage is branch coverage plus mutation, not line coverage. A test must fail when the code it covers is deliberately broken (cf. the one-byte-mutation guard). Aim high; a green suite that survives mutation proves nothing.
+- **E006** WCGW + mitigation analysis precedes writing, scaled to blast radius: a full pre-mortem for a module or interface; a one-line risk note for a trivial helper. Ritual box-ticking is not the goal — surfacing real failure modes is.
+- **E007** Laws are enforced by falsifiable checkers. Where a cheap checker is feasible (structural/lint laws), it is wired into pre-commit; a checker that has never rejected a fixture proves nothing, so every checker ships with a fixture it rejects (the former "validators must be falsifiable" rule, promoted). A law with no feasible automated checker is a named review-gate, not an unchecked hope.
 
 ## Language
 
 - **L001** Try blocks forbidden
-- **L002** Magic numbers forbidden, use constants
-- **L003** Hard range constraints forbidden, soft hints only
+- **L002** Magic numbers forbidden; use named constants at minimal scope by reach (operator ruling 2026-06-24): a constant used across modules or carrying normative force lives in `common/constants.py`; a constant used by a single module is module-private; a constant used by a single function is local to it. Never inline a magic number; never duplicate a constant across files.
+- **L003** Range is a soft hint at planning time — generators do not hard-reject pitches on range — but a **hard physical bound at realisation**: an out-of-compass pitch is excluded outright (R014 Tier 1, born-in-compass). No proximity / "nearest pitch" inference at any layer (see L025).
 - **L004** Voice crossing allowed only if intentional (e.g. invertible counterpoint)
 - **L005** Duration arithmetic forbidden, use music_math
 - **L006** Durations must be in VALID_DURATIONS
@@ -41,29 +57,25 @@
 - **L009** Tonal targets = functions not modulations, use home_key
 - **L010** Chromatic inflection is legal exactly where the HarmonicGrid declares a function whose chord requires it: cadence dominants, dominant preparation, secondary dominants (the leading tone of a tonicised degree, both modes), and fifth-resolving dominants (amended 2026-06-11, v1_2_plan OD-1/B2; previously "cadential context only"). **Figural amendment (2026-06-22, prelude_probe.md §5.2):** a chromatic tone is ALSO legal as figuration — a *brief* note (≤ FIGURAL_CHROMATIC_MAX_DURATION) that steps by a semitone to a harmonically-licit pitch in the adjacent same-voice note (a chromatic passing tone or chromatic neighbour). A sustained chromatic note is a harmonic member, not figuration, and still needs the grid warrant. A chromatic tone with neither warrant is a hard fault (unwarranted_chromatic, piece_checker). A sequence-interior minor v that resolves nowhere is not a functioning dominant and stays natural.
 - **L011** While loops need guards and max_iterations
-- **L012** Quantization forbidden, fix upstream
 - **L013** MIDI gate time 95%
 - **L014** Clone before modify, never mutate parameters
 - **L015** NamedTuple/dataclass, not tuples
 - **L016** Logging only, no print
 - **L017** Single source of truth, inherit not repeat
-- **L018** __init__.py must be empty, no re-exports
+- **L018** `__init__.py` must be empty (no re-exports), EXCEPT a package may expose its A003 registry / dispatch table from `__init__.py` (e.g. `composition_model` MODELS + `get_model`). No other re-exports.
 - **L019** ASCII only, no UTF8 symbols
 - **L020** All arguments passed by keyword, no positional calls
-- **L021** Brief fallback warning: when YAML/brief config makes something impossible, show warning (sarcastic but kind: what_failed, why, suggestion). Algorithmic fallbacks are normal runtime and do not use this.
+- **L021** No silent or degrading fallback. When brief/YAML config makes something infeasible, **throw at source** with a message naming what failed, why, and the fix (sarcastic-but-kind is fine). A degrading fallback path — silently producing worse output to avoid failure — is forbidden; fix feasibility at source. This does **not** forbid the R014 voice-leading relaxation hierarchy, which is the sanctioned, logged resolution of voice-leading conflicts during generation, not a quality fallback. (Absorbs the former "brief fallback warning"; the new no-fallback law.)
 - **L022** All dataclasses must use frozen=True. Mutable state is permitted only in local function variables, never in objects shared across call boundaries.
-- **L024** *(revoked by L025)* Previously required octave resolution to be deferred to render time using prior-note proximity. Revoked: proximity-based octave selection is the root cause of a class of silent pitch bugs. Replaced by L025.
-
 - **L025** Octave must be explicit. Every MIDI pitch is computed from an explicit (degree, octave, key, raise_degree_7) tuple via `music_math.degree_and_octave_to_midi`. No function may infer a MIDI octave from proximity, register bounds, prior pitch, or any contextual guess. The caller owns the octave; the function returns one deterministic result or asserts. `place_near` and all semantic equivalents are forbidden. A pitch is either exactly correct or wrong; there is no such thing as the nearest correct pitch.
 
 ## Scope
 
-- **S001** Performance practice out of scope; score notation only
+- **S001** Generators produce score notation only. Performance shaping — humanisation and render-mix — is render-time, after the engraving boundary, and is the **sole sanctioned home for render-time RNG** (the A005 exception, operator ruling 2026-06-22). The engraved score (`.note`) stays byte-reproducible per seed; performance shaping sits past it.
 
 ## Variation
 
-- **V001** Generators vary via phrase_index, bar_idx, segment offsets
-- **V002** Tremolo max 6 notes
+- **V001** Generators vary via phrase_index, bar_idx, and segment offsets (subsumes the former D009 "must use phrase_index"). Variation is parameterised by position, never carried in hidden mutable state.
 
 ## Constraint Relaxation
 
@@ -77,27 +89,32 @@
   6.5. Hidden fifth or octave (same-direction motion into a perfect interval) — relax before ugly melodic intervals; more severe than a consecutive leap but less severe than an open parallel
   7. Consecutive same-direction leaps — relax before hidden fifths
   8. Step recovery after leap — first to relax
-  This hierarchy governs all constraint-resolution code (substitution, fallback, cost weighting). It must be configurable data, not embedded if-chains (A001).
-
+  This hierarchy governs all constraint-resolution code (substitution, fallback, cost weighting). It must be configurable data, not embedded if-chains (A001). Relaxing within this hierarchy is sanctioned and logged — it is not a forbidden "fallback" (L021).
 - **R015** Passing dissonances must be approached by step and left by step. A dissonance that is leapt to or leapt away from is a fault. This applies to all passing tones, neighbour tones, and suspensions. Suspensions resolve downward by step. No exception. This law applies to dissonant passing tones, neighbour tones, and suspensions only. Consonant leaps in subject, CS, and fragment degrees are governed by R014. Pedal exemption (amended 2026-06-11, v1_3_plan item 10): over a pedal point — a single pitch sounding continuously, held or re-struck without interruption, for at least one full bar — dissonance is assessed among the voices ABOVE the pedal; intervals against the pedal itself are exempt. The voices above the pedal still answer for their own melodic conduct. Severity follows D012's tiers: R015 violations are errors inside cadence bars and warnings elsewhere (piece_checker PieceFault.severity; the criterion-2 gate counts errors only).
-
 - **R016** Time-window contract: every renderer must truncate any note whose onset + duration would extend beyond the section's end boundary. Truncation is `duration = end_offset - onset`. A note whose onset falls on or after `end_offset` is dropped entirely. This invariant is asserted before returning from any renderer function.
-
-## Anti-patterns
-
-- **X001** Anti: post-realization pitch adjustment
-- **X002** Anti: iterative fix loops
-- **X003** Anti: global signature tracking at MIDI level
-- **X004** Anti: separate bar-fix and sequence-fix passes
-- **X005** Anti: rep counter starting at 0 each phrase
-- **X006** Anti: planning-time MIDI octave resolution. Anchors that store resolved MIDI pitches force octave choices without knowledge of the preceding note, producing anchors the renderer cannot context-match and that generate bad figuration.
 
 ## Modularity
 
-- **M001** Bundle 3+ optional params that travel together through 2+ call layers into a frozen dataclass
-- **M002** Function signatures max 10 params; bundle related groups into a context dataclass when exceeded
-- **M003** Pass the source object, not its extracted fields, when the callee has access to both
-- **M004** Frozen dataclasses with >15 fields must decompose into named sub-objects
-- **M005** When the same extraction pattern appears at 3+ call sites, promote to a method on the source object
-- **M006** Filenames must be unique across the entire project. No two source files may share the same name regardless of directory. Use descriptive suffixes (entry_renderer.py, entry_planner.py) not generic names (renderer.py).
-- **M007** YAML data files must not exceed 50 lines. If a file grows beyond this, split it into a subdirectory with one file per logical group.
+- **M001** Parameter & dataclass discipline (consolidates the former M001–M005):
+  (a) bundle 3+ optional params that travel together through 2+ call layers into a frozen dataclass;
+  (b) function signatures take at most 10 params — bundle related groups into a context dataclass when exceeded;
+  (c) pass the source object, not its extracted fields, when the callee has access to both;
+  (d) frozen dataclasses with >15 fields decompose into named sub-objects;
+  (e) when the same extraction pattern appears at 3+ call sites, promote it to a method on the source object.
+- **M006** Source filenames created after 2026-06-29 must be unique across the entire project (not retroactive; existing duplicates are grandfathered). Use descriptive suffixes (entry_renderer.py, entry_planner.py), not generic names (renderer.py). `__init__.py` is exempt.
+- **M007** YAML data files should stay navigable: split a file into a subdirectory (one file per logical group) when it grows past ~200 lines or when it mixes unrelated groups. (Relaxed 2026-06-29 from the former hard 50-line cap.)
+- **M008** Module and function size. A module created after 2026-06-29 must not exceed **80 SLOC**, and no function may exceed **30 SLOC** — no exceptions. SLOC = logical statements, excluding blank lines, comments, docstrings, and import lines. **Not retroactive**: existing modules are exempt until rewritten as new modules. Size is a forcing function for cohesion, but it does not replace the anti-duplication/anti-coupling laws (A007, A009) — a small module with forked logic still violates them.
+
+## Revoked / Merged / Superseded
+
+Retired ids are recorded here (not reused) so code comments that still cite them resolve:
+
+- **D001** — abandoned, deleted.
+- **D007** — reserved, deleted.
+- **D009** — merged into **V001** (generators vary via phrase_index/bar_idx/segment).
+- **L012** (quantisation forbidden) — merged into **D008** (fix upstream, never quantise down).
+- **L024** — revoked by **L025** (proximity-based octave selection was the root cause of a class of silent pitch bugs; replaced by explicit octave).
+- **M002, M003, M004, M005** — merged into **M001** (parameter & dataclass discipline).
+- **S-** none.
+- **V002** (tremolo max 6 notes) — deleted 2026-06-29: tremolo is not generated and the law was never enforced.
+- **X001, X002, X003, X004, X005, X006** — merged into **D008** (generators construct correct output; nothing downstream repairs it).
