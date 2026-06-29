@@ -159,7 +159,18 @@ PERIODIC_USE_MELODY_CORE: bool = os.environ.get("SERENDA_PERIODIC_MELODY_CORE") 
 # habitat matches the piece mode, and chromatic heads are skipped (the core is
 # diatonic-only until chromatic-head support lands). "shared" = the cross-
 # composer common idiom; "bach"/"handel" = each composer's distinctive heads.
-MELODY_HEAD_COMPOSERS: tuple[str, ...] = ("bach", "shared")
+# A lab audition can override the pool WITHOUT editing the committed default
+# (mirroring SERENDA_PERIODIC_MELODY_CORE above, matching the SERENDA_* knob
+# convention): SERENDA_MELODY_HEAD_COMPOSERS is a comma-separated composer list,
+# e.g. SERENDA_MELODY_HEAD_COMPOSERS=handel or =bach,shared. Each name must own a
+# mined vocab file (melody_head asserts existence); absent or empty the env var,
+# the committed default pool stands.
+MELODY_HEAD_COMPOSERS_DEFAULT: tuple[str, ...] = ("bach", "shared")
+MELODY_HEAD_COMPOSERS: tuple[str, ...] = tuple(
+    c.strip().lower()
+    for c in os.environ.get("SERENDA_MELODY_HEAD_COMPOSERS", "").split(",")
+    if c.strip()
+) or MELODY_HEAD_COMPOSERS_DEFAULT
 MELODY_HEAD_VOCAB_DIR: Path = _ROOT / "gestures" / "vocab"
 
 # Salts keeping the planner's independent draws decorrelated from the
