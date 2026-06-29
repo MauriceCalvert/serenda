@@ -32,9 +32,11 @@ from figuration.melody_core.melody_core import render_melody_core
 from figuration.melody_core.melody_fill import (
     RawNote,
     assert_asymmetric,
+    fill_line,
     is_palindrome,
 )
 from figuration.melody_core.melody_head import choose_head
+from figuration.melody_core.melody_rhythm import rhythm_plane
 from figuration.melody_core.melody_skeleton import (
     GoalNote,
     arch_peak_bar,
@@ -42,6 +44,7 @@ from figuration.melody_core.melody_skeleton import (
     goal_skeleton,
 )
 from planner.harmonic_planner import slot_at
+from subject_generator.gestures import GestureSeed
 from subject_generator.metre import is_strong_beat_onset
 
 _HALF_BARS: int = 20  # a binary whose half-span is a full 8 bars (decision C5)
@@ -176,6 +179,60 @@ def check_melody_varies_by_seed(monkeypatch) -> None:
     assert len(set(sigs.values())) == len(sigs), (
         "ON-path minuets on different seeds must differ; got duplicate tunes "
         f"across seeds {list(sigs)}"
+    )
+
+
+def check_head_pervades_inner_bars(monkeypatch) -> None:
+    """The head idiom must reach the INNER bars, not only bar 0: swapping the head
+    for a contrasting shape changes notes across the phrase, not just the opening
+    two. Falsifiable -- this is the rejecting fixture for the bar-0-only fill the
+    operator heard as "identical to the pre-gesture tune": when the inner bars were
+    a head-independent walk, two different heads rendered byte-identical inner bars
+    (this test asserted >= 2 differing inner notes and would FAIL)."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    r = _minuet()
+    span = sorted(r.plan.figurations, key=lambda f: f.start_bar)[0]
+    assert span.bars >= 3, "need a multi-bar span to test inner-bar pervasion"
+    scoring = harpsichord_scoring(voice_count=2)
+    bl = Fraction(3, 4)
+    frame = build_frame(
+        spec=span, scoring=scoring, bar_length=bl, metre=(3, 4),
+        harmonic_grid=r.plan.harmonic_grid,
+    )
+    goals = goal_skeleton(
+        grid=r.plan.harmonic_grid, span=span, variant=span.gait_variant,
+        bl=bl, frame=frame,
+    )
+    rhythm = rhythm_plane(span=span, variant=span.gait_variant, metre=(3, 4), bl=bl)
+
+    def line(intervals: tuple[int, ...]) -> list[RawNote]:
+        head = GestureSeed(
+            name="probe", intervals=intervals,
+            durations=(Fraction(1, 4),) * (len(intervals) + 1),
+        )
+        return fill_line(
+            head=head, goals=goals, rhythm=rhythm,
+            grid=r.plan.harmonic_grid, span=span, frame=frame,
+        )
+
+    up = line((2, 2, 1))      # a rising head (skips snap to chord tones)
+    down = line((-1, -2, -1))  # a contrasting falling head
+    first_start: Fraction = (span.start_bar - 1) * bl
+    last_start: Fraction = (span.start_bar - 1 + span.bars - 1) * bl
+
+    def inner(raw: list[RawNote]) -> list[tuple[Fraction, int]]:
+        # Notes strictly after bar 0 and before the settling last bar.
+        return [(n.onset, n.midi) for n in raw
+                if first_start + bl <= n.onset < last_start]
+
+    iu, idn = inner(up), inner(down)
+    assert [o for o, _ in iu] == [o for o, _ in idn], (
+        "same rhythm plane must give the same inner onsets"
+    )
+    diffs: int = sum(1 for a, b in zip(iu, idn) if a[1] != b[1])
+    assert diffs >= 2, (
+        f"the head must pervade the inner bars -- two contrasting heads changed "
+        f"only {diffs} inner-bar note(s); the head is not generating the line"
     )
 
 

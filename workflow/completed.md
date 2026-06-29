@@ -1,5 +1,37 @@
 # Completed
 
+## 2026-06-29 (22:10) — Melody core: head now generates the whole line (composer axis made audible)
+
+Operator heard the audition set (bach+13/handel+42/telemann+3331, melody core ON)
+as "identical to the pre-gesture versions." Diagnosed and fixed.
+
+DIAGNOSIS (seed-13 soprano, 61 notes, byte-diff of engraved .note across
+OFF/bach/handel/telemann): the head seeded only bar 0; every other bar was the old
+gait chord-tone walk (head-independent), aimed at seed/harmony-driven goals. So
+the composer/gesture choice changed only 3-4 weak passing notes of 61, and the ON
+first half was byte-identical to the OFF gait. The operator's verdict was correct.
+
+FIX (figuration/melody_core/melody_fill.py, fill_line): every bar but the last now
+RESTATES the head's interval shape from that bar's arch anchor -- the head is
+sequenced up and down the arch and GENERATES the line. The final bar keeps the
+settling gait walk (cadential landing preserved). New _into_compass octave-fold
+keeps each head note on the instrument (preserves scale degree + chord-tone
+membership), closing the range hard-faults the upward sequence opened in the
+transposed development half. Strong-beat chord tones (bass consonance) unchanged.
+
+TOOLING (common/constants.py): SERENDA_MELODY_HEAD_COMPOSERS env override (mirrors
+SERENDA_PERIODIC_MELODY_CORE) selects the head-vocab composer pool per audition;
+default ("bach","shared") and OFF path byte-identical.
+
+VERIFY: OFF path byte-identical (golden 28ff..., unchanged); all 3 auditions
+fault-clean (0 errors); composer axis now changes 24-28 of 61 soprano notes (was
+3-4); max soprano pitch 89 = ceiling (fold holds); lawcheck clean; M008 holds
+(module 53 SLOC, fill_line 15). New falsifiable test check_head_pervades_inner_bars
+rejects the bar-0-only regression. TESTS NEED RUNNING (runtests.cmd).
+
+EAR-GATED: re-rendered to D:/Downloads/serenda_audition for the operator's
+audition; master NOT advanced.
+
 ## 2026-06-29 (21:34) — Mined per-composer head vocabulary + wired into the melody core
 
 Replaced the hand-authored head-gesture vocabulary with a MINED per-composer
