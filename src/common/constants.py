@@ -1,3 +1,4 @@
+import os
 from fractions import Fraction
 from pathlib import Path
 
@@ -141,6 +142,15 @@ EPISODE_DRIFT_CAP_DIATONIC: int = 4
 # line when live).
 SEED_FORM_VARIES_VOICE_ORDER: bool = False
 SEED_FORM_VARIES_EXORDIUM: bool = False
+
+# Melody-core gate (melody_design.md section 5): when True the periodic model
+# renders its soprano with the new goal-directed, head-seeded melody core; when
+# False (the default) it runs the legacy gait_renderer, so every genre stays
+# byte-identical (the minuet_C_42 byte-identity guard pins the OFF path). The
+# env override flips it ON for a lab audition WITHOUT editing the committed
+# default -- the design's "flip to True to audition in the lab" -- matching the
+# SERENDA_* knob convention; absent the env var the default is False.
+PERIODIC_USE_MELODY_CORE: bool = os.environ.get("SERENDA_PERIODIC_MELODY_CORE") == "1"
 
 # Salts keeping the planner's independent draws decorrelated from the
 # brief resolver's (which uses seed and seed+1) and from each other.

@@ -422,6 +422,15 @@ class GaitVariant:
     cadence_rank:    int       # rank into the ranked cadence-cell candidates
     peak_fraction:   Fraction  # where the phrase arch peaks (fraction of the phrase)
     peak_steps:      int       # diatonic steps the arch climbs to its peak
+    # The melody core's chosen opening head gesture (PERIODIC_USE_MELODY_CORE),
+    # drawn in the planner and carried to render_melody_core so the executor
+    # stays RNG-free (A005). Carried as primitive fields, NOT a GestureSeed,
+    # because common.domain cannot import subject_generator.gestures (which
+    # imports domain -- a cycle). Empty (the default) selects the legacy gait
+    # path, so every existing minuet is byte-identical.
+    head_name:       str = ""                       # "" = legacy gait, no head chosen
+    head_intervals:  tuple[int, ...] = ()           # the head's signed diatonic intervals
+    head_durations:  tuple[Fraction, ...] = ()      # the head's coupled rhythm
 
 
 @dataclass(frozen=True)
@@ -444,6 +453,13 @@ class FigurationSpec:
     gait_variant: "GaitVariant | None" = None  # periodic model only: the per-piece
                                      # melodic variety draw (None for the prelude,
                                      # which renders a figure, not a gait)
+    # Melody-core stage 2 (PERIODIC_USE_MELODY_CORE): True marks a DEVELOPMENT
+    # span -- the binary's second half / a return -- so the melody core opens its
+    # head transposed onto the dominant and climaxes higher rather than restating
+    # the first half verbatim (the operator's "same tune repeated" / "key
+    # transposition"). Planner-set (A005). False (the default) leaves every
+    # figuration span and the OFF periodic path byte-identical.
+    melody_develops: bool = False
     # Which REGISTER carries the running figure this span (finding #0072, the
     # BWV 856 trade). "soprano" (the default) runs the fast figure in the HIGH
     # register over a slow melodic walking line below; "bass" runs the figure

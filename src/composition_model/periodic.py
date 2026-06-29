@@ -41,6 +41,7 @@ from common.constants import (
     GAIT_PEAK_STEPS_CHOICES,
     GAIT_PROGRESSION_CYCLES,
     GAIT_VARIANT_RANK_SPACE,
+    PERIODIC_USE_MELODY_CORE,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
@@ -50,6 +51,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
+from subject_generator.metre import bar_length
 
 # A binary dance's two structural cadences both span the full two bars.
 _CADENCE_BARS: int = 2
@@ -193,6 +195,22 @@ class PeriodicModel(CompositionModel):
             peak_fraction=content_rng.choice(GAIT_PEAK_FRACTION_CHOICES),
             peak_steps=content_rng.choice(GAIT_PEAK_STEPS_CHOICES),
         )
+        if PERIODIC_USE_MELODY_CORE:
+            # The melody core's one seeded choice -- the opening head gesture --
+            # is drawn HERE in the planner (A005: the RNG stays out of the
+            # executor) and carried to render_melody_core on the GaitVariant.
+            # Gated by the constant so the OFF path draws nothing extra off
+            # content_rng and stays byte-identical (these draws come AFTER every
+            # legacy variant draw, so the legacy stream is untouched).
+            from figuration.melody_core.melody_head import choose_head
+            head = choose_head(
+                brief=brief, span_bars=total_bars,
+                bl=bar_length(metre=brief.metre), rng=content_rng,
+            )
+            variant = replace(
+                variant, head_name=head.name,
+                head_intervals=head.intervals, head_durations=head.durations,
+            )
         figurations = [
             replace(
                 fg,
@@ -203,6 +221,16 @@ class PeriodicModel(CompositionModel):
             )
             for fg in figurations
         ]
+        if PERIODIC_USE_MELODY_CORE:
+            # Stage 2: every span after the first is a DEVELOPMENT (the binary's
+            # second half / a return), so the melody core differentiates it from
+            # the opening half (head onto the dominant, higher climax) instead of
+            # rendering it verbatim. Gated -> the OFF path is byte-identical.
+            first_bar: int = min(fg.start_bar for fg in figurations)
+            figurations = [
+                replace(fg, melody_develops=fg.start_bar != first_bar)
+                for fg in figurations
+            ]
         validate_periodic_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
             home_key=brief.home_key, dominant_key=dominant(brief.home_key),
@@ -241,10 +269,20 @@ class PeriodicModel(CompositionModel):
         # every non-cadence bar), now realised as a tune, not a figure.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            gait_notes: list[Note] = render_gait(
-                spec=fg, scoring=scoring, bar_length=bar_length,
-                metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-            )
+            if PERIODIC_USE_MELODY_CORE:
+                # The new goal-directed, head-seeded melody core (lazy import so
+                # the OFF path warms no gesture/YAML machinery and stays
+                # byte-identical). Same signature/return as render_gait.
+                from figuration.melody_core.melody_core import render_melody_core
+                gait_notes: list[Note] = render_melody_core(
+                    spec=fg, scoring=scoring, bar_length=bar_length,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                )
+            else:
+                gait_notes = render_gait(
+                    spec=fg, scoring=scoring, bar_length=bar_length,
+                    metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                )
             notes.extend(gait_notes)
             tracer.trace_render_section(spec=fg, notes=gait_notes, plan=plan)
         return notes

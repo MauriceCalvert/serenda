@@ -1,5 +1,86 @@
 # Completed
 
+## 2026-06-29 (19:58) — Melody core stage 2 (inc 1): binary halves differentiated, ear-approved
+
+Stage 2 increment 1 of the melody core (PERIODIC_USE_MELODY_CORE): the binary's
+second half is now a DEVELOPMENT -- its whole arch is transposed up to the
+dominant (a fifth), so the subject is restated transposed rather than repeated
+verbatim. Closes the operator's "same tune repeated without key transposition".
+
+- Planner-set FigurationSpec.melody_develops (gated -> byte-identical OFF);
+  goal_skeleton shifts the develop span's arch by _DEV_TRANSPOSE.
+- First cut opened only bar 0 on the dominant -> seed 42 reconverged on the
+  first half ("doesn't transpose"); fixed to transpose the WHOLE arch (seed 42
+  now 1/30 notes coincide).
+- Operator ear: seeds 13/3331 nice, then seed 42 fixed -> "good, approved".
+- tests/melody_core_test.py adds check_development_half_differs_from_opening
+  (falsifiable: fails if the verbatim repeat returns). 10/10 green; byte-identity
+  OFF intact (all 4 goldens); lawcheck cheap tier clean.
+
+Remaining: stage 2 per-phrase cadential direction (the reserved grid hook); stage
+3 bass-below-tessitura clamp (floor at planning_low, not sounding_low).
+
+## 2026-06-29 (18:14) — Melody core stages 0+1 built (head-seeded periodic melody, OFF by default)
+
+Built stages 0 (scaffolding) and 1 (the 8-bar head-seeded core) of
+docs/Tier3_Design/melody_implementation_plan.md. All behind the new compile
+constant PERIODIC_USE_MELODY_CORE (env-overridable SERENDA_PERIODIC_MELODY_CORE,
+default False), so the corpus is byte-identical OFF.
+
+WHAT LANDED
+- New package src/figuration/melody_core/ (6 modules, all under M008): melody_core
+  (orchestrator), melody_head (choose_head), melody_skeleton (build_frame +
+  MelodyFrame, goal_skeleton + GoalNote, arch_peak_bar), melody_rhythm
+  (rhythm_plane), melody_fill (fill_line + RawNote + asymmetry check), melody_bass
+  (derive_bass, inherited gait bass + seam veto).
+- Wiring: GaitVariant carries the chosen head as primitive fields; periodic
+  build_sections draws the head in the PLANNER (gated by the constant, after all
+  legacy draws -> byte-identical OFF); render_body lazy-branches to the core.
+- tests/melody_core_test.py: the E004 matrix (pos/neg x technical/musical) +
+  stage-0 byte-identity-OFF + constant-flips-path + seed-variety. Negatives reject.
+
+ALGORITHM (stage-1 first cut, ear-tunable inside the frozen interfaces): the
+opening bar STATES the head gesture's interval shape (passing-tone rule keeps it
+bass-safe); inner bars walk the seed-drawn arch to a cadential chord tone; the
+inherited consonant bass follows. choose_head picks a gesture uniformly then an
+instantiation, so the opening varies across the curated 3/4 vocabulary.
+
+E002 INTERFACE REFINEMENTS (recorded in melody_design.md 3.1): head drawn in the
+planner (A005: executor stays RNG-free), carried on GaitVariant as primitives
+(avoids a domain<-gestures import cycle); goal_skeleton/fill_line take a
+MelodyFrame; empty __init__ + sixth module melody_bass.py (L018).
+
+VERIFICATION
+- Byte-identity OFF: all four guard goldens (minuet/invention/chaconne/prelude)
+  re-render byte-for-byte. minuet_C_42 confirmed twice.
+- ON fault sweep (7 seeds x 5 keys x 3 lengths = 105): 104 clean; the 1 residue
+  (chromatic head, degenerate 2-bar span at total_bars=8) is gap G2 (stage-3 bass
+  tuning). At the 8-bar-half audition scale (total_bars=20) everything is clean.
+- M008 holds (largest module ~45 logical stmts, fn ~24); cheap-tier lawcheck clean.
+- Adversarial review (25-agent workflow): A005/determinism CLEAN, byte-identity
+  OFF CLEAN, design-fidelity CLEAN. Actionable findings (L020 keyword-only; arch
+  test tightened to pin the peak bar; added a seed-sensitivity check) all fixed.
+
+BOB (perceptual, from the note data; operator ear is the gate): the line now
+opens with a STATED idea that varies piece-to-piece (triadic leap-fill, chromatic
+sigh, minuet step), where the old gait opened generic. It arches to an interior
+peak and lands on a cadence tone. Honest weakness: the mid-phrase goals re-anchor
+to each bar's harmony, so the arch wobbles with the chords -- directed but not yet
+unambiguously "singing". The operator's audition decides.
+CHAZ (architectural): clean seam -- pure executor mirroring render_gait, the one
+stochastic choice drawn in the planner, byte-identical OFF, reuse honest, 6 small
+modules. Two named debts: the inherited bass coupling (gap G2 -> stage 3) and the
+per-bar arch skeleton (the weakest link; the documented stage-1 ear-lever is
+sparser, longer-range goals + head-idiom pervasion).
+
+AUDITIONS rendered to D:/Downloads/serenda_melody_core (minuet C, seeds
+1/2/5/13/42/3331, total_bars=20 -> 8-bar halves; all four head types).
+
+NOT COMMITTED / NOT MERGED. Per decision E1 (this session is one uncommitted body
+on maurice) and E2 (ear-gated, not merged until the operator auditions). Pending:
+operator audition + runtests.cmd (I do not run the suite) + the M008/A009 lawcheck
+tiers (designed, not yet built).
+
 ## 2026-06-28 (23:07) — Gesture-stream method established + validated (2-voice)
 
 Established and documented the gesture-stream approach to 2-voice generation.

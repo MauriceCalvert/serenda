@@ -1,0 +1,289 @@
+"""Melody core (stages 0-1) -- falsifiable tests (CLAUDE.md / E004 matrix).
+
+Stage 0 (scaffolding, technical only):
+  * the OFF path draws no head and stays byte-identical to the committed golden;
+  * flipping PERIODIC_USE_MELODY_CORE flips the render path.
+
+Stage 1 (the 8-bar head-seeded core), the E004 four-test matrix:
+  * positive technical -- the generated line has all degrees in 1..7, chord tones
+    on every strong beat, every note in compass, and is deterministic per seed;
+  * negative technical -- an exhausted gesture pool is REJECTED (assert), never
+    silently filled (L021);
+  * positive musical -- the line arches (an interior peak) and lands on a
+    cadential chord tone at the cadence bar;
+  * negative musical -- a flat/drone skeleton and a palindromic line are REJECTED
+    by the arch and D006 asymmetry checks.
+
+Every validator ships a fixture it must reject (E007): a checker that never fails
+proves nothing. The audition scale is total_bars=20 -- the binary whose half-span
+is a full 8 bars (decision C5: a single 8-bar binary half).
+"""
+
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+import composition_model.periodic as periodic
+from brief.brief_resolver import resolve
+from driver import AFFECTS_DIR, GENRES_DIR, compose, harpsichord_scoring
+from figuration.melody_core import melody_head
+from figuration.melody_core.melody_core import render_melody_core
+from figuration.melody_core.melody_fill import (
+    RawNote,
+    assert_asymmetric,
+    is_palindrome,
+)
+from figuration.melody_core.melody_head import choose_head
+from figuration.melody_core.melody_skeleton import (
+    GoalNote,
+    arch_peak_bar,
+    build_frame,
+    goal_skeleton,
+)
+from planner.harmonic_planner import slot_at
+from subject_generator.metre import is_strong_beat_onset
+
+_HALF_BARS: int = 20  # a binary whose half-span is a full 8 bars (decision C5)
+_GOLDEN: Path = (
+    Path(__file__).resolve().parent / "golden" / "byte_identity" / "minuet_C_42.note"
+)
+
+
+def _minuet(*, seed: int = 42, key: str = "C", total_bars: int | None = _HALF_BARS):
+    return compose(
+        brief_dict={"genre": "minuet", "affect": "Full", "home_key": key,
+                    "seed": seed},
+        output_dir=None, total_bars=total_bars, trace=False,
+        humanise_profile=None,
+    )
+
+
+def _first_span_core_notes(result):
+    """Render the first figuration span through the melody core in isolation, so
+    the test sees the core's own output (not the cadence stamps around it)."""
+    span = sorted(result.plan.figurations, key=lambda f: f.start_bar)[0]
+    scoring = harpsichord_scoring(voice_count=2)
+    notes = render_melody_core(
+        spec=span, scoring=scoring, bar_length=Fraction(3, 4), metre=(3, 4),
+        harmonic_grid=result.plan.harmonic_grid,
+    )
+    mel_voice = min(n.voice for n in notes)
+    return span, scoring, [n for n in notes if n.voice == mel_voice]
+
+
+# ---------------------------------------------------------------------------
+# Stage 0 -- scaffolding (technical only)
+# ---------------------------------------------------------------------------
+
+
+def check_off_path_draws_no_head() -> None:
+    """With the constant OFF (the default) the periodic planner draws NO head and
+    renders the legacy gait. Falsifiable: the ON path sets head_name."""
+    assert not periodic.PERIODIC_USE_MELODY_CORE, (
+        "the test environment must default the constant OFF"
+    )
+    r = _minuet()
+    assert all(
+        fg.gait_variant.head_name == "" for fg in r.plan.figurations
+    ), "the OFF path must not draw a melody-core head"
+
+
+def check_off_path_is_byte_identical_to_golden(tmp_path: Path) -> None:
+    """Stage-0 byte-identity: with the constant OFF, the exact guard input
+    minuet_C_42 re-renders byte-for-byte to the committed golden -- the scaffolding
+    changed no music. Falsifiable: a single drifted byte fails this (the guard's
+    own self-test proves the comparison bites)."""
+    assert not periodic.PERIODIC_USE_MELODY_CORE
+    r = compose(
+        brief_dict={"genre": "minuet", "affect": "Full", "home_key": "C",
+                    "tension_curve": "arch", "seed": 42},
+        output_dir=tmp_path, total_bars=None, trace=False, humanise_profile=None,
+    )
+    assert r.note_path.read_bytes() == _GOLDEN.read_bytes(), (
+        "the OFF-path minuet_C_42 .note drifted from the committed golden -- the "
+        "stage-0 scaffolding must keep the corpus byte-identical"
+    )
+
+
+def check_constant_flips_the_render_path(monkeypatch) -> None:
+    """Flipping PERIODIC_USE_MELODY_CORE flips the path: the planner draws a head
+    and the engraved melody changes. Falsifiable: if the branch were dead, the ON
+    and OFF tunes would be identical and head_name would stay empty."""
+    off = _minuet()
+    off_mel = [(n.onset, n.pitch) for n in off.notes if n.voice == min(x.voice for x in off.notes)]
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    on = _minuet()
+    assert any(fg.gait_variant.head_name for fg in on.plan.figurations), (
+        "the ON path must draw a head onto the variant"
+    )
+    on_mel = [(n.onset, n.pitch) for n in on.notes if n.voice == min(x.voice for x in on.notes)]
+    assert on_mel != off_mel, "the ON path must change the engraved melody"
+
+
+# ---------------------------------------------------------------------------
+# Stage 1 -- the E004 matrix
+# ---------------------------------------------------------------------------
+
+
+def check_positive_technical(monkeypatch) -> None:
+    """Degrees in 1..7, a chord tone on every strong beat, every note in compass,
+    and deterministic per seed -- the core's hard guarantees."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    r = _minuet()
+    span, scoring, mel = _first_span_core_notes(r)
+    lo, hi = scoring.assignments[0].sounding_low, scoring.assignments[0].sounding_high
+
+    assert mel, "the core produced no melody notes"
+    assert all(1 <= n.degree <= 7 for n in mel), "every degree must be in 1..7"
+    assert all(lo <= n.pitch <= hi for n in mel), (
+        f"every note must sit in the melody compass [{lo}, {hi}]"
+    )
+    for n in mel:
+        if is_strong_beat_onset(onset=n.onset, metre=(3, 4)):
+            slot = slot_at(grid=r.plan.harmonic_grid, onset=n.onset)
+            assert n.pitch % 12 in slot.chord_pcs, (
+                f"strong-beat melody note {n.pitch} at {n.onset} is not a chord "
+                f"tone of {sorted(slot.chord_pcs)} -- the bass consonance relies "
+                f"on it"
+            )
+    # Deterministic per seed: the core is pure, two renders are identical.
+    again = render_melody_core(
+        spec=span, scoring=scoring, bar_length=Fraction(3, 4), metre=(3, 4),
+        harmonic_grid=r.plan.harmonic_grid,
+    )
+    assert [(n.onset, n.pitch, n.duration, n.voice) for n in again] == [
+        (n.onset, n.pitch, n.duration, n.voice)
+        for n in render_melody_core(
+            spec=span, scoring=scoring, bar_length=Fraction(3, 4), metre=(3, 4),
+            harmonic_grid=r.plan.harmonic_grid,
+        )
+    ]
+
+
+def check_melody_varies_by_seed(monkeypatch) -> None:
+    """Seed-sensitivity (the complement of reproducibility): different seeds draw
+    different heads/arches, so the engraved tune differs. Falsifiable: a core that
+    ignored the seed-drawn head would render identical melodies across seeds."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    sigs = {}
+    for seed in (1, 13, 42):
+        r = _minuet(seed=seed)
+        mv = min(n.voice for n in r.notes)
+        sigs[seed] = tuple(
+            (n.onset, n.pitch) for n in r.notes if n.voice == mv
+        )
+    assert len(set(sigs.values())) == len(sigs), (
+        "ON-path minuets on different seeds must differ; got duplicate tunes "
+        f"across seeds {list(sigs)}"
+    )
+
+
+def check_negative_technical_empty_pool_is_rejected(monkeypatch) -> None:
+    """An exhausted curated-head pool is REJECTED at source, never silently
+    filled (L021: a degrading fallback is a sin). Falsifiable: this is the
+    rejecting fixture for choose_head's non-empty assert."""
+    import random
+
+    brief = resolve(
+        genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
+        brief={"genre": "minuet", "affect": "Full", "home_key": "C", "seed": 42},
+    )
+    monkeypatch.setattr(melody_head, "gesture_seeds", lambda **kw: [])
+    with pytest.raises(AssertionError, match="head pool exhausted"):
+        choose_head(
+            brief=brief, span_bars=8, bl=Fraction(3, 4), rng=random.Random(0),
+        )
+
+
+def check_positive_musical(monkeypatch) -> None:
+    """The line arches (an interior peak, not bar 0 and not the cadence bar) and
+    lands on a cadential chord tone at the cadence bar."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    r = _minuet()
+    span = sorted(r.plan.figurations, key=lambda f: f.start_bar)[0]
+    scoring = harpsichord_scoring(voice_count=2)
+    frame = build_frame(
+        spec=span, scoring=scoring, bar_length=Fraction(3, 4), metre=(3, 4),
+        harmonic_grid=r.plan.harmonic_grid,
+    )
+    goals = goal_skeleton(
+        grid=r.plan.harmonic_grid, span=span, variant=span.gait_variant,
+        bl=Fraction(3, 4), frame=frame,
+    )
+    peak = arch_peak_bar(goals=goals)
+    assert 0 < peak < span.bars - 1, (
+        f"the line must arch -- an interior peak, got peak bar {peak} of "
+        f"{span.bars}"
+    )
+    _, _, mel = _first_span_core_notes(r)
+    last = max(mel, key=lambda n: n.onset)
+    slot = slot_at(grid=r.plan.harmonic_grid, onset=last.onset)
+    assert last.pitch % 12 in slot.chord_pcs, (
+        "the span's final melody note must be a chord tone at the cadence bar"
+    )
+
+
+def check_negative_musical_flat_and_palindrome_are_rejected() -> None:
+    """A flat/drone skeleton has no arch (its peak is bar 0) and a palindromic
+    line fails the D006 asymmetry assert. The rejecting fixtures for the arch and
+    asymmetry checks (E007)."""
+    flat = [GoalNote(bar=i, pos=0, midi=60) for i in range(6)]
+    assert arch_peak_bar(goals=flat) == 0, (
+        "a flat skeleton must peak at bar 0 (no interior arch) -- the arch check "
+        "rejects it"
+    )
+    # The peak is the GLOBAL maximum; pin the exact bar so a local-vs-global
+    # regression (peaking on any interior bar) is caught, not just interiority.
+    real = [GoalNote(bar=i, pos=0, midi=m) for i, m in enumerate([60, 64, 67, 64, 60])]
+    assert arch_peak_bar(goals=real) == 2, "the arch peaks at its global maximum bar"
+
+    def _note(p: int) -> RawNote:
+        return RawNote(onset=Fraction(0), duration=Fraction(1, 4), midi=p, degree=1)
+
+    palindrome = [_note(p) for p in (60, 64, 67, 64, 60)]
+    assert is_palindrome(raw=palindrome)
+    with pytest.raises(AssertionError, match="palindrome"):
+        assert_asymmetric(raw=palindrome)
+    # A directed line is accepted (the check is not vacuously strict).
+    assert_asymmetric(raw=[_note(p) for p in (60, 62, 64, 67, 72)])
+
+
+def check_development_half_differs_from_opening(monkeypatch) -> None:
+    """Stage 2: the binary's second half is a DEVELOPMENT -- it opens its head on
+    the dominant and climaxes higher, so it is not a verbatim repeat of the
+    opening half (the operator's 'same tune repeated, no key transposition').
+    Falsifiable: before the develop flag the two halves rendered identical."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    r = _minuet()  # total_bars=20 -> two 8-bar half-spans
+    spans = sorted(r.plan.figurations, key=lambda f: f.start_bar)
+    assert len(spans) >= 2, "the full binary must have at least two figuration spans"
+    assert [s.melody_develops for s in spans] == [False] + [True] * (len(spans) - 1), (
+        "only the opening span is not a development; every later span develops"
+    )
+    mv = min(n.voice for n in r.notes)
+
+    def half(sp) -> tuple:
+        lo = (sp.start_bar - 1) * Fraction(3, 4)
+        return tuple(
+            n.pitch for n in sorted(r.notes, key=lambda n: n.onset)
+            if n.voice == mv and lo <= n.onset < lo + sp.bars * Fraction(3, 4)
+        )
+
+    assert half(spans[0]) != half(spans[1]), (
+        "the development half must differ from the opening half (it did not -- "
+        "the verbatim-repeat regression is back)"
+    )
+
+
+def check_on_path_audition_piece_is_fault_clean(monkeypatch) -> None:
+    """Mirror of check_minuet_gait_renders_fault_clean: the ON-path audition piece
+    (seed 42, the 8-bar-half scale) has no hard faults -- the melody core's line
+    plus the inherited bass stay clean."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    r = _minuet()
+    errors = [f for f in r.faults if f.severity == "error"]
+    assert errors == [], (
+        f"the ON-path audition minuet must be hard-fault clean, got "
+        f"{[(f.kind, getattr(f, 'detail', None)) for f in errors]}"
+    )
