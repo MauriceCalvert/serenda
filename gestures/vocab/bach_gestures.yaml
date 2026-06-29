@@ -1,0 +1,2564 @@
+bach_chromatic_4n_000:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+1'
+  - +0+1st
+  - +0-1st
+  intervals_raw:
+  - 10
+  - 1
+  - -1
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 19
+  habitat:
+    mode:
+      minor: 18
+      major: 1
+    keys:
+      Em: 5
+      G#m: 2
+      F#m: 3
+      D#m: 1
+      Fm: 1
+      Bm: 4
+      Am: 1
+      F: 1
+      Dm: 1
+  occurrences:
+  - piece: 3 Minuets_BWV841-843 - 2.Minuet in G, BWV842.mid
+    key: E
+    mode: minor
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc - 18.Polonaise in G, BWV Anh.125
+      (probably by C.P.E.Bach).mid
+    key: E
+    mode: minor
+  - piece: bwv0563_02.mid
+    key: G#
+    mode: minor
+  - piece: bwv0822_02.mid
+    key: E
+    mode: minor
+  - piece: bwv0827_05.mid
+    key: F#
+    mode: minor
+  - piece: bwv0842.mid
+    key: E
+    mode: minor
+  - piece: bwv0859_02.mid
+    key: D#
+    mode: minor
+  - piece: bwv0887_02.mid
+    key: F
+    mode: minor
+  - piece: bwv0899_02.mid
+    key: B
+    mode: minor
+  - piece: bwv0919.mid
+    key: A
+    mode: minor
+  - piece: bwv0985_01.mid
+    key: E
+    mode: minor
+  - piece: bwv0985_03.mid
+    key: B
+    mode: minor
+  - piece: Durch Adams Fall ist ganz verderbt_BWV1101.mid
+    key: B
+    mode: minor
+  - piece: Keyboard Concerto in D_BWV1052 - 1.Allegro.mid
+    key: F#
+    mode: minor
+  - piece: Keyboard Concerto in D_BWV1052.mid
+    key: B
+    mode: minor
+  - piece: O Jesu Christ_mein Lebens Licht, BWV118 (chorale).mid
+    key: F
+    mode: major
+  - piece: Passion According to St. Matthew_BWV244 - Part 1 - 1.Chorus Kommt, ihr
+      Tochter, helft mir klagen.mid
+    key: G#
+    mode: minor
+  - piece: Prelude and Fughetta in D_BWV899 (doubtful) - 2.Fughetta.mid
+    key: F#
+    mode: minor
+  - piece: Violin Sonata No.5 in F_BWV1018 - 2.Allegro.mid
+    key: D
+    mode: minor
+bach_triadic_4n_001:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '+2'
+  - '-4'
+  intervals_raw:
+  - 20
+  - 20
+  - -40
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 14
+  habitat:
+    mode:
+      major: 14
+    keys:
+      D#: 3
+      G: 4
+      C: 2
+      D: 3
+      F: 1
+      E: 1
+  occurrences:
+  - piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.5 in Eb, BWV791.mid
+    key: D#
+    mode: major
+  - piece: "4 'Duettos'_BWV802-805 (from Clavier-\u0161bung III) - No.3 in G, BWV804.mid"
+    key: G
+    mode: major
+  - piece: 6 Sonatas (for Kenner and Liebhaber)_Wq.55 - No.1 in C - 1.Prestissimo.mid
+    key: C
+    mode: major
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 5.Menuet in G, BWV Anh.116.mid
+    key: G
+    mode: major
+  - piece: bwv0525_01.mid
+    key: D#
+    mode: major
+  - piece: bwv0541_01.mid
+    key: G
+    mode: major
+  - piece: bwv0828_07.mid
+    key: D
+    mode: major
+  - piece: bwv0830_01.mid
+    key: D
+    mode: major
+  - piece: bwv0855_02.mid
+    key: D
+    mode: major
+  - piece: bwv0860_01.mid
+    key: G
+    mode: major
+  - piece: bwv0901_01.mid
+    key: F
+    mode: major
+  - piece: French Suite No.4 in Eb_BWV815.mid
+    key: D#
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.1 in C,
+      BWV846 - 1.Prelude.mid
+    key: C
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.9 in E,
+      BWV854 - 1.Prelude.mid
+    key: E
+    mode: major
+bach_chromatic_4n_002:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+1'
+  - +0+1st
+  - -1-1st
+  intervals_raw:
+  - 10
+  - 1
+  - -11
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 11
+  habitat:
+    mode:
+      minor: 10
+      major: 1
+    keys:
+      Bm: 5
+      Fm: 2
+      F#m: 2
+      Am: 1
+      D: 1
+  occurrences:
+  - piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.4 in D, BWV790.mid
+    key: B
+    mode: minor
+  - piece: bwv0535_02.mid
+    key: B
+    mode: minor
+  - piece: bwv0538_02.mid
+    key: B
+    mode: minor
+  - piece: bwv0863_01.mid
+    key: F
+    mode: minor
+  - piece: bwv0904_02.mid
+    key: F#
+    mode: minor
+  - piece: bwv0905_01.mid
+    key: B
+    mode: minor
+  - piece: bwv0948.mid
+    key: B
+    mode: minor
+  - piece: bwv0981_02.mid
+    key: A
+    mode: minor
+  - piece: bwv0989_04.mid
+    key: F#
+    mode: minor
+  - piece: Passion According to St. John_BWV245 - Part 2 - 18a-c.mid
+    key: D
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.18 in
+      G#, BWV863.mid
+    key: F
+    mode: minor
+bach_chromatic_4n_003:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+0'
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - 0
+  - 10
+  - 1
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 11
+  habitat:
+    mode:
+      minor: 10
+      major: 1
+    keys:
+      Am: 2
+      Dm: 1
+      Em: 3
+      F#m: 2
+      E: 1
+      Bm: 2
+  occurrences:
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 13.Menuet in C, BWV App.121.mid
+    key: A
+    mode: minor
+  - piece: bwv0826_05.mid
+    key: A
+    mode: minor
+  - piece: bwv0857_01.mid
+    key: D
+    mode: minor
+  - piece: bwv0995_03.mid
+    key: E
+    mode: minor
+  - piece: bwv807c.mid
+    key: F#
+    mode: minor
+  - piece: bwv807g.mid
+    key: E
+    mode: major
+  - piece: Christmas Oratorio (6 Cantatas_from Christmas to Epiphany), BWV248 - Oratorio
+      4 Fallt mit Danken, fallt mit Loben (Jan. 1), BWV248, No.4 - 6.Aria (Tenor)
+      Ich will nur dir zu Ehren leben.mid
+    key: B
+    mode: minor
+  - piece: Partita No.2 for Solo Violin in D_BWV1004 - 1.Allemande.mid
+    key: B
+    mode: minor
+  - piece: Solo Concerto No.14 in G_BWV985 (transcr. of violin concerto by Telemann)
+      - 1.Allegro.mid
+    key: E
+    mode: minor
+  - piece: Solo Concerto No.14 in G_BWV985 (transcr. of violin concerto by Telemann).mid
+    key: E
+    mode: minor
+  - piece: Suite in A_BWV818.mid
+    key: F#
+    mode: minor
+bach_triadic_4n_004:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '+6'
+  - '-1'
+  intervals_raw:
+  - 0
+  - 60
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      A#: 2
+      E: 1
+      C: 4
+      G: 3
+  occurrences:
+  - piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.14 in Bb, BWV800.mid
+    key: A#
+    mode: major
+  - piece: bwv0878_01.mid
+    key: E
+    mode: major
+  - piece: bwv807d.mid
+    key: C
+    mode: major
+  - piece: bwv807e.mid
+    key: C
+    mode: major
+  - piece: Canone doppio sopr'il soggetto_BWV1077.mid
+    key: G
+    mode: major
+  - piece: Cantata No.28_Gottlob! Nun geht das Jahr zu Ende (Christmas), BWV28 - 2.Aria.mid
+    key: C
+    mode: major
+  - piece: French Suite No.5 in G_BWV816 - 2.Courante.mid
+    key: G
+    mode: major
+  - piece: Prelude in G_BWV568.mid
+    key: G
+    mode: major
+  - piece: Singet dem Herrn ein neues Lied_BWV225 (a8) - 2.Wie sich ein Vater erbarmet
+      (Gott, nimm dich ferner unser an).mid
+    key: A#
+    mode: major
+  - piece: Trio Sonata No.5 in C_BWV529 - 3.Allegro.mid
+    key: C
+    mode: major
+bach_triadic_4n_005:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-4'
+  - '+6'
+  - '-6'
+  intervals_raw:
+  - -40
+  - 60
+  - -60
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      major: 9
+    keys:
+      G: 2
+      A#: 1
+      F#: 1
+      D: 2
+      E: 1
+      F: 1
+      D#: 1
+  occurrences:
+  - piece: Brandenburg Concerto No.4 in G_BWV1049 - 3.Presto.mid
+    key: G
+    mode: major
+  - piece: bwv0560_02.mid
+    key: A#
+    mode: major
+  - piece: bwv0829_06.mid
+    key: G
+    mode: major
+  - piece: bwv0858_02.mid
+    key: F#
+    mode: major
+  - piece: bwv0936.mid
+    key: D
+    mode: major
+  - piece: Cantata No.169_Gott soll allein mein Herze habenn (18th Sunday after Trinity),
+      BWV169 - 1.Sinfonia.mid
+    key: D
+    mode: major
+  - piece: Keyboard Concerto in E_BWV1053 - 1.Allegro.mid
+    key: E
+    mode: major
+  - piece: Prelude and Partita in F_BWV833.mid
+    key: F
+    mode: major
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.7 in Eb,
+      BWV876.mid
+    key: D#
+    mode: major
+bach_chromatic_4n_006:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +1+1st
+  - +0-1st
+  - +0+1st
+  intervals_raw:
+  - 11
+  - -1
+  - 1
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      minor: 7
+      major: 2
+    keys:
+      F#m: 3
+      Em: 2
+      Am: 2
+      F: 1
+      G: 1
+  occurrences:
+  - piece: bwv0543_02.mid
+    key: F#
+    mode: minor
+  - piece: bwv0549_02.mid
+    key: E
+    mode: minor
+  - piece: bwv0847_01.mid
+    key: A
+    mode: minor
+  - piece: bwv0975_02.mid
+    key: F#
+    mode: minor
+  - piece: bwv808f.mid
+    key: E
+    mode: minor
+  - piece: bwv809d.mid
+    key: F
+    mode: major
+  - piece: English Suite No.5 in E_BWV810 - Gavotte and Musette.mid
+    key: G
+    mode: major
+  - piece: Solo Concerto No.4 in G_BWV975 (transcr. of Vivaldi, Op.4, No.6) - 2.Largo.mid
+    key: F#
+    mode: minor
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.2 in C,
+      BWV847 - 1.Prelude.mid
+    key: A
+    mode: minor
+bach_chromatic_4n_007:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +0+1st
+  - +0-1st
+  - -2+1st
+  intervals_raw:
+  - 1
+  - -1
+  - -19
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      minor: 8
+    keys:
+      F#m: 3
+      A#m: 1
+      Bm: 1
+      G#m: 1
+      D#m: 2
+  occurrences:
+  - piece: 3 Fantasias_Wq.117, Nos.11-13 - 2.Fantasia in D, Wq.117, No.12.mid
+    key: F#
+    mode: minor
+  - piece: Brandenburg Concerto No.1 in F_BWV1046 - 2.Adagio.mid
+    key: F#
+    mode: minor
+  - piece: bwv0910_02.mid
+    key: A#
+    mode: minor
+  - piece: bwv0964_01.mid
+    key: F#
+    mode: minor
+  - piece: bwv808h.mid
+    key: B
+    mode: minor
+  - piece: bwv810g.mid
+    key: G#
+    mode: minor
+  - piece: Partita No.1 for Solo Violin in B_BWV1002 - 5.Sarabande.mid
+    key: D#
+    mode: minor
+  - piece: Violin Sonata No.1 in B_BWV1014 - 2.Allegro.mid
+    key: D#
+    mode: minor
+bach_triadic_4n_008:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 20
+  - 10
+  - 10
+  rhythm:
+  - 25/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 8
+    keys:
+      F: 1
+      A#: 2
+      C: 3
+      D: 1
+      D#: 1
+  occurrences:
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 10.Gib dich zufrieden und Sei stille in F
+      (chorale setting).mid
+    key: F
+    mode: major
+  - piece: bwv0825_01.mid
+    key: A#
+    mode: major
+  - piece: bwv0976_02.mid
+    key: C
+    mode: major
+  - piece: bwv0977_01.mid
+    key: C
+    mode: major
+  - piece: Cantata No.11_Lobet Gott in seinen Reichen (Ascension), BWV11 - 7.Recitative
+      (Tenor, Alto) Und da sie ihm nachsahen.mid
+    key: D
+    mode: major
+  - piece: Flute Sonata No.2 in Eb_BWV1031 - 3.Allegro.mid
+    key: D#
+    mode: major
+  - piece: Partita No.1 in Bb_BWV825 - 1.Praeludium; 6.Gigue.mid
+    key: A#
+    mode: major
+  - piece: Solo Concerto No.5 in C_BWV976 (transcr. of Vivaldi, Op.3, No.12) - 2.Largo.mid
+    key: C
+    mode: major
+bach_triadic_4n_009:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+6'
+  - '-6'
+  - '+4'
+  intervals_raw:
+  - 60
+  - -60
+  - 40
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 8
+    keys:
+      A#: 2
+      C: 1
+      G: 3
+      F: 1
+      E: 1
+  occurrences:
+  - piece: Brandenburg Concerto No.6 in Bb_BWV1051 - 1.Allegro.mid
+    key: A#
+    mode: major
+  - piece: bwv0549_01.mid
+    key: C
+    mode: major
+  - piece: bwv0550_01.mid
+    key: G
+    mode: major
+  - piece: bwv0880_02.mid
+    key: F
+    mode: major
+  - piece: bwv0973_01.mid
+    key: G
+    mode: major
+  - piece: Cantata No.211_Schweigt stille, plaudert nicht ('Coffee Cantata'), BWV211
+      - 8.Aria (Soprano) Heute noch, lieber Vater, thut es doch.mid
+    key: G
+    mode: major
+  - piece: Partita No.3 for Solo Violin in E_BWV1006 - 1.Prelude.mid
+    key: E
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.21 in
+      Bb, BWV866 - 1.Prelude.mid
+    key: A#
+    mode: major
+bach_chromatic_4n_010:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+0'
+  - -2+1st
+  - '+6'
+  intervals_raw:
+  - 0
+  - -19
+  - 60
+  rhythm:
+  - 1/16
+  - 1/8
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      minor: 8
+    keys:
+      Am: 2
+      F#m: 2
+      Bm: 1
+      G#m: 1
+      D#m: 1
+      A#m: 1
+  occurrences:
+  - piece: bwv0826_04.mid
+    key: A
+    mode: minor
+  - piece: bwv0967.mid
+    key: F#
+    mode: minor
+  - piece: bwv811c.mid
+    key: B
+    mode: minor
+  - piece: Cantata No.23_Du wahrer Gott und Davids Sohn (Quinquagesima), BWV23 - 1.Duet
+      (Soprano, Alto) Du wahrer Gott und Davids Sohn.mid
+    key: A
+    mode: minor
+  - piece: Jesu_meine Freude, BWV227 (a5) - 1.Chorale. Jesu, meine Freude.mid
+    key: G#
+    mode: minor
+  - piece: Magnificat in D_BWV243 - 8.Aria Deposuit potentes.mid
+    key: D#
+    mode: minor
+  - piece: Passion According to St. John_BWV245 - Part 1 - 5.Chorale Dein Will gescheh',
+      Herr Gott, zugleich.mid
+    key: F#
+    mode: minor
+  - piece: Violin Sonata No.3 in E_BWV1016 - 3.Adagio ma non tanto.mid
+    key: A#
+    mode: minor
+bach_chromatic_5n_011:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+1'
+  - +0+1st
+  - +0-1st
+  - '-1'
+  intervals_raw:
+  - 10
+  - 1
+  - -1
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 3/32
+  - 3/32
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      minor: 8
+    keys:
+      G#m: 1
+      Em: 2
+      Bm: 2
+      F#m: 2
+      Dm: 1
+  occurrences:
+  - piece: bwv0563_02.mid
+    key: G#
+    mode: minor
+  - piece: bwv0822_02.mid
+    key: E
+    mode: minor
+  - piece: bwv0842.mid
+    key: E
+    mode: minor
+  - piece: bwv0899_02.mid
+    key: B
+    mode: minor
+  - piece: Keyboard Concerto in D_BWV1052 - 1.Allegro.mid
+    key: F#
+    mode: minor
+  - piece: Keyboard Concerto in D_BWV1052.mid
+    key: B
+    mode: minor
+  - piece: Prelude and Fughetta in D_BWV899 (doubtful) - 2.Fughetta.mid
+    key: F#
+    mode: minor
+  - piece: Violin Sonata No.5 in F_BWV1018 - 2.Allegro.mid
+    key: D
+    mode: minor
+bach_triadic_4n_012:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - '+4'
+  intervals_raw:
+  - -10
+  - 10
+  - 40
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 9/16
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      minor: 8
+    keys:
+      Bm: 1
+      G#m: 2
+      Am: 2
+      Em: 2
+      F#m: 1
+  occurrences:
+  - piece: bwv0538_01.mid
+    key: B
+    mode: minor
+  - piece: bwv0831_05.mid
+    key: G#
+    mode: minor
+  - piece: bwv0847_02.mid
+    key: A
+    mode: minor
+  - piece: Mass in B_BWV232 - 2.Mass in B-, BWV232 Gloria - 2g.Qui sedes ad dexteram
+      Patris.mid
+    key: G#
+    mode: minor
+  - piece: Nun komm_der Heiden Heiland, BWV661.mid
+    key: E
+    mode: minor
+  - piece: Prelude and Fugue in C_BWV549.mid
+    key: A
+    mode: minor
+  - piece: Suite for Lute in G_BWV995 (arr. of Cello Suite, BWV1011) - 1.Prelude.mid
+    key: F#
+    mode: minor
+  - piece: Viola da gamba Sonata No.3 in G_BWV1029.mid
+    key: E
+    mode: minor
+bach_scalar_6n_013:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  - -10
+  - -10
+  rhythm:
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 6
+      minor: 1
+    keys:
+      C: 2
+      D: 3
+      Em: 1
+      G: 1
+  occurrences:
+  - piece: 6 Sonatas (for Kenner and Liebhaber)_Wq.55 - No.1 in C - 3.Allegretto.mid
+    key: C
+    mode: major
+  - piece: bwv0589.mid
+    key: D
+    mode: major
+  - piece: bwv0844a.mid
+    key: E
+    mode: minor
+  - piece: bwv0850_02.mid
+    key: D
+    mode: major
+  - piece: "Cantata No.26_Ach wir fl\xFCchtig, ach wie nichtig, (24th Sunday after\
+      \ Sunday), BWV26 - 2.Aria (Tenor) So schnell ein rauschend Wasser schlie\xDF\
+      t.mid"
+    key: G
+    mode: major
+  - piece: Mass in B_BWV232 - 5.Mass in B-, BWV232 Agnus Dei - 5b.Dona nobis pacem.mid
+    key: C
+    mode: major
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.10 in
+      E, BWV879 - 2.Fugue.mid
+    key: D
+    mode: major
+bach_scalar_5n_014:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+0'
+  - '-1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - -10
+  - 10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/4
+  rhythm_notated: false
+  count: 7
+  habitat:
+    mode:
+      minor: 4
+      major: 3
+    keys:
+      F#m: 1
+      Em: 1
+      Bm: 2
+      D: 1
+      G: 1
+      E: 1
+  occurrences:
+  - piece: 8 Preludes and Fugues_BWV553-560 (spurious, possibly by J.T. Krebs) - Prelude
+      and Fugue in D, BWV554.mid
+    key: F#
+    mode: minor
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 15.Polonaise in G, BWV Anh. 123 (probably
+      by C.P.E.Bach).mid
+    key: E
+    mode: minor
+  - piece: bwv0554_01.mid
+    key: B
+    mode: minor
+  - piece: bwv0782.mid
+    key: B
+    mode: minor
+  - piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 12 (canone\
+      \ alla quarta a 1 clav.).mid"
+    key: D
+    mode: major
+  - piece: Orchestral Suite No.1 in C_BWV1066 - 2.Courante.mid
+    key: G
+    mode: major
+  - piece: Violin Suite in A_BWV1025 (after S.L. Weiss) - 7.Allegro.mid
+    key: E
+    mode: major
+bach_chromatic_4n_015:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +0+1st
+  - +0-1st
+  - '-1'
+  intervals_raw:
+  - 1
+  - -1
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      minor: 4
+      major: 3
+    keys:
+      Am: 1
+      F#m: 1
+      D: 2
+      G: 1
+      G#m: 1
+      Bm: 1
+  occurrences:
+  - piece: bwv0857_02.mid
+    key: A
+    mode: minor
+  - piece: bwv0987_03.mid
+    key: F#
+    mode: minor
+  - piece: bwv0988_13.mid
+    key: D
+    mode: major
+  - piece: bwv0990_05.mid
+    key: G
+    mode: major
+  - piece: "Cantata No.211_Schweigt stille, plaudert nicht ('Coffee Cantata'), BWV211\
+      \ - 4.Aria (Soprano) Ei, wie schmeckt der Coffee s\xFCsse.mid"
+    key: G#
+    mode: minor
+  - piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 13 (a 2\
+      \ clav.).mid"
+    key: D
+    mode: major
+  - piece: Solo Concerto No.16 in D_BWV987 (transcr. of concerto by Duke J.Ernst of
+      Saxe-Weimar) - 3.Adagio.; 4.Vivace.mid
+    key: B
+    mode: minor
+bach_chromatic_4n_016:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+1'
+  - '-1'
+  - +5+1st
+  intervals_raw:
+  - 10
+  - -10
+  - 51
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/2
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 7
+    keys:
+      E: 2
+      C: 1
+      G#: 1
+      G: 1
+      F: 1
+      B: 1
+  occurrences:
+  - piece: bwv0536_02.mid
+    key: E
+    mode: major
+  - piece: bwv0590_04.mid
+    key: C
+    mode: major
+  - piece: bwv0848_02.mid
+    key: G#
+    mode: major
+  - piece: Prelude and Fugue in A_BWV536 - 2.Fugue.mid
+    key: E
+    mode: major
+  - piece: Sarabanda con partite in C_BWV990 (spurious) - Partita 16 Giguetta.mid
+    key: G
+    mode: major
+  - piece: Viola da gamba Sonata No.3 in G_BWV1029 - 2.Adagio.mid
+    key: F
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.3 in C#,
+      BWV848 - 2.Fugue.mid
+    key: B
+    mode: major
+bach_triadic_4n_017:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '+2'
+  - '-2'
+  intervals_raw:
+  - 20
+  - 20
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      G: 2
+      A#: 2
+      D: 1
+      F#: 1
+  occurrences:
+  - piece: 2_Part Inventions, BWV772-786 - No.10 in G, BWV781.mid
+    key: G
+    mode: major
+  - piece: bwv0921.mid
+    key: A#
+    mode: major
+  - piece: Cantata No.56_Ich will den Kreuzstab gerne tragen (Trinity), BWV56 - 2.Recitative
+      (Bass) Mein Wandel auf der Welt.mid
+    key: A#
+    mode: major
+  - piece: Keyboard Concerto in D_BWV1054 (based on Vln. Concerto, BWV1042) - 1.(Allegro).mid
+    key: D
+    mode: major
+  - piece: Kommst du nun_Jesu, vom Himmel herunter, BWV650.mid
+    key: G
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.13 in
+      F#, BWV858 - 1.Prelude.mid
+    key: F#
+    mode: major
+bach_triadic_4n_018:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-3'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - -30
+  - 10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 1
+      major: 5
+    keys:
+      Bm: 1
+      D: 1
+      G: 1
+      E: 3
+  occurrences:
+  - piece: 2_Part Inventions, BWV772-786 - No.11 in G, BWV782.mid
+    key: B
+    mode: minor
+  - piece: bwv0973_03.mid
+    key: D
+    mode: major
+  - piece: bwv0990_04.mid
+    key: G
+    mode: major
+  - piece: Flute Sonata No.3 in A_BWV1032 - 1.Vivace.mid
+    key: E
+    mode: major
+  - piece: O Lamme Gottes_unschuldig, BWV656.mid
+    key: E
+    mode: major
+  - piece: Violin Sonata No.2 in A_BWV1015 - 1.Dolce.mid
+    key: E
+    mode: major
+bach_chromatic_4n_019:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-1'
+  - -2+1st
+  - +0-1st
+  intervals_raw:
+  - -10
+  - -19
+  - -1
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 5
+      major: 1
+    keys:
+      Dm: 1
+      F#m: 1
+      G#m: 1
+      Em: 1
+      G: 1
+      A#m: 1
+  occurrences:
+  - piece: 2_Part Inventions, BWV772-786 - No.9 in F, BWV780.mid
+    key: D
+    mode: minor
+  - piece: bwv0965_01.mid
+    key: F#
+    mode: minor
+  - piece: Cantata No.80_Ein' feste Burg ist unser Gott (Reformation Festival), BWV80
+      - 4.Aria (Soprano) Komm in mein Herzenshaus.mid
+    key: G#
+    mode: minor
+  - piece: Ouverture (Suite) in G_BWV1070 (spurious) - 2.Torneo.mid
+    key: E
+    mode: minor
+  - piece: Ouverture (Suite) in G_BWV1070 (spurious) - 4.Menuet. Trio.mid
+    key: G
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.4 in C#,
+      BWV849 - 1.Prelude.mid
+    key: A#
+    mode: minor
+bach_triadic_5n_020:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+6'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 0
+  - 60
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      A#: 2
+      G: 3
+      C: 1
+  occurrences:
+  - piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.14 in Bb, BWV800.mid
+    key: A#
+    mode: major
+  - piece: Canone doppio sopr'il soggetto_BWV1077.mid
+    key: G
+    mode: major
+  - piece: Cantata No.28_Gottlob! Nun geht das Jahr zu Ende (Christmas), BWV28 - 2.Aria.mid
+    key: C
+    mode: major
+  - piece: French Suite No.5 in G_BWV816 - 2.Courante.mid
+    key: G
+    mode: major
+  - piece: Prelude in G_BWV568.mid
+    key: G
+    mode: major
+  - piece: Singet dem Herrn ein neues Lied_BWV225 (a8) - 2.Wie sich ein Vater erbarmet
+      (Gott, nimm dich ferner unser an).mid
+    key: A#
+    mode: major
+bach_scalar_5n_021:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '-1'
+  - '-1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - -10
+  - -10
+  - -10
+  - -10
+  rhythm:
+  - 3/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      D: 1
+      G: 2
+      C: 1
+      F: 1
+      F#: 1
+  occurrences:
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 21.Musette in D, BWV Anh.126.mid
+    key: D
+    mode: major
+  - piece: bach-jc_piano_sonata_5_3_1_(c)iscenko.mid
+    key: G
+    mode: major
+  - piece: bwv0996_06.mid
+    key: G
+    mode: major
+  - piece: Canon concordia discors a2_in contrary motion, BWV1086.mid
+    key: C
+    mode: major
+  - piece: Cantata No.201_Der Streit zwischen Phoebus und Pan (dramma per musica),
+      BWV201 - 9.Choral Freut euch alle.mid
+    key: F
+    mode: major
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.13 in
+      F#, BWV882.mid
+    key: F#
+    mode: major
+bach_scalar_5n_022:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '-1'
+  - '-1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - -10
+  - -10
+  - 10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      F: 2
+      D: 1
+      E: 3
+  occurrences:
+  - piece: Aria for Organ in F_BWV587 (after 'L'imperiale' by Couperin).mid
+    key: F
+    mode: major
+  - piece: bwv0820_04.mid
+    key: F
+    mode: major
+  - piece: "Cantata No.207_Vereinigt Zwietracht der wechselnden Saiten (dramma per\
+      \ musica), BWV207 - 6.Aria Duet and Ritornello (Bass, Soprano) Den soll mein\
+      \ Lorbeer sch\xFCtzend decken.mid"
+    key: D
+    mode: major
+  - piece: "Passion According to St. John_BWV245 - Part 1 - 14.Chorale Petrus, der\
+      \ nicht denkt zur\xFCck.mid"
+    key: E
+    mode: major
+  - piece: Passion According to St. John_BWV245 - Part 2 - 28.Chorale Er nahm alles
+      wohl in acht.mid
+    key: E
+    mode: major
+  - piece: Violin Sonata No.3 in E_BWV1016 - 1.Adagio.mid
+    key: E
+    mode: major
+bach_chromatic_4n_023:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+4'
+  - -3+1st
+  - -1-1st
+  intervals_raw:
+  - 40
+  - -29
+  - -11
+  rhythm:
+  - 1/2
+  - 1/2
+  - 1/2
+  - 1/2
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 6
+    keys:
+      Bm: 3
+      Am: 2
+      F#m: 1
+  occurrences:
+  - piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 1 14 Fugues (Contrapuncti)
+      - Contrapunctus 1 (simple fugue).mid
+    key: B
+    mode: minor
+  - piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 1 14 Fugues (Contrapuncti)
+      - Contrapunctus 12a ('mirror' fugue 1 rectus).mid
+    key: B
+    mode: minor
+  - piece: bwv0906_01.mid
+    key: A
+    mode: minor
+  - piece: bwv0926.mid
+    key: B
+    mode: minor
+  - piece: "Cantata No.26_Ach wir fl\xFCchtig, ach wie nichtig, (24th Sunday after\
+      \ Sunday), BWV26 - 1.Chorale Ach wie fl\xFCchtig, ach wie nichtig.mid"
+    key: F#
+    mode: minor
+  - piece: The Musical Offering_BWV1079 - Part 3 Trio Sonata for Flute, Violin, and
+      Continuo ('Sonata sopr'il Soggetto Reale') - 4.Allegro.mid
+    key: A
+    mode: minor
+bach_scalar_5n_024:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+1'
+  - '-1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - -10
+  - -10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 1
+      major: 5
+    keys:
+      Bm: 1
+      F: 1
+      D: 1
+      D#: 1
+      G: 1
+      C: 1
+  occurrences:
+  - piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 2 4 Canons - Canon
+      3 Canon all Duodecima.mid
+    key: B
+    mode: minor
+  - piece: bwv0856_02.mid
+    key: F
+    mode: major
+  - piece: bwv0860_02.mid
+    key: D
+    mode: major
+  - piece: Concerto in C_for 2 Harpsichords, BWV1060 - 2.Adagio.mid
+    key: D#
+    mode: major
+  - piece: Nun danket alle Gott_BWV386.mid
+    key: G
+    mode: major
+  - piece: Sarabanda con partite in C_BWV990 (spurious) - Partita 5.mid
+    key: C
+    mode: major
+bach_chromatic_4n_025:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - -10
+  - 10
+  - 1
+  rhythm:
+  - 3/16
+  - 1/16
+  - 3/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 5
+      major: 1
+    keys:
+      Am: 2
+      F#m: 1
+      Bm: 1
+      G: 1
+      Em: 1
+  occurrences:
+  - piece: bwv0562_01.mid
+    key: A
+    mode: minor
+  - piece: bwv0906_02.mid
+    key: A
+    mode: minor
+  - piece: Cantata No.142_Uns Is Ein Kind Geboren (Christmas) (doubtful, by J.Kuhnau
+      ), BWV142 - 5.Aria (Tenor) Jesu, dir sei Dank.mid
+    key: F#
+    mode: minor
+  - piece: Cantata No.142_Uns Is Ein Kind Geboren (Christmas) (doubtful, by J.Kuhnau
+      ), BWV142 - 7.Aria (Alto) Jesu, dir sei Preis.mid
+    key: B
+    mode: minor
+  - piece: Orchestral Suite No.1 in C_BWV1066 - 1.Overture.mid
+    key: G
+    mode: major
+  - piece: Passion According to St. John_BWV245 - Part 1 - 1.Chorus Herr, unser Herrscher.mid
+    key: E
+    mode: minor
+bach_chromatic_5n_026:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+0'
+  - '+1'
+  - +0+1st
+  - +2-1st
+  intervals_raw:
+  - 0
+  - 10
+  - 1
+  - 19
+  rhythm:
+  - 1/8
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 6
+  habitat:
+    mode:
+      minor: 6
+    keys:
+      Dm: 1
+      Em: 1
+      F#m: 2
+      Bm: 2
+  occurrences:
+  - piece: bwv0857_01.mid
+    key: D
+    mode: minor
+  - piece: bwv0995_03.mid
+    key: E
+    mode: minor
+  - piece: bwv807c.mid
+    key: F#
+    mode: minor
+  - piece: Christmas Oratorio (6 Cantatas_from Christmas to Epiphany), BWV248 - Oratorio
+      4 Fallt mit Danken, fallt mit Loben (Jan. 1), BWV248, No.4 - 6.Aria (Tenor)
+      Ich will nur dir zu Ehren leben.mid
+    key: B
+    mode: minor
+  - piece: Partita No.2 for Solo Violin in D_BWV1004 - 1.Allemande.mid
+    key: B
+    mode: minor
+  - piece: Suite in A_BWV818.mid
+    key: F#
+    mode: minor
+bach_chromatic_6n_027:
+  archetype: chromatic
+  notes: 6
+  shape:
+  - '+0'
+  - '+1'
+  - +0+1st
+  - +2-1st
+  - '+1'
+  intervals_raw:
+  - 0
+  - 10
+  - 1
+  - 19
+  - 10
+  rhythm:
+  - 1/8
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 6
+  habitat:
+    mode:
+      minor: 6
+    keys:
+      Dm: 1
+      Em: 1
+      F#m: 2
+      Bm: 2
+  occurrences:
+  - piece: bwv0857_01.mid
+    key: D
+    mode: minor
+  - piece: bwv0995_03.mid
+    key: E
+    mode: minor
+  - piece: bwv807c.mid
+    key: F#
+    mode: minor
+  - piece: Christmas Oratorio (6 Cantatas_from Christmas to Epiphany), BWV248 - Oratorio
+      4 Fallt mit Danken, fallt mit Loben (Jan. 1), BWV248, No.4 - 6.Aria (Tenor)
+      Ich will nur dir zu Ehren leben.mid
+    key: B
+    mode: minor
+  - piece: Partita No.2 for Solo Violin in D_BWV1004 - 1.Allemande.mid
+    key: B
+    mode: minor
+  - piece: Suite in A_BWV818.mid
+    key: F#
+    mode: minor
+bach_chromatic_4n_028:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+1'
+  - +0+1st
+  - '-6'
+  intervals_raw:
+  - 10
+  - 1
+  - -60
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 6
+    keys:
+      Em: 1
+      G#m: 1
+      Bm: 1
+      F#m: 2
+      Cm: 1
+  occurrences:
+  - piece: bwv0585_01.mid
+    key: E
+    mode: minor
+  - piece: bwv0802.mid
+    key: G#
+    mode: minor
+  - piece: bwv0822_03.mid
+    key: B
+    mode: minor
+  - piece: bwv0903_01.mid
+    key: F#
+    mode: minor
+  - piece: Double Concerto in D_for 2 Violins, BWV1043 - 1.Vivace.mid
+    key: F#
+    mode: minor
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.18 in
+      G#, BWV887 - 1.Prelude.mid
+    key: C
+    mode: minor
+bach_chromatic_5n_029:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+1'
+  - +0+1st
+  - '-6'
+  - +2-1st
+  intervals_raw:
+  - 10
+  - 1
+  - -60
+  - 19
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 6
+    keys:
+      Em: 1
+      G#m: 1
+      Bm: 1
+      F#m: 2
+      Cm: 1
+  occurrences:
+  - piece: bwv0585_01.mid
+    key: E
+    mode: minor
+  - piece: bwv0802.mid
+    key: G#
+    mode: minor
+  - piece: bwv0822_03.mid
+    key: B
+    mode: minor
+  - piece: bwv0903_01.mid
+    key: F#
+    mode: minor
+  - piece: Double Concerto in D_for 2 Violins, BWV1043 - 1.Vivace.mid
+    key: F#
+    mode: minor
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.18 in
+      G#, BWV887 - 1.Prelude.mid
+    key: C
+    mode: minor
+bach_triadic_4n_030:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+3'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 30
+  - -10
+  - -10
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/2
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      E: 1
+      D#: 2
+      C: 3
+  occurrences:
+  - piece: bwv806j.mid
+    key: E
+    mode: major
+  - piece: Keyboard Concerto in A_BWV1055 - 3.Allegro ma non tanto.mid
+    key: D#
+    mode: major
+  - piece: "O Mensch_bewein' dein' S\xFCnde gross, BWV622.mid"
+    key: D#
+    mode: major
+  - piece: Passion According to St. Matthew_BWV244 - Part 2 - 54.Chorale O Haupt voll
+      Blut und Wunden.mid
+    key: C
+    mode: major
+  - piece: Sarabanda con partite in C_BWV990 (spurious) - Partita 8.mid
+    key: C
+    mode: major
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.1 in C,
+      BWV870 - 1.Prelude.mid
+    key: C
+    mode: major
+bach_chromatic_4n_031:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+0'
+  - +0+1st
+  - +0-1st
+  intervals_raw:
+  - 0
+  - 1
+  - -1
+  rhythm:
+  - 1/64
+  - 1/16
+  - 1/32
+  - 1/32
+  rhythm_notated: false
+  count: 6
+  habitat:
+    mode:
+      minor: 4
+      major: 2
+    keys:
+      D#m: 1
+      D: 1
+      F: 1
+      G#m: 1
+      Bm: 2
+  occurrences:
+  - piece: bwv0814_02.mid
+    key: D#
+    mode: minor
+  - piece: bwv0816_01.mid
+    key: D
+    mode: major
+  - piece: bwv0821_01.mid
+    key: F
+    mode: major
+  - piece: bwv810c.mid
+    key: G#
+    mode: minor
+  - piece: bwv811f.mid
+    key: B
+    mode: minor
+  - piece: Fantasia in G_BWV917 (doubtful).mid
+    key: B
+    mode: minor
+bach_scalar_5n_032:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - 10
+  - -10
+  - 10
+  rhythm:
+  - 1/2
+  - 1/2
+  - 3/8
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      D: 2
+      C#: 1
+      G: 1
+      F: 1
+      D#: 1
+  occurrences:
+  - piece: bach-jc_piano_sonata_5_2_3_(c)iscenko.mid
+    key: D
+    mode: major
+  - piece: bwv0879_02.mid
+    key: D
+    mode: major
+  - piece: bwv0882_01.mid
+    key: C#
+    mode: major
+  - piece: bwv0988_03.mid
+    key: G
+    mode: major
+  - piece: bwv809e.mid
+    key: F
+    mode: major
+  - piece: Harpsichord Concerto in Eb_Op.7, No.5 - 1.Allegro di molto.mid
+    key: D#
+    mode: major
+bach_scalar_4n_033:
+  archetype: scalar
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - '+0'
+  intervals_raw:
+  - -10
+  - 10
+  - 0
+  rhythm:
+  - 1/4
+  - 1/2
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 5
+      minor: 1
+    keys:
+      C: 2
+      E: 1
+      G: 2
+      Em: 1
+  occurrences:
+  - piece: bwv0564_02.mid
+    key: C
+    mode: major
+  - piece: bwv0783.mid
+    key: E
+    mode: major
+  - piece: bwv0841.mid
+    key: G
+    mode: major
+  - piece: bwv0938.mid
+    key: G
+    mode: major
+  - piece: bwv0964_03.mid
+    key: C
+    mode: major
+  - piece: The Musical Offering_BWV1079 - Part 3 Trio Sonata for Flute, Violin, and
+      Continuo ('Sonata sopr'il Soggetto Reale') - 1.Largo.mid
+    key: E
+    mode: minor
+bach_triadic_5n_034:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '+2'
+  - '-2'
+  - '-2'
+  intervals_raw:
+  - 20
+  - 20
+  - -20
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      G: 2
+      A#: 2
+      F#: 1
+  occurrences:
+  - piece: 2_Part Inventions, BWV772-786 - No.10 in G, BWV781.mid
+    key: G
+    mode: major
+  - piece: bwv0921.mid
+    key: A#
+    mode: major
+  - piece: Cantata No.56_Ich will den Kreuzstab gerne tragen (Trinity), BWV56 - 2.Recitative
+      (Bass) Mein Wandel auf der Welt.mid
+    key: A#
+    mode: major
+  - piece: Kommst du nun_Jesu, vom Himmel herunter, BWV650.mid
+    key: G
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.13 in
+      F#, BWV858 - 1.Prelude.mid
+    key: F#
+    mode: major
+bach_triadic_5n_035:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '-1'
+  - '+1'
+  - '+4'
+  intervals_raw:
+  - 0
+  - -10
+  - 10
+  - 40
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      F#m: 1
+      G#m: 1
+      Bm: 2
+      Am: 1
+  occurrences:
+  - piece: 2_Part Inventions, BWV772-786 - No.13 in A, BWV784.mid
+    key: F#
+    mode: minor
+  - piece: 2_Part Inventions, BWV772-786 - No.15 in B, BWV786.mid
+    key: G#
+    mode: minor
+  - piece: bwv0913_01.mid
+    key: B
+    mode: minor
+  - piece: Prelude and Fughetta in D_BWV899 (doubtful).mid
+    key: B
+    mode: minor
+  - piece: "Wer nur den lieben Gott l\xE4sst walten_BWV647.mid"
+    key: A
+    mode: minor
+bach_triadic_4n_036:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '+2'
+  - '+2'
+  intervals_raw:
+  - 0
+  - 20
+  - 20
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      A#: 1
+      C: 3
+      D#: 1
+  occurrences:
+  - piece: 2_Part Inventions, BWV772-786 - No.14 in Bb, BWV785.mid
+    key: A#
+    mode: major
+  - piece: 5 Preludes_BWV939-943 - 1.Prelude in C, BWV939.mid
+    key: C
+    mode: major
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 36.Willst du dein Herz
+      mir schenken ('Aria di Giovannini'), BWV518.mid
+    key: D#
+    mode: major
+  - piece: bwv0939.mid
+    key: C
+    mode: major
+  - piece: Lobet den Herrn_alle Heiden, BWV230 (a4).mid
+    key: C
+    mode: major
+bach_triadic_4n_037:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-2'
+  - '+2'
+  - '-4'
+  intervals_raw:
+  - -20
+  - 20
+  - -40
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      G: 2
+      A#: 1
+      B: 1
+      C#: 1
+  occurrences:
+  - piece: 3 Minuets_BWV841-843 - 1.Minuet in G, BWV841 (spurious; by Bohm).mid
+    key: G
+    mode: major
+  - piece: bach-jc_piano_sonata_5_1_2_(c)iscenko.mid
+    key: A#
+    mode: major
+  - piece: bwv0884_02.mid
+    key: G
+    mode: major
+  - piece: bwv0984_03.mid
+    key: B
+    mode: major
+  - piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.3 in C#,
+      BWV872.mid
+    key: C#
+    mode: major
+bach_triadic_5n_038:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '+2'
+  - '-4'
+  - '+2'
+  intervals_raw:
+  - 20
+  - 20
+  - -40
+  - 20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      G: 1
+      C: 2
+      D: 1
+      D#: 1
+  occurrences:
+  - piece: "4 'Duettos'_BWV802-805 (from Clavier-\u0161bung III) - No.3 in G, BWV804.mid"
+    key: G
+    mode: major
+  - piece: 6 Sonatas (for Kenner and Liebhaber)_Wq.55 - No.1 in C - 1.Prestissimo.mid
+    key: C
+    mode: major
+  - piece: bwv0830_01.mid
+    key: D
+    mode: major
+  - piece: French Suite No.4 in Eb_BWV815.mid
+    key: D#
+    mode: major
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.1 in C,
+      BWV846 - 1.Prelude.mid
+    key: C
+    mode: major
+bach_triadic_4n_039:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+3'
+  - '+1'
+  - '-6'
+  intervals_raw:
+  - 30
+  - 10
+  - -60
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      G: 2
+      C: 2
+      F: 1
+  occurrences:
+  - piece: Als Jesus Christus in der Nacht_BWV1108.mid
+    key: G
+    mode: major
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 12.Menuet in A, BWV Anh.120.mid
+    key: C
+    mode: major
+  - piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Fugue No.10a.mid
+    key: F
+    mode: major
+  - piece: bwv810e.mid
+    key: G
+    mode: major
+  - piece: Partita in A_for Solo Flute, BWV1013 - 4.Bourree anglaise.mid
+    key: C
+    mode: major
+bach_scalar_5n_040:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '-1'
+  - '+1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - -10
+  - 10
+  - -10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      A#: 1
+      G: 1
+      D: 1
+      D#: 1
+      E: 1
+  occurrences:
+  - piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 4.Rondeau in Bb, BWV Anh.183
+      ('Les Bergeries', by F.Couperin).mid
+    key: A#
+    mode: major
+  - piece: bwv0988_18.mid
+    key: G
+    mode: major
+  - piece: "Easter Oratorio (Kommt_eilet und laufet, ihr fl\xFCchtigen F\xFC\xDFe),\
+      \ BWV249 - 7.Aria (Tenor) Sanfte soll mein Todeskummer.mid"
+    key: D
+    mode: major
+  - piece: Prelude and Fugue in Eb_BWV552 ('St. Anne's').mid
+    key: D#
+    mode: major
+  - piece: Suite (Partita) in A_BWV832.mid
+    key: E
+    mode: major
+bach_chromatic_4n_041:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-4'
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - -40
+  - 10
+  - 1
+  rhythm:
+  - 1/2
+  - 3/8
+  - 1/8
+  - 3/8
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      Bm: 2
+      G#m: 1
+      F#m: 1
+      Dm: 1
+  occurrences:
+  - piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 1 14 Fugues (Contrapuncti)
+      - Contrapunctus 5 (stretto fugue).mid
+    key: B
+    mode: minor
+  - piece: bwv0527_03.mid
+    key: B
+    mode: minor
+  - piece: Orchestral Suite No.2 in B_BWV1067 - 4.Bourree 1 and 2.mid
+    key: G#
+    mode: minor
+  - piece: Partita in A_for Solo Flute, BWV1013 - 2.Corrente.mid
+    key: F#
+    mode: minor
+  - piece: Von Gott will ich nicht lassen_BWV658.mid
+    key: D
+    mode: minor
+bach_scalar_6n_042:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '+1'
+  - '-1'
+  - '-1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - -10
+  - -10
+  - 10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 1
+      major: 4
+    keys:
+      Bm: 1
+      D: 1
+      D#: 1
+      G: 1
+      C: 1
+  occurrences:
+  - piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 2 4 Canons - Canon
+      3 Canon all Duodecima.mid
+    key: B
+    mode: minor
+  - piece: bwv0860_02.mid
+    key: D
+    mode: major
+  - piece: Concerto in C_for 2 Harpsichords, BWV1060 - 2.Adagio.mid
+    key: D#
+    mode: major
+  - piece: Nun danket alle Gott_BWV386.mid
+    key: G
+    mode: major
+  - piece: Sarabanda con partite in C_BWV990 (spurious) - Partita 5.mid
+    key: C
+    mode: major
+bach_chromatic_5n_043:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - +0+1st
+  - +0-1st
+  - -2+1st
+  - '+6'
+  intervals_raw:
+  - 1
+  - -1
+  - -19
+  - 60
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      F#m: 2
+      A#m: 1
+      Bm: 1
+      G#m: 1
+  occurrences:
+  - piece: Brandenburg Concerto No.1 in F_BWV1046 - 2.Adagio.mid
+    key: F#
+    mode: minor
+  - piece: bwv0910_02.mid
+    key: A#
+    mode: minor
+  - piece: bwv0964_01.mid
+    key: F#
+    mode: minor
+  - piece: bwv808h.mid
+    key: B
+    mode: minor
+  - piece: bwv810g.mid
+    key: G#
+    mode: minor
+bach_chromatic_6n_044:
+  archetype: chromatic
+  notes: 6
+  shape:
+  - +0+1st
+  - +0-1st
+  - -2+1st
+  - '+6'
+  - +0-1st
+  intervals_raw:
+  - 1
+  - -1
+  - -19
+  - 60
+  - -1
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      F#m: 2
+      A#m: 1
+      Bm: 1
+      G#m: 1
+  occurrences:
+  - piece: Brandenburg Concerto No.1 in F_BWV1046 - 2.Adagio.mid
+    key: F#
+    mode: minor
+  - piece: bwv0910_02.mid
+    key: A#
+    mode: minor
+  - piece: bwv0964_01.mid
+    key: F#
+    mode: minor
+  - piece: bwv808h.mid
+    key: B
+    mode: minor
+  - piece: bwv810g.mid
+    key: G#
+    mode: minor
+bach_chromatic_4n_045:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+4'
+  - -3+1st
+  - +3-1st
+  intervals_raw:
+  - 40
+  - -29
+  - 29
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      Bm: 2
+      Em: 2
+      Am: 1
+  occurrences:
+  - piece: Brandenburg Concerto No.2 in F_BWV1047 - 2.Andante.mid
+    key: B
+    mode: minor
+  - piece: bwv0535_01.mid
+    key: E
+    mode: minor
+  - piece: bwv0909_02.mid
+    key: A
+    mode: minor
+  - piece: bwv0987_01.mid
+    key: B
+    mode: minor
+  - piece: Solo Concerto No.4 in G_BWV975 (transcr. of Vivaldi, Op.4, No.6).mid
+    key: E
+    mode: minor
+bach_chromatic_4n_046:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-4'
+  - +1+1st
+  - +0-1st
+  intervals_raw:
+  - -40
+  - 11
+  - -1
+  rhythm:
+  - 1/8
+  - 3/32
+  - 1/32
+  - 3/32
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 2
+      minor: 3
+    keys:
+      E: 2
+      Am: 1
+      F#m: 1
+      Bm: 1
+  occurrences:
+  - piece: bwv0533_01.mid
+    key: E
+    mode: major
+  - piece: bwv0562_02.mid
+    key: A
+    mode: minor
+  - piece: Christmas Oratorio (6 Cantatas_from Christmas to Epiphany), BWV248 - Oratorio
+      1 Jauchzet, frohlocket! Auf, preiset die Tage (Christmas Day), BWV248, No.1
+      - 4.Aria (Alto) Bereite dich, Zion.mid
+    key: F#
+    mode: minor
+  - piece: "Passion According to St. Matthew_BWV244 - Part 2 - 57.Aria (Bass) Komm,\
+      \ s\xFC\xDFes Kreuz, so will ich sagen.mid"
+    key: B
+    mode: minor
+  - piece: Prelude and Fugue in E_BWV533 ('Cathedral').mid
+    key: E
+    mode: major
+bach_chromatic_5n_047:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - +1+1st
+  - +0-1st
+  - +0+1st
+  - -1-1st
+  intervals_raw:
+  - 11
+  - -1
+  - 1
+  - -11
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      F#m: 1
+      Em: 2
+      Am: 2
+  occurrences:
+  - piece: bwv0543_02.mid
+    key: F#
+    mode: minor
+  - piece: bwv0549_02.mid
+    key: E
+    mode: minor
+  - piece: bwv0847_01.mid
+    key: A
+    mode: minor
+  - piece: bwv808f.mid
+    key: E
+    mode: minor
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.2 in C,
+      BWV847 - 1.Prelude.mid
+    key: A
+    mode: minor
+bach_triadic_5n_048:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '-6'
+  - '+1'
+  intervals_raw:
+  - 10
+  - 10
+  - -60
+  - 10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      E: 2
+      D: 1
+      G: 2
+  occurrences:
+  - piece: bwv0566_03.mid
+    key: E
+    mode: major
+  - piece: bwv0912_01.mid
+    key: D
+    mode: major
+  - piece: bwv0957.mid
+    key: G
+    mode: major
+  - piece: Flute Sonata No.6 in E_BWV1035 - 1.Adagio ma non tanto.mid
+    key: E
+    mode: major
+  - piece: Trio super Herr Jesu Christ_dich zu uns wend, BWV655.mid
+    key: G
+    mode: major
+bach_chromatic_4n_049:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +2-1st
+  - -2+1st
+  - +0-1st
+  intervals_raw:
+  - 19
+  - -19
+  - -1
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 4
+      major: 1
+    keys:
+      D#m: 3
+      E: 1
+      Am: 1
+  occurrences:
+  - piece: bwv0859_01.mid
+    key: D#
+    mode: minor
+  - piece: bwv0979_05.mid
+    key: E
+    mode: major
+  - piece: French Suite No.2 in C_BWV813 - 3.Sarabande.mid
+    key: A
+    mode: minor
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.14 in
+      F#, BWV859 - 1.Prelude.mid
+    key: D#
+    mode: minor
+  - piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.14 in
+      F#, BWV859.mid
+    key: D#
+    mode: minor

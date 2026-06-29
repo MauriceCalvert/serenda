@@ -1,0 +1,4147 @@
+shared_scalar_4n_000:
+  composers:
+    bach: 21
+    handel: 3
+    telemann: 4
+  archetype: scalar
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - -10
+  - 10
+  - 10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 28
+  habitat:
+    mode:
+      minor: 15
+      major: 13
+    keys:
+      Am: 4
+      E: 5
+      G#m: 1
+      Em: 2
+      D: 4
+      Cm: 1
+      F#m: 3
+      A#m: 1
+      G: 2
+      Bm: 2
+      F: 2
+      Fm: 1
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.2 in C, BWV773.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.12 in A, BWV798.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0544_02.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: bwv0813_04.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: bwv0822_06.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0828_06.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0863_02.mid
+    key: C
+    mode: minor
+  - composer: bach
+    piece: bwv0865_02.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0873_02.mid
+    key: A#
+    mode: minor
+  - composer: bach
+    piece: bwv0896_01.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0988_09.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0988_10.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0988_24.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0989_00.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0989_06.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv811h.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: Capriccio on the Departing of his Most Beloved Brother in Bb_BWV992.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Orchestral Suite No.4 in D_BWV1069 - 5.Rejouissance.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: The Musical Offering_BWV1079 - Part 2 10 Canons ('Canones diversi super
+      Thema Regium') - 4.Canon a2 per augmentationem contrario motu.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Violin Suite in A_BWV1025 (after S.L. Weiss) - 6.Menuet.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.18 in
+      G#, BWV863 - 2.Fugue.mid
+    key: F
+    mode: minor
+  - composer: handel
+    piece: Alcina_HWV34 (opera) - Act 1 - 3.Sc.3 Aria Chi m'insegna il caro padre.mid
+    key: F#
+    mode: minor
+  - composer: handel
+    piece: handel_hwv-466_air_(c)yamada.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Tolomeo_re d'Egitto, HWV25 (opera) - Act 2 - 16.Sc.7, Aria Piangi pur,
+      ma non sperare.mid
+    key: B
+    mode: minor
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.30 in C, TWV33 30.mid
+    key: G
+    mode: major
+  - composer: telemann
+    piece: Chorale Prelude_Straf mich nicht in deinem Zorn.mid
+    key: F
+    mode: major
+  - composer: telemann
+    piece: Suite in A_for Recorder and Strings, TWV55 a2 - 2.Les Plaisirs 1 and 2.mid
+    key: E
+    mode: major
+  - composer: telemann
+    piece: Suite in A_for Recorder and Strings, TWV55 a2 - 5.Rejouissance.mid
+    key: A
+    mode: minor
+shared_scalar_4n_001:
+  composers:
+    bach: 21
+    handel: 5
+    telemann: 2
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - 10
+  - 10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 28
+  habitat:
+    mode:
+      major: 27
+      minor: 1
+    keys:
+      F#: 1
+      E: 2
+      D: 9
+      D#: 2
+      A#: 2
+      C#: 1
+      G: 8
+      F: 1
+      C: 1
+      Em: 1
+  occurrences:
+  - composer: bach
+    piece: 12 Polonaises for keyboard_F.12 - Polonaise No.6 in Eb-.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.12 in A, BWV783.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.3 in D, BWV774.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bach-jc_piano_sonata_5_2_3_(c)iscenko.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Brandenburg Concerto No.6 in Bb_BWV1051 - 2.Adagio ma non tanto.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: bwv0532_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0585_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0879_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0882_01.mid
+    key: C#
+    mode: major
+  - composer: bach
+    piece: bwv0888_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0908_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0908_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0988_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv809e.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Cantata No.172_Erschallet, ihr Lieder (Whit Sunday), BWV172 - 6.Chorale
+      Von Gott kommt mir ein Freudenschein.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: "Cantata No.213_Hercules auf dem Scheidewege La\xE1t uns sorgen, la\xE1\
+      t uns wachen ('Hercules' Choice', dramma per musica), BWV213 - 3.Aria (Soprano)\
+      \ Schlafe, mein liebeter.mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Cantata No.32_Liebester Jesu, mein Verlangen (1st Sunday after Epiphany),
+      BWV32 - 6.Chorale Mein Gott, offne mir die Pforten.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Harpsichord Concerto in Eb_Op.7, No.5 - 1.Allegro di molto.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Lobet den Herrn_alle Heiden, BWV230 (a4) - 3.Alleluia.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Trio super Allein Gott in der Hoh sei Ehr_BWV664.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Violin Sonata No.6 in G_BWV1019 - 3.Solo cembalo Allegro.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Gavotte
+      in G.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Harpsichord Suite in Bb_HWV494 - 3.Air and Variations.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Israel in Egypt_HWV54 - Part 2 (Part 3 in early version) - 20.Chorus And
+      with the blast of Thy nostrils.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Tolomeo_re d'Egitto, HWV25 (opera) - Act 1 - 6.Sc.2, Aria Non lo diro col
+      labbro.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Xerxes ('Serse')_HWV40 (opera) - 12.Aria Per dar fine alla mia pena.mid
+    key: G
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.10 in A, TWV33 10.mid
+    key: G
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.4 in E, TWV33 4.mid
+    key: E
+    mode: minor
+shared_scalar_4n_002:
+  composers:
+    bach: 23
+    handel: 4
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+0'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - -10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: true
+  count: 27
+  habitat:
+    mode:
+      minor: 16
+      major: 11
+    keys:
+      F#m: 3
+      G#m: 4
+      E: 5
+      Em: 1
+      Bm: 6
+      B: 1
+      D: 4
+      G: 1
+      Am: 2
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.13 in A, BWV784.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.15 in B, BWV786.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: 6 Sonatas (for Kenner and Liebhaber)_Wq.55 - No.4 in A - 1.Allegro assai.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: 8 Preludes and Fugues_BWV553-560 (spurious, possibly by J.T. Krebs) - Prelude
+      and Fugue in D, BWV554.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 15.Polonaise in G, BWV Anh. 123 (probably
+      by C.P.E.Bach).mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0533_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0554_01.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0782.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0812_02.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0824_01.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0913_01.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0937.mid
+    key: B
+    mode: major
+  - composer: bach
+    piece: BWV207_Vereinigt Zwietracht der wechselnden Saiten (dramma per musica)
+      - Choral.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Cantata No.207_Vereinigt Zwietracht der wechselnden Saiten (dramma per
+      musica), BWV207 - 7.Recitative (Alto) Es ist kein leeres Wort, kein ohne Grund
+      erregtes Hoffen.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Cantata No.32_Liebester Jesu, mein Verlangen (1st Sunday after Epiphany),\
+      \ BWV32 - 2.Recitative (Bass) Was ist's, da\xE1 du mich gesuchet.mid"
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 12 (canone\
+      \ alla quarta a 1 clav.).mid"
+    key: D
+    mode: major
+  - composer: bach
+    piece: Orchestral Suite No.1 in C_BWV1066 - 2.Courante.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Partita No.2 in C_BWV826.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Partita No.3 for Solo Violin in E_BWV1006 - 4.Menuet 1 and 2.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Prelude and Fughetta in D_BWV899 (doubtful).mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: Suite in A_BWV818 - 2.Courante.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Violin Suite in A_BWV1025 (after S.L. Weiss) - 7.Allegro.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: "Wer nur den lieben Gott l\xE4sst walten_BWV647.mid"
+    key: A
+    mode: minor
+  - composer: handel
+    piece: Concerto Grosso in D_Op.6, No.10, HWV328 - 5.Allegro.mid
+    key: B
+    mode: minor
+  - composer: handel
+    piece: Flute Sonata in G_Op.1, No.5, HWV363b - 3.Adagio.mid
+    key: G#
+    mode: minor
+  - composer: handel
+    piece: Handel, George Frideric, Chaconne in G major, HWV 442, F-zsPKbO3ZY.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Nisi Dominus_HWV238 - 2.Aria (Tenor) Vanum est vobis.mid
+    key: G#
+    mode: minor
+shared_scalar_4n_003:
+  composers:
+    bach: 20
+    handel: 6
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+0'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - 10
+  - 10
+  rhythm:
+  - 1/2
+  - 1/2
+  - 1/2
+  - 1/2
+  rhythm_notated: true
+  count: 26
+  habitat:
+    mode:
+      major: 26
+    keys:
+      G: 6
+      A#: 4
+      D: 7
+      E: 2
+      C: 3
+      F: 3
+      G#: 1
+  occurrences:
+  - composer: bach
+    piece: Allein Gott in der Hoh sei Ehr_BWV663.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Choral.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0815_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0828_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0838_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0870_01.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0898.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0971_03.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0982_01.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0988_00.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0990_09.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Canon a4 perpetuus_BWV1073.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Cantata No.11_Lobet Gott in seinen Reichen (Ascension), BWV11 - 6.Chorus
+      Nun liegt alles unter dir.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 16 (ouverture\
+      \ a 1 clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Keyboard Concerto in F_BWV1056 - 2.Largo.mid
+    key: G#
+    mode: major
+  - composer: bach
+    piece: Solo Concerto No.11 in Bb_BWV982 (transcr. of concerto by Duke J.Ernst
+      of Saxe-Weimar).mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Suite in Eb_BWV819 - 1.Allemande.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.5 in D,
+      BWV850 - 1.Prelude.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.1 in C,
+      BWV870.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.5 in D,
+      BWV874.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Alcina_HWV34 (opera) - Act 2 - 1.Sc.2 Vorrei vendicarmi.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 2 - 5.Duet Zion now her head shall raise.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 1.Chorus Laudate pueri Dominum.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Occasional Oratorio_HWV62 - All His Mercies Shall Endure.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Samson_HWV57 - Act 1 - 3a.Sc.1, Chorus Awake the trumpet's lofty sound!.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.1 in F_HWV348 - 1.Ouverture.mid
+    key: C
+    mode: major
+shared_chromatic_4n_004:
+  composers:
+    bach: 21
+    handel: 3
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+1'
+  - +0+1st
+  - +2-1st
+  intervals_raw:
+  - 10
+  - 1
+  - 19
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 24
+  habitat:
+    mode:
+      minor: 23
+      major: 1
+    keys:
+      Bm: 7
+      F#m: 7
+      Em: 3
+      Gm: 1
+      F#: 1
+      Am: 2
+      Dm: 1
+      D#m: 1
+      G#m: 1
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.4 in D, BWV775.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.13 in A, BWV799.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 8.Polonaise in G, BWV Anh.119.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0551.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0559_02.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0799.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0844.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0851_02.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0875_02.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0891_02.mid
+    key: G
+    mode: minor
+  - composer: bach
+    piece: bwv0895_01.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0910_01.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: bwv0913_02.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0922.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0961.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: bwv0989_05.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0997_02.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Chromatic Fantasia and Fugue in D_BWV903 - 1.Fantasia.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: Keyboard Concerto in F_BWV1056 - 3.Presto.mid
+    key: D
+    mode: minor
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - Part 2 - 24.Aria (Bass) and Chorus
+      Eilt ihr angefochtnen Seelen-Wohin.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: Toccata in F#_BWV910.mid
+    key: D#
+    mode: minor
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 1 - 1.Overture.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Viola Concerto in B_(spurious, probably by H. Casadesus) - 1.Allegro.mid
+    key: G#
+    mode: minor
+  - composer: handel
+    piece: Violin Sonata in F_Op.1, No.12, HWV370 (doubtful) - 3.Largo.mid
+    key: B
+    mode: minor
+shared_scalar_5n_005:
+  composers:
+    bach: 13
+    handel: 4
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 10
+  - 10
+  - -10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 17
+  habitat:
+    mode:
+      major: 17
+    keys:
+      F#: 1
+      E: 2
+      D: 6
+      A#: 1
+      C: 1
+      G: 6
+  occurrences:
+  - composer: bach
+    piece: 12 Polonaises for keyboard_F.12 - Polonaise No.6 in Eb-.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.12 in A, BWV783.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0532_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0585_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0888_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0908_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0908_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Cantata No.172_Erschallet, ihr Lieder (Whit Sunday), BWV172 - 6.Chorale
+      Von Gott kommt mir ein Freudenschein.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: "Cantata No.213_Hercules auf dem Scheidewege La\xE1t uns sorgen, la\xE1\
+      t uns wachen ('Hercules' Choice', dramma per musica), BWV213 - 3.Aria (Soprano)\
+      \ Schlafe, mein liebeter.mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Cantata No.32_Liebester Jesu, mein Verlangen (1st Sunday after Epiphany),
+      BWV32 - 6.Chorale Mein Gott, offne mir die Pforten.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Lobet den Herrn_alle Heiden, BWV230 (a4) - 3.Alleluia.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Trio super Allein Gott in der Hoh sei Ehr_BWV664.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Violin Sonata No.6 in G_BWV1019 - 3.Solo cembalo Allegro.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Gavotte
+      in G.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Israel in Egypt_HWV54 - Part 2 (Part 3 in early version) - 20.Chorus And
+      with the blast of Thy nostrils.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Tolomeo_re d'Egitto, HWV25 (opera) - Act 1 - 6.Sc.2, Aria Non lo diro col
+      labbro.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Xerxes ('Serse')_HWV40 (opera) - 12.Aria Per dar fine alla mia pena.mid
+    key: G
+    mode: major
+shared_triadic_4n_006:
+  composers:
+    bach: 10
+    handel: 6
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+6'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 60
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 16
+  habitat:
+    mode:
+      major: 16
+    keys:
+      G: 6
+      F: 3
+      C: 1
+      D#: 2
+      A#: 2
+      D: 1
+      E: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0571_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0833_05.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0916_01.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0988_04.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Canon triplex a 6 voc._BWV1076.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Canonic Variations on 'Vom himmel hoch_da komm ich her', BWV769.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 2.Mass in B-, BWV232 Gloria - 2e.Domine Deus.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 2 - 40.Chorale Ach Herr, la\xE1\
+      \ dein lieb Engelein.mid"
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Solo Concerto No.7 in F_BWV978 (transcr. of Vivaldi, Op.3, No.3).mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Violin Sonata in G_BWV1020 (doubtful, perhaps by C.P.E. Bach) - 2.Adagio.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Agrippina_HWV6 (opera) - Act 2 - 16.Aria Bella pur nel mio diletto.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Air in B-flat major, HWV 469, S6eL95P6jvw.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 8.Chorus Gloria Patri.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 2 - 35.Chorus Lift up your heads,
+      O ye gates.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Rodelinda_regina de' Longobardi, HWV19 (opera) - Act 1 - 14.Sc.6, Aria
+      Dove sei, amato bene.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.3 in G_HWV350 - 3.Rigaudons 1 and 2.mid
+    key: G
+    mode: major
+shared_chromatic_5n_007:
+  composers:
+    bach: 13
+    handel: 3
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+1'
+  - +0+1st
+  - +2-1st
+  - '+1'
+  intervals_raw:
+  - 10
+  - 1
+  - 19
+  - 10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 16
+  habitat:
+    mode:
+      minor: 15
+      major: 1
+    keys:
+      Bm: 4
+      F#m: 4
+      F#: 1
+      Am: 2
+      Dm: 1
+      Em: 2
+      D#m: 1
+      G#m: 1
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.4 in D, BWV775.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0551.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0559_02.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0895_01.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0910_01.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: bwv0913_02.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0961.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: bwv0989_05.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0997_02.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Chromatic Fantasia and Fugue in D_BWV903 - 1.Fantasia.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: Keyboard Concerto in F_BWV1056 - 3.Presto.mid
+    key: D
+    mode: minor
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - Part 2 - 24.Aria (Bass) and Chorus
+      Eilt ihr angefochtnen Seelen-Wohin.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: Toccata in F#_BWV910.mid
+    key: D#
+    mode: minor
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 1 - 1.Overture.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Viola Concerto in B_(spurious, probably by H. Casadesus) - 1.Allegro.mid
+    key: G#
+    mode: minor
+  - composer: handel
+    piece: Violin Sonata in F_Op.1, No.12, HWV370 (doubtful) - 3.Largo.mid
+    key: B
+    mode: minor
+shared_scalar_4n_008:
+  composers:
+    bach: 11
+    handel: 4
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+0'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 0
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 3/4
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 15
+  habitat:
+    mode:
+      minor: 1
+      major: 14
+    keys:
+      Bm: 1
+      G: 5
+      F#: 1
+      C: 2
+      A#: 2
+      D: 2
+      E: 1
+      F: 1
+  occurrences:
+  - composer: bach
+    piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 1 14 Fugues (Contrapuncti)
+      - Contrapunctus 9 ('alla Duodecima'; double fugue).mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0529_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0571_02.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0818a_06.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0892_01.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: bwv0986_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0990_02.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0990_11.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0990_14.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0998_03.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Solo Concerto No.15 in G_BWV986 (source unknown) - 3.Allegro.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 1 - 1.Overture.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 1 - 22.Aria (Soprano) He shall
+      feed His flock like a shepherd.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Nisi Dominus_HWV238 - 4.Aria (Bass) Sicut sagittae.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Organ Concerto in Bb_Op.4, No.6, HWV294 - 2.Larghetto.mid
+    key: A#
+    mode: major
+shared_triadic_4n_009:
+  composers:
+    bach: 8
+    handel: 7
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 20
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 15
+  habitat:
+    mode:
+      major: 15
+    keys:
+      D: 8
+      C: 1
+      D#: 1
+      E: 2
+      G: 2
+      F: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0586.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0595.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0819a_05.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: bwv0832_04.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0902_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0988_23.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Flute Sonata No.5 in E_BWV1034 - 2.Allegro.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Magnificat in D_BWV243 - 7.Coro Fecit potentiam.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Alcina_HWV34 (opera) - Act 3 - 3.Sc.3 Aria Sta nell'Ircana.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in G_Op.6, No.1, HWV319 - 1.A tempo giusto.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Ezio_HWV29 (opera) - Act 2 - 44.Aria (Varo) Nasce al bosco.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: handel_hwv-441_5_menuetto_(c)yamada.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: handel_hwv-441_6_gavotta_(c)yamada.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: handel_hwv-454_4_gigue_(c)yamada.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Ode for St. Cecilia's Day_HWV76 - 5.Aria (tenor) and Chorus The trumpet's
+      loud clangor.mid
+    key: D
+    mode: major
+shared_triadic_4n_010:
+  composers:
+    bach: 9
+    handel: 6
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - '-6'
+  intervals_raw:
+  - 10
+  - 10
+  - -60
+  rhythm:
+  - 3/4
+  - 3/4
+  - 3/4
+  - 3/4
+  rhythm_notated: true
+  count: 15
+  habitat:
+    mode:
+      major: 15
+    keys:
+      F: 3
+      E: 3
+      G: 5
+      D: 2
+      C: 1
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc. (with works by J.S.Bach, C.P.E.
+      Bach, G.Bohm, F.Couperin, etc.) - 1.Menuet in F, BWV Anh.113.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0566_03.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0843.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0912_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0952.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0957.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Flute Sonata No.6 in E_BWV1035 - 1.Adagio ma non tanto.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Trio super Herr Jesu Christ_dich zu uns wend, BWV655.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Violin Sonata in G Op.16_No.2, CW B11 - 1.Andante.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Arianna in Creta_HWV32 (opera) - Act 2 - 29.Aria (Teseo) Salda quercia
+      in erta balza.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: handel_hwv-450_1_preludio_(c)yamada.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Lotario_HWV26 (opera) - Act 2 - 15.Sc.14 Aria D'instabile fortuna.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Ode for St. Cecilia's Day_HWV76 - 9.Aria (tenor) But oh! what art can teach.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Organ Concerto in Bb_Op.4, No.6, HWV294 - 1.Andante allegro.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Violin Sonata in E_Op.1, No.15, HWV373 (doubtful) - 1.Adagio.mid
+    key: F
+    mode: major
+shared_triadic_4n_011:
+  composers:
+    bach: 6
+    handel: 6
+    telemann: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-4'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - -40
+  - 10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 14
+  habitat:
+    mode:
+      major: 12
+      minor: 2
+    keys:
+      G: 2
+      D: 4
+      A#: 2
+      D#: 1
+      F: 1
+      C: 2
+      Fm: 1
+      Cm: 1
+  occurrences:
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 2.Menuet in G, BWV Anh.114
+      (attrib. Christian Petzold).mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Cantata No.129_Gelobet sei der Herr, mein Gott (Trinity), BWV129 - 5.Chorale
+      Dem wir das Heilig itzt.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 30 (quodlibet\
+      \ a 1 clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 3.Mass in B-, BWV232 Credo - 3f.Et resurrexit.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - Part 1 - 9.Aria (Soprano) Ich folge
+      dir gleichfalls.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Wachet auf! ruft uns die Stimme_BWV645 ('Sleepers Awake').mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Menuet
+      3 in D.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in F_Op.6, No.9, HWV327 - 6.Gigue Allegro.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Dixit Dominus_HWV232 - 5.Chorus Tu es sacerdos.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Fantasia in C_HWV490.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Passepied in C major, HWV 559, IKB-S0f1cg0.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: This is the Day the Lord Hath Made ('Wedding Anthem' for Princess Anne
+      and William_Prince of Orange), HWV262 - 1.We Will Remember Thy name; Alleluia,
+      Amen.mid
+    key: D
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.6 in F, TWV33 6.mid
+    key: F
+    mode: minor
+  - composer: telemann
+    piece: Flute Sonata in C_TWV41 - 3.Siciliana.mid
+    key: C
+    mode: minor
+shared_scalar_4n_012:
+  composers:
+    bach: 11
+    handel: 2
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+0'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - 0
+  - 10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 13
+  habitat:
+    mode:
+      major: 12
+      minor: 1
+    keys:
+      E: 1
+      D#: 1
+      G: 6
+      C: 1
+      D: 3
+      F#m: 1
+  occurrences:
+  - composer: bach
+    piece: bach-jc_piano_sonata_5_5_2_(c)iscenko.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0525_03.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: bwv0591_01.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0880_01.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0968.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv811g.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Aria da capo.mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Aria.mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 3.Mass in B-, BWV232 Credo - 3b.Patrem omnipotentem.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 3.Mass in B-, BWV232 Credo - 3c.Et in unum Dominum.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in D_Op.6, No.10, HWV328 - 4.Allegro.mid
+    key: F#
+    mode: minor
+  - composer: handel
+    piece: handel_hwv-441_3_corante_(c)yamada.mid
+    key: G
+    mode: major
+shared_scalar_4n_013:
+  composers:
+    bach: 11
+    handel: 2
+  archetype: scalar
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - -10
+  - 10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 13
+  habitat:
+    mode:
+      major: 9
+      minor: 4
+    keys:
+      A#: 1
+      F#m: 3
+      G: 2
+      Em: 1
+      D: 1
+      D#: 2
+      E: 3
+  occurrences:
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 4.Rondeau in Bb, BWV Anh.183
+      ('Les Bergeries', by F.Couperin).mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Aria variata in A_('In the Italian Style'), BWV989.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bach-jc_piano_sonata_5_3_2_(c)iscenko.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0818a_05.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0861_01.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0988_18.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0989_07.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: "Easter Oratorio (Kommt_eilet und laufet, ihr fl\xFCchtigen F\xFC\xDFe),\
+      \ BWV249 - 7.Aria (Tenor) Sanfte soll mein Todeskummer.mid"
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 2 - 36.Recitative (Evangelist)\
+      \ Die J\xFCden aber, dieweil es der R\xFCsttag war.mid"
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Prelude and Fugue in Eb_BWV552 ('St. Anne's').mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Suite (Partita) in A_BWV832.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Violin Sonata in A_Op.1, No.3, HWV361 - 1.Larghetto.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Xerxes ('Serse')_HWV40 (opera) - Act 2 - 4.Aria Se bramate d'amar chi vi
+      sdegna.mid
+    key: E
+    mode: major
+shared_scalar_5n_014:
+  composers:
+    bach: 10
+    handel: 2
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  - -10
+  rhythm:
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 12
+  habitat:
+    mode:
+      major: 11
+      minor: 1
+    keys:
+      C: 2
+      G: 2
+      D: 5
+      Em: 1
+      E: 1
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: 6 Sonatas (for Kenner and Liebhaber)_Wq.55 - No.1 in C - 3.Allegretto.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0557_01.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0589.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0844a.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0850_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Cantata No.212_Mer hahn en neue Oberkeet ('Peasant Cantata'), BWV212 -
+      1.Sinfonia in A.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: "Cantata No.26_Ach wir fl\xFCchtig, ach wie nichtig, (24th Sunday after\
+      \ Sunday), BWV26 - 2.Aria (Tenor) So schnell ein rauschend Wasser schlie\xDF\
+      t.mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 5.Mass in B-, BWV232 Agnus Dei - 5b.Dona nobis pacem.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Passion According to St. Matthew_BWV244 - Part 1 - 25.Chorale Was mein
+      Gott will, das g'scheh allzeit.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.10 in
+      E, BWV879 - 2.Fugue.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Semele_HWV58 - Act 2 - 17.Air Where'er you walk.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.2 in D_HWV349 - 4.Lentement.mid
+    key: D
+    mode: major
+shared_chromatic_5n_015:
+  composers:
+    bach: 7
+    handel: 3
+    telemann: 2
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '-1'
+  - '+1'
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - -10
+  - 10
+  - 10
+  - 1
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 12
+  habitat:
+    mode:
+      minor: 10
+      major: 2
+    keys:
+      Am: 3
+      G#m: 1
+      Cm: 1
+      F#m: 2
+      Fm: 1
+      Em: 1
+      Bm: 1
+      G: 1
+      E: 1
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.2 in C, BWV773.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: bwv0544_02.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: bwv0813_04.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: bwv0863_02.mid
+    key: C
+    mode: minor
+  - composer: bach
+    piece: bwv0865_02.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: The Musical Offering_BWV1079 - Part 2 10 Canons ('Canones diversi super
+      Thema Regium') - 4.Canon a2 per augmentationem contrario motu.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.18 in
+      G#, BWV863 - 2.Fugue.mid
+    key: F
+    mode: minor
+  - composer: handel
+    piece: Alcina_HWV34 (opera) - Act 1 - 3.Sc.3 Aria Chi m'insegna il caro padre.mid
+    key: F#
+    mode: minor
+  - composer: handel
+    piece: handel_hwv-466_air_(c)yamada.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Tolomeo_re d'Egitto, HWV25 (opera) - Act 2 - 16.Sc.7, Aria Piangi pur,
+      ma non sperare.mid
+    key: B
+    mode: minor
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.30 in C, TWV33 30.mid
+    key: G
+    mode: major
+  - composer: telemann
+    piece: Suite in A_for Recorder and Strings, TWV55 a2 - 2.Les Plaisirs 1 and 2.mid
+    key: E
+    mode: major
+shared_triadic_4n_016:
+  composers:
+    bach: 9
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '-5'
+  - '+3'
+  intervals_raw:
+  - 20
+  - -50
+  - 30
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 11
+  habitat:
+    mode:
+      major: 11
+    keys:
+      E: 5
+      G#: 1
+      D: 2
+      B: 1
+      F: 1
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: 6 Sonatas (for Kenner and Liebhaber)_Wq.55 - No.4 in A - 3.Allegro.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0536_01.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0791.mid
+    key: G#
+    mode: major
+  - composer: bach
+    piece: bwv0988_20.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv806a.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv806c.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: French Suite No.6 in E_BWV817.mid
+    key: B
+    mode: major
+  - composer: bach
+    piece: Violin Suite in A_BWV1025 (after S.L. Weiss) - 2.Courante.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.15 in
+      G, BWV860.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in Bb_Op.3, No.2, HWV313 - 5.Gavotte.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: O numi eterni_for soprano and continuo, HWV145 - 4a.Recitative A voi, a
+      voi, padre.mid
+    key: A#
+    mode: major
+shared_scalar_4n_017:
+  composers:
+    bach: 9
+    handel: 2
+  archetype: scalar
+  notes: 4
+  shape:
+  - '-1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - -10
+  - -10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 11
+  habitat:
+    mode:
+      major: 11
+    keys:
+      F: 2
+      D: 2
+      E: 6
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: Aria for Organ in F_BWV587 (after 'L'imperiale' by Couperin).mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0820_04.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0828_04.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0914_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv810f.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: "Cantata No.207_Vereinigt Zwietracht der wechselnden Saiten (dramma per\
+      \ musica), BWV207 - 6.Aria Duet and Ritornello (Bass, Soprano) Den soll mein\
+      \ Lorbeer sch\xFCtzend decken.mid"
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 1 - 14.Chorale Petrus, der\
+      \ nicht denkt zur\xFCck.mid"
+    key: E
+    mode: major
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - Part 2 - 28.Chorale Er nahm alles
+      wohl in acht.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Violin Sonata No.3 in E_BWV1016 - 1.Adagio.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: handel_hwv-454_1_allemande_(c)yamada.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: "Sorge il d\xEC ('Aci_Galatea o Polifemo'), for soprano, alto, bass, and\
+      \ orchestra, HWV72 - 1.Sinfonia.mid"
+    key: A#
+    mode: major
+shared_triadic_5n_018:
+  composers:
+    bach: 7
+    handel: 4
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+6'
+  - '-1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 60
+  - -10
+  - -10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 5/16
+  - 1/32
+  rhythm_notated: true
+  count: 11
+  habitat:
+    mode:
+      major: 11
+    keys:
+      G: 4
+      C: 1
+      D#: 2
+      F: 1
+      A#: 1
+      D: 1
+      E: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0571_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0916_01.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Canonic Variations on 'Vom himmel hoch_da komm ich her', BWV769.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 2.Mass in B-, BWV232 Gloria - 2e.Domine Deus.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 2 - 40.Chorale Ach Herr, la\xE1\
+      \ dein lieb Engelein.mid"
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Solo Concerto No.7 in F_BWV978 (transcr. of Vivaldi, Op.3, No.3).mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Violin Sonata in G_BWV1020 (doubtful, perhaps by C.P.E. Bach) - 2.Adagio.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Air in B-flat major, HWV 469, S6eL95P6jvw.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 8.Chorus Gloria Patri.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Rodelinda_regina de' Longobardi, HWV19 (opera) - Act 1 - 14.Sc.6, Aria
+      Dove sei, amato bene.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.3 in G_HWV350 - 3.Rigaudons 1 and 2.mid
+    key: G
+    mode: major
+shared_scalar_4n_019:
+  composers:
+    bach: 8
+    handel: 2
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 10
+  - -10
+  - -10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      minor: 1
+      major: 9
+    keys:
+      Bm: 1
+      F: 1
+      D: 2
+      C: 3
+      D#: 1
+      G: 1
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 2 4 Canons - Canon
+      3 Canon all Duodecima.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0856_02.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0860_02.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0990_16.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Concerto in C_for 2 Harpsichords, BWV1060 - 2.Adagio.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Nun danket alle Gott_BWV386.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Sarabanda con partite in C_BWV990 (spurious) - Partita 5.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Sonata No.3 for Solo Violin in C_BWV1005 - 2.Fuga Alla breve.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Air in D major, AteXZAasHAI.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Organ Concerto in Bb_Op.4, No.6, HWV294 - 3.Allegro moderato.mid
+    key: A#
+    mode: major
+shared_chromatic_4n_020:
+  composers:
+    bach: 8
+    handel: 2
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +1+1st
+  - +0-1st
+  - '-1'
+  intervals_raw:
+  - 11
+  - -1
+  - -10
+  rhythm:
+  - 7/32
+  - 7/32
+  - 7/32
+  - 7/32
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 2
+      minor: 8
+    keys:
+      F: 1
+      Em: 2
+      F#m: 1
+      Am: 2
+      G: 1
+      G#m: 2
+      Bm: 1
+  occurrences:
+  - composer: bach
+    piece: Brandenburg Concerto No.1 in F_BWV1046 - 4a.Menuetto. 4b,Trio 1. 4c.Menuetto.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0915_01.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0944_02.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0981_04.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: English Suite No.3 in G_BWV808 - 5.Gavotte 1 and 2 ('La musette').mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Keyboard Concerto in F_BWV1056.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Orchestral Suite No.2 in B_BWV1067 - 5.Polonaise. Double.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: Scherzo in D_BWV844 (spurious; by W.F. Bach).mid
+    key: B
+    mode: minor
+  - composer: handel
+    piece: Flute Sonata in B_Op.1, No.9, HWV367b.mid
+    key: G#
+    mode: minor
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 2 - 12.Air and Chorus Ah! Wretched Israel!.mid
+    key: E
+    mode: minor
+shared_triadic_4n_021:
+  composers:
+    bach: 8
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - '-3'
+  intervals_raw:
+  - -10
+  - 10
+  - -30
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/16
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      D: 3
+      C: 1
+      G: 1
+      E: 3
+      F: 2
+  occurrences:
+  - composer: bach
+    piece: Brandenburg Concerto No.3 in G_BWV1048 - 1.Allegro moderato.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Brandenburg Concerto No.3 in G_BWV1048.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0540_01.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0778.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0824_03.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0866_01.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0988_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 3.Mass in B-, BWV232 Credo - 3g.Et in Spiritum Sanctum.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: handel_hwv-440_4_jigg_(c)yamada.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Ode for St. Cecilia's Day_HWV76 - 8.Aria (tenor) Sharp violins proclaim
+      their jealous pangs.mid
+    key: E
+    mode: major
+shared_triadic_4n_022:
+  composers:
+    bach: 6
+    handel: 2
+    telemann: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-1'
+  - '+1'
+  - '-2'
+  intervals_raw:
+  - -10
+  - 10
+  - -20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 9
+      minor: 1
+    keys:
+      G: 4
+      C: 2
+      F#m: 1
+      D: 1
+      A#: 1
+      D#: 1
+  occurrences:
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 34.Schaffs mit mir, Gott,
+      nach deinem Willen (chorale setting), BWV514.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0545_01.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Cantata No.11_Lobet Gott in seinen Reichen (Ascension), BWV11 - 4.Aria
+      (Alto) Ach, bleibe doch, mein liebstes Leben.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Cantata No.51_Jauchzet Gott in allen Landen! (Trinity), BWV51 - 4.Chorale
+      (Soprano) Sei Lob und Preis mit Ehren.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Fugue in C_BWV953.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Passion According to St. Matthew_BWV244 - Part 1 - 2.Recitative (Evangelist,
+      Jesus) Da Jesus diese Rede vollendet hatte.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Air in G major, HWV 594, -QVwJRscmDw.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Suite in B-flat major, HWV 440, rjBOqHFt0UY.mid
+    key: A#
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.12 in Eb, TWV33 12.mid
+    key: D#
+    mode: major
+  - composer: telemann
+    piece: Concerto in G for 2 Violas_TWV53 G3 - 2.Gay.mid
+    key: G
+    mode: major
+shared_chromatic_4n_023:
+  composers:
+    bach: 8
+    handel: 2
+  archetype: chromatic
+  notes: 4
+  shape:
+  - -2+1st
+  - '+6'
+  - +0-1st
+  intervals_raw:
+  - -19
+  - 60
+  - -1
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      minor: 10
+    keys:
+      G#m: 1
+      F#m: 3
+      Fm: 1
+      Bm: 1
+      Em: 1
+      Am: 2
+      D#m: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0544_01.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: bwv0593_03.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0849_01.mid
+    key: F
+    mode: minor
+  - composer: bach
+    piece: bwv0875_01.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0920.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0997_01.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Cantata No.142_Uns Is Ein Kind Geboren (Christmas) (doubtful, by J.Kuhnau
+      ), BWV142 - 8.Chorus Alleluia.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - Part 1 - 13.Aria (Tenor) Ach, mein
+      Sinn.mid
+    key: D#
+    mode: minor
+  - composer: handel
+    piece: Concerto Grosso in D_Op.6, No.10, HWV328 - 1.Overture.mid
+    key: F#
+    mode: minor
+  - composer: handel
+    piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 1 - 7.Sc.3, Aria Empio, diro,
+      tu sei.mid
+    key: A
+    mode: minor
+shared_triadic_4n_024:
+  composers:
+    bach: 8
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-4'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - -40
+  - -10
+  - 10
+  rhythm:
+  - 3/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      minor: 10
+    keys:
+      Bm: 1
+      Em: 2
+      G#m: 3
+      Am: 1
+      F#m: 3
+  occurrences:
+  - composer: bach
+    piece: Art of the Fugue (Die Kunst der Fuge)_BWV1080 - Part 2 4 Canons - Canon
+      1 Canon alla Ottava.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0584.mid
+    key: E
+    mode: minor
+  - composer: bach
+    piece: bwv0814_04.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: bwv0918.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Flute Sonata No.4 in C_BWV1033 - 3.Adagio.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: French Suite No.3 in B_BWV814.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: Partita in A_for Solo Flute, BWV1013 - 1.Allemande.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Violin Sonata in G_BWV1020 (doubtful, perhaps by C.P.E. Bach) - 3.Allegro.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Menuet
+      VI in A-.mid
+    key: F#
+    mode: minor
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 1 - 11.Aria (Bass) The people that
+      walked in darkness.mid
+    key: G#
+    mode: minor
+shared_triadic_4n_025:
+  composers:
+    bach: 7
+    handel: 3
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-2'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - -20
+  - 10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/8
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      A#: 1
+      E: 2
+      G: 2
+      D: 2
+      G#: 1
+      D#: 1
+      F: 1
+  occurrences:
+  - composer: bach
+    piece: bach-jc_piano_sonata_5_1_1_(c)iscenko.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0817_01.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0916_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0972_03.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - Part 1 - 11.Chorale Wer hat dich
+      so geschlagen.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. Matthew_BWV244 - Part 1 - 10.Chorale Ich bin's,\
+      \ ich sollte b\xFC\xDFfen.mid"
+    key: G#
+    mode: major
+  - composer: bach
+    piece: Symphonie concertante for Violin and Cello in Bb_W C46 (doubtful, probably
+      by F.P.Ricci) - 2.Larghetto.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Menuet
+      4 in F.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in G_Op.3, No.3, HWV314 - Andante (wrongly atrributed midi
+      file).mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 3 - 6.Chorus See, the conqu'ring hero comes!.mid
+    key: G
+    mode: major
+shared_triadic_4n_026:
+  composers:
+    bach: 8
+    telemann: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+6'
+  - '-6'
+  - '+1'
+  intervals_raw:
+  - 60
+  - -60
+  - 10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      F: 2
+      C: 2
+      E: 1
+      B: 1
+      D#: 1
+      G: 1
+      D: 1
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: 8 Preludes and Fugues_BWV553-560 (spurious, possibly by J.T. Krebs) - Prelude
+      and Fugue in F, BWV556.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Allein Gott in der Hoh sei Ehr_BWV711.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Applicatio in C_BWV994.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0592_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0868_02.mid
+    key: B
+    mode: major
+  - composer: bach
+    piece: bwv0998_02.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 24 (canone\
+      \ all'ottava a 1 clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.11 in
+      F, BWV880.mid
+    key: F
+    mode: major
+  - composer: telemann
+    piece: 12 Canonic Sonatas or 6 Sonates en Duo_for 2 violins or flutes, TWV40 118-23
+      - Canonic Sonata No.3 in D, TWV40 120 - 3.Allegro assai.mid
+    key: D
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.11 in Bb, TWV33 11.mid
+    key: A#
+    mode: major
+shared_triadic_4n_027:
+  composers:
+    bach: 6
+    handel: 4
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+4'
+  - '-2'
+  - '-2'
+  intervals_raw:
+  - 40
+  - -20
+  - -20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      E: 1
+      G#: 1
+      D: 4
+      F: 1
+      D#: 1
+      A#: 1
+      C: 1
+  occurrences:
+  - composer: bach
+    piece: bach-jc_piano_sonata_5_5_3_(c)iscenko.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0862_02.mid
+    key: G#
+    mode: major
+  - composer: bach
+    piece: "Cantata No.205_Der zufriedengestellte \xC4ulos Zerreisset, zersprenget,\
+      \ zertr\xFCmmert die Gruft (dramma per musical), BWV205.mid"
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Cantata No.68_Also hat Gott die Welt geliebt (Whit Monday), BWV68 - 2.Aria\
+      \ and Ritornello (Soprano) Mein gl\xE4ubiges Herze.mid"
+    key: F
+    mode: major
+  - composer: bach
+    piece: Lobet Gott_unsern Herrn Zebaoth.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Violin Sonata No.4 in C_BWV1017 - 3.Adagio ma non tanto.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in Bb_Op.3, No.1, HWV312.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Music for the Royal Fireworks in D_HWV351 - 5b.Menuet 2.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Prelude in C_HWV472 - 1.Allegro.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: The King Shall Rejoice ('Dettingen Anthem')_HWV265.mid
+    key: D
+    mode: major
+shared_scalar_5n_028:
+  composers:
+    bach: 7
+    handel: 3
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+0'
+  - '+1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - 10
+  - 10
+  - 10
+  rhythm:
+  - 9/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      A#: 1
+      D: 3
+      C: 2
+      F: 1
+      G: 2
+      G#: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0815_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0828_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0870_01.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0971_03.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 16 (ouverture\
+      \ a 1 clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Keyboard Concerto in F_BWV1056 - 2.Largo.mid
+    key: G#
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.5 in D,
+      BWV874.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 2 - 5.Duet Zion now her head shall raise.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 1.Chorus Laudate pueri Dominum.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.1 in F_HWV348 - 1.Ouverture.mid
+    key: C
+    mode: major
+shared_scalar_4n_029:
+  composers:
+    bach: 3
+    handel: 6
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '-1'
+  - '+0'
+  intervals_raw:
+  - 10
+  - -10
+  - 0
+  rhythm:
+  - 3/16
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      minor: 3
+      major: 6
+    keys:
+      Bm: 3
+      A#: 1
+      D: 2
+      G: 2
+      D#: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0596_04.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0597_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Organ Concerto in D_BWV596 (arr. of Vivaldi's Concerto Op.3, No.11, RV565)
+      - 2.Largo e spiccato.mid
+    key: B
+    mode: minor
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Menuet
+      2 in D.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in F_Op.6, No.9, HWV327 - 3.Larghetto.mid
+    key: B
+    mode: minor
+  - composer: handel
+    piece: handel_hwv-435_chacone_with_21_variations_(c)yamada.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 3 - 53.Duet (Alto, Tenor) O death,
+      where is thy sting.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Music for the Royal Fireworks in D_HWV351 - 3.La paix Largo alla Siciliana.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Recorder Sonata in A_Op.1, No.4, HWV362 - 2.Andante (wrongly attributed
+      midi file).mid
+    key: G
+    mode: major
+shared_chromatic_4n_030:
+  composers:
+    bach: 7
+    handel: 2
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +1+1st
+  - +3-1st
+  - '-4'
+  intervals_raw:
+  - 11
+  - 29
+  - -40
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      minor: 9
+    keys:
+      A#m: 1
+      F#m: 2
+      G#m: 1
+      Em: 3
+      Dm: 2
+  occurrences:
+  - composer: bach
+    piece: bwv0873_01.mid
+    key: A#
+    mode: minor
+  - composer: bach
+    piece: bwv0944_01.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: French Overture (Partita) in B_BWV831 - 1.Overture.mid
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: "Passion According to St. Matthew_BWV244 - Part 2 - 52.Aria (Alto) Konnen\
+      \ Tr\xE4nen meiner Wangen.mid"
+    key: E
+    mode: minor
+  - composer: bach
+    piece: Sonata No.2 for Solo Violin in A_BWV1003 - 4.Allegro.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: Violin Sonata No.5 in F_BWV1018 - 1.Largo.mid
+    key: D
+    mode: minor
+  - composer: bach
+    piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.12 in
+      F, BWV857 - 1.Prelude.mid
+    key: D
+    mode: minor
+  - composer: handel
+    piece: Capriccio in G_HWV483.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 1 - 4.Duet From This dread scene.mid
+    key: E
+    mode: minor
+shared_scalar_4n_031:
+  composers:
+    bach: 6
+    handel: 3
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - -10
+  - 10
+  rhythm:
+  - 3/16
+  - 1/16
+  - 3/16
+  - 1/16
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      major: 7
+      minor: 2
+    keys:
+      C: 2
+      F: 2
+      G: 2
+      D: 1
+      Em: 1
+      Am: 1
+  occurrences:
+  - composer: bach
+    piece: Brandenburg Concerto No.1 in F_BWV1046 - 3.Allegro.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0556_02.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 10 (fughetta\
+      \ a 1 clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Komm_Heiliger Geist, BWV652.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Sonata No.3 for Solo Violin in C_BWV1005 - 1.Adagio.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 1, BWV846-869 - Prelude and Fugue No.16 in
+      G, BWV861.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Concerto Grosso in C_Op.6, No.8, HWV326 - 5.Siciliana Andante.mid
+    key: A
+    mode: minor
+  - composer: handel
+    piece: Concerto Grosso in F_Op.6, No.2, HWV320 - 3.Largo.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Organ Concerto in F_HWV295 ('The Cuckoo and the Nightingale') - 4.Allegro.mid
+    key: C
+    mode: major
+shared_triadic_4n_032:
+  composers:
+    bach: 7
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - '-2'
+  intervals_raw:
+  - 10
+  - 10
+  - -20
+  rhythm:
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: false
+  count: 9
+  habitat:
+    mode:
+      major: 9
+    keys:
+      E: 1
+      A#: 2
+      G: 4
+      D#: 2
+  occurrences:
+  - composer: bach
+    piece: bwv0817_06.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0907_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: Concerto in C for 2 Harpsichords_BWV1061 - 3.Vivace Fuga.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Solo Concerto No.5 in C_BWV976 (transcr. of Vivaldi, Op.3, No.12).mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Suite in Eb_BWV819.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Violin Sonata in G_BWV1019a (alternate movements of BWV1019) - 3.Cantabile
+      ma un poco adagio.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Violin Sonata No.6 in G_BWV1019 - 1.Allegro.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in G_Op.6, No.6, HWV324 - 3.Musette.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 3 - 54.Chorus But thanks be to
+      God.mid
+    key: A#
+    mode: major
+shared_chromatic_6n_033:
+  composers:
+    bach: 7
+    handel: 2
+  archetype: chromatic
+  notes: 6
+  shape:
+  - '+1'
+  - +0+1st
+  - +2-1st
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - 10
+  - 1
+  - 19
+  - 10
+  - 1
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      minor: 8
+      major: 1
+    keys:
+      Bm: 2
+      F#m: 2
+      F#: 1
+      Am: 2
+      D#m: 1
+      Em: 1
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.4 in D, BWV775.mid
+    key: B
+    mode: minor
+  - composer: bach
+    piece: bwv0551.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0895_01.mid
+    key: F#
+    mode: minor
+  - composer: bach
+    piece: bwv0910_01.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: bwv0961.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: bwv0997_02.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Toccata in F#_BWV910.mid
+    key: D#
+    mode: minor
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 1 - 1.Overture.mid
+    key: E
+    mode: minor
+  - composer: handel
+    piece: Violin Sonata in F_Op.1, No.12, HWV370 (doubtful) - 3.Largo.mid
+    key: B
+    mode: minor
+shared_triadic_4n_034:
+  composers:
+    bach: 6
+    handel: 3
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+3'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 30
+  - -10
+  - 10
+  rhythm:
+  - 3/32
+  - 1/8
+  - 3/32
+  - 3/32
+  rhythm_notated: true
+  count: 9
+  habitat:
+    mode:
+      major: 8
+      minor: 1
+    keys:
+      F: 2
+      A#: 1
+      E: 2
+      G#m: 1
+      C: 2
+      D: 1
+  occurrences:
+  - composer: bach
+    piece: Brandenburg Concerto No.6 in Bb_BWV1051 - 3.Allegro.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0819a_01.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0820_03.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0824_02.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: "Cantata No.211_Schweigt stille, plaudert nicht ('Coffee Cantata'), BWV211\
+      \ - 6.Aria (Bass) M\xE4dchen, die von harten Sinnen.mid"
+    key: G#
+    mode: minor
+  - composer: bach
+    piece: Passion According to St. John_BWV245 - 13b.Aria Zerschmettert mich.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Air
+      with Variations in F.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in G_Op.6, No.1, HWV319 - 2.Allegro.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Violin Sonata in F_Op.1, No.12, HWV370 (doubtful) - 4.Allegro.mid
+    key: C
+    mode: major
+shared_triadic_4n_035:
+  composers:
+    bach: 6
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-3'
+  - '+3'
+  - '+1'
+  intervals_raw:
+  - -30
+  - 30
+  - 10
+  rhythm:
+  - 1/8
+  - 1/4
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 7
+      minor: 1
+    keys:
+      D: 3
+      F: 1
+      G: 1
+      Em: 1
+      E: 2
+  occurrences:
+  - composer: bach
+    piece: bwv0814_06.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0974_03.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: French Suite No.3 in B_BWV814 - 6.Gigue.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Jesus Christus_unser Heiland, BWV665.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 2 - 20.Aria (Tenor) Erw\xE4\
+      ge, wie sein blutgef\xE4rbter R\xFCcken.mid"
+    key: E
+    mode: minor
+  - composer: bach
+    piece: Violin Sonata No.2 in A_BWV1015 - 4.Presto.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 6.Aria Suscitans a terra.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.3 in G_HWV350 - 1.Sarabande; 2a.Menuet 1; 2b.Menuet
+      2.mid
+    key: D
+    mode: major
+shared_chromatic_4n_036:
+  composers:
+    bach: 6
+    handel: 2
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - 10
+  - 10
+  - 1
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 8
+    keys:
+      G: 3
+      E: 2
+      D: 1
+      B: 1
+      C: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0545_02.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0846_02.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0950.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: bwv0994.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 27 (canone\
+      \ alla nona a 2 clav.).mid"
+    key: D
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 2 - 22.Chorale Durch dein\
+      \ Gef\xE4ngnis, Gottes Sohn.mid"
+    key: B
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in A_Op.6, No.11, HWV329 - 5.Allegro.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Violin Sonata in E_Op.1, No.15, HWV373 (doubtful) - 2.Allegro.mid
+    key: C
+    mode: major
+shared_triadic_4n_037:
+  composers:
+    bach: 4
+    handel: 4
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+4'
+  - '-4'
+  - '+1'
+  intervals_raw:
+  - 40
+  - -40
+  - 10
+  rhythm:
+  - 1/16
+  - 1/8
+  - 3/16
+  - 1/16
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 5
+      minor: 3
+    keys:
+      F: 1
+      Am: 2
+      D: 1
+      C: 2
+      G: 1
+      F#m: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0978_03.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: French Suite No.2 in C_BWV813 - 6.Gigue.mid
+    key: A
+    mode: minor
+  - composer: bach
+    piece: Mass in B_BWV232 - 2.Mass in B-, BWV232 Gloria - 2a.Gloria in excelsis
+      Deo.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: The Musical Offering_BWV1079 - Part 2 10 Canons ('Canones diversi super
+      Thema Regium') - 2.Canon a2 violini in unisono.mid
+    key: A
+    mode: minor
+  - composer: handel
+    piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Allegro
+      in D-.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: handel_hwv-441_8_gigue_(c)yamada.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Recorder Sonata in A_Op.1, No.4, HWV362 - 4.Allegro.mid
+    key: F#
+    mode: minor
+  - composer: handel
+    piece: Viola da Gamba Sonata in C (spurious)_1.Adagio.mid
+    key: C
+    mode: major
+shared_triadic_4n_038:
+  composers:
+    bach: 4
+    handel: 4
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-4'
+  - '+2'
+  - '-1'
+  intervals_raw:
+  - -40
+  - 20
+  - -10
+  rhythm:
+  - '1'
+  - 1/4
+  - 1/4
+  - 3/8
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 8
+    keys:
+      D: 2
+      G: 3
+      C: 3
+  occurrences:
+  - composer: bach
+    piece: Cantata No.11_Lobet Gott in seinen Reichen (Ascension), BWV11 - 9.Chorus
+      Wann soll es doch geschehen.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Cantata No.212_Mer hahn en neue Oberkeet ('Peasant Cantata'), BWV212 -
+      2.Aria (Soprano, Bass) Mer hahn en neue Oberkeet.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 8 (a 2\
+      \ clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Orchestral Suite No.1 in C_BWV1066 - 7.Passepied 1 and 2.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Handel, George Frideric, Gigue in C major, HWV 599, VkSHpiLIu9A.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 2 - 38.Aria (Bass or Alto) Thou
+      art gone up on high.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Ode for St. Cecilia's Day_HWV76 - 4.Aria (soprano) What passion cannot
+      music raise and quell.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.2 in D_HWV349 - 2b.Menuett.mid
+    key: D
+    mode: major
+shared_triadic_6n_039:
+  composers:
+    bach: 5
+    handel: 3
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+6'
+  - '-1'
+  - '-1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 60
+  - -10
+  - -10
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 8
+  habitat:
+    mode:
+      major: 8
+    keys:
+      G: 3
+      C: 1
+      D#: 1
+      F: 1
+      D: 1
+      E: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0571_03.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: bwv0916_01.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Canonic Variations on 'Vom himmel hoch_da komm ich her', BWV769.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: "Passion According to St. John_BWV245 - Part 2 - 40.Chorale Ach Herr, la\xE1\
+      \ dein lieb Engelein.mid"
+    key: D#
+    mode: major
+  - composer: bach
+    piece: Solo Concerto No.7 in F_BWV978 (transcr. of Vivaldi, Op.3, No.3).mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 8.Chorus Gloria Patri.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Rodelinda_regina de' Longobardi, HWV19 (opera) - Act 1 - 14.Sc.6, Aria
+      Dove sei, amato bene.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.3 in G_HWV350 - 3.Rigaudons 1 and 2.mid
+    key: G
+    mode: major
+shared_triadic_4n_040:
+  composers:
+    bach: 5
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+6'
+  - '-6'
+  - '+0'
+  intervals_raw:
+  - 60
+  - -60
+  - 0
+  rhythm:
+  - '1'
+  - 1/4
+  - 1/4
+  - 3/4
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 7
+    keys:
+      F: 3
+      E: 1
+      G: 1
+      D#: 1
+      A#: 1
+  occurrences:
+  - composer: bach
+    piece: Anna Magdalena Notebook_BWV Anh.113-32, etc.  - 6.Polonaise in F, BWV Anh.117
+      - 6a.Polonaise in F, BWV Anh.117a (alternate version).mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0833_04.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0914_01.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Cantata No.211_Schweigt stille, plaudert nicht ('Coffee Cantata'), BWV211
+      - 1.Recitative (Tenor) Schweigt stille, plaudert nicht.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Ouverture in F_BWV820.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 1 - 23.Sc.8, Aria Cara speme,
+      questo core.mid
+    key: D#
+    mode: major
+  - composer: handel
+    piece: Gloria in excelsis Deo_HWVDeest (newly attributed) - 1.Gloria in excelsis
+      deo.mid
+    key: A#
+    mode: major
+shared_scalar_6n_041:
+  composers:
+    bach: 5
+    handel: 2
+  archetype: scalar
+  notes: 6
+  shape:
+  - '+0'
+  - '+1'
+  - '+1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - 10
+  - 10
+  - 10
+  - 10
+  rhythm:
+  - 9/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 7
+    keys:
+      A#: 1
+      D: 3
+      F: 1
+      G: 2
+  occurrences:
+  - composer: bach
+    piece: bwv0815_02.mid
+    key: A#
+    mode: major
+  - composer: bach
+    piece: bwv0828_01.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: bwv0971_03.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: "Goldberg Variations_BWV988 (Clavier-\u0161bung IV) - Variation 16 (ouverture\
+      \ a 1 clav.).mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Well_tempered Clavier, Book 2, BWV870-893 - Prelude and Fugue No.5 in D,
+      BWV874.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Judas Maccabaeus_HWV63 - Act 2 - 5.Duet Zion now her head shall raise.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 1.Chorus Laudate pueri Dominum.mid
+    key: D
+    mode: major
+shared_scalar_4n_042:
+  composers:
+    bach: 4
+    handel: 3
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - '+0'
+  intervals_raw:
+  - 10
+  - 10
+  - 0
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 7
+    keys:
+      C: 1
+      E: 1
+      D: 2
+      G: 1
+      A#: 2
+  occurrences:
+  - composer: bach
+    piece: bwv0547_01.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: bwv0817_05.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Cantata No.11_Lobet Gott in seinen Reichen (Ascension), BWV11 - 1.Chorus
+      Lobet Gott in seinen Reichen.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Keyboard Sonata No.1.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Dalla guerra amorosa_for bass and continuo, HWV102a - 1.Aria Non v'aletti
+      un occhio nero.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: handel_hwv-434_3_aria_con_variazioni_(c)yamada.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 3 - 50.Recitative (Bass) Behold,
+      I tell you a mystery.mid
+    key: D
+    mode: major
+shared_triadic_4n_043:
+  composers:
+    bach: 5
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '+6'
+  - '-6'
+  intervals_raw:
+  - 0
+  - 60
+  - -60
+  rhythm:
+  - 1/4
+  - 1/2
+  - 1/4
+  - 1/8
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 7
+    keys:
+      F: 4
+      G: 1
+      D: 1
+      C: 1
+  occurrences:
+  - composer: bach
+    piece: 2_Part Inventions, BWV772-786 - No.5 in Eb, BWV776.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: 3_Part Inventions (Sinfonias), BWV787-801 - No.8 in F, BWV794.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: bwv0568.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Christmas Oratorio (6 Cantatas_from Christmas to Epiphany), BWV248 - Oratorio
+      4 Fallt mit Danken, fallt mit Loben (Jan. 1), BWV248, No.4 - 7.Chorale Jesus
+      richte mein Beginnen.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Mass in B_BWV232 - 2.Mass in B-, BWV232 Gloria - 2h.Quoniam tu solus sanctus.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Laudate pueri Dominum_HWV237 - 4.Aria Excelsus super omnes.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Semele_HWV58 - Act 1 - 25.Air and Chorus Endless pleasure, endless love.mid
+    key: F
+    mode: major
+shared_triadic_4n_044:
+  composers:
+    bach: 2
+    handel: 2
+    telemann: 3
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+4'
+  - '-2'
+  - '-1'
+  intervals_raw:
+  - 40
+  - -20
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 5
+      minor: 2
+    keys:
+      F: 1
+      G: 1
+      D: 2
+      A#: 1
+      Dm: 1
+      Em: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0856_01.mid
+    key: F
+    mode: major
+  - composer: bach
+    piece: Cello Suite No.1 in G_BWV1007.mid
+    key: G
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in D_Op.3, No.6, HWV317 - 1.Vivace.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Dixit Dominus_HWV232 - 2.Aria Virgam virtutis.mid
+    key: A#
+    mode: major
+  - composer: telemann
+    piece: 12 Canonic Sonatas or 6 Sonates en Duo_for 2 violins or flutes, TWV40 118-23
+      - Canonic Sonata No.3 in D, TWV40 120 - 1.Spirituoso.mid
+    key: D
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.2 in D, TWV33 2.mid
+    key: D
+    mode: minor
+  - composer: telemann
+    piece: Trio Sonata in E_for Flute, Violin, and Continuo, TWV42.mid
+    key: E
+    mode: minor
+shared_scalar_4n_045:
+  composers:
+    bach: 4
+    handel: 2
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '+0'
+  - '+1'
+  intervals_raw:
+  - 10
+  - 0
+  - 10
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/8
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      E: 1
+      C: 1
+      D: 2
+      A#: 1
+      B: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0817_04.mid
+    key: E
+    mode: major
+  - composer: bach
+    piece: Concerto in C for 2 Harpsichords_BWV1061 - 1.Allegro.mid
+    key: C
+    mode: major
+  - composer: bach
+    piece: Magnificat in D_BWV243 - 11.Coro Sicut locutus est.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Orchestral Suite No.4 in D_BWV1069 - 4.Menuet 1 and 2.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Concerto Grosso in Bb_Op.3, No.2, HWV313 - 4.Minuet.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: handel_hwv-430_2_allemande_(c)yamada.mid
+    key: B
+    mode: major
+shared_scalar_5n_046:
+  composers:
+    bach: 2
+    handel: 4
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+0'
+  - '-1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 0
+  - -10
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/8
+  - 1/4
+  - 1/8
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      F#: 1
+      A#: 2
+      E: 1
+      F: 1
+      D: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0892_01.mid
+    key: F#
+    mode: major
+  - composer: bach
+    piece: bwv0998_03.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 1 - 1.Overture.mid
+    key: E
+    mode: major
+  - composer: handel
+    piece: Messiah_HWV56 (standard version) - Part 1 - 22.Aria (Soprano) He shall
+      feed His flock like a shepherd.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Nisi Dominus_HWV238 - 4.Aria (Bass) Sicut sagittae.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Organ Concerto in Bb_Op.4, No.6, HWV294 - 2.Larghetto.mid
+    key: A#
+    mode: major
+shared_triadic_4n_047:
+  composers:
+    bach: 3
+    handel: 3
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-1'
+  - '-1'
+  - '+6'
+  intervals_raw:
+  - -10
+  - -10
+  - 60
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      G: 1
+      D: 3
+      F: 2
+  occurrences:
+  - composer: bach
+    piece: bwv0988_11.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: Cantata No.207_Vereinigt Zwietracht der wechselnden Saiten (dramma per
+      musica), BWV207 - 10.Chorus Kortte lebe, Kortte bluhe.mid
+    key: D
+    mode: major
+  - composer: bach
+    piece: Cantata No.211_Schweigt stille, plaudert nicht ('Coffee Cantata'), BWV211
+      - 2.Aria (Bass) Hat man nicht mit seinen Kindern.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Nisi Dominus_HWV238 - 5.Aria (Tenor) Beatus vir.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Violin Sonata in E_Op.1, No.15, HWV373 (doubtful) - 3.Largo.mid
+    key: F
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.1 in F_HWV348 - 8.Hornpipe.mid
+    key: F
+    mode: major
+shared_triadic_4n_048:
+  composers:
+    handel: 4
+    telemann: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+4'
+  - '-4'
+  - '+0'
+  intervals_raw:
+  - 40
+  - -40
+  - 0
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 6
+  habitat:
+    mode:
+      minor: 1
+      major: 5
+    keys:
+      Bm: 1
+      A#: 1
+      D: 2
+      F: 1
+      A: 1
+  occurrences:
+  - composer: handel
+    piece: Allor ch'io dissi addio_for soprano and continuo, HWV80 - 2.Son qual cerva.mid
+    key: B
+    mode: minor
+  - composer: handel
+    piece: Concerto Grosso in C_Op.6, No.8, HWV326 - 4.Adagio.mid
+    key: A#
+    mode: major
+  - composer: handel
+    piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 1 - 3.Sc.1, Aria Presti omai
+      l'Egizia terra.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.1 in F_HWV348 - 4.Menuet (Passepied).mid
+    key: F
+    mode: major
+  - composer: telemann
+    piece: 36 Fantaisies for Harpsichord_TWV33 - No.9 in A, TWV33 9.mid
+    key: A
+    mode: major
+  - composer: telemann
+    piece: Concerto in D for 2 Horns_TWV52 D2 - 2.Allegro.mid
+    key: D
+    mode: major
+shared_triadic_4n_049:
+  composers:
+    bach: 4
+    handel: 2
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-4'
+  - '+6'
+  - '-1'
+  intervals_raw:
+  - -40
+  - 60
+  - -10
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 6
+  habitat:
+    mode:
+      major: 6
+    keys:
+      D#: 1
+      G: 2
+      D: 2
+      C: 1
+  occurrences:
+  - composer: bach
+    piece: bwv0815_05.mid
+    key: D#
+    mode: major
+  - composer: bach
+    piece: bwv0988_30.mid
+    key: G
+    mode: major
+  - composer: bach
+    piece: "Cantata No.151_S\xFCsser Trost, mein Jesus kommt (3rd Day of Christmas),\
+      \ BWV151.mid"
+    key: G
+    mode: major
+  - composer: bach
+    piece: Orchestral Suite No.4 in D_BWV1069 - 3.Gavotte 1 and 2.mid
+    key: D
+    mode: major
+  - composer: handel
+    piece: Riccardo Primo_re d'Inghilterra, HWV23 (opera) - Act 3 - 47.Aria (Riccardo)
+      All'orror delle procelle.mid
+    key: C
+    mode: major
+  - composer: handel
+    piece: Water Music Suite No.2 in D_HWV349 - 1.Overture Allegro. Adagio.mid
+    key: D
+    mode: major

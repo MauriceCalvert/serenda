@@ -1,0 +1,173 @@
+telemann_triadic_5n_000:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-1'
+  - '+1'
+  - '-2'
+  - '-2'
+  intervals_raw:
+  - -10
+  - 10
+  - -20
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/8
+  - 3/32
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D#: 1
+      G: 1
+  occurrences:
+  - piece: 36 Fantaisies for Harpsichord_TWV33 - No.12 in Eb, TWV33 12.mid
+    key: D#
+    mode: major
+  - piece: Concerto in G for 2 Violas_TWV53 G3 - 2.Gay.mid
+    key: G
+    mode: major
+telemann_chromatic_6n_001:
+  archetype: chromatic
+  notes: 6
+  shape:
+  - '-1'
+  - '+1'
+  - '+1'
+  - +0+1st
+  - '+1'
+  intervals_raw:
+  - -10
+  - 10
+  - 10
+  - 1
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      E: 1
+  occurrences:
+  - piece: 36 Fantaisies for Harpsichord_TWV33 - No.30 in C, TWV33 30.mid
+    key: G
+    mode: major
+  - piece: Suite in A_for Recorder and Strings, TWV55 a2 - 2.Les Plaisirs 1 and 2.mid
+    key: E
+    mode: major
+telemann_triadic_4n_002:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '-1'
+  - '+2'
+  intervals_raw:
+  - 20
+  - -10
+  - 20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A: 1
+      G: 1
+  occurrences:
+  - piece: 36 Fantaisies for Harpsichord_TWV33 - No.7 in G, TWV33 7.mid
+    key: A
+    mode: major
+  - piece: twv3307.mid
+    key: G
+    mode: major
+telemann_triadic_5n_003:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-1'
+  - '+2'
+  - '-1'
+  intervals_raw:
+  - 20
+  - -10
+  - 20
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A: 1
+      G: 1
+  occurrences:
+  - piece: 36 Fantaisies for Harpsichord_TWV33 - No.7 in G, TWV33 7.mid
+    key: A
+    mode: major
+  - piece: twv3307.mid
+    key: G
+    mode: major
+telemann_triadic_6n_004:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+2'
+  - '-1'
+  - '+2'
+  - '-1'
+  - '+3'
+  intervals_raw:
+  - 20
+  - -10
+  - 20
+  - -10
+  - 30
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/4
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A: 1
+      G: 1
+  occurrences:
+  - piece: 36 Fantaisies for Harpsichord_TWV33 - No.7 in G, TWV33 7.mid
+    key: A
+    mode: major
+  - piece: twv3307.mid
+    key: G
+    mode: major

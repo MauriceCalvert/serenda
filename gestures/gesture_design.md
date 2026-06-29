@@ -16,6 +16,20 @@ re-statement of the spec — read the spec for full rationale.
 > `docs/Tier3_Design/composer_gesture_steering.md`; the references below to a
 > single Bach file and to imitative-only slicing are historical.
 
+> **LIVE vocabulary built + wired (2026-06-29).** The miner now produces the
+> live serenda head vocabulary: `gestures/vocab/{bach,handel,telemann,shared}_gestures.yaml`
+> — the best-50 4-6-note heads per composer, deduped (key + opening pitches +
+> a small note-count tolerance, to collapse the same work under two filenames),
+> dropped of no-variety runs, with full provenance (count, mode/key habitat,
+> occurrences). Contours recurring in 2+ composers are partitioned into
+> `shared_gestures.yaml`. Scarlatti was tried and **rejected** as a rhythm source
+> (performance MIDI: ~1% on a clean grid vs Bach's ~26%); it is shapes-only.
+> The hand-authored `head_gestures.yaml` / `tail_cells.yaml` / `kadenz_formulas.yaml`
+> are RETIRED. The melody core opens phrases from this pool via
+> `common.constants.MELODY_HEAD_COMPOSERS` -> `melody_core.melody_head.choose_head`
+> (diatonic reduction; chromatic heads skipped pending chromatic-head support).
+> Cadence/tail mining is deferred (it needs phrase-end extraction, not openings).
+
 ---
 
 ## Goal (one line)

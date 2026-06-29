@@ -1,0 +1,1770 @@
+handel_scalar_4n_000:
+  archetype: scalar
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 9
+  habitat:
+    mode:
+      major: 9
+    keys:
+      A#: 3
+      D: 2
+      E: 1
+      G: 1
+      C: 2
+  occurrences:
+  - piece: Agrippina_HWV6 (opera) - Act 3 - 17.Coro Lieto il Tebro increspi l'onda.mid
+    key: A#
+    mode: major
+  - piece: Concerto Grosso in Bb_Op.6, No.7, HWV325 - 4.Andante.mid
+    key: A#
+    mode: major
+  - piece: Concerto Grosso in D_Op.6, No.5, HWV323 - 6.Menuetto.mid
+    key: D
+    mode: major
+  - piece: Handel, George Frideric, Prelude in E major, HWV 566, fgjR8sNNWDQ.mid
+    key: E
+    mode: major
+  - piece: handel_hwv-450_6_menuet_(c)yamada.mid
+    key: G
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 13.Pifa Pastoral Symphony.mid
+    key: C
+    mode: major
+  - piece: Semele_HWV58 - Act 2 - 17.Air Where'er you walk.mid
+    key: A#
+    mode: major
+  - piece: Water Music Suite No.2 in D_HWV349 - 4.Lentement.mid
+    key: D
+    mode: major
+  - piece: "Xerxes ('Serse')_HWV40 (opera) - Act 1 - 13.Aria Pi\xF9 che penso alle\
+      \ fiamme.mid"
+    key: C
+    mode: major
+handel_scalar_5n_001:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  - 10
+  rhythm:
+  - 1/16
+  - 1/32
+  - 1/8
+  - 1/16
+  - 1/8
+  rhythm_notated: false
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      A#: 1
+      D: 1
+      E: 1
+      G: 1
+      C: 1
+  occurrences:
+  - piece: Concerto Grosso in Bb_Op.6, No.7, HWV325 - 4.Andante.mid
+    key: A#
+    mode: major
+  - piece: Concerto Grosso in D_Op.6, No.5, HWV323 - 6.Menuetto.mid
+    key: D
+    mode: major
+  - piece: Handel, George Frideric, Prelude in E major, HWV 566, fgjR8sNNWDQ.mid
+    key: E
+    mode: major
+  - piece: handel_hwv-450_6_menuet_(c)yamada.mid
+    key: G
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 13.Pifa Pastoral Symphony.mid
+    key: C
+    mode: major
+handel_triadic_4n_002:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '+4'
+  - '-4'
+  intervals_raw:
+  - 0
+  - 40
+  - -40
+  rhythm:
+  - 15/16
+  - 29/32
+  - 7/8
+  - 27/32
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 4
+    keys:
+      G: 3
+      A#: 1
+  occurrences:
+  - piece: Concerto Grosso in E_Op.6, No.3, HWV321 - 4.Polonaise Andante.mid
+    key: G
+    mode: major
+  - piece: handel_hwv-434_1_prelude_(c)yamada.mid
+    key: A#
+    mode: major
+  - piece: handel_hwv-441_1_allemande_(c)yamada.mid
+    key: G
+    mode: major
+  - piece: Judas Maccabaeus_HWV63 - Act 1 - 7.Air Pious orgies, pious airs.mid
+    key: G
+    mode: major
+handel_triadic_4n_003:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '+2'
+  - '-1'
+  intervals_raw:
+  - 0
+  - 20
+  - -10
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 4
+  habitat:
+    mode:
+      major: 4
+    keys:
+      C: 2
+      G: 1
+      E: 1
+  occurrences:
+  - piece: Concerto Grosso in F_Op.3, No.4, HWV315 - 1.Allegro (wrongly attributed
+      midi file).mid
+    key: C
+    mode: major
+  - piece: Dixit Dominus_HWV232 - 6.Chorus with soloists Dominus a dextris tuis.mid
+    key: C
+    mode: major
+  - piece: Handel, George Frideric, Keyboard Sonatina in G major, HWV 582, 72_yxA36MpQ.mid
+    key: G
+    mode: major
+  - piece: handel_hwv-430_4_air_and_variations_(c)yamada.mid
+    key: E
+    mode: major
+handel_scalar_6n_004:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  - 10
+  - 10
+  rhythm:
+  - '1'
+  - '1'
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      D: 1
+      E: 1
+      C: 1
+  occurrences:
+  - piece: Concerto Grosso in D_Op.6, No.5, HWV323 - 6.Menuetto.mid
+    key: D
+    mode: major
+  - piece: Handel, George Frideric, Prelude in E major, HWV 566, fgjR8sNNWDQ.mid
+    key: E
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 13.Pifa Pastoral Symphony.mid
+    key: C
+    mode: major
+handel_triadic_4n_005:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-2'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - -20
+  - -10
+  - -10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      F: 1
+      G: 2
+  occurrences:
+  - piece: Concerto Grosso in F_Op.6, No.9, HWV327 - 4.Allegro.mid
+    key: F
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 1.Sinfonia.mid
+    key: G
+    mode: major
+  - piece: Trio Sonata in E_HWV395 (doubtful).mid
+    key: G
+    mode: major
+handel_triadic_5n_006:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-4'
+  - '+1'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - -40
+  - 10
+  - 10
+  - -10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      F: 1
+      C: 1
+      D: 1
+  occurrences:
+  - piece: Concerto Grosso in F_Op.6, No.9, HWV327 - 6.Gigue Allegro.mid
+    key: F
+    mode: major
+  - piece: Handel, George Frideric, Passepied in C major, HWV 559, IKB-S0f1cg0.mid
+    key: C
+    mode: major
+  - piece: This is the Day the Lord Hath Made ('Wedding Anthem' for Princess Anne
+      and William_Prince of Orange), HWV262 - 1.We Will Remember Thy name; Alleluia,
+      Amen.mid
+    key: D
+    mode: major
+handel_triadic_5n_007:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 20
+  - -10
+  - -10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/32
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      F: 1
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Ezio_HWV29 (opera) - Act 2 - 44.Aria (Varo) Nasce al bosco.mid
+    key: F
+    mode: major
+  - piece: handel_hwv-441_5_menuetto_(c)yamada.mid
+    key: D
+    mode: major
+  - piece: handel_hwv-441_6_gavotta_(c)yamada.mid
+    key: G
+    mode: major
+handel_triadic_6n_008:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+2'
+  - '-1'
+  - '-1'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 20
+  - -10
+  - -10
+  - 10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/32
+  - 1/16
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      F: 1
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Ezio_HWV29 (opera) - Act 2 - 44.Aria (Varo) Nasce al bosco.mid
+    key: F
+    mode: major
+  - piece: handel_hwv-441_5_menuetto_(c)yamada.mid
+    key: D
+    mode: major
+  - piece: handel_hwv-441_6_gavotta_(c)yamada.mid
+    key: G
+    mode: major
+handel_triadic_4n_009:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+1'
+  - '+1'
+  - '+2'
+  intervals_raw:
+  - 10
+  - 10
+  - 20
+  rhythm:
+  - 1/2
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      G: 1
+      E: 1
+      D: 1
+  occurrences:
+  - piece: Flute Sonata in G_Op.1, No.5, HWV363b - 1.Adagio.mid
+    key: G
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 3.Aria (Tenor) Every valley
+      shall be exalted.mid
+    key: E
+    mode: major
+  - piece: Scipione_HWV20 (opera) - March.mid
+    key: D
+    mode: major
+handel_triadic_4n_010:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '+6'
+  - '-2'
+  intervals_raw:
+  - 0
+  - 60
+  - -20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 2
+      D#: 1
+  occurrences:
+  - piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 2 - 22.Sc.8, Aria Al lampo
+      dell'armi...Coro Mora Cesare, mora!.mid
+    key: A#
+    mode: major
+  - piece: Handel, George Frideric, Keyboard Sonatina in B-flat major, HWV 585, FMiGrsZePu0.mid
+    key: A#
+    mode: major
+  - piece: Theodora_HWV68 - Act 3 - 4.Chorus Blest be the Hand.mid
+    key: D#
+    mode: major
+handel_triadic_4n_011:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+3'
+  - '-3'
+  - '+0'
+  intervals_raw:
+  - 30
+  - -30
+  - 0
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      C: 1
+  occurrences:
+  - piece: Agrippina_HWV6 (opera) - Act 1 - 26.Aria Ho un non so che nel cor.mid
+    key: G
+    mode: major
+  - piece: Recorder Sonata in F_Op.1, No.11, HWV369 - 2.Allegro.mid
+    key: C
+    mode: major
+handel_triadic_5n_012:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '-6'
+  - '+0'
+  intervals_raw:
+  - 10
+  - 10
+  - -60
+  - 0
+  rhythm:
+  - 1/4
+  - 1/32
+  - 1/32
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      E: 1
+  occurrences:
+  - piece: Arianna in Creta_HWV32 (opera) - Act 2 - 29.Aria (Teseo) Salda quercia
+      in erta balza.mid
+    key: D
+    mode: major
+  - piece: Lotario_HWV26 (opera) - Act 2 - 15.Sc.14 Aria D'instabile fortuna.mid
+    key: E
+    mode: major
+handel_chromatic_4n_013:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +5+1st
+  - +0-1st
+  - '-5'
+  intervals_raw:
+  - 51
+  - -1
+  - -50
+  rhythm:
+  - 5/8
+  - 1/8
+  - 3/8
+  - 5/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      E: 1
+      C: 1
+  occurrences:
+  - piece: Atalanta_HWV35 (opera) - Act 1 - 1.Arioso Care selve, ombre beate (Meleagro).mid
+    key: E
+    mode: major
+  - piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 2 - 5a.Sc.2, Aria V'adoro,
+      pupille.mid
+    key: C
+    mode: major
+handel_triadic_5n_014:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+4'
+  - '-4'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - 40
+  - -40
+  - 10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      C: 1
+      G: 1
+  occurrences:
+  - piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Allegro
+      in D-.mid
+    key: C
+    mode: major
+  - piece: handel_hwv-441_8_gigue_(c)yamada.mid
+    key: G
+    mode: major
+handel_triadic_6n_015:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+4'
+  - '-4'
+  - '+1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 40
+  - -40
+  - 10
+  - -10
+  - 10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      C: 1
+      G: 1
+  occurrences:
+  - piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Allegro
+      in D-.mid
+    key: C
+    mode: major
+  - piece: handel_hwv-441_8_gigue_(c)yamada.mid
+    key: G
+    mode: major
+handel_chromatic_4n_016:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - -3+1st
+  - -1-1st
+  - '+4'
+  intervals_raw:
+  - -29
+  - -11
+  - 40
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      Em: 1
+      G#m: 1
+  occurrences:
+  - piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Entree
+      in G-.mid
+    key: E
+    mode: minor
+  - piece: Viola Concerto in B_(spurious, probably by H. Casadesus) - 3.Allegro molto.mid
+    key: G#
+    mode: minor
+handel_triadic_4n_017:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '-1'
+  - '+3'
+  intervals_raw:
+  - 20
+  - -10
+  - 30
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 2
+  occurrences:
+  - piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Fughetta
+      in G.mid
+    key: G
+    mode: major
+  - piece: Xerxes ('Serse')_HWV40 (opera) - 13.Aria Si la voglio.mid
+    key: G
+    mode: major
+handel_triadic_5n_018:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-1'
+  - '+3'
+  - '+0'
+  intervals_raw:
+  - 20
+  - -10
+  - 30
+  - 0
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 2
+  occurrences:
+  - piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Fughetta
+      in G.mid
+    key: G
+    mode: major
+  - piece: Xerxes ('Serse')_HWV40 (opera) - 13.Aria Si la voglio.mid
+    key: G
+    mode: major
+handel_chromatic_4n_019:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +1+1st
+  - '+0'
+  - +0-1st
+  intervals_raw:
+  - 11
+  - 0
+  - -1
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      Bm: 1
+      F#m: 1
+  occurrences:
+  - piece: Aylesford Pieces for Keyboard (misc. keyboard works from Aylesford MS)_Overture
+      in G-.mid
+    key: B
+    mode: minor
+  - piece: Concerto Grosso in A_Op.6, No.4, HWV322 - 1.Larghetto affettuoso.mid
+    key: F#
+    mode: minor
+handel_triadic_5n_020:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-4'
+  - '+0'
+  - '+0'
+  - '+2'
+  intervals_raw:
+  - -40
+  - 0
+  - 0
+  - 20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 2
+  occurrences:
+  - piece: Belshazzar_HWV61 - 11.Aria Destructive War, thy limits know.mid
+    key: D
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 3 - 51.Aria (Bass) The trumpet
+      shall sound.mid
+    key: D
+    mode: major
+handel_triadic_6n_021:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '-4'
+  - '+0'
+  - '+0'
+  - '+2'
+  - '-2'
+  intervals_raw:
+  - -40
+  - 0
+  - 0
+  - 20
+  - -20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 2
+  occurrences:
+  - piece: Belshazzar_HWV61 - 11.Aria Destructive War, thy limits know.mid
+    key: D
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 3 - 51.Aria (Bass) The trumpet
+      shall sound.mid
+    key: D
+    mode: major
+handel_triadic_4n_022:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-2'
+  - '-2'
+  - '+2'
+  intervals_raw:
+  - -20
+  - -20
+  - 20
+  rhythm:
+  - 1/4
+  - 1/2
+  - 3/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A#: 1
+      D: 1
+  occurrences:
+  - piece: Concerto Grosso in Bb_Op.6, No.7, HWV325 - 5.Hornpipe.mid
+    key: A#
+    mode: major
+  - piece: Violin Sonata in D_Op.1, No.13, HWV371 - 2.Allegro.mid
+    key: D
+    mode: major
+handel_triadic_5n_023:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+4'
+  - '-2'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 40
+  - -20
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/8
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      A#: 1
+  occurrences:
+  - piece: Concerto Grosso in D_Op.3, No.6, HWV317 - 1.Vivace.mid
+    key: D
+    mode: major
+  - piece: Dixit Dominus_HWV232 - 2.Aria Virgam virtutis.mid
+    key: A#
+    mode: major
+handel_triadic_6n_024:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+4'
+  - '-2'
+  - '-1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 40
+  - -20
+  - -10
+  - -10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      A#: 1
+  occurrences:
+  - piece: Concerto Grosso in D_Op.3, No.6, HWV317 - 1.Vivace.mid
+    key: D
+    mode: major
+  - piece: Dixit Dominus_HWV232 - 2.Aria Virgam virtutis.mid
+    key: A#
+    mode: major
+handel_chromatic_4n_025:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +4+1st
+  - -2-1st
+  - -2+1st
+  intervals_raw:
+  - 41
+  - -21
+  - -19
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/2
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      G#m: 2
+  occurrences:
+  - piece: Concerto Grosso in E_Op.6, No.3, HWV321 - 2.Andante.mid
+    key: G#
+    mode: minor
+  - piece: Recorder Sonata in A_Op.1, No.4, HWV362 - 1.Larghetto.mid
+    key: G#
+    mode: minor
+handel_triadic_5n_026:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+4'
+  - '-4'
+  - '+4'
+  intervals_raw:
+  - 0
+  - 40
+  - -40
+  - 40
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 2
+  occurrences:
+  - piece: Concerto Grosso in E_Op.6, No.3, HWV321 - 4.Polonaise Andante.mid
+    key: G
+    mode: major
+  - piece: Judas Maccabaeus_HWV63 - Act 1 - 7.Air Pious orgies, pious airs.mid
+    key: G
+    mode: major
+handel_triadic_6n_027:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+0'
+  - '+4'
+  - '-4'
+  - '+4'
+  - '-4'
+  intervals_raw:
+  - 0
+  - 40
+  - -40
+  - 40
+  - -40
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 2
+  occurrences:
+  - piece: Concerto Grosso in E_Op.6, No.3, HWV321 - 4.Polonaise Andante.mid
+    key: G
+    mode: major
+  - piece: Judas Maccabaeus_HWV63 - Act 1 - 7.Air Pious orgies, pious airs.mid
+    key: G
+    mode: major
+handel_triadic_5n_028:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+2'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - 20
+  - -10
+  - 10
+  rhythm:
+  - 1/2
+  - 1/8
+  - 1/4
+  - 1/32
+  - 1/32
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      C: 2
+  occurrences:
+  - piece: Concerto Grosso in F_Op.3, No.4, HWV315 - 1.Allegro (wrongly attributed
+      midi file).mid
+    key: C
+    mode: major
+  - piece: Dixit Dominus_HWV232 - 6.Chorus with soloists Dominus a dextris tuis.mid
+    key: C
+    mode: major
+handel_triadic_6n_029:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '-4'
+  - '+1'
+  - '+1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - -40
+  - 10
+  - 10
+  - -10
+  - 10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      F: 1
+      D: 1
+  occurrences:
+  - piece: Concerto Grosso in F_Op.6, No.9, HWV327 - 6.Gigue Allegro.mid
+    key: F
+    mode: major
+  - piece: This is the Day the Lord Hath Made ('Wedding Anthem' for Princess Anne
+      and William_Prince of Orange), HWV262 - 1.We Will Remember Thy name; Alleluia,
+      Amen.mid
+    key: D
+    mode: major
+handel_triadic_5n_030:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-1'
+  - '-1'
+  - '+4'
+  intervals_raw:
+  - 20
+  - -10
+  - -10
+  - 40
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/16
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      D: 1
+  occurrences:
+  - piece: Concerto Grosso in G_Op.6, No.1, HWV319 - 1.A tempo giusto.mid
+    key: G
+    mode: major
+  - piece: Ode for St. Cecilia's Day_HWV76 - 5.Aria (tenor) and Chorus The trumpet's
+      loud clangor.mid
+    key: D
+    mode: major
+handel_triadic_5n_031:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '-2'
+  - '+0'
+  intervals_raw:
+  - 10
+  - 10
+  - -20
+  - 0
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/2
+  - '1'
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D#: 1
+      A#: 1
+  occurrences:
+  - piece: Concerto Grosso in G_Op.6, No.6, HWV324 - 3.Musette.mid
+    key: D#
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 3 - 54.Chorus But thanks be to
+      God.mid
+    key: A#
+    mode: major
+handel_scalar_5n_032:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '+0'
+  - '-1'
+  intervals_raw:
+  - 10
+  - 10
+  - 0
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/64
+  - 1/64
+  - 1/64
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A#: 2
+  occurrences:
+  - piece: Dalla guerra amorosa_for bass and continuo, HWV102a - 1.Aria Non v'aletti
+      un occhio nero.mid
+    key: A#
+    mode: major
+  - piece: handel_hwv-434_3_aria_con_variazioni_(c)yamada.mid
+    key: A#
+    mode: major
+handel_chromatic_4n_033:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+3'
+  - -1+1st
+  - +1-1st
+  intervals_raw:
+  - 30
+  - -9
+  - 9
+  rhythm:
+  - 1/16
+  - 1/4
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      F: 1
+  occurrences:
+  - piece: Flute Sonata in E_Op.1, No.1a, HWV379.mid
+    key: G
+    mode: major
+  - piece: Samson_HWV57 - 21.Thy glorious deeds.mid
+    key: F
+    mode: major
+handel_scalar_6n_034:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '+0'
+  - '-1'
+  - '-1'
+  - '-1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - -10
+  - -10
+  - -10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      E: 1
+      D: 1
+  occurrences:
+  - piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 1 - 1.Overture.mid
+    key: E
+    mode: major
+  - piece: Nisi Dominus_HWV238 - 4.Aria (Bass) Sicut sagittae.mid
+    key: D
+    mode: major
+handel_triadic_5n_035:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+6'
+  - '-2'
+  - '-4'
+  intervals_raw:
+  - 0
+  - 60
+  - -20
+  - -40
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A#: 1
+      D#: 1
+  occurrences:
+  - piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 2 - 22.Sc.8, Aria Al lampo
+      dell'armi...Coro Mora Cesare, mora!.mid
+    key: A#
+    mode: major
+  - piece: Theodora_HWV68 - Act 3 - 4.Chorus Blest be the Hand.mid
+    key: D#
+    mode: major
+handel_triadic_4n_036:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '+2'
+  - '+1'
+  intervals_raw:
+  - 20
+  - 20
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      E: 1
+      F: 1
+  occurrences:
+  - piece: Giulio Cesare in Egitto_HWV17 (opera) - Act 3 - 11.Sc.5, Aria Quel torrente
+      che cade dal monte.mid
+    key: E
+    mode: major
+  - piece: Handel, George Frideric, Air in F major, HWV 591, b97QFpkELuQ.mid
+    key: F
+    mode: major
+handel_triadic_5n_037:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+2'
+  - '-1'
+  - '+3'
+  intervals_raw:
+  - 0
+  - 20
+  - -10
+  - 30
+  rhythm:
+  - 1/8
+  - 1/2
+  - 1/8
+  - 1/8
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      E: 1
+  occurrences:
+  - piece: Handel, George Frideric, Keyboard Sonatina in G major, HWV 582, 72_yxA36MpQ.mid
+    key: G
+    mode: major
+  - piece: handel_hwv-430_4_air_and_variations_(c)yamada.mid
+    key: E
+    mode: major
+handel_triadic_5n_038:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-2'
+  - '+2'
+  - '-2'
+  intervals_raw:
+  - 20
+  - -20
+  - 20
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      E: 1
+  occurrences:
+  - piece: Handel, George Frideric, Sonata in C major, HWV 598, mAutjWTnQa0.mid
+    key: G
+    mode: major
+  - piece: Xerxes ('Serse')_HWV40 (opera) - Act 1 - 8.Aria Ne men con l'ombre d'infedelta.mid
+    key: E
+    mode: major
+handel_triadic_4n_039:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '+2'
+  - '+0'
+  intervals_raw:
+  - 20
+  - 20
+  - 0
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      C: 1
+  occurrences:
+  - piece: handel_hwv-450_5_gigue_(c)yamada.mid
+    key: G
+    mode: major
+  - piece: Harpsichord Suite in D_HWV437 - 4.Gigue.mid
+    key: C
+    mode: major
+handel_triadic_5n_040:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '+2'
+  - '+0'
+  - '-3'
+  intervals_raw:
+  - 20
+  - 20
+  - 0
+  - -30
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      C: 1
+  occurrences:
+  - piece: handel_hwv-450_5_gigue_(c)yamada.mid
+    key: G
+    mode: major
+  - piece: Harpsichord Suite in D_HWV437 - 4.Gigue.mid
+    key: C
+    mode: major
+handel_triadic_6n_041:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+2'
+  - '+2'
+  - '+0'
+  - '-3'
+  - '+3'
+  intervals_raw:
+  - 20
+  - 20
+  - 0
+  - -30
+  - 30
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      C: 1
+  occurrences:
+  - piece: handel_hwv-450_5_gigue_(c)yamada.mid
+    key: G
+    mode: major
+  - piece: Harpsichord Suite in D_HWV437 - 4.Gigue.mid
+    key: C
+    mode: major
+handel_chromatic_5n_042:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '-3'
+  - +5+1st
+  - +0-1st
+  - '-1'
+  intervals_raw:
+  - -30
+  - 51
+  - -1
+  - -10
+  rhythm:
+  - 3/8
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      E: 2
+  occurrences:
+  - piece: Judas Maccabaeus_HWV63 - Act 1 - 16.Air Come, ever-smiling liberty.mid
+    key: E
+    mode: major
+  - piece: Violin Sonata in A_Op.1, No.3, HWV361 - 2.Allegro.mid
+    key: E
+    mode: major
+handel_triadic_4n_043:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+4'
+  - '+2'
+  - '-5'
+  intervals_raw:
+  - 40
+  - 20
+  - -50
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      D: 1
+  occurrences:
+  - piece: Laudate pueri Dominum_HWV237 - 3.Chorus A solis ortu.mid
+    key: G
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 8.Recitative (Alto) Behold,
+      a virgin shall conceive.mid
+    key: D
+    mode: major
+handel_triadic_5n_044:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+4'
+  - '+2'
+  - '-5'
+  - '+3'
+  intervals_raw:
+  - 40
+  - 20
+  - -50
+  - 30
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      G: 1
+      D: 1
+  occurrences:
+  - piece: Laudate pueri Dominum_HWV237 - 3.Chorus A solis ortu.mid
+    key: G
+    mode: major
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 8.Recitative (Alto) Behold,
+      a virgin shall conceive.mid
+    key: D
+    mode: major
+handel_triadic_5n_045:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+6'
+  - '-6'
+  - '+1'
+  intervals_raw:
+  - 0
+  - 60
+  - -60
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      C: 1
+      F: 1
+  occurrences:
+  - piece: Laudate pueri Dominum_HWV237 - 4.Aria Excelsus super omnes.mid
+    key: C
+    mode: major
+  - piece: Semele_HWV58 - Act 1 - 25.Air and Chorus Endless pleasure, endless love.mid
+    key: F
+    mode: major
+handel_triadic_6n_046:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+0'
+  - '+6'
+  - '-6'
+  - '+1'
+  - '+1'
+  intervals_raw:
+  - 0
+  - 60
+  - -60
+  - 10
+  - 10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      C: 1
+      F: 1
+  occurrences:
+  - piece: Laudate pueri Dominum_HWV237 - 4.Aria Excelsus super omnes.mid
+    key: C
+    mode: major
+  - piece: Semele_HWV58 - Act 1 - 25.Air and Chorus Endless pleasure, endless love.mid
+    key: F
+    mode: major
+handel_triadic_4n_047:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+0'
+  - '-4'
+  - '+6'
+  intervals_raw:
+  - 0
+  - -40
+  - 60
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/16
+  - 1/8
+  rhythm_notated: false
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 19.Chorus Glory to God in the
+      highest.mid
+    key: D
+    mode: major
+  - piece: Water Music Suite No.3 in G_HWV350 - 4.Coro.mid
+    key: G
+    mode: major
+handel_scalar_6n_048:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '+0'
+  - '-1'
+  - '-1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 0
+  - -10
+  - -10
+  - -10
+  - -10
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      F: 1
+      A#: 1
+  occurrences:
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 22.Aria (Soprano) He shall
+      feed His flock like a shepherd.mid
+    key: F
+    mode: major
+  - piece: Organ Concerto in Bb_Op.4, No.6, HWV294 - 2.Larghetto.mid
+    key: A#
+    mode: major
+handel_triadic_4n_049:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-4'
+  - '+1'
+  - '+5'
+  intervals_raw:
+  - -40
+  - 10
+  - 50
+  rhythm:
+  - 1/4
+  - 3/8
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 2
+  occurrences:
+  - piece: Messiah_HWV56 (standard version) - Part 1 - 9.Aria (Alto) and Chorus O
+      thou that tellest good tidings to Zion.mid
+    key: D
+    mode: major
+  - piece: Ode for St. Cecilia's Day_HWV76 - 3.Chorus From harmony, from heavenly
+      harmony.mid
+    key: D
+    mode: major

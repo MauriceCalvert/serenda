@@ -29,8 +29,12 @@ gestures/
 │   └── scarlatti / handel / vivaldi / telemann / purcell / pachelbel / corelli / rameau .db
 │                            # Baroque baseline (Bach's contemporaries; Handel..Rameau
 │                            # lifted from all.db via tools/build_baroque.py)
-└── vocab/                   # serenda's hand-authored target schemas (the promotion targets)
-    └── head_gestures.yaml, tail_cells.yaml, kadenz_formulas.yaml
+└── vocab/                   # the MINED per-composer head pools (the LIVE vocabulary, 2026-06-29)
+    └── {bach,handel,telemann,shared}_gestures.yaml
+                             # best-50 4-6-note heads per composer, deduped + variety-filtered,
+                             # full provenance (count, mode/key habitat, occurrences). Contours
+                             # shared by 2+ composers live in shared_gestures.yaml. The
+                             # hand-authored head_gestures/tail_cells/kadenz_formulas are RETIRED.
 reference/                   # rationale (read-only): gesture_extraction.md (the spec),
                              # subject_gestures.md, diatonic_design.md, whyGPTFailsAtMusic.md
 ```
@@ -68,6 +72,6 @@ the pooled baseline is wanted later, copy `all.db` from
 | `source/datalayer`, `source/utility` | `D:\projects\Barok\barok\source\{datalayer,utility}` |
 | `source/diatonic` | `D:\projects\Barok\BarokV4\source\diatonic` (minus `cache/`) |
 | `corpus/*.db`, `corpus/barok.sql` | `D:\projects\Barok\barok\db` |
-| `vocab/*.yaml` | `serenda/data/subject_gestures` |
+| `vocab/{bach,handel,telemann,shared}_gestures.yaml` | mined here 2026-06-29 (build_baroque.py + the head miner) |
 | `reference/gesture_extraction.md`, `subject_gestures.md` | `serenda/docs/Tier3_Design` |
 | `reference/diatonic_design.md`, `whyGPTFailsAtMusic.md` | `D:\projects\Barok\Design` |
