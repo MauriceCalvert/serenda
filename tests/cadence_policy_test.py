@@ -121,12 +121,12 @@ def check_tells_attach_by_type_strength_metre() -> None:
 def check_realise_one_type_many_gestures() -> None:
     pol = _policy()
     # The FINAL close draws its own grounded gesture, to the exclusion of the
-    # interior menu (P1.2).
+    # interior menu (P1.2). Variant 0 picks the first final candidate.
     final = realise(
         policy=pol, ctype="PAC", strength=5,
         tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
         metre=(4, 4), variant=0, templates_path=CADENCE_TEMPLATES_PATH,
-        is_final=True,
+        is_final=True, is_minor=False,
     )
     assert final == "cadenza_finale"
     # An interior authentic close never draws the final-only gesture; with no
@@ -134,22 +134,81 @@ def check_realise_one_type_many_gestures() -> None:
     plain = realise(
         policy=pol, ctype="PAC", strength=2, tells=(),
         metre=(4, 4), variant=0, templates_path=CADENCE_TEMPLATES_PATH,
-        is_final=False,
+        is_final=False, is_minor=False,
     )
     assert plain == "cadenza_composta"
     # The same interior type, different variants over the menu, spreads across
-    # >1 gesture and never includes the final-only template.
+    # >1 gesture and never includes a final-only template.
     menu = {
         realise(
             policy=pol, ctype="PAC", strength=4,
             tells=(CADENCE_TELL_SUSPENSION_4_3,),
             metre=(4, 4), variant=v, templates_path=CADENCE_TEMPLATES_PATH,
-            is_final=False,
+            is_final=False, is_minor=False,
         )
         for v in range(6)
     }
     assert len(menu) >= 2, f"a strong interior PAC should realise as >1 gesture, got {menu}"
-    assert "cadenza_finale" not in menu, "interior must not draw the final-only gesture"
+    assert not (menu & {"cadenza_finale", "cadenza_piana"}), (
+        "interior must not draw a final-only gesture"
+    )
+
+
+def check_final_varies_across_seeds_and_gates_minor() -> None:
+    """P2.1: the FINAL has two grounded downbeat closes, so in MAJOR the seeded
+    variant spreads the close across both (cross-seed variety) -- but the plain
+    descent (cadenza_piana) is MAJOR-ONLY, so a MINOR final keeps the turn close
+    (cadenza_finale) which voices the cantizans leading tone (#0045)."""
+    pol = _policy()
+
+    def _finals(is_minor: bool, metre: tuple[int, int]) -> set[str]:
+        return {
+            realise(
+                policy=pol, ctype="PAC", strength=5,
+                tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
+                metre=metre, variant=v, templates_path=CADENCE_TEMPLATES_PATH,
+                is_final=True, is_minor=is_minor,
+            )
+            for v in range(6)
+        }
+
+    for metre in ((4, 4), (3, 4)):
+        major = _finals(is_minor=False, metre=metre)
+        assert major == {"cadenza_finale", "cadenza_piana"}, (
+            f"major final {metre} should vary across both closes, got {major}"
+        )
+        minor = _finals(is_minor=True, metre=metre)
+        assert minor == {"cadenza_finale"}, (
+            f"minor final {metre} must keep the turn close only, got {minor}"
+        )
+
+
+def check_requires_major_gate_is_falsifiable(tmp_path) -> None:
+    """Falsifiability for the P2.1 major gate: a policy whose descent finale
+    is NOT marked requires_major DOES surface it in a minor final -- so the real
+    policy's requires_major is exactly what keeps the hollow-dominant descent out
+    of minor (#0045)."""
+    def mut(d):
+        d["realisation"]["PAC"] = [
+            {"template": "cadenza_finale", "requires_final": True, "min_strength": 5},
+            # cadenza_piana WITHOUT requires_major -- the mutation under test.
+            {"template": "cadenza_piana", "requires_final": True, "min_strength": 5},
+            {"template": "cadenza_composta"},
+        ]
+    pol = load_policy(_write(tmp_path, mut))
+    leaked = {
+        realise(
+            policy=pol, ctype="PAC", strength=5,
+            tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
+            metre=(4, 4), variant=v, templates_path=CADENCE_TEMPLATES_PATH,
+            is_final=True, is_minor=True,
+        )
+        for v in range(6)
+    }
+    assert "cadenza_piana" in leaked, (
+        "without requires_major the descent finale leaks into a minor final; "
+        "the real policy's requires_major is what gates it"
+    )
 
 
 def check_slots_for_model_known() -> None:
@@ -232,6 +291,18 @@ def check_rejects_requires_final_default(tmp_path) -> None:
     def mut(d):
         d["realisation"]["PAC"] = [
             {"template": "cadenza_composta", "requires_final": True},
+        ]
+    with pytest.raises(AssertionError):
+        load_policy(_write(tmp_path, mut))
+
+
+def check_rejects_requires_major_default(tmp_path) -> None:
+    """The ungated default (the last candidate) must be reachable in EITHER mode,
+    so it cannot be major-only -- else a minor cadence of that type would have no
+    realisation (P2.1)."""
+    def mut(d):
+        d["realisation"]["PAC"] = [
+            {"template": "cadenza_composta", "requires_major": True},
         ]
     with pytest.raises(AssertionError):
         load_policy(_write(tmp_path, mut))

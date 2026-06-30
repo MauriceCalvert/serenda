@@ -80,18 +80,43 @@ varying across seed and type (IAC/PAC); final = `cadenza_finale` (downbeat,
 full-bar tonic, grounded low bass, trill on approach). The audited inversion is
 corrected.
 
-### P2 — breadth, this build *iff* P1 verifies clean (still 2-bar span)
+### P2 — breadth, this build *iff* P1 verifies clean (still 2-bar span) — IMPLEMENTED
 
-**P2.1 — Cross-seed final variety.** A second strength-5 final realisation
-(distinct soprano clausula — a stepwise 3-2-1 descent finale vs the trill-turn
-finale) so finals also vary across seeds, both landing downbeat + grounded. Two
-2-bar final templates, `variant % 2`.
+**P2.1 — Cross-seed final variety. DONE.** A second strength-5 final realisation,
+`cadenza_piana` — the mi-re-do plain scalar descent (`4-3-2-1`, opened on 4 so the
+first note is a consonant octave over the bass's pre-dominant degree-4 downbeat)
+vs `cadenza_finale`'s do-ti-do trill-turn (`cadences.md` §5.8 names exactly these
+two stock final soprano clausulae). Both are `requires_final: true,
+min_strength: 5`; when both are available `realise` picks `variant % 2`, so the
+final varies across seeds (confirmed: minuet seed 13 → piana, seeds 42/3331 →
+finale). Both land downbeat + full-bar + grounded.
+- **As-built deviation: `requires_major` gate (new declarative policy field).** A
+  pure 2-voice scalar descent carries no raised leading tone, so in minor it would
+  sound a hollow aeolian dominant (#0045). `cadenza_piana` is therefore gated
+  major-only; minor finals keep `cadenza_finale` (whose 2-7-1 turn voices the
+  cantizans). Confirmed: chaconne_Am (all seeds) → `cadenza_finale`, byte-identical
+  to pre-P2. `realise(...)` gained an `is_minor` param; no new RNG draw (A005 draw
+  count/order preserved — minuet_42/chaconne_Am goldens + the CP-SAT model snapshot
+  are byte-identical; only major finals whose `variant` is odd changed).
+- **Open observation (operator ear): the high-tonic registral leap.** Both finals
+  seat the final tonic high (C5) because the arc's raised final-bar soprano register
+  floor excludes C4; `cadenza_finale` fills the ascent with the cantizans turn,
+  `cadenza_piana` leaps up a m7 (D4→C5). The 4-3-2 descent is stepwise but the
+  resolution is a registral lift, not a step down. Seating the final tonic lower
+  (a smoother, more grounded close, applies to *both* finals) is a shared-register
+  question beyond P2's second-clausula scope — deferred to the operator's ear.
 
-**P2.2 — Interior realisation breadth.** Confirm/extend the interior authentic
-menu so the `variant` lever has ≥2 genuinely distinct light gestures (the
-post-taper `composta`/`doppia` pair, plus optionally a soprano-on-5 IAC degree
-variant — `cadences.md` §4.2b — which is a pure soprano-degree substitution in
-the renderer, no harmony change).
+**P2.2 — Interior realisation breadth. CONFIRMED (composta/doppia); IAC-on-5
+DEFERRED.** The post-taper interior authentic menu already yields ≥2 genuinely
+distinct light gestures across seeds: `cadenza_composta`/`cadenza_doppia` × IAC/PAC,
+all trill-free (confirmed in the audition traces — every interior carries
+`tells=suspension-4-3` only). The optional soprano-on-5 IAC degree variant
+(`cadences.md` §4.2b) is **deferred**: it is a renderer degree substitution, but
+varying it by seed needs either a new RNG draw (forbidden — A005 draw-order must be
+preserved) or a new `CadenceSpec` field driven off the existing `real_variant`,
+plus golden churn. The composta/doppia pair already meets the "≥2 distinct light
+interior gestures" bar, so the IAC-on-5 is a P3-adjacent nicety, authored when
+needed.
 
 P2 stays span-2: no `_bars_for_type` refactor, no `_cadence_bar_protos` change,
 no form-math change — so periodic/variation invariants are untouched.

@@ -136,15 +136,22 @@ planner's octave assignment and the renderer agree; every menu template for a
 2-bar type spans 2 bars (PHRYGIAN/HC span 1).
 
 **Decoration taper + final landing (catalogue build, `cadence_notes.md`
-P1.1/P1.2).** The tell gates taper by strength: `suspension-4-3` from strength 3
-(interiors keep the gentle suspension), but `cadential-trill` and `hemiola` only
-from strength **5** — so an interior authentic close is *not* trilled, only the
-final is. The PAC menu leads with `cadenza_finale` gated `requires_tell:
-cadential-trill, min_strength: 5` (reachable only at the final): it lands the
-tonic on the resolution-bar **downbeat** for a full bar, with the trill on the
-approach. So the final reads stronger than — and different from — every interior
-joint (which draws `cadenza_composta`/`cadenza_doppia`, 4-3 suspension, no
-trill). `hemiola` stays wired-but-inert (tags the final, no metric reshape yet).
+P1.1/P1.2/P2.1).** The tell gates taper by strength: `suspension-4-3` from
+strength 3 (interiors keep the gentle suspension), but `cadential-trill` and
+`hemiola` only from strength **5** — so an interior authentic close is *not*
+trilled, only the final is. The PAC menu leads with **two** final closes, both
+gated `requires_final: true, min_strength: 5` (reachable only at the final slot,
+to the exclusion of the interior menu): `cadenza_finale` (the do-ti-do trill-turn,
+both modes) and `cadenza_piana` (the mi-re-do plain scalar descent, additionally
+gated `requires_major: true`). When more than one is available `realise(...,
+variant)` picks among them (`variant % 2`), so the final **varies across seeds**
+(P2.1). Both land the tonic on the resolution-bar **downbeat** for a full bar
+over a grounded low bass, so the final reads stronger than — and different from —
+every interior joint (which draws `cadenza_composta`/`cadenza_doppia`, 4-3
+suspension, no trill). The `requires_major` gate keeps the descent (which has no
+raised leading tone in two voices) out of a minor final, so minor keeps the turn
+finale that voices the cantizans (#0045); `realise(...)` takes `is_minor` for
+this. `hemiola` stays wired-but-inert (tags the final, no metric reshape yet).
 
 ### `suspension_for(tension: float, inversion_interval: int) -> str | None`
 

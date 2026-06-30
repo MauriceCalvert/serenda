@@ -114,7 +114,7 @@ def build_cadence_spec(
     template_name: str = realise(
         policy=policy, ctype=cadence_type, strength=strength, tells=tells,
         metre=metre, variant=real_variant, templates_path=templates_path,
-        is_final=is_final,
+        is_final=is_final, is_minor=is_minor,
     )
     bars: int = _bars_for_type(cadence_type)
     suspension: str | None = (

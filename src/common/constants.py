@@ -232,7 +232,7 @@ CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 # added here so the generator inherits the guard without edits (A001).
 CADENCE_TEMPLATES_SELF_PREPARED: frozenset[str] = frozenset({
     "cadenza_composta", "cadenza_doppia", "phrygian_cadence", "cadenza_finale",
-    "cadenza_grande",
+    "cadenza_piana", "cadenza_grande",
 })
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,63 @@
 # Completed
 
+## 2026-06-30 (16:04) — Cadence catalogue P2: cross-seed final variety (cadenza_piana)
+
+P2 of the cadence catalogue (finding #0071). Adds a SECOND strength-5 final
+clausula so the close varies across seeds, and confirms the interior breadth
+from P1. Branch s/cadence-catalogue; ear-gated, NOT merged (operator auditions).
+
+WHAT SHIPPED
+- P2.1 cross-seed final variety: new template cadenza_piana (mi-re-do plain
+  scalar descent 4-3-2-1) paired with cadenza_finale (do-ti-do trill-turn); both
+  requires_final min_strength 5, picked variant % 2. New declarative policy field
+  requires_major gates the descent to major (a 2-voice descent has no raised
+  leading tone -> hollow aeolian dominant in minor, #0045); realise(...) threads
+  is_minor. No new RNG draw (A005 draw count/order preserved).
+- P2.2 interior breadth: CONFIRMED the post-taper composta/doppia x IAC/PAC pair
+  gives >=2 distinct trill-free interior gestures across seeds; the optional
+  soprano-on-5 IAC (cadences.md 4.2b) DEFERRED (needs a no-new-draw mechanism +
+  spec field + golden churn; composta/doppia already meets the bar).
+
+BOB (perceptual)
+- Interiors breathe: no trill-turn at any interior; the medial is a gentle 4-3
+  suspension that changes shape seed to seed (composta's lean 4-2-7-1 vs doppia's
+  fuller 4-3-2-7-1 over a doubled dominant) and swaps full close (PAC) for softer
+  (IAC on the third). No two of the three minuets punctuate their middle alike.
+- The final now has two faces across seeds: the ornate trill-turn (seeds 42/3331)
+  and a plainer broad descent (seed 13). Both plant the tonic on the downbeat,
+  held a full bar, over a low grounded root -- a real full stop, clearly weightier
+  than the interior joints.
+- Reservation: the plain-descent final gathers down (F-E-D) then jumps UP to a
+  high tonic rather than settling stepwise onto it -- a bright registral lift, not
+  a soft landing. Both finals ring the tonic ~2 octaves above the grounded bass;
+  whether that brightness suits the close is an ear call (shared-register, both
+  finals, beyond P2's second-clausula scope).
+- Minor (chaconne) keeps the leading-tone turn at its close -- no hollow modeless
+  final; the grounding ends the Am chaconne darker and more rooted.
+
+CHAZ (architectural)
+- Second final clausula is a pure data add: one template + one realisation
+  candidate; cross-seed selection reuses the existing realisation variant draw
+  (variant % 2), no new RNG. Verified: minuet_42 + chaconne_Am .note goldens and
+  the CP-SAT model snapshot are byte-identical; only major finals with an odd
+  variant moved (prelude all-piana by parity luck; minuet 13->piana, 42/3331->finale).
+- Mode gate is a declarative RealisationCandidate.requires_major, enforced in
+  realise via threaded is_minor; the cross-validator now also forbids a
+  major-gated default. Falsifiable: a fixture policy without requires_major leaks
+  the descent into a minor final.
+- Coverage: new template auto-swept by the internal-parallel + self-prepared
+  checkers; final-landing checker parametrizes both finals; new checker asserts
+  cadenza_piana renders clean WITH the auto-suspension in both metres/modes (the
+  727ea56 R015 weak-beat-7th trap). 40 cadence + 82 planner/genre tests green;
+  lawcheck + validate clean.
+- Scope held: span-2, no _bars_for_type / grid / form-math change. CS .note
+  goldens left RED per operator ruling (CS/CP-SAT out of scope 2026-06-30);
+  in-scope golden (prelude_C_42) regenerated in-commit.
+
+EVALUATION: composed minuet/prelude/chaconne seeds 13/42/3331 to
+D:/Downloads/serenda_audition (melody-core gate OFF = baseline). 0 errors all 9.
+Awaiting operator audition before any merge.
+
 ## 2026-06-30 (15:23) — Cadence catalogue P1: decoration taper + grounded downbeat final
 
 Branch s/cadence-catalogue (off master). Addresses the audited defect

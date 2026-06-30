@@ -418,35 +418,65 @@ def check_trillata_strong_beats_consonant_and_clean() -> None:
 
 
 def check_cadenza_finale_lands_tonic_on_downbeat() -> None:
-    """P1.2: the final close lands the tonic on the resolution-bar downbeat for
-    a full bar, in BOTH metres -- the property that makes the final outweigh
+    """P1.2 + P2.1: EVERY final close (both the cadenza_finale trill-turn and the
+    cadenza_piana plain descent) lands the tonic on the resolution-bar downbeat
+    for a full bar, in BOTH metres -- the property that makes the final outweigh
     every interior joint (the interior stamps deliberately do not; e.g.
     cadenza_doppia lands the tonic off the downbeat)."""
     from subject_generator.metre import bar_length
+    for name in ("cadenza_finale", "cadenza_piana"):
+        for metre in (METRE, METRE_3_4):
+            template = load_cadence_template(
+                templates_path=TEMPLATES, name=name, metre=metre,
+            )
+            bl = bar_length(metre=metre)
+            spec = CadenceSpec(
+                bar=template.bars, cadence_type="PAC", local_key="C",
+                suspension=None, bars=template.bars,
+                octaves={0: [5] * len(template.soprano.degrees),
+                         1: [3] * len(template.bass.degrees)},
+                template=name,
+            )
+            notes = render_cadence(spec=spec, metre=metre, templates_path=TEMPLATES)
+            downbeat = bl * (template.bars - 1)  # resolution-bar downbeat (start_offset 0)
+            for voice in (0, 1):
+                tonic = [n for n in notes if n.voice == voice][-1]
+                assert tonic.degree == 1, (
+                    f"{name} {metre}: voice {voice} final note degree "
+                    f"{tonic.degree}, not tonic"
+                )
+                assert tonic.onset == downbeat, (
+                    f"{name} {metre}: tonic onset {tonic.onset} != downbeat {downbeat}"
+                )
+                assert tonic.duration == bl, (
+                    f"{name} {metre}: tonic duration {tonic.duration} != full bar {bl}"
+                )
+
+
+def check_cadenza_piana_clean_with_suspension() -> None:
+    """P2.1: the plain descent finale renders checker-clean WITH the auto-inserted
+    suspension, in BOTH metres and BOTH modes. The suspension splits the degree-3
+    note over the dominant into a 4(7th)->3(6th) wiggle on the WEAK beat 2 -- never
+    a strong-beat dissonance (the 727ea56 trap that bit the 4/4 finale). A flat
+    soprano octave keeps the descent inside one register so the stamp is a faithful
+    check of the template's own verticals."""
     for metre in (METRE, METRE_3_4):
         template = load_cadence_template(
-            templates_path=TEMPLATES, name="cadenza_finale", metre=metre,
+            templates_path=TEMPLATES, name="cadenza_piana", metre=metre,
         )
-        bl = bar_length(metre=metre)
-        spec = CadenceSpec(
-            bar=template.bars, cadence_type="PAC", local_key="C",
-            suspension=None, bars=template.bars,
-            octaves={0: [5] * len(template.soprano.degrees),
-                     1: [3] * len(template.bass.degrees)},
-            template="cadenza_finale",
-        )
-        notes = render_cadence(spec=spec, metre=metre, templates_path=TEMPLATES)
-        downbeat = bl * (template.bars - 1)  # resolution-bar downbeat (start_offset 0)
-        for voice in (0, 1):
-            tonic = [n for n in notes if n.voice == voice][-1]
-            assert tonic.degree == 1, (
-                f"{metre}: voice {voice} final note degree {tonic.degree}, not tonic"
+        for local_key, susp in (("C", "4-3"), ("Am", "7-6"), ("C", None)):
+            spec = CadenceSpec(
+                bar=template.bars, cadence_type="PAC", local_key=local_key,
+                suspension=susp, bars=template.bars,
+                octaves={0: [5] * len(template.soprano.degrees),
+                         1: [3] * len(template.bass.degrees)},
+                template="cadenza_piana",
             )
-            assert tonic.onset == downbeat, (
-                f"{metre}: tonic onset {tonic.onset} != downbeat {downbeat}"
-            )
-            assert tonic.duration == bl, (
-                f"{metre}: tonic duration {tonic.duration} != full bar {bl}"
+            notes = render_cadence(spec=spec, metre=metre, templates_path=TEMPLATES)
+            faults = _check_piece(notes=notes, metre=metre)
+            assert faults == [], (
+                f"cadenza_piana ({metre}, {local_key}, suspension={susp}) "
+                f"must render clean, got {faults}"
             )
 
 

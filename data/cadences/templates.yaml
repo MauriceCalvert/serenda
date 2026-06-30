@@ -204,3 +204,39 @@ cadenza_finale:
     bass:
       degrees: [4, 5, 1]
       durations: ["1/2", "1/2", "1"]
+
+# The SECOND grand final close (docs/Tier3_Design/cadence_notes.md P2.1): the
+# plain stepwise descent finale, the cross-seed counterpart to cadenza_finale's
+# do-ti-do trill-turn. cadences.md S5.8 names the two stock final soprano
+# clausulae as mi-re-do (3-2-1 descent) vs do-ti-do (1-7-1 / the 2-7-1 turn);
+# cadenza_finale is the latter, cadenza_piana the former. The soprano is the
+# scalar 4-3-2-1 (opened on 4 so it sounds a consonant octave over the bass's
+# pre-dominant degree-4 downbeat, then descends 3-2-1 through consonances over
+# the held dominant: 3=6th, 2=5th). NO cantizans 2-7-1 turn -- a plainer,
+# broader close, audibly distinct from cadenza_finale. The tonic still lands
+# full-bar on the resolution-bar DOWNBEAT, and the bass is grounded low by
+# cadence_planner._octaves_for (the grounding is template-agnostic). The bass
+# opens on its pre-dominant (degree 4), so it is in CADENCE_TEMPLATES_SELF_PREPARED
+# (#0053). MAJOR ONLY (policy.yaml realisation: requires_major): the pure 2-voice
+# descent carries no raised leading tone, so in minor it would sound a hollow
+# aeolian dominant (#0045) -- minor finals keep cadenza_finale, whose 2-7-1 turn
+# voices the cantizans. The auto-inserted suspension (when the final tension fires
+# one) splits the degree-3 note over the dominant into a 4-3 (7-6) wiggle on the
+# WEAK beat 2, never a strong-beat dissonance (the 727ea56 trap).
+cadenza_piana:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/4", "1/4", "1/4", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/4", "1/4", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "3/4", "1"]

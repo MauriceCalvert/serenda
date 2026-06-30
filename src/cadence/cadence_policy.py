@@ -60,6 +60,7 @@ class RealisationCandidate:
     requires_tell:  str | None
     min_strength:   int
     requires_final: bool = False   # reachable ONLY at the FINAL slot (P1.2)
+    requires_major: bool = False   # reachable ONLY in a major key (P2.1)
 
 
 @dataclass(frozen=True)
@@ -186,6 +187,7 @@ def _parse_realisation(
                 requires_tell=(str(cand["requires_tell"]) if "requires_tell" in cand else None),
                 min_strength=int(cand.get("min_strength", CADENCE_STRENGTH_MIN)),
                 requires_final=bool(cand.get("requires_final", False)),
+                requires_major=bool(cand.get("requires_major", False)),
             ))
         out[str(ctype)] = tuple(parsed)
     return out
@@ -221,12 +223,14 @@ def _cross_validate(policy: CadencePolicy, path: Path) -> None:
                 last.requires_tell is None
                 and last.min_strength <= CADENCE_STRENGTH_MIN
                 and not last.requires_final
+                and not last.requires_major
             ), (
                 f"Cadence policy {path}: realisation {t!r} last candidate must be the ungated "
                 f"default (no requires_tell, min_strength {CADENCE_STRENGTH_MIN}, not "
-                f"requires_final -- it is the non-final fallback); got "
-                f"requires_tell={last.requires_tell!r}, min_strength={last.min_strength}, "
-                f"requires_final={last.requires_final}"
+                f"requires_final, not requires_major -- it is the always-reachable fallback in "
+                f"either mode); got requires_tell={last.requires_tell!r}, "
+                f"min_strength={last.min_strength}, requires_final={last.requires_final}, "
+                f"requires_major={last.requires_major}"
             )
 
     for ctype, candidates in policy.realisation.items():
@@ -313,17 +317,23 @@ def realise(
     variant: int,
     templates_path: Path,
     is_final: bool,
+    is_minor: bool,
 ) -> str:
     """Choose the realisation template: keep the candidates whose gates pass
     and whose template exists for the metre, then pick by the seeded variant.
 
-    The FINAL close has its own gesture: a candidate marked `requires_final`
+    The FINAL close has its own gesture(s): a candidate marked `requires_final`
     is reachable ONLY at the final slot, and when the final has any such
-    candidate available it is used to the exclusion of the interior menu -- so
-    the close lands stronger than (and different from) every interior joint
-    (catalogue build, cadence_notes.md P1.2). Interior cadences never draw a
-    requires_final candidate. The ungated, non-final default (cross-validated
-    as the last candidate) guarantees a non-empty result everywhere else."""
+    candidate available they are used to the exclusion of the interior menu --
+    so the close lands stronger than (and different from) every interior joint
+    (catalogue build, cadence_notes.md P1.2). When several requires_final
+    candidates are available the seeded variant picks among them, so the final
+    VARIES across seeds (P2.1). A `requires_major` candidate is filtered out in
+    a minor key (the plain descent finale has no raised leading tone, so minor
+    keeps the turn finale -- #0045). Interior cadences never draw a
+    requires_final candidate. The ungated, non-final, mode-agnostic default
+    (cross-validated as the last candidate) guarantees a non-empty result
+    everywhere else."""
     assert ctype in policy.realisation, (
         f"no realisation menu for cadence type {ctype!r}; "
         f"known: {sorted(policy.realisation)}"
@@ -336,6 +346,8 @@ def realise(
         if cand.requires_tell is not None and cand.requires_tell not in tellset:
             return False
         if strength < cand.min_strength:
+            return False
+        if cand.requires_major and is_minor:
             return False
         return metre_key in metres.get(cand.template, frozenset())
 
