@@ -57,16 +57,22 @@ Rules:
   HC and PHRYGIAN (both end open on V) consume 1 bar (bars = 1).
 - local_key for each CadenceSpec: the key active at the resolution bar —
   the last entry in key_journey whose bar <= resolution_bar.
-- **Octave assignment:** For each CadenceSpec, load `templates.yaml`,
-  look up the degree sequence for each voice in this cadence type and
-  metre, and call `entry_planner.assign_octaves(degrees, local_key,
-  arc_planner.register_target(arc, voice, bar - spec.bars + 1, ...))`
-  for each voice. Set `spec.octaves[voice]` to the result. The metre
-  string is derived from `bar_length` as `f"{int(bar_length * 4)}/4"`
-  (multiply by 4 to convert from whole-note units to crotchet count;
-  e.g. `Fraction(1)` → `"4/4"`, `Fraction(3, 4)` → `"3/4"`). `plan_cadences`
-  receives `arc: DramaturgicArc` and `scoring: Scoring` as additional
-  parameters for this purpose (see signature update below).
+- **Octave assignment (`_octaves_for`):** For each CadenceSpec, load
+  `templates.yaml`, then place the **soprano first** (the arc-driven outlier,
+  free to climb) via `entry_planner.fit_register` + `assign_octaves`, and
+  **floor the bass** against it: lift the bass up only if the arc register
+  would breach the spacing ceiling below the soprano apex (#0038), capped below
+  the soprano's lowest note (no crossing, L004). The metre string is
+  `f"{metre[0]}/{metre[1]}"`. `plan_cadences` receives `arc: DramaturgicArc`
+  and `scoring: Scoring` for this purpose.
+- **Final-bass grounding (catalogue build, `cadence_notes.md` P1.3):**
+  `_octaves_for` takes an `is_final` flag (`slot == CADENCE_SLOT_FINAL`). For
+  the final only, the bass register floor is lowered toward
+  `bass_inst.sounding_low` and `bass_target` aimed at the bottom of the bass
+  compass, so the piece closes on a grounded low root rather than the arc's
+  raised final-bar mid-register — while keeping the `sop_min - 1` no-crossing
+  cap (the #0038 spacing ceiling is a warning, and a low root under a resolving
+  soprano is idiomatic). Deterministic (A005), no renderer change.
 
 **Overlap handling:** If two cadences would have overlapping bar ranges
 (two key arrivals fewer than 3 bars apart), the earlier arrival is
@@ -106,8 +112,8 @@ metric reshape are carried but not yet placed/realised
 ### Cadence budget (v1.3 item 2, OD-2 ruling)
 
 Interior cadences are capped at `cadence_budget(total_bars)` =
-`max(1, total_bars // CADENCE_BUDGET_BARS_PER)` (divisor 10: 3 for a
-34-bar invention, 3-4 across the seed-varied 30-40 range). Arrivals
+`max(1, total_bars // CADENCE_BUDGET_BARS_PER)` (divisor **14**: e.g. 2 for a
+30-bar piece, 3 for a 42-bar). Arrivals
 beyond the budget become PASSING MODULATIONS — lowest tension demotes
 first — with no stamp and no entry after them: the key changes inside
 the running episode (key_at_bar still switches at the arrival; the
@@ -125,11 +131,32 @@ candidate templates with optional gates (a required tell and/or a minimum
 strength). `realise` keeps the candidates whose gates pass and whose template
 exists for the metre, then picks by the seeded `variant`. The last (ungated,
 metre-complete) candidate is the always-available default, so the result is
-never empty. Example (PAC): `cadenza_trillata` if the trill tell fires,
-`cadenza_doppia` if the suspension tell fires at strength >= 4, else
-`cadenza_composta`. The chosen name is stored on `CadenceSpec.template` so the
-planner's octave assignment and the renderer agree; every menu template for a
-2-bar type spans 2 bars (PHRYGIAN/HC span 1).
+never empty. The chosen name is stored on `CadenceSpec.template` and the cadence
+**span follows that template** (`bars = template.bars`, P3 -- the old type-keyed
+`_bars_for_type` is gone), so 1-bar (PHRYGIAN/HC), 2-bar and 3-bar cadences all
+flow through one path; the renderer asserts `template.bars == spec.bars`.
+
+**Decoration taper + final landing (catalogue build, `cadence_notes.md`
+P1.1/P1.2/P2.1/P3).** The tell gates taper by strength: `suspension-4-3` from
+strength 3 (interiors keep the gentle suspension), but `cadential-trill` and
+`hemiola` only from strength **5** — so an interior authentic close is *not*
+trilled, only the final is. The PAC menu leads with **three** final closes, all
+gated `requires_final: true, min_strength: 5` (reachable only at the final slot,
+to the exclusion of the interior menu): `cadenza_finale` (the do-ti-do trill-turn,
+2 bars, both modes), `cadenza_piana` (the mi-re-do plain scalar descent, 2 bars)
+and `cadenza_grande` (the grand 6-5-4-3-2-1 descent, 3 bars). When more than one
+is available `realise(..., variant)` picks among them (`variant % N`), so the
+final **varies across seeds** (P2.1/P3). All land the tonic on the resolution-bar
+**downbeat** for a full bar over a grounded low bass, so the final reads stronger
+than — and different from — every interior joint (which draws
+`cadenza_composta`/`cadenza_doppia`, 4-3 suspension, no trill). piana and grande
+are `requires_major` (their pure descents have no raised leading tone), so a minor
+final keeps `cadenza_finale`, whose turn voices the cantizans (#0045); `realise(...)`
+takes `is_minor` for this. The grande gets its own 3-bar `_cadence_bar_protos`
+branch (PD build | held dominant | tonic), renders without the added suspension
+(`_NO_SUSPENSION_TEMPLATES` -- avoids a strong-beat-7th prep), and seats its
+soprano low (`_DESCENT_FINAL_TEMPLATES`) so the long descent does not fold up an
+octave. `hemiola` stays wired-but-inert (tags the final, no metric reshape yet).
 
 ### `suspension_for(tension: float, inversion_interval: int) -> str | None`
 

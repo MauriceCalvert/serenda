@@ -48,10 +48,14 @@ from driver import compose
 #
 #   genre      composition_model            path exercised
 #   --------   --------------------------   ---------------------------------
-#   invention  imitative                    subject-pair generation + fugal
 #   minuet     periodic                     binary-form periodic
 #   chaconne   variation                    fixed-ground variation
 #   prelude    figuration                   figure-over-bass, no subject
+#
+# The imitative model (invention/fugue) and the "full" path run on the CP-SAT
+# countersubject solver, which is OUT OF SCOPE (operator ruling 2026-06-30): its
+# goldens are deleted and not regenerated, so the guard pins only the three
+# non-CS composition models. Re-add an imitative input here when CS returns.
 #
 # The trace_name (hence the .note filename) is "{genre}_{home_key}_{seed}".
 # ---------------------------------------------------------------------------
@@ -73,12 +77,6 @@ class GuardInput:
 
 
 GUARD_INPUTS: tuple[GuardInput, ...] = (
-    GuardInput(
-        label="invention_C_42",
-        brief={"genre": "invention", "affect": "Freude",
-               "home_key": "C", "tension_curve": "arch", "seed": 42},
-        total_bars=None,
-    ),
     GuardInput(
         label="minuet_C_42",
         brief={"genre": "minuet", "affect": "Full",

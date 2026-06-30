@@ -25,10 +25,10 @@ by_position:
   section-end:       {strength: 4, types: [PAC, IAC, PHRYGIAN]}
   phrase-extension:  {strength: 1, types: [DC]}
   phrase-antecedent: {strength: 2, types: [HC, PHRYGIAN]}
-  # CODA / PLAGAL is carried for canonical completeness but not yet placed by any
-  # model (a plagal coda extends the piece past the final close -- a form change
-  # that needs its own audition). No slots_by_model entry lists it.
-  coda:              {strength: 2, types: [PLAGAL]}
+  # CODA / PLAGAL (a plagal IV->I coda extending past the final close) is a P3
+  # catalogue item -- a form-length change with its own audition. It is NOT
+  # carried here: PLAGAL is not in CADENCE_TYPES and has no template or grid
+  # branch, so an unplaced entry would be inert cruft (cadence_notes.md).
 
 # composition_model -> which structural slots its form exposes. This is the
 # placement layer: a binary dance closes its halves and antecedents; a fugue /
@@ -47,10 +47,15 @@ slots_by_model:
 #                     traced so a triple-metre dance can pick it up, but it does
 #                     not yet reshape the stamp (the metric reshape carries a
 #                     harmonic-grid seam risk that warrants its own audition).
+#
+# Decoration TAPERS with strength (catalogue build, cadence_notes.md P1.1): the
+# gentle 4-3 suspension attaches to any strong authentic close (interiors keep
+# it), but the cadential trill and the hemiola are reserved for the FINAL
+# (strength 5) only -- so an interior joint is not as ornate as the final stop.
 tells:
   suspension-4-3:  {min_strength: 3, requires_authentic: true,  requires_triple: false}
-  cadential-trill: {min_strength: 4, requires_authentic: true,  requires_triple: false}
-  hemiola:         {min_strength: 4, requires_authentic: false, requires_triple: true}
+  cadential-trill: {min_strength: 5, requires_authentic: true,  requires_triple: false}
+  hemiola:         {min_strength: 5, requires_authentic: false, requires_triple: true}
 
 # type -> ordered realisation candidates. Each candidate names a template in
 # data/cadences/templates.yaml and optional gates (a required tell and/or a
@@ -60,7 +65,24 @@ tells:
 # empty. This is where one type (a PAC) realises as several different gestures.
 realisation:
   PAC:
-    - {template: cadenza_trillata, requires_tell: cadential-trill}
+    # The FINAL slot has THREE grounded, downbeat-landing closes (cadence_notes.md
+    # P1.2 + P2.1 + P3), all reachable ONLY at the final (requires_final) and used
+    # to the exclusion of the interior menu there -- so the final outweighs every
+    # interior joint. When more than one is available the seeded realisation
+    # variant picks among them (variant % N), so the close VARIES across seeds:
+    #   - cadenza_finale: the do-ti-do trill-turn (2-7-1 cantizans), 2 bars. Both
+    #     modes -- the only final reachable in MINOR (its turn voices the cantizans
+    #     leading tone, #0045).
+    #   - cadenza_piana:  the mi-re-do plain scalar descent (4-3-2-1), 2 bars.
+    #   - cadenza_grande: the grand 6-5-4-3-2-1 descent, 3 bars (template-driven
+    #     span, P3).
+    # piana and grande are MAJOR ONLY (requires_major) -- their pure descents voice
+    # no raised leading tone, so minor closes on cadenza_finale. Interiors never see
+    # a requires_final candidate; they draw doppia/composta (4-3 suspension, no
+    # trill).
+    - {template: cadenza_finale,   requires_final: true, min_strength: 5}
+    - {template: cadenza_piana,    requires_final: true, requires_major: true, min_strength: 5}
+    - {template: cadenza_grande,   requires_final: true, requires_major: true, min_strength: 5}
     - {template: cadenza_doppia,   requires_tell: suspension-4-3, min_strength: 4}
     - {template: cadenza_composta}
   IAC:

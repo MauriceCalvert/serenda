@@ -104,6 +104,13 @@ def check_tells_attach_by_type_strength_metre() -> None:
     assert CADENCE_TELL_HEMIOLA not in duple
     triple = cadence_tells(policy=pol, ctype="PAC", strength=5, is_triple=True)
     assert CADENCE_TELL_HEMIOLA in triple
+    # Decoration tapers (P1.1): an interior strong authentic close (strength 4)
+    # keeps the 4-3 suspension but NOT the trill or hemiola -- those are
+    # final-only (strength 5).
+    interior = cadence_tells(policy=pol, ctype="PAC", strength=4, is_triple=True)
+    assert CADENCE_TELL_SUSPENSION_4_3 in interior
+    assert CADENCE_TELL_TRILL not in interior
+    assert CADENCE_TELL_HEMIOLA not in interior
     # A half cadence carries none (not authentic, and weak).
     assert cadence_tells(policy=pol, ctype="HC", strength=2, is_triple=True) == ()
     # A deceptive cadence is authentic-family? No -- DC is not in `authentic`,
@@ -113,29 +120,96 @@ def check_tells_attach_by_type_strength_metre() -> None:
 
 def check_realise_one_type_many_gestures() -> None:
     pol = _policy()
-    # A strong authentic PAC with both tells can realise as the trill template;
-    # with no tells it falls to the ungated default (composta).
-    with_trill = realise(
+    # The FINAL close draws its own grounded gesture, to the exclusion of the
+    # interior menu (P1.2). Variant 0 picks the first final candidate.
+    final = realise(
         policy=pol, ctype="PAC", strength=5,
         tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
         metre=(4, 4), variant=0, templates_path=CADENCE_TEMPLATES_PATH,
+        is_final=True, is_minor=False,
     )
-    assert with_trill == "cadenza_trillata"
+    assert final == "cadenza_finale"
+    # An interior authentic close never draws the final-only gesture; with no
+    # tells it falls to the ungated default (composta).
     plain = realise(
         policy=pol, ctype="PAC", strength=2, tells=(),
         metre=(4, 4), variant=0, templates_path=CADENCE_TEMPLATES_PATH,
+        is_final=False, is_minor=False,
     )
     assert plain == "cadenza_composta"
-    # The same type, different variants over the available menu, spreads.
+    # The same interior type, different variants over the menu, spreads across
+    # >1 gesture and never includes a final-only template.
     menu = {
+        realise(
+            policy=pol, ctype="PAC", strength=4,
+            tells=(CADENCE_TELL_SUSPENSION_4_3,),
+            metre=(4, 4), variant=v, templates_path=CADENCE_TEMPLATES_PATH,
+            is_final=False, is_minor=False,
+        )
+        for v in range(6)
+    }
+    assert len(menu) >= 2, f"a strong interior PAC should realise as >1 gesture, got {menu}"
+    assert not (menu & {"cadenza_finale", "cadenza_piana", "cadenza_grande"}), (
+        "interior must not draw a final-only gesture"
+    )
+
+
+def check_final_varies_across_seeds_and_gates_minor() -> None:
+    """P2.1 + P3: the FINAL has THREE grounded downbeat closes, so in MAJOR the
+    seeded variant spreads the close across all three (cross-seed variety) -- but
+    the plain descent (cadenza_piana) and the grand descent (cadenza_grande) are
+    MAJOR-ONLY, so a MINOR final keeps the turn close (cadenza_finale) which voices
+    the cantizans leading tone (#0045)."""
+    pol = _policy()
+
+    def _finals(is_minor: bool, metre: tuple[int, int]) -> set[str]:
+        return {
+            realise(
+                policy=pol, ctype="PAC", strength=5,
+                tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
+                metre=metre, variant=v, templates_path=CADENCE_TEMPLATES_PATH,
+                is_final=True, is_minor=is_minor,
+            )
+            for v in range(9)
+        }
+
+    for metre in ((4, 4), (3, 4)):
+        major = _finals(is_minor=False, metre=metre)
+        assert major == {"cadenza_finale", "cadenza_piana", "cadenza_grande"}, (
+            f"major final {metre} should vary across all three closes, got {major}"
+        )
+        minor = _finals(is_minor=True, metre=metre)
+        assert minor == {"cadenza_finale"}, (
+            f"minor final {metre} must keep the turn close only, got {minor}"
+        )
+
+
+def check_requires_major_gate_is_falsifiable(tmp_path) -> None:
+    """Falsifiability for the P2.1 major gate: a policy whose descent finale
+    is NOT marked requires_major DOES surface it in a minor final -- so the real
+    policy's requires_major is exactly what keeps the hollow-dominant descent out
+    of minor (#0045)."""
+    def mut(d):
+        d["realisation"]["PAC"] = [
+            {"template": "cadenza_finale", "requires_final": True, "min_strength": 5},
+            # cadenza_piana WITHOUT requires_major -- the mutation under test.
+            {"template": "cadenza_piana", "requires_final": True, "min_strength": 5},
+            {"template": "cadenza_composta"},
+        ]
+    pol = load_policy(_write(tmp_path, mut))
+    leaked = {
         realise(
             policy=pol, ctype="PAC", strength=5,
             tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
             metre=(4, 4), variant=v, templates_path=CADENCE_TEMPLATES_PATH,
+            is_final=True, is_minor=True,
         )
         for v in range(6)
     }
-    assert len(menu) >= 2, f"a strong PAC should realise as >1 gesture, got {menu}"
+    assert "cadenza_piana" in leaked, (
+        "without requires_major the descent finale leaks into a minor final; "
+        "the real policy's requires_major is what gates it"
+    )
 
 
 def check_slots_for_model_known() -> None:
@@ -210,3 +284,44 @@ def check_rejects_realisation_requiring_undefined_tell(tmp_path) -> None:
         ]
     with pytest.raises(AssertionError):
         load_policy(_write(tmp_path, mut))
+
+
+def check_rejects_requires_final_default(tmp_path) -> None:
+    """The ungated default (the last candidate, the non-final fallback) must not
+    be final-only, or an interior cadence would have no realisation (P1.2)."""
+    def mut(d):
+        d["realisation"]["PAC"] = [
+            {"template": "cadenza_composta", "requires_final": True},
+        ]
+    with pytest.raises(AssertionError):
+        load_policy(_write(tmp_path, mut))
+
+
+def check_rejects_requires_major_default(tmp_path) -> None:
+    """The ungated default (the last candidate) must be reachable in EITHER mode,
+    so it cannot be major-only -- else a minor cadence of that type would have no
+    realisation (P2.1)."""
+    def mut(d):
+        d["realisation"]["PAC"] = [
+            {"template": "cadenza_composta", "requires_major": True},
+        ]
+    with pytest.raises(AssertionError):
+        load_policy(_write(tmp_path, mut))
+
+
+def check_tell_taper_is_falsifiable(tmp_path) -> None:
+    """Falsifiability for the P1.1 taper: a policy that sets cadential-trill to
+    min_strength 4 DOES emit the trill at an interior strength-4 close -- so the
+    real policy's min_strength 5 is exactly what reserves the trill for the
+    final (strength 5)."""
+    def mut(d):
+        d["tells"] = {
+            "suspension-4-3": {"min_strength": 3, "requires_authentic": True},
+            "cadential-trill": {"min_strength": 4, "requires_authentic": True},
+        }
+    pol = load_policy(_write(tmp_path, mut))
+    tells4 = cadence_tells(policy=pol, ctype="PAC", strength=4, is_triple=False)
+    assert "cadential-trill" in tells4, (
+        "with trill at min_strength 4 the interior close IS trilled; the real "
+        "policy reserves it for the final via min_strength 5"
+    )

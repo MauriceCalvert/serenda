@@ -1,12 +1,12 @@
-"""FormalPlan runtime invariants — a mirror of validation/formal_plan.als.
+"""FormalPlan runtime invariants -- a mirror of validation/formal_plan.als.
 
 These are pure predicates over the planned sections: coverage,
 non-overlap, stretto-iff-delay, cadence spans, last-cadence-PAC, voice
 coverage. They live here (not in formal_planner) so the composition_model
 strategies can import them without a cycle: formal_planner imports the
 model registry, the registry's strategies import these predicates. The
-"declarative registry each model subsets" of genre_pluralism.md §11 is
-exactly this — selection (which subset a model runs) is the strategy's
+"declarative registry each model subsets" of genre_pluralism.md S11 is
+exactly this -- selection (which subset a model runs) is the strategy's
 job; the predicate bodies stay shared code here.
 
 formal_planner re-exports the public names, so external callers and the
@@ -29,14 +29,22 @@ def _cadence_range(c: CadenceSpec) -> range:
 
 
 def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
-    """Cadence kind/span consistency and last-cadence-PAC — the part of
+    """Cadence kind/span consistency and last-cadence-PAC -- the part of
     the formal-plan invariants every composition_model shares (a piece
     of any model must close with a final PAC)."""
     for c in cadences:
-        if c.cadence_type in ("PAC", "IAC", "DC") and c.bars != 2:
+        # A PAC spans 2 bars (composta/doppia/finale/piana) OR 3 bars (the grand
+        # final cadenza_grande, cadence_notes.md P3 -- template-driven span). IAC
+        # and DC have no 3-bar template, so they stay 2.
+        if c.cadence_type == "PAC" and c.bars not in (2, 3):
+            raise ValueError(
+                f"PAC at bar {c.bar} spans {c.bars} bars (expected 2, or 3 for the "
+                f"grand final; formal_plan.als PAC_SpanTwoOrThree)"
+            )
+        if c.cadence_type in ("IAC", "DC") and c.bars != 2:
             raise ValueError(
                 f"{c.cadence_type} at bar {c.bar} spans {c.bars} bars "
-                f"(formal_plan.als PAC_IAC_DC_SpanTwo)"
+                f"(formal_plan.als IAC_DC_SpanTwo)"
             )
         # HC and the Phrygian half (#0071) both end open on V in one (or two)
         # bars; neither is a full close.
@@ -126,10 +134,10 @@ def validate_figuration_invariants(
     cadences: list[CadenceSpec],
     total_bars: int,
 ) -> None:
-    """The figuration model's invariant set (prelude_probe.md §4.2):
+    """The figuration model's invariant set (prelude_probe.md S4.2):
     coverage / non-overlap / last-cadence-PAC. The entry-coverage family
     (every voice leads an entry, entries >= voice_count, stretto-iff-delay)
-    is dropped — it is false for a prelude by design."""
+    is dropped -- it is false for a prelude by design."""
     owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
     for fg in figurations:
         assert fg.bars >= 1, f"figuration span at bar {fg.start_bar} has no bars"
@@ -165,10 +173,10 @@ def validate_periodic_invariants(
     home_key: str,
     dominant_key: str,
 ) -> None:
-    """The periodic (dance) model's invariant set (genre_pluralism.md §4):
-    the figuration coverage set PLUS the binary-form contract — two
+    """The periodic (dance) model's invariant set (genre_pluralism.md S4):
+    the figuration coverage set PLUS the binary-form contract -- two
     symmetric halves divided by a structural MEDIAL cadence that tonicises
-    the dominant (I→V), and a final PAC back in the tonic (V→I). This is
+    the dominant (I->V), and a final PAC back in the tonic (V->I). This is
     what makes a dance a dance rather than a through-composed prelude, so
     it is the invariant the figuration set lacks."""
     validate_figuration_invariants(
@@ -190,7 +198,7 @@ def validate_periodic_invariants(
     if medial.local_key != dominant_key:
         raise ValueError(
             f"periodic medial cadence must tonicise the dominant "
-            f"{dominant_key!r} (the I→V half-close), got {medial.local_key!r}"
+            f"{dominant_key!r} (the I->V half-close), got {medial.local_key!r}"
         )
     midpoint: int = total_bars // 2
     if abs(medial.bar - midpoint) > 1:
@@ -207,8 +215,8 @@ def validate_variation_invariants(
     ground_len: int,
 ) -> None:
     """The variation/ground (chaconne) model's invariant set
-    (genre_pluralism.md §4/§9): the figuration coverage set PLUS the
-    ground-recurrence contract — the body is a tiling of whole ground cycles
+    (genre_pluralism.md S4/S9): the figuration coverage set PLUS the
+    ground-recurrence contract -- the body is a tiling of whole ground cycles
     from bar 1, and the form is CONTINUOUS (exactly one structural cadence,
     the final PAC; a chaconne is not sectioned). The two clauses are what
     make this a ground and not a through-composed prelude, so they are the
@@ -218,7 +226,7 @@ def validate_variation_invariants(
     bars) except the last, which yields its tail to the final cadence and so
     may be shorter (a proper prefix). A span longer than the ground, or an
     interior span shorter than it, means the substrate does not recur intact
-    — the defining property of the model."""
+    -- the defining property of the model."""
     validate_figuration_invariants(
         figurations=figurations, cadences=cadences, total_bars=total_bars,
     )

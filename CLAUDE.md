@@ -19,7 +19,17 @@ what keeps the merges race-free.
   resolves a path against the repo root; an external worktree errors out instead
   of corrupting mainline. Name the branch `s/<topic>` (flat); never create two
   branches named `X` and `X/y` (a git directory/file ref collision deletes one).
-  Don't create the worktree until you have something to file on it. When you do,
+  Create the worktree FIRST -- before any exploration or design -- for any
+  session that may write (operator ruling 2026-06-30, supersedes the former
+  "don't create the worktree until you have something to file": deferring
+  creation to the write moment leaves the entire read/design phase running in
+  the SHARED main checkout -- the default cwd -- the precise window in which a
+  session edits mainline by mistake). The worktree is the session's workspace
+  boundary, not an output destination; a pure read-only investigation that
+  truly cannot write is the only exception. A PreToolUse hook
+  (`workflow/tools/guard_worktree_edit.py`, wired in `.claude/settings.json`)
+  refuses any Edit/Write whose target lies in the main checkout, so the rule
+  holds mechanically rather than by memory. When you do,
   `wt.cmd <topic>` (→ `workflow/tools/wt.py`) builds it to spec — branch
   `s/<topic>` off `master`, checked out at `serenda-wt\<topic>` — and refuses a
   topic/branch/path collision before touching git.

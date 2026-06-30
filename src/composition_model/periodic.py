@@ -1,15 +1,15 @@
-"""The periodic composition_model — the dances (binary form, metric gait).
+"""The periodic composition_model -- the dances (binary form, metric gait).
 
-genre_pluralism.md §4: spine = a metric gait, relation = symmetric phrasing
-in binary form, time-governor = binary tonal motion I→V ‖ V→I. Genres: the
-suite dances (minuet, gigue, bourrée, gavotte, sarabande, allemande,
+genre_pluralism.md S4: spine = a metric gait, relation = symmetric phrasing
+in binary form, time-governor = binary tonal motion I->V || V->I. Genres: the
+suite dances (minuet, gigue, bourree, gavotte, sarabande, allemande,
 courante).
 
-This is M2, staged as the prelude (M1) was — one thing at a time
+This is M2, staged as the prelude (M1) was -- one thing at a time
 (genre_phases law). **Probe 1 introduced the binary symmetric FORM** (two
 equal halves split by a medial dominant cadence, returning to a final tonic
 PAC) and was ruled by ear: the form alone does not read as a distinct genre.
-**Probe 2 builds the GAIT** — the dance's identity proper: triple metre and a
+**Probe 2 builds the GAIT** -- the dance's identity proper: triple metre and a
 phrased melody-over-accompaniment surface (gait_renderer), in place of the
 figure-over-bass. That is what turns the binary form into a minuet. See
 docs/Tier3_Design/periodic_probe.md.
@@ -56,8 +56,13 @@ from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
 from subject_generator.metre import bar_length
 
-# A binary dance's two structural cadences both span the full two bars.
+# A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
+# close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,
+# cadence_notes.md P3). The span-aware section layout (_figuration_spans) fills
+# the body around whatever the cadences consume, so a 3-bar final just shortens
+# the second-half body run.
 _CADENCE_BARS: int = 2
+_FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
 
 
 class PeriodicModel(CompositionModel):
@@ -91,7 +96,7 @@ class PeriodicModel(CompositionModel):
         seed: int,
         scope: str,
     ) -> list[str]:
-        # The binary tonal motion I → V ‖ V → I. This fills the (otherwise
+        # The binary tonal motion I -> V || V -> I. This fills the (otherwise
         # unused on this path) subject_key_path; plan_spine builds the
         # bar-anchored journey itself so the dominant lands at the midpoint.
         return [tonic, dominant_label, tonic]
@@ -108,7 +113,7 @@ class PeriodicModel(CompositionModel):
     ) -> GeneratedSubjectPair | None:
         return None
 
-    # --- Seam 2a: spine (binary I→V ‖ V→I, the override) ---------------------
+    # --- Seam 2a: spine (binary I->V || V->I, the override) ---------------------
 
     def plan_spine(
         self,
@@ -173,10 +178,18 @@ class PeriodicModel(CompositionModel):
                 inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             ),
         ]
-        assert all(c.bars == _CADENCE_BARS for c in cadences), (
-            "the binary dance expects 2-bar cadences; the DOUBLE-BAR/FINAL "
-            "slots must emit only full cadences"
-        )
+        for c in cadences:
+            if c.slot == CADENCE_SLOT_FINAL:
+                assert c.bars in _FINAL_CADENCE_SPANS, (
+                    f"the binary dance's FINAL close must span "
+                    f"{sorted(_FINAL_CADENCE_SPANS)} bars (finale/piana 2, grande "
+                    f"3); got {c.bars} ({c.template})"
+                )
+            else:
+                assert c.bars == _CADENCE_BARS, (
+                    f"the binary dance's medial {c.slot} close must be a 2-bar "
+                    f"full cadence; got {c.bars} ({c.template})"
+                )
         return key_journey, cadences
 
     # --- Seam 2b: sections ---------------------------------------------------
@@ -201,7 +214,7 @@ class PeriodicModel(CompositionModel):
         #     only the surface (the operator's "same harmonic model" verdict).
         #   - MELODY: one GaitVariant (motif/cadence-cell rank, arch peak), so
         #     the tune's rhythm and contour vary. The renderer maps each rank
-        #     onto whatever legal candidates exist — there is no illegal draw.
+        #     onto whatever legal candidates exist -- there is no illegal draw.
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
         )
@@ -317,7 +330,7 @@ class PeriodicModel(CompositionModel):
         bar_length: Fraction,
         tracer: object,
     ) -> list[Note]:
-        # Probe 2: the metric-gait surface — a phrased melody over a light
+        # Probe 2: the metric-gait surface -- a phrased melody over a light
         # bass (gait_renderer), filling each non-cadence span. This is the
         # dance's identity; the spans are the same figuration spans (covering
         # every non-cadence bar), now realised as a tune, not a figure.
@@ -344,7 +357,7 @@ class PeriodicModel(CompositionModel):
     # --- Seam 3c: performance (A004) -----------------------------------------
 
     def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
-        # The binary dance is performed ‖: A :‖: B :‖ — each symmetric half
+        # The binary dance is performed ||: A :||: B :|| -- each symmetric half
         # sounded twice. The repeat is what makes the binary form audible by
         # ear (it was the missing fairness ingredient in the first Probe-1
         # render, where an identical figuration surface masked the form).

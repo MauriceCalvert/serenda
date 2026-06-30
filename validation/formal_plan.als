@@ -311,11 +311,18 @@ assert StrettoIffDelay {
     }
 }
 
--- (13) PAC, IAC, and DC cadences consume exactly 2 bars.
-assert PAC_IAC_DC_SpanTwo {
+-- (13) A PAC consumes 2 bars (composta/doppia/finale/piana) or 3 (the grand
+-- final cadenza_grande, cadence_notes.md P3). IAC and DC have no 3-bar template,
+-- so they consume exactly 2.
+assert PAC_SpanTwoOrThree {
+    all p : FormalPlan | valid[p] implies {
+        all c : p.fp_cadences | c.c_kind = PAC implies (c.c_span = 2 or c.c_span = 3)
+    }
+}
+assert IAC_DC_SpanTwo {
     all p : FormalPlan | valid[p] implies {
         all c : p.fp_cadences |
-            (c.c_kind = PAC or c.c_kind = IAC or c.c_kind = DC) implies c.c_span = 2
+            (c.c_kind = IAC or c.c_kind = DC) implies c.c_span = 2
     }
 }
 
@@ -429,7 +436,8 @@ check CadenceStartInBounds    for 5 but 6 Int
 check EntryStartInBounds      for 5 but 6 Int
 check EpisodeStartInBounds    for 5 but 6 Int
 check StrettoIffDelay         for 5 but 6 Int
-check PAC_IAC_DC_SpanTwo      for 5 but 6 Int
+check PAC_SpanTwoOrThree      for 5 but 6 Int
+check IAC_DC_SpanTwo          for 5 but 6 Int
 check HCSpanOneOrTwo          for 5 but 6 Int
 check VoiceIndicesValid       for 5 but 6 Int
 check AllVoicesCovered        for 5 but 6 Int

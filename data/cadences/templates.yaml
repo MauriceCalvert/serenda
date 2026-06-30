@@ -106,26 +106,36 @@ comma:
       durations: ["1/2", "1/2"]
 
 cadenza_grande:
-  # The grand stepwise descent 6 -> 1 over the cadential bass. 3/4 re-bars
-  # the 4/4 scale (each step a crotchet) and lands the tonic on a dotted
-  # half (one full triple bar). Not selected by template_for's PAC table;
-  # carried so the cadence library is metre-complete for any 3/4 dance.
+  # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL
+  # flourish wired as a third final clausula (cadence_notes.md P3). The bass
+  # shadows the upper descent in PARALLEL THIRDS (4-3-2 under 6-5-4), then holds
+  # the dominant under 3-2 and lands the tonic full-bar on the resolution-bar
+  # DOWNBEAT (the final-landing property). Every STRONG beat is a consonance
+  # (thirds, then a sixth over the dominant, then the octave); only the weak-beat
+  # passing tones are non-chord tones. Opens on the pre-dominant (bass degree 4 ->
+  # CADENCE_TEMPLATES_SELF_PREPARED, #0053). MAJOR ONLY (policy.yaml
+  # requires_major): the pure descent voices no raised leading tone (no degree 7),
+  # so minor keeps cadenza_finale (#0045). Rendered WITHOUT the added suspension
+  # (_NO_SUSPENSION_TEMPLATES in cadence_planner): a 4-3 over the degree-3 sitting
+  # on the dominant would land a strong-beat 7th (the 727ea56 trap); the grand
+  # descent carries its own momentum. The 6-note span exceeds the half-bar grid,
+  # so it gets its own 3-bar branch in _cadence_bar_protos (cadence.bars == 3).
   "3/4":
     bars: 3
     soprano:
       degrees: [6, 5, 4, 3, 2, 1]
       durations: ["1/4", "1/4", "1/4", "1/4", "1/2", "3/4"]
     bass:
-      degrees: [4, 2, 5, 5, 1]
-      durations: ["1/4", "1/4", "1/2", "1/2", "3/4"]
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["1/4", "1/4", "1/4", "3/4", "3/4"]
   "4/4":
     bars: 3
     soprano:
       degrees: [6, 5, 4, 3, 2, 1]
-      durations: ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+      durations: ["1/2", "1/2", "1/2", "1/4", "1/4", "1"]
     bass:
-      degrees: [4, 2, 5, 5, 5, 1]
-      durations: ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["1/2", "1/2", "1/2", "1/2", "1"]
 
 cadenza_doppia:
   # The suspension-laden intermediate PAC (template_for: a peak-tension
@@ -172,3 +182,71 @@ cadenza_trillata:
     bass:
       degrees: [1, 7, 5, 5, 5, 1]
       durations: ["1/8", "1/8", "1/4", "1/2", "1/4", "3/4"]
+
+# The grand final close (docs/Tier3_Design/cadence_notes.md P1.2). The tonic
+# lands on the resolution-bar DOWNBEAT for a full bar (dotted minim in 3/4,
+# semibreve in 4/4) -- the only template that does, so the final outweighs every
+# interior joint. The soprano carries the 4-3 suspension over the dominant (split
+# in by _insert_suspension on the degree-3 note) and the cantizans 2-7-1 turn
+# (the cadential trill sits on degree 2); the bass opens on its pre-dominant
+# (degree 4), so the template is listed in CADENCE_TEMPLATES_SELF_PREPARED
+# (#0053). Selected only at the FINAL slot (policy.yaml realisation:
+# requires_final). The final bass is grounded low by cadence_planner._octaves_for.
+cadenza_finale:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 7, 1]
+      durations: ["1/4", "1/4", "1/8", "1/8", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      # 4-2-7-1 (composta clausula): the note over the dominant is degree 2,
+      # so the 4-3 suspension's preparation is a consonant 6th -- not the
+      # dissonant 7th a degree-3-over-dominant would put on the 4/4 strong
+      # beat 3 (which the R015 strong-beat check flags inside the cadence
+      # window). The tonic still lands full-bar on the downbeat.
+      degrees: [4, 2, 7, 1]
+      durations: ["1/2", "1/4", "1/4", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]
+
+# The SECOND grand final close (docs/Tier3_Design/cadence_notes.md P2.1): the
+# plain stepwise descent finale, the cross-seed counterpart to cadenza_finale's
+# do-ti-do trill-turn. cadences.md S5.8 names the two stock final soprano
+# clausulae as mi-re-do (3-2-1 descent) vs do-ti-do (1-7-1 / the 2-7-1 turn);
+# cadenza_finale is the latter, cadenza_piana the former. The soprano is the
+# scalar 4-3-2-1 (opened on 4 so it sounds a consonant octave over the bass's
+# pre-dominant degree-4 downbeat, then descends 3-2-1 through consonances over
+# the held dominant: 3=6th, 2=5th). NO cantizans 2-7-1 turn -- a plainer,
+# broader close, audibly distinct from cadenza_finale. The tonic still lands
+# full-bar on the resolution-bar DOWNBEAT, and the bass is grounded low by
+# cadence_planner._octaves_for (the grounding is template-agnostic). The bass
+# opens on its pre-dominant (degree 4), so it is in CADENCE_TEMPLATES_SELF_PREPARED
+# (#0053). MAJOR ONLY (policy.yaml realisation: requires_major): the pure 2-voice
+# descent carries no raised leading tone, so in minor it would sound a hollow
+# aeolian dominant (#0045) -- minor finals keep cadenza_finale, whose 2-7-1 turn
+# voices the cantizans. The auto-inserted suspension (when the final tension fires
+# one) splits the degree-3 note over the dominant into a 4-3 (7-6) wiggle on the
+# WEAK beat 2, never a strong-beat dissonance (the 727ea56 trap).
+cadenza_piana:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/4", "1/4", "1/4", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 1]
+      durations: ["1/4", "1/4", "1/2", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "3/4", "1"]
