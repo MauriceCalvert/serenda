@@ -11,6 +11,19 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "statusMessage": "Guarding against shared main-checkout edits",
+            "command": "python \"$CLAUDE_PROJECT_DIR/workflow/tools/guard_worktree_edit.py\""
+          }
+        ]
+      }
     ]
   }
 }
