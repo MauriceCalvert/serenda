@@ -39,6 +39,19 @@ policy (`cadence_policy.realise`) overrides it per cadence via
 instead of the composta default (finding #0071). The renderer is unchanged by
 this: it stamps whatever `spec.template` names.
 
+**`cadenza_finale` (catalogue build, `cadence_notes.md` P1.2).** A 2-bar PAC
+template the policy selects only at the final (gated `requires_tell:
+cadential-trill, min_strength: 5`). Unlike the interior PAC stamps, its tonic
+lands on the **downbeat of the resolution bar** for a **full bar** (3/4 dotted
+minim / 4/4 semibreve), with the trill on the approach over the dominant — so
+the close lands stronger than any interior joint. It opens on its pre-dominant
+(bass degree 4) and is therefore listed in `CADENCE_TEMPLATES_SELF_PREPARED`
+(#0053). The renderer stamps it like any other template; the downbeat-landing is
+a property of the template's durations, falsified by the final-landing checker
+(`tests/cadence_renderer_test.py`). The final bass is grounded low by the
+planner's `_octaves_for` `is_final` branch (`cadence_planner.md`), not the
+renderer.
+
 `template.bars` must equal `spec.bars` (asserted: a mismatch is a
 planner/template disagreement, not a runtime condition).
 

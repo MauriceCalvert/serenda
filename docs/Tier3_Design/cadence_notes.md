@@ -1,65 +1,218 @@
-# Cadence design notes (finding #0071)
+# Cadence design notes — the catalogue build spec (finding #0071, extended)
 
-The operator's brief: *"in all the generated pieces, I hear the same cadences
-every time."* Two structural causes (finding #0071): the **type** collapsed to
-PAC outside the imitative genres, and the dominant type (PAC) realised as one
-of three near-identical fixed formulas. The cure is a canonical, universal,
-data-driven cadence engine: **type follows the structural slot; realisation
-follows the period tells and a seeded variant.**
+The research reference is `docs/Tier6_Reference/cadences.md` (the function ×
+realisation × decoration × strength catalogue, §8 grid). **This doc is the
+locked build spec**: which catalogue cells ship, by what mechanism, with what
+checkers, and what is deferred and why. The renderer/planner contracts are
+`docs/Tier4_Specs/cadence_renderer.md` and `cadence_planner.md`.
 
-The variant table (strength-ordered), then the policy it drives:
+## The defect this build fixes
 
-| Cadence | Motion | Strength | Primary slot |
-|---|---|---|---|
-| Perfect authentic (PAC) | V->I, root position, top voice on tonic | final | final close |
-| Imperfect authentic (IAC) | V->I weakened (inversion or top voice off tonic) | strong | section / double bar |
-| Half (HC) | ends on V | weak (open) | antecedent of a phrase pair |
-| Phrygian half | iv6->V in minor, bass steps down a semitone | weak (open) | slow minor section end |
-| Deceptive (DC) | V->vi | weak (evades) | phrase extension |
-| Evaded | resolution chord replaced / bass leaps away | none | episode joint |
-| Elided | resolution = downbeat of next phrase | none | perpetual-motion continuity |
-| Plagal | IV->I | weak (afterthought) | coda, after the real close |
+Operator audition (`D:/Downloads/serenda_audition`, minuet/periodic, seeds
+13/42/3331): *"the interior cadences are all the same and seem a bit
+heavy-handed whilst the final cadences seem a bit weak."* Both are real and
+share a root — the three cadence axes (function / realisation / decoration) are
+collapsed, so decoration does not taper with position and the final has no
+stronger landing than an interior joint. Grounded in code
+(`cadences.md` §9 + the subsystem map):
 
-Cadence strength is inverse to distance from the end; only the final close is a
-full stop. Internal joints are weakened (open, deceptive, evaded, or elided) so
-the music keeps moving. Period tells (hemiola in triple metre, the 4-3
-cadential suspension, the cadential trill) attach automatically to strong
-authentic cadences.
+1. **Interiors heavy + same.** `cadence_tells` is a total, seed-free function of
+   `(type, strength, is_triple)`: any authentic cadence at strength ≥4 fires
+   `suspension-4-3` **and** `cadential-trill` (+ `hemiola` in triple). The
+   interior `double-bar`/`section-end` slots are strength 4 — so an interior
+   close wears the **same full ornament stack as the final** (strength 5). The
+   realisation `variant % len` lever has tiny divisors, so it barely varies.
+2. **Finals weak.** No PAC template lands the tonic on a downbeat as a full-bar
+   note (in 4/4 *none* do; in 3/4 only `composta`/`grande`, which are not the
+   preferred final draws) — finals land a half-note on beat 2/3. And
+   `_octaves_for` seats the final bass relative to the soprano (`sop_min - 16`),
+   in the arc's *raised* final-bar register (`end_centre = centre - span/8`), so
+   the close grounds around middle C, not a low root.
 
-## How serenda implements this
+The cure is the catalogue's core principle: **decoration tapers with strength;
+the final lands grounded on a downbeat; interiors breathe.** (`cadences.md`
+§2 punctuation hierarchy, §6 decoration grading.)
 
-The policy is data: `data/cadences/policy.yaml`, loaded and validated by
-`src/cadence/cadence_policy.py`. Three orthogonal axes (cadence_policy):
+## Scope — what ships, staged
 
-1. **structure -> slot** (`assign_slot`). serenda's planner does not carry an
-   explicit phrase grammar, so the slot is read from the cadence's structural
-   role: the final close is FINAL; the binary dance's medial is DOUBLE-BAR; an
-   interior arrival's slot is read from the arc -- peak tension refuses to close
-   (PHRASE-EXTENSION -> deceptive), low tension stays open (PHRASE-ANTECEDENT ->
-   half / phrygian), the middle band closes authentically (SECTION-END ->
-   PAC/IAC). This preserves the existing arc dramaturgy (the v1.1/v1.3 "peak
-   refuses to close" rulings) while reaching the open and minor-colour types.
-2. **slot -> (strength, type)** (`cadence_for_slot`), a seeded `variant` (A005:
-   RNG in the planner) picking the type from the slot's permitted list.
-   PHRYGIAN is filtered out in major keys.
-3. **type + strength + metre -> tells** (`cadence_tells`); the tells choose the
-   realisation template (`realise`) from a per-type menu of the existing
-   templates -- so one PAC realises as composta / doppia / trillata across a
-   piece and across seeds, instead of one fixed formula.
+The catalogue is large; shipping unplaced types is the PLAGAL anti-pattern
+(`cadences.md` §9 — a type carried in the policy that no model places and the
+renderer cannot spell). So this build ships the cells that (a) fix the audited
+defect and (b) are placeable + renderable + spellable **without** a harmonic-grid
+change or a form-length change. The rest is staged with explicit reasons.
 
-`SLOTS_BY_MODEL` (the `slots_by_model` table) is the placement layer: a binary
-dance exposes DOUBLE-BAR + PHRASE + FINAL; a fugue / prelude exposes
-SECTION-END + PHRASE + FINAL and lets episode joints stay open. The final close
-is universal.
+### P1 — must ship (fixes the audited defect; all within the existing 2-bar span)
 
-## Deferred (wired, realisation pending)
+**P1.1 — Taper the decoration (de-heavy + de-same interiors).**
+- `cadential-trill`: `min_strength` 4 → **5** (final-only). Interior authentic
+  cadences lose the trill → lighter.
+- `hemiola`: `min_strength` 4 → **5** (final-only). Stays *wired-but-inert*
+  (realisation still deferred, see P3) — it only *tags* the final now.
+- `suspension-4-3`: unchanged (`min_strength` 3) — the gentle 4-3 suspension is
+  tasteful at interiors, not heavy.
+- Net taper: interior authentic close = **4-3 suspension only**; final =
+  **4-3 + trill** (+ hemiola tag). Pure `policy.yaml` change.
 
-- **HEMIOLA tell** fires on triple-metre strong authentic cadences and is
-  recorded + traced, but does not yet reshape the stamp: a metric 2+2+2 regroup
-  crosses the cadence's harmonic-grid half-bar split, a seam that warrants its
-  own audition before it ships.
-- **PLAGAL / coda** is carried in the policy for completeness but no model
-  places it -- a plagal coda extends the piece past the final close, a
-  form-length change that is its own audition.
-- **EVADED / ELIDED** are not renderable stamps; serenda already realises
-  "arrival without a close" as the budget's passing-modulation demotion.
+**P1.2 — A grounded, downbeat final (fix weak finals).**
+- New template **`cadenza_finale`** (2 bars, both `3/4` and `4/4`): the tonic
+  lands on the **downbeat of the resolution bar** for a **full bar**
+  (dotted-minim in 3/4, semibreve in 4/4), with the cadential trill on the
+  approach (over the dominant), not on the tonic. It opens on its pre-dominant
+  (bass degree 4) → added to `CADENCE_TEMPLATES_SELF_PREPARED` so it inherits
+  the #0053 no-double-prep guard.
+- Wired first in the PAC `realisation` menu gated `requires_tell:
+  cadential-trill` + `min_strength: 5` → reachable **only at the final** (the
+  only strength-5 slot). Interiors never see it; the final prefers it. This is
+  what makes the final differ from — and outweigh — every interior joint.
+
+**P1.3 — Ground the final bass low.**
+- `_octaves_for` gains an `is_final` flag (threaded from `build_cadence_spec`'s
+  `slot == CADENCE_SLOT_FINAL`). For the final only: lower the bass register
+  floor toward `bass_inst.sounding_low` and set `bass_target` toward the bottom
+  of the bass compass, **keeping** the no-crossing cap (`sop_min - 1`) and
+  treating the #0038 spacing ceiling as the warning it is (a grounded low root
+  under a resolving soprano is idiomatic). Pure planner, deterministic (A005);
+  no renderer change. New module-private constant in `cadence_planner.py`
+  (minimal scope by reach — single function).
+
+**P1 outcome:** interior = `composta`/`doppia` (4-3 suspension, **no trill**),
+varying across seed and type (IAC/PAC); final = `cadenza_finale` (downbeat,
+full-bar tonic, grounded low bass, trill on approach). The audited inversion is
+corrected.
+
+### P2 — breadth, this build *iff* P1 verifies clean (still 2-bar span)
+
+**P2.1 — Cross-seed final variety.** A second strength-5 final realisation
+(distinct soprano clausula — a stepwise 3-2-1 descent finale vs the trill-turn
+finale) so finals also vary across seeds, both landing downbeat + grounded. Two
+2-bar final templates, `variant % 2`.
+
+**P2.2 — Interior realisation breadth.** Confirm/extend the interior authentic
+menu so the `variant` lever has ≥2 genuinely distinct light gestures (the
+post-taper `composta`/`doppia` pair, plus optionally a soprano-on-5 IAC degree
+variant — `cadences.md` §4.2b — which is a pure soprano-degree substitution in
+the renderer, no harmony change).
+
+P2 stays span-2: no `_bars_for_type` refactor, no `_cadence_bar_protos` change,
+no form-math change — so periodic/variation invariants are untouched.
+
+### P3 — deferred, with reasons (the rest of `cadences.md` §8)
+
+- **Template-driven span + `cadenza_grande` (3-bar final) + `cadenza_semplice`
+  / `comma` (1-bar light interior).** Requires replacing `_bars_for_type` with
+  `template.bars`, generalising `_cadence_bar_protos` (a 1-bar authentic V|I and
+  a 3-bar grand cadence are new grid branches), relaxing the periodic/variation
+  `bars == 2` asserts, and — for the light interior cadences — a *placement*
+  design (which slot a light authentic breath fills in a binary minuet / a
+  fugue). Each is a real design+audition step; wiring them inert now would be
+  the PLAGAL anti-pattern.
+- **Hemiola realisation** (the metric 2+2+2 reshape) — crosses the cadence's
+  harmonic-grid half-bar split; its own audition (kept tagged, P1.1).
+- **Suspension-type differentiation** (7-6 / 9-8 distinct preparation) — the
+  renderer collapses all suspension types to a +1-step prep; the distinction
+  needs the post-v1 harmonic grid.
+- **Plagal coda** — extends the piece past the final close (a form-length
+  change). `PLAGAL` is *removed from the policy comment cruft* this build (it is
+  unrenderable today — see Cleanup) and re-introduced only with placement.
+- **Evaded / abandoned as stamps** — already realised as the budget's
+  passing-modulation demotion; a true evaded stamp needs progression-restart
+  logic, not a template.
+- **Converging HC, contrapuntal/inverted IAC, compound & duple metres** —
+  converging (#4→5) and inverted IAC carry chromatic-warrant / inversion risk in
+  `_cadence_bar_protos` + `raised_from_chord`; compound metres (6/8, 9/8, 12/8,
+  2/4, 3/8) are not emitted by any current genre (and `is_triple = metre[0]==3`
+  is wrong for them — fix when a dance genre lands). Author when needed.
+
+### Cleanup (this build, with the change)
+
+- Remove the dead `coda`/`PLAGAL` entry from `policy.yaml` `by_position` (it is
+  unrenderable: not in `CADENCE_TYPES`, no template, no `_cadence_bar_protos`
+  branch — it survives load only because no model places it). Re-add with P3.
+- Fix the `cadence_budget` docstring drift: divisor is **14**
+  (`CADENCE_BUDGET_BARS_PER`), not 10 (`cadence_planner.py`).
+- The vestigial constants `CADENCE_DOPPIA_MIN_TENSION`,
+  `CADENCE_TRILLATA_MIN_TENSION`, `CADENCE_STRENGTH_FINAL`, and the three
+  `CADENCE_TELL_*` name-mirrors have **no non-test src consumer** (the live tell
+  names are the YAML keys). Leave them (tests import the tell names); do not
+  extend them — type/tell selection lives in `policy.yaml`.
+
+## Mechanism — the three axes (unchanged shape, retuned)
+
+The policy is data (`data/cadences/policy.yaml`, `templates.yaml`), loaded +
+validated by `src/cadence/cadence_policy.py`. Three orthogonal axes:
+
+1. **structure → slot** (`assign_slot`, by `is_final`/`is_medial`/tension).
+2. **slot → (strength, type)** (`cadence_for_slot`; a seeded `variant` picks the
+   type; PHRYGIAN filtered out in major).
+3. **type + strength + metre → tells → realisation** (`cadence_tells` then
+   `realise`; a second seeded `variant` picks the template). **This build retunes
+   the tell gates (P1.1) and the PAC realisation menu (P1.2/P2.1) so the
+   decoration tapers and the final outweighs the interior.**
+
+Placement is owned by each model's `plan_spine` (the `slots_by_model` table is
+parsed + cross-validated but `slots_for_model` is never called — placement is
+hardcoded per model). Periodic places `double-bar` (medial, str 4) + `final`
+(str 5); imitative/figuration place `final` + tension-mapped interior slots;
+variation places only `final`.
+
+## Determinism, guard, and the audition gate
+
+- **A005.** All variation is the planner's two `cadence_rng.randint(0,
+  _VARIANT_MAX)` draws per cadence (type, then realisation), in bar order then
+  the final. **Preserve the draw count and order** — `_octaves_for` and the
+  renderer stay RNG-free. P1.3 is a pure deterministic octave change.
+- **Intentional musical change.** P1/P2 change the engraved `.note` of the guard
+  inputs (`minuet_C_42`, `prelude_C_42`, `chaconne_Am_42`, `invention_C_42`).
+  This is intentional. Regenerate the goldens **in the same commit**:
+  `SERENDA_REGEN_GOLDENS=1 python -m pytest tests/byte_identity_guard_test.py`
+  (and `tests/cs_byte_identity_guard_test.py`). The CS model snapshot must stay
+  byte-identical (cadences are stamps, not CP-SAT) — a diff there means the
+  change leaked into the solver and is a bug.
+- **Ear-gate (operator).** This is an ear-gated texture change: finish on the
+  `s/cadence-catalogue` branch, **render the audition set to `D:/Downloads`, do
+  NOT merge** until the operator auditions. Reproduce the audited set with
+  `SERENDA_PERIODIC_MELODY_CORE=1 SERENDA_MELODY_HEAD_COMPOSERS=handel python
+  tools/compose_cli.py briefs/minuet_probe.yaml --seed 13 --seed 42 --seed 3331
+  --out D:/Downloads/serenda_audition`, plus a span-cross-check on a 4/4 genre
+  (`briefs/invention.*` or `full`) and the chaconne (`briefs/chaconne_am.yaml`)
+  for the final-grounding change.
+
+## Falsifiable checkers (every validator ships a fixture it must reject — E007)
+
+1. **Template internal-parallel sweep** (extend `check_no_template_carries_
+   internal_parallels` in `tests/cadence_renderer_test.py`): auto-covers
+   `cadenza_finale` (both metres, ±suspension, major/minor). **Reject fixture:**
+   a `cadenza_finale` variant whose bass doubles the soprano (parallel octaves)
+   → `_stamp_parallel_faults` non-empty.
+2. **Final-landing checker** (new, `tests/cadence_renderer_test.py`): render a
+   FINAL `cadenza_finale` and assert the tonic note's `onset` is the resolution
+   bar's downbeat (`onset == bl*(bar-1)`) and its `duration == bar_length`.
+   **Reject fixture:** a template whose final tonic lands off the downbeat → the
+   assertion fails.
+3. **Tell-taper checker** (new/extend `tests/cadence_policy_test.py`): assert
+   `cadence_tells` returns **no** `cadential-trill` at strength 4 and **does** at
+   strength 5 (authentic, triple + duple). **Reject fixture:** a `_VALID`
+   mutation setting `cadential-trill.min_strength: 4` → the "no trill at
+   interior" assertion fails.
+4. **Final-bass-grounding checker** (new, `tests/cadence_planner_test.py` or
+   periodic test): build a FINAL spec and assert the final bass MIDI is within a
+   small margin of `bass_inst.sounding_low` (grounded), and a non-final
+   (`double-bar`) bass is not. **Reject fixture:** disable the is_final branch →
+   the grounded assertion fails. Also assert no `voice_crossing`/`range` error
+   from `check_piece` on the grounded stamp.
+5. **Self-prepared-registration checker** (new static test): every template
+   whose bass `degrees[0] == 4` is in `CADENCE_TEMPLATES_SELF_PREPARED`. **Reject
+   fixture:** a pre-dominant-opening template omitted from the set.
+6. **Byte-identity guard** falsifiability self-test is already present
+   (`check_guard_rejects_one_byte_mutation`); the regen step above is the
+   intentional-change path.
+
+## Acceptance
+
+Bob (perceptual, from the rendered `.note`/`.mid`): interior medial reads
+lighter than before (no trill turn) and varies across the three seeds; the final
+lands on the downbeat, sustained, on a low-grounded bass, audibly stronger than
+the medial. Chaz (architectural): the taper + final differentiation come from
+the policy tables + a single planner octave branch, no new RNG, A005 preserved,
+guard regenerated in-commit, every new validator ships a reject fixture. The
+operator auditions the rendered set before any merge.
