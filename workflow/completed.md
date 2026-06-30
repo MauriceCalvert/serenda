@@ -1,5 +1,42 @@
 # Completed
 
+## 2026-06-30 (13:51) — Melody core: seed-driven architecture (5 variety knobs + key shift), born-in-compass
+
+Operator-approved by ear. The melody core's per-piece architecture is now genuinely
+seed-driven, each axis making a real perceptual difference, and the line is born in
+compass at source (no post-hoc fold).
+
+BORN-IN-COMPASS (operator law): Instrument.in_range + common/range_guard.assert_in_range
+single-exit guard on render_melody_core; the illegal _into_compass octave-fold is gone.
+The line is seated in register by construction.
+
+RETURN-TO-NORM REMOVED: build_frame no longer argmins each bar's base to a fixed G4
+target. The PLANNER lays down per-bar register targets up front (plan_register_trajectory
+-> GaitVariant.register_targets/bass_targets) tracing the piece's GLOBAL contour; the
+executor seats each bar's chord root at its planned target.
+
+FIVE SEED-DRAWN KNOBS, each with a falsifiable check (18/18 melody_core tests):
+- contour  (GAIT_CONTOURS arch/rising/falling/valley)        check_contour_varies
+- register (GAIT_REGISTER_OFFSETS shift the trajectory centre) check_register_varies
+- harmony  (the 5 GAIT_PROGRESSION_CYCLES)                    check_harmony_varies
+- density  (GaitVariant.density over GAIT_MELODY_CORE_COUNT_RANGE, sparse<->busy) check_density_varies
+- cadence  (seeded medial type/tells per slot)               check_cadence_varies
+
+BINARY KEY SHIFT: plan_spine (gated) gives the melody core the full I->V || V->I motion --
+the development half OPENS in the dominant and returns to the tonic before the final, so
+the 2nd half is genuinely in V (sounds F#) for every seed.
+
+HEAD reach budget (_HEAD_REACH_CAP) excludes octave-lurch heads. The earlier head-
+pervasion (head sequenced every bar) stands.
+
+VERIFY: 18/18 melody_core tests; 0 hard faults on the 3 auditions; OFF corpus
+BYTE-IDENTICAL (all melody-core paths gated by PERIODIC_USE_MELODY_CORE; the wider
+density range/contour/key-journey are core-only); lawcheck clean; M008 holds.
+TESTS NEED A FULL RUN (runtests.cmd). DOC DRIFT: the Tier3 melody_*.md design docs
+still describe the pre-cycle per-bar register / dev-transpose -- a follow-up to update.
+Auditions in D:/Downloads/serenda_audition; master NOT advanced (ear-gated work now
+approved, but integration is the operator's call).
+
 ## 2026-06-29 (22:10) — Melody core: head now generates the whole line (composer axis made audible)
 
 Operator heard the audition set (bach+13/handel+42/telemann+3331, melody core ON)

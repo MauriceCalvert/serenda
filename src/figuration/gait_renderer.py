@@ -110,18 +110,21 @@ def _attacks_all_strong_beats(
 
 def _statement_candidates(
     bar_length: Fraction, metre: tuple[int, int],
+    count_range: tuple[int, int] = GAIT_MOTIF_COUNT_RANGE,
 ) -> list[list[Fraction]]:
     """The statement rhythmic cells (one per phrase bar), COMPUTED from the
     partition engine (not a table — #0073) and ranked by rhythmic variety (most
     asymmetric first, D006). Every candidate ATTACKS every strong beat (the dance
     pulse; a fresh chord tone on each, so no passing tone sustains across a strong
-    beat to clash with the bass)."""
+    beat to clash with the bass). ``count_range`` defaults to the legacy gait band
+    so the OFF corpus is unchanged; the melody core passes a wider band for its
+    seed-drawn density."""
     strong: list[Fraction] = _strong_beat_offsets(bar_length=bar_length, metre=metre)
     cands: list[list[Fraction]] = [
         p for p in enumerate_rhythm_patterns(
             zone_duration=bar_length, metre=metre, zone_onset=Fraction(0),
             zone="fortspinnung", bl=bar_length,
-            note_count_range=GAIT_MOTIF_COUNT_RANGE,
+            note_count_range=count_range,
             min_duration=GAIT_MELODY_MIN_DURATION,
             max_orderings=None, filter_duration_runs=True,
         )
@@ -172,6 +175,7 @@ def _phrase_rhythm(
     metre: tuple[int, int],
     variant: "GaitVariant",
     n_bars: int,
+    count_range: tuple[int, int] = GAIT_MOTIF_COUNT_RANGE,
 ) -> list[list[Fraction]]:
     """The per-bar rhythm of a phrase: not one cell repeated, but a PRIMARY and a
     contrasting SECONDARY statement cell arranged across the bars by the variant's
@@ -180,10 +184,20 @@ def _phrase_rhythm(
     bar-to-bar rhythmic shape, not a single repeated motif — while every bar
     still attacks every strong beat (both cells do), so the bass consonance
     guarantee is untouched. A degenerate plan (or secondary == primary) collapses
-    to the single-motif phrase, which stays legal."""
-    stmt: list[list[Fraction]] = _statement_candidates(bar_length, metre)
-    primary: list[Fraction] = stmt[variant.motif_rank % len(stmt)]
-    secondary: list[Fraction] = stmt[variant.secondary_rank % len(stmt)]
+    to the single-motif phrase, which stays legal.
+
+    ``count_range`` widens the cell-count band for the melody core. When the
+    variant carries a non-zero ``density`` (the core's seed-drawn notes-per-bar),
+    the cells are restricted to that note count, so two seeds differ sparse-vs-busy;
+    the legacy gait (density 0) keeps the variety-ranked pick."""
+    stmt: list[list[Fraction]] = _statement_candidates(
+        bar_length, metre, count_range=count_range)
+    pool: list[list[Fraction]] = stmt
+    if variant.density > 0:
+        matched: list[list[Fraction]] = [p for p in stmt if len(p) == variant.density]
+        pool = matched if matched else stmt
+    primary: list[Fraction] = pool[variant.motif_rank % len(pool)]
+    secondary: list[Fraction] = pool[variant.secondary_rank % len(pool)]
     plan: tuple[int, ...] = GAIT_RHYTHM_PLANS[
         variant.rhythm_plan_rank % len(GAIT_RHYTHM_PLANS)
     ]

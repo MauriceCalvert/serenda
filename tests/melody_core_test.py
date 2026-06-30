@@ -236,6 +236,42 @@ def check_head_pervades_inner_bars(monkeypatch) -> None:
     )
 
 
+def check_range_assert_rejects_out_of_compass() -> None:
+    """The single-exit born-in-compass guard (operator law 2026-06-29) REJECTS a
+    note outside its voice instrument's range and PASSES an in-range note. The E007
+    rejecting fixture for assert_in_range -- a guard that never fires proves nothing
+    (this is the falsifiable replacement for the deleted octave fold)."""
+    from common.domain import Note
+    from common.range_guard import assert_in_range
+
+    scoring = harpsichord_scoring(voice_count=2)
+    hi: int = scoring.assignments[0].sounding_high
+    good = [Note(pitch=hi, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)]
+    assert_in_range(notes=good, scoring=scoring, where="test")  # in range -> no raise
+    bad = [Note(pitch=hi + 1, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)]
+    with pytest.raises(AssertionError, match="OUT OF its instrument range"):
+        assert_in_range(notes=bad, scoring=scoring, where="test")
+
+
+def check_melody_core_is_born_in_compass(monkeypatch) -> None:
+    """Every melody-core note sounds within its voice instrument's hard range, by
+    REGISTER construction (no post-hoc fold) -- across several seeds and both
+    composers. Falsifiable: the deleted octave fold's job is now the register
+    seating in build_frame; if it regresses, a note escapes [low, high] and this
+    (and the single-exit assert) fire."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    scoring = harpsichord_scoring(voice_count=2)
+    for seed in (13, 42, 3331):
+        r = _minuet(seed=seed)
+        for n in r.notes:
+            inst = scoring.assignments[n.voice]
+            assert inst.in_range(pitch=n.pitch), (
+                f"seed {seed}: voice {n.voice} note {n.pitch} at {n.onset} escaped "
+                f"the {inst.name} compass [{inst.sounding_low}, "
+                f"{inst.sounding_high}] -- born-in-compass regressed"
+            )
+
+
 def check_negative_technical_empty_pool_is_rejected(monkeypatch) -> None:
     """An exhausted curated-head pool is REJECTED at source, never silently
     filled (L021: a degrading fallback is a sin). Falsifiable: this is the
@@ -254,24 +290,21 @@ def check_negative_technical_empty_pool_is_rejected(monkeypatch) -> None:
 
 
 def check_positive_musical(monkeypatch) -> None:
-    """The line arches (an interior peak, not bar 0 and not the cadence bar) and
-    lands on a cadential chord tone at the cadence bar."""
+    """The ARCH contour arches (an interior peak, not bar 0 and not the cadence
+    bar) and lands on a cadential chord tone at the cadence bar. Contour is now
+    seed-drawn, so this pins the arch case (the other contours have their own
+    shape, checked in check_contour_varies)."""
     monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    monkeypatch.setattr(periodic, "GAIT_CONTOURS", ("arch",))
     r = _minuet()
-    span = sorted(r.plan.figurations, key=lambda f: f.start_bar)[0]
-    scoring = harpsichord_scoring(voice_count=2)
-    frame = build_frame(
-        spec=span, scoring=scoring, bar_length=Fraction(3, 4), metre=(3, 4),
-        harmonic_grid=r.plan.harmonic_grid,
-    )
-    goals = goal_skeleton(
-        grid=r.plan.harmonic_grid, span=span, variant=span.gait_variant,
-        bl=Fraction(3, 4), frame=frame,
-    )
-    peak = arch_peak_bar(goals=goals)
-    assert 0 < peak < span.bars - 1, (
-        f"the line must arch -- an interior peak, got peak bar {peak} of "
-        f"{span.bars}"
+    # The contour is now GLOBAL: the planner lays a whole-piece register trajectory,
+    # so the arch peaks in the interior of the PIECE (a span sees only a portion).
+    traj = r.plan.figurations[0].gait_variant.register_targets
+    assert traj, "the planner must lay down a global register trajectory"
+    peak = max(range(len(traj)), key=lambda i: traj[i])
+    assert 0 < peak < len(traj) - 1, (
+        f"the ARCH trajectory must peak in the piece interior; got peak bar {peak} "
+        f"of {len(traj)} ({traj})"
     )
     _, _, mel = _first_span_core_notes(r)
     last = max(mel, key=lambda n: n.onset)
@@ -304,6 +337,93 @@ def check_negative_musical_flat_and_palindrome_are_rejected() -> None:
         assert_asymmetric(raw=palindrome)
     # A directed line is accepted (the check is not vacuously strict).
     assert_asymmetric(raw=[_note(p) for p in (60, 62, 64, 67, 72)])
+
+
+def check_contour_varies(monkeypatch) -> None:
+    """Seed-drawn contour makes a REAL difference: a 'rising' phrase nets upward, a
+    'falling' phrase nets downward, an 'arch' peaks in the interior. Falsifiable --
+    if the contour draw were inert (all the same shape), the net directions would
+    not separate (this is the architecture-variety check for the contour axis)."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    traj: dict[str, tuple[int, ...]] = {}
+    for shape in ("rising", "falling", "arch", "valley"):
+        monkeypatch.setattr(periodic, "GAIT_CONTOURS", (shape,))
+        r = _minuet(seed=13)
+        traj[shape] = r.plan.figurations[0].gait_variant.register_targets
+    net = {s: t[-1] - t[0] for s, t in traj.items()}
+    assert net["rising"] > 0 > net["falling"], (
+        f"a rising piece must net upward and a falling piece downward; got {net}"
+    )
+    n: int = len(traj["arch"])
+    peak: int = max(range(n), key=lambda i: traj["arch"][i])
+    trough: int = min(range(n), key=lambda i: traj["valley"][i])
+    assert 0 < peak < n - 1, f"arch must peak in the piece interior; {traj['arch']}"
+    assert 0 < trough < n - 1, f"valley must trough in the interior; {traj['valley']}"
+
+
+def check_register_varies(monkeypatch) -> None:
+    """Seed-drawn register makes a REAL difference: with the contour held, a low
+    register_offset places the whole piece lower than a high one. Falsifiable: if
+    register were inert (octave-absorbed, the reverted target-offset attempt), the
+    trajectory means would not separate."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    monkeypatch.setattr(periodic, "GAIT_CONTOURS", ("arch",))
+    means: dict[int, float] = {}
+    for off in (min(periodic.GAIT_REGISTER_OFFSETS), max(periodic.GAIT_REGISTER_OFFSETS)):
+        monkeypatch.setattr(periodic, "GAIT_REGISTER_OFFSETS", (off,))
+        r = _minuet(seed=13)
+        traj = r.plan.figurations[0].gait_variant.register_targets
+        means[off] = sum(traj) / len(traj)
+    lo_off, hi_off = min(means), max(means)
+    assert means[hi_off] > means[lo_off], (
+        f"a higher register_offset must place the piece higher; got {means}"
+    )
+
+
+def check_harmony_varies(monkeypatch) -> None:
+    """Seed-drawn harmony makes a REAL difference: different seeds draw different
+    progression cycles, so the root-degree progression differs. Falsifiable: a
+    single-cycle harmony would give identical progressions across seeds."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    progs: set[tuple[int, ...]] = set()
+    for seed in (1, 13, 42, 3331):
+        r = _minuet(seed=seed)
+        progs.add(tuple(r.plan.figurations[0].progression))
+    assert len(progs) >= 2, (
+        f"different seeds must draw different harmonic progressions; got {progs}"
+    )
+
+
+def check_density_varies(monkeypatch) -> None:
+    """Seed-drawn density makes a REAL difference: a sparse draw yields markedly
+    fewer melody notes than a busy draw. Falsifiable: a fixed cell count would give
+    the same note total whatever the draw."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    counts: dict[int, int] = {}
+    for d in (2, 6):
+        monkeypatch.setattr(periodic, "GAIT_DENSITY_CHOICES", (d,))
+        r = _minuet(seed=13)
+        mv = min(n.voice for n in r.notes)
+        counts[d] = sum(1 for n in r.notes if n.voice == mv)
+    assert counts[6] > counts[2] * 1.3, (
+        f"a busy density must yield markedly more melody notes than a sparse one; "
+        f"got {counts}"
+    )
+
+
+def check_cadence_varies(monkeypatch) -> None:
+    """Seed-drawn cadences make a REAL difference: across seeds the medial cadence's
+    (type, suspension, tells) varies. Falsifiable: an all-PAC table would give one
+    fixed medial cadence for every seed."""
+    monkeypatch.setattr(periodic, "PERIODIC_USE_MELODY_CORE", True)
+    medials: set[tuple] = set()
+    for seed in (1, 13, 42, 3331, 7):
+        r = _minuet(seed=seed)
+        med = min(r.plan.cadences, key=lambda c: c.bar)
+        medials.add((med.cadence_type, med.suspension, med.tells))
+    assert len(medials) >= 2, (
+        f"the medial cadence must vary across seeds; got {medials}"
+    )
 
 
 def check_development_half_differs_from_opening(monkeypatch) -> None:

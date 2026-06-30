@@ -54,26 +54,6 @@ def _bar_onsets(*, bar_start: Fraction, durs: list[Fraction]) -> list[Fraction]:
     return onsets
 
 
-# Diatonic positions in an octave (7 scale steps == 12 semitones exactly), so an
-# octave fold preserves a position's scale degree and any chord-tone membership.
-_OCTAVE_POS: int = 7
-
-
-def _into_compass(*, pos: int, lo: int, hi: int, pos_midi) -> int:
-    """Octave-fold *pos* (by whole octaves, so its scale degree and any chord-tone
-    membership survive) until its pitch sits within [lo, hi] -- the renderer's
-    keyboard clamp the gait walk applies via ``_first_singable``. Without it a head
-    sequenced up the arch in the transposed development half runs off the top of
-    the instrument (a range hard-fault). The melody compass spans several octaves,
-    so the fold always terminates."""
-    p: int = pos
-    while pos_midi(p) > hi:
-        p -= _OCTAVE_POS
-    while pos_midi(p) < lo:
-        p += _OCTAVE_POS
-    return p
-
-
 def _head_positions(
     *,
     head: GestureSeed,
@@ -81,8 +61,6 @@ def _head_positions(
     onsets: list[Fraction],
     metre: tuple[int, int],
     base_pos: int,
-    inst_low: int,
-    inst_high: int,
     pos_midi,
 ) -> list[int]:
     """One bar's diatonic positions: open on the bar's anchor chord tone, then
@@ -92,11 +70,11 @@ def _head_positions(
     SNAPS to the nearest chord tone so the inherited bass stays consonant (the
     passing-tone rule: an unprepared dissonance is one a leap lands on or leaves).
     This keeps a scalar/chromatic head's steps audible while a triadic head's
-    leaps land on chord tones. A head shorter than the bar holds (snapped). Every
-    position is octave-folded into the melody compass so the sequence stays on the
-    instrument; the fold feeds the next step, so the line cannot run away upward."""
-    fold = lambda p: _into_compass(pos=p, lo=inst_low, hi=inst_high, pos_midi=pos_midi)
-    positions: list[int] = [fold(anchor_pos)]
+    leaps land on chord tones. A head shorter than the bar holds (snapped). The
+    line stays on the instrument by REGISTER (build_frame seats the base under the
+    planning ceiling with reserve for the head's reach) -- born in compass, never
+    folded after the fact."""
+    positions: list[int] = [anchor_pos]
     for k in range(1, len(onsets)):
         in_step: int = head.intervals[k - 1] if k - 1 < len(head.intervals) else 0
         out_step: int = head.intervals[k] if k < len(head.intervals) else 0
@@ -106,7 +84,7 @@ def _head_positions(
             nxt = _nearest_chord_tone(
                 base_pos=base_pos, target_pos=nxt, pos_midi=pos_midi,
             )
-        positions.append(fold(nxt))
+        positions.append(nxt)
     return positions
 
 
@@ -149,9 +127,7 @@ def fill_line(
             # pervades every bar, sequenced up and down the arch.
             positions = _head_positions(
                 head=head, anchor_pos=goals[i].pos, onsets=onsets,
-                metre=frame.metre, base_pos=frame.mel_base[i],
-                inst_low=frame.mel_low, inst_high=frame.mel_high,
-                pos_midi=pos_midi,
+                metre=frame.metre, base_pos=frame.mel_base[i], pos_midi=pos_midi,
             )
         for onset, dur, p in zip(onsets, durs, positions):
             raw.append(RawNote(

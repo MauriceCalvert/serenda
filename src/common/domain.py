@@ -151,6 +151,19 @@ class Instrument:
             return self.sounding_low
         return self.tessitura_low
 
+    def in_range(self, *, pitch: int) -> bool:
+        """Whether this instrument can sound *pitch* (operator law 2026-06-29:
+        voice==instrument; the instrument owns its allowable notes). A chromatic
+        body admits every pitch in its contiguous sounding range; a restricted
+        body (natural brass) admits only its harmonic subset. This is the
+        predicate the generators' single-exit range assert calls -- a note that
+        fails it is a born-in-compass bug to fix at the generator's source, never
+        a pitch to fold/clamp."""
+        allowed: frozenset[int] | None = self.playable_pitches()
+        if allowed is None:
+            return self.sounding_low <= pitch <= self.sounding_high
+        return pitch in allowed
+
     def playable_pitches(self) -> frozenset[int] | None:
         """The hard pitch SET this instrument can sound across its compass
         (#0111): None for every chromatic body (= every pitch in
@@ -431,6 +444,24 @@ class GaitVariant:
     head_name:       str = ""                       # "" = legacy gait, no head chosen
     head_intervals:  tuple[int, ...] = ()           # the head's signed diatonic intervals
     head_durations:  tuple[Fraction, ...] = ()      # the head's coupled rhythm
+    # The piece's seed-drawn melodic-CONTOUR shape (melody core): "arch" (the
+    # legacy rise-fall), "rising", "falling", "valley". Architecture-level variety
+    # so two seeds trace different overall shapes, not all the same arch -- the
+    # contour must depend on the RNG (operator 2026-06-29).
+    contour:         str = "arch"
+    # The piece's seed-drawn register placement (semitones), shifting the global
+    # contour trajectory within the band. 0 = centred.
+    register_offset: int = 0
+    # The PLANNER's per-bar register targets (concert MIDI), one per bar of the
+    # WHOLE piece, tracing the global contour -- set up front so each bar's
+    # register base follows the piece's overall shape rather than being re-pinned
+    # to a fixed centre every bar (the return-to-norm fix). Empty = legacy gait.
+    register_targets: tuple[int, ...] = ()   # melody voice
+    bass_targets:     tuple[int, ...] = ()   # bass voice (same contour, its band)
+    # The piece's seed-drawn rhythmic DENSITY (target notes per bar): the melody
+    # core selects statement cells of this note count, so two seeds differ sparse-
+    # vs-busy. 0 = legacy (no density bias, the gait's variety-ranked pick).
+    density:          int = 0
 
 
 @dataclass(frozen=True)

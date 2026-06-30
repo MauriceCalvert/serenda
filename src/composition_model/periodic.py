@@ -37,9 +37,12 @@ from common.constants import (
     CADENCE_POLICY_PATH,
     CADENCE_SLOT_DOUBLE_BAR,
     CADENCE_SLOT_FINAL,
+    GAIT_CONTOURS,
+    GAIT_DENSITY_CHOICES,
     GAIT_PEAK_FRACTION_CHOICES,
     GAIT_PEAK_STEPS_CHOICES,
     GAIT_PROGRESSION_CYCLES,
+    GAIT_REGISTER_OFFSETS,
     GAIT_VARIANT_RANK_SPACE,
     PERIODIC_USE_MELODY_CORE,
 )
@@ -124,14 +127,30 @@ class PeriodicModel(CompositionModel):
         dom_key: str = dominant(home_key)
         midpoint: int = total_bars // 2
 
-        # The key journey: tonic, tonicise the dominant across the medial
-        # cadence (bars midpoint-1, midpoint), then back to tonic for the
-        # second half. The dominant region is exactly the medial cadence.
-        key_journey: list[tuple[int, str]] = [
-            (1, home_key),
-            (midpoint - 1, dom_key),
-            (midpoint + 1, home_key),
-        ]
+        # The key journey. Legacy gait: tonic, tonicise the dominant only across
+        # the medial cadence, then straight back to tonic -- the dominant region is
+        # the 2-bar cadence alone (a weak modulation). The melody core takes the
+        # full binary tonal motion (operator 2026-06-30: a piece must have an
+        # audible KEY SHIFT): I -> V across the medial, the DEVELOPMENT half OPENS
+        # in the dominant and stays there into its middle before returning to the
+        # tonic ahead of the final cadence -- so the second half is genuinely in V
+        # (its melody sounds the dominant's leading tone), not a tonic repeat of the
+        # first. Gated so the OFF corpus is byte-identical.
+        key_journey: list[tuple[int, str]]
+        if PERIODIC_USE_MELODY_CORE:
+            return_bar: int = midpoint + 1 + (total_bars - midpoint) // 2
+            key_journey = [
+                (1, home_key),
+                (midpoint - 1, dom_key),
+                (midpoint + 1, dom_key),
+                (return_bar, home_key),
+            ]
+        else:
+            key_journey = [
+                (1, home_key),
+                (midpoint - 1, dom_key),
+                (midpoint + 1, home_key),
+            ]
 
         # The two structural cadences run through the canonical policy
         # (finding #0071): the medial is the binary DOUBLE-BAR slot (IAC or
@@ -203,13 +222,48 @@ class PeriodicModel(CompositionModel):
             # content_rng and stays byte-identical (these draws come AFTER every
             # legacy variant draw, so the legacy stream is untouched).
             from figuration.melody_core.melody_head import choose_head
+            from figuration.melody_core.melody_skeleton import (
+                head_reach,
+                melody_register_band,
+                plan_register_trajectory,
+            )
             head = choose_head(
                 brief=brief, span_bars=total_bars,
                 bl=bar_length(metre=brief.metre), rng=content_rng,
             )
+            # The phrase contour shape + register placement, drawn here in the
+            # planner (A005): two seeds trace different overall shapes (rise-fall vs
+            # rising vs falling vs valley) at different heights. The PLANNER then
+            # lays down each bar's register target UP FRONT, tracing this global
+            # contour across the whole piece (operator: the per-bar register base
+            # must be set by the planner to the global contour), so the executor
+            # never re-pins the line to a fixed centre.
+            contour: str = content_rng.choice(GAIT_CONTOURS)
+            register_offset: int = content_rng.choice(GAIT_REGISTER_OFFSETS)
+            density: int = content_rng.choice(GAIT_DENSITY_CHOICES)
+            lead_voice: int = figurations[0].lead_voice
+            mel_inst = scoring.assignments[lead_voice]
+            bass_inst = scoring.assignments[1 - lead_voice]
+            head_up, head_down = head_reach(intervals=head.intervals)
+            mel_lo, mel_hi = melody_register_band(
+                sounding_low=mel_inst.sounding_low,
+                sounding_high=mel_inst.sounding_high,
+                head_up=head_up, head_down=head_down,
+            )
+            register_targets: tuple[int, ...] = plan_register_trajectory(
+                contour=contour, register_offset=register_offset, n=total_bars,
+                lo=mel_lo, hi=mel_hi,
+            )
+            bass_targets: tuple[int, ...] = plan_register_trajectory(
+                contour=contour, register_offset=register_offset, n=total_bars,
+                lo=bass_inst.planning_low(), hi=bass_inst.planning_high(),
+            )
             variant = replace(
                 variant, head_name=head.name,
                 head_intervals=head.intervals, head_durations=head.durations,
+                contour=contour, register_offset=register_offset,
+                register_targets=register_targets, bass_targets=bass_targets,
+                density=density,
             )
         figurations = [
             replace(

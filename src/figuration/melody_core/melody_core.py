@@ -20,6 +20,7 @@ from common.domain import (
     Note,
     Scoring,
 )
+from common.range_guard import assert_in_range
 from figuration._emit import spell_and_emit
 from figuration.melody_core.melody_bass import derive_bass
 from figuration.melody_core.melody_fill import RawNote, fill_line
@@ -80,9 +81,13 @@ def render_melody_core(
         frame=frame,
     )
     bass_inst = scoring.assignments[bass_voice]
+    # Seat the bass in its PLANNING band (tessitura), not the sounding floor: the
+    # bass visits the bottom keys, it does not live there (operator: bass below
+    # tessitura on some seeds). Born-in-band by construction; the sounding range
+    # stays the hard bound the single-exit assert enforces.
     bass_raw: list[RawNote] = derive_bass(
-        mel_raw=mel_raw, frame=frame, bass_low=bass_inst.sounding_low,
-        bass_high=bass_inst.sounding_high,
+        mel_raw=mel_raw, frame=frame, bass_low=bass_inst.planning_low(),
+        bass_high=bass_inst.planning_high(),
     )
     get_tracer().trace_decision(
         f"L2m MelodyCore bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} "
@@ -93,4 +98,12 @@ def render_melody_core(
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
         mel_voice: _raw_tuples(notes=mel_raw), bass_voice: _raw_tuples(notes=bass_raw),
     }
-    return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
+    # Single-exit born-in-compass guard (operator law): every emitted note must
+    # sound within its voice instrument's range. A failure here is a register bug
+    # in this generator -- fix the seating at source, never fold the pitch.
+    assert_in_range(
+        notes=notes, scoring=scoring,
+        where=f"melody_core bars {spec.start_bar}-{spec.start_bar + spec.bars - 1}",
+    )
+    return notes

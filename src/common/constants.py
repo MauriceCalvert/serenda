@@ -721,6 +721,14 @@ FIGURATION_FIGURE_TRADING_DEFAULT: bool = False
 # walk machinery at a calmer note budget. All deterministic (A005); the motif
 # rhythm is COMPUTED from the partition engine, not predefined (#0073 lesson).
 GAIT_MELODY_TARGET_MIDI: int = 67        # ~G4 — the tune sings above the bass
+# Seed-drawn melodic-contour shapes for the melody core: the overall direction a
+# phrase traces. Architecture-level variety (the contour must depend on the RNG) so
+# two seeds are not both the same rise-fall arch. Realised in melody_skeleton.
+GAIT_CONTOURS: tuple[str, ...] = ("arch", "rising", "falling", "valley")
+# Seed-drawn register placements (semitones) shifting the global contour trajectory
+# within the comfortable band, so two seeds with the same contour still sit at
+# different heights. Clamped into the band by plan_register_trajectory.
+GAIT_REGISTER_OFFSETS: tuple[int, ...] = (-8, -4, 0, 4, 8)
 # The phrase arch — the melody's per-bar anchor chord tone climbs above its
 # register base to a peak near the phrase middle, then falls to the cadence (a
 # tune rises and returns, it does not wander). Seed-driven melodic variety (M2
@@ -750,6 +758,13 @@ GAIT_RHYTHM_PLANS: tuple[tuple[int, ...], ...] = (
     (0, 1, 0, 0),   # ABAA  — a contrasting second bar, then the motif settles
 )
 GAIT_MELODY_MIN_DURATION: Fraction = Fraction(1, 8)   # a tune is not faster than 1/8
+# Melody-core rhythmic DENSITY (notes per bar) drawn per piece, so two seeds differ
+# sparse-vs-busy (a flowing legato minuet vs a running one) -- a real surface
+# difference, not 3-vs-4. The core uses its own WIDER cell-count range than the
+# legacy gait (which keeps GAIT_MOTIF_COUNT_RANGE so the OFF corpus is unchanged);
+# the drawn density picks cells with that note count.
+GAIT_MELODY_CORE_COUNT_RANGE: tuple[int, int] = (2, 6)
+GAIT_DENSITY_CHOICES: tuple[int, ...] = (2, 3, 4, 6)
 # The motif: the recurring rhythmic cell that makes the melody a tune (one cell
 # per piece, restated every statement bar; a cadence bar lengthens its close).
 # A count window, not a fixed pattern — the cell is chosen from the engine.

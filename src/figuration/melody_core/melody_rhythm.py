@@ -13,6 +13,7 @@ inside this frozen interface (E001), not a structural change.
 
 from fractions import Fraction
 
+from common.constants import GAIT_MELODY_CORE_COUNT_RANGE
 from common.domain import FigurationSpec, GaitVariant
 from figuration.gait_renderer import _phrase_rhythm
 
@@ -25,9 +26,11 @@ def rhythm_plane(
     bl: Fraction,
 ) -> list[list[Fraction]]:
     """One rhythmic cell per bar of the span: the gait per-phrase rhythm
-    (strong-beat-attacking statement cells, the last bar settled), reused so the
-    melody core changes only the PITCH plane while the proven rhythm + bass
-    consonance hold."""
+    (strong-beat-attacking statement cells, the last bar settled), reused (A007)
+    but over the WIDER melody-core cell-count band and honouring the variant's
+    seed-drawn ``density`` -- so two seeds differ sparse-vs-busy, a real rhythmic
+    difference, while the proven strong-beat/bass-consonance guarantee holds."""
     return _phrase_rhythm(
         bar_length=bl, metre=metre, variant=variant, n_bars=span.bars,
+        count_range=GAIT_MELODY_CORE_COUNT_RANGE,
     )

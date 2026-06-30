@@ -24,6 +24,12 @@ from common.domain import ResolvedBrief
 from subject_generator.gestures import GestureSeed
 
 _TENTHS: int = 10  # a mined interval encodes diatonic_degree * 10 + accidental
+# Reach budget (diatonic steps): the total span a head sweeps from its anchor. A
+# head wider than this (e.g. an octave leap, span 7) cannot share the minuet
+# register with the arch + contour + development transpose without overflowing the
+# compass, and reads as a lurch in a dance tune. Excluding it is born-in-compass
+# by gesture SELECTION (the gesture-filter reach budget), not a post-hoc fix.
+_HEAD_REACH_CAP: int = 5
 _pool_cache: dict[tuple[str, ...], list[GestureSeed]] = {}
 
 
@@ -31,6 +37,17 @@ def _is_chromatic(intervals_raw: list) -> bool:
     """True if any interval carries a chromatic accidental (a non-zero ones
     place) -- such a head loses its identity under diatonic reduction."""
     return any(int(iv) - round(int(iv) / _TENTHS) * _TENTHS != 0 for iv in intervals_raw)
+
+
+def _reach(intervals: tuple[int, ...]) -> int:
+    """The total diatonic span a head sweeps from its anchor: the running sum's
+    range (highest minus lowest point). 0 for a head that never leaves the anchor."""
+    prefix = hi = lo = 0
+    for iv in intervals:
+        prefix += iv
+        hi = max(hi, prefix)
+        lo = min(lo, prefix)
+    return hi - lo
 
 
 def _minor_affinity(habitat: object) -> float | None:
@@ -73,8 +90,11 @@ def _load_pool(composers: tuple[str, ...]) -> list[GestureSeed]:
         raw = yaml.safe_load(path.read_text(encoding="ascii"))
         assert isinstance(raw, dict) and raw, f"{path}: must be a non-empty mapping of gestures"
         for name in sorted(raw):
-            if not _is_chromatic(raw[name].get("intervals_raw", [])):
-                seeds.append(_seed(name, raw[name]))
+            if _is_chromatic(raw[name].get("intervals_raw", [])):
+                continue
+            seed: GestureSeed = _seed(name, raw[name])
+            if _reach(seed.intervals) <= _HEAD_REACH_CAP:
+                seeds.append(seed)
     _pool_cache[composers] = seeds
     return seeds
 
