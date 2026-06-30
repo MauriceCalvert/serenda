@@ -62,7 +62,7 @@ from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import enumerate_rhythm_patterns
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 # render_variation is the public render entry; density_for_cycle is the public
 # density schedule the variation tests import. The leading-underscore helpers
@@ -228,6 +228,7 @@ def render_variation(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     prev_seam: tuple[int, int] | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one cycle of the ground (a FigurationSpec spanning the ground's
     bars) to Notes: the fixed ground bass under a variation melody whose density
@@ -399,7 +400,7 @@ def render_variation(
             (split, bar_end - split, walk_midi, (walk_pos % 7) + 1),
         )
 
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2v Variation cycle {cycle_index + 1}/{n_cycles} bars "
         f"{spec.start_bar}-{spec.start_bar + spec.bars - 1} in {frame_key}: "
         f"ground bass (v{bass_voice}) under {len(durs)}-note variation "

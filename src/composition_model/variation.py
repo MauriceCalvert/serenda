@@ -236,6 +236,7 @@ class VariationModel(CompositionModel):
                 spec=fg, cycle_index=cycle_index, n_cycles=n_cycles,
                 scoring=scoring, bar_length=bar_length, metre=brief.metre,
                 harmonic_grid=plan.harmonic_grid, prev_seam=prev_seam,
+                tracer=tracer,
             )
             notes.extend(cycle_notes)
             tracer.trace_render_section(spec=fg, notes=cycle_notes, plan=plan)

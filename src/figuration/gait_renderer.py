@@ -52,7 +52,7 @@ from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import enumerate_rhythm_patterns
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 # render_gait is the public entry. The leading-underscore cells and constants
 # (_statement_candidates, _CHORD_OFFSETS, ...) are private but imported by name
@@ -396,6 +396,7 @@ def render_gait(
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one gait span (a phrase run of non-cadence bars) to Notes: a
     singable melody over a light, consonant bass. See the module docstring."""
@@ -556,7 +557,7 @@ def render_gait(
             prev_bass_pos = bpos
             prev_bass_midi = pos_midi(bpos)
 
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2g Gait bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{spec.from_key}: melody (v{mel_voice}) over light bass (v{bass_voice}) "
         f"[variant motif={variant.motif_rank} cad={variant.cadence_rank} "

@@ -32,7 +32,7 @@ from figuration.melody_core.melody_skeleton import (
     goal_skeleton,
 )
 from subject_generator.gestures import GestureSeed
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 
 def _raw_tuples(
@@ -49,6 +49,7 @@ def render_melody_core(
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one periodic span as a goal-directed, head-seeded melody over the
     inherited consonant bass -- the same contract as ``render_gait``."""
@@ -89,7 +90,7 @@ def render_melody_core(
         mel_raw=mel_raw, frame=frame, bass_low=bass_inst.planning_low(),
         bass_high=bass_inst.planning_high(),
     )
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2m MelodyCore bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} "
         f"in {spec.from_key}: head={variant.head_name} "
         f"intervals={variant.head_intervals} (melody v{mel_voice} over bass "

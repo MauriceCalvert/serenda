@@ -344,11 +344,13 @@ class PeriodicModel(CompositionModel):
                 gait_notes: list[Note] = render_melody_core(
                     spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                    tracer=tracer,
                 )
             else:
                 gait_notes = render_gait(
                     spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                    tracer=tracer,
                 )
             notes.extend(gait_notes)
             tracer.trace_render_section(spec=fg, notes=gait_notes, plan=plan)

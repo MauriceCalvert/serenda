@@ -57,7 +57,7 @@ from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 from theory.harmony import parse_key
 from theory.metre import is_strong_beat_onset
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 # render_figuration is the public entry. _walk_parallel is a private helper but
 # is imported by name from the sibling figuration-family renderers (gait,
@@ -178,6 +178,7 @@ def render_figuration(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     figure_family: str,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one figuration span to Notes (figure over bass), in the
     family the lock selects (Probe 2 / prelude_probe.md S5).
@@ -196,11 +197,11 @@ def render_figuration(
     if figure_family == "chromatic":
         return _render_chromatic_span(
             spec=spec, scoring=scoring, bar_length=bar_length,
-            harmonic_grid=harmonic_grid,
+            harmonic_grid=harmonic_grid, tracer=tracer,
         )
     return _render_arpeggio_span(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
-        harmonic_grid=harmonic_grid,
+        harmonic_grid=harmonic_grid, tracer=tracer,
     )
 
 
@@ -466,6 +467,7 @@ def _render_arpeggio_span(
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """The arpeggio family (prelude_full.md S1-S3, rhythm recomputed by #0073):
     a voiced broken-chord figure in a COMPUTED rhythm with an EMERGENT MELODY on
@@ -750,7 +752,7 @@ def _render_arpeggio_span(
             )
             k = j + 1
 
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1} in {frame_key}: arpeggio "
         f"figure ({spec.lead_role}-led) with emergent melody (v{fig_voice}) over "
@@ -778,6 +780,7 @@ def _render_chromatic_span(
     scoring: Scoring,
     bar_length: Fraction,
     harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """The chromatic family (Probe 2, S5.2): each weak eighth is the
     chromatic LOWER NEIGHBOUR of the next chord tone (a semitone below it,
@@ -841,7 +844,7 @@ def _render_chromatic_span(
             voice=lower_voice, degree=(lower_base_pos % 7) + 1,
         ))
 
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2f Figuration bars {spec.start_bar}-"
         f"{spec.start_bar + spec.bars - 1} in {frame_key}: chromatic-neighbour "
         f"figure (v{upper_voice}) over held bass (v{lower_voice})"
