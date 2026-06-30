@@ -29,7 +29,7 @@ from figuration._skeleton import key_pos_midi
 from figuration.gait_renderer import _nearest_chord_tone, _walk_melody_pitches
 from figuration.melody_core.melody_skeleton import GoalNote, MelodyFrame
 from subject_generator.gestures import GestureSeed
-from subject_generator.metre import is_strong_beat_onset
+from theory.metre import is_strong_beat_onset
 
 
 @dataclass(frozen=True)

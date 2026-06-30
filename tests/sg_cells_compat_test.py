@@ -9,7 +9,7 @@ from subject_generator.cells import (
     CellCatalogue,
     build_cell_catalogue,
 )
-from subject_generator.metre import build_onset_list
+from theory.metre import build_onset_list
 
 
 def _make_cell(

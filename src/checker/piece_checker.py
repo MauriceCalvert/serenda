@@ -1,7 +1,7 @@
 """Piece-level hard-fault checker (acceptance criterion 2, v1_plan ruling 6).
 
-Checks a complete rendered piece — a flat list of Notes across all
-voices — for the four hard-fault classes:
+Checks a complete rendered piece -- a flat list of Notes across all
+voices -- for the four hard-fault classes:
 
 - parallel perfect intervals at common offsets (D013)
 - unprepared strong-beat dissonance (R015)
@@ -33,8 +33,8 @@ from common.constants import (
     PIECE_WARNING_KINDS,
 )
 from common.domain import HarmonicGrid, HarmonicSlot, Note
-from planner.harmonic_planner import natural_scale_pcs, slot_at
-from subject_generator.metre import bar_length, is_strong_beat_onset
+from theory.grid_harmony import natural_scale_pcs, slot_at
+from theory.metre import bar_length, is_strong_beat_onset
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ class PieceSection:
     """A contiguous span of the piece with an exclusive end boundary.
 
     crossing_exempt marks intentional inverted-register spans (L004:
-    invertible counterpoint — entries whose lead is the lower voice),
+    invertible counterpoint -- entries whose lead is the lower voice),
     where the voice_crossing check stays silent."""
     name:  str
     start: Fraction
@@ -70,9 +70,9 @@ class VerticalPair:
     offset `t`, the higher voice (`va`, lower index = upper staff)
     canonical-first. A rule that needs the previous vertical (parallels)
     walks consecutive items; a rule with run state (crossing) folds over
-    the sequence. The context selection that produces these — which voice
-    pairs, which offsets, what is sounding — lives in the applicator and
-    nowhere else (docs/Tier3_Design/strasheela.md §2.3)."""
+    the sequence. The context selection that produces these -- which voice
+    pairs, which offsets, what is sounding -- lives in the applicator and
+    nowhere else (docs/Tier3_Design/strasheela.md S2.3)."""
     va: int
     vb: int
     t:  Fraction
@@ -108,7 +108,7 @@ def check_piece(
     voice_bodies: per-voice physical-body id (Scoring.voice_bodies); scopes
     the voice-crossing check to shared-body voice pairs only (#0103). When
     None (partial fixtures / no scoring) every pair is treated as shared, the
-    historic keyboard behaviour — so the keyboard corpus is unchanged.
+    historic keyboard behaviour -- so the keyboard corpus is unchanged.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -118,7 +118,7 @@ def check_piece(
     for n in notes:
         assert n.duration > Fraction(0), (
             f"check_piece: non-positive duration {n.duration} at onset {n.onset} "
-            f"voice {n.voice} — fix the renderer, not the checker (D008)"
+            f"voice {n.voice} -- fix the renderer, not the checker (D008)"
         )
 
     by_voice: dict[int, list[Note]] = _split_by_voice(notes=notes)
@@ -183,7 +183,7 @@ def _check_cross_relations(
 ) -> list[PieceFault]:
     """R014 class 4 (v1_3_plan item 6): a raised diatonic in one voice
     against its natural form in another voice inside the same slot
-    window — the false-relation class the third listening flagged.
+    window -- the false-relation class the third listening flagged.
     Generation prevents these (spell_lines coordination); this guard
     proves it (a validator that has never failed proves nothing)."""
     faults: list[PieceFault] = []
@@ -224,16 +224,16 @@ def _check_voice_crossing(
     sections: list[PieceSection] | None,
     voice_bodies: dict[int, str] | None = None,
 ) -> list[PieceFault]:
-    """L004 (v1_3_plan item 7): persistent crossing — the lower-index
+    """L004 (v1_3_plan item 7): persistent crossing -- the lower-index
     voice sounding BELOW the higher-index voice for at least half a
-    bar — outside crossing_exempt sections (intentional invertible
+    bar -- outside crossing_exempt sections (intentional invertible
     counterpoint). The #0015 interlocked-register class.
 
     Topology-scoped (#0103, FD-12): crossing is a fault only between two
     voices that ride the SAME physical body (a keyboard's two hands lose
     their hand identity, #0015). Voices on distinct bodies (a consort) each
     ride an independent instrument, where register inversion is idiomatic
-    counterpoint, not a fault — so the rule visits shared-body pairs only.
+    counterpoint, not a fault -- so the rule visits shared-body pairs only.
     `voice_bodies` None keeps the historic all-pairs (keyboard) behaviour."""
     from common.constants import VOICE_CROSSING_MIN_BAR_FRACTION
 
@@ -290,7 +290,7 @@ def _shared_body_pair_selector(
     """The pair_selector the crossing check applies its rule over: shared-body
     voice pairs only (#0103). Two voices share a body iff `voice_bodies` maps
     them to the same id (`Scoring.voice_bodies`). When `voice_bodies` is None
-    (partial fixtures / no scoring) every pair is shared — the historic
+    (partial fixtures / no scoring) every pair is shared -- the historic
     all-pairs keyboard behaviour, so the keyboard corpus is byte-identical."""
     if voice_bodies is None:
         return _all_voice_pairs
@@ -388,12 +388,12 @@ def _check_chromatic_warrant(
 ) -> list[PieceFault]:
     """Amended L007/L010 (OD-1/B2; figural amendment 2026-06-22): a sounded
     pitch outside its slot's natural scale is licensed as a raised diatonic
-    the slot requires (raised_natural_pcs — leading tones under functioning
+    the slot requires (raised_natural_pcs -- leading tones under functioning
     dominants) or the melodic-minor 6th (the HARMONIC warrant), OR as a brief
-    FIGURAL chromatic tone — a passing/neighbour note that steps by a semitone
+    FIGURAL chromatic tone -- a passing/neighbour note that steps by a semitone
     to a harmonically licit pitch in the adjacent same-voice note (the
     chromatic passing tone / chromatic neighbour the prelude figure idiom
-    needs, prelude_probe.md §5.2). A sustained chromatic note
+    needs, prelude_probe.md S5.2). A sustained chromatic note
     (> FIGURAL_CHROMATIC_MAX_DURATION) is a harmonic member, not figuration,
     and still requires the harmonic warrant. Anything else is unwarranted
     chromaticism."""
@@ -443,7 +443,7 @@ def _steps_to_licit(
     harmonic_grid: HarmonicGrid,
 ) -> bool:
     """True iff vnotes[j] exists, sits a semitone from *n*, and is itself a
-    harmonically licit pitch at its own slot — i.e. *n* resolves (or is
+    harmonically licit pitch at its own slot -- i.e. *n* resolves (or is
     approached) by a semitone to a licit tone (the figural-chromatic warrant)."""
     if not 0 <= j < len(vnotes):
         return False
@@ -464,7 +464,7 @@ def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
         for i in range(len(vnotes) - 1):
             assert vnotes[i].onset + vnotes[i].duration <= vnotes[i + 1].onset, (
                 f"check_piece: overlapping notes in voice {voice} at onsets "
-                f"{vnotes[i].onset} and {vnotes[i + 1].onset} — a voice is "
+                f"{vnotes[i].onset} and {vnotes[i + 1].onset} -- a voice is "
                 f"monophonic; fix the renderer (D008)"
             )
     return by_voice
@@ -602,8 +602,8 @@ def _sounding_walk(
     non-overlapping (the monophonic-voice invariant `_split_by_voice`
     asserts). One monotonic pointer then replaces `_note_sounding_at`'s
     per-position linear scan, so a common-offset walk over n attacks is O(n),
-    not O(n²). Byte-identical: at each position it yields exactly the note (or
-    None) `_note_sounding_at` would — a note sounds at *t* iff
+    not O(n2). Byte-identical: at each position it yields exactly the note (or
+    None) `_note_sounding_at` would -- a note sounds at *t* iff
     `onset <= t < onset + duration`, so a note ending exactly at *t* is past."""
     out: list[Note | None] = []
     i: int = 0
@@ -621,7 +621,7 @@ def _pair_common_offsets(
 ) -> list[Fraction]:
     """All attack onsets of either voice where both voices are sounding.
 
-    D013: parallels are checked at common offsets — when one voice
+    D013: parallels are checked at common offsets -- when one voice
     sustains while the other attacks, they share an offset that is not
     an attack of the sustaining voice. Checking attacks alone misses
     these cases.
@@ -663,7 +663,7 @@ def is_parallel_perfect_pair(
 
 # ---------------------------------------------------------------------------
 # The simultaneous-pair applicator (Strasheela ForSimultaneousPairs,
-# docs/Tier3_Design/strasheela.md §2.3): one place that selects which
+# docs/Tier3_Design/strasheela.md S2.3): one place that selects which
 # voice pairs and which common offsets a vertical rule sees.
 # ---------------------------------------------------------------------------
 
@@ -679,7 +679,7 @@ def _all_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
 
 
 def _adjacent_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
-    """Index-adjacent voice pairs only — the spacing ceiling is a
+    """Index-adjacent voice pairs only -- the spacing ceiling is a
     neighbouring-voice contract, not an all-pairs one."""
     return list(zip(voices, voices[1:]))
 
@@ -692,14 +692,14 @@ def _verticals_for_pair(
 ) -> list[VerticalPair]:
     """The common-offset walk for one voice pair (D013): every offset
     where both voices sound, in time order. The single locus of the
-    sustain-aware sampling — `find_pair_parallels` (the at-source
+    sustain-aware sampling -- `find_pair_parallels` (the at-source
     generator authority) and `for_simultaneous_pairs` (the checker
     applicator) both consume it, so neither can drift back to attack-only
     sampling independently."""
     # One merged walk yields the common offsets AND the sounding notes
     # together (the old form recomputed `_note_sounding_at` here for offsets
-    # `_pair_common_offsets` had already probed): O(n), not O(n²), and
-    # byte-identical — same offsets, same notes, same order.
+    # `_pair_common_offsets` had already probed): O(n), not O(n2), and
+    # byte-identical -- same offsets, same notes, same order.
     attacks: list[Fraction] = sorted(
         {n.onset for n in a_notes} | {n.onset for n in b_notes}
     )
@@ -719,12 +719,12 @@ def for_simultaneous_pairs(
     pair_selector: Callable[[list[int]], list[tuple[int, int]]] = _all_voice_pairs,
 ) -> list[PieceFault]:
     """Apply `rule` once per voice pair, handing it that pair's sequence
-    of common-offset verticals (docs/Tier3_Design/strasheela.md §2.3).
+    of common-offset verticals (docs/Tier3_Design/strasheela.md S2.3).
 
     The Strasheela `ForSimultaneousPairs` interface (context-selector,
-    rule): the context selection — which voice pairs (`pair_selector`),
+    rule): the context selection -- which voice pairs (`pair_selector`),
     which common offsets, what is sounding there, higher-voice-canonical-
-    first — lives HERE, in exactly one place (A007, D013). Each vertical
+    first -- lives HERE, in exactly one place (A007, D013). Each vertical
     rule shrinks to its body: a per-offset test (spacing), a consecutive-
     vertical test (parallels), or a fold with run state (crossing).
     `_pair_common_offsets` / `_note_sounding_at` are the internals of this
@@ -776,7 +776,7 @@ def find_pair_parallels(
     va: int = 0,
     vb: int = 1,
 ) -> list[PieceFault]:
-    """Realised-pitch D013 detector over a two-voice note list — the
+    """Realised-pitch D013 detector over a two-voice note list -- the
     SINGLE authority shared with check_piece (D010 "guards detect,
     generators prevent"; D008 "no downstream fixes"). The generators
     call this AT SOURCE to reject a pitch choice that parallels in the
@@ -896,7 +896,7 @@ def _voice_leap_isolated(
 ) -> bool:
     """True when the note sounding at *position* ATTACKS there and is both
     approached and left by leap (or has no contiguous step neighbour on
-    either side) — a melodically isolated note, neither a passing/neighbour
+    either side) -- a melodically isolated note, neither a passing/neighbour
     tone nor a suspension.
 
     R015 forgives a vertical dissonance when EITHER voice treats it (one
@@ -931,7 +931,7 @@ def _check_exposed_seconds(
     metre: tuple[int, int],
 ) -> list[PieceFault]:
     """#0062: a literal vertical 2nd on a WEAK beat where at least one voice
-    is leap-isolated — an exposed clang the strong-beat-scoped R015 check
+    is leap-isolated -- an exposed clang the strong-beat-scoped R015 check
     (`_check_strong_beat_dissonance`) never sees and whose either-voice
     lenience would wrongly forgive. A warning (D012): passing/neighbour 2nds
     stay free; this fires only on the isolated-leap sub-class."""
@@ -968,7 +968,7 @@ def _check_exposed_pair(
         na: Note | None = _note_sounding_at(vnotes=a_notes, position=t)
         nb: Note | None = _note_sounding_at(vnotes=b_notes, position=t)
         assert na is not None and nb is not None, "common offset lost a note"
-        # A LITERAL adjacent second only — the muddy close clash the ear
+        # A LITERAL adjacent second only -- the muddy close clash the ear
         # catches, not a compound 9th and not the wider dissonances (4ths,
         # 7ths) that are idiomatic in passing on a weak beat.
         if not (0 < abs(na.pitch - nb.pitch) <= PIECE_STEP_MAX_SEMITONES):

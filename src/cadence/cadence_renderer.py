@@ -26,15 +26,15 @@ from common.constants import (
     CADENCE_TYPES,
 )
 from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
-from planner.harmonic_planner import spell_lines
-from subject_generator.harmony import (
+from theory.grid_harmony import spell_lines
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
     parse_key,
 )
-from subject_generator.metre import bar_length
-from subject_generator.sg_constants import VALID_DURATIONS
+from theory.metre import bar_length
+from theory.sg_constants import VALID_DURATIONS
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

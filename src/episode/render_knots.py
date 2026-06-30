@@ -30,7 +30,7 @@ from episode.voice_leading import (
     dissonance_class,
     is_crossed,
 )
-from planner.harmonic_planner import (
+from theory.grid_harmony import (
     chord_context_at_onsets,
     chord_degrees_in_frame,
     leading_tone_context_at_onsets,
@@ -38,7 +38,7 @@ from planner.harmonic_planner import (
     slot_at,
 )
 from tracer import get_tracer
-from subject_generator.harmony import (
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
@@ -251,7 +251,7 @@ def _slot_root_third_degrees(
     frame_key: str,
 ) -> frozenset[int]:
     """The slot chord's root and third as 1-based degrees of
-    *frame_key*'s natural scale — the #0017 re-derivation targets (the
+    *frame_key*'s natural scale -- the #0017 re-derivation targets (the
     fifth is excluded so re-derived knots carry the chord's identity,
     not its hollow frame). Raised chord pcs map to their natural
     degree, as in chord_degrees_in_frame. Falls back to the full chord
@@ -299,12 +299,12 @@ def _decouple_locked_knots(
 ) -> list[EpisodeKnot]:
     """#0017: a follower whose knots copy the leader's contour at one
     constant offset (octave doubling included as offset 0) pins the
-    solver into planing — no cost can escape a pinned position, so a
+    solver into planing -- no cost can escape a pinned position, so a
     densely knotted follower renders as faux-bourdon. When more than
     half the knots sit at a single offset from the resampled leader,
     every knot is re-derived from its slot's chord tones: the nearest
     root or third on the follower's own SIDE of the leader (below for
-    the lower voice, above for the upper — L004), never closer than a
+    the lower voice, above for the upper -- L004), never closer than a
     third, with consecutive knots forbidden to repeat a pitch level.
     The vertical interval then varies with the harmony instead of
     photocopying the contour (D004), and every knot is a chord tone
@@ -370,10 +370,10 @@ def _decouple_locked_knots(
         # in a row are parallel octaves no solver pass can undo), and
         # never form the mode's TRITONE pair with the leader (v1_5
         # N5: a pinned B-over-F vertical is harmonically warranted by
-        # the dominant but audibly exposed — the fifth listening's
+        # the dominant but audibly exposed -- the fifth listening's
         # "weird intervals").
-        # Target degrees relax in tiers — root/third, full chord, any
-        # degree — because keeping the original knot would reinstate
+        # Target degrees relax in tiers -- root/third, full chord, any
+        # degree -- because keeping the original knot would reinstate
         # the doubling this function exists to break.
 
         def knot_safe(pl: int) -> bool:

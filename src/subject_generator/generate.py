@@ -1,4 +1,4 @@
-"""CP-SAT subject generation pipeline — orchestration only."""
+"""CP-SAT subject generation pipeline -- orchestration only."""
 
 import logging
 import random
@@ -20,7 +20,7 @@ from subject_generator.cells import (
     build_cell_catalogue,
 )
 from subject_generator.codetta import generate_codetta
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     ASCENDING_BONUS,
     FIGURE_WEIGHT,
     LEAP_BONUS,
@@ -44,15 +44,15 @@ from subject_generator.countersubject import (
     generate_countersubject,
 )
 from subject_generator.gestures import gesture_seeds
-from subject_generator.harmony import (
+from theory.harmony import (
     answer_pitch_levels,
     line_seats_in_compass,
     max_diatonic_span_for_semitones,
 )
 from subject_generator.kopfmotiv import search_kopfmotiv
-from subject_generator.sg_constants import GESTURE_POOL_BIAS
+from theory.sg_constants import GESTURE_POOL_BIAS
 from subject_generator.layer1_harmony import build_harmonic_skeleton
-from subject_generator.metre import bar_length, build_onset_list
+from theory.metre import bar_length, build_onset_list
 from subject_generator.objective import (
     KopfmotivCandidate,
     PairQualityScore,
@@ -84,7 +84,7 @@ def _compass_span_budget(brief: ResolvedBrief) -> int | None:
     #0098 / R014 / A006: a consort voice rides a narrow monophonic instrument
     (a recorder spans ~23 semitones). The line-span constants are calibrated
     for the keyboard's wide union and let a subject span past a recorder's
-    compass at every octave — a range the forces cannot play. When the natural
+    compass at every octave -- a range the forces cannot play. When the natural
     subject genuinely cannot be octave-seated in the narrowest scored voice,
     the fallback re-span pass binds the span budget to that voice's compass so
     the generator emits a narrower, seatable subject. Reached through the
@@ -107,7 +107,7 @@ def _clamp_to_budget(constant: int, brief: ResolvedBrief, clamp_span: bool) -> i
     Least intervention (the held first attempt's regression fix): the natural
     pass (`clamp_span=False`) is byte-identical to the keyboard for every
     forces, so a consort subject that already seats in the recorder (seed 42)
-    is generated EXACTLY as before — no soft target, no hard cap pulls it
+    is generated EXACTLY as before -- no soft target, no hard cap pulls it
     narrower and squeezes the voices into parallels. The clamp engages only
     when `generate` has proven the natural pair does not seat, and then only
     tightens (`min(constant, budget)`)."""
@@ -129,15 +129,15 @@ def _pair_seats_in_forces(
     voice in the HOME key (#0098)? True for the keyboard (no scored compass
     binds it) and for a consort subject that already fits the recorder (e.g.
     seed 42); False only when the subject is genuinely wider than, or
-    grid-straddles, a voice's compass in the exposition key — the case that
+    grid-straddles, a voice's compass in the exposition key -- the case that
     needs the fallback re-span.
 
     The exposition states the subject and its octave answer in the HOME key
     across the voices, so the home key is the binding seat test: a subject that
     seats there seats both itself and its octave answer (`line_seats_in_compass`
     tries every integer-octave placement). The later journey-key restatements
-    are octave-seated by the register selection (#0079) per voice — that
-    placement, not the subject's home-key span, owns their seating — so the
+    are octave-seated by the register selection (#0079) per voice -- that
+    placement, not the subject's home-key span, owns their seating -- so the
     home-key test is the faithful generator-side signal. Seeds 42/13 (the
     in-compass subjects, 0 range in the composed piece) seat here; seeds 7/256
     (genuinely too wide) do not, in the home key, in every voice."""
@@ -170,7 +170,7 @@ def _generate_raw(
     Returns the first subject that passes the INTERNAL gates (the
     attack-sampled PR-011/012 pair gate among them). The public
     `generate` wraps this with the D013/R015 common-offset statement
-    walk (v1_3_plan item 11, ruling B) — call that, not this.
+    walk (v1_3_plan item 11, ruling B) -- call that, not this.
 
     `clamp_span` (#0098): the fallback re-span pass. Default False is the
     natural, master-identical generation; True tightens the span budget to the
@@ -271,7 +271,7 @@ def _prepare_seed(
         _logger.warning("No Kopfmotiv rhythm patterns for seed %d", seed)
         return None
     # Phase S S1 (v1_5 OD-A route c, wire-but-zeroed): at the default
-    # bias 0 the gesture path is NOT instantiated — no rng draws, no
+    # bias 0 the gesture path is NOT instantiated -- no rng draws, no
     # pool change, byte-identical v8. A non-zero bias admits the
     # head-gesture vocabulary as candidate seeds through the same
     # gates.
@@ -609,7 +609,7 @@ def _try_candidate(
         # #0076: a voice_count >= 3 genre needs cs2 for its third voice
         # (the three_part_exposition recipe states counter_subject_2). A
         # candidate whose cs2 solve failed cannot satisfy it, so REJECT it
-        # and keep searching — mirroring the cs1-infeasible skip above —
+        # and keep searching -- mirroring the cs1-infeasible skip above --
         # rather than returning a pair the recipe will abort on downstream
         # (D010 prevent at source, not a downstream patch). Two-voice genres
         # never enter the cs2 block, so this is inert for them.
@@ -787,7 +787,7 @@ MAX_LINE_SPAN_DIATONIC: int = LINE_SPAN_SAFETY_CEILING
 
 # The octave-invariant hard faults the statement walk always rejects on:
 # parallels survive any octave anchoring, an unprepared dissonance is a
-# clang at any transposition. A crossed minor 2nd is NOT here — check_piece
+# clang at any transposition. A crossed minor 2nd is NOT here -- check_piece
 # does not emit it (the clash is stepwise, so #0062's leap-isolation test
 # never fires), and a crossing's quality (major vs minor 2nd) is mode-
 # dependent, so unlike these it is NOT judged across every journey mode but
@@ -809,9 +809,9 @@ def _realise_statement_notes(
 ) -> list:
     """Realise the canonical (upper = subject oct 5, lower = cs oct 4)
     statement in *key*. The ONE realiser the gate and CS selection both use,
-    so they cannot drift on the anchor — load-bearing because crossing is
+    so they cannot drift on the anchor -- load-bearing because crossing is
     octave-sensitive (parallels are not)."""
-    from subject_generator.harmony import realise_statement_voices
+    from theory.harmony import realise_statement_voices
     return realise_statement_voices(
         voices=[
             (list(subject_degrees), list(subject_durations), list(subject_pitch_levels), 5),
@@ -838,7 +838,7 @@ def _realise_pair_statement(pair: GeneratedSubjectPair, key: str) -> list:
 
 def _crossed_minor_seconds(notes: list) -> list:
     """Vertical minor 2nds (a semitone) where the lower-role voice (1, the
-    countersubject) crosses ABOVE the upper-role voice (0, the subject) —
+    countersubject) crosses ABOVE the upper-role voice (0, the subject) --
     the harsh 'wrong-side' semitone the ear flags (#0067, seed 44 bar 2.5).
 
     The discriminator the ear uses, confirmed across the M0 batch: an
@@ -847,7 +847,7 @@ def _crossed_minor_seconds(notes: list) -> list:
     check_piece misses it because the notes are stepwise (no leap isolation,
     so the #0062 detector is silent), which is why this lives in the gate.
 
-    Sampled at every onset — the sounding sonority changes only at attacks —
+    Sampled at every onset -- the sounding sonority changes only at attacks --
     so a clash where one voice sustains under the other's attack is caught.
     Returns a PieceFault per offending offset so the gate and its rejection
     log treat it like any other intrinsic statement fault."""
@@ -869,7 +869,7 @@ def _crossed_minor_seconds(notes: list) -> list:
                 voices=(0, 1),
                 detail=(
                     f"crossed minor 2nd: countersubject (v1, {lower.pitch}) a "
-                    f"semitone ABOVE the subject (v0, {upper.pitch}) — the harsh "
+                    f"semitone ABOVE the subject (v0, {upper.pitch}) -- the harsh "
                     f"'wrong-side' clash the ear flags (#0067)"
                 ),
             ))
@@ -1007,7 +1007,7 @@ def _attempt_pair(
     cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
     # #0098: on the natural pass the safety ceiling is MAX_LINE_SPAN_DIATONIC
     # (byte-identical); on the re-span pass it tightens to the scored consort
-    # compass, the last line of R014 defence — a pair wider than the tightest
+    # compass, the last line of R014 defence -- a pair wider than the tightest
     # voice's compass is genuinely unplayable (no octave seats it), rejected at
     # generation, not written off the instrument.
     span_ceiling: int = _clamp_to_budget(
@@ -1133,14 +1133,14 @@ def generate(
     production default; that would turn slow-success into fast-failure
     batch-wide.
 
-    #0098 (least intervention): the FIRST pass is unclamped — byte-identical to
+    #0098 (least intervention): the FIRST pass is unclamped -- byte-identical to
     the keyboard for any forces. For scored consort forces, if that natural
     pair's subject does not octave-seat in every recorder voice
     (`_pair_seats_in_forces`), and only then, a SECOND pass re-spans with the
     span budget bound to the tightest voice's compass (R014, A006), yielding a
     narrower seatable subject. A consort subject that already fits the recorder
     (seed 42) never reaches the second pass, so it is generated exactly as
-    master does — no soft target reshapes it into the voices' parallels."""
+    master does -- no soft target reshapes it into the voices' parallels."""
     attempts: int = MAX_PAIR_ATTEMPTS if max_attempts is None else max_attempts
     assert attempts >= 1, (
         f"max_attempts must be >= 1, got {attempts}; the retry budget "

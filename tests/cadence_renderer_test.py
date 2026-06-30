@@ -423,7 +423,7 @@ def check_cadenza_finale_lands_tonic_on_downbeat() -> None:
     for a full bar, in BOTH metres -- the property that makes the final outweigh
     every interior joint (the interior stamps deliberately do not; e.g.
     cadenza_doppia lands the tonic off the downbeat)."""
-    from subject_generator.metre import bar_length
+    from theory.metre import bar_length
     for name in ("cadenza_finale", "cadenza_piana", "cadenza_grande"):
         for metre in (METRE, METRE_3_4):
             template = load_cadence_template(
@@ -488,7 +488,7 @@ def check_cadenza_grande_clean_and_lands_downbeat() -> None:
     the dominant would land a strong-beat 7th). A flat soprano octave keeps the
     six-note descent in one register so the stamp checks the template's own
     verticals."""
-    from subject_generator.metre import bar_length
+    from theory.metre import bar_length
     for metre in (METRE, METRE_3_4):
         template = load_cadence_template(
             templates_path=TEMPLATES, name="cadenza_grande", metre=metre,
@@ -516,7 +516,7 @@ def check_final_landing_property_rejects_offbeat_tonic(tmp_path: Path) -> None:
     """Falsifiability: a finale-shaped template whose tonic lands off the
     downbeat (a half-note on beat 3, like the interior doppia) must NOT satisfy
     downbeat+full-bar -- proving the landing property bites."""
-    from subject_generator.metre import bar_length
+    from theory.metre import bar_length
     offbeat = (
         "bad_finale:\n"
         '  "4/4":\n'

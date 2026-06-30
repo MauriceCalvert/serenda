@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     VALID_DURATIONS,
 )
 

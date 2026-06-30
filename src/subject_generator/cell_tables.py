@@ -10,11 +10,11 @@ from subject_generator.cells import (
     COMPLEMENTARITY_MIN_FRACTION,
     Cell,
 )
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CELL_TABLE_MAX_CELLS,
     SLOTS_PER_WHOLE_NOTE,
 )
-from subject_generator.harmony import (
+from theory.harmony import (
     degree_distance,
     wrap_degree,
 )
@@ -59,7 +59,7 @@ def build_cell_tables(
     bar_length: Fraction,
 ) -> CellTables:
     """Build vertical compatibility + horizontal chaining tables for episode cells."""
-    from subject_generator.harmony import combined_safe_intervals
+    from theory.harmony import combined_safe_intervals
     safe_set: frozenset[int] = combined_safe_intervals(distances=inversion_distances)
 
     # Cap cell count for O(n^2) scalability.

@@ -7,7 +7,7 @@ from common.domain import (
     IntervalVocabulary,
     ResolvedBrief,
 )
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     VALID_DURATIONS,
 )
 from subject_generator.transform import (
@@ -72,7 +72,7 @@ def _make_brief(
 
 def check_inversion_reverses_intervals() -> None:
     """Inversion of [1,2,3] around pivot=1 has negated intervals."""
-    from subject_generator.harmony import degree_distance
+    from theory.harmony import degree_distance
     degrees: tuple[int, ...] = (1, 2, 3)
     durations: tuple[Fraction, ...] = (Fraction(1, 4), Fraction(1, 4), Fraction(1, 4))
     result: TransformResult | None = apply_transform(

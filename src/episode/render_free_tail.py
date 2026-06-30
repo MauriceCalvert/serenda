@@ -55,13 +55,13 @@ from episode.rhythm_transform import (
     TransformSpec,
     TransformedGrid,
 )
-from planner.harmonic_planner import (
+from theory.grid_harmony import (
     chord_degrees_in_frame,
     natural_scale_pcs,
     slot_at,
 )
 from tracer import get_tracer
-from subject_generator.harmony import diatonic_pos_to_midi
+from theory.harmony import diatonic_pos_to_midi
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -130,7 +130,7 @@ def _render_free_tail(
             ),
         )
 
-        # Grids from skeleton durations — keeps the rhythmic profile
+        # Grids from skeleton durations -- keeps the rhythmic profile
         # of the kopfmotiv and CS but with all positions free (no pinned
         # pitches).  Only the two endpoints are knots.
         # #0042: the tail inherits the LAST repetition's rhythm transform
@@ -153,7 +153,7 @@ def _render_free_tail(
             tail_onset=tail_onset, episode_end=episode_end,
         )
         # #0024: the follower's tail grid must cover the same span as
-        # the leader's — the tiler fills [tail_onset, episode_end] for
+        # the leader's -- the tiler fills [tail_onset, episode_end] for
         # both, so the lower voice is never left silent for the remainder.
         follower_free_grid: TransformedGrid = _tiled_tail_grid(
             base_durations=spec.skeleton.lower_durations,
@@ -167,7 +167,7 @@ def _render_free_tail(
         ff_last: Fraction = follower_free_grid.positions[-1][0]
 
         # Functional targets at the joint (Phase H item 3): the
-        # directed tail lands on the grid's chord at the episode end —
+        # directed tail lands on the grid's chord at the episode end --
         # the lower voice on the chord ROOT (root motion argued at the
         # phrase joint), the upper voice on the nearest chord tone.
         # Register intent is preserved: snapping moves a target by at
@@ -297,7 +297,7 @@ def _render_free_tail(
                         f"the checker (#0008)"
                     )
 
-        # Leader free tail — two endpoint knots, everything else free
+        # Leader free tail -- two endpoint knots, everything else free
         ft_l_knots: list[EpisodeKnot] = [
             EpisodeKnot(onset=lf_first, degree=upper_open,
                         pitch_level=start_upper_pl),
@@ -334,7 +334,7 @@ def _render_free_tail(
             figure_history=figure_history, bass_voice=bottom_voice,
         )
 
-        # Follower free tail — a dominant pedal when the whole tail lies
+        # Follower free tail -- a dominant pedal when the whole tail lies
         # inside a prep zone (Phase H item 4), else co-optimised with the
         # leader via the joint pair solve (#0057). The directed tail
         # decorates both voices with diminution exactly like a repetition;

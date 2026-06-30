@@ -1,7 +1,7 @@
 """The shared figuration-family spell-and-emit tail (#0088 Wave 1, A007).
 
-The three figuration-family renderers — figuration_renderer (arpeggio /
-chromatic), gait_renderer and ground_renderer — each accumulate the same
+The three figuration-family renderers -- figuration_renderer (arpeggio /
+chromatic), gait_renderer and ground_renderer -- each accumulate the same
 intermediate form: a per-voice list of ``(onset, duration, natural_midi,
 degree)`` tuples, pre-spelling. They then finish identically: sort each voice
 by onset, run the grid-driven chromatic ``spell_lines`` over both voices
@@ -17,7 +17,7 @@ package rather than common/.
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, Note
-from planner.harmonic_planner import spell_lines
+from theory.grid_harmony import spell_lines
 
 # The pre-spelling accumulator each renderer fills: voice index -> list of
 # (onset, duration, natural_midi, degree) in attack order.

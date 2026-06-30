@@ -19,9 +19,9 @@ from common.domain import (
     PairedSkeleton,
     Scoring,
 )
-from subject_generator.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
-from subject_generator.harmony import compute_pitch_levels, parse_key
-from subject_generator.metre import bar_length as compute_bar_length, build_onset_list
+from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
+from theory.harmony import compute_pitch_levels, parse_key
+from theory.metre import bar_length as compute_bar_length, build_onset_list
 from episode.rhythm_transform import load_transforms, select_transform
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -477,7 +477,7 @@ def _compute_fragmentation_schedule(
     - n_reps >= 4, scope "extended": penultimate stays full (for augmentation).
     - Tension acceleration (v1.1 item 3b): at tension >=
       FRAGMENTATION_TENSION_THRESHOLD every repetition after the first
-      is fragmented — shorter cells, more frequent restarts, rising
+      is fragmented -- shorter cells, more frequent restarts, rising
       urgency toward the climax.
     """
     full: int = len(skeleton.upper_degrees)
@@ -609,7 +609,7 @@ def split_gaps_at_journeys(
     against the other key's grid slots (unwarranted_chromatic
     batch-wide on the Am pieces when first observed). Each
     sub-episode gets its own frame, register anchor and drift
-    budget — the fabric runs through the joint, re-anchored, with no
+    budget -- the fabric runs through the joint, re-anchored, with no
     cadence and no entry, which is what a passing modulation IS.
     """
     out: list[tuple[int, int]] = []
@@ -738,7 +738,7 @@ def _assign_octaves(
     # matching diatonic_pos_to_midi (the renderer, exordium writer, and
     # all planners). The earlier 12 * octave formula here was one octave
     # off from the renderer's interpretation of EpisodeSpec.opening_octave
-    # — masked while demo registers were wide, exposed by per-hand
+    # -- masked while demo registers were wide, exposed by per-hand
     # registers asserting in compute_diatonic_bounds.
     for i, deg in enumerate(degrees):
         sem_off: int = root_pc + sem_table[deg]
@@ -836,7 +836,7 @@ def _compute_octaves(
             register=register[follower],
         )
 
-    # Interior (middle) voices have no skeleton line — they are layered as a
+    # Interior (middle) voices have no skeleton line -- they are layered as a
     # computed free line against the frozen outer pair (three_voice_texture.md
     # T1b sub-step 3, D005). They still need an anchor octave for the layering
     # solve's pl-zero reference; anchor each on the tonic (degree 1) inside its
@@ -916,13 +916,13 @@ def plan_episodes(
         # 4. Repetition count
         available: Fraction = gap_bars * bl
         # floor: guarantees total_planned <= available.  The renderer
-        # extends the last repetition's grid to fill any remainder —
+        # extends the last repetition's grid to fill any remainder --
         # the solver stretches the final statement naturally.
         n_reps: int = max(1, int(available / skeleton.total_duration))
 
         # Sequential drift cap (v1_5 N4): every repetition transposes
         # by trans_interval, so the cumulative drift is
-        # |trans| * (n_reps - 1) — unbounded on the long gaps the
+        # |trans| * (n_reps - 1) -- unbounded on the long gaps the
         # OD-B cadence demotion creates, and a long sequence dove a
         # fifth below the instrument (knots widen the solver's range).
         # Bach sequences run 2-4 statements and then change fabric:
@@ -1025,7 +1025,7 @@ def plan_episodes(
         # 7. Lead of the skeleton's outer pair alternates between the two
         # outer voices, starting at the bottom voice. For two voices that is
         # {1, 0}; for a three-voice consort {2, 0} (the middle voice is
-        # layered, not a skeleton line — three_voice_texture.md T1b).
+        # layered, not a skeleton line -- three_voice_texture.md T1b).
         lead_voice: int = (voice_count - 1) if gap_idx % 2 == 0 else 0
 
         # 8. Register and octaves
@@ -1038,7 +1038,7 @@ def plan_episodes(
             voice_count=voice_count, lead_voice=lead_voice,
         )
 
-        # Follower schedule: placeholder — mirrors leader for now.
+        # Follower schedule: placeholder -- mirrors leader for now.
         # The planner should eventually choose complementary transforms.
         follower_schedule: tuple[str, ...] = transform_schedule
 

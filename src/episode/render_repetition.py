@@ -66,7 +66,7 @@ from episode.rhythm_transform import (
 )
 from episode.voice_leading import is_crossed
 from tracer import get_tracer
-from subject_generator.harmony import (
+from theory.harmony import (
     diatonic_pos_to_midi,
     wrap_degree,
 )
@@ -124,7 +124,7 @@ def _render_repetition(
     n_notes: int = spec.fragmentation_schedule[r]
 
     # A repetition lying wholly inside a dominant-prep zone gets a
-    # pedal follower (Phase H item 4) — and the pedal belongs in
+    # pedal follower (Phase H item 4) -- and the pedal belongs in
     # the BASS: when the planned leader is the lower voice, roles
     # swap for this repetition so the sequence material rides above
     # the dominant pedal, not under it.

@@ -1,4 +1,4 @@
-"""Entry renderer — stamps an EntrySpec into absolute-time Notes.
+"""Entry renderer -- stamps an EntrySpec into absolute-time Notes.
 
 Renders development and peroration entries (the exposition is rendered
 by the exordium recipe machinery). Pitch realisation is L025-explicit:
@@ -28,8 +28,8 @@ from common.treatment_table import (
     fragment_head_size,
 )
 from episode.render_grids import best_octave_shift_into_compass
-from planner.harmonic_planner import spell_lines
-from subject_generator.harmony import (
+from theory.grid_harmony import spell_lines
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
@@ -39,7 +39,7 @@ from subject_generator.harmony import (
 _logger: logging.Logger = logging.getLogger(__name__)
 
 # Treatment parameters come from data/treatments/treatments.yaml
-# (v1_4 M7, OD-6) — they were duplicated here as literals (L017).
+# (v1_4 M7, OD-6) -- they were duplicated here as literals (L017).
 FRAGMENT_NOTES: int = fragment_head_size()
 FRAGMENT_FOLLOWER_DELAY: Fraction = fragment_follower_delay()
 FRAGMENT_SEQUENCE_SHIFT: int = -1             # diatonic steps per repetition
@@ -61,7 +61,7 @@ def _emit_line(
     (spell_lines, v1_3_plan item 4) so the voices agree on one mode
     per slot.
 
-    anacrusis (v1.2 Phase R item 6): the entrance breath — the FIRST
+    anacrusis (v1.2 Phase R item 6): the entrance breath -- the FIRST
     note is delayed and shortened by this amount; every later onset is
     unchanged, so line totals and two-voice alignment are preserved.
     A first note no longer than the breath takes a half-length breath
@@ -98,26 +98,21 @@ def _inverted_degrees(pair: GeneratedSubjectPair) -> list[int]:
     return [((2 * anchor - d - 1) % 7) + 1 for d in pair.subject_degrees]
 
 
-def render_entry(
+def _emit_treatment(
     spec: EntrySpec,
     pair: GeneratedSubjectPair,
-    bar_length: Fraction,
-    harmonic_grid: HarmonicGrid | None = None,
-    anacrusis: Fraction = Fraction(0),
-    scoring: Scoring | None = None,
-) -> list[Note]:
-    """Render a development/peroration EntrySpec into Notes.
-
-    anacrusis applies to SUBJECT-bearing lines only (the entrance
-    gesture); the counter-subject keeps flowing."""
-    start: Fraction = (spec.bar - 1) * bar_length
-    end: Fraction = start + spec.entry_bars * bar_length
-    key: str = spec.local_key
-    lead: int = spec.lead_voice
-    other_voices: list[int] = [v for v in spec.octaves if v != lead]
-    assert len(other_voices) <= 1, "v1 renders at most one counter voice"
-    cs_voice: int | None = other_voices[0] if other_voices else None
-
+    *,
+    lead: int,
+    cs_voice: int | None,
+    key: str,
+    start: Fraction,
+    end: Fraction,
+    anacrusis: Fraction,
+) -> dict[int, list[tuple[Fraction, Fraction, int, int]]]:
+    """The per-voice raw (onset, dur, degree, midi) lines for an entry
+    treatment (A001: early-return dispatch, not an if/elif chain). The v1
+    planner emits only statement / inversion / stretto / fragmentation; any
+    other treatment is a planner error."""
     raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {}
 
     def _add(voice: int, line: list[tuple[Fraction, Fraction, int, int]]) -> None:
@@ -138,8 +133,9 @@ def render_entry(
                 octaves=spec.octaves[cs_voice],
                 key=key, start=start, end=end,
             ))
+        return raw_by_voice
 
-    elif spec.treatment == "inversion":
+    if spec.treatment == "inversion":
         _add(lead, _emit_line(
             degrees=_inverted_degrees(pair=pair),
             durations=pair.subject_durations,
@@ -154,8 +150,9 @@ def render_entry(
                 octaves=spec.octaves[cs_voice],
                 key=key, start=start, end=end,
             ))
+        return raw_by_voice
 
-    elif spec.treatment == "stretto":
+    if spec.treatment == "stretto":
         assert spec.delay is not None, "stretto entry without delay"
         _add(lead, _emit_line(
             degrees=pair.subject_degrees,
@@ -174,8 +171,9 @@ def render_entry(
                 key=key, start=start + spec.delay, end=end,
                 anacrusis=anacrusis,
             ))
+        return raw_by_voice
 
-    elif spec.treatment == "fragmentation":
+    if spec.treatment == "fragmentation":
         # Head cells sequenced downward until the window is full
         # (treatments.yaml: head size 4, follower delayed 1/8).
         head_deg: list[int] = pair.subject_degrees[:FRAGMENT_NOTES]
@@ -189,7 +187,7 @@ def render_entry(
         rep_start: Fraction = start
         while rep_start < end:
             # Finding #0010: both lines are truncated to the repetition
-            # window, not the entry window — a CS head longer than
+            # window, not the entry window -- a CS head longer than
             # head_span - delay otherwise bleeds into the next
             # repetition and breaks per-voice monophony.
             rep_end: Fraction = min(rep_start + head_span, end)
@@ -211,13 +209,41 @@ def render_entry(
                 ))
             rep += 1
             rep_start = start + head_span * rep
+        return raw_by_voice
 
-    else:
-        assert False, (
-            f"Treatment {spec.treatment!r} is not renderable in v1; "
-            f"the entry planner only emits statement/inversion/stretto/"
-            f"fragmentation"
+    assert False, (
+        f"Treatment {spec.treatment!r} is not renderable in v1; "
+        f"the entry planner only emits statement/inversion/stretto/"
+        f"fragmentation"
+    )
+
+
+def render_entry(
+    spec: EntrySpec,
+    pair: GeneratedSubjectPair,
+    bar_length: Fraction,
+    harmonic_grid: HarmonicGrid | None = None,
+    anacrusis: Fraction = Fraction(0),
+    scoring: Scoring | None = None,
+) -> list[Note]:
+    """Render a development/peroration EntrySpec into Notes.
+
+    anacrusis applies to SUBJECT-bearing lines only (the entrance
+    gesture); the counter-subject keeps flowing."""
+    start: Fraction = (spec.bar - 1) * bar_length
+    end: Fraction = start + spec.entry_bars * bar_length
+    key: str = spec.local_key
+    lead: int = spec.lead_voice
+    other_voices: list[int] = [v for v in spec.octaves if v != lead]
+    assert len(other_voices) <= 1, "v1 renders at most one counter voice"
+    cs_voice: int | None = other_voices[0] if other_voices else None
+
+    raw_by_voice: dict[int, list[tuple[Fraction, Fraction, int, int]]] = (
+        _emit_treatment(
+            spec=spec, pair=pair, lead=lead, cs_voice=cs_voice,
+            key=key, start=start, end=end, anacrusis=anacrusis,
         )
+    )
 
     # Chromatic spelling across ALL voices together (item 4): with a
     # grid the voices agree on one mode per slot; without one (the
@@ -225,7 +251,7 @@ def render_entry(
     # Seat each stated line inside its voice's instrument compass (#0079): a
     # transposed development/peroration entry whose planned octaves drive the
     # subject off a narrow consort instrument is shifted by whole octaves into
-    # compass — the contour and the degrees are preserved (L025), the placement
+    # compass -- the contour and the degrees are preserved (L025), the placement
     # moves (D010 prevent, A006). Applied to raw_by_voice so BOTH the emitted
     # outer lines AND the interior voice layered against them see the corrected
     # register. Gated on `scoring` (the realisation gate calls render_entry
@@ -276,7 +302,7 @@ def render_entry(
     # renderer use -- so the rendered entry shows the suspension the gate
     # approved, not an R015 re-articulation. Off the suspension path no
     # equal-pitch strong-beat repeat exists, so this is byte-identical.
-    from subject_generator.harmony import tie_suspensions
+    from theory.harmony import tie_suspensions
     notes = tie_suspensions(notes=notes, metre=pair.metre)
 
     # R016 invariant.

@@ -16,13 +16,13 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CHORD_TONES,
     MAJOR_SEMITONES,
     MINOR_SEMITONES,
     tunable_floats,
 )
-from subject_generator.harmony import combined_safe_intervals
+from theory.harmony import combined_safe_intervals
 
 __all__ = [
     "FUGUE_WEIGHTS",

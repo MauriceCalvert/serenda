@@ -1,4 +1,4 @@
-"""Composition driver — brief in, .note/.mid/.trace out (v1 item 5).
+"""Composition driver -- brief in, .note/.mid/.trace out (v1 item 5).
 
 Assembly chain: resolve brief -> generate subject pair -> FormalPlan
 -> render exordium (exposition) + entries + episodes + cadences ->
@@ -59,7 +59,7 @@ from exordium.exordium_writer import (
 )
 from planner import formal_planner
 from scorer.evaluation_scorer import PieceScores, score_piece
-from subject_generator.metre import bar_length
+from theory.metre import bar_length
 from subject_generator.subject_writer import VOICE_VELOCITIES
 from tracer import Fault, get_tracer, reset_tracer, set_trace_enabled
 
@@ -124,7 +124,7 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
     hand ranges to voices gives each voice a real, playable register. For the
     historical duet (voice_count == 2) this is byte-identical to the old
     right-hand/left-hand pair. A chordal keyboard texture (voice_count == 3)
-    seats the extra upper voice on the right hand — every voice still shares the
+    seats the extra upper voice on the right hand -- every voice still shares the
     `harpsichord` body, so the playability veto (#0075) groups them under one
     physical instrument (the two-hands / hand-span check), not a consort."""
     assert voice_count >= 2, (
@@ -157,7 +157,7 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
             tessitura_low=int(tess_low) if tess_low is not None else None,
             gm_program=int(gm) if gm is not None else MIDI_PROGRAM_HARPSICHORD,
             # Both hands ride ONE physical harpsichord: same body, so the
-            # compass clamp (#0074) unions them — a line crossing into the
+            # compass clamp (#0074) unions them -- a line crossing into the
             # other hand's register is keyboard writing (S001), not a fault.
             body="harpsichord",
             **_capability_fields(actuator),
@@ -181,7 +181,7 @@ def harpsichord_scoring(voice_count: int = 2) -> Scoring:
 def _monophonic_instrument(name: str) -> Instrument:
     """Build an Instrument from a single-actuator (monophonic) instrument
     file, e.g. a recorder. One voice rides one such instrument, so the
-    instrument's whole range is the voice's register frame — no hand-sharing
+    instrument's whole range is the voice's register frame -- no hand-sharing
     (three_voice_texture.md TV-3, G3 dissolved)."""
     path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
     assert path.exists(), (
@@ -226,7 +226,7 @@ def _monophonic_instrument(name: str) -> Instrument:
 
 def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
     """Score a consort: voice i rides instrument forces[i] (top to bottom).
-    The declarative Forces axis (A003) — the genre's `forces:` list drives
+    The declarative Forces axis (A003) -- the genre's `forces:` list drives
     the scoring instead of the hard-coded harpsichord pair. Highest voice
     prefers "high", lowest "low", any inner voices "mid"."""
     assert len(forces) >= 1, "forces must name at least one instrument"
@@ -294,7 +294,7 @@ def _plan_sections(plan: FormalPlan) -> list[PieceSection]:
     for idx, e in enumerate(by_bar):
         # Development/peroration entries led by the LOWER voice invert
         # the registers intentionally (the CS anchors below the lead's
-        # subject — invertible counterpoint, L004): the crossing check
+        # subject -- invertible counterpoint, L004): the crossing check
         # stays silent there. Exposition entries keep normal order.
         sections.append(PieceSection(
             name=f"entry@{e.bar}",
@@ -365,7 +365,7 @@ def _humanisation_phrases(
 
 
 def _thematic_spans(plan: FormalPlan, bl: Fraction) -> list[tuple[float, float]]:
-    """Time spans (whole notes) where an entry states the subject — used
+    """Time spans (whole notes) where an entry states the subject -- used
     to bring thematic material forward in the dynamics balance model."""
     return [
         (float((e.bar - 1) * bl), float((e.bar - 1 + e.entry_bars) * bl))
@@ -375,7 +375,7 @@ def _thematic_spans(plan: FormalPlan, bl: Fraction) -> list[tuple[float, float]]
 
 @dataclasses.dataclass(frozen=True)
 class _SidecarNote:
-    """The slice of a composed Note the humanisation replay needs — lets a
+    """The slice of a composed Note the humanisation replay needs -- lets a
     persisted sidecar drive re-humanisation without the full domain Note.
     Matches the humanisation layer's SourceNote protocol."""
 
@@ -446,7 +446,7 @@ def programs_from_sidecar(sidecar: dict) -> dict[int, int] | None:
     with its JSON-string keys coerced back to int voice indices (#0104).
     Returns None when the sidecar predates the field (a run rendered before
     programs were persisted) so the re-render falls back to the harpsichord
-    default exactly as it did then — no regression for old runs, and keyboard
+    default exactly as it did then -- no regression for old runs, and keyboard
     sidecars (whose program *is* the harpsichord) are unaffected either way."""
     raw = sidecar.get("programs")
     if raw is None:
@@ -460,11 +460,11 @@ def humanise_events_and_labels_from_sidecar(
     """Re-run the humanisation pass from a persisted sidecar at the given
     intensity, producing MIDI events AND the per-voice abstract articulation
     labels (perf-render P3, keyed by humanised onset tick). Shared by compose
-    (fresh sidecar) and the lab's intensity slider (stored sidecar) — one code
+    (fresh sidecar) and the lab's intensity slider (stored sidecar) -- one code
     path, so the slider hears exactly what compose would render at that value.
     The labels (and, in compose, the dynamic curve) are recomputed here rather
     than stored in the sidecar JSON, because they depend on the replay
-    intensity — a statically stored curve would be wrong at any other slider
+    intensity -- a statically stored curve would be wrong at any other slider
     position."""
     instrument, _, style = str(sidecar["profile"]).partition("/")
     profile = load_profile(instrument=instrument, style=style)
@@ -603,7 +603,7 @@ def _first_vertical_within(
     end: Fraction,
 ) -> dict[int, int] | None:
     """The sounded vertical at the FIRST common offset inside [start, end)
-    — the adjacent stamp's opening as the D013 walk sees it (#0008 seam
+    -- the adjacent stamp's opening as the D013 walk sees it (#0008 seam
     contract)."""
     return _seam_vertical_at(
         by_voice=_by_voice_sorted([n for n in notes if start <= n.onset < end]),
@@ -618,7 +618,7 @@ def _expand_reprises(
 ) -> list[_Event]:
     """Realise repeats at performance time (A004). Each reprise is an
     inclusive 1-based bar range; in performance order, each is sounded
-    twice, the segments laid contiguously — so binary [(1,8),(9,16)] plays
+    twice, the segments laid contiguously -- so binary [(1,8),(9,16)] plays
     A A B B. The reprises must partition the piece (the periodic model's
     two halves do); an empty list returns the events unchanged (the
     through-composed models perform once)."""
@@ -716,7 +716,7 @@ def compose(
 
     `humanise_profile` ("instrument/style", e.g. "harpsichord/baroque")
     is the default renderer: the deterministic humanisation layer shapes
-    the rendered MIDI only — the composition notes, the .note file, the
+    the rendered MIDI only -- the composition notes, the .note file, the
     checker and the scorer all keep the mechanical timing, because the
     performance shaping is a render-time concern, not a compositional
     one. Pass `humanise_profile=None` to render a mechanical .mid.
@@ -727,7 +727,7 @@ def compose(
     soundfont) makes the rendered .mid carry the per-voice dynamic curve as
     its dynamic CC; a `velocity`-mode target (the harpsichord) emits no CC
     and stays byte-identical. The .note and the guards are untouched either
-    way — only the rendered .mid changes, and only where the target asks.
+    way -- only the rendered .mid changes, and only where the target asks.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -767,7 +767,7 @@ def compose(
     # the imitative model generates its piece-clean pair (its own pair gate,
     # v1.3 item 11, means every caller sees the subjects the pipeline
     # composes); the figuration model opens cold on figuration with no
-    # subject (prelude_probe.md §4, PD-2). Registry dispatch, not a branch.
+    # subject (prelude_probe.md S4, PD-2). Registry dispatch, not a branch.
     model = get_model(brief.composition_model)
     pair: GeneratedSubjectPair | None = model.generate_pair(
         brief=brief, tracer=tracer,
@@ -792,7 +792,7 @@ def compose(
     # stamps (they read no prior music), so the shared cadences and the
     # adaptive episodes below render against them afterwards. The final
     # all_notes.sort canonicalises order, so the body/cadence interleaving
-    # is not output-bearing — only that the episodes render last.
+    # is not output-bearing -- only that the episodes render last.
     body_notes: list[Note] = model.render_body(
         brief=brief, plan=plan, pair=pair, scoring=scoring,
         bar_length=bl, tracer=tracer,
@@ -823,7 +823,7 @@ def compose(
         sections=sections, total_whole=plan.total_bars * bl,
     )
 
-    # Episodes render in TIME order — the only adaptive renderer, so
+    # Episodes render in TIME order -- the only adaptive renderer, so
     # by the time an episode renders, everything before it (stamps
     # plus earlier episodes) is real sounded music. Each receives the
     # previous music's closing vertical and, when the next section is
@@ -862,7 +862,7 @@ def compose(
     # --- Piece-level hard-fault gate (acceptance criterion 2).
     # Hard range = each voice clamped to the compass of the physical
     # instrument it rides (#0074). On a keyboard the two hands share one
-    # body, so this is the union of both hands' ranges — a line crossing
+    # body, so this is the union of both hands' ranges -- a line crossing
     # into the other hand's territory is ordinary keyboard writing, not a
     # fault (S001). On a consort each voice rides a distinct instrument and
     # gets its own tight compass, closing the consort-collapse hole where
@@ -948,7 +948,7 @@ def compose(
         # Repeats are performance, not composition (A004): the .note stays
         # each-section-once (it is the composition); only the rendered .mid
         # sounds the model's reprised sections twice (the binary dance's
-        # ‖: A :‖: B :‖). No-op for the through-composed models. The
+        # ||: A :||: B :||). No-op for the through-composed models. The
         # articulation labels ride the SAME transform so a keyswitch render of
         # a reprising genre keeps its keyswitches on the repeated material.
         reprises: list[tuple[int, int]] = model.reprise_bars(plan=plan)

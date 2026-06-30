@@ -21,7 +21,7 @@ from episode.rhythm_transform import (
     TransformedGrid,
     apply_transform,
 )
-from subject_generator.harmony import (
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     compute_diatonic_bounds,
@@ -85,11 +85,11 @@ def _extend_grid(
 
     If the skeleton's last note ends between beats, the last grid
     position is stretched to the next beat (natural sustain on the
-    phrase's final note) — UNLESS that position is the marked short of
+    phrase's final note) -- UNLESS that position is the marked short of
     a dotted pair (#0019, OD-5): stretching the snap degenerates the
     figure (3/16+1/16 -> 3/16+3/16, a tresillo), so a new beat-filling
     free position is appended instead. Extension positions then fall
-    on the beat grid — no notes between beats.
+    on the beat grid -- no notes between beats.
     """
     positions: list[tuple[Fraction, Fraction]] = list(grid.positions)
     knot_mask: list[bool] = list(grid.knot_mask)
@@ -224,9 +224,9 @@ def _follower_rep_grid(
 ) -> TransformedGrid:
     """The follower's grid for one repetition (#0024): the transformed
     material, EXTENDED with beat-aligned free positions to *rep_end*
-    when this span closes the episode — the leader's grid always
+    when this span closes the episode -- the leader's grid always
     extends, and a truncate-only follower runs out of material there,
-    collapsing the texture to a bars-long solo — then truncated to
+    collapsing the texture to a bars-long solo -- then truncated to
     the boundary (a lower line longer than the span still ends at it).
     Shared by the main follower path and both soft fallbacks (M005)."""
     grid: TransformedGrid = apply_transform(
@@ -407,7 +407,7 @@ def _pl_range_and_octave(
     The planner's opening_octave was assigned for the voice's
     UNTRANSPOSED line opening; per-repetition sequential transposition
     (and voice exchange) can hand this function a wrapped opening
-    degree whose pitch at that octave falls outside the register —
+    degree whose pitch at that octave falls outside the register --
     compute_diatonic_bounds would assert. The anchor only fixes the
     pl-zero reference, so re-anchor deterministically: try octaves by
     distance from the planned one (lower first on ties), widening the
@@ -415,7 +415,7 @@ def _pl_range_and_octave(
 
     The returned octave is the frame the (pl_lo, pl_hi) are relative to
     (`base_pos = octave * 7 + (opening_degree - 1)`). A caller that realises
-    pitches from these bounds MUST anchor on this octave, not the planner's —
+    pitches from these bounds MUST anchor on this octave, not the planner's --
     they differ whenever the re-anchoring fired (e.g. a layered interior voice
     whose anchor key differs from the planner's). _compute_pl_range discards
     it, which is correct only for callers whose planned octave is always the
@@ -502,7 +502,7 @@ def _resample_pre_attack_pls(
     target_grid: list[tuple[Fraction, Fraction]],
 ) -> tuple[int, ...]:
     """For each target onset, the source pitch level at the latest source
-    ATTACK STRICTLY BEFORE it — the leader's vertical at the common offset
+    ATTACK STRICTLY BEFORE it -- the leader's vertical at the common offset
     just before this voice attacks. Differs from _resample_to_grid (which
     takes the note sounding AT the onset) only when a source attack lands
     between two target onsets; then it captures that intervening leader

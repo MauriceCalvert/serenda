@@ -4,12 +4,12 @@ import random
 from fractions import Fraction
 
 from common.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CHORD_TONES,
     KM_TONIC_MAX_COUNT,
     KOPFMOTIV_SPAN_FUGUE,
 )
-from subject_generator.harmony import semitones
+from theory.harmony import semitones
 from subject_generator.kopfmotiv import (
     search_kopfmotiv,
 )
@@ -162,7 +162,7 @@ def check_span_is_soft_not_hard() -> None:
         )
         spans.append(span)
     assert any(s > KOPFMOTIV_SPAN_FUGUE for s in spans), (
-        "Expected at least one candidate wider than the old hard cap — "
+        "Expected at least one candidate wider than the old hard cap -- "
         "if this fails, span became a hard filter again and "
         "check_exhaustive_finds_all_valid needs updating"
     )
@@ -180,7 +180,7 @@ def check_direction_change_is_soft_not_hard() -> None:
         if all(d > 0 for d in diffs) or all(d < 0 for d in diffs):
             monotone.append(c.degrees)
     assert monotone, (
-        "Expected monotone candidates in the pool — direction change "
+        "Expected monotone candidates in the pool -- direction change "
         "migrated to scoring and must not be a hard filter"
     )
 
@@ -191,7 +191,7 @@ def check_closing_degree_is_soft_not_hard() -> None:
     result: list[KopfmotivCandidate] = _search()
     assert len(result) > 0
     assert any(c.degrees[-1] not in closing_set for c in result), (
-        "Expected candidates closing off I|V chord tones — closing "
+        "Expected candidates closing off I|V chord tones -- closing "
         "strength migrated to scoring and must not be a hard filter"
     )
 
@@ -222,7 +222,7 @@ def check_rank_candidates_descending_score() -> None:
 
     Genre priorities live in the score weights; components only break
     ties. search_kopfmotiv itself returns a per-rhythm-best pool that
-    is deliberately seed-shuffled, so pool ORDER is not a contract —
+    is deliberately seed-shuffled, so pool ORDER is not a contract --
     only rank_candidates ordering is.
     """
     pool: list[KopfmotivCandidate] = _search(brief=_make_brief(stretto="expected"))

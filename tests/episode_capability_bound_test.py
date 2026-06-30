@@ -29,7 +29,7 @@ from episode.render_grids import (
     seat_voice,
 )
 from episode.solver_types import cap_filter_pls
-from subject_generator.harmony import MAJOR_SCALE_ST, diatonic_pos_to_midi
+from theory.harmony import MAJOR_SCALE_ST, diatonic_pos_to_midi
 
 _RECORDER_BASS = (53, 76)   # F3..E5, a 23-semitone consort compass
 _C_MAJOR_ROOT = 0

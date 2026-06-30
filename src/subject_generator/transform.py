@@ -3,18 +3,18 @@
 import dataclasses
 from fractions import Fraction
 
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CS_MIN_NOTE_DURATION,
     PITCH_ADJUSTMENT_MAX_FRACTION,
     TRANSFORM_SAFETY_ORDER,
     VALID_DURATIONS,
 )
-from subject_generator.harmony import (
+from theory.harmony import (
     combined_safe_intervals,
     degree_distance,
     wrap_degree,
 )
-from subject_generator.metre import (
+from theory.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,

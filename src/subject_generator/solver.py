@@ -19,7 +19,7 @@ from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
-from subject_generator.harmony import degree_distance
+from theory.harmony import degree_distance
 # Re-export the seam's public names from ``solver`` (Wave 4b): every existing
 # importer does ``from subject_generator.solver import X`` -- keep X resolving.
 from subject_generator.solver_seam import (
@@ -182,7 +182,7 @@ class _JunctionD0:
     preceding zone's last degree. Adds a constraint only (no var)."""
 
     def emit(self, ctx: SolverContext, st: BuildState) -> None:
-        # Step 1a: Junction constraint — step away from preceding zone's last
+        # Step 1a: Junction constraint -- step away from preceding zone's last
         # degree.  Excludes distance 0 (repetition) so the fort must begin
         # with melodic movement, not a repeated pitch.  Uses bidirectional
         # intervals: any degree reachable within max_leap in either direction.
@@ -334,7 +334,7 @@ class _DegreePlCoupling:
                 # Prefix-internal transition: the degrees are fixed data
                 # (the transformed CS kopfmotiv) whose intervals may
                 # exceed this zone's leap cap, so the generic span table
-                # cannot apply — but the pl track must still FOLLOW the
+                # cannot apply -- but the pl track must still FOLLOW the
                 # known degrees (#0021: unlinked prefix pls let the
                 # objective park them on any shape, emitting degree/pl
                 # mismatches that crashed the exordium's L025 writer).
@@ -726,13 +726,13 @@ def solve_pitch_sequence(
     # Step 10: Solve
     solver: cp_model.CpSolver = cp_model.CpSolver()
     # #0020 (v1_5 N1, OD-D): the budget is CP-SAT's DETERMINISTIC
-    # time, not wall-clock — the same search effort on any machine
+    # time, not wall-clock -- the same search effort on any machine
     # under any load, so same brief + seed returns the same incumbent
     # everywhere. (The wall-clock limit made borderline solves
     # load-dependent: seed 13 returned two different subjects from
     # the same code.) Units map 1:1 from the historical budget;
     # ctx.time_limit_ms is deterministic milliseconds since this
-    # change. No wall-clock backstop — it would reintroduce the
+    # change. No wall-clock backstop -- it would reintroduce the
     # nondeterminism in exactly the heavy cases.
     solver.parameters.max_deterministic_time = ctx.time_limit_ms / 1000
     solver.parameters.num_workers = 1  # single thread for determinism

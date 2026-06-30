@@ -3,7 +3,7 @@
 import os
 from fractions import Fraction
 
-from subject_generator.sg_constants import VALID_DURATIONS
+from theory.sg_constants import VALID_DURATIONS
 from subject_generator.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,

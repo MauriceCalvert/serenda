@@ -36,7 +36,7 @@ from common.domain import (
     ResolvedBrief,
 )
 from exordium.exordium_recipe import load_recipe, resolve_recipe
-from subject_generator.subject_yaml import save_subject_yaml
+from theory.subject_yaml import save_subject_yaml
 from subject_generator.cells import Cell
 from subject_generator.generate import generate
 from humanisation.curve import ControlCurve
@@ -50,13 +50,13 @@ from subject_generator.subject_writer import (
     _bar_length,
     _midi_name,
     _to_ticks,
-    degrees_to_midi_with_octave,
     GENRES_DIR,
     AFFECTS_DIR,
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
+from theory.harmony import degrees_to_midi_with_octave
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ SUBJECT_MIDI_CEILING: int = _load_tessitura_ceiling()
 # collision it dodges (1000), while a 1-2 semitone visit above the
 # tessitura stays affordable. The floor is priced linearly (FLOOR_DEFICIT_*)
 # because the keyboard frame floor is a SOFT register preference, not a hard
-# bound — the left hand legitimately lives below it. A consort voice, whose
+# bound -- the left hand legitimately lives below it. A consort voice, whose
 # band IS its hard instrument compass, instead passes band_is_hard=True so an
 # out-of-band octave is excluded outright (R014: range never relaxed), rather
 # than merely priced (#0079).
@@ -114,8 +114,8 @@ CELL_PARADE_GAP: Fraction = Fraction(1)  # one whole-note gap between clips
 # reaches it.
 _EXPRESSION_TRIM_VALUE: int = 100
 
-# Chord roll + voicing (perf-render P4). A block chord — a vertical of at least
-# this many notes attacking at one tick — is spread by the target's
+# Chord roll + voicing (perf-render P4). A block chord -- a vertical of at least
+# this many notes attacking at one tick -- is spread by the target's
 # chord_roll_ms per note (lowest-first for direction up) and its top note's
 # velocity is lifted. A 2-note contrapuntal vertical stays unrolled, so a
 # non-chordal keyboard genre is byte-identical through any target; and with
@@ -223,7 +223,7 @@ def _anchor_octave_in_band(
     instrument, so the exposition's blind octave stack
     ``first - (voice - first)`` drops lower voices below their floor. This
     seats each voice in ITS instrument's band at the moment the octave is
-    chosen — never a downstream transpose (D008). When the preferred octave
+    chosen -- never a downstream transpose (D008). When the preferred octave
     fits the band it wins (so a keyboard whose stack already lands in
     compass is byte-identical); otherwise the octave whose line has the
     least total out-of-band excess wins, ties broken toward the preferred
@@ -310,10 +310,10 @@ def _find_safe_octave(
     the keyboard-wide tessitura band. When *band_is_hard* (a consort voice
     rides its own instrument, so the band IS its hard compass, #0079/R014),
     any octave whose line leaves [floor, ceiling] is excluded outright as
-    long as some octave keeps the line in band — the collision dodge may
+    long as some octave keeps the line in band -- the collision dodge may
     never drive a consort line off its instrument. The keyboard frame floor
     is a SOFT preference (the left hand lives below it), so the keyboard
-    leaves band_is_hard False and the historic soft pricing stands —
+    leaves band_is_hard False and the historic soft pricing stands --
     byte-identical. Voice-agnostic (D011)."""
     assert floor < ceiling, (
         f"_find_safe_octave: band floor {floor} must be below ceiling "
@@ -652,12 +652,12 @@ def _apply_chord_roll(
     target's `chord_roll_ms` per note (lowest-first for direction up, highest
     first for down), and the top note's velocity is lifted. `target=None`, a zero
     `chord_roll_ms`, or a texture with no block chords leaves the events
-    untouched — so the corpus path and every contrapuntal genre are
+    untouched -- so the corpus path and every contrapuntal genre are
     byte-identical.
 
     Scope is deliberate: a vertical is grouped by onset tick ACROSS voices, so
     any simultaneity of 3+ attacks on a chord-roll target is treated as a chord
-    to spread — this is the harpsichord idiom (the player rolls the chord
+    to spread -- this is the harpsichord idiom (the player rolls the chord
     whatever its voice-leading origin). A consort opts out the right way, by
     having no `chord_roll` in its descriptor (`chord_roll_ms` 0), so independent
     wind/string lines are never desynchronised."""
@@ -803,7 +803,7 @@ def _append_keyswitch(
     """Arm the note's articulation keyswitch a tick before its onset (spec
     3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
     channel. An unmapped label (e.g. a gm soundfont's empty map) is a silent
-    no-op — an unsupported feature does nothing, it does not throw."""
+    no-op -- an unsupported feature does nothing, it does not throw."""
     if label is None:
         return
     ks_note: int | None = target.keyswitch.get(label)
@@ -914,8 +914,8 @@ def _write_mid(
 
     `programs` maps a channel (= voice) to its General MIDI program, so a
     consort renders with each voice's own timbre (TV-3). A channel absent from
-    the map — and the whole map when None (the keyboard genres and the exordium
-    demos) — keeps the harpsichord, so those renders are unchanged.
+    the map -- and the whole map when None (the keyboard genres and the exordium
+    demos) -- keeps the harpsichord, so those renders are unchanged.
 
     `target` + `curves` add the target-agnostic performance channel
     (perf-render spec 3). When a `cc`-mode target is supplied with a per-voice
@@ -925,7 +925,7 @@ def _write_mid(
     render-mix `MixPlan`) sets each keyswitch note's played LENGTH and velocity
     from its voice's instrument articulation and its lead/duck role (render_mix
     spec section 5.1); absent, the note lengths are left as composed. **Absent
-    — or a `velocity`-mode target, or no curve for the voice — the bytes are
+    -- or a `velocity`-mode target, or no curve for the voice -- the bytes are
     identical to today**: the keyboard corpus path supplies neither, so the
     emit branches are skipped and the note ordering is unchanged (kind_order
     program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears
@@ -1052,7 +1052,7 @@ def _write_note(
 def main() -> None:
     """Generate once, write exordium demos for both genres, cell parade, and subject YAML."""
     # Lazy import: the brief resolver pulls in the composition_model registry,
-    # which imports this module's section renderer — a cycle if taken at module
+    # which imports this module's section renderer -- a cycle if taken at module
     # load. main() is CLI-only, so importing here keeps the library path acyclic.
     from brief.brief_resolver import resolve
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
@@ -1065,7 +1065,7 @@ def main() -> None:
     args: argparse.Namespace = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
     seed: int = args.seed if args.seed is not None else random.randint(0, 2**31 - 1)
-    print(f"Seed: {seed}")
+    logger.info("Seed: %s", seed)
     args.out.mkdir(parents=True, exist_ok=True)
     SHARED_OVERRIDES: dict = {
         "affect": "Freude",

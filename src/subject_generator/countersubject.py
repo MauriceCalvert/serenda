@@ -5,7 +5,7 @@ import random
 from fractions import Fraction
 
 from common.domain import ResolvedBrief, SubjectZones
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CONTRARY_MOTION_BONUS,
     CS_FEASIBLE_EARLY_EXIT,
     CS_MAX_DESCENT_DIATONIC,
@@ -22,13 +22,13 @@ from subject_generator.sg_constants import (
     MINOR_SEMITONES,
     SOLVER_MAX_SPAN_DIATONIC,
 )
-from subject_generator.harmony import (
+from theory.harmony import (
     compute_diatonic_bounds,
     compute_variable_intervals,
     consonant_cs_degrees,
     parse_key,
 )
-from subject_generator.metre import (
+from theory.metre import (
     bar_length,
     degree_sounding_at,
     is_strong_beat_onset,
@@ -370,7 +370,7 @@ def _cs_realised_clean(
     candidate CS could clear, which would drop the whole subject."""
     from checker.piece_checker import check_piece
     from subject_generator.generate import _pair_gate_keys, statement_pair_faults
-    from subject_generator.harmony import realise_statement_voices
+    from theory.harmony import realise_statement_voices
     # Subject (fixed_voices[0]) vs cs: the EXACT pair-gate predicate via the
     # single authority -- parallels/dissonances in every journey-mode key AND
     # the home-key crossed minor 2nd, realised at the gate's own anchor
@@ -420,10 +420,10 @@ def _cs_tessitura_compass(brief: ResolvedBrief) -> tuple[int, int]:
 
     The keyboard CS rides the harpsichord right hand (byte-identical no-op,
     `forces is None`); a SCORED consort binds the CS to the TIGHTEST scored
-    voice's compass — the #0098 subject-span principle lifted to the
+    voice's compass -- the #0098 subject-span principle lifted to the
     countersubject (A006: reach the instrument through its data). #0098 re-spans
     the SUBJECT to fit the recorder but left the CS deriving its tessitura from
-    `HARPSICHORD_RH_LOW/HIGH` unconditionally — a 36-semitone keyboard hand a
+    `HARPSICHORD_RH_LOW/HIGH` unconditionally -- a 36-semitone keyboard hand a
     23-semitone recorder cannot play. The CS, like the subject, is stated against
     entries in more than one voice, so the narrowest scored compass is the
     binding one; ties break to the lowest floor (deterministic, A005). The

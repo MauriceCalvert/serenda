@@ -10,16 +10,16 @@ from common.domain import (
     IntervalVocabulary,
     ResolvedBrief,
 )
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CONSONANT_INTERVAL_CLASSES,
     VALID_DURATIONS,
 )
 from subject_generator.generate import generate
-from subject_generator.harmony import (
+from theory.harmony import (
     combined_safe_intervals,
     safe_intervals_for_distance,
 )
-from subject_generator.metre import is_strong_beat_onset
+from theory.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import score_rhythmic_complementarity
 
 
@@ -148,20 +148,17 @@ def check_generate_honours_max_attempts(monkeypatch) -> None:
         generate(brief=_make_brief(), max_attempts=3)
 
 
-def check_generate_parallel_matches_sequential() -> None:
+def check_generate_parallel_matches_sequential(monkeypatch) -> None:
     """The threaded retry pool returns the exact pair a sequential
     (single-worker) run would: same lowest-index passing attempt. Guards
-    the byte-identity of the concurrency optimisation."""
+    the byte-identity of the concurrency optimisation. The monkeypatch fixture
+    restores PAIR_ATTEMPT_WORKERS after the test (L001: no try/finally)."""
     import subject_generator.generate as gen
     brief: ResolvedBrief = _make_brief(seed=123)
-    original: int = gen.PAIR_ATTEMPT_WORKERS
-    try:
-        gen.PAIR_ATTEMPT_WORKERS = 1
-        seq: GeneratedSubjectPair = generate(brief=brief)
-        gen.PAIR_ATTEMPT_WORKERS = 4
-        par: GeneratedSubjectPair = generate(brief=brief)
-    finally:
-        gen.PAIR_ATTEMPT_WORKERS = original
+    monkeypatch.setattr(gen, "PAIR_ATTEMPT_WORKERS", 1)
+    seq: GeneratedSubjectPair = generate(brief=brief)
+    monkeypatch.setattr(gen, "PAIR_ATTEMPT_WORKERS", 4)
+    par: GeneratedSubjectPair = generate(brief=brief)
     assert seq.subject_degrees == par.subject_degrees
     assert seq.cs1_degrees == par.cs1_degrees
     assert seq.subject_pitch_levels == par.subject_pitch_levels
@@ -435,7 +432,7 @@ def check_generate_pair_invertible() -> None:
 
 
 # ---------------------------------------------------------------------------
-# #0067 — the pair-statement gate must reject a CROSSED minor 2nd (the lower
+# #0067 -- the pair-statement gate must reject a CROSSED minor 2nd (the lower
 # voice a semitone above the subject) when armed, and stay byte-identical
 # when zeroed. The discriminator the M0 ear used: an uncrossed minor 2nd and
 # a crossed MAJOR 2nd are tolerated; only the crossed semitone offends.
@@ -464,7 +461,7 @@ def check_crossed_minor_second_rejects_crossed_semitone() -> None:
 def check_crossed_minor_second_ignores_tolerated_clashes() -> None:
     """Falsifiable guard: an UNCROSSED minor 2nd (subject above CS, the
     tolerated 0.625 case) and a CROSSED MAJOR 2nd (seeds 13/3331, liked)
-    must both pass — only the crossed semitone is the fault."""
+    must both pass -- only the crossed semitone is the fault."""
     from subject_generator.generate import _crossed_minor_seconds
     uncrossed_m2 = [_note(0, 60, 0), _note(0, 59, 1)]   # v0 above v1 by a semitone
     crossed_M2 = [_note(0, 55, 0), _note(0, 57, 1)]     # v1 a WHOLE tone over v0
@@ -478,7 +475,7 @@ def check_crossed_minor_second_ignores_tolerated_clashes() -> None:
 
 def _seed44_pairlike():
     """The seed-44 pair's musical content as a lightweight stand-in.
-    Verbatim from tools/lab/subjects/full-C-44.subject.yaml — its statement
+    Verbatim from tools/lab/subjects/full-C-44.subject.yaml -- its statement
     in C major holds the crossed minor 2nd the operator flagged at bar 2.5."""
     from types import SimpleNamespace
     f = lambda xs: [Fraction(x) for x in xs]
@@ -500,7 +497,7 @@ def _seed44_pairlike():
 def check_home_key_realisation_catches_seed44() -> None:
     """The home-key statement of the seed-44 pair carries the crossed minor
     2nd at bar 2 beat 4 (onset 1.75). This is the realisation + detection the
-    armed gate runs in the home key — the operator-flagged clash."""
+    armed gate runs in the home key -- the operator-flagged clash."""
     from subject_generator.generate import (
         _crossed_minor_seconds, _realise_pair_statement,
     )
@@ -513,7 +510,7 @@ def check_home_key_realisation_catches_seed44() -> None:
 
 
 def check_pair_statement_faults_excludes_crossed_second() -> None:
-    """_pair_statement_faults stays pure — its allowlist is the two hard
+    """_pair_statement_faults stays pure -- its allowlist is the two hard
     kinds only. The seed-44 statement holds a crossed minor 2nd and an
     exposed_second (#0062 warning), but neither is a gate hard-kind, so the
     per-key walk returns nothing. The crossed-2nd check lives in the shared
@@ -620,7 +617,7 @@ def check_generate_fugue_cs2_contract(fugue_result: GeneratedSubjectPair) -> Non
         assert result.cs2_durations is None
         assert result.cs2_pitch_levels is None
         assert result.cs2_transform is None
-        pytest.skip("CS2 infeasible for this seed — best-effort as-built")
+        pytest.skip("CS2 infeasible for this seed -- best-effort as-built")
     assert result.cs2_durations is not None
     assert len(result.cs2_degrees) > 0, "CS2 degrees should not be empty"
     assert len(result.cs2_degrees) == len(result.cs2_durations)
@@ -636,7 +633,7 @@ def check_generate_fugue_cs2_consonant(fugue_result: GeneratedSubjectPair) -> No
     (#0102 / #0092)."""
     result: GeneratedSubjectPair = fugue_result
     if result.cs2_degrees is None:
-        pytest.skip("CS2 infeasible for this seed — best-effort as-built")
+        pytest.skip("CS2 infeasible for this seed -- best-effort as-built")
     assert result.cs2_durations is not None
     assert result.cs2_pitch_levels is not None
     safe: frozenset[int] = combined_safe_intervals(
@@ -665,7 +662,7 @@ def check_generate_fugue_cs1_vs_cs2_consonant(fugue_result: GeneratedSubjectPair
     against every voice (#0102 / #0092)."""
     result: GeneratedSubjectPair = fugue_result
     if result.cs2_degrees is None:
-        pytest.skip("CS2 infeasible for this seed — best-effort as-built")
+        pytest.skip("CS2 infeasible for this seed -- best-effort as-built")
     assert result.cs2_durations is not None
     assert result.cs2_pitch_levels is not None
     # Distance between CS1 and CS2: |11 - 9| = 2

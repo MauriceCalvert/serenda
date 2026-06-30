@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import pytest
 
-from subject_generator.relaxation import (
+from theory.relaxation import (
     SG_PENALTY_TIERS,
     assert_r014_ordering,
     load_relaxation_tiers,
 )
-from subject_generator.sg_constants import _TUNABLES
+from theory.sg_constants import _TUNABLES
 
 
 class CheckRelaxationTiers:

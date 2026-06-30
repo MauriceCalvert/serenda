@@ -4,14 +4,14 @@ import random
 from fractions import Fraction
 
 from common.domain import ResolvedBrief
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CHORD_TONES,
     CODETTA_MAX_BARS,
     CODETTA_SHORT_THRESHOLD,
     VALID_DURATIONS,
 )
-from subject_generator.harmony import degree_distance, wrap_degree
-from subject_generator.metre import bar_length, nearest_valid_duration
+from theory.harmony import degree_distance, wrap_degree
+from theory.metre import bar_length, nearest_valid_duration
 
 __all__ = ["generate_codetta"]
 

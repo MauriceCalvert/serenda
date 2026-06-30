@@ -2,7 +2,7 @@
 
 `hard_constraint_cost` and `transition_cost` are the falsifiable REFERENCE
 surface for the single-voice cost model: they are production-dead (only tests
-call them — `_find_path` inlines its own hot-loop copy for performance) but
+call them -- `_find_path` inlines its own hot-loop copy for performance) but
 are kept as the documented, unit-tested expression of the rules, and
 `transition_cost` is wired to the shared `solver_costs` functions so the
 reference cannot drift from the terms `_voice_melodic_cost` also calls.
@@ -14,7 +14,7 @@ mutation.
 """
 from __future__ import annotations
 
-from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
 from episode.solver_costs import (
     chord_tone_cost,
@@ -58,7 +58,7 @@ def hard_constraint_cost(
     leader_curr_degree: int,
     config: SolverConfig,
 ) -> tuple[float, str]:
-    # HC1: anti-stasis — no consecutive repeated pitches
+    # HC1: anti-stasis -- no consecutive repeated pitches
     if prev_pl == curr_pl:
         return (INF, "stasis")
 
@@ -138,7 +138,7 @@ def transition_cost(
     if hard_constraints:
         # HC1 with suspension license (v1.1 item 1; zone-gated and
         # chain-rewarded by v1.2 Phase R item 7): a repeat is admitted
-        # only as a suspension preparation — into a strong beat
+        # only as a suspension preparation -- into a strong beat
         # dissonant against the leader, never twice in a row, and only
         # in the pre-cadential zone. A preparation that IS the
         # previous resolution (prev reached by step down) is a chain

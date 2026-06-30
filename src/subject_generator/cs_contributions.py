@@ -33,12 +33,12 @@ from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CONSONANT_INTERVAL_CLASSES,
     STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS,
 )
-from subject_generator.harmony import consonant_cs_degrees
-from subject_generator.metre import degree_sounding_at, is_strong_beat_onset
+from theory.harmony import consonant_cs_degrees
+from theory.metre import degree_sounding_at, is_strong_beat_onset
 from subject_generator.solver_seam import (
     ABORT,
     BuildState,

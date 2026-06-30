@@ -4,7 +4,7 @@ It co-optimises both voices on the merged attack grid, so the hard parallel /
 strong-beat-dissonance vetoes fire on the TRUE realised vertical (D013, A005).
 The pairwise orientation frame (lower->upper, register-aware #0059) genuinely
 differs from the single-voice leader path in `solver_path`, so those forks are
-NOT unified; the SAFE half — each voice's voice-internal melodic cost — is
+NOT unified; the SAFE half -- each voice's voice-internal melodic cost -- is
 unified through `_voice_melodic_cost`, which calls the shared `solver_costs`
 functions (the same source of truth the single-voice reference uses).
 
@@ -22,8 +22,8 @@ from itertools import product
 from typing import TYPE_CHECKING
 
 from checker.piece_checker import is_parallel_perfect_pair
-from subject_generator.harmony import diatonic_pos_to_midi
-from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+from theory.harmony import diatonic_pos_to_midi
+from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
 from episode.solver_constraints import (
     _dissonance_treated,
@@ -809,7 +809,7 @@ def _voice_melodic_cost(
     anti_planing_t: int | None = None,
 ) -> float:
     """A single voice's melodic (voice-internal) cost for an attack moving
-    pv -> cc. The SAME melodic source of truth `transition_cost` assembles —
+    pv -> cc. The SAME melodic source of truth `transition_cost` assembles --
     each term is the shared `solver_costs` function (the unification: one
     expression of step / leap-recovery / zigzag / pitch-return / tritone /
     chord-tone / leading-tone / phrase / figure / contour, called from both the

@@ -1,7 +1,7 @@
 """Head-gesture instantiation for the kopfmotiv search (Phase S S1).
 
-The dormant data/subject_gestures/head_gestures.yaml vocabulary — 23
-curated openings that couple SHAPE to RHYTHM — becomes candidate seeds
+The dormant data/subject_gestures/head_gestures.yaml vocabulary -- 23
+curated openings that couple SHAPE to RHYTHM -- becomes candidate seeds
 for the v8 kopfmotiv search (v1_5 OD-A, route (c) stage S1,
 docs/Tier3_Design/subject_gestures.md). Each gesture compatible with
 the brief's metre is instantiated into concrete (interval-tuple,
@@ -12,7 +12,7 @@ the floor).
 
 Wire-but-zeroed (ruling 3): this module is only invoked when
 GESTURE_POOL_BIAS is non-zero, so at the default 0 the generator's
-output — including its rng stream — is byte-identical v8.
+output -- including its rng stream -- is byte-identical v8.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from pathlib import Path
 import yaml
 
 from common.domain import ResolvedBrief
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     KM_GESTURE_MAX_INSTANTIATIONS,
     KM_LEAP_FLOOR_DIATONIC,
     KM_MAX_NOTES_OFFSET,
@@ -135,7 +135,7 @@ def load_head_gestures() -> dict[str, dict]:
     if _gestures_cache is not None:
         return _gestures_cache
     assert _GESTURES_PATH.exists(), (
-        f"head_gestures.yaml not found: {_GESTURES_PATH} — the Phase S "
+        f"head_gestures.yaml not found: {_GESTURES_PATH} -- the Phase S "
         f"gesture vocabulary is data; restore the file"
     )
     with _GESTURES_PATH.open(encoding="ascii") as fh:
@@ -198,7 +198,7 @@ def _interval_choices(
     direction: int,
 ) -> tuple[int, ...]:
     """The signed diatonic intervals one type may realise (yaml header
-    rules). Enumerated, not drawn — the per-gesture cap keeps the
+    rules). Enumerated, not drawn -- the per-gesture cap keeps the
     product bounded and the instantiation deterministic."""
     max_leap: int = KM_LEAP_FLOOR_DIATONIC + 1  # the v8 interval ceiling
     if interval_type == "step":
@@ -225,7 +225,7 @@ def gesture_seeds(
     """Instantiate every brief-compatible head gesture into concrete
     kopfmotiv seeds.
 
-    Filters mirror enumerate_km_rhythm_patterns exactly — a gesture
+    Filters mirror enumerate_km_rhythm_patterns exactly -- a gesture
     rhythm must satisfy the same zone-duration and note-count bounds a
     curated km template must, or the downstream zone machinery would
     assert. Direction comes from force_direction or one draw against

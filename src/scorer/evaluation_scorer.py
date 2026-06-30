@@ -1,4 +1,4 @@
-"""Evaluation scorer — per-piece dashboard, not a gate (ruling 7).
+"""Evaluation scorer -- per-piece dashboard, not a gate (ruling 7).
 
 Nothing fails on a score; the scorer exists so tuning shows its
 effects batch-wide. Emitted into the .trace by the driver. Tension-arc
@@ -18,8 +18,8 @@ from common.constants import (
     SMOOTHNESS_STEP_SEMITONES,
 )
 from common.domain import Note
-from subject_generator.harmony import parse_key
-from subject_generator.metre import is_strong_beat_onset
+from theory.harmony import parse_key
+from theory.metre import is_strong_beat_onset
 
 _logger: logging.Logger = logging.getLogger(__name__)
 

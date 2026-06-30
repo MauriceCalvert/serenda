@@ -1,8 +1,8 @@
-"""FormalPlan assembler — brief + subject pair in, validated plan out.
+"""FormalPlan assembler -- brief + subject pair in, validated plan out.
 
 Builds the model-agnostic spine (key_planner -> arc_planner ->
 cadence_planner) then hands off to the composition_model strategy
-(registry dispatch on brief.composition_model, genre_pluralism.md §11):
+(registry dispatch on brief.composition_model, genre_pluralism.md S11):
 the model builds its own sections, runs its invariant subset
 (planner.plan_invariants, mirroring validation/formal_plan.als), and
 builds the harmonic grid over them. Spec: docs/Tier4_Specs/planner.md.
@@ -37,7 +37,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_variation_invariants,
 )
 from planner import arc_planner
-from subject_generator.metre import bar_length
+from theory.metre import bar_length
 from tracer import get_tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -85,7 +85,7 @@ def plan(
 ) -> FormalPlan:
     """Produce a complete, coverage-validated FormalPlan.
 
-    tension_curve: a named template from tension_curves.yaml — the
+    tension_curve: a named template from tension_curves.yaml -- the
     brief field if present, else the affect's default_tension_curve
     (resolution happens in the driver; this function takes the
     resolved name).
@@ -98,7 +98,7 @@ def plan(
         bars: int = total_bars
     else:
         # Seed-aware form (v1.3 item 1, OD-1 tier 1; A005: RNG in the
-        # planner, determinism in the executor — same seed, same form).
+        # planner, determinism in the executor -- same seed, same form).
         lo, hi = GENRE_BARS_RANGE[genre]
         bars = random.Random(brief.seed + SEED_FORM_BARS_SALT).randint(lo, hi)
         jitter_rng = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
@@ -118,14 +118,14 @@ def plan(
         scoring=scoring,
     )
     # The Form-axis grammar owns its spine (the key journey + cadence plan)
-    # and its sections (genre_pluralism.md §11; registry dispatch, not a
+    # and its sections (genre_pluralism.md S11; registry dispatch, not a
     # branch). The default spine is the shared allocate+plan_cadences; the
-    # periodic model overrides it for binary I→V ‖ V→I motion.
+    # periodic model overrides it for binary I->V || V->I motion.
     model = get_model(brief.composition_model)
     # The cadence variant stream (A005: RNG in the planner). Seeded from the
     # brief so a piece's cadence choices are reproducible, and salted so the
     # stream is decorrelated from the form draws. Pinned bars or seed-form
-    # both get a live cadence stream — the variety is independent of seed-form.
+    # both get a live cadence stream -- the variety is independent of seed-form.
     cadence_rng: random.Random = random.Random(brief.seed + SEED_CADENCE_VARIANT_SALT)
     key_journey: list[tuple[int, str]]
     cadences: list[CadenceSpec]

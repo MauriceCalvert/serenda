@@ -24,6 +24,7 @@ LAYER_MAP = {
     "common": "infra",
     "composition_model": "infra",
     "exordium": "infra",
+    "theory": "infra",
 }
 _REJECTED = {("executor", "planner"), ("checker", "planner")}
 

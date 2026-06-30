@@ -54,7 +54,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
-from subject_generator.metre import bar_length
+from theory.metre import bar_length
 
 # A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
 # close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,

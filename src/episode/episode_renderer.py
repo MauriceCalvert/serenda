@@ -55,8 +55,8 @@ from episode.render_types import (
     _EpisodeContext,
     _RepetitionOutput,
 )
-from planner.harmonic_planner import spell_lines
-from subject_generator.harmony import (
+from theory.grid_harmony import spell_lines
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     parse_key,
@@ -83,7 +83,7 @@ def _degrees_to_notes(
 
     Pitch realisation: natural-scale MIDI from (pl, anchor) in the
     key's OWN mode (#0013), then the grid's chromatic spelling per
-    voice line (spell_line — the OD-1/B2 raise component of L025).
+    voice line (spell_line -- the OD-1/B2 raise component of L025).
     R016 truncation: notes extending beyond episode_end are
     truncated; notes starting at or after it dropped.
 
@@ -186,7 +186,7 @@ def render_episode(
     targets, the last leader tail knot over a pedal, and the last
     follower knot). None disables the corresponding veto.
 
-    Asserts: R016 — no note extends beyond the episode's end boundary.
+    Asserts: R016 -- no note extends beyond the episode's end boundary.
     """
     episode_onset: Fraction = (spec.start_bar - 1) * bar_length
     episode_end: Fraction = episode_onset + spec.bars * bar_length
@@ -265,7 +265,7 @@ def render_episode(
     # shape R015 and the piece checker recognise). Shared tie (#0037,
     # A007): the same merge the statement realiser and the entry/exordium
     # renderers use, so every realised surface agrees.
-    from subject_generator.harmony import tie_suspensions
+    from theory.harmony import tie_suspensions
     notes = tie_suspensions(notes=notes, metre=metre)
 
     # R016 assertion
