@@ -194,8 +194,13 @@ cadenza_finale:
   "4/4":
     bars: 2
     soprano:
-      degrees: [4, 3, 2, 7, 1]
-      durations: ["1/2", "1/4", "1/8", "1/8", "1"]
+      # 4-2-7-1 (composta clausula): the note over the dominant is degree 2,
+      # so the 4-3 suspension's preparation is a consonant 6th -- not the
+      # dissonant 7th a degree-3-over-dominant would put on the 4/4 strong
+      # beat 3 (which the R015 strong-beat check flags inside the cadence
+      # window). The tonic still lands full-bar on the downbeat.
+      degrees: [4, 2, 7, 1]
+      durations: ["1/2", "1/4", "1/4", "1"]
     bass:
       degrees: [4, 5, 1]
       durations: ["1/2", "1/2", "1"]

@@ -1,5 +1,54 @@
 # Completed
 
+## 2026-06-30 (15:23) — Cadence catalogue P1: decoration taper + grounded downbeat final
+
+Branch s/cadence-catalogue (off master). Addresses the audited defect
+"interior cadences all the same and heavy-handed, finals weak"
+(D:/Downloads/serenda_audition, minuet seeds 13/42/3331).
+
+Research: docs/Tier6_Reference/cadences.md (Caplin/Gjerdingen/Riepel/
+partimento catalogue + gap analysis). Locked spec: docs/Tier3_Design/
+cadence_notes.md (P1/P2/P3). Tier4 specs updated.
+
+P1 (committed d2389d7 + 4/4-finale follow-up):
+- Decoration tapers with strength: cadential-trill + hemiola are now
+  final-only (min_strength 5); the 4-3 suspension stays at interiors.
+- New cadenza_finale template, reachable only at the final slot (a new
+  requires_final realisation gate), landing the tonic full-bar on the
+  resolution-bar downbeat. Drops the off-beat trillata; removes the
+  unrenderable PLAGAL/coda cruft.
+- The final bass grounds two octaves below the soprano's close; the
+  #0038 spacing lift now applies to interior cadences only.
+
+== Bob (perceptual) ==
+Before, every joint wore the same trilled, double-suspended costume and
+the piece stopped on a thin off-beat octave at middle C -- the half-close
+in the middle hit harder than the end. After: the mid-piece cadence
+breathes (a plain 4-3 lean, no trill) and changes dress from seed to seed
+(plain authentic, imperfect, doubled); the end now actually lands -- a
+sustained tonic on the downbeat over a low, resonant bass, clearly the
+strongest arrival in the piece. The weight runs the right way now: light
+in the middle, full stop at the close.
+
+== Chaz (architectural) ==
+The cure is on the correct side of A005: all variation is the planner's
+two seeded draws; the renderer and the new octave branch are RNG-free and
+deterministic. The three cadence axes (function / realisation / tells) are
+now genuinely orthogonal -- decoration is a strength-graded data table, the
+final close is a slot-gated realisation, the grounding is a single pure
+branch in _octaves_for. No if-chain growth (the requires_final gate is
+declarative data, A001/A003). Every new validator ships a reject fixture
+(E007); the self-prepared checker caught a latent unregistered
+cadenza_grande. CP-SAT model snapshot byte-identical -- the change did not
+leak into the solver. The genre-shared engine means every final changed;
+byte-identity goldens regenerated for the intentional change.
+
+Status: NOT merged (ear-gated). Before/after audition rendered to
+D:/Downloads/serenda_audition_p1/{before,after} (minuet 13/42/3331 +
+chaconne + prelude; identical settings, only the cadence code differs).
+Imitative/CP-SAT genres out of scope for audition this pass (goldens
+regenerated for guard consistency). runtests.cmd not run (flagged).
+
 ## 2026-06-30 (13:51) — Melody core: seed-driven architecture (5 variety knobs + key shift), born-in-compass
 
 Operator-approved by ear. The melody core's per-piece architecture is now genuinely
