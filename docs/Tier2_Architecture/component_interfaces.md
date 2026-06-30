@@ -192,6 +192,29 @@ class CounterpointSolver(typing.Protocol):
   functions themselves (`step_cost` … `transition_cost`) stay kind 2 — tested
   directly with golden values, never via the port.
 
+> **Reconciliation with current code (verified against source).** The real entry
+> points are `solve_episode_voice` (`episode/solver_path.py:767`) and
+> `solve_episode_pair` (`episode/solver_pair.py:193`). Today they are positional
+> (no `*`), `config: SolverConfig | None = None` is OPTIONAL, and `solve_voice`
+> carries ~14 extra per-call knobs (`phrase_position_start/end`, `final_pl`,
+> `contour_apex(_pos)`, `hard_constraints`, `frozen_neighbours`,
+> `soft_last_window/pull`, `oriented_intervals`, `cadence_strong_consonance`,
+> `anti_planing_targets`, `comp_pl_low/high`, `allowed_pls`). The Protocol above
+> is the TARGET (a deliberate tightening): make `config` required and injected
+> (drop the internal `load_solver_config`); fold the TUNING knobs (phrase-position,
+> contour, soft-last, hard_constraints, oriented_intervals,
+> cadence_strong_consonance) into `SolverConfig`; keep the STRUCTURAL per-call
+> inputs (`existing_voice`, `frozen_neighbours`, `anti_planing_targets`,
+> `allowed_pls`, `final_pl`, `comp_pl_low/high`) as optional kwargs. It is
+> illustrative of the narrowed surface, not a transcription of today's signature.
+>
+> **The unlock is a TWO-site change.** The solver is already pair-free, but the
+> renderer `render_episode` (`episode/episode_renderer.py:161`) still
+> hard-requires `pair: GeneratedSubjectPair`. Freeing the episode engine for
+> periodic/variation means de-pairing BOTH: the solver port (skeleton-typed here)
+> AND `render_episode` (take `EpisodeSpec` + skeleton + `HarmonicGrid`). Current
+> code still threads the pair; this is target state.
+
 #### `FigureSource`
 The diminution-figure table lookup behind `figure_select` (the gap-fill /
 tiling / anti-planing engine). The *figure-selection logic*
@@ -421,7 +444,7 @@ strategy:** what to inject vs. construct. **Blockers:** Part-4 items, by file:li
 | 21 | `episode.episode_planner` | pure-lib + service-user | `plan_episodes(...)`, `extract_paired_skeleton`, `extract_all_skeletons`, `voice_exchange_viable`, `transposition_for` | (`load_transforms` injected) | Pure fns called directly; for `plan_episodes` inject `transforms`; build `GeneratedSubjectPair` | mixed | `plan_episodes` calls `load_transforms()` fs read (`:892`) |
 | 22 | `periodic-generators` (`gait_renderer` + `melody_core/`) | strategy renderer | `render_gait`, `render_melody_core`, `choose_head(brief, span_bars, bl, rng)`, `fill_line`, `derive_bass`, `goal_skeleton`, `MelodyFrame` | `RngSource` (`choose_head`, planner-side), `Tracer` | Planner: inject `ScriptedRng` into `choose_head`. Executor: construct a fully-resolved `GaitVariant`; render is RNG-free (A005). Inject `FakeFigureSource` for head vocab. | mixed | `melody_head._pool_cache` reads vocab YAML on first call; `fill_line`/`derive_bass` reuse `gait_renderer` privates; `choose_head` RNG must run in planner |
 | 23 | `ground-generator` (`ground_renderer.py`) | strategy renderer | `render_variation(spec, cycle_index, n_cycles, …) -> list[Note]`, `density_for_cycle` | `Tracer` | Inject `NullTracer`; construct spec + `prev_seam`; build `HarmonicGrid` | executor_shell | `get_tracer().trace_decision` inline; reuses `gait_renderer` privates; `prev_seam` couples cycles statefully |
-| 24 | `figuration-generator` (`figuration_renderer` + helpers) | strategy renderer | `render_figuration(spec, scoring, …, figure_family) -> list[Note]`, `voice_base_pos`, `key_pos_midi`, `soprano_note_count`, `bass_note_band` | `Tracer` | Inject `NullTracer`; construct spec + `HarmonicGrid`; all fns deterministic (no RNG) | pure_core | none hard (import-time logger; `trace_decision` does not affect computation) |
+| 24 | `figuration-generator` (`figuration_renderer` + helpers) | strategy renderer | `render_figuration(spec, scoring, …, figure_family) -> list[Note]`, `voice_base_pos`, `key_pos_midi`, `soprano_note_count`, `bass_note_band` | `Tracer` | Inject `NullTracer`; construct spec + `HarmonicGrid`; all fns deterministic (no RNG) | mixed | `get_tracer()` global in `_render_arpeggio_span`/`_render_chromatic_span` (`figuration_renderer.py:753,:844`) -- move behind the `Tracer` port |
 | 25 | `subject-generator-engine` | service (`SubjectSource`) | `generate(brief, max_attempts) -> GeneratedSubjectPair`; plus `search_kopfmotiv`, `generate_answer`, `build_cell_tables`, … | `SubjectSource` (it is the impl), `RngSource`, `CounterpointSolver` (CP-SAT), `Tracer` | Behind `SubjectSource` — tests inject a pre-built pair, do not run it. Warm caches serially before any pool. | mixed | `_gestures_cache`/`_km_templates_cache` first-call globals; lazy imports of forces/checker (not patchable at module top); gesture YAML env/path |
 | 26 | `cpsat-solver` (`solver`, `countersubject`, `cs_contributions`, `solver_seam`) | service (`CounterpointSolver` CP-SAT impl) | `solve_pitch_sequence(ctx) -> tuple[list[int],list[int]]|None`, `generate_countersubject`, `SolverContext`, `FixedVoice`, `MelodicSpec` | `CounterpointSolver` (it is an impl) | Inject a deterministic `SolverContext` (DTO); `num_workers=1` + det-time make it reproducible | mixed | `_CS_WEIGHTS_CACHE` (`countersubject.py`); import-time lookup tables via `harmony.degree_distance` (`solver.py`); `solve_batch` subprocess pool; lazy checker/generate imports |
 | 27 | `exordium` | service-user + shell (writers) | `load_recipe`, `resolve_recipe`, `render_exordium`, `_write_mid`, `_write_note`, `load_notes`, `check` | `SubjectSource`, `NoteWriter`, `MidiWriter` | Inject pre-built pair + `Buffer*Writer`; render is pure given pair+grid | mixed | `SUBJECT_MIDI_CEILING` import-time fs read (`exordium_writer.py:91`); recipe YAML path (`exordium_recipe.py:19`); `main()` lazy `brief_resolver` import (`:1057`) |
@@ -502,7 +525,7 @@ periodic/variation.
 |---|---|---|---|
 | `episode-solver` (via `CounterpointSolver`) | solver call path reachable only through the imitative pair | (call-path, not a line) | **Port takes a minimal skeleton (`PairedSkeleton` + grid context), NOT a `GeneratedSubjectPair`.** This is the load-bearing decision of Part 2. |
 | `harmonic-planner` | `plan_harmonic_grid` requires a real pair when entries present | `planner/harmonic_planner.py:869` | Accept entry harmony from a skeleton/`EntrySpec` slice, not the full pair. |
-| `episode-render` | `EpisodeSpec` construction needs a real pair skeleton | (surface notes 7) | Build `EpisodeSpec` from `a_skeleton(...)`; the pair is not needed once the skeleton is the input. |
+| `episode-render` | `render_episode` hard-requires `pair: GeneratedSubjectPair` (the renderer, not just the solver) | `episode/episode_renderer.py:161` | De-pair the renderer: take `EpisodeSpec` + skeleton + `HarmonicGrid` instead of the pair. The unlock is TWO-site (the solver port is already pair-free). |
 | `episode.episode_planner` | all public fns require a caller-supplied pair | (surface notes) | Extraction fns (`extract_paired_skeleton`) take the pair; downstream takes the skeleton — keep the split. |
 | `ImitativeModel` | `build_sections`/`render_body` assert `pair is not None` | `composition_model/imitative.py:193,262` | Correct for the imitative model; tests inject `a_pair(...)`. Other models pass `None`. |
 
@@ -534,6 +557,6 @@ The cheap, high-leverage cuts are the shell ports (`Tracer`, `RngSource`,
 (`FigureSource`, `SubjectSource`): they turn ~20 of the 34 components into
 golden-testable pure cores with no logic change. The one *design* decision that
 unlocks the prize asset is typing `CounterpointSolver` on a **skeleton**, not a
-`GeneratedSubjectPair` — that single dropped requirement detaches the soft-cost
+`GeneratedSubjectPair` — that dropped requirement -- realised at BOTH episode sites (the solver port AND `render_episode`, `episode_renderer.py:161`) -- detaches the soft-cost
 episode engine from the imitative call-path (component_map §3.3, §3.5).
 ```
