@@ -23,6 +23,8 @@ what keeps the merges race-free.
   `wt.cmd <topic>` (→ `workflow/tools/wt.py`) builds it to spec — branch
   `s/<topic>` off `master`, checked out at `serenda-wt\<topic>` — and refuses a
   topic/branch/path collision before touching git.
+- **It is forbidden to take any action on the worktree maurice without explicit
+  operator approval**
 - **Integrate by fast-forwarding (or merging) your branch into `master` only.**
   Because `master` is not checked out, the ff is a cheap ref update: on a race
   (another session advanced `master` first), re-read its tip and retry — never
