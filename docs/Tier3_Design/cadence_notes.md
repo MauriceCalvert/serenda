@@ -186,21 +186,27 @@ variation places only `final`.
   _VARIANT_MAX)` draws per cadence (type, then realisation), in bar order then
   the final. **Preserve the draw count and order** — `_octaves_for` and the
   renderer stay RNG-free. P1.3 is a pure deterministic octave change.
-- **Intentional musical change.** P1/P2 change the engraved `.note` of the guard
-  inputs (`minuet_C_42`, `prelude_C_42`, `chaconne_Am_42`, `invention_C_42`).
-  This is intentional. Regenerate the goldens **in the same commit**:
-  `SERENDA_REGEN_GOLDENS=1 python -m pytest tests/byte_identity_guard_test.py`
-  (and `tests/cs_byte_identity_guard_test.py`). The CS model snapshot must stay
-  byte-identical (cadences are stamps, not CP-SAT) — a diff there means the
-  change leaked into the solver and is a bug.
+- **Intentional musical change.** P1/P2 change the engraved `.note` of the
+  in-scope guard inputs (`minuet_C_42`, `prelude_C_42`; `chaconne_Am_42` is
+  unchanged by P2 — the minor gate). This is intentional. Regenerate the goldens
+  **in the same commit**:
+  `SERENDA_REGEN_GOLDENS=1 python -m pytest tests/byte_identity_guard_test.py`.
+- **CS/CP-SAT is OUT OF SCOPE (operator ruling 2026-06-30).** The shared cadence
+  engine also moves the imitative/`full` `.note`, but those genres run on the
+  CP-SAT countersubject solver and are parked: their byte-identity goldens, the
+  `cs_byte_identity_guard_test`, and the `cs_solver_model_snapshot` golden +
+  test are **deleted and not regenerated**. The main guard pins only the three
+  non-CS composition models (periodic/variation/figuration). Re-add an imitative
+  input when CS returns.
 - **Ear-gate (operator).** This is an ear-gated texture change: finish on the
   `s/cadence-catalogue` branch, **render the audition set to `D:/Downloads`, do
-  NOT merge** until the operator auditions. Reproduce the audited set with
-  `SERENDA_PERIODIC_MELODY_CORE=1 SERENDA_MELODY_HEAD_COMPOSERS=handel python
-  tools/compose_cli.py briefs/minuet_probe.yaml --seed 13 --seed 42 --seed 3331
-  --out D:/Downloads/serenda_audition`, plus a span-cross-check on a 4/4 genre
-  (`briefs/invention.*` or `full`) and the chaconne (`briefs/chaconne_am.yaml`)
-  for the final-grounding change.
+  NOT merge** until the operator auditions. The audition set is the **non-CS**
+  genres: `briefs/minuet_probe.yaml` (periodic, the audited defect),
+  `briefs/prelude_probe.yaml` (figuration, the 4/4 span cross-check — replaces
+  the now-OOS invention/full), and `briefs/chaconne_am.yaml` (variation, the
+  final-grounding + minor-gate check), seeds 13/42/3331 to
+  `D:/Downloads/serenda_audition`. Render against the baseline (melody-core gate
+  off) to isolate the cadence change.
 
 ## Falsifiable checkers (every validator ships a fixture it must reject — E007)
 

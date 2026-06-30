@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-06-30 (16:10) — Delete CS/CP-SAT goldens (OOS); main guard now non-CS only
+
+Operator firmed the CS/CP-SAT-OOS ruling: delete the CS/CP-SAT goldens and never
+regenerate them (was "leave them red"). CS = imitative (invention/fugue) + the
+"full" path, all on the CP-SAT countersubject solver.
+
+Deleted: the 5 CS .note byte-identity goldens (invention_C_42, invention_C_7,
+invention_G_42, fugue_2_Cm_7, full_C_7); the whole tests/golden/cs_model_snapshot/
+dir (6 .model.txt + .gitattributes); tests/cs_byte_identity_guard_test.py;
+tests/cs_solver_model_snapshot_test.py. Dropped invention_C_42 from the main
+byte_identity_guard_test.GUARD_INPUTS, so the main guard now pins only the three
+non-CS composition models (periodic/variation/figuration). Updated cadence_notes.md
+determinism/guard section.
+
+Verified the deletions are safe: the only remaining refs to the deleted artifacts
+are comments/usage-examples/live-recompose (cs_contributor_reorder_test docstring,
+cs_suspension_two_voice_test live invention solve, reaper_render help example) --
+none read a deleted golden file. Main guard green (3 inputs + falsifiability);
+lawcheck + validate clean.
+
 ## 2026-06-30 (16:04) — Cadence catalogue P2: cross-seed final variety (cadenza_piana)
 
 P2 of the cadence catalogue (finding #0071). Adds a SECOND strength-5 final
