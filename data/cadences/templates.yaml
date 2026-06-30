@@ -106,26 +106,36 @@ comma:
       durations: ["1/2", "1/2"]
 
 cadenza_grande:
-  # The grand stepwise descent 6 -> 1 over the cadential bass. 3/4 re-bars
-  # the 4/4 scale (each step a crotchet) and lands the tonic on a dotted
-  # half (one full triple bar). Not selected by template_for's PAC table;
-  # carried so the cadence library is metre-complete for any 3/4 dance.
+  # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL
+  # flourish wired as a third final clausula (cadence_notes.md P3). The bass
+  # shadows the upper descent in PARALLEL THIRDS (4-3-2 under 6-5-4), then holds
+  # the dominant under 3-2 and lands the tonic full-bar on the resolution-bar
+  # DOWNBEAT (the final-landing property). Every STRONG beat is a consonance
+  # (thirds, then a sixth over the dominant, then the octave); only the weak-beat
+  # passing tones are non-chord tones. Opens on the pre-dominant (bass degree 4 ->
+  # CADENCE_TEMPLATES_SELF_PREPARED, #0053). MAJOR ONLY (policy.yaml
+  # requires_major): the pure descent voices no raised leading tone (no degree 7),
+  # so minor keeps cadenza_finale (#0045). Rendered WITHOUT the added suspension
+  # (_NO_SUSPENSION_TEMPLATES in cadence_planner): a 4-3 over the degree-3 sitting
+  # on the dominant would land a strong-beat 7th (the 727ea56 trap); the grand
+  # descent carries its own momentum. The 6-note span exceeds the half-bar grid,
+  # so it gets its own 3-bar branch in _cadence_bar_protos (cadence.bars == 3).
   "3/4":
     bars: 3
     soprano:
       degrees: [6, 5, 4, 3, 2, 1]
       durations: ["1/4", "1/4", "1/4", "1/4", "1/2", "3/4"]
     bass:
-      degrees: [4, 2, 5, 5, 1]
-      durations: ["1/4", "1/4", "1/2", "1/2", "3/4"]
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["1/4", "1/4", "1/4", "3/4", "3/4"]
   "4/4":
     bars: 3
     soprano:
       degrees: [6, 5, 4, 3, 2, 1]
-      durations: ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+      durations: ["1/2", "1/2", "1/2", "1/4", "1/4", "1"]
     bass:
-      degrees: [4, 2, 5, 5, 5, 1]
-      durations: ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+      degrees: [4, 3, 2, 5, 1]
+      durations: ["1/2", "1/2", "1/2", "1/2", "1"]
 
 cadenza_doppia:
   # The suspension-laden intermediate PAC (template_for: a peak-tension

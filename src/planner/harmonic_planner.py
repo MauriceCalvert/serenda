@@ -1,4 +1,4 @@
-"""HarmonicGrid planner — per-bar/half-bar functional harmony.
+"""HarmonicGrid planner -- per-bar/half-bar functional harmony.
 
 v1_2_plan Phase H item 1: the planner produces a grid of harmonic
 functions (T/PD/D plus secondary dominants) covering every bar. It is
@@ -26,7 +26,7 @@ Slot assignment by bar owner:
 A D-function slot carries the true dominant chord (major third =
 leading tone) only where the dominant FUNCTIONS: cadences, preps,
 secondary dominants, and slots resolving down a fifth into a T slot.
-Sequence-interior minor v keeps its natural third — B2 licenses the
+Sequence-interior minor v keeps its natural third -- B2 licenses the
 leading tone where dominant function holds, and a passing sequence
 step is not a functioning dominant.
 
@@ -240,7 +240,7 @@ def spell_line(
         if out[i] != midis[i]:
             continue  # already raised
         if out[i + 1] == midis[i + 1]:
-            # The next note was NOT raised by pass 1 — without that
+            # The next note was NOT raised by pass 1 -- without that
             # there is no augmented second to remove. (In major keys
             # the raised-7th pc equals the tonic pc, so an innocent
             # 6 -> 1 minor third would otherwise be mangled.)
@@ -265,7 +265,7 @@ def spell_lines(
 
     Each line is spelled provisionally by spell_line, then raises are
     SUPPRESSED wherever another voice emits the natural form of the
-    same pc inside the same slot window — one mode per slot, the
+    same pc inside the same slot window -- one mode per slot, the
     natural line stands (no simultaneous or near false relations).
     Suppressing a raised 7th cascades: a melodic 6th raised only to
     meet it reverts too (no augmented second left behind)."""
@@ -310,7 +310,7 @@ def spell_lines(
             if conflict:
                 out[li][i] = nat
         # Cascade: suppression must not leave augmented seconds
-        # behind — wherever an adjacent pair now spans 3 semitones and
+        # behind -- wherever an adjacent pair now spans 3 semitones and
         # exactly one side is raised, that raise reverts too (the
         # ascent falls back to the natural form as a whole). Reverts
         # only, so the loop terminates.
@@ -429,6 +429,46 @@ def _cadence_bar_protos(
                    numeral_override=None, is_dominant_prep=False),
         ]
 
+    # The 3-bar grand final (cadenza_grande, cadence_notes.md P3) has its own
+    # harmonic rhythm, longer than the half-bar grid of the 2-bar cadences: the
+    # bass shadows the soprano descent in parallel thirds, so bar 1 is the
+    # pre-dominant build (IV -> ii), bar 2 the dominant (held), and bar 3 the
+    # tonic, the dominant resolving AT the barline -- it does NOT hold into the
+    # resolution bar (unlike the 2-bar shapes). The grande is diatonic-major only
+    # (requires_major), so these coarse half-bar roots only supply spelling
+    # context; no accidental rides on them. cadence.bars == 3 is the grande today
+    # (the only 3-bar template); a future 3-bar shape would generalise this.
+    if cadence.bars == 3:
+        h3: Fraction = start + bl / 2
+        offset: int = cadence.bar - bar
+        if offset == 2:        # bar 1: pre-dominant build (IV | ii)
+            return [
+                _Proto(start=start, end=h3, local_key=key, root_degree=4,
+                       force_dominant=False, secondary_target=None,
+                       numeral_override=None, is_dominant_prep=False),
+                _Proto(start=h3, end=end, local_key=key, root_degree=2,
+                       force_dominant=False, secondary_target=None,
+                       numeral_override=None, is_dominant_prep=False),
+            ]
+        if offset == 1:        # bar 2: the dominant, held
+            return [
+                _Proto(start=start, end=h3, local_key=key, root_degree=5,
+                       force_dominant=True, secondary_target=None,
+                       numeral_override=None, is_dominant_prep=False),
+                _Proto(start=h3, end=end, local_key=key, root_degree=5,
+                       force_dominant=True, secondary_target=None,
+                       numeral_override=None, is_dominant_prep=False),
+            ]
+        # offset 0: bar 3, the tonic (the dominant resolved at the barline), full bar
+        return [
+            _Proto(start=start, end=h3, local_key=key, root_degree=1,
+                   force_dominant=False, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+            _Proto(start=h3, end=end, local_key=key, root_degree=1,
+                   force_dominant=False, secondary_target=None,
+                   numeral_override=None, is_dominant_prep=False),
+        ]
+
     # Full cadences (PAC/IAC/DC): approach bar PD | D, resolution D | T/vi.
     # The 2-bar full-cadence templates hold the dominant across the
     # barline (cadenza_composta bass deg 5 spans rel 0.5-1.5), resolving
@@ -505,7 +545,7 @@ def _entry_bar_proto(
     pair: GeneratedSubjectPair,
 ) -> _Proto:
     """Best-fit chord of the lead line's strong-beat degrees in this
-    bar (v1_3_plan item 5 — replaces the tonic-half/dominant-half
+    bar (v1_3_plan item 5 -- replaces the tonic-half/dominant-half
     guess that declared dominants over content outlining nothing of
     the kind, #0014). Falls back to the old convention (tonic
     opening, dominant close) when the line has ended before the bar."""
@@ -595,11 +635,11 @@ def _figuration_bar_proto(
     key: str,
     bl: Fraction,
 ) -> _Proto:
-    """Chord for one bar of a figuration span (prelude_probe.md §4.4).
+    """Chord for one bar of a figuration span (prelude_probe.md S4.4).
 
     The root is the bar's degree of the span's through-composed
     progression (the model-supplied descending circle of fifths,
-    progression_planner) — goal-directed functional harmony that moves
+    progression_planner) -- goal-directed functional harmony that moves
     every bar, NOT the old four-chord bar-loop nor the subject-fragment
     transposition sequence _episode_bar_proto replays (#0061). The
     dominant-prep override (below) still supplies the cadential V at span
@@ -834,7 +874,7 @@ def plan_harmonic_grid(
     Requires the coverage the formal-planner invariants guarantee:
     every bar owned by exactly one entry, episode, figuration or cadence.
     The imitative model fills entries/episodes (and passes `pair`); the
-    figuration model fills `figurations` (and needs no pair — no subject
+    figuration model fills `figurations` (and needs no pair -- no subject
     is consulted)."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []

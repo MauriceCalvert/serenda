@@ -149,16 +149,17 @@ def check_realise_one_type_many_gestures() -> None:
         for v in range(6)
     }
     assert len(menu) >= 2, f"a strong interior PAC should realise as >1 gesture, got {menu}"
-    assert not (menu & {"cadenza_finale", "cadenza_piana"}), (
+    assert not (menu & {"cadenza_finale", "cadenza_piana", "cadenza_grande"}), (
         "interior must not draw a final-only gesture"
     )
 
 
 def check_final_varies_across_seeds_and_gates_minor() -> None:
-    """P2.1: the FINAL has two grounded downbeat closes, so in MAJOR the seeded
-    variant spreads the close across both (cross-seed variety) -- but the plain
-    descent (cadenza_piana) is MAJOR-ONLY, so a MINOR final keeps the turn close
-    (cadenza_finale) which voices the cantizans leading tone (#0045)."""
+    """P2.1 + P3: the FINAL has THREE grounded downbeat closes, so in MAJOR the
+    seeded variant spreads the close across all three (cross-seed variety) -- but
+    the plain descent (cadenza_piana) and the grand descent (cadenza_grande) are
+    MAJOR-ONLY, so a MINOR final keeps the turn close (cadenza_finale) which voices
+    the cantizans leading tone (#0045)."""
     pol = _policy()
 
     def _finals(is_minor: bool, metre: tuple[int, int]) -> set[str]:
@@ -169,13 +170,13 @@ def check_final_varies_across_seeds_and_gates_minor() -> None:
                 metre=metre, variant=v, templates_path=CADENCE_TEMPLATES_PATH,
                 is_final=True, is_minor=is_minor,
             )
-            for v in range(6)
+            for v in range(9)
         }
 
     for metre in ((4, 4), (3, 4)):
         major = _finals(is_minor=False, metre=metre)
-        assert major == {"cadenza_finale", "cadenza_piana"}, (
-            f"major final {metre} should vary across both closes, got {major}"
+        assert major == {"cadenza_finale", "cadenza_piana", "cadenza_grande"}, (
+            f"major final {metre} should vary across all three closes, got {major}"
         )
         minor = _finals(is_minor=True, metre=metre)
         assert minor == {"cadenza_finale"}, (

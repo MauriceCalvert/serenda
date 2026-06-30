@@ -1,18 +1,18 @@
-"""The variation/ground composition_model — the chaconne (M3).
+"""The variation/ground composition_model -- the chaconne (M3).
 
-genre_pluralism.md §4/§9: spine = a fixed bass/harmonic substrate (the
+genre_pluralism.md S4/S9: spine = a fixed bass/harmonic substrate (the
 ground), relation = a freshly composed surface each cycle, time-governor =
 the ground's cycle. Genres: chaconne, passacaglia, folia, partite diverse.
-The MOST engine-native model — a ground is exactly what the harmonic grid
+The MOST engine-native model -- a ground is exactly what the harmonic grid
 already is, so the form is the grid stated as a short closed progression and
 repeated, while the upper voice is composed anew every cycle (GP-4: the
-recurrence is of a substrate, not of notes — composition, not an A004 repeat).
+recurrence is of a substrate, not of notes -- composition, not an A004 repeat).
 
-Staged as M1/M2 were — one thing at a time (genre_phases law). The whole
+Staged as M1/M2 were -- one thing at a time (genre_phases law). The whole
 identity is the GROUND + VARIATIONS surface (ground_renderer): a fixed ground
 bass under an upper voice whose animation builds across the cycles. There is
 no separate "form-only" probe because, unlike the binary dance, the form and
-the surface are the same object here — the ground.
+the surface are the same object here -- the ground.
 """
 
 import random
@@ -50,7 +50,7 @@ def _ground_spans(home_key: str, total_bars: int) -> list[FigurationSpec]:
     """Tile the body (every bar but the final two-bar cadence) with whole
     ground cycles from bar 1. Each cycle carries the ground degrees as its
     through-composed progression, so plan_harmonic_grid lays the SAME harmony
-    every cycle — the recurring substrate. The last cycle hands its closing
+    every cycle -- the recurring substrate. The last cycle hands its closing
     V -> i to the final cadence, so it is the ground's leading prefix (i -> iv),
     and the cadence completes the harmonic period without retrogression."""
     ground_len: int = len(GROUND_DEGREES)
@@ -137,12 +137,12 @@ class VariationModel(CompositionModel):
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
 
-        # The whole piece sounds in the tonic — the ground does not modulate
+        # The whole piece sounds in the tonic -- the ground does not modulate
         # (its V is a within-key dominant, not a tonicised key region).
         key_journey: list[tuple[int, str]] = [(1, home_key)]
 
         # One structural cadence: the final PAC (the ground's closing V -> i,
-        # ornamented by the canonical policy — finding #0071). A chaconne is
+        # ornamented by the canonical policy -- finding #0071). A chaconne is
         # continuous; there is no medial cadence.
         policy: CadencePolicy = load_policy(CADENCE_POLICY_PATH)
         cadences: list[CadenceSpec] = [
@@ -155,8 +155,14 @@ class VariationModel(CompositionModel):
             ),
         ]
         assert all(c.bars == _CADENCE_BARS for c in cadences), (
-            "the ground's final close expects a 2-bar cadence; the FINAL slot "
-            "must emit a full cadence"
+            "the fixed-ground variation's final close must be a 2-bar cadence: a "
+            "regular ground cycle has no room for the 3-bar grande (cadence_notes.md "
+            "P3 kept variation on 2-bar). The current ground briefs are all MINOR, "
+            "so the major-only grande/piana are gated out and the close is always "
+            "the 2-bar cadenza_finale. If a MAJOR ground is ever added, decide how a "
+            "grande final aligns with the ground cycle before relaxing this -- do not "
+            "just widen the span. "
+            f"Got {[(c.template, c.bars) for c in cadences]}."
         )
         return key_journey, cadences
 
@@ -243,5 +249,5 @@ class VariationModel(CompositionModel):
     def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
         # Through-composed: the ground's recurrence is composition (each cycle
         # is freshly written over the substrate), not an A004 repeat sign. The
-        # piece is performed once, start to finish (genre_pluralism.md §9).
+        # piece is performed once, start to finish (genre_pluralism.md S9).
         return []

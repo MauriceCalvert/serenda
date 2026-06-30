@@ -65,19 +65,24 @@ tells:
 # empty. This is where one type (a PAC) realises as several different gestures.
 realisation:
   PAC:
-    # The FINAL slot has TWO grounded, downbeat-landing closes (cadence_notes.md
-    # P1.2 + P2.1), both reachable ONLY at the final (requires_final) and used to
-    # the exclusion of the interior menu there -- so the final outweighs every
+    # The FINAL slot has THREE grounded, downbeat-landing closes (cadence_notes.md
+    # P1.2 + P2.1 + P3), all reachable ONLY at the final (requires_final) and used
+    # to the exclusion of the interior menu there -- so the final outweighs every
     # interior joint. When more than one is available the seeded realisation
-    # variant picks among them (variant % 2), so the close VARIES across seeds:
-    #   - cadenza_finale: the do-ti-do trill-turn (2-7-1 cantizans). Both modes.
-    #   - cadenza_piana:  the mi-re-do plain scalar descent (4-3-2-1). MAJOR ONLY
-    #     (requires_major) -- the 2-voice descent has no raised leading tone, so
-    #     minor keeps cadenza_finale (whose turn voices the cantizans, #0045).
-    # Interiors never see a requires_final candidate; they draw doppia/composta
-    # (4-3 suspension, no trill).
+    # variant picks among them (variant % N), so the close VARIES across seeds:
+    #   - cadenza_finale: the do-ti-do trill-turn (2-7-1 cantizans), 2 bars. Both
+    #     modes -- the only final reachable in MINOR (its turn voices the cantizans
+    #     leading tone, #0045).
+    #   - cadenza_piana:  the mi-re-do plain scalar descent (4-3-2-1), 2 bars.
+    #   - cadenza_grande: the grand 6-5-4-3-2-1 descent, 3 bars (template-driven
+    #     span, P3).
+    # piana and grande are MAJOR ONLY (requires_major) -- their pure descents voice
+    # no raised leading tone, so minor closes on cadenza_finale. Interiors never see
+    # a requires_final candidate; they draw doppia/composta (4-3 suspension, no
+    # trill).
     - {template: cadenza_finale,   requires_final: true, min_strength: 5}
     - {template: cadenza_piana,    requires_final: true, requires_major: true, min_strength: 5}
+    - {template: cadenza_grande,   requires_final: true, requires_major: true, min_strength: 5}
     - {template: cadenza_doppia,   requires_tell: suspension-4-3, min_strength: 4}
     - {template: cadenza_composta}
   IAC:

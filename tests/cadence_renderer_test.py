@@ -424,7 +424,7 @@ def check_cadenza_finale_lands_tonic_on_downbeat() -> None:
     every interior joint (the interior stamps deliberately do not; e.g.
     cadenza_doppia lands the tonic off the downbeat)."""
     from subject_generator.metre import bar_length
-    for name in ("cadenza_finale", "cadenza_piana"):
+    for name in ("cadenza_finale", "cadenza_piana", "cadenza_grande"):
         for metre in (METRE, METRE_3_4):
             template = load_cadence_template(
                 templates_path=TEMPLATES, name=name, metre=metre,
@@ -478,6 +478,38 @@ def check_cadenza_piana_clean_with_suspension() -> None:
                 f"cadenza_piana ({metre}, {local_key}, suspension={susp}) "
                 f"must render clean, got {faults}"
             )
+
+
+def check_cadenza_grande_clean_and_lands_downbeat() -> None:
+    """P3: the 3-bar grand descent renders checker-clean in BOTH metres (the
+    parallel-thirds bass keeps every strong beat consonant), and its tonic lands
+    full-bar on the resolution-bar downbeat. Rendered with suspension=None -- the
+    planner suppresses the suspension for the grande (a 4-3 over the degree-3 on
+    the dominant would land a strong-beat 7th). A flat soprano octave keeps the
+    six-note descent in one register so the stamp checks the template's own
+    verticals."""
+    from subject_generator.metre import bar_length
+    for metre in (METRE, METRE_3_4):
+        template = load_cadence_template(
+            templates_path=TEMPLATES, name="cadenza_grande", metre=metre,
+        )
+        assert template.bars == 3, "grande must span 3 bars"
+        bl = bar_length(metre=metre)
+        spec = CadenceSpec(
+            bar=template.bars, cadence_type="PAC", local_key="C",
+            suspension=None, bars=template.bars,
+            octaves={0: [5] * len(template.soprano.degrees),
+                     1: [3] * len(template.bass.degrees)},
+            template="cadenza_grande",
+        )
+        notes = render_cadence(spec=spec, metre=metre, templates_path=TEMPLATES)
+        faults = _check_piece(notes=notes, metre=metre)
+        assert faults == [], f"cadenza_grande ({metre}) must render clean, got {faults}"
+        tonic = [n for n in notes if n.voice == 0][-1]
+        assert tonic.degree == 1 and tonic.onset == bl * 2 and tonic.duration == bl, (
+            f"grande ({metre}) tonic must land full-bar on the bar-3 downbeat; "
+            f"got degree {tonic.degree} onset {tonic.onset} dur {tonic.duration}"
+        )
 
 
 def check_final_landing_property_rejects_offbeat_tonic(tmp_path: Path) -> None:

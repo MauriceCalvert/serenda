@@ -1,5 +1,55 @@
 # Completed
 
+## 2026-06-30 (16:52) — Cadence catalogue P3: the grand 3-bar final (cadenza_grande)
+
+P3 (grande slice) of the cadence catalogue (#0071). Operator chose the grand
+3-bar final; the rest of P3 stays deferred. Branch s/cadence-catalogue, ear-gated.
+
+WHAT SHIPPED
+- Template-driven span: _bars_for_type removed; span = template.bars, so 1/2/3-bar
+  cadences share one path.
+- cadenza_grande wired as a THIRD final clausula (finale/piana/grande, variant % N),
+  requires_final + requires_major. No new RNG draw (the 3rd candidate only widens
+  the existing realisation draw's modulus 2->3).
+- Re-authored the grande template (the placeholder failed the final-landing
+  property + carried strong-beat dissonances): bass shadows the descent in parallel
+  thirds (4-3-2 under 6-5-4), holds the dominant under 3-2, tonic full-bar on the
+  resolution downbeat; clean strong beats both metres.
+- New 3-bar _cadence_bar_protos branch (PD build | held dominant | tonic, the
+  dominant resolving AT the barline); grande no-suspension (_NO_SUSPENSION_TEMPLATES,
+  avoids a strong-beat-7th prep); grande descent-seating (_DESCENT_FINAL_TEMPLATES,
+  floors the soprano register so the long descent doesn't fold up an octave).
+- Form asserts: periodic FINAL may span 2 or 3 (medial stays 2); variation stays 2
+  (major-only grande can't reach the all-minor grounds). formal_plan.als + the
+  runtime mirror split PAC_IAC_DC_SpanTwo into PAC_SpanTwoOrThree + IAC_DC_SpanTwo.
+
+BOB (perceptual)
+- The final has a third face: a grand broad descent -- the whole scale falls
+  6-5-4-3-2-1 in parallel tenths with the bass, the dominant gathers under 3-2, and
+  the tonic arrives full-bar on a low grounded root. The weightiest of the three
+  closes, a true ceremonial full stop. The descent lands smoothly on a mid tonic
+  over a deep bass (no octave fold) -- one unbroken gesture.
+- minuet seed 2 (3/4) and prelude seeds 9/13 (4/4) ring it out; against minuet 13
+  (trill-turn) and 42 (plain descent) the three finals read clearly distinct.
+- Minor (chaconne) still closes on the trill-turn -- leading tone voiced, no hollow
+  dominant.
+
+CHAZ (architectural)
+- Span is template-driven (one path, 1/2/3 bars); grande is data + one grid branch.
+  No new RNG; variant%2->%3 remapped some major finals (minuet_42 finale->piana) --
+  intentional, goldens regen.
+- Three localized grande traits (no-suspension, descent-seating, 3-bar grid). The
+  parallel-thirds bass keeps every strong beat consonant in both metres (check_piece).
+- Coverage: final-landing checker covers all three finals; a grande clean+landing
+  render test; policy test for variant%3 + the minor gate; internal-parallel +
+  self-prepared sweeps auto-cover grande. 141 targeted tests green.
+- CS/CP-SAT stays out of scope (goldens deleted); only minuet_C_42 regenerated
+  in-scope (prelude/chaconne byte-identical under P3).
+
+EVALUATION: composed minuet {13,42,2}, prelude {13,42,9}, chaconne {13,42,3331} to
+D:/Downloads/serenda_audition (baseline, melody-core off). 0 errors all. minuet
+{13,42,2} = finale/piana/grande (the three-way A/B/C). Awaiting operator audition.
+
 ## 2026-06-30 (16:10) — Delete CS/CP-SAT goldens (OOS); main guard now non-CS only
 
 Operator firmed the CS/CP-SAT-OOS ruling: delete the CS/CP-SAT goldens and never

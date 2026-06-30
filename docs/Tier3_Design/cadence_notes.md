@@ -121,16 +121,40 @@ needed.
 P2 stays span-2: no `_bars_for_type` refactor, no `_cadence_bar_protos` change,
 no form-math change — so periodic/variation invariants are untouched.
 
-### P3 — deferred, with reasons (the rest of `cadences.md` §8)
+### P3 — partly shipped (the grand final); the rest deferred, with reasons
 
-- **Template-driven span + `cadenza_grande` (3-bar final) + `cadenza_semplice`
-  / `comma` (1-bar light interior).** Requires replacing `_bars_for_type` with
-  `template.bars`, generalising `_cadence_bar_protos` (a 1-bar authentic V|I and
-  a 3-bar grand cadence are new grid branches), relaxing the periodic/variation
-  `bars == 2` asserts, and — for the light interior cadences — a *placement*
-  design (which slot a light authentic breath fills in a binary minuet / a
-  fugue). Each is a real design+audition step; wiring them inert now would be
-  the PLAGAL anti-pattern.
+- **Template-driven span + `cadenza_grande` (3-bar final). DONE (operator chose
+  this slice).** `_bars_for_type` is gone: span now follows `template.bars`
+  (`build_cadence_spec`), so 1/2/3-bar cadences flow through one path. The grande
+  is wired as a THIRD final clausula (finale/piana/**grande**, `variant % N`),
+  `requires_final: true, requires_major: true` (its pure 6-5-4-3-2-1 descent has
+  no raised leading tone, so minor keeps `cadenza_finale`; the all-minor
+  variation/chaconne therefore stays 2-bar without a model gate). As-built notes:
+  - The shipped `cadenza_grande` template was **re-authored** (the old placeholder
+    didn't land the tonic on the downbeat and carried strong-beat dissonances).
+    New shape: the bass shadows the descent in parallel thirds (4-3-2 under
+    6-5-4), then holds the dominant under 3-2; tonic full-bar on the resolution
+    downbeat; every strong beat consonant in both metres.
+  - New `_cadence_bar_protos` branch for `cadence.bars == 3` (PD build | held
+    dominant | tonic — the dominant resolves AT the barline, not held into the
+    resolution bar as the 2-bar shapes do).
+  - Grande renders **without** the added suspension (`_NO_SUSPENSION_TEMPLATES`):
+    a 4-3 over its degree-3-on-the-dominant would re-attack a strong-beat 7th
+    (the 727ea56 trap).
+  - **Descent seating** (`_DESCENT_FINAL_TEMPLATES`): the grande floors its
+    soprano register at the instrument bottom and anchors the top at the band
+    apex, so the long descent flows unbroken to a low-mid grounded tonic instead
+    of folding the tail up an octave when the arc's raised final register cuts off
+    the bottom. (piana keeps its operator-approved P2 seating.)
+  - Form asserts relaxed: periodic FINAL may span 2 or 3 (medial stays 2);
+    variation stays 2 (message explains the major-only grande can't reach the
+    all-minor grounds). `validate_cadence_invariants` / `formal_plan.als` split
+    the old `PAC_IAC_DC_SpanTwo` into `PAC_SpanTwoOrThree` + `IAC_DC_SpanTwo`.
+- **`cadenza_semplice` / `comma` (1-bar light interior). STILL DEFERRED** (the P3
+  slice shipped was grande-only). The 1-bar V|I grid already exists (the
+  resolution proto), but it still needs a *placement* design — which slot a light
+  authentic breath fills in a binary minuet / a prelude (the CS fugue is OOS) — and
+  its own audition. Author next.
 - **Hemiola realisation** (the metric 2+2+2 reshape) — crosses the cadence's
   harmonic-grid half-bar split; its own audition (kept tagged, P1.1).
 - **Suspension-type differentiation** (7-6 / 9-8 distinct preparation) — the
@@ -185,11 +209,14 @@ variation places only `final`.
 - **A005.** All variation is the planner's two `cadence_rng.randint(0,
   _VARIANT_MAX)` draws per cadence (type, then realisation), in bar order then
   the final. **Preserve the draw count and order** — `_octaves_for` and the
-  renderer stay RNG-free. P1.3 is a pure deterministic octave change.
-- **Intentional musical change.** P1/P2 change the engraved `.note` of the
-  in-scope guard inputs (`minuet_C_42`, `prelude_C_42`; `chaconne_Am_42` is
-  unchanged by P2 — the minor gate). This is intentional. Regenerate the goldens
-  **in the same commit**:
+  renderer stay RNG-free. P1.3/P3 are pure deterministic octave changes. P3 adds
+  no draw: a third final candidate only widens the existing realisation draw's
+  modulus (`variant % 2` -> `variant % 3`), which remaps some major finals (e.g.
+  `minuet_C_42` finale -> piana) -- intentional.
+- **Intentional musical change.** P1/P2/P3 change the engraved `.note` of the
+  in-scope guard inputs (P3: `minuet_C_42`; `prelude_C_42`/`chaconne_Am_42`
+  unchanged by P3). This is intentional. Regenerate the goldens **in the same
+  commit**:
   `SERENDA_REGEN_GOLDENS=1 python -m pytest tests/byte_identity_guard_test.py`.
 - **CS/CP-SAT is OUT OF SCOPE (operator ruling 2026-06-30).** The shared cadence
   engine also moves the imitative/`full` `.note`, but those genres run on the

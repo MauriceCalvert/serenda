@@ -39,22 +39,24 @@ policy (`cadence_policy.realise`) overrides it per cadence via
 instead of the composta default (finding #0071). The renderer is unchanged by
 this: it stamps whatever `spec.template` names.
 
-**`cadenza_finale` / `cadenza_piana` (catalogue build, `cadence_notes.md`
-P1.2/P2.1).** Two 2-bar PAC templates the policy selects only at the final (both
-gated `requires_final: true, min_strength: 5`; `cadenza_piana` additionally
-`requires_major: true`). The seeded variant picks between them so the final
-varies across seeds: `cadenza_finale` is the do-ti-do trill-turn (2-7-1 cantizans;
-both modes), `cadenza_piana` the mi-re-do plain scalar descent (4-3-2-1, major
-only — the 2-voice descent has no raised leading tone, so minor keeps the turn,
-#0045). Unlike the interior PAC stamps, **both** land the tonic on the **downbeat
-of the resolution bar** for a **full bar** (3/4 dotted minim / 4/4 semibreve) — so
-the close lands stronger than any interior joint. Both open on the pre-dominant
-(bass degree 4) and are therefore listed in `CADENCE_TEMPLATES_SELF_PREPARED`
-(#0053). The renderer stamps them like any other template; the downbeat-landing is
-a property of the template's durations, falsified by the final-landing checker
-(`tests/cadence_renderer_test.py`, which covers both). The final bass is grounded
-low by the planner's `_octaves_for` `is_final` branch (`cadence_planner.md`), not
-the renderer.
+**`cadenza_finale` / `cadenza_piana` / `cadenza_grande` (catalogue build,
+`cadence_notes.md` P1.2/P2.1/P3).** Three PAC templates the policy selects only at
+the final (all gated `requires_final: true, min_strength: 5`; piana and grande
+additionally `requires_major: true`). The seeded variant picks among them so the
+final varies across seeds: `cadenza_finale` is the do-ti-do trill-turn (2-7-1
+cantizans, 2 bars, both modes), `cadenza_piana` the mi-re-do plain scalar descent
+(4-3-2-1, 2 bars), `cadenza_grande` the grand 6-5-4-3-2-1 descent (3 bars). The
+descents are major only -- they voice no raised leading tone, so minor keeps the
+turn (#0045). Unlike the interior PAC stamps, **all three** land the tonic on the
+**downbeat of the resolution bar** for a **full bar** -- so the close lands
+stronger than any interior joint. All open on the pre-dominant (bass degree 4) and
+are therefore listed in `CADENCE_TEMPLATES_SELF_PREPARED` (#0053). The renderer
+stamps them like any other template; the downbeat-landing is a property of the
+template's durations, falsified by the final-landing checker
+(`tests/cadence_renderer_test.py`, which covers all three). The final bass is
+grounded low by the planner's `_octaves_for` `is_final` branch
+(`cadence_planner.md`), not the renderer; the grande additionally seats its
+soprano low there so its long descent does not fold up an octave.
 
 `template.bars` must equal `spec.bars` (asserted: a mismatch is a
 planner/template disagreement, not a runtime condition).

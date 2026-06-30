@@ -39,17 +39,27 @@ from tracer import get_tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-HC_BARS: int = 1
-FULL_CADENCE_BARS: int = 2
-
-# Types whose stamp spans a single bar (HC and the minor iv6 -> V phrygian
-# both end open on the dominant); everything else is a 2-bar full cadence.
-_ONE_BAR_TYPES: frozenset[str] = frozenset({"HC", "PHRYGIAN"})
-
 # Types that resolve THROUGH a dominant to a goal chord, so a cadential
 # suspension over that dominant is meaningful (PAC/IAC -> tonic, DC -> vi).
 # HC / PHRYGIAN end on the dominant itself, so they carry no suspension.
 _AUTHENTIC_RESOLVING: frozenset[str] = frozenset({"PAC", "IAC", "DC"})
+
+# Templates rendered WITHOUT the added cadential suspension (P3): the grande's
+# soprano sits degree-3 on the dominant, so a 4-3 suspension prep would re-attack
+# a strong-beat 7th (the 727ea56 trap); its grand parallel-thirds descent carries
+# its own momentum and needs no suspension. The suspension is a per-template trait,
+# not a cadence-type one, so it lives here rather than in _AUTHENTIC_RESOLVING.
+_NO_SUSPENSION_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
+
+# Final templates whose soprano is a LONG stepwise descent to the tonic (P3): they
+# must seat the whole line in one register and land on a low-mid tonic, NOT fold
+# the tail up an octave when the arc's narrow raised final register cuts off the
+# bottom of the descent (a folded 6-5-4 | 3-2-1 breaks the grand descent's whole
+# identity). _octaves_for floors their soprano register at the instrument bottom
+# and anchors the top note at the band apex so every step has its lower octave.
+# cadenza_piana (a shorter 4-3-2-1) is intentionally NOT here: its seating is
+# operator-approved (P2) and lands the tonic in the upper register by design.
+_DESCENT_FINAL_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande"})
 
 # Upper bound for the per-cadence variant draws (the value is only ever
 # taken modulo a short option list, so any wide range will do).
@@ -61,11 +71,6 @@ _VARIANT_MAX: int = 1_000_000
 # without dropping to the very bottom of the compass (which can read hollow in a
 # two-voice texture). Clamped to the instrument floor.
 _FINAL_BASS_DROP: int = 24
-
-
-def _bars_for_type(cadence_type: str) -> int:
-    """Bars a cadence of this type consumes."""
-    return HC_BARS if cadence_type in _ONE_BAR_TYPES else FULL_CADENCE_BARS
 
 
 def suspension_for(tension: float, inversion_interval: int) -> str | None:
@@ -116,10 +121,18 @@ def build_cadence_spec(
         metre=metre, variant=real_variant, templates_path=templates_path,
         is_final=is_final, is_minor=is_minor,
     )
-    bars: int = _bars_for_type(cadence_type)
+    # Span follows the CHOSEN TEMPLATE (P3 template-driven span), so a 1-bar
+    # light close, a 2-bar full cadence and the 3-bar grande all flow through one
+    # path; the renderer asserts template.bars == spec.bars. (Replaces the old
+    # type-keyed _bars_for_type, which hardcoded 2 bars for every full cadence.)
+    template: CadenceTemplate = load_cadence_template(
+        templates_path=templates_path, name=template_name, metre=metre,
+    )
+    bars: int = template.bars
     suspension: str | None = (
         suspension_for(tension=tension, inversion_interval=inversion_interval)
-        if cadence_type in _AUTHENTIC_RESOLVING else None
+        if cadence_type in _AUTHENTIC_RESOLVING
+        and template_name not in _NO_SUSPENSION_TEMPLATES else None
     )
     octaves: dict[int, list[int]] = _octaves_for(
         template_name=template_name,
@@ -199,10 +212,21 @@ def _octaves_for(
         voice=soprano_voice,
         bar=start_bar,
     )
-    octaves[soprano_voice] = entry_planner.assign_octaves(
-        degrees=list(template.soprano.degrees), key=local_key,
-        register=sop_register,
-    )
+    if is_final and template_name in _DESCENT_FINAL_TEMPLATES:
+        # Floor the register at the instrument bottom and anchor the top note at
+        # the fitted band's apex, so the long descent flows unbroken to a low-mid
+        # tonic instead of folding up an octave (the apex cut-off, P3). Every
+        # descending step then has its lower octave available.
+        sop_register = (sop_inst.sounding_low, sop_register[1])
+        octaves[soprano_voice] = entry_planner.assign_octaves(
+            degrees=list(template.soprano.degrees), key=local_key,
+            register=sop_register, first_target=sop_register[1],
+        )
+    else:
+        octaves[soprano_voice] = entry_planner.assign_octaves(
+            degrees=list(template.soprano.degrees), key=local_key,
+            register=sop_register,
+        )
     sop_pitches: list[int] = [
         entry_planner._degree_octave_midi(degree=d, octave=o, key=local_key)
         for d, o in zip(template.soprano.degrees, octaves[soprano_voice])
