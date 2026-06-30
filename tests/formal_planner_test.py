@@ -284,7 +284,7 @@ def _scalar_canon_pair() -> GeneratedSubjectPair:
     )
 
 
-def check_irreducible_stretto_parallel_is_rejected_at_source() -> None:
+def check_irreducible_stretto_parallel_is_rejected_at_source(monkeypatch) -> None:
     """#0023 Layer 2 + #0050: the realisation gate never ships a stretto
     with a self-imitation parallel.
 
@@ -313,38 +313,39 @@ def check_irreducible_stretto_parallel_is_rejected_at_source() -> None:
     bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
     canonical: Fraction = pair.stretto_offset
 
-    # --- Pre-#0050 world: delay pinned to the canonical octave offset. ---
-    real_candidates = entry_planner._stretto_delay_candidates
-    entry_planner._stretto_delay_candidates = (
-        lambda canonical, subject_durations, metre: [canonical]
+    # --- Pre-#0050 world: delay pinned to the canonical octave offset. The
+    # monkeypatch fixture restores the real candidate set at teardown even if an
+    # assertion below fails (no try/except, L001); undo() restores it in-test
+    # before the #0050 world section.
+    monkeypatch.setattr(
+        entry_planner, "_stretto_delay_candidates",
+        lambda canonical, subject_durations, metre: [canonical],
     )
-    try:
-        # Arm 1: pinned, the stretto candidate carries a parallel the
-        # octave-anchor grid cannot escape (else the fixture is vacuous).
-        _spec, pinned_faults = entry_planner._best_candidate_for_treatment(
-            bar=10, local_key="C", lead_voice=1, treatment="stretto",
-            entry_bars=2, pair=pair, arc=arc, scoring=scoring,
-            total_bars=total_bars,
-        )
-        assert any(f.kind == "parallel_perfect" for f in pinned_faults), (
-            f"fixture is not an irreducible-at-canonical stretto: {pinned_faults}"
-        )
-        # Arm 2: pinned, _build_entry falls back to a fault-free non-stretto.
-        pinned_spec = entry_planner._build_entry(
-            bar=10, local_key="C", lead_voice=1, treatment="stretto",
-            entry_bars=2, pair=pair, arc=arc, scoring=scoring,
-            total_bars=total_bars, voice_count=2,
-        )
-        assert pinned_spec.treatment != "stretto", (
-            "the parallel-faulting stretto was shipped, not rejected"
-        )
-        pinned_notes = render_entry(spec=pinned_spec, pair=pair, bar_length=bl)
-        assert not any(
-            f.kind == "parallel_perfect"
-            for f in check_piece(notes=pinned_notes, metre=pair.metre)
-        ), "the fallback entry still parallels"
-    finally:
-        entry_planner._stretto_delay_candidates = real_candidates
+    # Arm 1: pinned, the stretto candidate carries a parallel the
+    # octave-anchor grid cannot escape (else the fixture is vacuous).
+    _spec, pinned_faults = entry_planner._best_candidate_for_treatment(
+        bar=10, local_key="C", lead_voice=1, treatment="stretto",
+        entry_bars=2, pair=pair, arc=arc, scoring=scoring,
+        total_bars=total_bars,
+    )
+    assert any(f.kind == "parallel_perfect" for f in pinned_faults), (
+        f"fixture is not an irreducible-at-canonical stretto: {pinned_faults}"
+    )
+    # Arm 2: pinned, _build_entry falls back to a fault-free non-stretto.
+    pinned_spec = entry_planner._build_entry(
+        bar=10, local_key="C", lead_voice=1, treatment="stretto",
+        entry_bars=2, pair=pair, arc=arc, scoring=scoring,
+        total_bars=total_bars, voice_count=2,
+    )
+    assert pinned_spec.treatment != "stretto", (
+        "the parallel-faulting stretto was shipped, not rejected"
+    )
+    pinned_notes = render_entry(spec=pinned_spec, pair=pair, bar_length=bl)
+    assert not any(
+        f.kind == "parallel_perfect"
+        for f in check_piece(notes=pinned_notes, metre=pair.metre)
+    ), "the fallback entry still parallels"
+    monkeypatch.undo()  # restore the real candidates for the #0050 world below
 
     # --- #0050 world: the delay search resolves the parallel in place. ---
     spec = entry_planner._build_entry(
@@ -397,6 +398,7 @@ def _force_flush_peroration_args() -> dict:
                 template_name=template_name, local_key="C",
                 start_bar=bar - 1, arc=arc, scoring=scoring,
                 total_bars=total_bars, metre=(4, 4), templates_path=TEMPLATES,
+                is_final=is_final,
             ),
             template=template_name,
         )
@@ -440,43 +442,61 @@ def check_peroration_reserves_a_pre_cadential_bar() -> None:
     assert entry_planner.plan_entries(**args) == entries, "non-deterministic"
 
 
-def check_final_cadence_voices_stay_within_spacing_ceiling() -> None:
-    """#0038: the final cadence's soprano-bass span must stay within
-    PIECE_MAX_SPACING_SEMITONES. The cadenza_trillata close on a 30-bar
-    arch lands the soprano apex over a low dominant-pedal bass; pre-#0038
-    that gap was 31 semitones (one over the ceiling). _octaves_for lifts
-    the bass pedal so the running span is bounded. Falsifiable: without
-    the lift the span is 31 and this assert fails."""
+def check_final_cadence_bass_is_grounded() -> None:
+    """P1.3: the FINAL cadence grounds its bass on a low root rather than the
+    arc's raised final-bar register, so the close resolves low. The #0038 lift
+    no longer applies to the final (the spacing ceiling is a warning there); it
+    still bounds INTERIOR cadences. Two falsifiable claims: (1) with the is_final
+    grounding inert the final bass would sit at the same register as the
+    interior path -- so min(final_bass) must be strictly below min(interior_bass);
+    (2) the interior path's span stays within the ceiling (the #0038 lift)."""
     from common.constants import PIECE_MAX_SPACING_SEMITONES
     scoring = _make_scoring()
     arc = arc_planner.plan_arc(
         total_bars=30, curve_name="arch", scoring=scoring,
     )
-    octaves = cadence_planner._octaves_for(
-        template_name="cadenza_trillata", local_key="C", start_bar=29,
-        arc=arc, scoring=scoring, total_bars=30, metre=(4, 4),
-        templates_path=TEMPLATES,
-    )
     template = cadence_planner.load_cadence_template(
-        templates_path=TEMPLATES, name="cadenza_trillata", metre=(4, 4),
+        templates_path=TEMPLATES, name="cadenza_finale", metre=(4, 4),
     )
-    sop_v, bass_v = sorted(octaves)
-    sop_pitches = [
-        entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
-        for d, o in zip(template.soprano.degrees, octaves[sop_v])
-    ]
-    bass_pitches = [
-        entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
-        for d, o in zip(template.bass.degrees, octaves[bass_v])
-    ]
-    span = max(sop_pitches) - min(bass_pitches)
-    assert span <= PIECE_MAX_SPACING_SEMITONES, (
-        f"final cadence span {span} > ceiling {PIECE_MAX_SPACING_SEMITONES} "
-        f"(soprano max {max(sop_pitches)}, bass min {min(bass_pitches)})"
+
+    def _pitches(is_final: bool) -> tuple[list[int], list[int]]:
+        octaves = cadence_planner._octaves_for(
+            template_name="cadenza_finale", local_key="C", start_bar=29,
+            arc=arc, scoring=scoring, total_bars=30, metre=(4, 4),
+            templates_path=TEMPLATES, is_final=is_final,
+        )
+        sop_v, bass_v = sorted(octaves)
+        sop = [
+            entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
+            for d, o in zip(template.soprano.degrees, octaves[sop_v])
+        ]
+        bass = [
+            entry_planner._degree_octave_midi(degree=d, octave=o, key="C")
+            for d, o in zip(template.bass.degrees, octaves[bass_v])
+        ]
+        return sop, bass
+
+    final_sop, final_bass = _pitches(is_final=True)
+    interior_sop, interior_bass = _pitches(is_final=False)
+
+    # (1) The final grounds the bass strictly lower than the non-final path.
+    assert min(final_bass) < min(interior_bass), (
+        f"final bass min {min(final_bass)} not grounded below the interior "
+        f"path's {min(interior_bass)} (P1.3 grounding inert)"
     )
-    # No voice crossing: every bass note stays below the soprano floor.
-    assert max(bass_pitches) < min(sop_pitches), (
-        f"bass max {max(bass_pitches)} crosses soprano min {min(sop_pitches)}"
+    # No voice crossing in either: every bass note stays below the soprano floor.
+    assert max(final_bass) < min(final_sop), (
+        f"final bass max {max(final_bass)} crosses soprano min {min(final_sop)}"
+    )
+    assert max(interior_bass) < min(interior_sop), (
+        f"interior bass max {max(interior_bass)} crosses soprano min "
+        f"{min(interior_sop)}"
+    )
+    # (2) The #0038 lift still bounds the INTERIOR cadence span to the ceiling.
+    interior_span = max(interior_sop) - min(interior_bass)
+    assert interior_span <= PIECE_MAX_SPACING_SEMITONES, (
+        f"interior cadence span {interior_span} > ceiling "
+        f"{PIECE_MAX_SPACING_SEMITONES}"
     )
 
 

@@ -104,6 +104,13 @@ def check_tells_attach_by_type_strength_metre() -> None:
     assert CADENCE_TELL_HEMIOLA not in duple
     triple = cadence_tells(policy=pol, ctype="PAC", strength=5, is_triple=True)
     assert CADENCE_TELL_HEMIOLA in triple
+    # Decoration tapers (P1.1): an interior strong authentic close (strength 4)
+    # keeps the 4-3 suspension but NOT the trill or hemiola -- those are
+    # final-only (strength 5).
+    interior = cadence_tells(policy=pol, ctype="PAC", strength=4, is_triple=True)
+    assert CADENCE_TELL_SUSPENSION_4_3 in interior
+    assert CADENCE_TELL_TRILL not in interior
+    assert CADENCE_TELL_HEMIOLA not in interior
     # A half cadence carries none (not authentic, and weak).
     assert cadence_tells(policy=pol, ctype="HC", strength=2, is_triple=True) == ()
     # A deceptive cadence is authentic-family? No -- DC is not in `authentic`,
@@ -113,29 +120,36 @@ def check_tells_attach_by_type_strength_metre() -> None:
 
 def check_realise_one_type_many_gestures() -> None:
     pol = _policy()
-    # A strong authentic PAC with both tells can realise as the trill template;
-    # with no tells it falls to the ungated default (composta).
-    with_trill = realise(
+    # The FINAL close draws its own grounded gesture, to the exclusion of the
+    # interior menu (P1.2).
+    final = realise(
         policy=pol, ctype="PAC", strength=5,
         tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
         metre=(4, 4), variant=0, templates_path=CADENCE_TEMPLATES_PATH,
+        is_final=True,
     )
-    assert with_trill == "cadenza_trillata"
+    assert final == "cadenza_finale"
+    # An interior authentic close never draws the final-only gesture; with no
+    # tells it falls to the ungated default (composta).
     plain = realise(
         policy=pol, ctype="PAC", strength=2, tells=(),
         metre=(4, 4), variant=0, templates_path=CADENCE_TEMPLATES_PATH,
+        is_final=False,
     )
     assert plain == "cadenza_composta"
-    # The same type, different variants over the available menu, spreads.
+    # The same interior type, different variants over the menu, spreads across
+    # >1 gesture and never includes the final-only template.
     menu = {
         realise(
-            policy=pol, ctype="PAC", strength=5,
-            tells=(CADENCE_TELL_SUSPENSION_4_3, CADENCE_TELL_TRILL),
+            policy=pol, ctype="PAC", strength=4,
+            tells=(CADENCE_TELL_SUSPENSION_4_3,),
             metre=(4, 4), variant=v, templates_path=CADENCE_TEMPLATES_PATH,
+            is_final=False,
         )
         for v in range(6)
     }
-    assert len(menu) >= 2, f"a strong PAC should realise as >1 gesture, got {menu}"
+    assert len(menu) >= 2, f"a strong interior PAC should realise as >1 gesture, got {menu}"
+    assert "cadenza_finale" not in menu, "interior must not draw the final-only gesture"
 
 
 def check_slots_for_model_known() -> None:
@@ -210,3 +224,32 @@ def check_rejects_realisation_requiring_undefined_tell(tmp_path) -> None:
         ]
     with pytest.raises(AssertionError):
         load_policy(_write(tmp_path, mut))
+
+
+def check_rejects_requires_final_default(tmp_path) -> None:
+    """The ungated default (the last candidate, the non-final fallback) must not
+    be final-only, or an interior cadence would have no realisation (P1.2)."""
+    def mut(d):
+        d["realisation"]["PAC"] = [
+            {"template": "cadenza_composta", "requires_final": True},
+        ]
+    with pytest.raises(AssertionError):
+        load_policy(_write(tmp_path, mut))
+
+
+def check_tell_taper_is_falsifiable(tmp_path) -> None:
+    """Falsifiability for the P1.1 taper: a policy that sets cadential-trill to
+    min_strength 4 DOES emit the trill at an interior strength-4 close -- so the
+    real policy's min_strength 5 is exactly what reserves the trill for the
+    final (strength 5)."""
+    def mut(d):
+        d["tells"] = {
+            "suspension-4-3": {"min_strength": 3, "requires_authentic": True},
+            "cadential-trill": {"min_strength": 4, "requires_authentic": True},
+        }
+    pol = load_policy(_write(tmp_path, mut))
+    tells4 = cadence_tells(policy=pol, ctype="PAC", strength=4, is_triple=False)
+    assert "cadential-trill" in tells4, (
+        "with trill at min_strength 4 the interior close IS trilled; the real "
+        "policy reserves it for the final via min_strength 5"
+    )

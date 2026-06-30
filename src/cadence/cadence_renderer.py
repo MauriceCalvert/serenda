@@ -1,4 +1,4 @@
-"""Cadence renderer — formulaic stamps from data/cadences/templates.yaml.
+"""Cadence renderer -- formulaic stamps from data/cadences/templates.yaml.
 
 Renders a CadenceSpec into absolute-time Notes for two voices
 (soprano = lowest voice index in spec.octaves, bass = highest).
@@ -6,8 +6,8 @@ Intermediate cadences (HC, IAC) and the final PAC alike are template
 stamps; v1 has no separate closing generator.
 
 Pitch realisation is L025-explicit: every MIDI pitch comes from an
-explicit (degree, octave) pair — the planner supplies one octave per
-template note in spec.octaves — via diatonic_pos_to_midi. Nothing is
+explicit (degree, octave) pair -- the planner supplies one octave per
+template note in spec.octaves -- via diatonic_pos_to_midi. Nothing is
 inferred from proximity.
 
 Spec: docs/Tier4_Specs/cadence_renderer.md.
@@ -42,6 +42,15 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # keeping degree 6 inside a narrow instrument's compass (#0079). Matches the
 # MIDI_OCTAVE_MIN floor the planners' octave search uses.
 CADENCE_MIN_OCTAVE: int = 1
+
+# Durations permitted in a cadence stamp on top of VALID_DURATIONS: the
+# cadential broadening of the final tonic to a full bar -- a dotted minim
+# (3/4 triple bar) or a semibreve (4/4). L006's VALID_DURATIONS is the
+# composition grid; these are the cadence-only broadenings (cadenza_composta,
+# cadenza_grande, cadenza_finale land the tonic on a full bar).
+CADENCE_BROADENING_DURATIONS: frozenset[Fraction] = frozenset({
+    Fraction(3, 4), Fraction(1),
+})
 
 
 @dataclass(frozen=True)
@@ -98,8 +107,9 @@ def load_cadence_template(
         for d in degrees:
             assert 1 <= d <= 7, f"Template {name!r} {voice_name}: degree {d} out of range"
         for dur in durations:
-            assert dur in VALID_DURATIONS or dur == Fraction(3, 4), (
-                f"Template {name!r} {voice_name}: duration {dur} not valid (L006)"
+            assert dur in VALID_DURATIONS or dur in CADENCE_BROADENING_DURATIONS, (
+                f"Template {name!r} {voice_name}: duration {dur} not valid "
+                f"(L006; cadential broadening allows {sorted(CADENCE_BROADENING_DURATIONS)})"
             )
         total: Fraction = sum(durations, Fraction(0))
         assert total == bl * bars, (
@@ -163,7 +173,7 @@ def render_cadence(
     )
     assert template.bars == spec.bars, (
         f"CadenceSpec.bars={spec.bars} but template {template.name!r} "
-        f"spans {template.bars} bar(s) — planner and template disagree"
+        f"spans {template.bars} bar(s) -- planner and template disagree"
     )
 
     soprano_voice: int = min(spec.octaves)
@@ -196,7 +206,7 @@ def render_cadence(
         # ...but keep degree 6 inside the bass instrument's compass (#0079):
         # reusing the dominant's (often high) octave can drive the deceptive
         # 6 above a narrow consort bass's ceiling. Drop it by whole octaves
-        # until it fits — still a stepwise 5 -> 6 (an octave lower), chosen
+        # until it fits -- still a stepwise 5 -> 6 (an octave lower), chosen
         # explicitly here, never adjusted downstream (L025, D008). On the
         # keyboard the bass compass is wide, so this never fires and the
         # cadence is byte-identical.
@@ -327,7 +337,7 @@ def _insert_suspension(
     preparation + resolution halves.
 
     Preparation pitch = resolution + one diatonic step (pos + 1), in
-    the same explicit octave frame — computed, never inferred from
+    the same explicit octave frame -- computed, never inferred from
     register context. The suspension TYPE (4-3/7-6/9-8) is planner
     metadata; the template's own voice-leading fixes the vertical
     interval, so all types insert the same +1-step preparation. The

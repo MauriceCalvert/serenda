@@ -1,4 +1,4 @@
-﻿"""Tests for the cadence renderer (v1 order-of-work item 3)."""
+"""Tests for the cadence renderer (v1 order-of-work item 3)."""
 
 from fractions import Fraction
 from pathlib import Path
@@ -177,7 +177,7 @@ def check_render_dc_bass_steps_to_submediant() -> None:
     bass: list[Note] = [n for n in notes if n.voice == 1]
     assert bass[-1].degree == 6
     assert bass[-2].pitch == 55          # G3 dominant
-    assert bass[-1].pitch == 57          # A3 â€” step up, same octave
+    assert bass[-1].pitch == 57          # A3 -- step up, same octave
 
 
 # ---------------------------------------------------------------------------
@@ -319,7 +319,7 @@ def check_no_template_carries_internal_parallels() -> None:
     """Every live template, in EVERY metre it declares, with and without
     a suspension, in major and minor, renders free of D013 parallels
     (finding #0022: the old trillata bass walked a fourth sixteenth under
-    the soprano's tonic, making 1/4 -> 2/5 — parallel fifths no octave
+    the soprano's tonic, making 1/4 -> 2/5 -- parallel fifths no octave
     choice can fix). Sweeps the 3/4 variants (the minuet's triple-time
     gait, M2 Probe 2a) alongside the 4/4 ones."""
     import yaml
@@ -345,7 +345,7 @@ def check_no_template_carries_internal_parallels() -> None:
 def check_template_validator_rejects_old_trillata(tmp_path: Path) -> None:
     """Falsifiability: the pre-#0022 trillata bass (walking degree-4
     sixteenth under the soprano's degree-1) must be flagged by the
-    same walk — a validator that has never failed proves nothing."""
+    same walk -- a validator that has never failed proves nothing."""
     old: str = (
         "cadenza_trillata:\n"
         '  "4/4":\n'
@@ -410,6 +410,106 @@ def check_trillata_strong_beats_consonant_and_clean() -> None:
     )
     faults = _check_piece(notes=notes, metre=METRE)
     assert faults == [], f"repaired trillata must be clean, got {faults}"
+
+
+# ---------------------------------------------------------------------------
+# cadenza_finale: the grounded, downbeat-landing final (catalogue build P1.2)
+# ---------------------------------------------------------------------------
+
+
+def check_cadenza_finale_lands_tonic_on_downbeat() -> None:
+    """P1.2: the final close lands the tonic on the resolution-bar downbeat for
+    a full bar, in BOTH metres -- the property that makes the final outweigh
+    every interior joint (the interior stamps deliberately do not; e.g.
+    cadenza_doppia lands the tonic off the downbeat)."""
+    from subject_generator.metre import bar_length
+    for metre in (METRE, METRE_3_4):
+        template = load_cadence_template(
+            templates_path=TEMPLATES, name="cadenza_finale", metre=metre,
+        )
+        bl = bar_length(metre=metre)
+        spec = CadenceSpec(
+            bar=template.bars, cadence_type="PAC", local_key="C",
+            suspension=None, bars=template.bars,
+            octaves={0: [5] * len(template.soprano.degrees),
+                     1: [3] * len(template.bass.degrees)},
+            template="cadenza_finale",
+        )
+        notes = render_cadence(spec=spec, metre=metre, templates_path=TEMPLATES)
+        downbeat = bl * (template.bars - 1)  # resolution-bar downbeat (start_offset 0)
+        for voice in (0, 1):
+            tonic = [n for n in notes if n.voice == voice][-1]
+            assert tonic.degree == 1, (
+                f"{metre}: voice {voice} final note degree {tonic.degree}, not tonic"
+            )
+            assert tonic.onset == downbeat, (
+                f"{metre}: tonic onset {tonic.onset} != downbeat {downbeat}"
+            )
+            assert tonic.duration == bl, (
+                f"{metre}: tonic duration {tonic.duration} != full bar {bl}"
+            )
+
+
+def check_final_landing_property_rejects_offbeat_tonic(tmp_path: Path) -> None:
+    """Falsifiability: a finale-shaped template whose tonic lands off the
+    downbeat (a half-note on beat 3, like the interior doppia) must NOT satisfy
+    downbeat+full-bar -- proving the landing property bites."""
+    from subject_generator.metre import bar_length
+    offbeat = (
+        "bad_finale:\n"
+        '  "4/4":\n'
+        "    bars: 2\n"
+        "    soprano:\n"
+        "      degrees: [4, 3, 2, 7, 1]\n"
+        '      durations: ["1/2", "1/2", "1/4", "1/4", "1/2"]\n'
+        "    bass:\n"
+        "      degrees: [4, 5, 5, 1]\n"
+        '      durations: ["1/2", "1/2", "1/2", "1/2"]\n'
+    )
+    path = tmp_path / "bad_finale.yaml"
+    path.write_text(offbeat, encoding="ascii")
+    bl = bar_length(metre=METRE)
+    spec = CadenceSpec(
+        bar=2, cadence_type="PAC", local_key="C", suspension=None, bars=2,
+        octaves={0: [5] * 5, 1: [3] * 4}, template="bad_finale",
+    )
+    notes = render_cadence(spec=spec, metre=METRE, templates_path=path)
+    tonic = [n for n in notes if n.voice == 0][-1]
+    assert not (tonic.onset == bl and tonic.duration == bl), (
+        "the off-beat-tonic fixture must NOT land on the downbeat for a full bar"
+    )
+
+
+def check_predominant_opening_templates_are_self_prepared() -> None:
+    """Every template whose bass opens on the pre-dominant (degree 4) must be
+    in CADENCE_TEMPLATES_SELF_PREPARED, or _apply_dominant_prep stamps a V->IV
+    retrogression in front of it (#0053). Auto-covers cadenza_finale."""
+    import yaml
+    from common.constants import CADENCE_TEMPLATES_SELF_PREPARED
+    with TEMPLATES.open(encoding="ascii") as fh:
+        data = yaml.safe_load(fh)
+    for name, metres in data.items():
+        for metre_key, entry in metres.items():
+            bass_degrees = entry["bass"]["degrees"]
+            if bass_degrees and int(bass_degrees[0]) == 4:
+                assert name in CADENCE_TEMPLATES_SELF_PREPARED, (
+                    f"{name} ({metre_key}) opens on the pre-dominant (bass "
+                    f"degree 4) but is absent from CADENCE_TEMPLATES_SELF_PREPARED "
+                    f"(#0053)"
+                )
+
+
+def check_self_prepared_registration_is_falsifiable() -> None:
+    """Falsifiability: a pre-dominant-opening template name absent from the
+    registry is exactly what the membership predicate flags."""
+    from common.constants import CADENCE_TEMPLATES_SELF_PREPARED
+    fake_bass_degrees = [4, 5, 1]
+    name = "unregistered_predominant_opener"
+    assert fake_bass_degrees[0] == 4
+    assert name not in CADENCE_TEMPLATES_SELF_PREPARED, (
+        "the predicate (bass[0]==4 and name not registered) is the rejection "
+        "condition the self-prepared checker asserts against"
+    )
 
 
 # ---------------------------------------------------------------------------

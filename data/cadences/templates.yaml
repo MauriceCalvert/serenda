@@ -172,3 +172,30 @@ cadenza_trillata:
     bass:
       degrees: [1, 7, 5, 5, 5, 1]
       durations: ["1/8", "1/8", "1/4", "1/2", "1/4", "3/4"]
+
+# The grand final close (docs/Tier3_Design/cadence_notes.md P1.2). The tonic
+# lands on the resolution-bar DOWNBEAT for a full bar (dotted minim in 3/4,
+# semibreve in 4/4) -- the only template that does, so the final outweighs every
+# interior joint. The soprano carries the 4-3 suspension over the dominant (split
+# in by _insert_suspension on the degree-3 note) and the cantizans 2-7-1 turn
+# (the cadential trill sits on degree 2); the bass opens on its pre-dominant
+# (degree 4), so the template is listed in CADENCE_TEMPLATES_SELF_PREPARED
+# (#0053). Selected only at the FINAL slot (policy.yaml realisation:
+# requires_final). The final bass is grounded low by cadence_planner._octaves_for.
+cadenza_finale:
+  "3/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 7, 1]
+      durations: ["1/4", "1/4", "1/8", "1/8", "3/4"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/4", "1/2", "3/4"]
+  "4/4":
+    bars: 2
+    soprano:
+      degrees: [4, 3, 2, 7, 1]
+      durations: ["1/2", "1/4", "1/8", "1/8", "1"]
+    bass:
+      degrees: [4, 5, 1]
+      durations: ["1/2", "1/2", "1"]

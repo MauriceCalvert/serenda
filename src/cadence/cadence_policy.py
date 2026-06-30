@@ -56,9 +56,10 @@ class TellRule:
 
 @dataclass(frozen=True)
 class RealisationCandidate:
-    template:      str
-    requires_tell: str | None
-    min_strength:  int
+    template:       str
+    requires_tell:  str | None
+    min_strength:   int
+    requires_final: bool = False   # reachable ONLY at the FINAL slot (P1.2)
 
 
 @dataclass(frozen=True)
@@ -184,6 +185,7 @@ def _parse_realisation(
                 template=str(cand["template"]),
                 requires_tell=(str(cand["requires_tell"]) if "requires_tell" in cand else None),
                 min_strength=int(cand.get("min_strength", CADENCE_STRENGTH_MIN)),
+                requires_final=bool(cand.get("requires_final", False)),
             ))
         out[str(ctype)] = tuple(parsed)
     return out
@@ -215,10 +217,16 @@ def _cross_validate(policy: CadencePolicy, path: Path) -> None:
                 f"realisation menu"
             )
             last: RealisationCandidate = policy.realisation[t][-1]
-            assert last.requires_tell is None and last.min_strength <= CADENCE_STRENGTH_MIN, (
+            assert (
+                last.requires_tell is None
+                and last.min_strength <= CADENCE_STRENGTH_MIN
+                and not last.requires_final
+            ), (
                 f"Cadence policy {path}: realisation {t!r} last candidate must be the ungated "
-                f"default (no requires_tell, min_strength {CADENCE_STRENGTH_MIN}); got "
-                f"requires_tell={last.requires_tell!r}, min_strength={last.min_strength}"
+                f"default (no requires_tell, min_strength {CADENCE_STRENGTH_MIN}, not "
+                f"requires_final -- it is the non-final fallback); got "
+                f"requires_tell={last.requires_tell!r}, min_strength={last.min_strength}, "
+                f"requires_final={last.requires_final}"
             )
 
     for ctype, candidates in policy.realisation.items():
@@ -304,10 +312,18 @@ def realise(
     metre: tuple[int, int],
     variant: int,
     templates_path: Path,
+    is_final: bool,
 ) -> str:
     """Choose the realisation template: keep the candidates whose gates pass
     and whose template exists for the metre, then pick by the seeded variant.
-    The ungated default guarantees a non-empty result."""
+
+    The FINAL close has its own gesture: a candidate marked `requires_final`
+    is reachable ONLY at the final slot, and when the final has any such
+    candidate available it is used to the exclusion of the interior menu -- so
+    the close lands stronger than (and different from) every interior joint
+    (catalogue build, cadence_notes.md P1.2). Interior cadences never draw a
+    requires_final candidate. The ungated, non-final default (cross-validated
+    as the last candidate) guarantees a non-empty result everywhere else."""
     assert ctype in policy.realisation, (
         f"no realisation menu for cadence type {ctype!r}; "
         f"known: {sorted(policy.realisation)}"
@@ -316,15 +332,25 @@ def realise(
     metre_key: str = f"{metre[0]}/{metre[1]}"
     metres: dict[str, frozenset[str]] = _template_metres(templates_path)
 
-    avail: list[str] = []
-    for cand in policy.realisation[ctype]:
+    def _passes(cand: RealisationCandidate) -> bool:
         if cand.requires_tell is not None and cand.requires_tell not in tellset:
-            continue
+            return False
         if strength < cand.min_strength:
-            continue
-        if metre_key not in metres.get(cand.template, frozenset()):
-            continue
-        avail.append(cand.template)
+            return False
+        return metre_key in metres.get(cand.template, frozenset())
+
+    if is_final:
+        final_avail: list[str] = [
+            c.template for c in policy.realisation[ctype]
+            if c.requires_final and _passes(c)
+        ]
+        if final_avail:
+            return final_avail[variant % len(final_avail)]
+
+    avail: list[str] = [
+        c.template for c in policy.realisation[ctype]
+        if not c.requires_final and _passes(c)
+    ]
     assert avail, (
         f"no realisation for {ctype!r} at strength {strength}, metre {metre_key}; "
         f"the policy's last candidate must be ungated and metre-complete"
