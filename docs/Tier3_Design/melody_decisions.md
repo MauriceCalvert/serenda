@@ -86,8 +86,10 @@ and the rationale. Companion docs: [melody_core](melody_core.md) (intent),
 
 ## E. Git / process
 
-- **E1** The entire session is **one uncommitted body on `maurice`** (laws.md, the `melody_*`
-  docs, the archived plan, the retired mapping, `lawcheck/`). Close-out (when the operator
-  says commit): worktree off master -> ff master -> maurice follows, per CLAUDE.md. No commit yet.
+- **E1** The session opened as **one body on `maurice`** (laws.md, the `melody_*` docs, the
+  archived plan, the retired mapping, `lawcheck/`). The melody-core build has since been committed
+  on `maurice` — stages 1-2 + the five seed-drawn knobs + the binary key shift + born-in-compass
+  landed at `9c51b28` (operator-approved by ear). Close-out (when the operator says integrate):
+  worktree off master -> ff master -> maurice follows, per CLAUDE.md.
 - **E2** Claude does not run the test suite; flags `runtests.cmd`. Ear-gated changes are not
   merged until the operator auditions the `.mid` (rendered to `D:/Downloads`).

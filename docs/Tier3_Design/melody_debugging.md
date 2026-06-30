@@ -42,9 +42,13 @@ complete picture. One well-instrumented run beats ten blind ones.
 
 - **Seed determinism (A005)** — makes step 1 possible; one run is authoritative.
 - **The tracer (D003)** — the primary instrument; emits the decision trace without needing a
-  debugger or source. Extend the melody core's trace to show: head chosen, goal skeleton
-  (peak/turns/cadence), per-bar rhythm, and fill decisions, so a single run explains "why this
-  bar is what it is."
+  debugger or source. Extend the melody core's trace to show the seed-drawn architecture: head
+  chosen, contour + register offset, the planned per-bar register trajectory
+  (`plan_register_trajectory`), the goal skeleton seated on it, density / per-bar rhythm, and the
+  fill decisions, so a single run explains "why this bar sits where it does." A born-in-compass
+  failure is not a trace mystery: the single-exit `assert_in_range` on `render_melody_core` names
+  the offending note and voice range, pointing straight at the register seating to fix at source
+  (never fold/clamp — L003/L025/D008).
 - **The byte-identity guard** — bisects a *regression*: when output changed and should not have,
   the guard says which input drifted; with one-auditionable-change-per-commit, `git bisect`
   against the guard finds the offending commit cheaply.
