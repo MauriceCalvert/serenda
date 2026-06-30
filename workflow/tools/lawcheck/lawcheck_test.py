@@ -6,8 +6,13 @@ nothing; remove the detection and the reject-test fails.
 
 Sibling imports (flat script dir, no package __init__), matching findings_lib_test.
 """
+import check_a001
+import check_a009
 import check_ascii_only
 import check_frozen_dataclass
+import check_l018
+import check_m006
+import check_m008
 import check_no_print
 import check_no_try
 
@@ -76,3 +81,86 @@ def check_frozen_passes_frozen_and_exempt() -> None:
         "class B:\n    y: int\n"
     )
     assert check_frozen_dataclass.check(path="x.py", source=src) == []
+
+
+# ---- A009: import direction -------------------------------------------------
+
+def check_a009_rejects_executor_importing_planner() -> None:
+    src = "from planner import build_plan\ndef go():\n    return build_plan()\n"
+    vs = check_a009.check(path="entry/entry_renderer.py", source=src)
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+def check_a009_passes_infra_import() -> None:
+    src = "from common import constants\ndef go():\n    return constants.X\n"
+    assert check_a009.check(path="entry/entry_renderer.py", source=src) == []
+
+
+# ---- M008: SLOC (new files only) --------------------------------------------
+
+def check_m008_rejects_oversized_new_function(monkeypatch) -> None:
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", "newmod.py")
+    body = "".join(f"    x{i} = {i}\n" for i in range(33))
+    src = "def big():\n" + body + "    return x0\n"  # 34 statements > 30 cap
+    vs = check_m008.check(path="newmod.py", source=src)
+    assert any(v.law == "M008" for v in vs), vs
+
+
+def check_m008_passes_under_cap_and_grandfathered(monkeypatch) -> None:
+    src = '"""doc."""\nimport os\ndef small():\n    x = 1\n    return x\n'
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", "newmod.py")
+    assert check_m008.check(path="newmod.py", source=src) == []  # new, under cap
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    assert check_m008.check(path="oldmod.py", source=src) == []  # grandfathered
+
+
+# ---- M006: duplicate basename (cross-file, new files only) -------------------
+
+def check_m006_rejects_duplicate_basename(monkeypatch) -> None:
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", "helper.py")
+    vs = check_m006.check_paths(paths=["src/a/helper.py", "src/b/helper.py"])
+    assert any(v.law == "M006" for v in vs), vs
+
+
+def check_m006_passes_distinct_basenames(monkeypatch) -> None:
+    monkeypatch.setenv("SERENDA_LAWCHECK_NEW", "helper")
+    assert check_m006.check_paths(
+        paths=["src/a/foo_helper.py", "src/b/bar_helper.py"]) == []
+
+
+# ---- L018: __init__ must not re-export --------------------------------------
+
+def check_l018_rejects_reexport_init() -> None:
+    vs = check_l018.check(path="pkg/__init__.py", source="from .foo import Bar\n")
+    assert [v.law for v in vs] == ["L018"], vs
+
+
+def check_l018_passes_docstring_and_registry_seam() -> None:
+    assert check_l018.check(path="pkg/__init__.py", source='"""pkg."""\n') == []
+    seam = '"""models."""\nMODELS = {}\ndef get_model(name):\n    return MODELS[name]\n'
+    assert check_l018.check(path="composition_model/__init__.py", source=seam) == []
+
+
+# ---- A001: registry-dispatch if-chains --------------------------------------
+
+def check_a001_rejects_registry_dispatch_chain() -> None:
+    src = (
+        "def pick(name):\n"
+        "    if name == 'a':\n        return A\n"
+        "    elif name == 'b':\n        return B\n"
+        "    elif name == 'c':\n        return C\n"
+        "    elif name == 'd':\n        return D\n"
+        "    return None\n"
+    )
+    vs = check_a001.check(path="x.py", source=src)
+    assert any(v.law == "A001" for v in vs), vs
+
+
+def check_a001_passes_heterogeneous_chain() -> None:
+    src = (
+        "def f(x, y):\n"
+        "    if x > 0:\n        return 1\n"
+        "    elif y < 0:\n        return 2\n"
+        "    return 0\n"
+    )
+    assert check_a001.check(path="x.py", source=src) == []

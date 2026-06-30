@@ -47,16 +47,16 @@ runs/auditions. Nothing merges until the ear half passes (ear-gated changes stay
 - **Gate:** technical green **and** operator ear-approves the rendered 8-bar `.mid`. Iterate the
   heuristics (head choice, goal placement, fill idiom) by ear inside the frozen interfaces (E001)
   until "nice". Do not proceed to stage 2 until the 8 bars sing.
-- **Status (2026-06-29): BUILT, EAR PENDING.** First cut: the opening bar STATES the head's
-  interval shape (passing-tone rule keeps it bass-safe), inner bars walk the seed-drawn arch to a
-  cadential chord tone, the inherited consonant bass follows. Fault-clean across a 7-seed x 5-key
-  sweep at the 8-bar-half scale (`total_bars=20`); the one residue is a chromatic-head fourth at
-  the degenerate 2-bar-span scale (`total_bars=8`) — gap G2, stage-3 bass work. `tests/
-  melody_core_test.py` ships the E004 matrix (all green, negatives reject). Auditions rendered to
-  `D:/Downloads/serenda_melody_core` (seeds 1/2/5/13/42/3331, all four head types). **Documented
-  stage-1 ear levers** (inside the frozen interfaces): pervade the head idiom through inner bars
-  (not only bar 0); use sparser, longer-range goals so the line travels across bars; couple the
-  rhythm plane to the head's rhythm. NOT merged — awaiting the operator's audition (decision E2).
+- **Status (2026-06-30): BUILT, EAR-APPROVED (committed `9c51b28`).** The head now PERVADES every
+  bar — `fill_line` sequences the head's interval shape from each bar's arch anchor (passing-tone
+  rule keeps it bass-safe), the final bar settling toward its cadential goal with the gait walk; the
+  inherited consonant bass follows. The three documented stage-1 ear levers were all built into this
+  commit: the head pervades inner bars (not only bar 0); the rhythm plane couples to a seed-drawn
+  density; and the line is seated by register UP FRONT rather than wandering. The degenerate
+  chromatic-head residue is gone — chromatic heads are skipped at draw time and `melody_head.
+  _HEAD_REACH_CAP=5` excludes octave-lurch heads, so every head is born in compass by gesture
+  SELECTION. `tests/melody_core_test.py` ships the E004 matrix plus a falsifiable test per knob
+  (18 tests). Auditions rendered to `D:/Downloads/serenda_melody_core`. Operator-approved by ear.
 
 ## Stage 2 — extend to ~25 bars (full binary)
 
@@ -70,6 +70,20 @@ runs/auditions. Nothing merges until the ear half passes (ear-gated changes stay
 - **Gate:** technical green **and** ear-approval that the 25-bar arc holds direction (no noodling
   after the opening — the failure mode the goal-skeleton design exists to prevent). Optional:
   the #0118 batch ruler as a distributional check once its Deliverable 1 is built (decision C7).
+- **Status (2026-06-30): BUILT, EAR-APPROVED (committed `9c51b28`).** Large-scale direction is now
+  a planner-laid GLOBAL contour: `plan_register_trajectory` (in `melody_skeleton`) lays per-bar
+  register targets across the WHOLE piece up front (`GaitVariant.register_targets` / `bass_targets`,
+  the melody twinned by the bass), tracing one of `GAIT_CONTOURS` (arch/rising/falling/valley);
+  `build_frame` seats each bar's chord root at the octave nearest its planned target, so a
+  rising/falling piece net-displaces instead of returning to a fixed centre. Five seed-drawn variety
+  knobs landed, each with a falsifiable test in `tests/melody_core_test.py`: **contour** (the global
+  trajectory shape), **register** (`GAIT_REGISTER_OFFSETS` shift the trajectory CENTRE, with the
+  contour swing bounded to `_CONTOUR_AMPLITUDE_FRAC=1/3` of the band so register has room),
+  **harmony** (five `GAIT_PROGRESSION_CYCLES`), **density** (`GaitVariant.density` over the wider
+  `GAIT_MELODY_CORE_COUNT_RANGE`, sparse↔busy), **cadence** (seeded medial type/tells). A real
+  **binary key shift** also landed: `plan_spine` (gated) gives the core the full I→V ‖ V→I motion —
+  the development half OPENS in the dominant and returns to the tonic before the final, so the 2nd
+  half is genuinely in V (the legacy gait keeps the 3-waypoint journey, dominant only at the medial).
 
 ## Stage 3 — the adapting bass
 

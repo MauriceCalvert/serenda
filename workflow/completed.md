@@ -177,6 +177,26 @@ chaconne + prelude; identical settings, only the cadence code differs).
 Imitative/CP-SAT genres out of scope for audition this pass (goldens
 regenerated for guard consistency). runtests.cmd not run (flagged).
 
+## 2026-06-30 (14:09) — Close-out: wire lawcheck hard tier + sync melody design docs
+
+Two loose ends from the melody-core variety cycle (9c51b28), operator-directed.
+
+1. LAWCHECK HARD TIER WIRED (commit 91bfcb0): A009/M008/M006/L018/A001 registered in
+   lawcheck_run.py (M006 cross-file via check_paths), gitdate.py the shared
+   not-retroactive gate, reject+pass fixtures in lawcheck_test.py (18/18 pass), suite
+   self-clean, pre-commit hook installed (lints staged .py + validate.py). Lenient tier
+   (L020/L002/M007) + L025/D008/A005-RNG still designed-not-built.
+
+2. DOC DRIFT FIXED: the Tier3 melody_*.md design docs now match the landed code --
+   born-in-compass single-exit assert (the _into_compass fold is gone), the planner
+   global register trajectory (return-to-norm removed), the 5 seed-drawn knobs
+   (contour/register/harmony/density/cadence) each with their falsifiable test, the
+   binary key shift (development half in V), head pervasion + reach budget, and
+   melody_checker_design.md's hard-tier build status. Verified against source; surgical
+   edits. (An off-task cadences.md an agent spawned was discarded, not committed.)
+
+No code changed in step 2 -> byte-identity/tests unaffected. runtests.cmd passed (operator).
+
 ## 2026-06-30 (13:51) — Melody core: seed-driven architecture (5 variety knobs + key shift), born-in-compass
 
 Operator-approved by ear. The melody core's per-piece architecture is now genuinely

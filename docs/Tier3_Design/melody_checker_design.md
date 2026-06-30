@@ -1,8 +1,10 @@
 # melody_checker_design — pre-commit law enforcement (broad, robust, strict)
 
 The enforcement half of E007: a law without a falsifiable checker is a suggestion. This is the
-full design of the `workflow/tools/lawcheck/` suite. Cheap tier is **built**; the rest is
-**designed here, not yet built**. Implementation follows the same gated, tests-first discipline.
+full design of the `workflow/tools/lawcheck/` suite. The cheap tier **and** the hard tier
+(A009, M008, M006, L018, A001) are **built and wired** into the pre-commit hook; the lenient
+tier (L002, M007, L020) is still **designed here, not yet built**. Implementation follows the
+same gated, tests-first discipline.
 
 ## 1. Principles
 
@@ -26,6 +28,8 @@ full design of the `workflow/tools/lawcheck/` suite. Cheap tier is **built**; th
 workflow/tools/lawcheck/
   violation.py            frozen Violation{law, path, line, message}.format()
   check_<law>.py          one checker per law: check(*, path, source) -> list[Violation]
+                          (M006 is cross-file: check_m006.check_paths(paths) -> list[Violation])
+  gitdate.py              git add-date helper for the not-retroactive guard (M006, M008)
   lawcheck_run.py         driver: lint_paths(paths) -> violations; __main__ prints, exits 1
   lawcheck_test.py        reject + pass fixture per checker
   pre-commit.sample       changed-files hook (lawcheck staged .py, then validate.py)
@@ -39,8 +43,8 @@ broken source is unrecoverable instability).
 
 ## 3. The complete checker table
 
-Status: **[built]** cheap tier; **[mod]** designed, high-value moderate; **[lenient]** designed,
-noisy/scoped; **[review]** not lint.
+Status: **[built]** built + wired (cheap tier + the high-value hard tier A009/M008/M006/L018/A001);
+**[lenient]** designed, noisy/scoped, not yet built; **[review]** not lint.
 
 | Law | Status | Mechanism | Checks | Rejecting fixture | Robustness / scoping |
 |-----|--------|-----------|--------|-------------------|----------------------|
@@ -48,11 +52,11 @@ noisy/scoped; **[review]** not lint.
 | L016 no print | built | AST | bare `print()` in library | `print('x')` in a def | exempt inside `__main__` guard + `print(..., file=)` |
 | L019 ASCII | built | byte scan | code point > 0x7F | a `->` arrow in a comment | none — `.py` only (YAML/docs separate) |
 | L022 frozen | built | AST | `@dataclass` not `frozen=True` | bare `@dataclass class S` | escape via `# L022-exempt` (local scratch, e.g. BuildState) |
-| A009 import-direction | mod | import-graph | executor imports planner | `entry/*` imports `planner/*` | layer map: `planner/*`=planner, `checker/*`=checker, `entry|cadence|episode/*`=executor; `common`/`composition_model`/`exordium`=infra (exempt); only executor/checker -> planner is rejected |
-| M008 SLOC | mod | tokenize | module > 80 / function > 30 logical statements | a new 35-statement function | NEW files only (git creation date); tokenize logical statements (excl blank/comment/docstring/import); dataclass header counts once |
-| M006 filenames | mod | filesystem | duplicate basename among NEW files | a 2nd `helper.py` | NEW files only; `__init__.py` exempt; descriptive suffixes are the fix |
-| L018 init+registry | mod | AST | non-empty `__init__.py` | a re-export in `__init__` | exempt the A003 registry seam (`MODELS` dict + `get_model`) |
-| A001 if-chains | mod | AST | 3+ `elif`, or 2+ `elif` all equality on one var | 4-branch model dispatch | heterogeneous-predicate chains allowed; only registry-shaped dispatch flagged |
+| A009 import-direction | built | import-graph | executor imports planner | `entry/*` imports `planner/*` | layer map: `planner/*`=planner, `checker/*`=checker, `entry|cadence|episode/*`=executor; `common`/`composition_model`/`exordium`=infra (exempt); only executor/checker -> planner is rejected |
+| M008 SLOC | built | tokenize | module > 80 / function > 30 logical statements | a new 35-statement function | NEW files only (git creation date, `gitdate.py`); tokenize logical statements (excl blank/comment/docstring/import); dataclass header counts once |
+| M006 filenames | built | filesystem (cross-file) | duplicate basename among NEW files | a 2nd `helper.py` | NEW files only; `__init__.py` exempt; descriptive suffixes are the fix; runs as `check_paths` over the whole staged set |
+| L018 init+registry | built | AST | non-empty `__init__.py` | a re-export in `__init__` | exempt the A003 registry seam (`MODELS` dict + `get_model`) |
+| A001 if-chains | built | AST | 3+ `elif`, or 2+ `elif` all equality on one var | 4-branch model dispatch | heterogeneous-predicate chains allowed; only registry-shaped dispatch flagged |
 | L020 keyword-args | lenient | AST | positional params without `/` | `def f(a, b):` | changed-files only (many existing); exempt dunders/operators/`__post_init__`, trailing `/`, `*args`/`**kwargs` |
 | L002 magic numbers | lenient (warn) | AST | bare numeric literal outside a constant def | `return x + 12` | allow 0/1/2/-1, slice indices, constant RHS (`NAME = 42`), test files; inherently noisy -> warning |
 | M007 YAML size | lenient (warn) | line count | `.yaml` > ~200 lines | a 250-line mixed file | soft cap; reports split candidates only; single deep structure exempt |
@@ -82,13 +86,22 @@ review, flagged automatically when a diff touches a renderer/realisation file.
 - Adding a law = add `check_<law>.py` (<= 80 SLOC), register it in `lawcheck_run.py`'s
   `_CHECKERS`, add a reject + pass fixture to `lawcheck_test.py`. The reject fixture is mandatory
   (E007): if removing the detection does not fail a test, the checker proves nothing.
-- The suite is run by `runtests.cmd` (Claude flags, does not run). Build new tiers in this order
-  by value: **A009** (guards the coupling that bit the isolated-model) -> M008 -> L018 -> M006 ->
-  A001 -> L020 -> L002 -> M007.
+- The suite is run by `runtests.cmd` (Claude flags, does not run). The build order by value was
+  **A009** (guards the coupling that bit the isolated-model) -> M008 -> L018 -> M006 -> A001 ->
+  L020 -> L002 -> M007; the first five (through A001) are built, so the remaining order is
+  **L020 -> L002 -> M007**.
 
 ## 7. Build status
 
-- **Built:** violation.py, check_no_try (L001), check_no_print (L016), check_ascii_only (L019),
-  check_frozen_dataclass (L022), lawcheck_run.py, lawcheck_test.py (8 fixtures), pre-commit.sample,
-  README.md. Not yet run -> `runtests.cmd` to confirm the fixtures reject/pass as designed.
-- **Next:** the `[mod]` tier, A009 first.
+- **Cheap tier built:** violation.py, check_no_try (L001), check_no_print (L016),
+  check_ascii_only (L019), check_frozen_dataclass (L022).
+- **Hard tier built + wired:** check_a009 (A009), check_m008 (M008), check_m006 (M006),
+  check_l018 (L018), check_a001 (A001), plus gitdate.py (the not-retroactive add-date helper).
+  All registered in `lawcheck_run.py`'s `_CHECKERS` (M006 cross-file via `check_paths` in
+  `lint_paths`), each with a reject + pass fixture in `lawcheck_test.py` (9 checkers ->
+  18 fixtures). The **pre-commit hook is installed** (`.git/hooks/pre-commit`), so the cheap +
+  hard tiers gate every commit's staged `.py`.
+- **Not yet built:** the lenient tier (L020 keyword-args, L002 magic numbers, M007 YAML size)
+  and the review-only / RNG-boundary checks (L025, D008, A005-RNG).
+- Claude does not run the suite -> `runtests.cmd` confirms the fixtures reject/pass as designed.
+- **Next:** the `[lenient]` tier, L020 first.
