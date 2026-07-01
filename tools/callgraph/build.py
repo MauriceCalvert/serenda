@@ -21,7 +21,8 @@ _log: logging.Logger = logging.getLogger("callgraph")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from model import DotModel, package          # noqa: E402
-from graphs import build_overview, build_drill  # noqa: E402
+from overview import build_overview          # noqa: E402
+from drill import build_drill                # noqa: E402
 from htmlwrap import wrap                     # noqa: E402
 
 _REPO: Path = Path(__file__).resolve().parents[2]
@@ -40,7 +41,7 @@ def _render(dot_text: str, work: Path, stem: str, dot_bin: str) -> str:
     return svg_path.read_text(encoding="utf-8")
 
 
-def main() -> None:
+def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=_REPO / "src", help="source tree to analyse")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "out", help="output folder")
@@ -48,7 +49,11 @@ def main() -> None:
     ap.add_argument("--exclude", default="common", help="comma-separated packages to omit entirely")
     ap.add_argument("--pyan", default="pyan3", help="pyan3 executable")
     ap.add_argument("--dot", default="dot", help="Graphviz dot executable")
-    args = ap.parse_args()
+    return ap
+
+
+def main() -> None:
+    args = _parser().parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     root: Path = args.root.resolve()

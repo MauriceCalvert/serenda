@@ -30,6 +30,9 @@ EDGE_INTERNAL: str = "#6ea8ffcc"
 EDGE_OUT: str = "#ff5a6ecc"
 EDGE_IN: str = "#5ad06ecc"
 
+# edge thickness = PEN_BASE + per-call-rate * min(calls, cap); shared by both views
+PEN_BASE: float = 1.0
+
 
 def colour_for(index: int) -> str:
     """Stable palette colour for the index-th package (deterministic, cycling)."""

@@ -11,7 +11,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from model import DotModel, package, source_link   # noqa: E402
-from graphs import build_overview, build_drill      # noqa: E402
+from overview import build_overview                 # noqa: E402
+from drill import build_drill                       # noqa: E402
 
 # a minimal pyan-style flat .dot: alpha.foo uses beta.bar AND common.util.
 # backslashes are doubled so the fixture holds literal `\n` separators and
