@@ -44,7 +44,7 @@ from figuration.melody_core.melody_skeleton import (
     goal_skeleton,
 )
 from theory.grid_harmony import slot_at
-from subject_generator.gestures import GestureSeed
+from theory.gestures import GestureSeed
 from theory.metre import is_strong_beat_onset
 
 _HALF_BARS: int = 20  # a binary whose half-span is a full 8 bars (decision C5)

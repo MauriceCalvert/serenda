@@ -18,7 +18,7 @@ from common.testing.dto_builders import a_pair
 from common.testing.service_builders import a_solver_result
 from episode.figure_select import Figure
 from episode.solver_types import SolverConfig, SolverResult
-from subject_generator.gestures import GestureSeed
+from theory.gestures import GestureSeed
 
 
 class FakeFigureSource:

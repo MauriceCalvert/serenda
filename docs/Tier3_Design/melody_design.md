@@ -95,7 +95,7 @@ interfaces were frozen, and the register/contour rework that followed, are recor
    by `PERIODIC_USE_MELODY_CORE` so the OFF path draws nothing extra and stays byte-identical.
    The chosen head is carried to the executor on `GaitVariant` as **primitive fields**
    (`head_name: str`, `head_intervals: tuple[int, ...]`, `head_durations: tuple[Fraction, ...]`),
-   NOT a `GestureSeed` — `common.domain` cannot import `subject_generator.gestures`, which imports
+   NOT a `GestureSeed` — `common.domain` cannot import `theory.gestures`, which imports
    `domain` (a cycle). `render_melody_core` reconstructs the `GestureSeed` from those fields.
    Both PUBLIC signatures (`render_melody_core`, `choose_head`) are therefore unchanged.
    `choose_head` draws from the MINED per-composer vocab (no longer the hand-authored

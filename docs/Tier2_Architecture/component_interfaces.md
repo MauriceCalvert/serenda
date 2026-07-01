@@ -503,7 +503,7 @@ explicit reset / injected value, else test state bleeds.
 | `harmonic-planner` | `_FUNCTION_TABLE_CACHE` + `functions.yaml` first-call read | `planner/harmonic_planner.py:73`, `:341-364` | Pre-seed/inject the function table; reset fixture between tests. |
 | `cadence-engine` | `_POLICY_CACHE` / `_METRES_CACHE` never cleared | `cadence/cadence_policy.py:77-78` | Inject loaded `CadencePolicy`/`CadenceTemplate`; the loaders become edge-only. |
 | `cpsat-solver` | `_CS_WEIGHTS_CACHE` for process lifetime | `subject_generator/countersubject.py` (`_load_cs_weights`) | Behind `SubjectSource`/`CounterpointSolver`; inject weights into `SolverContext`. |
-| `subject-generator-engine` | `_gestures_cache` / `_km_templates_cache` first-call | `subject_generator/gestures.py`, `rhythm_enum.py` | Behind `SubjectSource`; warm serially before any pool. |
+| `subject-generator-engine` | `_gestures_cache` / `_km_templates_cache` first-call | `theory/gestures.py`, `rhythm_enum.py` | Behind `SubjectSource`; warm serially before any pool. |
 | `episode-solver` | `PAIR_SPIKE_SINK` runtime-mutable global | `solver_pair.py:190`; facade `episode_solver.py:137-159` | Make it a parameter on the solve call (or a no-op default); never set in core. |
 
 #### B. Import-time side effects (move read past the import boundary)

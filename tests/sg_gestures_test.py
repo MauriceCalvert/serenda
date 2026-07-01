@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from common.domain import InstrumentProfile, IntervalVocabulary, ResolvedBrief
 import subject_generator.kopfmotiv as kopfmotiv_module
-from subject_generator.gestures import (
+from theory.gestures import (
     GestureSeed,
     _interval_choices,
     _minor_affinity,

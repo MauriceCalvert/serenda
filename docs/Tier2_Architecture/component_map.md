@@ -85,7 +85,7 @@ means it depends on class B (theory helpers), which carry no imitative logic.
 | `subject_generator/metre.py` | Bar length, strong-beat, onset lists | none (pure theory) |
 | `subject_generator/sg_constants.py` | Valid durations, scale tables | none |
 | `subject_generator/subject_writer.py`, `subject_yaml.py` | Degree→MIDI helpers, YAML | none |
-| `subject_generator/gestures.py::GestureSeed` | Gesture-seed dataclass (also used by `melody_core`) | type shared with the imitative engine; the *type* should hoist with B, the gesture-mining logic stays in the engine |
+| `theory/gestures.py::GestureSeed` | Gesture-seed dataclass (also used by `melody_core`) | type shared with the imitative engine; the *type* should hoist with B, the gesture-mining logic stays in the engine |
 
 ### C — Clean-reusable planner stages (depend on A + B only)
 

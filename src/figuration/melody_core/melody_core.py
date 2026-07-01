@@ -31,7 +31,7 @@ from figuration.melody_core.melody_skeleton import (
     build_frame,
     goal_skeleton,
 )
-from subject_generator.gestures import GestureSeed
+from theory.gestures import GestureSeed
 from tracer import NULL_TRACER, Tracer
 
 

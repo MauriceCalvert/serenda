@@ -22,7 +22,7 @@ import yaml
 from common.constants import MELODY_HEAD_COMPOSERS, MELODY_HEAD_VOCAB_DIR
 from common.domain import ResolvedBrief
 from rng import RngSource
-from subject_generator.gestures import GestureSeed
+from theory.gestures import GestureSeed
 
 _TENTHS: int = 10  # a mined interval encodes diatonic_degree * 10 + accidental
 # Reach budget (diatonic steps): the total span a head sweeps from its anchor. A
