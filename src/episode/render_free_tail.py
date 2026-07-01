@@ -20,8 +20,6 @@ from episode.episode_solver import (
     EpisodeKnot,
     PairVoiceInput,
     SolverResult,
-    solve_episode_pair,
-    solve_episode_voice,
 )
 from episode.render_grids import (
     _compute_pl_range,
@@ -348,7 +346,8 @@ def _render_free_tail(
         tail_lower_open_oct: int = spec.opening_octave[_pair_other(leader_voices[-1])]
         ft_leader: SolverResult
         if tail_is_pedal:
-            ft_leader_solo: SolverResult | None = solve_episode_voice(
+            ft_leader_solo: SolverResult | None = ctx.solver.solve_voice(
+                config=ctx.config,
                 rhythm_grid=list(leader_free_grid.positions),
                 knots=ft_l_knots, existing_voice=None,
                 pl_low=pl_lo_u, pl_high=pl_hi_u, opening_degree=upper_open,
@@ -425,7 +424,8 @@ def _render_free_tail(
             def _solve_tail_pair(
                 ft_window: int,
             ) -> tuple[SolverResult, SolverResult] | None:
-                return solve_episode_pair(
+                return ctx.solver.solve_pair(
+                    config=ctx.config,
                     leader=PairVoiceInput(
                         rhythm_grid=list(leader_free_grid.positions),
                         knots=ft_l_knots, pl_low=pl_lo_u, pl_high=pl_hi_u,
@@ -465,7 +465,8 @@ def _render_free_tail(
                 # leader-aware organum (hard blocks off) so the tail still
                 # renders for diagnosis instead of aborting (D015). Mirrors the
                 # rep-loop fallback; residual verticals are the checker's.
-                ft_leader_fb: SolverResult | None = solve_episode_voice(
+                ft_leader_fb: SolverResult | None = ctx.solver.solve_voice(
+                    config=ctx.config,
                     rhythm_grid=list(leader_free_grid.positions),
                     knots=ft_l_knots, existing_voice=None,
                     pl_low=pl_lo_u, pl_high=pl_hi_u, opening_degree=upper_open,
@@ -479,7 +480,8 @@ def _render_free_tail(
                     # #0069: relax the tail leader too (hard blocks off) rather
                     # than abort on a feasibility fault (D015), mirroring the
                     # rep loop.
-                    ft_leader_fb = solve_episode_voice(
+                    ft_leader_fb = ctx.solver.solve_voice(
+                        config=ctx.config,
                         rhythm_grid=list(leader_free_grid.positions),
                         knots=ft_l_knots, existing_voice=None,
                         pl_low=pl_lo_u, pl_high=pl_hi_u,
@@ -512,6 +514,7 @@ def _render_free_tail(
                     f_chord=None, f_fig=ft_f_fig,
                     metre=metre, mode=mode,
                     phrase_start=0.8, phrase_end=1.0,
+                    solver=ctx.solver, config=ctx.config,
                 )
                 assert ft_follower_fb is not None, (
                     "Episode free-tail organum follower solve failed even "

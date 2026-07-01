@@ -23,7 +23,9 @@ from common.domain import (
     Note,
     Scoring,
 )
+from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
 from episode.episode_solver import load_solver_config
+from episode.solver_types import SolverConfig
 
 from episode.episode_planner import _statement_span
 from episode.rhythm_transform import (
@@ -166,6 +168,7 @@ def render_episode(
     harmonic_grid: HarmonicGrid,
     prev_seam: dict[int, int] | None = None,
     next_seam: dict[int, int] | None = None,
+    solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render a complete episode to Note objects.
@@ -198,8 +201,12 @@ def render_episode(
 
     transforms: list[TransformSpec] = load_transforms()
     # The figure-selection cadence zone matches the solver's own
-    # (cadential_safe gates where the solver opens its cadence pull).
-    cadence_onset: float = load_solver_config().cadence_onset
+    # (cadential_safe gates where the solver opens its cadence pull). Load the
+    # SolverConfig ONCE here and thread it (via ctx) to every solve, so no site
+    # lazy-loads solver_config.yaml -- byte-identical (same YAML) to the former
+    # per-call `load_solver_config()`.
+    config: SolverConfig = load_solver_config()
+    cadence_onset: float = config.cadence_onset
 
     statement_span: Fraction = _statement_span(skeleton=spec.skeleton, metre=metre)
 
@@ -229,6 +236,7 @@ def render_episode(
         statement_span=statement_span, exchange_at=exchange_at,
         episode_onset=episode_onset, episode_end=episode_end,
         top_voice=top_voice, bottom_voice=bottom_voice,
+        solver=solver, config=config,
     )
 
     for r in range(spec.repetition_count):

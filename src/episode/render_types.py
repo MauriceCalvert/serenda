@@ -15,7 +15,9 @@ from common.domain import (
     HarmonicGrid,
     Scoring,
 )
+from counterpoint_solver import CounterpointSolver
 from episode.rhythm_transform import TransformSpec
+from episode.solver_types import SolverConfig
 
 
 @dataclass(frozen=True)
@@ -78,6 +80,11 @@ class _EpisodeContext:
     episode_end: Fraction
     top_voice: int
     bottom_voice: int
+    # The injected counterpoint solver + its (once-loaded) config: every solve in
+    # the rep/tail bodies routes through `solver.solve_voice/solve_pair(config=...)`
+    # so the engine is swappable and no site lazy-loads solver_config.yaml.
+    solver: CounterpointSolver
+    config: SolverConfig
 
     def pair_other(self, v: int) -> int:
         """The opposite member of the structural (outer) pair. For {0, 1}

@@ -9,11 +9,11 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicGrid
+from counterpoint_solver import CounterpointSolver
 from episode.episode_solver import (
     EpisodeKnot,
     ExistingVoiceGrid,
     SolverResult,
-    solve_episode_voice,
 )
 from episode.render_grids import _resample_to_grid
 from episode.render_knots import (
@@ -23,6 +23,7 @@ from episode.render_knots import (
 )
 from episode.render_types import StartSeam
 from episode.rhythm_transform import TransformedGrid
+from episode.solver_types import SolverConfig
 from tracer import NULL_TRACER, Tracer
 
 
@@ -91,6 +92,8 @@ def _organum_follower(
     mode: str,
     phrase_start: float,
     phrase_end: float,
+    solver: CounterpointSolver,
+    config: SolverConfig,
 ) -> SolverResult | None:
     """#0069 guaranteed-feasible fallback for an episode-infeasible subject.
 
@@ -106,7 +109,8 @@ def _organum_follower(
     (A005): same inputs, same path. The follower's knots stay hard anchors,
     so the opening/seam contracts the caller already wrote into f_knots are
     honoured."""
-    return solve_episode_voice(
+    return solver.solve_voice(
+        config=config,
         rhythm_grid=list(f_grid.positions),
         knots=f_knots,
         existing_voice=ExistingVoiceGrid(

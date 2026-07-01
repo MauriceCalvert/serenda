@@ -20,8 +20,6 @@ from episode.episode_solver import (
     PairBoundary,
     PairVoiceInput,
     SolverResult,
-    solve_episode_pair,
-    solve_episode_voice,
 )
 from episode.render_grids import (
     _compute_pl_range,
@@ -437,7 +435,8 @@ def _render_repetition(
             figure_history=figure_history, bass_voice=bottom_voice,
             tracer=tracer,
         )
-        l_result: SolverResult | None = solve_episode_voice(
+        l_result: SolverResult | None = ctx.solver.solve_voice(
+            config=ctx.config,
             rhythm_grid=list(l_grid.positions),
             knots=l_knots, existing_voice=None,
             pl_low=pl_low_upper, pl_high=pl_high_upper,
@@ -461,7 +460,8 @@ def _render_repetition(
             # from the same knots under hard constraints, will still fail,
             # so a relaxed leader only ever contributes the fallback, never
             # a clean win on this or a later transform.
-            l_result = solve_episode_voice(
+            l_result = ctx.solver.solve_voice(
+                config=ctx.config,
                 rhythm_grid=list(l_grid.positions),
                 knots=l_knots, existing_voice=None,
                 pl_low=pl_low_upper, pl_high=pl_high_upper,
@@ -618,7 +618,8 @@ def _render_repetition(
         def _solve_rep_pair(
             f_window: int,
         ) -> tuple[SolverResult, SolverResult] | None:
-            return solve_episode_pair(
+            return ctx.solver.solve_pair(
+                config=ctx.config,
                 leader=PairVoiceInput(
                     rhythm_grid=list(l_grid.positions), knots=l_knots,
                     pl_low=pl_low_upper, pl_high=pl_high_upper,
@@ -686,6 +687,7 @@ def _render_repetition(
                 f_chord=f_chord, f_fig=f_fig,
                 metre=metre, mode=mode,
                 phrase_start=phrase_start, phrase_end=phrase_end,
+                solver=ctx.solver, config=ctx.config,
             )
             if f_solo is not None:
                 organum = (l_result, f_solo, l_grid, f_grid)

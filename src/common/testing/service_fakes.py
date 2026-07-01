@@ -15,7 +15,9 @@ import typing
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from common.testing.dto_builders import a_pair
+from common.testing.service_builders import a_solver_result
 from episode.figure_select import Figure
+from episode.solver_types import SolverConfig, SolverResult
 from subject_generator.gestures import GestureSeed
 
 
@@ -110,4 +112,61 @@ class RaisingSubjectSource:
             "RaisingSubjectSource.generate must not be called by a test that "
             "injected a passing FakeSubjectSource -- the model reached the "
             "wrong source"
+        )
+
+
+class FakeCounterpointSolver:
+    """An in-memory `CounterpointSolver` fake: `solve_voice` / `solve_pair` return
+    a caller-supplied canned `SolverResult` (defaulting to `a_solver_result()`) and
+    record every call, so a consumer test can prove the solve routed through THIS
+    solver (not the module-level `solve_episode_*`) without running the DP. The
+    soft-cost `episode.episode_solver` and this fake are interchangeable at any
+    `CounterpointSolver` parameter."""
+
+    def __init__(
+        self,
+        *,
+        voice_result: SolverResult | None = None,
+        pair_result: tuple[SolverResult, SolverResult] | None = None,
+    ) -> None:
+        self._voice: SolverResult = (
+            voice_result if voice_result is not None else a_solver_result()
+        )
+        self._pair: tuple[SolverResult, SolverResult] = (
+            pair_result if pair_result is not None
+            else (a_solver_result(), a_solver_result())
+        )
+        self.voice_calls: int = 0
+        self.pair_calls: int = 0
+
+    def solve_voice(self, *, config: SolverConfig, **kw: object) -> SolverResult:
+        self.voice_calls += 1
+        return self._voice
+
+    def solve_pair(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> tuple[SolverResult, SolverResult]:
+        self.pair_calls += 1
+        return self._pair
+
+
+class RaisingCounterpointSolver:
+    """A `CounterpointSolver` fake whose methods always assert -- the rejecting
+    fixture. Injected to prove a consumer REALLY routes its solves through the
+    injected solver (if it still called the module-level `solve_episode_*`
+    directly, the assert would never fire). E007: a port whose fake is never
+    exercised proves nothing."""
+
+    def solve_voice(self, *, config: SolverConfig, **kw: object) -> SolverResult:
+        assert False, (
+            "RaisingCounterpointSolver.solve_voice must not be called -- the "
+            "consumer reached the wrong solver"
+        )
+
+    def solve_pair(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> tuple[SolverResult, SolverResult]:
+        assert False, (
+            "RaisingCounterpointSolver.solve_pair must not be called -- the "
+            "consumer reached the wrong solver"
         )
