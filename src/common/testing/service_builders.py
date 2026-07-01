@@ -16,7 +16,7 @@ from cadence.cadence_policy import CadencePolicy, load_policy
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import CADENCE_POLICY_PATH, CADENCE_TEMPLATES_PATH
 from episode.figure_select import Figure
-from episode.solver_types import SolverConfig, load_solver_config
+from episode.solver_types import SolverConfig, SolverResult, load_solver_config
 from forces.playability import ActuatorReach, InstrumentReach, StringGeometry
 from humanisation.profile import HumanisationProfile, load_profile
 from humanisation.target import RenderTarget, load_target
@@ -39,6 +39,23 @@ def a_figure(
 def a_solver_config(**overrides: object) -> SolverConfig:
     """The canonical solver config with optional field overrides."""
     return dataclasses.replace(load_solver_config(), **overrides)
+
+
+def a_solver_result(
+    *, degrees: tuple[int, ...] = (1, 2, 3),
+    pitch_levels: tuple[int, ...] = (0, 1, 2), total_cost: float = 0.0,
+    cost_breakdown: tuple[dict[str, float], ...] | None = None,
+    grid: tuple[tuple[Fraction, Fraction], ...] | None = None,
+) -> SolverResult:
+    """A canned three-note SolverResult (the CounterpointSolver fake's payload)."""
+    return SolverResult(
+        degrees=degrees, pitch_levels=pitch_levels, total_cost=total_cost,
+        cost_breakdown=(
+            cost_breakdown if cost_breakdown is not None
+            else tuple({} for _ in degrees)
+        ),
+        grid=grid,
+    )
 
 
 def a_cadence_policy(**overrides: object) -> CadencePolicy:
