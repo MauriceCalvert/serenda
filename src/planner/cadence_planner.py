@@ -35,7 +35,7 @@ from common.constants import (
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner, entry_planner
 from planner.key_planner import is_major, key_at_bar
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -316,6 +316,7 @@ def plan_cadences(
     inversion_interval: int,
     cadence_rng: random.Random,
     policy_path: Path = CADENCE_POLICY_PATH,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
     """One cadence per key arrival WITHIN THE BUDGET plus the final
     PAC at total_bars. Arrivals beyond the budget become passing
@@ -352,7 +353,7 @@ def plan_cadences(
             : len(candidates) - budget
         ]
         for tension, bar, slot, local_key in demoted:
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2 Cadence bar {bar} {local_key} {slot} demoted: "
                 f"passing modulation (budget {budget}, tension "
                 f"{tension:.2f})"

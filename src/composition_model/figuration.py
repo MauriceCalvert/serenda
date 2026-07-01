@@ -28,6 +28,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.progression_planner import plan_figuration_progression
+from tracer import NULL_TRACER, Tracer
 
 # A span must be at least this many bars to host a figure trade (finding
 # #0072): a running passage that passes to the other hand needs room, so a
@@ -183,7 +184,7 @@ class FigurationModel(CompositionModel):
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         # The figuration model opens cold on figuration: no subject is
         # generated or stated (prelude_probe.md S4, PD-2).
@@ -203,6 +204,7 @@ class FigurationModel(CompositionModel):
         total_bars: int,
         content_rng: "random.Random",  # no surface variety here; the prelude
                                        # renders a figure, not a seed-varying tune
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
@@ -219,6 +221,7 @@ class FigurationModel(CompositionModel):
             total_bars=total_bars,
             metre=brief.metre,
             figurations=figurations,
+            tracer=tracer,
         )
         return PlanSections(
             entries=[],
@@ -237,7 +240,7 @@ class FigurationModel(CompositionModel):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
         # The figuration body (prelude_probe.md S4.5, prelude_full.md): figure
         # over a voice-led bass, realised from the progression grid. Each span's

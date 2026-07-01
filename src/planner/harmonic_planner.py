@@ -72,7 +72,7 @@ from theory.grid_harmony import (
     spell_lines,
     triad_pcs,
 )
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -420,6 +420,7 @@ def _apply_dominant_prep(
     owner: dict[int, tuple[str, object]],
     total_bars: int,
     bl: Fraction,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[_Proto]:
     """Override episode bars before full cadences with a V prolongation.
 
@@ -441,7 +442,7 @@ def _apply_dominant_prep(
             # #0048 documents. The cadence supplies its own approach; leave
             # the lead-in episode bar(s) as planned. cadenza_trillata is not
             # self-prepared and still takes the prep below.
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2h Harmony: {c.cadence_type} at bar {c.bar} is "
                 f"self-prepared ({c.template}) -- dominant prep skipped "
                 f"(would deflate V -> IV, #0053)"
@@ -458,7 +459,7 @@ def _apply_dominant_prep(
             zone.append(b)
             b -= 1
         if not zone:
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2h Harmony: no episode bar before {c.cadence_type} at "
                 f"bar {c.bar} -- dominant prep skipped"
             )
@@ -471,7 +472,7 @@ def _apply_dominant_prep(
             # the piece's only chromatic colour. Keep the V/V on the
             # single bar (it resolves into the cadence's own V); trace the
             # truncation so the decision is visible (D003).
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2h Harmony: final dominant prep at bar {c.bar} collapsed "
                 f"to {len(zone)} bar ({prep_n} wanted, entry owns the "
                 f"earlier prep zone) -- single prep bar carries V/V"
@@ -641,6 +642,7 @@ def plan_harmonic_grid(
     metre: tuple[int, int],
     pair: GeneratedSubjectPair | None = None,
     figurations: list[FigurationSpec] | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -680,7 +682,7 @@ def plan_harmonic_grid(
 
     protos = _apply_dominant_prep(
         protos=protos, cadences=cadences, owner=owner,
-        total_bars=total_bars, bl=bl,
+        total_bars=total_bars, bl=bl, tracer=tracer,
     )
 
     slots: list[HarmonicSlot] = _resolve(protos=protos)

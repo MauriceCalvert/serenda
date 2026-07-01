@@ -55,6 +55,7 @@ from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
 from theory.metre import bar_length
+from tracer import NULL_TRACER, Tracer
 
 # A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
 # close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,
@@ -109,7 +110,7 @@ class PeriodicModel(CompositionModel):
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         return None
 
@@ -127,6 +128,7 @@ class PeriodicModel(CompositionModel):
         templates_path: Path,
         inversion_interval: int,
         cadence_rng: "random.Random",
+        tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
         dom_key: str = dominant(home_key)
@@ -205,6 +207,7 @@ class PeriodicModel(CompositionModel):
         key_journey: list[tuple[int, str]],
         total_bars: int,
         content_rng: "random.Random",
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         # The binary spine's spans, then the per-piece seed-driven variety
         # (A005, planner-drawn, replayed deterministically). Two independent
@@ -310,6 +313,7 @@ class PeriodicModel(CompositionModel):
             total_bars=total_bars,
             metre=brief.metre,
             figurations=figurations,
+            tracer=tracer,
         )
         return PlanSections(
             entries=[],
@@ -328,7 +332,7 @@ class PeriodicModel(CompositionModel):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
         # Probe 2: the metric-gait surface -- a phrased melody over a light
         # bass (gait_renderer), filling each non-cadence span. This is the

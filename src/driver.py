@@ -61,7 +61,7 @@ from planner import formal_planner
 from scorer.evaluation_scorer import PieceScores, score_piece
 from theory.metre import bar_length
 from subject_generator.subject_writer import VOICE_VELOCITIES
-from tracer import Fault, get_tracer, reset_tracer, set_trace_enabled
+from tracer import Fault, reset_tracer, set_trace_enabled
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -779,6 +779,7 @@ def compose(
         scoring=scoring,
         tension_curve=curve,
         total_bars=total_bars,
+        tracer=tracer,
     )
     tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo)
 

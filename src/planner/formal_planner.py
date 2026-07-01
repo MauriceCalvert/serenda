@@ -38,7 +38,7 @@ from planner.plan_invariants import (  # noqa: F401
 )
 from planner import arc_planner
 from theory.metre import bar_length
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -82,6 +82,7 @@ def plan(
     scoring: Scoring,
     tension_curve: str,
     total_bars: int | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> FormalPlan:
     """Produce a complete, coverage-validated FormalPlan.
 
@@ -139,8 +140,9 @@ def plan(
         templates_path=CADENCE_TEMPLATES_PATH,
         inversion_interval=brief.inversion_distances[0],
         cadence_rng=cadence_rng,
+        tracer=tracer,
     )
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L1 SeedForm: bars={bars} "
         f"journey={'-'.join(brief.subject_key_path)} "
         f"jitter={'on' if jitter_rng is not None else 'off'}"
@@ -162,6 +164,7 @@ def plan(
         key_journey=key_journey,
         total_bars=bars,
         content_rng=content_rng,
+        tracer=tracer,
     )
 
     formal_plan: FormalPlan = FormalPlan(
@@ -177,14 +180,14 @@ def plan(
         coverage_validated=True,
         figurations=sections.figurations,
     )
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
     )
     for s in sections.harmonic_grid.slots:
         bar_no: int = int(s.start / bl) + 1
         beat_tag: str = "" if s.start % bl == 0 else ".5"
         prep_tag: str = " prep" if s.is_dominant_prep else ""
-        get_tracer().trace_decision(
+        tracer.trace_decision(
             f"L2h Harmony bar {bar_no}{beat_tag} {s.local_key} "
             f"{s.numeral} {s.function}{prep_tag}"
         )

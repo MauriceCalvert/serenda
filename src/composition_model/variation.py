@@ -41,6 +41,7 @@ from figuration.ground_renderer import render_variation
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_variation_invariants
+from tracer import NULL_TRACER, Tracer
 
 # The final PAC of a ground spans the full two bars (the ground's closing V -> i).
 _CADENCE_BARS: int = 2
@@ -116,7 +117,7 @@ class VariationModel(CompositionModel):
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         return None
 
@@ -134,6 +135,7 @@ class VariationModel(CompositionModel):
         templates_path: Path,
         inversion_interval: int,
         cadence_rng: "random.Random",
+        tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
 
@@ -181,6 +183,7 @@ class VariationModel(CompositionModel):
         content_rng: "random.Random",  # unused: the chaconne's variation is
                                        # COMPUTED from the cycle index (D005),
                                        # not seed-drawn (a ground is fixed)
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _ground_spans(
             home_key=brief.home_key, total_bars=total_bars,
@@ -197,6 +200,7 @@ class VariationModel(CompositionModel):
             total_bars=total_bars,
             metre=brief.metre,
             figurations=figurations,
+            tracer=tracer,
         )
         return PlanSections(
             entries=[],
@@ -215,7 +219,7 @@ class VariationModel(CompositionModel):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
         # The ground + variations: each span is one cycle of the fixed ground
         # bass under a freshly composed upper voice whose density follows the
