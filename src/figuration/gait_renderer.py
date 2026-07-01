@@ -19,7 +19,7 @@ to the lead" idea, here with consonance added so the exposed two-part texture
 stays clean. It supports; it does not chatter.
 
 Determinism (A005): every pitch is a function of the grid + constants; the
-motif rhythm is COMPUTED from the partition engine (rhythm_enum), not drawn
+motif rhythm is COMPUTED from the partition engine (rhythm_enumerate), not drawn
 from a predefined table (the #0073 lesson). Reuse over reinvention (A002/A007):
 octave placement, chromatic spelling and the parallel test are the figuration
 renderer's, called here unchanged.
@@ -51,7 +51,7 @@ from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
-from theory.rhythm_enum import enumerate_rhythm_patterns
+from theory.rhythm_enumerate import enumerate_rhythm_patterns
 from tracer import NULL_TRACER, Tracer
 
 # render_gait is the public entry. The leading-underscore cells and constants

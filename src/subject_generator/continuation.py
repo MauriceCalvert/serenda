@@ -15,7 +15,7 @@ from theory.sg_constants import (
 )
 from theory.metre import bar_length
 from subject_generator.objective import KopfmotivCandidate
-from theory.rhythm_enum import (
+from theory.rhythm_enumerate import (
     classify_beats,
     enumerate_rhythm_patterns,
 )

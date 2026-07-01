@@ -58,10 +58,8 @@ from subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
-from theory.rhythm_enum import (
-    _has_duration_run,
-    enumerate_km_rhythm_patterns,
-)
+from theory.rhythm_shape import _has_duration_run
+from theory.rhythm_km_templates import enumerate_km_rhythm_patterns
 from subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
@@ -1074,7 +1072,7 @@ def _warm_lazy_caches() -> None:
     but warming keeps the first batch from rebuilding them redundantly)."""
     from subject_generator.countersubject import _load_cs_weights
     from theory.gestures import load_head_gestures
-    from theory.rhythm_enum import _load_km_templates
+    from theory.rhythm_km_templates import _load_km_templates
     _load_km_templates()
     _load_cs_weights()
     load_head_gestures()

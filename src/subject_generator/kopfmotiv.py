@@ -44,7 +44,7 @@ from subject_generator.objective import (
     rank_candidates,
     score_kopfmotiv,
 )
-from theory.rhythm_enum import classify_beats
+from theory.rhythm_enumerate import classify_beats
 from subject_generator.zones import chord_at_onset
 
 __all__ = ["search_kopfmotiv"]

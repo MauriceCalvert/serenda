@@ -4,7 +4,7 @@ import os
 from fractions import Fraction
 
 from theory.sg_constants import VALID_DURATIONS
-from theory.rhythm_enum import (
+from theory.rhythm_enumerate import (
     classify_beats,
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
