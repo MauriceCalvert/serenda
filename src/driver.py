@@ -55,7 +55,8 @@ from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
     _write_mid,
-    _write_note,
+    NoteWriter,
+    NOTE_WRITER,
 )
 from planner import formal_planner
 from scorer.evaluation_scorer import PieceScores, score_piece
@@ -707,6 +708,8 @@ def compose(
     trace: bool = True,
     humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
     target: RenderTarget | None = None,
+    *,
+    note_writer: NoteWriter = NOTE_WRITER,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -728,6 +731,11 @@ def compose(
     its dynamic CC; a `velocity`-mode target (the harpsichord) emits no CC
     and stays byte-identical. The .note and the guards are untouched either
     way -- only the rendered .mid changes, and only where the target asks.
+
+    `note_writer` (a NoteWriter, Phase 2 shell port) is the `.note` engraving
+    sink; the default `NOTE_WRITER` reproduces today's engraved bytes exactly,
+    and a test passes a `BufferNoteWriter` to capture the serialised text
+    without touching disk.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -992,7 +1000,7 @@ def compose(
             )
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
-        _write_note(events=note_events, metre=brief.metre, path=note_path)
+        note_writer.write_note(events=note_events, metre=brief.metre, path=note_path)
         _write_mid(
             events=mid_events,
             metre=brief.metre,

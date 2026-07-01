@@ -16,6 +16,7 @@ import dataclasses
 import logging
 import random
 import sys
+import typing
 from fractions import Fraction
 from itertools import accumulate
 from pathlib import Path
@@ -1042,6 +1043,34 @@ def _write_note(
         )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="ascii")
+
+
+class NoteWriter(typing.Protocol):
+    """The .note engraving sink (Phase 2 shell port, kind 4 / A008). Injected as
+    a parameter defaulting to `NOTE_WRITER` (the real writer); `driver.compose`
+    wires it at the edge, a test passes a `BufferNoteWriter`. Drawn ON the
+    pure-core / shell line: serialising events to a `.note` file is a
+    process-edge effect. The byte-identity guard becomes a CONTRACT test on the
+    real impl -- same events + metre -> the same `.note` bytes."""
+
+    def write_note(
+        self, events: list[_Event], metre: tuple[int, int], path: Path,
+    ) -> None: ...
+
+
+class RealNoteWriter:
+    """The production `NoteWriter`: delegates to the module-level `_write_note`,
+    so the emitted bytes are byte-identical to today. A stateless singleton
+    (`NOTE_WRITER`), mirroring the `NULL_TRACER` pattern in tracer.py."""
+
+    def write_note(
+        self, events: list[_Event], metre: tuple[int, int], path: Path,
+    ) -> None:
+        _write_note(events=events, metre=metre, path=path)
+
+
+# The shared real writer the driver defaults to (stateless: safe to share).
+NOTE_WRITER: RealNoteWriter = RealNoteWriter()
 
 
 # ---------------------------------------------------------------------------

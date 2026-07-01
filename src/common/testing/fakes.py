@@ -8,6 +8,10 @@ infrastructure (A009-exempt), so a fake may reach into a higher layer for the
 value types it constructs, exactly as `common.testing.service_builders` does.
 """
 import typing
+from fractions import Fraction
+from pathlib import Path
+
+from subject_generator.subject_writer import _bar_length, _Event, _midi_name
 
 _T = typing.TypeVar("_T")
 
@@ -55,3 +59,41 @@ class ScriptedRng:
         # call so a test can assert the shuffle happened.
         self.shuffles += 1
         x.reverse()
+
+
+class BufferNoteWriter:
+    """An in-memory `NoteWriter` fake: captures the serialised `.note` text
+    instead of writing to disk, so a pipeline test can run
+    `compose(..., note_writer=buf)` with no disk I/O and assert on the captured
+    text. `written` records each call as (path, text); `last_text` is the
+    single-write convenience.
+
+    The serialisation is reimplemented here ON PURPOSE, so the fake is an
+    INDEPENDENT oracle: a contract test asserts the real `_write_note` output
+    equals this capture, which would be tautological if the fake delegated to
+    it. If a future edit drifts `_write_note`'s format, real != buffer and the
+    contract test fails loudly."""
+
+    def __init__(self) -> None:
+        self.written: list[tuple[Path, str]] = []
+
+    def write_note(
+        self, events: list[_Event], metre: tuple[int, int], path: Path,
+    ) -> None:
+        bar: Fraction = _bar_length(metre=metre)
+        beat_dur: Fraction = Fraction(1, metre[1])
+        rows: list[_Event] = sorted(events, key=lambda e: (e.onset, -e.pitch))
+        lines: list[str] = ["offset,midi,duration,track,bar,beat,pitch"]
+        for ev in rows:
+            bar_num: int = int(ev.onset / bar) + 1
+            beat_in_bar: float = float((ev.onset % bar) / beat_dur) + 1.0
+            lines.append(
+                f"{float(ev.onset):.4f},{ev.pitch},{float(ev.duration):.4f},"
+                f"{ev.channel},{bar_num},{beat_in_bar:.2f},{_midi_name(midi=ev.pitch)}"
+            )
+        self.written.append((path, "\n".join(lines)))
+
+    @property
+    def last_text(self) -> str:
+        assert self.written, "BufferNoteWriter.write_note was never called"
+        return self.written[-1][1]
