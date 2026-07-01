@@ -118,6 +118,39 @@ before integration.
 NEXT: Phase 4 (CounterpointSolver port + de-pair render_episode) -- highest risk,
 last in Part A. Then Part B I1 (ear-gated, needs the operator).
 
+## 2026-07-01 (11:38) — Reconcile humanisation.md with shipped code
+
+Doc drift is a defect (CLAUDE.md): brought docs/Tier5_Guides/humanisation.md
+back in line with src/humanisation/ and data/humanisation/. Verified every
+claim against the code via a 7-way parallel audit before editing.
+
+Status block (was "2026-06-17"): rewritten.
+- Implemented, now stated: keyboard shaping (Modules 1-5); and the
+  sustained-instrument continuous-control stack (curve.py per-voice dynamic
+  curve + messa-di-voce bloom; abstract articulation labels -> keyswitches;
+  per-target CC/keyswitch config in data/humanisation/targets/ via target.py)
+  -- the 2026-06-21 Addendum's "open problem", built since the status was
+  written. Â§4.2 Attack Shaping is DONE (it IS the curve.py bloom).
+- Still unbuilt, stated precisely: Â§2.5 stochastic drift + Â§3.5 touch
+  variation (params round-trip but are inert -- no code reads them; gated on
+  validation C2/C3); vibrato (infra only: VoiceCurves.vibrato always None,
+  only sine_baroque declares CC21); the whole Validation Strategy.
+
+Â§5.1 excerpt refreshed to verbatim harpsichord.yaml (the old 18/20 ms and
+70-90 velocity numbers never shipped; real values 28/46 ms, 38-102). Added
+the harpsichord (+) baroque merge note (default_gate 0.68, melody_legato 1.32,
+metric_articulation 0.4, notes-inegales come from the style layer). Fixed the
+false "clavichord wider velocity window" claim -- 50-95 is the NARROWEST.
+
+Implementation Plan (six-week greenfield, all done) replaced by a Remaining
+Work list: R1 RNG models (gated), R2 vibrato population, R3 analysis-layer
+drift reconciliation (missing is_appoggiatura/resolution_quality/
+needs_emphasis, motor hand-cross, unread rubato_cadence_start), R4 Validation
+Strategy.
+
+Docs-only: no code or behaviour change, so no pipeline run / Bob-Chaz
+checkpoint (nothing rendered).
+
 ## 2026-06-30 (16:52) — Cadence catalogue P3: the grand 3-bar final (cadenza_grande)
 
 P3 (grande slice) of the cadence catalogue (#0071). Operator chose the grand

@@ -1,6 +1,6 @@
 # Humanisation Engine: Architectural Plan
 
-## Implementation status (2026-06-17)
+## Implementation status (2026-06-17; revised 2026-07-01)
 
 A deterministic implementation lives in `src/humanisation/` and is the
 **default renderer**: `driver.compose` shapes every rendered `.mid`
@@ -12,25 +12,65 @@ all keep the mechanical timing; only the rendered `.mid` is shaped.
 
 Scope of the port versus this plan:
 
-- **Implemented** — the analysis layer (metric, melodic, harmonic, plus
-  phrase and voice derived from the FormalPlan rather than the andante
-  `lyric` field), the timing models (rubato, agogic, melodic lead,
-  motor, notes inégales), the dynamics models (phrase envelope, metric
-  weight, harmonic tension, contour, balance), and articulation
-  (duration). Profiles load from `data/humanisation/`.
-- **Not yet built (now permitted)** — §2.5 Stochastic Drift and §3.5 Touch
-  Variation. The port omitted them, originally on the reading that their RNG
-  would break A005. The 2026-06-22 operator ruling corrects that: A005 bounds
-  the engraved music (composition / `.note` / score must be byte-
-  reproducible), not the humanisation performance pass, which is the
-  sanctioned exception to performance-being-OOS and sits past the engraving
-  boundary. So humanisation may use a true render-time RNG. They may return
-  as a live RNG draw — fresh seed per render (so a second render differs, as
-  a human performance would), logged so any take can be replayed, with
-  pinning opt-in. Whether to add them is gated on the §"Validation Strategy"
-  corpus comparison (plan items C2/C3).
-- **Not yet built** — §4.2 Attack Shaping (no sample-envelope control in
-  the MIDI path) and the §"Validation Strategy" corpus comparison.
+- **Implemented — keyboard shaping (Modules 1–5).** The analysis layer
+  (metric, melodic, harmonic, plus phrase and voice derived from the
+  FormalPlan rather than the andante `lyric` field); the timing models
+  (rubato tempo arch, agogic accent, melodic lead — melody only, see below —,
+  motor, notes inégales); the dynamics models (phrase envelope, metric weight,
+  harmonic tension, contour, voice balance); and articulation (duration gates,
+  extended past §4.1 with metric-weighted articulation, a melody-legato warmth
+  boost, leap detachment and peak/resolution sustain). Profiles load from
+  `data/humanisation/` and merge instrument ⊕ style (§5.1).
+- **Implemented — sustained-instrument continuous control** (the 2026-06-21
+  Addendum's "open problem", built since this status was first written).
+  `src/humanisation/curve.py` emits a per-voice continuous **dynamic curve**:
+  a phrase-contour line carrying a within-note **messa-di-voce bloom** on
+  exposed sustained notes. This *is* the §4.2 Attack Shaping work, generalised
+  from attack-only to a full per-note envelope. Abstract **articulation
+  labels** (`legato` / `tenuto` / `staccato` / `non_legato`) are derived per
+  note and, on keyswitch targets, emitted as keyswitches. The CC numbers and
+  keyswitch layout are per-target **config** in `data/humanisation/targets/`
+  (`src/humanisation/target.py`, `RenderTarget`), never hard-coded, keyed by
+  `dynamic.mode` (`velocity` | `cc`) and `articulation.mode` (`duration` |
+  `keyswitch`): `pianoteq_harpsichord` and `vcsl_recorder` are velocity/no-CC;
+  `gm_soundfont` emits the dynamic swell on CC11 only; `sine_baroque` and
+  `berlin_free_orchestra` emit CC1 dynamics + CC11 trim and select
+  articulation by keyswitch. `driver.py` gates curve/label emission on the
+  target's modes.
+- **Not yet built — RNG expression models (permitted, gated).** §2.5
+  Stochastic Drift and §3.5 Touch Variation. The port omitted them, originally
+  on the reading that their RNG would break A005. The 2026-06-22 operator
+  ruling corrects that: A005 bounds the engraved music (composition / `.note`
+  / score must be byte-reproducible), not the humanisation performance pass,
+  which is the sanctioned exception to performance-being-OOS and sits past the
+  engraving boundary. So humanisation may use a true render-time RNG. Their
+  profile parameters (`stochastic_sigma`, `stochastic_theta`,
+  `touch_variation`) round-trip through the YAML and the profile dataclasses
+  but are **inert — no code reads them** (`timing.py` / `dynamics.py` never
+  consume them). They may return as a live RNG draw — fresh seed per render
+  (so a second render differs, as a human performance would), logged so any
+  take can be replayed, with pinning opt-in. Whether to add them is gated on
+  the §"Validation Strategy" corpus comparison (plan items C2/C3), itself
+  unbuilt.
+- **Not yet built — vibrato** (Addendum requirement 3). The *infrastructure*
+  exists — `VoiceCurves.vibrato` and a per-target `vibrato.cc` (only
+  `sine_baroque` declares one, CC21) — but no rule populates the curve, so it
+  is always `None`. Deriving vibrato intent (long notes, cadential arrivals)
+  remains to do.
+- **Not yet built — the §"Validation Strategy"** (onset-deviation vs
+  recordings, blind A/B listening tests, spectral-regularity detector, and the
+  corpus comparison that gates the RNG models). None of it exists;
+  `tools/bach_ruler.py` compares generated notes to the Bach idiom, not
+  humanised timing to recordings.
+
+Known analysis-layer drift from the design sections below (real, not yet
+reconciled): the §1.3 `HarmonicContext` fields `is_appoggiatura` and
+`resolution_quality`, and the §1.4 `MelodicContext.needs_emphasis` flag, do
+**not** exist — no appoggiatura detection ships, and "needs emphasis" is
+realised through other flags; the §2.4 motor model omits the hand-cross
+penalty (it runs per voice, so voices never cross); and `rubato_cadence_start`
+is loaded but unread (the ritardando is driven by `rubato_max_decel` alone).
+See the §"Remaining Work" list, item R3.
 
 A single `intensity` dial in [0, 1] scales every timing shift, dynamic
 deviation and articulation gate toward the mechanical original;
@@ -570,43 +610,56 @@ never-shipped vocabulary — `agogic_strength`, `rubato_range`,
 the code.)
 
 ```yaml
-# data/humanisation/instruments/harpsichord.yaml  (excerpt)
+# data/humanisation/instruments/harpsichord.yaml  (excerpt, verbatim 2026-07-01)
 timing:
-    melodic_lead_ms: 18.0          # melody leads the bass; prominent
+    melodic_lead_ms: 28.0          # melody leads the bass; prominent
     agogic_downbeat_ms: 12.0       # downbeat lean
-    agogic_peak_ms: 20.0           # phrase-peak lean
+    agogic_peak_ms: 46.0           # phrase-peak lean (a chief warmth source)
     agogic_syncopation_ms: -15.0   # syncope anticipates
+    rubato_max_accel: 1.05         # push into the phrase peak
     rubato_max_decel: 0.95         # restrained cadential ritardando
-    rubato_cadence_start: 0.85     # where the ritardando begins (phrase pos)
+    rubato_peak_position: 0.4      # phrase position of peak tempo
+    rubato_cadence_start: 0.85     # loaded but UNREAD (see status block, R3)
     motor_interval_coef: 6.0       # ms per semitone beyond an octave
     stochastic_sigma: 0.006        # loaded; drift model not yet built (C3)
     stochastic_theta: 0.3          # loaded; drift model not yet built (C3)
 dynamics:
-    velocity_min: 70               # compressed window (minimal dynamics)
-    velocity_max: 90
-    phrase_envelope_strength: 0.3
+    velocity_min: 38               # WIDE window: this soundfont renders
+    velocity_max: 102              #   velocity as dynamics, so notes span it
+    phrase_envelope_strength: 0.75
     phrase_peak_position: 0.4
-    metric_weight_range: 4
-    harmonic_tension_boost: 6
-    contour_range: 5
-    voice_balance_melody: 5
-    voice_balance_thematic: 3
+    metric_weight_range: 12
+    harmonic_tension_boost: 12
+    contour_range: 10
+    voice_balance_melody: 11
+    voice_balance_thematic: 6
     touch_variation: 2             # loaded; touch model not yet built (C3)
 articulation:
-    default_gate: 0.88             # crisp
+    default_gate: 0.88             # crisp (baroque style overrides to 0.68)
     legato_gate: 1.02
     staccato_gate: 0.55
     phrase_end_gate: 0.82
     fast_passage_gate: 0.85
-    # notes inégales come from the baroque style file:
-    # notes_inegales_ratio: 1.5    notes_inegales_threshold: 0.125
 enabled_models: [timing, dynamics, articulation]
 ```
 
-The `piano` and `clavichord` instrument files follow the same schema with
-wider velocity windows (40–110, 50–95) and more rubato; see the files
-under `data/humanisation/instruments/`. The frozen pre-port copies remain
-in `docs/Tier6_Reference/andante/data/humanisation/` for provenance.
+The shipped **default** profile is `harpsichord/baroque`: this instrument
+file merged under `data/humanisation/styles/baroque.yaml`, which overrides it
+with a stronger tempo arch (`rubato_max_decel: 0.74`), a crisper detached
+default (`default_gate: 0.68`) offset by a singing melody
+(`melody_legato: 1.32`), weak-beat lift (`metric_articulation: 0.4`) and the
+notes-inégales swing (`notes_inegales_ratio: 1.5`,
+`notes_inegales_threshold: 0.125`). The last three are keys the instrument
+file omits entirely — `metric_articulation` and `melody_legato` are
+articulation-profile fields (defaulting to 0.0 and 1.0), so the audible
+default gate, singing line and dance lift all come from the *style* layer.
+
+The `piano` and `clavichord` instrument files follow the same schema. Piano
+has the widest dynamic window (40–110) and the most rubato; the clavichord's
+window is the *narrowest* (50–95) but its rubato and phrase envelope are the
+strongest (intimate, very expressive). See the files under
+`data/humanisation/instruments/`. The frozen pre-port copies remain in
+`docs/Tier6_Reference/andante/data/humanisation/` for provenance.
 
 ---
 
@@ -656,98 +709,65 @@ class NotesInegales:
 
 ---
 
-## Implementation Plan
+## Remaining Work
 
-### Phase 1: Foundation (Week 1)
-```
-humanisation/
-├── __init__.py
-├── analysis/
-│   ├── __init__.py
-│   ├── phrase.py          # Phrase detection and context
-│   ├── metric.py          # Metric hierarchy analysis
-│   ├── harmonic.py        # Tension/resolution detection
-│   ├── melodic.py         # Contour analysis
-│   └── voice.py           # Voice role identification
-├── context.py             # Combined AnalysisContext dataclass
-└── tests/
-    └── test_analysis.py
-```
+The original plan below was a six-week greenfield build (Modules 1–5). That
+build is **done and shipping** — the whole keyboard pipeline plus the
+sustained-instrument continuous-control stack the 2026-06-21 Addendum called
+the open problem (see the status block at the top). A convincing solo
+harpsichord render is achieved. What is left is the list below: each item is
+gated, optional, or a documentation-vs-code reconciliation — none is on the
+critical path to keyboard quality.
 
-**Deliverable**: Given a .note file, produce AnalysisContext for every note.
+### R1. RNG expression models — §2.5 Stochastic Drift, §3.5 Touch Variation
+Permitted since the 2026-06-22 ruling. Profile parameters
+(`stochastic_sigma`, `stochastic_theta`, `touch_variation`) already load but
+are inert (no code reads them). To build: an Ornstein-Uhlenbeck timing drift
+(§2.5) and a small per-note velocity jitter (§3.5), both as **render-time**
+RNG draws — fresh seed per render, logged for replay, pinning opt-in. Because
+they sit past the engraving boundary, A005 is untouched (a second render
+*should* differ, as a human performance would). **Gated on R4**: the corpus
+comparison decides whether they earn their place before either is wired.
 
-### Phase 2: Timing Engine (Week 2)
-```
-humanisation/
-├── timing/
-│   ├── __init__.py
-│   ├── rubato.py          # Phrase-level tempo curve
-│   ├── agogic.py          # Micro-delays for accent
-│   ├── melodic_lead.py    # Voice separation
-│   ├── motor.py           # Physical constraints
-│   ├── stochastic.py      # O-U drift process
-│   └── engine.py          # Combined timing computation
-└── tests/
-    └── test_timing.py
-```
+### R2. Vibrato curve population — Addendum requirement 3
+Infrastructure only: `VoiceCurves.vibrato` and a per-target `vibrato.cc`
+(declared solely by `sine_baroque`, CC21) exist, but the curve is never built
+and is always `None`. To build: a rule that derives vibrato *intent* from the
+analysis layer already computed (long notes, cadential arrivals) and emits a
+controller curve on targets that expose one, selecting no/low-vibrato patches
+otherwise. Deterministic (a function of phrase/harmonic context), so within
+A005 — no gate.
 
-**Deliverable**: Transform .note onsets to humanised onsets.
+### R3. Analysis-layer reconciliation — design ↔ code drift
+The design sections above over-state the analysis layer. Each item is either
+built or the prose is amended; until then the gap is flagged in the status
+block. Missing versus the prose:
+- `HarmonicContext.is_appoggiatura` and `resolution_quality` (§1.3), and any
+  appoggiatura detection at all — the agogic (§2.2) and dynamics (§3.3)
+  responses that lean on appoggiaturas in the pseudocode have nothing to fire
+  on. This is the highest-value item: appoggiatura emphasis is real baroque
+  expression the engine currently cannot produce.
+- `MelodicContext.needs_emphasis` (§1.4) — realised today via other flags
+  (`is_peak`, `is_leap`); either add the field or drop it from the design.
+- Motor-model hand-cross penalty (§2.4) — omitted; the model runs per voice,
+  so voices never cross. Decide whether cross-voice hand modelling is wanted.
+- `rubato_cadence_start` — loaded but unread; the ritardando is driven by
+  `rubato_max_decel` alone. Wire it into `_tempo_multiplier`, or delete it.
 
-### Phase 3: Dynamics Engine (Week 3)
-```
-humanisation/
-├── dynamics/
-│   ├── __init__.py
-│   ├── phrase_envelope.py
-│   ├── metric.py
-│   ├── harmonic.py
-│   ├── contour.py
-│   ├── touch.py
-│   ├── balance.py
-│   └── engine.py          # Combined velocity computation
-└── tests/
-    └── test_dynamics.py
-```
+### R4. Validation Strategy — the whole section below
+None of it is built, and it is the gate on R1. To build:
+- **Onset-deviation analysis** vs transcribed professional recordings
+  (mean/σ deviation, phrase-rubato correlation, melodic-lead consistency).
+- **Blind A/B listening tests** — quantised vs humanised vs professional.
+- **Spectral-regularity / mechanical-timing detector** the output must fool.
+- A **corpus comparison** (plan items C2/C3) whose verdict decides R1.
+  `tools/bach_ruler.py` measures *generated notes* against the Bach idiom — a
+  different instrument entirely; it is not this and does not substitute for it.
 
-**Deliverable**: Compute expressive velocity for every note.
-
-### Phase 4: Articulation (Week 4)
-```
-humanisation/
-├── articulation/
-│   ├── __init__.py
-│   ├── duration.py
-│   ├── attack.py
-│   └── engine.py
-└── tests/
-    └── test_articulation.py
-```
-
-**Deliverable**: Modify durations for expressive articulation.
-
-### Phase 5: Profiles & Integration (Week 5)
-```
-humanisation/
-├── profiles/
-│   ├── __init__.py
-│   ├── instruments.yaml
-│   ├── styles.yaml
-│   └── loader.py
-├── engine.py              # Master HumanisationEngine
-├── io/
-│   ├── note_reader.py
-│   ├── note_writer.py
-│   └── midi_writer.py
-└── cli.py                 # Command-line interface
-```
-
-**Deliverable**: `humanise input.note --style baroque --instrument harpsichord -o output.mid`
-
-### Phase 6: Refinement (Week 6)
-- A/B testing against real performances
-- Parameter tuning
-- Edge case handling
-- Documentation
+> §4.2 Attack Shaping, the one Module-4 item the original plan listed as
+> unbuilt, is **done** — it shipped as the per-note messa-di-voce bloom in
+> `src/humanisation/curve.py`, so it is not remaining work despite the design
+> text below still reading as aspirational.
 
 ---
 
