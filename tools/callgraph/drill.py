@@ -50,6 +50,13 @@ def build_drill(model: DotModel, target: str, exclude: frozenset[str]) -> str:
     internal, out_stub, in_stub = _classify(model, target, exclude)
     boundary: set[str] = {p for _, p in out_stub} | {p for p, _ in in_stub}
 
+    # hide isolated nodes: a member with no resolved edge is usually a call pyan
+    # could not statically resolve (polymorphic dispatch, registries, calls from
+    # excluded packages), not dead code -- showing it as a floating box is noise.
+    connected: set[str] = ({n for edge in internal for n in edge}
+                           | {a for a, _ in out_stub} | {b for _, b in in_stub})
+    members = [m for m in members if m in connected]
+
     out: list[str] = [
         "digraph drill {",
         f'    graph [layout=dot, ranksep=0.9, nodesep=0.35, splines=true, bgcolor="{BG}"];',

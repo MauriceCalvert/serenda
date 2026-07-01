@@ -87,6 +87,17 @@ pyan3 (function-level .dot) ─▶ model.py (parse) ─▶ graphs.py (per-view .
 Edge **direction is caller → callee** (pyan `uses`). Thickness counts distinct
 static call sites, not runtime frequency.
 
+### Caveat: static analysis misses calls
+
+pyan resolves calls statically, so it cannot follow polymorphic dispatch
+(`obj.method()` on an untyped variable), registries, callbacks, or dynamic
+lookups. A function reached only that way looks **unconnected** even though it is
+live — e.g. `composition_model.emit_warnings` is called via `model.emit_warnings(...)`
+in `brief`, but pyan can't tell `model`'s type. Such isolated member nodes are
+**hidden** in drill-downs (they were noise, not dead code). The upshot: absence
+of an edge is not proof of absence of a call — confirm dead code with a source
+grep, never from the graph alone.
+
 ## Tests
 
 ```sh
