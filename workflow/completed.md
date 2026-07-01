@@ -1,5 +1,62 @@
 # Completed
 
+## 2026-07-01 (18:22) — I1 re-architected: Fortspinnung development in the dance's tongue (gait rhythm + soft-cost solver)
+
+Re-architected I1 (finding 0119) after the operator ear-gated the first cut: the
+episode-renderer approach produced invention-idiomatic rhythm (16th runs, dotted
+jig figures -- "sounds Irish folk", "rhythm falls apart from bar 17"). Operator
+ruling (architecture): Fortspinnung differs by model (dance != invention !=
+toccata) -- same abstract verb, different realisation; reuse the model-neutral
+SOLVER, realise the RHYTHM per model. render_episode is the invention's renderer;
+a dance develops in the gait's rhythm.
+
+Rebuilt: render_gait_development (figuration/gait_renderer.py) -- the gait melody
+spun DOWN in a descending sequence, in the GAIT rhythm (reusing _phrase-rhythm
+cell + walk + spell_and_emit), with the accompanying voice voiced by the soft-cost
+solver.solve_voice on the SAME gait grid (melody fixed). periodic marks the
+second-half body span (melody_develops) and render_body dispatches; the develop-
+ment is a render_body MODE, not an episode -- no plan.episodes, no validator or
+grid change. Reverted the episode_planner/plan_invariants changes of the first cut
+(back to master byte-for-byte). Gate PERIODIC_USE_FORTSPINNUNG (default OFF).
+
+Solver-contract details that were load-bearing: the melody rides a FrozenNeighbour
+with reg_off = mel_open - bass_open (a bare ExistingVoiceGrid forces reg_off==0,
+hiding the ~2-octave gap -> spacing violations) and oriented_intervals=True (an
+above-neighbour's parallel fifth otherwise reads as a fourth and slips the veto);
+open/close verticals pinned imperfect below the melody (_seam_bass_position) so no
+parallel perfect slips into the medial/final cadence (the solver can't see the
+abutting stamps). No fallback -- an infeasible solve asserts.
+
+Pipeline evaluation. OFF byte-identical: byte-identity guard (minuet/chaconne/
+prelude) green; minuet_C_42 .note == golden; imitative path untouched (reverted
+files == master). ON valid: 0 hard errors across seeds 13/42/3331/7; development
+bars render in {1/8, 1/4, 1/2} durations -- the 16th runs / jig figures of the
+episode version are GONE. Tests: periodic_fortspinnung_test (incl. a falsifiable
+RaisingCounterpointSolver proving the solver is the production route, plus
+_seam_bass_position / _mark_development_span reject fixtures) + periodic /
+figuration / byte-identity guard all green. lawcheck exit 0. Full runtests.cmd
+still pending before integration.
+
+BOB (perceptual): the first half is the minuet tune over its light bass; the
+second half now spins that idiom DOWN in sequence -- same triple gait, same note
+values (eighths and quarters, no jig, no scramble) -- over a more active,
+solver-voiced counterpoint. It reads as "state, then develop" in one dance's
+voice, not a texture graft. Whether the descent + solver bass reads as ORGANIC
+growth (vs the first cut's folk syncopation, now removed) is a taste call with no
+oracle -- the operator's ear. A/B in D:/Downloads (i1_minuet_C_{13,42,3331}_
+{A_baseline,B_developed}.mid).
+
+CHAZ (architectural): Fortspinnung is now realised in the periodic model's own
+tongue -- render_gait's rhythm engine + the model-neutral soft-cost solver -- not
+by borrowing the invention episode renderer. The shared jewel (the solver) is
+reused; the divergent part (rhythm + ornament vocabulary) stays per-model, which
+is the "renderers by type of music, one shared solver" shape the operator ruled.
+The development is a render_body mode (A006/A008 hold; no plan.episodes, no
+validator/grid change, sections tile unchanged). The reg_off / oriented_intervals
+/ seam-knot details are the register-coordination the episode machinery used to
+provide; done here explicitly for the two-voice dance texture. NEXT: operator
+ear-gate; then figuration/toccata hosts and I2 on the same solver.
+
 ## 2026-07-01 (17:07) — I1 Fortspinnung development treatment (periodic) -- built, gated, ear-gate pending
 
 Part B milestone I1 (component_refactor_plan.md) built on branch s/i1-fortspinnung

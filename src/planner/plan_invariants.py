@@ -133,32 +133,17 @@ def validate_figuration_invariants(
     figurations: list[FigurationSpec],
     cadences: list[CadenceSpec],
     total_bars: int,
-    episodes: tuple[EpisodeSpec, ...] = (),
 ) -> None:
     """The figuration model's invariant set (prelude_probe.md S4.2):
     coverage / non-overlap / last-cadence-PAC. The entry-coverage family
     (every voice leads an entry, entries >= voice_count, stretto-iff-delay)
-    is dropped -- it is false for a prelude by design.
-
-    *episodes* is the Fortspinnung-treatment seam (component_refactor_plan.md
-    Part B, I1): a periodic/figuration model may develop its material by
-    carving a body span into a spun-out development episode, which then owns
-    those bars. Episodes participate in the SAME coverage/non-overlap check as
-    figurations, so a carved bar left uncovered is a gap and a bar claimed by
-    both a figuration and an episode is an overlap -- both raise. It defaults
-    empty, so the through-composed prelude and the variation ground (which pass
-    no episodes) are byte-identical."""
+    is dropped -- it is false for a prelude by design."""
     owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
     for fg in figurations:
         assert fg.bars >= 1, f"figuration span at bar {fg.start_bar} has no bars"
         for b in range(fg.start_bar, fg.start_bar + fg.bars):
             assert 1 <= b <= total_bars, f"figuration bar {b} out of bounds"
             owners[b].append(f"Figuration@{fg.start_bar}")
-    for ep in episodes:
-        assert ep.bars >= 1, f"episode span at bar {ep.start_bar} has no bars"
-        for b in _episode_range(ep):
-            assert 1 <= b <= total_bars, f"episode bar {b} out of bounds"
-            owners[b].append(f"Episode@{ep.start_bar}")
     for c in cadences:
         for b in range(c.bar - c.bars + 1, c.bar + 1):
             assert 1 <= b <= total_bars, f"cadence bar {b} out of bounds"
@@ -187,22 +172,15 @@ def validate_periodic_invariants(
     total_bars: int,
     home_key: str,
     dominant_key: str,
-    episodes: tuple[EpisodeSpec, ...] = (),
 ) -> None:
     """The periodic (dance) model's invariant set (genre_pluralism.md S4):
     the figuration coverage set PLUS the binary-form contract -- two
     symmetric halves divided by a structural MEDIAL cadence that tonicises
     the dominant (I->V), and a final PAC back in the tonic (V->I). This is
     what makes a dance a dance rather than a through-composed prelude, so
-    it is the invariant the figuration set lacks.
-
-    *episodes* carries the Fortspinnung development treatment (I1): a
-    development span replaces a body figuration, so figurations + episodes +
-    cadences must jointly tile the piece. Default empty keeps the pre-I1
-    (figuration-only) periodic plan byte-identical."""
+    it is the invariant the figuration set lacks."""
     validate_figuration_invariants(
         figurations=figurations, cadences=cadences, total_bars=total_bars,
-        episodes=episodes,
     )
     by_bar: list[CadenceSpec] = sorted(cadences, key=lambda c: c.bar)
     if len(by_bar) < 2:

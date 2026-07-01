@@ -1,167 +1,154 @@
 """I1 -- the Fortspinnung development treatment on the periodic model.
 
-Part B, component_refactor_plan.md: the periodic model may develop its
-material by REUSING the freed soft-cost CounterpointSolver + episode
-machinery, replacing the binary second-half body span with a spun-out
-development episode. Fortspinnung is a SURFACE relation, not a
-composition_model (genre_pluralism.md S6): the binary spine is untouched.
+Part B, component_refactor_plan.md: the periodic model develops its material
+by REUSING the soft-cost CounterpointSolver over the DANCE'S OWN rhythm --
+render_gait_development spins the gait melody down in a descending sequence, in
+the gait rhythm, while the soft-cost solver voices the accompanying
+counterpoint. Fortspinnung is a SURFACE relation realised in the dance's tongue
+(genre_pluralism.md S6), NOT the invention episode renderer (whose diminution /
+transform / free-tail machinery broke the minuet gait) and NOT a new model.
 
-Falsifiable coverage (CLAUDE.md testing rule -- a validator ships with a
-fixture it must REJECT):
-  * the episode-aware coverage check ACCEPTS a plan that tiles cleanly with an
-    episode + figurations + cadences, and REJECTS an episode/figuration overlap
-    and a coverage gap;
-  * the content generator (_development_cell) always yields a skeleton that
-    satisfies the episode renderer's >= 2-notes-per-voice / matched-length /
-    positive-duration contract;
-  * end to end, the flag ON yields exactly one development episode in the
-    second half with zero hard faults, and the flag OFF (the default) yields
-    none -- the byte-identical pre-I1 minuet.
+Falsifiable coverage (CLAUDE.md testing rule -- a validator/consumer ships with
+a fixture it must REJECT):
+  * _seam_bass_position returns a chord tone IMPERFECT below the melody (rejects
+    a fifth/octave seam that would let a parallel perfect through);
+  * _mark_development_span marks exactly the latest second-half body span, and
+    marks NOTHING when no span is long enough (a short dance just restates);
+  * render_gait_development routes its bass through the INJECTED solver -- the
+    RaisingCounterpointSolver makes it raise (proof the solver is load-bearing),
+    and it renders in the gait rhythm (no sub-eighth diminution);
+  * end to end, the flag ON develops the second half with zero hard faults and
+    a steady gait rhythm; OFF (the default) develops nothing -- the
+    byte-identical pre-I1 minuet.
 """
-import random
 from fractions import Fraction
 
 import pytest
 
-from common.domain import CadenceSpec, EpisodeSpec, FigurationSpec, PairedSkeleton
-from common.testing.dto_builders import a_arc, a_episode_spec, a_scoring
+from common.domain import HarmonicGrid, Note
+from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_variant
+from common.testing.service_fakes import RaisingCounterpointSolver
 from composition_model import periodic
-from composition_model.periodic import _development_cell, _plan_fortspinnung
+from composition_model.periodic import _mark_development_span
 from driver import compose
-from episode.episode_planner import plan_development_episode
-from planner.plan_invariants import validate_periodic_invariants
-from planner.progression_planner import plan_figuration_progression
+from figuration.gait_renderer import _seam_bass_position, render_gait_development
+
+_BL: Fraction = Fraction(3, 4)  # a 3/4 bar (the minuet metre)
 
 
-def _cad(bar: int, local_key: str, ctype: str = "PAC") -> CadenceSpec:
-    return CadenceSpec(
-        bar=bar, cadence_type=ctype, local_key=local_key,
-        suspension=None, bars=2, octaves={}, template=None,
-    )
-
-
-def _fig(start_bar: int, bars: int) -> FigurationSpec:
-    return FigurationSpec(
-        start_bar=start_bar, bars=bars, from_key="C", lead_voice=0,
-        progression=plan_figuration_progression(span_bars=bars),
-    )
+def _two_bar_c_grid() -> HarmonicGrid:
+    """Two contiguous C-major tonic bars in 3/4 -- the minimal grid a two-bar
+    development span queries (slot_at + chord tones per bar)."""
+    return HarmonicGrid(slots=(
+        a_slot(start=Fraction(0), end=_BL),
+        a_slot(start=_BL, end=2 * _BL),
+    ))
 
 
 # ---------------------------------------------------------------------------
-# Validator relaxation: episodes participate in the periodic coverage check.
+# _seam_bass_position: an imperfect chord tone below the melody.
 # ---------------------------------------------------------------------------
 
 
-def check_periodic_invariants_accept_development_episode():
-    """A development episode may OWN a body span: figurations + episodes +
-    cadences must jointly tile the piece with no gap or overlap. Here the
-    first half (1-6) is a figuration, the second half (9-14) a development
-    episode, split by the medial cadence (7-8) and closed by the final
-    cadence (15-16)."""
-    cads = [_cad(8, "G"), _cad(16, "C")]
-    figs = [_fig(1, 6)]
-    eps = (a_episode_spec(start_bar=9, bars=6, from_key="C", to_key="C"),)
-    validate_periodic_invariants(
-        figurations=figs, cadences=cads, total_bars=16,
-        home_key="C", dominant_key="G", episodes=eps,
+def check_seam_bass_position_is_imperfect_and_below():
+    """The seam bass sits BELOW the melody and forms an imperfect interval (a
+    third or a sixth), so the span's edge cannot complete a parallel perfect
+    into the abutting cadence. Melody on diatonic position 14 (two octaves up),
+    C-major triad {1,3,5}: the pick must be a chord tone, below 14, imperfect."""
+    pos: int = _seam_bass_position(
+        mel_pos=14, chord_degrees=frozenset({1, 3, 5}),
+        near=0, pl_low=-3, pl_high=6,
+    )
+    assert pos < 14, "seam bass must sound below the melody"
+    assert ((pos % 7) + 1) in {1, 3, 5}, "seam bass must be a chord tone"
+    assert (14 - pos) % 7 in (2, 5), (
+        f"seam bass at {pos} is a perfect interval below 14 -- a parallel could "
+        f"slip into the cadence"
     )
 
 
-def check_periodic_invariants_reject_episode_figuration_overlap():
-    """A bar claimed by BOTH a figuration and a development episode is an
-    overlap -- the carved figuration must be shrunk. Must be rejected."""
-    cads = [_cad(8, "G"), _cad(16, "C")]
-    # The second-half figuration was NOT removed, so it double-claims 9-14.
-    figs = [_fig(1, 6), _fig(9, 6)]
-    eps = (a_episode_spec(start_bar=9, bars=6, from_key="C", to_key="C"),)
-    with pytest.raises(ValueError, match="overlap"):
-        validate_periodic_invariants(
-            figurations=figs, cadences=cads, total_bars=16,
-            home_key="C", dominant_key="G", episodes=eps,
-        )
-
-
-def check_periodic_invariants_reject_episode_leaves_gap():
-    """If the episode does not cover every carved body bar, the hole is a
-    coverage gap. Here bar 14 is owned by nobody. Must be rejected."""
-    cads = [_cad(8, "G"), _cad(16, "C")]
-    figs = [_fig(1, 6)]
-    eps = (a_episode_spec(start_bar=9, bars=5, from_key="C", to_key="C"),)  # 9-13
-    with pytest.raises(ValueError, match="gaps"):
-        validate_periodic_invariants(
-            figurations=figs, cadences=cads, total_bars=16,
-            home_key="C", dominant_key="G", episodes=eps,
-        )
+def check_seam_bass_position_stays_in_range():
+    pos: int = _seam_bass_position(
+        mel_pos=20, chord_degrees=frozenset({1, 3, 5}),
+        near=7, pl_low=4, pl_high=10,
+    )
+    assert 4 <= pos <= 10
 
 
 # ---------------------------------------------------------------------------
-# Content generator: the development cell is always a valid skeleton.
+# _mark_development_span: the latest second-half body span, or nothing.
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("metre", [(3, 4), (4, 4), (6, 8), (2, 4)])
-@pytest.mark.parametrize("seed", [0, 1, 7, 13, 42, 3331])
-def check_development_cell_is_a_valid_skeleton(metre, seed):
-    """The seeded cell satisfies every contract the episode renderer relies on
-    (the DTO carries no __post_init__, so the builder is the falsifier): >= 2
-    notes per voice, matched tuple lengths, positive total duration, the
-    pl[0] == 0 convention, degrees in [1, 7], and a valid source tag."""
-    cell: PairedSkeleton = _development_cell(
-        metre=metre, content_rng=random.Random(seed),
+def check_mark_development_marks_latest_second_half_span():
+    """Given a first-half body span (bars 1-6) and a second-half body span
+    (bars 9-14) of a 16-bar binary, exactly the second-half span is marked."""
+    figs = [
+        a_figuration_spec(start_bar=1, bars=6),
+        a_figuration_spec(start_bar=9, bars=6),
+    ]
+    marked = _mark_development_span(figurations=figs, total_bars=16)
+    developed = [fg for fg in marked if fg.melody_develops]
+    assert len(developed) == 1, "exactly one span develops"
+    assert developed[0].start_bar == 9, "the second-half body span is the development"
+
+
+def check_mark_development_marks_nothing_when_too_short():
+    """No second-half body span long enough to spin -> nothing is marked (the
+    short dance simply restates; a placement decision, not a degrade)."""
+    figs = [
+        a_figuration_spec(start_bar=1, bars=6),
+        a_figuration_spec(start_bar=9, bars=1),  # 1 bar < the min span
+    ]
+    marked = _mark_development_span(figurations=figs, total_bars=16)
+    assert not any(fg.melody_develops for fg in marked)
+
+
+# ---------------------------------------------------------------------------
+# render_gait_development: gait rhythm + the solver is load-bearing.
+# ---------------------------------------------------------------------------
+
+
+def check_development_renders_two_voices_in_gait_rhythm():
+    """A development span renders both voices, all within the span, in the gait
+    rhythm (no sub-eighth diminution -- the invention 16th-note runs are gone)."""
+    spec = a_figuration_spec(
+        start_bar=1, bars=2, from_key="C", gait_variant=a_variant(),
     )
-    assert len(cell.upper_degrees) >= 2
-    assert len(cell.lower_degrees) >= 2
-    assert len(cell.upper_degrees) == len(cell.upper_durations) == len(cell.upper_pitch_levels)
-    assert len(cell.lower_degrees) == len(cell.lower_durations) == len(cell.lower_pitch_levels)
-    assert cell.total_duration == sum(cell.upper_durations, Fraction(0)) > Fraction(0)
-    assert cell.upper_pitch_levels[0] == 0 and cell.lower_pitch_levels[0] == 0
-    assert all(1 <= d <= 7 for d in cell.upper_degrees + cell.lower_degrees)
-    assert cell.source == "fortspinnung"
-
-
-def check_plan_development_episode_is_well_formed():
-    """plan_development_episode builds a renderable EpisodeSpec from a
-    hand-built cell (no pair): per-repetition schedules match the repetition
-    count, both voices get a register and an opening octave, and the caller's
-    skeleton / span / transposition are carried verbatim."""
-    cell = _development_cell(metre=(3, 4), content_rng=random.Random(0))
-    ep: EpisodeSpec = plan_development_episode(
-        skeleton=cell, start_bar=9, bars=6, from_key="C", to_key="C",
-        lead_voice=0, transposition_interval=-1, voice_count=2,
-        total_bars=16, arc=a_arc(), scoring=a_scoring(), metre=(3, 4),
-        scope="medium",
+    notes: list[Note] = render_gait_development(
+        spec=spec, scoring=a_scoring(), bar_length=_BL, metre=(3, 4),
+        harmonic_grid=_two_bar_c_grid(),
     )
-    assert ep.repetition_count >= 1
-    assert len(ep.fragmentation_schedule) == ep.repetition_count
-    assert len(ep.transform_schedule) == ep.repetition_count
-    assert len(ep.follower_transform_schedule) == ep.repetition_count
-    assert set(ep.register) == {0, 1}
-    assert set(ep.opening_octave) == {0, 1}
-    assert ep.skeleton is cell
-    assert ep.start_bar == 9 and ep.bars == 6
-    assert ep.from_key == "C" and ep.transposition_interval == -1
+    assert notes, "the development must render notes"
+    assert {n.voice for n in notes} == {0, 1}, "both voices sound"
+    assert all(0 <= n.onset < 2 * _BL for n in notes), "notes stay in the span"
+    assert all(n.duration >= Fraction(1, 8) for n in notes), (
+        "the development is in the gait rhythm -- no sub-eighth invention diminution"
+    )
 
 
-def check_plan_development_episode_rejects_bad_lead_voice():
-    """A lead voice outside [0, voice_count) is a caller error -- asserted."""
-    cell = _development_cell(metre=(3, 4), content_rng=random.Random(0))
-    with pytest.raises(AssertionError, match="lead_voice"):
-        plan_development_episode(
-            skeleton=cell, start_bar=9, bars=6, from_key="C", to_key="C",
-            lead_voice=2, transposition_interval=-1, voice_count=2,
-            total_bars=16, arc=a_arc(), scoring=a_scoring(), metre=(3, 4),
-            scope="medium",
+def check_development_routes_bass_through_injected_solver():
+    """The bass is voiced by the INJECTED solver -- a RaisingCounterpointSolver
+    makes render_gait_development raise. If it still called solve_episode_voice
+    directly (or used the gait bass), the assert would never fire (E007)."""
+    spec = a_figuration_spec(
+        start_bar=1, bars=2, from_key="C", gait_variant=a_variant(),
+    )
+    with pytest.raises(AssertionError, match="must not be called"):
+        render_gait_development(
+            spec=spec, scoring=a_scoring(), bar_length=_BL, metre=(3, 4),
+            harmonic_grid=_two_bar_c_grid(), solver=RaisingCounterpointSolver(),
         )
 
 
 # ---------------------------------------------------------------------------
-# End to end: the flag gates a real development episode in the second half.
+# End to end: the flag gates a real development in the second half.
 # ---------------------------------------------------------------------------
 
 
-def check_fortspinnung_off_yields_no_episode():
-    """The default (flag OFF) periodic plan is the pre-I1 shape: figurations
-    only, no episode. This is the byte-identical path the guard pins."""
+def check_fortspinnung_off_develops_nothing():
+    """The default (flag OFF) periodic plan marks no development span -- the
+    byte-identical pre-I1 minuet."""
     assert periodic.PERIODIC_USE_FORTSPINNUNG is False, (
         "the committed default must be OFF (byte-identical corpus)"
     )
@@ -169,31 +156,32 @@ def check_fortspinnung_off_yields_no_episode():
         brief_dict={"genre": "minuet", "seed": 42, "home_key": "C"},
         output_dir=None, trace=False, humanise_profile=None,
     )
-    assert not r.plan.episodes
-    assert r.plan.figurations
+    assert not any(fg.melody_develops for fg in r.plan.figurations)
 
 
-def check_fortspinnung_on_develops_the_second_half(monkeypatch):
-    """Flag ON: the binary second-half body becomes exactly one development
-    episode (start after the midpoint), the figurations no longer cover it,
-    and the piece still has zero hard faults. Falsifiable against
-    check_fortspinnung_off_yields_no_episode (same brief, no episode when
-    OFF)."""
+def check_fortspinnung_on_develops_second_half(monkeypatch):
+    """Flag ON: the binary second-half body span is developed (one span marked,
+    after the midpoint), the piece still has zero hard faults, and the developed
+    bars stay in the gait rhythm (no sub-eighth diminution). Falsifiable against
+    check_fortspinnung_off_develops_nothing (same brief, nothing developed OFF)."""
     monkeypatch.setattr(periodic, "PERIODIC_USE_FORTSPINNUNG", True)
     r = compose(
         brief_dict={"genre": "minuet", "seed": 42, "home_key": "C"},
         output_dir=None, trace=False, humanise_profile=None,
     )
-    assert len(r.plan.episodes) == 1, "flag ON must plant one development episode"
-    ep = r.plan.episodes[0]
+    developed = [fg for fg in r.plan.figurations if fg.melody_develops]
+    assert len(developed) == 1, "flag ON develops exactly one span"
     midpoint = r.plan.total_bars // 2
-    assert ep.start_bar > midpoint, "the development belongs to the second half"
-    # No figuration overlaps the episode's bars (the carved span was removed).
-    ep_bars = set(range(ep.start_bar, ep.start_bar + ep.bars))
-    fig_bars = {
-        b for fg in r.plan.figurations
-        for b in range(fg.start_bar, fg.start_bar + fg.bars)
-    }
-    assert ep_bars.isdisjoint(fig_bars), "figurations must not double-own episode bars"
+    dev = developed[0]
+    assert dev.start_bar > midpoint, "the development belongs to the second half"
     errors = [f for f in r.faults if f.severity == "error"]
     assert not errors, f"developed minuet has hard faults: {[f.kind for f in errors]}"
+    # The developed span's notes are in the gait rhythm (no invention diminution).
+    bl = Fraction(3, 4)  # the minuet metre
+    dev_span = (dev.start_bar - 1) * bl
+    dev_end = dev_span + dev.bars * bl
+    dev_notes = [n for n in r.notes if dev_span <= n.onset < dev_end]
+    assert dev_notes, "the development span produced notes"
+    assert all(n.duration >= Fraction(1, 8) for n in dev_notes), (
+        "the development is in the gait rhythm, not the invention's 16th diminution"
+    )

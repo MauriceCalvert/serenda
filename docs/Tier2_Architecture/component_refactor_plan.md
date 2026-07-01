@@ -154,12 +154,18 @@ Order is provisional — auditions reshape it.
   develop material. **Ear-gate.**
   *Status (2026-07-01): BUILT for the **periodic** host on branch
   `s/i1-fortspinnung` (finding 0119), gated `PERIODIC_USE_FORTSPINNUNG` (OFF ⇒
-  corpus byte-identical). The second-half body span becomes a spun-out
-  development episode via a new `episode_planner.plan_development_episode` (a
-  hand-built skeleton through the shared `_assemble_spec`, no subject pair) +
-  `periodic._development_cell`. Awaiting the operator ear-gate (A/B .mid in
-  D:/Downloads); NOT merged. The figuration host is the cheap follow-on (same
-  seam: emit an `EpisodeSpec` into `PlanSections.episodes`).*
+  corpus byte-identical). **Realised in the dance's own tongue, not via the
+  invention episode renderer** — the first cut wired `render_episode` and the
+  operator ear-gated it out (its diminution/transform rhythm sounded like a jig,
+  "fell apart"). Ruling: Fortspinnung differs by model (dance ≠ invention ≠
+  toccata) — same abstract verb, different realisation; reuse the model-neutral
+  **solver**, realise the **rhythm** per model. So the second-half body span is
+  now developed by `figuration.render_gait_development` — the gait melody spun
+  down in sequence, in the GAIT rhythm, with the accompanying voice voiced by the
+  soft-cost `CounterpointSolver.solve_voice` (a `render_body` mode, no
+  `plan.episodes`). Awaiting the operator ear-gate (A/B .mid in D:/Downloads);
+  NOT merged. Follow-ons: quote the piece's own head as the spun motif; the
+  figuration/toccata hosts (each in its own tongue); I2 on the same solver.*
 - **I2 — Two-voice imitation via soft-cost counterpoint.** A subject answered, the
   counterpoint solved by the soft-cost `CounterpointSolver` (NOT CP-SAT). This is
   "imitation by the musical route." **Ear-gate against the CP-SAT inventions** —

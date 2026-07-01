@@ -854,195 +854,6 @@ def _compute_octaves(
 
 
 # ---------------------------------------------------------------------------
-# Shared spec assembly (one span -> one EpisodeSpec)
-# ---------------------------------------------------------------------------
-
-
-def _assemble_spec(
-    *,
-    skeleton: PairedSkeleton,
-    start_bar: int,
-    bars: int,
-    from_key: str,
-    to_key: str,
-    lead_voice: int,
-    trans_interval: int,
-    voice_count: int,
-    total_bars: int,
-    arc: DramaturgicArc,
-    scoring: Scoring,
-    metre: tuple[int, int],
-    scope: str,
-    transforms: object,
-) -> EpisodeSpec:
-    """Assemble one EpisodeSpec for a single span from a chosen skeleton,
-    keys, lead voice and transposition. This is the per-span body shared by
-    the imitative gap filler (plan_episodes) and the Fortspinnung development
-    treatment (plan_development_episode): repetition count + sequential drift
-    cap, fragmentation and rhythm-transform schedules, register/octave
-    seating, voice-exchange and the directed free-tail decision. The two
-    callers differ only in how they choose the skeleton, keys, lead and
-    transposition (the imitative one from a subject pair over a gap; the
-    development one from hand-built material over a body span) -- everything
-    downstream is identical, so it lives here once (A007)."""
-    bl: Fraction = compute_bar_length(metre=metre)
-
-    # 4. Repetition count
-    available: Fraction = bars * bl
-    # floor: guarantees total_planned <= available.  The renderer
-    # extends the last repetition's grid to fill any remainder --
-    # the solver stretches the final statement naturally.
-    n_reps: int = max(1, int(available / skeleton.total_duration))
-
-    # Sequential drift cap (v1_5 N4): every repetition transposes
-    # by trans_interval, so the cumulative drift is
-    # |trans| * (n_reps - 1) -- unbounded on the long gaps the
-    # OD-B cadence demotion creates, and a long sequence dove a
-    # fifth below the instrument (knots widen the solver's range).
-    # Bach sequences run 2-4 statements and then change fabric:
-    # cap the drift and hand the remaining bars to the directed
-    # free tail, which recenters on the last statement's frame.
-    max_drift_reps: int = (
-        EPISODE_DRIFT_CAP_DIATONIC // abs(trans_interval) + 1
-        if trans_interval != 0
-        else n_reps
-    )
-    drift_capped: bool = n_reps > max_drift_reps
-    n_reps = min(n_reps, max_drift_reps)
-
-    # Episode tension (v1.1 item 3): the arc value at the span's
-    # first bar drives fragmentation acceleration and rhythm
-    # transform density.
-    tension_idx: int = min(max(start_bar - 1, 0), len(arc.tension_curve) - 1)
-    episode_tension: float = arc.tension_curve[tension_idx]
-
-    # 5. Fragmentation schedule
-    frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
-        skeleton=skeleton, repetition_count=n_reps, scope=scope,
-        tension=episode_tension,
-    )
-
-    # 6. Transform schedule
-    transform_names: list[str] = []
-    prev_name: str | None = None
-    for r in range(n_reps):
-        t = select_transform(
-            repetition_index=r,
-            total_repetitions=n_reps,
-            base_durations=skeleton.upper_durations[:frag_schedule[r]],
-            scope=scope,
-            previous_transform=prev_name,
-            transforms=transforms,
-            tension=episode_tension,
-        )
-        transform_names.append(t.name)
-        prev_name = t.name
-    transform_schedule: tuple[str, ...] = tuple(transform_names)
-
-    # Duration accounting (spec section 4)
-    total_planned: Fraction = _compute_total_planned(
-        skeleton=skeleton,
-        frag_schedule=frag_schedule,
-        transform_schedule=transform_schedule,
-        metre=metre,
-    )
-
-    # Reduce repetitions if plan exceeds available bars
-    max_iterations: int = 10
-    iteration: int = 0
-    while total_planned > available and n_reps > 1 and iteration < max_iterations:
-        n_reps -= 1
-        frag_schedule = _compute_fragmentation_schedule(
-            skeleton=skeleton, repetition_count=n_reps, scope=scope,
-            tension=episode_tension,
-        )
-        transform_names = []
-        prev_name = None
-        for r in range(n_reps):
-            t = select_transform(
-                repetition_index=r,
-                total_repetitions=n_reps,
-                base_durations=skeleton.upper_durations[:frag_schedule[r]],
-                scope=scope,
-                previous_transform=prev_name,
-                transforms=transforms,
-                tension=episode_tension,
-            )
-            transform_names.append(t.name)
-            prev_name = t.name
-        transform_schedule = tuple(transform_names)
-        total_planned = _compute_total_planned(
-            skeleton=skeleton,
-            frag_schedule=frag_schedule,
-            transform_schedule=transform_schedule,
-            metre=metre,
-        )
-        iteration += 1
-
-    # A span shorter than a single statement span arises when a longer
-    # subject grows entry_bars and the tiling leaves a 1-bar connective
-    # between an entry and a cadence. One statement is the floor (the
-    # span is fixed and n_reps cannot drop below 1), so it cannot be
-    # reduced further; the renderer clips the statement to the episode
-    # boundary via R016 truncation (rep_end = min(episode_end, ...)),
-    # exactly as it clips episode tails. D015: a short span is a
-    # fillable connective, not an instability -- emit the single
-    # statement and let the boundary truncate it.
-    if total_planned > available:
-        logger.info(
-            "episode at bar %d: span %s shorter than one statement span "
-            "%s; the single statement is truncated to the span boundary "
-            "(R016)",
-            start_bar, available, total_planned,
-        )
-
-    # 8. Register and octaves
-    register: dict[int, tuple[int, int]] = _compute_register(
-        arc=arc, scoring=scoring, total_bars=total_bars,
-        voice_count=voice_count, bar=start_bar,
-    )
-    octaves: dict[int, list[int]] = _compute_octaves(
-        skeleton=skeleton, key=from_key, register=register,
-        voice_count=voice_count, lead_voice=lead_voice,
-    )
-
-    # Follower schedule: placeholder -- mirrors leader for now.
-    # The planner should eventually choose complementary transforms.
-    follower_schedule: tuple[str, ...] = transform_schedule
-
-    exchange: int | None = (
-        n_reps // 2
-        if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
-        else None
-    )
-
-    opening_oct: dict[int, int] = {
-        v: octaves[v][0] for v in octaves
-    }
-
-    return EpisodeSpec(
-        start_bar=start_bar,
-        bars=bars,
-        from_key=from_key,
-        to_key=to_key,
-        lead_voice=lead_voice,
-        skeleton=skeleton,
-        transposition_interval=trans_interval,
-        repetition_count=n_reps,
-        fragmentation_schedule=frag_schedule,
-        transform_schedule=transform_schedule,
-        follower_transform_schedule=follower_schedule,
-        register=register,
-        opening_octave=opening_oct,
-        exchange_at=exchange,
-        # Drift-capped episodes end in a directed free tail that
-        # settles near the final statement's own anchor (the next
-        # section re-anchors independently).
-        target_pitch_level=(0, 0) if drift_capped else None,
-    )
-
-
-# ---------------------------------------------------------------------------
 # Public: plan_episodes
 # ---------------------------------------------------------------------------
 
@@ -1077,6 +888,7 @@ def plan_episodes(
         return []
 
     skeletons: dict[str, PairedSkeleton] = extract_all_skeletons(pair=pair)
+    bl: Fraction = compute_bar_length(metre=pair.metre)
     transforms = load_transforms()
 
     episodes: list[EpisodeSpec] = []
@@ -1101,67 +913,164 @@ def plan_episodes(
             from_key=from_key, to_key=to_key, bars=gap_bars,
         )
 
-        # 4. Lead of the skeleton's outer pair alternates between the two
+        # 4. Repetition count
+        available: Fraction = gap_bars * bl
+        # floor: guarantees total_planned <= available.  The renderer
+        # extends the last repetition's grid to fill any remainder --
+        # the solver stretches the final statement naturally.
+        n_reps: int = max(1, int(available / skeleton.total_duration))
+
+        # Sequential drift cap (v1_5 N4): every repetition transposes
+        # by trans_interval, so the cumulative drift is
+        # |trans| * (n_reps - 1) -- unbounded on the long gaps the
+        # OD-B cadence demotion creates, and a long sequence dove a
+        # fifth below the instrument (knots widen the solver's range).
+        # Bach sequences run 2-4 statements and then change fabric:
+        # cap the drift and hand the remaining bars to the directed
+        # free tail, which recenters on the last statement's frame.
+        max_drift_reps: int = (
+            EPISODE_DRIFT_CAP_DIATONIC // abs(trans_interval) + 1
+            if trans_interval != 0
+            else n_reps
+        )
+        drift_capped: bool = n_reps > max_drift_reps
+        n_reps = min(n_reps, max_drift_reps)
+
+        # Episode tension (v1.1 item 3): the arc value at the gap's
+        # first bar drives fragmentation acceleration and rhythm
+        # transform density.
+        tension_idx: int = min(max(gap_start - 1, 0), len(arc.tension_curve) - 1)
+        episode_tension: float = arc.tension_curve[tension_idx]
+
+        # 5. Fragmentation schedule
+        frag_schedule: tuple[int, ...] = _compute_fragmentation_schedule(
+            skeleton=skeleton, repetition_count=n_reps, scope=scope,
+            tension=episode_tension,
+        )
+
+        # 6. Transform schedule
+        transform_names: list[str] = []
+        prev_name: str | None = None
+        for r in range(n_reps):
+            t = select_transform(
+                repetition_index=r,
+                total_repetitions=n_reps,
+                base_durations=skeleton.upper_durations[:frag_schedule[r]],
+                scope=scope,
+                previous_transform=prev_name,
+                transforms=transforms,
+                tension=episode_tension,
+            )
+            transform_names.append(t.name)
+            prev_name = t.name
+        transform_schedule: tuple[str, ...] = tuple(transform_names)
+
+        # Duration accounting (spec section 4)
+        total_planned: Fraction = _compute_total_planned(
+            skeleton=skeleton,
+            frag_schedule=frag_schedule,
+            transform_schedule=transform_schedule,
+            metre=pair.metre,
+        )
+
+        # Reduce repetitions if plan exceeds available bars
+        max_iterations: int = 10
+        iteration: int = 0
+        while total_planned > available and n_reps > 1 and iteration < max_iterations:
+            n_reps -= 1
+            frag_schedule = _compute_fragmentation_schedule(
+                skeleton=skeleton, repetition_count=n_reps, scope=scope,
+                tension=episode_tension,
+            )
+            transform_names = []
+            prev_name = None
+            for r in range(n_reps):
+                t = select_transform(
+                    repetition_index=r,
+                    total_repetitions=n_reps,
+                    base_durations=skeleton.upper_durations[:frag_schedule[r]],
+                    scope=scope,
+                    previous_transform=prev_name,
+                    transforms=transforms,
+                    tension=episode_tension,
+                )
+                transform_names.append(t.name)
+                prev_name = t.name
+            transform_schedule = tuple(transform_names)
+            total_planned = _compute_total_planned(
+                skeleton=skeleton,
+                frag_schedule=frag_schedule,
+                transform_schedule=transform_schedule,
+                metre=pair.metre,
+            )
+            iteration += 1
+
+        # A gap shorter than a single statement span arises when a longer
+        # subject grows entry_bars and the tiling leaves a 1-bar connective
+        # between an entry and a cadence. One statement is the floor (the
+        # span is fixed and n_reps cannot drop below 1), so it cannot be
+        # reduced further; the renderer clips the statement to the episode
+        # boundary via R016 truncation (rep_end = min(episode_end, ...)),
+        # exactly as it clips episode tails. D015: a short gap is a
+        # fillable connective, not an instability -- emit the single
+        # statement and let the boundary truncate it.
+        if total_planned > available:
+            logger.info(
+                "episode at bar %d: gap %s shorter than one statement span "
+                "%s; the single statement is truncated to the gap boundary "
+                "(R016)",
+                gap_start, available, total_planned,
+            )
+
+        # 7. Lead of the skeleton's outer pair alternates between the two
         # outer voices, starting at the bottom voice. For two voices that is
         # {1, 0}; for a three-voice consort {2, 0} (the middle voice is
-        # layered, not a skeleton line -- three_voice_texture.md T1b). It
-        # varies per gap, so it is chosen here; every per-span mechanic that
-        # does NOT depend on the gap (rep count, drift cap, fragmentation and
-        # transform schedules, register/octave seating, exchange, free tail)
-        # lives in the shared _assemble_spec.
+        # layered, not a skeleton line -- three_voice_texture.md T1b).
         lead_voice: int = (voice_count - 1) if gap_idx % 2 == 0 else 0
 
-        episodes.append(_assemble_spec(
-            skeleton=skeleton, start_bar=gap_start, bars=gap_bars,
-            from_key=from_key, to_key=to_key, lead_voice=lead_voice,
-            trans_interval=trans_interval, voice_count=voice_count,
-            total_bars=total_bars, arc=arc, scoring=scoring,
-            metre=pair.metre, scope=scope, transforms=transforms,
+        # 8. Register and octaves
+        register: dict[int, tuple[int, int]] = _compute_register(
+            arc=arc, scoring=scoring, total_bars=total_bars,
+            voice_count=voice_count, bar=gap_start,
+        )
+        octaves: dict[int, list[int]] = _compute_octaves(
+            skeleton=skeleton, key=from_key, register=register,
+            voice_count=voice_count, lead_voice=lead_voice,
+        )
+
+        # Follower schedule: placeholder -- mirrors leader for now.
+        # The planner should eventually choose complementary transforms.
+        follower_schedule: tuple[str, ...] = transform_schedule
+
+        exchange: int | None = (
+            n_reps // 2
+            if n_reps >= 3 and voice_exchange_viable(skeleton=skeleton, register=register)
+            else None
+        )
+
+        opening_oct: dict[int, int] = {
+            v: octaves[v][0] for v in octaves
+        }
+
+        episodes.append(EpisodeSpec(
+            start_bar=gap_start,
+            bars=gap_bars,
+            from_key=from_key,
+            to_key=to_key,
+            lead_voice=lead_voice,
+            skeleton=skeleton,
+            transposition_interval=trans_interval,
+            repetition_count=n_reps,
+            fragmentation_schedule=frag_schedule,
+            transform_schedule=transform_schedule,
+            follower_transform_schedule=follower_schedule,
+            register=register,
+            opening_octave=opening_oct,
+            exchange_at=exchange,
+            # Drift-capped episodes end in a directed free tail that
+            # settles near the final statement's own anchor (the next
+            # section re-anchors independently).
+            target_pitch_level=(0, 0) if drift_capped else None,
         ))
 
     return episodes
-
-
-# ---------------------------------------------------------------------------
-# Public: plan_development_episode (the Fortspinnung content generator, I1)
-# ---------------------------------------------------------------------------
-
-
-def plan_development_episode(
-    *,
-    skeleton: PairedSkeleton,
-    start_bar: int,
-    bars: int,
-    from_key: str,
-    to_key: str,
-    lead_voice: int,
-    transposition_interval: int,
-    voice_count: int,
-    total_bars: int,
-    arc: DramaturgicArc,
-    scoring: Scoring,
-    metre: tuple[int, int],
-    scope: str,
-) -> EpisodeSpec:
-    """Build ONE development EpisodeSpec from hand-built material, with NO
-    subject pair (component_refactor_plan.md Part B, I1 -- the genre_pluralism
-    S11 'content generator' a non-imitative model needs to reuse the freed
-    episode machinery). The caller supplies the skeleton (its own motivic
-    cell), the span, the keys, the lead voice and the per-repetition
-    transposition; the shared _assemble_spec then applies the identical
-    rep-count / drift-cap / fragmentation / transform / register / octave /
-    exchange / free-tail machinery the imitative gap filler uses. This is a
-    SURFACE treatment, not a composition_model: the caller's spine and
-    time-governor are untouched (genre_pluralism.md S6)."""
-    assert bars >= 1, f"development span must span >= 1 bar, got {bars}"
-    assert voice_count >= 2, f"voice_count must be >= 2, got {voice_count}"
-    assert 0 <= lead_voice < voice_count, (
-        f"lead_voice {lead_voice} out of range for {voice_count} voices"
-    )
-    return _assemble_spec(
-        skeleton=skeleton, start_bar=start_bar, bars=bars,
-        from_key=from_key, to_key=to_key, lead_voice=lead_voice,
-        trans_interval=transposition_interval, voice_count=voice_count,
-        total_bars=total_bars, arc=arc, scoring=scoring,
-        metre=metre, scope=scope, transforms=load_transforms(),
-    )
