@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-07-01 (15:59) — callgraph: interactive dark call-graph explorer
+
+Added `tools/callgraph/` â€” renders the source tree as a dark, clickable HTML
+call-graph site (pyan3 -> Graphviz SVG -> inlined in a dark HTML shell).
+
+- Overview: force-directed (neato) package map, nodes sized by code volume,
+  edges = uses aggregated to package->package, coloured by caller. `common`
+  excluded by default (leaf utility everyone calls -> pure clutter).
+- Drill: per-package hierarchical (dot) view of functions + calls; cross-package
+  calls collapse to clickable boundary folders; each function links to its
+  declaration via `vscode://file/<path>:<line>` (recovered from pyan tooltips).
+- Nav chrome (overview button, title, fit-width) is HTML/CSS, not injected into
+  the SVG -- the earlier SVG-injected button scaled with the drawing and blew up
+  on large graphs.
+
+Modules: model (parse), graphs (build overview/drill dot), htmlwrap (dark shell),
+theme (colours), build (CLI orchestrator). Test: callgraph_test.py (6 checks,
+falsifiable -- fixture carries a `common` edge the exclusion must drop). Verified
+end-to-end on this branch's src (21 pages) and headless-rendered for visual check.
+
 ## 2026-07-01 (14:44) — Phase 4 + Part A COMPLETE: CounterpointSolver port + de-pair render_episode
 
 Phase 4 -- the load-bearing unlock -- landed on `s/component-map` as four commits,
