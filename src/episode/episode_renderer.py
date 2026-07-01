@@ -19,7 +19,6 @@ from fractions import Fraction
 
 from common.domain import (
     EpisodeSpec,
-    GeneratedSubjectPair,
     HarmonicGrid,
     Note,
     Scoring,
@@ -161,7 +160,6 @@ def _degrees_to_notes(
 
 def render_episode(
     spec: EpisodeSpec,
-    pair: GeneratedSubjectPair,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],

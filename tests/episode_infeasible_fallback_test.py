@@ -88,7 +88,6 @@ def check_infeasible_joint_solve_falls_back_to_organum_not_abort(
     with caplog.at_level(logging.WARNING, logger=rr.logger.name):
         notes: list[Note] = er.render_episode(
             spec=_spec(),
-            pair=None,  # unused by the renderer
             scoring=harpsichord_scoring(),
             bar_length=BL,
             metre=METRE,

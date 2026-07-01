@@ -862,7 +862,6 @@ def compose(
         )
         episode_notes: list[Note] = render_episode(
             spec=ep,
-            pair=pair,
             scoring=scoring,
             bar_length=bl,
             metre=brief.metre,

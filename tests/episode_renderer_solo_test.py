@@ -1,4 +1,4 @@
-"""#0024: both episode voices must carry every span to its boundary —
+"""#0024: both episode voices must carry every span to its boundary --
 a truncate-only follower grid ran out of material and left bars-long
 solos (the sixth listening's prep complaint)."""
 
@@ -66,7 +66,6 @@ def check_free_tail_keeps_both_voices_to_the_boundary() -> None:
     )
     notes: list[Note] = render_episode(
         spec=spec,
-        pair=None,  # unused by the renderer
         scoring=harpsichord_scoring(),
         bar_length=BL,
         metre=METRE,
@@ -78,7 +77,7 @@ def check_free_tail_keeps_both_voices_to_the_boundary() -> None:
         assert vnotes, f"voice {voice} produced no notes"
         last_end: Fraction = max(n.onset + n.duration for n in vnotes)
         assert episode_end - last_end <= Fraction(1, 4), (
-            f"voice {voice} falls silent at {last_end} — "
+            f"voice {voice} falls silent at {last_end} -- "
             f"{float(episode_end - last_end)} whole notes before the "
             f"episode end (the #0024 solo)"
         )
