@@ -1,5 +1,61 @@
 # Completed
 
+## 2026-07-01 (12:42) — Phase 3 service ports: FigureSource, GestureVocab, SubjectSource
+
+Component refactor Part A, Phase 3 -- the two cache-fronting service ports plus
+the subject-engine port -- landed on `s/component-map` as three commits
+(`4463af1` FigureSource, `7c2b2f9` GestureVocab, `af84c12` SubjectSource + the
+service-fake split). All behaviour-preserving; the engraved corpus is unchanged.
+
+Each port followed the established design -> adversarial-verify -> implement ->
+byte-verify pattern (a read-only Workflow per port; both agents read the
+worktree). Function-parameter injection, real default beside the Protocol, a
+fake, and a falsifiable test:
+
+- FigureSource (episode/figure_select.py): `figure_targets_for_voice` grows
+  `figures: FigureSource = DEFAULT_FIGURE_SOURCE`; the pure entry no longer
+  reaches the `_melodic_cache`/`_bass_cache` module globals. MINIMAL cut -- Phase
+  4 threads `figures` through `render_episode` when it de-pairs the renderer.
+- GestureVocab (figuration/melody_core/melody_head.py): `choose_head` grows
+  `vocab: GestureVocab = DEFAULT_GESTURE_VOCAB`; the mined-head `_pool_cache` is
+  behind it. Sole caller (periodic, gated OFF) untouched.
+- SubjectSource (new src/subject_source.py): `ImitativeModel.generate_pair`
+  draws its pair through an injected `SubjectSource`; the default lazy-imports
+  the CP-SAT engine, so the module has no static subject_generator edge.
+  `exordium_writer` sheds its module-level `generate` import (moved lazy into
+  the CLI `main()`), so importing the .note/.mid writers no longer pulls the
+  CP-SAT engine onto the module-load path.
+- Service-port fakes moved to common/testing/service_fakes.py (the third fake
+  would have breached the M008 80-statement cap; Kind 3 vs Kind 4 boundary).
+
+Pipeline evaluation (byte-identity guard, run by composing the 3 in-scope
+pieces):
+  minuet_C_42 IDENTICAL / chaconne_Am_42 IDENTICAL / prelude_C_42 IDENTICAL.
+
+BOB (perceptual): nothing to assess. The .note corpus is byte-for-byte the
+pre-Phase-3 corpus, so the sound is identical -- this is an isolation refactor,
+not a musical change.
+
+CHAZ (architectural): three behavioural boundaries that were reached as module
+globals or import-time couplings are now injected Protocols with fakes. The
+diminution-figure tables, the mined head-gesture pool, and the CP-SAT subject
+engine are dependencies of the pure entries rather than ambient state. The
+notable structural win is severing subject_generator from the output-writers'
+module-load path: the .note/.mid shell no longer drags the planner-side CP-SAT
+engine in at import. Part A now has all shell ports (Phase 2) + the two service
+ports (Phase 3); the remaining coupling is the load-bearing one -- the episode
+engine locked to a GeneratedSubjectPair by call-path -- which Phase 4's
+CounterpointSolver de-pair addresses.
+
+lawcheck exit 0 on every touched file; ASCII-clean (no L019 debt in any touched
+file). Injection + reject paths smoke-tested per port. NOT run via pytest
+(operator standing rule): tests/{figure_select_source,gesture_vocab_port,
+subject_source_port}_test.py + the service_fakes split still need `runtests.cmd`
+before integration.
+
+NEXT: Phase 4 (CounterpointSolver port + de-pair render_episode) -- highest risk,
+last in Part A. Then Part B I1 (ear-gated, needs the operator).
+
 ## 2026-06-30 (16:52) — Cadence catalogue P3: the grand 3-bar final (cadenza_grande)
 
 P3 (grande slice) of the cadence catalogue (#0071). Operator chose the grand
