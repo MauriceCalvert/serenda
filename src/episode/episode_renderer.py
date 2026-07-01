@@ -61,6 +61,7 @@ from theory.harmony import (
     MINOR_SCALE_ST,
     parse_key,
 )
+from tracer import NULL_TRACER, Tracer
 
 # Public surface of this module: the episode renderer entry point. Every other
 # name is a private implementation detail (`_`-prefixed); the white-box tests
@@ -167,6 +168,7 @@ def render_episode(
     harmonic_grid: HarmonicGrid,
     prev_seam: dict[int, int] | None = None,
     next_seam: dict[int, int] | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render a complete episode to Note objects.
 
@@ -234,7 +236,7 @@ def render_episode(
     for r in range(spec.repetition_count):
         rep_out: _RepetitionOutput = _render_repetition(
             ctx=ctx, r=r, cumulative_offset=cumulative_offset,
-            figure_history=figure_history,
+            figure_history=figure_history, tracer=tracer,
         )
         results.append(rep_out.result)
         leader_voices.append(rep_out.leader_voice)
@@ -245,7 +247,7 @@ def render_episode(
     tail_out: RepetitionResult | None = _render_free_tail(
         ctx=ctx, cumulative_offset=cumulative_offset,
         results=results, leader_voices=leader_voices,
-        figure_history=figure_history,
+        figure_history=figure_history, tracer=tracer,
     )
     if tail_out is not None:
         results.append(tail_out)

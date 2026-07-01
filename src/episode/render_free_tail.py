@@ -60,7 +60,7 @@ from theory.grid_harmony import (
     natural_scale_pcs,
     slot_at,
 )
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 from theory.harmony import diatonic_pos_to_midi
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -72,6 +72,7 @@ def _render_free_tail(
     results: list[RepetitionResult],
     leader_voices: list[int],
     figure_history: dict[int, list[str]],
+    tracer: Tracer = NULL_TRACER,
 ) -> RepetitionResult | None:
     """Render the directed free tail to one `RepetitionResult`, or None when
     the episode has no free tail (no `target_pitch_level`, no remaining time,
@@ -258,7 +259,7 @@ def _render_free_tail(
                     root_pc=root_pc, scale=scale,
                 )
                 if safe_upper is not None:
-                    get_tracer().trace_decision(
+                    tracer.trace_decision(
                         f"L2e Episode bar {tail_bar}: free-tail upper "
                         f"target pl {target_upper_pl} -> {safe_upper} "
                         f"vetoes the seam parallel into the next stamp "
@@ -277,7 +278,7 @@ def _render_free_tail(
                         root_pc=root_pc, scale=scale,
                     )
                     if safe_lower is not None:
-                        get_tracer().trace_decision(
+                        tracer.trace_decision(
                             f"L2e Episode bar {tail_bar}: free-tail lower "
                             f"target pl {target_lower_pl} -> {safe_lower} "
                             f"vetoes the seam parallel into the next "
@@ -285,13 +286,13 @@ def _render_free_tail(
                         )
                         target_lower_pl = safe_lower
                     else:
-                        get_tracer().trace_decision(
+                        tracer.trace_decision(
                             f"L2e Episode bar {tail_bar}: end-seam veto "
                             f"unresolved at the free tail; left to the "
                             f"checker (#0008)"
                         )
                 else:
-                    get_tracer().trace_decision(
+                    tracer.trace_decision(
                         f"L2e Episode bar {tail_bar}: end-seam veto "
                         f"unresolved over the free-tail pedal; left to "
                         f"the checker (#0008)"
@@ -332,6 +333,7 @@ def _render_free_tail(
             cadence_onset=cadence_onset, voice=leader_voices[-1],
             rep_onset=tail_onset, bar_length=bar_length,
             figure_history=figure_history, bass_voice=bottom_voice,
+            tracer=tracer,
         )
 
         # Follower free tail -- a dominant pedal when the whole tail lies
@@ -369,7 +371,7 @@ def _render_free_tail(
             )
             tail_lower_open_deg = p_deg
             tail_lower_open_oct = p_oct
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2e Episode bar {int(tail_onset / bar_length) + 1}: "
                 f"dominant pedal in voice {_pair_other(leader_voices[-1])} "
                 f"(prep zone, free tail)"
@@ -408,7 +410,7 @@ def _render_free_tail(
                 cadence_onset=cadence_onset, voice=_pair_other(leader_voices[-1]),
                 rep_onset=tail_onset, bar_length=bar_length,
                 figure_history=figure_history, bass_voice=bottom_voice,
-                leader_contours=ft_l_contours,
+                leader_contours=ft_l_contours, tracer=tracer,
             )
             # Escalate the follower's soft-knot window until feasible: a
             # directed free tail anchors only its endpoints, so a wide-enough
@@ -524,7 +526,7 @@ def _render_free_tail(
                     f"left to the checker (#0069/#0054, D015)."
                 )
                 logger.warning(tail_fallback_msg)
-                get_tracer().trace_decision(f"L2e {tail_fallback_msg}")
+                tracer.trace_decision(f"L2e {tail_fallback_msg}")
             ft_leader, ft_follower = ft_pair
 
         tail_result: RepetitionResult = RepetitionResult(

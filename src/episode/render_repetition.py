@@ -65,7 +65,7 @@ from episode.rhythm_transform import (
     apply_transform,
 )
 from episode.voice_leading import is_crossed
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 from theory.harmony import (
     diatonic_pos_to_midi,
     wrap_degree,
@@ -79,6 +79,7 @@ def _render_repetition(
     r: int,
     cumulative_offset: Fraction,
     figure_history: dict[int, list[str]],
+    tracer: Tracer = NULL_TRACER,
 ) -> _RepetitionOutput:
     """Render one episode repetition to a `RepetitionResult` plus the
     accumulator updates the caller folds in (the pure-core ruling): the
@@ -386,7 +387,7 @@ def _render_repetition(
                     )
                     bar_no: int = int(rep_onset / bar_length) + 1
                     if safe_tail is not None:
-                        get_tracer().trace_decision(
+                        tracer.trace_decision(
                             f"L2e Episode bar {bar_no}: leader tail "
                             f"knot pl {tail_pl} -> {safe_tail} vetoes "
                             f"the seam parallel over the pedal (#0008)"
@@ -394,7 +395,7 @@ def _render_repetition(
                         tail_pl = safe_tail
                         tail_deg = ((upper_opening - 1 + safe_tail) % 7) + 1
                     else:
-                        get_tracer().trace_decision(
+                        tracer.trace_decision(
                             f"L2e Episode bar {bar_no}: end-seam veto "
                             f"unresolved over the pedal; left to the "
                             f"checker (#0008)"
@@ -434,6 +435,7 @@ def _render_repetition(
             cadence_onset=cadence_onset, voice=leader_voice,
             rep_onset=rep_onset, bar_length=bar_length,
             figure_history=figure_history, bass_voice=bottom_voice,
+            tracer=tracer,
         )
         l_result: SolverResult | None = solve_episode_voice(
             rhythm_grid=list(l_grid.positions),
@@ -489,7 +491,7 @@ def _render_repetition(
             follower_result = p_result
             follower_grid = p_grid
             pedal_opening = (p_degree, p_octave)
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
                 f"dominant pedal in voice {follower_voice} "
                 f"(prep zone, rep {r})"
@@ -512,6 +514,7 @@ def _render_repetition(
             key=key, metre=metre, rep_onset=rep_onset,
             bar_length=bar_length,
             start_seam=_start_seam_for(leader_res=l_result),
+            tracer=tracer,
         )
         # Seed-uncross (#0060), KEYBOARD ONLY (#0111 Stage 3). On a consort the
         # capability-first register authority (`seat_voice`) owns register, and
@@ -540,14 +543,14 @@ def _render_repetition(
                 floor_midi=follower_inst.planning_low(),
             )
             if open_shift != 0:
-                get_tracer().trace_decision(
+                tracer.trace_decision(
                     f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
                     f"follower opening shifted {open_shift:+d} to uncross the "
                     f"rep seed vertical (upper-role voice not below lower, "
                     f"R014/#0060)"
                 )
             elif was_crossed:
-                get_tracer().trace_decision(
+                tracer.trace_decision(
                     f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
                     f"rep seed vertical left crossed -- every uncrossing octave "
                     f"shift would breach the follower tessitura ceiling "
@@ -570,7 +573,7 @@ def _render_repetition(
                 follower_base_pos=follower_base_pos,
                 pl_low=pl_low_lower, pl_high=pl_high_lower,
                 harmonic_grid=harmonic_grid, frame_key=key,
-                bar_length=bar_length,
+                bar_length=bar_length, tracer=tracer,
             )
         # Register authority (#0111 Stage 2.3): seat the follower ONCE on its
         # final knots (post uncross + end-seam) and derive its capability bound
@@ -600,7 +603,7 @@ def _render_repetition(
             cadence_onset=cadence_onset, voice=follower_voice,
             rep_onset=rep_onset, bar_length=bar_length,
             figure_history=figure_history, bass_voice=bottom_voice,
-            leader_contours=l_contours,
+            leader_contours=l_contours, tracer=tracer,
         )
         # Joint pair solve (#0057) with soft-knot escalation: co-optimise
         # both voices on the merged grid so realised parallel perfects
@@ -652,7 +655,7 @@ def _render_repetition(
         if escalated_pair is not None:
             pair, f_window = escalated_pair
             if f_window > EPISODE_SOFT_KNOT_WINDOW:
-                get_tracer().trace_decision(
+                tracer.trace_decision(
                     f"L2e Episode bar "
                     f"{int(rep_onset / bar_length) + 1}: joint pair "
                     f"solve widened follower knot window to {f_window} "
@@ -698,7 +701,7 @@ def _render_repetition(
             f"(#0069/#0054, D015)."
         )
         logger.warning(fallback_msg)
-        get_tracer().trace_decision(f"L2e {fallback_msg}")
+        tracer.trace_decision(f"L2e {fallback_msg}")
 
     assert leader_result is not None and follower_result is not None, (
         f"Episode rep {r}: the leader solo solve failed for every "

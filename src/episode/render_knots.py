@@ -37,7 +37,7 @@ from theory.grid_harmony import (
     natural_scale_pcs,
     slot_at,
 )
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -296,6 +296,7 @@ def _decouple_locked_knots(
     rep_onset: Fraction,
     bar_length: Fraction,
     start_seam: StartSeam | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[EpisodeKnot]:
     """#0017: a follower whose knots copy the leader's contour at one
     constant offset (octave doubling included as offset 0) pins the
@@ -503,7 +504,7 @@ def _decouple_locked_knots(
         prev_pl = new_pl
         prev_iv = interval_class(pl=new_pl)
         prev_lead_pl = lead_pl
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2e Episode bar {bar}: follower knots contour-locked to "
         f"leader (offset {offset}, {count}/{len(f_knots)}); knots "
         f"re-derived from slot chord tones (#0017)"
@@ -519,7 +520,7 @@ def _decouple_locked_knots(
         if k.onset in (first_onset, last_onset)
         or classify_beat(onset=k.onset, metre=metre) == "strong"
     ]
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2e Episode bar {bar}: lock persists after re-derivation "
         f"(offset {offset2}, {count2}/{len(rederived)}); knot mask "
         f"thinned to strong beats ({len(thinned)}/{len(rederived)} "
@@ -544,6 +545,7 @@ def _figure_targets(
     figure_history: dict[int, list[str]],
     bass_voice: int,
     leader_contours: dict[Fraction, tuple[int, ...]] | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> tuple[
     list[int | None], dict[Fraction, tuple[int, ...]], list[int | None],
 ]:
@@ -571,7 +573,7 @@ def _figure_targets(
         leader_contours=leader_contours,
     )
     if names:
-        get_tracer().trace_decision(
+        tracer.trace_decision(
             f"L2e Episode bar {int(rep_onset / bar_length) + 1}: "
             f"v{voice} figures {names} (Phase F)"
         )

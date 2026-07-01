@@ -852,6 +852,7 @@ def compose(
                 )
                 if next_stamp is not None else None
             ),
+            tracer=tracer,
         )
         all_notes.extend(episode_notes)
         tracer.trace_render_section(spec=ep, notes=episode_notes, plan=plan)

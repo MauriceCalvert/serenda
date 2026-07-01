@@ -28,7 +28,7 @@ from theory.grid_harmony import (
     natural_scale_pcs,
     slot_at,
 )
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -110,6 +110,7 @@ def _end_seam_follower_knots(
     harmonic_grid: HarmonicGrid,
     frame_key: str,
     bar_length: Fraction,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[EpisodeKnot]:
     """End-side seam contract for the last repetition's follower
     (#0008): when the episode's final vertical would complete a D013
@@ -147,7 +148,7 @@ def _end_seam_follower_knots(
     )
     bar: int = int(last.onset / bar_length) + 1
     if safe is None or safe == last.pitch_level:
-        get_tracer().trace_decision(
+        tracer.trace_decision(
             f"L2e Episode bar {bar}: end-seam veto unresolved -- every "
             f"candidate completes the parallel; left to the checker "
             f"(#0008)"
@@ -159,7 +160,7 @@ def _end_seam_follower_knots(
         degree=((lower_opening - 1 + safe) % 7) + 1,
         pitch_level=safe,
     )
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2e Episode bar {bar}: follower final knot pl "
         f"{last.pitch_level} -> {safe} vetoes the seam parallel into "
         f"the next stamp (#0008)"
