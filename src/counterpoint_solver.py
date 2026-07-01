@@ -109,3 +109,44 @@ class _DefaultCounterpointSolver:
 # singleton over the soft-cost engine; the NULL_TRACER / DEFAULT_SUBJECT_SOURCE
 # precedent).
 DEFAULT_COUNTERPOINT_SOLVER: _DefaultCounterpointSolver = _DefaultCounterpointSolver()
+
+
+class CpsatCounterpointSolver:
+    """The CP-SAT alternative-provider SLOT for the swap seam (retained per the
+    operator's Phase-4 ruling; NOT deleted). It is wired to NO production call
+    site -- `DEFAULT_COUNTERPOINT_SOLVER` (soft-cost) is the only production
+    route.
+
+    Both methods REFUSE with an explicit message rather than fabricate output.
+    `subject_generator.solver.solve_pitch_sequence` solves a SUBJECT -- a
+    `MelodicSpec` of kopfmotiv / harmonic zones / contour / strong-beat
+    classification -- NOT episode counterpoint (a diatonic path past
+    `EpisodeKnot`s against an `ExistingVoiceGrid`, honouring chord tones / figure
+    targets / anti-planing). The two solvers share ONLY their (degrees,
+    pitch_levels) OUTPUT shape; there is no faithful mapping of the episode solve
+    INPUTS onto a `SolverContext` -- one would have to discard the knots, the
+    partner voice and the chord context, which is exactly the plausible-but-wrong
+    path the codebase forbids (fix at source; no quality-blind fabrication). So
+    this provider slot refuses until a real episode->SolverContext adapter is
+    designed: the seam (a selectable CP-SAT provider) exists; the fabrication does
+    not."""
+
+    def solve_voice(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> SolverResult | None:
+        assert False, (
+            "CpsatCounterpointSolver.solve_voice: CP-SAT (solve_pitch_sequence) "
+            "solves a subject MelodicSpec, not episode counterpoint; no faithful "
+            "episode->SolverContext adapter exists. This is the retained swap-seam "
+            "provider slot, not a soft-cost drop-in -- use "
+            "DEFAULT_COUNTERPOINT_SOLVER in production."
+        )
+
+    def solve_pair(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> tuple[SolverResult, SolverResult] | None:
+        assert False, (
+            "CpsatCounterpointSolver.solve_pair: CP-SAT does not co-optimise an "
+            "episode voice pair on a merged grid; no faithful adapter exists. "
+            "Retained swap-seam provider slot only."
+        )

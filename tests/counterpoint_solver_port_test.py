@@ -9,12 +9,18 @@ cycle-break that keeps counterpoint_solver A009 layer-safe).
 import ast
 import inspect
 
+import pytest
+
 from common.testing.service_builders import a_solver_config, a_solver_result
 from common.testing.service_fakes import (
     FakeCounterpointSolver,
     RaisingCounterpointSolver,
 )
-from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
+from counterpoint_solver import (
+    CounterpointSolver,
+    CpsatCounterpointSolver,
+    DEFAULT_COUNTERPOINT_SOLVER,
+)
 
 
 def check_fake_counterpoint_solver_returns_canned_and_records() -> None:
@@ -76,3 +82,23 @@ def check_default_counterpoint_solver_has_no_runtime_episode_import() -> None:
         "the default solver must lazy-import the soft-cost engine inside "
         "solve_voice"
     )
+
+
+def check_cpsat_provider_refuses_rather_than_fabricate() -> None:
+    """The retained CP-SAT provider slot REFUSES on both methods -- CP-SAT solves
+    a subject MelodicSpec, not episode counterpoint, and no faithful
+    episode->SolverContext adapter exists. Falsifiable: a silent
+    well-formed-but-wrong SolverResult (fabricated from a subject spec that drops
+    the knots / partner voice) would fail this and pass a naive well-formedness
+    check -- the codebase forbids that path, so the slot must refuse."""
+    cps: CounterpointSolver = CpsatCounterpointSolver()
+    cfg = a_solver_config()
+    with pytest.raises(AssertionError, match="provider slot"):
+        cps.solve_voice(
+            config=cfg, rhythm_grid=[], knots=[], existing_voice=None,
+            pl_low=0, pl_high=7, opening_degree=1, metre=(4, 4), mode="major",
+        )
+    with pytest.raises(AssertionError, match="provider slot"):
+        cps.solve_pair(
+            config=cfg, leader=None, follower=None, metre=(4, 4), mode="major",
+        )
