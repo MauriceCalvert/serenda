@@ -17,6 +17,7 @@ from episode.figure_select import Figure
 from exordium.exordium_writer import _build_mid
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
+from subject_generator.gestures import GestureSeed
 from subject_generator.subject_writer import _bar_length, _Event, _midi_name
 
 _T = typing.TypeVar("_T")
@@ -174,3 +175,26 @@ class FakeFigureSource:
     def bass_figures(self) -> dict[int, tuple[Figure, ...]]:
         self.bass_calls += 1
         return self._bass
+
+
+class FakeGestureVocab:
+    """An in-memory `GestureVocab` fake: returns a hand-built seed pool instead
+    of reading the mined `gestures/vocab/*.yaml` and populating the module-global
+    `_pool_cache`, so a `choose_head` test runs with a known small table and no
+    disk I/O. `head_seeds` ignores *composers* (the fake is the whole vocabulary)
+    and records each requested key in `requested` so a test can assert the port
+    was actually consulted. An empty pool is a test bug, not a silent default:
+    constructing with no seeds asserts (L021 -- the real `choose_head` asserts on
+    an empty pool, and the fake must not mask it)."""
+
+    def __init__(self, *, seeds: typing.Sequence[GestureSeed]) -> None:
+        assert seeds, (
+            "FakeGestureVocab needs a non-empty seed pool -- an empty pool is a "
+            "bug, not a fallback (L021)"
+        )
+        self._seeds: list[GestureSeed] = list(seeds)
+        self.requested: list[tuple[str, ...]] = []
+
+    def head_seeds(self, composers: tuple[str, ...]) -> list[GestureSeed]:
+        self.requested.append(composers)
+        return list(self._seeds)
