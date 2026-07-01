@@ -34,7 +34,7 @@ from theory.metre import (
     is_strong_beat_onset,
     strong_beat_onsets_in_range,
 )
-from subject_generator.rhythm_enum import (
+from theory.rhythm_enum import (
     classify_beats,
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,

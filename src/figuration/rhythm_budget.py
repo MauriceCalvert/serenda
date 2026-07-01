@@ -34,7 +34,7 @@ from common.constants import (
     FIGURATION_SOPRANO_MIN_DURATION,
 )
 from theory.metre import is_strong_beat_onset
-from subject_generator.rhythm_enum import (
+from theory.rhythm_enum import (
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
 )

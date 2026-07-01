@@ -51,7 +51,7 @@ from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
-from subject_generator.rhythm_enum import enumerate_rhythm_patterns
+from theory.rhythm_enum import enumerate_rhythm_patterns
 from tracer import NULL_TRACER, Tracer
 
 # render_gait is the public entry. The leading-underscore cells and constants
