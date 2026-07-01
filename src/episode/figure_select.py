@@ -27,6 +27,7 @@ the grids the transforms actually emit).
 from __future__ import annotations
 
 import hashlib
+import typing
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -108,6 +109,20 @@ class Figure:
             (b > a) - (b < a)
             for a, b in zip(self.degrees, self.degrees[1:])
         )
+
+
+class FigureSource(typing.Protocol):
+    """The diminution-figure table provider behind the gap-fill / tiling /
+    anti-planing engine (Phase 3 service port). `figure_targets_for_voice`
+    takes one as a keyword parameter defaulting to `DEFAULT_FIGURE_SOURCE`, so
+    the pure selection logic no longer reaches the module-global YAML caches
+    (`_melodic_cache`/`_bass_cache`): the tables are an injected dependency, and
+    a test drives selection on a small known figure set. Both methods return
+    the per-interval table keyed by figure span (`Figure.delta`)."""
+
+    def melodic_figures(self) -> dict[int, tuple[Figure, ...]]: ...
+
+    def bass_figures(self) -> dict[int, tuple[Figure, ...]]: ...
 
 
 _melodic_cache: dict[int, tuple[Figure, ...]] | None = None
@@ -200,6 +215,26 @@ def load_bass_figures() -> dict[int, tuple[Figure, ...]]:
     return _bass_cache
 
 
+class _CachedFigureSource:
+    """The production `FigureSource`: delegates to the module-level cached
+    loaders (`load_melodic_figures`/`load_bass_figures`), so the real path is
+    byte-for-byte the pre-port path -- the same `_melodic_cache`/`_bass_cache`
+    globals, populated from `data/figuration/` on first call and persisted.
+    Stateless (the state is the module caches), so one shared instance is safe,
+    exactly as `NULL_TRACER` is shared (tracer.py)."""
+
+    def melodic_figures(self) -> dict[int, tuple[Figure, ...]]:
+        return load_melodic_figures()
+
+    def bass_figures(self) -> dict[int, tuple[Figure, ...]]:
+        return load_bass_figures()
+
+
+# The production figure source the pure entry defaults to (a stateless
+# singleton over the module caches, shareable like NULL_TRACER).
+DEFAULT_FIGURE_SOURCE: _CachedFigureSource = _CachedFigureSource()
+
+
 def _unit_interval(token: str) -> float:
     """Stable hash of *token* into [0, 1). Not RNG (A005): pure
     arithmetic on the gap's own coordinates, identical every run."""
@@ -231,6 +266,7 @@ def figure_targets_for_voice(
     bass: bool,
     recent: tuple[str, ...] = (),
     leader_contours: dict[Fraction, tuple[int, ...]] | None = None,
+    figures: FigureSource = DEFAULT_FIGURE_SOURCE,
 ) -> tuple[
     list[int | None], list[str], dict[Fraction, tuple[int, ...]],
     list[int | None],
@@ -278,8 +314,8 @@ def figure_targets_for_voice(
         key=lambda k: k.onset,
     )
     tables: list[dict[int, tuple[Figure, ...]]] = (
-        [load_bass_figures(), load_melodic_figures()] if bass
-        else [load_melodic_figures()]
+        [figures.bass_figures(), figures.melodic_figures()] if bass
+        else [figures.melodic_figures()]
     )
 
     for k_a, k_b in zip(placed, placed[1:]):
