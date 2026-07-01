@@ -15,10 +15,11 @@ from pathlib import Path
 
 import mido
 
+from common.note_event import NoteEvent, midi_name
 from exordium.exordium_writer import _build_mid
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
-from subject_generator.subject_writer import _bar_length, _Event, _midi_name
+from theory.metre import bar_length
 
 _T = typing.TypeVar("_T")
 
@@ -85,18 +86,18 @@ class BufferNoteWriter:
         self.written: list[tuple[Path, str]] = []
 
     def write_note(
-        self, events: list[_Event], metre: tuple[int, int], path: Path,
+        self, events: list[NoteEvent], metre: tuple[int, int], path: Path,
     ) -> None:
-        bar: Fraction = _bar_length(metre=metre)
+        bar: Fraction = bar_length(metre=metre)
         beat_dur: Fraction = Fraction(1, metre[1])
-        rows: list[_Event] = sorted(events, key=lambda e: (e.onset, -e.pitch))
+        rows: list[NoteEvent] = sorted(events, key=lambda e: (e.onset, -e.pitch))
         lines: list[str] = ["offset,midi,duration,track,bar,beat,pitch"]
         for ev in rows:
             bar_num: int = int(ev.onset / bar) + 1
             beat_in_bar: float = float((ev.onset % bar) / beat_dur) + 1.0
             lines.append(
                 f"{float(ev.onset):.4f},{ev.pitch},{float(ev.duration):.4f},"
-                f"{ev.channel},{bar_num},{beat_in_bar:.2f},{_midi_name(midi=ev.pitch)}"
+                f"{ev.channel},{bar_num},{beat_in_bar:.2f},{midi_name(midi=ev.pitch)}"
             )
         self.written.append((path, "\n".join(lines)))
 
@@ -119,7 +120,7 @@ class BufferMidiWriter:
 
     def write_mid(
         self,
-        events: list[_Event],
+        events: list[NoteEvent],
         metre: tuple[int, int],
         home_key: str,
         path: Path,

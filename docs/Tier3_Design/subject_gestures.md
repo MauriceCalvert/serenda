@@ -35,7 +35,7 @@ subjects-tab audition verdict. As-built S1 deltas from this design
   data header), capped at KM_GESTURE_MAX_INSTANTIATIONS = 16 per
   gesture; direction is one rng draw per direction-free gesture in
   sorted name order (A005).
-- Implementation: src/subject_generator/gestures.py; the seeds enter
+- Implementation: src/theory/gestures.py; the seeds enter
   search_kopfmotiv through the identical gate path; the gesture name
   rides KopfmotivCandidate -> ContinuationCandidate ->
   GeneratedSubjectPair.gesture into the driver trace (D003), the

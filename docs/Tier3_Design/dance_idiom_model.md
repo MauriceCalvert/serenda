@@ -532,7 +532,7 @@ id: 0085
 slug: dance-compound-metre-gait-spike
 severity: medium
 disposition: open
-scope: figuration/gait, subject_generator/rhythm_enum
+scope: figuration/gait, theory/rhythm_enumerate
 rules: [D005, D008]
 blocked_by: []
 ```

@@ -32,7 +32,7 @@ from common.domain import (
     IntervalVocabulary,
     ResolvedBrief,
 )
-from subject_generator.gestures import load_head_gestures
+from theory.gestures import load_head_gestures
 from subject_generator.generate import generate
 from theory.harmony import semitones
 from subject_generator.kopfmotiv import (

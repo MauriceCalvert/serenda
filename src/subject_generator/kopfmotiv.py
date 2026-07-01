@@ -15,7 +15,7 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from subject_generator.gestures import load_head_gestures, mode_congruence
+from theory.gestures import load_head_gestures, mode_congruence
 from theory.sg_constants import (
     CHORD_TONES,
     GESTURE_MODE_CONGRUENCE_WEIGHT,
@@ -44,7 +44,7 @@ from subject_generator.objective import (
     rank_candidates,
     score_kopfmotiv,
 )
-from subject_generator.rhythm_enum import classify_beats
+from theory.rhythm_enumerate import classify_beats
 from subject_generator.zones import chord_at_onset
 
 __all__ = ["search_kopfmotiv"]

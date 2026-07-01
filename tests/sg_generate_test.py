@@ -20,7 +20,7 @@ from theory.harmony import (
     safe_intervals_for_distance,
 )
 from theory.metre import is_strong_beat_onset
-from subject_generator.rhythm_enum import score_rhythmic_complementarity
+from theory.rhythm_enumerate import score_rhythmic_complementarity
 
 
 def _make_brief(

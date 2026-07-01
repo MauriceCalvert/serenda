@@ -20,7 +20,7 @@ from figuration.melody_core.melody_head import (
     GestureVocab,
     choose_head,
 )
-from subject_generator.gestures import GestureSeed
+from theory.gestures import GestureSeed
 
 # A three-note head (two intervals, three durations) whose name the real mined
 # pool cannot produce -- so returning it proves the injected vocab governed the

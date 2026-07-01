@@ -2,7 +2,7 @@
 
 The figuration voices' rhythms are COMPUTED per bar from a musical budget and
 realised through the SAME partition engine the subject generator uses
-(rhythm_enum.enumerate_rhythm_patterns), NOT selected from a predefined table of
+(rhythm_enumerate.enumerate_rhythm_patterns), NOT selected from a predefined table of
 bar patterns. The retired FIGURATION_FIGURE_RHYTHMS (soprano) and bass-rhythm
 constants were the same D005 violation in two coats ("compute patterns from
 budget, don't predefine variants" -- operator, 2026-06-22/23). Reusing the
@@ -34,7 +34,7 @@ from common.constants import (
     FIGURATION_SOPRANO_MIN_DURATION,
 )
 from theory.metre import is_strong_beat_onset
-from subject_generator.rhythm_enum import (
+from theory.rhythm_enumerate import (
     enumerate_rhythm_patterns,
     score_rhythmic_complementarity,
 )

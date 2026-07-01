@@ -43,7 +43,7 @@ from subject_generator.countersubject import (
     double_counterpoint_dud_beats,
     generate_countersubject,
 )
-from subject_generator.gestures import gesture_seeds
+from theory.gestures import gesture_seeds
 from theory.harmony import (
     answer_pitch_levels,
     line_seats_in_compass,
@@ -58,10 +58,8 @@ from subject_generator.objective import (
     PairQualityScore,
     score_pair_quality,
 )
-from subject_generator.rhythm_enum import (
-    _has_duration_run,
-    enumerate_km_rhythm_patterns,
-)
+from theory.rhythm_shape import _has_duration_run
+from theory.rhythm_km_templates import enumerate_km_rhythm_patterns
 from subject_generator.solver import (
     FixedVoice,
     ObjectiveWeights,
@@ -1073,8 +1071,8 @@ def _warm_lazy_caches() -> None:
     the parallel attempts only ever read them (the inits are benignly racy
     but warming keeps the first batch from rebuilding them redundantly)."""
     from subject_generator.countersubject import _load_cs_weights
-    from subject_generator.gestures import load_head_gestures
-    from subject_generator.rhythm_enum import _load_km_templates
+    from theory.gestures import load_head_gestures
+    from theory.rhythm_km_templates import _load_km_templates
     _load_km_templates()
     _load_cs_weights()
     load_head_gestures()
