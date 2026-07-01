@@ -22,6 +22,7 @@ FIXTURE: str = (
     '  graph [rankdir=TB, layout=dot];\n'
     '  "src__alpha__mod" [label="src.alpha.mod", tooltip="src.alpha.mod\\nD:\\proj\\src\\alpha\\mod.py"];\n'
     '  "src__alpha__mod__foo" [label="foo", tooltip="src.alpha.mod.foo\\nD:\\proj\\src\\alpha\\mod.py:10\\nfunction in src.alpha.mod"];\n'
+    '  "src__alpha__mod__CONST" [label="CONST", tooltip="src.alpha.mod.CONST\\nD:\\proj\\src\\alpha\\mod.py:2\\nname in src.alpha.mod"];\n'
     '  "src__beta__b" [label="src.beta.b", tooltip="src.beta.b\\nD:\\proj\\src\\beta\\b.py"];\n'
     '  "src__beta__b__bar" [label="bar", tooltip="src.beta.b.bar\\nD:\\proj\\src\\beta\\b.py:5\\nfunction in src.beta.b"];\n'
     '  "src__common__c" [label="src.common.c", tooltip="src.common.c\\nD:\\proj\\src\\common\\c.py"];\n'
@@ -29,8 +30,10 @@ FIXTURE: str = (
     '  "src__alpha__mod" -> "src__alpha__mod__foo" [style="dashed", color="#888"];\n'
     '  "src__beta__b" -> "src__beta__b__bar" [style="dashed", color="#888"];\n'
     '  "src__common__c" -> "src__common__c__util" [style="dashed", color="#888"];\n'
+    '  "src__alpha__mod" -> "src__alpha__mod__CONST" [style="dashed", color="#888"];\n'
     '  "src__alpha__mod__foo" -> "src__beta__b__bar" [style="solid", color="#000"];\n'
     '  "src__alpha__mod__foo" -> "src__common__c__util" [style="solid", color="#000"];\n'
+    '  "src__alpha__mod__foo" -> "src__alpha__mod__CONST" [style="solid", color="#000"];\n'
     "}\n"
 )
 
@@ -52,6 +55,13 @@ def check_parse_recovers_nodes_and_edges() -> None:
     assert m.labels["src__alpha__mod__foo"] == "foo"
     assert ("src__alpha__mod__foo", "src__beta__b__bar", "solid") in m.edges
     assert ("src__alpha__mod", "src__alpha__mod__foo", "dashed") in m.edges
+
+
+def check_constants_are_filtered() -> None:
+    m = _model()
+    # CONST is a `name` node -> dropped, along with every edge touching it
+    assert "src__alpha__mod__CONST" not in m.labels
+    assert all("CONST" not in a and "CONST" not in b for a, b, _ in m.edges)
 
 
 def check_source_link_has_file_and_line() -> None:

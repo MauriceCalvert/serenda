@@ -48,12 +48,18 @@ package) if you want to open them yourself.
 | `--root` | `<repo>/src` | source tree to analyse |
 | `--out` | `tools/callgraph/out` | output folder |
 | `--root-pkg` | `driver` | entry package, highlighted gold as the hub |
-| `--exclude` | `common` | comma-separated packages omitted as node, stub, and edge endpoint |
+| `--exclude` | `common,tracer` | comma-separated packages omitted as node, stub, and edge endpoint |
 | `--no-open` | (off) | build only; don't launch a browser |
 | `--pyan` / `--dot` | `pyan3` / `dot` | executables, if not on `PATH` |
 
-`common` is excluded by default: it is a leaf utility every package calls, so it
-adds edges to every node and obscures the real structure.
+`common` and `tracer` are excluded by default: leaf utilities every package
+touches, so they add edges to every node and obscure the real structure.
+
+**Constants are not shown.** A call graph is about behaviour, so module-level
+constants/variables (pyan `name` nodes -- whether a scalar or a big table like
+`CHORD_TONES`) are dropped along with the edges that reference them. Otherwise a
+constant-heavy module (`sg_constants`) fans out into an unreadable wall of leaf
+nodes. Only functions and classes remain.
 
 ## Requirements
 

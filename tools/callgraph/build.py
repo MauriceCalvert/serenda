@@ -48,7 +48,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--root", type=Path, default=_REPO / "src", help="source tree to analyse")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "out", help="output folder")
     ap.add_argument("--root-pkg", default="driver", help="entry package, highlighted as the hub")
-    ap.add_argument("--exclude", default="common", help="comma-separated packages to omit entirely")
+    ap.add_argument("--exclude", default="common,tracer", help="comma-separated packages to omit entirely")
     ap.add_argument("--pyan", default="pyan3", help="pyan3 executable")
     ap.add_argument("--dot", default="dot", help="Graphviz dot executable")
     ap.add_argument("--no-open", action="store_true", help="do not open the overview in a browser")

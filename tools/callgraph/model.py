@@ -19,6 +19,10 @@ _TOOLTIP = re.compile(r'tooltip="([^"]*)"')
 _EDGE = re.compile(r'^\s*"([^"]+)"\s*->\s*"([^"]+)"\s*\[style="(\w+)"', re.M)
 # a windows path ending .py, with an optional :line, inside a tooltip
 _SRCLOC = re.compile(r'([A-Za-z]:\\[^"]*?\.py)(?::(\d+))?')
+# pyan tags each node in its tooltip: "<kind> in <parent>". Module-level
+# constants/vars are kind "name" -- data, not behaviour, so a call graph drops
+# them (they otherwise fan out into an unreadable wall of leaf nodes).
+_IS_CONSTANT = re.compile(r'\\nname in ')
 
 DEFINES: str = "dashed"
 USES: str = "solid"
@@ -32,15 +36,20 @@ class DotModel:
 
     @classmethod
     def parse(cls, text: str) -> "DotModel":
+        """Parse a pyan .dot, dropping constant (`name`) nodes and their edges."""
         labels: dict[str, str] = {}
         tooltips: dict[str, str] = {}
         for nid, attrs in _NODE.findall(text):
+            tip = _TOOLTIP.search(attrs)
+            tooltip: str = tip.group(1) if tip else ""
+            if _IS_CONSTANT.search(tooltip):
+                continue
             lab = _LABEL.search(attrs)
             assert lab is not None, f"node {nid!r} has no label; not a pyan dot?"
             labels[nid] = lab.group(1)
-            tip = _TOOLTIP.search(attrs)
-            tooltips[nid] = tip.group(1) if tip else ""
-        edges = tuple((a, b, style) for a, b, style in _EDGE.findall(text))
+            tooltips[nid] = tooltip
+        edges = tuple((a, b, style) for a, b, style in _EDGE.findall(text)
+                      if a in labels and b in labels)
         assert labels, "no nodes parsed; input is not a pyan .dot"
         return cls(labels=labels, tooltips=tooltips, edges=edges)
 
