@@ -47,7 +47,7 @@ from composition_model import get_model
 from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
-from humanisation.engine import humanise_with_labels
+from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import EnsembleBinding, EnsembleMix, load_ensemble
 from mix.resolve import MixPlan, resolve_mix_plan
@@ -458,6 +458,8 @@ def programs_from_sidecar(sidecar: dict) -> dict[int, int] | None:
 
 def humanise_events_and_labels_from_sidecar(
     sidecar: dict, intensity: float,
+    *,
+    humaniser: Humaniser = REAL_HUMANISER,
 ) -> tuple[list[_Event], dict[int, dict[int, str]]]:
     """Re-run the humanisation pass from a persisted sidecar at the given
     intensity, producing MIDI events AND the per-voice abstract articulation
@@ -485,7 +487,7 @@ def humanise_events_and_labels_from_sidecar(
         for p in sidecar["phrases"]
     ]
     thematic = [(float(a), float(b)) for a, b in sidecar["thematic_spans"]]
-    performed, labels = humanise_with_labels(
+    performed, labels = humaniser.humanise_with_labels(
         notes=notes,
         base_velocity=base_velocity,
         profile=profile,
@@ -508,11 +510,13 @@ def humanise_events_and_labels_from_sidecar(
 
 def humanise_events_from_sidecar(
     sidecar: dict, intensity: float,
+    *,
+    humaniser: Humaniser = REAL_HUMANISER,
 ) -> list[_Event]:
     """The events-only sidecar replay (back-compat for the lab and tests). See
     `humanise_events_and_labels_from_sidecar`."""
     events, _labels = humanise_events_and_labels_from_sidecar(
-        sidecar=sidecar, intensity=intensity)
+        sidecar=sidecar, intensity=intensity, humaniser=humaniser)
     return events
 
 
@@ -712,6 +716,7 @@ def compose(
     *,
     note_writer: NoteWriter = NOTE_WRITER,
     mid_writer: MidiWriter = REAL_MID_WRITER,
+    humaniser: Humaniser = REAL_HUMANISER,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -740,7 +745,10 @@ def compose(
     without touching disk. `mid_writer` (a MidiWriter) is the `.mid` render
     sink; the default `REAL_MID_WRITER` reproduces today's `.mid`, a test passes
     a `BufferMidiWriter`. The `.mid` sits past the engraving byte-guard, so
-    injecting a fake never moves the `.note` bytes.
+    injecting a fake never moves the `.note` bytes. `humaniser` (a Humaniser) is
+    the performance pass; the default `REAL_HUMANISER` reproduces today's `.mid`,
+    a test passes an `IdentityHumaniser` (base velocity, no shaping). The
+    humaniser only touches the `.mid`, never the engraved `.note`.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -957,7 +965,7 @@ def compose(
             )
             mid_events, labels_by_voice = (
                 humanise_events_and_labels_from_sidecar(
-                    sidecar, brief.humanisation_intensity,
+                    sidecar, brief.humanisation_intensity, humaniser=humaniser,
                 )
             )
         # Repeats are performance, not composition (A004): the .note stays
