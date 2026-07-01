@@ -69,6 +69,8 @@ def main() -> None:
     out: Path = args.out.resolve()
     work: Path = out / "_work"
     work.mkdir(parents=True, exist_ok=True)
+    for stale in out.glob("cmap_*.html"):   # drop pages from a previous run (e.g. now-excluded packages)
+        stale.unlink()
 
     flat: Path = work / "flat.dot"
     subprocess.run([args.pyan, *files, "--dot", "--colored", "--file", str(flat)],
