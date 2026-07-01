@@ -22,12 +22,14 @@ from pathlib import Path
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
+    EpisodeSpec,
     FigurationSpec,
     FormalPlan,
     GaitVariant,
     GeneratedSubjectPair,
     HarmonicGrid,
     Note,
+    PairedSkeleton,
     ResolvedBrief,
     Scoring,
 )
@@ -43,10 +45,12 @@ from common.constants import (
     GAIT_PROGRESSION_CYCLES,
     GAIT_REGISTER_OFFSETS,
     GAIT_VARIANT_RANK_SPACE,
+    PERIODIC_USE_FORTSPINNUNG,
     PERIODIC_USE_MELODY_CORE,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
+from episode.episode_planner import plan_development_episode
 from figuration.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
@@ -54,6 +58,7 @@ from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
 from rng import RngSource
+from theory.harmony import compute_pitch_levels, wrap_degree
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
@@ -64,6 +69,166 @@ from tracer import NULL_TRACER, Tracer
 # the second-half body run.
 _CADENCE_BARS: int = 2
 _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
+
+# --- Fortspinnung development treatment (I1, PERIODIC_USE_FORTSPINNUNG) --------
+# A development span must be at least this long to host a real spun-out
+# sequence; a shorter second-half body simply restates (no development).
+_FORTSPINNUNG_MIN_SPAN_BARS: int = 2
+# A metre needs at least this many beats per bar for the one-note-per-beat
+# development cell -- every dance metre qualifies; the guard skips a degenerate
+# 1-beat metre rather than build a single-note (invalid) cell.
+_FORTSPINNUNG_MIN_BEATS: int = 2
+# The cell opens on a chord tone of the tonic (I): degree 1, 3 or 5.
+_FORTSPINNUNG_START_DEGREES: tuple[int, ...] = (1, 3, 5)
+# Seeded upper-voice contours: the diatonic step BETWEEN successive notes,
+# each step <= a third so compute_pitch_levels reads it as written (a wider
+# leap would be inverted to its shortest-path complement). Tiled to the bar's
+# beat count, so the same shapes serve any dance metre.
+_FORTSPINNUNG_CONTOURS: tuple[tuple[int, ...], ...] = (
+    (1, 1, 1, 1, 1),        # ascending run
+    (-1, -1, -1, -1, -1),   # descending run
+    (1, 1, -1, 1, 1),       # arch-leaning
+    (2, -1, 2, -1, 2),      # broken-third figure
+    (1, -1, 1, -1, 1),      # neighbour oscillation
+)
+# The slower two-note bass moves a seeded diatonic step off the tonic root.
+_FORTSPINNUNG_BASS_MOVES: tuple[int, ...] = (1, -1, 2, -2)
+# The per-repetition diatonic transposition of the sequence -- a DESCENDING
+# spin (the archetypal Fortspinnung), by a step or a third. The harmonic grid
+# follows it (harmonic_planner._episode_bar_proto roots each repetition at
+# wrap_degree(1 + transposition * rep)), so the melodic and harmonic sequences
+# move together.
+_FORTSPINNUNG_TRANSPOSITIONS: tuple[int, ...] = (-1, -2)
+
+
+def _development_cell(
+    *, metre: tuple[int, int], content_rng: "RngSource",
+) -> PairedSkeleton:
+    """The two-voice motivic cell the development episode spins out -- the
+    periodic model's OWN material (genre_pluralism.md S11 content generator),
+    seeded in the planner (A005) so different seeds develop differently, then
+    sequenced deterministically by the episode engine (A008 executor stays
+    pure).
+
+    One bar long, so it sequences bar-by-bar through the harmonic grid: the
+    upper voice is a seeded diatonic contour, one note per beat, off a
+    chord-tone of the tonic; the lower voice a slower two-note bass. Degrees
+    and pitch levels are kept consistent via compute_pitch_levels (the codebase
+    idiom); the >= 2-notes-per-voice / positive-duration / matched-length
+    contract the episode renderer requires is asserted here, because the DTO
+    itself carries no __post_init__ (defensive: the cell cannot smuggle an
+    invalid skeleton past construction)."""
+    beat: Fraction = Fraction(1, metre[1])
+    beats: int = metre[0]
+    assert beats >= _FORTSPINNUNG_MIN_BEATS, (
+        f"development cell needs >= {_FORTSPINNUNG_MIN_BEATS} beats/bar, "
+        f"got metre {metre}"
+    )
+
+    # --- upper voice: one note per beat along a seeded diatonic contour ---
+    start_degree: int = content_rng.choice(_FORTSPINNUNG_START_DEGREES)
+    contour: tuple[int, ...] = content_rng.choice(_FORTSPINNUNG_CONTOURS)
+    upper_degrees: list[int] = [start_degree]
+    for i in range(beats - 1):
+        step: int = contour[i % len(contour)]
+        upper_degrees.append(wrap_degree(upper_degrees[-1] + step))
+    upper_durations: tuple[Fraction, ...] = tuple(beat for _ in range(beats))
+    upper_pitch_levels: tuple[int, ...] = tuple(
+        compute_pitch_levels(degrees=upper_degrees)
+    )
+
+    # --- lower voice: a slower two-note bass off the tonic root ---
+    bar: Fraction = beat * beats
+    lower_move: int = content_rng.choice(_FORTSPINNUNG_BASS_MOVES)
+    lower_degrees: list[int] = [1, wrap_degree(1 + lower_move)]
+    lower_durations: tuple[Fraction, ...] = (bar / 2, bar / 2)
+    lower_pitch_levels: tuple[int, ...] = tuple(
+        compute_pitch_levels(degrees=lower_degrees)
+    )
+
+    total_duration: Fraction = sum(upper_durations, Fraction(0))
+
+    assert len(upper_degrees) >= 2, (
+        f"development cell upper voice needs >= 2 notes, got {len(upper_degrees)}"
+    )
+    assert len(lower_degrees) >= 2, (
+        f"development cell lower voice needs >= 2 notes, got {len(lower_degrees)}"
+    )
+    assert total_duration > Fraction(0), "development cell total_duration must be > 0"
+    assert len(upper_durations) == len(upper_degrees) == len(upper_pitch_levels), (
+        "development cell upper tuples must have equal length"
+    )
+    assert len(lower_durations) == len(lower_degrees) == len(lower_pitch_levels), (
+        "development cell lower tuples must have equal length"
+    )
+
+    return PairedSkeleton(
+        upper_degrees=tuple(upper_degrees),
+        upper_durations=upper_durations,
+        upper_pitch_levels=upper_pitch_levels,
+        lower_degrees=tuple(lower_degrees),
+        lower_durations=lower_durations,
+        lower_pitch_levels=lower_pitch_levels,
+        total_duration=total_duration,
+        source="fortspinnung",
+        lower_onset_offset=Fraction(0),
+    )
+
+
+def _plan_fortspinnung(
+    *,
+    figurations: list[FigurationSpec],
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    brief: ResolvedBrief,
+    total_bars: int,
+    content_rng: "RngSource",
+) -> tuple[EpisodeSpec, list[FigurationSpec]] | None:
+    """Turn the binary second-half BODY span into a spun-out development
+    episode (I1). Returns the episode plus the figuration list with that span
+    removed (the episode now owns those bars), or None when the piece has no
+    span long enough to develop.
+
+    Returning None is a placement decision, NOT a degraded fallback: a short
+    dance simply restates, and the piece is exactly the pre-I1 minuet -- no
+    line is rendered worse. All RNG draws are the planner's (A005) and happen
+    only after a viable span is found, so the draw count is a deterministic
+    function of the geometry."""
+    if brief.metre[0] < _FORTSPINNUNG_MIN_BEATS:
+        return None
+    midpoint: int = total_bars // 2
+    # The development belongs to the second half; take the latest body span
+    # (largest start_bar) that starts after the midpoint and is long enough to
+    # host a real sequence.
+    candidates: list[FigurationSpec] = [
+        fg for fg in figurations
+        if fg.start_bar > midpoint and fg.bars >= _FORTSPINNUNG_MIN_SPAN_BARS
+    ]
+    if not candidates:
+        return None
+    dev_span: FigurationSpec = max(candidates, key=lambda f: f.start_bar)
+
+    skeleton: PairedSkeleton = _development_cell(
+        metre=brief.metre, content_rng=content_rng,
+    )
+    transposition: int = content_rng.choice(_FORTSPINNUNG_TRANSPOSITIONS)
+    episode: EpisodeSpec = plan_development_episode(
+        skeleton=skeleton,
+        start_bar=dev_span.start_bar,
+        bars=dev_span.bars,
+        from_key=dev_span.from_key,
+        to_key=dev_span.from_key,
+        lead_voice=dev_span.lead_voice,
+        transposition_interval=transposition,
+        voice_count=brief.voice_count,
+        total_bars=total_bars,
+        arc=arc,
+        scoring=scoring,
+        metre=brief.metre,
+        scope=brief.scope,
+    )
+    remaining: list[FigurationSpec] = [fg for fg in figurations if fg is not dev_span]
+    return episode, remaining
 
 
 class PeriodicModel(CompositionModel):
@@ -301,15 +466,34 @@ class PeriodicModel(CompositionModel):
                 replace(fg, melody_develops=fg.start_bar != first_bar)
                 for fg in figurations
             ]
+        # Fortspinnung development treatment (I1, component_refactor_plan.md
+        # Part B): replace the binary second-half BODY span with a spun-out
+        # development episode -- the model's own motivic cell sequenced through
+        # the harmonic grid by the freed soft-cost CounterpointSolver (rendered
+        # by the driver's shared episode loop). A SURFACE relation, not a
+        # composition_model (genre_pluralism.md S6): the binary spine and its
+        # I->V || V->I time-governor are untouched. Gated so the OFF path draws
+        # nothing extra off content_rng and is byte-identical (the minuet_C_42
+        # guard pins it); Part B is ear-gated, not guard-gated.
+        episodes: list[EpisodeSpec] = []
+        if PERIODIC_USE_FORTSPINNUNG:
+            developed = _plan_fortspinnung(
+                figurations=figurations, arc=arc, scoring=scoring,
+                brief=brief, total_bars=total_bars, content_rng=content_rng,
+            )
+            if developed is not None:
+                development_episode, figurations = developed
+                episodes = [development_episode]
         validate_periodic_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
             home_key=brief.home_key, dominant_key=dominant(brief.home_key),
+            episodes=tuple(episodes),
         )
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,
             cadences=cadences,
             entries=[],
-            episodes=[],
+            episodes=episodes,
             total_bars=total_bars,
             metre=brief.metre,
             figurations=figurations,
@@ -317,7 +501,7 @@ class PeriodicModel(CompositionModel):
         )
         return PlanSections(
             entries=[],
-            episodes=[],
+            episodes=episodes,
             figurations=figurations,
             harmonic_grid=harmonic_grid,
         )

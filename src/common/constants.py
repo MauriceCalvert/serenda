@@ -152,6 +152,22 @@ SEED_FORM_VARIES_EXORDIUM: bool = False
 # SERENDA_* knob convention; absent the env var the default is False.
 PERIODIC_USE_MELODY_CORE: bool = os.environ.get("SERENDA_PERIODIC_MELODY_CORE") == "1"
 
+# Fortspinnung-treatment gate (component_refactor_plan.md Part B, I1): when True
+# the periodic model develops its material by REUSING the freed soft-cost
+# CounterpointSolver + episode machinery -- it replaces the binary second-half
+# body span with a spun-out development episode (a motivic cell sequenced through
+# the harmonic grid), rather than restating a fresh gait tune. Fortspinnung is a
+# SURFACE relation, not a composition_model (genre_pluralism.md S6): the binary
+# spine and its I->V || V->I time-governor are untouched; only the second half's
+# surface changes. When False (the default) the periodic path is byte-identical
+# (the minuet_C_42 byte-identity guard pins the OFF path -- no extra content_rng
+# draw, no episode). Part B is ear-gated, not guard-gated: the env override flips
+# it ON for a lab audition WITHOUT editing the committed default, matching the
+# SERENDA_* knob convention; absent the env var the default is False.
+PERIODIC_USE_FORTSPINNUNG: bool = (
+    os.environ.get("SERENDA_PERIODIC_FORTSPINNUNG") == "1"
+)
+
 # Melody-core head vocabulary: the MINED per-composer gesture pools the melody
 # core opens phrases from (gestures/vocab/<composer>_gestures.yaml), replacing
 # the retired hand-authored head_gestures.yaml on the melody-core path. The pool

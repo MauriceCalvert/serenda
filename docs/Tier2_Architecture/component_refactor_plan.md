@@ -152,6 +152,14 @@ Order is provisional — auditions reshape it.
   periodic/figuration as a Fortspinnung *treatment* (genre_pluralism §6: spun-out
   is a surface relation, not a model). Smallest gain: the in-scope models can
   develop material. **Ear-gate.**
+  *Status (2026-07-01): BUILT for the **periodic** host on branch
+  `s/i1-fortspinnung` (finding 0119), gated `PERIODIC_USE_FORTSPINNUNG` (OFF ⇒
+  corpus byte-identical). The second-half body span becomes a spun-out
+  development episode via a new `episode_planner.plan_development_episode` (a
+  hand-built skeleton through the shared `_assemble_spec`, no subject pair) +
+  `periodic._development_cell`. Awaiting the operator ear-gate (A/B .mid in
+  D:/Downloads); NOT merged. The figuration host is the cheap follow-on (same
+  seam: emit an `EpisodeSpec` into `PlanSections.episodes`).*
 - **I2 — Two-voice imitation via soft-cost counterpoint.** A subject answered, the
   counterpoint solved by the soft-cost `CounterpointSolver` (NOT CP-SAT). This is
   "imitation by the musical route." **Ear-gate against the CP-SAT inventions** —

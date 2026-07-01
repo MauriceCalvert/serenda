@@ -1,5 +1,63 @@
 # Completed
 
+## 2026-07-01 (17:07) — I1 Fortspinnung development treatment (periodic) -- built, gated, ear-gate pending
+
+Part B milestone I1 (component_refactor_plan.md) built on branch s/i1-fortspinnung
+(finding 0119). The periodic model now develops its material by REUSING the freed
+soft-cost CounterpointSolver + de-paired episode machinery (Part A): with
+SERENDA_PERIODIC_FORTSPINNUNG=1 the binary second-half body span becomes a
+spun-out development episode -- a one-bar motivic cell sequenced (descending)
+through the harmonic grid by the driver's existing episode loop -- instead of a
+restated gait tune. Fortspinnung is a SURFACE relation, not a composition_model
+(genre_pluralism.md S6): the binary spine and I->V || V->I time-governor are
+untouched, no registry entry.
+
+What landed: PERIODIC_USE_FORTSPINNUNG gate (constants, default OFF); a shared
+_assemble_spec extracted from plan_episodes so a new plan_development_episode can
+build an EpisodeSpec from a hand-built skeleton with NO subject pair (A007);
+periodic._development_cell (seeded cell, A005) + _plan_fortspinnung (carve the
+second-half span, remove its figuration); validate_figuration/periodic_invariants
+gained a defaulted `episodes` arg so figurations + episodes + cadences must tile
+with no gap/overlap.
+
+Pipeline evaluation. OFF path byte-identical: the byte-identity guard
+(minuet/chaconne/prelude) is green, minuet_C_42 .note == golden, and an imitative
+before/after diff (full seed 42) is byte-for-byte identical (sha256 94189369...),
+proving the _assemble_spec extraction is behaviour-preserving. ON path valid: 0
+hard errors across seeds 13/42/3331/7; the trace shows "1 episodes / Episode bars
+9-14" with the gait in bars 1-6. Targeted tests green: periodic_fortspinnung_test
+(31) + periodic/figuration/formal_planner/episode_planner_form (70). lawcheck exit
+0 on every touched file. NOT run via pytest full suite (operator rule): runtests.cmd
+still needs a full pass before integration.
+
+BOB (perceptual): the first half is the minuet's tune over its light bass; the
+second half now spins a short figure down through a descending diatonic sequence
+into the final cadence -- a "state, then develop" shape rather than two stated
+halves. The developed half is more contrapuntal and busier (91 vs 84 notes, seed
+42) and carries a few residual-vertical roughnesses (a strong-beat unprepared
+fourth or two), but no more than the legacy gait surface already does (seed 13:
+8 warnings off vs 6 on). Whether the development reads as ORGANIC growth of the
+opening rather than a texture graft is a taste question with no automated oracle
+-- that verdict is the operator's ear. A/B pairs rendered to D:/Downloads:
+i1_minuet_C_{13,42,3331}_{A_baseline,B_developed}.mid.
+
+CHAZ (architectural): the treatment is entirely planner-side and reuses the
+freed executor -- render_episode + the soft-cost CounterpointSolver -- via the
+driver's existing model-agnostic episode loop, so no render path changed
+(A006/A008/A009 hold; the model imports episode.episode_planner, the same
+direction imitative already uses, A009-clean). No new composition_model, no new
+time-governor: it is a surface relation layered on the binary spine. The one
+structural generalisation -- episodes coexisting with figurations in a periodic
+plan -- is carried by a defaulted validator arg and the owner map's existing
+per-bar ownership; the pre-I1 (episode-free) periodic plan is byte-identical.
+The episode-spec assembly is now shared (A007) between the imitative gap filler
+and the development treatment.
+
+NEXT: operator ear-gate on the D:/Downloads A/B set. If approved, ff to master +
+follow maurice. Follow-ons (cheap on this seam): the figuration/prelude host;
+quoting the piece's own head as the cell; then I2 (two-voice imitation by the
+soft-cost route).
+
 ## 2026-07-01 (16:03) — Misfiled-primitives cleanup: gestures + rhythm_enum -> theory, fakes de-coupled, rhythm split
 
 Three layering-cleanup issues fixed on branch s/theory-primitives (4 commits off
