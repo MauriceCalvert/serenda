@@ -1,0 +1,41 @@
+"""Render a Fortspinnung prelude audition batch to a .mid.
+
+Usage:
+    python tools/prelude_audition.py --out D:\\Downloads\\s2_prelude_odd.mid
+        [--mode production|repro]
+
+``production`` (default) ships the odd-note "pure Bach" selection; ``repro``
+reproduces the original probe's s1_low.mid byte-for-byte (the port-fidelity
+anchor). The operator judges the .mid by ear.
+"""
+
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from figuration.fortspinnung.audition import (  # noqa: E402
+    REPRO_ALLOWED,
+    batch_midi_bytes,
+    production_allowed,
+)
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+_logger: logging.Logger = logging.getLogger("prelude_audition")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Render a Fortspinnung prelude audition batch.")
+    parser.add_argument("--out", required=True, help="output .mid path")
+    parser.add_argument("--mode", choices=("production", "repro"), default="production")
+    args = parser.parse_args()
+    allowed = REPRO_ALLOWED if args.mode == "repro" else production_allowed()
+    data: bytes = batch_midi_bytes(allowed_notes=allowed)
+    Path(args.out).write_bytes(data)
+    _logger.info("wrote %d bytes to %s (mode=%s)", len(data), args.out, args.mode)
+
+
+if __name__ == "__main__":
+    main()

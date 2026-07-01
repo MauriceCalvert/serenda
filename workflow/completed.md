@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-07-01 (23:12) — S2 step 1 -- productionize the Fortspinnung prelude generator
+
+Ported the S1 "pure Bach" probe (eased_subject_generator.md appendix) into a
+real src package: src/figuration/fortspinnung/ (engine + heads + figure +
+period pure core; engines.yaml holds the descending-fifths circle + calibrated
+low-register recipe as A003 data; audition.py is the interim mido shell).
+
+Port fidelity is PROVEN: repro mode reproduces the operator-approved
+s1_low.mid byte-for-byte (sha e3c6160f...). Guarded by
+tests/fortspinnung_reproduction_test.py (golden tests/golden/fortspinnung/
+s1_low.mid + a falsifiable reject: the divergent odd-note render must NOT match).
+
+Operator ear-feedback this session: "s1_low is correct, but only bars 11
+onwards" -- which maps exactly to the 5-note (odd) preludes (bar 11 = the first
+5-note head). The shipped production selector therefore biases to odd-note
+(5/7) running-16th triadic heads, so every prelude is bars-11 quality. New
+audition D:\Downloads\s2_prelude_odd.mid (all seven preludes on 5-note heads).
+
+Nothing on the compose path changed (new package + test only), so the corpus
+byte-identity guard is unaffected; it becomes relevant at S2 step 5 (wiring the
+generator in as the figuration model's core). Next S2 steps (each ear-gated):
+cadence-formula library, moving bass (soft-cost solver), descending_step +
+imitation engines, then the compose() wiring.
+
 ## 2026-07-01 (18:22) — I1 re-architected: Fortspinnung development in the dance's tongue (gait rhythm + soft-cost solver)
 
 Re-architected I1 (finding 0119) after the operator ear-gated the first cut: the

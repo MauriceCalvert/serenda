@@ -1,0 +1,41 @@
+# Harmonic-sequence engines for the Fortspinnung prelude generator (A003:
+# the engines and register recipe are DATA, not code).
+#
+# An engine is a harmonic-sequence rule the figure's cell rides. Bach never
+# fits a melody to a fixed harmony -- he picks a sequence and rides a figure on
+# it, so strong-beat consonance is automatic (fortspinnung_operator.md). S1
+# ships only `descending_fifths` (the BWV 784 model); S2 adds descending_step
+# and imitation.
+#
+# `circle` lists the diatonic scale degrees (1-7) the chord roots visit, in
+# order: the descending-fifths cycle  I IV vii iii vi ii V I.
+engines:
+  descending_fifths:
+    circle: [1, 4, 7, 3, 6, 2, 5, 1]
+
+# Register profiles: the low-register recipe the operator ear-approved as
+# "pure Bach" -- soprano centred ~G4, a true C2-B2 bass, a gentle arch, and the
+# calibrated chord-tone-ladder width. `leap_threshold` is compared against the
+# RAW mined interval (tenths of a diatonic degree: a diatonic step is 10), so
+# any real melodic move rides `leap_reach` ladder rungs and a sub-step
+# inflection rides `step_reach`.
+registers:
+  low:
+    soprano_anchor: 67    # ~G4: the figure's register centre
+    arch: 4               # +/- semitones of register arch across the circle
+    ladder_half: 15       # chord-tone ladder half-width around the anchor
+    bass_base: 36         # C2: the true-bass root register
+    leap_threshold: 7     # |raw mined interval| >= this is a genuine melodic move
+    leap_reach: 2         # such a move advances 2 chord-tone ladder rungs
+    step_reach: 1         # a sub-step inflection advances 1 rung
+
+# The shipped head selector: mined TRIADIC heads in running 16ths, biased to
+# ODD note counts (5/7). Odd-note figures cross the half-bar grid -> the
+# continuous perpetual-motion flow the operator named "pure Bach"; even (4-note)
+# figures sit square and read as merely "passable" (the s1_low bars 1-10 vs
+# 11-onwards distinction he confirmed). The reproduction fidelity test overrides
+# `notes` to [4, 5, 6] to reproduce the original probe byte-for-byte.
+head_selector:
+  archetype: triadic
+  running_sixteenth: true
+  notes: [5, 7]

@@ -1,0 +1,83 @@
+"""Port-fidelity guard for the Fortspinnung prelude generator.
+
+S2 productionized the S1 "pure Bach" probe (docs/Tier3_Design/
+eased_subject_generator.md, appendix) into ``figuration.fortspinnung``. The
+operator ear-approved the probe's output ``s1_low.mid``; this guard proves the
+productionized module reproduces that exact artifact byte-for-byte in its
+``repro`` selection mode (the original 4-6 note range). If a later refactor of
+the generator changes a single rendered note, this goes red.
+
+The shipped default is the ``production`` (odd-note) selection -- a strict
+superset-quality batch -- so this guard pins the FIDELITY of the port, not the
+shipped batch. Regenerating the golden (only after an intentional, reviewed
+change to the probe recipe)::
+
+    SERENDA_REGEN_GOLDENS=1 python -m pytest tests/fortspinnung_reproduction_test.py
+
+Falsifiability (CLAUDE.md): ``check_reproduction_rejects_one_byte_mutation``
+proves the equality check the guard relies on FAILS on a single-byte change.
+"""
+
+import os
+from pathlib import Path
+
+import pytest
+
+from figuration.fortspinnung.audition import (
+    REPRO_ALLOWED,
+    batch_midi_bytes,
+    production_allowed,
+)
+
+_GOLDEN: Path = Path(__file__).resolve().parent / "golden" / "fortspinnung" / "s1_low.mid"
+
+
+def _repro_bytes() -> bytes:
+    return batch_midi_bytes(allowed_notes=REPRO_ALLOWED)
+
+
+def check_regenerate_golden() -> None:
+    if not os.environ.get("SERENDA_REGEN_GOLDENS"):
+        pytest.skip("set SERENDA_REGEN_GOLDENS=1 to (re)write the golden")
+    _GOLDEN.parent.mkdir(parents=True, exist_ok=True)
+    _GOLDEN.write_bytes(_repro_bytes())
+
+
+def check_fortspinnung_reproduces_s1_low() -> None:
+    assert _GOLDEN.exists(), (
+        f"golden {_GOLDEN} is missing. Generate it once with "
+        f"SERENDA_REGEN_GOLDENS=1 python -m pytest "
+        f"tests/fortspinnung_reproduction_test.py"
+    )
+    expected: bytes = _GOLDEN.read_bytes()
+    actual: bytes = _repro_bytes()
+    assert actual == expected, (
+        "the productionized Fortspinnung generator no longer reproduces the "
+        "ear-approved s1_low.mid byte-for-byte -- a refactor changed the "
+        "rendered music. Fix the refactor; regenerate the golden ONLY if the "
+        "recipe change is intentional and reviewed (same commit)."
+    )
+
+
+def check_reproduction_rejects_one_byte_mutation() -> None:
+    assert _GOLDEN.exists(), "falsifiability self-test needs the golden present"
+    good: bytes = _GOLDEN.read_bytes()
+    assert len(good) > 0, f"{_GOLDEN} is empty -- nothing to mutate"
+    idx: int = len(good) // 2
+    mutated: bytes = good[:idx] + bytes([good[idx] ^ 0x01]) + good[idx + 1:]
+    assert len(mutated) == len(good), "one-byte mutation must preserve length"
+    assert mutated != good, "the mutation produced identical bytes"
+
+
+def check_guard_rejects_a_divergent_render() -> None:
+    """A real divergent render (the odd-note production batch is genuinely
+    different music) must NOT match the golden -- proving the guard's byte
+    comparison rejects an actual change, not just a synthetic bit-flip. If this
+    ever matches, the guard is inert (CLAUDE.md: a validator that never fails
+    proves nothing)."""
+    assert _GOLDEN.exists(), "falsifiability self-test needs the golden present"
+    divergent: bytes = batch_midi_bytes(allowed_notes=production_allowed())
+    assert divergent != _GOLDEN.read_bytes(), (
+        "the odd-note production batch reproduced the 4-6 note golden -- the "
+        "selection modes are not actually distinct, so the guard proves nothing"
+    )
