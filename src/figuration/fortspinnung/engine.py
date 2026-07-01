@@ -61,33 +61,45 @@ def _data() -> dict:
 def load_engine(name: str) -> Engine:
     """The named engine from ``engines.yaml`` (defensive: external data)."""
     engines = _data()["engines"]
-    assert isinstance(engines, dict) and name in engines, (
-        f"{_ENGINES_PATH}: engine {name!r} not defined (have {sorted(engines)})"
+    assert isinstance(engines, dict), f"{_ENGINES_PATH}: 'engines' must be a mapping, got {engines!r}"
+    assert name in engines, f"{_ENGINES_PATH}: engine {name!r} not defined (have {sorted(engines)})"
+    entry = engines[name]
+    assert isinstance(entry, dict) and "circle" in entry, (
+        f"{_ENGINES_PATH}: engine {name!r} must be a mapping with a 'circle', got {entry!r}"
     )
-    circle = engines[name]["circle"]
-    assert isinstance(circle, list) and circle, f"engine {name!r}: circle must be a non-empty list"
-    assert all(1 <= int(d) <= 7 for d in circle), f"engine {name!r}: circle degrees must be 1-7"
-    return Engine(name=name, circle=tuple(int(d) for d in circle))
+    circle = entry["circle"]
+    assert isinstance(circle, list) and circle, (
+        f"engine {name!r}: circle must be a non-empty list, got {circle!r}"
+    )
+    assert all(isinstance(d, int) and 1 <= d <= 7 for d in circle), (
+        f"engine {name!r}: circle degrees must be ints in 1-7, got {circle!r}"
+    )
+    return Engine(name=name, circle=tuple(circle))
 
 
 def load_register(name: str) -> RegisterProfile:
     """The named register profile from ``engines.yaml`` (defensive)."""
     registers = _data()["registers"]
-    assert isinstance(registers, dict) and name in registers, (
-        f"{_ENGINES_PATH}: register {name!r} not defined (have {sorted(registers)})"
-    )
+    assert isinstance(registers, dict), f"{_ENGINES_PATH}: 'registers' must be a mapping, got {registers!r}"
+    assert name in registers, f"{_ENGINES_PATH}: register {name!r} not defined (have {sorted(registers)})"
     r = registers[name]
+    assert isinstance(r, dict), f"register {name!r}: must be a mapping, got {r!r}"
     fields = ("soprano_anchor", "arch", "ladder_half", "bass_base",
               "leap_threshold", "leap_reach", "step_reach")
     for f in fields:
         assert f in r, f"register {name!r}: missing field {f!r}"
-    return RegisterProfile(**{f: int(r[f]) for f in fields})
+        assert isinstance(r[f], int), f"register {name!r}: field {f!r} must be an integer, got {r[f]!r}"
+    return RegisterProfile(**{f: r[f] for f in fields})
 
 
 def head_selector() -> dict:
     """The shipped head-selection criteria (archetype / running-16th / notes)."""
     sel = _data()["head_selector"]
-    assert isinstance(sel, dict), f"{_ENGINES_PATH}: head_selector must be a mapping"
+    assert isinstance(sel, dict), f"{_ENGINES_PATH}: head_selector must be a mapping, got {sel!r}"
+    notes = sel.get("notes")
+    assert isinstance(notes, list) and notes and all(isinstance(n, int) for n in notes), (
+        f"{_ENGINES_PATH}: head_selector.notes must be a non-empty list of ints, got {notes!r}"
+    )
     return sel
 
 

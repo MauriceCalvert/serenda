@@ -60,13 +60,21 @@ def check_fortspinnung_reproduces_s1_low() -> None:
 
 
 def check_reproduction_rejects_one_byte_mutation() -> None:
+    """Falsifiability: the guard's byte comparison must REJECT a single-byte
+    change. Exercises the REAL render (_repro_bytes) against a one-byte-mutated
+    golden through the same equality the guard relies on -- not a tautology on
+    two local copies."""
     assert _GOLDEN.exists(), "falsifiability self-test needs the golden present"
     good: bytes = _GOLDEN.read_bytes()
     assert len(good) > 0, f"{_GOLDEN} is empty -- nothing to mutate"
+    actual: bytes = _repro_bytes()
+    assert actual == good, "precondition: the guard must currently pass before we mutate"
     idx: int = len(good) // 2
     mutated: bytes = good[:idx] + bytes([good[idx] ^ 0x01]) + good[idx + 1:]
-    assert len(mutated) == len(good), "one-byte mutation must preserve length"
-    assert mutated != good, "the mutation produced identical bytes"
+    assert actual != mutated, (
+        "the live repro render matched a one-byte-mutated golden -- the guard's "
+        "byte comparison would not catch a single-byte regression"
+    )
 
 
 def check_guard_rejects_a_divergent_render() -> None:

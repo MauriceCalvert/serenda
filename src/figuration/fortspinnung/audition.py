@@ -43,7 +43,7 @@ REPRO_ALLOWED: frozenset[int] = frozenset({4, 5, 6})
 
 
 def production_allowed() -> frozenset[int]:
-    return frozenset(int(n) for n in head_selector()["notes"])
+    return frozenset(head_selector()["notes"])  # head_selector validates notes: list[int]
 
 
 def batch_events(*, allowed_notes: frozenset[int]) -> list[PeriodEvent]:

@@ -32,8 +32,18 @@ class HeadGesture:
     rhythm: tuple[Fraction, ...]
 
 
-def _running_sixteenth(rhythm: list) -> bool:
-    return bool(rhythm) and all(Fraction(str(s)) == _SIXTEENTH for s in rhythm)
+def _sixteenth_rhythm(name: str, rhythm: object) -> tuple[Fraction, ...] | None:
+    """Parse a head's rhythm defensively (mined YAML is assumed faulty); return
+    the Fractions iff every note is a running 16th, else None (a non-match, not a
+    fault -- a slower head is simply skipped)."""
+    assert isinstance(rhythm, list) and rhythm, (
+        f"head {name!r}: rhythm must be a non-empty list, got {rhythm!r}"
+    )
+    assert all(isinstance(s, str) for s in rhythm), (
+        f"head {name!r}: rhythm entries must be duration strings, got {rhythm!r}"
+    )
+    parsed = tuple(Fraction(s) for s in rhythm)
+    return parsed if all(d == _SIXTEENTH for d in parsed) else None
 
 
 def load_running_triadic_heads() -> list[HeadGesture]:
@@ -47,17 +57,21 @@ def load_running_triadic_heads() -> list[HeadGesture]:
     heads: list[HeadGesture] = []
     for name in sorted(raw):
         g = raw[name]
-        if g.get("archetype") != "triadic" or not _running_sixteenth(g.get("rhythm", [])):
+        assert isinstance(g, dict), f"{_VOCAB_PATH}: gesture {name!r} must be a mapping, got {g!r}"
+        if g.get("archetype") != "triadic":
             continue
+        rhythm = _sixteenth_rhythm(name, g.get("rhythm"))
+        if rhythm is None:
+            continue
+        notes = g.get("notes")
         ivs = g.get("intervals_raw")
-        rhy = g.get("rhythm")
-        assert isinstance(ivs, list) and isinstance(rhy, list) and len(ivs) + 1 == len(rhy), (
-            f"head {name!r}: expected intervals_raw of len {len(rhy) - 1}, got {ivs!r}"
+        assert isinstance(notes, int), f"head {name!r}: notes must be an int, got {notes!r}"
+        assert (isinstance(ivs, list) and all(isinstance(v, int) for v in ivs)
+                and len(ivs) + 1 == len(rhythm)), (
+            f"head {name!r}: intervals_raw must be {len(rhythm) - 1} ints, got {ivs!r}"
         )
         heads.append(HeadGesture(
-            name=name, notes=int(g["notes"]),
-            intervals_raw=tuple(int(v) for v in ivs),
-            rhythm=tuple(Fraction(str(s)) for s in rhy),
+            name=name, notes=notes, intervals_raw=tuple(ivs), rhythm=rhythm,
         ))
     _cache["heads"] = heads
     return heads
