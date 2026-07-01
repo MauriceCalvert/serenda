@@ -23,9 +23,12 @@ Navigation (chrome is a CSS header, not baked into the SVG):
 
 ## Usage
 
+End-to-end: scans **the current tree's** `src/`, renders every page, and opens
+the overview in your browser.
+
 ```sh
-# analyse this repo's src/ into ./out/
-python tools/callgraph/build.py
+python tools/callgraph/build.py            # build + open the overview
+python tools/callgraph/build.py --no-open  # build only, no browser
 
 # analyse another tree / tune options
 python tools/callgraph/build.py \
@@ -35,7 +38,8 @@ python tools/callgraph/build.py \
     --exclude common,tracer
 ```
 
-Then open `out/cmap_overview.html` in a browser.
+The generated pages are also written to `out/` (`cmap_overview.html` + one per
+package) if you want to open them yourself.
 
 ### Options
 
@@ -45,6 +49,7 @@ Then open `out/cmap_overview.html` in a browser.
 | `--out` | `tools/callgraph/out` | output folder |
 | `--root-pkg` | `driver` | entry package, highlighted gold as the hub |
 | `--exclude` | `common` | comma-separated packages omitted as node, stub, and edge endpoint |
+| `--no-open` | (off) | build only; don't launch a browser |
 | `--pyan` / `--dot` | `pyan3` / `dot` | executables, if not on `PATH` |
 
 `common` is excluded by default: it is a leaf utility every package calls, so it

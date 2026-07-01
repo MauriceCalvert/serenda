@@ -7,14 +7,16 @@ Output is a folder of self-contained HTML pages:
   cmap_overview.html          package-level force-directed map (click to drill)
   cmap_drill_<package>.html   one package's functions + boundary calls
 
-Run:
-  python build.py                          # analyse this repo's src/
+Run (end-to-end -- scans the current tree's src/, builds, opens the overview):
+  python build.py
+  python build.py --no-open                # build without launching a browser
   python build.py --root path/to/src --out site --root-pkg driver --exclude common,tracer
 """
 import argparse
 import logging
 import subprocess
 import sys
+import webbrowser
 from pathlib import Path
 
 _log: logging.Logger = logging.getLogger("callgraph")
@@ -49,6 +51,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--exclude", default="common", help="comma-separated packages to omit entirely")
     ap.add_argument("--pyan", default="pyan3", help="pyan3 executable")
     ap.add_argument("--dot", default="dot", help="Graphviz dot executable")
+    ap.add_argument("--no-open", action="store_true", help="do not open the overview in a browser")
     return ap
 
 
@@ -74,16 +77,18 @@ def main() -> None:
 
     overview_dot, sizes = build_overview(model, args.root_pkg, exclude)
     svg: str = _render(overview_dot, work, "cmap_overview", args.dot)
-    (out / "cmap_overview.html").write_text(wrap(svg, "overview"), encoding="utf-8")
+    overview_html: Path = out / "cmap_overview.html"
+    overview_html.write_text(wrap(svg, "overview"), encoding="utf-8")
 
     packages: list[str] = sorted(sizes)
     for pkg in packages:
         drill_svg: str = _render(build_drill(model, pkg, exclude), work, f"cmap_drill_{pkg}", args.dot)
         (out / f"cmap_drill_{pkg}.html").write_text(wrap(drill_svg, "drill", pkg), encoding="utf-8")
 
-    _log.info("built %d pages in %s", len(packages) + 1, out)
-    _log.info("  open %s", out / "cmap_overview.html")
+    _log.info("built %d pages from %s in %s", len(packages) + 1, root, out)
     _log.info("  packages: %s", ", ".join(f"{p}({sizes[p]})" for p in packages))
+    if not args.no_open:
+        webbrowser.open(overview_html.as_uri())
 
 
 if __name__ == "__main__":
