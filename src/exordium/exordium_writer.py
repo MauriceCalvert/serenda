@@ -900,18 +900,19 @@ def _append_level_cc(
         )))
 
 
-def _write_mid(
+def _build_mid(
     events: list[_Event],
     metre: tuple[int, int],
     home_key: str,
-    path: Path,
     tempo_bpm: int,
     programs: dict[int, int] | None = None,
     target: RenderTarget | None = None,
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
-) -> None:
-    """Write MIDI file from a raw event list.
+) -> "mido.MidiFile":
+    """Build the MIDI file object from a raw event list -- the `.mid` render
+    minus the disk write, split out (byte-neutral) so a test can capture the
+    object in memory without disk I/O.
 
     `programs` maps a channel (= voice) to its General MIDI program, so a
     consort renders with each voice's own timbre (TV-3). A channel absent from
@@ -1020,8 +1021,82 @@ def _write_mid(
             track.append(msg.copy(time=delta))
             prev = abs_tick
         mid.tracks.append(track)
+    return mid
+
+
+def _write_mid(
+    events: list[_Event],
+    metre: tuple[int, int],
+    home_key: str,
+    path: Path,
+    tempo_bpm: int,
+    programs: dict[int, int] | None = None,
+    target: RenderTarget | None = None,
+    curves: dict[int, VoiceCurves] | None = None,
+    mix: MixPlan | None = None,
+) -> None:
+    """Write the `.mid` render to disk: build the MidiFile (`_build_mid`) then
+    save it. The build/save split lets a test capture the MidiFile in memory
+    (`BufferMidiWriter`) without disk I/O; the assembled object and the saved
+    bytes are unchanged (byte-neutral)."""
+    mid = _build_mid(
+        events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
+        programs=programs, target=target, curves=curves, mix=mix,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     mid.save(str(path))
+
+
+class MidiWriter(typing.Protocol):
+    """The `.mid` render sink (Phase 2 shell port, kind 4 / A008). Injected as a
+    parameter defaulting to `REAL_MID_WRITER`; the driver wires it at the edge,
+    a test passes a `BufferMidiWriter`. This port sits PAST the engraving
+    byte-guard -- the engraved `.note` is the separate `NoteWriter` sink and is
+    not touched here -- so humanisation's sanctioned render-time non-determinism
+    (the A005 exception) lives downstream of this boundary. The signature
+    mirrors `_write_mid` exactly (the optional performance-channel args are
+    plain keyword defaults, no `*` separator)."""
+
+    def write_mid(
+        self,
+        events: list[_Event],
+        metre: tuple[int, int],
+        home_key: str,
+        path: Path,
+        tempo_bpm: int,
+        programs: dict[int, int] | None = None,
+        target: RenderTarget | None = None,
+        curves: dict[int, VoiceCurves] | None = None,
+        mix: MixPlan | None = None,
+    ) -> None: ...
+
+
+class _RealMidiWriter:
+    """The production `MidiWriter`: delegates to `_write_mid` (build + save), so
+    the produced `.mid` bytes are unchanged. A stateless singleton
+    (`REAL_MID_WRITER`), mirroring `NULL_TRACER` / `NOTE_WRITER`."""
+
+    def write_mid(
+        self,
+        events: list[_Event],
+        metre: tuple[int, int],
+        home_key: str,
+        path: Path,
+        tempo_bpm: int,
+        programs: dict[int, int] | None = None,
+        target: RenderTarget | None = None,
+        curves: dict[int, VoiceCurves] | None = None,
+        mix: MixPlan | None = None,
+    ) -> None:
+        _write_mid(
+            events=events, metre=metre, home_key=home_key, path=path,
+            tempo_bpm=tempo_bpm, programs=programs, target=target,
+            curves=curves, mix=mix,
+        )
+
+
+# The shared real writer the driver defaults to (stateless: safe to share).
+REAL_MID_WRITER: _RealMidiWriter = _RealMidiWriter()
 
 
 def _write_note(

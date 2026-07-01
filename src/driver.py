@@ -54,9 +54,10 @@ from mix.resolve import MixPlan, resolve_mix_plan
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
-    _write_mid,
+    MidiWriter,
     NoteWriter,
     NOTE_WRITER,
+    REAL_MID_WRITER,
 )
 from planner import formal_planner
 from scorer.evaluation_scorer import PieceScores, score_piece
@@ -710,6 +711,7 @@ def compose(
     target: RenderTarget | None = None,
     *,
     note_writer: NoteWriter = NOTE_WRITER,
+    mid_writer: MidiWriter = REAL_MID_WRITER,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -735,7 +737,10 @@ def compose(
     `note_writer` (a NoteWriter, Phase 2 shell port) is the `.note` engraving
     sink; the default `NOTE_WRITER` reproduces today's engraved bytes exactly,
     and a test passes a `BufferNoteWriter` to capture the serialised text
-    without touching disk.
+    without touching disk. `mid_writer` (a MidiWriter) is the `.mid` render
+    sink; the default `REAL_MID_WRITER` reproduces today's `.mid`, a test passes
+    a `BufferMidiWriter`. The `.mid` sits past the engraving byte-guard, so
+    injecting a fake never moves the `.note` bytes.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -1001,7 +1006,7 @@ def compose(
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         note_writer.write_note(events=note_events, metre=brief.metre, path=note_path)
-        _write_mid(
+        mid_writer.write_mid(
             events=mid_events,
             metre=brief.metre,
             home_key=brief.home_key,

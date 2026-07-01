@@ -11,6 +11,11 @@ import typing
 from fractions import Fraction
 from pathlib import Path
 
+import mido
+
+from exordium.exordium_writer import _build_mid
+from humanisation.target import RenderTarget, VoiceCurves
+from mix.resolve import MixPlan
 from subject_generator.subject_writer import _bar_length, _Event, _midi_name
 
 _T = typing.TypeVar("_T")
@@ -97,3 +102,38 @@ class BufferNoteWriter:
     def last_text(self) -> str:
         assert self.written, "BufferNoteWriter.write_note was never called"
         return self.written[-1][1]
+
+
+class BufferMidiWriter:
+    """An in-memory `MidiWriter` fake: builds the SAME `mido.MidiFile` the real
+    writer would emit (via `_build_mid`, the byte-neutral builder) and captures
+    it, so a pipeline test can run `compose(..., mid_writer=buf)` with no disk
+    I/O and assert on the MIDI STRUCTURE (tracks, program_change, note_on/off,
+    CC). The `.note` engraving is a separate `NoteWriter` sink, untouched."""
+
+    def __init__(self) -> None:
+        self.files: list[mido.MidiFile] = []
+        self.written_paths: list[Path] = []
+
+    def write_mid(
+        self,
+        events: list[_Event],
+        metre: tuple[int, int],
+        home_key: str,
+        path: Path,
+        tempo_bpm: int,
+        programs: dict[int, int] | None = None,
+        target: RenderTarget | None = None,
+        curves: dict[int, VoiceCurves] | None = None,
+        mix: MixPlan | None = None,
+    ) -> None:
+        self.files.append(_build_mid(
+            events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
+            programs=programs, target=target, curves=curves, mix=mix,
+        ))
+        self.written_paths.append(path)
+
+    @property
+    def last(self) -> mido.MidiFile:
+        assert self.files, "BufferMidiWriter.write_mid was never called"
+        return self.files[-1]
