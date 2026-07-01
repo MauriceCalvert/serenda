@@ -45,10 +45,7 @@ from mix.ensemble import DuckTreatment
 from mix.instrument_mix import InstrumentMix
 from mix.resolve import LevelRide, MixPlan
 from subject_generator.subject_writer import (
-    _Event,
     _add_voice,
-    _bar_length,
-    _midi_name,
     _to_ticks,
     GENRES_DIR,
     AFFECTS_DIR,
@@ -56,7 +53,9 @@ from subject_generator.subject_writer import (
     TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
+from common.note_event import NoteEvent as _Event, midi_name as _midi_name
 from theory.harmony import degrees_to_midi_with_octave
+from theory.metre import bar_length as _bar_length
 
 logger: logging.Logger = logging.getLogger(__name__)
 

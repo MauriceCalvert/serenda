@@ -28,7 +28,6 @@ from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
 from functools import partial
 from pathlib import Path
-from typing import NamedTuple
 
 import mido
 
@@ -50,8 +49,14 @@ from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from subject_generator.cells import Cell
 from subject_generator.generate import generate
 # The pure degree->MIDI helper has a single home in theory.harmony (#0088,
-# A007/L017; hoisted in component_refactor_plan.md Phase 1).
+# A007/L017; hoisted in component_refactor_plan.md Phase 1). midi_name + the
+# NOTE_NAMES table joined it; the NoteEvent output type and bar_length live in
+# common/theory infra too -- the output writers + test fakes share them, so this
+# engine module no longer defines them (aliased to the old private names so every
+# call site stays byte-identical).
+from common.note_event import NoteEvent as _Event, midi_name as _midi_name
 from theory.harmony import degrees_to_midi_with_octave
+from theory.metre import bar_length as _bar_length
 
 logger = logging.getLogger(__name__)
 
@@ -72,10 +77,6 @@ CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 
 
-NOTE_NAMES: tuple[str, ...] = (
-    "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
-)
-
 FRAGMENT_SHIFTS: tuple[int, ...] = (0, -2, -4)   # diatonic step shifts; simulates episode sequence
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
@@ -84,29 +85,8 @@ OUTPUT_DIR:  Path = _ROOT / "output" / "subjects"
 
 
 # ---------------------------------------------------------------------------
-# Internal event type
-# ---------------------------------------------------------------------------
-
-class _Event(NamedTuple):
-    onset:    Fraction
-    duration: Fraction
-    pitch:    int
-    channel:  int
-    velocity: int
-
-# ---------------------------------------------------------------------------
 # Pitch helpers  (alphabetical)
 # ---------------------------------------------------------------------------
-
-def _bar_length(metre: tuple[int, int]) -> Fraction:
-    """Bar length in whole-note units. Fraction(4,4)=1; Fraction(3,4)=3/4; Fraction(6,8)=3/4."""
-    return Fraction(metre[0], metre[1])
-
-
-def _midi_name(midi: int) -> str:
-    """Note name string e.g. 'C4' for MIDI 60."""
-    return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
-
 
 def _to_ticks(frac: Fraction) -> int:
     """Whole-note Fraction to integer MIDI ticks."""
