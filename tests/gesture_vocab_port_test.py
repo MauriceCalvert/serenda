@@ -13,7 +13,8 @@ import pytest
 
 from common.constants import MELODY_HEAD_COMPOSERS
 from common.testing.dto_builders import a_brief
-from common.testing.fakes import FakeGestureVocab, ScriptedRng
+from common.testing.fakes import ScriptedRng
+from common.testing.service_fakes import FakeGestureVocab
 from figuration.melody_core.melody_head import (
     DEFAULT_GESTURE_VOCAB,
     GestureVocab,

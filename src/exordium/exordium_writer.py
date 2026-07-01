@@ -39,7 +39,6 @@ from common.domain import (
 from exordium.exordium_recipe import load_recipe, resolve_recipe
 from theory.subject_yaml import save_subject_yaml
 from subject_generator.cells import Cell
-from subject_generator.generate import generate
 from humanisation.curve import ControlCurve
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import DuckTreatment
@@ -1198,6 +1197,11 @@ def main() -> None:
         affects_dir=AFFECTS_DIR,
         brief=fugue_brief_dict,
     )
+    # Lazy import (main() is a CLI/demo entry only): keep the CP-SAT subject
+    # engine off the output-writers module-load path, so importing the .note/.mid
+    # writers does not drag in subject_generator. Mirrors main()'s existing lazy
+    # `from brief.brief_resolver import resolve`.
+    from subject_generator.generate import generate
     pair: GeneratedSubjectPair = generate(brief=fugue_brief)
     # The pair now has a fifth answer. Stash it.
     fifth_answer_degrees: list[int] = list(pair.answer_degrees)

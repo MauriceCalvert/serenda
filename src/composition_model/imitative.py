@@ -46,6 +46,7 @@ from planner import entry_planner, key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
 from rng import RngSource
+from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -165,9 +166,9 @@ class ImitativeModel(CompositionModel):
 
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,
+        subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE,
     ) -> GeneratedSubjectPair | None:
-        from subject_generator.generate import generate
-        pair: GeneratedSubjectPair = generate(brief=brief)
+        pair: GeneratedSubjectPair = subject_source.generate(brief=brief)
         if pair.gesture is not None:
             # Phase S S1 (D003): name the head gesture that seeded the
             # subject's kopfmotiv (only set when gesture_pool_bias != 0).

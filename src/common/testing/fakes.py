@@ -1,9 +1,11 @@
-"""Test fakes for the shell/service ports (Phase 2).
+"""Test fakes for the shell / edge ports (interfaces-doc Kind 4).
 
 The injectable-Protocol impls the isolation tests pass in place of the real
 process-edge effects: `ScriptedRng` (an `RngSource` returning a fixed draw
-sequence). More fakes (`BufferNoteWriter`, `BufferMidiWriter`,
-`IdentityHumaniser`) join this module as their ports land. `common` is
+sequence), `BufferNoteWriter` / `BufferMidiWriter` (in-memory `.note` / `.mid`
+sinks). The behavioural service-port fakes (Kind 3: `FakeFigureSource`,
+`FakeGestureVocab`, `FakeSubjectSource`) live in the sibling `service_fakes.py`;
+the split keeps each module within the M008 statement cap. `common` is
 infrastructure (A009-exempt), so a fake may reach into a higher layer for the
 value types it constructs, exactly as `common.testing.service_builders` does.
 """
@@ -13,11 +15,9 @@ from pathlib import Path
 
 import mido
 
-from episode.figure_select import Figure
 from exordium.exordium_writer import _build_mid
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
-from subject_generator.gestures import GestureSeed
 from subject_generator.subject_writer import _bar_length, _Event, _midi_name
 
 _T = typing.TypeVar("_T")
@@ -139,62 +139,3 @@ class BufferMidiWriter:
     def last(self) -> mido.MidiFile:
         assert self.files, "BufferMidiWriter.write_mid was never called"
         return self.files[-1]
-
-
-class FakeFigureSource:
-    """An in-memory `FigureSource` fake: returns hand-built melodic/bass figure
-    tables instead of reading `data/figuration/*.yaml`, so a selection test can
-    run `figure_targets_for_voice(..., figures=FakeFigureSource(melodic={...}))`
-    on a small KNOWN figure set and assert the code drew from IT (not the real
-    on-disk vocabulary). Tables are keyed by figure span (`Figure.delta`), like
-    the real `load_*` returns. A missing table defaults to empty -- an empty
-    table simply yields no figures for that voice, which the reject test relies
-    on to prove the injected source (not the module cache) is the table source.
-    `melodic_calls`/`bass_calls` record consultations so a test can assert the
-    port was reached."""
-
-    def __init__(
-        self,
-        *,
-        melodic: dict[int, tuple[Figure, ...]] | None = None,
-        bass: dict[int, tuple[Figure, ...]] | None = None,
-    ) -> None:
-        self._melodic: dict[int, tuple[Figure, ...]] = (
-            dict(melodic) if melodic is not None else {}
-        )
-        self._bass: dict[int, tuple[Figure, ...]] = (
-            dict(bass) if bass is not None else {}
-        )
-        self.melodic_calls: int = 0
-        self.bass_calls: int = 0
-
-    def melodic_figures(self) -> dict[int, tuple[Figure, ...]]:
-        self.melodic_calls += 1
-        return self._melodic
-
-    def bass_figures(self) -> dict[int, tuple[Figure, ...]]:
-        self.bass_calls += 1
-        return self._bass
-
-
-class FakeGestureVocab:
-    """An in-memory `GestureVocab` fake: returns a hand-built seed pool instead
-    of reading the mined `gestures/vocab/*.yaml` and populating the module-global
-    `_pool_cache`, so a `choose_head` test runs with a known small table and no
-    disk I/O. `head_seeds` ignores *composers* (the fake is the whole vocabulary)
-    and records each requested key in `requested` so a test can assert the port
-    was actually consulted. An empty pool is a test bug, not a silent default:
-    constructing with no seeds asserts (L021 -- the real `choose_head` asserts on
-    an empty pool, and the fake must not mask it)."""
-
-    def __init__(self, *, seeds: typing.Sequence[GestureSeed]) -> None:
-        assert seeds, (
-            "FakeGestureVocab needs a non-empty seed pool -- an empty pool is a "
-            "bug, not a fallback (L021)"
-        )
-        self._seeds: list[GestureSeed] = list(seeds)
-        self.requested: list[tuple[str, ...]] = []
-
-    def head_seeds(self, composers: tuple[str, ...]) -> list[GestureSeed]:
-        self.requested.append(composers)
-        return list(self._seeds)

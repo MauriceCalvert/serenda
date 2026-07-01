@@ -9,8 +9,8 @@ the table provider.
 from fractions import Fraction
 
 from common.testing.dto_builders import a_grid
-from common.testing.fakes import FakeFigureSource
 from common.testing.service_builders import a_figure
+from common.testing.service_fakes import FakeFigureSource
 from episode.figure_select import figure_targets_for_voice
 from episode.rhythm_transform import TransformedGrid
 from episode.solver_types import EpisodeKnot
