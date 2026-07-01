@@ -15,7 +15,6 @@ no separate "form-only" probe because, unlike the binary dance, the form and
 the surface are the same object here -- the ground.
 """
 
-import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -41,6 +40,7 @@ from figuration.ground_renderer import render_variation
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_variation_invariants
+from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
 # The final PAC of a ground spans the full two bars (the ground's closing V -> i).
@@ -134,7 +134,7 @@ class VariationModel(CompositionModel):
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
-        cadence_rng: "random.Random",
+        cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
@@ -180,7 +180,7 @@ class VariationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",  # unused: the chaconne's variation is
+        content_rng: "RngSource",  # unused: the chaconne's variation is
                                        # COMPUTED from the cycle index (D005),
                                        # not seed-drawn (a ground is fixed)
         tracer: Tracer = NULL_TRACER,

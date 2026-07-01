@@ -9,7 +9,6 @@ register. Spec: docs/Tier4_Specs/entry_planner.md.
 
 import logging
 import math
-import random
 from collections import Counter
 from fractions import Fraction
 
@@ -32,6 +31,7 @@ from common.domain import (
 )
 from planner import arc_planner
 from planner.key_planner import key_at_bar
+from rng import RngSource
 from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
@@ -514,7 +514,7 @@ def plan_lead_schedule(
     voice_count: int,
     entry_voice_order: list[int],
     strategy: str,
-    rng: "random.Random | None",
+    rng: "RngSource | None",
 ) -> LeadSchedule:
     """The Form-axis lead-rotation schedule (Phase 4) for the rotating
     (development/peroration) entries.
@@ -549,7 +549,7 @@ def plan_entries(
     entry_voice_order: list[int] | None = None,
     anacrusis: Fraction = Fraction(0),
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
-    lead_rng: "random.Random | None" = None,
+    lead_rng: "RngSource | None" = None,
 ) -> list[EntrySpec]:
     """Entries for exposition, development, and peroration.
 

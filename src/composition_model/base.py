@@ -20,7 +20,6 @@ shared orchestrators. Adding a model is a new subclass + a registry entry
 + a genre YAML -- no edits to the orchestrators.
 """
 
-import random
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from fractions import Fraction
@@ -41,6 +40,7 @@ from common.domain import (
 )
 from planner.cadence_planner import plan_cadences
 from planner.key_planner import allocate_key_bars
+from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
 
@@ -126,13 +126,13 @@ class CompositionModel(ABC):
         *,
         brief: ResolvedBrief,
         total_bars: int,
-        jitter_rng: "random.Random | None",
+        jitter_rng: "RngSource | None",
         arc: DramaturgicArc,
         scoring: Scoring,
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
-        cadence_rng: "random.Random",
+        cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         """The model-agnostic spine: the key-bar journey + the cadence plan.
@@ -174,7 +174,7 @@ class CompositionModel(ABC):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",
+        content_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         """Build the model's sections, validate its invariant subset, and

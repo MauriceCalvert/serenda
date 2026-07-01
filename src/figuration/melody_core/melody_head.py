@@ -13,7 +13,6 @@ Called in the PLANNER (``PeriodicModel.build_sections``), where the seeded
 throws at source (L021: a degrading fallback is a sin); never enumerate.
 """
 
-import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -21,6 +20,7 @@ import yaml
 
 from common.constants import MELODY_HEAD_COMPOSERS, MELODY_HEAD_VOCAB_DIR
 from common.domain import ResolvedBrief
+from rng import RngSource
 from subject_generator.gestures import GestureSeed
 
 _TENTHS: int = 10  # a mined interval encodes diatonic_degree * 10 + accidental
@@ -104,7 +104,7 @@ def choose_head(
     brief: ResolvedBrief,
     span_bars: int,
     bl: Fraction,
-    rng: random.Random,
+    rng: RngSource,
 ) -> GestureSeed:
     """One mined head, preferring the piece's mode habitat. ``span_bars``/``bl``
     are reserved (the mined heads are budget-agnostic)."""

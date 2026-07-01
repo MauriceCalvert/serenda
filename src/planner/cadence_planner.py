@@ -13,7 +13,6 @@ total_bars, run through `build_cadence_spec`.
 """
 
 import logging
-import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -35,6 +34,7 @@ from common.constants import (
 from common.domain import CadenceSpec, DramaturgicArc, Scoring
 from planner import arc_planner, entry_planner
 from planner.key_planner import is_major, key_at_bar
+from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -95,7 +95,7 @@ def build_cadence_spec(
     templates_path: Path,
     policy: CadencePolicy,
     inversion_interval: int,
-    cadence_rng: random.Random,
+    cadence_rng: RngSource,
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
     slot -> (strength, type) -> tells -> realisation template -> octaves.
@@ -314,7 +314,7 @@ def plan_cadences(
     scoring: Scoring,
     templates_path: Path,
     inversion_interval: int,
-    cadence_rng: random.Random,
+    cadence_rng: RngSource,
     policy_path: Path = CADENCE_POLICY_PATH,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:

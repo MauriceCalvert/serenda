@@ -7,8 +7,8 @@ docs/Tier4_Specs/key_planner.md.
 """
 
 import logging
-import random
 
+from rng import RngSource
 from theory.harmony import KEY_PC, parse_key
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ ARRIVAL_JITTER_MAX: int = 2
 def allocate_key_bars(
     keys: list[str],
     total_bars: int,
-    jitter_rng: "random.Random | None" = None,
+    jitter_rng: "RngSource | None" = None,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 

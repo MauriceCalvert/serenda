@@ -6,7 +6,6 @@ toccata figuration. This strategy holds the behaviour that used to live
 behind `is_figuration` in brief_resolver, formal_planner and driver.
 """
 
-import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -28,6 +27,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.progression_planner import plan_figuration_progression
+from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
 # A span must be at least this many bars to host a figure trade (finding
@@ -202,7 +202,7 @@ class FigurationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",  # no surface variety here; the prelude
+        content_rng: "RngSource",  # no surface variety here; the prelude
                                        # renders a figure, not a seed-varying tune
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:

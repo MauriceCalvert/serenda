@@ -45,6 +45,7 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner, key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
+from rng import RngSource
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -188,7 +189,7 @@ class ImitativeModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",  # unused: the imitative body is subject-
+        content_rng: "RngSource",  # unused: the imitative body is subject-
                                        # derived, not a seed-varying surface
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:

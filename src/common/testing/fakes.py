@@ -1,0 +1,57 @@
+"""Test fakes for the shell/service ports (Phase 2).
+
+The injectable-Protocol impls the isolation tests pass in place of the real
+process-edge effects: `ScriptedRng` (an `RngSource` returning a fixed draw
+sequence). More fakes (`BufferNoteWriter`, `BufferMidiWriter`,
+`IdentityHumaniser`) join this module as their ports land. `common` is
+infrastructure (A009-exempt), so a fake may reach into a higher layer for the
+value types it constructs, exactly as `common.testing.service_builders` does.
+"""
+import typing
+
+_T = typing.TypeVar("_T")
+
+
+class ScriptedRng:
+    """A deterministic `RngSource` fake: each method pops the next value from a
+    scripted queue, so a planner stage is testable without seed arithmetic.
+    `random.Random` and this fake are interchangeable at any `RngSource`
+    parameter. Over-drawing a queue asserts -- a test that draws more than it
+    scripted is a bug, not a silent default (L021: no degrading fallback)."""
+
+    def __init__(
+        self,
+        *,
+        ints: typing.Sequence[int] = (),
+        ranges: typing.Sequence[int] = (),
+        choices: typing.Sequence[int] = (),
+    ) -> None:
+        # `choices` holds the INDEX to return from the passed sequence.
+        self._ints: list[int] = list(ints)
+        self._ranges: list[int] = list(ranges)
+        self._choice_idx: list[int] = list(choices)
+        self.shuffles: int = 0
+
+    def randint(self, a: int, b: int) -> int:
+        assert self._ints, "ScriptedRng.randint over-drawn -- script more ints"
+        v: int = self._ints.pop(0)
+        assert a <= v <= b, f"scripted randint {v} outside [{a}, {b}]"
+        return v
+
+    def randrange(self, stop: int) -> int:
+        assert self._ranges, "ScriptedRng.randrange over-drawn -- script more ranges"
+        v: int = self._ranges.pop(0)
+        assert 0 <= v < stop, f"scripted randrange {v} outside [0, {stop})"
+        return v
+
+    def choice(self, seq: typing.Sequence[_T]) -> _T:
+        assert self._choice_idx, "ScriptedRng.choice over-drawn -- script more choices"
+        i: int = self._choice_idx.pop(0)
+        assert 0 <= i < len(seq), f"scripted choice index {i} outside seq len {len(seq)}"
+        return seq[i]
+
+    def shuffle(self, x: list[_T]) -> None:
+        # A deterministic, observable no-op: reverse in place, and count the
+        # call so a test can assert the shuffle happened.
+        self.shuffles += 1
+        x.reverse()

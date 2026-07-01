@@ -15,7 +15,6 @@ figure-over-bass. That is what turns the binary form into a minuet. See
 docs/Tier3_Design/periodic_probe.md.
 """
 
-import random
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
@@ -54,6 +53,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
+from rng import RngSource
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
@@ -127,7 +127,7 @@ class PeriodicModel(CompositionModel):
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
-        cadence_rng: "random.Random",
+        cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
@@ -206,7 +206,7 @@ class PeriodicModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",
+        content_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         # The binary spine's spans, then the per-piece seed-driven variety
