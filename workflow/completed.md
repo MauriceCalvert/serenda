@@ -1,5 +1,67 @@
 # Completed
 
+## 2026-07-01 (14:44) — Phase 4 + Part A COMPLETE: CounterpointSolver port + de-pair render_episode
+
+Phase 4 -- the load-bearing unlock -- landed on `s/component-map` as four commits,
+completing Part A of the component refactor (all shell + service ports + the
+episode-engine de-coupling). The engraved corpus is byte-identical throughout.
+
+- `276bc3e` Phase 4c -- DE-PAIR render_episode. A read-only 4a discovery workflow
+  (+ my own grep) proved the `pair: GeneratedSubjectPair` parameter was DEAD:
+  the pair is consumed entirely at PLAN time (episode_planner.extract_paired_skeleton
+  builds EpisodeSpec.skeleton); render_episode + every render_* helper read only
+  spec.skeleton/scoring/grid/metre/seams. Two tests already passed `pair=None
+  # unused by the renderer`. Removed the param + its import + the driver arg.
+  The episode engine is now callable from EpisodeSpec + skeleton + HarmonicGrid
+  with NO pair -- the render-side unlock Part B I1 needs.
+- `bc2247c` Phase 4b -- CounterpointSolver Protocol + soft-cost default
+  (src/counterpoint_solver.py; skeleton-typed inputs, lazy engine import, A009
+  layer-safe). + a_solver_result builder.
+- `36a26bd` Phase 4d -- inject the solver into the episode renderer. render_episode
+  gains `solver=DEFAULT_COUNTERPOINT_SOLVER` + loads SolverConfig ONCE; both ride
+  _EpisodeContext, so all 8 episode solve sites route through
+  ctx.solver.solve_voice/solve_pair(config=ctx.config) instead of the bare
+  solve_episode_* functions (no site lazy-loads solver_config.yaml now). Fakes +
+  falsifiable tests (RaisingCounterpointSolver makes render_episode RAISE = proof
+  the port is the production route; the #0069 organum test now forces the joint
+  failure by injection, not a monkeypatch).
+- `f9a9c36` Phase 4d -- CpsatCounterpointSolver, the retained CP-SAT provider slot.
+  It REFUSES (both methods assert) rather than fabricate: solve_pitch_sequence
+  takes a subject MelodicSpec (kopfmotiv/zones/contour), not episode counterpoint;
+  there is no faithful episode->SolverContext mapping, and a well-formed adapter
+  would drop the knots/partner/chord-context -- the plausible-but-wrong path the
+  codebase forbids. The selectable-CP-SAT seam exists; the fabrication does not.
+
+Pipeline evaluation. Episodes are IMITATIVE-ONLY, so the byte-identity guard's 3
+pieces (periodic/variation/figuration) give ZERO episode coverage -- guard-green
+is hygiene, not evidence. The real gate (operator-accepted, GO-WITH-CAVEATS) is a
+same-branch imitative before/after .note diff: invention_C_42 is byte-for-byte
+IDENTICAL (sha256 282a0005...) before and after the 4d rewire, proving the
+config+solver injection is inert on the imitative path. Guard also all-IDENTICAL
+at every commit.
+
+BOB (perceptual): nothing to assess -- the corpus is byte-identical (guard) and
+the imitative path is byte-identical (invention_C_42 smoke). No sound changed.
+
+CHAZ (architectural): the episode engine's last two couplings are severed. It no
+longer requires a GeneratedSubjectPair (the pair was a dead pass-through; the
+skeleton on EpisodeSpec is the real input), and its solver is an injected Protocol
+rather than a hardcoded call to solve_episode_*. The soft-cost counterpoint solver
+is now reusable/swappable by any caller -- Part B I1 can drive the episode
+machinery from periodic/figuration. The CP-SAT provider slot is honest: it names
+the impedance mismatch and refuses rather than pretend to be a drop-in. End of
+Part A: every in-scope component is isolation-testable and imitative-free; the
+corpus is byte-identical to master; no music has changed.
+
+lawcheck exit 0 on every touched file; port-routing + organum-fallback +
+CP-SAT-refusal smoke-tested. NOT run via pytest (operator rule): the new/updated
+episode + port tests still need runtests.cmd before integration.
+
+NEXT: Part B I1 (ear-gated) -- wire the now-free soft-cost solver + episode
+machinery into periodic/figuration as a Fortspinnung treatment. Byte-identity ends
+here; the operator's ear is the gate. Also flagged: tools/section_demo.py is a
+pre-existing broken/dead demo (task spawned).
+
 ## 2026-07-01 (12:42) — Phase 3 service ports: FigureSource, GestureVocab, SubjectSource
 
 Component refactor Part A, Phase 3 -- the two cache-fronting service ports plus
