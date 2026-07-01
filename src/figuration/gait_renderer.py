@@ -659,14 +659,17 @@ def render_gait_development(
     n: int = len(bars)
     span_start: Fraction = (spec.start_bar - 1) * bar_length
 
-    # ONE statement rhythm cell, repeated every bar: a steady tread that lets the
-    # melody read as a real transposed SEQUENCE (the gait phrase's AABA cell
-    # variety would blur the spin). The cell attacks every strong beat, so the
-    # bass-consonance guarantee the gait relies on is preserved (a fresh chord
-    # tone on each strong beat). Same rhythm LANGUAGE as the gait -- eighths /
-    # quarters, never the invention's 16th diminution.
-    stmt: list[list[Fraction]] = _statement_candidates(bar_length, metre)
-    cell: list[Fraction] = stmt[variant.motif_rank % len(stmt)]
+    # Per-bar rhythm from the gait's OWN phrase planner: primary / secondary /
+    # cadence cells arranged by the variant's rhythm plan, so the development has
+    # bar-to-bar rhythmic VARIETY -- a single repeated cell read as mechanical
+    # (operator ear-gate: "identical rhythm ... not convincing"). Same rhythm
+    # LANGUAGE as the theme (every cell attacks every strong beat; eighths /
+    # quarters, never the invention's 16th diminution), so the span is heard as a
+    # VARIATION of the theme, not a foreign texture -- the development spins the
+    # theme's own rhythmic material down in sequence, it does not ostinato it.
+    phrase: list[list[Fraction]] = _phrase_rhythm(
+        bar_length=bar_length, metre=metre, variant=variant, n_bars=n,
+    )
 
     # Per-bar harmonic frame. Every body bar sounds in the span's from_key; the
     # progression moves the CHORD ROOT bar to bar (the descending-fifths spin),
@@ -704,8 +707,8 @@ def render_gait_development(
         anchor_pos.append(ap)
         anchor_midi.append(span_pm(ap))
 
-    # --- Melody: the gait walk toward each (descending) anchor, in the repeated
-    # cell -- collected across the whole span for the solver's fixed partner. ---
+    # --- Melody: the gait walk toward each (descending) anchor, in this bar's
+    # rhythm cell -- collected across the whole span for the solver's partner. ---
     raw: dict[int, list[tuple[Fraction, Fraction, int, int]]] = {
         mel_voice: [], bass_voice: [],
     }
@@ -715,9 +718,10 @@ def render_gait_development(
     grid_durs: list[Fraction] = []
     for i, bar in enumerate(bars):
         bar_start = (bar - 1) * bar_length
+        durs: list[Fraction] = phrase[i]
         onsets: list[Fraction] = []
         t: Fraction = bar_start
-        for d in cell:
+        for d in durs:
             onsets.append(t)
             t += d
         is_strong: list[bool] = [
@@ -730,7 +734,7 @@ def render_gait_development(
             inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
             pos_midi=span_pm,
         )
-        for onset, dur, mp in zip(onsets, cell, positions):
+        for onset, dur, mp in zip(onsets, durs, positions):
             raw[mel_voice].append((onset, dur, span_pm(mp), (mp % 7) + 1))
             mel_positions.append(mp)
             grid_onsets_abs.append(onset)
@@ -829,6 +833,6 @@ def render_gait_development(
     tracer.trace_decision(
         f"L2d Development bars {spec.start_bar}-{spec.start_bar + n - 1} in "
         f"{from_key}: gait melody (v{mel_voice}) spun down over a solver-voiced "
-        f"counterpoint (v{bass_voice}) [descent={descent} cell={len(cell)} notes]"
+        f"counterpoint (v{bass_voice}) [descent={descent} bars={n}]"
     )
     return spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
