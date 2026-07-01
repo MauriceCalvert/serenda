@@ -1,10 +1,10 @@
-"""Computed figuration rhythm budget (#0073) — falsifiable unit tests.
+"""Computed figuration rhythm budget (#0073) -- falsifiable unit tests.
 
 The budget replaces the retired FIGURATION_FIGURE_RHYTHMS / bass-rhythm tables:
 both voices' rhythms are computed per bar and realised through the subject
 generator's partition engine (A002). Each test below would fail for the
 behaviour the operator rejected (a frozen count, a table-independent bass, an
-out-of-grid value) — the validators are falsifiable, not decorative.
+out-of-grid value) -- the validators are falsifiable, not decorative.
 """
 
 from fractions import Fraction
@@ -16,7 +16,7 @@ from figuration.rhythm_budget import (
     harmonic_tension,
     soprano_note_count,
 )
-from subject_generator.sg_constants import VALID_DURATIONS
+from theory.sg_constants import VALID_DURATIONS
 
 _M: tuple[int, int] = (4, 4)
 _BL: Fraction = Fraction(1)
@@ -87,7 +87,7 @@ def check_chosen_soprano_rhythm_is_a_valid_grid_partition():
 
 
 def check_soprano_count_varies_the_rhythm():
-    """Different counts yield different rhythms — the arc actually reshapes the
+    """Different counts yield different rhythms -- the arc actually reshapes the
     figure. Falsifiable: the widen-to-fallback bug returned the SAME pattern for
     every count."""
     seen = {

@@ -19,12 +19,13 @@ from fractions import Fraction
 
 from common.domain import (
     EpisodeSpec,
-    GeneratedSubjectPair,
     HarmonicGrid,
     Note,
     Scoring,
 )
+from counterpoint_solver import CounterpointSolver, DEFAULT_COUNTERPOINT_SOLVER
 from episode.episode_solver import load_solver_config
+from episode.solver_types import SolverConfig
 
 from episode.episode_planner import _statement_span
 from episode.rhythm_transform import (
@@ -55,12 +56,13 @@ from episode.render_types import (
     _EpisodeContext,
     _RepetitionOutput,
 )
-from planner.harmonic_planner import spell_lines
-from subject_generator.harmony import (
+from theory.grid_harmony import spell_lines
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     parse_key,
 )
+from tracer import NULL_TRACER, Tracer
 
 # Public surface of this module: the episode renderer entry point. Every other
 # name is a private implementation detail (`_`-prefixed); the white-box tests
@@ -83,7 +85,7 @@ def _degrees_to_notes(
 
     Pitch realisation: natural-scale MIDI from (pl, anchor) in the
     key's OWN mode (#0013), then the grid's chromatic spelling per
-    voice line (spell_line — the OD-1/B2 raise component of L025).
+    voice line (spell_line -- the OD-1/B2 raise component of L025).
     R016 truncation: notes extending beyond episode_end are
     truncated; notes starting at or after it dropped.
 
@@ -160,13 +162,14 @@ def _degrees_to_notes(
 
 def render_episode(
     spec: EpisodeSpec,
-    pair: GeneratedSubjectPair,
     scoring: Scoring,
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     prev_seam: dict[int, int] | None = None,
     next_seam: dict[int, int] | None = None,
+    solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render a complete episode to Note objects.
 
@@ -186,7 +189,7 @@ def render_episode(
     targets, the last leader tail knot over a pedal, and the last
     follower knot). None disables the corresponding veto.
 
-    Asserts: R016 — no note extends beyond the episode's end boundary.
+    Asserts: R016 -- no note extends beyond the episode's end boundary.
     """
     episode_onset: Fraction = (spec.start_bar - 1) * bar_length
     episode_end: Fraction = episode_onset + spec.bars * bar_length
@@ -198,8 +201,12 @@ def render_episode(
 
     transforms: list[TransformSpec] = load_transforms()
     # The figure-selection cadence zone matches the solver's own
-    # (cadential_safe gates where the solver opens its cadence pull).
-    cadence_onset: float = load_solver_config().cadence_onset
+    # (cadential_safe gates where the solver opens its cadence pull). Load the
+    # SolverConfig ONCE here and thread it (via ctx) to every solve, so no site
+    # lazy-loads solver_config.yaml -- byte-identical (same YAML) to the former
+    # per-call `load_solver_config()`.
+    config: SolverConfig = load_solver_config()
+    cadence_onset: float = config.cadence_onset
 
     statement_span: Fraction = _statement_span(skeleton=spec.skeleton, metre=metre)
 
@@ -229,12 +236,13 @@ def render_episode(
         statement_span=statement_span, exchange_at=exchange_at,
         episode_onset=episode_onset, episode_end=episode_end,
         top_voice=top_voice, bottom_voice=bottom_voice,
+        solver=solver, config=config,
     )
 
     for r in range(spec.repetition_count):
         rep_out: _RepetitionOutput = _render_repetition(
             ctx=ctx, r=r, cumulative_offset=cumulative_offset,
-            figure_history=figure_history,
+            figure_history=figure_history, tracer=tracer,
         )
         results.append(rep_out.result)
         leader_voices.append(rep_out.leader_voice)
@@ -245,7 +253,7 @@ def render_episode(
     tail_out: RepetitionResult | None = _render_free_tail(
         ctx=ctx, cumulative_offset=cumulative_offset,
         results=results, leader_voices=leader_voices,
-        figure_history=figure_history,
+        figure_history=figure_history, tracer=tracer,
     )
     if tail_out is not None:
         results.append(tail_out)
@@ -265,7 +273,7 @@ def render_episode(
     # shape R015 and the piece checker recognise). Shared tie (#0037,
     # A007): the same merge the statement realiser and the entry/exordium
     # renderers use, so every realised surface agrees.
-    from subject_generator.harmony import tie_suspensions
+    from theory.harmony import tie_suspensions
     notes = tie_suspensions(notes=notes, metre=metre)
 
     # R016 assertion

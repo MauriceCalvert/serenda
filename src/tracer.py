@@ -1,10 +1,11 @@
-"""Pipeline tracer — structured diagnostic lines, written to .trace (D003).
+"""Pipeline tracer -- structured diagnostic lines, written to .trace (D003).
 
 The trace must allow debugging of any pipeline decision without access
 to source code or a debugger. Spec: docs/Tier4_Specs/tracer.md.
 """
 
 import logging
+import typing
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,6 +21,31 @@ from common.domain import (
 _logger: logging.Logger = logging.getLogger(__name__)
 
 TRACE_ENABLED: bool = False
+
+
+class Tracer(typing.Protocol):
+    """The diagnostic sink the planner and renderers write to (Phase 2 shell
+    port). Injected as a parameter defaulting to the no-op `NULL_TRACER`; the
+    driver wires the real `PipelineTracer` at the edge. Drawn so the pure core
+    never reaches a module-global tracer (A008): tracing is a process-edge
+    effect, gated by `TRACE_ENABLED`, and never reaches the engraved `.note`."""
+
+    def trace_decision(self, line: str) -> None: ...
+
+    def trace_render_section(
+        self,
+        spec: "EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec",
+        notes: list[Note],
+        plan: FormalPlan,
+    ) -> None: ...
+
+    def trace_render_total(self, total_notes: int) -> None: ...
+
+    def trace_plan(self, plan: FormalPlan, affect: str, tempo: int) -> None: ...
+
+    def trace_faults(self, faults: "list[Fault]") -> None: ...
+
+    def trace_scores(self, scores: dict[str, float]) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -199,3 +225,37 @@ def reset_tracer() -> PipelineTracer:
     global _tracer
     _tracer = PipelineTracer()
     return _tracer
+
+
+class NullTracer:
+    """A no-op `Tracer`: every method does nothing. The injected default for
+    the planner/renderer core so it never reaches the module-global tracer
+    (Phase 2). Production wires the real `PipelineTracer` at the driver edge."""
+
+    def trace_decision(self, line: str) -> None:
+        return None
+
+    def trace_render_section(
+        self,
+        spec: EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec,
+        notes: list[Note],
+        plan: FormalPlan,
+    ) -> None:
+        return None
+
+    def trace_render_total(self, total_notes: int) -> None:
+        return None
+
+    def trace_plan(self, plan: FormalPlan, affect: str, tempo: int) -> None:
+        return None
+
+    def trace_faults(self, faults: list[Fault]) -> None:
+        return None
+
+    def trace_scores(self, scores: dict[str, float]) -> None:
+        return None
+
+
+# The shared no-op tracer the core defaults to (a stateless singleton: every
+# method is a no-op, so one instance is safe to share).
+NULL_TRACER: NullTracer = NullTracer()

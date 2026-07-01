@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 from common.domain import GeneratedSubjectPair
-from subject_generator.harmony import compute_pitch_levels
+from theory.harmony import compute_pitch_levels
 
 __all__ = ["save_subject_yaml"]
 

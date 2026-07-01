@@ -6,7 +6,7 @@ neighbours (the two-voice follower lifts to a single reg_off==0 neighbour).
 
 `_find_path` deliberately INLINES the melodic soft-cost terms in its hot loop
 (config hoisted to locals, abs unrolled, run_penalty dropped to cap the DP
-state) as a performance contract — the named functions in `solver_costs` are
+state) as a performance contract -- the named functions in `solver_costs` are
 the same arithmetic, and `tests/solver_cost_equivalence_test.py` proves the
 inline expressions equal the shared functions across the input space, so the
 two cannot silently drift. The byte-identity guard does not catch speed
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
 from episode.solver_costs import melodic_tritone_penalty
 from episode.solver_types import (
@@ -38,6 +38,28 @@ from episode.solver_types import (
     cap_filter_pls,
     load_solver_config,
 )
+
+
+def _spacing_cost(
+    sp_d: int, sp_crit: int, sp_tight: int, sp_il: int, sp_ih: int,
+    sp_wide: int, csp_crit: float, csp_tight: float, csp_wide: float,
+    csp_extreme: float,
+) -> float:
+    """Piecewise vertical-spacing cost for a realised interval width *sp_d*
+    (A001: early-return buckets, not an if/elif chain). The ideal band
+    [sp_il, sp_ih] is free; tighter/wider bands ramp up; beyond sp_wide the
+    extreme surcharge applies on top of the wide ramp."""
+    if sp_d < sp_crit:
+        return csp_crit * (sp_crit - sp_d) + csp_tight * (sp_tight - sp_crit)
+    if sp_d < sp_tight:
+        return csp_tight * (sp_tight - sp_d)
+    if sp_d < sp_il:
+        return 2.0 * (sp_il - sp_d)
+    if sp_d <= sp_ih:
+        return 0.0
+    if sp_d <= sp_wide:
+        return csp_wide * (sp_d - sp_ih)
+    return csp_wide * (sp_wide - sp_ih) + csp_extreme * (sp_d - sp_wide)
 
 
 def _find_path(
@@ -78,7 +100,7 @@ def _find_path(
     # anchor it is pulled toward. When soft_last_window > 0 the final knot may
     # deviate up to that many diatonic steps from its anchor, paying
     # soft_last_pull per step, so the solver can close on a clean vertical
-    # instead of failing on a pinned one — the single-voice analogue of
+    # instead of failing on a pinned one -- the single-voice analogue of
     # solve_episode_pair's knot_soft_last. Zero (the default) keeps the final
     # knot a hard pin, byte-identical to the old behaviour.
     soft_last: bool = soft_last_window > 0 and n >= 2 and grid[-1].is_knot
@@ -101,7 +123,7 @@ def _find_path(
     # the common offset just BEFORE this voice's attack. Where the neighbour
     # supplies pre_pitch_levels, that array already carries it; otherwise it is
     # the attack-sampled previous, so a one-step right shift puts pitch_levels
-    # [t-1] at index t (index 0 is a never-read placeholder — the parallel
+    # [t-1] at index t (index 0 is a never-read placeholder -- the parallel
     # block runs only for t >= 1).
     nb_pre: list[tuple[int, ...]] = [
         nb.pre_pitch_levels if nb.pre_pitch_levels is not None
@@ -314,7 +336,7 @@ def _find_path(
                     # HC1 with suspension license (v1.1 item 1; v1.2
                     # item 7 adds the pre-cadential zone gate and the
                     # chain reward): a repeat is admitted ONLY as a
-                    # suspension preparation — into a strong beat that
+                    # suspension preparation -- into a strong beat that
                     # is dissonant against the leader, never twice in a
                     # row, and only at phrase positions past the
                     # suspension zone onset. The existing dissonance
@@ -651,18 +673,10 @@ def _find_path(
                         sp_d: int = cpl - lreg_j
                         if sp_d < 0:
                             sp_d = -sp_d
-                        if sp_d < sp_crit:
-                            total_c += csp_crit * (sp_crit - sp_d) + csp_tight * (sp_tight - sp_crit)
-                        elif sp_d < sp_tight:
-                            total_c += csp_tight * (sp_tight - sp_d)
-                        elif sp_d < sp_il:
-                            total_c += 2.0 * (sp_il - sp_d)
-                        elif sp_d <= sp_ih:
-                            pass
-                        elif sp_d <= sp_wide:
-                            total_c += csp_wide * (sp_d - sp_ih)
-                        else:
-                            total_c += csp_wide * (sp_wide - sp_ih) + csp_extreme * (sp_d - sp_wide)
+                        total_c += _spacing_cost(
+                            sp_d, sp_crit, sp_tight, sp_il, sp_ih, sp_wide,
+                            csp_crit, csp_tight, csp_wide, csp_extreme,
+                        )
 
                         # Interval quality (strong beats)
                         if curr_bi == 2:
@@ -710,7 +724,7 @@ def _find_path(
 
     # Termination: find lowest-cost state at final beat. A soft last knot has
     # no fixed target (its anchor only pulls), so any windowed final pl wins on
-    # cost — do not pin the termination to the anchor.
+    # cost -- do not pin the termination to the anchor.
     final_target: int | None = final_pl
     if final_target is None and grid[-1].is_knot and not soft_last:
         final_target = grid[-1].knot_pl
@@ -795,7 +809,7 @@ def solve_episode_voice(
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
-    Returns None if hard constraints block all transitions — the caller
+    Returns None if hard constraints block all transitions -- the caller
     should retry with a lighter transform.
 
     `comp_pl_low/comp_pl_high/allowed_pls` are the voice's capability bound
@@ -807,11 +821,11 @@ def solve_episode_voice(
     hard_constraints=False is the renderer's leader-aware FALLBACK
     mode (v1.3, #0008 class 4): pairwise blocks cannot fail the
     solve, but the soft costs (direct perfects, motion, dissonance,
-    spacing) still steer away from octave-locking — a leaderless
+    spacing) still steer away from octave-locking -- a leaderless
     fallback used to copy the leader's contour as organum.
 
     `frozen_neighbours` (three_voice_texture.md T1b sub-step 2) solves this
-    voice against an ordered tuple of frozen neighbours — the middle voice of
+    voice against an ordered tuple of frozen neighbours -- the middle voice of
     a three-voice texture against its frozen outer pair. Every pairwise cost
     folds over all of them. It is mutually exclusive with `existing_voice`
     (the two-voice convenience), which lifts to a single reg_off==0 neighbour.
@@ -914,7 +928,7 @@ def solve_episode_voice(
         f"Opening position (pl=0) not in range [{pl_low}, {pl_high}]"
     )
 
-    # Widen range to include all knot PLs — the skeleton is authoritative. The
+    # Widen range to include all knot PLs -- the skeleton is authoritative. The
     # band stays WIDE (it covers the hard-knot singletons the DP must place); the
     # capability compass bound is applied to the FREE enumeration inside
     # `_find_path` (#0111 Stage 2.1, cap_filter_pls), not by narrowing this band.

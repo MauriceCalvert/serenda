@@ -2,8 +2,8 @@
 
 from fractions import Fraction
 
-from subject_generator.sg_constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
-from subject_generator.harmony import (
+from theory.sg_constants import CHORD_TONES, CONSONANT_INTERVAL_CLASSES
+from theory.harmony import (
     combined_safe_intervals,
     degree_distance,
     safe_intervals_for_distance,
@@ -388,7 +388,7 @@ def check_solver_closing_degree() -> None:
 
 def check_solver_contour_descending() -> None:
     """Descending contour (fortspinnung): endpoint constraint on pitch
-    levels — pl[last] <= pl[0]. Interior motion is free; per-pair
+    levels -- pl[last] <= pl[0]. Interior motion is free; per-pair
     monotonicity is only enforced in the kadenz zone."""
     ctx: SolverContext = _make_ctx(
         durations=[Fraction(1, 8)] * 6,

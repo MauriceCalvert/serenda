@@ -12,7 +12,7 @@ from common.domain import (
 # Semitone tables have a single home in sg_constants (#0088, A007/L017): they
 # are subject_generator-wide. Re-bound to the module-level names this checker
 # (and its importers) already use, so the public surface is unchanged.
-from subject_generator.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
+from theory.sg_constants import MAJOR_SEMITONES, MINOR_SEMITONES
 
 __all__ = [
     "CHECKER_CS_REGISTER",
@@ -349,32 +349,36 @@ def detect_parallel_faults(
 # Treatment dispatch
 # ---------------------------------------------------------------------------
 
-def check_treatment(
+def _treatment_voice_events(
     pair: SubjectPair,
     treatment: str,
     key: str,
     stretto_offset: Fraction | None,
-) -> list[ParallelFault]:
-    """Check a (pair, treatment, key, stretto_offset) combination for parallel faults."""
+) -> tuple[list[VoiceEvent], list[VoiceEvent]] | None:
+    """The (lead, counter) voice-event pair to check for *treatment*, or None
+    when the treatment is not parallel-checked. Early-return dispatch (A001):
+    one branch per checkable treatment, the unchecked tail returns None."""
     if treatment == "statement":
         assert stretto_offset is None, (
             "stretto_offset must be None for statement treatment"
         )
-        events_a: list[VoiceEvent] = build_voice_events(
-            degrees=pair.subject_degrees,
-            durations=pair.subject_durations,
-            onset_offset=Fraction(0),
-            key=key,
-            reference_reg=CHECKER_LEAD_REGISTER,
+        return (
+            build_voice_events(
+                degrees=pair.subject_degrees,
+                durations=pair.subject_durations,
+                onset_offset=Fraction(0),
+                key=key,
+                reference_reg=CHECKER_LEAD_REGISTER,
+            ),
+            build_voice_events(
+                degrees=pair.cs_degrees,
+                durations=pair.cs_durations,
+                onset_offset=Fraction(0),
+                key=key,
+                reference_reg=CHECKER_CS_REGISTER,
+            ),
         )
-        events_b: list[VoiceEvent] = build_voice_events(
-            degrees=pair.cs_degrees,
-            durations=pair.cs_durations,
-            onset_offset=Fraction(0),
-            key=key,
-            reference_reg=CHECKER_CS_REGISTER,
-        )
-    elif treatment == "inversion":
+    if treatment == "inversion":
         assert stretto_offset is None, (
             "stretto_offset must be None for inversion treatment"
         )
@@ -383,41 +387,59 @@ def check_treatment(
             ((2 * anchor - d - 1) % 7) + 1
             for d in pair.subject_degrees
         ]
-        events_a = build_voice_events(
-            degrees=inverted_degrees,
-            durations=pair.subject_durations,
-            onset_offset=Fraction(0),
-            key=key,
-            reference_reg=CHECKER_LEAD_REGISTER,
+        return (
+            build_voice_events(
+                degrees=inverted_degrees,
+                durations=pair.subject_durations,
+                onset_offset=Fraction(0),
+                key=key,
+                reference_reg=CHECKER_LEAD_REGISTER,
+            ),
+            build_voice_events(
+                degrees=pair.cs_degrees,
+                durations=pair.cs_durations,
+                onset_offset=Fraction(0),
+                key=key,
+                reference_reg=CHECKER_CS_REGISTER,
+            ),
         )
-        events_b = build_voice_events(
-            degrees=pair.cs_degrees,
-            durations=pair.cs_durations,
-            onset_offset=Fraction(0),
-            key=key,
-            reference_reg=CHECKER_CS_REGISTER,
-        )
-    elif treatment == "stretto":
+    if treatment == "stretto":
         assert stretto_offset is not None, (
             "stretto_offset must not be None for stretto treatment"
         )
-        events_a = build_voice_events(
-            degrees=pair.subject_degrees,
-            durations=pair.subject_durations,
-            onset_offset=Fraction(0),
-            key=key,
-            reference_reg=CHECKER_LEAD_REGISTER,
+        return (
+            build_voice_events(
+                degrees=pair.subject_degrees,
+                durations=pair.subject_durations,
+                onset_offset=Fraction(0),
+                key=key,
+                reference_reg=CHECKER_LEAD_REGISTER,
+            ),
+            build_voice_events(
+                degrees=pair.subject_degrees,
+                durations=pair.subject_durations,
+                onset_offset=stretto_offset,
+                key=key,
+                reference_reg=CHECKER_CS_REGISTER,
+            ),
         )
-        events_b = build_voice_events(
-            degrees=pair.subject_degrees,
-            durations=pair.subject_durations,
-            onset_offset=stretto_offset,
-            key=key,
-            reference_reg=CHECKER_CS_REGISTER,
-        )
-    else:
+    return None
+
+
+def check_treatment(
+    pair: SubjectPair,
+    treatment: str,
+    key: str,
+    stretto_offset: Fraction | None,
+) -> list[ParallelFault]:
+    """Check a (pair, treatment, key, stretto_offset) combination for parallel faults."""
+    voices: tuple[list[VoiceEvent], list[VoiceEvent]] | None = _treatment_voice_events(
+        pair=pair, treatment=treatment, key=key, stretto_offset=stretto_offset,
+    )
+    if voices is None:
         # Other treatments are not checked; return empty list.
         return []
+    events_a, events_b = voices
 
     common: list[Fraction] = find_common_offsets(
         events_a=events_a,

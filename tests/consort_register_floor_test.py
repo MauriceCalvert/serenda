@@ -25,7 +25,7 @@ from exordium.exordium_writer import (
     _anchor_octave_in_band,
     _pick_voice_octave,
 )
-from subject_generator.subject_writer import degrees_to_midi_with_octave
+from theory.harmony import degrees_to_midi_with_octave
 
 # A recorder consort (alto / tenor / bass), each its own physical body. This
 # was the original #0079 case and remains the falsifiability fixture because

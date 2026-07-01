@@ -1,26 +1,25 @@
 """The composition_model strategy interface (the Form-axis grammar).
 
-genre_pluralism.md §11: a composition_model is *data-driven code* — a
+genre_pluralism.md S11: a composition_model is *data-driven code* -- a
 strategy, selected by registry dispatch on the `composition_model` name,
 never an `if composition_model == ...` chain through resolver / planner /
 driver. Each concrete model encapsulates the model-divergent behaviour at
-the three coupling seams the §11 code review identified:
+the three coupling seams the S11 code review identified:
 
-  1. resolve  — which knobs it reads (resolve_knobs), whether it loads an
+  1. resolve  -- which knobs it reads (resolve_knobs), whether it loads an
                 exordium recipe (prepare_exordium), how it builds the key
                 journey (journey_labels), what brief-time warnings it
                 emits (emit_warnings).
-  2. plan     — its section grammar and invariant subset (build_sections).
-  3. render   — whether it needs a subject pair (generate_pair) and how it
+  2. plan     -- its section grammar and invariant subset (build_sections).
+  3. render   -- whether it needs a subject pair (generate_pair) and how it
                 renders its body sections (render_body).
 
 Everything else (cadence planning, the harmonic spine, humanisation, the
 checker, the final sort + writers) is genre-agnostic and stays in the
 shared orchestrators. Adding a model is a new subclass + a registry entry
-+ a genre YAML — no edits to the orchestrators.
++ a genre YAML -- no edits to the orchestrators.
 """
 
-import random
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from fractions import Fraction
@@ -41,6 +40,8 @@ from common.domain import (
 )
 from planner.cadence_planner import plan_cadences
 from planner.key_planner import allocate_key_bars
+from rng import RngSource
+from tracer import NULL_TRACER, Tracer
 
 
 @dataclass(frozen=True)
@@ -114,7 +115,7 @@ class CompositionModel(ABC):
 
     @abstractmethod
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         """Generate the subject pair (imitative) or None (no subject)."""
 
@@ -125,20 +126,21 @@ class CompositionModel(ABC):
         *,
         brief: ResolvedBrief,
         total_bars: int,
-        jitter_rng: "random.Random | None",
+        jitter_rng: "RngSource | None",
         arc: DramaturgicArc,
         scoring: Scoring,
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
-        cadence_rng: "random.Random",
+        cadence_rng: "RngSource",
+        tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         """The model-agnostic spine: the key-bar journey + the cadence plan.
 
         The default is the shared behaviour the imitative and figuration
-        models both use — `allocate_key_bars` (last arrival anchored late)
+        models both use -- `allocate_key_bars` (last arrival anchored late)
         + the arc-driven `plan_cadences`. A model whose *time-governor*
-        differs (the periodic model's binary I→V ‖ V→I motion, with a
+        differs (the periodic model's binary I->V || V->I motion, with a
         structural medial cadence at the midpoint) overrides this; the
         genre_pluralism R1 "model-defined sections" seam at the spine."""
         key_journey: list[tuple[int, str]] = allocate_key_bars(
@@ -155,6 +157,7 @@ class CompositionModel(ABC):
             templates_path=templates_path,
             inversion_interval=inversion_interval,
             cadence_rng=cadence_rng,
+            tracer=tracer,
         )
         return key_journey, cadences
 
@@ -171,14 +174,15 @@ class CompositionModel(ABC):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",
+        content_rng: "RngSource",
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         """Build the model's sections, validate its invariant subset, and
         build the harmonic grid over them.
 
         `content_rng` is the planner's surface-content variety stream (A005:
         RNG in the planner). A model uses it to draw seed-varying body choices
-        — the periodic model draws its gait melody variant from it; models
+        -- the periodic model draws its gait melody variant from it; models
         with no such variety ignore it."""
 
     # --- Seam 3b: render -----------------------------------------------------
@@ -192,7 +196,7 @@ class CompositionModel(ABC):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
         """Render the model's body sections (everything but the shared
         cadences and the shared adaptive episodes the driver renders)."""
@@ -201,11 +205,11 @@ class CompositionModel(ABC):
 
     def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
         """The repeated sections, as inclusive 1-based bar ranges, in
-        performance order. A004: repeats are *performance*, not composition —
+        performance order. A004: repeats are *performance*, not composition --
         the composed notes (the .note, the checker, the scorer) stay
         each-section-once; only the rendered .mid sounds each listed range
-        twice (‖: range :‖). The default is no repeats (the through-composed
+        twice (||: range :||). The default is no repeats (the through-composed
         imitative and figuration models). The periodic model returns its two
-        binary halves, so the dance is heard ‖: A :‖: B :‖ — the defining
-        audible marker of binary form (genre_pluralism.md §9)."""
+        binary halves, so the dance is heard ||: A :||: B :|| -- the defining
+        audible marker of binary form (genre_pluralism.md S9)."""
         return []

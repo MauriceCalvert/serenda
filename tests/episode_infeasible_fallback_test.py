@@ -11,6 +11,8 @@ fail raises AssertionError and this test fails."""
 import logging
 from fractions import Fraction
 
+import pytest
+
 import episode.episode_renderer as er
 import episode.render_repetition as rr
 from common.domain import (
@@ -20,7 +22,10 @@ from common.domain import (
     Note,
     PairedSkeleton,
 )
+from common.testing.service_fakes import RaisingCounterpointSolver
+from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER
 from driver import harpsichord_scoring
+from episode.solver_types import SolverConfig, SolverResult
 
 METRE: tuple[int, int] = (4, 4)
 BL: Fraction = Fraction(1)
@@ -71,28 +76,41 @@ def _spec() -> EpisodeSpec:
     )
 
 
-def check_infeasible_joint_solve_falls_back_to_organum_not_abort(
-    monkeypatch, caplog,
-) -> None:
+class _ForceOrganumSolver:
+    """The soft-cost solver for every SINGLE voice, but the JOINT pair solve
+    always infeasible -- reproducing the #0069 'leader fine, follower
+    joint-infeasible' pathology THROUGH the injected CounterpointSolver port
+    (replacing the old monkeypatch of the module-level solve_episode_pair)."""
+
+    def solve_voice(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> SolverResult | None:
+        return DEFAULT_COUNTERPOINT_SOLVER.solve_voice(config=config, **kw)
+
+    def solve_pair(
+        self, *, config: SolverConfig, **kw: object,
+    ) -> tuple[SolverResult, SolverResult] | None:
+        return None
+
+
+def check_infeasible_joint_solve_falls_back_to_organum_not_abort(caplog) -> None:
     """Forcing every JOINT solve to fail (the #0069 pathology) must yield a
     rendered episode with both voices carried to the boundary plus a logged
-    degradation -- not an AssertionError."""
-    # The leader solo solve (solve_episode_voice) is left intact; only the
-    # joint pair solve is forced infeasible, reproducing "leader fine,
-    # follower joint-infeasible against the pinned leader". The pair solve and
-    # the #0069 organum warning now live in the render_repetition phase module
-    # (the renderer split behind episode_renderer's facade), so patch and read
-    # the warning there -- patch where the name is looked up.
-    monkeypatch.setattr(rr, "solve_episode_pair", lambda **kwargs: None)
+    degradation -- not an AssertionError.
 
+    The joint failure is forced by INJECTING a CounterpointSolver whose
+    solve_pair always returns None (solve_voice stays the real soft-cost solve).
+    Because every episode solve now routes through the injected port, this
+    replaces the former monkeypatch of the module-level solve_episode_pair -- and
+    it doubles as proof that solve_pair reaches the injected solver."""
     with caplog.at_level(logging.WARNING, logger=rr.logger.name):
         notes: list[Note] = er.render_episode(
             spec=_spec(),
-            pair=None,  # unused by the renderer
             scoring=harpsichord_scoring(),
             bar_length=BL,
             metre=METRE,
             harmonic_grid=_grid(end=Fraction(4)),
+            solver=_ForceOrganumSolver(),
         )
 
     episode_end: Fraction = Fraction(4)
@@ -115,3 +133,20 @@ def check_infeasible_joint_solve_falls_back_to_organum_not_abort(
         "the organum fallback must be NON-SILENT: no #0069 organum warning "
         "was logged"
     )
+
+
+def check_render_episode_routes_solves_through_the_injected_solver() -> None:
+    """FALSIFIABLE (Phase 4d): injecting a solver whose solve_voice asserts makes
+    render_episode raise on the leader's first solve -- proof the renderer reaches
+    the INJECTED CounterpointSolver, not the module-level solve_episode_voice. If
+    the port were inert (the renderer still called solve_episode_voice directly),
+    the real solver would run and no assert would fire."""
+    with pytest.raises(AssertionError, match="wrong solver"):
+        er.render_episode(
+            spec=_spec(),
+            scoring=harpsichord_scoring(),
+            bar_length=BL,
+            metre=METRE,
+            harmonic_grid=_grid(end=Fraction(4)),
+            solver=RaisingCounterpointSolver(),
+        )

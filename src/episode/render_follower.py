@@ -9,11 +9,11 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicGrid
+from counterpoint_solver import CounterpointSolver
 from episode.episode_solver import (
     EpisodeKnot,
     ExistingVoiceGrid,
     SolverResult,
-    solve_episode_voice,
 )
 from episode.render_grids import _resample_to_grid
 from episode.render_knots import (
@@ -23,6 +23,8 @@ from episode.render_knots import (
 )
 from episode.render_types import StartSeam
 from episode.rhythm_transform import TransformedGrid
+from episode.solver_types import SolverConfig
+from tracer import NULL_TRACER, Tracer
 
 
 def _prepare_follower(
@@ -41,13 +43,14 @@ def _prepare_follower(
     rep_onset: Fraction,
     bar_length: Fraction,
     start_seam: StartSeam | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> tuple[list[EpisodeKnot], tuple[int, ...], tuple[int, ...]]:
     """Follower knots plus the resampled leader for one repetition:
     build knots from the sliced skeleton, register-shift them, then
     decouple contour-locked knots (#0017), excluding first-knot
     candidates that complete a seam parallel when a start_seam is
     given (#0008). Shared by the main follower path and both
-    soft-fallback paths — the lock pathology is the same in all three
+    soft-fallback paths -- the lock pathology is the same in all three
     (M005)."""
     f_knots: list[EpisodeKnot] = _build_knots(
         degrees=lower_deg_t, pitch_levels=lower_pls_t, grid=f_grid,
@@ -68,7 +71,7 @@ def _prepare_follower(
         follower_is_above=follower_is_above,
         harmonic_grid=harmonic_grid, frame_key=key, metre=metre,
         rep_onset=rep_onset, bar_length=bar_length,
-        start_seam=start_seam,
+        start_seam=start_seam, tracer=tracer,
     )
     return f_knots, resampled_degs, resampled_pls
 
@@ -89,6 +92,8 @@ def _organum_follower(
     mode: str,
     phrase_start: float,
     phrase_end: float,
+    solver: CounterpointSolver,
+    config: SolverConfig,
 ) -> SolverResult | None:
     """#0069 guaranteed-feasible fallback for an episode-infeasible subject.
 
@@ -104,7 +109,8 @@ def _organum_follower(
     (A005): same inputs, same path. The follower's knots stay hard anchors,
     so the opening/seam contracts the caller already wrote into f_knots are
     honoured."""
-    return solve_episode_voice(
+    return solver.solve_voice(
+        config=config,
         rhythm_grid=list(f_grid.positions),
         knots=f_knots,
         existing_voice=ExistingVoiceGrid(

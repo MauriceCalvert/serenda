@@ -1,4 +1,4 @@
-"""The imitative composition_model — subject stated, answered, developed.
+"""The imitative composition_model -- subject stated, answered, developed.
 
 The engine's original (and still only fully-developed) grammar: fugue,
 invention, sinfonia, ricercar. A subject pair is generated, stated through
@@ -45,6 +45,9 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner, key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_plan_invariants
+from rng import RngSource
+from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
+from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -132,7 +135,7 @@ class ImitativeModel(CompositionModel):
             journey=dev_journey, scope=scope,
         )
         # v1.3 item 1 (OD-1 tier 1): the development ROUTE is a seed choice
-        # from the genre pool — the full pool or any order-preserving subset
+        # from the genre pool -- the full pool or any order-preserving subset
         # one key shorter. Two seeds stop travelling the same road.
         if len(dev_journey) >= 3:
             variants: list[list[str]] = [list(dev_journey)]
@@ -162,10 +165,10 @@ class ImitativeModel(CompositionModel):
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
+        subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE,
     ) -> GeneratedSubjectPair | None:
-        from subject_generator.generate import generate
-        pair: GeneratedSubjectPair = generate(brief=brief)
+        pair: GeneratedSubjectPair = subject_source.generate(brief=brief)
         if pair.gesture is not None:
             # Phase S S1 (D003): name the head gesture that seeded the
             # subject's kopfmotiv (only set when gesture_pool_bias != 0).
@@ -187,8 +190,9 @@ class ImitativeModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",  # unused: the imitative body is subject-
+        content_rng: "RngSource",  # unused: the imitative body is subject-
                                        # derived, not a seed-varying surface
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         assert pair is not None, "the imitative model needs a subject pair"
         entry_voice_order: list[int] | None = None
@@ -239,6 +243,7 @@ class ImitativeModel(CompositionModel):
             total_bars=total_bars,
             metre=brief.metre,
             pair=pair,
+            tracer=tracer,
         )
         return PlanSections(
             entries=entries,
@@ -257,7 +262,7 @@ class ImitativeModel(CompositionModel):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
         assert pair is not None, "the imitative model needs a subject pair"
         bl: Fraction = bar_length

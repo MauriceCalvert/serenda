@@ -1,4 +1,4 @@
-"""The periodic gait surface — the minuet's tune + accompaniment (M2 Probe 2b).
+"""The periodic gait surface -- the minuet's tune + accompaniment (M2 Probe 2b).
 
 A singable MELODY (upper voice) over a light supporting bass (lower voice),
 in triple time, replacing the prelude's figure-over-bass. This is what turns
@@ -7,14 +7,14 @@ genre (periodic_probe.md), so the genre's identity is built here, on the
 surface.
 
 The melody is a *motif-rhythm walk that arches across each phrase*: one
-recurring rhythmic cell (the motif — what makes it a tune, not a figure),
+recurring rhythmic cell (the motif -- what makes it a tune, not a figure),
 placed bar by bar, attacking every strong beat (the dance pulse); its pitch a
 stepwise line that takes a chord tone on the strong beats, passes between
 them, climbs to a peak near the phrase middle and settles toward the cadence.
 
 The bass is a light dance accompaniment: a chord tone on each strong beat,
 chosen CONSONANT below the melody sounding there (so strong beats never clash)
-and parallel-clean against it (D013) — the figuration renderer's "bass adapts
+and parallel-clean against it (D013) -- the figuration renderer's "bass adapts
 to the lead" idea, here with consonance added so the exposed two-part texture
 stays clean. It supports; it does not chatter.
 
@@ -49,10 +49,10 @@ from common.domain import (
 from figuration.figuration_renderer import _walk_parallel
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
-from planner.harmonic_planner import slot_at
-from subject_generator.metre import is_strong_beat_onset
+from theory.grid_harmony import slot_at
+from theory.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import enumerate_rhythm_patterns
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 # render_gait is the public entry. The leading-underscore cells and constants
 # (_statement_candidates, _CHORD_OFFSETS, ...) are private but imported by name
@@ -71,7 +71,7 @@ _CHORD_OFFSETS: tuple[int, ...] = (0, 2, 4, 7)
 # The bass takes only the triad members (no octave-doubling search needed).
 _BASS_CHORD_OFFSETS: tuple[int, ...] = (0, 2, 4)
 # A tune steps; it does not lurch. The melodic walk never leaps more than this
-# many diatonic steps between adjacent notes (a sixth) — singable by construction.
+# many diatonic steps between adjacent notes (a sixth) -- singable by construction.
 _MELODY_MAX_LEAP: int = 5
 # Consonant intervals above the bass (mod 12): octave/unison, minor/major third,
 # fifth, minor/major sixth. A fourth (5), a second (1/2), the tritone (6) and a
@@ -97,7 +97,7 @@ def _strong_beat_offsets(bar_length: Fraction, metre: tuple[int, int]) -> list[F
 def _attacks_all_strong_beats(
     pattern: list[Fraction], strong_offsets: list[Fraction],
 ) -> bool:
-    """True if the pattern's onsets include every strong beat — so a chord tone
+    """True if the pattern's onsets include every strong beat -- so a chord tone
     is freshly struck on each (no passing tone sustains across a strong beat to
     clash with the bass, R015/D013)."""
     onsets: set[Fraction] = set()
@@ -113,7 +113,7 @@ def _statement_candidates(
     count_range: tuple[int, int] = GAIT_MOTIF_COUNT_RANGE,
 ) -> list[list[Fraction]]:
     """The statement rhythmic cells (one per phrase bar), COMPUTED from the
-    partition engine (not a table — #0073) and ranked by rhythmic variety (most
+    partition engine (not a table -- #0073) and ranked by rhythmic variety (most
     asymmetric first, D006). Every candidate ATTACKS every strong beat (the dance
     pulse; a fresh chord tone on each, so no passing tone sustains across a strong
     beat to clash with the bass). ``count_range`` defaults to the legacy gait band
@@ -181,7 +181,7 @@ def _phrase_rhythm(
     contrasting SECONDARY statement cell arranged across the bars by the variant's
     seed-drawn rhythm plan (e.g. AABA, ABAB), the last bar always the settled
     cadence cell. This is the rhythmic-architecture variety: the phrase has
-    bar-to-bar rhythmic shape, not a single repeated motif — while every bar
+    bar-to-bar rhythmic shape, not a single repeated motif -- while every bar
     still attacks every strong beat (both cells do), so the bass consonance
     guarantee is untouched. A degenerate plan (or secondary == primary) collapses
     to the single-motif phrase, which stays legal.
@@ -215,7 +215,7 @@ def _phrase_rhythm(
 
 def _arch_offset(i: int, n: int, peak_fraction: Fraction, peak_steps: int) -> int:
     """The phrase arch: diatonic steps the bar-*i* (of *n*) melodic anchor sits
-    above the register base — rising to *peak_steps* near *peak_fraction* of the
+    above the register base -- rising to *peak_steps* near *peak_fraction* of the
     phrase, falling back toward the cadence. A tune rises and returns; it does
     not wander. The peak's height and placement are the seed-drawn variant's, so
     the melodic contour varies by seed."""
@@ -231,7 +231,7 @@ def _arch_offset(i: int, n: int, peak_fraction: Fraction, peak_steps: int) -> in
 
 def _nearest_chord_tone(base_pos: int, target_pos: int, pos_midi) -> int:
     """The chord tone (root/3rd/5th/octave, any octave) whose pitch is nearest
-    *target_pos*'s pitch — the bar's melodic anchor."""
+    *target_pos*'s pitch -- the bar's melodic anchor."""
     cands: set[int] = {
         base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-1, 0, 1)
     }
@@ -274,13 +274,13 @@ def _walk_melody_pitches(
     """The tune's pitch for each onset: the bar opens on its anchor chord tone;
     other STRONG onsets take the chord tone nearest a point between here and the
     next anchor; WEAK onsets step toward the next anchor (a passing/neighbour
-    tone). Stepwise and non-stalling, leaps capped at a sixth — singable. The
+    tone). Stepwise and non-stalling, leaps capped at a sixth -- singable. The
     bass (laid after) is what keeps the vertical consonant and parallel-clean.
 
     `pos_midi` and `chord_base_pos` are THIS bar's (diatonic to its grid slot's
     local key); `next_anchor_midi` is the next bar's anchor already resolved to a
     MIDI pitch in ITS key, so the aim survives a key change at the bar seam (a
-    cadence's dominant prep re-keys the span's final bar — a position cannot be
+    cadence's dominant prep re-keys the span's final bar -- a position cannot be
     interpreted across two keys, but a target pitch can)."""
     positions: list[int] = [anchor_pos]
     n: int = len(onsets)
@@ -331,7 +331,7 @@ def _gait_bass_pos(
     preferred and the line kept stepwise from the previous bass note.
 
     At a span seam *seam_mel_midi* names the melody pitch that SOUNDS at the seam
-    against this (sustained) bass — the span's first melody note at its open, its
+    against this (sustained) bass -- the span's first melody note at its open, its
     last at its close (which may be a weak note under the held last bass, not the
     note on this bass's own onset). The bass is then forced imperfect under that
     seam note (no octave/fifth), so neither span seam can complete a parallel
@@ -396,6 +396,7 @@ def render_gait(
     bar_length: Fraction,
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one gait span (a phrase run of non-cadence bars) to Notes: a
     singable melody over a light, consonant bass. See the module docstring."""
@@ -474,7 +475,7 @@ def render_gait(
     prev_bass_midi: int | None = None
 
     def mel_just_before(when: Fraction) -> int | None:
-        """The melody pitch sounding just before *when* — the last note that
+        """The melody pitch sounding just before *when* -- the last note that
         attacks strictly earlier. This is the melody at the previous common-offset
         vertical against the held previous bass: the parallel check must use IT,
         not the melody at the previous bass's own onset, because a weak melody
@@ -533,7 +534,7 @@ def render_gait(
             # Force the bass imperfect at BOTH span seams so neither can complete
             # a parallel perfect into the abutting cadence stamp: the span's first
             # vertical (the cadence->span seam, against the first melody note) and
-            # its last (the span->cadence seam, against the LAST melody note —
+            # its last (the span->cadence seam, against the LAST melody note --
             # which sounds over this held last bass and may be a weak note past
             # this beat's onset, the case a strong-beat-only guard misses).
             # Mirrors the cross-rep PairBoundary; #0058's seam-veto idea at source.
@@ -556,7 +557,7 @@ def render_gait(
             prev_bass_pos = bpos
             prev_bass_midi = pos_midi(bpos)
 
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2g Gait bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in "
         f"{spec.from_key}: melody (v{mel_voice}) over light bass (v{bass_voice}) "
         f"[variant motif={variant.motif_rank} cad={variant.cadence_rank} "

@@ -1,4 +1,4 @@
-﻿"""HarmonicGrid planner checks (v1_2_plan Phase H item 1).
+"""HarmonicGrid planner checks (v1_2_plan Phase H item 1).
 
 Scenarios are hand-built plans satisfying the ownership invariant the
 formal planner guarantees (every bar owned by exactly one section)."""
@@ -15,11 +15,11 @@ from common.domain import (
     PairedSkeleton,
     SubjectZones,
 )
-from planner.harmonic_planner import (
+from planner.harmonic_planner import plan_harmonic_grid
+from theory.grid_harmony import (
     chord_degrees_in_frame,
     dominant_triad_pcs,
     natural_scale_pcs,
-    plan_harmonic_grid,
     raised_from_chord,
     slot_at,
     spell_line,
@@ -33,7 +33,7 @@ BL: Fraction = Fraction(1)
 
 def _pair(home_key: str = "C") -> GeneratedSubjectPair:
     """Two-bar subject in crotchets: bar 1 outlines I (1-3-5-1),
-    bar 2 outlines V (2-7-2-5) â€” strong-beat degrees 1/5 then 2/2."""
+    bar 2 outlines V (2-7-2-5) -- strong-beat degrees 1/5 then 2/2."""
     subject_degrees: list[int] = [1, 3, 5, 1, 2, 7, 2, 5]
     q: Fraction = Fraction(1, 4)
     return GeneratedSubjectPair(

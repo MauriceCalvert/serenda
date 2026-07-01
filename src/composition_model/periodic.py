@@ -15,7 +15,6 @@ figure-over-bass. That is what turns the binary form into a minuet. See
 docs/Tier3_Design/periodic_probe.md.
 """
 
-import random
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
@@ -54,7 +53,9 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
-from subject_generator.metre import bar_length
+from rng import RngSource
+from theory.metre import bar_length
+from tracer import NULL_TRACER, Tracer
 
 # A binary dance's medial DOUBLE-BAR close is a 2-bar full cadence; the FINAL
 # close may be 2 bars (finale/piana) or the 3-bar grande (template-driven span,
@@ -109,7 +110,7 @@ class PeriodicModel(CompositionModel):
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         return None
 
@@ -126,7 +127,8 @@ class PeriodicModel(CompositionModel):
         metre: tuple[int, int],
         templates_path: Path,
         inversion_interval: int,
-        cadence_rng: "random.Random",
+        cadence_rng: "RngSource",
+        tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
         home_key: str = brief.home_key
         dom_key: str = dominant(home_key)
@@ -204,7 +206,8 @@ class PeriodicModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",
+        content_rng: "RngSource",
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         # The binary spine's spans, then the per-piece seed-driven variety
         # (A005, planner-drawn, replayed deterministically). Two independent
@@ -310,6 +313,7 @@ class PeriodicModel(CompositionModel):
             total_bars=total_bars,
             metre=brief.metre,
             figurations=figurations,
+            tracer=tracer,
         )
         return PlanSections(
             entries=[],
@@ -328,7 +332,7 @@ class PeriodicModel(CompositionModel):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
         # Probe 2: the metric-gait surface -- a phrased melody over a light
         # bass (gait_renderer), filling each non-cadence span. This is the
@@ -344,11 +348,13 @@ class PeriodicModel(CompositionModel):
                 gait_notes: list[Note] = render_melody_core(
                     spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                    tracer=tracer,
                 )
             else:
                 gait_notes = render_gait(
                     spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid,
+                    tracer=tracer,
                 )
             notes.extend(gait_notes)
             tracer.trace_render_section(spec=fg, notes=gait_notes, plan=plan)

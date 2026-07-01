@@ -16,7 +16,7 @@ from subject_generator.gestures import (
 )
 from subject_generator.kopfmotiv import search_kopfmotiv
 from subject_generator.objective import KopfmotivCandidate
-from subject_generator.sg_constants import GESTURE_MODE_CONGRUENCE_WEIGHT
+from theory.sg_constants import GESTURE_MODE_CONGRUENCE_WEIGHT
 
 
 def _make_brief(

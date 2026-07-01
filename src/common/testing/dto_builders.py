@@ -1,0 +1,366 @@
+"""DTO fixture builders for the `common.domain` value contracts (Phase 0).
+
+Each builder constructs a VALID frozen dataclass with obvious defaults and
+accepts keyword overrides, so tests build the data they need here instead of
+re-deriving valid field combinations. A builder never relaxes a DTO invariant:
+the dataclass `__post_init__` asserts stay the falsifier, so a deliberately
+invalid override is rejected by the DTO, not smuggled past it.
+
+Mutable defaults are passed as `None` sentinels and materialised in the body so
+no two calls share a list/dict (the frozen-default trap). See
+docs/Tier2_Architecture/component_interfaces.md Part 4.1.
+"""
+from fractions import Fraction
+
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    EntrySpec,
+    EpisodeSpec,
+    FigurationSpec,
+    FormalPlan,
+    GaitVariant,
+    GeneratedSubjectPair,
+    HarmonicGrid,
+    HarmonicSlot,
+    Instrument,
+    InstrumentProfile,
+    IntervalVocabulary,
+    Note,
+    PairedSkeleton,
+    ResolvedBrief,
+    Scoring,
+    SubjectZones,
+)
+
+_Q: Fraction = Fraction(1, 4)
+
+
+def a_note(
+    *, pitch: int = 60, onset: Fraction = Fraction(0),
+    duration: Fraction = _Q, voice: int = 0, degree: int = 1,
+) -> Note:
+    """A crotchet middle-C in voice 0 (the universal boundary note)."""
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=degree)
+
+
+def a_instrument(
+    *, name: str = "rh", sounding_low: int = 53, sounding_high: int = 89,
+    written_low: int | None = None, written_high: int | None = None,
+    transposition: int = 0, monophonic: bool = True,
+    tessitura_high: int | None = None, tessitura_low: int | None = None,
+    body: str = "harpsichord",
+) -> Instrument:
+    """One keyboard hand (harpsichord RH compass), body-grouped by default."""
+    return Instrument(
+        name=name, sounding_low=sounding_low, sounding_high=sounding_high,
+        written_low=sounding_low if written_low is None else written_low,
+        written_high=sounding_high if written_high is None else written_high,
+        transposition=transposition, monophonic=monophonic,
+        tessitura_high=tessitura_high, tessitura_low=tessitura_low, body=body,
+    )
+
+
+def a_scoring(
+    *, assignments: dict[int, Instrument] | None = None,
+    preferences: dict[int, str] | None = None,
+) -> Scoring:
+    """A two-voice harpsichord (RH 53-89, LH 29-65) sharing one body."""
+    return Scoring(
+        assignments=assignments if assignments is not None else {
+            0: a_instrument(name="rh", sounding_low=53, sounding_high=89),
+            1: a_instrument(name="lh", sounding_low=29, sounding_high=65),
+        },
+        preferences=preferences if preferences is not None else {0: "high", 1: "low"},
+    )
+
+
+def a_slot(
+    *, start: Fraction = Fraction(0), end: Fraction = Fraction(1),
+    local_key: str = "C", function: str = "T", numeral: str = "I",
+    root_pc: int = 0, chord_pcs: frozenset[int] | None = None,
+    raised_natural_pcs: frozenset[int] | None = None,
+    is_dominant_prep: bool = False,
+) -> HarmonicSlot:
+    """A one-whole-note tonic slot in C major."""
+    return HarmonicSlot(
+        start=start, end=end, local_key=local_key, function=function,
+        numeral=numeral, root_pc=root_pc,
+        chord_pcs=chord_pcs if chord_pcs is not None else frozenset({0, 4, 7}),
+        raised_natural_pcs=(
+            raised_natural_pcs if raised_natural_pcs is not None else frozenset()
+        ),
+        is_dominant_prep=is_dominant_prep,
+    )
+
+
+def a_grid(*, slots: tuple[HarmonicSlot, ...] | None = None) -> HarmonicGrid:
+    """A grid of a single tonic slot."""
+    return HarmonicGrid(slots=slots if slots is not None else (a_slot(),))
+
+
+def a_arc(
+    *, climax_bar: int = 4, tension_curve: list[float] | None = None,
+    register_apex_upper: int = 84, register_apex_lower: int = 48,
+) -> DramaturgicArc:
+    """An eight-bar flat-tension arc peaking mid-piece."""
+    return DramaturgicArc(
+        climax_bar=climax_bar,
+        tension_curve=tension_curve if tension_curve is not None else [0.5] * 8,
+        register_apex_upper=register_apex_upper,
+        register_apex_lower=register_apex_lower,
+    )
+
+
+def a_entry_spec(
+    *, bar: int = 1, local_key: str = "C", lead_voice: int = 0,
+    treatment: str = "statement",
+    register: dict[int, tuple[int, int]] | None = None,
+    delay: Fraction | None = None, entry_bars: int = 1,
+    octaves: dict[int, list[int]] | None = None,
+) -> EntrySpec:
+    """A bar-1 statement of the subject in voice 0."""
+    return EntrySpec(
+        bar=bar, local_key=local_key, lead_voice=lead_voice, treatment=treatment,
+        register=register if register is not None else {0: (60, 84), 1: (36, 60)},
+        delay=delay, entry_bars=entry_bars,
+        octaves=octaves if octaves is not None else {0: [0], 1: [0]},
+    )
+
+
+def a_skeleton(
+    *, upper_degrees: tuple[int, ...] = (1, 2, 3),
+    upper_durations: tuple[Fraction, ...] = (_Q, _Q, _Q),
+    upper_pitch_levels: tuple[int, ...] = (0, 1, 2),
+    lower_degrees: tuple[int, ...] = (1, 7, 1),
+    lower_durations: tuple[Fraction, ...] = (_Q, _Q, _Q),
+    lower_pitch_levels: tuple[int, ...] = (0, -1, 0),
+    total_duration: Fraction = Fraction(3, 4),
+    source: str = "kopfmotiv",
+    lower_onset_offset: Fraction = Fraction(0),
+) -> PairedSkeleton:
+    """A three-note two-voice statement skeleton (the de-paired solver input)."""
+    return PairedSkeleton(
+        upper_degrees=upper_degrees, upper_durations=upper_durations,
+        upper_pitch_levels=upper_pitch_levels, lower_degrees=lower_degrees,
+        lower_durations=lower_durations, lower_pitch_levels=lower_pitch_levels,
+        total_duration=total_duration, source=source,
+        lower_onset_offset=lower_onset_offset,
+    )
+
+
+def a_episode_spec(
+    *, start_bar: int = 1, bars: int = 2, from_key: str = "C", to_key: str = "G",
+    lead_voice: int = 0, skeleton: PairedSkeleton | None = None,
+    transposition_interval: int = -1, repetition_count: int = 2,
+    fragmentation_schedule: tuple[int, ...] = (3, 3),
+    transform_schedule: tuple[str, ...] = ("original", "original"),
+    follower_transform_schedule: tuple[str, ...] = ("original", "original"),
+    register: dict[int, tuple[int, int]] | None = None,
+    opening_octave: dict[int, int] | None = None,
+    pl_offset: int = 0, exchange_at: int | None = None,
+    target_pitch_level: tuple[int, int] | None = None,
+) -> EpisodeSpec:
+    """A two-bar sequential episode C->G over the default skeleton."""
+    return EpisodeSpec(
+        start_bar=start_bar, bars=bars, from_key=from_key, to_key=to_key,
+        lead_voice=lead_voice,
+        skeleton=skeleton if skeleton is not None else a_skeleton(),
+        transposition_interval=transposition_interval,
+        repetition_count=repetition_count,
+        fragmentation_schedule=fragmentation_schedule,
+        transform_schedule=transform_schedule,
+        follower_transform_schedule=follower_transform_schedule,
+        register=register if register is not None else {0: (60, 84), 1: (36, 60)},
+        opening_octave=opening_octave if opening_octave is not None else {0: 5, 1: 3},
+        pl_offset=pl_offset, exchange_at=exchange_at,
+        target_pitch_level=target_pitch_level,
+    )
+
+
+def a_figuration_spec(
+    *, start_bar: int = 1, bars: int = 2, from_key: str = "C", lead_voice: int = 0,
+    progression: tuple[int, ...] | None = None,
+    gait_variant: GaitVariant | None = None, melody_develops: bool = False,
+    lead_role: str = "soprano",
+) -> FigurationSpec:
+    """A two-bar prelude figuration span over a tonic-only progression."""
+    return FigurationSpec(
+        start_bar=start_bar, bars=bars, from_key=from_key, lead_voice=lead_voice,
+        progression=progression if progression is not None else tuple([1] * bars),
+        gait_variant=gait_variant, melody_develops=melody_develops,
+        lead_role=lead_role,
+    )
+
+
+def a_cadence_spec(
+    *, bar: int = 8, cadence_type: str = "PAC", local_key: str = "C",
+    suspension: str | None = None, bars: int = 2,
+    octaves: dict[int, list[int]] | None = None, template: str | None = None,
+    slot: str | None = None, strength: int | None = None,
+    tells: tuple[str, ...] = (),
+) -> CadenceSpec:
+    """A two-bar perfect authentic cadence in C at bar 8."""
+    return CadenceSpec(
+        bar=bar, cadence_type=cadence_type, local_key=local_key,
+        suspension=suspension, bars=bars,
+        octaves=octaves if octaves is not None else {0: [0, 0], 1: [0, 0]},
+        template=template, slot=slot, strength=strength, tells=tells,
+    )
+
+
+def a_variant(
+    *, motif_rank: int = 0, secondary_rank: int = 0, rhythm_plan_rank: int = 0,
+    cadence_rank: int = 0, peak_fraction: Fraction = Fraction(1, 2),
+    peak_steps: int = 3, head_name: str = "", head_intervals: tuple[int, ...] = (),
+    head_durations: tuple[Fraction, ...] = (), contour: str = "arch",
+    register_offset: int = 0, register_targets: tuple[int, ...] = (),
+    bass_targets: tuple[int, ...] = (), density: int = 0,
+) -> GaitVariant:
+    """The legacy-gait variant (empty head selects the legacy path)."""
+    return GaitVariant(
+        motif_rank=motif_rank, secondary_rank=secondary_rank,
+        rhythm_plan_rank=rhythm_plan_rank, cadence_rank=cadence_rank,
+        peak_fraction=peak_fraction, peak_steps=peak_steps, head_name=head_name,
+        head_intervals=head_intervals, head_durations=head_durations,
+        contour=contour, register_offset=register_offset,
+        register_targets=register_targets, bass_targets=bass_targets,
+        density=density,
+    )
+
+
+def a_zones(
+    *, kopfmotiv_end: int = 2, fortspinnung_end: int = 4, kadenz_end: int = 6,
+    codetta_end: int | None = None,
+) -> SubjectZones:
+    """Subject zone boundaries for the default six-note pair."""
+    return SubjectZones(
+        kopfmotiv_end=kopfmotiv_end, fortspinnung_end=fortspinnung_end,
+        kadenz_end=kadenz_end, codetta_end=codetta_end,
+    )
+
+
+def a_pair(
+    *, subject_degrees: list[int] | None = None,
+    subject_durations: list[Fraction] | None = None,
+    answer_degrees: list[int] | None = None,
+    answer_durations: list[Fraction] | None = None, answer_type: str = "tonal",
+    cs1_degrees: list[int] | None = None, cs1_durations: list[Fraction] | None = None,
+    subject_pitch_levels: list[int] | None = None,
+    cs1_pitch_levels: list[int] | None = None, zones: SubjectZones | None = None,
+    home_key: str = "C", metre: tuple[int, int] = (4, 4),
+) -> GeneratedSubjectPair:
+    """A two-voice (cs2 absent) generated subject pair in C major."""
+    return GeneratedSubjectPair(
+        subject_degrees=subject_degrees if subject_degrees is not None else [1, 2, 3, 1],
+        subject_durations=(
+            subject_durations if subject_durations is not None else [_Q, _Q, _Q, _Q]
+        ),
+        answer_degrees=answer_degrees if answer_degrees is not None else [5, 6, 7, 5],
+        answer_durations=(
+            answer_durations if answer_durations is not None else [_Q, _Q, _Q, _Q]
+        ),
+        answer_type=answer_type,
+        cs1_degrees=cs1_degrees if cs1_degrees is not None else [1, 7, 1, 3],
+        cs1_durations=cs1_durations if cs1_durations is not None else [_Q, _Q, _Q, _Q],
+        cs2_degrees=None, cs2_durations=None,
+        subject_pitch_levels=(
+            subject_pitch_levels if subject_pitch_levels is not None else [0, 1, 2, 0]
+        ),
+        cs1_pitch_levels=(
+            cs1_pitch_levels if cs1_pitch_levels is not None else [0, -1, 0, 2]
+        ),
+        cs2_pitch_levels=None,
+        zones=zones if zones is not None else a_zones(),
+        home_key=home_key, metre=metre,
+    )
+
+
+def a_instrument_profile(
+    *, name: str = "harpsichord", max_leap: int = 12, requires_rest: bool = False,
+    breath_unit: Fraction | None = None,
+) -> InstrumentProfile:
+    """The keyboard melodic profile (no breath, wide leap ceiling)."""
+    return InstrumentProfile(
+        name=name, max_leap=max_leap, requires_rest=requires_rest,
+        breath_unit=breath_unit,
+    )
+
+
+def a_interval_vocab(
+    *, step_bias: float = 0.7, max_leap_semitones: int = 12,
+    ascending_bias: float = 0.5, chromaticism: str = "none",
+    min_characteristic_leap_semitones: int = 3,
+) -> IntervalVocabulary:
+    """A stepwise-leaning diatonic interval vocabulary."""
+    return IntervalVocabulary(
+        step_bias=step_bias, max_leap_semitones=max_leap_semitones,
+        ascending_bias=ascending_bias, chromaticism=chromaticism,
+        min_characteristic_leap_semitones=min_characteristic_leap_semitones,
+    )
+
+
+def a_brief(
+    *, genre: str = "invention", affect: str = "neutral", mode: str = "major",
+    home_key: str = "C", subject_key_path: list[str] | None = None,
+    answer_key_path: list[str] | None = None, archetype: str = "balanced",
+    metre: tuple[int, int] = (4, 4), voice_count: int = 2,
+    subject_length_bars: int = 2, inversion_distances: list[int] | None = None,
+    stretto: str = "none", opening_degree: int = 1, harmonic_rhythm: str = "bar",
+    scope: str = "short", opening_octave: int = 5, codetta: str = "none",
+    subject_modulates: bool = False, answer_interval: int = 5,
+    exordium: str = "standard_exposition",
+    instrument_profile: InstrumentProfile | None = None, seed: int = 0,
+    sequenceability_weight: float = 0.5, rhythmic_archetype: str = "even",
+    notes_per_bar: tuple[int, int] = (4, 8), contour: str = "arch",
+    interval_vocabulary: IntervalVocabulary | None = None,
+    composition_model: str = "imitative",
+) -> ResolvedBrief:
+    """A short two-voice C-major invention brief (the imitative default)."""
+    return ResolvedBrief(
+        genre=genre, affect=affect, mode=mode, home_key=home_key,
+        subject_key_path=subject_key_path if subject_key_path is not None else ["C", "G"],
+        answer_key_path=answer_key_path, archetype=archetype, metre=metre,
+        voice_count=voice_count, subject_length_bars=subject_length_bars,
+        inversion_distances=(
+            inversion_distances if inversion_distances is not None else [7]
+        ),
+        stretto=stretto, opening_degree=opening_degree,
+        harmonic_rhythm=harmonic_rhythm, scope=scope, opening_octave=opening_octave,
+        codetta=codetta, subject_modulates=subject_modulates,
+        answer_interval=answer_interval, exordium=exordium,
+        instrument_profile=(
+            instrument_profile if instrument_profile is not None
+            else a_instrument_profile()
+        ),
+        seed=seed, sequenceability_weight=sequenceability_weight,
+        rhythmic_archetype=rhythmic_archetype, notes_per_bar=notes_per_bar,
+        contour=contour,
+        interval_vocabulary=(
+            interval_vocabulary if interval_vocabulary is not None
+            else a_interval_vocab()
+        ),
+        composition_model=composition_model,
+    )
+
+
+def a_plan(
+    *, genre: str = "invention", voice_count: int = 2, total_bars: int = 8,
+    bar_length: Fraction = Fraction(1), entries: list[EntrySpec] | None = None,
+    episodes: list[EpisodeSpec] | None = None,
+    cadences: list[CadenceSpec] | None = None, arc: DramaturgicArc | None = None,
+    harmonic_grid: HarmonicGrid | None = None, coverage_validated: bool = True,
+    figurations: list[FigurationSpec] | None = None,
+) -> FormalPlan:
+    """A short imitative formal plan with one entry and a closing cadence."""
+    return FormalPlan(
+        genre=genre, voice_count=voice_count, total_bars=total_bars,
+        bar_length=bar_length,
+        entries=entries if entries is not None else [a_entry_spec()],
+        episodes=episodes if episodes is not None else [],
+        cadences=cadences if cadences is not None else [a_cadence_spec()],
+        arc=arc if arc is not None else a_arc(),
+        harmonic_grid=harmonic_grid if harmonic_grid is not None else a_grid(),
+        coverage_validated=coverage_validated,
+        figurations=figurations if figurations is not None else [],
+    )

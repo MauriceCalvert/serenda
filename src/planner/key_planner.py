@@ -1,15 +1,15 @@
 """Key journey bar allocation and key arithmetic utilities.
 
 The KEYS of the journey come from the resolved brief
-(ResolvedBrief.subject_key_path — single source of truth, L017);
+(ResolvedBrief.subject_key_path -- single source of truth, L017);
 this module owns only their placement in time. Spec:
 docs/Tier4_Specs/key_planner.md.
 """
 
 import logging
-import random
 
-from subject_generator.harmony import KEY_PC, parse_key
+from rng import RngSource
+from theory.harmony import KEY_PC, parse_key
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ ARRIVAL_JITTER_MAX: int = 2
 def allocate_key_bars(
     keys: list[str],
     total_bars: int,
-    jitter_rng: "random.Random | None" = None,
+    jitter_rng: "RngSource | None" = None,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 
@@ -40,7 +40,7 @@ def allocate_key_bars(
     jitter_rng (v1.3 item 1, OD-1 tier 1): when given, every arrival
     after the first shifts by a draw in [-2, +2], then the journey is
     re-clamped to stay strictly ascending with at least
-    MIN_KEY_AREA_BARS per area — the proportions become a centre, not
+    MIN_KEY_AREA_BARS per area -- the proportions become a centre, not
     a stamp.
     """
     assert total_bars >= MIN_JOURNEY_BARS, (

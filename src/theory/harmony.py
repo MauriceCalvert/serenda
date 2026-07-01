@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CONSONANT_INTERVAL_CLASSES,
     MAJOR_SEMITONES,
     MINOR_SEMITONES,
@@ -34,7 +34,7 @@ __all__ = [
 def compute_variable_intervals(distances: list[int]) -> frozenset[int]:
     """Return intervals that are consonant in the original but dissonant after inversion.
 
-    Variable intervals (Taneyev §6.5) are diatonic interval classes m (mod 7)
+    Variable intervals (Taneyev S6.5) are diatonic interval classes m (mod 7)
     where m is consonant but (dist - m) % 7 is dissonant, or vice versa.
     Uses the same derivative formula as safe_intervals_for_distance.
     """
@@ -304,7 +304,6 @@ def line_seats_in_compass(
     (`max_diatonic_span_for_semitones`, whose slack guarantees seating in any
     key); this function is the precise check the #0098 falsifiability fixture
     uses to exhibit the old over-wide subject the budget must now forbid."""
-    from subject_generator.subject_writer import degrees_to_midi_with_octave
     lo, hi = compass
     assert lo < hi, f"compass {compass} must have lo < hi"
     # Realise at a reference octave, then test every 12-semitone shift: the
@@ -333,7 +332,7 @@ MAX_SEAT_OCTAVE_SHIFT: int = 8
 
 
 def parse_key(key: str) -> tuple[int, str]:
-    """Return (root_pitch_class, mode) from a sérenda key string."""
+    """Return (root_pitch_class, mode) from a serenda key string."""
     if key.endswith("m") and len(key) > 1:
         root, mode = key[:-1], "minor"
     else:
@@ -356,6 +355,43 @@ def diatonic_pos_to_midi(
     return (octave + 1) * 12 + pc
 
 
+def degrees_to_midi_with_octave(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    opening_degree: int,
+    opening_octave: int,
+) -> list[int]:
+    """Convert degrees + explicit pitch levels to MIDI. L025-compliant: no proximity.
+
+    Hoisted from subject_writer (component_refactor_plan.md Phase 1) so the pure
+    degree->MIDI helper lives with the scale/key arithmetic it uses and theory
+    no longer reaches into the writer/imitative path. Byte-identical: each note
+    is `diatonic_pos_to_midi(pos=opening + pl, ...)`, the same octave-corrected
+    arithmetic the old local `_pc_and_octave_to_midi` performed."""
+    assert len(degrees) == len(pitch_levels), (
+        f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
+    )
+    root_pc, mode = parse_key(home_key)
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    base_pos: int = opening_octave * 7 + (opening_degree - 1)
+    result: list[int] = []
+    for deg, pl in zip(degrees, pitch_levels):
+        abs_pos: int = base_pos + pl
+        assert (abs_pos % 7) + 1 == deg, (
+            f"Pitch level inconsistency: degree={deg}, pitch_level={pl}, "
+            f"opening=({opening_degree}, oct {opening_octave}), "
+            f"expected degree={(abs_pos % 7) + 1}"
+        )
+        midi: int = diatonic_pos_to_midi(pos=abs_pos, root_pc=root_pc, scale=scale)
+        assert 0 <= midi <= 127, (
+            f"MIDI {midi} out of range: degree={deg}, octave={abs_pos // 7}, "
+            f"key={home_key}"
+        )
+        result.append(midi)
+    return result
+
+
 def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
     """Merge contiguous equal-pitch pairs whose second note attacks on a
     strong beat into one held note (a suspension tie).
@@ -375,7 +411,7 @@ def tie_suspensions(notes: list, metre: tuple[int, int]) -> list:
     returned unchanged, so the merge is byte-identical off the
     suspension path."""
     from common.domain import Note
-    from subject_generator.metre import is_strong_beat_onset
+    from theory.metre import is_strong_beat_onset
 
     by_voice: dict[int, list] = {}
     for n in notes:

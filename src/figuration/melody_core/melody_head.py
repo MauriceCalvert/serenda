@@ -13,7 +13,7 @@ Called in the PLANNER (``PeriodicModel.build_sections``), where the seeded
 throws at source (L021: a degrading fallback is a sin); never enumerate.
 """
 
-import random
+import typing
 from fractions import Fraction
 from pathlib import Path
 
@@ -21,6 +21,7 @@ import yaml
 
 from common.constants import MELODY_HEAD_COMPOSERS, MELODY_HEAD_VOCAB_DIR
 from common.domain import ResolvedBrief
+from rng import RngSource
 from subject_generator.gestures import GestureSeed
 
 _TENTHS: int = 10  # a mined interval encodes diatonic_degree * 10 + accidental
@@ -99,16 +100,50 @@ def _load_pool(composers: tuple[str, ...]) -> list[GestureSeed]:
     return seeds
 
 
+class GestureVocab(typing.Protocol):
+    """The mined head-gesture pool the melody core draws its opening motif from
+    (Phase 3 service port). Injected into ``choose_head`` as a parameter
+    defaulting to ``DEFAULT_GESTURE_VOCAB``; a test passes a ``FakeGestureVocab``
+    built over a small known table. Fronts the module-global ``_pool_cache`` /
+    YAML-reading ``_load_pool`` so the pure head choice no longer reaches a
+    first-call file read (the isolation blocker, component_interfaces.md 4.2 A).
+
+    ``head_seeds`` returns the unioned, diatonic-only, reach-capped seed pool
+    for *composers* -- the exact contract ``_load_pool`` already honours. The
+    port carries only the vocabulary provider; the mode-congruence draw stays in
+    ``choose_head`` (it is pure planner logic, not a service boundary)."""
+
+    def head_seeds(self, composers: tuple[str, ...]) -> list[GestureSeed]: ...
+
+
+class _PoolGestureVocab:
+    """The production ``GestureVocab``: delegates to ``_load_pool``, keeping the
+    process-lifetime ``_pool_cache`` module-global behind it. Stateless (the
+    cache it fronts is module-level), so one shared instance is safe -- the same
+    pattern as ``NULL_TRACER``."""
+
+    def head_seeds(self, composers: tuple[str, ...]) -> list[GestureSeed]:
+        return _load_pool(composers)
+
+
+# The shared production gesture vocab the melody core defaults to (stateless: it
+# fronts the module-global _pool_cache, so one instance is safe to share).
+DEFAULT_GESTURE_VOCAB: _PoolGestureVocab = _PoolGestureVocab()
+
+
 def choose_head(
     *,
     brief: ResolvedBrief,
     span_bars: int,
     bl: Fraction,
-    rng: random.Random,
+    rng: RngSource,
+    vocab: GestureVocab = DEFAULT_GESTURE_VOCAB,
 ) -> GestureSeed:
     """One mined head, preferring the piece's mode habitat. ``span_bars``/``bl``
-    are reserved (the mined heads are budget-agnostic)."""
-    seeds: list[GestureSeed] = _load_pool(MELODY_HEAD_COMPOSERS)
+    are reserved (the mined heads are budget-agnostic). ``vocab`` is the injected
+    head-gesture pool provider; production defaults to ``DEFAULT_GESTURE_VOCAB``
+    (fronts ``_load_pool``), a test injects a ``FakeGestureVocab``."""
+    seeds: list[GestureSeed] = vocab.head_seeds(MELODY_HEAD_COMPOSERS)
     assert seeds, (
         f"mined head pool empty for {MELODY_HEAD_COMPOSERS} -- a vocab bug, not a "
         f"fallback (L021); mine more heads, never enumerate"

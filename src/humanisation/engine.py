@@ -9,7 +9,7 @@ ready for the MIDI writer.
 Determinism: every shipped stage is a pure function of the input notes, the
 profile, and the supplied structure, so identical inputs yield identical
 output today. This is a property of the current models, not a constraint A005
-imposes on this layer — the 2026-06-22 operator ruling holds A005 bounds the
+imposes on this layer -- the 2026-06-22 operator ruling holds A005 bounds the
 engraved music, not the performance pass, so a render-time RNG stage (drift /
 touch variation) may be added here later (plan C3).
 """
@@ -182,3 +182,93 @@ def humanise_with_labels(
     labels: dict[int, dict[int, str]] = _articulation_labels(
         base_perf=base_perf, shaped=perf, contexts=contexts)
     return performed, labels
+
+
+class Humaniser(Protocol):
+    """The expressive-performance pass behind the `.mid` render (Phase 2 shell
+    port). Injected as a parameter defaulting to `REAL_HUMANISER`; the driver
+    threads it from the compose edge, a test passes an `IdentityHumaniser`.
+    Drawn ON the pure-core / shell line (A008): humanisation runs PAST the
+    engraving boundary and shapes only the rendered `.mid`, NEVER the engraved
+    `.note` -- so it is the one sanctioned home for a render-time RNG (the A005
+    exception, 2026-06-22). Signature is exactly `humanise_with_labels`."""
+
+    def humanise_with_labels(
+        self,
+        notes: Sequence[SourceNote],
+        base_velocity: Mapping[int, int],
+        profile: HumanisationProfile,
+        metre: tuple[int, int],
+        tempo_bpm: int,
+        bar_length: Fraction,
+        phrases: Sequence[PhraseSpan],
+        thematic_spans: Sequence[tuple[float, float]] = (),
+        intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+    ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]: ...
+
+
+class _RealHumaniser:
+    """The shipped `Humaniser`: delegates to the module-level engine functions,
+    so the free `humanise` / `humanise_with_labels` stay the library entry
+    points while the driver injects an object. A stateless singleton
+    (`REAL_HUMANISER`), mirroring the `NULL_TRACER` pattern."""
+
+    def humanise_with_labels(
+        self,
+        notes: Sequence[SourceNote],
+        base_velocity: Mapping[int, int],
+        profile: HumanisationProfile,
+        metre: tuple[int, int],
+        tempo_bpm: int,
+        bar_length: Fraction,
+        phrases: Sequence[PhraseSpan],
+        thematic_spans: Sequence[tuple[float, float]] = (),
+        intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+    ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
+        return humanise_with_labels(
+            notes=notes, base_velocity=base_velocity, profile=profile,
+            metre=metre, tempo_bpm=tempo_bpm, bar_length=bar_length,
+            phrases=phrases, thematic_spans=thematic_spans, intensity=intensity,
+        )
+
+
+# The shipped humaniser the render path defaults to (stateless, safe to share).
+REAL_HUMANISER: _RealHumaniser = _RealHumaniser()
+
+
+class IdentityHumaniser:
+    """A no-shaping `Humaniser`: returns every note at its per-voice BASE
+    velocity, on the tick grid, with EMPTY articulation labels -- the render
+    path's identity element (analogous to NullTracer). Lets the `.mid` write
+    path be exercised with no performance modelling: no timing/dynamics/
+    articulation, no profile use, no render-time RNG. Onset/duration are
+    quantised to the same tick grid the real engine and the writer expect, so
+    the events are writer-valid; only the expressive shaping is dropped."""
+
+    def humanise_with_labels(
+        self,
+        notes: Sequence[SourceNote],
+        base_velocity: Mapping[int, int],
+        profile: HumanisationProfile,
+        metre: tuple[int, int],
+        tempo_bpm: int,
+        bar_length: Fraction,
+        phrases: Sequence[PhraseSpan],
+        thematic_spans: Sequence[tuple[float, float]] = (),
+        intensity: float = HUMANISATION_DEFAULT_INTENSITY,
+    ) -> tuple[list[HumanisedNote], dict[int, dict[int, str]]]:
+        performed: list[HumanisedNote] = []
+        for note in notes:
+            assert note.voice in base_velocity, (
+                f"IdentityHumaniser: no base velocity for voice {note.voice}; "
+                f"supply one per voice"
+            )
+            performed.append(HumanisedNote(
+                pitch=note.pitch,
+                onset=_to_fraction(float(note.onset)),
+                duration=_to_fraction(float(note.duration)),
+                voice=note.voice,
+                velocity=base_velocity[note.voice],
+            ))
+        performed.sort(key=lambda n: (n.onset, n.voice))
+        return performed, {}

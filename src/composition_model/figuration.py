@@ -1,4 +1,4 @@
-"""The figuration composition_model — the prelude (figure over a bass).
+"""The figuration composition_model -- the prelude (figure over a bass).
 
 All-figuration, no subject: a continuous figure spun over a progression-
 driven harmonic spine (prelude_probe.md). Genres: prelude, moto perpetuo,
@@ -6,7 +6,6 @@ toccata figuration. This strategy holds the behaviour that used to live
 behind `is_figuration` in brief_resolver, formal_planner and driver.
 """
 
-import random
 from fractions import Fraction
 from pathlib import Path
 
@@ -28,6 +27,8 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.progression_planner import plan_figuration_progression
+from rng import RngSource
+from tracer import NULL_TRACER, Tracer
 
 # A span must be at least this many bars to host a figure trade (finding
 # #0072): a running passage that passes to the other hand needs room, so a
@@ -41,7 +42,7 @@ def _span(
     start_bar: int, bars: int, from_key: str, lead_role: str,
 ) -> FigurationSpec:
     """One figuration span carrying its model-supplied through-composed
-    progression — the descending circle of fifths sized to the span
+    progression -- the descending circle of fifths sized to the span
     (progression_planner.plan_figuration_progression). *lead_role* selects which
     register runs the figure this span (finding #0072): "soprano" (the default,
     figure high over a slow line below) or "bass" (figure low under a slow line
@@ -61,7 +62,7 @@ def _assign_lead_roles(
     span leads from the soprano (byte-identical to the pre-trade engine). With
     trading ON the figure TRADES between the hands across sections: the prelude
     opens in the bright soprano register and the lead flips at each span that is
-    long enough to host a real running passage (a trade needs room — a one-bar
+    long enough to host a real running passage (a trade needs room -- a one-bar
     span inherits the prior role rather than flipping for a single bar, so the
     placement follows the section BUDGET, not a blind per-index toggle, D005).
 
@@ -90,9 +91,9 @@ def _figuration_spans(
 ) -> list[FigurationSpec]:
     """The figuration body: maximal runs of non-cadence bars, split at
     key-journey boundaries so each span sounds in ONE local key
-    (prelude_probe.md §4.3). Covers every non-cadence bar from bar 1; the
+    (prelude_probe.md S4.3). Covers every non-cadence bar from bar 1; the
     cadence stamps own the rest. *figure_trading* defaults False (no trade) so
-    the shared callers — the periodic gait model reuses this span-splitter — stay
+    the shared callers -- the periodic gait model reuses this span-splitter -- stay
     byte-identical; only the prelude opts in. Each span carries its own
     through-composed
     progression (see _span) and its register lead role (see _assign_lead_roles,
@@ -163,8 +164,8 @@ class FigurationModel(CompositionModel):
         seed: int,
         scope: str,
     ) -> list[str]:
-        # Figuration key plan (prelude_probe.md §4): no subject/answer
-        # exposition pair — a tonic-framed development route. The route is
+        # Figuration key plan (prelude_probe.md S4): no subject/answer
+        # exposition pair -- a tonic-framed development route. The route is
         # the genre's development_journey_* if it ships one, else the minimal
         # I -> V -> I prelude arc.
         dev_journey: list[str] = merged.get(
@@ -183,10 +184,10 @@ class FigurationModel(CompositionModel):
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
-        self, *, brief: ResolvedBrief, tracer: object,
+        self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         # The figuration model opens cold on figuration: no subject is
-        # generated or stated (prelude_probe.md §4, PD-2).
+        # generated or stated (prelude_probe.md S4, PD-2).
         return None
 
     # --- Seam 2: plan --------------------------------------------------------
@@ -201,8 +202,9 @@ class FigurationModel(CompositionModel):
         cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]],
         total_bars: int,
-        content_rng: "random.Random",  # no surface variety here; the prelude
+        content_rng: "RngSource",  # no surface variety here; the prelude
                                        # renders a figure, not a seed-varying tune
+        tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
@@ -219,6 +221,7 @@ class FigurationModel(CompositionModel):
             total_bars=total_bars,
             metre=brief.metre,
             figurations=figurations,
+            tracer=tracer,
         )
         return PlanSections(
             entries=[],
@@ -237,18 +240,18 @@ class FigurationModel(CompositionModel):
         pair: GeneratedSubjectPair | None,
         scoring: Scoring,
         bar_length: Fraction,
-        tracer: object,
+        tracer: Tracer,
     ) -> list[Note]:
-        # The figuration body (prelude_probe.md §4.5, prelude_full.md): figure
+        # The figuration body (prelude_probe.md S4.5, prelude_full.md): figure
         # over a voice-led bass, realised from the progression grid. Each span's
         # rhythm is COMPUTED per bar from a musical budget (finding #0073), so no
-        # cross-span cursor is needed — variety emerges from the arc and harmony.
+        # cross-span cursor is needed -- variety emerges from the arc and harmony.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
             figuration_notes: list[Note] = render_figuration(
                 spec=fg, scoring=scoring, bar_length=bar_length,
                 metre=brief.metre, harmonic_grid=plan.harmonic_grid,
-                figure_family=brief.figure_family,
+                figure_family=brief.figure_family, tracer=tracer,
             )
             notes.extend(figuration_notes)
             tracer.trace_render_section(spec=fg, notes=figuration_notes, plan=plan)

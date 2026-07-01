@@ -9,7 +9,7 @@ feasibility where none exists (degrees a 2nd apart admit no consonant CS).
 
 from fractions import Fraction
 
-from subject_generator.harmony import consonant_cs_degrees
+from theory.harmony import consonant_cs_degrees
 from subject_generator.countersubject import double_counterpoint_dud_beats
 from subject_generator.solver import FixedVoice
 

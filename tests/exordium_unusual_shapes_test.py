@@ -26,10 +26,10 @@ from exordium.exordium_recipe import _answer_pitch_levels
 from subject_generator.answer_generator import generate_answer
 from subject_generator.continuation import _semitones_to_diatonic_leap
 from subject_generator.countersubject import generate_countersubject
-from subject_generator.harmony import compute_pitch_levels
+from theory.harmony import compute_pitch_levels
 from subject_generator.layer1_harmony import build_harmonic_skeleton
-from subject_generator.metre import bar_length, build_onset_list
-from subject_generator.sg_constants import (
+from theory.metre import bar_length, build_onset_list
+from theory.sg_constants import (
     ASCENDING_BONUS,
     FIGURE_WEIGHT,
     LEAP_BONUS,

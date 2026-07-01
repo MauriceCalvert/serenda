@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     FORT_MIN_NOTES,
     KAD_MIN_NOTES,
     KM_MAX_NOTES_OFFSET,
@@ -15,7 +15,7 @@ from subject_generator.sg_constants import (
     MIN_CLOSING_DURATION,
     VALID_DURATIONS,
 )
-from subject_generator.metre import (
+from theory.metre import (
     bar_length as compute_bar_length,
     is_strong_beat_onset,
 )
@@ -247,7 +247,7 @@ def _order_kopfmotiv(
         palindrome = list(reversed(left)) + right
         _add(palindrome)
 
-    # Uniform: all equal — only if the multiset is actually uniform.
+    # Uniform: all equal -- only if the multiset is actually uniform.
     if len(set(multiset)) == 1:
         _add(list(multiset))
 
@@ -288,7 +288,7 @@ def _order_fortspinnung(
     When max_orderings is set, groups permutations by the position of
     their longest note and picks one representative per position.
     This ensures the output contains orderings with the longest note
-    at the start, middle, and end — not always in one place.
+    at the start, middle, and end -- not always in one place.
 
     Uses a next-permutation algorithm to iterate distinct permutations
     in O(n) per step, avoiding the factorial blowup of itertools.permutations.
@@ -479,7 +479,7 @@ def enumerate_km_rhythm_patterns(
     """Return kopfmotiv rhythm patterns from curated templates only.
 
     Templates are loaded from km_rhythm_templates.yaml, keyed by
-    rhythmic_archetype.  Each template defines a rhythmic CHARACTER —
+    rhythmic_archetype.  Each template defines a rhythmic CHARACTER --
     enumeration is not used because it produces anonymous patterns that
     drown out distinctive ones in scoring.
 
@@ -589,7 +589,7 @@ def enumerate_rhythm_patterns(
                     continue
                 orderings: list[list[Fraction]] = _order_kopfmotiv(multiset=ms)
             elif zone == "kadenz":
-                # Kadenz sorts ascending — last note is max(ms).
+                # Kadenz sorts ascending -- last note is max(ms).
                 # Reject multisets whose longest note < MIN_CLOSING_DURATION.
                 if max(ms) < MIN_CLOSING_DURATION:
                     continue

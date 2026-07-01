@@ -3,11 +3,11 @@
 import random
 
 from common.domain import ResolvedBrief
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     MAJOR_PROGRESSIONS,
     MINOR_PROGRESSIONS,
 )
-from subject_generator.metre import slots_per_bar
+from theory.metre import slots_per_bar
 
 __all__ = ["build_harmonic_skeleton"]
 

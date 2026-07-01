@@ -1,4 +1,4 @@
-﻿"""Tests for episode_renderer helpers (#0017 knot decoupling,
+"""Tests for episode_renderer helpers (#0017 knot decoupling,
 #0019 dotted-snap protection)."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from episode.rhythm_transform import (
     TransformedGrid,
     apply_transform,
 )
-from subject_generator.harmony import MAJOR_SCALE_ST
+from theory.harmony import MAJOR_SCALE_ST
 
 
 METRE: tuple[int, int] = (4, 4)
@@ -96,7 +96,7 @@ class CheckDottedSnapProtection:
 
     def check_equal_halving_of_dotted_base_keeps_the_snap(self) -> None:
         # The #0019 root cause (seed 13 bar 8): an "equal" n=2 split
-        # of a dotted base (3/8) produced 3/16+3/16 — long-long, the
+        # of a dotted base (3/8) produced 3/16+3/16 -- long-long, the
         # tresillo. A dotted value halves as long-short.
         spec: TransformSpec = TransformSpec(
             name="diminish_two", type="diminish",
@@ -274,14 +274,14 @@ class CheckDecoupleLockedKnots:
 
     def check_rederived_knots_never_pin_the_tritone(self) -> None:
         # v1_5 N5: with the leader on degree 4 (F in C major) the
-        # nearest chord-tone candidate below could be degree 7 (B) —
+        # nearest chord-tone candidate below could be degree 7 (B) --
         # the mode's tritone pair, harmonically warranted yet audibly
         # exposed when pinned. The filter must skip it.
         leader: tuple[int, ...] = (3, 3, 3, 3, 3)  # degree 4 (F) at pl 3
         knots: list[EpisodeKnot] = _knots_at(
             pls=list(leader), opening=1,
         )
-        # G dominant seventh-ish slot: chord pcs G-B-D-F, root G —
+        # G dominant seventh-ish slot: chord pcs G-B-D-F, root G --
         # root/third targets land on degrees 5 and 7.
         grid: HarmonicGrid = HarmonicGrid(slots=(
             _slot(

@@ -26,7 +26,7 @@ from episode.episode_renderer import (
 from episode.episode_solver import EpisodeKnot
 from episode.rhythm_transform import TransformedGrid
 from planner.entry_planner import _adjacent_context_notes, _new_faults
-from subject_generator.harmony import MAJOR_SCALE_ST, diatonic_pos_to_midi
+from theory.harmony import MAJOR_SCALE_ST, diatonic_pos_to_midi
 
 METRE: tuple[int, int] = (4, 4)
 C4_BASE_POS: int = 4 * 7  # anchor: pl 0 = C4 (MIDI 60), opening degree 1

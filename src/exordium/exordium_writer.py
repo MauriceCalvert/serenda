@@ -16,6 +16,7 @@ import dataclasses
 import logging
 import random
 import sys
+import typing
 from fractions import Fraction
 from itertools import accumulate
 from pathlib import Path
@@ -36,9 +37,8 @@ from common.domain import (
     ResolvedBrief,
 )
 from exordium.exordium_recipe import load_recipe, resolve_recipe
-from subject_generator.subject_yaml import save_subject_yaml
+from theory.subject_yaml import save_subject_yaml
 from subject_generator.cells import Cell
-from subject_generator.generate import generate
 from humanisation.curve import ControlCurve
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import DuckTreatment
@@ -50,13 +50,13 @@ from subject_generator.subject_writer import (
     _bar_length,
     _midi_name,
     _to_ticks,
-    degrees_to_midi_with_octave,
     GENRES_DIR,
     AFFECTS_DIR,
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
     VOICE_VELOCITIES,
 )
+from theory.harmony import degrees_to_midi_with_octave
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ SUBJECT_MIDI_CEILING: int = _load_tessitura_ceiling()
 # collision it dodges (1000), while a 1-2 semitone visit above the
 # tessitura stays affordable. The floor is priced linearly (FLOOR_DEFICIT_*)
 # because the keyboard frame floor is a SOFT register preference, not a hard
-# bound — the left hand legitimately lives below it. A consort voice, whose
+# bound -- the left hand legitimately lives below it. A consort voice, whose
 # band IS its hard instrument compass, instead passes band_is_hard=True so an
 # out-of-band octave is excluded outright (R014: range never relaxed), rather
 # than merely priced (#0079).
@@ -114,8 +114,8 @@ CELL_PARADE_GAP: Fraction = Fraction(1)  # one whole-note gap between clips
 # reaches it.
 _EXPRESSION_TRIM_VALUE: int = 100
 
-# Chord roll + voicing (perf-render P4). A block chord — a vertical of at least
-# this many notes attacking at one tick — is spread by the target's
+# Chord roll + voicing (perf-render P4). A block chord -- a vertical of at least
+# this many notes attacking at one tick -- is spread by the target's
 # chord_roll_ms per note (lowest-first for direction up) and its top note's
 # velocity is lifted. A 2-note contrapuntal vertical stays unrolled, so a
 # non-chordal keyboard genre is byte-identical through any target; and with
@@ -223,7 +223,7 @@ def _anchor_octave_in_band(
     instrument, so the exposition's blind octave stack
     ``first - (voice - first)`` drops lower voices below their floor. This
     seats each voice in ITS instrument's band at the moment the octave is
-    chosen — never a downstream transpose (D008). When the preferred octave
+    chosen -- never a downstream transpose (D008). When the preferred octave
     fits the band it wins (so a keyboard whose stack already lands in
     compass is byte-identical); otherwise the octave whose line has the
     least total out-of-band excess wins, ties broken toward the preferred
@@ -310,10 +310,10 @@ def _find_safe_octave(
     the keyboard-wide tessitura band. When *band_is_hard* (a consort voice
     rides its own instrument, so the band IS its hard compass, #0079/R014),
     any octave whose line leaves [floor, ceiling] is excluded outright as
-    long as some octave keeps the line in band — the collision dodge may
+    long as some octave keeps the line in band -- the collision dodge may
     never drive a consort line off its instrument. The keyboard frame floor
     is a SOFT preference (the left hand lives below it), so the keyboard
-    leaves band_is_hard False and the historic soft pricing stands —
+    leaves band_is_hard False and the historic soft pricing stands --
     byte-identical. Voice-agnostic (D011)."""
     assert floor < ceiling, (
         f"_find_safe_octave: band floor {floor} must be below ceiling "
@@ -652,12 +652,12 @@ def _apply_chord_roll(
     target's `chord_roll_ms` per note (lowest-first for direction up, highest
     first for down), and the top note's velocity is lifted. `target=None`, a zero
     `chord_roll_ms`, or a texture with no block chords leaves the events
-    untouched — so the corpus path and every contrapuntal genre are
+    untouched -- so the corpus path and every contrapuntal genre are
     byte-identical.
 
     Scope is deliberate: a vertical is grouped by onset tick ACROSS voices, so
     any simultaneity of 3+ attacks on a chord-roll target is treated as a chord
-    to spread — this is the harpsichord idiom (the player rolls the chord
+    to spread -- this is the harpsichord idiom (the player rolls the chord
     whatever its voice-leading origin). A consort opts out the right way, by
     having no `chord_roll` in its descriptor (`chord_roll_ms` 0), so independent
     wind/string lines are never desynchronised."""
@@ -803,7 +803,7 @@ def _append_keyswitch(
     """Arm the note's articulation keyswitch a tick before its onset (spec
     3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
     channel. An unmapped label (e.g. a gm soundfont's empty map) is a silent
-    no-op — an unsupported feature does nothing, it does not throw."""
+    no-op -- an unsupported feature does nothing, it does not throw."""
     if label is None:
         return
     ks_note: int | None = target.keyswitch.get(label)
@@ -899,23 +899,24 @@ def _append_level_cc(
         )))
 
 
-def _write_mid(
+def _build_mid(
     events: list[_Event],
     metre: tuple[int, int],
     home_key: str,
-    path: Path,
     tempo_bpm: int,
     programs: dict[int, int] | None = None,
     target: RenderTarget | None = None,
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
-) -> None:
-    """Write MIDI file from a raw event list.
+) -> "mido.MidiFile":
+    """Build the MIDI file object from a raw event list -- the `.mid` render
+    minus the disk write, split out (byte-neutral) so a test can capture the
+    object in memory without disk I/O.
 
     `programs` maps a channel (= voice) to its General MIDI program, so a
     consort renders with each voice's own timbre (TV-3). A channel absent from
-    the map — and the whole map when None (the keyboard genres and the exordium
-    demos) — keeps the harpsichord, so those renders are unchanged.
+    the map -- and the whole map when None (the keyboard genres and the exordium
+    demos) -- keeps the harpsichord, so those renders are unchanged.
 
     `target` + `curves` add the target-agnostic performance channel
     (perf-render spec 3). When a `cc`-mode target is supplied with a per-voice
@@ -925,7 +926,7 @@ def _write_mid(
     render-mix `MixPlan`) sets each keyswitch note's played LENGTH and velocity
     from its voice's instrument articulation and its lead/duck role (render_mix
     spec section 5.1); absent, the note lengths are left as composed. **Absent
-    — or a `velocity`-mode target, or no curve for the voice — the bytes are
+    -- or a `velocity`-mode target, or no curve for the voice -- the bytes are
     identical to today**: the keyboard corpus path supplies neither, so the
     emit branches are skipped and the note ordering is unchanged (kind_order
     program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears
@@ -1019,8 +1020,82 @@ def _write_mid(
             track.append(msg.copy(time=delta))
             prev = abs_tick
         mid.tracks.append(track)
+    return mid
+
+
+def _write_mid(
+    events: list[_Event],
+    metre: tuple[int, int],
+    home_key: str,
+    path: Path,
+    tempo_bpm: int,
+    programs: dict[int, int] | None = None,
+    target: RenderTarget | None = None,
+    curves: dict[int, VoiceCurves] | None = None,
+    mix: MixPlan | None = None,
+) -> None:
+    """Write the `.mid` render to disk: build the MidiFile (`_build_mid`) then
+    save it. The build/save split lets a test capture the MidiFile in memory
+    (`BufferMidiWriter`) without disk I/O; the assembled object and the saved
+    bytes are unchanged (byte-neutral)."""
+    mid = _build_mid(
+        events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
+        programs=programs, target=target, curves=curves, mix=mix,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     mid.save(str(path))
+
+
+class MidiWriter(typing.Protocol):
+    """The `.mid` render sink (Phase 2 shell port, kind 4 / A008). Injected as a
+    parameter defaulting to `REAL_MID_WRITER`; the driver wires it at the edge,
+    a test passes a `BufferMidiWriter`. This port sits PAST the engraving
+    byte-guard -- the engraved `.note` is the separate `NoteWriter` sink and is
+    not touched here -- so humanisation's sanctioned render-time non-determinism
+    (the A005 exception) lives downstream of this boundary. The signature
+    mirrors `_write_mid` exactly (the optional performance-channel args are
+    plain keyword defaults, no `*` separator)."""
+
+    def write_mid(
+        self,
+        events: list[_Event],
+        metre: tuple[int, int],
+        home_key: str,
+        path: Path,
+        tempo_bpm: int,
+        programs: dict[int, int] | None = None,
+        target: RenderTarget | None = None,
+        curves: dict[int, VoiceCurves] | None = None,
+        mix: MixPlan | None = None,
+    ) -> None: ...
+
+
+class _RealMidiWriter:
+    """The production `MidiWriter`: delegates to `_write_mid` (build + save), so
+    the produced `.mid` bytes are unchanged. A stateless singleton
+    (`REAL_MID_WRITER`), mirroring `NULL_TRACER` / `NOTE_WRITER`."""
+
+    def write_mid(
+        self,
+        events: list[_Event],
+        metre: tuple[int, int],
+        home_key: str,
+        path: Path,
+        tempo_bpm: int,
+        programs: dict[int, int] | None = None,
+        target: RenderTarget | None = None,
+        curves: dict[int, VoiceCurves] | None = None,
+        mix: MixPlan | None = None,
+    ) -> None:
+        _write_mid(
+            events=events, metre=metre, home_key=home_key, path=path,
+            tempo_bpm=tempo_bpm, programs=programs, target=target,
+            curves=curves, mix=mix,
+        )
+
+
+# The shared real writer the driver defaults to (stateless: safe to share).
+REAL_MID_WRITER: _RealMidiWriter = _RealMidiWriter()
 
 
 def _write_note(
@@ -1044,6 +1119,34 @@ def _write_note(
     path.write_text("\n".join(lines), encoding="ascii")
 
 
+class NoteWriter(typing.Protocol):
+    """The .note engraving sink (Phase 2 shell port, kind 4 / A008). Injected as
+    a parameter defaulting to `NOTE_WRITER` (the real writer); `driver.compose`
+    wires it at the edge, a test passes a `BufferNoteWriter`. Drawn ON the
+    pure-core / shell line: serialising events to a `.note` file is a
+    process-edge effect. The byte-identity guard becomes a CONTRACT test on the
+    real impl -- same events + metre -> the same `.note` bytes."""
+
+    def write_note(
+        self, events: list[_Event], metre: tuple[int, int], path: Path,
+    ) -> None: ...
+
+
+class RealNoteWriter:
+    """The production `NoteWriter`: delegates to the module-level `_write_note`,
+    so the emitted bytes are byte-identical to today. A stateless singleton
+    (`NOTE_WRITER`), mirroring the `NULL_TRACER` pattern in tracer.py."""
+
+    def write_note(
+        self, events: list[_Event], metre: tuple[int, int], path: Path,
+    ) -> None:
+        _write_note(events=events, metre=metre, path=path)
+
+
+# The shared real writer the driver defaults to (stateless: safe to share).
+NOTE_WRITER: RealNoteWriter = RealNoteWriter()
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -1052,7 +1155,7 @@ def _write_note(
 def main() -> None:
     """Generate once, write exordium demos for both genres, cell parade, and subject YAML."""
     # Lazy import: the brief resolver pulls in the composition_model registry,
-    # which imports this module's section renderer — a cycle if taken at module
+    # which imports this module's section renderer -- a cycle if taken at module
     # load. main() is CLI-only, so importing here keeps the library path acyclic.
     from brief.brief_resolver import resolve
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
@@ -1065,7 +1168,7 @@ def main() -> None:
     args: argparse.Namespace = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")
     seed: int = args.seed if args.seed is not None else random.randint(0, 2**31 - 1)
-    print(f"Seed: {seed}")
+    logger.info("Seed: %s", seed)
     args.out.mkdir(parents=True, exist_ok=True)
     SHARED_OVERRIDES: dict = {
         "affect": "Freude",
@@ -1094,6 +1197,11 @@ def main() -> None:
         affects_dir=AFFECTS_DIR,
         brief=fugue_brief_dict,
     )
+    # Lazy import (main() is a CLI/demo entry only): keep the CP-SAT subject
+    # engine off the output-writers module-load path, so importing the .note/.mid
+    # writers does not drag in subject_generator. Mirrors main()'s existing lazy
+    # `from brief.brief_resolver import resolve`.
+    from subject_generator.generate import generate
     pair: GeneratedSubjectPair = generate(brief=fugue_brief)
     # The pair now has a fifth answer. Stash it.
     fifth_answer_degrees: list[int] = list(pair.answer_degrees)

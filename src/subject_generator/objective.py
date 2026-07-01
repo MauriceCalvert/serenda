@@ -11,15 +11,15 @@ from subject_generator.subject_checker import (
     detect_parallel_faults,
     find_common_offsets,
 )
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CHORD_TONES,
 )
-from subject_generator.harmony import (
+from theory.harmony import (
     combined_safe_intervals,
     degree_distance,
     semitones,
 )
-from subject_generator.metre import (
+from theory.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
@@ -82,7 +82,7 @@ def score_pair_quality(
         count_fragment_yield,
         score_pair_sequenceability,
     )
-    from subject_generator.harmony import compute_variable_intervals
+    from theory.harmony import compute_variable_intervals
 
     assert len(subject_degrees) > 0, "Empty subject degrees"
     assert len(cs_degrees) > 0, "Empty CS degrees"
@@ -157,14 +157,14 @@ def score_pair_quality(
             ):
                 hard_violations += 1  # PR-025
 
-    # PR-026: complementarity — enforced structurally by the CS rhythm
+    # PR-026: complementarity -- enforced structurally by the CS rhythm
     # pre-filter (sort by complementarity, take top N).  Not a hard gate
     # because with CS_MIN_NOTE_DURATION=1/8 the CS shares the subject's
     # rhythmic grid, making high complementarity structurally unachievable.
     # PR-025 already catches truly identical rhythms.
 
-    # DEFERRED: PR-043 — stretto compat checked in solver, not post-hoc here
-    # DEFERRED: PR-056 — invertibility checked structurally via safe_set
+    # DEFERRED: PR-043 -- stretto compat checked in solver, not post-hoc here
+    # DEFERRED: PR-056 -- invertibility checked structurally via safe_set
 
     # Sequenceability
     seq_levels: int = score_pair_sequenceability(
@@ -370,6 +370,24 @@ def rank_candidates(
     )
 
 
+def _contour_alignment(
+    contour: str, degrees: tuple[int, ...], n: int,
+) -> float:
+    """Soft-match score of the realised line against the intended *contour*
+    (A001: early-return dispatch, not a registry-shaped if/elif chain)."""
+    if contour == "arch":
+        has_internal_peak: bool = any(
+            degrees[i] > degrees[0] and degrees[i] > degrees[-1]
+            for i in range(1, n - 1)
+        ) if n >= 3 else False
+        return 1.0 if has_internal_peak else 0.3
+    if contour == "ascending":
+        return 1.0 if degrees[-1] > degrees[0] else 0.3
+    if contour == "descending":
+        return 1.0 if degrees[-1] < degrees[0] else 0.3
+    return 0.5
+
+
 def score_kopfmotiv(
     degrees: tuple[int, ...],
     pitch_levels: tuple[int, ...],
@@ -420,7 +438,7 @@ def score_kopfmotiv(
     # The viewpoint registry owns normalisation + weighting.  Each viewpoint
     # maps a RawComponents field into [0, 1] and the genre profile weight-sums
     # them in the registry's declaration order (stretto, inversion,
-    # fragmentation, sequence, melodic) — the same order, and the same
+    # fragmentation, sequence, melodic) -- the same order, and the same
     # denominators (note count for stretto, len(CANONICAL_KEYS) for inversion,
     # 5 for sequence, 1 for fragmentation), so the weighted total is identical.
     raw: RawComponents = RawComponents(
@@ -509,7 +527,7 @@ def _score_melodic_quality(
 ) -> float:
     """Score melodic interest of a degree sequence in [0, 1].
 
-    Seven components equally weighted — absorbs the taste preferences
+    Seven components equally weighted -- absorbs the taste preferences
     that were previously hard gates in _passes_degree_filters:
 
     From original scoring:
@@ -563,18 +581,9 @@ def _score_melodic_quality(
     norm_leap: float = min(1.0, max_leap / 3)
 
     # 5. Contour alignment
-    if contour == "arch":
-        has_internal_peak: bool = any(
-            degrees[i] > degrees[0] and degrees[i] > degrees[-1]
-            for i in range(1, n - 1)
-        ) if n >= 3 else False
-        norm_contour_align: float = 1.0 if has_internal_peak else 0.3
-    elif contour == "ascending":
-        norm_contour_align = 1.0 if degrees[-1] > degrees[0] else 0.3
-    elif contour == "descending":
-        norm_contour_align = 1.0 if degrees[-1] < degrees[0] else 0.3
-    else:
-        norm_contour_align = 0.5
+    norm_contour_align: float = _contour_alignment(
+        contour=contour, degrees=degrees, n=n,
+    )
 
     # 6. Tonic economy (migrated from hard KM_TONIC_MAX_COUNT gate)
     tonic_count: int = sum(1 for d in degrees if d == 1)

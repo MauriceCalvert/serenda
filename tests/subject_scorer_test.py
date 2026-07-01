@@ -9,7 +9,7 @@ from common.domain import (
     SubjectScore,
     SubjectZones,
 )
-from subject_generator.harmony import compute_pitch_levels
+from theory.harmony import compute_pitch_levels
 from subject_generator.subject_scorer import (
     FUGUE_WEIGHTS,
     INVENTION_WEIGHTS,

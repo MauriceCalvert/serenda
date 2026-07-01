@@ -370,7 +370,7 @@ in the humanisation pass lives downstream of here).
 class MidiWriter(typing.Protocol):
     def write_mid(
         self, events: list[_Event], metre: tuple[int, int], home_key: str,
-        path: Path, tempo_bpm: int, *,
+        path: Path, tempo_bpm: int,
         programs: dict[int, int] | None = None,
         target: RenderTarget | None = None,
         curves: dict[int, VoiceCurves] | None = None,
@@ -378,8 +378,15 @@ class MidiWriter(typing.Protocol):
     ) -> None: ...
 ```
 
-- **Default real impl:** `exordium_writer._write_mid` /
-  `subject_writer.write_mid`.
+Signature mirrors the real `exordium_writer._write_mid` argument-for-argument:
+the performance-channel args are plain keyword defaults, **no `*` separator**
+(the code has none, and the byte-identity keystone depends on the call staying
+shape-identical).
+
+- **Default real impl:** `exordium_writer._write_mid` (built by the byte-neutral
+  `_build_mid` + `mid.save`, so a `BufferMidiWriter` captures the same
+  `mido.MidiFile` without disk I/O). `subject_writer.write_mid` is a separate
+  CLI-only demo writer with a different signature -- NOT this port.
 - **Providers:** `output-writers`, `exordium`.
 - **Consumers:** `driver.compose`.
 - **Fake:** `BufferMidiWriter` capturing the `mido.MidiFile` in memory.

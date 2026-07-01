@@ -13,7 +13,7 @@ from exordium.exordium_writer import (
     _find_safe_octave,
 )
 from planner.arc_planner import plan_arc, register_target
-from subject_generator.subject_writer import degrees_to_midi_with_octave
+from theory.harmony import degrees_to_midi_with_octave
 
 
 def _inst(

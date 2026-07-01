@@ -10,7 +10,7 @@ from fractions import Fraction
 
 import pytest
 
-from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 from subject_generator.solver import (
     CounterpointSpec,
     CounterpointWeights,
@@ -195,7 +195,7 @@ def check_tied_suspension_is_r015_clean() -> None:
     un-tied surface faults, the tied surface does not."""
     from common.domain import Note
     from checker.piece_checker import check_piece
-    from subject_generator.harmony import tie_suspensions
+    from theory.harmony import tie_suspensions
     q: Fraction = Fraction(1, 4)
     upper: list[Note] = [
         Note(pitch=67, onset=Fraction(0), duration=Fraction(1, 2), voice=0, degree=1),

@@ -1,7 +1,7 @@
 """The shared figuration-family per-bar base-position skeleton (#0089, A007).
 
-The three figuration-family renderers — figuration_renderer (arpeggio /
-chromatic), gait_renderer and ground_renderer — each open their per-bar setup
+The three figuration-family renderers -- figuration_renderer (arpeggio /
+chromatic), gait_renderer and ground_renderer -- each open their per-bar setup
 the same way: they build a ``pos -> midi`` mapper for a diatonic key, and they
 resolve each voice's per-bar register base from the bar's chord root (degree in
 the frame) and a register target. Those steps were written out in each renderer.
@@ -23,7 +23,7 @@ This module owns the per-bar register primitives the whole family shares:
 ``voice_base_pos(...)``
     One voice's per-bar diatonic base position ``octave * 7 + (root - 1)``: the
     composition of the two primitives above. The three renderers differ ONLY in
-    the arguments they pass — figuration drives both voices off ``from_key`` with
+    the arguments they pass -- figuration drives both voices off ``from_key`` with
     UPPER/LOWER targets; gait keys each bar off ``slot.local_key``; ground caps
     the melody's instrument-high to hold the two-voice spacing. Those real
     differences stay at the call sites; the identical composition lives here.
@@ -38,8 +38,8 @@ representation), so it stays in the figuration package rather than common/.
 from typing import Callable
 
 from common.domain import HarmonicSlot
-from planner.harmonic_planner import natural_scale_pcs
-from subject_generator.harmony import (
+from theory.grid_harmony import natural_scale_pcs
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,

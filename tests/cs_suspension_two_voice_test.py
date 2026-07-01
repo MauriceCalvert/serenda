@@ -43,12 +43,12 @@ from brief.brief_resolver import resolve
 from composition_model import get_model
 from driver import AFFECTS_DIR, GENRES_DIR
 from subject_generator import solver as solver_mod
-from subject_generator.metre import (
+from theory.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
 )
-from subject_generator.sg_constants import CONSONANT_INTERVAL_CLASSES
+from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 from subject_generator.solver import (
     CounterpointSpec,
     CounterpointWeights,
@@ -320,13 +320,14 @@ def check_fugue_seed7_has_cadential_suspension() -> None:
     )
 
 
-def check_invention_seed7_suspension_dies_without_reification() -> None:
+def check_invention_seed7_suspension_dies_without_reification(monkeypatch) -> None:
     """FALSIFIABILITY: re-solve invention seed 7's countersubject with the
     suspension bonuses forced to 0 (the reification block emits no susp_indices)
     and assert NO suspension survives. This is the fixture that FAILS the moment
     the feature is turned back off -- the validator must be able to fail. It
     monkeypatches the CS-weights loader so the whole pipeline runs with the
-    suspension feature dead, then re-checks the engraved CS."""
+    suspension feature dead, then re-checks the engraved CS. The monkeypatch
+    fixture restores `_CS_WEIGHTS_CACHE` after the test (L001: no try/finally)."""
     import subject_generator.countersubject as cs_mod
 
     dead_weights: dict[str, int] = {
@@ -334,15 +335,11 @@ def check_invention_seed7_suspension_dies_without_reification() -> None:
         "suspension_individual_bonus": 0,
         "strong_beat_dissonance_penalty": 0,
     }
-    saved_cache: dict[str, int] | None = cs_mod._CS_WEIGHTS_CACHE
-    cs_mod._CS_WEIGHTS_CACHE = dead_weights
-    try:
-        brief, pair = _generate_pair(
-            genre="invention", key="C", affect="Freude", seed=7,
-        )
-        susps: list[dict[str, Any]] = _suspensions(brief=brief, pair=pair)
-    finally:
-        cs_mod._CS_WEIGHTS_CACHE = saved_cache
+    monkeypatch.setattr(cs_mod, "_CS_WEIGHTS_CACHE", dead_weights)
+    brief, pair = _generate_pair(
+        genre="invention", key="C", affect="Freude", seed=7,
+    )
+    susps: list[dict[str, Any]] = _suspensions(brief=brief, pair=pair)
     assert not susps, (
         "a suspension survived with the suspension bonuses at 0 -- the held "
         "shape leaked through some path other than the reification, so the "

@@ -23,13 +23,13 @@ from episode.episode_solver import (
 from episode.render_grids import _snap_pl_to_degree
 from episode.render_knots import _slot_root_third_degrees
 from episode.rhythm_transform import TransformedGrid
-from planner.harmonic_planner import (
+from theory.grid_harmony import (
     chord_degrees_in_frame,
     natural_scale_pcs,
     slot_at,
 )
-from tracer import get_tracer
-from subject_generator.harmony import (
+from tracer import NULL_TRACER, Tracer
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
@@ -53,8 +53,8 @@ def _seam_safe_final_pl(
     *base_pl* (snap radius, earlier tiers first) whose final vertical
     against *other_final_midi* does not complete a D013 parallel into
     the next section's opening (next_self over next_other, same voice
-    order as self/other). Octave alternatives cannot help — interval
-    class is octave-invariant — so escaping the veto means changing
+    order as self/other). Octave alternatives cannot help -- interval
+    class is octave-invariant -- so escaping the veto means changing
     the DEGREE, and the tiers keep that change harmonic (root/third,
     full chord, any degree). None when every candidate is vetoed."""
     lo, hi = pl_bounds
@@ -110,12 +110,13 @@ def _end_seam_follower_knots(
     harmonic_grid: HarmonicGrid,
     frame_key: str,
     bar_length: Fraction,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[EpisodeKnot]:
     """End-side seam contract for the last repetition's follower
     (#0008): when the episode's final vertical would complete a D013
     parallel into the next stamp's opening, the follower's final knot
     moves to the nearest chord-tone pitch level that breaks the pair
-    (the leader's final is its own knot — moving one voice suffices).
+    (the leader's final is its own knot -- moving one voice suffices).
     Unresolvable seams are traced and left to the checker (D015)."""
     root_pc, mode = parse_key(key=frame_key)
     scale: tuple[int, ...] = (
@@ -147,8 +148,8 @@ def _end_seam_follower_knots(
     )
     bar: int = int(last.onset / bar_length) + 1
     if safe is None or safe == last.pitch_level:
-        get_tracer().trace_decision(
-            f"L2e Episode bar {bar}: end-seam veto unresolved — every "
+        tracer.trace_decision(
+            f"L2e Episode bar {bar}: end-seam veto unresolved -- every "
             f"candidate completes the parallel; left to the checker "
             f"(#0008)"
         )
@@ -159,7 +160,7 @@ def _end_seam_follower_knots(
         degree=((lower_opening - 1 + safe) % 7) + 1,
         pitch_level=safe,
     )
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2e Episode bar {bar}: follower final knot pl "
         f"{last.pitch_level} -> {safe} vetoes the seam parallel into "
         f"the next stamp (#0008)"
@@ -193,7 +194,7 @@ def _pedal_anchor(
     scoring: Scoring,
 ) -> tuple[int, int]:
     """(degree, octave) of the dominant pedal pitch for a prep span
-    (extracted from _pedal_follower for the end-seam veto, #0008 —
+    (extracted from _pedal_follower for the end-seam veto, #0008 --
     the pedal pitch is fixed, so the seam contract must know it
     before the leader's tail knot is built)."""
     slot = slot_at(grid=harmonic_grid, onset=span_start)
@@ -242,7 +243,7 @@ def _pedal_follower(
     """Dominant pedal for the follower over a prep span (item 4).
 
     One re-struck note per bar segment on the pedal root of the
-    prep's local key (the V/V slot sounds over the same pedal — the
+    prep's local key (the V/V slot sounds over the same pedal -- the
     classic dominant-pedal idiom). The pedal's TYPE comes from the
     treatment table (v1_4 M7, OD-6): pedal_dominant declares
     pedal_type: dominant, which selects the 5th degree; a tonic pedal

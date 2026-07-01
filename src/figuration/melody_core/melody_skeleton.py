@@ -26,7 +26,7 @@ from common.domain import (
     Scoring,
 )
 from figuration._skeleton import key_pos_midi, voice_base_pos
-from planner.harmonic_planner import slot_at
+from theory.grid_harmony import slot_at
 
 # Diatonic-step headroom beyond the head's bare reach for the chord-tone snap,
 # which can round up to the next triad member (~a third) above the literal note.

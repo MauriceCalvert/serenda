@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.metre import bar_length
+from theory.metre import bar_length
 
 # The tritone pair sets are owned by the leaf `voice_leading` module (their
 # canonical low-level home, #0090). They are re-exported here -- and onward by
@@ -53,7 +53,7 @@ class ExistingVoiceGrid:
 
     pitch_levels carry the leader's value SOUNDING AT each grid onset
     (sustain-aware resample). pre_pitch_levels, when supplied, carry the
-    leader's value at its latest ATTACK strictly BEFORE each grid onset —
+    leader's value at its latest ATTACK strictly BEFORE each grid onset --
     the leader's vertical at the common offset immediately preceding this
     voice's attack. The parallel-perfect check reads pre_pitch_levels so
     it sees a leader move that lands between this voice's attacks (a
@@ -83,7 +83,7 @@ class FrozenNeighbour:
     the neighbour's pl is compared as `pl + reg_off`. Pitch-class facts
     (dissonance, parallels) go through `_pl_to_degree` and are anchor-
     independent, so they ignore `reg_off`. When the two voices share an anchor
-    (`reg_off == 0`) every comparison reduces to the raw-pl one — so a context
+    (`reg_off == 0`) every comparison reduces to the raw-pl one -- so a context
     of one `reg_off == 0` neighbour is byte-identical to the old single
     `ExistingVoiceGrid` path (the two-voice invariant)."""
     degrees: tuple[int, ...]

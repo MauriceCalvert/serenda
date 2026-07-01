@@ -19,7 +19,7 @@ from episode.episode_planner import (
     _statement_span,
     voice_exchange_viable,
 )
-from subject_generator.metre import bar_length as compute_bar_length
+from theory.metre import bar_length as compute_bar_length
 
 
 # ---------------------------------------------------------------------------
@@ -39,7 +39,7 @@ class EpisodePlan:
     bridge_steps: int = 0
 
 
-# Standard density arc: original → diminish_one → diminish_two → aggressive.
+# Standard density arc: original -> diminish_one -> diminish_two -> aggressive.
 DENSITY_ARC: tuple[str, ...] = (
     "original",
     "diminish_one",

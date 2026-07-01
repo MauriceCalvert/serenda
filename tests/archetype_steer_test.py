@@ -34,7 +34,7 @@ from common.domain import (
 )
 from subject_generator.gestures import load_head_gestures
 from subject_generator.generate import generate
-from subject_generator.harmony import semitones
+from theory.harmony import semitones
 from subject_generator.kopfmotiv import (
     _archetype_match_ratio,
     _has_transposed_cell_repeat,

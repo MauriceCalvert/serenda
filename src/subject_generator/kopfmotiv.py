@@ -16,7 +16,7 @@ from subject_generator.subject_checker import (
     find_common_offsets,
 )
 from subject_generator.gestures import load_head_gestures, mode_congruence
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     CHORD_TONES,
     GESTURE_MODE_CONGRUENCE_WEIGHT,
     KM_ARCHETYPE_STEER_WEIGHT,
@@ -35,7 +35,7 @@ from subject_generator.sg_constants import (
     KOPFMOTIV_SPAN_FUGUE,
     KOPFMOTIV_SPAN_INV,
 )
-from subject_generator.harmony import (
+from theory.harmony import (
     combined_safe_intervals,
     semitones,
 )
@@ -111,7 +111,7 @@ def search_kopfmotiv(
         else KOPFMOTIV_SPAN_INV
     )
 
-    # Build valid interval set: [-max_leap, -1] ∪ [+1, +max_leap]
+    # Build valid interval set: [-max_leap, -1] U [+1, +max_leap]
     max_leap: int = KM_LEAP_FLOOR_DIATONIC + 1  # allow up to a fifth
     valid_intervals: list[int] = (
         list(range(-max_leap, 0)) + list(range(1, max_leap + 1))
@@ -241,7 +241,7 @@ def search_kopfmotiv(
         genre_type=genre_type,
     )
 
-    # Score distribution diagnostic — how many candidates cluster near the top?
+    # Score distribution diagnostic -- how many candidates cluster near the top?
     if ranked:
         best: float = ranked[0].score
         unique_degs: set[tuple[int, ...]] = set()
@@ -261,7 +261,7 @@ def search_kopfmotiv(
             len(ranked), len(unique_degs), best,
         )
         _logger.debug(
-            "  ≥100%%=%d(%dh) ≥95%%=%d(%dh) ≥90%%=%d(%dh) ≥85%%=%d(%dh) ≥80%%=%d(%dh)",
+            "  >=100%%=%d(%dh) >=95%%=%d(%dh) >=90%%=%d(%dh) >=85%%=%d(%dh) >=80%%=%d(%dh)",
             counts[0], deg_counts[0],
             counts[1], deg_counts[1],
             counts[2], deg_counts[2],
@@ -315,7 +315,7 @@ def search_kopfmotiv(
 
         # Phase S S1: the pool the continuation consumes is shuffled
         # (per-seed variety), so the score bonus alone cannot bias
-        # SELECTION — it only secures a gesture's per-rhythm slot
+        # SELECTION -- it only secures a gesture's per-rhythm slot
         # against same-rhythm v8 candidates. The ranking bias proper
         # is positional: each gesture-born candidate's shuffled slot
         # is scaled by (1 - bias), so at 1.0 gestures lead the pool
@@ -349,7 +349,7 @@ def search_kopfmotiv(
 
         # Archetype steer (#0101): an EXPLICITLY pinned family pulls matching
         # heads to the FRONT of the (already shuffled) pool. This rides the
-        # positional channel exactly like the gesture-congruence steer above —
+        # positional channel exactly like the gesture-congruence steer above --
         # the shuffle erased the score, so a score bonus could not bias
         # selection; reordering can. A candidate's pull is its family-match
         # ratio in [0,1] (the fraction of adjacent intervals that fingerprint
@@ -457,7 +457,7 @@ def _has_characteristic_leap(
 ) -> bool:
     """Return True if at least one realised interval is a leap.
 
-    Pitch levels are the canonical representation — no wrapping.
+    Pitch levels are the canonical representation -- no wrapping.
     """
     count: int = 0
 

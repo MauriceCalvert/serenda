@@ -3,7 +3,7 @@
 The defect #0088 closes is verbatim copies of theory constants drifting from
 their canonical home. This guard counts *definitions* (an assignment with a
 type annotation, e.g. ``NAME: <type> = ...``) of each consolidated constant
-across ``src/`` and fails if any appears in more than one module — which is
+across ``src/`` and fails if any appears in more than one module -- which is
 exactly what a reintroduced copy would do. A bare re-import
 (``from ... import NAME``) is NOT a definition and is allowed (that is the
 single-home pattern these modules use).
@@ -92,7 +92,7 @@ def check_detector_rejects_a_duplicate_definition() -> None:
         "the single-home guard would never fire"
     )
     # A bare re-import must NOT count as a definition.
-    reimport: str = "from subject_generator.sg_constants import MAJOR_SEMITONES\n"
+    reimport: str = "from theory.sg_constants import MAJOR_SEMITONES\n"
     assert _definition_re("MAJOR_SEMITONES").search(reimport) is None, (
         "the detector wrongly counts a re-import as a definition; it would "
         "forbid the single-home import pattern #0088 mandates"

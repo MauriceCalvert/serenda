@@ -1,8 +1,8 @@
 """Constants and data tables for the subject generator pipeline.
 
 Structural invariants (zone minima, chord tables, valid durations,
-solver limits) are Python literals below. Musical calibration values —
-the guesswork numbers — load from data/rules/sg_tunables.yaml (A001:
+solver limits) are Python literals below. Musical calibration values --
+the guesswork numbers -- load from data/rules/sg_tunables.yaml (A001:
 rules are data); the YAML defaults are the frozen v8 behaviour."""
 
 import os
@@ -22,7 +22,7 @@ _SG_TUNABLES_PATH: Path = Path(os.environ.get(
 
 def _load_tunables() -> dict:
     assert _SG_TUNABLES_PATH.exists(), (
-        f"sg_tunables.yaml not found: {_SG_TUNABLES_PATH} — the subject "
+        f"sg_tunables.yaml not found: {_SG_TUNABLES_PATH} -- the subject "
         f"generator's calibration values are data; restore the file"
     )
     with _SG_TUNABLES_PATH.open(encoding="utf-8") as fh:
@@ -35,7 +35,7 @@ _TUNABLES: dict = _load_tunables()
 
 # #0001: the R014 relaxation hierarchy is data; assert at load time
 # that the calibration weights respect it (guards every OD-2 sweep).
-from subject_generator.relaxation import assert_r014_ordering  # noqa: E402
+from theory.relaxation import assert_r014_ordering  # noqa: E402
 
 assert_r014_ordering(tunables=_TUNABLES)
 
@@ -225,7 +225,7 @@ PITCH_ADJUSTMENT_MAX_FRACTION: float = 1 / 3
 
 # #0067 (v1.6 M0, wire-but-zeroed): when set, the pair-statement gate also
 # rejects a pair whose statement contains a CROSSED minor 2nd (the lower-
-# role voice a semitone above the subject — the seed-44 "bar 2.5" clash
+# role voice a semitone above the subject -- the seed-44 "bar 2.5" clash
 # check_piece misses). 0 = frozen behaviour (the clash is admitted); the
 # gate's hard kinds stay parallel_perfect / unprepared_dissonance only.
 REJECT_CROSSED_MINOR_SECOND: bool = bool(
@@ -295,7 +295,7 @@ LINE_SPAN_SAFETY_CEILING:  int = tunable_int("line_span_safety_ceiling")
 # Phase S S1 (v1_5 OD-A route c, wire-but-zeroed): score bonus added
 # to gesture-born kopfmotiv candidates. Kopfmotiv scores live in
 # [0, 1], so 1.0 puts every surviving gesture above every v8
-# candidate. At 0 the gesture path is not even instantiated — the
+# candidate. At 0 the gesture path is not even instantiated -- the
 # generator (including its rng stream) is byte-identical v8.
 GESTURE_POOL_BIAS:        float = (
     float(os.environ["SERENDA_GESTURE_POOL_BIAS"])

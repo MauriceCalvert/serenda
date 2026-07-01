@@ -1,4 +1,4 @@
-"""Entry planner — bars, voices, treatments, registers, explicit octaves.
+"""Entry planner -- bars, voices, treatments, registers, explicit octaves.
 
 Plans the entry sequence over the as-built GeneratedSubjectPair (the
 generator's product; the hand-authored SubjectPair library is
@@ -9,7 +9,6 @@ register. Spec: docs/Tier4_Specs/entry_planner.md.
 
 import logging
 import math
-import random
 from collections import Counter
 from fractions import Fraction
 
@@ -32,7 +31,8 @@ from common.domain import (
 )
 from planner import arc_planner
 from planner.key_planner import key_at_bar
-from subject_generator.harmony import (
+from rng import RngSource
+from theory.harmony import (
     MAJOR_SCALE_ST,
     MINOR_SCALE_ST,
     diatonic_pos_to_midi,
@@ -245,7 +245,7 @@ def fit_register(
     hints only). Ladder: progressive symmetric widening (3, 6, 9, ...
     semitones, clamped to the instrument), then an octave shift either
     way, then the full instrument range. Raises only when the line
-    cannot be placed anywhere on the instrument — an inconsistent
+    cannot be placed anywhere on the instrument -- an inconsistent
     plan, not a routine musical situation."""
     if register_fits(degrees=degrees, key=key, register=register):
         return register
@@ -293,7 +293,7 @@ def _inversion_octaves(
 
     Mirror targets are clamped: candidate octaves outside the
     instrument are excluded, and candidates inside the register are
-    preferred — an unconstrained mirror of a descending subject
+    preferred -- an unconstrained mirror of a descending subject
     anchored near the apex rides above both."""
     anchor: int = pair.subject_degrees[0]
     inv_degrees: list[int] = [
@@ -301,7 +301,7 @@ def _inversion_octaves(
     ]
     # Forward reference line from the pair's explicit pitch levels
     # (#0011): the register is a soft hint (L003) and the mirror must
-    # reflect the pair's true contour, not a greedy re-derivation —
+    # reflect the pair's true contour, not a greedy re-derivation --
     # assign_octaves also raises when a narrow register contains no
     # octave of the opening degree (e.g. (76, 84) has no D for Dm).
     forward: list[int] = pl_anchored_octaves(
@@ -369,13 +369,13 @@ def pl_anchored_octaves(
     nearest *first_target* (register centre when None) with the whole
     line as close to the register as an octave shift allows; every
     other note's octave follows from pos = anchor_pos + (pl - pl0).
-    Contour is exactly the pair's — never re-derived (L025: explicit;
+    Contour is exactly the pair's -- never re-derived (L025: explicit;
     D010: the validated relative motion is preserved by construction).
 
     *ceiling* and *floor* are the keyboard-wide tessitura band
     (#0018 OD-4 above; v1_5 OD-C below): a line wider than its
     register window must overflow somewhere, and overflow OUTSIDE
-    the band outranks every other criterion — lines may visit the
+    the band outranks every other criterion -- lines may visit the
     extreme keys, never camp on them. With both bounds set the
     breach sum compresses excursions instead of diving.
     """
@@ -383,7 +383,7 @@ def pl_anchored_octaves(
     lo, hi = register
     if first_target is not None:
         # Bounded coupling (v1_3_plan item 7, OD-4; #0015): the
-        # vertical anchor holds WITHIN the voice's territory — it may
+        # vertical anchor holds WITHIN the voice's territory -- it may
         # pull the opening pitch at most a fifth beyond the register
         # edges, never drag the whole voice into the other's range.
         first_target = max(
@@ -399,8 +399,8 @@ def pl_anchored_octaves(
             for pl in pitch_levels
         ]
 
-    # Ranking: a register is a soft hint (L003) but the anchor target —
-    # when given — encodes a vertical relationship to the other voice,
+    # Ranking: a register is a soft hint (L003) but the anchor target --
+    # when given -- encodes a vertical relationship to the other voice,
     # which matters more than per-voice register fidelity. Tessitura
     # breaches outrank both (#0018).
     candidates: list[tuple[int, int, int, int]] = []  # (cap, |first-centre|, excess, octave)
@@ -430,7 +430,7 @@ def pl_anchored_octaves(
 
 
 def _midi_at_pos(pos: int, key: str) -> int:
-    from subject_generator.harmony import diatonic_pos_to_midi
+    from theory.harmony import diatonic_pos_to_midi
     root_pc, mode = parse_key(key=key)
     scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     return diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
@@ -474,7 +474,7 @@ def _fit_and_assign(
             # The counter voice anchors below the lead's actual opening
             # pitch (not its own register centre): the pair's verticals
             # were validated with the subject above the CS. Computed
-            # here once, explicitly — not render-time proximity (L025).
+            # here once, explicitly -- not render-time proximity (L025).
             target: int | None = None
             if not is_lead and lead_first_pitch is not None:
                 target = lead_first_pitch - cs_anchor_below
@@ -514,13 +514,13 @@ def plan_lead_schedule(
     voice_count: int,
     entry_voice_order: list[int],
     strategy: str,
-    rng: "random.Random | None",
+    rng: "RngSource | None",
 ) -> LeadSchedule:
     """The Form-axis lead-rotation schedule (Phase 4) for the rotating
     (development/peroration) entries.
 
-    `round_robin` reproduces the historical fixed alternation exactly — the
-    lead cycles through `entry_voice_order` by entry index — so a genre on
+    `round_robin` reproduces the historical fixed alternation exactly -- the
+    lead cycles through `entry_voice_order` by entry index -- so a genre on
     the default is byte-identical. `woven` draws a seed-varied lead order
     (A005: from the planner's rng), a permutation of the voices so every
     voice still leads its fair share but not in a fixed ascending cycle, so
@@ -549,7 +549,7 @@ def plan_entries(
     entry_voice_order: list[int] | None = None,
     anacrusis: Fraction = Fraction(0),
     lead_strategy: str = LEAD_STRATEGY_DEFAULT,
-    lead_rng: "random.Random | None" = None,
+    lead_rng: "RngSource | None" = None,
 ) -> list[EntrySpec]:
     """Entries for exposition, development, and peroration.
 
@@ -790,8 +790,8 @@ def _adjacent_context_notes(
     entry window (N6 seam contract, #0008): the cadence ending exactly
     at the entry's start, the already-planned development/peroration
     entry ending there, and the cadence starting exactly at the
-    entry's end. Render-ahead is legal — stamps depend only on their
-    specs — so the #0009 gate judges candidates against the music
+    entry's end. Render-ahead is legal -- stamps depend only on their
+    specs -- so the #0009 gate judges candidates against the music
     that will actually surround them (the C_13 18.4 class: a
     cadence-to-entry seam parallel no candidate-local check can see).
     Exposition entries are excluded: the exordium recipe, not
@@ -856,7 +856,7 @@ def _build_entry(
     chain extended #0023 Layer 2): the proposed treatment is rendered
     across the anchor-candidate grid and admitted only if some candidate
     passes the piece checker. Otherwise the entry falls back through the
-    other single-line treatments — statement, then inversion — and ships
+    other single-line treatments -- statement, then inversion -- and ships
     the first that is fault-free, else the least-faulty across all of
     them. A stretto whose realised overlap parallels irreducibly is the
     motivating case: the overlap is the subject imitating itself, so the
@@ -868,7 +868,7 @@ def _build_entry(
 
     context_notes (#0008 seam contract): the adjoining deterministic
     sections' rendered notes; candidates are judged WITH them, counting
-    only the faults the candidate adds — the cross-seam D013 walk then
+    only the faults the candidate adds -- the cross-seam D013 walk then
     rejects seam parallels at selection time.
     """
     proposals: list[str] = [treatment]

@@ -1,4 +1,4 @@
-"""Phase 3: Continuation search — fort/kad enumeration and diversity selection."""
+"""Phase 3: Continuation search -- fort/kad enumeration and diversity selection."""
 
 import logging
 import random
@@ -6,14 +6,14 @@ from collections.abc import Iterator
 from fractions import Fraction
 
 from common.domain import ContinuationCandidate, ResolvedBrief
-from subject_generator.sg_constants import (
+from theory.sg_constants import (
     MAX_FORT_ORDERINGS,
     MIN_ZONE_BAR_FRACTION,
     PHASE3_SUBJECT_CAP,
     SOLVER_TIME_LIMIT_MS,
     TONIC_MAX_RECURRENCE,
 )
-from subject_generator.metre import bar_length
+from theory.metre import bar_length
 from subject_generator.objective import KopfmotivCandidate
 from subject_generator.rhythm_enum import (
     classify_beats,

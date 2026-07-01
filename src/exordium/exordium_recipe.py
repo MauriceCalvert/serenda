@@ -2,6 +2,7 @@
 
 from fractions import Fraction
 from pathlib import Path
+from typing import Callable
 
 import yaml
 
@@ -12,7 +13,7 @@ from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
 )
-from subject_generator.harmony import answer_pitch_levels, compute_pitch_levels
+from theory.harmony import answer_pitch_levels, compute_pitch_levels
 
 from common.constants import _ROOT
 
@@ -108,29 +109,36 @@ def _validate_fraction_string(onset: str, index: int) -> None:
     )
 
 
+# Symbolic-onset rule table (A001: dispatch is data, not an if-chain). Each
+# entry maps a recipe onset keyword to the pair-derived offset it resolves to;
+# `stretto_offset` is handled separately because it asserts presence, and any
+# string absent from the table is parsed as a literal Fraction.
+_ONSET_RESOLVERS: dict[str, Callable[[GeneratedSubjectPair], Fraction]] = {
+    "0": lambda pair: Fraction(0),
+    "subject_end": lambda pair: sum(pair.subject_durations, Fraction(0)),
+    "answer_end": lambda pair: (
+        sum(pair.subject_durations, Fraction(0))
+        + sum(pair.answer_durations, Fraction(0))
+    ),
+    "half_subject": lambda pair: sum(pair.subject_durations, Fraction(0)) / 2,
+}
+
+
 def resolve_onset(
     onset_str: str,
     pair: GeneratedSubjectPair,
 ) -> Fraction:
     """Resolve a symbolic onset string to a concrete Fraction."""
-    if onset_str == "0":
-        result: Fraction = Fraction(0)
-    elif onset_str == "subject_end":
-        result = sum(pair.subject_durations, Fraction(0))
-    elif onset_str == "answer_end":
-        result = (
-            sum(pair.subject_durations, Fraction(0))
-            + sum(pair.answer_durations, Fraction(0))
-        )
-    elif onset_str == "stretto_offset":
+    if onset_str == "stretto_offset":
         assert pair.stretto_offset is not None, (
             "Recipe uses stretto_offset but pair.stretto_offset is None"
         )
-        result = pair.stretto_offset
-    elif onset_str == "half_subject":
-        result = sum(pair.subject_durations, Fraction(0)) / 2
+        result: Fraction = pair.stretto_offset
     else:
-        result = Fraction(onset_str)
+        resolver: Callable[[GeneratedSubjectPair], Fraction] | None = (
+            _ONSET_RESOLVERS.get(onset_str)
+        )
+        result = resolver(pair) if resolver is not None else Fraction(onset_str)
 
     assert result >= 0, f"Resolved onset is negative: {onset_str!r} -> {result}"
     return result
@@ -162,7 +170,7 @@ def resolve_material(
             list(pair.cs1_pitch_levels),
         )
     if material == "counter_subject_2":
-        # The second counter-subject — the third voice's line under the
+        # The second counter-subject -- the third voice's line under the
         # subject's third entry (three_voice_texture.md). Generated only for a
         # voice_count >= 3 pair; a recipe that names it for a two-voice brief
         # is a recipe error, not a silent drop.

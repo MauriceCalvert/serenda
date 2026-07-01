@@ -11,8 +11,8 @@ from pathlib import Path
 
 import yaml
 
-from subject_generator.sg_constants import VALID_DURATIONS
-from subject_generator.metre import split_to_valid
+from theory.sg_constants import VALID_DURATIONS
+from theory.metre import split_to_valid
 
 # ---------------------------------------------------------------------------
 # Data types
@@ -43,7 +43,7 @@ class TransformedGrid:
     knot_mask: tuple[bool, ...]                       # True = skeleton knot
     transform_name: str
     # #0019 (OD-5): True marks the SHORT of a dotted pair (the snap).
-    # Grid post-processing must never stretch a marked position — a
+    # Grid post-processing must never stretch a marked position -- a
     # stretched snap degenerates the figure (3/16+1/16 -> 3/16+3/16, a
     # tresillo). None = the producer creates no dotted pairs.
     dotted_short_mask: tuple[bool, ...] | None = None
@@ -177,7 +177,7 @@ def _subdivide_undot(
     """Split a dotted duration into [undotted, dot-remainder] (long-short).
 
     Returns None if *duration* is not a dotted value or the parts are
-    not in VALID_DURATIONS.  E.g. 3/16 → [1/8, 1/16].
+    not in VALID_DURATIONS.  E.g. 3/16 -> [1/8, 1/16].
     """
     if duration.numerator != 3:
         return None
@@ -215,6 +215,40 @@ def _subdivide_reverse_dotted(
     return [short, long]
 
 
+def _pattern_parts(
+    duration: Fraction,
+    n: int,
+    pattern: str,
+) -> tuple[list[Fraction], list[bool]]:
+    """(sub-durations, dotted-short mask) for a subdivision *pattern* (A001:
+    early-return dispatch, not an if/elif chain). An unknown pattern is a
+    construction error."""
+    if pattern == "equal":
+        # #0019 root cause: halving a DOTTED value "equally" produces
+        # two dotted halves (3/8 -> 3/16+3/16), the dot without its
+        # snap -- with the next note a 3+3+2 tresillo. A dotted note
+        # divides in two as long-short (undotted + remainder), the
+        # only baroque reading: 3/8 -> 1/4+1/8, 3/16 -> 1/8+1/16.
+        if n == 2 and duration.numerator == 3:
+            return (
+                [duration * Fraction(2, 3), duration * Fraction(1, 3)],
+                [False, True],
+            )
+        parts: list[Fraction] = _subdivide_equal(duration=duration, n=n)
+        return (parts, [False] * len(parts))
+    if pattern == "dotted":
+        assert n == 2, (
+            f"Dotted subdivision requires n=2, got n={n}"
+        )
+        return (_subdivide_dotted(duration=duration), [False, True])
+    if pattern == "reverse_dotted":
+        assert n == 2, (
+            f"Reverse-dotted subdivision requires n=2, got n={n}"
+        )
+        return (_subdivide_reverse_dotted(duration=duration), [True, False])
+    assert False, f"Unknown subdivision_pattern: {pattern!r}"
+
+
 def _subdivide_note(
     duration: Fraction,
     n: int,
@@ -238,40 +272,14 @@ def _subdivide_note(
     if n <= 1:
         return [duration], [True], [False]
 
-    # Compute sub-durations
+    # Compute sub-durations (pattern dispatch is data-shaped: _pattern_parts)
+    parts: list[Fraction]
     shorts: list[bool]
-    if pattern == "equal":
-        # #0019 root cause: halving a DOTTED value "equally" produces
-        # two dotted halves (3/8 -> 3/16+3/16), the dot without its
-        # snap — with the next note a 3+3+2 tresillo. A dotted note
-        # divides in two as long-short (undotted + remainder), the
-        # only baroque reading: 3/8 -> 1/4+1/8, 3/16 -> 1/8+1/16.
-        if n == 2 and duration.numerator == 3:
-            parts: list[Fraction] = [
-                duration * Fraction(2, 3), duration * Fraction(1, 3),
-            ]
-            shorts = [False, True]
-        else:
-            parts = _subdivide_equal(duration=duration, n=n)
-            shorts = [False] * len(parts)
-    elif pattern == "dotted":
-        assert n == 2, (
-            f"Dotted subdivision requires n=2, got n={n}"
-        )
-        parts = _subdivide_dotted(duration=duration)
-        shorts = [False, True]
-    elif pattern == "reverse_dotted":
-        assert n == 2, (
-            f"Reverse-dotted subdivision requires n=2, got n={n}"
-        )
-        parts = _subdivide_reverse_dotted(duration=duration)
-        shorts = [True, False]
-    else:
-        assert False, f"Unknown subdivision_pattern: {pattern!r}"
+    parts, shorts = _pattern_parts(duration=duration, n=n, pattern=pattern)
 
     # If any resulting duration falls outside the valid set, try
     # decomposing a dotted value into [undotted, remainder] instead
-    # (e.g. 3/16 → [1/8, 1/16]).  Otherwise keep the note intact.
+    # (e.g. 3/16 -> [1/8, 1/16]).  Otherwise keep the note intact.
     if not all(p in VALID_DURATIONS for p in parts):
         undot: list[Fraction] | None = _subdivide_undot(duration=duration)
         if undot is not None:

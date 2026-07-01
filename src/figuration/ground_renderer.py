@@ -1,17 +1,17 @@
-"""The variation/ground surface — the chaconne's ground + variations (M3).
+"""The variation/ground surface -- the chaconne's ground + variations (M3).
 
-genre_pluralism.md §4/§9: the variation/ground model is the most engine-native
-of the five — a ground IS exactly what Sérenda's harmonic grid already is, a
+genre_pluralism.md S4/S9: the variation/ground model is the most engine-native
+of the five -- a ground IS exactly what Serenda's harmonic grid already is, a
 fixed harmonic substrate the surface is written over. This renderer realises
 one cycle of that substrate:
 
   - The BASS states the GROUND: the chord root of each ground bar, one note,
     held the full bar, in a low fixed register. It is a pure function of the
-    ground degree + key, so it is bit-identical every cycle — the recurring
+    ground degree + key, so it is bit-identical every cycle -- the recurring
     substrate the ear latches onto (a passacaglia's ground bass).
   - The MELODY is the VARIATION: a freshly composed singable line whose note
     budget per bar rises with the cycle index (the chaconne's terraced
-    animation — sparse statement to running surface). Its pitches are chord
+    animation -- sparse statement to running surface). Its pitches are chord
     tones on the strong beats (consonant over the held root) with stepwise
     passing tones between, arching across the cycle.
 
@@ -20,7 +20,7 @@ composed, so this is composition, not an A004 repeat. Determinism (A005): the
 density is COMPUTED from the cycle index (D005), not tabled; every pitch is a
 function of the grid + constants. Reuse over reinvention (A002/A007): the
 melodic walk, the phrase arch, octave placement, the parallel test and
-chromatic spelling are the gait/figuration renderers', called here unchanged —
+chromatic spelling are the gait/figuration renderers', called here unchanged --
 only the bass discipline (fixed ground, not adaptive) and the per-cycle density
 are new.
 """
@@ -59,10 +59,10 @@ from figuration.gait_renderer import (
 )
 from figuration._emit import spell_and_emit
 from figuration._skeleton import PosMidi, key_pos_midi, voice_base_pos
-from planner.harmonic_planner import slot_at
-from subject_generator.metre import is_strong_beat_onset
+from theory.grid_harmony import slot_at
+from theory.metre import is_strong_beat_onset
 from subject_generator.rhythm_enum import enumerate_rhythm_patterns
-from tracer import get_tracer
+from tracer import NULL_TRACER, Tracer
 
 # render_variation is the public render entry; density_for_cycle is the public
 # density schedule the variation tests import. The leading-underscore helpers
@@ -74,7 +74,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 def density_for_cycle(cycle_index: int, n_cycles: int) -> int:
     """The upper voice's note budget per bar for cycle *cycle_index* of
-    *n_cycles* — a linear climb across GROUND_VARIATION_DENSITY_RANGE (the
+    *n_cycles* -- a linear climb across GROUND_VARIATION_DENSITY_RANGE (the
     chaconne's cumulative animation, COMPUTED from position, not tabled; D005).
     The first cycle states the ground sparsely; the last drives a running
     surface into the final cadence."""
@@ -94,7 +94,7 @@ def _variation_rhythm(
 ) -> list[Fraction]:
     """A per-bar rhythm of about *count* notes that ATTACKS every strong beat
     (so a fresh chord tone sounds on each, keeping the vertical over the held
-    ground bass consonant — the gait discipline). COMPUTED from the partition
+    ground bass consonant -- the gait discipline). COMPUTED from the partition
     engine (#0073), never tabled. The densest count that still attacks every
     strong beat wins; among those, the most rhythmically varied (D006). Steps
     down toward the minimum if a count admits no strong-attacking pattern, so
@@ -135,7 +135,7 @@ def _ground_anchor(
     target that sounds ABOVE the fixed ground bass and completes no parallel
     perfect across the bar seam (the previous bar's LAST melody note moving into
     this anchor while the ground bass steps prev_bass -> this_bass, D013). The
-    ground is sacred — it must recur bit-identically — so where a parallel
+    ground is sacred -- it must recur bit-identically -- so where a parallel
     looms the MELODY yields, not the bass: the inverse of the gait, whose bass
     adapts to the melody. Within a bar the bass is held, so no parallel can
     arise there; only the bar boundary, where the ground moves, needs guarding."""
@@ -161,7 +161,7 @@ def _bass_surprise_bars(
     cycle_index: int, n_cycles: int, cycle_len: int,
 ) -> frozenset[int]:
     """The (0-based) bars of this cycle whose ground bass takes an occasional
-    'walk' — the seasoning that livens a passacaglia's otherwise static tread
+    'walk' -- the seasoning that livens a passacaglia's otherwise static tread
     (operator steer, 2026-06-23). Sparse and COMPUTED (D005/A005), not every
     cycle: the first two cycles state the plain ground so the ear learns it,
     then every other FULL cycle decorates ONE bar, rotating which root-move it
@@ -187,11 +187,11 @@ def _bass_walk_tone(
     pos_midi,
 ) -> tuple[int, int] | None:
     """A chord tone struck on the bar's SECOND strong beat that walks the ground
-    toward the next bar's root — the occasional bass surprise. It must be a real
+    toward the next bar's root -- the occasional bass surprise. It must be a real
     move (not the held root again), sound below and consonant under the melody
     there, and complete no parallel perfect on either side of the beat (into it
-    from the downbeat, and out of it to the next root — D013). Returns
-    (position, midi) or None, in which case the bar keeps its plain held root —
+    from the downbeat, and out of it to the next root -- D013). Returns
+    (position, midi) or None, in which case the bar keeps its plain held root --
     so the surprise can never introduce a fault (it is prevention at source,
     D008, with a clean fallback)."""
     beat3: Fraction = bar_start + strong_offsets[1]
@@ -228,6 +228,7 @@ def render_variation(
     metre: tuple[int, int],
     harmonic_grid: HarmonicGrid,
     prev_seam: tuple[int, int] | None = None,
+    tracer: Tracer = NULL_TRACER,
 ) -> list[Note]:
     """Render one cycle of the ground (a FigurationSpec spanning the ground's
     bars) to Notes: the fixed ground bass under a variation melody whose density
@@ -261,7 +262,7 @@ def render_variation(
         the melody hovers near its own target but is CAPPED so its reachable
         top stays within the spacing ceiling above the bar's bass (the fixed
         ground cannot rise to meet a high melody, so the melody is what keeps
-        the two-voice spacing legal — PIECE_MAX_SPACING_SEMITONES, D-spacing)."""
+        the two-voice spacing legal -- PIECE_MAX_SPACING_SEMITONES, D-spacing)."""
         bar_start: Fraction = (bar - 1) * bar_length
         slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
         bass_base: int = voice_base_pos(
@@ -351,7 +352,7 @@ def render_variation(
             raw[mel_voice].append((onset, dur, pos_midi(mp), (mp % 7) + 1))
         prev_mel_midi = pos_midi(mel_positions[-1])
 
-    # The melody pitch sounding at any offset (natural midi, pre-spelling) — the
+    # The melody pitch sounding at any offset (natural midi, pre-spelling) -- the
     # context the bass-walk check reads.
     flat_mel: list[tuple[Fraction, int]] = sorted(
         (o, m) for o, _d, m, _g in raw[mel_voice]
@@ -365,7 +366,7 @@ def render_variation(
             cur = midi
         return cur
 
-    # --- Bass pass: the fixed ground, struck once and held the full bar — with
+    # --- Bass pass: the fixed ground, struck once and held the full bar -- with
     # an occasional checked 'walk' on a later cycle (the surprise that adds
     # life). The downbeat is always the ground root, so the harmony and the
     # recurrence stay intact; the walk only fills the bar's second half. ---
@@ -399,7 +400,7 @@ def render_variation(
             (split, bar_end - split, walk_midi, (walk_pos % 7) + 1),
         )
 
-    get_tracer().trace_decision(
+    tracer.trace_decision(
         f"L2v Variation cycle {cycle_index + 1}/{n_cycles} bars "
         f"{spec.start_bar}-{spec.start_bar + spec.bars - 1} in {frame_key}: "
         f"ground bass (v{bass_voice}) under {len(durs)}-note variation "

@@ -20,8 +20,6 @@ from episode.episode_solver import (
     EpisodeKnot,
     PairVoiceInput,
     SolverResult,
-    solve_episode_pair,
-    solve_episode_voice,
 )
 from episode.render_grids import (
     _compute_pl_range,
@@ -55,13 +53,13 @@ from episode.rhythm_transform import (
     TransformSpec,
     TransformedGrid,
 )
-from planner.harmonic_planner import (
+from theory.grid_harmony import (
     chord_degrees_in_frame,
     natural_scale_pcs,
     slot_at,
 )
-from tracer import get_tracer
-from subject_generator.harmony import diatonic_pos_to_midi
+from tracer import NULL_TRACER, Tracer
+from theory.harmony import diatonic_pos_to_midi
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -72,6 +70,7 @@ def _render_free_tail(
     results: list[RepetitionResult],
     leader_voices: list[int],
     figure_history: dict[int, list[str]],
+    tracer: Tracer = NULL_TRACER,
 ) -> RepetitionResult | None:
     """Render the directed free tail to one `RepetitionResult`, or None when
     the episode has no free tail (no `target_pitch_level`, no remaining time,
@@ -130,7 +129,7 @@ def _render_free_tail(
             ),
         )
 
-        # Grids from skeleton durations — keeps the rhythmic profile
+        # Grids from skeleton durations -- keeps the rhythmic profile
         # of the kopfmotiv and CS but with all positions free (no pinned
         # pitches).  Only the two endpoints are knots.
         # #0042: the tail inherits the LAST repetition's rhythm transform
@@ -153,7 +152,7 @@ def _render_free_tail(
             tail_onset=tail_onset, episode_end=episode_end,
         )
         # #0024: the follower's tail grid must cover the same span as
-        # the leader's — the tiler fills [tail_onset, episode_end] for
+        # the leader's -- the tiler fills [tail_onset, episode_end] for
         # both, so the lower voice is never left silent for the remainder.
         follower_free_grid: TransformedGrid = _tiled_tail_grid(
             base_durations=spec.skeleton.lower_durations,
@@ -167,7 +166,7 @@ def _render_free_tail(
         ff_last: Fraction = follower_free_grid.positions[-1][0]
 
         # Functional targets at the joint (Phase H item 3): the
-        # directed tail lands on the grid's chord at the episode end —
+        # directed tail lands on the grid's chord at the episode end --
         # the lower voice on the chord ROOT (root motion argued at the
         # phrase joint), the upper voice on the nearest chord tone.
         # Register intent is preserved: snapping moves a target by at
@@ -258,7 +257,7 @@ def _render_free_tail(
                     root_pc=root_pc, scale=scale,
                 )
                 if safe_upper is not None:
-                    get_tracer().trace_decision(
+                    tracer.trace_decision(
                         f"L2e Episode bar {tail_bar}: free-tail upper "
                         f"target pl {target_upper_pl} -> {safe_upper} "
                         f"vetoes the seam parallel into the next stamp "
@@ -277,7 +276,7 @@ def _render_free_tail(
                         root_pc=root_pc, scale=scale,
                     )
                     if safe_lower is not None:
-                        get_tracer().trace_decision(
+                        tracer.trace_decision(
                             f"L2e Episode bar {tail_bar}: free-tail lower "
                             f"target pl {target_lower_pl} -> {safe_lower} "
                             f"vetoes the seam parallel into the next "
@@ -285,19 +284,19 @@ def _render_free_tail(
                         )
                         target_lower_pl = safe_lower
                     else:
-                        get_tracer().trace_decision(
+                        tracer.trace_decision(
                             f"L2e Episode bar {tail_bar}: end-seam veto "
                             f"unresolved at the free tail; left to the "
                             f"checker (#0008)"
                         )
                 else:
-                    get_tracer().trace_decision(
+                    tracer.trace_decision(
                         f"L2e Episode bar {tail_bar}: end-seam veto "
                         f"unresolved over the free-tail pedal; left to "
                         f"the checker (#0008)"
                     )
 
-        # Leader free tail — two endpoint knots, everything else free
+        # Leader free tail -- two endpoint knots, everything else free
         ft_l_knots: list[EpisodeKnot] = [
             EpisodeKnot(onset=lf_first, degree=upper_open,
                         pitch_level=start_upper_pl),
@@ -332,9 +331,10 @@ def _render_free_tail(
             cadence_onset=cadence_onset, voice=leader_voices[-1],
             rep_onset=tail_onset, bar_length=bar_length,
             figure_history=figure_history, bass_voice=bottom_voice,
+            tracer=tracer,
         )
 
-        # Follower free tail — a dominant pedal when the whole tail lies
+        # Follower free tail -- a dominant pedal when the whole tail lies
         # inside a prep zone (Phase H item 4), else co-optimised with the
         # leader via the joint pair solve (#0057). The directed tail
         # decorates both voices with diminution exactly like a repetition;
@@ -346,7 +346,8 @@ def _render_free_tail(
         tail_lower_open_oct: int = spec.opening_octave[_pair_other(leader_voices[-1])]
         ft_leader: SolverResult
         if tail_is_pedal:
-            ft_leader_solo: SolverResult | None = solve_episode_voice(
+            ft_leader_solo: SolverResult | None = ctx.solver.solve_voice(
+                config=ctx.config,
                 rhythm_grid=list(leader_free_grid.positions),
                 knots=ft_l_knots, existing_voice=None,
                 pl_low=pl_lo_u, pl_high=pl_hi_u, opening_degree=upper_open,
@@ -369,7 +370,7 @@ def _render_free_tail(
             )
             tail_lower_open_deg = p_deg
             tail_lower_open_oct = p_oct
-            get_tracer().trace_decision(
+            tracer.trace_decision(
                 f"L2e Episode bar {int(tail_onset / bar_length) + 1}: "
                 f"dominant pedal in voice {_pair_other(leader_voices[-1])} "
                 f"(prep zone, free tail)"
@@ -408,7 +409,7 @@ def _render_free_tail(
                 cadence_onset=cadence_onset, voice=_pair_other(leader_voices[-1]),
                 rep_onset=tail_onset, bar_length=bar_length,
                 figure_history=figure_history, bass_voice=bottom_voice,
-                leader_contours=ft_l_contours,
+                leader_contours=ft_l_contours, tracer=tracer,
             )
             # Escalate the follower's soft-knot window until feasible: a
             # directed free tail anchors only its endpoints, so a wide-enough
@@ -423,7 +424,8 @@ def _render_free_tail(
             def _solve_tail_pair(
                 ft_window: int,
             ) -> tuple[SolverResult, SolverResult] | None:
-                return solve_episode_pair(
+                return ctx.solver.solve_pair(
+                    config=ctx.config,
                     leader=PairVoiceInput(
                         rhythm_grid=list(leader_free_grid.positions),
                         knots=ft_l_knots, pl_low=pl_lo_u, pl_high=pl_hi_u,
@@ -463,7 +465,8 @@ def _render_free_tail(
                 # leader-aware organum (hard blocks off) so the tail still
                 # renders for diagnosis instead of aborting (D015). Mirrors the
                 # rep-loop fallback; residual verticals are the checker's.
-                ft_leader_fb: SolverResult | None = solve_episode_voice(
+                ft_leader_fb: SolverResult | None = ctx.solver.solve_voice(
+                    config=ctx.config,
                     rhythm_grid=list(leader_free_grid.positions),
                     knots=ft_l_knots, existing_voice=None,
                     pl_low=pl_lo_u, pl_high=pl_hi_u, opening_degree=upper_open,
@@ -477,7 +480,8 @@ def _render_free_tail(
                     # #0069: relax the tail leader too (hard blocks off) rather
                     # than abort on a feasibility fault (D015), mirroring the
                     # rep loop.
-                    ft_leader_fb = solve_episode_voice(
+                    ft_leader_fb = ctx.solver.solve_voice(
+                        config=ctx.config,
                         rhythm_grid=list(leader_free_grid.positions),
                         knots=ft_l_knots, existing_voice=None,
                         pl_low=pl_lo_u, pl_high=pl_hi_u,
@@ -510,6 +514,7 @@ def _render_free_tail(
                     f_chord=None, f_fig=ft_f_fig,
                     metre=metre, mode=mode,
                     phrase_start=0.8, phrase_end=1.0,
+                    solver=ctx.solver, config=ctx.config,
                 )
                 assert ft_follower_fb is not None, (
                     "Episode free-tail organum follower solve failed even "
@@ -524,7 +529,7 @@ def _render_free_tail(
                     f"left to the checker (#0069/#0054, D015)."
                 )
                 logger.warning(tail_fallback_msg)
-                get_tracer().trace_decision(f"L2e {tail_fallback_msg}")
+                tracer.trace_decision(f"L2e {tail_fallback_msg}")
             ft_leader, ft_follower = ft_pair
 
         tail_result: RepetitionResult = RepetitionResult(

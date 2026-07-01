@@ -5,11 +5,11 @@ import logging
 from collections import Counter
 from fractions import Fraction
 
-from subject_generator.harmony import (
+from theory.harmony import (
     combined_safe_intervals,
     degree_distance,
 )
-from subject_generator.metre import (
+from theory.metre import (
     build_onset_list,
     degree_sounding_at,
     is_strong_beat_onset,
@@ -46,7 +46,7 @@ EPISODE_CELL_TRANSFORMS: tuple[str, ...] = ("inversion", "pitch_reversal")
 class Cell:
     """A contiguous sub-sequence extracted from a voice.
 
-    Identity is (intervals, durations) — two cells with the same melodic
+    Identity is (intervals, durations) -- two cells with the same melodic
     shape at different pitch levels are the same cell.  Absolute degrees
     are kept for downstream consonance checks but are not part of the
     deduplication key.
@@ -202,7 +202,7 @@ def score_pair_sequenceability(
     """Score strong-beat intervallic variety in the subject+CS pair (0..5).
 
     Measures how many distinct generic intervals appear on strong beats.
-    More variety → the pair survives sequential transposition better
+    More variety -> the pair survives sequential transposition better
     (consecutive identical perfect intervals are the sequencing hazard).
     Capped at 5 for compatibility with the pair quality weighting.
     """
@@ -375,7 +375,7 @@ def _maybe_add_cell(
 ) -> None:
     """Add cell to list if not a duplicate.
 
-    Deduplicates by (intervals, durations) — the melodic shape — so that
+    Deduplicates by (intervals, durations) -- the melodic shape -- so that
     transpositions of the same pattern are collapsed into one cell.
     """
     intervals: tuple[int, ...] = _degrees_to_intervals(degrees=degrees)

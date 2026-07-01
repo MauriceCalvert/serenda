@@ -39,7 +39,6 @@ __all__ = [
     "GENRES_DIR",
     "TICKS_PER_QUARTER",
     "VOICE_VELOCITIES",
-    "degrees_to_midi_with_octave",
 ]
 
 if str(_ROOT) not in sys.path:
@@ -50,9 +49,9 @@ from itertools import accumulate
 from common.domain import CellTables, GeneratedSubjectPair, ResolvedBrief
 from subject_generator.cells import Cell
 from subject_generator.generate import generate
-# Scale-semitone tables have a single home in harmony (#0088, A007/L017),
-# re-bound to the module-level names this writer already uses.
-from subject_generator.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST
+# The pure degree->MIDI helper has a single home in theory.harmony (#0088,
+# A007/L017; hoisted in component_refactor_plan.md Phase 1).
+from theory.harmony import degrees_to_midi_with_octave
 
 logger = logging.getLogger(__name__)
 
@@ -66,18 +65,12 @@ TICKS_PER_WHOLE: int = 4 * TICKS_PER_QUARTER   # 1920
 GAP_BARS: int = 1
 
 # The mechanical base velocity per voice (the humanisation anchor). Set in the
-# mid-range so the dynamics shaping can open BOTH ways — quiet notes draw truly
+# mid-range so the dynamics shaping can open BOTH ways -- quiet notes draw truly
 # soft and accents ring out (a high anchor pins the soft end up). Lead loudest.
 VOICE_VELOCITIES: tuple[int, ...] = (68, 58, 50)   # subject, CS1, CS2
 CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 
-
-KEY_PC: dict[str, int] = {
-    "C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
-    "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7,
-    "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11,
-}
 
 NOTE_NAMES: tuple[str, ...] = (
     "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
@@ -105,69 +98,14 @@ class _Event(NamedTuple):
 # Pitch helpers  (alphabetical)
 # ---------------------------------------------------------------------------
 
-def _pc_and_octave_to_midi(pc: int, root_pc: int, octave: int) -> int:
-    """MIDI from pitch class + diatonic octave, with pitch-class wraparound correction.
-
-    When a scale's pitch classes wrap past 12 (e.g. G major degrees 4-7 have
-    pc < root_pc=7), the note belongs to the next MIDI octave.  The correction
-    adds 12 in that case so that diatonic positions always produce monotonically
-    increasing MIDI pitches.
-    """
-    if pc < root_pc:
-        return (octave + 2) * 12 + pc
-    return (octave + 1) * 12 + pc
-
-
 def _bar_length(metre: tuple[int, int]) -> Fraction:
     """Bar length in whole-note units. Fraction(4,4)=1; Fraction(3,4)=3/4; Fraction(6,8)=3/4."""
     return Fraction(metre[0], metre[1])
 
 
-def degrees_to_midi_with_octave(
-    degrees: list[int],
-    pitch_levels: list[int],
-    home_key: str,
-    opening_degree: int,
-    opening_octave: int,
-) -> list[int]:
-    """Convert degrees + explicit pitch levels to MIDI. L025-compliant: no proximity."""
-    assert len(degrees) == len(pitch_levels), (
-        f"degrees ({len(degrees)}) and pitch_levels ({len(pitch_levels)}) length mismatch"
-    )
-    root_pc, mode = _parse_key(home_key=home_key)
-    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    base_pos: int = opening_octave * 7 + (opening_degree - 1)
-    result: list[int] = []
-    for deg, pl in zip(degrees, pitch_levels):
-        abs_pos: int = base_pos + pl
-        octave: int = abs_pos // 7
-        assert (abs_pos % 7) + 1 == deg, (
-            f"Pitch level inconsistency: degree={deg}, pitch_level={pl}, "
-            f"opening=({opening_degree}, oct {opening_octave}), "
-            f"expected degree={(abs_pos % 7) + 1}"
-        )
-        pc: int = (root_pc + scale[deg - 1]) % 12
-        midi: int = _pc_and_octave_to_midi(pc=pc, root_pc=root_pc, octave=octave)
-        assert 0 <= midi <= 127, (
-            f"MIDI {midi} out of range: degree={deg}, octave={octave}, key={home_key}"
-        )
-        result.append(midi)
-    return result
-
-
 def _midi_name(midi: int) -> str:
     """Note name string e.g. 'C4' for MIDI 60."""
     return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
-
-
-def _parse_key(home_key: str) -> tuple[int, str]:
-    """Return (root_pitch_class, mode) from a sérenda key string."""
-    if home_key.endswith("m") and len(home_key) > 1:
-        root, mode = home_key[:-1], "minor"
-    else:
-        root, mode = home_key, "major"
-    assert root in KEY_PC, f"Unknown key root: {root!r}"
-    return KEY_PC[root], mode
 
 
 def _to_ticks(frac: Fraction) -> int:
@@ -287,7 +225,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         )
         pos = max(e0, e1, e2) + gap
 
-    # Section 7: Stretto — subject vs itself, follower one octave below
+    # Section 7: Stretto -- subject vs itself, follower one octave below
     if brief.stretto in ("required", "expected", "optional"):
         leader_end: Fraction = _add_voice(
             events=events, degrees=pair.subject_degrees, durations=pair.subject_durations,
@@ -304,7 +242,7 @@ def _build_events(pair: GeneratedSubjectPair, brief: ResolvedBrief) -> list[_Eve
         )
         pos = max(leader_end, follower_end) + gap
 
-    # Section 8: Fragments — Kopfmotiv in descending diatonic sequence.
+    # Section 8: Fragments -- Kopfmotiv in descending diatonic sequence.
     kp_end: int = pair.zones.kopfmotiv_end
     kopf_deg: list[int] = pair.subject_degrees[:kp_end]
     kopf_dur: list[Fraction] = pair.subject_durations[:kp_end]
@@ -485,8 +423,8 @@ def _build_skeleton(
     brief: ResolvedBrief,
 ) -> list[list]:
     """Build skeleton entries as [beat_offset_str, interval] for YAML."""
-    from subject_generator.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
-    from subject_generator.harmony import combined_safe_intervals
+    from theory.metre import build_onset_list, degree_sounding_at, is_strong_beat_onset
+    from theory.harmony import combined_safe_intervals
 
     subj_onsets: list[Fraction] = build_onset_list(durations=pair.subject_durations)
     cs_onsets: list[Fraction] = build_onset_list(durations=pair.cs1_durations)
@@ -725,13 +663,13 @@ def write_yaml(
         _w(f"    transform: {cell.transform}")
     _w("")
 
-    # Horizontal chaining table (full — every ordered pair with smoothness >= threshold)
+    # Horizontal chaining table (full -- every ordered pair with smoothness >= threshold)
     _w("chaining:")
     for (fi, ti), smooth in sorted(tables.horizontal.items()):
         _w(f"  - [{fi}, {ti}, {smooth:.2f}]")
     _w("")
 
-    # Vertical compatibility (full — every pair, every transposition, every clean offset)
+    # Vertical compatibility (full -- every pair, every transposition, every clean offset)
     _w("vertical:")
     for (ci, cj), entries in sorted(tables.vertical.items()):
         for entry in entries:
@@ -762,7 +700,7 @@ def _generate_one(
 ) -> tuple[GeneratedSubjectPair, ResolvedBrief, int]:
     """Resolve a brief for one seed and generate its subject pair (process-pool task)."""
     # Lazy import: brief_resolver pulls in the composition_model registry,
-    # whose strategies import this package — a cycle at module load. This
+    # whose strategies import this package -- a cycle at module load. This
     # helper is CLI/demo-only, so the local import keeps the library acyclic.
     from brief.brief_resolver import resolve
     brief_dict: dict = {"genre": genre, "affect": affect, "seed": seed}

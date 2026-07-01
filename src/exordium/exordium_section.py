@@ -1,4 +1,4 @@
-"""Exordium section renderer — the imitative model's exposition.
+"""Exordium section renderer -- the imitative model's exposition.
 
 Renders the resolved exordium recipe into Notes, R016-bounded to the
 exposition window. Lifted out of the driver (it was driver-local only by
@@ -27,12 +27,9 @@ from exordium.exordium_writer import (
     _find_safe_octave,
     _pick_voice_octave,
 )
-from planner.harmonic_planner import spell_lines
-from subject_generator.harmony import tie_suspensions
-from subject_generator.subject_writer import (
-    VOICE_VELOCITIES,
-    degrees_to_midi_with_octave,
-)
+from theory.grid_harmony import spell_lines
+from theory.harmony import degrees_to_midi_with_octave, tie_suspensions
+from subject_generator.subject_writer import VOICE_VELOCITIES
 
 
 def render_exordium(
@@ -50,7 +47,7 @@ def render_exordium(
     resolved recipe events so the .note carries them. Chromatic
     spelling runs over ALL voices together at the end (spell_lines,
     v1_3_plan item 4): the exposition's voices agree on one mode per
-    slot — the bar-4 false relation of the v1.2 Am pieces (#0014)
+    slot -- the bar-4 false relation of the v1.2 Am pieces (#0014)
     cannot recur.
 
     Each voice's octave is seated inside the compass of the instrument
@@ -61,11 +58,11 @@ def render_exordium(
     the historic placement (byte-identical); on a consort each recorder
     line is lifted to its own instrument's floor instead of stacking below
     it (D010 prevent at the point the octave is chosen, never a downstream
-    transpose; D011 voice-agnostic — the band is the only register input)."""
+    transpose; D011 voice-agnostic -- the band is the only register input)."""
     # Which body each voice rides, and how many voices share it. Two voices
     # on one body are a keyboard's two hands: hand redistribution within one
     # body is performance practice (S001), so they keep the historic shared
-    # frame and are spaced by blind octave stacking — byte-identical. A voice
+    # frame and are spaced by blind octave stacking -- byte-identical. A voice
     # alone on its body is a consort line: it is seated in ITS OWN
     # instrument's compass so it never stacks below its floor (#0079, A006).
     body_of: dict[int, str] = {
@@ -171,7 +168,7 @@ def render_exordium(
             opening_octave=octave,
         )
         # Anacrusis (v1.2 Phase R item 6): subject/answer entrances
-        # take the breath — first note delayed and shortened; later
+        # take the breath -- first note delayed and shortened; later
         # onsets unchanged so the recipe's event chaining holds.
         breath: Fraction = Fraction(0)
         if (

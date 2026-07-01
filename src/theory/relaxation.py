@@ -1,8 +1,8 @@
 """R014 relaxation hierarchy as data (#0001).
 
-Loads data/rules/relaxation_order.yaml — the constraint-relaxation
+Loads data/rules/relaxation_order.yaml -- the constraint-relaxation
 priority order laws.md R014 mandates "must be configurable data, not
-embedded if-chains (A001)" — and asserts at load time that the subject
+embedded if-chains (A001)" -- and asserts at load time that the subject
 generator's tunable weights respect it.
 
 Two guards:
@@ -13,12 +13,12 @@ Two guards:
    is mapped to its tier in SG_PENALTY_TIERS below; a penalty in a
    more severe tier (lower number) must be at least as large as any
    penalty in a less severe tier. Constraint classes from the
-   never-relax tiers (1-3) must NOT appear as soft weights at all —
+   never-relax tiers (1-3) must NOT appear as soft weights at all --
    they are hard model constraints (range/duration bounds, the
    crossing setup, PR-011/012 and the pair gate), and a soft knob for
    one of them would mean the hierarchy had been quietly softened.
 
-The mapping activates pairwise as more R014 classes gain tunables —
+The mapping activates pairwise as more R014 classes gain tunables --
 today the subject generator exposes NONE (oscillation_penalty, the
 former tier-5 pitch-repetition knob, was deleted in #0005: its class is
 a hard generator ban, D010, not a priced soft penalty). So
@@ -82,7 +82,7 @@ def load_relaxation_tiers() -> dict[str, int]:
     Asserts the file mirrors R014 exactly (eight tiers, ascending,
     the law's constraint ids per tier)."""
     assert _RELAXATION_PATH.exists(), (
-        f"relaxation_order.yaml not found: {_RELAXATION_PATH} — R014's "
+        f"relaxation_order.yaml not found: {_RELAXATION_PATH} -- R014's "
         f"hierarchy is data; restore the file"
     )
     with _RELAXATION_PATH.open(encoding="utf-8") as fh:
@@ -116,7 +116,7 @@ def load_relaxation_tiers() -> dict[str, int]:
             ids.add(c["id"])
         assert ids == set(_EXPECTED_TIER_IDS[i + 1]), (
             f"tier {number} ids {sorted(ids)} diverge from R014's "
-            f"{sorted(_EXPECTED_TIER_IDS[i + 1])} — fix the file or "
+            f"{sorted(_EXPECTED_TIER_IDS[i + 1])} -- fix the file or "
             f"amend laws.md and this module together"
         )
         for cid in ids:
@@ -130,7 +130,7 @@ def assert_r014_ordering(
 ) -> None:
     """Load-time guard (#0001): sg penalty magnitudes respect R014.
 
-    Called by sg_constants once the tunables are loaded — i.e. on
+    Called by sg_constants once the tunables are loaded -- i.e. on
     every compose, every sweep subprocess, every lab shadow run.
 
     `penalty_tiers` defaults to the live SG_PENALTY_TIERS; tests inject a
@@ -146,7 +146,7 @@ def assert_r014_ordering(
         assert not any(frag in lowered for frag in _HARD_CLASS_FRAGMENTS), (
             f"sg_tunables.yaml key {name!r} prices a never-relax R014 "
             f"class (tiers 1-3) as a soft weight; these constraints "
-            f"are hard by law — remove the knob"
+            f"are hard by law -- remove the knob"
         )
 
     priced: list[tuple[int, str, int]] = []
