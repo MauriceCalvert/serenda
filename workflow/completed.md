@@ -1,5 +1,50 @@
 # Completed
 
+## 2026-07-01 (16:03) — Misfiled-primitives cleanup: gestures + rhythm_enum -> theory, fakes de-coupled, rhythm split
+
+Three layering-cleanup issues fixed on branch s/theory-primitives (4 commits off
+master 0f8b83f), all byte-identity-preserving. Followed the design ->
+adversarial-verify Workflow pattern, then implemented + byte-verified each.
+
+- 770c373 (#1a): git mv gestures.py -> theory/ + rewrite every importer. gestures
+  is a theory primitive (imports only common.domain + theory.sg_constants), was
+  misfiled in the CS engine.
+- d34713c (#2): common/testing/fakes.py stopped reaching into subject_generator
+  engine PRIVATES (_bar_length/_Event/_midi_name). Hoisted NoteEvent + midi_name +
+  NOTE_NAMES to a new common/note_event.py (infra); _bar_length was a duplicate of
+  theory.metre.bar_length (dropped). The writers alias the old private names so the
+  ~14 legacy importers stay byte-identical.
+- 0ec2bd4 (#1b): git mv rhythm_enum.py -> theory/ + rewrite importers. This CUT
+  the last figuration -> subject_generator edge to ZERO (grep-verified). With #1a,
+  the component-map's ~theory strand into the engine is fully severed; only
+  exordium (legitimately imitative) remains on the engine.
+- 6159a97 (#3): split the 623-line theory/rhythm_enum.py into 5 focused theory
+  modules (shape/partition/order/km_templates/enumerate), each <=80 stmts / fns
+  <=30. Two >30 functions factored by behaviour-preserving extraction
+  (_palindrome_ordering; _orderings_for_zone/_accept_patterns). Direct-rewrite, no
+  L018 re-export shim; clean DAG.
+
+Pipeline evaluation. Byte-identity guard (minuet/periodic, chaconne/variation,
+prelude/figuration): ALL IDENTICAL at every commit. Because the rhythm_enum KM
+machinery + _order_kopfmotiv are IMITATIVE-ONLY (not on the figuration guard's
+path), an imitative same-branch before/after diff was the load-bearing gate for
+#1b + #3: invention_C_42 byte-for-byte IDENTICAL (sha256 282a0005...).
+
+BOB (perceptual): nothing to assess -- byte-identical corpus (guard) AND
+byte-identical imitative path (invention_C_42). No sound changed.
+
+CHAZ (architectural): the two theory primitives (gestures, rhythm_enum) are out of
+the engine and in theory where they belong; figuration no longer imports
+subject_generator at all. The test-fake layering inversion (infra reaching into
+engine privates) is gone -- the .note output primitives (NoteEvent, midi_name)
+live in common. The 623-line rhythm module is five cohesive <=80-line modules.
+Net: the last misfiled-primitive strands the component-map refactor set out to cut
+are cut; the engine is no longer a hub for theory or output primitives.
+
+lawcheck exit 0 on every touched file. NOT run via pytest (operator rule): the
+rhythm/gestures/fakes tests need runtests.cmd before/after integration. DEFERRED:
+tools/gesture_sweep.py (dead/broken CS tool -- spawned finding).
+
 ## 2026-07-01 (14:44) — Phase 4 + Part A COMPLETE: CounterpointSolver port + de-pair render_episode
 
 Phase 4 -- the load-bearing unlock -- landed on `s/component-map` as four commits,
