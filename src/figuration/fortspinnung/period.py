@@ -34,12 +34,12 @@ def render_period(
     head: HeadGesture,
     reg: RegisterProfile,
     base: Fraction,
-    bass_mode: str = "held",
+    bass_intensity: str = "held",
 ) -> tuple[list[PeriodEvent], Fraction]:
     """One period starting at whole-note offset ``base``; returns its events and
-    the offset just past its close. ``bass_mode`` selects the second voice
-    (``held`` = the S1 sustained root, byte-identical; ``broken``/``lockstep``
-    arpeggiate it -- see bass.render_bass)."""
+    the offset just past its close. ``bass_intensity`` selects the second voice's
+    density (``held`` = the S1 sustained root, byte-identical; ``sparse``/
+    ``broken``/``running`` arpeggiate it -- see bass.render_bass)."""
     span: Fraction = sum(head.rhythm, Fraction(0))  # the figure tiles one chord
     events: list[PeriodEvent] = []
     t: Fraction = base
@@ -53,7 +53,7 @@ def render_period(
             events.append(PeriodEvent(ft, d, m, 0))
             ft += d
         events.extend(render_bass(
-            mode=bass_mode, pcs=pcs, root_pc=root, reg=reg, onset=t, span=span,
+            intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=t, span=span,
         ))
         t += span
     pcs, root = triad(key_pc, mode, 1)

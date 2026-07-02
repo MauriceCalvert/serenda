@@ -47,9 +47,10 @@ def production_allowed() -> frozenset[int]:
     return frozenset(head_selector()["notes"])  # head_selector validates notes: list[int]
 
 
-def batch_events(*, allowed_notes: frozenset[int], bass_mode: str = "held") -> list[PeriodEvent]:
+def batch_events(*, allowed_notes: frozenset[int], bass_intensity: str = "held") -> list[PeriodEvent]:
     """The concatenated event stream for one prelude per audition key.
-    ``bass_mode`` selects the second voice (``held`` is byte-identical to S1)."""
+    ``bass_intensity`` selects the second voice's density (``held`` is
+    byte-identical to S1)."""
     engine = load_engine(_ENGINE)
     reg = load_register(_REGISTER)
     heads = select_heads(count=len(_KEYS), allowed_notes=allowed_notes)
@@ -58,16 +59,16 @@ def batch_events(*, allowed_notes: frozenset[int], bass_mode: str = "held") -> l
     for (key_pc, mode), head in zip(_KEYS, heads):
         period, end = render_period(
             engine=engine, key_pc=key_pc, mode=mode, head=head, reg=reg, base=t,
-            bass_mode=bass_mode,
+            bass_intensity=bass_intensity,
         )
         events.extend(period)
         t = end + _GAP
     return events
 
 
-def batch_midi_bytes(*, allowed_notes: frozenset[int], bass_mode: str = "held") -> bytes:
+def batch_midi_bytes(*, allowed_notes: frozenset[int], bass_intensity: str = "held") -> bytes:
     """Serialise the batch to MIDI bytes (harpsichord, two channels)."""
-    events = batch_events(allowed_notes=allowed_notes, bass_mode=bass_mode)
+    events = batch_events(allowed_notes=allowed_notes, bass_intensity=bass_intensity)
     mid = mido.MidiFile(type=1, ticks_per_beat=_TPQ)
     meta = mido.MidiTrack()
     mid.tracks.append(meta)

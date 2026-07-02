@@ -30,15 +30,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Render a Fortspinnung prelude audition batch.")
     parser.add_argument("--out", required=True, help="output .mid path")
     parser.add_argument("--mode", choices=("production", "repro"), default="production")
+    parser.add_argument("--bass", choices=("held", "sparse", "broken", "running"),
+                        default="broken", help="bass intensity (production only; repro forces held)")
     args = parser.parse_args()
     repro = args.mode == "repro"
     # repro reproduces the S1 held-bass golden byte-for-byte; production ships the
     # ear-approved arpeggiated (broken) bass (operator ruling 2026-07-02).
     allowed = REPRO_ALLOWED if repro else production_allowed()
-    bass_mode = "held" if repro else "broken"
-    data: bytes = batch_midi_bytes(allowed_notes=allowed, bass_mode=bass_mode)
+    bass_intensity = "held" if repro else args.bass
+    data: bytes = batch_midi_bytes(allowed_notes=allowed, bass_intensity=bass_intensity)
     Path(args.out).write_bytes(data)
-    _logger.info("wrote %d bytes to %s (mode=%s, bass=%s)", len(data), args.out, args.mode, bass_mode)
+    _logger.info("wrote %d bytes to %s (mode=%s, bass=%s)", len(data), args.out, args.mode, bass_intensity)
 
 
 if __name__ == "__main__":

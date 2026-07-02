@@ -1,5 +1,28 @@
 # Completed
 
+## 2026-07-02 (11:47) — S2: bass intensity knob (held < sparse < broken < running)
+
+Operator (2026-07-02): "s2_prelude_broken great but really intense; we need a
+less intense bass so that when they switch voices it's obvious who the intense
+lead is -- an intensity knob."
+
+Made the bass density a first-class INTENSITY knob (src/figuration/fortspinnung/
+bass.py) -- an ordered scale of notes-per-chord: held(1 root, full span) <
+sparse(2) < broken(3) < running(fills the 16th grid). Distribution tiles the
+16th grid, extra 16ths on the earliest notes. broken preserved BYTE-IDENTICAL
+(sha af070270); held preserved byte-identical (sha e3c6160f). Renamed the param
+bass_mode -> bass_intensity through render_period / audition / CLI (--bass).
+
+This is the primitive the Step-3 carrier-swap dialogue rides: lead runs,
+follower dials down, the swap trades intensities so the ear tracks the lead.
+
+Auditions D:\Downloads\s2_bass_{held,sparse,broken}.mid. Counterpoint (parallel
+perfect 5th/8ve motions vs soprano): broken 0/336, sparse 12/336 -- the sparse
+parallels are WIDE (bass ~2 octaves below, parallel-twelfths Bach writes freely)
+and are a fixed-arpeggiation artifact the Step-3 voice-led solver removes. Guard:
+a wiring test asserting the 4 intensities differ and are strictly ordered in
+bass-note count.
+
 ## 2026-07-02 (11:24) — S2 Step 1-2: bass as a first-class figure (arpeggiated bass, first cut)
 
 Built the reframed sequence Steps 0-1 (enabling refactor, byte-identical) + a

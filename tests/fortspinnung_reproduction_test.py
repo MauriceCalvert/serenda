@@ -25,6 +25,7 @@ import pytest
 
 from figuration.fortspinnung.audition import (
     REPRO_ALLOWED,
+    batch_events,
     batch_midi_bytes,
     production_allowed,
 )
@@ -77,14 +78,23 @@ def check_reproduction_rejects_one_byte_mutation() -> None:
     )
 
 
-def check_bass_modes_diverge_from_held() -> None:
-    """Wiring guard: the arpeggiated bass modes must actually change the output
-    (an inert knob proves nothing), while ``held`` stays byte-identical to the
-    reproduction golden (checked separately). Falsifiable: if a mode reproduces
-    ``held`` the second voice is not being rendered."""
-    held: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode="held")
-    broken: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode="broken")
-    assert broken != held, "bass_mode='broken' produced the held output -- the arpeggiated bass is inert"
+def check_bass_intensities_are_ordered_and_distinct() -> None:
+    """Wiring guard: each arpeggiated intensity must actually change the output
+    (an inert knob proves nothing) AND be strictly denser than the one below it
+    (bass-note counts held < sparse < broken < running). Falsifiable: an inert or
+    mis-ordered knob trips this."""
+    allowed = production_allowed()
+    outputs = {i: batch_midi_bytes(allowed_notes=allowed, bass_intensity=i)
+               for i in ("held", "sparse", "broken", "running")}
+    assert len({v for v in outputs.values()}) == 4, "the four bass intensities must all differ"
+
+    def bass_notes(intensity: str) -> int:
+        return len([e for e in batch_events(allowed_notes=allowed, bass_intensity=intensity)
+                    if e.voice == 1])
+    counts = [bass_notes(i) for i in ("held", "sparse", "broken", "running")]
+    assert counts[0] < counts[1] < counts[2] < counts[3], (
+        f"bass intensity must be strictly increasing in note count, got {counts}"
+    )
 
 
 def check_guard_rejects_a_divergent_render() -> None:
