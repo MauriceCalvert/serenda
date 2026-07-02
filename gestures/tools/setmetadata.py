@@ -21,6 +21,10 @@ is exactly what the mining pipeline reads: corpus_io.build_key/piece_key key
 every piece off inferpitch/infermode. An extract that lacks it (build_baroque
 copies only the source tMeta) mines with no key. Run this after build_baroque.
 
+Before the key pass it runs tools.corpus_normalise on the DB (default a missing
+tempo to 99, drop empty tracks) -- two data-quality fixes for build_baroque
+extracts, kept in a governed module because this file is lawcheck-exempt.
+
     PYTHONPATH=. <barok-venv>/python tools/setmetadata.py telemann [vivaldi ...]
 """
 # lawcheck: vendored -- Set_Meta_Data is copied verbatim from BarokV4
@@ -41,6 +45,7 @@ from source.utility.pitchclass import pitch_class
 from source.utility.transposer import Transposer
 
 from pipeline.corpus_io import open_corpus
+from tools.corpus_normalise import normalise_corpus
 
 db: DatabaseManager
 logger = logging.getLogger("setmetadata")
@@ -171,6 +176,7 @@ def set_meta_data(name: str) -> None:
     db_path = os.path.join(_CORPUS, f"{name}.db")
     open_corpus(db_path)  # points DatabaseManager at gestures/corpus/<name>.db
     db = get_db()
+    normalise_corpus(db)  # default missing tempo + drop empty tracks (in place)
     pieces = Piece.select("SELECT * FROM tPiece")
     assert pieces is not None, f"no tPiece rows in {name}.db"
     num_pieces: int = len(pieces)

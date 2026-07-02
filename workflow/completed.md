@@ -1,5 +1,55 @@
 # Completed
 
+## 2026-07-02 (17:33) — telemann/vivaldi corpus normalise -- tempo default 99 + drop empty tracks
+
+**What.** Two corpus data-quality anomalies the operator flagged in telemann
+(and vivaldi, same defect), fixed in place.
+
+- **Missing tempo -> default 99.** telemann had 2 tempo-less pieces (12108,
+  12141), vivaldi 21. `build_subset` copies source tMeta verbatim, so pieces the
+  source never tempo-tagged stay tempo-less.
+- **Empty tracks overcount voices.** telemann carried 50 note-less tracks across
+  19 pieces (e.g. piece 12147: 10 tracks, 2 with notes), vivaldi 163 across 76.
+  `build_subset` copies every tTrack row, including tracks whose notes fell
+  outside the 64-note opening window (or were empty at source).
+
+**Where.** New governed module `tools/corpus_normalise.py`
+(`default_missing_tempo` inserts tempo=99 where absent; `drop_empty_tracks`
+deletes tracks with no notes; both idempotent). The vendored, lawcheck-exempt
+`setmetadata.py` calls `normalise_corpus(db)` right after opening the DB, so new
+serenda logic stays lawchecked while the prep stays a single command. Chose
+in-place normalise (operator ruling) over re-extraction: existing notes/metadata
+untouched. Did NOT duplicate the fix in `build_subset` -- every extract goes
+through extract->setmetadata, so the normalise pass cleans future extracts too.
+
+**Ran** `python tools/setmetadata.py telemann vivaldi`. Normalise reported:
+telemann defaulted 2 tempo + dropped 50 tracks; vivaldi 21 + 163. Copied both
+fixed DBs back to the live `serenda/gestures/corpus/`.
+
+**Verification.**
+- telemann: no-tempo 0, empty tracks 0 (354->304 tracks), pieces 12108/12141 now
+  tempo=99. vivaldi: no-tempo 0, empty tracks 0 (1147->984).
+- Mining byte-stable after the structural change: telemann 213 sigs / 306
+  windows, vivaldi 469 / 620; piece_key still 102/102 and 210/210.
+- New falsifiable test `gestures/tests/corpus_normalise_test.py` (3 checks: fixes
+  exactly the gap + empty track; drops only note-less; idempotent) -- passes;
+  lawcheck clean on the governed files.
+
+**Bob (perceptual).** Nothing the operator hears changes: the pipeline renders at
+a fixed BPM (tempo meta is not read) and the dropped tracks held no notes. This
+is data hygiene -- a voice count or tempo read taken off the corpus is now honest
+rather than inflated/absent.
+
+**Chaz (architectural).** The two fixes live in one governed, idempotent module,
+called from the vendored setmetadata rather than inlined (so the exemption does
+not swallow new serenda code) -- and because it runs in the standard
+extract->setmetadata prep, it is the single home for both normalisations; no
+`build_subset` duplication. The extractor's own faithfulness gap (emitting
+note-less tracks) is left for a future pass since the normalise makes the end
+state correct regardless. `runtests.cmd` not run (standing convention); the
+corpus DBs stay gitignored, so the commit tracks only the module, the test, and
+the setmetadata wiring.
+
 ## 2026-07-02 (16:57) — Corpus tools staged + telemann/vivaldi metadata set (gestures)
 
 **What.** Staged three corpus-prep scripts into `gestures/tools/` and filled the
