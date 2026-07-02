@@ -9,19 +9,25 @@ real Baroque baseline.
 
 all.db's path is a CLI arg (it lives outside serenda); only the vendored
 extracts under corpus/ are used at runtime, so nothing committed points outside.
+--notes sets how many opening notes per piece to keep (deeper openings are for
+reading/analysis; the head miner is unaffected -- it reads only the first ~64).
 
     PYTHONPATH=. <barok-venv>/python tools/build_baroque.py D:/projects/Barok/barok/db/all.db
+    PYTHONPATH=. <barok-venv>/python tools/build_baroque.py all.db --notes 128 --corpus DIR
 """
+import argparse
+import logging
 import os
 import sqlite3
-import sys
 from typing import Dict, List
 
 from tools.build_mini import build_subset
 
+logger = logging.getLogger("build_baroque")
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_CORPUS = os.path.join(_HERE, "..", "corpus")
-_N_NOTES = 64
+_CORPUS = os.path.normpath(os.path.join(_HERE, "..", "corpus"))
+_DEFAULT_NOTES = 64
 
 # High-Baroque instrumental composers (Bach's contemporaries), by tComposer.Surname.
 # Scarlatti already has a full dedicated DB, so it is not re-extracted here.
@@ -47,18 +53,22 @@ def _piece_ids(all_db: str, surname: str) -> List[int]:
     return [r[0] for r in rows]
 
 
-def main() -> None:
-    assert len(sys.argv) == 2, "usage: build_baroque.py <path-to-all.db>"
-    all_db = sys.argv[1]
+def build_baroque(all_db: str, corpus_dir: str, n_notes: int) -> None:
+    """Extract each contemporary's first n_notes into corpus_dir/<name>.db."""
     assert os.path.exists(all_db), f"all.db not found: {all_db}"
-    corpus = os.path.normpath(_CORPUS)
     for name, surname in _TARGETS.items():
         ids = _piece_ids(all_db, surname)
         if not ids:
-            print(f"{name}: no pieces found for surname '{surname}' -- skipped")
+            logger.warning("%s: no pieces for surname '%s' -- skipped", name, surname)
             continue
-        build_subset(all_db, os.path.join(corpus, f"{name}.db"), ids, _N_NOTES)
+        build_subset(all_db, os.path.join(corpus_dir, f"{name}.db"), ids, n_notes)
 
 
 if __name__ == "__main__":
-    main()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    parser = argparse.ArgumentParser(description="Extract Baroque contemporaries from all.db.")
+    parser.add_argument("all_db", help="path to all.db (lives outside serenda)")
+    parser.add_argument("--corpus", default=_CORPUS, help="output corpus dir (default: gestures/corpus)")
+    parser.add_argument("--notes", type=int, default=_DEFAULT_NOTES, help="opening notes per piece (default: 64)")
+    args = parser.parse_args()
+    build_baroque(args.all_db, args.corpus, args.notes)

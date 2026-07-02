@@ -17,12 +17,13 @@ def check_safe_stem_sanitises_and_prefixes_id() -> None:
 def check_header_lines_order_and_format() -> None:
     row = {"sourceFile": "x.mid", "Notes": 2326, "Polyphony": 3, "InferPitch": "G",
            "InferMode": "major", "TimeNum": 4, "TimeDen": 4, "Tempo": 99,
-           "NumInstruments": 1, "Instruments": "Violin"}
+           "Tracks": 2, "NumInstruments": 1, "Instruments": "Violin"}
     lines = _header_lines(row)
     assert lines[0] == "## sourceFile x.mid", lines
     assert lines[1] == "## notes 2326", lines
     assert lines[2] == "## polyphony 3", lines
     assert lines[3] == "## inferpitch G", lines
+    assert "## tracks 2" in lines, lines
     assert lines[-1] == "## instruments Violin", lines
     assert all(line.startswith("## ") for line in lines), lines
 

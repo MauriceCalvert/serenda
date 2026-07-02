@@ -1,5 +1,52 @@
 # Completed
 
+## 2026-07-02 (18:21) — Samples: add tracks header + re-extract baroque at 128 (limit 128)
+
+**What.** Follow-ups on the samples: add the `tracks` metadata line, and make
+every composer's opening reach the sample limit (the baroque set was only 64
+notes deep).
+
+- **`## tracks` added** to the .note header (vPiece.Tracks, the post-normalise
+  non-empty voice count) -- it was missing. Order: ...tempo, tracks,
+  numinstruments, instruments.
+- **build_baroque re-extract depth is now a CLI arg** (`--notes`, default 64;
+  also `--corpus`), and converted its print to logging. Re-extracted the 7
+  contemporaries (handel/vivaldi/telemann/purcell/pachelbel/corelli/rameau) from
+  all.db at **128** notes/piece, then re-ran the prep chain
+  (setmetadata+normalise -> ensure_vpiece). The head miner is unaffected -- it
+  reads only the first ~64 notes.
+- **setmetadata gained `--corpus`** so the whole chain can target the main corpus
+  (it was hardcoded to the worktree corpus).
+- **build_samples `--limit` default 100 -> 128** (match the extract depth), and it
+  now **overwrites in place** instead of rmtree (a folder open in a viewer gave
+  WinError 32 "device busy"; filenames are piece-stable so overwrite is
+  equivalent and Windows-robust).
+
+**Ran** build_baroque --notes 128 -> setmetadata (7 DBs) -> ensure_vpiece ->
+build_samples --limit 128. Regenerated all 3751 samples.
+
+**Verification.**
+- Every .note now carries `## tracks`; header e.g. telemann `## notes 128 /
+  tracks 2`.
+- .note note-rows min/median/max: bach 44/128/128, scarlatti 128/128/128,
+  handel 21/128/128, telemann 128/128/128, vivaldi 128/128/128 -- the baroque
+  set reaches 128 (short pieces write all their notes); previously 64.
+- Tests: build_samples_test now asserts the tracks line; 10 targeted tests pass;
+  lawcheck clean on the four changed files.
+
+**Bob (perceptual).** The baroque .mid openings now run twice as far (128 vs 64
+notes) before stopping, so an audition hears more of the opening paragraph; still
+a flat 120 BPM, still not a composition change.
+
+**Chaz (architectural).** The corpus-prep chain is now uniformly parameterised
+(build_baroque --notes/--corpus, setmetadata --corpus, ensure_vpiece --corpus,
+build_samples --corpus/--samples/--limit), so re-extraction at any depth is one
+pass. Caveat unchanged: for the openings extracts `## notes` is the extract depth
+(<=128), not the true full-piece count (that lives only in all.db); bach/scarlatti
+`## notes` is the real total. build_subset still emits empty tracks (normalise
+drops them downstream). samples/ + corpus DBs stay gitignored; the commit tracks
+the four source files + this log.
+
 ## 2026-07-02 (18:06) — Per-piece .note/.mid samples + vPiece corpus repair (gestures)
 
 **What.** Readable per-piece samples for analysis (.note is easy to read, MIDI is

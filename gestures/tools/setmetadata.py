@@ -171,10 +171,10 @@ class Set_Meta_Data:
         Note.bulk_update(updates)
 
 
-def set_meta_data(name: str) -> None:
+def set_meta_data(name: str, corpus_dir: str = _CORPUS) -> None:
     global db
-    db_path = os.path.join(_CORPUS, f"{name}.db")
-    open_corpus(db_path)  # points DatabaseManager at gestures/corpus/<name>.db
+    db_path = os.path.join(corpus_dir, f"{name}.db")
+    open_corpus(db_path)  # points DatabaseManager at <corpus_dir>/<name>.db
     db = get_db()
     normalise_corpus(db)  # default missing tempo + drop empty tracks (in place)
     pieces = Piece.select("SELECT * FROM tPiece")
@@ -201,8 +201,9 @@ if __name__ == '__main__':
     )
     parser.add_argument(
         'database', nargs='+',
-        help="corpus DB name(s) under gestures/corpus/ (e.g. telemann vivaldi)",
+        help="corpus DB name(s) under the corpus dir (e.g. telemann vivaldi)",
     )
+    parser.add_argument('--corpus', default=_CORPUS, help="corpus dir (default: gestures/corpus)")
     args = parser.parse_args()
     for name in args.database:
-        set_meta_data(name)
+        set_meta_data(name, args.corpus)

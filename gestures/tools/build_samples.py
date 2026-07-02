@@ -8,17 +8,17 @@ matching .mid rendered by tools.note_to_midi. Output layout:
     <samples>/<composer>/<pieceID>_<name>.note
     <samples>/<composer>/<pieceID>_<name>.mid
 
-Reading a .note is cheap and reliable (unlike a MIDI), so N=100 notes is enough
-to analyse a piece's opening. Run ensure_vpiece first so every DB has vPiece.
+Reading a .note is cheap and reliable (unlike a MIDI), so the first N notes are
+enough to analyse a piece's opening (default 128, matching build_baroque's
+extract depth). Run ensure_vpiece first so every DB has vPiece.
 
     PYTHONPATH=. python tools/build_samples.py [--corpus DIR] [--samples DIR]
-                       [--limit 100] [composer ...]
+                       [--limit 128] [composer ...]
 """
 import argparse
 import logging
 import os
 import re
-import shutil
 import sqlite3
 from pathlib import Path
 
@@ -30,11 +30,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _CORPUS = os.path.normpath(os.path.join(_HERE, "..", "corpus"))
 _SAMPLES = os.path.normpath(os.path.join(_HERE, "..", "..", "samples"))
 _COMPOSERS = ("bach", "telemann", "handel", "scarlatti", "vivaldi")
-_LIMIT = 100
+_LIMIT = 128
 _PITCHES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 # vPiece columns emitted as ## header lines, in the order the operator asked for.
 _META_FIELDS = ("Notes", "Polyphony", "InferPitch", "InferMode",
-                "TimeNum", "TimeDen", "Tempo", "NumInstruments", "Instruments")
+                "TimeNum", "TimeDen", "Tempo", "Tracks", "NumInstruments", "Instruments")
 _HEADER = "offset,midi,duration,track,length,bar,beat,pitch,lyric"
 
 
@@ -88,9 +88,7 @@ def build_composer(corpus_dir: str, samples_dir: str, composer: str, limit: int)
     db_path = os.path.join(corpus_dir, f"{composer}.db")
     assert os.path.exists(db_path), f"corpus db not found: {db_path}"
     out_dir = os.path.join(samples_dir, composer)
-    if os.path.isdir(out_dir):
-        shutil.rmtree(out_dir)
-    os.makedirs(out_dir)
+    os.makedirs(out_dir, exist_ok=True)  # overwrite in place (filenames are piece-stable)
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     meta = _load_meta(conn)
     openings = _load_openings(conn, limit)
@@ -114,7 +112,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate per-piece .note+.mid samples by composer.")
     parser.add_argument("--corpus", default=_CORPUS, help="corpus dir (default: gestures/corpus)")
     parser.add_argument("--samples", default=_SAMPLES, help="output dir (default: repo-root/samples)")
-    parser.add_argument("--limit", type=int, default=_LIMIT, help="notes per piece (default: 100)")
+    parser.add_argument("--limit", type=int, default=_LIMIT, help="notes per piece (default: 128)")
     parser.add_argument("composers", nargs="*", default=list(_COMPOSERS),
                         help=f"composers (default: {', '.join(_COMPOSERS)})")
     args = parser.parse_args()
