@@ -3,15 +3,71 @@
 #
 # An engine is a harmonic-sequence rule the figure's cell rides. Bach never
 # fits a melody to a fixed harmony -- he picks a sequence and rides a figure on
-# it, so strong-beat consonance is automatic (fortspinnung_operator.md). S1
-# ships only `descending_fifths` (the BWV 784 model); S2 adds descending_step
-# and imitation.
+# it, so strong-beat consonance is automatic (fortspinnung_operator.md).
 #
-# `circle` lists the diatonic scale degrees (1-7) the chord roots visit, in
-# order: the descending-fifths cycle  I IV vii iii vi ii V I.
+# `circle` lists the chords, in order. A plain int is the diatonic scale degree
+# (1-7) of a root-position triad with a free bass (the S1 form). A mapping step
+# `{chord: d, bass: b, follow: bool}` additionally PINS the bass to scale
+# degree `b` (inversions / stepwise lines / pedals -- the pin binds whichever
+# voice is in the low register) and/or marks a sequence-continuation chord
+# (`follow`: the running figure seats one diatonic step below its previous
+# seat instead of re-anchoring -- exact per-unit cell transposition).
+#
+# Every engine below is grounded in a dissected bach.db exemplar (2026-07-02
+# note-data analysis; see bach_prelude_grammar.md and the completed.md entry):
+#   descending_fifths -- BWV 784 (S1, ear-approved "pure Bach"); also 775
+#     bars 7-14: a full diatonic fifths cycle at 1 chord/bar, root position.
+#   descending_step   -- BWV 779 bars 17-25: chord roots fall ONE DIATONIC
+#     STEP per unit (C7-B(o)7-A7-Gm7-F7 in F), the bass walks the root line
+#     down, and the running cell transposes down one step per unit EXACTLY
+#     (12/12 notes, bars 21-22). Realised here as diatonic triads on the
+#     descending pentachord 5-4-3-2-1 with root-pinned bass and `follow`
+#     transposition, framed I ... V-I. (779's seventh-chord colouring and
+#     transferred resolutions are a later refinement.)
+#   pedal_point       -- BWV 846 bars 24-31: an 8-bar dominant pedal under a
+#     4-bar tonic/dominant alternation module cycled twice (G7 | C6/4 |
+#     G7sus4 | G7), then the tonic-pedal close (V7/IV - IV6/4 - V7 - I, bars
+#     32-35). Realised as T/D alternation over a bass-5 pin with a IV6/4
+#     plagal touch before the close; every pin is a chord tone in BOTH modes,
+#     so all textures (broken bass, dialogue) stay legal.
+#   imitation_restate -- BWV 775 bars 3-6 (and recap 44-47): harmony sits on
+#     an i<->V oscillation while the subject RESTATES across registers (the
+#     octave answer). The carrier-swap dialogue supplies the restatement;
+#     this engine supplies the oscillating floor. Best with chords_per_lead
+#     ~2-4 and a solo opening.
 engines:
   descending_fifths:
     circle: [1, 4, 7, 3, 6, 2, 5, 1]
+  descending_step:
+    circle:
+      - {chord: 1, bass: 1}
+      - {chord: 5, bass: 5}
+      - {chord: 4, bass: 4, follow: true}
+      - {chord: 3, bass: 3, follow: true}
+      - {chord: 2, bass: 2, follow: true}
+      - {chord: 1, bass: 1, follow: true}
+      - {chord: 5, bass: 5}
+      - {chord: 1, bass: 1}
+  pedal_point:
+    circle:
+      - {chord: 1, bass: 1}
+      - {chord: 5, bass: 5}
+      - {chord: 1, bass: 5}
+      - {chord: 5, bass: 5}
+      - {chord: 1, bass: 5}
+      - {chord: 5, bass: 5}
+      - {chord: 4, bass: 1}
+      - {chord: 1, bass: 1}
+  imitation_restate:
+    circle:
+      - {chord: 1, bass: 1}
+      - {chord: 5, bass: 5}
+      - {chord: 1, bass: 1}
+      - {chord: 5, bass: 5}
+      - {chord: 1, bass: 1}
+      - {chord: 4, bass: 4}
+      - {chord: 5, bass: 5}
+      - {chord: 1, bass: 1}
 
 # Register profiles: the low-register recipe the operator ear-approved as
 # "pure Bach" -- soprano centred ~G4, a true C2-B2 bass, a gentle arch, and the

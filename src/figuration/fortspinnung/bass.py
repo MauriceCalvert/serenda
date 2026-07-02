@@ -26,12 +26,26 @@ from fractions import Fraction
 
 from figuration.fortspinnung.engine import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
-from figuration.fortspinnung.figure import chord_tone_ladder
+from figuration.fortspinnung.figure import chord_tone_ladder, seat_on_pc
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 # Note counts per chord for the fixed intensities; ``running`` fills the grid.
 _FIXED_COUNT: dict[str, int] = {"sparse": 2, "broken": 3}
 INTENSITIES: tuple[str, ...] = ("held", "sparse", "broken", "running")
+
+
+def _seat_index(
+    ladder: list[int], anchor: int, pin_pc: int | None, pin_from: int | None,
+) -> int:
+    """The ladder index the broken figure starts from: nearest the anchor, or
+    -- when the engine pins the bass -- the pinned pitch class nearest the
+    anchor (at a sequence seam) or nearest ``pin_from`` (inside a sequence: the
+    exact diatonic step below the previous seat, ``scale.step_below``), so a
+    stepwise engine's line stays continuous instead of wrapping at an octave
+    boundary."""
+    if pin_pc is None:
+        return min(range(len(ladder)), key=lambda k: abs(ladder[k] - anchor))
+    return seat_on_pc(ladder, pin_pc, anchor if pin_from is None else pin_from)
 
 
 def _sixteenths(span: Fraction) -> int:
@@ -53,13 +67,17 @@ def _distribute(span: Fraction, count: int) -> list[Fraction]:
 
 def _broken_pitches(
     pcs: frozenset[int], reg: RegisterProfile, count: int, direction: int,
+    pin_pc: int | None, pin_from: int | None,
 ) -> list[int]:
     """*count* chord tones stepping ``direction`` rungs along the low-register
-    chord-tone ladder from the nearest rung to the bass anchor -- a broken chord
-    (adjacent ladder rungs are successive chord tones)."""
+    chord-tone ladder from the seat -- a broken chord (adjacent ladder rungs are
+    successive chord tones). The seat is the rung nearest the bass anchor, or,
+    when the engine pins the bass (``pin_pc``), that pitch class seated by
+    ``_seat_index`` -- so a stepwise engine's bass line stays audible at every
+    density and continuous across chords (``pin_from``)."""
     ladder = chord_tone_ladder(pcs, reg.bass_anchor, reg.ladder_half)
     assert ladder, f"empty bass ladder for pcs {sorted(pcs)} at anchor {reg.bass_anchor}"
-    idx: int = min(range(len(ladder)), key=lambda k: abs(ladder[k] - reg.bass_anchor))
+    idx: int = _seat_index(ladder, reg.bass_anchor, pin_pc, pin_from)
     out: list[int] = [ladder[idx]]
     for _ in range(1, count):
         idx = max(0, min(len(ladder) - 1, idx + direction))
@@ -76,18 +94,27 @@ def render_bass(
     onset: Fraction,
     span: Fraction,
     direction: int = -1,
+    pin_pc: int | None = None,
+    pin_from: int | None = None,
 ) -> list[PeriodEvent]:
     """The bass events under one chord over ``[onset, onset+span)`` at the given
     ``intensity``. ``held`` reproduces the S1 sustained root exactly; the
-    arpeggiated intensities descend a broken chord at rising note density."""
+    arpeggiated intensities descend a broken chord at rising note density.
+    ``pin_pc`` (an engine's pinned bass) overrides the held pitch class and
+    seats the broken figure -- inversions, stepwise lines and pedals;
+    ``pin_from`` (the exact diatonic step below the previous chord's bass seat,
+    inside a sequence) keeps the pinned broken line continuous. The held
+    register window stays fixed (the
+    S1 rule): its line is read as roots, not as a melodic descent."""
     assert intensity in INTENSITIES, (
         f"bass intensity must be one of {list(INTENSITIES)}, got {intensity!r}"
     )
     if intensity == "held":
-        return [PeriodEvent(onset, span, root_pc + reg.bass_base, 1)]
+        pc: int = root_pc if pin_pc is None else pin_pc
+        return [PeriodEvent(onset, span, pc + reg.bass_base, 1)]
     count: int = _sixteenths(span) if intensity == "running" else _FIXED_COUNT[intensity]
     durations: list[Fraction] = _distribute(span, count)
-    pitches: list[int] = _broken_pitches(pcs, reg, count, direction)
+    pitches: list[int] = _broken_pitches(pcs, reg, count, direction, pin_pc, pin_from)
     events: list[PeriodEvent] = []
     t: Fraction = onset
     for m, d in zip(pitches, durations):

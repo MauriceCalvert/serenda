@@ -111,11 +111,15 @@ def render_answer(
     lead_durs: list[Fraction],
     prev_foll: int | None,
     prev_lead: int | None,
+    pin_pc: int | None = None,
 ) -> tuple[list[PeriodEvent], int, int]:
     """The follower's events under one chord as a voice-led echo of the lead,
     plus the (follower_midi, lead_midi) at its last note for threading into the
     next chord of the lead-stretch. The first note of a stretch (``prev_foll`` is
-    None) seats nearest the anchor; later notes are chosen against the lead."""
+    None) seats nearest the anchor; later notes are chosen against the lead.
+    ``pin_pc`` (the engine's pinned bass, passed only when the follower is the
+    LOW voice) restricts the chord's FIRST follower note to that pitch class, so
+    a stepwise engine's bass line survives the dialogue."""
     ladder = chord_tone_ladder(pcs, anchor, reg.ladder_half)
     assert ladder, f"empty follower ladder for pcs {sorted(pcs)} at anchor {anchor}"
     assert lead_mids, "the answer needs the lead figure to voice-lead against"
@@ -125,10 +129,17 @@ def render_answer(
     foll_prev = prev_foll
     lead_before = prev_lead  # the lead note sounding JUST BEFORE the follower attacks
     t: Fraction = onset
-    for d in _follower_durations(intensity, span):
+    for j, d in enumerate(_follower_durations(intensity, span)):
         lead_now = lead_at(t)
-        window = [lead_at(t + Fraction(j, 16)) for j in range(max(1, int(d / _SIXTEENTH)))]
+        window = [lead_at(t + Fraction(k, 16)) for k in range(max(1, int(d / _SIXTEENTH)))]
         cands = _own_side(ladder, window, high_follower)  # no voice crossing
+        if j == 0 and pin_pc is not None:
+            cands = [m for m in cands if m % 12 == pin_pc]
+            assert cands, (
+                f"the engine pins the bass to pitch class {pin_pc} but no such "
+                f"chord-tone rung sits below the lead -- widen the register gap "
+                f"or fix the engine's bass degree"
+            )
         if foll_prev is None or lead_before is None:
             rung = min(cands, key=lambda m: (abs(m - anchor), m))
         else:

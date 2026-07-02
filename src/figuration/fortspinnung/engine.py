@@ -1,14 +1,10 @@
-"""Harmonic-sequence engines + diatonic triad math (A003: engines are DATA in
-``engines.yaml``).
+"""Harmonic-sequence engines (A003: engines are DATA in ``engines.yaml``).
 
-S1 ships the descending-fifths engine (the BWV 784 model): a diatonic circle
-of chord roots the figure's cell rides, so strong-beat consonance is automatic
-(fortspinnung_operator.md). Triads are built on the MAJOR / HARMONIC-MINOR
-scale of the home key -- the exact pitch-class arithmetic the S1 probe proved
-"pure Bach". This is deliberately NOT ``theory.harmony.degrees_to_midi`` (which
-is natural-minor and degree-indexed): the figure rides absolute chord-tone
-pitch classes on a register ladder, not scale degrees. The degree-based bridge
-to the shared realisation is a later (wiring) concern.
+An engine is a diatonic circle of chords the figure's cell rides, so strong-beat
+consonance is automatic (fortspinnung_operator.md). S1 ships the descending-
+fifths engine (the BWV 784 model); the library grows in engines.yaml, each
+engine grounded in a dissected bach.db exemplar. The diatonic triad math the
+circle resolves to lives in ``scale.py``.
 """
 
 from dataclasses import dataclass
@@ -16,22 +12,36 @@ from pathlib import Path
 
 import yaml
 
-# Chromatic offsets of the seven scale degrees from the tonic. Harmonic minor
-# (raised 7th, ``11``) so the dominant triad carries its leading tone.
-_MAJOR: tuple[int, ...] = (0, 2, 4, 5, 7, 9, 11)
-_MINOR_HARMONIC: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 11)
-
 _ENGINES_PATH: Path = Path(__file__).resolve().parent / "engines.yaml"
 _CACHE: dict[str, object] = {}
 
 
 @dataclass(frozen=True)
+class EngineStep:
+    """One chord of an engine's circle: the diatonic degree (1-7) its triad is
+    built on, plus an optional PINNED BASS scale degree and a FOLLOW flag.
+
+    A plain root-position wheel leaves ``bass`` None (the voicing is free --
+    the S1 behaviour); a stepwise/rosalia engine pins each step's bass to spell
+    the descending line, and a pedal engine pins every step to the same degree.
+    The pin binds whichever voice is in the LOW register at that chord.
+
+    ``follow`` marks a chord that CONTINUES a sequence: the running figure
+    seats one diatonic step below its previous seat instead of re-anchoring --
+    the exact per-unit cell transposition of the BWV 779 rosalia (verified:
+    12/12 notes transposed down one step per bar, bars 21-22)."""
+
+    degree: int
+    bass: int | None
+    follow: bool = False
+
+
+@dataclass(frozen=True)
 class Engine:
-    """A harmonic-sequence rule: the diatonic scale degrees (1-7) its chord
-    roots visit, in order."""
+    """A harmonic-sequence rule: the ordered chords its circle visits."""
 
     name: str
-    circle: tuple[int, ...]
+    circle: tuple[EngineStep, ...]
 
 
 @dataclass(frozen=True)
@@ -59,6 +69,35 @@ def _data() -> dict:
     return _CACHE["data"]  # type: ignore[return-value]
 
 
+def _parse_step(name: str, raw: object) -> EngineStep:
+    """One circle entry from YAML (defensive: external data). A plain int is a
+    root-position chord with a free bass; a mapping ``{chord: d, bass: b,
+    follow: bool}`` pins the bass to scale degree ``b`` (inversions / stepwise
+    lines / pedals) and/or marks a sequence-continuation chord (``follow``)."""
+    if isinstance(raw, int):
+        assert 1 <= raw <= 7, f"engine {name!r}: circle degree must be in 1-7, got {raw!r}"
+        return EngineStep(degree=raw, bass=None)
+    assert isinstance(raw, dict) and "chord" in raw, (
+        f"engine {name!r}: circle entry must be an int degree or a mapping "
+        f"with a 'chord' key (optional 'bass', 'follow'), got {raw!r}"
+    )
+    assert set(raw) <= {"chord", "bass", "follow"}, (
+        f"engine {name!r}: a mapping circle entry takes only the keys "
+        f"'chord', 'bass', 'follow'; got {sorted(raw)}"
+    )
+    chord, bass, follow = raw["chord"], raw.get("bass"), raw.get("follow", False)
+    assert isinstance(chord, int) and 1 <= chord <= 7, (
+        f"engine {name!r}: 'chord' must be an int degree in 1-7, got {chord!r}"
+    )
+    assert bass is None or (isinstance(bass, int) and 1 <= bass <= 7), (
+        f"engine {name!r}: 'bass' must be an int scale degree in 1-7, got {bass!r}"
+    )
+    assert isinstance(follow, bool), (
+        f"engine {name!r}: 'follow' must be a bool, got {follow!r}"
+    )
+    return EngineStep(degree=chord, bass=bass, follow=follow)
+
+
 def load_engine(name: str) -> Engine:
     """The named engine from ``engines.yaml`` (defensive: external data)."""
     engines = _data()["engines"]
@@ -72,10 +111,16 @@ def load_engine(name: str) -> Engine:
     assert isinstance(circle, list) and circle, (
         f"engine {name!r}: circle must be a non-empty list, got {circle!r}"
     )
-    assert all(isinstance(d, int) and 1 <= d <= 7 for d in circle), (
-        f"engine {name!r}: circle degrees must be ints in 1-7, got {circle!r}"
+    return Engine(name=name, circle=tuple(_parse_step(name, s) for s in circle))
+
+
+def engine_names() -> tuple[str, ...]:
+    """All engines defined in ``engines.yaml``, sorted (for CLI choices)."""
+    engines = _data()["engines"]
+    assert isinstance(engines, dict) and engines, (
+        f"{_ENGINES_PATH}: 'engines' must be a non-empty mapping, got {engines!r}"
     )
-    return Engine(name=name, circle=tuple(circle))
+    return tuple(sorted(engines))
 
 
 def load_register(name: str) -> RegisterProfile:
@@ -102,18 +147,3 @@ def head_selector() -> dict:
         f"{_ENGINES_PATH}: head_selector.notes must be a non-empty list of ints, got {notes!r}"
     )
     return sel
-
-
-def scale_pcs(key_pc: int, mode: str) -> tuple[int, ...]:
-    """The seven pitch classes of ``key_pc``'s scale (major / harmonic minor)."""
-    assert mode in ("major", "minor"), f"mode must be major|minor, got {mode!r}"
-    offs = _MAJOR if mode == "major" else _MINOR_HARMONIC
-    return tuple((key_pc + x) % 12 for x in offs)
-
-
-def triad(key_pc: int, mode: str, degree: int) -> tuple[frozenset[int], int]:
-    """The (pitch-class set, root pitch class) of the diatonic triad on
-    ``degree`` (1-7) of ``key_pc``'s scale -- stacked thirds 1-3-5."""
-    sp = scale_pcs(key_pc, mode)
-    i = degree - 1
-    return frozenset({sp[i % 7], sp[(i + 2) % 7], sp[(i + 4) % 7]}), sp[i % 7]

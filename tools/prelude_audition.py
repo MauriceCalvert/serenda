@@ -21,6 +21,7 @@ from figuration.fortspinnung.audition import (  # noqa: E402
     batch_midi_bytes,
     production_allowed,
 )
+from figuration.fortspinnung.engine import engine_names  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("prelude_audition")
@@ -37,6 +38,11 @@ def main() -> None:
                              "handing off (counted in chords so the swap lands mid-bar)")
     parser.add_argument("--follower", choices=("held", "sparse"), default="held",
                         help="dialogue follower intensity (never broken)")
+    parser.add_argument("--engine", choices=engine_names(), default="descending_fifths",
+                        help="harmonic engine (engines.yaml; repro forces descending_fifths)")
+    parser.add_argument("--solo-chords", type=int, default=0, metavar="N",
+                        help="second voice tacet for the first N chords -- the Bach solo "
+                             "opening (repro forces 0)")
     args = parser.parse_args()
     repro = args.mode == "repro"
     # repro reproduces the S1 held-bass golden byte-for-byte; production ships the
@@ -44,13 +50,17 @@ def main() -> None:
     allowed = REPRO_ALLOWED if repro else production_allowed()
     bass_intensity = "held" if repro else args.bass
     cpl = None if repro else args.chords_per_lead
+    engine = "descending_fifths" if repro else args.engine
+    solo = 0 if repro else args.solo_chords
     data: bytes = batch_midi_bytes(
         allowed_notes=allowed, bass_intensity=bass_intensity,
         chords_per_lead=cpl, follower=args.follower,
+        engine_name=engine, solo_chords=solo,
     )
     Path(args.out).write_bytes(data)
     texture = f"dialogue chords_per_lead={cpl} follower={args.follower}" if cpl else f"bass={bass_intensity}"
-    _logger.info("wrote %d bytes to %s (mode=%s, %s)", len(data), args.out, args.mode, texture)
+    _logger.info("wrote %d bytes to %s (mode=%s, engine=%s, solo_chords=%d, %s)",
+                 len(data), args.out, args.mode, engine, solo, texture)
 
 
 if __name__ == "__main__":

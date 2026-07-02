@@ -30,15 +30,49 @@ def _nearest_index(ladder: list[int], anchor: int) -> int:
     return best
 
 
+def seat_on_pc(ladder: list[int], seat_pc: int, target: int) -> int:
+    """The ladder index of the pitch-class-``seat_pc`` rung nearest ``target``
+    (ties resolve to the lower rung -- descent-friendly). ``target`` is the
+    register anchor at a sequence seam, or the exact diatonic step below the
+    previous seat inside a sequence (``scale.step_below``), so a pinned stepwise
+    line stays CONTINUOUS instead of wrapping at an octave boundary. Throws if
+    the pin is not a chord tone: a
+    pin dissonant against its chord cannot ride the chord-tone ladder (fix the
+    engine's bass degree, or render it with a held texture)."""
+    rungs = [k for k, m in enumerate(ladder) if m % 12 == seat_pc]
+    assert rungs, (
+        f"pinned bass pitch class {seat_pc} is not a chord tone of "
+        f"{sorted({m % 12 for m in ladder})} -- fix the engine's bass degree, "
+        f"or use a held texture"
+    )
+    best: int = rungs[0]
+    for k in rungs[1:]:
+        if abs(ladder[k] - target) < abs(ladder[best] - target):
+            best = k
+    return best
+
+
 def ride_figure(
     head: HeadGesture, pcs: frozenset[int], anchor: int, reg: RegisterProfile,
+    seat_pc: int | None = None, follow_from: int | None = None,
 ) -> tuple[list[int], list[Fraction]]:
     """The head's figure over ``pcs`` at ``anchor``: (MIDI notes, durations).
     The first note seats on the ladder rung nearest the anchor; each mined
-    interval then steps by reach-scaled rungs in its own direction."""
+    interval then steps by reach-scaled rungs in its own direction.
+
+    ``seat_pc`` (an engine's pinned bass, when the LOW voice runs the figure)
+    forces the seat to that pitch class, so the running line still articulates
+    the engine's bass note at each chord change. ``follow_from`` (on an engine
+    ``follow`` step) is the EXACT seat target one diatonic step below the
+    previous chord's seat -- ``scale.step_below`` computed by the caller, which
+    knows the key -- so the seat lands one true degree down (a second or the
+    harmonic-minor augmented second) instead of re-anchoring; that is the
+    per-unit transposition of the rosalia. Pin and follow compose: a pinned
+    follow seat is the pin-pc rung nearest that target."""
     ladder = chord_tone_ladder(pcs, anchor, reg.ladder_half)
     assert ladder, f"empty chord-tone ladder for pcs {sorted(pcs)} at anchor {anchor}"
-    idx = _nearest_index(ladder, anchor)
+    target: int = anchor if follow_from is None else follow_from
+    idx = _nearest_index(ladder, target) if seat_pc is None else seat_on_pc(ladder, seat_pc, target)
     mids: list[int] = [ladder[idx]]
     for iv in head.intervals_raw:
         mag = reg.leap_reach if abs(iv) >= reg.leap_threshold else reg.step_reach

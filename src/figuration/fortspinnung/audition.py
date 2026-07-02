@@ -50,12 +50,14 @@ def production_allowed() -> frozenset[int]:
 def batch_events(
     *, allowed_notes: frozenset[int], bass_intensity: str = "held",
     chords_per_lead: int | None = None, follower: str = "held",
+    engine_name: str = _ENGINE, solo_chords: int = 0,
 ) -> list[PeriodEvent]:
     """The concatenated event stream for one prelude per audition key.
     ``bass_intensity`` selects the static second-voice density (``held`` is
     byte-identical to S1); ``chords_per_lead``/``follower`` engage the carrier-swap
-    dialogue instead."""
-    engine = load_engine(_ENGINE)
+    dialogue instead. ``engine_name`` picks the harmonic engine (engines.yaml);
+    ``solo_chords`` delays the second voice's entry (the Bach solo opening)."""
+    engine = load_engine(engine_name)
     reg = load_register(_REGISTER)
     heads = select_heads(count=len(_KEYS), allowed_notes=allowed_notes)
     events: list[PeriodEvent] = []
@@ -64,6 +66,7 @@ def batch_events(
         period, end = render_period(
             engine=engine, key_pc=key_pc, mode=mode, head=head, reg=reg, base=t,
             bass_intensity=bass_intensity, chords_per_lead=chords_per_lead, follower=follower,
+            solo_chords=solo_chords,
         )
         events.extend(period)
         t = end + _GAP
@@ -73,11 +76,13 @@ def batch_events(
 def batch_midi_bytes(
     *, allowed_notes: frozenset[int], bass_intensity: str = "held",
     chords_per_lead: int | None = None, follower: str = "held",
+    engine_name: str = _ENGINE, solo_chords: int = 0,
 ) -> bytes:
     """Serialise the batch to MIDI bytes (harpsichord, two channels)."""
     events = batch_events(
         allowed_notes=allowed_notes, bass_intensity=bass_intensity,
         chords_per_lead=chords_per_lead, follower=follower,
+        engine_name=engine_name, solo_chords=solo_chords,
     )
     mid = mido.MidiFile(type=1, ticks_per_beat=_TPQ)
     meta = mido.MidiTrack()

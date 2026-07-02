@@ -57,11 +57,27 @@ def render_dialogue_chord(
     follower: str,
     prev_foll: int | None,
     prev_lead: int | None,
-) -> tuple[list[PeriodEvent], int, int]:
+    pin_pc: int | None = None,
+    solo: bool = False,
+    follow_from: int | None = None,
+    pin_from: int | None = None,
+) -> tuple[list[PeriodEvent], int | None, int | None, int, int | None]:
     """Both voices for one chord: the lead runs the figure in its register, the
-    follower is a voice-led answer in the other. Returns the events plus the
-    (follower_midi, lead_midi) at the chord's last follower note, to thread into
-    the next chord of the lead-stretch."""
+    follower is a voice-led answer in the other. Returns ``(events, next_foll,
+    next_lead, lead_seat, low_seat)``: the follower/lead pitches at the chord's
+    last follower note (threaded into the next chord of the lead-stretch), the
+    lead figure's seat (its first note; the next ``follow_from``), and the LOW
+    part's pinned articulation (the next ``pin_from`` -- None while the low
+    part is tacet). The low thread survives carrier swaps: in BWV 779 the bass
+    line descends straight through them.
+
+    ``pin_pc`` (the engine's pinned bass) binds whichever part is in the LOW
+    register this chord: the lead's figure seats on it, or the follower's first
+    note takes it. ``solo`` renders the lead alone -- the opening flourish
+    before the second voice enters (Bach opens with the subject solo; the
+    partner's first sound is taking it over). ``follow_from``/``pin_from``
+    transpose the seats one diatonic step below the previous chord's (the
+    rosalia); a pinned low lead threads from ``pin_from``."""
     assert follower in FOLLOWER_INTENSITIES, (
         f"follower intensity must be one of {list(FOLLOWER_INTENSITIES)} "
         f"(broken/running lose the lead), got {follower!r}"
@@ -69,11 +85,20 @@ def render_dialogue_chord(
     lead_anchor: int = high_anchor if is_high_lead else reg.bass_anchor
     foll_anchor: int = reg.bass_anchor if is_high_lead else high_anchor
     lead_voice, foll_voice = (0, 1) if is_high_lead else (1, 0)
-    mids, durs = ride_figure(head, pcs, lead_anchor, reg)
+    low_leads: bool = not is_high_lead
+    mids, durs = ride_figure(
+        head, pcs, lead_anchor, reg,
+        seat_pc=pin_pc if low_leads else None,
+        follow_from=pin_from if low_leads and pin_pc is not None else follow_from,
+    )
     lead_events = _place(mids, durs, onset, lead_voice)
+    if solo:
+        return lead_events, None, None, mids[0], mids[0] if low_leads else None
     answer_events, next_foll, next_lead = render_answer(
         intensity=follower, pcs=pcs, reg=reg, anchor=foll_anchor, onset=onset,
         span=span, voice=foll_voice, lead_mids=mids, lead_durs=durs,
         prev_foll=prev_foll, prev_lead=prev_lead,
+        pin_pc=pin_pc if is_high_lead else None,
     )
-    return lead_events + answer_events, next_foll, next_lead
+    low_seat: int = mids[0] if low_leads else answer_events[0].midi
+    return lead_events + answer_events, next_foll, next_lead, mids[0], low_seat
