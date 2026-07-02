@@ -32,25 +32,63 @@ def _sign(x: int) -> int:
     return (x > 0) - (x < 0)
 
 
+def _lead_sampler(lead_mids: list[int], lead_durs: list[Fraction], onset: Fraction):
+    """A sampler returning the lead MIDI sounding at any time: the last note whose
+    onset is <= the query (the opening note before the first onset)."""
+    onsets: list[Fraction] = []
+    c: Fraction = onset
+    for d in lead_durs:
+        onsets.append(c)
+        c += d
+
+    def lead_at(when: Fraction) -> int:
+        sounding = lead_mids[0]
+        for k, o in enumerate(onsets):
+            if o <= when:
+                sounding = lead_mids[k]
+        return sounding
+    return lead_at
+
+
 def _follower_durations(intensity: str, span: Fraction) -> list[Fraction]:
     """The follower's note durations over one chord: one held note, or a
     2-note dyad on the 16th grid (the extra 16th on the earlier note)."""
     if intensity == "held":
         return [span]
+    assert span >= 2 * _SIXTEENTH, (
+        f"a sparse (2-note) follower needs span >= 2/16, got {span}; use held for a shorter chord"
+    )
     k = int(span / _SIXTEENTH)
     base, extra = divmod(k, 2)
     return [Fraction(base + (1 if j < extra else 0), 16) for j in range(2)]
 
 
-def _choose_rung(ladder: list[int], foll_prev: int, lead_prev: int, lead_now: int) -> int:
-    """The chord-tone rung minimising the soft cost against the lead: a
+def _own_side(ladder: list[int], lead_window: list[int], high_follower: bool) -> list[int]:
+    """The ladder rungs strictly on the follower's own register side of the lead
+    ACROSS the note's whole duration -- above the lead's highest note if the
+    follower is the upper voice, else below its lowest -- so the voices never
+    cross. Throws if the anchors overlap so far that no rung fits (fix at source:
+    widen the anchor gap; no silent fallback)."""
+    if high_follower:
+        cands = [m for m in ladder if m > max(lead_window)]
+    else:
+        cands = [m for m in ladder if m < min(lead_window)]
+    assert cands, (
+        f"no chord-tone rung on the follower's {'high' if high_follower else 'low'} "
+        f"side of the lead {sorted(set(lead_window))} -- the register anchors overlap"
+    )
+    return cands
+
+
+def _choose_rung(cands: list[int], foll_prev: int, lead_prev: int, lead_now: int) -> int:
+    """The candidate rung minimising the soft cost against the lead: a
     parallel-perfect veto + a pull to echo the lead's direction + smoothness from
-    the previous follower note. Deterministic argmin over the ascending ladder
+    the previous follower note. Deterministic argmin over the ascending candidates
     (strict improve -> ties resolve to the lower rung)."""
     lead_dir: int = _sign(lead_now - lead_prev)
-    best: int = ladder[0]
+    best: int = cands[0]
     best_cost: int | None = None
-    for m in ladder:
+    for m in cands:
         parallel = is_parallel_perfect_pair(lead_prev, foll_prev, lead_now, m)
         cost = (_W_PARALLEL * (1 if parallel else 0)
                 + _W_ECHO * abs(_sign(m - foll_prev) - lead_dir)
@@ -81,29 +119,20 @@ def render_answer(
     ladder = chord_tone_ladder(pcs, anchor, reg.ladder_half)
     assert ladder, f"empty follower ladder for pcs {sorted(pcs)} at anchor {anchor}"
     assert lead_mids, "the answer needs the lead figure to voice-lead against"
-    lead_onsets: list[Fraction] = []
-    c: Fraction = onset
-    for d in lead_durs:
-        lead_onsets.append(c)
-        c += d
-
-    def lead_at(when: Fraction) -> int:
-        sounding = lead_mids[0]
-        for k, o in enumerate(lead_onsets):
-            if o <= when:
-                sounding = lead_mids[k]
-        return sounding
-
+    lead_at = _lead_sampler(lead_mids, lead_durs, onset)
+    high_follower: bool = voice == 0
     events: list[PeriodEvent] = []
     foll_prev = prev_foll
     lead_before = prev_lead  # the lead note sounding JUST BEFORE the follower attacks
     t: Fraction = onset
     for d in _follower_durations(intensity, span):
         lead_now = lead_at(t)
+        window = [lead_at(t + Fraction(j, 16)) for j in range(max(1, int(d / _SIXTEENTH)))]
+        cands = _own_side(ladder, window, high_follower)  # no voice crossing
         if foll_prev is None or lead_before is None:
-            rung = min(ladder, key=lambda m: (abs(m - anchor), m))
+            rung = min(cands, key=lambda m: (abs(m - anchor), m))
         else:
-            rung = _choose_rung(ladder, foll_prev, lead_before, lead_now)
+            rung = _choose_rung(cands, foll_prev, lead_before, lead_now)
         events.append(PeriodEvent(t, d, rung, voice))
         foll_prev = rung
         t += d

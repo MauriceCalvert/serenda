@@ -112,45 +112,40 @@ def check_dialogue_migrates_the_figure_to_both_voices() -> None:
     assert dialogue != static, "the dialogue produced the static output -- the swap is inert"
 
 
-def _true_parallel_perfects(events: list) -> int:
-    """D013 parallel-perfect motions between voice 0 and voice 1 on the 16th grid,
-    via the canonical predicate."""
+def _sampler(events: list, voice: int):
+    """The MIDI sounding in ``voice`` at any time (None when silent)."""
+    notes = sorted((e.onset, e.onset + e.duration, e.midi) for e in events if e.voice == voice)
+
+    def at(when: Fraction) -> int | None:
+        sounding = None
+        for on, off, m in notes:
+            if on <= when < off:
+                sounding = m
+        return sounding
+    return at
+
+
+def check_dialogue_answer_is_clean_counterpoint() -> None:
+    """The rung-4 voice-led answer must (a) never cross the lead (voice 0 high
+    stays >= voice 1 low) and (b) leave essentially no D013 parallel perfects vs
+    the lead (~0-2 at swap seams; a copied/transposed follower -- the
+    non-negotiable's failure mode -- would spike both to dozens)."""
     from checker.piece_checker import is_parallel_perfect_pair
-
-    def sample(voice: int):
-        notes = sorted((e.onset, e.onset + e.duration, e.midi) for e in events if e.voice == voice)
-
-        def at(when: Fraction) -> int | None:
-            sounding = None
-            for on, off, m in notes:
-                if on <= when < off:
-                    sounding = m
-            return sounding
-        return at
-
-    hi, lo = sample(0), sample(1)
-    end = max(e.onset + e.duration for e in events)
-    count = 0
-    prev: tuple[int, int] | None = None
-    for k in range(int(end / Fraction(1, 16))):
-        a, b = hi(Fraction(k, 16)), lo(Fraction(k, 16))
-        if a is None or b is None:
-            prev = None
-            continue
-        if prev is not None and is_parallel_perfect_pair(prev[0], prev[1], a, b):
-            count += 1
-        prev = (a, b)
-    return count
-
-
-def check_answer_avoids_parallel_perfects() -> None:
-    """Rung 4: the voice-led answer must produce essentially no D013 parallel
-    perfect 5ths/8ves against the lead. A copied/octave-transposed follower (the
-    non-negotiable's failure mode) would spike this to dozens; the solved answer
-    leaves only ~0-2 residual at the register-swap seams."""
     for follower in ("held", "sparse"):
         events = batch_events(allowed_notes=production_allowed(), chords_per_lead=4, follower=follower)
-        parallels = _true_parallel_perfects(events)
+        hi, lo = _sampler(events, 0), _sampler(events, 1)
+        end = max(e.onset + e.duration for e in events)
+        parallels = 0
+        prev: tuple[int, int] | None = None
+        for k in range(int(end / Fraction(1, 16))):
+            a, b = hi(Fraction(k, 16)), lo(Fraction(k, 16))
+            if a is None or b is None:
+                prev = None
+                continue
+            assert a >= b, f"voice crossing (follower={follower}): high={a} < low={b}"
+            if prev is not None and is_parallel_perfect_pair(prev[0], prev[1], a, b):
+                parallels += 1
+            prev = (a, b)
         assert parallels <= 3, (
             f"voice-led answer produced {parallels} parallel perfects (follower={follower}) "
             f"-- the veto is not doing its job; the follower may be a shifted copy"
