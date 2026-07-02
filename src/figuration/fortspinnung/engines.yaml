@@ -24,12 +24,14 @@
 #     descending pentachord 5-4-3-2-1 with root-pinned bass and `follow`
 #     transposition, framed I ... V-I. (779's seventh-chord colouring and
 #     transferred resolutions are a later refinement.)
-#   pedal_point       -- BWV 846 bars 24-31: an 8-bar dominant pedal under a
-#     4-bar tonic/dominant alternation module cycled twice (G7 | C6/4 |
-#     G7sus4 | G7), then the tonic-pedal close (V7/IV - IV6/4 - V7 - I, bars
-#     32-35). Realised as T/D alternation over a bass-5 pin with a IV6/4
-#     plagal touch before the close; every pin is a chord tone in BOTH modes,
-#     so all textures (broken bass, dialogue) stay legal.
+#   pedal_point       -- BWV 846 bars 24-35: a dominant pedal under a V7 <-> I6/4
+#     alternation (the 7th is the tension a bare triad throws away -- the "few
+#     chords above the drone" that made the triad-only version inert), a IV6/4
+#     plagal touch, then the cadential V7 -> I. Realised over a bass-5 pin (the
+#     dominant pedal) with the dominants voiced as SEVENTHS. Constraint: a
+#     pinned bass must be a chord tone (seat_on_pc), so a literal V-over-tonic-
+#     pedal is inexpressible -- the close cadences V7 (bass 5) -> I (bass 1)
+#     rather than dwelling a dominant over the tonic pedal.
 #   imitation_restate -- BWV 775 bars 3-6 (and recap 44-47): harmony sits on
 #     an i<->V oscillation while the subject RESTATES across registers (the
 #     octave answer). The carrier-swap dialogue supplies the restatement;
@@ -50,14 +52,14 @@ engines:
       - {chord: 1, bass: 1}
   pedal_point:
     circle:
-      - {chord: 1, bass: 1}
-      - {chord: 5, bass: 5}
-      - {chord: 1, bass: 5}
-      - {chord: 5, bass: 5}
-      - {chord: 1, bass: 5}
-      - {chord: 5, bass: 5}
-      - {chord: 4, bass: 1}
-      - {chord: 1, bass: 1}
+      - {chord: 5, bass: 5, seventh: true}   # V7 -- open ON the dominant pedal (846 b24)
+      - {chord: 1, bass: 5}                   # I6/4 over the pedal
+      - {chord: 5, bass: 5, seventh: true}   # V7
+      - {chord: 1, bass: 5}                   # I6/4
+      - {chord: 5, bass: 5, seventh: true}   # V7
+      - {chord: 4, bass: 1}                   # IV6/4 -- plagal touch, bass to the tonic
+      - {chord: 5, bass: 5, seventh: true}   # V7 -- the cadential dominant
+      - {chord: 1, bass: 1}                   # I -- resolution
   imitation_restate:
     circle:
       - {chord: 1, bass: 1}

@@ -279,6 +279,32 @@ strictly after the soprano; the no-solo render is the rejected fixture). The
 *in-idiom minimal* alternative (a 1-chord non-imitative sliver, matching the
 846a/924/999 arpeggio-prelude family) was auditioned and **not** chosen.
 
+## Operator rulings on the engine library (2026-07-02)
+
+The four engines were auditioned (each in its natural texture). Verdicts:
+**descending_fifths** (default), **imitation_restate** ("nice") and
+**descending_step** ("very nice") landed; **pedal_point** needed two fixes. The
+per-engine `.note`-grounded faithfulness pass found the library root-skeleton
+faithful but harmonically degenerate — the shared gap is that the vocabulary had
+no seventh chords. Three rulings, all now implemented (`figuration.fortspinnung`;
+the three winners + the repro golden stay byte-identical):
+
+- **Seventh chords.** Every exemplar sounds its 7ths (779 = C7/B(o)7/A7/Gm7/F7;
+  846 = G7/V7sus4; 775 = A7). Added a `seventh:` step flag (`EngineStep` ->
+  `scale.chord_pcs` stacks the diatonic 1-3-5-7); `pedal_point` uses it for the
+  846 G7 the bare triad threw away. (The genuine Move-2 ask -- a *modulating*
+  descending-fifths with chromatic secondary dominants, BWV 784 -- remains a
+  larger vocabulary build, deferred.)
+- **Cadences too frequent -> halve them.** Each prelude was one 8-chord circle
+  then a close, so the arrival landed too often. `render_period(repeats=N)` spins
+  the circle N times before the single cadence; production ships `repeats=2`.
+- **A harpsichord drone must not sound one pitch for a whole bar.** A held pedal
+  cannot sustain; it must move *before* its own continuous time reaches a bar and
+  return -- "the drone is 2 pitches". Realised as a per-run octave oscillation in
+  `period._pedal_octave` (the held bass flips 0<->+12 just before a full bar of
+  the same pitch elapses); a moving bass never triggers it, so it is byte-safe.
+  The broken/sparse (moving-bass) pedal was rejected -- it loses the pedal identity.
+
 ## Known gaps — what the nine pieces under-cover (do NOT claim these are solved)
 
 - **Invertible counterpoint only at the octave.** No double counterpoint at the 12th

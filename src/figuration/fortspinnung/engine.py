@@ -29,11 +29,17 @@ class EngineStep:
     ``follow`` marks a chord that CONTINUES a sequence: the running figure
     seats one diatonic step below its previous seat instead of re-anchoring --
     the exact per-unit cell transposition of the BWV 779 rosalia (verified:
-    12/12 notes transposed down one step per bar, bars 21-22)."""
+    12/12 notes transposed down one step per bar, bars 21-22).
+
+    ``seventh`` stacks the diatonic 7th onto the triad (1-3-5-7): the dominant/
+    diminished sevenths the rosalia (779: C7-B(o)7-A7-Gm7-F7) and the pedal
+    (846: G7 / V7sus4) actually ride -- the 7th is the dissonance that drives
+    each resolution, absent from a bare triad."""
 
     degree: int
     bass: int | None
     follow: bool = False
+    seventh: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,13 +85,14 @@ def _parse_step(name: str, raw: object) -> EngineStep:
         return EngineStep(degree=raw, bass=None)
     assert isinstance(raw, dict) and "chord" in raw, (
         f"engine {name!r}: circle entry must be an int degree or a mapping "
-        f"with a 'chord' key (optional 'bass', 'follow'), got {raw!r}"
+        f"with a 'chord' key (optional 'bass', 'follow', 'seventh'), got {raw!r}"
     )
-    assert set(raw) <= {"chord", "bass", "follow"}, (
+    assert set(raw) <= {"chord", "bass", "follow", "seventh"}, (
         f"engine {name!r}: a mapping circle entry takes only the keys "
-        f"'chord', 'bass', 'follow'; got {sorted(raw)}"
+        f"'chord', 'bass', 'follow', 'seventh'; got {sorted(raw)}"
     )
-    chord, bass, follow = raw["chord"], raw.get("bass"), raw.get("follow", False)
+    chord, bass = raw["chord"], raw.get("bass")
+    follow, seventh = raw.get("follow", False), raw.get("seventh", False)
     assert isinstance(chord, int) and 1 <= chord <= 7, (
         f"engine {name!r}: 'chord' must be an int degree in 1-7, got {chord!r}"
     )
@@ -95,7 +102,10 @@ def _parse_step(name: str, raw: object) -> EngineStep:
     assert isinstance(follow, bool), (
         f"engine {name!r}: 'follow' must be a bool, got {follow!r}"
     )
-    return EngineStep(degree=chord, bass=bass, follow=follow)
+    assert isinstance(seventh, bool), (
+        f"engine {name!r}: 'seventh' must be a bool, got {seventh!r}"
+    )
+    return EngineStep(degree=chord, bass=bass, follow=follow, seventh=seventh)
 
 
 def load_engine(name: str) -> Engine:

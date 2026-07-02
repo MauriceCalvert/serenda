@@ -96,6 +96,7 @@ def render_bass(
     direction: int = -1,
     pin_pc: int | None = None,
     pin_from: int | None = None,
+    held_octave: int = 0,
 ) -> list[PeriodEvent]:
     """The bass events under one chord over ``[onset, onset+span)`` at the given
     ``intensity``. ``held`` reproduces the S1 sustained root exactly; the
@@ -104,14 +105,18 @@ def render_bass(
     seats the broken figure -- inversions, stepwise lines and pedals;
     ``pin_from`` (the exact diatonic step below the previous chord's bass seat,
     inside a sequence) keeps the pinned broken line continuous. The held
-    register window stays fixed (the
-    S1 rule): its line is read as roots, not as a melodic descent."""
+    register window stays fixed (the S1 rule): its line is read as roots, not as
+    a melodic descent. ``held_octave`` lifts the HELD note by that many semitones
+    (0 or +12): the caller alternates it per bar when the held pitch would
+    otherwise drone unchanged for a whole bar -- a harpsichord pedal cannot
+    sustain, so it re-sounds as a two-octave oscillation (operator ruling
+    2026-07-02: "a drone cannot remain the same pitch over a whole bar")."""
     assert intensity in INTENSITIES, (
         f"bass intensity must be one of {list(INTENSITIES)}, got {intensity!r}"
     )
     if intensity == "held":
         pc: int = root_pc if pin_pc is None else pin_pc
-        return [PeriodEvent(onset, span, pc + reg.bass_base, 1)]
+        return [PeriodEvent(onset, span, pc + reg.bass_base + held_octave, 1)]
     count: int = _sixteenths(span) if intensity == "running" else _FIXED_COUNT[intensity]
     durations: list[Fraction] = _distribute(span, count)
     pitches: list[int] = _broken_pitches(pcs, reg, count, direction, pin_pc, pin_from)

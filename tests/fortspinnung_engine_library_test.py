@@ -114,18 +114,49 @@ def check_descending_step_walks_both_voices_down() -> None:
 
 
 def check_pedal_point_holds_the_pedal() -> None:
-    """The 846 engine: through the pedal stretch (chords 1-5) the held bass
-    stays on ONE pitch (the dominant) while the tonic frame differs from it.
-    Falsifiable: an unpinned engine walks the chord roots instead."""
+    """The 846 engine holds a dominant pedal (one pitch class over chords 0-4), but
+    a harpsichord drone must never sound one PITCH continuously for a whole bar --
+    the held pedal oscillates octaves, moving before its own elapsed time reaches a
+    bar (operator 2026-07-02). Falsifiable: an unpinned engine spreads pitch classes
+    over the stretch; a static (non-oscillating) drone sustains one pitch >= a bar."""
     ev = batch_events(allowed_notes=production_allowed(), bass_intensity="held",
                       engine_name="pedal_point")
     for base, nxt in zip(_prelude_bases(ev), _prelude_bases(ev)[1:] + [None]):
         blk = [e for e in ev if base <= e.onset and (nxt is None or e.onset < nxt)]
         bass = sorted((e for e in blk if e.voice == 1), key=lambda e: e.onset)
         assert len(bass) == 9, f"held pedal prelude must have 9 bass notes, got {len(bass)}"
-        pedal = {e.midi for e in bass[1:6]}
-        assert len(pedal) == 1, f"the pedal must hold one pitch over chords 1-5, got {sorted(pedal)}"
-        assert bass[0].midi != bass[1].midi, "the tonic frame must differ from the pedal"
+        assert {e.midi % 12 for e in bass[0:5]} == {bass[0].midi % 12}, (
+            "the dominant pedal must hold one pitch class over chords 0-4"
+        )
+        run: Fraction = Fraction(0)
+        pitch: int | None = None
+        end: Fraction = Fraction(0)
+        for e in bass:
+            run = run + e.duration if (e.midi == pitch and e.onset == end) else e.duration
+            assert run < Fraction(1), f"pedal pitch {e.midi} sounded {run} >= 1 bar without moving"
+            pitch, end = e.midi, e.onset + e.duration
+
+
+def check_seventh_flag_adds_the_diatonic_seventh() -> None:
+    """The ``seventh:`` step flag (846/779/775 ride real 7ths) stacks EXACTLY the
+    diatonic 7th onto the triad. Falsifiable: the plain triad is 3 notes, so an
+    inert flag would leave it 3 -- the added pitch class must be the diatonic 7th.
+    Also asserts the flag is LIVE in the data (pedal_point uses it)."""
+    from figuration.fortspinnung.scale import chord_pcs, scale_pcs
+    for key_pc, mode in ((0, "major"), (9, "minor")):
+        triad_pcs, root = chord_pcs(key_pc, mode, 5)
+        seventh_pcs, root7 = chord_pcs(key_pc, mode, 5, seventh=True)
+        assert root == root7 and len(triad_pcs) == 3, f"triad must be 3 notes, got {sorted(triad_pcs)}"
+        assert triad_pcs < seventh_pcs and len(seventh_pcs) == 4, (
+            f"seventh must add exactly one tone to the triad, got {sorted(seventh_pcs)}"
+        )
+        want = {scale_pcs(key_pc, mode)[(5 - 1 + 6) % 7]}
+        assert seventh_pcs - triad_pcs == want, (
+            f"the added tone must be the diatonic 7th {want}, got {seventh_pcs - triad_pcs}"
+        )
+    assert any(s.seventh for s in load_engine("pedal_point").circle), (
+        "pedal_point must use the seventh flag (the 846 G7 the bare triad lost)"
+    )
 
 
 def check_all_engines_render_distinct_music() -> None:

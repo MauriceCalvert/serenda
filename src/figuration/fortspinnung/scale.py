@@ -27,12 +27,27 @@ def degree_pc(key_pc: int, mode: str, degree: int) -> int:
     return scale_pcs(key_pc, mode)[degree - 1]
 
 
+def chord_pcs(
+    key_pc: int, mode: str, degree: int, *, seventh: bool = False,
+) -> tuple[frozenset[int], int]:
+    """The (pitch-class set, root pitch class) of the diatonic chord on
+    ``degree`` (1-7) of ``key_pc``'s scale -- stacked thirds: a triad 1-3-5, or
+    its seventh chord 1-3-5-7 when ``seventh`` (the diatonic 7th above the root,
+    which spells the dominant/diminished sevenths the rosalia and pedal engines
+    ride, e.g. V -> V7). The 7th is a chord tone like any other: the figure and
+    the pinned bass ride it through the same chord-tone ladder."""
+    sp = scale_pcs(key_pc, mode)
+    i = degree - 1
+    tones = {sp[i % 7], sp[(i + 2) % 7], sp[(i + 4) % 7]}
+    if seventh:
+        tones.add(sp[(i + 6) % 7])
+    return frozenset(tones), sp[i % 7]
+
+
 def triad(key_pc: int, mode: str, degree: int) -> tuple[frozenset[int], int]:
     """The (pitch-class set, root pitch class) of the diatonic triad on
     ``degree`` (1-7) of ``key_pc``'s scale -- stacked thirds 1-3-5."""
-    sp = scale_pcs(key_pc, mode)
-    i = degree - 1
-    return frozenset({sp[i % 7], sp[(i + 2) % 7], sp[(i + 4) % 7]}), sp[i % 7]
+    return chord_pcs(key_pc, mode, degree)
 
 
 def step_below(key_pc: int, mode: str, midi: int) -> int:

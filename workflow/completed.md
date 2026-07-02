@@ -1,5 +1,57 @@
 # Completed
 
+## 2026-07-02 (21:54) — Fortspinnung engine library: 7ths, halved cadences, oscillating pedal
+
+Auditioned the 4 harmonic engines (each in its natural texture) and refined them
+per operator ear-rulings. EAR VERDICTS: descending_fifths (default) + imitation_
+restate ("nice") + descending_step ("very nice") landed; pedal_point needed work.
+
+A per-engine .note-grounded faithfulness pass (samples/bach exemplars 784/775/779/
+846) found the library root-skeleton faithful but harmonically DEGENERATE -- the
+shared gap is that the circle vocabulary had no seventh chords. Three operator
+rulings, all implemented in figuration.fortspinnung:
+
+1. SEVENTH CHORDS. Every exemplar sounds its 7ths (779=C7/Bo7/A7/Gm7/F7; 846=G7;
+   775=A7). New `seventh:` EngineStep flag -> scale.chord_pcs stacks the diatonic
+   1-3-5-7. pedal_point voices its dominants as V7 (the 846 G7 the bare triad lost)
+   + a richer circle (open on V, V7/I6-4 alternation, IV6-4 plagal touch, cadential
+   V7->I; a literal V-over-tonic-pedal is inexpressible -- pins must be chord tones).
+
+2. CADENCES TOO FREQUENT -> HALVE. Each prelude was one 8-chord circle then a close,
+   so the arrival landed every ~2.5 bars. render_period(repeats=N) spins the circle
+   N times before the single close; production ships repeats=2.
+
+3. A HARPSICHORD DRONE MUST NOT SOUND ONE PITCH FOR A WHOLE BAR. A held pedal cannot
+   sustain; it must move BEFORE its own continuous time reaches a bar and return
+   ("the drone is 2 pitches"). period._pedal_octave flips the held bass 0<->+12 on
+   the chord that would otherwise carry the current octave to a full bar (verified:
+   longest same-pitch span 0.9375 bar, none >= 1). A moving bass never triggers it.
+   The broken/sparse moving-bass pedal was auditioned and REJECTED (loses the pedal).
+
+STRUCTURE (M008 hook): render_period grew to 39 statements -> extracted the per-chord
+render into _render_chord over a mutable _PeriodThreads accumulator (L022-exempt: a
+per-period scratch), leaving render_period at ~13. chord_pcs added to scale.py; triad
+stays the 3-note wrapper.
+
+BOB (ear, operator): fifths/imitation/step land; the pedal now moves (2-pitch octave
+oscillation) instead of droning, over a V7/I6-4 dominant prolongation; cadences fall
+half as often.
+CHAZ (architecture): engines stay A003 DATA; the seventh flag + repeats + pedal
+oscillation are all opt-in and default-off at the library level, so the three approved
+engines and the s1_low repro golden are byte-identical (e3c6160f). pedal_point's circle
+is the only changed engine datum.
+
+VERIFY: lawcheck clean; validate.py 114 OK; fortspinnung reproduction+engine-library+
+opening tests 14 passed / 1 skipped (incl. new seventh + pedal-duration guards); repro
+golden e3c6160f unchanged. Full runtests.cmd NOT run (targeted only) -- flag it. The
+fortspinnung package is off the compose path, so the ~13-min corpus byte-identity guard
+is unaffected.
+
+STATE: committing on s/prelude-opening, then ff to master + ff maurice (operator:
+"commit, merge, ff. don't prune") -- the worktree + branch are LEFT IN PLACE.
+DEFERRED: the modulating descending-fifths (784 secondary dominants) = a chromatic-root
+vocabulary build; the Step-5 cadence library.
+
 ## 2026-07-02 (20:36) — Fortspinnung: invention solo-and-answer opening as production default
 
 The generator opened every prelude with the bass on the first attack

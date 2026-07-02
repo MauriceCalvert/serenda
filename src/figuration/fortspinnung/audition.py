@@ -50,13 +50,15 @@ def production_allowed() -> frozenset[int]:
 def batch_events(
     *, allowed_notes: frozenset[int], bass_intensity: str = "held",
     chords_per_lead: int | None = None, follower: str = "held",
-    engine_name: str = _ENGINE, solo_chords: int = 0,
+    engine_name: str = _ENGINE, solo_chords: int = 0, repeats: int = 1,
 ) -> list[PeriodEvent]:
     """The concatenated event stream for one prelude per audition key.
     ``bass_intensity`` selects the static second-voice density (``held`` is
     byte-identical to S1); ``chords_per_lead``/``follower`` engage the carrier-swap
     dialogue instead. ``engine_name`` picks the harmonic engine (engines.yaml);
-    ``solo_chords`` delays the second voice's entry (the Bach solo opening)."""
+    ``solo_chords`` delays the second voice's entry (the Bach solo opening);
+    ``repeats`` spins the engine circle N times per prelude before its close
+    (fewer cadences)."""
     engine = load_engine(engine_name)
     reg = load_register(_REGISTER)
     heads = select_heads(count=len(_KEYS), allowed_notes=allowed_notes)
@@ -66,7 +68,7 @@ def batch_events(
         period, end = render_period(
             engine=engine, key_pc=key_pc, mode=mode, head=head, reg=reg, base=t,
             bass_intensity=bass_intensity, chords_per_lead=chords_per_lead, follower=follower,
-            solo_chords=solo_chords,
+            solo_chords=solo_chords, repeats=repeats,
         )
         events.extend(period)
         t = end + _GAP
@@ -76,13 +78,13 @@ def batch_events(
 def batch_midi_bytes(
     *, allowed_notes: frozenset[int], bass_intensity: str = "held",
     chords_per_lead: int | None = None, follower: str = "held",
-    engine_name: str = _ENGINE, solo_chords: int = 0,
+    engine_name: str = _ENGINE, solo_chords: int = 0, repeats: int = 1,
 ) -> bytes:
     """Serialise the batch to MIDI bytes (harpsichord, two channels)."""
     events = batch_events(
         allowed_notes=allowed_notes, bass_intensity=bass_intensity,
         chords_per_lead=chords_per_lead, follower=follower,
-        engine_name=engine_name, solo_chords=solo_chords,
+        engine_name=engine_name, solo_chords=solo_chords, repeats=repeats,
     )
     mid = mido.MidiFile(type=1, ticks_per_beat=_TPQ)
     meta = mido.MidiTrack()
@@ -132,6 +134,7 @@ PRODUCTION_BASS: str = "broken"          # static-texture bass when the dialogue
 PRODUCTION_FOLLOWER: str = "held"        # the clearest dialogue follower
 PRODUCTION_CHORDS_PER_LEAD: int = 4      # ~a bar of lead before each carrier swap
 PRODUCTION_SOLO_CHORDS: int = 3          # ~a bar of soprano-alone opening
+PRODUCTION_REPEATS: int = 2              # spin the circle twice per close (halve the cadences)
 
 
 def _production_recipe(solo_chords: int = PRODUCTION_SOLO_CHORDS) -> dict[str, object]:
@@ -143,6 +146,7 @@ def _production_recipe(solo_chords: int = PRODUCTION_SOLO_CHORDS) -> dict[str, o
         "follower": PRODUCTION_FOLLOWER,
         "engine_name": PRODUCTION_ENGINE,
         "solo_chords": solo_chords,
+        "repeats": PRODUCTION_REPEATS,
     }
 
 

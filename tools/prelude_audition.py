@@ -25,6 +25,7 @@ from figuration.fortspinnung.audition import (  # noqa: E402
     PRODUCTION_CHORDS_PER_LEAD,
     PRODUCTION_ENGINE,
     PRODUCTION_FOLLOWER,
+    PRODUCTION_REPEATS,
     PRODUCTION_SOLO_CHORDS,
     REPRO_ALLOWED,
     batch_midi_bytes,
@@ -55,6 +56,9 @@ def main() -> None:
     parser.add_argument("--solo-chords", type=int, default=PRODUCTION_SOLO_CHORDS, metavar="N",
                         help="second voice tacet for the first N chords -- the invention solo "
                              "opening; then the low voice enters as the answer (repro forces 0)")
+    parser.add_argument("--repeats", type=int, default=PRODUCTION_REPEATS, metavar="N",
+                        help="spin the engine circle N times per prelude before its cadence "
+                             "(more spin, fewer cadences; repro forces 1)")
     args = parser.parse_args()
     repro = args.mode == "repro"
     # repro reproduces the S1 held-bass golden byte-for-byte; production ships the
@@ -65,15 +69,16 @@ def main() -> None:
     cpl = None if (repro or args.chords_per_lead == 0) else args.chords_per_lead
     engine = "descending_fifths" if repro else args.engine
     solo = 0 if repro else args.solo_chords
+    repeats = 1 if repro else args.repeats
     data: bytes = batch_midi_bytes(
         allowed_notes=allowed, bass_intensity=bass_intensity,
         chords_per_lead=cpl, follower=args.follower,
-        engine_name=engine, solo_chords=solo,
+        engine_name=engine, solo_chords=solo, repeats=repeats,
     )
     Path(args.out).write_bytes(data)
     texture = f"dialogue chords_per_lead={cpl} follower={args.follower}" if cpl else f"bass={bass_intensity}"
-    _logger.info("wrote %d bytes to %s (mode=%s, engine=%s, solo_chords=%d, %s)",
-                 len(data), args.out, args.mode, engine, solo, texture)
+    _logger.info("wrote %d bytes to %s (mode=%s, engine=%s, solo_chords=%d, repeats=%d, %s)",
+                 len(data), args.out, args.mode, engine, solo, repeats, texture)
 
 
 if __name__ == "__main__":
