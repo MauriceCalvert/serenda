@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-07-02 (12:10) — S2 Step 3: carrier-swap dialogue (first cut, rung 3)
+
+Built Step 3 first cut -- the carrier-swap dialogue (src/figuration/fortspinnung/
+dialogue.py). The running mined-head figure now MIGRATES between the two
+registers every swap_period chords; the idle register plays the FOLLOWER at
+held (clearest) or sparse -- never broken (the operator readability rule; the
+renderer asserts it). Voice 0 = high register, voice 1 = low; the 16ths split
+exactly evenly between them (v0=140/v1=140), so the lead genuinely trades.
+
+A held/sparse follower against a running lead moves obliquely -> counterpoint-
+safe by construction (measured 7-9 parallel-perfect/336, wide-register). This is
+rung 3 (role-trading with a FIXED light follower); rung 4 (a voice-led imitative
+ANSWER solved via the soft-cost solver -> canon, BWV 775) is next.
+
+Static path (swap_period=None) untouched: held byte-identical e3c6160f, broken
+af070270. Guards added: figure runs in BOTH voices + differs from static; a
+broken follower is refused. Auditions: D:\Downloads\s3_swap1_held.mid,
+s3_swap2_held.mid, s3_swap1_sparse.mid. Awaiting operator ear.
+
 ## 2026-07-02 (11:47) — S2: bass intensity knob (held < sparse < broken < running)
 
 Operator (2026-07-02): "s2_prelude_broken great but really intense; we need a

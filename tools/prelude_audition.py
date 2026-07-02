@@ -31,16 +31,25 @@ def main() -> None:
     parser.add_argument("--out", required=True, help="output .mid path")
     parser.add_argument("--mode", choices=("production", "repro"), default="production")
     parser.add_argument("--bass", choices=("held", "sparse", "broken", "running"),
-                        default="broken", help="bass intensity (production only; repro forces held)")
+                        default="broken", help="static bass intensity (production only; repro forces held)")
+    parser.add_argument("--dialogue", type=int, default=None, metavar="SWAP_PERIOD",
+                        help="engage the carrier-swap dialogue; the lead alternates every SWAP_PERIOD chords")
+    parser.add_argument("--follower", choices=("held", "sparse"), default="held",
+                        help="dialogue follower intensity (never broken)")
     args = parser.parse_args()
     repro = args.mode == "repro"
     # repro reproduces the S1 held-bass golden byte-for-byte; production ships the
     # ear-approved arpeggiated (broken) bass (operator ruling 2026-07-02).
     allowed = REPRO_ALLOWED if repro else production_allowed()
     bass_intensity = "held" if repro else args.bass
-    data: bytes = batch_midi_bytes(allowed_notes=allowed, bass_intensity=bass_intensity)
+    swap = None if repro else args.dialogue
+    data: bytes = batch_midi_bytes(
+        allowed_notes=allowed, bass_intensity=bass_intensity,
+        swap_period=swap, follower=args.follower,
+    )
     Path(args.out).write_bytes(data)
-    _logger.info("wrote %d bytes to %s (mode=%s, bass=%s)", len(data), args.out, args.mode, bass_intensity)
+    texture = f"dialogue swap={swap} follower={args.follower}" if swap else f"bass={bass_intensity}"
+    _logger.info("wrote %d bytes to %s (mode=%s, %s)", len(data), args.out, args.mode, texture)
 
 
 if __name__ == "__main__":

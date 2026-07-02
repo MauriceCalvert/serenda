@@ -47,10 +47,14 @@ def production_allowed() -> frozenset[int]:
     return frozenset(head_selector()["notes"])  # head_selector validates notes: list[int]
 
 
-def batch_events(*, allowed_notes: frozenset[int], bass_intensity: str = "held") -> list[PeriodEvent]:
+def batch_events(
+    *, allowed_notes: frozenset[int], bass_intensity: str = "held",
+    swap_period: int | None = None, follower: str = "held",
+) -> list[PeriodEvent]:
     """The concatenated event stream for one prelude per audition key.
-    ``bass_intensity`` selects the second voice's density (``held`` is
-    byte-identical to S1)."""
+    ``bass_intensity`` selects the static second-voice density (``held`` is
+    byte-identical to S1); ``swap_period``/``follower`` engage the carrier-swap
+    dialogue instead."""
     engine = load_engine(_ENGINE)
     reg = load_register(_REGISTER)
     heads = select_heads(count=len(_KEYS), allowed_notes=allowed_notes)
@@ -59,16 +63,22 @@ def batch_events(*, allowed_notes: frozenset[int], bass_intensity: str = "held")
     for (key_pc, mode), head in zip(_KEYS, heads):
         period, end = render_period(
             engine=engine, key_pc=key_pc, mode=mode, head=head, reg=reg, base=t,
-            bass_intensity=bass_intensity,
+            bass_intensity=bass_intensity, swap_period=swap_period, follower=follower,
         )
         events.extend(period)
         t = end + _GAP
     return events
 
 
-def batch_midi_bytes(*, allowed_notes: frozenset[int], bass_intensity: str = "held") -> bytes:
+def batch_midi_bytes(
+    *, allowed_notes: frozenset[int], bass_intensity: str = "held",
+    swap_period: int | None = None, follower: str = "held",
+) -> bytes:
     """Serialise the batch to MIDI bytes (harpsichord, two channels)."""
-    events = batch_events(allowed_notes=allowed_notes, bass_intensity=bass_intensity)
+    events = batch_events(
+        allowed_notes=allowed_notes, bass_intensity=bass_intensity,
+        swap_period=swap_period, follower=follower,
+    )
     mid = mido.MidiFile(type=1, ticks_per_beat=_TPQ)
     meta = mido.MidiTrack()
     mid.tracks.append(meta)

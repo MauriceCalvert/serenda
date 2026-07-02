@@ -12,6 +12,7 @@ import math
 from fractions import Fraction
 
 from figuration.fortspinnung.bass import render_bass
+from figuration.fortspinnung.dialogue import lead_is_high, render_dialogue_chord
 from figuration.fortspinnung.engine import Engine, RegisterProfile, triad
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, ride_figure
@@ -35,11 +36,17 @@ def render_period(
     reg: RegisterProfile,
     base: Fraction,
     bass_intensity: str = "held",
+    swap_period: int | None = None,
+    follower: str = "held",
 ) -> tuple[list[PeriodEvent], Fraction]:
     """One period starting at whole-note offset ``base``; returns its events and
-    the offset just past its close. ``bass_intensity`` selects the second voice's
-    density (``held`` = the S1 sustained root, byte-identical; ``sparse``/
-    ``broken``/``running`` arpeggiate it -- see bass.render_bass)."""
+    the offset just past its close.
+
+    STATIC (``swap_period`` is None): the soprano runs the figure over a bass at
+    ``bass_intensity`` density (``held`` = the S1 sustained root, byte-identical).
+    DIALOGUE (``swap_period`` set): the running figure MIGRATES between the two
+    registers every ``swap_period`` chords, the idle register playing ``follower``
+    intensity (held/sparse -- see dialogue.render_dialogue_chord)."""
     span: Fraction = sum(head.rhythm, Fraction(0))  # the figure tiles one chord
     events: list[PeriodEvent] = []
     t: Fraction = base
@@ -47,14 +54,20 @@ def render_period(
     for i, degree in enumerate(engine.circle):
         anchor: int = _arch_anchor(reg, i, steps)
         pcs, root = triad(key_pc, mode, degree)
-        mids, durs = ride_figure(head, pcs, anchor, reg)
-        ft: Fraction = t
-        for m, d in zip(mids, durs):
-            events.append(PeriodEvent(ft, d, m, 0))
-            ft += d
-        events.extend(render_bass(
-            intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=t, span=span,
-        ))
+        if swap_period is None:
+            mids, durs = ride_figure(head, pcs, anchor, reg)
+            ft: Fraction = t
+            for m, d in zip(mids, durs):
+                events.append(PeriodEvent(ft, d, m, 0))
+                ft += d
+            events.extend(render_bass(
+                intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=t, span=span,
+            ))
+        else:
+            events.extend(render_dialogue_chord(
+                head=head, pcs=pcs, reg=reg, onset=t, span=span, high_anchor=anchor,
+                is_high_lead=lead_is_high(i, swap_period), follower=follower,
+            ))
         t += span
     pcs, root = triad(key_pc, mode, 1)
     ladder = chord_tone_ladder(pcs, reg.soprano_anchor, reg.ladder_half)
