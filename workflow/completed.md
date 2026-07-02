@@ -1,5 +1,18 @@
 # Completed
 
+## 2026-07-02 (18:35) — samples/ analysis README (.note parse guide)
+
+Added `samples/README.md` -- a self-directed guide to parsing `.note` files for
+musical analysis: the `## key value` header (sourceFile/notes/polyphony/inferpitch/
+infermode/timenum/timeden/tempo/tracks/numinstruments/instruments), the CSV columns
+(offset/duration in WHOLE NOTES, track=voice, bar/beat, pitch-name), how to read
+grammar off it (split by track, same-offset=simultaneity, recurring pitch=pedal/axis,
+sequence=Fortspinnung, trust notes over inferred label), and gotchas (times are whole
+notes not ticks; only first <=128 notes; the .mid is a lossy 120-BPM re-render -- read
+the .note, listen to the .mid). Written after the acid test where .note analysis beat
+.mid decisively. gitignore switched to `/samples/* + !/samples/README.md` so only the
+guide is tracked, not the 7502 generated files.
+
 ## 2026-07-02 (18:21) — Samples: add tracks header + re-extract baroque at 128 (limit 128)
 
 **What.** Follow-ups on the samples: add the `tracks` metadata line, and make

@@ -46,5 +46,6 @@ fluidsynth/
 # source; ignored so it can never be swept into a commit.
 SERENDA_MODEL_SNAPSHOT
 
-# Generated per-piece .note/.mid samples (tools/build_samples.py)
-/samples/
+# Generated per-piece .note/.mid samples (tools/build_samples.py) -- keep only the README
+/samples/*
+!/samples/README.md
