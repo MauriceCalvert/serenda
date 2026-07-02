@@ -24,7 +24,8 @@ registers:
     soprano_anchor: 67    # ~G4: the figure's register centre
     arch: 4               # +/- semitones of register arch across the circle
     ladder_half: 15       # chord-tone ladder half-width around the anchor
-    bass_base: 36         # C2: the true-bass root register
+    bass_base: 36         # C2: the held-root register (S1 held bass)
+    bass_anchor: 48       # C3: the arpeggiated-bass figure's register centre
     leap_threshold: 7     # |raw mined interval| >= this is a genuine melodic move
     leap_reach: 2         # such a move advances 2 chord-tone ladder rungs
     step_reach: 1         # a sub-step inflection advances 1 rung

@@ -10,20 +10,14 @@ cadence-formula library is S2, and a moving bass is S2/S3.
 
 import math
 from fractions import Fraction
-from typing import NamedTuple
 
+from figuration.fortspinnung.bass import render_bass
 from figuration.fortspinnung.engine import Engine, RegisterProfile, triad
+from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, ride_figure
 from figuration.fortspinnung.heads import HeadGesture
 
 _CLOSE_DURATION: Fraction = Fraction(1, 2)  # S1 placeholder tonic (S2: real cadence)
-
-
-class PeriodEvent(NamedTuple):
-    onset: Fraction
-    duration: Fraction
-    midi: int
-    voice: int
 
 
 def _arch_anchor(reg: RegisterProfile, i: int, steps: int) -> int:
@@ -40,9 +34,12 @@ def render_period(
     head: HeadGesture,
     reg: RegisterProfile,
     base: Fraction,
+    bass_mode: str = "held",
 ) -> tuple[list[PeriodEvent], Fraction]:
     """One period starting at whole-note offset ``base``; returns its events and
-    the offset just past its close."""
+    the offset just past its close. ``bass_mode`` selects the second voice
+    (``held`` = the S1 sustained root, byte-identical; ``broken``/``lockstep``
+    arpeggiate it -- see bass.render_bass)."""
     span: Fraction = sum(head.rhythm, Fraction(0))  # the figure tiles one chord
     events: list[PeriodEvent] = []
     t: Fraction = base
@@ -55,11 +52,13 @@ def render_period(
         for m, d in zip(mids, durs):
             events.append(PeriodEvent(ft, d, m, 0))
             ft += d
-        events.append(PeriodEvent(t, span, root + reg.bass_base, 1))
+        events.extend(render_bass(
+            mode=bass_mode, pcs=pcs, root_pc=root, reg=reg, onset=t, span=span,
+        ))
         t += span
     pcs, root = triad(key_pc, mode, 1)
     ladder = chord_tone_ladder(pcs, reg.soprano_anchor, reg.ladder_half)
     top: int = min(ladder, key=lambda m: abs(m - reg.soprano_anchor))
     events.append(PeriodEvent(t, _CLOSE_DURATION, top, 0))
-    events.append(PeriodEvent(t, _CLOSE_DURATION, root + reg.bass_base, 1))
+    events.append(PeriodEvent(t, _CLOSE_DURATION, root + reg.bass_base, 1))  # held tonic (S5: cadence)
     return events, t + _CLOSE_DURATION

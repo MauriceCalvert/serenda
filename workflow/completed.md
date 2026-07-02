@@ -1,5 +1,26 @@
 # Completed
 
+## 2026-07-02 (11:24) — S2 Step 1-2: bass as a first-class figure (arpeggiated bass, first cut)
+
+Built the reframed sequence Steps 0-1 (enabling refactor, byte-identical) + a
+first Step 2 arpeggiated bass. The bass is now a first-class figure() call
+(src/figuration/fortspinnung/bass.py) instead of a bare held root:
+  held     -- the S1 sustained root (default; repro byte-identical, sha e3c6160f)
+  broken   -- coarse descending broken-chord in 8ths (light 784/785 complement)
+  lockstep -- 16th broken-chord on the soprano grid (847 texture)
+Extracted PeriodEvent to events.py (breaks the period<->bass cycle). bass_mode
+threads through render_period + the audition shell, default held.
+
+Counterpoint measured (soprano vs bass parallel perfect 5ths/8ves on the 16th
+grid, production odd-heads): held 3/336, broken 0/336, lockstep 3/336 -- the
+descending arpeggiation is clean by construction (contrary to the ascending
+head). Auditions: D:\Downloads\s2_bass_broken.mid, s2_bass_lockstep.mid.
+
+This is the FIRST-CUT bass: a fixed arpeggiation, NOT the voice-led migrating-
+role dialogue (that is Step 3, via the I1 soft-cost solver). Guards: byte-
+identity of held (golden) + a wiring guard that broken/lockstep diverge.
+Awaiting operator ear before Step 3.
+
 ## 2026-07-02 (09:26) — Bach prelude GRAMMAR analysis (9 pieces) -- reframes the roadmap
 
 Analysed 9 real Bach pieces from bach.db (846/847/999/926/942 preludes +

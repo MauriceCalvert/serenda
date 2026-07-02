@@ -77,6 +77,19 @@ def check_reproduction_rejects_one_byte_mutation() -> None:
     )
 
 
+def check_bass_modes_diverge_from_held() -> None:
+    """Wiring guard: the arpeggiated bass modes must actually change the output
+    (an inert knob proves nothing), while ``held`` stays byte-identical to the
+    reproduction golden (checked separately). Falsifiable: if a mode reproduces
+    ``held`` the second voice is not being rendered."""
+    held: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode="held")
+    for mode in ("broken", "lockstep"):
+        arpeggiated: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode=mode)
+        assert arpeggiated != held, (
+            f"bass_mode={mode!r} produced the held output -- the arpeggiated bass is inert"
+        )
+
+
 def check_guard_rejects_a_divergent_render() -> None:
     """A real divergent render (the odd-note production batch is genuinely
     different music) must NOT match the golden -- proving the guard's byte

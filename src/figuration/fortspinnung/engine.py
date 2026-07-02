@@ -42,6 +42,7 @@ class RegisterProfile:
     arch: int
     ladder_half: int
     bass_base: int
+    bass_anchor: int
     leap_threshold: int
     leap_reach: int
     step_reach: int
@@ -84,7 +85,7 @@ def load_register(name: str) -> RegisterProfile:
     assert name in registers, f"{_ENGINES_PATH}: register {name!r} not defined (have {sorted(registers)})"
     r = registers[name]
     assert isinstance(r, dict), f"register {name!r}: must be a mapping, got {r!r}"
-    fields = ("soprano_anchor", "arch", "ladder_half", "bass_base",
+    fields = ("soprano_anchor", "arch", "ladder_half", "bass_base", "bass_anchor",
               "leap_threshold", "leap_reach", "step_reach")
     for f in fields:
         assert f in r, f"register {name!r}: missing field {f!r}"

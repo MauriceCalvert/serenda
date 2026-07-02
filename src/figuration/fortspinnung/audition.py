@@ -21,8 +21,9 @@ from fractions import Fraction
 import mido
 
 from figuration.fortspinnung.engine import head_selector, load_engine, load_register
+from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.heads import select_heads
-from figuration.fortspinnung.period import PeriodEvent, render_period
+from figuration.fortspinnung.period import render_period
 
 # The audition key set: (tonic pitch class, mode). Five minors then two majors,
 # the spread the S1 batch auditioned. A fixture of the shell, not the generator.
@@ -46,8 +47,9 @@ def production_allowed() -> frozenset[int]:
     return frozenset(head_selector()["notes"])  # head_selector validates notes: list[int]
 
 
-def batch_events(*, allowed_notes: frozenset[int]) -> list[PeriodEvent]:
-    """The concatenated event stream for one prelude per audition key."""
+def batch_events(*, allowed_notes: frozenset[int], bass_mode: str = "held") -> list[PeriodEvent]:
+    """The concatenated event stream for one prelude per audition key.
+    ``bass_mode`` selects the second voice (``held`` is byte-identical to S1)."""
     engine = load_engine(_ENGINE)
     reg = load_register(_REGISTER)
     heads = select_heads(count=len(_KEYS), allowed_notes=allowed_notes)
@@ -56,15 +58,16 @@ def batch_events(*, allowed_notes: frozenset[int]) -> list[PeriodEvent]:
     for (key_pc, mode), head in zip(_KEYS, heads):
         period, end = render_period(
             engine=engine, key_pc=key_pc, mode=mode, head=head, reg=reg, base=t,
+            bass_mode=bass_mode,
         )
         events.extend(period)
         t = end + _GAP
     return events
 
 
-def batch_midi_bytes(*, allowed_notes: frozenset[int]) -> bytes:
+def batch_midi_bytes(*, allowed_notes: frozenset[int], bass_mode: str = "held") -> bytes:
     """Serialise the batch to MIDI bytes (harpsichord, two channels)."""
-    events = batch_events(allowed_notes=allowed_notes)
+    events = batch_events(allowed_notes=allowed_notes, bass_mode=bass_mode)
     mid = mido.MidiFile(type=1, ticks_per_beat=_TPQ)
     meta = mido.MidiTrack()
     mid.tracks.append(meta)
