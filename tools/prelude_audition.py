@@ -4,9 +4,13 @@ Usage:
     python tools/prelude_audition.py --out D:\\Downloads\\s2_prelude_odd.mid
         [--mode production|repro]
 
-``production`` (default) ships the odd-note "pure Bach" selection; ``repro``
-reproduces the original probe's s1_low.mid byte-for-byte (the port-fidelity
-anchor). The operator judges the .mid by ear.
+``production`` (default) ships the odd-note "pure Bach" selection with the
+INVENTION solo-and-answer opening (operator ruling 2026-07-02): the soprano
+states the head alone for ``--solo-chords`` chords, then the low voice enters as
+the voice-led answer and the running role trades every ``--chords-per-lead``
+chords (the carrier-swap dialogue). Pass ``--chords-per-lead 0`` for the static
+broken-bass texture instead. ``repro`` reproduces the original probe's
+s1_low.mid byte-for-byte (the port-fidelity anchor). The operator judges by ear.
 """
 
 import argparse
@@ -17,6 +21,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from figuration.fortspinnung.audition import (  # noqa: E402
+    PRODUCTION_BASS,
+    PRODUCTION_CHORDS_PER_LEAD,
+    PRODUCTION_ENGINE,
+    PRODUCTION_FOLLOWER,
+    PRODUCTION_SOLO_CHORDS,
     REPRO_ALLOWED,
     batch_midi_bytes,
     production_allowed,
@@ -32,24 +41,28 @@ def main() -> None:
     parser.add_argument("--out", required=True, help="output .mid path")
     parser.add_argument("--mode", choices=("production", "repro"), default="production")
     parser.add_argument("--bass", choices=("held", "sparse", "broken", "running"),
-                        default="broken", help="static bass intensity (production only; repro forces held)")
-    parser.add_argument("--chords-per-lead", type=int, default=None, metavar="N",
-                        help="engage the carrier-swap dialogue; the lead runs ~N chords before "
-                             "handing off (counted in chords so the swap lands mid-bar)")
-    parser.add_argument("--follower", choices=("held", "sparse"), default="held",
+                        default=PRODUCTION_BASS,
+                        help="static bass intensity, used only with --chords-per-lead 0 "
+                             "(repro forces held)")
+    parser.add_argument("--chords-per-lead", type=int, default=PRODUCTION_CHORDS_PER_LEAD, metavar="N",
+                        help="carrier-swap dialogue: the lead runs ~N chords before handing off "
+                             "(counted in chords so the swap lands mid-bar). 0 = the static "
+                             "broken-bass texture instead (repro forces static)")
+    parser.add_argument("--follower", choices=("held", "sparse"), default=PRODUCTION_FOLLOWER,
                         help="dialogue follower intensity (never broken)")
-    parser.add_argument("--engine", choices=engine_names(), default="descending_fifths",
+    parser.add_argument("--engine", choices=engine_names(), default=PRODUCTION_ENGINE,
                         help="harmonic engine (engines.yaml; repro forces descending_fifths)")
-    parser.add_argument("--solo-chords", type=int, default=0, metavar="N",
-                        help="second voice tacet for the first N chords -- the Bach solo "
-                             "opening (repro forces 0)")
+    parser.add_argument("--solo-chords", type=int, default=PRODUCTION_SOLO_CHORDS, metavar="N",
+                        help="second voice tacet for the first N chords -- the invention solo "
+                             "opening; then the low voice enters as the answer (repro forces 0)")
     args = parser.parse_args()
     repro = args.mode == "repro"
     # repro reproduces the S1 held-bass golden byte-for-byte; production ships the
-    # ear-approved arpeggiated (broken) bass (operator ruling 2026-07-02).
+    # invention solo-and-answer opening over the carrier-swap dialogue (operator
+    # ruling 2026-07-02). --chords-per-lead 0 selects the static broken bass.
     allowed = REPRO_ALLOWED if repro else production_allowed()
     bass_intensity = "held" if repro else args.bass
-    cpl = None if repro else args.chords_per_lead
+    cpl = None if (repro or args.chords_per_lead == 0) else args.chords_per_lead
     engine = "descending_fifths" if repro else args.engine
     solo = 0 if repro else args.solo_chords
     data: bytes = batch_midi_bytes(

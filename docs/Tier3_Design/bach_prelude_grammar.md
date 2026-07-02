@@ -241,6 +241,44 @@ three lighter rungs auditioned "great". This is the primitive the carrier-swap
 Framing (operator): these axes/knobs are a composable **toolbox**, not a fixed
 pipeline — the value is in the orthogonal primitives, combined per piece.
 
+## Operator ruling on the opening (2026-07-02)
+
+The generator opened every prelude with the bass on the very first attack
+(`solo_chords=0`). The operator's directive: *"Bach's preludes usually start
+with the soprano solo and bass entering after a starting flourish."* To ground
+it, the 26 openable inventions + little preludes/praeambula in `samples/bach`
+were dissected from their `.note` openings (offsets in whole notes; solo length
+= the offset at which two-voice texture begins ÷ bar length). The distribution is
+**bimodal — there is no moderate solo**:
+
+- **7/26 open with no solo** (both voices on the downbeat): BWV939, 941, 942,
+  926, 927, 780, 783.
+- **11/26 open with a *sliver*** — a bass note on the downbeat, the running
+  figure joining one 16th later (≈ our current 784-style texture): BWV784, 846a,
+  924, 999, 932, 568, 782, 776, 777, 778, 785.
+- **8/26 open with a genuine ½–2-bar soprano solo**: BWV775, 773, 774 (2 bars);
+  779, 781, 930 (1 bar); 928 (½); 786 (¼).
+
+**The decisive fact:** every one of the 7 *substantial* (≥ ½-bar) solos is
+answered **imitatively** — the second voice enters restating the subject
+transposed (BWV775 = subject two octaves down; BWV779 = an octave down as
+arpeggiated 8ths); **0%** of the short/zero openers are imitative. So a real
+soprano-solo opening is *inseparable* from an imitative answer — it rides the
+carrier-swap dialogue, not a held or broken accompaniment.
+
+**Ruling (operator ear-choice 2026-07-02):** the production default is the
+**invention solo-and-answer** opening — the soprano states the head **alone for
+~1 bar (3 chords)**, then the low voice enters as the **voice-led answer** (grammar
+non-negotiable #2: solved, not copied) and the running role trades every 4 chords.
+Implemented as the production recipe in `figuration/fortspinnung/audition.py`
+(`PRODUCTION_SOLO_CHORDS=3`, `PRODUCTION_CHORDS_PER_LEAD=4`); the static
+broken-bass texture remains reachable (`--chords-per-lead 0`). The repro golden
+(`solo_chords=0`) is untouched, so `s1_low.mid` stays byte-identical. Guarded by
+`check_production_default_opens_with_invention_solo` (the low voice must enter
+strictly after the soprano; the no-solo render is the rejected fixture). The
+*in-idiom minimal* alternative (a 1-chord non-imitative sliver, matching the
+846a/924/999 arpeggio-prelude family) was auditioned and **not** chosen.
+
 ## Known gaps — what the nine pieces under-cover (do NOT claim these are solved)
 
 - **Invertible counterpoint only at the octave.** No double counterpoint at the 12th

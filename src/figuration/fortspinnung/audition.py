@@ -109,3 +109,50 @@ def batch_midi_bytes(
     buf = io.BytesIO()
     mid.save(file=buf)
     return buf.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# The shipped PRODUCTION recipe (the "pure Bach" batch the operator auditions).
+#
+# The opening is the INVENTION subject-and-answer (operator ear-ruling
+# 2026-07-02, grounded in the samples/bach .note openings -- see the opening
+# ruling in docs/Tier3_Design/bach_prelude_grammar.md): the soprano states the
+# running head ALONE for PRODUCTION_SOLO_CHORDS chords, then the low voice
+# enters as the voice-led answer (the carrier-swap dialogue) and the running
+# role trades every PRODUCTION_CHORDS_PER_LEAD chords. In the 26 dissected
+# inventions/preludes EVERY substantial (>= half-bar) solo is answered
+# imitatively, so a real solo opening rides the dialogue, not a held/broken bass.
+#
+# These are the CLI's production defaults (overridable) and the single source
+# the opens-solo guard renders. The library defaults on batch_* stay held/static
+# (byte-identical to the s1_low repro golden); the production recipe is the layer
+# on top, exactly as PRODUCTION_BASS = "broken" already sits over the held default.
+PRODUCTION_ENGINE: str = _ENGINE
+PRODUCTION_BASS: str = "broken"          # static-texture bass when the dialogue is off
+PRODUCTION_FOLLOWER: str = "held"        # the clearest dialogue follower
+PRODUCTION_CHORDS_PER_LEAD: int = 4      # ~a bar of lead before each carrier swap
+PRODUCTION_SOLO_CHORDS: int = 3          # ~a bar of soprano-alone opening
+
+
+def _production_recipe(solo_chords: int = PRODUCTION_SOLO_CHORDS) -> dict[str, object]:
+    """The shipped production render's arguments (single source of truth for the
+    CLI default and the opens-solo guard)."""
+    return {
+        "allowed_notes": production_allowed(),
+        "chords_per_lead": PRODUCTION_CHORDS_PER_LEAD,
+        "follower": PRODUCTION_FOLLOWER,
+        "engine_name": PRODUCTION_ENGINE,
+        "solo_chords": solo_chords,
+    }
+
+
+def production_batch_events(*, solo_chords: int = PRODUCTION_SOLO_CHORDS) -> list[PeriodEvent]:
+    """The production batch as an event stream (the opens-solo guard reads this;
+    ``solo_chords=0`` is the no-solo fixture that guard must reject)."""
+    return batch_events(**_production_recipe(solo_chords))  # type: ignore[arg-type]
+
+
+def production_batch_bytes(*, solo_chords: int = PRODUCTION_SOLO_CHORDS) -> bytes:
+    """The shipped production batch: the invention solo-and-answer opening over
+    the carrier-swap dialogue (operator ruling 2026-07-02)."""
+    return batch_midi_bytes(**_production_recipe(solo_chords))  # type: ignore[arg-type]

@@ -1,5 +1,56 @@
 # Completed
 
+## 2026-07-02 (20:36) — Fortspinnung: invention solo-and-answer opening as production default
+
+The generator opened every prelude with the bass on the first attack
+(solo_chords=0). Operator directive: Bach preludes usually start with a soprano
+solo, the bass entering after a starting flourish.
+
+GROUNDING (samples/bach .note fan-out, 27 pieces = all 14 two-part inventions +
+13 little preludes/praeambula; 26 parsed). The solo-opening distribution is
+BIMODAL: 7/26 no solo (both voices on the downbeat), 11/26 a one-16th sliver
+(bass on downbeat, figure joins -- our current 784-style texture), 8/26 a
+genuine 0.5-2 bar soprano solo. DECISIVE: every one of the 7 substantial (>=1/2
+bar) solos is answered IMITATIVELY (BWV775 subject two octaves down; BWV779 an
+octave down); 0% of the short/zero openers are. A real soprano-solo opening is
+inseparable from an imitative answer -- it rides the carrier-swap dialogue, not
+a held/broken bass.
+
+OPERATOR EAR-CHOICE (A/B on three renders in D:/Downloads): B = the invention
+solo-and-answer, ~1 bar solo (solo_chords=3). Rejected the in-idiom minimal
+alternative (a 1-chord non-imitative sliver matching the 846a/924/999 arpeggio-
+prelude family).
+
+CHANGE (all in figuration.fortspinnung). Hoisted the production recipe to named
+constants in audition.py: PRODUCTION_SOLO_CHORDS=3, PRODUCTION_CHORDS_PER_LEAD=4,
+PRODUCTION_FOLLOWER=held, PRODUCTION_BASS=broken; single-source _production_recipe
++ production_batch_events/bytes. prelude_audition.py CLI now defaults to these;
+--chords-per-lead 0 still reaches the static broken texture. The library defaults
+on batch_* stay held/static, so the repro golden is untouched. New falsifiable
+guard tests/fortspinnung_opening_test.py (own file to respect the M008 module
+cap): the low voice must enter strictly after the soprano; the no-solo render is
+the rejected fixture. Doc: bach_prelude_grammar.md gains an "opening" ruling.
+
+BOB (perceptual, operator's ear): open_B chosen -- the soprano states the running
+head alone for ~a bar, the low voice enters answering it, then the running line
+trades between the hands (the 775/779 opening), over the ear-approved descending-
+fifths engine.
+
+CHAZ (architectural): the opening is the pre-existing carrier-swap dialogue
+(dialogue.py) + rung-4 voice-led answer (answer.py) + the solo_chords tacet knob
+(period.py), promoted to the production default via audition.py recipe constants.
+The repro path forces solo_chords=0 / static, so s1_low.mid is byte-identical.
+
+VERIFY: repro sha e3c6160f (== golden, unchanged); flagless production default
+sha 013fcb11 (== the operator-approved open_B); lawcheck clean; validate.py 114
+findings OK; pytest reproduction+opening 8 passed / 1 skipped (golden-regen).
+
+STATE: committed on s/prelude-opening, NOT merged (awaiting the operator's full-
+arc audition per the task). Full test suite (runtests.cmd) NOT run -- targeted
+only; flag it. Engine-variety audition (descending_step/pedal_point/
+imitation_restate, merged @8c333a7 but unauditioned) remains the open Step-4
+item.
+
 ## 2026-07-02 (18:35) — samples/ analysis README (.note parse guide)
 
 Added `samples/README.md` -- a self-directed guide to parsing `.note` files for
