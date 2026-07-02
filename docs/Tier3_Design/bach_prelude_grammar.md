@@ -219,6 +219,28 @@ Reaching 784/785 = Moves 1+3+5; reaching 775/779 = Moves 1+2+3+4+5.
 Guard byte-identity at Steps 0–1 (default params reproduce the current output);
 every step ships with its exemplar-piece audition as the falsifiable gate.
 
+## Operator rulings on the intensity toolbox (2026-07-02)
+
+The bass density was made a first-class **intensity knob** — an ordered scale of
+notes-per-chord: `held (1) < sparse (2) < broken (3) < running (16ths)`. All
+three lighter rungs auditioned "great". This is the primitive the carrier-swap
+(Step 3) rides, and the operator ruled how it governs readability:
+
+- **Lead↔follower CONTRAST is the readability mechanism.** In the dialogue the
+  follower must sit far enough below the lead that the ear tracks who leads.
+- **Follower intensity ∈ {held, sparse}, NEVER broken.** `held` is the clearest
+  follower (drops out to a sustained note); `sparse` "could work for high
+  intensity"; `broken` as a follower "loses readability" (both voices busy) — so
+  `broken`/`running` are LEAD-only weights. Step 3's swap schedule must enforce
+  this: assign the running lead a high weight and force the follower to
+  held/sparse, never broken.
+- **Intensity as a structural arc (future).** A piece may traverse
+  `held → sparse → broken` as a density crescendo toward a climax (the axis-6
+  density profile / R6 arch) — a sanctioned dramatic use, deferred.
+
+Framing (operator): these axes/knobs are a composable **toolbox**, not a fixed
+pipeline — the value is in the orthogonal primitives, combined per piece.
+
 ## Known gaps — what the nine pieces under-cover (do NOT claim these are solved)
 
 - **Invertible counterpoint only at the octave.** No double counterpoint at the 12th
