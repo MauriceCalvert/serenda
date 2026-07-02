@@ -103,12 +103,12 @@ def check_dialogue_migrates_the_figure_to_both_voices() -> None:
     migrates) and differ from the static texture. Falsifiable: an inert swap
     leaves voice 1 with no 16ths, or reproduces the static render."""
     allowed = production_allowed()
-    ev = batch_events(allowed_notes=allowed, swap_period=1, follower="held")
+    ev = batch_events(allowed_notes=allowed, chords_per_lead=2, follower="held")
     v0 = sum(1 for e in ev if e.voice == 0 and e.duration == Fraction(1, 16))
     v1 = sum(1 for e in ev if e.voice == 1 and e.duration == Fraction(1, 16))
     assert v0 > 0 and v1 > 0, f"the dialogue must run 16ths in both voices, got v0={v0} v1={v1}"
     static = batch_midi_bytes(allowed_notes=allowed, bass_intensity="held")
-    dialogue = batch_midi_bytes(allowed_notes=allowed, swap_period=1, follower="held")
+    dialogue = batch_midi_bytes(allowed_notes=allowed, chords_per_lead=2, follower="held")
     assert dialogue != static, "the dialogue produced the static output -- the swap is inert"
 
 
@@ -116,7 +116,7 @@ def check_dialogue_refuses_a_broken_follower() -> None:
     """Readability rule (operator 2026-07-02): the follower may not be broken/
     running -- a busy follower loses which voice leads. The renderer refuses it."""
     with pytest.raises(AssertionError):
-        batch_midi_bytes(allowed_notes=production_allowed(), swap_period=1, follower="broken")
+        batch_midi_bytes(allowed_notes=production_allowed(), chords_per_lead=2, follower="broken")
 
 
 def check_guard_rejects_a_divergent_render() -> None:

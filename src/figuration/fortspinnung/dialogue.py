@@ -25,12 +25,14 @@ _SIXTEENTH: Fraction = Fraction(1, 16)
 FOLLOWER_INTENSITIES: tuple[str, ...] = ("held", "sparse")
 
 
-def lead_is_high(chord_index: int, swap_period: int) -> bool:
+def lead_is_high(chord_index: int, chords_per_lead: int) -> bool:
     """Whether the HIGH (soprano) register leads chord ``chord_index``. The lead
-    alternates every ``swap_period`` chords, starting high (statement, then the
-    low voice answers)."""
-    assert swap_period >= 1, f"swap_period must be >= 1, got {swap_period}"
-    return (chord_index // swap_period) % 2 == 0
+    alternates every ``chords_per_lead`` chords, starting high (statement, then
+    the low voice answers). ``chords_per_lead`` is sized so each lead stretch
+    lasts at least a whole bar (operator readability ruling 2026-07-02:
+    "legibility needs at least a whole bar of lead")."""
+    assert chords_per_lead >= 1, f"chords_per_lead must be >= 1, got {chords_per_lead}"
+    return (chord_index // chords_per_lead) % 2 == 0
 
 
 def _lead(

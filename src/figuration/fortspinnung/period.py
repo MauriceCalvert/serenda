@@ -36,17 +36,20 @@ def render_period(
     reg: RegisterProfile,
     base: Fraction,
     bass_intensity: str = "held",
-    swap_period: int | None = None,
+    chords_per_lead: int | None = None,
     follower: str = "held",
 ) -> tuple[list[PeriodEvent], Fraction]:
     """One period starting at whole-note offset ``base``; returns its events and
     the offset just past its close.
 
-    STATIC (``swap_period`` is None): the soprano runs the figure over a bass at
-    ``bass_intensity`` density (``held`` = the S1 sustained root, byte-identical).
-    DIALOGUE (``swap_period`` set): the running figure MIGRATES between the two
-    registers every ``swap_period`` chords, the idle register playing ``follower``
-    intensity (held/sparse -- see dialogue.render_dialogue_chord)."""
+    STATIC (``chords_per_lead`` is None): the soprano runs the figure over a bass
+    at ``bass_intensity`` density (``held`` = the S1 sustained root, byte-identical).
+    DIALOGUE (``chords_per_lead`` set): the running figure MIGRATES between the two
+    registers roughly every ``chords_per_lead`` chords, the idle register playing
+    ``follower`` intensity. Counted in CHORDS (not bars) on purpose -- the swap
+    lands mid-bar (the chord span is 5/16, not a bar), which is what keeps the
+    trade interesting; pick a value that gives ~a bar of lead (operator ruling
+    2026-07-02). See dialogue.render_dialogue_chord."""
     span: Fraction = sum(head.rhythm, Fraction(0))  # the figure tiles one chord
     events: list[PeriodEvent] = []
     t: Fraction = base
@@ -54,7 +57,7 @@ def render_period(
     for i, degree in enumerate(engine.circle):
         anchor: int = _arch_anchor(reg, i, steps)
         pcs, root = triad(key_pc, mode, degree)
-        if swap_period is None:
+        if chords_per_lead is None:
             mids, durs = ride_figure(head, pcs, anchor, reg)
             ft: Fraction = t
             for m, d in zip(mids, durs):
@@ -66,7 +69,7 @@ def render_period(
         else:
             events.extend(render_dialogue_chord(
                 head=head, pcs=pcs, reg=reg, onset=t, span=span, high_anchor=anchor,
-                is_high_lead=lead_is_high(i, swap_period), follower=follower,
+                is_high_lead=lead_is_high(i, chords_per_lead), follower=follower,
             ))
         t += span
     pcs, root = triad(key_pc, mode, 1)
