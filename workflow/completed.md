@@ -1,5 +1,44 @@
 # Completed
 
+## 2026-07-02 (16:01) — Fortspinnung engine library (S2 Step 4) + rosalia exactness fix
+
+Committed the engine-library work (was uncommitted in the worktree) as 2f4ce29
+on s/figuration, then integrated.
+
+WHAT LANDED
+- EngineStep gains a pinned-bass scale degree + `follow`; three bach.db-grounded
+  engines: descending_step (BWV 779 rosalia), pedal_point (846), imitation_restate
+  (775); a `solo_chords` Bach-solo opening. All default-off (default engine
+  descending_fifths, solo_chords=0, held bass = byte-identical to the S1 golden).
+
+FIX (found by running the new tests, which had never run -- the commit that would
+have run them was blocked by the M008 pre-commit hook)
+- descending_step's soprano `follow` seat used a fixed "prev - 2 semitones" guess,
+  snapped to the nearest chord tone, which could drift to a third. Replaced with
+  the EXACT diatonic step below (new scale.step_below, computed in period.py which
+  knows the key): one true degree down every chord, in major and across the
+  harmonic-minor augmented second alike. The test now asserts seat == step_below
+  (in F major and G minor) rather than a "1-2 semitone" bound that wrongly excluded
+  the augmented second.
+
+STRUCTURE (M008)
+- Triad math moved engine.py -> scale.py; render_period close -> _close();
+  engine-library tests split into fortspinnung_engine_library_test.py. Every
+  touched module/function back under the size caps.
+
+VERIFICATION
+- lawcheck (cheap tier) green on all touched files; targeted pytest green
+  (fortspinnung_reproduction_test + fortspinnung_engine_library_test: 12 passed,
+  1 skipped -- the regen-golden guard). The S1 byte-identity reproduction guard is
+  green, so the default path is unchanged.
+
+NOT DONE / FLAGS
+- The full corpus byte-identity guard (~13 min) and runtests.cmd were NOT run here
+  -- run before relying on the wider suite. fortspinnung is still the interim
+  audition shell (not wired into compose()), so the corpus is not exercised.
+- EAR-GATE OPEN: the three new engines have NOT been auditioned. They are default-
+  off; audition (render to D:/Downloads) before enabling any as a default.
+
 ## 2026-07-02 (12:47) — S2 Step 3 rung 4: voice-led imitative answer (canon)
 
 Built rung 4 -- the follower is now a VOICE-LED imitative answer (new module
