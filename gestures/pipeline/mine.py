@@ -23,11 +23,11 @@ from source.diatonic.core.note import DiatonicNote
 from source.diatonic.core.pattern import DiatonicPattern
 
 from pipeline.constants import HEAD_WINDOW_LENGTHS
-from pipeline.corpus_io import mode_name, tonic_name
-from pipeline.fastload import OpeningNote, PieceOpening
+from pipeline.keys import mode_name, tonic_name
+from pipeline.opening import OpeningNote, PieceOpening
 
 
-@dataclass
+@dataclass(frozen=True)
 class Occurrence:
     """One window occurrence, with a listenable pointer back to the source.
 
@@ -45,6 +45,7 @@ class Occurrence:
     is_chromatic: bool   # any window note non-diatonic vs the inferred key
 
 
+# L022-exempt: mutable aggregator -- accumulates occurrences/rhythm during mining.
 @dataclass
 class MinedFigure:
     """All occurrences of one discovery signature, plus rhythm for emission.

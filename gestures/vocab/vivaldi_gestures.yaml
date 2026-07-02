@@ -1,0 +1,180 @@
+# MINED head-gesture vocabulary -- run_extract_vocab.py (from samples/*.note).
+vivaldi_chromatic_5n_000:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - +1+1st
+  - +3-1st
+  - '-4'
+  - '+0'
+  intervals_raw:
+  - 11
+  - 29
+  - -40
+  - 0
+  rhythm:
+  - 1/1
+  - 1/1
+  - 1/1
+  - 1/1
+  - 1/1
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 2
+      minor: 1
+    keys:
+      B: 1
+      D: 1
+      E: 1
+  occurrences:
+  - piece: L'autunno (Autumn) in F_RV293, Op.8, No.3 - 2.Adagio molto ('Ubriachi dormienti').mid
+    key: D
+    mode: major
+  - piece: L'estro armonico_12 concertos for 1-4 solo instruments, strings and continuo,
+      Op.3 - No.11 in D- for 2 Violins and Cello, RV565 - 1.Allegro. Adagio spiccato
+      e tutti. Allegro (fugue).mid
+    key: B
+    mode: minor
+  - piece: Lauda Jerusalem (Ps.147) in E_RV609.mid
+    key: E
+    mode: major
+vivaldi_triadic_5n_001:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-4'
+  - '+4'
+  - '-4'
+  - '+1'
+  intervals_raw:
+  - -40
+  - 40
+  - -40
+  - 10
+  rhythm:
+  - 1/32
+  - 1/2
+  - 1/16
+  - 1/32
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      B: 1
+      E: 1
+  occurrences:
+  - piece: Chamber Concerto in G_for flute, violin, bassoon, and continuo, RV106 -
+      1.Allegro ma cantabile.mid
+    key: E
+    mode: minor
+  - piece: Concerto Viola d'Amore and Lute in D_RV540.mid
+    key: B
+    mode: minor
+vivaldi_chromatic_6n_002:
+  archetype: chromatic
+  notes: 6
+  shape:
+  - '-4'
+  - '+4'
+  - '-4'
+  - '+1'
+  - +0+1st
+  intervals_raw:
+  - -40
+  - 40
+  - -40
+  - 10
+  - 1
+  rhythm:
+  - 1/32
+  - 1/2
+  - 1/16
+  - 1/32
+  - 1/16
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      B: 1
+      E: 1
+  occurrences:
+  - piece: Chamber Concerto in G_for flute, violin, bassoon, and continuo, RV106 -
+      1.Allegro ma cantabile.mid
+    key: E
+    mode: minor
+  - piece: Concerto Viola d'Amore and Lute in D_RV540.mid
+    key: B
+    mode: minor
+vivaldi_chromatic_4n_003:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - +0-1st
+  - '-1'
+  - -2+1st
+  intervals_raw:
+  - -1
+  - -10
+  - -19
+  rhythm:
+  - 1/16
+  - 1/32
+  - 1/16
+  - 1/32
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      B: 2
+  occurrences:
+  - piece: Concerto for 2 Oboes in D_RV535 - 3.Largo.mid
+    key: B
+    mode: minor
+  - piece: Il cimento dell'Armonia e dell'Invenzione_concertos for Violin, Strings,
+      and Continuo, Op.8, Nos.5-12 - Oboe Concerto in D, RV454, Op.8, No.9 - 3.Allegro.mid
+    key: B
+    mode: minor
+vivaldi_triadic_5n_004:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '-2'
+  - '-1'
+  - '+0'
+  intervals_raw:
+  - 0
+  - -20
+  - -10
+  - 0
+  rhythm:
+  - 1/16
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      E: 2
+  occurrences:
+  - piece: La cetra_12 concertos for one or two solo instruments, strings and continuo
+      in two books, Op.9 - No.4 in E, RV263a - 3.Allegro non molto.mid
+    key: E
+    mode: major
+  - piece: Violin Concerto in E_RV762 - 3.Allegro non molto.mid
+    key: E
+    mode: major
