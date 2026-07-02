@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-07-02 (09:26) — Bach prelude GRAMMAR analysis (9 pieces) -- reframes the roadmap
+
+Analysed 9 real Bach pieces from bach.db (846/847/999/926/942 preludes +
+784/785/775/779 inventions) to extract the GENERATIVE GRAMMAR of the prelude
+language, not the vocabulary. Deliverable: docs/Tier3_Design/bach_prelude_grammar.md.
+
+Headline (verified against note data): the running-16th line is a ROLE that
+MIGRATES between two invertible voices on a swap schedule -- NOT a soprano
+figure over a held bass. 8/9 pieces are complementary/imitative dialogue; only
+846 is homophonic (and even its bass is a structural pedal dyad, not a bare
+root). Our generator sits at the ONE texture Bach uses least.
+
+Six grammar axes (engine / harmonic-rhythm / figuration-fixity+family / texture-
+rung 0-4 / subject / density) + an R1-R6 generative rule cascade + the metric-
+slot figuration law + a four-way complementary-second-voice rule.
+
+Two non-negotiables (critic-verified): (1) the running line is a migrating role,
+not a promoted bass -- build a carrier-swap scheduler, don't just fill the bass;
+(2) imitation is NOT literal transposition (784's "-12 canon" holds only for the
+head: 46/215 notes) -- solve the answer voice-led (the I1 soft-cost solver),
+don't copy it.
+
+Reframed build sequence: Step0 voicing spine -> Step1 figuration grammar
+(byte-identical default) -> Step2 arpeggiated bass (784/785 ask) -> Step3
+carrier-swap + voice-led imitation -> Step4 engine library (775/779 variety) ->
+Step5 cadence+density. This REPLACES the old S2 order (cadence was step 2; it is
+now step 5). Awaiting operator steer before building.
+
 ## 2026-07-01 (23:12) — S2 step 1 -- productionize the Fortspinnung prelude generator
 
 Ported the S1 "pure Bach" probe (eased_subject_generator.md appendix) into a

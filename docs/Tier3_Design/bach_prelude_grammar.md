@@ -1,0 +1,246 @@
+# Bach's prelude language — a grammar (not a vocabulary)
+
+Status: analysis complete 2026-07-02. Grounded in nine real pieces dissected from
+`bach.db` (per the operator ruling: the only way to design composition logic is to
+analyse real Bach). This is the *grammar* — the generative rules and the axes they
+vary on — behind the figuration preludes and two-part inventions, written to
+redesign the Fortspinnung generator (`src/figuration/fortspinnung/`). It supersedes
+the vocabulary-only S1/S2 recipe (mine a head, replay it in the soprano).
+
+## Method
+
+Nine pieces, chosen to span the space, reduced to grammar (harmonic skeleton,
+figuration rule, voice relationship, subject, generative principle) and
+**cross-checked against the note data**, not the prose:
+
+| BWV | key | bach.db id | grammatical corner |
+|---|---|---|---|
+| 846 | C maj | 1744 | harmonic arpeggiation, pedal-anchored |
+| 847 | C min | 1777 | moto-perpetuo, lockstep both hands |
+| 999 | C min | 1495 | style brisé, implied 3-voice from one line |
+| 926 | D min | 1497 | figure over active bass, dual-mode |
+| 942 | A maj | 45 | two equal voices, migrating motto |
+| 784 | A min | 8 | invertible dialogue, half-bar role-swap |
+| 785 | B♭ maj | 9 | invertible counterpoint, traded subject |
+| 775 | D min | 13 | canon (octave answer), stepwise engine |
+| 779 | F maj | 17 | imitation, descending-step rosalia |
+
+Verified facts (examples): 846 has an 8-bar dominant pedal (low G, bars 24–31) and
+a 3-bar tonic pedal (bars 32–34); 779's spin is a genuine descending diatonic-scale
+bass (G-F-E-D-C-B, bars 17–22), **not** fifths; 775's head is answered at the octave
+one bar later; the four dialogue pieces (784/785/775/779) have both voices
+near-equally active in 16ths (e.g. 785 ≈ 14.8 vs 14.8 notes/bar).
+
+## The headline finding (the crux)
+
+**The running 16th line is a ROLE that migrates between two independently
+voice-led lines — not a soprano figure with a promoted bass.** Eight of the nine
+pieces are *not* "figure over held bass." At any instant exactly one voice carries
+the running figuration and the other carries complementary slower material, and
+**that assignment flips on a schedule** (half-bar in 784, ~1–2 bars in 775/779/785,
+~5–6 bars in 926), with both lines valid in either role (invertible counterpoint).
+Only 846 is homophonic — and even its "bass" is a sustained chordal *dyad* whose
+upper note traces a structural line and whose lower note pins a pedal, never a bare
+root.
+
+Our generator sits at the **one** texture Bach uses least — a degenerate homophony:
+a mined soprano cell over a bare held root. The gap is not more shapes; it is the
+*rule* that distributes one figuration stream across two invertible voices.
+
+## The six grammar axes
+
+Bach's prelude language varies on six orthogonal axes. Our generator pins every one
+at a corner.
+
+1. **Harmonic engine** (the local root law of the spinning-out middle), five kinds:
+   - **A. Pedal-anchored tonal sentence** — pin a bass note for a run of bars while
+     the upper harmony changes over it; a slow stepwise structural bass; 1–2 long
+     pedals (846, 847, 999, 926).
+   - **B. Real descending-fifths chain** — IC-5 at every step, *tonicising a
+     secondary key* at the midpoint (784). Our engine is a degenerate B: a
+     mechanical, non-modulating diatonic wheel over static roots.
+   - **C. Stepwise / rosalia** — transpose the whole harmonic unit down one diatonic
+     step per repetition (779, 775).
+   - **D. Modulating arch** — chain short desc-5th / fall-3rd cells with *secondary
+     dominants* (borrow ♭7 to tonicise IV, raise the LT to tonicise V/vi) (785, 942).
+   - All share a deep 3-part shape: **tonic zone → spinning/modulating middle →
+     dominant-lock cadence**. The engine is the *local* law inside that arch.
+2. **Harmonic rhythm** (decoupled from engine): 1 chord/bar (pedal engines: 846,
+   847, 999, 926), 2 chords/bar (sequence/modulating: 785, 775, 942), or fast /
+   *accelerating* as a drive device (784 accelerates 1→2 per bar; 779 ~1 per 3/8).
+   Our "one chord per figure-repetition" is neither bar- nor beat-locked — a
+   category error.
+3. **Figuration fixity**: FIXED cell transposed by harmony (846/847/999/785/779) ·
+   FREE re-arpeggiation per chord for voice-leading (784/775/942) · DUAL — fixed
+   under static harmony, free-scalar under moving harmony (926).
+4. **Texture rung** (the biggest gap) — a ladder of voice-independence:
+   - **Rung 0** homophonic, figure over held/pedal support, 16ths never migrate (846).
+   - **Rung 1** implied polyphony from one line — style brisé, bass woven in as a
+     third strand (999).
+   - **Rung 2** complementary-identical lockstep — both hands run the *same* cell
+     simultaneously, chord split by register (847).
+   - **Rung 3** role-trading — exactly one voice runs the 16ths, the role *swaps* on
+     a schedule, idle voice plays slower complementary material, bass arpeggiated not
+     held (784/775/779/942, and 926 as scripted exchange).
+   - **Rung 4** imitation / invertible counterpoint — a subject stated then *answered*
+     (octave, time-lagged) and traded (775/784/779/785). Rungs 3 and 4 compose.
+5. **Subject presence**: none — the material is a rhythmic template, not a theme
+   (846/847/999) · a figuration head-cell that is spun but not imitated
+   (784/785/926/942) · a real imitated subject stated and answered (775/779). The
+   subject may live in the **bass** (926) or **migrate** between hands (942). A fugue
+   subject is a truncated prefix of a figuration head that happens to get imitated.
+6. **Register / density**: flat 16ths (846/847/999) · variable — 8th default
+   thickening to 16th runs where harmony is static (942/926) · stepped, with a
+   written cadenza break (847/926) · with an optional global registral **arch**
+   (999 peaks C5 at the temporal midpoint).
+
+## The generative rule cascade
+
+Given a point `P = (engine, harmonic_rhythm, fixity, contour_family, nct_policy,
+texture_rung, subject_mode, density)` a valid Bach-like prelude is produced by:
+
+- **R1 Harmonic plan.** Emit the 3-part arch; instantiate the middle by the engine's
+  local root law. Emit chords as **voiced 5-pitch spreads** `p0<p1<p2<p3<p4` over ~2
+  octaves — *not bare roots* — so a structural bass line (p1 walks by step, p0 pins
+  pedals) and cross-bar suspensions can form.
+- **R2 Figuration** (see below).
+- **R3 Second voice + texture** by rung: 0 held support · 1 fold bass into one stream
+  · 2 same cell both hands · 3 a **carrier-swap scheduler** assigns the running role
+  per unit and flips · 4 additionally the idle voice **imitates** the carrier's cell.
+- **R4 Subject**: none · spin a head-cell · state-and-answer a subject at the octave a
+  fixed lag later (may live in the bass or migrate).
+- **R5 Cadence** (replaces the held-tonic stop): lock the dominant, then a texture
+  break — (a) dissolve the cell into a free arch run over a tonic pedal through a
+  6/4→5/3 + 7–6 suspension chain (846); (b) drop a voice for a solo cadenza then a
+  flourish with Picardy third (847/926); (c) converge both voices inward onto V7 → a
+  bare octave/unison tonic (784/785/775/779); (d) refuse the tonic and stamp an open
+  V (999). **Never a single tacked-on held tonic.**
+- **R6 Density / arch** by profile.
+
+**Validity constraints.** Role-trading (rung 3–4) requires an arpeggiated (never
+held) second voice, so it forbids rung-0 support. A fixed wide-leap cell (779) pairs
+with a stepwise engine (transpose-down-a-step is the spin). FREE re-arpeggiation is
+what lets a voice imitate and voice-lead, so rung 4 prefers FREE cells. **Invalid
+point: rung-4 imitation over a held-root bass — there is nothing to imitate into.**
+
+## The figuration grammar
+
+**The deep rule (universal across all nine):** a bar of figuration is a
+**metric-slot schedule** over the chord's voiced pitches — STRONG slots (on-beat,
+every other 16th) take **chord tones** walked in the contour family's order; WEAK
+slots take one of {a diatonic passing tone, an upper/lower neighbour, a reiterated
+axis/pedal tone, nothing}. Contour, fixity and span are *parameters*, not new rules.
+
+Five **contour families**: straight-up arpeggio (846) · zigzag-around-a-pivot with a
+lower neighbour (847) · style-brisé weave folding three strands onto one line (999) ·
+turn+arpeggio compound spanning a tenth (785) · wide leap/reach-over zigzag
+(784/779/775). Four **NCT policies**: none (dissonance only across bar lines via held
+bass) · one baked-in lower-neighbour shimmer (847) · free passing/neighbour + 7–6 at
+dominant turns (775/784/942/926) · turn-internal (785).
+
+**The complementary second-voice rule** (the arpeggiated-bass answer — our biggest
+gap). Given the leader's `figure(chord, reg_hi)`, the second voice at `reg_lo` is one
+of four complements, chosen by rung:
+- **Lockstep** (rung 2): the same cell, same onsets, lower register slice of the
+  chord (847).
+- **Arpeggiated-8th complement** (rung 3 idle voice): a slower broken-chord line on
+  the same chord while the partner runs 16ths — arpeggiated, never held (784/785).
+- **Octave-imitation answer** (rung 4): restate the leader's cell **voice-led** toward
+  the answer interval at the swap lag (see the non-negotiable below).
+- **Ornamented-pedal exchange** (rung 3 seam): the resting voice holds an ornamented
+  sustained note (mordent) while the other runs, reversing at scripted seams (926).
+
+A **carrier-swap scheduler** picks which voice leads per unit and flips; at climaxes
+both may run (interlocking, or parallel 10ths).
+
+## Two non-negotiables the redesign must not get wrong
+
+1. **The running line is a migrating role, not a promoted bass.** The failure mode
+   our generator is architecturally primed to commit: keep a fixed
+   soprano-runs / bass-accompanies split and merely *fill the bass with notes*. That
+   is arpeggiated accompaniment, not dialogue. Build around the carrier-swap
+   scheduler + a figuration grammar that re-arpeggiates the current chord for
+   voice-leading into the next landing note, so the *same* line reads as leader in one
+   unit and complement in the next.
+2. **Imitation is not literal transposition.** Verified: BWV784's "octave answer" is
+   exact only for the *head* — of 215 aligned notes only 46 are −12; the rest is free
+   voice-led counterpoint. Copy-transposing the cell yields mechanical parallel
+   octaves and dead counterpoint. The follower must be a **voice-led line seeded by
+   the leader's contour and function**, then allowed to diverge. This is exactly what
+   the soft-cost two-voice `CounterpointSolver` (the I1 harness:
+   reg_off / oriented_intervals / imperfect-seam) is for — solve the answer, don't
+   copy it.
+
+## Where our generator sits, and the moves
+
+Our generator pins every axis at a corner: engine = degenerate-B wheel, rhythm =
+per-figure, figuration = fixed-one-family-no-NCT soprano cell, texture = degenerate
+rung-0 over a bare held root, subject = head-cell soprano-only never imitated,
+cadence = single held tonic, density = flat.
+
+- **Move 1 — arpeggiated bass** (the 784/785 ask): rung 0 → {2,3,4} via the
+  complementary second-voice rule + the carrier-swap scheduler.
+- **Move 2 — real engine variety** (the 775/779 ask): add stepwise/rosalia,
+  modulating-arch, pedal-anchored; make descending-fifths *real* (modulate). Voice
+  chords as 5-pitch spreads.
+- **Move 3 — figuration grammar not vocabulary**: metric-slot schedule + five contour
+  families + four NCT policies + fixity switch.
+- **Move 4 — subject & imitation**: promote the head-cell to a stateable/answerable
+  subject (voice-led answer, per non-negotiable 2).
+- **Move 5 — cadence & density**: the R5 cadence library + a density knob + optional
+  arch.
+
+Reaching 784/785 = Moves 1+3+5; reaching 775/779 = Moves 1+2+3+4+5.
+
+## Build sequence (each independently auditionable; byte-identity guarded early)
+
+- **Step 0 — chord-voicing spine.** Replace bare-root emission with 5-pitch voiced
+  spreads carrying a structural bass. Invisible alone; verify the soprano is
+  byte-identical. Unblocks Moves 1/2/5.
+- **Step 1 — figuration grammar** (Move 3). Refactor the single mined contour into
+  the metric-slot schedule + params; ship reproducing the current soprano
+  byte-identically as the default, then expose the knobs. Deliver FREE and wide-leap
+  families early. Audition: the "pure Bach" 5-note surface still lands; a wide-leap
+  (779) and turn+arpeggio (785) family also read as Bach.
+- **Step 2 — arpeggiated bass, lockstep + 8th-complement** (Move 1a–c, easiest rungs).
+  A second `figure()` call at `reg_lo`; the two simplest complements; no scheduler
+  yet. **This delivers the operator's "arpeggiate the bass" ask (784/785) at minimal
+  risk.** Audition against 784/785.
+- **Step 3 — carrier-swap scheduler + voice-led imitation** (Rung 3/4). The
+  boolean-per-unit swap schedule + a **solved** (not copied) answer voice via the
+  soft-cost solver. The invertible dialogue of 784/785 and the core of 775/779.
+- **Step 4 — engine library** (Move 2). Stepwise/rosalia (the genuine 775/779
+  variety), pedal-anchored, modulating-arch; make descending-fifths real. Audition
+  each engine against its exemplar.
+- **Step 5 — cadence library + density/arch** (Move 5). The four R5 cadences chosen
+  by piece-type; the density knob; the optional arch; dual-mode figuration (926);
+  subject-in-bass / migrating-motto.
+
+Guard byte-identity at Steps 0–1 (default params reproduce the current output);
+every step ships with its exemplar-piece audition as the falsifiable gate.
+
+## Known gaps — what the nine pieces under-cover (do NOT claim these are solved)
+
+- **Invertible counterpoint only at the octave.** No double counterpoint at the 12th
+  (the workhorse of the more chromatic invention/sinfonia writing).
+- **No chromatic sequence engine** (chromatic 5-6, omnibus, chromatic-4th bass) — a
+  whole prelude idiom absent from the sample.
+- **No phrase structure / hypermetre** — these are continuous-spin textures;
+  antecedent-consequent, hemiola, elision, cadence-then-restart are not modelled here.
+- **Liquidation under-covered** — how the running texture *dissolves* into the cadence
+  (surface thinning, motivic liquidation) is described for only 847/942; it is what
+  makes an ending feel earned rather than stopped.
+- **Global register migration** as a spanning shape (only 999/926 hint at it).
+- **≥3 implied voices** — 846 is voiced as *five* pitches; the latent bass / inner-pedal
+  / arpeggiated-upper structure is under-modelled at 2 voices.
+- **Bar-numbering caveat**: the reductions mix notated-bar and half-bar conventions
+  (e.g. 785/775 are half-bar-numbered). Re-derive bar units from `Offset` before
+  trusting any bar index.
+
+## Provenance
+
+`D:\projects\Barok\barok\db\bach.db`, tNote(midiNote, Offset/Duration in whole
+notes), track==voice for the 2-part pieces. Pieces (id): 846=1744, 847=1777,
+999=1495, 926=1497, 942=45, 784=8, 785=9, 775=13, 779=17. Analysis: 9 per-piece
+grammar reductions + a synthesis + an adversarial completeness critic, each claim
+re-derived from the note data.
