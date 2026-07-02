@@ -3,17 +3,18 @@
 S1 shipped a bare HELD ROOT. The Bach prelude grammar arpeggiates BOTH voices
 (bach_prelude_grammar.md): the bass is its own figure() over the chord, not a
 drone. Modes:
-  held     -- one sustained root (the S1 default; byte-identical output).
-  broken   -- a coarse broken-chord (eighth-note grid) in the low register: the
-              light idle-voice complement of BWV 784/785.
-  lockstep -- a 16th broken-chord on the soprano's grid: the BWV 847 texture.
+  held    -- one sustained root (the S1 default; byte-identical output; kept only
+             as the reproduction anchor).
+  broken  -- a coarse descending broken-chord (eighth-note grid) in the low
+             register: the light idle-voice complement of BWV 784/785. This is the
+             SHIPPED texture -- operator ruling 2026-07-02, "great, intense".
 
-The arpeggiations DESCEND from the bass anchor by default (contrary to the
-typically ascending mined head) to limit parallels. This is the FIRST-CUT bass:
+(A 16th lockstep both-hands mode, the BWV 847 texture, was auditioned and ruled
+"no good" for this soprano; removed.) The arpeggiation DESCENDS from the bass
+anchor (contrary to the typically ascending mined head), which measures clean
+(0 parallel perfect 5th/8ve motions vs the soprano). This is the FIRST-CUT bass:
 a fixed arpeggiation, NOT the voice-led answer -- that (solved against the
-soprano, the migrating-role dialogue) is Step 3. Non-negotiable #1 in the
-grammar doc: this stage is deliberately the simple both-voices-arpeggiate
-texture, not yet the carrier-swap dialogue.
+soprano, the migrating-role dialogue of grammar non-negotiable #1) is Step 3.
 """
 
 from fractions import Fraction
@@ -23,8 +24,7 @@ from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder
 
 _EIGHTH: Fraction = Fraction(1, 8)
-_SIXTEENTH: Fraction = Fraction(1, 16)
-_MODES: frozenset[str] = frozenset({"held", "broken", "lockstep"})
+_MODES: frozenset[str] = frozenset({"held", "broken"})
 
 
 def _tile(span: Fraction, unit: Fraction) -> list[Fraction]:
@@ -71,8 +71,7 @@ def render_bass(
     assert mode in _MODES, f"bass mode must be one of {sorted(_MODES)}, got {mode!r}"
     if mode == "held":
         return [PeriodEvent(onset, span, root_pc + reg.bass_base, 1)]
-    unit: Fraction = _SIXTEENTH if mode == "lockstep" else _EIGHTH
-    durations: list[Fraction] = _tile(span, unit)
+    durations: list[Fraction] = _tile(span, _EIGHTH)
     pitches: list[int] = _broken_pitches(pcs, reg, len(durations), direction)
     events: list[PeriodEvent] = []
     t: Fraction = onset

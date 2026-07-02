@@ -83,11 +83,8 @@ def check_bass_modes_diverge_from_held() -> None:
     reproduction golden (checked separately). Falsifiable: if a mode reproduces
     ``held`` the second voice is not being rendered."""
     held: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode="held")
-    for mode in ("broken", "lockstep"):
-        arpeggiated: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode=mode)
-        assert arpeggiated != held, (
-            f"bass_mode={mode!r} produced the held output -- the arpeggiated bass is inert"
-        )
+    broken: bytes = batch_midi_bytes(allowed_notes=production_allowed(), bass_mode="broken")
+    assert broken != held, "bass_mode='broken' produced the held output -- the arpeggiated bass is inert"
 
 
 def check_guard_rejects_a_divergent_render() -> None:

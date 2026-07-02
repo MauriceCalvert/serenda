@@ -31,10 +31,14 @@ def main() -> None:
     parser.add_argument("--out", required=True, help="output .mid path")
     parser.add_argument("--mode", choices=("production", "repro"), default="production")
     args = parser.parse_args()
-    allowed = REPRO_ALLOWED if args.mode == "repro" else production_allowed()
-    data: bytes = batch_midi_bytes(allowed_notes=allowed)
+    repro = args.mode == "repro"
+    # repro reproduces the S1 held-bass golden byte-for-byte; production ships the
+    # ear-approved arpeggiated (broken) bass (operator ruling 2026-07-02).
+    allowed = REPRO_ALLOWED if repro else production_allowed()
+    bass_mode = "held" if repro else "broken"
+    data: bytes = batch_midi_bytes(allowed_notes=allowed, bass_mode=bass_mode)
     Path(args.out).write_bytes(data)
-    _logger.info("wrote %d bytes to %s (mode=%s)", len(data), args.out, args.mode)
+    _logger.info("wrote %d bytes to %s (mode=%s, bass=%s)", len(data), args.out, args.mode, bass_mode)
 
 
 if __name__ == "__main__":
