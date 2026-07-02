@@ -1,5 +1,63 @@
 # Completed
 
+## 2026-07-02 (18:06) — Per-piece .note/.mid samples + vPiece corpus repair (gestures)
+
+**What.** Readable per-piece samples for analysis (.note is easy to read, MIDI is
+not), plus the corpus-view repair they need.
+
+- `tools/ensure_vpiece.py` (new, governed). vPiece / vNote join tScale, tInstrument
+  and tComposer, which build_subset never copies -- so a fresh extract lacks them
+  and the view. This copies from a reference DB whatever a target is missing (the
+  three reference tables), then DROP+CREATEs vNote and vPiece from the reference
+  so every vPiece is the canonical one that keys off **inferpitch/infermode**. A
+  guard refuses a reference whose vPiece does not (falsifiable).
+- `tools/build_samples.py` (new, governed). Per piece: first 100 notes as a .note
+  CSV, preceded by `## <key> <value>` comment lines from vPiece (sourceFile, notes,
+  polyphony, inferpitch, infermode, timenum, timeden, tempo, numinstruments,
+  instruments), then the matching .mid rendered by tools.note_to_midi
+  (.midi -> .mid). Output: `samples/<composer>/<id>_<name>.{note,mid}`.
+
+**Corpus state found + fixed.** Only telemann/scarlatti/handel had the current
+vPiece; vivaldi/corelli/pachelbel/purcell/rameau lacked the reference tables and
+views entirely, handel lacked tComposer (breaking its vPiece), and **corpus/bach.db
+had lost its vNote/vPiece** (a stale 350KB WAL -- an earlier interrupted view-drop
+that got checkpointed on a connection close). So the corpus bach.db was not a safe
+reference; used the healthy source master `barok/db/bach.db` (vPiece 3031 chars,
+inferpitch+infermode; all three reference tables). ensure_vpiece then fixed all 9
+corpus DBs (handel +tComposer; vivaldi/pachelbel/purcell/rameau +3 tables; bach's
+views restored). Checkpointed every WAL to a clean single-file state afterward, so
+the vanish cannot recur.
+
+**Ran** (barok venv, main corpus): `ensure_vpiece --reference barok/db/bach.db`
+then `build_samples --samples serenda/samples`. 3751 pieces in ~30s ->
+bach 1883, telemann 102, handel 508, scarlatti 1048, vivaldi 210.
+
+**Verification.**
+- All 9 vPiece queryable; 0 pieces with 'missing' inferpitch/infermode.
+- Per composer, `.note count == .mid count == DB piece count`.
+- Sampled 8 pieces/composer: header inferpitch/notes/instruments match vPiece;
+  full pieces (bach/scarlatti) capped at exactly 100 rows with the true total in
+  `## notes`; extracts (<=64 notes) uncapped; each `.mid` note_on count == its
+  `.note` row count (conversion faithful, voices preserved).
+- Falsifiable tests: build_samples_test (format), ensure_vpiece_test (copy +
+  idempotent + guard) -- 7 pass. lawcheck clean on all four files.
+
+**Bob (perceptual).** The .mid renders each opening at a flat 120 BPM (note_to_midi
+fixed tempo) with the original voices split across MIDI tracks -- enough to hear
+the gesture; the real tempo lives in the `## tempo` header for the eye. Nothing
+here is a composition change.
+
+**Chaz (architectural).** Two governed tools sit beside the vendored note_to_midi
+they reuse. ensure_vpiece is reference-driven (no embedded view SQL -- DRY) and
+idempotent; build_samples reads vPiece for metadata (single source of truth) and
+the raw tNote window for notes, using a read-only connection so the big DBs are
+never locked. samples/ is gitignored generated output (repo-root .gitignore), so
+the commit tracks only the tools, tests, and ignore rule -- not the 7502 files or
+the corpus DBs. Follow-up: build_subset should copy the reference tables + views
+(or run ensure_vpiece) at extract time so the gap never reopens; and bach still
+carries ~94 tempo-'missing' pieces (only telemann/vivaldi were normalised), which
+surface as `## tempo missing` -- run corpus_normalise on the rest if desired.
+
 ## 2026-07-02 (17:33) — telemann/vivaldi corpus normalise -- tempo default 99 + drop empty tracks
 
 **What.** Two corpus data-quality anomalies the operator flagged in telemann

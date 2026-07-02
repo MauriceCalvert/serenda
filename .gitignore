@@ -45,3 +45,6 @@ fluidsynth/
 # (the model-snapshot guard's env var, swallowed as a redirect target). Not
 # source; ignored so it can never be swept into a commit.
 SERENDA_MODEL_SNAPSHOT
+
+# Generated per-piece .note/.mid samples (tools/build_samples.py)
+/samples/
