@@ -1,5 +1,26 @@
 # Completed
 
+## 2026-07-02 (22:01) — Adopt master's re-mined head vocab; regenerate s1_low golden
+
+Integration: a parallel session advanced master (f38fd88 -> 49ccaea) with a
+re-mine of the mined head vocabulary (gestures/vocab/bach_gestures.yaml, "mine
+head vocabulary from .note samples, no DB"). fortspinnung rides that vocab, so
+the new heads change every rendered prelude and broke the s1_low port-fidelity
+golden (e3c6160f -> a7ca2e70) and the ear-approved default (013fcb11 -> a2db3c09).
+
+Operator A/B'd the new-vocab renders (newvocab_default_opening / _step /
+_imitation in D:/Downloads) against the old and ruled: ADOPT the new vocab.
+Merged master into s/prelude-opening (clean, no file conflicts) and regenerated
+the s1_low golden (SERENDA_REGEN_GOLDENS) to the new-vocab repro output
+(a7ca2e70) -- the golden's meaning shifts from "the original probe" to "the
+current-vocab baseline". All fortspinnung tests green (14 passed / 1 skipped);
+the opening + engine structure is unchanged, only the head notes differ.
+
+Then ff master -> this branch, ff maurice -> master (operator earlier: "commit,
+merge, ff. don't prune") -- worktree + branch LEFT IN PLACE. Full runtests.cmd /
+the ~13-min corpus byte-identity guard NOT run (targeted only) -- flag it; both
+fortspinnung and the gestures mining are off the compose path.
+
 ## 2026-07-02 (21:54) — Fortspinnung engine library: 7ths, halved cadences, oscillating pedal
 
 Auditioned the 4 harmonic engines (each in its natural texture) and refined them
