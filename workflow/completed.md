@@ -1,5 +1,86 @@
 # Completed
 
+## 2026-07-02 (16:57) — Corpus tools staged + telemann/vivaldi metadata set (gestures)
+
+**What.** Staged three corpus-prep scripts into `gestures/tools/` and filled the
+missing inferred-key / transposition / polyphony metadata on the two corpus DBs
+that lacked it (telemann.db, vivaldi.db).
+
+- `tools/setmetadata.py` â€” vendored from BarokV4 `source/main/setmetadata.py`.
+  The `Set_Meta_Data` analysis is copied verbatim; only the two seams that reach
+  outside gestures/ are adapted (documented in the module docstring, same reason
+  corpus_io.py gives): DB open goes through `pipeline.corpus_io.open_corpus`
+  (â†’ `gestures/corpus/<name>.db`) rather than `open_database`/`get_project_path`
+  (which resolves into `barok/db`, outside serenda â€” and telemann/vivaldi aren't
+  there); logging uses stdlib `logging` (BarokV4's `get_logger` pulls `colorlog`);
+  the `Progress` ETA is dropped (pulls `scipy`). Both `colorlog` and `scipy` are
+  absent from the venv and unused by the pipeline; adding them would break the
+  charter's "copy deps in, never add an external one" rule.
+- `tools/note_to_midi.py` â€” vendored verbatim (only needs `mido`, already in the venv).
+- `tools/midi_to_note.py` â€” vendored; its two `shared.constants` values
+  (NOTE_NAMES, VALID_DURATIONS_SORTED) inlined so it is self-contained.
+
+**Why.** telemann (102 pieces) and vivaldi (210) were the only 2 of 9 corpus DBs
+missing the setmetadata layer. They were lifted from all.db by
+`tools/build_baroque.py`, which copies only the source tMeta; setmetadata was
+never re-run on them (the other seven carry it). Missing types: inferpitch,
+infermode, transpose, transposepitch, transposemode, polyphony, polybar (+ badkey).
+
+**Ran** (barok venv, `PYTHONPATH=.`): `python tools/setmetadata.py telemann vivaldi`
+â€” all 312 pieces processed â€” then copied the fixed DBs back into the live
+`serenda/gestures/corpus/`.
+
+**Verification.**
+- tMeta now complete: telemann 102/102 and vivaldi 210/210 for all seven
+  previously-missing types; keypitch/keymode also filled telemann's 19 source
+  gaps by inference; badkey on 48 telemann pieces (in line with bach's ~54%
+  inferred/source mismatch on 64-note openings).
+- `corpus_io.piece_key`: telemann 0â†’102, vivaldi 0â†’210 pieces now resolve a Key.
+- Real miner (`pipeline.collect.mine_composer`) on telemann: 213 signatures over
+  306 windows, figures carrying correct habitat (G major).
+
+**Bob (perceptual).** No audio here â€” this is corpus provenance, not composition.
+For the ear-loop it means telemann/vivaldi mined heads now carry a trustworthy
+key habitat (mode/tonic) from the same cadence-weighted inference as the other
+seven composers, not a runtime Krumhanslâ€“Schmuckler guess. When the operator
+auditions the Baroque-baseline vocabulary, the "G major / D major" labels on
+Telemann and Vivaldi heads are now as reliable as Bach's. No note the operator
+would hear changes; the labels behind them are now honest.
+
+**Chaz (architectural).** This closes a uniformity hole, not a crash. The
+head-miner keys via `fastload._key_for`, which has a K-S fallback for un-keyed
+pieces, so mining never failed on these two â€” it silently ran on the documented
+"recovery" path while the rest ran on stored inference. The no-fallback consumer
+(`corpus_io.piece_key` via `infer_signature`) returned None for them, and
+`transpose*`/`polyphony*` (no fallback anywhere) were absent. After the fix all
+nine DBs present an identical metadata layer, so provenance is uniform by
+construction (the same principle collect.py enforces for extraction). The tool
+is the canonical second step of the corpus-prep sequence (build_baroque â†’
+setmetadata) and is a no-op on the seven already-populated DBs (idempotent
+`_add_replace_meta`). Follow-up: build_baroque does not auto-run setmetadata, so
+a future extract can reintroduce the gap â€” wiring them together (or a validator
+asserting every corpus DB carries inferpitch) would make the invariant
+mechanical. Left un-wired this pass (build_baroque needs external all.db and is
+a rare manual step).
+
+**Tests.** Existing `gestures/tests/` are pure-unit (no DB fixtures, per the
+functional-core convention); setmetadata is an imperative DB shell, validated
+here on live data (312 pieces, end-to-end miner) rather than a fabricated
+fixture. `runtests.cmd` not run (standing convention) â€” flagged for the operator.
+Scope note: the two DBs are gitignored, so the commit tracks the three tool files
+plus the lawcheck change below (never the corpus data).
+
+**Lawcheck.** The three tools are copied verbatim from BarokV4/andante and trip
+serenda laws those trees predate (L001 try/except, L016 print, L022 frozen
+dataclass). Per operator ruling (2026-07-02, "this is pre-existing code, modify
+the lawcheck to allow"), added a per-file `# lawcheck: vendored` opt-out to
+`lawcheck_run.py` (skips every checker, per-file and the M006 cross-file scan) and
+marked the three scripts with it. Reserved for verbatim vendor code; serenda-
+authored code stays governed (the marker only counts as a leading comment, so a
+mention in a string never self-exempts). Shipped a falsifiable test pair in
+`lawcheck_test.py` -- the marker exempts a triple-violation fixture, and an
+absent/in-string marker still flags. 21/21 lawcheck tests pass.
+
 ## 2026-07-02 (16:01) — Fortspinnung engine library (S2 Step 4) + rosalia exactness fix
 
 Committed the engine-library work (was uncommitted in the worktree) as 2f4ce29

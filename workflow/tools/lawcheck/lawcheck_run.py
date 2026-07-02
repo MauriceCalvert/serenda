@@ -12,6 +12,12 @@ violations never block a commit and any file you touch must comply.
     python workflow/tools/lawcheck/lawcheck_run.py <file.py> [<file.py> ...]
 
 Exit code 1 if any violation is found, else 0.
+
+Vendored opt-out: a file carrying a top-level `# lawcheck: vendored` comment is
+skipped by every checker (per-file and the M006 cross-file scan). It is reserved
+for code copied verbatim from a sibling tree (barok/BarokV4/andante) whose own
+conventions predate serenda's laws -- the laws are not retroactive over borrowed
+code. Serenda-authored code may NOT use it: fix the code instead.
 """
 import sys
 from pathlib import Path
@@ -39,9 +45,28 @@ _CHECKERS = (
     check_a001.check,
 )
 
+# A file bearing this as a top-level comment opts out of every checker. Reserved
+# for code copied verbatim from a sibling tree whose conventions predate serenda's
+# laws; serenda-authored code must comply instead of marking itself vendored.
+_VENDORED_MARKER = "# lawcheck: vendored"
+
+
+def is_vendored(*, source: str) -> bool:
+    """True if any comment line is exactly the vendored marker (leading only).
+
+    Match is anchored to a comment line's start, so a mention of the marker inside
+    a string or docstring (e.g. this module, or a test fixture) never self-exempts.
+    """
+    for line in source.splitlines():
+        if line.strip().startswith(_VENDORED_MARKER):
+            return True
+    return False
+
 
 def lint_source(*, path: str, source: str) -> list[Violation]:
-    """Run every per-file checker against one source string."""
+    """Run every per-file checker against one source string (none if vendored)."""
+    if is_vendored(source=source):
+        return []
     out: list[Violation] = []
     for checker in _CHECKERS:
         out.extend(checker(path=path, source=source))
@@ -49,14 +74,18 @@ def lint_source(*, path: str, source: str) -> list[Violation]:
 
 
 def lint_paths(*, paths: list[str]) -> list[Violation]:
-    """Lint each .py path (per-file), then the cross-file M006 basename scan over
-    the whole .py set; non-.py paths are skipped."""
+    """Lint each governed .py path (per-file), then the cross-file M006 basename
+    scan over the governed set; non-.py and vendored files are skipped."""
     py_paths: list[str] = [raw for raw in paths if raw.endswith(".py")]
     out: list[Violation] = []
+    governed: list[str] = []
     for raw in py_paths:
         source = Path(raw).read_text(encoding="utf-8")
+        if is_vendored(source=source):
+            continue
+        governed.append(raw)
         out.extend(lint_source(path=raw, source=source))
-    out.extend(check_m006.check_paths(paths=py_paths))
+    out.extend(check_m006.check_paths(paths=governed))
     return out
 
 

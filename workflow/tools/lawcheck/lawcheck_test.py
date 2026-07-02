@@ -15,6 +15,7 @@ import check_m006
 import check_m008
 import check_no_print
 import check_no_try
+import lawcheck_run
 
 
 # ---- L001: no try -----------------------------------------------------------
@@ -164,3 +165,38 @@ def check_a001_passes_heterogeneous_chain() -> None:
         "    return 0\n"
     )
     assert check_a001.check(path="x.py", source=src) == []
+
+
+# ---- vendored opt-out (runner-level) ----------------------------------------
+
+# One fixture that trips three categorical laws at once: unfrozen @dataclass
+# (L022), a try block (L001), a library print (L016).
+_VENDORED_BAD = (
+    "from dataclasses import dataclass\n"
+    "@dataclass\n"
+    "class S:\n"
+    "    x: int\n"
+    "def f():\n"
+    "    try:\n"
+    "        print('hi')\n"
+    "    except ValueError:\n"
+    "        return 0\n"
+    "    return 1\n"
+)
+
+
+def check_lint_source_flags_without_vendored_marker() -> None:
+    laws = {v.law for v in lawcheck_run.lint_source(path="x.py", source=_VENDORED_BAD)}
+    assert {"L001", "L016", "L022"} <= laws, laws
+
+
+def check_vendored_marker_exempts_whole_file() -> None:
+    src = "# lawcheck: vendored -- copied from BarokV4\n" + _VENDORED_BAD
+    assert lawcheck_run.lint_source(path="x.py", source=src) == []
+
+
+def check_vendored_marker_in_string_does_not_self_exempt() -> None:
+    # The marker only counts as a leading comment; the same text inside an
+    # assignment string must NOT exempt the file (else any mention would).
+    src = 'MARK = "# lawcheck: vendored"\n' + _VENDORED_BAD
+    assert lawcheck_run.lint_source(path="x.py", source=src) != []
