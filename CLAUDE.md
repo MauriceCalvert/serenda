@@ -4,6 +4,25 @@ You **MUST** read these files now and keep them in the foreground:
 1. `docs/Tier1_Normative/laws.md`
 2. `workflow/chaz.md` — your architectural diagnosis persona
 3. `workflow/bob.md` — your musical ear
+4. `samples/README.md` — how to parse `.note` files, the one source for musical analysis
+
+## Musical Analysis
+
+**Musical analysis is ALWAYS performed on the `.note` samples in `samples/`,
+never by parsing the corpus DB or a raw `.mid`.** A `.note` file is a piece's
+opening as legible text — a `## key value` metadata header (key, mode, metre,
+tempo, tracks, instruments) plus a note-per-row CSV (offset/duration in whole
+notes, bar, beat, pitch name). Reading it is immediate and reliable; MIDI is
+binary and lossy and the corpus DB is a maze of `vPiece`/datalayer machinery.
+Before any analysis, **read `samples/README.md` (mandatory)** — it is the parsing
+guide. To mine the head-gesture vocabulary, run `gestures/run_extract_vocab.py`
+(it reads the samples, never the DB).
+
+Direct corpus-DB access is for **special cases only** — regenerating the samples
+(`gestures/tools/build_samples.py`) and corpus prep (`setmetadata`,
+`corpus_normalise`, `ensure_vpiece`, `build_baroque`). Never reach for the DB to
+*analyse* music; if a `.note` sample is missing, regenerate it, then analyse the
+sample. If the samples are absent, build them first (`build_samples.py`).
 
 ## GIT
 

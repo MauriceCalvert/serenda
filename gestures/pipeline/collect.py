@@ -1,19 +1,17 @@
-"""Shared per-composer mining core: open -> load -> mine -> pool -> score.
+"""Shared per-composer mining helpers: load (.note) -> mine -> collapse -> score.
 
-One source of truth for the open/load/mine/pool pipeline (A007), used by the
-audition emit (run_mine_heads.py) and the loader-valid pool builder
-(tools/build_pool_yaml.py). Every composer is mined the same way -- the opening
-of every piece, no genre filter, coarse rhythm for discovery -- so per-composer
-distinctiveness is comparable by construction (the uniform-extraction ruling).
+`collapse_by_contour` is the live entry (run_extract_vocab.py); the score/pool
+helpers remain for cross-composer distinctiveness. Every composer is mined the
+same way -- the opening of every piece from its .note samples, no genre filter,
+coarse rhythm for discovery -- so per-composer distinctiveness is comparable by
+construction (the uniform-extraction ruling).
 """
-import os
 from typing import Dict, List, Tuple
 
 from pipeline.constants import HEAD_WINDOW_LENGTHS
-from pipeline.corpus_io import open_corpus
 from pipeline.distinctiveness import ScoredFigure, score
-from pipeline.fastload import load_openings
 from pipeline.mine import MinedFigure, mine_openings
+from pipeline.notesload import load_openings
 from pipeline.quality import is_head_candidate
 
 # A mined signature table paired with the window count it was mined from.
@@ -22,17 +20,16 @@ CountedTable = Tuple[Table, int]
 
 
 def mine_composer(
-    corpus_dir: str,
-    db_name: str,
+    samples_dir: str,
+    composer: str,
     lengths: Tuple[int, ...] = HEAD_WINDOW_LENGTHS,
 ) -> CountedTable:
     """Mine one composer's opening heads -> (signature table, total windows).
 
-    Uniform path: the opening of every piece (like_patterns=None), no genre
-    privilege for any composer.
+    Analysis reads the .note samples (samples/README.md), never the DB. Uniform
+    path: the opening of every piece, no genre privilege for any composer.
     """
-    open_corpus(os.path.join(corpus_dir, f"{db_name}.db"))
-    openings = load_openings(None, max(lengths))
+    openings = load_openings(samples_dir, composer, max(lengths))
     table, total, _skipped = mine_openings(openings, lengths)
     return table, total
 
@@ -64,9 +61,8 @@ def collapse_by_contour(table: Table) -> Table:
 def pool_tables(tables: List[CountedTable]) -> CountedTable:
     """Merge (table, total) pairs into one pooled table + summed window count.
 
-    Pools by the input dict's own key scheme, so it serves both the SHA
-    discovery signature (run_mine_heads) and a contour-collapsed key
-    (build_pool_yaml) without change.
+    Pools by the input dict's own key scheme, so it serves both a SHA discovery
+    signature and a contour-collapsed key without change.
     """
     pooled: Table = {}
     total = 0

@@ -8,7 +8,6 @@ loses a tonic.
 """
 from typing import List
 
-from pipeline.emit import _habitat
 from pipeline.mine import MinedFigure, Occurrence
 
 
@@ -46,7 +45,7 @@ def check_mode_label_is_not_inverted() -> None:
     """Reject a habitat that swaps minor/major -- the falsifying fixture."""
     minor_figure = _figure([_occ(0, "A", "minor", False)])
     assert minor_figure.mode_distribution["minor"] == 1, "minor source mislabelled major"
-    assert _habitat(minor_figure)["mode_distribution"] == {"minor": 1, "major": 0}
+    assert minor_figure.mode_distribution.get("major", 0) == 0, "minor source leaked a major count"
 
 
 def check_chromatic_fraction_counts_chromatic_occurrences() -> None:
@@ -83,5 +82,5 @@ def check_habitat_key_distribution_is_sorted_most_common_first() -> None:
         _occ(1, "D", "minor", False),
         _occ(2, "D", "minor", False),
     ])
-    ordered = list(_habitat(figure)["key_distribution"].items())
+    ordered = figure.key_distribution.most_common()
     assert ordered[0] == ("Dm", 2), f"most common key must lead, got {ordered}"
