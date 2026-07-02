@@ -27,6 +27,31 @@ def _arch_anchor(reg: RegisterProfile, i: int, steps: int) -> int:
     return reg.soprano_anchor + round(reg.arch * math.sin(math.pi * i / (steps - 1)))
 
 
+def _static_chord(
+    *,
+    head: HeadGesture,
+    pcs: frozenset[int],
+    root: int,
+    reg: RegisterProfile,
+    anchor: int,
+    onset: Fraction,
+    span: Fraction,
+    bass_intensity: str,
+) -> list[PeriodEvent]:
+    """The non-dialogue chord: the soprano runs the figure over a bass at
+    ``bass_intensity`` density (the S1/S2 static texture)."""
+    mids, durs = ride_figure(head, pcs, anchor, reg)
+    events: list[PeriodEvent] = []
+    t: Fraction = onset
+    for m, d in zip(mids, durs):
+        events.append(PeriodEvent(t, d, m, 0))
+        t += d
+    events.extend(render_bass(
+        intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=onset, span=span,
+    ))
+    return events
+
+
 def render_period(
     *,
     engine: Engine,
@@ -54,23 +79,27 @@ def render_period(
     events: list[PeriodEvent] = []
     t: Fraction = base
     steps: int = len(engine.circle)
+    prev_foll: int | None = None   # follower/lead pitch threaded across a lead-stretch
+    prev_lead: int | None = None
+    prev_high: bool | None = None
     for i, degree in enumerate(engine.circle):
         anchor: int = _arch_anchor(reg, i, steps)
         pcs, root = triad(key_pc, mode, degree)
         if chords_per_lead is None:
-            mids, durs = ride_figure(head, pcs, anchor, reg)
-            ft: Fraction = t
-            for m, d in zip(mids, durs):
-                events.append(PeriodEvent(ft, d, m, 0))
-                ft += d
-            events.extend(render_bass(
-                intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=t, span=span,
+            events.extend(_static_chord(
+                head=head, pcs=pcs, root=root, reg=reg, anchor=anchor,
+                onset=t, span=span, bass_intensity=bass_intensity,
             ))
         else:
-            events.extend(render_dialogue_chord(
+            high: bool = lead_is_high(i, chords_per_lead)
+            if high != prev_high:  # a swap starts a new stretch; the answer restarts
+                prev_foll, prev_lead = None, None
+            chord_events, prev_foll, prev_lead = render_dialogue_chord(
                 head=head, pcs=pcs, reg=reg, onset=t, span=span, high_anchor=anchor,
-                is_high_lead=lead_is_high(i, chords_per_lead), follower=follower,
-            ))
+                is_high_lead=high, follower=follower, prev_foll=prev_foll, prev_lead=prev_lead,
+            )
+            events.extend(chord_events)
+            prev_high = high
         t += span
     pcs, root = triad(key_pc, mode, 1)
     ladder = chord_tone_ladder(pcs, reg.soprano_anchor, reg.ladder_half)

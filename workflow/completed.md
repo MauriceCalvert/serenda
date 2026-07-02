@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-07-02 (12:47) — S2 Step 3 rung 4: voice-led imitative answer (canon)
+
+Built rung 4 -- the follower is now a VOICE-LED imitative answer (new module
+src/figuration/fortspinnung/answer.py), replacing the fixed held/sparse follower.
+Per chord it picks the low-ladder chord tone minimising a soft cost against the
+lead: a parallel-perfect VETO (reusing the canonical D013 predicate
+checker.piece_checker.is_parallel_perfect_pair, L017) + an echo pull toward the
+lead's direction (-> idiomatic parallel 3rds/6ths) + smoothness. The (follower,
+lead) pitch threads across each lead-stretch, reset at the swap.
+
+Design decision (Plan agent + verified): purpose-built chooser in our MIDI/ladder
+space, NOT the episode soft-cost solver -- the solver is degree-indexed natural-
+minor and would FLATTEN the V chord's harmonic-minor raised leading tone (the
+representation bridge bites), its unit is a whole metric grid not a 2-note
+per-chord echo, and it needs a metre we don't have. A007 satisfied by reusing the
+IDEAS (parallel veto, contour pull) + the canonical predicate, realised in this
+model's representation (the CpsatSolver-refuses precedent).
+
+Non-negotiable #2 honored: solved, not a shifted copy (a copy = dead parallel
+octaves). True D013 parallel-perfects vs the lead: 0-2 (held cpl=2 = 0), vs a
+copy which would spike to dozens -- guarded by check_answer_avoids_parallel_perfects
+(<=3). Deterministic (argmin, ties to lower rung; A005). Static path byte-
+identical (held e3c6160f, broken af070270). render_period statics extracted to
+_static_chord for M008. Auditions D:\Downloads\s4_canon_cpl4_{held,sparse}.mid.
+
 ## 2026-07-02 (12:10) — S2 Step 3: carrier-swap dialogue (first cut, rung 3)
 
 Built Step 3 first cut -- the carrier-swap dialogue (src/figuration/fortspinnung/
