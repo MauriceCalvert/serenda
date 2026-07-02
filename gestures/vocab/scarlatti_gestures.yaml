@@ -1,0 +1,2023 @@
+# MINED head-gesture vocabulary -- run_extract_vocab.py (from samples/*.note).
+scarlatti_triadic_4n_000:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-3'
+  - '+5'
+  - '-2'
+  intervals_raw:
+  - -30
+  - 50
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 16
+  habitat:
+    mode:
+      major: 16
+    keys:
+      G: 4
+      D: 3
+      E: 3
+      D#: 2
+      F: 2
+      C: 1
+      F#: 1
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in G major, K.431, SsTctLhhALw.mid
+    key: D
+    mode: major
+  - piece: Sonata in A_K.101, L.494.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.114, L.344.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.344, L.295.mid
+    key: E
+    mode: major
+  - piece: Sonata in Bb_K.248, L.S35.mid
+    key: D#
+    mode: major
+  - piece: Sonata in Bb_K.360, L.400.mid
+    key: F
+    mode: major
+  - piece: Sonata in Bb_K.472, L.99.mid
+    key: F
+    mode: major
+  - piece: Sonata in B_K.244, L.348.mid
+    key: F#
+    mode: major
+  - piece: Sonata in C_K.132, L.457.mid
+    key: G
+    mode: major
+  - piece: Sonata in C_K.357, L.S45.mid
+    key: G
+    mode: major
+  - piece: Sonata in C_K.49, L.301.mid
+    key: G
+    mode: major
+  - piece: Sonata in F_K.469, L.431.mid
+    key: C
+    mode: major
+  - piece: Sonata in G_K.55, L.335.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-127_(c)sankey.mid
+    key: D#
+    mode: major
+  - piece: sonatas_k-486_(c)sankey.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-547_(c)sankey.mid
+    key: D
+    mode: major
+scarlatti_scalar_6n_001:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '-1'
+  - '+1'
+  - '-1'
+  - '+1'
+  - '-1'
+  intervals_raw:
+  - -10
+  - 10
+  - -10
+  - 10
+  - -10
+  rhythm:
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 14
+  habitat:
+    mode:
+      major: 13
+      minor: 1
+    keys:
+      A#: 3
+      E: 3
+      C: 2
+      D: 2
+      G: 2
+      A: 1
+      F: 1
+  occurrences:
+  - piece: Capriccio in E_Carl Tausig's version.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.301, L.493.mid
+    key: E
+    mode: major
+  - piece: Sonata in Bb_K.392, L.246.mid
+    key: A#
+    mode: major
+  - piece: Sonata in C_K.329, L.S5.mid
+    key: C
+    mode: major
+  - piece: Sonata in C_K.422, L.451.mid
+    key: C
+    mode: major
+  - piece: Sonata in D_K.396, L.110.mid
+    key: F
+    mode: major
+  - piece: Sonata in Eb_K.474, L.203.mid
+    key: A#
+    mode: major
+  - piece: Sonata in F_K.187, L.285.mid
+    key: A
+    mode: minor
+  - piece: Sonata in G_K.240, L.S29.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-490_(c)sankey.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-493_(c)sankey.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-507_(c)sankey.mid
+    key: A#
+    mode: major
+  - piece: sonatas_k-522_(c)sankey.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-536_(c)sankey.mid
+    key: E
+    mode: major
+scarlatti_triadic_5n_002:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-3'
+  - '+5'
+  - '-2'
+  - '-3'
+  intervals_raw:
+  - -30
+  - 50
+  - -20
+  - -30
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 10
+  habitat:
+    mode:
+      major: 10
+    keys:
+      G: 4
+      D#: 2
+      E: 2
+      D: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in A_K.114, L.344.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.344, L.295.mid
+    key: E
+    mode: major
+  - piece: Sonata in Bb_K.248, L.S35.mid
+    key: D#
+    mode: major
+  - piece: Sonata in Bb_K.472, L.99.mid
+    key: F
+    mode: major
+  - piece: Sonata in C_K.132, L.457.mid
+    key: G
+    mode: major
+  - piece: Sonata in C_K.357, L.S45.mid
+    key: G
+    mode: major
+  - piece: Sonata in C_K.49, L.301.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-127_(c)sankey.mid
+    key: D#
+    mode: major
+  - piece: sonatas_k-486_(c)sankey.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-547_(c)sankey.mid
+    key: D
+    mode: major
+scarlatti_scalar_5n_003:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '-1'
+  - '+1'
+  - '-1'
+  - '+0'
+  intervals_raw:
+  - -10
+  - 10
+  - -10
+  - 0
+  rhythm:
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/32
+  rhythm_notated: true
+  count: 7
+  habitat:
+    mode:
+      major: 5
+      minor: 2
+    keys:
+      D: 2
+      E: 2
+      F: 2
+      F#: 1
+  occurrences:
+  - piece: Sonata in A_K.320, L.341.mid
+    key: E
+    mode: major
+  - piece: Sonata in D_K.516, L.S12.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in F_K.256, L.228.mid
+    key: F
+    mode: major
+  - piece: Sonata in F_K.463, L.471.mid
+    key: D
+    mode: minor
+  - piece: Sonata in G_K.375, L.389.mid
+    key: E
+    mode: major
+  - piece: sonatas_k-520_(c)sankey.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-544_(c)sankey.mid
+    key: F
+    mode: major
+scarlatti_chromatic_4n_004:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-3'
+  - '+5'
+  - +0+1st
+  intervals_raw:
+  - -30
+  - 50
+  - 1
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 5
+    keys:
+      D: 2
+      E: 2
+      F: 1
+  occurrences:
+  - piece: Sonata in A_K.286, L.394.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.404, L.222.mid
+    key: E
+    mode: major
+  - piece: Sonata in C_K.486, L.455.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-504_(c)sankey.mid
+    key: F
+    mode: major
+  - piece: sonatas_k-523_(c)sankey.mid
+    key: D
+    mode: major
+scarlatti_chromatic_5n_005:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+4'
+  - -3+1st
+  - -1-1st
+  - '+4'
+  intervals_raw:
+  - 40
+  - -29
+  - -11
+  - 40
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      minor: 5
+    keys:
+      F#: 2
+      B: 1
+      E: 1
+      G#: 1
+  occurrences:
+  - piece: Sonata in A_K.110, L.469.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in A_K.36, L.245.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in B_K.498, L.350.mid
+    key: G#
+    mode: minor
+  - piece: Sonata in D_K.34, L.S7.mid
+    key: B
+    mode: minor
+  - piece: Sonata in G_K.111, L.70.mid
+    key: E
+    mode: minor
+scarlatti_chromatic_4n_006:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+4'
+  - -3+1st
+  - +0-1st
+  intervals_raw:
+  - 40
+  - -29
+  - -1
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/8
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 1
+      minor: 4
+    keys:
+      A#: 1
+      B: 1
+      D: 1
+      E: 1
+      F: 1
+  occurrences:
+  - piece: Scarlatti_Keyboard_Sonata_in_F_minor_K239_gQ9QO83rCCg_cut.mid
+    key: D
+    mode: minor
+  - piece: Sonata in C#_K.247, L.256.mid
+    key: A#
+    mode: minor
+  - piece: Sonata in D_K.92, L.362.mid
+    key: B
+    mode: minor
+  - piece: Sonata in F_K.365, L.480.mid
+    key: F
+    mode: major
+  - piece: Sonata in G_K.12, L.489.mid
+    key: E
+    mode: minor
+scarlatti_chromatic_5n_007:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+4'
+  - -3+1st
+  - +0-1st
+  - '-1'
+  intervals_raw:
+  - 40
+  - -29
+  - -1
+  - -10
+  rhythm:
+  - 1/4
+  - 1/4
+  - 1/4
+  - 1/8
+  - 1/4
+  rhythm_notated: true
+  count: 5
+  habitat:
+    mode:
+      major: 1
+      minor: 4
+    keys:
+      A#: 1
+      B: 1
+      D: 1
+      E: 1
+      F: 1
+  occurrences:
+  - piece: Scarlatti_Keyboard_Sonata_in_F_minor_K239_gQ9QO83rCCg_cut.mid
+    key: D
+    mode: minor
+  - piece: Sonata in C#_K.247, L.256.mid
+    key: A#
+    mode: minor
+  - piece: Sonata in D_K.92, L.362.mid
+    key: B
+    mode: minor
+  - piece: Sonata in F_K.365, L.480.mid
+    key: F
+    mode: major
+  - piece: Sonata in G_K.12, L.489.mid
+    key: E
+    mode: minor
+scarlatti_triadic_4n_008:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-3'
+  - '+3'
+  - '+2'
+  intervals_raw:
+  - -30
+  - 30
+  - 20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 4
+    keys:
+      B: 2
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in E major, K.28, 3h4_57Sz54I.mid
+    key: B
+    mode: major
+  - piece: Sonata in C_K.251, L.305.mid
+    key: G
+    mode: major
+  - piece: Sonata in E_K.28, L.373.mid
+    key: B
+    mode: major
+  - piece: Sonata in G_K.477, L.290.mid
+    key: D
+    mode: major
+scarlatti_chromatic_4n_009:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-3'
+  - +4+1st
+  - -1-1st
+  intervals_raw:
+  - -30
+  - 41
+  - -11
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 1
+      minor: 3
+    keys:
+      E: 2
+      B: 1
+      F#: 1
+  occurrences:
+  - piece: Sonata in A_K.175, L.429.mid
+    key: E
+    mode: major
+  - piece: Sonata in C_K.48, L.157.mid
+    key: E
+    mode: minor
+  - piece: Sonata in D_K.41.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in G_K.93, L.336.mid
+    key: B
+    mode: minor
+scarlatti_triadic_6n_010:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '-3'
+  - '+5'
+  - '-2'
+  - '-3'
+  - '+5'
+  intervals_raw:
+  - -30
+  - 50
+  - -20
+  - -30
+  - 50
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 4
+    keys:
+      G: 2
+      D#: 1
+      E: 1
+  occurrences:
+  - piece: Sonata in A_K.344, L.295.mid
+    key: E
+    mode: major
+  - piece: Sonata in C_K.357, L.S45.mid
+    key: G
+    mode: major
+  - piece: Sonata in C_K.49, L.301.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-127_(c)sankey.mid
+    key: D#
+    mode: major
+scarlatti_chromatic_4n_011:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+0'
+  - '+4'
+  - -3+1st
+  intervals_raw:
+  - 0
+  - 40
+  - -29
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 1
+      minor: 3
+    keys:
+      A: 1
+      D: 1
+      D#: 1
+      F#: 1
+  occurrences:
+  - piece: Sonata in A_K.532, L.223.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in C_K.22, L.360.mid
+    key: A
+    mode: minor
+  - piece: Sonata in D_K.510, L.277.mid
+    key: D
+    mode: major
+  - piece: Sonata in F#_K.142 (doubtful).mid
+    key: D#
+    mode: minor
+scarlatti_chromatic_5n_012:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '+0'
+  - '+4'
+  - -3+1st
+  - -1-1st
+  intervals_raw:
+  - 0
+  - 40
+  - -29
+  - -11
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 1
+      minor: 3
+    keys:
+      A: 1
+      D: 1
+      D#: 1
+      F#: 1
+  occurrences:
+  - piece: Sonata in A_K.532, L.223.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in C_K.22, L.360.mid
+    key: A
+    mode: minor
+  - piece: Sonata in D_K.510, L.277.mid
+    key: D
+    mode: major
+  - piece: Sonata in F#_K.142 (doubtful).mid
+    key: D#
+    mode: minor
+scarlatti_chromatic_6n_013:
+  archetype: chromatic
+  notes: 6
+  shape:
+  - '+0'
+  - '+4'
+  - -3+1st
+  - -1-1st
+  - '+4'
+  intervals_raw:
+  - 0
+  - 40
+  - -29
+  - -11
+  - 40
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 1
+      minor: 3
+    keys:
+      A: 1
+      D: 1
+      D#: 1
+      F#: 1
+  occurrences:
+  - piece: Sonata in A_K.532, L.223.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in C_K.22, L.360.mid
+    key: A
+    mode: minor
+  - piece: Sonata in D_K.510, L.277.mid
+    key: D
+    mode: major
+  - piece: Sonata in F#_K.142 (doubtful).mid
+    key: D#
+    mode: minor
+scarlatti_triadic_5n_014:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-5'
+  - '+3'
+  - '+2'
+  intervals_raw:
+  - 20
+  - -50
+  - 30
+  - 20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 4
+    keys:
+      B: 1
+      C: 1
+      F: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in Bb_K.529, L.327.mid
+    key: F
+    mode: major
+  - piece: Sonata in C_K.86, L.403.mid
+    key: G
+    mode: major
+  - piece: Sonata in E_K.403, L.470.mid
+    key: B
+    mode: major
+  - piece: Sonata in F_K.350, L.230.mid
+    key: C
+    mode: major
+scarlatti_triadic_5n_015:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+4'
+  - '+0'
+  - '+0'
+  - '-1'
+  intervals_raw:
+  - 40
+  - 0
+  - 0
+  - -10
+  rhythm:
+  - 1/4
+  - 1/8
+  - 1/8
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 4
+  habitat:
+    mode:
+      major: 4
+    keys:
+      D: 2
+      F: 1
+      G: 1
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in D major, K.21, D19yCXDMCOc.mid
+    key: D
+    mode: major
+  - piece: Scarlatti, Domenico, Keyboard Sonata in G major, K.449, QhOjxrvBOVw.mid
+    key: G
+    mode: major
+  - piece: Sonata in D_K.21, L.363.mid
+    key: D
+    mode: major
+  - piece: Sonata in G_K.546, L.312.mid
+    key: F
+    mode: major
+scarlatti_chromatic_5n_016:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '-3'
+  - '+5'
+  - +0+1st
+  - -5-1st
+  intervals_raw:
+  - -30
+  - 50
+  - 1
+  - -51
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      E: 2
+      F: 1
+  occurrences:
+  - piece: Sonata in A_K.286, L.394.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.404, L.222.mid
+    key: E
+    mode: major
+  - piece: sonatas_k-504_(c)sankey.mid
+    key: F
+    mode: major
+scarlatti_chromatic_6n_017:
+  archetype: chromatic
+  notes: 6
+  shape:
+  - '-3'
+  - +5+1st
+  - +0-1st
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - -30
+  - 51
+  - -1
+  - -10
+  - -10
+  rhythm:
+  - 1/2
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/4
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      B: 1
+      C: 1
+  occurrences:
+  - piece: Sonata in Eb_K.252, L.159.mid
+    key: A#
+    mode: major
+  - piece: Sonata in E_K.162, L.21.mid
+    key: B
+    mode: major
+  - piece: Sonata in F_K.106, L.437.mid
+    key: C
+    mode: major
+scarlatti_triadic_4n_018:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-2'
+  - '+4'
+  - '-2'
+  intervals_raw:
+  - -20
+  - 40
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      D#: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Eb_K.123, L.111.mid
+    key: D#
+    mode: major
+  - piece: Sonata in F_K.418, L.26.mid
+    key: F
+    mode: major
+  - piece: sonatas_k-550_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_triadic_5n_019:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-2'
+  - '+4'
+  - '-2'
+  - '-2'
+  intervals_raw:
+  - -20
+  - 40
+  - -20
+  - -20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      D#: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Eb_K.123, L.111.mid
+    key: D#
+    mode: major
+  - piece: Sonata in F_K.418, L.26.mid
+    key: F
+    mode: major
+  - piece: sonatas_k-550_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_triadic_6n_020:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '-2'
+  - '+4'
+  - '-2'
+  - '-2'
+  - '+4'
+  intervals_raw:
+  - -20
+  - 40
+  - -20
+  - -20
+  - 40
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      D#: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Eb_K.123, L.111.mid
+    key: D#
+    mode: major
+  - piece: Sonata in F_K.418, L.26.mid
+    key: F
+    mode: major
+  - piece: sonatas_k-550_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_triadic_4n_021:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-2'
+  - '+5'
+  - '-3'
+  intervals_raw:
+  - -20
+  - 50
+  - -30
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 2
+      minor: 1
+    keys:
+      C#: 1
+      D: 1
+      G#: 1
+  occurrences:
+  - piece: Sonata in Bb_K.128, L.296.mid
+    key: C#
+    mode: major
+  - piece: Sonata in B_K.408, L.346.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-531_(c)sankey.mid
+    key: G#
+    mode: minor
+scarlatti_scalar_4n_022:
+  archetype: scalar
+  notes: 4
+  shape:
+  - '-1'
+  - '-1'
+  - '+0'
+  intervals_raw:
+  - -10
+  - -10
+  - 0
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      C: 1
+      D: 1
+  occurrences:
+  - piece: Sonata in B_K.376, L.34.mid
+    key: D
+    mode: major
+  - piece: Sonata in C_K.159, L.104 ('La caccia').mid
+    key: C
+    mode: major
+  - piece: sonatas_k-508_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_scalar_5n_023:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '-1'
+  - '-1'
+  - '+0'
+  - '-1'
+  intervals_raw:
+  - -10
+  - -10
+  - 0
+  - -10
+  rhythm:
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      C: 1
+      D: 1
+  occurrences:
+  - piece: Sonata in B_K.376, L.34.mid
+    key: D
+    mode: major
+  - piece: Sonata in C_K.159, L.104 ('La caccia').mid
+    key: C
+    mode: major
+  - piece: sonatas_k-508_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_triadic_5n_024:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-1'
+  - '-1'
+  - '+6'
+  - '-1'
+  intervals_raw:
+  - -10
+  - -10
+  - 60
+  - -10
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      D: 1
+      E: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in C#_K.246, L.260.mid
+    key: E
+    mode: major
+  - piece: Sonata in D_K.416, L.149.mid
+    key: D
+    mode: major
+  - piece: Sonata in F#_K.318, L.31.mid
+    key: F
+    mode: major
+scarlatti_scalar_6n_025:
+  archetype: scalar
+  notes: 6
+  shape:
+  - '-1'
+  - '+1'
+  - '-1'
+  - '+0'
+  - '+1'
+  intervals_raw:
+  - -10
+  - 10
+  - -10
+  - 0
+  - 10
+  rhythm:
+  - 1/32
+  - 1/32
+  - 1/32
+  - 1/4
+  - 1/8
+  - 1/32
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      F: 2
+      E: 1
+  occurrences:
+  - piece: Sonata in F_K.256, L.228.mid
+    key: F
+    mode: major
+  - piece: Sonata in G_K.375, L.389.mid
+    key: E
+    mode: major
+  - piece: sonatas_k-544_(c)sankey.mid
+    key: F
+    mode: major
+scarlatti_triadic_5n_026:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-1'
+  - '+6'
+  - '-6'
+  - '+4'
+  intervals_raw:
+  - -10
+  - 60
+  - -60
+  - 40
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      D: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Bb_K.410, L.S43.mid
+    key: A#
+    mode: major
+  - piece: Sonata in D_K.435, L.361.mid
+    key: D
+    mode: major
+  - piece: Sonata in F_K.379, L.73.mid
+    key: F
+    mode: major
+scarlatti_scalar_5n_027:
+  archetype: scalar
+  notes: 5
+  shape:
+  - '+0'
+  - '+1'
+  - '-1'
+  - '+0'
+  intervals_raw:
+  - 0
+  - 10
+  - -10
+  - 0
+  rhythm:
+  - 1/1
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      C: 1
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in G major, K.79, CVnj7f2Ap0Y.mid
+    key: G
+    mode: major
+  - piece: Sonata in F_K.274, L.297.mid
+    key: C
+    mode: major
+  - piece: Sonata in G_K.79, L.80.mid
+    key: D
+    mode: major
+scarlatti_chromatic_4n_028:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+0'
+  - +1+1st
+  - +0-1st
+  intervals_raw:
+  - 0
+  - 11
+  - -1
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 1
+      minor: 2
+    keys:
+      E: 1
+      F#: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in D_K.517, L.266.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in G_K.315, L.235.mid
+    key: E
+    mode: minor
+  - piece: Sonata in G_K.4, L.390.mid
+    key: G
+    mode: major
+scarlatti_triadic_5n_029:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+0'
+  - '+4'
+  - '-4'
+  - '+0'
+  intervals_raw:
+  - 0
+  - 40
+  - -40
+  - 0
+  rhythm:
+  - 1/2
+  - 1/8
+  - 1/8
+  - 1/4
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 2
+      minor: 1
+    keys:
+      C: 1
+      E: 1
+      F#: 1
+  occurrences:
+  - piece: Sonata in A_K.451, L.243.mid
+    key: F#
+    mode: minor
+  - piece: Sonata in C_K.330, L.55.mid
+    key: C
+    mode: major
+  - piece: Sonata in E_K.206, L.257.mid
+    key: E
+    mode: major
+scarlatti_rhythmic_5n_030:
+  archetype: rhythmic
+  notes: 5
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  - '-3'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  - -30
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      C: 1
+      D: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Bb_K.66, L.496.mid
+    key: F
+    mode: major
+  - piece: Sonata in F_K.85, L.166.mid
+    key: C
+    mode: major
+  - piece: Sonata in G_K.14, L.387.mid
+    key: D
+    mode: major
+scarlatti_triadic_6n_031:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+1'
+  - '+1'
+  - '+1'
+  - '-3'
+  - '+5'
+  intervals_raw:
+  - 10
+  - 10
+  - 10
+  - -30
+  - 50
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      C: 1
+      D: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Bb_K.66, L.496.mid
+    key: F
+    mode: major
+  - piece: Sonata in F_K.85, L.166.mid
+    key: C
+    mode: major
+  - piece: Sonata in G_K.14, L.387.mid
+    key: D
+    mode: major
+scarlatti_triadic_6n_032:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+2'
+  - '-5'
+  - '+3'
+  - '+2'
+  - '-5'
+  intervals_raw:
+  - 20
+  - -50
+  - 30
+  - 20
+  - -50
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      B: 1
+      C: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in Bb_K.529, L.327.mid
+    key: F
+    mode: major
+  - piece: Sonata in E_K.403, L.470.mid
+    key: B
+    mode: major
+  - piece: Sonata in F_K.350, L.230.mid
+    key: C
+    mode: major
+scarlatti_rhythmic_6n_033:
+  archetype: rhythmic
+  notes: 6
+  shape:
+  - '+2'
+  - '-1'
+  - '-1'
+  - '-1'
+  - '-1'
+  intervals_raw:
+  - 20
+  - -10
+  - -10
+  - -10
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      C: 1
+      D: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in D_K.484, L.419.mid
+    key: D
+    mode: major
+  - piece: Sonata in F_K.195, L.S18.mid
+    key: F
+    mode: major
+  - piece: sonatas_k-506_(c)sankey.mid
+    key: C
+    mode: major
+scarlatti_triadic_4n_034:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+2'
+  - '-1'
+  - '+2'
+  intervals_raw:
+  - 20
+  - -10
+  - 20
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      F: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in F_K.445, L.385.mid
+    key: F
+    mode: major
+  - piece: Sonata in G_K.374, L.76.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-545_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_triadic_5n_035:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+2'
+  - '-1'
+  - '+2'
+  - '-1'
+  intervals_raw:
+  - 20
+  - -10
+  - 20
+  - -10
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      F: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in F_K.445, L.385.mid
+    key: F
+    mode: major
+  - piece: Sonata in G_K.374, L.76.mid
+    key: G
+    mode: major
+  - piece: sonatas_k-545_(c)sankey.mid
+    key: A#
+    mode: major
+scarlatti_chromatic_4n_036:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+2'
+  - +0+1st
+  - -1-1st
+  intervals_raw:
+  - 20
+  - 1
+  - -11
+  rhythm:
+  - 1/2
+  - 1/8
+  - 1/2
+  - 1/4
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      E: 3
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in A major, K.285, dYKDj8PpFhA.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.221, L.259.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.369, L.240.mid
+    key: E
+    mode: major
+scarlatti_triadic_5n_037:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '+4'
+  - '-2'
+  - '+2'
+  - '-4'
+  intervals_raw:
+  - 40
+  - -20
+  - 20
+  - -40
+  rhythm:
+  - 1/2
+  - 1/16
+  - 1/16
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      A#: 1
+      E: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in Bb_K.441, L.S39.mid
+    key: A#
+    mode: major
+  - piece: Sonata in E_K.216, L.273.mid
+    key: E
+    mode: major
+  - piece: Sonata in G_K.241, L.180.mid
+    key: G
+    mode: major
+scarlatti_triadic_4n_038:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '+4'
+  - '+0'
+  - '-2'
+  intervals_raw:
+  - 40
+  - 0
+  - -20
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 2
+      minor: 1
+    keys:
+      A#: 2
+      G#: 1
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in B-flat major, K.440, pcpSUqpiyR0.mid
+    key: A#
+    mode: major
+  - piece: Sonata in Bb_K.351, L.S34.mid
+    key: A#
+    mode: major
+  - piece: Sonata in B_K.262, L.446.mid
+    key: G#
+    mode: minor
+scarlatti_triadic_6n_039:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '+5'
+  - '-2'
+  - '-3'
+  - '+5'
+  - '-2'
+  intervals_raw:
+  - 50
+  - -20
+  - -30
+  - 50
+  - -20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      E: 2
+      B: 1
+  occurrences:
+  - piece: Sonata in A_K.323, L.95.mid
+    key: E
+    mode: major
+  - piece: Sonata in D_K.223, L.268.mid
+    key: E
+    mode: major
+  - piece: Sonata in E_K.135, L.224.mid
+    key: B
+    mode: major
+scarlatti_chromatic_4n_040:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '+5'
+  - +0+1st
+  - -1-1st
+  intervals_raw:
+  - 50
+  - 1
+  - -11
+  rhythm:
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 3
+  habitat:
+    mode:
+      major: 3
+    keys:
+      E: 3
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in A major, K.26, IEPbIr7YLwQ.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.26, L.368.mid
+    key: E
+    mode: major
+  - piece: Sonata in A_K.285, L.91.mid
+    key: E
+    mode: major
+scarlatti_triadic_5n_041:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-4'
+  - '+2'
+  - '+2'
+  - '+0'
+  intervals_raw:
+  - -40
+  - 20
+  - 20
+  - 0
+  rhythm:
+  - 1/4
+  - 1/16
+  - 1/16
+  - 1/16
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 2
+  occurrences:
+  - piece: Sonata in D_K.145, L.369 (doubtful).mid
+    key: D
+    mode: major
+  - piece: Sonata in D_K.401, L.365.mid
+    key: D
+    mode: major
+scarlatti_chromatic_4n_042:
+  archetype: chromatic
+  notes: 4
+  shape:
+  - '-3'
+  - -2+1st
+  - '+6'
+  intervals_raw:
+  - -30
+  - -19
+  - 60
+  rhythm:
+  - 1/2
+  - 1/8
+  - 1/8
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      minor: 2
+    keys:
+      A: 1
+      D#: 1
+  occurrences:
+  - piece: Sonata in B_K.197, L.147.mid
+    key: D#
+    mode: minor
+  - piece: Sonata in F_K.239, L.281.mid
+    key: A
+    mode: minor
+scarlatti_chromatic_5n_043:
+  archetype: chromatic
+  notes: 5
+  shape:
+  - '-3'
+  - '+0'
+  - '+0'
+  - +5+1st
+  intervals_raw:
+  - -30
+  - 0
+  - 0
+  - 51
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 2
+  occurrences:
+  - piece: Sonata in G_K.169, L.331.mid
+    key: D
+    mode: major
+  - piece: sonatas_k-449_(c)sankey.mid
+    key: D
+    mode: major
+scarlatti_triadic_4n_044:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-3'
+  - '+0'
+  - '+5'
+  intervals_raw:
+  - -30
+  - 0
+  - 50
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      F: 1
+  occurrences:
+  - piece: Sonata in A_K.280, L.237.mid
+    key: D
+    mode: major
+  - piece: Sonata in Bb_K.440, L.97.mid
+    key: F
+    mode: major
+scarlatti_triadic_4n_045:
+  archetype: triadic
+  notes: 4
+  shape:
+  - '-3'
+  - '+3'
+  - '+0'
+  intervals_raw:
+  - -30
+  - 30
+  - 0
+  rhythm:
+  - 1/2
+  - 1/4
+  - 1/4
+  - 1/4
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      A#: 1
+      D#: 1
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in A-flat major, K.127, 3IfGQa4TcqU.mid
+    key: D#
+    mode: major
+  - piece: Sonata in Eb_K.371, L.17.mid
+    key: A#
+    mode: major
+scarlatti_triadic_5n_046:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-3'
+  - '+3'
+  - '+2'
+  - '-2'
+  intervals_raw:
+  - -30
+  - 30
+  - 20
+  - -20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in C_K.251, L.305.mid
+    key: G
+    mode: major
+  - piece: Sonata in G_K.477, L.290.mid
+    key: D
+    mode: major
+scarlatti_triadic_6n_047:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '-3'
+  - '+3'
+  - '+2'
+  - '-2'
+  - '+2'
+  intervals_raw:
+  - -30
+  - 30
+  - 20
+  - -20
+  - 20
+  rhythm:
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  - 1/8
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      D: 1
+      G: 1
+  occurrences:
+  - piece: Sonata in C_K.251, L.305.mid
+    key: G
+    mode: major
+  - piece: Sonata in G_K.477, L.290.mid
+    key: D
+    mode: major
+scarlatti_triadic_5n_048:
+  archetype: triadic
+  notes: 5
+  shape:
+  - '-3'
+  - '+3'
+  - '+2'
+  - '-1'
+  intervals_raw:
+  - -30
+  - 30
+  - 20
+  - -10
+  rhythm:
+  - 1/2
+  - 1/8
+  - 1/8
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      B: 2
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in E major, K.28, 3h4_57Sz54I.mid
+    key: B
+    mode: major
+  - piece: Sonata in E_K.28, L.373.mid
+    key: B
+    mode: major
+scarlatti_triadic_6n_049:
+  archetype: triadic
+  notes: 6
+  shape:
+  - '-3'
+  - '+3'
+  - '+2'
+  - '-1'
+  - '-2'
+  intervals_raw:
+  - -30
+  - 30
+  - 20
+  - -10
+  - -20
+  rhythm:
+  - 1/2
+  - 1/8
+  - 1/8
+  - 1/16
+  - 1/16
+  - 1/16
+  rhythm_notated: true
+  count: 2
+  habitat:
+    mode:
+      major: 2
+    keys:
+      B: 2
+  occurrences:
+  - piece: Scarlatti, Domenico, Keyboard Sonata in E major, K.28, 3h4_57Sz54I.mid
+    key: B
+    mode: major
+  - piece: Sonata in E_K.28, L.373.mid
+    key: B
+    mode: major
