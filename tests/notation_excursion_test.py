@@ -65,6 +65,22 @@ class CheckExcursionCandidacy:
             "a dead-band dip inside a sustained excursion bridges it"
         )
 
+    def check_single_sustained_note_stays_home(self) -> None:
+        # The invention bar-20 shape: ONE half-note F4 in the LH, a semitone
+        # past the dead band. Duration alone is not a passage: no clef event,
+        # two ledger lines on the bass staff instead.
+        notes = [
+            a_note(pitch=48, onset=_f(0), duration=_f(1, 2), voice=1, degree=1),
+            a_note(pitch=65, onset=_f(1, 2), duration=_f(1, 2), voice=1, degree=4),
+            a_note(pitch=48, onset=_f(1), duration=_f(1, 2), voice=1, degree=1),
+        ]
+        stream, tags = _resolve(notes)
+        v1 = [(n, t) for n, t in zip(stream, tags) if n.voice == 1 and not n.is_rest]
+        assert all(t.staff_index == 2 for _, t in v1)
+        assert all(t.clef_here is None for _, t in v1), (
+            "a clef event for ONE note is the horrible switch (REJECT)"
+        )
+
     def check_two_short_far_visits_split_by_hovering_stay_home(self) -> None:
         # A bass-anchored voice makes two brief high visits separated by a
         # HALF NOTE in the dead band: the hover is the line settling home,

@@ -32,6 +32,22 @@ def config_for(scoring: Scoring) -> LayoutConfig:
     return LayoutConfig(policy=policy)
 
 
+def vacant_bars(
+    notes: tuple[NotatedNote, ...],
+    tags: tuple[LayoutTag, ...],
+    geometry: BarGeometry,
+) -> dict[int, set[int]]:
+    """staff -> bars carrying NO item of any voice (both voices migrated
+    away): the writers print a whole-bar rest there -- true two-voice
+    engraving never leaves a staff blank. A shared projection of the tags
+    (one source for both backends, A007)."""
+    occupied: dict[int, set[int]] = {1: set(), 2: set()}
+    for n, t in zip(notes, tags):
+        occupied[t.staff_index].add(n.bar)
+    all_bars: set[int] = set(range(geometry.first_bar, geometry.total_bars + 1))
+    return {s: all_bars - occupied[s] for s in (1, 2)}
+
+
 def resolve_layout(
     *,
     notes: tuple[NotatedNote, ...],
@@ -47,6 +63,7 @@ def resolve_layout(
         notes=notes, scoring=header.scoring, policy=config.policy,
         split=config.split_point, hysteresis=config.hysteresis,
         min_dwell=config.min_dwell, ledger_limit=config.ledger_limit,
+        geometry=geometry,
     )
     group_of = build_groups(notes=notes, member_of=member_of, geometry=geometry)
     stems = assign_stems(

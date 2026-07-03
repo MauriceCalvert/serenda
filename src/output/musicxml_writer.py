@@ -18,9 +18,10 @@ from output.mx_measure import (
     tempo_direction,
     voice_run,
 )
-from output.mx_front_matter import front_matter
+from output.mx_front_matter import front_matter, initial_clefs
 from output.mx_support import duration_to_divisions, sub
 from output.score_types import NotatedNote, ScoreHeader
+from output.staff_layout import vacant_bars
 
 _DOCTYPE: str = (
     '<!DOCTYPE score-partwise PUBLIC '
@@ -44,25 +45,44 @@ def _part_list(header: ScoreHeader, parts: list[tuple[str, str, bool]]) -> Eleme
     return el
 
 
-def _initial_clefs(
-    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
-    voices: list[int], grand_staff: bool,
-) -> tuple[dict[int, str], set[int]]:
-    """(staff -> opening clef, note indices whose clef_here IS the opener)."""
-    if grand_staff:
-        return {1: "treble", 2: "bass"}, set()
-    consumed: set[int] = set()
-    clefs: dict[int, str] = {}
-    for voice in voices:
-        first: int | None = next(
-            (i for i, n in enumerate(notes) if n.voice == voice and not n.is_rest),
-            None,
-        )
-        clefs[voice] = "treble"
-        if first is not None and tags[first].clef_here is not None:
-            clefs[voice] = tags[first].clef_here
-            consumed.add(first)
-    return clefs, consumed
+def _shared_staves(notes, tags, bar_indices: list[int]) -> set[int]:
+    """Staves carrying more than one generator voice in this bar."""
+    return {
+        s for s in (1, 2)
+        if len({notes[i].voice for i in bar_indices if tags[i].staff_index == s}) > 1
+    }
+
+
+def _vacant_staff_rest(measure: Element, bar_div: int, staff: int) -> None:
+    """A whole-bar rest on a staff both voices have migrated away from
+    (S3.9: a blank staff is not engraving) -- cursor backed to the bar start,
+    advanced exactly once by the rest."""
+    backup(measure, bar_div, bar_div)
+    rest_note: Element = SubElement(measure, "note")
+    SubElement(rest_note, "rest", {"measure": "yes"})
+    sub(rest_note, "duration", str(bar_div))
+    sub(rest_note, "voice", "1" if staff == 1 else "3")
+    sub(rest_note, "staff", str(staff))
+
+
+def _measure_head(
+    measure: Element, bar: int, geometry: BarGeometry, header: ScoreHeader,
+    grand_staff: bool, clefs: dict[int, str], region_starts: dict[int, str],
+) -> None:
+    """First-measure attributes + tempo, or a mid-piece key change."""
+    if bar == geometry.first_bar:
+        measure.append(attributes_element(
+            header=header, key=header.key_at_bar(bar),
+            staves=2 if grand_staff else 1, clefs=clefs, divisions=True,
+        ))
+        direction = tempo_direction(header, grand_staff)
+        if direction is not None:
+            measure.append(direction)
+    elif bar in region_starts:
+        measure.append(attributes_element(
+            header=header, key=region_starts[bar], staves=1,
+            clefs=None, divisions=False,
+        ))
 
 
 def _build_part(
@@ -70,6 +90,7 @@ def _build_part(
     notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
     header: ScoreHeader, geometry: BarGeometry, grand_staff: bool,
     clefs: dict[int, str], opener_indices: set[int], extended: bool,
+    vacancies: dict[int, set[int]] | None = None,
 ) -> Element:
     part: Element = Element("part", {"id": part_id})
     region_starts: dict[int, str] = {
@@ -85,24 +106,9 @@ def _build_part(
             part, "measure",
             {"number": str(bar)} | ({"implicit": "yes"} if bar == 0 else {}),
         )
-        if bar == geometry.first_bar:
-            measure.append(attributes_element(
-                header=header, key=header.key_at_bar(bar),
-                staves=2 if grand_staff else 1, clefs=clefs, divisions=True,
-            ))
-            direction = tempo_direction(header, grand_staff)
-            if direction is not None:
-                measure.append(direction)
-        elif bar in region_starts:
-            measure.append(attributes_element(
-                header=header, key=region_starts[bar], staves=1,
-                clefs=None, divisions=False,
-            ))
+        _measure_head(measure, bar, geometry, header, grand_staff, clefs, region_starts)
         bar_indices: list[int] = [i for i, n in enumerate(notes) if n.bar == bar]
-        shared: set[int] = {
-            s for s in (1, 2)
-            if len({notes[i].voice for i in bar_indices if tags[i].staff_index == s}) > 1
-        }
+        shared: set[int] = _shared_staves(notes, tags, bar_indices)
         bar_div: int = duration_to_divisions(geometry.bar_length_of(bar))
         cursor: int = 0
         for k, voice in enumerate(voices):
@@ -117,6 +123,9 @@ def _build_part(
                 f"measure {bar} voice {voice} advanced {advanced} of {bar_div}"
             )
             cursor = bar_div
+        for staff in (1, 2) if vacancies is not None else ():
+            if bar in vacancies.get(staff, set()):
+                _vacant_staff_rest(measure, bar_div, staff)
         if bar == geometry.total_bars:
             barline_element(measure, "light-heavy")
         elif bar in header.section_marks:
@@ -144,13 +153,14 @@ def write_musicxml(
     voices: list[int] = sorted(header.scoring.assignments)
     root: Element = Element("score-partwise", {"version": "4.0"})
     front_matter(root, header)
-    clefs, openers = _initial_clefs(notes, tags, voices, grand)
+    clefs, openers = initial_clefs(notes, tags, voices, grand)
     if grand:
         root.append(_part_list(header, [("P1", "", True)]))
         root.append(_build_part(
             part_id="P1", voices=voices, notes=notes, tags=tags, header=header,
             geometry=geometry, grand_staff=True, clefs=clefs,
             opener_indices=openers, extended=extended,
+            vacancies=vacant_bars(notes, tags, geometry),
         ))
     else:
         names: dict[int, str] = {

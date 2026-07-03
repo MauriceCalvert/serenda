@@ -31,6 +31,12 @@ work in parallel without colliding. Never commit on `master` directly and never
 check it out — advancing it is a ref move, not a working-tree operation, which is
 what keeps the merges race-free.
 
+- **You must not COMMIT or PRUNE without operator approval** (operator ruling
+  2026-07-03). Finish the work, run the checks, then ask — the commit (and any
+  worktree/branch prune) happens only after an explicit go-ahead in the
+  conversation. This supersedes the older "if the task completed successfully,
+  commit" default below.
+
 - **Work on your own branch in an EXTERNAL worktree** under
   `D:\projects\Barok\barok\source\serenda-wt\` — a *sibling* of the repo, **never
   nested inside `serenda\`**. A worktree nested in the repo can silently fall
@@ -171,7 +177,7 @@ After completing all code changes, you MUST:
    `implemented` and append `## Resolution` in the same commit as the
    fix.
 
-5. **If the task completed successfully, commit**.
+5. **If the task completed successfully, ask the operator for approval to commit** (ruling 2026-07-03: no commit or prune without approval).
 
 ---
 

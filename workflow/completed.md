@@ -1,5 +1,44 @@
 # Completed
 
+## 2026-07-03 (23:14) — Page text face: Optima nova LT Pro Light, normal weight (both backends)
+
+Operator: kill the bold Times-ish titling; Optima LT Light, normal weight.
+NOTATION_TEXT_FONT ("Optima nova LT Pro Light" -- the installed family) in
+common/constants, consumed by BOTH backends: LilyPond sets the roman face
+via set-global-fonts and replaces the stock bold bookTitleMarkup with a
+normal-weight column (title over instrument-centre/composer-right);
+MusicXML emits <word-font> in <defaults> plus font-family/font-weight=
+normal on every positioned credit, so the MuseScore render agrees. Font
+assertions added to both writer test suites. All four PDFs re-rendered to
+D:/Downloads/serenda-notation (title, instrument, credit, bar numbers and
+metronome all in the light face). 85 targeted tests + lawcheck + validate
+green. UNCOMMITTED -- awaiting operator approval, together with the staged
+bar-20 passage rule, the always-move migration fix, and the CLAUDE.md
+no-commit/no-prune rule.
+
+## 2026-07-03 (23:10) — A1 migrations always MOVE: invertible counterpoint shares the staff; vacated staff gets whole-bar rests
+
+Operator: bars 16-17 of the invention still switched staves horribly. Root
+cause: my occupied-destination heuristic realised committed excursions as
+CLEF CHANGES on the home staff whenever the other voice was sounding on the
+destination -- but bars 15-17 are invertible counterpoint (voice 1 genuinely
+ABOVE voice 0), and the engraver's answer is both voices SHARING the treble
+staff with opposed stems, which is exactly what the S3.3 voice-numbering
+scheme exists for. The heuristic is EXCISED: a committed excursion now
+always MOVES staff; an occupied destination is shared (A2's physical-
+position opposition + voice numbers 2/4 already handle it). Whole-bar rests
+never migrate (the vacated staff shows them), and bars where BOTH voices
+have migrated away get a whole-bar filler rest via a shared vacancy
+projection (staff_layout.vacant_bars, one source for both backends): the
+MusicXML backend emits a measure rest on the vacant staff, the LilyPond
+backend a filler voice of R over spacer skips -- a blank staff is not
+engraving. The invention now renders with ZERO mid-piece clef changes;
+grand-staff clef events remain possible only via... nothing (register
+distribution does all the work, as in the sources). check_layout's
+migration test updated to the sharing semantics. 160 tests green; all four
+PDFs re-rendered to D:/Downloads/serenda-notation. UNCOMMITTED -- awaiting
+operator approval (with the previous round's staged bar-20/CLAUDE.md work).
+
 ## 2026-07-03 (23:07) — Cadence wind-down stretched to ~4 bars (lock 9 steps, pulse settling to dyad)
 
 ï»¿Operator on the #0121 engine renders: "all 3 are excellent", one adjustment
@@ -13,6 +52,23 @@ moved to the data-driven lock length; staging pinned. 67+ targeted tests
 green. Re-rendered D:/Downloads/full_prelude_engines_{C,Am,G}.mid (~31.6
 wn). Awaiting the ending check before merge. runtests.cmd still owed.
 
+## 2026-07-03 (22:58) — A1 dwell trigger requires a passage; commit/prune now needs operator approval
+
+Operator round: (1) CLAUDE.md gains the ruling "you must not COMMIT or
+PRUNE without operator approval" (GIT section; the old pipeline step 5
+"commit on success" reconciled to ask-first). (2) Invention bar 20's
+horrible treble/bass switch diagnosed: ONE half-note F4 in the LH -- a
+semitone past the dead band -- satisfied the dwell trigger by DURATION
+alone (1/2 >= min_dwell) and committed a one-note clef event. Fix: the
+dwell trigger fires only for a PASSAGE (min_dwell of time AND >=
+NOTATION_MIN_RUN_NOTES=3 firmly-far notes); depth still escapes via the
+ledger_limit trigger. check_layout's flicker REJECT tightened to match
+(one migrated note is legal only when ledger-piled, whatever its
+duration); spec S3.3 amended; bar-20 regression fixture added. Bar 20 now
+prints as two ledger-line half notes on the bass staff; the bars-15-17
+clef changes remain (genuinely piled tenor passages). 170 tests green;
+all four PDFs re-rendered to D:/Downloads/serenda-notation. UNCOMMITTED --
+awaiting operator approval per the new rule.
 ## 2026-07-03 (22:55) — #0121 Engines 1-2: walking bass, pulsing + ornamented pedal
 
 ï»¿Finding #0121 Engines 1-2 built on s/accompany (finding cherry-picked from

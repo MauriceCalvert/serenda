@@ -10,6 +10,7 @@ the pinned 2.24 line -- the engraved look ships with the version pin.
 
 from fractions import Fraction
 
+from common.constants import NOTATION_TEXT_FONT
 from output.bar_geometry import BarGeometry
 from output.key_notation import mode_of
 from output.ly_pitch import duration_token, note_name
@@ -61,9 +62,11 @@ def skip_tokens(length: Fraction) -> str:
 
 
 def file_preamble(header: ScoreHeader) -> list[str]:
-    """Title block -- title over composer credit and instrument line
-    (operator ruling 2026-07-03) -- and page setup; the title block gets
-    air below it before the first system (markup-system-spacing)."""
+    """Title block -- title over the instrument line and composer credit
+    (operator ruling 2026-07-03) -- and page setup: the text face is
+    NOTATION_TEXT_FONT at NORMAL weight (the stock bold-serif titling was
+    ruled ghastly), and the title block gets air below it before the first
+    system (markup-system-spacing)."""
     return [
         f'\\version "{VERSION}"',
         "\\header {",
@@ -79,6 +82,20 @@ def file_preamble(header: ScoreHeader) -> list[str]:
         "  markup-system-spacing.padding = #4",
         "  top-system-spacing.basic-distance = #16",
         "  top-system-spacing.padding = #5",
+        "  #(define fonts",
+        "    (set-global-fonts",
+        f'     #:roman "{NOTATION_TEXT_FONT}"',
+        "     #:factor (/ staff-height pt 20)))",
+        "  % Normal-weight titling (the stock markup sets the title bold).",
+        "  bookTitleMarkup = \\markup \\column {",
+        "    \\fill-line { \\fontsize #5 \\fromproperty #'header:title }",
+        "    \\vspace #0.6",
+        "    \\fill-line {",
+        "      \\null",
+        "      \\fontsize #1.5 \\fromproperty #'header:instrument",
+        "      \\fromproperty #'header:composer",
+        "    }",
+        "  }",
         "}",
         "",
     ]

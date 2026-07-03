@@ -8,8 +8,10 @@ credits on top of one another at the origin, so the positions are absolute.
 
 from xml.etree.ElementTree import Element, SubElement
 
+from common.constants import NOTATION_TEXT_FONT
+from output.layout_types import LayoutTag
 from output.mx_support import sub
-from output.score_types import ScoreHeader
+from output.score_types import NotatedNote, ScoreHeader
 
 
 # A4 page geometry in tenths at the conventional 40-tenths scaling --
@@ -32,6 +34,8 @@ def _defaults(root: Element) -> None:
     margins: Element = SubElement(layout, "page-margins", {"type": "both"})
     for side in ("left", "right", "top", "bottom"):
         sub(margins, f"{side}-margin", f"{_MARGIN:.2f}")
+    # The page text face at NORMAL weight (operator ruling 2026-07-03).
+    SubElement(defaults, "word-font", {"font-family": NOTATION_TEXT_FONT})
 
 
 def front_matter(root: Element, header: ScoreHeader) -> None:
@@ -60,7 +64,27 @@ def front_matter(root: Element, header: ScoreHeader) -> None:
             **{
                 "default-x": f"{x:.2f}", "default-y": f"{y:.2f}",
                 "justify": justify, "valign": "top", "font-size": size,
+                "font-family": NOTATION_TEXT_FONT, "font-weight": "normal",
             },
         )
 
 
+def initial_clefs(
+    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+    voices: list[int], grand_staff: bool,
+) -> tuple[dict[int, str], set[int]]:
+    """(staff -> opening clef, note indices whose clef_here IS the opener)."""
+    if grand_staff:
+        return {1: "treble", 2: "bass"}, set()
+    consumed: set[int] = set()
+    clefs: dict[int, str] = {}
+    for voice in voices:
+        first: int | None = next(
+            (i for i, n in enumerate(notes) if n.voice == voice and not n.is_rest),
+            None,
+        )
+        clefs[voice] = "treble"
+        if first is not None and tags[first].clef_here is not None:
+            clefs[voice] = tags[first].clef_here
+            consumed.add(first)
+    return clefs, consumed

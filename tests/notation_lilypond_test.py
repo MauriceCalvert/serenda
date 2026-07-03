@@ -84,6 +84,10 @@ class CheckSkeleton:
         assert "top-system-spacing.basic-distance" in text, (
             "later pages need air above the first system too"
         )
+        assert 'Optima nova LT Pro Light' in text, (
+            "the page text face (operator, 2026-07-03: not the bold serif)"
+        )
+        assert "bookTitleMarkup" in text, "normal-weight titling override"
 
     def check_compound_tempo_dotted_quarter(self, tmp_path) -> None:
         notes = [

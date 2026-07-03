@@ -1,16 +1,20 @@
 """A1 -- staff assignment by register, not voice identity (S3.3, #0064).
 
-Grand staff: each voice has a HOME staff from its median register; committed
-excursions (staff_excursion) migrate a sustained run. A migration lands on
-the other STAFF when it is free there, and stays home under a small CLEF
-CHANGE when the other voice occupies it (S10.1) -- what an engraver does.
-`one_per_voice` (distinct bodies) is trivial: one staff per voice, the clef
-from the voice's own register, no migration.
+Grand staff: each voice has a HOME staff from its median register; a
+committed excursion (staff_excursion) MOVES the run to the other staff --
+always (amended 2026-07-03, operator: the earlier occupied-destination
+clef-change realisation read horribly). When the destination is occupied
+the two voices SHARE the staff with opposed stems and the S3.3 voice
+numbers -- exactly the invertible-counterpoint engraving the numbering
+scheme exists for; the vacated staff shows its whole-bar rests (which
+never migrate). `one_per_voice` (distinct bodies) is trivial: one staff
+per voice, the clef from the voice's own register, no migration.
 """
 
 from dataclasses import dataclass
 
 from common.domain import Scoring
+from output.bar_geometry import BarGeometry
 from output.score_types import NotatedNote
 from output.staff_excursion import committed_excursions, home_staff
 from output.staff_geometry import default_clef
@@ -49,17 +53,6 @@ def _one_per_voice(notes: tuple[NotatedNote, ...], split: int) -> StaffAssignmen
     )
 
 
-def _occupied(
-    notes: tuple[NotatedNote, ...], homes: dict[int, int], voice: int,
-    dest: int, start, end,
-) -> bool:
-    return any(
-        n.voice != voice and not n.is_rest and homes[n.voice] == dest
-        and n.onset < end and n.onset + n.duration > start
-        for n in notes
-    )
-
-
 def _numbering(homes: dict[int, int], midis_by_voice: dict[int, list[int]]) -> dict[int, list[int]]:
     """staff -> its native voices, upper-register first."""
     natives: dict[int, list[int]] = {1: [], 2: []}
@@ -74,9 +67,23 @@ def _numbering(homes: dict[int, int], midis_by_voice: dict[int, list[int]]) -> d
     return natives
 
 
+def _migrating(notes, indices: list[int], exc, geometry: BarGeometry) -> list[int]:
+    """The excursion span's indices minus whole-bar rests (those stay home:
+    the vacated staff shows them)."""
+    out: list[int] = []
+    for i in indices:
+        if not exc.first <= i <= exc.last:
+            continue
+        if notes[i].is_rest and notes[i].duration == geometry.bar_length_of(notes[i].bar):
+            continue
+        out.append(i)
+    return out
+
+
 def assign_staves(
     *, notes: tuple[NotatedNote, ...], scoring: Scoring, policy: str,
     split: int, hysteresis: int, min_dwell, ledger_limit: int,
+    geometry: BarGeometry,
 ) -> StaffAssignment:
     if policy == "one_per_voice":
         return _one_per_voice(notes, split)
@@ -108,20 +115,9 @@ def assign_staves(
             hysteresis=hysteresis, min_dwell=min_dwell, ledger_limit=ledger_limit,
         ):
             dest: int = 3 - homes[voice]
-            span: list[int] = [i for i in indices if exc.first <= i <= exc.last]
-            start = notes[exc.first].onset
-            end = notes[exc.last].onset + notes[exc.last].duration
-            if _occupied(notes, homes, voice, dest, start, end):
-                for i in span:  # clef change on the home staff (S10.1)
-                    clef[i] = default_clef(dest)
-                clef_here[exc.first] = default_clef(dest)
-                after: list[int] = [i for i in indices if i > exc.last]
-                if after:
-                    clef_here[after[0]] = default_clef(homes[voice])
-            else:
-                for i in span:  # the destination staff is free: migrate
-                    staff[i] = dest
-                    clef[i] = default_clef(dest)
+            for i in _migrating(notes, indices, exc, geometry):
+                staff[i] = dest
+                clef[i] = default_clef(dest)
     natives: dict[int, list[int]] = _numbering(homes, midis_by_voice)
     numbers: list[int] = []
     for i, n in enumerate(notes):
