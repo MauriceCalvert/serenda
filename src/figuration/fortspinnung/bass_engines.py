@@ -1,0 +1,151 @@
+"""Accompaniment engines beyond the vertical broken chord (finding #0121,
+Engines 1-2). The classic intensities all arpeggiate the CURRENT chord in
+place; these give the low voice a horizontal LINE, a re-articulated PULSE,
+or a living ornamented drone -- the 926 palette the Tier-1 texture map
+selects from.
+
+- ``walking``: a directed continuo line. Three notes per chord depart the
+  chord's bass seat and step diatonically toward the NEXT chord's bass,
+  arriving within a step (the caller threads ``next_bass_pc`` and the
+  previous walk's end for continuity). A two-rung move must land on a chord
+  tone (a consonant skip, R014); single-step moves may pass through
+  non-chord tones (R015 by construction); the LAST note is forced onto a
+  chord tone so the cross-chord departure is always consonant.
+- ``pulse``: the held pitch re-struck three times per chord -- a drum-bass
+  drive. Composes with the pedal-octave rock and the voiced dyad.
+- ``ornament``: a written lower mordent at the attack (main, step below,
+  main) then a sustain -- the 926 resting-voice "living drone". Composes
+  with the voiced dyad.
+
+Pure and deterministic (A005); every mode leaves the classic
+held/sparse/broken/running outputs byte-untouched (dispatch only).
+"""
+
+from fractions import Fraction
+
+from checker.piece_checker import is_parallel_perfect_pair
+
+from figuration.fortspinnung.answer import lead_sampler
+from figuration.fortspinnung.bass import distribute, render_bass
+from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.events import PeriodEvent
+from figuration.fortspinnung.scale import scale_pcs, step_below
+from figuration.fortspinnung.voicing import Spread
+
+MODES: tuple[str, ...] = ("walking", "pulse", "ornament")
+_WALK_NOTES: int = 4               # seat + three moves: fifths-gaps walk in steps
+_PULSE_NOTES: int = 3              # the drum-bass re-strike (8th-ish grid)
+_MORDENT_NOTE: Fraction = Fraction(1, 16)
+
+
+def _ladder(key_pc: int, mode: str, reg: RegisterProfile) -> list[int]:
+    """The walk's diatonic rungs: the arpeggiated-bass register, capped
+    STRICTLY below the running figure's floor (soprano_anchor - ladder_half,
+    the same geometric law as the voicing spine's inner tone and the pedal
+    rock) so the walking line can never cross the lead."""
+    scale = scale_pcs(key_pc, mode)
+    top: int = min(reg.bass_anchor + reg.ladder_half,
+                   reg.soprano_anchor - reg.ladder_half - 1)
+    return [m for m in range(reg.bass_anchor - reg.ladder_half, top + 1)
+            if m % 12 in scale]
+
+
+def _seat(lad: list[int], pc: int, target: int) -> int:
+    rungs = [k for k, m in enumerate(lad) if m % 12 == pc]
+    assert rungs, f"bass pc {pc} is not a scale tone of the ladder {lad[:2]}..{lad[-1:]}"
+    return min(rungs, key=lambda k: (abs(lad[k] - target), k))
+
+
+def _walk_indices(
+    lad: list[int], pcs: frozenset[int], i0: int, i1: int,
+    leads: list[tuple[int, int]],
+) -> list[int]:
+    """``_WALK_NOTES`` ladder indices from ``i0`` stepping toward ``i1``:
+    greedy moves of at most two rungs (a two-rung move only onto a chord
+    tone -- a consonant skip; single steps may pass through non-chord tones,
+    R015), a neighbour turn when already at the target, and the LAST note
+    forced onto the chord tone nearest the target so the cross-chord
+    departure is always consonant. ``leads`` gives, per walk note, the lead
+    pitches sounding at the previous and current walk onsets: a candidate
+    forming a parallel perfect against the lead is deferred to the next-best
+    legal move (D013, the same veto the dialogue answer obeys; if every
+    candidate parallels, the preferred one stands -- D012 error class)."""
+    def clean(cur: int, cand: int, k: int) -> bool:
+        prev_lead, lead_now = leads[k]
+        return not is_parallel_perfect_pair(prev_lead, lad[cur], lead_now, lad[cand])
+
+    out = [i0]
+    for k in range(1, _WALK_NOTES - 1):
+        gap = i1 - out[-1]
+        left = _WALK_NOTES - 1 - k                    # moves remaining after this one
+        move = 0 if gap == 0 else max(-2, min(2, round(gap / (left + 1))))
+        if move == 0:
+            move = -1 if out[-1] > 0 else 1           # neighbour turn on a static bass
+        cands: list[int] = []
+        for m in (move, (1 if move > 0 else -1), -1 if move > 0 else 1):
+            j = max(0, min(len(lad) - 1, out[-1] + m))
+            if j != out[-1] and (abs(j - out[-1]) < 2 or lad[j] % 12 in pcs):
+                cands.append(j)
+        assert cands, f"no legal walk move from ladder index {out[-1]}"
+        out.append(next((j for j in cands if clean(out[-1], j, k)), cands[0]))
+    last = [k for k in range(len(lad)) if abs(k - out[-1]) <= 2 and lad[k] % 12 in pcs]
+    assert last, f"no chord tone within two rungs of ladder index {out[-1]}"
+    out.append(min(last, key=lambda k: (
+        0 if clean(out[-1], k, _WALK_NOTES - 1) else 1, abs(k - i1), abs(k - out[-1]), k)))
+    return out
+
+
+def render_accompaniment(
+    *, intensity: str, pcs: frozenset[int], root_pc: int, reg: RegisterProfile,
+    onset: Fraction, span: Fraction, key_pc: int, mode: str,
+    next_bass_pc: int | None, prev_walk: int | None,
+    lead_mids: list[int] | None = None, lead_durs: list[Fraction] | None = None,
+    pin_pc: int | None = None, pin_from: int | None = None,
+    held_octave: int = 0, spread: Spread | None = None,
+) -> tuple[list[PeriodEvent], int | None]:
+    """The low voice under one chord: the #0121 engines, or the classic
+    ``render_bass`` for every other intensity (byte-identical dispatch).
+    ``lead_mids``/``lead_durs`` (the running figure over this chord) feed the
+    walking engine's D013 parallel-perfect veto. Returns ``(events,
+    walk_end)`` -- the walking line's last pitch, threaded by the caller into
+    the next chord's seat (None for non-walking modes)."""
+    if intensity not in MODES:
+        return render_bass(intensity=intensity, pcs=pcs, root_pc=root_pc, reg=reg,
+                           onset=onset, span=span, pin_pc=pin_pc, pin_from=pin_from,
+                           held_octave=held_octave, spread=spread), None
+    pc: int = root_pc if pin_pc is None else pin_pc
+    if intensity == "walking":
+        assert lead_mids and lead_durs, "the walking engine needs the lead line (D013 veto)"
+        lad = _ladder(key_pc, mode, reg)
+        i0 = _seat(lad, pc, reg.bass_anchor if prev_walk is None else prev_walk)
+        i1 = _seat(lad, pc if next_bass_pc is None else next_bass_pc, lad[i0])
+        tiles = _tiles(onset, distribute(span, _WALK_NOTES))
+        at = lead_sampler(lead_mids, lead_durs, onset)
+        # D013 pairs at common offsets: the lead sounding ONE SIXTEENTH before
+        # each walk attack vs. at it (answer.py's convention).
+        leads = [(at(max(onset, tiles[k][0] - Fraction(1, 16))), at(tiles[k][0]))
+                 for k in range(_WALK_NOTES)]
+        idxs = _walk_indices(lad, pcs, i0, i1, leads)
+        events = [PeriodEvent(t, d, lad[k], 1) for k, (t, d) in zip(idxs, tiles)]
+        return events, lad[idxs[-1]]
+    low: int = pc + reg.bass_base + held_octave
+    if intensity == "pulse":
+        events = [PeriodEvent(t, d, low, 1)
+                  for t, d in _tiles(onset, distribute(span, _PULSE_NOTES))]
+    else:  # ornament: the written lower mordent, then the sustain
+        assert span >= 3 * _MORDENT_NOTE, f"an ornamented pedal needs span >= 3/16, got {span}"
+        durs = [_MORDENT_NOTE, _MORDENT_NOTE, span - 2 * _MORDENT_NOTE]
+        pitches = [low, step_below(key_pc, mode, low), low]
+        events = [PeriodEvent(t, d, m, 1) for m, (t, d) in zip(pitches, _tiles(onset, durs))]
+    if spread is not None and spread.p1 > low:  # the dyad's inner tone survives
+        events.append(PeriodEvent(onset, span, spread.p1, 1))
+    return events, None
+
+
+def _tiles(onset: Fraction, durs: list[Fraction]) -> list[tuple[Fraction, Fraction]]:
+    out: list[tuple[Fraction, Fraction]] = []
+    t = onset
+    for d in durs:
+        out.append((t, d))
+        t += d
+    return out

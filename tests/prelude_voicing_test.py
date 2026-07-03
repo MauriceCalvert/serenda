@@ -18,6 +18,7 @@ from figuration.fortspinnung.engine import load_register
 from figuration.fortspinnung.full_prelude import compose_full_prelude
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.prelude import step_spans
+from figuration.fortspinnung.textures import LegTexture
 from figuration.fortspinnung.voicing import voice_spreads
 
 _REG = load_register("low")
@@ -66,11 +67,21 @@ def check_impossible_register_throws() -> None:
         voice_spreads(chords=_WHEEL[:1], reg=cramped, spans=_SPANS[:1])
 
 
+_HELD_MAP = (LegTexture(intensity="held", chords_per_lead=4),
+             LegTexture(intensity="held"),
+             LegTexture(intensity="sparse", chords_per_lead=3),
+             LegTexture(intensity="broken"),
+             LegTexture(intensity="held", solo_tail=1))
+
+
 def check_voiced_held_floor_is_the_846_dyad() -> None:
-    """In the voiced full prelude the stillness leg sounds TWO sustained
-    low-voice pitches per chord (bass + inner line, the inner one walking);
-    unvoiced sounds one; the knob changes the bytes (not inert)."""
-    events, plan, head, _ = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2)
+    """A voiced HELD floor sounds TWO sustained low-voice pitches per chord
+    (bass + inner line, the inner one walking); unvoiced sounds one; the
+    knob changes the bytes (not inert). Pinned on the held map -- the
+    shipped map's floors are the #0121 engines, which carry the same inner
+    tone over their own figures (prelude_accompany_test)."""
+    events, plan, head, _ = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2,
+                                                 textures=_HELD_MAP)
     spans = step_spans(plan, head)
     on: list[Fraction] = [Fraction(0)]
     for s in spans:
@@ -85,7 +96,7 @@ def check_voiced_held_floor_is_the_846_dyad() -> None:
         inner.append(lows[1])
     assert any(b != a for a, b in zip(inner, inner[1:])), f"inner line static: {inner}"
     bare, _, _, _ = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2,
-                                         voiced=False)
+                                         textures=_HELD_MAP, voiced=False)
     assert events_to_midi_bytes(events) != events_to_midi_bytes(bare), "voiced knob is inert"
 
 

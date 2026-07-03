@@ -513,6 +513,19 @@ Remaining figure-model roadmap (not this slice): the five contour families,
 the four NCT policies, the DUAL fixity switch, chained scale runs (want the
 seventh-chord vocabulary), and mining/fine-search over true magnitudes.
 
+**Built 2026-07-03 (accompaniment engines — finding #0121, Engines 1-2):**
+the second voice's vocabulary grows from one gesture at three densities to a
+real palette (`bass_engines.py`): a **walking bass** — a directed continuo
+line that steps from each chord's bass toward the next chord's, mixed steps
+and consonant skips, D013-vetoed against the lead, capped under the figure's
+register — for the drive section; a **pulsing pedal** (the drum-bass
+re-strike, composing with the octave rock and the dyad) for the lock; and an
+**ornamented pedal** (a written lower mordent then the sustained dyad —
+926's living drone) for the stillness section. The lead stays on the 1/16
+grid throughout; what varies per section is who the low voice IS. Engine 3
+(suspension chains) is now unblocked by the voicing spine and remains the
+next build; seat-seam parallels are the shared residual (finding #0122).
+
 Still open (unchanged by this build): wiring preludes through the real
 compose() writer (the audition scaffold still serialises MIDI directly). The
 S1/S2 `render_period` path — including its placeholder close — is untouched

@@ -162,6 +162,29 @@ note (F#) diatonically.
   rides the classic surface (asserted). Contour families / NCT policies /
   the DUAL fixity switch beyond this slice remain the figure-model roadmap.
 
+### bass_engines.py — accompaniment engines (finding #0121, Engines 1-2)
+- `MODES = ("walking", "pulse", "ornament")` — the low-voice palette beyond
+  the in-place broken chord; `render_accompaniment(...)` dispatches to the
+  classic `render_bass` for every other intensity (byte-identical) and
+  returns `(events, walk_end)`.
+- **walking**: a directed continuo line — 4 notes/chord on the diatonic bass
+  ladder capped strictly below the figure's floor (the register law shared
+  with the voicing spine and the pedal rock); greedy moves of at most two
+  rungs, a two-rung move only onto a chord tone (consonant skip; single
+  steps may pass through NCTs — R015 by construction); the last note forced
+  onto a chord tone; every choice D013-vetoed against the lead sampled one
+  sixteenth before each attack (`answer.lead_sampler`, promoted public);
+  continuity threaded (`PeriodThreads.prev_walk`); each chord aims at the
+  NEXT PlanStep's pin-or-root (`prelude._bass_pc_of` lookahead; own root on
+  the final chord). Measured gait ~60% seconds, rest consonant skips (926).
+- **pulse**: the pedal pitch re-struck 3x per chord (drum bass); composes
+  with the pedal-octave rock and the voiced dyad.
+- **ornament**: a written lower mordent (main, `scale.step_below`, main)
+  then a sustain (926's resting-voice living drone); composes with the dyad.
+- `textures.STATIC_INTENSITIES` = the density trio + `MODES` (the uniform
+  arch ladder stays the trio). Residual: seat-seam parallels are the shared
+  un-vetoed class — finding #0122.
+
 ### voicing.py — the chord-voicing spine (grammar Step 0 / R1)
 - `Spread(NamedTuple)`: `p0 < p1 < p2 < p3 < p4` — one chord's voiced 5-pitch
   spread. `p0` = the pinned-or-root pitch class in the held-bass register
@@ -244,7 +267,10 @@ note (F#) diatonically.
   2026-07-03: augmented 8th-note figures, auditioned as stillness arpeggios
   and a drive acceleration, are "not bach, not baroque" and were REMOVED;
   cf. the fantasia 1/16-grid ruling). The slot machinery stays available,
-  unwired in production.
+  unwired in production. The #0121 engine map (2026-07-03, ear-gate
+  pending): the stillness leg's floor is the ORNAMENTED pedal, the drive
+  leg's a WALKING bass, the lock a PULSING pedal (+ solo tail) — the low
+  voice's palette varies per section while the lead stays on the 16th grid.
 - CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`
   (full mode ignores --chords-per-lead/--bass/--follower: the map owns the
   textures).

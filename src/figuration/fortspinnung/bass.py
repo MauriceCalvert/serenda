@@ -83,18 +83,19 @@ def _seat_index(
     return seat_on_pc(ladder, pin_pc, anchor if pin_from is None else pin_from)
 
 
-def _sixteenths(span: Fraction) -> int:
+def sixteenths_in(span: Fraction) -> int:
     """The whole number of 16ths in *span* (the bass shares the 16th grid)."""
     k = span / _SIXTEENTH
     assert k.denominator == 1, f"span {span} is not a whole number of 16ths"
     return int(k)
 
 
-def _distribute(span: Fraction, count: int) -> list[Fraction]:
+def distribute(span: Fraction, count: int) -> list[Fraction]:
     """*count* durations tiling *span* on the 16th grid, the extra 16ths landing
     on the earliest notes (a natural agogic weight at each chord's attack). E.g.
-    5 sixteenths into 3 -> [2/16, 2/16, 1/16]; into 2 -> [3/16, 2/16]."""
-    k = _sixteenths(span)
+    5 sixteenths into 3 -> [2/16, 2/16, 1/16]; into 2 -> [3/16, 2/16]. Public:
+    the accompaniment engines (bass_engines.py) share this grid."""
+    k = sixteenths_in(span)
     assert 1 <= count <= k, f"bass note count {count} must be in 1..{k} for span {span}"
     base, extra = divmod(k, count)
     return [Fraction(base + (1 if i < extra else 0), 16) for i in range(count)]
@@ -172,8 +173,8 @@ def render_bass(
         if spread.p1 > low:
             dyad.append(PeriodEvent(onset, span, spread.p1, 1))
         return dyad
-    count: int = _sixteenths(span) if intensity == "running" else _FIXED_COUNT[intensity]
-    durations: list[Fraction] = _distribute(span, count)
+    count: int = sixteenths_in(span) if intensity == "running" else _FIXED_COUNT[intensity]
+    durations: list[Fraction] = distribute(span, count)
     pitches: list[int] = _broken_pitches(pcs, reg, count, direction, pin_pc, pin_from)
     events: list[PeriodEvent] = []
     t: Fraction = onset

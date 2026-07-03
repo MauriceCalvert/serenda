@@ -73,7 +73,8 @@ def render_prelude(
             i, ps.step, key_pc=ps.key_pc, mode=ps.mode, head=head, reg=reg,
             onset=t, span=spans[i], steps=len(plan), bass_intensity=ps.intensity,
             lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
-            spread=None if spreads is None else spreads[i], fig=ps.figure))
+            spread=None if spreads is None else spreads[i], fig=ps.figure,
+            next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None))
         t += spans[i]
     events.extend(close_pac(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t))
     return events, t + CLOSE_DURATION
@@ -84,3 +85,10 @@ def step_spans(plan: tuple[PlanStep, ...], head: HeadGesture) -> tuple[Fraction,
     follows the figure (an augmented chord lasts longer). The one clock the
     executor and any window-based analysis share."""
     return tuple(figure_span(ps.figure, head) for ps in plan)
+
+
+def _bass_pc_of(ps: PlanStep) -> int:
+    """The pitch class a step's low voice targets (pin, else root) -- the
+    walking engine's arrival aim (finding #0121), in the step's OWN key."""
+    pcs, root, pin = step_chord(ps.step, key_pc=ps.key_pc, mode=ps.mode)
+    return root if pin is None else pin

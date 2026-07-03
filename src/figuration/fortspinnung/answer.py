@@ -32,9 +32,10 @@ def _sign(x: int) -> int:
     return (x > 0) - (x < 0)
 
 
-def _lead_sampler(lead_mids: list[int], lead_durs: list[Fraction], onset: Fraction):
+def lead_sampler(lead_mids: list[int], lead_durs: list[Fraction], onset: Fraction):
     """A sampler returning the lead MIDI sounding at any time: the last note whose
-    onset is <= the query (the opening note before the first onset)."""
+    onset is <= the query (the opening note before the first onset). Public:
+    the walking-bass engine (bass_engines.py) shares it for its D013 veto."""
     onsets: list[Fraction] = []
     c: Fraction = onset
     for d in lead_durs:
@@ -123,7 +124,7 @@ def render_answer(
     ladder = chord_tone_ladder(pcs, anchor, reg.ladder_half)
     assert ladder, f"empty follower ladder for pcs {sorted(pcs)} at anchor {anchor}"
     assert lead_mids, "the answer needs the lead figure to voice-lead against"
-    lead_at = _lead_sampler(lead_mids, lead_durs, onset)
+    lead_at = lead_sampler(lead_mids, lead_durs, onset)
     high_follower: bool = voice == 0
     events: list[PeriodEvent] = []
     foll_prev = prev_foll

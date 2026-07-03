@@ -37,25 +37,29 @@ _REGISTER: str = "low"
 # whole piece a single arrival ("no cadence but the PAC").
 _MAJOR_TOUR: tuple[tuple[int, str], ...] = ((6, "minor"), (2, "minor"), (5, "major"))
 _MINOR_TOUR: tuple[tuple[int, str], ...] = ((3, "major"), (4, "minor"), (5, "minor"))
-# The tour's per-section texture map (operator-approved 2026-07-03, finding
-# #0120 Tier 1): conversation -> stillness -> quicker conversation -> drive
-# -> dissolution. One LegTexture per tour leg, the lock's last: the home leg
-# keeps the invention solo-and-answer dialogue; the first station drops to
-# the lead over a still floor; the second trades again, quicker and with
-# busier answers (each dialogue leg's swap phase is LEG-LOCAL -- it opens
-# with a statement); the dominant leg drives over an arpeggiated bass; the
-# lock liquidates -- the low voice settles onto the dominant pedal
-# (octave-rocked, the harpsichord rule) and the final V7 strips to the
+# The tour's per-section texture map (finding #0120 Tier 1, operator-approved
+# shape; #0121 Engines 1-2 widen the low-voice palette, ear-gate pending):
+# conversation -> stillness -> quicker conversation -> drive -> dissolution.
+# One LegTexture per tour leg, the lock's last: the home leg keeps the
+# invention solo-and-answer dialogue; the first station drops to the lead
+# over a LIVING still floor -- the ornamented pedal (a written lower mordent
+# at each low attack, then the sustained dyad; the 926 resting-voice drone);
+# the second trades again, quicker and with busier answers (each dialogue
+# leg's swap phase is LEG-LOCAL); the dominant leg drives over a WALKING
+# bass -- a directed continuo line that steps from root to root instead of
+# arpeggiating in place (926's active bass); the lock liquidates over a
+# PULSING dominant pedal -- the drum-bass re-strike (octave-rocked as ever,
+# the dyad's inner tone sustained above) -- and the final V7 strips to the
 # running line utterly alone before the PAC. EVERY leg stays on the 1/16
 # grid: augmented 8th-note figures were auditioned and REMOVED (operator
 # ruling 2026-07-03, "not bach, not baroque, not nice"; cf. the fantasia
 # 1/16-grid ruling). The slot-figure machinery remains available, UNWIRED.
 _TOUR_TEXTURES: tuple[LegTexture, ...] = (
     LegTexture(intensity="held", chords_per_lead=4),
-    LegTexture(intensity="held"),
+    LegTexture(intensity="ornament"),
     LegTexture(intensity="sparse", chords_per_lead=3),
-    LegTexture(intensity="broken"),
-    LegTexture(intensity="held", solo_tail=1),
+    LegTexture(intensity="walking"),
+    LegTexture(intensity="pulse", solo_tail=1),
 )
 
 

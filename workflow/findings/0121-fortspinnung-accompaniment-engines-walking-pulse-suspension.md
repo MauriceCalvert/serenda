@@ -108,3 +108,40 @@ All modes are the per-section palette #0120's Tier-1 map selects from (drone /
 support / trading, now widened by walk / pulse / ornament / -- later --
 suspension). Deterministic (A005), no parallel perfects vs the lead (D013),
 each ships with its named reject fixture (E004).
+
+## Progress (2026-07-03, branch s/accompany -- ear-gate pending)
+
+Engines 1-2 BUILT (`bass_engines.py`, a dispatch wrapping `render_bass`;
+classic outputs byte-untouched; S1 golden green):
+
+- **walking**: 4 notes/chord on the diatonic bass ladder CAPPED strictly
+  below the running figure's floor (the register law); greedy stepwise
+  moves, two-rung moves only onto chord tones (consonant skips, R015-safe by
+  construction), the last note forced onto a chord tone; the D013 veto at
+  every move choice against the lead sampled at true common offsets
+  (answer.py's `lead_sampler`, promoted public); continuity via
+  `PeriodThreads.prev_walk`; the executor aims each chord at the NEXT
+  PlanStep's pin-or-root (own root on the final chord). Measured gait: ~60%
+  seconds, the rest consonant skips -- 926's mixed active bass.
+- **pulse**: 3 re-strikes per chord of the pedal pitch; composes with the
+  pedal-octave rock and the voiced dyad (the inner tone sustains above).
+- **ornament**: a written lower mordent (main, diatonic step below, main)
+  then a sustain; composes with the dyad.
+
+`textures.STATIC_INTENSITIES` widened by the engine names (the uniform arch
+ladder stays the density trio). Shipped map (the ear-gate): stillness leg =
+ornament, drive leg = walking, lock = pulse + solo tail. Renders
+D:/Downloads/full_prelude_engines_{C,Am,G}.mid; guarded by
+tests/prelude_accompany_test.py (broken-ignores-successor, bare-held, and
+static-lead-vs-veto reject fixtures).
+
+**Engine 3 is now UNBLOCKED**: the voicing spine landed 2026-07-03
+(voicing.py, merged @0bb5279 -- 5-pitch spreads, the structural p1 line, the
+seventh vocabulary). Suspension chains are the next cycle's build.
+
+**Residual**: parallel perfects at SEAT seams (the lead's re-seat leap over
+a chord-boundary bass arrival) are a codebase-wide un-vetoed class shared
+with the dialogue answer's stretch starts -- already present in the
+operator-approved renders (C=1/Am=4/G=2) at the same order as the engine map
+(3/4/5). Filed as finding #0122 rather than contorting the bass into
+octave-displaced dodges.

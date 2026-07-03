@@ -17,12 +17,17 @@ import math
 from dataclasses import dataclass
 
 from figuration.fortspinnung.bass import INTENSITIES
+from figuration.fortspinnung.bass_engines import MODES
 from figuration.fortspinnung.dialogue import FOLLOWER_INTENSITIES, lead_is_high
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
 
-# Static-texture bass densities: ``running`` excluded -- both voices running
-# was auditioned and rejected (the lockstep ruling, bach_prelude_grammar.md).
-STATIC_INTENSITIES: tuple[str, ...] = tuple(i for i in INTENSITIES if i != "running")
+# The ordered DENSITY scale the uniform arch climbs (``running`` excluded --
+# both voices running was auditioned and rejected, the lockstep ruling).
+_ARCH_STATIC: tuple[str, ...] = tuple(i for i in INTENSITIES if i != "running")
+# Static-texture low-voice vocabulary: the density scale plus the #0121
+# accompaniment engines (walking / pulse / ornament) -- what a LegTexture may
+# select; the engines are texture choices, not arch rungs.
+STATIC_INTENSITIES: tuple[str, ...] = _ARCH_STATIC + MODES
 # One per-step texture mark: (intensity, lead_high, solo, figure).
 # ``lead_high`` None renders static; True/False names the dialogue's leading
 # voice at that chord; ``figure`` is the chord's StepFigure realisation.
@@ -101,7 +106,7 @@ def step_marks(
     segment, swap phases leg-local, intensity per leg (the map IS the arch)."""
     total = sum(lens)
     if textures is None:
-        ladder = FOLLOWER_INTENSITIES if chords_per_lead is not None else STATIC_INTENSITIES
+        ladder = FOLLOWER_INTENSITIES if chords_per_lead is not None else _ARCH_STATIC
         return [(_arch(i, lock_start, total, ladder),
                  None if chords_per_lead is None else lead_is_high(i, chords_per_lead),
                  i < solo_chords, CLASSIC) for i in range(total)]

@@ -17,7 +17,8 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
-from figuration.fortspinnung.bass import pedal_octave, render_bass
+from figuration.fortspinnung.bass import pedal_octave
+from figuration.fortspinnung.bass_engines import render_accompaniment
 from figuration.fortspinnung.dialogue import lead_is_high, render_dialogue_chord
 from figuration.fortspinnung.engine import Engine, EngineStep, RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
@@ -64,34 +65,42 @@ def _static_chord(
     onset: Fraction,
     span: Fraction,
     bass_intensity: str,
+    key_pc: int,
+    mode: str,
+    next_bass_pc: int | None,
+    prev_walk: int | None,
     pin_pc: int | None,
     solo: bool,
     pin_from: int | None,
     held_octave: int,
     spread: Spread | None,
-) -> tuple[list[PeriodEvent], int, int | None]:
+) -> tuple[list[PeriodEvent], int, int | None, int | None]:
     """The non-dialogue chord: the lead line ``(mids, durs)`` -- ridden by the
     CALLER's chosen rider (classic ladder walk or the metric-slot model) --
-    over a bass at ``bass_intensity`` density; returns the events, the
-    figure's seat, and the bass's seat (each threaded to a ``follow``
-    successor; the bass seat is None while solo). ``pin_pc`` is the engine's
-    pinned bass pitch class (inversions / stepwise lines / pedals); ``solo``
-    drops the bass entirely (the opening flourish); ``pin_from`` transposes
-    the bass seat a diatonic step below the previous chord's (the rosalia);
-    ``held_octave`` oscillates a held pedal by the octave per bar; ``spread``
-    (the voicing spine) deepens a held floor into the 846 dyad."""
+    over a low voice at ``bass_intensity`` (a classic density, or a #0121
+    accompaniment engine -- walking/pulse/ornament, see bass_engines.py);
+    returns the events, the figure's seat, the bass's seat and the walking
+    line's end pitch (each threaded onward; the bass seat is None while
+    solo). ``pin_pc`` is the engine's pinned bass pitch class; ``solo`` drops
+    the bass entirely; ``pin_from`` transposes the bass seat a diatonic step
+    below the previous chord's (the rosalia); ``held_octave`` oscillates a
+    held pedal by the octave per bar; ``spread`` (the voicing spine) deepens
+    a held floor into the 846 dyad; ``next_bass_pc``/``prev_walk`` aim and
+    thread the walking line."""
     events: list[PeriodEvent] = []
     t: Fraction = onset
     for m, d in zip(mids, durs):
         events.append(PeriodEvent(t, d, m, 0))
         t += d
     if solo:
-        return events, mids[0], None
-    bass_events = render_bass(
+        return events, mids[0], None, None
+    bass_events, walk_end = render_accompaniment(
         intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=onset, span=span,
+        key_pc=key_pc, mode=mode, next_bass_pc=next_bass_pc, prev_walk=prev_walk,
+        lead_mids=mids, lead_durs=durs,
         pin_pc=pin_pc, pin_from=pin_from, held_octave=held_octave, spread=spread,
     )
-    return events + bass_events, mids[0], bass_events[0].midi
+    return events + bass_events, mids[0], bass_events[0].midi, walk_end
 
 
 def close_tonic(*, reg: RegisterProfile, key_pc: int, mode: str, t: Fraction) -> list[PeriodEvent]:
@@ -133,6 +142,7 @@ class PeriodThreads:
     prev_low: int | None = None    # the low part's pinned seat; survives carrier swaps
     prev_bass_pc: int | None = None  # the previous chord's held-bass pc (pedal detection)
     octave: int = 0                  # the held pedal's current octave shift (0 / +-12)
+    prev_walk: int | None = None     # the walking line's last pitch (bass_engines)
 
 
 def render_chord(
@@ -140,7 +150,7 @@ def render_chord(
     reg: RegisterProfile, onset: Fraction, span: Fraction, steps: int,
     bass_intensity: str, lead_high: bool | None, follower: str,
     solo: bool, st: PeriodThreads, spread: Spread | None = None,
-    fig: StepFigure = CLASSIC,
+    fig: StepFigure = CLASSIC, next_bass_pc: int | None = None,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
@@ -168,9 +178,10 @@ def render_chord(
             mids, durs = ride_figure(
                 head, pcs, anchor, reg,
                 follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat))
-        chord_events, st.prev_seat, low = _static_chord(
+        chord_events, st.prev_seat, low, st.prev_walk = _static_chord(
             mids=mids, durs=durs, pcs=pcs, root=root, reg=reg, onset=onset, span=span,
-            bass_intensity=bass_intensity, pin_pc=pin, solo=solo,
+            bass_intensity=bass_intensity, key_pc=key_pc, mode=mode,
+            next_bass_pc=next_bass_pc, prev_walk=st.prev_walk, pin_pc=pin, solo=solo,
             pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
             held_octave=0 if solo else st.octave, spread=spread,
         )

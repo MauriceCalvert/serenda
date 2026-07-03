@@ -1,5 +1,23 @@
 # Completed
 
+## 2026-07-03 (22:55) — #0121 Engines 1-2: walking bass, pulsing + ornamented pedal
+
+ï»¿Finding #0121 Engines 1-2 built on s/accompany (finding cherry-picked from
+maurice b8b1491): new bass_engines.py -- WALKING bass (4 notes/chord,
+stepwise + consonant skips, D013-vetoed vs the lead at true common offsets,
+register-capped under the figure floor, executor lookahead aims each chord
+at the next bass, continuity threaded via PeriodThreads.prev_walk), PULSING
+pedal (3 re-strikes, composes with the octave rock + voiced dyad), and
+ORNAMENTED pedal (written lower mordent + sustain, 926 living drone).
+STATIC_INTENSITIES widened (arch ladder unchanged); shipped map: stillness=
+ornament, drive=walking, lock=pulse. Classic outputs + S1 golden untouched;
+67 targeted tests green incl. prelude_accompany_test reject fixtures.
+Engine 3 (suspensions) now UNBLOCKED by the voicing spine -- next cycle.
+Seat-seam parallels measured (approved map 1/4/2 vs engine map 3/4/5, same
+class/order) -> filed finding #0122 rather than octave-displaced dodges.
+Rendered D:/Downloads/full_prelude_engines_{C,Am,G}.mid. NOT merged:
+awaiting the operator's audition. runtests.cmd still owed.
+
 ## 2026-07-03 (22:22) — Page-2 top air; performer hints ruled planner-side
 
 Operator round 3: (1) later pages needed air between the running header and
