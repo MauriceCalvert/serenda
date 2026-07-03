@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-07-03 (22:14) — A1 candidacy fix: dead-band hovering no longer sustains an excursion
+
+Operator flagged the invention's bar-1 RH bass-clef switch as ugly. Root
+cause: ONE sixteenth G3 (a semitone past the dead band) opened a candidate
+excursion and the run-builder let two bars of dead-band hovering (B3-E4)
+extend its span past min_dwell -- committed, and realised as a clef change
+because the LH answer entered inside the tail. Musically the passage is
+plain ledger-line treble writing.
+
+Fix (staff_excursion.committed_excursions): only firmly-far notes sustain a
+candidate run; a dead-band note ends candidacy -- before commitment the
+current staff is still HOME, so hovering is the line settling back. One
+BRIEF dead-band note (<= 1/8, _BRIDGE_MAX_DURATION) bridges two far notes
+so a dip inside a genuine excursion does not split it; a longer hover never
+welds two brief visits into a dwell. Three fixtures in the new
+notation_excursion_test.py (the bar-1 REJECT, the bridging dip, the
+hover-between-visits REJECT). Invention re-rendered: bar 1 stays treble;
+remaining clef changes are the piled-ledger tenor stretches (legitimate).
+All four PDFs refreshed in D:/Downloads/serenda-notation. 119 notation
+tests green; runtests.cmd still pending. Worktree serenda-wt/notation-polish
+KEPT unpruned (operator: "don't prune, we're not done").
+
 ## 2026-07-03 (22:05) — Notation page furniture: composer credit, instrument line, always-tempo, title air
 
 Operator review of the first engraved pages (four fixes, both backends +

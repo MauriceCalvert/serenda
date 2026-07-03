@@ -19,6 +19,11 @@ from output.staff_geometry import default_clef, ledger_lines
 # Beyond it an 8va would be required, which this idiom does not support (S9).
 _LEDGER_ASSERT_MAX: int = 5
 
+# A dead-band note may BRIDGE two firmly-far notes into one excursion only
+# when it is brief -- a passing brush of the divide inside a sustained run.
+# A longer hover is the line settling back toward home: candidacy ends.
+_BRIDGE_MAX_DURATION: Fraction = Fraction(1, 8)
+
 
 @dataclass(frozen=True)
 class Excursion:
@@ -69,23 +74,40 @@ def committed_excursions(
     min_dwell: Fraction,
     ledger_limit: int,
 ) -> list[Excursion]:
-    """Committed excursions of one voice, over its sounding-note indices."""
+    """Committed excursions of one voice, over its sounding-note indices.
+
+    A CANDIDATE run is sustained only by notes FIRMLY on the far side. A
+    dead-band note stays on the current staff -- which, before commitment,
+    is still HOME -- so ambiguity ends the candidacy rather than feeding it
+    (the fix for the one-low-note-plus-hovering-tail false excursion: a
+    single G3 followed by two bars around middle C is ledger-line treble
+    writing, never a clef event). One bridging dead-band note is tolerated
+    when the very next note is firmly far again (a dip inside a real
+    excursion does not split it)."""
     home_dir: int = 1 if home == 1 else -1
     home_clef: str = default_clef(home)
+    sides: dict[int, int] = {}
+    for i in sounding:
+        assert_engravable(notes[i])
+        sides[i] = side_of(notes[i].midi, split, hysteresis)
     out: list[Excursion] = []
     run: list[int] = []
-    for i in sounding + [None]:  # type: ignore[list-item]
-        n: NotatedNote | None = notes[i] if i is not None else None
-        if n is not None:
-            assert_engravable(n)
-        side: int | None = (
-            side_of(n.midi, split, hysteresis) if n is not None else None
-        )
+    for pos, i in enumerate(sounding + [None]):  # type: ignore[list-item]
+        side: int | None = sides[i] if i is not None else None
         if not run:
             if side == -home_dir:
                 run = [i]
             continue
-        if side is not None and side != home_dir:
+        if side == -home_dir:
+            run.append(i)
+            continue
+        bridges: bool = (
+            side == 0
+            and notes[i].duration <= _BRIDGE_MAX_DURATION
+            and pos + 1 < len(sounding)
+            and sides[sounding[pos + 1]] == -home_dir
+        )
+        if bridges:
             run.append(i)
             continue
         first, last = notes[run[0]], notes[run[-1]]
@@ -94,9 +116,9 @@ def committed_excursions(
             ledger_lines(home_clef, staff_step(notes[j].letter, notes[j].octave))
             > ledger_limit
             for j in run
-            if side_of(notes[j].midi, split, hysteresis) == -home_dir
+            if sides[j] == -home_dir
         )
         if span >= min_dwell or piled:
             out.append(Excursion(first=run[0], last=run[-1]))
-        run = []  # the line returned home (only home-side notes close a run)
+        run = []  # the line came back: home-side or settled in the dead band
     return out
