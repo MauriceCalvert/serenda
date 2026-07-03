@@ -87,6 +87,21 @@ def _low_counts(events: list[PeriodEvent], chords: int, span: Fraction) -> list[
             for i in range(chords)]
 
 
+def check_pedal_rock_direction_is_geometric() -> None:
+    """Operator 2026-07-03: the G-home pedal's subcontra dip (D1) was "silly".
+    The rock goes UP exactly when the upper octave stays strictly under the
+    figure's floor (52 for this register), else DOWN: D pedal 38<->50 (up),
+    G pedal 43<->31 (down, 846's low G). Falsifiable both ways: an
+    unconditional -12 re-admits D1=26; an unconditional +12 re-admits G3=55
+    above the figure's dives."""
+    for home, want in ((_G, {38, 50}), (_C, {43, 31})):
+        events, plan, head, _ = compose_full_prelude(home=home, notes=5, repeats=2)
+        span = sum(head.rhythm, Fraction(0))
+        pedal = {e.midi for e in events if e.voice == 1
+                 and (len(plan) - 5) * span <= e.onset < len(plan) * span}
+        assert pedal == want, f"home pc {home.pc}: lock pedal {sorted(pedal)}, want {sorted(want)}"
+
+
 def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
     """The approved map yields >= 3 distinct accompaniment densities across
     sections; the lock's pedal is ONE pitch class rocked over two octaves and

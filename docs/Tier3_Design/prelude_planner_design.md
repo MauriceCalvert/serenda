@@ -451,8 +451,10 @@ still-spinning line; on the final doorstep chord even the pedal falls away —
 the line utterly alone — then the PAC). The ending is designed as its own
 section, not a fade of the previous one. En route the pedal's octave rock was
 found able to climb above the running figure's dive floor (a voice crossing —
-the §10 gate selects wide-walking heads, so deep dives are the norm) and now
-rocks **downward** (0↔−12), 846's own low-pedal register. What this build
+the §10 gate selects wide-walking heads, so deep dives are the norm); its
+direction is now geometric — up when the upper octave stays under the
+figure's floor (a subcontra dip is "silly", operator 2026-07-03), else down
+into 846's own low-pedal register. What this build
 does NOT fix (stated at proposal): the running line itself never slows —
 rhythm contrast between sections is the Tier-2 figure model; the answers have
 only two densities until the voicing spine (grammar Step 0).

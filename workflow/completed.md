@@ -1,5 +1,20 @@
 # Completed
 
+## 2026-07-03 (18:01) — Pedal rock made geometric after ear verdict (no silly low D)
+
+ï»¿Operator ear verdict on the Tier-1 texture renders: "great"; one correction --
+the G-home pedal's subcontra dip (D1=26) is "silly, needs to be higher" (no
+re-render demanded). Fixed at source in period._pedal_octave: the rock
+direction is now GEOMETRIC -- up exactly when the pedal's upper octave stays
+strictly below the running figure's floor (soprano_anchor - ladder_half; the
+arch only ever raises the anchor, so the floor is global), else down (846's
+low-G register). D pedal 38<->50 (up), G pedal 43<->31 (down); the C and Am
+renders he approved are unchanged. Pinned exactly in prelude_texture_test
+(check_pedal_rock_direction_is_geometric, falsifiable both directions). Docs
+amended in the same commit (spec, design section 7, grammar note); finding
+#0120 notes Tier 1 ear-approved, stays open for Tier 2 (cause 3, rhythm).
+51 targeted tests green. Proceeding to merge s/texture into master.
+
 ## 2026-07-03 (17:42) — Tier-1 per-section texture + liquidated lock (#0120 causes 1-2)
 
 ï»¿Finding #0120 causes 1-2 (Tier 1), operator-approved map, built on s/texture:

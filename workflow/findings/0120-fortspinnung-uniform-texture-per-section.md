@@ -86,9 +86,18 @@ full prelude's map: conversation (dialogue, swap 4, held answers) -> stillness
 drive (static broken) -> dissolution (lock over the octave-rocked dominant
 pedal, final V7 lead-alone, then the PAC). En route a latent defect surfaced
 and was fixed at source: the held-pedal octave rock (+12) could climb above
-the running figure's dive floor -- a voice crossing; it now rocks DOWNWARD
-(0<->-12, 846's low-pedal register; period._pedal_octave). Guarded by
-`tests/prelude_texture_test.py` (the uniform map is the rejected fixture).
+the running figure's dive floor -- a voice crossing (period._pedal_octave).
+Guarded by `tests/prelude_texture_test.py` (the uniform map is the rejected
+fixture).
+
+**Ear verdict (2026-07-03): "great"** on
+D:/Downloads/full_prelude_texture_{C,Am,G}.mid, with ONE correction: the
+G-home pedal's subcontra dip (D1) is "silly, needs to be higher" (no
+re-render demanded). Fixed at source: the rock direction is geometric -- UP
+exactly when the pedal's upper octave stays strictly below the figure's
+floor (soprano_anchor - ladder_half; the arch only raises the anchor), else
+DOWN (846's low G). D pedal 38<->50, G pedal 43<->31; C and Am renders
+unchanged from what was approved. Pinned in prelude_texture_test.
 
 Cause 3 (one rhythm everywhere) remains -- the Tier-2 figure model.
-Disposition stays OPEN until it lands and the operator's ear approves Tier 1.
+Disposition stays OPEN until it lands; Tier 1 is ear-approved and merged.

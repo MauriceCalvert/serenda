@@ -107,11 +107,12 @@ def render_bass(
     inside a sequence) keeps the pinned broken line continuous. The held
     register window stays fixed (the S1 rule): its line is read as roots, not as
     a melodic descent. ``held_octave`` shifts the HELD note by that many
-    semitones (0 or -12, the octave BELOW -- above could cross the running
-    line, see period._pedal_octave): the caller alternates it per bar when the
-    held pitch would otherwise drone unchanged for a whole bar -- a harpsichord
-    pedal cannot sustain, so it re-sounds as a two-octave oscillation (operator
-    ruling 2026-07-02: "a drone cannot remain the same pitch over a whole bar")."""
+    semitones (0 or +-12; up when the upper octave stays under the running
+    figure's floor, else down -- see period._pedal_octave): the caller
+    alternates it per bar when the held pitch would otherwise drone unchanged
+    for a whole bar -- a harpsichord pedal cannot sustain, so it re-sounds as a
+    two-octave oscillation (operator ruling 2026-07-02: "a drone cannot remain
+    the same pitch over a whole bar")."""
     assert intensity in INTENSITIES, (
         f"bass intensity must be one of {list(INTENSITIES)}, got {intensity!r}"
     )

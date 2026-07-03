@@ -301,13 +301,16 @@ the three winners + the repro golden stay byte-identical):
 - **A harpsichord drone must not sound one pitch for a whole bar.** A held pedal
   cannot sustain; it must move *before* its own continuous time reaches a bar and
   return -- "the drone is 2 pitches". Realised as a per-run octave oscillation in
-  `period._pedal_octave` (the held bass flips 0<->-12 just before a full bar of
+  `period._pedal_octave` (the held bass flips an octave just before a full bar of
   the same pitch elapses); a moving bass never triggers it, so it is byte-safe.
   The broken/sparse (moving-bass) pedal was rejected -- it loses the pedal identity.
-  (Amended 2026-07-03, #0120 Tier 1: the rock is DOWNWARD -- the original +12
-  lift could climb above the running figure's dive floor, an unintentional voice
-  crossing surfaced by the liquidated lock; the octave below keeps the pedal the
-  lowest voice by construction and is 846's own register, the LOW dominant G.)
+  (Amended 2026-07-03, #0120 Tier 1: the rock's direction is geometric. The
+  original unconditional +12 lift could climb above the running figure's dive
+  floor -- an unintentional voice crossing surfaced by the liquidated lock --
+  and an unconditional -12 dip reached subcontra pitches the operator ruled
+  "silly". The pedal rocks UP exactly when its upper octave stays strictly
+  below the figure's floor (soprano_anchor - ladder_half; the arch only ever
+  raises the anchor), else DOWN -- the 846 register, the LOW dominant G.)
 
 ## Known gaps — what the nine pieces under-cover (do NOT claim these are solved)
 

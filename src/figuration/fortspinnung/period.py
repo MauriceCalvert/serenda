@@ -44,30 +44,34 @@ def follow_target(follow: bool, key_pc: int, mode: str, prev: int | None) -> int
 
 def _pedal_octave(
     this_pc: int, prev_pc: int | None, onset: Fraction, span: Fraction,
-    octave: int, octave_since: Fraction,
+    octave: int, octave_since: Fraction, reg: RegisterProfile,
 ) -> tuple[int, Fraction]:
     """The held-bass octave for this chord and the onset its current octave began.
 
     A harpsichord drone must not sound ONE pitch for a whole bar (operator ruling
     2026-07-02: "mus'nt play the same pitch for time >= 1 bar; when it has played
     nearly a whole bar it must move BEFORE time == 1 bar"). So while the bass
-    repeats a pitch class, the octave FLIPS (0<->-12) on the chord that would
-    otherwise carry the current octave to a full bar of continuous sound -- the
-    prior octave therefore always ends strictly under a bar. The rock is DOWNWARD:
-    the octave ABOVE (+12) can climb past the running figure's dive floor (the
-    soprano ladder reaches soprano_anchor - arch - ladder_half, which sits below
-    pedal + 12 for most pedal pitch classes) -- an unintentional voice crossing,
-    L004 -- while the octave below keeps the pedal the lowest voice by
-    construction, and is the 846 exemplar's own register (its dominant pedal is
-    the LOW G, bars 24-31). A new pitch class resets to the base octave; a
-    non-repeating held bass resets every chord, so the shift is 0 throughout
-    (the S1 golden is byte-identical). The flip is a duration rule, not a
-    bar-line rule -- a pitch that begins mid-bar still moves before its OWN
-    elapsed bar, never sitting across a boundary for more than a bar."""
+    repeats a pitch class, the octave FLIPS on the chord that would otherwise
+    carry the current octave to a full bar of continuous sound -- the prior
+    octave therefore always ends strictly under a bar. The rock's DIRECTION is
+    geometric: the running figure's ladder is centred at arch_anchor >=
+    soprano_anchor (the arch only ever raises it), so the figure never sounds
+    below soprano_anchor - ladder_half; the pedal rocks UP exactly when its
+    upper octave stays strictly below that floor (keeping the pedal in singing
+    register -- operator 2026-07-03: a subcontra dip is "silly"), and DOWN
+    otherwise (the +12 would cross the figure, L004; the low dip is the 846
+    exemplar's own register -- its dominant pedal is the LOW G). A new pitch
+    class resets to the base octave; a non-repeating held bass resets every
+    chord, so the shift is 0 throughout (the S1 golden is byte-identical). The
+    flip is a duration rule, not a bar-line rule -- a pitch that begins mid-bar
+    still moves before its OWN elapsed bar, never sitting across a boundary for
+    more than a bar."""
     if prev_pc is None or this_pc != prev_pc:
         return 0, onset
     if onset + span - octave_since >= _BAR_WHOLE:
-        return -12 - octave, onset
+        figure_floor: int = reg.soprano_anchor - reg.ladder_half
+        lift: int = 12 if this_pc + reg.bass_base + 12 < figure_floor else -12
+        return lift - octave, onset
     return octave, octave_since
 
 
@@ -148,7 +152,7 @@ class PeriodThreads:
     prev_seat: int | None = None   # the figure's seat, threaded to engine follow steps
     prev_low: int | None = None    # the low part's pinned seat; survives carrier swaps
     prev_bass_pc: int | None = None  # the previous chord's held-bass pc (pedal detection)
-    octave: int = 0                  # the held pedal's current octave shift (0 / -12)
+    octave: int = 0                  # the held pedal's current octave shift (0 / +-12)
 
 
 def render_chord(
@@ -171,7 +175,7 @@ def render_chord(
     if lead_high is None:
         if not solo:
             st.octave, st.octave_since = _pedal_octave(
-                this_bass_pc, st.prev_bass_pc, onset, span, st.octave, st.octave_since)
+                this_bass_pc, st.prev_bass_pc, onset, span, st.octave, st.octave_since, reg)
         chord_events, st.prev_seat, low = _static_chord(
             head=head, pcs=pcs, root=root, reg=reg, anchor=anchor, onset=onset, span=span,
             bass_intensity=bass_intensity, pin_pc=pin, solo=solo,

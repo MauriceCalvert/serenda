@@ -226,13 +226,18 @@ repro golden and all existing tests stay byte-identical.
 and `solo: bool` instead of `chords_per_lead`/`solo_chords` — the swap
 schedule and solo policy are the CALLER's (piece-global in `render_period`,
 which computes them at its call site byte-identically; compiled per step in
-the planner). `_pedal_octave` rocks the held pedal DOWNWARD (0<->-12): the
-+12 lift could climb above the running figure's dive floor (an unintentional
-voice crossing, L004, surfaced by the liquidated lock — the gate selects
-wide-walking heads, so deep dives are the norm), while the octave below keeps
-the pedal the lowest voice by construction and matches 846's own low dominant
-pedal. Only same-pc pedal runs are affected (`pedal_point`, the lock); the S1
-golden and the moving-bass engines are byte-identical.
+the planner). `_pedal_octave`'s rock direction is GEOMETRIC: the figure's
+ladder is centred at `arch_anchor >= soprano_anchor` (the arch only raises),
+so the figure never sounds below `soprano_anchor - ladder_half`; the pedal
+rocks UP exactly when its upper octave stays strictly below that floor, else
+DOWN. This closes both failure modes found in sequence: the original
+unconditional +12 could cross above the figure's dives (L004, surfaced by the
+liquidated lock — the gate selects wide-walking heads, so deep dives are the
+norm), and an unconditional -12 reached subcontra pitches (D1 for a G home)
+the operator ruled "silly" (2026-07-03). Concretely: D pedal 38<->50 (up),
+G pedal 43<->31 (down — 846's own low G). Only same-pc pedal runs are
+affected (`pedal_point`, the lock); the S1 golden and the moving-bass engines
+are byte-identical.
 
 ## What stays untouched (the ear-gate)
 
