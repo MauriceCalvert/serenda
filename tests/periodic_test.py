@@ -1,9 +1,9 @@
-"""Periodic model — Probe 1 (binary form) falsifiable tests (CLAUDE.md).
+"""Periodic model -- Probe 1 (binary form) falsifiable tests (CLAUDE.md).
 
 Each validator ships a fixture it must REJECT: the periodic invariant set
 rejects a plan whose medial cadence does NOT tonicise the dominant, one
 whose medial cadence is off the binary midpoint, and one with no medial
-cadence at all — the binary-form contract the figuration set lacks. The
+cadence at all -- the binary-form contract the figuration set lacks. The
 end-to-end compose proves the model produces a symmetric two-half plan
 (medial PAC in V, final PAC in I) registered with no orchestrator edits.
 """
@@ -71,7 +71,7 @@ def check_periodic_invariants_accept_binary_plan():
 
 def check_periodic_invariants_reject_medial_not_in_dominant():
     """A medial cadence in the tonic (not the dominant) is no binary
-    half-close — must be rejected."""
+    half-close -- must be rejected."""
     cads = [_cad(8, "C"), _cad(16, "C")]
     figs = _full_coverage_figs(16, cads)
     with pytest.raises(ValueError, match="tonicise the dominant"):
@@ -83,7 +83,7 @@ def check_periodic_invariants_reject_medial_not_in_dominant():
 
 def check_periodic_invariants_reject_asymmetric_halves():
     """A medial cadence far from the midpoint breaks the symmetric-halves
-    contract — must be rejected."""
+    contract -- must be rejected."""
     cads = [_cad(4, "G"), _cad(16, "C")]
     figs = _full_coverage_figs(16, cads)
     with pytest.raises(ValueError, match="not at the binary midpoint"):
@@ -94,7 +94,7 @@ def check_periodic_invariants_reject_asymmetric_halves():
 
 
 def check_periodic_invariants_reject_single_cadence():
-    """One cadence is no binary form — must be rejected."""
+    """One cadence is no binary form -- must be rejected."""
     cads = [_cad(16, "C")]
     figs = _full_coverage_figs(16, cads)
     with pytest.raises(ValueError, match="medial and a final"):
@@ -148,7 +148,7 @@ def check_periodic_reprises_are_the_two_halves():
 
 
 def check_reprise_expander_realises_A_A_B_B():
-    """‖: A :‖: B :‖ — each segment sounded twice, laid contiguously.
+    """||: A :||: B :|| -- each segment sounded twice, laid contiguously.
     Falsifiable: a play-once realiser would not duplicate the segments."""
     from fractions import Fraction
 
@@ -189,7 +189,7 @@ def check_minuet_mid_is_repeated_but_note_is_not(dirs, tmp_path):
     mid_quarters = mid_ticks / mid.ticks_per_beat
     # The composed span in quarter-beats, metre-agnostic: note onsets are in
     # whole-note units, so a whole note is four quarters. (The minuet is 3/4, so
-    # a bar-count comparison would be wrong — finding the 4/4 assumption.)
+    # a bar-count comparison would be wrong -- finding the 4/4 assumption.)
     composed_quarters = float(
         max(n.onset + n.duration for n in r.notes)
     ) * 4

@@ -4,56 +4,80 @@ Every layout decision is INPUT: explicit stem directions mirror A2 exactly
 (the backend never re-decides), manual beam brackets and per-level stem beam
 counts realise A3's roles (auto-beaming is off), `\\change Staff` realises
 A1's migrations INSIDE a beam bracket so a cross-staff group prints as one
-Beam grob, and `!`/`?` force exactly A5's glyph set (the automatic
-accidental engraver is disabled). Ties/slur placement is left to the engine,
-whose away-from-stem default IS the S5.7 rule.
+Beam grob, and `!`/`?` force exactly A5's glyph set. Token vocabulary lives
+in ly_note_tokens (M008 split); emission state threads through plain locals
+(L022: no mutable objects across call boundaries).
 """
 
-from fractions import Fraction
-
 from output.bar_geometry import BarGeometry
-from output.layout_types import BeamLevel, LayoutTag
-from output.ly_pitch import duration_token, pitch_token, rest_tokens
-from output.rhythm_split import FLAGS, SYMBOLS, symbol_for
+from output.layout_types import LayoutTag
+from output.ly_note_tokens import beam_count_tokens, note_token, positions_override
+from output.ly_pitch import duration_token, rest_tokens
+from output.rhythm_split import SYMBOLS
 from output.score_types import NotatedNote
 
 _STAFF_NAMES: dict[int, str] = {1: "up", 2: "down"}
 
-# Beam-count roles: which side of the stem each level role occupies.
-_LEFT_ROLES: frozenset[str] = frozenset({"continue", "end", "backward-hook"})
-_RIGHT_ROLES: frozenset[str] = frozenset({"begin", "continue", "forward-hook"})
 
-
-def _beam_counts(levels: tuple[BeamLevel, ...]) -> tuple[int, int]:
-    left: int = sum(1 for bl in levels if bl.role in _LEFT_ROLES)
-    right: int = sum(1 for bl in levels if bl.role in _RIGHT_ROLES)
-    return left, right
-
-
-def _flags_of(note: NotatedNote) -> int:
-    return FLAGS[symbol_for(note.duration)[0]]
-
-
-def _note_token(note: NotatedNote, tag: LayoutTag, chord: list[NotatedNote]) -> str:
-    dur: str = duration_token(note.duration)
-    suffix: str = ""
-    if tag.accidental is not None:
-        suffix = "?" if tag.courtesy else "!"
-    if chord:
-        inner: str = " ".join(
-            pitch_token(m.letter, m.alter, m.octave) + suffix for m in [note] + chord
+def _chord_members(notes, tags, indices) -> dict[int, list[NotatedNote]]:
+    members: dict[int, list[NotatedNote]] = {}
+    for i in indices:
+        if not tags[i].chord_member:
+            continue
+        head: int = next(
+            j for j in indices
+            if tags[j].chord_head and notes[j].onset == notes[i].onset
         )
-        token: str = f"<{inner}>{dur}"
-    else:
-        token = pitch_token(note.letter, note.alter, note.octave) + suffix + dur
-    if note.tie_start:
-        token += "~"
-    return token
+        members.setdefault(head, []).append(notes[i])
+    return members
 
 
-def _positions_override(positions: tuple[Fraction, Fraction]) -> str:
-    left, right = (float(v) for v in positions)
-    return f"\\once \\override Beam.positions = #'({left} . {right})"
+def _prelude_tokens(
+    note: NotatedNote, tag: LayoutTag, stem: str | None, staff: int,
+    bar: int | None, grand_staff: bool, clef_skipped: bool,
+) -> tuple[list[str], str | None, int]:
+    """(tokens, new stem state, new staff state) before a note's event."""
+    tokens: list[str] = []
+    if bar is not None and note.bar != bar:
+        tokens.append("|")
+    if grand_staff and not note.is_rest and tag.staff_index != staff:
+        tokens.append(f'\\change Staff = "{_STAFF_NAMES[tag.staff_index]}"')
+        staff = tag.staff_index
+    if tag.clef_here is not None and not clef_skipped:
+        tokens.append(f'\\clef "{tag.clef_here}"')
+    if not note.is_rest and tag.stem in ("up", "down") and tag.stem != stem:
+        tokens.append("\\stemUp" if tag.stem == "up" else "\\stemDown")
+        stem = tag.stem
+    return tokens, stem, staff
+
+
+def _rest_event(note: NotatedNote, geometry: BarGeometry) -> list[str]:
+    whole_bar: bool = note.duration == geometry.bar_length_of(note.bar)
+    if whole_bar and note.duration in {v for v, _n, _d in SYMBOLS}:
+        return [f"R{duration_token(note.duration)}"]
+    return rest_tokens(note.duration)
+
+
+def _beam_event(
+    note: NotatedNote, tag: LayoutTag, group: list[int], i: int,
+    chord: list[NotatedNote],
+) -> list[str]:
+    """Beam-count commands plus the bracketed note event itself."""
+    tokens: list[str] = []
+    if group and i == group[0] and tag.beam_positions is not None:
+        tokens.append(positions_override(tag.beam_positions))
+    if group:
+        tokens.extend(
+            beam_count_tokens(note, tag, first=i == group[0], last=i == group[-1]),
+        )
+    token: str = note_token(note, tag, chord)
+    if group:
+        if i == group[0]:
+            token += "["
+        if i == group[-1]:
+            token += "]"
+    tokens.append(token)
+    return tokens
 
 
 def voice_music(
@@ -67,58 +91,30 @@ def voice_music(
     skip_clef: set[int],
 ) -> list[str]:
     """Token stream for one voice, bar checks included."""
-    tokens: list[str] = []
     members_of: dict[int, list[int]] = {}
     for i in indices:
         if tags[i].beam_group is not None and not tags[i].chord_member:
             members_of.setdefault(tags[i].beam_group, []).append(i)
-    stem_state: str | None = None
-    staff_state: int = home_staff
-    current_bar: int | None = None
-    heads: list[int] = [i for i in indices if not tags[i].chord_member]
-    chord_members: dict[int, list[NotatedNote]] = {}
+    chords: dict[int, list[NotatedNote]] = _chord_members(notes, tags, indices)
+    tokens: list[str] = []
+    stem: str | None = None
+    staff: int = home_staff
+    bar: int | None = None
     for i in indices:
         if tags[i].chord_member:
-            head = next(
-                j for j in indices
-                if tags[j].chord_head and notes[j].onset == notes[i].onset
-            )
-            chord_members.setdefault(head, []).append(notes[i])
-    for i in heads:
-        n, t = notes[i], tags[i]
-        if current_bar is not None and n.bar != current_bar:
-            tokens.append("|")
-        current_bar = n.bar
-        if grand_staff and not n.is_rest and t.staff_index != staff_state:
-            tokens.append(f'\\change Staff = "{_STAFF_NAMES[t.staff_index]}"')
-            staff_state = t.staff_index
-        if t.clef_here is not None and i not in skip_clef:
-            tokens.append(f'\\clef "{t.clef_here}"')
-        if n.is_rest:
-            whole_bar: bool = n.duration == geometry.bar_length_of(n.bar)
-            if whole_bar and n.duration in {v for v, _n, _d in SYMBOLS}:
-                tokens.append(f"R{duration_token(n.duration)}")
-            else:
-                tokens.extend(rest_tokens(n.duration))
             continue
-        if t.stem in ("up", "down") and t.stem != stem_state:
-            tokens.append("\\stemUp" if t.stem == "up" else "\\stemDown")
-            stem_state = t.stem
-        group: list[int] = members_of.get(t.beam_group, []) if t.beam_group is not None else []
-        if group and i == group[0] and t.beam_positions is not None:
-            tokens.append(_positions_override(t.beam_positions))
-        left, right = _beam_counts(t.beam_levels)
-        flags: int = _flags_of(n)
-        if group and i != group[0] and left != flags:
-            tokens.append(f"\\set stemLeftBeamCount = #{left}")
-        if group and i != group[-1] and right != flags:
-            tokens.append(f"\\set stemRightBeamCount = #{right}")
-        token: str = _note_token(n, t, chord_members.get(i, []))
-        if group:
-            if i == group[0]:
-                token += "["
-            if i == group[-1]:
-                token += "]"
-        tokens.append(token)
+        n, t = notes[i], tags[i]
+        prefix, stem, staff = _prelude_tokens(
+            n, t, stem, staff, bar, grand_staff, i in skip_clef,
+        )
+        tokens.extend(prefix)
+        bar = n.bar
+        if n.is_rest:
+            tokens.extend(_rest_event(n, geometry))
+            continue
+        group: list[int] = (
+            members_of.get(t.beam_group, []) if t.beam_group is not None else []
+        )
+        tokens.extend(_beam_event(n, t, group, i, chords.get(i, [])))
     tokens.append("|")
     return tokens

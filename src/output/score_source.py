@@ -71,6 +71,7 @@ def _split_one(
             is_rest=False, midi=note.pitch, letter=letter, alter=alter,
             octave=octave, tie_start=i < len(pieces) - 1, tie_stop=i > 0,
             degree=note.degree,
+            ornament=note.ornament if i == 0 else None,
         )
         for i, (onset, value, bar) in enumerate(pieces)
     ]

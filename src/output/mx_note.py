@@ -4,7 +4,8 @@ The child order is schema-significant and fixed: chord? -> pitch|rest ->
 duration -> tie* -> voice -> type -> dot* -> accidental? -> stem -> staff ->
 beam* -> notations? -> lyric*. `<pitch>` is the SOUNDING spelling (step /
 alter / octave fix the staff line); `<accidental>` is the printed GLYPH only
-and never contradicts `<alter>` (asserted).
+and never contradicts `<alter>` (asserted); the composed ornament sign
+becomes `<ornaments>` inside `<notations>`.
 """
 
 from xml.etree.ElementTree import Element, SubElement
@@ -17,18 +18,53 @@ from output.rhythm_split import symbol_for
 from output.score_types import NotatedNote
 
 
-def _rest_display(el: Element, display_step: int | None) -> None:
-    if display_step is None:
+def _pitch_or_rest(
+    el: Element, note: NotatedNote, whole_bar_rest: bool,
+    rest_display_step: int | None,
+) -> None:
+    if note.is_rest:
+        rest: Element = SubElement(
+            el, "rest", {"measure": "yes"} if whole_bar_rest else {},
+        )
+        if not whole_bar_rest and rest_display_step is not None:
+            sub(rest, "display-step", LETTERS[rest_display_step % 7])
+            sub(rest, "display-octave", str(rest_display_step // 7))
         return
-    sub(el, "display-step", LETTERS[display_step % 7])
-    sub(el, "display-octave", str(display_step // 7))
+    pitch: Element = SubElement(el, "pitch")
+    sub(pitch, "step", note.letter)
+    if note.alter != 0:
+        sub(pitch, "alter", str(note.alter))
+    sub(pitch, "octave", str(note.octave))
 
 
-def _ties(parent: Element, note: NotatedNote) -> None:
+def _glyph(el: Element, note: NotatedNote, tag: LayoutTag) -> None:
+    if tag.accidental is None:
+        return
+    assert note.is_rest is False and tag.accidental == GLYPH[note.alter], (
+        f"<accidental> {tag.accidental} contradicts <alter> {note.alter} "
+        f"at onset {note.onset}"
+    )
+    attrs: dict[str, str] = (
+        {"cautionary": "yes", "parentheses": "yes"} if tag.courtesy else {}
+    )
+    sub(el, "accidental", tag.accidental, **attrs)
+
+
+def _notations(el: Element, note: NotatedNote, tag: LayoutTag) -> None:
+    if not (note.tie_start or note.tie_stop or note.ornament is not None):
+        return
+    notations: Element = SubElement(el, "notations")
+    placement: str = "above" if tag.stem == "down" else "below"
     if note.tie_stop:
-        SubElement(parent, "tie", {"type": "stop"})
+        SubElement(notations, "tied", {"type": "stop"})
     if note.tie_start:
-        SubElement(parent, "tie", {"type": "start"})
+        SubElement(notations, "tied", {"type": "start", "placement": placement})
+    if note.ornament is not None:
+        assert note.ornament == "trill", (
+            f"no MusicXML mapping for ornament {note.ornament!r} yet"
+        )
+        ornaments: Element = SubElement(notations, "ornaments")
+        SubElement(ornaments, "trill-mark")
 
 
 def build_note(
@@ -43,47 +79,29 @@ def build_note(
     el: Element = Element("note")
     if tag.chord_member:
         SubElement(el, "chord")
-    if note.is_rest:
-        rest: Element = SubElement(
-            el, "rest", {"measure": "yes"} if whole_bar_rest else {},
-        )
-        if not whole_bar_rest:
-            _rest_display(rest, rest_display_step)
-    else:
-        pitch: Element = SubElement(el, "pitch")
-        sub(pitch, "step", note.letter)
-        if note.alter != 0:
-            sub(pitch, "alter", str(note.alter))
-        sub(pitch, "octave", str(note.octave))
+    _pitch_or_rest(el, note, whole_bar_rest, rest_display_step)
     sub(el, "duration", str(duration_to_divisions(note.duration)))
-    _ties(el, note)
+    if note.tie_stop:
+        SubElement(el, "tie", {"type": "stop"})
+    if note.tie_start:
+        SubElement(el, "tie", {"type": "start"})
     sub(el, "voice", str(tag.voice_number))
     if not whole_bar_rest:
         type_name, dots = symbol_for(note.duration)
         sub(el, "type", type_name)
         for _ in range(dots):
             SubElement(el, "dot")
-    if tag.accidental is not None:
-        assert note.is_rest is False and tag.accidental == GLYPH[note.alter], (
-            f"<accidental> {tag.accidental} contradicts <alter> {note.alter} "
-            f"at onset {note.onset}"
-        )
-        attrs: dict[str, str] = {"cautionary": "yes", "parentheses": "yes"} if tag.courtesy else {}
-        sub(el, "accidental", tag.accidental, **attrs)
+    _glyph(el, note, tag)
     if not note.is_rest and tag.stem != "none":
         sub(el, "stem", tag.stem)
     if grand_staff:
         sub(el, "staff", str(tag.staff_index))
     for bl in tag.beam_levels:
-        role: str = {"forward-hook": "forward hook", "backward-hook": "backward hook"}.get(bl.role, bl.role)
+        role: str = {
+            "forward-hook": "forward hook", "backward-hook": "backward hook",
+        }.get(bl.role, bl.role)
         sub(el, "beam", role, number=str(bl.level))
-    if note.tie_start or note.tie_stop:
-        notations: Element = SubElement(el, "notations")
-        placement: str = "above" if tag.stem == "down" else "below"
-        if note.tie_stop:
-            SubElement(notations, "tied", {"type": "stop"})
-        if note.tie_start:
-            SubElement(notations, "tied", {"type": "start", "placement": placement})
+    _notations(el, note, tag)
     if degree_lyric and not note.is_rest:
         lyric: Element = SubElement(el, "lyric", {"number": "1"})
         sub(lyric, "text", str(note.degree))

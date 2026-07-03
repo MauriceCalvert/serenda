@@ -195,7 +195,7 @@ def main() -> None:
             report.extend(_describe(mid, target))
             report.append(_held_note_cc_shape(mid, target))
             report.extend(main_describe_extra(mid, target))
-    print("\n".join(report))
+    sys.stdout.write("\n".join(report) + "\n")  # the CLI report IS the product
 
 
 if __name__ == "__main__":

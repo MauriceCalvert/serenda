@@ -50,7 +50,10 @@ def main() -> int:
             for f in result.faults
         ],
         "note_path": str(result.note_path),
-        "mid_path": str(result.mid_path),
+        # The lab auditions the PERFORMANCE render (X.human.mid); the score
+        # render (X.mid) is the mechanical playback of the page.
+        "mid_path": str(result.human_mid_path or result.mid_path),
+        "score_mid_path": str(result.mid_path),
         "trace_path": str(result.trace_path),
     }
     Path(args["result_path"]).write_text(json.dumps(payload), encoding="utf-8")

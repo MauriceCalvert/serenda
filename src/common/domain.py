@@ -73,6 +73,10 @@ class Note:
     duration: Fraction  # WHOLE-NOTE units; must be > 0
     voice:    int       # 0-based
     degree:   int       # 1-based diatonic degree in the local key
+    # Composed ornament SIGN (VALID_ORNAMENTS) or None. Planner-owned
+    # (operator ruling 2026-07-03): the writers engrave it, never invent it;
+    # the .note/.mid writers ignore it (a sign is realised by the player).
+    ornament: str | None = None
 
 
 @dataclass(frozen=True)

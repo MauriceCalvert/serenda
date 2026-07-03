@@ -22,8 +22,11 @@ import yaml
 
 from common.constants import (
     CADENCE_SUSPENSION_TYPES,
+    CADENCE_TELL_TRILL,
     CADENCE_TEMPLATE_FOR_TYPE,
     CADENCE_TYPES,
+    ORNAMENT_TRILL,
+    TRILL_WRITTEN_OUT_TEMPLATES,
 )
 from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
 from theory.grid_harmony import spell_lines
@@ -278,15 +281,34 @@ def render_cadence(
             mode=mode,
         )
 
+    # The cadential-trill TELL is realised here (operator ruling 2026-07-03:
+    # ornaments are composed, never invented by the writers): the trillata
+    # template writes the trill OUT in notes; any other drawn template
+    # carries it as a SIGN on the soprano's penultimate note -- the one
+    # resolving over the dominant into the close.
+    sign_trill: bool = (
+        CADENCE_TELL_TRILL in spec.tells
+        and template.name not in TRILL_WRITTEN_OUT_TEMPLATES
+    )
+    if sign_trill:
+        assert len(sop_raw) >= 2, (
+            f"template {template.name!r} has {len(sop_raw)} soprano notes -- "
+            f"a cadential trill needs a penultimate note to sit on"
+        )
     notes: list[Note] = []
     for raw, pitches, voice in (
         (sop_raw, sop_pitches, soprano_voice),
         (bass_raw, bass_pitches, bass_voice),
     ):
-        for (onset, _nat, degree, dur), pitch in zip(raw, pitches):
+        for k, ((onset, _nat, degree, dur), pitch) in enumerate(zip(raw, pitches)):
+            ornament: str | None = (
+                ORNAMENT_TRILL
+                if sign_trill and voice == soprano_voice and k == len(sop_raw) - 2
+                else None
+            )
             notes.append(Note(
                 pitch=pitch, onset=onset, duration=dur,
-                voice=voice, degree=degree,
+                voice=voice, degree=degree, ornament=ornament,
             ))
 
     # R016: the time-window contract, asserted before returning.

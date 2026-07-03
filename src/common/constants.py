@@ -297,6 +297,17 @@ CADENCE_STRENGTH_FINAL: int = 5
 CADENCE_STRENGTH_MIN: int = 1
 CADENCE_STRENGTH_MAX: int = 5
 
+# Ornament SIGNS a composed note may carry (operator ruling 2026-07-03:
+# performance signs are COMPOSED, never invented by the writers; "trills are
+# either written out or absent -- if they should be there, it's the planner's
+# job"). The cadence renderer realises the cadential-trill TELL as a sign
+# exactly when the drawn template does not write the trill out in notes.
+ORNAMENT_TRILL: str = "trill"
+VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL})
+# Templates whose figuration already WRITES OUT the cadential trill: signing
+# those would sound the trill twice.
+TRILL_WRITTEN_OUT_TEMPLATES: frozenset[str] = frozenset({"cadenza_trillata"})
+
 # Period "tells" (ornaments) a cadence may carry.
 CADENCE_TELL_SUSPENSION_4_3: str = "suspension-4-3"
 CADENCE_TELL_TRILL: str = "cadential-trill"
