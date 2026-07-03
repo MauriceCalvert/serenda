@@ -195,13 +195,12 @@ either written out or absent; if they should be there, it's the planner's
 job" — the notation layer stays faithful to the surface (D008) and never
 invents signs. The gap is therefore PLANNER work, in taste order:
 
-1. **Ornament plan.** The cadence policy already DECIDES `cadential-trill`
-   (tells), but the tell only sounds when the trillata template writes it
-   out; on a plain template it is inert — the page shows nothing where the
-   policy wanted a trill. Give the planner an ornament pass: realise a tell
-   either written-out (template) or as a SIGN carried on the note (a
-   planner-owned `ornament` field the writers engrave as `tr`). Mordents on
-   long opening notes are the same mechanism.
+1. **Ornament plan — FIRST SLICE BUILT (2026-07-03).** `Note.ornament`
+   (planner-owned, VALID_ORNAMENTS) + the cadence renderer realises the
+   `cadential-trill` tell as a sign on the soprano's penultimate note when
+   the drawn template does not write it out — every final PAC now closes
+   with its trill, written out or signed. REMAINING: mordents on long
+   opening notes (same mechanism, needs a planner rule for WHERE).
 2. **Sparse articulation slurs.** Bach autographs slur paired sigh figures
    and some triplet groups — a voice-leading statement, so composed, not
    editorial carpet. Needs a slur field on the surface + planner rules.

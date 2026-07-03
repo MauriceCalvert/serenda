@@ -12,6 +12,7 @@ instance, so a malformed record never reaches a writer.
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import VALID_ORNAMENTS
 from common.domain import Scoring
 from output.pitch_letters import midi_of
 
@@ -39,6 +40,8 @@ class NotatedNote:
     tie_stop:  bool      # tied FROM the previous one
     degree:    int = 0   # 1-based degree in the local key (analytical lyric
                          # line 1, S5.11); 0 if is_rest
+    ornament:  str | None = None  # composed sign (VALID_ORNAMENTS); engraved
+                                  # at the sound's attack, never on a rest
 
     def __post_init__(self) -> None:
         assert self.duration > 0, (
@@ -50,12 +53,17 @@ class NotatedNote:
                 self.midi == -1 and self.letter == ""
                 and self.alter == 0 and self.octave == 0 and self.degree == 0
                 and not self.tie_start and not self.tie_stop
+                and self.ornament is None
             ), (
                 f"rest at onset {self.onset} (voice {self.voice}) carries "
                 f"pitch/tie fields -- rests use the sentinel midi=-1, "
                 f"letter='', alter=0, octave=0, degree=0, no ties"
             )
             return
+        assert self.ornament is None or self.ornament in VALID_ORNAMENTS, (
+            f"note at onset {self.onset} (voice {self.voice}): unknown "
+            f"ornament {self.ornament!r}; expected one of {sorted(VALID_ORNAMENTS)}"
+        )
         assert 1 <= self.degree <= 7, (
             f"note at onset {self.onset} (voice {self.voice}): degree "
             f"{self.degree} outside [1, 7]"

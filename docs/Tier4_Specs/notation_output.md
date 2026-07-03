@@ -1211,9 +1211,19 @@ beat-revealing split as the episode renderer (A007 -- reuse, do not fork).
   (longer = flatter), bending around obstacles -- the engine draws them; the
   writer must never emit a tie where a slur belongs or vice versa.
 
-Where the source carries no articulation/ornament data (the common Baroque
-urtext case), the writer emits none -- an unmarked page is correct, not a gap
-(mirrors the #0065 unmarked-tempo principle).
+Where the source carries no articulation/ornament data, the writer emits
+none -- an unmarked page is correct, not a gap. **Composed ornament signs
+(added 2026-07-03, operator ruling "trills are either written out or absent;
+if they should be there, it's the planner's job"):** `common.domain.Note`
+carries a planner-owned `ornament` field (`VALID_ORNAMENTS`); the cadence
+renderer realises the cadence policy's `cadential-trill` TELL as a sign on
+the soprano's penultimate note exactly when the drawn template does not
+write the trill out (`TRILL_WRITTEN_OUT_TEMPLATES`), so every final PAC
+closes with its trill -- written out or signed, never doubled, never
+invented at the writer. The sign rides the sound's attack piece through the
+beat-revealing split and is engraved as `<ornaments><trill-mark/>` /
+`	rill`. The `.note`/`.mid` writers ignore it (a sign is realised by the
+player), so the engraved-corpus bytes stand.
 
 ---
 

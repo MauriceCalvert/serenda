@@ -1,5 +1,23 @@
 # Completed
 
+## 2026-07-03 (22:31) — Ornament plan slice 1: cadential-trill tell realised as a composed sign
+
+Operator "go" on the ornament plan. Note gains a planner-owned `ornament`
+field (VALID_ORNAMENTS, default None -- every construction site and the
+.note/.mid writers untouched, corpus bytes stand). The cadence renderer now
+realises the cadence policy's cadential-trill TELL: the trillata template
+keeps writing the trill out; ANY other drawn template signs the soprano's
+penultimate note (the one resolving over the dominant) with ornament=trill.
+Since the policy attaches the tell to every strength-5 authentic close,
+every piece's final PAC now ends with its Bach trill -- written out or
+signed, never doubled, never invented at the writer (D008 intact: the sign
+is composed). Notation carriage: NotatedNote.ornament (attack piece only
+through the tie split; rests reject it), MusicXML <ornaments><trill-mark/>,
+LilyPond \trill. 8 new fixtures (notation_ornament_test.py) + full battery
+132 green; all four pieces re-rendered, PDFs in D:/Downloads/serenda-
+notation (see the minuet's closing bar). Spec S8 + todo reconciled in the
+same commit. Worktree notation-polish still KEPT. runtests.cmd pending.
+
 ## 2026-07-03 (22:22) — Page-2 top air; performer hints ruled planner-side
 
 Operator round 3: (1) later pages needed air between the running header and
