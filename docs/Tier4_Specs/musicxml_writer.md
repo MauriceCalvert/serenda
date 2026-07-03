@@ -1,3 +1,9 @@
+> **SUPERSEDED (2026-07-03)** by [`notation_output.md`](notation_output.md) --
+> the complete publication-grade MusicXML + LilyPond spec. This file describes the
+> original dumb serialiser (voice->part, sharps-only spelling) and is kept only for
+> the divisions/lyric-contract detail the new spec still references. Do not build from
+> this file.
+
 # Spec: musicxml_writer.py
 
 **Responsibility:** Write a `.musicxml` file for notation viewing
