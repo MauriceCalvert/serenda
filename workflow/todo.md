@@ -187,6 +187,32 @@ RULED-OUT Markov-constraints) are in the same Tier3_Design folder.
 DO NOT START until SATB / four-part writing is nailed down (operator,
 2026-06-20). This is fruit for a future version.
 
+## Performer hints are COMPOSED, not engraved (operator ruling 2026-07-03)
+
+The engraved pages read sterile next to a real Bach urtext because the
+composed surface carries no performance speech. Operator ruling: "trills are
+either written out or absent; if they should be there, it's the planner's
+job" — the notation layer stays faithful to the surface (D008) and never
+invents signs. The gap is therefore PLANNER work, in taste order:
+
+1. **Ornament plan.** The cadence policy already DECIDES `cadential-trill`
+   (tells), but the tell only sounds when the trillata template writes it
+   out; on a plain template it is inert — the page shows nothing where the
+   policy wanted a trill. Give the planner an ornament pass: realise a tell
+   either written-out (template) or as a SIGN carried on the note (a
+   planner-owned `ornament` field the writers engrave as `tr`). Mordents on
+   long opening notes are the same mechanism.
+2. **Sparse articulation slurs.** Bach autographs slur paired sigh figures
+   and some triplet groups — a voice-leading statement, so composed, not
+   editorial carpet. Needs a slur field on the surface + planner rules.
+3. **Final fermata.** Bach closes nearly every piece with one; the planner
+   marks the final chord, the writers engrave the sign.
+4. Dynamics: NONE for harpsichord (authentic); revisit only for consort.
+
+The writers already engrave any of these the moment the surface carries
+them (S5.7/S8 element contracts are specced and the sign vocabulary is in
+place in the spec; per-note fields + planner rules are the missing half).
+
 ## Notation output — MusicXML / LilyPond (BUILT 2026-07-03)
 
 Built to rung 4 of `docs/Tier4_Specs/notation_output.md` (which supersedes

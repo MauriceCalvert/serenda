@@ -81,6 +81,9 @@ class CheckSkeleton:
         assert "markup-system-spacing.basic-distance" in text, (
             "the title needs air below it (operator, 2026-07-03)"
         )
+        assert "top-system-spacing.basic-distance" in text, (
+            "later pages need air above the first system too"
+        )
 
     def check_compound_tempo_dotted_quarter(self, tmp_path) -> None:
         notes = [

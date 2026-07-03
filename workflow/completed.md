@@ -1,5 +1,17 @@
 # Completed
 
+## 2026-07-03 (22:22) — Page-2 top air; performer hints ruled planner-side
+
+Operator round 3: (1) later pages needed air between the running header and
+the first system -- top-system-spacing (basic-distance 16, padding 5) added
+to the LilyPond paper block, all four PDFs re-rendered. (2) "Sterile" pages:
+operator ruled the notation layer never invents performance signs ("trills
+are either written out or absent; if they should be there, it's the
+planner's job") -- the tr-sign idea is dead at the writer; a planner-side
+work item (ornament plan realising the existing cadence TELLS as signs or
+written-out figures, sparse composed slurs, final fermata) is filed in
+workflow/todo.md. Worktree notation-polish still KEPT unpruned.
+
 ## 2026-07-03 (22:20) — 8th-note figures removed by ruling; #0120 implemented
 
 ï»¿Operator ruling on the Tier-2 renders: the slowed 8th sections are "not
