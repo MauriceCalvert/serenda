@@ -414,10 +414,19 @@ Per voice, two-stage register sweep (the hard part of #0064):
    current staff and prints with a ledger line. This kills flicker on a note
    that merely brushes the divide.
 3. A note firmly on the other side of the dead-band opens a candidate
-   excursion. The excursion COMMITS a migration (and a clef change / staff
-   move) only when EITHER its contiguous span >= `min_dwell` (a duration) OR
-   its ledger-line count would exceed `config.ledger_limit` (a count) --
-   whichever fires first. Otherwise the run is absorbed back to the home staff
+   excursion. A committed excursion always MOVES STAFF (amended 2026-07-03,
+   operator: the occupied-destination clef-change realisation read horribly
+   twice; register distribution and staff SHARING with opposed stems -- the
+   very case this section's voice numbering defines -- do all the work, and
+   whole-bar rests never migrate so the vacated staff shows them; bars both
+   voices vacate get a shared-projection filler rest,
+   `staff_layout.vacant_bars`). The excursion COMMITS only when EITHER it
+   is a sustained PASSAGE -- contiguous span >=
+   `min_dwell` AND at least `NOTATION_MIN_RUN_NOTES` firmly-far notes
+   (amended 2026-07-03: duration alone let ONE half note a step past the
+   divide commit a clef event; a single note is ledger-line writing whatever
+   its length) -- OR its ledger-line count would exceed
+   `config.ledger_limit` (a count). Otherwise the run is absorbed back to the home staff
    (ledger lines + stem direction do the work). A single passing note above
    middle C stays home; a sustained run, or a short run that would pile past
    `ledger_limit` ledger lines, migrates. This is where the "beyond N ledger
@@ -1150,10 +1159,12 @@ quantised slope (section 3.6).
 1/16)` plus `uniform-stretching = ##t` gives the even engraved horizontal
 rhythm; `NoteSpacing.space-to-barline` tunes the pre-barline gap. Emmentaler
 (LilyPond's plate-engraving music font) is the default and is WHY the output
-reads as engraved -- keep it. For the urtext text look, set a concrete period
-serif via `\paper { #(define fonts (make-pango-font-tree "Edwin" ... ))}` (Edwin
-is LilyPond's bundled urtext-grade serif, so no external font/CSP dependency);
-do not leave it default. `\paper` justifies systems (`ragged-right = ##f`),
+reads as engraved -- keep it. The TEXT face (amended by operator ruling
+2026-07-03, supersedes the draft's Edwin serif): `NOTATION_TEXT_FONT`
+("Optima nova LT Pro Light") at NORMAL weight, set via `set-global-fonts`
+plus a normal-weight `bookTitleMarkup` (the stock titling is bold); the
+MusicXML backend carries the same face in `<defaults><word-font>` and on
+every positioned credit so both renders agree. `\paper` justifies systems (`ragged-right = ##f`),
 `\version`-pinned page furniture.
 
 ---

@@ -859,6 +859,11 @@ MIDDLE_C: int = 60
 # the functional core stays pure (A008).
 NOTATION_COMPOSER: str = "AMC"
 
+# The page text face, BOTH backends (operator ruling 2026-07-03: no bold
+# Times-ish titling -- Optima at normal weight). The exact installed family
+# name; Pango/fontconfig and MuseScore resolve it by this string.
+NOTATION_TEXT_FONT: str = "Optima nova LT Pro Light"
+
 # Publication-notation opt-in (notation_output.md): when True, compose() also
 # engraves .musicxml + .ly beside the .note/.mid. Default off so the corpus
 # paths and the byte-identity guard are untouched; the env override flips it
@@ -891,6 +896,12 @@ NOTATION_MIN_DWELL: Fraction = Fraction(1, 2)
 # Ledger-line count that forces a migration regardless of dwell: a short run
 # piling past this many ledger lines reads worse than a staff change.
 NOTATION_LEDGER_LIMIT: int = 3
+
+# The dwell trigger fires only for a PASSAGE: at least this many firmly-far
+# notes in the run (operator, 2026-07-03: a single sustained note a step past
+# the divide is ledger-line writing -- a clef event for ONE note is the
+# horrible switch). Depth still escapes via NOTATION_LEDGER_LIMIT.
+NOTATION_MIN_RUN_NOTES: int = 3
 
 # Beam-slope quantum (staff spaces): slopes snap to multiples of this and are
 # capped at NOTATION_SLOPE_CAP staff spaces total, so a run climbing an

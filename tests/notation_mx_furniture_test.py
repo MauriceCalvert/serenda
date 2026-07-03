@@ -38,6 +38,9 @@ class CheckFurniture:
                  for c in root.findall("credit")}
         assert types["composer"] == "AMC"
         assert types["subtitle"] == "Harpsichord", "the instrument line"
+        for credit in root.findall("credit/credit-words"):
+            assert credit.get("font-weight") == "normal", "no bold titling"
+            assert credit.get("font-family") == "Optima nova LT Pro Light"
         assert "in C" in types["title"]
 
     def check_simple_metre_tempo_beat_unit(self, tmp_path) -> None:

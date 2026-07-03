@@ -26,13 +26,11 @@ def check_staff_and_stem_rules(
                 ledgers = ledger_lines(
                     home_clef, staff_step(notes[b].letter, notes[b].octave),
                 )
-                assert (
-                    notes[b].duration >= config.min_dwell
-                    or ledgers > config.ledger_limit
-                ), (
-                    f"REJECT flicker staff: single passing note at onset "
-                    f"{notes[b].onset} (voice {voice}) migrated with dwell "
-                    f"{notes[b].duration} and only {ledgers} ledger lines"
+                assert ledgers > config.ledger_limit, (
+                    f"REJECT flicker staff: single note at onset "
+                    f"{notes[b].onset} (voice {voice}) migrated with only "
+                    f"{ledgers} ledger lines -- one note is never a passage, "
+                    f"whatever its duration"
                 )
     by_attack: dict[tuple, dict[int, list[int]]] = {}
     for i, n in enumerate(notes):

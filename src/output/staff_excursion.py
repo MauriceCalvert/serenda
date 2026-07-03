@@ -10,6 +10,8 @@ work, and a single passing note never flickers across the staves.
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import NOTATION_MIN_RUN_NOTES
+
 from output.pitch_letters import staff_step
 from output.score_types import NotatedNote
 from output.staff_geometry import default_clef, ledger_lines
@@ -76,7 +78,11 @@ def committed_excursions(
 ) -> list[Excursion]:
     """Committed excursions of one voice, over its sounding-note indices.
 
-    A CANDIDATE run is sustained only by notes FIRMLY on the far side. A
+    The dwell trigger fires only for a PASSAGE -- min_dwell of time AND at
+    least NOTATION_MIN_RUN_NOTES firmly-far notes; one sustained note a step
+    past the divide is ledger-line writing, never a clef event (the bar-20
+    half-note REJECT). A CANDIDATE run is sustained only by notes FIRMLY on
+    the far side. A
     dead-band note stays on the current staff -- which, before commitment,
     is still HOME -- so ambiguity ends the candidacy rather than feeding it
     (the fix for the one-low-note-plus-hovering-tail false excursion: a
@@ -110,15 +116,24 @@ def committed_excursions(
         if bridges:
             run.append(i)
             continue
-        first, last = notes[run[0]], notes[run[-1]]
-        span: Fraction = last.onset + last.duration - first.onset
-        piled: bool = any(
-            ledger_lines(home_clef, staff_step(notes[j].letter, notes[j].octave))
-            > ledger_limit
-            for j in run
-            if sides[j] == -home_dir
-        )
-        if span >= min_dwell or piled:
+        if _commits(notes, run, sides, home_dir, home_clef, min_dwell, ledger_limit):
             out.append(Excursion(first=run[0], last=run[-1]))
         run = []  # the line came back: home-side or settled in the dead band
     return out
+
+
+def _commits(
+    notes: tuple[NotatedNote, ...], run: list[int], sides: dict[int, int],
+    home_dir: int, home_clef: str, min_dwell: Fraction, ledger_limit: int,
+) -> bool:
+    """Does a closed candidate run earn its migration? A sustained PASSAGE
+    (min_dwell of time AND enough firmly-far notes) or piled ledgers."""
+    first, last = notes[run[0]], notes[run[-1]]
+    span: Fraction = last.onset + last.duration - first.onset
+    far: list[int] = [j for j in run if sides[j] == -home_dir]
+    piled: bool = any(
+        ledger_lines(home_clef, staff_step(notes[j].letter, notes[j].octave))
+        > ledger_limit
+        for j in far
+    )
+    return piled or (span >= min_dwell and len(far) >= NOTATION_MIN_RUN_NOTES)

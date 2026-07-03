@@ -1,0 +1,126 @@
+"""A2 stem and A3 beam fixtures (S11.1-11.2; split from
+notation_layout_test for M008)."""
+
+from fractions import Fraction
+
+import pytest
+
+from common.testing.dto_builders import a_brief, a_grid, a_instrument, a_note, a_scoring, a_slot
+from tests.notation_layout_test import (
+    _HIGH,
+    _HIGH_DEG,
+    _LOW,
+    _LOW_DEG,
+    _resolve,
+    _sixteenths,
+    _two_voice_bar,
+)
+
+_f = Fraction
+
+
+class CheckStems:
+    def check_solo_stems_by_middle_line(self) -> None:
+        notes = [
+            a_note(pitch=79, onset=_f(0), duration=_f(1, 4), voice=0, degree=5),
+            a_note(pitch=67, onset=_f(1, 4), duration=_f(1, 4), voice=0, degree=5),
+        ]
+        stream, _, tags, _ = _resolve(notes)
+        sounding = [t.stem for n, t in zip(stream, tags) if not n.is_rest and n.voice == 0]
+        assert sounding == ["down", "up"]
+
+    def check_crossing_opposes_by_physical_position(self) -> None:
+        # Two voices native to ONE staff; the 'lower' voice crosses above.
+        high_scoring = a_scoring(assignments={
+            0: a_instrument(name="rh", body="harpsichord"),
+            1: a_instrument(name="rh2", body="harpsichord"),
+        }, preferences={0: "high", 1: "high"})
+        notes = [
+            a_note(pitch=72, onset=_f(0), duration=_f(1, 4), voice=0, degree=1),
+            a_note(pitch=67, onset=_f(0), duration=_f(1, 4), voice=1, degree=5),
+            a_note(pitch=72, onset=_f(1, 4), duration=_f(1, 4), voice=0, degree=1),
+            a_note(pitch=76, onset=_f(1, 4), duration=_f(1, 4), voice=1, degree=3),
+        ]
+        stream, _, tags, _ = _resolve(notes, scoring=high_scoring, total_bars=1)
+        by_key = {
+            (n.voice, n.onset): t.stem
+            for n, t in zip(stream, tags) if not n.is_rest
+        }
+        assert by_key[(0, _f(0))] == "up" and by_key[(1, _f(0))] == "down"
+        assert by_key[(0, _f(1, 4))] == "down" and by_key[(1, _f(1, 4))] == "up", (
+            "the crossing voice is physically higher: stems read register, "
+            "not identity"
+        )
+
+    def check_whole_note_has_no_stem(self) -> None:
+        notes = [a_note(pitch=72, duration=_f(1), voice=0, degree=1)]
+        stream, _, tags, _ = _resolve(notes, total_bars=1)
+        [t] = [t for n, t in zip(stream, tags) if not n.is_rest]
+        assert t.stem == "none"
+
+
+class CheckBeams:
+    def check_half_bar_primary_with_per_beat_secondary(self) -> None:
+        stream, _, tags, _ = _resolve(_two_voice_bar())
+        v0 = [(n, t) for n, t in zip(stream, tags) if n.voice == 0 and not n.is_rest]
+        groups = {t.beam_group for _, t in v0}
+        assert len(groups) == 2, f"4/4 sixteenths beam in TWO half-bar groups, got {len(groups)}"
+        first = [t for n, t in v0 if n.onset < _f(1, 2)]
+        roles1 = [next(bl.role for bl in t.beam_levels if bl.level == 1) for t in first]
+        assert roles1 == ["begin"] + ["continue"] * 6 + ["end"]
+        roles2 = [next(bl.role for bl in t.beam_levels if bl.level == 2) for t in first]
+        assert roles2 == ["begin", "continue", "continue", "end"] * 2, (
+            "the sixteenth beam must break at each beat inside the half-bar"
+        )
+
+    def check_lone_beamable_note_is_unbeamed(self) -> None:
+        notes = [
+            a_note(pitch=72, onset=_f(0), duration=_f(1, 4), voice=0, degree=1),
+            a_note(pitch=74, onset=_f(1, 4), duration=_f(1, 8), voice=0, degree=2),
+            a_note(pitch=76, onset=_f(1, 2), duration=_f(1, 4), voice=0, degree=3),
+        ]
+        stream, _, tags, _ = _resolve(notes, total_bars=1)
+        eighth = [t for n, t in zip(stream, tags) if not n.is_rest and n.duration == _f(1, 8)]
+        assert eighth[0].beam_group is None and eighth[0].beam_levels == ()
+
+    def check_beamlet_hooks_point_into_their_beat(self) -> None:
+        notes = [
+            a_note(pitch=72, onset=_f(0), duration=_f(3, 16), voice=0, degree=1),
+            a_note(pitch=74, onset=_f(3, 16), duration=_f(1, 16), voice=0, degree=2),
+            a_note(pitch=76, onset=_f(1, 4), duration=_f(1, 16), voice=0, degree=3),
+            a_note(pitch=77, onset=_f(5, 16), duration=_f(3, 16), voice=0, degree=4),
+        ]
+        stream, _, tags, _ = _resolve(notes, total_bars=1)
+        v0 = [(n, t) for n, t in zip(stream, tags) if not n.is_rest]
+        hooks = {
+            n.onset: next((bl.role for bl in t.beam_levels if bl.level == 2), None)
+            for n, t in v0
+        }
+        assert hooks[_f(3, 16)] == "backward-hook"
+        assert hooks[_f(1, 4)] == "forward-hook"
+
+    def check_rest_within_beat_does_not_break_the_beam(self) -> None:
+        notes = [
+            a_note(pitch=72, onset=_f(0), duration=_f(1, 16), voice=0, degree=1),
+            a_note(pitch=74, onset=_f(1, 8), duration=_f(1, 16), voice=0, degree=2),
+            a_note(pitch=76, onset=_f(3, 16), duration=_f(1, 16), voice=0, degree=3),
+        ]
+        stream, _, tags, _ = _resolve(notes, total_bars=1)
+        groups = {
+            t.beam_group for n, t in zip(stream, tags)
+            if not n.is_rest and n.voice == 0
+        }
+        assert len(groups) == 1 and None not in groups
+
+    def check_cross_staff_group_flagged_with_quantised_positions(self) -> None:
+        # A half-bar group whose tail has migrated: staves differ inside one beam.
+        notes = _sixteenths(1, _f(0), 4, _LOW, _LOW_DEG)
+        notes += _sixteenths(1, _f(1, 4), 12, [64, 65, 67, 69, 71, 69, 67, 65],
+                             [3, 4, 5, 6, 7, 6, 5, 4])
+        stream, header, tags, config = _resolve(notes)
+        crossed = [t for n, t in zip(stream, tags)
+                   if not n.is_rest and n.onset < _f(1, 2) and t.beam_group is not None]
+        staves = {t.staff_index for t in crossed}
+        if len(staves) > 1:
+            assert all(t.cross_staff for t in crossed)
+            assert all(t.beam_positions is not None for t in crossed)

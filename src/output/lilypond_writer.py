@@ -13,46 +13,46 @@ from pathlib import Path
 
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
-from output.ly_score_frame import (
-    LAYOUT_BLOCK,
-    VOICE_PREAMBLE,
-    file_preamble,
-    global_spine,
-)
+from output.ly_score_frame import LAYOUT_BLOCK, file_preamble, global_spine
+from output.ly_staves import filler_tokens, staff_block
 from output.ly_voice import voice_music
+from output.staff_layout import vacant_bars
 from output.score_types import NotatedNote, ScoreHeader
 
 
-def _wrap(tokens: list[str], indent: int) -> list[str]:
-    lines: list[str] = []
-    current: list[str] = []
-    for token in tokens:
-        current.append(token)
-        if token == "|" or sum(len(t) + 1 for t in current) > 72:
-            lines.append(" " * indent + " ".join(current))
-            current = []
-    if current:
-        lines.append(" " * indent + " ".join(current))
-    return lines
+def _voice_homes(
+    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+    voices: list[int],
+) -> dict[int, int]:
+    """Each voice's majority staff -- the context its LilyPond Voice lives
+    in (a projection of A1's tags, not a re-decision)."""
+    homes: dict[int, int] = {}
+    for v in voices:
+        staves: list[int] = [
+            tags[i].staff_index for i, n in enumerate(notes) if n.voice == v
+        ]
+        homes[v] = max(set(staves), key=staves.count) if staves else 1
+    return homes
 
 
-def _staff_block(
-    name: str, voice_blocks: list[list[str]], clef: str | None,
-) -> list[str]:
-    lines: list[str] = [f'    \\new Staff = "{name}" <<', "      \\global"]
-    two: bool = len(voice_blocks) == 2
-    for k, tokens in enumerate(voice_blocks):
-        body: list[str] = list(VOICE_PREAMBLE)
-        if clef is not None:
-            body.append(f'\\clef "{clef}"')
-        if two:
-            body.append("\\voiceOne" if k == 0 else "\\voiceTwo")
-        body.extend(tokens)
-        lines.append(f'      \\new Voice = "{name}v{k}" {{')
-        lines.extend(_wrap(body, indent=8))
-        lines.append("      }")
-    lines.append("    >>")
-    return lines
+def _opening_clefs(
+    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+    voices: list[int],
+) -> tuple[dict[int, str], set[int]]:
+    """one_per_voice: each part's opening clef (A1 marks it as clef_here on
+    the first sounding note; the writer consumes it there)."""
+    skip_clef: set[int] = set()
+    clefs: dict[int, str] = {}
+    for v in voices:
+        first: int | None = next(
+            (i for i, n in enumerate(notes)
+             if n.voice == v and not n.is_rest), None,
+        )
+        clefs[v] = "treble"
+        if first is not None and tags[first].clef_here is not None:
+            clefs[v] = tags[first].clef_here
+            skip_clef.add(first)
+    return clefs, skip_clef
 
 
 def write_lilypond(
@@ -71,24 +71,11 @@ def write_lilypond(
     )
     grand: bool = config.policy == "grand_staff"
     voices: list[int] = sorted(header.scoring.assignments)
-    homes: dict[int, int] = {}
-    for v in voices:
-        staves: list[int] = [
-            tags[i].staff_index for i, n in enumerate(notes) if n.voice == v
-        ]
-        homes[v] = max(set(staves), key=staves.count) if staves else 1
-    skip_clef: set[int] = set()
+    homes: dict[int, int] = _voice_homes(notes, tags, voices)
     opening_clefs: dict[int, str] = {}
+    skip_clef: set[int] = set()
     if not grand:
-        for v in voices:
-            first: int | None = next(
-                (i for i, n in enumerate(notes)
-                 if n.voice == v and not n.is_rest), None,
-            )
-            opening_clefs[v] = "treble"
-            if first is not None and tags[first].clef_here is not None:
-                opening_clefs[v] = tags[first].clef_here
-                skip_clef.add(first)
+        opening_clefs, skip_clef = _opening_clefs(notes, tags, voices)
     music: dict[int, list[str]] = {
         v: voice_music(
             notes=notes, tags=tags,
@@ -102,17 +89,33 @@ def write_lilypond(
     lines.extend(global_spine(header, geometry))
     lines.extend(["", "\\score {"])
     if grand:
-        lines.append("  \\new PianoStaff <<")
-        for staff, name, clef in ((1, "up", "treble"), (2, "down", "bass")):
-            blocks: list[list[str]] = [music[v] for v in voices if homes[v] == staff]
-            if blocks:
-                lines.extend(_staff_block(name, blocks, clef))
-        lines.append("  >>")
+        lines.extend(_grand_body(notes, tags, geometry, music, homes, voices))
     else:
         lines.append("  \\new StaffGroup <<")
         for v in voices:
-            lines.extend(_staff_block(f"p{v}", [music[v]], opening_clefs[v]))
+            lines.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))
         lines.append("  >>")
     lines.append("  " + LAYOUT_BLOCK.replace("\n", "\n  "))
     lines.append("}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _grand_body(
+    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+    geometry: BarGeometry, music: dict[int, list[str]],
+    homes: dict[int, int], voices: list[int],
+) -> list[str]:
+    """The braced two-staff body: each staff's native voices plus the
+    whole-bar filler for bars both voices migrated away from."""
+    vacancies: dict[int, set[int]] = vacant_bars(notes, tags, geometry)
+    lines: list[str] = ["  \\new PianoStaff <<"]
+    for staff, name, clef in ((1, "up", "treble"), (2, "down", "bass")):
+        blocks: list[list[str]] = [music[v] for v in voices if homes[v] == staff]
+        filler: list[str] | None = (
+            filler_tokens(vacancies[staff], geometry)
+            if vacancies[staff] else None
+        )
+        if blocks or filler is not None:
+            lines.extend(staff_block(name, blocks, clef, filler))
+    lines.append("  >>")
+    return lines
