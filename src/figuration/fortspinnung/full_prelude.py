@@ -6,6 +6,10 @@ through several keys, spins each, and still arrives home exactly once (the
 single PAC; no interior cadence anywhere). The head must sing across every key
 the tour visits (the section-10 gate), which -- unlike blanket robustness --
 is asked only of the keys THIS journey needs (section 10's per-head verdict).
+Each leg carries its own texture (finding #0120 Tier 1, the operator-approved
+map ``_TOUR_TEXTURES``): conversation -> stillness -> quicker conversation ->
+drive -> the liquidated lock, so no two adjacent sections share a voice
+relationship and the ending dissolves instead of merely stopping.
 """
 
 from fractions import Fraction
@@ -20,6 +24,7 @@ from figuration.fortspinnung.plan import PlanStep, compile_prelude
 from figuration.fortspinnung.plan_data import load_ending_lock
 from figuration.fortspinnung.prelude import render_prelude
 from figuration.fortspinnung.scale import degree_pc
+from figuration.fortspinnung.textures import LegTexture
 
 _ENGINE: str = "descending_fifths"   # the wheel -- the tour's motor at both scales
 _REGISTER: str = "low"
@@ -32,6 +37,23 @@ _REGISTER: str = "low"
 # whole piece a single arrival ("no cadence but the PAC").
 _MAJOR_TOUR: tuple[tuple[int, str], ...] = ((6, "minor"), (2, "minor"), (5, "major"))
 _MINOR_TOUR: tuple[tuple[int, str], ...] = ((3, "major"), (4, "minor"), (5, "minor"))
+# The tour's per-section texture map (operator-approved 2026-07-03, finding
+# #0120 Tier 1): conversation -> stillness -> quicker conversation -> drive ->
+# dissolution. One LegTexture per tour leg, the lock's last: the home leg keeps
+# the invention solo-and-answer dialogue; the first station drops to the lead
+# over a still floor; the second trades again, quicker and with busier answers
+# (each dialogue leg's swap phase is LEG-LOCAL -- it opens with a statement);
+# the dominant leg drives over an arpeggiated bass; the lock liquidates -- the
+# low voice settles onto the dominant pedal (octave-rocked, the harpsichord
+# rule) and the final V7 strips to the running line utterly alone before the
+# PAC.
+_TOUR_TEXTURES: tuple[LegTexture, ...] = (
+    LegTexture(intensity="held", chords_per_lead=4),
+    LegTexture(intensity="held"),
+    LegTexture(intensity="sparse", chords_per_lead=3),
+    LegTexture(intensity="broken"),
+    LegTexture(intensity="held", solo_tail=1),
+)
 
 
 def grand_journey(home: Key) -> tuple[Key, ...]:
@@ -70,7 +92,7 @@ def gated_head(*, journey: tuple[Key, ...], notes: int) -> HeadGesture:
 def compose_full_prelude(
     *, home: Key, journey: tuple[Key, ...] | None = None, notes: int = 5,
     repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
-    chords_per_lead: int | None = 4,
+    textures: tuple[LegTexture, ...] | None = None,
 ) -> tuple[list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction]:
     """One full-length prelude: (events, plan, head, end-offset). The tour is
     ``grand_journey(home)`` unless a ``journey`` is given; the head is the
@@ -78,14 +100,16 @@ def compose_full_prelude(
     every seam, spins each interior leg ``repeats`` times and the dominant
     approach ``final_repeats`` times, locks the doorstep in home and lands the
     single PAC. ``final_repeats`` (default 2) sizes the structural dominant --
-    long enough to build, short enough not to dwell before the one arrival."""
+    long enough to build, short enough not to dwell before the one arrival.
+    ``textures`` (default the operator-approved ``_TOUR_TEXTURES`` map) gives
+    each leg its own voice relationship -- a custom ``journey`` needs a map of
+    matching length (one LegTexture per leg plus the lock)."""
     reg, lock = load_register(_REGISTER), load_ending_lock()
     tour = grand_journey(home) if journey is None else journey
     head = gated_head(journey=(*tour, home), notes=notes)  # home too: the PAC is in home
     plan = compile_prelude(
         journey=tour, engine=load_engine(_ENGINE), lock=lock, repeats=repeats,
-        final_repeats=final_repeats, solo_chords=solo_chords,
-        dialogue=chords_per_lead is not None, lock_key=home)
-    events, end = render_prelude(
-        plan=plan, head=head, reg=reg, base=Fraction(0), chords_per_lead=chords_per_lead)
+        final_repeats=final_repeats, solo_chords=solo_chords, lock_key=home,
+        textures=_TOUR_TEXTURES if textures is None else textures)
+    events, end = render_prelude(plan=plan, head=head, reg=reg, base=Fraction(0))
     return events, plan, head, end

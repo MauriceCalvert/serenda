@@ -13,35 +13,33 @@ keeps spinning, and even it drops the circle's closing tonic so the lock's
 final V7 makes the single arrival (the held-tonic close the executor appends).
 """
 
-import math
 from dataclasses import dataclass
 
-from figuration.fortspinnung.dialogue import FOLLOWER_INTENSITIES
 from figuration.fortspinnung.engine import Engine, EngineStep
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.plan_data import Connector
 from figuration.fortspinnung.scale import degree_pc
+from figuration.fortspinnung.textures import LegTexture, step_marks
 
 # The applied dominant: degree 5 of the NEXT key, seventh for maximum lean
 # (it carries the new key's one new note in BOTH directions: the sharp third
 # going up the map, the natural seventh coming down).
 _BEND: EngineStep = EngineStep(degree=5, bass=None, follow=False, seventh=True)
-# The arch's density ladders (section 4g), least to most active. Dialogue mode
-# shapes the follower (never broken -- operator readability ruling); static
-# mode shapes the bass (running excluded: both voices running lost the lead).
-_STATIC_ARCH: tuple[str, ...] = ("held", "sparse", "broken")
-_DIALOGUE_ARCH: tuple[str, ...] = FOLLOWER_INTENSITIES
 
 
 @dataclass(frozen=True)
 class PlanStep:
     """One chord of the planned prelude: the key it is heard in, the engine
-    step, the second voice's density (the arch), and the solo-opening flag."""
+    step, and the step's texture -- the second voice's density (follower when
+    trading, bass when static), which voice leads (``lead_high`` None = the
+    static texture, True/False = the dialogue with that voice leading), and
+    whether the lead plays alone (the opening flourish / liquidation tail)."""
 
     key_pc: int
     mode: str
     step: EngineStep
     intensity: str
+    lead_high: bool | None
     solo: bool
 
 
@@ -86,25 +84,23 @@ def _leg(key: Key, nxt: Key | None, engine: Engine, repeats: int) -> list[tuple[
     return [(key, s) for s in spins[:aligned[-1] - 1]] + [(nxt, _BEND)]
 
 
-def _arch(i: int, lock_start: int, total: int, ladder: tuple[str, ...]) -> str:
-    """The intensity at step ``i`` (section 4g): a half-sine rise from sparse
-    beginnings to the climax AT the lock's first step, then a straight fall
-    across the lock -- the thinning that lets the single arrival land."""
-    if i <= lock_start:
-        shape = math.sin(math.pi * i / (2 * lock_start))
-    else:
-        shape = (total - 1 - i) / (total - 1 - lock_start)
-    return ladder[round(shape * (len(ladder) - 1))]
-
-
 def compile_prelude(
     *, journey: tuple[Key, ...], engine: Engine, lock: tuple[EngineStep, ...],
     repeats: int = 1, final_repeats: int | None = None, solo_chords: int = 0,
-    dialogue: bool = True, lock_key: Key | None = None,
+    chords_per_lead: int | None = None, lock_key: Key | None = None,
+    textures: tuple[LegTexture, ...] | None = None,
 ) -> tuple[PlanStep, ...]:
     """The whole piece as PlanSteps: each journey leg spun and bent, the
-    doorstep lock in ``lock_key``, the arch's intensities and the solo flags
-    assigned. The executor appends the held-tonic close (the one PAC).
+    doorstep lock in ``lock_key``, the per-step texture marks assigned
+    (textures.step_marks). The executor appends the held-tonic close (the one
+    PAC).
+
+    ``textures`` (finding #0120 Tier 1) gives each journey leg -- plus the
+    lock, last -- its own voice relationship (LegTexture): dialogue with a
+    LEG-LOCAL swap cadence, or static over a bass density, with an optional
+    lead-alone tail (the liquidation). None keeps the uniform texture: ONE
+    relationship everywhere from ``chords_per_lead`` (None = static), its
+    intensity shaped by the section-4g half-sine arch.
 
     ``lock_key`` (default = the journey's last key) is the HOME the lock and
     PAC land in. A full-length journey ends on the DOMINANT and passes
@@ -129,20 +125,25 @@ def compile_prelude(
     assert last_repeats >= 1, f"final_repeats must be >= 1, got {final_repeats}"
     home_lock = journey[-1] if lock_key is None else lock_key
     keyed: list[tuple[Key, EngineStep]] = []
+    lens: list[int] = []
     for k, leg_key in enumerate(journey):
         nxt = journey[k + 1] if k + 1 < len(journey) else None
-        keyed.extend(_leg(leg_key, nxt, engine, repeats if nxt is not None else last_repeats))
+        leg = _leg(leg_key, nxt, engine, repeats if nxt is not None else last_repeats)
+        keyed.extend(leg)
+        lens.append(len(leg))
     lock_start = len(keyed)
     assert 0 <= solo_chords < lock_start, (
         f"solo_chords must leave spun chords before the lock: "
         f"need 0 <= solo_chords < {lock_start}, got {solo_chords}"
     )
     keyed.extend((home_lock, s) for s in lock)
-    ladder = _DIALOGUE_ARCH if dialogue else _STATIC_ARCH
+    lens.append(len(lock))
+    marks = step_marks(lens=lens, lock_start=lock_start, chords_per_lead=chords_per_lead,
+                       textures=textures, solo_chords=solo_chords)
     return tuple(
         PlanStep(key_pc=key.pc, mode=key.mode, step=s,
-                 intensity=_arch(i, lock_start, len(keyed), ladder), solo=i < solo_chords)
-        for i, (key, s) in enumerate(keyed)
+                 intensity=m[0], lead_high=m[1], solo=m[2])
+        for (key, s), m in zip(keyed, marks)
     )
 
 
@@ -155,6 +156,7 @@ def compile_connector(*, connector: Connector, to_key: Key) -> tuple[PlanStep, .
     steps: list[PlanStep] = []
     for r, mode in enumerate(connector.modes):
         pc = (to_key.pc - connector.semitones * (n - 1 - r)) % 12
-        steps.extend(PlanStep(key_pc=pc, mode=mode, step=s, intensity="held", solo=False)
+        steps.extend(PlanStep(key_pc=pc, mode=mode, step=s, intensity="held",
+                              lead_high=None, solo=False)
                      for s in connector.cell)
     return tuple(steps)

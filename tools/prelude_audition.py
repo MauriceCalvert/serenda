@@ -13,7 +13,10 @@ broken-bass texture instead. ``repro`` reproduces the original probe's
 s1_low.mid byte-for-byte (the port-fidelity anchor). ``planner`` renders the
 PLANNED preludes (docs/Tier3_Design/prelude_planner_design.md): generated gated
 heads (--notes), each head's own journey, the wheel bent at the seams, the
-doorstep lock and the single PAC, the intensity arch. The operator judges by ear.
+doorstep lock and the single PAC, the intensity arch. ``full`` composes one
+full-length prelude in ``--home`` with the per-section texture map (finding
+#0120 Tier 1); it ignores --chords-per-lead/--bass/--follower -- the map owns
+the textures. The operator judges by ear.
 """
 
 import argparse
@@ -46,11 +49,12 @@ _logger: logging.Logger = logging.getLogger("prelude_audition")
 
 def _render_full(args: argparse.Namespace) -> None:
     """The ``full`` mode: one full-length prelude in ``--home`` -- the grand
-    descending-fifths tour, one PAC (docs/Tier3_Design/prelude_planner_design.md)."""
-    cpl = None if args.chords_per_lead == 0 else args.chords_per_lead
+    descending-fifths tour, one PAC, each leg its own texture (the operator-
+    approved #0120 Tier-1 map: conversation -> stillness -> quicker
+    conversation -> drive -> liquidated lock)."""
     events, plan, head, end = compose_full_prelude(
         home=key_from_name(args.home), notes=args.notes, repeats=args.repeats,
-        solo_chords=args.solo_chords, chords_per_lead=cpl)
+        solo_chords=args.solo_chords)
     Path(args.out).write_bytes(events_to_midi_bytes(events))
     _logger.info("wrote a full prelude to %s (home=%s, head=%s, %d chords, "
                  "~%.1f whole notes, repeats=%d)", args.out, args.home, head.name,

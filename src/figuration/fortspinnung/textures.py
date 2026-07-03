@@ -1,0 +1,108 @@
+"""Per-section texture for the planned prelude (finding #0120 Tier 1).
+
+A ``LegTexture`` is one journey leg's voice relationship -- the operator's
+approved map vocabulary: DIALOGUE (``chords_per_lead`` set: the carrier-swap
+trade on a LEG-LOCAL schedule, ``intensity`` = the follower's density) or
+STATIC (None: the lead runs over a bass at ``intensity`` -- ``held`` is the
+still floor / pedal, ``broken`` the arpeggiated drive). ``solo_tail`` strips
+a leg's last chords to the lead alone (the liquidation's final dissolution).
+
+This module owns ALL per-step texture assignment: the per-leg map, and the
+uniform fall-back the short planner batch still uses (one texture everywhere,
+its intensity shaped by the section-4g half-sine arch). The compiler
+(plan.py) supplies segment lengths; the executor (prelude.py) only dispatches.
+"""
+
+import math
+from dataclasses import dataclass
+
+from figuration.fortspinnung.bass import INTENSITIES
+from figuration.fortspinnung.dialogue import FOLLOWER_INTENSITIES, lead_is_high
+
+# Static-texture bass densities: ``running`` excluded -- both voices running
+# was auditioned and rejected (the lockstep ruling, bach_prelude_grammar.md).
+STATIC_INTENSITIES: tuple[str, ...] = tuple(i for i in INTENSITIES if i != "running")
+# One per-step texture mark: (intensity, lead_high, solo). ``lead_high`` None
+# renders static; True/False names the dialogue's leading voice at that chord.
+StepMark = tuple[str, bool | None, bool]
+
+
+@dataclass(frozen=True)
+class LegTexture:
+    """One leg's texture: dialogue when ``chords_per_lead`` is set (the swap
+    restarts at the leg -- statement first), static when None. ``intensity``
+    is the follower's density (dialogue) or the bass's (static);
+    ``solo_tail`` renders the leg's last N chords by the lead alone."""
+
+    intensity: str
+    chords_per_lead: int | None = None
+    solo_tail: int = 0
+
+    def __post_init__(self) -> None:
+        trading = self.chords_per_lead is not None
+        allowed = FOLLOWER_INTENSITIES if trading else STATIC_INTENSITIES
+        assert self.intensity in allowed, (
+            f"{'a dialogue follower' if trading else 'a static bass'} takes "
+            f"intensity in {list(allowed)}, got {self.intensity!r}"
+        )
+        assert not trading or self.chords_per_lead >= 1, (
+            f"chords_per_lead must be >= 1 chord per lead stretch, got {self.chords_per_lead}"
+        )
+        assert self.solo_tail >= 0, f"solo_tail must be >= 0 chords, got {self.solo_tail}"
+
+
+def leg_marks(tx: LegTexture, leg_len: int) -> list[StepMark]:
+    """The per-step marks for one ``leg_len``-chord leg: the swap phase is
+    LEG-LOCAL (every dialogue leg opens with the high voice's statement), the
+    intensity constant, the last ``solo_tail`` chords the lead alone."""
+    assert 0 <= tx.solo_tail < leg_len, (
+        f"solo_tail must leave at least one accompanied chord: "
+        f"need 0 <= solo_tail < {leg_len}, got {tx.solo_tail}"
+    )
+    return [(tx.intensity,
+             None if tx.chords_per_lead is None else lead_is_high(j, tx.chords_per_lead),
+             j >= leg_len - tx.solo_tail)
+            for j in range(leg_len)]
+
+
+def _arch(i: int, lock_start: int, total: int, ladder: tuple[str, ...]) -> str:
+    """The uniform path's intensity at step ``i`` (section 4g): a half-sine
+    rise to the climax AT the lock's first step, then a straight fall across
+    the lock -- the thinning that lets the single arrival land."""
+    if i <= lock_start:
+        shape = math.sin(math.pi * i / (2 * lock_start))
+    else:
+        shape = (total - 1 - i) / (total - 1 - lock_start)
+    return ladder[round(shape * (len(ladder) - 1))]
+
+
+def step_marks(
+    *, lens: list[int], lock_start: int, chords_per_lead: int | None,
+    textures: tuple[LegTexture, ...] | None, solo_chords: int,
+) -> list[StepMark]:
+    """Every step's texture mark for segment lengths ``lens`` (one per journey
+    leg, plus the lock last). UNIFORM (``textures`` None): one texture
+    everywhere -- the arch shapes the intensity, the swap phase runs
+    piece-global, solo is the opening prefix. TEXTURED: one LegTexture per
+    segment, swap phases leg-local, intensity per leg (the map IS the arch)."""
+    total = sum(lens)
+    if textures is None:
+        ladder = FOLLOWER_INTENSITIES if chords_per_lead is not None else STATIC_INTENSITIES
+        return [(_arch(i, lock_start, total, ladder),
+                 None if chords_per_lead is None else lead_is_high(i, chords_per_lead),
+                 i < solo_chords) for i in range(total)]
+    assert chords_per_lead is None, (
+        "with a texture map the swap cadence lives per leg "
+        "(LegTexture.chords_per_lead) -- do not also pass a global chords_per_lead"
+    )
+    assert len(textures) == len(lens), (
+        f"the texture map needs one LegTexture per journey leg plus one for "
+        f"the lock: {len(lens)} entries, got {len(textures)}"
+    )
+    assert solo_chords <= lens[0], (
+        f"the opening solo must sit inside the first leg ({lens[0]} chords), "
+        f"got solo_chords={solo_chords}"
+    )
+    flat = [m for tx, n in zip(textures, lens) for m in leg_marks(tx, n)]
+    return [(ints, lead, solo or i < solo_chords)
+            for i, (ints, lead, solo) in enumerate(flat)]

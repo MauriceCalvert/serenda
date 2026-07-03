@@ -72,3 +72,23 @@ the operator means by "the engine isn't ready."
 
 Tier 1 alone lifts the texture-rung monotony (drone vs support is audible);
 rhythmic variety waits for Tier 2. Do not claim the fault closed until both land.
+
+## Tier-1 progress (2026-07-03, branch s/texture -- ear-gate pending)
+
+Causes 1-2 BUILT to the operator-approved map (proposal approved verbatim):
+`textures.LegTexture` per journey leg + the lock; `PlanStep` carries
+`lead_high` (who leads each chord -- the swap schedule is compiled LEG-LOCAL,
+so every dialogue section restarts with a statement) and per-step
+`intensity`/`solo`; `render_prelude` dispatches per step and resets the
+dialogue's threaded memory at every texture boundary (`boundary_reset`). The
+full prelude's map: conversation (dialogue, swap 4, held answers) -> stillness
+(static held) -> quicker conversation (dialogue, swap 3, sparse answers) ->
+drive (static broken) -> dissolution (lock over the octave-rocked dominant
+pedal, final V7 lead-alone, then the PAC). En route a latent defect surfaced
+and was fixed at source: the held-pedal octave rock (+12) could climb above
+the running figure's dive floor -- a voice crossing; it now rocks DOWNWARD
+(0<->-12, 846's low-pedal register; period._pedal_octave). Guarded by
+`tests/prelude_texture_test.py` (the uniform map is the rejected fixture).
+
+Cause 3 (one rhythm everywhere) remains -- the Tier-2 figure model.
+Disposition stays OPEN until it lands and the operator's ear approves Tier 1.

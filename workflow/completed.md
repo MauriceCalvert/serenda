@@ -1,5 +1,25 @@
 # Completed
 
+## 2026-07-03 (17:42) — Tier-1 per-section texture + liquidated lock (#0120 causes 1-2)
+
+ï»¿Finding #0120 causes 1-2 (Tier 1), operator-approved map, built on s/texture:
+per-section texture for the full-length prelude. New textures.py (LegTexture:
+dialogue with a LEG-LOCAL swap cadence / static bass density / solo_tail);
+PlanStep carries lead_high + per-step intensity/solo; render_prelude dispatches
+per step and resets dialogue memory at texture boundaries (boundary_reset).
+Full-prelude map: conversation (swap 4, held answers) -> stillness (static
+held) -> quicker conversation (swap 3, sparse answers) -> drive (static
+broken) -> dissolution (lock over the octave-rocked dominant pedal, final V7
+lead-alone, then the PAC). Latent defect fixed at source: the held-pedal
+octave rock (+12) could climb above the running figure's dive floor (voice
+crossing); now rocks DOWN (0<->-12, 846's low-pedal register) -- pedal_point
+engine sound changes with it (re-audition when next used). S1 golden
+byte-identical; 50 targeted tests green incl. new prelude_texture_test.py
+(uniform cookie-cutter map = rejected fixture). Docs updated in the same
+commit (spec, design section 7, grammar oscillation note, finding note).
+Rendered D:/Downloads/full_prelude_texture_{C,Am,G}.mid for the ear-gate.
+NOT merged: awaiting the operator's audition verdict.
+
 ## 2026-07-03 (16:34) — Full-length prelude on the planner (grand tour, single PAC)
 
 ï»¿Wrote a COMPLETE, FULL-LENGTH prelude on the planner (operator ask, after the 7-short-prelude

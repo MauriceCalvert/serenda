@@ -435,6 +435,28 @@ dominant. A generated head is chosen that sings across every key the tour visits
 notes: **C → Am → Dm → G → (lock) → C**, every modulation sounding its new
 leading tone.
 
+**Built 2026-07-03 (per-section texture — finding #0120 Tier 1, operator-
+approved map):** each journey leg now carries its **own** voice relationship
+(`textures.py` `LegTexture`; the marks live on `PlanStep` — who leads each
+chord, the second voice's density, the solo chords — and the executor only
+dispatches). The full prelude's approved map: **conversation** (the invention
+solo-and-answer dialogue, trading every 4 chords, quiet held answers) →
+**stillness** (the running line alone over one long low note per chord) →
+**quicker conversation** (trading every 3, busier sparse answers; every
+dialogue section restarts its trade with a fresh statement — the swap phase is
+leg-local, no longer one global clock) → **drive** (the line leads for good
+over an arpeggiated broken bass, peak density) → **dissolution** (the lock as
+a true dominant pedal, octave-rocked per the harpsichord rule, under the
+still-spinning line; on the final doorstep chord even the pedal falls away —
+the line utterly alone — then the PAC). The ending is designed as its own
+section, not a fade of the previous one. En route the pedal's octave rock was
+found able to climb above the running figure's dive floor (a voice crossing —
+the §10 gate selects wide-walking heads, so deep dives are the norm) and now
+rocks **downward** (0↔−12), 846's own low-pedal register. What this build
+does NOT fix (stated at proposal): the running line itself never slows —
+rhythm contrast between sections is the Tier-2 figure model; the answers have
+only two densities until the voicing spine (grammar Step 0).
+
 Still open (unchanged by this build): the magnitude-respecting figure model
 (§10's flagged next build), and wiring preludes through the real compose()
 writer (the audition scaffold still serialises MIDI directly). The S1/S2

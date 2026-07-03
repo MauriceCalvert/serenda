@@ -51,17 +51,23 @@ def _pedal_octave(
     A harpsichord drone must not sound ONE pitch for a whole bar (operator ruling
     2026-07-02: "mus'nt play the same pitch for time >= 1 bar; when it has played
     nearly a whole bar it must move BEFORE time == 1 bar"). So while the bass
-    repeats a pitch class, the octave FLIPS (0<->12) on the chord that would
+    repeats a pitch class, the octave FLIPS (0<->-12) on the chord that would
     otherwise carry the current octave to a full bar of continuous sound -- the
-    prior octave therefore always ends strictly under a bar. A new pitch class
-    resets to the low octave; a non-repeating held bass resets every chord, so the
-    lift is 0 throughout (the S1 golden is byte-identical). The flip is a duration
-    rule, not a bar-line rule -- a pitch that begins mid-bar still moves before its
-    OWN elapsed bar, never sitting across a boundary for more than a bar."""
+    prior octave therefore always ends strictly under a bar. The rock is DOWNWARD:
+    the octave ABOVE (+12) can climb past the running figure's dive floor (the
+    soprano ladder reaches soprano_anchor - arch - ladder_half, which sits below
+    pedal + 12 for most pedal pitch classes) -- an unintentional voice crossing,
+    L004 -- while the octave below keeps the pedal the lowest voice by
+    construction, and is the 846 exemplar's own register (its dominant pedal is
+    the LOW G, bars 24-31). A new pitch class resets to the base octave; a
+    non-repeating held bass resets every chord, so the shift is 0 throughout
+    (the S1 golden is byte-identical). The flip is a duration rule, not a
+    bar-line rule -- a pitch that begins mid-bar still moves before its OWN
+    elapsed bar, never sitting across a boundary for more than a bar."""
     if prev_pc is None or this_pc != prev_pc:
         return 0, onset
     if onset + span - octave_since >= _BAR_WHOLE:
-        return 12 - octave, onset
+        return -12 - octave, onset
     return octave, octave_since
 
 
@@ -142,49 +148,49 @@ class PeriodThreads:
     prev_seat: int | None = None   # the figure's seat, threaded to engine follow steps
     prev_low: int | None = None    # the low part's pinned seat; survives carrier swaps
     prev_bass_pc: int | None = None  # the previous chord's held-bass pc (pedal detection)
-    octave: int = 0                  # the held pedal's current octave lift (0 / +12)
+    octave: int = 0                  # the held pedal's current octave shift (0 / -12)
 
 
 def render_chord(
     i: int, step: EngineStep, *, key_pc: int, mode: str, head: HeadGesture,
     reg: RegisterProfile, onset: Fraction, span: Fraction, steps: int,
-    bass_intensity: str, chords_per_lead: int | None, follower: str,
-    solo_chords: int, st: PeriodThreads,
+    bass_intensity: str, lead_high: bool | None, follower: str,
+    solo: bool, st: PeriodThreads,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
-    returns the chord's events. STATIC (``chords_per_lead`` None): the soprano runs
+    returns the chord's events. STATIC (``lead_high`` None): the soprano runs
     the figure over a bass at ``bass_intensity`` (a held pedal oscillates octaves,
-    see _pedal_octave). DIALOGUE: the carrier-swap trade. ``solo_chords`` keeps the
-    low voice tacet for the opening flourish."""
+    see _pedal_octave). DIALOGUE (``lead_high`` set): the carrier-swap trade with
+    that voice leading -- the swap schedule is the CALLER's policy (piece-global
+    in render_period, leg-local in the planner's texture map). ``solo`` renders
+    the lead alone (the opening flourish / the liquidation tail)."""
     anchor: int = arch_anchor(reg, i, steps)
     pcs, root = chord_pcs(key_pc, mode, step.degree, seventh=step.seventh)
     pin: int | None = None if step.bass is None else degree_pc(key_pc, mode, step.bass)
-    solo_now: bool = i < solo_chords
     this_bass_pc: int = root if pin is None else pin
-    if chords_per_lead is None:
-        if not solo_now:
+    if lead_high is None:
+        if not solo:
             st.octave, st.octave_since = _pedal_octave(
                 this_bass_pc, st.prev_bass_pc, onset, span, st.octave, st.octave_since)
         chord_events, st.prev_seat, low = _static_chord(
             head=head, pcs=pcs, root=root, reg=reg, anchor=anchor, onset=onset, span=span,
-            bass_intensity=bass_intensity, pin_pc=pin, solo=solo_now,
+            bass_intensity=bass_intensity, pin_pc=pin, solo=solo,
             follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
             pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
-            held_octave=0 if solo_now else st.octave,
+            held_octave=0 if solo else st.octave,
         )
-        st.prev_bass_pc = None if solo_now else this_bass_pc
+        st.prev_bass_pc = None if solo else this_bass_pc
     else:
-        high: bool = lead_is_high(i, chords_per_lead)
-        if high != st.prev_high:  # a swap starts a new stretch; the answer restarts
+        if lead_high != st.prev_high:  # a swap starts a new stretch; the answer restarts
             st.prev_foll, st.prev_lead, st.prev_seat = None, None, None
         chord_events, st.prev_foll, st.prev_lead, st.prev_seat, low = render_dialogue_chord(
             head=head, pcs=pcs, reg=reg, onset=onset, span=span, high_anchor=anchor,
-            is_high_lead=high, follower=follower, prev_foll=st.prev_foll, prev_lead=st.prev_lead,
-            pin_pc=pin, solo=solo_now,
+            is_high_lead=lead_high, follower=follower, prev_foll=st.prev_foll,
+            prev_lead=st.prev_lead, pin_pc=pin, solo=solo,
             follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
             pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
         )
-        st.prev_high = high
+        st.prev_high = lead_high
         st.prev_bass_pc = None  # the dialogue's low voice moves; no held pedal to oscillate
     st.prev_low = st.prev_low if low is None else low
     return chord_events
@@ -241,8 +247,9 @@ def render_period(
     for i, step in enumerate(circle_steps):
         events.extend(render_chord(
             i, step, key_pc=key_pc, mode=mode, head=head, reg=reg, onset=t, span=span,
-            steps=steps, bass_intensity=bass_intensity, chords_per_lead=chords_per_lead,
-            follower=follower, solo_chords=solo_chords, st=st))
+            steps=steps, bass_intensity=bass_intensity,
+            lead_high=None if chords_per_lead is None else lead_is_high(i, chords_per_lead),
+            follower=follower, solo=i < solo_chords, st=st))
         t += span
     events.extend(close_tonic(reg=reg, key_pc=key_pc, mode=mode, t=t))
     return events, t + CLOSE_DURATION

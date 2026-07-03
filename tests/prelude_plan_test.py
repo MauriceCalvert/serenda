@@ -56,13 +56,14 @@ def check_interior_homecoming_is_refused() -> None:
 
 
 def check_arch_rises_to_the_lock_and_thins_to_the_close() -> None:
-    """Design section 4g: sparse start, densest at the lock's first step,
-    held again by the lock's last step (the thinning that lets the PAC land)."""
-    plan = compile_prelude(journey=_JOURNEY, engine=_ENGINE, lock=_LOCK, dialogue=True)
+    """Design section 4g (the uniform-texture path): sparse start, densest at
+    the lock's first step, held again by the lock's last step (the thinning
+    that lets the PAC land)."""
+    plan = compile_prelude(journey=_JOURNEY, engine=_ENGINE, lock=_LOCK, chords_per_lead=4)
     lock_start = len(plan) - len(_LOCK)
     assert plan[0].intensity == "held" and plan[lock_start].intensity == "sparse"
     assert plan[-1].intensity == "held", "the surface must thin into the arrival"
-    static = compile_prelude(journey=_JOURNEY, engine=_ENGINE, lock=_LOCK, dialogue=False)
+    static = compile_prelude(journey=_JOURNEY, engine=_ENGINE, lock=_LOCK)
     assert static[lock_start].intensity == "broken", (
         "the static arch must climb its full ladder to the lock"
     )

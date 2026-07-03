@@ -33,7 +33,8 @@ def _plan_and_span():
     head = _fifth_head()
     journey = project_journey(head=head, home=_C, reg=_REG)
     assert journey == (_C, Key(7, "major"), _C), "fixture head must project C-G-C"
-    plan = compile_prelude(journey=journey, engine=_ENGINE, lock=_LOCK, solo_chords=3)
+    plan = compile_prelude(journey=journey, engine=_ENGINE, lock=_LOCK, solo_chords=3,
+                           chords_per_lead=4)
     return head, plan, sum(head.rhythm, Fraction(0))
 
 
@@ -41,8 +42,7 @@ def check_render_crosses_the_seam_and_arrives_once() -> None:
     """The new key's note (F#) sounds only from the bend onward; the stream's
     final events are the held home tonic in both voices -- the single PAC."""
     head, plan, span = _plan_and_span()
-    events, end = render_prelude(plan=plan, head=head, reg=_REG, base=Fraction(0),
-                                 chords_per_lead=4)
+    events, end = render_prelude(plan=plan, head=head, reg=_REG, base=Fraction(0))
     seam = min(i for i, ps in enumerate(plan) if ps.key_pc == 7)
     before = [e for e in events if e.onset < seam * span]
     after = [e for e in events if e.onset >= seam * span]
@@ -59,11 +59,9 @@ def check_flattened_arch_changes_the_bytes() -> None:
     """Falsifiability of the arch: the same plan with every intensity forced
     to held must render different bytes -- otherwise the knob is inert."""
     head, plan, _ = _plan_and_span()
-    arched, _ = render_prelude(plan=plan, head=head, reg=_REG, base=Fraction(0),
-                               chords_per_lead=4)
+    arched, _ = render_prelude(plan=plan, head=head, reg=_REG, base=Fraction(0))
     flat_plan = tuple(replace(ps, intensity="held") for ps in plan)
-    flat, _ = render_prelude(plan=flat_plan, head=head, reg=_REG, base=Fraction(0),
-                             chords_per_lead=4)
+    flat, _ = render_prelude(plan=flat_plan, head=head, reg=_REG, base=Fraction(0))
     assert events_to_midi_bytes(arched) != events_to_midi_bytes(flat), (
         "the intensity arch renders identically to flat -- the knob is inert"
     )

@@ -21,9 +21,16 @@ class PlanStep:            # plan.py
     key_pc: int            # 0-11: the key this chord is heard in
     mode: str              # "major" | "minor"
     step: EngineStep       # the existing engine vocabulary (degree/bass/follow/seventh)
-    intensity: str         # the second voice's density at this chord (the arch, §4g)
-    solo: bool             # opening flourish: second voice tacet (prefix only)
+    intensity: str         # the second voice's density (follower if trading, bass if static)
+    lead_high: bool | None # None = static texture; True/False = dialogue, that voice leads
+    solo: bool             # the lead alone (opening flourish / liquidation tail)
 ```
+
+Texture is PER STEP (finding #0120 Tier 1, 2026-07-03): the planner compiles
+who leads every chord and each chord's second-voice density; the executor only
+dispatches. A dialogue leg's swap schedule is LEG-LOCAL (each dialogue section
+opens with the high voice's statement), and `solo` may mark a liquidation tail
+at a leg's end, no longer only the opening prefix.
 
 The modulation insight (§4e, "slide the window"): the applied dominant needs no
 chromatic machinery — D major in C *is* `{chord: 5, seventh: true}` in G. A
@@ -75,10 +82,29 @@ note (F#) diatonically.
 - `navigability(journey: tuple[Key, ...]) -> int` — sum of `clicks` between
   consecutive keys (lower = cheaper; §4c's one-number head score).
 
+### textures.py — per-section texture (finding #0120 Tier 1)
+- `LegTexture(frozen)`: `intensity: str`, `chords_per_lead: int | None = None`,
+  `solo_tail: int = 0` — one journey leg's voice relationship. `chords_per_lead`
+  set = the carrier-swap dialogue at that LEG-LOCAL cadence (`intensity` is the
+  follower's density, `held`/`sparse` only — the operator's never-broken
+  ruling); None = the static texture (`intensity` is the bass density,
+  `STATIC_INTENSITIES` = held/sparse/broken — `running` excluded, the rejected
+  lockstep). `solo_tail` strips the leg's last N chords to the lead alone (the
+  liquidation). Validation in `__post_init__` (throws on an illegal pair).
+- `leg_marks(tx, leg_len) -> list[StepMark]` — one leg's per-step
+  `(intensity, lead_high, solo)` marks; the swap phase restarts at the leg.
+- `step_marks(*, lens, lock_start, chords_per_lead, textures, solo_chords)` —
+  every step's mark. `textures` None = the UNIFORM path (one texture everywhere
+  from `chords_per_lead`, its intensity shaped by the §4g half-sine arch —
+  the short planner batch); a map = one LegTexture per journey leg plus the
+  lock (lengths asserted), per-leg constant intensity (the map IS the arch).
+
 ### plan.py — the compiler (§4d-g)
 - `PlanStep` (above).
-- `compile_prelude(*, journey, engine, repeats, solo_chords, dialogue: bool)
-  -> tuple[PlanStep, ...]`:
+- `compile_prelude(*, journey, engine, lock, repeats, final_repeats,
+  solo_chords, chords_per_lead, lock_key, textures) -> tuple[PlanStep, ...]`
+  (2026-07-03: `dialogue: bool` replaced by `chords_per_lead: int | None` —
+  the compiler now owns the swap schedule; `textures` added):
   - each leg spins its key's wheel `repeats` times;
   - interior legs: in the last spin, find the LAST circle step rooted on the
     NEXT key's TONIC (the arrival — supplied by the next leg's opening chord)
@@ -93,25 +119,33 @@ note (F#) diatonically.
     into the ending lock (engines.yaml `ending.lock`: the Ponte, V7 <-> I6/4
     over a bass-5 pin, in the final key) — interior homecomings refused, one
     arrival (§4f);
-  - the arch (§4g) assigns `intensity` per step: a half-sine over the allowed
-    ladder — dialogue mode `("held", "sparse")` (operator: follower never
-    broken), static mode `("held", "sparse", "broken")` — peaking at the lock's
-    first step, falling to `held` across the lock (the thinning into the
-    close). `solo` marks the first `solo_chords` steps.
+  - the per-step texture marks come from `textures.step_marks`: with no map,
+    the §4g arch — a half-sine over the texture's ladder (dialogue
+    `("held", "sparse")`, static `("held", "sparse", "broken")`) peaking at the
+    lock's first step and falling to `held` across it — with `solo` the
+    opening prefix; with a map, per-leg textures as above (`solo` = the
+    opening prefix plus any leg's `solo_tail`).
 - `compile_connector(*, name, from_key: Key, count) -> tuple[PlanStep, ...]` —
   a connector (engines.yaml `connectors`) is a V7->I cell replicated across
   keys stepping by `semitones` per repetition (Monte +2, Fonte -2), expressed
   as PlanSteps in each visited key. For hops the wheel cannot bend to (§4d).
 
 ### prelude.py — the executor (deterministic, A005)
-- `render_prelude(*, plan, head, reg, chords_per_lead, follower_by_step: bool,
-  base) -> tuple[list[PeriodEvent], Fraction]` — one loop over `plan` calling
-  `period.render_chord` (the existing per-chord renderer, made public) with
-  each step's key/mode/intensity; then `period.close_pac` in the final key —
-  the held tonic with the SOPRANO ON THE TONIC pc (a true perfect arrival;
-  `close_tonic`'s nearest-anchor rung may land on the fifth and stays as the
-  S1-golden placeholder). Threads `PeriodThreads` across the whole stream;
-  register arch spans the full plan (`steps=len(plan)`).
+- `render_prelude(*, plan, head, reg, base) -> tuple[list[PeriodEvent],
+  Fraction]` — one loop over `plan` calling `period.render_chord` (the
+  existing per-chord renderer, made public) with each step's
+  key/mode/intensity/`lead_high`/`solo` (2026-07-03: `chords_per_lead`
+  removed — every texture decision arrives compiled inside the plan); then
+  `period.close_pac` in the final key — the held tonic with the SOPRANO ON THE
+  TONIC pc (a true perfect arrival; `close_tonic`'s nearest-anchor rung may
+  land on the fifth and stays as the S1-golden placeholder). Threads
+  `PeriodThreads` across the whole stream; register arch spans the full plan
+  (`steps=len(plan)`).
+- `boundary_reset(st)` — at every texture-kind flip (static <-> dialogue) the
+  executor clears the dialogue's threaded memory (`prev_foll`/`prev_lead`/
+  `prev_high`): a dialogue section never voice-leads from notes heard under a
+  different texture. The low-register seat and pedal-octave state survive
+  (they belong to the register, not the dialogue).
 
 ### full_prelude.py — one complete full-length prelude (the grand tour)
 - `grand_journey(home) -> tuple[Key, ...]` — the wheel raised to the PIECE
@@ -123,13 +157,24 @@ note (F#) diatonically.
   key): clears the gate in all, and among those maximises the weakest key's
   `distinct + turns` margin. Throws when none does (L021).
 - `compose_full_prelude(*, home, journey=None, notes=5, repeats=3,
-  final_repeats=2, solo_chords=3, chords_per_lead=4) -> (events, plan, head,
+  final_repeats=2, solo_chords=3, textures=None) -> (events, plan, head,
   end)` — compiles the tour with `lock_key=home` so home is tonicised only at
   the PAC; interior legs spin `repeats`, the dominant approach `final_repeats`.
   The "no cadence but the PAC" guarantee: the tour ends on the dominant, its
   closing tonic is dropped (ends on V/V), and the lock (V7 of home over the
   dominant pedal) makes the one arrival -- there is no interior V-I onto home.
-- CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`.
+  `textures` (2026-07-03, replaces `chords_per_lead`) defaults to the
+  operator-approved `_TOUR_TEXTURES` map — one LegTexture per tour leg plus
+  the lock: **conversation** (invention dialogue, swap every 4, held answers)
+  -> **stillness** (static held: the lead over long low notes) -> **quicker
+  conversation** (dialogue, swap every 3, sparse answers) -> **drive** (static
+  broken: arpeggiated support, no swaps) -> **dissolution** (the lock as a
+  static held dominant pedal, octave-rocked; its final V7 `solo_tail=1`, the
+  running line utterly alone before the PAC). A custom `journey` needs a map
+  of matching length.
+- CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`
+  (full mode ignores --chords-per-lead/--bass/--follower: the map owns the
+  textures).
 
 ### The single-arrival structure (compile_prelude `lock_key`)
 `compile_prelude` gained `lock_key: Key | None` (default = the journey's last
@@ -177,6 +222,18 @@ parsing via `engine.parse_step` and the public `engine.yaml_section` seam.
 no forked render loop). `render_period` keeps its exact behaviour: the S1
 repro golden and all existing tests stay byte-identical.
 
+2026-07-03 (#0120 Tier 1): `render_chord` now takes `lead_high: bool | None`
+and `solo: bool` instead of `chords_per_lead`/`solo_chords` — the swap
+schedule and solo policy are the CALLER's (piece-global in `render_period`,
+which computes them at its call site byte-identically; compiled per step in
+the planner). `_pedal_octave` rocks the held pedal DOWNWARD (0<->-12): the
++12 lift could climb above the running figure's dive floor (an unintentional
+voice crossing, L004, surfaced by the liquidated lock — the gate selects
+wide-walking heads, so deep dives are the norm), while the octave below keeps
+the pedal the lowest voice by construction and matches 846's own low dominant
+pedal. Only same-pc pedal runs are affected (`pedal_point`, the lock); the S1
+golden and the moving-bass engines are byte-identical.
+
 ## What stays untouched (the ear-gate)
 
 `render_period`, `audition.batch_*`, the production recipe and its guards, the
@@ -207,6 +264,16 @@ committed on `s/prelude-planner`, not merged).
   the held tonic of home (the single PAC); arch: the second voice's densest
   chord lies at the lock entry and the final chords thin to held; a flat vs
   arched plan renders different bytes (inert-knob falsifiability).
+- `prelude_texture_test.py` (#0120 Tier 1) — technical: the map compiles
+  per-leg kinds/intensities, the swap phase is LEG-LOCAL (fixture: leg 2's
+  opening chord leads HIGH where a piece-global schedule would hand it low),
+  `boundary_reset` clears exactly the dialogue memory; negative technical
+  REJECT FIXTURES: broken follower, running static bass, whole-leg solo tail,
+  mis-sized map, map + global `chords_per_lead`; musical: the full prelude's
+  sections show >= 4 distinct low-voice densities, the lock's pedal is ONE
+  pitch class rocked over two octaves, the last doorstep chord is lead-alone;
+  negative musical: the UNIFORM map (#0120's cookie-cutter) is strictly
+  out-varied.
 - Existing guards re-run green: `fortspinnung_reproduction_test.py` (byte
   identity), `fortspinnung_opening_test.py`, `fortspinnung_engine_library_test.py`.
 

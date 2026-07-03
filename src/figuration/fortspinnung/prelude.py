@@ -2,10 +2,15 @@
 
 Pure and deterministic (A005/A008): one loop over the compiler's PlanSteps,
 each rendered by the period core's own per-chord renderer -- the planner
-decides keys, bends, lock and arch; this loop only executes. After the lock's
-final V7 it appends the held-tonic close in the final key: the single PAC,
-the piece's one arrival (section 4f). The register arch and the carrier-swap
-schedule span the WHOLE plan (the swap keeps trading across key seams)."""
+decides keys, bends, lock, textures and solo flags; this loop only executes.
+Each step carries its OWN texture (finding #0120 Tier 1): ``lead_high`` None
+renders the static texture (``intensity`` = the bass density), True/False the
+carrier-swap dialogue with that voice leading (``intensity`` = the follower's
+density); ``solo`` strips a chord to the lead alone. At every texture
+boundary the dialogue's threaded memory is reset (boundary_reset). After the
+lock's final V7 the executor appends the held-tonic close in the final key:
+the single PAC, the piece's one arrival (section 4f). The register arch spans
+the WHOLE plan."""
 
 from fractions import Fraction
 
@@ -21,36 +26,40 @@ from figuration.fortspinnung.period import (
 from figuration.fortspinnung.plan import PlanStep
 
 
+def boundary_reset(st: PeriodThreads) -> None:
+    """Clear the dialogue's threaded memory at a texture boundary: the
+    answer's voice-leading state and the swap phase belong to the texture
+    that just ended -- a following dialogue leg must open with a fresh
+    statement-and-answer, never thread from notes heard under a different
+    texture. The low-part seat and pedal-octave state survive (they belong
+    to the low REGISTER, not to the dialogue)."""
+    st.prev_foll, st.prev_lead, st.prev_high = None, None, None
+
+
 def render_prelude(
     *,
     plan: tuple[PlanStep, ...],
     head: HeadGesture,
     reg: RegisterProfile,
     base: Fraction,
-    chords_per_lead: int | None = None,
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
-    offset just past its close. ``chords_per_lead`` set = the carrier-swap
-    dialogue (each step's ``intensity`` is the follower's density); None = the
-    static texture (``intensity`` is the bass density). The plan's ``solo``
-    flags must form a prefix -- the opening flourish, nothing else."""
+    offset just past its close. Every texture decision -- who leads, the
+    densities, the solo chords -- arrives compiled inside the plan; the
+    executor dispatches each step and resets the dialogue's memory whenever
+    the texture kind flips (static <-> dialogue)."""
     assert plan, "an empty plan renders nothing -- compile a journey first"
-    solo_flags: list[bool] = [ps.solo for ps in plan]
-    solo_chords: int = solo_flags.index(False) if False in solo_flags else len(solo_flags)
-    assert not any(solo_flags[solo_chords:]), (
-        f"plan solo flags must be a prefix (the opening flourish); found solo "
-        f"steps after step {solo_chords}"
-    )
     span: Fraction = sum(head.rhythm, Fraction(0))
     st = PeriodThreads(octave_since=base)
     events: list[PeriodEvent] = []
     t: Fraction = base
     for i, ps in enumerate(plan):
+        if i and (plan[i - 1].lead_high is None) != (ps.lead_high is None):
+            boundary_reset(st)
         events.extend(render_chord(
             i, ps.step, key_pc=ps.key_pc, mode=ps.mode, head=head, reg=reg,
             onset=t, span=span, steps=len(plan), bass_intensity=ps.intensity,
-            chords_per_lead=chords_per_lead, follower=ps.intensity,
-            solo_chords=solo_chords, st=st))
+            lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st))
         t += span
     events.extend(close_pac(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t))
     return events, t + CLOSE_DURATION

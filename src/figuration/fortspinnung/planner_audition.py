@@ -64,10 +64,9 @@ def planned_batch_events(
         plan = compile_prelude(
             journey=project_journey(head=head, home=home, reg=reg), engine=engine,
             lock=lock, repeats=repeats, solo_chords=solo_chords,
-            dialogue=chords_per_lead is not None,
+            chords_per_lead=chords_per_lead,
         )
-        prelude, end = render_prelude(
-            plan=plan, head=head, reg=reg, base=t, chords_per_lead=chords_per_lead)
+        prelude, end = render_prelude(plan=plan, head=head, reg=reg, base=t)
         events.extend(prelude)
         t = end + BATCH_GAP
     return events

@@ -1,0 +1,113 @@
+"""Per-section texture (finding #0120 Tier 1). Technical: the map compiles to
+per-leg marks with a LEG-LOCAL swap phase (a piece-global schedule would hand
+leg 2's opening lead LOW -- the falsifying fixture), and boundary_reset clears
+exactly the dialogue's memory. Negative technical (reject fixtures): a broken
+follower / a running static bass / a solo tail swallowing a whole leg / a
+mis-sized map / a map plus a global swap cadence all throw. Musical: the full
+prelude's sections differ in low-voice density and the lock liquidates (pedal
+on one rocked pitch class, last doorstep chord lead-alone); the REJECTED
+fixture is #0120's cookie-cutter uniform map, which shows no such variety."""
+
+from fractions import Fraction
+
+import pytest
+
+from figuration.fortspinnung.engine import load_engine
+from figuration.fortspinnung.events import PeriodEvent
+from figuration.fortspinnung.full_prelude import compose_full_prelude
+from figuration.fortspinnung.keys import Key
+from figuration.fortspinnung.period import PeriodThreads
+from figuration.fortspinnung.plan import compile_prelude
+from figuration.fortspinnung.plan_data import load_ending_lock
+from figuration.fortspinnung.prelude import boundary_reset
+from figuration.fortspinnung.textures import LegTexture, leg_marks
+
+_ENGINE = load_engine("descending_fifths")
+_LOCK = load_ending_lock()
+_C, _G = Key(0, "major"), Key(7, "major")
+# journey (C, G): leg lengths 6 (bent) / 7 (final, tonic dropped) / 5 (lock)
+_LENS = (6, 7, 5)
+
+
+def check_texture_map_marks_each_leg() -> None:
+    """Each segment carries its own kind/intensity; the solo tail marks only
+    the lock's last chord."""
+    tx = (LegTexture(intensity="held", chords_per_lead=4),
+          LegTexture(intensity="broken"),
+          LegTexture(intensity="held", solo_tail=1))
+    plan = compile_prelude(journey=(_C, _G), engine=_ENGINE, lock=_LOCK, textures=tx)
+    assert len(plan) == sum(_LENS)
+    leg1, leg2, lock = plan[:6], plan[6:13], plan[13:]
+    assert all(ps.lead_high is not None and ps.intensity == "held" for ps in leg1)
+    assert all(ps.lead_high is None and ps.intensity == "broken" for ps in leg2)
+    assert all(ps.lead_high is None and ps.intensity == "held" for ps in lock)
+    assert [ps.solo for ps in plan] == [False] * 17 + [True]
+
+
+def check_dialogue_swap_phase_is_leg_local() -> None:
+    """A dialogue leg restarts its trade at its own first chord. Global index
+    6 opens leg 2; a piece-global schedule (6 // 4 = 1) would hand that lead
+    LOW -- the leg-local phase must open HIGH (statement first)."""
+    tx = (LegTexture(intensity="held", chords_per_lead=4),
+          LegTexture(intensity="sparse", chords_per_lead=4),
+          LegTexture(intensity="held"))
+    plan = compile_prelude(journey=(_C, _G), engine=_ENGINE, lock=_LOCK, textures=tx)
+    assert [ps.lead_high for ps in plan[6:13]] == [True] * 4 + [False] * 3
+
+
+def check_illegal_textures_throw() -> None:
+    """The operator rulings are load-bearing: broken follower, running static
+    bass, a whole-leg solo tail, a mis-sized map, a doubled swap cadence."""
+    with pytest.raises(AssertionError, match="dialogue follower"):
+        LegTexture(intensity="broken", chords_per_lead=4)
+    with pytest.raises(AssertionError, match="static bass"):
+        LegTexture(intensity="running")
+    with pytest.raises(AssertionError, match="solo_tail"):
+        leg_marks(LegTexture(intensity="held", solo_tail=3), 3)
+    with pytest.raises(AssertionError, match="texture map"):
+        compile_prelude(journey=(_C, _G), engine=_ENGINE, lock=_LOCK,
+                        textures=(LegTexture(intensity="held"),))
+    with pytest.raises(AssertionError, match="global chords_per_lead"):
+        compile_prelude(journey=(_C, _G), engine=_ENGINE, lock=_LOCK, chords_per_lead=4,
+                        textures=(LegTexture(intensity="held"),) * 3)
+
+
+def check_boundary_reset_clears_only_dialogue_memory() -> None:
+    """The reset clears the answer threads and swap phase; the low-register
+    seat and the pedal-octave state belong to the register and survive."""
+    st = PeriodThreads(octave_since=Fraction(0), prev_foll=60, prev_lead=72,
+                       prev_high=True, prev_seat=67, prev_low=48, octave=12)
+    boundary_reset(st)
+    assert st.prev_foll is None and st.prev_lead is None and st.prev_high is None
+    assert st.prev_seat == 67 and st.prev_low == 48 and st.octave == 12
+
+
+def _low_counts(events: list[PeriodEvent], chords: int, span: Fraction) -> list[int]:
+    return [sum(1 for e in events if e.voice == 1 and i * span <= e.onset < (i + 1) * span)
+            for i in range(chords)]
+
+
+def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
+    """The approved map yields >= 3 distinct accompaniment densities across
+    sections; the lock's pedal is ONE pitch class rocked over two octaves and
+    the last doorstep chord is the lead utterly alone. The uniform map --
+    #0120's cookie-cutter -- is the rejected fixture: one density everywhere."""
+    events, plan, head, _ = compose_full_prelude(home=_C, notes=5, repeats=2)
+    span = sum(head.rhythm, Fraction(0))
+    counts = _low_counts(events, len(plan), span)
+    assert plan[-1].solo and counts[-1] == 0, "the liquidation must bare the lead"
+    pedal = [e.midi for e in events if e.voice == 1
+             and (len(plan) - 5) * span <= e.onset < len(plan) * span]
+    assert len({m % 12 for m in pedal}) == 1 and len(set(pedal)) == 2, (
+        f"the lock must rock ONE pedal pitch class across two octaves, got {sorted(set(pedal))}"
+    )
+    uniform = (LegTexture(intensity="held", chords_per_lead=4),) * 5
+    uni, uplan, uhead, _ = compose_full_prelude(home=_C, notes=5, repeats=2, textures=uniform)
+    ucounts = _low_counts(uni, len(uplan), sum(uhead.rhythm, Fraction(0)))
+    # low-lead dialogue chords carry the running figure in the low voice, so
+    # even the uniform map shows {solo, answer, figure}; the approved map must
+    # STRICTLY out-vary it (sparse answers + broken drive add densities).
+    assert len(set(counts)) > len(set(ucounts)) and len(set(counts)) >= 4, (
+        f"textured densities {sorted(set(counts))} must out-vary the "
+        f"cookie-cutter fixture {sorted(set(ucounts))}"
+    )
