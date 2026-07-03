@@ -71,16 +71,16 @@ def check_solo_opening_delays_the_second_voice() -> None:
 def check_engine_step_parser_rejects_faulty_yaml() -> None:
     """Validator falsifiability: the engine-step parser must reject malformed
     circle entries (external YAML is assumed faulty)."""
-    from figuration.fortspinnung.engine import _parse_step
-    step = _parse_step("t", {"chord": 5, "bass": 7, "follow": True})
+    from figuration.fortspinnung.engine import parse_step
+    step = parse_step("t", {"chord": 5, "bass": 7, "follow": True})
     assert step.degree == 5 and step.bass == 7 and step.follow
-    assert _parse_step("t", {"chord": 5}).bass is None
-    assert _parse_step("t", 3) == _parse_step("t", {"chord": 3})
+    assert parse_step("t", {"chord": 5}).bass is None
+    assert parse_step("t", 3) == parse_step("t", {"chord": 3})
     for bad in (0, 8, "V", {"bass": 5}, {"chord": 5, "lift": 1},
                 {"chord": 0, "bass": 1}, {"chord": 1, "bass": 9},
                 {"chord": 1, "follow": 1}, [1, 4]):
         with pytest.raises(AssertionError):
-            _parse_step("t", bad)
+            parse_step("t", bad)
 
 
 def check_descending_step_walks_both_voices_down() -> None:

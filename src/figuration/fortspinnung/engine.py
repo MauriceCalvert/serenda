@@ -75,7 +75,7 @@ def _data() -> dict:
     return _CACHE["data"]  # type: ignore[return-value]
 
 
-def _parse_step(name: str, raw: object) -> EngineStep:
+def parse_step(name: str, raw: object) -> EngineStep:
     """One circle entry from YAML (defensive: external data). A plain int is a
     root-position chord with a free bass; a mapping ``{chord: d, bass: b,
     follow: bool}`` pins the bass to scale degree ``b`` (inversions / stepwise
@@ -121,7 +121,13 @@ def load_engine(name: str) -> Engine:
     assert isinstance(circle, list) and circle, (
         f"engine {name!r}: circle must be a non-empty list, got {circle!r}"
     )
-    return Engine(name=name, circle=tuple(_parse_step(name, s) for s in circle))
+    return Engine(name=name, circle=tuple(parse_step(name, s) for s in circle))
+
+
+def yaml_section(key: str) -> object:
+    """A top-level engines.yaml section by ``key`` (None when absent) -- the
+    public seam the planner's data loaders (plan_data.py) parse from."""
+    return _data().get(key)
 
 
 def engine_names() -> tuple[str, ...]:

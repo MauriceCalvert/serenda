@@ -71,6 +71,37 @@ engines:
       - {chord: 5, bass: 5}
       - {chord: 1, bass: 1}
 
+# The planner's ending (prelude_planner_design.md section 4f): lock the
+# doorstep -- the Ponte, V7 <-> I6/4 over a dominant pedal (the 846 device the
+# pedal_point engine already proved) -- then the single PAC arrival (the
+# lock's final V7 resolves to the held tonic close). Steps are in the FINAL
+# key; the executor appends the held-tonic close after them.
+ending:
+  lock:
+    - {chord: 5, bass: 5, seventh: true}   # V7 -- the doorstep, locked
+    - {chord: 1, bass: 5}                   # I6/4 over the pedal: tension, not arrival
+    - {chord: 5, bass: 5, seventh: true}   # V7
+    - {chord: 1, bass: 5}                   # I6/4
+    - {chord: 5, bass: 5, seventh: true}   # V7 -- resolves to the close (the PAC)
+
+# Connectors (section 4d): the bridge motors for journey hops the wheel cannot
+# bend to (more than one click on the map). A connector is a leaning-chord
+# cell -- V7 resolving to its local tonic -- replicated across keys stepping
+# `semitones` per cell, one cell per entry in `modes` (the local tonic's
+# quality), the LAST cell landing on the destination key. Monte climbs a
+# whole step (IV then V: F, G when landing on G); Fonte falls one, leaning
+# minor then major (ii then I: Dm, C when landing on C) -- the leaning V7 is
+# what makes a plain falling motor a true Fonte (Riepel / Gjerdingen).
+connectors:
+  monte:
+    cell: [{chord: 5, seventh: true}, {chord: 1}]
+    semitones: 2
+    modes: [major, major]
+  fonte:
+    cell: [{chord: 5, seventh: true}, {chord: 1}]
+    semitones: -2
+    modes: [minor, major]
+
 # Register profiles: the low-register recipe the operator ear-approved as
 # "pure Bach" -- soprano centred ~G4, a true C2-B2 bass, a gentle arch, and the
 # calibrated chord-tone-ladder width. `leap_threshold` is compared against the

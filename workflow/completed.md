@@ -1,5 +1,42 @@
 # Completed
 
+## 2026-07-03 (15:48) — Prelude planner built (journey/bend/lock/PAC/arch/gate)
+
+ï»¿Implemented docs/Tier3_Design/prelude_planner_design.md (all of build order section 8) as a
+planner layer above the Fortspinnung engine; interfaces frozen in docs/Tier4_Specs/prelude_planner.md.
+One representation: a planned prelude is a flat stream of per-key engine steps (plan.PlanStep);
+wheel legs, bends, the doorstep lock, connectors and the intensity arch all compile into it, and
+prelude.render_prelude is a thin deterministic executor over period.render_chord.
+
+Built: keys.py (circle-of-fifths map), journey.py (head->journey hidden repetition + navigability),
+head_space.py (5^(N-1) generated heads), head_gate.py (section-10 gate: distinct>=10 AND turns>=5
+AND no immediate repeat; per-head key sets -- reproduces the probe calibration exactly: singer #2
+distinct 12 / turns 6, bouncer distinct 5), plan.py (compiler: arrival-aligned wheel bend --
+ii of Em becomes D7, which is what lets minor bend to its relative major; interior homecoming
+refusal; lock; arch), prelude.py (executor + close_pac: soprano lands ON the tonic),
+planner_audition.py + prelude_audition.py --mode planner, engines.yaml ending.lock + connectors
+(monte/fonte as spliceable leaning-cell segments). Four new test modules (prelude_*_test.py) with
+the section-10 reject fixtures (bouncer/sweep/staller) and the flat-arch byte falsifier.
+
+BOB (perceptual): the piece now travels -- D# leans it into E-minor country, F# brightens it into G,
+the F-natural slip brings it home; no full stop anywhere until the held final chord; the ending sits
+on a deep dominant pedal rocking V7 against the tonic chord and the last chord finally puts C on top
+-- arrival answered, not stopped (medium confidence: read from note data, not heard). Blemishes: at
+each double-spin seam one chord repeats exactly (bar-level deja vu); one lock chord re-strikes a low
+C; the dialogue-mode swell is one rung wide (held<->sparse) and may be subtle at the keyboard.
+
+CHAZ (diagnosis): the seam repeat is circle*repeats juxtaposing closing and opening degree-1 steps
+(plan._leg; pre-existing in render_period, operator-approved there) -- candidate planner-only fix is
+slicing the duplicated opening step of later spins. The re-struck C is the ride_figure ladder clamp
+under a pinned lead at a ladder edge; low severity. The narrow swell is the operator's follower
+ceiling (never broken), not the arch -- plan._arch is live (flat-vs-arched bytes differ, test-pinned).
+
+Verified: s1_low.mid repro golden BYTE-IDENTICAL after the refactor (render_period untouched;
+close_tonic/render_chord/arch_anchor/follow_target made public, events_to_midi_bytes extracted).
+TESTS NEED RUNNING: runtests.cmd (new prelude_*_test.py + existing fortspinnung guards).
+EAR-GATED: D:/Downloads/planner_batch.mid (planned, 7 keys) vs s2_production_ab.mid (S2 A-B
+reference) await audition; branch s/prelude-planner NOT merged to master.
+
 ## 2026-07-03 (15:01) — Head-quality scoring journey + verdict (prelude planner design §10)
 
 Ear-driven journey from "which mined heads sing?" to a settled, computable head-fitness rule, written up as prelude_planner_design.md section 10 (s/prelude-cadence @e0cd79e, NOT yet merged; glossary renumbered 10->11).

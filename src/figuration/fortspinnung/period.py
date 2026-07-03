@@ -7,8 +7,10 @@ event stream ``PeriodEvent(onset, duration, midi, voice)`` -- voice 0 the
 high register, voice 1 the low -- realised as absolute MIDI (the figure rides
 chord-tone pitch classes, see engine.py). An engine step may pin the bass to a
 scale degree (inversions / stepwise lines / pedals, see engine.EngineStep);
-``solo_chords`` delays the second voice's entry (the Bach solo opening). The
-close is still a single held tonic; the cadence-formula library is Step 5.
+``solo_chords`` delays the second voice's entry (the Bach solo opening).
+``render_period``'s close is the S1 placeholder held tonic (byte-pinned);
+the planner path (prelude.py) closes with ``close_pac`` after its doorstep
+lock instead.
 """
 
 import math
@@ -19,21 +21,21 @@ from figuration.fortspinnung.bass import render_bass
 from figuration.fortspinnung.dialogue import lead_is_high, render_dialogue_chord
 from figuration.fortspinnung.engine import Engine, EngineStep, RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
-from figuration.fortspinnung.figure import chord_tone_ladder, ride_figure
+from figuration.fortspinnung.figure import chord_tone_ladder, ride_figure, seat_on_pc
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.scale import chord_pcs, degree_pc, step_below, triad
 
-_CLOSE_DURATION: Fraction = Fraction(1, 2)  # S1 placeholder tonic (S2: real cadence)
+CLOSE_DURATION: Fraction = Fraction(1, 2)   # S1 placeholder tonic / the planner's PAC hold
 _BAR_WHOLE: Fraction = Fraction(1)          # a 4/4 bar -- the pedal-oscillation grain
 
 
-def _arch_anchor(reg: RegisterProfile, i: int, steps: int) -> int:
+def arch_anchor(reg: RegisterProfile, i: int, steps: int) -> int:
     """The register anchor for circle position ``i`` of ``steps``: a gentle
     half-sine arch of amplitude ``reg.arch`` about the soprano centre."""
     return reg.soprano_anchor + round(reg.arch * math.sin(math.pi * i / (steps - 1)))
 
 
-def _follow_target(follow: bool, key_pc: int, mode: str, prev: int | None) -> int | None:
+def follow_target(follow: bool, key_pc: int, mode: str, prev: int | None) -> int | None:
     """The seat target for a chord: on an engine ``follow`` step (and once a seed
     seat exists), the EXACT diatonic step below the previous seat, so the figure
     transposes one true degree down; None otherwise (the seat re-anchors)."""
@@ -102,18 +104,32 @@ def _static_chord(
     return events + bass_events, mids[0], bass_events[0].midi
 
 
-def _close(*, reg: RegisterProfile, key_pc: int, mode: str, t: Fraction) -> list[PeriodEvent]:
-    """The period's cadential close: a single held tonic in both voices at
-    ``t`` (S1 placeholder; the cadence-formula library is Step 5)."""
+def close_tonic(*, reg: RegisterProfile, key_pc: int, mode: str, t: Fraction) -> list[PeriodEvent]:
+    """A single held tonic in both voices at ``t``: the period's S1 placeholder
+    close, and the planner's PAC arrival after the doorstep lock (the lock's
+    final V7 resolves onto this -- prelude_planner_design.md section 4f)."""
     pcs, root = triad(key_pc, mode, 1)
     ladder = chord_tone_ladder(pcs, reg.soprano_anchor, reg.ladder_half)
     top: int = min(ladder, key=lambda m: abs(m - reg.soprano_anchor))
-    return [PeriodEvent(t, _CLOSE_DURATION, top, 0),
-            PeriodEvent(t, _CLOSE_DURATION, root + reg.bass_base, 1)]
+    return [PeriodEvent(t, CLOSE_DURATION, top, 0),
+            PeriodEvent(t, CLOSE_DURATION, root + reg.bass_base, 1)]
+
+
+def close_pac(*, reg: RegisterProfile, key_pc: int, mode: str, t: Fraction) -> list[PeriodEvent]:
+    """The planner's PERFECT arrival (prelude_planner_design.md section 4f):
+    the held tonic chord with the soprano ON THE TONIC pitch class (the rung
+    nearest the anchor). ``close_tonic``'s nearest-anchor rung may land on the
+    fifth -- an imperfect arrival; it stays as-is because the S1 golden pins
+    it. The lock's final V7 resolving onto this is the piece's single PAC."""
+    pcs, root = triad(key_pc, mode, 1)
+    ladder = chord_tone_ladder(pcs, reg.soprano_anchor, reg.ladder_half)
+    top: int = ladder[seat_on_pc(ladder, key_pc, reg.soprano_anchor)]
+    return [PeriodEvent(t, CLOSE_DURATION, top, 0),
+            PeriodEvent(t, CLOSE_DURATION, root + reg.bass_base, 1)]
 
 
 @dataclass  # L022-exempt: a mutable per-period scratch accumulator, threaded chord to chord
-class _PeriodThreads:
+class PeriodThreads:
     """The mutable per-chord state threaded across a period's circle: the dialogue
     answer's (follower, lead) pitches and lead-stretch flags, the figure/bass seats
     a ``follow`` step transposes from, and the held-pedal octave oscillation (the
@@ -129,18 +145,18 @@ class _PeriodThreads:
     octave: int = 0                  # the held pedal's current octave lift (0 / +12)
 
 
-def _render_chord(
+def render_chord(
     i: int, step: EngineStep, *, key_pc: int, mode: str, head: HeadGesture,
     reg: RegisterProfile, onset: Fraction, span: Fraction, steps: int,
     bass_intensity: str, chords_per_lead: int | None, follower: str,
-    solo_chords: int, st: _PeriodThreads,
+    solo_chords: int, st: PeriodThreads,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``chords_per_lead`` None): the soprano runs
     the figure over a bass at ``bass_intensity`` (a held pedal oscillates octaves,
     see _pedal_octave). DIALOGUE: the carrier-swap trade. ``solo_chords`` keeps the
     low voice tacet for the opening flourish."""
-    anchor: int = _arch_anchor(reg, i, steps)
+    anchor: int = arch_anchor(reg, i, steps)
     pcs, root = chord_pcs(key_pc, mode, step.degree, seventh=step.seventh)
     pin: int | None = None if step.bass is None else degree_pc(key_pc, mode, step.bass)
     solo_now: bool = i < solo_chords
@@ -152,8 +168,8 @@ def _render_chord(
         chord_events, st.prev_seat, low = _static_chord(
             head=head, pcs=pcs, root=root, reg=reg, anchor=anchor, onset=onset, span=span,
             bass_intensity=bass_intensity, pin_pc=pin, solo=solo_now,
-            follow_from=_follow_target(step.follow, key_pc, mode, st.prev_seat),
-            pin_from=_follow_target(step.follow, key_pc, mode, st.prev_low),
+            follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
+            pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
             held_octave=0 if solo_now else st.octave,
         )
         st.prev_bass_pc = None if solo_now else this_bass_pc
@@ -165,8 +181,8 @@ def _render_chord(
             head=head, pcs=pcs, reg=reg, onset=onset, span=span, high_anchor=anchor,
             is_high_lead=high, follower=follower, prev_foll=st.prev_foll, prev_lead=st.prev_lead,
             pin_pc=pin, solo=solo_now,
-            follow_from=_follow_target(step.follow, key_pc, mode, st.prev_seat),
-            pin_from=_follow_target(step.follow, key_pc, mode, st.prev_low),
+            follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
+            pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
         )
         st.prev_high = high
         st.prev_bass_pc = None  # the dialogue's low voice moves; no held pedal to oscillate
@@ -221,12 +237,12 @@ def render_period(
     t: Fraction = base
     circle_steps: tuple = engine.circle * repeats  # spin the wheel `repeats` times, cadence once
     steps: int = len(circle_steps)
-    st = _PeriodThreads(octave_since=base)
+    st = PeriodThreads(octave_since=base)
     for i, step in enumerate(circle_steps):
-        events.extend(_render_chord(
+        events.extend(render_chord(
             i, step, key_pc=key_pc, mode=mode, head=head, reg=reg, onset=t, span=span,
             steps=steps, bass_intensity=bass_intensity, chords_per_lead=chords_per_lead,
             follower=follower, solo_chords=solo_chords, st=st))
         t += span
-    events.extend(_close(reg=reg, key_pc=key_pc, mode=mode, t=t))
-    return events, t + _CLOSE_DURATION
+    events.extend(close_tonic(reg=reg, key_pc=key_pc, mode=mode, t=t))
+    return events, t + CLOSE_DURATION

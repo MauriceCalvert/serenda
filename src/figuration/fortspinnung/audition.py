@@ -26,12 +26,13 @@ from figuration.fortspinnung.heads import select_heads
 from figuration.fortspinnung.period import render_period
 
 # The audition key set: (tonic pitch class, mode). Five minors then two majors,
-# the spread the S1 batch auditioned. A fixture of the shell, not the generator.
-_KEYS: tuple[tuple[int, str], ...] = (
+# the spread the S1 batch auditioned. A fixture of the shell, not the generator;
+# shared with the planner batch (planner_audition.py).
+AUDITION_KEYS: tuple[tuple[int, str], ...] = (
     (4, "minor"), (7, "minor"), (11, "minor"), (2, "minor"), (9, "minor"),
     (0, "major"), (5, "major"),
 )
-_GAP: Fraction = Fraction(1)          # whole-note rest between preludes in the batch
+BATCH_GAP: Fraction = Fraction(1)     # whole-note rest between preludes in the batch
 _TPQ: int = 480                       # MIDI ticks per quarter
 _WHOLE: int = _TPQ * 4                # ticks per whole note (the onset unit)
 _QUARTER_BPM: int = 112
@@ -61,17 +62,17 @@ def batch_events(
     (fewer cadences)."""
     engine = load_engine(engine_name)
     reg = load_register(_REGISTER)
-    heads = select_heads(count=len(_KEYS), allowed_notes=allowed_notes)
+    heads = select_heads(count=len(AUDITION_KEYS), allowed_notes=allowed_notes)
     events: list[PeriodEvent] = []
     t: Fraction = Fraction(0)
-    for (key_pc, mode), head in zip(_KEYS, heads):
+    for (key_pc, mode), head in zip(AUDITION_KEYS, heads):
         period, end = render_period(
             engine=engine, key_pc=key_pc, mode=mode, head=head, reg=reg, base=t,
             bass_intensity=bass_intensity, chords_per_lead=chords_per_lead, follower=follower,
             solo_chords=solo_chords, repeats=repeats,
         )
         events.extend(period)
-        t = end + _GAP
+        t = end + BATCH_GAP
     return events
 
 
@@ -86,6 +87,13 @@ def batch_midi_bytes(
         chords_per_lead=chords_per_lead, follower=follower,
         engine_name=engine_name, solo_chords=solo_chords, repeats=repeats,
     )
+    return events_to_midi_bytes(events)
+
+
+def events_to_midi_bytes(events: list[PeriodEvent]) -> bytes:
+    """Serialise an event stream to the audition MIDI bytes (harpsichord, two
+    channels) -- the one serialisation both the S1/S2 batch and the planner
+    batch share, so the repro golden pins it for both."""
     mid = mido.MidiFile(type=1, ticks_per_beat=_TPQ)
     meta = mido.MidiTrack()
     mid.tracks.append(meta)

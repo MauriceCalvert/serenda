@@ -398,20 +398,36 @@ recipe, one more station, because the head reached one note further.
   (`bass.py`, `dialogue.py`);
 - the solo opening; `repeats`; MIDI output (`audition.py`).
 
-**Not built (the planner — this document):**
-- **the journey**: choosing a list of keys and running the engine leg by leg;
-- **projecting the head onto the journey** (the hidden repetition), and scoring heads
-  by journey-navigability (§4b–§4c);
-- **bending the wheel to modulate** — the "applied dominant / leaning chord" that
-  slides from one key to the next (§4e); real, chromatic modulation is flagged as
-  future work already in the grammar doc;
-- **refusing the interior homecomings** and replacing the placeholder close with the
-  real **locked doorstep → single PAC** ending (§4f);
-- **the connectors** *Monte* and a true *Fonte* (§4d);
-- **the intensity arch** as a shape across the whole span (§4g).
+**Built 2026-07-03 (the planner — this document; interfaces in
+[`../Tier4_Specs/prelude_planner.md`](../Tier4_Specs/prelude_planner.md)):**
+- **the journey** (`journey.py`, `plan.py`, `prelude.py`): the key list compiled
+  into one flat stream of per-key engine steps, run leg by leg;
+- **projecting the head onto the journey** (`journey.py`): the hidden repetition,
+  plus `navigability` (§4b–§4c) — the map lives in `keys.py`;
+- **bending the wheel** (`plan.py`): the applied dominant expressed diatonically
+  in the NEXT key (degree 5 + seventh), aligned on the arrival step — which is
+  what lets a minor key slip into its relative major (ii of Em becomes D7);
+- **refusing the interior homecomings** and the real ending (`plan.py`,
+  `prelude.py`, engines.yaml `ending.lock`): every leg bent onward, the final
+  wheel's closing tonic dropped, the locked doorstep (V7 ↔ I6/4 over the
+  dominant pedal), one PAC with the soprano on the tonic (`close_pac`);
+- **the connectors** *Monte* and a true *Fonte* (engines.yaml `connectors`,
+  `compile_connector`): leaning V7→I cells stepping by whole steps — built as
+  spliceable plan segments; automatic splicing into far journeys is not wired
+  (our triadic-head journeys never need it — the bend covers every station);
+- **the intensity arch** (`plan.py`): rise to the lock, thin into the close;
+- **the §10 head gate and generated space** (`head_gate.py`, `head_space.py`):
+  the two ANDed floors + no-repeat clause, per-head key sets, the 5^(N−1)
+  enumeration — the audition batch (`planner_audition.py`,
+  `tools/prelude_audition.py --mode planner`) draws gated heads whose own
+  journeys they sing in.
 
-So: the harmonic *motor* exists; the *driver* — the thing that decides where to go and
-refuses to arrive till the end — is what this design specifies.
+Still open (unchanged by this build): the magnitude-respecting figure model
+(§10's flagged next build), and wiring preludes through the real compose()
+writer (the audition scaffold still serialises MIDI directly). The S1/S2
+`render_period` path — including its placeholder close — is untouched and
+byte-identical; the planner is auditioned via `--mode planner` and becomes the
+production default only after the operator's ear rules.
 
 ---
 

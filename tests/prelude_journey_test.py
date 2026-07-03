@@ -1,0 +1,72 @@
+"""Head -> journey projection, the map, and the generated head space
+(docs/Tier4_Specs/prelude_planner.md; design sections 4b-4c and 10). The two
+worked examples of design section 6 are pinned: a tonic-and-fifth head
+projects home-dominant-home; a head that also reaches the third grows the
+middle station. Falsifiable: a wrong station table or click metric trips the
+exact journeys and costs asserted here."""
+
+from fractions import Fraction
+
+from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.head_space import enumerate_heads
+from figuration.fortspinnung.heads import HeadGesture
+from figuration.fortspinnung.journey import head_outline, navigability, project_journey
+from figuration.fortspinnung.keys import Key, clicks, dominant_pc, fifths_index
+
+_REG = load_register("low")
+_C = Key(0, "major")
+
+
+def _head(name: str, ivs: tuple[int, ...]) -> HeadGesture:
+    return HeadGesture(name=name, notes=len(ivs) + 1, intervals_raw=ivs,
+                       rhythm=(Fraction(1, 16),) * (len(ivs) + 1))
+
+
+def check_map_positions_and_clicks() -> None:
+    """The circle of fifths: C/Am at 0, sharps positive, minor via relative;
+    the design's section-4c distances hold (C-G cheap, C-D/C-E far, C-Em free)."""
+    assert fifths_index(_C) == 0 and fifths_index(Key(7, "major")) == 1
+    assert fifths_index(Key(5, "major")) == -1 and fifths_index(Key(9, "minor")) == 0
+    assert fifths_index(Key(4, "minor")) == 1 and fifths_index(Key(2, "minor")) == -1
+    assert clicks(_C, Key(7, "major")) == 1 and clicks(_C, Key(2, "major")) == 2
+    assert clicks(_C, Key(4, "major")) == 4 and clicks(_C, Key(4, "minor")) == 1
+    assert dominant_pc(_C) == 7 and dominant_pc(Key(9, "minor")) == 4
+
+
+def check_fifth_head_projects_home_dominant_home() -> None:
+    """Design section 6 worked example: a head bouncing tonic-and-fifth
+    (outline C..G) blows up to home -> dominant -> home, at total cost 2."""
+    head = _head("fifth", (-10, 10, -10, 10))
+    assert head_outline(head=head, home=_C, reg=_REG) == (1, 5)
+    journey = project_journey(head=head, home=_C, reg=_REG)
+    assert journey == (_C, Key(7, "major"), _C), f"got {journey}"
+    assert navigability(journey) == 2
+
+
+def check_third_reaching_head_grows_the_middle_station() -> None:
+    """Design section 6 richer variant: reaching the third as well inserts the
+    iii-region station before the dominant (C -> Em -> G -> C), still cheap."""
+    head = _head("third_fifth", (10, -10, 10, -10))
+    journey = project_journey(head=head, home=_C, reg=_REG)
+    assert journey == (_C, Key(4, "minor"), Key(7, "major"), _C), f"got {journey}"
+    assert navigability(journey) == 2
+
+
+def check_minor_home_stations_use_natural_qualities() -> None:
+    """In a minor home the third's station is the RELATIVE MAJOR and the
+    dominant station is the MINOR dominant (natural qualities, not the
+    harmonic-minor chord qualities)."""
+    home = Key(9, "minor")
+    journey = project_journey(head=_head("third_fifth", (10, -10, 10, -10)),
+                              home=home, reg=_REG)
+    assert journey == (home, Key(0, "major"), Key(4, "minor"), home), f"got {journey}"
+
+
+def check_generated_space_is_exhaustive_and_deterministic() -> None:
+    """Section 10: the head space is exactly 5^(N-1) running-16th patterns in
+    base-5 counting order, encoded in the mined raw units."""
+    heads = enumerate_heads(notes=5)
+    assert len(heads) == 5 ** 4 and heads[0].name == "gen5_0000"
+    assert all(h.rhythm == (Fraction(1, 16),) * 5 for h in heads[:8])
+    assert {iv for h in heads for iv in h.intervals_raw} == {-10, -5, 0, 5, 10}
+    assert len(enumerate_heads(notes=6)) == 5 ** 5
