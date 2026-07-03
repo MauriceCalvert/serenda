@@ -219,7 +219,7 @@ before writing any code that calls them.
 Before proposing any implementation, state what the goal requires that the
 proposed approach does not address.
 
-## Musical noation
+## Musical notation
 
 Never use roman numerals.
 Notes and major keys: ABCDEFG.
