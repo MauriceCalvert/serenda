@@ -77,6 +77,8 @@ def file_preamble(header: ScoreHeader) -> list[str]:
         "  ragged-last = ##t",
         "  markup-system-spacing.basic-distance = #16",
         "  markup-system-spacing.padding = #4",
+        "  top-system-spacing.basic-distance = #16",
+        "  top-system-spacing.padding = #5",
         "}",
         "",
     ]
