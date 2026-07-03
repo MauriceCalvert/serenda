@@ -201,21 +201,29 @@ target key, not the previous one; every other step is diatonic in its own
 never enters `output/`, is never tested as a permanent contract, and the
 resolver/backends never know it existed.
 
-### 2.5 Units -- the beats/whole-notes conversion (fixes the silent off-by-metre)
+### 2.5 Units -- validation, not conversion (amended at build, 2026-07-03)
 
-`common.domain.Note.onset`/`duration` are in **beats** (`domain.py:72-73`; bar 1
-beat 1 = `Fraction(0)`). The `.note`/samples convention and this spec's
-`NotatedNote` are in **whole-notes**. `build_score_source` MUST convert:
+The draft claimed `Note.onset`/`duration` were in beats and mandated a
+`* 1/denominator` conversion. That was doc-rot in a `domain.py` COMMENT, not
+in the code: the whole tree -- the `.note` writer's bar arithmetic, the
+figuration/cadence onsets, `HarmonicSlot.start`, `bar_length()` -- is in
+WHOLE-NOTE units, exactly as Tier-1 `definitions.md` ("Duration Units")
+states. Applying the draft's conversion would have INTRODUCED the off-by-
+metre bug it claimed to fix (its own safety assert would have caught it on
+the first real piece). The `domain.py` comment is corrected in the same
+commit as this amendment.
 
-```
-whole_notes = beats * Fraction(1, metre_denominator)     # a beat is 1/denominator of a whole note
-```
-
-`NotatedNote.onset`/`duration` are WHOLE-NOTE units. This conversion is stated
-once, in `build_score_source`, and asserted: every converted `duration` must
-land in `VALID_DURATIONS` (from `theory.sg_constants`, NOT `common.constants`).
-A duration that does not is an upstream fault -- assert with the offending
-value and voice.
+`build_score_source` therefore VALIDATES instead of converting: every onset
+and duration must be a whole multiple of the 1/`SLOTS_PER_WHOLE_NOTE`
+composition grid (`theory.sg_constants`), positive, and inside the piece
+span (R016). Membership of `VALID_DURATIONS` alone is NOT the invariant --
+the composed universe legitimately includes the cadential broadenings
+(`CADENCE_BROADENING_DURATIONS`, hoisted to `common/constants.py` so the
+cadence renderer and this layer share one definition, A007/L002) and
+suspension-merged sums (`tie_suspensions`). The hard
+representability gate lives where symbols are made: `rhythm_split` asserts
+every split piece is an engravable (type, dots) symbol and never quantises
+(D008).
 
 ### 2.6 D008: why rest gap-fill and tie-splitting are notation, not forbidden patching
 
@@ -248,16 +256,28 @@ boundaries from onsets.
 ```python
 @dataclass(frozen=True)
 class NotatedNote:
-    onset:    Fraction   # WHOLE-NOTE units from piece start (section 2.5)
-    duration: Fraction   # NOTATED (composed) duration, whole-notes; in VALID_DURATIONS
-    bar:      int         # 1-based bar index (for A5 measure seeding, section 3.8)
-    voice:    int         # 0-based generator voice identity
-    is_rest:  bool        # True => pitch fields are the SENTINEL below
-    midi:     int         # concert-pitch MIDI (authoritative sounding pitch); -1 if is_rest
-    letter:   str         # spelled note letter A-G; "" if is_rest
-    alter:    int         # -2..+2 semitone offset of the spelling; 0 if is_rest
-    octave:   int         # scientific-pitch octave; middle C = C4 (L025); 0 if is_rest
+    onset:     Fraction   # WHOLE-NOTE units from piece start (section 2.5)
+    duration:  Fraction   # ONE engravable symbol value (post beat-revealing split)
+    bar:       int        # 1-based bar index; 0 = anacrusis pickup (section 10.5)
+    voice:     int        # 0-based generator voice identity
+    is_rest:   bool       # True => pitch fields are the SENTINEL below
+    midi:      int        # concert-pitch MIDI (authoritative sounding pitch); -1 if is_rest
+    letter:    str        # spelled note letter A-G; "" if is_rest
+    alter:     int        # -2..+2 semitone offset of the spelling; 0 if is_rest
+    octave:    int        # scientific-pitch octave; middle C = C4 (L025); 0 if is_rest
+    tie_start: bool       # tied INTO the next piece of the same sound
+    tie_stop:  bool       # tied FROM the previous piece
+    degree:    int = 0    # 1-based degree in the local key (lyric line 1); 0 if is_rest
 ```
+
+**Tie state rides the stream (added at build, 2026-07-03).** The draft's
+record carried no tie fields, yet section 5.7 demands dual-encoded ties.
+Re-deriving ties in a backend from pitch adjacency would fork logic (A007)
+and falsely tie re-struck repeated pitches, so the beat-revealing split
+bakes `tie_start`/`tie_stop` into the shared record. `degree` is carried
+for the analytical lyric contract (section 5.11) -- like `midi`, it is
+per-note compositional data, not grid-slot data, so it does not share the
+`function` denormalisation hazard below.
 
 **Rest sentinel (defensive construction).** A rest MUST be constructed with
 `is_rest=True, midi=-1, letter="", alter=0, octave=0`. The pitch invariant
@@ -454,7 +474,7 @@ beam is broken at each BEAT to reveal it:
 | Metre | Primary beam spans | Secondary (16th) breaks at | Never crossed |
 |---|---|---|---|
 | 4/4 (C) | HALF-BAR (beats 1-2, then 3-4) | each quarter (beat) | the 2-3 mid-bar boundary |
-| 3/4 | the melodic group, default 3+3 or 6, NOT mechanically per-beat | each quarter | -- (a hemiola beams in twos, see below) |
+| 3/4 | the melodic group, default ONE unit of six (amended 2026-07-03: the draft's 3+3 is EXCLUDED -- two groups of three eighths is the 6/8 signature, the exact signal the 3/4-vs-6/8 distinction exists to carry) | each quarter | -- (a hemiola beams in twos, see below) |
 | 6/8 | dotted-quarter (two groups of 3 eighths) | each eighth is a full beam member; the dotted-quarter is the beat | between the two groups |
 | 12/8 | dotted-quarter (four groups of 3) | -- | between groups |
 | cut-C (2/2) | half-note (two groups) | each half | the mid-bar |
@@ -467,12 +487,13 @@ is beam subdivision, expressed per level (below), NOT a new `beam_group`. Do NOT
 beam each quarter as a separate group (that is the MuseScore/Finale default and
 reads as computer-set).
 
-**3/4 (fixes the mechanical per-beat rule).** Six continuous eighths beam by
-the melodic group -- commonly one beam of six or 3+3 -- NOT mechanically one
-group per quarter. Default 3+3; a running scalar passage may take a single beam
-of six. Driven by a per-section grouping hint on the source where present;
-default 3+3 otherwise. A 3/4 cadential HEMIOLA beams in twos to reveal it (a
-deliberate cross-beat exception, source-flagged, below).
+**3/4 (fixes the mechanical per-beat rule; amended 2026-07-03).** Six
+continuous eighths beam by the melodic group -- ONE beam of six by default,
+NOT mechanically one group per quarter, and never 3+3 (the draft offered it;
+it is excluded because 3+3 eighths reads as compound 6/8 -- Gould's
+disambiguation rule). A per-section grouping hint on the source may override
+where a future idiom needs it. A 3/4 cadential HEMIOLA beams in twos to
+reveal it (a deliberate cross-beat exception, source-flagged, below).
 
 **Per-level beam data (fixes the single-`beam_role` data-model defect).** Each
 beamed note carries `beam_levels: tuple[BeamLevel, ...]`, one entry per beam
@@ -623,18 +644,27 @@ Spelling is decided in `spelling.py` and BAKED into `NotatedNote`
 (`letter/alter/octave`); the resolver and both writers copy it. An expert
 convicts a modulating prelude on spelling within two bars.
 
-**The existing raise engine is REUSED, not forked (A007/L017).**
-`theory.grid_harmony.spell_line` / `spell_lines` ALREADY implement the
-semitone-RAISE decisions this spec's rules 2, 3, 5 describe: chord raises from
-`raised_natural_pcs`, the ascending-6/7 melodic-minor rule (raise the submediant
-only when stepping up into a raised leading tone; natural on descent -- no
-augmented second), the descending-natural rule (a falling leading tone keeps
-its natural form), and cross-voice suppression (one mode per slot; the natural
-line stands, no false relations). They return RAISED MIDI INTEGERS. `spelling.py`
-MUST NOT re-implement any of this -- it CALLS `spell_line`/`spell_lines` for the
-raise decision and adds ONLY the letter-choice layer on top. Forking the
-melodic-minor convention into a second implementation is the A007/L017 violation
-this section forbids.
+**The existing raise engine is REUSED, not forked (A007/L017; posture
+amended at build, 2026-07-03).** `theory.grid_harmony.spell_line` /
+`spell_lines` ALREADY implement the semitone-RAISE decisions this spec's
+rules 2, 3, 5 describe: chord raises from `raised_natural_pcs`, the
+ascending-6/7 melodic-minor rule, the descending-natural rule, and
+cross-voice suppression. Every renderer routes through them AT EMISSION, so
+the `Note.pitch` stream reaching this layer is the raise engine's OUTPUT
+already. `spelling.py` therefore does NOT re-invoke the engine on that final
+surface -- re-raising a deliberately-natural note (e.g. one spell_lines
+suppressed for a cross-voice false relation) would mutate the sounding
+surface, exactly what section 2.2/D008 forbids the writers. The letter layer
+consumes `(pitch, degree, slot)` -- the engine's already-applied verdict --
+and adds ONLY the letter choice. The reuse-proof fixture (section 11.3)
+drives real `spell_line` output through this layer and asserts the
+melodic-minor letters, proving no second implementation exists. The ONE
+direction decision taken here: a figural chromatic carrying its TARGET's
+degree while sounding a semitone below it (the figuration chromatic-
+neighbour construction, which bypasses spell_lines by design) folds to
+alter -1 yet resolves UP -- it is respelled sharp-side (C# before D, and B
+natural before C, never Cb); a -1 that descends or is leapt away keeps its
+flat-side degree reading (function outranks direction on leaps, 4.1a).
 
 ### 4.1 The letter-choice algorithm (the missing piece the draft only wished for)
 
@@ -1083,11 +1113,14 @@ The draft's `\accidentalStyle modern` leaves LilyPond's automatic accidental
 logic ACTIVE, fighting the A5 state machine (two authorities for one decision).
 Resolve by making A5 the sole authority (chosen over "LilyPond owns them"
 because A5 already implements the per-`(letter,octave)`-per-voice urtext rule
-and both backends must agree): emit `\accidentalStyle Score.none`, then print
-EXACTLY the glyphs A5 decided via explicit `!` (force accidental) and `?`
-(courtesy/cautionary) suffixes on the note names LilyPond would otherwise
-suppress or add. LilyPond then draws neither more nor fewer accidentals than
-A5's `LayoutTag.accidental`/`courtesy` specify. This is the fix for H1.
+and both backends must agree). Concrete mechanism (amended 2026-07-03: no
+`\accidentalStyle Score.none` exists in LilyPond -- the draft named a style
+that is not in the engine's style set): empty the automatic rules,
+`\set Staff.autoAccidentals = #'()` and `\set Staff.autoCautionaries = #'()`,
+then print EXACTLY the glyphs A5 decided via explicit `!` (force accidental)
+and `?` (courtesy/cautionary) suffixes. LilyPond then draws neither more nor
+fewer accidentals than A5's `LayoutTag.accidental`/`courtesy` specify. This
+is the fix for H1.
 
 ### 6.7 Beaming as input
 
@@ -1272,6 +1305,18 @@ option (a) if the helper is touchable in the same change, else (b); it does NOT
 consume the helper's metronome string uncorrected. Positioned above the top
 staff, left-aligned to its beat, house font. Editorial additions bracketed or
 dashed.
+
+**Resolution (built 2026-07-03, option (a) plus one correction).** The
+helper takes a `metre` keyword (default `None` keeps every existing caller);
+the beat-unit/rate arithmetic is `theory.tempo_notation` (`metronome_unit`,
+`metronome_per_minute`), ONE authority shared by the helper and both
+writers -- in theory because the planner and the output edge may each only
+import DOWN (A009; the writers never import `src/planner/`, they print
+`header.tempo_term` directly, which IS the helper's word). The correction
+the draft missed: the printed NUMBER is the rate of the displayed beat
+unit, not the raw quarter bpm -- a compound metre shows the dotted-quarter
+rate (2/3 of the quarter bpm), alla breve the half rate. `<sound tempo>`
+keeps the quarter bpm (MIDI semantics).
 
 ### 10.5 Anacrusis / pickup (fixes the on-sight computer verdict)
 
@@ -1543,3 +1588,64 @@ the analytical `<lyric>` contract (section 5.11), and the theory-tree helpers
 (function/local_key/raised_natural_pcs source), and
 `theory.harmony.degrees_to_midi_with_octave` (there is NO `music_math` module).
 `VALID_DURATIONS` is imported from `theory.sg_constants` (NOT `common.constants`).
+
+---
+
+## 14. Build reconciliation (2026-07-03) -- the shipped shape
+
+Built to rung 4 in one change; every deviation from the draft is either
+amended in place above (sections 2.5, 2.7, 3.6, 4, 6.6, 10.4) or recorded
+here (E002: the doc moves with the interface, same commit).
+
+**Module decomposition (M008).** The section 2.3 table's one-file-per-pass
+held; the two writers and A1 needed the pre-authorised splits:
+`layout_types.py` (LayoutTag/BeamLevel/LayoutConfig -- breaking a
+staff_layout <-> beam_assign import cycle), `beam_units.py` (metre tables +
+the ONE group-construction authority), `staff_excursion.py` (A1's
+hysteresis/dwell/commit mechanics), `courtesy.py` (the pre-planned A5
+split), `layout_check_rules.py` (validator half), `bar_geometry.py`
+(anacrusis-aware bar arithmetic), `pitch_letters.py`/`key_notation.py`/
+`staff_geometry.py` (letter, signature, staff-coordinate vocabulary),
+`mx_support/mx_note/mx_measure` + `musicxml_writer`, and
+`ly_pitch/ly_voice/ly_score_frame` + `lilypond_writer`. Entry point:
+`output/engrave.py::engrave_score`, wired into `driver.compose` behind the
+opt-in `SERENDA_NOTATION=1` knob (the SERENDA_* env convention; callers may
+pass `notation=True` explicitly) so the corpus paths and the byte-identity
+guard are untouched by default.
+
+**The A2-needs-A3 ordering knot.** A2's group-uniform stem rule needs the
+grouping A3 owns, but the fold forbids back-patching. Resolved by HOISTING
+group construction into `beam_units.build_groups`, the one authority both
+passes read (A007) -- the fold order stands, nothing is revised.
+
+**LayoutTag gains `beam_positions`** (quantised between-staves beam heights,
+set by A4 on cross-staff groups only): the draft demanded quantised slopes
+(REJECT 13) but gave the tag no field to carry them. Everywhere else the
+slope is left to the engine's optical defaults, per 3.6.
+
+**Section 5.11 (analytical lyrics).** `utils.debugging` does not exist in
+this tree; `extended` defaults to False. Line 1 (degree) is implemented from
+`NotatedNote.degree`. Lines 2/3 (phrase/cadence labels) need plan-section
+data the frozen input deliberately omits -- deferred (D014) with the named
+escalation: extend `ScoreHeader` with label spans when analytical scores are
+requested; the old spec's label-assignment rules stand as the contract.
+
+**Section 10.5 (anacrusis).** `ResolvedBrief.anacrusis` is an entrance
+breath INSIDE bar 1 (subject entries delayed), not a metric pickup -- it
+never shifts a barline, so the current path engraves with
+`ScoreHeader.anacrusis = 0`. The pickup machinery (implicit bar 0, short
+final bar, REJECT 12) is built and pinned by synthetic fixtures for the day
+a genre carries a true upbeat.
+
+**One-per-voice opening clefs.** A1's `one_per_voice` branch marks each
+part's opening clef as `clef_here` on the voice's first sounding note; the
+writers consume it as the part's initial clef (the tags stay the writers'
+only layout source -- no home-register re-derivation in a backend).
+
+**Oracles run at build.** Both external oracles of section 11 passed on all
+four in-scope genres (prelude, minuet, chaconne, invention, seed 42):
+LilyPond 2.24.4 compiles every emitted `.ly` (PDF/PNG rendered), MuseScore 3
+converts every emitted `.musicxml` to PDF. The automated reference-diff
+battery and the contracted-engraver sign-off of 11.8 remain the named
+deferrals; the layout/spelling REJECT batteries (11.1-11.7) are in
+`tests/notation_*_test.py`.

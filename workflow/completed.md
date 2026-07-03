@@ -1,5 +1,59 @@
 # Completed
 
+## 2026-07-03 (19:31) — Notation output built to rung 4 -- MusicXML + LilyPond engraving live
+
+Implemented docs/Tier4_Specs/notation_output.md end to end on s/notation-output:
+src/output/ (24 modules, all M008-sized): spelling letter layer over the reused
+spell_line raise engine; beat-revealing tie/rest splitting; the A0-A5 resolver
+(chords, register staff assignment with hysteresis/dwell/ledger + occupancy-
+aware clef-change-vs-staff-move, physical-position stems, half-bar beams with
+per-level secondary subdivision + beamlets, cross-staff flags with quantised
+positions, per-(letter,octave)-per-voice accidental state + four courtesy
+triggers); check_layout REJECT battery; MusicXML 4.0 backend (one braced part,
+two staves, divisions 96, exact backup arithmetic, dual ties, metre-correct
+metronome); direct LilyPond backend (manual beams + stem beam counts, !/?
+glyphs, \change Staff inside one bracket, \global spine). Wired into
+driver.compose behind the opt-in SERENDA_NOTATION=1 knob (the SERENDA_* env
+convention); corpus paths byte-untouched by default. 165 new tests: LilyPond
+2.24.4 compiles and MuseScore 3 converts all four genres (prelude, minuet,
+chaconne, invention, seed 42). Spec reconciled in place (units were already
+whole-notes; tie/degree fields added to NotatedNote; 3/4 beams six not 3+3;
+autoAccidentals mechanism; metronome shows the beat-unit rate) and #0065's
+compound-metre helper fixed at source via theory/tempo_notation. Unanchored
+output/ gitignore rule (which silently swallowed src/output/) anchored to root.
+
+BOB (perceptual): The prelude page reads as a page of music, not a MIDI dump.
+The running semiquavers band together across each half-bar with the smaller
+beam breaking at every beat, so the eye finds the pulse instantly; the mid-bar
+is never papered over. Where the music leans toward the dominant the page says
+so -- sharps ascend, naturals fall back on the descent, and the reminders in
+brackets sit exactly where my hand would hesitate, no oftener. The invention's
+opening dive is caught by a clef change rather than a ladder of ledger lines,
+the silent opening bars are single centred rests, and the flat-side turn to
+the subdominant is spelled as B-flat, never A-sharp -- the one mistake that
+instantly betrays a machine. Suspensions hang across the barline under real
+ties. High confidence on all of this: it is on the page. What I cannot judge
+from ink: whether the dwell thresholds feel right at speed -- one or two clef
+changes in the invention's middle are busier than a Henle page would risk.
+
+CHAZ (architectural): One input path (Note + grid + brief), one resolver run,
+two serialisers consuming an identical frozen stream -- no backend re-derives
+layout. The A2-needs-A3 grouping cycle is resolved by hoisting group
+construction to beam_units (single authority, fold order intact, no
+back-patching). A5 is the sole accidental authority; the LilyPond engraver is
+disabled rather than fought. Spelling consumes the upstream raise engine's
+output instead of re-invoking it on the final surface -- re-invocation would
+have re-raised deliberately-natural notes (D008). The draft's unit-conversion
+clause contradicted Tier-1 definitions.md and the .note writer's arithmetic;
+implemented as validation, spec amended in place. Bob's clef-change busyness
+maps to NOTATION_MIN_DWELL/_LEDGER_LIMIT in common/constants.py -- the spec's
+named calibration deferral, tunable without touching any pass.
+
+PENDING: runtests.cmd (full suite incl. byte-identity guard) still needs a
+run before anyone leans on the corpus; targeted suites (165 notation tests +
+tempo/cadence) are green. maurice has diverged from master (9440848 cherry-
+picked here; b8b1491 remains maurice-only) -- operator reconciles.
+
 ## 2026-07-03 (18:01) — Pedal rock made geometric after ear verdict (no silly low D)
 
 ï»¿Operator ear verdict on the Tier-1 texture renders: "great"; one correction --

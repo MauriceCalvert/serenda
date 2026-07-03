@@ -1,0 +1,30 @@
+"""Metronome beat-unit arithmetic (notation_output.md S10.4, fixing #0065).
+
+The beat unit a metronome mark shows DEPENDS ON THE METRE: quarters in
+simple time, DOTTED quarters in compound /8, halves alla breve -- and the
+printed number is the rate of THAT unit, not the raw quarter bpm (a 6/8
+piece at quarter=132 beats dotted-quarter=88). One authority for both the
+planner's engraved marking and the notation writers (A007); it lives in
+theory because the planner and the output edge may both only import DOWN.
+"""
+
+
+def metronome_unit(metre: tuple[int, int]) -> tuple[str, int]:
+    """(beat-unit name, dots) for *metre*."""
+    assert isinstance(metre, tuple) and len(metre) == 2, (
+        f"metre must be a (numerator, denominator) tuple, got {metre!r}"
+    )
+    if metre[1] == 8 and metre[0] % 3 == 0:
+        return "quarter", 1
+    if metre[1] == 2:
+        return "half", 0
+    return "quarter", 0
+
+
+def metronome_per_minute(metre: tuple[int, int], quarter_bpm: int) -> int:
+    """The displayed rate of the metre's beat unit at *quarter_bpm*."""
+    assert quarter_bpm > 0, f"quarter_bpm {quarter_bpm} must be positive"
+    unit, dots = metronome_unit(metre)
+    quarters: int = 2 if unit == "half" else 1
+    scaled: float = quarter_bpm / (quarters * (1.5 if dots else 1.0))
+    return round(scaled)

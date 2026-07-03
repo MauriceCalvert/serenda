@@ -828,3 +828,55 @@ GROUND_MELODY_ARCH_PEAK_STEPS: int = 4
 # layering solve; it is anchored on the tonic (degree 1) inside its own
 # register, and its per-repetition opening/closing knots return to that anchor.
 MIDDLE_VOICE_ANCHOR_DEGREE: int = 1
+
+# ---------------------------------------------------------------------------
+# Notation output (docs/Tier4_Specs/notation_output.md)
+#
+# The staff-layout resolver's register constants. MIDDLE_C is the grand-staff
+# register divide (notation_output.md section 3.1); it is NOT the humanisation
+# contour reference above (same value, different meaning, different owner).
+# The eye-sized constants (hysteresis / dwell / ledger / slope) are calibrated
+# against rendered output and pinned by a calibration test (section 12
+# deferral); they are normative for BOTH backends, so they live here (L002).
+# ---------------------------------------------------------------------------
+
+MIDDLE_C: int = 60
+
+# Publication-notation opt-in (notation_output.md): when True, compose() also
+# engraves .musicxml + .ly beside the .note/.mid. Default off so the corpus
+# paths and the byte-identity guard are untouched; the env override flips it
+# ON for a run WITHOUT editing the committed default, matching the SERENDA_*
+# knob convention (cf. PERIODIC_USE_MELODY_CORE above).
+NOTATION_OUTPUT: bool = os.environ.get("SERENDA_NOTATION") == "1"
+
+# Durations permitted in a cadence stamp on top of VALID_DURATIONS: the
+# cadential broadening of the final tonic to a full bar -- a dotted minim
+# (3/4 triple bar) or a semibreve (4/4). L006's VALID_DURATIONS is the
+# composition grid; these are the cadence-only broadenings (cadenza_composta,
+# cadenza_grande, cadenza_finale land the tonic on a full bar). Hoisted here
+# from cadence_renderer (L002 minimal-scope-by-reach): the notation layer's
+# composed-duration universe and the cadence renderer's stamp gate share one
+# definition (A007).
+CADENCE_BROADENING_DURATIONS: frozenset[Fraction] = frozenset({
+    Fraction(3, 4), Fraction(1),
+})
+
+# Dead-band half-width (semitones) around the split point: a note this close
+# to the divide stays on its current staff (ledger lines do the work) so a
+# line brushing middle C never flickers between staves.
+NOTATION_SPLIT_HYSTERESIS: int = 4
+
+# Minimum sustained excursion (whole-note units) on the far side of the
+# dead-band before a staff/clef migration commits. Half a whole note = a
+# half-bar in 4/4: a passing figure stays home, a sustained run migrates.
+NOTATION_MIN_DWELL: Fraction = Fraction(1, 2)
+
+# Ledger-line count that forces a migration regardless of dwell: a short run
+# piling past this many ledger lines reads worse than a staff change.
+NOTATION_LEDGER_LIMIT: int = 3
+
+# Beam-slope quantum (staff spaces): slopes snap to multiples of this and are
+# capped at NOTATION_SLOPE_CAP staff spaces total, so a run climbing an
+# octave never drags one steep beam with it.
+NOTATION_SLOPE_QUANTUM: Fraction = Fraction(1, 2)
+NOTATION_SLOPE_CAP: Fraction = Fraction(2, 1)

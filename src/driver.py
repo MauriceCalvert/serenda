@@ -33,6 +33,7 @@ from common.constants import (
     HUMANISATION_TICKS_PER_WHOLE,
     INSTRUMENTS_DIR,
     MIDI_PROGRAM_HARPSICHORD,
+    NOTATION_OUTPUT,
 )
 from common.domain import (
     EntrySpec,
@@ -51,6 +52,7 @@ from humanisation.engine import Humaniser, REAL_HUMANISER
 from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import EnsembleBinding, EnsembleMix, load_ensemble
 from mix.resolve import MixPlan, resolve_mix_plan
+from output.engrave import engrave_score
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
@@ -80,6 +82,8 @@ class ComposeResult:
     note_path:  Path | None
     mid_path:   Path | None
     trace_path: Path | None
+    musicxml_path: Path | None = None
+    lilypond_path: Path | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -717,6 +721,7 @@ def compose(
     note_writer: NoteWriter = NOTE_WRITER,
     mid_writer: MidiWriter = REAL_MID_WRITER,
     humaniser: Humaniser = REAL_HUMANISER,
+    notation: bool | None = None,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -920,6 +925,8 @@ def compose(
     # --- Write outputs.
     note_path: Path | None = None
     mid_path: Path | None = None
+    musicxml_path: Path | None = None
+    lilypond_path: Path | None = None
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)
         # Per-voice GM programs (TV-3): the consort's scored timbre. Computed
@@ -1013,6 +1020,18 @@ def compose(
         note_path = output_dir / f"{trace_name}.note"
         mid_path = output_dir / f"{trace_name}.mid"
         note_writer.write_note(events=note_events, metre=brief.metre, path=note_path)
+        # Publication notation (notation_output.md): the SAME composed score,
+        # engraved to MusicXML + LilyPond at the IO edge. Opt-in (the
+        # SERENDA_NOTATION=1 knob, or an explicit caller override): the corpus
+        # paths and the byte-identity guard are untouched when off.
+        engrave: bool = NOTATION_OUTPUT if notation is None else notation
+        if engrave:
+            musicxml_path, lilypond_path = engrave_score(
+                notes=all_notes, grid=plan.harmonic_grid, brief=brief,
+                scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
+                out_stem=output_dir / trace_name,
+            )
+            _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
         mid_writer.write_mid(
             events=mid_events,
             metre=brief.metre,
@@ -1036,5 +1055,7 @@ def compose(
         note_path=note_path,
         mid_path=mid_path,
         trace_path=trace_path,
+        musicxml_path=musicxml_path,
+        lilypond_path=lilypond_path,
     )
 

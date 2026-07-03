@@ -69,8 +69,8 @@ class InstrumentProfile:
 @dataclass(frozen=True)
 class Note:
     pitch:    int       # concert-pitch MIDI
-    onset:    Fraction  # beats from piece start; bar 1 beat 1 = Fraction(0)
-    duration: Fraction  # in beats; must be > 0
+    onset:    Fraction  # WHOLE-NOTE units from piece start; bar 1 beat 1 = Fraction(0)
+    duration: Fraction  # WHOLE-NOTE units; must be > 0
     voice:    int       # 0-based
     degree:   int       # 1-based diatonic degree in the local key
 
@@ -84,7 +84,7 @@ class Instrument:
     written_high:  int
     transposition: int   # semitones: written = sounding + transposition; 0 for non-transposing
     monophonic:    bool
-    # #0018 (OD-4) / v1_5 OD-C: the idiomatic planning band — period
+    # #0018 (OD-4) / v1_5 OD-C: the idiomatic planning band -- period
     # keyboard writing VISITS the extreme keys, it does not live
     # there. Planners cap registers and arc apexes inside
     # [planning_low, planning_high] (L003 soft hints); the sounding
@@ -97,8 +97,8 @@ class Instrument:
     # unchanged; a consort instrument (recorder = 74) overrides it from its
     # YAML, so the SAT consort no longer plays back as a harpsichord (TV-3).
     gm_program: int = MIDI_PROGRAM_HARPSICHORD
-    # Physical-instrument identity (#0074, voice_instrument_model.md §3):
-    # two bindings with the same body are the SAME physical instrument — a
+    # Physical-instrument identity (#0074, voice_instrument_model.md S3):
+    # two bindings with the same body are the SAME physical instrument -- a
     # keyboard's two hands ride one harpsichord, so they share one body and
     # one playable compass; a consort's voices each have their own body.
     # Empty falls back to `name` in voice_compass(), so a bare Instrument
@@ -106,7 +106,7 @@ class Instrument:
     body: str = ""
     # The capability port's pitch-set lock (#0111, Phase-2 seam): the concert
     # MIDI of a valveless natural brass's 1st partial. None for every chromatic
-    # body (the recorders, flute, the keyboard) — the data already lives in the
+    # body (the recorders, flute, the keyboard) -- the data already lives in the
     # YAML actuator + `ActuatorReach.harmonics`, this is the field that lets it
     # flow through the object the planners read. Unused in Phase 1
     # (`playable_pitches()` returns None whenever this is None); Phase 2 fills
@@ -192,7 +192,7 @@ class VoiceCapability:
     series is the general case (Phase 2). Built once at brief/scoring time and
     deterministic (A005: no RNG), one per voice.
 
-    `playable_pitches is None` means "every pitch in `compass`" — every
+    `playable_pitches is None` means "every pitch in `compass`" -- every
     chromatic body and the keyboard. `compass` is the HARD sounding gate (the
     range fault's authority, #0074); `planning_band` is the SOFT register frame
     octaves are budgeted against (#0079). `max_leap` / `max_simultaneous` are
@@ -205,7 +205,7 @@ class VoiceCapability:
     max_simultaneous: int                    # notes the carrying actuator holds at once
 
     def allows(self, pitch: int) -> bool:
-        """Is `pitch` playable on this voice — in compass AND (natural brass)
+        """Is `pitch` playable on this voice -- in compass AND (natural brass)
         on the harmonic series? The per-note membership the generators filter
         candidate pitches through BEFORE selection (D010 prevent). For a
         chromatic voice this is exactly the compass test."""
@@ -221,9 +221,9 @@ class Scoring:
     preferences: dict[int, str]         # voice_index -> "high" | "mid" | "low"
 
     def voice_bodies(self) -> dict[int, str]:
-        """Per-voice physical-body id (voice_instrument_model.md §3): the key
+        """Per-voice physical-body id (voice_instrument_model.md S3): the key
         that decides whether two voices ride the SAME physical instrument.
-        Two voices share a body iff this returns the same id — a keyboard's
+        Two voices share a body iff this returns the same id -- a keyboard's
         two hands (one body) versus a consort's distinct instruments (one body
         each). The `body or name` fallback is the single convention for body
         identity (A007); `voice_compass()`, `voice_planning_band()`, and the
@@ -245,11 +245,11 @@ class Scoring:
 
     def voice_compass(self) -> dict[int, tuple[int, int]]:
         """Per-voice hard playable compass (#0074, voice_instrument_model.md
-        §5): each voice clamps to the full sounding range of the *physical
+        S5): each voice clamps to the full sounding range of the *physical
         instrument* it rides, grouped by `Instrument.body`.
 
         Voices sharing one body (a keyboard's two hands) share that body's
-        UNION compass — a hand straying into the other's register is
+        UNION compass -- a hand straying into the other's register is
         performance practice (S001), not a fault, so the union is the
         correct degenerate case there. Voices on distinct bodies (a
         consort) each clamp to their own instrument. The old driver
@@ -274,7 +274,7 @@ class Scoring:
         grouped by `Instrument.body` exactly as `voice_compass()` groups the
         hard compass.
 
-        This is the soft register frame generators budget octaves against —
+        This is the soft register frame generators budget octaves against --
         the planning analogue of `voice_compass()`'s hard gate. Voices sharing
         one body (a keyboard's two hands) share that body's UNION planning
         band, so a keyboard genre keeps the historic piece-wide planning
@@ -296,7 +296,7 @@ class Scoring:
         return band
 
     def voice_capabilities(self) -> dict[int, "VoiceCapability"]:
-        """Per-voice `VoiceCapability` — the capability port the generators
+        """Per-voice `VoiceCapability` -- the capability port the generators
         choose within (#0111). compass / planning_band reuse the body-grouped
         methods above (A007: one source of register topology); playable_pitches
         is the instrument's harmonic-series lock (None for every chromatic body
@@ -362,8 +362,8 @@ class EntrySpec:
 @dataclass(frozen=True)
 class LeadSchedule:
     """The Form-axis lead-rotation schedule (Phase 4,
-    voice_instrument_model.md §2): which voice is melodically primary at
-    each *rotating* entry (the development/peroration entries — the
+    voice_instrument_model.md S2): which voice is melodically primary at
+    each *rotating* entry (the development/peroration entries -- the
     exposition states each voice once in `entry_voice_order` and is not
     rotated). `order` is the cycle of lead voices; `lead_for` indexes it by
     the rotating-entry index (D009: phrase_index-driven). Drawn once in the
@@ -426,7 +426,7 @@ class GaitVariant:
     piece's tune varies by seed yet renders deterministically. The renderer
     maps each choice onto whatever legal candidates the metre/key admit
     (the ranks index modulo the candidate count), so EVERY variant yields a
-    valid tune by construction — there is no illegal draw. One variant per
+    valid tune by construction -- there is no illegal draw. One variant per
     piece: a minuet has a single recurring motif, so the choice is shared
     across the body's spans, not redrawn per span."""
     motif_rank:      int       # rank into the ranked statement-motif candidates (primary cell)
@@ -474,7 +474,7 @@ class FigurationSpec:
     content is generated by figuration_renderer directly from the
     progression-driven harmonic grid (figure over bass), not by
     sequencing a PairedSkeleton. See docs/Tier3_Design/prelude_probe.md
-    §4.3-4.5."""
+    S4.3-4.5."""
     start_bar:    int                # 1-based
     bars:         int                # bars covered
     from_key:     str                # local key the span sounds in (constant across the span)
@@ -574,9 +574,9 @@ class FormalPlan:
     coverage_validated: bool  # True iff _validate_coverage has been run and passed
     # Figuration (prelude) sections. Empty for the imitative model; the
     # figuration model carries its body here and leaves entries/episodes
-    # empty (docs/Tier3_Design/prelude_probe.md §4). Kept as a distinct
+    # empty (docs/Tier3_Design/prelude_probe.md S4). Kept as a distinct
     # typed section list rather than overloading `episodes` because a
-    # figuration span has no skeleton/transposition machinery — the
+    # figuration span has no skeleton/transposition machinery -- the
     # branch-in-place precursor to the genre_pluralism R1 typed-sections
     # generalisation.
     figurations:        list[FigurationSpec] = field(default_factory=list)
@@ -692,7 +692,7 @@ class ResolvedBrief:
     figure_family:          str = "arpeggio"
     # Figure-trading opt-in (finding #0072, figuration model only): when True the
     # running figure alternates between the soprano and bass registers across
-    # spans (the BWV 856 trade — the lead voice runs the fast figure while the
+    # spans (the BWV 856 trade -- the lead voice runs the fast figure while the
     # other sings a slow melodic walking line, roles trading between sections).
     # Defaults off so a composed prelude is byte-identical; an opt-in auditioned
     # by ear. Inert for every non-figuration model.

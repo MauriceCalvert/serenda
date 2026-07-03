@@ -32,7 +32,10 @@ htmlcov/
 
 # Cache
 .cache/
-output/
+
+# Generated artifacts live in the ROOT output/ dir only. Anchored: the
+# unanchored form silently swallowed src/output/ (the notation package).
+/output/
 
 # Portable FluidSynth + soundfont banks (lab HQ rendering; large binaries)
 fluidsynth/
