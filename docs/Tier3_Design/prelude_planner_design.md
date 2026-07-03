@@ -1,0 +1,513 @@
+# The prelude planner — a complete end-to-end recipe
+
+Status: design, 2026-07-03. Written for a reader who **cannot read music**. Every
+technical word is defined in plain English in the Glossary (§10); on first use a
+term is *italicised*. It builds on [`bach_prelude_grammar.md`](bach_prelude_grammar.md)
+(the grammar mined from real Bach) and describes the layer that sits **above** the
+existing Fortspinnung engine (`src/figuration/fortspinnung/`). Worked examples run
+through every step; §6 is a single example carried from first choice to finished
+chord-stream.
+
+This is the design for a part that is **not built yet** — the *planner*. The engine
+underneath it (§5) is built. §7 is the honest inventory of which is which.
+
+---
+
+## 1. The one idea everything hangs on: **home**
+
+Pick one chord and call it **home**. In the key of C major, home is the chord
+**C major**. Every other chord is *away from home*. When the music lands on home,
+your ear says "…ahh, we're back — that was the end." That "we're home" feeling is
+the only thing the word *cadence* means: **arriving home** (§10).
+
+A Bach prelude is built on one rule about home:
+
+> **Leave home, wander, and do not truly arrive back until the very last chord.**
+
+The whole piece is a single journey. There are little touches near home and far
+from home along the way, but the ear is only allowed to feel "we've arrived" **once**,
+at the end. That single arrival is what makes the ending feel earned instead of
+just stopping. Musicians call this continuous-wandering style *Fortspinnung* —
+"spinning-out" (§10). It is the opposite of the later dance/song style, which is
+chopped into little phrases each rounded off by its own arrival.
+
+Everything below is machinery for doing exactly that: leave home, take an
+interesting route, refuse to arrive until the last moment, then arrive once.
+
+---
+
+## 2. The pieces on the board
+
+Five things, in plain terms. Full definitions in the Glossary.
+
+- **Home / the tonic.** The chord (and *key*) the piece is centred on. C major → home is C.
+- **A key.** A "neighbourhood" of seven notes the music lives in for a while. C major's
+  seven notes are the white piano keys. You can *move house* to another key
+  (that's *modulation*, §4).
+- **The map — the circle of fifths.** A clock-face that arranges the twelve possible
+  homes so that **near neighbours on the clock are near neighbours in sound**. Moving
+  one step around the clock changes the neighbourhood by the smallest possible amount
+  (one note). This map is how we measure whether a journey is easy or hard (§4).
+- **The head (the *Kopfmotiv*).** The short tune you hear in the first half-second — a
+  little run of notes the piece is grown from. In our engine it is a fast
+  arpeggio-shaped figure (§5). It turns out to decide far more than the opening (§4b).
+- **The wheel.** The engine's harmonic motor: a fixed loop of eight chords the head
+  rides around. It is nearly the *only* harmonic material there is inside one key —
+  and that rigidity is a feature, not a limitation (§3).
+
+---
+
+## 3. Why the harmony is almost fixed — and why that is good news
+
+Inside a single key there is basically **one** chord-loop worth using: the **wheel**.
+In C major it is these eight chords, in this order (the last is home again):
+
+```
+C major → F major → B diminished → E minor → A minor → D minor → G major → C major
+```
+
+(*"B diminished"* just means a tenser, unsettled-sounding chord; *major* and *minor*
+are two flavours of chord, one brighter, one darker. You don't need to hear the
+difference to follow along — treat them all as chord names. Everything is in the
+Glossary.)
+
+Two facts about this loop, both of which matter later:
+
+**(a) It closes in eight, not twelve.** Each step drops the *root* — the note a chord
+is named after — by *a fifth* (a fixed musical distance: C down to F is a fifth, F down
+to B is a fifth, and so on). On the map, a fifth is **one click**. Six of the seven
+steps are exactly that — one click at a time. But the step **F → B** is a slightly
+*short* fifth (a *tritone*), and a short fifth doesn't land one click over — it leaps
+**six clicks, halfway across the map, in a single bound**, skipping the five far-flung
+homes on the other side. Because of that one shortcut the loop gets all the way round
+and back in **eight chords instead of twelve**. The other seven steps are the smooth,
+one-click kind.
+
+**(b) It is secretly two scales walking downstairs.** Take every other chord of the
+loop:
+
+```
+odd chords :  C     B     A     G          →  C-B-A-G   (a scale, stepping down)
+even chords:     F     E     D     C       →  F-E-D-C   (a scale, stepping down)
+zipped      :  C  F  B  E  A  D  G  C       =  the wheel
+```
+
+So the "leaps of a fifth" are a disguise. Underneath, nothing leaps — it is two
+lines strolling *down the scale a step at a time*, a fifth apart, taking turns. That
+is why the wheel sounds so smooth and inevitable: your ear hears the two gentle
+scale-lines, not the leaps. It also means the good voice-leading is **already inside
+the wheel** — the engine doesn't have to invent it, only expose it (hand one
+staircase to each hand).
+
+**Why the rigidity is good.** Because there is essentially one wheel per key, the
+local chord-by-chord harmony has almost no freedom — and that is exactly what makes
+it sound like Bach rather than like guessing. **You were never meant to compose by
+choosing chords.** The freedom lives *above* the wheel:
+
+| where the freedom is | what you choose |
+|---|---|
+| **the journey** | which keys to visit, in what order (the big one — §4) |
+| the engine | which motor drives each stretch (wheel, or a *Monte* / *Fonte* / *Ponte*, §4d) |
+| how far | where to break the wheel; how many laps |
+| the shape | the intensity arch — the loudness/busyness rise and fall (§4g) |
+| the texture | who plays the running line; the register |
+| the figure | which arpeggio shape (the head) rides the chords |
+
+The composing happens in that table, **not among the chords**. This is why "just
+randomise the harmony" always sounds wrong: the freedom was never there to take.
+
+---
+
+## 4. The recipe, step by step
+
+The spine of the whole method is short:
+
+> **head → journey → key list → engine spins each leg → one arrival at the end.**
+
+Each step below is worked with a concrete example. §6 carries a single example
+through all of them without interruption. (The steps are labelled **(a)–(g)**;
+elsewhere in this document they are cited as **§4a–§4g**.)
+
+### Step (a) — choose a head (the Kopfmotiv)
+
+Pick the short opening figure. In our engine it is a fast arpeggio — a few notes
+outlining a chord. What matters for the whole design is the head's **outline**: the
+main notes it reaches.
+
+*Worked:* choose a head that rises up the home chord and touches the fifth — its
+outline is **C … G** ("home, up to the fifth, back"). Hold onto that outline; it is
+about to decide the entire piece.
+
+### Step (b) — project the head onto the journey
+
+Here is the elegant part. **The journey — the list of keys the piece visits — is the
+head's outline, blown up to the size of the whole piece.** The little shape you hear
+in the first half-second is stretched across minutes and becomes the *plan of keys*.
+Musicians call this a *hidden repetition* (Schenker, §10): the same shape appearing
+at two sizes at once — tiny on the surface, huge underneath.
+
+*Worked:* the head's outline was **C … G … (home)**. Blow it up and it becomes the
+**journey**:
+
+```
+home (C)  →  the key of G  →  home (C)
+```
+
+The piece will leave C, spend time in G, and come home to C. The head "went up to the
+fifth and back"; now the whole piece does too.
+
+**Lucky break for us:** our heads are *triadic* (they outline the home chord). The
+deepest, most normal shape in ordinary Western music is *also* the home chord spelled
+out slowly across a whole piece. So a triadic head projected onto the journey gives a
+completely ordinary, natural route — home → dominant → home. For our heads this is
+nearly automatic; it is the norm, not a trick.
+
+### Step (c) — check the journey is navigable (cheap vs expensive)
+
+Not every head gives an easy journey. Use the **map** (the circle of fifths) to check
+how *far apart* the journey's keys are. Near on the map = cheap to travel between;
+far on the map = expensive (needs extra machinery).
+
+The key rule, and its twist:
+
+- The **dominant** (the "fifth" key — G, when home is C) is **one step away on the
+  map**. It is the cheapest possible destination. The wheel's own home stretch already
+  arrives there, so travelling home→dominant→home costs *nothing extra*.
+- Keys only **a step or two apart in letter-name** (C and D, C and E) are, surprisingly,
+  **far apart on the map**. The map's order runs **C → G → D → A → E → B → …**, so if you
+  count clicks around it, **C to D is two clicks** and **C to E is four**. So a head
+  whose outline moves by *step* implies a journey between *distant* keys — and each hop
+  then needs a special bridge (a *Monte* or *Fonte*, §4d).
+
+**The twist:** *smooth on the surface = jumpy in the plan, and vice-versa.* A silky
+step-by-step head implies a lurching, far-flung journey (bridges everywhere); a leapy
+tonic-and-fifth head implies a journey the wheel simply *walks*. So:
+
+> **Choose a head whose blown-up journey lands on nearby keys** — one that asks for a
+> *few, purposeful* bridges, not a *pile* of corrective ones.
+
+*Worked:* our head's journey is C → G → C. C to G is one click on the map — the
+cheapest hop there is. **No bridge needed.** This head is well chosen.
+
+*(Counter-example — a poorly chosen head:* a head outlining C-D-E, stepping up. Its
+journey is C → D → E, keys that are 0, 2, 4 clicks out — far and getting farther. Every
+hop now needs a *Monte*. Playable, but it fights the grain. Avoid unless you want that
+climb on purpose.)*
+
+**This makes head-choice a scoreable thing.** We already rank mined heads by how
+"Bach" they sound on the surface. We can now *also* score each by *does its journey
+land on nearby keys?* — one number that couples the surface and the structure. Pick
+the head, and a good journey comes attached.
+
+### Step (d) — the toolbox for each leg of the journey
+
+Between two keys, or to fill a stretch, the engine has a small toolbox. Each tool is a
+little harmonic motor (§10 for the names). You never *nest* them; you *string* them
+end to end — this stretch is a wheel, that stretch is a lock, etc.
+
+- **the wheel** — spin the eight-chord loop (§3). The default motor for the middle.
+- **the Ponte** ("bridge") — hold the *doorstep* chord (the dominant), building tension.
+  Our engine has this as `pedal_point` — which actually rocks the doorstep chord against
+  a home-flavoured chord over a held bass and then resolves, so it doubles as a
+  ready-made ending device.
+- **the Fonte** ("fountain") — a short motor that steps **down** by a whole step, twice,
+  leaning into each new step. Our engine has a *related* falling-stepwise motor
+  (`descending_step`, the full scale-walk-down from BWV 779), but not this exact
+  two-step gesture; adding the "leaning" chords (the same trick as §4e) is what would
+  turn a plain falling motor into a true Fonte.
+- **the Monte** ("mountain") — a short motor that steps **up** by a whole step, twice.
+  Used only when you deliberately want to climb. Not built yet.
+
+The wheel is the workhorse; the others are connectors and specials.
+
+*Worked:* for our C → G → C journey we need just two of these — the **wheel** for the
+middle and the **Ponte** to lock the ending. No Monte or Fonte: the journey's single
+hop (C to G) is so short the wheel makes it by itself (§4e).
+
+### Step (e) — how you actually change key: bend the wheel
+
+To move from home into another key you do **not** usually need a separate bridge. You
+**bend the wheel itself**. Recall the map: the neighbourhood of C is one set of seven
+notes; the neighbourhood of G is *almost the same set*, but with one note swapped —
+**F becomes F♯** ("F-sharp": a note just above F, one of the piano's black keys, not in
+C's seven). So to slide from C's world into G's world you just **introduce that one new
+note** at the right moment.
+
+Concretely: as the wheel nears its home chord, change one chord so it carries the new
+note. In the C-wheel, the chord before the final G is **D minor**. Every chord is a
+handful of notes, and this one contains an **F**; switching the chord from "minor" to
+"major" (its brighter flavour) **raises that F to F♯** — which is exactly the one new
+note G's neighbourhood needs. So **D minor → D major** quietly carries us out of C and
+into G, and the G that follows now sounds like a *new home* rather than a passing chord.
+That single altered chord is the entire modulation. Musicians call it an *applied
+dominant* — a "leaning chord" that points at the next key (§10).
+
+### Step (f) — refuse to come home, until the end
+
+Every leg of the journey *would*, if left alone, come home to its own key (the wheel
+always closes on its own home chord). The planner's job is to **deny that homecoming**
+on every leg except the last:
+
+- on an interior leg, at the moment the wheel would land home, **bend it** (§4e) so
+  it lands in the *next* key instead. The music slips onward without ever stopping.
+- on the **final** leg only, let it come home — and make that the one real arrival.
+
+The last arrival is done in two moves:
+
+1. **Lock the doorstep** (the *Ponte*). Turn the dominant chord into its "seventh" form
+   — **G7 is the G chord with one extra note added, and that added note sharpens its
+   pull toward home** — and sit on it, drawing out the suspense.
+2. **Step inside, once.** Resolve that G7 to **C major** and *stop*. This is the only
+   full stop in the whole piece. It is the *PAC* — the "perfect arrival" (§10).
+
+*Worked:*
+```
+lock:     G7 · C-over-G · G7 · C-over-G · G7      (the doorstep, held)
+arrival:  G7 · C major (held)                     (the one and only ending)
+```
+
+### Step (g) — the other dial: the intensity arch
+
+Everything above is *which chords / which keys*. There is one more dial, completely
+separate from harmony: **how loud and how busy** the music is, moment to moment. Since
+a prelude has no interior arrivals to shape it, **this rise-and-fall is what gives the
+piece its form** — its sense of building and releasing.
+
+The engine already has a *density* control for how busy the accompaniment is
+(from a single held note, up to a full run of fast notes — §5). Left flat it is dull.
+Made to **rise and fall across the piece** — start sparse, thicken toward a climax at
+the doorstep-lock, then thin out into the ending — it becomes the arch that carries
+the whole span. The thinning at the end is also what lets the single arrival *land*
+softly instead of stopping dead.
+
+Think of it as the volume/energy shape drawn *over* the journey, independent of it.
+
+---
+
+## 5. How our engine actually works
+
+This is the part that is **built** today (`src/figuration/fortspinnung/`). It renders
+**one key** at a time; the planner (§4) is the missing layer that would drive it
+across a journey.
+
+**Inputs.** A key (e.g. C major); a head (the arpeggio figure); an *engine* = one of
+the wheels in [`engines.yaml`](../../src/figuration/fortspinnung/engines.yaml); a
+*register* (how high/low, roughly); and a few knobs (below).
+
+**What it does, in order** (the pure planner core is
+[`period.py`](../../src/figuration/fortspinnung/period.py)):
+
+1. **Take the wheel.** The default wheel `descending_fifths` is the list of eight
+   chords from §3 (`circle: [1, 4, 7, 3, 6, 2, 5, 1]`, which spells C · F · B° · E
+   minor · A minor · D minor · G · C in C major). Other wheels exist in the same file:
+   `descending_step` (the full stepwise scale-walk-down, our BWV 779 model), `pedal_point`
+   (the *Ponte* / doorstep lock), `imitation_restate` (a home↔doorstep rock used for
+   imitation).
+2. **Ride the head over each chord.** For every chord in the wheel, the head-figure is
+   transposed to sit on that chord's notes and played as fast arpeggios — **one figure
+   per chord** (`figure.ride_figure`). This is the running surface you hear.
+3. **Add the low voice.** Underneath, a second voice plays at a chosen **intensity**
+   (`bass.py`): `held` (one sustained note), `sparse`, `broken`, or `running` (a full
+   fast line). *Or* — if the "dialogue" mode is on — the two voices **trade** the
+   running line back and forth every few chords (`dialogue.py`, the *carrier swap*),
+   which is how the two-hand Bach texture is made.
+4. **Spin `repeats` times, then close once.** The knob `repeats` spins the whole wheel
+   N times before a single closing chord (default 1; the shipped production setting is 2).
+   The close (`_close`) is, today, just a plain held home chord — a **placeholder**, not
+   yet the real "locked doorstep → arrival" ending of §4f.
+5. **Optional solo opening.** `solo_chords` keeps the low voice silent for the first
+   few chords so the head enters alone, the way many Bach preludes begin (default 0).
+
+**Output.** A flat list of notes (pitch, start-time, length, which voice) turned into
+a MIDI file (`audition.py`). The shipped "production" batch renders several short
+preludes in different keys, one after another (one wheel-period per key), for listening.
+
+**A subtlety worth knowing:** in a *minor* key the engine raises one note (the standard
+*harmonic-minor* adjustment, `scale.py`) so the doorstep chord comes out bright and
+pulls home properly. A side effect is that one chord of the minor wheel comes out
+*augmented* — an unusual, strained-sounding chord — worth listening for.
+
+**In one sentence:** today the engine spins one wheel, in one key, rides the head over
+it, adds a second voice, and stops on a placeholder home chord. It is a beautiful
+**miniature** — one lap of one wheel. The planner (§4) is what would turn a miniature
+into a real prelude with a journey.
+
+---
+
+## 6. A full worked example, start to finish (C major)
+
+Carrying one choice all the way through.
+
+**1. Head.** A triadic head that rises to the fifth and back — outline **C … G**.
+
+**2. Journey (project the head).** Blow the outline up to the whole piece:
+
+```
+home C  →  key of G  →  home C
+```
+
+**3. Navigability check.** C to G is one step on the map — the cheapest hop. No bridge
+needed. Good head.
+
+**4. Key list handed to the engine.** `[C, then bend to G, then home to C]`.
+
+**5. The engine spins, the planner bends the seams.** The chord-stream that comes out
+(read left to right; the **bold** chord is the one that does the modulating):
+
+```
+Spin out of home, bend toward the dominant:
+    C major · F major · B° · E minor · A minor · D MAJOR · G major
+        (the wheel — but stopped one chord early, before its closing C, and with its
+         6th chord sharpened to D major, so we arrive in G instead of back home)
+
+Lock the doorstep (G becomes G7; "C-over-G" = a C chord sounded over a still-humming
+G bass — heard as tension, not as arrival):
+    G7 · C-over-G · G7 · C-over-G · G7
+
+Arrive — once:
+    G7 · C major (held)
+```
+
+Notice two deliberate things. The spin **stops before the wheel's closing C** — that is
+the "refuse to come home" of §4f in action (the full eight-chord wheel of §3 ends on C;
+here we cut it off at G). And although a C-ish sound flickers by in the lock
+("C-over-G"), it sits *on top of the doorstep G* and the ear reads it as more tension,
+not as the homecoming — so "arrive only once" still holds. Everything before the final
+C is wandering; the last chord is the single homecoming. Over the top of it all the head
+runs as fast arpeggios; underneath, the second voice trades or accompanies; and the
+**intensity arch** (§4g) rises toward the doorstep-lock and thins into the final C.
+
+**A richer variant (sketch).** Choose a head that reaches the *third* as well — outline
+**C … E … G**. Its journey grows a middle stop: **C → (E-minor region) → G → C**. (This
+is *not* the "C to E is far" case from §4c: that warned about the *key* of E major, four
+clicks away; the **E-minor chord** used here already lives inside C's own seven notes,
+so brushing past it is cheap.) The extra hop is a gentle bend, not a *Monte* — same
+recipe, one more station, because the head reached one note further.
+
+---
+
+## 7. What is built, and what this design adds
+
+**Built (the engine, §5):**
+- the wheels (`engines.yaml`): `descending_fifths`, `descending_step`, `pedal_point`,
+  `imitation_restate`;
+- riding the head over a wheel, in one key (`figure.py`, `period.py`);
+- the second voice at four intensities, and the two-voice carrier-swap dialogue
+  (`bass.py`, `dialogue.py`);
+- the solo opening; `repeats`; MIDI output (`audition.py`).
+
+**Not built (the planner — this document):**
+- **the journey**: choosing a list of keys and running the engine leg by leg;
+- **projecting the head onto the journey** (the hidden repetition), and scoring heads
+  by journey-navigability (§4b–§4c);
+- **bending the wheel to modulate** — the "applied dominant / leaning chord" that
+  slides from one key to the next (§4e); real, chromatic modulation is flagged as
+  future work already in the grammar doc;
+- **refusing the interior homecomings** and replacing the placeholder close with the
+  real **locked doorstep → single PAC** ending (§4f);
+- **the connectors** *Monte* and a true *Fonte* (§4d);
+- **the intensity arch** as a shape across the whole span (§4g).
+
+So: the harmonic *motor* exists; the *driver* — the thing that decides where to go and
+refuses to arrive till the end — is what this design specifies.
+
+---
+
+## 8. The order to build it (suggested)
+
+Each item is independently testable by ear, smallest/safest first:
+
+1. **The real ending.** Replace the placeholder close with *lock-the-doorstep → one
+   PAC*, with the surface thinning into it (§4f–§4g). Biggest audible win, contained
+   change.
+2. **The intensity arch.** Make the existing density control rise and fall across the
+   piece (§4g). Gives the miniature a shape.
+3. **One modulation.** The wheel-bend (`applied dominant`) so a piece can go home →
+   dominant → home as a real two-key journey (§4e–§4f). This is the first true "planner".
+4. **Head → journey projection.** Derive the key list from the head, and score heads by
+   navigability (§4b–§4c). Now one choice (the head) drives the whole piece.
+5. **Longer journeys and the connectors.** Extra stations; *Monte* / real *Fonte* for
+   the hops that need them (§4d).
+
+---
+
+## 9. Appendix — the three lenses (for the curious)
+
+Everything above quietly uses three traditions, which are really three **zoom levels**
+on the same music:
+
+- **Gjerdingen's galant schemata** — the *surface* vocabulary (little stock phrases).
+  Most are closed "words"; only three are the *motors* we use — the *Ponte* (doorstep
+  lock), *Fonte* (step down), *Monte* (step up).
+- **The partimento tradition** (Durante, Fenaroli; codified by Sanguinetti) — the
+  *middle-level* engines: the "movements of the bass," of which our **wheel** is the
+  most famous, and where the elided (never-quite-closed) cadence is taught explicitly.
+- **Schenker** — the *long-range* shape: the idea that the whole piece is one big slow
+  chord, and that the head can reappear, hugely stretched, as the plan of keys (the
+  *hidden repetition* of §4b).
+
+Our design's one big idea — *the head, blown up, is the journey* — is precisely the
+claim that the **same shape shows up at all three zoom levels**.
+
+---
+
+## 10. Glossary (plain English)
+
+- **Tonic / home.** The central chord and key; where the piece "lives" and finally
+  returns. C major → home is the C-major chord.
+- **Dominant / the doorstep.** The chord/key one *fifth* above home (G, when home is C).
+  It pulls strongly toward home — the chord that sits *just outside the front door*. Its
+  tenser "seventh" form (G7) pulls even harder.
+- **Key.** A neighbourhood of seven notes the music uses for a while (C major's seven =
+  the white keys). Changing key = *modulation*.
+- **Scale.** Those seven notes written in order, low to high.
+- **Root.** The note a chord is named after and built on (the root of "C major" is C).
+- **A fifth (as a distance).** A fixed musical gap — e.g. C up to G, or C down to F. On
+  the map, one fifth = one click. (Confusingly, "the fifth" can also mean *the dominant
+  chord*; context tells which.)
+- **Sharp (♯).** A note nudged slightly up — F♯ ("F-sharp") sits just above F (a black
+  key on the piano). Introducing a sharp is how you step into a new key (§4e).
+- **Major / minor (chord flavours).** Two flavours of the same chord — major sounds
+  brighter, minor darker. Switching a chord between them changes exactly one of its notes.
+- **Diminished (°).** A tense, unsettled chord flavour (written like "B°"). Treat it as
+  just another chord name.
+- **Augmented.** Another tense, slightly strange-sounding chord flavour; it turns up once
+  in the minor wheel (§5).
+- **Seventh (e.g. G7).** A chord with one extra note added that sharpens its pull toward
+  home. G7 is the doorstep chord at maximum tension.
+- **Triad / triadic.** A plain three-note chord is a "triad"; a "triadic" head is one
+  that outlines such a chord. Our heads are triadic.
+- **Harmonic minor.** A small, standard adjustment in minor keys (raising one note) so
+  the doorstep chord is bright and pulls home properly (§5).
+- **Slash chord (e.g. C-over-G).** A chord played with a different note humming
+  underneath — "C-over-G" is a C chord over a G bass. Here it is heard as tension, not
+  as a real arrival.
+- **Circle of fifths (the map).** The twelve possible homes arranged so neighbours on
+  the clock are the most closely-related keys. One click = swap exactly one note. It
+  measures how *far* a journey travels.
+- **Head / Kopfmotiv.** The short opening figure the piece grows from. Here, a fast
+  arpeggio. Its *outline* (main notes) decides the journey (§4b).
+- **Wheel.** The engine's fixed eight-chord loop (§3), the default harmonic motor.
+- **Fortspinnung.** "Spinning-out" — the continuous, wandering Baroque style with one
+  arrival at the very end. The style a prelude is written in.
+- **Cadence.** The feeling of arriving home. Our preludes have exactly one, at the end.
+- **PAC (perfect authentic cadence).** The strongest arrival: doorstep-seventh (G7)
+  resolving to home (C) with the surface coming to rest. The single ending of the piece.
+- **Modulation.** Moving house to another key — done by introducing the one note that
+  belongs to the new neighbourhood (§4e).
+- **Applied dominant / leaning chord.** A chord altered to point at (lean toward) a key
+  other than home — the tool that performs a modulation. In C, a **D major** chord
+  (borrowing an F♯) leans toward G.
+- **Tritone.** The one "short" fifth; the step that jumps *straight across* the map (six
+  clicks, halfway round). It is why the wheel closes in eight, not twelve (§3a).
+- **Monte / Fonte / Ponte.** Three little motors (from Riepel; catalogued by
+  Gjerdingen): *Monte* climbs by step, *Fonte* falls by step, *Ponte* sits on the
+  doorstep. *Ponte* is built (`pedal_point`); a full *Fonte* is not (`descending_step`
+  is a related falling motor); *Monte* is not built.
+- **Hidden repetition.** The same shape appearing at two sizes at once — the head on the
+  surface, and the head hugely stretched as the plan of keys (Schenker).
+- **Register.** Roughly how high or low the notes sit.
+- **Voice / carrier.** One of the two "hands." The *carrier* is whichever hand is
+  running the fast figure at a given moment; the *carrier swap* is them trading it.
+- **Intensity / density.** How busy the accompaniment is, from one held note up to a
+  full fast run — the dial behind the intensity arch (§4g).
