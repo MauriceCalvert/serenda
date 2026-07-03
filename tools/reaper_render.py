@@ -49,6 +49,8 @@ _DEFAULT_TEMPO_BPM: float = 120.0
 # ---------------------------------------------------------------------------
 
 
+# L022-exempt: a parse tree is built incrementally (children appended while
+# parse_rpp walks the file); the nodes never cross a call boundary mutably.
 @dataclass
 class Node:
     header: str
@@ -137,6 +139,32 @@ class _VoiceMidi:
     level_points: list[tuple[int, int]]   # (abs_tick, CC7 value 0..127) -> VOLENV
 
 
+# MIDI message kind -> (status nibble, data-byte formatter): the declarative
+# serialisation table (A001). A velocity-0 note_on is normalised to note_off
+# before lookup; unlisted kinds (meta events) are skipped with their delta
+# carried forward.
+_EVENT_STATUS: dict[str, int] = {
+    "note_on": 0x90, "note_off": 0x80,
+    "control_change": 0xb0, "program_change": 0xc0,
+}
+_EVENT_DATA: dict[str, "Callable[[mido.Message], str]"] = {
+    "note_on":        lambda m: f"{m.note:02x} {m.velocity:02x}",
+    "note_off":       lambda m: f"{m.note:02x} 00",
+    "control_change": lambda m: f"{m.control:02x} {m.value:02x}",
+    "program_change": lambda m: f"{m.program:02x}",
+}
+
+
+def _event_line(msg: "mido.Message", delta: int, channel: int) -> str | None:
+    """One REAPER `E` line for *msg*, or None for an unserialised kind."""
+    kind: str = msg.type
+    if kind == "note_on" and msg.velocity == 0:
+        kind = "note_off"
+    if kind not in _EVENT_STATUS:
+        return None
+    return f"E {delta} {_EVENT_STATUS[kind] | channel:02x} {_EVENT_DATA[kind](msg)}"
+
+
 def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
     """One voice's REAPER `<SOURCE MIDI>` event lines, on the voice's OWN MIDI
     channel (the source channel nibble is kept). Cloned instrument instances do
@@ -155,21 +183,14 @@ def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
         abs_tick += msg.time
         delta: int = msg.time + pending
         channel: int = getattr(msg, "channel", 0)
-        emitted: bool = True
+        line: str | None = None
         if msg.type == "control_change" and msg.control == _LEVEL_CC:
-            level_points.append((abs_tick, msg.value))
-            emitted = False   # stripped from the MIDI; realised as <VOLENV>
-        elif msg.type == "note_on" and msg.velocity > 0:
-            lines.append(f"E {delta} {0x90 | channel:02x} {msg.note:02x} {msg.velocity:02x}")
-        elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-            lines.append(f"E {delta} {0x80 | channel:02x} {msg.note:02x} 00")
-        elif msg.type == "control_change":
-            lines.append(f"E {delta} {0xb0 | channel:02x} {msg.control:02x} {msg.value:02x}")
-        elif msg.type == "program_change":
-            lines.append(f"E {delta} {0xc0 | channel:02x} {msg.program:02x}")
+            level_points.append((abs_tick, msg.value))  # stripped: <VOLENV>
         else:
-            emitted = False
-        pending = 0 if emitted else delta
+            line = _event_line(msg, delta, channel)
+        if line is not None:
+            lines.append(line)
+        pending = 0 if line is not None else delta
     lines.append("E 0 b0 7b 00")   # all-notes-off, REAPER's conventional tail
     return _VoiceMidi(
         event_lines=lines, end_ticks=end_ticks, level_points=level_points)
@@ -456,8 +477,11 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
                        brief=brief_dict)
     result = compose(brief_dict=brief_dict, output_dir=out_dir, trace=False,
                      target=target)
-    assert result.mid_path is not None, "compose produced no .mid"
-    return result.mid_path, resolved
+    assert result.human_mid_path is not None, (
+        "compose produced no performance render (.human.mid) -- the HQ host "
+        "renders the humanised performance, not the score .mid"
+    )
+    return result.human_mid_path, resolved
 
 
 def _parsed_first_track(path: str, cache: dict[str, Node]) -> Node:

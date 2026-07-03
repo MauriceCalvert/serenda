@@ -53,6 +53,7 @@ from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import EnsembleBinding, EnsembleMix, load_ensemble
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
+from output.ornament_realise import realise_ornaments
 from episode.episode_renderer import render_episode
 from exordium.exordium_writer import (
     _Event,
@@ -80,8 +81,9 @@ class ComposeResult:
     faults:     list[PieceFault]
     scores:     PieceScores
     note_path:  Path | None
-    mid_path:   Path | None
+    mid_path:   Path | None          # the SCORE render (mechanical, signed surface sounded)
     trace_path: Path | None
+    human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + target + mix)
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
 
@@ -729,12 +731,15 @@ def compose(
     genre's own tempo is used (a dance carries its characteristic speed),
     falling back to DEFAULT_TEMPO_BPM for genres that declare none.
 
+    Two .mid renders (operator ruling 2026-07-03): `X.mid` is the SCORE
+    render -- mechanical timing, the engraved surface with its composed
+    ornament signs sounded (deterministic trill realisation), no
+    performance shaping. `X.human.mid` is the PERFORMANCE render --
     `humanise_profile` ("instrument/style", e.g. "harpsichord/baroque")
-    is the default renderer: the deterministic humanisation layer shapes
-    the rendered MIDI only -- the composition notes, the .note file, the
-    checker and the scorer all keep the mechanical timing, because the
-    performance shaping is a render-time concern, not a compositional
-    one. Pass `humanise_profile=None` to render a mechanical .mid.
+    shapes it, and the target dialect and ensemble mix ride it. The
+    composition notes, the .note file, the checker and the scorer all keep
+    the mechanical, SIGNED surface. Pass `humanise_profile=None` to skip
+    the performance render.
 
     `target` (a RenderTarget) selects the render engine's dialect
     (perf-render spec). The default `None` is byte-identical to today: no
@@ -925,6 +930,7 @@ def compose(
     # --- Write outputs.
     note_path: Path | None = None
     mid_path: Path | None = None
+    human_mid_path: Path | None = None
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
     if output_dir is not None:
@@ -946,13 +952,64 @@ def compose(
             )
             for n in all_notes
         ]
-        # The .note artifact stays mechanical (it is the composition); only
-        # the rendered .mid carries the performance shaping when requested.
-        mid_events: list[_Event] = note_events
-        labels_by_voice: dict[int, dict[int, str]] = {}
+        # The .note artifact stays mechanical AND signed (it is the
+        # composition); every .mid render SOUNDS the composed ornament signs
+        # (operator 2026-07-03: "ensure ornaments make it to the .mid") --
+        # the trill expansion is deterministic render realisation (S001).
+        performed_notes: list[Note] = realise_ornaments(
+            notes=all_notes, grid=plan.harmonic_grid,
+        )
+        score_events: list[_Event] = [
+            _Event(
+                onset=n.onset,
+                duration=n.duration,
+                pitch=n.pitch,
+                channel=n.voice,
+                velocity=VOICE_VELOCITIES[n.voice],
+            )
+            for n in performed_notes
+        ]
+        # Repeats are performance, not composition (A004): the .note stays
+        # each-section-once (it is the composition); both rendered .mids
+        # sound the model's reprised sections twice (the binary dance's
+        # ||: A :||: B :||). No-op for the through-composed models.
+        reprises: list[tuple[int, int]] = model.reprise_bars(plan=plan)
+        score_events = _expand_reprises(
+            events=score_events,
+            reprises=reprises,
+            bar_length=bl,
+        )
+        note_path = output_dir / f"{trace_name}.note"
+        mid_path = output_dir / f"{trace_name}.mid"
+        note_writer.write_note(events=note_events, metre=brief.metre, path=note_path)
+        # Publication notation (notation_output.md): the SAME composed score,
+        # engraved to MusicXML + LilyPond at the IO edge. Opt-in (the
+        # SERENDA_NOTATION=1 knob, or an explicit caller override): the corpus
+        # paths and the byte-identity guard are untouched when off.
+        engrave: bool = NOTATION_OUTPUT if notation is None else notation
+        if engrave:
+            musicxml_path, lilypond_path = engrave_score(
+                notes=all_notes, grid=plan.harmonic_grid, brief=brief,
+                scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
+                out_stem=output_dir / trace_name,
+            )
+            _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
+        # X.mid = the SCORE render (operator 2026-07-03): the engraved surface
+        # with its signs sounded, mechanical timing, no performance shaping,
+        # no target dialect, no mix -- the truthful playback of the page.
+        mid_writer.write_mid(
+            events=score_events,
+            metre=brief.metre,
+            home_key=brief.home_key,
+            path=mid_path,
+            tempo_bpm=tempo,
+            programs=programs,
+        )
+        # X.human.mid = the PERFORMANCE render: humanised timing/velocity,
+        # target dialect (CC curves / keyswitches) and the ensemble mix.
         if humanise_profile is not None:
             sidecar: dict = build_humanise_sidecar(
-                notes=all_notes,
+                notes=performed_notes,
                 plan=plan,
                 sections=sections,
                 bl=bl,
@@ -969,81 +1026,60 @@ def compose(
             (output_dir / f"{trace_name}.humanise.json").write_text(
                 json.dumps(sidecar), encoding="utf-8",
             )
-            mid_events, labels_by_voice = (
+            human_events, labels_by_voice = (
                 humanise_events_and_labels_from_sidecar(
                     sidecar, brief.humanisation_intensity, humaniser=humaniser,
                 )
             )
-        # Repeats are performance, not composition (A004): the .note stays
-        # each-section-once (it is the composition); only the rendered .mid
-        # sounds the model's reprised sections twice (the binary dance's
-        # ||: A :||: B :||). No-op for the through-composed models. The
-        # articulation labels ride the SAME transform so a keyswitch render of
-        # a reprising genre keeps its keyswitches on the repeated material.
-        reprises: list[tuple[int, int]] = model.reprise_bars(plan=plan)
-        mid_events = _expand_reprises(
-            events=mid_events,
-            reprises=reprises,
-            bar_length=bl,
-        )
-        labels_by_voice = _expand_reprise_labels(
-            labels_by_voice=labels_by_voice,
-            reprises=reprises,
-            bar_length=bl,
-        )
-        # Performance-render: a sustained (cc-mode) target gets the per-voice
-        # dynamic curve, derived from the FINAL (post-reprise) events; a
-        # keyswitch-mode target gets the articulation labels. A velocity+duration
-        # target (the keyboard default) and target=None get neither, so the
-        # bytes do not move (byte-identity). The curve/labels are recomputed,
-        # never statically stored (intensity-dependent).
-        render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
-            target=target, events=mid_events, labels_by_voice=labels_by_voice)
-        # The render mix (render_mix spec section 4): a keyswitch-target render of a
-        # consort reads its articulation/velocity AND its mix-level ride from the
-        # ensemble + the LEAD TIMELINE (the most-recent subject entry per phrase +
-        # the subject-statement exemption). The duck follows whoever holds the material.
-        # A keyboard / forces / target=None render carries no mix, so its .mid is
-        # byte-identical. The timeline is in musical (pre-reprise) time, matching the
-        # phrase grid; a consort is through-composed (no reprises), so it aligns with
-        # the rendered events.
-        render_mix: MixPlan | None = None
-        if ensemble_mix is not None and mid_events:
-            render_mix = resolve_mix_plan(
-                ensemble_mix=ensemble_mix,
-                phrase_grid=phrase_grid,
-                entries=plan.entries,
+            # The articulation labels ride the SAME reprise transform so a
+            # keyswitch render of a reprising genre keeps its keyswitches on
+            # the repeated material.
+            human_events = _expand_reprises(
+                events=human_events,
+                reprises=reprises,
                 bar_length=bl,
+            )
+            labels_by_voice = _expand_reprise_labels(
+                labels_by_voice=labels_by_voice,
+                reprises=reprises,
+                bar_length=bl,
+            )
+            # Performance-render: a sustained (cc-mode) target gets the
+            # per-voice dynamic curve, derived from the FINAL (post-reprise)
+            # events; a keyswitch-mode target gets the articulation labels. A
+            # velocity+duration target (the keyboard default) and target=None
+            # get neither. The curve/labels are recomputed, never statically
+            # stored (intensity-dependent).
+            render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
+                target=target, events=human_events,
+                labels_by_voice=labels_by_voice)
+            # The render mix (render_mix spec section 4): a keyswitch-target
+            # render of a consort reads its articulation/velocity AND its
+            # mix-level ride from the ensemble + the LEAD TIMELINE. A keyboard
+            # / forces / target=None render carries no mix.
+            render_mix: MixPlan | None = None
+            if ensemble_mix is not None and human_events:
+                render_mix = resolve_mix_plan(
+                    ensemble_mix=ensemble_mix,
+                    phrase_grid=phrase_grid,
+                    entries=plan.entries,
+                    bar_length=bl,
+                    tempo_bpm=tempo,
+                    total=plan.total_bars * bl,
+                )
+            human_mid_path = output_dir / f"{trace_name}.human.mid"
+            mid_writer.write_mid(
+                events=human_events,
+                metre=brief.metre,
+                home_key=brief.home_key,
+                path=human_mid_path,
                 tempo_bpm=tempo,
-                total=plan.total_bars * bl,
+                programs=programs,
+                target=target,
+                curves=render_curves,
+                mix=render_mix,
             )
-        note_path = output_dir / f"{trace_name}.note"
-        mid_path = output_dir / f"{trace_name}.mid"
-        note_writer.write_note(events=note_events, metre=brief.metre, path=note_path)
-        # Publication notation (notation_output.md): the SAME composed score,
-        # engraved to MusicXML + LilyPond at the IO edge. Opt-in (the
-        # SERENDA_NOTATION=1 knob, or an explicit caller override): the corpus
-        # paths and the byte-identity guard are untouched when off.
-        engrave: bool = NOTATION_OUTPUT if notation is None else notation
-        if engrave:
-            musicxml_path, lilypond_path = engrave_score(
-                notes=all_notes, grid=plan.harmonic_grid, brief=brief,
-                scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
-                out_stem=output_dir / trace_name,
-            )
-            _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
-        mid_writer.write_mid(
-            events=mid_events,
-            metre=brief.metre,
-            home_key=brief.home_key,
-            path=mid_path,
-            tempo_bpm=tempo,
-            programs=programs,
-            target=target,
-            curves=render_curves,
-            mix=render_mix,
-        )
-        _logger.info("wrote %s and %s", note_path, mid_path)
+        _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)
 
     trace_path: Path | None = tracer.write(output_dir)
 
@@ -1054,6 +1090,7 @@ def compose(
         scores=scores,
         note_path=note_path,
         mid_path=mid_path,
+        human_mid_path=human_mid_path,
         trace_path=trace_path,
         musicxml_path=musicxml_path,
         lilypond_path=lilypond_path,

@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-07-03 (22:53) — Two-render output: X.mid = score render, X.human.mid = performance; signs sound in both
+
+Operator ruling: the score to engrave is written to X.mid and the humanised
+render to X.human.mid, and ornaments must SOUND in the .mid files.
+
+driver.compose now writes TWO renders: X.mid = the SCORE render (mechanical
+timing, reprises expanded per A004, no shaping/target/mix) and X.human.mid =
+the PERFORMANCE render (humanised + target dialect + ensemble mix). Both
+sound the composed ornament signs via output/ornament_realise.py -- a pure,
+deterministic S001 expansion: Baroque cadential trill = upper-auxiliary
+start (diatonic step above in the slot's local key, slot raises applied,
+augmented-second frames REFUSED), strict 32nd alternation ending on the
+main note. The .note and the notation engraving keep the SIGNED, unexpanded
+surface; ComposeResult gains human_mid_path.
+
+Consumers updated: perf_render_audition + reaper_render audition the
+performance render; the lab's shadow_runner records mid_path = the
+performance file (+ score_mid_path). Lawcheck compliance swept along the
+touched files: reaper_render's parse Node marked L022-exempt and its MIDI
+event serialisation rewritten as a declarative status/data table (A001);
+perf_render_audition's report print -> stdout.write; periodic_test to
+ASCII. humanisation.md guide updated. Verified on disk: minuet 84 composed
+notes -> 182 note_ons in BOTH renders (168 reprise-doubled + 14 trill
+expansion). 92 render-path tests green; runtests.cmd pending. Worktree
+notation-polish KEPT.
+
 ## 2026-07-03 (22:31) — Ornament plan slice 1: cadential-trill tell realised as a composed sign
 
 Operator "go" on the ornament plan. Note gains a planner-owned `ornament`

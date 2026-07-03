@@ -81,7 +81,12 @@ overridable, validated to [0, 1] at resolve time): performance shaping
 is otherwise out of scope, and this one knob is the deliberate
 exception — the operator twiddles it per genre until happy. It flows
 genre → `ResolvedBrief.humanisation_intensity` → `driver.compose` →
-`humanise(intensity=...)`. `HUMANISATION_DEFAULT_INTENSITY` (0.35) is the
+`humanise(intensity=...)`. Since 2026-07-03 (operator ruling) compose writes
+TWO renders: `X.mid` is the SCORE render — mechanical timing, the engraved
+surface with its composed ornament signs sounded (deterministic trill
+realisation, `output/ornament_realise.py`), no shaping — and `X.human.mid`
+is the PERFORMANCE render this guide describes (humanised timing/velocity,
+target dialect, ensemble mix). Auditions and the lab play `X.human.mid`. `HUMANISATION_DEFAULT_INTENSITY` (0.35) is the
 fallback when a genre omits it; `tools/humanise_midi.py --intensity`
 overrides it for standalone files.
 
