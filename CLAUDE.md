@@ -218,3 +218,11 @@ before writing any code that calls them.
 
 Before proposing any implementation, state what the goal requires that the
 proposed approach does not address.
+
+## Musical noation
+
+Never use roman numerals.
+Notes and major keys: ABCDEFG.
+Minor keys: AmBmCmDmEmFmGm
+Accidentals always sharp notation: AA#BCC#DD#EFF#G (never Eb,Bb)
+
