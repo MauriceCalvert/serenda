@@ -212,9 +212,12 @@ Reaching 784/785 = Moves 1+3+5; reaching 775/779 = Moves 1+2+3+4+5.
   metric-slot schedule (strong = chord tones, weak = isolated stepwise
   passing/neighbour), interval magnitude respected (the ±2-rung collapse
   undone), augmentation/diminution via per-step grain/note-count with the
-  harmonic rhythm following (axis 2), FREE fixity; CLASSIC (the shipped 16th
-  walk) stays the byte-identical default. Remaining: the five contour
-  families, the four NCT policies, DUAL fixity, chained scale runs.
+  harmonic rhythm following (axis 2), FREE fixity, and the FIRST contour
+  family — the 846 straight-up arpeggio as a `StepFigure.moves` pattern
+  (cells must follow the harmony: the head's own arc re-seated identically
+  read as a stuck turn, operator "nonsense" verdict); CLASSIC (the shipped
+  16th walk) stays the byte-identical default. Remaining: the other four
+  contour families, the four NCT policies, DUAL fixity, chained scale runs.
 - **Step 2 — arpeggiated bass, lockstep + 8th-complement** (Move 1a–c, easiest rungs).
   A second `figure()` call at `reg_lo`; the two simplest complements; no scheduler
   yet. **This delivers the operator's "arpeggiate the bass" ask (784/785) at minimal

@@ -139,9 +139,14 @@ note (F#) diatonically.
 
 ### slot_figure.py — the metric-slot figure rider (#0120 Cause 3, first slice)
 - `StepFigure(frozen)`: `grain` (1/16 | 1/8 — augmentation/diminution),
-  `notes` (head-note count, None = full), `slots` (rider choice). `CLASSIC`
-  = the shipped running-16th full-head chord-ladder walk, byte-identical; a
-  truncated or slowed figure must set `slots=True`.
+  `notes` (head-note count, None = full), `slots` (rider choice), `moves`
+  (an optional CONTOUR-FAMILY pattern replacing the head's own moves; the
+  first family is the 846 straight-up arpeggio `(20, 20, 20)` — cells that
+  sweep their own chord, so adjacent cells follow the harmony; the head's
+  own short arc re-seated identically read as a stuck turn, operator
+  "nonsense" verdict 2026-07-03). `CLASSIC` = the shipped running-16th
+  full-head chord-ladder walk, byte-identical; a truncated or slowed figure
+  must set `slots=True`.
 - `figure_span(fig, head)` — the chord's whole-note span under its figure:
   the HARMONIC RHYTHM follows the figure (grammar axis 2); an augmented
   chord lasts longer.
@@ -236,10 +241,11 @@ note (F#) diatonically.
   static held dominant pedal, octave-rocked; its final V7 `solo_tail=1`, the
   running line utterly alone before the PAC). A custom `journey` needs a map
   of matching length. The Tier-2 figure column (2026-07-03): the stillness
-  leg plays the head's 4-note opening arc in EIGHTHS on the slot rider
-  (`_STILL`); the drive leg starts in that slower stride and ACCELERATES to
-  the classic running 16ths at its midpoint (`accel_to=CLASSIC`); all other
-  legs keep the approved 16th surface.
+  leg plays rising 846 arpeggios in EIGHTHS on the slot rider
+  (`_ARP_8THS`, the straight-up contour family); the drive leg starts in
+  that rising stride and ACCELERATES to the classic running 16ths at its
+  midpoint (`accel_to=CLASSIC`); all other legs keep the approved 16th
+  surface.
 - CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`
   (full mode ignores --chords-per-lead/--bass/--follower: the map owns the
   textures).

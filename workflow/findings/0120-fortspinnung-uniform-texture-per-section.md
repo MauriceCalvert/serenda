@@ -110,8 +110,11 @@ rhythm broadens with augmentation). New metric-slot rider (`slot_figure.py`):
 diatonic-ladder walk with interval MAGNITUDE respected (the +-2-rung collapse
 undone -- a mined third and a step now differ, test-pinned), strong slots and
 final notes = chord tones by construction, weak slots = isolated stepwise
-passing/neighbour only (R015-safe). Shipped map: stillness leg = the head's
-4-note arc in EIGHTHS; drive leg = 8ths accelerating to running 16ths at its
+passing/neighbour only (R015-safe). Shipped map: stillness leg = rising 846
+arpeggios in EIGHTHS (StepFigure.moves contour family; the head's own 4-note
+arc was tried first and re-seated identically each chord -- a stuck turn the
+operator ruled "nonsense at bars 9-15" -- cells must follow the harmony);
+drive leg = the rising 8th stride accelerating to running 16ths at its
 midpoint; all else the approved 16th surface (CLASSIC byte-identical).
 Drone-rule reach: at augmented spans the dyad itself could chain one pitch to
 a bar (its own common tone, or a bass-then-inner chain) -- voice_spreads now

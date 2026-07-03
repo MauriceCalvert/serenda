@@ -491,11 +491,16 @@ interval **magnitude respected** — a mined third travels two scale steps where
 a step travels one, un-collapsing the ±2-rung law (§10's asterisk: mining and
 a fine search are worth compute again) — with strong slots and final notes on
 chord tones by construction and weak slots admitting only isolated stepwise
-passing/neighbour tones. What it sounds like: the **stillness section's line
-itself finally slows** — the head's opening arc in calm eighths (small
-turning figures) over the dyad floor — and the **drive section starts in that
-slower stride and accelerates into full running 16ths at its midpoint**,
-arriving at the doorstep at maximum motion. En route the harpsichord drone
+passing/neighbour tones. A figure may carry a **contour-family move pattern**
+instead of the head's own moves — the first family delivered is the **846
+straight-up arpeggio** (three rising thirds). What it sounds like: the
+**stillness section's line itself finally slows** — rising eighth-note
+arpeggios, each sweeping its own chord, over the dyad floor (the head's own
+4-note arc was tried first and re-seated identically every chord: a stuck
+turn the operator ruled "nonsense at bars 9-15" — cells must follow the
+harmony) — and the **drive section starts in that rising stride and
+accelerates into full running 16ths at its midpoint**, arriving at the
+doorstep at maximum motion. En route the harpsichord drone
 rule was found to reach the *dyad* at augmented spans (a common inner tone
 across two half-note chords is a bar; so is a bass-then-inner chain on one
 pitch) — `voice_spreads` now keeps a contiguity ledger over the whole floor.

@@ -68,15 +68,35 @@ def check_grain_and_truncation_set_the_span() -> None:
     assert len(mids) == 4 and durs == [Fraction(1, 8)] * 4
 
 
+def check_arpeggio_family_sweeps_its_own_chord() -> None:
+    """The 846 straight-up family (moves 20,20,20) sweeps rising chord tones
+    that FOLLOW the harmony -- adjacent cells differ with the chord (the
+    stuck-turn 'nonsense' the head's own arc produced is the rejected
+    behaviour: re-seated identically, cells barely changed)."""
+    arp = StepFigure(grain=Fraction(1, 8), notes=4, slots=True, moves=(20, 20, 20))
+    am = ride_slots(_head(0), key_pc=9, mode="minor", pcs=frozenset({9, 0, 4}),
+                    anchor=67, reg=_REG, fig=arp)[0]
+    dm = ride_slots(_head(0), key_pc=9, mode="minor", pcs=frozenset({2, 5, 9}),
+                    anchor=67, reg=_REG, fig=arp)[0]
+    assert am == sorted(am) and dm == sorted(dm), f"the 846 family must rise: {am} {dm}"
+    assert all(m % 12 in {9, 0, 4} for m in am) and all(m % 12 in {2, 5, 9} for m in dm)
+    assert am != dm, "adjacent cells must differ with the harmony"
+
+
 def check_illegal_figures_throw() -> None:
     """Reject fixtures: an off-grid grain, a 1-note figure, a truncated or
-    slowed CLASSIC, and a slot figure on a dialogue leg."""
+    slowed CLASSIC, a contour pattern off the slot rider or mis-sized, and a
+    slot figure on a dialogue leg."""
     with pytest.raises(AssertionError, match="grain"):
         StepFigure(grain=Fraction(1, 4), slots=True)
     with pytest.raises(AssertionError, match="at least 2 notes"):
         StepFigure(notes=1, slots=True)
     with pytest.raises(AssertionError, match="classic rider"):
         StepFigure(grain=Fraction(1, 8))
+    with pytest.raises(AssertionError, match="contour-family"):
+        StepFigure(moves=(20, 20))
+    with pytest.raises(AssertionError, match="contour-family"):
+        StepFigure(notes=4, slots=True, moves=(20, 20))
     with pytest.raises(AssertionError, match="static-texture only"):
         LegTexture(intensity="held", chords_per_lead=4,
                    figure=StepFigure(grain=Fraction(1, 8), notes=4, slots=True))

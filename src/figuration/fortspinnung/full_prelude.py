@@ -38,28 +38,33 @@ _REGISTER: str = "low"
 # whole piece a single arrival ("no cadence but the PAC").
 _MAJOR_TOUR: tuple[tuple[int, str], ...] = ((6, "minor"), (2, "minor"), (5, "major"))
 _MINOR_TOUR: tuple[tuple[int, str], ...] = ((3, "major"), (4, "minor"), (5, "minor"))
-# The stillness figure (#0120 Cause 3, Tier 2): the head's opening arc --
-# four notes -- in EIGHTHS on the metric-slot rider, so the still section's
-# line truly slows (and its harmony broadens with it: the chord lasts the
-# figure's span).
-_STILL: StepFigure = StepFigure(grain=Fraction(1, 8), notes=4, slots=True)
+# The slow-section figure (#0120 Cause 3, Tier 2): the 846 STRAIGHT-UP
+# ARPEGGIO -- the figuration grammar's first contour family, three rising
+# thirds -- in EIGHTHS on the metric-slot rider. Every cell's pitches follow
+# its own chord, so adjacent cells differ with the harmony (the head's own
+# 4-note arc here re-seated identically each chord and read as a stuck turn
+# -- operator ear-verdict 2026-07-03: "nonsense at bars 9-15"). The harmony
+# broadens with the figure: the chord lasts the figure's span.
+_ARP_8THS: StepFigure = StepFigure(grain=Fraction(1, 8), notes=4, slots=True,
+                                   moves=(20, 20, 20))
 # The tour's per-section texture map (operator-approved 2026-07-03, finding
 # #0120 Tier 1; figure column added by the Tier-2 slot rider): conversation ->
 # stillness -> quicker conversation -> drive -> dissolution. One LegTexture
 # per tour leg, the lock's last: the home leg keeps the invention
 # solo-and-answer dialogue; the first station drops to the lead over a still
-# floor, its line AUGMENTED to calm eighths; the second trades again, quicker
-# and with busier answers (each dialogue leg's swap phase is LEG-LOCAL -- it
-# opens with a statement); the dominant leg drives over an arpeggiated bass
-# and ACCELERATES -- the slower stride snapping to full running 16ths at the
-# leg's midpoint; the lock liquidates -- the low voice settles onto the
+# floor, its line slowed to rising eighth-note arpeggios (846 in
+# augmentation); the second trades again, quicker and with busier answers
+# (each dialogue leg's swap phase is LEG-LOCAL -- it opens with a statement);
+# the dominant leg drives over an arpeggiated bass and ACCELERATES -- the
+# rising stride snapping to full running 16ths at the leg's midpoint; the
+# lock liquidates -- the low voice settles onto the
 # dominant pedal (octave-rocked, the harpsichord rule) and the final V7
 # strips to the running line utterly alone before the PAC.
 _TOUR_TEXTURES: tuple[LegTexture, ...] = (
     LegTexture(intensity="held", chords_per_lead=4),
-    LegTexture(intensity="held", figure=_STILL),
+    LegTexture(intensity="held", figure=_ARP_8THS),
     LegTexture(intensity="sparse", chords_per_lead=3),
-    LegTexture(intensity="broken", figure=_STILL, accel_to=CLASSIC),
+    LegTexture(intensity="broken", figure=_ARP_8THS, accel_to=CLASSIC),
     LegTexture(intensity="held", solo_tail=1),
 )
 

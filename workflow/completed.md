@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-07-03 (22:05) — Bars 9-15 nonsense fixed: 846 arpeggio family replaces the stuck turn
+
+ï»¿Operator ear-verdict on the Tier-2 renders: "nonsense at bars 9-15" (all 3).
+Diagnosis confirmed in the note data: bars 9-15 = the stillness leg; the slot
+rider re-seated the head's 4-note arc at the same anchor every chord, so the
+section was ONE tiny turn cell repeated ~15 times, barely moving (plus sour
+harmonic-minor neighbours exposed at the slow tempo). Root cause: a short
+per-chord cell must FOLLOW THE HARMONY, not the register anchor. Fix at
+source: StepFigure gained an optional contour-family `moves` pattern; the
+slow sections now ride the 846 STRAIGHT-UP ARPEGGIO (three rising thirds) --
+every cell sweeps its own chord (verified: A-C-E-A | A-D-F-A | B-D-G#-B...),
+adjacent cells differ with the wheel, all chord tones, no crossings. The
+drive leg's slower half gets the same rising stride before its 16th
+acceleration. Falsifiable tests added (family rises + follows harmony;
+moves-off-slot-rider and mis-sized patterns throw). 62 targeted tests green.
+Docs amended (spec, design section 7, grammar Step-1, finding note).
+Re-rendered D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid (same names).
+Still NOT merged: awaiting the re-audition.
+
 ## 2026-07-03 (18:50) — Tier-2 first slice: metric-slot rider, per-section rhythm, acceleration
 
 ï»¿#0120 Cause 3, first slice, built on s/figure (the Tier-2 rhythm-bearing

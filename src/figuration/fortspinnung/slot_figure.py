@@ -28,11 +28,15 @@ _RAW_PER_STEP: int = 10   # mined intervals are tenths of a diatonic degree
 @dataclass(frozen=True)
 class StepFigure:
     """One chord's figure realisation: note value, head-note count (None =
-    the full head), and rider (slots=False = the classic 16th walk)."""
+    the full head), rider (slots=False = the classic 16th walk), and an
+    optional CONTOUR-FAMILY move pattern ``moves`` (raw tenths-of-a-degree)
+    that replaces the head's own moves -- e.g. (20, 20, 20) is the 846
+    straight-up arpeggio, the first family of the figuration grammar."""
 
     grain: Fraction = Fraction(1, 16)
     notes: int | None = None
     slots: bool = False
+    moves: tuple[int, ...] | None = None
 
     def __post_init__(self) -> None:
         assert self.grain in _GRAINS, f"figure grain must be one of {_GRAINS}, got {self.grain}"
@@ -43,6 +47,10 @@ class StepFigure:
             "the classic rider is exactly the running-16th full head -- "
             "a truncated or slower figure must set slots=True"
         )
+        assert self.moves is None or (self.slots and self.notes == len(self.moves) + 1), (
+            f"a contour-family pattern rides the slot model with notes == "
+            f"len(moves) + 1; got notes={self.notes}, {len(self.moves or ())} moves"
+        )
 
 
 CLASSIC: StepFigure = StepFigure()
@@ -52,7 +60,9 @@ def figure_span(fig: StepFigure, head: HeadGesture) -> Fraction:
     """The whole-note span one chord occupies under ``fig`` -- the harmonic
     rhythm follows the figure (grammar axis 2)."""
     n = len(head.rhythm) if fig.notes is None else fig.notes
-    assert n <= len(head.rhythm), f"figure wants {n} notes; the head has {len(head.rhythm)}"
+    assert fig.moves is not None or n <= len(head.rhythm), (
+        f"figure wants {n} notes; the head has {len(head.rhythm)}"
+    )
     return fig.grain * n
 
 
@@ -87,11 +97,13 @@ def ride_slots(
     head: HeadGesture, *, key_pc: int, mode: str, pcs: frozenset[int],
     anchor: int, reg: RegisterProfile, fig: StepFigure,
 ) -> tuple[list[int], list[Fraction]]:
-    """The head's first ``fig.notes`` notes on the DIATONIC ladder at
+    """The figure's ``fig.notes`` notes on the DIATONIC ladder at
     ``fig.grain``: magnitude-respecting moves (|raw| / 10 scale steps, floor
     one), strong slots and the final note forced onto chord tones in the
     move's own direction, weak slots admitting isolated stepwise
-    passing/neighbour tones. The seat is the chord tone nearest the anchor."""
+    passing/neighbour tones. The moves are the head's own, or the figure's
+    contour-family pattern (``fig.moves``) when set. The seat is the chord
+    tone nearest the anchor."""
     assert fig.slots, "ride_slots renders slot figures; CLASSIC rides figure.ride_figure"
     scale = frozenset(scale_pcs(key_pc, mode))
     assert pcs <= scale, f"chord {sorted(pcs)} is not diatonic in {key_pc}/{mode}"
@@ -101,11 +113,13 @@ def ride_slots(
         f"no chord tone of {sorted(pcs)} within the ladder at anchor {anchor}"
     )
     n = len(head.rhythm) if fig.notes is None else fig.notes
-    assert n <= len(head.rhythm), f"figure wants {n} notes; the head has {len(head.rhythm)}"
+    assert fig.moves is not None or n <= len(head.rhythm), (
+        f"figure wants {n} notes; the head has {len(head.rhythm)}"
+    )
     idx: int = min((k for k, m in enumerate(lad) if m % 12 in pcs),
                    key=lambda k: (abs(lad[k] - anchor), k))
     mids: list[int] = [lad[idx]]
-    moves: tuple[int, ...] = head.intervals_raw[: n - 1]
+    moves: tuple[int, ...] = head.intervals_raw[: n - 1] if fig.moves is None else fig.moves
     for j, iv in enumerate(moves, start=1):
         d = (iv > 0) - (iv < 0)
         dist = 0 if d == 0 else max(1, round(abs(iv) / _RAW_PER_STEP))
