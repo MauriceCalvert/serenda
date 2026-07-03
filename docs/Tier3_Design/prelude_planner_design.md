@@ -1,7 +1,7 @@
 # The prelude planner — a complete end-to-end recipe
 
 Status: design, 2026-07-03. Written for a reader who **cannot read music**. Every
-technical word is defined in plain English in the Glossary (§10); on first use a
+technical word is defined in plain English in the Glossary (§11); on first use a
 term is *italicised*. It builds on [`bach_prelude_grammar.md`](bach_prelude_grammar.md)
 (the grammar mined from real Bach) and describes the layer that sits **above** the
 existing Fortspinnung engine (`src/figuration/fortspinnung/`). Worked examples run
@@ -18,7 +18,7 @@ underneath it (§5) is built. §7 is the honest inventory of which is which.
 Pick one chord and call it **home**. In the key of C major, home is the chord
 **C major**. Every other chord is *away from home*. When the music lands on home,
 your ear says "…ahh, we're back — that was the end." That "we're home" feeling is
-the only thing the word *cadence* means: **arriving home** (§10).
+the only thing the word *cadence* means: **arriving home** (§11).
 
 A Bach prelude is built on one rule about home:
 
@@ -28,7 +28,7 @@ The whole piece is a single journey. There are little touches near home and far
 from home along the way, but the ear is only allowed to feel "we've arrived" **once**,
 at the end. That single arrival is what makes the ending feel earned instead of
 just stopping. Musicians call this continuous-wandering style *Fortspinnung* —
-"spinning-out" (§10). It is the opposite of the later dance/song style, which is
+"spinning-out" (§11). It is the opposite of the later dance/song style, which is
 chopped into little phrases each rounded off by its own arrival.
 
 Everything below is machinery for doing exactly that: leave home, take an
@@ -132,7 +132,9 @@ elsewhere in this document they are cited as **§4a–§4g**.)
 
 Pick the short opening figure. In our engine it is a fast arpeggio — a few notes
 outlining a chord. What matters for the whole design is the head's **outline**: the
-main notes it reaches.
+main notes it reaches. (That outline shapes the *journey*; whether the head is any
+good on the *surface* — whether it **sings** rather than sits still — is a separate
+test, settled in **§10**.)
 
 *Worked:* choose a head that rises up the home chord and touches the fifth — its
 outline is **C … G** ("home, up to the fifth, back"). Hold onto that outline; it is
@@ -240,7 +242,7 @@ handful of notes, and this one contains an **F**; switching the chord from "mino
 note G's neighbourhood needs. So **D minor → D major** quietly carries us out of C and
 into G, and the G that follows now sounds like a *new home* rather than a passing chord.
 That single altered chord is the entire modulation. Musicians call it an *applied
-dominant* — a "leaning chord" that points at the next key (§10).
+dominant* — a "leaning chord" that points at the next key (§11).
 
 ### Step (f) — refuse to come home, until the end
 
@@ -258,7 +260,7 @@ The last arrival is done in two moves:
    — **G7 is the G chord with one extra note added, and that added note sharpens its
    pull toward home** — and sit on it, drawing out the suspense.
 2. **Step inside, once.** Resolve that G7 to **C major** and *stop*. This is the only
-   full stop in the whole piece. It is the *PAC* — the "perfect arrival" (§10).
+   full stop in the whole piece. It is the *PAC* — the "perfect arrival" (§11).
 
 *Worked:*
 ```
@@ -451,7 +453,146 @@ claim that the **same shape shows up at all three zoom levels**.
 
 ---
 
-## 10. Glossary (plain English)
+## 10. Head quality — the journey, and the verdict
+
+Step (a) said "choose a head" and left *which* head to your ear. This section is the
+follow-up: **how to tell a good head from a dead one, mechanically** — a scoring
+journey (2026-07-03, ear-driven throughout) that ended in a settled rule, a scoring
+function, and a strategic verdict on *generating* heads versus *mining* them.
+
+### The audition, and the fault
+
+Nine running-16th heads were rendered and judged by ear. Two sang (**#1**,
+`+1 +1 −6 +1`; **#2**, `+2 +2 −2 −2`); three were dead (**#3/#4/#5**). The diagnosis
+of the dead ones was exact: **their bottom note keeps repeating** — the figure leaps
+out and snaps straight back to the same pitch, over and over. Motion that goes nowhere.
+
+### The score: distinct pitches in bar 1
+
+That fault has a one-number measure: **count the distinct pitches the head paints in
+the first bar.** A traveller like #2 spreads across a wide arpeggio → many distinct
+pitches (12); a bouncer like #5 ping-pongs between two → few (5). The count reproduced
+the ear-verdicts exactly, so it became `head_score` — a pure, deterministic function
+(no RNG, A005) that rides the head over the wheel's first bar and counts distinct
+pitches. It *equals* what actually gets rendered, because it calls the engine's own
+figure-rider.
+
+### Why it works — the maths
+
+The engine turns a head into pitches by walking a **ladder** of the chord's tones and
+— crucially — throws away interval *size*: every real move is a fixed ±2 rungs, a tiny
+sub-step ±1, a unison 0. So a head is really just its **pattern of up/down/stay moves**,
+and the figure is a *walk* on the ladder. Distinct-pitch-count is the **range of that
+walk**: moves that cancel (up-down-up-down) keep returning home → few pitches (the
+bounce); moves that accumulate → spread wide → many. The wheel's three different bar-1
+chords amplify the difference. *(This magnitude-collapse comes back to bite us at the
+end — hold onto it.)*
+
+### One axis isn't enough: add direction-changes
+
+Maximising distinct-count *exhaustively* backfired — the top scorers were smooth
+mechanical sweeps: wide, but utterly **predictable**. Lesson, learned twice:
+**the score is a floor, not a target. Maximising a proxy walks off a cliff.** What the
+sweeps lacked was *intricacy*, and intricacy has its own measure: **direction-changes**
+— the number of turning points in the line. #1 sings because of a *surprising*
+reach-over (many turns); a sweep barely turns.
+
+So there are **two orthogonal faults**, and a head must dodge both:
+
+|  | predictable (few turns) | intricate (many turns) |
+|---|---|---|
+| **static** (few distinct) | dead | **bouncers** #3/#4/#5 |
+| **moving** (many distinct) | **sweeps** | **singers** #1/#2 ✓ |
+
+The good heads are the one corner high on *both*.
+
+### The gate: two floors ANDed (not a product)
+
+"High on both" tempts a product (`distinct × dir-chg ≥ 80`), which *did* cleanly drop
+both failure modes — but it has a fatal flaw: **it lets one axis trade against the
+other.** #2 sings via a *wide* arpeggio (distinct 12) with only moderate turns (6), so
+12 × 6 = 72 < 80 → **rejected.** A gate that bins a proven singer is wrong. The fix is
+to treat the axes as **two independent floors, ANDed** — neither able to veto the other:
+
+> **A head passes iff `distinct ≥ 10` AND `dir-chg ≥ 5` AND no immediately-repeated note.**
+
+(The third clause catches a *re-struck* note — a unison, or the walk stalling against
+the ladder ceiling — which the count alone under-penalises.) This keeps both #1 and #2,
+drops the bouncers on the first floor and the sweeps on the second.
+
+### Generate, don't mine — with an asterisk
+
+Because the engine collapses magnitude, the *entire scoreable head space is tiny*: a
+head is just its up/down/stay pattern, so there are only `5^(N−1)` of them — 625 /
+3,125 / 15,625 for 5/6/7-note heads. That enumerates in **a second on one core**. Two
+consequences:
+
+- **Mining is redundant.** Every mined head *is* one of the enumerated patterns —
+  proven: mined #1 collapses to the generated pattern `(2,2,−2,2)` and renders
+  byte-identically. So `generate + gate + ear` already contains every mined head *and*
+  the rest. Mining was a lucky, tiny sample of the exhaustive space.
+- **…but only because the engine is coarse.** "Mined ⊆ generated" is the
+  magnitude-collapse looking back at us. The moment the engine honours interval size,
+  mining (real-Bach magnitudes) and a *fine* enumeration diverge — and *that* is the
+  search worth serious compute.
+
+### Robustness is the wrong constraint — keys are per-head
+
+The score is **key-dependent**: the same head rides different notes in different keys,
+so it can clear the gate in some and flunk it in others. That splits "passes" in two:
+
+- **usable** — passes in *at least one* key (there is a home where it sings);
+- **robust** — passes in *every* key.
+
+Robust looks safer, but it is the **wrong** filter, for two reasons proven by ear:
+
+1. **It excludes the best heads.** #1 — the finest singer — is *not* robust (it clears
+   the gate in C major and D minor, dips below in G major and A minor). A filter that
+   throws out your gold standard has failed.
+2. **It forces uniformity.** Character and robustness are in tension: a head sings
+   *because* it does something bold and key-specific, and that same boldness makes it
+   stumble in some other key. So the heads that pass *everywhere* are the *generic* ones
+   — the safe middle — and they all sound like cousins. (Confirmed: a maximally-diverse
+   spread of the robust set still sounded samey; the same spread from the wider
+   *usable* pool sounded varied, and was approved.)
+
+**Verdict: drop robustness. A head carries the set of keys it sings in; use it only
+there.** #1's home is `{C major, D minor}`; you pick the head *and* a key it likes,
+together — which is how composing works anyway. This admits the gems and a far wider,
+more varied pool (at N=7: **2,003 usable vs 302 robust**). For a modulating prelude the
+constraint softens to "good in the keys *this journey* visits" — decided per piece, not
+a blanket demand to sing in all twelve.
+
+### The floor of sameness, and the next build
+
+One honest limit remains: even the wide pool shares a **textural** sameness, because
+*every* head is a ±2-rung arpeggio on the same ladder — the magnitude-collapse again, a
+floor of similarity beneath any filter. Dropping robustness widens the *contour*
+variety (and lets #1's flavour back in), but the samey *texture* is the coarse engine.
+**The real variety unlock — and the thing that makes generation and search non-trivial
+— is the magnitude-respecting figure model: un-collapse the rider so a third and a
+seventh stop being the same move.** That is the next build (and where a big machine
+finally earns its keep).
+
+### The settled recipe (head selection)
+
+1. **Gate** each head: `distinct ≥ 10` AND `dir-chg ≥ 5` AND no immediate repeats — a
+   *floor* that removes static bouncers and predictable sweeps. Ship it as a falsifiable
+   checker with #3/#4/#5 (bouncers), a smooth sweep, and a unison-head as the
+   reject-fixtures.
+2. **Never maximise it** — take the pool that clears the gate, not the peak (the peak is
+   a metronomic zigzag).
+3. **Keys are per-head:** attach each head's good-key set; use it in one of them (or in
+   the keys the journey visits). Do *not* demand all-key robustness.
+4. **Prefer generation** to mining while the engine is coarse (mined ⊆ generated); the
+   ear picks from the gated pool.
+5. **Then enrich** `ride_figure` to honour interval magnitude — the real fix for
+   textural variety, and the point at which mining and a fine exhaustive search regain
+   their worth.
+
+---
+
+## 11. Glossary (plain English)
 
 - **Tonic / home.** The central chord and key; where the piece "lives" and finally
   returns. C major → home is the C-major chord.
