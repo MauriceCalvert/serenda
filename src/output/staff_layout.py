@@ -1,0 +1,88 @@
+"""The shared staff-layout resolver (notation_output.md S3).
+
+A strict one-direction fold (D008, no back-patching): chord_group (A0) ->
+staff_assign (A1) -> stem_assign (A2) -> beam_assign (A3) -> cross_staff
+(A4) -> accidental_state + courtesy (A5). Each pass reads the prior passes'
+output and never revises it; grouping is a SHARED authority (beam_units) so
+A2's group-uniform stems and A3's roles cannot disagree. Pure and
+deterministic (A005/A008): one LayoutTag per input note, positional.
+"""
+
+from common.domain import Scoring
+from output.accidental_state import assign_accidentals
+from output.bar_geometry import BarGeometry
+from output.beam_assign import assign_beams
+from output.beam_units import build_groups
+from output.chord_group import group_chords
+from output.courtesy import assign_courtesy
+from output.cross_staff import flag_cross_staff
+from output.layout_types import LayoutConfig, LayoutTag
+from output.score_types import NotatedNote, ScoreHeader
+from output.staff_assign import assign_staves
+from output.stem_assign import assign_stems
+
+
+def config_for(scoring: Scoring) -> LayoutConfig:
+    """The policy branch (S3.2, D008): decided by the INSTRUMENT SET, not
+    voice count -- all voices on one keyboard body = grand staff (a 3-voice
+    keyboard fugue is still grand staff); distinct bodies = one staff per
+    voice, no brace."""
+    bodies: set[str] = set(scoring.voice_bodies().values())
+    policy: str = "grand_staff" if len(bodies) == 1 else "one_per_voice"
+    return LayoutConfig(policy=policy)
+
+
+def resolve_layout(
+    *,
+    notes: tuple[NotatedNote, ...],
+    header: ScoreHeader,
+    config: LayoutConfig,
+) -> tuple[LayoutTag, ...]:
+    geometry = BarGeometry(
+        metre=header.metre, total_bars=header.total_bars,
+        anacrusis=header.anacrusis,
+    )
+    chord_head, chord_member, member_of = group_chords(notes)
+    staves = assign_staves(
+        notes=notes, scoring=header.scoring, policy=config.policy,
+        split=config.split_point, hysteresis=config.hysteresis,
+        min_dwell=config.min_dwell, ledger_limit=config.ledger_limit,
+    )
+    group_of = build_groups(notes=notes, member_of=member_of, geometry=geometry)
+    stems = assign_stems(
+        notes=notes, staff=staves.staff_index, clef=staves.clef,
+        group_of=group_of, member_of=member_of,
+        voice_number=staves.voice_number,
+        shared_staff_opposition=config.policy == "grand_staff",
+    )
+    beam_levels = assign_beams(
+        notes=notes, group_of=group_of, member_of=member_of, geometry=geometry,
+    )
+    cross, positions = flag_cross_staff(
+        notes=notes, group_of=group_of, staff=staves.staff_index,
+        slope_quantum=config.slope_quantum,
+    )
+    glyphs = assign_accidentals(notes=notes, header=header)
+    courtesy = assign_courtesy(
+        notes=notes, glyphs=glyphs, header=header,
+        courtesy_on=config.courtesy_on,
+    )
+    tags: list[LayoutTag] = []
+    for i, note in enumerate(notes):
+        printed: str | None = glyphs[i] if glyphs[i] is not None else courtesy[i]
+        tags.append(LayoutTag(
+            staff_index=staves.staff_index[i],
+            stem=stems[i],
+            voice_number=staves.voice_number[i],
+            beam_group=group_of[i] if not note.is_rest else None,
+            beam_levels=beam_levels[i],
+            cross_staff=cross[i],
+            clef_here=staves.clef_here[i],
+            accidental=printed,
+            courtesy=courtesy[i] is not None and glyphs[i] is None,
+            chord_head=chord_head[i],
+            chord_member=chord_member[i],
+            beam_positions=positions[i],
+        ))
+    assert len(tags) == len(notes)
+    return tuple(tags)

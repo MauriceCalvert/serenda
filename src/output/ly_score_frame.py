@@ -1,0 +1,104 @@
+"""The LilyPond score frame: version, header, paper, the \\global spine
+(notation_output.md S6.1, S6.2, S10).
+
+`\\global` splices key / time / tempo / pickup / barlines into every staff
+from ONE definition, so the hands cannot drift; section double bars and the
+final light-heavy barline live here (they are emitted, never assumed).
+Emmentaler and the bundled Edwin text face are LilyPond's own defaults from
+the pinned 2.24 line -- the engraved look ships with the version pin.
+"""
+
+from fractions import Fraction
+
+from output.bar_geometry import BarGeometry
+from output.key_notation import mode_of
+from output.ly_pitch import duration_token, note_name
+from output.rhythm_split import split_symbols
+from output.score_types import ScoreHeader
+from theory.tempo_notation import metronome_per_minute, metronome_unit
+
+VERSION: str = "2.24.0"
+
+LAYOUT_BLOCK: str = """\\layout {
+  \\context {
+    \\Score
+    \\override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16)
+    \\override SpacingSpanner.uniform-stretching = ##t
+  }
+}"""
+
+# Per-voice input discipline: manual beams only, and A5 as the sole glyph
+# authority (the automatic accidental engraver is disabled -- the concrete
+# mechanism realising S6.6's "suppress the engraver").
+VOICE_PREAMBLE: tuple[str, ...] = (
+    "\\autoBeamOff",
+    "\\set Staff.autoAccidentals = #'()",
+    "\\set Staff.autoCautionaries = #'()",
+)
+
+
+def key_token(key: str) -> str:
+    root: str = key[:-1] if key.endswith("m") and len(key) > 1 else key
+    alter: int = (1 if "#" in root else 0) - (1 if root[1:] == "b" else 0)
+    return f"\\key {note_name(root[0], alter)} \\{mode_of(key)}"
+
+
+def tempo_line(header: ScoreHeader) -> str:
+    """The page always carries a tempo (operator ruling 2026-07-03): the
+    word plus the metronome mark when the affect names a term, the
+    metronome mark alone when it does not (the WORD is never fabricated,
+    #0065; the number is playable fact either way)."""
+    unit, dots = metronome_unit(header.metre)
+    token: str = {"quarter": "4", "half": "2"}[unit] + "." * dots
+    count: int = metronome_per_minute(header.metre, header.tempo_bpm)
+    if header.tempo_term is None:
+        return f"\\tempo {token} = {count}"
+    return f'\\tempo "{header.tempo_term}" {token} = {count}'
+
+
+def skip_tokens(length: Fraction) -> str:
+    return " ".join(f"s{duration_token(piece)}" for piece in split_symbols(length))
+
+
+def file_preamble(header: ScoreHeader) -> list[str]:
+    """Title block -- title over composer credit and instrument line
+    (operator ruling 2026-07-03) -- and page setup; the title block gets
+    air below it before the first system (markup-system-spacing)."""
+    return [
+        f'\\version "{VERSION}"',
+        "\\header {",
+        f'  title = "{header.genre.title()} in {header.home_key}"',
+        f'  composer = "{header.composer}"',
+        f'  instrument = "{header.instrument_label()}"',
+        "  tagline = ##f",
+        "}",
+        "\\paper {",
+        "  ragged-right = ##f",
+        "  ragged-last = ##t",
+        "  markup-system-spacing.basic-distance = #16",
+        "  markup-system-spacing.padding = #4",
+        "}",
+        "",
+    ]
+
+
+def global_spine(header: ScoreHeader, geometry: BarGeometry) -> list[str]:
+    lines: list[str] = ["global = {", f"  {key_token(header.key_at_bar(1))}",
+                        f"  \\time {header.metre[0]}/{header.metre[1]}"]
+    lines.append(f"  {tempo_line(header)}")
+    if header.anacrusis > 0:
+        pieces: list[Fraction] = split_symbols(header.anacrusis)
+        token: str = duration_token(pieces[0]) if len(pieces) == 1 else (
+            f"16*{int(header.anacrusis * 16)}"
+        )
+        lines.append(f"  \\partial {token}")
+    region_starts: dict[int, str] = {r.start_bar: r.key for r in header.key_regions[1:]}
+    for bar in range(geometry.first_bar, geometry.total_bars + 1):
+        if bar in region_starts:
+            lines.append(f"  {key_token(region_starts[bar])}")
+        lines.append(f"  {skip_tokens(geometry.bar_length_of(bar))} |")
+        if bar in header.section_marks and bar != geometry.total_bars:
+            lines.append('  \\bar "||"')
+    lines.append('  \\bar "|."')
+    lines.append("}")
+    return lines

@@ -1,0 +1,52 @@
+"""The resolver's tag vocabulary (notation_output.md S3.1).
+
+One `LayoutTag` per `NotatedNote`, positional; both backends consume the
+identical stream and differ only in serialisation. `beam_positions` (a
+quantised between-staves beam height pair, staff spaces) is carried on
+cross-staff groups only -- LilyPond sets those by hand (S9); everywhere else
+the engine's optical defaults are the better engraver.
+"""
+
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from common.constants import (
+    MIDDLE_C,
+    NOTATION_LEDGER_LIMIT,
+    NOTATION_MIN_DWELL,
+    NOTATION_SLOPE_QUANTUM,
+    NOTATION_SPLIT_HYSTERESIS,
+)
+
+
+@dataclass(frozen=True)
+class BeamLevel:
+    level: int   # 1 = eighth (primary), 2 = sixteenth, 3 = thirty-second
+    role:  str   # "begin" | "continue" | "end" | "forward-hook" | "backward-hook"
+
+
+@dataclass(frozen=True)
+class LayoutTag:
+    staff_index:    int                    # 1 upper / 2 lower
+    stem:           str                    # "up" | "down" | "none"
+    voice_number:   int                    # 1..4, keyboard convention (S3.3)
+    beam_group:     int | None
+    beam_levels:    tuple[BeamLevel, ...]  # per-level state (S3.6); () unbeamed
+    cross_staff:    bool
+    clef_here:      str | None             # printed clef change AT this note
+    accidental:     str | None             # glyph, A5 the sole authority
+    courtesy:       bool                   # glyph is cautionary/parenthesised
+    chord_head:     bool
+    chord_member:   bool
+    beam_positions: tuple[Fraction, Fraction] | None = None
+
+
+@dataclass(frozen=True)
+class LayoutConfig:
+    policy:        str       # "grand_staff" | "one_per_voice" (S3.2)
+    split_point:   int = MIDDLE_C
+    hysteresis:    int = NOTATION_SPLIT_HYSTERESIS
+    min_dwell:     Fraction = field(default_factory=lambda: NOTATION_MIN_DWELL)
+    ledger_limit:  int = NOTATION_LEDGER_LIMIT
+    courtesy_on:   bool = True
+    slope_quantum: Fraction = field(default_factory=lambda: NOTATION_SLOPE_QUANTUM)

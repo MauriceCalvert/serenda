@@ -14,6 +14,28 @@ idiom; per-section rhythmic character is carried by the texture map). 62
 targeted tests green. Merging s/figure to master; next: finding #0121
 (accompaniment engines), per operator direction.
 
+## 2026-07-03 (22:14) — A1 candidacy fix: dead-band hovering no longer sustains an excursion
+
+Operator flagged the invention's bar-1 RH bass-clef switch as ugly. Root
+cause: ONE sixteenth G3 (a semitone past the dead band) opened a candidate
+excursion and the run-builder let two bars of dead-band hovering (B3-E4)
+extend its span past min_dwell -- committed, and realised as a clef change
+because the LH answer entered inside the tail. Musically the passage is
+plain ledger-line treble writing.
+
+Fix (staff_excursion.committed_excursions): only firmly-far notes sustain a
+candidate run; a dead-band note ends candidacy -- before commitment the
+current staff is still HOME, so hovering is the line settling back. One
+BRIEF dead-band note (<= 1/8, _BRIDGE_MAX_DURATION) bridges two far notes
+so a dip inside a genuine excursion does not split it; a longer hover never
+welds two brief visits into a dwell. Three fixtures in the new
+notation_excursion_test.py (the bar-1 REJECT, the bridging dip, the
+hover-between-visits REJECT). Invention re-rendered: bar 1 stays treble;
+remaining clef changes are the piled-ledger tenor stretches (legitimate).
+All four PDFs refreshed in D:/Downloads/serenda-notation. 119 notation
+tests green; runtests.cmd still pending. Worktree serenda-wt/notation-polish
+KEPT unpruned (operator: "don't prune, we're not done").
+
 ## 2026-07-03 (22:05) — Bars 9-15 nonsense fixed: 846 arpeggio family replaces the stuck turn
 
 ï»¿Operator ear-verdict on the Tier-2 renders: "nonsense at bars 9-15" (all 3).
@@ -32,6 +54,82 @@ moves-off-slot-rider and mis-sized patterns throw). 62 targeted tests green.
 Docs amended (spec, design section 7, grammar Step-1, finding note).
 Re-rendered D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid (same names).
 Still NOT merged: awaiting the re-audition.
+
+## 2026-07-03 (22:05) — Notation page furniture: composer credit, instrument line, always-tempo, title air
+
+Operator review of the first engraved pages (four fixes, both backends +
+spec amended in place, operator ruling 2026-07-03):
+1. Title air: LilyPond markup-system-spacing (basic-distance 16, padding 4);
+   MusicXML now emits <defaults> A4 page geometry so credits position
+   absolutely and the first system clears them.
+2. Composer credit "AMC yy/mm/dd" below the title (NOTATION_COMPOSER
+   constant + run date injected at the IO edge by engrave_score, core stays
+   pure/A008; dateless "AMC" in fixtures keeps tests deterministic).
+3. Instrument line (ScoreHeader.instrument_label: the keyboard body's name,
+   or a consort's distinct instrument names) -- LilyPond header instrument,
+   MusicXML subtitle credit.
+4. The page ALWAYS carries a tempo: with no affect term the metronome mark
+   prints alone (word still never fabricated -- #0065's anti-fabrication core
+   stands; spec 5.10/10.4/11.4 amended, tests updated).
+MusicXML credits were piling at the origin in MuseScore (coordinate-less
+typed credits) -- fixed with positioned credit-words over explicit page
+geometry; verified by MuseScore PNG render. All four genres re-rendered to
+PDF (LilyPond 2.24.4): D:/Downloads/serenda-notation. 133 notation tests
+green; runtests.cmd still pending.
+
+## 2026-07-03 (19:31) — Notation output built to rung 4 -- MusicXML + LilyPond engraving live
+
+Implemented docs/Tier4_Specs/notation_output.md end to end on s/notation-output:
+src/output/ (24 modules, all M008-sized): spelling letter layer over the reused
+spell_line raise engine; beat-revealing tie/rest splitting; the A0-A5 resolver
+(chords, register staff assignment with hysteresis/dwell/ledger + occupancy-
+aware clef-change-vs-staff-move, physical-position stems, half-bar beams with
+per-level secondary subdivision + beamlets, cross-staff flags with quantised
+positions, per-(letter,octave)-per-voice accidental state + four courtesy
+triggers); check_layout REJECT battery; MusicXML 4.0 backend (one braced part,
+two staves, divisions 96, exact backup arithmetic, dual ties, metre-correct
+metronome); direct LilyPond backend (manual beams + stem beam counts, !/?
+glyphs, \change Staff inside one bracket, \global spine). Wired into
+driver.compose behind the opt-in SERENDA_NOTATION=1 knob (the SERENDA_* env
+convention); corpus paths byte-untouched by default. 165 new tests: LilyPond
+2.24.4 compiles and MuseScore 3 converts all four genres (prelude, minuet,
+chaconne, invention, seed 42). Spec reconciled in place (units were already
+whole-notes; tie/degree fields added to NotatedNote; 3/4 beams six not 3+3;
+autoAccidentals mechanism; metronome shows the beat-unit rate) and #0065's
+compound-metre helper fixed at source via theory/tempo_notation. Unanchored
+output/ gitignore rule (which silently swallowed src/output/) anchored to root.
+
+BOB (perceptual): The prelude page reads as a page of music, not a MIDI dump.
+The running semiquavers band together across each half-bar with the smaller
+beam breaking at every beat, so the eye finds the pulse instantly; the mid-bar
+is never papered over. Where the music leans toward the dominant the page says
+so -- sharps ascend, naturals fall back on the descent, and the reminders in
+brackets sit exactly where my hand would hesitate, no oftener. The invention's
+opening dive is caught by a clef change rather than a ladder of ledger lines,
+the silent opening bars are single centred rests, and the flat-side turn to
+the subdominant is spelled as B-flat, never A-sharp -- the one mistake that
+instantly betrays a machine. Suspensions hang across the barline under real
+ties. High confidence on all of this: it is on the page. What I cannot judge
+from ink: whether the dwell thresholds feel right at speed -- one or two clef
+changes in the invention's middle are busier than a Henle page would risk.
+
+CHAZ (architectural): One input path (Note + grid + brief), one resolver run,
+two serialisers consuming an identical frozen stream -- no backend re-derives
+layout. The A2-needs-A3 grouping cycle is resolved by hoisting group
+construction to beam_units (single authority, fold order intact, no
+back-patching). A5 is the sole accidental authority; the LilyPond engraver is
+disabled rather than fought. Spelling consumes the upstream raise engine's
+output instead of re-invoking it on the final surface -- re-invocation would
+have re-raised deliberately-natural notes (D008). The draft's unit-conversion
+clause contradicted Tier-1 definitions.md and the .note writer's arithmetic;
+implemented as validation, spec amended in place. Bob's clef-change busyness
+maps to NOTATION_MIN_DWELL/_LEDGER_LIMIT in common/constants.py -- the spec's
+named calibration deferral, tunable without touching any pass.
+
+PENDING: runtests.cmd (full suite incl. byte-identity guard) still needs a
+run before anyone leans on the corpus; targeted suites (165 notation tests +
+tempo/cadence) are green. maurice has diverged from master (9440848 cherry-
+picked here; b8b1491 remains maurice-only) -- operator reconciles.
 
 ## 2026-07-03 (18:50) — Tier-2 first slice: metric-slot rider, per-section rhythm, acceleration
 

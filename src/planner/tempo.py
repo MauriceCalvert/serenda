@@ -20,6 +20,7 @@ bpm (the historical default), but no word is fabricated for the page.
 """
 
 from common.constants import DEFAULT_TEMPO_BPM, VALID_TEMPO_TERMS
+from theory.tempo_notation import metronome_per_minute, metronome_unit
 
 # Base quarter-note bpm for each Italian tempo term: the term's "home" speed
 # at the reference context (a simple-quadruple metre with a moderate note
@@ -70,7 +71,27 @@ _METRE_DENOMINATOR_BPM_SHIFT: dict[int, int] = {
 _MIN_DERIVED_BPM: int = 20
 _MAX_DERIVED_BPM: int = 240
 
-_QUARTER_GLYPH: str = "♩"  # quarter-note, for the metronome mark
+# Metronome beat-unit names. The beat unit and its rate DEPEND ON THE METRE
+# (notation_output.md section 10.4, fixing the inherited #0065 bug): a simple
+# metre beats in quarters, a compound /8 metre in DOTTED quarters (at 2/3 of
+# the quarter rate), an alla breve /2 metre in halves. Hard-coding the
+# quarter printed "quarter = N" on every 6/8 piece -- wrong for every
+# compound-metre piece. The unit/rate arithmetic is theory.tempo_notation
+# (one authority shared with the notation writers, A007); the display string
+# spells the unit as a WORD (L019 ASCII; the note-glyph rendering belongs to
+# the notation backends, which build real metronome elements, not text).
+_UNIT_NAMES: dict[tuple[str, int], str] = {
+    ("quarter", 0): "quarter",
+    ("quarter", 1): "dotted quarter",
+    ("half", 0): "half",
+}
+
+
+def _beat_unit_name(metre: tuple[int, int] | None) -> str:
+    """The metronome beat-unit word for *metre* (None = the quarter)."""
+    if metre is None:
+        return _UNIT_NAMES[("quarter", 0)]
+    return _UNIT_NAMES[metronome_unit(metre)]
 
 
 def _density_shift(notes_per_bar_mid: int) -> int:
@@ -128,6 +149,7 @@ def engraved_tempo_marking(
     tempo_term: str | None,
     tempo_bpm: int,
     metronome: bool = False,
+    metre: tuple[int, int] | None = None,
 ) -> str | None:
     """The tempo marking an engraver prints, or ``None`` for no marking.
 
@@ -135,7 +157,9 @@ def engraved_tempo_marking(
     NO tempo word; a fabricated ``Allegro`` would be less authentic than
     nothing). A present term -> the WORD, and with ``metronome`` the word plus
     a metronome mark ``"Andante (quarter = 96)"``: term and number side by
-    side, never the number alone (the finding's display contract)."""
+    side, never the number alone (the finding's display contract). The beat
+    unit follows the METRE (notation_output.md section 10.4): dotted quarter
+    for a compound /8 metre, half for /2; ``metre=None`` keeps the quarter."""
     if tempo_term is None:
         return None
     assert tempo_term in VALID_TEMPO_TERMS, (
@@ -147,4 +171,7 @@ def engraved_tempo_marking(
     assert tempo_bpm > 0, (
         f"a metronome mark needs a positive bpm, got {tempo_bpm}"
     )
-    return f"{tempo_term} ({_QUARTER_GLYPH} = {tempo_bpm})"
+    shown: int = (
+        tempo_bpm if metre is None else metronome_per_minute(metre, tempo_bpm)
+    )
+    return f"{tempo_term} ({_beat_unit_name(metre)} = {shown})"
