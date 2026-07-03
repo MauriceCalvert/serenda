@@ -55,9 +55,11 @@ def check_third_reaching_head_grows_the_middle_station() -> None:
 def check_minor_home_stations_use_natural_qualities() -> None:
     """In a minor home the third's station is the RELATIVE MAJOR and the
     dominant station is the MINOR dominant (natural qualities, not the
-    harmonic-minor chord qualities)."""
+    harmonic-minor chord qualities). Uses a head whose A-minor outline reaches
+    BOTH 3 and 5 -- the outline is key-dependent (section 10), so the fifth-
+    only head of the C-major test does not reach the third here."""
     home = Key(9, "minor")
-    journey = project_journey(head=_head("third_fifth", (10, -10, 10, -10)),
+    journey = project_journey(head=_head("third_fifth_am", (10, 10, -10, -10)),
                               home=home, reg=_REG)
     assert journey == (home, Key(0, "major"), Key(4, "minor"), home), f"got {journey}"
 

@@ -113,6 +113,32 @@ note (F#) diatonically.
   S1-golden placeholder). Threads `PeriodThreads` across the whole stream;
   register arch spans the full plan (`steps=len(plan)`).
 
+### full_prelude.py — one complete full-length prelude (the grand tour)
+- `grand_journey(home) -> tuple[Key, ...]` — the wheel raised to the PIECE
+  scale: `(home, vi, ii, V)` in major / `(home, III, iv, v)` in minor, a
+  descending-fifths tour of related keys ENDING ON THE DOMINANT. Home does not
+  recur in the journey; the lock supplies its single return.
+- `gated_head(*, journey, notes) -> HeadGesture` — the generated head that
+  sings MOST STRONGLY across every key the journey touches (and home, the PAC
+  key): clears the gate in all, and among those maximises the weakest key's
+  `distinct + turns` margin. Throws when none does (L021).
+- `compose_full_prelude(*, home, journey=None, notes=5, repeats=3,
+  final_repeats=2, solo_chords=3, chords_per_lead=4) -> (events, plan, head,
+  end)` — compiles the tour with `lock_key=home` so home is tonicised only at
+  the PAC; interior legs spin `repeats`, the dominant approach `final_repeats`.
+  The "no cadence but the PAC" guarantee: the tour ends on the dominant, its
+  closing tonic is dropped (ends on V/V), and the lock (V7 of home over the
+  dominant pedal) makes the one arrival -- there is no interior V-I onto home.
+- CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`.
+
+### The single-arrival structure (compile_prelude `lock_key`)
+`compile_prelude` gained `lock_key: Key | None` (default = the journey's last
+key -- the short home-ending prelude, unchanged). The full composer passes
+`lock_key=home` with a dominant-ending journey, which is what makes the whole
+span a single arrival. `_spin` elides the wheel's repeated boundary tonic
+across `repeats` (the seam no longer re-strikes the tonic -- it flows I -> IV);
+`final_repeats` sizes the last leg alone.
+
 ### planner_audition.py — the audition shell (imperative edge)
 - `planned_batch_events(*, notes: int, dialogue: bool, repeats) ->
   list[PeriodEvent]` — for each audition key: the gated generated pool

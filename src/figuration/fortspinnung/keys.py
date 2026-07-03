@@ -44,3 +44,21 @@ def dominant_pc(key: Key) -> int:
     """The pitch class of ``key``'s dominant -- the bend's alignment target
     (the wheel step whose root is this pc becomes the applied dominant)."""
     return (key.pc + _DOMINANT_OFFSET) % 12
+
+
+_PC_OF_NAME: dict[str, int] = {
+    "C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5,
+    "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11,
+}
+
+
+def key_from_name(name: str) -> Key:
+    """Parse a CLI key name into a Key: a note name (sharp notation only, per
+    the project convention -- 'C', 'F#', 'A#') optionally suffixed 'm' for
+    minor ('Am', 'F#m'). Defensive: an unknown name throws at source."""
+    minor = name.endswith("m")
+    pc_name = name[:-1] if minor else name
+    assert pc_name in _PC_OF_NAME, (
+        f"unknown key name {name!r} -- use sharp notation like C, F#, Am, F#m"
+    )
+    return Key(_PC_OF_NAME[pc_name], "minor" if minor else "major")

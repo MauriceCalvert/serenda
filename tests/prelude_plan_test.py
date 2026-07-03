@@ -22,8 +22,11 @@ _JOURNEY = (_C, _G, _C)
 def check_bend_is_the_applied_dominant_with_the_new_note() -> None:
     """The seam chord is degree 5 + seventh IN THE NEXT KEY and carries the
     new key's leading tone (F# for C -> G) -- design section 4e's one altered
-    chord, diatonically expressed by the window slide."""
-    plan = compile_prelude(journey=_JOURNEY, engine=_ENGINE, lock=_LOCK)
+    chord, diatonically expressed by the window slide. Checked on a dominant-
+    ending journey (C -> G, lock in C) so the bend is followed by the new key's
+    actual spin (degree-1 arrival), not immediately re-bent onward."""
+    plan = compile_prelude(journey=(_C, _G), engine=_ENGINE, lock=_LOCK,
+                           repeats=2, lock_key=_C)
     seam = min(i for i, ps in enumerate(plan) if ps.key_pc == 7)
     bend = plan[seam]
     assert bend.step.degree == 5 and bend.step.seventh, f"seam step is {bend.step}"

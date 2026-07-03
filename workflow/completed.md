@@ -1,5 +1,52 @@
 # Completed
 
+## 2026-07-03 (16:34) — Full-length prelude on the planner (grand tour, single PAC)
+
+ï»¿Wrote a COMPLETE, FULL-LENGTH prelude on the planner (operator ask, after the 7-short-prelude
+audition was approved). Primary: C major, 7-note generated head gen7_140030, 67 chords, ~29.8
+whole notes (~64s). Journey = the wheel raised to the PIECE scale (a descending-fifths tour of
+related keys): C -> Am -> Dm -> G -> (doorstep lock) -> C. Alternates rendered: C-major 5-note
+(approved head family, 21.4wn) and A-minor 7-note (32.9wn).
+
+The load-bearing change vs the short preludes: "no cadences except the PAC" made LITERAL. The
+adversarial review flagged that the old grand journey returned home at the top of the final leg
+(a G7->C resolution) BEFORE the PAC -- an interior authentic cadence onto home. Fixed structurally:
+the tour now ENDS ON THE DOMINANT and the lock sits in home (compile_prelude lock_key), so the last
+leg's closing tonic is dropped (ends on V/V), the lock (V7-of-home over the dominant pedal) makes
+the one arrival, and home is a root-position tonic ONLY at the final PAC -- verified: 0 interior
+home tonics across C/Am x n5/n7. Also added _spin seam-elision (the wheel flows I->IV across
+repeats instead of re-striking the tonic -- kills the double-tonic "deja vu" Bob flagged) and
+final_repeats (sizes the structural dominant).
+
+New: full_prelude.py (grand_journey / gated_head / compose_full_prelude), keys.key_from_name,
+--mode full CLI. plan.compile_prelude gained lock_key + final_repeats; plan._spin. Tier4 spec +
+Tier3 design doc updated. Four new prelude_*_test.py modules -- 23 check_ functions all pass
+locally (I ran them via a harness; runtests.cmd still needed for the CRLF/pytest-runner truth).
+Fixed 2 latent test-assertion bugs from the first planner commit (wrong expectations, code was
+correct): a minor-home projection (key-dependent outline) and a bend-adjacency check (now on a
+dominant-ending journey). lawcheck + M008 clean.
+
+BOB (perceptual, from the note data -- I cannot hear): the piece leaves C and genuinely travels --
+G# tilts it into A-minor country at bar ~4, C# deepens it into D minor, F# lifts it into the
+dominant, and the dominant is then held and rocked (V7 against a C-over-G) for a long, tense
+stretch before the one and only full close, where C finally lands on top in both hands. No interior
+full stop anywhere. The two minor legs (Am, Dm) give it a darker, harmonic-minor colour -- more
+shade than a C-major prelude usually carries; whether that is characterful or too much is an ear
+call. The density swell is shallow (held vs sparse only -- the follower ceiling), so the FORM is
+carried by the key journey, not the dynamics. One re-struck low note at chord 4.
+
+CHAZ (diagnosis): the "48 augmented seconds" the earlier automated review alarmed on are a metric
+artifact -- the digest counted every 3-semitone step, but in an arpeggio engine 3 semitones is a
+MINOR THIRD (the normal interval of a broken chord), not a melodic augmented second; discount it.
+The shallow arch is plan._arch rounding a half-sine onto the 2-rung follower ladder (held/sparse) --
+inherent to the operator's follower-never-broken rule, not a bug (flat-vs-arched bytes still differ,
+test-pinned). The single re-struck note is the ride_figure ladder clamp at idx 4. The two-minor-legs
+colour is grand_journey's _MAJOR_TOUR (vi, ii both minor) -- a deliberate descending-fifths tour;
+a lighter alternative tour is a one-line change if the ear wants less shade.
+
+EAR-GATED: D:/Downloads/full_prelude_C_major.mid (primary) + _n5 + _A_minor await audition; branch
+s/prelude-planner NOT merged.
+
 ## 2026-07-03 (15:48) — Prelude planner built (journey/bend/lock/PAC/arch/gate)
 
 ï»¿Implemented docs/Tier3_Design/prelude_planner_design.md (all of build order section 8) as a

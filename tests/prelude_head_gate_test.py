@@ -53,13 +53,30 @@ def check_bouncer_fails_the_distinct_floor() -> None:
     assert not passes_gate(m)
 
 
-def check_sweep_fails_the_turns_floor() -> None:
-    """The predictable one-direction sweep barely turns (and stalls at the
-    ladder end -- a re-struck note); the gate must drop it."""
+def check_sweep_is_rejected_by_saturation() -> None:
+    """The predictable one-direction sweep is a musically-dead fixture (E004):
+    over the wheel it stalls at the ladder ceiling -- a re-struck note -- so the
+    gate drops it on the immediate-repeat clause. (With this coarse figure model
+    the turns floor never binds ALONE -- the per-chord re-seat always
+    manufactures turns; the turns clause is exercised directly below.)"""
     m = walk_metrics(head=_head("sweep", (10, 10, 10, 10)), key=_C,
                      engine=_ENGINE, reg=_REG)
-    assert m.direction_changes < TURNS_FLOOR and m.immediate_repeat, f"sweep measured {m}"
-    assert not passes_gate(m)
+    assert m.immediate_repeat and not passes_gate(m), f"the sweep must be rejected, got {m}"
+
+
+def check_turns_floor_is_live_in_the_gate() -> None:
+    """The gate ANDs the turns floor: a wide, non-repeating line with too few
+    turning points is rejected even though it clears the distinct floor. Tested
+    on the predicate directly -- no single head isolates the turns floor with
+    the current coarse rider (section 10's magnitude-collapse), but a finer
+    figure model would bind it, so the AND-logic must enforce it now.
+    Falsifiable: dropping the turns clause from passes_gate trips the first
+    assertion."""
+    from figuration.fortspinnung.head_gate import WalkMetrics
+    assert not passes_gate(WalkMetrics(distinct=12, direction_changes=TURNS_FLOOR - 1,
+                                       immediate_repeat=False))
+    assert passes_gate(WalkMetrics(distinct=DISTINCT_FLOOR, direction_changes=TURNS_FLOOR,
+                                   immediate_repeat=False))
 
 
 def check_unison_head_fails_immediate_repeat() -> None:

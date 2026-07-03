@@ -34,19 +34,38 @@ from figuration.fortspinnung.audition import (  # noqa: E402
     batch_midi_bytes,
     production_allowed,
 )
+from figuration.fortspinnung.audition import events_to_midi_bytes  # noqa: E402
 from figuration.fortspinnung.engine import engine_names  # noqa: E402
+from figuration.fortspinnung.full_prelude import compose_full_prelude  # noqa: E402
+from figuration.fortspinnung.keys import key_from_name  # noqa: E402
 from figuration.fortspinnung.planner_audition import planned_batch_bytes  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("prelude_audition")
 
 
-def main() -> None:
+def _render_full(args: argparse.Namespace) -> None:
+    """The ``full`` mode: one full-length prelude in ``--home`` -- the grand
+    descending-fifths tour, one PAC (docs/Tier3_Design/prelude_planner_design.md)."""
+    cpl = None if args.chords_per_lead == 0 else args.chords_per_lead
+    events, plan, head, end = compose_full_prelude(
+        home=key_from_name(args.home), notes=args.notes, repeats=args.repeats,
+        solo_chords=args.solo_chords, chords_per_lead=cpl)
+    Path(args.out).write_bytes(events_to_midi_bytes(events))
+    _logger.info("wrote a full prelude to %s (home=%s, head=%s, %d chords, "
+                 "~%.1f whole notes, repeats=%d)", args.out, args.home, head.name,
+                 len(plan), float(end), args.repeats)
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    """The CLI argument parser (factored out of main to keep it within M008)."""
     parser = argparse.ArgumentParser(description="Render a Fortspinnung prelude audition batch.")
     parser.add_argument("--out", required=True, help="output .mid path")
-    parser.add_argument("--mode", choices=("production", "repro", "planner"), default="production")
+    parser.add_argument("--mode", choices=("production", "repro", "planner", "full"), default="production")
+    parser.add_argument("--home", default="C", metavar="KEY",
+                        help="full mode: the home key (sharp notation, e.g. C, F#, Am)")
     parser.add_argument("--notes", type=int, default=5, metavar="N",
-                        help="planner mode: head length in notes (the generated "
+                        help="planner/full mode: head length in notes (the generated "
                              "5^(N-1) space is gated per key, section 10)")
     parser.add_argument("--bass", choices=("held", "sparse", "broken", "running"),
                         default=PRODUCTION_BASS,
@@ -66,7 +85,14 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=PRODUCTION_REPEATS, metavar="N",
                         help="spin the engine circle N times per prelude before its cadence "
                              "(more spin, fewer cadences; repro forces 1)")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> None:
+    args = _build_parser().parse_args()
+    if args.mode == "full":
+        _render_full(args)
+        return
     if args.mode == "planner":
         cpl = None if args.chords_per_lead == 0 else args.chords_per_lead
         data = planned_batch_bytes(notes=args.notes, repeats=args.repeats,

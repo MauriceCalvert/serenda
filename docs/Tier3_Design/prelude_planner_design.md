@@ -422,6 +422,19 @@ recipe, one more station, because the head reached one note further.
   `tools/prelude_audition.py --mode planner`) draws gated heads whose own
   journeys they sing in.
 
+**Built 2026-07-03 (the full-length prelude — operator ask):** one *complete*
+prelude (`full_prelude.py`, `tools/prelude_audition.py --mode full`) whose
+journey is the wheel raised to the **piece scale** — a descending-fifths tour
+of related keys (§9's fractal: the same shape at every zoom level) — ending on
+the **dominant**, with the lock in home so that **home is tonicised exactly
+once, at the PAC** ("no cadence but the PAC" made literal — no interior V–I onto
+home anywhere). The `_spin` seam-elision lets the wheel flow continuously across
+`repeats` (no re-struck tonic), and `final_repeats` sizes the structural
+dominant. A generated head is chosen that sings across every key the tour visits
+(§10 per-head keys, softened to the journey). C major, 7-note head, ≈30 whole
+notes: **C → Am → Dm → G → (lock) → C**, every modulation sounding its new
+leading tone.
+
 Still open (unchanged by this build): the magnitude-respecting figure model
 (§10's flagged next build), and wiring preludes through the real compose()
 writer (the audition scaffold still serialises MIDI directly). The S1/S2
