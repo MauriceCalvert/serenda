@@ -145,7 +145,7 @@ about to decide the entire piece.
 Here is the elegant part. **The journey — the list of keys the piece visits — is the
 head's outline, blown up to the size of the whole piece.** The little shape you hear
 in the first half-second is stretched across minutes and becomes the *plan of keys*.
-Musicians call this a *hidden repetition* (Schenker, §10): the same shape appearing
+Musicians call this a *hidden repetition* (Schenker, §11): the same shape appearing
 at two sizes at once — tiny on the surface, huge underneath.
 
 *Worked:* the head's outline was **C … G … (home)**. Blow it up and it becomes the
@@ -204,7 +204,7 @@ the head, and a good journey comes attached.
 ### Step (d) — the toolbox for each leg of the journey
 
 Between two keys, or to fill a stretch, the engine has a small toolbox. Each tool is a
-little harmonic motor (§10 for the names). You never *nest* them; you *string* them
+little harmonic motor (§11 for the names). You never *nest* them; you *string* them
 end to end — this stretch is a wheel, that stretch is a lock, etc.
 
 - **the wheel** — spin the eight-chord loop (§3). The default motor for the middle.
@@ -462,7 +462,8 @@ function, and a strategic verdict on *generating* heads versus *mining* them.
 
 ### The audition, and the fault
 
-Nine running-16th heads were rendered and judged by ear. Two sang (**#1**,
+Nine running-16th heads (the triadic running-16th mined vocab across all composers)
+were rendered and judged by ear. Two sang (**#1**,
 `+1 +1 −6 +1`; **#2**, `+2 +2 −2 −2`); three were dead (**#3/#4/#5**). The diagnosis
 of the dead ones was exact: **their bottom note keeps repeating** — the figure leaps
 out and snaps straight back to the same pitch, over and over. Motion that goes nowhere.
@@ -475,7 +476,9 @@ pitches (12); a bouncer like #5 ping-pongs between two → few (5). The count re
 the ear-verdicts exactly, so it became `head_score` — a pure, deterministic function
 (no RNG, A005) that rides the head over the wheel's first bar and counts distinct
 pitches. It *equals* what actually gets rendered, because it calls the engine's own
-figure-rider.
+figure-rider. (It lives in a scratchpad probe today, validated against the nine
+ear-scores; the settled recipe at the end of this section is what gets built into the
+package — the planner as a whole is unbuilt, see §7.)
 
 ### Why it works — the maths
 
