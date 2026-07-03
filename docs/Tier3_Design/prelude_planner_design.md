@@ -481,12 +481,33 @@ production full prelude ships voiced (the ear-gate for this build). Cross-bar
 suspensions and the figure riding the spread's upper tones are the declared
 next consumers (grammar R2 / the Tier-2 build).
 
-Still open (unchanged by this build): the magnitude-respecting figure model
-(§10's flagged next build), and wiring preludes through the real compose()
-writer (the audition scaffold still serialises MIDI directly). The S1/S2
-`render_period` path — including its placeholder close — is untouched and
-byte-identical; the planner is auditioned via `--mode planner` and becomes the
-production default only after the operator's ear rules.
+**Built 2026-07-03 (the rhythm-bearing figure model, first slice — §10's
+flagged next build / grammar Move 3 / #0120 Cause 3):** a figure is no longer
+always the full head in running 16ths. Each plan step carries a **StepFigure**
+(note value, head-note count, rider), and the chord's duration follows it —
+the harmonic rhythm broadens with an augmented figure (grammar axis 2). The
+new **metric-slot rider** (`slot_figure.py`) walks the *diatonic* ladder with
+interval **magnitude respected** — a mined third travels two scale steps where
+a step travels one, un-collapsing the ±2-rung law (§10's asterisk: mining and
+a fine search are worth compute again) — with strong slots and final notes on
+chord tones by construction and weak slots admitting only isolated stepwise
+passing/neighbour tones. What it sounds like: the **stillness section's line
+itself finally slows** — the head's opening arc in calm eighths (small
+turning figures) over the dyad floor — and the **drive section starts in that
+slower stride and accelerates into full running 16ths at its midpoint**,
+arriving at the doorstep at maximum motion. En route the harpsichord drone
+rule was found to reach the *dyad* at augmented spans (a common inner tone
+across two half-note chords is a bar; so is a bass-then-inner chain on one
+pitch) — `voice_spreads` now keeps a contiguity ledger over the whole floor.
+Remaining figure-model roadmap (not this slice): the five contour families,
+the four NCT policies, the DUAL fixity switch, chained scale runs (want the
+seventh-chord vocabulary), and mining/fine-search over true magnitudes.
+
+Still open (unchanged by this build): wiring preludes through the real
+compose() writer (the audition scaffold still serialises MIDI directly). The
+S1/S2 `render_period` path — including its placeholder close — is untouched
+and byte-identical; the planner is auditioned via `--mode planner` and
+becomes the production default only after the operator's ear rules.
 
 ---
 

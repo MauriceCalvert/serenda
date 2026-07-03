@@ -24,13 +24,20 @@ class PlanStep:            # plan.py
     intensity: str         # the second voice's density (follower if trading, bass if static)
     lead_high: bool | None # None = static texture; True/False = dialogue, that voice leads
     solo: bool             # the lead alone (opening flourish / liquidation tail)
+    figure: StepFigure     # the chord's figure realisation (grain/notes/rider)
 ```
 
 Texture is PER STEP (finding #0120 Tier 1, 2026-07-03): the planner compiles
 who leads every chord and each chord's second-voice density; the executor only
 dispatches. A dialogue leg's swap schedule is LEG-LOCAL (each dialogue section
 opens with the high voice's statement), and `solo` may mark a liquidation tail
-at a leg's end, no longer only the opening prefix.
+at a leg's end, no longer only the opening prefix. The FIGURE is per step too
+(#0120 Cause 3, same day): each chord carries its own `StepFigure`
+(slot_figure.py), and the chord's span follows it (`figure_span` /
+`prelude.step_spans` — the harmonic rhythm broadens with an augmented figure).
+`LegTexture` gained `figure` (the leg's realisation) and `accel_to` (a second
+figure from the leg midpoint — the acceleration drive); slot figures are
+static-texture only.
 
 The modulation insight (§4e, "slide the window"): the applied dominant needs no
 chromatic machinery — D major in C *is* `{chord: 5, seventh: true}` in G. A
@@ -130,6 +137,26 @@ note (F#) diatonically.
   keys stepping by `semitones` per repetition (Monte +2, Fonte -2), expressed
   as PlanSteps in each visited key. For hops the wheel cannot bend to (§4d).
 
+### slot_figure.py — the metric-slot figure rider (#0120 Cause 3, first slice)
+- `StepFigure(frozen)`: `grain` (1/16 | 1/8 — augmentation/diminution),
+  `notes` (head-note count, None = full), `slots` (rider choice). `CLASSIC`
+  = the shipped running-16th full-head chord-ladder walk, byte-identical; a
+  truncated or slowed figure must set `slots=True`.
+- `figure_span(fig, head)` — the chord's whole-note span under its figure:
+  the HARMONIC RHYTHM follows the figure (grammar axis 2); an augmented
+  chord lasts longer.
+- `ride_slots(head, *, key_pc, mode, pcs, anchor, reg, fig)` — the head on
+  the DIATONIC ladder with interval MAGNITUDE respected (|raw|/10 scale
+  steps: a mined third travels two where a step travels one — the
+  un-collapse of the ±2-rung law); STRONG slots (even note indices) and the
+  final note land chord tones in the move's own direction; a WEAK slot may
+  carry a non-chord tone only as an isolated stepwise passing/neighbour
+  (step in, step out onto a chord tone — R015-safe by construction; chained
+  scale runs want the seventh-chord vocabulary, future work). FREE fixity
+  (re-seats per chord); static textures only — the dialogue answer machinery
+  rides the classic surface (asserted). Contour families / NCT policies /
+  the DUAL fixity switch beyond this slice remain the figure-model roadmap.
+
 ### voicing.py — the chord-voicing spine (grammar Step 0 / R1)
 - `Spread(NamedTuple)`: `p0 < p1 < p2 < p3 < p4` — one chord's voiced 5-pitch
   spread. `p0` = the pinned-or-root pitch class in the held-bass register
@@ -139,13 +166,18 @@ note (F#) diatonically.
   pedal rock); `p2..p4` = the compact chord-tone stack above `p1` — the
   Tier-2 figure model's declared tone supply, computed and tested but not yet
   sounded.
-- `voice_spreads(*, chords, reg) -> tuple[Spread, ...]` — pure, voice-led
-  left to right: `p1` is the chord tone nearest its predecessor (ties
-  downward; seeded at `bass_anchor`), which on the descending-fifths wheel
-  yields the common-tone-or-step walking line of grammar R1 ("p1 walks by
-  step"). Threads through UNSOUNDED chords too, so every re-entry of the
-  voiced floor is voice-led. Throws when no chord tone fits between the bass
-  and the figure floor (L021, names the register fix).
+- `voice_spreads(*, chords, reg, spans) -> tuple[Spread, ...]` — pure,
+  voice-led left to right: `p1` is the chord tone nearest its predecessor
+  (ties downward; seeded at `bass_anchor`), which on the descending-fifths
+  wheel yields the common-tone-or-step walking line of grammar R1 ("p1 walks
+  by step"). Threads through UNSOUNDED chords too, so every re-entry of the
+  voiced floor is voice-led. ``spans`` (each chord's duration) puts the
+  HARPSICHORD DRONE RULE on the whole floor: the inner-tone choice keeps a
+  contiguity ledger of the floor's sounded pitches (bass and inner tone,
+  backward and one chord forward) and steps to the nearest DIFFERENT chord
+  tone rather than let any pitch chain to a full bar — at augmented spans a
+  common tone across two chords is already a bar. Throws when no chord tone
+  fits between the bass and the figure floor (L021, names the register fix).
 - Consumption today: `bass.render_bass(spread=...)` deepens the HELD floor
   into the 846 sustained dyad `(p0, p1)` — p0 keeps the pedal-octave
   oscillation; the inner tone is omitted on any chord where the lifted pedal
@@ -166,6 +198,9 @@ note (F#) diatonically.
   arch spans the full plan (`steps=len(plan)`). `voiced` (2026-07-03, the
   Step-0 spine; default False byte-identical) computes `voice_spreads` over
   the whole plan via `period.step_chord` and hands each chord its spread.
+  Each step renders under ITS OWN span (`step_spans(plan, head)`, public —
+  the one clock the executor and any window-based analysis share) and its
+  own `figure` handed to `render_chord` (2026-07-03, Tier-2 slice).
 - `boundary_reset(st)` — at every texture-kind flip (static <-> dialogue) the
   executor clears the dialogue's threaded memory (`prev_foll`/`prev_lead`/
   `prev_high`): a dialogue section never voice-leads from notes heard under a
@@ -200,7 +235,11 @@ note (F#) diatonically.
   broken: arpeggiated support, no swaps) -> **dissolution** (the lock as a
   static held dominant pedal, octave-rocked; its final V7 `solo_tail=1`, the
   running line utterly alone before the PAC). A custom `journey` needs a map
-  of matching length.
+  of matching length. The Tier-2 figure column (2026-07-03): the stillness
+  leg plays the head's 4-note opening arc in EIGHTHS on the slot rider
+  (`_STILL`); the drive leg starts in that slower stride and ACCELERATES to
+  the classic running 16ths at its midpoint (`accel_to=CLASSIC`); all other
+  legs keep the approved 16th surface.
 - CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`
   (full mode ignores --chords-per-lead/--bass/--follower: the map owns the
   textures).
@@ -262,7 +301,17 @@ pin)` extracted as the ONE step-to-chord derivation (render_chord and the
 executor's spread builder share it, A007); `render_chord` and `_static_chord`
 thread an optional `spread` down to `render_bass` (default None —
 byte-identical; `render_period` never passes one, so the S1/S2 paths are
-untouched by construction). `_pedal_octave`'s rock direction is GEOMETRIC: the figure's
+untouched by construction).
+
+2026-07-03 (Tier-2 slice): `render_chord` gains `fig: StepFigure = CLASSIC`
+and picks the lead's rider in its static branch (`ride_slots` vs the moved-up
+`ride_figure` call — identical arguments, byte-identical); `_static_chord`
+now receives the lead line `(mids, durs)` instead of riding it itself.
+Dialogue chords assert the classic figure (slot figures are static-only).
+The pedal-oscillation rule moved to `bass.pedal_octave` (M008: period.py hit
+the 80-SLOC cap; the drone rule lives with the held bass that obeys it).
+
+`bass.pedal_octave`'s rock direction is GEOMETRIC: the figure's
 ladder is centred at `arch_anchor >= soprano_anchor` (the arch only raises),
 so the figure never sounds below `soprano_anchor - ladder_half`; the pedal
 rocks UP exactly when its upper octave stays strictly below that floor, else
@@ -315,6 +364,16 @@ committed on `s/prelude-planner`, not merged).
   pitch class rocked over two octaves, the last doorstep chord is lead-alone;
   negative musical: the UNIFORM map (#0120's cookie-cutter) is strictly
   out-varied.
+- `prelude_figure_test.py` (#0120 Cause 3, first slice) — technical: strong
+  slots and final notes land chord tones, the admitted NCT is a stepwise
+  isolated passing/neighbour; MAGNITUDE falsified against the collapse (a
+  third and a step render identically under the classic rider, differently
+  under the slot rider); grain/truncation set the span and the spans tile
+  the piece exactly; negative technical REJECT FIXTURES: off-grid grain,
+  1-note figure, slowed CLASSIC, slot figure on a dialogue leg; musical: the
+  shipped map carries BOTH eighth and sixteenth lead rhythms and the drive
+  leg accelerates at its midpoint; negative musical: the all-classic map
+  (the old one-rhythm surface) is the rejected fixture.
 - `prelude_voicing_test.py` (Step-0 spine) — technical: spreads are
   ascending chord-member stacks, p0 on the pinned/root bass pitch, p1
   strictly under the figure floor, deterministic; the p1 line walks the wheel

@@ -101,3 +101,21 @@ unchanged from what was approved. Pinned in prelude_texture_test.
 
 Cause 3 (one rhythm everywhere) remains -- the Tier-2 figure model.
 Disposition stays OPEN until it lands; Tier 1 is ear-approved and merged.
+
+## Tier-2 progress (2026-07-03, branch s/figure -- ear-gate pending)
+
+Cause 3's first slice BUILT: per-step `StepFigure` (grain / head-note count /
+rider) on the texture map, chord spans following the figure (the harmonic
+rhythm broadens with augmentation). New metric-slot rider (`slot_figure.py`):
+diatonic-ladder walk with interval MAGNITUDE respected (the +-2-rung collapse
+undone -- a mined third and a step now differ, test-pinned), strong slots and
+final notes = chord tones by construction, weak slots = isolated stepwise
+passing/neighbour only (R015-safe). Shipped map: stillness leg = the head's
+4-note arc in EIGHTHS; drive leg = 8ths accelerating to running 16ths at its
+midpoint; all else the approved 16th surface (CLASSIC byte-identical).
+Drone-rule reach: at augmented spans the dyad itself could chain one pitch to
+a bar (its own common tone, or a bass-then-inner chain) -- voice_spreads now
+keeps a floor-wide contiguity ledger, backward and one chord forward.
+Remaining figure-model roadmap: contour families, NCT policies, DUAL fixity,
+chained scale runs. Close Cause 3 only after the operator's ear approves the
+rhythm contrast (D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid).

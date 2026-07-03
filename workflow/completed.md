@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-07-03 (18:50) — Tier-2 first slice: metric-slot rider, per-section rhythm, acceleration
+
+ï»¿#0120 Cause 3, first slice, built on s/figure (the Tier-2 rhythm-bearing
+figure model): per-step StepFigure (grain / head-note count / rider) carried
+by the texture map; the chord span FOLLOWS the figure (harmonic rhythm
+broadens under augmentation, grammar axis 2). New slot_figure.py: the
+metric-slot rider on the DIATONIC ladder with interval magnitude respected
+(the +-2-rung collapse undone; a mined third vs a step now render
+differently, test-pinned against the classic rider which renders them
+identically); strong slots + final notes are chord tones by construction;
+weak slots admit only isolated stepwise passing/neighbour tones (R015-safe).
+Map: stillness leg = the head's 4-note opening arc in EIGHTHS over the dyad
+floor; drive leg = 8ths ACCELERATING to running 16ths at its midpoint; all
+other legs the approved 16th surface (CLASSIC rider byte-identical; S1
+golden green). Two red-then-green source fixes en route: the harpsichord
+drone rule reaches the dyad at augmented spans (a common inner tone across
+two half-note chords = a bar; likewise a bass-then-inner same-pitch chain)
+-- voice_spreads now keeps a floor-wide contiguity ledger. 61 targeted tests
+green incl. new prelude_figure_test.py (all-classic one-rhythm map = the
+rejected fixture). Docs updated same commit (spec, design section 7, grammar
+Step-1 status, finding note). Rendered
+D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid. NOT merged: awaiting the
+operator's audition verdict. runtests.cmd still owed.
+
 ## 2026-07-03 (18:22) — Voicing spine (grammar Step 0): 846 dyad floors, walking inner line
 
 ï»¿Grammar Step 0 (the skipped foundation), built on s/voicing: bare-root chord

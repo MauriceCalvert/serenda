@@ -17,6 +17,7 @@ from figuration.fortspinnung.audition import events_to_midi_bytes
 from figuration.fortspinnung.engine import load_register
 from figuration.fortspinnung.full_prelude import compose_full_prelude
 from figuration.fortspinnung.keys import Key
+from figuration.fortspinnung.prelude import step_spans
 from figuration.fortspinnung.voicing import voice_spreads
 
 _REG = load_register("low")
@@ -27,25 +28,34 @@ _WHEEL = tuple((frozenset(pcs), pcs[0]) for pcs in
                 (9, 0, 4), (2, 5, 9), (7, 11, 2), (0, 4, 7)))
 
 
+_SPANS = (Fraction(7, 16),) * len(_WHEEL)
+
+
 def check_spreads_are_voiced_chords() -> None:
     """Ascending 5-tone chord-member stacks; p0 = bass pc in the held
     register; p1 below the figure floor; two runs identical (A005)."""
-    spreads = voice_spreads(chords=_WHEEL, reg=_REG)
-    assert spreads == voice_spreads(chords=_WHEEL, reg=_REG)
+    spreads = voice_spreads(chords=_WHEEL, reg=_REG, spans=_SPANS)
+    assert spreads == voice_spreads(chords=_WHEEL, reg=_REG, spans=_SPANS)
     for (pcs, bass_pc), s in zip(_WHEEL, spreads):
         assert list(s) == sorted(set(s)), f"spread not strictly ascending: {s}"
         assert all(p % 12 in pcs for p in s), f"non-chord tone in {s} for {sorted(pcs)}"
         assert s.p0 == bass_pc + _REG.bass_base and s.p1 < _FLOOR
 
 
-def check_p1_walks_the_wheel() -> None:
+def check_p1_walks_the_wheel_but_never_drones_a_bar() -> None:
     """The structural inner line moves by common tone or near-step (<= 3
     semitones) around the descending-fifths wheel, holding at least one
-    common tone -- a per-chord re-seat would leap and never hold."""
-    p1s = [s.p1 for s in voice_spreads(chords=_WHEEL, reg=_REG)]
+    common tone -- a per-chord re-seat would leap and never hold. At long
+    (augmented) spans, a common tone that would sound a full bar must step
+    instead (the harpsichord drone rule reaches the dyad)."""
+    p1s = [s.p1 for s in voice_spreads(chords=_WHEEL, reg=_REG, spans=_SPANS)]
     deltas = [b - a for a, b in zip(p1s, p1s[1:])]
     assert all(abs(d) <= 3 for d in deltas), f"p1 leaps: {p1s}"
     assert any(d == 0 for d in deltas), f"p1 never holds a common tone: {p1s}"
+    twice = (_WHEEL[0], _WHEEL[0])
+    long_spans = (Fraction(1, 2), Fraction(1, 2))
+    held = voice_spreads(chords=twice, reg=_REG, spans=long_spans)
+    assert held[0].p1 != held[1].p1, "a bar-long inner common tone must move"
 
 
 def check_impossible_register_throws() -> None:
@@ -53,7 +63,7 @@ def check_impossible_register_throws() -> None:
     p1 no room -- voice_spreads must throw naming the register fix."""
     cramped = replace(_REG, soprano_anchor=_REG.bass_base + 1, ladder_half=0)
     with pytest.raises(AssertionError, match="figure floor"):
-        voice_spreads(chords=_WHEEL[:1], reg=cramped)
+        voice_spreads(chords=_WHEEL[:1], reg=cramped, spans=_SPANS[:1])
 
 
 def check_voiced_held_floor_is_the_846_dyad() -> None:
@@ -61,13 +71,16 @@ def check_voiced_held_floor_is_the_846_dyad() -> None:
     low-voice pitches per chord (bass + inner line, the inner one walking);
     unvoiced sounds one; the knob changes the bytes (not inert)."""
     events, plan, head, _ = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2)
-    span = sum(head.rhythm, Fraction(0))
+    spans = step_spans(plan, head)
+    on: list[Fraction] = [Fraction(0)]
+    for s in spans:
+        on.append(on[-1] + s)
     still = [i for i, ps in enumerate(plan) if ps.lead_high is None
              and ps.intensity == "held" and not ps.solo][:5]
     inner: list[int] = []
     for i in still:
         lows = sorted(e.midi for e in events if e.voice == 1
-                      and i * span <= e.onset < (i + 1) * span)
+                      and on[i] <= e.onset < on[i + 1])
         assert len(lows) == 2 and lows[0] < lows[1], f"chord {i}: dyad expected, got {lows}"
         inner.append(lows[1])
     assert any(b != a for a, b in zip(inner, inner[1:])), f"inner line static: {inner}"

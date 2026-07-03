@@ -19,6 +19,7 @@ from figuration.fortspinnung.engine import Engine, EngineStep
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.plan_data import Connector
 from figuration.fortspinnung.scale import degree_pc
+from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
 from figuration.fortspinnung.textures import LegTexture, step_marks
 
 # The applied dominant: degree 5 of the NEXT key, seventh for maximum lean
@@ -32,8 +33,10 @@ class PlanStep:
     """One chord of the planned prelude: the key it is heard in, the engine
     step, and the step's texture -- the second voice's density (follower when
     trading, bass when static), which voice leads (``lead_high`` None = the
-    static texture, True/False = the dialogue with that voice leading), and
-    whether the lead plays alone (the opening flourish / liquidation tail)."""
+    static texture, True/False = the dialogue with that voice leading),
+    whether the lead plays alone (the opening flourish / liquidation tail),
+    and the chord's figure realisation (note value / rider -- the harmonic
+    rhythm follows it, slot_figure.figure_span)."""
 
     key_pc: int
     mode: str
@@ -41,6 +44,7 @@ class PlanStep:
     intensity: str
     lead_high: bool | None
     solo: bool
+    figure: StepFigure
 
 
 def _spin(circle: tuple[EngineStep, ...], repeats: int) -> list[EngineStep]:
@@ -142,7 +146,7 @@ def compile_prelude(
                        textures=textures, solo_chords=solo_chords)
     return tuple(
         PlanStep(key_pc=key.pc, mode=key.mode, step=s,
-                 intensity=m[0], lead_high=m[1], solo=m[2])
+                 intensity=m[0], lead_high=m[1], solo=m[2], figure=m[3])
         for (key, s), m in zip(keyed, marks)
     )
 
@@ -157,6 +161,6 @@ def compile_connector(*, connector: Connector, to_key: Key) -> tuple[PlanStep, .
     for r, mode in enumerate(connector.modes):
         pc = (to_key.pc - connector.semitones * (n - 1 - r)) % 12
         steps.extend(PlanStep(key_pc=pc, mode=mode, step=s, intensity="held",
-                              lead_high=None, solo=False)
+                              lead_high=None, solo=False, figure=CLASSIC)
                      for s in connector.cell)
     return tuple(steps)

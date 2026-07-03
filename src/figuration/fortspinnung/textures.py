@@ -18,13 +18,15 @@ from dataclasses import dataclass
 
 from figuration.fortspinnung.bass import INTENSITIES
 from figuration.fortspinnung.dialogue import FOLLOWER_INTENSITIES, lead_is_high
+from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
 
 # Static-texture bass densities: ``running`` excluded -- both voices running
 # was auditioned and rejected (the lockstep ruling, bach_prelude_grammar.md).
 STATIC_INTENSITIES: tuple[str, ...] = tuple(i for i in INTENSITIES if i != "running")
-# One per-step texture mark: (intensity, lead_high, solo). ``lead_high`` None
-# renders static; True/False names the dialogue's leading voice at that chord.
-StepMark = tuple[str, bool | None, bool]
+# One per-step texture mark: (intensity, lead_high, solo, figure).
+# ``lead_high`` None renders static; True/False names the dialogue's leading
+# voice at that chord; ``figure`` is the chord's StepFigure realisation.
+StepMark = tuple[str, bool | None, bool, StepFigure]
 
 
 @dataclass(frozen=True)
@@ -32,11 +34,17 @@ class LegTexture:
     """One leg's texture: dialogue when ``chords_per_lead`` is set (the swap
     restarts at the leg -- statement first), static when None. ``intensity``
     is the follower's density (dialogue) or the bass's (static);
-    ``solo_tail`` renders the leg's last N chords by the lead alone."""
+    ``solo_tail`` renders the leg's last N chords by the lead alone.
+    ``figure`` (#0120 Cause 3) is the leg's figure realisation -- note value /
+    head-note count / rider; ``accel_to`` switches to a second figure at the
+    leg's midpoint (the acceleration drive). Slot figures are STATIC-texture
+    only: the dialogue answer machinery rides the classic 16th surface."""
 
     intensity: str
     chords_per_lead: int | None = None
     solo_tail: int = 0
+    figure: StepFigure = CLASSIC
+    accel_to: StepFigure | None = None
 
     def __post_init__(self) -> None:
         trading = self.chords_per_lead is not None
@@ -49,19 +57,25 @@ class LegTexture:
             f"chords_per_lead must be >= 1 chord per lead stretch, got {self.chords_per_lead}"
         )
         assert self.solo_tail >= 0, f"solo_tail must be >= 0 chords, got {self.solo_tail}"
+        assert not (trading and (self.figure != CLASSIC or self.accel_to is not None)), (
+            "slot/augmented figures are static-texture only -- a dialogue leg "
+            "rides the classic 16th surface (the answer machinery expects it)"
+        )
 
 
 def leg_marks(tx: LegTexture, leg_len: int) -> list[StepMark]:
     """The per-step marks for one ``leg_len``-chord leg: the swap phase is
     LEG-LOCAL (every dialogue leg opens with the high voice's statement), the
-    intensity constant, the last ``solo_tail`` chords the lead alone."""
+    intensity constant, the last ``solo_tail`` chords the lead alone, the
+    figure ``tx.figure`` switching to ``tx.accel_to`` at the leg midpoint."""
     assert 0 <= tx.solo_tail < leg_len, (
         f"solo_tail must leave at least one accompanied chord: "
         f"need 0 <= solo_tail < {leg_len}, got {tx.solo_tail}"
     )
     return [(tx.intensity,
              None if tx.chords_per_lead is None else lead_is_high(j, tx.chords_per_lead),
-             j >= leg_len - tx.solo_tail)
+             j >= leg_len - tx.solo_tail,
+             tx.figure if tx.accel_to is None or j < leg_len // 2 else tx.accel_to)
             for j in range(leg_len)]
 
 
@@ -90,7 +104,7 @@ def step_marks(
         ladder = FOLLOWER_INTENSITIES if chords_per_lead is not None else STATIC_INTENSITIES
         return [(_arch(i, lock_start, total, ladder),
                  None if chords_per_lead is None else lead_is_high(i, chords_per_lead),
-                 i < solo_chords) for i in range(total)]
+                 i < solo_chords, CLASSIC) for i in range(total)]
     assert chords_per_lead is None, (
         "with a texture map the swap cadence lives per leg "
         "(LegTexture.chords_per_lead) -- do not also pass a global chords_per_lead"
@@ -104,5 +118,5 @@ def step_marks(
         f"got solo_chords={solo_chords}"
     )
     flat = [m for tx, n in zip(textures, lens) for m in leg_marks(tx, n)]
-    return [(ints, lead, solo or i < solo_chords)
-            for i, (ints, lead, solo) in enumerate(flat)]
+    return [(ints, lead, solo or i < solo_chords, fig)
+            for i, (ints, lead, solo, fig) in enumerate(flat)]
