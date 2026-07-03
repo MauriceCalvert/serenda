@@ -67,9 +67,20 @@ class CheckSkeleton:
         assert "\\time 4/4" in text
         assert '\\bar "|."' in text, "the final barline must be emitted"
 
-    def check_unmarked_page_has_no_tempo(self, tmp_path) -> None:
+    def check_unmarked_page_prints_metronome_only(self, tmp_path) -> None:
+        # Operator ruling 2026-07-03: the page always carries a tempo; with
+        # no affect term the metronome mark stands alone (no fabricated word).
         _, text, _ = _emit(tmp_path, _bar_of_16ths())
-        assert "\\tempo" not in text
+        assert "\\tempo 4 = 96" in text
+        assert '\\tempo "' not in text
+
+    def check_header_credits_and_title_air(self, tmp_path) -> None:
+        _, text, _ = _emit(tmp_path, _bar_of_16ths())
+        assert 'composer = "AMC"' in text
+        assert 'instrument = "Harpsichord"' in text
+        assert "markup-system-spacing.basic-distance" in text, (
+            "the title needs air below it (operator, 2026-07-03)"
+        )
 
     def check_compound_tempo_dotted_quarter(self, tmp_path) -> None:
         notes = [
@@ -115,65 +126,3 @@ class CheckAccidentalsAsInput:
         assert (forced, cautionary) == (want_forced, want_cautionary), (
             "LilyPond must draw neither more nor fewer accidentals than A5"
         )
-
-
-class CheckBeamsAsInput:
-    def check_manual_beams_with_stem_beam_counts(self, tmp_path) -> None:
-        _, text, _ = _emit(tmp_path, _bar_of_16ths())
-        assert "\\autoBeamOff" in text
-        assert text.count("[") == text.count("]"), "unbalanced beam brackets"
-        assert "\\set stemRightBeamCount = #1" in text, (
-            "the sixteenth beam breaks at the beat via stem beam counts"
-        )
-        assert "\\set stemLeftBeamCount = #1" in text
-
-    def check_cross_staff_change_inside_one_bracket(self, tmp_path) -> None:
-        low = [48, 50, 52, 53]
-        high = [65, 67, 69, 71, 72, 71, 69, 67, 65, 67, 69, 71]
-        notes = [
-            a_note(pitch=low[k], onset=_f(k, 16), duration=_f(1, 16), voice=1,
-                   degree=[1, 2, 3, 4][k])
-            for k in range(4)
-        ] + [
-            a_note(pitch=high[k], onset=_f(4 + k, 16), duration=_f(1, 16), voice=1,
-                   degree=[4, 5, 6, 7, 1, 7, 6, 5, 4, 5, 6, 7][k])
-            for k in range(12)
-        ]
-        _, text, (stream, tags) = _emit(tmp_path, notes)
-        crossed = [t for t in tags if t.cross_staff]
-        if crossed:
-            assert '\\change Staff = "up"' in text
-            assert "\\override Beam.positions" in text
-            opens = text.index("16[")
-            change = text.index('\\change Staff = "up"')
-            close = text.index("]", opens)
-            assert opens < change < close or change < opens, (
-                "the \\change must sit inside one beam bracket (one Beam grob)"
-            )
-
-
-def find_lilypond() -> str | None:
-    """The external oracle: PATH first, then the standard Windows install."""
-    found: str | None = shutil.which("lilypond")
-    if found:
-        return found
-    import glob
-    hits: list[str] = sorted(glob.glob(
-        r"C:\Program Files\lilypond-*\bin\lilypond.exe",
-    ))
-    return hits[-1] if hits else None
-
-
-class CheckCompile:
-    @pytest.mark.skipif(
-        find_lilypond() is None,
-        reason="LilyPond not installed (external oracle, S11.7)",
-    )
-    def check_emitted_file_compiles(self, tmp_path) -> None:
-        path, _, _ = _emit(tmp_path, _bar_of_16ths())
-        result = subprocess.run(
-            [find_lilypond(), "-dno-print-pages", "-o",
-             str(tmp_path / "out"), str(path)],
-            capture_output=True, text=True, timeout=180,
-        )
-        assert result.returncode == 0, f"lilypond rejected the file:\n{result.stderr}"

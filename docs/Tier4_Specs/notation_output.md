@@ -835,6 +835,16 @@ a `<part-group>brace`. Correct model:
 - **First-system furniture.** Solo keyboard: SUPPRESS the part name
   (`<part-name print-object="no">`) -- a printed "Piano" bracket screams
   template. First-system indent is left to the engine's default.
+- **Page front matter (operator ruling 2026-07-03).** Every engraved page
+  carries the title, the composer credit "AMC yy/mm/dd" right below it, and
+  the INSTRUMENT line. MusicXML: `<identification><creator type="composer">`
+  plus typed `<credit>` elements (title / subtitle=instrument / composer) so
+  MuseScore prints all three; LilyPond: `\header` title / `composer` /
+  `instrument`, with air below the title block
+  (`markup-system-spacing.basic-distance`). The date is injected at the IO
+  edge (`engrave_score`), keeping the core pure (A008); the instrument line
+  is the keyboard body's name, or a consort's distinct instrument names
+  (`ScoreHeader.instrument_label`).
 
 For `one_per_voice` policy, emit one `<score-part>` per voice, no brace, no
 `<staves>`. (This is the old behaviour, now correct and explicit.)
@@ -1002,8 +1012,9 @@ staff) a `<staff>` child so a between-staves dynamic lands correctly.
   metre (6/8, 9/8, 12/8): the beat is a DOTTED quarter --
   `<metronome><beat-unit>quarter</beat-unit><beat-unit-dot/>
   <per-minute>N</per-minute></metronome>`. Plus `<words>Andante</words>` and
-  `<sound tempo="N"/>` so playback moves. When `tempo_term is None`, emit NO
-  tempo direction (the first-class unmarked case, #0065).
+  `<sound tempo="N"/>` so playback moves. When `tempo_term is None`, emit the
+  metronome direction WITHOUT `<words>` (operator ruling 2026-07-03, section
+  10.4: the page always carries a tempo; the word is never fabricated).
 - Dynamics (sparse, mostly editorial in Baroque): `<dynamics><p/></dynamics>` +
   `<sound dynamics="N"/>`; hairpins `<wedge type="crescendo"/>...stop`.
 
@@ -1286,9 +1297,14 @@ places the change one note early so the courtesy lands). Driven by A1's
 
 ### 10.4 Tempo and expression text
 
-`tempo_term`/`tempo_bpm` from #0065 (`engraved_tempo_marking`): print the WORD,
-optionally `Andante (quarter = N)` with the metronome flag, NEVER the number
-alone; when `tempo_term is None`, print NOTHING.
+`tempo_term`/`tempo_bpm` from #0065 (`engraved_tempo_marking`): print the WORD
+with the metronome mark, `Andante (quarter = N)`. **Amended by operator ruling
+2026-07-03 (supersedes the draft's "when `tempo_term is None`, print
+NOTHING"): the page ALWAYS carries a tempo.** When the affect names no term,
+the writers print the metronome mark ALONE (`quarter = N`) -- the WORD is
+still never fabricated (#0065's anti-fabrication core stands; the number is
+playable fact either way). The planner helper `engraved_tempo_marking` keeps
+its word-or-None contract; only the page behaviour changed.
 
 **Compound-metre correction (fixes the inherited #0065 bug).** The delivered
 `engraved_tempo_marking(tempo_term, tempo_bpm, metronome=False)` in
@@ -1428,8 +1444,8 @@ least one assertion).
   = N)` with `<beat-unit>quarter</beat-unit><beat-unit-dot/>`; a `quarter`
   beat-unit is REJECTED (this is the fixture that catches the inherited #0065
   bug).
-- Unmarked Full invention -> `tempo_term is None` and NO tempo marking; a
-  fabricated term is REJECTED.
+- Unmarked piece -> `tempo_term is None` prints the metronome mark ALONE
+  (operator ruling 2026-07-03); a fabricated term is REJECTED.
 
 ### 11.5 Unit-conversion tests
 

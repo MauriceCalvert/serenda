@@ -131,14 +131,15 @@ def barline_element(measure: Element, style: str) -> None:
     sub(el, "bar-style", style)
 
 
-def tempo_direction(header: ScoreHeader, grand_staff: bool) -> Element | None:
-    """S5.10: the word + metronome; the beat unit follows the metre. None
-    when the page is unmarked (#0065 first-class)."""
-    if header.tempo_term is None:
-        return None
+def tempo_direction(header: ScoreHeader, grand_staff: bool) -> Element:
+    """S5.10: the beat unit follows the metre. The page always carries a
+    tempo (operator ruling 2026-07-03): word + metronome when the affect
+    names a term, the metronome mark alone when it does not (the WORD is
+    never fabricated, #0065)."""
     el: Element = Element("direction", {"placement": "above"})
-    dt: Element = SubElement(el, "direction-type")
-    sub(dt, "words", header.tempo_term)
+    if header.tempo_term is not None:
+        dt: Element = SubElement(el, "direction-type")
+        sub(dt, "words", header.tempo_term)
     dt2: Element = SubElement(el, "direction-type")
     metro: Element = SubElement(dt2, "metronome")
     unit, dots = metronome_unit(header.metre)

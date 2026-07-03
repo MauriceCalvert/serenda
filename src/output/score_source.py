@@ -12,6 +12,7 @@ consume the identical result.
 
 from fractions import Fraction
 
+from common.constants import NOTATION_COMPOSER
 from common.domain import HarmonicGrid, Note, ResolvedBrief, Scoring
 from output.bar_geometry import BarGeometry
 from output.rest_fill import fill_rests
@@ -85,17 +86,20 @@ def build_score_source(
     tempo_bpm: int,
     section_marks: tuple[int, ...] = (),
     anacrusis: Fraction = Fraction(0),
+    composed_on: str = "",
 ) -> tuple[tuple[NotatedNote, ...], ScoreHeader]:
     """The normalised (NotatedNote, ScoreHeader) stream both backends share.
 
     Pure apart from reading its arguments (A008); deterministic (A005).
     `anacrusis` is the NOTATED pickup -- zero on the current path
     (`brief.anacrusis` is an entrance breath inside bar 1, not a metric
-    pickup, so it never shifts the barline)."""
+    pickup, so it never shifts the barline). `composed_on` is the run date
+    ("yy/mm/dd"), injected by the IO edge so this core stays pure (A008)."""
     header = ScoreHeader(
         home_key=brief.home_key, metre=brief.metre, total_bars=total_bars,
         anacrusis=anacrusis, scoring=scoring, genre=brief.genre,
         tempo_term=brief.tempo_term, tempo_bpm=tempo_bpm,
+        composer=(f"{NOTATION_COMPOSER} {composed_on}".strip()),
         key_regions=(KeyRegion(start_bar=1, end_bar=total_bars, key=brief.home_key),),
         section_marks=section_marks,
     )

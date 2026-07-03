@@ -18,6 +18,7 @@ from output.mx_measure import (
     tempo_direction,
     voice_run,
 )
+from output.mx_front_matter import front_matter
 from output.mx_support import duration_to_divisions, sub
 from output.score_types import NotatedNote, ScoreHeader
 
@@ -142,8 +143,7 @@ def write_musicxml(
     grand: bool = config.policy == "grand_staff"
     voices: list[int] = sorted(header.scoring.assignments)
     root: Element = Element("score-partwise", {"version": "4.0"})
-    work: Element = SubElement(root, "work")
-    sub(work, "work-title", f"{header.genre.title()} in {header.home_key}")
+    front_matter(root, header)
     clefs, openers = _initial_clefs(notes, tags, voices, grand)
     if grand:
         root.append(_part_list(header, [("P1", "", True)]))

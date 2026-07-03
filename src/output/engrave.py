@@ -6,6 +6,7 @@ and differ only in serialisation. check_layout gates every engraving --
 a malformed layout never reaches a file.
 """
 
+from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
@@ -35,6 +36,7 @@ def engrave_score(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
         total_bars=total_bars, tempo_bpm=tempo_bpm,
         section_marks=section_marks, anacrusis=anacrusis,
+        composed_on=date.today().strftime("%y/%m/%d"),
     )
     config = config_for(scoring)
     tags = resolve_layout(notes=stream, header=header, config=config)

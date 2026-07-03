@@ -43,13 +43,16 @@ def key_token(key: str) -> str:
     return f"\\key {note_name(root[0], alter)} \\{mode_of(key)}"
 
 
-def tempo_line(header: ScoreHeader) -> str | None:
-    """None = the unmarked urtext page (#0065 first-class)."""
-    if header.tempo_term is None:
-        return None
+def tempo_line(header: ScoreHeader) -> str:
+    """The page always carries a tempo (operator ruling 2026-07-03): the
+    word plus the metronome mark when the affect names a term, the
+    metronome mark alone when it does not (the WORD is never fabricated,
+    #0065; the number is playable fact either way)."""
     unit, dots = metronome_unit(header.metre)
     token: str = {"quarter": "4", "half": "2"}[unit] + "." * dots
     count: int = metronome_per_minute(header.metre, header.tempo_bpm)
+    if header.tempo_term is None:
+        return f"\\tempo {token} = {count}"
     return f'\\tempo "{header.tempo_term}" {token} = {count}'
 
 
@@ -58,13 +61,23 @@ def skip_tokens(length: Fraction) -> str:
 
 
 def file_preamble(header: ScoreHeader) -> list[str]:
+    """Title block -- title over composer credit and instrument line
+    (operator ruling 2026-07-03) -- and page setup; the title block gets
+    air below it before the first system (markup-system-spacing)."""
     return [
         f'\\version "{VERSION}"',
         "\\header {",
         f'  title = "{header.genre.title()} in {header.home_key}"',
+        f'  composer = "{header.composer}"',
+        f'  instrument = "{header.instrument_label()}"',
         "  tagline = ##f",
         "}",
-        "\\paper { ragged-right = ##f ragged-last = ##t }",
+        "\\paper {",
+        "  ragged-right = ##f",
+        "  ragged-last = ##t",
+        "  markup-system-spacing.basic-distance = #16",
+        "  markup-system-spacing.padding = #4",
+        "}",
         "",
     ]
 
@@ -72,9 +85,7 @@ def file_preamble(header: ScoreHeader) -> list[str]:
 def global_spine(header: ScoreHeader, geometry: BarGeometry) -> list[str]:
     lines: list[str] = ["global = {", f"  {key_token(header.key_at_bar(1))}",
                         f"  \\time {header.metre[0]}/{header.metre[1]}"]
-    tempo: str | None = tempo_line(header)
-    if tempo is not None:
-        lines.append(f"  {tempo}")
+    lines.append(f"  {tempo_line(header)}")
     if header.anacrusis > 0:
         pieces: list[Fraction] = split_symbols(header.anacrusis)
         token: str = duration_token(pieces[0]) if len(pieces) == 1 else (

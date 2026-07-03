@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-07-03 (22:05) — Notation page furniture: composer credit, instrument line, always-tempo, title air
+
+Operator review of the first engraved pages (four fixes, both backends +
+spec amended in place, operator ruling 2026-07-03):
+1. Title air: LilyPond markup-system-spacing (basic-distance 16, padding 4);
+   MusicXML now emits <defaults> A4 page geometry so credits position
+   absolutely and the first system clears them.
+2. Composer credit "AMC yy/mm/dd" below the title (NOTATION_COMPOSER
+   constant + run date injected at the IO edge by engrave_score, core stays
+   pure/A008; dateless "AMC" in fixtures keeps tests deterministic).
+3. Instrument line (ScoreHeader.instrument_label: the keyboard body's name,
+   or a consort's distinct instrument names) -- LilyPond header instrument,
+   MusicXML subtitle credit.
+4. The page ALWAYS carries a tempo: with no affect term the metronome mark
+   prints alone (word still never fabricated -- #0065's anti-fabrication core
+   stands; spec 5.10/10.4/11.4 amended, tests updated).
+MusicXML credits were piling at the origin in MuseScore (coordinate-less
+typed credits) -- fixed with positioned credit-words over explicit page
+geometry; verified by MuseScore PNG render. All four genres re-rendered to
+PDF (LilyPond 2.24.4): D:/Downloads/serenda-notation. 133 notation tests
+green; runtests.cmd still pending.
+
 ## 2026-07-03 (19:31) — Notation output built to rung 4 -- MusicXML + LilyPond engraving live
 
 Implemented docs/Tier4_Specs/notation_output.md end to end on s/notation-output:

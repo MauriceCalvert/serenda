@@ -842,6 +842,12 @@ MIDDLE_VOICE_ANCHOR_DEGREE: int = 1
 
 MIDDLE_C: int = 60
 
+# The composer credit printed under the title of every engraved page
+# (operator ruling 2026-07-03): the monogram plus the composition date,
+# "AMC yy/mm/dd". The date is injected at the IO edge (engrave_score), so
+# the functional core stays pure (A008).
+NOTATION_COMPOSER: str = "AMC"
+
 # Publication-notation opt-in (notation_output.md): when True, compose() also
 # engraves .musicxml + .ly beside the .note/.mid. Default off so the corpus
 # paths and the byte-identity guard are untouched; the env override flips it

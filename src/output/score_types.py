@@ -77,8 +77,9 @@ class ScoreHeader:
     anacrusis:     Fraction              # whole-note pickup; 0 = none
     scoring:       Scoring               # voice -> Instrument body (D008 dispatch)
     genre:         str
-    tempo_term:    str | None            # None = unmarked page (#0065)
+    tempo_term:    str | None            # None = no tempo WORD (#0065)
     tempo_bpm:     int
+    composer:      str                   # page credit, "AMC yy/mm/dd" (operator ruling 2026-07-03)
     key_regions:   tuple[KeyRegion, ...] # printed signature spans, contiguous
     section_marks: tuple[int, ...]       # bars whose CLOSING barline is the
                                          # light-light double (section ends)
@@ -99,6 +100,18 @@ class ScoreHeader:
             assert b.start_bar == a.end_bar + 1, (
                 f"key regions must be contiguous: {a} then {b}"
             )
+
+    def instrument_label(self) -> str:
+        """The instrument line under the composer credit (operator ruling
+        2026-07-03): the single keyboard body's name, or the distinct
+        instrument names of a consort."""
+        bodies: dict[int, str] = self.scoring.voice_bodies()
+        if len(set(bodies.values())) == 1:
+            return next(iter(bodies.values())).title()
+        names: list[str] = sorted({
+            inst.name for inst in self.scoring.assignments.values()
+        })
+        return ", ".join(name.title() for name in names)
 
     def key_at_bar(self, bar: int) -> str:
         """The printed key signature in force at *bar* (bar 0 = the first)."""
