@@ -240,12 +240,11 @@ note (F#) diatonically.
   broken: arpeggiated support, no swaps) -> **dissolution** (the lock as a
   static held dominant pedal, octave-rocked; its final V7 `solo_tail=1`, the
   running line utterly alone before the PAC). A custom `journey` needs a map
-  of matching length. The Tier-2 figure column (2026-07-03): the stillness
-  leg plays rising 846 arpeggios in EIGHTHS on the slot rider
-  (`_ARP_8THS`, the straight-up contour family); the drive leg starts in
-  that rising stride and ACCELERATES to the classic running 16ths at its
-  midpoint (`accel_to=CLASSIC`); all other legs keep the approved 16th
-  surface.
+  of matching length. Every leg is CLASSIC — the 1/16 grid (operator ruling
+  2026-07-03: augmented 8th-note figures, auditioned as stillness arpeggios
+  and a drive acceleration, are "not bach, not baroque" and were REMOVED;
+  cf. the fantasia 1/16-grid ruling). The slot machinery stays available,
+  unwired in production.
 - CLI: `tools/prelude_audition.py --mode full --home C --notes 7 --repeats 3`
   (full mode ignores --chords-per-lead/--bass/--follower: the map owns the
   textures).
@@ -370,16 +369,16 @@ committed on `s/prelude-planner`, not merged).
   pitch class rocked over two octaves, the last doorstep chord is lead-alone;
   negative musical: the UNIFORM map (#0120's cookie-cutter) is strictly
   out-varied.
-- `prelude_figure_test.py` (#0120 Cause 3, first slice) — technical: strong
-  slots and final notes land chord tones, the admitted NCT is a stepwise
-  isolated passing/neighbour; MAGNITUDE falsified against the collapse (a
-  third and a step render identically under the classic rider, differently
-  under the slot rider); grain/truncation set the span and the spans tile
-  the piece exactly; negative technical REJECT FIXTURES: off-grid grain,
-  1-note figure, slowed CLASSIC, slot figure on a dialogue leg; musical: the
-  shipped map carries BOTH eighth and sixteenth lead rhythms and the drive
-  leg accelerates at its midpoint; negative musical: the all-classic map
-  (the old one-rhythm surface) is the rejected fixture.
+- `prelude_figure_test.py` (the slot rider) — technical: strong slots and
+  final notes land chord tones, the admitted NCT is a stepwise isolated
+  passing/neighbour; MAGNITUDE falsified against the collapse (a third and
+  a step render identically under the classic rider, differently under the
+  slot rider); the 846 arpeggio family sweeps its own chord; grain sets the
+  span and the spans tile the piece exactly; negative technical REJECT
+  FIXTURES: off-grid grain, 1-note figure, slowed CLASSIC, mis-sized
+  contour pattern, slot figure on a dialogue leg; musical: the PRODUCTION
+  map stays on the 1/16 grid on every leg (the operator ruling) while a
+  custom slot map still compiles (machinery alive, unwired).
 - `prelude_voicing_test.py` (Step-0 spine) — technical: spreads are
   ascending chord-member stacks, p0 on the pinned/root bass pitch, p1
   strictly under the figure floor, deterministic; the p1 line walks the wheel

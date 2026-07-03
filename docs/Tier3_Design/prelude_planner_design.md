@@ -493,14 +493,19 @@ a fine search are worth compute again) — with strong slots and final notes on
 chord tones by construction and weak slots admitting only isolated stepwise
 passing/neighbour tones. A figure may carry a **contour-family move pattern**
 instead of the head's own moves — the first family delivered is the **846
-straight-up arpeggio** (three rising thirds). What it sounds like: the
-**stillness section's line itself finally slows** — rising eighth-note
-arpeggios, each sweeping its own chord, over the dyad floor (the head's own
-4-note arc was tried first and re-seated identically every chord: a stuck
-turn the operator ruled "nonsense at bars 9-15" — cells must follow the
-harmony) — and the **drive section starts in that rising stride and
-accelerates into full running 16ths at its midpoint**, arriving at the
-doorstep at maximum motion. En route the harpsichord drone
+straight-up arpeggio** (three rising thirds). **Audition outcome (two
+rounds, 2026-07-03): augmented 8th-note figures are OUT OF IDIOM for these
+preludes.** Round 1 (the head's own 4-note arc, re-seated identically every
+chord) was ruled "nonsense at bars 9-15" — a short per-chord cell must
+follow the harmony, not the register anchor. Round 2 (rising 846 arpeggios
+in 8ths + a drive acceleration) was ruled **"not bach, not baroque, not
+nice" and removed**: the prelude's running line lives on the 1/16 grid (the
+same ruling as the fantasia's), and rhythmic character between sections is
+carried by the texture map (the second voice's density and the voice
+relationships), not by the lead's note values. The slot rider and the
+contour-family mechanism remain in the package, tested and unwired — their
+future use is 16th-grid contour variety, not augmentation. En route the
+harpsichord drone
 rule was found to reach the *dyad* at augmented spans (a common inner tone
 across two half-note chords is a bar; so is a bass-then-inner chain on one
 pitch) — `voice_spreads` now keeps a contiguity ledger over the whole floor.

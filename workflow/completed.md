@@ -1,5 +1,19 @@
 # Completed
 
+## 2026-07-03 (22:20) — 8th-note figures removed by ruling; #0120 implemented
+
+ï»¿Operator ruling on the Tier-2 renders: the slowed 8th sections are "not
+bach, not baroque, not nice" -- REMOVED (consistent with the fantasia
+1/16-grid ruling). Production map back to CLASSIC on every leg; output
+verified BYTE-IDENTICAL (SHA256) to the ear-approved voiced renders, so no
+re-audition needed. The slot rider / magnitude model / contour-family
+mechanism stay in the package, tested and unwired (future: 16th-grid
+contour variety). Finding #0120 -> implemented: causes 1-2 built +
+ear-approved; cause 3 resolved by ruling (the uniform 16th lead IS the
+idiom; per-section rhythmic character is carried by the texture map). 62
+targeted tests green. Merging s/figure to master; next: finding #0121
+(accompaniment engines), per operator direction.
+
 ## 2026-07-03 (22:05) — Bars 9-15 nonsense fixed: 846 arpeggio family replaces the stuck turn
 
 ï»¿Operator ear-verdict on the Tier-2 renders: "nonsense at bars 9-15" (all 3).

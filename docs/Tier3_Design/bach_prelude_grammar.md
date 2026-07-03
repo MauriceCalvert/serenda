@@ -216,8 +216,12 @@ Reaching 784/785 = Moves 1+3+5; reaching 775/779 = Moves 1+2+3+4+5.
   family — the 846 straight-up arpeggio as a `StepFigure.moves` pattern
   (cells must follow the harmony: the head's own arc re-seated identically
   read as a stuck turn, operator "nonsense" verdict); CLASSIC (the shipped
-  16th walk) stays the byte-identical default. Remaining: the other four
-  contour families, the four NCT policies, DUAL fixity, chained scale runs.
+  16th walk) stays the byte-identical default. **Operator ruling
+  2026-07-03: augmented 8th figures are "not bach, not baroque" — the
+  prelude's line stays on the 1/16 grid (as the fantasia ruling); the slot
+  machinery is UNWIRED in production and its future is 16th-grid contour
+  variety, not note-value change.** Remaining: the other four contour
+  families, the four NCT policies, DUAL fixity, chained scale runs.
 - **Step 2 — arpeggiated bass, lockstep + 8th-complement** (Move 1a–c, easiest rungs).
   A second `figure()` call at `reg_lo`; the two simplest complements; no scheduler
   yet. **This delivers the operator's "arpeggiate the bass" ask (784/785) at minimal

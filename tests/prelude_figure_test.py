@@ -5,10 +5,11 @@ construction), and interval MAGNITUDE is respected -- a mined third travels
 two scale steps where a step travels one, on heads the classic rider renders
 IDENTICALLY (the collapse, exhibited and falsified in one pair). Negative
 technical (reject fixtures): a non-grid grain, a 1-note figure, a truncated
-classic, and a slot figure on a dialogue leg all throw. Musical: the voiced
-full prelude carries BOTH eighth and sixteenth lead rhythms, the drive leg
-accelerating at its midpoint; the all-classic map (the old one-rhythm
-surface) is the rejected fixture."""
+classic, and a slot figure on a dialogue leg all throw. Musical: the
+PRODUCTION map stays on the 1/16 grid on every leg (operator ruling
+2026-07-03: augmented 8th figures are "not bach, not baroque" -- removed),
+while the slot machinery stays compilable for future 16th-grid contour
+work."""
 
 from fractions import Fraction
 
@@ -102,30 +103,28 @@ def check_illegal_figures_throw() -> None:
                    figure=StepFigure(grain=Fraction(1, 8), notes=4, slots=True))
 
 
-def check_sections_carry_different_rhythms_and_the_drive_accelerates() -> None:
-    """#0120 Cause 3, falsified: the shipped map plays the stillness leg in
-    EIGHTHS and accelerates the drive leg to sixteenths at its midpoint; the
-    all-classic map (the old surface) is one rhythm everywhere."""
+def check_shipped_map_stays_on_the_sixteenth_grid() -> None:
+    """Operator ruling 2026-07-03: augmented 8th-note figures are "not bach,
+    not baroque" -- the production map is CLASSIC on every leg (the 1/16
+    grid, cf. the fantasia ruling), spans tiling the piece exactly. The slot
+    machinery stays available but unwired: a custom map still compiles
+    8th-grain steps (the falsifying pair -- if the machinery died, this
+    would throw; if the production map regressed to 8ths, the grid assert
+    trips)."""
     events, plan, head, end = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2)
     spans = step_spans(plan, head)
     assert end == sum(spans, Fraction(0)) + Fraction(1, 2), "spans must tile the piece"
-    grains = [ps.figure.grain for ps in plan]
-    assert Fraction(1, 8) in grains and Fraction(1, 16) in grains
-    drive = [i for i, ps in enumerate(plan) if ps.lead_high is None
-             and ps.intensity == "broken"]
-    assert plan[drive[0]].figure.grain == Fraction(1, 8), "the drive must start slower"
-    assert plan[drive[-1]].figure == CLASSIC, "the drive must accelerate to 16ths"
-    onset = sum(spans[:drive[0]], Fraction(0))
-    lead_durs = {e.duration for e in events if e.voice == 0 and e.onset >= onset
-                 and e.onset < onset + spans[drive[0]]}
-    assert lead_durs == {Fraction(1, 8)}, f"early drive lead must stride in 8ths: {lead_durs}"
-    classic_map = (LegTexture(intensity="held", chords_per_lead=4),
-                   LegTexture(intensity="held"),
-                   LegTexture(intensity="sparse", chords_per_lead=3),
-                   LegTexture(intensity="broken"),
-                   LegTexture(intensity="held", solo_tail=1))
+    assert all(ps.figure == CLASSIC for ps in plan), (
+        "the production map must stay on the 1/16 grid (operator 2026-07-03)"
+    )
+    arp = StepFigure(grain=Fraction(1, 8), notes=4, slots=True, moves=(20, 20, 20))
+    slot_map = (LegTexture(intensity="held", chords_per_lead=4),
+                LegTexture(intensity="held", figure=arp),
+                LegTexture(intensity="sparse", chords_per_lead=3),
+                LegTexture(intensity="broken"),
+                LegTexture(intensity="held", solo_tail=1))
     _, uplan, _, _ = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2,
-                                          textures=classic_map)
-    assert {ps.figure.grain for ps in uplan} == {Fraction(1, 16)}, (
-        "the rejected one-rhythm fixture should be classic everywhere"
+                                          textures=slot_map)
+    assert Fraction(1, 8) in {ps.figure.grain for ps in uplan}, (
+        "the slot machinery must stay compilable for future 16th-grid contour work"
     )
