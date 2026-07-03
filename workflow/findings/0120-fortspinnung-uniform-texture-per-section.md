@@ -5,7 +5,7 @@ severity: medium
 scope: src/figuration/fortspinnung/full_prelude.py, prelude.py, dialogue.py, heads.py
 rules: [D016]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Fortspinnung preludes are cookie-cutter: one texture + one rhythm for the whole piece
@@ -101,3 +101,46 @@ unchanged from what was approved. Pinned in prelude_texture_test.
 
 Cause 3 (one rhythm everywhere) remains -- the Tier-2 figure model.
 Disposition stays OPEN until it lands; Tier 1 is ear-approved and merged.
+
+## Tier-2 progress (2026-07-03, branch s/figure -- ear-gate pending)
+
+Cause 3's first slice BUILT: per-step `StepFigure` (grain / head-note count /
+rider) on the texture map, chord spans following the figure (the harmonic
+rhythm broadens with augmentation). New metric-slot rider (`slot_figure.py`):
+diatonic-ladder walk with interval MAGNITUDE respected (the +-2-rung collapse
+undone -- a mined third and a step now differ, test-pinned), strong slots and
+final notes = chord tones by construction, weak slots = isolated stepwise
+passing/neighbour only (R015-safe). Shipped map: stillness leg = rising 846
+arpeggios in EIGHTHS (StepFigure.moves contour family; the head's own 4-note
+arc was tried first and re-seated identically each chord -- a stuck turn the
+operator ruled "nonsense at bars 9-15" -- cells must follow the harmony);
+drive leg = the rising 8th stride accelerating to running 16ths at its
+midpoint; all else the approved 16th surface (CLASSIC byte-identical).
+Drone-rule reach: at augmented spans the dyad itself could chain one pitch to
+a bar (its own common tone, or a bass-then-inner chain) -- voice_spreads now
+keeps a floor-wide contiguity ledger, backward and one chord forward.
+Remaining figure-model roadmap: contour families, NCT policies, DUAL fixity,
+chained scale runs. Close Cause 3 only after the operator's ear approves the
+rhythm contrast (D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid).
+
+## Resolution
+
+- **Causes 1-2 (Tier 1): IMPLEMENTED and ear-approved** ("great",
+  2026-07-03). Per-leg voice relationships via `textures.LegTexture` /
+  `PlanStep.lead_high`: the swap cadence varies per leg and restarts
+  leg-locally; lead+drone (static held, now the 846 dyad floor) and
+  lead+support (static broken) textures alternate with the dialogue; the
+  ending liquidates over the octave-rocked dominant pedal. Merged @3927fcb
+  (+ the voicing spine @0bb5279).
+- **Cause 3 (one rhythm everywhere): RESOLVED BY OPERATOR RULING**
+  (2026-07-03, two audition rounds). Note-value contrast was built and
+  auditioned twice -- the head's arc in 8ths ("nonsense at bars 9-15"),
+  then rising 846 arpeggios in 8ths with a drive acceleration ("not bach,
+  not baroque, not nice") -- and REMOVED: the prelude's running line lives
+  on the 1/16 grid (the same ruling as the fantasia's), and rhythmic
+  character between sections is carried by the texture map (the second
+  voice's density and the voice relationships), which the ear approved.
+  The uniform 16th lead is the idiom, not a defect. The slot-figure
+  machinery (magnitude-respecting metric-slot rider, contour-family
+  patterns) stays in the package, tested and unwired; its future is
+  16th-grid contour variety.

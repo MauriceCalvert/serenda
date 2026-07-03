@@ -207,7 +207,21 @@ Reaching 784/785 = Moves 1+3+5; reaching 775/779 = Moves 1+2+3+4+5.
   the metric-slot schedule + params; ship reproducing the current soprano
   byte-identically as the default, then expose the knobs. Deliver FREE and wide-leap
   families early. Audition: the "pure Bach" 5-note surface still lands; a wide-leap
-  (779) and turn+arpeggio (785) family also read as Bach.
+  (779) and turn+arpeggio (785) family also read as Bach. **FIRST SLICE BUILT
+  2026-07-03** (`figuration/fortspinnung/slot_figure.py`, planner path): the
+  metric-slot schedule (strong = chord tones, weak = isolated stepwise
+  passing/neighbour), interval magnitude respected (the ±2-rung collapse
+  undone), augmentation/diminution via per-step grain/note-count with the
+  harmonic rhythm following (axis 2), FREE fixity, and the FIRST contour
+  family — the 846 straight-up arpeggio as a `StepFigure.moves` pattern
+  (cells must follow the harmony: the head's own arc re-seated identically
+  read as a stuck turn, operator "nonsense" verdict); CLASSIC (the shipped
+  16th walk) stays the byte-identical default. **Operator ruling
+  2026-07-03: augmented 8th figures are "not bach, not baroque" — the
+  prelude's line stays on the 1/16 grid (as the fantasia ruling); the slot
+  machinery is UNWIRED in production and its future is 16th-grid contour
+  variety, not note-value change.** Remaining: the other four contour
+  families, the four NCT policies, DUAL fixity, chained scale runs.
 - **Step 2 — arpeggiated bass, lockstep + 8th-complement** (Move 1a–c, easiest rungs).
   A second `figure()` call at `reg_lo`; the two simplest complements; no scheduler
   yet. **This delivers the operator's "arpeggiate the bass" ask (784/785) at minimal
@@ -307,7 +321,7 @@ the three winners + the repro golden stay byte-identical):
 - **A harpsichord drone must not sound one pitch for a whole bar.** A held pedal
   cannot sustain; it must move *before* its own continuous time reaches a bar and
   return -- "the drone is 2 pitches". Realised as a per-run octave oscillation in
-  `period._pedal_octave` (the held bass flips an octave just before a full bar of
+  `bass.pedal_octave` (the held bass flips an octave just before a full bar of
   the same pitch elapses); a moving bass never triggers it, so it is byte-safe.
   The broken/sparse (moving-bass) pedal was rejected -- it loses the pedal identity.
   (Amended 2026-07-03, #0120 Tier 1: the rock's direction is geometric. The

@@ -17,17 +17,17 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
-from figuration.fortspinnung.bass import render_bass
+from figuration.fortspinnung.bass import pedal_octave, render_bass
 from figuration.fortspinnung.dialogue import lead_is_high, render_dialogue_chord
 from figuration.fortspinnung.engine import Engine, EngineStep, RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, ride_figure, seat_on_pc
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.scale import chord_pcs, degree_pc, step_below, triad
+from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure, ride_slots
 from figuration.fortspinnung.voicing import Spread
 
 CLOSE_DURATION: Fraction = Fraction(1, 2)   # S1 placeholder tonic / the planner's PAC hold
-_BAR_WHOLE: Fraction = Fraction(1)          # a 4/4 bar -- the pedal-oscillation grain
 
 
 def arch_anchor(reg: RegisterProfile, i: int, steps: int) -> int:
@@ -43,39 +43,6 @@ def follow_target(follow: bool, key_pc: int, mode: str, prev: int | None) -> int
     return step_below(key_pc, mode, prev) if follow and prev is not None else None
 
 
-def _pedal_octave(
-    this_pc: int, prev_pc: int | None, onset: Fraction, span: Fraction,
-    octave: int, octave_since: Fraction, reg: RegisterProfile,
-) -> tuple[int, Fraction]:
-    """The held-bass octave for this chord and the onset its current octave began.
-
-    A harpsichord drone must not sound ONE pitch for a whole bar (operator ruling
-    2026-07-02: "mus'nt play the same pitch for time >= 1 bar; when it has played
-    nearly a whole bar it must move BEFORE time == 1 bar"). So while the bass
-    repeats a pitch class, the octave FLIPS on the chord that would otherwise
-    carry the current octave to a full bar of continuous sound -- the prior
-    octave therefore always ends strictly under a bar. The rock's DIRECTION is
-    geometric: the running figure's ladder is centred at arch_anchor >=
-    soprano_anchor (the arch only ever raises it), so the figure never sounds
-    below soprano_anchor - ladder_half; the pedal rocks UP exactly when its
-    upper octave stays strictly below that floor (keeping the pedal in singing
-    register -- operator 2026-07-03: a subcontra dip is "silly"), and DOWN
-    otherwise (the +12 would cross the figure, L004; the low dip is the 846
-    exemplar's own register -- its dominant pedal is the LOW G). A new pitch
-    class resets to the base octave; a non-repeating held bass resets every
-    chord, so the shift is 0 throughout (the S1 golden is byte-identical). The
-    flip is a duration rule, not a bar-line rule -- a pitch that begins mid-bar
-    still moves before its OWN elapsed bar, never sitting across a boundary for
-    more than a bar."""
-    if prev_pc is None or this_pc != prev_pc:
-        return 0, onset
-    if onset + span - octave_since >= _BAR_WHOLE:
-        figure_floor: int = reg.soprano_anchor - reg.ladder_half
-        lift: int = 12 if this_pc + reg.bass_base + 12 < figure_floor else -12
-        return lift - octave, onset
-    return octave, octave_since
-
-
 def step_chord(
     step: EngineStep, *, key_pc: int, mode: str,
 ) -> tuple[frozenset[int], int, int | None]:
@@ -89,31 +56,30 @@ def step_chord(
 
 def _static_chord(
     *,
-    head: HeadGesture,
+    mids: list[int],
+    durs: list[Fraction],
     pcs: frozenset[int],
     root: int,
     reg: RegisterProfile,
-    anchor: int,
     onset: Fraction,
     span: Fraction,
     bass_intensity: str,
     pin_pc: int | None,
     solo: bool,
-    follow_from: int | None,
     pin_from: int | None,
     held_octave: int,
     spread: Spread | None,
 ) -> tuple[list[PeriodEvent], int, int | None]:
-    """The non-dialogue chord: the soprano runs the figure over a bass at
-    ``bass_intensity`` density (the S1/S2 static texture); returns the events,
-    the figure's seat, and the bass's seat (each threaded to a ``follow``
+    """The non-dialogue chord: the lead line ``(mids, durs)`` -- ridden by the
+    CALLER's chosen rider (classic ladder walk or the metric-slot model) --
+    over a bass at ``bass_intensity`` density; returns the events, the
+    figure's seat, and the bass's seat (each threaded to a ``follow``
     successor; the bass seat is None while solo). ``pin_pc`` is the engine's
     pinned bass pitch class (inversions / stepwise lines / pedals); ``solo``
-    drops the bass entirely (the opening flourish); ``follow_from``/``pin_from``
-    transpose the seats a diatonic step below the previous chord's (the
-    rosalia); ``held_octave`` oscillates a held pedal by the octave per bar;
-    ``spread`` (the voicing spine) deepens a held floor into the 846 dyad."""
-    mids, durs = ride_figure(head, pcs, anchor, reg, follow_from=follow_from)
+    drops the bass entirely (the opening flourish); ``pin_from`` transposes
+    the bass seat a diatonic step below the previous chord's (the rosalia);
+    ``held_octave`` oscillates a held pedal by the octave per bar; ``spread``
+    (the voicing spine) deepens a held floor into the 846 dyad."""
     events: list[PeriodEvent] = []
     t: Fraction = onset
     for m, d in zip(mids, durs):
@@ -157,7 +123,7 @@ class PeriodThreads:
     """The mutable per-chord state threaded across a period's circle: the dialogue
     answer's (follower, lead) pitches and lead-stretch flags, the figure/bass seats
     a ``follow`` step transposes from, and the held-pedal octave oscillation (the
-    octave lift and the onset it began; see _pedal_octave)."""
+    octave lift and the onset it began; see bass.pedal_octave)."""
 
     octave_since: Fraction
     prev_foll: int | None = None
@@ -174,32 +140,46 @@ def render_chord(
     reg: RegisterProfile, onset: Fraction, span: Fraction, steps: int,
     bass_intensity: str, lead_high: bool | None, follower: str,
     solo: bool, st: PeriodThreads, spread: Spread | None = None,
+    fig: StepFigure = CLASSIC,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
     the figure over a bass at ``bass_intensity`` (a held pedal oscillates octaves,
-    see _pedal_octave). DIALOGUE (``lead_high`` set): the carrier-swap trade with
+    see bass.pedal_octave). DIALOGUE (``lead_high`` set): the carrier-swap trade with
     that voice leading -- the swap schedule is the CALLER's policy (piece-global
     in render_period, leg-local in the planner's texture map). ``solo`` renders
     the lead alone (the opening flourish / the liquidation tail). ``spread``
     (the voicing spine; None = the bare-root S1 behaviour, byte-identical)
-    deepens a static held floor into the 846 dyad."""
+    deepens a static held floor into the 846 dyad. ``fig`` picks the lead's
+    rider: CLASSIC (default, byte-identical) = the running-16th chord-ladder
+    walk; slots = the metric-slot magnitude-respecting model (STATIC only --
+    the dialogue answer machinery rides the classic surface)."""
     anchor: int = arch_anchor(reg, i, steps)
     pcs, root, pin = step_chord(step, key_pc=key_pc, mode=mode)
     this_bass_pc: int = root if pin is None else pin
     if lead_high is None:
         if not solo:
-            st.octave, st.octave_since = _pedal_octave(
+            st.octave, st.octave_since = pedal_octave(
                 this_bass_pc, st.prev_bass_pc, onset, span, st.octave, st.octave_since, reg)
+        if fig.slots:
+            mids, durs = ride_slots(head, key_pc=key_pc, mode=mode, pcs=pcs,
+                                    anchor=anchor, reg=reg, fig=fig)
+        else:
+            mids, durs = ride_figure(
+                head, pcs, anchor, reg,
+                follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat))
         chord_events, st.prev_seat, low = _static_chord(
-            head=head, pcs=pcs, root=root, reg=reg, anchor=anchor, onset=onset, span=span,
+            mids=mids, durs=durs, pcs=pcs, root=root, reg=reg, onset=onset, span=span,
             bass_intensity=bass_intensity, pin_pc=pin, solo=solo,
-            follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
             pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
             held_octave=0 if solo else st.octave, spread=spread,
         )
         st.prev_bass_pc = None if solo else this_bass_pc
     else:
+        assert not fig.slots, (
+            "slot figures are static-texture only -- a dialogue chord rides "
+            "the classic 16th surface (the answer machinery expects it)"
+        )
         if lead_high != st.prev_high:  # a swap starts a new stretch; the answer restarts
             st.prev_foll, st.prev_lead, st.prev_seat = None, None, None
         chord_events, st.prev_foll, st.prev_lead, st.prev_seat, low = render_dialogue_chord(

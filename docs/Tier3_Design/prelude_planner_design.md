@@ -481,12 +481,43 @@ production full prelude ships voiced (the ear-gate for this build). Cross-bar
 suspensions and the figure riding the spread's upper tones are the declared
 next consumers (grammar R2 / the Tier-2 build).
 
-Still open (unchanged by this build): the magnitude-respecting figure model
-(§10's flagged next build), and wiring preludes through the real compose()
-writer (the audition scaffold still serialises MIDI directly). The S1/S2
-`render_period` path — including its placeholder close — is untouched and
-byte-identical; the planner is auditioned via `--mode planner` and becomes the
-production default only after the operator's ear rules.
+**Built 2026-07-03 (the rhythm-bearing figure model, first slice — §10's
+flagged next build / grammar Move 3 / #0120 Cause 3):** a figure is no longer
+always the full head in running 16ths. Each plan step carries a **StepFigure**
+(note value, head-note count, rider), and the chord's duration follows it —
+the harmonic rhythm broadens with an augmented figure (grammar axis 2). The
+new **metric-slot rider** (`slot_figure.py`) walks the *diatonic* ladder with
+interval **magnitude respected** — a mined third travels two scale steps where
+a step travels one, un-collapsing the ±2-rung law (§10's asterisk: mining and
+a fine search are worth compute again) — with strong slots and final notes on
+chord tones by construction and weak slots admitting only isolated stepwise
+passing/neighbour tones. A figure may carry a **contour-family move pattern**
+instead of the head's own moves — the first family delivered is the **846
+straight-up arpeggio** (three rising thirds). **Audition outcome (two
+rounds, 2026-07-03): augmented 8th-note figures are OUT OF IDIOM for these
+preludes.** Round 1 (the head's own 4-note arc, re-seated identically every
+chord) was ruled "nonsense at bars 9-15" — a short per-chord cell must
+follow the harmony, not the register anchor. Round 2 (rising 846 arpeggios
+in 8ths + a drive acceleration) was ruled **"not bach, not baroque, not
+nice" and removed**: the prelude's running line lives on the 1/16 grid (the
+same ruling as the fantasia's), and rhythmic character between sections is
+carried by the texture map (the second voice's density and the voice
+relationships), not by the lead's note values. The slot rider and the
+contour-family mechanism remain in the package, tested and unwired — their
+future use is 16th-grid contour variety, not augmentation. En route the
+harpsichord drone
+rule was found to reach the *dyad* at augmented spans (a common inner tone
+across two half-note chords is a bar; so is a bass-then-inner chain on one
+pitch) — `voice_spreads` now keeps a contiguity ledger over the whole floor.
+Remaining figure-model roadmap (not this slice): the five contour families,
+the four NCT policies, the DUAL fixity switch, chained scale runs (want the
+seventh-chord vocabulary), and mining/fine-search over true magnitudes.
+
+Still open (unchanged by this build): wiring preludes through the real
+compose() writer (the audition scaffold still serialises MIDI directly). The
+S1/S2 `render_period` path — including its placeholder close — is untouched
+and byte-identical; the planner is auditioned via `--mode planner` and
+becomes the production default only after the operator's ear rules.
 
 ---
 

@@ -25,6 +25,7 @@ from figuration.fortspinnung.period import (
     step_chord,
 )
 from figuration.fortspinnung.plan import PlanStep
+from figuration.fortspinnung.slot_figure import figure_span
 from figuration.fortspinnung.voicing import Spread, voice_spreads
 
 
@@ -48,19 +49,20 @@ def render_prelude(
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
     offset just past its close. Every texture decision -- who leads, the
-    densities, the solo chords -- arrives compiled inside the plan; the
-    executor dispatches each step and resets the dialogue's memory whenever
-    the texture kind flips (static <-> dialogue). ``voiced`` (the voicing
-    spine, grammar Step 0; default False is byte-identical) voice-leads a
-    5-pitch spread across the WHOLE plan -- threaded through unsounded
-    stretches too, so every re-entry of the floor is voice-led -- and deepens
-    the static held floors into the 846 sustained dyad."""
+    densities, the solo chords, each chord's FIGURE (note value / rider, so
+    each step's span is its own, step_spans) -- arrives compiled inside the
+    plan; the executor dispatches each step and resets the dialogue's memory
+    whenever the texture kind flips (static <-> dialogue). ``voiced`` (the
+    voicing spine, grammar Step 0; default False is byte-identical)
+    voice-leads a 5-pitch spread across the WHOLE plan -- threaded through
+    unsounded stretches too, so every re-entry of the floor is voice-led --
+    and deepens the static held floors into the 846 sustained dyad."""
     assert plan, "an empty plan renders nothing -- compile a journey first"
-    span: Fraction = sum(head.rhythm, Fraction(0))
+    spans: tuple[Fraction, ...] = step_spans(plan, head)
     spreads: tuple[Spread, ...] | None = None if not voiced else voice_spreads(
         chords=tuple((pcs, root if pin is None else pin) for pcs, root, pin in
                      (step_chord(ps.step, key_pc=ps.key_pc, mode=ps.mode) for ps in plan)),
-        reg=reg)
+        reg=reg, spans=spans)
     st = PeriodThreads(octave_since=base)
     events: list[PeriodEvent] = []
     t: Fraction = base
@@ -69,9 +71,16 @@ def render_prelude(
             boundary_reset(st)
         events.extend(render_chord(
             i, ps.step, key_pc=ps.key_pc, mode=ps.mode, head=head, reg=reg,
-            onset=t, span=span, steps=len(plan), bass_intensity=ps.intensity,
+            onset=t, span=spans[i], steps=len(plan), bass_intensity=ps.intensity,
             lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
-            spread=None if spreads is None else spreads[i]))
-        t += span
+            spread=None if spreads is None else spreads[i], fig=ps.figure))
+        t += spans[i]
     events.extend(close_pac(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t))
     return events, t + CLOSE_DURATION
+
+
+def step_spans(plan: tuple[PlanStep, ...], head: HeadGesture) -> tuple[Fraction, ...]:
+    """Each step's whole-note span under its own figure -- the harmonic rhythm
+    follows the figure (an augmented chord lasts longer). The one clock the
+    executor and any window-based analysis share."""
+    return tuple(figure_span(ps.figure, head) for ps in plan)

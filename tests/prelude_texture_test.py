@@ -19,7 +19,7 @@ from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.period import PeriodThreads
 from figuration.fortspinnung.plan import compile_prelude
 from figuration.fortspinnung.plan_data import load_ending_lock
-from figuration.fortspinnung.prelude import boundary_reset
+from figuration.fortspinnung.prelude import boundary_reset, step_spans
 from figuration.fortspinnung.textures import LegTexture, leg_marks
 
 _ENGINE = load_engine("descending_fifths")
@@ -82,9 +82,17 @@ def check_boundary_reset_clears_only_dialogue_memory() -> None:
     assert st.prev_seat == 67 and st.prev_low == 48 and st.octave == 12
 
 
-def _low_counts(events: list[PeriodEvent], chords: int, span: Fraction) -> list[int]:
-    return [sum(1 for e in events if e.voice == 1 and i * span <= e.onset < (i + 1) * span)
-            for i in range(chords)]
+def _onsets(spans: tuple[Fraction, ...]) -> list[Fraction]:
+    out: list[Fraction] = [Fraction(0)]
+    for s in spans:
+        out.append(out[-1] + s)
+    return out
+
+
+def _low_counts(events: list[PeriodEvent], spans: tuple[Fraction, ...]) -> list[int]:
+    on = _onsets(spans)
+    return [sum(1 for e in events if e.voice == 1 and on[i] <= e.onset < on[i + 1])
+            for i in range(len(spans))]
 
 
 def check_pedal_rock_direction_is_geometric() -> None:
@@ -99,9 +107,9 @@ def check_pedal_rock_direction_is_geometric() -> None:
     for home, want in ((_G, {38, 50}), (_C, {43, 31})):
         events, plan, head, _ = compose_full_prelude(home=home, notes=5, repeats=2,
                                                      voiced=False)
-        span = sum(head.rhythm, Fraction(0))
+        on = _onsets(step_spans(plan, head))
         pedal = {e.midi for e in events if e.voice == 1
-                 and (len(plan) - 5) * span <= e.onset < len(plan) * span}
+                 and on[len(plan) - 5] <= e.onset < on[len(plan)]}
         assert pedal == want, f"home pc {home.pc}: lock pedal {sorted(pedal)}, want {sorted(want)}"
 
 
@@ -113,18 +121,19 @@ def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
     Rendered UNVOICED: this check pins the bare Tier-1 floor mechanics (the
     voiced dyad's depth is covered in prelude_voicing_test)."""
     events, plan, head, _ = compose_full_prelude(home=_C, notes=5, repeats=2, voiced=False)
-    span = sum(head.rhythm, Fraction(0))
-    counts = _low_counts(events, len(plan), span)
+    spans = step_spans(plan, head)
+    on = _onsets(spans)
+    counts = _low_counts(events, spans)
     assert plan[-1].solo and counts[-1] == 0, "the liquidation must bare the lead"
     pedal = [e.midi for e in events if e.voice == 1
-             and (len(plan) - 5) * span <= e.onset < len(plan) * span]
+             and on[len(plan) - 5] <= e.onset < on[len(plan)]]
     assert len({m % 12 for m in pedal}) == 1 and len(set(pedal)) == 2, (
         f"the lock must rock ONE pedal pitch class across two octaves, got {sorted(set(pedal))}"
     )
     uniform = (LegTexture(intensity="held", chords_per_lead=4),) * 5
     uni, uplan, uhead, _ = compose_full_prelude(home=_C, notes=5, repeats=2,
                                                 textures=uniform, voiced=False)
-    ucounts = _low_counts(uni, len(uplan), sum(uhead.rhythm, Fraction(0)))
+    ucounts = _low_counts(uni, step_spans(uplan, uhead))
     # low-lead dialogue chords carry the running figure in the low voice, so
     # even the uniform map shows {solo, answer, figure}; the approved map must
     # STRICTLY out-vary it (sparse answers + broken drive add densities).

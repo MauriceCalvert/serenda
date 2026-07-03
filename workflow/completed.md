@@ -30,6 +30,20 @@ work item (ornament plan realising the existing cadence TELLS as signs or
 written-out figures, sparse composed slurs, final fermata) is filed in
 workflow/todo.md. Worktree notation-polish still KEPT unpruned.
 
+## 2026-07-03 (22:20) — 8th-note figures removed by ruling; #0120 implemented
+
+ï»¿Operator ruling on the Tier-2 renders: the slowed 8th sections are "not
+bach, not baroque, not nice" -- REMOVED (consistent with the fantasia
+1/16-grid ruling). Production map back to CLASSIC on every leg; output
+verified BYTE-IDENTICAL (SHA256) to the ear-approved voiced renders, so no
+re-audition needed. The slot rider / magnitude model / contour-family
+mechanism stay in the package, tested and unwired (future: 16th-grid
+contour variety). Finding #0120 -> implemented: causes 1-2 built +
+ear-approved; cause 3 resolved by ruling (the uniform 16th lead IS the
+idiom; per-section rhythmic character is carried by the texture map). 62
+targeted tests green. Merging s/figure to master; next: finding #0121
+(accompaniment engines), per operator direction.
+
 ## 2026-07-03 (22:14) — A1 candidacy fix: dead-band hovering no longer sustains an excursion
 
 Operator flagged the invention's bar-1 RH bass-clef switch as ugly. Root
@@ -51,6 +65,25 @@ remaining clef changes are the piled-ledger tenor stretches (legitimate).
 All four PDFs refreshed in D:/Downloads/serenda-notation. 119 notation
 tests green; runtests.cmd still pending. Worktree serenda-wt/notation-polish
 KEPT unpruned (operator: "don't prune, we're not done").
+
+## 2026-07-03 (22:05) — Bars 9-15 nonsense fixed: 846 arpeggio family replaces the stuck turn
+
+ï»¿Operator ear-verdict on the Tier-2 renders: "nonsense at bars 9-15" (all 3).
+Diagnosis confirmed in the note data: bars 9-15 = the stillness leg; the slot
+rider re-seated the head's 4-note arc at the same anchor every chord, so the
+section was ONE tiny turn cell repeated ~15 times, barely moving (plus sour
+harmonic-minor neighbours exposed at the slow tempo). Root cause: a short
+per-chord cell must FOLLOW THE HARMONY, not the register anchor. Fix at
+source: StepFigure gained an optional contour-family `moves` pattern; the
+slow sections now ride the 846 STRAIGHT-UP ARPEGGIO (three rising thirds) --
+every cell sweeps its own chord (verified: A-C-E-A | A-D-F-A | B-D-G#-B...),
+adjacent cells differ with the wheel, all chord tones, no crossings. The
+drive leg's slower half gets the same rising stride before its 16th
+acceleration. Falsifiable tests added (family rises + follows harmony;
+moves-off-slot-rider and mis-sized patterns throw). 62 targeted tests green.
+Docs amended (spec, design section 7, grammar Step-1, finding note).
+Re-rendered D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid (same names).
+Still NOT merged: awaiting the re-audition.
 
 ## 2026-07-03 (22:05) — Notation page furniture: composer credit, instrument line, always-tempo, title air
 
@@ -127,6 +160,30 @@ PENDING: runtests.cmd (full suite incl. byte-identity guard) still needs a
 run before anyone leans on the corpus; targeted suites (165 notation tests +
 tempo/cadence) are green. maurice has diverged from master (9440848 cherry-
 picked here; b8b1491 remains maurice-only) -- operator reconciles.
+
+## 2026-07-03 (18:50) — Tier-2 first slice: metric-slot rider, per-section rhythm, acceleration
+
+ï»¿#0120 Cause 3, first slice, built on s/figure (the Tier-2 rhythm-bearing
+figure model): per-step StepFigure (grain / head-note count / rider) carried
+by the texture map; the chord span FOLLOWS the figure (harmonic rhythm
+broadens under augmentation, grammar axis 2). New slot_figure.py: the
+metric-slot rider on the DIATONIC ladder with interval magnitude respected
+(the +-2-rung collapse undone; a mined third vs a step now render
+differently, test-pinned against the classic rider which renders them
+identically); strong slots + final notes are chord tones by construction;
+weak slots admit only isolated stepwise passing/neighbour tones (R015-safe).
+Map: stillness leg = the head's 4-note opening arc in EIGHTHS over the dyad
+floor; drive leg = 8ths ACCELERATING to running 16ths at its midpoint; all
+other legs the approved 16th surface (CLASSIC rider byte-identical; S1
+golden green). Two red-then-green source fixes en route: the harpsichord
+drone rule reaches the dyad at augmented spans (a common inner tone across
+two half-note chords = a bar; likewise a bass-then-inner same-pitch chain)
+-- voice_spreads now keeps a floor-wide contiguity ledger. 61 targeted tests
+green incl. new prelude_figure_test.py (all-classic one-rhythm map = the
+rejected fixture). Docs updated same commit (spec, design section 7, grammar
+Step-1 status, finding note). Rendered
+D:/Downloads/full_prelude_rhythm_{C,Am,G}.mid. NOT merged: awaiting the
+operator's audition verdict. runtests.cmd still owed.
 
 ## 2026-07-03 (18:22) — Voicing spine (grammar Step 0): 846 dyad floors, walking inner line
 
