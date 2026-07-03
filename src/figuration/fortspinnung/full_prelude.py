@@ -92,7 +92,7 @@ def gated_head(*, journey: tuple[Key, ...], notes: int) -> HeadGesture:
 def compose_full_prelude(
     *, home: Key, journey: tuple[Key, ...] | None = None, notes: int = 5,
     repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
-    textures: tuple[LegTexture, ...] | None = None,
+    textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
 ) -> tuple[list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction]:
     """One full-length prelude: (events, plan, head, end-offset). The tour is
     ``grand_journey(home)`` unless a ``journey`` is given; the head is the
@@ -103,7 +103,10 @@ def compose_full_prelude(
     long enough to build, short enough not to dwell before the one arrival.
     ``textures`` (default the operator-approved ``_TOUR_TEXTURES`` map) gives
     each leg its own voice relationship -- a custom ``journey`` needs a map of
-    matching length (one LegTexture per leg plus the lock)."""
+    matching length (one LegTexture per leg plus the lock). ``voiced`` (the
+    grammar Step-0 spine, default on) deepens the held floors into the 846
+    sustained dyad -- the latent inner line; False renders the bare-root
+    floors of the pre-spine engine."""
     reg, lock = load_register(_REGISTER), load_ending_lock()
     tour = grand_journey(home) if journey is None else journey
     head = gated_head(journey=(*tour, home), notes=notes)  # home too: the PAC is in home
@@ -111,5 +114,6 @@ def compose_full_prelude(
         journey=tour, engine=load_engine(_ENGINE), lock=lock, repeats=repeats,
         final_repeats=final_repeats, solo_chords=solo_chords, lock_key=home,
         textures=_TOUR_TEXTURES if textures is None else textures)
-    events, end = render_prelude(plan=plan, head=head, reg=reg, base=Fraction(0))
+    events, end = render_prelude(plan=plan, head=head, reg=reg, base=Fraction(0),
+                                 voiced=voiced)
     return events, plan, head, end

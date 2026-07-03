@@ -196,7 +196,13 @@ Reaching 784/785 = Moves 1+3+5; reaching 775/779 = Moves 1+2+3+4+5.
 
 - **Step 0 — chord-voicing spine.** Replace bare-root emission with 5-pitch voiced
   spreads carrying a structural bass. Invisible alone; verify the soprano is
-  byte-identical. Unblocks Moves 1/2/5.
+  byte-identical. Unblocks Moves 1/2/5. **BUILT 2026-07-03**
+  (`figuration/fortspinnung/voicing.py`, on the planner path): p0 = the
+  pinned/root bass (byte-compatible with the held floor), p1 = the walking
+  structural tone capped under the figure's register, p2..p4 = the compact
+  upper stack reserved as Step-1's tone supply. First consumer: the held
+  floor as the 846 sustained dyad (`render_bass(spread=...)`); the soprano
+  and all default paths byte-identical (voiced=False / render_period).
 - **Step 1 — figuration grammar** (Move 3). Refactor the single mined contour into
   the metric-slot schedule + params; ship reproducing the current soprano
   byte-identically as the default, then expose the knobs. Deliver FREE and wide-leap

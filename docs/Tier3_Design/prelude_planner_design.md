@@ -459,6 +459,28 @@ does NOT fix (stated at proposal): the running line itself never slows —
 rhythm contrast between sections is the Tier-2 figure model; the answers have
 only two densities until the voicing spine (grammar Step 0).
 
+**Built 2026-07-03 (the voicing spine — grammar Step 0, the skipped
+foundation):** bare-root chord emission is replaced by a **voiced 5-pitch
+spread** per chord (`voicing.py`), voice-led across the whole piece: the
+bass exactly where the held floor already sat (byte-compatible), a
+**structural inner tone** strictly below the running line's register that
+walks by common tone or step around the wheel (grammar R1's "p1 walks by
+step" — on the descending-fifths wheel the walking line falls out of
+nearest-tone voice-leading, because the wheel is secretly two scales
+descending, §3b), and a three-tone upper stack reserved as the Tier-2 figure
+model's tone supply. What it sounds like (the one consumer wired now): every
+**held floor becomes the 846 sustained dyad** — the stillness section gains a
+quietly walking inner line above its long low notes, and the lock's
+alternating doorstep/home harmony is now HEARD inside the sustained floor
+over the rocking pedal, instead of existing only in the fast figuration.
+The pedal keeps its octave rock; on a chord where the lifted pedal would
+reach the inner tone, the inner tone yields (the pedal never leaps over its
+own line). Dialogue, sparse, broken and the running figure are untouched;
+`voiced=False` reproduces the pre-spine output byte-identically, and the
+production full prelude ships voiced (the ear-gate for this build). Cross-bar
+suspensions and the figure riding the spread's upper tones are the declared
+next consumers (grammar R2 / the Tier-2 build).
+
 Still open (unchanged by this build): the magnitude-respecting figure model
 (§10's flagged next build), and wiring preludes through the real compose()
 writer (the audition scaffold still serialises MIDI directly). The S1/S2
