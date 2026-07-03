@@ -54,6 +54,28 @@ run before anyone leans on the corpus; targeted suites (165 notation tests +
 tempo/cadence) are green. maurice has diverged from master (9440848 cherry-
 picked here; b8b1491 remains maurice-only) -- operator reconciles.
 
+## 2026-07-03 (18:22) — Voicing spine (grammar Step 0): 846 dyad floors, walking inner line
+
+ï»¿Grammar Step 0 (the skipped foundation), built on s/voicing: bare-root chord
+emission replaced by a voiced 5-pitch spread per chord (new voicing.py, pure
++ deterministic): p0 = pinned/root bass exactly where the held floor sat
+(byte-compatible), p1 = structural inner tone capped strictly below the
+running figure's floor (the same register law as the pedal rock), voice-led
+nearest-tone so the wheel yields the common-tone-or-step walking line (R1
+"p1 walks by step"), p2..p4 = compact upper stack reserved as the Tier-2
+figure model's tone supply (computed + tested, unsounded). One consumer
+wired: the held floor becomes the 846 sustained dyad (render_bass spread=),
+p0 keeps the octave rock, and the inner tone yields on chords where the
+lifted pedal would reach it (no leap-over). period.step_chord extracted as
+the one step->chord derivation; render_prelude gains voiced (default False =
+byte-identical); compose_full_prelude ships voiced=True (the ear-gate).
+Dialogue/sparse/broken/figure untouched; S1 golden + all default paths
+byte-identical. 56 targeted tests green incl. new prelude_voicing_test.py
+(cramped-register reject fixture; drone rule + crossing scans on the voiced
+render). Docs updated in the same commit (spec, design section 7, grammar
+Step-0 status). Rendered D:/Downloads/full_prelude_voiced_{C,Am,G}.mid.
+NOT merged: awaiting the operator's audition verdict.
+
 ## 2026-07-03 (18:01) — Pedal rock made geometric after ear verdict (no silly low D)
 
 ï»¿Operator ear verdict on the Tier-1 texture renders: "great"; one correction --

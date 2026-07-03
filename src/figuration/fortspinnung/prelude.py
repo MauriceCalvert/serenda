@@ -22,8 +22,10 @@ from figuration.fortspinnung.period import (
     PeriodThreads,
     close_pac,
     render_chord,
+    step_chord,
 )
 from figuration.fortspinnung.plan import PlanStep
+from figuration.fortspinnung.voicing import Spread, voice_spreads
 
 
 def boundary_reset(st: PeriodThreads) -> None:
@@ -42,14 +44,23 @@ def render_prelude(
     head: HeadGesture,
     reg: RegisterProfile,
     base: Fraction,
+    voiced: bool = False,
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
     offset just past its close. Every texture decision -- who leads, the
     densities, the solo chords -- arrives compiled inside the plan; the
     executor dispatches each step and resets the dialogue's memory whenever
-    the texture kind flips (static <-> dialogue)."""
+    the texture kind flips (static <-> dialogue). ``voiced`` (the voicing
+    spine, grammar Step 0; default False is byte-identical) voice-leads a
+    5-pitch spread across the WHOLE plan -- threaded through unsounded
+    stretches too, so every re-entry of the floor is voice-led -- and deepens
+    the static held floors into the 846 sustained dyad."""
     assert plan, "an empty plan renders nothing -- compile a journey first"
     span: Fraction = sum(head.rhythm, Fraction(0))
+    spreads: tuple[Spread, ...] | None = None if not voiced else voice_spreads(
+        chords=tuple((pcs, root if pin is None else pin) for pcs, root, pin in
+                     (step_chord(ps.step, key_pc=ps.key_pc, mode=ps.mode) for ps in plan)),
+        reg=reg)
     st = PeriodThreads(octave_since=base)
     events: list[PeriodEvent] = []
     t: Fraction = base
@@ -59,7 +70,8 @@ def render_prelude(
         events.extend(render_chord(
             i, ps.step, key_pc=ps.key_pc, mode=ps.mode, head=head, reg=reg,
             onset=t, span=span, steps=len(plan), bass_intensity=ps.intensity,
-            lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st))
+            lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
+            spread=None if spreads is None else spreads[i]))
         t += span
     events.extend(close_pac(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t))
     return events, t + CLOSE_DURATION

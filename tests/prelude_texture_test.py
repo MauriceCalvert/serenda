@@ -93,9 +93,12 @@ def check_pedal_rock_direction_is_geometric() -> None:
     figure's floor (52 for this register), else DOWN: D pedal 38<->50 (up),
     G pedal 43<->31 (down, 846's low G). Falsifiable both ways: an
     unconditional -12 re-admits D1=26; an unconditional +12 re-admits G3=55
-    above the figure's dives."""
+    above the figure's dives. Rendered UNVOICED: this check pins the pedal
+    pitch pair itself (the voiced dyad adds the inner tone -- covered in
+    prelude_voicing_test)."""
     for home, want in ((_G, {38, 50}), (_C, {43, 31})):
-        events, plan, head, _ = compose_full_prelude(home=home, notes=5, repeats=2)
+        events, plan, head, _ = compose_full_prelude(home=home, notes=5, repeats=2,
+                                                     voiced=False)
         span = sum(head.rhythm, Fraction(0))
         pedal = {e.midi for e in events if e.voice == 1
                  and (len(plan) - 5) * span <= e.onset < len(plan) * span}
@@ -106,8 +109,10 @@ def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
     """The approved map yields >= 3 distinct accompaniment densities across
     sections; the lock's pedal is ONE pitch class rocked over two octaves and
     the last doorstep chord is the lead utterly alone. The uniform map --
-    #0120's cookie-cutter -- is the rejected fixture: one density everywhere."""
-    events, plan, head, _ = compose_full_prelude(home=_C, notes=5, repeats=2)
+    #0120's cookie-cutter -- is the rejected fixture: one density everywhere.
+    Rendered UNVOICED: this check pins the bare Tier-1 floor mechanics (the
+    voiced dyad's depth is covered in prelude_voicing_test)."""
+    events, plan, head, _ = compose_full_prelude(home=_C, notes=5, repeats=2, voiced=False)
     span = sum(head.rhythm, Fraction(0))
     counts = _low_counts(events, len(plan), span)
     assert plan[-1].solo and counts[-1] == 0, "the liquidation must bare the lead"
@@ -117,7 +122,8 @@ def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
         f"the lock must rock ONE pedal pitch class across two octaves, got {sorted(set(pedal))}"
     )
     uniform = (LegTexture(intensity="held", chords_per_lead=4),) * 5
-    uni, uplan, uhead, _ = compose_full_prelude(home=_C, notes=5, repeats=2, textures=uniform)
+    uni, uplan, uhead, _ = compose_full_prelude(home=_C, notes=5, repeats=2,
+                                                textures=uniform, voiced=False)
     ucounts = _low_counts(uni, len(uplan), sum(uhead.rhythm, Fraction(0)))
     # low-lead dialogue chords carry the running figure in the low voice, so
     # even the uniform map shows {solo, answer, figure}; the approved map must

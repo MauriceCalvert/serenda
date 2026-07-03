@@ -130,17 +130,42 @@ note (F#) diatonically.
   keys stepping by `semitones` per repetition (Monte +2, Fonte -2), expressed
   as PlanSteps in each visited key. For hops the wheel cannot bend to (§4d).
 
+### voicing.py — the chord-voicing spine (grammar Step 0 / R1)
+- `Spread(NamedTuple)`: `p0 < p1 < p2 < p3 < p4` — one chord's voiced 5-pitch
+  spread. `p0` = the pinned-or-root pitch class in the held-bass register
+  (exactly the S1 held pitch — byte-compatible); `p1` = the STRUCTURAL inner
+  tone, strictly below the running figure's floor
+  (`soprano_anchor - ladder_half`, the same register law that directs the
+  pedal rock); `p2..p4` = the compact chord-tone stack above `p1` — the
+  Tier-2 figure model's declared tone supply, computed and tested but not yet
+  sounded.
+- `voice_spreads(*, chords, reg) -> tuple[Spread, ...]` — pure, voice-led
+  left to right: `p1` is the chord tone nearest its predecessor (ties
+  downward; seeded at `bass_anchor`), which on the descending-fifths wheel
+  yields the common-tone-or-step walking line of grammar R1 ("p1 walks by
+  step"). Threads through UNSOUNDED chords too, so every re-entry of the
+  voiced floor is voice-led. Throws when no chord tone fits between the bass
+  and the figure floor (L021, names the register fix).
+- Consumption today: `bass.render_bass(spread=...)` deepens the HELD floor
+  into the 846 sustained dyad `(p0, p1)` — p0 keeps the pedal-octave
+  oscillation; the inner tone is omitted on any chord where the lifted pedal
+  would reach it (the pedal never leaps over its own inner line). Sparse /
+  broken / dialogue / the figure are untouched. Cross-bar suspensions remain
+  a later consumer (grammar R2; escalation: the Tier-2 figure model).
+
 ### prelude.py — the executor (deterministic, A005)
-- `render_prelude(*, plan, head, reg, base) -> tuple[list[PeriodEvent],
-  Fraction]` — one loop over `plan` calling `period.render_chord` (the
-  existing per-chord renderer, made public) with each step's
-  key/mode/intensity/`lead_high`/`solo` (2026-07-03: `chords_per_lead`
-  removed — every texture decision arrives compiled inside the plan); then
-  `period.close_pac` in the final key — the held tonic with the SOPRANO ON THE
-  TONIC pc (a true perfect arrival; `close_tonic`'s nearest-anchor rung may
-  land on the fifth and stays as the S1-golden placeholder). Threads
-  `PeriodThreads` across the whole stream; register arch spans the full plan
-  (`steps=len(plan)`).
+- `render_prelude(*, plan, head, reg, base, voiced=False) ->
+  tuple[list[PeriodEvent], Fraction]` — one loop over `plan` calling
+  `period.render_chord` (the existing per-chord renderer, made public) with
+  each step's key/mode/intensity/`lead_high`/`solo` (2026-07-03:
+  `chords_per_lead` removed — every texture decision arrives compiled inside
+  the plan); then `period.close_pac` in the final key — the held tonic with
+  the SOPRANO ON THE TONIC pc (a true perfect arrival; `close_tonic`'s
+  nearest-anchor rung may land on the fifth and stays as the S1-golden
+  placeholder). Threads `PeriodThreads` across the whole stream; register
+  arch spans the full plan (`steps=len(plan)`). `voiced` (2026-07-03, the
+  Step-0 spine; default False byte-identical) computes `voice_spreads` over
+  the whole plan via `period.step_chord` and hands each chord its spread.
 - `boundary_reset(st)` — at every texture-kind flip (static <-> dialogue) the
   executor clears the dialogue's threaded memory (`prev_foll`/`prev_lead`/
   `prev_high`): a dialogue section never voice-leads from notes heard under a
@@ -157,9 +182,13 @@ note (F#) diatonically.
   key): clears the gate in all, and among those maximises the weakest key's
   `distinct + turns` margin. Throws when none does (L021).
 - `compose_full_prelude(*, home, journey=None, notes=5, repeats=3,
-  final_repeats=2, solo_chords=3, textures=None) -> (events, plan, head,
-  end)` — compiles the tour with `lock_key=home` so home is tonicised only at
-  the PAC; interior legs spin `repeats`, the dominant approach `final_repeats`.
+  final_repeats=2, solo_chords=3, textures=None, voiced=True) -> (events,
+  plan, head, end)` — compiles the tour with `lock_key=home` so home is
+  tonicised only at the PAC; interior legs spin `repeats`, the dominant
+  approach `final_repeats`. `voiced` (2026-07-03, the Step-0 spine, ON by
+  default here — the production composer is where the depth is exposed and
+  ear-gated) deepens the held floors into the 846 dyad; False = the bare
+  pre-spine floors.
   The "no cadence but the PAC" guarantee: the tour ends on the dominant, its
   closing tonic is dropped (ends on V/V), and the lock (V7 of home over the
   dominant pedal) makes the one arrival -- there is no interior V-I onto home.
@@ -226,7 +255,14 @@ repro golden and all existing tests stay byte-identical.
 and `solo: bool` instead of `chords_per_lead`/`solo_chords` — the swap
 schedule and solo policy are the CALLER's (piece-global in `render_period`,
 which computes them at its call site byte-identically; compiled per step in
-the planner). `_pedal_octave`'s rock direction is GEOMETRIC: the figure's
+the planner).
+
+2026-07-03 (Step-0 spine): `step_chord(step, *, key_pc, mode) -> (pcs, root,
+pin)` extracted as the ONE step-to-chord derivation (render_chord and the
+executor's spread builder share it, A007); `render_chord` and `_static_chord`
+thread an optional `spread` down to `render_bass` (default None —
+byte-identical; `render_period` never passes one, so the S1/S2 paths are
+untouched by construction). `_pedal_octave`'s rock direction is GEOMETRIC: the figure's
 ladder is centred at `arch_anchor >= soprano_anchor` (the arch only raises),
 so the figure never sounds below `soprano_anchor - ladder_half`; the pedal
 rocks UP exactly when its upper octave stays strictly below that floor, else
@@ -279,6 +315,16 @@ committed on `s/prelude-planner`, not merged).
   pitch class rocked over two octaves, the last doorstep chord is lead-alone;
   negative musical: the UNIFORM map (#0120's cookie-cutter) is strictly
   out-varied.
+- `prelude_voicing_test.py` (Step-0 spine) — technical: spreads are
+  ascending chord-member stacks, p0 on the pinned/root bass pitch, p1
+  strictly under the figure floor, deterministic; the p1 line walks the wheel
+  by common tone or near-step; negative technical REJECT FIXTURE: a register
+  whose figure floor meets the bass throws naming the fix; musical: the
+  voiced full prelude's held floors are true dyads with a MOVING inner line,
+  and the knob is not inert (voiced vs bare bytes differ); negative musical:
+  on the voiced render no voice crossing on the 16th grid, the inner tone is
+  never leapt over by the lifted pedal, and no pitch sounds contiguously for
+  a bar (the drone rule survives the dyad).
 - Existing guards re-run green: `fortspinnung_reproduction_test.py` (byte
   identity), `fortspinnung_opening_test.py`, `fortspinnung_engine_library_test.py`.
 

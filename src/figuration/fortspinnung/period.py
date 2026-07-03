@@ -24,6 +24,7 @@ from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, ride_figure, seat_on_pc
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.scale import chord_pcs, degree_pc, step_below, triad
+from figuration.fortspinnung.voicing import Spread
 
 CLOSE_DURATION: Fraction = Fraction(1, 2)   # S1 placeholder tonic / the planner's PAC hold
 _BAR_WHOLE: Fraction = Fraction(1)          # a 4/4 bar -- the pedal-oscillation grain
@@ -75,6 +76,17 @@ def _pedal_octave(
     return octave, octave_since
 
 
+def step_chord(
+    step: EngineStep, *, key_pc: int, mode: str,
+) -> tuple[frozenset[int], int, int | None]:
+    """The chord a circle step sounds in ``(key_pc, mode)``: its pitch
+    classes, root pc, and pinned-bass pc (None when the bass is free). The
+    ONE derivation both the per-chord renderer and the voicing spine use."""
+    pcs, root = chord_pcs(key_pc, mode, step.degree, seventh=step.seventh)
+    pin: int | None = None if step.bass is None else degree_pc(key_pc, mode, step.bass)
+    return pcs, root, pin
+
+
 def _static_chord(
     *,
     head: HeadGesture,
@@ -90,6 +102,7 @@ def _static_chord(
     follow_from: int | None,
     pin_from: int | None,
     held_octave: int,
+    spread: Spread | None,
 ) -> tuple[list[PeriodEvent], int, int | None]:
     """The non-dialogue chord: the soprano runs the figure over a bass at
     ``bass_intensity`` density (the S1/S2 static texture); returns the events,
@@ -98,7 +111,8 @@ def _static_chord(
     pinned bass pitch class (inversions / stepwise lines / pedals); ``solo``
     drops the bass entirely (the opening flourish); ``follow_from``/``pin_from``
     transpose the seats a diatonic step below the previous chord's (the
-    rosalia); ``held_octave`` oscillates a held pedal by the octave per bar."""
+    rosalia); ``held_octave`` oscillates a held pedal by the octave per bar;
+    ``spread`` (the voicing spine) deepens a held floor into the 846 dyad."""
     mids, durs = ride_figure(head, pcs, anchor, reg, follow_from=follow_from)
     events: list[PeriodEvent] = []
     t: Fraction = onset
@@ -109,7 +123,7 @@ def _static_chord(
         return events, mids[0], None
     bass_events = render_bass(
         intensity=bass_intensity, pcs=pcs, root_pc=root, reg=reg, onset=onset, span=span,
-        pin_pc=pin_pc, pin_from=pin_from, held_octave=held_octave,
+        pin_pc=pin_pc, pin_from=pin_from, held_octave=held_octave, spread=spread,
     )
     return events + bass_events, mids[0], bass_events[0].midi
 
@@ -159,7 +173,7 @@ def render_chord(
     i: int, step: EngineStep, *, key_pc: int, mode: str, head: HeadGesture,
     reg: RegisterProfile, onset: Fraction, span: Fraction, steps: int,
     bass_intensity: str, lead_high: bool | None, follower: str,
-    solo: bool, st: PeriodThreads,
+    solo: bool, st: PeriodThreads, spread: Spread | None = None,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
@@ -167,10 +181,11 @@ def render_chord(
     see _pedal_octave). DIALOGUE (``lead_high`` set): the carrier-swap trade with
     that voice leading -- the swap schedule is the CALLER's policy (piece-global
     in render_period, leg-local in the planner's texture map). ``solo`` renders
-    the lead alone (the opening flourish / the liquidation tail)."""
+    the lead alone (the opening flourish / the liquidation tail). ``spread``
+    (the voicing spine; None = the bare-root S1 behaviour, byte-identical)
+    deepens a static held floor into the 846 dyad."""
     anchor: int = arch_anchor(reg, i, steps)
-    pcs, root = chord_pcs(key_pc, mode, step.degree, seventh=step.seventh)
-    pin: int | None = None if step.bass is None else degree_pc(key_pc, mode, step.bass)
+    pcs, root, pin = step_chord(step, key_pc=key_pc, mode=mode)
     this_bass_pc: int = root if pin is None else pin
     if lead_high is None:
         if not solo:
@@ -181,7 +196,7 @@ def render_chord(
             bass_intensity=bass_intensity, pin_pc=pin, solo=solo,
             follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
             pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
-            held_octave=0 if solo else st.octave,
+            held_octave=0 if solo else st.octave, spread=spread,
         )
         st.prev_bass_pc = None if solo else this_bass_pc
     else:

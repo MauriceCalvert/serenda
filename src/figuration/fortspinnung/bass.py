@@ -27,6 +27,7 @@ from fractions import Fraction
 from figuration.fortspinnung.engine import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, seat_on_pc
+from figuration.fortspinnung.voicing import Spread
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
 # Note counts per chord for the fixed intensities; ``running`` fills the grid.
@@ -97,6 +98,7 @@ def render_bass(
     pin_pc: int | None = None,
     pin_from: int | None = None,
     held_octave: int = 0,
+    spread: Spread | None = None,
 ) -> list[PeriodEvent]:
     """The bass events under one chord over ``[onset, onset+span)`` at the given
     ``intensity``. ``held`` reproduces the S1 sustained root exactly; the
@@ -112,13 +114,30 @@ def render_bass(
     alternates it per bar when the held pitch would otherwise drone unchanged
     for a whole bar -- a harpsichord pedal cannot sustain, so it re-sounds as a
     two-octave oscillation (operator ruling 2026-07-02: "a drone cannot remain
-    the same pitch over a whole bar")."""
+    the same pitch over a whole bar").
+
+    ``spread`` (the voicing spine, grammar Step 0) deepens the HELD floor into
+    the 846 sustained dyad: the bass ``p0`` (oscillated as above) plus the
+    structural inner tone ``p1`` -- the latent walking line. When the
+    oscillation lifts ``p0`` to or above ``p1``, the inner tone is omitted for
+    that chord (the pedal must never leap over its own inner line). Other
+    intensities ignore the spread; None (default) is byte-identical."""
     assert intensity in INTENSITIES, (
         f"bass intensity must be one of {list(INTENSITIES)}, got {intensity!r}"
     )
     if intensity == "held":
         pc: int = root_pc if pin_pc is None else pin_pc
-        return [PeriodEvent(onset, span, pc + reg.bass_base + held_octave, 1)]
+        if spread is None:
+            return [PeriodEvent(onset, span, pc + reg.bass_base + held_octave, 1)]
+        assert spread.p0 % 12 == pc, (
+            f"spread bass pc {spread.p0 % 12} disagrees with the chord's "
+            f"pinned/root pc {pc} -- the caller voiced a different chord"
+        )
+        low: int = spread.p0 + held_octave
+        dyad = [PeriodEvent(onset, span, low, 1)]
+        if spread.p1 > low:
+            dyad.append(PeriodEvent(onset, span, spread.p1, 1))
+        return dyad
     count: int = _sixteenths(span) if intensity == "running" else _FIXED_COUNT[intensity]
     durations: list[Fraction] = _distribute(span, count)
     pitches: list[int] = _broken_pitches(pcs, reg, count, direction, pin_pc, pin_from)
