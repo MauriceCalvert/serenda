@@ -5,7 +5,7 @@ severity: medium
 scope: src/figuration/fortspinnung/bass.py, period.py, prelude.py, full_prelude.py, engines.yaml
 rules: [A003, A005, R015, D013]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Accompaniment engines: walking bass, pulsing/ornamented pedal, suspension chains
@@ -145,3 +145,27 @@ with the dialogue answer's stretch starts -- already present in the
 operator-approved renders (C=1/Am=4/G=2) at the same order as the engine map
 (3/4/5). Filed as finding #0122 rather than contorting the bass into
 octave-displaced dodges.
+
+## Resolution
+
+- **Engines 1-2** (walking / pulse / ornament): built as above and
+  EAR-APPROVED 2026-07-03 ("all 3 are excellent"), with the requested
+  cadence wind-down implemented the same day (the lock grew to nine steps,
+  pulse settling to the dyad via `LegTexture.settle_to`).
+- **Engine 3** (suspension chains): built 2026-07-03 on the voicing spine
+  (audition waived by the operator -- "skip auditions"). The chain rides the
+  spread's inner tone: `LegTexture(suspend=True)` (dyad floors only) marks
+  alternating ANCHOR (the chord's third) / HOLD (the previous tone kept)
+  steps; HOLD chords gain the `seventh` flag, so on the descending-fifths
+  pairing the held tone IS the new chord's prepared seventh (3rd-of-j ==
+  7th-of-j+1, degree arithmetic), sounding a 7th over the root and falling
+  by step to the next anchor's third -- the chained sevenths of Corelli/846,
+  R015-clean by construction. The chain is OPPORTUNISTIC: the drone ledger
+  and the zigzagging bass-octave window outrank it (a geometrically
+  impossible hold re-anchors, never fakes -- test-pinned dichotomy). En
+  route the inner voice's ceiling tightened from the worst-case global cap
+  to the EXACT per-chord figure floor (`arch_anchor(i) - ladder_half`,
+  voice_spreads ``floors``), widening the mid-piece band the chain lives
+  in. Shipped map: the stillness leg suspends over its ornamented pedal.
+  Fuller chains (unbroken, or in the soprano register) belong to the
+  3-voice / figure-model future.

@@ -13,7 +13,7 @@ keeps spinning, and even it drops the circle's closing tonic so the lock's
 final V7 makes the single arrival (the held-tonic close the executor appends).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from figuration.fortspinnung.engine import Engine, EngineStep
 from figuration.fortspinnung.keys import Key
@@ -45,6 +45,7 @@ class PlanStep:
     lead_high: bool | None
     solo: bool
     figure: StepFigure
+    suspend: str | None    # the chain role: "anchor" / "hold" / None (#0121 Engine 3)
 
 
 def _spin(circle: tuple[EngineStep, ...], repeats: int) -> list[EngineStep]:
@@ -145,8 +146,13 @@ def compile_prelude(
     marks = step_marks(lens=lens, lock_start=lock_start, chords_per_lead=chords_per_lead,
                        textures=textures, solo_chords=solo_chords)
     return tuple(
-        PlanStep(key_pc=key.pc, mode=key.mode, step=s,
-                 intensity=m[0], lead_high=m[1], solo=m[2], figure=m[3])
+        PlanStep(key_pc=key.pc, mode=key.mode,
+                 # a HOLD step sounds the held inner tone as its chord's
+                 # SEVENTH -- flag it so the tone is a chord member (the
+                 # prepared suspension is real harmony, R015-clean; the
+                 # figure's ladder gains the 7th colour with it)
+                 step=replace(s, seventh=True) if m[4] == "hold" else s,
+                 intensity=m[0], lead_high=m[1], solo=m[2], figure=m[3], suspend=m[4])
         for (key, s), m in zip(keyed, marks)
     )
 
@@ -161,6 +167,6 @@ def compile_connector(*, connector: Connector, to_key: Key) -> tuple[PlanStep, .
     for r, mode in enumerate(connector.modes):
         pc = (to_key.pc - connector.semitones * (n - 1 - r)) % 12
         steps.extend(PlanStep(key_pc=pc, mode=mode, step=s, intensity="held",
-                              lead_high=None, solo=False, figure=CLASSIC)
+                              lead_high=None, solo=False, figure=CLASSIC, suspend=None)
                      for s in connector.cell)
     return tuple(steps)

@@ -20,6 +20,7 @@ from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.period import (
     CLOSE_DURATION,
     PeriodThreads,
+    arch_anchor,
     close_pac,
     render_chord,
     step_chord,
@@ -62,7 +63,9 @@ def render_prelude(
     spreads: tuple[Spread, ...] | None = None if not voiced else voice_spreads(
         chords=tuple((pcs, root if pin is None else pin) for pcs, root, pin in
                      (step_chord(ps.step, key_pc=ps.key_pc, mode=ps.mode) for ps in plan)),
-        reg=reg, spans=spans)
+        reg=reg, spans=spans, suspends=tuple(ps.suspend for ps in plan),
+        floors=tuple(arch_anchor(reg, i, len(plan)) - reg.ladder_half
+                     for i in range(len(plan))))
     st = PeriodThreads(octave_since=base)
     events: list[PeriodEvent] = []
     t: Fraction = base

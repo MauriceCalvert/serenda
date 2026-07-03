@@ -43,7 +43,9 @@ _MINOR_TOUR: tuple[tuple[int, str], ...] = ((3, "major"), (4, "minor"), (5, "min
 # One LegTexture per tour leg, the lock's last: the home leg keeps the
 # invention solo-and-answer dialogue; the first station drops to the lead
 # over a LIVING still floor -- the ornamented pedal (a written lower mordent
-# at each low attack, then the sustained dyad; the 926 resting-voice drone);
+# at each low attack, then the sustained dyad; the 926 resting-voice drone)
+# whose inner tone SUSPENDS (#0121 Engine 3: thirds held over each
+# fifths-change as prepared sevenths, falling by step -- chained sevenths);
 # the second trades again, quicker and with busier answers (each dialogue
 # leg's swap phase is LEG-LOCAL); the dominant leg drives over a WALKING
 # bass -- a directed continuo line that steps from root to root instead of
@@ -56,9 +58,12 @@ _MINOR_TOUR: tuple[tuple[int, str], ...] = ((3, "major"), (4, "minor"), (5, "min
 # 8th-note figures were auditioned and REMOVED (operator ruling 2026-07-03,
 # "not bach, not baroque, not nice"; cf. the fantasia 1/16-grid ruling).
 # The slot-figure machinery remains available, UNWIRED.
+# The stillness leg SUSPENDS (#0121 Engine 3): its floor's inner tone rides
+# the chained-sevenths line -- the third held over each fifths-change as the
+# prepared seventh, falling by step -- over the ornamented pedal.
 _TOUR_TEXTURES: tuple[LegTexture, ...] = (
     LegTexture(intensity="held", chords_per_lead=4),
-    LegTexture(intensity="ornament"),
+    LegTexture(intensity="ornament", suspend=True),
     LegTexture(intensity="sparse", chords_per_lead=3),
     LegTexture(intensity="walking"),
     LegTexture(intensity="pulse", settle_to="held", solo_tail=1),

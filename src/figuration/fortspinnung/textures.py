@@ -28,10 +28,15 @@ _ARCH_STATIC: tuple[str, ...] = tuple(i for i in INTENSITIES if i != "running")
 # accompaniment engines (walking / pulse / ornament) -- what a LegTexture may
 # select; the engines are texture choices, not arch rungs.
 STATIC_INTENSITIES: tuple[str, ...] = _ARCH_STATIC + MODES
-# One per-step texture mark: (intensity, lead_high, solo, figure).
+# Floors that SUSTAIN the voicing spine's inner tone (the dyad) -- the only
+# textures a suspension chain can ride (#0121 Engine 3).
+_DYAD_FLOORS: tuple[str, ...] = ("held", "ornament", "pulse")
+# One per-step texture mark: (intensity, lead_high, solo, figure, suspend).
 # ``lead_high`` None renders static; True/False names the dialogue's leading
-# voice at that chord; ``figure`` is the chord's StepFigure realisation.
-StepMark = tuple[str, bool | None, bool, StepFigure]
+# voice at that chord; ``figure`` is the chord's StepFigure realisation;
+# ``suspend`` is the chain role: "anchor" (take the third) / "hold" (keep the
+# previous inner tone -- the prepared seventh) / None.
+StepMark = tuple[str, bool | None, bool, StepFigure, str | None]
 
 
 @dataclass(frozen=True)
@@ -51,6 +56,7 @@ class LegTexture:
     figure: StepFigure = CLASSIC
     accel_to: StepFigure | None = None
     settle_to: str | None = None
+    suspend: bool = False
 
     def __post_init__(self) -> None:
         trading = self.chords_per_lead is not None
@@ -71,6 +77,10 @@ class LegTexture:
             "slot/augmented figures are static-texture only -- a dialogue leg "
             "rides the classic 16th surface (the answer machinery expects it)"
         )
+        assert not self.suspend or self.intensity in _DYAD_FLOORS, (
+            f"suspensions ride the sustained inner tone, so suspend=True needs a "
+            f"dyad-bearing floor {list(_DYAD_FLOORS)}, got {self.intensity!r}"
+        )
 
 
 def leg_marks(tx: LegTexture, leg_len: int) -> list[StepMark]:
@@ -86,7 +96,9 @@ def leg_marks(tx: LegTexture, leg_len: int) -> list[StepMark]:
     return [(tx.intensity if tx.settle_to is None or j < leg_len // 2 else tx.settle_to,
              None if tx.chords_per_lead is None else lead_is_high(j, tx.chords_per_lead),
              j >= leg_len - tx.solo_tail,
-             tx.figure if tx.accel_to is None or j < leg_len // 2 else tx.accel_to)
+             tx.figure if tx.accel_to is None or j < leg_len // 2 else tx.accel_to,
+             None if not tx.suspend or j == leg_len - 1   # never the bend/last step
+             else ("anchor" if j % 2 == 0 else "hold"))
             for j in range(leg_len)]
 
 
@@ -115,7 +127,7 @@ def step_marks(
         ladder = FOLLOWER_INTENSITIES if chords_per_lead is not None else _ARCH_STATIC
         return [(_arch(i, lock_start, total, ladder),
                  None if chords_per_lead is None else lead_is_high(i, chords_per_lead),
-                 i < solo_chords, CLASSIC) for i in range(total)]
+                 i < solo_chords, CLASSIC, None) for i in range(total)]
     assert chords_per_lead is None, (
         "with a texture map the swap cadence lives per leg "
         "(LegTexture.chords_per_lead) -- do not also pass a global chords_per_lead"
@@ -129,5 +141,5 @@ def step_marks(
         f"got solo_chords={solo_chords}"
     )
     flat = [m for tx, n in zip(textures, lens) for m in leg_marks(tx, n)]
-    return [(ints, lead, solo or i < solo_chords, fig)
-            for i, (ints, lead, solo, fig) in enumerate(flat)]
+    return [(ints, lead, solo or i < solo_chords, fig, susp)
+            for i, (ints, lead, solo, fig, susp) in enumerate(flat)]

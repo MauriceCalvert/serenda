@@ -526,6 +526,29 @@ grid throughout; what varies per section is who the low voice IS. Engine 3
 (suspension chains) is now unblocked by the voicing spine and remains the
 next build; seat-seam parallels are the shared residual (finding #0122).
 
+**Built 2026-07-03 (Engine 3 — the suspension chain; audition waived by the
+operator):** the stillness section's inner line now *suspends*: its tone is
+the chord's third, **held across the fifths-change as the new chord's
+prepared seventh** — a true dissonance leaning on the beat — then falling by
+step to the next third, chord after chord (the chained sevenths of Corelli
+and of BWV 846's approach). Mechanically it is one flag on the texture map
+(`suspend=True`, dyad floors only): the compiler marks alternating
+anchor/hold roles and gives hold chords their seventh (so the figure gains
+the 7th colour too), and the voicing spine's inner-tone rule keeps the held
+pitch instead of moving. The chain is honest about geometry: where the
+bass's own octave window climbs over the chain tone, or the harpsichord
+drone rule would be breached, the chain re-anchors rather than fake a
+suspension. The inner voice's ceiling also tightened to the exact per-chord
+figure floor (the arch only raises the figure, so the mid-piece band widens
+— precisely where the suspended legs live). Unbroken chains, and chains in
+the soprano register, belong to the ≥3-voice / figure-model future.
+
+Filed the same day: **#0123** (interior legs spin verbatim laps — the
+external review's "engine-writing" critique, with candidate lap-variety
+mechanisms) and **#0124** (preludes bypass compose(): no humanisation, no
+.note, no engraving — the wiring scope, including the modulating
+HarmonicGrid design question that deferred it).
+
 Still open (unchanged by this build): wiring preludes through the real
 compose() writer (the audition scaffold still serialises MIDI directly). The
 S1/S2 `render_period` path — including its placeholder close — is untouched

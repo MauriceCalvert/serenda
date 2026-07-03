@@ -37,7 +37,8 @@ class Spread(NamedTuple):
 
 def voice_spreads(
     *, chords: Sequence[tuple[frozenset[int], int]], reg: RegisterProfile,
-    spans: Sequence[Fraction],
+    spans: Sequence[Fraction], suspends: Sequence[str | None] | None = None,
+    floors: Sequence[int] | None = None,
 ) -> tuple[Spread, ...]:
     """The voice-led spread stream for ``chords`` (each ``(pcs, bass_pc)``
     with ``bass_pc`` the pinned-or-root pitch class; ``spans`` each chord's
@@ -48,15 +49,33 @@ def voice_spreads(
     EXCEPT where keeping a common tone would let the inner pitch sound a
     full bar (the harpsichord drone rule): there it steps to the nearest
     DIFFERENT chord tone instead, free to return next chord (move and
-    return, the rule's own shape)."""
+    return, the rule's own shape).
+
+    ``suspends`` (#0121 Engine 3) marks the SUSPENSION CHAIN: an "anchor"
+    step takes the chord's THIRD (nearest the thread); a "hold" step KEEPS
+    the previous inner tone -- which on a descending-fifths pair is exactly
+    the new chord's seventh (prepared), later falling by step to the next
+    anchor's third: the chained 7ths of the Corelli/846 idiom, R015-clean by
+    construction. The drone ledger outranks the chain (a blocked hold falls
+    to the nearest legal tone and the chain re-anchors); so does the bass --
+    when the zigzagging root window climbs over the chain tone, the hold is
+    geometrically impossible and the chain re-anchors (an OPPORTUNISTIC
+    chain, not a guaranteed one).
+
+    ``floors`` (per-chord figure floors, ``arch_anchor(i) - ladder_half``)
+    tighten the worst-case global cap to the EXACT no-crossing bound: the
+    register arch only ever raises the figure, so mid-piece the inner band
+    widens -- which is precisely where suspended legs live."""
     assert len(chords) == len(spans), f"{len(chords)} chords vs {len(spans)} spans"
-    floor: int = reg.soprano_anchor - reg.ladder_half
+    assert suspends is None or len(suspends) == len(chords), "one suspend mark per chord"
+    assert floors is None or len(floors) == len(chords), "one figure floor per chord"
     out: list[Spread] = []
     prev1: int | None = None
     runs: dict[int, Fraction] = {}   # contiguous sounding time per FLOOR pitch (p0/p1)
     for j, ((pcs, bass_pc), span) in enumerate(zip(chords, spans)):
         assert pcs and all(0 <= pc < 12 for pc in pcs), f"bad chord pcs {pcs!r}"
         assert bass_pc % 12 in pcs, f"bass pc {bass_pc} is not a member of {sorted(pcs)}"
+        floor: int = (reg.soprano_anchor - reg.ladder_half) if floors is None else floors[j]
         p0: int = bass_pc + reg.bass_base
         nxt0: int | None = chords[j + 1][1] + reg.bass_base if j + 1 < len(chords) else None
         cands = [p for p in range(p0 + 1, floor) if p % 12 in pcs]
@@ -77,10 +96,28 @@ def voice_spreads(
             f"would drone a full bar -- widen the register gap"
         )
         target: int = reg.bass_anchor if prev1 is None else prev1
-        p1: int = min(ok, key=lambda p: (abs(p - target), p))
+        mark = None if suspends is None else suspends[j]
+        p1: int = _inner_tone(ok, target, mark, prev1, bass_pc)
         uppers = [p for p in range(p1 + 1, p1 + _UPPER_SEARCH_SEMITONES) if p % 12 in pcs][:3]
         assert len(uppers) == 3, f"chord {sorted(pcs)} yields no 3-tone stack above {p1}"
         out.append(Spread(p0, p1, *uppers))
         runs = {p: runs.get(p, Fraction(0)) + span for p in (p0, p1)}
         prev1 = p1
     return tuple(out)
+
+
+def _inner_tone(
+    ok: list[int], target: int, mark: str | None, prev1: int | None, bass_pc: int,
+) -> int:
+    """The inner tone among the drone-legal candidates ``ok``: a "hold" keeps
+    ``prev1`` (the prepared suspension) when it is legal and chordal; an
+    "anchor" prefers the chord's THIRD (3-4 semitones over the root) nearest
+    the thread; otherwise -- and whenever the chain's premise fails -- the
+    nearest tone (ties downward, the plain voice-led floor)."""
+    if mark == "hold" and prev1 is not None and prev1 in ok:
+        return prev1
+    pool = ok
+    if mark == "anchor":
+        thirds = [p for p in ok if (p - bass_pc) % 12 in (3, 4)]
+        pool = thirds if thirds else ok   # drone-blocked third: the chain re-anchors
+    return min(pool, key=lambda p: (abs(p - target), p))

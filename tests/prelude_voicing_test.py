@@ -103,8 +103,10 @@ def check_voiced_held_floor_is_the_846_dyad() -> None:
 def check_voiced_render_keeps_register_and_drone_laws() -> None:
     """Negative-musical on the voiced render: the inner tone never sounds at
     or above the lifted pedal (no leap-over), no voice crossing on the 16th
-    grid, and no single pitch sounds contiguously for >= 1 bar (the
-    harpsichord drone rule survives the dyad)."""
+    grid, and no SUSTAINED pitch drones contiguously for >= 1 bar (the
+    harpsichord rule; articulated 8th/16th accompaniment notes -- the walk,
+    the pulse, mordents -- are plucks, not drones, and a passing one at the
+    same pitch does not extend a sustain's run)."""
     for home in (Key(0, "major"), Key(7, "major")):
         events, plan, head, end = compose_full_prelude(home=home, notes=5, repeats=2)
         lows = sorted(((e.onset, e.onset + e.duration, e.midi) for e in events
@@ -119,7 +121,9 @@ def check_voiced_render_keeps_register_and_drone_laws() -> None:
             assert hi is None or lo is None or hi >= lo, f"crossing at {t}: {hi} < {lo}"
             k += 1
         runs: dict[int, tuple[Fraction, Fraction]] = {}
-        for on, off, m in sorted(lows + his):
+        sustained = [(on, off, m) for on, off, m in sorted(lows + his)
+                     if off - on > Fraction(3, 16)]
+        for on, off, m in sustained:
             start, prev_off = runs.get(m, (on, on))
             start = start if on == prev_off else on
             runs[m] = (start, off)

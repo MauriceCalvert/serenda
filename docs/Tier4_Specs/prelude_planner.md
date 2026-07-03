@@ -99,10 +99,23 @@ note (F#) diatonically.
   lockstep). `solo_tail` strips the leg's last N chords to the lead alone (the
   liquidation). Validation in `__post_init__` (throws on an illegal pair).
 - `leg_marks(tx, leg_len) -> list[StepMark]` — one leg's per-step
-  `(intensity, lead_high, solo, figure)` marks; the swap phase restarts at
-  the leg. `LegTexture.settle_to` (2026-07-03) eases the intensity to a
-  second value at the leg midpoint — the graceful wind-down (the lock pulses
-  then settles to the dyad), the mirror of `accel_to`.
+  `(intensity, lead_high, solo, figure, suspend)` marks; the swap phase
+  restarts at the leg. `LegTexture.settle_to` (2026-07-03) eases the
+  intensity to a second value at the leg midpoint — the graceful wind-down
+  (the lock pulses then settles to the dyad), the mirror of `accel_to`.
+  `LegTexture.suspend` (#0121 Engine 3, 2026-07-03; dyad floors only) marks
+  the SUSPENSION CHAIN: alternating "anchor"/"hold" roles per step (never
+  the leg's last step — the bend); a HOLD step's chord gains the `seventh`
+  flag at compile (plan.py), so the held inner tone is the new chord's
+  PREPARED seventh (3rd of chord j == 7th of chord j+1 on any
+  descending-fifths pair, degree arithmetic), sounding a 7th over the root
+  and resolving down by step to the next anchor's third — chained sevenths
+  (Corelli/846), R015-clean by construction. The chain is OPPORTUNISTIC:
+  the drone ledger and the bass-octave window outrank it (`voicing.py`
+  `_inner_tone`); a geometrically impossible hold re-anchors, never fakes.
+  `voice_spreads` also gained per-chord ``floors``
+  (`arch_anchor(i) - ladder_half`, supplied by the executor) — the EXACT
+  no-crossing ceiling replacing the worst-case global cap.
 - `step_marks(*, lens, lock_start, chords_per_lead, textures, solo_chords)` —
   every step's mark. `textures` None = the UNIFORM path (one texture everywhere
   from `chords_per_lead`, its intensity shaped by the §4g half-sine arch —
