@@ -1,5 +1,18 @@
 # Completed
 
+## 2026-07-03 (23:07) — Cadence wind-down stretched to ~4 bars (lock 9 steps, pulse settling to dyad)
+
+ï»¿Operator on the #0121 engine renders: "all 3 are excellent", one adjustment
+-- the final-cadence preparation at ~2 bars is too swift, "it would merit
+3-4 bars to wind down to the close more gracefully". Implemented: the
+ending lock grows 5 -> 9 steps (engines.yaml data; ~3.9 bars at the 7-note
+span) and the wind-down is STAGED -- LegTexture gained settle_to (the
+intensity mirror of accel_to): the lock pulses its first half, eases to the
+sustained dyad at the midpoint, final V7 lead-alone, then the PAC. Tests
+moved to the data-driven lock length; staging pinned. 67+ targeted tests
+green. Re-rendered D:/Downloads/full_prelude_engines_{C,Am,G}.mid (~31.6
+wn). Awaiting the ending check before merge. runtests.cmd still owed.
+
 ## 2026-07-03 (22:55) — #0121 Engines 1-2: walking bass, pulsing + ornamented pedal
 
 ï»¿Finding #0121 Engines 1-2 built on s/accompany (finding cherry-picked from

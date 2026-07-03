@@ -75,11 +75,18 @@ engines:
 # doorstep -- the Ponte, V7 <-> I6/4 over a dominant pedal (the 846 device the
 # pedal_point engine already proved) -- then the single PAC arrival (the
 # lock's final V7 resolves to the held tonic close). Steps are in the FINAL
-# key; the executor appends the held-tonic close after them.
+# key; the executor appends the held-tonic close after them. NINE steps
+# (~3.9 bars at the 7-note span): the original five (~2.2 bars) prepared the
+# cadence too swiftly (operator ear-ruling 2026-07-03: "a bit frustrating,
+# it would merit 3-4 bars to wind down to the close more gracefully").
 ending:
   lock:
     - {chord: 5, bass: 5, seventh: true}   # V7 -- the doorstep, locked
     - {chord: 1, bass: 5}                   # I6/4 over the pedal: tension, not arrival
+    - {chord: 5, bass: 5, seventh: true}   # V7
+    - {chord: 1, bass: 5}                   # I6/4
+    - {chord: 5, bass: 5, seventh: true}   # V7
+    - {chord: 1, bass: 5}                   # I6/4
     - {chord: 5, bass: 5, seventh: true}   # V7
     - {chord: 1, bass: 5}                   # I6/4
     - {chord: 5, bass: 5, seventh: true}   # V7 -- resolves to the close (the PAC)

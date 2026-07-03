@@ -15,6 +15,7 @@ from figuration.fortspinnung.full_prelude import (
 )
 from figuration.fortspinnung.head_gate import good_keys
 from figuration.fortspinnung.keys import Key, dominant_pc
+from figuration.fortspinnung.plan_data import load_ending_lock
 
 _HOME = Key(0, "major")
 
@@ -25,14 +26,15 @@ def check_full_prelude_arrives_home_exactly_once() -> None:
     on the dominant, the lock sits in home, and the final held chord is the home
     tonic in both voices."""
     events, plan, head, end = compose_full_prelude(home=_HOME, notes=7, repeats=3)
-    body = plan[:-5]                       # exclude the 5 lock steps
+    lock_len = len(load_ending_lock())
+    body = plan[:-lock_len]                # exclude the lock steps
     leg0 = 0
     while leg0 < len(body) and (body[leg0].key_pc, body[leg0].mode) == (0, "major"):
         leg0 += 1
     interior_home_tonic = [i for i, ps in enumerate(body[leg0:], leg0)
                            if ps.key_pc == 0 and ps.step.degree == 1 and ps.step.bass is None]
     assert not interior_home_tonic, f"interior home arrival(s) at {interior_home_tonic}"
-    assert all(ps.key_pc == 0 for ps in plan[-5:]), "the lock must sit in home"
+    assert all(ps.key_pc == 0 for ps in plan[-lock_len:]), "the lock must sit in home"
     tail = sorted(events, key=lambda e: e.onset)[-2:]
     assert {e.voice for e in tail} == {0, 1} and {e.midi % 12 for e in tail} == {0}, (
         f"the piece must end on the home tonic in both voices, got {tail}"

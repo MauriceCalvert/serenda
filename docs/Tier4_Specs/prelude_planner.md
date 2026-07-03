@@ -99,7 +99,10 @@ note (F#) diatonically.
   lockstep). `solo_tail` strips the leg's last N chords to the lead alone (the
   liquidation). Validation in `__post_init__` (throws on an illegal pair).
 - `leg_marks(tx, leg_len) -> list[StepMark]` — one leg's per-step
-  `(intensity, lead_high, solo)` marks; the swap phase restarts at the leg.
+  `(intensity, lead_high, solo, figure)` marks; the swap phase restarts at
+  the leg. `LegTexture.settle_to` (2026-07-03) eases the intensity to a
+  second value at the leg midpoint — the graceful wind-down (the lock pulses
+  then settles to the dyad), the mirror of `accel_to`.
 - `step_marks(*, lens, lock_start, chords_per_lead, textures, solo_chords)` —
   every step's mark. `textures` None = the UNIFORM path (one texture everywhere
   from `chords_per_lead`, its intensity shaped by the §4g half-sine arch —
@@ -299,11 +302,15 @@ across `repeats` (the seam no longer re-strikes the tonic -- it flows I -> IV);
 ```yaml
 ending:
   lock:                       # the Ponte / doorstep lock (§4f), final key
-    - {chord: 5, bass: 5, seventh: true}
+    # NINE steps -- four V7 <-> I6/4 rocks ending on V7 (~3.9 bars at the
+    # 7-note span). The original five (~2.2 bars) prepared the cadence too
+    # swiftly (operator ear-ruling 2026-07-03: "it would merit 3-4 bars to
+    # wind down to the close more gracefully"). The map stages the wind-down
+    # with LegTexture.settle_to: pulse for the first half, the sustained
+    # dyad for the second, the final V7 lead-alone.
+    - {chord: 5, bass: 5, seventh: true}   # x4 pairs, then the closing V7
     - {chord: 1, bass: 5}
-    - {chord: 5, bass: 5, seventh: true}
-    - {chord: 1, bass: 5}
-    - {chord: 5, bass: 5, seventh: true}
+    # ... (see engines.yaml for the full nine)
 connectors:
   monte: {cell: [{chord: 5, seventh: true}, {chord: 1}], semitones: 2}
   fonte: {cell: [{chord: 5, seventh: true}, {chord: 1}], semitones: -2}

@@ -50,6 +50,7 @@ class LegTexture:
     solo_tail: int = 0
     figure: StepFigure = CLASSIC
     accel_to: StepFigure | None = None
+    settle_to: str | None = None
 
     def __post_init__(self) -> None:
         trading = self.chords_per_lead is not None
@@ -57,6 +58,10 @@ class LegTexture:
         assert self.intensity in allowed, (
             f"{'a dialogue follower' if trading else 'a static bass'} takes "
             f"intensity in {list(allowed)}, got {self.intensity!r}"
+        )
+        assert self.settle_to is None or self.settle_to in allowed, (
+            f"settle_to must come from the same vocabulary as intensity "
+            f"({list(allowed)}), got {self.settle_to!r}"
         )
         assert not trading or self.chords_per_lead >= 1, (
             f"chords_per_lead must be >= 1 chord per lead stretch, got {self.chords_per_lead}"
@@ -71,13 +76,14 @@ class LegTexture:
 def leg_marks(tx: LegTexture, leg_len: int) -> list[StepMark]:
     """The per-step marks for one ``leg_len``-chord leg: the swap phase is
     LEG-LOCAL (every dialogue leg opens with the high voice's statement), the
-    intensity constant, the last ``solo_tail`` chords the lead alone, the
-    figure ``tx.figure`` switching to ``tx.accel_to`` at the leg midpoint."""
+    intensity constant -- or easing to ``tx.settle_to`` at the leg midpoint
+    (the graceful wind-down) -- the last ``solo_tail`` chords the lead alone,
+    the figure ``tx.figure`` switching to ``tx.accel_to`` at the midpoint."""
     assert 0 <= tx.solo_tail < leg_len, (
         f"solo_tail must leave at least one accompanied chord: "
         f"need 0 <= solo_tail < {leg_len}, got {tx.solo_tail}"
     )
-    return [(tx.intensity,
+    return [(tx.intensity if tx.settle_to is None or j < leg_len // 2 else tx.settle_to,
              None if tx.chords_per_lead is None else lead_is_high(j, tx.chords_per_lead),
              j >= leg_len - tx.solo_tail,
              tx.figure if tx.accel_to is None or j < leg_len // 2 else tx.accel_to)

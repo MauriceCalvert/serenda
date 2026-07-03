@@ -105,9 +105,17 @@ def check_walk_vetoes_parallel_perfects() -> None:
 
 def check_engines_are_static_only_and_wired_in_the_map() -> None:
     """A dialogue follower may not take an engine (throws); the shipped map
-    selects ornament / walking / pulse on its static legs."""
+    selects ornament / walking / pulse on its static legs, and the lock winds
+    down across ~4 bars -- nine steps, pulsing then EASING to the sustained
+    dyad at its midpoint (settle_to; operator ruling 2026-07-03: two bars
+    prepared the cadence too swiftly)."""
     with pytest.raises(AssertionError, match="dialogue follower"):
         LegTexture(intensity="walking", chords_per_lead=4)
     _, plan, _, _ = compose_full_prelude(home=Key(0, "major"), notes=5, repeats=2)
     kinds = {ps.intensity for ps in plan if ps.lead_high is None}
     assert {"ornament", "walking", "pulse"} <= kinds, f"map lost the engines: {kinds}"
+    lock = plan[-9:]
+    assert [ps.intensity for ps in lock] == ["pulse"] * 4 + ["held"] * 5, (
+        f"the lock must pulse then settle to the dyad: {[ps.intensity for ps in lock]}"
+    )
+    assert lock[-1].solo, "the final doorstep chord stays lead-alone"

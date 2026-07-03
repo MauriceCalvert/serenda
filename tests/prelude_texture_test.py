@@ -25,8 +25,8 @@ from figuration.fortspinnung.textures import LegTexture, leg_marks
 _ENGINE = load_engine("descending_fifths")
 _LOCK = load_ending_lock()
 _C, _G = Key(0, "major"), Key(7, "major")
-# journey (C, G): leg lengths 6 (bent) / 7 (final, tonic dropped) / 5 (lock)
-_LENS = (6, 7, 5)
+# journey (C, G): leg lengths 6 (bent) / 7 (final, tonic dropped) / the lock
+_LENS = (6, 7, len(_LOCK))
 
 
 def check_texture_map_marks_each_leg() -> None:
@@ -41,7 +41,7 @@ def check_texture_map_marks_each_leg() -> None:
     assert all(ps.lead_high is not None and ps.intensity == "held" for ps in leg1)
     assert all(ps.lead_high is None and ps.intensity == "broken" for ps in leg2)
     assert all(ps.lead_high is None and ps.intensity == "held" for ps in lock)
-    assert [ps.solo for ps in plan] == [False] * 17 + [True]
+    assert [ps.solo for ps in plan] == [False] * (sum(_LENS) - 1) + [True]
 
 
 def check_dialogue_swap_phase_is_leg_local() -> None:
@@ -109,7 +109,7 @@ def check_pedal_rock_direction_is_geometric() -> None:
                                                      voiced=False)
         on = _onsets(step_spans(plan, head))
         pedal = {e.midi for e in events if e.voice == 1
-                 and on[len(plan) - 5] <= e.onset < on[len(plan)]}
+                 and on[len(plan) - len(_LOCK)] <= e.onset < on[len(plan)]}
         assert pedal == want, f"home pc {home.pc}: lock pedal {sorted(pedal)}, want {sorted(want)}"
 
 
@@ -126,7 +126,7 @@ def check_full_prelude_sections_differ_and_lock_liquidates() -> None:
     counts = _low_counts(events, spans)
     assert plan[-1].solo and counts[-1] == 0, "the liquidation must bare the lead"
     pedal = [e.midi for e in events if e.voice == 1
-             and on[len(plan) - 5] <= e.onset < on[len(plan)]]
+             and on[len(plan) - len(_LOCK)] <= e.onset < on[len(plan)]]
     assert len({m % 12 for m in pedal}) == 1 and len(set(pedal)) == 2, (
         f"the lock must rock ONE pedal pitch class across two octaves, got {sorted(set(pedal))}"
     )

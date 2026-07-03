@@ -50,7 +50,8 @@ def check_interior_homecoming_is_refused() -> None:
     body = plan[:-len(_LOCK)]
     assert body[-1].step.degree != 1, "the final leg must drop the wheel's closing tonic"
     lock = plan[-len(_LOCK):]
-    assert [ps.step.degree for ps in lock] == [5, 1, 5, 1, 5]
+    assert len(lock) == 9, "the ~4-bar wind-down (operator ruling 2026-07-03)"
+    assert [ps.step.degree for ps in lock] == [5, 1] * 4 + [5]
     assert all(ps.step.bass == 5 for ps in lock), "the lock rides the dominant pedal"
     assert all(ps.key_pc == 0 for ps in lock), "the lock is in the final key"
 

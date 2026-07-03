@@ -47,19 +47,21 @@ _MINOR_TOUR: tuple[tuple[int, str], ...] = ((3, "major"), (4, "minor"), (5, "min
 # the second trades again, quicker and with busier answers (each dialogue
 # leg's swap phase is LEG-LOCAL); the dominant leg drives over a WALKING
 # bass -- a directed continuo line that steps from root to root instead of
-# arpeggiating in place (926's active bass); the lock liquidates over a
-# PULSING dominant pedal -- the drum-bass re-strike (octave-rocked as ever,
-# the dyad's inner tone sustained above) -- and the final V7 strips to the
-# running line utterly alone before the PAC. EVERY leg stays on the 1/16
-# grid: augmented 8th-note figures were auditioned and REMOVED (operator
-# ruling 2026-07-03, "not bach, not baroque, not nice"; cf. the fantasia
-# 1/16-grid ruling). The slot-figure machinery remains available, UNWIRED.
+# arpeggiating in place (926's active bass); the lock liquidates ACROSS
+# ~FOUR BARS (operator ear-ruling 2026-07-03: two bars wound down too
+# swiftly -- "it would merit 3-4 bars"): the PULSING dominant pedal drives
+# the first half, eases to the sustained dyad at the midpoint (settle_to;
+# octave-rocked as ever), and the final V7 strips to the running line
+# utterly alone before the PAC. EVERY leg stays on the 1/16 grid: augmented
+# 8th-note figures were auditioned and REMOVED (operator ruling 2026-07-03,
+# "not bach, not baroque, not nice"; cf. the fantasia 1/16-grid ruling).
+# The slot-figure machinery remains available, UNWIRED.
 _TOUR_TEXTURES: tuple[LegTexture, ...] = (
     LegTexture(intensity="held", chords_per_lead=4),
     LegTexture(intensity="ornament"),
     LegTexture(intensity="sparse", chords_per_lead=3),
     LegTexture(intensity="walking"),
-    LegTexture(intensity="pulse", solo_tail=1),
+    LegTexture(intensity="pulse", settle_to="held", solo_tail=1),
 )
 
 
