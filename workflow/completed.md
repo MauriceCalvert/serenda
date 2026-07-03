@@ -1,5 +1,17 @@
 # Completed
 
+## 2026-07-03 (15:01) — Head-quality scoring journey + verdict (prelude planner design §10)
+
+Ear-driven journey from "which mined heads sing?" to a settled, computable head-fitness rule, written up as prelude_planner_design.md section 10 (s/prelude-cadence @e0cd79e, NOT yet merged; glossary renumbered 10->11).
+
+GATE (settled): a head passes iff distinct-pitches-in-bar-1 >= 10 AND direction-changes >= 5 AND no immediately-repeated note. Two INDEPENDENT floors ANDed -- NOT a product: a product lets one axis trade against the other and wrongly binned singer #2 (distinct 12 x dir-chg 6 = 72 < 80). distinct kills static "bouncers", dir-chg kills predictable "sweeps"; the good corner is high on both. The score is a FLOOR, not a maximisation target (Goodhart: max distinct -> mechanical sweep, max product -> metronomic zigzag).
+
+MATHS: ride_figure collapses interval MAGNITUDE (|iv|>=leap_threshold -> +/-2 rungs; sub-step -> +/-1; unison -> 0), so a head reduces to its rung-delta pattern (a sign-walk); distinct = the RANGE of that walk. Consequence: the scoreable space is tiny (5^(N-1) = 625/3125/15625 for N=5/6/7) AND mined is a SUBSET of exhaustive (proven: #1 -> deltas (2,2,-2,2), byte-identical render). So with the current coarse engine, generate+gate+ear SUBSUMES mining.
+
+KEYS: score is key-dependent -> usable (passes in >=1 key) vs robust (all keys). ROBUSTNESS IS THE WRONG CONSTRAINT: it excludes the best head (#1 non-robust) and forces UNIFORMITY (character<->robustness tension). VERDICT: drop robustness; a head carries the set of keys it sings in ("good but only in these keys"). N=7: 2003 usable vs 302 robust. Wide usable pool ear-confirmed VARIED + approved.
+
+NEXT BUILD: magnitude-respecting figure model (un-collapse ride_figure so a 3rd != a 7th) -- the real variety unlock AND the point where mining/a fine exhaustive search regain worth. head_score validated in scratchpad (reproduces the 9 ear-scores); all audition renders -> D:/Downloads.
+
 ## 2026-07-02 (22:01) — Adopt master's re-mined head vocab; regenerate s1_low golden
 
 Integration: a parallel session advanced master (f38fd88 -> 49ccaea) with a
