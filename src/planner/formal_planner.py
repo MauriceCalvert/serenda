@@ -37,6 +37,7 @@ from planner.plan_invariants import (  # noqa: F401
     validate_variation_invariants,
 )
 from planner import arc_planner
+from planner.formal_planner_trace import trace_harmonic_grid
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
@@ -183,12 +184,9 @@ def plan(
     tracer.trace_decision(
         f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)
     )
-    for s in sections.harmonic_grid.slots:
-        bar_no: int = int(s.start / bl) + 1
-        beat_tag: str = "" if s.start % bl == 0 else ".5"
-        prep_tag: str = " prep" if s.is_dominant_prep else ""
-        tracer.trace_decision(
-            f"L2h Harmony bar {bar_no}{beat_tag} {s.local_key} "
-            f"{s.numeral} {s.function}{prep_tag}"
-        )
+    trace_harmonic_grid(
+        harmonic_grid=sections.harmonic_grid,
+        bar_length=bl,
+        tracer=tracer,
+    )
     return formal_plan

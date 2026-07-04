@@ -1,0 +1,121 @@
+"""Cadence voice geometry -- the pure positional/pitch internals of the renderer.
+
+These helpers turn a template's (degree, octave, duration) triples into diatonic
+positions, insert a suspension preparation, resolve positions to natural MIDI, and
+apply the pre-grid cadential leading-tone raise. All are deterministic and depend
+only on explicit inputs (L025).
+
+Split out of cadence_renderer for M008; the private names re-import back through
+that facade so the existing test imports resolve unchanged.
+"""
+
+from fractions import Fraction
+
+from theory.harmony import (
+    MAJOR_SCALE_ST,
+    MINOR_SCALE_ST,
+    diatonic_pos_to_midi,
+)
+from theory.sg_constants import VALID_DURATIONS
+
+
+def _to_positions(
+    degrees: list[int],
+    octaves: list[int],
+    durations: list[Fraction],
+) -> list[tuple[int, int, Fraction]]:
+    """Zip a voice line into (diatonic_pos, degree, duration) triples."""
+    out: list[tuple[int, int, Fraction]] = []
+    for degree, octave, dur in zip(degrees, octaves, durations):
+        pos: int = octave * 7 + (degree - 1)
+        out.append((pos, degree, dur))
+    return out
+
+
+def _insert_suspension(
+    sop_positions: list[tuple[int, int, Fraction]],
+    bass_positions: list[tuple[int, int, Fraction]],
+) -> list[tuple[int, int, Fraction]]:
+    """Split the soprano note over the last dominant bass note into
+    preparation + resolution halves.
+
+    Preparation pitch = resolution + one diatonic step (pos + 1), in
+    the same explicit octave frame -- computed, never inferred from
+    register context. The suspension TYPE (4-3/7-6/9-8) is planner
+    metadata; the template's own voice-leading fixes the vertical
+    interval, so all types insert the same +1-step preparation. The
+    distinction becomes structural when the HarmonicGrid lands
+    (post-v1, docs/Tier5_Guides/harmony_design.md).
+    """
+    # Locate the onset of the last bass note with degree 5.
+    bass_onset: Fraction = Fraction(0)
+    target_onset: Fraction | None = None
+    for pos, degree, dur in bass_positions:
+        if degree == 5:
+            target_onset = bass_onset
+        bass_onset += dur
+    assert target_onset is not None, (
+        "Suspension requested but the bass line has no dominant (degree 5) note"
+    )
+
+    # Find the soprano note sounding at that onset.
+    sop_onset: Fraction = Fraction(0)
+    idx: int | None = None
+    for i, (pos, degree, dur) in enumerate(sop_positions):
+        if sop_onset <= target_onset < sop_onset + dur:
+            idx = i
+            break
+        sop_onset += dur
+    assert idx is not None, (
+        f"Suspension: no soprano note sounds at the dominant onset {target_onset}"
+    )
+
+    pos, degree, dur = sop_positions[idx]
+    half: Fraction = dur / 2
+    assert half in VALID_DURATIONS, (
+        f"Suspension split produces invalid duration {half} from {dur} (L006)"
+    )
+    prep_pos: int = pos + 1
+    prep_degree: int = (prep_pos % 7) + 1
+    prepared: list[tuple[int, int, Fraction]] = list(sop_positions)
+    prepared[idx:idx + 1] = [
+        (prep_pos, prep_degree, half),
+        (pos, degree, half),
+    ]
+    return prepared
+
+
+def _voice_raw(
+    positions: list[tuple[int, int, Fraction]],
+    start_offset: Fraction,
+    root_pc: int,
+    mode: str,
+) -> list[tuple[Fraction, int, int, Fraction]]:
+    """(onset, natural_midi, degree, duration) per template note."""
+    scale: tuple[int, ...] = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    out: list[tuple[Fraction, int, int, Fraction]] = []
+    onset: Fraction = start_offset
+    for pos, degree, dur in positions:
+        out.append((
+            onset,
+            diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale),
+            degree,
+            dur,
+        ))
+        onset += dur
+    return out
+
+
+def _cadential_raise(
+    positions: list[tuple[int, int, Fraction]],
+    midis: list[int],
+    mode: str,
+) -> list[int]:
+    """The pre-grid cadential rule for isolated stamps (tests, tools):
+    degree 7 moving to degree 1 in minor is raised one semitone."""
+    out: list[int] = list(midis)
+    for i, (_pos, degree, _dur) in enumerate(positions):
+        if mode == "minor" and degree == 7 and i + 1 < len(positions):
+            if positions[i + 1][1] == 1:
+                out[i] += 1  # leading tone at the cadence
+    return out

@@ -1,4 +1,4 @@
-"""Arc planner — DramaturgicArc from named tension-curve templates.
+"""Arc planner -- DramaturgicArc from named tension-curve templates.
 
 Tension curves are data (A003): named piecewise-linear templates in
 data/rhetoric/tension_curves.yaml, selected by the brief's
@@ -118,6 +118,37 @@ def tension_at(arc: DramaturgicArc, bar: int) -> float:
     return arc.tension_curve[bar - 1]
 
 
+def _interp_centre_half(
+    *,
+    bar: int,
+    climax_bar: int,
+    total_bars: int,
+    apex: int,
+    start_centre: float,
+    start_half: float,
+    climax_half: float,
+    end_centre: float,
+    end_half: float,
+) -> tuple[float, float]:
+    """Interpolate (centre, half-width) for a bar along the arc.
+
+    Rising leg (up to the climax bar): mid-register to apex, half-width
+    from span/6 to 3 semitones. Falling leg: apex back to lower
+    mid-register, half-width from 3 to span/8.
+    """
+    if bar <= climax_bar:
+        frac: float = (
+            (bar - 1) / (climax_bar - 1) if climax_bar > 1 else 1.0
+        )
+        c: float = start_centre + frac * (apex - start_centre)
+        h: float = start_half + frac * (climax_half - start_half)
+    else:
+        frac = (bar - climax_bar) / max(1, total_bars - climax_bar)
+        c = apex + frac * (end_centre - apex)
+        h = climax_half + frac * (end_half - climax_half)
+    return (c, h)
+
+
 def register_target(
     arc: DramaturgicArc,
     voice: int,
@@ -153,21 +184,22 @@ def register_target(
     end_centre: float = centre - span / 8
     end_half: float = span / 8
 
-    if bar <= arc.climax_bar:
-        frac: float = (
-            (bar - 1) / (arc.climax_bar - 1) if arc.climax_bar > 1 else 1.0
-        )
-        c: float = start_centre + frac * (apex - start_centre)
-        h: float = start_half + frac * (climax_half - start_half)
-    else:
-        frac = (bar - arc.climax_bar) / max(1, total_bars - arc.climax_bar)
-        c = apex + frac * (end_centre - apex)
-        h = climax_half + frac * (end_half - climax_half)
+    c, h = _interp_centre_half(
+        bar=bar,
+        climax_bar=arc.climax_bar,
+        total_bars=total_bars,
+        apex=apex,
+        start_centre=start_centre,
+        start_half=start_half,
+        climax_half=climax_half,
+        end_centre=end_centre,
+        end_half=end_half,
+    )
 
     t_lo: int = round(c - h)
     t_hi: int = round(c + h)
-    # Clamp into the PLANNING band — the tessitura ceiling (#0018)
-    # and floor (v1_5 OD-C) when declared — then enforce min width.
+    # Clamp into the PLANNING band -- the tessitura ceiling (#0018)
+    # and floor (v1_5 OD-C) when declared -- then enforce min width.
     hi_plan: int = inst.planning_high()
     lo_plan: int = inst.planning_low()
     t_lo = max(lo_plan, min(t_lo, hi_plan - MIN_REGISTER_WIDTH))
