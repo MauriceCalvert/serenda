@@ -1,0 +1,86 @@
+"""The M3 lead timeline and the subject-statement exemption (render_mix spec
+section 4).
+
+The foreground follows whoever last took the subject (the lead timeline), and a
+voice STATING the subject is never ducked (the exemption). ``_voice_lead_spans``
+combines the two into a voice's merged LEAD spans, with a subject statement
+winning the foreground outright over a non-subject function-lead.
+"""
+from fractions import Fraction
+
+from common.domain import EntrySpec
+from mix.mix_resolve_intervals import _merge_intervals, _subtract_intervals
+
+
+def lead_timeline(
+    entries: list[EntrySpec],
+    phrase_grid: list[tuple[Fraction, Fraction, bool]],
+    bar_length: Fraction,
+) -> list[tuple[Fraction, Fraction, int]]:
+    """The lead timeline (spec section 4.1): ``(span_lo, span_hi, leader)`` per
+    phrase. The leader of a phrase is the lead voice of the most recent subject
+    ENTRY -- the foreground follows whoever last took the subject (#0108: track
+    the active material, not a fixed function-lead). A subject-free genre names
+    no entries, so voice 0 (the figural top) leads -- the historical static
+    default. The outright subject-statement exemption is added on top in
+    ``resolve_mix_plan`` (``entry_lead_intervals``)."""
+    if not entries:
+        return [(lo, hi, 0) for lo, hi, _cad in phrase_grid]
+    starts: list[tuple[Fraction, int]] = sorted(
+        ((e.bar - 1) * bar_length, e.lead_voice) for e in entries
+    )
+    out: list[tuple[Fraction, Fraction, int]] = []
+    for lo, hi, _cad in phrase_grid:
+        leader: int = starts[0][1]
+        for start, lv in starts:
+            if start > lo:
+                break
+            leader = lv
+        out.append((lo, hi, leader))
+    return out
+
+
+def entry_lead_intervals(
+    entries: list[EntrySpec],
+    bar_length: Fraction,
+) -> dict[int, tuple[tuple[Fraction, Fraction], ...]]:
+    """The subject-statement exemption spans per voice (spec section 4.2): a voice
+    STATING the subject is never ducked, even where the function schedule marks it
+    non-lead (the stretto ruling -- the stretto is the point, so both subject
+    voices stay un-ducked). Per entry, the span ``[(bar-1)*bl, (bar-1+entry_bars)*
+    bl)`` is exempt for that entry's ``lead_voice``."""
+    by_voice: dict[int, list[tuple[Fraction, Fraction]]] = {}
+    for e in entries:
+        start: Fraction = (e.bar - 1) * bar_length
+        end: Fraction = (e.bar - 1 + e.entry_bars) * bar_length
+        by_voice.setdefault(e.lead_voice, []).append((start, end))
+    return {v: _merge_intervals(spans) for v, spans in by_voice.items()}
+
+
+def _voice_lead_spans(
+    voice: int,
+    timeline: list[tuple[Fraction, Fraction, int]],
+    exempt: tuple[tuple[Fraction, Fraction], ...],
+    all_exempt: tuple[tuple[Fraction, Fraction], ...],
+    total: Fraction,
+) -> tuple[tuple[Fraction, Fraction], ...]:
+    """A voice's merged LEAD spans. It leads where it STATES the subject (the
+    stretto exemption -- always), UNION where the function schedule names it leader
+    AND no voice is stating the subject. A subject statement wins the foreground
+    OUTRIGHT (#0105, from Bob's audition): a non-subject function-lead is suppressed
+    while another voice speaks the subject, so the subject is heard over -- not
+    merely beside -- the lead. When TWO voices state the subject (a real stretto)
+    both are exempt and both lead (the operator's stretto ruling is preserved,
+    because each voice's own exempt span is added back after the subtraction)."""
+    func: tuple[tuple[Fraction, Fraction], ...] = _merge_intervals([
+        (max(lo, Fraction(0)), min(hi, total))
+        for lo, hi, leader in timeline if leader == voice
+    ])
+    func_clear: tuple[tuple[Fraction, Fraction], ...] = _subtract_intervals(
+        func, all_exempt)
+    own_exempt: list[tuple[Fraction, Fraction]] = [
+        (max(lo, Fraction(0)), min(hi, total)) for lo, hi in exempt
+    ]
+    return _merge_intervals(
+        [s for s in func_clear if s[0] < s[1]]
+        + [s for s in own_exempt if s[0] < s[1]])
