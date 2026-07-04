@@ -223,6 +223,27 @@ chord.
 | **per-lap variety** | the surface of repeated laps | E | surface | 2 | content, not delivered by opening the slot; pair with an architecture knob |
 | **cadence-gesture** | the terminal flourish before the PAC | D | surface | 2 | 1/16-grid only; a figure-breaking rider at the doorstep (needs the rider knob) |
 
+### 6.1 The same knobs, by value and musical effect
+
+The operator-facing view of the §6 knobs: what each can be **set to**, and what
+the **ear** will hear change. Values marked *proposed* are not yet wired — they
+are what Phases 1–2 add; the rest read today's constants
+(`full_prelude.py`, `engines.yaml`, register profile `low`). A knob touches
+"harmony/architecture" or "surface" per §6; both are listed so the effect is
+honest about which the operator will actually perceive.
+
+| knob | varies | values or range | effect on the music |
+|------|--------|-----------------|---------------------|
+| **per-leg engine** | the harmonic motor of each leg | one engine per leg from `engines.yaml`: `descending_fifths`, `descending_step`, `pedal_point`, `imitation_restate` — interior legs restricted to the spinning-only / closes-on-1 / bend-feasible subset (§9.1). Today **every** leg is hardcoded `descending_fifths` | each leg gets its own harmonic gait — a cycle-of-fifths churn, a stepwise rosalia descent, a pedal oscillation, a tonic⇄dominant rock — instead of the same wheel re-keyed at five pitches |
+| **tour shape/length** | the key path travelled | an ordered list of (related key, mode) legs ending on the dominant; today 3 interior legs (in C: Am→Dm→G; in Am: C→Dm→Em). Range: which related keys and how many legs, bounded above by the head-gate (a longer tour can trip L021) | how far the piece roams before its one close — a longer/farther tour travels through more colour and contrast; a shorter one stays close to home |
+| **register trajectory** | where the climax lands | `arch_anchor` = a leg index (0…legs−1), re-pointed to the **dominant** leg instead of the geometric midpoint; arch depth ±4 semitones. *Peak-placement proposed (byte-breaking)* | the registral swell — the widest, highest span — peaks *with* the harmonic climax, so the piece audibly builds to a point rather than bulging symmetrically in the middle |
+| **texture arc** | intensity shape across legs | per-leg intensity ∈ {held, sparse, walking, pulse, ornament} (+ suspend / chords-per-lead / settle-to / solo-tail); today the fixed map held→ornament→sparse→walking→pulse, over which a global climax multiplier rides. *Multiplier proposed* | activity rises and falls — from calm held chords to a driving pulse — shaped to swell at the climax; a dynamic-like contour even before real dynamics exist |
+| **applied-dominant enrichment** | secondary-dominant colour inside a leg | a data-described "tonicise degree *d*" transform at chosen interior steps; *d* ∈ the leg's diatonic degrees; count = how many steps take colour. *Proposed* | brief chromatic leaning-tones brighten the harmony and sharpen its pull — richer and more goal-directed, without changing the key plan |
+| **bass-plan** | a piece-scale bass line + pedals | a new plan-level layer: bass mode {within-chord walking (today, one leg only) · structural walking across the whole span · multi-bar pedal points} and where the pedals sit (e.g. under the dominant leg). *Proposed* | gives the piece a spine — a bass that walks the whole arch and parks on pedals tells a story under the figure, instead of merely arpeggiating the current chord (the single biggest predictability-defeater in the Bach dissection) |
+| **lead rider (magnitude)** | the arpeggio contour per chord | rung reach on the chord-tone ladder: today collapsed to ±1 (sub-step) / ±2 (real move). *Proposed* magnitude-respecting riders map the raw mined interval to a proportional reach (≈ ±1…±`ladder_half`=15 rungs) and wire the currently-static `ride_slots` | the surface figure stops shipping the identical shape on every chord — its contour and reach vary chord to chord, so you no longer know the rest after the first bar (the surface predictability the operator names) |
+| **per-lap variety** | the surface of repeated laps | when a leg spins `repeats` times (default 3; the dominant approach `final_repeats`=2): lap mode {verbatim (today) · varied contour / register / ornament per lap}. *Variation proposed* | a repeated leg evolves instead of photocopying, so spinning the wheel N times no longer sounds like a stuck groove (finding 0123 — and exactly the literal repeat the pre-audition repetition gate now flags) |
+| **cadence-gesture** | the terminal flourish before the close | the doorstep lock (9 steps, ≈3.9 bars: dominant-seventh ⇄ tonic-six-four over a dominant pedal) plus a figure-breaking cadential flourish on the 1/16 grid. *Flourish proposed* | the arrival reads as an event — the perpetual-motion figure breaks at the doorstep and the close lands as a gesture, not the motor merely stopping |
+
 ---
 
 ## 7. Phasing
