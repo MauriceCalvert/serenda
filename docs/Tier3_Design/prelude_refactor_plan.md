@@ -1,13 +1,29 @@
 # Prelude engine refactor — critique-shaped, for genres and variety
 
-Status: design, 2026-07-04. No code yet. Grounded against the current tree
-(`src/figuration/fortspinnung/`, `src/composition_model/`, `src/driver.py`) and
-adversarially stress-tested. Builds on
+Status: **partially implemented, 2026-07-04** (branch `s/prelude-refactor`).
+Grounded against the current tree (`src/figuration/fortspinnung/`,
+`src/composition_model/`, `src/driver.py`) and adversarially stress-tested.
+Builds on
 [`prelude_planner_design.md`](prelude_planner_design.md),
 [`bach_prelude_grammar.md`](bach_prelude_grammar.md), and the predictability
 critique (findings [0121](../../workflow/findings/0121-fortspinnung-accompaniment-engines-walking-pulse-suspension.md),
 [0123](../../workflow/findings/0123-fortspinnung-interior-spin-verbatim-laps.md),
 [0124](../../workflow/findings/0124-preludes-bypass-compose-no-perf-no-engraving.md)).
+
+## Implementation status (2026-07-04)
+
+| plan item | status |
+|-----------|--------|
+| **1a.3 recipe -> data** (engine/register/tours/textures -> `forms.yaml`, defaults byte-identical, falsifiable validator) | **DONE** (`forms.py`, `forms.yaml`, `fortspinnung_forms_test.py`; the `grand` form reproduces the old constants byte-for-byte) |
+| **1a §9.2 arch-monotonicity invariant** (explicit + tested + falsifiable) | **DONE** (`prelude_arch_test.py`) |
+| **1b fix B directed climax** (re-point the register arch to the dominant leg) | **DONE, register trajectory only** (`arch_anchor` gains an opt-in peak/plateau; climbs to the doorstep, dissolves to base across the lock; only-raising so no suspension re-validation forced). **Deferred:** the intensity-arc re-arm, and *widening* the span (amplitude stays +-4, so the climax is subtle — its clearest effect is the lock settling low). |
+| **Phase 2 root (ii) magnitude rider** (wire `ride_slots`) | **DONE + ear-tuned.** Wired in the `evolved` form (static legs; dialogue legs keep the classic surface; `grand` stays pristine for A/B). Added a `gain` knob to `StepFigure`/`ride_slots` (default 1 = faithful magnitude, byte-identical) after the operator heard gain 1 as "too small, squashes everything"; **gain 2 is the operator's clear win** (wide enough to read, step-vs-leap ratio preserved). **Key finding ([0125](../../workflow/findings/0125-stepwise-head-space-contradicts-kopfmotiv.md)):** the rider only reveals character on *leaping* heads, but the entire generated head space is stepwise (built for the classic rider's collapse) -- which contradicts head-*as-Kopfmotiv*. The correction (leaping-head vocabulary + a gate that judges under the magnitude rider) is the next thread. |
+| **§10 open questions** | Settled: (2) shared loops inert — yes; (3) keep `figure_span` upward dep, document A009; (4) keep `head_outline`, document A009; (5) unbendable legs — compile-time throw; (6) climax — only-raising trajectory (no re-validation). (1) modulating HarmonicGrid — designed (bespoke grid from the PlanStep stream), not built. |
+| **1a.1 registry wrapper** (`FortspinnungModel`, modulating HarmonicGrid, PeriodEvent->Note) | **NOT STARTED** — the single largest item; delivers dynamics/humanisation (finding 0124), not predictability-defeat. |
+| **1a.2 PeriodThreads per-concern bundles** | **NOT STARTED** — folded into fix A (its cross-boundary bass memory makes it concrete). |
+| **root (i) per-leg engine + tour variety** (+ legality validator) | **NOT STARTED** — constrained by bend-feasibility (poor payoff/effort this pass). |
+| **fix A structural bass + pedals** | **NOT STARTED** — the highest-value remainder; overlaps per-leg-engine + `pedal_point`. |
+| **fix C applied-dominant / D cadence flourish / E per-lap variety** | **NOT STARTED.** |
 
 ---
 

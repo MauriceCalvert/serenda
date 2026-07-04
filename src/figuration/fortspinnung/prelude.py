@@ -14,13 +14,13 @@ the WHOLE plan."""
 
 from fractions import Fraction
 
+from figuration.fortspinnung.arch import arch_anchor
 from figuration.fortspinnung.engine import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.period import (
     CLOSE_DURATION,
     PeriodThreads,
-    arch_anchor,
     close_pac,
     render_chord,
     step_chord,
@@ -40,6 +40,22 @@ def boundary_reset(st: PeriodThreads) -> None:
     st.prev_foll, st.prev_lead, st.prev_high = None, None, None
 
 
+def climax_span(plan: tuple[PlanStep, ...], lock_len: int) -> tuple[int, int]:
+    """The directed-climax ``(peak, plateau)`` plan indices for a full-length
+    prelude (prelude_refactor_plan.md fix B). The register arch climbs across
+    the WHOLE journey to a broad apex at the DOORSTEP -- the last pre-lock
+    chord, in the dominant -- then dissolves to the base register across the
+    lock. The lock (``plateau .. end``) stays at base, so the operator-approved
+    low pedal-point liquidation is untouched. Returns ``(peak, plateau)`` =
+    ``(last pre-lock index, lock start)``, so the rise spans ``0 .. peak`` (the
+    directed build) and the arch is flat at base from ``plateau`` on."""
+    assert 0 < lock_len < len(plan), (
+        f"lock of {lock_len} steps out of range for a {len(plan)}-step plan"
+    )
+    lock_start: int = len(plan) - lock_len
+    return lock_start - 1, lock_start
+
+
 def render_prelude(
     *,
     plan: tuple[PlanStep, ...],
@@ -47,6 +63,7 @@ def render_prelude(
     reg: RegisterProfile,
     base: Fraction,
     voiced: bool = False,
+    climax: tuple[int, int] | None = None,
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
     offset just past its close. Every texture decision -- who leads, the
@@ -57,14 +74,18 @@ def render_prelude(
     voicing spine, grammar Step 0; default False is byte-identical)
     voice-leads a 5-pitch spread across the WHOLE plan -- threaded through
     unsounded stretches too, so every re-entry of the floor is voice-led --
-    and deepens the static held floors into the 846 sustained dyad."""
+    and deepens the static held floors into the 846 sustained dyad. ``climax``
+    (default None = the symmetric arch, byte-identical) re-points the register
+    arch to a single apex at the dominant leg (climax_span); it only ever
+    RAISES the figure, so the voicing spine's floors never dip below base."""
     assert plan, "an empty plan renders nothing -- compile a journey first"
+    peak, plateau = (None, None) if climax is None else climax
     spans: tuple[Fraction, ...] = step_spans(plan, head)
     spreads: tuple[Spread, ...] | None = None if not voiced else voice_spreads(
         chords=tuple((pcs, root if pin is None else pin) for pcs, root, pin in
                      (step_chord(ps.step, key_pc=ps.key_pc, mode=ps.mode) for ps in plan)),
         reg=reg, spans=spans, suspends=tuple(ps.suspend for ps in plan),
-        floors=tuple(arch_anchor(reg, i, len(plan)) - reg.ladder_half
+        floors=tuple(arch_anchor(reg, i, len(plan), peak=peak, plateau=plateau) - reg.ladder_half
                      for i in range(len(plan))))
     st = PeriodThreads(octave_since=base)
     events: list[PeriodEvent] = []
@@ -77,7 +98,8 @@ def render_prelude(
             onset=t, span=spans[i], steps=len(plan), bass_intensity=ps.intensity,
             lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
             spread=None if spreads is None else spreads[i], fig=ps.figure,
-            next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None))
+            next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None,
+            climax=climax))
         t += spans[i]
     events.extend(close_pac(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t))
     return events, t + CLOSE_DURATION

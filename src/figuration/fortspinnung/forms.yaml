@@ -1,0 +1,97 @@
+# Prelude forms (A003: the prelude's front-door recipe is DATA, not Python
+# constants in full_prelude.py). A form is one complete prelude recipe --
+# everything compose_full_prelude used to hardcode:
+#
+#   register    -- the register profile (engines.yaml `registers`).
+#   engine      -- the DEFAULT harmonic motor (engines.yaml `engines`); a
+#                  texture leg may override it per leg with its own `engine:`
+#                  key (the per-leg motor knob, prelude_refactor_plan.md S6).
+#   major_tour  -- the grand tour's stations for a MAJOR home as [degree, mode]
+#                  pairs, ENDING ON THE DOMINANT (home is prepended and never
+#                  re-tonicised until the PAC). A minor home uses minor_tour.
+#                  major_tour and minor_tour must have the SAME length -- one
+#                  texture map serves both.
+#   textures    -- one texture per leg (home + each station) PLUS the lock,
+#                  last: the operator-approved #0120 Tier-1 voice-relationship
+#                  map. A texture is a mapping:
+#                    intensity        -- REQUIRED; the bass density (static) or
+#                                        follower density (dialogue).
+#                    chords_per_lead  -- set => DIALOGUE (carrier-swap), the
+#                                        lead runs ~N chords before handing off.
+#                    solo_tail        -- the leg's last N chords bare the lead.
+#                    settle_to        -- ease the intensity to this at midpoint.
+#                    suspend          -- ride the #0121 Engine-3 chained 7ths.
+#                    engine           -- override the form engine for THIS leg.
+#                    figure / accel_to-- the leg's StepFigure realisation
+#                                        (rider/grain/notes), switching to
+#                                        accel_to at the leg midpoint. A figure
+#                                        is {slots, notes, grain, moves}.
+#
+# The `grand` form reproduces the shipped full_prelude constants byte-for-byte
+# (the golden proof of the migration: same engine, register, tours, textures).
+forms:
+  grand:
+    register: low
+    engine: descending_fifths
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    textures:
+      - {intensity: held, chords_per_lead: 4}
+      - {intensity: ornament, suspend: true}
+      - {intensity: sparse, chords_per_lead: 3}
+      - {intensity: walking}
+      - {intensity: pulse, settle_to: held, solo_tail: 1}
+
+  # The evolved recipe (prelude_refactor_plan.md Phase 2): the ``grand`` tour
+  # and texture map, but the STATIC legs ride the magnitude-respecting slot
+  # figure (knob ii) so no two chords ship the identical +-2/+-1-rung arpeggio.
+  # `notes` is omitted (the full head), so the harmonic rhythm is unchanged from
+  # classic -- only the contour follows the head's real mined intervals, still
+  # on the 1/16 grid (the operator's 2026-07-03 grid ruling holds). The DIALOGUE
+  # legs (held, sparse) keep the classic 16th surface: the carrier-swap answer
+  # machinery rides it by construction (dialogue forbids slot riders). This form
+  # is rendered ALONGSIDE ``grand`` for the operator's A/B audition; ``grand``
+  # stays the shipped default until the ear approves the change.
+  evolved:
+    register: low
+    engine: descending_fifths
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    textures:
+      - {intensity: held, chords_per_lead: 4}
+      - {intensity: ornament, suspend: true, figure: {slots: true, gain: 2}}
+      - {intensity: sparse, chords_per_lead: 3}
+      - {intensity: walking, figure: {slots: true, gain: 2}}
+      - {intensity: pulse, settle_to: held, solo_tail: 1, figure: {slots: true, gain: 2}}
+
+  # A/B demonstration pair (prelude_refactor_plan.md, magnitude rider): the SAME
+  # all-static structure rendered two ways, so the rider is the ONLY variable
+  # (dialogue legs forbid slots, so an all-static form is the only way to show
+  # the magnitude rider across the whole piece). Fed a LEAPING head (via the
+  # compose_full_prelude head override), `leap_classic` collapses every move to
+  # a uniform chord-tone skip (the head's character erased), while `leap_slots`
+  # renders each move at its true magnitude (the head's leaps and steps
+  # preserved). With the gate's all-stepwise heads the two are a wash; a leaping
+  # head is what the magnitude rider was built for.
+  leap_classic:
+    register: low
+    engine: descending_fifths
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    textures:
+      - {intensity: held}
+      - {intensity: ornament, suspend: true}
+      - {intensity: sparse}
+      - {intensity: walking}
+      - {intensity: pulse, settle_to: held, solo_tail: 1}
+  leap_slots:
+    register: low
+    engine: descending_fifths
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    textures:
+      - {intensity: held, figure: {slots: true, gain: 2}}
+      - {intensity: ornament, suspend: true, figure: {slots: true, gain: 2}}
+      - {intensity: sparse, figure: {slots: true, gain: 2}}
+      - {intensity: walking, figure: {slots: true, gain: 2}}
+      - {intensity: pulse, settle_to: held, solo_tail: 1, figure: {slots: true, gain: 2}}

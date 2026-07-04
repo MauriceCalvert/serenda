@@ -1,5 +1,127 @@
 # Completed
 
+## 2026-07-04 (16:49) — Prelude tuning: magnitude-rider gain knob (gain 2 approved); Kopfmotiv finding #0125
+
+Continuation of the same-day prelude-refactor session (recipe->data, directed
+climax, magnitude rider). Operator ear-tuning of the magnitude rider:
+
+- Added a `gain` knob to StepFigure / slot_figure.ride_slots (default 1 =
+  faithful magnitude, byte-identical). The magnitude rider walks the DIATONIC
+  ladder, so at faithful width it is inherently narrower than the classic
+  rider (which skips CHORD tones); the operator heard gain 1 as "too small,
+  squashes everything -- can't hear the magnitude effect". A gain widens every
+  move by the same factor, preserving the step-vs-leap RATIO (the head's
+  character) while spreading toward the classic tessitura.
+- Full-prelude sweep on hand-built LEAPING heads: gain 1 avg bar span ~11
+  semitones, gain 2 ~14, gain 3 ~21 (classic ~18-24). Operator verdict: gain 2
+  is the CLEAR WIN (gain 3 over-widens and occasionally flattens a small step
+  to a repeated note). gain 2 baked into the evolved + leap_slots forms.
+
+- The A/B demo forms leap_classic / leap_slots (all-static, so the rider is the
+  only variable) render a supplied head via the new compose_full_prelude `head`
+  override -- the seam a leaping-head source will use.
+
+BOB (perceptual): on a leaping head the magnitude rider (gain 2) PRESERVES the
+head's shape -- a triadic arch stays an arch, a leap-then-scale stays that --
+where the classic rider flattens every head into one generic wide arpeggio.
+The classic rider's "collapse" is doing real width/legibility work for the
+running-16th idiom; the magnitude rider's value is CHARACTER, and it only
+appears when the head HAS character (leaps). Operator's headline result for the
+session: "when I hear the first 2 bars I can't predict the rest of the piece at
+all any more" -- the plan's core predictability complaint, defeated.
+
+CHAZ (architectural): gain is a clean per-figure data knob (StepFigure.gain,
+forms.yaml `gain:`), default 1 byte-identical, validated (>=1, slots-only). The
+`head` override on compose_full_prelude is a small general seam (a caller may
+supply its own head) that the future leaping-head source plugs into. Finding
+#0125 records the root design defect the operator identified: the generated
+head space is all-stepwise because it was built FOR the collapsing classic
+rider -- which contradicts head-as-Kopfmotiv (a Kopfmotiv is defined by a
+characteristic interval, usually a leap). The fix (extend _MOVES with leaps +
+gate under ride_slots) is the identified next thread.
+
+COMMITTED this session (operator approval 2026-07-04): the byte-safe
+foundation + directed climax + magnitude rider + gain, integrated to master.
+runtests.cmd still the operator's call.
+
+## 2026-07-04 (15:51) — Prelude refactor: recipe->data, directed climax, magnitude rider (Phase 1a/1b/2 partial)
+
+Branch s/prelude-refactor. Implemented a coherent, tested slice of
+docs/Tier3_Design/prelude_refactor_plan.md -- the two highest-audible
+predictability defeats on a byte-identical data-driven foundation. Auditions
+rendered to D:/Downloads (prelude_{grand,evolved}_{C,Am,G}.mid) for the
+operator's ear-judgment.
+
+WHAT LANDED (all lawcheck-clean; 90 fortspinnung/prelude tests + 6 new
+tests green):
+- 1a.3 recipe -> data: engine/register/major+minor tours/texture map moved
+  from full_prelude.py Python constants into forms.yaml behind a falsifiable
+  loader (forms.py). The `grand` form reproduces the old constants
+  byte-for-byte (proven: fortspinnung_forms_test + all prelude goldens green).
+- 1a S9.2 arch-monotonicity invariant: explicit + tested + falsifiable
+  (prelude_arch_test) -- the arch only ever raises the figure, so a directed
+  climax cannot silently kill a suspension chain.
+- 1b fix B directed climax: arch_anchor gained an opt-in peak/plateau
+  (byte-identical when unset). The register now climbs across the whole
+  journey to a broad apex at the doorstep (last pre-lock chord, in the
+  dominant) and dissolves to base across the lock. Only-raising by
+  construction; lock stays at base so the operator-approved low pedal
+  liquidation is untouched. Live+falsifiable (prelude_climax_test).
+- Phase 2 root(ii) magnitude rider: the already-built static-only ride_slots
+  wired into a NEW `evolved` form (grand tour + slots on ornament/walking/
+  pulse legs). grand stays pristine for A/B. Same note-count => harmonic
+  rhythm unchanged; contour follows real mined intervals (236 differing MIDI
+  bytes vs grand). Dialogue legs keep the classic surface by construction.
+
+BOB (perceptual / correctness only):
+The ending now dissolves lower and cleaner -- the lock settles onto the low
+base register, the directed shape reads as "winding down to the close." The
+climb toward the dominant is present but GENTLE: the arch amplitude is only
++-4 semitones and the dialogue legs already send the running line high early
+(soprano top reaches 72 by chord 7), so "peak at the dominant" is subtle --
+its clearest audible gain is the low lock settling, not a dramatic widening.
+The magnitude rider changes the running line audibly: the classic wide broken
+arpeggio on every static chord (e.g. [69,60,57,64,60], a 12-semitone span of
+chord-tone skips) becomes a smoother, more conjunct diatonic line
+([69,64,60,62,60], a 9-semitone scalar shape). Because the gated heads are
+entirely stepwise, the audible effect is "classic arpeggios become scalar
+runs." Whether that smoother surface is more "pure Bach" than the arpeggiated
+classic is a taste call for the operator's ear. Correctness across both: on
+the 1/16 grid, chord tones on strong beats, one PAC, spans tile, suspensions
+intact, no register crashes.
+
+CHAZ (architectural only):
+The prelude's front-door recipe is now DATA behind a falsifiable loader; the
+grand form is byte-identical to the retired constants (the migration's proof).
+That data file is the variety seam -- the evolved form is a different piece
+with zero code change, exactly the S6 intent. The directed climax is an
+opt-in parameter on arch_anchor, byte-identical when unset, only-raising by
+construction so the (now-tested) arch-monotonicity invariant holds and no
+voiced+suspended golden needed re-validation (S10 Q6 settled). The climax is
+deliberately scoped to leave the lock at base, so an operator-approved texture
+is untouched -- a bounded, reversible change. The magnitude rider rode an
+existing seam (ride_slots dispatch); dialogue-forbids-slots stays a
+by-construction constraint, not a bug.
+
+DEFERRED (settled designs, not started -- each a substantial staged follow-up;
+NOT rushed, per the no-quick-fix law):
+- Registry wrapper / FortspinnungModel + modulating HarmonicGrid + PeriodEvent
+  ->Note (finding 0124): the single largest item; delivers dynamics/
+  humanisation, not predictability-defeat. Design settled (bespoke grid from
+  the PlanStep offset stream, NOT plan_harmonic_grid which is per-bar).
+- fix A structural bass + multi-bar pedals: highest-value remainder; overlaps
+  the per-leg-engine plumbing + the pedal_point engine. PeriodThreads
+  per-concern reorg folds in here.
+- root(i) per-leg engine + tour variety (+ legality validator): constrained by
+  bend-feasibility (only descending_fifths bends on some hops).
+- fix C applied-dominant, D cadence flourish, E per-lap variety (finding 0123).
+- 1b intensity-arc re-arm and arch WIDENING (amplitude): would make the climax
+  less subtle.
+
+runtests.cmd still needs running (operator's call). byte_identity_guard
+(driver.compose path) is unaffected -- fortspinnung has zero driver references.
+No commit/prune yet: awaiting operator approval (ruling 2026-07-03).
+
 ## 2026-07-03 (23:40) — #0121 Engine 3: opportunistic suspension chains; #0123/#0124 filed
 
 ï»¿Finding #0121 Engine 3 built on s/suspend (operator: "continue, go as far

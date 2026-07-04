@@ -37,6 +37,7 @@ class StepFigure:
     notes: int | None = None
     slots: bool = False
     moves: tuple[int, ...] | None = None
+    gain: int = 1
 
     def __post_init__(self) -> None:
         assert self.grain in _GRAINS, f"figure grain must be one of {_GRAINS}, got {self.grain}"
@@ -50,6 +51,10 @@ class StepFigure:
         assert self.moves is None or (self.slots and self.notes == len(self.moves) + 1), (
             f"a contour-family pattern rides the slot model with notes == "
             f"len(moves) + 1; got notes={self.notes}, {len(self.moves or ())} moves"
+        )
+        assert self.gain >= 1, f"figure gain must be >= 1 (1 = faithful magnitude), got {self.gain}"
+        assert self.gain == 1 or self.slots, (
+            "gain only shapes the magnitude (slot) rider; the classic rider has no gain"
         )
 
 
@@ -66,6 +71,16 @@ def figure_span(fig: StepFigure, head: HeadGesture) -> Fraction:
     return fig.grain * n
 
 
+def _dist(iv: int, gain: int) -> int:
+    """The number of DIATONIC-LADDER steps one head move of ``iv`` raw tenths
+    travels: ``|iv|`` scaled to steps (10 tenths = one step) then multiplied by
+    ``gain``, floored at one. ``gain`` 1 is faithful magnitude (a step travels
+    a step, a third a third); a larger gain widens every move by the same
+    factor, so the step-vs-leap RATIO -- the head's character -- is preserved
+    while the whole figure spreads toward the classic rider's tessitura."""
+    return 0 if iv == 0 else max(1, round(gain * abs(iv) / _RAW_PER_STEP))
+
+
 def _chord_ward(lad: list[int], pcs: frozenset[int], k: int, d: int) -> int:
     """The chord-tone rung nearest ``k`` in direction ``d`` (at the ladder end,
     or for d=0: the nearest either way, ties to the lower rung)."""
@@ -79,15 +94,18 @@ def _chord_ward(lad: list[int], pcs: frozenset[int], k: int, d: int) -> int:
 
 
 def _passing_ok(lad: list[int], pcs: frozenset[int], moves: tuple[int, ...],
-                j: int, dist: int, tgt: int) -> bool:
+                j: int, dist: int, tgt: int, gain: int) -> bool:
     """Whether note ``j`` may carry a non-chord tone: a WEAK slot (odd index)
     reached by ONE step whose next move is ONE step landing on a chord tone
-    -- the isolated passing/neighbour of R015; never the final note."""
+    -- the isolated passing/neighbour of R015; never the final note. Both steps
+    are measured at ``gain``, so a widened figure (gain > 1, whose moves are no
+    longer single steps) simply admits no passing tones -- strong slots then
+    carry every note, which stays R015-clean."""
     if j % 2 == 0 or dist != 1 or j >= len(moves):
         return False
     nxt = moves[j]
     d2 = (nxt > 0) - (nxt < 0)
-    if d2 == 0 or max(1, round(abs(nxt) / _RAW_PER_STEP)) != 1:
+    if d2 == 0 or _dist(nxt, gain) != 1:
         return False
     out = max(0, min(len(lad) - 1, tgt + d2))
     return lad[out] % 12 in pcs
@@ -98,8 +116,10 @@ def ride_slots(
     anchor: int, reg: RegisterProfile, fig: StepFigure,
 ) -> tuple[list[int], list[Fraction]]:
     """The figure's ``fig.notes`` notes on the DIATONIC ladder at
-    ``fig.grain``: magnitude-respecting moves (|raw| / 10 scale steps, floor
-    one), strong slots and the final note forced onto chord tones in the
+    ``fig.grain``: magnitude-respecting moves (``|raw| / 10`` scale steps times
+    ``fig.gain``, floor one -- a gain > 1 widens every move by the same factor,
+    keeping the step-vs-leap ratio while spreading toward the classic rider's
+    tessitura), strong slots and the final note forced onto chord tones in the
     move's own direction, weak slots admitting isolated stepwise
     passing/neighbour tones. The moves are the head's own, or the figure's
     contour-family pattern (``fig.moves``) when set. The seat is the chord
@@ -122,9 +142,9 @@ def ride_slots(
     moves: tuple[int, ...] = head.intervals_raw[: n - 1] if fig.moves is None else fig.moves
     for j, iv in enumerate(moves, start=1):
         d = (iv > 0) - (iv < 0)
-        dist = 0 if d == 0 else max(1, round(abs(iv) / _RAW_PER_STEP))
+        dist = _dist(iv, fig.gain)
         tgt = max(0, min(len(lad) - 1, idx + d * dist))
-        if lad[tgt] % 12 not in pcs and not _passing_ok(lad, pcs, moves, j, dist, tgt):
+        if lad[tgt] % 12 not in pcs and not _passing_ok(lad, pcs, moves, j, dist, tgt, fig.gain):
             tgt = _chord_ward(lad, pcs, tgt, d)
         idx = tgt
         mids.append(lad[idx])

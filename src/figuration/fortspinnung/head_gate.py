@@ -15,9 +15,10 @@ from typing import NamedTuple
 
 from figuration.fortspinnung.engine import Engine, RegisterProfile
 from figuration.fortspinnung.figure import ride_figure
+from figuration.fortspinnung.arch import arch_anchor
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key
-from figuration.fortspinnung.period import arch_anchor, follow_target
+from figuration.fortspinnung.period import follow_target
 from figuration.fortspinnung.scale import chord_pcs
 
 _BAR: Fraction = Fraction(1)      # the gate reads exactly the first bar of the spin

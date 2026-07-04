@@ -39,6 +39,7 @@ from figuration.fortspinnung.audition import (  # noqa: E402
 )
 from figuration.fortspinnung.audition import events_to_midi_bytes  # noqa: E402
 from figuration.fortspinnung.engine import engine_names  # noqa: E402
+from figuration.fortspinnung.forms import form_names, load_form  # noqa: E402
 from figuration.fortspinnung.full_prelude import compose_full_prelude  # noqa: E402
 from figuration.fortspinnung.keys import key_from_name  # noqa: E402
 from figuration.fortspinnung.planner_audition import planned_batch_bytes  # noqa: E402
@@ -48,17 +49,19 @@ _logger: logging.Logger = logging.getLogger("prelude_audition")
 
 
 def _render_full(args: argparse.Namespace) -> None:
-    """The ``full`` mode: one full-length prelude in ``--home`` -- the grand
-    descending-fifths tour, one PAC, each leg its own texture (the operator-
-    approved #0120 Tier-1 map: conversation -> stillness -> quicker
-    conversation -> drive -> liquidated lock)."""
+    """The ``full`` mode: one full-length prelude in ``--home`` under ``--form``
+    (forms.yaml) -- the grand descending-fifths tour, one PAC, each leg its own
+    texture (the operator-approved #0120 Tier-1 map: conversation -> stillness
+    -> quicker conversation -> drive -> liquidated lock), the register climbing
+    to the directed climax at the dominant. ``--form evolved`` additionally
+    rides the magnitude-respecting slot figure on the static legs (Phase 2)."""
     events, plan, head, end = compose_full_prelude(
         home=key_from_name(args.home), notes=args.notes, repeats=args.repeats,
-        solo_chords=args.solo_chords)
+        solo_chords=args.solo_chords, form=load_form(args.form))
     Path(args.out).write_bytes(events_to_midi_bytes(events))
-    _logger.info("wrote a full prelude to %s (home=%s, head=%s, %d chords, "
-                 "~%.1f whole notes, repeats=%d)", args.out, args.home, head.name,
-                 len(plan), float(end), args.repeats)
+    _logger.info("wrote a full prelude to %s (home=%s, form=%s, head=%s, %d chords, "
+                 "~%.1f whole notes, repeats=%d)", args.out, args.home, args.form,
+                 head.name, len(plan), float(end), args.repeats)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -68,6 +71,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mode", choices=("production", "repro", "planner", "full"), default="production")
     parser.add_argument("--home", default="C", metavar="KEY",
                         help="full mode: the home key (sharp notation, e.g. C, F#, Am)")
+    parser.add_argument("--form", choices=form_names(), default="grand",
+                        help="full mode: the prelude recipe (forms.yaml). 'grand' is the "
+                             "shipped tour+texture map; 'evolved' rides the magnitude "
+                             "slot figure on the static legs (Phase 2 knob ii)")
     parser.add_argument("--notes", type=int, default=5, metavar="N",
                         help="planner/full mode: head length in notes (the generated "
                              "5^(N-1) space is gated per key, section 10)")

@@ -13,10 +13,10 @@ the planner path (prelude.py) closes with ``close_pac`` after its doorstep
 lock instead.
 """
 
-import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from figuration.fortspinnung.arch import arch_anchor
 from figuration.fortspinnung.bass import pedal_octave
 from figuration.fortspinnung.bass_engines import render_accompaniment
 from figuration.fortspinnung.dialogue import lead_is_high, render_dialogue_chord
@@ -29,12 +29,6 @@ from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure, ride_slots
 from figuration.fortspinnung.voicing import Spread
 
 CLOSE_DURATION: Fraction = Fraction(1, 2)   # S1 placeholder tonic / the planner's PAC hold
-
-
-def arch_anchor(reg: RegisterProfile, i: int, steps: int) -> int:
-    """The register anchor for circle position ``i`` of ``steps``: a gentle
-    half-sine arch of amplitude ``reg.arch`` about the soprano centre."""
-    return reg.soprano_anchor + round(reg.arch * math.sin(math.pi * i / (steps - 1)))
 
 
 def follow_target(follow: bool, key_pc: int, mode: str, prev: int | None) -> int | None:
@@ -151,6 +145,7 @@ def render_chord(
     bass_intensity: str, lead_high: bool | None, follower: str,
     solo: bool, st: PeriodThreads, spread: Spread | None = None,
     fig: StepFigure = CLASSIC, next_bass_pc: int | None = None,
+    climax: tuple[int, int] | None = None,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
@@ -164,7 +159,8 @@ def render_chord(
     rider: CLASSIC (default, byte-identical) = the running-16th chord-ladder
     walk; slots = the metric-slot magnitude-respecting model (STATIC only --
     the dialogue answer machinery rides the classic surface)."""
-    anchor: int = arch_anchor(reg, i, steps)
+    peak, plateau = (None, None) if climax is None else climax
+    anchor: int = arch_anchor(reg, i, steps, peak=peak, plateau=plateau)
     pcs, root, pin = step_chord(step, key_pc=key_pc, mode=mode)
     this_bass_pc: int = root if pin is None else pin
     if lead_high is None:
