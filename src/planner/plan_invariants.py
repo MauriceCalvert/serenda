@@ -14,18 +14,11 @@ figuration_test fixtures keep importing them from formal_planner.
 """
 
 from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, FigurationSpec
-
-
-def _entry_range(e: EntrySpec) -> range:
-    return range(e.bar, e.bar + e.entry_bars)
-
-
-def _episode_range(ep: EpisodeSpec) -> range:
-    return range(ep.start_bar, ep.start_bar + ep.bars)
-
-
-def _cadence_range(c: CadenceSpec) -> range:
-    return range(c.bar - c.bars + 1, c.bar + 1)
+from planner.plan_invariants_checks import (
+    assert_coverage,
+    assert_voice_coverage,
+    build_plan_owners,
+)
 
 
 def validate_cadence_invariants(cadences: list[CadenceSpec]) -> None:
@@ -73,31 +66,10 @@ def validate_plan_invariants(
     """Raise ValueError on any violated formal_plan.als invariant (the
     imitative model's full set: coverage + the entry-coverage family)."""
     # Coverage map: bar -> owning sections.
-    owners: dict[int, list[str]] = {b: [] for b in range(1, total_bars + 1)}
-    for e in entries:
-        for b in _entry_range(e):
-            assert 1 <= b <= total_bars, f"entry bar {b} out of bounds"
-            owners[b].append(f"Entry@{e.bar}")
-    for ep in episodes:
-        for b in _episode_range(ep):
-            assert 1 <= b <= total_bars, f"episode bar {b} out of bounds"
-            owners[b].append(f"Episode@{ep.start_bar}")
-    for c in cadences:
-        for b in _cadence_range(c):
-            assert 1 <= b <= total_bars, f"cadence bar {b} out of bounds"
-            owners[b].append(f"Cadence@{c.bar}")
-
-    gaps: list[int] = [b for b, o in owners.items() if len(o) == 0]
-    if gaps:
-        raise ValueError(f"Coverage gaps at bars {gaps} (formal_plan.als NoGaps)")
-    overlaps: list[str] = [
-        f"bar {b}: {' + '.join(o)}" for b, o in owners.items() if len(o) > 1
-    ]
-    if overlaps:
-        raise ValueError(
-            "Section overlaps (formal_plan.als no_cross_overlap): "
-            + "; ".join(overlaps)
-        )
+    owners: dict[int, list[str]] = build_plan_owners(
+        entries=entries, episodes=episodes, cadences=cadences, total_bars=total_bars,
+    )
+    assert_coverage(owners=owners, gap_label="Coverage", overlap_label="Section")
 
     # Stretto iff delay.
     for e in entries:
@@ -110,23 +82,7 @@ def validate_plan_invariants(
     validate_cadence_invariants(cadences=cadences)
 
     # Voice coverage and index validity.
-    leads: set[int] = {e.lead_voice for e in entries}
-    for v in range(voice_count):
-        if v not in leads:
-            raise ValueError(
-                f"voice {v} never leads an entry (formal_plan.als AllVoicesCovered)"
-            )
-    for e in entries:
-        if not 0 <= e.lead_voice < voice_count:
-            raise ValueError(f"entry lead_voice {e.lead_voice} out of range")
-    for ep in episodes:
-        if not 0 <= ep.lead_voice < voice_count:
-            raise ValueError(f"episode lead_voice {ep.lead_voice} out of range")
-    if len(entries) < voice_count:
-        raise ValueError(
-            f"{len(entries)} entries < {voice_count} voices "
-            f"(formal_plan.als EntryCountAtLeastVoices)"
-        )
+    assert_voice_coverage(entries=entries, episodes=episodes, voice_count=voice_count)
 
 
 def validate_figuration_invariants(
@@ -149,19 +105,11 @@ def validate_figuration_invariants(
             assert 1 <= b <= total_bars, f"cadence bar {b} out of bounds"
             owners[b].append(f"Cadence@{c.bar}")
 
-    gaps: list[int] = [b for b, o in owners.items() if len(o) == 0]
-    if gaps:
-        raise ValueError(
-            f"Figuration coverage gaps at bars {gaps} (formal_plan.als NoGaps)"
-        )
-    overlaps: list[str] = [
-        f"bar {b}: {' + '.join(o)}" for b, o in owners.items() if len(o) > 1
-    ]
-    if overlaps:
-        raise ValueError(
-            "Figuration section overlaps (formal_plan.als no_cross_overlap): "
-            + "; ".join(overlaps)
-        )
+    assert_coverage(
+        owners=owners,
+        gap_label="Figuration coverage",
+        overlap_label="Figuration section",
+    )
 
     validate_cadence_invariants(cadences=cadences)
 
