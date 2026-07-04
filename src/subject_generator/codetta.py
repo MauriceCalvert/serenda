@@ -16,6 +16,50 @@ from theory.metre import bar_length, nearest_valid_duration
 __all__ = ["generate_codetta"]
 
 
+def _build_degrees(
+    *,
+    kadenz_last_degree: int,
+    answer_opening_degree: int,
+) -> list[int]:
+    """Stepwise degree walk from kadenz last degree to answer opening."""
+    dist: int = degree_distance(kadenz_last_degree, answer_opening_degree)
+    direction: int = 1 if dist > 0 else -1 if dist < 0 else 0
+
+    if direction == 0:
+        return [answer_opening_degree]
+
+    degrees: list[int] = [kadenz_last_degree]
+    current: int = kadenz_last_degree
+    step_count: int = abs(dist)
+    for _ in range(step_count):
+        current = wrap_degree(current + direction)
+        degrees.append(current)
+    return degrees
+
+
+def _build_durations(
+    *,
+    metre: tuple[int, int],
+    note_count: int,
+) -> list[Fraction]:
+    """Even durations spanning the codetta span, remainder trued at the tail."""
+    bl: Fraction = bar_length(metre=metre)
+    codetta_bars: int = 1 if note_count <= CODETTA_SHORT_THRESHOLD else CODETTA_MAX_BARS
+    total_dur: Fraction = bl * codetta_bars
+    raw_dur: Fraction = total_dur / note_count
+    unit: Fraction = nearest_valid_duration(dur=raw_dur)
+    durations: list[Fraction] = [unit] * note_count
+
+    dur_total: Fraction = sum(durations)
+    if dur_total != total_dur:
+        remainder: Fraction = total_dur - sum(durations[:-1])
+        if remainder > Fraction(0) and remainder in VALID_DURATIONS:
+            durations[-1] = remainder
+        else:
+            durations[-1] = nearest_valid_duration(dur=remainder)
+    return durations
+
+
 def generate_codetta(
     brief: ResolvedBrief,
     kadenz_last_degree: int,
@@ -41,35 +85,16 @@ def generate_codetta(
     )
 
     # --- Degree sequence: stepwise walk ---
-    dist: int = degree_distance(kadenz_last_degree, answer_opening_degree)
-    direction: int = 1 if dist > 0 else -1 if dist < 0 else 0
-
-    if direction == 0:
-        degrees: list[int] = [answer_opening_degree]
-    else:
-        degrees = [kadenz_last_degree]
-        current: int = kadenz_last_degree
-        step_count: int = abs(dist)
-        for _ in range(step_count):
-            current = wrap_degree(current + direction)
-            degrees.append(current)
+    degrees: list[int] = _build_degrees(
+        kadenz_last_degree=kadenz_last_degree,
+        answer_opening_degree=answer_opening_degree,
+    )
 
     # --- Duration ---
-    bl: Fraction = bar_length(metre=brief.metre)
-    note_count: int = len(degrees)
-    codetta_bars: int = 1 if note_count <= CODETTA_SHORT_THRESHOLD else CODETTA_MAX_BARS
-    total_dur: Fraction = bl * codetta_bars
-    raw_dur: Fraction = total_dur / note_count
-    unit: Fraction = nearest_valid_duration(dur=raw_dur)
-    durations: list[Fraction] = [unit] * note_count
-
-    dur_total: Fraction = sum(durations)
-    if dur_total != total_dur:
-        remainder: Fraction = total_dur - sum(durations[:-1])
-        if remainder > Fraction(0) and remainder in VALID_DURATIONS:
-            durations[-1] = remainder
-        else:
-            durations[-1] = nearest_valid_duration(dur=remainder)
+    durations: list[Fraction] = _build_durations(
+        metre=brief.metre,
+        note_count=len(degrees),
+    )
 
     # --- Assertions ---
     for i in range(len(degrees) - 1):

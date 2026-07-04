@@ -68,25 +68,10 @@ def generate_answer(
             for deg in subject_degrees
         ]
     else:
-        mut_idx: int = _find_mutation_point(
-            degrees=subject_degrees,
+        answer_degrees = _tonal_answer_degrees(
+            subject_degrees=subject_degrees,
             opening_degree=opening_degree,
         )
-        other_transposition: int = (
-            TONAL_TRANSPOSITION_DOMINANT_REGION
-            if opening_degree == 1
-            else TONAL_TRANSPOSITION_TONIC_REGION
-        )
-        answer_degrees = []
-        for i, deg in enumerate(subject_degrees):
-            if i < mut_idx:
-                transposition: int = _transposition_for(
-                    degree=deg,
-                    opening_degree=opening_degree,
-                )
-            else:
-                transposition = other_transposition
-            answer_degrees.append(((deg - 1 + transposition) % 7) + 1)
 
     for i, deg in enumerate(answer_degrees):
         if deg < 1 or deg > 7:
@@ -96,6 +81,33 @@ def generate_answer(
             )
 
     return (answer_degrees, list(subject_durations))
+
+
+def _tonal_answer_degrees(
+    subject_degrees: list[int],
+    opening_degree:  int,
+) -> list[int]:
+    """Return tonal-answer degrees: mutate transposition at the tonic-dominant boundary."""
+    mut_idx: int = _find_mutation_point(
+        degrees=subject_degrees,
+        opening_degree=opening_degree,
+    )
+    other_transposition: int = (
+        TONAL_TRANSPOSITION_DOMINANT_REGION
+        if opening_degree == 1
+        else TONAL_TRANSPOSITION_TONIC_REGION
+    )
+    answer_degrees: list[int] = []
+    for i, deg in enumerate(subject_degrees):
+        if i < mut_idx:
+            transposition: int = _transposition_for(
+                degree=deg,
+                opening_degree=opening_degree,
+            )
+        else:
+            transposition = other_transposition
+        answer_degrees.append(((deg - 1 + transposition) % 7) + 1)
+    return answer_degrees
 
 
 def _find_mutation_point(

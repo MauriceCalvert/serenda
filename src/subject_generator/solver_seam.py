@@ -7,10 +7,13 @@ WHY THIS MODULE EXISTS
 ``countersubject.py`` (``solver.py`` would import them back, closing an import
 cycle). This module is the LEAF that breaks the cycle: it holds every name the
 CS contributors share with the solver -- the input dataclasses, the
-``ModelContribution`` protocol, the mutable ``BuildState`` scratch, the
-``ABORT`` sentinel, and the parallel-perfect forbidden-pairs helper -- and it
-imports ONLY stdlib, ortools, and the leaf ``harmony``/``metre``/``sg_constants``
-modules. It never imports ``solver``, ``countersubject``, or ``cs_contributions``.
+``ModelContribution`` protocol, the mutable ``BuildState`` scratch, and the
+``ABORT`` sentinel -- and re-imports the parallel-perfect forbidden-pairs helper
+(``_build_parallel_forbidden_pairs``) from its sibling leaf
+``solver_seam_parallel`` (an M008 module-size split) so that name still resolves
+from ``subject_generator.solver_seam``. It imports ONLY stdlib, ortools, the
+leaf ``harmony``/``metre``/``sg_constants`` modules, and that sibling leaf. It
+never imports ``solver``, ``countersubject``, or ``cs_contributions``.
 
 The import DAG is therefore acyclic::
 
@@ -40,16 +43,12 @@ from typing import Protocol
 
 from ortools.sat.python import cp_model
 
-
-# The DEGREE-CLASS (mod 7) perfect-interval set: unison/octave (0) and fifth
-# (4 diatonic steps). This is the deliberately weaker pre-realisation predicate
-# (#0087): it operates on degree classes, not realised MIDI, so it cannot see
-# the sustain-masked common offsets the checker's MIDI authority
-# (piece_checker.is_parallel_perfect_pair) catches. The fork is intentional;
-# the only requirement (#0087) is that its perfect-class literal be named, not
-# re-typed inline. Module-private by reach: only _build_parallel_forbidden_pairs
-# uses it.
-_PERFECT_DEGREE_CLASSES: frozenset[int] = frozenset({0, 4})
+# The parallel-perfect forbidden-pairs helper (_build_parallel_forbidden_pairs
+# and its _PERFECT_DEGREE_CLASSES set) lives in the sibling leaf
+# ``solver_seam_parallel`` (M008 module-size split) and is re-imported here so
+# ``cs_contributions_parallel``'s ``from subject_generator.solver_seam import
+# _build_parallel_forbidden_pairs`` resolves unchanged.
+from subject_generator.solver_seam_parallel import _build_parallel_forbidden_pairs
 
 
 # ---------------------------------------------------------------------------
@@ -228,6 +227,10 @@ class SolverContext:
 ABORT: bool = True
 
 
+# BuildState is the local mutable accumulator of a single ``solve_pitch_sequence``
+# call (never crossing a call boundary as a shared object); ``emit`` mutates it in
+# place so each ``add_*`` keeps its exact append ordinal -- freezing it would force
+# batching and break CP-SAT byte identity.  # L022-exempt
 @dataclasses.dataclass
 class BuildState:
     """Mutable scratch threaded through the contributors in emission order.
@@ -285,34 +288,3 @@ class ModelContribution(Protocol):
 
     def emit(self, ctx: SolverContext, st: BuildState) -> None:
         ...
-
-
-# ---------------------------------------------------------------------------
-# Parallel-perfect forbidden-pairs helper (shared by idx 11 + idx 12)
-# ---------------------------------------------------------------------------
-
-
-def _build_parallel_forbidden_pairs(
-    fv_deg_prev: int,
-    fv_deg_curr: int,
-) -> list[tuple[int, int]]:
-    """Return (a, b) pairs that create parallel perfect intervals (unison/fifth).
-
-    Checks whether the CS pair (a, b) would move in parallel motion with
-    the fixed voice moving from *fv_deg_prev* to *fv_deg_curr* while both
-    steps land on the same perfect interval (unison or fifth).
-    """
-    dir_fv: int = fv_deg_curr - fv_deg_prev
-    if dir_fv == 0:
-        return []
-    forbidden: list[tuple[int, int]] = []
-    for a in range(1, 8):
-        for b in range(1, 8):
-            int_prev: int = (fv_deg_prev - a) % 7
-            int_curr: int = (fv_deg_curr - b) % 7
-            if int_prev != int_curr or int_prev not in _PERFECT_DEGREE_CLASSES:
-                continue
-            dir_cs: int = b - a
-            if dir_cs != 0 and (dir_fv > 0) == (dir_cs > 0):
-                forbidden.append((a, b))
-    return forbidden
