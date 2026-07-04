@@ -48,6 +48,7 @@ from common.constants import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
+from composition_model.periodic_development import _mark_development_span
 from figuration.gait_renderer import render_gait, render_gait_development
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
@@ -65,35 +66,6 @@ from tracer import NULL_TRACER, Tracer
 # the second-half body run.
 _CADENCE_BARS: int = 2
 _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
-
-# --- Fortspinnung development treatment (I1, PERIODIC_USE_FORTSPINNUNG) --------
-# The binary second-half BODY span becomes a DEVELOPMENT: the gait melody spun
-# down in sequence with a solver-voiced counterpoint (render_gait_development),
-# instead of a restated tune. A surface relation realised in the DANCE's tongue
-# (genre_pluralism.md S6) -- the spine, cadences and time-governor are untouched;
-# only that span's surface changes. A body span must be at least this long to
-# host a real spun-out sequence; a shorter one simply restates (no development).
-_FORTSPINNUNG_MIN_SPAN_BARS: int = 2
-
-
-def _mark_development_span(
-    *, figurations: list[FigurationSpec], total_bars: int,
-) -> list[FigurationSpec]:
-    """Mark the binary second-half body span (the latest span after the
-    midpoint, long enough to spin) as the development, via `melody_develops`;
-    render_body then renders it with render_gait_development instead of
-    render_gait. Deterministic (no RNG): the choice is a function of geometry.
-    If no span qualifies (a short dance), nothing is marked and the piece is the
-    pre-I1 minuet -- a placement decision, not a degraded fallback."""
-    midpoint: int = total_bars // 2
-    candidates: list[FigurationSpec] = [
-        fg for fg in figurations
-        if fg.start_bar > midpoint and fg.bars >= _FORTSPINNUNG_MIN_SPAN_BARS
-    ]
-    if not candidates:
-        return figurations
-    dev_span: FigurationSpec = max(candidates, key=lambda f: f.start_bar)
-    return [replace(fg, melody_develops=(fg is dev_span)) for fg in figurations]
 
 
 class PeriodicModel(CompositionModel):
