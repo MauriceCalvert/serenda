@@ -1,0 +1,387 @@
+# Prelude engine refactor — critique-shaped, for genres and variety
+
+Status: design, 2026-07-04. No code yet. Grounded against the current tree
+(`src/figuration/fortspinnung/`, `src/composition_model/`, `src/driver.py`) and
+adversarially stress-tested. Builds on
+[`prelude_planner_design.md`](prelude_planner_design.md),
+[`bach_prelude_grammar.md`](bach_prelude_grammar.md), and the predictability
+critique (findings [0121](../../workflow/findings/0121-fortspinnung-accompaniment-engines-walking-pulse-suspension.md),
+[0123](../../workflow/findings/0123-fortspinnung-interior-spin-verbatim-laps.md),
+[0124](../../workflow/findings/0124-preludes-bypass-compose-no-perf-no-engraving.md)).
+
+---
+
+## 1. What this document answers
+
+The operator's decision: **walk before running.** Build the 2-voice forms
+(preludes, then the 2-part inventions) each with *serious* variety, before any
+3-voice work (fugue/toccata are out of scope — they need 3–5 voices; sinfonias
+are the *three*-part inventions, also deferred). That leaves two work streams:
+
+1. **Address the critique** — the piece is predictable: "once you've heard the
+   first few bars you know the rest."
+2. **Refactor the engine** to make it amenable to new genres *and* to real
+   within-genre variety.
+
+And the operator's question: **will (2) resolve part of (1)?**
+
+**Answer: yes, but a narrower and more specific part than first sketched.** The
+refactor delivers three things of (1) directly — the **directed climax**, the
+**auditionable pipeline** (dynamics/engraving/humanisation the prelude does not
+have today), and a **constrained** amount of motor/key variety. But the bulk of
+the predictability defeat — a structural bass, a gesture that stops repeating,
+broken laps, applied-dominant colour — is **content that lands in slots the
+refactor creates**, not something the refactor delivers by itself. So: **refactor
+first, shaped by the critique's fix-list, but do not oversell what Phase 1 makes
+audible.**
+
+---
+
+## 2. The two roots of predictability
+
+Real-Bach dissection (BWV 846/999/926/847/939/850, full length from `bach.db`)
+showed Bach defeats predictability **without changing the figure or the harmonic
+motor** — via a *directed trajectory*: a structural bass that walks the whole
+span and parks on multi-bar pedal points, a widening registral climax placed at
+the dominant, secondary-dominant colour woven through, and a figure-breaking
+cadence. Our engine has none of that trajectory. Concretely, two invariants make
+our piece fully predictable from bar 1:
+
+- **Root (i) — the harmonic motor.** [`full_prelude.py`](../../src/figuration/fortspinnung/full_prelude.py)
+  hardcodes `_ENGINE = "descending_fifths"` for **every** leg, so all sections
+  are the same wheel re-keyed.
+- **Root (ii) — the surface gesture.** [`figure.py`](../../src/figuration/fortspinnung/figure.py)
+  `ride_figure` collapses every mined interval to ±2 or ±1 ladder rungs (`mag =
+  leap_reach if |iv|>=leap_threshold else step_reach`), so **every chord gets the
+  identical arpeggio contour**.
+
+Compounding them: the **register arch** ([`period.arch_anchor`](../../src/figuration/fortspinnung/period.py))
+is a symmetric half-sine peaking at the *geometric midpoint*, decoupled from the
+harmonic climax; the **intensity arch** ([`textures._arch`](../../src/figuration/fortspinnung/textures.py))
+is *dead* on the shipped path (reached only in the `textures is None` branch of
+`step_marks`; the full prelude always passes `_TOUR_TEXTURES`); and there are **no
+dynamics at all** because the prelude bypasses `compose()` (finding 0124).
+
+**Fix-list (the critique):**
+
+| id | fix |
+|----|-----|
+| A | piece-scale structural bass + multi-bar pedal points |
+| B | directed climax (widening span, peak at the dominant, live intensity arch) |
+| C | applied-dominant enrichment of the wheel, woven through legs |
+| D | a figure-breaking cadence flourish (on the 1/16 grid) |
+| E | break the verbatim interior laps (finding 0123) |
+| ii | the magnitude-respecting rider (stop every chord shipping the same contour) |
+| dyn | dynamics/humanisation/engraving (finding 0124) |
+
+---
+
+## 3. The architecture as it really is
+
+Two facts reset the plan from my first sketch.
+
+**There are two separate worlds, and the prelude is in the wrong one.**
+
+- The **`compose()` world** — [`composition_model`](../../src/composition_model/base.py)
+  registry: `ResolvedBrief`, `HarmonicGrid`, `FormalPlan`, `Note`, `plan_cadences`,
+  `allocate_key_bars`. Four models live here (`imitative`, `figuration`,
+  `periodic`, `variation`). An **old** `FigurationModel` already owns the name
+  `figuration`, and [`data/genres/prelude.genre.yaml`](../../data/genres/prelude.genre.yaml)
+  binds `composition_model: figuration` to it.
+- The **fortspinnung tower** — `src/figuration/fortspinnung/`: its own
+  `PeriodEvent` stream straight to MIDI, its own head model, its own pipeline.
+  `compose_full_prelude` is invoked **only** by `tools/prelude_audition.py` and
+  the `prelude_*` tests; it never touches `compose()`, `resolve()`,
+  `formal_planner.plan`, the cadence/episode renderers, the humaniser, or any
+  writer.
+
+So **"put the prelude behind the registry" is not wiring — it is the single
+largest work item.** The registry contract is expressed entirely in
+`common.domain` currency; the fortspinnung package imports *none* of it. The
+bridge is `PeriodEvent → list[Note]` (deriving each note's local-key diatonic
+degree) + a **modulating `HarmonicGrid`** (the open design question of finding
+0124) + a single-PAC cadence + inert episodes. Do not call this plumbing.
+
+**The honest layering is a 5-stage pipeline, not a clean 3-layer stack.**
+[`voicing.voice_spreads`](../../src/figuration/fortspinnung/voicing.py) is a
+cross-layer *precompute* — it runs once over the whole plan and consumes chord
+pcs (plan), `figure_span` (renderer), `arch_anchor` floors (arch), and suspend
+marks (texture). And harmonic rhythm flows *upward*: `figure_span` (harmonic
+rhythm = the surface figure's note-count) and `journey.head_outline` (the key
+plan derived by *rendering* the arpeggio) are both **renderer → plan** calls. The
+real shape is:
+
+```
+plan → arch → figure_span → spine (voice_spreads) → render
+```
+
+We can keep this (document the upward dependencies) or invert `figure_span`
+(plan assigns durations, renderer fills them — byte-breaking). We must pick one
+story; **severing `head_outline` while silently keeping `figure_span` is
+inconsistent about which way time flows.** (Note: `head_outline` is on the
+*audition* path only — the shipped composer uses the hardcoded `grand_journey`,
+not `head_outline` — so the leak is real but not on the composer path, and it
+*is* the design's deliberate surface→structure derivation, Schenker's hidden
+repetition. "Sever" means "derive the same outline degrees without invoking
+`ride_figure`, proven byte-stable," or keep it and document it as an accepted
+A009 exception — not "delete".)
+
+**Byte-identity bound.** The refactor is **not** bounded by
+`byte_identity_guard_test.py` (its `prelude_C_42` pins the *old* figuration path
+via `driver.compose`; fortspinnung has zero references in the driver). It is
+bounded by `tests/golden/fortspinnung/s1_low.mid` (`fortspinnung_reproduction_test`)
+plus the `voiced=False` assertions in `prelude_voicing_test` /
+`prelude_texture_test` / `prelude_render_test`, and the `head_outline==(1,5)`
+audition pins.
+
+---
+
+## 4. The seam decision — decide this first
+
+Everything downstream inherits it.
+
+**Fork:** (a) a **thin registry wrapper** — a `FortspinnungModel` behind the base
+registry over the *self-contained in-package* fortspinnung pipeline; vs (b) a
+**deep rewrite** of the fortspinnung types into `common.domain`.
+
+**Recommendation: the thin wrapper.** Keep `compose_full_prelude` as the pure
+core the model wraps, so the `prelude_*` goldens stay valid and the model is a
+thin adapter. The registry gives us the genre seam *and* — for free — the shared
+`compose()` pipeline the prelude lacks: **dynamics, engraving, humanisation,
+faults, scorer** (finding 0124). That free pipeline is what makes the prelude
+**auditionable at all**, which the operator (who judges by ear) needs before any
+of this can be assessed.
+
+The wrapper's cost, budgeted as a **first-class item**, is exactly:
+`PeriodEvent → list[Note]` + the modulating `HarmonicGrid` + a single final PAC +
+empty episodes. The registry interface has **seven** abstract members, not one:
+`resolve_knobs`, `prepare_exordium`, `journey_labels`, `emit_warnings`,
+`generate_pair`, `build_sections`, `render_body` (plus two concrete overridable
+ones). Critically, **`plan_spine` must be overridden** — its default
+(`allocate_key_bars` + `plan_cadences`) inserts interior cadences, which violates
+the one-PAC / no-interior-homecoming law. Register under a **new** key
+(`fortspinnung`); `figuration` is taken.
+
+---
+
+## 5. The swappable units — "swap the contents, not the container"
+
+My earlier phrase "promote `render_chord` to a rider strategy" was the wrong
+altitude. [`period.render_chord`](../../src/figuration/fortspinnung/period.py) is
+the **fixed assembler**: it computes the arch anchor, derives the chord, runs the
+pedal-octave rock, branches static-vs-dialogue, and mutates `PeriodThreads`. It
+stays fixed. The genuinely swappable units, which **already share signatures**,
+are:
+
+- **the lead rider** — `ride_figure | ride_slots`, contract `(head, pcs, anchor,
+  reg, seat_pc, follow_from) → (mids, durs)`, already dispatched by `fig.slots`;
+- **the bass engine** — `render_accompaniment`'s intensity dispatch
+  (`walking/pulse/ornament/classic`).
+
+`static | dialogue` is an **orthogonal** voice-relationship axis owned by the
+assembler and the texture map — with a hard by-construction rule: **dialogue
+forbids slot riders** (`period.py` assert; `LegTexture.__post_init__`). State
+that as a design constraint, not a bug.
+
+**Untangle before promoting riders** (all byte-identical prep):
+
+- **`PeriodThreads` into per-concern bundles** (dialogue / low-register / pedal /
+  walk), each owning its own reset. Today `boundary_reset` hardcodes the
+  static|dialogue thread taxonomy across two files; a new bass engine with its
+  own cross-chord memory (e.g. a structural-bass walk that must *not* reset at a
+  texture boundary) has no field and no keep/clear entry. Thread-ownership must
+  become part of the rider/bass-engine contract — with the exact keep/clear
+  partition preserved for the existing strategies (byte-identity).
+- **Make the arch-monotonicity invariant explicit and tested.**
+  `voice_spreads` silently assumes "the register arch only ever raises the
+  figure" — its floors feed the inner-tone band, and the candidate asserts can
+  *empty* if a floor drops. This is a **landmine for fix B**: a directed climax
+  that dips a floor below the symmetric arch can make a suspension chain
+  geometrically impossible and **silently alter the harmony**. Preserve it, or
+  re-validate every voiced+suspended golden under the new floors.
+
+---
+
+## 6. The knob table (critique-shaped)
+
+Variety must reach **harmony and architecture**, not motif/contour (operator
+ruling: surface variety is not real variety). The table marks that, plus the
+phase and the critique item each knob serves. Note the **missing knob** the
+adversarial pass surfaced (the magnitude rider) — without it, even per-leg
+engines + a directed climax still ship the identical ±2-rung contour on every
+chord.
+
+| knob | varies | critique | reaches arch.? | phase | key caveat |
+|------|--------|----------|:---:|:---:|------------|
+| **per-leg engine** | the harmonic motor per leg | root (i) | ✅ | 1 | **constrained, not free** — see §9.1 (bend-feasibility, closes-on-1, spinning-only); ships a legality validator + a no-interior-cadence checker |
+| **tour shape/length** | the key path travelled | root (i) | ✅ | 1 | cleanest harmony knob; bounded by the head-gate (a longer tour can throw L021 — surface as a compile assert, never weaken the gate) |
+| **register trajectory** | where the climax lands | B | ✅ | 1 | re-point `arch_anchor` to a **plan-passed** dominant-leg index, not `len(plan)/2`. **byte-breaking**; must preserve arch-monotonicity |
+| **texture arc** | intensity shape across legs | B | ✅ | 1 | re-arm the dead `_arch` **across the leg map** (a global climax multiplier over the per-leg base), not by restoring the `None` branch. byte-breaking |
+| **applied-dominant enrichment** | secondary-dominant colour woven through a leg | C | ✅ | 2 | a new data-described "tonicise degree d" transform generalising `_BEND` from seams to interior steps; distinct from engine-choice |
+| **bass-plan** | a piece-scale bass line + pedals | A | ✅ | 2 | a **new plan-level layer**, not a per-leg enum — today's `walking` is within-chord, one-leg-only; `pedal_point` is leg-local |
+| **lead rider (magnitude)** | the arpeggio contour per chord | root (ii) | surface | 2 | **the missing knob.** Wire the static-only `ride_slots` + add magnitude-respecting riders. Not "architecture", but *the* surface predictability the operator names |
+| **per-lap variety** | the surface of repeated laps | E | surface | 2 | content, not delivered by opening the slot; pair with an architecture knob |
+| **cadence-gesture** | the terminal flourish before the PAC | D | surface | 2 | 1/16-grid only; a figure-breaking rider at the doorstep (needs the rider knob) |
+
+---
+
+## 7. Phasing
+
+### Phase 1a — byte-identical (the plumbing that must not change a note)
+
+1. **Register a `FortspinnungModel`** behind the base registry: override
+   `plan_spine` for the one-terminal-PAC modulating tour; `build_sections`
+   returns empty episodes + a single-PAC cadence (so the shared driver loops stay
+   inert) and the **modulating `HarmonicGrid`** (the load-bearing new adapter,
+   finding 0124); `render_body` is the `PeriodEvent → list[Note]` adapter
+   (deriving each note's local-key diatonic degree from the grid). The other
+   seams take the figuration-style inert defaults; `generate_pair` returns None.
+2. **Name the swappable units** (lead rider / bass engine) inside the fixed
+   assembler, and **refactor `PeriodThreads`** into per-concern reset bundles.
+   Do **not** touch the static|dialogue branch.
+3. **Recipe → data.** Move `_ENGINE / _REGISTER / _MAJOR_TOUR / _MINOR_TOUR /
+   _TOUR_TEXTURES / notes` into per-form YAML, **with defaults equal to today's
+   constants**. Every promoted invariant migrates from a Python `__post_init__` /
+   `_leg` assert to a **YAML load-time validator shipping a rejecting fixture**
+   (the falsifiable-validator rule); recipe-legality (engine bends to next key;
+   final engine closes on degree 1; suspend needs a dyad floor; spinning-vs-
+   cadential) becomes an explicit compile-time check over loaded data — never a
+   silent degrade.
+
+*Proof it changed no music:* the `s1_low.mid` golden + the `voiced=False`
+assertions stay green. Because the model is a new registry key reached only by a
+new genre binding, the existing corpus (the 4 sibling models + the old figuration
+prelude) is untouched — the same safe-migration lever that added `periodic` /
+`variation`.
+
+### Phase 1b — byte-breaking, ear-gated (the one audible Phase-1 win)
+
+4. **Directed climax (fix B).** Re-point the register trajectory to peak at the
+   dominant leg *and* shape intensity across the leg map (re-arm `_arch` on the
+   textured path). First make arch-monotonicity a tested invariant and re-prove
+   suspension-chain feasibility under the new floors. This regenerates the
+   full-prelude goldens and **requires an operator audition** (render `.mid` to
+   `D:/Downloads`; do not merge ear-gated texture changes unheard).
+
+**Keep 1a and 1b as distinct sub-phases** — bundling them lets the byte-breaking
+climax mask any accidental change in the byte-identical plumbing, destroying the
+goldens' value as a regression check.
+
+**What Phase 1 actually makes audible (do not oversell):** the piece **building
+to a real peak** instead of a symmetric mid-piece swell; the prelude
+**auditionable through the full pipeline for the first time** (dynamics,
+engraving, humanisation — finding 0124); and whatever **feasible** per-leg
+engine / tour reshuffles survive the bend/cadential constraints. It does **not**
+yet defeat predictability: the structural bass, the gesture variety, the broken
+laps, and the applied-dominant colour are all Phase 2.
+
+### Phase 2 — content into the slots (the rest of the critique, reusable per genre)
+
+- **Structural-bass layer (A)** — a new plan-level target-note line + multi-bar
+  pedals the per-chord bass engine serves. The one fix with no seat today.
+- **Magnitude-respecting rider (ii)** — wire `ride_slots` + add riders whose
+  contour follows the real interval, defeating the ±2-rung collapse.
+- **Applied-dominant enrichment (C)** — the interior `_BEND` decoration transform.
+- **Per-lap variety (E)** and the **cadence-gesture (D)**.
+
+These fill the Phase-1 slots and come along when the next 2-voice genre (the
+2-part inventions) is added.
+
+---
+
+## 8. Critique coverage
+
+| item | resolved by | phase |
+|------|-------------|:---:|
+| A structural bass + pedals | new plan-level bass layer | 2 |
+| B directed climax | register trajectory + re-armed intensity arch | **1** |
+| C applied-dominant colour | interior-`_BEND` decoration transform | 2 |
+| D cadence flourish | figure-breaking rider at the doorstep (1/16 grid) | 2 |
+| E break verbatim laps | per-lap variety operator | 2 |
+| root (i) one re-keyed wheel | per-leg engine + tour-shape knobs (constrained) | **1** |
+| root (ii) same contour every chord | magnitude-respecting rider (the missing knob) | 2 |
+| dynamics (finding 0124) | the registry wrapper routes through `compose()` | **1** |
+
+So of the critique, **Phase 1 delivers B + dynamics + a constrained slice of root
+(i)**; Phase 2 delivers A, C, D, E, and root (ii). That is the precise answer to
+"will 2 resolve part of 1": yes — the climax, the auditionable pipeline, and some
+motor/key variety — with the rest landing cleanly in the slots the refactor cuts.
+
+---
+
+## 9. Constraints, invariants, and landmines
+
+### 9.1 Per-leg engine legality (do not ship the knob without this)
+
+`plan._leg` asserts each interior leg's wheel contains a chord **rooted on the
+next key's tonic** (the bend); on the C-major tour's home→submediant hop, only
+`descending_fifths` bends. The **final** leg's circle must **close on degree 1**.
+And `pedal_point` / `imitation_restate` are cadential oscillators that would
+manufacture an interior close, breaking the one-PAC law. So engine choice is
+coupled to journey geometry, to plan position (spinning vs cadential), and to the
+final leg. Ship a **legality validator** (spinning-vs-cadential classification +
+per-hop bend-feasibility) with a rejecting fixture, and a **falsifiable checker**:
+no interior leg contains a dominant-degree step resolving to a tonic-degree step
+in the leg's own key. An unbendable engine/journey combo must **throw at compile
+time** (no silent fallback) — or auto-splice a connector (`compile_connector`
+exists). Decide which (open question §10).
+
+### 9.2 Arch-monotonicity (the silent-harmony landmine)
+
+`voice_spreads` assumes the register arch only ever raises the figure. A directed
+climax (fix B) that dips a floor below the symmetric arch can empty the inner-tone
+band and **silently kill a suspension chain**. Make it a tested invariant before
+touching the trajectory; prefer a trajectory that never dips a floor below the
+current arch (peak later, still only raising).
+
+### 9.3 Laws
+
+- **A005 determinism** — the fortspinnung engine is RNG-free and stays so; all
+  variety reaches the model through **data**, never render-time RNG; the only RNG
+  is the post-engraving humaniser. `render_body` must not touch `content_rng`.
+- **A003 rules-as-data** — the recipe becomes YAML; every validator ships a
+  rejecting fixture; malformed data throws at source.
+- **No-fallback** — illegal recipes throw with a fix-obvious message; never a
+  quality-blind degrade.
+- **A006 / A009 layering** — `fortspinnung.*` is a lower layer than
+  `composition_model`; `FortspinnungModel` importing it is a legal downward
+  import (same as `FigurationModel → figuration_renderer`).
+- **1/16 grid** (no augmented 8th figures); **one PAC** (no interior homecoming);
+  the near-fixed wheel stays a feature (no random chords) — but applied-dominant
+  enrichment is in-idiom per the Bach data.
+
+---
+
+## 10. Open questions (to settle before or during Phase 1a)
+
+1. **The modulating `HarmonicGrid` (finding 0124)** — how to translate the
+   abstract chord-plan (`PlanStep` key/mode/step) into `HarmonicSlot`s carrying
+   the local key at each onset, so `render_body` can derive each note's local-key
+   diatonic degree. This is the load-bearing new adapter code.
+2. **Do the shared driver loops stay inert** if `build_sections` returns empty
+   episodes + a single final PAC, or must the driver learn to no-op episodes for
+   this model? Verify the shared cadence loop tolerates exactly one final PAC.
+3. **Where does harmonic rhythm live** — invert `figure_span` (byte-breaking) or
+   document the upward dependency (the 5-stage pipeline)? Pick one.
+4. **`head_outline`** — can the outline-degree derivation be replaced by a pure
+   `head → reachable-degrees` function proven byte-stable for every existing
+   head? If not, keep the call and document the A009 exception.
+5. **Unbendable legs** — auto-splice a connector (knob stays free, a bridge is
+   inserted) or compile-time throw (wheel stays pure, legal set shrinks)?
+6. **Directed climax vs arch-monotonicity** — is there a trajectory that never
+   dips a floor below the current symmetric arch, or is a full re-validation of
+   the voiced+suspended goldens required?
+
+---
+
+## 11. Scope
+
+This refactor is **2-voice only**. It does not add 3-voice writing, and therefore
+does not enable fugue or toccata (both need 3–5 voices — out of scope). The
+near-term genres that share this refactor are the 2-voice figuration forms: the
+prelude, then the **2-part inventions** (BWV 772–786). The **sinfonias** are the
+three-part inventions (BWV 787–801) — 3-voice — and ride the deferred 3-voice
+lift with the toccatas and fugues.
+
+No code is written and nothing is committed on the strength of this document; it
+is the plan to be approved or amended first.
