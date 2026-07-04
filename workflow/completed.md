@@ -1,5 +1,71 @@
 # Completed
 
+## 2026-07-04 (15:13) — Repetition gate wired into render-to-Downloads (auto pre-audition warning)
+
+Follow-up to the repetition-gate build (operator ruling 2026-07-04: run it
+automatically on every render to Downloads).
+
+- tools/repetition_cli.py: added load_midi (mido, lazy-imported) so the gate
+  accepts a .mid directly, plus a reusable warn_repetition(path) helper that runs
+  the gate and logs a WARNING per looping span. The CLI now takes .note OR .mid.
+- tools/prelude_audition.py: every render now goes through a _render(out, data)
+  helper that writes the .mid THEN calls warn_repetition(out) -- all four modes
+  (full / planner / production / repro) are gated, so a literal loop is surfaced
+  before the ear is spent on it.
+- tests/repetition_test.py: added check_midi_loader_flags_the_looping_render +
+  a tracked full_prelude_suspend_C.mid reject fixture, so the .mid path (the hook)
+  is covered end to end. 13 tests pass; lawcheck clean on all touched files.
+
+Verified: gate on full_prelude_suspend_C.mid warns identically to its .note
+(voice 1, bars 28-31). A fresh `--mode full --home C` render is clean (the
+2026-07-03 wind-down loop is not reproduced by the current default path), which
+is correct behaviour, not a miss.
+
+## 2026-07-04 (15:05) — Repetition gate (pre-audition warning) built + calibrated on bach.db
+
+Operator ruling 2026-07-04: the majority of audition rejects are "repetitive
+after bar X / between X and Y"; build a test applied before auditions that
+displays a WARNING.
+
+DELIVERED (branch s/repetition-gate, not yet merged):
+- src/checker/repetition.py -- pure, deterministic core (A005/A008). find_loops:
+  per-voice literal (pitch,duration) tandem-repeat detection of UNKNOWN period.
+  Flags a voice whose cell of period p (2..256 events) recurs >= 3x across >= 3
+  bars, with the cell holding >= 4 distinct pitches AND spanning >= 3/4 bar.
+  OR across voices; reports bar X-Y ("after X" = terminal, "between X-Y" =
+  interior). A warning-tier diagnostic (D008/D012/D015): reports, never fixes.
+- tools/repetition_cli.py -- pre-audition gate over .note file(s)/dir; tolerant
+  of both header dialects; exit code = #files warned.
+- tests/repetition_test.py -- falsifiable: 4 must-reject fixtures (the operator's
+  looping preludes) + must-pass (his non-looping preludes + 19 real Bach
+  openings) + synthetic unit pins for every exemption. 12 pass.
+
+DESIGN GROUNDED IN AN EMPIRICAL STUDY (250 real Bach full pieces from bach.db vs
+the 18 flagged preludes):
+- LITERAL repetition is the only Bach-safe signal. Harmonic / figural monotony
+  (per-bar pc-set loop, bass-root loop) does NOT separate -- real Bach scores
+  equal or worse; gating it would reject real Bach (cardinal sin). So the gate
+  deliberately does not attempt monotony.
+- Discriminators tuned on the corpus: distinct>=4 kills pedal/tremolo/bariolage
+  (BWV1006 Preludio); cell >= 3/4 bar kills sub-beat chord-sustaining
+  arpeggiation (BWV846 / Italian Concerto idiom, and BWV846-style monotony is
+  never literal anyway since pitches change under the figure); Fortspinnung is
+  immune (transposes -> absolute stream not periodic).
+- RESULT: fires on exactly the 4 preludes that loop (bars 28-31), silent on the
+  14 that do not; 15/250 (6%) real Bach, every one GENUINE literal repetition
+  (Canon BWV1074, Vivaldi-transcription ritornelli, toccata perpetual-motion,
+  organ pedal ostinati, English Suite recurring subject) -- forms absent from a
+  2-voice generated prelude.
+
+KNOWN LIMITS (increment 1): (1) a deliberately-repeating ground (chaconne /
+passacaglia) will warn -- a literal-repeat gate cannot tell intended ground from
+rut; the operator judges by ear. (2) Figural / harmonic monotony (the 14 plain
+preludes, if he hears them as dull) is NOT caught -- a separate, harder problem
+with no Bach-safe measure found.
+
+NOT wired into check_piece (50 call sites assert on faults; warning kept
+standalone per "a test applied before auditions"). runtests.cmd PENDING.
+
 ## 2026-07-03 (23:40) — #0121 Engine 3: opportunistic suspension chains; #0123/#0124 filed
 
 ï»¿Finding #0121 Engine 3 built on s/suspend (operator: "continue, go as far

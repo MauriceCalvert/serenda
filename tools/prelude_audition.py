@@ -42,9 +42,18 @@ from figuration.fortspinnung.engine import engine_names  # noqa: E402
 from figuration.fortspinnung.full_prelude import compose_full_prelude  # noqa: E402
 from figuration.fortspinnung.keys import key_from_name  # noqa: E402
 from figuration.fortspinnung.planner_audition import planned_batch_bytes  # noqa: E402
+from repetition_cli import warn_repetition  # noqa: E402  (sibling tool)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("prelude_audition")
+
+
+def _render(out: str, data: bytes) -> None:
+    """Write the rendered .mid, then run the pre-audition repetition gate on it
+    (operator ruling 2026-07-04): every render to Downloads is gated, and a
+    literal loop is surfaced as a WARNING before the ear is spent on it."""
+    Path(out).write_bytes(data)
+    warn_repetition(path=Path(out))
 
 
 def _render_full(args: argparse.Namespace) -> None:
@@ -55,7 +64,7 @@ def _render_full(args: argparse.Namespace) -> None:
     events, plan, head, end = compose_full_prelude(
         home=key_from_name(args.home), notes=args.notes, repeats=args.repeats,
         solo_chords=args.solo_chords)
-    Path(args.out).write_bytes(events_to_midi_bytes(events))
+    _render(args.out, events_to_midi_bytes(events))
     _logger.info("wrote a full prelude to %s (home=%s, head=%s, %d chords, "
                  "~%.1f whole notes, repeats=%d)", args.out, args.home, head.name,
                  len(plan), float(end), args.repeats)
@@ -101,7 +110,7 @@ def main() -> None:
         cpl = None if args.chords_per_lead == 0 else args.chords_per_lead
         data = planned_batch_bytes(notes=args.notes, repeats=args.repeats,
                                    solo_chords=args.solo_chords, chords_per_lead=cpl)
-        Path(args.out).write_bytes(data)
+        _render(args.out, data)
         _logger.info("wrote %d bytes to %s (mode=planner, notes=%d, solo_chords=%d, "
                      "repeats=%d, chords_per_lead=%s)", len(data), args.out,
                      args.notes, args.solo_chords, args.repeats, cpl)
@@ -121,7 +130,7 @@ def main() -> None:
         chords_per_lead=cpl, follower=args.follower,
         engine_name=engine, solo_chords=solo, repeats=repeats,
     )
-    Path(args.out).write_bytes(data)
+    _render(args.out, data)
     texture = f"dialogue chords_per_lead={cpl} follower={args.follower}" if cpl else f"bass={bass_intensity}"
     _logger.info("wrote %d bytes to %s (mode=%s, engine=%s, solo_chords=%d, repeats=%d, %s)",
                  len(data), args.out, args.mode, engine, solo, repeats, texture)
