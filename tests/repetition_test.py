@@ -1,0 +1,161 @@
+"""Repetition-gate tests (falsifiable, CLAUDE.md).
+
+The validator ships with fixtures it MUST reject -- the four generated preludes
+the operator flagged as repetitive (a literal loop in bars 28-31) -- and
+fixtures it MUST pass -- the same generator's non-looping preludes and real Bach
+openings. The synthetic unit cases pin each exemption (pedal, tremolo, sub-beat
+arpeggiation, single restatement, transposing sequence) so the gate is proven to
+fire on a rut and stay silent on the idioms a rut is confused with.
+"""
+
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+from common.domain import Note
+from checker.repetition import RepetitionWarning, find_loops, find_loops_in_notes
+
+# The .note loader lives in the pre-audition CLI (an edge adapter); reuse it.
+# Alias off the `check_` prefix so pytest does not collect it as a test.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from repetition_cli import check_file as run_gate  # noqa: E402
+
+_FIXTURES: Path = Path(__file__).parent / "fixtures" / "repetition"
+_BACH_OPENINGS: Path = (
+    Path(__file__).parent.parent
+    / "docs" / "Tier6_Reference" / "andante" / "viterbi" / "bachsamples"
+)
+_METRE: tuple[int, int] = (4, 4)
+
+
+def _voice(
+    cells: list[int],
+    dur: Fraction,
+    start: Fraction = Fraction(0),
+    voice: int = 0,
+) -> list[Note]:
+    """A single voice: pitches `cells` back to back, each of length `dur`."""
+    notes: list[Note] = []
+    onset: Fraction = start
+    for pitch in cells:
+        notes.append(Note(pitch=pitch, onset=onset, duration=dur, voice=voice, degree=1))
+        onset += dur
+    return notes
+
+
+# --------------------------------------------------------------------------
+# Synthetic unit cases: the gate must FIRE on a rut...
+# --------------------------------------------------------------------------
+
+
+def check_literal_loop_is_flagged() -> None:
+    cell: list[int] = [67, 64, 72, 71, 69, 65, 62, 60]  # 8 distinct, ~1 bar of 8ths
+    notes: list[Note] = _voice(cells=cell * 3, dur=Fraction(1, 8))
+    warnings: list[RepetitionWarning] = find_loops_in_notes(notes=notes, metre=_METRE)
+    assert len(warnings) == 1, warnings
+    w: RepetitionWarning = warnings[0]
+    assert w.voice == 0
+    assert w.period_events == 8
+    assert w.copies == 3
+    assert w.start_bar == 1 and w.end_bar == 3, (w.start_bar, w.end_bar)
+
+
+def check_loop_in_one_voice_flags_even_while_other_moves() -> None:
+    # OR across voices: a looping hand is audible even under a live hand.
+    loop: list[Note] = _voice(cells=[67, 64, 72, 71, 69, 65, 62, 60] * 3,
+                              dur=Fraction(1, 8), voice=0)
+    live: list[Note] = _voice(cells=list(range(48, 48 + 24)),
+                              dur=Fraction(1, 8), voice=1)
+    warnings = find_loops_in_notes(notes=loop + live, metre=_METRE)
+    assert [w.voice for w in warnings] == [0], warnings
+
+
+# --------------------------------------------------------------------------
+# ...and stay SILENT on the idioms a rut is confused with.
+# --------------------------------------------------------------------------
+
+
+def check_pedal_point_is_not_flagged() -> None:
+    notes = _voice(cells=[60] * 24, dur=Fraction(1, 8))  # 1 distinct pitch
+    assert find_loops_in_notes(notes=notes, metre=_METRE) == []
+
+
+def check_tremolo_is_not_flagged() -> None:
+    notes = _voice(cells=[60, 67] * 12, dur=Fraction(1, 8))  # 2 distinct pitches
+    assert find_loops_in_notes(notes=notes, metre=_METRE) == []
+
+
+def check_subbeat_arpeggiation_is_not_flagged() -> None:
+    # 4 distinct pitches but only a quarter-bar cell (sixteenths): chord-holding
+    # figuration, not a bar-scale rut.
+    notes = _voice(cells=[60, 64, 67, 72] * 8, dur=Fraction(1, 16))
+    assert find_loops_in_notes(notes=notes, metre=_METRE) == []
+
+
+def check_single_restatement_is_not_flagged() -> None:
+    cell = [67, 64, 72, 71, 69, 65, 62, 60]
+    notes = _voice(cells=cell * 2, dur=Fraction(1, 8))  # only 2 copies
+    assert find_loops_in_notes(notes=notes, metre=_METRE) == []
+
+
+def check_transposing_sequence_is_not_flagged() -> None:
+    # Fortspinnung: the same shape restated a step higher each turn. The absolute
+    # (pitch,duration) stream is never periodic, so the gate is immune.
+    cell = [67, 64, 72, 71, 69, 65, 62, 60]
+    notes: list[Note] = []
+    onset = Fraction(0)
+    for turn in range(4):
+        for pitch in cell:
+            notes.append(Note(pitch=pitch + 2 * turn, onset=onset,
+                              duration=Fraction(1, 8), voice=0, degree=1))
+            onset += Fraction(1, 8)
+    assert find_loops_in_notes(notes=notes, metre=_METRE) == []
+
+
+def check_empty_and_short_voices_are_safe() -> None:
+    # Fewer than the minimum events: no verdict, no crash.
+    notes = _voice(cells=[60, 62, 64], dur=Fraction(1, 4))
+    assert find_loops({0: notes}, metre=_METRE) == []
+
+
+# --------------------------------------------------------------------------
+# Falsifiable fixtures: real generator output and real Bach.
+# --------------------------------------------------------------------------
+
+
+def check_reject_fixtures_all_flag() -> None:
+    files: list[Path] = sorted((_FIXTURES / "reject").glob("*.note"))
+    assert files, "no reject fixtures found"
+    for path in files:
+        warnings = run_gate(path=path)
+        assert warnings, f"reject fixture {path.name} was NOT flagged (false negative)"
+
+
+def check_suspend_c_localises_to_bars_28_31() -> None:
+    warnings = run_gate(path=_FIXTURES / "reject" / "full_prelude_suspend_C.note")
+    spans = {(w.start_bar, w.end_bar) for w in warnings}
+    assert (28, 31) in spans, spans
+
+
+def check_midi_loader_flags_the_looping_render() -> None:
+    # The .mid path (load_midi) the render-to-Downloads hook uses must reach the
+    # same verdict as the .note for the same piece.
+    warnings = run_gate(path=_FIXTURES / "reject" / "full_prelude_suspend_C.mid")
+    spans = {(w.start_bar, w.end_bar) for w in warnings}
+    assert (28, 31) in spans, spans
+
+
+def check_pass_fixtures_all_clean() -> None:
+    files: list[Path] = sorted((_FIXTURES / "pass").glob("*.note"))
+    assert files, "no pass fixtures found"
+    for path in files:
+        warnings = run_gate(path=path)
+        assert not warnings, f"pass fixture {path.name} was wrongly flagged: {warnings}"
+
+
+def check_real_bach_openings_are_clean() -> None:
+    files: list[Path] = sorted(_BACH_OPENINGS.glob("*.note"))
+    assert files, f"no Bach openings under {_BACH_OPENINGS}"
+    for path in files:
+        warnings = run_gate(path=path)
+        assert not warnings, f"real Bach {path.name} wrongly flagged: {warnings}"
