@@ -121,6 +121,46 @@ def close_pac(*, reg: RegisterProfile, key_pc: int, mode: str, t: Fraction) -> l
             PeriodEvent(t, CLOSE_DURATION, root + reg.bass_base, 1)]
 
 
+_CADENCE_ATTACK: Fraction = Fraction(1, 8)   # the two short pre-cadential chords (ta-da)
+_CADENCE_ARRIVAL: Fraction = Fraction(1)     # the long, weighty tonic (DAAH)
+
+
+def _octave_near(pc: int, anchor: int) -> int:
+    """The pitch of pitch-class ``pc`` in the octave nearest ``anchor``."""
+    base: int = anchor - anchor % 12 + pc
+    return min((base - 12, base, base + 12), key=lambda m: abs(m - anchor))
+
+
+def cadential_close(*, reg: RegisterProfile, key_pc: int, mode: str, t: Fraction) -> list[PeriodEvent]:
+    """The figure-breaking cadence flourish (plan fix D, the BWV 939/846 close;
+    operator 2026-07-04 'we need a ta-da-DAAH'). The perpetual figure STOPS and
+    the piece cadences in block chords: a cadential six-four (TA) and a dominant
+    seventh with its leading tone (DA), both over the still-held low dominant,
+    resolving onto a FULL, long tonic spread (DAAH) where the pedal bass finally
+    drops from 5 to 1. The soprano falls 3-2-1 over it. Replaces the bare
+    two-note ``close_pac`` after a dominant-pedal build."""
+    a: int = reg.soprano_anchor
+    dom_bass: int = degree_pc(key_pc, mode, 5) + reg.bass_base   # the held dominant, low (the pedal)
+    ta_t: Fraction = t
+    da_t: Fraction = t + _CADENCE_ATTACK
+    daah_t: Fraction = da_t + _CADENCE_ATTACK
+    return [
+        # TA -- cadential six-four over the dominant bass, soprano on 3
+        PeriodEvent(ta_t, _CADENCE_ATTACK, _octave_near(degree_pc(key_pc, mode, 3), a), 0),
+        PeriodEvent(ta_t, _CADENCE_ATTACK, dom_bass, 1),
+        PeriodEvent(ta_t, _CADENCE_ATTACK, _octave_near(degree_pc(key_pc, mode, 1), a - 12), 1),
+        # DA -- dominant seventh, the leading tone leaning in, soprano on 2
+        PeriodEvent(da_t, _CADENCE_ATTACK, _octave_near(degree_pc(key_pc, mode, 2), a), 0),
+        PeriodEvent(da_t, _CADENCE_ATTACK, dom_bass, 1),
+        PeriodEvent(da_t, _CADENCE_ATTACK, _octave_near(degree_pc(key_pc, mode, 7), a - 12), 1),
+        # DAAH -- the full tonic spread, held long, bass resolved to the tonic
+        PeriodEvent(daah_t, _CADENCE_ARRIVAL, _octave_near(key_pc, a), 0),
+        PeriodEvent(daah_t, _CADENCE_ARRIVAL, key_pc + reg.bass_base, 1),
+        PeriodEvent(daah_t, _CADENCE_ARRIVAL, _octave_near(degree_pc(key_pc, mode, 3), a - 12), 1),
+        PeriodEvent(daah_t, _CADENCE_ARRIVAL, _octave_near(degree_pc(key_pc, mode, 5), a - 12), 1),
+    ]
+
+
 @dataclass  # L022-exempt: a mutable per-period scratch accumulator, threaded chord to chord
 class PeriodThreads:
     """The mutable per-chord state threaded across a period's circle: the dialogue
@@ -145,7 +185,7 @@ def render_chord(
     bass_intensity: str, lead_high: bool | None, follower: str,
     solo: bool, st: PeriodThreads, spread: Spread | None = None,
     fig: StepFigure = CLASSIC, next_bass_pc: int | None = None,
-    climax: tuple[int, int] | None = None,
+    climax: tuple[int, int] | None = None, figure_anchor: int | None = None,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
@@ -158,9 +198,13 @@ def render_chord(
     deepens a static held floor into the 846 dyad. ``fig`` picks the lead's
     rider: CLASSIC (default, byte-identical) = the running-16th chord-ladder
     walk; slots = the metric-slot magnitude-respecting model (STATIC only --
-    the dialogue answer machinery rides the classic surface)."""
+    the dialogue answer machinery rides the classic surface). ``figure_anchor``
+    (default None = the register arch) overrides the FIGURE's register only --
+    the dominant-pedal build climbs the soprano over the held low pedal (the
+    846 climax); the bass and the voicing spine's floor stay put."""
     peak, plateau = (None, None) if climax is None else climax
-    anchor: int = arch_anchor(reg, i, steps, peak=peak, plateau=plateau)
+    anchor: int = (arch_anchor(reg, i, steps, peak=peak, plateau=plateau)
+                   if figure_anchor is None else figure_anchor)
     pcs, root, pin = step_chord(step, key_pc=key_pc, mode=mode)
     this_bass_pc: int = root if pin is None else pin
     if lead_high is None:

@@ -21,6 +21,7 @@ from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.period import (
     CLOSE_DURATION,
     PeriodThreads,
+    cadential_close,
     close_pac,
     render_chord,
     step_chord,
@@ -56,6 +57,23 @@ def climax_span(plan: tuple[PlanStep, ...], lock_len: int) -> tuple[int, int]:
     return lock_start - 1, lock_start
 
 
+def pedal_ramp_anchor(reg: RegisterProfile, i: int, steps: int,
+                      ramp: tuple[int, int] | None) -> int | None:
+    """The FIGURE's register on the dominant-pedal build, or None off it (the
+    arch stands). ``ramp`` = (ramp_steps, height): across the last ``ramp_steps``
+    the soprano climbs linearly from its centre to ``+height`` at the doorstep --
+    the 846 climax's rising upper voices over the held low pedal. It also breaks
+    the ostinato a plain long pedal would loop (each swing re-seats higher, so no
+    cell repeats -- the repetition gate would flag a static pedal)."""
+    if ramp is None:
+        return None
+    ramp_steps, height = ramp
+    start = steps - ramp_steps
+    if i < start:
+        return None
+    return reg.soprano_anchor + round(height * (i - start) / (ramp_steps - 1))
+
+
 def render_prelude(
     *,
     plan: tuple[PlanStep, ...],
@@ -64,6 +82,8 @@ def render_prelude(
     base: Fraction,
     voiced: bool = False,
     climax: tuple[int, int] | None = None,
+    pedal_ramp: tuple[int, int] | None = None,
+    cadence: bool = False,
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
     offset just past its close. Every texture decision -- who leads, the
@@ -99,8 +119,12 @@ def render_prelude(
             lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
             spread=None if spreads is None else spreads[i], fig=ps.figure,
             next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None,
-            climax=climax))
+            climax=climax, figure_anchor=pedal_ramp_anchor(reg, i, len(plan), pedal_ramp)))
         t += spans[i]
+    if cadence:
+        close = cadential_close(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t)
+        events.extend(close)
+        return events, max(e.onset + e.duration for e in close)
     events.extend(close_pac(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t))
     return events, t + CLOSE_DURATION
 

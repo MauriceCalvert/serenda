@@ -20,6 +20,7 @@ from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.period import follow_target
 from figuration.fortspinnung.scale import chord_pcs
+from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure, ride_slots
 
 _BAR: Fraction = Fraction(1)      # the gate reads exactly the first bar of the spin
 DISTINCT_FLOOR: int = 10          # fewer distinct bar-1 pitches = a static bouncer
@@ -37,10 +38,17 @@ class WalkMetrics(NamedTuple):
 
 def walk_metrics(
     *, head: HeadGesture, key: Key, engine: Engine, reg: RegisterProfile,
+    fig: StepFigure = CLASSIC,
 ) -> WalkMetrics:
     """Ride ``head`` over ``engine``'s chords across the first bar in ``key``
     (the engine's own rider and anchors -- the score equals the render) and
-    measure the walk over the notes sounding before the bar line."""
+    measure the walk over the notes sounding before the bar line. ``fig`` picks
+    the rider, matching how the form renders the head: CLASSIC (default) is the
+    magnitude-collapsing chord-ladder walk (with the engine's follow-step seat
+    continuity); a slot figure is the magnitude-respecting model at the form's
+    gain (re-seated per chord to the nearest chord tone -- exactly render_chord's
+    static-slots branch, which threads no seat), so a leaping head is judged the
+    way the slot rider will sound it (finding #0125)."""
     span: Fraction = sum(head.rhythm, Fraction(0))
     mids: list[int] = []
     seat: int | None = None
@@ -48,10 +56,15 @@ def walk_metrics(
     while i * span < _BAR:
         step = engine.circle[i]
         pcs, _ = chord_pcs(key.pc, key.mode, step.degree, seventh=step.seventh)
-        chord_mids, durs = ride_figure(
-            head, pcs, arch_anchor(reg, i, len(engine.circle)), reg,
-            follow_from=follow_target(step.follow, key.pc, key.mode, seat),
-        )
+        anchor: int = arch_anchor(reg, i, len(engine.circle))
+        if fig.slots:
+            chord_mids, durs = ride_slots(head, key_pc=key.pc, mode=key.mode, pcs=pcs,
+                                          anchor=anchor, reg=reg, fig=fig)
+        else:
+            chord_mids, durs = ride_figure(
+                head, pcs, anchor, reg,
+                follow_from=follow_target(step.follow, key.pc, key.mode, seat),
+            )
         seat = chord_mids[0]
         onset: Fraction = i * span
         for m, d in zip(chord_mids, durs):
@@ -77,10 +90,23 @@ def passes_gate(m: WalkMetrics) -> bool:
             and not m.immediate_repeat)
 
 
+def moves(m: WalkMetrics) -> bool:
+    """The relaxed floor for a NARROWER rider -- a contracted leg (the classic
+    surface of a mixed form's dialogue legs). The line need NOT be wide (the
+    distinct floor is dropped: 'staying narrow is fine' -- operator 2026-07-04),
+    but it MUST move: turn enough and never re-strike a pitch. This is what stops
+    a wide-under-slots head that COLLAPSES to a one-pitch tremolo under the
+    classic rider (kopf_leap_mixed_G opened G x6). The widest rider still gets
+    the full gate (passes_gate); a narrower rider only has to not stall."""
+    return m.direction_changes >= TURNS_FLOOR and not m.immediate_repeat
+
+
 def good_keys(
     *, head: HeadGesture, keys: tuple[Key, ...], engine: Engine, reg: RegisterProfile,
+    fig: StepFigure = CLASSIC,
 ) -> tuple[Key, ...]:
     """The subset of ``keys`` this head sings in (usable, per-head -- section
-    10's verdict: pick the head AND a key it likes, together)."""
+    10's verdict: pick the head AND a key it likes, together), judged under
+    ``fig`` (the form's head rider)."""
     return tuple(k for k in keys
-                 if passes_gate(walk_metrics(head=head, key=k, engine=engine, reg=reg)))
+                 if passes_gate(walk_metrics(head=head, key=k, engine=engine, reg=reg, fig=fig)))

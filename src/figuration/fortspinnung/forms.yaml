@@ -42,37 +42,55 @@ forms:
       - {intensity: walking}
       - {intensity: pulse, settle_to: held, solo_tail: 1}
 
-  # The evolved recipe (prelude_refactor_plan.md Phase 2): the ``grand`` tour
-  # and texture map, but the STATIC legs ride the magnitude-respecting slot
-  # figure (knob ii) so no two chords ship the identical +-2/+-1-rung arpeggio.
-  # `notes` is omitted (the full head), so the harmonic rhythm is unchanged from
-  # classic -- only the contour follows the head's real mined intervals, still
-  # on the 1/16 grid (the operator's 2026-07-03 grid ruling holds). The DIALOGUE
-  # legs (held, sparse) keep the classic 16th surface: the carrier-swap answer
-  # machinery rides it by construction (dialogue forbids slot riders). This form
-  # is rendered ALONGSIDE ``grand`` for the operator's A/B audition; ``grand``
-  # stays the shipped default until the ear approves the change.
+  # The MIXED leaping candidate (finding #0125, Q1-B): the STATIC legs ride the
+  # magnitude slot rider (wide -- the Kopfmotiv reads) and the DIALOGUE legs keep
+  # the classic 16th surface (narrow -- dialogue forbids slot riders). The head
+  # is drawn from the LEAPING space and derived-gated (PreludeForm.head_riders):
+  # it must SING under the slot rider AND still MOVE under the classic rider, so
+  # it can never collapse to a one-pitch tremolo on the dialogue legs (operator
+  # 2026-07-04: "when fully contracted it must still move"). So the tessitura
+  # breathes -- wide on the static legs, narrow-but-moving on the dialogue legs.
+  # The leg order OPENS EXPANDED (operator 2026-07-04: "it must start expanded"):
+  # a static slot leg first -- the Kopfmotiv stated wide over a held tonic pedal
+  # (solo, then the pedal enters) -- the two dialogue contractions in the MIDDLE,
+  # expanding again to a suspension climax at the dominant, then the lock. (The
+  # walking bass is left to the all-static `leap_slots`: it leaves the harmonic-
+  # minor ladder in some tonic-minor positions, so it is unsafe as the home leg.)
+  # The ENDING BUILDS instead of liquidating (operator 2026-07-04, the BWV 846
+  # climax): `pedal: 8` stretches the doorstep dominant pedal to eight V7<->I6/4
+  # swings (~6-8 bars, vs the base four), and the lock leg holds a SUSTAINED low
+  # dominant pedal (`held`) with the leaping figure CHURNING over it -- no
+  # `solo_tail`/`settle_to` thinning -- so the prolonged home dominant tenses the
+  # ear before the single PAC resolves it. `notes` is omitted (the full head);
+  # every figure stays on the 1/16 grid. Rendered ALONGSIDE ``grand`` for the
+  # ear; ``grand`` stays the shipped default until the ear approves.
   evolved:
     register: low
     engine: descending_fifths
     major_tour: [[6, minor], [2, minor], [5, major]]
     minor_tour: [[3, major], [4, minor], [5, minor]]
+    pedal: 8
     textures:
+      - {intensity: held, figure: {slots: true, gain: 2}}
       - {intensity: held, chords_per_lead: 4}
-      - {intensity: ornament, suspend: true, figure: {slots: true, gain: 2}}
       - {intensity: sparse, chords_per_lead: 3}
-      - {intensity: walking, figure: {slots: true, gain: 2}}
-      - {intensity: pulse, settle_to: held, solo_tail: 1, figure: {slots: true, gain: 2}}
+      - {intensity: ornament, suspend: true, figure: {slots: true, gain: 2}}
+      - {intensity: held, figure: {slots: true, gain: 2}}
 
-  # A/B demonstration pair (prelude_refactor_plan.md, magnitude rider): the SAME
-  # all-static structure rendered two ways, so the rider is the ONLY variable
-  # (dialogue legs forbid slots, so an all-static form is the only way to show
-  # the magnitude rider across the whole piece). Fed a LEAPING head (via the
-  # compose_full_prelude head override), `leap_classic` collapses every move to
-  # a uniform chord-tone skip (the head's character erased), while `leap_slots`
-  # renders each move at its true magnitude (the head's leaps and steps
-  # preserved). With the gate's all-stepwise heads the two are a wash; a leaping
-  # head is what the magnitude rider was built for.
+  # The ALL-STATIC leaping candidate and its classic reference (finding #0125,
+  # Q1-A). Both are all-static (no dialogue legs), so the magnitude rider can run
+  # across the WHOLE piece (dialogue legs forbid slots by construction). They
+  # differ in the rider each leg rides (derived-gated, PreludeForm.head_riders):
+  # `leap_classic` rides the classic rider everywhere, so its head is drawn from
+  # the stepwise space (every move a uniform chord-tone skip -- the bland
+  # baseline); `leap_slots` rides the magnitude rider at gain 2 on every leg, so
+  # its head is a LEAPING (Kopfmotiv) one and its leaps and steps read at true
+  # size from bar 1 to the lock -- one rider, so "score = render" holds for the
+  # whole piece. This is the all-static arm of the audition against `evolved`
+  # (mixed): consistent Kopfmotiv legibility, at the cost of the dialogue legs'
+  # voice-relationship variety (#0120). Sectional contrast here is carried by the
+  # bass character (held / ornament+suspend / sparse / walking / pulse) and the
+  # solo-tail liquidation.
   leap_classic:
     register: low
     engine: descending_fifths

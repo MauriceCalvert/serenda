@@ -1,26 +1,34 @@
-"""The evolved prelude recipe (prelude_refactor_plan.md Phase 2, knob ii): the
-magnitude-respecting slot rider wired onto the STATIC legs of the grand tour.
+"""The evolved prelude recipe: the MIXED leaping candidate (finding #0125,
+Q1-B). The magnitude-respecting slot rider is wired onto the STATIC legs of the
+grand tour, the DIALOGUE legs keep the classic surface, and the head is
+derived-gated (PreludeForm.head_riders): drawn from the leaping (Kopfmotiv)
+space, it must SING under the slot rider AND still MOVE under the classic rider,
+so it carries a real leap on the static legs yet never collapses to a one-pitch
+tremolo on the dialogue legs.
 
 The classic rider collapses every mined interval to +-2 / +-1 ladder rungs, so
 every chord ships the identical arpeggio contour (root-ii predictability). The
 slot rider follows the head's REAL interval magnitudes. These checks pin that
 the evolved form wires it (it is LIVE -- the music differs from classic grand),
-renders end to end through every static leg including the suspend and lock
-legs, keeps the 1/16 grid (the operator's 2026-07-03 ruling), and leaves the
-DIALOGUE legs on the classic surface (dialogue forbids slot riders).
+that its gated head is a leaper (a distinctive interval the classic space could
+not provide) that still moves on the classic surface, renders end to end through
+every static leg including the suspend and lock legs, keeps the 1/16 grid (the
+operator's 2026-07-03 ruling), and leaves the DIALOGUE legs on the classic
+surface (dialogue forbids slot riders).
 """
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.engine import load_engine, load_register
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.forms import load_form
 from figuration.fortspinnung.full_prelude import compose_full_prelude
+from figuration.fortspinnung.head_gate import moves, walk_metrics
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.prelude import step_spans
 from figuration.fortspinnung.scale import triad
-from figuration.fortspinnung.slot_figure import StepFigure, ride_slots
+from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure, ride_slots
 
 _HOME = Key(0, "major")
 
@@ -31,6 +39,21 @@ def check_evolved_wires_the_magnitude_rider_and_stays_on_the_grid() -> None:
     grand, _, _, _ = compose_full_prelude(home=_HOME, notes=5, repeats=2)
     # LIVE: the magnitude contour changed the rendered music vs classic grand.
     assert ev != grand, "the evolved form is inert -- it changed no note"
+    # The gated head is now a Kopfmotiv: it carries at least a fifth-magnitude
+    # leap (raw |iv| >= 20), which the classic-rider stepwise space could not
+    # provide (finding #0125).
+    assert max(abs(iv) for iv in head.intervals_raw) >= 20, (
+        f"the mixed candidate must gate a leaping head, got {head.intervals_raw}"
+    )
+    # ... AND it MOVES on the classic surface of the DIALOGUE legs: the mixed
+    # gate rejects a head that is wide under slots but collapses to a one-pitch
+    # tremolo under the classic rider (operator 2026-07-04: "when fully
+    # contracted it must still move"). Falsifiable: the pure-oscillation head the
+    # slots-only gate used to pick re-strikes a pitch here.
+    assert moves(walk_metrics(head=head, key=_HOME, engine=load_engine("descending_fifths"),
+                              reg=load_register("low"), fig=CLASSIC)), (
+        f"the mixed head stalls on the classic (dialogue) surface: {head.intervals_raw}"
+    )
     # It renders end to end and the spans tile the piece exactly.
     assert end == sum(step_spans(plan, head), Fraction(0)) + Fraction(1, 2)
     # Some chords ride the slot rider (the knob is actually wired) ...

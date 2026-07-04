@@ -5,7 +5,7 @@ severity: medium
 scope: src/figuration/fortspinnung/ (head_space, head_gate, heads, slot_figure)
 rules: [D006]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The generated head space is all-stepwise, which contradicts head-as-Kopfmotiv
@@ -59,3 +59,58 @@ candidates under the rider that will actually render them:
 This is the natural continuation of the 2026-07-04 prelude-refactor session
 (recipe->data, directed climax, magnitude rider + gain). Related:
 prelude_refactor_plan.md root (ii), head_scoring_generation memory.
+
+## Resolution (2026-07-04, branch s/leaping-heads, ear-gate pending)
+
+The fix couples the head SPACE, the head GATE, and the RENDER, deriving the
+coupling from what each form's legs actually render (so it is byte-safe) --
+plus two ear-driven refinements the operator asked for while auditioning.
+
+1. **Leaping vocabulary.** `head_space.py` keeps the stepwise `_STEP_MOVES`
+   (the classic default, byte-identical) and adds `_LEAP_MOVES =
+   (-30,-20,-10,-5,0,5,10,20,30)` -- the operator's step/3rd/5th/7th choice.
+   `enumerate_heads(notes, leaps=False)` selects the vocabulary; the leaping
+   space is `9^(N-1)` (6561 for N=5), a strict superset of the stepwise space.
+
+2. **The gate judges the head the way EVERY leg sounds it.** `head_gate`
+   gains a `fig` param (rides `slot_figure.ride_slots` when `fig.slots`, else
+   the classic rider) plus a relaxed `moves()` floor (turns + no-restrike,
+   distinct DROPPED -- "narrow is fine"). `PreludeForm.head_riders()` derives
+   the distinct riders across the legs (a dialogue leg renders the classic
+   surface; a static leg its own `(slots, gain)` figure). `gated_head` requires
+   a candidate to SING (the full gate) under the WIDEST rider and merely MOVE
+   under each narrower one. So:
+   - `grand` (one classic rider) -> stepwise space + full classic gate =
+     **byte-identical**;
+   - `leap_slots` (one slot rider) -> leaping space + full slot gate;
+   - `evolved` (slot static legs + classic dialogue legs) -> leaping space,
+     full slot gate AND `moves()` under classic, so the head reads as a
+     Kopfmotiv on the wide legs yet cannot collapse to a one-pitch tremolo on
+     the narrow legs. The floors (distinct 10 / turns 5) carry over; falsifiable
+     slot fixtures added to `prelude_head_gate_test.py`.
+
+3. **It must start expanded** (operator, 2026-07-04). The mixed form's leg
+   order opens with a static SLOT leg (a held tonic pedal under the wide
+   Kopfmotiv -- solo, then the pedal), the two dialogue contractions in the
+   MIDDLE, expanding to a suspension climax, then the lock. So the tessitura
+   breathes but never opens narrow.
+
+4. **When fully contracted it must still move** (operator, 2026-07-04). This is
+   the `moves()` half of (2): `kopf_leap_mixed_G` first opened `G x6` because
+   the slots-only gate had picked a pure-oscillation head `(-20,+30,-20,+30)`
+   that the classic rider collapses to a two-note tremolo. The both-rider gate
+   now picks e.g. G `(-10,+30,-5,+30)` -- wide under slots, and under classic
+   distinct 9 (narrow) but turns 12, no restrike (moving).
+
+Two candidates rendered for the ear (C, Am, G; `tools/prelude_audition.py`
+`--form leap_slots` / `--form evolved`). Gated heads differ per key -- the mixed
+form gates C `(-10,+30,-5,+20)`, Am/G `(-10,+30,-5,+30)`.
+
+Discovered in passing and filed separately: the walking bass leaves the
+harmonic-minor ladder on a tonic-minor leg (**#0126**); the mixed form opens on
+a held pedal (not walking) to sidestep it.
+
+**Open (not weakened here):** `gated_head` still maximises the distinct+turns
+margin among survivors, so the winners share a wide leap-oscillation family
+(Goodhart -- the score is a floor, not a target). If the ear finds the heads
+samey, refine the selection toward contour variety -- the follow-up thread.

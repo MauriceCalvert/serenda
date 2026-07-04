@@ -65,10 +65,26 @@ def check_minor_home_stations_use_natural_qualities() -> None:
 
 
 def check_generated_space_is_exhaustive_and_deterministic() -> None:
-    """Section 10: the head space is exactly 5^(N-1) running-16th patterns in
-    base-5 counting order, encoded in the mined raw units."""
+    """Section 10: the STEPWISE head space (the classic-rider default) is exactly
+    5^(N-1) running-16th patterns in base-5 counting order, encoded in the mined
+    raw units."""
     heads = enumerate_heads(notes=5)
     assert len(heads) == 5 ** 4 and heads[0].name == "gen5_0000"
     assert all(h.rhythm == (Fraction(1, 16),) * 5 for h in heads[:8])
     assert {iv for h in heads for iv in h.intervals_raw} == {-10, -5, 0, 5, 10}
     assert len(enumerate_heads(notes=6)) == 5 ** 5
+
+
+def check_leaping_space_adds_kopfmotiv_intervals_and_stays_enumerable() -> None:
+    """Finding #0125: the LEAPING (Kopfmotiv) space widens the vocabulary to
+    9 moves -- the steps PLUS third/fifth/seventh leaps (+-20, +-30) -- so a
+    generated head can carry a distinctive interval. Still exhaustive (9^(N-1))
+    and deterministic (A005), and a strict SUPERSET of the stepwise space."""
+    leaping = enumerate_heads(notes=5, leaps=True)
+    assert len(leaping) == 9 ** 4 and leaping[0].name == "gen5_0000"
+    assert {iv for h in leaping for iv in h.intervals_raw} == {-30, -20, -10, -5, 0, 5, 10, 20, 30}
+    assert all(h.rhythm == (Fraction(1, 16),) * 5 for h in leaping[:8])
+    stepwise_ivsets = {h.intervals_raw for h in enumerate_heads(notes=5)}
+    leaping_ivsets = {h.intervals_raw for h in leaping}
+    assert stepwise_ivsets < leaping_ivsets, "the leaping space must contain every stepwise head"
+    assert len(enumerate_heads(notes=6, leaps=True)) == 9 ** 5

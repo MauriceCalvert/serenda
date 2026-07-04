@@ -50,6 +50,10 @@ def check_grand_form_reproduces_the_shipped_constants() -> None:
     assert form.textures == _SHIPPED_TEXTURES, form.textures
     # No per-leg engine override in the shipped recipe: every leg rides the wheel.
     assert form.leg_engines == ("descending_fifths",) * len(form.textures), form.leg_engines
+    # The shipped default renders the head under a SINGLE rider -- the classic
+    # surface -- so the head-gate reduces to the stepwise gate, byte-identical
+    # (the leaping head is opt-in via a form whose legs ride the slot rider, #0125).
+    assert form.head_riders() == (CLASSIC,), form.head_riders()
 
 
 def _grand_raw() -> dict:
@@ -128,3 +132,37 @@ def check_a_figure_texture_round_trips() -> None:
     assert engine is None
     assert tx.figure == StepFigure(grain=Fraction(1, 16), notes=5, slots=True)
     assert tx.figure != CLASSIC
+
+
+def check_head_riders_are_derived_from_the_legs() -> None:
+    """The gate rider set is DERIVED from what the legs render (finding #0125),
+    not declared: a dialogue leg contributes the classic surface, a static leg
+    its own (slots, gain) figure, de-duplicated. So an all-classic form yields
+    just CLASSIC (the byte-identical stepwise gate), an all-slot form just the
+    slot rider, and a MIXED form BOTH -- the reason its head must sing under the
+    slot rider yet still move under the classic one."""
+    raw = _grand_raw()   # all-classic (dialogue + classic static legs)
+    assert parse_form("classic", raw).head_riders() == (CLASSIC,)
+    raw["textures"] = [
+        {"intensity": "walking", "figure": {"slots": True, "gain": 2}},
+        {"intensity": "held", "chords_per_lead": 4},
+        {"intensity": "sparse", "chords_per_lead": 3},
+        {"intensity": "ornament", "suspend": True, "figure": {"slots": True, "gain": 2}},
+        {"intensity": "pulse", "settle_to": "held", "solo_tail": 1, "figure": {"slots": True, "gain": 2}},
+    ]
+    mixed = parse_form("mixed", raw).head_riders()
+    assert set(mixed) == {CLASSIC, StepFigure(slots=True, gain=2)}, mixed
+    all_slot = [{"intensity": "held", "figure": {"slots": True, "gain": 2}}] * 4 + [
+        {"intensity": "pulse", "settle_to": "held", "solo_tail": 1, "figure": {"slots": True, "gain": 2}}]
+    assert parse_form("allslot", {**_grand_raw(), "textures": all_slot}).head_riders() == (
+        StepFigure(slots=True, gain=2),)
+
+
+def check_pedal_field_is_optional_and_guarded() -> None:
+    """The doorstep dominant-pedal length is optional form data (the 846 climax
+    build, fix A/D): ``grand`` omits it (None), a form may set it, and a
+    non-positive pedal throws at source."""
+    assert load_form("grand").pedal is None
+    assert load_form("evolved").pedal == 8
+    with pytest.raises(AssertionError, match="pedal"):
+        parse_form("bad", {**_grand_raw(), "pedal": 0})

@@ -35,8 +35,9 @@ _FIGURE_KEYS: frozenset[str] = frozenset({"slots", "notes", "grain", "moves", "g
 _TEXTURE_KEYS: frozenset[str] = frozenset(
     {"intensity", "chords_per_lead", "solo_tail", "settle_to", "suspend",
      "engine", "figure", "accel_to"})
-_FORM_KEYS: frozenset[str] = frozenset(
+_REQUIRED_FORM_KEYS: frozenset[str] = frozenset(
     {"register", "engine", "major_tour", "minor_tour", "textures"})
+_OPTIONAL_FORM_KEYS: frozenset[str] = frozenset({"pedal"})
 
 
 @dataclass(frozen=True)
@@ -55,12 +56,46 @@ class PreludeForm:
     minor_tour: tuple[Station, ...]
     textures: tuple[LegTexture, ...]
     leg_engines: tuple[str, ...]
+    pedal: int | None = None   # V7<->I6/4 swings of the doorstep dominant pedal (846 climax); None = the base lock
 
     def tour(self, mode: str) -> tuple[Station, ...]:
         """The grand-tour stations for a home of ``mode`` (major_tour /
         minor_tour); both are the same length so one texture map serves both."""
         assert mode in ("major", "minor"), f"mode must be major|minor, got {mode!r}"
         return self.major_tour if mode == "major" else self.minor_tour
+
+    def head_riders(self) -> tuple[StepFigure, ...]:
+        """The distinct riders the legs render the HEAD under -- every rider the
+        head-gate must judge a candidate through, so score = render per leg
+        (finding #0125). A DIALOGUE leg renders the classic surface (the
+        carrier-swap answer machinery rides it by construction); a STATIC leg
+        renders its own figure (and its ``accel_to``) when that figure rides the
+        head -- a contour-family override (``moves`` set) replaces the head, so
+        it does not constrain the head. Slot riders are keyed by ``(slots, gain)``
+        (grain/notes change length, not contour); the returned figure is the
+        canonical full-head rider for that key. The gate draws its SPACE from the
+        widest of these (leaping iff any is a slot rider) and requires a candidate
+        to SING under that widest rider and at least MOVE under the narrower
+        ones -- the reason a mixed form (wide static legs + narrow dialogue legs)
+        cannot pick a head that collapses to a one-pitch tremolo on the classic
+        surface."""
+        riders: list[StepFigure] = []
+        seen: set[tuple[bool, int]] = set()
+
+        def add(slots: bool, gain: int) -> None:
+            if (slots, gain) not in seen:
+                seen.add((slots, gain))
+                riders.append(StepFigure(slots=True, gain=gain) if slots else CLASSIC)
+
+        for tx in self.textures:
+            if tx.chords_per_lead is not None:
+                add(False, 1)   # a dialogue leg renders the classic surface
+                continue
+            for f in (tx.figure, tx.accel_to):
+                if f is not None and f.moves is None:
+                    add(f.slots, f.gain)
+        assert riders, f"form {self.name!r}: no leg renders the head -- the gate has nothing to judge"
+        return tuple(riders)
 
 
 def parse_figure(form: str, raw: object) -> StepFigure:
@@ -156,10 +191,14 @@ def parse_form(name: str, raw: object) -> PreludeForm:
     source. Enforces the leg/texture arithmetic: one texture per journey leg
     (home + each station) plus the lock, and equal-length tours."""
     assert isinstance(raw, dict), f"form {name!r}: must be a mapping, got {raw!r}"
-    missing = _FORM_KEYS - set(raw)
+    missing = _REQUIRED_FORM_KEYS - set(raw)
     assert not missing, f"form {name!r}: missing keys {sorted(missing)}"
-    unknown = set(raw) - _FORM_KEYS
+    unknown = set(raw) - _REQUIRED_FORM_KEYS - _OPTIONAL_FORM_KEYS
     assert not unknown, f"form {name!r}: unknown keys {sorted(unknown)}"
+    pedal = raw.get("pedal")
+    assert pedal is None or (isinstance(pedal, int) and pedal >= 1), (
+        f"form {name!r}: 'pedal' must be an int >= 1 (V7<->I6/4 swings), got {pedal!r}"
+    )
     register, engine = raw["register"], raw["engine"]
     assert isinstance(register, str), f"form {name!r}: 'register' must be a string, got {register!r}"
     assert isinstance(engine, str), f"form {name!r}: 'engine' must be a string, got {engine!r}"
@@ -187,7 +226,8 @@ def parse_form(name: str, raw: object) -> PreludeForm:
         major_tour=tuple(parse_station(name, s) for s in major_tour),
         minor_tour=tuple(parse_station(name, s) for s in minor_tour),
         textures=tuple(tx for tx, _ in parsed),
-        leg_engines=tuple(eng if eng is not None else engine for _, eng in parsed))
+        leg_engines=tuple(eng if eng is not None else engine for _, eng in parsed),
+        pedal=pedal)
 
 
 def _forms_data() -> dict:
