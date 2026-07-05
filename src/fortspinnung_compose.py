@@ -14,8 +14,8 @@ import math
 from pathlib import Path
 
 from common.constants import HUMANISATION_DEFAULT_PROFILE
+from composition_model.fortspinnung_plan import compose_tower
 from driver import ComposeResult, compose
-from figuration.fortspinnung.full_prelude import compose_full_prelude
 from figuration.fortspinnung.keys import key_from_name
 from theory.metre import bar_length
 
@@ -25,9 +25,12 @@ from theory.metre import bar_length
 _METRE: tuple[int, int] = (4, 4)
 
 
-def fortspinnung_total_bars(home_key: str) -> int:
-    """The whole-bar count the grand tour in ``home_key`` occupies (rounded up)."""
-    _events, _plan, _head, end = compose_full_prelude(home=key_from_name(home_key))
+def fortspinnung_total_bars(home_key: str, seed: int) -> int:
+    """The whole-bar count the grand tour in ``home_key`` occupies (rounded up),
+    for the head this ``seed`` selects -- matching what the model renders."""
+    # compose_tower is the SAME call render_tower makes, so the pre-computed length
+    # matches exactly (form, final_repeats and the seed-picked head all agree).
+    _events, _plan, _head, end = compose_tower(key_from_name(home_key), seed)
     return math.ceil(end / bar_length(metre=_METRE))
 
 
@@ -40,12 +43,12 @@ def compose_fortspinnung(
     humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
 ) -> ComposeResult:
     """Compose the full-length fortspinnung prelude in ``home_key`` through the
-    shared pipeline (dynamics, engraving, humanisation). Deterministic per seed;
-    the composed notes are the tower's verbatim (byte-identical pitches)."""
+    shared pipeline (dynamics, engraving, humanisation). The ``seed`` picks the
+    head, so a different seed is a genuinely different prelude."""
     return compose(
         {"genre": "fortspinnung", "seed": seed, "home_key": home_key},
         output_dir=output_dir,
-        total_bars=fortspinnung_total_bars(home_key),
+        total_bars=fortspinnung_total_bars(home_key, seed),
         trace=trace,
         humanise_profile=humanise_profile,
     )

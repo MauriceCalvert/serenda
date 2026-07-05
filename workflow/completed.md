@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-07-05 (18:44) — fix C + interior variety + operator's target-register/seed workflow (all ear-approved)
+
+Audition-shaped iteration on the FortspinnungModel prelude (all operator-approved by ear).
+
+fix C (applied dominants, S13): each interior ii->V is chromaticised to V7/V via a
+length-preserving _BEND re-key in compile_prelude (plan._weave_applied) -- locally
+diatonic, warranted, no period.py/scale.py touch.
+
+WORKFLOW RULING (operator, emphatic): NO byte-identical tests; register/tessitura are
+adjustable SOFT TARGETS that guide the engine (it re-gates the head and re-composes),
+never clamps or byte-shifted copies; he judges each audition subjectively. Removed the
+byte-identity test; saved the ruling to memory (tessitura-targets-not-byte-identity).
+
+Register: new `concert` register profile (engines.yaml) -- soprano ~ C4-C6 (arch=9 so the
+climax reaches C6), bass ~ E2-B3 -- reached via a `register`/`form` engine rewrite, not a
+shifted copy. Tempo set to 112 (the genre defaulted to a slower 96).
+
+Seed variety: gated_head now picks among ALL gate-passing heads (52 sing across the C tour)
+by the seed -- a different seed is a genuinely different (still gate-clean) prelude, and it
+breaks the best-margin Goodhart family (#0125). A005-clean (seeded, deterministic per seed).
+
+Carrier-swap: accelerating + jittered (textures._swap_leads) -- long lead stretches at the
+opening shrinking toward the climax, seeded jitter, so the trade quickens into the arrival
+instead of "every N chords". Operator: "gives the impression the piece speeds up, neat."
+
+Climax approach: the dominant leg turned from a static verbatim walking spin into a
+TIGHTENING carrier-swap (sparse dialogue) + shortened (final_repeats=1) -- fixes the
+bars-16-19 repetition (finding 0123). The wrapper now has its OWN `concert` form.
+
+Verification: functional tests pass (byte-identity dropped per ruling); lawcheck clean;
+existing forms/goldens untouched (all new work is gated default-off / new profiles). NOT a
+byte guard run -- runtests.cmd + the byte-identity corpus guard PENDING (flagged, not run).
+Ready to integrate (operator approved merge/prune/ff).
+
 ## 2026-07-05 (16:15) — fix A v1 — the widening-climax bass descent (ear-approved)
 
 Built + operator-approved the interior widening-climax bass (prelude_refactor_plan.md

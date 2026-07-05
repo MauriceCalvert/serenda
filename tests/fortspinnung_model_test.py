@@ -1,21 +1,18 @@
 """FortspinnungModel registry-wrapper tests (prelude_refactor_plan.md 1a.1).
 
-The wrapper routes the fortspinnung tower through compose(); these pin that it
-changes NO composed note (the body notes serialise byte-for-byte identically to
-the tower's own compose_full_prelude events -- the byte-identity anchor), that
-the plan is well-formed (zero SHARED cadences, a figuration tiling, a contiguous
-modulating grid), that the derived degrees are in range, and that the coverage
-invalidator is falsifiable (a gap raises).
+FUNCTIONAL checks only -- NOT byte-identity (operator ruling 2026-07-05: no
+byte-identical tests; musical changes are meant to change the notes, and the
+prelude is judged by ear, not by diffing bytes). These pin that the wrapper
+COMPOSES a well-formed piece through compose(): a plan with zero SHARED cadences
+(the tour's own close is the single PAC), a figuration tiling that covers every
+bar, a contiguous modulating grid every note reads a slot from, real 1..7
+degrees, and a falsifiable coverage invariant.
 """
 
 import pytest
 
 from common.domain import FigurationSpec
 from composition_model.fortspinnung_sections import validate_fortspinnung_invariants
-from figuration.fortspinnung.audition import events_to_midi_bytes
-from figuration.fortspinnung.events import PeriodEvent
-from figuration.fortspinnung.full_prelude import compose_full_prelude
-from figuration.fortspinnung.keys import Key
 from fortspinnung_compose import compose_fortspinnung
 from theory.grid_harmony import slot_at
 
@@ -23,22 +20,6 @@ from theory.grid_harmony import slot_at
 def _compose_C():
     return compose_fortspinnung(
         home_key="C", seed=42, output_dir=None, trace=False, humanise_profile=None,
-    )
-
-
-def check_fortspinnung_body_notes_match_the_tower() -> None:
-    """The composed body notes, serialised through the audition MIDI writer, are
-    byte-identical to the tower's own compose_full_prelude events: routing through
-    compose() changes no note (the 1a.1 byte-identity guarantee)."""
-    result = _compose_C()
-    composed: bytes = events_to_midi_bytes([
-        PeriodEvent(onset=n.onset, duration=n.duration, midi=n.pitch, voice=n.voice)
-        for n in result.notes
-    ])
-    tower_events, _plan, _head, _end = compose_full_prelude(
-        home=Key(0, "major"), voiced=False, bass_climax=True)
-    assert composed == events_to_midi_bytes(tower_events), (
-        "the wrapper's composed notes differ from the tower's prelude byte-for-byte"
     )
 
 

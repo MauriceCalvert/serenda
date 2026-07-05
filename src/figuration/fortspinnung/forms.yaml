@@ -113,3 +113,22 @@ forms:
       - {intensity: sparse, figure: {slots: true, gain: 2}}
       - {intensity: walking, figure: {slots: true, gain: 2}}
       - {intensity: pulse, settle_to: held, solo_tail: 1, figure: {slots: true, gain: 2}}
+
+  # The fortspinnung genre's prelude recipe -- the operator's audition target
+  # (2026-07-05). The grand tour at the `concert` register (soprano ~ C4-C6, bass
+  # ~ E2-B3, the climax reaching C6). The DOMINANT/climax leg is a TIGHTENING
+  # carrier-swap (sparse dialogue) instead of the static walking spin, which
+  # photocopied itself -- the accelerating swap quickens the trade into the single
+  # arrival (operator: "a little shorter, with tightening lead switches"). Rendered
+  # through the FortspinnungModel with bass_climax + applied + a seed-picked head.
+  concert:
+    register: concert
+    engine: descending_fifths
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    textures:
+      - {intensity: held, chords_per_lead: 4}
+      - {intensity: ornament, suspend: true}
+      - {intensity: sparse, chords_per_lead: 3}
+      - {intensity: sparse, chords_per_lead: 2}
+      - {intensity: pulse, settle_to: held, solo_tail: 1}

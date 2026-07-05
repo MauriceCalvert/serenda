@@ -125,6 +125,20 @@ registers:
     leap_threshold: 7     # |raw mined interval| >= this is a genuine melodic move
     leap_reach: 2         # such a move advances 2 chord-tone ladder rungs
     step_reach: 1         # a sub-step inflection advances 1 rung
+  # The operator's TARGET tessiture (ear-ruling 2026-07-05): soprano ~ C4-A5,
+  # bass ~ E2-B3. These are soft targets the engine composes toward (it re-gates
+  # the head and re-derives here), NOT clamps -- notes may fall outside. The
+  # anchors below centre each voice's range on its target. Used by the
+  # fortspinnung genre wrapper; `low` stays for the shipped forms/goldens.
+  concert:
+    soprano_anchor: 70    # the figure's centre in the C4-A5 range
+    arch: 8               # the climax reaches up to C6 (operator ear-ruling 2026-07-05)
+    ladder_half: 15
+    bass_base: 48         # C3: the held-bass register inside E2-B3
+    bass_anchor: 53       # ~F3: centres the arpeggiated bass in E2-B3
+    leap_threshold: 7
+    leap_reach: 2
+    step_reach: 1
 
 # The shipped head selector: mined TRIADIC heads in running 16ths, biased to
 # ODD note counts (5/7). Odd-note figures cross the half-bar grid -> the

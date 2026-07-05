@@ -89,11 +89,34 @@ def _leg(key: Key, nxt: Key | None, engine: Engine, repeats: int) -> list[tuple[
     return [(key, s) for s in spins[:aligned[-1] - 1]] + [(nxt, _BEND)]
 
 
+def _weave_applied(keyed: list[tuple[Key, EngineStep]]) -> list[tuple[Key, EngineStep]]:
+    """fix C (applied-dominant enrichment, prelude_refactor_plan.md S13): re-key
+    each interior SUPERTONIC (a free-bass degree-2 chord) that steps to the
+    DOMINANT in the same key into V7/V -- the textbook secondary dominant. The
+    re-key (``_BEND`` = degree-5 seventh, in the dominant's MAJOR key) keeps the
+    same root (a fifth above the target) but raises its third: a chromatic
+    leading tone leaning into the dominant the wheel was already about to reach.
+    Locally diatonic (the slot's key is the dominant's), so the leaning tone is
+    warranted, not an unwarranted chromatic. Length-preserving (a 1:1
+    replacement), so the lock, the leg lengths and the texture marks are
+    untouched."""
+    out: list[tuple[Key, EngineStep]] = []
+    for i, (key, step) in enumerate(keyed):
+        nxt = keyed[i + 1] if i + 1 < len(keyed) else None
+        if (step.degree == 2 and step.bass is None
+                and nxt is not None and nxt[0] == key and nxt[1].degree == 5):
+            out.append((Key(degree_pc(key.pc, key.mode, 5), "major"), _BEND))
+        else:
+            out.append((key, step))
+    return out
+
+
 def compile_prelude(
     *, journey: tuple[Key, ...], engine: Engine, lock: tuple[EngineStep, ...],
     repeats: int = 1, final_repeats: int | None = None, solo_chords: int = 0,
     chords_per_lead: int | None = None, lock_key: Key | None = None,
-    textures: tuple[LegTexture, ...] | None = None,
+    textures: tuple[LegTexture, ...] | None = None, applied: bool = False,
+    seed: int | None = None,
 ) -> tuple[PlanStep, ...]:
     """The whole piece as PlanSteps: each journey leg spun and bent, the
     doorstep lock in ``lock_key``, the per-step texture marks assigned
@@ -136,6 +159,8 @@ def compile_prelude(
         leg = _leg(leg_key, nxt, engine, repeats if nxt is not None else last_repeats)
         keyed.extend(leg)
         lens.append(len(leg))
+    if applied:
+        keyed = _weave_applied(keyed)   # fix C: V7/V before each interior V
     lock_start = len(keyed)
     assert 0 <= solo_chords < lock_start, (
         f"solo_chords must leave spun chords before the lock: "
@@ -144,7 +169,7 @@ def compile_prelude(
     keyed.extend((home_lock, s) for s in lock)
     lens.append(len(lock))
     marks = step_marks(lens=lens, lock_start=lock_start, chords_per_lead=chords_per_lead,
-                       textures=textures, solo_chords=solo_chords)
+                       textures=textures, solo_chords=solo_chords, seed=seed)
     return tuple(
         PlanStep(key_pc=key.pc, mode=key.mode,
                  # a HOLD step sounds the held inner tone as its chord's

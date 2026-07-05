@@ -7,6 +7,9 @@ composition_model:   fortspinnung
 humanisation_intensity: 0.35
 default_affect:      Full
 metre:               [4, 4]
+# Quarter-note BPM (operator ear-ruling 2026-07-05: the default felt slow). Matches
+# the lively tower audition tempo the operator is used to.
+tempo:               112
 voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium

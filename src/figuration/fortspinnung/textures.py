@@ -14,12 +14,42 @@ its intensity shaped by the section-4g half-sine arch). The compiler
 """
 
 import math
+import random
 from dataclasses import dataclass
 
 from figuration.fortspinnung.bass import INTENSITIES
 from figuration.fortspinnung.bass_engines import MODES
 from figuration.fortspinnung.dialogue import FOLLOWER_INTENSITIES, lead_is_high
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
+
+# The carrier-swap SCHEDULE (operator ear-ruling 2026-07-05: the trade should not
+# land "always after N chords"). Each lead runs a stretch whose length shrinks
+# from ``base * _SWAP_OPEN`` at the piece opening to ``base * _SWAP_CLIMAX`` at the
+# climax (so the trade quickens toward the arrival), jittered +- _SWAP_JITTER
+# chords from the seed (a bit of randomness). ``base`` is the leg's own
+# chords_per_lead. seed None keeps the fixed leg-local cadence (lead_is_high).
+_SWAP_OPEN: float = 1.4      # stretch multiplier at the opening (slower trade)
+_SWAP_CLIMAX: float = 0.6    # ... shrinking to this at the climax (faster trade)
+_SWAP_JITTER: int = 1        # +- chords of seeded randomness per stretch
+
+
+def _swap_leads(
+    leg_len: int, g0: int, lock_start: int, base: int, rng: random.Random,
+) -> list[bool]:
+    """Accelerating + jittered carrier-swap leads for a dialogue leg of
+    ``leg_len`` chords opening at global position ``g0``: opens on the high
+    voice, each lead running a stretch that shrinks from the opening to the
+    climax (``lock_start``) and jitters, so the trade never reads as a fixed
+    period and speeds up toward the single arrival."""
+    leads: list[bool] = []
+    high: bool = True
+    while len(leads) < leg_len:
+        frac: float = min(1.0, (g0 + len(leads)) / max(1, lock_start))
+        accel: float = _SWAP_OPEN + (_SWAP_CLIMAX - _SWAP_OPEN) * frac
+        stretch: int = max(1, round(base * accel) + rng.randint(-_SWAP_JITTER, _SWAP_JITTER))
+        leads.extend([high] * min(stretch, leg_len - len(leads)))
+        high = not high
+    return leads
 
 # The ordered DENSITY scale the uniform arch climbs (``running`` excluded --
 # both voices running was auditioned and rejected, the lockstep ruling).
@@ -83,18 +113,29 @@ class LegTexture:
         )
 
 
-def leg_marks(tx: LegTexture, leg_len: int) -> list[StepMark]:
-    """The per-step marks for one ``leg_len``-chord leg: the swap phase is
-    LEG-LOCAL (every dialogue leg opens with the high voice's statement), the
-    intensity constant -- or easing to ``tx.settle_to`` at the leg midpoint
-    (the graceful wind-down) -- the last ``solo_tail`` chords the lead alone,
-    the figure ``tx.figure`` switching to ``tx.accel_to`` at the midpoint."""
+def leg_marks(
+    tx: LegTexture, leg_len: int, g0: int = 0,
+    lock_start: int = 0, rng: random.Random | None = None,
+) -> list[StepMark]:
+    """The per-step marks for one ``leg_len``-chord leg opening at global
+    position ``g0``: the intensity constant -- or easing to ``tx.settle_to`` at
+    the leg midpoint (the graceful wind-down) -- the last ``solo_tail`` chords
+    the lead alone, the figure ``tx.figure`` switching to ``tx.accel_to`` at the
+    midpoint. A dialogue leg's carrier-swap opens on the high voice; with ``rng``
+    the stretch lengths accelerate toward the climax and jitter (_swap_leads),
+    else they keep the fixed leg-local cadence (lead_is_high)."""
     assert 0 <= tx.solo_tail < leg_len, (
         f"solo_tail must leave at least one accompanied chord: "
         f"need 0 <= solo_tail < {leg_len}, got {tx.solo_tail}"
     )
+    if tx.chords_per_lead is None:
+        leads: list[bool] | None = None
+    elif rng is None:
+        leads = [lead_is_high(j, tx.chords_per_lead) for j in range(leg_len)]
+    else:
+        leads = _swap_leads(leg_len, g0, lock_start, tx.chords_per_lead, rng)
     return [(tx.intensity if tx.settle_to is None or j < leg_len // 2 else tx.settle_to,
-             None if tx.chords_per_lead is None else lead_is_high(j, tx.chords_per_lead),
+             None if leads is None else leads[j],
              j >= leg_len - tx.solo_tail,
              tx.figure if tx.accel_to is None or j < leg_len // 2 else tx.accel_to,
              None if not tx.suspend or j == leg_len - 1   # never the bend/last step
@@ -116,6 +157,7 @@ def _arch(i: int, lock_start: int, total: int, ladder: tuple[str, ...]) -> str:
 def step_marks(
     *, lens: list[int], lock_start: int, chords_per_lead: int | None,
     textures: tuple[LegTexture, ...] | None, solo_chords: int,
+    seed: int | None = None,
 ) -> list[StepMark]:
     """Every step's texture mark for segment lengths ``lens`` (one per journey
     leg, plus the lock last). UNIFORM (``textures`` None): one texture
@@ -140,6 +182,11 @@ def step_marks(
         f"the opening solo must sit inside the first leg ({lens[0]} chords), "
         f"got solo_chords={solo_chords}"
     )
-    flat = [m for tx, n in zip(textures, lens) for m in leg_marks(tx, n)]
+    rng: random.Random | None = None if seed is None else random.Random(seed)
+    flat: list[StepMark] = []
+    g0: int = 0
+    for tx, n in zip(textures, lens):
+        flat.extend(leg_marks(tx, n, g0, lock_start, rng))
+        g0 += n
     return [(ints, lead, solo or i < solo_chords, fig, susp)
             for i, (ints, lead, solo, fig, susp) in enumerate(flat)]

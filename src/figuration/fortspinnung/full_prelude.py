@@ -19,6 +19,7 @@ hang off (prelude_refactor_plan.md S6): a different form is a different piece
 with no code change.
 """
 
+import random
 from fractions import Fraction
 
 from figuration.fortspinnung.engine import EngineStep, load_engine, load_register
@@ -74,6 +75,7 @@ def grand_journey(home: Key, form: PreludeForm | None = None) -> tuple[Key, ...]
 
 def gated_head(
     *, journey: tuple[Key, ...], notes: int, form: PreludeForm | None = None,
+    register: str | None = None, seed: int | None = None,
 ) -> HeadGesture:
     """The generated head that sings MOST STRONGLY across every key the journey
     visits: it must clear the gate in all of them, and among those the one whose
@@ -91,13 +93,13 @@ def gated_head(
     one-pitch tremolo (operator 2026-07-04). ``grand`` (a single classic rider)
     reduces to the old stepwise gate, byte-identical."""
     recipe = load_form(_DEFAULT_FORM) if form is None else form
-    engine, reg = load_engine(recipe.engine), load_register(recipe.register)
+    engine = load_engine(recipe.engine)
+    reg = load_register(recipe.register if register is None else register)
     riders = recipe.head_riders()
     widest = max(riders, key=lambda r: (r.slots, r.gain))   # slots beats classic; higher gain wins
     narrower = tuple(r for r in riders if (r.slots, r.gain) != (widest.slots, widest.gain))
     keys = tuple(dict.fromkeys(journey))
-    best: HeadGesture | None = None
-    best_margin: int = -1
+    passing: list[tuple[int, HeadGesture]] = []
     for head in enumerate_heads(notes=notes, leaps=widest.slots):
         if good_keys(head=head, keys=keys, engine=engine, reg=reg, fig=widest) != keys:
             continue
@@ -106,15 +108,22 @@ def gated_head(
             continue
         margin = min(m.distinct + m.direction_changes for m in
                      (walk_metrics(head=head, key=k, engine=engine, reg=reg, fig=widest) for k in keys))
-        if margin > best_margin:
-            best, best_margin = head, margin
-    assert best is not None, (
+        passing.append((margin, head))
+    assert passing, (
         f"no {notes}-note head sings across the whole tour {keys} under the "
         f"{'magnitude' if widest.slots else 'classic'} rider while still moving on "
         f"{len(narrower)} narrower rider(s) -- shorten the tour or change the head "
         f"length; never weaken the gate to admit one"
     )
-    return best
+    if seed is None:
+        return max(passing, key=lambda mh: mh[0])[1]
+    # Seed-driven variety (operator ruling 2026-07-05): pick among ALL gate-passing
+    # heads -- every one SINGS across the whole tour -- ordered deterministically,
+    # so a different seed is a genuinely different (still gate-clean) prelude rather
+    # than a re-render of the same notes. A005: seeded, deterministic per seed (the
+    # planner's variety draw). Also breaks the best-margin Goodhart family (#0125).
+    ordered = [h for _m, h in sorted(passing, key=lambda mh: (-mh[0], mh[1].name))]
+    return random.Random(seed).choice(ordered)
 
 
 def compose_full_prelude(
@@ -122,7 +131,8 @@ def compose_full_prelude(
     repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
     textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
     form: PreludeForm | None = None, head: HeadGesture | None = None,
-    bass_climax: bool = False,
+    bass_climax: bool = False, applied: bool = False, register: str | None = None,
+    seed: int | None = None,
 ) -> tuple[list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction]:
     """One full-length prelude: (events, plan, head, end-offset). The recipe is
     ``form`` (default the ``grand`` form from forms.yaml -- engine, register,
@@ -143,19 +153,27 @@ def compose_full_prelude(
     5^(N-1) space (all-stepwise by construction) cannot provide. ``bass_climax``
     (default False = byte-identical; fix A) widens the span toward the dominant
     by transferring the interior bass down an octave across the climax build
-    (prelude_refactor_plan.md S12; see prelude.render_prelude)."""
+    (prelude_refactor_plan.md S12; see prelude.render_prelude). ``register``
+    (default None = the form's register) overrides the register the whole engine
+    composes in -- the head is RE-GATED on it and the figure renders in it, so the
+    engine genuinely rewrites the prelude at the new register (the operator's
+    target tessiture, engines.yaml ``concert``), not a byte-shifted copy."""
     recipe = load_form(_DEFAULT_FORM) if form is None else form
-    reg, lock = load_register(recipe.register), load_ending_lock()
+    reg = load_register(recipe.register if register is None else register)
+    lock = load_ending_lock()
     if recipe.pedal is not None:
         lock = _lengthen_pedal(lock, recipe.pedal)   # the 846 climax build (form-specific)
     tour = grand_journey(home, recipe) if journey is None else journey
     # home too: the PAC is in home. A caller-supplied head bypasses the gate.
-    chosen: HeadGesture = (gated_head(journey=(*tour, home), notes=notes, form=recipe)
-                           if head is None else head)
+    chosen: HeadGesture = (
+        gated_head(journey=(*tour, home), notes=notes, form=recipe,
+                   register=register, seed=seed)
+        if head is None else head)
     plan = compile_prelude(
         journey=tour, engine=load_engine(recipe.engine), lock=lock, repeats=repeats,
         final_repeats=final_repeats, solo_chords=solo_chords, lock_key=home,
-        textures=recipe.textures if textures is None else textures)
+        textures=recipe.textures if textures is None else textures, applied=applied,
+        seed=seed)
     ramp = None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE)
     events, end = render_prelude(plan=plan, head=chosen, reg=reg, base=Fraction(0),
                                  voiced=voiced, climax=climax_span(plan, len(lock)),
