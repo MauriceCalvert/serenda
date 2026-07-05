@@ -67,8 +67,11 @@ split into functional-core siblings exactly as the fix design proposed.
 Verified with the M008 checker (check_m008._statement_lines/_spans) forced past the
 gitdate grandfather gate: no module- or function-cap violation on either file.
 
-NOT addressed here: the finding's secondary "also fix gitdate.add_date" sub-item.
-The fail-open path bug in workflow/tools/lawcheck/gitdate.py is still live -- a
-manual `lawcheck_run.py <path>` can silently under-report M008/M006 because the
-add-date git query runs from the file's own dir with a repo-root-relative pathspec
-and returns nothing (grandfathered). Surfaced separately for tracking.
+Secondary sub-item also fixed in s/fixbatch-jul05 (2026-07-05).
+`gitdate.add_date` now passes the file's ABSOLUTE path as the pathspec (git stays
+anchored in the file's own directory, always inside the repo), so a
+repo-root-relative path resolves regardless of the caller's cwd -- no more silent
+fail-open grandfathering a manual `lawcheck_run.py <path>` pre-check. Falsifiable
+fixtures added to `lawcheck_test.py` exercise the REAL git query (not the
+`SERENDA_LAWCHECK_NEW` seam): they fail against the old add_date and pass against
+the fix.

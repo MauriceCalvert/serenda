@@ -5,7 +5,7 @@ severity: low
 scope: src/episode/solver_pair.py (PAIR_SPIKE_SINK, spike_cols), src/episode/episode_solver.py (PAIR_SPIKE_SINK facade)
 rules: [A007]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The tractability-spike instrumentation (`PAIR_SPIKE_SINK`) is dead after the 3-voice excision
@@ -34,3 +34,17 @@ the byte-identity guards stay green (they must — the sink was `None` in
 production). Left as a follow-up rather than folded into the excision: it is
 woven through the kept 2-voice hot path, so it deserves its own focused, guarded
 change rather than byte-risky surgery at the tail of the excision.
+
+## Resolution
+
+Removed in s/fixbatch-jul05 (2026-07-05). Deleted `PAIR_SPIKE_SINK` and the
+`spike_cols` threading from `solver_pair.solve_episode_pair`, and the whole
+`episode_solver` forwarding facade (the PEP-562 `__getattr__`, the
+`_FacadeModule.__setattr__` + `sys.modules` reassignment, the now-unused
+`import sys` / `from types import ModuleType` / `solver_pair` alias, and the
+`PAIR_SPIKE_SINK` `__all__` entry). A repo-wide grep confirms no remaining
+consumer (the spike tools and `joint_tractability.py` are gone). The corpus
+byte-identity guard stays green (4 passed) and the 62 episode-solver tests pass,
+confirming the removal is byte-identical -- as expected for a sink that was
+`None` in production. Stale doc mentions of the removed consumers were trimmed in
+the same change.

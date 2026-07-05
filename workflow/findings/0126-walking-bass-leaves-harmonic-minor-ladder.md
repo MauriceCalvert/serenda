@@ -5,7 +5,7 @@ severity: medium
 scope: src/figuration/fortspinnung/ (bass_engines, engine)
 rules: [L021]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # The walking bass throws when the engine's chord roots leave the harmonic-minor ladder
@@ -66,3 +66,17 @@ the scale ladder; or have the engine declare the minor mode (natural vs harmonic
 per step so the ladder matches. Any fix must stay R015-clean (weak-slot passing
 tones reached and left by step) and ship a rejecting fixture -- a walking line
 that steps onto a non-scale, non-chord tone must still throw.
+
+## Resolution
+
+Fixed in s/fixbatch-jul05 (2026-07-05), option (a)/(b) combined. The walking
+ladder (`bass_engines._ladder`) now takes an `extra_pcs` set and admits the chord
+tones the engine seats or lands on -- the chord's own pcs, the seat pc, and the
+next chord's root -- so the natural-minor bVII root (G, pc 7) that the
+harmonic-minor scale omits earns a rung, and the seat sounds the ACTUAL chord
+root rather than a substituted scale tone (G#). `_seat` keeps its guard (now
+"no rung on the ladder"), so a genuinely unseatable pc still throws. A diatonic
+engine passes only scale tones, so the ladder is unchanged and the default forms
+stay byte-identical (fortspinnung reproduction tests green). Falsifiable fixtures
+in `prelude_accompany_test.py`: the A-minor bVII walk renders and its seat sounds
+pc 7 (repro); `_seat` rejects a pc absent from the ladder (reject).

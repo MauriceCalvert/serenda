@@ -38,21 +38,27 @@ _PULSE_NOTES: int = 3              # the drum-bass re-strike (8th-ish grid)
 _MORDENT_NOTE: Fraction = Fraction(1, 16)
 
 
-def _ladder(key_pc: int, mode: str, reg: RegisterProfile) -> list[int]:
+def _ladder(key_pc: int, mode: str, reg: RegisterProfile,
+            extra_pcs: frozenset[int] = frozenset()) -> list[int]:
     """The walk's diatonic rungs: the arpeggiated-bass register, capped
     STRICTLY below the running figure's floor (soprano_anchor - ladder_half,
     the same geometric law as the voicing spine's inner tone and the pedal
-    rock) so the walking line can never cross the lead."""
-    scale = scale_pcs(key_pc, mode)
+    rock) so the walking line can never cross the lead. ``extra_pcs`` are chord
+    tones the engine visits that the key scale omits -- notably the natural-minor
+    bVII root (G under an A harmonic-minor scale, #0126): they earn a rung so a
+    seat sounds the ACTUAL chord root rather than a substituted scale tone. A
+    diatonic engine passes only scale tones, so its ladder is unchanged (the
+    default forms stay byte-identical)."""
+    tones = set(scale_pcs(key_pc, mode)) | extra_pcs
     top: int = min(reg.bass_anchor + reg.ladder_half,
                    reg.soprano_anchor - reg.ladder_half - 1)
     return [m for m in range(reg.bass_anchor - reg.ladder_half, top + 1)
-            if m % 12 in scale]
+            if m % 12 in tones]
 
 
 def _seat(lad: list[int], pc: int, target: int) -> int:
     rungs = [k for k, m in enumerate(lad) if m % 12 == pc]
-    assert rungs, f"bass pc {pc} is not a scale tone of the ladder {lad[:2]}..{lad[-1:]}"
+    assert rungs, f"bass pc {pc} has no rung on the ladder {lad[:2]}..{lad[-1:]}"
     return min(rungs, key=lambda k: (abs(lad[k] - target), k))
 
 
@@ -116,7 +122,13 @@ def render_accompaniment(
     pc: int = root_pc if pin_pc is None else pin_pc
     if intensity == "walking":
         assert lead_mids and lead_durs, "the walking engine needs the lead line (D013 veto)"
-        lad = _ladder(key_pc, mode, reg)
+        # The ladder must carry every pc this walk seats or lands on: the chord's
+        # own tones, the seat pc, and the next chord's root -- so a non-scale
+        # chord root (natural-minor bVII, #0126) earns a rung instead of asserting.
+        seats = set(pcs) | {pc}
+        if next_bass_pc is not None:
+            seats.add(next_bass_pc)
+        lad = _ladder(key_pc, mode, reg, extra_pcs=frozenset(seats))
         i0 = _seat(lad, pc, reg.bass_anchor if prev_walk is None else prev_walk)
         i1 = _seat(lad, pc if next_bass_pc is None else next_bass_pc, lad[i0])
         tiles = _tiles(onset, distribute(span, _WALK_NOTES))

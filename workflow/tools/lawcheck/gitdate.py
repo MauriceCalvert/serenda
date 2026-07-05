@@ -32,10 +32,21 @@ def _forced_new(*, path: str) -> bool:
 
 
 def add_date(*, path: str) -> str | None:
-    """Return the ISO add-date (date portion) of path, or None if unknown/exempt."""
-    repo = str(Path(path).resolve().parent)
+    """Return the ISO add-date (date portion) of path, or None if unknown/exempt.
+
+    The pathspec is the file's ABSOLUTE path and git is anchored at the file's own
+    directory (always inside the repo), so the add-date query is correct whatever
+    the caller's cwd or the form of *path* (absolute, repo-root-relative, or
+    nested-relative). The earlier code passed *path* verbatim as the pathspec while
+    anchored in a subdirectory: a repo-root-relative path then matched nothing, and
+    the empty result fell open -- silently grandfathering a file that should have
+    been size-checked (finding #0127 secondary sub-item, masking manual
+    lawcheck_run.py pre-checks).
+    """
+    target = Path(path).resolve()
     result = subprocess.run(
-        args=[_GIT, "-C", repo, "log", "--diff-filter=A", "--format=%aI", "--", path],
+        args=[_GIT, "-C", str(target.parent), "log", "--diff-filter=A",
+              "--format=%aI", "--", str(target)],
         capture_output=True, text=True, check=False,
     )
     first = result.stdout.strip().splitlines()

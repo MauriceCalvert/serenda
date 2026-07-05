@@ -39,7 +39,7 @@ from figuration.fortspinnung.audition import (  # noqa: E402
 )
 from figuration.fortspinnung.audition import events_to_midi_bytes  # noqa: E402
 from figuration.fortspinnung.engine import engine_names  # noqa: E402
-from figuration.fortspinnung.forms import form_names, load_form  # noqa: E402
+from figuration.fortspinnung.forms_load import form_names, load_form  # noqa: E402
 from figuration.fortspinnung.full_prelude import compose_full_prelude  # noqa: E402
 from figuration.fortspinnung.keys import key_from_name  # noqa: E402
 from figuration.fortspinnung.planner_audition import planned_batch_bytes  # noqa: E402

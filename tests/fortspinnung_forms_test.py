@@ -1,4 +1,4 @@
-"""Guard for the per-form prelude recipe loader (forms.py / forms.yaml).
+"""Guard for the per-form prelude recipe loader (forms_load / forms_parse / forms.yaml).
 
 The prelude's front door -- engine, register, the major/minor grand tours,
 the per-leg texture map -- moved from Python constants to DATA (A003,
@@ -13,8 +13,8 @@ from fractions import Fraction
 
 import pytest
 
-from figuration.fortspinnung.forms import (
-    load_form,
+from figuration.fortspinnung.forms_load import load_form
+from figuration.fortspinnung.forms_parse import (
     parse_figure,
     parse_form,
     parse_station,

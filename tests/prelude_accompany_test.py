@@ -13,7 +13,7 @@ from fractions import Fraction
 
 import pytest
 
-from figuration.fortspinnung.bass_engines import render_accompaniment
+from figuration.fortspinnung.bass_engines import _seat, render_accompaniment
 from figuration.fortspinnung.engine import load_register
 from figuration.fortspinnung.full_prelude import compose_full_prelude
 from figuration.fortspinnung.keys import Key
@@ -119,3 +119,31 @@ def check_engines_are_static_only_and_wired_in_the_map() -> None:
         f"the lock must pulse then settle to the dyad: {[ps.intensity for ps in lock]}"
     )
     assert lock[-1].solo, "the final doorstep chord stays lead-alone"
+
+
+# --- #0126: walking bass seats a chord root off the harmonic-minor ladder ----
+
+def check_walking_bass_seats_natural_minor_bvii() -> None:
+    """#0126 repro: a walking leg in A minor aimed at the descending-fifths
+    engine's bVII (G major, root pc 7 -- a NATURAL-minor subtonic, absent from
+    the HARMONIC-minor ladder) used to assert in ``_seat``. The ladder now
+    carries the actual chord root, so the line renders and the seat sounds a
+    real G (pc 7), never a substituted scale tone (G#, pc 8)."""
+    ev, _walk = render_accompaniment(
+        intensity="walking", pcs=frozenset({7, 11, 2}), root_pc=7, reg=_REG,
+        onset=Fraction(0), span=_SPAN, key_pc=9, mode="minor",
+        next_bass_pc=0, prev_walk=None,
+        lead_mids=[84] * 7, lead_durs=[Fraction(1, 16)] * 7)
+    assert len(ev) == 4, f"walking must emit four notes, got {len(ev)}"
+    assert ev[0].midi % 12 == 7, (
+        f"the seat must sound the bVII root G (pc 7), not a scale tone: {ev[0].midi}"
+    )
+    assert all(e.midi < _FLOOR for e in ev), "the minor walk crossed the figure floor"
+
+
+def check_seat_rejects_pc_absent_from_ladder() -> None:
+    """The seat guard is preserved (falsifiable): a pc that is neither a scale
+    tone nor a supplied chord tone has no rung and must still throw -- the walk
+    can never seat a pitch the ladder does not carry."""
+    with pytest.raises(AssertionError, match="no rung on the ladder"):
+        _seat([60, 64, 67], 1, 60)   # ladder pcs {0,4,7}; pc 1 (C#) is absent

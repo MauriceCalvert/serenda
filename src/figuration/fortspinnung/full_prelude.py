@@ -13,7 +13,7 @@ the ending dissolves instead of merely stopping.
 
 The recipe -- engine, register, the major/minor grand tours, and the per-leg
 texture map -- is DATA now (A003, ``forms.yaml``, loaded via
-``forms.PreludeForm``); the ``grand`` form reproduces the shipped constants
+``forms_recipe.PreludeForm``); the ``grand`` form reproduces the shipped constants
 byte-for-byte. That data file is the seam new genres and within-genre variety
 hang off (prelude_refactor_plan.md S6): a different form is a different piece
 with no code change.
@@ -23,7 +23,8 @@ from fractions import Fraction
 
 from figuration.fortspinnung.engine import EngineStep, load_engine, load_register
 from figuration.fortspinnung.events import PeriodEvent
-from figuration.fortspinnung.forms import PreludeForm, load_form
+from figuration.fortspinnung.forms_load import load_form
+from figuration.fortspinnung.forms_recipe import PreludeForm
 from figuration.fortspinnung.head_gate import good_keys, moves, walk_metrics
 from figuration.fortspinnung.head_space import enumerate_heads
 from figuration.fortspinnung.heads import HeadGesture

@@ -6,6 +6,8 @@ nothing; remove the detection and the reject-test fails.
 
 Sibling imports (flat script dir, no package __init__), matching findings_lib_test.
 """
+from pathlib import Path
+
 import check_a001
 import check_a009
 import check_ascii_only
@@ -15,6 +17,7 @@ import check_m006
 import check_m008
 import check_no_print
 import check_no_try
+import gitdate
 import lawcheck_run
 
 
@@ -200,3 +203,34 @@ def check_vendored_marker_in_string_does_not_self_exempt() -> None:
     # assignment string must NOT exempt the file (else any mention would).
     src = 'MARK = "# lawcheck: vendored"\n' + _VENDORED_BAD
     assert lawcheck_run.lint_source(path="x.py", source=src) != []
+
+
+# ---- gitdate: repo-relative pathspec must resolve (finding #0127 secondary) --
+
+def check_add_date_resolves_repo_relative_path(monkeypatch) -> None:
+    # A repo-root-relative path to a known post-cutoff file must resolve to its
+    # real git add-date. The pre-fix add_date anchored git in the file's own
+    # subdirectory yet passed the repo-relative pathspec, which matched nothing
+    # and fell open (None) -- grandfathering a file that should be size-checked.
+    # This FAILS against the old code (add_date -> None) and passes against the
+    # fix. gitdate.py itself was added 2026-06-30 (> the 2026-06-29 cutoff).
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    repo_root = Path(gitdate.__file__).resolve().parents[3]
+    monkeypatch.chdir(repo_root)
+    rel = "workflow/tools/lawcheck/gitdate.py"
+    date = gitdate.add_date(path=rel)
+    assert date is not None and date > gitdate.CUTOFF, (
+        f"add_date({rel!r}) = {date!r}; expected the file's real post-cutoff "
+        "add-date. A repo-root-relative pathspec must resolve regardless of the "
+        "git -C anchor (finding #0127 secondary sub-item)."
+    )
+
+
+def check_is_new_true_for_post_cutoff_file_via_repo_relative_path(monkeypatch) -> None:
+    # End-to-end: is_new must classify a post-cutoff file as NEW when handed a
+    # repo-root-relative path (the form lawcheck_run.py passes), exercising the
+    # real git query rather than the SERENDA_LAWCHECK_NEW seam.
+    monkeypatch.delenv("SERENDA_LAWCHECK_NEW", raising=False)
+    repo_root = Path(gitdate.__file__).resolve().parents[3]
+    monkeypatch.chdir(repo_root)
+    assert gitdate.is_new(path="workflow/tools/lawcheck/gitdate.py") is True
