@@ -15,24 +15,10 @@ where A5 printed nothing (a required glyph outranks a cautionary one).
 """
 
 from output.accidental_state import GLYPH
-from output.key_notation import cancelled_letters, key_signature_alters
+from output.courtesy_bar import courtesy_hits_for_bar
+from output.courtesy_index import by_bar, region_start_keys
+from output.key_notation import key_signature_alters
 from output.score_types import NotatedNote, ScoreHeader
-
-
-def _by_bar(notes: tuple[NotatedNote, ...]) -> dict[int, list[int]]:
-    bars: dict[int, list[int]] = {}
-    for i, n in enumerate(notes):
-        if not n.is_rest:
-            bars.setdefault(n.bar, []).append(i)
-    return bars
-
-
-def _region_start_keys(header: ScoreHeader) -> dict[int, tuple[str, ...]]:
-    """bar -> letters cancelled by the key change starting there (T4)."""
-    out: dict[int, tuple[str, ...]] = {}
-    for prev, region in zip(header.key_regions, header.key_regions[1:]):
-        out[region.start_bar] = cancelled_letters(prev.key, region.key)
-    return out
 
 
 def assign_courtesy(
@@ -46,41 +32,16 @@ def assign_courtesy(
     courtesy: list[str | None] = [None] * len(notes)
     if not courtesy_on:
         return courtesy
-    bars: dict[int, list[int]] = _by_bar(notes)
-    cancels: dict[int, tuple[str, ...]] = _region_start_keys(header)
+    bars: dict[int, list[int]] = by_bar(notes=notes)
+    cancels: dict[int, tuple[str, ...]] = region_start_keys(header=header)
     prev_altered: set[tuple[int, str, int]] = set()  # (voice, letter, octave)
     for bar in sorted(bars):
         sig: dict[str, int] = key_signature_alters(header.key_at_bar(bar))
-        printed: list[tuple[int, int]] = []  # (stream index, position in bar)
-        done: set[tuple[int, str, int]] = set()
-        cancelled_seen: set[tuple[int, str]] = set()
-        altered_now: set[tuple[int, str, int]] = set()
-        for pos, i in enumerate(bars[bar]):
-            n = notes[i]
-            if glyphs[i] is not None and n.alter != sig.get(n.letter, 0):
-                altered_now.add((n.voice, n.letter, n.octave))
-            if glyphs[i] is not None:
-                printed.append((i, pos))
-                continue
-            if n.tie_stop or (n.voice, n.letter, n.octave) in done:
-                continue
-            hit: bool = False
-            for j, jpos in printed:
-                if jpos >= pos or notes[j].letter != n.letter:
-                    continue
-                same_voice: bool = notes[j].voice == n.voice
-                if same_voice and notes[j].octave != n.octave:
-                    hit = True  # T1: other octave, same voice
-                if not same_voice and notes[j].alter != n.alter:
-                    hit = True  # T3: cross-relation against another voice
-            if (n.voice, n.letter, n.octave) in prev_altered:
-                hit = True      # T2: altered in the previous bar
-            t4: tuple[str, ...] = cancels.get(bar, ())
-            if n.letter in t4 and (n.voice, n.letter) not in cancelled_seen:
-                cancelled_seen.add((n.voice, n.letter))
-                hit = True      # T4: key change cancelled this letter
-            if hit:
-                courtesy[i] = GLYPH[n.alter]
-                done.add((n.voice, n.letter, n.octave))
+        hits, altered_now = courtesy_hits_for_bar(
+            indices=bars[bar], notes=notes, glyphs=glyphs, sig=sig,
+            prev_altered=prev_altered, t4=cancels.get(bar, ()),
+        )
+        for i in hits:
+            courtesy[i] = GLYPH[notes[i].alter]
         prev_altered = altered_now
     return courtesy
