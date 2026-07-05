@@ -1,0 +1,229 @@
+"""Octave / tessitura band math for the exordium writer.
+
+Split out of ``exordium_writer`` (M008 size). Holds the register-band constants and
+the pure octave-choosing / collision helpers; ``exordium_writer`` re-imports the
+public names so external callers resolve unchanged. The collision-dodging octave
+search (``_find_safe_octave``) lives in its own sibling and imports from here."""
+from fractions import Fraction
+from pathlib import Path
+
+import yaml
+
+from common.constants import _ROOT
+from common.note_event import NoteEvent as _Event
+from theory.harmony import degrees_to_midi_with_octave
+
+
+def _load_tessitura_ceiling() -> int:
+    """The planning ceiling from the instrument data (#0018, L017).
+
+    The driver hardwires the harpsichord (v1_plan ruling 2); the
+    right hand's tessitura_high is the single source of truth for
+    the exordium's register budget."""
+    path: Path = _ROOT / "data" / "instruments" / "harpsichord.yaml"
+    assert path.exists(), f"Instrument file not found: {path}"
+    with path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    actuators: dict[str, dict] = {a["name"]: a for a in data["actuators"]}
+    rh: dict = actuators["right_hand"]
+    assert "tessitura_high" in rh, (
+        "harpsichord.yaml right_hand needs tessitura_high (#0018); "
+        "the exordium register budget reads it"
+    )
+    return int(rh["tessitura_high"])
+
+
+# Target MIDI range for all voices. The ceiling is the instrument's
+# tessitura (C6 per OD-4), NOT its last key.
+SUBJECT_MIDI_FLOOR: int = 53   # F3
+SUBJECT_MIDI_CEILING: int = _load_tessitura_ceiling()
+
+# Minimum vertical separation between simultaneous voices (semitones).
+MIN_VOICE_SEPARATION_ST: int = 3
+
+# Ceiling-excess pricing in _find_safe_octave: superlinear, so a large
+# breach (the #0008 class 1 escape, e.g. G6 = +7) costs more than the
+# collision it dodges (1000), while a 1-2 semitone visit above the
+# tessitura stays affordable. The floor is priced linearly (FLOOR_DEFICIT_*)
+# because the keyboard frame floor is a SOFT register preference, not a hard
+# bound -- the left hand legitimately lives below it. A consort voice, whose
+# band IS its hard instrument compass, instead passes band_is_hard=True so an
+# out-of-band octave is excluded outright (R014: range never relaxed), rather
+# than merely priced (#0079).
+CEILING_EXCESS_LINEAR: float = 50.0
+CEILING_EXCESS_QUADRATIC: float = 150.0
+FLOOR_DEFICIT_LINEAR: float = 50.0
+
+
+def _pick_voice_octave(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    opening_degree: int,
+    default_octave: int,
+    floor: int = SUBJECT_MIDI_FLOOR,
+    ceiling: int = SUBJECT_MIDI_CEILING,
+) -> int:
+    """Choose an opening octave that keeps a voice within its register band.
+
+    *floor* / *ceiling* are the voice's compass band. They default to the
+    keyboard-wide tessitura band (the single harpsichord body); a consort
+    voice rides its OWN instrument, so the caller passes that instrument's
+    planning band (#0079, A006: reach the instrument through the scoring
+    model). Voice-agnostic (D011): the band is the only register input, so
+    no soprano/bass branching is needed."""
+    assert floor < ceiling, (
+        f"_pick_voice_octave: band floor {floor} must be below ceiling "
+        f"{ceiling}; fix the instrument compass passed by the caller"
+    )
+
+    def line_at(octave: int) -> list[int]:
+        return degrees_to_midi_with_octave(
+            degrees=degrees,
+            pitch_levels=pitch_levels,
+            home_key=home_key,
+            opening_degree=opening_degree,
+            opening_octave=octave,
+        )
+
+    for offset in range(0, 4):
+        for direction in (0, 1, -1):
+            oct: int = default_octave + direction * offset
+            if oct < 1 or oct > 7:
+                continue
+            midi: list[int] = line_at(octave=oct)
+            if min(midi) >= floor and max(midi) <= ceiling:
+                return oct
+    # No octave seats the whole line in band (the line is wider than the
+    # compass, or it straddles an edge at the octave grid). Choose the
+    # least-breach octave (#0079): the former fallback checked only the floor
+    # and so could park a wide line above the ceiling. Ties to the octave
+    # nearest the default, then the lower octave (deterministic, A005).
+    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-default|, oct)
+    for oct in range(1, 8):
+        line: list[int] = line_at(octave=oct)
+        excess: int = sum(
+            max(0, floor - p) + max(0, p - ceiling) for p in line
+        )
+        candidates.append((excess, abs(oct - default_octave), oct))
+    return min(candidates)[2]
+
+
+def _anchor_octave_in_band(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    preferred_octave: int,
+    floor: int,
+    ceiling: int,
+) -> int:
+    """The opening octave that seats a voice's line inside its compass band
+    [*floor*, *ceiling*], preferring *preferred_octave* (the keyboard's
+    octave-per-voice stack) when it already fits.
+
+    #0079 (D010 prevent, A006, D011): a consort voice rides its own
+    instrument, so the exposition's blind octave stack
+    ``first - (voice - first)`` drops lower voices below their floor. This
+    seats each voice in ITS instrument's band at the moment the octave is
+    chosen -- never a downstream transpose (D008). When the preferred octave
+    fits the band it wins (so a keyboard whose stack already lands in
+    compass is byte-identical); otherwise the octave whose line has the
+    least total out-of-band excess wins, ties broken toward the preferred
+    octave then the lower octave (deterministic, A005). The band is the
+    only register input (D011: no voice-name branching)."""
+    assert floor < ceiling, (
+        f"_anchor_octave_in_band: band floor {floor} must be below ceiling "
+        f"{ceiling}; fix the instrument compass passed by the caller"
+    )
+
+    def line_for(octave: int) -> list[int]:
+        return degrees_to_midi_with_octave(
+            degrees=degrees,
+            pitch_levels=pitch_levels,
+            home_key=home_key,
+            opening_degree=degrees[0],
+            opening_octave=octave,
+        )
+
+    candidates: list[tuple[int, int, int]] = []  # (excess, |oct-pref|, oct)
+    for octave in range(1, 8):
+        line: list[int] = line_for(octave=octave)
+        excess: int = sum(
+            max(0, floor - p) + max(0, p - ceiling) for p in line
+        )
+        candidates.append((excess, abs(octave - preferred_octave), octave))
+    best_excess, _dist, best_oct = min(candidates)
+    return best_oct
+
+
+def _octaves_in_band(
+    degrees: list[int],
+    pitch_levels: list[int],
+    home_key: str,
+    floor: int,
+    ceiling: int,
+) -> set[int]:
+    """The opening octaves whose whole line lies within [*floor*, *ceiling*].
+    Used by the hard-band collision dodge (#0079): the set of octaves that
+    keep a consort voice on its instrument."""
+    in_band: set[int] = set()
+    for octave in range(1, 8):
+        line: list[int] = degrees_to_midi_with_octave(
+            degrees=degrees,
+            pitch_levels=pitch_levels,
+            home_key=home_key,
+            opening_degree=degrees[0],
+            opening_octave=octave,
+        )
+        if all(floor <= p <= ceiling for p in line):
+            in_band.add(octave)
+    return in_band
+
+
+def _build_onsets(durations: list[Fraction]) -> list[Fraction]:
+    """Return cumulative onset positions from a list of durations."""
+    onsets: list[Fraction] = []
+    pos: Fraction = Fraction(0)
+    for dur in durations:
+        onsets.append(pos)
+        pos += dur
+    return onsets
+
+
+def _has_collision_with_events(
+    my_midi: list[int],
+    my_onsets: list[Fraction],
+    my_durations: list[Fraction],
+    other_events: list[_Event],
+) -> bool:
+    """Return True if any note is closer than MIN_VOICE_SEPARATION_ST to another sounding note."""
+    for i, m_on in enumerate(my_onsets):
+        for ev in other_events:
+            ev_end: Fraction = ev.onset + ev.duration
+            if ev.onset <= m_on < ev_end:
+                if abs(my_midi[i] - ev.pitch) < MIN_VOICE_SEPARATION_ST:
+                    return True
+    return False
+
+
+def _count_crossings(
+    my_midi: list[int],
+    my_onsets: list[Fraction],
+    my_durations: list[Fraction],
+    other_events: list[_Event],
+) -> int:
+    """Count notes where this (lower) voice crosses above the other (upper) voice.
+
+    A crossing occurs when this voice's pitch >= any simultaneously sounding
+    pitch in other_events.  L004: voice crossing is allowed only if intentional.
+    """
+    count: int = 0
+    for i, m_on in enumerate(my_onsets):
+        m_end: Fraction = m_on + my_durations[i]
+        for ev in other_events:
+            ev_end: Fraction = ev.onset + ev.duration
+            if ev.onset < m_end and m_on < ev_end:
+                if my_midi[i] >= ev.pitch:
+                    count += 1
+                    break
+    return count

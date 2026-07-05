@@ -1,0 +1,158 @@
+"""Collision-dodging opening-octave search for the exordium writer.
+
+Split out of ``exordium_writer`` (M008 size). ``_find_safe_octave`` scores each
+candidate octave with ``_score_octave_penalty`` (a pure per-octave cost) and keeps
+the cheapest; ``exordium_writer`` re-imports ``_find_safe_octave`` so callers resolve
+unchanged. The band constants and the collision/crossing primitives live in
+``exordium_octave`` and are imported here."""
+from fractions import Fraction
+
+from common.note_event import NoteEvent as _Event
+from theory.harmony import degrees_to_midi_with_octave
+from exordium.exordium_octave import (
+    CEILING_EXCESS_LINEAR,
+    CEILING_EXCESS_QUADRATIC,
+    FLOOR_DEFICIT_LINEAR,
+    SUBJECT_MIDI_CEILING,
+    SUBJECT_MIDI_FLOOR,
+    _build_onsets,
+    _count_crossings,
+    _has_collision_with_events,
+    _octaves_in_band,
+)
+
+# Mean vertical gap to the other voice beyond this many semitones (two octaves)
+# is penalised: the old weights happily parked the answer 3-4 octaves below the
+# subject to dodge a 3-semitone collision.
+_GAP_PENALTY_THRESHOLD_ST: float = 24.0
+_COLLISION_PENALTY: float = 1000.0
+_CROSSING_PENALTY: float = 500.0
+_GAP_EXCESS_PENALTY: float = 100.0
+
+
+def _score_octave_penalty(
+    oct: int,
+    degrees: list[int],
+    pitch_levels: list[int],
+    durations: list[Fraction],
+    other_events: list[_Event],
+    home_key: str,
+    my_onsets: list[Fraction],
+    voice_below: bool,
+    floor: int,
+    ceiling: int,
+) -> float:
+    """The blended cost of opening this voice at *oct* against *other_events*:
+    a fixed collision charge, a per-note crossing charge (only when
+    *voice_below*), superlinear ceiling-excess + linear floor-deficit register
+    pricing, and a charge for hanging more than two octaves below the other
+    voice. Pure -- no caller state is mutated."""
+    my_midi: list[int] = degrees_to_midi_with_octave(
+        degrees=degrees,
+        pitch_levels=pitch_levels,
+        home_key=home_key,
+        opening_degree=degrees[0],
+        opening_octave=oct,
+    )
+    collision: bool = _has_collision_with_events(
+        my_midi=my_midi,
+        my_onsets=my_onsets,
+        my_durations=durations,
+        other_events=other_events,
+    )
+    crossing: int = 0
+    if voice_below:
+        crossing = _count_crossings(
+            my_midi=my_midi,
+            my_onsets=my_onsets,
+            my_durations=durations,
+            other_events=other_events,
+        )
+    ceiling_excess: int = max(0, max(my_midi) - ceiling)
+    floor_deficit: int = max(0, floor - min(my_midi))
+    gaps: list[int] = []
+    for i, m_on in enumerate(my_onsets):
+        for ev in other_events:
+            if ev.onset <= m_on < ev.onset + ev.duration:
+                gaps.append(abs(my_midi[i] - ev.pitch))
+                break
+    mean_gap: float = sum(gaps) / len(gaps) if gaps else 0.0
+    gap_excess: float = max(0.0, mean_gap - _GAP_PENALTY_THRESHOLD_ST)
+    return (
+        _COLLISION_PENALTY * int(collision)
+        + _CROSSING_PENALTY * crossing
+        + CEILING_EXCESS_LINEAR * ceiling_excess
+        + CEILING_EXCESS_QUADRATIC * ceiling_excess * ceiling_excess
+        + FLOOR_DEFICIT_LINEAR * floor_deficit
+        + _GAP_EXCESS_PENALTY * gap_excess
+    )
+
+
+def _find_safe_octave(
+    degrees: list[int],
+    pitch_levels: list[int],
+    durations: list[Fraction],
+    other_events: list[_Event],
+    home_key: str,
+    default_octave: int,
+    start: Fraction = Fraction(0),
+    voice_below: bool = False,
+    floor: int = SUBJECT_MIDI_FLOOR,
+    ceiling: int = SUBJECT_MIDI_CEILING,
+    band_is_hard: bool = False,
+) -> int:
+    """Find an opening octave that avoids collisions with already-rendered events.
+
+    When *voice_below* is True the candidate voice must stay strictly below
+    *other_events* (L004).  Crossings are penalised at 500 per crossing note.
+
+    *floor* / *ceiling* are the candidate voice's compass band, defaulting to
+    the keyboard-wide tessitura band. When *band_is_hard* (a consort voice
+    rides its own instrument, so the band IS its hard compass, #0079/R014),
+    any octave whose line leaves [floor, ceiling] is excluded outright as
+    long as some octave keeps the line in band -- the collision dodge may
+    never drive a consort line off its instrument. The keyboard frame floor
+    is a SOFT preference (the left hand lives below it), so the keyboard
+    leaves band_is_hard False and the historic soft pricing stands --
+    byte-identical. Voice-agnostic (D011)."""
+    assert floor < ceiling, (
+        f"_find_safe_octave: band floor {floor} must be below ceiling "
+        f"{ceiling}; fix the instrument compass passed by the caller"
+    )
+    my_onsets: list[Fraction] = [start + o for o in _build_onsets(durations=durations)]
+    in_band_octaves: set[int] = (
+        _octaves_in_band(
+            degrees=degrees, pitch_levels=pitch_levels, home_key=home_key,
+            floor=floor, ceiling=ceiling,
+        )
+        if band_is_hard else set()
+    )
+    # Default to an in-band octave when the band is hard and one exists, so a
+    # default_octave that itself leaves the compass is never the fallback
+    # (R014). Nearest to the requested default, ties to the lower octave.
+    best_oct: int = default_octave
+    if band_is_hard and in_band_octaves and default_octave not in in_band_octaves:
+        best_oct = min(in_band_octaves, key=lambda o: (abs(o - default_octave), o))
+    best_penalty: float = float("inf")
+    for offset in range(0, 4):
+        for direction in (0, 1, -1):
+            oct: int = default_octave + direction * offset
+            if oct < 1 or oct > 7:
+                continue
+            if band_is_hard and in_band_octaves and oct not in in_band_octaves:
+                # R014: a consort voice's compass is hard. When an in-band
+                # octave exists, never let the collision dodge pick one that
+                # leaves the instrument (#0079).
+                continue
+            penalty: float = _score_octave_penalty(
+                oct=oct, degrees=degrees, pitch_levels=pitch_levels,
+                durations=durations, other_events=other_events,
+                home_key=home_key, my_onsets=my_onsets,
+                voice_below=voice_below, floor=floor, ceiling=ceiling,
+            )
+            if penalty < best_penalty:
+                best_penalty = penalty
+                best_oct = oct
+            if penalty == 0.0:
+                return oct
+    return best_oct

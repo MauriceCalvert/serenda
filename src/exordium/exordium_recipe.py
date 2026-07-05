@@ -13,16 +13,19 @@ from common.domain import (
     GeneratedSubjectPair,
     ResolvedBrief,
 )
-from theory.harmony import answer_pitch_levels, compute_pitch_levels
 
 from common.constants import _ROOT
 
-EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
+# Material resolution lives in a sibling module; re-imported here so the public
+# surface (resolve_material, _answer_pitch_levels) and the VALID_MATERIALS set
+# used by load_recipe below stay importable from exordium.exordium_recipe.
+from exordium.exordium_recipe_material import (  # noqa: F401
+    VALID_MATERIALS,
+    _answer_pitch_levels,
+    resolve_material,
+)
 
-VALID_MATERIALS: frozenset[str] = frozenset({
-    "subject", "answer", "counter_subject", "counter_subject_2",
-    "subject_inverted", "silent",
-})
+EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
 
 VALID_SYMBOLIC_ONSETS: frozenset[str] = frozenset({
     "0", "subject_end", "answer_end",
@@ -141,79 +144,6 @@ def resolve_onset(
         result = resolver(pair) if resolver is not None else Fraction(onset_str)
 
     assert result >= 0, f"Resolved onset is negative: {onset_str!r} -> {result}"
-    return result
-
-
-def resolve_material(
-    material: str,
-    pair: GeneratedSubjectPair,
-) -> tuple[list[int], list[Fraction], list[int]]:
-    """Return (degrees, durations, pitch_levels) for the given material."""
-    assert material in VALID_MATERIALS, f"Unknown material: {material!r}"
-
-    if material == "subject":
-        return (
-            list(pair.subject_degrees),
-            list(pair.subject_durations),
-            list(pair.subject_pitch_levels),
-        )
-    if material == "answer":
-        return (
-            list(pair.answer_degrees),
-            list(pair.answer_durations),
-            _answer_pitch_levels(pair=pair),
-        )
-    if material == "counter_subject":
-        return (
-            list(pair.cs1_degrees),
-            list(pair.cs1_durations),
-            list(pair.cs1_pitch_levels),
-        )
-    if material == "counter_subject_2":
-        # The second counter-subject -- the third voice's line under the
-        # subject's third entry (three_voice_texture.md). Generated only for a
-        # voice_count >= 3 pair; a recipe that names it for a two-voice brief
-        # is a recipe error, not a silent drop.
-        assert pair.cs2_degrees is not None, (
-            "recipe uses counter_subject_2 but the pair has no second "
-            "counter-subject (cs2 is generated only for voice_count >= 3)"
-        )
-        assert pair.cs2_durations is not None and pair.cs2_pitch_levels is not None
-        return (
-            list(pair.cs2_degrees),
-            list(pair.cs2_durations),
-            list(pair.cs2_pitch_levels),
-        )
-    if material == "subject_inverted":
-        inverted: list[int] = _invert_degrees(degrees=pair.subject_degrees)
-        return (
-            inverted,
-            list(pair.subject_durations),
-            compute_pitch_levels(degrees=inverted),
-        )
-    # material == "silent"
-    return ([], [], [])
-
-
-def _answer_pitch_levels(pair: GeneratedSubjectPair) -> list[int]:
-    """The answer's realised contour, derived from the subject's (the
-    shared authority lives in harmony.answer_pitch_levels, #0056)."""
-    return answer_pitch_levels(
-        subject_degrees=pair.subject_degrees,
-        answer_degrees=pair.answer_degrees,
-        subject_pitch_levels=pair.subject_pitch_levels,
-    )
-
-
-def _invert_degrees(degrees: list[int]) -> list[int]:
-    """Mirror each degree around the first degree, wrapping to 1-7."""
-    assert len(degrees) > 0, "Cannot invert empty degree sequence"
-    pivot: int = degrees[0]
-    result: list[int] = []
-    for d in degrees:
-        raw: int = 2 * pivot - d
-        wrapped: int = ((raw - 1) % 7) + 1
-        result.append(wrapped)
     return result
 
 

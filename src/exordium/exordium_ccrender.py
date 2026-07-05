@@ -1,0 +1,160 @@
+"""Raw-message emitters for the target-agnostic performance channel: dynamic CC,
+keyswitch arming, and the mix-level (CC7) ride. Split out of ``exordium_writer``
+(M008 size); ``_build_mid`` and the render-mix tests re-import these unchanged. Every
+emitter appends ``(abs_tick, kind, mido.Message)`` triples to a caller-owned ``raw``
+list -- the caller sorts and delta-encodes."""
+from fractions import Fraction
+
+import mido
+
+from common.constants import MIDI_DATA_MAX
+from common.note_event import NoteEvent as _Event
+from humanisation.curve import ControlCurve
+from humanisation.target import RenderTarget
+from mix.resolve import LevelRide
+from subject_generator.subject_writer import _to_ticks
+
+# CC11 (expression) baseline for a sustained target that carries an expression
+# trim: a fixed level near the top so the dynamic CC (e.g. CC1) shapes the bloom
+# on top of it, not against it (spec 3.1). Used only by the target-agnostic
+# CC/keyswitch path of `_write_mid`; the keyboard byte-identity path never
+# reaches it.
+_EXPRESSION_TRIM_VALUE: int = 100
+
+# A keyswitch note carries no audible velocity of its own (it only selects a
+# sample); the spec fixes it at 1 so it is never mistaken for a played note.
+_KEYSWITCH_VELOCITY: int = 1
+
+
+def _dynamic_cc_points(
+    chan_events: list[_Event],
+    curve: ControlCurve,
+    resolution: int,
+) -> list[tuple[int, int]]:
+    """Densify `curve` to (tick, value 0..127) CC points within each note's
+    sounding span at `resolution` points per whole-note, de-duplicating
+    consecutive identical values so the stream stays breakpoints, not CC spam
+    (perf-render spec 3.3). The point at each note's onset comes first, so
+    (sorted before the note_on) the voice's level is set as the note attacks."""
+    step: Fraction = Fraction(1, resolution)
+    points: list[tuple[int, int]] = []
+    last_value: int | None = None
+    for ev in sorted(chan_events, key=lambda e: e.onset):
+        end: Fraction = ev.onset + ev.duration
+        first_k: int = ev.onset // step + 1   # first grid index past the onset
+        last_k: int = end // step             # last grid index within the span
+        grid: list[Fraction] = [ev.onset]
+        grid.extend(j * step for j in range(first_k, last_k + 1))
+        for whole in grid:
+            raw_value: float = curve.sample(whole) * MIDI_DATA_MAX
+            value: int = max(0, min(MIDI_DATA_MAX, round(raw_value)))
+            if value != last_value:
+                points.append((_to_ticks(whole), value))
+                last_value = value
+    return points
+
+
+def _append_keyswitch(
+    raw: list[tuple[int, int, "mido.Message"]],
+    ch: int,
+    onset_tick: int,
+    label: str | None,
+    target: RenderTarget,
+) -> None:
+    """Arm the note's articulation keyswitch a tick before its onset (spec
+    3.2): an out-of-range note_on/note_off pair, velocity 1, on the same
+    channel. An unmapped label (e.g. a gm soundfont's empty map) is a silent
+    no-op -- an unsupported feature does nothing, it does not throw."""
+    if label is None:
+        return
+    ks_note: int | None = target.keyswitch.get(label)
+    if ks_note is None:
+        return
+    ks_on: int = max(0, onset_tick - 1)
+    raw.append((ks_on, 0, mido.Message(
+        "note_on", channel=ch, note=ks_note, velocity=_KEYSWITCH_VELOCITY, time=0,
+    )))
+    raw.append((onset_tick, 0, mido.Message(
+        "note_off", channel=ch, note=ks_note, velocity=0, time=0,
+    )))
+
+
+def _append_dynamic_cc(
+    raw: list[tuple[int, int, "mido.Message"]],
+    ch: int,
+    chan_events: list[_Event],
+    curve: ControlCurve,
+    target: RenderTarget,
+) -> None:
+    """Emit the target's dynamic CC stream from the voice's `dynamic` curve,
+    plus a fixed expression trim when the target carries an expression CC
+    (perf-render spec 3.1). The note_on velocity is still written by the
+    caller; loudness now rides the CC."""
+    assert target.dynamic_cc is not None, (
+        f"render target {target.name!r}: cc-mode dynamic emission needs a "
+        f"dynamic_cc (validation should have caught this)"
+    )
+    if target.expression_cc is not None and chan_events:
+        first_tick: int = _to_ticks(
+            min(chan_events, key=lambda e: e.onset).onset)
+        raw.append((first_tick, 0, mido.Message(
+            "control_change", channel=ch, control=target.expression_cc,
+            value=_EXPRESSION_TRIM_VALUE, time=0,
+        )))
+    for tick, value in _dynamic_cc_points(
+        chan_events=chan_events, curve=curve,
+        resolution=target.cc_resolution_per_whole,
+    ):
+        raw.append((tick, 0, mido.Message(
+            "control_change", channel=ch, control=target.dynamic_cc,
+            value=value, time=0,
+        )))
+
+
+# MIDI CC 7 = channel volume: the mix-LEVEL ride (the duck), orthogonal to the
+# dynamic CC (the player's shaping) and multiplied at the engine (render_mix spec
+# section 5.2). The REAPER host realises the same ride as an exact track <VOLENV>
+# (M4); CC7 is the target-agnostic MIDI realisation.
+_LEVEL_CC: int = 7
+
+
+def _level_cc_points(
+    ride: "LevelRide", total: Fraction, resolution: int,
+) -> list[tuple[int, int]]:
+    """Densify a dB level ride to (tick, CC7 value 0..127) points over [0, total]
+    (spec section 5.2): ``value = round(127 * 10**(level_db/20))``, clamped. Sampled
+    at the CC grid UNION the ride's own breakpoints (so the ramp corners are exact,
+    not missed between grid points), de-duplicating consecutive equal values so the
+    stream stays breakpoints, not CC spam."""
+    step: Fraction = Fraction(1, resolution)
+    onsets: set[Fraction] = set()
+    k: int = 0
+    while k * step <= total:
+        onsets.add(k * step)
+        k += 1
+    onsets.update(o for o, _db in ride.points if Fraction(0) <= o <= total)
+    points: list[tuple[int, int]] = []
+    last_value: int | None = None
+    for onset in sorted(onsets):
+        gain: float = 10.0 ** (ride.sample_db(onset) / 20.0)
+        value: int = max(0, min(MIDI_DATA_MAX, round(MIDI_DATA_MAX * gain)))
+        if value != last_value:
+            points.append((_to_ticks(onset), value))
+            last_value = value
+    return points
+
+
+def _append_level_cc(
+    raw: list[tuple[int, int, "mido.Message"]],
+    ch: int,
+    ride: "LevelRide",
+    total: Fraction,
+    resolution: int,
+) -> None:
+    """Emit the voice's mix-level ride as a CC7 stream (spec section 5.2). The duck
+    OWNS balance here (section 4.4): CC7 is the whole loudness relief, written
+    separately from the dynamic CC (which the resolver never touches)."""
+    for tick, value in _level_cc_points(ride=ride, total=total, resolution=resolution):
+        raw.append((tick, 0, mido.Message(
+            "control_change", channel=ch, control=_LEVEL_CC, value=value, time=0,
+        )))

@@ -1,0 +1,326 @@
+"""Development/peroration entry building and the realisation gate.
+
+Splits out of entry_planner.py under the M008 size law. Renders the
+proposed treatment across the anchor-candidate grid, judges each
+candidate with the piece checker (counting only the faults it adds over
+the seam-context baseline), and falls back through the single-line
+treatments when the proposal cannot render fault-free.
+"""
+
+import logging
+from collections import Counter
+from fractions import Fraction
+
+from common.constants import STRETTO_MIN_OVERLAP_FRACTION
+from common.domain import (
+    DramaturgicArc,
+    EntrySpec,
+    GeneratedSubjectPair,
+    Note,
+    Scoring,
+)
+from planner.entry_planner_lines import _fit_and_assign
+from planner.entry_planner_registers import _registers_for_entry
+from planner.entry_planner_seam import _new_faults
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+# Candidate CS anchor intervals below the lead's opening pitch, in
+# preference order (tenth, octave, sixth below the octave, fifth, ...).
+CS_ANCHOR_CANDIDATES: tuple[int, ...] = (9, 12, 16, 7, 14, 19, 21, 24, 5)
+
+
+def _build_entry(
+    bar: int,
+    local_key: str,
+    lead_voice: int,
+    treatment: str,
+    entry_bars: int,
+    pair: GeneratedSubjectPair,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+    voice_count: int,
+    anacrusis: Fraction = Fraction(0),
+    context_notes: list[Note] | None = None,
+) -> EntrySpec:
+    """Build a development/peroration entry.
+
+    Realisation-aware treatment gate (v1.1 item 2, #0009; fallback
+    chain extended #0023 Layer 2): the proposed treatment is rendered
+    across the anchor-candidate grid and admitted only if some candidate
+    passes the piece checker. Otherwise the entry falls back through the
+    other single-line treatments -- statement, then inversion -- and ships
+    the first that is fault-free, else the least-faulty across all of
+    them. A stretto whose realised overlap parallels irreducibly is the
+    motivating case: the overlap is the subject imitating itself, so the
+    octave-anchor grid cannot move the (octave-invariant) parallel, and
+    when the plain statement also parallels in this voice arrangement
+    the inversion is the clean rejection (#0023 stretto class). D010: the
+    choice is made here, deterministically, never adjusted after
+    rendering.
+
+    context_notes (#0008 seam contract): the adjoining deterministic
+    sections' rendered notes; candidates are judged WITH them, counting
+    only the faults the candidate adds -- the cross-seam D013 walk then
+    rejects seam parallels at selection time.
+    """
+    proposals: list[str] = [treatment]
+    for fallback in ("statement", "inversion"):
+        if fallback not in proposals:
+            proposals.append(fallback)
+
+    best_spec: EntrySpec | None = None
+    best_faults: list | None = None
+    for proposed in proposals:
+        spec, faults = _best_candidate_for_treatment(
+            bar=bar,
+            local_key=local_key,
+            lead_voice=lead_voice,
+            treatment=proposed,
+            entry_bars=entry_bars,
+            pair=pair,
+            arc=arc,
+            scoring=scoring,
+            total_bars=total_bars,
+            anacrusis=anacrusis,
+            context_notes=context_notes,
+        )
+        if not faults:
+            if proposed != treatment:
+                _logger.info(
+                    "entry at bar %d: treatment %r failed the realisation "
+                    "gate; fell back to %r (#0009/#0023)",
+                    bar, treatment, proposed,
+                )
+            return spec
+        if best_faults is None or len(faults) < len(best_faults):
+            best_spec = spec
+            best_faults = faults
+
+    assert best_spec is not None and best_faults is not None
+    _logger.warning(
+        "entry at bar %d (%s, %s): no treatment/anchor candidate is "
+        "fault-free; keeping the least-faulty (%d fault(s): %s)",
+        bar, best_spec.treatment, local_key, len(best_faults),
+        sorted({f.kind for f in best_faults}),
+    )
+    return best_spec
+
+
+def _stretto_delay_candidates(
+    canonical: Fraction,
+    subject_durations: list[Fraction],
+    metre: tuple[int, int],
+) -> list[Fraction | None]:
+    """Stretto entry delays to try, canonical first (#0050).
+
+    The canonical kopfmotiv-length delay leads; the rest are the beat-
+    aligned delays that keep a REAL stretto -- the follower overlaps the
+    leader for at least STRETTO_MIN_OVERLAP_FRACTION of the subject span,
+    so a clang-dodging delay can never degenerate the device into a near-
+    sequential entry -- ordered by nearness to the canonical (the tightest
+    surviving stretto first). The render-level grid search picks among
+    these by realised fault count, so the canonical stands unless a
+    cleaner real delay exists."""
+    beat: Fraction = Fraction(1, metre[1])
+    span: Fraction = sum(subject_durations, Fraction(0))
+    max_offset: Fraction = span * (Fraction(1) - STRETTO_MIN_OVERLAP_FRACTION)
+    others: list[Fraction] = []
+    off: Fraction = beat
+    while off <= max_offset:
+        if off != canonical:
+            others.append(off)
+        off += beat
+    others.sort(key=lambda o: (abs(o - canonical), o))
+    return [canonical, *others]
+
+
+def _context_baseline(
+    context: list[Note],
+    pair: GeneratedSubjectPair,
+    voice_ranges: dict[int, tuple[int, int]],
+) -> Counter:
+    """The count-aware fault baseline the seam context carries on its own
+    (#0008): candidates answer only for the faults they ADD over this."""
+    from checker.piece_checker import check_piece
+
+    return Counter(
+        (f.kind, f.onset, f.voices, f.detail)
+        for f in (
+            check_piece(
+                notes=context, metre=pair.metre, voice_ranges=voice_ranges,
+            )
+            if context else []
+        )
+    )
+
+
+def _search_anchor_grid(
+    bar: int,
+    local_key: str,
+    lead_voice: int,
+    cs_voice: int,
+    treatment: str,
+    entry_bars: int,
+    pair: GeneratedSubjectPair,
+    scoring: Scoring,
+    base_register: dict[int, tuple[int, int]],
+    delay_candidates: list[Fraction | None],
+    bl: Fraction,
+    context: list[Note],
+    voice_ranges: dict[int, tuple[int, int]],
+    baseline: Counter,
+    anacrusis: Fraction,
+) -> tuple[EntrySpec, list]:
+    """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
+
+    Canonical delay first across the whole register grid, so a stretto
+    whose canonical delay is already best is byte-identical (#0050). The
+    gate rejects on ERRORS (D012 tiers, item 10); among error-free
+    candidates it prefers the fewest WARNINGS (item 7). Deterministic:
+    first candidate with the best (errors, warnings) wins. With seam
+    context the candidate answers only for the faults it ADDS (#0008)."""
+    from checker.piece_checker import check_piece
+    from entry.entry_renderer import render_entry
+
+    best_spec: EntrySpec | None = None
+    best_errors: list | None = None
+    best_key: tuple[int, int] | None = None
+    for delay in delay_candidates:
+        for lead_drop in (0, 12, 5, 17):
+            for delta in CS_ANCHOR_CANDIDATES:
+                register, octaves = _fit_and_assign(
+                    treatment=treatment,
+                    pair=pair,
+                    key=local_key,
+                    register=dict(base_register),
+                    lead_voice=lead_voice,
+                    cs_voice=cs_voice,
+                    scoring=scoring,
+                    bar=bar,
+                    cs_anchor_below=delta,
+                    lead_drop=lead_drop,
+                )
+                candidate: EntrySpec = EntrySpec(
+                    bar=bar,
+                    local_key=local_key,
+                    lead_voice=lead_voice,
+                    treatment=treatment,
+                    register=register,
+                    delay=delay,
+                    entry_bars=entry_bars,
+                    octaves=octaves,
+                )
+                notes = render_entry(
+                    spec=candidate, pair=pair, bar_length=bl,
+                    anacrusis=anacrusis,
+                )
+                all_faults = _new_faults(
+                    faults=check_piece(
+                        notes=context + notes,
+                        metre=pair.metre,
+                        voice_ranges=voice_ranges,
+                    ),
+                    baseline=baseline,
+                )
+                errors = [f for f in all_faults if f.severity == "error"]
+                warning_count: int = len(all_faults) - len(errors)
+                if not errors and warning_count == 0:
+                    return candidate, []
+                key: tuple[int, int] = (len(errors), warning_count)
+                if best_key is None or key < best_key:
+                    best_key = key
+                    best_spec = candidate
+                    best_errors = errors
+
+    assert best_spec is not None and best_errors is not None
+    return best_spec, best_errors
+
+
+def _best_candidate_for_treatment(
+    bar: int,
+    local_key: str,
+    lead_voice: int,
+    treatment: str,
+    entry_bars: int,
+    pair: GeneratedSubjectPair,
+    arc: DramaturgicArc,
+    scoring: Scoring,
+    total_bars: int,
+    anacrusis: Fraction = Fraction(0),
+    context_notes: list[Note] | None = None,
+) -> tuple[EntrySpec, list]:
+    """Best (spec, faults) over the anchor-candidate grid for one
+    treatment; faults == [] means the realisation gate passed. With
+    context_notes the check runs over context + candidate and counts
+    only the faults the candidate ADDS (#0008 seam contract)."""
+    # The CS rides the opposite OUTER voice; when the lead is itself an
+    # interior voice (a development entry can lead from the middle) the CS
+    # falls to the top voice instead so it never collides with the lead.
+    # For two voices this is 1 - lead_voice (provisional for three voices:
+    # full interior counterpoint is the layered-middle work, T1b step 3).
+    _present: list[int] = sorted(scoring.assignments)
+    _opposite: int = _present[0] + _present[-1] - lead_voice
+    cs_voice: int = _opposite if _opposite != lead_voice else _present[0]
+    base_register: dict[int, tuple[int, int]] = _registers_for_entry(
+        voices=sorted([lead_voice, cs_voice]),
+        bar=bar,
+        arc=arc,
+        scoring=scoring,
+        total_bars=total_bars,
+    )
+    # Stretto entry delay (#0050). The canonical kopfmotiv-length offset
+    # is tried FIRST, then the nearest beat-aligned delays that keep a
+    # REAL stretto (the follower overlaps the leader for at least
+    # STRETTO_MIN_OVERLAP_FRACTION of the subject span). The grid search
+    # below picks the delay whose REALISED entry adds the fewest faults,
+    # at the ACTUAL registers -- so a delay that lands the follower's
+    # sustained leading tone on the leader's strong beat (the #0050
+    # subject-vs-subject clang the CS-solve price cannot reach) is dropped
+    # when a cleaner delay exists, and the canonical delay stands when it
+    # does not. Canonical-first makes the result byte-identical wherever
+    # the canonical delay is already best.
+    delay_candidates: list[Fraction | None] = [None]
+    if treatment == "stretto":
+        assert pair.stretto_offset is not None, (
+            "stretto treatment selected without a viable stretto offset"
+        )
+        delay_candidates = _stretto_delay_candidates(
+            canonical=pair.stretto_offset,
+            subject_durations=pair.subject_durations,
+            metre=pair.metre,
+        )
+
+    bl: Fraction = Fraction(pair.metre[0], pair.metre[1])
+    # Hard range for candidate evaluation = each voice's PER-BODY compass
+    # (#0111: `Scoring.voice_compass()`), not a piece-wide union of every
+    # instrument's range. The union was a falsely-permissive backstop on a
+    # consort -- it green-lit an entry candidate handed another instrument's
+    # register (the consort-collapse hole #0074 closed for the checker, here
+    # closed for the realisation gate). A keyboard's two hands share one body,
+    # so voice_compass() returns the same union both hands had -> byte-identical;
+    # a consort gates each voice on its own instrument (S001: hand
+    # redistribution stays performance practice within a body).
+    voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
+    context: list[Note] = context_notes if context_notes is not None else []
+    baseline: Counter = _context_baseline(
+        context=context, pair=pair, voice_ranges=voice_ranges,
+    )
+    return _search_anchor_grid(
+        bar=bar,
+        local_key=local_key,
+        lead_voice=lead_voice,
+        cs_voice=cs_voice,
+        treatment=treatment,
+        entry_bars=entry_bars,
+        pair=pair,
+        scoring=scoring,
+        base_register=base_register,
+        delay_candidates=delay_candidates,
+        bl=bl,
+        context=context,
+        voice_ranges=voice_ranges,
+        baseline=baseline,
+        anacrusis=anacrusis,
+    )
