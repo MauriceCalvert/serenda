@@ -1,0 +1,128 @@
+"""Static music-theory reference tables for the subject generator.
+
+These are structural invariants -- fixed pitch/interval/harmony tables and
+duration sets -- as opposed to the tunable calibration knobs. They are plain
+Python literals with no dependency on the sg_tunables.yaml loader, so they live
+in their own module and are re-imported by theory.sg_constants (the facade) to
+keep every ``from theory.sg_constants import X`` call resolving unchanged.
+"""
+
+from fractions import Fraction
+
+MIN_ZONE_BAR_FRACTION: Fraction = Fraction(1, 3)  # every zone >= 1/3 bar
+
+# DEPRECATED by compute_diatonic_bounds (pitch_realization_spec Rule 1).
+# Retained as fallback when instrument range is unavailable.
+SOLVER_MAX_SPAN_DIATONIC: int = 7
+
+# ---------------------------------------------------------------------------
+# Instrument range (MIDI pitch bounds per hand assignment)
+# ---------------------------------------------------------------------------
+
+HARPSICHORD_RH_LOW:  int = 53   # F3
+HARPSICHORD_RH_HIGH: int = 89   # F6
+HARPSICHORD_LH_LOW:  int = 36   # C2
+HARPSICHORD_LH_HIGH: int = 72   # C5
+
+# ---------------------------------------------------------------------------
+# Interval safety classes
+# ---------------------------------------------------------------------------
+
+SAFE_STEP_INTERVALS: tuple[int, ...] = (1, 2)
+SAFE_LEAP_INTERVALS: tuple[int, ...] = (3, 4)
+
+# ---------------------------------------------------------------------------
+# Chord tones per Roman numeral (T5, section 20)
+# ---------------------------------------------------------------------------
+
+CHORD_TONES: dict[str, frozenset[int]] = {
+    # Major
+    "I":   frozenset({1, 3, 5}),
+    "I6":  frozenset({1, 3, 5}),
+    "ii":  frozenset({2, 4, 6}),
+    "IV":  frozenset({4, 6, 1}),
+    "V":   frozenset({5, 7, 2}),
+    "V6":  frozenset({5, 7, 2}),
+    "vi":  frozenset({6, 1, 3}),
+    # Minor
+    "i":   frozenset({1, 3, 5}),
+    "dim": frozenset({2, 4, 6}),
+    "III": frozenset({3, 5, 7}),
+    "iv":  frozenset({4, 6, 1}),
+    "v":   frozenset({5, 7, 2}),
+    "VI":  frozenset({6, 1, 3}),
+    "VII": frozenset({7, 2, 4}),
+}
+
+# ---------------------------------------------------------------------------
+# Valid chord progressions (Layer 1)
+# ---------------------------------------------------------------------------
+
+MAJOR_PROGRESSIONS: dict[str, list[str]] = {
+    "I":  ["ii", "IV", "V", "vi"],
+    "ii": ["V", "I"],
+    "IV": ["V", "I", "ii"],
+    "V":  ["I", "vi"],
+    "vi": ["ii", "IV", "V"],
+}
+
+MINOR_PROGRESSIONS: dict[str, list[str]] = {
+    "i":   ["III", "iv", "V", "VI"],
+    "III": ["iv", "V", "VI"],
+    "iv":  ["V", "i", "VI"],
+    "V":   ["i", "VI"],
+    "VI":  ["iv", "V"],
+}
+
+# ---------------------------------------------------------------------------
+# Consonant diatonic intervals (mod 7)
+# ---------------------------------------------------------------------------
+
+CONSONANT_INTERVAL_CLASSES: frozenset[int] = frozenset({0, 2, 4, 5})
+
+# Relative price of an unprepared strong-beat dissonance by diatonic
+# interval class (#0036). Keyed by the dissonant degree-class (the
+# classes NOT in CONSONANT_INTERVAL_CLASSES). The seconds/ninths
+# (class 1) and sevenths (class 6) are the genuine clangs; the bare
+# fourth (class 3) is idiomatic at an entry and carries a smaller
+# price. This stratification is the structural shape of the cost; the
+# magnitude is the calibration knob strong_beat_dissonance_penalty
+# (cs_weights.yaml, default 0). Maps Bob's perceptual reading on
+# run-0025 (ic 1/2/10/11 above ic 5) onto degree classes: a second is
+# class 1, a seventh/ninth is class 6/1, a fourth is class 3.
+STRONG_BEAT_DISSONANCE_CLASS_WEIGHTS: dict[int, int] = {1: 2, 3: 1, 6: 2}
+
+# ---------------------------------------------------------------------------
+# Semitone offsets from tonic per diatonic degree
+# ---------------------------------------------------------------------------
+
+MAJOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11}
+MINOR_SEMITONES: dict[int, int] = {1: 0, 2: 2, 3: 3, 4: 5, 5: 7, 6: 8, 7: 10}
+
+# ---------------------------------------------------------------------------
+# Tonic / dominant regions for answer-type detection
+# ---------------------------------------------------------------------------
+
+TONIC_REGION:    frozenset[int] = frozenset({1, 2, 3, 4})
+DOMINANT_REGION: frozenset[int] = frozenset({5, 6, 7})
+
+# ---------------------------------------------------------------------------
+# Valid note durations (whole-note units)
+# ---------------------------------------------------------------------------
+
+VALID_DURATIONS: frozenset[Fraction] = frozenset({
+    Fraction(1, 2), Fraction(3, 8), Fraction(1, 4),
+    Fraction(3, 16), Fraction(1, 8), Fraction(1, 16),
+})
+
+# ---------------------------------------------------------------------------
+# T6 constants
+# ---------------------------------------------------------------------------
+
+SLOTS_PER_WHOLE_NOTE:  int = 16
+
+CS_MIN_NOTE_DURATION: Fraction = Fraction(1, 8)
+
+# Minimum duration for the final note of subject and CS.
+# Prevents abrupt endings on quavers or semiquavers.
+MIN_CLOSING_DURATION: Fraction = Fraction(1, 4)

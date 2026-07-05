@@ -1,0 +1,149 @@
+"""Load the affect file, parse its fields, and validate them.
+
+Extracted verbatim from brief_resolver.resolve (M008 size split): the affect
+load, field parse (including the interval vocabulary), and range/membership
+validation. brief_resolver re-imports resolve_affect.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from common.domain import IntervalVocabulary
+from common.constants import VALID_TEMPO_TERMS
+
+VALID_CHROMATICISM: frozenset = frozenset({"none", "chromatic_passing", "augmented_sixth"})
+VALID_RHYTHMIC_ARCH: frozenset = frozenset({"running", "dotted", "suspensive", "mixed"})
+VALID_MODES: frozenset = frozenset({"major", "minor"})
+VALID_CONTOURS: frozenset = frozenset({"arch", "ascending", "descending", "mixed"})
+
+
+@dataclass(frozen=True)
+class AffectResolution:
+    """The affect-derived values resolve threads into the ResolvedBrief."""
+
+    mode: str
+    rhythmic_archetype: str
+    notes_per_bar_raw: list
+    contour: str
+    tempo_term: str | None
+    sequenceability_weight: float
+    key_set: list
+    interval_vocabulary: IntervalVocabulary
+
+
+def _load_affect(*, affects_dir: Path, affect_name: str) -> dict:
+    """Load the affect YAML for affect_name."""
+    affect_path = affects_dir / f"{affect_name.lower()}.yaml"
+    if not affect_path.exists():
+        raise FileNotFoundError(affect_path)
+
+    with affect_path.open(encoding="utf-8") as fh:
+        affect_data: dict = yaml.safe_load(fh)
+    return affect_data
+
+
+def _parse_affect(*, affect_data: dict, affect_name: str) -> AffectResolution:
+    """Parse the affect fields into an AffectResolution (pre-validation)."""
+    mode = affect_data["mode"]
+    rhythmic_archetype = affect_data["rhythmic_archetype"]
+    notes_per_bar_raw = affect_data["notes_per_bar"]
+    contour = affect_data.get("contour", "mixed")
+
+    # Affect-sourced tempo character (finding #0065). Absent OR an explicit
+    # null is first-class -- it means "leave the score unmarked" (the urtext
+    # invention). A present value must be one of the closed term set; a typo is
+    # a hard error, not a silent fallback (the affect YAML is untrusted
+    # external data). The bpm is derived from this below, in the planner.
+    tempo_term_raw = affect_data.get("tempo_term")
+    if tempo_term_raw is not None and tempo_term_raw not in VALID_TEMPO_TERMS:
+        raise ValueError(
+            f"affect {affect_name!r} tempo_term must be null or one of "
+            f"{sorted(VALID_TEMPO_TERMS)}, got {tempo_term_raw!r}; "
+            f"fix the affect file"
+        )
+    tempo_term: str | None = tempo_term_raw
+    sequenceability_weight = float(affect_data["sequenceability_weight"])
+    key_set = affect_data["key_set"]
+    iv = affect_data["interval_vocabulary"]
+    assert "min_characteristic_leap_semitones" in iv, (
+        f"affect {affect_name!r} missing interval_vocabulary."
+        f"min_characteristic_leap_semitones"
+    )
+    interval_vocabulary = IntervalVocabulary(
+        step_bias=float(iv["step_bias"]),
+        max_leap_semitones=int(iv["max_leap_semitones"]),
+        ascending_bias=float(iv["ascending_bias"]),
+        chromaticism=iv["chromaticism"],
+        min_characteristic_leap_semitones=int(iv["min_characteristic_leap_semitones"]),
+    )
+
+    # Gesture admission is no longer affect-gated: the #0027 allow-list was
+    # removed (composer_gesture_steering.md 2.1, steer-not-dictate). Every
+    # pool gesture is admitted and shaped only by the soft bias / congruence
+    # steer; the brief carries no allowed_gestures.
+    return AffectResolution(
+        mode=mode,
+        rhythmic_archetype=rhythmic_archetype,
+        notes_per_bar_raw=notes_per_bar_raw,
+        contour=contour,
+        tempo_term=tempo_term,
+        sequenceability_weight=sequenceability_weight,
+        key_set=key_set,
+        interval_vocabulary=interval_vocabulary,
+    )
+
+
+def _validate_affect(*, affect: AffectResolution) -> None:
+    """Validate the parsed affect fields (membership and range constraints)."""
+    mode = affect.mode
+    notes_per_bar_raw = affect.notes_per_bar_raw
+    contour = affect.contour
+    rhythmic_archetype = affect.rhythmic_archetype
+    sequenceability_weight = affect.sequenceability_weight
+    interval_vocabulary = affect.interval_vocabulary
+    if mode not in VALID_MODES:
+        raise ValueError(f"affect mode must be in {VALID_MODES}, got {mode!r}")
+    if (
+        not isinstance(notes_per_bar_raw, list)
+        or len(notes_per_bar_raw) != 2
+        or not all(isinstance(x, int) and x > 0 for x in notes_per_bar_raw)
+        or notes_per_bar_raw[1] < notes_per_bar_raw[0]
+    ):
+        raise ValueError(
+            f"notes_per_bar must be [min, max] of two positive ints with max >= min, "
+            f"got {notes_per_bar_raw!r}"
+        )
+    if contour not in VALID_CONTOURS:
+        raise ValueError(
+            f"contour must be in {VALID_CONTOURS}, got {contour!r}"
+        )
+    if rhythmic_archetype not in VALID_RHYTHMIC_ARCH:
+        raise ValueError(
+            f"rhythmic_archetype must be in {VALID_RHYTHMIC_ARCH}, got {rhythmic_archetype!r}"
+        )
+    if not 0.0 <= sequenceability_weight <= 1.0:
+        raise ValueError(
+            f"sequenceability_weight must be in [0.0, 1.0], got {sequenceability_weight!r}"
+        )
+    if not 0.0 <= interval_vocabulary.step_bias <= 1.0:
+        raise ValueError(
+            f"step_bias must be in [0.0, 1.0], got {interval_vocabulary.step_bias!r}"
+        )
+    if not 0.0 <= interval_vocabulary.ascending_bias <= 1.0:
+        raise ValueError(
+            f"ascending_bias must be in [0.0, 1.0], got {interval_vocabulary.ascending_bias!r}"
+        )
+    if interval_vocabulary.chromaticism not in VALID_CHROMATICISM:
+        raise ValueError(
+            f"chromaticism must be in {VALID_CHROMATICISM}, got {interval_vocabulary.chromaticism!r}"
+        )
+
+
+def resolve_affect(*, affects_dir: Path, affect_name: str) -> AffectResolution:
+    """Load, parse, and validate the affect file for affect_name."""
+    affect_data = _load_affect(affects_dir=affects_dir, affect_name=affect_name)
+    affect = _parse_affect(affect_data=affect_data, affect_name=affect_name)
+    _validate_affect(affect=affect)
+    return affect

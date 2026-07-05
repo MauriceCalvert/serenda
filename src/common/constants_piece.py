@@ -1,0 +1,115 @@
+"""Piece-checker, MIDI, and render-mix constants (facade group).
+
+Re-exported by `common.constants`; import from there, not from this module
+directly. Grouped verbatim from the original single constants module: the
+piece-checker vocabulary (docs/Tier4_Specs/piece_checker.md), the two shared
+MIDI constants, and the render-mix bounds (docs/Tier4_Specs/render_mix.md).
+"""
+from fractions import Fraction
+
+# ---------------------------------------------------------------------------
+# Piece-level checker (docs/Tier4_Specs/piece_checker.md)
+# ---------------------------------------------------------------------------
+
+# Semitone interval classes (mod 12) consonant between two voices.
+# The fourth (5) is dissonant in two-voice texture, matching the
+# degree-class standard the generators enforce (CONSONANT_INTERVAL_CLASSES
+# in subject_generator/sg_constants.py), not the looser exordium ear tool.
+PIECE_CONSONANT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})
+
+# Perfect interval classes for the parallel-perfects check (D013).
+PIECE_PERFECT_SEMITONE_CLASSES: frozenset[int] = frozenset({0, 7})
+
+# Maximum melodic step in semitones (R015 "by step" = major second or less).
+PIECE_STEP_MAX_SEMITONES: int = 2
+
+# Minimum duration (whole-note units) for a note to count as a structural
+# vertical under R015. A note briefer than an eighth that merely sounds on a
+# strong beat is melodic figuration (a passing/turn semiquaver brushing the
+# beat), not a harmonic member: it is inaudible as a vertical and must not be
+# flagged as an unprepared dissonance. A dissonance is assessed only when BOTH
+# sounding notes carry at least this much weight.
+PIECE_VERTICAL_MIN_DURATION: Fraction = Fraction(1, 8)
+
+# Spacing ceiling between adjacent voices, in semitones. Two and a
+# half octaves: keyboard two-voice writing exceeds two octaves
+# transiently, but past this the texture decouples into independent
+# monodies (cf. entry_planner S11 at the register level).
+PIECE_MAX_SPACING_SEMITONES: int = 30
+
+# Fault vocabulary emitted by check_piece.
+PIECE_FAULT_KINDS: frozenset[str] = frozenset({
+    "parallel_perfect",       # D013
+    "unprepared_dissonance",  # R015
+    "range",                  # voice outside instrument range
+    "spacing",                # adjacent voices wider than the ceiling
+    "section_boundary",       # R016
+    "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
+    "cross_relation",         # R014 class 4 (v1_3_plan item 6)
+    "voice_crossing",         # L004, persistent, outside exemptions
+    "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
+})
+
+# D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
+# criterion-2 gate counts ERRORS only; warnings stay on the
+# dashboard. unprepared_dissonance is contextual -- an error inside a
+# cadence's bars (dissonance preparation is REQUIRED at authentic
+# cadences), a warning elsewhere (never apply Fux-strict rules
+# uniformly across all phrase positions).
+PIECE_FAULT_SEVERITIES: frozenset[str] = frozenset({"error", "warning"})
+PIECE_ERROR_KINDS: frozenset[str] = frozenset({
+    "parallel_perfect",
+    "range",
+    "section_boundary",
+    "unwarranted_chromatic",
+})
+PIECE_WARNING_KINDS: frozenset[str] = frozenset({
+    "spacing",
+    "cross_relation",   # R014 class 4 (v1_3_plan item 6)
+    "voice_crossing",   # L004 outside intentional contexts (item 7)
+    "exposed_second",   # #0062: never a gate -- informs and steers the generators
+})
+
+# Voice crossing is a fault only when PERSISTENT: voice 0 sounding
+# below voice 1 for at least this fraction of a bar (a passing moment
+# of crossing is ordinary two-voice writing).
+VOICE_CROSSING_MIN_BAR_FRACTION: Fraction = Fraction(1, 2)
+
+# Bounded coupling for pl-anchored octave assignment (item 7, OD-4):
+# a vertical anchor target may pull a voice's opening pitch at most
+# this far beyond its own register edges -- the relationship holds
+# WITHIN the voice's territory instead of overriding it (#0015).
+PL_ANCHOR_REGISTER_MARGIN_SEMITONES: int = 7
+
+# Rounding grid for .note CSV offsets (4 decimal places).
+NOTE_CSV_DECIMALS: int = 4
+
+# General MIDI program stamped on every channel (v1_2_plan OD-2:
+# instrument designation is score notation, S001-compatible). GM
+# instrument 7 = harpsichord; program_change values are 0-based.
+MIDI_PROGRAM_HARPSICHORD: int = 6
+
+# The maximum value of a 7-bit MIDI data byte (velocity, CC value, note number).
+# Normative and shared by the render layer (target descriptors, the control-curve
+# realisation, the CC/keyswitch emitter), so it lives here rather than being
+# re-stated per module (A007 / tiered-constants ruling).
+MIDI_DATA_MAX: int = 127
+
+# ---------------------------------------------------------------------------
+# Render mix (docs/Tier4_Specs/render_mix.md) -- the bounds shared by the
+# instrument-mix / ensemble loaders AND the lead-timeline resolver, so they
+# live here rather than in one module (tiered-constants ruling: a value reached
+# by two sites is hoisted to the narrowest scope covering both; loader + resolver
+# = common). A fill above 2.0 is an authoring slip, not a 3x overlap; the dB and
+# trim bounds keep a faulty ensemble descriptor from driving the duck off a cliff.
+MAX_FILL: float = 2.0           # played-length / inter-onset ceiling (a real rest != fill 0)
+DUCK_DB_MIN: float = -24.0      # the deepest a duck level ride may pull a voice
+LEAD_DB_MAX: float = 6.0        # the highest a lead level may sit
+MAX_TRIM: int = 32              # the largest duck attack-bite velocity trim
+MAX_RAMP_MS: float = 2000.0     # the longest lead<->duck handoff ramp (ms, tempo-indep)
+
+# Default concert-pitch range used when no per-voice ranges are given
+# (harpsichord sounding range, data/instruments/harpsichord.yaml).
+PIECE_DEFAULT_RANGE: tuple[int, int] = (29, 89)
+
+PIECE_VALID_METRE_DENOMINATORS: frozenset[int] = frozenset({2, 4, 8})

@@ -8,6 +8,8 @@ docs/Tier4_Specs/key_planner.md.
 
 import logging
 
+from planner.key_planner_arrival_jitter import jittered_journey
+from planner.key_planner_journey_shape import base_journey
 from rng import RngSource
 from theory.harmony import KEY_PC, parse_key
 
@@ -19,10 +21,6 @@ _PC_TO_NAME: dict[int, str] = {
 }
 
 MIN_JOURNEY_BARS: int = 8
-
-
-MIN_KEY_AREA_BARS: int = 3
-ARRIVAL_JITTER_MAX: int = 2
 
 
 def allocate_key_bars(
@@ -53,43 +51,15 @@ def allocate_key_bars(
         if k != merged[-1]:
             merged.append(k)
 
-    n: int = len(merged)
-    if n == 1:
+    if len(merged) == 1:
         return [(1, merged[0])]
-    if n == 2:
-        second: int = round(total_bars * 0.35) + 1
-        journey: list[tuple[int, str]] = [(1, merged[0]), (second, merged[1])]
-    else:
-        first_end: int = round(total_bars * 0.35)      # last bar of area 0
-        return_bar: int = round(total_bars * 0.80)     # first bar of final area
-        n_middle: int = n - 2
-        middle_span: int = return_bar - 1 - first_end
-        assert middle_span >= n_middle, (
-            f"Cannot fit {n_middle} middle key areas into {middle_span} bars "
-            f"(total_bars={total_bars}, journey={merged})"
-        )
-        journey = [(1, merged[0])]
-        for i in range(n_middle):
-            bar: int = first_end + 1 + (i * middle_span) // n_middle
-            journey.append((bar, merged[i + 1]))
-        journey.append((return_bar, merged[-1]))
+
+    journey: list[tuple[int, str]] = base_journey(merged=merged, total_bars=total_bars)
 
     if jitter_rng is not None:
-        jittered: list[tuple[int, str]] = [journey[0]]
-        for b, k in journey[1:]:
-            jittered.append((
-                b + jitter_rng.randint(-ARRIVAL_JITTER_MAX, ARRIVAL_JITTER_MAX),
-                k,
-            ))
-        # Re-clamp: strictly ascending, MIN_KEY_AREA_BARS per area,
-        # the last area keeps at least MIN_KEY_AREA_BARS before the end.
-        clamped: list[tuple[int, str]] = [jittered[0]]
-        for idx, (b, k) in enumerate(jittered[1:], start=1):
-            remaining: int = len(jittered) - 1 - idx
-            lo: int = clamped[-1][0] + MIN_KEY_AREA_BARS
-            hi: int = total_bars - MIN_KEY_AREA_BARS * (remaining + 1) + 1
-            clamped.append((max(lo, min(b, hi)), k))
-        journey = clamped
+        journey = jittered_journey(
+            journey=journey, total_bars=total_bars, jitter_rng=jitter_rng
+        )
 
     for (b1, _), (b2, _) in zip(journey, journey[1:]):
         assert b1 < b2, f"Key journey bars not ascending: {journey}"

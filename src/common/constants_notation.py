@@ -1,0 +1,79 @@
+"""Notation-output constants (facade group).
+
+Re-exported by `common.constants`; import from there, not from this module
+directly. Grouped verbatim from the original single constants module: the
+staff-layout resolver's register/engraving constants and the notation opt-in
+(docs/Tier4_Specs/notation_output.md), plus the cadence-broadening durations
+the notation layer and the cadence renderer share.
+"""
+import os
+from fractions import Fraction
+
+# ---------------------------------------------------------------------------
+# Notation output (docs/Tier4_Specs/notation_output.md)
+#
+# The staff-layout resolver's register constants. MIDDLE_C is the grand-staff
+# register divide (notation_output.md section 3.1); it is NOT the humanisation
+# contour reference above (same value, different meaning, different owner).
+# The eye-sized constants (hysteresis / dwell / ledger / slope) are calibrated
+# against rendered output and pinned by a calibration test (section 12
+# deferral); they are normative for BOTH backends, so they live here (L002).
+# ---------------------------------------------------------------------------
+
+MIDDLE_C: int = 60
+
+# The composer credit printed under the title of every engraved page
+# (operator ruling 2026-07-03): the monogram plus the composition date,
+# "AMC yy/mm/dd". The date is injected at the IO edge (engrave_score), so
+# the functional core stays pure (A008).
+NOTATION_COMPOSER: str = "AMC"
+
+# The page text face, BOTH backends (operator ruling 2026-07-03: no bold
+# Times-ish titling -- Optima at normal weight). The exact installed family
+# name; Pango/fontconfig and MuseScore resolve it by this string.
+NOTATION_TEXT_FONT: str = "Optima nova LT Pro Light"
+
+# Publication-notation opt-in (notation_output.md): when True, compose() also
+# engraves .musicxml + .ly beside the .note/.mid. Default off so the corpus
+# paths and the byte-identity guard are untouched; the env override flips it
+# ON for a run WITHOUT editing the committed default, matching the SERENDA_*
+# knob convention (cf. PERIODIC_USE_MELODY_CORE above).
+NOTATION_OUTPUT: bool = os.environ.get("SERENDA_NOTATION") == "1"
+
+# Durations permitted in a cadence stamp on top of VALID_DURATIONS: the
+# cadential broadening of the final tonic to a full bar -- a dotted minim
+# (3/4 triple bar) or a semibreve (4/4). L006's VALID_DURATIONS is the
+# composition grid; these are the cadence-only broadenings (cadenza_composta,
+# cadenza_grande, cadenza_finale land the tonic on a full bar). Hoisted here
+# from cadence_renderer (L002 minimal-scope-by-reach): the notation layer's
+# composed-duration universe and the cadence renderer's stamp gate share one
+# definition (A007).
+CADENCE_BROADENING_DURATIONS: frozenset[Fraction] = frozenset({
+    Fraction(3, 4), Fraction(1),
+})
+
+# Dead-band half-width (semitones) around the split point: a note this close
+# to the divide stays on its current staff (ledger lines do the work) so a
+# line brushing middle C never flickers between staves.
+NOTATION_SPLIT_HYSTERESIS: int = 4
+
+# Minimum sustained excursion (whole-note units) on the far side of the
+# dead-band before a staff/clef migration commits. Half a whole note = a
+# half-bar in 4/4: a passing figure stays home, a sustained run migrates.
+NOTATION_MIN_DWELL: Fraction = Fraction(1, 2)
+
+# Ledger-line count that forces a migration regardless of dwell: a short run
+# piling past this many ledger lines reads worse than a staff change.
+NOTATION_LEDGER_LIMIT: int = 3
+
+# The dwell trigger fires only for a PASSAGE: at least this many firmly-far
+# notes in the run (operator, 2026-07-03: a single sustained note a step past
+# the divide is ledger-line writing -- a clef event for ONE note is the
+# horrible switch). Depth still escapes via NOTATION_LEDGER_LIMIT.
+NOTATION_MIN_RUN_NOTES: int = 3
+
+# Beam-slope quantum (staff spaces): slopes snap to multiples of this and are
+# capped at NOTATION_SLOPE_CAP staff spaces total, so a run climbing an
+# octave never drags one steep beam with it.
+NOTATION_SLOPE_QUANTUM: Fraction = Fraction(1, 2)
+NOTATION_SLOPE_CAP: Fraction = Fraction(2, 1)
