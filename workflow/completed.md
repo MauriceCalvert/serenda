@@ -1,5 +1,47 @@
 # Completed
 
+## 2026-07-05 (14:23) — Fix batch: forms-delete + #117/#126/#127-gitdate; #122/#123 left open
+
+Batch of items in worktree s/fixbatch-jul05, off master @c3b0ac8.
+
+DONE (byte-safe, merged to master):
+- forms.py facade DELETED (operator request "refactor the forms.py mess and
+  delete it"): the M008-sweep 30-line re-export shim is gone; its 5 importers
+  now import directly from forms_recipe (PreludeForm/Station), forms_parse
+  (parsers), forms_load (load_form/form_names). Two doc-drift mentions fixed.
+- #0117 IMPLEMENTED: the dead PAIR_SPIKE_SINK tractability instrumentation
+  removed from solver_pair.solve_episode_pair and the episode_solver forwarding
+  facade (PEP-562 __getattr__, _FacadeModule, now-unused imports). Byte-identical:
+  corpus byte-identity guard 4/4, 62 episode-solver tests green.
+- #0126 IMPLEMENTED: the walking bass no longer asserts when an engine chord
+  root leaves the harmonic-minor ladder (natural-minor bVII, G in Am). The ladder
+  admits the chord tones it must seat; the seat sounds the REAL root, not a
+  substituted scale tone. Byte-identical for the diatonic default forms (any input
+  that would change the ladder is exactly one the old code asserted on). Falsifiable
+  fixtures added (bVII walk renders + seat sounds pc 7; _seat rejects an off-ladder pc).
+- #0127 secondary sub-item IMPLEMENTED: gitdate.add_date passes the file's ABSOLUTE
+  path as the pathspec (git anchored in the file's own dir), so a repo-root-relative
+  path resolves regardless of cwd -- no more silent fail-open grandfathering a manual
+  lawcheck_run.py pre-check. Two falsifiable fixtures exercise the real git query.
+- episode_solver.py em-dashes -> ASCII (L019 touched-file compliance).
+
+LEFT OPEN (operator ruling this session): #0122 (seam parallel veto) and #0123
+(verbatim interior laps) -- both low-severity, output-changing, ear-gated design
+forks (#0122 carries a documented hazard: dodging a seam parallel can force a
+worse octave leap). Best decided at the console with the ear.
+
+Bob (perceptual): nothing to audition -- every merged change is byte-identical for
+the default/corpus output or lives outside the render path (dead code, a facade
+delete, a lint-tool fix). No musical delta.
+
+Chaz (architectural): net -152 LOC. Removes a dead instrumentation path woven
+through the 2-voice hot loop, an M008 re-export facade, and a lawcheck fail-open
+that masked manual size pre-checks. The #0126 ladder gains a principled seam
+(extra_pcs) preserving R015 and the byte-identity of diatonic forms. An adversarial
+3-dimension review returned zero confirmed findings.
+
+runtests.cmd PENDING (full suite not run this session).
+
 ## Scope & result
 - 73 files originally violated M008 (65 modules >80 SLOC, 72 functions >30 SLOC;
   worst: episode/solver_path.py 446 SLOC / _find_path 396).
