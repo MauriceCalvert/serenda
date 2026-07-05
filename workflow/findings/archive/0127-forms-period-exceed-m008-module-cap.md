@@ -5,7 +5,7 @@ severity: low
 scope: src/figuration/fortspinnung/ (forms, period)
 rules: [M008]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # forms.py and period.py exceed the M008 80-statement module cap
@@ -52,3 +52,23 @@ Split both modules (functional-core small modules, M008):
   no cycle). Update the ~3 `load_form` importers.
 - Also fix `gitdate.add_date` to resolve the path from the repo root so a manual
   `lawcheck_run.py` pre-check matches the hook (no more silent fail-open).
+
+## Resolution
+
+Resolved by the M008 retroactive sweep (@2691048, 2026-07-05): both modules were
+split into functional-core siblings exactly as the fix design proposed.
+
+- `forms.py` is now a 30-line facade re-exporting `PreludeForm`/`Station` from
+  `forms_recipe`, the defensive parsers from `forms_parse`, and `load_form`/
+  `form_names` from `forms_load` -- 0 counted statements.
+- `period.py` dropped to 63 statements after the closes (`close_pac`/`close_tonic`/
+  `cadential_close` + `_octave_near` + cadence constants) moved to `period_cadence`.
+
+Verified with the M008 checker (check_m008._statement_lines/_spans) forced past the
+gitdate grandfather gate: no module- or function-cap violation on either file.
+
+NOT addressed here: the finding's secondary "also fix gitdate.add_date" sub-item.
+The fail-open path bug in workflow/tools/lawcheck/gitdate.py is still live -- a
+manual `lawcheck_run.py <path>` can silently under-report M008/M006 because the
+add-date git query runs from the file's own dir with a repo-root-relative pathspec
+and returns nothing (grandfathered). Surfaced separately for tracking.

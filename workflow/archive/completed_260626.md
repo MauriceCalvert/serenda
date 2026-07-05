@@ -1,0 +1,312 @@
+# Completed
+
+## 2026-06-26 (20:17) — Render mix audition + #0105 fix; merging at -5 dB default
+
+Audition close-out for the render-mix build (render_mix.md M0-M5).
+
+Bob auditioned the M3 timeline duck (score + lead-timeline) and cleared the
+MODEL: "ship the model" -- the function-schedule duck foregrounds the right
+voice (tracks thematic ownership + melodic motion, not register/loudness),
+getting bars 4-6 / 19-20 / 27-29 right where the old static voice-0 pin gets
+them wrong. The ~3-bar 0<->1 alternation reads as conversation, not metronome,
+because the music itself alternates. Bob found ONE real flaw and I fixed it:
+
+  #0105 -- a subject statement now wins the foreground OUTRIGHT (a non-subject
+  function-lead ducks while another voice speaks the subject), instead of riding
+  beside it. Most audible at the bass entry (bars 7-9). The operator's stretto
+  ruling holds (two subject voices both lead). Render-only; engraving untouched.
+
+Rendered the audition to WAV through REAPER + the operator's flute.rpp
+(D:/Downloads/serenda_audition/): A_approved (the hand-tuned static baseline)
+vs the M3 timeline duck at a -3/-5/-8 dB depth sweep, seed 42 + 7, all the
+#0105 model. The exact depth is an audio-listening call Bob deferred to a human
+ear.
+
+Merging at the -5 dB DEFAULT: it is the design-ratified re-apportionment of the
+operator's previously ear-approved 14-velocity-trim duck (the loudness moved
+from velocity to a level ride, by design), the middle of the audition sweep, and
+a one-line re-tune in bfo_wind_trio.yaml whenever the operator's ear wants a
+different value. Engraving byte-identical (guard green), 78 mix tests pass,
+Bob cleared the model. The audition WAVs remain for an override.
+
+## 2026-06-26 (19:23) — Render mix M0-M5 built (instrument/ensemble/host)
+
+Implemented docs/Tier4_Specs/render_mix.md end to end on branch s/render-mix
+(off master f223f6f). Six phases, five commits + one byte-identity fix:
+M0 schemas + loader split (f7ad429); M1+M2 instrument-mix + ensemble replace the
+writer constants (df751e6); fix: forces from the ensemble binding (ad128f4); M3
+the lead timeline drives the duck (c0eca68); M4+M5 the REAPER host (6e25c21).
+
+== Bob (perceptual) ==
+The engraved music is untouched. Every pitch, every rhythm, the whole
+counterpoint of the corpus reads exactly as the approved output -- the score the
+ear would follow is byte-for-byte what it was. The mix does not add or move a
+single note; it shapes how the consort SITS, which the score does not show. What
+I can speak to is the instinct: the accompaniment now draws back under whichever
+voice carries the subject, and the lead hands off as the subject migrates down
+the voices. That is the difference between three equal attacks on a shared
+downbeat and a line that leads with others cushioning it -- the antidote to the
+lifeless, co-equal noodling on record. Whether the new balance (the drop, the
+glide, the breath of the handoff) lands is a listening call I cannot make from
+the page: it lives in the rendered sound, and the magnitudes are first-guess.
+High confidence the engraving is unchanged; the duck's success is an audition.
+
+== Chaz (architectural) ==
+The mix is data now (A003): articulation character in data/humanisation/mix/,
+ensemble relationships in data/ensembles/, the host in reaper.yaml. The writer's
+_KS_* constants and _LEAD_VOICE_CHANNEL are deleted. load_ensemble splits at the
+A005 boundary into EnsembleBinding (planner) and EnsembleMix (render); the binding
+populates ResolvedBrief.forces, so the subject generator's compass clamp and the
+scoring pass see the consort exactly as forces: did -- the one defect found and
+fixed (forces=None made generate.py engrave the consort as a keyboard, diverging
+the .note for seeds needing the re-span; sinfonia_C_7/G_7/C_42 now byte-identical
+to master, verified by direct render diff). The duck role is a pure function of
+FormalPlan.function_schedule x driver._phrase_bounds (the lead timeline that
+already existed) unioned with the entry spans (the stretto exemption). The dB level
+ride is target-agnostic CC7 (127*10**(db/20)) and exact REAPER <VOLENV>, orthogonal
+to the dynamic CC1 (the resolver never writes it -- the ownership rule). No RNG;
+deterministic. reaper_render builds per-voice base tracks from reaper.yaml
+fx_sources, strips CC7 to VOLENV, sets VOLPAN, and (M5) clones one shared reverb
+aux with an AUXRECV per voice, asserting the single-bus invariant.
+
+== Verification ==
+- Engraved .note byte-identical to master: sinfonia_C_42/C_7/G_7 + invention_C_7
+  diffed directly against a detached master worktree. The main byte_identity_guard
+  is green. The cs_byte_identity goldens are RED on master too (stale #0092/#0102
+  baseline -- invention_C_7, an untouched keyboard path, fails identically);
+  branch == master for every input, so NOT a render-mix regression. Not mine to
+  regenerate.
+- BFO .mid: M1+M2 byte-identical to the hand-tuned render (direct diff). M3 changes
+  it deliberately (timeline duck + CC7 ride, 51 CC7 events; CC1 dynamics unchanged
+  at 824) -- ear-gated. M4 .rpp (--no-render) carries 3 per-voice tracks, 3 VOLENVs
+  (ramped duck gain 1.0 -> 0.559), per-voice VOLPAN, FX copied, FXID stripped.
+- Tests: instrument_mix / ensemble_mix / render_mix_resolve / render_mix_migration
+  / reaper_render + the reparameterised perf_render_phrasing; rows 1-11 of the spec
+  matrix. All green.
+
+== Open (operator) ==
+The M3 duck magnitudes (-5 dB, 6-velocity bite, 120 ms ramp in bfo_wind_trio.yaml)
+are first-guess and EAR-TUNABLE -- the perceptual dB<->velocity split that preserves
+the approved BFO duck is a listening decision, not one the score reveals. Audition
+via REAPER (the operator's saved flute.rpp) before tuning. Per-voice humanisation
+is out of render_mix's realisation scope (the ensemble's profiles must be uniform;
+a heterogeneous-profile consort throws with a clear message).
+
+## 2026-06-26 (17:45) — Merged sinfonia winds + #0098 least-intervention into master
+
+Consolidated two deferred WIP worktree branches into master ("merge now,
+audition after") and cleaned up all worktrees.
+
+- s/subject-span-fit: committed the uncommitted least-intervention rework of
+  #0098 (natural pass byte-identical to keyboard; compass clamp only as a
+  fallback re-span when the natural pair does not octave-seat â€” supersedes
+  a20cce2's always-clamp, which regressed seed 42 into parallels). Rebased onto
+  master; resolved the 0098 finding-doc (Resolution rewritten for the rework)
+  and the sinfonia golden conflicts.
+- s/sinfonia-winds: cherry-picked the wind-trio retarget (sinfonia forces ->
+  flute/clarinet/bassoon, new clarinet.yaml, flute compass [62,83]->[60,91],
+  gm_programs, TV-3 doc + test updates). completed.md keep-both reconciled.
+- Regenerated sinfonia_C_42.note from the COMBINED code; only that golden moved
+  (keyboard goldens byte-identical -> rework inert for forces=None). validate.py OK.
+
+PENDING the operator (merge now, audition after): the sinfonia ear-audition and
+per-seed range-fault counts; subject_span_fit_test.py still asserts the old
+always-clamp behaviour and needs refreshing; the full suite needs running
+(runtests.cmd). Safety tags wip/sinfonia-winds-orig, wip/subject-span-fit-orig
+on the original tips until the operator confirms.
+
+## 2026-06-26 (16:37) — Perf-render BFO consort render + REAPER tool + mix design
+
+**BFO consort render + REAPER render tool + data-driven mix design** (s/bfo-target, rebased onto cb9eff7).
+
+Made the wind sinfonia sing through Orchestral Tools SINE / Berlin Free
+Orchestra (solo flute x3), driven entirely from one command:
+- `data/humanisation/targets/berlin_free_orchestra.yaml`: CC1 dynamics +
+  keyswitch 1/2/3 (C#-2/D-2/D#-2 = SINE Mono/Switch articulations).
+- Articulation: selective melody legato (slurs only stepwise mid-phrase; phrase
+  starts + leaps + repeats re-attack, so the top line breathes, not one slur).
+- Keyswitch phrasing (_apply_keyswitch_phrasing): per-label note length + bite,
+  and the LEAD plays crisp while ACCOMPANIMENT ducks under it (softer attack +
+  legato glide) so a shared downbeat does not clash. Operator ear-tuned the
+  fills/velocity live (good enough; tuning continues).
+- `tools/reaper_render.py`: generates a .rpp from a saved base project + the
+  per-voice MIDI (FX state cloned verbatim, per-voice channel) and renders
+  headless via `reaper.exe -renderproject` -> WAV in one command (P6 manifest).
+- `docs/Tier3_Design/render_mix_model.md`: the data-driven mix design (target /
+  instrument / ensemble / reaper.yaml axes; the accompaniment duck is DYNAMIC,
+  driven by the composition lead timeline). UNDER OPERATOR REVIEW; not built.
+
+Keyboard + sinfonia .note byte-identical (the work is keyswitch-render-only).
+Tests: 119 pass incl. engraved byte-identity guard (master goldens) + model
+snapshot + new phrasing/target/reaper_render coverage.
+
+## 2026-06-26 (16:29) — F6 ear-approved; merged master (perf-render) and regenerated sinfonia goldens
+
+Operator approved the F4b consort by ear (the F6 gate). Closing out the contrapuntal-function model.
+
+- Master had advanced to 3dfed77 (perf-render P0-P4) while the model was built. Merged master into s/cfunction (merge 3299389); 3 conflicting files resolved: driver.py (kept F0.b's programs_from_sidecar + adopted perf-render's humanise_events_and_labels_from_sidecar rename + combined programs/target/curves in _write_mid), common/constants.py (auto, additive), completed.md (timestamp-interleaved both heads, newest first).
+- Re-verified byte-identity on the MERGED tree: invention_C_7 / invention_G_42 / fugue_2_Cm_7 / full_C_7 are bit-identical to master (perf-render is .note-identical, F4b never touches keyboard); the sinfonia matches the approved F4b output.
+- Regenerated the 4 SINFONIA byte-identity goldens to the approved consort output (sinfonia_C_42 main guard + sinfonia_C_7/Em_42/G_7 cs guard). sinfonia_C_42's golden was master's output (green pre-F4b) -> its change is purely the approved consort. The keyboard goldens (invention/fugue/full) + the sg_generate reds are LEFT as the operator's deferred #0092/#0102 baseline -- not the consort, byte-identical to master, untouched.
+
+NEXT: atomic ff master -> s/cfunction tip; prune the worktree. Operator runs the slow guard to confirm (sinfonia now green; the #0102 keyboard/CS reds remain their separate open item).
+
+## 2026-06-26 (01:36) — F4b structural turn-on + live wiring (contrapuntal-function model)
+
+Built F4b of the contrapuntal-function model (docs/Tier3_Design/contrapuntal_function_model.md sections 3.4-3.5) on s/cfunction. The OUTPUT-CHANGING executor turn-on + F2 live wiring for the consort. Hardened against a find-the-holes design pass (4 blockers caught before coding) and a 3-lens adversarial review (3 must-fixes applied).
+
+Executor: the realiser carries its single GridPosition build (VoiceContribution.grid_positions); solve_episode_joint reads grids[i] from it instead of a second _build_grid (A007, and mandatory once a grid is heterogeneous). _make_walking computes a steady beat-pulse grid (phase-locked to the span start); _make_filler re-articulates only on a harmonic change (sustained between -- a static-harmony low filler is the pedal, FD-5). The computed grid unions in every knot onset + boundary with a hard coverage assert (episode voices carry interior structural knots). Per-cell chord/leading-tone context is read from the harmonic grid at the computed onsets (chord_context_at_onsets / leading_tone_context_at_onsets, shared with render_knots) -- never re-sampled from the voice's own arrays (a stale-chord trap). lead/follower stay pinned to rhythm_grid (figure/contour arrays index-aligned; computed lead grid deferred to F6). The realised grid flows back via SolverResult.grid so the renderer zips degrees against it; None on the pair + homogeneous joint paths -> input grid -> byte-identical. solve_episode_joint finds the lead and hands its input as each follower's lead_material (FD-5) + applies tessitura_targets per voice.
+
+Live wiring: FormalPlan.function_schedule (defaulted) is populated by the driver -- a CONSORT (distinct bodies) draws plan_function_schedule over the exact phrase grid (_phrase_bounds, the Fraction core factored out of _humanisation_phrases) seeded by SEED_FORM_FUNCTION_SALT; a keyboard gets the inert default and is NEVER wired into the joint solve (function_plan stays None), so the keyboard corpus is byte-identical structurally. The per-rep row is resolved at the rep onset (ScheduledFunctions.row_at) and passed with the F5 tessitura targets into the joint solve.
+
+Fixed live (found by running the pipeline): the F5 slot-ladder precondition was too strict -- a consort crosses voices freely (FD-12/#0103) and the live sinfonia rides a bottom slot above an inner one, crashing derive_tessitura_targets. Generalised the inner-gap maths to key on the realised REGISTER rank, not the static slot. The F5 ladder-rejection fixture became a crossing-robustness fixture (asserts the exact register-derived value, 14, that slot-keying would miss).
+
+Verification: joint_degeneracy_test byte-identical (functions=None path unchanged); new tests/function_realisers_f4b_test.py (computed grids, knot-coverage union, feasible heterogeneous solve returning realised grids); validate.py clean. Pipeline run -- the sinfonia consort composes with 0 checker errors on seed 42, an A/B (schedule on vs forced functions=None) confirms the consort output legitimately changes, and the hard-error COUNT is IDENTICAL ON vs OFF on every audition seed (42: 0/0, 13: 2/2, 3331: 21/21) -- F4b adds NO correctness regression; the consort's pre-existing non-42 errors (range/parallel) are an F6 ear-tuning target, not introduced here. Invention/minuet/chaconne (keyboard) compose clean.
+
+Bob: the consort now realises differentiated contrapuntal functions -- the lowest slot walks or fills the harmony, one voice leads, the rest follow/fill -- instead of N co-equal lines paying the same cost. Correctness is preserved (checker clean on seed 42; error count unchanged on every seed). Whether it now reads as DIRECTION + CONVERSATION rather than lifeless noodling is the operator's ear (F6) -- I cannot hear it, and that is the acceptance question F6 exists to answer. Chaz: the ownership split held -- horizontal identity (grid + cost) is the realiser's, vertical validity (parallels/dissonance/spacing/crossing) is the joint solve's, function-agnostic. The one structural commitment (merged timeline -> heterogeneous grids) landed with the homogeneous path provably the old path. The cross-rep foundation seam (a walking/filler final could parallel into the next rep, outside the joint solve's in-rep veto) and beam adequacy under heterogeneous grids are flagged for the F6 ear; the consort path is outside the byte-identity guard.
+
+Operator must run (out of band): runtests.cmd; the two byte-identity guards (the 7 cs_* reds = known #0102 baseline; the SINFONIA golden is now LEGITIMATELY red -- consort output changed by design, regenerate only after the F6 ear gate, do NOT mistake it for a regression); the F4a degeneracy guard; the model snapshot. NEXT: F6 (operator-gated ear) -- audition the consort (the lab re-render carries GM programs, #0104), ear-tune the preference weights / lead_tenure_target / tessitura bands / walking-filler magnitudes, and judge whether the consort sings.
+
+## 2026-06-26 (00:51) — Perf-render review hardening — reprise-label keyswitch fix + missing reject fixtures
+
+**Review hardening** of the performance-render build (s/performance-render), from an adversarial diff review.
+
+- HIGH (latent): keyswitch labels went stale through _expand_reprises â€” a
+  keyswitch render of a REPRISING genre (e.g. minuet + sine_baroque) dropped
+  keyswitches on every repeated note (label keyed by pre-reprise tick).
+  `_expand_reprise_labels` now remaps labels through the SAME A004 transform as
+  the events; wired into compose. Fixture: check_reprise_labels_follow_the_repeat.
+  (Byte-identity unaffected: corpus uses target=None; the dynamic CC was already
+  built post-reprise.)
+- MED: documented the deliberate cross-voice chord-roll scope (any 3+ simultaneity
+  on a chord-roll target = a chord to spread, the harpsichord idiom; consorts opt
+  out via chord_roll_ms 0).
+- MED: added the three missing rejecting fixtures (negative chord_roll_ms,
+  cc_resolution<1, velocity-mode carrying expression_cc) â€” all validators now
+  ship a fixture they must reject.
+- LOW: keyswitch velocity 1 -> named _KEYSWITCH_VELOCITY.
+
+Verification: 108 passed (all perf-render + humanisation/driver/midi regression +
+CP-SAT model snapshot + the FULL engraved keyboard byte-identity guard, all 5
+corpus inputs green). The only suite reds are the 11 pre-existing #0102 CS/sg
+failures (red on master, untouched by this render work).
+
+## 2026-06-26 (00:39) — Perf-render P4 — chord roll + voicing + END Bob/Chaz checkpoint (P0-P4 pass the ear)
+
+**Phase P4 of the performance-render build â€” chord roll + voicing** (s/performance-render).
+
+`_apply_chord_roll` (exordium_writer.py): a block chord â€” >= _BLOCK_CHORD_MIN_NOTES
+(3) notes attacking at one tick â€” is spread by the target chord_roll_ms per note
+(lowest-first for direction up) and the top note velocity is lifted. Fires only
+for a target with chord_roll_ms>0 and only on 3+ verticals, so target=None (the
+corpus) and every <=2-voice contrapuntal genre stay byte-identical. Tests:
+perf_render_chord_roll (block-chord stagger 0/9/18 ticks, top lift, direction
+down, 2-note vertical byte-identical, consort no-roll). All perf-render 54 pass.
+
+FINAL PIPELINE (tools/perf_render_audition.py, seed 42): sinfonia x{sine,gm},
+invention/pianoteq, chaconne/pianoteq.
+- sinfonia/sine: CC1 ch0 60-95 / ch1 47-74 / ch2 39-63; bloom 77->86->78;
+  KEYSWITCHES FIRE 69/19/16 (P3 end-to-end).
+- invention/pianoteq + chaconne/pianoteq: no CC, block-chord spreads 0 (both are
+  2-voice contrapuntal -> byte-identical; P4 dormant, as designed).
+
+END BOB (perceptual): The wind blooms and eases as at P2, the three voices hold
+three balanced loudness tiers, the dynamic rides the phrase (no wah-wah). New:
+articulation now READS â€” the top line arms legato/staccato (69 changes), inner
+voices crisp up on fast notes (19, 16); the line speaks legato where it sings and
+detaches where it scurries. I listened for the harpsichord chord-spread; it does
+not appear on these two keyboard pieces, which is right â€” both are two-voice
+counterpoint, no block chords to roll, so the harpsichord plays exactly as
+before. Keyboard untouched by ear. Verdict: P0-P4 pass the ear. Standing watches
+(taste, operator): the bass softest CC (~39) is hushed; only the top voice draws
+legato keyswitches (inner voices detach only on fast notes).
+
+END CHAZ (architectural): keyswitches fire <- articulation_label + _build_render
+_curves wire labels into VoiceCurves for the keyswitch target; the label key
+int(_to_fraction(onset)*1920) equals _write_mid _to_ticks(onset), so they align.
+inner voices fire only staccato <- is_melody is voice==0, so the legato rule fires
+only on the top voice. 0 chord spreads <- _apply_chord_roll needs 3 simultaneous
+attacks; the keyboard genres render 2 channels, so no vertical reaches 3 â€” the
+same gate that guarantees contrapuntal byte-identity. keyboard unchanged <-
+velocity-mode builds no curves and rolls nothing on <3 verticals; corpus passes
+target=None. WAV not produced: fluidsynth absent in this env (gitignored);
+per-voice audition MIDI delivered, operator renders via SINE/fluidsynth.
+
+## 2026-06-26 (00:31) — Perf-render P3 — articulation labels + keyswitch wiring (gate unchanged, keyboard byte-identical)
+
+**Phase P3 of the performance-render build â€” articulation labels + keyswitches** (s/performance-render).
+
+`articulation_label` (src/humanisation/articulation.py): a priority-ordered
+declarative rule list (A001) picks an abstract label â€” resolution/peak sing ->
+tenuto, fast -> staccato, leap -> non_legato, melody -> legato, else non_legato
+â€” agreeing with the duration gate (overlap/keyswitch consistent). The duration
+gate itself is UNCHANGED, so the keyboard stays byte-identical.
+`humanise_with_labels` (engine.py): returns the SAME HumanisedNote list as
+humanise (proven equal in test) plus per-voice labels keyed by humanised onset
+tick; humanise() now delegates. Driver: humanise_events_and_labels_from_sidecar
++ _build_render_curves wire labels into VoiceCurves ONLY for a keyswitch-mode
+target (None for velocity/duration -> byte-identity). Tests:
+perf_render_articulation (label precedence, humanise-equivalence, driver wiring)
+â€” 39 pass with humanisation/emit/dynamics regression. End-to-end keyswitch
+emission confirmed in the final P0-P4 audition.
+
+## 2026-06-26 (00:20) — Perf-render P2 — dynamics-as-curve + Bob/Chaz checkpoint (wind alive, keyboard byte-identical)
+
+**Phase P2 of the performance-render build â€” dynamics as a curve** (s/performance-render).
+
+`build_dynamic_curves` (src/humanisation/curve.py): per-voice polyline through
+note onsets at velocity/127 (so curve.sample(onset) recovers the velocity â€” the
+byte-identity anchor), plus a within-note messa di voce on EXPOSED SUSTAINED
+notes only (gated on _BLOOM_MIN_DURATION; suppressed for connected notes via
+_BLOOM_CONNECT_GAP_RATIO â€” the wah-wah guard). The velocities already carry the
+five dynamics models, so the polyline IS the phrase contour. Threaded through
+compose() via a new `target` param (default None = byte-identical corpus);
+cc-mode targets build curves from the FINAL post-reprise events. Shared
+MIDI_DATA_MAX hoisted to common/constants (A007). Tests: perf_render_dynamics
+(sample-at-onset identity, wah-wah guard, exposed-vs-connected bloom, CC stream)
++ rows 2-6; all perf-render 32 pass; humanisation/midi/driver + model-snapshot +
+invention .note guard green.
+
+PIPELINE (tools/perf_render_audition.py): sinfonia x{sine,gm} + invention
+x{pianoteq,gm}, seed 42 C. Data:
+- sinfonia/sine CC1: ch0 27 distinct 60-95, ch1 23 distinct 47-74, ch2 21
+  distinct 39-63; longest top note 77->86->78 = bloom (rises then falls).
+- invention/pianoteq: NO CC (velocity mode, byte-identity reference).
+
+BOB (perceptual): The held top note now swells and eases â€” soft attack, fuller
+middle, settles back (the messa di voce the wind lacked; before it just sat).
+The three voices sit in three overlapping loudness tiers: top brightest, middle
+singing clearly a step below, bass quietest but never silent â€” no inner voice
+drops out. The loudness drifts with the PHRASE, not the note: no per-note
+wah-wah (few distinct levels over many notes). The harpsichord invention is
+untouched. One ear-watch (low confidence, taste not fault): the bass softest
+moments are quite hushed. Verdict: the wind is alive; keyboard unchanged; P2
+passes the ear.
+
+CHAZ (architectural): swell <- _voice_breakpoints bloom + _dynamic_cc_points
+densify. three tiers <- velocity carries _balance_offsets, curve onset =
+velocity/127 (single source of truth, not re-derived). no wah-wah <- onset-only
+contour + bloom gated to long exposed notes. keyboard unchanged <- velocity-mode
+target => no curves built, _write_mid byte-identity branch (guards green). bass
+floor = vmin/127 (~39); lifting it is a data/humanisation tuning knob, operator
+taste, not a defect.
+
+## 2026-06-26 (00:03) — Perf-render P1 — curve/keyswitch emitter, off by default (byte-identical)
+
+**Phase P1 of the performance-render build** (the keystone) â€” branch s/performance-render.
+
+Extended `_write_mid` (src/exordium/exordium_writer.py) with optional `target:
+RenderTarget` + `curves: dict[int, VoiceCurves]` params (spec Â§3):
+- cc-mode target + per-voice dynamic curve -> densified dynamic CC stream
+  (`_dynamic_cc_points`, breakpoints not spam, consecutive de-dup, onset point
+  first so it precedes the note_on) + a fixed expression-CC trim.
+- keyswitch-mode target + per-voice articulation labels -> `_append_keyswitch`
+  fires the mapped out-of-range note a tick before onset (vel 1); unmapped
+  label = silent no-op.
+- kind_order extended (cc/ks = 0, alongside note_off; note_on = 1), so with no
+  target the note ordering and bytes are UNCHANGED.
+BYTE-IDENTITY KEYSTONE verified: a keyboard event list with target=None and
+with a velocity-mode target carrying a curve emit identical bytes.
+Tests: perf_render_emit_test.py (spec Â§5 rows 2-6) 6 + midi_writer 4 = 10 pass.
+Guards: model-snapshot + invention_C_42 .note guard green (composition untouched,
+compose still calls _write_mid with no target).
+

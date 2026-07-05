@@ -5,7 +5,7 @@ severity: medium
 scope: src/figuration/fortspinnung/ (audition scaffold), src/composition_model, src/driver
 rules: [A006, S001]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # Preludes bypass compose(): no humanisation, no .note, no engraving
@@ -56,3 +56,12 @@ SERENDA_NOTATION=1, byte-reproducible per seed (A005/S001); the checker
 reports zero unwarranted_chromatic on a modulating journey (the grid knows
 the keys); reject fixture = the home-key-grid checker run, which must flag
 the modulated legs.
+
+## Disposition: wontfix (operator, 2026-07-05)
+
+Deferred, not scheduled. The prelude planner path stays audition-only (raw MIDI
+via tools/prelude_audition.py); it will not be wired through compose() for now.
+The blocking design work is deliverable 2 above -- a per-span-key HarmonicGrid so
+the piece_checker's home-key chromatic-warrant laws (L007/L010) accept a
+modulating journey. Reopen if/when the prelude path is promoted to a first-class
+composition_model.
