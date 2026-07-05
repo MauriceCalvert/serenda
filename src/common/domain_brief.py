@@ -1,0 +1,112 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+# Key string convention: uppercase root = major, lowercase root + "m" = minor
+
+"""The resolved-brief aggregate dataclass (see common.domain facade)."""
+
+from dataclasses import dataclass
+from fractions import Fraction
+from common.constants import (
+    DEFAULT_TEMPO_BPM,
+    HUMANISATION_DEFAULT_INTENSITY,
+    LEAD_STRATEGY_DEFAULT,
+)
+from common.domain_instrument import (
+    InstrumentProfile,
+    IntervalVocabulary,
+)
+
+@dataclass(frozen=True)
+class ResolvedBrief:
+    genre:                  str
+    affect:                 str
+    mode:                   str              # "major" | "minor"
+    home_key:               str
+    subject_key_path:       list[str]        # concrete key strings
+    answer_key_path:        list[str] | None # None unless subject_modulates
+    archetype:              str
+    metre:                  tuple[int, int]
+    voice_count:            int
+    subject_length_bars:    int              # fixed subject length in bars
+    inversion_distances:    list[int]
+    stretto:                str              # "none" | "optional" | "expected" | "required"
+    opening_degree:         int              # 1 or 5
+    harmonic_rhythm:        str              # "bar" | "half_bar" | "beat"
+    scope:                  str              # "short" | "medium" | "extended"
+    opening_octave:         int
+    codetta:                str              # "none" | "optional" | "required"
+    subject_modulates:      bool
+    answer_interval:        int              # 5 (5th) or 8 (octave)
+    exordium:               str              # recipe name, e.g. "standard_exposition"
+    instrument_profile:     InstrumentProfile
+    seed:                   int
+    sequenceability_weight: float            # from affect; in [0.0, 1.0]
+    rhythmic_archetype:     str              # from affect
+    notes_per_bar:          tuple[int, int]  # from affect: (min, max) target notes per bar
+    contour:                str              # from affect: "arch" | "ascending" | "descending" | "mixed"
+    interval_vocabulary:    IntervalVocabulary
+    # Humanisation expressive intensity in [0, 1], owned by the genre
+    # (performance is otherwise out of scope; humanisation is the
+    # exception). The single knob the operator twiddles per genre; it
+    # scales the whole performance layer at render time.
+    humanisation_intensity: float = HUMANISATION_DEFAULT_INTENSITY
+    # Playback tempo (quarter-note BPM), owned by the genre like the
+    # humanisation knob: a dance carries its characteristic speed. The CLI
+    # may override it; absent both, DEFAULT_TEMPO_BPM applies. Derived in the
+    # planner from tempo_term x metre x notes_per_bar (finding #0065) when the
+    # genre/CLI declare no explicit tempo.
+    tempo_bpm:              int = DEFAULT_TEMPO_BPM
+    # Tempo *character* sourced from the affect tables (finding #0065): an
+    # Italian tempo term (e.g. "Allegro", "Grave") or None. The engraved score
+    # prints the term (never a bare number); None means "leave the score
+    # unmarked" -- the honest default for an urtext Bach invention, where a
+    # fabricated marking would be less authentic than nothing. The bpm above
+    # is derived FROM this term (intent flows down, D002/D005), not bucketed
+    # from the number.
+    tempo_term:             str | None = None
+    anacrusis:              Fraction = Fraction(0)  # entrance breath: subject/answer first notes delayed+shortened by this
+    # The composition_model (Form axis): the spine-grammar selector
+    # (docs/Tier3_Design/genre_pluralism.md). "imitative" is today's
+    # subject/answer machine; "figuration" is the prelude (all-figuration,
+    # no subject). Many genres share one model. Defaults to "imitative" so
+    # every existing genre and construction site is unaffected.
+    composition_model:      str = "imitative"
+    # The figure family for the figuration model (Probe 2, the #0070 idiom
+    # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
+    # Deterministic per piece (A005). Inert for the imitative model.
+    figure_family:          str = "arpeggio"
+    # Figure-trading opt-in (finding #0072, figuration model only): when True the
+    # running figure alternates between the soprano and bass registers across
+    # spans (the BWV 856 trade -- the lead voice runs the fast figure while the
+    # other sings a slow melodic walking line, roles trading between sections).
+    # Defaults off so a composed prelude is byte-identical; an opt-in auditioned
+    # by ear. Inert for every non-figuration model.
+    figure_trading:         bool = False
+    # The Forces axis (docs/Tier3_Design/three_voice_texture.md, TV-3): one
+    # monophonic instrument file name per voice, e.g.
+    # ("recorder_soprano", "recorder_alto", "recorder_tenor"). When set, the
+    # driver scores each voice on its own instrument (a consort) instead of
+    # the default harpsichord RH/LH pair. None = the keyboard default; len
+    # equals voice_count when present.
+    forces:                 tuple[str, ...] | None = None
+    # The ensemble (render_mix spec section 2): a named data/ensembles/<name>.yaml
+    # that binds an instrument to each voice AND carries the render mix (profile /
+    # mix / pan / send / balance). It SUPERSEDES forces (operator ruling
+    # 2026-06-26): the binding drives the same Scoring forces does, while the mix
+    # half drives the post-engraving render. None = no ensemble (forces or the
+    # keyboard default). Mutually exclusive with forces.
+    ensemble:               str | None = None
+    # The Form-axis lead-rotation strategy (Phase 4): how the lead hands off
+    # across the development/peroration entries. "round_robin" is the
+    # historical fixed alternation; "woven" is seed-varied. Drawn in the
+    # planner (A005); defaults to round_robin so every existing genre is
+    # byte-identical.
+    lead_strategy:          str = LEAD_STRATEGY_DEFAULT
+    # True only when the brief EXPLICITLY pinned `archetype` (the lab Family
+    # control / an operator brief), False when `archetype` was seed-drawn from
+    # the model's `archetype_bias` (#0101). The kopfmotiv archetype steer fires
+    # ONLY on a pin (A005): corpus pieces never pin, so the engraved corpus is
+    # byte-identical and no golden regen is needed; only pinned lab outputs
+    # change, and those are ear-gated. Defaults False so every existing brief
+    # and construction site is unaffected.
+    archetype_pinned:       bool = False

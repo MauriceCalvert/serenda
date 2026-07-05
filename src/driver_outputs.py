@@ -1,0 +1,290 @@
+"""Output-writing machinery for the driver: .note / .mid / notation / sidecar.
+
+Split out of ``driver`` (M008 size): everything ``compose`` runs inside its
+`output_dir is not None` block. The render-event derivation, the opt-in publication
+engraving, and the performance (.human.mid) render each move here verbatim; the
+caller invokes ``_write_outputs`` once, in the same place and with the same
+evaluation order as the inline block. ``driver`` imports these; they are internal
+(not re-exported). The bodies are byte-for-byte the historic ``driver`` code.
+"""
+import dataclasses
+import json
+import logging
+from fractions import Fraction
+from pathlib import Path
+
+from common.constants import NOTATION_OUTPUT
+from common.domain import (
+    Note,
+    ResolvedBrief,
+    Scoring,
+    FormalPlan,
+)
+from humanisation.engine import Humaniser, REAL_HUMANISER
+from humanisation.target import RenderTarget, VoiceCurves
+from mix.ensemble import EnsembleMix
+from mix.resolve import MixPlan, resolve_mix_plan
+from output.engrave import engrave_score
+from output.ornament_realise import realise_ornaments
+from checker.piece_checker import PieceSection
+from exordium.exordium_writer import (
+    _Event,
+    MidiWriter,
+    NoteWriter,
+)
+from subject_generator.subject_writer import VOICE_VELOCITIES
+
+from driver_reprise import _expand_reprise_labels, _expand_reprises
+from driver_sidecar import (
+    build_humanise_sidecar,
+    humanise_events_and_labels_from_sidecar,
+    _build_render_curves,
+)
+
+_logger: logging.Logger = logging.getLogger(__name__)
+
+
+@dataclasses.dataclass(frozen=True)
+class _RenderEvents:
+    """The mechanical + performed event streams a write pass needs, derived once
+    from the composed notes so the .note, the .mid, and the sidecar all share them."""
+
+    programs: dict[int, int]
+    note_events: list[_Event]
+    performed_notes: list[Note]
+    score_events: list[_Event]
+    reprises: list[tuple[int, int]]
+
+
+@dataclasses.dataclass(frozen=True)
+class _OutputPaths:
+    """The five output paths compose returns; None where the render was skipped."""
+
+    note_path: Path | None = None
+    mid_path: Path | None = None
+    human_mid_path: Path | None = None
+    musicxml_path: Path | None = None
+    lilypond_path: Path | None = None
+
+
+def _score_render_events(
+    *,
+    all_notes: list[Note],
+    model: object,
+    plan: FormalPlan,
+    scoring: Scoring,
+    bl: Fraction,
+) -> _RenderEvents:
+    """Derive the event streams for the writers. Per-voice GM programs (TV-3) are
+    computed once and carried into both the rendered .mid and the sidecar (#0104).
+    The .note stays mechanical + signed; the .mid SOUNDS the composed ornament signs
+    (operator 2026-07-03) via deterministic trill realisation (S001). Repeats are
+    performance, not composition (A004): the .note stays each-section-once, the .mid
+    sounds reprised sections twice -- a no-op for the through-composed models."""
+    programs: dict[int, int] = {
+        v: inst.gm_program for v, inst in scoring.assignments.items()
+    }
+    note_events: list[_Event] = [
+        _Event(
+            onset=n.onset,
+            duration=n.duration,
+            pitch=n.pitch,
+            channel=n.voice,
+            velocity=VOICE_VELOCITIES[n.voice],
+        )
+        for n in all_notes
+    ]
+    performed_notes: list[Note] = realise_ornaments(
+        notes=all_notes, grid=plan.harmonic_grid,
+    )
+    score_events: list[_Event] = [
+        _Event(
+            onset=n.onset,
+            duration=n.duration,
+            pitch=n.pitch,
+            channel=n.voice,
+            velocity=VOICE_VELOCITIES[n.voice],
+        )
+        for n in performed_notes
+    ]
+    reprises: list[tuple[int, int]] = model.reprise_bars(plan=plan)
+    score_events = _expand_reprises(
+        events=score_events,
+        reprises=reprises,
+        bar_length=bl,
+    )
+    return _RenderEvents(
+        programs=programs,
+        note_events=note_events,
+        performed_notes=performed_notes,
+        score_events=score_events,
+        reprises=reprises,
+    )
+
+
+def _maybe_engrave(
+    *,
+    notation: bool | None,
+    all_notes: list[Note],
+    plan: FormalPlan,
+    brief: ResolvedBrief,
+    scoring: Scoring,
+    tempo: int,
+    out_stem: Path,
+) -> tuple[Path | None, Path | None]:
+    """Publication notation (notation_output.md): the SAME composed score, engraved
+    to MusicXML + LilyPond at the IO edge. Opt-in (the SERENDA_NOTATION=1 knob, or an
+    explicit caller override): the corpus paths and the byte-identity guard are
+    untouched when off."""
+    engrave: bool = NOTATION_OUTPUT if notation is None else notation
+    if not engrave:
+        return None, None
+    musicxml_path, lilypond_path = engrave_score(
+        notes=all_notes, grid=plan.harmonic_grid, brief=brief,
+        scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
+        out_stem=out_stem,
+    )
+    _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
+    return musicxml_path, lilypond_path
+
+
+def _write_performance_render(
+    *,
+    output_dir: Path,
+    trace_name: str,
+    events: _RenderEvents,
+    plan: FormalPlan,
+    sections: list[PieceSection],
+    bl: Fraction,
+    brief: ResolvedBrief,
+    tempo: int,
+    humanise_profile: str,
+    humaniser: Humaniser,
+    target: RenderTarget | None,
+    ensemble_mix: EnsembleMix | None,
+    phrase_grid: list[tuple[Fraction, Fraction, bool]],
+    mid_writer: MidiWriter,
+) -> Path:
+    """X.human.mid = the PERFORMANCE render: humanised timing/velocity, target
+    dialect (CC curves / keyswitches) and the ensemble mix. Persists the replay
+    sidecar so the lab can re-humanise at a new intensity without recomposing; the
+    dynamic curve / articulation labels are recomputed per intensity, not stored."""
+    sidecar: dict = build_humanise_sidecar(
+        notes=events.performed_notes,
+        plan=plan,
+        sections=sections,
+        bl=bl,
+        metre=brief.metre,
+        tempo_bpm=tempo,
+        spec=humanise_profile,
+        home_key=brief.home_key,
+        programs=events.programs,
+    )
+    (output_dir / f"{trace_name}.humanise.json").write_text(
+        json.dumps(sidecar), encoding="utf-8",
+    )
+    human_events, labels_by_voice = (
+        humanise_events_and_labels_from_sidecar(
+            sidecar, brief.humanisation_intensity, humaniser=humaniser,
+        )
+    )
+    human_events = _expand_reprises(
+        events=human_events,
+        reprises=events.reprises,
+        bar_length=bl,
+    )
+    labels_by_voice = _expand_reprise_labels(
+        labels_by_voice=labels_by_voice,
+        reprises=events.reprises,
+        bar_length=bl,
+    )
+    render_curves: dict[int, VoiceCurves] | None = _build_render_curves(
+        target=target, events=human_events,
+        labels_by_voice=labels_by_voice)
+    render_mix: MixPlan | None = None
+    if ensemble_mix is not None and human_events:
+        render_mix = resolve_mix_plan(
+            ensemble_mix=ensemble_mix,
+            phrase_grid=phrase_grid,
+            entries=plan.entries,
+            bar_length=bl,
+            tempo_bpm=tempo,
+            total=plan.total_bars * bl,
+        )
+    human_mid_path: Path = output_dir / f"{trace_name}.human.mid"
+    mid_writer.write_mid(
+        events=human_events,
+        metre=brief.metre,
+        home_key=brief.home_key,
+        path=human_mid_path,
+        tempo_bpm=tempo,
+        programs=events.programs,
+        target=target,
+        curves=render_curves,
+        mix=render_mix,
+    )
+    return human_mid_path
+
+
+def _write_outputs(
+    *,
+    output_dir: Path,
+    trace_name: str,
+    all_notes: list[Note],
+    model: object,
+    plan: FormalPlan,
+    sections: list[PieceSection],
+    phrase_grid: list[tuple[Fraction, Fraction, bool]],
+    bl: Fraction,
+    brief: ResolvedBrief,
+    tempo: int,
+    scoring: Scoring,
+    ensemble_mix: EnsembleMix | None,
+    humanise_profile: str | None,
+    target: RenderTarget | None,
+    notation: bool | None,
+    note_writer: NoteWriter,
+    mid_writer: MidiWriter,
+    humaniser: Humaniser,
+) -> _OutputPaths:
+    """Write every artifact for a run: the mechanical .note, the score .mid, the
+    opt-in publication notation, and (when a humanise profile is given) the
+    performance .human.mid. Byte-identical to the historic inline block: same
+    derivations, same order, same writers."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    events: _RenderEvents = _score_render_events(
+        all_notes=all_notes, model=model, plan=plan, scoring=scoring, bl=bl,
+    )
+    note_path: Path = output_dir / f"{trace_name}.note"
+    mid_path: Path = output_dir / f"{trace_name}.mid"
+    note_writer.write_note(
+        events=events.note_events, metre=brief.metre, path=note_path)
+    musicxml_path, lilypond_path = _maybe_engrave(
+        notation=notation, all_notes=all_notes, plan=plan, brief=brief,
+        scoring=scoring, tempo=tempo, out_stem=output_dir / trace_name,
+    )
+    mid_writer.write_mid(
+        events=events.score_events,
+        metre=brief.metre,
+        home_key=brief.home_key,
+        path=mid_path,
+        tempo_bpm=tempo,
+        programs=events.programs,
+    )
+    human_mid_path: Path | None = None
+    if humanise_profile is not None:
+        human_mid_path = _write_performance_render(
+            output_dir=output_dir, trace_name=trace_name, events=events,
+            plan=plan, sections=sections, bl=bl, brief=brief, tempo=tempo,
+            humanise_profile=humanise_profile, humaniser=humaniser,
+            target=target, ensemble_mix=ensemble_mix, phrase_grid=phrase_grid,
+            mid_writer=mid_writer,
+        )
+    _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)
+    return _OutputPaths(
+        note_path=note_path,
+        mid_path=mid_path,
+        human_mid_path=human_mid_path,
+        musicxml_path=musicxml_path,
+        lilypond_path=lilypond_path,
+    )

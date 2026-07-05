@@ -1,0 +1,189 @@
+"""Compose-body render stages for the driver.
+
+Split out of ``driver`` (M008 size): the ordered stages ``compose`` runs between
+resolving the brief and writing outputs -- scoring resolution, tracer start, the
+cadence + episode stamp renders, and the fault/score gate. Each stage is a verbatim
+lift of the corresponding ``compose`` block; the caller keeps the exact stage order
+and evaluation. ``driver`` imports these; they are internal (not re-exported).
+"""
+from fractions import Fraction
+
+from cadence.cadence_renderer import render_cadence
+from checker.piece_checker import (
+    PieceFault,
+    PieceSection,
+    check_piece,
+)
+from common.constants import CADENCE_TEMPLATES_PATH
+from common.domain import (
+    Note,
+    ResolvedBrief,
+    Scoring,
+    FormalPlan,
+)
+from mix.ensemble import EnsembleMix, load_ensemble
+from episode.episode_renderer import render_episode
+from scorer.evaluation_scorer import PieceScores, score_piece
+from tracer import reset_tracer, set_trace_enabled
+from pathlib import Path
+
+from driver_scoring import (
+    harpsichord_scoring,
+    scoring_from_ensemble,
+    scoring_from_forces,
+    _assert_profiles_match,
+)
+from driver_sections import (
+    _first_vertical_within,
+    _last_vertical_before,
+)
+from driver_reprise import _faults_to_trace
+
+
+def _resolve_scoring(
+    *,
+    brief: ResolvedBrief,
+    humanise_profile: str | None,
+) -> tuple[Scoring, EnsembleMix | None]:
+    """Resolve the piece's Scoring and the optional render mix. The ensemble
+    SUPERSEDES forces (operator ruling 2026-06-26): its planner-facing binding
+    drives the Scoring exactly as forces does (byte-identical .note), while its
+    render-facing EnsembleMix is carried to the writer. A `forces:` genre or the
+    keyboard default carries no mix (None) -- the corpus render path is unchanged."""
+    ensemble_mix: EnsembleMix | None = None
+    if brief.ensemble is not None:
+        binding, ensemble_mix = load_ensemble(
+            brief.ensemble, voice_count=brief.voice_count)
+        scoring: Scoring = scoring_from_ensemble(binding)
+        _assert_profiles_match(ensemble_mix=ensemble_mix, profile=humanise_profile)
+    elif brief.forces is not None:
+        scoring = scoring_from_forces(brief.forces)
+    else:
+        scoring = harpsichord_scoring(voice_count=brief.voice_count)
+    return scoring, ensemble_mix
+
+
+def _start_tracer(
+    *,
+    brief: ResolvedBrief,
+    output_dir: Path | None,
+    trace: bool,
+) -> tuple[object, str]:
+    """Enable tracing, reset the tracer, and open the run. Returns the tracer and
+    the trace name (`genre_key_seed`) used for every output file stem."""
+    set_trace_enabled(trace)
+    tracer = reset_tracer()
+    trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
+    tracer.start(
+        genre=brief.genre,
+        affect=brief.affect,
+        key=brief.home_key,
+        output_dir=output_dir,
+        trace_name=trace_name,
+    )
+    return tracer, trace_name
+
+
+def _render_cadences(
+    *,
+    plan: FormalPlan,
+    brief: ResolvedBrief,
+    scoring: Scoring,
+    all_notes: list[Note],
+    tracer: object,
+) -> None:
+    """Render the deterministic cadence stamps BEFORE the episodes so the seam
+    contract (#0008, OD-E) can hand each episode the adjacent stamps' verticals.
+    Extends `all_notes` in place, exactly as the inline loop did."""
+    for c in plan.cadences:
+        cadence_notes: list[Note] = render_cadence(
+            spec=c,
+            metre=brief.metre,
+            templates_path=CADENCE_TEMPLATES_PATH,
+            harmonic_grid=plan.harmonic_grid,
+            scoring=scoring,
+        )
+        all_notes.extend(cadence_notes)
+        tracer.trace_render_section(spec=c, notes=cadence_notes, plan=plan)
+
+
+def _render_episodes(
+    *,
+    plan: FormalPlan,
+    sections: list[PieceSection],
+    brief: ResolvedBrief,
+    scoring: Scoring,
+    bl: Fraction,
+    all_notes: list[Note],
+    tracer: object,
+) -> None:
+    """Render episodes in TIME order -- the only adaptive renderer, so by the
+    time an episode renders, everything before it (stamps plus earlier episodes)
+    is real sounded music. Each receives the previous music's closing vertical
+    and, when the next section is a stamp, that stamp's opening vertical
+    (render-ahead). Extends `all_notes` in place, exactly as the inline loop did."""
+    for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
+        ep_start: Fraction = (ep.start_bar - 1) * bl
+        ep_end: Fraction = ep_start + ep.bars * bl
+        next_stamp: PieceSection | None = next(
+            (
+                s for s in sections
+                if s.start == ep_end and not s.name.startswith("episode")
+            ),
+            None,
+        )
+        episode_notes: list[Note] = render_episode(
+            spec=ep,
+            scoring=scoring,
+            bar_length=bl,
+            metre=brief.metre,
+            harmonic_grid=plan.harmonic_grid,
+            prev_seam=_last_vertical_before(notes=all_notes, boundary=ep_start),
+            next_seam=(
+                _first_vertical_within(
+                    notes=all_notes, start=next_stamp.start, end=next_stamp.end,
+                )
+                if next_stamp is not None else None
+            ),
+            tracer=tracer,
+        )
+        all_notes.extend(episode_notes)
+        tracer.trace_render_section(spec=ep, notes=episode_notes, plan=plan)
+
+
+def _gate_and_score(
+    *,
+    all_notes: list[Note],
+    brief: ResolvedBrief,
+    scoring: Scoring,
+    plan: FormalPlan,
+    sections: list[PieceSection],
+    bl: Fraction,
+    tracer: object,
+) -> tuple[list[PieceFault], PieceScores]:
+    """The piece-level hard-fault gate (acceptance criterion 2) and the
+    evaluation scorer (ruling 7: dashboard, not gate). Hard range = each voice
+    clamped to the compass of the physical instrument it rides (#0074); the
+    voice-crossing check is scoped on the same body topology (#0103). The scorer's
+    hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace."""
+    voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
+    faults: list[PieceFault] = check_piece(
+        notes=all_notes,
+        metre=brief.metre,
+        sections=sections,
+        voice_ranges=voice_ranges,
+        harmonic_grid=plan.harmonic_grid,
+        voice_bodies=scoring.voice_bodies(),
+    )
+    tracer.trace_faults(faults=_faults_to_trace(
+        faults=faults, bl=bl, metre=brief.metre,
+    ))
+    error_count: int = sum(1 for f in faults if f.severity == "error")
+    scores: PieceScores = score_piece(
+        notes=all_notes,
+        metre=brief.metre,
+        home_key=brief.home_key,
+        hard_fault_count=error_count,
+    )
+    tracer.trace_scores(scores=scores.as_dict())
+    return faults, scores

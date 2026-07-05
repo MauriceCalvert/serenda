@@ -1,0 +1,90 @@
+# Degree convention: 1-based (tonic=1, leading tone=7)
+# Duration convention: whole-note units (Fraction(1,4) = crotchet)
+# Key string convention: uppercase root = major, lowercase root + "m" = minor
+
+"""Subject-material dataclasses (see common.domain facade)."""
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+@dataclass(frozen=True)
+class SubjectZones:
+    kopfmotiv_end:    int        # exclusive: degrees[0:kopfmotiv_end] is the Kopfmotiv
+    fortspinnung_end: int        # exclusive: degrees[kopfmotiv_end:fortspinnung_end] is Fortspinnung
+    kadenz_end:       int        # exclusive: degrees[fortspinnung_end:kadenz_end] is Kadenz
+    codetta_end:      int | None # exclusive: degrees[kadenz_end:codetta_end] is Codetta; None if absent
+
+@dataclass(frozen=True)
+class ContinuationCandidate:
+    """A fully assembled subject candidate (km + fort + kad) flowing through Phase 3."""
+    km_degrees: tuple[int, ...]
+    km_durations: tuple[Fraction, ...]
+    km_stretto_offset: Fraction
+    fort_degrees: list[int]
+    kad_degrees: list[int]
+    fort_rhythm: list[Fraction]
+    kad_rhythm: list[Fraction]
+    km_score: float
+    pitch_levels: list[int]       # concatenated km + fort + kad pitch levels
+    gesture: str | None = None    # Phase S S1: source head gesture, if any
+
+@dataclass(frozen=True)
+class SubjectPair:
+    subject_degrees:         list[int]                    # 1-based diatonic degrees
+    subject_durations:       list[Fraction]               # one per note, in beats
+    cs_degrees:              list[int]                    # 1-based diatonic degrees
+    cs_durations:            list[Fraction]               # one per note, in beats
+    bar_length:              Fraction                     # e.g. Fraction(1) for 4/4
+    inversion_interval:      int                          # 7, 9, or 11 diatonic steps
+    skeleton:                list[tuple[Fraction, int]]   # (beat_offset, vertical_interval)
+                                                          # vertical = steps from CS up to subject
+                                                          # orientation 1 (subject above CS)
+    harmonic_annotation:     list[str]                    # Roman numeral per bar, e.g. ["I","V"]
+    tonal_answer_mutations:  list[tuple[int, int]]        # (note_index, delta_diatonic)
+    answer_type:             str                          # "tonal" | "real"
+    stretto_offsets:         list[tuple[Fraction, float]] # (beat_offset, quality 0-1)
+                                                          # viable stretto offsets; empty = not viable
+    cs2_degrees:             list[int] | None             # 1-based degrees for second CS; None if absent
+    cs2_durations:           list[Fraction] | None        # one per note, in beats
+    cs2_inversion_interval:  int | None                   # 7, 9, or 11; None if cs2 absent
+    cs2_skeleton:            list[tuple[Fraction, int]] | None  # same format as skeleton; None if cs2 absent
+
+@dataclass(frozen=True)
+class GeneratedSubjectPair:
+    subject_degrees:   list[int]              # 1-based diatonic degrees
+    subject_durations: list[Fraction]         # one per note, whole-note units
+    answer_degrees:    list[int]              # 1-based; tonal or real
+    answer_durations:  list[Fraction]         # same rhythm as subject (tonal) or modified (real)
+    answer_type:       str                    # "tonal" | "real" | "octave"
+    cs1_degrees:       list[int]              # 1-based; generated against subject by generate_cs1
+    cs1_durations:     list[Fraction]         # interlocks with subject rhythm; same total duration
+    cs2_degrees:       list[int] | None       # 1-based; None for 2-voice
+    cs2_durations:     list[Fraction] | None  # same total duration as subject; None for 2-voice
+    subject_pitch_levels: list[int]           # cumulative diatonic offsets; pl[0] = 0
+    cs1_pitch_levels:  list[int]              # cumulative diatonic offsets; pl[0] = 0
+    cs2_pitch_levels:  list[int] | None       # None for 2-voice
+    zones:             SubjectZones
+    home_key:          str                    # key string, e.g. "C", "Am"
+    metre:             tuple[int, int]        # (numerator, denominator)
+    cs1_transform:     str = ""               # name of transformation used for CS1
+    stretto_offset:    Fraction | None = None  # kopfmotiv stretto offset; None if no stretto
+    cs2_transform:     str | None = None      # name of transformation used for CS2; None if absent
+    cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
+    cell_tables: object | None = None           # CellTables
+    gesture: str | None = None  # Phase S S1: head gesture that seeded the kopfmotiv; None = v8 enumeration
+
+@dataclass(frozen=True)
+class SubjectScore:
+    stretto_viability:          float  # [0, 1]; 1 = passes all stretto checks
+    inversion_consonance:       float  # [0, 1]; fraction of strong beats consonant at all distances
+    tonal_answer_compat:        float  # [0, 1]; 1 = stretto also passes against tonal answer
+    cell_independence:          float  # [0, 1]; 0 = cells identical, 1 = fully independent
+    melodic_quality:            float  # [0, 1]; heuristic: no augmented leaps, step recovery etc.
+    cell_sequenceability:       float  # [0, 1]; weighted by sequenceability_weight from affect
+    overall:                    float  # weighted sum using per-genre priority table
+    genre_type:                 str    # "fugue" | "invention"
+    cs_rhythmic_complementarity: float = 0.0  # fraction of CS onsets between subject onsets
+    cs_melodic_quality:          float = 0.0  # solo melodic quality of CS voice
+    pair_sequenceability:        float = 0.0  # clean transposition levels for full pair
+    fragment_yield:              float = 0.0  # validated two-voice fragment count
+    cs_stretto_compatibility:    float = 0.0  # CS vs incoming subject at stretto offsets
