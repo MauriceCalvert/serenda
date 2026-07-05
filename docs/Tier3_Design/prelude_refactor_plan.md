@@ -23,7 +23,7 @@ critique (findings [0121](../../workflow/findings/0121-fortspinnung-accompanimen
 | **1a.1 registry wrapper** (`FortspinnungModel`, modulating HarmonicGrid, PeriodEvent->Note) | **DONE (2-voice, byte-identical), 2026-07-05.** `FortspinnungModel` behind the new `fortspinnung` genre wraps the tower through `compose()` — **finding 0124 delivered**: dynamics + `.note` engraving + `.human.mid` humanisation. The tower is edited **zero**; all glue is `composition_model/fortspinnung_{plan,sections,grid,render,model}.py` + `data/genres/fortspinnung.genre.yaml` + two registry entries + `src/fortspinnung_compose.py` / `tools/fortspinnung_audition.py`. Tower goldens stay green (41 passed). `render_body` emits the tower's exact events as Notes — **byte-identical composed pitches**, pinned by `fortspinnung_model_test` against `compose_full_prelude`. Modulating grid = one slot/PlanStep (+ a padded close slot); the per-event **degree** is derived from the slot's local key. `plan_spine` returns **zero** shared cadences via a fortspinnung coverage invariant (falsifiable: a gap raises). The emergent length is reconciled by pre-computing `total_bars`. **Scope:** wraps `voiced=False` (strict 2-voice); the `voiced=True` sustained dyad is a latent 3rd voice the shared monophonic-voice checker (D008) rejects — deferred as **[finding 0128](../../workflow/findings/0128-fortspinnung-voiced-dyad-is-a-third-voice.md)** (operator's ear-call: 2-voice-clean vs 3-voice). |
 | **1a.2 PeriodThreads per-concern bundles** | **NOT STARTED** — folded into fix A (its cross-boundary bass memory makes it concrete). |
 | **root (i) per-leg engine + tour variety** (+ legality validator) | **NOT STARTED** — constrained by bend-feasibility (poor payoff/effort this pass). |
-| **fix A structural bass + pedals** | **DOMINANT-PEDAL SLICE DONE (mixed form), ear-approved.** The doorstep lock already pinned `bass:5` (the 846 dominant pedal); the build turns it into the 846 *climax*: a form-level `pedal:` knob (`forms.py`, `_lengthen_pedal`) stretches it to N V7↔I6/4 swings, the lock leg holds a sustained low pedal, and a **register ramp** (`prelude.pedal_ramp_anchor`, `_PEDAL_BUILD_RISE`) climbs the soprano over the held low bass — the rising upper voices, which also de-loop what a static long pedal would repeat (the repetition gate). Form-specific: `grand`/`leap_slots` byte-untouched. **Remaining:** the piece-scale directed bass LINE across the interior (the other half of fix A) and multi-bar pedals elsewhere. |
+| **fix A structural bass + pedals** | **DOMINANT-PEDAL SLICE DONE (mixed form), ear-approved.** The doorstep lock already pinned `bass:5` (the 846 dominant pedal); the build turns it into the 846 *climax*: a form-level `pedal:` knob (`forms.py`, `_lengthen_pedal`) stretches it to N V7↔I6/4 swings, the lock leg holds a sustained low pedal, and a **register ramp** (`prelude.pedal_ramp_anchor`, `_PEDAL_BUILD_RISE`) climbs the soprano over the held low bass — the rising upper voices, which also de-loop what a static long pedal would repeat (the repetition gate). Form-specific: `grand`/`leap_slots` byte-untouched. **Interior widening-bass v1 BUILT + ear-approved 2026-07-05 ("subtle, but yes, the bass widens"), see §12:** the interior bass transfers down an octave across the climax build (`arch.bass_widen_drop`, `prelude._widen_bass`, range-clamped), widening the span toward the dominant. Executor-level (sidesteps the `period.py` M008 debt + the pedal-rock coupling), `bass_climax` default-off = byte-identical, enabled by the `fortspinnung` genre wrapper. **Remaining:** the descent is modest (the `low` register is boxed — a bolder widening wants a wider register profile or the soprano arch amplitude), multi-bar interior pedals, and the fuller per-step register trajectory. |
 | **fix D cadence flourish** | **DONE (mixed form), ear-approved.** `period.cadential_close` breaks the perpetual figure into a block-chord ta-da-DAAH (cadential six-four → V7 with leading tone → a FULL, whole-note tonic spread where the pedal bass resolves 5→1), grounded in the BWV 939/846 close; replaces the bare two-note `close_pac` after a pedal build. Bundled with the pedal (`cadence=recipe.pedal is not None`), so `grand` keeps the plain close. |
 | **fix C applied-dominant / E per-lap variety** | **NOT STARTED.** |
 
@@ -424,3 +424,56 @@ lift with the toccatas and fugues.
 
 No code is written and nothing is committed on the strength of this document; it
 is the plan to be approved or amended first.
+
+---
+
+## 12. fix A — the interior directed bass (design, grounded 2026-07-05)
+
+**Grounding (BWV 939, `.note` sample, C major).** The real structural bass
+(1) roots the harmony **low** (C3/C2, dropping to A2, G2 — octave doublings),
+(2) **descends in register as the piece builds**, and (3) **parks on a multi-bar
+dominant (G) pedal, bars 9–11, while the upper voice climbs** — the widening
+climax. Our engine's bass instead sits in a **fixed register band the whole
+piece** (`bass.render_bass` comment: "the held register window stays fixed (the
+S1 rule): its line is read as roots, not as a melodic descent") — precisely the
+"states everything at bar 1" defect.
+
+**Design.** Give the bass a **piece-scale register descent** — the descending
+analog of `arch.arch_anchor` (the soprano climb, fix B). Soprano up + bass down
+= the span **widens toward the climax**, completing the widening fix B deferred,
+and meets the low dominant pedal at the doorstep (peak/plateau = the existing
+`climax_span`). Concretely a per-step bass octave-drop reaching −12 at the
+climax, applied via a per-step lowered `RegisterProfile` (`bass_base` **and**
+`bass_anchor`), threaded through `render_prelude → render_chord` into the bass
+rendering only (the figure keeps the arch); default 0 = byte-identical, gated so
+`grand` stays pristine for A/B.
+
+**Landmines (why this is L-effort, not a quick edit).**
+- **`period.py` exceeds M008** (debt #0127): threading `bass_drop` through
+  `render_chord` needs the module split *first*, or the commit hook blocks.
+- **Two register mechanisms.** `held/pulse/ornament` place the bass by
+  `pc + bass_base` (octave base — the drop **must be a multiple of 12** or the
+  pc changes); `broken/sparse/walking/running` centre a ladder on `bass_anchor`
+  (any shift recenters). An octave-quantised drop serves both.
+- **The pedal-octave rock** (`bass.pedal_octave`) actively lifts a repeated-pc
+  held bass **up** (+12) to stay in singing register ("a subcontra dip is
+  silly") — the opposite of fix A's descent. It is inert on *changing* pcs
+  (returns 0), so the **interior** descent is clean; the tension is only at
+  pedals (repeated pc), where low is already wanted. Still, whether the widened
+  low bass **sounds** right vs dips too low is an **ear** call (operator).
+- **Arch-monotonicity (§9.2)** is about *raising* floors; a descent only lowers
+  the bass, never the figure floor — but re-confirm the voiced spine is off
+  (1a.1 wraps `voiced=False`, so no suspension floors to empty).
+
+**Status: v1 BUILT + ear-approved 2026-07-05** ("subtle, but yes, the bass
+widens"). Built at the **executor** level (`prelude._widen_bass` after
+`render_chord`), NOT threaded through `render_chord` — so it sidesteps the
+`period.py` M008 debt (#0127) and the pedal-rock coupling above. `bass_climax`
+(default False = byte-identical, tower goldens green) is enabled by the
+`fortspinnung` genre wrapper. The single octave step is **range-clamped** to the
+register's bass floor (`bass_anchor - ladder_half`): the boxed `low` profile
+(figure floor 52, bass already at 31) has no room for a full drop, so only the
+higher climax-region bass sinks (mean bass 42.7 -> 38.9, no subcontra). Hence
+"subtle". **Follow-ups (deferred):** a bolder widening (a wider register profile,
+or the soprano arch amplitude fix B deferred); multi-bar interior pedals; the
+fuller per-step register trajectory (would need the `period.py` split).

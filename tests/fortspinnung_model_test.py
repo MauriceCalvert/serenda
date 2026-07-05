@@ -35,7 +35,8 @@ def check_fortspinnung_body_notes_match_the_tower() -> None:
         PeriodEvent(onset=n.onset, duration=n.duration, midi=n.pitch, voice=n.voice)
         for n in result.notes
     ])
-    tower_events, _plan, _head, _end = compose_full_prelude(home=Key(0, "major"), voiced=False)
+    tower_events, _plan, _head, _end = compose_full_prelude(
+        home=Key(0, "major"), voiced=False, bass_climax=True)
     assert composed == events_to_midi_bytes(tower_events), (
         "the wrapper's composed notes differ from the tower's prelude byte-for-byte"
     )

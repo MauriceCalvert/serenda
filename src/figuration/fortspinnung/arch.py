@@ -44,3 +44,22 @@ def arch_anchor(
     ``_arch_shape``; both keep the anchor at or above ``soprano_anchor`` so the
     figure floor never dips below its base (the arch-monotonicity invariant)."""
     return reg.soprano_anchor + round(reg.arch * _arch_shape(i, steps, peak, plateau))
+
+
+# The arch height past which the interior bass transfers down an octave. A single
+# octave step (not a graded descent) is the operator-approved fix A v1.
+_WIDEN_THRESHOLD: float = 0.5
+
+
+def bass_widen_drop(i: int, steps: int, peak: int | None, plateau: int | None) -> int:
+    """The interior bass's structural octave transfer at circle position ``i``
+    (prelude_refactor_plan.md fix A): the WIDENING-climax analog of the soprano
+    arch. Across the climax build (arch height >= ``_WIDEN_THRESHOLD``, before the
+    lock ``plateau``) the bass drops one octave, so the span widens toward the
+    dominant -- the soprano climbs, the bass descends to meet the doorstep pedal.
+    Octave-quantised (pc-preserving). The lock (``i >= plateau``) keeps its own
+    low dominant pedal and is never double-dropped; no climax (``peak`` None)
+    gives 0 (byte-identical)."""
+    if peak is None or (plateau is not None and i >= plateau):
+        return 0
+    return -12 if _arch_shape(i, steps, peak, plateau) >= _WIDEN_THRESHOLD else 0

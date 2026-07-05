@@ -122,6 +122,7 @@ def compose_full_prelude(
     repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
     textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
     form: PreludeForm | None = None, head: HeadGesture | None = None,
+    bass_climax: bool = False,
 ) -> tuple[list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction]:
     """One full-length prelude: (events, plan, head, end-offset). The recipe is
     ``form`` (default the ``grand`` form from forms.yaml -- engine, register,
@@ -139,7 +140,10 @@ def compose_full_prelude(
     of the pre-spine engine. ``head`` overrides the gate (default None = the
     strongest gated head): a caller may supply its own head -- e.g. a leaping
     head the magnitude rider draws real character from, which the generated
-    5^(N-1) space (all-stepwise by construction) cannot provide."""
+    5^(N-1) space (all-stepwise by construction) cannot provide. ``bass_climax``
+    (default False = byte-identical; fix A) widens the span toward the dominant
+    by transferring the interior bass down an octave across the climax build
+    (prelude_refactor_plan.md S12; see prelude.render_prelude)."""
     recipe = load_form(_DEFAULT_FORM) if form is None else form
     reg, lock = load_register(recipe.register), load_ending_lock()
     if recipe.pedal is not None:
@@ -155,5 +159,6 @@ def compose_full_prelude(
     ramp = None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE)
     events, end = render_prelude(plan=plan, head=chosen, reg=reg, base=Fraction(0),
                                  voiced=voiced, climax=climax_span(plan, len(lock)),
-                                 pedal_ramp=ramp, cadence=recipe.pedal is not None)
+                                 pedal_ramp=ramp, cadence=recipe.pedal is not None,
+                                 bass_climax=bass_climax)
     return events, plan, chosen, end

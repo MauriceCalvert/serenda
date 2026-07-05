@@ -46,8 +46,11 @@ def render_tower(brief: ResolvedBrief) -> TowerRender:
     # inner line"), so voice 1 sounds two pitches at once -- a THIRD contrapuntal
     # strand the shared strict-monophonic-voice checker (D008) rejects. That inner
     # line is a 3-voice object, which this 2-voice refactor defers (finding 0128);
-    # 1a.1 wraps the clean 2-voice prelude.
-    events, plan, head, end = compose_full_prelude(home=home, voiced=False)
+    # the wrapper renders the clean 2-voice prelude.
+    # bass_climax=True (fix A, prelude_refactor_plan.md S12): the interior bass
+    # transfers down an octave across the climax build, widening the span toward
+    # the dominant -- the audible predictability-defeating trajectory.
+    events, plan, head, end = compose_full_prelude(home=home, voiced=False, bass_climax=True)
     spans: tuple[Fraction, ...] = step_spans(plan, head)
     onsets: list[Fraction] = []
     t: Fraction = Fraction(0)

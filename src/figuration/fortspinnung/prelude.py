@@ -14,7 +14,7 @@ the WHOLE plan."""
 
 from fractions import Fraction
 
-from figuration.fortspinnung.arch import arch_anchor
+from figuration.fortspinnung.arch import arch_anchor, bass_widen_drop
 from figuration.fortspinnung.engine import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.heads import HeadGesture
@@ -29,6 +29,20 @@ from figuration.fortspinnung.period import (
 from figuration.fortspinnung.plan import PlanStep
 from figuration.fortspinnung.slot_figure import figure_span
 from figuration.fortspinnung.voicing import Spread, voice_spreads
+
+
+def _widen_bass(chord: list[PeriodEvent], drop: int, floor: int) -> list[PeriodEvent]:
+    """Transfer a chord's low voice (voice 1) down by ``drop`` semitones -- the
+    fix A widening register transfer -- but never below ``floor`` (the register's
+    bass floor: the low, boxed ``low`` profile has no room for a full octave, so a
+    note that would sink into subcontra keeps its pitch instead). Voice 0 (the
+    figure) is untouched and the pitch class is preserved (``drop`` is a multiple
+    of 12). ``drop`` 0 is a no-op (byte-identical)."""
+    if drop == 0:
+        return chord
+    return [e if e.voice != 1 or e.midi + drop < floor
+            else PeriodEvent(e.onset, e.duration, e.midi + drop, 1)
+            for e in chord]
 
 
 def boundary_reset(st: PeriodThreads) -> None:
@@ -84,6 +98,7 @@ def render_prelude(
     climax: tuple[int, int] | None = None,
     pedal_ramp: tuple[int, int] | None = None,
     cadence: bool = False,
+    bass_climax: bool = False,
 ) -> tuple[list[PeriodEvent], Fraction]:
     """The planned prelude's events from whole-note offset ``base``, and the
     offset just past its close. Every texture decision -- who leads, the
@@ -97,7 +112,11 @@ def render_prelude(
     and deepens the static held floors into the 846 sustained dyad. ``climax``
     (default None = the symmetric arch, byte-identical) re-points the register
     arch to a single apex at the dominant leg (climax_span); it only ever
-    RAISES the figure, so the voicing spine's floors never dip below base."""
+    RAISES the figure, so the voicing spine's floors never dip below base.
+    ``bass_climax`` (default False = byte-identical; fix A) transfers the interior
+    bass DOWN one octave across the climax build (arch.bass_widen_drop), so the
+    span WIDENS toward the dominant -- the soprano climbs, the bass descends to
+    meet the doorstep pedal (the lock keeps its own low pedal, never doubled)."""
     assert plan, "an empty plan renders nothing -- compile a journey first"
     peak, plateau = (None, None) if climax is None else climax
     spans: tuple[Fraction, ...] = step_spans(plan, head)
@@ -113,13 +132,17 @@ def render_prelude(
     for i, ps in enumerate(plan):
         if i and (plan[i - 1].lead_high is None) != (ps.lead_high is None):
             boundary_reset(st)
-        events.extend(render_chord(
+        chord = render_chord(
             i, ps.step, key_pc=ps.key_pc, mode=ps.mode, head=head, reg=reg,
             onset=t, span=spans[i], steps=len(plan), bass_intensity=ps.intensity,
             lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
             spread=None if spreads is None else spreads[i], fig=ps.figure,
             next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None,
-            climax=climax, figure_anchor=pedal_ramp_anchor(reg, i, len(plan), pedal_ramp)))
+            climax=climax, figure_anchor=pedal_ramp_anchor(reg, i, len(plan), pedal_ramp))
+        if bass_climax:
+            chord = _widen_bass(chord, bass_widen_drop(i, len(plan), peak, plateau),
+                                floor=reg.bass_anchor - reg.ladder_half)
+        events.extend(chord)
         t += spans[i]
     if cadence:
         close = cadential_close(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t)

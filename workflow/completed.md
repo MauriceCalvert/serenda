@@ -1,5 +1,31 @@
 # Completed
 
+## 2026-07-05 (16:15) — fix A v1 — the widening-climax bass descent (ear-approved)
+
+Built + operator-approved the interior widening-climax bass (prelude_refactor_plan.md
+fix A, S12). Grounded in BWV 939 (the real structural bass descends in register and
+parks on the dominant pedal while the upper voice climbs = the widening climax).
+
+Implementation (executor-level, byte-breaking, gated): across the climax build the
+interior bass transfers DOWN an octave (arch.bass_widen_drop -> prelude._widen_bass),
+widening the span toward the dominant -- the soprano climbs (fix B), the bass sinks
+to meet the doorstep pedal. Range-CLAMPED to the register bass floor: the boxed 'low'
+profile (figure floor 52, bass already at 31) has no room for a full drop, so only the
+higher climax-region bass sinks (mean 42.7 -> 38.9, no subcontra). bass_climax default
+False = byte-identical (tower goldens 24 passed/1 skipped); the fortspinnung genre
+wrapper enables it.
+
+Chose the executor level (prelude.py) over threading through render_chord, which
+SIDESTEPS the period.py M008 debt #0127 AND the pedal-octave-rock coupling entirely.
+
+Operator ear-verdict: "subtle, but yes, the bass widens, approved." The subtlety is
+the register constraint; a bolder widening (wider register profile / soprano arch
+amplitude) + multi-bar interior pedals + the fuller per-step trajectory are deferred.
+
+Rendered A/B to D:/Downloads (fixA_audition/{base,fixA}_{C,Am}.mid) + the full
+humanised pipeline (fortspinnung_{C,Am}_42.human.mid). Repetition gate clean.
+Lawcheck clean on all touched files. NOT merged to master. runtests.cmd PENDING.
+
 ## 2026-07-05 (15:18) — 1a.1 FortspinnungModel registry wrapper (2-voice, byte-identical)
 
 Built the FortspinnungModel behind a new `fortspinnung` genre, wrapping the
