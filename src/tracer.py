@@ -2,12 +2,17 @@
 
 The trace must allow debugging of any pipeline decision without access
 to source code or a debugger. Spec: docs/Tier4_Specs/tracer.md.
+
+This module is the tracer facade. To stay under the M008 size cap the concrete
+tracer, its `Fault` record, and the plan-line builder live in sibling modules;
+they are re-exported here so external callers still import every public name
+(`Tracer`, `NULL_TRACER`, `PipelineTracer`, `Fault`, `get_tracer`,
+`reset_tracer`, `set_trace_enabled`) from `tracer`. The mutable on/off flag
+`TRACE_ENABLED` is owned by `tracer_pipeline`; `tracer.TRACE_ENABLED` reads
+forward there (PEP 562 `__getattr__`) so the flag has a single live binding.
 """
 
-import logging
 import typing
-from dataclasses import dataclass
-from pathlib import Path
 
 from common.domain import (
     CadenceSpec,
@@ -17,10 +22,12 @@ from common.domain import (
     FormalPlan,
     Note,
 )
-
-_logger: logging.Logger = logging.getLogger(__name__)
-
-TRACE_ENABLED: bool = False
+from tracer_faults import Fault  # noqa: F401  (re-exported for callers)
+from tracer_pipeline import (  # noqa: F401  (re-exported for callers)
+    PipelineTracer,
+    set_trace_enabled,
+)
+import tracer_pipeline as _tracer_pipeline
 
 
 class Tracer(typing.Protocol):
@@ -48,168 +55,7 @@ class Tracer(typing.Protocol):
     def trace_scores(self, scores: dict[str, float]) -> None: ...
 
 
-@dataclass(frozen=True)
-class Fault:
-    """Diagnostic fault record (not a domain type)."""
-    bar:      int    # 1-based bar number
-    beat:     float  # beat within bar, 1-based
-    category: str    # e.g. "parallel_perfect", "unprepared_dissonance"
-    message:  str
-    severity: str = "error"  # D012 tier (v1_3_plan item 10)
-
-    @property
-    def bar_beat(self) -> str:
-        return f"{self.bar}.{self.beat:.0f}"
-
-
-class PipelineTracer:
-    def __init__(self) -> None:
-        self._lines: list[str] = []
-        self._name: str = "trace"
-        self._output_dir: Path | None = None
-
-    def start(
-        self,
-        genre: str,
-        affect: str,
-        key: str,
-        output_dir: Path | None = None,
-        trace_name: str | None = None,
-    ) -> None:
-        if not TRACE_ENABLED:
-            return
-        self._lines = []
-        self._name = trace_name if trace_name is not None else f"{genre}_{key}"
-        self._output_dir = output_dir
-        self._lines.append(f"=== {genre} / {affect} / {key} ===")
-
-    def trace_plan(
-        self,
-        plan: FormalPlan,
-        affect: str,
-        tempo: int,
-    ) -> None:
-        if not TRACE_ENABLED:
-            return
-        metre_str: str = f"{int(plan.bar_length * 4)}/4"
-        self._lines.append(
-            f"L1 Plan: {plan.total_bars} bars | {len(plan.entries)} entries | "
-            f"{len(plan.episodes)} episodes | {len(plan.cadences)} cadences | "
-            f"{metre_str} | tempo={tempo}"
-        )
-        sections: list[tuple[int, str]] = []
-        for e in plan.entries:
-            sections.append((
-                e.bar,
-                f"L2 Entry   bar {e.bar} {e.local_key} {e.treatment} "
-                f"voice={e.lead_voice}",
-            ))
-        for ep in plan.episodes:
-            sections.append((
-                ep.start_bar,
-                f"L2 Episode bars {ep.start_bar}-{ep.start_bar + ep.bars - 1} "
-                f"{ep.from_key} -> {ep.to_key}",
-            ))
-        for c in plan.cadences:
-            prov: str = ""
-            if c.slot is not None:
-                tells: str = "+".join(c.tells) if c.tells else "-"
-                prov = f" [{c.slot} s{c.strength} {c.template} tells={tells}]"
-            sections.append((
-                c.bar - c.bars + 1,
-                f"L2 Cadence bar {c.bar} {c.local_key} {c.cadence_type}{prov}",
-            ))
-        for _, line in sorted(sections, key=lambda t: t[0]):
-            self._lines.append(line)
-
-    def trace_decision(self, line: str) -> None:
-        """Free-form per-decision line (D003: per-bar decision log)."""
-        if not TRACE_ENABLED:
-            return
-        self._lines.append(line)
-
-    def trace_render_section(
-        self,
-        spec: EntrySpec | EpisodeSpec | CadenceSpec | FigurationSpec,
-        notes: list[Note],
-        plan: FormalPlan,
-    ) -> None:
-        if not TRACE_ENABLED:
-            return
-        counts: dict[int, int] = {}
-        for n in notes:
-            counts[n.voice] = counts.get(n.voice, 0) + 1
-        per_voice: str = " | ".join(
-            f"{counts.get(v, 0)} notes v{v}" for v in range(plan.voice_count)
-        )
-        if isinstance(spec, EntrySpec):
-            self._lines.append(f"L3 Entry   bar {spec.bar} -> {per_voice}")
-        elif isinstance(spec, EpisodeSpec):
-            self._lines.append(
-                f"L3 Episode bars {spec.start_bar}-"
-                f"{spec.start_bar + spec.bars - 1} -> {per_voice}"
-            )
-        elif isinstance(spec, FigurationSpec):
-            self._lines.append(
-                f"L3 Figuration bars {spec.start_bar}-"
-                f"{spec.start_bar + spec.bars - 1} -> {per_voice}"
-            )
-        else:
-            self._lines.append(f"L3 Cadence bar {spec.bar} -> {per_voice}")
-
-    def trace_render_total(self, total_notes: int) -> None:
-        if not TRACE_ENABLED:
-            return
-        self._lines.append(f"L3 Total: {total_notes} notes")
-
-    def trace_faults(self, faults: list[Fault]) -> None:
-        if not TRACE_ENABLED:
-            return
-        errors: int = sum(1 for f in faults if f.severity == "error")
-        warnings: int = len(faults) - errors
-        self._lines.append(
-            f"Faults: {errors} error(s), {warnings} warning(s) "
-            f"(criterion 2 counts errors; D012 tiers)"
-        )
-        for f in faults:
-            self._lines.append(
-                f"  {f.bar_beat}: [{f.severity}] {f.category} -- {f.message}"
-            )
-
-    def trace_scores(self, scores: dict[str, float]) -> None:
-        """Evaluation scorer dashboard block (v1_plan ruling 7)."""
-        if not TRACE_ENABLED:
-            return
-        self._lines.append("Scores:")
-        for name, value in scores.items():
-            self._lines.append(f"  {name}: {value:.4f}")
-
-    def get_output(self) -> str:
-        return "\n".join(self._lines) + ("\n" if self._lines else "")
-
-    def write(self, output_dir: Path | None = None) -> Path | None:
-        if not TRACE_ENABLED:
-            return None
-        target_dir: Path | None = output_dir if output_dir is not None else self._output_dir
-        if target_dir is None:
-            return None
-        target_dir.mkdir(parents=True, exist_ok=True)
-        path: Path = target_dir / f"{self._name}.trace"
-        path.write_text(self.get_output(), encoding="utf-8")
-        _logger.info("trace written: %s", path)
-        return path
-
-    def clear(self) -> None:
-        self._lines = []
-
-
 _tracer: PipelineTracer | None = None
-
-
-def set_trace_enabled(enabled: bool) -> None:
-    """Turn tracing on or off globally."""
-    global TRACE_ENABLED
-    TRACE_ENABLED = enabled
 
 
 def get_tracer() -> PipelineTracer:
@@ -259,3 +105,13 @@ class NullTracer:
 # The shared no-op tracer the core defaults to (a stateless singleton: every
 # method is a no-op, so one instance is safe to share).
 NULL_TRACER: NullTracer = NullTracer()
+
+
+def __getattr__(name: str) -> object:
+    """PEP 562 module getattr. `TRACE_ENABLED` is the runtime-mutable flag owned
+    by `tracer_pipeline` (where the tracer's guards read it and `set_trace_enabled`
+    rebinds it); reading it through the facade returns that one live value. Any
+    other unknown name is a genuine AttributeError."""
+    if name == "TRACE_ENABLED":
+        return _tracer_pipeline.TRACE_ENABLED
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

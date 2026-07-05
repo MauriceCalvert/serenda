@@ -10,36 +10,26 @@ The loader is defensive against faulty external YAML (CLAUDE.md Coding): a
 missing field takes its documented default; a contradictory descriptor throws
 with a message that makes the fix obvious. The validation invariants live on the
 dataclass (`__post_init__`) so EVERY construction path is checked, not only the
-YAML loader (L017: one source of truth for what a valid target is).
+YAML loader (L017: one source of truth for what a valid target is). The defensive
+YAML parsing (`build_target`/`load_target`) lives in `humanisation.target_loader`
+and is re-imported below so the public API resolves unchanged (M008 size split).
 
 See docs/Tier3_Design/performance_render_model.md and
 docs/Tier4_Specs/performance_render.md.
 """
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
-import yaml
-
-from common.constants import MIDI_DATA_MAX, _ROOT
+from common.constants import MIDI_DATA_MAX
 from humanisation.curve import ControlCurve
 
 DynamicMode = Literal["velocity", "cc"]
 ArticMode = Literal["duration", "keyswitch"]
 
-_TARGETS_DIR: Path = _ROOT / "data" / "humanisation" / "targets"
-
-# MIDI CC / note numbers occupy 0..MIDI_DATA_MAX. Defaults are the obvious ones
-# (spec 2.1): no chord roll, articulation by duration, a 16th-note CC grid.
+# MIDI CC / note numbers occupy 0..MIDI_DATA_MAX.
 _MIDI_CC_MIN: int = 0
-_DEFAULT_DYNAMIC_MODE: str = "velocity"
-_DEFAULT_ARTIC_MODE: str = "duration"
-_DEFAULT_CHORD_ROLL_MS: float = 0.0
-_DEFAULT_CHORD_ROLL_DIRECTION: str = "up"
-_DEFAULT_CC_RESOLUTION_PER_WHOLE: int = 16
 _VALID_DYNAMIC_MODES: frozenset[str] = frozenset({"velocity", "cc"})
 _VALID_ARTIC_MODES: frozenset[str] = frozenset({"duration", "keyswitch"})
-_VALID_ROLL_DIRECTIONS: frozenset[str] = frozenset({"up", "down"})
 
 
 @dataclass(frozen=True)
@@ -124,108 +114,8 @@ class VoiceCurves:
     articulation: dict[int, str] = field(default_factory=dict)
 
 
-def _section(data: dict, key: str) -> dict:
-    """A descriptor sub-section as a mapping. `none` / null / a missing key all
-    mean "feature absent" and collapse to an empty mapping (so its fields take
-    their defaults)."""
-    raw: Any = data.get(key)
-    if raw is None or raw == "none":
-        return {}
-    assert isinstance(raw, dict), (
-        f"render target section {key!r} must be a mapping (or 'none'/null), "
-        f"got {type(raw).__name__}"
-    )
-    return raw
-
-
-def _cc_int(value: Any, label: str) -> int | None:
-    """Coerce a CC-number field: an int (not bool) or None. Range is checked on
-    the dataclass; this guards the TYPE so the range check never compares a
-    string against an int."""
-    if value is None:
-        return None
-    assert isinstance(value, int) and not isinstance(value, bool), (
-        f"render target field {label} must be an integer CC number or null, "
-        f"got {value!r}"
-    )
-    return value
-
-
-def build_target(data: dict, name: str) -> RenderTarget:
-    """Parse the nested descriptor form (design 5) into a validated
-    `RenderTarget`. Defaults are applied here; the validation invariants are
-    enforced by `RenderTarget.__post_init__`."""
-    assert isinstance(data, dict), (
-        f"render target {name!r}: the top level must be a mapping, got "
-        f"{type(data).__name__}"
-    )
-    dyn: dict = _section(data, "dynamic")
-    artic: dict = _section(data, "articulation")
-    vib: dict = _section(data, "vibrato")
-    pedal: dict = _section(data, "pedal")
-    roll: dict = _section(data, "chord_roll")
-
-    dynamic_mode: Any = dyn.get("mode", _DEFAULT_DYNAMIC_MODE)
-    artic_mode: Any = artic.get("mode", _DEFAULT_ARTIC_MODE)
-
-    keyswitch_raw: Any = artic.get("map", {})
-    assert isinstance(keyswitch_raw, dict), (
-        f"render target {name!r}: articulation.map must be a mapping of "
-        f"label -> MIDI note, got {type(keyswitch_raw).__name__}"
-    )
-    keyswitch: dict[str, int] = {}
-    for label, note in keyswitch_raw.items():
-        assert isinstance(note, int) and not isinstance(note, bool), (
-            f"render target {name!r}: keyswitch {label!r} note must be an "
-            f"integer MIDI note, got {note!r}"
-        )
-        keyswitch[str(label)] = note
-
-    ms_raw: Any = roll.get("ms_per_note", _DEFAULT_CHORD_ROLL_MS)
-    assert isinstance(ms_raw, (int, float)) and not isinstance(ms_raw, bool), (
-        f"render target {name!r}: chord_roll.ms_per_note must be a number, got "
-        f"{ms_raw!r}"
-    )
-    direction: Any = roll.get("direction", _DEFAULT_CHORD_ROLL_DIRECTION)
-    assert direction in _VALID_ROLL_DIRECTIONS, (
-        f"render target {name!r}: chord_roll.direction {direction!r} must be "
-        f"one of {sorted(_VALID_ROLL_DIRECTIONS)}"
-    )
-
-    res_raw: Any = data.get(
-        "cc_resolution_per_whole", _DEFAULT_CC_RESOLUTION_PER_WHOLE)
-    assert isinstance(res_raw, int) and not isinstance(res_raw, bool), (
-        f"render target {name!r}: cc_resolution_per_whole must be an integer, "
-        f"got {res_raw!r}"
-    )
-
-    return RenderTarget(
-        name=name,
-        dynamic_mode=str(dynamic_mode),
-        dynamic_cc=_cc_int(dyn.get("dynamic_cc"), f"{name}.dynamic.dynamic_cc"),
-        expression_cc=_cc_int(
-            dyn.get("expression_cc"), f"{name}.dynamic.expression_cc"),
-        artic_mode=str(artic_mode),
-        keyswitch=keyswitch,
-        vibrato_cc=_cc_int(vib.get("cc"), f"{name}.vibrato.cc"),
-        pedal_cc=_cc_int(pedal.get("cc"), f"{name}.pedal.cc"),
-        chord_roll_ms=float(ms_raw),
-        chord_roll_up=direction == "up",
-        cc_resolution_per_whole=res_raw,
-    )
-
-
-def load_target(name: str) -> RenderTarget:
-    """Load and validate `data/humanisation/targets/<name>.yaml`."""
-    path: Path = _TARGETS_DIR / f"{name}.yaml"
-    assert path.exists(), (
-        f"render target {name!r} not found at {path}; add the descriptor YAML "
-        f"or fix the target name"
-    )
-    with path.open(encoding="utf-8") as handle:
-        loaded: Any = yaml.safe_load(handle)
-    assert isinstance(loaded, dict), (
-        f"{path}: expected a YAML mapping at the top level, got "
-        f"{type(loaded).__name__}"
-    )
-    return build_target(data=loaded, name=name)
+# The defensive YAML parser lives in the sibling module (M008 size split). It is
+# imported AFTER RenderTarget is defined -- target_loader imports RenderTarget
+# from here, so the class must exist first. Re-imported so the public API
+# (build_target / load_target) still resolves from humanisation.target.
+from humanisation.target_loader import build_target, load_target  # noqa: E402
