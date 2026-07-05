@@ -1,0 +1,133 @@
+"""The fortspinnung composition_model -- the full-length prelude behind the
+registry (prelude_refactor_plan.md item 1a.1, finding 0124).
+
+Routes the self-contained fortspinnung tower (figuration/fortspinnung/) through
+``compose()``, so the prelude gains the shared pipeline's dynamics, engraving and
+humanisation it lacked, and opens the Note-stream + modulating-grid slots the
+Phase-2 content (structural bass, applied dominants) writes into. Byte-identical
+in the COMPOSED notes: render_body emits the tower's exact events as Notes; the
+tower is not edited. The single PAC is the tower's own close (in render_body's
+events), so plan_spine returns zero SHARED cadences -- legal because
+build_sections runs the fortspinnung coverage invariant, not the figuration one
+(which requires a shared final PAC). The emergent tour length is reconciled with
+the bar-centric planner by pre-computing total_bars in the driver-entry
+(tools/fortspinnung_compose.py); the seams assert the passed total_bars covers it.
+"""
+
+from fractions import Fraction
+from pathlib import Path
+
+from common.domain import (
+    CadenceSpec,
+    DramaturgicArc,
+    FormalPlan,
+    GeneratedSubjectPair,
+    Note,
+    ResolvedBrief,
+    Scoring,
+)
+from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.fortspinnung_grid import build_grid
+from composition_model.fortspinnung_plan import TowerRender, render_tower
+from composition_model.fortspinnung_render import events_to_notes
+from composition_model.fortspinnung_sections import (
+    figurations,
+    key_journey,
+    validate_fortspinnung_invariants,
+)
+from rng import RngSource
+from theory.metre import bar_length
+from tracer import NULL_TRACER, Tracer
+
+
+class FortspinnungModel(CompositionModel):
+    name = "fortspinnung"
+
+    # --- Seam 1: resolve -----------------------------------------------------
+
+    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+        # No subject: inert, schema-valid defaults (no knob is read on this path).
+        return ModelKnobs(
+            subject_length_bars=1,
+            inversion_distances=[7] * (voice_count - 1),
+            stretto="none",
+            opening_degree=1,
+            codetta="none",
+            archetype_bias=["scalar"],
+        )
+
+    def prepare_exordium(self, *, exordium_name: str, exordia_dir: Path) -> None:
+        return None
+
+    def journey_labels(
+        self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
+        answer_interval: int, seed: int, scope: str,
+    ) -> list[str]:
+        # Inert for this model: plan_spine owns the real (modulating) journey the
+        # tour travels; this tonic-framed placeholder keeps subject_key_path typed.
+        return [tonic, dominant_label, tonic]
+
+    def emit_warnings(
+        self, *, merged: dict, stretto: str, archetype: str,
+    ) -> None:
+        return None
+
+    # --- Seam 3a: content ----------------------------------------------------
+
+    def generate_pair(
+        self, *, brief: ResolvedBrief, tracer: Tracer,
+    ) -> GeneratedSubjectPair | None:
+        return None
+
+    # --- Seam 2a: spine (modulating tour, no SHARED cadence) -----------------
+
+    def plan_spine(
+        self, *, brief: ResolvedBrief, total_bars: int,
+        jitter_rng: "RngSource | None", arc: DramaturgicArc, scoring: Scoring,
+        metre: tuple[int, int], templates_path: Path, inversion_interval: int,
+        cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        bl: Fraction = bar_length(metre=metre)
+        tr: TowerRender = render_tower(brief)
+        assert total_bars * bl >= tr.end, (
+            f"total_bars {total_bars} ({total_bars * bl} WN) is shorter than the "
+            f"tour's {tr.end} WN -- compose fortspinnung via compose_fortspinnung(), "
+            f"which pre-computes total_bars from the emergent length"
+        )
+        kj: list[tuple[int, str]] = key_journey(tr.plan, tr.onsets, total_bars, bl)
+        # Zero SHARED cadences: the tour's own close is the single PAC (render_body).
+        return kj, []
+
+    # --- Seam 2b: sections ---------------------------------------------------
+
+    def build_sections(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
+        scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
+        key_journey: list[tuple[int, str]], total_bars: int,
+        content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+    ) -> PlanSections:
+        bl: Fraction = bar_length(metre=brief.metre)
+        tr: TowerRender = render_tower(brief)
+        figs = figurations(tr.plan, tr.onsets, total_bars, bl)
+        validate_fortspinnung_invariants(figs, total_bars)
+        return PlanSections(
+            entries=[], episodes=[], figurations=figs,
+            harmonic_grid=build_grid(tr.plan, tr.onsets, tr.spans, total_bars, bl),
+        )
+
+    # --- Seam 3b: render -----------------------------------------------------
+
+    def render_body(
+        self, *, brief: ResolvedBrief, plan: FormalPlan,
+        pair: GeneratedSubjectPair | None, scoring: Scoring,
+        bar_length: Fraction, tracer: Tracer,
+    ) -> list[Note]:
+        tr: TowerRender = render_tower(brief)
+        notes: list[Note] = events_to_notes(tr.events, plan.harmonic_grid)
+        for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
+            lo: Fraction = (fg.start_bar - 1) * bar_length
+            hi: Fraction = (fg.start_bar - 1 + fg.bars) * bar_length
+            tracer.trace_render_section(
+                spec=fg, notes=[n for n in notes if lo <= n.onset < hi], plan=plan,
+            )
+        return notes

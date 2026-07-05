@@ -1,6 +1,6 @@
-"""The composition_model registry — declarative strategy selection.
+"""The composition_model registry -- declarative strategy selection.
 
-genre_pluralism.md §11: selecting a Form-axis grammar is *registry
+genre_pluralism.md S11: selecting a Form-axis grammar is *registry
 dispatch* on the `composition_model` name, never an `if composition_model
 == ...` chain. The brief_resolver, formal_planner and driver each call
 `get_model(name).<seam-method>(...)`; adding a model is a new entry here,
@@ -9,6 +9,7 @@ not an edit to any orchestrator.
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import FigurationModel
+from composition_model.fortspinnung_model import FortspinnungModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
 from composition_model.variation import VariationModel
@@ -18,6 +19,7 @@ from composition_model.variation import VariationModel
 MODELS: dict[str, CompositionModel] = {
     m.name: m for m in (
         ImitativeModel(), FigurationModel(), PeriodicModel(), VariationModel(),
+        FortspinnungModel(),
     )
 }
 

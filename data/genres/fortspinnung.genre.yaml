@@ -1,0 +1,25 @@
+name:                fortspinnung
+composition_model:   fortspinnung
+# The full-length prelude behind the registry (prelude_refactor_plan.md 1a.1,
+# finding 0124): the self-contained fortspinnung tower routed through compose()
+# so it gains dynamics, engraving and humanisation. Mirrors `prelude` for a fair
+# A/B (same performance intensity, harpsichord, 4/4, two voices).
+humanisation_intensity: 0.35
+default_affect:      Full
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A figuration genre carries NONE of the imitative subject/answer knobs: the
+# prelude opens cold on figuration and never states a subject. The model's real
+# (modulating) journey is owned by plan_spine, derived from the tour -- these
+# development_journey_* labels feed only the inert subject_key_path placeholder.
+development_journey_major: [V]
+development_journey_minor: [v]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

@@ -1,5 +1,39 @@
 # Completed
 
+## 2026-07-05 (15:18) — 1a.1 FortspinnungModel registry wrapper (2-voice, byte-identical)
+
+Built the FortspinnungModel behind a new `fortspinnung` genre, wrapping the
+self-contained fortspinnung tower through compose() (prelude_refactor_plan.md
+item 1a.1, finding 0124). The prelude now gains dynamics, `.note` engraving and
+`.human.mid` humanisation for the first time.
+
+Tower edited ZERO. Glue: composition_model/fortspinnung_{plan,sections,grid,
+render,model}.py + data/genres/fortspinnung.genre.yaml + registry/formal_planner
+entries + src/fortspinnung_compose.py + tools/fortspinnung_audition.py.
+
+- render_body emits the tower's exact events as Notes -> byte-identical composed
+  pitches (fortspinnung_model_test pins them vs compose_full_prelude).
+- Modulating HarmonicGrid: one slot per PlanStep (chord pcs from step_chord so the
+  chromatic warrant matches the sounded harmony) + a padded close slot; per-event
+  degree derived from the slot local key.
+- plan_spine returns ZERO shared cadences (the tour's own close is the single PAC)
+  via a fortspinnung coverage invariant (falsifiable: a gap raises).
+- Emergent tour length reconciled by pre-computing total_bars.
+
+Scope: wraps voiced=False (strict 2-voice). voiced=True packs a sustained dyad
+into the bass -> a latent 3rd voice the shared monophonic-voice checker (D008)
+rejects -> filed finding 0128 (operator ear-call: 2-voice-clean vs 3-voice).
+
+Verification: 4 new tests pass; tower goldens 41 passed/1 skipped (untouched);
+lawcheck clean on all new/edited files. Rendered fortspinnung_{C,Am}_42.human.mid
+to D:/Downloads. NOT committed (awaiting operator approval). runtests.cmd PENDING.
+
+Bob (perceptual): unheard by me this pass -- rendered to Downloads for the
+operator's ear; 1a.1 changes no pitch, only adds the performance layer.
+Chaz (architectural): the tower stays a pure self-contained core; the wrapper is
+a thin adapter in the model layer speaking common.domain currency, so the genre
+seam and the shared pipeline arrive without perturbing the tower or the corpus.
+
 ## 2026-07-05 (14:23) — Fix batch: forms-delete + #117/#126/#127-gitdate; #122/#123 left open
 
 Batch of items in worktree s/fixbatch-jul05, off master @c3b0ac8.

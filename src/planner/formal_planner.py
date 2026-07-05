@@ -57,23 +57,30 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # geometry is a MULTIPLE OF THE GROUND LENGTH (4) so whole ground cycles tile
 # the body exactly, the final cycle handing its closing two bars to the PAC;
 # 32 bars = seven full ground statements plus the cadential lead-in.
+# `fortspinnung` is the full-length prelude behind the registry (item 1a.1).
+# Its length is EMERGENT (the tour's spun legs), so the driver-entry
+# (tools/fortspinnung_compose.py) always passes total_bars pre-computed from the
+# tour; the range below is a defensive floor only (never seed-drawn on the
+# shipped path). The min is small -- a short home-key tour is legal.
 GENRE_MIN_BARS: dict[str, int] = {
-    "invention": 12,
-    "fugue_2":   20,
-    "full":      12,
-    "prelude":   12,
-    "minuet":    8,
-    "chaconne":  8,
+    "invention":    12,
+    "fugue_2":      20,
+    "full":         12,
+    "prelude":      12,
+    "minuet":       8,
+    "chaconne":     8,
+    "fortspinnung": 4,
 }
 # Seed-drawn bar counts (v1.3 item 1, OD-1 tier 1): the genre's
 # breathing room. An explicit total_bars (brief/CLI) overrides.
 GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
-    "invention": (30, 40),
-    "fugue_2":   (44, 52),
-    "full":      (30, 40),
-    "prelude":   (30, 40),
-    "minuet":    (16, 16),
-    "chaconne":  (32, 32),
+    "invention":    (30, 40),
+    "fugue_2":      (44, 52),
+    "full":         (30, 40),
+    "prelude":      (30, 40),
+    "minuet":       (16, 16),
+    "chaconne":     (32, 32),
+    "fortspinnung": (30, 40),
 }
 
 
