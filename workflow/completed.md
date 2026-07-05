@@ -1,5 +1,66 @@
 # Completed
 
+## 2026-07-05 (03:51) — M008 retroactive sweep across src (69 files, byte-identical)
+
+Applied law M008 (module <=80 SLOC, function <=30 SLOC) RETROACTIVELY across the
+whole source tree, per operator directive. Done with ~60 subagents in batched
+waves to preserve orchestrator context; every change byte-identity verified.
+
+## Scope & result
+- 73 files originally violated M008 (65 modules >80 SLOC, 72 functions >30 SLOC;
+  worst: episode/solver_path.py 446 SLOC / _find_path 396).
+- 69 files REFACTORED to compliance (facade pattern: public API kept importable
+  from the original module path; private helpers / decomposed function blocks
+  moved into new globally-unique sibling modules, each itself M008-clean + fully
+  Tier-1 clean). ~300 new sibling modules created.
+- Final full-tree M008 lawcheck (forced-new/retroactive) = 8 lines, ALL in the
+  4 documented exclusions below. Every other file complies.
+
+## 4 documented exclusions (sensible-decision, NOT refactored)
+- episode/solver_path.py (_find_path) + episode/solver_pair.py (solve_episode_pair):
+  episode DP beam-search HOT LOOPS. M008 decomposition inserts per-iteration
+  cost-helper calls -> MEASURED 3.2x slower on solver_path (67ms->211ms), tripping
+  the existing 100ms perf guard (check_solve_12_position_under_100ms). Byte-identity
+  WAS achievable (16000-case diff, 0 mismatch) but the core-solver perf cost is
+  unacceptable; a 396-SLOC hot-loop function cannot reach the 30-SLOC cap without
+  call overhead. Reverted both, left grandfathered.
+- subject_generator/subject_stats.py + exordium/exordium_checker.py: standalone
+  print()-based CLI dev-tools (no pipeline importers). L016 (no-print) is categorical
+  (not gitdate-gated), so M008-splitting retains/relocates legitimate CLI print() and
+  the pre-commit hook categorically rejects it. Left grandfathered.
+
+## Verification (operator's "baseline + post byte-identity" mandate)
+- On-path (minuet, chaconne, prelude): committed byte-identity guard -- byte-identical .note.
+- Off-path (imitative: fugue_2, invention x2, full): a BRANCH-LOCAL byte-identity harness
+  (tests/offpath_byte_guard_test.py + goldens) built for the sweep after confirming the
+  imitative .note is deterministic. Byte-identical throughout. NOT integrated to master
+  (imitative-golden-deletion ruling stands); removed with the worktree.
+- tracer/humanisation (rendered trace-off/humanise-off by both guards): unit tests +
+  per-agent AST-identity/differential proofs.
+- Every agent proved its file byte-identical: AST source-segment identity for verbatim
+  moves + large differential batteries for decomposed functions (HEAD-vs-refactored exact
+  output; e.g. solver_pair 500k, tempi 3.7M, objective 168k cases -- 0 mismatches).
+- Per batch: byte-identity guard + targeted tests green before each commit. 14 commits
+  on branch s/m008-retro (pilot + B1..B14).
+
+## Bob (perceptual)
+Nothing to hear: the engraved .note is byte-for-byte identical across every genre.
+A pure structural refactor changes no note/duration/octave/ordering -- no perceptual delta.
+
+## Chaz (architectural)
+Pure size/cohesion refactor. Each oversized module -> re-export facade over cohesive
+siblings; each oversized function -> <=30-SLOC helpers threading explicit kwargs+returns
+(no closure/mutation across boundaries), preserving evaluation + float-accumulation order.
+Public import surfaces unchanged, so no caller edited. The two DP solvers were excluded
+because inner-loop extraction is a measured perf regression, not a cohesion win. Two
+print-CLI tools excluded because M008 there collides with categorical L016.
+
+## Pending
+- Full suite (runtests.cmd): running as final regression gate vs 4 pre-existing baseline
+  failures (common_testing_builders, key_journey_resolver + sg_rhythm_enum filenames_unique
+  [pre-existing engine.py dup], prelude_evolved magnitude-rider).
+- Operator approval for master ff + maurice reconcile + worktree prune (2026-07-03 ruling).
+
 ## 2026-07-04 (23:31) — Structural dominant-pedal build + ta-da-DAAH cadence (846 ending, fix A/D)
 
 Branch s/leaping-heads. Operator ear-APPROVED the 846 ending on the mixed form;

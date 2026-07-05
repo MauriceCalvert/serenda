@@ -20,6 +20,7 @@ from common.domain import (
     SubjectZones,
 )
 from planner import arc_planner, cadence_planner, entry_planner, formal_planner
+from planner import entry_planner_build
 from planner.key_planner import (
     allocate_key_bars,
     dominant,
@@ -317,8 +318,10 @@ def check_irreducible_stretto_parallel_is_rejected_at_source(monkeypatch) -> Non
     # monkeypatch fixture restores the real candidate set at teardown even if an
     # assertion below fails (no try/except, L001); undo() restores it in-test
     # before the #0050 world section.
+    # _stretto_delay_candidates + _best_candidate_for_treatment now live in the
+    # entry_planner_build sibling (M008 split); patch where the name is looked up.
     monkeypatch.setattr(
-        entry_planner, "_stretto_delay_candidates",
+        entry_planner_build, "_stretto_delay_candidates",
         lambda canonical, subject_durations, metre: [canonical],
     )
     # Arm 1: pinned, the stretto candidate carries a parallel the
