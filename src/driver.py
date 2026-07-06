@@ -96,6 +96,11 @@ class ComposeResult:
     human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + target + mix)
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
+    # The resolved inputs, surfaced so an edge tool (the publisher) can re-engrave
+    # the SAME score with its own header/date without re-resolving the brief.
+    brief:      ResolvedBrief | None = None
+    scoring:    Scoring | None = None
+    tempo:      int | None = None
 
 
 def compose(
@@ -250,4 +255,7 @@ def compose(
         trace_path=trace_path,
         musicxml_path=paths.musicxml_path,
         lilypond_path=paths.lilypond_path,
+        brief=brief,
+        scoring=scoring,
+        tempo=tempo,
     )

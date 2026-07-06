@@ -37,6 +37,11 @@ htmlcov/
 # unanchored form silently swallowed src/output/ (the notation package).
 /output/
 
+# Published bundles (publisher/): the generated per-piece catalog under
+# publish/NNN_.../ holds large FLAC/PDF binaries -- generated output, not
+# source, like /output/. The publisher CODE (publisher/) IS tracked.
+/publish/
+
 # Portable FluidSynth + soundfont banks (lab HQ rendering; large binaries)
 fluidsynth/
 .git_commit_msg.tmp

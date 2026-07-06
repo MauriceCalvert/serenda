@@ -30,13 +30,22 @@ def engrave_score(
     section_marks: tuple[int, ...] = (),
     anacrusis: Fraction = Fraction(0),
     extended: bool = False,
+    composer: str | None = None,
+    composed_on: str | None = None,
 ) -> tuple[Path, Path]:
-    """Emit `<out_stem>.musicxml` and `<out_stem>.ly`; returns both paths."""
+    """Emit `<out_stem>.musicxml` and `<out_stem>.ly`; returns both paths.
+
+    `composer`/`composed_on` override the credit and date printed in the
+    header. Both None reproduce the corpus default (`NOTATION_COMPOSER` +
+    today's `yy/mm/dd`); the publisher passes "Serenda" and a Roman-month
+    date. The date stays formatted at this IO edge so the core is pure (A008).
+    """
+    when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
         total_bars=total_bars, tempo_bpm=tempo_bpm,
         section_marks=section_marks, anacrusis=anacrusis,
-        composed_on=date.today().strftime("%y/%m/%d"),
+        composed_on=when, composer=composer,
     )
     config = config_for(scoring)
     tags = resolve_layout(notes=stream, header=header, config=config)
