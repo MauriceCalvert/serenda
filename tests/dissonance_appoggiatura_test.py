@@ -53,6 +53,38 @@ def check_passing_tone_still_accepted() -> None:
     assert faults == [], f"accented passing tone must be accepted, got {faults}"
 
 
+# Both voices LEAP around the beat-3 dissonance -- so neither is a passing tone
+# (step in/out), a step resolution, or a pedal. Only the interval quality
+# (tritone vs seventh) then decides, isolating the tritone exemption.
+def _lower_leaping() -> list:
+    return [_n(57, Fraction(0), _Q, 1), _n(53, _Q, _Q, 1),
+            _n(60, Fraction(1, 2), _Q, 1), _n(53, Fraction(3, 4), _Q, 1)]
+
+
+def check_arpeggiated_tritone_accepted() -> None:
+    # Beat 3: upper F#5 over the bass C4 is a TRITONE, leapt into (C5->F#5) and
+    # out of (F#5->C5); the bass also leaps (F3->C4->F3). An arpeggiated
+    # dominant/diminished chord tone -- accepted. Real Bach arpeggiates the V7.
+    upper = [
+        _n(69, Fraction(0), _Q, 0), _n(72, _Q, _Q, 0),
+        _n(78, Fraction(1, 2), _Q, 0), _n(72, Fraction(3, 4), _Q, 0),
+    ]
+    faults = _check_strong_beat_dissonance(by_voice={0: upper, 1: _lower_leaping()}, metre=(4, 4))
+    assert faults == [], f"arpeggiated tritone (chord tone) must be accepted, got {faults}"
+
+
+def check_leapt_around_seventh_still_flagged() -> None:
+    # Identical shape, but Bb5 over C4 is a SEVENTH -- a harsh non-chord clash,
+    # not a chord tone. The exemption is narrowed to the tritone, so a
+    # leapt-around seventh (neither voice resolving) MUST stay flagged.
+    upper = [
+        _n(69, Fraction(0), _Q, 0), _n(72, _Q, _Q, 0),
+        _n(82, Fraction(1, 2), _Q, 0), _n(72, Fraction(3, 4), _Q, 0),
+    ]
+    faults = _check_strong_beat_dissonance(by_voice={0: upper, 1: _lower_leaping()}, metre=(4, 4))
+    assert len(faults) == 1, f"a leapt-around seventh must stay flagged, got {faults}"
+
+
 def check_suspension_still_accepted() -> None:
     # Beat 3 (strong): upper D5 is SUSTAINED into the beat (attacked on beat 2)
     # and resolves down by step to C5 -- a suspension, still legal.

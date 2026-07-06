@@ -23,6 +23,12 @@ from checker.piece_checker_timeline import (
     _pair_common_offsets,
 )
 
+# The tritone is the ONE dissonant interval class that is also a genuine chord
+# tone -- the defining interval of the dominant-seventh and diminished chords.
+# A tritone arpeggiated (leapt into AND out of) is that chord tone, not a
+# non-chord dissonance; seconds/sevenths leapt around stay flagged.
+_TRITONE_CLASS: int = 6
+
 
 def _check_strong_beat_dissonance(
     by_voice: dict[int, list[Note]],
@@ -75,6 +81,15 @@ def _check_pair_dissonance(
         lower_notes: list[Note] = a_notes if na.pitch <= nb.pitch else b_notes
         if _is_pedal_at(vnotes=lower_notes, position=t, bl=bl):
             continue
+        # Arpeggiated tritone: a dominant-seventh / diminished chord tone the
+        # ear hears as harmony, not a non-chord dissonance needing melodic
+        # treatment (real Bach arpeggiates the dominant seventh, BWV785). Narrow
+        # to the tritone -- a leapt-around SECOND or SEVENTH stays flagged.
+        if iv == _TRITONE_CLASS and (
+            _is_arpeggiated(vnotes=a_notes, position=t)
+            or _is_arpeggiated(vnotes=b_notes, position=t)
+        ):
+            continue
         ok: bool = (
             _dissonance_justified(vnotes=a_notes, position=t)
             or _dissonance_justified(vnotes=b_notes, position=t)
@@ -92,6 +107,24 @@ def _check_pair_dissonance(
             ),
         ))
     return faults
+
+
+def _is_arpeggiated(vnotes: list[Note], position: Fraction) -> bool:
+    """True if this voice LEAPS into AND out of its note at *position* over
+    contiguous neighbours -- an arpeggiation, so the note is a chord tone
+    (chords are outlined by leap; non-chord tones are approached or left by
+    step). Used only to spare an arpeggiated tritone (a chord tone)."""
+    idx: int | None = _note_index_at(vnotes=vnotes, position=position)
+    if idx is None or idx == 0 or idx + 1 >= len(vnotes):
+        return False
+    prv: Note = vnotes[idx - 1]
+    cur: Note = vnotes[idx]
+    nxt: Note = vnotes[idx + 1]
+    if prv.onset + prv.duration != cur.onset or nxt.onset != cur.onset + cur.duration:
+        return False
+    leapt_in: bool = abs(cur.pitch - prv.pitch) > PIECE_STEP_MAX_SEMITONES
+    leapt_out: bool = abs(nxt.pitch - cur.pitch) > PIECE_STEP_MAX_SEMITONES
+    return leapt_in and leapt_out
 
 
 def _dissonance_justified(
