@@ -127,7 +127,13 @@ def _render_arpeggio_span(
         notes=notes, spec=spec, bar_length=bar_length,
     )
     assert not stalls, (
-        "figuration bass stalled despite the computed-rhythm budget -- fix the "
-        f"budget/walk in rhythm_budget.py, not here (#0073): {stalls}"
+        f"figuration bass rhythm stalled -- {stalls}. These bars share one bass "
+        f"rhythm because their complement-band centre (bass budget - soprano "
+        f"count + harmonic tension) repeated and the band gave no width to vary "
+        f"the pattern -- common under a MINOR-key tension sweep (the soprano-led "
+        f"walk has no anti-stall lever; the bass-led walk does, via "
+        f"_TRADE_WALK_OSCILLATION). Fix feasibility at source in rhythm_budget.py "
+        f"(give the soprano-led walk a per-bar variety lever); do NOT relax the "
+        f"#0073 guard here."
     )
     return notes
