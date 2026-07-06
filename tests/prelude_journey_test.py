@@ -7,7 +7,7 @@ exact journeys and costs asserted here."""
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.engine_library import load_register
 from figuration.fortspinnung.head_space import enumerate_heads
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.journey import head_outline, navigability, project_journey

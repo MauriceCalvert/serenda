@@ -18,7 +18,7 @@ remain a later consumer (grammar R2). Pure and deterministic (A005/A008).
 from fractions import Fraction
 from typing import NamedTuple, Sequence
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 
 _UPPER_SEARCH_SEMITONES: int = 37  # 3 octaves: always holds 3 tones of any chord
 _BAR_WHOLE: Fraction = Fraction(1)  # the harpsichord drone grain (one 4/4 bar)

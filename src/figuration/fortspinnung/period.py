@@ -19,7 +19,7 @@ from figuration.fortspinnung.arch import arch_anchor
 from figuration.fortspinnung.bass import pedal_octave
 from figuration.fortspinnung.bass_engines import render_accompaniment
 from figuration.fortspinnung.dialogue import lead_is_high, render_dialogue_chord
-from figuration.fortspinnung.engine import Engine, EngineStep, RegisterProfile
+from figuration.fortspinnung.engine_library import Engine, EngineStep, RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.heads import HeadGesture

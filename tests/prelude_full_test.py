@@ -7,7 +7,7 @@ interior root-position home tonic; a copied-not-gated head would fail the gate."
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.full_prelude import (
     compose_full_prelude,
     gated_head,

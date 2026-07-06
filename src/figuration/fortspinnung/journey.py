@@ -10,7 +10,7 @@ return. Navigability (section 4c) is the journey's total click distance on
 the map -- the one number that couples a head's surface to its structure.
 """
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key, clicks

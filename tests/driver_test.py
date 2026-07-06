@@ -128,7 +128,10 @@ def _sidecar() -> dict:
         "tempo_bpm": 96,
         "bar_length": [1, 1],
         "home_key": "C",
-        "base_velocity": {"0": 84, "1": 72},
+        # In-window bases [62, 74] (the recalibrated harpsichord): a base above
+        # the ceiling is legitimately clamped, so it would not survive an
+        # intensity-0 no-op.
+        "base_velocity": {"0": 72, "1": 64},
         "phrases": [[0.0, 0.5, True]],
         "thematic_spans": [],
         "notes": [
@@ -145,7 +148,7 @@ def check_sidecar_replay_zero_intensity_is_mechanical() -> None:
     from driver import humanise_events_from_sidecar
 
     events = humanise_events_from_sidecar(_sidecar(), 0.0)
-    base = {0: 84, 1: 72}
+    base = {0: 72, 1: 64}   # matches _sidecar's in-window base_velocity
     for e in events:
         assert e.velocity == base[e.channel]
 

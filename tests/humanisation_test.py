@@ -3,7 +3,7 @@
 Each validator ships with a fixture it must reject: the profile guard
 rejects an inverted velocity window; humanise rejects a missing base
 velocity and a non-positive tempo. The behavioural checks pin the
-audible properties — strong beats louder, paired eighths swung
+audible properties -- strong beats louder, paired eighths swung
 long-short, output reproducible, velocities inside the instrument
 window, onsets non-negative and on the tick grid.
 """
@@ -250,7 +250,10 @@ def check_humanised_performance_differs_from_mechanical() -> None:
 
 def check_zero_intensity_leaves_the_notes_mechanical() -> None:
     profile = load_profile(instrument="harpsichord", style="baroque")
-    base = {0: 84, 1: 72}
+    # Bases must sit inside the harpsichord window [62, 74] (recalibrated to the
+    # Zell condition): "mechanical" = the base as the instrument can sound it, so
+    # a base above the ceiling is legitimately clamped and would not be a no-op.
+    base = {0: 72, 1: 64}
     notes = [
         _note(72, Fraction(0), Fraction(1, 8), voice=0),
         _note(60, Fraction(0), Fraction(1, 4), voice=1),

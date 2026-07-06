@@ -8,7 +8,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from figuration.fortspinnung.audition import events_to_midi_bytes
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.head_space import enumerate_heads
 from figuration.fortspinnung.journey import project_journey
 from figuration.fortspinnung.keys import Key

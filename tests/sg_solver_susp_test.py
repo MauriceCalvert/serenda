@@ -184,17 +184,20 @@ def check_susp_2bar_isolated() -> None:
     )
 
 
-def check_tied_suspension_is_r015_clean() -> None:
-    """#0037: the suspension the solver emits is a re-articulated equal-
-    pitch repeat -- prep struck on a weak beat, held note RE-struck on the
-    strong beat where it is dissonant, resolving down by step. Realised as
-    two attacks it is an unprepared_dissonance (the held note ATTACKS);
-    tie_suspensions merges the pair into one sustained note and R015 then
-    recognises the suspension. This is the realisation half of the fix
-    (the CS gate declined the un-tied surface). Falsifiable both ways: the
-    un-tied surface faults, the tied surface does not."""
+def check_tie_suspensions_merges_the_rearticulated_pair() -> None:
+    """#0037 realisation half: tie_suspensions collapses a re-articulated equal-
+    pitch pair -- prep struck on a weak beat, RE-struck on the strong beat where
+    it is dissonant, resolving down by step -- into ONE sustained note.
+
+    Was check_tied_suspension_is_r015_clean, which asserted the un-tied surface
+    is R015-flagged and the tied surface is not. That premise is dead: R015 now
+    accepts the un-tied form as an appoggiatura (down-step RESOLUTION, no approach
+    gate -- the operator-sanctioned Bach fix, 90ea83a), so the tie no longer
+    changes R015's verdict and the old falsifiability guard could never fire. The
+    tie's actual, still-live behaviour is the STRUCTURAL merge, pinned here;
+    R015's own appoggiatura acceptance is guarded by dissonance_appoggiatura_test.
+    Falsifiable: if the merge stops firing, the pair stays two notes."""
     from common.domain import Note
-    from checker.piece_checker import check_piece
     from theory.harmony import tie_suspensions
     q: Fraction = Fraction(1, 4)
     upper: list[Note] = [
@@ -208,16 +211,14 @@ def check_tied_suspension_is_r015_clean() -> None:
         Note(pitch=60, onset=Fraction(3, 4), duration=q, voice=1, degree=1),
     ]
     untied: list[Note] = upper + lower
-    faults_untied = check_piece(notes=untied, metre=(4, 4))
-    assert any(f.kind == "unprepared_dissonance" for f in faults_untied), (
-        "fixture vacuous: the re-articulated suspension is not flagged untied"
-    )
     tied: list[Note] = tie_suspensions(notes=untied, metre=(4, 4))
-    faults_tied = check_piece(notes=tied, metre=(4, 4))
-    assert not any(f.kind == "unprepared_dissonance" for f in faults_tied), (
-        f"tie did not clear the suspension: "
-        f"{[f.detail for f in faults_tied if f.kind == 'unprepared_dissonance']}"
+    # The two re-articulated 62s (onsets 1/4 and 1/2) become one sustained 62.
+    merged: list[Note] = [n for n in tied if n.voice == 1 and n.pitch == 62]
+    assert len(merged) == 1, f"the re-articulated 62 pair was not merged: {merged}"
+    assert merged[0].onset == Fraction(1, 4) and merged[0].duration == Fraction(1, 2), (
+        f"merged suspension has the wrong span: {merged[0]}"
     )
+    assert len(tied) == len(untied) - 1, "the merge should drop exactly one note"
 
 
 def check_susp_2bar_production_weights() -> None:

@@ -20,7 +20,7 @@ from fractions import Fraction
 
 import mido
 
-from figuration.fortspinnung.engine import head_selector, load_engine, load_register
+from figuration.fortspinnung.engine_library import head_selector, load_engine, load_register
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.heads import select_heads
 from figuration.fortspinnung.period import render_period

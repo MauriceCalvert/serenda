@@ -15,7 +15,7 @@ voice 1 the low; the running figure is in whichever the schedule assigns to lead
 from fractions import Fraction
 
 from figuration.fortspinnung.answer import render_answer
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.heads import HeadGesture

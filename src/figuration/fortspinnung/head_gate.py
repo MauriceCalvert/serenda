@@ -13,7 +13,7 @@ sings in (robustness excludes the best heads and forces uniformity).
 from fractions import Fraction
 from typing import NamedTuple
 
-from figuration.fortspinnung.engine import Engine, RegisterProfile
+from figuration.fortspinnung.engine_library import Engine, RegisterProfile
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.arch import arch_anchor
 from figuration.fortspinnung.heads import HeadGesture

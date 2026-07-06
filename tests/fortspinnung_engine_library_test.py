@@ -18,7 +18,7 @@ from figuration.fortspinnung.audition import (
     batch_midi_bytes,
     production_allowed,
 )
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.heads import select_heads
 from figuration.fortspinnung.period import render_period
 from figuration.fortspinnung.scale import step_below
@@ -71,7 +71,7 @@ def check_solo_opening_delays_the_second_voice() -> None:
 def check_engine_step_parser_rejects_faulty_yaml() -> None:
     """Validator falsifiability: the engine-step parser must reject malformed
     circle entries (external YAML is assumed faulty)."""
-    from figuration.fortspinnung.engine import parse_step
+    from figuration.fortspinnung.engine_library import parse_step
     step = parse_step("t", {"chord": 5, "bass": 7, "follow": True})
     assert step.degree == 5 and step.bass == 7 and step.follow
     assert parse_step("t", {"chord": 5}).bass is None
@@ -163,7 +163,7 @@ def check_all_engines_render_distinct_music() -> None:
     """Every engine in engines.yaml must load, render, and differ pairwise --
     an engine that reproduces another is inert data. Falsifiable: registering
     a duplicate circle trips the set-size check."""
-    from figuration.fortspinnung.engine import engine_names
+    from figuration.fortspinnung.engine_library import engine_names
     outs = {name: batch_midi_bytes(allowed_notes=production_allowed(),
                                    bass_intensity="broken", engine_name=name)
             for name in engine_names()}

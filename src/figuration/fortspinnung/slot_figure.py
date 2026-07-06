@@ -17,7 +17,7 @@ deterministic (A005).
 from dataclasses import dataclass
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.scale import scale_pcs
 

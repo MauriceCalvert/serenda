@@ -16,7 +16,7 @@ detected by the very predicate the invariant asserts.
 import math
 
 from figuration.fortspinnung.arch import arch_anchor
-from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.engine_library import load_register
 
 _REG = load_register("low")
 # Plan lengths that span the shipped range: a short planner batch (~20 chords)

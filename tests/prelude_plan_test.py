@@ -7,7 +7,7 @@ connector escape."""
 
 import pytest
 
-from figuration.fortspinnung.engine import load_engine
+from figuration.fortspinnung.engine_library import load_engine
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.plan import compile_connector, compile_prelude
 from figuration.fortspinnung.plan_data import load_connector, load_ending_lock

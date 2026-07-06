@@ -11,7 +11,7 @@ the bare two-note close), the pedal bass must resolve 5->1 at the arrival, and
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.engine_library import load_register
 from figuration.fortspinnung.forms_load import load_form
 from figuration.fortspinnung.full_prelude import _lengthen_pedal, compose_full_prelude
 from figuration.fortspinnung.keys import Key

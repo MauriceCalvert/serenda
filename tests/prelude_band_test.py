@@ -90,7 +90,7 @@ def check_density_band_selects_the_calm_family() -> None:
     _ev, _plan, head, _end = compose_full_prelude(
         home=_C, voiced=False, bass_climax=True, applied=True,
         form=load_form("concert"), final_repeats=1, seed=42)
-    from figuration.fortspinnung.engine import load_engine, load_register
+    from figuration.fortspinnung.engine_library import load_engine, load_register
     from figuration.fortspinnung.full_prelude import grand_journey
     from figuration.fortspinnung.head_gate import walk_metrics
     reg = load_register("concert")

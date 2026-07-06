@@ -7,7 +7,7 @@ bridge motors -- parsed through the engine module's public YAML seam."""
 
 from dataclasses import dataclass
 
-from figuration.fortspinnung.engine import EngineStep, parse_step, yaml_section
+from figuration.fortspinnung.engine_library import EngineStep, parse_step, yaml_section
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ recipe is falsifiable without a file (fortspinnung_forms_test).
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.forms_legality import validate_form_engines
 from figuration.fortspinnung.forms_recipe import PreludeForm, Station
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure

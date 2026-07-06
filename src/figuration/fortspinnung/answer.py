@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from checker.piece_checker import is_parallel_perfect_pair
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder
 

@@ -15,7 +15,7 @@ same three failure classes must still be rejected -- proven falsifiable below.""
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.head_gate import (
     DISTINCT_FLOOR,
     TURNS_FLOOR,

@@ -15,7 +15,7 @@ from fractions import Fraction
 
 import pytest
 
-from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.engine_library import load_register
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.full_prelude import compose_full_prelude
 from figuration.fortspinnung.heads import HeadGesture

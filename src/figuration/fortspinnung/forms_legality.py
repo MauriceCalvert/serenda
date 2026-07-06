@@ -12,7 +12,7 @@ compile_prelude) stay the exact runtime gate for direct callers; this module
 refuses a bad recipe at the data seam instead of at compose time.
 """
 
-from figuration.fortspinnung.engine import Engine, load_engine
+from figuration.fortspinnung.engine_library import Engine, load_engine
 from figuration.fortspinnung.forms_recipe import PreludeForm
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.scale import degree_pc

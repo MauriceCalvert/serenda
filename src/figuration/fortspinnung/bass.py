@@ -24,7 +24,7 @@ good"; the intensity scale supersedes it.)
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, seat_on_pc
 from figuration.fortspinnung.voicing import Spread

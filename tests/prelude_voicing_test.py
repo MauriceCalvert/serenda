@@ -14,7 +14,7 @@ from fractions import Fraction
 import pytest
 
 from figuration.fortspinnung.audition import events_to_midi_bytes
-from figuration.fortspinnung.engine import load_register
+from figuration.fortspinnung.engine_library import load_register
 from figuration.fortspinnung.full_prelude import compose_full_prelude
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.prelude import step_spans

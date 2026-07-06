@@ -11,7 +11,7 @@ wrong-length engine list, and a final circle that does not close on degree 1.
 import pytest
 
 from composition_model.fortspinnung_plan import compose_tower, prelude_form
-from figuration.fortspinnung.engine import Engine, EngineStep, load_engine, load_register
+from figuration.fortspinnung.engine_library import Engine, EngineStep, load_engine, load_register
 from figuration.fortspinnung.forms_legality import can_bend, validate_leg
 from figuration.fortspinnung.forms_load import load_form
 from figuration.fortspinnung.forms_parse import parse_form

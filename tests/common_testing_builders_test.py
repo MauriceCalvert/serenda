@@ -29,7 +29,7 @@ from common.domain import (
 from cadence.cadence_policy import CadencePolicy
 from cadence.cadence_renderer import CadenceTemplate
 from episode.figure_select import Figure
-from episode.solver_types import SolverConfig
+from episode.solver_types import SolverConfig, SolverResult
 from forces.playability import ActuatorReach, InstrumentReach, StringGeometry
 from humanisation.profile import HumanisationProfile
 from humanisation.target import RenderTarget
@@ -61,6 +61,7 @@ def check_every_builder_constructs_its_declared_dto() -> None:
         (db.a_plan(), FormalPlan),
         (sb.a_figure(), Figure),
         (sb.a_solver_config(), SolverConfig),
+        (sb.a_solver_result(), SolverResult),
         (sb.a_cadence_policy(), CadencePolicy),
         (sb.a_cadence_template(), CadenceTemplate),
         (sb.a_profile(), HumanisationProfile),

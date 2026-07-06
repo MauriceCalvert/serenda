@@ -10,7 +10,7 @@ reconciliation of spun figure vs strong-beat consonance the spec calls out.
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.heads import HeadGesture
 
 

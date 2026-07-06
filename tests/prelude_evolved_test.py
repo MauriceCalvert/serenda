@@ -19,7 +19,7 @@ surface (dialogue forbids slot riders).
 
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.figure import ride_figure
 from figuration.fortspinnung.forms_load import load_form
 from figuration.fortspinnung.full_prelude import compose_full_prelude

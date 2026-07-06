@@ -13,7 +13,7 @@ from fractions import Fraction
 
 import pytest
 
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.period import step_chord
 from figuration.fortspinnung.plan import compile_prelude

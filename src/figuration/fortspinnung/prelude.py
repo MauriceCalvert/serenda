@@ -15,7 +15,7 @@ the WHOLE plan."""
 from fractions import Fraction
 
 from figuration.fortspinnung.arch import arch_anchor, bass_widen_drop
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.period import (

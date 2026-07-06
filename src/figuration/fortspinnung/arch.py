@@ -13,7 +13,7 @@ deterministic (A005). Split from period.py so each stays within M008.
 
 import math
 
-from figuration.fortspinnung.engine import RegisterProfile
+from figuration.fortspinnung.engine_library import RegisterProfile
 
 
 def _arch_shape(i: int, steps: int, peak: int | None, plateau: int | None) -> float:

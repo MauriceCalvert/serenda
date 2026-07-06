@@ -22,7 +22,7 @@ with no code change.
 import random
 from fractions import Fraction
 
-from figuration.fortspinnung.engine import EngineStep, load_engine, load_register
+from figuration.fortspinnung.engine_library import EngineStep, load_engine, load_register
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.forms_load import load_form
 from figuration.fortspinnung.forms_recipe import PreludeForm

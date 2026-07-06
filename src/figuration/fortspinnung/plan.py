@@ -15,7 +15,7 @@ final V7 makes the single arrival (the held-tonic close the executor appends).
 
 from dataclasses import dataclass, replace
 
-from figuration.fortspinnung.engine import Engine, EngineStep
+from figuration.fortspinnung.engine_library import Engine, EngineStep
 from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.plan_data import Connector
 from figuration.fortspinnung.scale import degree_pc

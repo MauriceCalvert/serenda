@@ -12,7 +12,7 @@ audition MIDI path (audition.events_to_midi_bytes)."""
 from fractions import Fraction
 
 from figuration.fortspinnung.audition import AUDITION_KEYS, BATCH_GAP, events_to_midi_bytes
-from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.engine_library import load_engine, load_register
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.head_gate import good_keys
 from figuration.fortspinnung.head_space import enumerate_heads
