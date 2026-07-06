@@ -95,8 +95,8 @@ mentions do not count as consumers.
 
 | file | what it is | consumers | status |
 |---|---|---|---|
-| `briefs/v1_freude_c.yaml` | The C major calibration brief (seeds 42/7/13 in batches). | compose_cli (operator-invoked) | LIVE |
-| `briefs/v1_2_klage_am.yaml` | The A minor calibration brief (seeds 99/2026). | compose_cli | LIVE |
+| `briefs/v1_freude_c.yaml` | The C major calibration brief (seeds 42/7/13 in batches). | compose.py (operator-invoked) | LIVE |
+| `briefs/v1_2_klage_am.yaml` | The A minor calibration brief (seeds 99/2026). | compose.py | LIVE |
 | `tools/lab/manifest.yaml` | The lab's curated knob manifest (other session's domain — not touched by pipeline work). | lab_core | LIVE (lab) |
 | `docs/Tier6_Reference/andante/**` | Frozen Andante salvage (archetypes, figurations, energy, arcs, cpe_bach_rules, ...). Reference only; the diminution table was already ported (extended) into data/figuration. See its README before mining. | none by design | FROZEN REFERENCE |
 

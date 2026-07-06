@@ -1,5 +1,119 @@
 # Completed
 
+## 2026-07-06 (17:06) — Rename compose_cli.py -> compose.py; --home-key minor='m' + allow flats
+
+Operator 2026-07-06: (1) rename tools/compose_cli.py -> tools/compose.py;
+(2) make the minor-key syntax obvious in the prompt feedback; (3) "allow Eb here"
+(accept flats).
+
+Changes:
+- git mv tools/compose_cli.py -> tools/compose.py (+ tests/compose_cli_test.py ->
+  tests/compose_test.py, import updated, logger renamed "compose_cli"->"compose").
+  Live refs swept (README, examples/README, index.md, docs/Tier4+5, phasea/b/b2,
+  todo.md, publisher/_paths, solve_pool, base.py + fortspinnung_model comments,
+  driver_test docstring). Archives + completed.md history left as the record.
+- --home-key help + docstring now make MINOR obvious: MAJOR = bare note
+  (C, Eb, F#), MINOR = append 'm' (Am, Ebm, F#m). New _assert_home_key validates
+  the flag at entry against theory.harmony_scale.KEY_PC (sharps AND flats) with a
+  message that names the 'm'=minor rule -- catches the silent-bad-key footgun
+  (a bad key used to compose a wrong piece silently).
+- "allow Eb": KEY_PC already carries flats, so the CLI accepts them. But
+  fortspinnung's key_from_name had a PRIVATE sharp-only _PC_OF_NAME that threw
+  "use sharp notation" on flats. Switched it to reuse parse_key/KEY_PC (A007: no
+  duplicate note table) so Eb/Ebm actually compose in fortspinnung. Pitch-class
+  based, so Eb engraves as D# -- audibly Eb (operator judges by ear).
+
+Verified:
+- tests/compose_test.py 12/12 (incl. flats accepted, garbage rejected); broad
+  batch 97 passed, 1 PRE-EXISTING unrelated red (driver_test sidecar velocity).
+- fortspinnung: Ebm now composes (was rejected); Eb major 21 bars 0 errors;
+  sharp C/42 .note BYTE-IDENTICAL to golden (sharps unaffected).
+- --home-key H fails loud with the obvious rule message.
+- Found separately: prelude+minor fails ("figuration bass stalled") -- a
+  pre-existing engine limit, not this change.
+
+PENDING: runtests.cmd + lawcheck (flagged). Awaiting operator commit approval.
+
+## 2026-07-06 (16:50) — fortspinnung self-sizes: model ignores total_bars, other genres use it
+
+Operator ruling 2026-07-06: "fortspinnung naturally has N bars, it ignores
+total_bars. other genres will use total_bars." (Dropped the earlier grow-to-
+target idea as over-engineering.)
+
+Root cause the generic path exposed: when total_bars is None, formal_planner
+SEED-DRAWS from GENRE_BARS_RANGE -- fortspinnung's (30,40) drew 32, so the
+inline compose_cli / publisher framed 32 bars (11 empty trailing) around a
+21-bar tour. The canonical entry (compose_fortspinnung) dodged this by pre-
+computing 21 and passing it explicitly -- a caller-side patch, not a fix.
+
+Fix -- the model decides its own length (registry dispatch, A001, no branch):
+- CompositionModel.resolve_total_bars(brief, requested) -> int|None, DEFAULT
+  IDENTITY (base.py): every bar-planned genre honours the request (explicit, or
+  None -> planner seed-draws) unchanged.
+- FortspinnungModel overrides it to return emergent_total_bars(brief) (the spun
+  tour's own bar count), IGNORING requested.
+- emergent_total_bars() added to fortspinnung_plan.py -- the ONE source (was
+  duplicated in fortspinnung_compose.fortspinnung_total_bars, now deleted).
+- driver.compose calls total_bars = model.resolve_total_bars(...) once, before
+  planning, so EVERY entry point (compose_cli, publisher, compose_fortspinnung)
+  gets the tour's true length.
+- compose_fortspinnung no longer precomputes/passes total_bars (dead code gone).
+- Doc drift fixed in lockstep: fortspinnung_model/plan/compose docstrings,
+  formal_planner fortspinnung comment, compose_cli --bars help + inline example.
+
+Verification (pipeline, C/seed 42):
+- Fortspinnung now 21 bars from ALL entry points: inline no --total-bars (was
+  32!), inline --total-bars 32 (ignored), audition, publish -- all 21, and .note
+  + score .mid BYTE-IDENTICAL to the pre-change audition golden.
+- Bar-planned unaffected: prelude --total-bars 16 -> 16; no --bars -> seed-draw 32.
+- Publish self-sizes with NO --total-bars -> 002_Fortspinnung_C_Major, 21 bars,
+  full bundle incl .brief.
+- Tests: tests/fortspinnung_selfsize_test.py (3) + compose_cli_test (8) green;
+  seam_contract/driver/formal_planner/fortspinnung_*/prelude_* batch 73 passed,
+  1 PRE-EXISTING unrelated red (driver_test check_sidecar_replay_zero_intensity_
+  is_mechanical: humanisation velocity 74 vs 84 -- fails identically on unmodified
+  main; not touched by this change).
+
+Bob: composed music byte-identical to the ear-approved fortspinnung_C_42; no new
+perceptual surface. Chaz: length is now a clean pre-plan model seam; the caller-
+side precompute duplication is gone. PENDING: runtests.cmd + lawcheck (flagged).
+
+## 2026-07-06 (16:27) — compose_cli: inline --genre brief + total_bars (fixes --publish/.brief for fortspinnung)
+
+Operator hit: `fortspinnung_audition.py --publish` is refused (that tool never
+had --publish) and so no .brief. Redirected to the canonical generic path:
+drive compose_cli.py directly with genre/seed/home_key/total_bars + --publish.
+
+Change (tools/compose_cli.py, +60/-8; tests/compose_cli_test.py new):
+- positional brief YAML is now OPTIONAL (nargs="?"); compose inline from
+  --genre (+ optional --home-key/--home, --seed, --total-bars/--bars).
+- new _brief_dict_from_args: EITHER a YAML file OR an inline --genre triple,
+  exactly one source; both/neither/missing-file/non-mapping-YAML all fail loud
+  (defensive against faulty external data). Seed stays owned by the per-seed loop.
+- --bars gains the --total-bars alias; --home-key gains --home.
+- No genre special-casing (A001): the CLI stays generic; the operator owns
+  total_bars, and a too-short value trips the model's own assert (fail-loud, no
+  silent orphaned tail).
+
+Verification (pipeline run, seed 42, C):
+- 8/8 targeted tests green (tests/compose_cli_test.py).
+- Inline `--genre fortspinnung --home-key C --seed 42 --total-bars 21` produces a
+  .note AND score .mid BYTE-IDENTICAL to the canonical fortspinnung_audition
+  render. Correctness bar met: the inline invocation composes the same piece.
+- `--publish` now accepted and runs end-to-end: bundle
+  publish/001_Fortspinnung_C_Major/ with .brief (the missing file), FLAC
+  (Werckmeister-III/415, 0.35, Zell), PDF, MusicXML, .note/.mid/.human.mid,
+  .humanise.json, .trace. 0 hard faults.
+
+Note (not filed): fortspinnung with total_bars OMITTED over-sizes to 32 bars
+(11 empty trailing bars) instead of the tour's 21 -- the generic planner default,
+harmless-but-wrong. fortspinnung's canonical entries always pass total_bars; the
+--bars help now flags it as required for emergent-length genres.
+
+PENDING: runtests.cmd + lawcheck (flagged, not run per operator standing rule).
+Bob/Chaz: composed surface byte-identical to the prior-auditioned fortspinnung_C_42,
+so no new perceptual surface; the change is entry-point only.
+
 ## 2026-07-06 (15:54) — Prelude counterpoint pass: seed 42 formally passes (0 hard faults)
 
 **Session outcome.** Branch s/prelude-plan-cont. The concert prelude seed 42

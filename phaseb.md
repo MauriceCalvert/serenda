@@ -111,7 +111,7 @@ byte-identical**, so it lands normally (no ear-gate on the notes, only the mix).
 ## Ground-truth repro
 
 ```
-python tools/compose_cli.py briefs/sinfonia_probe.yaml --out <scratch> --mechanical
+python tools/compose.py briefs/sinfonia_probe.yaml --out <scratch> --mechanical
 ```
 sinfonia C, seed 42. `.note` CSV = `offset,midi,duration,track,bar,beat,pitch`
 (track = voice). `.trace` reports per-section per-voice note counts + figure

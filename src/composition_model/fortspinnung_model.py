@@ -10,8 +10,9 @@ tower is not edited. The single PAC is the tower's own close (in render_body's
 events), so plan_spine returns zero SHARED cadences -- legal because
 build_sections runs the fortspinnung coverage invariant, not the figuration one
 (which requires a shared final PAC). The emergent tour length is reconciled with
-the bar-centric planner by pre-computing total_bars in the driver-entry
-(tools/fortspinnung_compose.py); the seams assert the passed total_bars covers it.
+the bar-centric planner by SELF-SIZING: resolve_total_bars returns the tour's own
+bar count (ignoring any requested total_bars), which the driver feeds the planner
+before it plans, so the frame always matches the tour from every entry point.
 """
 
 from fractions import Fraction
@@ -28,7 +29,11 @@ from common.domain import (
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.fortspinnung_grid import build_grid
-from composition_model.fortspinnung_plan import TowerRender, render_tower
+from composition_model.fortspinnung_plan import (
+    TowerRender,
+    emergent_total_bars,
+    render_tower,
+)
 from composition_model.fortspinnung_render import events_to_notes
 from composition_model.fortspinnung_sections import (
     figurations,
@@ -72,6 +77,19 @@ class FortspinnungModel(CompositionModel):
     ) -> None:
         return None
 
+    # --- Seam 2 (pre): length (self-size, ignore total_bars) -----------------
+
+    def resolve_total_bars(
+        self, *, brief: ResolvedBrief, requested: int | None,
+    ) -> int:
+        """Fortspinnung self-sizes: its length is the spun tour's, not the
+        caller's. IGNORING ``requested`` makes every entry point -- the generic
+        compose.py, the publisher, compose_fortspinnung -- frame the tour's true
+        length, never a seed-drawn or passed value that would pad an empty tail
+        (operator ruling 2026-07-06: fortspinnung has a natural N bars and
+        ignores total_bars)."""
+        return emergent_total_bars(brief)
+
     # --- Seam 3a: content ----------------------------------------------------
 
     def generate_pair(
@@ -91,8 +109,9 @@ class FortspinnungModel(CompositionModel):
         tr: TowerRender = render_tower(brief)
         assert total_bars * bl >= tr.end, (
             f"total_bars {total_bars} ({total_bars * bl} WN) is shorter than the "
-            f"tour's {tr.end} WN -- compose fortspinnung via compose_fortspinnung(), "
-            f"which pre-computes total_bars from the emergent length"
+            f"tour's {tr.end} WN -- fortspinnung self-sizes via resolve_total_bars() "
+            f"(the driver calls it before planning); this fails only if the planner "
+            f"was fed a smaller total_bars directly"
         )
         kj: list[tuple[int, str]] = key_journey(tr.plan, tr.onsets, total_bars, bl)
         # Zero SHARED cadences: the tour's own close is the single PAC (render_body).

@@ -39,8 +39,8 @@ offset,midi,duration,track,bar,beat,pitch
 ## Regenerating these
 
 ```
-python tools/compose_cli.py briefs/v1_freude_c.yaml --seed 42 --seed 7 --seed 13 --out output/freude
-python tools/compose_cli.py briefs/v1_2_klage_am.yaml --seed 99 --seed 2026 --out output/klage
+python tools/compose.py briefs/v1_freude_c.yaml --seed 42 --seed 7 --seed 13 --out output/freude
+python tools/compose.py briefs/v1_2_klage_am.yaml --seed 99 --seed 2026 --out output/klage
 ```
 
 Same brief + same seed = byte-identical output, every time. (One

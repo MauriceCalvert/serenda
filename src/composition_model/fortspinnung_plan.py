@@ -11,6 +11,7 @@ composition_model -> fortspinnung); the run is deterministic per (home, seed)
 (A005), so the three seams that call it independently agree.
 """
 
+import math
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -22,6 +23,7 @@ from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key, key_from_name
 from figuration.fortspinnung.plan import PlanStep
 from figuration.fortspinnung.prelude import step_spans
+from theory.metre import bar_length
 
 # The fortspinnung genre's prelude recipes (forms.yaml), BOTH ear-approved
 # equals (operator 2026-07-05: "all 3 are nice, i can't say X is better than
@@ -46,8 +48,8 @@ def compose_tower(home: Key, seed: int) -> tuple[
     list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction,
 ]:
     """The wrapper's one fortspinnung tower call -- kept in ONE place so
-    render_tower and the total_bars pre-compute (fortspinnung_compose) stay in
-    sync. bass_climax (fix A) + applied (fix C) + voiced=False (2-voice, finding
+    render_tower and emergent_total_bars stay in sync. bass_climax (fix A) +
+    applied (fix C) + voiced=False (2-voice, finding
     0128); the seed picks the FORM (prelude_form) and, within it, the
     gate-passing head -- a different seed is a different prelude, down to the
     harmonic gait of its legs."""
@@ -85,3 +87,13 @@ def render_tower(brief: ResolvedBrief) -> TowerRender:
     return TowerRender(
         events=events, plan=plan, onsets=tuple(onsets), spans=spans, end=end,
     )
+
+
+def emergent_total_bars(brief: ResolvedBrief) -> int:
+    """The whole-bar count the spun tour occupies (rounded up) -- fortspinnung's
+    OWN length, emergent from (home_key, seed). The model self-sizes to this and
+    IGNORES any requested total_bars (operator ruling 2026-07-06: fortspinnung
+    naturally has N bars; other genres use total_bars). One source: every seam
+    (FortspinnungModel.resolve_total_bars, the plan_spine coverage assert) reads
+    the same number, so the frame can never diverge from the tour it holds."""
+    return math.ceil(render_tower(brief).end / bar_length(metre=brief.metre))

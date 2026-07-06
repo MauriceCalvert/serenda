@@ -1,6 +1,6 @@
 """Fast unit tests for the driver's pure helpers.
 
-The full compose() path is exercised by tools/compose_cli.py (its
+The full compose() path is exercised by tools/compose.py (its
 output is the v1 deliverable batch); generate() is far too slow for a
 per-commit end-to-end test here.
 """

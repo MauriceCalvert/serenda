@@ -177,6 +177,13 @@ def compose(
         brief=brief, tracer=tracer,
     )
 
+    # The model decides its own plan length (registry dispatch, not a branch):
+    # the default honours the requested total_bars (explicit, or None -> the
+    # planner seed-draws), but a model whose length is EMERGENT (fortspinnung's
+    # spun tour) self-sizes and ignores the request. Resolved here, once, so the
+    # frame matches the body from every entry point (operator ruling 2026-07-06).
+    total_bars = model.resolve_total_bars(brief=brief, requested=total_bars)
+
     plan: FormalPlan = formal_planner.plan(
         brief=brief,
         pair=pair,

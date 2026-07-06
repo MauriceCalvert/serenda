@@ -8,6 +8,8 @@ at its relative major's position (Am=0, Em=1, Dm=-1).
 
 from typing import NamedTuple
 
+from theory.harmony_scale import parse_key
+
 # Sharps (positive) / flats (negative) of each MAJOR tonic pitch class, i.e.
 # the tonic's position on the map: pc = (7 * index) mod 12, index in -5..6.
 _MAJOR_FIFTHS_INDEX: dict[int, int] = {
@@ -46,19 +48,12 @@ def dominant_pc(key: Key) -> int:
     return (key.pc + _DOMINANT_OFFSET) % 12
 
 
-_PC_OF_NAME: dict[str, int] = {
-    "C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5,
-    "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11,
-}
-
-
 def key_from_name(name: str) -> Key:
-    """Parse a CLI key name into a Key: a note name (sharp notation only, per
-    the project convention -- 'C', 'F#', 'A#') optionally suffixed 'm' for
-    minor ('Am', 'F#m'). Defensive: an unknown name throws at source."""
-    minor = name.endswith("m")
-    pc_name = name[:-1] if minor else name
-    assert pc_name in _PC_OF_NAME, (
-        f"unknown key name {name!r} -- use sharp notation like C, F#, Am, F#m"
-    )
-    return Key(_PC_OF_NAME[pc_name], "minor" if minor else "major")
+    """Parse a key name into a Key via the shared theory parser: a note name,
+    sharp OR flat ('C', 'F#', 'Eb'), optionally suffixed 'm' for minor ('Am',
+    'F#m', 'Ebm'). The map math is pitch-class based, so a flat resolves to the
+    same Key as its sharp enharmonic (Eb == D#). Defensive: an unknown name
+    throws at source (parse_key). One key vocabulary across the engine -- no
+    private note table to drift from theory.harmony_scale.KEY_PC (A007)."""
+    pc, mode = parse_key(name)
+    return Key(pc, mode)

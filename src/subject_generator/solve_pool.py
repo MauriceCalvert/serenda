@@ -12,7 +12,7 @@ faster (the solve is ~97% GIL-released C++).
 One bounded pool shared across both searches keeps concurrent solves at most
 one-over-the-cores (the two searches never overlap: the continuation generator
 is paused at each yield while the per-candidate countersubject search runs). A
-multi-seed batch (``compose_cli``'s ProcessPool) sets ``SERENDA_CS_SOLVE_WORKERS``
+multi-seed batch (``compose.py``'s ProcessPool) sets ``SERENDA_CS_SOLVE_WORKERS``
 lower so the per-process pools do not oversubscribe the shared machine.
 """
 
@@ -23,8 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 from subject_generator.solver import SolverContext, solve_pitch_sequence
 
 # Default one worker per core; the env override lets a multi-seed batch divide
-# the cores across its seed-processes (see compose_cli). The name keeps the
-# historical ``CS`` spelling -- it is the same knob compose_cli already sets.
+# the cores across its seed-processes (see compose.py). The name keeps the
+# historical ``CS`` spelling -- it is the same knob compose.py already sets.
 SOLVE_WORKERS: int = max(
     1, int(os.environ.get("SERENDA_CS_SOLVE_WORKERS", os.cpu_count() or 1))
 )

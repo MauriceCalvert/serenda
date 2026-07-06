@@ -222,7 +222,7 @@ resolver with `check_layout` REJECT battery, MusicXML 4.0 backend (one
 braced part / two staves / divisions 96 / exact backup arithmetic) and the
 direct LilyPond backend (manual beams + stem beam counts, `!`/`?` glyphs,
 `\change Staff` cross-staff). Wired into `driver.compose` behind the opt-in
-`notation` flag (`compose_cli --notation`); corpus paths byte-untouched by
+`notation` flag (`compose.py --notation`); corpus paths byte-untouched by
 default. Both external oracles pass on all four in-scope genres (LilyPond
 2.24.4 compile, MuseScore 3 PDF export). Remaining named deferrals live in
 the spec's sections 12/14: reference-image diff battery, contracted-engraver

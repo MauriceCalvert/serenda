@@ -119,6 +119,23 @@ class CompositionModel(ABC):
     ) -> GeneratedSubjectPair | None:
         """Generate the subject pair (imitative) or None (no subject)."""
 
+    # --- Seam 2 (pre): length ------------------------------------------------
+
+    def resolve_total_bars(
+        self, *, brief: ResolvedBrief, requested: int | None,
+    ) -> int | None:
+        """The effective plan length for this model, decided BEFORE the planner.
+
+        Default is IDENTITY: honour the caller's ``total_bars`` -- an explicit
+        brief/CLI value, or ``None`` so ``formal_planner`` seed-draws the genre's
+        breathing room. A model whose length is EMERGENT (fortspinnung's spun
+        tour) overrides this to SELF-SIZE and ignore ``requested`` (operator
+        ruling 2026-07-06: fortspinnung naturally has N bars and ignores
+        total_bars; other genres use it). The driver calls this once, so every
+        entry point (compose_fortspinnung, the generic compose.py, the
+        publisher) gets the same length."""
+        return requested
+
     # --- Seam 2a: spine ------------------------------------------------------
 
     def plan_spine(

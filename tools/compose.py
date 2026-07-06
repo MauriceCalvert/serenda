@@ -1,11 +1,24 @@
-"""Compose pieces from a brief YAML.
+"""Compose pieces from a brief YAML, or inline from --genre.
 
 Usage:
-    python tools/compose_cli.py briefs/v1_freude_c.yaml [--seed N ...]
+    python tools/compose.py briefs/v1_freude_c.yaml [--seed N ...]
         [--out output/v1] [--tempo 96] [--bars N]
 
-One piece per seed; with no --seed the brief's own seed is used.
-Exit code is the total hard-fault count across the batch.
+    # inline -- no brief file, the fields come from flags:
+    python tools/compose.py --genre fortspinnung --home-key C \
+        --seed 42 --publish
+
+    # a MINOR home key -- append 'm' (sharps or flats both work):
+    python tools/compose.py --genre prelude --home-key Ebm --publish
+
+The brief is EITHER a YAML file (positional) OR an inline --genre (with optional
+--home-key / --seed / --total-bars); a minimal genre+home_key+seed triple
+resolves fully against the genre file. --home-key takes a MAJOR key as the bare
+letter (C, Eb, F#) and a MINOR key with a trailing 'm' (Am, Ebm, F#m); sharp or
+flat spellings both resolve. --total-bars sizes the bar-planned genres;
+a genre whose length is emergent (fortspinnung's spun tour) self-sizes and IGNORES
+it. One piece per seed; with no --seed the brief's own seed is used (42 inline).
+Exit code is the total hard-fault count across the batch (0 for --publish).
 """
 
 import argparse
@@ -24,9 +37,10 @@ sys.path.insert(0, str(_ROOT))  # so `import publisher` resolves for --publish
 
 from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
 from driver import compose  # noqa: E402
+from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-_logger: logging.Logger = logging.getLogger("compose_cli")
+_logger: logging.Logger = logging.getLogger("compose")
 
 
 class _SeedTask(NamedTuple):
@@ -117,16 +131,81 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     return 0
 
 
+def _assert_home_key(key: str) -> None:
+    """Reject a malformed --home-key at the entry point, with a message that
+    names the rule. The resolver silently tolerates a bad root, so catch it here:
+    MAJOR is the bare note (C, Eb, F#), MINOR appends 'm' (Am, Ebm, F#m); 'auto'
+    lets the seed draw one. Sharps and flats both resolve (KEY_PC carries both);
+    only a non-note root (H, Xb, a bare 'm') is refused."""
+    if key == "auto":
+        return
+    root: str = key[:-1] if (key.endswith("m") and len(key) > 1) else key
+    assert root in KEY_PC, (
+        f"--home-key {key!r} is not a key. MAJOR = the bare note (C, Eb, F#); "
+        f"MINOR = append 'm' (Am, Ebm, F#m). Valid roots: "
+        f"{', '.join(sorted(KEY_PC))}"
+    )
+
+
+def _brief_dict_from_args(args: argparse.Namespace) -> dict:
+    """The brief to compose: EITHER a YAML file (positional ``brief``) OR an
+    inline ``--genre`` triple built from flags -- exactly one source. Both, or
+    neither, is ambiguous and fails loud; a YAML that is not a mapping (a list, a
+    scalar) is rejected before it reaches the resolver (external data is faulty
+    until proven otherwise). Seed is not set here -- the per-seed loop injects
+    it, so it stays the single owner of the seed."""
+    from_file: bool = args.brief is not None
+    from_flags: bool = args.genre is not None
+    assert from_file != from_flags, (
+        "provide EITHER a brief YAML path OR --genre (with optional "
+        "--home-key / --seed / --total-bars), not both and not neither"
+    )
+    if from_file:
+        assert args.brief.exists(), f"Brief not found: {args.brief}"
+        with args.brief.open(encoding="utf-8") as fh:
+            loaded: object = yaml.safe_load(fh)
+        assert isinstance(loaded, dict), (
+            f"brief {args.brief} must be a YAML mapping (genre: ...), "
+            f"got {type(loaded).__name__}"
+        )
+        return loaded
+    brief: dict = {"genre": args.genre}
+    if args.home_key is not None:
+        _assert_home_key(args.home_key)
+        brief["home_key"] = args.home_key
+    return brief
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Serenda composition driver")
-    parser.add_argument("brief", type=Path)
+    parser.add_argument(
+        "brief", type=Path, nargs="?", default=None,
+        help="brief YAML path; omit it and pass --genre to compose inline",
+    )
+    parser.add_argument(
+        "--genre", default=None,
+        help="compose inline from this genre instead of a brief file "
+             "(e.g. fortspinnung, prelude, minuet); mutually exclusive with a "
+             "brief file",
+    )
+    parser.add_argument(
+        "--home-key", "--home", dest="home_key", default=None, metavar="KEY",
+        help="home key for --genre. MAJOR = the bare letter (C, Eb, F#); "
+             "MINOR = append 'm' (Am, Ebm, F#m). Sharps or flats both work. "
+             "Default: seed-drawn from the affect's key set",
+    )
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
     parser.add_argument(
         "--tempo", type=int, default=None,
         help="override playback tempo (BPM); default uses the genre's tempo",
     )
-    parser.add_argument("--bars", type=int, default=None)
+    parser.add_argument(
+        "--bars", "--total-bars", dest="bars", type=int, default=None,
+        help="total bars for the bar-planned genres (default: the genre's "
+             "seed-drawn length); a genre whose length is emergent "
+             "(fortspinnung's spun tour) self-sizes and IGNORES this",
+    )
     parser.add_argument(
         "--workers", type=int, default=0,
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
@@ -151,9 +230,7 @@ def main() -> int:
     args = parser.parse_args()
     humanise: str | None = None if args.mechanical else args.humanise
 
-    assert args.brief.exists(), f"Brief not found: {args.brief}"
-    with args.brief.open(encoding="utf-8") as fh:
-        brief_dict: dict = yaml.safe_load(fh)
+    brief_dict: dict = _brief_dict_from_args(args)
 
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
     if args.publish:

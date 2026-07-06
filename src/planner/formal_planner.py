@@ -58,10 +58,11 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # the body exactly, the final cycle handing its closing two bars to the PAC;
 # 32 bars = seven full ground statements plus the cadential lead-in.
 # `fortspinnung` is the full-length prelude behind the registry (item 1a.1).
-# Its length is EMERGENT (the tour's spun legs), so the driver-entry
-# (tools/fortspinnung_compose.py) always passes total_bars pre-computed from the
-# tour; the range below is a defensive floor only (never seed-drawn on the
-# shipped path). The min is small -- a short home-key tour is legal.
+# Its length is EMERGENT (the tour's spun legs), so the FortspinnungModel
+# self-sizes (resolve_total_bars) and the driver feeds that here as an explicit
+# total_bars -- the None/seed-draw branch below is never reached for fortspinnung
+# (its range entry stays only as a defensive floor). The min is small -- a short
+# home-key tour is legal.
 GENRE_MIN_BARS: dict[str, int] = {
     "invention":    12,
     "fugue_2":      20,

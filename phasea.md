@@ -212,7 +212,7 @@ emit an independent lower line), not by post-hoc knot re-derivation.
 ## Ground-truth repro
 
 ```
-python tools/compose_cli.py briefs/sinfonia_probe.yaml --out <scratch> --mechanical
+python tools/compose.py briefs/sinfonia_probe.yaml --out <scratch> --mechanical
 ```
 sinfonia C, seed 42. `.note` is CSV `offset,midi,duration,track,bar,beat,pitch`
 (track = voice). Watch faults TODAY with

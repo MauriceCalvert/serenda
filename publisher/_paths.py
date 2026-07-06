@@ -3,7 +3,7 @@
 Kept out of ``__init__.py`` (L018: package inits stay empty). Importing this
 module puts ``<root>/src`` on ``sys.path`` so the publisher's engine imports
 (driver, output, brief) resolve when the package is used standalone, exactly as
-tools/compose_cli.py sets up its path. Import it before any engine import.
+tools/compose.py sets up its path. Import it before any engine import.
 """
 
 import sys

@@ -3,7 +3,7 @@
 **Responsibility:** Per-piece evaluation dashboard (v1_plan ruling 7).
 Nothing fails on a score; the scorer exists so tuning shows its
 effects batch-wide. Emitted into the `.trace` (`Scores:` block) by the
-driver and tabulated per batch by `tools/compose_cli.py`
+driver and tabulated per batch by `tools/compose.py`
 (`batch_summary.txt`).
 
 **File:** `src/scorer/evaluation_scorer.py`

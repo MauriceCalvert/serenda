@@ -602,7 +602,7 @@ deferral (D014):
 ## 11. Ground-truth repro
 
 ```
-python tools/compose_cli.py briefs/sinfonia_probe.yaml --out <scratch> --mechanical \
+python tools/compose.py briefs/sinfonia_probe.yaml --out <scratch> --mechanical \
        --ensemble baroque_recorder_consort
 ```
 sinfonia C, seed 42 (audition also 13, 3331). `.note` CSV =
