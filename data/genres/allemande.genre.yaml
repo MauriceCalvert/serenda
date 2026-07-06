@@ -1,0 +1,19 @@
+name:                allemande
+# genre_taxonomy.md S5.3: a dance occasion over the periodic Form. Moderate
+# common time, a flowing broken texture. Composes the periodic gait in 4/4.
+occasion:            allemande
+form:                periodic
+idiom:               broken_chord
+humanisation_intensity: 0.5
+tempo:               92
+default_affect:      Zaertlichkeit
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

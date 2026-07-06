@@ -84,6 +84,35 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "fortspinnung": (30, 40),
 }
 
+# Form-default length when a genre declares no tuned override above. This is what
+# makes "adding an occasion is a YAML" true (genre_taxonomy.md S8 economics): a new
+# occasion over a built Form composes at a form-appropriate length WITHOUT a
+# formal_planner edit. The tuned per-genre entries above still override. Periodic
+# ranges stay EVEN (the binary midpoint splits two symmetric halves); variation
+# ranges are a multiple of the ground length (4) so whole cycles tile the body.
+_FORM_DEFAULT_MIN_BARS: dict[str, int] = {
+    "imitative": 12, "figuration": 12, "periodic": 8, "variation": 8,
+    "sectional": 12,
+}
+_FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
+    "imitative": (30, 40), "figuration": (30, 40),
+    "periodic": (16, 16), "variation": (32, 32), "sectional": (30, 40),
+}
+
+
+def _genre_length_bounds(genre: str, form: str) -> tuple[int, tuple[int, int]]:
+    """(min_bars, bars_range) for a genre: the tuned per-genre entry if present,
+    else the Form's default so a new occasion needs no formal_planner edit."""
+    assert form in _FORM_DEFAULT_MIN_BARS, (
+        f"Form {form!r} has no default bar geometry; add it to "
+        f"_FORM_DEFAULT_MIN_BARS/_FORM_DEFAULT_BARS_RANGE (a new Form model)."
+    )
+    min_bars: int = GENRE_MIN_BARS.get(genre, _FORM_DEFAULT_MIN_BARS[form])
+    bars_range: tuple[int, int] = GENRE_BARS_RANGE.get(
+        genre, _FORM_DEFAULT_BARS_RANGE[form],
+    )
+    return min_bars, bars_range
+
 
 def plan(
     brief: ResolvedBrief,
@@ -101,7 +130,9 @@ def plan(
     resolved name).
     """
     genre: str = brief.genre
-    assert genre in GENRE_MIN_BARS, f"Unknown genre {genre!r}"
+    min_bars: int
+    bars_range: tuple[int, int]
+    min_bars, bars_range = _genre_length_bounds(genre, brief.composition_model)
     jitter_rng: random.Random | None = None
     if total_bars is not None:
         # Explicit bars (brief/CLI) pin the geometry: no seed form.
@@ -109,12 +140,12 @@ def plan(
     else:
         # Seed-aware form (v1.3 item 1, OD-1 tier 1; A005: RNG in the
         # planner, determinism in the executor -- same seed, same form).
-        lo, hi = GENRE_BARS_RANGE[genre]
+        lo, hi = bars_range
         bars = random.Random(brief.seed + SEED_FORM_BARS_SALT).randint(lo, hi)
         jitter_rng = random.Random(brief.seed + SEED_FORM_JITTER_SALT)
-    if bars < GENRE_MIN_BARS[genre]:
+    if bars < min_bars:
         raise ValueError(
-            f"total_bars {bars} below the {genre} minimum {GENRE_MIN_BARS[genre]}"
+            f"total_bars {bars} below the {genre} minimum {min_bars}"
         )
     if len(scoring.assignments) != brief.voice_count:
         raise ValueError(

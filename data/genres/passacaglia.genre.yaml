@@ -1,0 +1,30 @@
+name:                passacaglia
+# genre_taxonomy.md S5.3: a ground occasion over the variation Form. A passacaglia
+# is built on a recurring BASS ground (ground_type: bass), where the chaconne uses
+# a harmonic ground. The bass-ground build is designed but not yet implemented
+# (tracked as debt); this preset composes the variation model's ground meanwhile,
+# in the passacaglia's slow triple time.
+occasion:            passacaglia
+form:                variation
+# The passacaglia's recurring BASS ground: i - iv - VII - V, a moving bass line
+# ending on the dominant (where the chaconne uses the returning harmonic ground
+# i - iv - V - i). One root degree per bar; the variation model lays this same
+# substrate every cycle while the upper voice is freshly composed. This ground is
+# in the "realises clean" repertoire (25/25 across the key/seed sweep, like the
+# gait's progression cycles); the iconic descending lament tetrachord (1-7-6-5)
+# stresses the cycle-seam parallel avoidance and awaits a renderer refinement
+# (finding 0139).
+ground:              [1, 4, 7, 5]
+humanisation_intensity: 0.5
+tempo:               96
+default_affect:      Klage
+metre:               [3, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               extended
+opening_octave:      4
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

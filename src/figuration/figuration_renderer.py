@@ -34,7 +34,10 @@ from common.domain import (
     Scoring,
 )
 from figuration.figuration_arpeggio import _render_arpeggio_span
+from figuration.figuration_chordal import _render_chordal_span
 from figuration.figuration_chromatic import _render_chromatic_span
+from figuration.figuration_scalar import _render_scalar_span
+from figuration.figuration_walk import _render_walk_span
 from figuration.figuration_walk_line import _first_legal_bass, _walk_parallel
 from tracer import NULL_TRACER, Tracer
 
@@ -48,6 +51,18 @@ from tracer import NULL_TRACER, Tracer
 __all__: list[str] = ["render_figuration"]
 
 logger: logging.Logger = logging.getLogger(__name__)
+
+# The held-bass / held-upper figure families, keyed by figure_family. Each takes
+# the same (spec, scoring, bar_length, harmonic_grid, tracer) signature. The
+# arpeggio family is dispatched separately (it needs the metre for its walking
+# bass); this map covers the others (genre_taxonomy.md idioms chromatic, scalar,
+# walking_bass).
+_FIGURE_FAMILIES = {
+    "chromatic": _render_chromatic_span,
+    "scalar": _render_scalar_span,
+    "walk": _render_walk_span,
+    "chordal": _render_chordal_span,
+}
 
 
 def render_figuration(
@@ -73,12 +88,16 @@ def render_figuration(
     assert figure_family in VALID_FIGURE_FAMILIES, (
         f"unknown figure_family {figure_family!r}"
     )
-    if figure_family == "chromatic":
-        return _render_chromatic_span(
-            spec=spec, scoring=scoring, bar_length=bar_length,
+    # The held-bass/held-upper families take a common signature; the arpeggio
+    # family additionally needs the metre (its walking bass is metre-aware).
+    # Declarative dispatch (A001: no if-chain) -- adding a family is one entry.
+    if figure_family == "arpeggio":
+        return _render_arpeggio_span(
+            spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
             harmonic_grid=harmonic_grid, tracer=tracer,
         )
-    return _render_arpeggio_span(
-        spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
+    family_renderer = _FIGURE_FAMILIES[figure_family]
+    return family_renderer(
+        spec=spec, scoring=scoring, bar_length=bar_length,
         harmonic_grid=harmonic_grid, tracer=tracer,
     )

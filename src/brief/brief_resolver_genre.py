@@ -15,6 +15,8 @@ from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
     FIGURATION_FIGURE_TRADING_DEFAULT,
     FIGURE_FAMILY_DEFAULT,
+    FORTSPINNUNG_IDIOM,
+    IDIOM_FIGURE_FAMILY,
     LEAD_STRATEGY_DEFAULT,
     VALID_FIGURE_FAMILIES,
     VALID_LEAD_STRATEGIES,
@@ -24,6 +26,64 @@ VALID_HARMONIC_RHYTHM: frozenset = frozenset({"bar", "half_bar", "beat"})
 VALID_SCOPE: frozenset = frozenset({"short", "medium", "extended"})
 
 
+def _resolve_figure_family(*, merged: dict, model: CompositionModel) -> str:
+    """The figure realisation for the figuration Form (genre_taxonomy.md Phase 2).
+
+    On the figuration Form the Idiom selects the figure family
+    (IDIOM_FIGURE_FAMILY: broken_chord -> arpeggio, chromatic -> chromatic); an
+    explicit ``figure_family:`` in the YAML/brief still overrides (the legacy
+    control). broken_chord is the historical default, so a genre that pins
+    ``idiom: broken_chord`` is byte-identical. The four built figure idioms
+    (broken_chord, chromatic, walking_bass, scalar) map to a family; the
+    fortspinnung idiom renders through the TOWER (not a figure family), so it is
+    inert here (FigurationModel dispatches it before the figure engine). Any other
+    figuration idiom (pedal, dialogue, suspension_chain, batterie) is legal in the
+    matrix but has no figure realisation yet -- a hard, named error, NOT a silent
+    fall-through to arpeggio (obvious-default-or-throw).
+
+    Off the figuration Form the field is inert (periodic/variation/imitative
+    ignore it), so it keeps the historical arpeggio default unvalidated against
+    the idiom -- a variation genre that seed-draws walking_bass must NOT trip the
+    figuration-only figure-family gate."""
+    # An explicit `figure_family:` (the legacy control / a lab pin) always wins
+    # and is validated against the closed set (a typo is a hard error, no silent
+    # fallback) -- unchanged from the pre-taxonomy behaviour, for any Form.
+    explicit: object = merged.get("figure_family")
+    if explicit is not None:
+        figure_family: str = str(explicit)
+        if figure_family not in VALID_FIGURE_FAMILIES:
+            raise ValueError(
+                f"figure_family must be in {sorted(VALID_FIGURE_FAMILIES)}, "
+                f"got {figure_family!r}"
+            )
+        return figure_family
+
+    # Off the figuration Form the field is inert (periodic/variation/imitative
+    # ignore it) -- keep the historical arpeggio default, do NOT gate it on the
+    # idiom (a variation genre that seed-draws walking_bass must not trip here).
+    if model.name != "figuration":
+        return FIGURE_FAMILY_DEFAULT
+
+    # On the figuration Form the Idiom selects the figure family (Phase 2).
+    idiom: object = merged.get("idiom")
+    if idiom == FORTSPINNUNG_IDIOM:
+        return FIGURE_FAMILY_DEFAULT  # inert: the tower renders, not a figure family
+    derived: str | None = IDIOM_FIGURE_FAMILY.get(idiom) if isinstance(idiom, str) else None
+    if derived is None:
+        raise ValueError(
+            f"idiom {idiom!r} has no figure realisation on the figuration Form. "
+            f"Built figure idioms: {sorted(IDIOM_FIGURE_FAMILY)} (plus fortspinnung "
+            f"via the tower). pedal / suspension_chain / dialogue / batterie are "
+            f"legal on figuration but not yet built (genre_taxonomy.md debt)."
+        )
+    assert derived in VALID_FIGURE_FAMILIES, (
+        f"idiom {idiom!r} maps to figure family {derived!r}, absent from "
+        f"VALID_FIGURE_FAMILIES {sorted(VALID_FIGURE_FAMILIES)} -- add the family or "
+        f"fix IDIOM_FIGURE_FAMILY."
+    )
+    return derived
+
+
 @dataclass(frozen=True)
 class GenreResolution:
     """The genre-derived values resolve threads into the ResolvedBrief."""
@@ -31,6 +91,8 @@ class GenreResolution:
     merged: dict
     metre: list
     voice_count: int
+    occasion: str
+    idiom: str | None
     composition_model: str
     model: CompositionModel
     figure_family: str
@@ -76,16 +138,20 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
     if voice_count not in {2, 3}:
         raise ValueError(f"voice_count must be 2 or 3, got {voice_count!r}")
 
-    # The Form axis (docs/Tier3_Design/genre_pluralism.md). A figuration
-    # genre (the prelude) is non-imitative and legitimately omits the
-    # subject/answer geometry knobs below; gate their validation on the
-    # model rather than demanding inert values in the prelude YAML
-    # (prelude_probe.md section 4.2). Defaults to imitative so every existing
-    # genre is unaffected.
-    composition_model = str(merged.get("composition_model", "imitative"))
+    # The Form axis (genre_taxonomy.md S2/S4). The genre YAML field is `form:`
+    # (the old `composition_model:` was renamed in the Phase-0 hard migration,
+    # ruling S9.1 -- no alias window); the vector resolver has already pinned it
+    # onto the brief. A stale `composition_model:` is a hard error naming the fix,
+    # never a silent miss. A figuration genre (the prelude) legitimately omits the
+    # subject/answer geometry knobs; their validation is gated on the model.
+    assert "composition_model" not in merged, (
+        "genre YAML/brief uses the retired field `composition_model:`; rename it "
+        "to `form:` (genre_taxonomy.md S9.1 -- the Form axis field was renamed)."
+    )
+    composition_model = str(merged.get("form", "imitative"))
     if composition_model not in VALID_COMPOSITION_MODELS:
         raise ValueError(
-            f"composition_model must be in {sorted(VALID_COMPOSITION_MODELS)}, "
+            f"form must be in {sorted(VALID_COMPOSITION_MODELS)}, "
             f"got {composition_model!r}"
         )
     model = get_model(composition_model)
@@ -96,15 +162,7 @@ def _resolve_form_knobs(
     *, merged: dict, model: CompositionModel, voice_count: int,
 ) -> tuple[str, bool, str, ModelKnobs, str, str]:
     """Resolve figure/lead knobs, the model's subject knobs, and rhythm/scope."""
-    # Probe 2 figure-family lock (figuration model only): the deterministic
-    # idiom selector. Defaults to the arpeggio family; validated against the
-    # closed set so a typo is a hard error, not a silent fallback.
-    figure_family = str(merged.get("figure_family", FIGURE_FAMILY_DEFAULT))
-    if figure_family not in VALID_FIGURE_FAMILIES:
-        raise ValueError(
-            f"figure_family must be in {VALID_FIGURE_FAMILIES}, "
-            f"got {figure_family!r}"
-        )
+    figure_family = _resolve_figure_family(merged=merged, model=model)
 
     # Figure-trading opt-in (finding #0072, figuration model only): when True the
     # model alternates the running figure between the soprano and bass registers
@@ -159,6 +217,8 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
         merged=merged,
         metre=metre,
         voice_count=voice_count,
+        occasion=str(merged.get("occasion", brief.get("genre", ""))),
+        idiom=merged.get("idiom"),
         composition_model=composition_model,
         model=model,
         figure_family=figure_family,

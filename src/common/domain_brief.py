@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from common.constants import (
     DEFAULT_TEMPO_BPM,
+    GROUND_DEGREES,
     HUMANISATION_DEFAULT_INTENSITY,
     LEAD_STRATEGY_DEFAULT,
 )
@@ -75,6 +76,26 @@ class ResolvedBrief:
     # lock): "arpeggio" (broken chord) or "chromatic" (chromatic neighbours).
     # Deterministic per piece (A005). Inert for the imitative model.
     figure_family:          str = "arpeggio"
+    # The Occasion vector (genre_taxonomy.md S3): the piece's title / rhetorical
+    # function (prelude, minuet, fugue, ...). Resolved from `genre`/`--occasion`
+    # via the legality matrix; informational on the brief (the occasion's
+    # legal-form gate has already fired in the resolver). Defaults to the genre
+    # name so every pre-taxonomy construction site is unaffected.
+    occasion:               str = ""
+    # The Idiom vector (genre_taxonomy.md S3): the surface manner. Seed-drawn or
+    # pinned from the (occasion, Form) legal set. On the figuration Form it
+    # selects the content generator (broken_chord/chromatic/... via the figure
+    # engine, `fortspinnung` via the tower); inert on Forms not yet idiom-wired.
+    # None only for a container Form (assembly). Defaults to broken_chord, the
+    # historical figuration surface, so an un-migrated brief is byte-identical.
+    idiom:                  str | None = "broken_chord"
+    # The ground for the variation Form (genre_taxonomy.md Phase 3): the recurring
+    # substrate degrees, one per bar. A chaconne uses a HARMONIC ground (the
+    # default i-iv-V-i); a passacaglia a recurring BASS line (the descending
+    # lament tetrachord i-VII-VI-V). Read from the genre YAML `ground:` field;
+    # defaults to GROUND_DEGREES so chaconne/folia are byte-identical. Inert off
+    # the variation Form.
+    ground_degrees:         tuple[int, ...] = GROUND_DEGREES
     # Figure-trading opt-in (finding #0072, figuration model only): when True the
     # running figure alternates between the soprano and bass registers across
     # spans (the BWV 856 trade -- the lead voice runs the fast figure while the

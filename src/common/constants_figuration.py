@@ -141,7 +141,13 @@ FIGURATION_BASS_ROOT_BIAS: int = 3
 # deterministic lock knob `figure_family` (brief/genre field, A005: a static
 # per-piece choice replayed in the executor, never RNG in realisation) selects
 # which family the figuration renderer realises.
-VALID_FIGURE_FAMILIES: frozenset[str] = frozenset({"arpeggio", "chromatic"})
+# arpeggio (broken_chord) and chromatic are the original two; walk (walking_bass)
+# and scalar (passaggi) are the genre_taxonomy.md Phase 2 additions; chordal
+# (homophonic block chords) is the Phase 4 sectional-contrast surface. Each is a
+# distinct figuration surface; the figure idioms are selectable via `--idiom`, and
+# the sectional Form assigns a family PER SECTION (FigurationSpec.figure_family).
+VALID_FIGURE_FAMILIES: frozenset[str] = frozenset(
+    {"arpeggio", "chromatic", "walk", "scalar", "chordal"})
 FIGURE_FAMILY_DEFAULT: str = "arpeggio"
 
 

@@ -36,11 +36,16 @@ def check_fortspinnung_self_sizes_ignoring_request() -> None:
 
 def check_fortspinnung_length_varies_with_seed() -> None:
     """Self-sizing is per (home, seed): a different seed picks a different form/
-    head, so the natural length is not a constant the override could fake."""
-    a = get_model("fortspinnung").resolve_total_bars(
-        brief=_resolve("fortspinnung", "C", 42), requested=None)
-    b = get_model("fortspinnung").resolve_total_bars(
-        brief=_resolve("fortspinnung", "C", 43), requested=None)
+    head, so the natural length is not a constant the override could fake.
+
+    Fortspinnung is now an IDIOM on the figuration Form (genre_taxonomy.md Phase
+    1), so the self-sizing is reached through the figuration model dispatching on
+    idiom -- get_model(rb.composition_model) resolves to figuration, which
+    delegates resolve_total_bars to the tower for idiom == fortspinnung."""
+    ra = _resolve("fortspinnung", "C", 42)
+    rb = _resolve("fortspinnung", "C", 43)
+    a = get_model(ra.composition_model).resolve_total_bars(brief=ra, requested=None)
+    b = get_model(rb.composition_model).resolve_total_bars(brief=rb, requested=None)
     assert a >= 4 and b >= 4, f"tours must clear the genre floor, got {a}, {b}"
 
 

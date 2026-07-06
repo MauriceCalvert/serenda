@@ -8,6 +8,13 @@ Usage:
     python tools/compose.py --genre fortspinnung --home-key C \
         --seed 42 --publish
 
+    # inline vectors (genre_taxonomy.md S4) -- a genre is shorthand for an
+    # occasion/form/idiom point; the explicit flags override the preset:
+    python tools/compose.py --occasion prelude --form figuration \
+        --idiom broken_chord --home-key C --seed 42
+    # an omitted --form is inferred from the occasion's default form; an omitted
+    # --idiom is seed-drawn from the (occasion, form) legal set.
+
     # a MINOR home key -- append 'm' (sharps or flats both work):
     python tools/compose.py --genre prelude --home-key Ebm --publish
 
@@ -36,7 +43,9 @@ sys.path.insert(0, str(_ROOT / "src"))
 sys.path.insert(0, str(_ROOT))  # so `import publisher` resolves for --publish
 
 from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
+from brief.vector_resolver import resolve_vectors  # noqa: E402
 from driver import compose  # noqa: E402
+from driver_scoring import GENRES_DIR  # noqa: E402
 from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -149,16 +158,26 @@ def _assert_home_key(key: str) -> None:
 
 def _brief_dict_from_args(args: argparse.Namespace) -> dict:
     """The brief to compose: EITHER a YAML file (positional ``brief``) OR an
-    inline ``--genre`` triple built from flags -- exactly one source. Both, or
+    inline vector triple built from flags (``--genre`` and/or
+    ``--occasion``/``--form``/``--idiom``) -- exactly one source. Both, or
     neither, is ambiguous and fails loud; a YAML that is not a mapping (a list, a
     scalar) is rejected before it reaches the resolver (external data is faulty
     until proven otherwise). Seed is not set here -- the per-seed loop injects
-    it, so it stays the single owner of the seed."""
+    it, so it stays the single owner of the seed.
+
+    `--genre` is a preset (a named occasion/form/idiom point, genre_taxonomy.md
+    S4); the explicit `--occasion/--form/--idiom` flags override the preset's
+    triple (last writer wins). An omitted `--form` is inferred from the occasion's
+    default and an omitted `--idiom` is seed-drawn, both in the vector resolver."""
     from_file: bool = args.brief is not None
-    from_flags: bool = args.genre is not None
+    from_flags: bool = (
+        args.genre is not None
+        or getattr(args, "occasion", None) is not None
+    )
     assert from_file != from_flags, (
-        "provide EITHER a brief YAML path OR --genre (with optional "
-        "--home-key / --seed / --total-bars), not both and not neither"
+        "provide EITHER a brief YAML path OR inline vectors (--genre and/or "
+        "--occasion/--form/--idiom, with optional --home-key / --seed / "
+        "--total-bars), not both and not neither"
     )
     if from_file:
         assert args.brief.exists(), f"Brief not found: {args.brief}"
@@ -169,14 +188,20 @@ def _brief_dict_from_args(args: argparse.Namespace) -> dict:
             f"got {type(loaded).__name__}"
         )
         return loaded
-    brief: dict = {"genre": args.genre}
+    brief: dict = {}
+    for field in ("genre", "occasion", "form", "idiom"):
+        value: object = getattr(args, field, None)
+        if value is not None:
+            brief[field] = value
     if args.home_key is not None:
         _assert_home_key(args.home_key)
         brief["home_key"] = args.home_key
     return brief
 
 
-def main() -> int:
+def _build_parser() -> argparse.ArgumentParser:
+    """The CLI parser (split from main for M008: the argument wall is not the
+    control flow)."""
     parser = argparse.ArgumentParser(description="Serenda composition driver")
     parser.add_argument(
         "brief", type=Path, nargs="?", default=None,
@@ -184,9 +209,28 @@ def main() -> int:
     )
     parser.add_argument(
         "--genre", default=None,
-        help="compose inline from this genre instead of a brief file "
-             "(e.g. fortspinnung, prelude, minuet); mutually exclusive with a "
-             "brief file",
+        help="compose inline from this genre preset instead of a brief file "
+             "(e.g. fortspinnung, prelude, minuet); a genre is shorthand for an "
+             "occasion/form/idiom point. Mutually exclusive with a brief file",
+    )
+    parser.add_argument(
+        "--occasion", default=None,
+        help="the Occasion vector (genre_taxonomy.md S3): the piece's title / "
+             "function (prelude, minuet, fugue, ...). Use in place of or "
+             "alongside --genre; combines with --form/--idiom",
+    )
+    parser.add_argument(
+        "--form", default=None,
+        help="the Form vector (the composition_model spine-grammar): imitative, "
+             "figuration, periodic, variation. Omit to infer the occasion's "
+             "default form; an occasion x form pair outside the legality matrix "
+             "throws",
+    )
+    parser.add_argument(
+        "--idiom", default=None,
+        help="the Idiom vector (surface manner): broken_chord, chromatic, "
+             "walking_bass, fortspinnung, ... . Omit to seed-draw from the "
+             "(occasion, form) legal set; an idiom illegal for the form throws",
     )
     parser.add_argument(
         "--home-key", "--home", dest="home_key", default=None, metavar="KEY",
@@ -227,14 +271,21 @@ def main() -> int:
              ".mid, .flac Werckmeister-III/415, .pdf, resolved .brief, trace); "
              "the .ly is compiled but not kept",
     )
-    args = parser.parse_args()
-    humanise: str | None = None if args.mechanical else args.humanise
+    return parser
 
-    brief_dict: dict = _brief_dict_from_args(args)
 
-    seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
-    if args.publish:
-        return _run_publish(brief_dict=brief_dict, seeds=seeds, args=args)
+def _run_batch(
+    *, brief_dict: dict, seeds: list[int], args: argparse.Namespace,
+    humanise: str | None,
+) -> list[_SeedResult]:
+    """Compose the seed batch in parallel processes and return the per-seed rows.
+
+    Each seed is an independent, deterministic compose, so they run in separate
+    processes -- the batch uses every core with no shared GIL and per-seed output
+    is unchanged. One worker per seed, capped at the cpu count. A seed whose
+    compose raises is caught via its future's exception (L001: no try/except) and
+    reported as a failed row, so one dead seed never aborts the batch (#0030).
+    Futures are collected in submit order, so the dashboard keeps seed order."""
     tasks: list[_SeedTask] = [
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
@@ -242,13 +293,6 @@ def main() -> int:
         )
         for seed in seeds
     ]
-    # Each seed is an independent, deterministic compose, so run them in
-    # separate processes -- the batch uses every core with no shared GIL and
-    # per-seed output is unchanged. One worker per seed, capped at the cpu count.
-    # A seed whose compose raises is caught via its future's exception (L001: no
-    # try/except) and reported as a failed row, so one dead seed never aborts the
-    # batch (#0030). Futures are collected in submit order, so the dashboard
-    # keeps seed order.
     requested: int = args.workers if args.workers > 0 else len(tasks)
     workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
     # Each seed-process fans its countersubject solves out over its own thread
@@ -267,6 +311,66 @@ def main() -> int:
             results.append(
                 _failed_row(task, failure) if failure is not None else future.result()
             )
+    return results
+
+
+def _run_assembly(
+    *, occasion: str, brief_dict: dict, seeds: list[int], args: argparse.Namespace,
+    humanise: str | None,
+) -> int:
+    """Compose an assembly occasion (suite / partita) per seed: each seed is a
+    whole suite of movements in a shared home key (genre_taxonomy.md Phase 5). The
+    movements sequence through the assembly's data-driven list; the total
+    hard-fault count across every movement is the exit code."""
+    from assembly.suite_composer import compose_suite
+
+    home_key: str = str(brief_dict.get("home_key", "C"))
+    total_faults: int = 0
+    for seed in seeds:
+        suite = compose_suite(
+            occasion=occasion, home_key=home_key, seed=seed,
+            output_dir=args.out, tempo_bpm=args.tempo, humanise_profile=humanise,
+        )
+        for mvt in suite.movements:
+            errors: int = sum(1 for f in mvt.result.faults if f.severity == "error")
+            total_faults += errors
+            _logger.info(
+                "suite seed %d movement %d/%s: %d bars, %d notes, %d error(s) -> %s",
+                seed, mvt.index, mvt.occasion, mvt.result.plan.total_bars,
+                len(mvt.result.notes), errors, mvt.result.note_path,
+            )
+    return total_faults
+
+
+def main() -> int:
+    args = _build_parser().parse_args()
+    humanise: str | None = None if args.mechanical else args.humanise
+
+    brief_dict: dict = _brief_dict_from_args(args)
+
+    seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
+
+    # An assembly occasion (suite / partita) is a container of movements, not a
+    # single piece: route it to the suite composer (genre_taxonomy.md Phase 5). The
+    # vector resolver reports the Form; a `--publish` suite is out of scope for now.
+    vectors = resolve_vectors(
+        brief={**brief_dict, "seed": seeds[0]}, genres_dir=GENRES_DIR,
+    )
+    if vectors.form == "assembly":
+        assert not args.publish, (
+            "--publish is not yet supported for an assembly (suite/partita); "
+            "compose the movements without --publish"
+        )
+        return _run_assembly(
+            occasion=vectors.occasion, brief_dict=brief_dict, seeds=seeds,
+            args=args, humanise=humanise,
+        )
+
+    if args.publish:
+        return _run_publish(brief_dict=brief_dict, seeds=seeds, args=args)
+    results: list[_SeedResult] = _run_batch(
+        brief_dict=brief_dict, seeds=seeds, args=args, humanise=humanise,
+    )
 
     total_faults: int = 0
     dashboard: list[str] = [

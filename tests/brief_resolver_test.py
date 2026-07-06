@@ -332,7 +332,9 @@ def check_resolve_unknown_affect(dirs):
 
 
 def check_resolve_missing_genre_key(dirs):
-    with pytest.raises(ValueError, match="brief must contain genre"):
+    # A brief with neither `genre` nor `occasion` cannot resolve a vector triple;
+    # the resolver asserts (project convention: defensive asserts, not if/raise).
+    with pytest.raises(AssertionError, match="brief must contain genre"):
         resolve(
             genres_dir=dirs["genres_dir"],
             affects_dir=dirs["affects_dir"],
@@ -397,7 +399,8 @@ def check_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path
     genre_yaml = tmp_path / "wind.genre.yaml"
     genre_yaml.write_text(
         "name: wind\n"
-        "composition_model: imitative\n"
+        "occasion: invention\n"
+        "form: imitative\n"
         "default_affect: Freude\n"
         "metre: [4, 4]\n"
         "voice_count: 2\n"

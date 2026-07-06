@@ -1,0 +1,22 @@
+name:                toccata
+# genre_taxonomy.md S5.3: a free occasion over the sectional Form. Running passaggi
+# alternating with chordal flourishes -- the sectional model blocks the resolved
+# (scalar) running texture against a chordal contrast, section to section.
+occasion:            toccata
+form:                sectional
+idiom:               scalar
+humanisation_intensity: 0.4
+default_affect:      Stolz
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+development_journey_major: [V, vi, IV]
+development_journey_minor: [v, III, iv]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

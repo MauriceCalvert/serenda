@@ -142,12 +142,23 @@ concerted containers (cantata, concerto) are out by charter (§1a).
 
 ## 6. Cross-cutting techniques that are NOT models
 
+> **Delivered (genre_taxonomy.md Phase 1).** This §6 ruling is now enforced in
+> code: `FortspinnungModel` was retired from the `MODELS` registry and re-homed
+> as the **`fortspinnung` idiom** on the figuration Form. The "surface relation"
+> the ruling names is exactly the canonical **Idiom** vector of
+> [genre_taxonomy.md](genre_taxonomy.md) §2 — note the terminology reconciliation:
+> that plan pins **Idiom = surface manner** (fortspinnung, broken_chord, …), and
+> demotes the national idioms below (the old "Idiom = national style") to a
+> deferred *parameter*, not a first-class vector.
+
 - **Fortspinnung** (motivic spinning-out) is the Baroque analogue of
   organic development, but it is a *surface relation* used inside
   imitative, figuration and ritornello — not a spine. Do not give it a
-  `composition_model`.
-- **The national idioms** (French/Italian/German) are the **Idiom axis**
-  (§2), not models. A French and an Italian sarabande are both *periodic*.
+  `composition_model`. *(Enforced: it is now the `fortspinnung` idiom.)*
+- **The national idioms** (French/Italian/German) are demoted to a deferred
+  **`national_style` parameter** (an ornament/diminution bias), not a first-class
+  vector (genre_taxonomy.md §2 terminology reconciliation). A French and an
+  Italian sarabande are both *periodic*.
 
 ## 7. One ring — the charter is the boundary
 

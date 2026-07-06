@@ -19,9 +19,29 @@ composition_model == ...` chain. The closed model set lives in
   `ModelKnobs` (the subject/answer geometry a model contributes to the
   ResolvedBrief) and `PlanSections` (the sections + harmonic grid a model
   builds).
-- `imitative.py`, `figuration.py` — the two concrete grammars.
+- `imitative.py`, `figuration.py`, `periodic.py`, `variation.py`, `sectional.py`
+  — the five concrete Form grammars (the "Form" axis of
+  [genre_taxonomy.md](genre_taxonomy.md) S5.1; the genre-YAML field is `form:`,
+  renamed from `composition_model:` in that plan's Phase 0). `sectional` is the
+  Phase-4 addition: a sequence of typed blocks that contrast and return, carrying
+  per-section idiom (`FigurationSpec.figure_family`).
 - `__init__.py` — the `MODELS` registry, `VALID_COMPOSITION_MODELS`, and
   `get_model(name)`.
+
+> **Above the Form axis: assembly.** A suite / partita is NOT a
+> composition_model — it is a container that sequences movements, each its own
+> (occasion, form, idiom) triple, in a shared home key. It lives in
+> `src/assembly/` (`compose_suite`), orchestrating `compose()` per movement
+> (genre_taxonomy.md Phase 5). No registry entry.
+
+> **Fortspinnung is no longer a Form.** It was a fifth registered model; the
+> genre_taxonomy.md Phase 1 migration retired it into an **idiom** on the
+> figuration Form (honouring genre_pluralism.md §6 — "do not give fortspinnung a
+> composition_model"). `FigurationModel` delegates its divergent seams to the
+> tower object when `idiom == fortspinnung`; the tower is no longer in `MODELS`,
+> so `form: fortspinnung` is now an error. The re-homing is byte-identical (the
+> tower is not re-composed), pinned by the `fortspinnung_C_42` byte-identity
+> guard.
 
 ## 2. The three seams it dispatches
 

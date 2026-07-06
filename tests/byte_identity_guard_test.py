@@ -95,6 +95,25 @@ GUARD_INPUTS: tuple[GuardInput, ...] = (
                "home_key": "C", "tension_curve": "arch", "seed": 42},
         total_bars=None,
     ),
+    # The fortspinnung idiom on the figuration Form (genre_taxonomy.md Phase 1):
+    # the tower was re-homed (form: figuration, idiom: fortspinnung) but NOT
+    # re-composed, so this pins the tower's engraved bytes across the migration
+    # and any future idiom-dispatch change. Self-sizes (total_bars is ignored).
+    GuardInput(
+        label="fortspinnung_C_42",
+        brief={"genre": "fortspinnung", "affect": "Full",
+               "home_key": "C", "seed": 42},
+        total_bars=None,
+    ),
+    # The sectional Form (genre_taxonomy.md Phase 4): a per-section-idiom toccata
+    # (scalar running passages alternating with chordal blocks). Pins the sectional
+    # model's engraved bytes so a later change to the block palette or the figure
+    # families is caught.
+    GuardInput(
+        label="toccata_C_42",
+        brief={"genre": "toccata", "affect": "Stolz", "home_key": "C", "seed": 42},
+        total_bars=32,
+    ),
 )
 
 GOLDEN_DIR: Path = Path(__file__).resolve().parent / "golden" / "byte_identity"

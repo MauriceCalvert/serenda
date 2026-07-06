@@ -1,5 +1,12 @@
 name:                prelude
-composition_model:   figuration
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S4). `genre: prelude` is
+# shorthand for this point. The idiom is pinned to broken_chord (the historical
+# arpeggio figuration surface) so the default prelude is byte-identical; the
+# other figuration idioms (chromatic, walking_bass, fortspinnung) are reachable
+# via --idiom (Phase 2).
+occasion:            prelude
+form:                figuration
+idiom:               broken_chord
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
 humanisation_intensity: 0.35

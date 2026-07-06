@@ -486,15 +486,16 @@ def _archetype_applicable(genre: str) -> bool:
 
     Only the imitative model builds a subject the kopfmotiv archetype steer can
     shape; figuration/periodic/variation fix the subject archetype to scalar and
-    consume the pin nowhere. Reads the genre's composition_model from data so a
-    new imitative genre is covered automatically. Defensive: external YAML."""
+    consume the pin nowhere. Reads the genre's Form (`form:`, the field renamed
+    from `composition_model:` in genre_taxonomy.md Phase 0) from data so a new
+    imitative genre is covered automatically. Defensive: external YAML."""
     path: Path = ROOT / "data" / "genres" / f"{genre}.genre.yaml"
     assert path.exists(), f"Genre file not found for manifest: {path}"
     doc: object = load_yaml(path=path)
     assert isinstance(doc, dict), f"Genre file must be a mapping: {path}"
-    model: object = doc.get("composition_model", "imitative")
+    model: object = doc.get("form", "imitative")
     assert isinstance(model, str), (
-        f"composition_model must be a string in {path}, got {model!r}"
+        f"form must be a string in {path}, got {model!r}"
     )
     return model == "imitative"
 

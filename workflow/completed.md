@@ -1,5 +1,135 @@
 # Completed
 
+## 2026-07-06 (20:25) — Genre taxonomy: Phases 2-5 completed (figure families, sectional, assembly, ground)
+
+Second push on s/genre-taxonomy: built the deferred remainder so all five phases
+are implemented, not just scaffolded.
+
+- Phase 2 COMPLETE: built the two unbuilt figure families -- walking_bass
+  (figuration_walk.py, a stepwise walking bass under a held chord third, the bass
+  is the feature) and scalar (figuration_scalar.py, a diatonic scale-run passaggi
+  over a held bass) -- plus chordal (figuration_chordal.py, block root+third, the
+  sectional-contrast texture). render_figuration now dispatches via a declarative
+  _FIGURE_FAMILIES map (A001). Closed the silent-fallback gap: a legal-but-unbuilt
+  figuration idiom (pedal/dialogue/suspension_chain/batterie) now THROWS instead of
+  rendering as arpeggio. All four figure idioms fingerprinted with cross-idiom
+  rejection (walking_bass reads the bass voice, others the lead). Fault-clean across
+  the key/seed sweep.
+- Phase 4 COMPLETE: SectionalModel (composition_model/sectional.py), the 5th Form,
+  registered in MODELS. Reuses the figuration spine + span-splitter and assigns each
+  section its OWN figure family from a two-texture palette (running idiom vs a
+  chordal/scalar contrast), so sections block-contrast and return (R-C-R-C). Per-
+  section idiom carried on the new FigurationSpec.figure_family (default None =
+  whole-piece, byte-safe). Occasions toccata/fantasia/overture/rondeau compose
+  fault-clean with genuine section alternation; toccata_C_42 added to the byte guard.
+- Phase 5 COMPLETE: assembly/suite_composer.py compose_suite() -- above the Form
+  axis, no model surgery. Sequences a data-driven movement list (data/taxonomy/
+  suites.yaml) through compose() with key unity + per-movement seed. suite and
+  partita ship (4 movements each), all fault-clean. compose.py routes --occasion
+  suite/partita to it.
+- Phase 3 more: per-genre variation ground (ResolvedBrief.ground_degrees, read from
+  the genre `ground:` field). Passacaglia now has a DISTINCT recurring bass ground
+  (1-4-7-5, i-iv-VII-V, 25/25 clean) vs the chaconne's harmonic ground -- byte-safe
+  (chaconne/folia unchanged). Added aria (song, periodic 4/4). The iconic descending
+  lament tetrachord (1-7-6-5) stresses the renderer seam (20% faulty) -> finding 0139.
+
+Findings 0135/0137/0138 flipped to IMPLEMENTED with resolutions; 0136 updated (aria
+ships; unusual metres blocked on cadence templates); 0139 filed (descending-ground
+seam); 0133 (fugue/full housekeeping) + 0134 (dance overlay) remain open. Docs
+updated (composition_model_registry: 5 Forms + assembly; genre_taxonomy status: all
+5 phases built).
+
+VERIFICATION: 198 passed / 1 skipped broad sweep (adds sectional/assembly/ground/
+fingerprint tests); byte guard green (5 genres incl toccata); lawcheck clean on the
+new src (assembly __init__ emptied per L018); validate.py 133 findings valid.
+
+BOB (perceptual): The four figuration idioms now read as what they name -- the
+walking bass strides in even steps under a sustained third; the scalar passaggi runs
+the scale; the chromatic leans its semitones; the arpeggio breaks the chord. The
+toccata genuinely alternates a running scalar passage against struck chordal blocks
+and returns -- a real sectional shape, not one texture throughout. The passacaglia's
+i-iv-VII-V bass tread is distinct from the chaconne's returning ground. The suite is
+four contrasting movements in one key. All clean; none of it auditioned by the
+operator yet (idiom textures and the new Forms are ear-gated for taste, not
+correctness).
+
+CHAZ (architectural): Every new texture is a self-contained span renderer on the
+shared frame (_bar_base_positions / _line_roles), dispatched by one declarative map
+-- adding a figure family is one entry + one renderer. The sectional Form is pure
+reuse: it borrows the figuration spine and span-splitter and only overrides the
+per-section family assignment; per-section idiom rides an optional FigurationSpec
+field, so every other span is byte-identical. The assembly is orchestration, not a
+model -- it sits above compose() and touches no Form. The variation ground became
+data (a brief/YAML field) with a byte-safe default, so a new ground is a YAML. The
+one honest boundary: the descending-lament ground exceeds the renderer's current
+seam-parallel avoidance, tracked (0139) rather than papered over.
+
+## 2026-07-06 (19:41) — Genre taxonomy: Occasion/Form/Idiom vectors (Phases 0-3)
+
+Implemented docs/Tier3_Design/genre_taxonomy.md on s/genre-taxonomy. The three
+vectors (Occasion x Form x Idiom) are now first-class; genre is shorthand for a
+triple.
+
+BUILT & VERIFIED
+- Phase 0 -- vector scaffolding. data/taxonomy/legality.yaml (the matrix, data
+  A003); src/brief/vector_resolver.py (infer Form from occasion default, seed-draw
+  Idiom, throw on illegal cells with the matrix in the message);
+  --occasion/--form/--idiom on tools/compose.py (--genre is a preset for a triple);
+  hard field migration composition_model: -> form: across all 7 genre files (+
+  lab_core, brief_resolver, the resolver now rejects the stale key). Falsifiable
+  validators: tests/vector_resolver_test.py rejects (fugue,figuration),
+  (minuet,variation), an unknown idiom, an idiom illegal for its form.
+- Phase 1 -- fortspinnung retired from the MODELS registry into an IDIOM on the
+  figuration Form (honours genre_pluralism.md S6). FigurationModel delegates its
+  divergent seams (journey/length/spine/sections/render) to the tower when
+  idiom==fortspinnung; form: fortspinnung is now an error. Byte-identical: proved
+  mine==master for prelude+fortspinnung, added the fortspinnung_C_42 byte guard.
+- Phase 2 -- idioms selectable AND effective on figuration: broken_chord->arpeggio
+  (default, byte-identical), chromatic->chromatic (genuinely different output),
+  fortspinnung->tower. The originating broken-chords-via-compose.py bug is closed.
+  Falsifiable idiom-fingerprint validator (idiom_fingerprint.py + test: each render
+  rejected by the OTHER idiom's checker). walking_bass/scalar are legal but their
+  figure families are unbuilt -> a hard, named error, no silent fallback.
+- Phase 3 (partial) -- 13 new occasions ship as presets over the built Forms, all
+  compose fault-clean: dances allemande/courante/sarabande/gavotte/bourree/rigaudon
+  (periodic); fughetta/ricercar/capriccio/canzona (imitative); folia/passacaglia/
+  partite (variation). formal_planner falls back to Form-default lengths, so adding
+  an occasion is now a YAML -- no planner edit. Also fixed a latent bug the
+  allemande surfaced: the Zaertlichkeit affect declared contour: wave (invalid);
+  fixed to mixed at source.
+
+DEFERRED (findings 0133-0138): fugue_2->fugue rename + evict full (housekeeping);
+dance overlay (accents/upbeats); walking_bass/scalar figure families; canon
+strict-imitation invariant + gigue/compound-metre dances; Phase 4 sectional Form
+(toccata/fantasia/overture/rondeau/aria); Phase 5 assembly (suite/partita).
+
+VERIFICATION: byte-identity guard green (minuet/chaconne/prelude/fortspinnung; the
+prelude golden was PRE-EXISTING stale on master -- proved via git stash -- and
+regenerated to master's true output). 210 passed / 1 skipped across the broad
+targeted sweep (brief/vector/compose/figuration/fingerprint/composition_model/
+fortspinnung/driver/formal_planner/gait/lab/scorer). validate.py: findings valid.
+
+BOB (perceptual): The chromatic prelude threads chromatic lower-neighbours between
+chord tones (F#->G, the semitone lean into the fifth) -- an audibly chromatic
+figuration, distinct from the arpeggio prelude's clean triad-outlining, and it is
+what the idiom name says. Faultless. The sarabande is a clean singable slow-triple
+periodic gait, but does NOT yet carry the sarabande's identity (the weighted second
+beat): perceptually it is a slow periodic piece, not yet a sarabande -- exactly the
+gap the deferred dance overlay (finding 0134) fills. No existing genre changed a
+note (byte-identical), so nothing previously auditioned was disturbed.
+
+CHAZ (architectural): The idiom selects the figure family through one data map
+(IDIOM_FIGURE_FAMILY) resolved once in the brief layer; the renderer is untouched.
+Clean two-layer separation -- legality (data) says an idiom is valid for a form;
+the build-gate (code) says whether its figure family exists -- no if-chain. The
+fortspinnung retirement is delegation, not a fork: FigurationModel holds the tower
+as an idiom delegate, the registry shrank by one, byte-identity proves the re-homing
+moved no notes. New occasions cost one YAML each because the formal_planner
+per-genre-length coupling is severed (form-default fallback). Standing debt: the
+two figuration planners (tower vs figure engine) still co-exist -- tracked (plan
+S7), not converged; the dance occasions are structurally present but idiomatically
+thin until the overlay lands.
+
 ## 2026-07-06 (18:19) — Genre taxonomy plan: occasion/form/idiom vectors
 
 ï»¿Wrote docs/Tier3_Design/genre_taxonomy.md: the Occasion x Form x Idiom

@@ -1,0 +1,23 @@
+name:                overture
+# genre_taxonomy.md S5.3: the French overture -- a free occasion over the sectional
+# Form. A dotted-chordal frame alternating with running passages (the dotted rhythm
+# is a nuance tracked separately); the sectional model blocks the resolved (chordal)
+# texture against a running scalar contrast.
+occasion:            overture
+form:                sectional
+idiom:               chordal
+humanisation_intensity: 0.4
+default_affect:      Majestaet
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+development_journey_major: [V, IV]
+development_journey_minor: [v, iv]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

@@ -1,0 +1,20 @@
+# Assembly movement sequences (genre_taxonomy.md Phase 5, A003).
+#
+# An assembly occasion (suite / partita) is a CONTAINER over movements, each its
+# own (occasion, form, idiom) triple, composed in a shared home key with
+# inter-movement contrast (genre_pluralism.md S5). This is data, not code: the
+# assembly orchestrator (src/assembly/suite_composer.py) reads the movement list
+# for the occasion and composes each movement genre in turn. It sits ABOVE the
+# Form axis -- no composition_model.
+#
+# Each movement names a genre preset (data/genres/<movement>.genre.yaml). Only
+# shipped, fault-clean movements are listed; gigue (imitative, compound metre) and
+# the unusual-metre dances join once their presets ship (finding 0136).
+
+suites:
+  # The classic keyboard suite core: allemande - courante - sarabande, closed by a
+  # galanterie (a minuet stands in for the gigue until the gigue preset ships).
+  suite:   [allemande, courante, sarabande, minuet]
+  # A partita opens more freely (a prelude) before the dance movements -- a freer
+  # ordering than the fixed suite.
+  partita: [prelude, allemande, sarabande, gavotte]

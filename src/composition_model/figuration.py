@@ -20,7 +20,9 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.constants import FORTSPINNUNG_IDIOM
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
+from composition_model.fortspinnung_model import FortspinnungModel
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
 from planner.harmonic_planner import plan_harmonic_grid
@@ -133,6 +135,23 @@ def _figuration_spans(
 class FigurationModel(CompositionModel):
     name = "figuration"
 
+    # --- Idiom dispatch (genre_taxonomy.md S3, Phase 1) ----------------------
+    # The figuration Form hosts several surface idioms. Every "figure" idiom
+    # (broken_chord, chromatic, walking_bass, scalar) renders through the shared
+    # figure engine below, parametrised by figure_family -- the historical
+    # figuration behaviour, byte-identical. The `fortspinnung` idiom re-homes the
+    # self-contained tower (genre_pluralism.md S6): it owns a whole content
+    # generator (its own emergent length, modulating spine and event stream), so
+    # it is delegated to the tower strategy, kept as an object but REMOVED from
+    # the MODELS registry (no `form: fortspinnung` any more). Phase 1 co-locates;
+    # convergence of the two figuration planners is tracked as debt (S7).
+    _fortspinnung: FortspinnungModel = FortspinnungModel()
+
+    def _idiom_delegate(self, idiom: str | None) -> CompositionModel | None:
+        """The idiom's own content-generation strategy, or None for the shared
+        figure path. Only fortspinnung diverges from the figure engine."""
+        return self._fortspinnung if idiom == FORTSPINNUNG_IDIOM else None
+
     # --- Seam 1: resolve -----------------------------------------------------
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
@@ -164,6 +183,13 @@ class FigurationModel(CompositionModel):
         seed: int,
         scope: str,
     ) -> list[str]:
+        delegate = self._idiom_delegate(merged.get("idiom"))
+        if delegate is not None:
+            return delegate.journey_labels(
+                merged=merged, mode_key=mode_key, tonic=tonic,
+                dominant_label=dominant_label, answer_interval=answer_interval,
+                seed=seed, scope=scope,
+            )
         # Figuration key plan (prelude_probe.md S4): no subject/answer
         # exposition pair -- a tonic-framed development route. The route is
         # the genre's development_journey_* if it ships one, else the minimal
@@ -187,10 +213,57 @@ class FigurationModel(CompositionModel):
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         # The figuration model opens cold on figuration: no subject is
-        # generated or stated (prelude_probe.md S4, PD-2).
+        # generated or stated (prelude_probe.md S4, PD-2). The fortspinnung idiom
+        # also states no subject, so this is idiom-agnostic.
         return None
 
-    # --- Seam 2: plan --------------------------------------------------------
+    # --- Seam 2 (pre): length ------------------------------------------------
+
+    def resolve_total_bars(
+        self, *, brief: ResolvedBrief, requested: int | None,
+    ) -> int | None:
+        # The fortspinnung idiom self-sizes to its spun tour (delegate); every
+        # figure idiom honours the requested length (the base identity).
+        delegate = self._idiom_delegate(brief.idiom)
+        if delegate is not None:
+            return delegate.resolve_total_bars(brief=brief, requested=requested)
+        return super().resolve_total_bars(brief=brief, requested=requested)
+
+    # --- Seam 2a: spine ------------------------------------------------------
+
+    def plan_spine(
+        self,
+        *,
+        brief: ResolvedBrief,
+        total_bars: int,
+        jitter_rng: "RngSource | None",
+        arc: DramaturgicArc,
+        scoring: Scoring,
+        metre: tuple[int, int],
+        templates_path: Path,
+        inversion_interval: int,
+        cadence_rng: "RngSource",
+        tracer: Tracer = NULL_TRACER,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        # The fortspinnung idiom owns a modulating tour spine with no shared
+        # cadence (delegate); every figure idiom uses the shared allocate+
+        # plan_cadences spine (the base default) -- byte-identical.
+        delegate = self._idiom_delegate(brief.idiom)
+        if delegate is not None:
+            return delegate.plan_spine(
+                brief=brief, total_bars=total_bars, jitter_rng=jitter_rng,
+                arc=arc, scoring=scoring, metre=metre,
+                templates_path=templates_path, inversion_interval=inversion_interval,
+                cadence_rng=cadence_rng, tracer=tracer,
+            )
+        return super().plan_spine(
+            brief=brief, total_bars=total_bars, jitter_rng=jitter_rng, arc=arc,
+            scoring=scoring, metre=metre, templates_path=templates_path,
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            tracer=tracer,
+        )
+
+    # --- Seam 2b: sections ---------------------------------------------------
 
     def build_sections(
         self,
@@ -206,6 +279,13 @@ class FigurationModel(CompositionModel):
                                        # renders a figure, not a seed-varying tune
         tracer: Tracer = NULL_TRACER,
     ) -> PlanSections:
+        delegate = self._idiom_delegate(brief.idiom)
+        if delegate is not None:
+            return delegate.build_sections(
+                brief=brief, pair=pair, scoring=scoring, arc=arc,
+                cadences=cadences, key_journey=key_journey, total_bars=total_bars,
+                content_rng=content_rng, tracer=tracer,
+            )
         figurations: list[FigurationSpec] = _figuration_spans(
             cadences=cadences, key_journey=key_journey, total_bars=total_bars,
             figure_trading=brief.figure_trading,
@@ -242,6 +322,12 @@ class FigurationModel(CompositionModel):
         bar_length: Fraction,
         tracer: Tracer,
     ) -> list[Note]:
+        delegate = self._idiom_delegate(brief.idiom)
+        if delegate is not None:
+            return delegate.render_body(
+                brief=brief, plan=plan, pair=pair, scoring=scoring,
+                bar_length=bar_length, tracer=tracer,
+            )
         # The figuration body (prelude_probe.md S4.5, prelude_full.md): figure
         # over a voice-led bass, realised from the progression grid. Each span's
         # rhythm is COMPUTED per bar from a musical budget (finding #0073), so no

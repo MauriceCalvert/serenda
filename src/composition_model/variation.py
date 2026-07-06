@@ -33,7 +33,6 @@ from cadence.cadence_policy import CadencePolicy, load_policy
 from common.constants import (
     CADENCE_POLICY_PATH,
     CADENCE_SLOT_FINAL,
-    GROUND_DEGREES,
 )
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from figuration.ground_renderer import render_variation
@@ -47,14 +46,16 @@ from tracer import NULL_TRACER, Tracer
 _CADENCE_BARS: int = 2
 
 
-def _ground_spans(home_key: str, total_bars: int) -> list[FigurationSpec]:
+def _ground_spans(
+    home_key: str, total_bars: int, ground: tuple[int, ...],
+) -> list[FigurationSpec]:
     """Tile the body (every bar but the final two-bar cadence) with whole
     ground cycles from bar 1. Each cycle carries the ground degrees as its
-    through-composed progression, so plan_harmonic_grid lays the SAME harmony
-    every cycle -- the recurring substrate. The last cycle hands its closing
-    V -> i to the final cadence, so it is the ground's leading prefix (i -> iv),
-    and the cadence completes the harmonic period without retrogression."""
-    ground_len: int = len(GROUND_DEGREES)
+    through-composed progression, so plan_harmonic_grid lays the SAME substrate
+    every cycle -- the recurring ground (harmonic for a chaconne, a bass line for a
+    passacaglia, per the genre's `ground:`). The last cycle hands its closing to
+    the final cadence, completing the harmonic period without retrogression."""
+    ground_len: int = len(ground)
     body_bars: int = total_bars - _CADENCE_BARS
     assert body_bars >= 1, (
         f"variation total_bars {total_bars} leaves no room for a ground cycle "
@@ -66,7 +67,7 @@ def _ground_spans(home_key: str, total_bars: int) -> list[FigurationSpec]:
         cycle_bars: int = min(ground_len, body_bars - bar + 1)
         spans.append(FigurationSpec(
             start_bar=bar, bars=cycle_bars, from_key=home_key, lead_voice=0,
-            progression=GROUND_DEGREES[:cycle_bars],
+            progression=ground[:cycle_bars],
         ))
         bar += cycle_bars
     return spans
@@ -187,10 +188,11 @@ class VariationModel(CompositionModel):
     ) -> PlanSections:
         figurations: list[FigurationSpec] = _ground_spans(
             home_key=brief.home_key, total_bars=total_bars,
+            ground=brief.ground_degrees,
         )
         validate_variation_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
-            ground_len=len(GROUND_DEGREES),
+            ground_len=len(brief.ground_degrees),
         )
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,

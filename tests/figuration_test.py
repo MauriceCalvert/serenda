@@ -82,10 +82,12 @@ def check_prelude_resolves_without_imitative_knobs(dirs):
 
 
 def check_unknown_composition_model_rejected(dirs, tmp_path):
-    """An unknown composition_model is a hard error (falsifiable: a typo
-    must not silently fall through to the imitative path)."""
+    """An unknown Form is a hard error (falsifiable: a typo must not silently
+    fall through to the imitative path). Post genre_taxonomy migration the Form
+    field is `form:`; an unknown Form is rejected by the vector resolver's
+    legality gate (it is not a legal Form for the occasion)."""
     genre = {
-        "name": "badmodel", "composition_model": "sonata_allegro",
+        "name": "badmodel", "occasion": "prelude", "form": "sonata_allegro",
         "default_affect": "Full", "metre": [4, 4], "voice_count": 2,
         "harmonic_rhythm": "bar", "scope": "medium",
         "instrument_profile": {
@@ -95,7 +97,7 @@ def check_unknown_composition_model_rejected(dirs, tmp_path):
     (tmp_path / "badmodel.genre.yaml").write_text(
         yaml.safe_dump(genre), encoding="utf-8",
     )
-    with pytest.raises(ValueError, match="composition_model"):
+    with pytest.raises(AssertionError, match="Form"):
         resolve(
             genres_dir=tmp_path, affects_dir=dirs["affects_dir"],
             brief={"genre": "badmodel"},
@@ -107,7 +109,7 @@ def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
     missing subject_length_bars still raises. Falsifiable -- proves the
     relaxation is scoped to composition_model == figuration, not removed."""
     genre = {
-        "name": "imtest", "composition_model": "imitative",
+        "name": "imtest", "occasion": "invention", "form": "imitative",
         "default_affect": "Full", "metre": [4, 4], "voice_count": 2,
         # subject_length_bars deliberately absent
         "inversion_distances": [7], "stretto": "expected",
@@ -425,6 +427,19 @@ def check_figure_family_validated(dirs):
         resolve(
             genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
             brief={"genre": "prelude", "figure_family": "wholetone"},
+        )
+
+
+def check_unbuilt_figuration_idiom_rejected(dirs):
+    """A legal-but-unbuilt figuration idiom (pedal is legal on figuration in the
+    matrix but has no figure realisation) is a hard, named error -- NOT a silent
+    fallback to arpeggio (genre_taxonomy.md debt). Falsifiable: the four built
+    figure idioms (broken_chord/chromatic/walking_bass/scalar) resolve fine, so the
+    gate is scoped to the unbuilt idioms."""
+    with pytest.raises(ValueError, match="no figure realisation"):
+        resolve(
+            genres_dir=dirs["genres_dir"], affects_dir=dirs["affects_dir"],
+            brief={"occasion": "prelude", "form": "figuration", "idiom": "pedal"},
         )
 
 

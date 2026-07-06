@@ -16,7 +16,11 @@ interval_vocabulary:
   chromaticism:         chromatic_passing
   min_characteristic_leap_semitones: 3
 
-contour:              wave
+# "wave" was not a valid contour (the valid set is ascending/descending/arch/
+# mixed); an undulating wave reads as a mixed-direction contour. This affect had
+# no composing genre until the allemande occasion (genre_taxonomy.md Phase 3)
+# surfaced the latent bad value.
+contour:              mixed
 default_tension_curve: calm
 notes_per_bar:        [3, 5]
 rhythmic_archetype:   dotted

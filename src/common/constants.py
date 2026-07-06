@@ -10,6 +10,15 @@ rationale.
 """
 from common.constants_root import _ROOT
 
+from common.constants_taxonomy import (
+    FORTSPINNUNG_IDIOM,
+    IDIOM_FIGURE_FAMILY,
+    LEGALITY_PATH,
+    TAXONOMY_DIR,
+    VALID_IDIOMS,
+    VALID_OCCASION_GROUPS,
+)
+
 from common.constants_piece import (
     DUCK_DB_MIN,
     LEAD_DB_MAX,

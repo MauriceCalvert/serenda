@@ -1,5 +1,10 @@
 name:                minuet
-composition_model:   periodic
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): a dance occasion over
+# the periodic Form, chordal surface. Idiom is inert on the periodic Form for now
+# (only the figuration Form is idiom-wired, Phase 2), so it is byte-identical.
+occasion:            minuet
+form:                periodic
+idiom:               chordal
 # Performance knobs owned by the genre. A minuet is a brisk triple-time
 # dance, so it carries its own tempo (a quarter-note pulse well above the
 # 96 default); humanisation 0.5 gives a livelier performer touch.

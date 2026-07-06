@@ -1,5 +1,13 @@
 name:                fortspinnung
-composition_model:   fortspinnung
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3, Phase 1). Fortspinnung is an
+# IDIOM, not a Form (genre_pluralism.md S6): this preset is a prelude occasion on
+# the figuration Form whose surface manner is the fortspinnung tower. The tower's
+# musical output is unchanged -- it is re-homed (FigurationModel delegates to it
+# when idiom == fortspinnung), not re-composed. `--genre fortspinnung` still names
+# this exact point; the preset keeps the name for GENRE_MIN_BARS / filenames.
+occasion:            prelude
+form:                figuration
+idiom:               fortspinnung
 # The full-length prelude behind the registry (prelude_refactor_plan.md 1a.1,
 # finding 0124): the self-contained fortspinnung tower routed through compose()
 # so it gains dynamics, engraving and humanisation. Mirrors `prelude` for a fair

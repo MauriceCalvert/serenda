@@ -1,5 +1,10 @@
 name:                invention
-composition_model:   imitative
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the imitative occasion
+# over the imitative Form, dialogue (subject/answer) surface. Idiom is inert on
+# the imitative Form for now (only figuration is idiom-wired) -- byte-identical.
+occasion:            invention
+form:                imitative
+idiom:               dialogue
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.35

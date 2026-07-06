@@ -9,17 +9,21 @@ not an edit to any orchestrator.
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import FigurationModel
-from composition_model.fortspinnung_model import FortspinnungModel
 from composition_model.imitative import ImitativeModel
 from composition_model.periodic import PeriodicModel
+from composition_model.sectional import SectionalModel
 from composition_model.variation import VariationModel
 
-# The closed model set. Keys MUST match each strategy's `name` and the
-# `composition_model` values a genre YAML may declare.
+# The closed Form set (genre_taxonomy.md S5.1: the 5 spine-grammars). Keys MUST
+# match each strategy's `name` and the `form:` values a genre YAML may declare.
+# `fortspinnung` is NOT a Form: it was retired into an IDIOM on the figuration Form
+# (genre_taxonomy.md Phase 1, honouring genre_pluralism.md S6). FigurationModel
+# delegates to the tower when idiom == fortspinnung; the tower object is not
+# registered here, so `form: fortspinnung` is now an error naming the migration.
 MODELS: dict[str, CompositionModel] = {
     m.name: m for m in (
         ImitativeModel(), FigurationModel(), PeriodicModel(), VariationModel(),
-        FortspinnungModel(),
+        SectionalModel(),
     )
 }
 

@@ -8,6 +8,18 @@ baroque dances composable from a small set of parameters rather than 17
 hand-written genres or 17 bespoke composition models. The embedded
 findings (§11) are the falsifiable work items the build must close.*
 
+> **Reconciliation with [genre_taxonomy.md](genre_taxonomy.md) (2026-07-06).**
+> That plan makes each **dance member an Occasion** (grouped under `dance`), over
+> the periodic **Form** — the dance *name* (sarabande, gavotte, …) is now an
+> occasion, resolved through the legality matrix, not a free-standing genre. This
+> does **not** retire this overlay: the dance's *metric-rhythmic profile* (the
+> beat-2 accent, the half-bar upbeat, the hemiola) stays exactly the **overlay
+> mechanism** specified below. The occasion supplies the identity + defaults; the
+> overlay supplies the characteristic gait. The Phase-3 dance occasions ship as
+> periodic-gait presets **without** the overlay wired yet (the overlay build,
+> findings §11 / F0083–F0086, is tracked debt); they compose the periodic gait in
+> the dance's metre and tempo meanwhile.
+
 ---
 
 ## 0. Governing principle — the brief is sovereign

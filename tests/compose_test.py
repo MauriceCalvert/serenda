@@ -20,7 +20,10 @@ import tools.compose as cc
 def _args(**kw: object) -> SimpleNamespace:
     """An argparse-shaped namespace with the fields _brief_dict_from_args reads,
     all defaulting to the parser's own defaults (None)."""
-    base: dict = {"brief": None, "genre": None, "home_key": None}
+    base: dict = {
+        "brief": None, "genre": None, "home_key": None,
+        "occasion": None, "form": None, "idiom": None,
+    }
     base.update(kw)
     return SimpleNamespace(**base)
 
@@ -43,6 +46,36 @@ def check_inline_genre_and_home() -> None:
 def check_inline_omits_home_when_none() -> None:
     # home_key absent (not home_key=None) so the resolver seed-draws it.
     assert "home_key" not in cc._brief_dict_from_args(_args(genre="minuet"))
+
+
+# --------------------------------------------------------------------------- #
+# Inline vector flags (--occasion / --form / --idiom, genre_taxonomy.md S4)
+# --------------------------------------------------------------------------- #
+def check_inline_occasion_only() -> None:
+    # --occasion is a valid inline source on its own (no --genre needed).
+    assert cc._brief_dict_from_args(_args(occasion="prelude")) == {
+        "occasion": "prelude",
+    }
+
+
+def check_inline_explicit_vectors_carry_through() -> None:
+    # Explicit occasion/form/idiom all reach the brief; omitted ones stay absent.
+    assert cc._brief_dict_from_args(
+        _args(occasion="prelude", form="figuration", idiom="broken_chord"),
+    ) == {"occasion": "prelude", "form": "figuration", "idiom": "broken_chord"}
+
+
+def check_inline_genre_plus_idiom_override() -> None:
+    # A genre preset plus an explicit --idiom (the override case).
+    assert cc._brief_dict_from_args(
+        _args(genre="prelude", idiom="chromatic"),
+    ) == {"genre": "prelude", "idiom": "chromatic"}
+
+
+def check_inline_form_idiom_without_source_rejected() -> None:
+    # --form/--idiom alone (no --genre and no --occasion) is not a valid source.
+    with pytest.raises(AssertionError):
+        cc._brief_dict_from_args(_args(form="figuration", idiom="chromatic"))
 
 
 # --------------------------------------------------------------------------- #

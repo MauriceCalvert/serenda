@@ -166,6 +166,13 @@ class FigurationSpec:
     # 0 above voice 1 (L004). Defaults to "soprano" so a non-trading prelude is
     # byte-identical. Validated against FIGURATION_LEAD_ROLES at construction.
     lead_role:    str = "soprano"
+    # The per-SECTION figure family (genre_taxonomy.md Phase 4, the sectional Form):
+    # each block of a sectional piece carries its OWN idiom, so the figure family
+    # can vary span-to-span (arpeggio here, chordal there -- block contrast &
+    # return). None (the default) means "use the brief's whole-piece figure_family"
+    # -- byte-identical for every figuration/periodic/ground span, which never sets
+    # it. Only the sectional model populates it.
+    figure_family: "str | None" = None
 
     def __post_init__(self) -> None:
         assert self.lead_role in FIGURATION_LEAD_ROLES, (

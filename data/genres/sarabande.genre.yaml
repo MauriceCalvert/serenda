@@ -1,0 +1,22 @@
+name:                sarabande
+# genre_taxonomy.md S5.3: a dance occasion over the periodic Form. Slow triple
+# time, weighted second beat. The characteristic beat-2 accent is the dance
+# overlay (dance_idiom_model.md F0084), which is designed but not yet built --
+# tracked as debt; this preset composes the periodic gait in the sarabande's
+# metre and tempo meanwhile.
+occasion:            sarabande
+form:                periodic
+idiom:               chordal
+humanisation_intensity: 0.5
+tempo:               80
+default_affect:      Klage
+metre:               [3, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

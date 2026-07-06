@@ -1,5 +1,11 @@
 name:                fugue_2
-composition_model:   imitative
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the fugue occasion over
+# the imitative Form, dialogue surface. The preset keeps the name `fugue_2` until
+# Phase 3 drops the Forces suffix (voice count is voice_count, not the name); the
+# occasion is already `fugue`. Idiom inert on imitative -- byte-identical.
+occasion:            fugue
+form:                imitative
+idiom:               dialogue
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Twiddle to taste per genre.
 humanisation_intensity: 0.35

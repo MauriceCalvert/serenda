@@ -1,0 +1,20 @@
+name:                folia
+# genre_taxonomy.md S5.3: a ground occasion over the variation Form. La folia is
+# a named standard ground; this preset composes the variation model's recurring
+# ground with a freshly-animated surface (the specific folia degree sequence is a
+# ground-repertoire item, tracked separately). Triple time, minor, stately.
+occasion:            folia
+form:                variation
+humanisation_intensity: 0.5
+tempo:               104
+default_affect:      Klage
+metre:               [3, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

@@ -1,0 +1,24 @@
+name:                fantasia
+# genre_taxonomy.md S5.3: a free occasion over the sectional Form -- the operator's
+# per-section-idiom case ("a bit of fortspinnung could pop up in a fantasia"). The
+# sectional model alternates the resolved (scalar) running texture with a chordal
+# contrast, block to block; richer per-section idioms (fortspinnung legs) are a
+# tracked refinement.
+occasion:            fantasia
+form:                sectional
+idiom:               scalar
+humanisation_intensity: 0.45
+default_affect:      Sehnsucht
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+development_journey_major: [V, vi, ii, IV]
+development_journey_minor: [v, III, VII, iv]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

@@ -1,5 +1,10 @@
 name:                chaconne
-composition_model:   variation
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): a ground occasion over
+# the variation Form. The idiom is seed-drawn per variation (no pin); it is inert
+# on the variation Form for now (only the figuration Form is idiom-wired), so the
+# draw does not move the notes -- byte-identical.
+occasion:            chaconne
+form:                variation
 # The variation/ground model (genre_pluralism.md §4/§9, variation_probe.md): a
 # fixed harmonic GROUND (i - iv - V - i) recurs every cycle while the upper
 # voice is freshly composed and progressively animated. The ground IS the

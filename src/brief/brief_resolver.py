@@ -5,6 +5,7 @@ from pathlib import Path
 
 from common.domain import ResolvedBrief
 from common.constants import (
+    GROUND_DEGREES,
     STRETTO_SEQUENCE_WARNING,  # noqa: F401  (re-exported for tests)
 )
 from brief.brief_resolver_genre import resolve_genre
@@ -12,6 +13,7 @@ from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_tempo import resolve_tempo
+from brief.vector_resolver import resolve_vectors
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +24,19 @@ def resolve(
     brief: dict,
 ) -> ResolvedBrief:
     """Load genre and affect files, overlay brief, and return a ResolvedBrief."""
+
+    # Pin the Occasion/Form/Idiom triple FIRST (genre_taxonomy.md S4): `genre` is
+    # a shorthand for a point, so expand it (or the explicit --occasion/--form/
+    # --idiom) into a resolved triple, and write the triple back onto the brief so
+    # the genre loader below overlays the resolved Form (as `composition_model`)
+    # and Idiom onto the preset file. A copy -- the caller's dict is not mutated.
+    brief = dict(brief)
+    vectors = resolve_vectors(brief=brief, genres_dir=genres_dir)
+    brief["genre"] = vectors.preset
+    brief["occasion"] = vectors.occasion
+    brief["form"] = vectors.form
+    if vectors.idiom is not None:
+        brief["idiom"] = vectors.idiom
 
     genre = resolve_genre(genres_dir=genres_dir, brief=brief)
     merged = genre.merged
@@ -53,6 +68,9 @@ def resolve(
 
     return ResolvedBrief(
         genre=brief["genre"],
+        occasion=genre.occasion,
+        idiom=genre.idiom,
+        ground_degrees=_resolve_ground_degrees(merged),
         composition_model=genre.composition_model,
         figure_family=genre.figure_family,
         figure_trading=genre.figure_trading,
@@ -91,3 +109,16 @@ def resolve(
         tempo_term=affect.tempo_term,
         anacrusis=journey.anacrusis,
     )
+
+
+def _resolve_ground_degrees(merged: dict) -> tuple[int, ...]:
+    """The variation ground degrees from the genre YAML `ground:` field (one root
+    degree per bar), defaulting to the chaconne's harmonic ground so a genre that
+    declares none is byte-identical. Defensive: a `ground` must be a non-empty list
+    of ints in 1..7 (external data is faulty until proven otherwise)."""
+    raw: object = merged.get("ground", GROUND_DEGREES)
+    ground: tuple[int, ...] = tuple(raw)
+    assert ground and all(isinstance(d, int) and 1 <= d <= 7 for d in ground), (
+        f"genre `ground` must be a non-empty list of degrees in 1..7, got {raw!r}"
+    )
+    return ground

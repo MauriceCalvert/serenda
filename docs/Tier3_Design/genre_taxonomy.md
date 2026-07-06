@@ -7,6 +7,59 @@ existing charter (Forces + Text stay out of scope).*
 
 ---
 
+## Implementation status (2026-07-06)
+
+**All five phases built & verified** — the vector architecture, every Form
+(including the sectional Form), the assembly container, all figure idioms, and
+occasion breadth across every built Form. Residual items are bounded refinements
+tracked as findings (dance overlay, canon invariant, compound-metre cadence
+templates, the descending-lament passacaglia ground, the fugue/full housekeeping).
+
+**Built & verified** (Phases 0–2 complete; Phase 3 occasion breadth; Phase 4
+sectional Form; Phase 5 assembly):
+
+- **Phase 0** — the three vectors are first-class and resolve. `data/taxonomy/
+  legality.yaml` (the matrix, data/A003), `src/brief/vector_resolver.py` (infer
+  Form, seed-draw Idiom, throw on illegal cells), `--occasion/--form/--idiom` on
+  `tools/compose.py`, and the hard field migration `composition_model:` → `form:`
+  across all genre files. Falsifiable validators in `tests/vector_resolver_test.py`;
+  byte-identity preserved (guard green).
+- **Phase 1** — `FortspinnungModel` retired from the registry; re-homed as the
+  `fortspinnung` **idiom** on the figuration Form (FigurationModel delegates to the
+  tower). Byte-identical (`fortspinnung_C_42` guard).
+- **Phase 2 (complete)** — all four figuration idioms selectable and *effective*:
+  `broken_chord` → arpeggio, `chromatic` → chromatic, `walking_bass` → a stepwise
+  walking bass, `scalar` → a scale-run passaggi (the originating broken-chords bug
+  is closed). A legal-but-unbuilt figuration idiom (pedal, …) is a hard error, no
+  silent fallback. Falsifiable idiom-fingerprint validator over all four
+  (`tests/idiom_fingerprint_test.py`, cross-idiom rejection).
+- **Phase 3** — 18 new occasions ship as presets over the built Forms and compose
+  fault-clean: dances (allemande, courante, sarabande, gavotte, bourrée, rigaudon)
+  over periodic; imitative occasions (fughetta, ricercar, capriccio, canzona);
+  grounds (folia, passacaglia, partite) over variation; the sectional occasions
+  (below); aria over periodic. The variation ground is per-genre (`ground:`): the
+  passacaglia gets a distinct recurring bass ground (i-iv-VII-V), chaconne/folia
+  the default harmonic ground. `formal_planner` now falls back to Form-default
+  lengths, so *adding an occasion is a YAML* — no planner edit.
+- **Phase 4 (complete)** — the **sectional Form** (`SectionalModel`, the 5th Form):
+  a sequence of typed blocks with **per-section idiom** — each section renders in
+  its own figure family (block contrast & return). Occasions: toccata, fantasia,
+  overture, rondeau. `chordal` is the block-contrast texture. `toccata_C_42` is in
+  the byte guard.
+- **Phase 5 (complete)** — the **assembly** container (`compose_suite`, above the
+  Form axis): a suite / partita sequences movements, each its own triple, in a
+  shared home key. `--occasion suite`/`partita` on `compose.py`.
+
+**Residual refinements (tracked as findings; see workflow/findings/):** the dance
+**overlay** (accents/upbeats/hemiola — Phase-3 dances compose the plain gait
+meanwhile, finding 0134); the compound/unusual-metre occasions (gigue, passepied,
+loure, hornpipe — need cadence templates for their metres, finding 0136); the
+`canon` strict-imitation invariant (0136); the descending-lament passacaglia ground
+(a variation-renderer seam refinement, 0139); the housekeeping renames (`fugue_2`
+→ `fugue`, evict `full`, 0133). Each is a bounded add on the built architecture.
+
+---
+
 ## 0. Why this exists
 
 `genre` today is a flat label drawn from **four non-parallel axes**, so the

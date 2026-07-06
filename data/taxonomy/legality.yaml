@@ -1,0 +1,93 @@
+# Occasion x Form x Idiom legality matrix (genre_taxonomy.md S3/S5, A003).
+#
+# This is DATA, never an `if` chain: the vector resolver
+# (src/brief/vector_resolver.py) reads it to (a) infer an omitted Form from the
+# occasion's default, (b) reject an occasion x Form pair outside the matrix, and
+# (c) seed-draw or validate the Idiom against the Form's legal set. Adding an
+# occasion or an idiom stays a YAML edit (genre_pluralism.md S8 economics).
+#
+# Terms (genre_taxonomy.md S2, canonical): Form = composition_model spine-grammar
+# (the 5 models); Idiom = surface manner (S5.2 vocabulary, closed in
+# common.constants_taxonomy.VALID_IDIOMS). The `preset` of an occasion names the
+# data/genres/<preset>.genre.yaml that carries its performance defaults (tempo,
+# humanisation, affect, metre, voices); it defaults to the occasion name.
+#
+# Status of a cell is tracked in the design doc (S5.3), not here: an occasion
+# whose only legal Form is `sectional` is placed but not reachable until the
+# sectional Form is built (Phase 4). The matrix places everything; reachability
+# is a separate, code-level fact.
+
+# ---------------------------------------------------------------------------
+# Form -> the surface manners (idioms) that Form legally admits (S5.2 inverted).
+# Idiom legality is genuinely partial (S7 debt): authored conservatively here,
+# widened only by audition. Every name must be in VALID_IDIOMS.
+# ---------------------------------------------------------------------------
+forms:
+  figuration:
+    legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, scalar,
+                   dialogue, pedal, suspension_chain, batterie]
+  imitative:
+    legal_idioms: [dialogue, fortspinnung]
+  periodic:
+    legal_idioms: [chordal, broken_chord, walking_bass, batterie]
+  variation:
+    legal_idioms: [broken_chord, chromatic, walking_bass, chordal, pedal,
+                   suspension_chain, scalar]
+  sectional:
+    legal_idioms: [fortspinnung, scalar, chordal, pedal]
+  # The assembly Form (Phase 5) is a container over movements -- it carries no
+  # surface idiom of its own (each movement resolves its own triple), so its
+  # legal-idiom set is empty and the resolver leaves its idiom unset.
+  assembly:
+    legal_idioms: []
+
+# ---------------------------------------------------------------------------
+# Occasion -> group, default Form, the legal Forms it may take, and the genre
+# preset that supplies its performance defaults (S5.3). `default_idiom`, when
+# present, pins the occasion's characteristic surface (else the resolver
+# seed-draws from the Form's legal set, ruling S1.7). An occasion whose preset
+# genre file does not exist yet is placed but not composable until Phase 3/4.
+# ---------------------------------------------------------------------------
+occasions:
+  # --- free -----------------------------------------------------------------
+  prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional]}
+  toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
+  fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
+  overture:  {group: free, default_form: sectional,  legal_forms: [sectional]}
+  rondeau:   {group: free, default_form: sectional,  legal_forms: [sectional]}
+
+  # --- imitative ------------------------------------------------------------
+  invention: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  fugue:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, preset: fugue_2}
+  fughetta:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  ricercar:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  capriccio: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  canzona:   {group: imitative, default_form: imitative, legal_forms: [imitative, sectional], default_idiom: dialogue}
+  canon:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
+  sinfonia:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, charter_blocked: true}
+
+  # --- dance (members-as-occasions, ruling S1.5) ----------------------------
+  allemande: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
+  courante:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
+  sarabande: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  minuet:    {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  gigue:     {group: dance, default_form: imitative, legal_forms: [imitative, periodic], default_idiom: dialogue}
+  gavotte:   {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  bourree:   {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  passepied: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  loure:     {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
+  rigaudon:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  hornpipe:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+
+  # --- ground ---------------------------------------------------------------
+  chaconne:     {group: ground, default_form: variation, legal_forms: [variation]}
+  passacaglia:  {group: ground, default_form: variation, legal_forms: [variation]}
+  folia:        {group: ground, default_form: variation, legal_forms: [variation]}
+  partite:      {group: ground, default_form: variation, legal_forms: [variation], default_idiom: scalar}
+
+  # --- song -----------------------------------------------------------------
+  aria:      {group: song, default_form: periodic, legal_forms: [periodic, sectional], default_idiom: chordal}
+
+  # --- assembly (a container above the Form axis, Phase 5) ------------------
+  suite:     {group: assembly, default_form: assembly, legal_forms: [assembly]}
+  partita:   {group: assembly, default_form: assembly, legal_forms: [assembly]}
