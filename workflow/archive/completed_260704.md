@@ -1,0 +1,359 @@
+# Completed
+
+## 2026-07-04 (23:31) — Structural dominant-pedal build + ta-da-DAAH cadence (846 ending, fix A/D)
+
+Branch s/leaping-heads. Operator ear-APPROVED the 846 ending on the mixed form;
+approved merge+prune. This closes the bass thread's first slice.
+
+Grounded in bach.db (operator authorized): dissected the structural bass of
+BWV 846 (octave-descent bass -> 8-bar DOMINANT PEDAL climax -> tonic-pedal
+close), BWV 939 (miniature: figure -> 4-bar dominant pedal -> ta-da-DAAH close),
+and the little-prelude set. Two findings drove the build:
+
+1. The dominant pedal ALREADY EXISTED as the doorstep lock (ending.lock pins
+   bass:5, V7<->I6/4, 846-grounded) -- but it LIQUIDATED (pulse + settle_to +
+   solo_tail thinned it). Operator wanted it to BUILD (846 climax).
+2. Simply LENGTHENING it LOOPS: ride_slots re-seats every V (and every I) at the
+   same anchor, so the figure repeats a 2-chord cell -- the repetition gate
+   flagged a 4x loop. A real 846 build needs the UPPER VOICES to RISE.
+
+Build (fix A dominant-pedal slice, form-specific so grand/leap_slots are
+byte-identical):
+- forms.py: optional `pedal:` form field (V7<->I6/4 swing count); full_prelude
+  _lengthen_pedal stretches ending.lock to it. evolved sets pedal:8 (~5 bars).
+- lock leg -> sustained held low pedal (was pulse), no solo_tail/settle_to (the
+  figure churns the whole way).
+- prelude.pedal_ramp_anchor + _PEDAL_BUILD_RISE=9: a register RAMP climbs the
+  soprano (~G4->F6) over the held low pedal across the pedal -- the 846 rising
+  upper voices; also DE-LOOPS it (each swing re-seats higher). Figure-only:
+  render_chord gains a figure_anchor override; the bass and voicing-spine floor
+  stay low. Gate clean on C/Am/G.
+
+Cadence (fix D, operator "we need a ta-da-DAAH"): period.cadential_close breaks
+the perpetual figure into block chords -- cadential six-four (TA) -> V7 with the
+leading tone (DA) -> a FULL whole-note tonic spread (DAAH) where the pedal bass
+resolves 5->1; soprano falls 3-2-1 (harmonic-minor leading tone in minor keys).
+Grounded in BWV 939/846 (both close on a full held tonic, not two notes).
+Bundled with the pedal (cadence = recipe.pedal is not None), so grand keeps the
+bare close_pac.
+
+Also raised: the 2-against-1 raw-MIDI balance (a bass dyad drowns a lone
+soprano) is the audition's flat velocity; humanisation/dynamics.py already has
+the melody-balance + contour terms to fix it, but the prelude bypasses compose()
+(#0124) so it is not wired -- resolves for free when #0124 lands. Filed #0126
+(walking bass leaves the harmonic-minor ladder) earlier this session.
+
+Verification: lawcheck clean on all touched .py; validate.py OK; renders clean
+(no repetition warning) C/Am/G; grand/leap_slots byte-identical (pedal=None ->
+no ramp/cadence). Tests ADDED (prelude_pedal_build_test.py: pedal lengthen,
+ramp rise, ta-da-DAAH structure, grand-untouched; forms pedal-field guard).
+runtests.cmd PENDING.
+
+## 2026-07-04 (18:05) — Kopfmotiv fix, iteration 2: open expanded + move when contracted (ear)
+
+Branch s/leaping-heads. Operator auditioned iteration 1 and gave two ear fixes;
+both landed. Still ear-gate PENDING; nothing merged.
+
+The single-rider head_figure model (iteration 1) was the wrong shape for a MIXED
+form -- it gated the head only under the slot rider, so the gate picked wide
+pure-oscillation heads (max distinct+turns) that the CLASSIC rider on the
+dialogue legs collapses to a one-pitch tremolo (kopf_leap_mixed_G opened G x6).
+Replaced with a DERIVED, per-leg model:
+
+- head_figure REMOVED. PreludeForm.head_riders() derives the distinct riders the
+  legs render the head under (a dialogue leg -> classic; a static leg -> its own
+  (slots,gain) figure). gated_head requires a candidate to SING (full gate) under
+  the WIDEST rider AND merely MOVE under each narrower one.
+- head_gate.moves() = the relaxed floor for a narrower/contracted rider: turns>=5
+  AND no re-strike, distinct DROPPED ("staying narrow is fine but it must move" --
+  operator). The widest rider still gets passes_gate (full).
+- Result: grand (one classic rider) byte-identical; leap_slots (one slot rider)
+  legible throughout; evolved (mixed) reads as a Kopfmotiv on the wide static legs
+  yet cannot hammer a pitch on the narrow dialogue legs. Feasible: 185-228 heads
+  per tour pass BOTH riders full; ~360-450 sing-slots + move-classic.
+
+Fix 1 "it must start expanded": evolved's leg order now opens with a static SLOT
+leg (held tonic pedal + wide Kopfmotiv, solo then pedal), the two dialogue
+contractions in the MIDDLE, a suspension climax, then the lock. (Opening on
+walking threw in A minor -- the walking bass leaves the harmonic-minor ladder on
+the bVII chord; filed #0126; opened on held instead.)
+
+Fix 2 "when fully contracted it must still move": the moves() half above. Mixed
+now gates C (-10,+30,-5,+20), Am/G (-10,+30,-5,+30) -- wide under slots, and under
+classic distinct 9 (narrow) but turns 12 / no restrike (moving). No G-hammer.
+
+Re-rendered grand + leap_static (unchanged) + leap_mixed (fixed) for C/Am/G to
+D:/Downloads/kopf_*.mid; repetition gate clean. lawcheck clean on all touched
+files; validate.py OK; new finding #0126 filed. runtests.cmd PENDING (updated:
+fortspinnung_forms head_riders test, prelude_evolved moves-under-classic assert,
+prelude_head_gate slot fixtures, prelude_journey leaping-space test).
+
+BOB (perceptual): the mixed prelude now announces the Kopfmotiv WIDE from bar 1 --
+in C the lead sings G4 E4 E5 C5 G5 over a held tonic pedal, a bold rocking arc --
+then breathes down into the two conversational (dialogue) legs, which are NARROW
+but keep moving (no stuck pitch), and swells back to a suspension-laden climax
+before the liquidating lock. The all-static leap_slots stays uniformly wide (the
+Kopfmotiv legible on every leg, less breathing). Between them the operator now
+has: mixed = more tessitura variety, all-static = more consistent legibility.
+
+CHAZ (architectural): the model is now honest for heterogeneous forms -- the gate
+is DERIVED from the legs (head_riders) and enforces "sing under the widest rider,
+move under the narrower ones," so score = render holds per leg even when a form
+mixes riders. head_figure (a single declared rider) could not express that and is
+gone; the space, gate and render are one derived fact. The two-tier gate (full vs
+moves) encodes the operator's "expanded must sing, contracted must move" directly.
+Byte-safety is preserved because a single-rider form reduces to the old gate. The
+Goodhart lever (margin maximisation) remains -- named, not patched.
+
+## 2026-07-04 (17:32) — Kopfmotiv fix: leaping head vocabulary + gate under the magnitude rider (#0125)
+
+Branch s/leaping-heads (off master @74fc2d8). Closes finding #0125 (disposition
+-> implemented). Ear-gate PENDING (operator judges by ear); nothing merged.
+
+The coupled fix, parameterised BY THE FORM so grand stays byte-identical:
+
+- head_space.enumerate_heads(notes, leaps=False): keeps the stepwise _STEP_MOVES
+  (classic default, byte-identical) and adds _LEAP_MOVES =
+  (-30,-20,-10,-5,0,5,10,20,30) -- the operator's step/3rd/5th/7th set. Leaping
+  space = 9^(N-1) (6561 for N=5), a strict superset of the stepwise space.
+- head_gate.walk_metrics/good_keys gain fig: StepFigure = CLASSIC. When
+  fig.slots the gate rides slot_figure.ride_slots at the form's gain (per-chord
+  re-seat, no follow-threading -- exactly render_chord's static-slots branch):
+  a head is scored the way it will sound. Floors (distinct>=10, turns>=5, no
+  re-strike) carry over unchanged; measured over the leaping space under the
+  slot rider they still reject bouncer/sweep/staller (603 of 6561 clear the C
+  tour). Falsifiable slot fixtures added.
+- PreludeForm.head_figure (default CLASSIC) couples space+rider: grand (CLASSIC)
+  is byte-identical, a slots form draws a leaping Kopfmotiv gated the way it
+  renders. Defensive load-time guard rejects a slots head_figure no leg rides.
+
+Two audition candidates repurpose the two known-squashed demo forms by giving
+each head_figure {slots,gain:2}: leap_slots (all-static, one rider, Kopfmotiv
+legible throughout; drops dialogue) and evolved (mixed, keeps dialogue, Kopf-
+motiv collapses on dialogue legs). Rendered grand + both for C/Am/G to
+D:/Downloads (kopf_*.mid); repetition gate clean on all 9. Gated heads differ
+per key: C (-10,+30,-10,+20), Am (-10,+30,-10,+30), G (-20,+30,-20,+30).
+
+Verification: lawcheck clean on all 8 touched files; validate.py 120 findings
+valid; pipeline renders all 9. runtests.cmd PENDING (targeted tests updated:
+prelude_journey/head_gate/forms/evolved). Byte-identity of grand is by
+construction (classic path textually unchanged) + the forms golden test.
+
+OPEN (not weakened): gated_head maximises the distinct+turns margin, so every
+winner is a wide leap-oscillation (Goodhart -- score is a floor not a target).
+If the ear finds them samey, refine selection among gate-passers toward contour
+variety. Filed as follow-up, not patched.
+
+BOB (perceptual): the opening finally reads as a Kopfmotiv, not a scale
+fragment. In C (leap_slots) the lead sings G4 E4 E5 C5 G5 -- a rocking arc with
+a bold octave leap in the middle -- then spins that same shape down the wheel
+(F C C A F / F D D B F), so the motif is IDENTIFIABLE and it travels. Am opens
+wider (A4 E4 E5 C5 A5, two big leaps) and G alternates fifth-drops (G4 B3 B4 D4
+D5): three distinct openings. The honest worry: all three share the "drop then
+big-leap-up" family because the gate picks the widest reach; whether they sound
+GENUINELY different, or samey in gesture-type, is the operator's call. The mixed
+form (evolved) states the leap on the still legs and paraphrases it as a plain
+arpeggio through the two conversation legs -- a legibility gap the all-static
+form does not have.
+
+CHAZ (architectural): the fix is one coupled move made byte-safe by pushing the
+coupling into data (PreludeForm.head_figure), so the space, the gate rider, and
+the render rider are one knob per form. That restores head_gate's load-bearing
+invariant -- score = render -- PER FORM rather than breaking it globally: grand
+keeps classic-space + classic-rider (untouched), a slots form gets leaping-space
++ slot-rider (consistent). The all-static candidate honours the invariant across
+the whole piece; the mixed candidate honours it only on the static legs (the
+dialogue legs render a classic collapse the gate did not judge) -- a deliberate,
+documented weaker guarantee, which is exactly the trade the audition puts to the
+ear. Two smells named, not patched: gated_head's margin-maximisation is a
+Goodhart lever (score-as-target), and head_outline still reads the classic
+rider on the audition path (A009 upward dep, pre-existing).
+
+## 2026-07-04 (16:49) — Prelude tuning: magnitude-rider gain knob (gain 2 approved); Kopfmotiv finding #0125
+
+Continuation of the same-day prelude-refactor session (recipe->data, directed
+climax, magnitude rider). Operator ear-tuning of the magnitude rider:
+
+- Added a `gain` knob to StepFigure / slot_figure.ride_slots (default 1 =
+  faithful magnitude, byte-identical). The magnitude rider walks the DIATONIC
+  ladder, so at faithful width it is inherently narrower than the classic
+  rider (which skips CHORD tones); the operator heard gain 1 as "too small,
+  squashes everything -- can't hear the magnitude effect". A gain widens every
+  move by the same factor, preserving the step-vs-leap RATIO (the head's
+  character) while spreading toward the classic tessitura.
+- Full-prelude sweep on hand-built LEAPING heads: gain 1 avg bar span ~11
+  semitones, gain 2 ~14, gain 3 ~21 (classic ~18-24). Operator verdict: gain 2
+  is the CLEAR WIN (gain 3 over-widens and occasionally flattens a small step
+  to a repeated note). gain 2 baked into the evolved + leap_slots forms.
+
+- The A/B demo forms leap_classic / leap_slots (all-static, so the rider is the
+  only variable) render a supplied head via the new compose_full_prelude `head`
+  override -- the seam a leaping-head source will use.
+
+BOB (perceptual): on a leaping head the magnitude rider (gain 2) PRESERVES the
+head's shape -- a triadic arch stays an arch, a leap-then-scale stays that --
+where the classic rider flattens every head into one generic wide arpeggio.
+The classic rider's "collapse" is doing real width/legibility work for the
+running-16th idiom; the magnitude rider's value is CHARACTER, and it only
+appears when the head HAS character (leaps). Operator's headline result for the
+session: "when I hear the first 2 bars I can't predict the rest of the piece at
+all any more" -- the plan's core predictability complaint, defeated.
+
+CHAZ (architectural): gain is a clean per-figure data knob (StepFigure.gain,
+forms.yaml `gain:`), default 1 byte-identical, validated (>=1, slots-only). The
+`head` override on compose_full_prelude is a small general seam (a caller may
+supply its own head) that the future leaping-head source plugs into. Finding
+#0125 records the root design defect the operator identified: the generated
+head space is all-stepwise because it was built FOR the collapsing classic
+rider -- which contradicts head-as-Kopfmotiv (a Kopfmotiv is defined by a
+characteristic interval, usually a leap). The fix (extend _MOVES with leaps +
+gate under ride_slots) is the identified next thread.
+
+COMMITTED this session (operator approval 2026-07-04): the byte-safe
+foundation + directed climax + magnitude rider + gain, integrated to master.
+runtests.cmd still the operator's call.
+
+## 2026-07-04 (15:51) — Prelude refactor: recipe->data, directed climax, magnitude rider (Phase 1a/1b/2 partial)
+
+Branch s/prelude-refactor. Implemented a coherent, tested slice of
+docs/Tier3_Design/prelude_refactor_plan.md -- the two highest-audible
+predictability defeats on a byte-identical data-driven foundation. Auditions
+rendered to D:/Downloads (prelude_{grand,evolved}_{C,Am,G}.mid) for the
+operator's ear-judgment.
+
+WHAT LANDED (all lawcheck-clean; 90 fortspinnung/prelude tests + 6 new
+tests green):
+- 1a.3 recipe -> data: engine/register/major+minor tours/texture map moved
+  from full_prelude.py Python constants into forms.yaml behind a falsifiable
+  loader (forms.py). The `grand` form reproduces the old constants
+  byte-for-byte (proven: fortspinnung_forms_test + all prelude goldens green).
+- 1a S9.2 arch-monotonicity invariant: explicit + tested + falsifiable
+  (prelude_arch_test) -- the arch only ever raises the figure, so a directed
+  climax cannot silently kill a suspension chain.
+- 1b fix B directed climax: arch_anchor gained an opt-in peak/plateau
+  (byte-identical when unset). The register now climbs across the whole
+  journey to a broad apex at the doorstep (last pre-lock chord, in the
+  dominant) and dissolves to base across the lock. Only-raising by
+  construction; lock stays at base so the operator-approved low pedal
+  liquidation is untouched. Live+falsifiable (prelude_climax_test).
+- Phase 2 root(ii) magnitude rider: the already-built static-only ride_slots
+  wired into a NEW `evolved` form (grand tour + slots on ornament/walking/
+  pulse legs). grand stays pristine for A/B. Same note-count => harmonic
+  rhythm unchanged; contour follows real mined intervals (236 differing MIDI
+  bytes vs grand). Dialogue legs keep the classic surface by construction.
+
+BOB (perceptual / correctness only):
+The ending now dissolves lower and cleaner -- the lock settles onto the low
+base register, the directed shape reads as "winding down to the close." The
+climb toward the dominant is present but GENTLE: the arch amplitude is only
++-4 semitones and the dialogue legs already send the running line high early
+(soprano top reaches 72 by chord 7), so "peak at the dominant" is subtle --
+its clearest audible gain is the low lock settling, not a dramatic widening.
+The magnitude rider changes the running line audibly: the classic wide broken
+arpeggio on every static chord (e.g. [69,60,57,64,60], a 12-semitone span of
+chord-tone skips) becomes a smoother, more conjunct diatonic line
+([69,64,60,62,60], a 9-semitone scalar shape). Because the gated heads are
+entirely stepwise, the audible effect is "classic arpeggios become scalar
+runs." Whether that smoother surface is more "pure Bach" than the arpeggiated
+classic is a taste call for the operator's ear. Correctness across both: on
+the 1/16 grid, chord tones on strong beats, one PAC, spans tile, suspensions
+intact, no register crashes.
+
+CHAZ (architectural only):
+The prelude's front-door recipe is now DATA behind a falsifiable loader; the
+grand form is byte-identical to the retired constants (the migration's proof).
+That data file is the variety seam -- the evolved form is a different piece
+with zero code change, exactly the S6 intent. The directed climax is an
+opt-in parameter on arch_anchor, byte-identical when unset, only-raising by
+construction so the (now-tested) arch-monotonicity invariant holds and no
+voiced+suspended golden needed re-validation (S10 Q6 settled). The climax is
+deliberately scoped to leave the lock at base, so an operator-approved texture
+is untouched -- a bounded, reversible change. The magnitude rider rode an
+existing seam (ride_slots dispatch); dialogue-forbids-slots stays a
+by-construction constraint, not a bug.
+
+DEFERRED (settled designs, not started -- each a substantial staged follow-up;
+NOT rushed, per the no-quick-fix law):
+- Registry wrapper / FortspinnungModel + modulating HarmonicGrid + PeriodEvent
+  ->Note (finding 0124): the single largest item; delivers dynamics/
+  humanisation, not predictability-defeat. Design settled (bespoke grid from
+  the PlanStep offset stream, NOT plan_harmonic_grid which is per-bar).
+- fix A structural bass + multi-bar pedals: highest-value remainder; overlaps
+  the per-leg-engine plumbing + the pedal_point engine. PeriodThreads
+  per-concern reorg folds in here.
+- root(i) per-leg engine + tour variety (+ legality validator): constrained by
+  bend-feasibility (only descending_fifths bends on some hops).
+- fix C applied-dominant, D cadence flourish, E per-lap variety (finding 0123).
+- 1b intensity-arc re-arm and arch WIDENING (amplitude): would make the climax
+  less subtle.
+
+runtests.cmd still needs running (operator's call). byte_identity_guard
+(driver.compose path) is unaffected -- fortspinnung has zero driver references.
+No commit/prune yet: awaiting operator approval (ruling 2026-07-03).
+
+## 2026-07-04 (15:13) — Repetition gate wired into render-to-Downloads (auto pre-audition warning)
+
+Follow-up to the repetition-gate build (operator ruling 2026-07-04: run it
+automatically on every render to Downloads).
+
+- tools/repetition_cli.py: added load_midi (mido, lazy-imported) so the gate
+  accepts a .mid directly, plus a reusable warn_repetition(path) helper that runs
+  the gate and logs a WARNING per looping span. The CLI now takes .note OR .mid.
+- tools/prelude_audition.py: every render now goes through a _render(out, data)
+  helper that writes the .mid THEN calls warn_repetition(out) -- all four modes
+  (full / planner / production / repro) are gated, so a literal loop is surfaced
+  before the ear is spent on it.
+- tests/repetition_test.py: added check_midi_loader_flags_the_looping_render +
+  a tracked full_prelude_suspend_C.mid reject fixture, so the .mid path (the hook)
+  is covered end to end. 13 tests pass; lawcheck clean on all touched files.
+
+Verified: gate on full_prelude_suspend_C.mid warns identically to its .note
+(voice 1, bars 28-31). A fresh `--mode full --home C` render is clean (the
+2026-07-03 wind-down loop is not reproduced by the current default path), which
+is correct behaviour, not a miss.
+
+## 2026-07-04 (15:05) — Repetition gate (pre-audition warning) built + calibrated on bach.db
+
+Operator ruling 2026-07-04: the majority of audition rejects are "repetitive
+after bar X / between X and Y"; build a test applied before auditions that
+displays a WARNING.
+
+DELIVERED (branch s/repetition-gate, not yet merged):
+- src/checker/repetition.py -- pure, deterministic core (A005/A008). find_loops:
+  per-voice literal (pitch,duration) tandem-repeat detection of UNKNOWN period.
+  Flags a voice whose cell of period p (2..256 events) recurs >= 3x across >= 3
+  bars, with the cell holding >= 4 distinct pitches AND spanning >= 3/4 bar.
+  OR across voices; reports bar X-Y ("after X" = terminal, "between X-Y" =
+  interior). A warning-tier diagnostic (D008/D012/D015): reports, never fixes.
+- tools/repetition_cli.py -- pre-audition gate over .note file(s)/dir; tolerant
+  of both header dialects; exit code = #files warned.
+- tests/repetition_test.py -- falsifiable: 4 must-reject fixtures (the operator's
+  looping preludes) + must-pass (his non-looping preludes + 19 real Bach
+  openings) + synthetic unit pins for every exemption. 12 pass.
+
+DESIGN GROUNDED IN AN EMPIRICAL STUDY (250 real Bach full pieces from bach.db vs
+the 18 flagged preludes):
+- LITERAL repetition is the only Bach-safe signal. Harmonic / figural monotony
+  (per-bar pc-set loop, bass-root loop) does NOT separate -- real Bach scores
+  equal or worse; gating it would reject real Bach (cardinal sin). So the gate
+  deliberately does not attempt monotony.
+- Discriminators tuned on the corpus: distinct>=4 kills pedal/tremolo/bariolage
+  (BWV1006 Preludio); cell >= 3/4 bar kills sub-beat chord-sustaining
+  arpeggiation (BWV846 / Italian Concerto idiom, and BWV846-style monotony is
+  never literal anyway since pitches change under the figure); Fortspinnung is
+  immune (transposes -> absolute stream not periodic).
+- RESULT: fires on exactly the 4 preludes that loop (bars 28-31), silent on the
+  14 that do not; 15/250 (6%) real Bach, every one GENUINE literal repetition
+  (Canon BWV1074, Vivaldi-transcription ritornelli, toccata perpetual-motion,
+  organ pedal ostinati, English Suite recurring subject) -- forms absent from a
+  2-voice generated prelude.
+
+KNOWN LIMITS (increment 1): (1) a deliberately-repeating ground (chaconne /
+passacaglia) will warn -- a literal-repeat gate cannot tell intended ground from
+rut; the operator judges by ear. (2) Figural / harmonic monotony (the 14 plain
+preludes, if he hears them as dull) is NOT caught -- a separate, harder problem
+with no Bach-safe measure found.
+
+NOT wired into check_piece (50 call sites assert on faults; warning kept
+standalone per "a test applied before auditions"). runtests.cmd PENDING.
+
