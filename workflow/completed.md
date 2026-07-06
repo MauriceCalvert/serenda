@@ -1,5 +1,67 @@
 # Completed
 
+## 2026-07-06 (15:54) — Prelude counterpoint pass: seed 42 formally passes (0 hard faults)
+
+**Session outcome.** Branch s/prelude-plan-cont. The concert prelude seed 42
+(the ear-approved anchor) now composes with ZERO hard faults -- it formally
+passes the acceptance checker. Operator ear-approved 2026-07-06.
+
+**#0122/#0131 counterpoint pass (the milestone).**
+- The parallel octaves on seed 42 (7) were ALL the `ornament` accompaniment
+  engine shadowing the lead: its mordent had no D013 veto and its entry leapt to
+  the chord root in parallel with the figure. New `bass_ornament.py` gives the
+  ornament two composed, deterministic vetoes (no displacement, no humaniser --
+  the operator's #0131 direction): the ENTRY voice-leads to the chord tone that
+  clears the cross-boundary parallel (a momentary inversion; the boxed concert
+  bass register has no clear root octave), and a paralleling MORDENT holds the
+  main note instead. Boundary pitches threaded render_prelude -> render_chord ->
+  _static_chord -> render_accompaniment. seed 42/44 parallels 7 -> 0.
+- The 3 section_boundary hard faults were false edges: the fortspinnung section
+  grid tiled one placement-only FigurationSpec per bar-quantised KEY RUN, but the
+  tower's chords sit on a 5/16 grid, so a sustained bass crossed a tile edge and
+  R016 fired. Collapsed to a SINGLE section spanning the piece (accurate: the
+  tower is one continuous prelude, one PAC, no interior boundaries). seed 42
+  section_boundary 3 -> 0.
+- seed 43 keeps 1 residual parallel -- a carrier-swap DIALOGUE seam parallel (a
+  different subsystem, render_answer, whose veto resets across the swap). Within
+  the dialogue's own <=3 design tolerance; operator ruled LEAVE it 2026-07-06.
+
+**Byte-pin softened (operator ruling).** Retired tests/golden/fortspinnung/
+s1_low.mid and the byte-for-byte reproduction guard; replaced with musical
+invariants (two voices, perpetual-motion 16th lead, no crossing, <=3 parallels).
+The rigid byte-pin was the byte-identity pattern the operator retired; it would
+have blocked intended musical improvements instead of catching real regressions.
+
+**Warning-display (operator principle: a fault we act on, or we don't show).**
+piece_checker logged EVERY fault at INFO, but WARNINGS never gate or score (only
+errors do, driver_pipeline._gate_and_score). 84 spacing warnings per concert
+piece (all flagging fix A's intended widening) buried the real hard faults. The
+checker now logs only actionable ERROR faults at INFO; warnings drop to DEBUG,
+still traced. No detection/gating change.
+
+**#0130 deferred (severity low).** Re-measured: 0/288 renders overshoot the
+harpsichord compass -- the rise 9->6 + bands already closed it, and the checker
+backstops. A sound gate-level guard needs the plan-first / per-candidate render
+the inventions will build; deferred there.
+
+**Bob (perceptual).** Operator ear-approved seed 42. No independent Bob read
+(operator judges by ear).
+
+**Chaz (architectural).** The counterpoint faults traced to two rigid seams: a
+per-chord accompaniment engine blind across chord boundaries, and a bar-quantised
+section grid imposed on a 5/16 tower. The ornament fix threads the boundary
+vertical so the engine voice-leads at source (no post-hoc repair); the section
+fix removes a false abstraction (per-key tiles) the tower never had. bass_engines
+split its ornament logic to bass_ornament (M008).
+
+**Also this session (committed separately / discarded):** task1 PeriodThreads
+bundles landed earlier (@a711ed4). A FLAC-output tooling change was built then
+DISCARDED at operator request (the lab tool files carry pre-existing lawcheck
+violations the pre-commit hook rejects; not worth fighting here).
+
+**Pending (unchanged):** runtests.cmd (full) + corpus byte-identity guard still
+not run. Committed per operator; NOT merged to master, NOT pruned.
+
 ## 2026-07-06 (12:21) — 1a.2 PeriodThreads per-concern bundles (byte-identical) + #0129 closed
 
 **Task.** Plan item 1a.2 (prelude_refactor_plan.md): split the flat

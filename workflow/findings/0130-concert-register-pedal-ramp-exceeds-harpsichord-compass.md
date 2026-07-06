@@ -1,7 +1,7 @@
 ---
 id: 130
 slug: concert-register-pedal-ramp-exceeds-harpsichord-compass
-severity: medium
+severity: low
 disposition: open
 scope: src/figuration/fortspinnung (register profile + pedal ramp + head gate)
 rules: [L003, L025]
@@ -59,3 +59,35 @@ HARD physical bound at realisation (born-in-compass).
 
 Whichever is chosen must NOT clamp or transpose sounded notes (D008/L025:
 generators construct correct output; no nearest-pitch repair).
+
+## Investigation + decision (2026-07-06, severity medium -> low)
+
+Re-measured on this branch (@a711ed4) via the actual wrapper path
+(`compose_tower`), the live fault **no longer reproduces**:
+
+- 288 renders (12 homes x 2 modes x seeds 42-53): **0 overshoots, global max 85,
+  min 36** -- every note inside [29, 89]. The rise 9 -> 6 recalibration + the
+  `head_top_band [6,12]` / `head_distinct_band [5,9]` bands (both landed in
+  @62017f1) empirically closed the hole. The original repro's 91-93 were on
+  master @9c0e106 (rise 9, pre-bands).
+- The `compose()` checker (`piece_checker_geometry`, PIECE_DEFAULT_RANGE) still
+  hard-faults any out-of-range note, so an overshoot is **never silently
+  shipped** -- it is flagged downstream today.
+
+Candidate 1 (gate-level headroom) was prototyped and **rejected as unsound**: a
+"ride the head at the piece's max anchor" probe UNDERESTIMATES the true rendered
+peak by up to 7 semitones (the peak arises from multi-lap spins, the `applied`
+chromaticism, and follow-step transpositions across the whole plan -- a first-bar
+probe cannot see them). A guard that underestimates admits overshooting heads =
+false confidence; worse than none. The only SOUND gate-level fix builds the
+(head-independent) plan first and renders each candidate head's lead over it to
+select one that fits -- the real L003 "construct in-compass by design" fix, but a
+non-trivial reorder of `compose_full_prelude` + ~22 lead-renders per compose.
+
+**Decision (operator ruling 2026-07-06): DEFER to the two-part inventions.** The
+architectural gap (the head gate is compass-blind) is real, but with no live
+fault and the checker backstop it is not worth a speculative sound-gate build
+against registers that do not overshoot. Build the compass-aware SELECTION when
+the inventions introduce new registers that actually surface it -- they are the
+real test bed. Kept OPEN, downgraded to low, [[free-subject-generator-direction]]
+/ the inventions design owns the resolution.
