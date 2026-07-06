@@ -157,7 +157,14 @@ def check_piece(
     faults = _assign_severities(faults=faults, sections=sections)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))
     for f in faults:
-        _logger.info(
+        # Display only faults we act on. ERRORS are the acceptance criterion
+        # (they gate and score, driver_pipeline._gate_and_score); WARNINGS never
+        # gate or score -- they only "stay in the trace" -- so surfacing them on
+        # the console is display-but-ignore noise. Warnings drop to DEBUG: still
+        # emitted for a developer who asks, still traced, but off the default
+        # console (operator ruling 2026-07-06: a fault we act on, or we don't show).
+        _logger.log(
+            logging.INFO if f.severity == "error" else logging.DEBUG,
             "piece fault %s at %s voices=%s: %s",
             f.kind, f.onset, f.voices, f.detail,
         )
