@@ -1,5 +1,18 @@
 # Completed
 
+## 2026-07-06 (18:19) — Genre taxonomy plan: occasion/form/idiom vectors
+
+ï»¿Wrote docs/Tier3_Design/genre_taxonomy.md: the Occasion x Form x Idiom
+implementation plan. Promotes occasion/form/idiom to first-class CLI vectors;
+genre becomes shorthand for a triple. Retires the fortspinnung composition_model
+into a figuration idiom (honours genre_pluralism.md section 6). Includes the
+exhaustive occasion/form/idiom matrix with built/partial/not-built status, a
+6-phase build plan (broken-chords-via-compose lands at Phase 2), and the
+Idiom-terminology reconciliation (Idiom = surface manner; national style demoted
+to a parameter). Four operator decisions ruled 2026-07-06 (hard-migrate genre
+YAML, ratify idiom vocabulary, --form inferable, assembly in scope). No code
+change.
+
 ## 2026-07-06 (17:06) — Rename compose_cli.py -> compose.py; --home-key minor='m' + allow flats
 
 Operator 2026-07-06: (1) rename tools/compose_cli.py -> tools/compose.py;
