@@ -1,7 +1,0 @@
-# Byte-identity guard goldens: the exact engraved .note bytes the pipeline
-# emits. The .note writer emits CRLF line endings, so these MUST round-trip
-# through git unchanged -- the repo-wide `* text=auto` (LF normalisation)
-# would rewrite them to LF in the blob, and the re-render (CRLF) would then
-# never match on a fresh checkout. Mark them binary so no EOL normalisation
-# ever touches them. This is the same reasoning as the repo's *.mid rule.
-*.note binary

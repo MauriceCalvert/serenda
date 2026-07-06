@@ -9,8 +9,7 @@ lives in cohesive `render_*` sibling modules (grids, knots, seams, middle,
 the rep / free-tail phases, the emit / finalise phase, the window escalation);
 this file keeps only the public entry point `render_episode`, and re-exports the
 public surface plus the `_`-prefixed names the white-box tests reach by name.
-The split is a pure symbol move proven byte-identical by
-tests/byte_identity_guard_test.py -- siblings import from the render_* modules,
+The split is a pure symbol move -- siblings import from the render_* modules,
 never from one another, so the import graph stays a DAG.
 """
 from __future__ import annotations

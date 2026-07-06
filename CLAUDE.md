@@ -61,8 +61,8 @@ what keeps the merges race-free.
 - **Integrate by fast-forwarding (or merging) your branch into `master` only.**
   Because `master` is not checked out, the ff is a cheap ref update: on a race
   (another session advanced `master` first), re-read its tip and retry — never
-  hold the merge window open. For a slow check (the byte-identity guard renders
-  the corpus, ~13 min), run it on your branch FIRST, then do the atomic ff.
+  hold the merge window open. Run any slow check (e.g. the full `runtests.cmd`)
+  on your branch FIRST, then do the atomic ff.
 - **`maurice` follows `master`** (operator ruling 2026-06-27, supersedes the
   former "a session never syncs `maurice`"). After the integration ff advances
   `master`, bring `maurice` up to it in the same close-out, so the operator's

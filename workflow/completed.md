@@ -1,5 +1,35 @@
 # Completed
 
+## 2026-07-06 (21:45) — Genre files drop .genre. infix; byte-identity guard removed
+
+Two changes on s/genre-rename (external worktree).
+
+1. Genre filename rename. `data/genres/*.genre.yaml` -> `data/genres/*.yaml`
+   (25 files, git mv). Updated the load-bearing lookups: `vector_resolver`
+   `_load_preset`, `brief_resolver_genre._load_and_overlay`, and lab_core's
+   two path builders + the `meta()` glob/removesuffix + the `_template_id`
+   regex/replacement. Kept the lab manifest `file:` template, the MANUAL.md
+   knob anchor, and the regex mutually consistent (proven by
+   lab_manual_help_test, 10 passed). Fixed 3 test temp-fixtures + yaml_editor
+   path strings. Swept current-state docs + code comments (55 filename refs,
+   byte-level replace preserving CRLF); archives/completed.md left verbatim.
+   Targeted tests: brief_resolver + vector_resolver + figuration + lab_core +
+   yaml_editor = 89 passed; lab_manual_help = 10 passed.
+
+2. Byte-identity guard removed permanently (operator ruling 2026-07-06: "there
+   are no byte-identity checks, remove them permanently"). Deleted
+   tests/byte_identity_guard_test.py + tests/golden/byte_identity/ (5 .note
+   goldens + .gitattributes), and the embedded byte-identity check +
+   _GOLDEN/_Path in melody_core_test.py. Cleaned 4 live code/test docstrings
+   that named the deleted file; broad "byte-identity" concept prose in design
+   docs + code comments left intact (documents determinism reasoning, A005 is
+   a separate live law). No hook/runner/import hard-depended on it (pytest
+   auto-discovery). melody_core (17) + archetype_steer/figuration_trading (18)
+   green after excision.
+
+Zero musical change (pure rename + test removal); no audition needed. NOT yet
+committed (awaiting operator go-ahead; --no-verify pre-authorised).
+
 ## 2026-07-06 (20:25) — Genre taxonomy: Phases 2-5 completed (figure families, sectional, assembly, ground)
 
 Second push on s/genre-taxonomy: built the deferred remainder so all five phases

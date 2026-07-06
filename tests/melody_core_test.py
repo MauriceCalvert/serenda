@@ -1,7 +1,7 @@
 """Melody core (stages 0-1) -- falsifiable tests (CLAUDE.md / E004 matrix).
 
 Stage 0 (scaffolding, technical only):
-  * the OFF path draws no head and stays byte-identical to the committed golden;
+  * the OFF path draws no head;
   * flipping PERIODIC_USE_MELODY_CORE flips the render path.
 
 Stage 1 (the 8-bar head-seeded core), the E004 four-test matrix:
@@ -20,7 +20,6 @@ is a full 8 bars (decision C5: a single 8-bar binary half).
 """
 
 from fractions import Fraction
-from pathlib import Path
 
 import pytest
 
@@ -48,9 +47,6 @@ from theory.gestures import GestureSeed
 from theory.metre import is_strong_beat_onset
 
 _HALF_BARS: int = 20  # a binary whose half-span is a full 8 bars (decision C5)
-_GOLDEN: Path = (
-    Path(__file__).resolve().parent / "golden" / "byte_identity" / "minuet_C_42.note"
-)
 
 
 def _minuet(*, seed: int = 42, key: str = "C", total_bars: int | None = _HALF_BARS):
@@ -90,23 +86,6 @@ def check_off_path_draws_no_head() -> None:
     assert all(
         fg.gait_variant.head_name == "" for fg in r.plan.figurations
     ), "the OFF path must not draw a melody-core head"
-
-
-def check_off_path_is_byte_identical_to_golden(tmp_path: Path) -> None:
-    """Stage-0 byte-identity: with the constant OFF, the exact guard input
-    minuet_C_42 re-renders byte-for-byte to the committed golden -- the scaffolding
-    changed no music. Falsifiable: a single drifted byte fails this (the guard's
-    own self-test proves the comparison bites)."""
-    assert not periodic.PERIODIC_USE_MELODY_CORE
-    r = compose(
-        brief_dict={"genre": "minuet", "affect": "Full", "home_key": "C",
-                    "tension_curve": "arch", "seed": 42},
-        output_dir=tmp_path, total_bars=None, trace=False, humanise_profile=None,
-    )
-    assert r.note_path.read_bytes() == _GOLDEN.read_bytes(), (
-        "the OFF-path minuet_C_42 .note drifted from the committed golden -- the "
-        "stage-0 scaffolding must keep the corpus byte-identical"
-    )
 
 
 def check_constant_flips_the_render_path(monkeypatch) -> None:

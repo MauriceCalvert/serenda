@@ -17,8 +17,8 @@ plus a unit fixture that would FAIL if the generalised walking-line guard missed
 a lead-SWAPPED parallel — the walk sitting ABOVE the figure (the bass-led case),
 where the pre-#0072 guard only ever reasoned about a walk below the figure.
 
-The default (trading OFF) keeps the corpus byte-identical; that is proven by
-tests/byte_identity_guard_test.py, not here. These tests exercise trading ON.
+The default (trading OFF) keeps the corpus unchanged; these tests exercise
+trading ON.
 """
 
 from fractions import Fraction

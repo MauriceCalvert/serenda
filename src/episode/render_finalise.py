@@ -5,7 +5,7 @@
 then ties suspensions and asserts the R016 end boundary before returning the sorted
 notes. Both were carved out of `render_episode` so the facade entry point stays
 within the M008 statement budget; the bodies are a pure move -- byte-identical to
-the former in-line block, proven by tests/byte_identity_guard_test.py.
+the former in-line block.
 """
 from __future__ import annotations
 
