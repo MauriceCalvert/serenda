@@ -37,6 +37,15 @@ def event_notes(
         opening_degree=rev.degrees[0],
         opening_octave=octave,
     )
+    # Per-note chromatic colour (mined real subjects): a degree names the
+    # diatonic step, the alteration sharps/flats the realised pitch. Applied
+    # here, after the diatonic realisation and before the octave bookkeeping.
+    if rev.alteration is not None:
+        assert len(rev.alteration) == len(pitches), (
+            f"alteration length {len(rev.alteration)} != {len(pitches)} notes "
+            f"for {rev.material!r}"
+        )
+        pitches = [p + a for p, a in zip(pitches, rev.alteration)]
     breath: Fraction = Fraction(0)
     if (
         rev.material in ("subject", "answer", "subject_inverted")
