@@ -7,7 +7,7 @@ Each step carries its OWN texture (finding #0120 Tier 1): ``lead_high`` None
 renders the static texture (``intensity`` = the bass density), True/False the
 carrier-swap dialogue with that voice leading (``intensity`` = the follower's
 density); ``solo`` strips a chord to the lead alone. At every texture
-boundary the dialogue's threaded memory is reset (boundary_reset). After the
+boundary the dialogue's threaded memory is reset (st.texture_boundary). After the
 lock's final V7 the executor appends the held-tonic close in the final key:
 the single PAC, the piece's one arrival (section 4f). The register arch spans
 the WHOLE plan."""
@@ -43,16 +43,6 @@ def _widen_bass(chord: list[PeriodEvent], drop: int, floor: int) -> list[PeriodE
     return [e if e.voice != 1 or e.midi + drop < floor
             else PeriodEvent(e.onset, e.duration, e.midi + drop, 1)
             for e in chord]
-
-
-def boundary_reset(st: PeriodThreads) -> None:
-    """Clear the dialogue's threaded memory at a texture boundary: the
-    answer's voice-leading state and the swap phase belong to the texture
-    that just ended -- a following dialogue leg must open with a fresh
-    statement-and-answer, never thread from notes heard under a different
-    texture. The low-part seat and pedal-octave state survive (they belong
-    to the low REGISTER, not to the dialogue)."""
-    st.prev_foll, st.prev_lead, st.prev_high = None, None, None
 
 
 def climax_span(plan: tuple[PlanStep, ...], lock_len: int) -> tuple[int, int]:
@@ -126,12 +116,12 @@ def render_prelude(
         reg=reg, spans=spans, suspends=tuple(ps.suspend for ps in plan),
         floors=tuple(arch_anchor(reg, i, len(plan), peak=peak, plateau=plateau) - reg.ladder_half
                      for i in range(len(plan))))
-    st = PeriodThreads(octave_since=base)
+    st = PeriodThreads.fresh(base)
     events: list[PeriodEvent] = []
     t: Fraction = base
     for i, ps in enumerate(plan):
         if i and (plan[i - 1].lead_high is None) != (ps.lead_high is None):
-            boundary_reset(st)
+            st.texture_boundary()
         chord = render_chord(
             i, ps.step, key_pc=ps.key_pc, mode=ps.mode, head=head, reg=reg,
             onset=t, span=spans[i], steps=len(plan), bass_intensity=ps.intensity,

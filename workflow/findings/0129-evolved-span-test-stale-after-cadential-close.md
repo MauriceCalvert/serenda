@@ -2,7 +2,7 @@
 id: 129
 slug: evolved-span-test-stale-after-cadential-close
 severity: low
-disposition: open
+disposition: implemented
 scope: tests (prelude_evolved_test)
 rules: [E003]
 blocked_by: []
@@ -47,3 +47,28 @@ events -- e.g. `max(onset+duration) - t` -- rather than pinning a new magic
 constant), or assert against `render_prelude`'s returned end directly and
 keep the grid assertion (`end` lands on the 1/16 grid) as the musical
 invariant.
+
+## Resolution
+
+Fixed 2026-07-06 (during the 1a.2 PeriodThreads-bundles session, which ran the
+fortspinnung/prelude test group and surfaced this stale expectation). The line
+
+```python
+assert end == sum(step_spans(plan, head), Fraction(0)) + Fraction(1, 2)
+```
+
+is replaced by the return-value check the fix design preferred (no new magic
+constant):
+
+```python
+assert end == max(e.onset + e.duration for e in ev)
+assert sum(step_spans(plan, head), Fraction(0)) % Fraction(1, 16) == 0
+```
+
+The first asserts `render_prelude`'s returned end offset is exactly where the
+last rendered event finishes -- robust to the close length whether the form ends
+with the bare `close_pac` (1/2) or the bundled `cadential_close` (10/8 for the
+`evolved` pedal form). The second keeps the musical invariant (the body's step
+spans tile the 1/16 grid). Falsifiable both ways: a gap or a wrong end offset
+breaks the first; an off-grid span breaks the second. `prelude_evolved_test`
+now passes.

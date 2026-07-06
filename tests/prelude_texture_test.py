@@ -1,7 +1,7 @@
 """Per-section texture (finding #0120 Tier 1). Technical: the map compiles to
 per-leg marks with a LEG-LOCAL swap phase (a piece-global schedule would hand
-leg 2's opening lead LOW -- the falsifying fixture), and boundary_reset clears
-exactly the dialogue's memory. Negative technical (reject fixtures): a broken
+leg 2's opening lead LOW -- the falsifying fixture), and the texture-boundary
+reset clears exactly the dialogue's memory. Negative technical (reject fixtures): a broken
 follower / a running static bass / a solo tail swallowing a whole leg / a
 mis-sized map / a map plus a global swap cadence all throw. Musical: the full
 prelude's sections differ in low-voice density and the lock liquidates (pedal
@@ -19,7 +19,7 @@ from figuration.fortspinnung.keys import Key
 from figuration.fortspinnung.period import PeriodThreads
 from figuration.fortspinnung.plan import compile_prelude
 from figuration.fortspinnung.plan_data import load_ending_lock
-from figuration.fortspinnung.prelude import boundary_reset, step_spans
+from figuration.fortspinnung.prelude import step_spans
 from figuration.fortspinnung.textures import LegTexture, leg_marks
 
 _ENGINE = load_engine("descending_fifths")
@@ -72,14 +72,38 @@ def check_illegal_textures_throw() -> None:
                         textures=(LegTexture(intensity="held"),) * 3)
 
 
-def check_boundary_reset_clears_only_dialogue_memory() -> None:
-    """The reset clears the answer threads and swap phase; the low-register
-    seat and the pedal-octave state belong to the register and survive."""
-    st = PeriodThreads(octave_since=Fraction(0), prev_foll=60, prev_lead=72,
-                       prev_high=True, prev_seat=67, prev_low=48, octave=12)
-    boundary_reset(st)
-    assert st.prev_foll is None and st.prev_lead is None and st.prev_high is None
-    assert st.prev_seat == 67 and st.prev_low == 48 and st.octave == 12
+def _loaded_threads() -> PeriodThreads:
+    """A PeriodThreads with every per-concern bundle carrying a distinct value."""
+    st = PeriodThreads.fresh(Fraction(0))
+    st.dialogue.prev_foll, st.dialogue.prev_lead, st.dialogue.prev_high = 60, 72, True
+    st.lead.prev_seat, st.low.prev_low = 67, 48
+    st.pedal.prev_bass_pc, st.pedal.octave, st.walk.prev_walk = 36, 12, 55
+    return st
+
+
+def check_texture_boundary_clears_only_dialogue_memory() -> None:
+    """A static<->dialogue seam clears the answer threads and swap phase; the lead
+    seat, low-register seat, pedal and walk belong to a register and survive.
+    Falsifying fixture: a reset that also cleared the lead seat / pedal / walk."""
+    st = _loaded_threads()
+    st.texture_boundary()
+    assert st.dialogue.prev_foll is None and st.dialogue.prev_lead is None
+    assert st.dialogue.prev_high is None
+    assert st.lead.prev_seat == 67 and st.low.prev_low == 48
+    assert st.pedal.prev_bass_pc == 36 and st.pedal.octave == 12 and st.walk.prev_walk == 55
+
+
+def check_carrier_swap_restarts_answer_and_lead_seat() -> None:
+    """A carrier swap restarts the dialogue answer (foll/lead) AND the lead's
+    figure seat -- the new lead restates -- but keeps ``prev_high`` (the caller
+    sets it to the new lead) and every register thread. Falsifying fixture: a
+    swap that spared the lead seat, or that also wiped the low seat / pedal."""
+    st = _loaded_threads()
+    st.carrier_swap()
+    assert st.dialogue.prev_foll is None and st.dialogue.prev_lead is None
+    assert st.lead.prev_seat is None
+    assert st.dialogue.prev_high is True
+    assert st.low.prev_low == 48 and st.pedal.octave == 12 and st.walk.prev_walk == 55
 
 
 def _onsets(spans: tuple[Fraction, ...]) -> list[Fraction]:

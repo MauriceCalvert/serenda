@@ -54,8 +54,13 @@ def check_evolved_wires_the_magnitude_rider_and_stays_on_the_grid() -> None:
                               reg=load_register("low"), fig=CLASSIC)), (
         f"the mixed head stalls on the classic (dialogue) surface: {head.intervals_raw}"
     )
-    # It renders end to end and the spans tile the piece exactly.
-    assert end == sum(step_spans(plan, head), Fraction(0)) + Fraction(1, 2)
+    # It renders end to end: the returned end offset is exactly where the last
+    # rendered event finishes -- the body's step spans tiled, then the close
+    # appended. The evolved form carries a pedal, so compose bundles the cadential
+    # ta-da-DAAH block-chord close (longer than the bare 1/2 PAC), and end is its
+    # last event, not a fixed CLOSE_DURATION (#0129). The body tiles the 1/16 grid.
+    assert end == max(e.onset + e.duration for e in ev)
+    assert sum(step_spans(plan, head), Fraction(0)) % Fraction(1, 16) == 0
     # Some chords ride the slot rider (the knob is actually wired) ...
     assert any(ps.figure.slots for ps in plan), "no slot figures were wired"
     # ... but every figure stays on the 1/16 grid (no augmented 8ths).

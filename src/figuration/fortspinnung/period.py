@@ -13,7 +13,6 @@ the planner path (prelude.py) closes with ``close_pac`` after its doorstep
 lock instead.
 """
 
-from dataclasses import dataclass
 from fractions import Fraction
 
 from figuration.fortspinnung.arch import arch_anchor
@@ -30,6 +29,7 @@ from figuration.fortspinnung.period_cadence import (
     close_pac,
     close_tonic,
 )
+from figuration.fortspinnung.period_threads import PeriodThreads
 from figuration.fortspinnung.scale import chord_pcs, degree_pc, step_below
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure, ride_slots
 from figuration.fortspinnung.voicing import Spread
@@ -101,24 +101,6 @@ def _static_chord(
     return events + bass_events, mids[0], bass_events[0].midi, walk_end
 
 
-@dataclass  # L022-exempt: a mutable per-period scratch accumulator, threaded chord to chord
-class PeriodThreads:
-    """The mutable per-chord state threaded across a period's circle: the dialogue
-    answer's (follower, lead) pitches and lead-stretch flags, the figure/bass seats
-    a ``follow`` step transposes from, and the held-pedal octave oscillation (the
-    octave lift and the onset it began; see bass.pedal_octave)."""
-
-    octave_since: Fraction
-    prev_foll: int | None = None
-    prev_lead: int | None = None
-    prev_high: bool | None = None
-    prev_seat: int | None = None   # the figure's seat, threaded to engine follow steps
-    prev_low: int | None = None    # the low part's pinned seat; survives carrier swaps
-    prev_bass_pc: int | None = None  # the previous chord's held-bass pc (pedal detection)
-    octave: int = 0                  # the held pedal's current octave shift (0 / +-12)
-    prev_walk: int | None = None     # the walking line's last pitch (bass_engines)
-
-
 def render_chord(
     i: int, step: EngineStep, *, key_pc: int, mode: str, head: HeadGesture,
     reg: RegisterProfile, onset: Fraction, span: Fraction, steps: int,
@@ -149,40 +131,41 @@ def render_chord(
     this_bass_pc: int = root if pin is None else pin
     if lead_high is None:
         if not solo:
-            st.octave, st.octave_since = pedal_octave(
-                this_bass_pc, st.prev_bass_pc, onset, span, st.octave, st.octave_since, reg)
+            st.pedal.octave, st.pedal.octave_since = pedal_octave(
+                this_bass_pc, st.pedal.prev_bass_pc, onset, span,
+                st.pedal.octave, st.pedal.octave_since, reg)
         if fig.slots:
             mids, durs = ride_slots(head, key_pc=key_pc, mode=mode, pcs=pcs,
                                     anchor=anchor, reg=reg, fig=fig)
         else:
             mids, durs = ride_figure(
                 head, pcs, anchor, reg,
-                follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat))
-        chord_events, st.prev_seat, low, st.prev_walk = _static_chord(
+                follow_from=follow_target(step.follow, key_pc, mode, st.lead.prev_seat))
+        chord_events, st.lead.prev_seat, low, st.walk.prev_walk = _static_chord(
             mids=mids, durs=durs, pcs=pcs, root=root, reg=reg, onset=onset, span=span,
             bass_intensity=bass_intensity, key_pc=key_pc, mode=mode,
-            next_bass_pc=next_bass_pc, prev_walk=st.prev_walk, pin_pc=pin, solo=solo,
-            pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
-            held_octave=0 if solo else st.octave, spread=spread,
+            next_bass_pc=next_bass_pc, prev_walk=st.walk.prev_walk, pin_pc=pin, solo=solo,
+            pin_from=follow_target(step.follow, key_pc, mode, st.low.prev_low),
+            held_octave=0 if solo else st.pedal.octave, spread=spread,
         )
-        st.prev_bass_pc = None if solo else this_bass_pc
+        st.pedal.prev_bass_pc = None if solo else this_bass_pc
     else:
         assert not fig.slots, (
             "slot figures are static-texture only -- a dialogue chord rides "
             "the classic 16th surface (the answer machinery expects it)"
         )
-        if lead_high != st.prev_high:  # a swap starts a new stretch; the answer restarts
-            st.prev_foll, st.prev_lead, st.prev_seat = None, None, None
-        chord_events, st.prev_foll, st.prev_lead, st.prev_seat, low = render_dialogue_chord(
-            head=head, pcs=pcs, reg=reg, onset=onset, span=span, high_anchor=anchor,
-            is_high_lead=lead_high, follower=follower, prev_foll=st.prev_foll,
-            prev_lead=st.prev_lead, pin_pc=pin, solo=solo,
-            follow_from=follow_target(step.follow, key_pc, mode, st.prev_seat),
-            pin_from=follow_target(step.follow, key_pc, mode, st.prev_low),
-        )
-        st.prev_high = lead_high
-        st.prev_bass_pc = None  # the dialogue's low voice moves; no held pedal to oscillate
-    st.prev_low = st.prev_low if low is None else low
+        if lead_high != st.dialogue.prev_high:  # a swap starts a stretch; the answer restarts
+            st.carrier_swap()
+        chord_events, st.dialogue.prev_foll, st.dialogue.prev_lead, st.lead.prev_seat, low = (
+            render_dialogue_chord(
+                head=head, pcs=pcs, reg=reg, onset=onset, span=span, high_anchor=anchor,
+                is_high_lead=lead_high, follower=follower, prev_foll=st.dialogue.prev_foll,
+                prev_lead=st.dialogue.prev_lead, pin_pc=pin, solo=solo,
+                follow_from=follow_target(step.follow, key_pc, mode, st.lead.prev_seat),
+                pin_from=follow_target(step.follow, key_pc, mode, st.low.prev_low)))
+        st.dialogue.prev_high = lead_high
+        st.pedal.prev_bass_pc = None  # the dialogue's low voice moves; no held pedal
+    st.low.prev_low = st.low.prev_low if low is None else low
     return chord_events
 
 
@@ -233,7 +216,7 @@ def render_period(
     t: Fraction = base
     circle_steps: tuple = engine.circle * repeats  # spin the wheel `repeats` times, cadence once
     steps: int = len(circle_steps)
-    st = PeriodThreads(octave_since=base)
+    st = PeriodThreads.fresh(base)
     for i, step in enumerate(circle_steps):
         events.extend(render_chord(
             i, step, key_pc=key_pc, mode=mode, head=head, reg=reg, onset=t, span=span,

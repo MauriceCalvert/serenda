@@ -1,5 +1,56 @@
 # Completed
 
+## 2026-07-06 (12:21) — 1a.2 PeriodThreads per-concern bundles (byte-identical) + #0129 closed
+
+**Task.** Plan item 1a.2 (prelude_refactor_plan.md): split the flat
+`PeriodThreads` per-period scratch into per-concern bundles so thread-ownership
+is part of the rider/bass-engine contract. Branch s/prelude-plan-cont.
+
+**What changed.** New `src/figuration/fortspinnung/period_threads.py` holds five
+bundles -- `DialogueThread` (foll/lead/high), `LeadThread` (the figure seat),
+`LowThread` (the low seat), `PedalThread` (octave/octave_since/prev_bass_pc),
+`WalkThread` (prev_walk) -- each owning its own reset. The two-file hardcoded
+`boundary_reset` is gone: `PeriodThreads.texture_boundary()` (a static<->dialogue
+seam clears the dialogue answer only) and `carrier_swap()` (a swap restarts the
+answer + the lead seat) now own the keep/clear partition. `period.py` and
+`prelude.py` updated to the bundle field paths + `PeriodThreads.fresh(base)`.
+The plan section-5 sketch named 4 bundles; the 5th (LeadThread) is a real concern it glossed.
+
+**Byte-identity.** The partition is preserved EXACTLY. Oracles green: the
+`s1_low.mid` golden (full render byte-compare), `fortspinnung_model` composed-
+pitch pins, and every `voiced=False` pin. Two new falsifiable tests in
+`prelude_texture_test` pin the boundary and swap partitions (each names the
+fixture it must reject). Full fortspinnung+prelude group: 112 passed, 1 skipped.
+Lawcheck-clean: period_threads.py 33 stmts (L022-exempt/ASCII/no-try), period.py
+63->53, prelude.py 45->43.
+
+**Also closed #0129** (evolved span test stale after cadential_close): the run
+surfaced the pre-existing failure the finding documents; replaced the CLOSE_
+DURATION-pinned assertion with `end == max(onset+duration)` over the rendered
+events (robust to the bundled ta-da-DAAH close length) + the 1/16-grid invariant.
+
+**Correction to the task premise.** task1 was framed as blocked on the period.py
+M008 split (#0127); that split already landed (@2691048, ancestor of this
+branch), so #0127 is implemented and the blocker was gone. 1a.2 also unblocks the
+*canonical* fuller fix A (task3): `bass_drop` can now thread through
+`render_chord` (period.py at 53/80) instead of the executor-level sidestep, and
+a structural-bass walk's cross-chord memory has a bundle home.
+
+**Bob (perceptual).** No perceptual change by construction -- the refactor is
+byte-identical, so nothing to audition. The last ear-approved render is unmoved.
+
+**Chaz (architectural).** The per-chord scratch was a flat bag whose reset
+taxonomy was smeared across two files (period.render_chord's swap-reset +
+prelude.boundary_reset), so a new accompaniment engine's memory had no field and
+no keep/clear entry -- the exact wall section 5 flagged. Bundling by concern with each
+owning its seam policy turns reset-ownership into a one-place contract; adding a
+bass engine that must survive a texture boundary is now a bundle + a line in
+`texture_boundary()`, not a cross-file edit. period.py shed the 9-field dataclass
+and dropped under cap. Clean.
+
+**Pending (unchanged, operator-gated):** runtests.cmd (full) + corpus
+byte-identity guard; commit awaits operator approval (no commit/prune ruling).
+
 ## 2026-07-06 (11:34) — Calm verdict landed: density band + touch profile + tempo 96; shipped render delivered
 
 ï»¿Operator verdict on the calm-head diagnostic: "excellent, best we've done so far."
