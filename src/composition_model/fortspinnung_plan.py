@@ -23,12 +23,23 @@ from figuration.fortspinnung.keys import Key, key_from_name
 from figuration.fortspinnung.plan import PlanStep
 from figuration.fortspinnung.prelude import step_spans
 
-# The fortspinnung genre's prelude recipe (forms.yaml; operator ruling 2026-07-05):
-# the `concert` register (soprano ~ C4-C6, bass ~ E2-B3 as soft targets), the
-# tightening-swap climax leg. final_repeats=1 keeps the dominant climax approach a
-# little shorter ("a bit long" at 2). The engine re-gates the head per seed.
-PRELUDE_FORM: str = "concert"
+# The fortspinnung genre's prelude recipes (forms.yaml), BOTH ear-approved
+# equals (operator 2026-07-05: "all 3 are nice, i can't say X is better than
+# Y"), so the SEED picks the form as well as the head -- seed variety reaches
+# the harmonic gait (the per-leg motor), not just the melody (operator ruling:
+# surface variety is not real variety). `seed % len(...)` is deterministic
+# (A005) and keeps the canonical even seeds (42) on `concert`, so the approved
+# fortspinnung_*_42 renders are unchanged. Both forms share the `concert`
+# register and the tightening-swap climax leg; final_repeats=1 keeps the
+# dominant climax approach short ("a bit long" at 2).
+PRELUDE_FORMS: tuple[str, ...] = ("concert", "concert_step")
 PRELUDE_FINAL_REPEATS: int = 1
+
+
+def prelude_form(seed: int) -> str:
+    """The form this ``seed`` composes: a deterministic, uniform pick over the
+    ear-approved pool (even -> concert, odd -> concert_step today)."""
+    return PRELUDE_FORMS[seed % len(PRELUDE_FORMS)]
 
 
 def compose_tower(home: Key, seed: int) -> tuple[
@@ -37,12 +48,13 @@ def compose_tower(home: Key, seed: int) -> tuple[
     """The wrapper's one fortspinnung tower call -- kept in ONE place so
     render_tower and the total_bars pre-compute (fortspinnung_compose) stay in
     sync. bass_climax (fix A) + applied (fix C) + voiced=False (2-voice, finding
-    0128); the ``concert`` form carries the register and the tightening-swap
-    climax; the seed picks among the gate-passing heads (a different seed is a
-    different prelude)."""
+    0128); the seed picks the FORM (prelude_form) and, within it, the
+    gate-passing head -- a different seed is a different prelude, down to the
+    harmonic gait of its legs."""
     return compose_full_prelude(
         home=home, voiced=False, bass_climax=True, applied=True,
-        form=load_form(PRELUDE_FORM), final_repeats=PRELUDE_FINAL_REPEATS, seed=seed)
+        form=load_form(prelude_form(seed)), final_repeats=PRELUDE_FINAL_REPEATS,
+        seed=seed)
 
 
 @dataclass(frozen=True)
@@ -59,8 +71,8 @@ class TowerRender:
 
 
 def render_tower(brief: ResolvedBrief) -> TowerRender:
-    """Run the tower for ``brief`` (compose_tower) -- the concert-form prelude in
-    the brief's home key, the seed picking the head. Deterministic per (home,
+    """Run the tower for ``brief`` (compose_tower) -- the prelude in the brief's
+    home key, the seed picking the form AND the head. Deterministic per (home,
     seed), so plan_spine, build_sections and render_body each call it and get the
     same events, plan and timing; a different seed is a different prelude."""
     events, plan, head, end = compose_tower(key_from_name(brief.home_key), brief.seed)

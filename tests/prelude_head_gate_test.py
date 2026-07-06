@@ -83,9 +83,9 @@ def check_turns_floor_is_live_in_the_gate() -> None:
     assertion."""
     from figuration.fortspinnung.head_gate import WalkMetrics
     assert not passes_gate(WalkMetrics(distinct=12, direction_changes=TURNS_FLOOR - 1,
-                                       immediate_repeat=False))
+                                       immediate_repeat=False, top=80))
     assert passes_gate(WalkMetrics(distinct=DISTINCT_FLOOR, direction_changes=TURNS_FLOOR,
-                                   immediate_repeat=False))
+                                   immediate_repeat=False, top=80))
 
 
 def check_unison_head_fails_immediate_repeat() -> None:

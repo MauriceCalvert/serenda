@@ -20,13 +20,17 @@ timing:
   motor_interval_coef: 6.0
 
 dynamics:
-  # This soundfont DOES render velocity as dynamics (operator's finding), so a
-  # WIDE window makes quiet-vs-loud apparent, and the shaping coefficients are
-  # raised so notes actually span it: strong beats and phrase peaks ring out,
-  # weak beats and phrase troughs draw back. Timing carries the lilt; these
-  # carry the light-and-shade.
-  velocity_min: 38
-  velocity_max: 102
+  # RECALIBRATED 2026-07-05/06 to the standing listening condition (Zell
+  # sampled harpsichord via tools/tuned_render.py, Werckmeister III @415).
+  # The former WIDE window (38-102, "this soundfont DOES render velocity as
+  # dynamics") was calibrated to the operator's OLD player and read as
+  # striking-FORCE variation on the Zell samples -- "playing with his elbows".
+  # A real harpsichord has no velocity dynamics: expression is TIME (the
+  # timing block above), so the window is a tight mid-anchored residual --
+  # a whisper of shading, never an accent. Other genres share this profile
+  # and want a re-listen under the new condition.
+  velocity_min: 62
+  velocity_max: 74
   phrase_envelope_strength: 0.75
   phrase_peak_position: 0.4
   metric_weight_range: 12
@@ -37,11 +41,15 @@ dynamics:
   touch_variation: 2
 
 articulation:
-  default_gate: 0.88
+  # Runs BIND (operator 2026-07-05: detached gates at ~7 plucks/s exposed
+  # every attack transient = "elbows"; the flat-touch legato diagnostic =
+  # "knuckles", better): near-seamless by default, a small breath only at
+  # phrase ends; staccato stays available where a context explicitly asks.
+  default_gate: 0.98
   legato_gate: 1.02
   staccato_gate: 0.55
-  phrase_end_gate: 0.82
-  fast_passage_gate: 0.85
+  phrase_end_gate: 0.90
+  fast_passage_gate: 0.98
 
 enabled_models:
   - timing

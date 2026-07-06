@@ -29,11 +29,13 @@ TURNS_FLOOR: int = 5              # fewer direction changes = a predictable swee
 
 class WalkMetrics(NamedTuple):
     """The bar-1 walk's measures: its range (distinct pitches), its intricacy
-    (direction changes), and whether any note re-strikes its predecessor."""
+    (direction changes), whether any note re-strikes its predecessor, and its
+    top pitch (the tessitura-band gate reads ``top - soprano_anchor``)."""
 
     distinct: int
     direction_changes: int
     immediate_repeat: bool
+    top: int
 
 
 def walk_metrics(
@@ -79,13 +81,21 @@ def walk_metrics(
         distinct=len(set(mids)),
         direction_changes=turns,
         immediate_repeat=any(d == 0 for d in deltas),
+        top=max(mids),
     )
 
 
-def passes_gate(m: WalkMetrics) -> bool:
+def passes_gate(m: WalkMetrics, distinct_floor: int = DISTINCT_FLOOR) -> bool:
     """The settled gate: both floors AND no re-struck note. A floor removes a
-    failure mode; clearing it is binary -- do not rank above it."""
-    return (m.distinct >= DISTINCT_FLOOR
+    failure mode; clearing it is binary -- do not rank above it.
+
+    ``distinct_floor`` (default the global floor) lets a form that carries a
+    density band (PreludeForm.head_distinct_band) supply its own calibrated
+    lower bound: the 2026-07-06 "best we've done" verdict landed on a CALM
+    head (distinct 8) the global floor of 10 excluded, while real BWV 846's
+    opening bar has only 5 distinct pitches -- busy-ness above the reference
+    reads as harsh. Unbanded forms keep the global floor unchanged."""
+    return (m.distinct >= distinct_floor
             and m.direction_changes >= TURNS_FLOOR
             and not m.immediate_repeat)
 

@@ -116,7 +116,7 @@ def compile_prelude(
     repeats: int = 1, final_repeats: int | None = None, solo_chords: int = 0,
     chords_per_lead: int | None = None, lock_key: Key | None = None,
     textures: tuple[LegTexture, ...] | None = None, applied: bool = False,
-    seed: int | None = None,
+    seed: int | None = None, leg_engines: tuple[Engine, ...] | None = None,
 ) -> tuple[PlanStep, ...]:
     """The whole piece as PlanSteps: each journey leg spun and bent, the
     doorstep lock in ``lock_key``, the per-step texture marks assigned
@@ -143,7 +143,15 @@ def compile_prelude(
     alone. A long tour reads as spinning-out middle -> dominant -> cadence, so
     the approach wants a SINGLE wheel into the lock, not a triple one that
     drags: the full-length composer passes ``final_repeats=1`` while the
-    interior legs keep the full ``repeats`` that gives the piece its length."""
+    interior legs keep the full ``repeats`` that gives the piece its length.
+
+    ``leg_engines`` (default None = ``engine`` everywhere) gives each journey
+    leg its OWN harmonic motor (prelude_refactor_plan.md root (i)): one Engine
+    per journey key, so a leg may ride the rosalia while its neighbours churn
+    the fifths wheel. Legality (section 9.1): a cadential oscillator
+    (``spinning=False``) is legal only as the OPENING leg -- later legs would
+    manufacture interior closes -- and each leg must still bend to its next
+    key (the ``_leg`` assert)."""
     assert journey, "a journey needs at least its home key"
     assert all(a != b for a, b in zip(journey, journey[1:])), (
         f"journey repeats a key back-to-back: {journey} -- drop the duplicate"
@@ -151,12 +159,22 @@ def compile_prelude(
     assert repeats >= 1, f"repeats must be >= 1, got {repeats}"
     last_repeats = repeats if final_repeats is None else final_repeats
     assert last_repeats >= 1, f"final_repeats must be >= 1, got {final_repeats}"
+    engines = (engine,) * len(journey) if leg_engines is None else leg_engines
+    assert len(engines) == len(journey), (
+        f"leg_engines needs one engine per journey key: "
+        f"{len(journey)} keys, got {len(engines)} engines"
+    )
+    assert all(e.spinning for e in engines[1:]), (
+        f"a cadential oscillator is legal only as the OPENING leg (9.1: it would "
+        f"manufacture interior closes); got non-spinning "
+        f"{[e.name for e in engines[1:] if not e.spinning]} past leg 0"
+    )
     home_lock = journey[-1] if lock_key is None else lock_key
     keyed: list[tuple[Key, EngineStep]] = []
     lens: list[int] = []
     for k, leg_key in enumerate(journey):
         nxt = journey[k + 1] if k + 1 < len(journey) else None
-        leg = _leg(leg_key, nxt, engine, repeats if nxt is not None else last_repeats)
+        leg = _leg(leg_key, nxt, engines[k], repeats if nxt is not None else last_repeats)
         keyed.extend(leg)
         lens.append(len(leg))
     if applied:

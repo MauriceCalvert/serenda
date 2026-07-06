@@ -9,6 +9,7 @@ recipe is falsifiable without a file (fortspinnung_forms_test).
 from fractions import Fraction
 
 from figuration.fortspinnung.engine import load_engine, load_register
+from figuration.fortspinnung.forms_legality import validate_form_engines
 from figuration.fortspinnung.forms_recipe import PreludeForm, Station
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
 from figuration.fortspinnung.textures import LegTexture
@@ -20,7 +21,8 @@ _TEXTURE_KEYS: frozenset[str] = frozenset(
      "engine", "figure", "accel_to"})
 _REQUIRED_FORM_KEYS: frozenset[str] = frozenset(
     {"register", "engine", "major_tour", "minor_tour", "textures"})
-_OPTIONAL_FORM_KEYS: frozenset[str] = frozenset({"pedal"})
+_OPTIONAL_FORM_KEYS: frozenset[str] = frozenset(
+    {"pedal", "head_top_band", "head_distinct_band"})
 
 
 def parse_figure(form: str, raw: object) -> StepFigure:
@@ -94,6 +96,20 @@ def parse_texture(form: str, raw: object) -> tuple[LegTexture, str | None]:
     return texture, engine
 
 
+def _parse_band(form: str, raw: dict, *, key: str, what: str) -> tuple[int, int] | None:
+    """An optional ``[lo, hi]`` int band from YAML (defensive); None when the
+    key is absent -- the one shape both gate bands share."""
+    band = raw.get(key)
+    if band is None:
+        return None
+    assert (isinstance(band, list) and len(band) == 2
+            and all(isinstance(b, int) for b in band) and band[0] <= band[1]), (
+        f"form {form!r}: {key!r} must be [lo, hi] ints with lo <= hi "
+        f"({what}), got {band!r}"
+    )
+    return (band[0], band[1])
+
+
 def parse_station(form: str, raw: object) -> Station:
     """One grand-tour station ``[degree, mode]`` from YAML (defensive)."""
     assert isinstance(raw, (list, tuple)) and len(raw) == 2, (
@@ -124,6 +140,10 @@ def parse_form(name: str, raw: object) -> PreludeForm:
     assert pedal is None or (isinstance(pedal, int) and pedal >= 1), (
         f"form {name!r}: 'pedal' must be an int >= 1 (V7<->I6/4 swings), got {pedal!r}"
     )
+    top_band = _parse_band(name, raw, key="head_top_band",
+                           what="the head's bar-1 top offset over soprano_anchor")
+    distinct_band = _parse_band(name, raw, key="head_distinct_band",
+                                what="the head's per-key distinct-pitch count")
     register, engine = raw["register"], raw["engine"]
     assert isinstance(register, str), f"form {name!r}: 'register' must be a string, got {register!r}"
     assert isinstance(engine, str), f"form {name!r}: 'engine' must be a string, got {engine!r}"
@@ -146,10 +166,12 @@ def parse_form(name: str, raw: object) -> PreludeForm:
         f"plus the lock = {len(major_tour) + 2}, got {len(textures)}"
     )
     parsed = tuple(parse_texture(name, t) for t in textures)
-    return PreludeForm(
+    form = PreludeForm(
         name=name, register=register, engine=engine,
         major_tour=tuple(parse_station(name, s) for s in major_tour),
         minor_tour=tuple(parse_station(name, s) for s in minor_tour),
         textures=tuple(tx for tx, _ in parsed),
         leg_engines=tuple(eng if eng is not None else engine for _, eng in parsed),
-        pedal=pedal)
+        pedal=pedal, head_top_band=top_band, head_distinct_band=distinct_band)
+    validate_form_engines(form)   # 9.1 leg-engine legality: throw at the data seam
+    return form

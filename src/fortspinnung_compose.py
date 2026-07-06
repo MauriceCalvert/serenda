@@ -41,13 +41,19 @@ def compose_fortspinnung(
     output_dir: Path | None = None,
     trace: bool = True,
     humanise_profile: str | None = HUMANISATION_DEFAULT_PROFILE,
+    tempo_bpm: int | None = None,
 ) -> ComposeResult:
     """Compose the full-length fortspinnung prelude in ``home_key`` through the
     shared pipeline (dynamics, engraving, humanisation). The ``seed`` picks the
-    head, so a different seed is a genuinely different prelude."""
+    form and the head, so a different seed is a genuinely different prelude.
+    ``tempo_bpm`` (default None = the genre tempo) overrides the PLAYBACK
+    tempo only -- the composed notes are unchanged; the humanisation pass
+    recomputes its ms-calibrated nuances against the new tempo (the audition
+    tempo knob, operator 2026-07-05)."""
     return compose(
         {"genre": "fortspinnung", "seed": seed, "home_key": home_key},
         output_dir=output_dir,
+        tempo_bpm=tempo_bpm,
         total_bars=fortspinnung_total_bars(home_key, seed),
         trace=trace,
         humanise_profile=humanise_profile,

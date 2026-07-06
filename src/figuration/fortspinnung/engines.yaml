@@ -13,6 +13,14 @@
 # (`follow`: the running figure seats one diatonic step below its previous
 # seat instead of re-anchoring -- exact per-unit cell transposition).
 #
+# `spinning` (REQUIRED) classifies the engine for journey-leg legality
+# (prelude_refactor_plan.md section 9.1): a SPINNING engine sequences onward
+# (fifths churn, rosalia descent) and may carry any leg; a CADENTIAL engine
+# (spinning: false) oscillates its local tonic and dominant, so on an interior
+# or final leg it would manufacture interior closes -- it is legal only as the
+# OPENING leg (the BWV 775 bars 3-6 device: an i<->V oscillation ESTABLISHES
+# home before the departure; a return to it mid-tour would read as an arrival).
+#
 # Every engine below is grounded in a dissected bach.db exemplar (2026-07-02
 # note-data analysis; see bach_prelude_grammar.md and the completed.md entry):
 #   descending_fifths -- BWV 784 (S1, ear-approved "pure Bach"); also 775
@@ -39,8 +47,10 @@
 #     ~2-4 and a solo opening.
 engines:
   descending_fifths:
+    spinning: true
     circle: [1, 4, 7, 3, 6, 2, 5, 1]
   descending_step:
+    spinning: true
     circle:
       - {chord: 1, bass: 1}
       - {chord: 5, bass: 5}
@@ -51,6 +61,7 @@ engines:
       - {chord: 5, bass: 5}
       - {chord: 1, bass: 1}
   pedal_point:
+    spinning: false
     circle:
       - {chord: 5, bass: 5, seventh: true}   # V7 -- open ON the dominant pedal (846 b24)
       - {chord: 1, bass: 5}                   # I6/4 over the pedal
@@ -61,6 +72,7 @@ engines:
       - {chord: 5, bass: 5, seventh: true}   # V7 -- the cadential dominant
       - {chord: 1, bass: 1}                   # I -- resolution
   imitation_restate:
+    spinning: false
     circle:
       - {chord: 1, bass: 1}
       - {chord: 5, bass: 5}
@@ -130,9 +142,16 @@ registers:
   # the head and re-derives here), NOT clamps -- notes may fall outside. The
   # anchors below centre each voice's range on its target. Used by the
   # fortspinnung genre wrapper; `low` stays for the shipped forms/goldens.
+  # RECALIBRATED 2026-07-05 late (operator: "harsh, over-emphasised" -- the
+  # Bach-reference A/B exonerated the render chain and convicted the register:
+  # our top decile rode B5 with a G6 peak while real BWV 846 tops out at A5).
+  # anchor 66 + arch 5 + the pedal-build rise 6 put the climax ceiling at C6
+  # EXACTLY (84 = the operator's stated top) and end the finding-0130 compass
+  # overshoots for the shipped heads; the previous anchor 70 / arch 8 pushed
+  # sustained 16ths into the glassy top octave.
   concert:
-    soprano_anchor: 70    # the figure's centre in the C4-A5 range
-    arch: 8               # the climax reaches up to C6 (operator ear-ruling 2026-07-05)
+    soprano_anchor: 70    # the walk centres ~4 below its anchor: median ~F#4-A4 like 846
+    arch: 5               # with head_top_band [6,12] the realised peak stays ~G5-C6
     ladder_half: 15
     bass_base: 48         # C3: the held-bass register inside E2-B3
     bass_anchor: 53       # ~F3: centres the arpeggiated bass in E2-B3

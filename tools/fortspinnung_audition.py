@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from fortspinnung_compose import compose_fortspinnung  # noqa: E402
+from repetition_cli import warn_repetition  # noqa: E402  (sibling tool)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("fortspinnung_audition")
@@ -31,11 +32,17 @@ def main() -> None:
                         help="home key (sharp notation, e.g. C, F#, Am)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out-dir", default="D:\\Downloads", metavar="DIR")
+    parser.add_argument("--tempo", type=int, default=None, metavar="BPM",
+                        help="playback tempo override (default: the genre tempo)")
     args = parser.parse_args()
 
     result = compose_fortspinnung(
         home_key=args.home, seed=args.seed, output_dir=Path(args.out_dir),
+        tempo_bpm=args.tempo,
     )
+    # Every render to Downloads is gated (operator ruling 2026-07-04): surface
+    # a literal loop as a WARNING before the ear is spent on it.
+    warn_repetition(path=Path(result.mid_path))
     errors = [f for f in result.faults if f.severity == "error"]
     _logger.info(
         "wrote %s (+ .human.mid, .note) -- %d notes, %d bars, %d hard faults",

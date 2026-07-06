@@ -1,5 +1,277 @@
 # Completed
 
+## 2026-07-06 (11:34) — Calm verdict landed: density band + touch profile + tempo 96; shipped render delivered
+
+ï»¿Operator verdict on the calm-head diagnostic: "excellent, best we've done so far."
+Landed the whole calm arc canonically (all data/gate-level, engine re-composes):
+
+- head_distinct_band [5, 9] on concert/concert_step (forms.yaml; parsed by the shared
+  _parse_band; PreludeForm field): per-key distinct >= lo REPLACES the global distinct
+  floor for banded forms (passes_gate gains a distinct_floor param; global floor 10 and
+  every unbanded form byte-unchanged); the busiest key <= hi. Selects the calm family
+  (the winner's cluster, distinct 8; real 846 bar 1 = 5; the old floor forced 2x the
+  reference's busy-ness = the residual harshness). Side effect: restores the seed pool
+  (~22 heads) the top band alone had left at ONE for concert_step.
+- Touch profile landed (data/humanisation/instruments/harpsichord.yaml): velocity
+  window 38-102 -> 62-74 (mid-anchored whisper; the old wide window was calibrated to
+  the old player and read as striking force = elbows on Zell), gates 0.88/0.85 ->
+  0.98/0.98 (runs bind; phrase-end breath 0.90; staccato kept). SHARED PROFILE: other
+  genres flagged in-file for re-listen under the standing condition.
+- Genre tempo 112 -> 96 (every approved render of the arc is at 96; the 112 ruling
+  predates the listening condition).
+- Verification: prelude/fortspinnung/tuning battery 124 passed / 1 skipped / 1 failed
+  (= the pre-existing 0129 evolved-span failure, on master); two stale test
+  expectations updated (WalkMetrics.top field; the step-leg gate test now asserts at
+  the form's own density calibration). Lawcheck clean. Shipped render verified:
+  velocities exactly 62-74, no range faults, no spacing faults; remaining = #0122
+  parallels + R016 boundary truncations.
+- Rendered the TRUE shipped output (genre defaults, seed 43 C, humanised, chain):
+  D:/Downloads/fortspinnung_C_43.human.werck3-a415.wav.
+
+The branch is complete and coherent; asking the operator for commit/merge approval.
+runtests.cmd PENDING (flagged, not run, per standing workflow).
+
+## 2026-07-05 (23:51) — Stagger rejected (0131 redirected); gate rejects real Bach (distinct floor 2x); calm-head diagnostic rendered
+
+ï»¿Operator verdicts: register fix = "better but still a little harsh"; the +1/32 stagger
+preview = "plinky, harsher" -- DISPLACEMENT REJECTED (it doubled the attack MOMENTS).
+Finding 0131 fix-direction revised in place: Bach's device is FEWER accompaniment
+attacks (staggered held-voice entries, the run alone), never shifted ones.
+
+Residual-harshness measurements vs the BWV 846 reference:
+- per-bar ambitus (all voices): ours median 38 semitones, 846 median 17;
+- attacks per bar: ours 22, 846 16;
+- THE GATE REJECTS REAL BACH: 846 bar 1 has distinct=5, turns=6; our head-gate floors
+  are distinct>=10, turns>=5 -- the DISTINCT floor excludes the reference by 2x, so
+  every admissible head is twice as busy as the most famous prelude ever written.
+  The gate-forced per-bar sweep is the measured residual-harshness candidate.
+
+DIAGNOSTIC (gate bypassed via the sanctioned head= override, no code change): composed
+concert_step seed-43 with the CALMEST banded head below our floor (gen5_3033,
+distinct=8 turns=9; 22 such heads exist in [5,10) that the floor excludes). Envelope:
+lead median 73 / p90 77 / max 81 -- max IDENTICAL to 846's 81. Rendered mechanical at
+96 through the chain -> D:/Downloads/fortspinnung_C_43_calm.werck3-a415.wav.
+
+If the ear approves: recalibrate DISTINCT_FLOOR against the Bach ground truth (the
+falsifiable-checker ethos -- a gate that rejects the reference is miscalibrated, same
+standard as the repetition gate), with the calibration fixtures updated and the
+Goodhart/static-bouncer guard re-verified. Commit/merge PARKED; runtests PENDING.
+
+## 2026-07-05 (23:42) — Harshness convicted: composed register + attack lockstep; tessitura-band gate built; 0131 filed
+
+ï»¿Operator verdicts on the chain-vs-music pair: BWV 846 through the identical chain =
+"correct, albeit a bit mechanical" (CHAIN EXONERATED: Zell + Werckmeister@415 + room
+are fine); our zero-humanisation score render = "harsh, over-emphasised, beginner with
+elbows" (the harshness is COMPOSED). Two measured causes + fixes:
+
+1. REGISTER (fixed this batch): our lead top decile rode B5 with a G6 peak vs real
+   846's A5 ceiling. Fix = the HEAD-GATE TESSITURA BAND (PreludeForm.head_top_band,
+   forms.yaml [6,12] on concert/concert_step): a candidate's HIGHEST bar-1 reach
+   across the tour keys must land in the band over the anchor -- selection among
+   heads, never a clamp (the tessitura ruling made computable). Register recalibrated
+   (concert anchor 70 arch 8 -> 70/5 after probing; _PEDAL_BUILD_RISE 9 -> 6).
+   Result, measured across seeds/homes/forms: lead median 66-70 (846: 69), p90 74-76
+   (846: 77), peak 78-83 (846: 81). The 0130 range faults and the spacing faults are
+   GONE from the wrapper's checker output (0130 stays open: the gate band mitigates
+   for banded forms; the compass itself is still unmodelled). Trade-off, documented:
+   the banded concert pool = 25 heads (seed variety healthy); concert_step pool = 1
+   (gen5_3003) -- widening the step-leg pool is a follow-up.
+   WalkMetrics gains `top`; band parsed defensively; falsifiable tests
+   (prelude_band_test, 4 pass: malformed band rejects, every-seed peak in envelope,
+   impossible band -> L021 throw). Battery 25 pass; lawcheck clean.
+
+2. ATTACK LOCKSTEP (filed as FINDING 0131): 68% of our bass attacks land exactly ON a
+   lead attack; real 846 opening has ZERO simultaneous onsets (Bach staggers every
+   entry). On a harpsichord each coincidence = a doubled pluck = a composed accent =
+   "beginner with elbows". Fix = a displacement scheme in the accompaniment vocabulary
+   (own session); ear preview rendered (whole bass +1/32, coincidences -> 0).
+
+Delivered to D:/Downloads (both mechanical score renders, 96 bpm, Zell/W3@415/room):
+- fortspinnung_C_43.werck3-a415.wav          (banded register fix)
+- fortspinnung_C_43_stagger.werck3-a415.wav  (register fix + the 0131 stagger preview)
+
+Commit/merge still PARKED; runtests.cmd PENDING.
+
+## 2026-07-05 (23:25) — Chain-vs-music: real BWV 846 through the identical chain + register comparison
+
+ï»¿Operator verdict on the touch renders: MSGen font = "ghastly, electronic crap" (Zell
+stays the reference font); Zell touch-fix = "knuckles rather than elbows, but still
+terribly harsh". The flat-velocity + legato binding helped; something else is harsh.
+
+THE CHAIN-VS-MUSIC EXPERIMENT (decisive): rendered REAL BACH -- the BWV 846 prelude
+opening (samples/bach/521_bwv0846_01.note, 128 notes, its own tempo 73, flat touch) --
+through the IDENTICAL chain (Zell, Werckmeister III @415, chamber). Plus our piece's
+SCORE .mid (zero humanisation) through the same chain as the humaniser-free anchor.
+
+REGISTER FACTS (the leading suspect): BWV 846 opening median pitch 69 (A4), 90th
+percentile 77 (F5), max 81 (A5). OUR fortspinnung_C_43: median 71, 90th percentile 83
+(B5), max 91 (G6, over the instrument compass -- finding 0130). Our top decile lives a
+fourth ABOVE Bach's, sustained in running 16ths -- top-octave harpsichord is glass. The
+musical fix and the 0130 compass fix are the same move: bring the soprano
+anchor/arch/ramp down (concert register profile).
+
+Delivered to D:/Downloads:
+- bach_bwv846_ref.werck3-a415.wav       (real Bach, identical chain -- if THIS is
+  pleasant, the chain is exonerated and our register is convicted; if this too is
+  harsh, the chain is guilty)
+- fortspinnung_C_43.werck3-a415.wav     (our piece, ZERO humanisation, same chain)
+
+Commit/merge still PARKED; runtests.cmd PENDING.
+
+## 2026-07-05 (23:18) — Elbow verdict: touch isolated (flat velocity + legato binding); Zell vs MSGen diagnostic renders
+
+ï»¿Operator verdict on the 96+room renders: "all of them sound like he's playing with his
+elbows, 2 performances like that and the harpsichord is destroyed." Diagnosis:
+
+MEASURED: the score .mid is flat velocity (68 lead / 58 bass) with 100% gates; the
+humaniser turns that into velocities 49-78 (accents to 78) and gates cut to median
+0.83-0.88 -- every 16th re-attacks with a gap at ~7 plucks/s. On the Zell font that
+reads as striking-FORCE variation + attack-dominated texture = the elbows. Root: the
+touch knobs in data/humanisation/instruments/harpsichord.yaml (velocity_min 38 /
+velocity_max 102, default_gate 0.88, fast_passage_gate 0.85) were calibrated to the
+OPERATOR'S OLD PLAYER's soundfont (the file's own comment: "This soundfont DOES render
+velocity as dynamics") -- a listening condition that no longer applies. A real
+harpsichord has NO velocity dynamics; expression is time, not force.
+
+DIAGNOSTIC (scratchpad transform, not shipped code): keep the humaniser's TIMING
+(agogics/rubato/leans) verbatim; replace TOUCH with harpsichord physics -- flat
+per-voice velocity (the score baseline 68/58) and runs bound to near-legato (98% of
+the inter-onset gap; 95% on repeated pitches). Verified in the transformed mid.
+
+Delivered to D:/Downloads (both 96 bpm, room, Werckmeister III @415):
+- fortspinnung_C_43_touch.human.werck3-a415.wav        (touch fix, Zell)
+- fortspinnung_C_43_touch.human.msgen.werck3-a415.wav  (same mid, MuseScore GM font
+  -- isolates the Zell attack character)
+
+If the ear approves the touch, the CANONICAL fix lands in the harpsichord humanisation
+profile (narrow velocity window + legato gates), superseding the old-player calibration
+-- with the shared-profile blast radius (minuet et al.) called out for re-audition.
+Commit/merge still PARKED; runtests.cmd PENDING.
+
+## 2026-07-05 (23:06) — Harsh/fast verdict: tempo passthrough + chamber reverb; seed-43 re-rendered at 96
+
+ï»¿Operator verdict on the first Werckmeister WAVs: "too fast, not very pleasant to listen
+to, harsh, lacks fluidity." Diagnosis + directed re-render:
+
+MEASURED (not clipping, not velocity): peaks -12.5 dBFS, zero clipped samples,
+velocities 49-78. The .human.mid carries NO CC (no reverb sends) -> the render was a
+near-dry close harpsichord at 8.9 notes/s (tempo 112). Harsh/stiff = dry + fast;
+the 0130 over-compass plinks compound the top end.
+
+Directed moves (target in words -> two knobs, no trial-and-error batch):
+- TEMPO: compose_fortspinnung gains a tempo_bpm passthrough (driver.compose already
+  had the override; playback-only, notes identical, humanisation ms-nuances recomputed)
+  + --tempo on tools/fortspinnung_audition.py. Re-composed seed-43 C+Am at 96
+  (the genre yaml stays 112 until the operator rules).
+- ROOM: tools/tuned_render.py now renders with a gentle chamber (room-size 0.55,
+  damp 0.35, width 1.0, level 0.75; fluidsynth defaults were room 0.2 = near-dry),
+  with an Unknown-setting guard so a bad option name throws.
+
+Delivered to D:/Downloads (all Werckmeister III @415, humanisation 0.35, Zell):
+- fortspinnung_C_43.human.werck3-a415.wav  (96 bpm + room)
+- fortspinnung_Am_43.human.werck3-a415.wav (96 bpm + room)
+- fortspinnung_C_43_t112.human.werck3-a415.wav (112 + room -- isolates tempo vs room)
+
+Lawcheck clean (fortspinnung_compose, fortspinnung_audition, tuned_render);
+model+tuning tests 8 pass. Commit/merge still PARKED; runtests.cmd PENDING.
+
+## 2026-07-05 (22:56) — Werckmeister III @415 tuned-render path + seed-43 audition WAVs
+
+ï»¿Operator audition request for the seed-43 renders: Werckmeister III, A4=415 Hz,
+humanisation 0.35. Built the tuned-render path and delivered WAVs to D:/Downloads.
+
+- data/tuning/werck3.scl saved verbatim (operator-supplied; centred on C).
+- tools/tuning_scl.py (pure core): .scl parser (defensive; description line may be
+  omitted; non-octave/non-12 scales throw) + key_cents -- the 12 tonic-relative
+  offsets laid across all 128 keys as ABSOLUTE MTS cents, anchored so key 69 sounds
+  exactly the master A4 (temperament + pitch standard in one table) + the fluidsynth
+  command-file emitter (tuning/tune x128/settuning x16).
+- tools/tuned_render.py (shell): fluidsynth -f <commands> -F wav; reuses lab_core
+  (FLUIDSYNTH_DIR discovery, soundfont list, silent-preset fallback -- Zell sits at
+  program 0, serenda mids select 6). Defaults: werck3.scl, A4=415, Harpsichord_Zell.
+- tests/tuning_scl_test.py: canonical Werckmeister offsets, A4-anchoring exact,
+  octave-invariance, ET-at-440 == MTS default, + 6 rejecting fixtures. 5 pass;
+  lawcheck clean.
+- VERIFIED IN THE AUDIO (Goertzel probe on a rendered A4+C4 mid): A4 = 415.25 Hz,
+  C4 = 248.50 Hz (Werckmeister C at 415; ET-415 would be 246.8, ET-440 261.6) --
+  the -f tuning applies before playback and survives the program remap.
+- Humanisation 0.35 = the genre yaml value (fortspinnung.genre.yaml
+  humanisation_intensity: 0.35), so the existing .human.mid ARE the requested
+  intensity; no re-humanisation needed.
+
+Delivered: D:/Downloads/fortspinnung_{C,Am}_43.human.werck3-a415.wav (47-51 s,
+non-silent, 44.1 kHz). Awaiting the operator's ear.
+
+Branch state unchanged otherwise: commit/merge still parked (operator "not yet");
+runtests.cmd PENDING.
+
+## 2026-07-05 (22:43) — Seed picks the form (tie disposition) + repetition-gated wrapper; finding 0130 compass overshoot
+
+ï»¿Operator ear verdict on the per-leg engine A/B: "all 3 are nice, i can't say X is better
+than Y" -- a TIE. Disposition (operator ruling, same conversation): concert_step is kept
+ALONGSIDE concert as an ear-approved equal, and the GENRE'S SEED NOW PICKS THE FORM as
+well as the head (fortspinnung_plan.PRELUDE_FORMS, seed % 2: even = concert -- so the
+approved seed-42 renders are unchanged -- odd = concert_step). Seed variety now reaches
+the harmonic gait, completing the "surface variety is not real variety" arc for this knob.
+
+Also wired the pre-audition repetition gate into tools/fortspinnung_audition.py (every
+render to Downloads is gated -- the wrapper path was missing it).
+
+Wiring test added (prelude_leg_engine_test.check_the_genre_seed_picks_the_form): the
+odd-seed tower run equals the explicit concert_step compose, same-run equality (a
+plumbing invariant, not a byte-pin). 17 tests pass; lawcheck clean.
+
+Rendered the odd-seed shipped experience to D:/Downloads: fortspinnung_{C,Am}_43
+(.mid/.human.mid/.note), repetition gate clean.
+
+FILED FINDING 0130 (medium, PRE-EXISTING ON MASTER, confirmed @9c0e106): the concert
+register + pedal ramp + wide gate-favoured heads exceed the harpsichord compass --
+pitches 91-93 above the checker ceiling 89 in ~half the seeds (concert s47/48/50 top 91;
+step s42/44 reach 93), all in the dominant-pedal build. The seed-43 Downloads renders
+CONTAIN these (audible as very high climax notes). Root: the tower has no physical-
+compass concept; candidate fix = a gate-level headroom criterion (selection, no
+clamping). NOT fixed in this branch -- a design decision for its own session.
+
+Commit/merge still PARKED (operator: "not yet"). runtests.cmd PENDING.
+
+## 2026-07-05 (22:22) — Root (i) per-leg engine wired + 9.1 legality validator; concert_step A/B rendered
+
+ï»¿Wired the half-plumbed per-leg engine knob (forms.yaml leg engine: -> PreludeForm.leg_engines
+was parsed but never consumed): compile_prelude(leg_engines=...) now gives each journey leg its
+own harmonic motor, and gated_head judges each key UNDER THE ENGINE ITS LEG RIDES (score =
+render, the #0125 principle; uniform forms reduce to the old key-only gate -- proven inert:
+the wrapped concert genre .note is byte-identical to master @9c0e106).
+
+Section 9.1 legality ships as data + validator, falsifiable (prelude_leg_engine_test, 6 pass):
+- engines.yaml gains a REQUIRED spinning: bool per engine; a cadential oscillator
+  (pedal_point, imitation_restate) is legal only as the OPENING leg (the BWV 775
+  establishment device) -- asserted at parse (forms_legality.py, called from parse_form)
+  AND at compile (compile_prelude).
+- per-hop bend-root existence at the parse seam (exact per-repeats alignment stays plan._leg);
+  final-leg circle must close on degree 1.
+- Deviation from the 9.1 letter, documented in the plan doc: the specced "no interior V->I
+  step in the leg's own key" checker would reject the shipped fifths wheel itself (mid-spin
+  5->1 at every elided seam); the delivered invariant is positional.
+
+A/B candidate for the ear: forms.yaml concert_step = concert with the supertonic-minor leg
+(Dm in C and in Am) riding descending_step -- the BWV 779 rosalia under the leg's sparse
+carrier-swap dialogue: chord roots step down 4-3-2-1, the bass walks the root line, the
+follow steps transpose the running cell one degree per chord. concert stays the genre's
+shipped recipe; UNMERGED until the ear rules.
+
+Renders to D:/Downloads/legengine_audition (repetition gate clean on all 6):
+- PURE A/B, same head gen5_3110: concert_C.mid vs step_C_samehead.mid (and _Am pair).
+- As the genre would ship (per-leg gate re-picks the seed head): step_C.mid, step_Am.mid.
+
+Also: filed finding 0129 -- tests/prelude_evolved_test.py fails ON MASTER (pre-existing):
+the evolved span assertion still expects the old close_pac 1/2 but the fix D session gave
+evolved pedal:8 which bundles the cadential_close. Exactly what the pending runtests.cmd
+runs would have caught.
+
+Verification: prelude/fortspinnung battery 112 passed / 1 skipped / 1 failed (= the
+pre-existing 0129); lawcheck clean on all touched files; wrapped-pipeline .note byte-equal
+to master; workflow validate.py OK. NOT committed (awaiting approval). runtests.cmd PENDING.
+
 ## 2026-07-05 (18:44) — fix C + interior variety + operator's target-register/seed workflow (all ear-approved)
 
 Audition-shaped iteration on the FortspinnungModel prelude (all operator-approved by ear).

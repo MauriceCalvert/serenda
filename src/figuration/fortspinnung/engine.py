@@ -44,10 +44,18 @@ class EngineStep:
 
 @dataclass(frozen=True)
 class Engine:
-    """A harmonic-sequence rule: the ordered chords its circle visits."""
+    """A harmonic-sequence rule: the ordered chords its circle visits.
+
+    ``spinning`` (engines.yaml, required there) classifies the engine for
+    journey-leg legality (prelude_refactor_plan.md section 9.1): a spinning
+    engine sequences onward and may carry any leg; a cadential oscillator
+    (False) is legal only as the OPENING leg -- anywhere later it would
+    manufacture interior closes. The dataclass default (True) serves
+    hand-built test engines; external data must declare it."""
 
     name: str
     circle: tuple[EngineStep, ...]
+    spinning: bool = True
 
 
 @dataclass(frozen=True)
@@ -121,7 +129,14 @@ def load_engine(name: str) -> Engine:
     assert isinstance(circle, list) and circle, (
         f"engine {name!r}: circle must be a non-empty list, got {circle!r}"
     )
-    return Engine(name=name, circle=tuple(parse_step(name, s) for s in circle))
+    spinning = entry.get("spinning")
+    assert isinstance(spinning, bool), (
+        f"engine {name!r}: 'spinning' must be declared as a bool (true = sequences "
+        f"onward, any leg; false = cadential oscillator, opening leg only -- "
+        f"prelude_refactor_plan.md 9.1), got {spinning!r}"
+    )
+    return Engine(name=name, circle=tuple(parse_step(name, s) for s in circle),
+                  spinning=spinning)
 
 
 def yaml_section(key: str) -> object:

@@ -121,14 +121,59 @@ forms:
   # photocopied itself -- the accelerating swap quickens the trade into the single
   # arrival (operator: "a little shorter, with tightening lead switches"). Rendered
   # through the FortspinnungModel with bass_climax + applied + a seed-picked head.
+  # head_top_band [6, 12]: every seed's head must top its bar-1 walk (its MAX
+  # reach across the tour keys) 6-12 semitones over the anchor (66), so the
+  # piece peaks F#5..C6 at the pedal build (anchor + rise 6 + top) -- the BWV
+  # 846 envelope (its opening tops at A5) -- never the glassy top octave (the
+  # 2026-07-05 "harsh" verdict; the G6 compass overshoots of finding 0130) nor
+  # sinks climax-less (a narrow head at the recalibrated register read dark).
+  # head_distinct_band [5, 9]: the CALM family (operator 2026-07-06 "best
+  # we've done so far", on a distinct-8 head) -- per-key distinct >= 5
+  # REPLACES the global floor of 10, which excluded every head calmer than
+  # twice real 846's bar-1 density (5 distinct pitches), and the busiest key
+  # stays <= 9. Also restores the seed pool (~22 heads) the top band alone had
+  # narrowed to one. Neither band clamps a note: both SELECT among heads (the
+  # tessitura ruling).
   concert:
     register: concert
     engine: descending_fifths
     major_tour: [[6, minor], [2, minor], [5, major]]
     minor_tour: [[3, major], [4, minor], [5, minor]]
+    head_top_band: [6, 12]
+    head_distinct_band: [5, 9]
     textures:
       - {intensity: held, chords_per_lead: 4}
       - {intensity: ornament, suspend: true}
       - {intensity: sparse, chords_per_lead: 3}
+      - {intensity: sparse, chords_per_lead: 2}
+      - {intensity: pulse, settle_to: held, solo_tail: 1}
+
+  # The per-leg motor A/B candidate (prelude_refactor_plan.md root (i)): the
+  # `concert` recipe with ONE change -- the third leg (the supertonic-minor
+  # station: Dm in C, Dm in Am) rides `descending_step`, the BWV 779 rosalia,
+  # instead of the fifths wheel. Chord roots fall one diatonic STEP per chord,
+  # the bass walks the root line down, and the `follow` steps transpose the
+  # running cell down one degree each -- under this leg's sparse carrier-swap
+  # dialogue, exactly the 779 texture (imitative voices over a stepping
+  # sequence). Every other leg keeps the fifths churn, so an A/B against
+  # `concert` isolates the harmonic-gait change. The head is gated per leg
+  # (score = render): it must sing under descending_step in this leg's key as
+  # well as under the wheel everywhere else. EAR-APPROVED 2026-07-05 as an
+  # EQUAL of `concert` ("all 3 are nice, i can't say X is better than Y"):
+  # kept alongside it, and the GENRE'S SEED PICKS BETWEEN THEM (operator
+  # ruling 2026-07-05; composition_model/fortspinnung_plan.PRELUDE_FORMS --
+  # even seeds concert, odd seeds concert_step), so seed variety reaches the
+  # harmonic gait, not just the head.
+  concert_step:
+    register: concert
+    engine: descending_fifths
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    head_top_band: [6, 12]
+    head_distinct_band: [5, 9]
+    textures:
+      - {intensity: held, chords_per_lead: 4}
+      - {intensity: ornament, suspend: true}
+      - {intensity: sparse, chords_per_lead: 3, engine: descending_step}
       - {intensity: sparse, chords_per_lead: 2}
       - {intensity: pulse, settle_to: held, solo_tail: 1}

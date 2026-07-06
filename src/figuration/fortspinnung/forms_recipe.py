@@ -12,6 +12,8 @@ holds only the value type they exchange.
 
 from dataclasses import dataclass
 
+from figuration.fortspinnung.keys import Key
+from figuration.fortspinnung.scale import degree_pc
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
 from figuration.fortspinnung.textures import LegTexture
 
@@ -35,12 +37,35 @@ class PreludeForm:
     textures: tuple[LegTexture, ...]
     leg_engines: tuple[str, ...]
     pedal: int | None = None   # V7<->I6/4 swings of the doorstep dominant pedal (846 climax); None = the base lock
+    # The tessitura band (operator ruling: targets the engine composes toward):
+    # a gate-passing head's bar-1 walk must TOP OUT between these offsets over
+    # the register's soprano_anchor, in every key, under the widest rider -- so
+    # every seed's climax lands where the form aims (anchor + pedal rise + top
+    # offset), never an octave high (the 2026-07-05 "harsh" verdict / finding
+    # 0130) or a climax-less octave low. None = no band (the shipped forms).
+    head_top_band: tuple[int, int] | None = None
+    # The density band (the 2026-07-06 "best we've done" calm verdict): a
+    # candidate's per-key distinct-pitch count must reach ``lo`` (replacing
+    # the GLOBAL distinct floor -- the banded form owns its calibration) and
+    # its busiest key must not exceed ``hi``. Real BWV 846's bar 1 paints 5
+    # distinct pitches; the global floor of 10 forced every head to twice the
+    # reference's busy-ness, which the ear read as harsh. None = the global
+    # floor (unbanded forms unchanged, to the byte).
+    head_distinct_band: tuple[int, int] | None = None
 
     def tour(self, mode: str) -> tuple[Station, ...]:
         """The grand-tour stations for a home of ``mode`` (major_tour /
         minor_tour); both are the same length so one texture map serves both."""
         assert mode in ("major", "minor"), f"mode must be major|minor, got {mode!r}"
         return self.major_tour if mode == "major" else self.minor_tour
+
+    def journey(self, home: Key) -> tuple[Key, ...]:
+        """The full journey for ``home``: home, then this form's tour stations
+        (degree/mode resolved against home), ending on the dominant -- the ONE
+        derivation the composer (full_prelude.grand_journey) and the legality
+        validator (forms_legality) share."""
+        return (home, *(Key(degree_pc(home.pc, home.mode, d), m)
+                        for d, m in self.tour(home.mode)))
 
     def head_riders(self) -> tuple[StepFigure, ...]:
         """The distinct riders the legs render the HEAD under -- every rider the
