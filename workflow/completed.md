@@ -1,5 +1,71 @@
 # Completed
 
+## 2026-07-06 (14:02) — Publisher built: --publish bundles, Werckmeister/415 FLAC, LilyPond PDF
+
+Built a **publisher** for the engine (operator request). New top-level
+`publisher/` package + a `--publish` flag on `compose.py` (tools/compose_cli.py).
+Each `--publish` emits `publish/NNN_Title_Key_Mode/` (monotonic index) holding
+the full generator output (`.note/.mid/.human.mid/.humanise.json/.trace`), the
+resolved `.brief` (net-new ResolvedBrief -> YAML dumper), a Werckmeister-III /
+A4=415 `.flac` render (0.35 humanisation, Zell harpsichord), the engraved
+`.musicxml`, and a LilyPond `.pdf` (composer "SÃ©renda" + Roman-month date; the
+`.ly` is compiled but not kept).
+
+Decisions (operator-approved this session): (a) `publisher/` is a NEW package
+that IMPORTS the engine -- nothing relocated (the render/notation/compose code
+IS the engine; moving it would break every import + the byte-guard). (b) FLAC
+instead of MP3 -- fluidsynth emits FLAC natively (lossless, no new dependency);
+there is no ffmpeg/lame on the box and fluidsynth's libsndfile cannot do mp3.
+The requested `.mp3` is therefore `.flac`.
+
+Tuning built from scratch (memory's `tuned_render.py` does not exist in-tree):
+parse `werck3.scl` -> per-key FluidSynth `tune` cents with A4=415 baked in,
+issued via a `-f` command file during fast-render; sub-audible MIDI 0-1 clamp to
+>=0 (fluidsynth rejects negative pitch). FFT-verified on isolated tones: A4
+415.00, A3 207.5 (-1c), C4 248.44 (Werckmeister's non-equal value, -0.05c), E4
+311.25 (-2.6c) -- the temperament genuinely reaches the audio, not just A=415.
+
+Engine seams (3 files, all backward-compatible optional params, corpus path
+byte-identical): `ComposeResult` now surfaces `brief/scoring/tempo`;
+`engrave_score`/`build_score_source` accept `composer`/`composed_on` (None keeps
+the "AMC yy/mm/dd" default -- 71 notation/brief/render tests green).
+
+--- BOB (perceptual) ---
+The music is the engine's existing output, untouched -- the prelude is the
+familiar running-16ths-over-walking-bass figuration (BWV 846 idiom), the minuet
+its periodic dance, the chaconne its ground. What is NEW to the ear is the
+listening CONDITION: Werckmeister III at A4=415 on the Zell harpsichord. That
+temperament is historically apt for this repertoire -- the near-pure thirds in
+the home keys (C-E at 390c, not equal's 400c) should give the tonic regions a
+sweeter, more "settled" colour than equal temperament, with the remoter keys
+tenser. Whether that colour is *right* for each piece is a taste call only the
+operator can make on audition; I can only certify the tuning is correct and the
+render clean. Fault counts are the engine's own, unchanged (prelude 5 R015
+warnings, minuet 0, chaconne 3) -- no new musical regression, because
+composition did not change.
+
+--- CHAZ (architectural) ---
+Clean edge/core split: the publisher is pure infrastructure (A006/A008) that
+composes through `driver.compose` and does every render/encode/engrave/write at
+the edge; the engine never imports it. The only core changes are three additive
+optional-parameter seams, so the domain stays independent and the corpus surface
+is byte-identical. Determinism boundary respected: the publish date and the
+tuning both sit PAST the engraving boundary (A005 does not reach them), so the
+`.note`/`.mid` stay reproducible while the `.pdf`/`.flac` may legitimately carry
+the day's date. Modules are small and single-purpose (scala/tuning/render/
+score_pdf/brief_dump/naming/publish), lawcheck-clean (L001/L016/L018/L019/M008).
+One structural note: the publisher reads FluidSynth via the same
+`SERENDA_FLUIDSYNTH_DIR` env contract the lab uses rather than importing
+lab_core -- a deliberate decoupling (two peer edge tools, one env knob), not a
+duplicated constant. The resolved-brief dumper is the canonical fill of a real
+gap (ResolvedBrief had no serializer anywhere).
+
+Status: on `s/publisher`, NOT committed (awaiting operator approval per 2026-07-03
+ruling). Pre-existing `tools/compose_cli.py` L001/L016 (batch try/except +
+dashboard print) left untouched -- not mine, load-bearing. `publish/` gitignored
+(large FLAC/PDF binaries, like `/output/`); fluidsynth junction created in the
+worktree (remove link-only before any prune).
+
 ## 2026-07-05 (18:44) — fix C + interior variety + operator's target-register/seed workflow (all ear-approved)
 
 Audition-shaped iteration on the FortspinnungModel prelude (all operator-approved by ear).
