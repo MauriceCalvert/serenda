@@ -76,7 +76,7 @@ A single `intensity` dial in [0, 1] scales every timing shift, dynamic
 deviation and articulation gate toward the mechanical original;
 `intensity=0` is bit-for-bit mechanical, `1.0` is the raw model output
 (which reads as blatant). **The intensity is owned by the genre**
-(`humanisation_intensity` in `data/genres/*.genre.yaml`, brief-
+(`humanisation_intensity` in `data/genres/*.yaml`, brief-
 overridable, validated to [0, 1] at resolve time): performance shaping
 is otherwise out of scope, and this one knob is the deliberate
 exception — the operator twiddles it per genre until happy. It flows

@@ -368,7 +368,7 @@ groups:
 
   - id: genre
     title: "genre · {genre}"
-    file: data/genres/{genre}.genre.yaml
+    file: data/genres/{genre}.yaml
     note: "Structural skeleton the current genre hands every piece. These reshape all pieces of this genre at once, not a single seed - touch deliberately and re-audition."
     curated:
       - key: subject_length_bars

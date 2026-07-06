@@ -253,10 +253,10 @@ or opening generator. The resolver validates existence only.
 Add one line to each genre file:
 
 ```yaml
-# invention.genre.yaml
+# invention.yaml
 exordium: standard_exposition
 
-# fugue_2.genre.yaml
+# fugue_2.yaml
 exordium: standard_exposition
 ```
 

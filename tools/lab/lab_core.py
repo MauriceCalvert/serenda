@@ -109,7 +109,7 @@ def has_at(doc: object, dotted: str) -> bool:
     """Non-asserting sibling of get_at: True when the dotted path resolves,
     False if any segment is missing or out of range. For optional curated
     knobs whose key is genre-specific by design — e.g. subject_length_bars is
-    absent from figuration/variation genres (data/genres/prelude.genre.yaml
+    absent from figuration/variation genres (data/genres/prelude.yaml
     documents this), so the genre widget must simply omit the knob there
     rather than aborting the whole manifest."""
     node: object = doc
@@ -305,8 +305,8 @@ def _template_id(knob_id: str) -> str:
         knob_id,
     )
     return re.sub(
-        r"data/genres/[^/]+\.genre\.yaml",
-        "data/genres/{genre}.genre.yaml",
+        r"data/genres/[^/]+\.yaml",
+        "data/genres/{genre}.yaml",
         out,
     )
 
@@ -461,7 +461,7 @@ def _genre_ensemble_meta(genre: str) -> dict:
     list: the resolver forbids naming both forces and an ensemble, so an
     override is impossible there and the control greys out. Defensive: external
     YAML."""
-    path: Path = ROOT / "data" / "genres" / f"{genre}.genre.yaml"
+    path: Path = ROOT / "data" / "genres" / f"{genre}.yaml"
     assert path.exists(), f"Genre file not found for manifest: {path}"
     doc: object = load_yaml(path=path)
     assert isinstance(doc, dict), f"Genre file must be a mapping: {path}"
@@ -489,7 +489,7 @@ def _archetype_applicable(genre: str) -> bool:
     consume the pin nowhere. Reads the genre's Form (`form:`, the field renamed
     from `composition_model:` in genre_taxonomy.md Phase 0) from data so a new
     imitative genre is covered automatically. Defensive: external YAML."""
-    path: Path = ROOT / "data" / "genres" / f"{genre}.genre.yaml"
+    path: Path = ROOT / "data" / "genres" / f"{genre}.yaml"
     assert path.exists(), f"Genre file not found for manifest: {path}"
     doc: object = load_yaml(path=path)
     assert isinstance(doc, dict), f"Genre file must be a mapping: {path}"
@@ -1082,8 +1082,8 @@ def parse_note_file(path: Path) -> list[dict]:
 def meta() -> dict:
     """Choices for the UI toolbar, scanned live from data/."""
     genres: list[str] = sorted(
-        p.name.removesuffix(".genre.yaml")
-        for p in (ROOT / "data" / "genres").glob("*.genre.yaml")
+        p.name.removesuffix(".yaml")
+        for p in (ROOT / "data" / "genres").glob("*.yaml")
     )
     affects: dict[str, dict] = {}
     for p in sorted((ROOT / "data" / "rhetoric" / "affects").glob("*.yaml")):

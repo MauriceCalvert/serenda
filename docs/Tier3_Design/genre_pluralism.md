@@ -13,7 +13,7 @@ concerted — and nothing later or non-Western.*
 
 Today the engine has one formal grammar. The genre YAML already names the
 hook — `composition_model: imitative`
-([full.genre.yaml](../../data/genres/full.genre.yaml)) — but it has
+([full.yaml](../../data/genres/full.yaml)) — but it has
 exactly one value, so every output is an invention of one flavour. The
 whole of genre pluralism is: **`composition_model` is not a per-genre
 label, it is a small closed set of *grammars*, and `genre` is a richer

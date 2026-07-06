@@ -2,7 +2,7 @@
 id: 133
 slug: fugue-rename-and-full-eviction
 severity: low
-scope: data/genres/fugue_2.genre.yaml, data/genres/full.genre.yaml, src/planner/formal_planner.py, tests
+scope: data/genres/fugue_2.yaml, data/genres/full.yaml, src/planner/formal_planner.py, tests
 rules: []
 blocked_by: []
 disposition: open
@@ -17,14 +17,14 @@ files in the same change as the architecture:
 1. **`fugue_2` → `fugue`.** Drop the Forces suffix (voice count is `voice_count`,
    not the name). The occasion is already `fugue`; the legality matrix maps it to
    preset `fugue_2` (a temporary `preset:` override) precisely so the rename is a
-   later, isolated step. Rename `data/genres/fugue_2.genre.yaml` → `fugue.genre.yaml`,
+   later, isolated step. Rename `data/genres/fugue_2.yaml` → `fugue.yaml`,
    set `name: fugue`, drop the `preset: fugue_2` line from `legality.yaml`'s fugue
    entry, and update `GENRE_MIN_BARS`/`GENRE_BARS_RANGE` keys plus the ~8
    test/tool references (`exordium_writer_cli.py`, `brief_resolver_test`,
    `cs_suspension_two_voice_test`, `fugue_entry_overlap_test`, `lab_core_test`,
    `lab_manual_help_test`, `POC/chain_poc.py`).
 2. **Evict `full`.** It is a test-only every-archetype audition bed (ruling S1.4);
-   move `full.genre.yaml` out of `data/genres/` to a test-fixtures location and
+   move `full.yaml` out of `data/genres/` to a test-fixtures location and
    update `briefs/full.yaml`, the `formal_planner` entries, and the lab genre lists
    (`lab_core_test`, `lab_manual_help_test`).
 

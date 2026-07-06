@@ -182,7 +182,7 @@ outside the legality matrix throws. An omitted `--idiom` is **seed-drawn** from
 the resolved (occasion, form) legal set; determinism holds because the draw is
 `Random(seed)` in the planner (A005), replayed in the executor.
 
-**Genre YAML changes** (`data/genres/*.genre.yaml`):
+**Genre YAML changes** (`data/genres/*.yaml`):
 
 - Rename `composition_model:` → `form:` (the field was always the Form axis).
 - Add `occasion:` (required) and `idiom:` (optional → seed-draw).
@@ -299,7 +299,7 @@ The load-bearing migration; honours genre_pluralism.md §6.
   the existing tower renderer (`figuration/fortspinnung/`) as the figuration
   form's fortspinnung-idiom content generator. The tower's musical output is
   **unchanged** — it is re-homed, not re-composed.
-- Delete `FortspinnungModel` from the `MODELS` registry; `fortspinnung.genre.yaml`
+- Delete `FortspinnungModel` from the `MODELS` registry; `fortspinnung.yaml`
   becomes `(occasion: prelude, form: figuration, idiom: fortspinnung)`.
 - Rename `tools/prelude_audition.py` → `tools/fortspinnung_audition.py` (it only
   ever exercised the tower). Update the module docstring + any references.

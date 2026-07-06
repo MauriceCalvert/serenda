@@ -108,7 +108,7 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
     # Step 1 -- Load genre file and overlay brief.
     if "genre" not in brief:
         raise ValueError("brief must contain genre")
-    genre_path = genres_dir / f"{brief['genre']}.genre.yaml"
+    genre_path = genres_dir / f"{brief['genre']}.yaml"
     if not genre_path.exists():
         raise FileNotFoundError(genre_path)
 

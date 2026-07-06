@@ -94,7 +94,7 @@ def check_unknown_composition_model_rejected(dirs, tmp_path):
             "name": "harpsichord", "max_leap": 12, "requires_rest": False,
         },
     }
-    (tmp_path / "badmodel.genre.yaml").write_text(
+    (tmp_path / "badmodel.yaml").write_text(
         yaml.safe_dump(genre), encoding="utf-8",
     )
     with pytest.raises(AssertionError, match="Form"):
@@ -121,7 +121,7 @@ def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
             "name": "harpsichord", "max_leap": 12, "requires_rest": False,
         },
     }
-    (tmp_path / "imtest.genre.yaml").write_text(
+    (tmp_path / "imtest.yaml").write_text(
         yaml.safe_dump(genre), encoding="utf-8",
     )
     with pytest.raises(ValueError, match="subject_length_bars"):

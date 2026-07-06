@@ -9,7 +9,7 @@
 # Terms (genre_taxonomy.md S2, canonical): Form = composition_model spine-grammar
 # (the 5 models); Idiom = surface manner (S5.2 vocabulary, closed in
 # common.constants_taxonomy.VALID_IDIOMS). The `preset` of an occasion names the
-# data/genres/<preset>.genre.yaml that carries its performance defaults (tempo,
+# data/genres/<preset>.yaml that carries its performance defaults (tempo,
 # humanisation, affect, metre, voices); it defaults to the occasion name.
 #
 # Status of a cell is tracked in the design doc (S5.3), not here: an occasion

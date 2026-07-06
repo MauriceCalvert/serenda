@@ -36,7 +36,7 @@ yet" boundary.
 
 ## Fix
 
-canon: add a strict-imitation invariant to the imitative model + a `canon.genre.yaml`
+canon: add a strict-imitation invariant to the imitative model + a `canon.yaml`
 with the fixed distance/interval. gigue/passepied/loure/hornpipe: verify the
 periodic/imitative gait in the target metre, then ship the presets.
 

@@ -79,20 +79,20 @@ run.
 A brief with only `genre: invention` resolves to:
 
 ```
-affect:              Freude              from invention.genre.yaml
+affect:              Freude              from invention.yaml
 mode:                major               derived from Freude
 home_key:            C, G, or D          chosen randomly within affect's key set
 key_journey:         generated           from permitted_destinations and destination_weights; scope: medium
-metre:               [4, 4]              from invention.genre.yaml
-voice_count:         2                   from invention.genre.yaml
-subject_length_bars: 2                   from invention.genre.yaml
+metre:               [4, 4]              from invention.yaml
+voice_count:         2                   from invention.yaml
+subject_length_bars: 2                   from invention.yaml
 archetype:           scalar              chosen randomly from archetype_bias list
-inversion_distances: [7]                 from invention.genre.yaml
-stretto:             expected            from invention.genre.yaml
-opening_degree:      1                   from invention.genre.yaml
-harmonic_rhythm:     bar                 from invention.genre.yaml
-scope:               medium              from invention.genre.yaml
-instrument_profiles: [harpsichord,       from invention.genre.yaml
+inversion_distances: [7]                 from invention.yaml
+stretto:             expected            from invention.yaml
+opening_degree:      1                   from invention.yaml
+harmonic_rhythm:     bar                 from invention.yaml
+scope:               medium              from invention.yaml
+instrument_profiles: [harpsichord,       from invention.yaml
                        harpsichord]
 seed:                42                  system default
 ```
@@ -199,13 +199,13 @@ Archetypes not listed here are not valid values for `archetype_bias`.
 ## 7. Genre
 
 The genre file carries structural defaults for every field not supplied by
-the brief. The schema is normative; both `invention.genre.yaml` and
-`fugue_3.genre.yaml` must conform to it exactly. See section 19 for concrete
+the brief. The schema is normative; both `invention.yaml` and
+`fugue_3.yaml` must conform to it exactly. See section 19 for concrete
 examples.
 
 | Field | Type | Constraint |
 |---|---|---|
-| `name` | string | Unique identifier; matches filename stem before `.genre` |
+| `name` | string | Unique identifier; matches the filename stem (before `.yaml`) |
 | `composition_model` | enum | Always `imitative` for this system |
 | `default_affect` | string | Must be a key in `affects.yaml` |
 | `metre` | [int, int] | Numerator ≥ 1; denominator ∈ {2, 4, 8} |
@@ -906,10 +906,10 @@ and marginal stretto viability is a poor subject.
 ## 19. Genre file schema
 
 One YAML file per imitative genre in `data/genres/`, named
-`<n>.genre.yaml`. The schema in section 7 is normative. The brief schema
+`<n>.yaml`. The schema in section 7 is normative. The brief schema
 is identical; any field present in the brief overrides the genre file value.
 
-`invention.genre.yaml`:
+`invention.yaml`:
 
 ```yaml
 name:                  invention
@@ -933,7 +933,7 @@ archetype_bias:        [scalar, sequence, triadic, compound]
 instrument_profiles:   [harpsichord, harpsichord]
 ```
 
-`fugue_3.genre.yaml`:
+`fugue_3.yaml`:
 
 ```yaml
 name:                  fugue_3

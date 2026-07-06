@@ -192,7 +192,7 @@ CellStretchMap  ::= cell_a_clean: frozenset[(INT, FRACTION)]
 Only files that exist in `data/` are listed. Terminal symbols are
 defined in definitions.md.
 
-### data/genres/*.genre.yaml
+### data/genres/*.yaml
 
 ```
 genre           ::= name: STRING

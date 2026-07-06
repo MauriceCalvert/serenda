@@ -120,7 +120,7 @@ it does not by itself buy three-voice **counterpoint**. Named gaps:
 ## The new genre
 
 `sinfonia` (Bach's term for his three-part inventions): a clone of
-`invention.genre.yaml` with `voice_count: 3`, `composition_model:
+`invention.yaml` with `voice_count: 3`, `composition_model:
 imitative`, and (TV-3, amended 2026-06-25/27) the `bfo_wind_trio` ensemble —
 flute_concert / oboe_damore / bassoon — voicing it as a stepped wind trio.
 Proves the Texture axis is
@@ -130,7 +130,7 @@ Form axis); this is a Texture + Forces change to shared machinery.
 
 ## Staged build (each stage is falsifiable and committable)
 
-- **T0 — plumbing + genre, the cheap reveal.** Add `sinfonia.genre.yaml`
+- **T0 — plumbing + genre, the cheap reveal.** Add `sinfonia.yaml`
   (`voice_count: 3`). Thread `voice_count = 3` brief_resolver → formal_planner
   → scoring (which already asserts `len(assignments) == voice_count`,
   formal_planner.py:125). Will not render yet — the point is to observe the

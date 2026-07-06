@@ -2,7 +2,7 @@
 id: 134
 slug: dance-overlay-not-wired
 severity: medium
-scope: data/genres/{allemande,courante,sarabande,gavotte,bourree,rigaudon}.genre.yaml, src/brief, data/dances
+scope: data/genres/{allemande,courante,sarabande,gavotte,bourree,rigaudon}.yaml, src/brief, data/dances
 rules: []
 blocked_by: []
 disposition: open

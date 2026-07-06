@@ -7,7 +7,7 @@
 # for the occasion and composes each movement genre in turn. It sits ABOVE the
 # Form axis -- no composition_model.
 #
-# Each movement names a genre preset (data/genres/<movement>.genre.yaml). Only
+# Each movement names a genre preset (data/genres/<movement>.yaml). Only
 # shipped, fault-clean movements are listed; gigue (imitative, compound metre) and
 # the unusual-metre dances join once their presets ship (finding 0136).
 

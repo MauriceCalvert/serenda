@@ -396,7 +396,7 @@ def check_resolve_l021_warning_stretto_sequence(dirs, caplog):
 
 
 def check_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path):
-    genre_yaml = tmp_path / "wind.genre.yaml"
+    genre_yaml = tmp_path / "wind.yaml"
     genre_yaml.write_text(
         "name: wind\n"
         "occasion: invention\n"

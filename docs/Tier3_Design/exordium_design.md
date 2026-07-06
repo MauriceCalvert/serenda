@@ -230,7 +230,7 @@ The answer generator receives answer_type. When answer_type is
 
 ## 6. Genre YAML changes
 
-### invention.genre.yaml (revised)
+### invention.yaml (revised)
 
 ```yaml
 name:                invention
@@ -260,7 +260,7 @@ instrument_profile:
   requires_rest: false
 ```
 
-### fugue_2.genre.yaml (revised)
+### fugue_2.yaml (revised)
 
 ```yaml
 name:                fugue_2
@@ -425,10 +425,10 @@ than 5 or 8.
 ### Phase 1: Genre YAML and brief resolver — DONE
 
 1. `answer_interval` added to genre YAML schema.
-2. `invention.genre.yaml`: `answer_interval: 8`,
+2. `invention.yaml`: `answer_interval: 8`,
    `development_journey_major/minor` (renamed from
    `key_journey_*`).
-3. `fugue_2.genre.yaml`: `answer_interval: 5`, same rename.
+3. `fugue_2.yaml`: `answer_interval: 5`, same rename.
 4. `brief_resolver.py` reads `answer_interval` and resolves it
    (brief value if present, else genre default).
 5. `domain.py`: `answer_interval: int` on `ResolvedBrief`.

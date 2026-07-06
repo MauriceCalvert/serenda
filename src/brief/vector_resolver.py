@@ -42,7 +42,7 @@ _SEED_IDIOM_SALT: int = 90210
 class ResolvedVectors:
     """The pinned triple + the genre preset that carries performance defaults."""
 
-    preset: str            # data/genres/<preset>.genre.yaml to load for defaults
+    preset: str            # data/genres/<preset>.yaml to load for defaults
     occasion: str
     form: str
     idiom: str | None      # None only for a container Form (assembly) with no idiom
@@ -149,7 +149,7 @@ def _load_preset(*, preset: str, genres_dir: Path, required: bool) -> dict:
     declares. A named `genre` MUST exist (required=True -> FileNotFoundError, the
     honest "unknown genre"); a bare `occasion` whose preset file is not built yet
     resolves its triple from the legality matrix (required=False -> {})."""
-    path: Path = genres_dir / f"{preset}.genre.yaml"
+    path: Path = genres_dir / f"{preset}.yaml"
     if not path.exists():
         if required:
             raise FileNotFoundError(path)
@@ -190,7 +190,7 @@ def resolve_vectors(
     occasion: str = str(brief.get("occasion") or pf.get("occasion") or "").strip()
     assert occasion, (
         f"could not determine the occasion for preset {preset!r}: neither the "
-        f"brief nor {preset}.genre.yaml declares `occasion`"
+        f"brief nor {preset}.yaml declares `occasion`"
     )
 
     # Form: explicit > preset file > the occasion's default (ruling S9.3).

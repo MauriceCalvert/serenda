@@ -23,7 +23,7 @@ one flavour or another.
 
 The architecture already anticipates the cure but never built it: the
 genre YAML declares `composition_model: imitative`
-([full.genre.yaml](../../data/genres/full.genre.yaml)) — a template
+([full.yaml](../../data/genres/full.yaml)) — a template
 selector with exactly one value today. A second value is the whole move.
 
 This note specifies the **smallest** second value: a prelude — an
@@ -109,7 +109,7 @@ harmonic spine and the voice texture.
 
 1. **Template selector.** Read `composition_model` from the genre YAML
    (the field already exists). `imitative` → today's path. Add
-   `figuration` → the prelude path. Ship `data/genres/prelude.genre.yaml`
+   `figuration` → the prelude path. Ship `data/genres/prelude.yaml`
    with `composition_model: figuration`, two voices, a metre, and a key
    journey.
 

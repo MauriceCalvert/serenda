@@ -95,7 +95,7 @@ Add a third voice — see `docs/Tier3_Design/three_voice_texture.md`
 Chosen over M4 sectional because the blandness ceiling (#0070) is a
 texture symptom, not a form one. Staged T0→T4 in the design doc:
 
-- **T0** — `sinfonia.genre.yaml` (`voice_count: 3`) + thread voice_count
+- **T0** — `sinfonia.yaml` (`voice_count: 3`) + thread voice_count
   through brief_resolver→formal_planner→scoring; observe the first hard
   break and confirm it matches the predicted seam order. (cheap reveal)
 - **T1** — generalize episode context `ExistingVoiceGrid`→ a frozen

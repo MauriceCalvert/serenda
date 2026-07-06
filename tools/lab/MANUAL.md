@@ -790,7 +790,7 @@ peaks to decide which wave dominates.
 *The structural frame handed to* every *piece of this kind — changing it
 reshapes them all at once, so move it deliberately and listen afterward.*
 
-<!-- knob: data/genres/{genre}.genre.yaml::subject_length_bars -->
+<!-- knob: data/genres/{genre}.yaml::subject_length_bars -->
 **subject length (bars) `(3)`** — How many bars long the theme is — the
 tune stated at the outset, answered in the other voice, then quoted at
 every later entry. Two bars gives the compact original invention theme;

@@ -104,7 +104,7 @@ def _raises_assert(fn) -> bool:
 
 def check_is_editable_rel_filter() -> None:
     include: list[str] = [
-        "data/genres/minuet.genre.yaml",
+        "data/genres/minuet.yaml",
         "data/rhetoric/tension_curves.yaml",
         "docs/Tier6_Reference/x.yaml",
         "tools/lab/manifest.yaml",
@@ -113,7 +113,7 @@ def check_is_editable_rel_filter() -> None:
     ]
     exclude: list[str] = [
         "output/lab/run-0001/args.yaml",
-        "output/lab/_shadow/s-1/data/genres/minuet.genre.yaml",
+        "output/lab/_shadow/s-1/data/genres/minuet.yaml",
         "tools/lab/output/x.yaml",
         "gestures/out/g.yaml",
         "src/output/_par_test/freude.yaml",
@@ -122,7 +122,7 @@ def check_is_editable_rel_filter() -> None:
         ".pytest_cache/x.yaml",
         "node_modules/p/x.yaml",
         "fluidsynth/x.yaml",
-        "data/genres/minuet.genre.json",
+        "data/genres/minuet.json",
         "data/notes/x.note",
     ]
     for rel in include:
@@ -419,7 +419,7 @@ def check_malformed_yaml_is_defensive(tmp_path: Path, monkeypatch) -> None:
 def check_real_aligned_file_value_edit_is_byte_clean() -> None:
     """A real, manually column-aligned genre file: an unedited model diffs to
     nothing, and a one-value edit changes exactly one line (alignment kept)."""
-    rel: str = "data/genres/minuet.genre.yaml"
+    rel: str = "data/genres/minuet.yaml"
     rec: dict = ye.build_model(rel)
     noop: dict = ye.diff_only(rel, rec["model"], rec["sha256"])
     assert noop["changed"] is False and noop["diff"] == ""

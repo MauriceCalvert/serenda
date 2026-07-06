@@ -191,7 +191,7 @@ registered with **no orchestrator edits**:
    figure-over-bass spans fill every non-cadence bar, reusing the figuration
    renderer verbatim. Probe 2 swaps this for the gait surface.
 
-4. **Genre YAML** ([data/genres/minuet.genre.yaml](../../data/genres/minuet.genre.yaml)):
+4. **Genre YAML** ([data/genres/minuet.yaml](../../data/genres/minuet.yaml)):
    `composition_model: periodic`, 4/4, 16 bars (even → symmetric halves),
    the figure surface. No subject knobs (the model gates them off).
 

@@ -17,9 +17,8 @@ Family fingerprints, measured on the head's signed diatonic pitch levels:
   sequence  -- a transposed-cell repeat: the same shape restated a step/third
                away.
 
-Determinism (A005): the steer fires ONLY on `archetype_pinned=True`. The
-byte-identity guard (tests/byte_identity_guard_test.py) proves the UNPINNED
-corpus is unchanged; these fixtures cover the pinned lab path.
+Determinism (A005): the steer fires ONLY on `archetype_pinned=True`, so the
+UNPINNED corpus is unchanged; these fixtures cover the pinned lab path.
 """
 
 from fractions import Fraction
@@ -72,7 +71,7 @@ def _make_brief(
         archetype_pinned=pinned,
         metre=(4, 4),
         voice_count=2,
-        # The canonical invention geometry (data/genres/invention.genre.yaml):
+        # The canonical invention geometry (data/genres/invention.yaml):
         # a 3-bar subject gives the head room to take on each family's
         # character; a 2-bar head is too constrained by the e/f/g gates to
         # differentiate.

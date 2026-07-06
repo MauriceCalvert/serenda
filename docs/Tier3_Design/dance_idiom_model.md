@@ -95,7 +95,7 @@ file gains a single `dance:` key and *sheds* the fields the dance now
 owns (`metre`, `tempo`, `anacrusis`):
 
 ```yaml
-# data/genres/sarabande.genre.yaml — a thin instantiation
+# data/genres/sarabande.yaml — a thin instantiation
 name:               sarabande
 dance:              sarabande          # ← overlay reference
 composition_model:  periodic
@@ -358,7 +358,7 @@ dances flat would swamp `invention / fugue / prelude / sinfonia`.
 `dance:` field.** Three constraints:
 
 1. **"Dance" is never a selectable genre value.** There is no
-   `dance.genre.yaml`; a brief with `genre: "dance"` would
+   `dance.yaml`; a brief with `genre: "dance"` would
    `FileNotFoundError` in the resolver. `<optgroup>`'s label is a
    non-selectable header — the selectable values stay the individual
    dance stems. Reject any design where "Dance" is an `<option value>`.
@@ -398,7 +398,7 @@ Changes:
 Grouping the dropdown is cosmetic on its own. With the overlay,
 `metre / tempo / upbeat / rhythm_profile` have **left** the genre file for
 `data/dances/<name>.dance.yaml`, so the lab's existing `genre` knob group
-(`manifest.yaml:387-390`, `file: data/genres/{genre}.genre.yaml`) now
+(`manifest.yaml:387-390`, `file: data/genres/{genre}.yaml`) now
 reads a 5-line stub — selecting a dance would expose *nothing to tune*.
 
 Add a **new manifest group for the dance descriptor**:
