@@ -108,7 +108,7 @@ class FortspinnungModel(CompositionModel):
     ) -> PlanSections:
         bl: Fraction = bar_length(metre=brief.metre)
         tr: TowerRender = render_tower(brief)
-        figs = figurations(tr.plan, tr.onsets, total_bars, bl)
+        figs = figurations(tr.plan, total_bars)
         validate_fortspinnung_invariants(figs, total_bars)
         return PlanSections(
             entries=[], episodes=[], figurations=figs,

@@ -1,29 +1,22 @@
-"""Port-fidelity guard for the Fortspinnung prelude generator.
+"""Character guard for the Fortspinnung prelude generator (the S1 "pure Bach"
+probe, docs/Tier3_Design/eased_subject_generator.md).
 
-S2 productionized the S1 "pure Bach" probe (docs/Tier3_Design/
-eased_subject_generator.md, appendix) into ``figuration.fortspinnung``. The
-operator ear-approved the probe's output ``s1_low.mid``; this guard proves the
-productionized module reproduces that exact artifact byte-for-byte in its
-``repro`` selection mode (the original 4-6 note range). If a later refactor of
-the generator changes a single rendered note, this goes red.
-
-The shipped default is the ``production`` (odd-note) selection -- a strict
-superset-quality batch -- so this guard pins the FIDELITY of the port, not the
-shipped batch. Regenerating the golden (only after an intentional, reviewed
-change to the probe recipe)::
-
-    SERENDA_REGEN_GOLDENS=1 python -m pytest tests/fortspinnung_reproduction_test.py
-
-Falsifiability (CLAUDE.md): ``check_reproduction_rejects_one_byte_mutation``
-proves the equality check the guard relies on FAILS on a single-byte change.
+Formerly a byte-for-byte pin against a golden ``s1_low.mid``; SOFTENED to musical
+invariants (operator ruling 2026-07-06: no byte-identity tests -- the engine
+re-composes toward soft targets, so a rigid byte-pin blocks intended musical
+improvements instead of catching real regressions). The guard now asserts the
+CHARACTER that made the probe ear-approved -- two voices, a perpetual-motion 16th
+lead, no voice crossing, clean counterpoint -- properties stable under a benign
+refactor but broken by a real regression. Falsifiable (CLAUDE.md): a shifted-copy
+follower or a register regression spikes the parallels or crosses the voices, and
+a non-16th lead trips the perpetual-motion floor -- see each check's docstring.
 """
 
-import os
 from fractions import Fraction
-from pathlib import Path
 
 import pytest
 
+from checker.piece_checker import is_parallel_perfect_pair
 from figuration.fortspinnung.audition import (
     REPRO_ALLOWED,
     batch_events,
@@ -31,51 +24,38 @@ from figuration.fortspinnung.audition import (
     production_allowed,
 )
 
-_GOLDEN: Path = Path(__file__).resolve().parent / "golden" / "fortspinnung" / "s1_low.mid"
 
-
-def _repro_bytes() -> bytes:
-    return batch_midi_bytes(allowed_notes=REPRO_ALLOWED)
-
-
-def check_regenerate_golden() -> None:
-    if not os.environ.get("SERENDA_REGEN_GOLDENS"):
-        pytest.skip("set SERENDA_REGEN_GOLDENS=1 to (re)write the golden")
-    _GOLDEN.parent.mkdir(parents=True, exist_ok=True)
-    _GOLDEN.write_bytes(_repro_bytes())
-
-
-def check_fortspinnung_reproduces_s1_low() -> None:
-    assert _GOLDEN.exists(), (
-        f"golden {_GOLDEN} is missing. Generate it once with "
-        f"SERENDA_REGEN_GOLDENS=1 python -m pytest "
-        f"tests/fortspinnung_reproduction_test.py"
+def check_repro_batch_keeps_the_s1_character() -> None:
+    """The productionized repro batch preserves the S1 character without pinning
+    exact bytes: two voices, a perpetual-motion 16th lead, no voice crossing, and
+    clean counterpoint (the ear-approved reference carries only a handful of hidden
+    parallels, <= 3 -- the same bound the dialogue-answer guard uses). Falsifiable:
+    a shifted-copy follower or a register regression spikes the parallels well past
+    3 or crosses the voices; a non-16th lead trips the perpetual-motion floor."""
+    ev = batch_events(allowed_notes=REPRO_ALLOWED)
+    v0 = [e for e in ev if e.voice == 0]
+    v1 = [e for e in ev if e.voice == 1]
+    assert v0 and v1, "the repro batch must render two voices"
+    sixteenths = sum(1 for e in v0 if e.duration == Fraction(1, 16))
+    assert sixteenths >= 0.8 * len(v0), (
+        f"the lead must run perpetual 16ths, got {sixteenths}/{len(v0)}"
     )
-    expected: bytes = _GOLDEN.read_bytes()
-    actual: bytes = _repro_bytes()
-    assert actual == expected, (
-        "the productionized Fortspinnung generator no longer reproduces the "
-        "ear-approved s1_low.mid byte-for-byte -- a refactor changed the "
-        "rendered music. Fix the refactor; regenerate the golden ONLY if the "
-        "recipe change is intentional and reviewed (same commit)."
-    )
-
-
-def check_reproduction_rejects_one_byte_mutation() -> None:
-    """Falsifiability: the guard's byte comparison must REJECT a single-byte
-    change. Exercises the REAL render (_repro_bytes) against a one-byte-mutated
-    golden through the same equality the guard relies on -- not a tautology on
-    two local copies."""
-    assert _GOLDEN.exists(), "falsifiability self-test needs the golden present"
-    good: bytes = _GOLDEN.read_bytes()
-    assert len(good) > 0, f"{_GOLDEN} is empty -- nothing to mutate"
-    actual: bytes = _repro_bytes()
-    assert actual == good, "precondition: the guard must currently pass before we mutate"
-    idx: int = len(good) // 2
-    mutated: bytes = good[:idx] + bytes([good[idx] ^ 0x01]) + good[idx + 1:]
-    assert actual != mutated, (
-        "the live repro render matched a one-byte-mutated golden -- the guard's "
-        "byte comparison would not catch a single-byte regression"
+    hi, lo = _sampler(ev, 0), _sampler(ev, 1)
+    end = max(e.onset + e.duration for e in ev)
+    parallels = 0
+    prev: tuple[int, int] | None = None
+    for k in range(int(end / Fraction(1, 16))):
+        a, b = hi(Fraction(k, 16)), lo(Fraction(k, 16))
+        if a is None or b is None:
+            prev = None
+            continue
+        assert a >= b, f"voice crossing: high {a} < low {b}"
+        if prev is not None and is_parallel_perfect_pair(prev[0], prev[1], a, b):
+            parallels += 1
+        prev = (a, b)
+    assert parallels <= 3, (
+        f"the repro batch has {parallels} parallel perfects vs the bass -- a "
+        f"counterpoint regression past the ear-approved reference (<= 3)"
     )
 
 
@@ -159,15 +139,3 @@ def check_dialogue_refuses_a_broken_follower() -> None:
         batch_midi_bytes(allowed_notes=production_allowed(), chords_per_lead=2, follower="broken")
 
 
-def check_guard_rejects_a_divergent_render() -> None:
-    """A real divergent render (the odd-note production batch is genuinely
-    different music) must NOT match the golden -- proving the guard's byte
-    comparison rejects an actual change, not just a synthetic bit-flip. If this
-    ever matches, the guard is inert (CLAUDE.md: a validator that never fails
-    proves nothing)."""
-    assert _GOLDEN.exists(), "falsifiability self-test needs the golden present"
-    divergent: bytes = batch_midi_bytes(allowed_notes=production_allowed())
-    assert divergent != _GOLDEN.read_bytes(), (
-        "the odd-note production batch reproduced the 4-6 note golden -- the "
-        "selection modes are not actually distinct, so the guard proves nothing"
-    )

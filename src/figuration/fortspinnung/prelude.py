@@ -45,6 +45,18 @@ def _widen_bass(chord: list[PeriodEvent], drop: int, floor: int) -> list[PeriodE
             for e in chord]
 
 
+def _boundary_pitches(chord: list[PeriodEvent], prev_lead: int | None,
+                      prev_bass: int | None) -> tuple[int | None, int | None]:
+    """The chord's last-sounding lead (voice 0) and bass (voice 1) pitches -- the
+    boundary vertical the NEXT chord's ornament entry checks for parallel perfects
+    (bass_ornament, #0122). A voice silent this chord (a solo lead, a tacit bass)
+    keeps its previous value so the check spans the real gap."""
+    v0 = [e for e in chord if e.voice == 0]
+    v1 = [e for e in chord if e.voice == 1]
+    return (max(v0, key=lambda e: e.onset).midi if v0 else prev_lead,
+            max(v1, key=lambda e: e.onset).midi if v1 else prev_bass)
+
+
 def climax_span(plan: tuple[PlanStep, ...], lock_len: int) -> tuple[int, int]:
     """The directed-climax ``(peak, plateau)`` plan indices for a full-length
     prelude (prelude_refactor_plan.md fix B). The register arch climbs across
@@ -119,6 +131,8 @@ def render_prelude(
     st = PeriodThreads.fresh(base)
     events: list[PeriodEvent] = []
     t: Fraction = base
+    prev_lead: int | None = None   # the previous chord's last lead/bass pitch: the
+    prev_bass: int | None = None   # boundary the ornament entry vetoes against (#0122)
     for i, ps in enumerate(plan):
         if i and (plan[i - 1].lead_high is None) != (ps.lead_high is None):
             st.texture_boundary()
@@ -128,11 +142,13 @@ def render_prelude(
             lead_high=ps.lead_high, follower=ps.intensity, solo=ps.solo, st=st,
             spread=None if spreads is None else spreads[i], fig=ps.figure,
             next_bass_pc=_bass_pc_of(plan[i + 1]) if i + 1 < len(plan) else None,
-            climax=climax, figure_anchor=pedal_ramp_anchor(reg, i, len(plan), pedal_ramp))
+            climax=climax, figure_anchor=pedal_ramp_anchor(reg, i, len(plan), pedal_ramp),
+            prev_bass=prev_bass, prev_lead=prev_lead)
         if bass_climax:
             chord = _widen_bass(chord, bass_widen_drop(i, len(plan), peak, plateau),
                                 floor=reg.bass_anchor - reg.ladder_half)
         events.extend(chord)
+        prev_lead, prev_bass = _boundary_pitches(chord, prev_lead, prev_bass)
         t += spans[i]
     if cadence:
         close = cadential_close(reg=reg, key_pc=plan[-1].key_pc, mode=plan[-1].mode, t=t)

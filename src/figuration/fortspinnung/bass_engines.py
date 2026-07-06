@@ -27,15 +27,15 @@ from checker.piece_checker import is_parallel_perfect_pair
 
 from figuration.fortspinnung.answer import lead_sampler
 from figuration.fortspinnung.bass import distribute, render_bass
+from figuration.fortspinnung.bass_ornament import render_ornament
 from figuration.fortspinnung.engine import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
-from figuration.fortspinnung.scale import scale_pcs, step_below
+from figuration.fortspinnung.scale import scale_pcs
 from figuration.fortspinnung.voicing import Spread
 
 MODES: tuple[str, ...] = ("walking", "pulse", "ornament")
 _WALK_NOTES: int = 4               # seat + three moves: fifths-gaps walk in steps
 _PULSE_NOTES: int = 3              # the drum-bass re-strike (8th-ish grid)
-_MORDENT_NOTE: Fraction = Fraction(1, 16)
 
 
 def _ladder(key_pc: int, mode: str, reg: RegisterProfile,
@@ -108,6 +108,7 @@ def render_accompaniment(
     lead_mids: list[int] | None = None, lead_durs: list[Fraction] | None = None,
     pin_pc: int | None = None, pin_from: int | None = None,
     held_octave: int = 0, spread: Spread | None = None,
+    prev_bass: int | None = None, prev_lead: int | None = None,
 ) -> tuple[list[PeriodEvent], int | None]:
     """The low voice under one chord: the #0121 engines, or the classic
     ``render_bass`` for every other intensity (byte-identical dispatch).
@@ -141,14 +142,15 @@ def render_accompaniment(
         events = [PeriodEvent(t, d, lad[k], 1) for k, (t, d) in zip(idxs, tiles)]
         return events, lad[idxs[-1]]
     low: int = pc + reg.bass_base + held_octave
-    if intensity == "pulse":
-        events = [PeriodEvent(t, d, low, 1)
-                  for t, d in _tiles(onset, distribute(span, _PULSE_NOTES))]
-    else:  # ornament: the written lower mordent, then the sustain
-        assert span >= 3 * _MORDENT_NOTE, f"an ornamented pedal needs span >= 3/16, got {span}"
-        durs = [_MORDENT_NOTE, _MORDENT_NOTE, span - 2 * _MORDENT_NOTE]
-        pitches = [low, step_below(key_pc, mode, low), low]
-        events = [PeriodEvent(t, d, m, 1) for m, (t, d) in zip(pitches, _tiles(onset, durs))]
+    if intensity == "ornament":
+        # The written lower mordent + sustain, with the entry octave AND the
+        # mordent each vetoed against parallel perfects with the lead (D013,
+        # #0122/#0131): the root enters at the chord tone that clears the
+        # chord-boundary parallel, and a paralleling mordent holds instead.
+        return render_ornament(low, key_pc, mode, onset, span, pcs, reg,
+                               prev_bass, prev_lead, lead_mids, lead_durs, spread), None
+    events = [PeriodEvent(t, d, low, 1)   # pulse: the held pitch re-struck per chord
+              for t, d in _tiles(onset, distribute(span, _PULSE_NOTES))]
     if spread is not None and spread.p1 > low:  # the dyad's inner tone survives
         events.append(PeriodEvent(onset, span, spread.p1, 1))
     return events, None

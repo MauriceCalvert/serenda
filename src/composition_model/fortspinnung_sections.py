@@ -71,17 +71,19 @@ def key_journey(
 
 
 def figurations(
-    plan: tuple[PlanStep, ...], onsets: tuple[Fraction, ...],
-    total_bars: int, bl: Fraction,
+    plan: tuple[PlanStep, ...], total_bars: int,
 ) -> list[FigurationSpec]:
-    """One FigurationSpec per key run, tiling [1, total_bars]. Placement only:
-    render_body renders the tower events directly, not from these spans -- they
-    exist so the checker's section grid covers the piece."""
-    return [
-        FigurationSpec(start_bar=s, bars=n, from_key=k, lead_voice=0,
-                       progression=tuple([1] * n))
-        for s, n, k in _bar_runs(plan, onsets, total_bars, bl)
-    ]
+    """ONE FigurationSpec spanning the whole piece. Placement only: render_body
+    renders the tower events directly via the harmonic grid, not from these spans.
+    The tower is one continuous perpetual-motion prelude with NO interior formal
+    boundaries -- the single PAC is its own close -- so a single section is both
+    accurate AND avoids the R016 section-boundary faults a per-key-run tiling
+    caused (#0122): the tower's chords sit on a 5/16 grid, so a sustained bass
+    crosses a BAR-quantised key-run tile edge and R016 flags it. The per-bar key
+    journey lives separately in ``key_journey`` (tracing)."""
+    home: str = key_name(Key(plan[0].key_pc, plan[0].mode))
+    return [FigurationSpec(start_bar=1, bars=total_bars, from_key=home,
+                           lead_voice=0, progression=tuple([1] * total_bars))]
 
 
 def validate_fortspinnung_invariants(

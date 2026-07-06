@@ -72,6 +72,8 @@ def _static_chord(
     pin_from: int | None,
     held_octave: int,
     spread: Spread | None,
+    prev_bass: int | None,
+    prev_lead: int | None,
 ) -> tuple[list[PeriodEvent], int, int | None, int | None]:
     """The non-dialogue chord: the lead line ``(mids, durs)`` -- ridden by the
     CALLER's chosen rider (classic ladder walk or the metric-slot model) --
@@ -97,6 +99,7 @@ def _static_chord(
         key_pc=key_pc, mode=mode, next_bass_pc=next_bass_pc, prev_walk=prev_walk,
         lead_mids=mids, lead_durs=durs,
         pin_pc=pin_pc, pin_from=pin_from, held_octave=held_octave, spread=spread,
+        prev_bass=prev_bass, prev_lead=prev_lead,
     )
     return events + bass_events, mids[0], bass_events[0].midi, walk_end
 
@@ -108,6 +111,7 @@ def render_chord(
     solo: bool, st: PeriodThreads, spread: Spread | None = None,
     fig: StepFigure = CLASSIC, next_bass_pc: int | None = None,
     climax: tuple[int, int] | None = None, figure_anchor: int | None = None,
+    prev_bass: int | None = None, prev_lead: int | None = None,
 ) -> list[PeriodEvent]:
     """Render circle chord ``i`` at ``onset``, mutating the threaded state ``st``;
     returns the chord's events. STATIC (``lead_high`` None): the soprano runs
@@ -147,6 +151,7 @@ def render_chord(
             next_bass_pc=next_bass_pc, prev_walk=st.walk.prev_walk, pin_pc=pin, solo=solo,
             pin_from=follow_target(step.follow, key_pc, mode, st.low.prev_low),
             held_octave=0 if solo else st.pedal.octave, spread=spread,
+            prev_bass=prev_bass, prev_lead=prev_lead,
         )
         st.pedal.prev_bass_pc = None if solo else this_bass_pc
     else:
