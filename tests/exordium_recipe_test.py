@@ -4,6 +4,8 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
+import pytest
+
 from common.domain import (
     ExordiumEvent,
     ExordiumRecipe,
@@ -119,12 +121,8 @@ def check_load_inverted_answer() -> None:
 
 def check_load_nonexistent() -> None:
     """load_recipe('nonexistent') raises FileNotFoundError."""
-    raised: bool = False
-    try:
+    with pytest.raises(FileNotFoundError):
         load_recipe(name="nonexistent")
-    except FileNotFoundError:
-        raised = True
-    assert raised, "Expected FileNotFoundError for nonexistent recipe"
 
 
 def check_load_invalid_material() -> None:
@@ -140,12 +138,8 @@ def check_load_invalid_material() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         path: Path = Path(tmpdir) / "bad_material.yaml"
         path.write_text(yaml_content, encoding="utf-8")
-        raised: bool = False
-        try:
+        with pytest.raises(AssertionError):
             load_recipe(name="bad_material", exordia_dir=Path(tmpdir))
-        except AssertionError:
-            raised = True
-        assert raised, "Expected AssertionError for invalid material 'bagpipes'"
 
 
 def check_load_duplicate_voice_onset() -> None:
@@ -164,12 +158,8 @@ def check_load_duplicate_voice_onset() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         path: Path = Path(tmpdir) / "dup_onset.yaml"
         path.write_text(yaml_content, encoding="utf-8")
-        raised: bool = False
-        try:
+        with pytest.raises(AssertionError):
             load_recipe(name="dup_onset", exordia_dir=Path(tmpdir))
-        except AssertionError:
-            raised = True
-        assert raised, "Expected AssertionError for duplicate (voice, onset)"
 
 
 # --- resolve_onset tests ---
@@ -208,21 +198,56 @@ def check_resolve_onset_fraction_string() -> None:
 
 
 def check_resolve_material_subject() -> None:
-    """resolve_material('subject', pair) returns subject fields."""
+    """resolve_material('subject', pair) returns subject fields; a diatonic
+    (CP-SAT) pair has no alteration."""
     pair: GeneratedSubjectPair = _make_pair()
-    degrees, durations, pls = resolve_material(material="subject", pair=pair)
+    degrees, durations, pls, alteration = resolve_material(material="subject", pair=pair)
     assert degrees == list(pair.subject_degrees)
     assert durations == list(pair.subject_durations)
     assert pls == list(pair.subject_pitch_levels)
+    assert alteration is None
 
 
 def check_resolve_material_silent() -> None:
-    """resolve_material('silent', pair) returns three empty lists."""
+    """resolve_material('silent', pair) returns three empty lists and no alteration."""
     pair: GeneratedSubjectPair = _make_pair()
-    degrees, durations, pls = resolve_material(material="silent", pair=pair)
+    degrees, durations, pls, alteration = resolve_material(material="silent", pair=pair)
     assert degrees == []
     assert durations == []
     assert pls == []
+    assert alteration is None
+
+
+def check_resolve_material_carries_alteration() -> None:
+    """A mined subject's per-note alteration rides resolve_material through."""
+    import dataclasses
+    base: GeneratedSubjectPair = _make_pair()
+    alt: list[int] = [0] * len(base.subject_degrees)
+    alt[0] = 1  # a sharp on the head
+    pair: GeneratedSubjectPair = dataclasses.replace(base, subject_alteration=alt)
+    _degrees, _durations, _pls, alteration = resolve_material(material="subject", pair=pair)
+    assert alteration == alt
+
+
+def check_event_notes_applies_alteration() -> None:
+    """A per-note alteration sharps/flats ONLY the realised MIDI it names; None
+    leaves the line diatonic (falsifying: without the +1 the pitch is unchanged)."""
+    import dataclasses
+    from exordium.exordium_section_events import event_notes
+    from common.domain import ExordiumEvent
+    base: ExordiumEvent = ExordiumEvent(
+        voice=0, material="subject", onset=Fraction(0),
+        degrees=[1, 2, 3], durations=[Fraction(1, 4)] * 3, pitch_levels=[0, 1, 2],
+    )
+    raw0, _e0 = event_notes(rev=base, octave=5, key="C",
+                            anacrusis=Fraction(0), exposition_end=Fraction(10))
+    raw1, _e1 = event_notes(rev=dataclasses.replace(base, alteration=[0, 1, 0]),
+                            octave=5, key="C", anacrusis=Fraction(0),
+                            exposition_end=Fraction(10))
+    p0: list[int] = [r[3] for r in raw0]
+    p1: list[int] = [r[3] for r in raw1]
+    assert p1[1] == p0[1] + 1, "the altered note must be +1 semitone"
+    assert p1[0] == p0[0] and p1[2] == p0[2], "other notes must be unchanged"
 
 
 # --- resolve_recipe tests ---
@@ -264,9 +289,5 @@ def check_resolve_recipe_voice_count_mismatch() -> None:
         )
         pair: GeneratedSubjectPair = _make_pair()
         brief: ResolvedBrief = _make_brief(voice_count=2)
-        raised: bool = False
-        try:
+        with pytest.raises(AssertionError):
             resolve_recipe(recipe=recipe, pair=pair, brief=brief)
-        except AssertionError:
-            raised = True
-        assert raised, "Expected AssertionError for voice_count mismatch"

@@ -72,6 +72,15 @@ class GeneratedSubjectPair:
     cell_catalogue:    object | None = None   # CellCatalogue; None only during construction
     cell_tables: object | None = None           # CellTables
     gesture: str | None = None  # Phase S S1: head gesture that seeded the kopfmotiv; None = v8 enumeration
+    # Per-note chromatic alteration in semitones (mined real subjects carry
+    # notes outside the diatonic scale). Parallel to the degree list; None means
+    # the line is wholly diatonic (the CP-SAT path never alters). Applied to the
+    # realised MIDI after degrees_to_midi_with_octave, so a degree still names
+    # the diatonic scale step and the alteration colours it (+1 = a sharp).
+    subject_alteration: list[int] | None = None
+    answer_alteration:  list[int] | None = None
+    cs1_alteration:     list[int] | None = None
+    cs2_alteration:     list[int] | None = None
 
 @dataclass(frozen=True)
 class SubjectScore:

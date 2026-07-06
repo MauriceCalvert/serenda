@@ -164,7 +164,7 @@ def resolve_recipe(
             f"Event references voice {spec.voice} but brief has {brief.voice_count} voices"
         )
         onset: Fraction = resolve_onset(onset_str=spec.onset, pair=pair)
-        degrees, durations, pitch_levels = resolve_material(
+        degrees, durations, pitch_levels, alteration = resolve_material(
             material=spec.material, pair=pair,
         )
         events.append(ExordiumEvent(
@@ -174,6 +174,7 @@ def resolve_recipe(
             degrees=degrees,
             durations=durations,
             pitch_levels=pitch_levels,
+            alteration=alteration,
         ))
 
     events.sort(key=lambda e: e.onset)

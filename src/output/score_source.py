@@ -88,6 +88,7 @@ def build_score_source(
     section_marks: tuple[int, ...] = (),
     anacrusis: Fraction = Fraction(0),
     composed_on: str = "",
+    composer: str | None = None,
 ) -> tuple[tuple[NotatedNote, ...], ScoreHeader]:
     """The normalised (NotatedNote, ScoreHeader) stream both backends share.
 
@@ -95,12 +96,15 @@ def build_score_source(
     `anacrusis` is the NOTATED pickup -- zero on the current path
     (`brief.anacrusis` is an entrance breath inside bar 1, not a metric
     pickup, so it never shifts the barline). `composed_on` is the run date
-    ("yy/mm/dd"), injected by the IO edge so this core stays pure (A008)."""
+    (default "yy/mm/dd"), injected by the IO edge so this core stays pure
+    (A008). `composer` is the credit label; None keeps the corpus default
+    (`NOTATION_COMPOSER`), and the publisher passes its own ("Serenda")."""
+    credit: str = NOTATION_COMPOSER if composer is None else composer
     header = ScoreHeader(
         home_key=brief.home_key, metre=brief.metre, total_bars=total_bars,
         anacrusis=anacrusis, scoring=scoring, genre=brief.genre,
         tempo_term=brief.tempo_term, tempo_bpm=tempo_bpm,
-        composer=(f"{NOTATION_COMPOSER} {composed_on}".strip()),
+        composer=(f"{credit} {composed_on}".strip()),
         key_regions=(KeyRegion(start_bar=1, end_bar=total_bars, key=brief.home_key),),
         section_marks=section_marks,
     )

@@ -1,0 +1,74 @@
+"""Strong-beat detection across simple and compound metres (theory.metre).
+
+Falsifiable fixtures: the compound-metre cases below FAIL on the former
+unconditional ``% 2`` implementation (which marked the 3rd eighth of a 9/8 bar
+strong), and the simple-metre cases pin the unchanged behaviour so the fix is
+provably byte-identical off the compound path. The bug rejected real Bach:
+a passing tone on a weak compound-metre beat read as an unprepared strong-beat
+dissonance (R015).
+"""
+
+from fractions import Fraction
+
+from theory.metre import (
+    is_compound_metre,
+    is_strong_beat_onset,
+    strong_beat_onsets_in_range,
+)
+
+
+def check_is_compound_metre_classification() -> None:
+    for metre in ((6, 8), (9, 8), (12, 8), (6, 16)):
+        assert is_compound_metre(metre=metre), f"{metre} is compound"
+    for metre in ((4, 4), (3, 4), (2, 4), (2, 2), (3, 8), (3, 2)):
+        assert not is_compound_metre(metre=metre), f"{metre} is simple (3/8 is simple triple)"
+
+
+def check_simple_metre_strong_beats_unchanged() -> None:
+    # 4/4: beats 1 and 3 strong (sub-unit positions 0, 2), 2 and 4 weak.
+    assert is_strong_beat_onset(onset=Fraction(0), metre=(4, 4))
+    assert is_strong_beat_onset(onset=Fraction(1, 2), metre=(4, 4))       # beat 3
+    assert not is_strong_beat_onset(onset=Fraction(1, 4), metre=(4, 4))   # beat 2
+    assert not is_strong_beat_onset(onset=Fraction(3, 4), metre=(4, 4))   # beat 4
+    # 3/4 keeps the existing even-position convention (beats 1, 3).
+    assert is_strong_beat_onset(onset=Fraction(1, 2), metre=(3, 4))       # beat 3
+    assert not is_strong_beat_onset(onset=Fraction(1, 4), metre=(3, 4))   # beat 2
+    # off-beat onsets are never strong.
+    assert not is_strong_beat_onset(onset=Fraction(1, 8), metre=(4, 4))
+
+
+def check_compound_metre_strong_beats() -> None:
+    # 9/8: the dotted-quarter beat spans three eighths -> strong at beats 1,4,7
+    # (sub-unit positions 0, 3, 6); every other eighth is weak.
+    strong_eighths = {0, 3, 6}
+    for e in range(9):
+        onset = Fraction(e, 8)
+        expected = e in strong_eighths
+        assert is_strong_beat_onset(onset=onset, metre=(9, 8)) is expected, (
+            f"9/8 eighth {e} (beat {e + 1}) strong={expected}"
+        )
+    # The bug's signature: the 3rd eighth (beat 3) is WEAK, not strong.
+    assert not is_strong_beat_onset(onset=Fraction(2, 8), metre=(9, 8))
+    # 6/8: strong at beats 1, 4 (positions 0, 3).
+    assert is_strong_beat_onset(onset=Fraction(0), metre=(6, 8))
+    assert is_strong_beat_onset(onset=Fraction(3, 8), metre=(6, 8))
+    assert not is_strong_beat_onset(onset=Fraction(1, 8), metre=(6, 8))
+    assert not is_strong_beat_onset(onset=Fraction(4, 8), metre=(6, 8))
+    # 12/8: strong at beats 1, 4, 7, 10 (positions 0, 3, 6, 9).
+    for e in (0, 3, 6, 9):
+        assert is_strong_beat_onset(onset=Fraction(e, 8), metre=(12, 8))
+    for e in (1, 2, 4, 5, 7, 8, 10, 11):
+        assert not is_strong_beat_onset(onset=Fraction(e, 8), metre=(12, 8))
+
+
+def check_strong_beat_onsets_in_range_compound() -> None:
+    # One 9/8 bar: strong onsets at 0, 3/8, 6/8 (beats 1, 4, 7).
+    got = strong_beat_onsets_in_range(
+        start=Fraction(0), end=Fraction(9, 8), metre=(9, 8),
+    )
+    assert got == [Fraction(0), Fraction(3, 8), Fraction(6, 8)], got
+    # One 4/4 bar is unchanged: strong onsets at 0, 1/2 (beats 1, 3).
+    got44 = strong_beat_onsets_in_range(
+        start=Fraction(0), end=Fraction(1), metre=(4, 4),
+    )
+    assert got44 == [Fraction(0), Fraction(1, 2)], got44

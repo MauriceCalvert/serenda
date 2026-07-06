@@ -27,3 +27,4 @@ class ExordiumEvent:
     degrees:      list[int]        # 1-based diatonic degrees
     durations:    list[Fraction]   # whole-note units
     pitch_levels: list[int]        # cumulative diatonic offsets
+    alteration:   list[int] | None = None  # per-note semitone alteration; None = diatonic

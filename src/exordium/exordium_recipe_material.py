@@ -14,8 +14,11 @@ VALID_MATERIALS: frozenset[str] = frozenset({
 def resolve_material(
     material: str,
     pair: GeneratedSubjectPair,
-) -> tuple[list[int], list[Fraction], list[int]]:
-    """Return (degrees, durations, pitch_levels) for the given material."""
+) -> tuple[list[int], list[Fraction], list[int], list[int] | None]:
+    """Return (degrees, durations, pitch_levels, alteration) for the material.
+
+    `alteration` is the per-note semitone colour (mined chromatics); None for a
+    wholly-diatonic line (the CP-SAT path)."""
     assert material in VALID_MATERIALS, f"Unknown material: {material!r}"
 
     if material == "subject":
@@ -23,18 +26,21 @@ def resolve_material(
             list(pair.subject_degrees),
             list(pair.subject_durations),
             list(pair.subject_pitch_levels),
+            _alt(pair.subject_alteration),
         )
     if material == "answer":
         return (
             list(pair.answer_degrees),
             list(pair.answer_durations),
             _answer_pitch_levels(pair=pair),
+            _alt(pair.answer_alteration),
         )
     if material == "counter_subject":
         return (
             list(pair.cs1_degrees),
             list(pair.cs1_durations),
             list(pair.cs1_pitch_levels),
+            _alt(pair.cs1_alteration),
         )
     if material == "counter_subject_2":
         # The second counter-subject -- the third voice's line under the
@@ -50,16 +56,25 @@ def resolve_material(
             list(pair.cs2_degrees),
             list(pair.cs2_durations),
             list(pair.cs2_pitch_levels),
+            _alt(pair.cs2_alteration),
         )
     if material == "subject_inverted":
+        # Inversion mirrors the intervals, so a stored semitone colour no longer
+        # applies note-for-note; the inverted restatement is left diatonic.
         inverted: list[int] = _invert_degrees(degrees=pair.subject_degrees)
         return (
             inverted,
             list(pair.subject_durations),
             compute_pitch_levels(degrees=inverted),
+            None,
         )
     # material == "silent"
-    return ([], [], [])
+    return ([], [], [], None)
+
+
+def _alt(alteration: list[int] | None) -> list[int] | None:
+    """Copy the alteration list (None stays None)."""
+    return list(alteration) if alteration is not None else None
 
 
 def _answer_pitch_levels(pair: GeneratedSubjectPair) -> list[int]:

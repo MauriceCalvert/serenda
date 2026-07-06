@@ -23,6 +23,12 @@ from checker.piece_checker_timeline import (
     _pair_common_offsets,
 )
 
+# The tritone is the ONE dissonant interval class that is also a genuine chord
+# tone -- the defining interval of the dominant-seventh and diminished chords.
+# A tritone arpeggiated (leapt into AND out of) is that chord tone, not a
+# non-chord dissonance; seconds/sevenths leapt around stay flagged.
+_TRITONE_CLASS: int = 6
+
 
 def _check_strong_beat_dissonance(
     by_voice: dict[int, list[Note]],
@@ -75,6 +81,15 @@ def _check_pair_dissonance(
         lower_notes: list[Note] = a_notes if na.pitch <= nb.pitch else b_notes
         if _is_pedal_at(vnotes=lower_notes, position=t, bl=bl):
             continue
+        # Arpeggiated tritone: a dominant-seventh / diminished chord tone the
+        # ear hears as harmony, not a non-chord dissonance needing melodic
+        # treatment (real Bach arpeggiates the dominant seventh, BWV785). Narrow
+        # to the tritone -- a leapt-around SECOND or SEVENTH stays flagged.
+        if iv == _TRITONE_CLASS and (
+            _is_arpeggiated(vnotes=a_notes, position=t)
+            or _is_arpeggiated(vnotes=b_notes, position=t)
+        ):
+            continue
         ok: bool = (
             _dissonance_justified(vnotes=a_notes, position=t)
             or _dissonance_justified(vnotes=b_notes, position=t)
@@ -94,18 +109,50 @@ def _check_pair_dissonance(
     return faults
 
 
+def _is_arpeggiated(vnotes: list[Note], position: Fraction) -> bool:
+    """True if this voice LEAPS into AND out of its note at *position* over
+    contiguous neighbours -- an arpeggiation, so the note is a chord tone
+    (chords are outlined by leap; non-chord tones are approached or left by
+    step). Used only to spare an arpeggiated tritone (a chord tone)."""
+    idx: int | None = _note_index_at(vnotes=vnotes, position=position)
+    if idx is None or idx == 0 or idx + 1 >= len(vnotes):
+        return False
+    prv: Note = vnotes[idx - 1]
+    cur: Note = vnotes[idx]
+    nxt: Note = vnotes[idx + 1]
+    if prv.onset + prv.duration != cur.onset or nxt.onset != cur.onset + cur.duration:
+        return False
+    leapt_in: bool = abs(cur.pitch - prv.pitch) > PIECE_STEP_MAX_SEMITONES
+    leapt_out: bool = abs(nxt.pitch - cur.pitch) > PIECE_STEP_MAX_SEMITONES
+    return leapt_in and leapt_out
+
+
 def _dissonance_justified(
     vnotes: list[Note],
     position: Fraction,
 ) -> bool:
     """True if this voice's note at *position* legitimises the dissonance.
 
-    Two legitimate shapes (R015):
-    - accented passing/neighbour: the note ATTACKS at *position*,
-      approached by step from a contiguous predecessor, and leaves by
-      step to a contiguous successor;
-    - suspension: the note SUSTAINS into *position* (attacked earlier)
-      and resolves DOWNWARD by step to a contiguous successor.
+    The treatment R015 tests for is a downward-step RESOLUTION (or a
+    step-both-sides passing tone). Three legitimate shapes:
+    - suspension: the note SUSTAINS into *position* (attacked earlier) and
+      resolves DOWNWARD by step to a contiguous successor;
+    - appoggiatura / accented resolving dissonance: the note ATTACKS at
+      *position* and resolves DOWN by step to a contiguous successor,
+      whatever its approach. This is the figure the former rule missed --
+      real Bach leaps into an accented 7th and resolves it down by step
+      (BWV781, 9/8); the old rule demanded a step APPROACH and flagged it.
+      The resolution may itself continue a dissonance chain, so no
+      consonance gate is applied to the destination (Bach chains
+      appoggiaturas);
+    - accented passing/neighbour: the note ATTACKS at *position*, approached
+      by step from a contiguous predecessor and left by step (either
+      direction) -- the ascending passing tone included.
+
+    A dissonance leapt into and LEFT BY LEAP (piece 9 arpeggio), or one that
+    merely lets an unrelated voice step (a bass moving up under a fourth
+    whose upper member leaps away), is still unjustified -- the falsifying
+    cases the checker keeps rejecting.
     """
     idx: int | None = _note_index_at(vnotes=vnotes, position=position)
     if idx is None:
@@ -115,25 +162,25 @@ def _dissonance_justified(
     contiguous_next: bool = (
         nxt is not None and nxt.onset == cur.onset + cur.duration
     )
+    if not contiguous_next:
+        return False
 
+    resolves_down_by_step: bool = 0 < (cur.pitch - nxt.pitch) <= PIECE_STEP_MAX_SEMITONES
     if cur.onset < position:
-        # Suspension: must resolve down by step, no exception.
-        if not contiguous_next:
-            return False
-        drop: int = cur.pitch - nxt.pitch
-        return 0 < drop <= PIECE_STEP_MAX_SEMITONES
+        # Suspension: sustained in, must resolve down by step, no exception.
+        return resolves_down_by_step
 
-    # Attacked here: accented passing tone / appoggiatura by step.
+    # Attacked here. A downward step resolves it (appoggiatura / accented
+    # dissonance); otherwise it is only an accented passing/neighbour tone
+    # when ALSO approached by step from a contiguous predecessor.
+    if resolves_down_by_step:
+        return True
     prv: Note | None = vnotes[idx - 1] if idx > 0 else None
     contiguous_prev: bool = (
         prv is not None and prv.onset + prv.duration == cur.onset
     )
-    if not contiguous_prev or not contiguous_next:
+    if not contiguous_prev:
         return False
-    approached_by_step: bool = (
-        0 < abs(cur.pitch - prv.pitch) <= PIECE_STEP_MAX_SEMITONES
-    )
-    left_by_step: bool = (
-        0 < abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
-    )
+    approached_by_step: bool = 0 < abs(cur.pitch - prv.pitch) <= PIECE_STEP_MAX_SEMITONES
+    left_by_step: bool = 0 < abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
     return approached_by_step and left_by_step

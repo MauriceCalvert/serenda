@@ -1,0 +1,147 @@
+"""Publish one piece: compose it, then bundle every artifact under
+``publish/NNN_Title_Key_Mode/``.
+
+The bundle carries the generator output verbatim (``.note``, ``.mid``,
+``.human.mid``, ``.humanise.json``, ``.trace``), the resolved ``.brief``, the
+Werckmeister-III / A4=415 ``.flac`` render (the audition condition, at 0.35
+humanisation), the engraved ``.musicxml``, and a branded LilyPond ``.pdf``
+("Serenda", Roman-month date). The ``.ly`` is compiled but not kept.
+
+Composition is the engine's; everything else here is edge IO (A008).
+"""
+
+import dataclasses
+import logging
+import shutil
+import tempfile
+from datetime import date
+from pathlib import Path
+
+from publisher._paths import PUBLISH_DIR   # bootstraps <root>/src onto sys.path first
+from driver import ComposeResult, compose
+from common.constants import HUMANISATION_DEFAULT_PROFILE
+from common.domain import ResolvedBrief
+
+from publisher import brief_dump, flac_tags, naming, render, scala, score_pdf, tuning
+
+_logger: logging.Logger = logging.getLogger("publisher")
+
+# The audition listening condition (memory: 2026-07-05), fixed for every
+# published render: Werckmeister III from werck3.scl, A4=415, 0.35 humanisation,
+# the Zell harpsichord.
+_SCL_PATH: Path = Path(__file__).resolve().parent / "werck3.scl"
+_PUBLISH_HUMANISATION: float = 0.35
+_PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
+
+
+@dataclasses.dataclass(frozen=True)
+class Published:
+    """What a publish produced: the bundle folder and the piece's fault counts."""
+
+    folder: Path
+    errors: int
+    warnings: int
+
+
+def _rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
+    """Move every ``{trace_name}.*`` artifact compose wrote into ``bundle``,
+    renamed to the publish ``stem`` (e.g. prelude_C_42.human.mid ->
+    001_Prelude_C_Major.human.mid)."""
+    moved: int = 0
+    for artifact in sorted(staging.iterdir()):
+        assert artifact.name.startswith(trace_name), (
+            f"unexpected file in staging: {artifact.name} (not {trace_name}.*)"
+        )
+        suffix: str = artifact.name[len(trace_name):]   # ".note", ".human.mid", ...
+        # shutil.move (not Path.replace): staging is the system temp dir, which
+        # may sit on a different drive than the publish tree.
+        shutil.move(str(artifact), str(bundle / f"{stem}{suffix}"))
+        moved += 1
+    assert moved > 0, f"compose wrote no artifacts to {staging}"
+
+
+def _allocate_bundle(brief: ResolvedBrief, publish_dir: Path) -> tuple[int, Path]:
+    """Reserve the next free ``NNN_...`` folder, skipping any that already exist
+    (publishing is sequential, so this is not a concurrency guard -- just
+    tolerance of a folder left by a hand-run or a prior index)."""
+    index: int = naming.next_index(publish_dir)
+    while True:
+        stem: str = naming.piece_stem(
+            index=index, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
+        )
+        bundle: Path = publish_dir / stem
+        if not bundle.exists():
+            bundle.mkdir(parents=True)
+            return index, bundle
+        index += 1
+
+
+def publish_piece(
+    brief_dict: dict,
+    *,
+    seed: int,
+    tempo: int | None = None,
+    bars: int | None = None,
+    publish_dir: Path = PUBLISH_DIR,
+    when: date | None = None,
+) -> Published:
+    """Compose ``brief_dict`` at ``seed`` and publish the bundle. Returns the
+    folder and fault counts."""
+    piece_brief: dict = dict(brief_dict)
+    piece_brief["seed"] = seed
+    # The published render is fixed at 0.35 humanisation (the audition
+    # condition); this only shapes the .human.mid, never the engraved surface.
+    piece_brief["humanisation_intensity"] = _PUBLISH_HUMANISATION
+    degree_cents: list[float] = scala.parse_scala(_SCL_PATH)
+    published_on: date = when if when is not None else date.today()
+
+    # Build EVERY artifact in a staging dir first, under compose's own stem;
+    # only once all of them succeed do we allocate the publish/ folder and move
+    # them in (renamed). An edge step that throws (missing FluidSynth, silent
+    # render, LilyPond failure) therefore leaves NO half-written bundle behind.
+    with tempfile.TemporaryDirectory() as staging_dir:
+        staging: Path = Path(staging_dir)
+        result: ComposeResult = compose(
+            brief_dict=piece_brief,
+            output_dir=staging,
+            tempo_bpm=tempo,
+            total_bars=bars,
+            humanise_profile=HUMANISATION_DEFAULT_PROFILE,
+            notation=False,          # the publisher engraves branded itself
+        )
+        assert result.brief is not None, "compose did not surface the resolved brief"
+        brief = result.brief
+        trace_name: str = f"{brief.genre}_{brief.home_key}_{brief.seed}"
+
+        brief_dump.dump_brief(brief, staging / f"{trace_name}.brief")
+        staged_flac: Path = staging / f"{trace_name}.flac"
+        render.render_flac(                          # Werckmeister III / A4=415
+            human_mid=staging / f"{trace_name}.human.mid",
+            out_flac=staged_flac, degree_cents=degree_cents,
+        )
+        flac_tags.write_vorbis_comments(staged_flac, {
+            "TITLE": naming.piece_title(
+                genre=brief.genre, home_key=brief.home_key, mode=brief.mode),
+            "COMPOSER": _PUBLISH_COMPOSER,
+            "ARTIST": _PUBLISH_COMPOSER,
+            "GENRE": brief.genre.capitalize(),
+            "DATE": published_on.strftime("%Y/%m/%d"),
+        })
+        score_pdf.engrave_pdf(                        # branded PDF (+ MusicXML), .ly not kept
+            result=result,
+            out_pdf=staging / f"{trace_name}.pdf",
+            out_musicxml=staging / f"{trace_name}.musicxml",
+            composer=_PUBLISH_COMPOSER,
+            composed_on=naming.roman_date(published_on),
+        )
+
+        index, bundle = _allocate_bundle(brief, publish_dir)
+        _rehome(staging, bundle, trace_name, bundle.name)
+
+    errors: int = sum(1 for f in result.faults if f.severity == "error")
+    warnings: int = len(result.faults) - errors
+    _logger.info(
+        "published %s: %d bars, %d notes, %d error(s), %d warning(s)",
+        bundle.name, result.plan.total_bars, len(result.notes), errors, warnings,
+    )
+    return Published(folder=bundle, errors=errors, warnings=warnings)

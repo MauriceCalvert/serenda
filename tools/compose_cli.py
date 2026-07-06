@@ -18,7 +18,9 @@ from typing import NamedTuple
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+_ROOT: Path = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_ROOT / "src"))
+sys.path.insert(0, str(_ROOT))  # so `import publisher` resolves for --publish
 
 from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
 from driver import compose  # noqa: E402
@@ -47,28 +49,33 @@ class _SeedResult(NamedTuple):
     note_path: Path | None
 
 
+def _failed_row(task: _SeedTask, exc: BaseException) -> _SeedResult:
+    """The dashboard row for a seed whose compose raised. The parent builds this
+    from the worker's future exception (L001: the resilience lives here, not in a
+    try/except), so one infeasible seed is reported, never fatal to the batch."""
+    text: str = str(exc)
+    reason: str = text.splitlines()[0][:60] if text else type(exc).__name__
+    return _SeedResult(
+        seed=task.seed, ok=False, bars=0, notes=0, errors=0, warnings=0,
+        row=f"{task.seed:<5} FAILED: {reason}", note_path=None,
+    )
+
+
 def _compose_seed(task: _SeedTask) -> _SeedResult:
     """Compose one seed and return its dashboard row + counts. Runs in a
     worker process: each seed is an independent, deterministic compose, so
-    the per-seed output is identical to a sequential run. An infeasible
-    seed (no piece-clean pair within the attempt budget) is reported as a
-    failed row rather than aborting the whole batch."""
+    the per-seed output is identical to a sequential run. A seed that cannot be
+    composed raises; the parent turns that into a failed row (via the future's
+    exception), so an infeasible seed never aborts the batch."""
     piece_brief: dict = dict(task.brief_dict)
     piece_brief["seed"] = task.seed
-    try:
-        result = compose(
-            brief_dict=piece_brief,
-            output_dir=task.out,
-            tempo_bpm=task.tempo,
-            total_bars=task.bars,
-            humanise_profile=task.humanise,
-        )
-    except (AssertionError, ValueError) as exc:
-        reason: str = str(exc).splitlines()[0][:60] if str(exc) else type(exc).__name__
-        return _SeedResult(
-            seed=task.seed, ok=False, bars=0, notes=0, errors=0, warnings=0,
-            row=f"{task.seed:<5} FAILED: {reason}", note_path=None,
-        )
+    result = compose(
+        brief_dict=piece_brief,
+        output_dir=task.out,
+        tempo_bpm=task.tempo,
+        total_bars=task.bars,
+        humanise_profile=task.humanise,
+    )
     s = result.scores
     errors: int = sum(1 for f in result.faults if f.severity == "error")
     warnings: int = len(result.faults) - errors
@@ -94,8 +101,24 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
     )
 
 
+def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace) -> int:
+    """Publish each seed sequentially into publish/. Sequential by design: each
+    piece renders audio and compiles a PDF (heavy IO), and a shared publish/
+    index must be allocated without races. An infeasible seed aborts loudly
+    (its assert names the cause) -- publishing is deliberate, so a failure is
+    surfaced, not swallowed."""
+    from publisher.publish import publish_piece
+
+    for seed in seeds:
+        published = publish_piece(
+            brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
+        )
+        _logger.info("published seed %d -> %s", seed, published.folder)
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sérenda composition driver")
+    parser = argparse.ArgumentParser(description="Serenda composition driver")
     parser.add_argument("brief", type=Path)
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
@@ -119,6 +142,12 @@ def main() -> int:
         "--mechanical", action="store_true",
         help="render a mechanical .mid (disable the default humanisation)",
     )
+    parser.add_argument(
+        "--publish", action="store_true",
+        help="publish each seed to publish/NNN_Title_Key_Mode/ (bundle: .note, "
+             ".mid, .flac Werckmeister-III/415, .pdf, resolved .brief, trace); "
+             "the .ly is compiled but not kept",
+    )
     args = parser.parse_args()
     humanise: str | None = None if args.mechanical else args.humanise
 
@@ -127,6 +156,8 @@ def main() -> int:
         brief_dict: dict = yaml.safe_load(fh)
 
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
+    if args.publish:
+        return _run_publish(brief_dict=brief_dict, seeds=seeds, args=args)
     tasks: list[_SeedTask] = [
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
@@ -135,25 +166,30 @@ def main() -> int:
         for seed in seeds
     ]
     # Each seed is an independent, deterministic compose, so run them in
-    # separate processes -- the batch uses every core with no shared GIL
-    # and per-seed output is unchanged. One worker per seed, capped at the
-    # cpu count; ProcessPoolExecutor.map preserves seed order.
+    # separate processes -- the batch uses every core with no shared GIL and
+    # per-seed output is unchanged. One worker per seed, capped at the cpu count.
+    # A seed whose compose raises is caught via its future's exception (L001: no
+    # try/except) and reported as a failed row, so one dead seed never aborts the
+    # batch (#0030). Futures are collected in submit order, so the dashboard
+    # keeps seed order.
     requested: int = args.workers if args.workers > 0 else len(tasks)
     workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
-    results: list[_SeedResult]
-    if workers == 1 or len(tasks) == 1:
-        results = [_compose_seed(task) for task in tasks]
-    else:
-        # Each seed-process fans its countersubject solves out over its own
-        # thread pool (countersubject._shared_cs_pool). Left unbounded, every
-        # process would size that pool to the full core count and the
-        # `workers` processes together would oversubscribe the machine many
-        # times over. Divide the cores across the processes so the CS pools sum
-        # to roughly the core count; the child reads this on import.
-        cores: int = os.cpu_count() or 1
-        os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            results = list(pool.map(_compose_seed, tasks))
+    # Each seed-process fans its countersubject solves out over its own thread
+    # pool (countersubject._shared_cs_pool). Left unbounded, every process would
+    # size that pool to the full core count and the `workers` processes together
+    # would oversubscribe the machine many times over. Divide the cores across
+    # the processes so the CS pools sum to roughly the core count; the child
+    # reads this on import.
+    cores: int = os.cpu_count() or 1
+    os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
+    results: list[_SeedResult] = []
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        pending = [(task, pool.submit(_compose_seed, task)) for task in tasks]
+        for task, future in pending:
+            failure: BaseException | None = future.exception()
+            results.append(
+                _failed_row(task, failure) if failure is not None else future.result()
+            )
 
     total_faults: int = 0
     dashboard: list[str] = [
@@ -171,7 +207,7 @@ def main() -> int:
         else:
             _logger.warning("seed %d: %s", r.seed, r.row)
     summary: str = "\n".join(dashboard) + "\n"
-    print(summary)
+    print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)
     if args.out is not None:
         (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
     return total_faults

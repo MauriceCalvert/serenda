@@ -10,6 +10,7 @@ __all__ = [
     "bar_length",
     "build_onset_list",
     "degree_sounding_at",
+    "is_compound_metre",
     "is_strong_beat_onset",
     "nearest_valid_duration",
     "slots_per_bar",
@@ -34,15 +35,33 @@ def bar_length(metre: tuple[int, int]) -> Fraction:
     return Fraction(metre[0], metre[1])
 
 
+def is_compound_metre(metre: tuple[int, int]) -> bool:
+    """True for a compound metre, whose beat is a dotted note spanning THREE
+    sub-units (6/8, 9/8, 12/8, 6/16 ...). Simple triple 3/8 (a single beat,
+    numerator 3) is NOT compound. This grouping decides where the metrical
+    accents fall for the strong-beat helpers below."""
+    num, den = metre
+    return den in (8, 16) and num % 3 == 0 and num > 3
+
+
 def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
-    """True if onset falls on a strong beat (beats 1 and 3 in 4/4)."""
+    """True if onset falls on a metrical strong beat.
+
+    Simple metre accents every second sub-unit (4/4 -> beats 1, 3). Compound
+    metre groups sub-units in threes, so the accent is each dotted-beat
+    downbeat (9/8 -> beats 1, 4, 7 = sub-unit positions 0, 3, 6). The former
+    unconditional ``% 2`` was written for 4/4 and wrongly marked the weak
+    beats of a compound bar strong -- a passing tone on the 3rd eighth of 9/8
+    then read as an unprepared strong-beat dissonance (R015), rejecting real
+    Bach counterpoint."""
     bl: Fraction = bar_length(metre=metre)
     beat_unit: Fraction = Fraction(1, metre[1])
     bar_offset: Fraction = onset % bl
     beat_pos: Fraction = bar_offset / beat_unit
     if beat_pos != int(beat_pos):
         return False
-    return int(beat_pos) % 2 == 0
+    group: int = 3 if is_compound_metre(metre=metre) else 2
+    return int(beat_pos) % group == 0
 
 
 def strong_beat_onsets_in_range(
@@ -53,7 +72,7 @@ def strong_beat_onsets_in_range(
     """Return all metrical strong-beat onsets in [start, end)."""
     bl: Fraction = bar_length(metre=metre)
     beat_unit: Fraction = Fraction(1, metre[1])
-    strong_step: Fraction = beat_unit * 2
+    strong_step: Fraction = beat_unit * (3 if is_compound_metre(metre=metre) else 2)
     first_bar: int = int(start / bl)
     last_bar: int = int((end - Fraction(1, 1000000)) / bl) if end > Fraction(0) else 0
     result: list[Fraction] = []
