@@ -158,12 +158,12 @@ def _bar_walk_notes(
     band: tuple[int, int] = bass_note_band(
         soprano_count=s_count, drive=drive, tension=tension,
         contour_steps=contour_steps, metre=metre, bar_length=bar_length,
-        variety_index=(None if roles.fig_is_upper else bar - spec.start_bar),
+        variety_index=bar - spec.start_bar,   # rotate per bar in BOTH lead directions (#0073)
     )
     b_durs: list[Fraction] = choose_bass_rhythm(
         bar_length=bar_length, metre=metre, zone_onset=bar_start,
         band=band, soprano_durations=s_durs,
-        variety_index=(None if roles.fig_is_upper else bar - spec.start_bar),
+        variety_index=bar - spec.start_bar,   # rotate per bar in BOTH lead directions (#0073)
     )
     bass_onsets: list[Fraction] = []
     t: Fraction = bar_start

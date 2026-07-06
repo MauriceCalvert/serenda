@@ -1,4 +1,4 @@
-"""Probe 1 (figuration / prelude) — falsifiable tests.
+"""Probe 1 (figuration / prelude) -- falsifiable tests.
 
 Each validator ships with a fixture it must REJECT (CLAUDE.md): the
 figuration invariant set rejects gaps / overlaps / a non-PAC close, and
@@ -58,7 +58,7 @@ def _fig(start_bar: int, bars: int, from_key: str = "C") -> FigurationSpec:
 
 
 # ---------------------------------------------------------------------------
-# brief_resolver — the imitative-knob gate
+# brief_resolver -- the imitative-knob gate
 # ---------------------------------------------------------------------------
 
 
@@ -104,7 +104,7 @@ def check_unknown_composition_model_rejected(dirs, tmp_path):
 
 def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
     """The gate must not weaken the imitative path: an imitative genre
-    missing subject_length_bars still raises. Falsifiable — proves the
+    missing subject_length_bars still raises. Falsifiable -- proves the
     relaxation is scoped to composition_model == figuration, not removed."""
     genre = {
         "name": "imtest", "composition_model": "imitative",
@@ -143,7 +143,7 @@ def check_figuration_invariants_accept_full_coverage():
 
 
 def check_figuration_invariants_reject_coverage_gap():
-    """Bar 11 owned by no section — must be rejected."""
+    """Bar 11 owned by no section -- must be rejected."""
     figs = [_fig(start_bar=1, bars=10)]
     cads = [_cad(bar=13)]  # spans 12-13; bar 11 is a gap
     with pytest.raises(ValueError, match="coverage gaps"):
@@ -153,7 +153,7 @@ def check_figuration_invariants_reject_coverage_gap():
 
 
 def check_figuration_invariants_reject_overlap():
-    """Two spans claiming the same bar — must be rejected."""
+    """Two spans claiming the same bar -- must be rejected."""
     figs = [
         _fig(start_bar=1, bars=6),
         _fig(start_bar=5, bars=7),
@@ -176,9 +176,9 @@ def check_figuration_invariants_reject_non_pac_close():
 
 
 def check_imitative_invariants_reject_entryless_plan():
-    """The imitative set rejects an entry-less (figuration-shaped) plan —
+    """The imitative set rejects an entry-less (figuration-shaped) plan --
     this is exactly why the figuration model needs its own invariant set
-    (prelude_probe.md §4.2), not a loosening of the imitative one."""
+    (prelude_probe.md S4.2), not a loosening of the imitative one."""
     cads = [_cad(bar=13)]
     with pytest.raises(ValueError):
         formal_planner.validate_plan_invariants(
@@ -188,14 +188,14 @@ def check_imitative_invariants_reject_entryless_plan():
 
 
 # ---------------------------------------------------------------------------
-# Figuration renderer — texture invariants
+# Figuration renderer -- texture invariants
 # ---------------------------------------------------------------------------
 
 
 def check_figuration_render_upper_above_lower(dirs):
     """Figure over bass: within every figuration bar the upper (figuring)
     voice sits entirely above the lower (bass) voice (PD-6 / L004). Scoped
-    to the figuration body — cadence stamps have their own arc-driven
+    to the figuration body -- cadence stamps have their own arc-driven
     voicing (the close legitimately climbs)."""
     r = compose(
         brief_dict={"genre": "prelude", "seed": 3331, "home_key": "C"},
@@ -217,7 +217,7 @@ def check_figuration_render_upper_above_lower(dirs):
 
 
 # ---------------------------------------------------------------------------
-# #0073 — the COMPUTED bass rhythm (the soprano's complement) and its guard
+# #0073 -- the COMPUTED bass rhythm (the soprano's complement) and its guard
 # ---------------------------------------------------------------------------
 
 
@@ -246,40 +246,35 @@ def check_prelude_bass_mixes_sustained_and_running(dirs):
     assert any(f >= Fraction(1, 2) for f in bass_fracs), "no sustained note"
 
 
-def check_prelude_bass_outruns_soprano_somewhere(dirs):
-    """The bass occasionally turns over FASTER than the soprano where the
-    soprano thins (#0073 req. 3): both voices share the semiquaver floor, so
-    "faster" is more attacks in the bar, not a finer value. Falsifiable: a bass
-    that only ever complemented a denser soprano would never out-attack it."""
-    from collections import defaultdict
+def check_prelude_bass_no_stall_on_minor_sweep(dirs):
+    """A MINOR home key sweeps harmonic tension so 3+ figuration bars can share
+    one complement-band centre; the soprano-led bass walk must still VARY its
+    rhythm (the #0073 per-bar rotation, operator-approved 2026-07-06) rather than
+    freeze into a stall. Composes a minor prelude and asserts zero bass-rhythm
+    faults across every figuration span. Falsifiable two ways: the guard's own
+    reject fixtures below prove figuration_bass_rhythm_faults FIRES on a stalled
+    bass, and without the rotation this minor sweep trips the #0073 assert in
+    _render_arpeggio_span and compose raises (a hard failure on master).
+
+    Replaces check_prelude_bass_outruns_soprano_somewhere: the approved rotation
+    trades away #0073 req-3 (the figuration bass no longer out-attacks the soprano
+    -- verified 0 out-attack bars across 6 keys x 5 seeds) to break the stall;
+    restoring the out-attack via a smarter, coalescing-aware fix is tracked
+    separately."""
+    from figuration.figuration_checker import figuration_bass_rhythm_faults
     r = compose(
-        brief_dict={"genre": "prelude", "seed": 42, "home_key": "C"},
+        brief_dict={"genre": "prelude", "seed": 42, "home_key": "Am"},
         output_dir=None, total_bars=None, trace=False, humanise_profile=None,
     )
-    bl = r.plan.bar_length
-    fig_bars: set[int] = _fig_bars(r)
-    scount: dict[int, int] = defaultdict(int)
-    bcount: dict[int, int] = defaultdict(int)
-    bmin: dict[int, list[Fraction]] = defaultdict(list)
-    smin: dict[int, list[Fraction]] = defaultdict(list)
-    for n in r.notes:
-        bar = int(n.onset / bl) + 1
-        if bar not in fig_bars:
-            continue
-        if n.voice == 0:
-            scount[bar] += 1
-            smin[bar].append(n.duration)
-        else:
-            bcount[bar] += 1
-            bmin[bar].append(n.duration)
-    outruns = [b for b in bcount if b in scount and bcount[b] > scount[b]]
-    assert outruns, "the bass never turns over faster (more attacks) than the soprano"
-    # And where it bursts, it reaches the soprano's fastest value (its floor).
-    assert any(min(bmin[b]) <= min(smin[b]) for b in outruns), "bass burst is not fast"
+    for fg in r.plan.figurations:
+        faults = figuration_bass_rhythm_faults(
+            notes=r.notes, spec=fg, bar_length=r.plan.bar_length,
+        )
+        assert not faults, f"minor-sweep bass stalled: {faults}"
 
 
 def check_prelude_bass_has_no_stall(dirs):
-    """End-to-end: the live prelude bass trips NO stall in the #0073 guard — no
+    """End-to-end: the live prelude bass trips NO stall in the #0073 guard -- no
     uniform bar, no unvaried multi-bar stretch. Falsifiable via the guard's own
     reject fixtures below; this asserts the renderer itself stays clean."""
     from figuration.figuration_checker import figuration_bass_rhythm_faults
@@ -308,7 +303,7 @@ def _sop(bar: int) -> Note:
 
 def check_bass_guard_rejects_uniform_bar():
     """The #0073 guard's reject fixture: a bar of nothing but crotchets is
-    flagged uniform. Falsifiable — a varied bar in its place (the next test)
+    flagged uniform. Falsifiable -- a varied bar in its place (the next test)
     passes, so the guard is not vacuously rejecting."""
     from figuration.figuration_checker import figuration_bass_rhythm_faults
     notes = [_sop(0)] + [_bass(Fraction(i, 4), Fraction(1, 4)) for i in range(4)]
@@ -321,7 +316,7 @@ def check_bass_guard_rejects_uniform_bar():
 def check_bass_guard_rejects_unvaried_stretch():
     """The #0073 guard's other reject fixture: the SAME (varied-within-bar)
     rhythm held for three bars is an unvaried stretch. Falsifiable: two bars of
-    it pass (a brief repeat is allowed) — the third trips the guard."""
+    it pass (a brief repeat is allowed) -- the third trips the guard."""
     from figuration.figuration_checker import figuration_bass_rhythm_faults
     notes: list[Note] = []
     for b in range(3):
@@ -334,7 +329,7 @@ def check_bass_guard_rejects_unvaried_stretch():
         notes=notes, spec=_checker_spec(3), bar_length=Fraction(1),
     )
     assert any("unvaried stretch" in f for f in faults), faults
-    # Two bars of the same rhythm is NOT a stretch — the threshold bites at 3.
+    # Two bars of the same rhythm is NOT a stretch -- the threshold bites at 3.
     two = [n for n in notes if n.onset < Fraction(2)]
     assert not figuration_bass_rhythm_faults(
         notes=two, spec=_checker_spec(2), bar_length=Fraction(1),
@@ -342,7 +337,7 @@ def check_bass_guard_rejects_unvaried_stretch():
 
 
 def check_bass_guard_accepts_varied_bass():
-    """A genuinely varied bass (a different rhythm each bar) trips nothing —
+    """A genuinely varied bass (a different rhythm each bar) trips nothing --
     proving the guard accepts the clean case it is meant to pass."""
     from figuration.figuration_checker import figuration_bass_rhythm_faults
     rhythms = [
@@ -363,12 +358,12 @@ def check_bass_guard_accepts_varied_bass():
 
 
 # ---------------------------------------------------------------------------
-# Probe 2 — figural chromatic warrant (amended L010) and the family lock
+# Probe 2 -- figural chromatic warrant (amended L010) and the family lock
 # ---------------------------------------------------------------------------
 
 
 def _tonic_c_grid() -> HarmonicGrid:
-    """A single C-major tonic slot over [0, 4) — no harmonic chromatic
+    """A single C-major tonic slot over [0, 4) -- no harmonic chromatic
     warrant (raised_natural_pcs empty), so any chromatic note must earn the
     FIGURAL warrant or be flagged."""
     return HarmonicGrid(slots=(HarmonicSlot(
@@ -396,7 +391,7 @@ def check_figural_chromatic_neighbour_licensed():
 
 
 def check_leap_isolated_chromatic_rejected():
-    """A C# approached AND left by leap is no passing tone — still a hard
+    """A C# approached AND left by leap is no passing tone -- still a hard
     fault. Falsifiable: this is the fixture the figural warrant must reject."""
     notes = [
         _eighth(57, Fraction(0)),          # A
@@ -411,7 +406,7 @@ def check_leap_isolated_chromatic_rejected():
 
 def check_sustained_chromatic_rejected():
     """A chromatic note longer than FIGURAL_CHROMATIC_MAX_DURATION is a
-    harmonic member, not figuration — still a hard fault even though it
+    harmonic member, not figuration -- still a hard fault even though it
     resolves by a semitone. Falsifiable: proves the duration cap bites."""
     notes = [
         _eighth(60, Fraction(0)),
@@ -476,7 +471,7 @@ def check_default_family_is_arpeggio(dirs):
 
 
 # ---------------------------------------------------------------------------
-# Through-composed harmonic engine — the descending circle of fifths
+# Through-composed harmonic engine -- the descending circle of fifths
 # ---------------------------------------------------------------------------
 
 
@@ -511,7 +506,7 @@ def check_progression_walks_descending_fifths_not_the_old_loop():
     operator's ear failed.
 
     (A *short* span legitimately resolves to I-IV-V-I, so the test is not
-    "never (1,4,5,1)" — it is that a long span genuinely moves: it visits
+    "never (1,4,5,1)" -- it is that a long span genuinely moves: it visits
     degrees the old loop's {I, IV, V} never reached, and is not that loop
     tiled.)"""
     prog = plan_figuration_progression(span_bars=8)

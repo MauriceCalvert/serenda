@@ -344,51 +344,42 @@ def choose_bass_rhythm(
     fall most often BETWEEN the soprano's (the complement -- it moves where the
     soprano rests), tie-broken by metric fit then the pattern itself (A005).
 
-    *variety_index* (finding #0072): when the figure leads from the bass, the
-    SLOW upper walk takes this complement bar after bar; on a flat stretch
-    (constant figure count and harmony) the pure argmax would lock onto one
-    pattern and the walk's rhythm would freeze (the #0073 stall, now assessed on
-    the walk voice). Passing the bar's index ROTATES the choice among the
-    partitions that tie at the BEST (complementarity, metric-fit) -- never trading
-    away complementarity, only the final pattern tiebreak -- so consecutive bars
-    differ when a tie exists. None (the soprano-led default and every other
-    caller) keeps the historical single argmin, so the engraved bytes are
-    unchanged."""
+    *variety_index* (findings #0072/#0073): the SLOW walk voice takes this
+    complement bar after bar; on a flat stretch (constant figure count and
+    harmony -- e.g. a minor-key tension sweep that repeats one centre for 3+
+    bars) the pure argmin would lock onto one pattern and the walk's rhythm would
+    freeze (the #0073 stall). Passing the bar's index ROTATES the choice among the
+    partitions that tie at the BEST complementarity -- never trading away
+    complementarity (the musical invariant), only the final pattern tiebreak -- so
+    consecutive equal-input bars differ. BOTH lead directions now pass it
+    (figuration_arpeggio_walk); None (other callers/tests) keeps the single
+    argmin. This re-renders the soprano-led figuration corpus (operator ruling
+    2026-07-05: soft targets, no byte-identity; ear-gated)."""
     patterns: list[list[Fraction]] = _enumerate(
         bar_length=bar_length, metre=metre, zone_onset=zone_onset,
         count_range=band, min_duration=FIGURATION_BASS_MIN_DURATION,
     )
+
+    def _complement(p: list[Fraction]) -> Fraction:
+        return score_rhythmic_complementarity(
+            fixed_durations=[soprano_durations], cs_durations=p, zone_onset=zone_onset,
+        )
+
     ranked: list[list[Fraction]] = sorted(
         patterns,
-        key=lambda p: (
-            -score_rhythmic_complementarity(
-                fixed_durations=[soprano_durations],
-                cs_durations=p, zone_onset=zone_onset,
-            ),
-            -_metric_fit(p, zone_onset, metre),
-            p,
-        ),
+        key=lambda p: (-_complement(p), -_metric_fit(p, zone_onset, metre), p),
     )
     if variety_index is None:
         return ranked[0]
-    # Rotate within the best-tier prefix: the partitions sharing the top
-    # (complementarity, metric-fit). The pattern tiebreak orders the prefix
-    # stably, so indexing it by the bar is deterministic (A005).
-    best_key: tuple[Fraction, Fraction] = (
-        score_rhythmic_complementarity(
-            fixed_durations=[soprano_durations],
-            cs_durations=ranked[0], zone_onset=zone_onset,
-        ),
-        _metric_fit(ranked[0], zone_onset, metre),
-    )
+    # Rotate within the best-COMPLEMENTARITY tier: the partitions sharing the top
+    # complementarity score. Metric-fit is deliberately NOT in the tie key -- it
+    # usually collapses the tier to a singleton, freezing the rotation and
+    # re-admitting the #0073 stall. Complementarity (the musical invariant) is
+    # untouched; only the final pattern tiebreak varies. `ranked` is a stable
+    # total order, so indexing the tier by the bar is deterministic (A005).
+    best_comp: Fraction = _complement(ranked[0])
     prefix: list[list[Fraction]] = [
         p for p in ranked
-        if (
-            score_rhythmic_complementarity(
-                fixed_durations=[soprano_durations],
-                cs_durations=p, zone_onset=zone_onset,
-            ),
-            _metric_fit(p, zone_onset, metre),
-        ) == best_key
+        if _complement(p) == best_comp
     ]
     return prefix[variety_index % len(prefix)]
