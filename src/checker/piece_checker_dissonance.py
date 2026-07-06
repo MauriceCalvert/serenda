@@ -100,12 +100,26 @@ def _dissonance_justified(
 ) -> bool:
     """True if this voice's note at *position* legitimises the dissonance.
 
-    Two legitimate shapes (R015):
-    - accented passing/neighbour: the note ATTACKS at *position*,
-      approached by step from a contiguous predecessor, and leaves by
-      step to a contiguous successor;
-    - suspension: the note SUSTAINS into *position* (attacked earlier)
-      and resolves DOWNWARD by step to a contiguous successor.
+    The treatment R015 tests for is a downward-step RESOLUTION (or a
+    step-both-sides passing tone). Three legitimate shapes:
+    - suspension: the note SUSTAINS into *position* (attacked earlier) and
+      resolves DOWNWARD by step to a contiguous successor;
+    - appoggiatura / accented resolving dissonance: the note ATTACKS at
+      *position* and resolves DOWN by step to a contiguous successor,
+      whatever its approach. This is the figure the former rule missed --
+      real Bach leaps into an accented 7th and resolves it down by step
+      (BWV781, 9/8); the old rule demanded a step APPROACH and flagged it.
+      The resolution may itself continue a dissonance chain, so no
+      consonance gate is applied to the destination (Bach chains
+      appoggiaturas);
+    - accented passing/neighbour: the note ATTACKS at *position*, approached
+      by step from a contiguous predecessor and left by step (either
+      direction) -- the ascending passing tone included.
+
+    A dissonance leapt into and LEFT BY LEAP (piece 9 arpeggio), or one that
+    merely lets an unrelated voice step (a bass moving up under a fourth
+    whose upper member leaps away), is still unjustified -- the falsifying
+    cases the checker keeps rejecting.
     """
     idx: int | None = _note_index_at(vnotes=vnotes, position=position)
     if idx is None:
@@ -115,25 +129,25 @@ def _dissonance_justified(
     contiguous_next: bool = (
         nxt is not None and nxt.onset == cur.onset + cur.duration
     )
+    if not contiguous_next:
+        return False
 
+    resolves_down_by_step: bool = 0 < (cur.pitch - nxt.pitch) <= PIECE_STEP_MAX_SEMITONES
     if cur.onset < position:
-        # Suspension: must resolve down by step, no exception.
-        if not contiguous_next:
-            return False
-        drop: int = cur.pitch - nxt.pitch
-        return 0 < drop <= PIECE_STEP_MAX_SEMITONES
+        # Suspension: sustained in, must resolve down by step, no exception.
+        return resolves_down_by_step
 
-    # Attacked here: accented passing tone / appoggiatura by step.
+    # Attacked here. A downward step resolves it (appoggiatura / accented
+    # dissonance); otherwise it is only an accented passing/neighbour tone
+    # when ALSO approached by step from a contiguous predecessor.
+    if resolves_down_by_step:
+        return True
     prv: Note | None = vnotes[idx - 1] if idx > 0 else None
     contiguous_prev: bool = (
         prv is not None and prv.onset + prv.duration == cur.onset
     )
-    if not contiguous_prev or not contiguous_next:
+    if not contiguous_prev:
         return False
-    approached_by_step: bool = (
-        0 < abs(cur.pitch - prv.pitch) <= PIECE_STEP_MAX_SEMITONES
-    )
-    left_by_step: bool = (
-        0 < abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
-    )
+    approached_by_step: bool = 0 < abs(cur.pitch - prv.pitch) <= PIECE_STEP_MAX_SEMITONES
+    left_by_step: bool = 0 < abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
     return approached_by_step and left_by_step
