@@ -20,7 +20,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
-from common.constants import FORTSPINNUNG_IDIOM
+from common.constants import TOWER_IDIOMS
 from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.fortspinnung_model import FortspinnungModel
 from figuration.figuration_renderer import render_figuration
@@ -144,13 +144,16 @@ class FigurationModel(CompositionModel):
     # generator (its own emergent length, modulating spine and event stream), so
     # it is delegated to the tower strategy, kept as an object but REMOVED from
     # the MODELS registry (no `form: fortspinnung` any more). Phase 1 co-locates;
-    # convergence of the two figuration planners is tracked as debt (S7).
+    # convergence of the two figuration planners is tracked as debt (S7). The
+    # `arpeggio` idiom (846) also routes to the tower (TOWER_IDIOMS); the tower
+    # reads brief.idiom to pick its prelude form.
     _fortspinnung: FortspinnungModel = FortspinnungModel()
 
     def _idiom_delegate(self, idiom: str | None) -> CompositionModel | None:
         """The idiom's own content-generation strategy, or None for the shared
-        figure path. Only fortspinnung diverges from the figure engine."""
-        return self._fortspinnung if idiom == FORTSPINNUNG_IDIOM else None
+        figure path. The tower idioms (fortspinnung, arpeggio) diverge from the
+        figure engine; they share the tower and differ only in its prelude form."""
+        return self._fortspinnung if idiom in TOWER_IDIOMS else None
 
     # --- Seam 1: resolve -----------------------------------------------------
 

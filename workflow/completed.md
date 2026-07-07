@@ -1,5 +1,37 @@
 # Completed
 
+## 2026-07-07 (18:38) — Arpeggio hook genre: mined Vordersatz + fortspinnung fragment-spin (whole-hog stages 1-3)
+
+Reddit critique of 001_Fortspinnung ("no memorable hook") -> a new `arpeggio`
+prelude genre built on s/hook. Six-agent workflows grounded every step in real
+Bach + the actual engine (design + adversarial critique).
+
+WHAT: `arpeggio` idiom/genre routes through the fortspinnung TOWER (TOWER_IDIOMS).
+It SUPPLIES a mined real-Bach Vordersatz (distinctive rhythm, all 5 masters,
+re-mined at 7-8 notes; reach auto-fit; rhythm normalised to the 1/16 grid). The
+hook is STATED as a fixed short prefix (LegTexture.accel_at), then the body SPINS
+a fast <=4-note fragment (StepFigure.start window on the slot rider forces grain;
+ride_slots/figure_span keep the head's own rhythm ONLY for the full statement).
+Sequence via ride_slots follow_from on a descending_step leg; more rounds via
+_TARGET_SPIN 3/2->3. Parallels fixed AT SOURCE: the fragment seats IMPERFECT
+against the bass (ride_slots bass_pc). 6 hooks compose 0-error across 12 seeds.
+
+BOB (perceptual): the mining SOLVED memorability -- operator by ear "vast
+improvement, the first 10 bars of all are memorable and varied"; the Kopf->
+fortspinnung switch reads clearly, the fast spin moves at ~4 chords/bar over a
+harpsichord at 120. Residual he flagged: the back-half spin still circles after
+~bar 10 (the whole-hog stages 4-5 not built), so the piece is a WIP.
+
+CHAZ (architectural): additive levers on the tower, no imitative-model detour.
+Keystone = a slot-rider fragment window (the adversarial critique caught that the
+classic rider, now rhythm-respecting, could not force fast cells). Head-rhythm
+reaches the surface; a follow seat on the slot rider gives the rosalia; an
+imperfect-seat guard kills figure-vs-bass parallels by prevention; accel_at
+decouples the statement from the spin length. All 2-voice/deterministic;
+byte-safe for shipped forms (123 fortspinnung/figuration/resolver tests green).
+
+MERGED partway at operator request ("rabbit hole, call it a day"). Residual +
+deferred wide-head faults in finding 0142. Full runtests.cmd NOT run (flagged).
 ## 2026-07-07 (16:27) — build_samples --full/--piece: on-demand full-piece .note
 
 Added a full-depth, single-piece extraction mode to gestures/tools/build_samples.py

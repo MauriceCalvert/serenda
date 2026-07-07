@@ -11,10 +11,12 @@ rationale.
 from common.constants_root import _ROOT
 
 from common.constants_taxonomy import (
+    ARPEGGIO_IDIOM,
     FORTSPINNUNG_IDIOM,
     IDIOM_FIGURE_FAMILY,
     LEGALITY_PATH,
     TAXONOMY_DIR,
+    TOWER_IDIOMS,
     VALID_IDIOMS,
     VALID_OCCASION_GROUPS,
 )

@@ -183,3 +183,43 @@ forms:
       - {intensity: held, chords_per_lead: 3, engine: descending_step}
       - {intensity: held, chords_per_lead: 2}
       - {intensity: pulse, settle_to: held, solo_tail: 1}
+
+  # The recognizable-hook fortspinnung prelude (Reddit-feedback build 2026-07-07).
+  # The idiom SUPPLIES a mined real-Bach Vordersatz (fortspinnung_plan._HOOK_HEADS,
+  # distinctive rhythm, seed-picked). Earlier the whole 8-note hook rode EVERY chord
+  # -- memorable but slow, repetitive, "not fortspinnung any more", and the bass got
+  # the lead too late. A 6-agent Bach-and-engine design (Vordersatz->Fortspinnung->
+  # Epilog) fixed the structure: STATE the hook, then SPIN a short FAST FRAGMENT of it.
+  #
+  # STAGE 1 of the whole-hog build (operator "the whole hog"):
+  #   * legs 0 & 3 STATE the hook whole on the slot rider (notes:None) -- its OWN
+  #     distinctive rhythm reaches the surface (slot_figure: a full statement keeps
+  #     head.rhythm; a fragment forces grain);
+  #   * legs 1 & 2 SPIN a fast fragment: {slots, notes:4, start:0} -- a 4-note (<=4,
+  #     the operator's fortspinnung ceiling) cell of the hook's opening contour tiled
+  #     at 1/16, so the body MOVES QUICKLY (harmonic rhythm ~4 chords/bar) instead of
+  #     restating the long head;
+  #   * `pedal: 8` = the 846 dominant-pedal climax, then one 2-voice PAC (block_cadence
+  #     off -- the ta-da-DAAH block chord is 3-voice, illegal here).
+  # Later stages layer on: rosalia (descending_step on the spin legs), fragmentation/
+  # liquidation into the cadence, ritornello returns at tour stations, and MOTIVIC
+  # COUNTERPOINT (the low voice gets its own countersubject -- replaces the swap).
+  # 2-voice throughout (finding 0128). head_top/distinct_band are inert here (the head
+  # is SUPPLIED, gate bypassed); tameness comes from _HOOK_RANGE_TARGET. EAR-GATE per
+  # stage before merge. Bass swap/counterpoint arrives in the counterpoint stage.
+  arpeggio:
+    register: concert
+    engine: descending_fifths
+    pedal: 8
+    major_tour: [[6, minor], [2, minor], [5, major]]
+    minor_tour: [[3, major], [4, minor], [5, minor]]
+    textures:
+      # LEG 0 home: STATE the whole hook (its distinctive rhythm), then at the leg
+      # midpoint SPIN its fast 4-note fragment (accel_to) -- a brief ritornello
+      # statement, not a leg of restatements.
+      - {intensity: held, figure: {slots: true}, accel_to: {slots: true, notes: 4, start: 0}, accel_at: 3}
+      - {intensity: held, figure: {slots: true, notes: 4, start: 0}, engine: descending_step}  # LEG 1: SPIN the fast fragment down a ROSALIA (the cell + bass step down together)
+      - {intensity: held, figure: {slots: true, notes: 4, start: 2}}   # LEG 2: spin a DIFFERENT window of the hook over the fifths churn (material variety)
+      # LEG 3 dominant approach: RESTATE the hook briefly, then spin into the lock.
+      - {intensity: held, figure: {slots: true}, accel_to: {slots: true, notes: 4, start: 0}, accel_at: 3}
+      - {intensity: held}                                              # LOCK: 846 pedal climax over the octave-rocking dominant pedal, then one PAC

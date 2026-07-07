@@ -15,9 +15,9 @@ from composition_model.base import CompositionModel, ModelKnobs
 from common.constants import (
     FIGURATION_FIGURE_TRADING_DEFAULT,
     FIGURE_FAMILY_DEFAULT,
-    FORTSPINNUNG_IDIOM,
     IDIOM_FIGURE_FAMILY,
     LEAD_STRATEGY_DEFAULT,
+    TOWER_IDIOMS,
     VALID_FIGURE_FAMILIES,
     VALID_LEAD_STRATEGIES,
 )
@@ -34,9 +34,10 @@ def _resolve_figure_family(*, merged: dict, model: CompositionModel) -> str:
     explicit ``figure_family:`` in the YAML/brief still overrides (the legacy
     control). broken_chord is the historical default, so a genre that pins
     ``idiom: broken_chord`` is byte-identical. The four built figure idioms
-    (broken_chord, chromatic, walking_bass, scalar) map to a family; the
-    fortspinnung idiom renders through the TOWER (not a figure family), so it is
-    inert here (FigurationModel dispatches it before the figure engine). Any other
+    (broken_chord, chromatic, walking_bass, scalar) map to a family; the TOWER
+    idioms (fortspinnung, arpeggio) render through the tower (not a figure
+    family), so they are inert here (FigurationModel dispatches them before the
+    figure engine). Any other
     figuration idiom (pedal, dialogue, suspension_chain, batterie) is legal in the
     matrix but has no figure realisation yet -- a hard, named error, NOT a silent
     fall-through to arpeggio (obvious-default-or-throw).
@@ -66,7 +67,7 @@ def _resolve_figure_family(*, merged: dict, model: CompositionModel) -> str:
 
     # On the figuration Form the Idiom selects the figure family (Phase 2).
     idiom: object = merged.get("idiom")
-    if idiom == FORTSPINNUNG_IDIOM:
+    if idiom in TOWER_IDIOMS:
         return FIGURE_FAMILY_DEFAULT  # inert: the tower renders, not a figure family
     derived: str | None = IDIOM_FIGURE_FAMILY.get(idiom) if isinstance(idiom, str) else None
     if derived is None:

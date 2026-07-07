@@ -50,7 +50,7 @@ _DEFAULT_FORM: str = "grand"
 # register recalibration): anchor + rise + the head's reach must stay at or
 # under C6 (84) -- rise 9 pushed the build's peak to G6, over the instrument's
 # compass (finding 0130) and into the glassy top octave.
-_PEDAL_BUILD_RISE: int = 6
+_PEDAL_BUILD_RISE: int = 3
 
 
 def _lengthen_pedal(lock: tuple[EngineStep, ...], oscillations: int) -> tuple[EngineStep, ...]:
@@ -173,7 +173,7 @@ def compose_full_prelude(
     textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
     form: PreludeForm | None = None, head: HeadGesture | None = None,
     bass_climax: bool = False, applied: bool = False, register: str | None = None,
-    seed: int | None = None,
+    seed: int | None = None, block_cadence: bool | None = None,
 ) -> tuple[list[PeriodEvent], tuple[PlanStep, ...], HeadGesture, Fraction]:
     """One full-length prelude: (events, plan, head, end-offset). The recipe is
     ``form`` (default the ``grand`` form from forms.yaml -- engine, register,
@@ -198,7 +198,16 @@ def compose_full_prelude(
     (default None = the form's register) overrides the register the whole engine
     composes in -- the head is RE-GATED on it and the figure renders in it, so the
     engine genuinely rewrites the prelude at the new register (the operator's
-    target tessiture, engines.yaml ``concert``), not a byte-shifted copy."""
+    target tessiture, engines.yaml ``concert``), not a byte-shifted copy.
+
+    ``block_cadence`` chooses the close after a dominant-pedal build: None
+    (default) ties it to the pedal (a pedal form gets the ta-da-DAAH
+    ``cadential_close``, the standalone-audition behaviour); False forces the
+    two-note ``close_pac`` even with a pedal. The block cadence spreads a full
+    tonic chord across VOICE 1 (3-4 simultaneous low notes), which is legal for
+    the >=3-voice standalone path but not for the 2-voice ``compose()`` pipeline
+    (its monophonic-voice check); a 2-voice pedal form therefore passes False --
+    it keeps the pedal BUILD (the arc) but resolves onto a monophonic PAC."""
     recipe = load_form(_DEFAULT_FORM) if form is None else form
     reg = load_register(recipe.register if register is None else register)
     lock = load_ending_lock()
@@ -219,8 +228,10 @@ def compose_full_prelude(
         # engine: overrides; the lock's trailing entry is not a journey leg).
         leg_engines=tuple(load_engine(n) for n in recipe.leg_engines[:len(tour)]))
     ramp = None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE)
+    use_block_cadence: bool = (
+        recipe.pedal is not None if block_cadence is None else block_cadence)
     events, end = render_prelude(plan=plan, head=chosen, reg=reg, base=Fraction(0),
                                  voiced=voiced, climax=climax_span(plan, len(lock)),
-                                 pedal_ramp=ramp, cadence=recipe.pedal is not None,
+                                 pedal_ramp=ramp, cadence=use_block_cadence,
                                  bass_climax=bass_climax)
     return events, plan, chosen, end
