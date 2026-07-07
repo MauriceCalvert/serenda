@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-07-07 (16:27) — build_samples --full/--piece: on-demand full-piece .note
+
+Added a full-depth, single-piece extraction mode to gestures/tools/build_samples.py
+for on-demand whole-piece analysis (samples/ openings truncate at 128 notes).
+
+- --full (or --limit 0): every note/piece -> samples_full/<composer>/, same .note format.
+- --piece <id> <composer>: extract ONE piece lazily (requires exactly one composer).
+- _load_openings generalised to _load_notes(conn, limit|None, piece_id|None); named
+  SQL params (no interpolation); asserts report the valid id range on a bad --piece.
+- .gitignore: /samples_full/ ignored (generated). samples/README.md + CLAUDE.md
+  "Musical Analysis" now document the openings-vs-whole-pieces workflow: never
+  hand-parse the DB; corpus-WIDE scans stay a DB-tool job, not thousands of hand-reads.
+
+Tests: gestures/tests/build_samples_test.py +3 falsifiable checks (in-memory sqlite)
+for limit-cap, piece-filter, and rawOffset/-midi ordering. 7 passed.
+
+Eval: ran --full --piece 5 bach -> 584-note .note (Invention No.10 in G, BWV781),
+bars 1..32 to the tonic cadence, both voices; header "## notes 584" = true total.
+
+runtests.cmd not run (flag for integration). No composition produced, so the
+Bob->Chaz checkpoint is N/A.
+
 ## 2026-07-06 (23:25) — Findings batch: 128/130 wontfix; 140/133/139/122 done; 136 partial; 131 data-in
 
 Operator batch on s/findings-batch (external worktree).

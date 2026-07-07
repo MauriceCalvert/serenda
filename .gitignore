@@ -59,3 +59,7 @@ SERENDA_MODEL_SNAPSHOT
 /samples/*
 !/samples/README.md
 !/samples/build_index.py
+
+# Full-depth per-piece .note/.mid (build_samples.py --full), generated on demand
+# for whole-piece analysis. Same format as /samples/, every note; all ignored.
+/samples_full/

@@ -18,11 +18,23 @@ Before any analysis, **read `samples/README.md` (mandatory)** — it is the pars
 guide. To mine the head-gesture vocabulary, run `gestures/run_extract_vocab.py`
 (it reads the samples, never the DB).
 
+**Openings vs. whole pieces.** The `samples/` files are the *opening* (first ≤128
+notes) — enough for head-gesture and opening grammar, which is most analysis. When you
+need the whole piece (form, development, the cadence architecture past the opening),
+do **not** parse the DB by hand: extract that one piece at full depth **on demand** —
+`gestures/tools/build_samples.py --full --piece <id> <composer>` writes every note to
+`samples_full/<composer>/<id>_<name>.note` (identical format) — then analyse *that*
+file. One piece lazily, never the whole corpus: blanket full extraction bloats the
+common path (openings) for content that is almost never read, and forces a partial-read
+on every opening. A corpus-*wide* scan across all pieces is a job for a DB-reading tool
+(e.g. `run_extract_vocab.py`), not hand-reading thousands of files.
+
 Direct corpus-DB access is for **special cases only** — regenerating the samples
 (`gestures/tools/build_samples.py`) and corpus prep (`setmetadata`,
 `corpus_normalise`, `ensure_vpiece`, `build_baroque`). Never reach for the DB to
-*analyse* music; if a `.note` sample is missing, regenerate it, then analyse the
-sample. If the samples are absent, build them first (`build_samples.py`).
+*analyse* music; if a `.note` sample is missing — or you need it at full depth —
+regenerate it, then analyse the sample. If the samples are absent, build them first
+(`build_samples.py`).
 
 ## GIT
 

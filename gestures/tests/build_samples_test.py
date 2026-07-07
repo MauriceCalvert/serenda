@@ -1,5 +1,9 @@
 """Falsifiable tests for build_samples pure helpers (locks the .note format)."""
-from tools.build_samples import _HEADER, _data_lines, _header_lines, _pitch_name, _safe_stem
+import sqlite3
+
+from tools.build_samples import (
+    _HEADER, _data_lines, _header_lines, _load_notes, _pitch_name, _safe_stem,
+)
 
 
 def check_pitch_name_octave() -> None:
@@ -34,3 +38,49 @@ def check_data_lines_csv_shape() -> None:
     assert out[0] == "0,60,0.25,7,,1,1,C4,", out[0]
     assert out[1] == "1.5,72,0.125,7,,2,3,C5,", out[1]
     assert len(_HEADER.split(",")) == len(out[0].split(",")), "row width must match header"
+
+
+def _fixture_conn() -> sqlite3.Connection:
+    """Two pieces; notes inserted OUT of (rawOffset, -midi, rawDur) order so the
+    query's ORDER BY is actually exercised. Only tNote+tTrack (what _load_notes reads)."""
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(
+        "CREATE TABLE tTrack (ID INTEGER PRIMARY KEY, piece INTEGER);"
+        "CREATE TABLE tNote (track INTEGER, Offset REAL, Duration REAL, bar INTEGER,"
+        " beat REAL, midiNote INTEGER, rawOffset INTEGER, rawDuration INTEGER);"
+        "INSERT INTO tTrack (ID, piece) VALUES (10, 1), (11, 1), (20, 2);"
+    )
+    conn.executemany(
+        "INSERT INTO tNote (track, Offset, Duration, bar, beat, midiNote, rawOffset, rawDuration)"
+        " VALUES (?,?,?,?,?,?,?,?)",
+        [
+            (10, 0.0, 0.25, 1, 1.0, 60, 0, 240),    # p1 tie@0, lower pitch -> 2nd
+            (11, 0.0, 0.25, 1, 1.0, 72, 0, 240),    # p1 tie@0, higher pitch -> 1st
+            (10, 1.0, 0.25, 2, 1.0, 67, 960, 240),  # p1 4th (inserted before the 3rd)
+            (10, 0.5, 0.25, 1, 3.0, 64, 480, 240),  # p1 3rd
+            (20, 1.0, 0.5, 2, 1.0, 59, 960, 480),   # p2 2nd (inserted first)
+            (20, 0.0, 0.5, 1, 1.0, 55, 0, 480),     # p2 1st
+        ],
+    )
+    conn.commit()
+    return conn
+
+
+def check_load_notes_full_keeps_every_note_ordered() -> None:
+    notes = _load_notes(_fixture_conn(), limit=None, piece_id=None)
+    assert set(notes) == {1, 2}, notes
+    assert len(notes[1]) == 4 and len(notes[2]) == 2, notes
+    # tie at rawOffset 0 in piece 1 resolves by higher midi first (-midiNote)
+    assert [midi for *_, midi in notes[1]] == [72, 60, 64, 67], notes[1]
+
+
+def check_load_notes_limit_caps_per_piece() -> None:
+    notes = _load_notes(_fixture_conn(), limit=2, piece_id=None)
+    assert len(notes[1]) == 2 and len(notes[2]) == 2, notes
+    assert [midi for *_, midi in notes[1]] == [72, 60], notes[1]
+
+
+def check_load_notes_piece_filter_selects_one() -> None:
+    notes = _load_notes(_fixture_conn(), limit=None, piece_id=2)
+    assert set(notes) == {2}, notes
+    assert [midi for *_, midi in notes[2]] == [55, 59], notes[2]

@@ -73,6 +73,10 @@ Rows are ordered by onset, then top pitch first at a tie.
 - Times are **whole notes**, not seconds or MIDI ticks.
 - Only the first ≤128 notes are here (`build_samples --limit`) — enough for opening/gesture
   grammar, not full form/development.
+- **Need the whole piece** (form, development — past the opening)? Extract it on demand
+  at full depth: `build_samples.py --full --piece <id> <composer>` writes every note to
+  `samples_full/<composer>/<id>_<name>.note`, same format as here. One piece lazily, not
+  the whole lot — see CLAUDE.md "Musical Analysis". Still never parse the DB by hand.
 - Regenerate: `PYTHONPATH=. python gestures/tools/build_samples.py --corpus <corpus>
   --samples <this dir>` (run `tools/ensure_vpiece.py` first so every DB has `vPiece`).
   Opening depth for the baroque extracts is set by `tools/build_baroque.py --notes`.
