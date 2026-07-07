@@ -433,7 +433,7 @@ new knobs (the single source of truth, #0068 — never a `desc:` here).
 - **Byte-identity at defaults (F0086).** The overlay, the new
   `ResolvedBrief` fields, the accent-`None` path, and `ground_type:
   harmonic` must all be **inert when no dance is present**: the existing
-  2-voice corpus (invention, fugue_2, full) and the existing prelude /
+  2-voice corpus (invention, fugue, full) and the existing prelude /
   minuet / chaconne / sinfonia must hash **identically** through the new
   code. This is the v1.7 acceptance bar restated for this subsystem and is
   a hard gate before any dance ships.
@@ -579,7 +579,7 @@ blocked_by: []
 **Repro / requirement.** Adding the dance overlay, the new
 `ResolvedBrief` fields, the accent-`None` path, and `ground_type:
 harmonic` must not perturb any existing genre. The 2-voice corpus
-(invention, fugue_2, full) and the existing prelude / minuet / chaconne /
+(invention, fugue, full) and the existing prelude / minuet / chaconne /
 sinfonia must hash **identically** through the new code.
 
 **Falsifier.** A cross-run hash test over the existing genres, captured

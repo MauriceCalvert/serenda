@@ -167,7 +167,8 @@ def render_chord(
                 is_high_lead=lead_high, follower=follower, prev_foll=st.dialogue.prev_foll,
                 prev_lead=st.dialogue.prev_lead, pin_pc=pin, solo=solo,
                 follow_from=follow_target(step.follow, key_pc, mode, st.lead.prev_seat),
-                pin_from=follow_target(step.follow, key_pc, mode, st.low.prev_low)))
+                pin_from=follow_target(step.follow, key_pc, mode, st.low.prev_low),
+                seam_bass=prev_bass, seam_high=prev_lead))
         st.dialogue.prev_high = lead_high
         st.pedal.prev_bass_pc = None  # the dialogue's low voice moves; no held pedal
     st.low.prev_low = st.low.prev_low if low is None else low

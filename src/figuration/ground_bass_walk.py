@@ -25,6 +25,11 @@ from figuration.gait_renderer import (
 )
 from theory.rhythm_enumerate import enumerate_rhythm_patterns
 
+# Octave-equivalent intervals above the bass that a parallel perfect is built
+# from (unison/octave = 0, fifth/twelfth = 7). The final variation note is kept
+# OFF these so the body->cadence seam cannot parallel (see _seam_safe_close).
+_SEAM_PERFECT_INTERVALS: frozenset[int] = frozenset({0, 7})
+
 
 def _variation_rhythm(
     bar_length: Fraction, metre: tuple[int, int], count: int,
@@ -93,6 +98,43 @@ def _ground_anchor(
             ):
                 return c
     return pool[0]
+
+
+def _seam_safe_close(
+    final_pos: int,
+    bass_midi: int,
+    base_pos: int,
+    prev_pos: int | None,
+    inst_low: int,
+    inst_high: int,
+    pos_midi,
+) -> int:
+    """The final variation note before the cadence, kept an IMPERFECT consonance
+    (a third/sixth) above the held ground bass. The cadence renderer is a
+    template STAMP -- it is seam-blind, so it cannot dodge the incoming vertical;
+    and the ground is sacred (it must recur bit-identically), so where a parallel
+    looms the MELODY yields, not the bass -- the same discipline as _ground_anchor
+    applies to a bar's OPENING, here applied to the body's CLOSING into the
+    cadence. A bare octave/unison/fifth close lets the following stamp complete a
+    parallel perfect (the ground's V->i seam is a perfect interval on both sides);
+    a third/sixth close cannot. A close that is already imperfect is returned
+    unchanged (prevention at source, D013 -- never a post-hoc repair). Picks the
+    chord tone nearest the walk's own final pitch, preferring not to repeat the
+    previous note."""
+    if (pos_midi(final_pos) - bass_midi) % 12 not in _SEAM_PERFECT_INTERVALS:
+        return final_pos
+    cands: list[int] = sorted(
+        {base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-1, 0, 1)},
+        key=lambda p: (abs(p - final_pos), p == prev_pos),
+    )
+    for c in cands:
+        m: int = pos_midi(c)
+        if (
+            inst_low <= m <= inst_high and m > bass_midi
+            and (m - bass_midi) % 12 not in _SEAM_PERFECT_INTERVALS
+        ):
+            return c
+    return final_pos
 
 
 def _bass_surprise_bars(

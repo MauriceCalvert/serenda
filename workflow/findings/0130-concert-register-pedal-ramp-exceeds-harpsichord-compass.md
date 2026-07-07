@@ -2,7 +2,7 @@
 id: 130
 slug: concert-register-pedal-ramp-exceeds-harpsichord-compass
 severity: low
-disposition: open
+disposition: wontfix
 scope: src/figuration/fortspinnung (register profile + pedal ramp + head gate)
 rules: [L003, L025]
 blocked_by: []
@@ -89,5 +89,16 @@ architectural gap (the head gate is compass-blind) is real, but with no live
 fault and the checker backstop it is not worth a speculative sound-gate build
 against registers that do not overshoot. Build the compass-aware SELECTION when
 the inventions introduce new registers that actually surface it -- they are the
-real test bed. Kept OPEN, downgraded to low, [[free-subject-generator-direction]]
-/ the inventions design owns the resolution.
+real test bed. [[free-subject-generator-direction]] / the inventions design owns
+the resolution.
+
+## Disposition: wontfix (operator ruling 2026-07-06)
+
+Closed wontfix rather than kept-open-deferred: on this branch the live fault does
+not reproduce (288 renders, 0 overshoots, global max 85, all inside [29, 89]),
+and the `compose()` geometry checker hard-faults any out-of-range note, so an
+overshoot can never be silently shipped. The architectural gap (the head gate is
+compass-blind) is genuine but has no current victim and the only sound fix is a
+non-trivial reorder that belongs to the inventions build, where new registers
+will actually exercise it. There is nothing to schedule against today's
+registers; re-open under the inventions if a register there overshoots.

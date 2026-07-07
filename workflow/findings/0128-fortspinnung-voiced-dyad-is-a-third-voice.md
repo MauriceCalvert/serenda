@@ -5,7 +5,7 @@ severity: medium
 scope: src/composition_model/ (fortspinnung_plan) + src/checker (piece_checker_timeline)
 rules: [D008]
 blocked_by: []
-disposition: open
+disposition: wontfix
 ---
 
 # The voiced fortspinnung prelude is a 3-voice texture the shared 2-voice checker rejects
@@ -73,3 +73,14 @@ non-fatal checker verdicts on the tower's wide-register texture (C major: 1
 dashboard observations on notes the tower composed, not wrapper defects; the
 composed pitches are byte-identical to the tower. Whether to clean the tower's
 2-voice writing to serenda's D013/R016 is a separate, later question.
+
+## Disposition: wontfix (operator ruling 2026-07-06)
+
+The sustained-dyad inner line is a genuine 3-voice object. Faithfully
+representing it (option 1) rides the deferred 3-voice lift (sinfonias/fugues)
+and would fault against 3-voice counterpoint checks not written for this
+texture; dropping the dyad (option 2) is the current shipped `voiced=False`
+wrapper. Neither is worth building inside the 2-voice model. The voiced texture
+is re-openable when the 3-voice lift lands and the shared 3-voice checker exists
+to seat it. Closed wontfix, not deferred-open: there is no 2-voice fix to
+schedule. The 3-voice lift owns any future resolution.

@@ -1,7 +1,10 @@
 name:                full
 # Test-only genre (genre_taxonomy.md ruling S1.4): every-archetype gesture
-# audition bed, invention-shaped. Evicted from the shipped set to a test-fixtures
-# location in Phase 3; its occasion is `invention` while it still lives here.
+# audition bed, invention-shaped. EVICTED from the shipped set (data/genres/) to
+# this test-fixtures location (#0133): its archetype_bias spans every archetype,
+# so it is not a real genre -- it is the audition bed. Its occasion is
+# `invention`. To compose it, point the resolver's genres_dir at this directory
+# (tests/fixtures/genres/); the shipped GENRES_DIR no longer carries it.
 occasion:            invention
 form:                imitative
 idiom:               dialogue

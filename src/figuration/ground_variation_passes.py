@@ -32,6 +32,7 @@ from figuration.ground_bass_walk import (
     _bass_surprise_bars,
     _bass_walk_tone,
     _ground_anchor,
+    _seam_safe_close,
 )
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
@@ -141,6 +142,7 @@ def _melody_pass(
     aim: list[int],
     bass_midis: list[int],
     prev_seam: tuple[int, int] | None,
+    is_final_cycle: bool,
     harmonic_grid: HarmonicGrid,
     frame_key: str,
     mel_inst: Instrument,
@@ -149,8 +151,10 @@ def _melody_pass(
 ) -> list[tuple[Fraction, Fraction, int, int]]:
     """Open each bar on a seam-safe anchor, then walk at this cycle's density.
     The melody is computed FIRST so the occasional bass surprise can be checked
-    against the actual sounding line. Returns the melody voice's raw notes
-    (onset, duration, natural-midi, degree)."""
+    against the actual sounding line. On the FINAL cycle (the one abutting the
+    cadence) the closing note is held off a bare perfect above the bass so the
+    body->cadence seam stays parallel-clean (_seam_safe_close). Returns the
+    melody voice's raw notes (onset, duration, natural-midi, degree)."""
     mel_raw: list[tuple[Fraction, Fraction, int, int]] = []
     seam_bass_midi: int | None = prev_seam[0] if prev_seam is not None else None
     prev_mel_midi: int | None = prev_seam[1] if prev_seam is not None else None
@@ -187,6 +191,16 @@ def _melody_pass(
             inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
             pos_midi=pos_midi,
         )
+        if is_final_cycle and i == n - 1:
+            prev_pos: int | None = (
+                mel_positions[-2] if len(mel_positions) > 1 else None
+            )
+            mel_positions[-1] = _seam_safe_close(
+                final_pos=mel_positions[-1], bass_midi=bass_midis[i],
+                base_pos=mel_base, prev_pos=prev_pos,
+                inst_low=mel_inst.sounding_low, inst_high=mel_inst.sounding_high,
+                pos_midi=pos_midi,
+            )
         for onset, dur, mp in zip(onsets, durs, mel_positions):
             mel_raw.append((onset, dur, pos_midi(mp), (mp % 7) + 1))
         prev_mel_midi = pos_midi(mel_positions[-1])

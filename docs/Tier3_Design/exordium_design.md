@@ -1,6 +1,6 @@
 # Exordium Design
 
-*Design document. Scope: 2-voice imitative genres (invention, fugue_2).
+*Design document. Scope: 2-voice imitative genres (invention, fugue).
 3-4 voice fugue exposition is deferred — clean seams are left for it.
 Last updated: 2026-03-24.*
 
@@ -55,7 +55,7 @@ with the answer entry. Both the answer and the CS render in the
 answer key during bar 3+ so that diatonic consonance transfers
 correctly to semitone space (see pitch_realization_spec.md Rule 3).
 
-**Used by:** `fugue_2` (mandatory), `invention` (when answer_interval
+**Used by:** `fugue` (mandatory), `invention` (when answer_interval
 is 5).
 
 ### Pattern B: Answer at the octave (invention standard)
@@ -109,7 +109,7 @@ the brief schema.
 | Genre | answer_interval |
 |---|---|
 | `invention` | `8` |
-| `fugue_2` | `5` |
+| `fugue` | `5` |
 
 The brief can override: `answer_interval: 5` in an invention brief
 produces a fugal-style invention (Bach Invention 1, BWV 772, works
@@ -260,10 +260,10 @@ instrument_profile:
   requires_rest: false
 ```
 
-### fugue_2.yaml (revised)
+### fugue.yaml (revised)
 
 ```yaml
-name:                fugue_2
+name:                fugue
 composition_model:   imitative
 default_affect:      Klage
 metre:               [4, 4]
@@ -428,7 +428,7 @@ than 5 or 8.
 2. `invention.yaml`: `answer_interval: 8`,
    `development_journey_major/minor` (renamed from
    `key_journey_*`).
-3. `fugue_2.yaml`: `answer_interval: 5`, same rename.
+3. `fugue.yaml`: `answer_interval: 5`, same rename.
 4. `brief_resolver.py` reads `answer_interval` and resolves it
    (brief value if present, else genre default).
 5. `domain.py`: `answer_interval: int` on `ResolvedBrief`.
@@ -482,7 +482,7 @@ the exordium pipeline:
 
 ### exordium_writer.py
 
-Generates exordium demos for both `invention` and `fugue_2` genres
+Generates exordium demos for both `invention` and `fugue` genres
 from a single seed.
 
 ```
@@ -491,7 +491,7 @@ python tools/exordium_writer.py [--seed N] [--key C] [--tempo 100]
 
 Produces 4 files in `output/exordium/`:
 - `invention_<key>_<seed>.mid` / `.note`
-- `fugue_2_<key>_<seed>.mid` / `.note`
+- `fugue_<key>_<seed>.mid` / `.note`
 
 Each genre gets its own `generate()` call with shared overrides
 (affect, scope, stretto, harmonic_rhythm, opening_degree,
@@ -657,7 +657,7 @@ pattern used for affect files.
 
 | File | Used by |
 |---|---|
-| `standard_exposition.yaml` | invention, fugue_2 (default) |
+| `standard_exposition.yaml` | invention, fugue (default) |
 | `stretto_exposition.yaml` | any genre via brief override |
 | `inverted_answer.yaml` | any genre via brief override |
 | `double_subject.yaml` | double fugue (future) |

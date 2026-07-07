@@ -5,7 +5,7 @@ severity: low
 scope: data/genres/fugue_2.yaml, data/genres/full.yaml, src/planner/formal_planner.py, tests
 rules: []
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Housekeeping: `fugue_2` → `fugue` rename and evict the `full` test genre
@@ -39,3 +39,34 @@ still ships in `data/genres/`. Both are surfaced by
 
 Pure name hygiene, zero musical value, high cross-file churn. The occasion→preset
 mapping already gives `--occasion fugue` today, so nothing is blocked.
+
+## Resolution
+
+**Rename.** `data/genres/fugue_2.yaml` → `fugue.yaml` (`name: fugue`); dropped the
+`preset: fugue_2` override from `legality.yaml`'s fugue entry, so
+`Legality.preset("fugue")` now falls back to the occasion name `fugue`.
+`formal_planner.GENRE_MIN_BARS`/`GENRE_BARS_RANGE` keys renamed. All live
+code/test/tool references swapped (`POC/chain_poc.py`, `exordium_writer.py`,
+`exordium_writer_cli.py`, `brief_resolver_test`, `cs_suspension_two_voice_test`,
+`fugue_entry_overlap_test`, `lab_core_test`, `lab_manual_help_test`). Both
+`--genre fugue` and `--occasion fugue` compose identically (Am/42: 46 bars, 474
+notes, 0 errors).
+
+**Evict `full`.** `data/genres/full.yaml` → `tests/fixtures/genres/full.yaml`
+(out of the shipped set that `meta()`/`compose` scan); `briefs/full.yaml` →
+`tests/fixtures/genres/full.brief.yaml`, both headers updated. `full` entries
+removed from the two `formal_planner` dicts (+ comment now points at `invention`);
+`full` dropped from the two lab-test genre tuples (it was the only loader). The
+affect `Full` still ships (separate object). `gesture_sweep.py` is retired, so no
+live tool defaults to the moved brief.
+
+**Docs.** `fugue_2` → `fugue` across all live docs (definitions, index,
+planner{,_architecture}, prelude_probe, composition_model_registry,
+templates/imitative, tier_structure, dance_idiom_model, exordium_{design,recipe});
+`genre_taxonomy.md` deferred items marked DONE. `genre_taxonomy.md:73` keeps the
+`fugue_2` exemplar deliberately (it is the naming-rationale that motivated the
+rename). Archived findings/logs left verbatim (frozen history).
+
+**Verified:** lawcheck clean on touched `.py`; `brief_resolver_test` +
+`lab_core_test` + `lab_manual_help_test` (72) and the two fugue-composing tests
+(`fugue_entry_overlap_test`, `cs_suspension_two_voice_test`, 6) all green.

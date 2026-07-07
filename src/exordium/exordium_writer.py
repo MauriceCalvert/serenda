@@ -3,12 +3,12 @@
 Run from the serenda root:
     python tools/exordium_writer.py [--seed N] [--key C] [--tempo 100]
 
-Generates once with fugue_2 (stricter constraints), derives octave answer.
+Generates once with fugue (stricter constraints), derives octave answer.
 
 Produces in output/exordium/:
     <key>_<seed>.subject.yaml       -- reloadable subject pair with both answers
     invention_<key>_<seed>.mid/.note -- exordium demo (octave answer)
-    fugue_2_<key>_<seed>.mid/.note   -- exordium demo (fifth answer)
+    fugue_<key>_<seed>.mid/.note   -- exordium demo (fifth answer)
     <key>_<seed>.cells.mid/.note     -- cell pair parade (top vertical pairs)
 
 This module is a FACADE: the generation, octave/tessitura math, MIDI/.note writers,

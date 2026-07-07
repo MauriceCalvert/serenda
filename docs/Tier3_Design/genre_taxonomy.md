@@ -55,8 +55,9 @@ sectional Form; Phase 5 assembly):
 meanwhile, finding 0134); the compound/unusual-metre occasions (gigue, passepied,
 loure, hornpipe — need cadence templates for their metres, finding 0136); the
 `canon` strict-imitation invariant (0136); the descending-lament passacaglia ground
-(a variation-renderer seam refinement, 0139); the housekeeping renames (`fugue_2`
-→ `fugue`, evict `full`, 0133). Each is a bounded add on the built architecture.
+(a variation-renderer seam refinement, 0139). The housekeeping renames (`fugue_2`
+→ `fugue`, evict `full`) landed in 0133 (implemented). Each remaining item is a
+bounded add on the built architecture.
 
 ---
 
@@ -232,7 +233,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | toccata | free | sectional | sectional, figuration | passaggi + chordal + fortspinnung | ⬜ | needs sectional; toccata_notes.md |
 | fantasia | free | sectional | sectional | **mixed per-section** (fortspinnung *pops up*) | ⬜ | the operator's per-section case; fantasia_notes.md |
 | invention | imitative | imitative | imitative | dialogue/motivic | ✅ | answer at the octave (`answer_interval: 8`) |
-| fugue | imitative | imitative | imitative | dialogue + episode-fortspinnung | ✅ | currently `fugue_2`; answer at the fifth |
+| fugue | imitative | imitative | imitative | dialogue + episode-fortspinnung | ✅ | preset `fugue`; answer at the fifth |
 | fughetta | imitative | imitative | imitative | dialogue | ⬜ | short fugue ≈ YAML |
 | ricercar | imitative | imitative | imitative | dialogue (archaic, long note-values) | ⬜ | ≈ YAML |
 | capriccio | imitative | imitative | imitative | dialogue | ⬜ | ≈ YAML |
@@ -342,9 +343,9 @@ All ≈-YAML occasions, plus the two structural additions.
 - **Ground occasions:** `passacaglia` (build `ground_type: bass`), `folia`,
   `partite/divisions` over the variation Form.
 - **Evict `full`** from `data/genres/` to a test-fixtures location; update the
-  tests that load it.
+  tests that load it. — DONE (#0133): moved to `tests/fixtures/genres/`.
 - **`fugue_2` → `fugue`**: drop the Forces suffix (voice count is `voice_count`,
-  not the name).
+  not the name). — DONE (#0133).
 - **Validators:** each new occasion ships with a coverage/identity check; the
   dance overlay ships F0086's byte-identity-when-no-dance guard first (per the
   dance build order).

@@ -1,6 +1,6 @@
 # Imitative Formal Template
 
-*Genre-specific skeleton assembly for invention, fugue_2, ricercar,
+*Genre-specific skeleton assembly for invention, fugue, ricercar,
 canzona. Last updated: 2026-03-25.*
 
 *Architecture: see `Tier2_Architecture/planner_architecture.md`.*
@@ -14,7 +14,7 @@ is stated, answered, developed through episodes and entries, and
 returned in a closing section. The skeleton follows the classical
 rhetorical arc: exposition → development → peroration.
 
-Genres using this template: `invention`, `fugue_2`. Planned:
+Genres using this template: `invention`, `fugue`. Planned:
 `ricercar`, `canzona`, `fantasia` (imitative sections).
 
 

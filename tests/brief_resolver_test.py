@@ -32,7 +32,7 @@ def check_resolve_minimal_minor(dirs):
     result = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],
-        brief={"genre": "fugue_2", "affect": "Klage"},
+        brief={"genre": "fugue", "affect": "Klage"},
     )
     assert result.mode == "minor"
 
@@ -389,7 +389,7 @@ def check_resolve_l021_warning_stretto_sequence(dirs, caplog):
         result = resolve(
             genres_dir=dirs["genres_dir"],
             affects_dir=dirs["affects_dir"],
-            brief={"genre": "fugue_2", "archetype": "sequence"},
+            brief={"genre": "fugue", "archetype": "sequence"},
         )
     assert result is not None
     assert STRETTO_SEQUENCE_WARNING in caplog.text

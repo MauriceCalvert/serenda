@@ -66,7 +66,7 @@ shared code, the *selection* of which subset is the strategy's job);
 
 The refactor is behaviour-preserving and was proven so: the composed note
 stream (onset, pitch, duration, voice) hashes identically pre/post for
-`invention`, `full`, `fugue_2`, and `prelude`. Two facts make this safe:
+`invention`, `full`, `fugue`, and `prelude`. Two facts make this safe:
 
 - **`render_body` order is not output-bearing.** `compose` re-sorts
   `all_notes` by `(onset, voice)` before writing, so only the *adaptive*

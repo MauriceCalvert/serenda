@@ -256,7 +256,7 @@ Add one line to each genre file:
 # invention.yaml
 exordium: standard_exposition
 
-# fugue_2.yaml
+# fugue.yaml
 exordium: standard_exposition
 ```
 

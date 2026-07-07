@@ -44,11 +44,11 @@ from tracer import NULL_TRACER, Tracer
 _logger: logging.Logger = logging.getLogger(__name__)
 
 # v1_plan ruling 2: one 2-voice invention, ~30-40 bars. 34 sits mid-range.
-# `full` is the gesture-audition test genre (invention-shaped): it
-# admits every head gesture so the operator can hear each one. Its bar
-# geometry mirrors invention.
+# (The gesture-audition test genre `full` was evicted from the shipped set to
+# tests/fixtures/genres/ in #0133; it was invention-shaped, so its bar geometry
+# was invention's.)
 # `prelude` is the figuration probe genre (prelude_probe.md). Its bar
-# geometry mirrors `full` so a prelude and a full invention can be
+# geometry mirrors `invention` so a prelude and an invention can be
 # auditioned on the same brief/seed with form as the only variable.
 # `minuet` is the periodic (binary-form) probe genre (periodic_probe.md).
 # Its bar geometry is EVEN so the binary midpoint splits two symmetric
@@ -65,8 +65,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # home-key tour is legal.
 GENRE_MIN_BARS: dict[str, int] = {
     "invention":    12,
-    "fugue_2":      20,
-    "full":         12,
+    "fugue":        20,
     "prelude":      12,
     "minuet":       8,
     "chaconne":     8,
@@ -76,8 +75,7 @@ GENRE_MIN_BARS: dict[str, int] = {
 # breathing room. An explicit total_bars (brief/CLI) overrides.
 GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "invention":    (30, 40),
-    "fugue_2":      (44, 52),
-    "full":         (30, 40),
+    "fugue":        (44, 52),
     "prelude":      (30, 40),
     "minuet":       (16, 16),
     "chaconne":     (32, 32),

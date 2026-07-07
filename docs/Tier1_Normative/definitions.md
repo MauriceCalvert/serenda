@@ -326,7 +326,7 @@ Musical form type. Each has a YAML file in `data/genres/`.
 | Value | Description | Status |
 |---|---|---|
 | `invention` | Two-voice imitative piece | [live] |
-| `fugue_2` | Two-voice fugue | [live] |
+| `fugue` | Two-voice fugue | [live] |
 | `fantasia` | Free-form virtuosic piece | [planned] |
 | `chorale` | Hymn-like homophonic piece | [planned] |
 | `minuet` | Dance in 3/4 | [planned] |

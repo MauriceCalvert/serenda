@@ -26,118 +26,35 @@ flat spellings both resolve. --total-bars sizes the bar-planned genres;
 a genre whose length is emergent (fortspinnung's spun tour) self-sizes and IGNORES
 it. One piece per seed; with no --seed the brief's own seed is used (42 inline).
 Exit code is the total hard-fault count across the batch (0 for --publish).
+
+This module is the thin CLI facade: argument parsing + the brief-source builder.
+The per-seed compose orchestration (batch / publish / assembly) lives in the
+compose_run.py sibling (finding #0140, M008).
 """
 
 import argparse
 import logging
-import os
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import NamedTuple
 
 import yaml
 
 _ROOT: Path = Path(__file__).resolve().parent.parent
+_HERE: Path = Path(__file__).resolve().parent
 sys.path.insert(0, str(_ROOT / "src"))
 sys.path.insert(0, str(_ROOT))  # so `import publisher` resolves for --publish
+sys.path.insert(0, str(_HERE))  # so `import compose_run` resolves as a sibling
 
 from common.constants import HUMANISATION_DEFAULT_PROFILE  # noqa: E402
 from brief.vector_resolver import resolve_vectors  # noqa: E402
-from driver import compose  # noqa: E402
 from driver_scoring import GENRES_DIR  # noqa: E402
 from theory.harmony_scale import KEY_PC  # noqa: E402  (the accepted key roots)
+from compose_run import (  # noqa: E402
+    _SeedResult, _run_assembly, _run_batch, _run_publish,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 _logger: logging.Logger = logging.getLogger("compose")
-
-
-class _SeedTask(NamedTuple):
-    brief_dict: dict
-    seed: int
-    out: Path
-    tempo: int | None
-    bars: int | None
-    humanise: str | None
-
-
-class _SeedResult(NamedTuple):
-    seed: int
-    ok: bool
-    bars: int
-    notes: int
-    errors: int
-    warnings: int
-    row: str
-    note_path: Path | None
-
-
-def _failed_row(task: _SeedTask, exc: BaseException) -> _SeedResult:
-    """The dashboard row for a seed whose compose raised. The parent builds this
-    from the worker's future exception (L001: the resilience lives here, not in a
-    try/except), so one infeasible seed is reported, never fatal to the batch."""
-    text: str = str(exc)
-    reason: str = text.splitlines()[0][:60] if text else type(exc).__name__
-    return _SeedResult(
-        seed=task.seed, ok=False, bars=0, notes=0, errors=0, warnings=0,
-        row=f"{task.seed:<5} FAILED: {reason}", note_path=None,
-    )
-
-
-def _compose_seed(task: _SeedTask) -> _SeedResult:
-    """Compose one seed and return its dashboard row + counts. Runs in a
-    worker process: each seed is an independent, deterministic compose, so
-    the per-seed output is identical to a sequential run. A seed that cannot be
-    composed raises; the parent turns that into a failed row (via the future's
-    exception), so an infeasible seed never aborts the batch."""
-    piece_brief: dict = dict(task.brief_dict)
-    piece_brief["seed"] = task.seed
-    result = compose(
-        brief_dict=piece_brief,
-        output_dir=task.out,
-        tempo_bpm=task.tempo,
-        total_bars=task.bars,
-        humanise_profile=task.humanise,
-    )
-    s = result.scores
-    errors: int = sum(1 for f in result.faults if f.severity == "error")
-    warnings: int = len(result.faults) - errors
-    by_voice: tuple[float, ...] = s.smoothness_by_voice
-    stepw0: float = by_voice[0] if len(by_voice) > 0 else 0.0
-    stepw1: float = by_voice[1] if len(by_voice) > 1 else 0.0
-    row: str = (
-        f"{task.seed:<5} {result.plan.total_bars:<5} {len(result.notes):<6} "
-        f"{errors:<7} {warnings:<6} {s.smoothness:<7.3f} "
-        f"{stepw0:<7.3f} {stepw1:<7.3f} "
-        f"{s.mean_interval_st:<8.2f} {s.harmonic_quality:<7.3f} "
-        f"{s.key_correlation:<8.3f}"
-    )
-    return _SeedResult(
-        seed=task.seed,
-        ok=True,
-        bars=result.plan.total_bars,
-        notes=len(result.notes),
-        errors=errors,
-        warnings=warnings,
-        row=row,
-        note_path=result.note_path,
-    )
-
-
-def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace) -> int:
-    """Publish each seed sequentially into publish/. Sequential by design: each
-    piece renders audio and compiles a PDF (heavy IO), and a shared publish/
-    index must be allocated without races. An infeasible seed aborts loudly
-    (its assert names the cause) -- publishing is deliberate, so a failure is
-    surfaced, not swallowed."""
-    from publisher.publish import publish_piece
-
-    for seed in seeds:
-        published = publish_piece(
-            brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
-        )
-        _logger.info("published seed %d -> %s", seed, published.folder)
-    return 0
 
 
 def _assert_home_key(key: str) -> None:
@@ -272,74 +189,6 @@ def _build_parser() -> argparse.ArgumentParser:
              "the .ly is compiled but not kept",
     )
     return parser
-
-
-def _run_batch(
-    *, brief_dict: dict, seeds: list[int], args: argparse.Namespace,
-    humanise: str | None,
-) -> list[_SeedResult]:
-    """Compose the seed batch in parallel processes and return the per-seed rows.
-
-    Each seed is an independent, deterministic compose, so they run in separate
-    processes -- the batch uses every core with no shared GIL and per-seed output
-    is unchanged. One worker per seed, capped at the cpu count. A seed whose
-    compose raises is caught via its future's exception (L001: no try/except) and
-    reported as a failed row, so one dead seed never aborts the batch (#0030).
-    Futures are collected in submit order, so the dashboard keeps seed order."""
-    tasks: list[_SeedTask] = [
-        _SeedTask(
-            brief_dict=brief_dict, seed=seed, out=args.out,
-            tempo=args.tempo, bars=args.bars, humanise=humanise,
-        )
-        for seed in seeds
-    ]
-    requested: int = args.workers if args.workers > 0 else len(tasks)
-    workers: int = max(1, min(requested, len(tasks), os.cpu_count() or 1))
-    # Each seed-process fans its countersubject solves out over its own thread
-    # pool (countersubject._shared_cs_pool). Left unbounded, every process would
-    # size that pool to the full core count and the `workers` processes together
-    # would oversubscribe the machine many times over. Divide the cores across
-    # the processes so the CS pools sum to roughly the core count; the child
-    # reads this on import.
-    cores: int = os.cpu_count() or 1
-    os.environ["SERENDA_CS_SOLVE_WORKERS"] = str(max(1, cores // workers))
-    results: list[_SeedResult] = []
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        pending = [(task, pool.submit(_compose_seed, task)) for task in tasks]
-        for task, future in pending:
-            failure: BaseException | None = future.exception()
-            results.append(
-                _failed_row(task, failure) if failure is not None else future.result()
-            )
-    return results
-
-
-def _run_assembly(
-    *, occasion: str, brief_dict: dict, seeds: list[int], args: argparse.Namespace,
-    humanise: str | None,
-) -> int:
-    """Compose an assembly occasion (suite / partita) per seed: each seed is a
-    whole suite of movements in a shared home key (genre_taxonomy.md Phase 5). The
-    movements sequence through the assembly's data-driven list; the total
-    hard-fault count across every movement is the exit code."""
-    from assembly.suite_composer import compose_suite
-
-    home_key: str = str(brief_dict.get("home_key", "C"))
-    total_faults: int = 0
-    for seed in seeds:
-        suite = compose_suite(
-            occasion=occasion, home_key=home_key, seed=seed,
-            output_dir=args.out, tempo_bpm=args.tempo, humanise_profile=humanise,
-        )
-        for mvt in suite.movements:
-            errors: int = sum(1 for f in mvt.result.faults if f.severity == "error")
-            total_faults += errors
-            _logger.info(
-                "suite seed %d movement %d/%s: %d bars, %d notes, %d error(s) -> %s",
-                seed, mvt.index, mvt.occasion, mvt.result.plan.total_bars,
-                len(mvt.result.notes), errors, mvt.result.note_path,
-            )
-    return total_faults
 
 
 def main() -> int:

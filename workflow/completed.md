@@ -1,5 +1,27 @@
 # Completed
 
+## 2026-07-06 (23:25) — Findings batch: 128/130 wontfix; 140/133/139/122 done; 136 partial; 131 data-in
+
+Operator batch on s/findings-batch (external worktree).
+
+DONE + verified:
+- #0128, #0130 -> wontfix (rationale added).
+- #0140 -> split tools/compose.py into compose.py facade + compose_run.py sibling (under M008 cap); 16 compose_test green; live compose clean.
+- #0133 -> fugue_2 -> fugue rename (genre file, legality, formal_planner, ~8 test/tool refs, ~12 docs); full genre + brief evicted to tests/fixtures/genres/. --genre/--occasion fugue compose identically; 72+6 tests green.
+- #0139 -> descending-lament passacaglia seam parallel: root cause is the body->CADENCE seam (template cadence is seam-blind), NOT a cycle seam. Added ground_bass_walk._seam_safe_close (closing-note guard: final variation note kept off a bare perfect above the held bass). Shipped [1,7,6,5] as the passacaglia ground. 0 pp across 160 renders; 2 new falsifiable tests; variation_test 17 green.
+- #0122 -> vetoed the two unvetoed fortspinnung seats (walking-bass i0 + dialogue-answer stretch-opening) against the threaded prev vertical, D012 fallback. 5 falsifiable tests. Filed #0141 for the classic-broken-bass parallels (the real source of default-wrapper errors, out of #0122 scope).
+
+PARTIAL:
+- #0136 -> shipped passepied (3/8), loure (6/4), hornpipe (3/2) fault-clean (cadence templates for 3/8/6/8/6/4/3/2 + L006 3/2 broadening + presets + test). gigue (imitative-6/8 counterpoint + km-archetype perturbs 4/4) and canon (strict-imitation mode) remain OPEN.
+
+DATA-IN, EAR-GATE PENDING:
+- #0131 -> concert/concert_step interior dialogue followers sparse->held; accompaniment 8.2->7.6/bar, lead-coincidence 70%->62%; fault-neutral. Awaits operator audition.
+
+NOT DONE (documented open):
+- #0123 (per-lap texture variation -- needs lap-boundary threading through plan->textures) and #0134 (dance overlay -- 8-phase build; its F0086 byte-identity guard conflicts with the byte-identity-removal ruling).
+
+runtests.cmd NOT run (flagged). No commit -- awaiting operator approval.
+
 ## Scope & result
 - 73 files originally violated M008 (65 modules >80 SLOC, 72 functions >30 SLOC;
   worst: episode/solver_path.py 446 SLOC / _find_path 396).

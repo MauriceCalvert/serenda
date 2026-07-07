@@ -52,7 +52,7 @@ Raises `ValueError` from any step that fails validation.
 | genre   | default bars | minimum bars |
 |---------|-------------|--------------|
 | invention | 34 (v1_plan ruling 2: ~30-40) | 12 |
-| fugue_2   | 48          | 20           |
+| fugue   | 48          | 20           |
 
 ### `validate_plan_invariants(entries, episodes, cadences, total_bars, voice_count) -> None`
 

@@ -617,7 +617,7 @@ def main() -> None:
     print(f"Seed: {seed}")
 
     brief_dict: dict = {
-        "genre": "fugue_2",
+        "genre": "fugue",
         "seed": seed,
         "home_key": args.key,
         "affect": "Freude",

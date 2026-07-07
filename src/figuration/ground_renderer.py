@@ -131,6 +131,7 @@ def render_variation(
         mel_voice: _melody_pass(
             bars=bars, n=n, bar_length=bar_length, metre=metre, durs=durs,
             aim=aim, bass_midis=bass_midis, prev_seam=prev_seam,
+            is_final_cycle=cycle_index == n_cycles - 1,
             harmonic_grid=harmonic_grid, frame_key=frame_key,
             mel_inst=mel_inst, bass_inst=bass_inst, pos_midi=pos_midi,
         ),

@@ -58,7 +58,7 @@ occasions:
 
   # --- imitative ------------------------------------------------------------
   invention: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
-  fugue:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, preset: fugue_2}
+  fugue:     {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   fughetta:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   ricercar:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}
   capriccio: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}

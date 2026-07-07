@@ -42,14 +42,15 @@ NOTATION_OUTPUT: bool = os.environ.get("SERENDA_NOTATION") == "1"
 
 # Durations permitted in a cadence stamp on top of VALID_DURATIONS: the
 # cadential broadening of the final tonic to a full bar -- a dotted minim
-# (3/4 triple bar) or a semibreve (4/4). L006's VALID_DURATIONS is the
-# composition grid; these are the cadence-only broadenings (cadenza_composta,
+# (3/4 triple bar), a semibreve (4/4), or a dotted semibreve (3/2 -- the full bar
+# of the WIDE triple metres 6/4 and 3/2, finding #0136). L006's VALID_DURATIONS is
+# the composition grid; these are the cadence-only broadenings (cadenza_composta,
 # cadenza_grande, cadenza_finale land the tonic on a full bar). Hoisted here
 # from cadence_renderer (L002 minimal-scope-by-reach): the notation layer's
 # composed-duration universe and the cadence renderer's stamp gate share one
 # definition (A007).
 CADENCE_BROADENING_DURATIONS: frozenset[Fraction] = frozenset({
-    Fraction(3, 4), Fraction(1),
+    Fraction(3, 4), Fraction(1), Fraction(3, 2),
 })
 
 # Dead-band half-width (semitones) around the split point: a note this close

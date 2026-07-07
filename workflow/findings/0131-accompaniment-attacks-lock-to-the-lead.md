@@ -47,3 +47,24 @@ accompaniment attack DENSITY -- longer holds, single broken entries,
 pulse/walking reserved for moments that earn them -- composed, deterministic,
 per-texture data (A003), not a humaniser nudge and not displacement.
 Related same-evening measurement: ours 22 attacks/bar vs 846's 16.
+
+## Progress (data change IN, EAR-GATE pending)
+
+Applied the fewer-attacks direction to the shipped default forms (the genre's
+seed picks `concert`/`concert_step`, not `grand`): the two INTERIOR dialogue
+followers dropped `sparse` (2 attacks/chord) -> `held` (1) in
+`src/figuration/fortspinnung/forms.yaml`, so the accompaniment holds under the one
+running line instead of doubling its grid on every off-beat; `pulse` stays
+reserved for the lock (the arrival earns the drive). Composed, deterministic,
+per-texture DATA (A003) -- not a humaniser nudge, not displacement (the +1/32
+displacement was ear-rejected 2026-07-05).
+
+Measured effect (C/Am/C seeds 42/42/47): accompaniment attacks 8.2 -> 7.6 /bar;
+the share of accompaniment attacks landing on a lead attack (the "doubled-pluck
+accent") 70% -> 62%. Fault-neutral (no new errors; the residual `parallel_perfect`
+are the pre-existing classic-broken-bass ones filed as #0141). Total attacks
+21 -> 20 /bar -- the lead's running 16ths (~12.5/bar) are the prelude's defining
+surface and are intrinsic, so the accompaniment cannot fall to 846's 16-total
+without going threadbare. This is a CONSERVATIVE first step that reduces the
+elbows without gutting the texture. EAR-GATE: the operator auditions vs the
+2026-07-05 map and rules how much further to hold; kept OPEN pending that verdict.

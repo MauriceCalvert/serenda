@@ -293,10 +293,10 @@ def check_fugue_seed7_has_cadential_suspension() -> None:
     resolve) the finding requires, not a literal upper-voice 4-3 the fixed
     subject precludes."""
     brief, pair = _generate_pair(
-        genre="fugue_2", key="Cm", affect="Klage", seed=7,
+        genre="fugue", key="Cm", affect="Klage", seed=7,
     )
     susps: list[dict[str, Any]] = _suspensions(brief=brief, pair=pair)
-    _logger.info("fugue_2_Cm_7 suspensions: %s", susps)
+    _logger.info("fugue_Cm_7 suspensions: %s", susps)
     assert susps, (
         "the fugue's countersubject carries NO suspension -- the #0092 "
         "restoration did not reach the engraved output"

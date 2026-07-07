@@ -569,7 +569,7 @@ skeleton builder. This honours A003 (rules are data).
 
 | Family | Genres | Template location |
 |---|---|---|
-| Imitative | invention, fugue_2, ricercar, canzona | `Tier3_Design/templates/imitative.md` |
+| Imitative | invention, fugue, ricercar, canzona | `Tier3_Design/templates/imitative.md` |
 | Sectional | toccata, fantasia | `Tier3_Design/templates/sectional.md` |
 | Binary | minuet, gavotte, bourree, sarabande | `Tier3_Design/templates/binary.md` |
 | Cantus firmus | chorale | `Tier3_Design/templates/cantus_firmus.md` |

@@ -16,7 +16,7 @@ validated by invariants that are imitative *by definition* — every voice
 leads an entry, `entries >= voice_count`, stretto-iff-delay, last-cadence
 PAC ([formal_planner.py](../../src/planner/formal_planner.py)). The
 `genre` field only varies bar geometry (`GENRE_DEFAULT_BARS` /
-`GENRE_BARS_RANGE`); `invention`, `fugue_2`, `full` are the same machine
+`GENRE_BARS_RANGE`); `invention`, `fugue`, `full` are the same machine
 at three lengths. So whatever subject the planner is handed, the **form**
 is fixed before the subject is consulted. Every output is an invention of
 one flavour or another.

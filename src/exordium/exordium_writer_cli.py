@@ -32,12 +32,12 @@ _SHARED_OVERRIDES: dict = {
 
 
 def _generate_fugue_pair(seed: int, key: str) -> tuple[GeneratedSubjectPair, ResolvedBrief]:
-    """Generate once with fugue_2 (stricter: stretto=required, answer_interval=5),
+    """Generate once with fugue (stricter: stretto=required, answer_interval=5),
     producing the fifth answer and a CS validated against a fifth-answer stretto
     check. Returns the generated pair and its resolved brief."""
     from brief.brief_resolver import resolve
     fugue_brief_dict: dict = {
-        "genre": "fugue_2",
+        "genre": "fugue",
         "seed": seed,
         "home_key": key,
         **_SHARED_OVERRIDES,
@@ -161,7 +161,7 @@ def run_exordium(out: Path, key: str, seed: int, tempo: int) -> None:
     inv_brief: ResolvedBrief = _resolve_invention_brief(seed=seed, key=key)
     genre_pairs.append(("invention", octave_pair, inv_brief))
     # Fugue: fifth answer (pair as generated)
-    genre_pairs.append(("fugue_2", pair, fugue_brief))
+    genre_pairs.append(("fugue", pair, fugue_brief))
     _write_genre_demos(
         genre_pairs=genre_pairs, out=out, key=key, seed=seed, tempo=tempo)
     _write_cell_parade(

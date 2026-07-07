@@ -1,9 +1,9 @@
-"""Variation/ground model — chaconne (M3) falsifiable tests (CLAUDE.md).
+"""Variation/ground model -- chaconne (M3) falsifiable tests (CLAUDE.md).
 
 The variation invariant set ships fixtures it must REJECT: a plan with more
 than one structural cadence (a chaconne is continuous), one whose interior
 ground cycle does not state the whole ground, one whose final cycle is longer
-than the ground, and one with no ground cycles at all — the ground-recurrence
+than the ground, and one with no ground cycles at all -- the ground-recurrence
 + continuity contract the figuration set lacks. The end-to-end compose proves
 the defining properties: the ground bass recurs bit-identically every cycle
 while the upper voice's note budget BUILDS across the cycles (the chaconne's
@@ -53,7 +53,7 @@ def _fig(start_bar: int, bars: int) -> FigurationSpec:
 
 
 def check_variation_invariants_accept_ground_plan():
-    figs = _ground_spans(home_key="Am", total_bars=16)
+    figs = _ground_spans(home_key="Am", total_bars=16, ground=GROUND_DEGREES)
     validate_variation_invariants(
         figurations=figs, cadences=[_cad(16)], total_bars=16,
         ground_len=_GROUND_LEN,
@@ -76,7 +76,7 @@ def check_variation_invariants_reject_two_cadences():
 
 def check_variation_invariants_reject_short_interior_cycle():
     """An interior cycle that does not state the WHOLE ground breaks the
-    recurrence contract — must be rejected."""
+    recurrence contract -- must be rejected."""
     figs = [_fig(1, 3), _fig(4, 4), _fig(8, 4), _fig(12, 3)]  # 1-14, a 3-bar interior
     with pytest.raises(ValueError, match="state the whole ground"):
         validate_variation_invariants(
@@ -86,7 +86,7 @@ def check_variation_invariants_reject_short_interior_cycle():
 
 
 def check_variation_invariants_reject_overlong_cycle():
-    """A cycle longer than the ground is no ground statement — rejected."""
+    """A cycle longer than the ground is no ground statement -- rejected."""
     figs = [_fig(1, 4), _fig(5, 5)]  # 1-9, final span 5 bars > ground 4
     with pytest.raises(ValueError, match="longer than the ground"):
         validate_variation_invariants(
@@ -96,7 +96,7 @@ def check_variation_invariants_reject_overlong_cycle():
 
 
 def check_variation_invariants_reject_no_cycles():
-    """A piece that is all cadence and no ground is no chaconne — rejected."""
+    """A piece that is all cadence and no ground is no chaconne -- rejected."""
     with pytest.raises(ValueError, match="no ground cycles"):
         validate_variation_invariants(
             figurations=[], cadences=[_cad(2)], total_bars=2,
@@ -123,7 +123,7 @@ def check_density_for_cycle_builds_and_bounds():
 def check_ground_spans_tile_whole_cycles():
     """Whole ground cycles from bar 1; the final cycle is a prefix that hands
     its tail to the 2-bar cadence; each progression is the ground (prefix)."""
-    figs = _ground_spans(home_key="Am", total_bars=32)
+    figs = _ground_spans(home_key="Am", total_bars=32, ground=GROUND_DEGREES)
     assert figs[0].start_bar == 1
     # Contiguous coverage of bars 1..30 (32 - the 2-bar final cadence).
     covered = [b for f in figs for b in range(f.start_bar, f.start_bar + f.bars)]
@@ -135,6 +135,51 @@ def check_ground_spans_tile_whole_cycles():
     assert figs[-1].progression == GROUND_DEGREES[:figs[-1].bars]
 
 
+# --- the body->cadence seam guard (finding 0139) ----------------------------
+
+
+def check_seam_safe_close_dodges_a_bare_octave_close():
+    """The closing-note seam guard REJECTS a bare octave/unison/fifth above the
+    held ground bass (which lets the seam-blind cadence stamp complete a parallel
+    perfect) and moves it to an imperfect consonance; an already-imperfect close
+    is left untouched. Falsifiable: without the guard the octave close survives."""
+    from figuration._skeleton import key_pos_midi
+    from figuration.ground_bass_walk import _seam_safe_close
+
+    pos_midi = key_pos_midi(key="Am")
+    bass_pos = 21                       # some octave, ground root
+    bass_midi = pos_midi(bass_pos)
+    octave_close = bass_pos + 7         # a bare octave above the bass
+    assert (pos_midi(octave_close) - bass_midi) % 12 == 0, "fixture is a bare octave"
+    moved = _seam_safe_close(
+        final_pos=octave_close, bass_midi=bass_midi, base_pos=bass_pos,
+        prev_pos=None, inst_low=0, inst_high=127, pos_midi=pos_midi,
+    )
+    assert (pos_midi(moved) - bass_midi) % 12 not in (0, 7), (
+        "a bare octave/fifth close must be moved to an imperfect consonance"
+    )
+    third_close = bass_pos + 2          # already a third: left untouched
+    assert (pos_midi(third_close) - bass_midi) % 12 not in (0, 7)
+    assert _seam_safe_close(
+        final_pos=third_close, bass_midi=bass_midi, base_pos=bass_pos,
+        prev_pos=None, inst_low=0, inst_high=127, pos_midi=pos_midi,
+    ) == third_close
+
+
+def check_descending_lament_passacaglia_has_no_seam_parallel(tmp_path):
+    """The iconic descending lament ground (i-VII-VI-V) composes with NO parallel
+    perfect at the body->cadence seam. Falsifiable: before finding 0139's closing-
+    note guard this raised a parallel octave at the final variation->cadence seam
+    (deterministic per key: e.g. Am 67/55 -> 62/38)."""
+    res = compose(
+        brief_dict={"genre": "passacaglia", "home_key": "Am", "seed": 42,
+                    "ground": [1, 7, 6, 5]},
+        output_dir=tmp_path, total_bars=32, trace=False, humanise_profile=None,
+    )
+    pp = [f for f in res.faults if f.kind == "parallel_perfect"]
+    assert not pp, f"descending lament seam must be parallel-clean, got {pp}"
+
+
 # --- registry + performance -------------------------------------------------
 
 
@@ -143,7 +188,7 @@ def check_variation_model_registered_and_named():
 
 
 def check_variation_is_through_composed():
-    """The ground's recurrence is composition, not an A004 repeat — the piece
+    """The ground's recurrence is composition, not an A004 repeat -- the piece
     performs once (no reprises)."""
     class _Plan:
         total_bars = 32
@@ -189,11 +234,11 @@ def check_chaconne_composes_ground_with_zero_faults():
 
 
 def check_chaconne_ground_bass_recurs():
-    """The defining property: the ground bass is a FIXED substrate — every full
+    """The defining property: the ground bass is a FIXED substrate -- every full
     cycle states the identical bass DOWNBEAT roots (the harmony recurs intact).
     Falsifiable: a freely recomposed bass (or a per-cycle transposition) would
     differ between cycles. (The occasional beat-3 walk decorates the bar without
-    touching the downbeat root — see check_chaconne_bass_has_occasional_surprise.)"""
+    touching the downbeat root -- see check_chaconne_bass_has_occasional_surprise.)"""
     r = compose(
         brief_dict={"genre": "chaconne", "seed": 42, "home_key": "Am"},
         output_dir=None, trace=False, humanise_profile=None,
@@ -228,14 +273,14 @@ def check_chaconne_bass_has_occasional_surprise():
         if n.voice == 1 and int(n.onset / bl) + 1 <= body_bars
     )
     walked = [bar for bar, c in per_bar.items() if c >= 2]
-    assert walked, "the ground bass never walks — no surprise was emitted"
+    assert walked, "the ground bass never walks -- no surprise was emitted"
     assert len(walked) <= body_bars // _GROUND_LEN, (
-        f"the bass walks on {len(walked)} of {body_bars} bars — not occasional"
+        f"the bass walks on {len(walked)} of {body_bars} bars -- not occasional"
     )
 
 
 def check_chaconne_variation_surface_builds():
-    """The upper voice ANIMATES across the cycles — a late cycle carries more
+    """The upper voice ANIMATES across the cycles -- a late cycle carries more
     notes than the first (the terraced chaconne build). Falsifiable: a constant
     surface (the prelude failure mode) would carry equal counts."""
     r = compose(

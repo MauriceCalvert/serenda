@@ -85,7 +85,7 @@ def check_build_manifest_real_files() -> None:
 
 
 def check_manifest_dedup_across_groups_same_file() -> None:
-    m: dict = lab_core.build_manifest(affect="Klage", genre="fugue_2")
+    m: dict = lab_core.build_manifest(affect="Klage", genre="fugue")
     solver_ids: list[str] = [
         k["id"]
         for g in m["groups"]
@@ -303,7 +303,7 @@ def check_build_manifest_every_genre_loads() -> None:
     # Regression for #0082: the genre widget's curated subject_length_bars
     # knob is absent from figuration/variation genres by design. build_manifest
     # must omit it there, not abort — every genre must produce a manifest.
-    for genre in ("chaconne", "fugue_2", "full", "invention",
+    for genre in ("chaconne", "fugue", "invention",
                   "minuet", "prelude"):
         m: dict = lab_core.build_manifest(affect="Sehnsucht", genre=genre)
         assert m["groups"], f"{genre}: build_manifest produced no groups"
@@ -350,7 +350,7 @@ def check_archetype_applicable_tracks_composition_model() -> None:
     # _archetype_applicable directly so an unrelated MANUAL.md gap in
     # build_manifest cannot mask the grey wiring.
     assert lab_core._archetype_applicable(genre="invention") is True
-    assert lab_core._archetype_applicable(genre="fugue_2") is True
+    assert lab_core._archetype_applicable(genre="fugue") is True
     # The rejecting half: a non-imitative genre must come back inapplicable, or
     # the grey would never fire and the control would still offer a no-op.
     assert lab_core._archetype_applicable(genre="prelude") is False, "figuration"

@@ -5,7 +5,7 @@ severity: low
 scope: tools/compose.py
 rules: [M008]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # tools/compose.py exceeds the M008 module cap after the taxonomy CLI additions
@@ -34,3 +34,18 @@ path (`_run_assembly`) into a `compose_run.py` sibling; keep argument parsing +
 `_brief_dict_from_args` + `main` in `compose.py`. `compose_test.py` exercises
 `_brief_dict_from_args`/`_assert_home_key`, which stay, so the split is behaviour-
 preserving.
+
+## Resolution
+
+Split exactly as prescribed. `tools/compose_run.py` (new sibling) holds
+`_SeedTask`, `_SeedResult`, `_failed_row`, `_compose_seed`, `_run_batch`,
+`_run_publish`, `_run_assembly` plus the `from driver import compose` those need;
+`tools/compose.py` keeps the parser (`_build_parser`), the brief builder
+(`_brief_dict_from_args`/`_assert_home_key`), and `main`. The facade adds its own
+directory to `sys.path` (`_HERE`) so `from compose_run import ...` resolves both
+as a script (`python tools/compose.py`) and when the test imports `tools.compose`
+under pytest's `pythonpath = src .` (neither puts `tools/` on the path otherwise).
+
+Verified: `lawcheck_run.py` clean on both files (compose.py now under the M008
+module cap, was 134); `tests/compose_test.py` 16/16 green; a live
+`--genre minuet --home-key C --seed 42` composes 0 faults through the batch path.

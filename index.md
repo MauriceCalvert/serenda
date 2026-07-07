@@ -62,7 +62,7 @@ mentions do not count as consumers.
 | file | what it is | consumers | status |
 |---|---|---|---|
 | `invention.yaml` | Invention genre defaults: metre, subject length, journeys per mode, anacrusis (v1.2), archetype bias, instrument profile. | brief_resolver (by `{genre}.yaml`) | LIVE |
-| `fugue_2.yaml` | Fugue a 2 genre defaults (3-bar subjects, answer at the 5th, stretto required, 4-station journeys). Composes since v1.3 N5 (#0016). | brief_resolver | SELECTABLE |
+| `fugue.yaml` | Fugue a 2 genre defaults (3-bar subjects, answer at the 5th, stretto required, 4-station journeys). Composes since v1.3 N5 (#0016). | brief_resolver | SELECTABLE |
 
 ## data/exordia
 

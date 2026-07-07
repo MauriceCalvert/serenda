@@ -61,6 +61,8 @@ def render_dialogue_chord(
     solo: bool = False,
     follow_from: int | None = None,
     pin_from: int | None = None,
+    seam_bass: int | None = None,
+    seam_high: int | None = None,
 ) -> tuple[list[PeriodEvent], int | None, int | None, int, int | None]:
     """Both voices for one chord: the lead runs the figure in its register, the
     follower is a voice-led answer in the other. Returns ``(events, next_foll,
@@ -94,11 +96,18 @@ def render_dialogue_chord(
     lead_events = _place(mids, durs, onset, lead_voice)
     if solo:
         return lead_events, None, None, mids[0], mids[0] if low_leads else None
+    # The previous chord's vertical (voice 0 high = seam_high, voice 1 low =
+    # seam_bass) mapped to THIS chord's follower/lead registers, so the answer's
+    # stretch-opening seat is vetoed against the real seam even though the
+    # dialogue thread restarts at a swap (#0122).
+    seam_foll: int | None = seam_bass if foll_voice == 1 else seam_high
+    seam_lead: int | None = seam_high if lead_voice == 0 else seam_bass
     answer_events, next_foll, next_lead = render_answer(
         intensity=follower, pcs=pcs, reg=reg, anchor=foll_anchor, onset=onset,
         span=span, voice=foll_voice, lead_mids=mids, lead_durs=durs,
         prev_foll=prev_foll, prev_lead=prev_lead,
         pin_pc=pin_pc if is_high_lead else None,
+        seam_foll=seam_foll, seam_lead=seam_lead,
     )
     low_seat: int = mids[0] if low_leads else answer_events[0].midi
     return lead_events + answer_events, next_foll, next_lead, mids[0], low_seat

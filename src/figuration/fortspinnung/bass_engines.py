@@ -56,10 +56,21 @@ def _ladder(key_pc: int, mode: str, reg: RegisterProfile,
             if m % 12 in tones]
 
 
-def _seat(lad: list[int], pc: int, target: int) -> int:
+def _seat(lad: list[int], pc: int, target: int, veto=None) -> int:
+    """The ladder index of chord-tone ``pc`` nearest ``target``. With ``veto`` (a
+    predicate on the seat midi that is True when the seat completes a parallel
+    perfect against the lead across the chord seam, #0122), the nearest rung that
+    CLEARS the veto wins; if every rung of the pc parallels, the nearest stands
+    (D012 fallback -- the seat must sound the bass pc). ``veto`` None (or all-
+    paralleling) reproduces the bare nearest-target seat exactly."""
     rungs = [k for k, m in enumerate(lad) if m % 12 == pc]
     assert rungs, f"bass pc {pc} has no rung on the ladder {lad[:2]}..{lad[-1:]}"
-    return min(rungs, key=lambda k: (abs(lad[k] - target), k))
+    ordered = sorted(rungs, key=lambda k: (abs(lad[k] - target), k))
+    if veto is not None:
+        clean = [k for k in ordered if not veto(lad[k])]
+        if clean:
+            return clean[0]
+    return ordered[0]
 
 
 def _walk_indices(
@@ -130,7 +141,18 @@ def render_accompaniment(
         if next_bass_pc is not None:
             seats.add(next_bass_pc)
         lad = _ladder(key_pc, mode, reg, extra_pcs=frozenset(seats))
-        i0 = _seat(lad, pc, reg.bass_anchor if prev_walk is None else prev_walk)
+        # The seat is the first note of the chord: veto it against the previous
+        # chord's closing vertical (prev_lead over prev_bass) moving into
+        # (this chord's opening lead over the seat), so the walk's OPENING cannot
+        # complete a parallel perfect the way its interior moves already cannot
+        # (#0122). prev_bass is the true prior bass pitch for any preceding engine.
+        def _seat_parallels(m: int) -> bool:
+            if prev_lead is None or prev_bass is None:
+                return False
+            return is_parallel_perfect_pair(prev_lead, prev_bass, lead_mids[0], m)
+
+        i0 = _seat(lad, pc, reg.bass_anchor if prev_walk is None else prev_walk,
+                   veto=_seat_parallels)
         i1 = _seat(lad, pc if next_bass_pc is None else next_bass_pc, lad[i0])
         tiles = _tiles(onset, distribute(span, _WALK_NOTES))
         at = lead_sampler(lead_mids, lead_durs, onset)

@@ -72,7 +72,7 @@ for that family.
 
 | Document | Genres covered |
 |---|---|
-| `templates/imitative.md` | invention, fugue_2, ricercar, canzona |
+| `templates/imitative.md` | invention, fugue, ricercar, canzona |
 | `templates/sectional.md` | toccata, fantasia *(planned)* |
 | `templates/binary.md` | minuet, gavotte, bourree, sarabande *(planned)* |
 | `templates/cantus_firmus.md` | chorale *(planned)* |

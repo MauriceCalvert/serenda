@@ -141,11 +141,16 @@ forms:
     minor_tour: [[3, major], [4, minor], [5, minor]]
     head_top_band: [6, 12]
     head_distinct_band: [5, 9]
+    # #0131: the interior dialogue FOLLOWERS hold (1 attack/chord) rather than
+    # play `sparse` (2), so the accompaniment stops doubling the lead's grid on
+    # every off-beat -- Bach's device is FEWER attacks (held voices under the one
+    # running line), not displaced ones. pulse is reserved for the lock (the
+    # arrival earns the drive). EAR-GATE: re-audition vs the 2026-07-05 map.
     textures:
       - {intensity: held, chords_per_lead: 4}
       - {intensity: ornament, suspend: true}
-      - {intensity: sparse, chords_per_lead: 3}
-      - {intensity: sparse, chords_per_lead: 2}
+      - {intensity: held, chords_per_lead: 3}
+      - {intensity: held, chords_per_lead: 2}
       - {intensity: pulse, settle_to: held, solo_tail: 1}
 
   # The per-leg motor A/B candidate (prelude_refactor_plan.md root (i)): the
@@ -171,9 +176,10 @@ forms:
     minor_tour: [[3, major], [4, minor], [5, minor]]
     head_top_band: [6, 12]
     head_distinct_band: [5, 9]
+    # #0131: interior dialogue followers hold (see the `concert` note above).
     textures:
       - {intensity: held, chords_per_lead: 4}
       - {intensity: ornament, suspend: true}
-      - {intensity: sparse, chords_per_lead: 3, engine: descending_step}
-      - {intensity: sparse, chords_per_lead: 2}
+      - {intensity: held, chords_per_lead: 3, engine: descending_step}
+      - {intensity: held, chords_per_lead: 2}
       - {intensity: pulse, settle_to: held, solo_tail: 1}

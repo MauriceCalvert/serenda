@@ -2,10 +2,10 @@
 id: 122
 slug: seam-parallel-perfects-unvetoed-seats
 severity: low
-scope: src/figuration/fortspinnung/answer.py, bass_engines.py, period.py (PeriodThreads)
+scope: src/figuration/fortspinnung/answer.py, bass_engines.py, dialogue.py, period.py
 rules: [D013, D012]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # Parallel perfects at seams: seat choices are not D013-vetoed
@@ -48,3 +48,37 @@ The seam scan counts drop to ~0 on the shipped maps; reject fixture = a
 crafted lead whose re-seat leaps an octave-equivalent of the next bass note
 (today's repro offsets), which the vetoed seat must dodge or the un-vetoed
 seat reproduces.
+
+## Resolution
+
+Both named seats now carry the D013 veto, with the D012 nearest-target fallback
+(byte-identical to the former seat when the seam is unknown or every rung
+parallels):
+
+- **Walking-bass seat** (`bass_engines._seat` gained a `veto` predicate; the
+  walking branch of `render_accompaniment` vetoes `i0` against the previous
+  chord's vertical `prev_lead`/`prev_bass` moving into `(lead_mids[0], seat)`).
+- **Dialogue-answer stretch-opening seat** (`answer._seat_answer`, new): the
+  stretch's first follower note is vetoed against the real seam vertical even
+  though the dialogue thread restarts melodically at a swap. The seam vertical is
+  threaded `period.render_chord` -> `dialogue.render_dialogue_chord` (mapped to
+  the follower/lead registers by voice) -> `render_answer(seam_foll, seam_lead)`.
+  The prelude planner already threads the previous chord's `(prev_lead, prev_bass)`
+  via `_boundary_pitches`, so no new PeriodThreads field was needed.
+
+Falsifiable fixtures shipped in `tests/fortspinnung_seat_veto_test.py` (5): each
+seat DODGES a crafted seam parallel (nearest rung parallels, a farther legal rung
+does not) and falls back to the bare nearest seat with no seam / when all rungs
+parallel. Reverting either veto re-fails its dodge test.
+
+Verified: the dialogue-answer shipped config (`prelude` + `figure_trading`) is
+parallel-clean across 32 renders (8 keys x 4 seeds); the 36 in-scope
+fortspinnung/dialogue/walking tests stay green; lawcheck clean on all touched
+files.
+
+**Out of scope (new finding #0141).** The default `--genre fortspinnung` still
+throws `parallel_perfect` errors, but from a THIRD source #0122 does not cover:
+the classic broken/sparse STATIC bass in `bass.py` (`render_bass` /
+`_broken_pitches`), whose descending arpeggio parallels the lead figure at
+interior steps (not a seat). Filed as #0141 with the repro; the same select-among-
+legal veto applies there, ear-gated on the "great, intense" broken texture.

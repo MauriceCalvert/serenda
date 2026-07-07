@@ -29,7 +29,7 @@ _AFFECTS: tuple[str, ...] = (
     "freude", "full", "klage", "majestaet", "sehnsucht",
     "seufzer", "stolz", "zaertlichkeit", "zorn",
 )
-_GENRES: tuple[str, ...] = ("fugue_2", "full", "invention")
+_GENRES: tuple[str, ...] = ("fugue", "invention")
 
 # The retired generic scan fallback that mislabelled six knobs.
 _OLD_FALLBACK: str = (

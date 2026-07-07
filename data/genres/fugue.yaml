@@ -1,8 +1,8 @@
-name:                fugue_2
+name:                fugue
 # Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3): the fugue occasion over
-# the imitative Form, dialogue surface. The preset keeps the name `fugue_2` until
-# Phase 3 drops the Forces suffix (voice count is voice_count, not the name); the
-# occasion is already `fugue`. Idiom inert on imitative -- byte-identical.
+# the imitative Form, dialogue surface. The Forces suffix is dropped (voice count
+# is voice_count, not the name); the occasion is `fugue` and the preset is now
+# `fugue` too (#0133). Idiom inert on imitative -- byte-identical.
 occasion:            fugue
 form:                imitative
 idiom:               dialogue

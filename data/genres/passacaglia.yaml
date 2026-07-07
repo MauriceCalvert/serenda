@@ -6,15 +6,16 @@ name:                passacaglia
 # in the passacaglia's slow triple time.
 occasion:            passacaglia
 form:                variation
-# The passacaglia's recurring BASS ground: i - iv - VII - V, a moving bass line
-# ending on the dominant (where the chaconne uses the returning harmonic ground
-# i - iv - V - i). One root degree per bar; the variation model lays this same
-# substrate every cycle while the upper voice is freshly composed. This ground is
-# in the "realises clean" repertoire (25/25 across the key/seed sweep, like the
-# gait's progression cycles); the iconic descending lament tetrachord (1-7-6-5)
-# stresses the cycle-seam parallel avoidance and awaits a renderer refinement
-# (finding 0139).
-ground:              [1, 4, 7, 5]
+# The passacaglia's recurring BASS ground: i - VII - VI - V, the ICONIC descending
+# lament tetrachord (Dido's Lament, the Crucifixus) -- a stepwise bass falling to
+# the dominant, where the chaconne uses the returning harmonic ground i - iv - V - i.
+# One root degree per bar; the variation model lays this same substrate every cycle
+# while the upper voice is freshly composed. The lament's cycle->cadence seam
+# (its bar-30 close abuts the template PAC stamp) is kept parallel-clean by the
+# closing-note seam guard (ground_bass_walk._seam_safe_close, finding 0139): fault-
+# clean across the key/seed sweep. The former returning ground [1, 4, 7, 5] also
+# stays clean under the guard.
+ground:              [1, 7, 6, 5]
 humanisation_intensity: 0.5
 tempo:               96
 default_affect:      Klage

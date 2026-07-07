@@ -99,6 +99,27 @@ def _choose_rung(cands: list[int], foll_prev: int, lead_prev: int, lead_now: int
     return best
 
 
+def _seat_answer(
+    cands: list[int], anchor: int,
+    seam_lead: int | None, seam_foll: int | None, lead_now: int,
+) -> int:
+    """The stretch-OPENING follower seat: the rung nearest the anchor, but dodging
+    a parallel perfect against the previous chord's vertical across the stretch
+    seam (#0122). The dialogue answer restarts melodically at a swap, so
+    ``prev_foll``/``prev_lead`` are reset -- but the D013 parallel is a physical
+    constraint that still spans the seam, so the seat is vetoed against the real
+    previous vertical (``seam_lead`` over ``seam_foll``) threaded from the prior
+    chord. Falls back to the bare nearest-anchor rung when the seam is unknown or
+    every rung parallels (D012) -- byte-identical to the former seat there."""
+    ordered = sorted(cands, key=lambda m: (abs(m - anchor), m))
+    if seam_lead is not None and seam_foll is not None:
+        clean = [m for m in ordered
+                 if not is_parallel_perfect_pair(seam_lead, seam_foll, lead_now, m)]
+        if clean:
+            return clean[0]
+    return ordered[0]
+
+
 def render_answer(
     *,
     intensity: str,
@@ -113,6 +134,8 @@ def render_answer(
     prev_foll: int | None,
     prev_lead: int | None,
     pin_pc: int | None = None,
+    seam_foll: int | None = None,
+    seam_lead: int | None = None,
 ) -> tuple[list[PeriodEvent], int, int]:
     """The follower's events under one chord as a voice-led echo of the lead,
     plus the (follower_midi, lead_midi) at its last note for threading into the
@@ -142,7 +165,7 @@ def render_answer(
                 f"or fix the engine's bass degree"
             )
         if foll_prev is None or lead_before is None:
-            rung = min(cands, key=lambda m: (abs(m - anchor), m))
+            rung = _seat_answer(cands, anchor, seam_lead, seam_foll, lead_now)
         else:
             rung = _choose_rung(cands, foll_prev, lead_before, lead_now)
         events.append(PeriodEvent(t, d, rung, voice))
