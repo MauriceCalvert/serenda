@@ -24,8 +24,8 @@
 # ---------------------------------------------------------------------------
 forms:
   figuration:
-    legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, arpeggio,
-                   scalar, dialogue, pedal, suspension_chain, batterie]
+    legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, scalar,
+                   dialogue, pedal, suspension_chain, batterie]
   imitative:
     legal_idioms: [dialogue, fortspinnung]
   periodic:

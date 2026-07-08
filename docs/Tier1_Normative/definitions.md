@@ -434,7 +434,6 @@ The surface manner — the Idiom axis. Closed vocabulary `VALID_IDIOMS`
 | Value | Description | Status |
 |---|---|---|
 | `fortspinnung` | Woven odd-note run (the tower; wandering mined head) | [live] |
-| `arpeggio` | Fixed broken-chord cell over a held dyad (the tower; BWV 846) | [live] |
 | `broken_chord` | Arpeggiated chord tones (brisé) | [live] |
 | `chromatic` | Chromatic lower-neighbour figuration | [live] |
 | `walking_bass` | Stepwise running lead line | [live] |
@@ -445,7 +444,7 @@ The surface manner — the Idiom axis. Closed vocabulary `VALID_IDIOMS`
 | `suspension_chain` | Durezze e ligature (suspension chain) | [planned] |
 | `batterie` | Broken-octave hammering | [planned] |
 
-The `[live]` idioms are the tower pair (`fortspinnung`, `arpeggio`), the
+The `[live]` idioms are the tower idiom (`fortspinnung`), the
 figure-engine idioms in `IDIOM_FIGURE_FAMILY` (`broken_chord`, `chromatic`,
 `walking_bass`, `scalar`), and the imitative / periodic defaults (`dialogue`,
 `chordal`); the rest are legal vocabulary whose figure realisation is partial

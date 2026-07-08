@@ -26,8 +26,7 @@ LEGALITY_PATH = TAXONOMY_DIR / "legality.yaml"
 # These are the CLI --idiom values and the genre-YAML `idiom:` keys. A closed
 # set so an unknown idiom is a hard error at resolution, not a silent miss.
 VALID_IDIOMS: frozenset[str] = frozenset({
-    "fortspinnung",       # woven odd-note run (the tower, wandering mined head)
-    "arpeggio",           # fixed broken-chord cell over a held dyad (the tower, BWV 846)
+    "fortspinnung",       # woven odd-note run (the tower)
     "broken_chord",       # arpeggiated chord tones (brise)
     "chromatic",          # chromatic lower-neighbour figuration
     "walking_bass",       # a stepwise running lead line
@@ -44,19 +43,6 @@ VALID_IDIOMS: frozenset[str] = frozenset({
 # own composition_model (genre_pluralism.md S6). Named so the figuration model's
 # idiom dispatch and the resolver reference one spelling.
 FORTSPINNUNG_IDIOM: str = "fortspinnung"
-
-# The 846 fixed-arpeggio idiom (Reddit-feedback build 2026-07-07): also a TOWER
-# idiom, but it selects the `arpeggio` prelude form (a fixed broken-chord cell
-# over a held dyad, with a dominant-pedal climax) instead of the wandering mined
-# head. Named so the figuration model's idiom dispatch and the FortspinnungModel's
-# form selection reference one spelling.
-ARPEGGIO_IDIOM: str = "arpeggio"
-
-# The idioms the figuration Form delegates to the self-contained prelude TOWER
-# (FigurationModel._idiom_delegate) rather than the shared figure engine. Both
-# route to the FortspinnungModel; they differ in the prelude FORM the model picks
-# (fortspinnung -> the seed-picked concert pool; arpeggio -> the 846 form).
-TOWER_IDIOMS: frozenset[str] = frozenset({FORTSPINNUNG_IDIOM, ARPEGGIO_IDIOM})
 
 # Idioms the figuration Form renders through the existing figure engine, mapped
 # to the `figure_family` the figuration renderer already realises (Phase 2). An

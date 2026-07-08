@@ -15,10 +15,10 @@ from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
 from figuration.fortspinnung.textures import LegTexture
 
 _GRAIN_NAMES: dict[str, Fraction] = {"1/16": Fraction(1, 16), "1/8": Fraction(1, 8)}
-_FIGURE_KEYS: frozenset[str] = frozenset({"slots", "notes", "grain", "moves", "gain", "start"})
+_FIGURE_KEYS: frozenset[str] = frozenset({"slots", "notes", "grain", "moves", "gain"})
 _TEXTURE_KEYS: frozenset[str] = frozenset(
     {"intensity", "chords_per_lead", "solo_tail", "settle_to", "suspend",
-     "engine", "figure", "accel_to", "accel_at"})
+     "engine", "figure", "accel_to"})
 _REQUIRED_FORM_KEYS: frozenset[str] = frozenset(
     {"register", "engine", "major_tour", "minor_tour", "textures"})
 _OPTIONAL_FORM_KEYS: frozenset[str] = frozenset(
@@ -52,10 +52,7 @@ def parse_figure(form: str, raw: object) -> StepFigure:
         moves = tuple(moves_raw)
     gain = raw.get("gain", 1)
     assert isinstance(gain, int), f"form {form!r}: figure 'gain' must be an int, got {gain!r}"
-    start = raw.get("start", 0)
-    assert isinstance(start, int), f"form {form!r}: figure 'start' must be an int, got {start!r}"
-    return StepFigure(grain=_GRAIN_NAMES[grain], notes=notes, slots=slots, moves=moves,
-                      gain=gain, start=start)
+    return StepFigure(grain=_GRAIN_NAMES[grain], notes=notes, slots=slots, moves=moves, gain=gain)
 
 
 def parse_texture(form: str, raw: object) -> tuple[LegTexture, str | None]:
@@ -93,13 +90,9 @@ def parse_texture(form: str, raw: object) -> tuple[LegTexture, str | None]:
         load_engine(engine)   # fail fast if the per-leg engine is undefined
     figure = CLASSIC if "figure" not in raw else parse_figure(form, raw["figure"])
     accel_to = None if "accel_to" not in raw else parse_figure(form, raw["accel_to"])
-    accel_at = raw.get("accel_at")
-    assert accel_at is None or isinstance(accel_at, int), (
-        f"form {form!r}: 'accel_at' must be an int, got {accel_at!r}"
-    )
     texture = LegTexture(intensity=intensity, chords_per_lead=cpl, solo_tail=solo_tail,
                          figure=figure, accel_to=accel_to, settle_to=settle_to,
-                         suspend=suspend, accel_at=accel_at)
+                         suspend=suspend)
     return texture, engine
 
 

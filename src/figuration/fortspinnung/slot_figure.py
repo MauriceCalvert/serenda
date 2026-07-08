@@ -27,23 +27,17 @@ _RAW_PER_STEP: int = 10   # mined intervals are tenths of a diatonic degree
 
 @dataclass(frozen=True)
 class StepFigure:
-    """One chord's figure realisation. ``notes`` is the STATEMENT/FRAGMENT switch on
-    the slot rider (ride_slots): None = the WHOLE head STATED with its own
-    distinctive rhythm (the memorable Vordersatz); an int = a spun FAST FRAGMENT of
-    that many notes tiled at the uniform ``grain`` (fortspinnung's quick short cell),
-    the hook's rhythm discarded. ``start`` offsets the fragment's contour window into
-    the head (walk ``head.intervals_raw[start:start+notes-1]``), so a form can spin a
-    characteristic slice of the hook rather than always its head. ``slots=False`` is
-    the classic running-16th full-head walk. ``moves`` (raw tenths-of-a-degree) is an
-    optional CONTOUR-FAMILY pattern that REPLACES the head's own contour -- e.g.
-    (20, 20, 20) is the 846 straight-up arpeggio. ``gain`` widens the slot magnitude."""
+    """One chord's figure realisation: note value, head-note count (None =
+    the full head), rider (slots=False = the classic 16th walk), and an
+    optional CONTOUR-FAMILY move pattern ``moves`` (raw tenths-of-a-degree)
+    that replaces the head's own moves -- e.g. (20, 20, 20) is the 846
+    straight-up arpeggio, the first family of the figuration grammar."""
 
     grain: Fraction = Fraction(1, 16)
     notes: int | None = None
     slots: bool = False
     moves: tuple[int, ...] | None = None
     gain: int = 1
-    start: int = 0
 
     def __post_init__(self) -> None:
         assert self.grain in _GRAINS, f"figure grain must be one of {_GRAINS}, got {self.grain}"
@@ -62,10 +56,6 @@ class StepFigure:
         assert self.gain == 1 or self.slots, (
             "gain only shapes the magnitude (slot) rider; the classic rider has no gain"
         )
-        assert self.start >= 0, f"figure start must be >= 0, got {self.start}"
-        assert self.start == 0 or (self.slots and self.notes is not None), (
-            "a start window offsets a bounded slot FRAGMENT -- set slots=True and notes=N"
-        )
 
 
 CLASSIC: StepFigure = StepFigure()
@@ -73,21 +63,12 @@ CLASSIC: StepFigure = StepFigure()
 
 def figure_span(fig: StepFigure, head: HeadGesture) -> Fraction:
     """The whole-note span one chord occupies under ``fig`` -- the harmonic
-    rhythm follows the figure (grammar axis 2). A figure that RIDES THE HEAD
-    (no ``moves`` contour override -- CLASSIC and slots-without-moves) takes the
-    head's OWN per-note rhythm, so a head with a distinctive (non-uniform)
-    rhythm -- a longer anchor note among the runs, the memorable Vordersatz
-    profile -- reaches the surface. A spun FRAGMENT (``notes`` set) or a fixed
-    ``moves`` cell instead tiles the uniform ``grain`` (the fast fortspinnung cell).
-    For an all-16th head (the mined vocabulary) ``sum(head.rhythm[:n]) == grain * n``,
-    so every shipped form is byte-identical."""
+    rhythm follows the figure (grammar axis 2)."""
     n = len(head.rhythm) if fig.notes is None else fig.notes
-    assert fig.moves is not None or fig.start + n <= len(head.rhythm), (
-        f"figure window [{fig.start}:{fig.start + n}] exceeds the {len(head.rhythm)}-note head"
+    assert fig.moves is not None or n <= len(head.rhythm), (
+        f"figure wants {n} notes; the head has {len(head.rhythm)}"
     )
-    if fig.moves is not None or fig.notes is not None:
-        return fig.grain * n
-    return sum(head.rhythm[:n], Fraction(0))
+    return fig.grain * n
 
 
 def _dist(iv: int, gain: int) -> int:
@@ -133,7 +114,6 @@ def _passing_ok(lad: list[int], pcs: frozenset[int], moves: tuple[int, ...],
 def ride_slots(
     head: HeadGesture, *, key_pc: int, mode: str, pcs: frozenset[int],
     anchor: int, reg: RegisterProfile, fig: StepFigure,
-    follow_from: int | None = None, bass_pc: int | None = None,
 ) -> tuple[list[int], list[Fraction]]:
     """The figure's ``fig.notes`` notes on the DIATONIC ladder at
     ``fig.grain``: magnitude-respecting moves (``|raw| / 10`` scale steps times
@@ -142,11 +122,8 @@ def ride_slots(
     tessitura), strong slots and the final note forced onto chord tones in the
     move's own direction, weak slots admitting isolated stepwise
     passing/neighbour tones. The moves are the head's own, or the figure's
-    contour-family pattern (``fig.moves``) when set. The seat is the chord tone
-    nearest the anchor -- or, on a ``follow`` step (``follow_from`` set = the exact
-    diatonic step below the previous seat, scale.step_below), the chord tone
-    nearest THAT, so a spun fragment TRANSPOSES one true degree down per chord: the
-    rosalia/sequence, matching figure.ride_figure's own follow seat."""
+    contour-family pattern (``fig.moves``) when set. The seat is the chord
+    tone nearest the anchor."""
     assert fig.slots, "ride_slots renders slot figures; CLASSIC rides figure.ride_figure"
     scale = frozenset(scale_pcs(key_pc, mode))
     assert pcs <= scale, f"chord {sorted(pcs)} is not diatonic in {key_pc}/{mode}"
@@ -156,27 +133,13 @@ def ride_slots(
         f"no chord tone of {sorted(pcs)} within the ladder at anchor {anchor}"
     )
     n = len(head.rhythm) if fig.notes is None else fig.notes
-    assert fig.moves is not None or fig.start + n <= len(head.rhythm), (
-        f"figure window [{fig.start}:{fig.start + n}] exceeds the {len(head.rhythm)}-note head"
+    assert fig.moves is not None or n <= len(head.rhythm), (
+        f"figure wants {n} notes; the head has {len(head.rhythm)}"
     )
-    target: int = anchor if follow_from is None else follow_from
-    # The seat: the chord tone nearest the target that is IMPERFECT against the bass
-    # (interval class NOT a unison/octave or a 5th) when the bass is known -- so the
-    # boundary vertical at every chord change is imperfect and two consecutive chords
-    # can never form a parallel perfect (the imperfect-endpoint invariant, prevention
-    # not repair). Falls back to the nearest chord tone if no imperfect one is in reach.
-    seats: list[int] = [k for k, m in enumerate(lad) if m % 12 in pcs]
-    if bass_pc is not None:
-        imperfect = [k for k in seats if (lad[k] - bass_pc) % 12 not in (0, 7)]
-        seats = imperfect or seats
-    idx: int = min(seats, key=lambda k: (abs(lad[k] - target), k))
+    idx: int = min((k for k, m in enumerate(lad) if m % 12 in pcs),
+                   key=lambda k: (abs(lad[k] - anchor), k))
     mids: list[int] = [lad[idx]]
-    # The contour: a fixed ``moves`` cell, else the head's own contour -- windowed
-    # by ``start`` for a spun fragment (walk the slice head.intervals_raw[start:start+n-1]).
-    moves: tuple[int, ...] = (
-        fig.moves if fig.moves is not None
-        else head.intervals_raw[fig.start: fig.start + n - 1]
-    )
+    moves: tuple[int, ...] = head.intervals_raw[: n - 1] if fig.moves is None else fig.moves
     for j, iv in enumerate(moves, start=1):
         d = (iv > 0) - (iv < 0)
         dist = _dist(iv, fig.gain)
@@ -185,10 +148,4 @@ def ride_slots(
             tgt = _chord_ward(lad, pcs, tgt, d)
         idx = tgt
         mids.append(lad[idx])
-    # Durations: a fixed ``moves`` cell OR a spun FRAGMENT (``notes`` set) tiles the
-    # uniform grain -- the fast fortspinnung cell, the hook's rhythm discarded; a full
-    # head STATEMENT (``notes`` None) keeps the head's OWN distinctive rhythm (an
-    # all-16th head is unchanged, head.rhythm[:n] == [grain]*n). Matches figure_span.
-    fragment: bool = fig.moves is not None or fig.notes is not None
-    durs = [fig.grain] * n if fragment else list(head.rhythm[:n])
-    return mids, durs
+    return mids, [fig.grain] * n

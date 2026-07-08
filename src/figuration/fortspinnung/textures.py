@@ -87,18 +87,8 @@ class LegTexture:
     accel_to: StepFigure | None = None
     settle_to: str | None = None
     suspend: bool = False
-    # A FIXED statement-prefix length: switch figure->accel_to after this many
-    # chords instead of at the leg midpoint (so the Vordersatz statement stays
-    # short while the spinning grows with the rounds). None = the midpoint default.
-    accel_at: int | None = None
 
     def __post_init__(self) -> None:
-        assert self.accel_at is None or self.accel_at >= 1, (
-            f"accel_at must be >= 1 statement chord before the switch, got {self.accel_at}"
-        )
-        assert self.accel_at is None or self.accel_to is not None, (
-            "accel_at sets WHEN the figure switches to accel_to -- it needs accel_to set"
-        )
         trading = self.chords_per_lead is not None
         allowed = FOLLOWER_INTENSITIES if trading else STATIC_INTENSITIES
         assert self.intensity in allowed, (
@@ -144,13 +134,10 @@ def leg_marks(
         leads = [lead_is_high(j, tx.chords_per_lead) for j in range(leg_len)]
     else:
         leads = _swap_leads(leg_len, g0, lock_start, tx.chords_per_lead, rng)
-    # The figure switches to accel_to after a FIXED accel_at chords (a short
-    # statement prefix) when set, else at the leg midpoint.
-    accel_j: int = leg_len // 2 if tx.accel_at is None else min(tx.accel_at, leg_len)
     return [(tx.intensity if tx.settle_to is None or j < leg_len // 2 else tx.settle_to,
              None if leads is None else leads[j],
              j >= leg_len - tx.solo_tail,
-             tx.figure if tx.accel_to is None or j < accel_j else tx.accel_to,
+             tx.figure if tx.accel_to is None or j < leg_len // 2 else tx.accel_to,
              None if not tx.suspend or j == leg_len - 1   # never the bend/last step
              else ("anchor" if j % 2 == 0 else "hold"))
             for j in range(leg_len)]

@@ -140,8 +140,7 @@ def render_chord(
                 st.pedal.octave, st.pedal.octave_since, reg)
         if fig.slots:
             mids, durs = ride_slots(head, key_pc=key_pc, mode=mode, pcs=pcs,
-                                    anchor=anchor, reg=reg, fig=fig, bass_pc=this_bass_pc,
-                                    follow_from=follow_target(step.follow, key_pc, mode, st.lead.prev_seat))
+                                    anchor=anchor, reg=reg, fig=fig)
         else:
             mids, durs = ride_figure(
                 head, pcs, anchor, reg,

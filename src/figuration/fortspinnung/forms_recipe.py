@@ -67,25 +67,6 @@ class PreludeForm:
         return (home, *(Key(degree_pc(home.pc, home.mode, d), m)
                         for d, m in self.tour(home.mode)))
 
-    @property
-    def is_head_driven(self) -> bool:
-        """True iff some leg renders the mined HEAD -- a dialogue leg (its
-        carrier-swap answer rides the classic head surface) or a static leg
-        whose figure rides the head (a classic/magnitude rider, NOT a fixed
-        ``moves`` cell that replaces the head). A form with no head-driven leg
-        (every static leg a fixed ``moves`` cell, no dialogue -- the 846
-        ``arpeggio`` form) fixes its figure entirely, so its head is a
-        gate-bypass token, not musical material: ``head_riders`` (and thus
-        ``gated_head``) has nothing to judge, and the composer supplies an
-        explicit head instead."""
-        for tx in self.textures:
-            if tx.chords_per_lead is not None:
-                return True
-            for f in (tx.figure, tx.accel_to):
-                if f is not None and f.moves is None:
-                    return True
-        return False
-
     def head_riders(self) -> tuple[StepFigure, ...]:
         """The distinct riders the legs render the HEAD under -- every rider the
         head-gate must judge a candidate through, so score = render per leg
