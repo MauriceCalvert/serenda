@@ -1,10 +1,10 @@
 """Engrave a composed piece to a LilyPond PDF, branded "Serenda" + a date.
 
 The engine's notation edge (``output.engrave.engrave_score``) writes a ``.ly``
-and ``.musicxml``; it never compiles a PDF. The publisher does: it engraves the
-SAME composed score to a throwaway ``.ly`` (with the publisher's own header
-credit and Roman-month date), compiles it to PDF with the installed LilyPond
-binary, keeps the ``.musicxml`` as generator output, and discards the ``.ly``
+and a compressed ``.mxl``; it never compiles a PDF. The publisher does: it
+engraves the SAME composed score to a throwaway ``.ly`` (with the publisher's own
+header credit and Roman-month date), compiles it to PDF with the installed
+LilyPond binary, keeps the ``.mxl`` as generator output, and discards the ``.ly``
 (it lives only in a temp dir). Edge IO (A008): defensive, throws when LilyPond
 is absent or the compile fails.
 """
@@ -46,12 +46,12 @@ def engrave_pdf(
     *,
     result: object,
     out_pdf: Path,
-    out_musicxml: Path,
+    out_mxl: Path,
     composer: str,
     composed_on: str,
 ) -> Path:
     """Engrave ``result`` (a driver.ComposeResult) to ``out_pdf`` and copy the
-    engraved MusicXML to ``out_musicxml``. The ``.ly`` is not kept.
+    engraved compressed MusicXML to ``out_mxl``. The ``.ly`` is not kept.
 
     ``result`` must carry the resolved inputs (brief/scoring/tempo) the engine
     surfaces; ``composer``/``composed_on`` become the header credit and date."""
@@ -63,7 +63,7 @@ def engrave_pdf(
     out_pdf.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         stem: Path = Path(tmp) / "score"
-        musicxml_path, ly_path = engrave_score(
+        mxl_path, ly_path = engrave_score(
             notes=result.notes,
             grid=result.plan.harmonic_grid,
             brief=result.brief,
@@ -88,5 +88,5 @@ def engrave_pdf(
         )
         out_pdf.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pdf_tmp, out_pdf)
-        shutil.copyfile(musicxml_path, out_musicxml)
+        shutil.copyfile(mxl_path, out_mxl)
     return out_pdf

@@ -159,7 +159,7 @@ instruments are handled at output time only. Valid range:
 
 ---
 
-## 9. Key String Convention
+## 9. Key String and Accidental Convention
 
 ```
 Major: uppercase root + optional accidental  →  "C", "G", "F#", "Bb"
@@ -167,6 +167,30 @@ Minor: lowercase root + accidental + "m"     →  "Am", "Em", "F#m", "Bbm"
 ```
 
 Sharps: `#`. Flats: `b`. No double accidentals. No spaces.
+
+### Sharp / flat spelling (operator ruling 2026-07-08)
+
+Three tiers, kept distinct to avoid confusion:
+
+1. **Internal (engine default).** When a spelling is chosen with no musical
+   context forcing it, the engine uses the **sharp** side — `D#`, never `Eb`.
+   One canonical default keeps internal reasoning unambiguous. Pitches
+   themselves are spelling-agnostic MIDI integers (§8); this governs the *names*
+   the engine picks (raised degrees, neutral targets), not a named flat key,
+   which keeps its own spelling (`Eb` major is `Eb`, not `D#`).
+2. **Engraved output.** Spelling is **enharmonic — decided by musical context**:
+   `D♯` when the pitch is a *raised* scale degree, `E♭` when it is a *lowered*
+   one; a flat key signature spells its accidentals with flats. This is what
+   `output/spelling.py` already does — the letter comes from the note's degree in
+   the local key, the alter is the folded offset, and a rising chromatic takes
+   the sharp side (notation_output.md S4.1).
+3. **Glyphs.** In **output and documents**, show accidentals as the Unicode
+   musical signs **♯** (U+266F), **♭** (U+266D), **♮** (U+266E) — not ASCII
+   `#`/`b`. In **code**, ASCII only (laws.md L019): write key strings with
+   `#`/`b`, and produce a rendered glyph from its code point (U+266F / U+266D /
+   U+266E) via a unicode escape, never the literal glyph in source. Machine-parsed
+   text formats (the `.note` header/columns, MusicXML / LilyPond source) keep
+   their native ASCII encodings.
 
 ---
 
@@ -318,21 +342,113 @@ Emotional character (German Affektenlehre). Each has a YAML file in
 | `Stolz` | Pride, confident bearing | [live] |
 | `Zaertlichkeit` | Tenderness, intimate affection | [live] |
 | `Zorn` | Anger, fury, violent agitation | [live] |
+| `Full` | Non-rhetorical permissive baseline (test / urtext): bright major, all gestures admitted, no tempo mark | [live] |
 
-## Genres
+`Full` is not a rhetorical affect; it is the character-free baseline used for
+urtext / test pieces (`data/rhetoric/affects/full.yaml`). It carries no Affekt
+and no tempo mark, and exists to exercise the full gesture pool.
 
-Musical form type. Each has a YAML file in `data/genres/`.
+## Genre (shorthand for a triple)
+
+A **genre** is not a primitive axis. It is shorthand for an
+**Occasion × Form × Idiom** triple (genre_taxonomy.md §2). A bare genre name
+(e.g. `invention`, `prelude`) resolves to a triple through the legality matrix
+`data/taxonomy/legality.yaml`, which supplies the occasion's default Form and —
+where pinned — its default Idiom; the genre preset `data/genres/<name>.yaml`
+supplies its performance defaults (tempo, metre, voices, affect, humanisation).
+The three primitive axes follow.
+
+## Occasion
+
+The piece's title / rhetorical function — the Occasion axis. Each occasion
+belongs to a **group**, has a default Form, a set of legal Forms, and a genre
+preset. The matrix is `data/taxonomy/legality.yaml`; the group set is
+`VALID_OCCASION_GROUPS` (`src/common/constants_taxonomy.py`): `free`,
+`imitative`, `dance`, `ground`, `song`, `assembly`.
+
+A value is **[live]** when its preset `data/genres/<occasion>.yaml` exists;
+reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
+§5.3, not duplicated here.
+
+| Value | Group | Default Form | Status |
+|---|---|---|---|
+| `prelude` | free | figuration | [live] |
+| `toccata` | free | sectional | [live] |
+| `fantasia` | free | sectional | [live] |
+| `overture` | free | sectional | [live] |
+| `rondeau` | free | sectional | [live] |
+| `invention` | imitative | imitative | [live] |
+| `fugue` | imitative | imitative | [live] |
+| `fughetta` | imitative | imitative | [live] |
+| `ricercar` | imitative | imitative | [live] |
+| `capriccio` | imitative | imitative | [live] |
+| `canzona` | imitative | imitative | [live] |
+| `canon` | imitative | imitative | [planned] |
+| `sinfonia` | imitative | imitative | [planned] |
+| `allemande` | dance | periodic | [live] |
+| `courante` | dance | periodic | [live] |
+| `sarabande` | dance | periodic | [live] |
+| `minuet` | dance | periodic | [live] |
+| `gigue` | dance | imitative | [planned] |
+| `gavotte` | dance | periodic | [live] |
+| `bourree` | dance | periodic | [live] |
+| `passepied` | dance | periodic | [live] |
+| `loure` | dance | periodic | [live] |
+| `rigaudon` | dance | periodic | [live] |
+| `hornpipe` | dance | periodic | [live] |
+| `chaconne` | ground | variation | [live] |
+| `passacaglia` | ground | variation | [live] |
+| `folia` | ground | variation | [live] |
+| `partite` | ground | variation | [live] |
+| `aria` | song | periodic | [live] |
+| `suite` | assembly | assembly | [planned] |
+| `partita` | assembly | assembly | [planned] |
+
+## Form
+
+The spine-grammar of a piece — the Form axis. The closed set is the
+`composition_model` registry (`src/composition_model/__init__.py`); each value
+equals a model's `name`. Form legality per occasion and each Form's legal-idiom
+set are data (`data/taxonomy/legality.yaml`).
 
 | Value | Description | Status |
 |---|---|---|
-| `invention` | Two-voice imitative piece | [live] |
-| `fugue` | Two-voice fugue | [live] |
-| `fantasia` | Free-form virtuosic piece | [planned] |
-| `chorale` | Hymn-like homophonic piece | [planned] |
-| `minuet` | Dance in 3/4 | [planned] |
-| `gavotte` | Dance in 2/2 starting on half-bar | [planned] |
-| `bourree` | Dance in 2/2 with strong downbeats | [planned] |
-| `sarabande` | Slow dance in 3/4, emphasis on beat 2 | [planned] |
+| `imitative` | Subject / answer imitative grammar (inventions, fugues) | [live] |
+| `figuration` | Continuous figuration over a harmonic skeleton (preludes) | [live] |
+| `periodic` | Antecedent / consequent periodic grammar (dances, aria) | [live] |
+| `variation` | Ground-bass / variation grammar (grounds) | [live] |
+| `sectional` | Contrasting sections (toccata, fantasia) | [live] |
+| `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
+
+`fortspinnung` is **not** a Form: it was retired into an Idiom on the
+`figuration` Form (genre_taxonomy.md Phase 1). `form: fortspinnung` is an error
+naming that migration.
+
+## Idiom
+
+The surface manner — the Idiom axis. Closed vocabulary `VALID_IDIOMS`
+(`src/common/constants_taxonomy.py`), ratified as a stable API surface
+(genre_taxonomy.md §9.2). Which idioms a Form legally admits is data
+(`data/taxonomy/legality.yaml`, `forms:`).
+
+| Value | Description | Status |
+|---|---|---|
+| `fortspinnung` | Woven odd-note run (the tower; wandering mined head) | [live] |
+| `broken_chord` | Arpeggiated chord tones (brisé) | [live] |
+| `chromatic` | Chromatic lower-neighbour figuration | [live] |
+| `walking_bass` | Stepwise running lead line | [live] |
+| `scalar` | Scale passaggi | [live] |
+| `chordal` | Homophonic block harmony | [live] |
+| `dialogue` | Carrier-swap / answer | [live] |
+| `pedal` | Pedal point / ostinato | [planned] |
+| `suspension_chain` | Durezze e ligature (suspension chain) | [planned] |
+| `batterie` | Broken-octave hammering | [planned] |
+
+The `[live]` idioms are the tower idiom (`fortspinnung`), the
+figure-engine idioms in `IDIOM_FIGURE_FAMILY` (`broken_chord`, `chromatic`,
+`walking_bass`, `scalar`), and the imitative / periodic defaults (`dialogue`,
+`chordal`); the rest are legal vocabulary whose figure realisation is partial
+(genre_taxonomy.md §7 debt).
 
 ## Forces
 
@@ -634,13 +750,21 @@ Planned deviations from expectation.
 
 | Value | Description |
 |---|---|
-| `deceptive_cadence` | V resolves to vi instead of I |
+| `deceptive_cadence` | V resolves to vi instead of I (the `DC` cadence of §Cadences, heard as a surprise) |
 | `evaded_cadence` | Cadence interrupted, phrase continues |
 | `hemiola` | Metric grouping shift |
-| `registral_displacement` | Sudden leap to unexpected register |
+| `registral_displacement` | A leap or octave transfer to an unexpected register (pitch axis) |
 | `sequence_break` | Sequential pattern breaks after 2 units |
-| `subito_forte` | Sudden rise in register |
-| `subito_piano` | Sudden drop in register |
+| `subito_forte` | Sudden loud dynamic (intensity axis) — a performance-layer surprise |
+| `subito_piano` | Sudden soft dynamic (intensity axis) — a performance-layer surprise |
+
+`subito_forte` / `subito_piano` are **dynamic** surprises (suddenly loud / soft),
+realised at the performance / humanisation layer — not register events. An
+earlier revision misdescribed them as register, which collided with
+`registral_displacement`; they now sit on different axes (intensity vs pitch), so
+the overlap is gone. `deceptive_cadence` is the same event as the `DC` cadence
+(§Cadences): an annotation labels it on the cadence channel as `DC` or on the
+surprise channel as `deceptive_cadence`, never both.
 
 ## Key Characters
 

@@ -1,0 +1,281 @@
+# Annotation System — Design
+
+**Status:** design (not yet built). This document specifies how a generated
+piece is made *self-describing* — the compositional plan and an analysis of
+what the notes actually do, carried inside the engraved artifact and the MIDI.
+
+All vocabulary is defined in `docs/Tier1_Normative/definitions.md`; the layered
+model is `docs/Tier1_Normative/ontology.md`. This design added the `Occasion`,
+`Form`, and `Idiom` sections to definitions.md (they were live in code but
+undocumented) so that every token this system emits traces to the normative
+vocabulary.
+
+---
+
+## 1. Purpose and audience
+
+The annotation reuses the score's existing text channels to answer two
+questions on the page itself: *what was this piece meant to be* (the plan) and
+*what do the notes actually do* (the running analysis).
+
+**Audience is the developer, Bob, and Chaz — not the operator.** The operator
+judges by ear and does not read a staff, so under-staff lyrics serve
+architectural diagnosis and provenance, not his acceptance. His acceptance stays
+audition + provenance; this system makes the provenance legible *in the artifact*
+and gives Bob/Chaz a labelled score to argue over. §8 specifies the one
+operator-facing view (a plain reading-order timeline) for when he does want to
+follow the argument without reading notation.
+
+---
+
+## 2. Two mechanisms, not one
+
+"Use the lyrics field" conflates two engraving devices that do different jobs.
+The design keeps them separate:
+
+1. **The plan header** — a title/markup block under the piece title. In
+   LilyPond this extends the `\header` / `bookTitleMarkup` block
+   (`src/output/ly_score_frame.py:64`); in MusicXML it is `<credit>` /
+   `<work-title>` elements (`src/output/mx_front_matter.py`). A header is a free
+   paragraph above the first system — **it is not a lyric** and cannot be, since
+   lyrics attach to note onsets and cannot render a floating paragraph.
+
+2. **The running annotation** — text aligned *to the music*: per-note **lyric
+   lines** (`src/output/mx_note.py:105` already emits `<lyric number="1">`,
+   today carrying the scale degree) and **rehearsal marks** above the barline for
+   structural boundaries. This is the channel that tracks the piece over time.
+
+The MIDI sink carries both as flat **lyric / marker meta-events** (a debugging
+and DAW-event-list view); it renders nothing graphically. State the sink when
+specifying an emitter: the engraved score gets header-markup + lyric-lines +
+marks; MIDI gets a flat text stream.
+
+### 2.1 Output formats and optionality
+
+- **MusicXML is emitted as compressed `.mxl`** — the standard zipped MusicXML
+  container (`write_musicxml` writes `.mxl` when the output path ends `.mxl`;
+  `src/output/engrave.py` names the artifact `<stem>.mxl`, and the publish bundle
+  ships `<piece>.mxl`). The annotation lyric lines and rehearsal marks live inside
+  that MusicXML; unzipping the `.mxl` yields a plain `.musicxml`.
+- **Annotations are optional, per output.** They are OFF by default — an
+  unannotated urtext score is the baseline — and toggled independently for the
+  MusicXML (`.mxl`) and the PDF (LilyPond) sinks, so either backend can produce a
+  clean engraving or an annotated one without the other. This extends the existing
+  `extended` / `degree_lyric` opt-in (one flag per output), never a global switch.
+
+---
+
+## 3. Single source of truth and determinism
+
+- The annotation is **generated**, never hand-authored. Its inputs are the
+  `FormalPlan`, the resolved `.brief`, the `PieceScores`
+  (`src/scorer/evaluation_scorer.py`), and the realised note stream. A
+  hand-maintained annotation would drift from the music — a lying score is the
+  doc-drift defect applied to the artifact itself.
+- It is a **pure function** of those inputs: no RNG (A005 — the annotation is
+  part of the deterministic engraving), living at the output edge and importing
+  domain types read-only (A009). It never feeds back into composition; a label
+  can only *report* the plan, never change a note.
+- Every emitted label must be **verifiable against the notes** (§9). An
+  annotation the checker cannot confirm against the realised music is a defect,
+  not a decoration.
+
+---
+
+## 4. The plan header
+
+One markup block, generated field-by-field from the plan/brief. Canonical forms
+(the corrections this design bakes in) are in **bold** below.
+
+```
+Occasion prelude · Form figuration · Idiom fortspinnung · Affect Freude · Key C major
+Metre 4/4 · Bars 21 · Voices 2 · Tempo andante (96) · Harmonic rhythm bar · Scope medium
+Force keyboard · Instrument harpsichord · Opening register C4
+Key areas:  C@1  G@5  C@6  Am@7  Dm@11  G@16  D@18  C@19
+Tension arc (per region):  0.2  0.4  0.9  0.6
+Provenance:  seed 13 · gen 4d0219a · brief a1b2c3 · MMXXVI-07-08
+
+Scores (diagnostic dashboard — not a gate)
+  hard_fault_count   1        contrapuntal faults the checker could not excuse
+  smoothness         0.2195   fraction of melodic moves ≤ a step (Huron)
+  mean_interval_st   5.2285   mean absolute melodic interval, semitones
+  harmonic_quality   0.6904   consonance quality weighted by metric position
+  key_correlation    0.7173   Krumhansl profile correlation vs the home key
+  smoothness_v0      0.1049   step-fraction, soprano (voice 0)
+  smoothness_v1      0.3943   step-fraction, bass (voice 1)
+```
+
+Field rules:
+
+| Field | Source | Canonical form / correction |
+|---|---|---|
+| Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `figuration`, `fortspinnung`, never Title Case. `walking_bass`, never "Walking bass". |
+| Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Full`). |
+| Key | plan home key | The **engraved** key uses the engraver's own spelling: **enharmonic, context-decided** — a flat key spells with flats (`E♭` major, not `D♯` major), shown with the Unicode ♯/♭ glyphs (§9, laws.md L026). The internal/stored key string is the engine's ASCII sharp-default form (`#`/`b`); the header shows the engraved spelling. |
+| Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, strings, ensemble} (§Forces). Instrument = `instrument_profile.name` (harpsichord). Never "Consort Harpsichord" — a keyboard render is *not* a consort (the forces/consort axis is the per-voice-ensemble alternative to the harpsichord pair). Note the render instrument (e.g. Zell harpsichord at A4=415 via `tools/tuned_render.py`) may differ from the engraved `instrument_profile`; report the engraved profile here. |
+| Opening register | first soprano note | explicit octave (§7), e.g. `C4`. |
+| Key areas | tonal plan | one home **Key** set once (ontology Layer 2), then the visited **key areas** confirmed by cadence, as `key@bar` (1-based bars). This is the single tonal statement; the inline `Mod` marks (§5) are generated from it. A relative degree path (I→V→…) is derivable and therefore omitted as redundant. |
+| Tension arc | plan tension curve | the "Arch": one sample **per region** (§17 Region level), 0.0–1.0; the peak marks climax placement (Layer 1 Rhetorical). State the region count; do not leave the sampling implicit. |
+| Provenance | run metadata | **new — the operator's example omitted it.** seed, generator commit, brief hash, date. Acceptance = audition + provenance; this is provenance in the score. Date as Roman year to match the LilyPond credit style. |
+| Scores | `PieceScores.as_dict()` | a **dashboard, not a gate** (`evaluation_scorer.py:1` — "Nothing fails on a score"). Label it so; keep it away from implying acceptance. `hard_fault_count` is a **count → render as an integer** (the source `as_dict()` widens it to float for a uniform trace dict; the annotation must not print `1.0000`). Each line carries the one-line gloss above, taken verbatim from the `PieceScores` field docstrings. |
+
+---
+
+## 5. The running annotation — one line per ontology layer
+
+**The core design decision.** `ontology.md` is explicit that the six layers are
+*simultaneous and overlapping*, not a containment hierarchy ("a schema may start
+mid-phrase, a cadence may span a phrase boundary"). A single lyric slot holds one
+syllable per note onset, so a single merged stream **cannot** carry two
+co-incident labels (at bar 6 of the example the key changes *and* a section
+begins). Therefore: **one channel per layer**, not one merged alphabet.
+MusicXML supports this natively (`<lyric number="2">`, `"3"`, …); LilyPond
+supports stacked lyric contexts.
+
+| Ontology layer | Carries | Device | Change granularity |
+|---|---|---|---|
+| **Rhetorical** (Layer 1) | Occasion/Form/Idiom changes; rhetorical section (`exordium`…`peroratio`); Section letter (`A`–`Z`) | rehearsal mark above barline | point (boundary) |
+| **Tonal** (Layer 2) | modulation `Mod D♯m` (glyph rendered; stored ASCII `D#m`); cadence `HC` / `PAC` / `IAC` / `DC` | rehearsal mark above barline | point (boundary) |
+| **Schematic** (Layer 3) | schema instance (`fonte`, `monte`, `prinner`, …) | lyric line / analysis bracket | span |
+| **Metric** (Layer 4) | `hemiola`, phrase boundary | text spanner / mark | span / point |
+| **Thematic** (Layer 5) | passage function (`subject`, `answer`, `episode`, `development`, `cadential`, `return`, `coda`); material (`counter_subject`) | lyric line under the owning voice | span |
+| **Textural** (Layer 6) | treatment (`inversion`, `stretto`, `augmentation`, `fragmentation`, …) | lyric line under the owning voice | span |
+
+Two devices, by shape: **boundaries** (Section, Mod, Cadence, rhetorical
+divisions) are point events above the barline → **rehearsal marks**, which is
+their engraving idiom; **roles and spans** (passage function, treatment, schema)
+→ **lyric lines** or text spanners. Boundaries do not belong in a lyric slot
+because a boundary can land on a rest or a sustained note where the chosen voice
+has no onset to hang on (lyrics emit only on non-rest notes,
+`mx_note.py:105`).
+
+**Voice-specific labels** sit on the lyric line **under that voice's staff**, so
+the voice is identified by position and no `Bass`/`Sopr` prefix is needed. The
+engine is two voices only (§10): soprano = voice 0 (upper staff), bass = voice 1
+(lower staff). There is no `Tenr`/`Alto` — those imply a 4-voice model that does
+not exist; drop them unless Forces ever reopens to >2 voices.
+
+### 5.1 The design's "Phrase function" is split
+
+The operator's draft `Phrase function: Subject, Answer, CS, Inverted, Stretto`
+collapses three vocabularies that definitions.md §"Voice Generation Concepts"
+was written to keep apart. It is split into two channels:
+
+- **Thematic / passage function** (Layer 5): `subject`, `answer`, `episode`,
+  `development`, `cadential`, `return`, `coda`; `counter_subject` is the
+  *material* (`CS`), annotated here as the counter-subject passage.
+- **Textural / treatment** (Layer 6): `inversion` (was "Inverted"), `stretto`,
+  and the rest of the Voice-Expansion set.
+
+---
+
+## 6. Vocabulary and surface forms
+
+All tokens are the canonical keys from definitions.md. The annotator stores the
+**ASCII-safe canonical form** and lets the engraver upgrade to pretty glyphs, so
+the same annotation round-trips through MIDI (often Latin-1 lyric events),
+MusicXML (UTF-8), and LilyPond (UTF-8) without mangling.
+
+| Concept | Stored (canonical) | Engraved (pretty) |
+|---|---|---|
+| accidental | ASCII `#` / `b` (internal; sharp default) | ♯ / ♭ / ♮ (U+266F / U+266D / U+266E), enharmonic per context |
+| dynamic surprise | `subito_forte` / `subito_piano` | Subito ↑ (forte) / Subito ↓ (piano) |
+| cadence | `HC` `PAC` `IAC` `DC` | as stored |
+
+**Surprises** use the canonical keys (definitions.md §Surprises), not truncated
+forms: `deceptive_cadence`, `evaded_cadence`, `hemiola`, `registral_displacement`,
+`sequence_break`, `subito_forte`, `subito_piano`. Two disambiguations, now settled
+in definitions.md:
+
+- `subito_forte`/`subito_piano` are **dynamic** surprises (suddenly loud/soft),
+  realised at the performance/humanisation layer — the arrow renders ↑ = forte,
+  ↓ = piano. They sit on the intensity axis, distinct from
+  `registral_displacement` (the pitch/register surprise), so the two no longer
+  overlap.
+- `deceptive_cadence` is the same event as the `DC` cadence. Annotate it on the
+  **Tonal cadence channel as `DC`** *or* on the **surprise channel as
+  `deceptive_cadence`**, decided once per emitter — never both.
+
+---
+
+## 7. Anchoring, baseline, and collisions
+
+- **Emit on change.** Like a key signature, a layer's channel emits only when its
+  value changes. Economical, but it makes state implicit — so:
+- **Baseline.** The header must state the **initial value of every layer**, not
+  just Occasion/Form/Idiom/Key. Without the initial Section, passage function,
+  and per-voice treatment, the first change is unreadable and the reader cannot
+  reconstruct the state at bar 1.
+- **Anchoring.** Each category anchors to a defined note: a cadence → its
+  resolution note; a section/passage → its first note; a modulation → the first
+  note in the new key. Where that note is a rest or a tie continuation (no fresh
+  onset), anchor to the **nearest following onset in the owning voice**, or use a
+  rehearsal mark (which is barline-anchored, not note-anchored).
+- **Collision.** Per-layer channels remove most collisions by construction. Where
+  a single channel still carries two coincident point events (e.g. a section
+  boundary that is also a cadence), the precedence order is Cadence → Section →
+  everything else, joined by a fixed separator.
+- **Anacrusis.** A form that begins on an upbeat (e.g. `gavotte`, on the
+  half-bar) has no bar 0 (§4.2). The baseline and every `@bar` reference use the
+  established onset→bar convention (§4.1) with the pickup counted into bar 1.
+
+---
+
+## 8. Operator-facing companion (plain-reading timeline)
+
+Because the operator cannot read a staff, the same annotation data is also
+rendered as a **bar-by-bar text/HTML timeline** in reading order — one row per
+change, all layers merged chronologically:
+
+```
+bar  1   Occasion prelude · Form figuration · Idiom fortspinnung · Key C major · Subject (sopr)
+bar  5   Mod G major · HC
+bar  7   Mod A minor · Subito ↓ (bass)
+bar 11   Mod D minor · fragmentation (sopr)
+bar 19   Mod C major · PAC (final)
+```
+
+This view — not the under-staff lyrics — is what the operator actually reads,
+and it is the more valuable output for him. It is generated from the same source
+(§3), so the two views cannot disagree.
+
+---
+
+## 9. Falsifiable validator
+
+Per project law a validator ships with fixtures it must reject. The annotation's
+own checker asserts **the label matches the music**:
+
+- a `Mod G@5` must coincide with a real tonal event (a cadence or a sustained
+  key area confirmed) at bar 5;
+- a `PAC` label must sit on a realised authentic cadence;
+- a `registral_displacement` must sit on an actual leap to an unexpected
+  register (a note-stream check); a dynamic surprise (`subito_forte`) is instead
+  verified against the performance layer's planned intensity, since dynamics are
+  not in the note stream.
+
+Ship fixtures where a *mislabelled* annotation (a `PAC` on a half cadence, a
+`Mod` with no supporting harmony) is **rejected**. An annotator whose checker has
+never failed proves nothing.
+
+---
+
+## 10. Pipeline placement and build order
+
+The annotator is output-side (A006/A009): it reads the plan and the realised
+notes and writes header-markup + lyric-lines + marks into the score sinks and a
+timeline into the publish bundle. It is downstream of engraving and never
+upstream of a note.
+
+Suggested build order:
+
+1. Header block from `FormalPlan` + `.brief` + `PieceScores` (§4) — the cheapest,
+   highest-provenance win; no per-note anchoring needed.
+2. The plain-reading timeline (§8) — same data, operator-facing, no notation
+   dependency.
+3. Tonal + Rhetorical rehearsal marks (§5 boundaries) — modulations, cadences,
+   sections.
+4. Per-voice Thematic + Textural lyric lines (§5 spans), coexisting with or
+   replacing the existing degree lyric (`mx_note.py:105`).
+5. Schematic layer, once schema instances are exposed by the planner.
+6. The validator (§9) alongside each emitter, not after.

@@ -20,6 +20,7 @@ from output.mx_measure import (
 )
 from output.mx_front_matter import front_matter, initial_clefs
 from output.mx_support import duration_to_divisions, sub
+from output.musicxml_file import write_document
 from output.score_types import NotatedNote, ScoreHeader
 from output.staff_layout import vacant_bars
 
@@ -142,7 +143,9 @@ def write_musicxml(
     path: Path,
     extended: bool = False,
 ) -> None:
-    """Serialise the shared stream to a MusicXML 4.0 file at *path*."""
+    """Serialise the shared stream to a MusicXML 4.0 file at *path*: a
+    compressed ``.mxl`` container when *path* ends ``.mxl``, else a plain
+    ``.musicxml`` / ``.xml`` document (see output.musicxml_file.write_document)."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -177,7 +180,5 @@ def write_musicxml(
             ))
     indent(root)
     body: str = tostring(root, encoding="unicode")
-    path.write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n{_DOCTYPE}\n{body}\n',
-        encoding="utf-8",
-    )
+    document: str = f'<?xml version="1.0" encoding="UTF-8"?>\n{_DOCTYPE}\n{body}\n'
+    write_document(path, document)

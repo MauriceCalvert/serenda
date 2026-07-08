@@ -22,6 +22,42 @@ fx_source .rpp committed under publisher/fx_sources/ (recorder / cello / harpsic
 
 **Residual (NOT this branch):** the lab server still uses FluidSynth (purge stage 4); the gm_soundfont RenderTarget + perf-render/pipeline docs (stage 5); the dance-overlay/etc. findings. Full runtests.cmd not run (flagged).
 
+## 2026-07-08 (15:59) — Annotation spec + definitions fixes + .mxl output + sharp/flat notation law
+
+ï»¿Annotation system design + definitions.md incongruity fixes + MusicXML -> .mxl +
+sharp/flat notation law.
+
+DESIGN (new docs/Tier3_Design/annotation.md): spec for a self-describing score.
+Two devices (title-markup plan header + per-note lyric lines / rehearsal marks),
+one channel PER ontology layer, generated purely from FormalPlan + .brief +
+PieceScores + notes (A005/A009), falsifiable "label matches the music" validator,
+plain reading-order timeline for the operator. Annotations OPTIONAL and toggled
+independently per output (MusicXML + PDF); MusicXML emitted as compressed .mxl.
+
+definitions.md fixes: stale flat "Genres" table -> live Occasion / Form / Idiom
+axes + "genre = triple" note; added the live "Full" affect; Surprises ruling
+(subito_forte/piano are DYNAMIC surprises on the intensity axis, not register;
+deceptive_cadence vs DC disambiguated).
+
+MusicXML -> compressed .mxl (code): new src/output/musicxml_file.py write_document()
+writes a standard zipped .mxl container (byte-reproducible, A005) by suffix, plain
+otherwise; engrave_score + publisher emit .mxl; Tier4 notation_output.md +
+constants_notation updated. PDF path unchanged (from .ly). New falsifiable
+tests/notation_mxl_test.py; lawcheck clean; 24 notation tests pass.
+
+SHARP/FLAT NOTATION LAW (operator ruling 2026-07-08): three tiers -- INTERNAL
+default sharp (D#, never Eb, one canonical choice); ENGRAVED output enharmonic,
+context-decided (D-sharp raised / E-flat lowered; flat keys spell flat -- already
+what output/spelling.py does); GLYPHS use Unicode U+266F/266D/266E in output and
+documents, ASCII in code (via unicode escape). Recorded as laws.md L026 +
+definitions.md S9 (now "Key String and Accidental Convention"); CLAUDE.md musical-
+notation section updated (the old "always sharp, never Eb" was the internal tier
+only); fixed annotation.md's wrong "sharp-only engraving" line. No code gap -- the
+enharmonic speller already exists; this ratifies + documents it.
+
+Docs + one self-contained code change (.mxl container, not the music). Branch
+s/annotation; awaiting commit approval.
+
 ## 2026-07-08 (12:03) — FluidSynth purge stages 1-3: render path -> REAPER/sforzando, .flac standard
 
 Render-infra overhaul on s/florence (operator: sforzando+REAPER is the renderer, remove ALL FluidSynth, purge .wav -> .flac is the standard, enforce ensemble with no fallback). Done in verified stages.
@@ -130,6 +166,52 @@ NOT DONE (documented open):
 - #0123 (per-lap texture variation -- needs lap-boundary threading through plan->textures) and #0134 (dance overlay -- 8-phase build; its F0086 byte-identity guard conflicts with the byte-identity-removal ruling).
 
 runtests.cmd NOT run (flagged). No commit -- awaiting operator approval.
+
+## 2026-07-06 (22:21) — genresamples.py — occasion x form x idiom survey generator
+
+Wrote tools/genresamples.py: generates one sample per VALID (occasion, form,
+idiom) combination, warning on the valid-but-unimplemented ones.
+
+Source of truth is the LEGALITY MATRIX (data/taxonomy/legality.yaml), NOT the
+genre YAML presets (operator's explicit steer: a valid triple may have no
+backing genre). Enumerates occasion x legal_forms x legal_idioms(form) ->
+142 valid combinations.
+
+Per combo:
+ - charter_blocked occasion (sinfonia)      -> warn, skip (no compose)
+ - non-assembly occasion with no preset yaml -> warn, skip (no compose)
+ - else compose() into <out>/<occasion>__<form>__<idiom>/ ; assembly Form
+   (suite/partita) routes to compose_suite.
+A combo that raises is caught via the worker future's exception (L001, no
+try/except, mirrors compose.py _run_batch) and reported as a warning with the
+engine's own reason (e.g. "idiom 'pedal' has no figure realisation on the
+figuration Form").
+
+default --out = D:\downloads\genresamples ; --seed (default 42, idiom pinned so
+no seed-draw -> reproducible), --home-key, --tempo, --workers, --mechanical,
+--dry-run (classify without composing).
+
+Resource fix (found by running it): the first run OOM'd -- with ~120 composes the
+pool sized to the core count and every worker's OpenBLAS spun up a core-sized
+thread pool (cores^2 buffers -> WinError 1455). Pinned BLAS to 1 thread/worker
+(OPENBLAS/OMP/MKL/NUMEXPR) and capped default workers at min(cpu, 8).
+
+Verified (mechanical, temp out): 142 valid; 98 generated fault-clean (incl.
+suite=4 mvts, partita=4 mvts); 44 warned = 20 no_preset (canon/gigue/hornpipe/
+loure/passepied) + 22 unbuilt idiom (figuration: dialogue/pedal/suspension_chain/
+batterie x prelude,toccata; sectional: fortspinnung/pedal x 7 occasions) + 2
+charter-blocked (sinfonia). lawcheck clean; py_compile clean.
+
+Bob: the 98 realisable combos composed fault-clean (0 err each); the tool makes
+no musical decisions of its own -- it drives the existing engine per matrix cell,
+so there is nothing new to audition beyond the individual pieces themselves.
+Chaz: architecturally clean. Legality matrix is the single validity oracle; the
+genre presets are (correctly) demoted to a composability detail. Realisability is
+decided empirically by whether compose() succeeds, not by a second stale status
+table (the design doc's S5.3 has already drifted) -- so the survey cannot lie
+about what is built. Reuses resolve/compose/compose_suite (A007); no new
+composition logic. Only coupling added is to the CLI-facing occasion/form/idiom
+vectors, which are the stable API surface.
 
 ## Scope & result
 - 73 files originally violated M008 (65 modules >80 SLOC, 72 functions >30 SLOC;

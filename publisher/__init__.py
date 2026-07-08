@@ -3,7 +3,7 @@
 ``publish/NNN_Title_Key_Mode/`` holds one piece: its ``.note``, ``.mid``,
 ``.human.mid``, ``.humanise.json``, ``.trace`` (the generator output), the
 resolved ``.brief``, a Werckmeister-III / A4=415 ``.flac`` render, the engraved
-``.musicxml``, and a LilyPond ``.pdf`` (the ``.ly`` is compiled but not kept).
+compressed ``.mxl``, and a LilyPond ``.pdf`` (the ``.ly`` is compiled but not kept).
 
 This is an EDGE tool (A006/A008): it composes through the engine's pure
 ``driver.compose`` and does all the file/render/encode IO here. It imports the

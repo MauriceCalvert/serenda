@@ -4,7 +4,7 @@
 The bundle carries the generator output verbatim (``.note``, ``.mid``,
 ``.human.mid``, ``.humanise.json``, ``.trace``), the resolved ``.brief``, the
 Werckmeister-III / A4=415 ``.flac`` render (the audition condition, at 0.35
-humanisation), the engraved ``.musicxml``, and a branded LilyPond ``.pdf``
+humanisation), the engraved compressed ``.mxl``, and a branded LilyPond ``.pdf``
 ("Serenda", Roman-month date). The ``.ly`` is compiled but not kept.
 
 Composition is the engine's; everything else here is edge IO (A008).
@@ -133,10 +133,10 @@ def publish_piece(
             "GENRE": brief.genre.capitalize(),
             "DATE": published_on.strftime("%Y/%m/%d"),
         })
-        score_pdf.engrave_pdf(                        # branded PDF (+ MusicXML), .ly not kept
+        score_pdf.engrave_pdf(                        # branded PDF (+ .mxl), .ly not kept
             result=result,
             out_pdf=staging / f"{trace_name}.pdf",
-            out_musicxml=staging / f"{trace_name}.musicxml",
+            out_mxl=staging / f"{trace_name}.mxl",
             composer=_PUBLISH_COMPOSER,
             composed_on=naming.roman_date(published_on),
         )
