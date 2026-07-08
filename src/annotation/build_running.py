@@ -1,0 +1,138 @@
+"""The running annotation -- marks (boundaries) and spans (roles), one channel
+per ontology layer (annotation.md S5).
+
+**Marks** are point events above a barline: Tonal modulations (`Mod X`, the
+change points of the key-area timeline) and cadences (`PAC`/`HC`/`IAC`/`DC`,
+the last one `(final)`), and Rhetorical section letters and mid-piece Idiom
+changes. **Spans** are voice-anchored ranges: the Thematic passage function on
+the lead voice and the Textural treatment where a treatment earns a surface
+label. Everything is derived read-only from the plan; a label only reports it.
+"""
+
+from annotation import vocab
+from annotation.model import (
+    LAYER_RHETORICAL,
+    LAYER_TEXTURAL,
+    LAYER_THEMATIC,
+    LAYER_TONAL,
+    Mark,
+    Span,
+)
+from common.domain import EntrySpec, EpisodeSpec, FormalPlan, ResolvedBrief
+
+# Imitative treatments that read as an imitative answer rather than a fresh
+# statement (definitions.md S"Function Map" / S"Voice Expansion").
+_ANSWER_TREATMENTS: frozenset[str] = frozenset({
+    "imitation", "dialogue_invert", "imitation_cs",
+})
+
+
+def _passage_function(entry: EntrySpec, index: int, home_key: str) -> str:
+    """The Thematic passage function of an entry (Layer 5): the first entry is
+    the `subject`; an imitative treatment is an `answer`; an entry away from
+    home is `development`; a later home-key entry is a `return`."""
+    if index == 0:
+        return "subject"
+    if entry.treatment in _ANSWER_TREATMENTS:
+        return "answer"
+    if entry.local_key != home_key:
+        return "development"
+    return "return"
+
+
+def _entry_spans(entries: list[EntrySpec], home_key: str, total_bars: int) -> list[Span]:
+    spans: list[Span] = []
+    for index, entry in enumerate(sorted(entries, key=lambda e: e.bar)):
+        end: int = min(entry.bar + max(entry.entry_bars, 1) - 1, total_bars)
+        spans.append(Span(
+            voice=entry.lead_voice, start_bar=entry.bar, end_bar=end,
+            layer=LAYER_THEMATIC, text=_passage_function(entry, index, home_key),
+        ))
+        surface: str | None = vocab.TREATMENT_SURFACE.get(entry.treatment)
+        if surface is not None:
+            spans.append(Span(
+                voice=entry.lead_voice, start_bar=entry.bar, end_bar=end,
+                layer=LAYER_TEXTURAL, text=surface,
+            ))
+    return spans
+
+
+def _episode_spans(episodes: list[EpisodeSpec], total_bars: int) -> list[Span]:
+    spans: list[Span] = []
+    for ep in episodes:
+        end: int = min(ep.start_bar + max(ep.bars, 1) - 1, total_bars)
+        spans.append(Span(
+            voice=ep.lead_voice, start_bar=ep.start_bar, end_bar=end,
+            layer=LAYER_THEMATIC, text="episode",
+        ))
+        # A non-constant fragmentation schedule IS progressive fragmentation
+        # (each repetition drops skeleton notes) -- the one episode treatment
+        # legible from the plan.
+        if len(set(ep.fragmentation_schedule)) > 1:
+            spans.append(Span(
+                voice=ep.lead_voice, start_bar=ep.start_bar, end_bar=end,
+                layer=LAYER_TEXTURAL, text="fragmentation",
+            ))
+    return spans
+
+
+def _cadence_marks(plan: FormalPlan) -> list[Mark]:
+    if not plan.cadences:
+        return []
+    final_bar: int = max(c.bar for c in plan.cadences)
+    marks: list[Mark] = []
+    for cad in plan.cadences:
+        suffix: str = " (final)" if cad.bar == final_bar else ""
+        marks.append(Mark(bar=cad.bar, layer=LAYER_TONAL, text=cad.cadence_type + suffix))
+    return marks
+
+
+def _section_marks(section_marks: tuple[int, ...], total_bars: int) -> list[Mark]:
+    """A section letter above the first bar of each section after the opening
+    (the opening section `A` is the baseline). `section_marks` are the bars
+    whose closing barline is a section end. A section that ends at the final bar
+    has no following section to letter (its close is the piece end, the
+    light-heavy barline), so it is skipped -- never a phantom mark one bar past
+    the piece (the engravers guard the same case)."""
+    marks: list[Mark] = []
+    for index, end_bar in enumerate(sorted(section_marks)):
+        if end_bar >= total_bars:
+            continue
+        letter: str = chr(ord("A") + index + 1)
+        marks.append(Mark(bar=end_bar + 1, layer=LAYER_RHETORICAL, text=letter))
+    return marks
+
+
+def _idiom_marks(plan: FormalPlan, brief: ResolvedBrief) -> list[Mark]:
+    """A mid-piece Idiom change (the sectional Form carries a per-block figure
+    family). The baseline idiom is the header's; only a change gets a mark."""
+    previous: str | None = brief.idiom
+    marks: list[Mark] = []
+    for fig in sorted(plan.figurations, key=lambda f: f.start_bar):
+        family: str | None = fig.figure_family
+        if family is not None and family != previous:
+            marks.append(Mark(bar=fig.start_bar, layer=LAYER_RHETORICAL, text=f"Idiom {family}"))
+            previous = family
+    return marks
+
+
+def build_marks_spans(
+    *,
+    plan: FormalPlan,
+    brief: ResolvedBrief,
+    section_marks: tuple[int, ...],
+    key_areas: tuple[tuple[int, str], ...],
+) -> tuple[tuple[Mark, ...], tuple[Span, ...]]:
+    """Derive the rehearsal marks and the per-voice spans (S5)."""
+    marks: list[Mark] = [
+        Mark(bar=bar, layer=LAYER_TONAL, text=f"Mod {key}")
+        for bar, key in key_areas[1:]                       # [0] is the baseline home key
+    ]
+    marks.extend(_cadence_marks(plan))
+    marks.extend(_section_marks(section_marks, plan.total_bars))
+    marks.extend(_idiom_marks(plan, brief))
+    spans: list[Span] = _entry_spans(plan.entries, brief.home_key, plan.total_bars)
+    spans.extend(_episode_spans(plan.episodes, plan.total_bars))
+    marks.sort(key=lambda m: (m.bar, m.layer, m.text))
+    spans.sort(key=lambda s: (s.voice, s.start_bar, s.layer, s.text))
+    return tuple(marks), tuple(spans)

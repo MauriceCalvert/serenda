@@ -101,7 +101,13 @@ def file_preamble(header: ScoreHeader) -> list[str]:
     ]
 
 
-def global_spine(header: ScoreHeader, geometry: BarGeometry) -> list[str]:
+def global_spine(
+    header: ScoreHeader, geometry: BarGeometry,
+    marks_by_bar: dict[int, str] | None = None,
+) -> list[str]:
+    """The \\global spine. When *marks_by_bar* is given (annotation.md S5) each
+    bar's boundary marks are spliced in as a `\\mark` at the barline; None
+    leaves the spine the clean urtext."""
     lines: list[str] = ["global = {", f"  {key_token(header.key_at_bar(1))}",
                         f"  \\time {header.metre[0]}/{header.metre[1]}"]
     lines.append(f"  {tempo_line(header)}")
@@ -115,6 +121,8 @@ def global_spine(header: ScoreHeader, geometry: BarGeometry) -> list[str]:
     for bar in range(geometry.first_bar, geometry.total_bars + 1):
         if bar in region_starts:
             lines.append(f"  {key_token(region_starts[bar])}")
+        if marks_by_bar is not None and bar in marks_by_bar:
+            lines.append(f"  {marks_by_bar[bar]}")
         lines.append(f"  {skip_tokens(geometry.bar_length_of(bar))} |")
         if bar in header.section_marks and bar != geometry.total_bars:
             lines.append('  \\bar "||"')

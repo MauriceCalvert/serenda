@@ -11,6 +11,8 @@ voices are native to one staff.
 
 from pathlib import Path
 
+from annotation.model import Annotation
+from output import annotation_ly
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
 from output.ly_score_frame import LAYOUT_BLOCK, file_preamble, global_spine
@@ -62,7 +64,12 @@ def write_lilypond(
     header: ScoreHeader,
     config: LayoutConfig,
     path: Path,
+    annotation: Annotation | None = None,
 ) -> None:
+    """Emit the ``.ly``. When *annotation* is given (opt-in, annotation.md S2.1)
+    the plan header markup and the boundary rehearsal marks are written in; the
+    per-voice span detail stays in the ``.mxl`` so the PDF is the clean urtext
+    the operator auditions (S5)."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -85,8 +92,13 @@ def write_lilypond(
         )
         for v in voices
     }
+    mark_tokens: dict[int, str] | None = (
+        annotation_ly.mark_tokens(annotation) if annotation is not None else None
+    )
     lines: list[str] = file_preamble(header)
-    lines.extend(global_spine(header, geometry))
+    lines.extend(global_spine(header, geometry, mark_tokens))
+    if annotation is not None:
+        lines.extend(annotation_ly.header_block(annotation.header))
     lines.extend(["", "\\score {"])
     if grand:
         lines.extend(_grand_body(notes, tags, geometry, music, homes, voices))

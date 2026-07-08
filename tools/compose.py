@@ -188,6 +188,13 @@ def _build_parser() -> argparse.ArgumentParser:
              ".mid, .flac Werckmeister-III/415, .pdf, resolved .brief, trace); "
              "the .ly is compiled but not kept",
     )
+    parser.add_argument(
+        "--annotate", action="store_true",
+        help="engrave the piece SELF-DESCRIBING (annotation.md): the plan header, "
+             "the tonal/rhetorical marks and the per-voice analysis lyric lines "
+             "in the .mxl/.ly, plus the operator timeline (<stem>.timeline.txt). "
+             "Forces notation on; OFF by default (a clean urtext score)",
+    )
     return parser
 
 

@@ -82,6 +82,7 @@ def voice_run(
     grand_staff: bool,
     shared_staves: set[int],
     degree_lyric: bool,
+    lyrics_by_note: dict[int, tuple[tuple[str, str], ...]] | None = None,
 ) -> int:
     """Write one generator voice across the bar; returns divisions advanced."""
     bar_len: Fraction = geometry.bar_length_of(bar)
@@ -106,6 +107,9 @@ def voice_run(
                 shared=n.is_rest and t.staff_index in shared_staves,
             ) if n.is_rest and not whole_bar else None,
             degree_lyric=degree_lyric,
+            annotation_lyrics=(
+                lyrics_by_note.get(i, ()) if lyrics_by_note is not None else ()
+            ),
         ))
         if not t.chord_member:
             advanced += duration_to_divisions(n.duration)

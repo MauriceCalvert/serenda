@@ -1,5 +1,60 @@
 # Completed
 
+## 2026-07-08 (17:44) — Annotation system built (docs/Tier3_Design/annotation.md)
+
+Built the annotation system: a generated piece is now self-describing. New pure
+package `src/annotation/` builds an annotation IR (plan header + running marks +
+per-voice spans + operator timeline) from the FormalPlan / resolved .brief /
+PieceScores / note stream -- deterministic (A005), domain-only imports (A009),
+ASCII-canonical tokens with glyph upgrade deferred to each sink (S6). Output
+sinks `output/annotation_mx.py` (credits + `<rehearsal>` marks + numbered
+`<lyric>` lines) and `output/annotation_ly.py` (header `\markup` + `\mark`).
+Wired into `engrave_score` (per-output toggles `annotate_musicxml` /
+`annotate_lilypond` / `timeline`, OFF by default), threaded through the driver
+(`compose --annotate`) and the publisher (bundle always ships the timeline
+beside a clean urtext PDF). Falsifiable validator (S9) with reject fixtures runs
+on every real engrave.
+
+Delivered: plan header (S4, both sinks), operator timeline (S8), Tonal +
+Rhetorical rehearsal marks (S5 boundaries, both sinks), per-voice Thematic +
+Textural lyric lines (S5 spans, MusicXML). Deferred per the design's own
+staging: Schematic layer (planner exposes no schema instances), rhetorical
+section names + Metric hemiola (no per-bar schedule in the plan), LY per-voice
+span text (PDF stays the clean audition urtext). Design doc status updated.
+
+Pipeline run: composed invention/prelude/Ebm-chromatic with --annotate; .mxl,
+.ly and .timeline.txt all correct; the annotated .ly compiles to PDF (LilyPond
+2.24). .note and .mid are byte-identical with/without --annotate -- the sounding
+music is untouched. Tests: 40 annotation unit/integration tests + reject
+fixtures; 173 pass across annotation + notation + driver + publisher; lawcheck
+clean on every touched file. A 3-reviewer adversarial workflow returned one
+confirmed low-severity finding (a section_marks entry at the final bar produced
+a phantom timeline row past the piece end) -- fixed at source, guarded by a new
+validator bound, and covered by a reject fixture.
+
+BOB (perceptual): the annotation changes no notes -- the .note/.mid are
+byte-identical, so the invention sounds exactly as before; there is nothing new
+to hear. Where I can listen is to check the labels against the music. At bar 11
+the timeline says "Mod G major" and the notes sit firmly in G -- the F# leading
+tone rings on both hands, A-G-E outline the tonic. At the close the timeline
+says "PAC (final)": bar 32 lands the dominant (G in the bass), the soprano steps
+2-hat->1-hat (D4->C4) into bar 33 where both voices strike C on the downbeat -- a
+clean perfect authentic cadence home. The running commentary tells the truth
+about what I hear.
+
+CHAZ (architectural): a pure, deterministic reporting layer with one source of
+truth -- header, marks/spans and timeline are all derived from ONE key-area
+timeline plus the plan, so the three views cannot disagree (S3, enforced by
+construction). Layering is one-way: the IR never imports `output`; the sinks
+consume the IR; A009's checker maps neither `output` nor `annotation` as a layer
+forbidden from `scorer`. OFF-by-default is real -- `annotation=None` threads
+through every writer and the notation suite proves byte-identity. Falsifiability
+holds: the validator ships reject fixtures it must refuse and runs on every real
+engrave, so a builder regression cannot reach a file silently. The one seam to
+watch when the Schematic layer lands: per-voice span->lyric anchoring is
+first-attack, first-wins; overlapping same-layer spans on one voice would need a
+guard (today entries/episodes tile disjointly).
+
 ## 2026-07-08 (17:07) — Florence consort suite + REAPER/sforzando FLAC render pipeline (merge close-out)
 
 Florence consort suite + REAPER/sforzando FLAC render pipeline. Merging s/florence.
@@ -86,9 +141,9 @@ Render-infra overhaul on s/florence (operator: sforzando+REAPER is the renderer,
 Second pass on the **florence** suite, addressing the operator's audition feedback (2026-07-07): tempi, instruments, tessitura, and gigue/sicilienne differentiation.
 
 **Instruments + tessitura (was: wrong instruments; tessitura must be respected).**
-- Created `data/ensembles/florence.yaml` â€” the florence consort: voice 0 recorder_alto, voice 1 viol_bass. Bound to every movement via the suite (below), so the compass clamp re-spans each line into its player's range and the .mid carries per-voice GM programs.
-- `data/instruments/viol_bass.yaml` gained `gm_program: 42` (GM Cello, the compatible GM proxy for the gamba "for now", operator ruling) â€” it had none, so it was silently rendering as harpsichord.
-- Created `data/humanisation/mix/viol_bass.yaml` â€” bowed-string articulation (sustained fills), so the ensemble validates its three libraries.
+- Created `data/ensembles/florence.yaml` -- the florence consort: voice 0 recorder_alto, voice 1 viol_bass. Bound to every movement via the suite (below), so the compass clamp re-spans each line into its player's range and the .mid carries per-voice GM programs.
+- `data/instruments/viol_bass.yaml` gained `gm_program: 42` (GM Cello, the compatible GM proxy for the gamba "for now", operator ruling) -- it had none, so it was silently rendering as harpsichord.
+- Created `data/humanisation/mix/viol_bass.yaml` -- bowed-string articulation (sustained fills), so the ensemble validates its three libraries.
 - Corrected `data/instruments/recorder_alto.yaml` compass E6->G6 ([65,88]->[65,91]). The old E6 ceiling undersold the true Baroque alto range (F4-G6) and left the gait melody rooted on the dominant no octave that fit (its reserved arch peak wants G6). Updated the stale pin in `tests/voice_capability_test.py` (65,88)->(65,91).
 - VERIFIED in the .mid: ch0 program 74 (Recorder), ch1 program 42 (Cello); recorder notes 66-90 (inside 65-91), viol notes 38-69 (inside 38-72). The former sub-floor melody dips (D4/E4) and the sub-D2 bass (C2) are gone.
 
@@ -100,28 +155,28 @@ Second pass on the **florence** suite, addressing the operator's audition feedba
 
 **Result:** all 4 movements fault-clean (0 errors), 16 bars each. .mid + .human.mid per movement; audition copies refreshed in D:/Downloads/florence/.
 
-**Bob:** Now scored for the real pair â€” recorder sings above a sustaining viol, the timbres read. Register is idiomatic and in-range; the recorder touches its bright top (F#6) only at cadential peaks (e.g. gigue bar 8), otherwise sits G4-G5. Gigue and sicilienne are now clearly different pieces (driving vs gentle harmony, fast vs slow), though they still share the opening bar's head-gesture. Tempi have life.
+**Bob:** Now scored for the real pair -- recorder sings above a sustaining viol, the timbres read. Register is idiomatic and in-range; the recorder touches its bright top (F#6) only at cadential peaks (e.g. gigue bar 8), otherwise sits G4-G5. Gigue and sicilienne are now clearly different pieces (driving vs gentle harmony, fast vs slow), though they still share the opening bar's head-gesture. Tempi have life.
 **Chaz:** The consort binding flows through the existing ensemble->compass-clamp path (no model surgery); the recorder-range correction is the real fix for the gait renderer's melody placement failing on a narrow high instrument (the renderer uses the sounding compass, not the planning band, so a too-tight compass is a hard stop). Per-movement performance overrides now live at the assembly layer, where a suite's identity (one consort, per-movement tempi) belongs.
 
 ## 2026-07-07 (18:47) — Florence suite (alto recorder + bass viol) built
 
-Built the **florence** suite â€” a tender consort suite conceived for **alto recorder + bass viol** (both soft, intimate voices), on branch `s/florence`.
+Built the **florence** suite -- a tender consort suite conceived for **alto recorder + bass viol** (both soft, intimate voices), on branch `s/florence`.
 
 Movements (operator's sequence): Allemande -> Sarabande -> Sicilienne/Pastorale -> Gigue, all in G major, rendered to .mid only (no --publish).
 
-**What was added (data only, no engine surgery â€” "use what's implemented freely"):**
-- `data/genres/sicilienne.yaml` â€” periodic Form, 6/8, idiom `chordal` (siciliana = cantabile melody over a light rocking bass), tempo 76 crotchet (felt dotted-quarter ~50), affect Zaertlichkeit.
-- `data/genres/gigue.yaml` â€” periodic Form (NOT the unbuilt imitative-6/8 path, finding #0136), 6/8, idiom `broken_chord`, tempo 168 crotchet (felt ~112), affect Freude. A lively binary (non-fugal) gigue.
-- `data/taxonomy/legality.yaml` â€” new occasion `sicilienne`; new assembly occasion `florence`.
-- `data/taxonomy/suites.yaml` â€” `florence: [allemande, sarabande, sicilienne, gigue]`.
+**What was added (data only, no engine surgery -- "use what's implemented freely"):**
+- `data/genres/sicilienne.yaml` -- periodic Form, 6/8, idiom `chordal` (siciliana = cantabile melody over a light rocking bass), tempo 76 crotchet (felt dotted-quarter ~50), affect Zaertlichkeit.
+- `data/genres/gigue.yaml` -- periodic Form (NOT the unbuilt imitative-6/8 path, finding #0136), 6/8, idiom `broken_chord`, tempo 168 crotchet (felt ~112), affect Freude. A lively binary (non-fugal) gigue.
+- `data/taxonomy/legality.yaml` -- new occasion `sicilienne`; new assembly occasion `florence`.
+- `data/taxonomy/suites.yaml` -- `florence: [allemande, sarabande, sicilienne, gigue]`.
 
 The two compound movements ride the shipped periodic-6/8 path (finding #0136 delivered 6/8 cadence templates; loure/passepied/hornpipe already prove periodic compound metre). No imitative-6/8 dependency, so nothing unbuilt is touched.
 
 **Compose result:** all 4 movements fault-clean (0 errors). 16 bars each; allemande 87 notes, sarabande 74, sicilienne 78, gigue 77. Per-movement .note + .mid + .human.mid + .trace in `output/florence/`.
 
-**Bob (perceptual):** Coherent as a set â€” one key (G), a shared rising head-gesture and cadential DNA across all four, real metric contrast (4/4 flow / 3/4 weighted / 6/8 lilt / 6/8 quick). Top voice sits F#4â€“G5 (alto-recorder sweet spot, never shrill); bass B2 with dips to C2/D2 (a 7-string French bass viol, the right instrument for this repertoire). TWO honest weaknesses: (1) the Sicilienne and Gigue are nearly the SAME notes at different tempi â€” the "fast gigue" and "slow pastorale" read as one tune at 76 vs 168 bpm, under-contrasted; (2) the melody dips below the alto recorder's low F4 in the Sarabande and Gigue (D4/E4), so it is not yet literally playable on alto recorder.
+**Bob (perceptual):** Coherent as a set -- one key (G), a shared rising head-gesture and cadential DNA across all four, real metric contrast (4/4 flow / 3/4 weighted / 6/8 lilt / 6/8 quick). Top voice sits F#4â€“G5 (alto-recorder sweet spot, never shrill); bass B2 with dips to C2/D2 (a 7-string French bass viol, the right instrument for this repertoire). TWO honest weaknesses: (1) the Sicilienne and Gigue are nearly the SAME notes at different tempi -- the "fast gigue" and "slow pastorale" read as one tune at 76 vs 168 bpm, under-contrasted; (2) the melody dips below the alto recorder's low F4 in the Sarabande and Gigue (D4/E4), so it is not yet literally playable on alto recorder.
 
-**Chaz (architectural):** On the periodic Form the `idiom` field is inert (only figuration is idiom-wired, Phase 2), so the two 6/8 movements collapse to identical generator inputs (Form+metre+key+opening_octave+harmonic_rhythm all equal) and differ only by seed + playback tempo â€” hence the near-duplication. The suite's inter-movement contrast currently rides entirely on metre + tempo, not on harmonic plan, length, or texture. The register floor is not instrument-aware: `opening_octave` + the periodic descent let the melody fall below the alto recorder's F4. Both are data/wiring gaps, not faults in this suite.
+**Chaz (architectural):** On the periodic Form the `idiom` field is inert (only figuration is idiom-wired, Phase 2), so the two 6/8 movements collapse to identical generator inputs (Form+metre+key+opening_octave+harmonic_rhythm all equal) and differ only by seed + playback tempo -- hence the near-duplication. The suite's inter-movement contrast currently rides entirely on metre + tempo, not on harmonic plan, length, or texture. The register floor is not instrument-aware: `opening_octave` + the periodic descent let the melody fall below the alto recorder's F4. Both are data/wiring gaps, not faults in this suite.
 
 ## 2026-07-07 (16:27) — build_samples --full/--piece: on-demand full-piece .note
 
@@ -1147,4 +1202,3 @@ runtests.cmd PENDING (full suite not run this session).
 Applied law M008 (module <=80 SLOC, function <=30 SLOC) RETROACTIVELY across the
 whole source tree, per operator directive. Done with ~60 subagents in batched
 waves to preserve orchestrator context; every change byte-identity verified.
-

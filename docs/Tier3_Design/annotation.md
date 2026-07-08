@@ -1,8 +1,25 @@
 # Annotation System — Design
 
-**Status:** design (not yet built). This document specifies how a generated
-piece is made *self-describing* — the compositional plan and an analysis of
-what the notes actually do, carried inside the engraved artifact and the MIDI.
+**Status:** built (`src/annotation/`, wired into the engraving edge and the
+publisher). This document specifies how a generated piece is made
+*self-describing* — the compositional plan and an analysis of what the notes
+actually do, carried inside the engraved artifact and the MIDI.
+
+**Implementation (2026-07-08).** The pure package `src/annotation/` builds the
+annotation IR from the `FormalPlan` / resolved `.brief` / `PieceScores` / note
+stream (deterministic, domain-only imports); the output sinks
+(`output/annotation_mx.py`, `output/annotation_ly.py`) emit it. It is OFF by
+default and toggled per output at `engrave_score` (`annotate_musicxml`,
+`annotate_lilypond`, `timeline`); `compose --annotate` turns all three on, and
+the publish bundle always ships the operator timeline beside a clean urtext PDF.
+**Delivered:** the plan header (§4, both sinks), the operator timeline (§8), the
+Tonal + Rhetorical rehearsal marks (§5 boundaries, both sinks), the per-voice
+Thematic + Textural lyric lines (§5 spans, MusicXML), and the validator (§9,
+with reject fixtures). **Deferred, as the design stages them:** the Schematic
+layer (§5 step 5 — the planner exposes no schema instances yet); rhetorical
+section *names* (exordium…peroratio) and the Metric `hemiola` (no per-bar
+schedule in the plan); and the per-voice span text in the LilyPond PDF (the PDF
+stays the clean audition urtext — the `.mxl` and the timeline carry that detail).
 
 All vocabulary is defined in `docs/Tier1_Normative/definitions.md`; the layered
 model is `docs/Tier1_Normative/ontology.md`. This design added the `Occasion`,

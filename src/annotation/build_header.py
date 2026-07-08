@@ -1,0 +1,102 @@
+"""The plan header block (annotation.md S4): field-by-field from the plan,
+brief and scores.
+
+Every value is ASCII-canonical; keys are stored as key strings (`Eb`, `D#m`)
+and the sink upgrades the accidental. The scores rows are a diagnostic
+dashboard, never a gate -- `hard_fault_count` is a COUNT and prints as an
+integer (the source `as_dict()` widens it to float for a uniform trace dict).
+"""
+
+from annotation import vocab
+from annotation.model import PlanHeader, ScoreLine
+from annotation.provenance import Provenance
+from common.domain import FormalPlan, Note, ResolvedBrief, Scoring
+from scorer.evaluation_scorer import PieceScores
+
+
+def _force(brief: ResolvedBrief) -> str:
+    """The Forces axis value (S4): a bare keyboard render is `keyboard`; a
+    consort binding (forces / ensemble) is `ensemble`. Never a keyboard render
+    mislabelled as a consort."""
+    consort: bool = brief.forces is not None or brief.ensemble is not None
+    return "ensemble" if consort else "keyboard"
+
+
+def _opening_register(notes: list[Note]) -> str:
+    """The first soprano (voice 0) note as a scientific pitch name (S7)."""
+    soprano: list[Note] = [n for n in notes if n.voice == 0]
+    assert soprano, "no voice-0 notes -- cannot state the opening register"
+    first: Note = min(soprano, key=lambda n: (n.onset, n.pitch))
+    return vocab.pitch_name(first.pitch)
+
+
+def _tempo(brief: ResolvedBrief, tempo_bpm: int) -> str:
+    """`term (bpm)` when the affect names a tempo term, else the bpm alone --
+    the word is never fabricated (#0065)."""
+    if brief.tempo_term is None:
+        return str(tempo_bpm)
+    return f"{brief.tempo_term} ({tempo_bpm})"
+
+
+def _score_lines(scores: PieceScores) -> tuple[ScoreLine, ...]:
+    lines: list[ScoreLine] = []
+    for name, value in scores.as_dict().items():
+        if name == "hard_fault_count":
+            lines.append(ScoreLine(name, str(int(value)), vocab.SCORE_GLOSS[name]))
+            continue
+        if name.startswith("smoothness_v"):
+            voice: int = int(name[len("smoothness_v"):])
+            gloss: str = f"step-fraction, {vocab.voice_full(voice)} (voice {voice})"
+            lines.append(ScoreLine(name, f"{value:.4f}", gloss))
+            continue
+        lines.append(ScoreLine(name, f"{value:.4f}", vocab.SCORE_GLOSS[name]))
+    return tuple(lines)
+
+
+def build_header(
+    *,
+    plan: FormalPlan,
+    brief: ResolvedBrief,
+    scores: PieceScores,
+    notes: list[Note],
+    tempo_bpm: int,
+    provenance: Provenance,
+    key_areas: tuple[tuple[int, str], ...],
+    tension_arc: tuple[float, ...],
+    region_count: int,
+) -> PlanHeader:
+    """One header, generated from the plan / brief / scores (S4). The baseline
+    (S7): the first three fields state the Occasion/Form/Idiom, the Key states
+    the home key -- the initial value of every layer that never changes."""
+    occasion: str = brief.occasion if brief.occasion else brief.genre
+    idiom: str = brief.idiom if brief.idiom is not None else "-"
+    fields: tuple[tuple[str, str], ...] = (
+        ("Occasion", occasion),
+        ("Form", brief.composition_model),
+        ("Idiom", idiom),
+        ("Affect", brief.affect),
+        ("Key", vocab.key_words(brief.home_key)),
+        ("Metre", f"{brief.metre[0]}/{brief.metre[1]}"),
+        ("Bars", str(plan.total_bars)),
+        ("Voices", str(plan.voice_count)),
+        ("Tempo", _tempo(brief, tempo_bpm)),
+        ("Harmonic rhythm", brief.harmonic_rhythm),
+        ("Scope", brief.scope),
+        ("Force", _force(brief)),
+        ("Instrument", brief.instrument_profile.name),
+        ("Opening register", _opening_register(notes)),
+    )
+    provenance_fields: tuple[tuple[str, str], ...] = (
+        ("seed", str(provenance.seed)),
+        ("gen", provenance.gen_commit),
+        ("brief", provenance.brief_hash),
+        ("", provenance.date),           # the bare date closes the line (S4)
+    )
+    return PlanHeader(
+        fields=fields,
+        key_areas=key_areas,
+        tension_arc=tension_arc,
+        region_count=region_count,
+        provenance=provenance_fields,
+        scores=_score_lines(scores),
+    )

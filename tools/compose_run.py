@@ -28,6 +28,7 @@ class _SeedTask(NamedTuple):
     tempo: int | None
     bars: int | None
     humanise: str | None
+    annotate: bool
 
 
 class _SeedResult(NamedTuple):
@@ -67,6 +68,7 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         tempo_bpm=task.tempo,
         total_bars=task.bars,
         humanise_profile=task.humanise,
+        annotate=task.annotate,
     )
     s = result.scores
     errors: int = sum(1 for f in result.faults if f.severity == "error")
@@ -125,6 +127,7 @@ def _run_batch(
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
             tempo=args.tempo, bars=args.bars, humanise=humanise,
+            annotate=args.annotate,
         )
         for seed in seeds
     ]
