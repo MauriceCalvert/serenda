@@ -1,5 +1,41 @@
 # Completed
 
+## 2026-07-08 (15:59) — Annotation spec + definitions fixes + .mxl output + sharp/flat notation law
+
+ï»¿Annotation system design + definitions.md incongruity fixes + MusicXML -> .mxl +
+sharp/flat notation law.
+
+DESIGN (new docs/Tier3_Design/annotation.md): spec for a self-describing score.
+Two devices (title-markup plan header + per-note lyric lines / rehearsal marks),
+one channel PER ontology layer, generated purely from FormalPlan + .brief +
+PieceScores + notes (A005/A009), falsifiable "label matches the music" validator,
+plain reading-order timeline for the operator. Annotations OPTIONAL and toggled
+independently per output (MusicXML + PDF); MusicXML emitted as compressed .mxl.
+
+definitions.md fixes: stale flat "Genres" table -> live Occasion / Form / Idiom
+axes + "genre = triple" note; added the live "Full" affect; Surprises ruling
+(subito_forte/piano are DYNAMIC surprises on the intensity axis, not register;
+deceptive_cadence vs DC disambiguated).
+
+MusicXML -> compressed .mxl (code): new src/output/musicxml_file.py write_document()
+writes a standard zipped .mxl container (byte-reproducible, A005) by suffix, plain
+otherwise; engrave_score + publisher emit .mxl; Tier4 notation_output.md +
+constants_notation updated. PDF path unchanged (from .ly). New falsifiable
+tests/notation_mxl_test.py; lawcheck clean; 24 notation tests pass.
+
+SHARP/FLAT NOTATION LAW (operator ruling 2026-07-08): three tiers -- INTERNAL
+default sharp (D#, never Eb, one canonical choice); ENGRAVED output enharmonic,
+context-decided (D-sharp raised / E-flat lowered; flat keys spell flat -- already
+what output/spelling.py does); GLYPHS use Unicode U+266F/266D/266E in output and
+documents, ASCII in code (via unicode escape). Recorded as laws.md L026 +
+definitions.md S9 (now "Key String and Accidental Convention"); CLAUDE.md musical-
+notation section updated (the old "always sharp, never Eb" was the internal tier
+only); fixed annotation.md's wrong "sharp-only engraving" line. No code gap -- the
+enharmonic speller already exists; this ratifies + documents it.
+
+Docs + one self-contained code change (.mxl container, not the music). Branch
+s/annotation; awaiting commit approval.
+
 ## 2026-07-07 (18:38) — Arpeggio hook genre: mined Vordersatz + fortspinnung fragment-spin (whole-hog stages 1-3)
 
 Reddit critique of 001_Fortspinnung ("no memorable hook") -> a new `arpeggio`

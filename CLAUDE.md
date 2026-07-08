@@ -242,5 +242,11 @@ proposed approach does not address.
 Never use roman numerals.
 Notes and major keys: ABCDEFG.
 Minor keys: AmBmCmDmEmFmGm
-Accidentals always sharp notation: AA#BCC#DD#EFF#G (never Eb,Bb)
+Accidentals (operator ruling 2026-07-08): INTERNAL default is sharp — `D#`, not
+`Eb` — one canonical choice avoids confusion. ENGRAVED output is enharmonic,
+context-decided: `D♯` for a raised degree, `E♭` for a lowered one; a flat key
+spells with flats. In output and documents use the Unicode glyphs ♯ (U+266F), ♭
+(U+266D), ♮ (U+266E); in code use ASCII (`#`, `b`) and produce a glyph from its
+code point via a unicode escape, never the literal glyph. See definitions.md §9
+and laws.md L026.
 

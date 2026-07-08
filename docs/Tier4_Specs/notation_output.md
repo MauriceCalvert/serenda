@@ -32,7 +32,8 @@ from the old top-level path -- section 13), `output/lilypond_writer` (new).
 
 ## 1. Goal and the acceptance bar
 
-Emit, from the composed SCORE, a `.musicxml` file and a `.ly` file that an
+Emit, from the composed SCORE, a compressed `.mxl` file (MusicXML zipped into
+its standard container) and a `.ly` file that an
 expert Baroque engraver, shown a printed page, cannot distinguish from a
 hand-set urtext edition (Henle / Baerenreiter grade). The engine (LilyPond,
 MuseScore) is not the limiter; the symbolic layout handed to it is. This spec
@@ -1499,7 +1500,7 @@ NOT read notation (he judges by ear). This gate is therefore made CONCRETE, not
 left as "the operator's stand-in reviewer" (which names no one):
 
 - **Primary mechanism (automatable, no human required to GATE the build):** the
-  emitted `.ly`/`.musicxml` is rendered to PDF/PNG (LilyPond / MuseScore
+  emitted `.ly`/`.mxl` is rendered to PDF/PNG (LilyPond / MuseScore
   headless) and diffed against a set of REFERENCE engravings -- hand-set urtext
   excerpts (Henle/Baerenreiter public-domain pages) transcribed to a reference
   `.ly` and rendered identically. The gate is a structured image/element diff on
@@ -1682,7 +1683,7 @@ only layout source -- no home-register re-derivation in a backend).
 **Oracles run at build.** Both external oracles of section 11 passed on all
 four in-scope genres (prelude, minuet, chaconne, invention, seed 42):
 LilyPond 2.24.4 compiles every emitted `.ly` (PDF/PNG rendered), MuseScore 3
-converts every emitted `.musicxml` to PDF. The automated reference-diff
+converts every emitted `.mxl` to PDF. The automated reference-diff
 battery and the contracted-engraver sign-off of 11.8 remain the named
 deferrals; the layout/spelling REJECT batteries (11.1-11.7) are in
 `tests/notation_*_test.py`.

@@ -34,7 +34,7 @@ NOTATION_COMPOSER: str = "AMC"
 NOTATION_TEXT_FONT: str = "Optima nova LT Pro Light"
 
 # Publication-notation opt-in (notation_output.md): when True, compose() also
-# engraves .musicxml + .ly beside the .note/.mid. Default off so the corpus
+# engraves .mxl (compressed MusicXML) + .ly beside the .note/.mid. Default off so the corpus
 # paths and the byte-identity guard are untouched; the env override flips it
 # ON for a run WITHOUT editing the committed default, matching the SERENDA_*
 # knob convention (cf. PERIODIC_USE_MELODY_CORE above).

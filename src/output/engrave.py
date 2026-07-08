@@ -33,7 +33,7 @@ def engrave_score(
     composer: str | None = None,
     composed_on: str | None = None,
 ) -> tuple[Path, Path]:
-    """Emit `<out_stem>.musicxml` and `<out_stem>.ly`; returns both paths.
+    """Emit `<out_stem>.mxl` (compressed MusicXML) and `<out_stem>.ly`; returns both paths.
 
     `composer`/`composed_on` override the credit and date printed in the
     header. Both None reproduce the corpus default (`NOTATION_COMPOSER` +
@@ -50,14 +50,14 @@ def engrave_score(
     config = config_for(scoring)
     tags = resolve_layout(notes=stream, header=header, config=config)
     check_layout(notes=stream, tags=tags, header=header, config=config)
-    musicxml_path: Path = out_stem.with_suffix(".musicxml")
+    mxl_path: Path = out_stem.with_suffix(".mxl")
     lilypond_path: Path = out_stem.with_suffix(".ly")
     write_musicxml(
         notes=stream, tags=tags, header=header, config=config,
-        path=musicxml_path, extended=extended,
+        path=mxl_path, extended=extended,
     )
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,
         path=lilypond_path,
     )
-    return musicxml_path, lilypond_path
+    return mxl_path, lilypond_path
