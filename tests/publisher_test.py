@@ -1,5 +1,5 @@
-"""Falsifiable tests for the publisher package: scala parsing, the A4=415
-Werckmeister tuning maths, publish naming, and the resolved-brief dumper.
+"""Falsifiable tests for the publisher package: scala parsing, the Werckmeister-III
+.scl temperament, publish naming, and the resolved-brief dumper.
 
 Each validator ships with a fixture it must REJECT (a malformed .scl, an
 un-YAML-able brief leaf), so a checker that never fails cannot slip through.
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from publisher import brief_dump, flac_tags, naming, scala, tuning
+from publisher import brief_dump, flac_tags, naming, scala
 
 _WERCK3: Path = Path(__file__).resolve().parent.parent / "publisher" / "werck3.scl"
 
@@ -53,41 +53,16 @@ def check_scala_rejects_wrong_count(tmp_path: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Tuning maths (A4 = 415, Werckmeister III)
+# Werckmeister III temperament (the .scl the render loads into Sforzando)
 # --------------------------------------------------------------------------- #
-def check_a4_is_415() -> None:
-    deg = scala.parse_scala(_WERCK3)
-    assert abs(tuning.key_frequency(69, deg) - 415.0) < 1e-6
-
-
-def check_octaves_of_a() -> None:
-    deg = scala.parse_scala(_WERCK3)
-    assert abs(tuning.key_frequency(57, deg) - 207.5) < 1e-4   # A3
-    assert abs(tuning.key_frequency(81, deg) - 830.0) < 1e-4   # A5
-
-
 def check_werckmeister_major_third() -> None:
-    # C-E is 390.225 cents in Werckmeister III (between pure 386.31 and equal
-    # 400) -- the temperament's signature, not equal temperament.
+    # C-E is 390.225 cents in Werckmeister III (between pure 386.31 and equal 400)
+    # -- the temperament's signature. Guards the werck3.scl the operator loads into
+    # Sforzando; FluidSynth's cents maths was retired 2026-07-08, so verify the
+    # SOURCE .scl directly (pitch-class cents = 1/1 at 0 + the first 11 degrees).
     deg = scala.parse_scala(_WERCK3)
-    pc = tuning.pitch_class_cents(deg)
+    pc = [0.0] + deg[:11]
     assert abs((pc[4] - pc[0]) - 390.225) < 1e-3
-
-
-def check_negative_pitches_clamped() -> None:
-    deg = scala.parse_scala(_WERCK3)
-    pitches = tuning.fluid_pitches(deg)
-    assert len(pitches) == 128
-    assert all(p >= 0.0 for p in pitches)
-    assert pitches[0] == 0.0            # MIDI 0 falls below 0 and is clamped
-
-
-def check_tuning_commands_shape() -> None:
-    deg = scala.parse_scala(_WERCK3)
-    lines = tuning.tuning_commands(deg).splitlines()
-    assert sum(1 for ln in lines if ln.startswith("tuning ")) == 1
-    assert sum(1 for ln in lines if ln.startswith("tune ")) == 128
-    assert sum(1 for ln in lines if ln.startswith("settuning ")) == 16
 
 
 # --------------------------------------------------------------------------- #

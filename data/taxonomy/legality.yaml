@@ -70,6 +70,7 @@ occasions:
   allemande: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
   courante:  {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: broken_chord}
   sarabande: {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
+  sicilienne: {group: dance, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
   minuet:    {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
   gigue:     {group: dance, default_form: imitative, legal_forms: [imitative, periodic], default_idiom: dialogue}
   gavotte:   {group: dance, default_form: periodic,  legal_forms: [periodic], default_idiom: chordal}
@@ -91,3 +92,4 @@ occasions:
   # --- assembly (a container above the Form axis, Phase 5) ------------------
   suite:     {group: assembly, default_form: assembly, legal_forms: [assembly]}
   partita:   {group: assembly, default_form: assembly, legal_forms: [assembly]}
+  florence:  {group: assembly, default_form: assembly, legal_forms: [assembly]}

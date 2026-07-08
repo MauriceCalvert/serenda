@@ -1,30 +1,35 @@
-# REAPER host adapter (render_mix spec section 3) -- the ONE machine-specific
-# descriptor. Paths are validated at RENDER time, not load time (the descriptor
-# may be authored on another machine), so this committed copy carries the
-# operator's known paths; override per machine as needed.
+# REAPER host adapter (render_mix spec section 3). Only `executable` is genuinely
+# machine-specific; the fx_source projects are COMMITTED under publisher/fx_sources/
+# (repo-relative paths, resolved against the repo root by reaper_render._resolve_fx),
+# so the render setup travels with the repo. An absolute path still overrides per
+# machine (S3.1). Paths are validated at RENDER time, not load time.
 #
-# fx_sources maps a rendered timbre (a `mix` stem) to the saved REAPER project
-# whose track holds that instrument's OPAQUE plugin state (the SINE/BFO patch +
-# Mono/Switch + CC mapping -- a base64 <FXCHAIN> blob data can never author, the
-# permanent human step of design section 8.2). The bfo_wind_trio ensemble renders
-# all three voices through the BFO solo flute (one mix), so the per-voice base
-# tracks reduce to clone-one of this single saved project.
+# fx_sources maps a rendered timbre (a `mix` stem) to the saved REAPER project whose
+# track holds that instrument's OPAQUE Sforzando plugin state (which SFZ is loaded +
+# its Werckmeister-III / A4=415 microtuning + a FLAC <RENDER_CFG> -- a base64 blob
+# data can never author, the permanent human step of design section 8.2).
 executable:        "C:/Program Files/REAPER (x64)/reaper.exe"
 launch_flags:      [-newinst, -nosplash]   # fresh isolated instance, no splash
 render_verb:       -renderproject          # renders, then self-exits
 channel_per_voice: true                     # voice i -> MIDI channel i+1
 midi_ppq:          480
-tail_ms:           1500                      # release/hall padding after the last note
+tail_ms:           3000                      # trailing silence after the notes for the decay to
+                                             # ring out. Now genuine silence, not a loop: the
+                                             # source ends at a real end-of-track and the project
+                                             # tempo matches, so REAPER (loop source OFF) fills the
+                                             # extra item length with silence (operator 2026-07-08).
 render_format:     inherit                   # inherit the base project's <RENDER_CFG>
 fx_sources:
-  bfo_solo_flute:  "D:/Downloads/flute.rpp"
-  # baroque_recorder_consort / _high (VCSL, free, DRY): edge-blown recorders -> no
-  # vibrato, no reed nasality. One saved Sforzando .rpp per VCSL Baroque recorder,
-  # the "- Sustain" patch (velocity-mapped; the vcsl_recorder target is velocity mode).
-  vcsl_recorder_soprano: "D:/Downloads/vcsl_recorder_soprano.rpp"
-  vcsl_recorder_alto:    "D:/Downloads/vcsl_recorder_alto.rpp"
-  vcsl_recorder_tenor:   "D:/Downloads/vcsl_recorder_tenor.rpp"
-  vcsl_recorder_bass:    "D:/Downloads/vcsl_recorder_bass.rpp"
+  # SAVED (committed under publisher/fx_sources/, ear-approved 2026-07-08):
+  vcsl_recorder_alto:    "publisher/fx_sources/vcsl_recorder_alto.rpp"   # VCSL Baroque Alto Recorder - Sustain
+  viol_bass:             "publisher/fx_sources/viol_bass.rpp"            # VPO cello-SOLO-PERF (viole de gambe stand-in)
+  # NOT YET SAVED -- add the .rpp under publisher/fx_sources/ to enable (Sforzando +
+  # the SFZ + Werckmeister-III/415 microtuning + a FLAC render format, then save):
+  harpsichord:           "publisher/fx_sources/harpsichord.rpp"         # VCSL "Harpsichord, French.sfz" -- for the keyboard genres
+  bfo_solo_flute:        "publisher/fx_sources/flute.rpp"
+  vcsl_recorder_soprano: "publisher/fx_sources/vcsl_recorder_soprano.rpp"
+  vcsl_recorder_tenor:   "publisher/fx_sources/vcsl_recorder_tenor.rpp"
+  vcsl_recorder_bass:    "publisher/fx_sources/vcsl_recorder_bass.rpp"
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
 # reverb (per-voice `send` is then ignored). Set it to a saved bus to enable the
 # shared convolution room (section 5.4); the room is configured once, by hand.

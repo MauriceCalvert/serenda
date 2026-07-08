@@ -1,21 +1,26 @@
 """Generate a REAPER project from a configured track template + a multitrack
-MIDI, and render it to WAV headless (perf-render P6 Reaper manifest).
+MIDI, and render it to FLAC headless (perf-render P6 Reaper manifest).
 
 The one thing that cannot be synthesised is the instrument's plugin state (which
-SINE / BFO patch, Mono/Switch, CC mapping): that lives as an opaque base64 chunk
+Sforzando SFZ patch, Mono/Switch, CC mapping): that lives as an opaque base64 chunk
 in a saved REAPER track. So you configure ONE track exactly how you want it, save
-it as a track template, and this tool clones it across the piece's voices -- one
-voice per track on its own clean MIDI channel (no channel remapping by hand) --
-then renders via `reaper.exe -renderproject`, which renders and exits on its own.
+it as a full REAPER PROJECT (carrying its own FLAC <RENDER_CFG>), and this tool
+clones it across the piece's voices -- one voice per track on its own clean MIDI
+channel (no channel remapping by hand) -- then renders via
+`reaper.exe -renderproject`, which renders and exits on its own.
 
-    # render an existing multitrack .mid through your configured recorder track:
-    python tools/reaper_render.py --template recorder.RTrackTemplate \
-        --mid output/.../invention_C_42.mid --out mix.wav
+    # render an existing multitrack .mid through a per-voice ensemble (fx_sources):
+    python tools/reaper_render.py --mid output/.../florence.human.mid \
+        --ensemble florence --out mix.flac
 
     # or compose first, then render:
-    python tools/reaper_render.py --template recorder.RTrackTemplate \
+    python tools/reaper_render.py \
         --genre invention --ensemble baroque_recorder_duo --target vcsl_recorder \
-        --seed 42 --key C --out mix.wav
+        --seed 42 --key C --out mix.flac
+
+FLAC is the project's render standard: the base project (an fx_source .rpp) carries
+its own FLAC <RENDER_CFG>, inherited verbatim; this tool only repoints the output
+file. A bare track template with no project settings is rejected (save a project).
 
 Pass --no-render to only write the .rpp (inspect it before rendering). The
 REAPER path defaults to the standard Windows install; override with --reaper.
@@ -32,12 +37,26 @@ from pathlib import Path
 
 import mido
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+_ROOT: Path = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_ROOT / "src"))
 
 logger: logging.Logger = logging.getLogger("reaper_render")
 
+
+def _resolve_fx(rpp: str) -> Path:
+    """Resolve an fx_source path from reaper.yaml: an absolute path as-is, else
+    relative to the repo ROOT -- so committed, repo-relative fx_sources
+    (publisher/fx_sources/*.rpp) work from any cwd or clone location, while an
+    absolute machine-specific path still overrides per machine (reaper.yaml S3.1)."""
+    p: Path = Path(rpp)
+    return p if p.is_absolute() else (_ROOT / p)
+
 _DEFAULT_REAPER: str = r"C:\Program Files\REAPER (x64)\reaper.exe"
-_RENDER_TAIL_MS: int = 1500       # padding added to the project length, seconds
+_RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for the decay to ring out
+# The render bound IS the MIDI item length: REAPER's RENDER_RANGE render-tail flag is NOT
+# honoured by -renderproject here (verified by measuring the output, 2026-07-08), so the
+# tail must live in the item -- content + tail_ms. It must exceed the longest instrument's
+# natural decay or the final chord is truncated (a French harpsichord bass rings ~4-6s).
 _DEFAULT_TEMPO_BPM: float = 120.0
 
 
@@ -191,7 +210,14 @@ def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
         if line is not None:
             lines.append(line)
         pending = 0 if line is not None else delta
-    lines.append("E 0 b0 7b 00")   # all-notes-off, REAPER's conventional tail
+    # Close the SOURCE at the track's TRUE end. `pending` carries the leftover delta
+    # from trailing skipped meta (the .mid's end_of_track sits after the last note), so
+    # the all-notes-off lands at the real end -- not at the last note. Then emit an
+    # explicit END-OF-TRACK (FF 2F 00): it DEFINES the MIDI source length. Without it
+    # REAPER sizes the source by the last note and "loop source" (a TAKE property) fills
+    # the gap to the item length by replaying the piece from the top (operator 2026-07-08).
+    lines.append(f"E {pending} b0 7b 00")   # all-notes-off at the true track end
+    lines.append("E 0 ff 2f 00")            # end-of-track meta -> sets the source length
     return _VoiceMidi(
         event_lines=lines, end_ticks=end_ticks, level_points=level_points)
 
@@ -250,6 +276,9 @@ def _midi_item_node(voice: _VoiceMidi, ppq: int, length_s: float,
         children=[
             "    POSITION 0",
             f"    LENGTH {length_s:.6f}",
+            # "loop source" OFF: the item is 3s longer than the notes (the decay
+            # space), and with loop off REAPER fills that with SILENCE instead of
+            # replaying the piece (operator 2026-07-08).
             "    LOOP 0",
             f'    NAME "{name}"',
             source,
@@ -314,35 +343,47 @@ def _find_project(nodes: list[Node]) -> Node | None:
     return None
 
 
-def _set_render_file(project: Node, out_wav: Path) -> None:
-    """Point the base project's render output at `out_wav`, preserving every
+def _set_render_file(project: Node, out_flac: Path) -> None:
+    """Point the base project's render output at `out_flac`, preserving every
     other render setting (format, bounds, tail) exactly as the user saved them
     -- so REAPER recognises them and renders the way the source project does."""
     for i, child in enumerate(project.children):
         if isinstance(child, str) and child.strip().startswith("RENDER_FILE"):
             indent: str = child[:len(child) - len(child.lstrip())]
-            project.children[i] = f'{indent}RENDER_FILE "{out_wav}"'
+            project.children[i] = f'{indent}RENDER_FILE "{out_flac}"'
             return
-    project.children.insert(0, f'  RENDER_FILE "{out_wav}"')
+    project.children.insert(0, f'  RENDER_FILE "{out_flac}"')
 
 
-def _fresh_header(bpm: float, out_wav: Path) -> list[str]:
-    """A minimal project header with REAPER-7-correct render tokens, for the case
-    where the template is a bare track template with no project settings."""
-    return [
-        '<REAPER_PROJECT 0.1 "7.75/win64" 1700000000 0',
-        f"  TEMPO {bpm:g} 4 4",
-        "  SAMPLERATE 44100 0 0",
-        f'  RENDER_FILE "{out_wav}"',
-        '  RENDER_PATTERN ""',
-        "  RENDER_FMT 0 2 0",
-        "  RENDER_RANGE 1 0 0 0 1000",
-        "  RENDER_RESAMPLE 3 0 1",
-        "  RENDER_DITHER 0",
-        "  <RENDER_CFG",
-        "    ZXZhdxgAAQ==",
-        "  >",
-    ]
+def _clear_render_pattern(project: Node) -> None:
+    """Blank the project's RENDER_PATTERN. A saved fx_source project may carry a
+    render-filename PATTERN (e.g. ``$project``); with a pattern set, REAPER treats
+    RENDER_FILE as a DIRECTORY and writes ``<pattern>.flac`` INSIDE it -- so the
+    output lands at ``out.flac/out.flac`` (a nested folder), not the single file we
+    asked for (operator 2026-07-08). Clearing the pattern makes RENDER_FILE the full
+    output path. Rewrites an existing RENDER_PATTERN or inserts an empty one."""
+    for i, child in enumerate(project.children):
+        if isinstance(child, str) and child.strip().startswith("RENDER_PATTERN"):
+            indent: str = child[:len(child) - len(child.lstrip())]
+            project.children[i] = f'{indent}RENDER_PATTERN ""'
+            return
+    project.children.insert(0, '  RENDER_PATTERN ""')
+
+
+def _set_project_tempo(project: Node, bpm: float) -> None:
+    """Set the project TEMPO to the piece's tempo. The MIDI source ticks are QN
+    (musical time), so REAPER plays them at the PROJECT tempo -- if that differs from
+    the tempo the item LENGTH (seconds) was computed at, the sounding length mismatches
+    the item and REAPER loop-fills the gap. The fx_source projects ship `TEMPO 120`;
+    at a 159bpm piece that is a 0.23s over-run replayed from the top (operator diagnosis
+    2026-07-08). Keeps the time-signature fields; rewrites (or inserts) the bpm."""
+    for i, child in enumerate(project.children):
+        if isinstance(child, str) and child.strip().startswith("TEMPO "):
+            indent: str = child[:len(child) - len(child.lstrip())]
+            rest: str = " ".join(child.strip().split()[2:]) or "4 4"
+            project.children[i] = f"{indent}TEMPO {bpm:g} {rest}"
+            return
+    project.children.insert(0, f"  TEMPO {bpm:g} 4 4")
 
 
 def _reverb_aux_node(reverb_nodes: list[Node], specs: list[VoiceTrackSpec],
@@ -377,20 +418,29 @@ def _first_track_of(nodes: list[Node]) -> Node:
 
 
 def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
-                  out_wav: Path, *, bpm: float, ppq: int,
+                  out_flac: Path, *, bpm: float, ppq: int,
                   tail_ms: int = _RENDER_TAIL_MS,
                   reverb_nodes: list[Node] | None = None) -> str:
     """Generate the render-ready project from per-voice track specs (M4). Each
     voice rides its OWN base track (its fx_sources prototype), with the static pan
     and the mix-level <VOLENV>. When `reverb_nodes` is given, exactly ONE shared
     reverb aux is appended with an AUXRECV per voice (M5); the single-bus invariant
-    is asserted. A full base project keeps its render settings (output repointed);
-    a bare track template falls back to a fresh, correctly-tokened header."""
+    is asserted. A full base project keeps its render settings (output repointed,
+    its FLAC <RENDER_CFG> inherited); a bare track template with no project settings
+    is rejected -- the FLAC render format lives in a saved project, not a template."""
     assert specs, "no voices to render"
     end_ticks: int = max(s.voice.end_ticks for s in specs)
-    length_s: float = end_ticks / ppq * (60.0 / bpm) + tail_ms / 1000.0
+    # The MIDI item length = the note content + `tail_ms` of trailing silence. With
+    # tail_ms 0 (the default) the item is exactly the notes, so the FLAC length equals
+    # the MIDI length (operator 2026-07-08). "Loop source" is OFF (_midi_item_node
+    # LOOP 0), so any tail_ms > 0 is silence, never a replay of the piece.
+    # Each item is exactly ITS OWN voice's note content (+ tail_ms) -- sized per voice,
+    # not to the longest, so a shorter voice's item does not over-run its notes and loop.
     track_nodes: list[Node] = [
-        _voice_track_node(spec=spec, ppq=ppq, length_s=length_s, bpm=bpm)
+        _voice_track_node(
+            spec=spec, ppq=ppq,
+            length_s=spec.voice.end_ticks / ppq * (60.0 / bpm) + tail_ms / 1000.0,
+            bpm=bpm)
         for spec in specs
     ]
     if reverb_nodes is not None:
@@ -413,13 +463,17 @@ def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
             if not (isinstance(c, Node) and c.header.strip().startswith("<TRACK"))
         ]
         project.children.extend(track_nodes)
-        _set_render_file(project=project, out_wav=out_wav)
+        _set_render_file(project=project, out_flac=out_flac)
+        _clear_render_pattern(project=project)
+        _set_project_tempo(project=project, bpm=bpm)
         return "\n".join([*serialize(project), ""])
 
-    lines: list[str] = _fresh_header(bpm=bpm, out_wav=out_wav)
-    for node in track_nodes:
-        lines.extend(serialize(node))
-    return "\n".join([*lines, ">", ""])
+    assert False, (
+        "the render source has no <REAPER_PROJECT> (a bare track template): FLAC "
+        "render settings live in a saved PROJECT, not a track template. Save the "
+        "instrument as an .rpp project carrying its own FLAC <RENDER_CFG>, and point "
+        "reaper.yaml fx_sources (or --template) at that .rpp."
+    )
 
 
 def clone_one_specs(prototype: Node, mid: "mido.MidiFile",
@@ -516,17 +570,17 @@ def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
     specs: list[VoiceTrackSpec] = []
     for i in indices:
         mix_stem: str = ensemble_mix.mixes[i].name
-        rpp: str = host.fx_source_for(mix_stem, ensemble_name)
-        assert Path(rpp).exists(), (
-            f"reaper.yaml fx_sources[{mix_stem!r}] = {rpp}, but that file does not "
+        rpp: Path = _resolve_fx(host.fx_source_for(mix_stem, ensemble_name))
+        assert rpp.exists(), (
+            f"reaper.yaml fx_sources[{mix_stem!r}] -> {rpp}, but that file does not "
             f"exist at render time; save the instrument's REAPER project there")
         specs.append(VoiceTrackSpec(
-            prototype=_parsed_first_track(rpp, cache), voice=voice_midis[i],
+            prototype=_parsed_first_track(str(rpp), cache), voice=voice_midis[i],
             pan=ensemble_mix.pans[i], send=ensemble_mix.sends[i],
             name=f"Voice {i + 1}"))
-    base_path: str = host.fx_source_for(ensemble_mix.mixes[indices[0]].name,
-                                        ensemble_name)
-    base_nodes: list[Node] = parse_rpp(Path(base_path).read_text(encoding="utf-8"))
+    base_path: Path = _resolve_fx(
+        host.fx_source_for(ensemble_mix.mixes[indices[0]].name, ensemble_name))
+    base_nodes: list[Node] = parse_rpp(base_path.read_text(encoding="utf-8"))
     return specs, base_nodes
 
 
@@ -543,7 +597,9 @@ def main() -> None:
     parser.add_argument("--affect", type=str, default="Freude")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--key", type=str, default="C")
-    parser.add_argument("--out", type=Path, required=True, help="output .wav")
+    parser.add_argument("--out", type=Path, required=True,
+                        help="output .flac (the standard; the base .rpp's "
+                             "<RENDER_CFG> supplies the FLAC format, inherited)")
     parser.add_argument("--voice", type=int, default=None,
                         help="render only this 1-based voice (default: all)")
     parser.add_argument("--reaper-config", type=Path, default=None,
@@ -554,8 +610,8 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     assert args.mid or args.genre, "give --mid or --genre to render"
-    out_wav: Path = args.out.resolve()
-    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    out_flac: Path = args.out.resolve()
+    out_flac.parent.mkdir(parents=True, exist_ok=True)
 
     resolved = None
     if args.mid:
@@ -566,7 +622,10 @@ def main() -> None:
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 
-    ensemble_name: str | None = getattr(resolved, "ensemble", None)
+    # The ensemble comes from the composed genre (resolved) OR, on the --mid path
+    # (no compose), directly from --ensemble -- so an existing .human.mid renders
+    # through its consort's per-voice fx_sources without recomposing.
+    ensemble_name: str | None = getattr(resolved, "ensemble", None) or args.ensemble
     reverb_nodes: list[Node] | None = None
     host = None
     if ensemble_name is not None and args.template is None:
@@ -574,8 +633,12 @@ def main() -> None:
         from mix.ensemble import load_ensemble
         host = (load_reaper_host(args.reaper_config) if args.reaper_config
                 else load_reaper_host())
+        # voice_count from the composed brief, else the sounding voices of the .mid.
+        voice_count: int = (
+            resolved.voice_count if resolved is not None
+            else len(_voice_tracks(mid)))
         _binding, ensemble_mix = load_ensemble(
-            ensemble_name, voice_count=resolved.voice_count)
+            ensemble_name, voice_count=voice_count)
         specs, base_nodes = _ensemble_specs(
             host, ensemble_name, ensemble_mix, mid, args.voice)
         if host.reverb_bus is not None:
@@ -595,9 +658,9 @@ def main() -> None:
 
     tail_ms: int = host.tail_ms if host is not None else _RENDER_TAIL_MS
     project: str = build_project(
-        base_nodes=base_nodes, specs=specs, out_wav=out_wav, bpm=bpm, ppq=ppq,
+        base_nodes=base_nodes, specs=specs, out_flac=out_flac, bpm=bpm, ppq=ppq,
         tail_ms=tail_ms, reverb_nodes=reverb_nodes)
-    rpp_path: Path = out_wav.with_suffix(".rpp")
+    rpp_path: Path = out_flac.with_suffix(".rpp")
     rpp_path.write_text(project, encoding="utf-8")
     logger.info("wrote project %s (%d voice track(s)%s)", rpp_path, len(specs),
                 ", +reverb bus" if reverb_nodes is not None else "")
@@ -617,11 +680,11 @@ def main() -> None:
     assert completed.returncode == 0, (
         f"REAPER exited {completed.returncode}; the render may have failed"
     )
-    assert out_wav.exists(), (
-        f"REAPER returned 0 but {out_wav} is missing; check the project's render "
+    assert out_flac.exists(), (
+        f"REAPER returned 0 but {out_flac} is missing; check the project's render "
         f"settings / that the SINE plugin is installed"
     )
-    logger.info("rendered %s", out_wav)
+    logger.info("rendered %s", out_flac)
 
 
 if __name__ == "__main__":

@@ -83,7 +83,7 @@ def _specs(mid: "mido.MidiFile", protos: list["rr.Node"],
 def _build(mid, specs, reverb=None) -> str:
     return rr.build_project(
         base_nodes=rr.parse_rpp(_BASE), specs=specs,
-        out_wav=Path("out.wav"), bpm=120.0, ppq=480, reverb_nodes=reverb)
+        out_flac=Path("out.flac"), bpm=120.0, ppq=480, reverb_nodes=reverb)
 
 
 # --- round-trip + channel (kept from the original) -------------------------
@@ -117,7 +117,7 @@ def check_clone_one_reduces_to_one_instrument(tmp_path: Path) -> None:
     assert project.count("<TRACK") == 2            # one cloned track per voice
     assert project.count("STATEBASE64LINE") == 2   # FX state copied to both
     assert "FXID" not in project                   # per-instance id dropped
-    assert str(Path("out.wav")) in project         # render output repointed
+    assert str(Path("out.flac")) in project        # render output repointed
 
 
 def check_per_voice_base_uses_distinct_prototypes() -> None:

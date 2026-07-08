@@ -8,8 +8,13 @@ name: recorder_alto
 gm_program: 74
 
 actuators:
+  # F4 (65) to G6 (91): the Baroque alto recorder's true two-octave-plus-a-fifth
+  # compass. The former ceiling of E6 (88) undersold the top -- the standard
+  # instrument reaches F6/G6 routinely -- and left a singable gait melody rooted on
+  # the dominant no octave that fit (its reserved arch peak wants G6). F4-G6 is the
+  # honest range (playability.md); the tune still hugs the floor (GAIT target = G4).
   - name: breath
-    range: [65, 88]
+    range: [65, 91]
     max_simultaneous: 1
     max_leap: 12
     reach:

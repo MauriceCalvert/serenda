@@ -1,0 +1,30 @@
+name:                sicilienne
+# genre_taxonomy.md S5.3: a dance occasion over the periodic Form. The sicilienne
+# (siciliana / pastorale) is a gentle compound duple in 6/8 with a lilting dotted
+# lift -- the pastoral affect that suits the alto recorder's shepherd's-pipe voice.
+# Composes the periodic gait in 6/8 (the metre finding #0136 shipped cadence
+# templates for); the dotted-lilt dance overlay is the deferred dance layer
+# (finding #0134). Reachable now because the 6/8 periodic path uses only shipped
+# machinery -- no imitative-6/8 dependency. The siciliana's identity is a cantabile
+# dotted melody over a light rocking bass -- the periodic `chordal` gait (a phrased
+# melody over a light bass), not an arpeggio-as-substance broken_chord.
+occasion:            sicilienne
+form:                periodic
+idiom:               chordal
+humanisation_intensity: 0.5
+# tempo is CROTCHET BPM (set_tempo emits microseconds-per-quarter). A sicilienne is
+# slow, felt in 2 DOTTED-QUARTER beats per 6/8 bar; a felt pulse of ~50 converts to
+# 50 x (dotted-quarter / quarter) = 50 x 1.5 = 75 crotchet BPM (#0136 tempo note;
+# the felt-beat overlay, dance_idiom_model.md S5, is the deferred #0134 build).
+tempo:               76
+default_affect:      Zaertlichkeit
+metre:               [6, 8]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

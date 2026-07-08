@@ -1,0 +1,25 @@
+# The harpsichord "consort" -- one instrument, both hands (render_mix spec section 2).
+# The keyboard genres (prelude, invention, fugue, minuet, chaconne, ...) are two
+# voices played by ONE harpsichord, so both voices bind the SAME instrument / mix /
+# fx_source: reaper.yaml maps the `harpsichord` mix stem to publisher/fx_sources/
+# harpsichord.rpp (VCSL "Harpsichord, French", Werckmeister III / A4=415, FLAC), and
+# reaper_render clones that one saved track for each hand's MIDI channel. This is the
+# post-FluidSynth home for the keyboard corpus (the default-harpsichord render was
+# retired 2026-07-08; a keyboard genre now names `ensemble: harpsichord`).
+#
+# profile stays `harpsichord` (the timing/velocity humanisation profile). Both hands
+# sit centre -- it is one instrument; the stereo width is the sample's own.
+voices:
+  - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0}
+  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

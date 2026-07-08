@@ -1,0 +1,10 @@
+# Harpsichord articulation character (render_mix spec section 1). A PLUCKED
+# keyboard: each note is struck and then rings/decays on its own -- there is no
+# dynamic sustain and no legato glide, so notes play nearly to the next onset (the
+# sample carries the decay) and a detached note lifts with a small bite. Timbre-
+# agnostic: the sampled colour is the sforzando SFZ; this only shapes played length.
+articulation:
+  legato:   {fill: 1.0}
+  staccato: {fill: 0.5, velocity_boost: 8}
+default_fill:   0.92
+rest_threshold: 0.30

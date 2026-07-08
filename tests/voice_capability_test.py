@@ -1,10 +1,10 @@
-"""#0111 Stage 0 — the capability PORT (`VoiceCapability`).
+"""#0111 Stage 0 -- the capability PORT (`VoiceCapability`).
 
 Capability is modelled as a per-voice ALLOWED-PITCH SET carried by the domain:
 a range is the contiguous degenerate case (`playable_pitches is None`), a
 natural-brass harmonic series the general case. These fixtures pin the port's
 membership test (`allows`) and the `Scoring.voice_capabilities()` builder, and
-— the falsifiable case — that an in-compass but OFF-SERIES pitch on a valveless
+-- the falsifiable case -- that an in-compass but OFF-SERIES pitch on a valveless
 brass is rejected (the Phase-2 trumpet drop-in the seam is shaped for).
 
 Phase 1 carries NO consumer: every chromatic body and the keyboard yield
@@ -46,11 +46,11 @@ def check_natural_brass_capability_rejects_in_compass_off_series() -> None:
 def check_recorder_consort_capabilities_are_per_voice() -> None:
     sc = scoring_from_forces(("recorder_alto", "recorder_tenor", "recorder_bass"))
     caps = sc.voice_capabilities()
-    assert caps[0].compass == (65, 88) and caps[0].playable_pitches is None
+    assert caps[0].compass == (65, 91) and caps[0].playable_pitches is None  # F4-G6 (2026-07-07)
     assert caps[1].compass == (60, 83) and caps[1].playable_pitches is None
     assert caps[2].compass == (53, 76) and caps[2].playable_pitches is None
     # The bass voice cannot play the alto's top note; the alto cannot play the
-    # bass floor — the per-voice gate, not a consort-wide union.
+    # bass floor -- the per-voice gate, not a consort-wide union.
     assert not caps[2].allows(88)
     assert not caps[0].allows(53)
 
@@ -67,7 +67,7 @@ def check_keyboard_capability_is_union_and_chromatic() -> None:
 def check_harmonics_fundamental_flows_into_playable_pitches() -> None:
     # The Phase-2 seam end to end: the YAML's `harmonics_fundamental` reaches
     # `Instrument` and yields a sparse pitch SET, and an in-compass off-series
-    # pitch is rejected by the built capability — a trumpet is a set-constructor
+    # pitch is rejected by the built capability -- a trumpet is a set-constructor
     # drop-in, no generator-interface change.
     trumpet: Instrument = _monophonic_instrument("trumpet_natural")
     assert trumpet.harmonics_fundamental == 38

@@ -1,0 +1,26 @@
+# The florence consort -- alto recorder over bass viol (basse de viole de gambe).
+# The two-voice pairing this suite was conceived for: a soft, agile edge-blown
+# treble above a warm, sustaining bowed bass. Binds one instrument per voice
+# (top to bottom), so the compass clamp re-spans each line into its player's
+# range (recorder_alto [65,88] = F4-E6; viol_bass [38,72] = D2-C5) and the .mid
+# carries each voice's GM program (recorder 74; viol -> GM Cello 42, the
+# compatible proxy "for now", operator ruling 2026-07-07).
+#
+# profile stays `harpsichord` (a timing/velocity humanisation profile, timbre-
+# agnostic) as the recorder duo does. The mixes are the per-instrument articulation
+# characters used by the FLAC render (unused for a .mid-only run, but the ensemble
+# validates all three libraries, so both must resolve).
+voices:
+  - {index: 0, instrument: recorder_alto, profile: harpsichord, mix: vcsl_recorder_alto, pan: -0.2}
+  - {index: 1, instrument: viol_bass,     profile: harpsichord, mix: viol_bass,          pan:  0.2}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

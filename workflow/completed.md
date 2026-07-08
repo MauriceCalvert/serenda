@@ -1,5 +1,92 @@
 # Completed
 
+## 2026-07-08 (17:07) — Florence consort suite + REAPER/sforzando FLAC render pipeline (merge close-out)
+
+Florence consort suite + REAPER/sforzando FLAC render pipeline. Merging s/florence.
+
+**The suite.** `florence` = a tender consort suite for alto recorder + bass viol (viole de gambe): Allemande - Sarabande - Sicilienne - Gigue, G major. New sicilienne/gigue presets (periodic Form in 6/8, shipped path). suite_composer gains a shared ensemble + per-movement overrides (tempo, harmonic_rhythm, seed) so the assembly tunes each movement without touching the base dance presets.
+
+**Instruments / ensembles.** `florence` ensemble = recorder_alto (voice 0) + viol_bass (voice 1); the gamba has no sample, so it renders through VPO Solo Cello (gm_program 42, operator ruling). `harpsichord` ensemble = one instrument both hands, for the keyboard corpus (post-FluidSynth home). recorder_alto range corrected E6->G6 (F4-G6). New mixes viol_bass / harpsichord.
+
+**FluidSynth retired from the render path.** Deleted tools/tuned_render.py, tools/tuning_scl.py, publisher/tuning.py. publisher/render.py rewritten to drive the REAPER/sforzando SFZ render; publish.py enforces an ensemble (no default-instrument fallback). `.flac` is the standard (WAV purged from reaper_render + reaper_host).
+
+**REAPER render (tools/reaper_render.py).** Renders an ensemble's per-voice fx_source tracks (Sforzando SFZ, tuned Werckmeister III/A4=415 in the plugin) to FLAC. Fixes found by measuring the output with soundfile:
+- clear RENDER_PATTERN -> a single file, not a nested out.flac/out.flac dir;
+- emit an END-OF-TRACK meta + carry the trailing delta so the MIDI source has a defined length;
+- write the project TEMPO to match the piece (was inheriting the fx_source's 120) -- the QN source was read at 120 not 159, overrunning the item;
+- size each item to its OWN voice's notes;
+- loop source OFF + tail_ms silence -> the final chord decays to silence instead of looping back to the start or truncating.
+fx_source .rpp committed under publisher/fx_sources/ (recorder / cello / harpsichord); reaper.yaml resolves them repo-relative.
+
+**Verified:** florence + harpsichord render to correct-length, no-loop FLAC with natural decay (measured envelope falls to digital silence). 159 tests green across the touched area; validate.py OK.
+
+**Residual (NOT this branch):** the lab server still uses FluidSynth (purge stage 4); the gm_soundfont RenderTarget + perf-render/pipeline docs (stage 5); the dance-overlay/etc. findings. Full runtests.cmd not run (flagged).
+
+## 2026-07-08 (12:03) — FluidSynth purge stages 1-3: render path -> REAPER/sforzando, .flac standard
+
+Render-infra overhaul on s/florence (operator: sforzando+REAPER is the renderer, remove ALL FluidSynth, purge .wav -> .flac is the standard, enforce ensemble with no fallback). Done in verified stages.
+
+**Decisions (operator, 2026-07-08):** viole de gambe has no sample in VPO/VCSL, so it renders through VPO Solo Cello (register/timbre stand-in); the recorder is VCSL Baroque Alto Recorder. There is NO headless SFZ engine (sforzando is GUI/VST-only), so SFZ renders through REAPER hosting sforzando. Publishing now REQUIRES an ensemble -- no default-instrument (harpsichord) render, no fallback.
+
+**Stages 1-3 COMPLETE + verified (render path is FluidSynth-free, FLAC-standard):**
+- reaper.yaml: added the `viol_bass` -> D:/Downloads/viol_bass.rpp fx_source (VPO cello, Werckmeister/415, FLAC render).
+- Deleted FluidSynth tools: tools/tuned_render.py, tools/tuning_scl.py (+ tests/tuning_scl_test.py), publisher/tuning.py (the FluidSynth cents/-f tuning writer).
+- tools/reaper_render.py: WAV -> FLAC (out_wav->out_flac, --out .flac, docstrings); the WAV _fresh_header fallback removed -- a bare track template with no project is now REJECTED (FLAC <RENDER_CFG> lives in a saved .rpp, inherited). Added `--mid`+`--ensemble` so an existing .human.mid renders through its consort's per-voice fx_sources without recomposing (voice_count from the .mid when not composing).
+- src/mix/reaper_host.py: valid render_format {inherit, flac} (was {inherit, wav24, wav16}).
+- publisher/render.py: REWRITTEN from a FluidSynth .sf2 renderer to a thin REAPER driver -- render_flac(human_mid, out_flac, ensemble, reaper_config) shells out to reaper_render.py; throws (no degrade) on missing REAPER/fx_source/FLAC.
+- publisher/publish.py: dropped scala/tuning/degree_cents; asserts brief.ensemble is not None (enforce ensemble, no fallback) then renders via the ensemble.
+- Tests fixed: reaper_render_test (out_flac), publisher_test (dropped the FluidSynth cents tests; kept an inlined Werckmeister-III .scl guard). reaper_render_test 12 green, publisher_test 15 green; render-path smoke imports clean; no dangling refs to deleted modules.
+
+**Remaining (staged):**
+- Stage 4 -- Lab server: tools/lab/lab_core.py (FLUIDSYNTH_DIR/EXE, list_soundfonts, fluidsynth_available, its WAV render), tools/lab/setup_soundfonts.py (delete), serve.py, static/index.html, README. Biggest remaining chunk.
+- Stage 5 -- render targets + docs: remove data/humanisation/targets/gm_soundfont.yaml + its 2 tests (target_test, perf_render_emit_test); update the perf-render / compose-pipeline / humanisation docs.
+
+**Render GATE (operator, human step):** no fx_source .rpp exists on disk. The FLAC render needs two saved REAPER projects -- D:/Downloads/vcsl_recorder_alto.rpp (VCSL alto recorder) and D:/Downloads/viol_bass.rpp (VPO solo cello) -- each: sforzando + the SFZ, microtuning Werckmeister III / A4=415, project render format FLAC. Until they exist, `reaper_render --ensemble florence` throws naming the missing file.
+
+**Not run:** full runtests (flag for branch pre-integration). The florence suite itself (4 movements, mechanical .note/.mid + 4 PDFs) is unchanged and delivered to D:/Downloads/florence/.
+
+## 2026-07-07 (19:15) — Florence pass 2 — consort binding, tempi, gigue/sicilienne differentiation
+
+Second pass on the **florence** suite, addressing the operator's audition feedback (2026-07-07): tempi, instruments, tessitura, and gigue/sicilienne differentiation.
+
+**Instruments + tessitura (was: wrong instruments; tessitura must be respected).**
+- Created `data/ensembles/florence.yaml` â€” the florence consort: voice 0 recorder_alto, voice 1 viol_bass. Bound to every movement via the suite (below), so the compass clamp re-spans each line into its player's range and the .mid carries per-voice GM programs.
+- `data/instruments/viol_bass.yaml` gained `gm_program: 42` (GM Cello, the compatible GM proxy for the gamba "for now", operator ruling) â€” it had none, so it was silently rendering as harpsichord.
+- Created `data/humanisation/mix/viol_bass.yaml` â€” bowed-string articulation (sustained fills), so the ensemble validates its three libraries.
+- Corrected `data/instruments/recorder_alto.yaml` compass E6->G6 ([65,88]->[65,91]). The old E6 ceiling undersold the true Baroque alto range (F4-G6) and left the gait melody rooted on the dominant no octave that fit (its reserved arch peak wants G6). Updated the stale pin in `tests/voice_capability_test.py` (65,88)->(65,91).
+- VERIFIED in the .mid: ch0 program 74 (Recorder), ch1 program 42 (Cello); recorder notes 66-90 (inside 65-91), viol notes 38-69 (inside 38-72). The former sub-floor melody dips (D4/E4) and the sub-D2 bass (C2) are gone.
+
+**Tempi (was: 1,2,3 too slow, 4 correct).** Per-movement tempo now set in the suite (leaving the shared allemande/sarabande presets untouched for the classic suite/partita): allemande 92->112, sarabande 80->100, sicilienne 76->104; gigue kept 168. VERIFIED in the .mid set_tempo.
+
+**Differentiate gigue from sicilienne.** Both are periodic 6/8 in G, so before they were one tune at two speeds. The gigue now drives on a half-bar harmonic rhythm, the sicilienne keeps a gentle bar-rate harmony -> the note streams diverge from bar 2. (An `scope: extended` attempt was inert on the periodic length, so dropped.)
+
+**Mechanism (canonical, no duplicate presets).** Extended the assembly so a suites.yaml entry can be `{ensemble/forces, movements:[{genre, tempo?, ...overrides}]}` as well as a bare list. `suite_composer.py` overlays the shared consort + per-movement tempo/knobs onto each movement's brief. The bare-list form (suite/partita) is unchanged; `_movement_genres` still returns the name list the assembly test depends on. Tests: assembly + voice_capability + forces/ensemble/brief/render-mix all green (117 pass).
+
+**Result:** all 4 movements fault-clean (0 errors), 16 bars each. .mid + .human.mid per movement; audition copies refreshed in D:/Downloads/florence/.
+
+**Bob:** Now scored for the real pair â€” recorder sings above a sustaining viol, the timbres read. Register is idiomatic and in-range; the recorder touches its bright top (F#6) only at cadential peaks (e.g. gigue bar 8), otherwise sits G4-G5. Gigue and sicilienne are now clearly different pieces (driving vs gentle harmony, fast vs slow), though they still share the opening bar's head-gesture. Tempi have life.
+**Chaz:** The consort binding flows through the existing ensemble->compass-clamp path (no model surgery); the recorder-range correction is the real fix for the gait renderer's melody placement failing on a narrow high instrument (the renderer uses the sounding compass, not the planning band, so a too-tight compass is a hard stop). Per-movement performance overrides now live at the assembly layer, where a suite's identity (one consort, per-movement tempi) belongs.
+
+## 2026-07-07 (18:47) — Florence suite (alto recorder + bass viol) built
+
+Built the **florence** suite â€” a tender consort suite conceived for **alto recorder + bass viol** (both soft, intimate voices), on branch `s/florence`.
+
+Movements (operator's sequence): Allemande -> Sarabande -> Sicilienne/Pastorale -> Gigue, all in G major, rendered to .mid only (no --publish).
+
+**What was added (data only, no engine surgery â€” "use what's implemented freely"):**
+- `data/genres/sicilienne.yaml` â€” periodic Form, 6/8, idiom `chordal` (siciliana = cantabile melody over a light rocking bass), tempo 76 crotchet (felt dotted-quarter ~50), affect Zaertlichkeit.
+- `data/genres/gigue.yaml` â€” periodic Form (NOT the unbuilt imitative-6/8 path, finding #0136), 6/8, idiom `broken_chord`, tempo 168 crotchet (felt ~112), affect Freude. A lively binary (non-fugal) gigue.
+- `data/taxonomy/legality.yaml` â€” new occasion `sicilienne`; new assembly occasion `florence`.
+- `data/taxonomy/suites.yaml` â€” `florence: [allemande, sarabande, sicilienne, gigue]`.
+
+The two compound movements ride the shipped periodic-6/8 path (finding #0136 delivered 6/8 cadence templates; loure/passepied/hornpipe already prove periodic compound metre). No imitative-6/8 dependency, so nothing unbuilt is touched.
+
+**Compose result:** all 4 movements fault-clean (0 errors). 16 bars each; allemande 87 notes, sarabande 74, sicilienne 78, gigue 77. Per-movement .note + .mid + .human.mid + .trace in `output/florence/`.
+
+**Bob (perceptual):** Coherent as a set â€” one key (G), a shared rising head-gesture and cadential DNA across all four, real metric contrast (4/4 flow / 3/4 weighted / 6/8 lilt / 6/8 quick). Top voice sits F#4â€“G5 (alto-recorder sweet spot, never shrill); bass B2 with dips to C2/D2 (a 7-string French bass viol, the right instrument for this repertoire). TWO honest weaknesses: (1) the Sicilienne and Gigue are nearly the SAME notes at different tempi â€” the "fast gigue" and "slow pastorale" read as one tune at 76 vs 168 bpm, under-contrasted; (2) the melody dips below the alto recorder's low F4 in the Sarabande and Gigue (D4/E4), so it is not yet literally playable on alto recorder.
+
+**Chaz (architectural):** On the periodic Form the `idiom` field is inert (only figuration is idiom-wired, Phase 2), so the two 6/8 movements collapse to identical generator inputs (Form+metre+key+opening_octave+harmonic_rhythm all equal) and differ only by seed + playback tempo â€” hence the near-duplication. The suite's inter-movement contrast currently rides entirely on metre + tempo, not on harmonic plan, length, or texture. The register floor is not instrument-aware: `opening_octave` + the periodic descent let the melody fall below the alto recorder's F4. Both are data/wiring gaps, not faults in this suite.
+
 ## 2026-07-07 (16:27) — build_samples --full/--piece: on-demand full-piece .note
 
 Added a full-depth, single-piece extraction mode to gestures/tools/build_samples.py

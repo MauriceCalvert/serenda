@@ -11,6 +11,13 @@
 
 name: viol_bass
 
+# General MIDI has no viola da gamba, so the bass viol renders through the
+# COMPATIBLE GM proxy Cello (program 42, 0-based) for a truthful-enough audition
+# "for now" (operator ruling 2026-07-07): a bowed bass string of the right register
+# (Cello ~C2-C5 covers the viol's D2-C5), not the harpsichord the missing field
+# used to default to. The .note score stays timbre-agnostic.
+gm_program: 42
+
 actuators:
   - name: bow
     range: [38, 72]

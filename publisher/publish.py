@@ -22,14 +22,15 @@ from driver import ComposeResult, compose
 from common.constants import HUMANISATION_DEFAULT_PROFILE
 from common.domain import ResolvedBrief
 
-from publisher import brief_dump, flac_tags, naming, render, scala, score_pdf, tuning
+from publisher import brief_dump, flac_tags, naming, render, score_pdf
 
 _logger: logging.Logger = logging.getLogger("publisher")
 
-# The audition listening condition (memory: 2026-07-05), fixed for every
-# published render: Werckmeister III from werck3.scl, A4=415, 0.35 humanisation,
-# the Zell harpsichord.
-_SCL_PATH: Path = Path(__file__).resolve().parent / "werck3.scl"
+# The audition listening condition (memory: 2026-07-05), fixed for every published
+# render: Werckmeister III / A4=415 at 0.35 humanisation. The temperament + pitch
+# and the SFZ timbre now live in the ensemble's Sforzando fx_source projects
+# (reaper.yaml), inherited by the REAPER render -- not applied here (FluidSynth
+# retired 2026-07-08).
 _PUBLISH_HUMANISATION: float = 0.35
 _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
 
@@ -92,7 +93,6 @@ def publish_piece(
     # The published render is fixed at 0.35 humanisation (the audition
     # condition); this only shapes the .human.mid, never the engraved surface.
     piece_brief["humanisation_intensity"] = _PUBLISH_HUMANISATION
-    degree_cents: list[float] = scala.parse_scala(_SCL_PATH)
     published_on: date = when if when is not None else date.today()
 
     # Build EVERY artifact in a staging dir first, under compose's own stem;
@@ -115,9 +115,15 @@ def publish_piece(
 
         brief_dump.dump_brief(brief, staging / f"{trace_name}.brief")
         staged_flac: Path = staging / f"{trace_name}.flac"
-        render.render_flac(                          # Werckmeister III / A4=415
+        assert brief.ensemble is not None, (
+            f"publishing renders through the ensemble's Sforzando fx_sources "
+            f"(reaper.yaml); genre {brief.genre!r} binds no ensemble, and there is "
+            f"no default-instrument render (FluidSynth retired 2026-07-08) -- bind "
+            f"an ensemble to publish this piece"
+        )
+        render.render_flac(                # Werckmeister III / A4=415, per fx_source .rpp
             human_mid=staging / f"{trace_name}.human.mid",
-            out_flac=staged_flac, degree_cents=degree_cents,
+            out_flac=staged_flac, ensemble=brief.ensemble,
         )
         flac_tags.write_vorbis_comments(staged_flac, {
             "TITLE": naming.piece_title(

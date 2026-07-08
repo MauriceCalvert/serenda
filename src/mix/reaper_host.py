@@ -30,7 +30,10 @@ _DEFAULT_RENDER_VERB: str = "-renderproject"
 _DEFAULT_MIDI_PPQ: int = 480
 _DEFAULT_TAIL_MS: int = 1500
 _DEFAULT_RENDER_FORMAT: str = "inherit"
-_VALID_RENDER_FORMATS: frozenset[str] = frozenset({"inherit", "wav24", "wav16"})
+# FLAC is the project's render standard (2026-07-08): the base .rpp carries its own
+# FLAC <RENDER_CFG>, inherited verbatim. `inherit` takes it from that saved project;
+# `flac` is accepted as an explicit synonym. WAV formats were removed with FluidSynth.
+_VALID_RENDER_FORMATS: frozenset[str] = frozenset({"inherit", "flac"})
 
 
 @dataclass(frozen=True)

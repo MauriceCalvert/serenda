@@ -1,0 +1,28 @@
+name:                gigue
+# genre_taxonomy.md S5.3 / finding #0136: a dance occasion. The gigue's canonical
+# Form is IMITATIVE (its fugal tell), but the imitative-6/8 path is not shipped
+# (finding #0136: needs `running` km subject rhythms + compound-metre voice-leading
+# hardening). This preset takes the gigue's OTHER legal Form -- PERIODIC (see the
+# legal_forms in legality.yaml) -- so a lively binary (non-fugal) gigue composes
+# now on shipped machinery. A fast compound duple in 6/8 with a running broken-chord
+# surface. The fugal gigue stays deferred to #0136.
+occasion:            gigue
+form:                periodic
+idiom:               broken_chord
+humanisation_intensity: 0.5
+# tempo is CROTCHET BPM. A gigue is fast, felt in 2 DOTTED-QUARTER beats per 6/8
+# bar; a felt pulse of ~112 converts to 112 x (dotted-quarter / quarter) =
+# 112 x 1.5 = 168 crotchet BPM (#0136 tempo note; the felt-beat overlay is the
+# deferred #0134 build).
+tempo:               168
+default_affect:      Freude
+metre:               [6, 8]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false
