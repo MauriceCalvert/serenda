@@ -40,7 +40,7 @@ from episode.render_grids import (  # noqa: F401
 from episode.render_knots import (  # noqa: F401
     _decouple_locked_knots,
     _slot_root_third_degrees,
-    _uncrossed_opening_knots,
+    _uncrossed_span_knots,
 )
 from episode.render_seams import (  # noqa: F401
     _end_seam_follower_knots,

@@ -16,6 +16,7 @@ from common.domain import Instrument
 from episode.episode_solver import SolverResult
 from episode.render_grids import (
     _extend_grid,
+    _resample_to_grid,
     seat_voice,
 )
 from episode.render_knots import (
@@ -24,7 +25,7 @@ from episode.render_knots import (
     _grid_chord_context,
     _grid_leading_tone_context,
     _octave_shift_if_needed,
-    _uncrossed_opening_knots,
+    _uncrossed_span_knots,
 )
 from episode.render_follower import _prepare_follower
 from episode.render_repetition_boundary import _start_seam_for
@@ -333,38 +334,50 @@ def _seed_uncross(
     f_knots: object,
     tracer: Tracer,
 ) -> object:
-    """Seed-uncross (#0060), KEYBOARD ONLY (#0111 Stage 3): shift the follower
-    opening by whole octaves so the rep seed vertical is not crossed, unless
-    every shift would breach the follower tessitura (then keep the soft
-    crossing, #0059, over an off-instrument note, #0066)."""
+    """Span-uncross (#0060/#0144), KEYBOARD ONLY (#0111 Stage 3): shift the
+    follower by whole octaves so it is not crossed with the leader at ANY knot
+    across the rep span (not just the opening -- a clean downbeat can hide a
+    mid-figure crossing that the ear hears as a tight second), unless every
+    shift would breach the follower tessitura (then keep the soft crossing,
+    #0059, over an off-instrument note, #0066)."""
     follower_inst: Instrument = ctx.scoring.assignments[frame.follower_voice]
-    pre_open_pos: int = sl.follower_base_pos + f_knots[0].pitch_level
-    was_crossed: bool = is_crossed(
-        pos=pre_open_pos,
-        other_pos=sl.leader_base_pos + lead.result.pitch_levels[0],
-        pos_is_above=(frame.follower_voice == 0),
+    follower_is_above: bool = frame.follower_voice == 0
+    # The leader's REALISED position at each follower-knot onset (the note it
+    # sounds there) -- so the uncross tests the whole span, not just the seed
+    # (#0144): a clean downbeat can still hide a mid-figure crossing.
+    _, leader_pls = _resample_to_grid(
+        result=lead.result,
+        source_grid=list(lead.grid.positions),
+        target_grid=[(k.onset, k.onset) for k in f_knots],
     )
-    f_knots, open_shift = _uncrossed_opening_knots(
+    leader_positions: list[int] = [sl.leader_base_pos + pl for pl in leader_pls]
+    was_crossed: bool = any(
+        is_crossed(
+            pos=sl.follower_base_pos + k.pitch_level, other_pos=lp,
+            pos_is_above=follower_is_above,
+        )
+        for k, lp in zip(f_knots, leader_positions)
+    )
+    f_knots, shift = _uncrossed_span_knots(
         f_knots=f_knots,
-        leader_open_pos=sl.leader_base_pos + lead.result.pitch_levels[0],
+        leader_positions=leader_positions,
         follower_base_pos=sl.follower_base_pos,
-        follower_is_above=(frame.follower_voice == 0),
+        follower_is_above=follower_is_above,
         root_pc=ctx.root_pc, scale=ctx.scale,
         ceiling_midi=follower_inst.planning_high(),
         floor_midi=follower_inst.planning_low(),
     )
     bar_no: int = int(frame.rep_onset / ctx.bar_length) + 1
-    if open_shift != 0:
+    if shift != 0:
         tracer.trace_decision(
             f"L2e Episode bar {bar_no}: "
-            f"follower opening shifted {open_shift:+d} to uncross the "
-            f"rep seed vertical (upper-role voice not below lower, "
-            f"R014/#0060)"
+            f"follower shifted {shift:+d} to uncross the rep span "
+            f"(upper-role voice not below lower at any knot, R014/#0060/#0144)"
         )
     elif was_crossed:
         tracer.trace_decision(
             f"L2e Episode bar {bar_no}: "
-            f"rep seed vertical left crossed -- every uncrossing octave "
+            f"rep span left crossed -- every uncrossing octave "
             f"shift would breach the follower tessitura ceiling "
             f"({follower_inst.planning_high()}); accepting the soft "
             f"crossing (#0059) over an off-instrument note (#0066)"

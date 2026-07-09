@@ -3,9 +3,9 @@
 Split out of `episode.render_knots` for M008. Builds solver knots from a
 sliced/transposed skeleton (`_build_knots`), shifts a whole line into range by a
 diatonic seventh (`_octave_shift_if_needed`), and octave-relocates a follower so
-its realised opening sits on the correct side of the leader (#0060,
-`_uncrossed_opening_knots`). `render_knots` re-imports every name here, so
-external importers of `episode.render_knots.<name>` resolve unchanged.
+its realised line sits on the correct side of the leader across the whole rep
+span (#0060/#0144, `_uncrossed_span_knots`). `render_knots` re-imports every name
+here, so external importers of `episode.render_knots.<name>` resolve unchanged.
 """
 from __future__ import annotations
 
@@ -132,9 +132,9 @@ def _octave_shift_if_needed(
     return new_pls, new_knots
 
 
-def _uncrossed_opening_knots(
+def _uncrossed_span_knots(
     f_knots: list[EpisodeKnot],
-    leader_open_pos: int,
+    leader_positions: list[int],
     follower_base_pos: int,
     follower_is_above: bool,
     root_pc: int,
@@ -142,23 +142,28 @@ def _uncrossed_opening_knots(
     ceiling_midi: int,
     floor_midi: int,
 ) -> tuple[list[EpisodeKnot], int]:
-    """Shift ALL of the follower's knots by whole octaves so its realised
-    OPENING (`follower_base_pos + first-knot pl`) sits on the correct side of
-    the leader's realised opening -- the upper-ROLE voice not below the
-    lower-ROLE voice (R014/L004). This prevents a crossed SEED vertical at
-    source (#0060): the seed is the hard continuity anchor the joint solve
-    cannot move, so a crossing there persists (the follower sustains it) and
-    neither the soft interior knots (#0054) nor the soft crossing cost
-    (#0059) can clear it. Prevention here is deterministic (A005) and upstream
-    of the solve, not a downstream fix (D008).
+    """Shift ALL of the follower's knots by whole octaves so its realised line
+    stays on the correct side of the leader across the WHOLE rep span -- the
+    upper-ROLE voice never below the lower-ROLE voice at ANY knot (R014/L004).
+    `leader_positions[i]` is the leader's REALISED diatonic position at knot i's
+    onset (the note sounding there); it aligns one-to-one with `f_knots`.
+
+    This extends the former opening-only seed uncross (#0060) to every knot
+    (#0144). The seed downbeat can be clean while a LATER knot crosses -- a
+    descending upper figure meeting a climbing lower one mid-bar -- and that
+    crossing persists (neither the soft interior knots #0054 nor the soft
+    crossing cost #0059 clear it), striking the ear as a tight crossed second
+    (a contrapuntally-legal accented passing tone the checkers spare). Testing
+    every knot, not just the opening, prevents it at source: deterministic
+    (A005) and upstream of the solve, not a downstream fix (D008).
 
     A whole-octave shift preserves the follower's pitch classes and internal
     shape -- it only relocates its register, the #0015 register-continuity
     move. The shift is NOT clamped to the follower's nominal pl range: the
     joint solve widens its pl bounds to include every knot pl
     (`episode_solver._build`/`_voice_legal`), so the realised `base_pos + pl`
-    opening is honoured and the stored `opening_octave` stays correct (the
-    solved pls carry the shift).
+    is honoured and the stored `opening_octave` stays correct (the solved pls
+    carry the shift).
 
     Ceiling-aware (#0066): a candidate shift is accepted only when EVERY
     shifted knot's realised pitch stays inside the follower's tessitura band
@@ -166,27 +171,36 @@ def _uncrossed_opening_knots(
     tessitura ceiling exists precisely to leave headroom for the figuration
     the joint solve lays over these knots (#0018); a knot pushed to the hard
     sounding ceiling would let that figure squeak off the top of the
-    instrument (the A6 over an F1-F6 harpsichord this finding reports). When
-    no octave shift uncrosses AND stays in band, the seed is left crossed
-    (shift 0) so the soft crossing cost (#0059) absorbs it -- a logged
-    crossing warning is strictly less bad than an off-instrument hard range
+    instrument (the A6 over an F1-F6 harpsichord). When no octave shift
+    uncrosses the whole span AND stays in band, the knots are left as-is
+    (shift 0) so the soft crossing cost (#0059) absorbs the residual -- a
+    logged crossing is strictly less bad than an off-instrument hard range
     error. Bounded to three octaves so a pathological inversion degrades
     rather than looping. Returns the (possibly shifted) knots and the applied
     shift (0 when already uncrossed, or when every uncrossing shift breaches
     the band)."""
     assert f_knots, "follower must have at least the opening knot"
-    open_pl: int = f_knots[0].pitch_level
-    open_pos: int = follower_base_pos + open_pl
-    uncrossed: bool = not is_crossed(
-        pos=open_pos, other_pos=leader_open_pos, pos_is_above=follower_is_above,
+    assert len(leader_positions) == len(f_knots), (
+        "leader_positions must align one-to-one with the follower knots "
+        "(the leader's realised pitch at each knot onset)"
     )
-    if uncrossed:
+
+    def crossed(shift: int) -> bool:
+        return any(
+            is_crossed(
+                pos=follower_base_pos + knot.pitch_level + shift,
+                other_pos=lead_pos, pos_is_above=follower_is_above,
+            )
+            for knot, lead_pos in zip(f_knots, leader_positions)
+        )
+
+    if not crossed(0):
         return f_knots, 0
 
     def in_band(shift: int) -> bool:
-        for k in f_knots:
+        for knot in f_knots:
             midi: int = diatonic_pos_to_midi(
-                pos=follower_base_pos + k.pitch_level + shift,
+                pos=follower_base_pos + knot.pitch_level + shift,
                 root_pc=root_pc, scale=scale,
             )
             if not (floor_midi <= midi <= ceiling_midi):
@@ -195,14 +209,9 @@ def _uncrossed_opening_knots(
 
     direction: int = 7 if follower_is_above else -7
     shift: int = 0
-    for k in range(1, 4):
-        cand: int = k * direction
-        cand_pos: int = follower_base_pos + open_pl + cand
-        cand_ok: bool = not is_crossed(
-            pos=cand_pos, other_pos=leader_open_pos,
-            pos_is_above=follower_is_above,
-        )
-        if cand_ok and in_band(shift=cand):
+    for octaves in range(1, 4):
+        cand: int = octaves * direction
+        if not crossed(cand) and in_band(cand):
             shift = cand
             break
     if shift == 0:

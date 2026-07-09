@@ -54,8 +54,8 @@ def is_crossed(pos: int, other_pos: int, pos_is_above: bool) -> bool:
 
     Equality is NOT a crossing: two voices on the same position have not
     crossed (`>` / `<`, never `>=` / `<=`). This is the exact boundary the
-    renderer's `_uncrossed_opening_knots` (whose `uncrossed` test is the
-    negation, `>=` / `<=`), the renderer's `was_crossed`, and the solver's
+    renderer's `_uncrossed_span_knots` (whose `crossed` test is this predicate
+    per knot), the renderer's `was_crossed`, and the solver's
     `voice_crossing_cost` all encode -- now in one place."""
     if pos_is_above:
         return pos < other_pos
