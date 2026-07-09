@@ -31,6 +31,8 @@ fx_sources:
   vcsl_recorder_tenor:   "publisher/fx_sources/vcsl_recorder_tenor.rpp"
   vcsl_recorder_bass:    "publisher/fx_sources/vcsl_recorder_bass.rpp"
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
-# reverb (per-voice `send` is then ignored). Set it to a saved bus to enable the
-# shared convolution room (section 5.4); the room is configured once, by hand.
-reverb_bus:        null
+# reverb (per-voice `send` is then ignored). A repo-relative path is resolved
+# against the repo root (like fx_sources, via reaper_render._resolve_fx); an
+# absolute path overrides per machine. The room is configured once, by hand --
+# see docs/Tier5_Guides/reverb_setup.md. (section 5.4)
+reverb_bus:        "publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR

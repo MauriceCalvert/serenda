@@ -83,11 +83,13 @@ def publish_piece(
     seed: int,
     tempo: int | None = None,
     bars: int | None = None,
+    reverb: bool = True,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
 ) -> Published:
-    """Compose ``brief_dict`` at ``seed`` and publish the bundle. Returns the
-    folder and fault counts."""
+    """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
+    (default) renders the FLAC through the shared convolution room; ``reverb=False``
+    publishes a dry render. Returns the folder and fault counts."""
     piece_brief: dict = dict(brief_dict)
     piece_brief["seed"] = seed
     # The published render is fixed at 0.35 humanisation (the audition
@@ -123,7 +125,7 @@ def publish_piece(
         )
         render.render_flac(                # Werckmeister III / A4=415, per fx_source .rpp
             human_mid=staging / f"{trace_name}.human.mid",
-            out_flac=staged_flac, ensemble=brief.ensemble,
+            out_flac=staged_flac, ensemble=brief.ensemble, reverb=reverb,
         )
         flac_tags.write_vorbis_comments(staged_flac, {
             "TITLE": naming.piece_title(

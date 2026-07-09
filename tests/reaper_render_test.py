@@ -201,3 +201,21 @@ def check_reaper_host_rejects_missing_fx_source() -> None:
     host = build_reaper_host(_host())
     with pytest.raises(AssertionError):
         host.fx_source_for("oboe", "ens")
+
+
+# --- reverb_bus path resolution (repo-relative, like fx_sources) ------------
+
+
+def check_reverb_bus_resolves_relative_against_repo_root() -> None:
+    # A committed repo-relative reverb_bus resolves under the repo ROOT (like
+    # fx_sources), so the render finds it from any cwd -- not the raw cwd-relative
+    # Path it used to be. Falsifiable: a resolver that returns the bare relative
+    # path (the old behaviour) fails this.
+    resolved = rr._resolve_fx("publisher/fx_sources/reverb_bus.rpp")
+    assert resolved == rr._ROOT / "publisher" / "fx_sources" / "reverb_bus.rpp"
+    assert resolved.is_absolute()
+
+
+def check_reverb_bus_absolute_path_is_left_as_is() -> None:
+    abs_in = str(rr._ROOT / "elsewhere" / "reverb_bus.rpp")
+    assert str(rr._resolve_fx(abs_in)) == abs_in

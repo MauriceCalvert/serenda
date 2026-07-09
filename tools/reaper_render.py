@@ -584,6 +584,26 @@ def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
     return specs, base_nodes
 
 
+# SW_HIDE (Win32 ShowWindow cmd): start the render's REAPER with its window hidden.
+# REAPER has no true no-GUI render mode -- -renderproject spins up the app -- so a
+# headless render would otherwise flash to the foreground. Minimised-no-activate
+# (SW_SHOWMINNOACTIVE=7) still let the window/render dialog flash, so we hide it
+# outright; REAPER still renders and self-exits.
+_SW_HIDE: int = 0
+
+
+def _reaper_startupinfo() -> "subprocess.STARTUPINFO | None":
+    """Windows STARTUPINFO that launches REAPER with its window hidden, so a
+    headless render never flashes to the foreground. None off Windows (nothing to
+    suppress, and STARTUPINFO does not exist there)."""
+    if sys.platform != "win32":
+        return None
+    info = subprocess.STARTUPINFO()
+    info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    info.wShowWindow = _SW_HIDE
+    return info
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
     parser.add_argument("--template", type=Path,
@@ -606,6 +626,12 @@ def main() -> None:
                         help="reaper.yaml (defaults to the repo root)")
     parser.add_argument("--no-render", action="store_true",
                         help="write the .rpp only; do not invoke REAPER")
+    parser.add_argument("--reverb", action=argparse.BooleanOptionalAction,
+                        default=True,
+                        help="apply the shared convolution reverb bus when "
+                             "reaper.yaml configures one "
+                             "(docs/Tier5_Guides/reverb_setup.md); --no-reverb "
+                             "renders dry. Default on")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -641,12 +667,16 @@ def main() -> None:
             ensemble_name, voice_count=voice_count)
         specs, base_nodes = _ensemble_specs(
             host, ensemble_name, ensemble_mix, mid, args.voice)
-        if host.reverb_bus is not None:
-            assert Path(host.reverb_bus).exists(), (
-                f"reaper.yaml reverb_bus = {host.reverb_bus}, but that file does "
-                f"not exist at render time; save the reverb-bus REAPER project")
-            reverb_nodes = parse_rpp(
-                Path(host.reverb_bus).read_text(encoding="utf-8"))
+        if args.reverb and host.reverb_bus is not None:
+            # Resolve like fx_sources (repo-root-relative unless absolute), so a
+            # committed repo-relative reverb_bus travels with the repo and works
+            # from any cwd (render_mix S3.1); an absolute path overrides per machine.
+            reverb_rpp: Path = _resolve_fx(host.reverb_bus)
+            assert reverb_rpp.exists(), (
+                f"reaper.yaml reverb_bus = {host.reverb_bus} -> {reverb_rpp}, but "
+                f"that file does not exist at render time; save the reverb-bus "
+                f"REAPER project there")
+            reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
     else:
         assert args.template is not None and args.template.exists(), (
             f"no ensemble on the genre (or --template given): pass --template with "
@@ -676,7 +706,7 @@ def main() -> None:
     verb: str = host.render_verb if host is not None else "-renderproject"
     cmd: list[str] = [str(reaper_exe), *flags, verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
-    completed = subprocess.run(cmd, check=False)
+    completed = subprocess.run(cmd, check=False, startupinfo=_reaper_startupinfo())
     assert completed.returncode == 0, (
         f"REAPER exited {completed.returncode}; the render may have failed"
     )

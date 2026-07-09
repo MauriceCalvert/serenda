@@ -1,5 +1,26 @@
 # Completed
 
+## 2026-07-09 (12:55) — Reverb: shared convolution room (St Margaret's IR) + --reverb
+
+Wired a shared convolution reverb bus into the REAPER render and a --reverb
+toggle through compose. IR = St Margaret's Church (NCEM, York), W-omni, RT60
+~1.5s, CC BY 4.0. Per-voice `send` = apparent depth; single-bus invariant
+enforced. reaper.yaml reverb_bus now resolves repo-root-relative like fx_sources.
+--reverb/--no-reverb threads compose -> publish -> render_flac -> reaper_render
+(default on; dry when off). Harpsichord room ear-tuned to send 0.25 (operator
+A/B'd 0.22/0.25/0.26/0.30). SW_HIDE hides the headless render window. New guide
+docs/Tier5_Guides/reverb_setup.md. 43 targeted tests pass.
+
+Bob: the room reads clearly on spaced material -- chords bloom, the final chord
+decays ~1.7s into silence, a believable church; no slap on the harpsichord
+attacks; wet plainly nicer than dry. Gentle at 0.25 (-4.7 dB).
+
+Chaz: one aux bus, single-instance invariant asserted; depth is data (send in
+[0,1]) flowing planner-free (EnsembleMix.sends -> AUXRECV), so reverb cannot
+perturb engraved notes. Deterministic convolution past the engraving boundary
+(A005/A008). reverb_bus resolution unified with fx_sources; render launch via
+STARTUPINFO/SW_HIDE.
+
 ## 2026-07-09 (12:36) — Vordersatz fill = a knob (none/third/triad), default triad
 
 Operator: "much fuller with the fifth, good, but it should be a knob because it

@@ -1,0 +1,20 @@
+Impulse response: St Margaret's Church (National Centre for Early Music), York
+File: st_margarets_ncem_r17_w.wav
+
+Source: OpenAIR - the Open Acoustic Impulse Response Library
+        https://www.openair.hosted.york.ac.uk/?page_id=696
+Original: examples/ir_w1_r17_1st_configuration.wav
+          W-channel (omnidirectional) extraction, receiver r17, 1st configuration
+          (drapes + 75% panels); source->receiver 7.7 m; RT60 ~1.49 s; 96 kHz.
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+         https://creativecommons.org/licenses/by/4.0/
+
+Attribution (required by CC BY 4.0):
+    openairlib.net
+    Audiolab, University of York
+    Aglaia Foteinou
+    Simon Shelley
+
+Used in Serenda as the shared convolution room (ReaVerb aux bus;
+see docs/Tier4_Specs/render_mix.md section 5.4 and reaper.yaml reverb_bus).

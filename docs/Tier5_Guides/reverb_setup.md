@@ -1,0 +1,313 @@
+# Reverb: the shared convolution room
+
+How Sérenda puts its synthetic consort into one real acoustic space, and how to
+set the room up from scratch. Reverb is **off by default** — [`reaper.yaml`](../../reaper.yaml)
+ships `reverb_bus: null`. This guide is the one place that documents the whole
+chain: the concept, the impulse response, the one-time REAPER build, the wiring,
+and how the render assembles it.
+
+Normative spec: [`docs/Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md)
+§5.4 (the shared reverb bus). This guide is the *how* and *why*; the spec is the
+*what must hold*.
+
+---
+
+## 1. What it is, in one paragraph
+
+The samplers (Sforzando / VCSL) render each voice **dry** — a close mic, no room.
+On its own that sounds like instruments in a vacuum. The reverb stage feeds every
+dry voice into **one shared convolution reverb** whose impulse response is a
+recording of a **real church**, so the whole consort ends up sounding as if it
+were playing together in that church. There is exactly **one** room (a single aux
+bus), and each voice's **send level** into it sets that voice's apparent
+**distance** — more send, further back. That single-room-fed-by-sends shape is
+the entire trick; everything below is detail.
+
+---
+
+## 2. The concepts
+
+### 2.1 Convolution reverb and impulse responses
+
+An **impulse response** (IR) is what a room does to a single, infinitely short
+click: the direct sound, then every early reflection off every surface, then the
+diffuse reverberant tail as thousands of reflections pile up and decay. That one
+recording captures the room's *entire* linear acoustic behaviour — its size, its
+surfaces, its frequency-dependent absorption, its decay time.
+
+**Convolution** is the operation `y = x * h`: it replaces every sample of a dry
+signal `x` with a scaled, delayed copy of the whole IR `h`, summed together
+(equivalently, a multiply in the frequency domain). Convolving a dry recorder
+line with a church IR is acoustically **equivalent to having played that line in
+that church**. This is why convolution beats an algorithmic reverb for
+naturalistic work: an algorithm *approximates* a plausible room with delay
+networks; convolution *replays a real one*.
+
+### 2.2 The send-bus architecture (depth comes from send, not from the reverb)
+
+- Each voice is a **dry** track (its `fx_sources` sampler — §5.5 of the spec).
+- **One** aux track holds the reverb (the IR). It is a pure **return**: 100% wet,
+  no dry of its own.
+- Each voice **sends** a copy of itself to that aux. The send amount is the
+  voice's apparent distance: a soloist up front sends little (mostly dry); an
+  inner voice further back sends more (more room relative to its dry). The
+  psychoacoustic cue for distance *is* the dry/wet ratio, and the send is what
+  sets it — the reverb itself does not move anything.
+- The bus output (wet) sums with the dry voices at the master.
+
+### 2.3 Why exactly one bus
+
+Coherence is the whole point. If each instrument had its *own* reverb, they would
+sit in several different, incompatible rooms and the ensemble would not cohere —
+it sounds wrong. One shared IR means one space that everyone plays in together.
+The generator **enforces** this: it asserts exactly one reverb aux and rejects any
+configuration that would produce a per-track reverb (§5.4; the assertion is in
+[`tools/reaper_render.py`](../../tools/reaper_render.py) `build_project`).
+
+### 2.4 Two refinements
+
+- **Pre-delay** — a short gap (~20–40 ms) between the dry attack and the onset of
+  the reverb. It keeps transients clear so the sound does not turn to mush, and is
+  itself a subtle size/distance cue. On a wet-only bus, a plain delay placed
+  *before* the reverb is exactly pre-delay (it delays the reverb relative to the
+  dry, which lives on the voice tracks).
+- **Return EQ** — a high-pass around 150–250 Hz stops low rumble accumulating in
+  the tail; a gentle roll-off of the extreme top makes the tail sit *behind* the
+  instruments instead of smearing over them.
+
+The cinematic "two reverbs" stack (a short early-reflection engine for positioning
+plus a long tail) is overkill here. One good church IR with sensible pre-delay is
+the canonical baroque choice — the music was written for exactly these rooms.
+
+---
+
+## 3. The impulse response
+
+### 3.1 Where an IR comes from
+
+You cannot make a real click loud enough to measure a large room cleanly, so an
+IR is measured with a **swept sine**: a speaker plays a slow logarithmic sweep,
+a microphone records the room's response, and the sweep is mathematically divided
+back out (deconvolved) to recover the impulse response at high signal-to-noise.
+
+### 3.2 The current room — St Margaret's Church (NCEM), York
+
+Sérenda's committed IR is from **St Margaret's Church, York — the National Centre
+for Early Music (NCEM)**: a medieval church that is now a working early-music
+venue, i.e. a room built and used for exactly this repertoire.
+
+- Source: **OpenAIR** (the Open Acoustic Impulse Response Library), University of
+  York. Measured with a Genelec S30D playing a 15-second log sweep, captured on a
+  SoundField SPS422B microphone.
+- Configuration used: **1st configuration** — "musical/opera performances", drapes
+  plus 75% of the absorber panels open (the venue's music setting; the 2nd
+  configuration is the dry lecture/speech setup, the 3rd is the most reverberant
+  recital setup).
+- Position: receiver **r17**, 7.7 m from the source — a natural mid-hall seat.
+- Measured decay: **RT60 ≈ 1.49 s** (Schroeder T30) — squarely in the ideal
+  1.2–1.8 s window for a baroque consort.
+
+**B-format and the W channel.** The SoundField mic captures four channels
+(first-order ambisonics): **W** = omnidirectional pressure, **X/Y/Z** = the three
+figure-of-eight velocity axes. The full set encodes 3-D directionality; the **W**
+channel alone is a mono, omnidirectional IR that carries the room's timbre and
+decay without steering. The committed file is that W channel, so it loads straight
+into a convolution plugin as a mono IR. (A stereo IR could later be decoded from
+`W ± Y`; mono-fed reverb is entirely natural for a gentle room and is the starting
+point.)
+
+Committed at:
+
+```
+publisher/fx_sources/ir/st_margarets_ncem_r17_w.wav   (96 kHz mono, RT60 ~1.49 s)
+publisher/fx_sources/ir/ATTRIBUTION.txt               (the CC BY 4.0 credit)
+```
+
+### 3.3 Sourcing and licensing another IR
+
+OpenAIR (`openair.hosted.york.ac.uk`) is the canonical free library — real halls,
+churches, and chambers under Creative Commons. **The licence is binding**: St
+Margaret's is **CC BY 4.0**, which *requires* attribution. Any committed IR ships
+with an `ATTRIBUTION.txt` beside it naming the source, the specific measurement,
+the licence, and the required credit line. Do not commit an IR without it.
+
+### 3.4 Choosing an IR
+
+Three knobs, in order of importance:
+
+1. **Decay time (RT60).** A small-to-mid church or chamber, **~1.2–1.8 s**, suits
+   a baroque consort. A cathedral (3 s+) smears; a dry studio kills the point.
+2. **Distance (receiver position).** Closer = drier and more present; further =
+   more diffuse. A mid-hall seat (here ~6–8 m) is the natural default; the send
+   level does the fine distance control per voice, so this is not critical.
+3. **Configuration** (if the set offers several absorber setups). Prefer the
+   venue's *music* setting.
+
+Measure RT60 before trusting a filename — the file length is the sweep tail, not
+the decay. Schroeder backward-integration on the W (or first) channel: integrate
+the squared IR from the end back to each time, convert to dB, and take twice the
+time to fall from −5 dB to −35 dB (T30). ~1.5 s is right; 3 s+ is too wet.
+
+---
+
+## 4. Building the reverb-bus `.rpp` (the one-time human step)
+
+The reverb bus is a **saved REAPER project** because a convolution plugin's state
+(which IR is loaded, its wet/dry, the pre-delay, the EQ) is an **opaque binary
+chunk** that data cannot author — the same permanent human step as the instrument
+`fx_sources` (design §8.2, "referenced, never authored"). You build one track once
+and save it; the generator clones it into every render.
+
+### 4.1 Path baking — do this first
+
+A convolution plugin stores the IR's **absolute path** inside the saved `.rpp`
+(just as the `fx_sources` bake absolute sample-library paths). So the IR must
+already sit at its **permanent** committed location before you load it, or the
+saved project points at a path that vanishes. Put the IR at
+`publisher/fx_sources/ir/<name>.wav` in the main checkout, then load it **from
+there** in REAPER.
+
+### 4.2 The track
+
+One empty track, fader at **0 dB**, **no** sends, receives, or media items (the
+generator writes the receives itself and strips items). FX chain, in order:
+
+1. **Pre-delay** — `JS: Time Adjustment Delay` (`delay/time_adjustment`):
+   - `Delay Amount (ms) = 30`
+   - `Wet Mix (dB) = 0`
+   - `Dry Mix (dB) = -120`  ← this mutes the undelayed copy, so the plugin passes
+     **only** the 30 ms-delayed signal. (A serialized `30 0 -120 0` is correct,
+     not a mute of the bus.)
+2. **ReaVerb** — *Add → File* → the IR at its permanent path. Set **Wet = 0.0 dB,
+   Dry = −inf**. The bus must be wet-only; if ReaVerb's own dry leaks, the bus
+   adds a 30 ms-delayed dry copy of every voice — an audible slap.
+3. **ReaEQ** — band 1 = **High Pass ~180 Hz**; last band = **High Shelf ~9 kHz,
+   −4 dB**.
+
+Save as a **project** to `publisher/fx_sources/reverb_bus.rpp`. Its own
+render/FLAC settings are irrelevant — the render inherits those from the first
+instrument `fx_source`, never from the reverb bus.
+
+### 4.3 What the render does with it
+
+The generator only takes the **first `<TRACK>`** of this project (its FX chain),
+clones it, strips its identity, and renames it "Reverb Bus". So the file needs
+just that one configured track; everything else in the project is ignored.
+
+---
+
+## 5. Wiring it in
+
+### 5.1 Enable the room
+
+In [`reaper.yaml`](../../reaper.yaml), point `reverb_bus` at the saved project:
+
+```yaml
+reverb_bus: "publisher/fx_sources/reverb_bus.rpp"
+```
+
+`null` disables reverb entirely (no aux is built; per-voice `send` is ignored) —
+a valid, explicit configuration, not an error. A repo-relative path is resolved
+against the repo root, so a committed bus travels with the repo; an absolute path
+overrides per machine. The path is checked **at render time**, not load time.
+
+### 5.2 Set per-voice depth
+
+Each voice's send lives on the ensemble descriptor
+([`data/ensembles/*.yaml`](../../data/ensembles)); the field is `send`, a number
+in **`[0, 1]`** (out of range throws). It is the receive level into the shared bus
+= apparent depth. `send` defaults to `0.0`, so **enabling the bus alone does
+nothing** until the ensembles carry sends — that is the one easy-to-miss step.
+
+Gentle-room starting point (tune by ear — these are soft targets, not settings):
+
+| Voice role            | `send` | Why                                   |
+|-----------------------|:------:|---------------------------------------|
+| Lead / soprano        | ~0.15  | drier, most present, up front         |
+| Inner voice           | ~0.18  | a touch back                          |
+| Bass / continuo floor | ~0.22  | furthest back, anchors the room       |
+
+For a "just a touch of realism" mix, keep them all modest — a little shared room
+is far more convincing than a lot.
+
+---
+
+## 6. How the render assembles the room
+
+The render is a **single in-project pass**, not a two-pass stem bounce: the dry
+voice tracks and the one wet aux live in the same generated project and render
+together, headless, so the whole thing is reproducible from the `.rpp` without
+re-triggering the samplers.
+
+Entry point: [`tools/reaper_render.py`](../../tools/reaper_render.py) (invoked by
+[`publisher/render.py`](../../publisher/render.py) `render_flac`). Given a
+performance `.human.mid` and an ensemble:
+
+1. Each voice becomes a track cloned from its `fx_sources` prototype, with the
+   static pan and the mix-level `<VOLENV>` (§5.2/§5.5).
+2. If `reverb_bus` is set, `_reverb_aux_node` clones the saved reverb track,
+   strips its identity, and emits **one `AUXRECV` per voice** — receive volume =
+   that voice's `send` (linear). Dry stays on the voice track; wet lives only on
+   the bus.
+3. `build_project` asserts **exactly one** aux with sends (the single-bus
+   invariant, §5.4) and rejects a per-track reverb.
+4. REAPER renders the project to FLAC via `-renderproject`.
+
+The data path: `EnsembleVoice.send` →
+[`EnsembleMix.sends`](../../src/mix/ensemble_descriptor.py) → `VoiceTrackSpec.send`
+→ `AUXRECV`. The planner never sees `send` (it is a render field, kept off
+`EnsembleBinding`), so reverb cannot perturb the engraved music.
+
+**Determinism.** Convolution is deterministic — no RNG — so the reverb stage is
+consistent with A005/A008. It sits past the engraving boundary (like the
+humanisation pass), operating on rendered audio; it never touches a note.
+
+Render a piece through its consort:
+
+```
+python tools/reaper_render.py --mid <piece>.human.mid --ensemble baroque_recorder_duo --out mix.flac
+```
+
+Pass `--no-render` to write only the `.rpp` and inspect the routing before
+rendering.
+
+---
+
+## 7. Verifying and tuning
+
+- **Audition, then adjust the sends.** Depth is judged by ear; render, listen,
+  nudge the per-voice `send` values, re-render. Start subtle.
+- **Slap test (the one thing the `.rpp` can hide).** If ReaVerb's dry was not
+  muted, the wet bus carries a pre-delay-length (30 ms) delayed dry copy of each
+  voice. Cross-correlate a wet render against a dry one, or listen for a discrete
+  echo on transients; if present, reopen the bus and set ReaVerb Dry = −inf.
+- **Tail check.** The reverb tail should decay in about the IR's RT60 (~1.5 s for
+  St Margaret's). A much longer tail means too-wet an IR or too much send.
+
+### Troubleshooting
+
+| Symptom                         | Cause                                   | Fix                                            |
+|---------------------------------|-----------------------------------------|------------------------------------------------|
+| No reverb at all                | `reverb_bus: null`, or all `send` = 0   | set the path; add sends to the ensemble        |
+| Discrete 30 ms slap on attacks  | ReaVerb Dry not muted                   | ReaVerb Dry = −inf, re-save the bus            |
+| Muddy / boomy low end           | HPF too low, or too much send           | raise the return HPF; lower sends              |
+| Smeared, washed-out             | IR too reverberant (RT60 too long)      | pick a drier IR / config; lower sends          |
+| Render aborts naming `reverb_bus` | path set but file missing at render   | the `.rpp` must exist at the configured path   |
+| "one shared reverb bus" assert  | more than one aux with sends            | never build a per-track reverb (§5.4)          |
+
+---
+
+## 8. References
+
+- Spec: [`docs/Tier4_Specs/render_mix.md`](../Tier4_Specs/render_mix.md) §2 (the
+  A005-boundary split), §3 (`reaper.yaml`), §5.4 (the shared reverb bus), §5.5
+  (per-voice base tracks).
+- Code: [`tools/reaper_render.py`](../../tools/reaper_render.py) (`_reverb_aux_node`,
+  `build_project`), [`src/mix/reaper_host.py`](../../src/mix/reaper_host.py)
+  (`ReaperHost.reverb_bus`), [`src/mix/ensemble_descriptor.py`](../../src/mix/ensemble_descriptor.py)
+  (`EnsembleVoice.send`, `EnsembleMix.sends`).
+- Tests: [`tests/reaper_render_test.py`](../../tests/reaper_render_test.py)
+  (`check_reverb_is_one_bus_with_a_send_per_voice`, `check_no_reverb_means_no_aux`).
+- Config: [`reaper.yaml`](../../reaper.yaml) (`reverb_bus`), the ensembles under
+  [`data/ensembles/`](../../data/ensembles).
+- IR library: OpenAIR, `https://www.openair.hosted.york.ac.uk/`.
