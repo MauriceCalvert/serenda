@@ -153,7 +153,7 @@ balance:
       staccato: {fill: 0.55}
 # instrument -> data/instruments/*.yaml           (compass/reach — COMPOSE, A005)
 # profile    -> data/humanisation/instruments/*.yaml (timing/dynamics — RENDER)
-# mix        -> data/humanisation/mix/*.yaml       (keyswitch fill/bite — RENDER, §3)
+# mix        -> data/humanisation/mix/*.yaml       (played-length fill/bite — RENDER, §3)
 ```
 
 - The three per-voice references resolve into the three existing libraries. Only
@@ -242,9 +242,11 @@ The mix produces, per voice, two new things on top of the performance layer's
    **track-volume automation envelope** written into the generated `.rpp` for the
    REAPER host. The performance `dynamic` (CC1) is the *player's* shaping; this
    level is the *mixer's* — orthogonal, multiplied at the engine.
-2. **Per-span articulation + velocity** already realised by the keyswitch
-   phrasing (`_apply_keyswitch_phrasing`), now reading `fill`/`trim` from the
-   instrument + the active role instead of constants.
+2. **Per-span articulation + velocity** already realised by the played-length
+   phrasing (`_apply_played_length`, formerly `_apply_keyswitch_phrasing`), now
+   reading `fill`/`trim` from the instrument + the active role instead of
+   constants -- for every ensemble render, not only keyswitch targets (operator
+   2026-07-09).
 
 `pan` is a static track pan (VOLPAN) in the generated project. Nothing in 1–2 is
 new MIDI vocabulary — it is the existing curve/keyswitch emitter parameterised

@@ -23,6 +23,10 @@ balance:
   duck:
     level_db: -5.0
     velocity_trim: 6
-    default_fill: 1.02
+    # Legato bass viol (operator 2026-07-09, "the viola needs to be more legato"):
+    # the ducked bass overlaps its notes more (fill > 1 -> the sustained library's
+    # mono legato glide, a bowed line that barely re-attacks), and its detached
+    # stroke is gentler. The velocity_trim already softens each onset's bite.
+    default_fill: 1.15
     articulation:
-      staccato: {fill: 0.55}
+      staccato: {fill: 0.62}

@@ -19,7 +19,7 @@ from humanisation.target import RenderTarget, VoiceCurves
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
 from subject_generator.subject_writer import _to_ticks, TICKS_PER_QUARTER
-from exordium.exordium_perf import _apply_chord_roll, _apply_keyswitch_phrasing
+from exordium.exordium_perf import _apply_chord_roll, _apply_played_length
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,
     _append_keyswitch,
@@ -130,19 +130,20 @@ def _build_mid(
     `dynamic` ControlCurve, the curve is densified to the target's dynamic CC;
     when a `keyswitch`-mode target is supplied with per-voice articulation
     labels, each labelled note arms its keyswitch a tick before onset. `mix` (a
-    render-mix `MixPlan`) sets each keyswitch note's played LENGTH and velocity
+    render-mix `MixPlan`) sets each ENSEMBLE note's played LENGTH and velocity
     from its voice's instrument articulation and its lead/duck role (render_mix
-    spec section 5.1); absent, the note lengths are left as composed. **Absent
-    -- or a `velocity`-mode target, or no curve for the voice -- the bytes are
-    identical to today**: the keyboard corpus path supplies neither, so the
-    emit branches are skipped and the note ordering is unchanged (kind_order
+    spec section 5.1) -- for any target, the Sforzando velocity/duration audition
+    path included, since played-length is a note-length change, not a keyswitch
+    (operator 2026-07-09); absent a `mix` or the labels, the note lengths are left
+    as composed. **With no ensemble `mix` and no target the bytes are identical to
+    today**: the keyboard corpus path supplies neither, so the emit and
+    played-length branches are skipped and the note ordering is unchanged (kind_order
     program=-1, cc/ks/note_off=0, note_on=1; the cc/ks kind 0 only ever appears
     when a target asks for it). Chord roll (perf-render P4) likewise only fires
     for a target whose chord_roll_ms is positive and only on block chords, so the
     corpus and every contrapuntal genre keep their onsets."""
     events = _apply_chord_roll(events=events, target=target, tempo_bpm=tempo_bpm)
-    events = _apply_keyswitch_phrasing(
-        events=events, target=target, curves=curves, mix=mix)
+    events = _apply_played_length(events=events, curves=curves, mix=mix)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(

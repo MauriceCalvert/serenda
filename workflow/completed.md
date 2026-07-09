@@ -1,5 +1,115 @@
 # Completed
 
+## 2026-07-09 (23:55) — Per-instrument articulation ungated for Sforzando renders + florence recorder/viol tuning
+
+Branch s/publish-outputs. Operator ear-feedback on the florence minuet: "the
+recorder needs more tongue attack. the viola needs to be more legato."
+
+DIAGNOSIS (proven). The per-instrument articulation levers -- the mix `fill`
+(separation <-> legato overlap) and `velocity_boost` (onset bite) -- were applied
+ONLY for a keyswitch-mode target (exordium_perf._apply_keyswitch_phrasing gated on
+target.artic_mode == "keyswitch"). Florence auditions target-less, and every
+Sforzando patch is velocity/duration mode (no keyswitches), so the ENTIRE
+data/humanisation/mix/*.yaml articulation system was inert for these renders. First
+proof: editing the recorder/viol fills produced a byte-identical .human.mid. The
+vcsl_recorder target file even documented the intent ("legato vs detached comes
+from note length + the mix fill") that the code never honoured -- a real gap.
+
+FIX (operator chose "fix the render pipeline"). Played length is a note-LENGTH /
+velocity change, not a keyswitch, so it must apply to any ensemble render.
+- `_apply_keyswitch_phrasing` -> renamed `_apply_played_length`; dropped its
+  `target` param; gate is now `curves is None or mix is None` (applies whenever an
+  ensemble mix + articulation labels are present, any target incl. None).
+- `_build_render_curves` now carries the articulation LABELS on every path (they
+  drive played-length); the dynamic CC stays cc-only and the keyswitch ARMING
+  stays gated on the keyswitch target in _build_channel_track (verified
+  independently gated), so populating labels never wrongly arms.
+- Recorder tongue: data/humanisation/mix/vcsl_recorder_alto.yaml -- shorter fills
+  + per-label velocity_boost (legato 0.52/+8, non_legato 0.35/+8, tenuto 0.72/+6,
+  default 0.35). Viol legato: data/ensembles/florence.yaml duck default_fill
+  1.02 -> 1.15 (overlap -> mono legato glide), staccato 0.55 -> 0.62.
+
+BLAST RADIUS (bounded, verified). Only renders composed WITH an explicit
+`ensemble:` binding are affected. The approved harpsichord audition (`--genre
+minuet` -> no compose-time ensemble mix) is BYTE-IDENTICAL pre/post-fix (proven) --
+no re-listen needed. The recorder mix is shared by every alto-recorder ensemble
+(no per-ensemble LEAD override exists), so baroque_recorder_duo gets the tongue
+tuning too (operator accepted the global recorder change).
+
+BOB (perceptual, pending operator audition). Florence now differentiates the two
+voices' articulation for the first time: the alto recorder speaks with clear
+separation and a firmer onset (fill applied at ~0.52 vs its former full length),
+the bass viol overlaps its notes into a legato glide (0 -> 11 overlaps). The
+harpsichord is untouched.
+
+CHAZ (architectural). The mix articulation was wrongly coupled to the keyswitch
+target; the fix decouples played-length (its true nature is target-independent).
+Keyswitch arming + dynamic CC remain target-gated; the bare keyboard corpus path
+(no ensemble mix) stays byte-identical (guarded by check_no_mix_leaves_lengths_
+untouched + check_no_curves_leaves_lengths_untouched). A005/A008 intact (render
+edge, past the engraving boundary).
+
+VERIFICATION. Recompose florence -> recorder dur 0.73 -> 0.46 beats, vel up, viol
+overlaps 0 -> 11; note-on counts identical (composition unchanged). Harpsichord
+.human.mid byte-identical pre/post-fix. 357 targeted tests green (perf_render, mix,
+writer, exordium, driver, humanise, notation, annotation, compose_output);
+lawcheck clean. Docs updated (render_mix spec + model, compose_pipeline .md/.html,
+perf_render docstrings). Rendered to D:/Downloads/minuet_circle_of_fifths_C_seed42_
+florence.flac -- AWAITING OPERATOR AUDITION (ear-gated; the fill/boost numbers are
+a first pass, dial-able).
+
+## 2026-07-09 (22:58) — Output policy: annotations to .ly only, PDF by default, no .humanise.json
+
+Branch s/publish-outputs. Reshaped the output-artifact set for BOTH the compose
+CLI path and the publish path (operator 2026-07-09).
+
+WHAT CHANGED
+- Annotations engrave to the LilyPond .ly ONLY. The MusicXML annotation sink
+  was removed at source (MuseScore choked on the in-score rehearsal marks /
+  analysis lyrics): dropped `annotate_musicxml` from `engrave_score`, deleted
+  `src/output/annotation_mx.py`, and unthreaded its lyric/mark plumbing from
+  `musicxml_writer` / `mx_measure` / `mx_note`. The .mxl is now unconditionally
+  clean urtext; the .ly keeps its plan header + boundary marks.
+- PDF is a default output, overridable with --no-pdf. New shared edge helper
+  `src/output/pdf_compile.py` (find_lilypond + compile_pdf, compiles through a
+  '#'-free temp stem so a sharp home key never reaches LilyPond). `compose`
+  gained a `pdf` flag; `driver_outputs` compiles the engraved .ly -> <stem>.pdf.
+  CLI `--pdf/--no-pdf` (default True); `compose_run` threads it to batch AND
+  publish. The publisher's `score_pdf` now reuses `compile_pdf` (A007 DRY).
+- The replay .humanise.json is no longer in the default output. Gated behind a
+  `write_sidecar` flag (default off) through compose -> _write_outputs ->
+  _write_performance_render; the sidecar is still built in memory to drive the
+  performance render, so .human.mid is unchanged. The lab (its only consumer,
+  shadow_runner) opts in with write_sidecar=True, so the intensity slider still
+  works.
+- MusicXML ships ONLY as compressed .mxl (already true; verified no plain
+  .musicxml is ever written). .trace unchanged.
+
+BOB (perceptual). The music is untouched -- same notes, same .mid / .human.mid
+render -- so the piece sounds exactly as before; nothing to re-audition. The
+gain is legibility: the .mxl opens cleanly in MuseScore now, and a printable
+PDF drops out of every engraved run.
+
+CHAZ (architectural). The annotation-into-MusicXML path is removed, not gated
+behind a fallback, so the .mxl cannot regress to an unimportable state. PDF
+compilation lives in one shared edge helper consumed by both paths (A007);
+layering holds (driver_outputs / publisher -> output.pdf_compile, never
+upward). The sidecar suppression is a real opt-in, not a deletion -- the lab
+keeps its capability. A005/A008 intact: PDF and sidecar are edge IO past the
+engraving boundary; the .note is byte-untouched.
+
+VERIFICATION. `compose --genre minuet --annotate` emits .note/.mid/.human.mid/
+.mxl(clean)/.ly(annotated)/.pdf/.timeline.txt/.trace and NO .humanise.json / NO
+.musicxml; `--no-pdf` drops only the .pdf. 141 targeted tests green
+(annotation, notation, mx, driver, compose, publisher, lab, new
+compose_output_flags). lawcheck clean on every touched file. Docs updated
+(annotation.md, publisher docstrings, engrave/driver docstrings).
+
+OPEN. PDF-by-default is a no-op when notation is NOT engraved (a bare `compose
+--genre X` with no --annotate / SERENDA_NOTATION writes no .ly, hence no PDF).
+Flipping notation itself to default-on is a separate, larger change and was not
+in scope. Awaiting operator commit approval.
+
 ## 2026-07-09 (22:16) — Circle-of-fifths modulating minuet (EAR-APPROVED) + gentler harpsichord left hand
 
 Two ear-approved pieces of work on s/minuet-modulating, both auditioned on the

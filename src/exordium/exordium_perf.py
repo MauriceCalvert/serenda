@@ -1,7 +1,8 @@
-"""Performance passes on the raw event list: chord roll (P4) and keyswitch-target
-note phrasing (P3). Split out of ``exordium_writer`` (M008 size); both are re-imported
-back so ``_build_mid`` and the perf-render tests resolve them unchanged. Every pass is
-byte-neutral for the keyboard corpus path (target None / velocity mode)."""
+"""Performance passes on the raw event list: chord roll (P4) and ensemble note
+phrasing (P3 -- per-instrument played-length + lead/duck velocity). Split out of
+``exordium_writer`` (M008 size); both are re-imported back so ``_build_mid`` and the
+perf-render tests resolve them unchanged. Every pass is byte-neutral for the keyboard
+corpus path (no ensemble mix / no target)."""
 from fractions import Fraction
 
 from common.constants import MIDI_DATA_MAX
@@ -96,7 +97,7 @@ def _phrased_note(
     instrument: InstrumentMix,
     mix: MixPlan,
 ) -> _Event | None:
-    """The re-phrased note for a keyswitch target, or None to keep *ev* as-is.
+    """The re-phrased note for an ensemble render, or None to keep *ev* as-is.
 
     None means "leave the natural re-attack": a simultaneous onset (a chord
     member, inter <= 0), or a real rest already following (gap beyond the
@@ -122,26 +123,26 @@ def _phrased_note(
             ev.velocity, label, is_lead, instrument, mix.duck))
 
 
-def _apply_keyswitch_phrasing(
+def _apply_played_length(
     events: list[_Event],
-    target: RenderTarget | None,
     curves: dict[int, VoiceCurves] | None,
     mix: MixPlan | None,
 ) -> list[_Event]:
-    """Set note lengths from their articulation label for a keyswitch target
-    (perf-render P3, design 4 "overlap and keyswitch must agree"). A sampled
+    """Set each note's played length + lead/duck velocity from its articulation
+    label and the ensemble mix (perf-render P3, design 4 "overlap and keyswitch
+    must agree"). This is a note-LENGTH/velocity change, not a keyswitch, so it
+    applies to EVERY ensemble render -- the Sforzando velocity/duration audition
+    path included (operator 2026-07-09), not only keyswitch targets. A sampled
     library in Mono/legato mode glides between notes that touch or overlap and
     re-attacks only across a clear gap, so a uniform near-full length smears the
     whole line into one slur. The played length is a fraction (`fill`) of the gap
     to the next onset: a LEAD voice reads its instrument's per-label fill; a DUCKed
     voice the ensemble's cushioning override (spec section 5.1). A note already
-    followed by a real rest keeps its natural attack. Untouched entirely for a
-    non-keyswitch target, no labels, or no `mix` (the keyboard velocity/duration
-    path stays byte-identical, and a keyswitch render with no ensemble keeps its
-    note lengths -- only the keyswitch ARMING fires)."""
-    if target is None or target.artic_mode != "keyswitch" or curves is None:
-        return events
-    if mix is None:
+    followed by a real rest keeps its natural attack. Untouched entirely with no
+    `curves` (no articulation labels) or no `mix` -- the bare keyboard corpus path
+    stays byte-identical. The keyswitch ARMING itself stays target-gated in the
+    channel-track builder."""
+    if curves is None or mix is None:
         return events
     out: list[_Event] = list(events)
     by_chan: dict[int, list[int]] = {}

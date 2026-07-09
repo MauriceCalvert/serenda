@@ -257,9 +257,9 @@ performed `.mid`.
 - `resolve_mix_plan` — `src/mix/resolve.py:317` — builds per-voice lead
   spans and level rides from ensemble + function schedule,
   deterministically.
-- `_apply_keyswitch_phrasing` — `src/exordium/exordium_writer.py:710` —
-  reshapes note lengths from articulation labels for legato libraries
-  (keyswitch mode only).
+- `_apply_played_length` — `src/exordium/exordium_writer.py` —
+  reshapes note lengths + lead/duck velocity from articulation labels for any
+  ensemble render (the mix `fill`; not keyswitch-only — operator 2026-07-09).
 
 **RNG:** none beyond the humanisation it invokes (deterministic per
 intensity, no seed). **Post-`.note`.**

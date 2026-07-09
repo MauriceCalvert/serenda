@@ -163,14 +163,30 @@ def check_build_render_curves_wires_labels_for_keyswitch_target() -> None:
     assert rc[0].dynamic is not None   # sine is cc-mode -> a dynamic curve too
 
 
-def check_build_render_curves_none_for_velocity_target() -> None:
-    # The keyboard byte-identity path: no curves/labels even when labels exist.
-    assert _build_render_curves(
+def check_build_render_curves_carries_labels_for_velocity_target() -> None:
+    # Played-length (the mix fill) is a note-length change, not a keyswitch, so a
+    # velocity/duration target still carries its articulation labels -- they drive
+    # the fill when an ensemble mix is present -- but emits NO dynamic CC curve
+    # (operator 2026-07-09).
+    rc = _build_render_curves(
         target=load_target("pianoteq_harpsichord"), events=_events(),
-        labels_by_voice={0: {0: "staccato"}}) is None
+        labels_by_voice={0: {0: "staccato"}})
+    assert rc is not None and rc[0].articulation == {0: "staccato"}
+    assert rc[0].dynamic is None, "a velocity/duration target emits no dynamic CC"
 
 
-def check_build_render_curves_none_for_no_target() -> None:
+def check_build_render_curves_carries_labels_even_with_no_target() -> None:
+    # The target-less audition path (reaper_render --ensemble ...): labels still
+    # ride so the ensemble mix fill can shape played length; no dynamic CC.
+    rc = _build_render_curves(
+        target=None, events=_events(), labels_by_voice={0: {0: "staccato"}})
+    assert rc is not None and rc[0].articulation == {0: "staccato"}
+    assert rc[0].dynamic is None
+
+
+def check_build_render_curves_none_when_nothing_to_carry() -> None:
+    # No labels and no dynamic curve -> nothing for the writer: the bare keyboard
+    # corpus path (byte-identical).
     assert _build_render_curves(
         target=None, events=_events(), labels_by_voice={}) is None
 

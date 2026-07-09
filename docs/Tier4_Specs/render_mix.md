@@ -267,8 +267,12 @@ The three attenuators are disentangled — each owns exactly one thing:
 
 ### 5.1 Articulation + velocity (replaces the `_KS_*` constants)
 
-`_apply_keyswitch_phrasing` (perf-render P3) is reparameterised: for each voice it
-reads the voice's `InstrumentMix` and its §4.3 role instead of module constants.
+`_apply_played_length` (perf-render P3; formerly `_apply_keyswitch_phrasing`) is
+reparameterised: for each voice it reads the voice's `InstrumentMix` and its §4.3
+role instead of module constants. Played length is a note-LENGTH/velocity change,
+not a keyswitch, so it applies to EVERY ensemble render -- the Sforzando
+velocity/duration audition path included, not only keyswitch targets (operator
+2026-07-09). The keyswitch ARMING stays gated on the keyswitch target.
 
 - fill table = `instrument.by_label`, overlaid by `duck.articulation_override`
   and `default_fill_override` when the role is DUCK;

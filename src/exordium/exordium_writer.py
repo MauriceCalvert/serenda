@@ -51,7 +51,7 @@ from exordium.exordium_cell_parade import (
 )
 from exordium.exordium_perf import (
     _apply_chord_roll,
-    _apply_keyswitch_phrasing,
+    _apply_played_length,
     _ks_velocity,
 )
 from exordium.exordium_ccrender import (

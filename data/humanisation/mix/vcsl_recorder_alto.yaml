@@ -2,11 +2,17 @@
 # spec section 1). The TOP voice of the recorder consort: edge-blown, so pure and
 # warm -- no vibrato, no reed nasality.
 #
-# Fills start from the ear-approved bfo_solo_flute numbers so the first consort
-# render isolates the instrument, not the tuning. A recorder's gentle speech and
-# narrow dynamic range are candidates for per-instrument tuning once auditioned.
+# Tongue-attack tuning (operator 2026-07-09, "the recorder needs more tongue
+# attack", then "a bit more sustain"): every note keeps its onset bite
+# (velocity_boost) for a defined tongue, but the fills sit in the mid range so the
+# note SUSTAINS behind the attack rather than clipping -- tongued, not staccato.
+# tenuto is mapped explicitly so peaks/cadences sing to length. Shared by every
+# alto-recorder ensemble (the LEAD plays this at face value; there is no
+# per-ensemble lead override), so it retunes the recorder everywhere, by design.
 articulation:
-  legato:   {fill: 0.60}
-  staccato: {fill: 0.20, velocity_boost: 20}
-default_fill:   0.40
+  legato:     {fill: 0.63, velocity_boost: 8}
+  non_legato: {fill: 0.46, velocity_boost: 8}
+  tenuto:     {fill: 0.82, velocity_boost: 6}
+  staccato:   {fill: 0.20, velocity_boost: 20}
+default_fill:   0.46
 rest_threshold: 0.30

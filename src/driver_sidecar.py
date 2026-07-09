@@ -195,26 +195,25 @@ def _build_render_curves(
     events: list[_Event],
     labels_by_voice: dict[int, dict[int, str]],
 ) -> dict[int, VoiceCurves] | None:
-    """The per-voice curves/labels the writer needs for a render target
-    (perf-render P2/P3). `None` for `target=None` or a velocity+duration target
-    (the keyboard byte-identity path): nothing for the writer to emit. A cc-mode
-    target gets the dynamic curve (built from the final events); a keyswitch-mode
-    target gets the articulation labels."""
-    if target is None:
-        return None
-    want_cc: bool = target.dynamic_mode == "cc"
-    want_ks: bool = target.artic_mode == "keyswitch"
-    if not (want_cc or want_ks):
-        return None
+    """The per-voice curves/labels the writer reads (perf-render P2/P3). The
+    articulation LABELS are carried on EVERY path: they drive the per-instrument
+    played-length (the mix `fill` / lead-duck velocity) whenever an ensemble mix is
+    present, and that is a note-length change, not a keyswitch (operator
+    2026-07-09), so the Sforzando velocity/duration audition path gets them too. The
+    dynamic CC is built only for a cc-mode target; the keyswitch ARMING stays gated
+    on the keyswitch target in the channel-track builder. `None` only when there is
+    nothing to carry -- no labels and no dynamic -- which is the bare keyboard
+    corpus path (no ensemble, byte-identical)."""
+    want_cc: bool = target is not None and target.dynamic_mode == "cc"
     dynamic: dict[int, ControlCurve] = (
         build_dynamic_curves(events) if want_cc else {})
-    voices: set[int] = set(dynamic)
-    if want_ks:
-        voices |= set(labels_by_voice)
+    voices: set[int] = set(dynamic) | set(labels_by_voice)
+    if not voices:
+        return None
     return {
         voice: VoiceCurves(
             dynamic=dynamic.get(voice),
-            articulation=labels_by_voice.get(voice, {}) if want_ks else {},
+            articulation=labels_by_voice.get(voice, {}),
         )
         for voice in voices
     }
