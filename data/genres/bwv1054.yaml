@@ -1,0 +1,32 @@
+# Genre preset: bwv1054 -- the Bach concerto-allegro (occasion: concerto,
+# form: ritornello). Grammar and vocabulary per docs/Tier3_Design/
+# bwv1054_grammar.md; design per bwv1054_genre.md. Idiom is omitted on
+# purpose: seed-drawn from the ritornello Form's legal set (broken_chord /
+# scalar), biasing the episode-travel vocabulary only.
+#
+# Major-mode home keys only (v1): the verified minor-mode concerto schema
+# differs structurally (bwv1054_grammar.md S8) and is not built.
+
+name:                bwv1054
+occasion:            concerto
+form:                ritornello
+humanisation_intensity: 0.35
+default_affect:      Freude
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               extended
+opening_octave:      4
+tempo:               120
+
+# The concerto tour (tonic-framed): dominant, relative minor, mediant minor.
+# The ritornello model pins its own arrival bars in plan_spine; these labels
+# feed the shared journey seam. The minor journey is a placeholder -- a minor
+# home key throws at resolve time (bwv1054_genre.md S1).
+development_journey_major: [V, vi, iii]
+development_journey_minor: [v, III, iv]
+
+instrument_profile:
+  name:          harpsichord
+  max_leap:      12
+  requires_rest: false

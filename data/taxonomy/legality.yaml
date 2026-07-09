@@ -35,6 +35,12 @@ forms:
                    suspension_chain, scalar]
   sectional:
     legal_idioms: [fortspinnung, scalar, chordal, pedal]
+  # The ritornello Form (bwv1054_genre.md): the idiom biases the episode-travel
+  # vocabulary only (broken_chord -> chord-spin/leap-cascade family; scalar ->
+  # turn-descent/fifths-scale-chain family). Ritornello limb cells are the
+  # Form's own and are not idiom-switched.
+  ritornello:
+    legal_idioms: [broken_chord, scalar]
   # The assembly Form (Phase 5) is a container over movements -- it carries no
   # surface idiom of its own (each movement resolves its own triple), so its
   # legal-idiom set is empty and the resolver leaves its idiom unset.
@@ -55,6 +61,7 @@ occasions:
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   overture:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   rondeau:   {group: free, default_form: sectional,  legal_forms: [sectional]}
+  concerto:  {group: free, default_form: ritornello, legal_forms: [ritornello], preset: bwv1054}
 
   # --- imitative ------------------------------------------------------------
   invention: {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue}

@@ -209,6 +209,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | periodic | metric gait / binary phrasing | ✅ | `composition_model/periodic.py` |
 | variation | fixed ground / fresh surface | ✅ | `composition_model/variation.py` |
 | sectional | block contrast & return | ⬜ | — (design notes: toccata_notes.md, fantasia_notes.md) |
+| ritornello | recurring frame / travelling episodes | ✅ | `composition_model/ritornello.py` + `src/ritornello/` (the 6th Form, 2026-07-08 — bwv1054_genre.md; grammar: bwv1054_grammar.md) |
 
 ### 5.2 Idioms (surface manners)
 
@@ -258,6 +259,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | aria | song | periodic | periodic, sectional | chordal / cantabile | ⬜ | da capo (ABA) → sectional variant |
 | overture (French) | free | sectional | sectional | dotted-chordal + fugal | ⬜ | two-part; uses the sectional combinator |
 | rondeau | free | sectional | sectional | chordal refrain + episodes | ⬜ | alternation & return |
+| concerto | free | ritornello | ritornello | broken_chord / scalar (episode-travel bias, seed-draw) | ✅ | preset `bwv1054` = the Bach concerto-allegro (bwv1054_genre.md); major home keys only (v1) |
 | suite / partita | assembly | *(assembly)* | — | — | ⬜ | **container over movements**, above Form (§5 genre_pluralism.md) |
 
 Coverage roll-up: **Forms** 4/5 built. **Idioms** 2 built, 6 partial, 2 not.

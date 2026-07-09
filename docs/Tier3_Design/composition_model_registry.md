@@ -19,8 +19,8 @@ composition_model == ...` chain. The closed model set lives in
   `ModelKnobs` (the subject/answer geometry a model contributes to the
   ResolvedBrief) and `PlanSections` (the sections + harmonic grid a model
   builds).
-- `imitative.py`, `figuration.py`, `periodic.py`, `variation.py`, `sectional.py`
-  — the five concrete Form grammars (the "Form" axis of
+- `imitative.py`, `figuration.py`, `periodic.py`, `variation.py`, `sectional.py`,
+  `ritornello.py` — the six concrete Form grammars (the "Form" axis of
   [genre_taxonomy.md](genre_taxonomy.md) S5.1; the genre-YAML field is `form:`,
   renamed from `composition_model:` in that plan's Phase 0). `sectional` is the
   Phase-4 addition: a sequence of typed blocks that contrast and return, carrying
@@ -42,6 +42,17 @@ composition_model == ...` chain. The closed model set lives in
 > so `form: fortspinnung` is now an error. The re-homing is byte-identical (the
 > tower is not re-composed), pinned by the `fortspinnung_C_42` byte-identity
 > guard.
+
+> **The sixth Form: `ritornello`** (2026-07-08,
+> [bwv1054_genre.md](bwv1054_genre.md)): the Bach concerto-allegro — a
+> recurring five-limbed thematic frame alternating with travelling solo
+> episodes, da-capo A B A′ architecture, a directly-built sub-bar
+> HarmonicGrid, and exactly one engine cadence (the final PAC; interior
+> landings are renderer-owned and elided per the house flow rule). Genre
+> preset: `bwv1054` (occasion `concerto`); verified grammar:
+> [bwv1054_grammar.md](bwv1054_grammar.md); machinery in `src/ritornello/`;
+> the BWV-1054 dialect tables (cells, skeletons, program, bar programs) live
+> in `data/ritornello/` — the code is a reusable concerto-allegro machine.
 
 ## 2. The three seams it dispatches
 

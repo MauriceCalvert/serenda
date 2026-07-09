@@ -1,5 +1,43 @@
 # Completed
 
+## 2026-07-09 (16:17) — Ritornello dialect extracted to data/ritornello/ (byte-identical)
+
+Refactored the ritornello Form package so the BWV-1054 dialect lives in data/ritornello/ and src/ritornello/ is a reusable concerto-allegro machine. cells.yaml (verb vocabulary, arity-validated), skeletons.yaml (chord-row fragments + per-kind recipes; dumb part language: names/params/repeats), program.yaml (ranges table = draw+walk order, odd-delta set, rung ladders, ordered A/B entries; bar counts derive from composed skeleton span sums), bar_programs.yaml (per-recipe verb scripts run by a generic bar-cursor interpreter over a dict verb registry, A001). harmony_a/harmony_b deleted; program/program_segments/render_dispatch rewritten as thin consumers; SEGMENT_KINDS closed set replaced by load-time kind-has-recipe+bar-program closure (program_validate). Loaders are defensive and falsifiable (13 new E007 checks in tests/ritornello_tables_test.py). BYTE-IDENTICAL gate passed: G/42, D/13, D/3331 .note files diff empty vs pre-refactor references. 51 tests green; lawcheck exit 0 on all touched files; all new modules <= 76 SLOC; YAML <= 216 lines. Docs updated in the same change (bwv1054_genre.md S3+S6, composition_model_registry.md). Staged on s/bwv1054, awaiting operator approval to commit.
+
+## 2026-07-09 (12:17) — Genre bwv1054: ritornello Form (6th model) built from verified BWV 1054/i grammar
+
+Full-cycle build on s/bwv1054. ANALYSIS: extracted 8 full-depth .note witnesses
+from bach.db (BWV 1054/i target + 1042/i original + 1052/1053/1055/1056/1058
+first movements + Italian Concerto); 19-agent verified analysis (5 lenses on the
+target, each adversarially spot-checked against the raw rows; 7 sibling
+profiles; synthesis dossier; completeness critique with 15 gaps, all ruled).
+Distilled to docs/Tier3_Design/bwv1054_grammar.md (da-capo A B A-prime frame,
+five-limbed ritornello H T | F1 | M*3 | C | Y P P K Z, beat-3 landings with
+universal elision, falling-third motor entry, mediant-minor far point +
+third-relation splice, texture-state machine mined from Bach's own harpsichord
+part: LH 100% monophonic, RH 95%). Raw reports archived in
+docs/Tier3_Design/bwv1054_analysis/. DESIGN: bwv1054_genre.md -- genre =
+(occasion concerto, form ritornello, idiom seed-drawn broken_chord/scalar);
+new 6th Form model (sectional has no material recall; cadence budgeter demotes
+the frame's pillars); directly-built sub-bar HarmonicGrid (half-bar applied-
+dominant chains, dim7 plateaus, all sharp-side warrants); ONE engine cadence
+(final PAC), interior landings renderer-owned + elided (house flow rule).
+BUILD: src/ritornello/ (19 M008-modules) + RitornelloModel + legality.yaml
+concerto occasion + data/genres/bwv1054.yaml; plagiarism gate
+(tools/plagiarism_scan.py, interval n-gram scan vs the witness corpus,
+unique-source criterion, falsifiable fixtures). VERIFIED: seeds 42/G, 13/D,
+3331/D + total-bars=150 all compose 0 errors; byte-identical determinism;
+repetition gate clear; lawcheck clean; 9 new + 51 existing targeted tests
+green. BOB->CHAZ: Bob's five ranked problems -> fixed in-session: degree-6
+close-anchor bug (every Z landed on a sixth), R5 note-identical internal
+replay (now re-elaborated: inverted drum, permuted bass answer, shifted
+cells), echo twin-bars, crest/LH unison collision, cross-beat dotted sighs in
+Y; filed 0144 (ending seam cliff + thin engine close), 0145 (no tied
+suspensions), 0146 (B7 paragraph rhetoric, audition-gated), 0147 (writer
+%.4f duration precision). Renders: D:/Downloads/bwv1054_{G_42,D_13,D_3331}
+.flac (REAPER harpsichord chain). Awaiting operator audition + commit
+approval.
+
 ## 2026-07-08 (17:44) — Annotation system built (docs/Tier3_Design/annotation.md)
 
 Built the annotation system: a generated piece is now self-describing. New pure
