@@ -20,13 +20,23 @@ from theory.tempo_notation import metronome_per_minute, metronome_unit
 
 VERSION: str = "2.24.0"
 
-LAYOUT_BLOCK: str = """\\layout {
-  \\context {
-    \\Score
-    \\override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16)
-    \\override SpacingSpanner.uniform-stretching = ##t
-  }
-}"""
+# The left-aligned rehearsal mark is an ANNOTATION concern (annotation.md S5):
+# the boundary `\mark` reads from the barline rightward, never centred/overhung
+# (operator 2026-07-08). The clean urtext (no marks) omits the override.
+_MARK_LEFT_OVERRIDE: str = "    \\override RehearsalMark.self-alignment-X = #LEFT"
+
+
+def layout_block(*, mark_left: bool = False) -> str:
+    """The Score `\\layout` block: uniform 1/16 spacing, and -- only when an
+    annotation is engraved -- left-aligned rehearsal marks."""
+    overrides: list[str] = [
+        "    \\override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16)",
+        "    \\override SpacingSpanner.uniform-stretching = ##t",
+    ]
+    if mark_left:
+        overrides.append(_MARK_LEFT_OVERRIDE)
+    body: str = "\n".join(overrides)
+    return "\\layout {\n  \\context {\n    \\Score\n" + body + "\n  }\n}"
 
 # Per-voice input discipline: manual beams only, and A5 as the sole glyph
 # authority (the automatic accidental engraver is disabled -- the concrete

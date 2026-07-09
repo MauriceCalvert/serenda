@@ -5,7 +5,7 @@ severity: medium
 scope: src/output (LilyPond backend: ly_voice, ly_staves; consumers of staff_assign.voice_number)
 rules: [A002, A007]
 blocked_by: []
-disposition: open
+disposition: implemented
 ---
 
 # LilyPond cross-staff migration collides voices: the shared-staff `\voiceOne`/`\voiceTwo` is never emitted
@@ -104,3 +104,57 @@ Realise the shared-staff `voice_number` in the LilyPond backend:
 - The bass ascending to c'' (invention C, seed 13) is idiomatic two-voice
   keyboard writing (the lower voice visits the treble), not obviously a
   composition fault; the engraver must render crossing voices legibly regardless.
+
+## Resolution
+
+Fixed on two fronts (operator ruling 2026-07-09, "approach C" — keep both):
+
+**(1) Avoid the ugly share at source — `staff_assign._destination_free`.** A
+committed excursion now migrates onto the other staff ONLY when that staff is
+free across the excursion's span; when it is OCCUPIED, the run stays HOME on
+ledger lines (the way two-hand keyboard music is engraved) instead of piling two
+dense, often-crossing lines into one staff. This removes the "mangled" bars the
+operator rejected — the migration-onto-occupied case that motivated the finding
+no longer happens.
+
+**(2) Render a genuinely shared staff legibly — the `voice_number` `\voiceXx`
+scheme.** Where two voices are NATIVELY on one staff (both home there), the
+LilyPond backend now realises the shared-staff `voice_number` as a per-note
+`\voiceOne`/`\voiceTwo` span, driven by the SAME datum MusicXML's `<voice>`
+consumes (A007) — one numbering, both backends.
+
+- **`ly_staves.shared_voice_slots(notes, tags)`** (new, pure): groups the tag
+  stream into `(staff_index, bar)` cells; a cell with ≥2 voices is SHARED, and
+  each note there gets a slot = its rank by `voice_number` within the cell
+  (1 → `\voiceOne`, upper-register-first). A note alone on its staff is absent
+  from the map (→ `\oneVoice`). This covers native cohabitation AND
+  cross-migration with one mechanism, so the old `staff_block` `two`-native
+  `\voiceOne`/`\voiceTwo` injection was removed (it never fired for a migrated
+  visitor — the finding's root cause — and duplicated the new path, A007).
+- **`ly_voice.voice_music` / `_prelude_tokens`**: thread a `slot` state; emit
+  the slot command (`\voiceOne`..`\voiceFour` / `\oneVoice`) when it changes,
+  right after any `\change Staff`. A voice setting re-defaults the stem, so the
+  running stem state is reset and the explicit `\stemUp`/`\stemDown` (A2)
+  re-asserts on the next note — the backend still never re-decides a stem.
+- **`lilypond_writer`** computes the slots once (grand staff only) and passes
+  them to every voice.
+
+Also, per operator (2026-07-08): the annotation rehearsal marks are now
+**left-aligned** — `layout_block(mark_left=True)` emits
+`\override RehearsalMark.self-alignment-X = #LEFT` (only when an annotation is
+engraved; the clean urtext omits it). `LAYOUT_BLOCK` became the function
+`ly_score_frame.layout_block(*, mark_left=False)`.
+
+**Verification** — `invention C seed 13` (the repro):
+`grep -c 'voiceOne\|voiceTwo'` → 6 (was 0); `\change Staff` still 6; LilyPond
+2.24.4 compiles the clean AND annotated `.ly` with **zero**
+`needs a \voiceXx or \shiftXx setting` warnings; the shared bars (8, 10, 18–20)
+render with offset columns and no notehead collision; the marks read from the
+barline rightward. New falsifiable tests: `notation_layout_test`
+`CheckSharedVoiceSlots` (migrant → slot 2, resident → slot 1, lone voice → no
+slot); `notation_ly_beams_test` `CheckSharedStaffVoices` (emits
+`\voiceOne`/`\voiceTwo`/`\oneVoice`; a non-sharing bar emits none) and
+`CheckCompile.check_shared_staff_compiles_without_voicexx_warning` (LilyPond
+oracle, zero warnings); `annotation_engrave_test.check_marks_are_left_aligned`
+(+ urtext has no override). Docs updated: `notation_output.md` §6.3 (the
+migrated-voice inline voice setting), `annotation.md` §7 (left-aligned marks).

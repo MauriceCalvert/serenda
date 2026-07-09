@@ -1098,6 +1098,16 @@ instrument name on solo keyboard (`\set PianoStaff.instrumentName = ##f`).
   A2 (physical position, section 3.4), so where A2 opposes a crossing the
   backend emits explicit `\stemUp`/`\stemDown` overriding the `\voiceOne/Two`
   default, mirroring A2 exactly (the backend never re-decides).
+- **Cross-migrated voice on an occupied staff** (section 3.3): the visitor
+  arrives from its home `Voice` context via `\change Staff`, so it is never a
+  second native `\\` block. The voice setting is therefore emitted INLINE and
+  per-note -- `\voiceOne`/`\voiceTwo` opens on the note where a staff-bar cell
+  becomes shared and `\oneVoice` closes it -- keyed off the SAME
+  `voice_number`/`staff_index` the MusicXML `<voice>` consumes (A007), so both
+  backends realise one numbering. A voice setting re-defaults the stem, so the
+  explicit `\stemUp`/`\stemDown` is re-asserted after it. Without this LilyPond
+  warns `needs a \voiceXx or \shiftXx setting` and the columns collide
+  (finding 0143).
 - Single voice: let the auto stem engraver decide; emit explicit
   `\stemUp/\stemDown` ONLY to serve a cross-staff beam or a deliberate
   voice-leading break (mirror A2 exactly).

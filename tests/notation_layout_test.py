@@ -8,6 +8,7 @@ import pytest
 from common.testing.dto_builders import a_brief, a_grid, a_instrument, a_note, a_scoring, a_slot
 from output.layout_check import check_layout as _check_layout
 from output.layout_types import BeamLevel, LayoutConfig
+from output.ly_staves import shared_voice_slots
 from output.score_source import build_score_source
 from output.staff_layout import config_for, resolve_layout
 
@@ -116,10 +117,13 @@ class CheckStaffAssignment:
         ]
         assert set(moved) == {1}, f"sustained excursion stayed on {set(moved)}"
 
-    def check_occupied_destination_is_shared_with_opposed_stems(self) -> None:
-        # The LH climbs into the RH's territory while the RH plays: both
-        # voices SHARE the treble staff (invertible counterpoint, S3.3) --
-        # never a clef dance on the bass staff (operator, 2026-07-03).
+    def check_occupied_destination_keeps_run_home(self) -> None:
+        # finding 0143 (approach C): the LH climbs into the RH's register WHILE
+        # the RH is playing, so the destination staff is OCCUPIED. Migrating
+        # there would put two dense, crossing lines in one staff -- the "mangled"
+        # case the operator rejected. `_destination_free` keeps the run HOME on
+        # ledger lines instead; the shared-staff `\voiceXx` scheme is reserved
+        # for voices NATIVELY on one staff (CheckSharedVoiceSlots).
         notes = _sixteenths(0, _f(0), 16, _HIGH, _HIGH_DEG)   # RH active bar 1
         notes += _sixteenths(0, _f(1), 16, _HIGH, _HIGH_DEG)  # ... and bar 2
         notes += _sixteenths(1, _f(0), 12, _LOW, _LOW_DEG)
@@ -130,16 +134,51 @@ class CheckStaffAssignment:
             (n, t) for n, t in zip(stream, tags)
             if n.voice == 1 and not n.is_rest and n.midi >= 65
         ]
-        assert climbing and all(t.staff_index == 1 for _, t in climbing), (
-            "a committed excursion always MOVES; sharing is the design"
+        assert climbing and all(t.staff_index == 2 for _, t in climbing), (
+            "an occupied destination keeps the run HOME on ledger lines "
+            "(_destination_free), never a crossed two-voice share"
         )
         assert all(t.clef_here is None for _, t in climbing), (
-            "no clef events on a migration (the bar-16 REJECT)"
+            "ledger lines on the home staff -- no clef event"
         )
-        assert all(t.voice_number == 2 for _, t in climbing), (
-            "the migrant takes the staff's second engraving voice"
+
+
+class CheckSharedVoiceSlots:
+    """finding 0143: the shared-staff voice_number, projected for the LilyPond
+    backend as \\voiceOne/\\voiceTwo slots. With approach C a migrated run no
+    longer shares an OCCUPIED staff (`_destination_free` keeps it home), so the
+    shared case is NATIVE two-voice cohabitation -- both voices home to one
+    staff. Falsifiable: voices alone on their own staves must carry NO slot."""
+
+    _MID = [62, 64, 65, 67, 69, 67, 65, 64]   # D4-A4, above the split -> staff 1
+
+    def _native_shared(self):
+        # Two voices whose median register is the SAME (upper) staff: they
+        # cohabit the treble natively, no migration involved.
+        return (_sixteenths(0, _f(0), 16, _HIGH, _HIGH_DEG)
+                + _sixteenths(1, _f(0), 16, self._MID, _HIGH_DEG))
+
+    def check_native_cohabitants_take_opposed_slots(self) -> None:
+        stream, _, tags, _ = _resolve(self._native_shared(), validate=False)
+        slots = shared_voice_slots(stream, tags)
+        v0 = [i for i, (n, _t) in enumerate(zip(stream, tags))
+              if n.voice == 0 and not n.is_rest]
+        v1 = [i for i, (n, _t) in enumerate(zip(stream, tags))
+              if n.voice == 1 and not n.is_rest]
+        assert all(tags[i].staff_index == 1 for i in v0 + v1), (
+            "fixture must put BOTH voices natively on the upper staff"
         )
-        assert {t.stem for _, t in climbing} <= {"up", "down"}, (
-            "shared-staff stems stay directional (opposition rules cover "
-            "the exact directions)"
+        assert v0 and all(slots.get(i) == 1 for i in v0), (
+            "the higher-register native voice is slot 1 (\\voiceOne)"
+        )
+        assert v1 and all(slots.get(i) == 2 for i in v1), (
+            "the lower-register native voice is slot 2 (\\voiceTwo)"
+        )
+
+    def check_voices_alone_on_their_staves_have_no_slot(self) -> None:
+        # The normal invention texture: distinct registers -> distinct home
+        # staves -> neither shares -> the slot map is empty (no over-fire).
+        stream, _, tags, _ = _resolve(_two_voice_bar())
+        assert not shared_voice_slots(stream, tags), (
+            "voices alone on their own staves carry no slot (\\oneVoice)"
         )

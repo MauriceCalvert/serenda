@@ -160,7 +160,9 @@ supports stacked lyric contexts.
 
 Two devices, by shape: **boundaries** (Section, Mod, Cadence, rhetorical
 divisions) are point events above the barline → **rehearsal marks**, which is
-their engraving idiom; **roles and spans** (passage function, treatment, schema)
+their engraving idiom (LilyPond left-aligns them so the text reads from the
+barline rightward, never centred/right-hung — operator 2026-07-08);
+**roles and spans** (passage function, treatment, schema)
 → **lyric lines** or text spanners. Boundaries do not belong in a lyric slot
 because a boundary can land on a rest or a sustained note where the chosen voice
 has no onset to hang on (lyrics emit only on non-rest notes,
