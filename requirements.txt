@@ -5,6 +5,12 @@ ortools==9.15.6755     # CP-SAT solver behind the realisation layer
 mido==1.3.3            # MIDI read/write (lab HQ render, .mid emission)
 PyYAML==6.0.3          # the rule/data loader (data/**.yaml) and lab shadow writer
 #
+# Render edge (tools/reaper_render.py post-render peak-normalise to a present
+# audition level; the render tool already requires an external REAPER install,
+# so audio IO here is consistent):
+numpy==2.4.2           # peak measurement / gain
+soundfile==0.14.0      # FLAC read/write (libsndfile) for the post-render normalise
+#
 # Lab YAML editor:
 ruamel.yaml==0.19.1    # comment/format-preserving round-trip writer for
                        # commit-to-source (tools/lab/yaml_editor.py)

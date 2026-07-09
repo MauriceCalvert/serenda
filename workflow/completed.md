@@ -1,5 +1,30 @@
 # Completed
 
+## 2026-07-09 (15:20) — Harpsichord voicing settled: VCSL Flemish Full (8'+4') + render normalize
+
+After a French/Italian/English/Flemish A/B (operator ear), the canonical keyboard
+voicing is VCSL "Harpsichord, Flemish - Full" (8'+4'): publisher/fx_sources/
+harpsichord.rpp now holds that project; reaper.yaml trimmed to the single
+harpsichord fx_source; trial ensembles/mix/rpp scaffolding deleted. Also:
+diagnosed the earlier "soft / struck not plucked" complaint -- the Sforzando
+harpsichord ignores velocity entirely (three velocity levels rendered
+byte-identical), so it was the sample + a quiet render, not the humanisation
+window. tools/reaper_render.py now peak-normalises every render to -3 dBFS
+(REAPER's native RENDER_NORMALIZE proved unreliable via -renderproject);
+numpy/soundfile added to requirements (render edge). Render-layer only; no notes.
+
+## 2026-07-09 (15:20) — Finding 0144: invention episode dissonance fixed (whole-span uncross)
+
+Finding 0144 (medium) implemented on s/ly-crossstaff-voicexx. Operator flagged
+invention seed 11 "full of ugly dissonances"; .note analysis showed the cause is
+the two hands crossing mid-figure in the episodes, producing tight crossed
+seconds the checkers spare (legal accented passing tones). Fix: the opening-only
+seed uncross became a whole-span uncross (_uncrossed_opening_knots ->
+_uncrossed_span_knots), testing every follower knot against the leader's realised
+line, not just the downbeat. Tight-second density dropped (seed 11: 7->4, strong
+3->1); ear-approved. 410 episode/solver tests green + new mid-span falsifier.
+Notation-only companion under 0143 (_destination_free). Part of approach C.
+
 ## 2026-07-09 (12:55) — Reverb: shared convolution room (St Margaret's IR) + --reverb
 
 Wired a shared convolution reverb bus into the REAPER render and a --reverb
@@ -147,6 +172,61 @@ Re-rendered D:/Downloads/vordersatz_NEW_seed43.{flac,mid} (plain harpsichord;
 .wav retired per operator). Awaiting audition + commit approval. Branch
 s/vordersatz, unmerged.
 
+## 2026-07-08 (18:50) — Finding 0143: LilyPond shared-staff voice collision fixed; annotation marks left-aligned
+
+Finding 0143 (medium, A002/A007) implemented on s/ly-crossstaff-voicexx.
+
+WHAT: When a voice cross-migrates onto the other hand's staff (staff_excursion
+commits, staff_assign moves the run), the two voices SHARE that staff. MusicXML
+realised the shared-staff voice_number as <voice>; the LilyPond backend never
+did -- it emitted \change Staff + explicit stems but no \voiceOne/\voiceTwo, so
+LilyPond warned "needs a \voiceXx or \shiftXx setting" and the noteheads/stems
+collided exactly where the hands share a staff. The two sinks disagreed from the
+one (NotatedNote, LayoutTag) stream.
+
+FIX: ly_staves.shared_voice_slots(notes, tags) projects the SAME voice_number
+datum into per-note LilyPond slots (a (staff,bar) cell with >=2 voices is
+shared; rank by voice_number -> \voiceOne/\voiceTwo). ly_voice threads the slot
+and emits \voiceOne/\voiceTwo/\oneVoice inline after any \change Staff, resetting
+the stem state so A2's explicit \stemUp/\stemDown re-asserts (backend still never
+re-decides a stem). The old staff_block "two native voices" \voiceOne injection
+was removed -- it never fired for a migrated visitor and duplicated the new path
+(A007). lilypond_writer computes the slots once (grand staff only).
+
+ALSO (operator 2026-07-08): annotation rehearsal marks are now LEFT-aligned --
+layout_block(mark_left=True) emits \override RehearsalMark.self-alignment-X=#LEFT
+only when an annotation is engraved; the clean urtext omits it. LAYOUT_BLOCK
+became the function ly_score_frame.layout_block(*, mark_left=False).
+
+BOB (perceptual): The shared-staff bars now read as two clean independent lines
+-- the migrated left hand sits in the treble as a proper second voice with its
+columns offset, and the vacated bass staff shows its rests, instead of the
+former smear of overlapping noteheads. The rehearsal marks (IAC, Mod Am, Mod G)
+now start at the barline and read rightward, so each label clearly belongs to the
+bar it opens rather than floating centred over the line. Nothing about the sound
+changed -- the .note/.mid are byte-identical; this is purely how the page reads.
+
+CHAZ (architectural): One numbering, two sinks -- the A002/A007 defect is closed
+by making both backends consume staff_assign.voice_number, not by teaching the
+LilyPond backend a private rule. shared_voice_slots is a pure projection of the
+tag stream (like vacant_bars), so it stays deterministic (A005/A008) and unit-
+testable without LilyPond. Collapsing the native-cohabitation and cross-migration
+cases onto the single per-note mechanism removes the forked staff_block branch
+(A007). The stem-state reset is the one subtlety: a \voiceXx re-defaults the stem,
+so the explicit-stem state machine must re-assert -- handled in _prelude_tokens,
+covered by the existing stem fixtures staying green.
+
+VERIFICATION: invention C seed 13 (the repro) -> 6 \voiceOne/\voiceTwo (was 0),
+LilyPond 2.24.4 compiles clean AND annotated .ly with ZERO voiceXx/shiftXx
+warnings; PNG audition confirms no notehead collision and left-aligned marks.
+New falsifiable tests: notation_layout_test.CheckSharedVoiceSlots,
+notation_ly_beams_test.CheckSharedStaffVoices +
+CheckCompile.check_shared_staff_compiles_without_voicexx_warning,
+annotation_engrave_test.check_marks_are_left_aligned. 261 notation/annotation/
+output tests pass; lawcheck clean on all touched src; validate.py OK (136).
+Docs: notation_output.md S6.3, annotation.md S7.
+
+STATUS: awaiting operator approval to commit (ruling 2026-07-03). Not merged.
 ## 2026-07-08 (17:58) — Vordersatz fore-statement + Kopfmotiv-length knob (fortspinnung bass fix)
 
 Music-professor critique of publish/001_Fortspinnung: the bass was wrong -- the

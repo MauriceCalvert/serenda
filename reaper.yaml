@@ -20,12 +20,12 @@ tail_ms:           3000                      # trailing silence after the notes 
                                              # extra item length with silence (operator 2026-07-08).
 render_format:     inherit                   # inherit the base project's <RENDER_CFG>
 fx_sources:
-  # SAVED (committed under publisher/fx_sources/, ear-approved 2026-07-08):
+  # SAVED (committed under publisher/fx_sources/, ear-approved):
+  harpsichord:           "publisher/fx_sources/harpsichord.rpp"         # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4') -- the keyboard voicing (operator 2026-07-09, after an A/B of French/Italian/English/Flemish)
   vcsl_recorder_alto:    "publisher/fx_sources/vcsl_recorder_alto.rpp"   # VCSL Baroque Alto Recorder - Sustain
   viol_bass:             "publisher/fx_sources/viol_bass.rpp"            # VPO cello-SOLO-PERF (viole de gambe stand-in)
   # NOT YET SAVED -- add the .rpp under publisher/fx_sources/ to enable (Sforzando +
   # the SFZ + Werckmeister-III/415 microtuning + a FLAC render format, then save):
-  harpsichord:           "publisher/fx_sources/harpsichord.rpp"         # VCSL "Harpsichord, French.sfz" -- for the keyboard genres
   bfo_solo_flute:        "publisher/fx_sources/flute.rpp"
   vcsl_recorder_soprano: "publisher/fx_sources/vcsl_recorder_soprano.rpp"
   vcsl_recorder_tenor:   "publisher/fx_sources/vcsl_recorder_tenor.rpp"

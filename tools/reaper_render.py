@@ -58,6 +58,12 @@ _RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for th
 # tail must live in the item -- content + tail_ms. It must exceed the longest instrument's
 # natural decay or the final chord is truncated (a French harpsichord bass rings ~4-6s).
 _DEFAULT_TEMPO_BPM: float = 120.0
+# Audition master level. The saved fx_source projects render quiet (a VCSL
+# harpsichord lands ~-13 dBFS peak), which reads as "lacking punch"; a post-render
+# peak-normalise brings every render to one present level. -3 dBFS leaves headroom
+# for inter-sample peaks (operator 2026-07-09). REAPER's own RENDER_NORMALIZE token
+# proved unreliable via -renderproject, so this is done here at the render edge.
+_RENDER_NORMALIZE_DBFS: float = -3.0
 
 
 # ---------------------------------------------------------------------------
@@ -604,6 +610,26 @@ def _reaper_startupinfo() -> "subprocess.STARTUPINFO | None":
     return info
 
 
+def _normalize_flac(out_flac: Path, target_dbfs: float) -> None:
+    """Peak-normalise the rendered FLAC to *target_dbfs* in place. Render-edge IO
+    (A008); numpy/soundfile are imported lazily so the --no-render path and the
+    non-audio tooling never load them. The original subtype (bit depth) is
+    preserved so only the level changes."""
+    import numpy as np
+    import soundfile as sf
+    subtype: str = sf.info(str(out_flac)).subtype
+    data, sr = sf.read(str(out_flac), always_2d=True)
+    peak: float = float(np.max(np.abs(data)))
+    assert peak > 0.0, (
+        f"{out_flac} is digital silence; the render produced no signal "
+        f"(check the SFZ loaded and the MIDI has notes)"
+    )
+    gain: float = 10.0 ** (target_dbfs / 20.0) / peak
+    sf.write(str(out_flac), data * gain, sr, subtype=subtype)
+    logger.info("normalised %s to %.1f dBFS peak (%+.1f dB)",
+                out_flac, target_dbfs, 20.0 * float(np.log10(gain)))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
     parser.add_argument("--template", type=Path,
@@ -632,6 +658,9 @@ def main() -> None:
                              "reaper.yaml configures one "
                              "(docs/Tier5_Guides/reverb_setup.md); --no-reverb "
                              "renders dry. Default on")
+    parser.add_argument("--no-normalize", action="store_true",
+                        help=f"skip the post-render peak-normalise to "
+                             f"{_RENDER_NORMALIZE_DBFS} dBFS (keep the raw render level)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -715,6 +744,8 @@ def main() -> None:
         f"settings / that the SINE plugin is installed"
     )
     logger.info("rendered %s", out_flac)
+    if not args.no_normalize:
+        _normalize_flac(out_flac, _RENDER_NORMALIZE_DBFS)
 
 
 if __name__ == "__main__":
