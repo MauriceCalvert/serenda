@@ -101,7 +101,7 @@ contours, arity-validated), `skeletons.yaml` (named harmonic FRAGMENTS of
 part language is deliberately dumb — names, params, repeats, nothing else),
 `program.yaml` (the stretchable-length table whose order is the draw AND walk
 order, the odd-delta field set, the rung ladders, and the ordered A/B segment
-lists with key symbols resolved in `ritornello/keys.py`; segment bar counts
+lists with key symbols resolved in `ritornello/key_stations.py`; segment bar counts
 DERIVE from the composed skeleton span sums), and `bar_programs.yaml` (per-
 recipe verb scripts a generic interpreter walks over the verb registry).
 Seed-drawn per-instance parameters (contour start degree, turn direction, echo

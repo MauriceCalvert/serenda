@@ -2,7 +2,7 @@
 
 `expand_entries` interprets data/ritornello/program.yaml's ordered entries
 under a fit: recipe-name substitution ($field), key-symbol resolution
-(ritornello/keys.py), the built-in `foreach: rungs` construct, and the
+(ritornello/key_stations.py), the built-in `foreach: rungs` construct, and the
 SegmentParams bindings. `build_segments` composes each spec's skeleton and
 freezes the Segments -- pure planner code (A005): the only draws here are the
 per-segment cell variants from the injected content_rng. The da capo is NOT
@@ -12,7 +12,7 @@ assembled -- RitornelloPlan replays the A segments (bwv1054_genre.md S4).
 from dataclasses import dataclass
 from fractions import Fraction
 
-from ritornello.keys import resolve_key
+from ritornello.key_stations import resolve_key
 from ritornello.plan_types import ProgramFit, Segment, SegmentParams
 from ritornello.program_loader import load_program
 from ritornello.program_types import Entry, ProgramTable

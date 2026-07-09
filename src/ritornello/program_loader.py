@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from ritornello.keys import key_symbols
+from ritornello.key_stations import key_symbols
 from ritornello.program_types import Entry, FieldRange, ProgramTable
 from ritornello.program_validate import validate_program
 

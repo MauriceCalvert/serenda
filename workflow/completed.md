@@ -1,5 +1,24 @@
 # Completed
 
+## 2026-07-09 (22:14) — ritornello: keys.py -> key_stations.py (M006 filename-uniqueness fix)
+
+Master (via the bwv1054/ritornello merge, 46c827d) shipped a SECOND `keys.py`
+under src/ (`src/ritornello/keys.py` alongside the pre-existing
+`src/figuration/fortspinnung/keys.py`), violating M006 (filename uniqueness) and
+FAILING `tests/key_journey_resolver_test.py::check_filenames_unique` on a clean
+master checkout.
+
+Fix: `git mv src/ritornello/keys.py src/ritornello/key_stations.py` (a tracked
+rename, 0 content change -- the module derives the concerto tour's key STATIONS
+and resolves program-table key symbols). Updated the 3 importers
+(composition_model/ritornello.py, ritornello/program_loader.py,
+ritornello/program_segments.py) and 2 stale doc references (a module docstring +
+docs/Tier3_Design/bwv1054_genre.md). The older fortspinnung/keys.py is left as-is.
+
+Tests: check_filenames_unique + ritornello_test + ritornello_tables_test = 36
+pass; bwv1054 composes end-to-end (144 bars, 0 errors). Spawned from a task chip
+during the minuet-modulating session.
+
 ## 2026-07-09 (16:17) — Ritornello dialect extracted to data/ritornello/ (byte-identical)
 
 Refactored the ritornello Form package so the BWV-1054 dialect lives in data/ritornello/ and src/ritornello/ is a reusable concerto-allegro machine. cells.yaml (verb vocabulary, arity-validated), skeletons.yaml (chord-row fragments + per-kind recipes; dumb part language: names/params/repeats), program.yaml (ranges table = draw+walk order, odd-delta set, rung ladders, ordered A/B entries; bar counts derive from composed skeleton span sums), bar_programs.yaml (per-recipe verb scripts run by a generic bar-cursor interpreter over a dict verb registry, A001). harmony_a/harmony_b deleted; program/program_segments/render_dispatch rewritten as thin consumers; SEGMENT_KINDS closed set replaced by load-time kind-has-recipe+bar-program closure (program_validate). Loaders are defensive and falsifiable (13 new E007 checks in tests/ritornello_tables_test.py). BYTE-IDENTICAL gate passed: G/42, D/13, D/3331 .note files diff empty vs pre-refactor references. 51 tests green; lawcheck exit 0 on all touched files; all new modules <= 76 SLOC; YAML <= 216 lines. Docs updated in the same change (bwv1054_genre.md S3+S6, composition_model_registry.md). Staged on s/bwv1054, awaiting operator approval to commit.
