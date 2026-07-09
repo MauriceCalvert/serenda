@@ -26,6 +26,7 @@ from mix.ensemble import EnsembleMix
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
 from output.ornament_realise import realise_ornaments
+from scorer.evaluation_scorer import PieceScores
 from checker.piece_checker import PieceSection
 from exordium.exordium_writer import (
     _Event,
@@ -131,18 +132,23 @@ def _maybe_engrave(
     scoring: Scoring,
     tempo: int,
     out_stem: Path,
+    scores: PieceScores,
+    annotate: bool,
 ) -> tuple[Path | None, Path | None]:
     """Publication notation (notation_output.md): the SAME composed score, engraved
     to MusicXML + LilyPond at the IO edge. Opt-in (the SERENDA_NOTATION=1 knob, or an
     explicit caller override): the corpus paths and the byte-identity guard are
-    untouched when off."""
-    engrave: bool = NOTATION_OUTPUT if notation is None else notation
+    untouched when off. `annotate` (annotation.md) forces engraving on and writes
+    the header + marks + per-voice lyric lines into both sinks plus the operator
+    timeline (`<stem>.timeline.txt`); it is OFF by default (a clean urtext)."""
+    engrave: bool = annotate or (NOTATION_OUTPUT if notation is None else notation)
     if not engrave:
         return None, None
     musicxml_path, lilypond_path = engrave_score(
         notes=all_notes, grid=plan.harmonic_grid, brief=brief,
         scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
-        out_stem=out_stem,
+        out_stem=out_stem, plan=plan, scores=scores,
+        annotate_musicxml=annotate, annotate_lilypond=annotate, timeline=annotate,
     )
     _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
     return musicxml_path, lilypond_path
@@ -246,6 +252,8 @@ def _write_outputs(
     note_writer: NoteWriter,
     mid_writer: MidiWriter,
     humaniser: Humaniser,
+    scores: PieceScores,
+    annotate: bool = False,
 ) -> _OutputPaths:
     """Write every artifact for a run: the mechanical .note, the score .mid, the
     opt-in publication notation, and (when a humanise profile is given) the
@@ -262,6 +270,7 @@ def _write_outputs(
     musicxml_path, lilypond_path = _maybe_engrave(
         notation=notation, all_notes=all_notes, plan=plan, brief=brief,
         scoring=scoring, tempo=tempo, out_stem=output_dir / trace_name,
+        scores=scores, annotate=annotate,
     )
     mid_writer.write_mid(
         events=events.score_events,

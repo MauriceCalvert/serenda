@@ -54,7 +54,13 @@ def engrave_pdf(
     engraved compressed MusicXML to ``out_mxl``. The ``.ly`` is not kept.
 
     ``result`` must carry the resolved inputs (brief/scoring/tempo) the engine
-    surfaces; ``composer``/``composed_on`` become the header credit and date."""
+    surfaces; ``composer``/``composed_on`` become the header credit and date.
+
+    The engraved PDF and ``.mxl`` stay the clean urtext the operator auditions,
+    but the bundle always ships the operator timeline (annotation.md S8): a
+    ``<out_mxl stem>.timeline.txt`` beside the MusicXML, generated from the same
+    plan/scores. It is the operator's reading-order companion for a score he
+    cannot read as notation."""
     assert result.brief is not None and result.scoring is not None and result.tempo is not None, (
         "publish PDF needs a ComposeResult carrying brief/scoring/tempo; "
         "compose() populates them"
@@ -73,6 +79,9 @@ def engrave_pdf(
             out_stem=stem,
             composer=composer,
             composed_on=composed_on,
+            plan=result.plan,
+            scores=result.scores,
+            timeline=True,          # the operator companion; PDF/MXL stay clean
         )
         # Compile to the plain temp stem (never a publish path, which may carry
         # a '#' from a sharp key), then copy the PDF to its destination.
@@ -89,4 +98,9 @@ def engrave_pdf(
         out_pdf.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pdf_tmp, out_pdf)
         shutil.copyfile(mxl_path, out_mxl)
+        timeline_tmp: Path = stem.parent / f"{stem.name}.timeline.txt"
+        assert timeline_tmp.exists(), (
+            f"the annotator did not write {timeline_tmp.name}; timeline=True was passed"
+        )
+        shutil.copyfile(timeline_tmp, out_mxl.parent / f"{out_mxl.stem}.timeline.txt")
     return out_pdf

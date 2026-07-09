@@ -67,6 +67,22 @@ def _notations(el: Element, note: NotatedNote, tag: LayoutTag) -> None:
         SubElement(ornaments, "trill-mark")
 
 
+def _lyrics(
+    el: Element, note: NotatedNote, degree_lyric: bool,
+    annotation_lyrics: tuple[tuple[str, str], ...],
+) -> None:
+    """The analytical degree (line 1) plus any annotation lyric lines (S5).
+    Never a syllable on a rest (a lyric attaches to a sounding note)."""
+    if note.is_rest:
+        return
+    if degree_lyric:
+        lyric: Element = SubElement(el, "lyric", {"number": "1"})
+        sub(lyric, "text", str(note.degree))
+    for number, text in annotation_lyrics:
+        line: Element = SubElement(el, "lyric", {"number": number})
+        sub(line, "text", text)
+
+
 def build_note(
     *,
     note: NotatedNote,
@@ -75,6 +91,7 @@ def build_note(
     whole_bar_rest: bool,
     rest_display_step: int | None,
     degree_lyric: bool,
+    annotation_lyrics: tuple[tuple[str, str], ...] = (),
 ) -> Element:
     el: Element = Element("note")
     if tag.chord_member:
@@ -102,7 +119,5 @@ def build_note(
         }.get(bl.role, bl.role)
         sub(el, "beam", role, number=str(bl.level))
     _notations(el, note, tag)
-    if degree_lyric and not note.is_rest:
-        lyric: Element = SubElement(el, "lyric", {"number": "1"})
-        sub(lyric, "text", str(note.degree))
+    _lyrics(el, note, degree_lyric, annotation_lyrics)
     return el

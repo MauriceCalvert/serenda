@@ -116,6 +116,7 @@ def compose(
     mid_writer: MidiWriter = REAL_MID_WRITER,
     humaniser: Humaniser = REAL_HUMANISER,
     notation: bool | None = None,
+    annotate: bool = False,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -247,6 +248,7 @@ def compose(
             ensemble_mix=ensemble_mix, humanise_profile=humanise_profile,
             target=target, notation=notation, note_writer=note_writer,
             mid_writer=mid_writer, humaniser=humaniser,
+            scores=scores, annotate=annotate,
         )
 
     trace_path: Path | None = tracer.write(output_dir)
