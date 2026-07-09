@@ -156,6 +156,61 @@ def validate_periodic_invariants(
         )
 
 
+def validate_periodic_continuous_invariants(
+    figurations: list[FigurationSpec],
+    cadences: list[CadenceSpec],
+    total_bars: int,
+    home_key: str,
+    key_journey: list[tuple[int, str]],
+) -> None:
+    """The CONTINUOUS, modulating periodic (dance) invariant set -- the
+    circle-of-fifths minuet (operator 2026-07-08; constants_form
+    PERIODIC_CIRCLE_OF_FIFTHS). The figuration coverage set PLUS the continuous
+    contract: exactly ONE structural cadence (the final PAC, closing home in the
+    tonic) and a key journey that actually MODULATES and returns home. This is the
+    operator's no-interior-cadences flow (2026-07-06) applied to the dance -- the
+    tune spins continuously DOWN the circle of fifths and cadences only home, so
+    there is no medial dominant close. It is therefore precisely the plan the
+    binary set (validate_periodic_invariants) rejects, and vice versa: this set
+    rejects a binary two-cadence plan, an off-home close, and a journey that never
+    leaves the tonic."""
+    validate_figuration_invariants(
+        figurations=figurations, cadences=cadences, total_bars=total_bars,
+    )
+    # Continuous form: one structural cadence only (the final PAC; validate_
+    # cadence_invariants above already proved the last cadence is a PAC).
+    if len(cadences) != 1:
+        raise ValueError(
+            f"a continuous (modulating) periodic form takes exactly one "
+            f"structural cadence, the final PAC; got {len(cadences)}"
+        )
+    final: CadenceSpec = cadences[0]
+    if final.local_key != home_key:
+        raise ValueError(
+            f"the continuous periodic form must close home in the tonic "
+            f"{home_key!r}, got {final.local_key!r}"
+        )
+    # It must genuinely travel: open on home, return to home for the close, and
+    # visit at least one other key between (else it is not a modulation).
+    assert key_journey, "empty key journey"
+    if key_journey[0][1] != home_key:
+        raise ValueError(
+            f"the key journey must open on the home key {home_key!r}, got "
+            f"{key_journey[0][1]!r}"
+        )
+    if key_journey[-1][1] != home_key:
+        raise ValueError(
+            f"the key journey must return to the home key {home_key!r} for the "
+            f"final cadence, got {key_journey[-1][1]!r}"
+        )
+    visited: set[str] = {k for _, k in key_journey}
+    if len(visited) < 2:
+        raise ValueError(
+            f"a modulating periodic form must visit more than the home key; the "
+            f"journey stays in {sorted(visited)}"
+        )
+
+
 def validate_variation_invariants(
     figurations: list[FigurationSpec],
     cadences: list[CadenceSpec],

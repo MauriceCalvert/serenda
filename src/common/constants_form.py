@@ -73,6 +73,41 @@ PERIODIC_USE_FORTSPINNUNG: bool = (
     os.environ.get("SERENDA_PERIODIC_FORTSPINNUNG") == "1"
 )
 
+# Circle-of-fifths key-journey gate (operator 2026-07-08: "a minuet that
+# modulates through the circle of fifths, not broken chords, just the minuet
+# tune"). When True the periodic model swaps its binary I->V || V->I spine for a
+# CONTINUOUS, modulating one: the gait tune spins out of the home key DOWN the
+# circle of fifths (each area a fifth below the last -- subdominant()), reaches
+# the furthest flat area, then returns home for the single final PAC. There is NO
+# medial cadence (the operator's 2026-07-06 no-interior-cadences flow, applied to
+# the dance): the piece modulates continuously and cadences only home. The tune
+# itself is unchanged -- render_gait keys every bar to the harmonic grid's local
+# key, so a multi-key journey transposes the melody automatically; only the SPINE
+# (key journey + single cadence + continuous invariant) differs. Descending
+# fifths is the smoothest possible route because each area's tonic is the next
+# area's dominant, so every key seam is an automatic V -> I with no extra
+# machinery. When False (the default) the periodic path is the untouched binary
+# dance. Ear-gated, not guard-gated: the env override flips it ON for a lab
+# audition WITHOUT editing the committed default, matching the SERENDA_* knob
+# convention; absent the env var the default is False.
+PERIODIC_CIRCLE_OF_FIFTHS: bool = (
+    os.environ.get("SERENDA_PERIODIC_CIRCLE_OF_FIFTHS") == "1"
+)
+
+# How many descending-fifth steps the excursion travels OUT before turning home
+# (the operator's "short excursion & back"): 3 gives home -> IV -> bVII -> bIII
+# then home (C -> F -> Bb -> Eb -> C), a clear circle sensation at a normal minuet
+# length; 2 is a shorter trip. Lab-overridable (SERENDA_PERIODIC_CIRCLE_STEPS)
+# without editing the default, matching the SERENDA_* knob convention. Read only
+# when PERIODIC_CIRCLE_OF_FIFTHS is on.
+PERIODIC_CIRCLE_OUT_STEPS: int = int(
+    os.environ.get("SERENDA_PERIODIC_CIRCLE_STEPS", "3")
+)
+assert PERIODIC_CIRCLE_OUT_STEPS >= 1, (
+    f"SERENDA_PERIODIC_CIRCLE_STEPS must be >= 1 (at least one modulation), got "
+    f"{PERIODIC_CIRCLE_OUT_STEPS}"
+)
+
 # Melody-core head vocabulary: the MINED per-composer gesture pools the melody
 # core opens phrases from (gestures/vocab/<composer>_gestures.yaml), replacing
 # the retired hand-authored head_gestures.yaml on the melody-core path. The pool

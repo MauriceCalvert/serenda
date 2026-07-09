@@ -43,6 +43,8 @@ from common.constants import (
     GAIT_PROGRESSION_CYCLES,
     GAIT_REGISTER_OFFSETS,
     GAIT_VARIANT_RANK_SPACE,
+    PERIODIC_CIRCLE_OF_FIFTHS,
+    PERIODIC_CIRCLE_OUT_STEPS,
     PERIODIC_USE_FORTSPINNUNG,
     PERIODIC_USE_MELODY_CORE,
 )
@@ -52,8 +54,11 @@ from composition_model.periodic_development import _mark_development_span
 from figuration.gait_renderer import render_gait, render_gait_development
 from planner import arc_planner, cadence_planner
 from planner.harmonic_planner import plan_harmonic_grid
-from planner.key_planner import dominant
-from planner.plan_invariants import validate_periodic_invariants
+from planner.key_planner import dominant, subdominant
+from planner.plan_invariants import (
+    validate_periodic_continuous_invariants,
+    validate_periodic_invariants,
+)
 from planner.progression_planner import plan_figuration_progression
 from rng import RngSource
 from theory.metre import bar_length
@@ -66,6 +71,61 @@ from tracer import NULL_TRACER, Tracer
 # the second-half body run.
 _CADENCE_BARS: int = 2
 _FINAL_CADENCE_SPANS: frozenset[int] = frozenset({2, 3})
+
+# The circle-of-fifths excursion (PERIODIC_CIRCLE_OF_FIFTHS) gives every key area
+# at least this many bars, so a phrase of tune fits and the homecoming area
+# comfortably covers the retransition plus the final cadence (<= 3 bars). The
+# floor the anchor allocator asserts against the requested length.
+_CIRCLE_MIN_AREA_BARS: int = 4
+
+
+def _circle_of_fifths_areas(home_key: str, out_steps: int) -> list[str]:
+    """The key areas the excursion visits, in playing order: home, then
+    *out_steps* areas each a fifth BELOW the last (subdominant -- the descending
+    circle of fifths), then home again for the final cadence. Descending fifths is
+    the smoothest route: each area's tonic is the next area's dominant, so every
+    seam is an automatic V -> I. E.g. C, out_steps=3 -> [C, F, Bb, Eb, C]."""
+    assert out_steps >= 1, (
+        f"a circle-of-fifths excursion needs >= 1 outbound step, got {out_steps}"
+    )
+    areas: list[str] = [home_key]
+    key: str = home_key
+    for _ in range(out_steps):
+        key = subdominant(key)
+        areas.append(key)
+    areas.append(home_key)
+    return areas
+
+
+def _circle_of_fifths_anchors(
+    areas: list[str], total_bars: int,
+) -> list[tuple[int, str]]:
+    """Anchor the key areas to bars: (bar, key) pairs, ascending, first
+    (1, home). Areas tile the whole piece evenly, the remainder spread across the
+    OUTBOUND areas so the homecoming keeps a clean base-sized span (>= the final
+    cadence). key_at_bar reads the last anchor <= a bar, so the home anchor before
+    the final cadence keeps the close in the tonic."""
+    n: int = len(areas)
+    assert total_bars >= n * _CIRCLE_MIN_AREA_BARS, (
+        f"a circle-of-fifths minuet through {n} key areas needs at least "
+        f"{n * _CIRCLE_MIN_AREA_BARS} bars ({_CIRCLE_MIN_AREA_BARS}/area), got "
+        f"{total_bars}; pass a larger --bars or fewer outbound steps "
+        f"(SERENDA_PERIODIC_CIRCLE_STEPS)"
+    )
+    base: int = total_bars // n
+    remainder: int = total_bars - base * n
+    sizes: list[int] = [base] * n
+    for i in range(remainder):
+        sizes[i % (n - 1)] += 1  # widen outbound areas; homecoming stays = base
+    anchors: list[tuple[int, str]] = []
+    bar: int = 1
+    for key, size in zip(areas, sizes):
+        anchors.append((bar, key))
+        bar += size
+    assert bar == total_bars + 1, (
+        f"key areas must tile {total_bars} bars exactly; tiled up to {bar - 1}"
+    )
+    return anchors
 
 
 class PeriodicModel(CompositionModel):
@@ -132,6 +192,16 @@ class PeriodicModel(CompositionModel):
         cadence_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
     ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        if PERIODIC_CIRCLE_OF_FIFTHS:
+            # The continuous, modulating spine (operator 2026-07-08): the tune
+            # spins DOWN the circle of fifths and back, cadencing only home. This
+            # replaces the whole binary I->V || V->I spine below, so it returns
+            # early -- the two time-governors do not mix.
+            return self._plan_circle_of_fifths_spine(
+                brief=brief, total_bars=total_bars, arc=arc, scoring=scoring,
+                metre=metre, templates_path=templates_path,
+                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            )
         home_key: str = brief.home_key
         dom_key: str = dominant(home_key)
         midpoint: int = total_bars // 2
@@ -194,6 +264,49 @@ class PeriodicModel(CompositionModel):
                     f"the binary dance's medial {c.slot} close must be a 2-bar "
                     f"full cadence; got {c.bars} ({c.template})"
                 )
+        return key_journey, cadences
+
+    def _plan_circle_of_fifths_spine(
+        self,
+        *,
+        brief: ResolvedBrief,
+        total_bars: int,
+        arc: DramaturgicArc,
+        scoring: Scoring,
+        metre: tuple[int, int],
+        templates_path: Path,
+        inversion_interval: int,
+        cadence_rng: "RngSource",
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        # The modulating spine: the gait tune spins out of the tonic DOWN the
+        # circle of fifths (each area a fifth below the last), reaches the
+        # furthest flat area, then returns home. ONE structural cadence only --
+        # the final PAC in the tonic (the operator's no-interior-cadences flow,
+        # 2026-07-06): there is no medial dominant close, so the piece modulates
+        # continuously. The gait renderer keys every bar to the grid's local key,
+        # so the multi-key journey alone transposes the tune -- no renderer change.
+        home_key: str = brief.home_key
+        areas: list[str] = _circle_of_fifths_areas(
+            home_key=home_key, out_steps=PERIODIC_CIRCLE_OUT_STEPS,
+        )
+        key_journey: list[tuple[int, str]] = _circle_of_fifths_anchors(
+            areas=areas, total_bars=total_bars,
+        )
+        policy: CadencePolicy = load_policy(CADENCE_POLICY_PATH)
+        cadences: list[CadenceSpec] = [
+            cadence_planner.build_cadence_spec(
+                bar=total_bars, slot=CADENCE_SLOT_FINAL, local_key=home_key,
+                tension=arc_planner.tension_at(arc=arc, bar=total_bars),
+                arc=arc, scoring=scoring, total_bars=total_bars, metre=metre,
+                templates_path=templates_path, policy=policy,
+                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            ),
+        ]
+        assert cadences[0].bars in _FINAL_CADENCE_SPANS, (
+            f"the circle-of-fifths dance's FINAL close must span "
+            f"{sorted(_FINAL_CADENCE_SPANS)} bars (finale/piana 2, grande 3); got "
+            f"{cadences[0].bars} ({cadences[0].template})"
+        )
         return key_journey, cadences
 
     # --- Seam 2b: sections ---------------------------------------------------
@@ -303,7 +416,7 @@ class PeriodicModel(CompositionModel):
                 replace(fg, melody_develops=fg.start_bar != first_bar)
                 for fg in figurations
             ]
-        if PERIODIC_USE_FORTSPINNUNG:
+        if PERIODIC_USE_FORTSPINNUNG and not PERIODIC_CIRCLE_OF_FIFTHS:
             # Fortspinnung development treatment (I1, component_refactor_plan.md
             # Part B): mark the binary second-half body span as the DEVELOPMENT.
             # render_body renders it with render_gait_development -- the gait
@@ -319,10 +432,18 @@ class PeriodicModel(CompositionModel):
             figurations = _mark_development_span(
                 figurations=figurations, total_bars=total_bars,
             )
-        validate_periodic_invariants(
-            figurations=figurations, cadences=cadences, total_bars=total_bars,
-            home_key=brief.home_key, dominant_key=dominant(brief.home_key),
-        )
+        if PERIODIC_CIRCLE_OF_FIFTHS:
+            # The continuous, modulating contract (one final PAC home, a journey
+            # that actually travels the circle) -- the binary set would reject it.
+            validate_periodic_continuous_invariants(
+                figurations=figurations, cadences=cadences, total_bars=total_bars,
+                home_key=brief.home_key, key_journey=key_journey,
+            )
+        else:
+            validate_periodic_invariants(
+                figurations=figurations, cadences=cadences, total_bars=total_bars,
+                home_key=brief.home_key, dominant_key=dominant(brief.home_key),
+            )
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,
             cadences=cadences,
@@ -332,6 +453,9 @@ class PeriodicModel(CompositionModel):
             metre=brief.metre,
             figurations=figurations,
             tracer=tracer,
+            # Circle mode gives each modulation a subtle V -> I arrival (operator
+            # 2026-07-08); the binary dance leaves the seams untouched.
+            tonicise_key_seams=PERIODIC_CIRCLE_OF_FIFTHS,
         )
         return PlanSections(
             entries=[],
@@ -358,7 +482,10 @@ class PeriodicModel(CompositionModel):
         # every non-cadence bar), now realised as a tune, not a figure.
         notes: list[Note] = []
         for fg in sorted(plan.figurations, key=lambda f: f.start_bar):
-            if PERIODIC_USE_FORTSPINNUNG and fg.melody_develops:
+            if (
+                PERIODIC_USE_FORTSPINNUNG and fg.melody_develops
+                and not PERIODIC_CIRCLE_OF_FIFTHS
+            ):
                 # I1: the marked second-half body span is DEVELOPED -- the gait
                 # melody spun down in sequence over a soft-cost solver-voiced
                 # counterpoint, in the dance's own rhythm (render_gait_development).
@@ -368,7 +495,7 @@ class PeriodicModel(CompositionModel):
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid,
                     tracer=tracer,
                 )
-            elif PERIODIC_USE_MELODY_CORE:
+            elif PERIODIC_USE_MELODY_CORE and not PERIODIC_CIRCLE_OF_FIFTHS:
                 # The new goal-directed, head-seeded melody core (lazy import so
                 # the OFF path warms no gesture/YAML machinery and stays
                 # byte-identical). Same signature/return as render_gait.
@@ -395,5 +522,10 @@ class PeriodicModel(CompositionModel):
         # sounded twice. The repeat is what makes the binary form audible by
         # ear (it was the missing fairness ingredient in the first Probe-1
         # render, where an identical figuration surface masked the form).
+        if PERIODIC_CIRCLE_OF_FIFTHS:
+            # The modulating tour has no medial cadence to split into halves; it
+            # is performed whole, repeated once (||: whole :||) so the ear can
+            # follow the descent down the circle and the homecoming.
+            return [(1, plan.total_bars)]
         midpoint: int = plan.total_bars // 2
         return [(1, midpoint), (midpoint + 1, plan.total_bars)]

@@ -54,7 +54,10 @@ from common.domain import (
     HarmonicSlot,
 )
 from planner.harmonic_planner_cadence import _cadence_bar_protos
-from planner.harmonic_planner_dominant import _apply_dominant_prep
+from planner.harmonic_planner_dominant import (
+    _apply_dominant_prep,
+    _apply_seam_tonicisation,
+)
 from planner.harmonic_planner_lines import (
     _entry_bar_proto,
     _episode_bar_proto,
@@ -134,6 +137,7 @@ def plan_harmonic_grid(
     pair: GeneratedSubjectPair | None = None,
     figurations: list[FigurationSpec] | None = None,
     tracer: Tracer = NULL_TRACER,
+    tonicise_key_seams: bool = False,
 ) -> HarmonicGrid:
     """Build the per-bar/half-bar functional grid for the whole piece.
 
@@ -141,7 +145,12 @@ def plan_harmonic_grid(
     every bar owned by exactly one entry, episode, figuration or cadence.
     The imitative model fills entries/episodes (and passes `pair`); the
     figuration model fills `figurations` (and needs no pair -- no subject
-    is consulted)."""
+    is consulted).
+
+    `tonicise_key_seams` (opt-in, default off so every existing genre is
+    unchanged): re-key the last bar of each area to the incoming key's dominant,
+    so a modulating body (the circle-of-fifths minuet) arrives on a V -> I at each
+    key change instead of a bare key switch. See `_apply_seam_tonicisation`."""
     bl: Fraction = bar_length(metre=metre)
     figurations = figurations or []
 
@@ -175,6 +184,11 @@ def plan_harmonic_grid(
         protos=protos, cadences=cadences, owner=owner,
         total_bars=total_bars, bl=bl, tracer=tracer,
     )
+    if tonicise_key_seams:
+        protos = _apply_seam_tonicisation(
+            protos=protos, key_journey=key_journey, owner=owner,
+            total_bars=total_bars, bl=bl, tracer=tracer,
+        )
 
     slots: list[HarmonicSlot] = _resolve(protos=protos)
     _validate(slots=slots, total_bars=total_bars, bl=bl)
