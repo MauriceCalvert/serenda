@@ -1,0 +1,22 @@
+# 4-voice harpsichord -- one instrument, four note-streams (both hands plus inner
+# / triad tones), for keyboard .mids that carry more than two sounding voices
+# (e.g. a fulltriad vordersatz). All four bind the SAME harpsichord instrument /
+# mix / fx_source and sit centre -- it is one instrument; the room send is uniform
+# (one player, one distance). send = shared-reverb depth
+# (docs/Tier5_Guides/reverb_setup.md §5.2); ear-tuned.
+voices:
+  - {index: 0, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
+  - {index: 1, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
+  - {index: 2, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
+  - {index: 3, instrument: harpsichord, profile: harpsichord, mix: harpsichord, pan: 0.0, send: 0.25}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    level_db: -5.0
+    velocity_trim: 6
+    default_fill: 1.02
+    articulation:
+      staccato: {fill: 0.55}

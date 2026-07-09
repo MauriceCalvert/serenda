@@ -106,6 +106,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     for seed in seeds:
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
+            reverb=args.reverb,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return 0

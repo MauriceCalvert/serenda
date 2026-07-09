@@ -18,7 +18,7 @@ from __future__ import annotations
 from episode.render_knots_build import (  # noqa: F401
     _build_knots,
     _octave_shift_if_needed,
-    _uncrossed_opening_knots,
+    _uncrossed_span_knots,
 )
 from episode.render_knots_context import (  # noqa: F401
     _figure_targets,

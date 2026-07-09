@@ -166,3 +166,36 @@ def check_pedal_field_is_optional_and_guarded() -> None:
     assert load_form("evolved").pedal == 8
     with pytest.raises(AssertionError, match="pedal"):
         parse_form("bad", {**_grand_raw(), "pedal": 0})
+
+
+def check_kopfmotiv_and_vordersatz_fields() -> None:
+    """The Kopfmotiv length and the Vordersatz engine are optional form data
+    (2026-07-08): the shipped ``grand`` omits both (head 5, no fore-statement --
+    byte-identical), the live ``concert`` sets a 6-note head and the ``vordersatz``
+    engine, and each is a FALSIFIABLE parse: a sub-2 head, a non-int head, an
+    undefined vordersatz engine, and a SPINNING vordersatz engine (it must be
+    cadential -- it states home, it does not spin) all throw at source."""
+    grand = load_form("grand")
+    assert grand.kopfmotiv_notes == 5 and grand.vordersatz is None, (
+        f"grand must keep the shipped defaults, got "
+        f"{grand.kopfmotiv_notes}/{grand.vordersatz!r}"
+    )
+    concert = load_form("concert")
+    assert concert.kopfmotiv_notes == 6 and concert.vordersatz == "vordersatz", (
+        f"concert must carry the 6-note head + vordersatz, got "
+        f"{concert.kopfmotiv_notes}/{concert.vordersatz!r}"
+    )
+    assert concert.vordersatz_fill == "triad" and load_form("grand").vordersatz_fill == "none", (
+        f"concert fills the triad, grand does not: "
+        f"{concert.vordersatz_fill!r}/{load_form('grand').vordersatz_fill!r}"
+    )
+    with pytest.raises(AssertionError, match="kopfmotiv_notes"):
+        parse_form("bad", {**_grand_raw(), "kopfmotiv_notes": 1})       # a head needs a move
+    with pytest.raises(AssertionError, match="kopfmotiv_notes"):
+        parse_form("bad", {**_grand_raw(), "kopfmotiv_notes": "6"})     # non-int
+    with pytest.raises(AssertionError):
+        parse_form("bad", {**_grand_raw(), "vordersatz": "no_such_engine"})  # undefined
+    with pytest.raises(AssertionError, match="cadential"):
+        parse_form("bad", {**_grand_raw(), "vordersatz": "descending_fifths"})  # spinning
+    with pytest.raises(AssertionError, match="vordersatz_fill"):
+        parse_form("bad", {**_grand_raw(), "vordersatz_fill": "quad"})  # not a fill level

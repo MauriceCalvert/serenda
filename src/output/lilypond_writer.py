@@ -5,8 +5,8 @@ MusicXML floor -- never via musicxml2ly, which fragments cross-staff beams
 and normalises enharmonics. The score frame (version, header, \\global
 spine) is ly_score_frame; per-voice music is ly_voice; this module owns the
 staff/voice topology: PianoStaff with named staves for the keyboard, a
-bracketed StaffGroup for a consort, `\\voiceOne`/`\\voiceTwo` where two
-voices are native to one staff.
+bracketed StaffGroup for a consort, and the per-note `\\voiceOne`/`\\voiceTwo`
+spans on any staff two voices share -- native or cross-migrated (S3.3).
 """
 
 from pathlib import Path
@@ -15,8 +15,8 @@ from annotation.model import Annotation
 from output import annotation_ly
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
-from output.ly_score_frame import LAYOUT_BLOCK, file_preamble, global_spine
-from output.ly_staves import filler_tokens, staff_block
+from output.ly_score_frame import layout_block, file_preamble, global_spine
+from output.ly_staves import filler_tokens, shared_voice_slots, staff_block
 from output.ly_voice import voice_music
 from output.staff_layout import vacant_bars
 from output.score_types import NotatedNote, ScoreHeader
@@ -83,12 +83,13 @@ def write_lilypond(
     skip_clef: set[int] = set()
     if not grand:
         opening_clefs, skip_clef = _opening_clefs(notes, tags, voices)
+    slots: dict[int, int] = shared_voice_slots(notes, tags) if grand else {}
     music: dict[int, list[str]] = {
         v: voice_music(
             notes=notes, tags=tags,
             indices=[i for i, n in enumerate(notes) if n.voice == v],
             geometry=geometry, home_staff=homes[v], grand_staff=grand,
-            skip_clef=skip_clef,
+            skip_clef=skip_clef, slots=slots,
         )
         for v in voices
     }
@@ -107,7 +108,8 @@ def write_lilypond(
         for v in voices:
             lines.extend(staff_block(f"p{v}", [music[v]], opening_clefs[v]))
         lines.append("  >>")
-    lines.append("  " + LAYOUT_BLOCK.replace("\n", "\n  "))
+    block: str = layout_block(mark_left=annotation is not None)
+    lines.append("  " + block.replace("\n", "\n  "))
     lines.append("}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

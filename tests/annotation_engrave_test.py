@@ -64,11 +64,21 @@ class CheckAnnotatedEngraving:
         assert "\\mark \\markup" not in ly and "\\left-column" not in ly, (
             "the clean urtext carries no annotation"
         )
+        assert "RehearsalMark.self-alignment-X" not in ly, (
+            "the urtext has no marks, so no mark-alignment override either"
+        )
 
     def check_lilypond_carries_header_and_marks(self, annotated) -> None:
         ly = annotated.with_suffix(".ly").read_text(encoding="utf-8")
         assert "\\markup \\left-column" in ly, "the plan header block"
         assert "\\mark \\markup" in ly, "the boundary rehearsal marks"
+
+    def check_marks_are_left_aligned(self, annotated) -> None:
+        ly = annotated.with_suffix(".ly").read_text(encoding="utf-8")
+        assert "\\override RehearsalMark.self-alignment-X = #LEFT" in ly, (
+            "boundary marks read from the barline rightward, not centred/"
+            "right-hung (operator 2026-07-08)"
+        )
 
     def check_musicxml_carries_credits_marks_and_lyrics(self, annotated) -> None:
         with zipfile.ZipFile(annotated.with_suffix(".mxl")) as archive:

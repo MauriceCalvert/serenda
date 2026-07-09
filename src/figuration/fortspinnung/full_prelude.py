@@ -35,14 +35,28 @@ from figuration.fortspinnung.head_gate import (
 from figuration.fortspinnung.head_space import enumerate_heads
 from figuration.fortspinnung.heads import HeadGesture
 from figuration.fortspinnung.keys import Key
-from figuration.fortspinnung.plan import PlanStep, compile_prelude
+from figuration.fortspinnung.fill import vordersatz_fill
+from figuration.fortspinnung.plan import PlanStep, compile_prelude, compile_vordersatz
 from figuration.fortspinnung.plan_data import load_ending_lock
-from figuration.fortspinnung.prelude import climax_span, render_prelude
+from figuration.fortspinnung.prelude import climax_span, render_prelude, step_spans
 from figuration.fortspinnung.textures import LegTexture
 
 # The default recipe: the operator-approved #0120 Tier-1 full-length tour,
 # byte-identical to the pre-migration Python constants (forms.yaml ``grand``).
 _DEFAULT_FORM: str = "grand"
+# The Vordersatz bass density: the fore-statement's low voice ARPEGGIATES the
+# root chord (root seat first -- the foundation on the downbeat -- then the
+# descending broken chord), so the bass is both planted and living. Not ``held``:
+# the operator's fortspinnung bass is arpeggiated, not a sustained pedal (the
+# arpeggio/bass-lead identity survives the fore-statement, 2026-07-08). A VERTICAL
+# fill (a struck triad) is impossible here: a voice is strictly monophonic (D008),
+# so a 3-note chord is 3 voices by definition -- out of scope for the 2-voice model.
+_VORDERSATZ_BASS_INTENSITY: str = "broken"
+# The soprano states the subject ALONE for this many opening chords before the
+# bass enters on the tonic (operator 2026-07-08: "the soprano should state the
+# subject solo"). One chord = one full statement of the Kopfmotiv (the head rides
+# one chord). 0 would open with both voices (the bass on the downbeat).
+_VORDERSATZ_SOLO_CHORDS: int = 1
 # The soprano's climb (semitones) across a dominant-pedal build: the 846 climax's
 # rising upper voices over the held low pedal. It also de-loops the pedal (a
 # static long pedal repeats its V/I figure and trips the repetition gate).
@@ -168,7 +182,7 @@ def gated_head(
 
 
 def compose_full_prelude(
-    *, home: Key, journey: tuple[Key, ...] | None = None, notes: int = 5,
+    *, home: Key, journey: tuple[Key, ...] | None = None, notes: int | None = None,
     repeats: int = 3, final_repeats: int | None = 2, solo_chords: int = 3,
     textures: tuple[LegTexture, ...] | None = None, voiced: bool = True,
     form: PreludeForm | None = None, head: HeadGesture | None = None,
@@ -205,22 +219,55 @@ def compose_full_prelude(
     if recipe.pedal is not None:
         lock = _lengthen_pedal(lock, recipe.pedal)   # the 846 climax build (form-specific)
     tour = grand_journey(home, recipe) if journey is None else journey
+    # The Kopfmotiv length is the form's (``kopfmotiv_notes``) unless the caller
+    # overrides it -- ALSO the base harmonic rhythm (each chord spans one figure).
+    n_notes: int = recipe.kopfmotiv_notes if notes is None else notes
     # home too: the PAC is in home. A caller-supplied head bypasses the gate.
     chosen: HeadGesture = (
-        gated_head(journey=(*tour, home), notes=notes, form=recipe,
+        gated_head(journey=(*tour, home), notes=n_notes, form=recipe,
                    register=register, seed=seed)
         if head is None else head)
     plan = compile_prelude(
         journey=tour, engine=load_engine(recipe.engine), lock=lock, repeats=repeats,
-        final_repeats=final_repeats, solo_chords=solo_chords, lock_key=home,
+        final_repeats=final_repeats,
+        # A Vordersatz plants the bass from beat 1, so it REPLACES the bassless
+        # opening solo flourish -- the wheel then opens accompanied (solo 0).
+        solo_chords=0 if recipe.vordersatz is not None else solo_chords, lock_key=home,
         textures=recipe.textures if textures is None else textures, applied=applied,
         seed=seed,
         # root (i): each journey leg rides its own motor (the form's per-leg
         # engine: overrides; the lock's trailing entry is not a journey leg).
         leg_engines=tuple(load_engine(n) for n in recipe.leg_engines[:len(tour)]))
+    # Prepend the fore-statement (Vordersatz -> Fortspinnung): the tonic STATED,
+    # root in the bass on the downbeat, before the wheel spins out of it. Prepended
+    # into ``plan`` so the arch/climax/lock indices all span the full piece below.
+    vlen: int = 0
+    if recipe.vordersatz is not None:
+        vsteps = compile_vordersatz(
+            home=home, engine=load_engine(recipe.vordersatz),
+            intensity=_VORDERSATZ_BASS_INTENSITY, solo=_VORDERSATZ_SOLO_CHORDS)
+        vlen = len(vsteps)
+        plan = vsteps + plan
     ramp = None if recipe.pedal is None else (len(lock), _PEDAL_BUILD_RISE)
     events, end = render_prelude(plan=plan, head=chosen, reg=reg, base=Fraction(0),
                                  voiced=voiced, climax=climax_span(plan, len(lock)),
                                  pedal_ramp=ramp, cadence=recipe.pedal is not None,
                                  bass_climax=bass_climax)
+    # The pseudo-3rd 'fill' voice under the Vordersatz statement (operator 2.5-voice
+    # ruling): the chord's sustained THIRD (voice 2), the harmonic body two bare
+    # lines lack. Only the fore-statement's steps (the plan prefix); the spin stays
+    # two sounding voices. Computed on the shared step_spans clock (base 0).
+    if vlen:
+        spans: tuple[Fraction, ...] = step_spans(plan, chosen)
+        onsets: list[Fraction] = []
+        t: Fraction = Fraction(0)
+        for s in spans:
+            onsets.append(t)
+            t += s
+        voice0 = [e for e in events if e.voice == 0]
+        voice1 = [e for e in events if e.voice == 1]
+        events = events + vordersatz_fill(
+            level=recipe.vordersatz_fill, vordersatz=plan[:vlen],
+            onsets=tuple(onsets[:vlen]), spans=spans[:vlen], reg=reg,
+            voice0=voice0, voice1=voice1)
     return events, plan, chosen, end

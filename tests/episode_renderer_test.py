@@ -10,7 +10,7 @@ from episode.episode_renderer import (
     _extend_grid,
     _slot_root_third_degrees,
     _tiled_tail_grid,
-    _uncrossed_opening_knots,
+    _uncrossed_span_knots,
 )
 from episode.episode_solver import EpisodeKnot
 from episode.rhythm_transform import (
@@ -424,9 +424,9 @@ class CheckUncrossedOpeningKnots:
         34 -- a third ABOVE. The follower must drop a whole octave so its
         opening (27) sits at or below the leader's (32). FALSIFIES the fix:
         without the shift the follower stays crossed at 34."""
-        knots, shift = _uncrossed_opening_knots(
+        knots, shift = _uncrossed_span_knots(
             f_knots=self._knots(open_pl=2),
-            leader_open_pos=32,
+            leader_positions=[32, 32],
             follower_base_pos=32,
             follower_is_above=False,
             root_pc=0, scale=MAJOR_SCALE_ST,
@@ -440,9 +440,9 @@ class CheckUncrossedOpeningKnots:
     def check_upper_role_follower_below_is_shifted_up(self) -> None:
         """Mirror: the follower is the upper role but opens below the leader;
         it must rise onto the correct side."""
-        knots, shift = _uncrossed_opening_knots(
+        knots, shift = _uncrossed_span_knots(
             f_knots=self._knots(open_pl=0),
-            leader_open_pos=30,
+            leader_positions=[30, 30],
             follower_base_pos=20,
             follower_is_above=True,
             root_pc=0, scale=MAJOR_SCALE_ST,
@@ -455,9 +455,9 @@ class CheckUncrossedOpeningKnots:
         """An already-uncrossed opening returns shift 0 and the SAME knots --
         the prevention never perturbs a clean seed (byte-identical companion)."""
         original = self._knots(open_pl=1)
-        knots, shift = _uncrossed_opening_knots(
+        knots, shift = _uncrossed_span_knots(
             f_knots=original,
-            leader_open_pos=20,
+            leader_positions=[20, 20],
             follower_base_pos=28,  # follower opens at 29, above leader 20
             follower_is_above=True,
             root_pc=0, scale=MAJOR_SCALE_ST,
@@ -477,9 +477,9 @@ class CheckUncrossedOpeningKnots:
         ceiling is set below the +14 knots' realised pitch (pos 34 -> MIDI
         71, pos 36 -> 74), so no in-band uncrossing shift exists."""
         original = self._knots(open_pl=0)
-        knots, shift = _uncrossed_opening_knots(
+        knots, shift = _uncrossed_span_knots(
             f_knots=original,
-            leader_open_pos=30,
+            leader_positions=[30, 30],
             follower_base_pos=20,
             follower_is_above=True,
             root_pc=0, scale=MAJOR_SCALE_ST,
@@ -492,9 +492,9 @@ class CheckUncrossedOpeningKnots:
         """#0066 must not regress #0060: a +7 shift that uncrosses AND stays
         under the tessitura ceiling is still taken. +7 knots realise to MIDI
         59 (pos 27) and 62 (pos 29), both under an 84 (C6) ceiling."""
-        knots, shift = _uncrossed_opening_knots(
+        knots, shift = _uncrossed_span_knots(
             f_knots=self._knots(open_pl=0),
-            leader_open_pos=24,         # +7 -> pos 27 >= 24 uncrosses
+            leader_positions=[24, 24],  # +7 -> pos 27 >= 24 uncrosses
             follower_base_pos=20,
             follower_is_above=True,
             root_pc=0, scale=MAJOR_SCALE_ST,
@@ -506,15 +506,39 @@ class CheckUncrossedOpeningKnots:
     def check_equal_opening_is_not_crossed(self) -> None:
         """Equal realised openings are NOT a crossing (the boundary case);
         no shift is applied."""
-        _knots, shift = _uncrossed_opening_knots(
+        _knots, shift = _uncrossed_span_knots(
             f_knots=self._knots(open_pl=0),
-            leader_open_pos=20,
+            leader_positions=[20, 22],  # follower knots [20, 22] equal it: no crossing
             follower_base_pos=20,
             follower_is_above=False,
             root_pc=0, scale=MAJOR_SCALE_ST,
             ceiling_midi=self._WIDE_CEILING, floor_midi=self._WIDE_FLOOR,
         )
         assert shift == 0
+
+    def check_midspan_crossing_shifts_even_with_clean_opening(self) -> None:
+        """#0144: the FALSIFYING case for the span extension. A lower-role
+        follower opens BELOW the leader (a clean seed) but a LATER knot climbs
+        ABOVE it -- the descending upper figure meeting the climbing lower one
+        mid-bar. Knots realise to [20, 28] (base 20, pls [0, 8]); the leader
+        sounds [30, 22] at those onsets, so the downbeat is clean (20 < 30) but
+        knot 2 crosses (28 > 22). The opening-only test returned shift 0 and
+        left the crossing; the span test must drop the whole voice an octave to
+        [13, 21], both at or below the leader."""
+        knots, shift = _uncrossed_span_knots(
+            f_knots=[
+                EpisodeKnot(onset=Fraction(0), degree=1, pitch_level=0),
+                EpisodeKnot(onset=Fraction(1, 2), degree=5, pitch_level=8),
+            ],
+            leader_positions=[30, 22],
+            follower_base_pos=20,
+            follower_is_above=False,
+            root_pc=0, scale=MAJOR_SCALE_ST,
+            ceiling_midi=self._WIDE_CEILING, floor_midi=self._WIDE_FLOOR,
+        )
+        assert shift == -7, shift
+        assert [k.pitch_level for k in knots] == [-7, 1]
+        assert 20 + knots[1].pitch_level <= 22, "the mid-span knot must uncross"
 
 
 class CheckTiledTailGrid:

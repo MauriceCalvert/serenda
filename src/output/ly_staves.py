@@ -1,11 +1,14 @@
 """LilyPond staff/voice assembly blocks (S6.1-6.3; split from
 lilypond_writer, M008): the named-Staff wrapper with its voices, the
-whole-bar filler for vacated staves, and the token line-wrapper."""
+whole-bar filler for vacated staves, the shared-staff voice slots, and the
+token line-wrapper."""
 
 from output.bar_geometry import BarGeometry
+from output.layout_types import LayoutTag
 from output.ly_pitch import duration_token
 from output.ly_score_frame import VOICE_PREAMBLE
 from output.rhythm_split import split_symbols
+from output.score_types import NotatedNote
 
 
 def _wrap(tokens: list[str], indent: int) -> list[str]:
@@ -37,18 +40,48 @@ def filler_tokens(vacant: set[int], geometry: BarGeometry) -> list[str]:
     return tokens
 
 
+def shared_voice_slots(
+    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
+) -> dict[int, int]:
+    """Global note-index -> LilyPond voice slot (1..4) on a SHARED staff.
+
+    A staff-bar cell is SHARED when two voices render there -- a native voice
+    plus a migrated visitor, the invertible-counterpoint case staff_assign's
+    ``voice_number`` scheme exists for (S3.3). The LilyPond backend must then
+    set ``\\voiceOne``/``\\voiceTwo`` so the cohabiting Voice contexts offset
+    instead of colliding (finding 0143); MusicXML already realises the same
+    ``voice_number`` as ``<voice>``, so this is the one A007 datum, not a
+    re-derivation. The slot is the voice's rank by ``voice_number`` within its
+    cell (1 = ``\\voiceOne``, upper-register-first); an index absent from the
+    map is alone on its staff (``\\oneVoice``)."""
+    present: dict[tuple[int, int], dict[int, int]] = {}
+    for n, t in zip(notes, tags):
+        present.setdefault((t.staff_index, n.bar), {})[n.voice] = t.voice_number
+    slot: dict[int, int] = {}
+    for i, (n, t) in enumerate(zip(notes, tags)):
+        numbers: list[int] = sorted(present[(t.staff_index, n.bar)].values())
+        if len(numbers) < 2:
+            continue
+        rank: int = numbers.index(t.voice_number) + 1
+        assert rank <= 4, f"{len(numbers)} voices share one staff (S12 rung-4)"
+        slot[i] = rank
+    return slot
+
+
 def staff_block(
     name: str, voice_blocks: list[list[str]], clef: str | None,
     filler: list[str] | None = None,
 ) -> list[str]:
+    """The named ``\\new Staff`` with its Voice blocks. The shared-staff voice
+    numbering is realised per-note inside each voice (``shared_voice_slots`` ->
+    ``ly_voice``), never here: a migrated visitor arrives from its home Voice
+    context, so it is never a second native block, and one mechanism must cover
+    native AND migrated cohabitation alike (A002/A007, finding 0143)."""
     lines: list[str] = [f'    \\new Staff = "{name}" <<', "      \\global"]
-    two: bool = len(voice_blocks) == 2
     for k, tokens in enumerate(voice_blocks):
         body: list[str] = list(VOICE_PREAMBLE)
         if clef is not None:
             body.append(f'\\clef "{clef}"')
-        if two:
-            body.append("\\voiceOne" if k == 0 else "\\voiceTwo")
         body.extend(tokens)
         lines.append(f'      \\new Voice = "{name}v{k}" {{')
         lines.extend(_wrap(body, indent=8))

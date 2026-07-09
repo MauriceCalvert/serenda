@@ -58,6 +58,12 @@ _RENDER_TAIL_MS: int = 3000       # trailing silence (ms) after the notes for th
 # tail must live in the item -- content + tail_ms. It must exceed the longest instrument's
 # natural decay or the final chord is truncated (a French harpsichord bass rings ~4-6s).
 _DEFAULT_TEMPO_BPM: float = 120.0
+# Audition master level. The saved fx_source projects render quiet (a VCSL
+# harpsichord lands ~-13 dBFS peak), which reads as "lacking punch"; a post-render
+# peak-normalise brings every render to one present level. -3 dBFS leaves headroom
+# for inter-sample peaks (operator 2026-07-09). REAPER's own RENDER_NORMALIZE token
+# proved unreliable via -renderproject, so this is done here at the render edge.
+_RENDER_NORMALIZE_DBFS: float = -3.0
 
 
 # ---------------------------------------------------------------------------
@@ -584,6 +590,46 @@ def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
     return specs, base_nodes
 
 
+# SW_HIDE (Win32 ShowWindow cmd): start the render's REAPER with its window hidden.
+# REAPER has no true no-GUI render mode -- -renderproject spins up the app -- so a
+# headless render would otherwise flash to the foreground. Minimised-no-activate
+# (SW_SHOWMINNOACTIVE=7) still let the window/render dialog flash, so we hide it
+# outright; REAPER still renders and self-exits.
+_SW_HIDE: int = 0
+
+
+def _reaper_startupinfo() -> "subprocess.STARTUPINFO | None":
+    """Windows STARTUPINFO that launches REAPER with its window hidden, so a
+    headless render never flashes to the foreground. None off Windows (nothing to
+    suppress, and STARTUPINFO does not exist there)."""
+    if sys.platform != "win32":
+        return None
+    info = subprocess.STARTUPINFO()
+    info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    info.wShowWindow = _SW_HIDE
+    return info
+
+
+def _normalize_flac(out_flac: Path, target_dbfs: float) -> None:
+    """Peak-normalise the rendered FLAC to *target_dbfs* in place. Render-edge IO
+    (A008); numpy/soundfile are imported lazily so the --no-render path and the
+    non-audio tooling never load them. The original subtype (bit depth) is
+    preserved so only the level changes."""
+    import numpy as np
+    import soundfile as sf
+    subtype: str = sf.info(str(out_flac)).subtype
+    data, sr = sf.read(str(out_flac), always_2d=True)
+    peak: float = float(np.max(np.abs(data)))
+    assert peak > 0.0, (
+        f"{out_flac} is digital silence; the render produced no signal "
+        f"(check the SFZ loaded and the MIDI has notes)"
+    )
+    gain: float = 10.0 ** (target_dbfs / 20.0) / peak
+    sf.write(str(out_flac), data * gain, sr, subtype=subtype)
+    logger.info("normalised %s to %.1f dBFS peak (%+.1f dB)",
+                out_flac, target_dbfs, 20.0 * float(np.log10(gain)))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
     parser.add_argument("--template", type=Path,
@@ -606,6 +652,15 @@ def main() -> None:
                         help="reaper.yaml (defaults to the repo root)")
     parser.add_argument("--no-render", action="store_true",
                         help="write the .rpp only; do not invoke REAPER")
+    parser.add_argument("--reverb", action=argparse.BooleanOptionalAction,
+                        default=True,
+                        help="apply the shared convolution reverb bus when "
+                             "reaper.yaml configures one "
+                             "(docs/Tier5_Guides/reverb_setup.md); --no-reverb "
+                             "renders dry. Default on")
+    parser.add_argument("--no-normalize", action="store_true",
+                        help=f"skip the post-render peak-normalise to "
+                             f"{_RENDER_NORMALIZE_DBFS} dBFS (keep the raw render level)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -641,12 +696,16 @@ def main() -> None:
             ensemble_name, voice_count=voice_count)
         specs, base_nodes = _ensemble_specs(
             host, ensemble_name, ensemble_mix, mid, args.voice)
-        if host.reverb_bus is not None:
-            assert Path(host.reverb_bus).exists(), (
-                f"reaper.yaml reverb_bus = {host.reverb_bus}, but that file does "
-                f"not exist at render time; save the reverb-bus REAPER project")
-            reverb_nodes = parse_rpp(
-                Path(host.reverb_bus).read_text(encoding="utf-8"))
+        if args.reverb and host.reverb_bus is not None:
+            # Resolve like fx_sources (repo-root-relative unless absolute), so a
+            # committed repo-relative reverb_bus travels with the repo and works
+            # from any cwd (render_mix S3.1); an absolute path overrides per machine.
+            reverb_rpp: Path = _resolve_fx(host.reverb_bus)
+            assert reverb_rpp.exists(), (
+                f"reaper.yaml reverb_bus = {host.reverb_bus} -> {reverb_rpp}, but "
+                f"that file does not exist at render time; save the reverb-bus "
+                f"REAPER project there")
+            reverb_nodes = parse_rpp(reverb_rpp.read_text(encoding="utf-8"))
     else:
         assert args.template is not None and args.template.exists(), (
             f"no ensemble on the genre (or --template given): pass --template with "
@@ -676,7 +735,7 @@ def main() -> None:
     verb: str = host.render_verb if host is not None else "-renderproject"
     cmd: list[str] = [str(reaper_exe), *flags, verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
-    completed = subprocess.run(cmd, check=False)
+    completed = subprocess.run(cmd, check=False, startupinfo=_reaper_startupinfo())
     assert completed.returncode == 0, (
         f"REAPER exited {completed.returncode}; the render may have failed"
     )
@@ -685,6 +744,8 @@ def main() -> None:
         f"settings / that the SINE plugin is installed"
     )
     logger.info("rendered %s", out_flac)
+    if not args.no_normalize:
+        _normalize_flac(out_flac, _RENDER_NORMALIZE_DBFS)
 
 
 if __name__ == "__main__":

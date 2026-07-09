@@ -17,6 +17,24 @@ One process, three harvest points:
 The operator OWNS the harmonic-melodic spine (the engine *generates* the
 progression); the **figuration model becomes its RENDERER** — it dresses the
 generated skeleton as figure + bass instead of inventing its own harmony. The
+
+> **2.5 voices (operator ruling 2026-07-08).** The two lines (figure + bass) are
+> no longer a hard cap. Under the **Vordersatz** fore-statement, sparse INNER
+> *fill* voices give the statement harmonic body a bare two-voice sonority cannot
+> (a struck triad is ≥3 voices; a voice is monophonic, D008). How much is the
+> **`vordersatz_fill` form knob** — it "changes the feel quite a lot" (operator):
+> `none` (bare two lines), `third` (one colour voice), `triad` (voices 2 & 3
+> completing the third + a voice-led fifth; the `concert` default). They are real, if simple, voices:
+> monophonic, one sustained note per statement chord, SILENT through the spin — so
+> the piece is "mostly two, a fuller chord when it states". The genre's
+> `voice_count` is 4; the per-voice rule (D008) is untouched — only the 2-voice
+> ceiling relaxed (brief_resolver_genre allows 2–4). The two inner voices move in
+> CONTRARY motion (one descends 3-1-7-5, one ascends 5-6-2-3) so they never
+> parallel each other or the 1-4-5-1 bass, and each is VETOED against the soprano
+> (is_parallel_perfect_pair) — a note that would parallel it is dropped, the
+> textbook incomplete chord. Full triads where the counterpoint allows, an honest
+> gap where it does not. See `figuration/fortspinnung/fill.py`.
+
 "enumerable of subjects + downstream fugal filters" framing applies ONLY to the
 prefix harvest; a non-imitative prelude has no filter — the period(s) + figuration
 ARE the piece. **S1 renders one generated period as a minimal mini-prelude**

@@ -10,9 +10,11 @@
 # agnostic) as the recorder duo does. The mixes are the per-instrument articulation
 # characters used by the FLAC render (unused for a .mid-only run, but the ensemble
 # validates all three libraries, so both must resolve).
+# send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
+# §5.2): the alto sits forward (drier), the bass viol a touch further back. Ear-tuned.
 voices:
-  - {index: 0, instrument: recorder_alto, profile: harpsichord, mix: vcsl_recorder_alto, pan: -0.2}
-  - {index: 1, instrument: viol_bass,     profile: harpsichord, mix: viol_bass,          pan:  0.2}
+  - {index: 0, instrument: recorder_alto, profile: harpsichord, mix: vcsl_recorder_alto, pan: -0.2, send: 0.15}
+  - {index: 1, instrument: viol_bass,     profile: harpsichord, mix: viol_bass,          pan:  0.2, send: 0.22}
 
 balance:
   ramp_ms: 120.0

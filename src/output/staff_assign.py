@@ -12,6 +12,7 @@ per voice, the clef from the voice's own register, no migration.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from common.domain import Scoring
 from output.bar_geometry import BarGeometry
@@ -67,6 +68,25 @@ def _numbering(homes: dict[int, int], midis_by_voice: dict[int, list[int]]) -> d
     return natives
 
 
+def _destination_free(
+    notes: tuple[NotatedNote, ...], exc, dest: int, homes: dict[int, int],
+    voice: int,
+) -> bool:
+    """True when NO other voice sounds on the destination staff across the
+    excursion's time span. Migrating onto an occupied staff puts two dense --
+    often crossing -- lines in one staff, which no \\voiceOne/\\voiceTwo can
+    make legible (finding 0143); an occupied destination keeps the run HOME on
+    ledger lines, the way two-hand keyboard music is engraved."""
+    start: Fraction = notes[exc.first].onset
+    end: Fraction = notes[exc.last].onset + notes[exc.last].duration
+    for n in notes:
+        if n.voice == voice or n.is_rest or homes.get(n.voice) != dest:
+            continue
+        if n.onset < end and n.onset + n.duration > start:
+            return False
+    return True
+
+
 def _migrating(notes, indices: list[int], exc, geometry: BarGeometry) -> list[int]:
     """The excursion span's indices minus whole-bar rests (those stay home:
     the vacated staff shows them)."""
@@ -115,6 +135,8 @@ def assign_staves(
             hysteresis=hysteresis, min_dwell=min_dwell, ledger_limit=ledger_limit,
         ):
             dest: int = 3 - homes[voice]
+            if not _destination_free(notes, exc, dest, homes, voice):
+                continue  # occupied: stay home on ledger lines, never share
             for i in _migrating(notes, indices, exc, geometry):
                 staff[i] = dest
                 clef[i] = default_clef(dest)

@@ -20,17 +20,19 @@ tail_ms:           3000                      # trailing silence after the notes 
                                              # extra item length with silence (operator 2026-07-08).
 render_format:     inherit                   # inherit the base project's <RENDER_CFG>
 fx_sources:
-  # SAVED (committed under publisher/fx_sources/, ear-approved 2026-07-08):
+  # SAVED (committed under publisher/fx_sources/, ear-approved):
+  harpsichord:           "publisher/fx_sources/harpsichord.rpp"         # VCSL "Harpsichord, Flemish - Full.sfz" (8'+4') -- the keyboard voicing (operator 2026-07-09, after an A/B of French/Italian/English/Flemish)
   vcsl_recorder_alto:    "publisher/fx_sources/vcsl_recorder_alto.rpp"   # VCSL Baroque Alto Recorder - Sustain
   viol_bass:             "publisher/fx_sources/viol_bass.rpp"            # VPO cello-SOLO-PERF (viole de gambe stand-in)
   # NOT YET SAVED -- add the .rpp under publisher/fx_sources/ to enable (Sforzando +
   # the SFZ + Werckmeister-III/415 microtuning + a FLAC render format, then save):
-  harpsichord:           "publisher/fx_sources/harpsichord.rpp"         # VCSL "Harpsichord, French.sfz" -- for the keyboard genres
   bfo_solo_flute:        "publisher/fx_sources/flute.rpp"
   vcsl_recorder_soprano: "publisher/fx_sources/vcsl_recorder_soprano.rpp"
   vcsl_recorder_tenor:   "publisher/fx_sources/vcsl_recorder_tenor.rpp"
   vcsl_recorder_bass:    "publisher/fx_sources/vcsl_recorder_bass.rpp"
 # reverb_bus: the saved aux .rpp (ReaVerb + IR + pre-delay + EQ). null disables
-# reverb (per-voice `send` is then ignored). Set it to a saved bus to enable the
-# shared convolution room (section 5.4); the room is configured once, by hand.
-reverb_bus:        null
+# reverb (per-voice `send` is then ignored). A repo-relative path is resolved
+# against the repo root (like fx_sources, via reaper_render._resolve_fx); an
+# absolute path overrides per machine. The room is configured once, by hand --
+# see docs/Tier5_Guides/reverb_setup.md. (section 5.4)
+reverb_bus:        "publisher/fx_sources/reverb_bus.rpp"   # St Margaret's Church (NCEM) IR

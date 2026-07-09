@@ -25,16 +25,44 @@ _REAPER_RENDER: Path = (
 )
 
 
+def _render_cmd(
+    *,
+    human_mid: Path,
+    out_flac: Path,
+    ensemble: str,
+    reaper_config: Path | None,
+    reverb: bool,
+) -> list[str]:
+    """The reaper_render.py argv for this render. ``--no-reverb`` is appended when
+    ``reverb`` is off (a dry render, ignoring reaper.yaml's ``reverb_bus``); reverb
+    on is the default (the shared convolution room applies if reaper.yaml configures
+    one). Pure -- built here so it is testable without shelling out."""
+    cmd: list[str] = [
+        sys.executable, str(_REAPER_RENDER),
+        "--mid", str(human_mid),
+        "--ensemble", ensemble,
+        "--out", str(out_flac),
+    ]
+    if reaper_config is not None:
+        cmd += ["--reaper-config", str(reaper_config)]
+    if not reverb:
+        cmd += ["--no-reverb"]
+    return cmd
+
+
 def render_flac(
     *,
     human_mid: Path,
     out_flac: Path,
     ensemble: str,
     reaper_config: Path | None = None,
+    reverb: bool = True,
 ) -> Path:
     """Render ``human_mid`` to ``out_flac`` through the ``ensemble``'s per-voice
     Sforzando fx_sources (``reaper.yaml``), inheriting each project's Werckmeister/415
-    tuning and FLAC render format. Returns ``out_flac``.
+    tuning and FLAC render format. ``reverb`` on (default) applies the shared
+    convolution room when reaper.yaml configures one; ``reverb=False`` renders dry.
+    Returns ``out_flac``.
 
     Throws (never degrades): a missing MIDI, an empty ensemble, or a REAPER render
     that fails / leaves no FLAC each abort loudly, so a published bundle is never
@@ -45,14 +73,10 @@ def render_flac(
         "render was retired 2026-07-08; the genre/brief must bind an ensemble"
     )
     out_flac.parent.mkdir(parents=True, exist_ok=True)
-    cmd: list[str] = [
-        sys.executable, str(_REAPER_RENDER),
-        "--mid", str(human_mid),
-        "--ensemble", ensemble,
-        "--out", str(out_flac),
-    ]
-    if reaper_config is not None:
-        cmd += ["--reaper-config", str(reaper_config)]
+    cmd: list[str] = _render_cmd(
+        human_mid=human_mid, out_flac=out_flac, ensemble=ensemble,
+        reaper_config=reaper_config, reverb=reverb,
+    )
     proc = subprocess.run(cmd, capture_output=True, text=True)
     assert proc.returncode == 0 and out_flac.exists(), (
         f"REAPER FLAC render failed (exit {proc.returncode}) for ensemble "

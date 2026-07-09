@@ -189,6 +189,12 @@ def _build_parser() -> argparse.ArgumentParser:
              "the .ly is compiled but not kept",
     )
     parser.add_argument(
+        "--reverb", action=argparse.BooleanOptionalAction, default=True,
+        help="render the published .flac through the shared convolution room "
+             "(docs/Tier5_Guides/reverb_setup.md); --no-reverb publishes a dry "
+             "render. Default on; only affects a --publish render",
+    )
+    parser.add_argument(
         "--annotate", action="store_true",
         help="engrave the piece SELF-DESCRIBING (annotation.md): the plan header, "
              "the tonal/rhetorical marks and the per-voice analysis lyric lines "

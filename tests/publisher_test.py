@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from publisher import brief_dump, flac_tags, naming, scala
+from publisher import brief_dump, flac_tags, naming, render, scala
 
 _WERCK3: Path = Path(__file__).resolve().parent.parent / "publisher" / "werck3.scl"
 
@@ -172,3 +172,21 @@ def check_piece_title() -> None:
         == "Prelude in C Major"
     assert naming.piece_title(genre="chaconne", home_key="Am", mode="minor") \
         == "Chaconne in A Minor"
+
+
+# --------------------------------------------------------------------------- #
+# Render command wiring (the --reverb / --no-reverb passthrough)
+# --------------------------------------------------------------------------- #
+def check_render_cmd_reverb_on_is_the_default(tmp_path: Path) -> None:
+    cmd = render._render_cmd(
+        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
+        ensemble="harpsichord", reaper_config=None, reverb=True)
+    assert "--no-reverb" not in cmd            # reverb on: no dry flag
+    assert cmd[cmd.index("--ensemble") + 1] == "harpsichord"
+
+
+def check_render_cmd_no_reverb_appends_the_dry_flag(tmp_path: Path) -> None:
+    cmd = render._render_cmd(
+        human_mid=tmp_path / "x.human.mid", out_flac=tmp_path / "x.flac",
+        ensemble="harpsichord", reaper_config=None, reverb=False)
+    assert "--no-reverb" in cmd                # reverb off: dry-render flag appended

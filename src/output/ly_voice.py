@@ -17,6 +17,9 @@ from output.rhythm_split import SYMBOLS
 from output.score_types import NotatedNote
 
 _STAFF_NAMES: dict[int, str] = {1: "up", 2: "down"}
+_SLOT_COMMAND: dict[int, str] = {
+    1: "\\voiceOne", 2: "\\voiceTwo", 3: "\\voiceThree", 4: "\\voiceFour",
+}
 
 
 def _chord_members(notes, tags, indices) -> dict[int, list[NotatedNote]]:
@@ -35,20 +38,26 @@ def _chord_members(notes, tags, indices) -> dict[int, list[NotatedNote]]:
 def _prelude_tokens(
     note: NotatedNote, tag: LayoutTag, stem: str | None, staff: int,
     bar: int | None, grand_staff: bool, clef_skipped: bool,
-) -> tuple[list[str], str | None, int]:
-    """(tokens, new stem state, new staff state) before a note's event."""
+    want_slot: int | None, slot: int | None,
+) -> tuple[list[str], str | None, int, int | None]:
+    """(tokens, new stem state, new staff state, new voice slot) before a
+    note's event."""
     tokens: list[str] = []
     if bar is not None and note.bar != bar:
         tokens.append("|")
     if grand_staff and not note.is_rest and tag.staff_index != staff:
         tokens.append(f'\\change Staff = "{_STAFF_NAMES[tag.staff_index]}"')
         staff = tag.staff_index
+    if want_slot != slot:
+        tokens.append("\\oneVoice" if want_slot is None else _SLOT_COMMAND[want_slot])
+        stem = None  # the voice setting re-defaults the stem; re-assert A2 below
+        slot = want_slot
     if tag.clef_here is not None and not clef_skipped:
         tokens.append(f'\\clef "{tag.clef_here}"')
     if not note.is_rest and tag.stem in ("up", "down") and tag.stem != stem:
         tokens.append("\\stemUp" if tag.stem == "up" else "\\stemDown")
         stem = tag.stem
-    return tokens, stem, staff
+    return tokens, stem, staff, slot
 
 
 def _rest_event(note: NotatedNote, geometry: BarGeometry) -> list[str]:
@@ -89,8 +98,12 @@ def voice_music(
     home_staff: int,
     grand_staff: bool,
     skip_clef: set[int],
+    slots: dict[int, int],
 ) -> list[str]:
-    """Token stream for one voice, bar checks included."""
+    """Token stream for one voice, bar checks included. *slots* is the
+    shared-staff voice numbering (ly_staves.shared_voice_slots): a
+    ``\\voiceOne``/``\\voiceTwo`` span opens where this voice cohabits a staff
+    and closes (``\\oneVoice``) where it is alone again (S3.3, finding 0143)."""
     members_of: dict[int, list[int]] = {}
     for i in indices:
         if tags[i].beam_group is not None and not tags[i].chord_member:
@@ -100,12 +113,14 @@ def voice_music(
     stem: str | None = None
     staff: int = home_staff
     bar: int | None = None
+    slot: int | None = None
     for i in indices:
         if tags[i].chord_member:
             continue
         n, t = notes[i], tags[i]
-        prefix, stem, staff = _prelude_tokens(
+        prefix, stem, staff, slot = _prelude_tokens(
             n, t, stem, staff, bar, grand_staff, i in skip_clef,
+            slots.get(i), slot,
         )
         tokens.extend(prefix)
         bar = n.bar

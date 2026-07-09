@@ -25,7 +25,8 @@ def _compose_C():
 
 def check_fortspinnung_plan_has_no_shared_cadence_and_tiles_the_bars() -> None:
     """The tour's own close is the single PAC, so the plan takes zero shared
-    cadences; the figuration tiling covers every bar; the piece is two-voice."""
+    cadences; the figuration tiling covers every bar; the piece is 2.5-voice --
+    the two lines plus a sparse fill voice under the fore-statement."""
     result = _compose_C()
     assert result.plan.cadences == [], "fortspinnung takes no SHARED cadence"
     assert not result.plan.entries and not result.plan.episodes
@@ -37,7 +38,23 @@ def check_fortspinnung_plan_has_no_shared_cadence_and_tiles_the_bars() -> None:
     assert covered == list(range(1, result.plan.total_bars + 1)), (
         f"figuration tiling {covered} does not cover 1..{result.plan.total_bars}"
     )
-    assert {n.voice for n in result.notes} == {0, 1}
+    # 2.5 voices (operator 2026-07-08): voices 0/1 throughout, plus TWO inner FILL
+    # voices (2, 3) completing the Vordersatz triad, sounding ONLY under the
+    # statement and resting through the spin. Falsifiable: no fill -> voices 2/3
+    # absent; a leaking fill -> voice 2/3 in the body.
+    assert {n.voice for n in result.notes} == {0, 1, 2, 3}, (
+        f"expected 2.5 voices (0/1 + two fills), got "
+        f"{sorted({n.voice for n in result.notes})}"
+    )
+    fill = [n for n in result.notes if n.voice in (2, 3)]
+    assert fill and max(n.onset for n in fill) < 3, (
+        f"the fill voices must complete the fore-statement's triad and stay there "
+        f"(opening bars), got {len(fill)} notes, last at "
+        f"{max((n.onset for n in fill), default=None)}"
+    )
+    assert {n.voice for n in result.notes if n.onset >= 5} == {0, 1}, (
+        "the spin must stay two sounding voices -- the fills are the statement's alone"
+    )
 
 
 def check_fortspinnung_grid_covers_every_note_and_degrees_are_diatonic() -> None:
