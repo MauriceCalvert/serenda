@@ -135,8 +135,12 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
         )
 
     voice_count = merged.get("voice_count")
-    if voice_count not in {2, 3}:
-        raise ValueError(f"voice_count must be 2 or 3, got {voice_count!r}")
+    # 2-4 voices (operator 2026-07-08, "2.5 voices"): the historical duet (2) and
+    # chordal keyboard (3) plus 4 -- the fortspinnung's two lines with the full
+    # Vordersatz triad (two inner fill voices). The imitative planners self-limit to
+    # {2,3} (entry_planner_sequence), so only the bar-emergent genres reach 4.
+    if voice_count not in {2, 3, 4}:
+        raise ValueError(f"voice_count must be 2, 3, or 4, got {voice_count!r}")
 
     # The Form axis (genre_taxonomy.md S2/S4). The genre YAML field is `form:`
     # (the old `composition_model:` was renamed in the Phase-0 hard migration,

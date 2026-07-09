@@ -141,6 +141,15 @@ forms:
     minor_tour: [[3, major], [4, minor], [5, minor]]
     head_top_band: [6, 12]
     head_distinct_band: [5, 9]
+    # 2026-07-08 (music-professor bass critique): STATE the tonic before spinning.
+    # `vordersatz` prepends the I-IV-V-I fore-statement (root in the bass on beat
+    # 1); `kopfmotiv_notes: 6` gives it a squarer, more legible head (also the
+    # base harmonic rhythm). `vordersatz_fill: triad` completes the statement's
+    # chord with two inner voices (operator: "much fuller with the fifth" -- the
+    # knob is none/third/triad; it changes the feel a lot). Ear-gated.
+    kopfmotiv_notes: 6
+    vordersatz: vordersatz
+    vordersatz_fill: triad
     # #0131: the interior dialogue FOLLOWERS hold (1 attack/chord) rather than
     # play `sparse` (2), so the accompaniment stops doubling the lead's grid on
     # every off-beat -- Bach's device is FEWER attacks (held voices under the one
@@ -176,6 +185,11 @@ forms:
     minor_tour: [[3, major], [4, minor], [5, minor]]
     head_top_band: [6, 12]
     head_distinct_band: [5, 9]
+    # 2026-07-08: the fore-statement + squarer head + full-triad fill (see the
+    # `concert` note above).
+    kopfmotiv_notes: 6
+    vordersatz: vordersatz
+    vordersatz_fill: triad
     # #0131: interior dialogue followers hold (see the `concert` note above).
     textures:
       - {intensity: held, chords_per_lead: 4}

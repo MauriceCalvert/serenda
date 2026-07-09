@@ -52,6 +52,22 @@ class PreludeForm:
     # reference's busy-ness, which the ear read as harsh. None = the global
     # floor (unbanded forms unchanged, to the byte).
     head_distinct_band: tuple[int, int] | None = None
+    # The Kopfmotiv length (head note count) the gate enumerates and every
+    # chord's figure states -- ALSO the base harmonic rhythm, since each chord
+    # spans one figure (grain x notes; slot_figure.figure_span). Default 5 keeps
+    # the shipped forms byte-identical. The concert forms raise it to 6 (operator
+    # 2026-07-08: a squarer, more legible fore-statement head).
+    kopfmotiv_notes: int = 5
+    # The Vordersatz engine (engines.yaml, cadential/``spinning: false``): the
+    # tonic fore-statement PREPENDED before the wheel spins -- the piece STATES
+    # home (root in the bass on the downbeat) instead of opening mid-sequence.
+    # None (default) = no fore-statement, the shipped bassless-flourish opening.
+    vordersatz: str | None = None
+    # How much INNER FILL sits under the Vordersatz statement (fill.FILL_LEVELS):
+    # 'none' the bare two lines, 'third' one colour voice, 'triad' the full chord
+    # (third + voice-led fifth). The fill "changes the feel quite a lot" (operator
+    # 2026-07-08), so it is a knob. Default 'none' keeps other forms two-voice.
+    vordersatz_fill: str = "none"
 
     def tour(self, mode: str) -> tuple[Station, ...]:
         """The grand-tour stations for a home of ``mode`` (major_tour /

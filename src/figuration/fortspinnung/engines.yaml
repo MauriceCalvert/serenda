@@ -82,6 +82,24 @@ engines:
       - {chord: 4, bass: 4}
       - {chord: 5, bass: 5}
       - {chord: 1, bass: 1}
+  # vordersatz -- the fore-statement of the Fortspinnungstypus (Vordersatz ->
+  # Fortspinnung -> Epilog). The wheel opens ALREADY spinning (descending_fifths
+  # step 1 is the tonic but step 2 is a fifth away by the next chord), so the
+  # generated preludes never STATE home before departing -- the opening bar reads
+  # as mid-sequence with no bass foundation (the bassless solo flourish compounds
+  # it). This cadential engine plants the tonic first: the textbook I-IV-V-I
+  # Vordersatz frame, EVERY step's bass pinned to its ROOT (root-position, the
+  # foundation on the downbeat), spinning: false so it is legal only at the
+  # opening (like imitation_restate: it establishes home, it does not spin). The
+  # planner PREPENDS it (full_prelude), over a bass PRESENT from beat 1 (never the
+  # solo flourish); then the wheel spins out of the stated tonic.
+  vordersatz:
+    spinning: false
+    circle:
+      - {chord: 1, bass: 1}   # I  -- tonic stated, root in the bass on the downbeat
+      - {chord: 4, bass: 4}   # IV -- subdominant, root in the bass
+      - {chord: 5, bass: 5}   # V  -- dominant, root in the bass
+      - {chord: 1, bass: 1}   # I  -- tonic confirmed; the wheel spins out of it
 
 # The planner's ending (prelude_planner_design.md section 4f): lock the
 # doorstep -- the Ponte, V7 <-> I6/4 over a dominant pedal (the 846 device the

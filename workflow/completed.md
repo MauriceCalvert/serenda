@@ -1,5 +1,174 @@
 # Completed
 
+## 2026-07-09 (12:36) — Vordersatz fill = a knob (none/third/triad), default triad
+
+Operator: "much fuller with the fifth, good, but it should be a knob because it
+changes the feel quite a lot." Made the inner fill a form knob.
+
+`vordersatz_fill` (PreludeForm field, default 'none'; concert/concert_step = 'triad'):
+  none  -- the bare two-voice statement.
+  third -- one inner voice on the chord's THIRD (the colour); parallel-thirds with
+           the bass, clean.
+  triad -- two inner voices completing the chord (third + voice-led fifth), the
+           contrary-motion realization with the soprano/bass parallel veto.
+fill.py dispatches on the level (a data table of per-voice degree lines sharing one
+veto realizer); forms_parse validates the value at the data seam; full_prelude
+passes recipe.vordersatz_fill. voice_count stays 4 (the ceiling; third/none rest
+the unused inner voices -- tolerated).
+
+Verified: none -> {0,1}, third -> {0,1,2}, triad -> {0,1,2,3} (new falsifiable knob
+test); default triad byte-unchanged from the pre-knob full-triad (C seed 43, 2
+body-baseline errors). 132 prelude/fortspinnung tests green; forms test rejects a
+bad fill level. Doc updated.
+
+Outstanding (from the 16-combo cross-key verification, unchanged by the knob):
+(1) a residual triad-fill veto gap in G major (across-rest D013 semantics) -- fill
+clean in 14/16; (2) PRE-EXISTING outer-voice (0,1) parallels in the Vordersatz in
+~7 keys (the broken-bass-vs-figure baseline, NOT the fill). Both to be findings;
+operator to steer whether cross-key robustness is worth a full realizer / a bass
+voice-leading fix. C (the audition key) is clean at every level. Branch s/vordersatz.
+
+## 2026-07-09 (12:10) — Vordersatz full triad: two voice-led inner fill voices (2.5 -> full)
+
+Operator: "add the fifth" (complete the Vordersatz triad). Built the second inner
+fill voice, voice-led -- and hit the real counterpoint the fifth demands.
+
+Path (checker = oracle throughout):
+- A fixed fifth parallels the bass in perfect fifths (root C-F-G-C vs fifth
+  G-C-D-G). Solved by realizing the two inner voices in CONTRARY motion (P
+  descends 3-1-7-5, Q ascends 5-6-2-3): contrary so they never parallel each
+  other, neither parallels the 1-4-5-1 bass by construction.
+- The SOPRANO is free (the subject), so an inner voice can still parallel it (an
+  octave an octave-shift can't fix). Added the walking-bass-style veto: each inner
+  note is is_parallel_perfect_pair-checked against the soprano AND bass at the
+  seam (sampled just BEFORE the fill's move, where the checker tests), and OMITTED
+  if it would parallel -- the voice rests that chord (textbook incomplete chord).
+
+Ripples the 4th voice forced (all resolved):
+- brief_resolver_genre voice_count cap {2,3} -> {2,3,4} (imitative planners
+  self-limit to {2,3}, so only bar-emergent genres reach 4).
+- VOICE_VELOCITIES (68,58,50) -> (+50) for voice 3 (driver_outputs indexed it).
+- fortspinnung.yaml voice_count 3 -> 4. harpsichord_scoring already handles 4.
+- Voice-crossing WARNINGS (fills sit above the bass=voice1; index!=register order)
+  -- cosmetic (one harpsichord body, hand identity moot to the clone-one render).
+
+Verified (C, seed 43): the four statement chords sound C-E-G / F-C (IV drops its
+3rd to dodge a soprano parallel) / G-B-D / C-E-G -- 3 full triads + 1 honest gap,
+ZERO new [error] faults (the 2 body-baseline parallels unchanged). A cross-key
+verification workflow (16 key/seed combos) is running to confirm the veto holds
+broadly. Tests: fortspinnung + brief/driver/outputs/scorer green; model test now
+{0,1,2,3}, fill test asserts chord-tones-only + confinement.
+
+Docs: fortspinnung_operator.md 2.5-voice note updated to the full triad.
+
+Rendered D:/Downloads/vordersatz_NEW_seed43_fulltriad.{flac,mid} (REAPER
+harpsichord, Werckmeister/415, 4 voice tracks) -- a NEW filename beside the
+third-only vordersatz_NEW_seed43.flac for A/B. Awaiting audition. Branch s/vordersatz.
+
+## 2026-07-09 (11:21) — 2.5 voices: pseudo-3rd fill voice under the Vordersatz (third)
+
+Operator ruling 2026-07-08: relax the 2-voice CAP (a debugging guardrail), allow
+a "pseudo 3rd voice" -- "2.5 voices". Built the "third first" scope.
+
+WALL first: a vertical struck triad is impossible in 2 voices -- a voice is
+strictly monophonic (D008: note.end <= next.onset, no overlap, not even a block).
+A 3rd simultaneous pitch IS a 3rd voice by definition. So the fill is a REAL voice.
+
+Relaxation (principled): KEEP D008 (per-voice monophony -- it makes humanisation,
+one-channel-per-voice, voice-leading checks work). RELAX the 2-voice ceiling.
+No law caps voice count (checked laws.md); the cap was the genre voice_count.
+harpsichord_scoring already supports voice_count==3 (extra voice on the right hand),
+and range_guard requires every emitted voice be scored -- so voice_count 2->3.
+
+Built: figuration/fortspinnung/fill.py -- vordersatz_fill() emits voice 2, each
+NON-solo Vordersatz chord's diatonic THIRD sustained, seated at the octave nearest
+the inner anchor (between bass and soprano centres). Wired into compose_full_prelude
+(after render, on the shared step_spans clock). The third parallels the bass root
+in parallel THIRDS (consonant) -> ZERO new voice-leading faults. The FIFTH would
+parallel the bass in perfect fifths (a hard fault) -> deferred; it needs a voice-led
+inner line (the walking-bass veto machinery), the next step if the operator wants
+the full triad.
+
+Verified (C, seed 43): voice 2 sounds E-A-B-E (the I-IV-V-I thirds) sustained, one
+per statement chord; SILENT under the solo opening and through the spin -- 2.5
+voices. 27 bars, errors unchanged body baseline (17/27), no new faults. 131
+prelude/fortspinnung tests + 61 scorer/planner/exordium green. New falsifiable
+guards: fill sounds pcs 4-9-11-4 and stays under the statement; model test now
+asserts {0,1,2} with voice 2 confined to the opening. voice_count=3 with a resting
+3rd voice through the spin composes/checks/scores clean.
+
+Docs: genre voice_count 2->3 (commented); fortspinnung_operator.md gains a 2.5-voice
+note (per-voice D008 intact, only the ceiling relaxed).
+
+Re-rendered D:/Downloads/vordersatz_NEW_seed43.{flac,mid} -- REAPER harpsichord,
+Werckmeister III / A4=415, 3 voice tracks. Awaiting audition. Branch s/vordersatz.
+
+## 2026-07-08 (21:39) — Vordersatz: restore solo subject opening (operator ear-note)
+
+Refinement of the prior Vordersatz entry after the operator auditioned
+vordersatz_NEW_seed43: it "opens with both voices, soprano should state the
+subject solo". The first cut forced solo_chords=0 (bass on the downbeat) -- an
+over-correction of the professor's critique. Restored the invention/prelude
+opening: the SOPRANO states the subject ALONE for _VORDERSATZ_SOLO_CHORDS (=1)
+chords, THEN the bass ENTERS on the tonic and the I-IV-V-I foundation unfolds
+root-in-the-bass. compile_vordersatz gained a `solo` param (prepends `solo`
+soprano-alone tonic statements, asserts the engine opens on degree 1); the
+journey still opens accompanied (its solo lives in the fore-statement now).
+
+Verified (C, seed 43): chord 1 (I) is soprano-solo (C5-G4-E5...); the bass ENTERS
+at beat 2.5 on C3 (tonic root) and walks C-F-G-C (I-IV-V-I) -- both the operator's
+solo subject AND the professor's root foundation. 27 bars. 130 prelude/fortspinnung
+tests green (selfsize 26->27; vordersatz guard rewritten: soprano opens alone,
+bass enters on the tonic root -- falsifiable both ways). Errors unchanged body
+baseline (bars 17/27); the fore-statement is parallel-clean.
+
+Re-rendered D:/Downloads/vordersatz_NEW_seed43.{flac,mid} (plain harpsichord;
+.wav retired per operator). Awaiting audition + commit approval. Branch
+s/vordersatz, unmerged.
+
+## 2026-07-08 (17:58) — Vordersatz fore-statement + Kopfmotiv-length knob (fortspinnung bass fix)
+
+Music-professor critique of publish/001_Fortspinnung: the bass was wrong -- the
+opening never STATED the tonic (bar 1 had one bass note, on the last 16th; the
+descending-fifths wheel churned from note 1, wandering to F# by bar 2). Diagnosis:
+the fortspinnung tower is all Fortspinnung, no Vordersatz -- compile_prelude opens
+already-spinning, and the bass renderer faithfully arpeggiates that wandering
+skeleton. The bass isn't independently wrong; the skeleton it serves has no
+fore-statement.
+
+Fix (two form-data knobs, A003):
+- vordersatz engine (engines.yaml): cadential (spinning:false) I-IV-V-I, every
+  step root-pinned -- the textbook Vordersatz frame. compile_vordersatz (plan.py)
+  emits it as PlanSteps in the home key, STATIC, bass PRESENT from the downbeat
+  (solo forced to 0 -- the fore-statement replaces the bassless flourish), the
+  Kopfmotiv riding it; full_prelude PREPENDS it ahead of the spun journey so the
+  arch/climax/lock indices span the whole piece. Bass intensity "broken" -- the
+  root is arpeggiated, not held, so the operator's bass-arpeggio/lead identity
+  survives. concert/concert_step turn it on.
+- kopfmotiv_notes (PreludeForm field, default 5 = shipped forms byte-untouched):
+  concert/concert_step -> 6 (a squarer, more legible fore-statement head; also the
+  base harmonic rhythm, since each chord spans one figure).
+
+Verified from the .note (C, seeds 42 concert / 43 concert_step): bar 1 beat 1 now
+sounds C3 (the tonic ROOT) in the bass, arpeggiating I(C)-IV(F)-V(G)-I(C) with the
+root on each strong beat, then the wheel spins out of it at ~bar 2.5. 26/27 bars
+(self-sizing absorbed the +1.5-bar statement and the longer head).
+
+Tests: 130 prelude/fortspinnung tests green. New falsifiable guards --
+fortspinnung_vordersatz_test (tonic root planted on the downbeat; a no-vordersatz
+form opens bassless), forms_test (kopfmotiv_notes/vordersatz parse + reject a
+sub-2 head, a non-int head, an undefined engine, a SPINNING vordersatz engine);
+selfsize_test length 21->26 updated. Vordersatz opening is parallel-clean; the
+1-2 parallel_perfect errors are all in the body (bars 17/22/26), the pre-existing
+baseline. Spacing warnings up (low arpeggiated bass under high treble > 30-st
+ceiling) -- D012-tier, ear-judged.
+
+EAR-GATE (operator judges): plain-harpsichord A/B rendered to D:/Downloads --
+vordersatz_OLD_published.wav (the critiqued version) vs vordersatz_NEW_seed43.wav
+(fixed). NOT the full Werckmeister/415 condition (FluidSynth retired today; the
+REAPER/ensemble render path is not wired here). Awaiting audition + commit approval.
+Branch s/vordersatz, not merged.
+
 ## 2026-07-08 (17:07) — Florence consort suite + REAPER/sforzando FLAC render pipeline (merge close-out)
 
 Florence consort suite + REAPER/sforzando FLAC render pipeline. Merging s/florence.

@@ -9,6 +9,7 @@ recipe is falsifiable without a file (fortspinnung_forms_test).
 from fractions import Fraction
 
 from figuration.fortspinnung.engine_library import load_engine, load_register
+from figuration.fortspinnung.fill import FILL_LEVELS
 from figuration.fortspinnung.forms_legality import validate_form_engines
 from figuration.fortspinnung.forms_recipe import PreludeForm, Station
 from figuration.fortspinnung.slot_figure import CLASSIC, StepFigure
@@ -22,7 +23,8 @@ _TEXTURE_KEYS: frozenset[str] = frozenset(
 _REQUIRED_FORM_KEYS: frozenset[str] = frozenset(
     {"register", "engine", "major_tour", "minor_tour", "textures"})
 _OPTIONAL_FORM_KEYS: frozenset[str] = frozenset(
-    {"pedal", "head_top_band", "head_distinct_band"})
+    {"pedal", "head_top_band", "head_distinct_band", "kopfmotiv_notes", "vordersatz",
+     "vordersatz_fill"})
 
 
 def parse_figure(form: str, raw: object) -> StepFigure:
@@ -144,6 +146,27 @@ def parse_form(name: str, raw: object) -> PreludeForm:
                            what="the head's bar-1 top offset over soprano_anchor")
     distinct_band = _parse_band(name, raw, key="head_distinct_band",
                                 what="the head's per-key distinct-pitch count")
+    kopfmotiv_notes = raw.get("kopfmotiv_notes", 5)
+    assert isinstance(kopfmotiv_notes, int) and kopfmotiv_notes >= 2, (
+        f"form {name!r}: 'kopfmotiv_notes' must be an int >= 2 (a head needs at "
+        f"least one move), got {kopfmotiv_notes!r}"
+    )
+    vordersatz = raw.get("vordersatz")
+    assert vordersatz is None or isinstance(vordersatz, str), (
+        f"form {name!r}: 'vordersatz' must be an engine name string, got {vordersatz!r}"
+    )
+    if vordersatz is not None:
+        vengine = load_engine(vordersatz)   # fail fast if the engine is undefined
+        assert not vengine.spinning, (
+            f"form {name!r}: the vordersatz engine {vordersatz!r} must be cadential "
+            f"(spinning: false) -- it STATES home before the spin, it does not "
+            f"spin onward; a spinning engine would just be another wheel leg"
+        )
+    vordersatz_fill = raw.get("vordersatz_fill", "none")
+    assert vordersatz_fill in FILL_LEVELS, (
+        f"form {name!r}: 'vordersatz_fill' must be one of {list(FILL_LEVELS)} "
+        f"(the inner-fill knob under the statement), got {vordersatz_fill!r}"
+    )
     register, engine = raw["register"], raw["engine"]
     assert isinstance(register, str), f"form {name!r}: 'register' must be a string, got {register!r}"
     assert isinstance(engine, str), f"form {name!r}: 'engine' must be a string, got {engine!r}"
@@ -172,6 +195,8 @@ def parse_form(name: str, raw: object) -> PreludeForm:
         minor_tour=tuple(parse_station(name, s) for s in minor_tour),
         textures=tuple(tx for tx, _ in parsed),
         leg_engines=tuple(eng if eng is not None else engine for _, eng in parsed),
-        pedal=pedal, head_top_band=top_band, head_distinct_band=distinct_band)
+        pedal=pedal, head_top_band=top_band, head_distinct_band=distinct_band,
+        kopfmotiv_notes=kopfmotiv_notes, vordersatz=vordersatz,
+        vordersatz_fill=vordersatz_fill)
     validate_form_engines(form)   # 9.1 leg-engine legality: throw at the data seam
     return form

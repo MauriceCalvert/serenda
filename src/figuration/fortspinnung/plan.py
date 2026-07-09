@@ -200,6 +200,53 @@ def compile_prelude(
     )
 
 
+def compile_vordersatz(
+    *, home: Key, engine: Engine, intensity: str, solo: int = 1,
+    figure: StepFigure = CLASSIC,
+) -> tuple[PlanStep, ...]:
+    """The Vordersatz: the home tonic STATED before the wheel spins -- the
+    fore-statement the Fortspinnung spins out of (Vordersatz -> Fortspinnung ->
+    Epilog). The SOPRANO states the subject ALONE for the first ``solo`` chords
+    (the Bach invention/prelude opening -- operator 2026-07-08: "the soprano
+    should state the subject solo"), THEN the low voice ENTERS on the tonic and
+    the cadential ``engine`` circle (the textbook I-IV-V-I frame, root-pinned in
+    engines.yaml) unfolds with the bass planted on each root -- so the
+    fore-statement both opens as a solo subject AND lands the professor's
+    root-in-the-bass foundation (C-F-G-C) the moment the bass enters. All in the
+    home key, rendered STATIC (``lead_high`` None), the Kopfmotiv riding
+    ``figure``. Prepended by the planner (full_prelude) ahead of the spun journey.
+    ``solo`` 0 opens with both voices (the bass on the downbeat).
+
+    The engine must be cadential (``spinning`` False) and open on the tonic: the
+    Vordersatz establishes home, it does not spin onward -- the same 9.1 legality
+    that lets an imitation_restate oscillation open a piece but never return
+    mid-tour."""
+    assert not engine.spinning, (
+        f"the vordersatz engine {engine.name!r} must be cadential (spinning: false) "
+        f"-- it STATES home, it does not spin onward"
+    )
+    assert engine.circle[0].degree == 1, (
+        f"the vordersatz engine {engine.name!r} must open on the tonic (degree 1) "
+        f"-- the soprano states the subject on home and the bass enters there; "
+        f"got degree {engine.circle[0].degree}"
+    )
+    assert not figure.slots or figure.moves is None, (
+        "a contour-family figure (moves set) replaces the head; the Vordersatz "
+        "states the Kopfmotiv itself, so its figure must ride the head"
+    )
+    assert solo >= 0, f"vordersatz solo chords must be >= 0, got {solo}"
+
+    def _step(step: EngineStep, is_solo: bool) -> PlanStep:
+        return PlanStep(key_pc=home.pc, mode=home.mode, step=step, intensity=intensity,
+                        lead_high=None, solo=is_solo, figure=figure, suspend=None)
+
+    # `solo` soprano-alone statements of the tonic subject, then the I-IV-V-I
+    # foundation with the bass entering on the tonic (engine.circle[0] is degree 1).
+    solo_head = tuple(_step(engine.circle[0], True) for _ in range(solo))
+    foundation = tuple(_step(s, False) for s in engine.circle)
+    return solo_head + foundation
+
+
 def compile_connector(*, connector: Connector, to_key: Key) -> tuple[PlanStep, ...]:
     """A bridge (section 4d) as PlanSteps: the connector's leaning cell once
     per mode, keys stepping ``semitones`` per cell, the LAST cell landing on

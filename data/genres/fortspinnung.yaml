@@ -20,7 +20,10 @@ metre:               [4, 4]
 # listening condition; every approved render since is at 96 (operator
 # 2026-07-05/06, the harshness arc through "best we've done so far").
 tempo:               96
-voice_count:         2
+# 2.5 voices (operator 2026-07-08): the two lines PLUS two sparse inner FILL voices
+# (2, 3) that sound only under the Vordersatz statement -- completing its triad
+# (third + voice-led fifth). The spin stays two sounding voices (the fills rest).
+voice_count:         4
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
