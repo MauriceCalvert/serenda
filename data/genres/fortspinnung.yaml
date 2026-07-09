@@ -12,7 +12,7 @@ idiom:               fortspinnung
 # finding 0124): the self-contained fortspinnung tower routed through compose()
 # so it gains dynamics, engraving and humanisation. Mirrors `prelude` for a fair
 # A/B (same performance intensity, harpsichord, 4/4, two voices).
-humanisation_intensity: 0.35
+humanisation_intensity: 0.4
 default_affect:      Full
 metre:               [4, 4]
 # Quarter-note BPM. 112 (the 2026-07-05 "felt slow" ruling, made under the old

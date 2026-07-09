@@ -27,7 +27,7 @@ HUMANISATION_TICKS_PER_WHOLE: int = 1920
 # timing shift and every dynamic deviation away from the mechanical
 # value. 1.0 is the raw model output (blatant); the default is restrained
 # so the shaping reads as a performer breathing, not a special effect.
-HUMANISATION_DEFAULT_INTENSITY: float = 0.35
+HUMANISATION_DEFAULT_INTENSITY: float = 0.4
 
 # Default playback tempo (quarter-note beats per minute) when neither the
 # genre nor the caller specifies one. A genre may set its own characteristic

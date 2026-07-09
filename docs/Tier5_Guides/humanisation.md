@@ -86,7 +86,7 @@ TWO renders: `X.mid` is the SCORE render — mechanical timing, the engraved
 surface with its composed ornament signs sounded (deterministic trill
 realisation, `output/ornament_realise.py`), no shaping — and `X.human.mid`
 is the PERFORMANCE render this guide describes (humanised timing/velocity,
-target dialect, ensemble mix). Auditions and the lab play `X.human.mid`. `HUMANISATION_DEFAULT_INTENSITY` (0.35) is the
+target dialect, ensemble mix). Auditions and the lab play `X.human.mid`. `HUMANISATION_DEFAULT_INTENSITY` (0.4) is the
 fallback when a genre omits it; `tools/humanise_midi.py --intensity`
 overrides it for standalone files.
 

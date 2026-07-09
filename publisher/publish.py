@@ -27,11 +27,11 @@ from publisher import brief_dump, flac_tags, naming, render, score_pdf
 _logger: logging.Logger = logging.getLogger("publisher")
 
 # The audition listening condition (memory: 2026-07-05), fixed for every published
-# render: Werckmeister III / A4=415 at 0.35 humanisation. The temperament + pitch
+# render: Werckmeister III / A4=415 at 0.4 humanisation. The temperament + pitch
 # and the SFZ timbre now live in the ensemble's Sforzando fx_source projects
 # (reaper.yaml), inherited by the REAPER render -- not applied here (FluidSynth
 # retired 2026-07-08).
-_PUBLISH_HUMANISATION: float = 0.35
+_PUBLISH_HUMANISATION: float = 0.4
 _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
 
 
@@ -92,7 +92,7 @@ def publish_piece(
     publishes a dry render. Returns the folder and fault counts."""
     piece_brief: dict = dict(brief_dict)
     piece_brief["seed"] = seed
-    # The published render is fixed at 0.35 humanisation (the audition
+    # The published render is fixed at 0.4 humanisation (the audition
     # condition); this only shapes the .human.mid, never the engraved surface.
     piece_brief["humanisation_intensity"] = _PUBLISH_HUMANISATION
     published_on: date = when if when is not None else date.today()

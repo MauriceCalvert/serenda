@@ -10,7 +10,7 @@
 name:                bwv1054
 occasion:            concerto
 form:                ritornello
-humanisation_intensity: 0.35
+humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2

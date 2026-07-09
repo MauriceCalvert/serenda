@@ -5,7 +5,7 @@ name:                fughetta
 occasion:            fughetta
 form:                imitative
 idiom:               dialogue
-humanisation_intensity: 0.35
+humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         2

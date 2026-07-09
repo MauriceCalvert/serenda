@@ -9,7 +9,7 @@ form:                figuration
 idiom:               broken_chord
 # Humanisation expressive intensity in [0, 1] (the one performance knob;
 # 0 = mechanical, ~1 = blatant). Mirrors `full` for a fair A/B.
-humanisation_intensity: 0.35
+humanisation_intensity: 0.4
 default_affect:      Full
 metre:               [4, 4]
 voice_count:         2

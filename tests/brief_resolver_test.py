@@ -44,7 +44,7 @@ def check_resolve_minimal_minor(dirs):
 
 def check_forced_minor_key_flips_major_affect_mode(dirs):
     """Forcing a minor home_key on a major affect must resolve mode=minor --
-    the trailing 'm' is no longer silently dropped (the §3.1 bug). Falsifiable:
+    the trailing 'm' is no longer silently dropped (the section 3.1 bug). Falsifiable:
     before the fix this returned 'major' and forced D#m yielded D# major."""
     result = resolve(
         genres_dir=dirs["genres_dir"],
@@ -117,7 +117,7 @@ def check_humanisation_intensity_from_genre_with_brief_override(dirs):
         affects_dir=dirs["affects_dir"],
         brief={"genre": "invention"},
     )
-    assert result.humanisation_intensity == 0.35
+    assert result.humanisation_intensity == 0.4
     louder = resolve(
         genres_dir=dirs["genres_dir"],
         affects_dir=dirs["affects_dir"],

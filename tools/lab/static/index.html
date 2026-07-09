@@ -224,7 +224,7 @@ canvas { width: 100%; height: 100%; display: block; border-radius: 6px;
         <span id="pos" style="font-variant-numeric:tabular-nums">–</span>
         <select id="sf2" title="Which sample bank FluidSynth renders with. Every .sf2 file dropped into serenda/fluidsynth/ appears here automatically — delete a file to remove it. Switching mid-piece re-renders and resumes in place; each (piece, bank) render is cached, so A/B-ing banks is instant after the first listen." style="width:150px"></select>
         <input type="range" id="vol" min="0" max="1" step="0.05" style="width:64px" title="Playback volume (remembered). If anything ever sounds harsh or crunchy, pull this down first — it feeds a limiter that gets more headroom at lower levels.">
-        <label style="font-size:12px; color:var(--muted)" title="Humanisation intensity for HQ playback — re-runs the performance pass on the already-composed piece (no recompose) and re-renders. 0 = mechanical, ~1 = blatant. Listen-only: find a value you like, then set it as the genre's humanisation_intensity.">hum <input type="range" id="intensity" min="0" max="1" step="0.05" value="0.35" style="width:84px"> <span id="intensityval" style="font-variant-numeric:tabular-nums">0.35</span></label>
+        <label style="font-size:12px; color:var(--muted)" title="Humanisation intensity for HQ playback — re-runs the performance pass on the already-composed piece (no recompose) and re-renders. 0 = mechanical, ~1 = blatant. Listen-only: find a value you like, then set it as the genre's humanisation_intensity.">hum <input type="range" id="intensity" min="0" max="1" step="0.05" value="0.4" style="width:84px"> <span id="intensityval" style="font-variant-numeric:tabular-nums">0.4</span></label>
         <button id="abtoggle" title="Compare two runs by ear without losing your place. Pin one run as A (button in the runs panel), select another, then this flips playback between them at the same moment in the piece. Best use: same seed, one knob apart — flip mid-phrase and the knob's effect is unmistakable." disabled>A/B</button>
       </div>
       <div class="metrics" id="metrics"></div>
@@ -933,7 +933,7 @@ function currentSf2() {
   return fonts.includes(saved) ? saved : (fonts[0] || "");
 }
 function currentIntensity() {
-  return localStorage.getItem("serenda_lab_intensity") || "0.35";
+  return localStorage.getItem("serenda_lab_intensity") || "0.4";
 }
 async function hqBuffer(ac, url) {
   if (!state.hqCache) state.hqCache = new Map();
