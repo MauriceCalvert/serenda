@@ -34,6 +34,10 @@ def main() -> int:
         tempo_bpm=int(args["tempo_bpm"]),
         total_bars=args["total_bars"],
         trace=True,
+        # The lab's intensity slider re-humanises this run from the persisted
+        # sidecar (lab_core.rehumanise_wav), so keep it -- unlike the default
+        # compose/publish output, which omits it (operator 2026-07-09).
+        write_sidecar=True,
     )
     payload: dict = {
         "compose_s": round(time.perf_counter() - t0, 2),

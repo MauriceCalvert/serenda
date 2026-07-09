@@ -195,6 +195,12 @@ def _build_parser() -> argparse.ArgumentParser:
              "render. Default on; only affects a --publish render",
     )
     parser.add_argument(
+        "--pdf", action=argparse.BooleanOptionalAction, default=True,
+        help="compile the engraved .ly to a LilyPond .pdf (default on; "
+             "--no-pdf skips it). Needs LilyPond installed; a no-op unless "
+             "notation is engraved (--annotate or SERENDA_NOTATION=1)",
+    )
+    parser.add_argument(
         "--annotate", action="store_true",
         help="engrave the piece SELF-DESCRIBING (annotation.md): the plan header, "
              "the tonal/rhetorical marks and the per-voice analysis lyric lines "

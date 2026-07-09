@@ -96,6 +96,7 @@ class ComposeResult:
     human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + target + mix)
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
+    pdf_path: Path | None = None         # LilyPond PDF of the engraved .ly (pdf=True)
     # The resolved inputs, surfaced so an edge tool (the publisher) can re-engrave
     # the SAME score with its own header/date without re-resolving the brief.
     brief:      ResolvedBrief | None = None
@@ -117,6 +118,8 @@ def compose(
     humaniser: Humaniser = REAL_HUMANISER,
     notation: bool | None = None,
     annotate: bool = False,
+    write_sidecar: bool = False,
+    pdf: bool = False,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -152,6 +155,16 @@ def compose(
     the performance pass; the default `REAL_HUMANISER` reproduces today's `.mid`,
     a test passes an `IdentityHumaniser` (base velocity, no shaping). The
     humaniser only touches the `.mid`, never the engraved `.note`.
+
+    `write_sidecar` persists the replay `X.humanise.json` beside the render.
+    Default off: the standard compose/publish output omits it (operator
+    2026-07-09). The lab opts in (it re-humanises a run at a new intensity from
+    the sidecar without recomposing); the sidecar is always built in memory to
+    drive the performance render regardless of this flag.
+
+    `pdf` compiles the engraved `.ly` to `<stem>.pdf` (LilyPond). Default off for
+    programmatic callers; the CLI defaults it on (`--no-pdf` turns it off). It is
+    a no-op unless notation is engraved (there is no `.ly` to compile otherwise).
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -248,7 +261,8 @@ def compose(
             ensemble_mix=ensemble_mix, humanise_profile=humanise_profile,
             target=target, notation=notation, note_writer=note_writer,
             mid_writer=mid_writer, humaniser=humaniser,
-            scores=scores, annotate=annotate,
+            scores=scores, annotate=annotate, write_sidecar=write_sidecar,
+            pdf=pdf,
         )
 
     trace_path: Path | None = tracer.write(output_dir)
@@ -264,6 +278,7 @@ def compose(
         trace_path=trace_path,
         musicxml_path=paths.musicxml_path,
         lilypond_path=paths.lilypond_path,
+        pdf_path=paths.pdf_path,
         brief=brief,
         scoring=scoring,
         tempo=tempo,

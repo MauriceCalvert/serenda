@@ -1,11 +1,12 @@
 """End-to-end: a composed piece engraved SELF-DESCRIBING (annotation.md S10).
 
-`compose(..., annotate=True)` must write the plan header + boundary marks +
-per-voice analysis into the ``.mxl`` and the ``.ly`` and the operator timeline
-beside them; the annotated ``.ly`` must still compile. OFF (the default), no
-timeline is written and the score is the clean urtext (also guarded byte-for-byte
-in the notation_*_test suite). The two composes are module-scoped fixtures, so
-the heavy pipeline runs once per mode.
+`compose(..., annotate=True)` must write the plan header + boundary marks into
+the ``.ly`` and the operator timeline beside it; the annotated ``.ly`` must still
+compile. The ``.mxl`` stays the clean urtext MuseScore imports even under
+annotate=True -- annotations engrave to the ``.ly`` only (operator 2026-07-09).
+OFF (the default), no timeline is written and the score is the clean urtext (also
+guarded in the notation_*_test suite). The two composes are module-scoped
+fixtures, so the heavy pipeline runs once per mode.
 """
 
 import shutil
@@ -80,14 +81,16 @@ class CheckAnnotatedEngraving:
             "right-hung (operator 2026-07-08)"
         )
 
-    def check_musicxml_carries_credits_marks_and_lyrics(self, annotated) -> None:
+    def check_musicxml_stays_clean_urtext_under_annotate(self, annotated) -> None:
+        # Annotations engrave to the .ly only; the .mxl MuseScore imports carries
+        # none of them, even with annotate=True (operator 2026-07-09).
         with zipfile.ZipFile(annotated.with_suffix(".mxl")) as archive:
             name = next(n for n in archive.namelist()
                         if n.endswith(("musicxml", ".xml")) and "META" not in n)
             xml = archive.read(name).decode("utf-8")
-        assert "<rehearsal" in xml, "boundary marks"
-        assert "Occasion invention" in xml, "the header credit lines"
-        assert '<lyric number="2"' in xml, "the Thematic lyric line"
+        assert "<rehearsal" not in xml, "no boundary marks in the .mxl"
+        assert "Occasion invention" not in xml, "no header credit lines in the .mxl"
+        assert '<lyric number="2"' not in xml, "no annotation lyric line in the .mxl"
 
     @pytest.mark.skipif(_find_lilypond() is None, reason="LilyPond not installed")
     def check_annotated_ly_compiles(self, annotated, tmp_path) -> None:

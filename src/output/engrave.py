@@ -60,7 +60,6 @@ def engrave_score(
     composed_on: str | None = None,
     plan: FormalPlan | None = None,
     scores: PieceScores | None = None,
-    annotate_musicxml: bool = False,
     annotate_lilypond: bool = False,
     timeline: bool = False,
     gen_commit: str | None = None,
@@ -72,12 +71,14 @@ def engrave_score(
     today's `yy/mm/dd`); the publisher passes "Serenda" and a Roman-month
     date. The date stays formatted at this IO edge so the core is pure (A008).
 
-    Annotation (annotation.md) is OFF by default and toggled per output:
-    `annotate_musicxml`/`annotate_lilypond` write the header + marks (+ the
-    per-voice lyric lines, MusicXML only) into that sink; `timeline` writes the
-    operator-facing `<out_stem>.timeline.txt`. Any of the three requires `plan`
-    and `scores` (the annotation is a pure function of them, S3); the annotation
-    is validated against the notes before write (S9)."""
+    The `.mxl` is ALWAYS the clean urtext score: annotations engrave to the
+    LilyPond `.ly` only, so the MusicXML MuseScore imports carries no marks or
+    analysis lyrics that would break the import (operator 2026-07-09).
+    Annotation (annotation.md) is OFF by default: `annotate_lilypond` writes the
+    plan header + boundary marks into the `.ly`; `timeline` writes the
+    operator-facing `<out_stem>.timeline.txt`. Either requires `plan` and
+    `scores` (the annotation is a pure function of them, S3); the annotation is
+    validated against the notes before write (S9)."""
     when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
@@ -89,7 +90,7 @@ def engrave_score(
     tags = resolve_layout(notes=stream, header=header, config=config)
     check_layout(notes=stream, tags=tags, header=header, config=config)
     annotation: Annotation | None = None
-    if annotate_musicxml or annotate_lilypond or timeline:
+    if annotate_lilypond or timeline:
         assert plan is not None and scores is not None, (
             "annotation needs the FormalPlan and the PieceScores (annotation.md "
             "S3); pass plan= and scores= or turn every annotation toggle off"
@@ -109,7 +110,6 @@ def engrave_score(
     write_musicxml(
         notes=stream, tags=tags, header=header, config=config,
         path=mxl_path, extended=extended,
-        annotation=annotation if annotate_musicxml else None,
     )
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,

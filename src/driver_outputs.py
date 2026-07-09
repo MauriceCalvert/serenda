@@ -25,6 +25,7 @@ from humanisation.target import RenderTarget, VoiceCurves
 from mix.ensemble import EnsembleMix
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
+from output.pdf_compile import compile_pdf
 from output.ornament_realise import realise_ornaments
 from scorer.evaluation_scorer import PieceScores
 from checker.piece_checker import PieceSection
@@ -59,13 +60,14 @@ class _RenderEvents:
 
 @dataclasses.dataclass(frozen=True)
 class _OutputPaths:
-    """The five output paths compose returns; None where the render was skipped."""
+    """The output paths compose returns; None where that render was skipped."""
 
     note_path: Path | None = None
     mid_path: Path | None = None
     human_mid_path: Path | None = None
     musicxml_path: Path | None = None
     lilypond_path: Path | None = None
+    pdf_path: Path | None = None
 
 
 def _score_render_events(
@@ -137,10 +139,11 @@ def _maybe_engrave(
 ) -> tuple[Path | None, Path | None]:
     """Publication notation (notation_output.md): the SAME composed score, engraved
     to MusicXML + LilyPond at the IO edge. Opt-in (the SERENDA_NOTATION=1 knob, or an
-    explicit caller override): the corpus paths and the byte-identity guard are
-    untouched when off. `annotate` (annotation.md) forces engraving on and writes
-    the header + marks + per-voice lyric lines into both sinks plus the operator
-    timeline (`<stem>.timeline.txt`); it is OFF by default (a clean urtext)."""
+    explicit caller override): the corpus paths are untouched when off. `annotate`
+    (annotation.md) forces engraving on and writes the plan header + boundary marks
+    into the LilyPond `.ly` plus the operator timeline (`<stem>.timeline.txt`); the
+    `.mxl` stays the clean urtext MuseScore imports (operator 2026-07-09). Annotation
+    is OFF by default (a clean urtext everywhere)."""
     engrave: bool = annotate or (NOTATION_OUTPUT if notation is None else notation)
     if not engrave:
         return None, None
@@ -148,7 +151,7 @@ def _maybe_engrave(
         notes=all_notes, grid=plan.harmonic_grid, brief=brief,
         scoring=scoring, total_bars=plan.total_bars, tempo_bpm=tempo,
         out_stem=out_stem, plan=plan, scores=scores,
-        annotate_musicxml=annotate, annotate_lilypond=annotate, timeline=annotate,
+        annotate_lilypond=annotate, timeline=annotate,
     )
     _logger.info("engraved %s and %s", musicxml_path, lilypond_path)
     return musicxml_path, lilypond_path
@@ -170,11 +173,15 @@ def _write_performance_render(
     ensemble_mix: EnsembleMix | None,
     phrase_grid: list[tuple[Fraction, Fraction, bool]],
     mid_writer: MidiWriter,
+    write_sidecar: bool,
 ) -> Path:
     """X.human.mid = the PERFORMANCE render: humanised timing/velocity, target
-    dialect (CC curves / keyswitches) and the ensemble mix. Persists the replay
-    sidecar so the lab can re-humanise at a new intensity without recomposing; the
-    dynamic curve / articulation labels are recomputed per intensity, not stored."""
+    dialect (CC curves / keyswitches) and the ensemble mix. The replay sidecar is
+    built in memory to drive this render; it is written to `X.humanise.json` only
+    when `write_sidecar` is set -- the lab opts in so it can re-humanise at a new
+    intensity without recomposing, but the default compose/publish output omits it
+    (operator 2026-07-09). The dynamic curve / articulation labels are recomputed
+    per intensity, not stored."""
     sidecar: dict = build_humanise_sidecar(
         notes=events.performed_notes,
         plan=plan,
@@ -186,9 +193,10 @@ def _write_performance_render(
         home_key=brief.home_key,
         programs=events.programs,
     )
-    (output_dir / f"{trace_name}.humanise.json").write_text(
-        json.dumps(sidecar), encoding="utf-8",
-    )
+    if write_sidecar:
+        (output_dir / f"{trace_name}.humanise.json").write_text(
+            json.dumps(sidecar), encoding="utf-8",
+        )
     human_events, labels_by_voice = (
         humanise_events_and_labels_from_sidecar(
             sidecar, brief.humanisation_intensity, humaniser=humaniser,
@@ -254,11 +262,15 @@ def _write_outputs(
     humaniser: Humaniser,
     scores: PieceScores,
     annotate: bool = False,
+    write_sidecar: bool = False,
+    pdf: bool = False,
 ) -> _OutputPaths:
     """Write every artifact for a run: the mechanical .note, the score .mid, the
     opt-in publication notation, and (when a humanise profile is given) the
-    performance .human.mid. Byte-identical to the historic inline block: same
-    derivations, same order, same writers."""
+    performance .human.mid. `write_sidecar` additionally persists the replay
+    `.humanise.json` (default off -- only the lab opts in; operator 2026-07-09).
+    `pdf` compiles the engraved `.ly` to `<stem>.pdf` (default off; the CLI turns
+    it on, `--no-pdf` off) -- a no-op when notation is not engraved (no `.ly`)."""
     output_dir.mkdir(parents=True, exist_ok=True)
     events: _RenderEvents = _score_render_events(
         all_notes=all_notes, model=model, plan=plan, scoring=scoring, bl=bl,
@@ -272,6 +284,11 @@ def _write_outputs(
         scoring=scoring, tempo=tempo, out_stem=output_dir / trace_name,
         scores=scores, annotate=annotate,
     )
+    pdf_path: Path | None = None
+    if pdf and lilypond_path is not None:
+        pdf_path = compile_pdf(
+            ly_path=lilypond_path, out_pdf=lilypond_path.with_suffix(".pdf"),
+        )
     mid_writer.write_mid(
         events=events.score_events,
         metre=brief.metre,
@@ -287,7 +304,7 @@ def _write_outputs(
             plan=plan, sections=sections, bl=bl, brief=brief, tempo=tempo,
             humanise_profile=humanise_profile, humaniser=humaniser,
             target=target, ensemble_mix=ensemble_mix, phrase_grid=phrase_grid,
-            mid_writer=mid_writer,
+            mid_writer=mid_writer, write_sidecar=write_sidecar,
         )
     _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)
     return _OutputPaths(
@@ -296,4 +313,5 @@ def _write_outputs(
         human_mid_path=human_mid_path,
         musicxml_path=musicxml_path,
         lilypond_path=lilypond_path,
+        pdf_path=pdf_path,
     )

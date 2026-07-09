@@ -9,8 +9,6 @@ import dataclasses
 from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, indent, tostring
 
-from annotation.model import Annotation
-from output import annotation_mx
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
 from output.mx_measure import (
@@ -94,8 +92,6 @@ def _build_part(
     header: ScoreHeader, geometry: BarGeometry, grand_staff: bool,
     clefs: dict[int, str], opener_indices: set[int], extended: bool,
     vacancies: dict[int, set[int]] | None = None,
-    lyrics_by_note: dict[int, tuple[tuple[str, str], ...]] | None = None,
-    marks_by_bar: dict[int, str] | None = None,
 ) -> Element:
     part: Element = Element("part", {"id": part_id})
     region_starts: dict[int, str] = {
@@ -112,8 +108,6 @@ def _build_part(
             {"number": str(bar)} | ({"implicit": "yes"} if bar == 0 else {}),
         )
         _measure_head(measure, bar, geometry, header, grand_staff, clefs, region_starts)
-        if marks_by_bar is not None and bar in marks_by_bar:
-            annotation_mx.rehearsal_direction(measure, marks_by_bar[bar], grand_staff)
         bar_indices: list[int] = [i for i, n in enumerate(notes) if n.bar == bar]
         shared: set[int] = _shared_staves(notes, tags, bar_indices)
         bar_div: int = duration_to_divisions(geometry.bar_length_of(bar))
@@ -125,7 +119,6 @@ def _build_part(
                 measure=measure, notes=notes, tags=tags, bar_indices=bar_indices,
                 voice=voice, geometry=geometry, bar=bar, grand_staff=grand_staff,
                 shared_staves=shared, degree_lyric=extended,
-                lyrics_by_note=lyrics_by_note,
             )
             assert advanced == bar_div, (
                 f"measure {bar} voice {voice} advanced {advanced} of {bar_div}"
@@ -149,15 +142,17 @@ def write_musicxml(
     config: LayoutConfig,
     path: Path,
     extended: bool = False,
-    annotation: Annotation | None = None,
 ) -> None:
     """Serialise the shared stream to a MusicXML 4.0 file at *path*: a
     compressed ``.mxl`` container when *path* ends ``.mxl``, else a plain
     ``.musicxml`` / ``.xml`` document (see output.musicxml_file.write_document).
 
-    When *annotation* is given (opt-in, annotation.md S2.1) the plan header,
-    the boundary rehearsal marks and the per-voice Thematic/Textural lyric
-    lines are written in; when None the score is the clean urtext baseline."""
+    The MusicXML is always the clean urtext score. Annotations
+    (annotation.md) engrave to the LilyPond ``.ly`` sink only, so the ``.mxl``
+    MuseScore imports carries no rehearsal marks / analysis lyrics that would
+    break the import (operator 2026-07-09). ``extended`` still opts the
+    analytical scale-degree lyric line in -- that is the score's own degree
+    channel, not annotation."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -166,10 +161,8 @@ def write_musicxml(
     )
     grand: bool = config.policy == "grand_staff"
     voices: list[int] = sorted(header.scoring.assignments)
-    lyrics_by_note, marks = annotation_mx.prepare(annotation, notes)
     root: Element = Element("score-partwise", {"version": "4.0"})
     front_matter(root, header)
-    annotation_mx.header_credits(root, annotation)
     clefs, openers = initial_clefs(notes, tags, voices, grand)
     if grand:
         root.append(_part_list(header, [("P1", "", True)]))
@@ -178,7 +171,6 @@ def write_musicxml(
             geometry=geometry, grand_staff=True, clefs=clefs,
             opener_indices=openers, extended=extended,
             vacancies=vacant_bars(notes, tags, geometry),
-            lyrics_by_note=lyrics_by_note, marks_by_bar=marks,
         ))
     else:
         names: dict[int, str] = {
@@ -192,7 +184,6 @@ def write_musicxml(
                 part_id=f"P{v + 1}", voices=[v], notes=notes, tags=tags,
                 header=header, geometry=geometry, grand_staff=False,
                 clefs={1: clefs[v]}, opener_indices=openers, extended=extended,
-                lyrics_by_note=lyrics_by_note, marks_by_bar=marks,
             ))
     indent(root)
     body: str = tostring(root, encoding="unicode")

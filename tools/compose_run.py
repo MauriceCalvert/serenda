@@ -29,6 +29,7 @@ class _SeedTask(NamedTuple):
     bars: int | None
     humanise: str | None
     annotate: bool
+    pdf: bool
 
 
 class _SeedResult(NamedTuple):
@@ -69,6 +70,7 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         total_bars=task.bars,
         humanise_profile=task.humanise,
         annotate=task.annotate,
+        pdf=task.pdf,
     )
     s = result.scores
     errors: int = sum(1 for f in result.faults if f.severity == "error")
@@ -106,7 +108,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     for seed in seeds:
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
-            reverb=args.reverb,
+            reverb=args.reverb, pdf=args.pdf,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return 0
@@ -128,7 +130,7 @@ def _run_batch(
         _SeedTask(
             brief_dict=brief_dict, seed=seed, out=args.out,
             tempo=args.tempo, bars=args.bars, humanise=humanise,
-            annotate=args.annotate,
+            annotate=args.annotate, pdf=args.pdf,
         )
         for seed in seeds
     ]

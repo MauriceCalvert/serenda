@@ -1,0 +1,70 @@
+"""Compile an engraved LilyPond ``.ly`` to a PDF at the IO edge (A008).
+
+``engrave_score`` writes the ``.ly``; this is the one place that turns it into a
+PDF, shared by the compose path (``driver_outputs``) and the publisher
+(``publisher/score_pdf``) so there is a single LilyPond-invocation implementation
+(A007). Edge IO, defensive: it throws when LilyPond is absent or the compile
+fails, with a message that names the fix.
+
+The ``.ly`` is copied into a temp dir under a plain ``score`` stem before
+compiling, so a source path carrying a ``#`` (an internal sharp home key, e.g.
+``prelude_F#_42.ly``) never reaches LilyPond -- which reads ``#`` as the Scheme
+prefix and mis-parses the filename. The destination ``out_pdf`` may carry the
+``#`` freely; it is only a file copy, never a LilyPond argument.
+"""
+
+import glob
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+_COMPILE_TIMEOUT_S: int = 180
+
+# Where a Windows LilyPond installs when it is not on PATH. Newest install wins.
+_LILYPOND_GLOBS: tuple[str, ...] = (
+    r"C:\Program Files\lilypond-*\bin\lilypond.exe",
+    r"C:\Program Files (x86)\lilypond-*\bin\lilypond.exe",
+)
+
+
+def find_lilypond() -> Path:
+    """Locate the LilyPond binary: PATH first, then the standard install glob."""
+    on_path: str | None = shutil.which("lilypond")
+    if on_path is not None:
+        return Path(on_path)
+    for pattern in _LILYPOND_GLOBS:
+        hits: list[str] = sorted(glob.glob(pattern))
+        if hits:
+            return Path(hits[-1])
+    raise AssertionError(
+        "LilyPond not found: put lilypond(.exe) on PATH or install it under "
+        r"'C:\Program Files\lilypond-*' (the PDF step needs it). Pass --no-pdf "
+        "to skip the PDF."
+    )
+
+
+def compile_pdf(*, ly_path: Path, out_pdf: Path) -> Path:
+    """Compile ``ly_path`` to ``out_pdf`` with the installed LilyPond; returns
+    ``out_pdf``. Compiles through a temp ``score`` stem (``#``-safe, see the
+    module docstring), then copies the PDF to its destination."""
+    assert ly_path.exists(), f"cannot compile a PDF: {ly_path} does not exist"
+    lilypond: Path = find_lilypond()
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        stem: Path = Path(tmp) / "score"
+        safe_ly: Path = stem.with_suffix(".ly")
+        shutil.copyfile(ly_path, safe_ly)
+        proc = subprocess.run(
+            [str(lilypond), "-dno-point-and-click", "-o", str(stem), str(safe_ly)],
+            capture_output=True,
+            text=True,
+            timeout=_COMPILE_TIMEOUT_S,
+        )
+        pdf_tmp: Path = stem.with_suffix(".pdf")
+        assert proc.returncode == 0 and pdf_tmp.exists(), (
+            f"LilyPond compile failed (exit {proc.returncode}) for {ly_path.name}: "
+            f"{proc.stderr[-600:]}"
+        )
+        shutil.copyfile(pdf_tmp, out_pdf)
+    return out_pdf

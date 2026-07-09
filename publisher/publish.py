@@ -2,10 +2,12 @@
 ``publish/NNN_Title_Key_Mode/``.
 
 The bundle carries the generator output verbatim (``.note``, ``.mid``,
-``.human.mid``, ``.humanise.json``, ``.trace``), the resolved ``.brief``, the
-Werckmeister-III / A4=415 ``.flac`` render (the audition condition, at 0.35
-humanisation), the engraved compressed ``.mxl``, and a branded LilyPond ``.pdf``
-("Serenda", Roman-month date). The ``.ly`` is compiled but not kept.
+``.human.mid``, ``.trace``), the resolved ``.brief``, the Werckmeister-III /
+A4=415 ``.flac`` render (the audition condition, at 0.35 humanisation), the
+engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
+Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
+PDF (the ``.mxl`` and timeline still ship). The replay ``.humanise.json`` is not
+bundled (operator 2026-07-09).
 
 Composition is the engine's; everything else here is edge IO (A008).
 """
@@ -84,12 +86,15 @@ def publish_piece(
     tempo: int | None = None,
     bars: int | None = None,
     reverb: bool = True,
+    pdf: bool = True,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
 ) -> Published:
     """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
     (default) renders the FLAC through the shared convolution room; ``reverb=False``
-    publishes a dry render. Returns the folder and fault counts."""
+    publishes a dry render. ``pdf`` on (default) engraves the branded LilyPond PDF;
+    ``pdf=False`` (``--no-pdf``) skips it (the ``.mxl`` and timeline still ship).
+    Returns the folder and fault counts."""
     piece_brief: dict = dict(brief_dict)
     piece_brief["seed"] = seed
     # The published render is fixed at 0.4 humanisation (the audition
@@ -141,6 +146,7 @@ def publish_piece(
             out_mxl=staging / f"{trace_name}.mxl",
             composer=_PUBLISH_COMPOSER,
             composed_on=naming.roman_date(published_on),
+            pdf=pdf,
         )
 
         index, bundle = _allocate_bundle(brief, publish_dir)

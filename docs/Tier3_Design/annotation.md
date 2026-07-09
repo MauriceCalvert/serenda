@@ -5,21 +5,24 @@ publisher). This document specifies how a generated piece is made
 *self-describing* — the compositional plan and an analysis of what the notes
 actually do, carried inside the engraved artifact and the MIDI.
 
-**Implementation (2026-07-08).** The pure package `src/annotation/` builds the
-annotation IR from the `FormalPlan` / resolved `.brief` / `PieceScores` / note
-stream (deterministic, domain-only imports); the output sinks
-(`output/annotation_mx.py`, `output/annotation_ly.py`) emit it. It is OFF by
-default and toggled per output at `engrave_score` (`annotate_musicxml`,
-`annotate_lilypond`, `timeline`); `compose --annotate` turns all three on, and
-the publish bundle always ships the operator timeline beside a clean urtext PDF.
-**Delivered:** the plan header (§4, both sinks), the operator timeline (§8), the
-Tonal + Rhetorical rehearsal marks (§5 boundaries, both sinks), the per-voice
-Thematic + Textural lyric lines (§5 spans, MusicXML), and the validator (§9,
-with reject fixtures). **Deferred, as the design stages them:** the Schematic
-layer (§5 step 5 — the planner exposes no schema instances yet); rhetorical
-section *names* (exordium…peroratio) and the Metric `hemiola` (no per-bar
-schedule in the plan); and the per-voice span text in the LilyPond PDF (the PDF
-stays the clean audition urtext — the `.mxl` and the timeline carry that detail).
+**Implementation (2026-07-08; MusicXML sink retired 2026-07-09).** The pure
+package `src/annotation/` builds the annotation IR from the `FormalPlan` /
+resolved `.brief` / `PieceScores` / note stream (deterministic, domain-only
+imports); the LilyPond sink (`output/annotation_ly.py`) emits it. It is OFF by
+default and toggled at `engrave_score` (`annotate_lilypond`, `timeline`);
+`compose --annotate` turns both on, and the publish bundle always ships the
+operator timeline beside a clean urtext PDF. **Annotations engrave to the `.ly`
+only.** The MusicXML `.mxl` is always the clean urtext: MuseScore choked on the
+in-score rehearsal marks / analysis lyrics, so the MusicXML sink was removed
+(operator 2026-07-09). **Delivered:** the plan header (§4, `.ly`), the operator
+timeline (§8), the Tonal + Rhetorical rehearsal marks (§5 boundaries, `.ly`), and
+the validator (§9, with reject fixtures). **Deferred, as the design stages
+them:** the Schematic layer (§5 step 5 — the planner exposes no schema instances
+yet); rhetorical section *names* (exordium…peroratio) and the Metric `hemiola`
+(no per-bar schedule in the plan); and the per-voice Thematic + Textural span
+text (§5 spans) in the LilyPond PDF — the PDF stays the clean audition urtext,
+and the operator timeline carries that detail. (Those span lyric lines were
+previously emitted only as MusicXML, and were retired with that sink.)
 
 All vocabulary is defined in `docs/Tier1_Normative/definitions.md`; the layered
 model is `docs/Tier1_Normative/ontology.md`. This design added the `Occasion`,
@@ -72,13 +75,14 @@ marks; MIDI gets a flat text stream.
 - **MusicXML is emitted as compressed `.mxl`** — the standard zipped MusicXML
   container (`write_musicxml` writes `.mxl` when the output path ends `.mxl`;
   `src/output/engrave.py` names the artifact `<stem>.mxl`, and the publish bundle
-  ships `<piece>.mxl`). The annotation lyric lines and rehearsal marks live inside
-  that MusicXML; unzipping the `.mxl` yields a plain `.musicxml`.
-- **Annotations are optional, per output.** They are OFF by default — an
-  unannotated urtext score is the baseline — and toggled independently for the
-  MusicXML (`.mxl`) and the PDF (LilyPond) sinks, so either backend can produce a
-  clean engraving or an annotated one without the other. This extends the existing
-  `extended` / `degree_lyric` opt-in (one flag per output), never a global switch.
+  ships `<piece>.mxl`). Unzipping the `.mxl` yields a plain `.musicxml`. The
+  `.mxl` is **always the clean urtext** — it carries no annotation, so MuseScore
+  imports it cleanly (operator 2026-07-09).
+- **Annotations engrave to the LilyPond `.ly` only, and are optional.** They are
+  OFF by default — an unannotated urtext score is the baseline — and `annotate`
+  turns the `.ly` plan header + boundary marks on. This is separate from the
+  `extended` / `degree_lyric` opt-in (the analytical scale-degree lyric, still a
+  per-output flag on both backends), never a global switch.
 
 ---
 
