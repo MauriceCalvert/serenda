@@ -61,6 +61,7 @@ def load_ensemble(name: str, *, voice_count: int) -> tuple[EnsembleBinding, Ense
         mixes=tuple(load_instrument_mix(v.mix) for v in ensemble.voices),
         pans=tuple(v.pan for v in ensemble.voices),
         sends=tuple(v.send for v in ensemble.voices),
+        levels=tuple(v.level_db for v in ensemble.voices),
         balance=ensemble.balance,
     )
     return _binding_of(ensemble), mix

@@ -11,6 +11,7 @@ invariants every construction path shares (L017).
 from dataclasses import dataclass
 from typing import Any
 
+from common.constants import DUCK_DB_MIN, LEAD_DB_MAX
 from mix.ensemble_balance import Balance, _build_balance
 from mix.instrument_mix import InstrumentMix
 
@@ -18,8 +19,18 @@ from mix.instrument_mix import InstrumentMix
 @dataclass(frozen=True)
 class EnsembleVoice:
     """One voice's binding: the COMPOSE instrument (compass), the RENDER profile /
-    mix, and its static seat (``pan`` lateral, ``send`` reverb depth). ``index``
-    is the 0-based voice slot, top to bottom (= the old ``forces[index]``)."""
+    mix, and its static seat (``pan`` lateral, ``send`` reverb depth, ``level_db``
+    loudness trim). ``index`` is the 0-based voice slot, top to bottom (= the old
+    ``forces[index]``).
+
+    ``level_db`` is the voice's STATIC loudness seat (default 0.0 = unity): where
+    the voice sits in the mix regardless of role, applied at the render edge as the
+    track's VOLPAN volume (render_mix section 5.3). It is a seat like ``pan``/``send``, NOT
+    the dynamic ``balance`` ride (section 4.4's ``level_db`` owns balance): the two compose
+    multiplicatively (a seated voice that is also ducked lands at seat + duck dB).
+    It exists because some instruments have no touch dynamic -- the Sforzando
+    harpsichord ignores note velocity -- so the only way to seat one hand gentler is
+    a track gain, not a velocity trim."""
 
     index: int
     instrument: str
@@ -27,6 +38,7 @@ class EnsembleVoice:
     mix: str
     pan: float = 0.0
     send: float = 0.0
+    level_db: float = 0.0
 
     def __post_init__(self) -> None:
         assert isinstance(self.index, int) and not isinstance(self.index, bool), (
@@ -53,6 +65,17 @@ class EnsembleVoice:
         ), f"ensemble voice {self.index}: send must be a number, got {self.send!r}"
         assert 0.0 <= self.send <= 1.0, (
             f"ensemble voice {self.index}: send {self.send} is outside [0, 1]"
+        )
+        assert isinstance(self.level_db, (int, float)) and not isinstance(
+            self.level_db, bool
+        ), (
+            f"ensemble voice {self.index}: level_db must be a number, got "
+            f"{self.level_db!r}"
+        )
+        assert DUCK_DB_MIN <= self.level_db <= LEAD_DB_MAX, (
+            f"ensemble voice {self.index}: level_db {self.level_db} is outside "
+            f"[{DUCK_DB_MIN}, {LEAD_DB_MAX}] (the mix dB envelope; negative seats "
+            f"the voice quieter)"
         )
 
 
@@ -97,14 +120,15 @@ class EnsembleBinding:
 @dataclass(frozen=True)
 class EnsembleMix:
     """The ONLY thing the render layer receives (spec section 2.1): the per-voice
-    profiles / instrument mixes / pans / sends and the balance. No
-    instrument-compass data -- those are the planner's, on ``EnsembleBinding``.
-    All tuples are voice-index-ordered."""
+    profiles / instrument mixes / pans / sends / static level seats and the
+    balance. No instrument-compass data -- those are the planner's, on
+    ``EnsembleBinding``. All tuples are voice-index-ordered."""
 
     profiles: tuple[str, ...]
     mixes: tuple[InstrumentMix, ...]
     pans: tuple[float, ...]
     sends: tuple[float, ...]
+    levels: tuple[float, ...]
     balance: Balance
 
 
@@ -139,6 +163,7 @@ def build_ensemble(data: dict, name: str) -> Ensemble:
             mix=str(rv["mix"]),
             pan=float(rv.get("pan", 0.0)),
             send=float(rv.get("send", 0.0)),
+            level_db=float(rv.get("level_db", 0.0)),
         ))
     voices.sort(key=lambda v: v.index)
     return Ensemble(

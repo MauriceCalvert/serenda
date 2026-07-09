@@ -10,6 +10,7 @@ import pytest
 from mix.ensemble import (
     EnsembleBinding,
     EnsembleMix,
+    EnsembleVoice,
     build_ensemble,
     load_ensemble,
     validate_ensemble_libraries,
@@ -70,6 +71,28 @@ def check_rejects_send_out_of_range() -> None:
         _build({"voices": [_voice(0, send=-0.1), _voice(1), _voice(2)]})
 
 
+def check_rejects_level_db_out_of_range() -> None:
+    # the static per-voice seat level is bounded to the mix dB envelope
+    # [DUCK_DB_MIN, LEAD_DB_MAX] = [-24, 6]; a faulty descriptor throws.
+    with pytest.raises(AssertionError):
+        _build({"voices": [_voice(0, level_db=-99.0), _voice(1), _voice(2)]})
+
+
+def check_rejects_bool_level_db() -> None:
+    # bool is not a number: the dataclass guard fires on direct construction (the
+    # YAML parse floats every field, as pan/send do, so a `level_db: true` there
+    # coerces to 1.0 -- the guard protects the programmatic construction path).
+    with pytest.raises(AssertionError):
+        EnsembleVoice(index=0, instrument="x", profile="y", mix="z", level_db=True)
+
+
+def check_level_db_defaults_to_unity() -> None:
+    ens = build_ensemble(data=_GOOD, name="probe")
+    assert all(v.level_db == 0.0 for v in ens.voices), (
+        "an unset level_db seats the voice at unity (0 dB)"
+    )
+
+
 def check_rejects_positive_duck_level() -> None:
     with pytest.raises(AssertionError):
         _build({"balance": {"lead": {"level_db": 0.0},
@@ -96,8 +119,8 @@ def check_binding_exposes_no_render_attribute() -> None:
         "EnsembleBinding must carry instrument stems ONLY; a render field here "
         "would break the A005 boundary"
     )
-    for forbidden in ("pan", "pans", "send", "sends", "level_db", "balance",
-                      "mix", "mixes", "profile", "profiles"):
+    for forbidden in ("pan", "pans", "send", "sends", "level_db", "levels",
+                      "balance", "mix", "mixes", "profile", "profiles"):
         assert not hasattr(EnsembleBinding(instruments=("x",)), forbidden)
 
 
@@ -107,12 +130,23 @@ def check_load_splits_into_two_surfaces() -> None:
     assert binding.instruments == ("recorder_alto", "recorder_bass")
     assert all(isinstance(m, InstrumentMix) for m in mix.mixes)
     assert mix.pans == (-0.2, 0.2)
+    # no level_db in the descriptor -> both voices seated at unity (0 dB)
+    assert mix.levels == (0.0, 0.0)
     # the render surface carries the duck treatment (M3 re-apportioned: -5 dB level
     # ride + a 6-velocity bite; the overlap-glide fills are the approved BFO accomp)
     assert mix.balance.duck.level_db == -5.0
     assert mix.balance.duck.velocity_trim == 6
     assert mix.balance.duck.fill_for("staccato", mix.mixes[1]) == Fraction(55, 100)
     assert mix.balance.duck.fill_for("legato", mix.mixes[1]) == Fraction(102, 100)
+
+
+def check_harpsichord_seats_the_bass_below_the_treble() -> None:
+    # the real harpsichord consort: the left hand (voice 1) is seated -2.5 dB under
+    # the right (operator ear-verdict 2026-07-09). Falsifiable: drop the level_db
+    # from data/ensembles/harpsichord.yaml and levels[1] returns to 0.0 == levels[0].
+    _binding, mix = load_ensemble("harpsichord", voice_count=2)
+    assert mix.levels == (0.0, -2.5)
+    assert mix.levels[1] < mix.levels[0], "the bass hand sits under the treble"
 
 
 def check_rejects_voice_count_mismatch() -> None:

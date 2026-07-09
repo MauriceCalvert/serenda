@@ -1,5 +1,40 @@
 # Completed
 
+## 2026-07-09 (22:16) — Circle-of-fifths modulating minuet (EAR-APPROVED) + gentler harpsichord left hand
+
+Two ear-approved pieces of work on s/minuet-modulating, both auditioned on the
+current house harpsichord (VCSL Flemish Full, Werckmeister III / A4=415,
+reverb-on, -3 dBFS) and APPROVED by the operator 2026-07-09.
+
+1) CIRCLE-OF-FIFTHS MINUET (env-gated SERENDA_PERIODIC_CIRCLE_OF_FIFTHS=1). The
+periodic model swaps its binary I->V || V->I spine for a CONTINUOUS modulating
+one: the gait tune spins DOWN the circle of fifths (subdominant chain) out N
+areas (SERENDA_PERIODIC_CIRCLE_STEPS, default 3) then home, ONE final PAC, NO
+interior cadences (2026-07-06 flow on the dance). Each key SEAM gets a subtle
+V->I arrival: harmonic_planner_dominant._apply_seam_tonicisation re-keys the last
+bar of each outgoing area to the incoming key's dominant (tonicise_key_seams,
+opt-in, every other genre byte-untouched). D/seed3331/24bars -> D->G->C->F->D,
+seams at bars 5/10/15/20, key_corr 0.841, 0 err/0 warn. New continuous invariant
+validator (plan_invariants.validate_periodic_continuous_invariants) + 16-test
+suite.
+
+2) GENTLER HARPSICHORD LEFT HAND (operator: "left hand a bit overpowering, a tad
+gentler"). Root cause: the keyboard audition path (reaper_render --ensemble
+harpsichord, target-less) emits NO lead/duck level ride, and the Sforzando
+harpsichord ignores velocity -- so both hands rendered at unity VOLPAN, zero
+per-voice differentiation. Fix: a NEW static per-voice `level_db` seat on the
+ensemble (sibling of pan/send), applied at the render edge as the VOLPAN volume
+(10**(db/20)). A005-safe (render-only, on EnsembleMix not EnsembleBinding).
+harpsichord.yaml voice 1 (bass) = -2.5 dB -> VOLPAN 0.7499. Threaded
+EnsembleVoice->EnsembleMix.levels->VoiceTrackSpec->_set_volpan; dB bound reuses
+the mix envelope [DUCK_DB_MIN, LEAD_DB_MAX]. Falsifiable tests: attenuation test
+(fails against the old hardcoded unity), out-of-range + bool rejection, a
+harpsichord-seat assertion. render_mix.md S5.3 updated. Blast radius: all
+keyboard genres through the harpsichord ensemble (generally-good default).
+
+Branch ff'd onto master (picked up the ritornello key_stations M006 fix + the
+Flemish-Full/reverb render pipeline). 70 targeted tests pass.
+
 ## 2026-07-09 (22:14) — ritornello: keys.py -> key_stations.py (M006 filename-uniqueness fix)
 
 Master (via the bwv1054/ritornello merge, 46c827d) shipped a SECOND `keys.py`

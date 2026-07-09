@@ -292,15 +292,19 @@ def _midi_item_node(voice: _VoiceMidi, ppq: int, length_s: float,
         close="  >")
 
 
-def _set_volpan(track: Node, pan: float) -> None:
-    """Set the track's static pan (VOLPAN, spec section 5.3): replace the existing
-    VOLPAN leaf's pan field, or insert one at unity volume. `pan` is the ensemble's
-    lateral seat in [-1, 1]; it never changes with the lead."""
-    line: str = f"    VOLPAN 1 {pan:.4f} -1 -1 1"
+def _set_volpan(track: Node, pan: float, volume: float = 1.0) -> None:
+    """Set the track's static VOLPAN seat (spec section 5.3): replace the existing
+    VOLPAN leaf's volume+pan fields, or insert one. `pan` is the ensemble's lateral
+    seat in [-1, 1]; `volume` is its static linear gain (1.0 = unity/0 dB), the
+    ensemble voice's `level_db` seat as `10**(level_db/20)`. Both are static -- they
+    never change with the lead (the dynamic role ride is the separate <VOLENV>,
+    section 5.2). BOTH the replace and insert branches must carry the volume, else a
+    prototype that already ships a VOLPAN silently stays at unity."""
+    line: str = f"    VOLPAN {volume:.4f} {pan:.4f} -1 -1 1"
     for i, child in enumerate(track.children):
         if isinstance(child, str) and child.strip().startswith("VOLPAN"):
             indent: str = child[:len(child) - len(child.lstrip())]
-            track.children[i] = f"{indent}VOLPAN 1 {pan:.4f} -1 -1 1"
+            track.children[i] = f"{indent}VOLPAN {volume:.4f} {pan:.4f} -1 -1 1"
             return
     track.children.insert(1, line)
 
@@ -309,13 +313,15 @@ def _set_volpan(track: Node, pan: float) -> None:
 class VoiceTrackSpec:
     """One voice's render-track recipe (M4): the per-voice base `prototype` (its
     fx_sources `.rpp` track, carrying that instrument's opaque plugin state), the
-    voice MIDI, the static `pan`, and the reverb `send` depth (M5)."""
+    voice MIDI, the static `pan`, the reverb `send` depth (M5), and the static
+    `level_db` loudness seat (0.0 = unity; applied as the VOLPAN volume, section 5.3)."""
 
     prototype: Node
     voice: _VoiceMidi
     pan: float
     send: float
     name: str
+    level_db: float = 0.0
 
 
 def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
@@ -334,7 +340,7 @@ def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
     track.children = [c for c in track.children
                       if not (isinstance(c, str) and c.strip().startswith("NAME"))]
     track.children.insert(0, f'    NAME "{spec.name}"')
-    _set_volpan(track, spec.pan)
+    _set_volpan(track, spec.pan, 10.0 ** (spec.level_db / 20.0))
     volenv: Node | None = _volenv_node(spec.voice.level_points, ppq, bpm)
     if volenv is not None:
         track.children.append(volenv)
@@ -583,7 +589,7 @@ def _ensemble_specs(host: "ReaperHost", ensemble_name: str, ensemble_mix,
         specs.append(VoiceTrackSpec(
             prototype=_parsed_first_track(str(rpp), cache), voice=voice_midis[i],
             pan=ensemble_mix.pans[i], send=ensemble_mix.sends[i],
-            name=f"Voice {i + 1}"))
+            level_db=ensemble_mix.levels[i], name=f"Voice {i + 1}"))
     base_path: Path = _resolve_fx(
         host.fx_source_for(ensemble_mix.mixes[indices[0]].name, ensemble_name))
     base_nodes: list[Node] = parse_rpp(base_path.read_text(encoding="utf-8"))

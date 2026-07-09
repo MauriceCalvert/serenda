@@ -70,13 +70,15 @@ def _two_voice_mid(with_cc7: bool = False) -> "mido.MidiFile":
 
 
 def _specs(mid: "mido.MidiFile", protos: list["rr.Node"],
-           pans=None, sends=None) -> list["rr.VoiceTrackSpec"]:
+           pans=None, sends=None, levels=None) -> list["rr.VoiceTrackSpec"]:
     voices = rr._voice_tracks(mid)
     mids = [rr._voice_event_lines(t) for t in voices]
     pans = pans or [0.0] * len(mids)
     sends = sends or [0.0] * len(mids)
+    levels = levels or [0.0] * len(mids)
     return [rr.VoiceTrackSpec(prototype=protos[i], voice=mids[i], pan=pans[i],
-                              send=sends[i], name=f"Voice {i + 1}")
+                              send=sends[i], level_db=levels[i],
+                              name=f"Voice {i + 1}")
             for i in range(len(mids))]
 
 
@@ -145,7 +147,20 @@ def check_cc7_becomes_a_volenv_and_is_stripped() -> None:
 def check_pan_sets_volpan() -> None:
     specs = _specs(_two_voice_mid(), [_prototype(_BASE)] * 2, pans=[-0.2, 0.2])
     project = _build(_two_voice_mid(), specs)
-    assert "VOLPAN 1 -0.2000" in project and "VOLPAN 1 0.2000" in project
+    # default level_db 0.0 -> unity volume 1.0000, pan in the second field
+    assert "VOLPAN 1.0000 -0.2000" in project and "VOLPAN 1.0000 0.2000" in project
+
+
+def check_level_db_seats_the_volpan_volume() -> None:
+    # A static per-voice level_db seats the track's VOLPAN VOLUME below unity: the
+    # ONLY lever that gentles a hand on a velocity-deaf instrument (the Sforzando
+    # harpsichord). Falsifiable: against the old hardcoded `VOLPAN 1`, or any
+    # regression that ignores level_db, the bass stays at unity and this fails.
+    specs = _specs(_two_voice_mid(), [_prototype(_BASE)] * 2, levels=[0.0, -2.5])
+    project = _build(_two_voice_mid(), specs)
+    assert "VOLPAN 1.0000 " in project, "voice 0 (0 dB) stays at unity volume"
+    # 10 ** (-2.5 / 20) = 0.7499 -- the -2.5 dB bass seat
+    assert "VOLPAN 0.7499 " in project, "voice 1 (-2.5 dB) seated below unity"
 
 
 def check_single_voice_render() -> None:

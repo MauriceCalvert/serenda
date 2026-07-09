@@ -73,6 +73,7 @@ EnsembleVoice = frozen dataclass:
     mix:        str          # stem in data/humanisation/mix/*.yaml  (RENDER, §1)
     pan:        float        # in [-1, 1]; lateral seat
     send:       float        # in [0, 1]; reverb send = depth (§5.4)
+    level_db:   float        # in [DUCK_DB_MIN, LEAD_DB_MAX]; static loudness seat (§5.3)
 
 DuckTreatment = frozen dataclass:
     level_db:      float                       # in [DUCK_DB_MIN, 0]; OWNS balance
@@ -104,8 +105,8 @@ object:
 EnsembleBinding = frozen dataclass:        # the ONLY thing the planner receives
     instruments: tuple[str, ...]           # voice index -> instrument stem
 
-EnsembleMix = frozen dataclass:            # the ONLY thing the render layer receives
-    profiles, mixes, pans, sends, balance  # no instrument-compass data
+EnsembleMix = frozen dataclass:                    # the ONLY thing the render layer receives
+    profiles, mixes, pans, sends, levels, balance  # no instrument-compass data
 ```
 
 - The planner-facing `EnsembleBinding` carries **instrument stems only** — no
@@ -129,7 +130,8 @@ EnsembleMix = frozen dataclass:            # the ONLY thing the render layer rec
   to `data/humanisation/instruments/<stem>.yaml`; every `mix` to
   `data/humanisation/mix/<stem>.yaml`. A missing file throws naming the path
   (the existing `forces:` registry-validation rule, extended to three libraries).
-- `pan` in `[-1, 1]`; `send` in `[0, 1]`; out of range throws.
+- `pan` in `[-1, 1]`; `send` in `[0, 1]`; `level_db` in `[DUCK_DB_MIN, LEAD_DB_MAX]`
+  (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
 - `balance.duck.level_db` in `[DUCK_DB_MIN, 0]`; `lead.level_db` in
   `[0, LEAD_DB_MAX]`; `velocity_trim` in `[0, MAX_TRIM]`; `ramp_ms` in
   `[0, MAX_RAMP_MS]`. `velocity_trim` near `MAX_TRIM` is legal but the working
@@ -286,10 +288,16 @@ The static `_LEAD_VOICE_CHANNEL` pin is **deleted**; the role comes from §4.
   `value = round(127 * 10**(level_db/20))` clamped `0..127`, via the existing
   `_dynamic_cc_points` machinery. CC7 only when no REAPER host is in play.
 
-### 5.3 Pan
+### 5.3 The static VOLPAN seat (pan + level)
 
-`pan` → the track's `VOLPAN` pan field in the generated `.rpp`. Static; never
-changes with the lead.
+`pan` → the track's `VOLPAN` **pan** field, and `level_db` → the track's `VOLPAN`
+**volume** field (linear `10**(level_db/20)`, `0.0 dB` = unity), in the generated
+`.rpp`. Both are **static** — they never change with the lead; the dynamic role
+ride is the separate `<VOLENV>` (§5.2), and the two **compose multiplicatively**
+(a seated voice that is also ducked lands at `seat + duck` dB). The static seat is
+the only loudness lever on a velocity-deaf instrument (the Sforzando harpsichord
+ignores note velocity, so `duck.velocity_trim` is inaudible there); it is what
+seats the harpsichord's left hand `-2.5 dB` under the right.
 
 ### 5.4 The shared reverb bus (single-instance invariant)
 
