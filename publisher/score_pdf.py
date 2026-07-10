@@ -36,11 +36,14 @@ def engrave_pdf(
     ``result`` must carry the resolved inputs (brief/scoring/tempo) the engine
     surfaces; ``composer``/``composed_on`` become the header credit and date.
 
-    The engraved PDF and ``.mxl`` stay the clean urtext the operator auditions,
-    but the bundle always ships the operator timeline (annotation.md S8): a
-    ``<out_mxl stem>.timeline.txt`` beside the MusicXML, generated from the same
-    plan/scores. It is the operator's reading-order companion for a score he
-    cannot read as notation."""
+    The engraved PDF carries the annotations (operator 2026-07-10: "annotations
+    in the pdf, not in the mxl") -- the plan header + the running boundary marks
+    (modulations, the final cadence) engrave into the ``.ly`` and so into the PDF,
+    making it a self-describing score. The ``.mxl`` stays the clean urtext (the
+    MuseScore import carries no marks or analysis lyrics -- ``write_musicxml``
+    never receives the annotation). The bundle also ships the operator timeline
+    (annotation.md S8): a ``<out_mxl stem>.timeline.txt`` beside the MusicXML, the
+    reading-order companion for a score the operator cannot read as notation."""
     assert result.brief is not None and result.scoring is not None and result.tempo is not None, (
         "publish PDF needs a ComposeResult carrying brief/scoring/tempo; "
         "compose() populates them"
@@ -60,7 +63,8 @@ def engrave_pdf(
             composed_on=composed_on,
             plan=result.plan,
             scores=result.scores,
-            timeline=True,          # the operator companion; PDF/MXL stay clean
+            annotate_lilypond=True,  # annotations engrave into the PDF (.ly)...
+            timeline=True,           # ...the MXL stays clean; +the reading companion
         )
         shutil.copyfile(mxl_path, out_mxl)
         timeline_tmp: Path = stem.parent / f"{stem.name}.timeline.txt"
