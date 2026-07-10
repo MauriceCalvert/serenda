@@ -12,6 +12,14 @@ operator's ear verdict for this fuller texture (the inner fill tones mask the ba
 so it needs less trim than the 2-voice -6.0). Re-rendered A/43 + C: operator
 approved (-3 dB good; commit & integrate everything).
 
+## 2026-07-10 (14:20) — Retire scalar instrument_profile; per-voice leap+breath from the instrument YAML
+
+Operator report: a florence (recorder+viol) minuet's .brief said instrument_profile.name: harpsichord, and its max_leap/requires_rest/breath_unit were genre-authored keyboard defaults. Retired the scalar InstrumentProfile (finding 0149).
+
+Physical facts now live per voice in the instrument YAML actuator: 16 wind instruments gained requires_rest+breath_unit; Instrument/VoiceCapability carry them (leap was already physical_max_leap). Breath enforced by forces.breath.apply_breaths (deterministic pass that releases a note early to open a rest when a wind line overruns breath_unit); physical leap enforced by the checker's new physical_leap fault (keyed to VoiceCapability.max_leap, inert on real instruments, rejecting fixture). Annotation header Instrument row now reads the binding (florence / forces consort / harpsichord), never a mislabel; .brief no longer carries an instrument_profile block.
+
+M008 split: _capability_fields -> driver_capability.py; _validate_breath extracted in the schema loader. Docs updated (grammar, domain, brief_resolver, playability S10, annotation, planner_architecture, subject_architecture, Tier3 examples). Tests green (318 + 160 targeted); lawcheck clean on all touched src. Ear-gated: rendered to D:\Downloads\minuet_florence_breath\ for audition before merge.
+
 ## 2026-07-10 (14:13) — Vordersatz voice-leading debt closed (broken-bass + fill parallels; #0141)
 
 Closed the fortspinnung Vordersatz voice-leading debt (2 defects surfaced by a

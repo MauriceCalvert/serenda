@@ -1,6 +1,6 @@
 """Mutation fixtures for the piece-level checker (acceptance criterion 2).
 
-Every check ships with at least one fixture it must REJECT — a checker
+Every check ships with at least one fixture it must REJECT -- a checker
 that has never failed proves nothing. The clean fixture must produce
 zero faults; each mutation flips exactly one property and must produce
 at least one fault of the right kind.
@@ -37,12 +37,12 @@ def _kinds(faults: list[PieceFault]) -> set[str]:
 
 
 # ---------------------------------------------------------------------------
-# Clean fixture — one bar of note-against-note consonances in C
+# Clean fixture -- one bar of note-against-note consonances in C
 # ---------------------------------------------------------------------------
 
 
 def _clean_bar() -> list[Note]:
-    """Upper: C5 B4 A4 G4 / lower: E4 G4 F4 E4 — thirds and sixths,
+    """Upper: C5 B4 A4 G4 / lower: E4 G4 F4 E4 -- thirds and sixths,
     contrary or oblique into every perfect-free pair."""
     upper: list[Note] = [
         _n(72, Fraction(0), Q, 0),
@@ -103,13 +103,13 @@ def check_rejects_parallels_hidden_from_attack_only_checking() -> None:
     lower: F4(0, 1/2)                G4(1/2, 1/4)
 
     Common offsets: 0, 1/4, 1/2. At 1/4 the lower voice does not
-    attack — it sustains F4 under the upper's C5, sounding a perfect
+    attack -- it sustains F4 under the upper's C5, sounding a perfect
     fifth. At 1/2 both voices have moved (C5->D5, F4->G4) into another
     perfect fifth: parallel fifths between adjacent common offsets
     1/4 -> 1/2. An attack-point checker pairs the lower voice's attacks
     (0 and 1/2) and never sees the fifth at 1/4 at all.
 
-    (The fixture also contains a B4/F4 tritone on beat 1 — a separate
+    (The fixture also contains a B4/F4 tritone on beat 1 -- a separate
     unprepared_dissonance fault; this test asserts only on the
     parallel_perfect kind.)
     """
@@ -165,7 +165,7 @@ def check_find_pair_parallels_catches_sustain_masked_case() -> None:
 
 
 def check_find_pair_parallels_accepts_clean_pair() -> None:
-    """Thirds and sixths in contrary/oblique motion — no parallel."""
+    """Thirds and sixths in contrary/oblique motion -- no parallel."""
     upper: list[Note] = _clean_bar()[:4]
     lower: list[Note] = _clean_bar()[4:]
     faults: list[PieceFault] = _find_pair_parallels(a_notes=upper, b_notes=lower)
@@ -177,7 +177,7 @@ def check_accepts_oblique_motion_into_fifth() -> None:
     notes: list[Note] = [
         _n(72, Fraction(0), Q, 0),   # C5
         _n(74, Q, Q, 0),             # D5 (P5 over the sustained G4? no: D5/G4 = 7)
-        _n(67, Fraction(0), H, 1),   # G4 sustains: C5/G4=5 then D5/G4=7 — oblique
+        _n(67, Fraction(0), H, 1),   # G4 sustains: C5/G4=5 then D5/G4=7 -- oblique
     ]
     faults: list[PieceFault] = _check_piece(notes=notes, metre=METRE)
     assert "parallel_perfect" not in _kinds(faults), f"Oblique flagged: {faults}"
@@ -185,8 +185,8 @@ def check_accepts_oblique_motion_into_fifth() -> None:
 
 # ---------------------------------------------------------------------------
 # The simultaneous-pair applicator (Strasheela ForSimultaneousPairs,
-# docs/Tier3_Design/strasheela.md §2.3). The context selection — which
-# pairs, which common offsets — lives here for every vertical rule.
+# docs/Tier3_Design/strasheela.md S2.3). The context selection -- which
+# pairs, which common offsets -- lives here for every vertical rule.
 # ---------------------------------------------------------------------------
 
 
@@ -194,7 +194,7 @@ def check_applicator_visits_sustain_masked_offset() -> None:
     """The applicator's falsifiable obligation: it must hand a rule the
     common offset where only ONE voice attacks (the sustaining voice's
     non-attack point). If it ever reverted to attack-only sampling the
-    sustain offset 1/4 would vanish and this fails — the #0023/#0028 leak.
+    sustain offset 1/4 would vanish and this fails -- the #0023/#0028 leak.
 
     upper: B4(0) C5(1/4) D5(1/2); lower: F4(0, held to 1/2) G4(1/2)."""
     by_voice: dict[int, list[Note]] = {
@@ -216,7 +216,7 @@ def check_applicator_visits_sustain_masked_offset() -> None:
 
 def check_applicator_dedups_voice_pairs_canonical_first() -> None:
     """Each unordered voice pair is visited once, higher voice (lower
-    index) canonical-first — the de-dup three sites used to restate."""
+    index) canonical-first -- the de-dup three sites used to restate."""
     by_voice: dict[int, list[Note]] = {
         0: [_n(72, Fraction(0), Q, 0)],
         1: [_n(67, Fraction(0), Q, 1)],
@@ -261,7 +261,7 @@ def check_accepts_suspension_resolving_down() -> None:
 
     beat 1: C5/E4 (m6 ok). lower: E4(0, 1/2) D4(1/2, 1/4) E4(3/4, 1/4)
     upper: C5(0, 3/4) B4(3/4, 1/4)
-    beat 3 (1/2): C5 sustained over D4: interval 10 (m7) — dissonant,
+    beat 3 (1/2): C5 sustained over D4: interval 10 (m7) -- dissonant,
     upper sustains and resolves DOWN by step at 3/4. Legal suspension.
     """
     notes: list[Note] = [
@@ -278,11 +278,11 @@ def check_accepts_suspension_resolving_down() -> None:
 
 
 def check_rejects_suspension_resolving_up() -> None:
-    """Same shape but the held note resolves UP — R015: suspensions
+    """Same shape but the held note resolves UP -- R015: suspensions
     resolve downward by step, no exception."""
     notes: list[Note] = [
         _n(72, Fraction(0), Q * 3, 0),  # C5 held through beat 3
-        _n(74, Q * 3, Q, 0),            # resolves UP to D5 — illegal
+        _n(74, Q * 3, Q, 0),            # resolves UP to D5 -- illegal
         _n(64, Fraction(0), H, 1),
         _n(62, H, Q, 1),                # D4 under held C5: m7
         _n(66, Q * 3, Q, 1),            # F#4 (D5/F#4 = m6, consonant arrival)
@@ -295,7 +295,7 @@ def check_rejects_suspension_resolving_up() -> None:
 
 def check_accepts_accented_passing_tone() -> None:
     """Upper walks D5-C5-B4 by step; C5 lands on beat 3 over D4 (m7)
-    approached and left by step — legal accented passing tone."""
+    approached and left by step -- legal accented passing tone."""
     notes: list[Note] = [
         _n(74, Fraction(0), H, 0),   # D5 over D4: octave... use F4 below
         _n(72, H, Q, 0),             # C5 on beat 3
@@ -313,7 +313,7 @@ def check_accepts_sub_eighth_figuration_on_strong_beat() -> None:
     """A semiquaver clashing on a strong beat is melodic figuration, not a
     structural vertical, and must NOT be flagged (figuration gate).
 
-    Upper LEAPS into G4 on beat 3 (a 1/16) and leaps away to B4 — so the
+    Upper LEAPS into G4 on beat 3 (a 1/16) and leaps away to B4 -- so the
     accented-passing exemption does NOT apply: only the duration gate can
     spare it. G4 over the held A3 is a m7. Compare
     `check_rejects_leapt_into_strong_beat_dissonance`, identical in shape
@@ -380,7 +380,7 @@ def check_accepts_neighbour_tone_weak_second() -> None:
 
 def check_strong_beat_second_is_not_an_exposed_second() -> None:
     """The exposed_second guard is the WEAK-beat complement of the strong-beat
-    dissonance check — they must never double-flag. A leap-isolated 2nd on a
+    dissonance check -- they must never double-flag. A leap-isolated 2nd on a
     STRONG beat is an unprepared_dissonance, not an exposed_second."""
     notes: list[Note] = [
         _n(72, Fraction(0), H, 0),       # C5 over E4: m6 on beat 1
@@ -724,7 +724,7 @@ def check_crossing_exempt_section_stays_silent() -> None:
 def check_persistent_crossing_on_shared_body_still_flagged() -> None:
     """#0103: the SAME persistent crossing as check_persistent_crossing_flagged,
     but with both voices declared on one physical body (a keyboard's two hands).
-    Crossing loses hand identity (#0015) — the rule must still fire, so the
+    Crossing loses hand identity (#0015) -- the rule must still fire, so the
     topology scoping does not gut the keyboard case."""
     notes: list[Note] = [
         _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
@@ -744,7 +744,7 @@ def check_persistent_crossing_on_distinct_bodies_silent() -> None:
     on a consort. The two voices ride distinct physical bodies (recorder alto
     vs tenor), where register inversion is idiomatic counterpoint, not a lost
     hand identity. Falsifiable contrast: identical notes to
-    check_persistent_crossing_flagged (which fires with no topology) — only the
+    check_persistent_crossing_flagged (which fires with no topology) -- only the
     body topology differs, and it flips the verdict to silent."""
     notes: list[Note] = [
         _n(60, Fraction(0), H, 0), _n(62, H, H, 0),      # C4 D4
@@ -757,3 +757,41 @@ def check_persistent_crossing_on_distinct_bodies_silent() -> None:
     assert "voice_crossing" not in _kinds(faults), (
         f"distinct-body (consort) crossing must be silent (#0103): {faults}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Physical leap: a move beyond the carrying actuator's max_leap is unplayable
+# ---------------------------------------------------------------------------
+
+
+def check_rejects_leap_beyond_physical_ceiling() -> None:
+    """A 13-semitone move (minor ninth) on a voice whose instrument tops out at
+    an octave (12) is unplayable -- a physical_leap fault."""
+    notes: list[Note] = [_n(60, Fraction(0), Q, 0), _n(73, Q, Q, 0)]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_ranges={0: (21, 108)},
+        voice_max_leap={0: 12},
+    )
+    assert "physical_leap" in _kinds(faults), _kinds(faults)
+
+
+def check_leap_at_physical_ceiling_is_clean() -> None:
+    """An octave leap (12) exactly at the ceiling is playable -- no fault.
+    Falsifiable contrast to the rejection above: only the interval differs."""
+    notes: list[Note] = [_n(60, Fraction(0), Q, 0), _n(72, Q, Q, 0)]
+    faults = _check_piece(
+        notes=notes, metre=METRE,
+        voice_ranges={0: (21, 108)},
+        voice_max_leap={0: 12},
+    )
+    assert "physical_leap" not in _kinds(faults), _kinds(faults)
+
+
+def check_physical_leap_silent_without_a_ceiling() -> None:
+    """No declared ceiling (voice_max_leap omitted): the check is silent even on
+    a three-octave leap, so partial fixtures and the keyboard corpus are
+    unchanged."""
+    notes: list[Note] = [_n(48, Fraction(0), Q, 0), _n(84, Q, Q, 0)]
+    faults = _check_piece(notes=notes, metre=METRE, voice_ranges={0: (21, 108)})
+    assert "physical_leap" not in _kinds(faults), _kinds(faults)

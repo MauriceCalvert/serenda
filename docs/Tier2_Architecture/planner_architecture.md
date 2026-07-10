@@ -36,7 +36,7 @@ belongs to exactly one region.
 - `ResolvedBrief` — all compositional parameters resolved from the
   genre file and affect file, including: genre, affect, mode, home_key,
   subject_key_path, answer_interval, metre, voice_count, scope,
-  instrument_profile, seed, and the full interval vocabulary and
+  forces/ensemble, seed, and the full interval vocabulary and
   rhythmic archetype. Produced by `brief_resolver.resolve()`.
 
 - `GeneratedSubjectPair` — the subject, answer, counter-subject(s),

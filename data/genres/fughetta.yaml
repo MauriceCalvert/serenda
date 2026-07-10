@@ -25,8 +25,3 @@ development_journey_major: [V, vi]
 development_journey_minor: [III, v]
 
 archetype_bias: [scalar, triadic, compound]
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

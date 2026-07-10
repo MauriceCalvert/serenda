@@ -34,8 +34,3 @@ opening_octave:      4
 # development_journey_* labels feed only the inert subject_key_path placeholder.
 development_journey_major: [V]
 development_journey_minor: [v]
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

@@ -245,10 +245,8 @@ free_panel:
 panel_keys_major:    [I, V, I, IV, I]
 panel_keys_minor:    [i, III, i, v, i]
 
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false
+# instrument_profile retired (2026-07-10): a genre authors no instrument
+# profile; physical leap + breath come from the instrument YAML.
 ```
 
 ---

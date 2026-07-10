@@ -13,5 +13,9 @@ actuators:
     range: [57, 84]
     max_simultaneous: 1
     max_leap: 12
+    # Lip-blown: a shorter breath span than the recorders/oboes (whole-note
+    # units). See forces/breath.py.
+    requires_rest: true
+    breath_unit: "3/2"
     reach:
       method: monophonic

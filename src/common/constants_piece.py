@@ -48,6 +48,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "cross_relation",         # R014 class 4 (v1_3_plan item 6)
     "voice_crossing",         # L004, persistent, outside exemptions
     "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
+    "physical_leap",          # melodic leap beyond the instrument's actuator max_leap
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -62,6 +63,7 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "range",
     "section_boundary",
     "unwarranted_chromatic",
+    "physical_leap",    # a leap the carrying actuator cannot make is unplayable
 })
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "spacing",
