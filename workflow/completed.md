@@ -1,5 +1,41 @@
 # Completed
 
+## 2026-07-10 (12:01) — Corpus full re-extraction + missing reference tables
+
+Fixed two bugs in the baroque corpus extraction and re-extracted the 7
+contemporaries (Handel, Vivaldi, Telemann, Purcell, Pachelbel, Corelli, Rameau)
+from all.db at full depth.
+
+Bug 1 (reported): build_baroque capped every piece at 128 notes (build_subset's
+ROW_NUMBER window). bach/scarlatti are dedicated full DBs, so only the 7
+contemporaries were truncated -- whole-piece analysis (build_samples --full)
+was impossible for them.
+
+Bug 2 (operator: "add the missing tables"): build_subset never copied the global
+lookup tables tScale/tInstrument/tComposer. ensure_vpiece backfilled them FROM
+bach.db, but bach.db's own tComposer is a truncated 2788-row table missing
+Handel's composer id 2821 -- so the installed DBs had a DANGLING composer link
+(join -> empty Surname).
+
+Fix (branch s/corpus-full-extract):
+- build_subset: copies the 3 global tables WHOLE from the extraction source;
+  n_notes=None => full extract (no cap); recreates explicit indexes so large
+  full DBs stay queryable. New falsifiable test build_mini_test.py (6 checks).
+- build_baroque: defaults to full pieces (--notes now optional).
+- ensure_vpiece: docstring updated -- its job is now the canonical vNote/vPiece
+  views; table-backfill is a no-op for current extracts.
+- Doc drift fixed in samples/README.md and gesture_design.md.
+
+Re-extraction: build_baroque (full) -> setmetadata -> ensure_vpiece, built in a
+temp dir, verified, then swapped into gestures/corpus (old DBs backed up to
+scratchpad). All 7 installed DBs: integrity_check ok, full note counts (Handel
+64k->1.33M, max 31094/piece), tComposer=2952 (full), composer resolves, vPiece
+populated. End-to-end: build_samples --full extracted Corelli "La Folia" at 6872
+notes (was 128) with instruments/key resolved.
+
+Tests: build_mini/ensure_vpiece/build_samples/corpus_normalise (18) pass;
+lawcheck clean on all edited governed files.
+
 ## 2026-07-09 (23:55) — Per-instrument articulation ungated for Sforzando renders + florence recorder/viol tuning
 
 Branch s/publish-outputs. Operator ear-feedback on the florence minuet: "the
