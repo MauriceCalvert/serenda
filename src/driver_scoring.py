@@ -185,20 +185,46 @@ def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
     )
 
 
+def _instrument_actuator_count(name: str) -> int:
+    """How many actuators the instrument file declares -- 1 for a monophonic
+    consort voice (recorder, viol), 2 for the harpsichord's two hands."""
+    path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
+    assert path.exists(), (
+        f"ensemble names instrument {name!r} but {path} does not exist"
+    )
+    with path.open(encoding="utf-8") as fh:
+        data: dict = yaml.safe_load(fh)
+    return len(data["actuators"])
+
+
 def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
     """Score a consort from an ensemble's PLANNER-facing binding (render_mix spec
     section 2.1). The binding carries instrument stems only -- exactly the map
-    `forces:` already used -- so this delegates to `scoring_from_forces` and the
-    Scoring (and thus the engraved .note) is byte-identical to the equivalent
-    `forces:` genre. The `isinstance` gate is the machine-enforced A005 boundary:
-    a render-bearing `EnsembleMix` can never reach the scoring pass (spec row 3)."""
+    `forces:` already used -- so a MONOPHONIC consort (recorders, viols) delegates
+    to `scoring_from_forces` and the Scoring (and thus the engraved .note) is
+    byte-identical to the equivalent `forces:` genre. A KEYBOARD ensemble instead
+    names ONE multi-actuator instrument (the harpsichord's two hands) for every
+    voice: those actuators are hands, not monophonic forces, so it scores through
+    the keyboard pair (`harpsichord_scoring`) -- the same scoring the keyboard
+    genres get with no ensemble at all -- which is what lets a keyboard genre
+    publish through the harpsichord fx_source (reaper.yaml). The `isinstance` gate
+    is the machine-enforced A005 boundary: a render-bearing `EnsembleMix` can never
+    reach the scoring pass (spec row 3)."""
     assert isinstance(binding, EnsembleBinding), (
         f"scoring_from_ensemble takes the planner-facing EnsembleBinding, not "
         f"{type(binding).__name__}; the loader split keeps render fields "
         f"(level_db, pan, mix...) out of scoring so they cannot perturb the "
         f"engraved octave/compass decisions (A005 boundary)"
     )
-    return scoring_from_forces(binding.instruments)
+    instruments: tuple[str, ...] = binding.instruments
+    if len(set(instruments)) == 1 and _instrument_actuator_count(instruments[0]) > 1:
+        assert instruments[0] == "harpsichord", (
+            f"the only multi-actuator keyboard is 'harpsichord'; ensemble binds "
+            f"every voice to {instruments[0]!r} -- add a keyboard scorer for it "
+            f"before publishing through it"
+        )
+        return harpsichord_scoring(voice_count=len(instruments))
+    return scoring_from_forces(instruments)
 
 
 def _assert_profiles_match(*, ensemble_mix: EnsembleMix, profile: str | None) -> None:
