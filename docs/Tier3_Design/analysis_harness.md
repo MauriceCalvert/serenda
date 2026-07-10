@@ -491,6 +491,11 @@ land and the operator ratifies the schema (§10).
 
 ## 10. Open decisions for the operator
 
+**Ratified 2026-07-10 (operator): all three recommendations adopted** — `analysis/`
+package home; `src/grammar/` engine built now and proven by re-homing ritornello; one
+superset feature table with work-set-declared voice roles. The decisions are kept below
+as the record.
+
 1. **Package home.** `analysis/` (new top-level, recommended — analysis is a distinct
    lifecycle from gesture-vocab mining) vs. `gestures/analyse/` (co-locate all
    corpus-reading code under the existing sub-project). *Recommend `analysis/`.*

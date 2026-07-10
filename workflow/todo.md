@@ -261,3 +261,19 @@ mantissas + map inf/nan in _fmt_float; casefold the scope predicate (re-derive
 the ROOT-relative path from the resolved on-disk Path); assert math.isfinite in
 to_widget_model. Each fix ships a falsifiable rejecting fixture. Full write-up
 was finding #0109 (recover from git history if reactivated).
+
+## Analysis harness build (docs/Tier3_Design/analysis_harness.md, opened 2026-07-10)
+
+The A-E harness + `banalyser` skill (operator: "build it", S10 ratified 2026-07-10:
+`analysis/` package home; `src/grammar/` engine built now, proven by re-homing
+ritornello; one superset feature table with work-set-declared voice roles). Phase A
+(`analysis/corpus_reader.py` + `analysis/worksets.py` + descriptors + tests) built &
+green; B-D pending; E is the `src/grammar/` decomposition (checkpoint before it
+touches `src/`).
+
+- **DRY debt (Phase A).** `analysis/corpus_reader.py` duplicates the note/meta SQL of
+  `gestures/tools/build_samples.py` (`_load_notes`/`_load_meta`) -- the `.note` read
+  convention. Converge both onto ONE reader that lives in `gestures/` (so `gestures/`
+  -> it and `analysis/` -> `gestures/` -> it both hold, respecting A009), once the
+  harness is proven. Until then the two MUST NOT diverge the ORDER BY
+  `(rawOffset, -midiNote, rawDuration)` or the values (quantised Offset/Duration).

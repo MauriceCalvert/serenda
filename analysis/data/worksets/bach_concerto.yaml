@@ -1,0 +1,6 @@
+# The seven Bach concerto-allegro first movements dissected in the BWV1054 pass
+# (docs/Tier3_Design/bwv1054_analysis/profile_*.md). An ad-hoc set: explicit
+# piece ids in bach.db, so index = the id (no regex family, no dedup).
+name: bach_concerto
+db: bach.db
+pieces: [1241, 1249, 1252, 1257, 1260, 1264, 1697]
