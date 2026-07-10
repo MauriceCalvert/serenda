@@ -1,5 +1,29 @@
 # Completed
 
+## 2026-07-10 (13:14) — No reprises: the dance is performed once (render matches the score)
+
+Operator ruling 2026-07-10: "no reprises." Reverses the earlier "the repeat is
+what makes the binary form audible" design.
+
+The periodic (dance) model was the ONLY producer of reprises: binary returned
+[(1, mid), (mid+1, total)], so per A004 the .mid/FLAC sounded ||: A :||: B :||
+at TWICE the length of the engraved score -- and the notation writers draw no
+repeat barline, so nothing in the score showed the repeat (the render/score
+mismatch flagged on the published circle-of-fifths minuet).
+
+Fix: periodic.reprise_bars now returns [] -- the dance is performed once, like
+the through-composed imitative/figuration/variation models, so .mid/FLAC =
+.note = .mxl = .pdf. Verified: a normal binary minuet (C/3331) now reports
+reprise_bars == [].
+
+The _expand_reprises / _expand_reprise_labels A004 machinery is KEPT (now inert,
+every reprise list empty) -- the sanctioned repeat mechanism if repeats ever
+return WITH proper repeat-barline engraving; still unit-tested directly.
+
+Tests: periodic_test updated (every model performs once; the minuet .mid now
+EQUALS the composed span, falsifiable against the old 2x); 60 reprise-touching
+tests pass (periodic, variation, circle, perf-render label machinery).
+
 ## 2026-07-10 (13:04) — Publish circle-of-fifths minuet (florence): keyboard scoring, PDF annotations, reprise fix
 
 Published the circle-of-fifths modulating minuet through the florence consort

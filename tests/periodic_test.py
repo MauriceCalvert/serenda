@@ -133,17 +133,18 @@ def check_minuet_composes_symmetric_binary(dirs):
     assert not errors, f"minuet has hard faults: {[(f.kind, f.detail) for f in errors]}"
 
 
-def check_periodic_reprises_are_the_two_halves():
-    """The binary halves are returned as the repeated sections; the
-    through-composed models repeat nothing."""
+def check_periodic_performs_once_no_reprises():
+    """The dance is performed ONCE -- no reprises (operator 2026-07-10): the
+    render matches the each-section-once engraved score, since the notation
+    writers draw no repeat barline. Falsifiable: the pre-ruling binary dance
+    returned its two halves [(1, 8), (9, 16)]; every model now performs once."""
     from composition_model import MODELS
 
     class _Plan:
         total_bars = 16
-    assert get_model("periodic").reprise_bars(plan=_Plan()) == [(1, 8), (9, 16)]
-    for name in ("imitative", "figuration"):
+    for name in ("periodic", "imitative", "figuration", "variation"):
         assert MODELS[name].reprise_bars(plan=_Plan()) == [], (
-            f"{name} must perform once (no repeats)"
+            f"{name} must perform once (no reprises)"
         )
 
 
@@ -172,10 +173,11 @@ def check_reprise_expander_realises_A_A_B_B():
     assert _expand_reprises(events=evs, reprises=[], bar_length=Fraction(1)) == evs
 
 
-def check_minuet_mid_is_repeated_but_note_is_not(dirs, tmp_path):
-    """A004: the .mid sounds each half twice (binary repeat), the .note (the
-    composition) is each-half-once. Falsifiable: without the reprise
-    expansion the .mid would be the same length as the .note's span."""
+def check_minuet_performed_once_mid_matches_note(dirs, tmp_path):
+    """No reprises (operator 2026-07-10): the minuet is performed ONCE, so the
+    .mid spans the SAME length as the composed .note -- render and engraved score
+    agree. Falsifiable: the pre-ruling binary repeat made the .mid twice the
+    composed span (2 x here would trip the equality)."""
     import mido
 
     from driver import compose
@@ -193,12 +195,11 @@ def check_minuet_mid_is_repeated_but_note_is_not(dirs, tmp_path):
     composed_quarters = float(
         max(n.onset + n.duration for n in r.notes)
     ) * 4
-    # A004: the two equal halves are each repeated => the .mid is TWICE the
-    # composed span, whatever the metre. Without _expand_reprises the .mid would
-    # equal the composed span (the falsifying case).
-    assert abs(mid_quarters - 2 * composed_quarters) < 4.0, (
-        f"performance {mid_quarters:.1f} quarters != 2 x composed "
-        f"{composed_quarters:.1f}"
+    # Performed once => the .mid EQUALS the composed span (no reprise doubling).
+    # The pre-ruling binary repeat would make it 2x -- the falsifying case.
+    assert abs(mid_quarters - composed_quarters) < 4.0, (
+        f"performance {mid_quarters:.1f} quarters != composed "
+        f"{composed_quarters:.1f} (a reprise slipped back in?)"
     )
 
 
