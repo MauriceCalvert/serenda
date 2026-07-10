@@ -1,5 +1,41 @@
 # Completed
 
+## 2026-07-10 (13:04) — Publish circle-of-fifths minuet (florence): keyboard scoring, PDF annotations, reprise fix
+
+Published the circle-of-fifths modulating minuet through the florence consort
+(alto recorder + bass viol). Three fixes were needed along the way, all in this
+worktree; all integrated to master this close-out.
+
+1. fix(publish) driver_scoring.scoring_from_ensemble: a KEYBOARD ensemble (one
+   multi-actuator instrument -- the harpsichord's two hands -- bound to every
+   voice) was routed through scoring_from_forces, which rejects a 2-actuator
+   instrument, so NO keyboard genre could publish. Now a single multi-actuator
+   binding scores through harpsichord_scoring (the keyboard pair). +test
+   (keyboard_ensemble_scoring_test.py, falsifiable both ways).
+
+2. feat(publish) score_pdf.engrave_pdf: annotations now engrave into the PDF
+   (annotate_lilypond=True) -- plan header + running modulation marks + final PAC
+   -- while the MXL stays clean urtext (operator 2026-07-10: "annotations in the
+   pdf, not in the mxl"). Verified: PDF Mod x4 + Occasion/Form/Idiom/PAC; MXL 0
+   annotation hits.
+
+3. fix(periodic) reprise_bars: the circle-of-fifths minuet returned a whole-piece
+   reprise [(1,total)], so per A004 the .mid/FLAC doubled to 50 bars while the
+   engraved score stayed 25 -- and the notation writers draw no repeat barline, so
+   the render was twice the score with nothing to show it ("bug the size of
+   texas", operator 2026-07-10). The modulating tour is through-composed, so it
+   now takes NO reprise -- .note = .mid = FLAC = MXL = PDF = 25 bars. Test updated.
+
+Delivered: publish/ bundle (renamed minuet_circle-of-fifths_D) -> D:/Downloads/
+minuet_circle-of-fifths_D/ (FLAC ~35s recorder+viol, PDF with annotations, clean
+MXL, .note/.mid/.human.mid/.brief/.timeline.txt/.trace). 0 errors; 12 spacing
+warnings (recorder-over-viol wide gap, benign). Targeted tests: 34 pass (circle
+15, publisher 17, keyboard-scoring 2).
+
+KNOWN GAP (not fixed): the notation writers emit no repeat barlines at all, so
+every BINARY minuet's .mid is 2x its engraved score (||: A :||: B :||) with no
+repeat sign in the PDF/MXL. Belongs in the LilyPond/MusicXML renderer work.
+
 ## 2026-07-10 (12:01) — Corpus full re-extraction + missing reference tables
 
 Fixed two bugs in the baroque corpus extraction and re-extracted the 7

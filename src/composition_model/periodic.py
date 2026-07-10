@@ -523,9 +523,14 @@ class PeriodicModel(CompositionModel):
         # ear (it was the missing fairness ingredient in the first Probe-1
         # render, where an identical figuration surface masked the form).
         if PERIODIC_CIRCLE_OF_FIFTHS:
-            # The modulating tour has no medial cadence to split into halves; it
-            # is performed whole, repeated once (||: whole :||) so the ear can
-            # follow the descent down the circle and the homecoming.
-            return [(1, plan.total_bars)]
+            # The modulating tour is a single continuous journey (no medial
+            # cadence, no binary halves), so it is performed ONCE -- through-
+            # composed, like the imitative/figuration models. A whole-piece repeat
+            # would double the .mid/FLAC (A004 sounds reprises) while the engraved
+            # score stays each-section-once and the notation writers draw no repeat
+            # barline, so the render would be twice the score with nothing in the
+            # score to show it (operator 2026-07-10). No reprise keeps the render,
+            # the .note, the MXL and the PDF all the same length.
+            return []
         midpoint: int = plan.total_bars // 2
         return [(1, midpoint), (midpoint + 1, plan.total_bars)]
