@@ -1,5 +1,81 @@
 # Completed
 
+## 2026-07-10 (14:37) — Harpsichord4 left-hand seat -3 dB (vordersatz is the first 4-voice render)
+
+Follow-up in the same session: restored the harpsichord LEFT-HAND seat for the
+4-voice render. The fill makes the vordersatz the first 4-voice keyboard piece, so
+it renders through data/ensembles/harpsichord4.yaml -- which (git-confirmed) was
+created without any level_db seat and never got one, while the LH seat the operator
+set yesterday lives only in the 2-voice harpsichord.yaml (-6.0). So the 4-voice LH
+played at full 0 dB (too dominant). Seated voice 1 (the bass) at -3.0 dB -- the
+operator's ear verdict for this fuller texture (the inner fill tones mask the bass,
+so it needs less trim than the 2-voice -6.0). Re-rendered A/43 + C: operator
+approved (-3 dB good; commit & integrate everything).
+
+## 2026-07-10 (14:13) — Vordersatz voice-leading debt closed (broken-bass + fill parallels; #0141)
+
+Closed the fortspinnung Vordersatz voice-leading debt (2 defects surfaced by a
+16-combo cross-key sweep) at source. Resolves finding #0141.
+
+**Issue 1 (broken bass parallels the figure).** The arpeggiated static bass and
+the running figure both ride the chord's tones, so a bare descent octave/fifth-
+doubles the soprano and parallels it (bars 1-2 in G,D,A,F,Bb,Am,Dm; also the spin
+body). Fixed in `bass.py`: `render_bass`/`_broken_pitches` now voice-lead every
+rung against the lead with the same `is_parallel_perfect_pair` (D013) authority the
+walking bass obeys -- `_seat_clear` re-octaves the seat (or, root-position, drops to
+another chord tone -- an honest inversion) to clear the chord seam, `_interior_clear`
+defers a paralleling descent to another chord tone with an oblique repeat as the
+guaranteed-clean fallback. Wired through `bass_engines.render_accompaniment`.
+Byte-identical with no lead / where already clean.
+
+**Issue 2 (fill leak in G major).** The inner "fill" voice's seam-sampled veto
+missed a parallel across a dropped-chord rest (it sampled the soprano at onset-eps,
+not the fill voice's last SOUNDING region). Fixed in `fill.py`: the fill now vetoes
+each candidate with the checker's OWN across-rest authority `find_pair_parallels`,
+and tries the other triad members (a fuller inner realizer) before omitting -- so
+it completes full triads where it can (G now full where it leaked) and honestly
+omits (never silences) where it cannot.
+
+## Bob (perceptual)
+
+The fore-statement no longer clangs. The bass had been marching in bare octaves
+with the tune -- G/42's V bass traced D-A-F# under a melody falling D-A-F# an
+octave up; it now traces D-F#-D, an independent line. Where voice 3 used to double
+the melody's octave it now fills the full triad. A/43's closing tonic of the
+statement enters on the fifth and settles onto the root by the end of its
+arpeggio -- a softer landing than a root thump, but the foundation still arrives.
+Cleaner two-part-plus-fill counterpoint; the descending-broken character is intact.
+The C audition key is byte-identical (untouched).
+
+## Chaz (architectural)
+
+Prevention at source (D013), not a repair pass -- no new module, no post-hoc fixer,
+A005/D008 intact. Both fixes reuse the single parallel-perfect authority (L017):
+the bass the pairwise predicate (exact for the running-16th lead), the fill the
+across-rest `find_pair_parallels` (the checker's own common-offset walk). The
+planner imports the checker's pure predicate, consistent with bass_engines/answer.
+One residual debt: the seat cannot preserve root-in-bass at an unresolvable V->I
+octave and falls to an inversion; a forward-departure fix (two-pass soprano-then-
+bass generation) would keep root position but is a larger change, deferred.
+
+## Verification (the checker is the oracle)
+
+16-combo x 2-seed sweep: Vordersatz (bars 1-2) parallel-clean in ALL 16; total
+whole-piece parallel errors dropped or held in every combo, none rose. Classifying
+every residual `(0,1)` parallel by bass texture found ZERO from the
+broken/sparse/running static bass -- all are dialogue-follower / `ornament` #0121 /
+ending-close (separate paths, cf. #131), out of #0141's scope. Falsifiable guards
+added: `tests/fortspinnung_broken_bass_voice_leading_test.py` (unit; ships the
+paralleling fixture + a byte-identity control) and
+`fortspinnung_vordersatz_test.py` (fill across-rest veto unit + the acceptance
+sweep). Touched-area tests: 73 pass. Auditions (harpsichord4, VCSL Flemish/415)
+rendered to D:/Downloads: C after (=before), G before/after, A/43 before/after --
+awaiting the operator's ear before commit.
+
+Files: src/figuration/fortspinnung/{bass.py, bass_engines.py, fill.py};
+tests/fortspinnung_broken_bass_voice_leading_test.py;
+tests/fortspinnung_vordersatz_test.py; workflow/findings/0141-*.md (-> implemented).
+
 ## 2026-07-10 (13:14) — No reprises: the dance is performed once (render matches the score)
 
 Operator ruling 2026-07-10: "no reprises." Reverses the earlier "the repeat is
