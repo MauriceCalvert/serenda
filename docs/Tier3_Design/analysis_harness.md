@@ -1,0 +1,583 @@
+# Analysis Harness & Grammar-Stack Schema — generalising the full-piece pipeline
+
+*Design spec, opened 2026-07-10 (branch `s/analysis-harness`). Generalises the
+full-piece analysis apparatus proven twice — the Bach concerto → ritornello grammar
+([bwv1054_genre.md](bwv1054_genre.md), [bwv1054_grammar.md](bwv1054_grammar.md)) and
+the Telemann fantaisie → figuration grammar
+([telemann_fantaisie_genre.md](telemann_fantaisie_genre.md),
+[telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md)) — into a reusable
+package and a shared grammar schema. Depends on the 2026-07-10 ruling that **musical
+analysis reads the corpus DB** (CLAUDE.md "Musical Analysis"). Technical claims below
+were revised against a code-grounded adversarial critique (2026-07-10): the architecture
+held, but the shared/genre-specific split (§7.2) and several read-convention and
+workflow-state claims were corrected.*
+
+---
+
+## 0. Why this exists
+
+We have run the same full-piece analysis method twice and produced two grammars that
+now drive the composer. But the **method** and the **machinery** exist in two
+incompatible states, and the **grammar data** it yields has no shared schema:
+
+1. **The harness is proven twice, codified once, and misfiled.** The Telemann pass
+   committed reusable scripts —
+   [extract_features.py](Tier3_Design/telemann_fantaisie_analysis/extract_features.py),
+   [form_digest.py](Tier3_Design/telemann_fantaisie_analysis/form_digest.py), and two
+   multi-agent workflows (`analysis_workflow.js`, `form_workflow.js`). The BWV1054 pass
+   did the *same five-move method* (profile → taxonomy → vocabulary → reuse → verify)
+   entirely by hand as 17 markdown files. So the method is validated, but the tooling
+   was captured only once — and it lives beside **one piece's prose**, hardcoded to
+   `telemann.db` and the TWV-33 work-set. The next composer copy-pastes: `form_digest.py`
+   already reaches into `extract_features.py` by a `sys.path` sibling hack — the tell
+   that this code wants to be a package.
+
+2. **There are four DB/score readers and they disagree.** `gestures/tools/build_samples.py`
+   reads notes from `tNote`/`tTrack` (header from the `vPiece` view), emits the **quantised
+   `Offset`/`Duration`** values, and orders by the `(rawOffset, -midiNote, rawDuration)`
+   tuple; `gestures/pipeline/notesload.py` reads `.note` files (gesture path);
+   `extract_features.py` also reads `tNote`/`tTrack` but orders by the quantised `Offset`
+   alone and shifts onsets to 0. One analysis-grade reader should exist, following
+   `build_samples`' convention — the one the committed `.note` serialisation is built from:
+   quantised `Offset`/`Duration` **values**, `rawOffset`-tuple **order**, `vPiece` header.
+
+3. **The distilled grammar has two granularities and no shared schema.**
+   `data/ritornello/` is a deep four-file stack (program → skeletons → bar_programs →
+   cells) consumed by **23 bespoke modules** in `src/ritornello/`. `data/genres/*.yaml`
+   is a flat knob-vector. Nothing connects them: a genre cannot say "I have a deep
+   grammar," and a new deep analysis means writing another 23-module package rather than
+   filling in a schema.
+
+This spec makes the harness a package (**A–D**) and gives the grammar a named,
+validated, engine-backed schema (**E**), so the other seven composer DBs
+(`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `vivaldi`) and the
+34 genres stop being one-offs.
+
+This is not an abstract tidy-up: it is the substrate for **`banalyser`** — a single
+skill that extracts structure, grammar, and vocabulary from any genre-coherent set of
+Baroque pieces (operator, 2026-07-10: *one* skill, built **on top afterwards**). The
+harness is the engine room; `banalyser` is the front door (§12). Building the skill
+second is what keeps it from ever promising more than the tools beneath it can deliver.
+
+---
+
+## 1. The pipeline today (catalogue)
+
+Six layers, from raw corpus to rendered note. **Bold** = the reusable asset; *italic* =
+its current, non-generic state.
+
+| Layer | Assets | State |
+|---|---|---|
+| **0 Corpus substrate** | `gestures/corpus/*.db` (9 composers); `gestures/tools/` (`build_samples`, `build_baroque`, `corpus_normalise`, `ensure_vpiece`, `setmetadata`, `midi_to_note`); `gestures/run_extract_vocab.py` | Generic. Only `bach` + `telemann` analysed to a grammar. |
+| **1 DB→digest extractors** | `extract_features.py` (features + shared DB layer: `Row`, `load_piece`, `canonical_set`, `_voice_of`, `_dur_name`); `form_digest.py` (whole-piece window timeline + thematic-return markers) | *Hardcoded to `telemann.db` + TWV-33; sibling-imported; orders by `Offset`, not `build_samples`' `rawOffset` tuple.* |
+| **2 Analysis workflows** | `analysis_workflow.js` (Profile→Taxonomy→Vocabulary→Reuse→Verify); `form_workflow.js` (FormProfile→FormTaxonomy→FormVocab→FormVerify) | *`analysis_workflow.js` inlines `DATA_CANONICAL` + a frozen `DATA_FEATS` snapshot; `form_workflow.js` reads no `args` at all and hardcodes a dead session-scratchpad path.* The **BWV1054 pass did this by hand** (proof it generalises; tooling uncaptured). |
+| **3 Analysis dossiers** | Telemann: `features.json`, `form_result.json`, `workflow_result.json`. BWV1054: `dossier.md` + 5 `lens_*.md` + 5 `verify_*.md` + 7 `profile_*.md`. | *Two divergent formats (big JSON vs many markdown).* |
+| **4 Grammar data** | `data/ritornello/{program,skeletons,bar_programs,cells}.yaml` (deep); `data/genres/*.yaml` (shallow vector) | *No shared schema; two granularities with no bridge.* |
+| **5 Realisation code** | `src/composition_model/` (registry: `imitative`, `figuration`, `periodic`, `variation`, `sectional`, `ritornello`); `src/ritornello/` (23 modules) | *`src/ritornello/` is bespoke to one grammar; the shared-vs-genre-specific split is finer than "just the verbs" (§7.2).* |
+
+---
+
+## 2. Target architecture
+
+Two new homes. Analysis code and its outputs separate cleanly; the grammar gets an
+engine.
+
+```
+analysis/                         # NEW package — the reusable harness (moves A–D)
+  README.md                       #   run an analysis pass end to end
+  corpus_reader.py                # A  the one analysis-grade DB layer (tNote/tTrack; quantised values, rawOffset-tuple order, vPiece header)
+  worksets.py                     # A  pluggable work-set selection (data-driven)
+  features.py                     # A  composer-agnostic opening features  (was extract_features.py)
+  form_digest.py                  # A  composer-agnostic whole-piece digest
+  schema.py                       # D  the analysis-output contract (dataclasses)
+  dossier.py                      # D  render prose dossier from the contract JSON
+  data/worksets/*.yaml            # A  one work-set descriptor per corpus slice
+  workflows/opening.js form.js    # C  parameterised, args-driven workflows
+  runs/                           #    gitignored working outputs (digests, result.json)
+
+data/grammars/<name>/             # NEW schema home (move E) — the deep grammar stack
+  program.yaml skeletons.yaml bar_programs.yaml cells.yaml
+
+src/grammar/                      # NEW shared engine (move E) — consumes data/grammars/
+  loader.py validate.py skeleton_composer.py plan_builder.py
+  bar_interpreter.py tables.py key_resolver.py verb_registry.py
+src/grammar/verbs/<name>/         #    the genre-specific half (verbs + form orchestration; multi-module, §7.2)
+
+docs/Tier3_Design/<piece>_analysis/   # OUTPUT of a run: prose dossier + result.json + args
+```
+
+Rule of thumb for the relocation (move B): **reusable code → `analysis/`; a specific
+piece's findings → `docs/…/<piece>_analysis/`; the machine grammar it yields →
+`data/grammars/<name>/`.** The corpus DBs stay gitignored; `analysis/runs/` is
+gitignored; the committed record of a run is the dossier + the `result.json` snapshot +
+the exact `args` used.
+
+---
+
+## 3. Move A — one analysis-grade corpus reader
+
+**Goal.** Collapse the divergent readers into a single `analysis/corpus_reader.py` that
+reads the DB the way the `.note` serialisation is built (so a reader row-stream equals
+the documented `.note` row), and make work-set selection **data**, not TWV-33 code.
+
+### 3.1 The reader
+
+Lift from `extract_features.py`, correcting the read convention to match
+`build_samples.py`:
+
+```python
+@dataclass(frozen=True)          # L022: built once, never field-mutated
+class Row:
+    offset: float                # the QUANTISED Offset (grid-snapped — the value the .note stores), shifted to 0
+    midi: int
+    duration: float              # the QUANTISED Duration
+    track: str
+    bar: int
+    beat: float
+    pitch: str
+
+@dataclass(frozen=True)
+class Piece:
+    piece_id: int
+    header: dict[str, str]       # from tMeta + track count
+    rows: list[Row]
+
+def open_ro(db_path: str) -> sqlite3.Connection: ...   # file:...?mode=ro, uri=True
+def load_piece(conn, piece_id: int, *, limit: int | None = None) -> Piece: ...
+def voices(rows: list[Row]) -> dict[str, list[Row]]: ...
+def dur_name(d: float) -> str: ...
+```
+
+- **Reads notes from `tNote` joined through `tTrack`; header from `vPiece`.** It emits the
+  **quantised `Offset`/`Duration`** (the values the `.note` stores) and sorts by the
+  `(rawOffset, -midiNote, rawDuration)` tuple — matching `build_samples._load_notes` exactly
+  (`vPiece` is header-only; it carries no note-level offset). The divergence from
+  `extract_features.py` is therefore the **sort order** (it sorts by `Offset` alone) and the
+  **header source**, not the value column. `limit=None` reads the whole piece; a positive
+  `limit` caps to an opening window (applied *after* ordering). Header keys are normalised to
+  the lowercase `.note` convention (`inferpitch`/`timenum`/…) the downstream `.note`
+  consumers already expect.
+- **The sort-order fix is not free.** Because the opening window is taken after ordering,
+  adopting `build_samples`' `rawOffset` order (vs `extract_features`' `Offset` order) can
+  change which near-simultaneous notes fall inside a 128-note window — so `features.json`
+  **regenerates** under the corrected reader and the Telemann feature numbers shift slightly.
+  The committed Telemann grammar is therefore **re-derived, not byte-reproduced**; treat the
+  old `features.json` as superseded, not as an unchanged oracle.
+- **One home for `Row`/`load_piece`/`voices`/`dur_name`.** `features.py` and
+  `form_digest.py` import them; the `sys.path` sibling hack dies. (A007/L002; the second
+  consumer is what forces the hoist.)
+
+### 3.2 Work-sets as data
+
+The TWV-33 dedup (`fantaisie_number` regex + prefer-most-tracks) is the *only*
+composer-specific part of `extract_features.py`. Promote it to a descriptor:
+
+```python
+@dataclass(frozen=True)
+class Workset:
+    name: str                    # 'telemann_fantaisie'
+    db: str                      # 'telemann.db' (under gestures/corpus/)
+    index_patterns: list[str]    # regexes over tPiece.file, one capture group = the index
+    tiebreak: list[str]          # ordered keys to pick ONE encoding per index, e.g.
+                                 # [most_tracks, prefer_named, max_id] == max((tracks, named, id))
+
+def select_workset(conn, ws: Workset) -> dict[int, int]:   # index -> chosen piece_id
+```
+
+Loaded from `analysis/data/worksets/<name>.yaml` (A003). Two ship in v1:
+`telemann_fantaisie.yaml` (patterns `No\.(\d+) in`, `twv33(\d\d)`; tiebreak
+`[most_tracks, prefer_named, max_id]` — `canonical_set`'s exact three-level key, not
+`most_tracks` alone) and `bach_concerto.yaml` (the seven first-movement concerti of the
+BWV1054 pass). A
+`Workset` with no dedup and a single trivial pattern selects an entire small DB. A
+`Workset` is also allowed to be an **ad-hoc set** — an explicit list of `(db, piece_id)`
+pairs or a query, not only a named regex family — because `banalyser` must analyse an
+operator-picked set ("these 12 gigues"), not just pre-registered corpora (§12). The named
+descriptor and the ad-hoc list resolve to the same `dict[index, piece_id]` the pipeline
+consumes downstream.
+
+### 3.3 Falsifiable validators (A ships with fixtures it must reject)
+
+- `select_workset` on the Telemann DB returns **exactly 25** canonical pieces with the
+  known number→file map, *and* a fixture with a deliberate track-count tie resolves to the
+  `prefer_named` encoding (proves the full three-level tiebreak, not just `most_tracks`).
+- A `Workset` whose `index_patterns` match nothing **throws** (empty work-set is a
+  corpus/descriptor error, not a silent zero — obvious-default-or-throw).
+- **Reader ≡ `.note`, checked on two axes** (values and order are independent): (a) the
+  emitted `offset`/`duration` **values** equal the piece's committed `.note` quantised
+  columns; (b) the **row order** equals `build_samples`' `(rawOffset, -midiNote, rawDuration)`
+  tuple. The order check's falsifying fixture is a piece where quantisation demonstrably
+  reorders two onsets (so `Offset`-order ≠ `rawOffset`-order) — verified to exist in the set,
+  not assumed. (Toggling `Offset` order alone is the wrong axis and can silently fail to
+  falsify on cleanly-notated pieces.)
+- The reader is validated against the `.note` convention, **not** against the old
+  `Offset`-ordered `features.json`, which it supersedes (§3.1).
+
+---
+
+## 4. Move B — relocate the harness
+
+**Goal.** Reusable code stops living beside one piece's prose.
+
+- **Code → `analysis/`.** `extract_features.py` → `analysis/features.py`;
+  `form_digest.py` → `analysis/form_digest.py`; the DB layer → `analysis/corpus_reader.py`;
+  the workflows → `analysis/workflows/`. `analysis/` gets its own `pytest.ini` scope like
+  `gestures/`, or joins the root suite (§10 decision) — resolve this *before* Phase B, since
+  the A009 layer name below needs `analysis` to be a top-level import package.
+- **A run's outputs → where they belong.** The prose dossier stays in
+  `docs/Tier3_Design/<piece>_analysis/` (design artifact); the machine grammar it yields
+  goes to `data/grammars/<name>/` (move E); the `result.json` + the `args` used sit
+  beside the dossier as the reproducible record. Working intermediates (digests, feature
+  tables) go to `analysis/runs/<name>/`, **gitignored**.
+- **The `<piece>_analysis/` folders lose their scripts.** `extract_features.py` /
+  `form_digest.py` / `*.js` move out of `telemann_fantaisie_analysis/`; that folder keeps
+  `features.json`, `form_result.json`, `workflow_result.json`, and the two `.md`
+  digests-of-record. The BWV1054 folder is already prose-only — it stays, and becomes the
+  template for the generated dossier layout (move D).
+
+**Import direction (A009).** `analysis/` may import `gestures/` corpus utilities; neither
+`src/` nor `gestures/` may import `analysis/` — analysis is upstream of composition, a
+one-way producer of `docs/` prose and `data/grammars/` YAML. This is **not** covered by the
+existing checker: `workflow/tools/lawcheck/check_a009.py` maps only `src/` sub-packages and
+its rejected-edge set is executor/planner-specific. Move B must **extend** it — add
+`analysis`/`src`/`gestures` layer nodes, the rejected edges (`src→analysis`,
+`gestures→analysis`), and broaden the importer gate — as an explicit task, not a free
+assertion. And `analysis/` importing `gestures/` needs `gestures/` importable: give
+`analysis/` a path shim, or lift the reader so it carries no `gestures/` import at all.
+
+---
+
+## 5. Move C — parameterise the workflows
+
+**Goal.** One `opening.js` and one `form.js`, driven by `args`, no frozen snapshots.
+
+Only `analysis_workflow.js` reads `args` (L69); `form_workflow.js` reads none and hardcodes
+a dead session-scratchpad path (a temp dir that no longer exists — the committed script is
+already non-reproducible). So `opening.js` is *completed* and `form.js` is *rebuilt* from
+scratch. Complete the job:
+
+- **`args` contract** (the driver runs the extractors first, then passes their output):
+  ```json
+  {
+    "workset":  "telemann_fantaisie",
+    "corpus":   "telemann",
+    "canonical": { "1": "…/1.txt", … },   // index → digest FILE path (scripts can't list a dir; pass the map)
+    "feats":     [ { "n": 1, … }, … ],     // features.py --json (asdict) PROJECTED to the short keys indexed by f.n
+    "lenses":    ["head_gesture","two_voice","rhythm","harmony","plagiarism"]  // optional override
+  }
+  ```
+  Workflow scripts have **no filesystem access** (no `fs`, no directory listing), so the
+  feature table and the per-index **digest-file map** arrive *through `args`* — a bare
+  `digestDir` is useless to the script. The driver (`run.py`) reads `features.py --json`
+  (which dumps `asdict(Feat)` — long field names) and **projects** it to the short keys the
+  workflow indexes by `f.n`; it is *not* injected verbatim. This replaces the inline
+  `DATA_CANONICAL` / `DATA_FEATS`, a one-run snapshot that must never be committed again.
+- **The method stays inline, the data comes in.** The phase structure, the JSON schemas,
+  the `READ` digest-preamble, and the **lens catalogue** (the reusable analytical verbs —
+  head-gesture / two-voice / rhythm / harmony / plagiarism for openings; section-grammar /
+  development / cadence-tonal / reprise for form) stay in the script: they are the method,
+  composer-agnostic already. `args.lenses` may override or extend. The catalogue is
+  **keyed by form-type** — the taxonomy phase selects which grammar lenses run (a fugue
+  set draws subject/answer/stretto; a ground draws bass-division; a ritornello
+  frame/episode), so the lenses fit the *discovered* form rather than a fixed
+  keyboard-opening list (a `banalyser` requirement, §12).
+- **The Reuse phase is a second frozen snapshot.** `analysis_workflow.js`'s Reuse stage
+  hardcodes a codebase file-list + absolute repo paths — parameterise it too: pass the source
+  root and the model/idiom/file list via `args`, or the delta-vs-existing lens stays pinned
+  to one machine's layout.
+- **Two scripts, both parameterised:** `analysis/workflows/opening.js` (opening grammar)
+  and `analysis/workflows/form.js` (whole-piece form — rebuilt, since the committed
+  `form_workflow.js` takes no `args`). A pass is:
+  `features.py --workset W --json f.json` → `form_digest.py --workset W --out d/` →
+  `Workflow(opening.js, args)` → `Workflow(form.js, args)`.
+
+**Falsifiable check.** Re-running `opening.js` against the Telemann `args` reproduces the
+five archetypes of `telemann_fantaisie_grammar.md` (the current committed grammar is the
+oracle); a run with an empty `feats` array **throws** in the driver before launch (no
+silent analysis of nothing).
+
+---
+
+## 6. Move D — one analysis-output contract
+
+**Goal.** BWV1054's 17 markdown files and Telemann's three JSONs become one machine
+format, and the dossier is a *view*, not a hand-write.
+
+- **The structured spine is JSON, in two families.** The opening and form workflows each
+  define their own `PROFILE`/`TAXONOMY`/`VOCAB` under the *same names* but with *incompatible*
+  fields (opening `PROFILE` carries `head_gesture`/`figuration_cells`/…; form `PROFILE`
+  carries `form_scheme`/`sections`/…). So `analysis/schema.py` needs **paired variants** —
+  `OpeningProfile`/`FormProfile`, `OpeningTaxonomy`/`FormTaxonomy`, … (plus `Reuse`/`Pick`) —
+  with a run-kind discriminator on the `Result`; there is no single "one definition, two
+  surfaces". The opening run returns `{profiles, taxonomy, vocab, reuse, verds}`, the form run
+  `{profiles, taxonomy, vocab, verds}` (no `reuse`; the key is `verds`, not `verdicts`)
+  → `analysis/runs/<name>/result.json`.
+- **The synthesised dossier covers the survey run; the deep single-piece run is richer.**
+  For a many-piece *survey* (the Telemann mode), add a final **`Synthesis`** phase: one agent
+  reads `result.json` + the digests and returns the dossier markdown; `analysis/dossier.py`
+  writes it to `docs/Tier3_Design/<name>_analysis/`, the JSON being the falsifiable record.
+  But the BWV1054 **deep single-piece** mode has *no* `result.json`, and its `lens_*.md` carry
+  analysis the promoted schema cannot hold — per-track role tables with note-counts and MIDI
+  ranges, whole-movement bar-by-bar form maps, ranked passages. So "the dossier is a view"
+  holds only for the survey; the deep mode needs its **own richer per-piece evidence schema**
+  or is explicitly exempt. This is a second output shape, not one format for both.
+- **Vocabulary carries a safety label.** The `VOCAB` schema gains a per-class
+  **distinctiveness** field — `genre-general` (safe to reuse) vs `distinctive-to-one-witness`
+  (a plagiarism hazard) — computed by TF-IDF over the set (the dimension the figure-mining
+  pipeline lacked; a `banalyser` requirement, §12). Both prior analyses tripped on the
+  witness's own contour; making distinctiveness a first-class output is what stops a mined
+  grammar from quoting a single piece.
+- **Result:** every future analysis emits the same `result.json` (checkable, diffable,
+  greppable) and a generated dossier, regardless of composer — no more format divergence
+  between passes.
+
+**Falsifiable check.** `schema.py` round-trips both existing Telemann outputs into their
+respective variants without loss (`workflow_result.json` → the opening family incl. `reuse`;
+`form_result.json` → the form family); and the reject fixtures are **per variant** — a
+`FormProfile` missing `form_scheme` is rejected, an `OpeningProfile` missing `head_gesture`
+is rejected (two fixtures, one per family).
+
+---
+
+## 7. Move E — the grammar-stack schema (the real prize)
+
+**Goal.** `data/ritornello/` proves the target shape. Make it a *named, validated,
+engine-backed schema* so a new deep analysis ships a grammar-in-schema + a verb package —
+not another 23-module `src/<genre>/`. Two cautions the critique surfaced, up front: E is a
+**decomposition, not a lift** (seven modules exceed the M008 cap), and the shared/genre line
+runs **through** several modules, not cleanly between them.
+
+### 7.1 The four layers, formalised
+
+From `data/ritornello/` (→ `data/grammars/ritornello/`). Two layers lift close to as-is; two
+need real schema work the current files do not carry:
+
+| Layer | File | Contract — lift vs new |
+|---|---|---|
+| **1 Form program** | `program.yaml` | *Today:* a **fixed `a_segments`/`b_segments`** pair (the ritornello da-capo shape), a `ranges` stretch-table with `odd_delta`, and key ladders whose symbols are **resolved in code** (`keys.py`), not data. *New schema work:* generalising to **N named parts** + a `performance` block (which parts repeat, A004) + a **data** `key_symbols` vocabulary is a build, not a lift — ritornello's da capo is a *composed* replay driven by `plan_builder` arithmetic (§7.3). |
+| **2 Harmonic skeleton** | `skeletons.yaml` | `fragments` (named chord-rows `[degree, quality, span, *flags]` in local-key degrees) + `recipes`. Close to lift-able — **but not metre-agnostic:** `skeleton_composer._fragment` and `program_segments.spec_bars` assert each fragment's spans sum to an integer number of whole notes (`denominator == 1`), which is one bar *only in 4/4*. Move E must add **metre/`bar_length` to the schema** and thread it so the check is `sum == bars × bar_length`. Until then, skeletons are 4/4-only. |
+| **3 Surface script** | `bar_programs.yaml` | Per-recipe verb scripts: a step is a verb name or `{verb: {args}}`; args are literals, `$field`, `$index`. Generic *shape*; the verb names are the genre's. |
+| **4 Vocabulary tables** | `cells.yaml` | Named contour/offset tables, arity-validated against each consuming verb's contract. Generic container; the table names + arities are the genre's. |
+
+### 7.2 The split runs *through* the modules, not between them
+
+The tidy "mechanical engine + genre verbs" split does not hold: several `src/ritornello/`
+modules mix a reusable **mechanism** with **ritornello policy**, and the verb registry is
+hardwired to ritornello. The real split:
+
+| Genuinely shared (→ `src/grammar/`) | Genre-specific (→ `src/grammar/verbs/<name>/`, multi-module) |
+|---|---|
+| the **cursor walk** in `bar_interpreter` (dispatch a step by name, consume its span) | every **verb impl** (`verbs_{tutti,solo,b,chain,walkup}`, `render_{epilog,far}`) |
+| the fragment-**composition math** + contiguity/span validation in `skeleton_composer`/`program_segments`/`program_validate` (once metre-threaded) | `grid_builder`'s **da-capo replay + cadence-splice + hardcoded major-key cadence chords** (the ritornello FORM, not "raise naturals") |
+| the stretch-fit **seed-draw** mechanism in `plan_builder`/`program` | `key_stations`' **tour/station resolvers** (what key each symbol means) |
+| the `tables` **loader** mechanism | the `tables` **arity map** (per-verb contracts) + the `cells.yaml` data |
+| an **engine-owned registry** the shared code never imports from a genre | `verb_registry`'s **population** — today it statically imports every ritornello verb module and hardcodes the `VERBS` dict |
+
+The load-bearing change: **invert `verb_registry`.** Today it imports ritornello verbs and
+hardcodes their names, so it is *not* shared. Recast it as an engine-owned registry each
+`verbs/<name>/` package **registers into** (the entry-point pattern `composition_model.MODELS`
+already uses) — the shared engine never imports a genre. Whether that inversion is clean is
+the crux of whether E's split is real.
+
+**Decomposition, not a lift (M008).** Seven modules to move exceed 80 SLOC — `verbs_solo`
+157, `skeleton_composer` 156, `program_loader` 129, `render_far` 127, `verbs_chain` 125,
+`bar_interpreter` 121, `program_segments` 101. M008 governs modules created after 2026-06-29,
+and these become new modules on the move, so each must be **split** into ≤80-SLOC modules. The
+verbs therefore stay a **`verbs/<name>/` package** (one file per verb group), not a single
+`verbs/<name>.py`.
+
+A grammar-genre is then: `data/grammars/<name>/` (4 YAML) + a `src/grammar/verbs/<name>/`
+package that registers its verbs + one registry entry. Dispatch is by name (A001, no
+if-chain); the engine stays pure (A008) and deterministic (A005).
+
+### 7.3 The falsifiable proof: re-home ritornello onto the engine
+
+The acceptance test is **reconstruction**: move `data/ritornello/` → `data/grammars/ritornello/`,
+register its verbs under `src/grammar/verbs/ritornello/`, and confirm the `bwv1054` genre
+still composes and **sounds identical**. Two things the critique makes explicit:
+
+- **Per-form orchestration stays in the model.** `RitornelloModel.render_body` is not generic
+  segment interpretation — it renders `a_segments`+`b_segments`, then **re-renders
+  `a_segments` shifted by `(dacapo_start_bar−1)·bar_length` and truncates at the final-cadence
+  boundary** (`replay.shifted`/`truncate`). That da-capo A B A′ shape is ritornello's and
+  stays in `render_body`; only *segment-level* interpretation delegates to the engine. So the
+  engine needs an explicit **form-shape** seam, or the model keeps orchestration and calls the
+  engine per segment.
+- **Determinism is salt-and-order-exact.** Byte-identity depends on two raw `random.Random`
+  streams with their exact salts (`seed+1054` in `fit_program`, `seed+10541` in
+  `plan_movement`) and their **draw order** (a `randint` per range in `program.yaml` order,
+  then the rung `choice`). The refactor must keep the raw `random.Random` draw structure —
+  **do not swap in `RngSource` mid-refactor** — or output moves for reasons unrelated to the
+  schema. The `.note` before/after diff is a **required (if transient) Phase-E step**;
+  acceptance is still **operator audition** (`bwv1054` unchanged to the ear), never a committed
+  byte gate (memory `serenda-byte-identity-guard`).
+
+### 7.4 The bridge to `data/genres/`
+
+A `data/genres/*.yaml` gains an optional `grammar: <name>` field. But the mechanism is *not*
+"the model uses the shallow vector when the field is absent" — the Form model is selected by
+`form:` via registry dispatch, and each model has a **single, fixed** `render_body`
+(`RitornelloModel` *always* uses the deep grammar; there is no shallow path inside it). So the
+bridge is a real build:
+
+- add `grammar` to `ResolvedBrief` (resolved in `brief_resolver_genre`);
+- define **one** dispatch point — a `base.render_body` that consults `brief.grammar` and
+  delegates to the engine when set — rather than editing each model;
+- pin the **form↔grammar relationship**: is it 1:1 (a `grammar` implies its `form`), or does
+  `grammar` *override* the model's body? Decide before building.
+
+Done right, **depth of analysis becomes a property of the data** — a genre is a knob-vector
+that *may* name a grammar stack. Pick one demo genre for the bridge (`bwv1054`, whose grammar
+already exists).
+
+---
+
+## 8. Implementation plan (phased; each phase shippable)
+
+Each phase closes with targeted tests + (where it touches composition) the Bob→Chaz
+checkpoint on the affected genre. No phase adds a committed byte-identity test (ruling).
+
+**Phase A — corpus reader + worksets.** `analysis/corpus_reader.py` + `worksets.py` +
+two work-set YAMLs. `features.py`/`form_digest.py` re-pointed at the reader.
+*Validators:* §3.3 (25-piece work-set reproduction, empty-work-set throw, `.note`
+equivalence + its `Offset` falsifier). *No composition change.*
+
+**Phase B — relocate.** Move code to `analysis/`, outputs to `docs/`+`data/`, wire the
+gitignore, resolve the `analysis` package namespace (root suite or own `pytest.ini`), and
+**extend** `check_a009.py` (new layer nodes + rejected edges). *Validator:* the extended
+layering check rejects a planted `src/ … import analysis` fixture and still passes today's
+tree.
+
+**Phase C — parameterise workflows.** `opening.js` + `form.js` under `analysis/workflows/`,
+`args`-driven, frozen tables deleted. A thin `analysis/run.py` driver chains extractor →
+digest → workflow. *Validator:* empty-`feats` throws; a Telemann re-run reproduces the
+five archetypes.
+
+**Phase D — output contract.** `analysis/schema.py` + `dossier.py` + the `Synthesis`
+phase. *Validator:* round-trips the two existing Telemann JSONs; rejects a
+missing-required-field fixture.
+
+**Phase E — grammar schema + engine (the design commitment).** **Decompose**
+`src/ritornello/` into a shared `src/grammar/` (mechanisms, ≤80-SLOC modules) + a
+`src/grammar/verbs/ritornello/` package (verbs, *registered* not imported); thread
+metre/`bar_length` through the skeleton layer; move `data/ritornello/` →
+`data/grammars/ritornello/`; add `grammar` to `ResolvedBrief` + one `base.render_body`
+dispatch point. *Validator:* the schema validator rejects a grammar whose program references a
+missing skeleton recipe / an unregistered verb / a wrong-arity cell table (three fixtures).
+*Acceptance:* operator audition that `bwv1054` is unchanged + the transient `.note` diff,
+preserving the exact RNG salts (`1054`, `10541`) + draw order (§7.3).
+
+A–D touch only tooling (no *composition* change) — though the reader correction regenerates
+`features.json` and re-derives the Telemann grammar numbers (§3.1) — and immediately unlock
+the other seven composer DBs. E is the load-bearing design step and should not start until A–D
+land and the operator ratifies the schema (§10).
+
+---
+
+## 9. Doc drift to fix in the same commits (CLAUDE.md Documentation law)
+
+- **CLAUDE.md** — the "Musical Analysis" section already reads DB-first (this branch); when
+  `analysis/corpus_reader.py` lands, point the "worked precedent" line at it instead of
+  `extract_features.py`.
+- **`genre_taxonomy.md` §5.1** — the ritornello row's `where` (`src/ritornello/`) updates to
+  `src/grammar/ + data/grammars/ritornello/` after Phase E.
+- **`composition_model` docs** — note that a Form model may consume a `data/grammars/<name>/`
+  stack via the genre `grammar:` field.
+- **The two grammar docs** (`bwv1054_grammar.md`, `telemann_fantaisie_grammar.md`) — add a
+  back-reference to this spec as the harness that produced them.
+- **MEMORY** — index this spec; link `analysis-on-db-not-note`.
+
+---
+
+## 10. Open decisions for the operator
+
+1. **Package home.** `analysis/` (new top-level, recommended — analysis is a distinct
+   lifecycle from gesture-vocab mining) vs. `gestures/analyse/` (co-locate all
+   corpus-reading code under the existing sub-project). *Recommend `analysis/`.*
+2. **Engine home for E.** `src/grammar/` (recommended) vs. folding into an existing
+   package. And whether E is in scope now or deferred until a *second* deep grammar exists
+   to prove the schema against more than one witness. *Recommend: build the engine now,
+   prove it by re-homing ritornello, but do not author a new grammar until the harness
+   (A–D) has been used to analyse a third composer.*
+3. **Feature set + voice model.** v1 keeps the current rich (Telemann-motivated: axis/pedal,
+   imitation lag, bass step-profile) feature table. But the RH:LH split is **2-hand-keyboard
+   only** — Corelli/Vivaldi strings (3–4 independent parts) mis-split under a
+   2-longest-tracks heuristic. So voice-role assignment must be **work-set-declared** (e.g.
+   bass = lowest continuo track; ensemble vs 2-hand), not a fixed RH/LH split — or the RH/LH
+   features are scoped to keyboard work-sets. Keep one superset table, but the *voice model*
+   is the real decision. *Recommend: one superset, work-set-declared voice roles.*
+
+---
+
+## 11. What this does not address
+
+- **The verbs are hand-authored, and the dossier→grammar bridge is unspecified.** E
+  generalises the *engine and schema*, not the creative act: a new deep grammar still needs a
+  human/agent to write its verb package and cell tables. And there is **no converter** here
+  from a Move-D `result.json` to a schema-valid `data/grammars/<name>/` skeleton — that step
+  (or an explicit authoring loop) is future work; the "skeleton grammar" the harness yields is
+  evidence + a hand-assembled scaffold, not an emitted artifact. The surface verbs that make it
+  *sound* like the composer are not automated, and this spec does not claim they are.
+- **No cross-composer grammar transfer.** Nothing here lets a Corelli grammar borrow
+  Telemann's verbs; each grammar is self-contained. Shared verb libraries are a possible
+  later economy, explicitly out of scope.
+- **The analysis is still agent-judged, not metric-gated.** The workflows fan out LLM
+  analysis with adversarial verification; there is no automated oracle that a mined grammar
+  is *correct* (memory `bob-critical-isolation-assessment`: the ear is the only oracle).
+  Generalising the harness scales the *method*, not the *judgement* — operator audition
+  remains the acceptance gate for any grammar it yields.
+- **Reader correctness past the opening is assumed, not proven.** The `.note`-equivalence
+  check (§3.3) validates the reader on openings; whole-piece reads (voice inference,
+  bar/beat past metre changes) inherit `build_samples`'s behaviour and are only as correct
+  as it is — a known limit, not closed here.
+
+## 12. Downstream: the `banalyser` skill
+
+`banalyser` (Baroque Analyser) is **one skill** — `/banalyser <set>` — the invokable front
+door to this harness, built **on top, afterwards** (operator, 2026-07-10). A–E is the
+engine room; the skill is the recipe + the discipline, and it is never more generic than
+the tools beneath it. Its detailed design (a `SKILL.md`) waits on A–E landing; this section
+pins the **contract it needs from the harness** so A–E is built to serve it.
+
+**One skill, depth-knobbed.** `structure` (digest + taxonomy — cheap) → `grammar` (+ the
+form-typed lenses) → `full` (+ vocabulary mining + the grammar scaffold). `full` is a
+**heavyweight, opt-in** run (~35 agents/workflow × 2), not a quick check.
+
+**The honesty gradient — the load-bearing contract.** "Extract structure, grammar and
+vocabulary" is three problems on an automation gradient, and only one is truly extraction:
+
+- **Vocabulary** — the concrete recurring cells — is **mined** (recurrence + the §6
+  distinctiveness label). Genuinely extractable.
+- **Structure** — form-type, sections, cadence/tonal architecture, returns — is
+  **digested by tool, classified and adversarially verified by agents**.
+- **Grammar** — the *generative* program→skeleton→surface rules — is **authored, not
+  extracted**. The corpus can *falsify* a proposed grammar and *supply distributions*; it
+  can never *generate* the abstraction (`corpus-learning-postmortem`). So `banalyser`
+  drafts grammar **Layers 1–2** (program + harmonic skeleton) from the tonal-path / return
+  / cadence evidence, and **scaffolds Layers 3–4** (bar-programs + cells) with the mined,
+  distinctiveness-labelled vocabulary attached — but the surface **verbs are left for
+  authoring** and the render for **operator audition**. The skill produces a grammar
+  *scaffold + evidence*, never a finished generative grammar.
+
+**Faithfulness, not value.** `banalyser`'s verify phase checks that it *read the notes
+right* against the digests — not that the result is *good music*. It cannot self-certify a
+grammar; the ear is the only quality oracle (`musical-life-and-no-automated-oracle`).
+
+**Two sources, each sanctioned.** Per the 2026-07-10 ruling it reads the **corpus DB for
+structure + grammar** and the **`.note` samples for the gesture vocabulary** — the one
+procedure that legitimately spans both.
+
+**The harness contract** (the four requirements, folded into A/C/D above): an **ad-hoc set
+spec** (§3.2), a **form-typed lens catalogue** (§5), a **distinctiveness label** on
+vocabulary (§6), and this **honesty gradient** as the stated output contract. Scope is
+Baroque (the Form axis, the counterpoint rules, the cadence templates) — generic across
+Baroque composers and genres, not across all music.
+
+---
+
+*Parents:* [bwv1054_genre.md](bwv1054_genre.md) / [bwv1054_grammar.md](bwv1054_grammar.md)
+(the first grammar + its hand-run analysis), [telemann_fantaisie_genre.md](telemann_fantaisie_genre.md)
+/ [telemann_fantaisie_grammar.md](telemann_fantaisie_grammar.md) (the second grammar + its
+committed harness), [genre_taxonomy.md](genre_taxonomy.md) (the Form/occasion/idiom vectors
+the genre `grammar:` field extends). *Precondition:* CLAUDE.md "Musical Analysis" (2026-07-10
+ruling: musical analysis reads the corpus DB).
