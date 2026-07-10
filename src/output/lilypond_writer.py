@@ -67,9 +67,10 @@ def write_lilypond(
     annotation: Annotation | None = None,
 ) -> None:
     """Emit the ``.ly``. When *annotation* is given (opt-in, annotation.md S2.1)
-    the plan header markup and the boundary rehearsal marks are written in; the
-    per-voice span detail stays in the ``.mxl`` so the PDF is the clean urtext
-    the operator auditions (S5)."""
+    the plan header markup, the boundary rehearsal marks AND the per-voice
+    Thematic/Textural span analysis lyrics are written in (the span sink re-homed
+    to LilyPond 2026-07-10); the ``.mxl`` stays the clean urtext the operator
+    auditions (S5)."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -102,7 +103,7 @@ def write_lilypond(
         lines.extend(annotation_ly.header_block(annotation.header))
     lines.extend(["", "\\score {"])
     if grand:
-        lines.extend(_grand_body(notes, tags, geometry, music, homes, voices))
+        lines.extend(_grand_body(notes, tags, geometry, music, homes, voices, annotation))
     else:
         lines.append("  \\new StaffGroup <<")
         for v in voices:
@@ -118,9 +119,15 @@ def _grand_body(
     notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...],
     geometry: BarGeometry, music: dict[int, list[str]],
     homes: dict[int, int], voices: list[int],
+    annotation: Annotation | None,
 ) -> list[str]:
-    """The braced two-staff body: each staff's native voices plus the
-    whole-bar filler for bars both voices migrated away from."""
+    """The braced two-staff body: each staff's native voices plus the whole-bar
+    filler for bars both voices migrated away from, and -- when annotating -- the
+    per-staff analysis Lyrics contexts (S5) as siblings of the staves."""
+    span_lines: dict[int, list[str]] = (
+        annotation_ly.span_lyric_lines(annotation, homes, geometry)
+        if annotation is not None else {1: [], 2: []}
+    )
     vacancies: dict[int, set[int]] = vacant_bars(notes, tags, geometry)
     lines: list[str] = ["  \\new PianoStaff <<"]
     for staff, name, clef in ((1, "up", "treble"), (2, "down", "bass")):
@@ -131,5 +138,6 @@ def _grand_body(
         )
         if blocks or filler is not None:
             lines.extend(staff_block(name, blocks, clef, filler))
+        lines.extend(f"    {line}" for line in span_lines.get(staff, []))
     lines.append("  >>")
     return lines

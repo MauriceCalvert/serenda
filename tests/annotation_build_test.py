@@ -150,7 +150,7 @@ class CheckRunning:
         from annotation.tonal import key_area_timeline
         plan, brief = _plan(), _brief()
         marks, _spans = build_marks_spans(
-            plan=plan, brief=brief, section_marks=(4,),
+            plan=plan, brief=brief, notes=[], section_marks=(4,),
             key_areas=key_area_timeline(plan, brief),
         )
         rhetorical = [(m.bar, m.text) for m in marks if m.layer == "rhetorical"]
@@ -163,8 +163,35 @@ class CheckRunning:
         from annotation.tonal import key_area_timeline
         plan, brief = _plan(), _brief()   # total_bars == 8
         marks, _spans = build_marks_spans(
-            plan=plan, brief=brief, section_marks=(8,),
+            plan=plan, brief=brief, notes=[], section_marks=(8,),
             key_areas=key_area_timeline(plan, brief),
         )
         assert all(m.bar <= plan.total_bars for m in marks), "no mark past the piece end"
         assert not [m for m in marks if m.layer == "rhetorical"], "no phantom Section mark"
+
+    def check_figuration_spans_label_the_fortspinnungstypus(self) -> None:
+        """A figuration genre states no subject, so its Thematic spans are read off
+        the surface: a VORDERSATZ over the bars an inner fill voice sounds, then the
+        FORTSPINNUNG. Falsifiable control: with no inner voice there is no
+        Vordersatz -- only the spun figuration."""
+        from annotation.build_running import build_marks_spans
+        from annotation.tonal import key_area_timeline
+        from common.testing.dto_builders import a_figuration_spec, a_plan
+        plan = a_plan(
+            total_bars=8, entries=[], episodes=[], cadences=[],
+            figurations=[a_figuration_spec(start_bar=1, bars=8, lead_voice=0)],
+            arc=a_arc(climax_bar=4, tension_curve=[0.5] * 8),
+            harmonic_grid=a_grid(slots=(a_slot(start=_f(0), end=_f(8), local_key="C"),)),
+        )
+        brief = _brief()
+        ka = key_area_timeline(plan, brief)
+        inner = a_note(pitch=60, onset=_f(0), duration=_f(1), voice=2, degree=1)
+        lead = a_note(pitch=72, onset=_f(0), duration=_f(1), voice=0, degree=1)
+        _m, spans = build_marks_spans(
+            plan=plan, brief=brief, notes=[lead, inner], section_marks=(), key_areas=ka)
+        by_text = {s.text: (s.voice, s.start_bar, s.end_bar) for s in spans}
+        assert by_text.get("Vordersatz") == (0, 1, 1), by_text
+        assert "Fortspinnung" in by_text, by_text
+        _m2, spans2 = build_marks_spans(
+            plan=plan, brief=brief, notes=[lead], section_marks=(), key_areas=ka)
+        assert not any(s.text == "Vordersatz" for s in spans2), "no fill -> no Vordersatz"

@@ -18,7 +18,7 @@ from annotation.model import (
     Mark,
     Span,
 )
-from common.domain import EntrySpec, EpisodeSpec, FormalPlan, ResolvedBrief
+from common.domain import EntrySpec, EpisodeSpec, FormalPlan, Note, ResolvedBrief
 
 # Imitative treatments that read as an imitative answer rather than a fresh
 # statement (definitions.md S"Function Map" / S"Voice Expansion").
@@ -76,6 +76,39 @@ def _episode_spans(episodes: list[EpisodeSpec], total_bars: int) -> list[Span]:
     return spans
 
 
+def _figuration_spans(plan: FormalPlan, notes: list[Note]) -> list[Span]:
+    """A figuration genre states no subject, so its Thematic passage function is
+    the Fortspinnungstypus shape read off the surface (Layer 5): the VORDERSATZ
+    (the opening fore-statement -- the bars an inner fill voice sounds), the
+    FORTSPINNUNG (the spun-out sequence), and the EPILOG (the cadential close, from
+    the final cadence's bar). On the figuration's lead voice. A plain figuration
+    with no fore-statement and no cadence reduces to one `figuration` span."""
+    if not plan.figurations:
+        return []
+    home: str = plan.figurations[0].from_key
+    lead: int = plan.figurations[0].lead_voice
+    total: int = plan.total_bars
+    inner: list[int] = [int(n.onset / plan.bar_length) + 1 for n in notes if n.voice >= 2]
+    v_end: int = min(max(inner), total) if inner else 0
+    # The EPILOG is the cadential close -- the final cadence's bar, or (a tour genre
+    # takes zero shared cadences: its close is the tour's own PAC) the final RETURN
+    # HOME in the key journey.
+    e_start: int = max((c.bar for c in plan.cadences), default=0)
+    if not e_start and plan.key_areas and plan.key_areas[-1][1] == home:
+        e_start = plan.key_areas[-1][0] if plan.key_areas[-1][0] > v_end + 1 else 0
+    sections: list[tuple[int, int, str]] = [
+        (1, v_end, "Vordersatz"),
+        (v_end + 1, (e_start - 1) if e_start else total, "Fortspinnung"),
+        (e_start, total, "Epilog"),
+    ]
+    spans: list[Span] = [
+        Span(voice=lead, start_bar=a, end_bar=b, layer=LAYER_THEMATIC, text=t)
+        for a, b, t in sections if 1 <= a <= b <= total
+    ]
+    return spans or [Span(voice=lead, start_bar=1, end_bar=total,
+                          layer=LAYER_THEMATIC, text="figuration")]
+
+
 def _cadence_marks(plan: FormalPlan) -> list[Mark]:
     if not plan.cadences:
         return []
@@ -120,6 +153,7 @@ def build_marks_spans(
     *,
     plan: FormalPlan,
     brief: ResolvedBrief,
+    notes: list[Note],
     section_marks: tuple[int, ...],
     key_areas: tuple[tuple[int, str], ...],
 ) -> tuple[tuple[Mark, ...], tuple[Span, ...]]:
@@ -131,8 +165,13 @@ def build_marks_spans(
     marks.extend(_cadence_marks(plan))
     marks.extend(_section_marks(section_marks, plan.total_bars))
     marks.extend(_idiom_marks(plan, brief))
+    # Imitative genres span their subject/answer entries and episodes; a figuration
+    # genre states no subject, so its Thematic spans are the Fortspinnungstypus
+    # shape read off the surface (S5, the figuration analogue of the entry spans).
     spans: list[Span] = _entry_spans(plan.entries, brief.home_key, plan.total_bars)
     spans.extend(_episode_spans(plan.episodes, plan.total_bars))
+    if not plan.entries and not plan.episodes:
+        spans.extend(_figuration_spans(plan, notes))
     marks.sort(key=lambda m: (m.bar, m.layer, m.text))
     spans.sort(key=lambda s: (s.voice, s.start_bar, s.layer, s.text))
     return tuple(marks), tuple(spans)

@@ -224,6 +224,12 @@ def plan(
         harmonic_grid=sections.harmonic_grid,
         coverage_validated=True,
         figurations=sections.figurations,
+        # A figuration/tour genre carries its modulating journey inside its tower
+        # (entries/episodes empty), so record it for the annotation's Tonal channel;
+        # an imitative genre's keys already live in its entries/cadences (leave ()).
+        key_areas=(
+            tuple(key_journey) if not sections.entries and not sections.episodes else ()
+        ),
     )
     tracer.trace_decision(
         f"L1 KeyJourney: " + " ".join(f"{k}@{b}" for b, k in key_journey)

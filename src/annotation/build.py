@@ -33,6 +33,7 @@ def build_annotation(
         region_count=len(region_spans),
     )
     marks, spans = build_running.build_marks_spans(
-        plan=plan, brief=brief, section_marks=section_marks, key_areas=key_areas,
+        plan=plan, brief=brief, notes=notes, section_marks=section_marks,
+        key_areas=key_areas,
     )
     return Annotation(header=header, marks=marks, spans=spans)

@@ -29,6 +29,8 @@ def key_area_timeline(
         by_bar[entry.bar] = entry.local_key
     for cad in plan.cadences:            # cadences confirm: they win a tie
         by_bar[cad.bar] = cad.local_key
+    for bar, key in plan.key_areas:      # the tour genre's realised journey (its
+        by_bar[bar] = key                # sections are empty; the grid is the truth)
     ordered: list[tuple[int, str]] = sorted(by_bar.items())
     out: list[tuple[int, str]] = []
     for bar, key in ordered:
