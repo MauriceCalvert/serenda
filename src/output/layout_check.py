@@ -12,6 +12,7 @@ from output.layout_check_rules import (
     check_accidental_rules,
     check_anacrusis_shape,
     check_chord_grouping,
+    check_no_courtesy,
     check_staff_and_stem_rules,
 )
 from output.layout_types import LayoutConfig, LayoutTag
@@ -122,4 +123,5 @@ def check_layout(
     check_staff_and_stem_rules(notes=notes, tags=tags, config=config)
     check_chord_grouping(notes=notes, tags=tags)
     check_accidental_rules(notes=notes, tags=tags, header=header)
+    check_no_courtesy(tags=tags)
     check_anacrusis_shape(notes=notes, header=header, geometry=geometry)

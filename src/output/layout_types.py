@@ -48,5 +48,8 @@ class LayoutConfig:
     hysteresis:    int = NOTATION_SPLIT_HYSTERESIS
     min_dwell:     Fraction = field(default_factory=lambda: NOTATION_MIN_DWELL)
     ledger_limit:  int = NOTATION_LEDGER_LIMIT
-    courtesy_on:   bool = True
+    # L027: engraved output carries NO cautionary/courtesy accidentals (operator
+    # ruling 2026-07-10). Off by default; the courtesy sub-pass survives only as
+    # the layout-check's reject fixture (the thing the law forbids).
+    courtesy_on:   bool = False
     slope_quantum: Fraction = field(default_factory=lambda: NOTATION_SLOPE_QUANTUM)

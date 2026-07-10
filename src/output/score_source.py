@@ -10,6 +10,7 @@ S2.6), and materialises rests (rest_fill). The resolver and both backends
 consume the identical result.
 """
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import NOTATION_COMPOSER
@@ -77,6 +78,39 @@ def _split_one(
     ]
 
 
+def _register_stable_inner(notes: list[Note]) -> list[Note]:
+    """Relabel the INNER voices (neither highest nor lowest by median register -- a
+    2.5-voice fill's held dyad) so the smaller inner voice-id always carries the
+    HIGHER pitch at each onset. Contrary-motion inner lines then read register-
+    STABLE: the upper line homes to the RH staff, the lower to the LH, so ordinary
+    staff assignment never draws a bass-staff note above a treble one (operator
+    2026-07-10, "chord-notes within the two hands"). A <=2-voice piece, or one with
+    fewer than two inner voices, is returned unchanged -- the keyboard corpus is
+    byte-identical. Notation only: the audio renders from events, not from here."""
+    by_voice: dict[int, list[int]] = {}
+    for n in notes:
+        by_voice.setdefault(n.voice, []).append(n.pitch)
+    if len(by_voice) <= 2:
+        return notes
+    med: dict[int, int] = {v: sorted(m)[len(m) // 2] for v, m in by_voice.items()}
+    hi: int = max(med, key=lambda v: (med[v], v))
+    lo: int = min(med, key=lambda v: (med[v], -v))
+    inner: list[int] = sorted(v for v in by_voice if v not in (hi, lo))
+    if len(inner) < 2:
+        return notes
+    inner_set: set[int] = set(inner)
+    by_onset: dict[Fraction, list[Note]] = {}
+    out: list[Note] = [n for n in notes if n.voice not in inner_set]
+    for n in notes:
+        if n.voice in inner_set:
+            by_onset.setdefault(n.onset, []).append(n)
+    for group in by_onset.values():
+        ranked: list[Note] = sorted(group, key=lambda n: -n.pitch)  # highest -> smallest id
+        out.extend(replace(n, voice=target) for target, n in zip(inner, ranked))
+        out.extend(ranked[len(inner):])   # 3+ inner tones at one onset: leave extras
+    return out
+
+
 def build_score_source(
     *,
     notes: list[Note],
@@ -110,6 +144,7 @@ def build_score_source(
     )
     geometry = BarGeometry(metre=brief.metre, total_bars=total_bars, anacrusis=anacrusis)
     _validate(notes, geometry)
+    notes = _register_stable_inner(notes)   # inner fill dyad -> register-stable voices
     ordered: list[Note] = sorted(notes, key=lambda n: (n.onset, n.voice, n.pitch))
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     out: list[NotatedNote] = []

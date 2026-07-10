@@ -126,6 +126,18 @@ def check_accidental_rules(
         altered_prev = altered_now
 
 
+def check_no_courtesy(*, tags: tuple[LayoutTag, ...]) -> None:
+    """L027: engraved output carries NO courtesy accidentals. Production never
+    sets ``courtesy_on``, so no tag is cautionary; a tag carrying ``courtesy``
+    True is the forbidden state -- the courtesy sub-pass is kept only to produce
+    this reject fixture."""
+    for i, t in enumerate(tags):
+        assert not t.courtesy, (
+            f"REJECT courtesy accidental (L027): tag {i} carries a cautionary "
+            f"glyph -- courtesy accidentals are forbidden in engraved output"
+        )
+
+
 def check_anacrusis_shape(
     *, notes: tuple[NotatedNote, ...], header: ScoreHeader,
     geometry: BarGeometry,

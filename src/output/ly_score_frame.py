@@ -32,6 +32,11 @@ def layout_block(*, mark_left: bool = False) -> str:
     overrides: list[str] = [
         "    \\override SpacingSpanner.common-shortest-duration = #(ly:make-moment 1/16)",
         "    \\override SpacingSpanner.uniform-stretching = ##t",
+        # Open horizontal air: the uniform-stretching pair fixes the PROPORTION,
+        # not the density. shortest-duration-space widens the per-note allotment
+        # (default 2.0) so a wall of running 16ths breathes instead of cramming
+        # the maximum bars into each justified line (operator 2026-07-10).
+        "    \\override SpacingSpanner.shortest-duration-space = #2.6",
     ]
     if mark_left:
         overrides.append(_MARK_LEFT_OVERRIDE)
@@ -92,6 +97,12 @@ def file_preamble(header: ScoreHeader) -> list[str]:
         "  markup-system-spacing.padding = #4",
         "  top-system-spacing.basic-distance = #16",
         "  top-system-spacing.padding = #5",
+        # Between-system air (was missing: systems 2..n stacked tight) and a
+        # natural ragged bottom so a short prelude keeps its open gaps instead
+        # of being vertically justified to fill the page (operator 2026-07-10).
+        "  system-system-spacing.basic-distance = #18",
+        "  system-system-spacing.padding = #3",
+        "  ragged-bottom = ##t",
         "  #(define fonts",
         "    (set-global-fonts",
         f'     #:roman "{NOTATION_TEXT_FONT}"',
