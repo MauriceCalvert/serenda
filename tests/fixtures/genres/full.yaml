@@ -32,8 +32,3 @@ development_journey_minor: [III, v, iv]
 # Test genre: bias spans every valid archetype so nothing is excluded
 # upstream of the affect's gesture admission.
 archetype_bias: [scalar, triadic, chromatic, compound, sequence]
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

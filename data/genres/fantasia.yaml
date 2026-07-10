@@ -17,8 +17,3 @@ opening_octave:      4
 
 development_journey_major: [V, vi, ii, IV]
 development_journey_minor: [v, III, VII, iv]
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

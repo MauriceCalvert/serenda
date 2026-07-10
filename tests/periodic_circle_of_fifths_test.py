@@ -238,14 +238,17 @@ def check_circle_on_modulates_through_the_fifths(monkeypatch):
     assert not errors, f"modulating minuet has hard faults: {[f.kind for f in errors]}"
 
 
-def check_circle_on_is_performed_whole(monkeypatch):
-    """No medial cadence means no binary halves: the tour is performed whole,
-    repeated once (||: whole :||), not split at a midpoint."""
+def check_circle_on_is_performed_once(monkeypatch):
+    """The modulating tour is through-composed (no medial cadence, no binary
+    halves), so it takes NO reprise -- performed once, like the imitative /
+    figuration models. Falsifiable: a whole-piece or binary reprise would double
+    (or split) the .mid against a same-length engraved score (operator
+    2026-07-10)."""
     monkeypatch.setattr(periodic, "PERIODIC_CIRCLE_OF_FIFTHS", True)
 
     class _Plan:
         total_bars = 25
-    assert periodic.PeriodicModel().reprise_bars(plan=_Plan()) == [(1, 25)]
+    assert periodic.PeriodicModel().reprise_bars(plan=_Plan()) == []
 
 
 def check_circle_seams_arrive_on_the_incoming_dominant(monkeypatch):

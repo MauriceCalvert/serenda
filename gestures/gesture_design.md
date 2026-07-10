@@ -74,8 +74,8 @@ milestone-1 approach, not reasons to stop:
    are Classical/Romantic, so "distinctive vs baseline" meant "distinctive vs a
    later era" — surfacing generic *Baroque* traits, not *Bachian* ones. Fixed by
    lifting Bach's contemporaries out of `all.db` (`tools/build_baroque.py`:
-   Handel, Vivaldi, Telemann, Purcell, Pachelbel, Corelli, Rameau → compact
-   opening DBs) and making the baseline **Baroque-only** (with Scarlatti). Effect
+   Handel, Vivaldi, Telemann, Purcell, Pachelbel, Corelli, Rameau → full
+   per-composer DBs) and making the baseline **Baroque-only** (with Scarlatti). Effect
    on real data: chromatic figures `(10,1)`-family rise to the top while generic
    stepwise runs `(10,10)` sink (12/58) — Bach's chromaticism is what separates
    him from his peers, not stepwise motion they all share. Still not normalised

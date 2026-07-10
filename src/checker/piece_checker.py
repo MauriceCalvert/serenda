@@ -56,7 +56,11 @@ from checker.piece_checker_exposed_seconds import (
     _voice_leap_isolated,
 )
 from checker.piece_checker_faults import PieceFault, PieceSection, VerticalPair
-from checker.piece_checker_geometry import _check_ranges, _check_spacing
+from checker.piece_checker_geometry import (
+    _check_physical_leaps,
+    _check_ranges,
+    _check_spacing,
+)
 from checker.piece_checker_parallels import (
     _check_pair_parallels,
     _check_parallel_perfects,
@@ -85,6 +89,7 @@ def check_piece(
     max_spacing_semitones: int = PIECE_MAX_SPACING_SEMITONES,
     harmonic_grid: HarmonicGrid | None = None,
     voice_bodies: dict[int, str] | None = None,
+    voice_max_leap: dict[int, int | None] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every hard fault found.
 
@@ -101,6 +106,11 @@ def check_piece(
     the voice-crossing check to shared-body voice pairs only (#0103). When
     None (partial fixtures / no scoring) every pair is treated as shared, the
     historic keyboard behaviour -- so the keyboard corpus is unchanged.
+    voice_max_leap: per-voice PHYSICAL leap ceiling (VoiceCapability.max_leap,
+    the carrying actuator's max_leap). When given, a consecutive melodic move
+    beyond a voice's ceiling is an unplayable-leap fault; None (or a per-voice
+    None) skips the check, so partial fixtures and instruments that declare no
+    ceiling are unchanged.
     """
     assert len(notes) > 0, "check_piece: empty note list"
     assert metre[1] in PIECE_VALID_METRE_DENOMINATORS, (
@@ -123,6 +133,10 @@ def check_piece(
     faults.extend(_check_spacing(
         by_voice=by_voice,
         max_spacing_semitones=max_spacing_semitones,
+    ))
+    faults.extend(_check_physical_leaps(
+        by_voice=by_voice,
+        voice_max_leap=voice_max_leap,
     ))
     faults.extend(_check_parallel_perfects(by_voice=by_voice))
     faults.extend(_check_strong_beat_dissonance(

@@ -45,7 +45,3 @@ exordium:            standard_exposition
 
 ensemble:            harpsichord
 
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

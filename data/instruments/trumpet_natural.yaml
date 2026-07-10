@@ -24,6 +24,8 @@ actuators:
     range: [62, 86]
     max_simultaneous: 1
     max_leap: 12
+    requires_rest: true
+    breath_unit: "3/2"
     # D2 fundamental — the harmonic series within `range` IS the playable set.
     harmonics_fundamental: 38
     reach:

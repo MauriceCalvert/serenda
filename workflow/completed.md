@@ -217,6 +217,185 @@ with migrating axis -- was deliberately NOT among the picks (a running-figuratio
 sibling; would narrow the three-way contrast) and is the natural v2 (a bariolage
 figure family). Rendered to D:/Downloads via reaper_render --ensemble harpsichord
 for audition.
+## 2026-07-10 (14:37) — Harpsichord4 left-hand seat -3 dB (vordersatz is the first 4-voice render)
+
+Follow-up in the same session: restored the harpsichord LEFT-HAND seat for the
+4-voice render. The fill makes the vordersatz the first 4-voice keyboard piece, so
+it renders through data/ensembles/harpsichord4.yaml -- which (git-confirmed) was
+created without any level_db seat and never got one, while the LH seat the operator
+set yesterday lives only in the 2-voice harpsichord.yaml (-6.0). So the 4-voice LH
+played at full 0 dB (too dominant). Seated voice 1 (the bass) at -3.0 dB -- the
+operator's ear verdict for this fuller texture (the inner fill tones mask the bass,
+so it needs less trim than the 2-voice -6.0). Re-rendered A/43 + C: operator
+approved (-3 dB good; commit & integrate everything).
+
+## 2026-07-10 (14:20) — Retire scalar instrument_profile; per-voice leap+breath from the instrument YAML
+
+Operator report: a florence (recorder+viol) minuet's .brief said instrument_profile.name: harpsichord, and its max_leap/requires_rest/breath_unit were genre-authored keyboard defaults. Retired the scalar InstrumentProfile (finding 0149).
+
+Physical facts now live per voice in the instrument YAML actuator: 16 wind instruments gained requires_rest+breath_unit; Instrument/VoiceCapability carry them (leap was already physical_max_leap). Breath enforced by forces.breath.apply_breaths (deterministic pass that releases a note early to open a rest when a wind line overruns breath_unit); physical leap enforced by the checker's new physical_leap fault (keyed to VoiceCapability.max_leap, inert on real instruments, rejecting fixture). Annotation header Instrument row now reads the binding (florence / forces consort / harpsichord), never a mislabel; .brief no longer carries an instrument_profile block.
+
+M008 split: _capability_fields -> driver_capability.py; _validate_breath extracted in the schema loader. Docs updated (grammar, domain, brief_resolver, playability S10, annotation, planner_architecture, subject_architecture, Tier3 examples). Tests green (318 + 160 targeted); lawcheck clean on all touched src. Ear-gated: rendered to D:\Downloads\minuet_florence_breath\ for audition before merge.
+
+## 2026-07-10 (14:13) — Vordersatz voice-leading debt closed (broken-bass + fill parallels; #0141)
+
+Closed the fortspinnung Vordersatz voice-leading debt (2 defects surfaced by a
+16-combo cross-key sweep) at source. Resolves finding #0141.
+
+**Issue 1 (broken bass parallels the figure).** The arpeggiated static bass and
+the running figure both ride the chord's tones, so a bare descent octave/fifth-
+doubles the soprano and parallels it (bars 1-2 in G,D,A,F,Bb,Am,Dm; also the spin
+body). Fixed in `bass.py`: `render_bass`/`_broken_pitches` now voice-lead every
+rung against the lead with the same `is_parallel_perfect_pair` (D013) authority the
+walking bass obeys -- `_seat_clear` re-octaves the seat (or, root-position, drops to
+another chord tone -- an honest inversion) to clear the chord seam, `_interior_clear`
+defers a paralleling descent to another chord tone with an oblique repeat as the
+guaranteed-clean fallback. Wired through `bass_engines.render_accompaniment`.
+Byte-identical with no lead / where already clean.
+
+**Issue 2 (fill leak in G major).** The inner "fill" voice's seam-sampled veto
+missed a parallel across a dropped-chord rest (it sampled the soprano at onset-eps,
+not the fill voice's last SOUNDING region). Fixed in `fill.py`: the fill now vetoes
+each candidate with the checker's OWN across-rest authority `find_pair_parallels`,
+and tries the other triad members (a fuller inner realizer) before omitting -- so
+it completes full triads where it can (G now full where it leaked) and honestly
+omits (never silences) where it cannot.
+
+## Bob (perceptual)
+
+The fore-statement no longer clangs. The bass had been marching in bare octaves
+with the tune -- G/42's V bass traced D-A-F# under a melody falling D-A-F# an
+octave up; it now traces D-F#-D, an independent line. Where voice 3 used to double
+the melody's octave it now fills the full triad. A/43's closing tonic of the
+statement enters on the fifth and settles onto the root by the end of its
+arpeggio -- a softer landing than a root thump, but the foundation still arrives.
+Cleaner two-part-plus-fill counterpoint; the descending-broken character is intact.
+The C audition key is byte-identical (untouched).
+
+## Chaz (architectural)
+
+Prevention at source (D013), not a repair pass -- no new module, no post-hoc fixer,
+A005/D008 intact. Both fixes reuse the single parallel-perfect authority (L017):
+the bass the pairwise predicate (exact for the running-16th lead), the fill the
+across-rest `find_pair_parallels` (the checker's own common-offset walk). The
+planner imports the checker's pure predicate, consistent with bass_engines/answer.
+One residual debt: the seat cannot preserve root-in-bass at an unresolvable V->I
+octave and falls to an inversion; a forward-departure fix (two-pass soprano-then-
+bass generation) would keep root position but is a larger change, deferred.
+
+## Verification (the checker is the oracle)
+
+16-combo x 2-seed sweep: Vordersatz (bars 1-2) parallel-clean in ALL 16; total
+whole-piece parallel errors dropped or held in every combo, none rose. Classifying
+every residual `(0,1)` parallel by bass texture found ZERO from the
+broken/sparse/running static bass -- all are dialogue-follower / `ornament` #0121 /
+ending-close (separate paths, cf. #131), out of #0141's scope. Falsifiable guards
+added: `tests/fortspinnung_broken_bass_voice_leading_test.py` (unit; ships the
+paralleling fixture + a byte-identity control) and
+`fortspinnung_vordersatz_test.py` (fill across-rest veto unit + the acceptance
+sweep). Touched-area tests: 73 pass. Auditions (harpsichord4, VCSL Flemish/415)
+rendered to D:/Downloads: C after (=before), G before/after, A/43 before/after --
+awaiting the operator's ear before commit.
+
+Files: src/figuration/fortspinnung/{bass.py, bass_engines.py, fill.py};
+tests/fortspinnung_broken_bass_voice_leading_test.py;
+tests/fortspinnung_vordersatz_test.py; workflow/findings/0141-*.md (-> implemented).
+
+## 2026-07-10 (13:14) — No reprises: the dance is performed once (render matches the score)
+
+Operator ruling 2026-07-10: "no reprises." Reverses the earlier "the repeat is
+what makes the binary form audible" design.
+
+The periodic (dance) model was the ONLY producer of reprises: binary returned
+[(1, mid), (mid+1, total)], so per A004 the .mid/FLAC sounded ||: A :||: B :||
+at TWICE the length of the engraved score -- and the notation writers draw no
+repeat barline, so nothing in the score showed the repeat (the render/score
+mismatch flagged on the published circle-of-fifths minuet).
+
+Fix: periodic.reprise_bars now returns [] -- the dance is performed once, like
+the through-composed imitative/figuration/variation models, so .mid/FLAC =
+.note = .mxl = .pdf. Verified: a normal binary minuet (C/3331) now reports
+reprise_bars == [].
+
+The _expand_reprises / _expand_reprise_labels A004 machinery is KEPT (now inert,
+every reprise list empty) -- the sanctioned repeat mechanism if repeats ever
+return WITH proper repeat-barline engraving; still unit-tested directly.
+
+Tests: periodic_test updated (every model performs once; the minuet .mid now
+EQUALS the composed span, falsifiable against the old 2x); 60 reprise-touching
+tests pass (periodic, variation, circle, perf-render label machinery).
+
+## 2026-07-10 (13:04) — Publish circle-of-fifths minuet (florence): keyboard scoring, PDF annotations, reprise fix
+
+Published the circle-of-fifths modulating minuet through the florence consort
+(alto recorder + bass viol). Three fixes were needed along the way, all in this
+worktree; all integrated to master this close-out.
+
+1. fix(publish) driver_scoring.scoring_from_ensemble: a KEYBOARD ensemble (one
+   multi-actuator instrument -- the harpsichord's two hands -- bound to every
+   voice) was routed through scoring_from_forces, which rejects a 2-actuator
+   instrument, so NO keyboard genre could publish. Now a single multi-actuator
+   binding scores through harpsichord_scoring (the keyboard pair). +test
+   (keyboard_ensemble_scoring_test.py, falsifiable both ways).
+
+2. feat(publish) score_pdf.engrave_pdf: annotations now engrave into the PDF
+   (annotate_lilypond=True) -- plan header + running modulation marks + final PAC
+   -- while the MXL stays clean urtext (operator 2026-07-10: "annotations in the
+   pdf, not in the mxl"). Verified: PDF Mod x4 + Occasion/Form/Idiom/PAC; MXL 0
+   annotation hits.
+
+3. fix(periodic) reprise_bars: the circle-of-fifths minuet returned a whole-piece
+   reprise [(1,total)], so per A004 the .mid/FLAC doubled to 50 bars while the
+   engraved score stayed 25 -- and the notation writers draw no repeat barline, so
+   the render was twice the score with nothing to show it ("bug the size of
+   texas", operator 2026-07-10). The modulating tour is through-composed, so it
+   now takes NO reprise -- .note = .mid = FLAC = MXL = PDF = 25 bars. Test updated.
+
+Delivered: publish/ bundle (renamed minuet_circle-of-fifths_D) -> D:/Downloads/
+minuet_circle-of-fifths_D/ (FLAC ~35s recorder+viol, PDF with annotations, clean
+MXL, .note/.mid/.human.mid/.brief/.timeline.txt/.trace). 0 errors; 12 spacing
+warnings (recorder-over-viol wide gap, benign). Targeted tests: 34 pass (circle
+15, publisher 17, keyboard-scoring 2).
+
+KNOWN GAP (not fixed): the notation writers emit no repeat barlines at all, so
+every BINARY minuet's .mid is 2x its engraved score (||: A :||: B :||) with no
+repeat sign in the PDF/MXL. Belongs in the LilyPond/MusicXML renderer work.
+
+## 2026-07-10 (12:01) — Corpus full re-extraction + missing reference tables
+
+Fixed two bugs in the baroque corpus extraction and re-extracted the 7
+contemporaries (Handel, Vivaldi, Telemann, Purcell, Pachelbel, Corelli, Rameau)
+from all.db at full depth.
+
+Bug 1 (reported): build_baroque capped every piece at 128 notes (build_subset's
+ROW_NUMBER window). bach/scarlatti are dedicated full DBs, so only the 7
+contemporaries were truncated -- whole-piece analysis (build_samples --full)
+was impossible for them.
+
+Bug 2 (operator: "add the missing tables"): build_subset never copied the global
+lookup tables tScale/tInstrument/tComposer. ensure_vpiece backfilled them FROM
+bach.db, but bach.db's own tComposer is a truncated 2788-row table missing
+Handel's composer id 2821 -- so the installed DBs had a DANGLING composer link
+(join -> empty Surname).
+
+Fix (branch s/corpus-full-extract):
+- build_subset: copies the 3 global tables WHOLE from the extraction source;
+  n_notes=None => full extract (no cap); recreates explicit indexes so large
+  full DBs stay queryable. New falsifiable test build_mini_test.py (6 checks).
+- build_baroque: defaults to full pieces (--notes now optional).
+- ensure_vpiece: docstring updated -- its job is now the canonical vNote/vPiece
+  views; table-backfill is a no-op for current extracts.
+- Doc drift fixed in samples/README.md and gesture_design.md.
+
+Re-extraction: build_baroque (full) -> setmetadata -> ensure_vpiece, built in a
+temp dir, verified, then swapped into gestures/corpus (old DBs backed up to
+scratchpad). All 7 installed DBs: integrity_check ok, full note counts (Handel
+64k->1.33M, max 31094/piece), tComposer=2952 (full), composer resolves, vPiece
+populated. End-to-end: build_samples --full extracted Corelli "La Folia" at 6872
+notes (was 128) with instruments/key resolved.
+
+Tests: build_mini/ensure_vpiece/build_samples/corpus_normalise (18) pass;
+lawcheck clean on all edited governed files.
 
 ## 2026-07-09 (23:55) — Per-instrument articulation ungated for Sforzando renders + florence recorder/viol tuning
 

@@ -167,6 +167,9 @@ def _gate_and_score(
     voice-crossing check is scoped on the same body topology (#0103). The scorer's
     hard-fault count is ERRORS only (D012 tiers); warnings stay in the trace."""
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
+    voice_max_leap: dict[int, int | None] = {
+        v: cap.max_leap for v, cap in scoring.voice_capabilities().items()
+    }
     faults: list[PieceFault] = check_piece(
         notes=all_notes,
         metre=brief.metre,
@@ -174,6 +177,7 @@ def _gate_and_score(
         voice_ranges=voice_ranges,
         harmonic_grid=plan.harmonic_grid,
         voice_bodies=scoring.voice_bodies(),
+        voice_max_leap=voice_max_leap,
     )
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, bl=bl, metre=brief.metre,

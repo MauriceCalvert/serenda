@@ -16,7 +16,6 @@ from fractions import Fraction
 
 from common.domain import (
     GeneratedSubjectPair,
-    InstrumentProfile,
     IntervalVocabulary,
     ResolvedBrief,
     SubjectZones,
@@ -73,14 +72,7 @@ def _make_brief(
         codetta="none",
         subject_modulates=False,
         answer_interval=5,
-        exordium=exordium,
-        instrument_profile=InstrumentProfile(
-            name="keyboard",
-            max_leap=24,
-            requires_rest=False,
-            breath_unit=None,
-        ),
-        seed=42,
+        exordium=exordium,        seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
         notes_per_bar=(3, 5),

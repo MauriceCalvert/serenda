@@ -128,9 +128,15 @@ def render_accompaniment(
     walk_end)`` -- the walking line's last pitch, threaded by the caller into
     the next chord's seat (None for non-walking modes)."""
     if intensity not in MODES:
+        # The arpeggiated intensities voice-lead against the lead too (the broken
+        # bass and the figure both ride the chord's tones -- a bare descent
+        # parallels the soprano, #0122 class): thread the running figure and the
+        # chord seam so render_bass can veto the same way the walking engine does.
         return render_bass(intensity=intensity, pcs=pcs, root_pc=root_pc, reg=reg,
                            onset=onset, span=span, pin_pc=pin_pc, pin_from=pin_from,
-                           held_octave=held_octave, spread=spread), None
+                           held_octave=held_octave, spread=spread,
+                           lead_mids=lead_mids, lead_durs=lead_durs,
+                           prev_bass=prev_bass, prev_lead=prev_lead), None
     pc: int = root_pc if pin_pc is None else pin_pc
     if intensity == "walking":
         assert lead_mids and lead_durs, "the walking engine needs the lead line (D013 veto)"

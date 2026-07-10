@@ -79,6 +79,8 @@ Rows are ordered by onset, then top pitch first at a tie.
   the whole lot — see CLAUDE.md "Musical Analysis". Still never parse the DB by hand.
 - Regenerate: `PYTHONPATH=. python gestures/tools/build_samples.py --corpus <corpus>
   --samples <this dir>` (run `tools/ensure_vpiece.py` first so every DB has `vPiece`).
-  Opening depth for the baroque extracts is set by `tools/build_baroque.py --notes`.
+  The ≤128 opening depth of the samples here is set by `build_samples --limit`; the
+  baroque corpus DBs themselves now hold full pieces (`build_baroque`, like
+  bach/scarlatti), so `--full` on-demand extraction works for them too.
 
 *This directory is gitignored except this README; the `.note`/`.mid` are generated, not tracked.*

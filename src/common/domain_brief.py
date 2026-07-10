@@ -13,7 +13,6 @@ from common.constants import (
     LEAD_STRATEGY_DEFAULT,
 )
 from common.domain_instrument import (
-    InstrumentProfile,
     IntervalVocabulary,
 )
 
@@ -39,7 +38,6 @@ class ResolvedBrief:
     subject_modulates:      bool
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"
-    instrument_profile:     InstrumentProfile
     seed:                   int
     sequenceability_weight: float            # from affect; in [0.0, 1.0]
     rhythmic_archetype:     str              # from affect

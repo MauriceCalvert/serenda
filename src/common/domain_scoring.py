@@ -105,6 +105,8 @@ class Scoring:
                 playable_pitches=inst.playable_pitches(),
                 max_leap=inst.physical_max_leap,
                 max_simultaneous=inst.max_simultaneous,
+                requires_rest=inst.requires_rest,
+                breath_unit=inst.breath_unit,
             )
         return caps
 

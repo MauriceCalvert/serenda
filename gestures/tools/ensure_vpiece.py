@@ -1,11 +1,13 @@
-"""Ensure every corpus DB has a working vPiece view, copied from bach.db.
+"""Ensure every corpus DB has the canonical vNote + vPiece views.
 
-vPiece (and its dependency vNote) joins the reference tables tScale, tInstrument
-and tComposer -- which build_subset never copies, so a fresh extract lacks them
-(vivaldi has none; handel lacks tComposer, breaking its vPiece). This copies from
-the reference DB (bach.db) whatever a target is missing: the three reference
-tables, then vNote and vPiece (DROP+CREATE, so every vPiece is the canonical one
-that keys off inferpitch/infermode, never keypitch/keymode). Idempotent.
+vPiece (and its dependency vNote) join the reference tables tScale, tInstrument
+and tComposer. build_subset now copies those three whole from the extraction
+source, so a fresh extract already has them; this tool's job is the views, which
+build_subset does not create -- it DROP+CREATEs vNote and vPiece from the
+reference DB (bach.db) so every vPiece is the canonical one that keys off
+inferpitch/infermode, never keypitch/keymode. As an idempotent safety net it also
+backfills any reference table a legacy extract is still missing (a no-op for
+extracts built by the current build_subset).
 
     PYTHONPATH=. python tools/ensure_vpiece.py [--corpus DIR]
 """

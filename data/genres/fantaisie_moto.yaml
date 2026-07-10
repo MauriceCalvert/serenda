@@ -37,7 +37,3 @@ development_journey_minor: [v, III, iv]
 # through --ensemble harpsichord, so this only makes compose + publish consistent.
 ensemble:            harpsichord
 
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

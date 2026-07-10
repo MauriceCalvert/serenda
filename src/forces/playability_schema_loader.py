@@ -5,6 +5,7 @@ section 10); this is the consumer that makes the data answerable for itself.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import yaml
@@ -16,6 +17,22 @@ from forces.playability_reach_model import (
     InstrumentReach,
 )
 from forces.playability_string_geometry import StringGeometry
+
+# A breath_unit is a positive whole-note span written as a fraction string
+# ('2', '3/2') -- the .brief Fraction-as-string convention (publisher/brief_dump),
+# kept here so the instrument YAML and the serialized brief agree on one form.
+_BREATH_UNIT_RE: re.Pattern[str] = re.compile(r"^\d+(?:/\d+)?$")
+
+
+def _valid_breath_unit(value: object) -> bool:
+    """True iff `value` is a positive breath span in the fraction-string form.
+    Pure string arithmetic (never Fraction()), so a malformed value is rejected
+    with a clear message instead of raising deep in a parse."""
+    if not isinstance(value, str) or not _BREATH_UNIT_RE.match(value):
+        return False
+    num_str, _, den_str = value.partition("/")
+    den: int = int(den_str) if den_str else 1
+    return den > 0 and int(num_str) > 0
 
 
 def validate_instrument_data(data: object, source: str) -> None:
@@ -54,6 +71,7 @@ def validate_instrument_data(data: object, source: str) -> None:
             f"{where} ({aname}): `max_leap` must be a positive int (semitones), "
             f"got {ml!r}"
         )
+        _validate_breath(act=act, where=f"{where} ({aname})")
         reach = act.get("reach")
         assert isinstance(reach, dict), f"{where} ({aname}): missing `reach` mapping"
         method = reach.get("method")
@@ -73,6 +91,26 @@ def validate_instrument_data(data: object, source: str) -> None:
                 f"partials within range {rng} \u2014 the instrument could sound "
                 f"nothing; fix the fundamental or the range"
             )
+
+
+def _validate_breath(act: dict, where: str) -> None:
+    """A breathing actuator (`requires_rest`) needs a positive fraction-string
+    `breath_unit`; a non-breathing body must not carry one (playability.md S9)."""
+    rr = act.get("requires_rest", False)
+    assert isinstance(rr, bool), (
+        f"{where}: `requires_rest` must be a bool, got {rr!r}"
+    )
+    bu = act.get("breath_unit")
+    if rr:
+        assert _valid_breath_unit(bu), (
+            f"{where}: a breathing actuator (requires_rest) needs a positive "
+            f"`breath_unit` as a fraction string ('2', '3/2'), got {bu!r}"
+        )
+        return
+    assert bu is None, (
+        f"{where}: `breath_unit` {bu!r} set without requires_rest; breath_unit "
+        f"belongs only to a breathing body"
+    )
 
 
 def _validate_reach_method(reach: dict, method: str, ms: int, where: str) -> None:

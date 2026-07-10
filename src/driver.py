@@ -80,6 +80,7 @@ from driver_pipeline import (
     _start_tracer,
 )
 from driver_outputs import _OutputPaths, _write_outputs
+from forces.breath import apply_breaths
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -245,6 +246,15 @@ def compose(
     )
 
     all_notes.sort(key=lambda n: (n.onset, n.voice))
+
+    # Breath enforcement (forces.breath): a wind voice releases a note early to
+    # open a rest wherever a gapless run would overrun its instrument's breath
+    # (VoiceCapability.breath_unit). Deterministic (A005), so it lands in the
+    # engraved .note; a keyboard/string piece has no breathing voice and is
+    # returned byte-identical. Runs on the FINAL stream (body + cadences +
+    # episodes) BEFORE the gate/scorer and the writers, so the checker and the
+    # .note both see the breathed line.
+    all_notes = apply_breaths(all_notes, scoring)
     tracer.trace_render_total(total_notes=len(all_notes))
 
     faults, scores = _gate_and_score(

@@ -26,7 +26,3 @@ opening_octave:      4
 
 ensemble:            harpsichord
 
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

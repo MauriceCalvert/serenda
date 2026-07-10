@@ -1,24 +1,26 @@
-"""Parse the instrument profile and resolve the forces / ensemble bindings.
+"""Resolve the forces / ensemble bindings.
 
-Extracted verbatim from brief_resolver.resolve (M008 size split): the
-instrument_profile parse, the forces validation, and the ensemble binding that
-supersedes forces. brief_resolver re-imports resolve_instrument.
+Extracted from brief_resolver.resolve (M008 size split): the forces validation
+and the ensemble binding that supersedes forces. brief_resolver re-imports
+resolve_instrument. The former scalar `instrument_profile` parse was retired
+(2026-07-10): the per-voice physical facts (leap, breath) now live in the
+instrument YAML and flow through Scoring/VoiceCapability, not a genre-authored
+keyboard scalar.
 """
 
 from dataclasses import dataclass
-from fractions import Fraction
 
 import yaml
 
-from common.domain import InstrumentProfile
 from common.constants import ENSEMBLES_DIR, INSTRUMENTS_DIR
 
 
 def _instrument_is_keyboard(instrument: str) -> bool:
     """True if *instrument* is a polyphonic KEYBOARD -- more than one actuator (the
     harpsichord's two hands) -- not a single-line consort voice. A keyboard ensemble
-    is a render-only binding: it must NOT populate forces, because driver_scoring
-    rejects a multi-actuator instrument as a (single-line) forces voice."""
+    is a render-only binding: it must NOT populate forces, because the scoring and
+    playability passes reject a multi-actuator instrument as a (single-line) forces
+    voice (cd28e08 handles it in scoring; this keeps it out of forces entirely)."""
     path = INSTRUMENTS_DIR / f"{instrument}.yaml"
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     return len(data.get("actuators", [])) > 1
@@ -28,32 +30,8 @@ def _instrument_is_keyboard(instrument: str) -> bool:
 class InstrumentResolution:
     """The instrument-derived values resolve threads into the ResolvedBrief."""
 
-    instrument_profile: InstrumentProfile
     forces: tuple[str, ...] | None
     ensemble: str | None
-
-
-def _parse_profile(*, merged: dict) -> InstrumentProfile:
-    """Parse and validate the instrument_profile block."""
-    # Parse instrument_profile.
-    profile_dict = merged.get("instrument_profile", {})
-    name = profile_dict["name"]
-    max_leap = int(profile_dict["max_leap"])
-    requires_rest = bool(profile_dict["requires_rest"])
-    if requires_rest:
-        if "breath_unit" not in profile_dict:
-            raise ValueError(
-                "instrument_profile.breath_unit required when requires_rest is true"
-            )
-        breath_unit = Fraction(profile_dict["breath_unit"])
-    else:
-        breath_unit = None
-    return InstrumentProfile(
-        name=name,
-        max_leap=max_leap,
-        requires_rest=requires_rest,
-        breath_unit=breath_unit,
-    )
 
 
 def _resolve_forces(*, merged: dict, voice_count: int) -> tuple[str, ...] | None:
@@ -132,24 +110,23 @@ def _resolve_ensemble(
         from mix.ensemble import load_ensemble_binding
         instruments = load_ensemble_binding(
             ensemble_raw, voice_count=voice_count).instruments
-        # ...EXCEPT a KEYBOARD ensemble (one polyphonic instrument, both hands): it
-        # is a render-only binding, so the piece keeps the DEFAULT keyboard scoring
-        # and forces stays unpopulated (driver_scoring rejects a multi-actuator
-        # instrument as a forces voice). A multi-INSTRUMENT consort populates forces.
+        # ...EXCEPT a KEYBOARD ensemble (one polyphonic instrument, both hands): it is
+        # a render-only binding, so the piece keeps the DEFAULT keyboard scoring and
+        # forces stays unpopulated -- the scoring pass (scoring_from_ensemble, cd28e08)
+        # and the playability veto both reject a multi-actuator instrument as a
+        # single-line forces voice. A multi-INSTRUMENT consort populates forces.
         if not all(_instrument_is_keyboard(i) for i in instruments):
             forces = instruments
     return ensemble, forces
 
 
 def resolve_instrument(*, merged: dict, voice_count: int) -> InstrumentResolution:
-    """Parse the profile, then resolve forces and the ensemble that supersedes it."""
-    instrument_profile = _parse_profile(merged=merged)
+    """Resolve the forces list and the ensemble that supersedes it."""
     forces = _resolve_forces(merged=merged, voice_count=voice_count)
     ensemble, forces = _resolve_ensemble(
         merged=merged, voice_count=voice_count, forces=forces,
     )
     return InstrumentResolution(
-        instrument_profile=instrument_profile,
         forces=forces,
         ensemble=ensemble,
     )

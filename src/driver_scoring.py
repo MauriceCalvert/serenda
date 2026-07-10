@@ -20,6 +20,7 @@ from common.domain import (
     Scoring,
 )
 from mix.ensemble import EnsembleBinding, EnsembleMix
+from driver_capability import _capability_fields
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
@@ -37,22 +38,6 @@ def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
         f"Affect {affect!r} has no default_tension_curve (ruling 4 requires one)"
     )
     return str(data["default_tension_curve"])
-
-
-def _capability_fields(actuator: dict) -> dict[str, int | None]:
-    """The capability-port fields read off an instrument's actuator block
-    (#0111 Stage 0): the natural-brass fundamental, the physical leap ceiling,
-    and the simultaneity. Shared by the keyboard and consort builders (A007) so
-    one actuator reading feeds `Instrument.harmonics_fundamental` /
-    `physical_max_leap` / `max_simultaneous`. Unconsumed in Phase 1."""
-    hf: object = actuator.get("harmonics_fundamental")
-    ml: object = actuator.get("max_leap")
-    ms: object = actuator.get("max_simultaneous")
-    return {
-        "harmonics_fundamental": int(hf) if hf is not None else None,
-        "physical_max_leap": int(ml) if ml is not None else None,
-        "max_simultaneous": int(ms) if ms is not None else 1,
-    }
 
 
 def harpsichord_scoring(voice_count: int = 2) -> Scoring:
@@ -186,25 +171,30 @@ def scoring_from_forces(forces: tuple[str, ...]) -> Scoring:
 
 
 def _instrument_actuator_count(name: str) -> int:
-    """How many actuators the instrument file declares -- 1 for a monophonic consort
-    voice (recorder, viol), 2 for the harpsichord's two hands."""
+    """How many actuators the instrument file declares -- 1 for a monophonic
+    consort voice (recorder, viol), 2 for the harpsichord's two hands."""
     path: Path = INSTRUMENTS_DIR / f"{name}.yaml"
+    assert path.exists(), (
+        f"ensemble names instrument {name!r} but {path} does not exist"
+    )
     with path.open(encoding="utf-8") as fh:
-        return len(yaml.safe_load(fh)["actuators"])
+        data: dict = yaml.safe_load(fh)
+    return len(data["actuators"])
 
 
 def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
-    """Score from an ensemble's PLANNER-facing binding (render_mix spec section 2.1).
-    A MONOPHONIC consort (recorders, viols -- one single-actuator instrument per voice)
-    delegates to `scoring_from_forces`, so the Scoring (and the engraved .note) is
-    byte-identical to the equivalent `forces:` genre. A KEYBOARD ensemble instead names
-    ONE multi-actuator instrument (the harpsichord's two hands) for EVERY voice: those
-    actuators are hands, not monophonic forces, so it scores through the keyboard pair
-    (`harpsichord_scoring`) -- the same scoring a keyboard genre gets with no ensemble
-    at all, which is what lets a keyboard genre PUBLISH through the harpsichord
-    fx_source. (cd28e08, re-implemented on this branch without the driver_capability
-    dependency it introduced.) The `isinstance` gate is the machine-enforced A005
-    boundary: a render-bearing `EnsembleMix` can never reach the scoring pass."""
+    """Score a consort from an ensemble's PLANNER-facing binding (render_mix spec
+    section 2.1). The binding carries instrument stems only -- exactly the map
+    `forces:` already used -- so a MONOPHONIC consort (recorders, viols) delegates
+    to `scoring_from_forces` and the Scoring (and thus the engraved .note) is
+    byte-identical to the equivalent `forces:` genre. A KEYBOARD ensemble instead
+    names ONE multi-actuator instrument (the harpsichord's two hands) for every
+    voice: those actuators are hands, not monophonic forces, so it scores through
+    the keyboard pair (`harpsichord_scoring`) -- the same scoring the keyboard
+    genres get with no ensemble at all -- which is what lets a keyboard genre
+    publish through the harpsichord fx_source (reaper.yaml). The `isinstance` gate
+    is the machine-enforced A005 boundary: a render-bearing `EnsembleMix` can never
+    reach the scoring pass (spec row 3)."""
     assert isinstance(binding, EnsembleBinding), (
         f"scoring_from_ensemble takes the planner-facing EnsembleBinding, not "
         f"{type(binding).__name__}; the loader split keeps render fields "
@@ -214,9 +204,9 @@ def scoring_from_ensemble(binding: EnsembleBinding) -> Scoring:
     instruments: tuple[str, ...] = binding.instruments
     if len(set(instruments)) == 1 and _instrument_actuator_count(instruments[0]) > 1:
         assert instruments[0] == "harpsichord", (
-            f"the only multi-actuator keyboard is 'harpsichord'; ensemble binds every "
-            f"voice to {instruments[0]!r} -- add a keyboard scorer for it before "
-            f"publishing through it"
+            f"the only multi-actuator keyboard is 'harpsichord'; ensemble binds "
+            f"every voice to {instruments[0]!r} -- add a keyboard scorer for it "
+            f"before publishing through it"
         )
         return harpsichord_scoring(voice_count=len(instruments))
     return scoring_from_forces(instruments)

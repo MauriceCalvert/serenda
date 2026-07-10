@@ -98,7 +98,6 @@ def resolve(
         da_capo=da_capo,
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
-        instrument_profile=instrument.instrument_profile,
         forces=instrument.forces,
         ensemble=instrument.ensemble,
         lead_strategy=genre.lead_strategy,

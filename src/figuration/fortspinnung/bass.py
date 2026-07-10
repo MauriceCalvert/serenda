@@ -15,15 +15,23 @@ Intensity is an ORDERED scale (notes per chord, least to most active):
   running  *  -- fills the 16th grid (lead intensity; for when the bass leads).
 
 The arpeggiation DESCENDS from the bass anchor (contrary to the typically
-ascending mined head), which measures clean (0 parallel perfect 5th/8ve motions
-vs the soprano). This is still a FIXED arpeggiation, not the voice-led answer
-(Step 3); the intensity knob is what makes the future lead/follower switch
-audible. (A 16th both-hands "lockstep" texture was auditioned and ruled "no
-good"; the intensity scale supersedes it.)
+ascending mined head). It is NOT clean by construction, though: the descent and
+the running figure both ride the chord's tones, so a bare descent octave/fifth-
+doubles the soprano and parallels it (finding #0141 -- the old "measures clean"
+claim was false once the shipped map rode these intensities under a moving lead).
+It is therefore VOICE-LED against the lead -- each rung (seat AND steps) vetoed by
+the D013 predicate the walking bass already obeys, deferring a paralleling rung to
+the next legal chord tone (_broken_pitches) -- a select-among-legal change that
+keeps the descending-broken CHARACTER the operator auditioned ("great, intense").
+The intensity knob is what makes the future lead/follower switch audible. (A 16th
+both-hands "lockstep" texture was auditioned and ruled "no good"; the intensity
+scale supersedes it.)
 """
 
 from fractions import Fraction
 
+from figuration.fortspinnung.answer import lead_sampler
+from figuration.fortspinnung.bass_veto import interior_clear, seat_clear
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
 from figuration.fortspinnung.figure import chord_tone_ladder, seat_on_pc
@@ -103,21 +111,44 @@ def distribute(span: Fraction, count: int) -> list[Fraction]:
 
 def _broken_pitches(
     pcs: frozenset[int], reg: RegisterProfile, count: int, direction: int,
-    pin_pc: int | None, pin_from: int | None,
+    pin_pc: int | None, pin_from: int | None, root_pc: int, *,
+    onset: Fraction, durations: list[Fraction],
+    lead_mids: list[int] | None, lead_durs: list[Fraction] | None,
+    prev_bass: int | None, prev_lead: int | None,
 ) -> list[int]:
     """*count* chord tones stepping ``direction`` rungs along the low-register
     chord-tone ladder from the seat -- a broken chord (adjacent ladder rungs are
     successive chord tones). The seat is the rung nearest the bass anchor, or,
     when the engine pins the bass (``pin_pc``), that pitch class seated by
     ``_seat_index`` -- so a stepwise engine's bass line stays audible at every
-    density and continuous across chords (``pin_from``)."""
+    density and continuous across chords (``pin_from``).
+
+    When the LEAD is supplied (``lead_mids``/``lead_durs`` -- the running figure
+    over this chord), every rung is VOICE-LED against it: the seat clears the chord
+    seam (``prev_lead``/``prev_bass``) and each interior rung clears the running
+    figure, by the D013 predicate the walking bass already obeys (the arpeggio and
+    the figure both ride the chord's tones, so a naive descent parallels the
+    soprano). ``lead_mids`` None reproduces the bare descent exactly."""
     ladder = chord_tone_ladder(pcs, reg.bass_anchor, reg.ladder_half)
     assert ladder, f"empty bass ladder for pcs {sorted(pcs)} at anchor {reg.bass_anchor}"
+    target: int = reg.bass_anchor if pin_from is None else pin_from
     idx: int = _seat_index(ladder, reg.bass_anchor, pin_pc, pin_from)
+    lead_at = (lead_sampler(lead_mids, lead_durs, onset)
+               if lead_mids is not None and lead_durs is not None else None)
+    if lead_at is not None:
+        idx = seat_clear(ladder, idx, pin_pc, root_pc, target,
+                         prev_lead, prev_bass, lead_at(onset))
     out: list[int] = [ladder[idx]]
-    for _ in range(1, count):
-        idx = max(0, min(len(ladder) - 1, idx + direction))
+    t: Fraction = onset + durations[0]
+    for k in range(1, count):
+        pref: int = max(0, min(len(ladder) - 1, idx + direction))
+        if lead_at is None:
+            idx = pref
+        else:
+            idx = interior_clear(ladder, idx, pref, direction,
+                                 lead_at(max(onset, t - _SIXTEENTH)), out[-1], lead_at(t))
         out.append(ladder[idx])
+        t += durations[k]
     return out
 
 
@@ -134,6 +165,10 @@ def render_bass(
     pin_from: int | None = None,
     held_octave: int = 0,
     spread: Spread | None = None,
+    lead_mids: list[int] | None = None,
+    lead_durs: list[Fraction] | None = None,
+    prev_bass: int | None = None,
+    prev_lead: int | None = None,
 ) -> list[PeriodEvent]:
     """The bass events under one chord over ``[onset, onset+span)`` at the given
     ``intensity``. ``held`` reproduces the S1 sustained root exactly; the
@@ -156,7 +191,13 @@ def render_bass(
     structural inner tone ``p1`` -- the latent walking line. When the
     oscillation lifts ``p0`` to or above ``p1``, the inner tone is omitted for
     that chord (the pedal must never leap over its own inner line). Other
-    intensities ignore the spread; None (default) is byte-identical."""
+    intensities ignore the spread; None (default) is byte-identical.
+
+    ``lead_mids``/``lead_durs`` (the running figure over this chord) and
+    ``prev_bass``/``prev_lead`` (the previous chord's closing vertical) voice-lead
+    the ARPEGGIATED intensities against the lead, so the broken bass never
+    parallels the figure (see _broken_pitches). All None (default) is
+    byte-identical -- the bare descent."""
     assert intensity in INTENSITIES, (
         f"bass intensity must be one of {list(INTENSITIES)}, got {intensity!r}"
     )
@@ -175,7 +216,11 @@ def render_bass(
         return dyad
     count: int = sixteenths_in(span) if intensity == "running" else _FIXED_COUNT[intensity]
     durations: list[Fraction] = distribute(span, count)
-    pitches: list[int] = _broken_pitches(pcs, reg, count, direction, pin_pc, pin_from)
+    pitches: list[int] = _broken_pitches(
+        pcs, reg, count, direction, pin_pc, pin_from, root_pc,
+        onset=onset, durations=durations,
+        lead_mids=lead_mids, lead_durs=lead_durs,
+        prev_bass=prev_bass, prev_lead=prev_lead)
     events: list[PeriodEvent] = []
     t: Fraction = onset
     for m, d in zip(pitches, durations):

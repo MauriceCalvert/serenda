@@ -34,8 +34,8 @@ an instrument assumption (design.md §9).
 ## 2. Where the schema lives
 
 ```
-data/instruments/<name>.yaml      one file per instrument
-src/common/domain.py              the Instrument / InstrumentProfile model
+data/instruments/<name>.yaml      one file per instrument (range, leap, breath)
+src/common/domain.py              the Instrument / VoiceCapability model
 src/driver.py                     loads the scoring (currently harpsichord-only)
 src/exordium/exordium_writer.py   reads the tessitura ceiling
 src/checker/piece_checker.py      enforces the range fault
@@ -521,18 +521,30 @@ care, but a malformed file now fails loudly rather than shipping silently.
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in
   D, recorder fingering pitch) will need the loader and schema extended.
-- **`max_leap` is overloaded — both ceilings bind (resolved, #0075).**
-  The actuator field and `InstrumentProfile.max_leap` share a name but
-  come from different sources: the per-instrument **physical** ceiling
-  (what the body can reach, `actuators[].max_leap`) and the brief/affect
+- **`max_leap` is overloaded — both ceilings bind, at different stages
+  (resolved, #0075; InstrumentProfile retired 2026-07-10).** The actuator
+  field and the affect field share a name but come from different sources:
+  the per-instrument **physical** ceiling (what the body can reach,
+  `actuators[].max_leap` → `VoiceCapability.max_leap`) and the affect
   **stylistic** ceiling (what the affect permits,
-  `InstrumentProfile.max_leap`). Neither subsumes the other, so the "which
-  wins" question is answered: **BOTH bind, and the effective ceiling is
-  the stricter (min)** — a leap may exceed neither the physical limit nor
-  the stylistic one. `forces.playability.effective_leap_ceiling` /
-  `leap_veto` implement this; `leap_veto` names which of the two binds in
-  its veto string. A future reader of either field must not assume the
-  other already covers it.
+  `IntervalVocabulary.max_leap_semitones`). Neither subsumes the other, so
+  **BOTH bind — the stylistic clamped at GENERATION (the subject solver),
+  the physical enforced at CHECKING** (the checker's `physical_leap` fault,
+  keyed to `VoiceCapability.max_leap`, in `piece_checker_geometry`). The
+  former scalar `InstrumentProfile.max_leap` (a keyboard-era duplicate) was
+  retired. The generator-side `forces.playability.leap_veto` /
+  `effective_leap_ceiling` seam still takes both and returns the stricter
+  (min); it is fixture-tested but not wired into the live solve (the two
+  stages above are the live path).
+- **Breath enforcement — landed (2026-07-10).** A wind actuator declares
+  `requires_rest: true` + a fraction-string `breath_unit` (the longest
+  gapless span before a breath, whole-note units). These flow
+  `actuators[]` → `Instrument` → `VoiceCapability`; the deterministic pass
+  `forces.breath.apply_breaths` (driver, before the gate/writers) releases
+  a note early to open a breath wherever a breathing voice would overrun
+  its `breath_unit`. A keyboard/string voice declares no breath and is
+  returned byte-identical. The schema validator answers for the fields
+  (`_validate_breath`, with rejecting fixtures).
 
 These are tracked as findings where a concrete repro exists; this
 section is the standing list so the gap between schema and engine is

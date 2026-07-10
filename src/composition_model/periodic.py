@@ -518,14 +518,10 @@ class PeriodicModel(CompositionModel):
     # --- Seam 3c: performance (A004) -----------------------------------------
 
     def reprise_bars(self, *, plan: FormalPlan) -> list[tuple[int, int]]:
-        # The binary dance is performed ||: A :||: B :|| -- each symmetric half
-        # sounded twice. The repeat is what makes the binary form audible by
-        # ear (it was the missing fairness ingredient in the first Probe-1
-        # render, where an identical figuration surface masked the form).
-        if PERIODIC_CIRCLE_OF_FIFTHS:
-            # The modulating tour has no medial cadence to split into halves; it
-            # is performed whole, repeated once (||: whole :||) so the ear can
-            # follow the descent down the circle and the homecoming.
-            return [(1, plan.total_bars)]
-        midpoint: int = plan.total_bars // 2
-        return [(1, midpoint), (midpoint + 1, plan.total_bars)]
+        # The dance is performed ONCE -- NO reprises (operator 2026-07-10). A004
+        # sounds a reprise only in the .mid/FLAC, but the notation writers draw no
+        # repeat barline, so a repeated ||: A :||: B :|| dance rendered at TWICE
+        # the length of its engraved score with nothing in the score to show the
+        # repeat. The dance now renders each-section-once, so the .mid/FLAC match
+        # the .note / .mxl / .pdf exactly (like the through-composed models).
+        return []
