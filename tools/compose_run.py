@@ -105,10 +105,14 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
     surfaced, not swallowed."""
     from publisher.publish import publish_piece
 
+    assert args.index is None or len(seeds) == 1, (
+        f"--index publishes ONE seed into the chosen slot; got {len(seeds)} seeds "
+        f"-- drop --index (auto-indexed) or publish one seed at a time"
+    )
     for seed in seeds:
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
-            reverb=args.reverb, pdf=args.pdf,
+            reverb=args.reverb, pdf=args.pdf, index=args.index,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return 0

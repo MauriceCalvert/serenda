@@ -1,5 +1,33 @@
 # Completed
 
+## 2026-07-10 (15:45) — Remove timeline sidecar; ensemble in publish name + --index slot
+
+Two operator-driven publish changes (2026-07-10).
+
+1. fix(annotation): REMOVED the operator-timeline sidecar. Operator: ".timeline.txt
+   serves no purpose, suppress it" -- now that annotations engrave into the PDF
+   (.ly), the sidecar was redundant. Excised the whole view (not gated): deleted
+   build_timeline.py; dropped TimelineRow + Annotation.timeline (model), the
+   build_timeline call (build), timeline_text (render), the `timeline` param +
+   file-write (engrave), the timeline arg (driver_outputs), the copy + arg
+   (score_pdf). annotation.md S8 marked REMOVED + implementation summary updated.
+   Tests: annotation_engrave now asserts NO .timeline.txt in EITHER mode
+   (falsifiable); CheckTimeline dropped; sink constructor arg dropped. 174
+   annotation/notation tests pass.
+
+2. feat(publish): the bundle name now carries the ENSEMBLE and the index can be
+   chosen. Operator wanted the florence minuet at 005_Minuet_D_Major_Florence
+   (the manual rename was the wrong procedure). naming.piece_stem appends
+   `_{Ensemble}`; publish_piece/_allocate_bundle take an `index` override that
+   REFUSES a taken slot (auto next-index otherwise); compose.py gains `--index N`
+   (single-seed). Tests: stem+ensemble, explicit-index honoured + refuses-taken +
+   auto-bumps. 19 publisher tests pass.
+
+Next: integrate, then re-publish the florence minuet with the correct procedure:
+compose.py <brief florence> --publish --index 5 --seed 3331 --tempo 138 --bars 25
+-> publish/005_Minuet_D_Major_Florence (25 bars, PDF-annotated, clean MXL, no
+.timeline.txt).
+
 ## 2026-07-10 (13:14) — No reprises: the dance is performed once (render matches the score)
 
 Operator ruling 2026-07-10: "no reprises." Reverses the earlier "the repeat is

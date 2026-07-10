@@ -86,6 +86,31 @@ def check_next_index(tmp_path: Path) -> None:
     assert naming.next_index(tmp_path) == 4
 
 
+def check_stem_appends_the_ensemble() -> None:
+    # A published piece names its ensemble, so two renders of one piece through
+    # different ensembles get distinct bundles. Falsifiable against the bare stem.
+    assert naming.piece_stem(
+        index=5, genre="minuet", home_key="D", mode="major", ensemble="florence",
+    ) == "005_Minuet_D_Major_Florence"
+
+
+def check_allocate_bundle_honours_explicit_index(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from publisher.publish import _allocate_bundle
+
+    brief = SimpleNamespace(
+        genre="minuet", home_key="D", mode="major", ensemble="florence")
+    idx, bundle = _allocate_bundle(brief, tmp_path, index=5)
+    assert idx == 5 and bundle.name == "005_Minuet_D_Major_Florence" and bundle.is_dir()
+    # An explicit slot that is already taken is REFUSED (not silently bumped).
+    with pytest.raises(AssertionError, match="is taken"):
+        _allocate_bundle(brief, tmp_path, index=5)
+    # Auto-indexing still bumps past what exists (005 is now occupied).
+    auto_idx, _auto = _allocate_bundle(brief, tmp_path)
+    assert auto_idx == 6
+
+
 def check_roman_date() -> None:
     assert naming.roman_date(date(2026, 7, 16)) == "16 VII 2026"
     assert naming.roman_date(date(2026, 1, 1)) == "1 I 2026"

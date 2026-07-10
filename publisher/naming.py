@@ -38,12 +38,17 @@ def _key_root(home_key: str, mode: str) -> str:
     return home_key
 
 
-def piece_stem(*, index: int, genre: str, home_key: str, mode: str) -> str:
-    """The folder-and-artifact stem, e.g. ``001_Prelude_D_Major``."""
-    return (
+def piece_stem(
+    *, index: int, genre: str, home_key: str, mode: str, ensemble: str | None = None,
+) -> str:
+    """The folder-and-artifact stem, e.g. ``001_Prelude_D_Major``. When the piece
+    names an ensemble it is appended -- ``005_Minuet_D_Major_Florence`` -- so two
+    renders of the SAME piece through different ensembles get distinct bundles."""
+    stem: str = (
         f"{index:0{_INDEX_PAD}d}_{genre.capitalize()}_"
         f"{_key_root(home_key, mode)}_{mode.capitalize()}"
     )
+    return f"{stem}_{ensemble.capitalize()}" if ensemble else stem
 
 
 def piece_title(*, genre: str, home_key: str, mode: str) -> str:

@@ -63,20 +63,30 @@ def _rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
     assert moved > 0, f"compose wrote no artifacts to {staging}"
 
 
-def _allocate_bundle(brief: ResolvedBrief, publish_dir: Path) -> tuple[int, Path]:
-    """Reserve the next free ``NNN_...`` folder, skipping any that already exist
-    (publishing is sequential, so this is not a concurrency guard -- just
-    tolerance of a folder left by a hand-run or a prior index)."""
-    index: int = naming.next_index(publish_dir)
+def _allocate_bundle(
+    brief: ResolvedBrief, publish_dir: Path, index: int | None = None,
+) -> tuple[int, Path]:
+    """Reserve the ``NNN_..._Ensemble`` folder. Default: the next free index,
+    skipping any that already exist (publishing is sequential, so this is not a
+    concurrency guard -- just tolerance of a folder left by a hand-run). An
+    explicit ``index`` publishes into that exact slot and REFUSES to overwrite a
+    folder already there (the caller picked the number on purpose)."""
+    auto: bool = index is None
+    idx: int = naming.next_index(publish_dir) if auto else index
     while True:
         stem: str = naming.piece_stem(
-            index=index, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
+            index=idx, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
+            ensemble=brief.ensemble,
         )
         bundle: Path = publish_dir / stem
         if not bundle.exists():
             bundle.mkdir(parents=True)
-            return index, bundle
-        index += 1
+            return idx, bundle
+        assert auto, (
+            f"publish index {idx} is taken ({bundle.name} exists); pick another "
+            f"--index or remove that bundle"
+        )
+        idx += 1
 
 
 def publish_piece(
@@ -87,13 +97,15 @@ def publish_piece(
     bars: int | None = None,
     reverb: bool = True,
     pdf: bool = True,
+    index: int | None = None,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
 ) -> Published:
     """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
     (default) renders the FLAC through the shared convolution room; ``reverb=False``
     publishes a dry render. ``pdf`` on (default) engraves the branded LilyPond PDF;
-    ``pdf=False`` (``--no-pdf``) skips it (the ``.mxl`` and timeline still ship).
+    ``pdf=False`` (``--no-pdf``) skips it (the ``.mxl`` still ships). ``index`` picks
+    the bundle's ordinal slot (default: the next free one).
     Returns the folder and fault counts."""
     piece_brief: dict = dict(brief_dict)
     piece_brief["seed"] = seed
@@ -149,7 +161,7 @@ def publish_piece(
             pdf=pdf,
         )
 
-        index, bundle = _allocate_bundle(brief, publish_dir)
+        _idx, bundle = _allocate_bundle(brief, publish_dir, index=index)
         _rehome(staging, bundle, trace_name, bundle.name)
 
     errors: int = sum(1 for f in result.faults if f.severity == "error")

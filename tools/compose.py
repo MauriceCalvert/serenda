@@ -184,9 +184,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--publish", action="store_true",
-        help="publish each seed to publish/NNN_Title_Key_Mode/ (bundle: .note, "
-             ".mid, .flac Werckmeister-III/415, .pdf, resolved .brief, trace); "
-             "the .ly is compiled but not kept",
+        help="publish each seed to publish/NNN_Title_Key_Mode_Ensemble/ (bundle: "
+             ".note, .mid, .flac Werckmeister-III/415, .pdf, resolved .brief, "
+             "trace); the .ly is compiled but not kept",
+    )
+    parser.add_argument(
+        "--index", type=int, default=None, metavar="N",
+        help="publish into this exact NNN_ slot (default: the next free index); "
+             "refuses to overwrite an existing bundle. Only affects --publish, and "
+             "single-seed (each seed needs its own slot)",
     )
     parser.add_argument(
         "--reverb", action=argparse.BooleanOptionalAction, default=True,
