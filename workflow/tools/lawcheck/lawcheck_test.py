@@ -100,6 +100,22 @@ def check_a009_passes_infra_import() -> None:
     assert check_a009.check(path="entry/entry_renderer.py", source=src) == []
 
 
+def check_a009_rejects_src_importing_analysis() -> None:
+    src = "from analysis.corpus_reader import load_piece\ndef go():\n    return load_piece\n"
+    vs = check_a009.check(path="src/planner/foo.py", source=src)
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+def check_a009_rejects_gestures_importing_analysis() -> None:
+    vs = check_a009.check(path="gestures/tools/x.py", source="import analysis.features\n")
+    assert [v.law for v in vs] == ["A009"], vs
+
+
+def check_a009_passes_analysis_importing_gestures() -> None:
+    src = "from gestures.pipeline import notesload\n"
+    assert check_a009.check(path="analysis/features.py", source=src) == []
+
+
 # ---- M008: SLOC (new files only) --------------------------------------------
 
 def check_m008_rejects_oversized_new_function(monkeypatch) -> None:

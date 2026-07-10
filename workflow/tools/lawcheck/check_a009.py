@@ -27,6 +27,10 @@ LAYER_MAP = {
     "theory": "infra",
 }
 _REJECTED = {("executor", "planner"), ("checker", "planner")}
+# The analysis harness is upstream: it produces data/ + docs/ and must never be a
+# dependency of composition, so nothing under src/ or gestures/ may import it.
+_UPSTREAM = "analysis"
+_UPSTREAM_DIRS = ("src", "gestures")
 
 
 def _segments(text: str) -> list[str]:
@@ -52,20 +56,24 @@ def _imported_names(node: ast.AST) -> list[str]:
 
 
 def check(*, path: str, source: str) -> list[Violation]:
-    """Return one violation per import that crosses a rejected layer boundary."""
-    importer = _layer_of(segments=_segments(path))
-    if importer not in ("executor", "checker"):
-        return []
+    """One violation per import crossing a rejected layer edge, plus any import of
+    upstream `analysis` from a file under src/ or gestures/."""
+    segs = _segments(path)
+    importer = _layer_of(segments=segs)
+    from_upstream_dir = bool(segs) and segs[0] in _UPSTREAM_DIRS
     tree = ast.parse(source, filename=path)
     out: list[Violation] = []
     for node in ast.walk(tree):
         for name in _imported_names(node):
             target = _layer_of(segments=_segments(name))
-            if target is None or (importer, target) not in _REJECTED:
-                continue
-            out.append(Violation(
-                law=_LAW, path=path, line=node.lineno,
-                message=f"{importer} imports {target} '{name}' (A009); "
-                        "dependencies point one way, fix the layering at source",
-            ))
+            if importer in ("executor", "checker") and (importer, target) in _REJECTED:
+                out.append(Violation(
+                    law=_LAW, path=path, line=node.lineno,
+                    message=f"{importer} imports {target} '{name}' (A009); "
+                            "dependencies point one way, fix the layering at source"))
+            if from_upstream_dir and _segments(name)[:1] == [_UPSTREAM]:
+                out.append(Violation(
+                    law=_LAW, path=path, line=node.lineno,
+                    message=f"{segs[0]} imports upstream analysis '{name}' (A009); "
+                            "analysis produces data/ + docs/, invert the dependency"))
     return out
