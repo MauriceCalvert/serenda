@@ -57,12 +57,12 @@ After overlay, the following fields are available:
 `stretto`, `opening_degree`, `harmonic_rhythm`, `scope`,
 `development_journey_major`, `development_journey_minor`, `archetype_bias`,
 `opening_octave`, `codetta`, `subject_modulates`, `answer_interval`,
-`exordium`, `instrument_profile`, `default_affect`.
+`exordium`, `default_affect`.
 
-`instrument_profile` is parsed into an `InstrumentProfile` frozen dataclass.
-If `requires_rest` is True and `breath_unit` is absent from the YAML,
-raise `ValueError("instrument_profile.breath_unit required when requires_rest is true")`.
-If `requires_rest` is False, set `breath_unit = None`.
+The former scalar `instrument_profile` parse was retired (2026-07-10): a genre no
+longer authors an instrument profile. The per-voice physical facts (leap, breath)
+come from the instrument YAML via `Scoring`/`VoiceCapability`; the resolver only
+threads the `forces` / `ensemble` bindings (`resolve_instrument`).
 
 **Step 2 — Resolve affect.**
 
@@ -224,7 +224,3 @@ Brief with `"key_journey": ["I", "V"]` produces
 ### `test_resolve_l021_warning_stretto_sequence`
 Brief `{"genre": "fugue_3", "archetype": "sequence"}` triggers L021
 warning (captured via logging). Assert `resolved` is still returned.
-
-### `test_resolve_instrument_profile_requires_rest_no_breath_unit`
-Construct a minimal genre YAML with `requires_rest: true` and no
-`breath_unit` field. Assert `resolve` raises `ValueError`.

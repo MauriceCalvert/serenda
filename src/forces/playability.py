@@ -25,8 +25,8 @@ Four jobs, all reaching the instrument through the data model (A006, A003):
 3. **The per-actuator leap veto** (#0075 residual). The instrument file's
    `actuators[].max_leap` is the *physical* leap ceiling -- what the body
    can reach between two consecutive notes. It is distinct from
-   `InstrumentProfile.max_leap`, the *stylistic* ceiling resolved from
-   the brief / affect (domain.py, playability.md S10). The two come from
+   `IntervalVocabulary.max_leap_semitones`, the *stylistic* ceiling from
+   the affect (domain.py, playability.md S10). The two come from
    different sources and neither subsumes the other, so BOTH bind: the
    effective ceiling is the stricter (min) of the physical and the
    stylistic -- a leap may exceed neither (playability.md S10, this reading

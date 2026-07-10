@@ -22,6 +22,18 @@ def _force(brief: ResolvedBrief) -> str:
     return "ensemble" if consort else "keyboard"
 
 
+def _instrument(brief: ResolvedBrief) -> str:
+    """The sounding instrument(s) (S4): the ensemble name when one is bound, else
+    the per-voice forces consort (distinct instruments joined), else the keyboard
+    default. Sourced from the actual binding -- replaces the retired scalar
+    instrument_profile.name, which labelled every consort a `harpsichord`."""
+    if brief.ensemble is not None:
+        return brief.ensemble
+    if brief.forces is not None:
+        return " + ".join(dict.fromkeys(brief.forces))   # order-preserving unique
+    return "harpsichord"
+
+
 def _opening_register(notes: list[Note]) -> str:
     """The first soprano (voice 0) note as a scientific pitch name (S7)."""
     soprano: list[Note] = [n for n in notes if n.voice == 0]
@@ -83,7 +95,7 @@ def build_header(
         ("Harmonic rhythm", brief.harmonic_rhythm),
         ("Scope", brief.scope),
         ("Force", _force(brief)),
-        ("Instrument", brief.instrument_profile.name),
+        ("Instrument", _instrument(brief)),
         ("Opening register", _opening_register(notes)),
     )
     provenance_fields: tuple[tuple[str, str], ...] = (

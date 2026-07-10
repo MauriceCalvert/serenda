@@ -20,6 +20,7 @@ from common.domain import (
     Scoring,
 )
 from mix.ensemble import EnsembleBinding, EnsembleMix
+from driver_capability import _capability_fields
 
 GENRES_DIR: Path = _ROOT / "data" / "genres"
 AFFECTS_DIR: Path = _ROOT / "data" / "rhetoric" / "affects"
@@ -37,22 +38,6 @@ def resolve_tension_curve(brief_dict: dict, affect: str) -> str:
         f"Affect {affect!r} has no default_tension_curve (ruling 4 requires one)"
     )
     return str(data["default_tension_curve"])
-
-
-def _capability_fields(actuator: dict) -> dict[str, int | None]:
-    """The capability-port fields read off an instrument's actuator block
-    (#0111 Stage 0): the natural-brass fundamental, the physical leap ceiling,
-    and the simultaneity. Shared by the keyboard and consort builders (A007) so
-    one actuator reading feeds `Instrument.harmonics_fundamental` /
-    `physical_max_leap` / `max_simultaneous`. Unconsumed in Phase 1."""
-    hf: object = actuator.get("harmonics_fundamental")
-    ml: object = actuator.get("max_leap")
-    ms: object = actuator.get("max_simultaneous")
-    return {
-        "harmonics_fundamental": int(hf) if hf is not None else None,
-        "physical_max_leap": int(ml) if ml is not None else None,
-        "max_simultaneous": int(ms) if ms is not None else 1,
-    }
 
 
 def harpsichord_scoring(voice_count: int = 2) -> Scoring:

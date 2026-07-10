@@ -26,11 +26,14 @@ Instrument      ::= name: STRING
                     written_high: INT
                     transposition: INT     # semitones; 0 for non-transposing
                     monophonic: BOOL
+                    physical_max_leap: INT | NULL   # actuator leap ceiling; None if undeclared
+                    requires_rest: BOOL             # wind body breathes; default False
+                    breath_unit: FRACTION | NULL    # breath span, whole notes; None unless requires_rest
+                    # (plus tessitura / gm_program / body / harmonics_fundamental)
 
-InstrumentProfile ::= name: STRING
-                      max_leap: INT        # semitones; hard ceiling
-                      requires_rest: BOOL
-                      breath_unit: FRACTION | NULL
+# InstrumentProfile RETIRED (2026-07-10): the scalar genre-authored profile is
+# gone; physical leap + breath live on Instrument / VoiceCapability above (from
+# the instrument YAML actuator), the stylistic leap on IntervalVocabulary.
 
 IntervalVocabulary ::= step_bias: FLOAT
                        max_leap_semitones: INT
@@ -140,7 +143,6 @@ ResolvedBrief   ::= genre: STRING
                     subject_modulates: BOOL
                     answer_interval: 5 | 8
                     exordium: STRING
-                    instrument_profile: InstrumentProfile
                     seed: INT
                     sequenceability_weight: FLOAT
                     rhythmic_archetype: STRING
@@ -214,10 +216,8 @@ genre           ::= name: STRING
                     development_journey_major: [ROMAN+]
                     development_journey_minor: [ROMAN+]
                     archetype_bias: [STRING+]
-                    instrument_profile:
-                      name: STRING
-                      max_leap: INT
-                      requires_rest: BOOL
+                    # instrument_profile RETIRED: a genre authors no instrument
+                    # profile; physical facts come from the instrument YAML.
 ```
 
 ### data/rhetoric/affects/*.yaml

@@ -1,14 +1,15 @@
-"""Parse the instrument profile and resolve the forces / ensemble bindings.
+"""Resolve the forces / ensemble bindings.
 
-Extracted verbatim from brief_resolver.resolve (M008 size split): the
-instrument_profile parse, the forces validation, and the ensemble binding that
-supersedes forces. brief_resolver re-imports resolve_instrument.
+Extracted from brief_resolver.resolve (M008 size split): the forces validation
+and the ensemble binding that supersedes forces. brief_resolver re-imports
+resolve_instrument. The former scalar `instrument_profile` parse was retired
+(2026-07-10): the per-voice physical facts (leap, breath) now live in the
+instrument YAML and flow through Scoring/VoiceCapability, not a genre-authored
+keyboard scalar.
 """
 
 from dataclasses import dataclass
-from fractions import Fraction
 
-from common.domain import InstrumentProfile
 from common.constants import ENSEMBLES_DIR, INSTRUMENTS_DIR
 
 
@@ -16,32 +17,8 @@ from common.constants import ENSEMBLES_DIR, INSTRUMENTS_DIR
 class InstrumentResolution:
     """The instrument-derived values resolve threads into the ResolvedBrief."""
 
-    instrument_profile: InstrumentProfile
     forces: tuple[str, ...] | None
     ensemble: str | None
-
-
-def _parse_profile(*, merged: dict) -> InstrumentProfile:
-    """Parse and validate the instrument_profile block."""
-    # Parse instrument_profile.
-    profile_dict = merged.get("instrument_profile", {})
-    name = profile_dict["name"]
-    max_leap = int(profile_dict["max_leap"])
-    requires_rest = bool(profile_dict["requires_rest"])
-    if requires_rest:
-        if "breath_unit" not in profile_dict:
-            raise ValueError(
-                "instrument_profile.breath_unit required when requires_rest is true"
-            )
-        breath_unit = Fraction(profile_dict["breath_unit"])
-    else:
-        breath_unit = None
-    return InstrumentProfile(
-        name=name,
-        max_leap=max_leap,
-        requires_rest=requires_rest,
-        breath_unit=breath_unit,
-    )
 
 
 def _resolve_forces(*, merged: dict, voice_count: int) -> tuple[str, ...] | None:
@@ -124,14 +101,12 @@ def _resolve_ensemble(
 
 
 def resolve_instrument(*, merged: dict, voice_count: int) -> InstrumentResolution:
-    """Parse the profile, then resolve forces and the ensemble that supersedes it."""
-    instrument_profile = _parse_profile(merged=merged)
+    """Resolve the forces list and the ensemble that supersedes it."""
     forces = _resolve_forces(merged=merged, voice_count=voice_count)
     ensemble, forces = _resolve_ensemble(
         merged=merged, voice_count=voice_count, forces=forces,
     )
     return InstrumentResolution(
-        instrument_profile=instrument_profile,
         forces=forces,
         ensemble=ensemble,
     )

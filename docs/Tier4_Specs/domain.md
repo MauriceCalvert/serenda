@@ -182,6 +182,14 @@ class Instrument:
     monophonic:    bool
 ```
 
+The listing shows the core fields; a physical-capability tail defaults after them
+and is read from the instrument YAML actuator (`driver_capability._capability_fields`):
+`tessitura_high/low`, `gm_program`, `body`, `harmonics_fundamental`,
+`physical_max_leap` (the actuator leap ceiling → `VoiceCapability.max_leap`), and
+the breath constraint `requires_rest: bool = False` / `breath_unit: Fraction | None
+= None` (True + a whole-note span for a wind body; enforced by `forces.breath`).
+`VoiceCapability` mirrors the leap and breath fields per voice.
+
 ### Scoring
 
 ```python
@@ -380,7 +388,6 @@ class ResolvedBrief:
     subject_modulates:      bool
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"
-    instrument_profile:     InstrumentProfile
     seed:                   int
     sequenceability_weight: float            # from affect; in [0.0, 1.0]
     rhythmic_archetype:     str              # from affect
@@ -403,16 +410,25 @@ the steer fires only when pinned, so the unpinned corpus is byte-identical
 (A005). Inert for the figuration/periodic/variation models, which fix
 `archetype_bias = ["scalar"]`.
 
-### InstrumentProfile
+### InstrumentProfile — RETIRED (2026-07-10)
 
-```python
-@dataclass(frozen=True)
-class InstrumentProfile:
-    name:          str
-    max_leap:      int     # semitones; hard ceiling on melodic leap
-    requires_rest: bool
-    breath_unit:   Fraction | None  # None when requires_rest is False
-```
+The scalar `InstrumentProfile` (a genre-authored `name` / `max_leap` /
+`requires_rest` / `breath_unit`) was retired. It was a keyboard-era relic:
+duplicated verbatim across every genre YAML, unwired in the live engine, and it
+mislabelled a bound consort as a `harpsichord`. Its facts now live where the
+instrument is:
+
+- **Physical leap** — `Instrument.physical_max_leap` /
+  `VoiceCapability.max_leap`, from the instrument YAML `actuators[].max_leap`.
+  Enforced by the checker's `physical_leap` fault (piece_checker_geometry).
+- **Breath** — `Instrument.requires_rest` / `Instrument.breath_unit` /
+  `VoiceCapability.{requires_rest,breath_unit}`, from the instrument YAML actuator
+  (`requires_rest` + fraction-string `breath_unit`). Enforced by the breath pass
+  (`forces.breath`), which opens a rest when a wind line overruns its breath.
+- **Stylistic leap** — `IntervalVocabulary.max_leap_semitones` (from the affect),
+  clamped at generation.
+- **Instrument identity** — the piece's `forces` / `ensemble` (the annotation
+  header's Instrument row); a bare keyboard reads `harpsichord`.
 
 ### IntervalVocabulary
 
@@ -420,7 +436,7 @@ class InstrumentProfile:
 @dataclass(frozen=True)
 class IntervalVocabulary:
     step_bias:                         float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:                int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
+    max_leap_semitones:                int    # STYLISTIC ceiling from affect (clamped at generation); the PHYSICAL ceiling is VoiceCapability.max_leap
     ascending_bias:                    float  # fraction of moves that ascend; [0, 1]
     chromaticism:                      str    # "none" | "chromatic_passing" | "augmented_sixth"
     min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide

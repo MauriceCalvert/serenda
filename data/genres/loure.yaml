@@ -18,8 +18,3 @@ voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

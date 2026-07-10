@@ -90,9 +90,6 @@ def check_unknown_composition_model_rejected(dirs, tmp_path):
         "name": "badmodel", "occasion": "prelude", "form": "sonata_allegro",
         "default_affect": "Full", "metre": [4, 4], "voice_count": 2,
         "harmonic_rhythm": "bar", "scope": "medium",
-        "instrument_profile": {
-            "name": "harpsichord", "max_leap": 12, "requires_rest": False,
-        },
     }
     (tmp_path / "badmodel.yaml").write_text(
         yaml.safe_dump(genre), encoding="utf-8",
@@ -117,9 +114,6 @@ def check_imitative_genre_still_requires_subject_length(dirs, tmp_path):
         "codetta": "optional", "archetype_bias": ["scalar"],
         "development_journey_major": ["V"],
         "development_journey_minor": ["v"],
-        "instrument_profile": {
-            "name": "harpsichord", "max_leap": 12, "requires_rest": False,
-        },
     }
     (tmp_path / "imtest.yaml").write_text(
         yaml.safe_dump(genre), encoding="utf-8",

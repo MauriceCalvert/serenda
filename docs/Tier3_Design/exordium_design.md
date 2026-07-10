@@ -254,10 +254,8 @@ development_journey_minor: [III, v, iv]
 
 archetype_bias: [scalar, sequence, triadic, compound]
 
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false
+# instrument_profile retired (2026-07-10): a genre authors no instrument
+# profile; physical leap + breath come from the instrument YAML.
 ```
 
 ### fugue.yaml (revised)
@@ -284,10 +282,8 @@ development_journey_minor: [III, VII, v, iv]
 
 archetype_bias: [triadic, chromatic, compound]
 
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false
+# instrument_profile retired (2026-07-10): a genre authors no instrument
+# profile; physical leap + breath come from the instrument YAML.
 ```
 
 ---

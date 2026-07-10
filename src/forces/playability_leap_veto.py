@@ -1,7 +1,11 @@
 """Per-actuator leap veto (#0075 residual): the physical per-instrument leap
-ceiling (actuators[].max_leap) and the stylistic brief/affect ceiling
-(InstrumentProfile.max_leap) BOTH bind. Neither subsumes the other, so the
-effective ceiling is the stricter (min) of the two (playability.md section 10).
+ceiling (actuators[].max_leap) and the stylistic affect ceiling
+(IntervalVocabulary.max_leap_semitones) BOTH bind. Neither subsumes the other, so
+the effective ceiling is the stricter (min) of the two (playability.md section
+10). This is the generator-side seam that takes both as parameters; the live
+pipeline binds them at different stages -- the stylistic at generation (the
+subject solver clamps to it), the physical at checking (piece_checker's
+physical_leap fault, keyed to VoiceCapability.max_leap).
 """
 from __future__ import annotations
 
@@ -11,8 +15,8 @@ from forces.playability_reach_model import ActuatorReach
 def effective_leap_ceiling(physical_max_leap: int, stylistic_max_leap: int) -> int:
     """The leap ceiling a note must not exceed, given the two independent
     sources (playability.md section 10): the per-instrument PHYSICAL ceiling
-    (`actuators[].max_leap`) and the brief/affect STYLISTIC ceiling
-    (`InstrumentProfile.max_leap`). Neither subsumes the other -- a leap may
+    (`actuators[].max_leap`) and the affect STYLISTIC ceiling
+    (`IntervalVocabulary.max_leap_semitones`). Neither subsumes the other -- a leap may
     exceed neither -- so the effective ceiling is the stricter (min). This is
     voice-agnostic (D011): it depends on the carrying actuator and the affect,
     not on which voice sounds the leap."""
@@ -22,7 +26,7 @@ def effective_leap_ceiling(physical_max_leap: int, stylistic_max_leap: int) -> i
     )
     assert stylistic_max_leap > 0, (
         f"stylistic_max_leap must be a positive semitone count, got "
-        f"{stylistic_max_leap}; fix the resolved InstrumentProfile.max_leap"
+        f"{stylistic_max_leap}; fix the affect's interval_vocabulary.max_leap_semitones"
     )
     return min(physical_max_leap, stylistic_max_leap)
 

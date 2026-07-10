@@ -3,7 +3,6 @@ from fractions import Fraction
 
 from common.domain import (
     GeneratedSubjectPair,
-    InstrumentProfile,
     IntervalVocabulary,
     ResolvedBrief,
     SubjectScore,
@@ -48,14 +47,7 @@ def _make_brief(**overrides) -> ResolvedBrief:
         codetta="none",
         subject_modulates=False,
         answer_interval=5,
-        exordium="standard_exposition",
-        instrument_profile=InstrumentProfile(
-            name="keyboard",
-            max_leap=12,
-            requires_rest=False,
-            breath_unit=None,
-        ),
-        seed=42,
+        exordium="standard_exposition",        seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
         notes_per_bar=(3, 5),

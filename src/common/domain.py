@@ -27,7 +27,6 @@ from common.domain_subject import (
 )
 from common.domain_instrument import (
     Instrument,
-    InstrumentProfile,
     IntervalVocabulary,
     VoiceCapability,
 )
