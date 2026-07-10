@@ -28,8 +28,3 @@ opening_octave:      4
 # the smallest credible prelude journey (WTC I model).
 development_journey_major: [V]
 development_journey_minor: [v]
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

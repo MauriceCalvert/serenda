@@ -11,17 +11,10 @@ from common.constants import MIDI_PROGRAM_HARPSICHORD
 @dataclass(frozen=True)
 class IntervalVocabulary:
     step_bias:                        float  # fraction of moves that are stepwise; [0, 1]
-    max_leap_semitones:               int    # soft ceiling from affect; InstrumentProfile.max_leap is hard
+    max_leap_semitones:               int    # STYLISTIC ceiling from affect (clamped at generation); the per-instrument PHYSICAL ceiling is VoiceCapability.max_leap
     ascending_bias:                   float  # fraction of moves that ascend; [0, 1]
     chromaticism:                     str    # "none" | "chromatic_passing" | "augmented_sixth"
     min_characteristic_leap_semitones: int    # kopfmotiv must contain >= 1 interval this wide
-
-@dataclass(frozen=True)
-class InstrumentProfile:
-    name:          str
-    max_leap:      int              # semitones; hard ceiling on melodic leap
-    requires_rest: bool
-    breath_unit:   Fraction | None  # None when requires_rest is False
 
 @dataclass(frozen=True)
 class Instrument:
@@ -62,14 +55,25 @@ class Instrument:
     # drop-in, not a generator-interface change.
     harmonics_fundamental: int | None = None
     # The PHYSICAL leap ceiling of the carrying actuator (semitones), distinct
-    # from the stylistic `InstrumentProfile.max_leap` (forces/playability.py
-    # job 3). Carried for the capability port's seam; None = the actuator file
-    # declared none. Unconsumed in Phase 1 (the range dimension).
+    # from the stylistic affect ceiling (`IntervalVocabulary.max_leap_semitones`,
+    # clamped at generation). Flows to `VoiceCapability.max_leap` and is enforced
+    # by the checker's physical_leap fault (piece_checker_geometry). None = the
+    # actuator file declared none, so the check is skipped for that voice.
     physical_max_leap: int | None = None
     # Notes the carrying actuator can sound at once (1 for a monophonic line,
     # the keyboard hand's polyphony otherwise). The capability port's
     # hand-reach seam (forces/playability vertical veto); 1 by default.
     max_simultaneous: int = 1
+    # The PHYSICAL breath constraint of the carrying actuator: a wind player's
+    # lungs cap how long a line can sound without a rest. `requires_rest` is
+    # True for a breath-driven body (recorders, flute, oboe, the natural brass);
+    # False for the keyboards, the bowed strings, and the bellows-fed organ.
+    # `breath_unit` is the longest continuous (gapless) span the body may sound
+    # before a breath, in whole-note units; None when `requires_rest` is False.
+    # Sourced from the instrument YAML actuator (driver_scoring._capability_fields),
+    # so the physical fact lives with the instrument, never the genre.
+    requires_rest: bool = False
+    breath_unit: Fraction | None = None
 
     def __post_init__(self) -> None:
         assert self.tessitura_high is None or (
@@ -150,6 +154,14 @@ class VoiceCapability:
     playable_pitches: frozenset[int] | None  # None = every pitch in compass (chromatic)
     max_leap:         int | None             # physical leap ceiling (semitones); None = none declared
     max_simultaneous: int                    # notes the carrying actuator holds at once
+    # The physical breath capability of the carrying actuator (mirrors
+    # Instrument): whether the body must rest to breathe, and the longest
+    # gapless span it may sound before a breath (whole-note units). Consumed by
+    # the breath pass (forces.breath) that opens a rest when a wind line would
+    # overrun it. Defaults to the non-wind case so a keyboard/string voice and
+    # every partial fixture are unaffected.
+    requires_rest:    bool = False
+    breath_unit:      Fraction | None = None
 
     def allows(self, pitch: int) -> bool:
         """Is `pitch` playable on this voice -- in compass AND (natural brass)

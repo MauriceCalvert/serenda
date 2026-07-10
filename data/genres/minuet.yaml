@@ -30,8 +30,3 @@ opening_octave:      4
 # the tonic regained for the second half), so the genre declares only metre,
 # voices and the performance knob. brief_resolver gates the subject knobs on
 # composition_model (periodic_probe.md).
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

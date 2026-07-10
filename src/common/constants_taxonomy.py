@@ -36,6 +36,7 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "pedal",              # pedal point / ostinato
     "suspension_chain",   # durezze e ligature
     "batterie",           # broken-octave hammering
+    "bariolage",          # varied single-carrier passaggi with a reiterated axis
 })
 
 # The fortspinnung idiom name -- the load-bearing migration target (Phase 1):
@@ -55,6 +56,7 @@ IDIOM_FIGURE_FAMILY: dict[str, str] = {
     "chromatic":    "chromatic",
     "walking_bass": "walk",
     "scalar":       "scalar",
+    "bariolage":    "bariolage",
 }
 
 # The occasion groups (genre_taxonomy.md S5.3): a display/organisation heading,

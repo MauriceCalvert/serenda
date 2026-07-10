@@ -156,6 +156,7 @@ def plan_cadences(
     templates_path: Path,
     inversion_interval: int,
     cadence_rng: RngSource,
+    continuous: bool = False,
     policy_path: Path = CADENCE_POLICY_PATH,
     tracer: Tracer = NULL_TRACER,
 ) -> list[CadenceSpec]:
@@ -175,19 +176,22 @@ def plan_cadences(
     home_key: str = key_journey[0][1]
 
     # (tension, resolution_bar, slot, local_key) -- slot from role, not type.
+    # A CONTINUOUS genre (law D017) inserts no interior cadences at all: every
+    # key arrival becomes a passing modulation and only the final PAC closes, so
+    # the candidate list stays empty and the budget never runs.
     candidates: list[tuple[float, int, str, str]] = []
-    for arrival_bar, arrival_key in key_journey[1:]:
-        resolution: int = arrival_bar - 1
-        if resolution >= total_bars - 1:
-            continue  # merges into the final cadence
-        tension: float = arc_planner.tension_at(arc=arc, bar=resolution)
-        slot: str = assign_slot(is_final=False, is_medial=False, tension=tension)
-        local_key: str = key_at_bar(key_journey=key_journey, bar=resolution)
-        candidates.append((tension, resolution, slot, local_key))
-
-    candidates = apply_budget_demotion(
-        candidates=candidates, total_bars=total_bars, tracer=tracer,
-    )
+    if not continuous:
+        for arrival_bar, arrival_key in key_journey[1:]:
+            resolution: int = arrival_bar - 1
+            if resolution >= total_bars - 1:
+                continue  # merges into the final cadence
+            tension: float = arc_planner.tension_at(arc=arc, bar=resolution)
+            slot: str = assign_slot(is_final=False, is_medial=False, tension=tension)
+            local_key: str = key_at_bar(key_journey=key_journey, bar=resolution)
+            candidates.append((tension, resolution, slot, local_key))
+        candidates = apply_budget_demotion(
+            candidates=candidates, total_bars=total_bars, tracer=tracer,
+        )
 
     # Build specs in bar order so the seeded draws are deterministic, then the
     # final close. Demoted candidates above never draw.

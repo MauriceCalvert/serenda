@@ -717,6 +717,17 @@ The profile for each instrument defines:
 | `requires_rest` | bool | If true, Fortspinnung must contain at least one breath point before the Kadenz. Keyboard: false. Wind and vocal: true. |
 | `breath_unit` | string | Minimum duration of a breath point, as a whole-note fraction. Used only when `requires_rest` is true. |
 
+> **Status (2026-07-10).** As built, `requires_rest` / `breath_unit` are
+> per-instrument-YAML **actuator** fields (not a scalar genre `instrument_profile`,
+> which was retired, nor the per-voice `instrument_profiles` list sketched
+> below — the per-voice binding is `forces`/`ensemble`). Breath is enforced
+> generally by `forces.breath.apply_breaths` (a deterministic pass that releases
+> a note early to open a rest when a wind line overruns `breath_unit`), not by a
+> Fortspinnung-specific breath_point tag. The physical leap ceiling
+> (`actuators[].max_leap` → `VoiceCapability.max_leap`) is enforced by the
+> checker's `physical_leap` fault; the stylistic ceiling is the affect's
+> `IntervalVocabulary.max_leap_semitones`.
+
 **Register derivation.** The generator places each voice's opening note
 within the upper portion of that voice's available range, leaving room below
 for the countersubject at the specified inversion distance. For a 2-voice

@@ -1,0 +1,28 @@
+name:                fantaisie_cantabile
+# Telemann TWV 33 fantaisie, archetype E -- the ornamented galant cantabile
+# (telemann_fantaisie_grammar.md S2/S4; genre design telemann_fantaisie_genre.md). The
+# lone non-toccata in the set (verified from No.13): a singable descending tune over a
+# chordal pulse, slow harmonic rhythm, ornament as decoration not motor. The French
+# `fantaisie` occasion over the periodic Form -- the only model whose charter surface
+# is a phrased melody over a bass (render_gait). Render with --home-key Cm.
+#   Audition knobs (env, not genre): SERENDA_PERIODIC_MELODY_CORE=1 for a more
+#   goal-directed singing line, or SERENDA_PERIODIC_CIRCLE_OF_FIFTHS=1 for a continuous
+#   modulating aria (no binary repeat). A repeated-block-chord accompaniment is the one
+#   deferred enhancement (telemann_fantaisie_genre.md S6).
+occasion:            fantaisie
+form:                periodic
+idiom:               chordal
+humanisation_intensity: 0.5
+tempo:               98
+default_affect:      Sehnsucht
+metre:               [4, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+
+# A periodic genre carries no subject/answer knobs and no development_journey: the
+# periodic model's plan_spine builds the binary I -> V || V -> I motion itself.
+
+ensemble:            harpsichord
+

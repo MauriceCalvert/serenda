@@ -39,6 +39,45 @@ def _check_ranges(
     return faults
 
 
+def _check_physical_leaps(
+    by_voice: dict[int, list[Note]],
+    voice_max_leap: dict[int, int | None] | None,
+) -> list[PieceFault]:
+    """Each voice's consecutive melodic move must fit its instrument's PHYSICAL
+    leap ceiling (`VoiceCapability.max_leap`, the carrying actuator's
+    `actuators[].max_leap`): a wider move is unplayable on that body.
+
+    Distinct from the STYLISTIC affect ceiling
+    (`interval_vocabulary.max_leap_semitones`), which the subject generator
+    clamps at GENERATION -- the two bind at different stages (playability.md
+    S10), so this checks only the hard physical limit and never flags a
+    legitimate cadential leap that merely exceeds an affect preference. A voice
+    with no declared ceiling (`voice_max_leap` None, or the per-voice entry None)
+    is skipped, so the keyboard corpus and partial fixtures are unchanged."""
+    if voice_max_leap is None:
+        return []
+    faults: list[PieceFault] = []
+    for voice, vnotes in sorted(by_voice.items()):
+        ceiling: int | None = voice_max_leap.get(voice)
+        if ceiling is None:
+            continue
+        ordered: list[Note] = sorted(vnotes, key=lambda n: (n.onset, n.pitch))
+        for prev, cur in zip(ordered, ordered[1:]):
+            leap: int = abs(cur.pitch - prev.pitch)
+            if leap <= ceiling:
+                continue
+            faults.append(PieceFault(
+                kind="physical_leap",
+                onset=cur.onset,
+                voices=(voice,),
+                detail=(
+                    f"leap {prev.pitch}->{cur.pitch} = {leap} semitones exceeds "
+                    f"the instrument's physical ceiling {ceiling} on voice {voice}"
+                ),
+            ))
+    return faults
+
+
 def _check_spacing(
     by_voice: dict[int, list[Note]],
     max_spacing_semitones: int,

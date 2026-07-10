@@ -38,10 +38,19 @@ from composition_model.base import CompositionModel, ModelKnobs, PlanSections
 from composition_model.figuration import _figuration_spans
 from figuration.figuration_renderer import render_figuration
 from planner import key_journey_resolver
+from planner.cadence_planner import plan_cadences
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.key_planner import dominant
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
 from tracer import NULL_TRACER, Tracer
+
+# Da-capo ternary section fractions (grammar S9.7): section A runs [0, A), the
+# contrasting middle B runs [A, A2), the reprise A' runs [A2, end). Two toccata
+# frames (~40% each) flank a shorter middle (~20%), the running texture returning
+# home at ~0.6 -- the observed Telemann head-return band is frac 0.56-0.77.
+_DACAPO_A_FRACTION: float = 0.4
+_DACAPO_A2_FRACTION: float = 0.6
 
 # The idiom -> figure-family map the sectional model draws its section textures
 # from: the four figure idioms plus chordal (the homophonic contrast block). An
@@ -103,6 +112,38 @@ class SectionalModel(CompositionModel):
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         return None
+
+    # --- Seam 2a: spine (da-capo ternary override) ---------------------------
+
+    def plan_spine(
+        self, *, brief: ResolvedBrief, total_bars: int,
+        jitter_rng: "RngSource | None", arc: DramaturgicArc, scoring: Scoring,
+        metre: tuple[int, int], templates_path: Path, inversion_interval: int,
+        cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        # Default sectional spine (block contrast, budgeted cadences) unless the genre
+        # asks for a da capo; then hand-build home | excursion | home so two toccata
+        # frames flank a shorter middle and the texture returns home (grammar S9.7).
+        if not brief.da_capo:
+            return super().plan_spine(
+                brief=brief, total_bars=total_bars, jitter_rng=jitter_rng, arc=arc,
+                scoring=scoring, metre=metre, templates_path=templates_path,
+                inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+                tracer=tracer,
+            )
+        home: str = brief.home_key
+        path: list[str] = brief.subject_key_path
+        excursion: str = path[1] if len(path) > 1 and path[1] != home else dominant(home)
+        mid1: int = max(2, round(total_bars * _DACAPO_A_FRACTION))
+        mid2: int = max(mid1 + 1, round(total_bars * _DACAPO_A2_FRACTION))
+        key_journey: list[tuple[int, str]] = [(1, home), (mid1, excursion), (mid2, home)]
+        cadences: list[CadenceSpec] = plan_cadences(
+            key_journey=key_journey, arc=arc, total_bars=total_bars, metre=metre,
+            scoring=scoring, templates_path=templates_path,
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            continuous=brief.continuous_flow, tracer=tracer,
+        )
+        return key_journey, cadences
 
     # --- Seam 2b: sections (per-section idiom) -------------------------------
 

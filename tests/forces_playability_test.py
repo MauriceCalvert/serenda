@@ -1,4 +1,4 @@
-"""#0075 (Phase 2b) — the Forces-conditioned playability seam.
+"""#0075 (Phase 2b) -- the Forces-conditioned playability seam.
 
 The vertical veto (keyboard two-hands / span, monophonic polyphony) and
 the falsifiable instrument-schema validator. The veto is inert in the live
@@ -31,7 +31,7 @@ from forces.playability import (
 
 def check_every_shipped_instrument_validates() -> None:
     # The whole authored library must pass its own schema (it was written
-    # unchecked — playability.md §10).
+    # unchecked -- playability.md S10).
     files = sorted(INSTRUMENTS_DIR.glob("*.yaml"))
     assert len(files) >= 10, files
     for path in files:
@@ -40,13 +40,13 @@ def check_every_shipped_instrument_validates() -> None:
 
 
 # ---------------------------------------------------------------------------
-# The Baroque instrument library — inventory and per-family shape
+# The Baroque instrument library -- inventory and per-family shape
 # ---------------------------------------------------------------------------
 # The Forces-axis registry is the full Baroque collection. These checks are
 # falsifiable on the library itself: a deleted file fails the inventory (a
 # missing file silently narrows what a genre can score), and a member
-# authored in the wrong physical shape — a wind given polyphony, a viol given
-# 4 strings, a plucked continuo made monophonic — fails its family check.
+# authored in the wrong physical shape -- a wind given polyphony, a viol given
+# 4 strings, a plucked continuo made monophonic -- fails its family check.
 
 _BOWED_VIOLIN_FAMILY = ("violin", "viola", "cello")  # curved bridge: double stops
 _VIOL_CONSORT = ("viol_treble", "viol_tenor", "viol_bass", "violone")  # flat, fretted
@@ -83,7 +83,7 @@ def check_monophonic_winds_are_single_breath_monophonic() -> None:
         act = reach.actuators[0]
         assert act.method == "monophonic", f"{stem}: {act.method}"
         assert act.max_simultaneous == 1, stem
-        # A monophonic body cannot hold a chord — the veto is its proof.
+        # A monophonic body cannot hold a chord -- the veto is its proof.
         assert not body_can_hold(pitches=(act.lo, act.lo + 7), reach=reach), stem
 
 
@@ -192,6 +192,51 @@ def check_validator_rejects_duplicate_actuator_name() -> None:
         validate_instrument_data(data=bad, source="toy")
 
 
+def _good_wind() -> dict:
+    """A well-formed breathing (wind) instrument -- one monophonic actuator
+    declaring requires_rest + a fraction-string breath_unit."""
+    return {
+        "name": "toy_wind",
+        "actuators": [
+            {"name": "breath", "range": [65, 88], "max_simultaneous": 1,
+             "max_leap": 12, "requires_rest": True, "breath_unit": "2",
+             "reach": {"method": "monophonic"}},
+        ],
+    }
+
+
+def check_validator_accepts_a_breathing_wind() -> None:
+    validate_instrument_data(data=_good_wind(), source="toy")
+    # A '3/2' breath is equally well-formed (the brass value).
+    ok = _good_wind()
+    ok["actuators"][0]["breath_unit"] = "3/2"
+    validate_instrument_data(data=ok, source="toy")
+
+
+def check_validator_rejects_requires_rest_without_breath_unit() -> None:
+    bad = _good_wind()
+    del bad["actuators"][0]["breath_unit"]
+    with pytest.raises(AssertionError, match="breath_unit"):
+        validate_instrument_data(data=bad, source="toy")
+
+
+def check_validator_rejects_breath_unit_without_requires_rest() -> None:
+    # A keyboard/string body must not carry a breath_unit -- breath belongs
+    # only to a breathing instrument.
+    bad = _good_keyboard()
+    bad["actuators"][0]["breath_unit"] = "2"
+    with pytest.raises(AssertionError, match="requires_rest"):
+        validate_instrument_data(data=bad, source="toy")
+
+
+def check_validator_rejects_malformed_breath_unit() -> None:
+    for bogus in ("0", "-1", "2/0", "abc", 2):
+        bad = _good_wind()
+        bad["actuators"][0]["breath_unit"] = bogus
+        with pytest.raises(AssertionError, match="breath_unit"):
+            validate_instrument_data(data=bad, source="toy")
+
+
 # ---------------------------------------------------------------------------
 # The vertical veto
 # ---------------------------------------------------------------------------
@@ -202,7 +247,7 @@ def _harpsichord() -> InstrumentReach:
 
 
 def check_keyboard_two_note_vertical_splits_across_hands() -> None:
-    # 60 and 80: left hand takes 60, right hand 80 — playable.
+    # 60 and 80: left hand takes 60, right hand 80 -- playable.
     kb = _harpsichord()
     assert body_can_hold(pitches=(60, 80), reach=kb)
     assert vertical_veto({"harpsichord": (60, 80)}, {"harpsichord": kb}) is None
@@ -210,7 +255,7 @@ def check_keyboard_two_note_vertical_splits_across_hands() -> None:
 
 def check_keyboard_wide_chord_no_two_hands_can_hold_is_vetoed() -> None:
     # Four notes all above the left hand's ceiling (65), spanning 18
-    # semitones — one hand cannot span them (span 10) and the left hand
+    # semitones -- one hand cannot span them (span 10) and the left hand
     # cannot reach them at all. The simultaneity no two hands can hold.
     kb = _harpsichord()
     assert not body_can_hold(pitches=(68, 74, 80, 86), reach=kb)
@@ -226,7 +271,7 @@ def check_chord_on_a_monophonic_recorder_is_vetoed() -> None:
 
 
 def check_consort_one_note_per_body_is_vacuously_playable() -> None:
-    # Each consort voice rides its own monophonic body and sounds one note —
+    # Each consort voice rides its own monophonic body and sounds one note --
     # the veto is vacuous, exactly as the plan says for a consort.
     bodies = frozenset({"recorder_alto", "recorder_tenor", "recorder_bass"})
     reach = reach_for_bodies(bodies)
@@ -260,7 +305,7 @@ def _viol_geometry():
 
 
 def check_viol_open_double_stop_is_reachable() -> None:
-    # Two adjacent open strings (D2=38, G2=43) are a combinable pair, gap 1 —
+    # Two adjacent open strings (D2=38, G2=43) are a combinable pair, gap 1 --
     # the canonical viol double-stop is reachable.
     _viol, geom = _viol_geometry()
     assert multistop_reachable(pitches=(38, 43), geometry=geom)
@@ -269,7 +314,7 @@ def check_viol_open_double_stop_is_reachable() -> None:
 def check_viol_three_string_chord_is_reachable() -> None:
     # The flat-bridged viol's idiomatic three-string chord across consecutive
     # combinable strings (D2 G2 C3 = 38 43 48) is reachable even though the
-    # outer D2/C3 pair is neither combinable nor adjacent — the bow rolls the
+    # outer D2/C3 pair is neither combinable nor adjacent -- the bow rolls the
     # contiguous run.
     _viol, geom = _viol_geometry()
     assert multistop_reachable(pitches=(38, 43, 48), geometry=geom)
@@ -277,8 +322,8 @@ def check_viol_three_string_chord_is_reachable() -> None:
 
 def check_viol_unreachable_double_stop_is_rejected() -> None:
     # THE OWED FIXTURE (#0075): an unreachable double-stop on the viol. Two
-    # distinct pitches (39, 41) lie inside the D2 string's band ALONE — no
-    # other string reaches either — so they can only be stopped on the SAME
+    # distinct pitches (39, 41) lie inside the D2 string's band ALONE -- no
+    # other string reaches either -- so they can only be stopped on the SAME
     # string, which the bow cannot sound as two simultaneous pitches.
     _viol, geom = _viol_geometry()
     assert not multistop_reachable(pitches=(39, 41), geometry=geom)
@@ -287,7 +332,7 @@ def check_viol_unreachable_double_stop_is_rejected() -> None:
 def check_viol_wide_non_combinable_double_stop_is_rejected() -> None:
     # A second unreachable case: D2 (38, reachable only on the lowest string)
     # against D4 (62, reachable only on the upper strings). No assignment puts
-    # them on two combinable, gap-<=1 strings — the bow cannot span them.
+    # them on two combinable, gap-<=1 strings -- the bow cannot span them.
     _viol, geom = _viol_geometry()
     assert not multistop_reachable(pitches=(38, 62), geometry=geom)
 
@@ -316,7 +361,7 @@ def check_violin_double_stop_uses_diatonic_finger_frame() -> None:
 
 
 def check_effective_leap_ceiling_is_the_stricter_of_the_two() -> None:
-    # playability.md §10: BOTH ceilings bind; the effective one is the min.
+    # playability.md S10: BOTH ceilings bind; the effective one is the min.
     assert effective_leap_ceiling(physical_max_leap=12, stylistic_max_leap=7) == 7
     assert effective_leap_ceiling(physical_max_leap=12, stylistic_max_leap=24) == 12
     assert effective_leap_ceiling(physical_max_leap=7, stylistic_max_leap=7) == 7
@@ -338,7 +383,7 @@ def check_leap_within_both_ceilings_passes() -> None:
 def check_per_actuator_leap_breach_is_rejected() -> None:
     # THE OWED FIXTURE (#0075): a per-actuator leap breach. A 14-semitone
     # melodic leap on the viol bow exceeds the PHYSICAL ceiling (12), even
-    # when the stylistic ceiling (24) would allow it — the physical limit
+    # when the stylistic ceiling (24) would allow it -- the physical limit
     # binds, so the veto fires.
     viol = load_instrument_reach(INSTRUMENTS_DIR / "viol_bass.yaml")
     bow = viol.actuators[0]
@@ -349,7 +394,7 @@ def check_per_actuator_leap_breach_is_rejected() -> None:
 
 def check_stylistic_leap_breach_is_rejected_even_within_physical() -> None:
     # The dual: a 10-semitone leap is within the physical ceiling (12) but
-    # breaches a tender affect's stylistic ceiling (7) — stylistic binds.
+    # breaches a tender affect's stylistic ceiling (7) -- stylistic binds.
     viol = load_instrument_reach(INSTRUMENTS_DIR / "viol_bass.yaml")
     bow = viol.actuators[0]
     reason = leap_veto(prev_pitch=60, pitch=70, actuator=bow, stylistic_max_leap=7)
@@ -357,7 +402,7 @@ def check_stylistic_leap_breach_is_rejected_even_within_physical() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Schema validator — the new geometry / leap field shapes
+# Schema validator -- the new geometry / leap field shapes
 # ---------------------------------------------------------------------------
 
 
@@ -426,12 +471,12 @@ def check_validator_rejects_non_positive_max_gap() -> None:
 def check_natural_harmonics_are_the_partials_within_range() -> None:
     # The 8' D trumpet (fundamental D2 = 38) within [62, 86] is partials 4-16:
     # D4(62) F#4(66) A4(69) C5(72) D5(74) E5(76) F#5(78) G#5(80) A5(81) Bb5(82)
-    # C6(84) C#6(85) D6(86) — gapped (the non-harmonic chromatic notes absent).
+    # C6(84) C#6(85) D6(86) -- gapped (the non-harmonic chromatic notes absent).
     harm = natural_harmonics(fundamental=38, lo=62, hi=86)
     assert harm == frozenset({62, 66, 69, 72, 74, 76, 78, 80, 81, 82, 84, 85, 86})
     # The lipped scale degrees (G5=79, B5=83) are NOT natural partials.
     assert 79 not in harm and 83 not in harm
-    # And the chromatic neighbours of D4 are absent — it is not a compass.
+    # And the chromatic neighbours of D4 are absent -- it is not a compass.
     assert 63 not in harm and 64 not in harm and 65 not in harm
 
 
@@ -460,7 +505,7 @@ def check_harmonic_veto_passes_a_partial_and_blocks_an_off_series_pitch() -> Non
 
 
 def check_harmonic_veto_is_vacuous_for_a_chromatic_actuator() -> None:
-    # A chromatic wind has no lock — the veto never fires (THE OWED no-op).
+    # A chromatic wind has no lock -- the veto never fires (THE OWED no-op).
     flute = load_instrument_reach(INSTRUMENTS_DIR / "flute_concert.yaml").actuators[0]
     assert harmonic_veto(pitch=63, actuator=flute) is None
 
@@ -469,10 +514,10 @@ def check_natural_brass_actuator_cannot_hold_an_off_series_pitch() -> None:
     # THE OWED FIXTURE (#0106): can_hold enforces the harmonic lock per pitch,
     # parallel to its range check. (A single note's playability is owned by the
     # per-note harmonic_veto, so body_can_hold short-circuits one pitch to True
-    # by design, #0074 — the actuator-level can_hold is where the lock bites.)
+    # by design, #0074 -- the actuator-level can_hold is where the lock bites.)
     act = load_instrument_reach(INSTRUMENTS_DIR / "trumpet_natural.yaml").actuators[0]
-    assert act.can_hold((74,))        # D5, partial 8 — playable
-    assert not act.can_hold((75,))    # Eb5, off-series — unplayable
+    assert act.can_hold((74,))        # D5, partial 8 -- playable
+    assert not act.can_hold((75,))    # Eb5, off-series -- unplayable
 
 
 def _good_natural_brass() -> dict:
@@ -498,7 +543,7 @@ def check_validator_rejects_non_positive_harmonics_fundamental() -> None:
 
 
 def check_validator_rejects_fundamental_with_no_partials_in_range() -> None:
-    # A fundamental ABOVE the range yields an empty playable set — the
+    # A fundamental ABOVE the range yields an empty playable set -- the
     # instrument could sound nothing. The validator must reject it.
     bad = _good_natural_brass()
     bad["actuators"][0]["harmonics_fundamental"] = 200

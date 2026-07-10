@@ -16,15 +16,23 @@ harmonic body. The amount is the ``vordersatz_fill`` form knob:
 The fills are real, if simple, voices: monophonic, one sustained note per
 statement chord, SILENT through the spin. Voice-leading is the whole problem: the
 SOPRANO is a free line (the subject), so an inner voice can parallel it (an octave
-an octave-shift cannot fix). So each inner note is VETOED against the soprano and
-bass at the seam (is_parallel_perfect_pair, the walking-bass veto) and OMITTED if
-it would complete a parallel perfect -- the voice rests that chord (the textbook
-incomplete chord). Full triads where the counterpoint allows, an honest gap where
-it does not. SPECIFIC to the 1-4-5-1 Vordersatz (asserted). Deterministic (A005)."""
+an octave-shift cannot fix). So each candidate is vetoed by the checker's OWN D013
+authority (``find_pair_parallels``, the single source L017) against the soprano,
+the bass and the other fill voice -- the EXACT across-rest common-offset test, not
+a seam sample: a fill voice that drops a chord then re-enters is compared against
+its last SOUNDING note (the checker tests across rests), which a fixed
+``onset - eps`` sample gets wrong when the gap spans a whole chord (#0122 leak in G).
+
+Where its patterned chord tone parallels, a voice tries the OTHER triad members
+before giving up (a fuller inner realizer), and only omits -- rests that chord,
+the textbook incomplete chord -- when no chord tone clears. Full triads where the
+counterpoint allows, an honest gap where it does not, silence nowhere. SPECIFIC to
+the 1-4-5-1 Vordersatz (asserted). Deterministic (A005)."""
 
 from fractions import Fraction
 
-from checker.piece_checker import is_parallel_perfect_pair
+from checker.piece_checker import find_pair_parallels
+from common.domain import Note
 
 from figuration.fortspinnung.engine_library import RegisterProfile
 from figuration.fortspinnung.events import PeriodEvent
@@ -43,6 +51,8 @@ _FILL_LEVELS: dict[str, tuple[tuple[int, tuple[int, ...]], ...]] = {
     "triad": ((FILL_VOICES[0], (3, 1, 7, 5)), (FILL_VOICES[1], (5, 6, 2, 3))),
 }
 FILL_LEVELS: tuple[str, ...] = tuple(_FILL_LEVELS)   # the knob's legal values
+# The tenor seat: a fifth above the bass centre, below the soprano.
+_TENOR_LIFT: int = 6
 
 
 def _seat_near(pc: int, anchor: int) -> int:
@@ -51,12 +61,53 @@ def _seat_near(pc: int, anchor: int) -> int:
     return min((base - 12, base, base + 12), key=lambda m: (abs(m - anchor), m))
 
 
-def _sounding_at(events: list[PeriodEvent], t: Fraction) -> int | None:
-    """The midi of the single-voice ``events`` note sounding at offset ``t``, or
-    None (a rest)."""
-    for e in events:
-        if e.onset <= t < e.onset + e.duration:
-            return e.midi
+def _triad_degrees(root_degree: int) -> tuple[int, int, int]:
+    """The three triad scale-degrees (1-based) rooted on ``root_degree``: the root,
+    its third and its fifth (mod 7). A chord I (root 1) -> (1, 3, 5); IV -> (4, 6,
+    1); V -> (5, 7, 2)."""
+    return (root_degree,
+            ((root_degree - 1 + 2) % 7) + 1,
+            ((root_degree - 1 + 4) % 7) + 1)
+
+
+def _fill_degrees(root_degree: int, pattern_degree: int) -> tuple[int, ...]:
+    """The candidate chord tones for a fill voice on this chord: its PATTERNED
+    degree first (the contrary-motion design), then the other triad members -- a
+    fuller realizer that keeps the voice sounding on another chord tone before it
+    resorts to omission."""
+    triad = _triad_degrees(root_degree)
+    assert pattern_degree in triad, (
+        f"fill pattern degree {pattern_degree} is not a triad tone of the chord "
+        f"rooted on degree {root_degree} ({list(triad)}) -- the fill must sound "
+        f"a chord tone (never invents a non-harmonic inner voice)"
+    )
+    return (pattern_degree,) + tuple(d for d in triad if d != pattern_degree)
+
+
+def _notes(events: list[PeriodEvent]) -> list[Note]:
+    """The checker's Notes for a single-voice PeriodEvent stream (degree unused by
+    the D013 detector)."""
+    return [Note(pitch=e.midi, onset=e.onset, duration=e.duration, voice=e.voice,
+                 degree=0) for e in events]
+
+
+def _choose_fill_midi(
+    *, ps: PlanStep, pattern_degree: int, anchor: int, onset: Fraction,
+    span: Fraction, voice: int, emitted_v: list[PeriodEvent],
+    others: list[list[Note]], placed: set[int],
+) -> int | None:
+    """The fill tone this voice sounds under one chord, or None (it rests): the
+    patterned chord tone first, then the other triad members (a fuller realizer),
+    each seated in the tenor and vetoed by ``find_pair_parallels`` (across rests)
+    against every stream in ``others``. Never doubles a sibling's pitch (``placed``);
+    the first candidate that clears wins, else None."""
+    for deg in _fill_degrees(ps.step.degree, pattern_degree):
+        midi: int = _seat_near(degree_pc(ps.key_pc, ps.mode, deg), anchor)
+        if midi in placed:
+            continue
+        seq: list[Note] = _notes(emitted_v + [PeriodEvent(onset, span, midi, voice)])
+        if all(not find_pair_parallels(o, seq) for o in others):
+            return midi
     return None
 
 
@@ -66,11 +117,13 @@ def vordersatz_fill(
     voice0: list[PeriodEvent], voice1: list[PeriodEvent],
 ) -> list[PeriodEvent]:
     """The inner fill voices over the Vordersatz at ``level`` (none/third/triad).
-    Each non-solo chord's fill tone(s) are seated in the tenor (nearest the anchor
-    a fifth above the bass centre, below the soprano) and VETOED against the
-    soprano, bass and the other fill voice at the seam -- a note that would
-    complete a parallel perfect is omitted. ``voice0``/``voice1`` are the rendered
-    soprano/bass streams. ``none`` returns no events (the bare statement)."""
+    Each non-solo chord's fill tone is seated in the tenor (nearest the anchor a
+    fifth above the bass centre, below the soprano) and vetoed -- by the checker's
+    own ``find_pair_parallels`` across rests -- against the soprano, bass and the
+    other fill voice: a tone that would complete a parallel perfect steps to
+    another triad member, or omits (rests that chord) if none clears.
+    ``voice0``/``voice1`` are the rendered soprano/bass streams. ``none`` returns
+    no events (the bare statement)."""
     assert level in _FILL_LEVELS, (
         f"vordersatz_fill level must be one of {list(FILL_LEVELS)}, got {level!r}"
     )
@@ -90,24 +143,21 @@ def vordersatz_fill(
         f"got degrees {list(degrees)} -- a different vordersatz engine needs its "
         f"own inner-voice realization (never silently mis-voiced)"
     )
-    anchor: int = reg.bass_anchor + 6   # the tenor: a fifth above the bass centre
-    eps: Fraction = Fraction(1, 64)      # sample the seam just before the fill moves
+    anchor: int = reg.bass_anchor + _TENOR_LIFT
+    fixed: dict[int, list[Note]] = {0: _notes(voice0), 1: _notes(voice1)}
+    emitted: dict[int, list[PeriodEvent]] = {v: [] for v, _degs in lines}
     events: list[PeriodEvent] = []
-    prev: dict[int, int | None] = {v: None for v, _d in lines}   # last EMITTED midi
     for chord, (ps, onset, span) in enumerate(non_solo):
-        sop = (_sounding_at(voice0, onset - eps), _sounding_at(voice0, onset))
-        bass = (_sounding_at(voice1, onset - eps), _sounding_at(voice1, onset))
-        placed: dict[int, int] = {}
+        placed: set[int] = set()   # sibling midis this chord -- never doubled in unison
         for v, degs in lines:
-            midi: int = _seat_near(degree_pc(ps.key_pc, ps.mode, degs[chord]), anchor)
-            seams: list[tuple[int | None, int | None]] = []
-            if prev[v] is not None:
-                seams.extend(s for s in (sop, bass) if s[0] is not None and s[1] is not None)
-                seams.extend((prev[ov], om) for ov, om in placed.items() if prev[ov] is not None)
-            if prev[v] is not None and any(
-                    is_parallel_perfect_pair(sp, prev[v], sc, midi) for sp, sc in seams):
-                continue    # omit -> rest; keep prev = last sounding note (checker tests across rests)
-            events.append(PeriodEvent(onset, span, midi, v))
-            placed[v] = midi
-            prev[v] = midi
+            others: list[list[Note]] = [fixed[0], fixed[1]] + [
+                _notes(emitted[ov]) for ov in emitted if ov != v]
+            midi: int | None = _choose_fill_midi(
+                ps=ps, pattern_degree=degs[chord], anchor=anchor, onset=onset,
+                span=span, voice=v, emitted_v=emitted[v], others=others, placed=placed)
+            if midi is not None:
+                event = PeriodEvent(onset, span, midi, v)
+                events.append(event)
+                emitted[v].append(event)
+                placed.add(midi)
     return events

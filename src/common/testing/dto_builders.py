@@ -24,7 +24,6 @@ from common.domain import (
     HarmonicGrid,
     HarmonicSlot,
     Instrument,
-    InstrumentProfile,
     IntervalVocabulary,
     Note,
     PairedSkeleton,
@@ -276,17 +275,6 @@ def a_pair(
     )
 
 
-def a_instrument_profile(
-    *, name: str = "harpsichord", max_leap: int = 12, requires_rest: bool = False,
-    breath_unit: Fraction | None = None,
-) -> InstrumentProfile:
-    """The keyboard melodic profile (no breath, wide leap ceiling)."""
-    return InstrumentProfile(
-        name=name, max_leap=max_leap, requires_rest=requires_rest,
-        breath_unit=breath_unit,
-    )
-
-
 def a_interval_vocab(
     *, step_bias: float = 0.7, max_leap_semitones: int = 12,
     ascending_bias: float = 0.5, chromaticism: str = "none",
@@ -309,8 +297,7 @@ def a_brief(
     stretto: str = "none", opening_degree: int = 1, harmonic_rhythm: str = "bar",
     scope: str = "short", opening_octave: int = 5, codetta: str = "none",
     subject_modulates: bool = False, answer_interval: int = 5,
-    exordium: str = "standard_exposition",
-    instrument_profile: InstrumentProfile | None = None, seed: int = 0,
+    exordium: str = "standard_exposition", seed: int = 0,
     sequenceability_weight: float = 0.5, rhythmic_archetype: str = "even",
     notes_per_bar: tuple[int, int] = (4, 8), contour: str = "arch",
     interval_vocabulary: IntervalVocabulary | None = None,
@@ -329,10 +316,6 @@ def a_brief(
         harmonic_rhythm=harmonic_rhythm, scope=scope, opening_octave=opening_octave,
         codetta=codetta, subject_modulates=subject_modulates,
         answer_interval=answer_interval, exordium=exordium,
-        instrument_profile=(
-            instrument_profile if instrument_profile is not None
-            else a_instrument_profile()
-        ),
         seed=seed, sequenceability_weight=sequenceability_weight,
         rhythmic_archetype=rhythmic_archetype, notes_per_bar=notes_per_bar,
         contour=contour,

@@ -42,6 +42,8 @@ def resolve(
     merged = genre.merged
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
     subject_modulates = bool(merged.get("subject_modulates", False))
+    continuous_flow = bool(merged.get("continuous_flow", False))
+    da_capo = bool(merged.get("da_capo", False))
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -92,9 +94,10 @@ def resolve(
         opening_octave=opening_octave,
         codetta=genre.knobs.codetta,
         subject_modulates=subject_modulates,
+        continuous_flow=continuous_flow,
+        da_capo=da_capo,
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
-        instrument_profile=instrument.instrument_profile,
         forces=instrument.forces,
         ensemble=instrument.ensemble,
         lead_strategy=genre.lead_strategy,

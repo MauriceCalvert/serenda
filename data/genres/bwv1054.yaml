@@ -25,8 +25,3 @@ tempo:               120
 # home key throws at resolve time (bwv1054_genre.md S1).
 development_journey_major: [V, vi, iii]
 development_journey_minor: [v, III, iv]
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

@@ -10,7 +10,6 @@ from common.domain import (
     ExordiumEvent,
     ExordiumRecipe,
     GeneratedSubjectPair,
-    InstrumentProfile,
     ResolvedBrief,
     SubjectZones,
 )
@@ -76,14 +75,7 @@ def _make_brief(
         codetta="optional",
         subject_modulates=False,
         answer_interval=8,
-        exordium=exordium,
-        instrument_profile=InstrumentProfile(
-            name="harpsichord",
-            max_leap=12,
-            requires_rest=False,
-            breath_unit=None,
-        ),
-        seed=42,
+        exordium=exordium,        seed=42,
         sequenceability_weight=0.5,
         rhythmic_archetype="running",
         notes_per_bar=(4, 8),

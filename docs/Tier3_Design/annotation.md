@@ -43,9 +43,9 @@ questions on the page itself: *what was this piece meant to be* (the plan) and
 judges by ear and does not read a staff, so under-staff lyrics serve
 architectural diagnosis and provenance, not his acceptance. His acceptance stays
 audition + provenance; this system makes the provenance legible *in the artifact*
-and gives Bob/Chaz a labelled score to argue over. §8 specifies the one
-operator-facing view (a plain reading-order timeline) for when he does want to
-follow the argument without reading notation.
+and gives Bob/Chaz a labelled score to argue over. (§8 once specified an
+operator-facing plain-reading timeline; that sidecar was removed 2026-07-10 —
+the annotations engrave into the PDF instead.)
 
 ---
 
@@ -134,7 +134,7 @@ Field rules:
 | Occasion / Form / Idiom | resolved triple | **lowercase tokens** from definitions.md §Occasion/§Form/§Idiom — `prelude`, `figuration`, `fortspinnung`, never Title Case. `walking_bass`, never "Walking bass". |
 | Affect | brief | **`Affect`**, not "Affekt"; value from §Affects (`Freude`, … `Full`). |
 | Key | plan home key | The **engraved** key uses the engraver's own spelling: **enharmonic, context-decided** — a flat key spells with flats (`E♭` major, not `D♯` major), shown with the Unicode ♯/♭ glyphs (§9, laws.md L026). The internal/stored key string is the engine's ASCII sharp-default form (`#`/`b`); the header shows the engraved spelling. |
-| Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, strings, ensemble} (§Forces). Instrument = `instrument_profile.name` (harpsichord). Never "Consort Harpsichord" — a keyboard render is *not* a consort (the forces/consort axis is the per-voice-ensemble alternative to the harpsichord pair). Note the render instrument (e.g. Zell harpsichord at A4=415 via `tools/tuned_render.py`) may differ from the engraved `instrument_profile`; report the engraved profile here. |
+| Force / Instrument | brief | **two fields, split.** Force ∈ {keyboard, ensemble} (§Forces): `ensemble` when a `forces`/`ensemble` binding is present, else `keyboard`. Instrument = the actual binding (`_instrument`): the `ensemble` name (e.g. `florence`), else the per-voice `forces` consort joined (`recorder_alto + viol_bass`), else `harpsichord` for a bare keyboard. Sourced from the binding so a consort is never mislabelled a harpsichord — the retired scalar `instrument_profile.name` did exactly that. |
 | Opening register | first soprano note | explicit octave (§7), e.g. `C4`. |
 | Key areas | tonal plan | one home **Key** set once (ontology Layer 2), then the visited **key areas** confirmed by cadence, as `key@bar` (1-based bars). This is the single tonal statement; the inline `Mod` marks (§5) are generated from it. A relative degree path (I→V→…) is derivable and therefore omitted as redundant. |
 | Tension arc | plan tension curve | the "Arch": one sample **per region** (§17 Region level), 0.0–1.0; the peak marks climax placement (Layer 1 Rhetorical). State the region count; do not leave the sampling implicit. |

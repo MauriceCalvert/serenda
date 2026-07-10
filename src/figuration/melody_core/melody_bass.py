@@ -10,12 +10,20 @@ new gesture-driven melodies, and is the place to fold in the gait renderer's
 seam-aware parallel veto and unify this loop with it (the design's gap G2).
 """
 
+import os
 from fractions import Fraction
 
 from figuration._skeleton import key_pos_midi
 from figuration.gait_renderer import _gait_bass_pos, _strong_beat_offsets
 from figuration.melody_core.melody_fill import RawNote
 from figuration.melody_core.melody_skeleton import MelodyFrame
+
+# Galant repeated-bass pulse (the Telemann-fantaisie cantabile signature, grammar
+# S4: a repeated-quarter-note chordal bass under the sung line). OFF by default so
+# the minuet's melody-core bass is byte-identical; the fantaisie_cantabile audition
+# turns it on. It only RE-ARTICULATES the same consonant bass root on every beat --
+# no new pitch, so no new dissonance or parallel is introduced.
+_PULSE_BASS: bool = os.environ.get("SERENDA_CANTABILE_CHORDS") == "1"
 
 
 def _mel_sounding(*, mel: list[RawNote], when: Fraction, strict: bool) -> int | None:
@@ -79,10 +87,26 @@ def derive_bass(
                 inst_low=bass_low, inst_high=bass_high, seam_mel_midi=seam_mel,
                 pos_midi=pos_midi,
             )
-            bass.append(RawNote(
-                onset=onset, duration=end - onset, midi=pos_midi(bpos),
-                degree=(bpos % 7) + 1,
-            ))
+            _emit_bass(
+                bass=bass, onset=onset, end=end, midi=pos_midi(bpos),
+                degree=(bpos % 7) + 1, beat=frame.bar_length / frame.metre[0],
+            )
             prev_pos = bpos
             prev_bass_midi = pos_midi(bpos)
     return bass
+
+
+def _emit_bass(
+    *, bass: list[RawNote], onset: Fraction, end: Fraction, midi: int,
+    degree: int, beat: Fraction,
+) -> None:
+    """Append the strong-beat bass note -- one held note (default), or the same
+    root RE-STRUCK on every beat (the galant pulse, `_PULSE_BASS`)."""
+    if not _PULSE_BASS:
+        bass.append(RawNote(onset=onset, duration=end - onset, midi=midi, degree=degree))
+        return
+    t: Fraction = onset
+    while t < end:
+        d: Fraction = min(beat, end - t)
+        bass.append(RawNote(onset=t, duration=d, midi=midi, degree=degree))
+        t = t + beat

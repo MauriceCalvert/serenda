@@ -32,8 +32,3 @@ opening_octave:      4
 # plan_spine pins a single-key journey and one final PAC itself), and the
 # harmony is the fixed ground, not a modulating route. brief_resolver gates the
 # subject knobs on composition_model.
-
-instrument_profile:
-  name:          harpsichord
-  max_leap:      12
-  requires_rest: false

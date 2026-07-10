@@ -11,5 +11,7 @@ actuators:
     range: [60, 84]
     max_simultaneous: 1
     max_leap: 12
+    requires_rest: true
+    breath_unit: "2"
     reach:
       method: monophonic

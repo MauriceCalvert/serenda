@@ -13,7 +13,6 @@ from common.constants import (
     LEAD_STRATEGY_DEFAULT,
 )
 from common.domain_instrument import (
-    InstrumentProfile,
     IntervalVocabulary,
 )
 
@@ -39,7 +38,6 @@ class ResolvedBrief:
     subject_modulates:      bool
     answer_interval:        int              # 5 (5th) or 8 (octave)
     exordium:               str              # recipe name, e.g. "standard_exposition"
-    instrument_profile:     InstrumentProfile
     seed:                   int
     sequenceability_weight: float            # from affect; in [0.0, 1.0]
     rhythmic_archetype:     str              # from affect
@@ -131,3 +129,16 @@ class ResolvedBrief:
     # change, and those are ear-gated. Defaults False so every existing brief
     # and construction site is unaffected.
     archetype_pinned:       bool = False
+    # Continuous flow (law D017): when True the piece inserts NO interior
+    # cadences -- it modulates through passing modulations and closes only with
+    # the final PAC (the Telemann fantaisie, a ground, a circle tour). Read from
+    # the genre YAML `continuous_flow:` and honoured in the shared plan_spine ->
+    # plan_cadences path (base + figuration/imitative). Defaults False so every
+    # existing genre keeps its budgeted interior cadences (byte-identical).
+    continuous_flow:        bool = False
+    # Da-capo ternary (ABA', grammar S9.7): when True the sectional model hand-builds a
+    # home | excursion | home key journey at ~0.4/0.6, so two toccata frames flank a
+    # shorter contrasting middle and the running texture RETURNS home for the reprise
+    # (the Telemann fantaisie's dominant whole-piece form). Read from the genre YAML
+    # `da_capo:`. Defaults False (the default sectional block-contrast is unchanged).
+    da_capo:                bool = False

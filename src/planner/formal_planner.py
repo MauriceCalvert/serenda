@@ -80,6 +80,10 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "minuet":       (16, 16),
     "chaconne":     (32, 32),
     "fortspinnung": (30, 40),
+    # A short canon: the imitative default (30-40) leaves 7-9-bar episodes that
+    # sequence one cell into a rut and let the 2-voice counterpoint clash; ~20 bars
+    # keeps the episodes to 3-4 bars (operator audition 2026-07-10).
+    "fantaisie_canon": (18, 22),
 }
 
 # Form-default length when a genre declares no tuned override above. This is what

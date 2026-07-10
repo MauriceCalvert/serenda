@@ -395,41 +395,6 @@ def check_resolve_l021_warning_stretto_sequence(dirs, caplog):
     assert STRETTO_SEQUENCE_WARNING in caplog.text
 
 
-def check_resolve_instrument_profile_requires_rest_no_breath_unit(dirs, tmp_path):
-    genre_yaml = tmp_path / "wind.yaml"
-    genre_yaml.write_text(
-        "name: wind\n"
-        "occasion: invention\n"
-        "form: imitative\n"
-        "default_affect: Freude\n"
-        "metre: [4, 4]\n"
-        "voice_count: 2\n"
-        "subject_length_bars: 2\n"
-        "inversion_distances: [7]\n"
-        "stretto: optional\n"
-        "opening_degree: 1\n"
-        "harmonic_rhythm: bar\n"
-        "scope: medium\n"
-        "codetta: optional\n"
-        "subject_modulates: false\n"
-        "opening_octave: 5\n"
-        "key_journey_major: [I, V, vi, ii, I]\n"
-        "key_journey_minor: [i, III, v, iv, i]\n"
-        "archetype_bias: [scalar]\n"
-        "instrument_profile:\n"
-        "  name: wind\n"
-        "  max_leap: 9\n"
-        "  requires_rest: true\n",
-        encoding="ascii",
-    )
-    with pytest.raises(ValueError):
-        resolve(
-            genres_dir=tmp_path,
-            affects_dir=dirs["affects_dir"],
-            brief={"genre": "wind"},
-        )
-
-
 def check_resolve_exordium_override_survives(dirs):
     """Regression for finding #0007: brief_resolver read the impossible
     key "../exordium", silently discarding every exordium override."""

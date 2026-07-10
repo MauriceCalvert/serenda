@@ -25,7 +25,7 @@
 forms:
   figuration:
     legal_idioms: [broken_chord, chromatic, walking_bass, fortspinnung, scalar,
-                   dialogue, pedal, suspension_chain, batterie]
+                   dialogue, pedal, suspension_chain, batterie, bariolage]
   imitative:
     legal_idioms: [dialogue, fortspinnung]
   periodic:
@@ -34,7 +34,7 @@ forms:
     legal_idioms: [broken_chord, chromatic, walking_bass, chordal, pedal,
                    suspension_chain, scalar]
   sectional:
-    legal_idioms: [fortspinnung, scalar, chordal, pedal]
+    legal_idioms: [fortspinnung, scalar, chordal, pedal, bariolage]
   # The ritornello Form (bwv1054_genre.md): the idiom biases the episode-travel
   # vocabulary only (broken_chord -> chord-spin/leap-cascade family; scalar ->
   # turn-descent/fifths-scale-chain family). Ritornello limb cells are the
@@ -59,6 +59,12 @@ occasions:
   prelude:   {group: free, default_form: figuration, legal_forms: [figuration, sectional]}
   toccata:   {group: free, default_form: sectional,  legal_forms: [sectional, figuration]}
   fantasia:  {group: free, default_form: sectional,  legal_forms: [sectional]}
+  # Telemann TWV 33 keyboard fantaisies (telemann_fantaisie_genre.md): the French
+  # `fantaisie` is a free rhetorical function realised across three Forms, one per
+  # archetype -- figuration (single-carrier moto, preset fantaisie_moto), periodic
+  # (galant cantabile, fantaisie_cantabile), imitative (canonic onset, fantaisie_canon).
+  # Kept separate from the English sectional `fantasia` above (zero regression).
+  fantaisie: {group: free, default_form: figuration, legal_forms: [figuration, periodic, imitative, sectional], preset: fantaisie_moto}
   overture:  {group: free, default_form: sectional,  legal_forms: [sectional]}
   rondeau:   {group: free, default_form: sectional,  legal_forms: [sectional]}
   concerto:  {group: free, default_form: ritornello, legal_forms: [ritornello], preset: bwv1054}

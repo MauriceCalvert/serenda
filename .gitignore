@@ -42,6 +42,11 @@ htmlcov/
 # source, like /output/. The publisher CODE (publisher/) IS tracked.
 /publish/
 
+# Ad-hoc compose/render scratch: --out out/... sweeps and A/B renders drop
+# FLAC/MIDI/trace binaries here (a working-dir convention alongside /output/).
+# Generated, never source.
+/out/
+
 # Portable FluidSynth + soundfont banks (lab HQ rendering; large binaries)
 fluidsynth/
 .git_commit_msg.tmp

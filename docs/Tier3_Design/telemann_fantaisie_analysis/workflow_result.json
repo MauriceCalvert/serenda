@@ -1,0 +1,1647 @@
+{
+ "profiles": [
+  {
+   "num": 1,
+   "home_key": "D",
+   "mode": "major",
+   "metre_feel": "3/8, brisk one-to-a-bar; each bar = six 16ths, felt as a single fast pulse, moto perpetuo",
+   "head_gesture": "Bar 1 announces the piece as bariolage: the RH spins continuous 16ths that pin a fixed top axis-tone D5 on every off-16th against a moving strong-beat companion (A4-F#4-G4), while the LH lays plain eighth-note harmony beneath (F#3-D3-E3). No melody as such — the identity is the oscillating figuration itself over a tonic-D prolongation.",
+   "voice_relationship": "Not imitative and not cantabile melody+accompaniment. It is a bariolage moto-perpetuo with carrier-swap between the hands: RH leads as the fast 16th carrier (axis D5) over slow LH eighths in bars 1-4; then in bars 5-8 the roles reverse — the LH becomes the fast bariolage carrier (axis A3) and the RH takes the slow eighth-note line; RH resumes the running figuration in the bars 9-12 sequence. A dialogue by role-exchange, RH first.",
+   "rhythmic_currency": "Unbroken 16th notes (0.0625) as the surface throughout — moto perpetuo; the supporting hand runs eighth notes (0.125); 32nds (0.03125) surface only as the quickest value at phrase joints (bar 4 b3, bars 5/7 b3); sustained quarters (0.25) only at the bars 13/15 tonic-pedal climax.",
+   "figuration_cells": [
+    "Bariolage oscillation cell: fast alternation of a fixed repeated axis-tone (off-16ths) with a stepwise-moving companion on the strong 16ths, period = one eighth; function = prolong a single harmony (tonic or dominant) and generate the perpetual surface.",
+    "Descending scalar run cell: a six-note stepwise descent filling one 16th-note bar; function = melodic fall linking harmonies, deployed as sequence material.",
+    "Rising Fortspinnung engine: the descending-run cell transposed up one step each bar over a stepwise-ascending bass; function = spin-out that builds and tonicises upward toward the climax.",
+    "Arpeggiated bariolage cell: the same axis-oscillation but the moving companion outlines a triad (A-C#-E) rather than a step; function = brilliant chordal figuration over a pedal at the peak.",
+    "Cadential turn cell: brief descent + neighbor into a downbeat tonic with a 32nd as the quickest value; function = light phrase punctuation (bar 4), not a full close."
+   ],
+   "bass_character": "Predominantly slow-harmonic and stepwise, never arpeggiated as a rule: eighth-note chordal support moving by step/neighbor in bars 1-8 (F#3-D3-E3, F#3-G3-A3) — and when the LH takes the bariolage (5-8) the bass IS the figuration on axis A3; a walking stepwise-ASCENDING bass one eighth per bar in bars 9-12 (G#3-A3-B3-C#4); a SUSTAINED tonic pedal D4 in quarter notes at the bars 13-16 climax. Octave drops (D3-A2-D2, bar 4) inflate the mechanical leap figure, but the line is essentially conjunct.",
+   "harmonic_opening": "Tonic D-major prolongation (bars 1-2: D5 pedal over a F#-D-E neighbor bass) → light tonic comma at bar 4 (no PAC) → dominant-region prolongation on an A axis (bars 5-8) → a rising Fortspinnung sequence bars 9-12, stepwise bass G#-A-B-C# with secondary-dominant color driving upward → climax over a tonic D pedal alternating tonic and A(dominant) figuration (bars 13-16). Continuous spinning; no closed cadence within the extract.",
+   "distinctive_features": [
+    "Bariolage carrier-swap: the fast oscillating axis-figure migrates from RH (axis D5, tonic) to LH (axis A3, dominant) between the two opening 4-bar units — the defining structural gesture.",
+    "Essentially monothematic moto-perpetuo: one continuous 16th surface built from a repeated axis-tone pivot, with no separately articulated tune.",
+    "Rising Fortspinnung sequence of descending scale-runs over a stepwise-ascending walking bass (bars 9-12).",
+    "Tonic-pedal climax fusing scale-runs with triadic (A-C#-E) bariolage, and no interior cadence anywhere in the 16 bars."
+   ],
+   "texture_label": "moto-perpetuo bariolage (with hand-to-hand carrier-swap)"
+  },
+  {
+   "num": 2,
+   "home_key": "Dm",
+   "mode": "minor",
+   "metre_feel": "Notated 4/2 alla breve (broad half-note bars); felt as a grave duple quarter-note tread in the head that liquefies into running 16ths in the episode. Header's B minor is wrong — the notes spell D minor.",
+   "head_gesture": "Both hands in STRICT PARALLEL OCTAVES, no independence: a bare, grave octave-unison incipit. Contour descends through the tonic triad with stepwise fill — D5→A4 (falling), F4–E4–D4 (stepwise descent) in quarter-then-eighth rhythm — then leaps an octave up to D5–C#5, a leading-tone turn that pivots back to tonic. Unadorned, monophonic-in-octaves; announces D minor as a stern tutti gesture rather than a melody-over-accompaniment.",
+   "voice_relationship": "Not fugato and not fixed melody+accompaniment — the relationship ALTERNATES. Head: both hands locked in parallel octaves (lag-0, no independence). Episode (from offset 4): the octaves peel apart into RH-leads-with-figuration over an LH walking/pedal bass. Ritornello return (offset 14): hands re-lock into octaves. RH leads throughout the differentiated stretch. The octave-tutti vs. hand-differentiated-solo swing is the texture engine, not imitation.",
+   "rhythmic_currency": "16th-note running figuration dominates the episode (~45% of notes are 16ths); the octave head and ritornello are carried in quarters and eighths. A single sustained long note (whole/half) repeatedly launches each 16th cascade.",
+   "figuration_cells": [
+    "Octave-tutti incipit: descending triadic line with stepwise fill, quarter→eighth rhythm, both hands in parallel octaves — the ritornello announcement.",
+    "Leading-tone cadential tag: a two-eighth upper turn to the raised 7th (D–C#) in octaves, closing the head phrase and re-pointing at tonic.",
+    "Fortspinnung cascade: a sustained long RH note followed by a stepwise-descending 16th run — spun-out melodic figuration over a moving bass, no cadence, continuous flow.",
+    "Dominant bariolage: a held dominant-quality upper dyad re-struck and decorated by fast upper-neighbour 16ths over a recurring low pedal — harmonic prolongation, not melody.",
+    "Walking-bass step cell: LH conjunct quarter/16th line rising and falling by step, supplying the harmonic tread beneath the RH spin."
+   ],
+   "bass_character": "Hybrid. In the head there is no independent bass — the LH merely doubles the RH an octave below. In the episode the LH becomes a walking/stepwise bass (roughly half stepwise, half leaping) punctuated by sustained pedal/axis tones: D3 held as half/whole notes and A3 recurring as a dominant pedal. So: a conjunct walking tread interrupted by held roots, not an arpeggiated or purely sustained bass.",
+   "harmonic_opening": "Opens firmly on tonic D minor (D–A–F triad arpeggiated in octaves), inflected by a leading-tone C# (implied V) resolving back to tonic (D–C#–D, offsets 1.75–2), then a rising D–F–G–A over an emerging D pedal. The episode spins out sequentially (Fortspinnung) up the scale, then locks onto a large DOMINANT prolongation — A–C#–E (A major = V) held over an A3 pedal with the bariolage E/C# oscillation (offsets 10–13) — which resolves by ritornello elision straight back to the tonic head at offset 14. Frame: i → spinning ascent → V pedal → i. No interior authentic cadence within the extract; the only articulation is the head's return.",
+   "distinctive_features": [
+    "Strict parallel-octave head that peels apart into RH-solo + LH-bass and re-locks — octave-tutti vs. differentiated-solo alternation is the structural device.",
+    "Ritornello architecture already visible in the opening: the head recurs verbatim in octaves at offset 14 (a da-capo/rondo return within the first 128 notes).",
+    "Dominant-pedal bariolage: a repeated E/C# dyad oscillation over an A pedal prolonging V, decorated by fast upper-neighbour 16ths.",
+    "Continuous Fortspinnung episode — a sustained note launching a running-16th cascade over a walking bass, with no interior cadence."
+   ],
+   "texture_label": "octave-unison ritornello fantasia with running-16th Fortspinnung episodes"
+  },
+  {
+   "num": 3,
+   "home_key": "E",
+   "mode": "major",
+   "metre_feel": "Brisk duple 2/4 (tempo 92); perpetual-motion pulse with firm downbeats under continuous subdivision.",
+   "head_gesture": "Bar 1 hammers a reiterated dominant-degree B4, punctuated by an upward leap to the tonic E5 and back — a detached, on-the-eighth-grid axis figure — while the bass rises stepwise E3–F#3–G#3 (scale 1–2–3). Announces E major by sounding the tonic triad's 5th/tonic (B/E) over a rising bass.",
+   "voice_relationship": "Two-voice melody-and-accompaniment, NOT imitative (no fugato, no carrier swap): the right hand is the sole figuration carrier throughout and the left hand a strictly subordinate running bass. What pedal/axis element exists sits in the BASS (an E/D# rock), not in the melody; RH always leads.",
+   "rhythmic_currency": "32nd notes — the RH spins near-continuous 32nd/16th figuration; the LH articulates one short (32nd) detached pulse per eighth, an even eighth-note walking tread.",
+   "figuration_cells": [
+    "Repeated-note axis + neighbour leap: a reiterated single tone (the 5th) broken by an upward leap to the tonic above and back, detached on the beat-grid — the head's key-announcing hammer.",
+    "Turn / circling-neighbour figure: a four-note oscillation around a central harmony tone (upper- and lower-neighbour) in even 16ths/32nds — the recurring decorative unit of the spinning line.",
+    "Ascending scalar 32nd-note run: an unbroken stepwise climb in the fastest currency, driving the register upward to a peak — the Fortspinnung accumulation gesture.",
+    "Descending scalar cascade / liquidation: a stepwise unwinding down from the registral peak (decelerating to 16ths), venting tension toward a cadence.",
+    "Rocking neighbour bass-axis: the bass alternates a harmony tone with its semitone lower neighbour (E–D#), a pedal-like oscillation prolonging the tonic under the RH."
+   ],
+   "bass_character": "Stepwise walking / murmuring bass: detached even-eighth pulses moving by step (scalar ascents and descents), with a multi-bar tonic-pedal rock on E3/D#3 (bars 5–8) and a chromatically-inflected rising drive F#–G#–A#–B–C# (bars 9–11). Not arpeggiated, not sustained-pedal, not slow-harmonic.",
+   "harmonic_opening": "Tonic E major prolonged: bass rises E–F#–G# (1–2–3) under a reiterated B (5th) in the melody; bars 2–4 rock I–V (bass A–G#–F#–E, then B–E cadential alternation); bars 5–8 a tonic pedal-axis (bass rocking E/D#) carries sequential turn-figures (Fortspinnung); bars 9–11 an ascending, A#-inflected bass (F#–G#–A#–B–C#) drives a 32nd-run to the register peak (F#5/G#5); bar 12 cascades down toward a cadence that does not close within the extract.",
+   "distinctive_features": [
+    "Accelerating rhythmic profile: head in detached eighths → 16ths → continuous 32nd-note perpetual motion by bar 8, cresting at the register peak.",
+    "Multi-bar tonic-pedal rock in the bass (E3/D#3) — a pedal-axis under the spinning figuration rather than a melodic bariolage.",
+    "Rising, A#-inflected Fortspinnung bass driving a 32nd-note run to a high registral peak (F#5/G#5), then a downward cascade — with no cadence closing the extract (continuous flow).",
+    "Strictly single-hand figuration over a walking bass — no imitation, RH always the carrier; the melody hammers the dominant B and touches tonic E to fix E major even as the bass rises 1–2–3."
+   ],
+   "texture_label": "moto-perpetuo figuration fantasia — RH 32nd-note spinning over a stepwise walking bass"
+  },
+  {
+   "num": 4,
+   "home_key": "Em",
+   "mode": "minor",
+   "metre_feel": "Compound quadruple 12/8 (four dotted-quarter beats per bar on eighths 1/4/7/10); a lilting, gigue-like lope at tempo 113. Bar = 1.5 whole notes; the extract runs a continuous 9 bars with no metric disruption.",
+   "head_gesture": "Right hand alone announces: two longer notes (E4-F#4, quarter values) rise stepwise into the minor third, curl G4-F#4-E4 as a turn around the tonic, then leap up to C5 and fall C-B-A in even eighths. A slow-to-fast arch — a stepwise neighbour-turn on the tonic that accelerates into a descending scalar release. Single-line, unaccompanied at the very top, with the left hand entering a tenth below on the same rising shape.",
+   "voice_relationship": "Right hand leads throughout. The onset is imitative (imit 0.75): the left hand echoes the RH's rising E-F#-G head a tenth/octave below, then the imitation dissolves into free two-voice figuration with carrier-swap — when the RH holds longer values the LH takes the running eighths (bar 2 descent), then the RH reclaims the line. Not a sustained fugato; an imitative head giving way to melody-plus-active-bass dialogue, culminating in a layered pedal texture (arpeggiated bass ostinato under an oscillating treble).",
+   "rhythmic_currency": "Flowing eighth-notes in compound 12/8 are the base currency, seeded by a couple of opening quarter-values, with one intensifying burst of even sixteenth-notes (the bar-6 bariolage). Motion is near-continuous between the hands.",
+   "figuration_cells": [
+    "Head turn-figure: stepwise neighbour ascent circling the tonic on longer values (up a step, up again, curl back) — announces key and mode.",
+    "Descending scalar release: after an upward leap, a stepwise falling third/tetrachord in even eighths — the consequent that discharges the ascent and becomes the main spinning currency.",
+    "Arpeggiated broken-triad ostinato in the bass: a three-note root-third-fifth figure reiterated beat-by-beat as a harmonic pedal (dominant prolongation).",
+    "Bariolage oscillation: rapid sixteenth alternation between two adjacent pitches, reiterated as a shimmer over a held harmony, then sliding its lower note down a step.",
+    "Applied-leading-tone lift: a chromatically raised note (A#, D#) inserted into a rising line to tonicise the next chord and propel the harmony forward."
+   ],
+   "bass_character": "Mixed and active, not a slow harmonic bass. Opens imitatively/stepwise (echoing the head), turns to broken-chord descents (bar 2), then settles into an arpeggiated dominant pedal — a repeated B-D#-F# broken triad on a reiterated low B (bars 5-6) — before resuming stepwise/leaping figuration. Balanced stepwise-vs-leaping motion (lhstep 0.5 / lhleap 0.48): a figured bass that both walks and arpeggiates, anchored by a recurring low-B dominant axis.",
+   "harmonic_opening": "i (E minor) prolonged bars 1-3 by a tonic turn and reaching ascent (D# inflecting as leading tone, apex G5 in bar 3); bar 4 injects A# as an applied leading tone (V/V) driving to the dominant; bars 4-6 sit on V (B major) as an arpeggiated dominant pedal with a bariolage shimmer above — a half-cadential dominant prolongation rather than a closed cadence; bars 7-9 spin onward in Fortspinnung (B-C#-D ascents, F#-A#-C# tonicising figures, D-natural subtonic returning) with sequential/ostinato repetition. No PAC within the extract — the opening is continuous, tonic-to-dominant-and-beyond.",
+   "distinctive_features": [
+    "Lilting compound 12/8 gigue-flow in E minor at a moderate clip — lyrical yet propulsive fantasia gait.",
+    "Imitative onset that dissolves: the left hand echoes the rising head a tenth below, then the hands fall into free carrier-swapping figuration rather than sustained counterpoint.",
+    "A full-bar arpeggiated dominant pedal (repeated B-D#-F# broken triad over low B) topped by a sixteenth-note bariolage oscillation — the textural signature of the extract.",
+    "Continuous Fortspinnung with no interior cadence: tonic turn, applied-dominant lift, dominant-pedal prolongation, then spinning forward."
+   ],
+   "texture_label": "Compound-time Fortspinnung fantasia — imitative head dissolving into an arpeggiated dominant-pedal bariolage"
+  },
+  {
+   "num": 5,
+   "home_key": "F",
+   "mode": "major",
+   "metre_feel": "Brisk common time (4/4) at a driving tempo; continuous fast subdivision makes it read as a moto-perpetuo felt in a quick, forward-leaning 4.",
+   "head_gesture": "Bar 1 announces the piece as a two-hand contrary-motion wedge: the right hand launches from a thrice-reiterated fifth-degree (C5 x3) then sweeps up a diatonic scale C-D-E-F-G-A in running 32nds/16ths, while the left hand walks a stepwise scale downward F-E-D-C-Bb-A (with an octave dip). The two lines open outward from an F/C frame — a rising running line over a falling bass, no chords, pure linear counterpoint.",
+   "voice_relationship": "Not imitative and not chordal-homophonic: a single fast RH carrier over an active bass. The RH leads throughout and never yields the figuration to the LH (no carrier-swap). At the open the two hands move in contrary-motion scales; the LH later turns arpeggiated then becomes a rocking octave pedal. In bars 6-7 the RH pins to a repeated F5 axis-tone (bariolage) against a moving inner line, but that oscillation stays in the one hand.",
+   "rhythmic_currency": "Continuous 32nd notes (0.03125) as the propulsive currency, grouped with 16ths (0.0625); the RH is the busier line and the LH mostly tracks the 16th grid — an unbroken running-note perpetual motion.",
+   "figuration_cells": [
+    "Repeated-note 'stammer' launch: a tonic-area pitch reiterated 2-3x in even fast notes before the line moves (C5 x3, A#5 x3), gathering energy and marking each phrase-limb's start.",
+    "Ascending scalar run: stepwise diatonic ascent in 32nds spanning about a sixth — the propulsive body of the head gesture.",
+    "Neighbour-turn descent: a falling answer decorated by upper/lower-neighbour oscillation (A-G-A-G-F) that closes a sub-phrase back onto F.",
+    "Descending stepwise bass scale: a walking tetrachord/scale in the LH (F-E-D-C-Bb-A) as contrapuntal complement under the rising RH.",
+    "Bariolage axis oscillation: upper voice pinned to one repeated pitch (F5) alternating with a stepwise inner line — a broken-chord shimmer that becomes the perpetual-motion engine in bars 6-7."
+   ],
+   "bass_character": "Mixed and evolving: a stepwise descending walking-scale bass in bars 1-3, turning arpeggiated/leaping in bar 4 (G2-G3-E3-C3-F3-A3-C4-F4, spanning two octaves), then a rocking low-octave pedal oscillation in bars 6-7 (A/Bb alternating octaves). Predominantly stepwise early, then leaping, then an octave-pedal rock — never a single sustained pedal or slow-harmonic block. lhleap:0.623 reflects the arpeggiated/octave-dip stretches.",
+   "harmonic_opening": "F major tonic prolonged in bar 1 by the descending bass scale under the rising RH; bar 2 tips toward subdividing color as the RH peaks on Bb (subdominant tint) over a G bass, then falls back to F. Bars 3-4 add no new harmony — a verbatim octave-lower echo of bars 1-2. Bars 5-7 spin the figuration through neighbouring F-major harmonies and settle into a bariolage on F5 over an A/Bb bass. The motion is continuous Fortspinnung/spinning-out: no sequence in the strict sense (the bar-3/4 restatement is a registral echo), no tonicisation, and no cadence reached within the extract.",
+   "distinctive_features": [
+    "Contrary-motion wedge opening: RH scalar ascent against LH scalar descent, expanding outward from an F/C frame.",
+    "Repeated-note 'stammer' that launches each phrase-limb (a pitch struck 3x before the line moves).",
+    "Octave-lower verbatim echo: bars 3-4 restate bars 1-2 down an octave (terraced/registral repetition).",
+    "Settling into an F5 axis-tone bariolage / broken-chord perpetual motion in bars 6-7."
+   ],
+   "texture_label": "Moto-perpetuo running-scale fantasia settling into bariolage"
+  },
+  {
+   "num": 6,
+   "home_key": "Fm",
+   "mode": "minor",
+   "metre_feel": "3/8 fast triple, but the running 16ths/32nds override the dance-bar into an improvisatory toccata flow; pulse subordinate to figuration",
+   "head_gesture": "Both hands strike the tonic open fifth F3+C5 on the downbeat; the RH instantly leaps up to a sustained melodic peak (F5), then a fast chromatic 32nd ascent (G-Ab) spills over the barline. A held note propelled by quick runs — declamatory and improvisatory, not a tune.",
+   "voice_relationship": "RH-led melody + accompaniment, not imitation (imit null): a florid figurative upper line over a sparse bass. The LH is mostly slow/sustained but periodically seizes the running figure while the RH holds or repeats a single tone (carrier-swap at bars 8 and 13). No fugato, no homophonic block chords.",
+   "rhythmic_currency": "16th notes as the base currency, thickened by frequent 32nd bursts and occasional 64th ornamental flicks; continuous perpetual-motion flow rather than a metered dance.",
+   "figuration_cells": [
+    "Held-peak + fast run: a longer melodic note decorated and propelled by a quick stepwise-chromatic 32nd figure that spills over the barline (connective/declamatory).",
+    "Semitone oscillation / written trill: rapid alternation of two adjacent tones (A#-G# in bar 4, D#-D in bar 15) that prolongs and intensifies a pitch.",
+    "Tumbling scalar descent: a rapid even-note stepwise fall of ~a sixth (bar 9, Ab-G-F-Eb-D-C) as a Fortspinnung spin-out.",
+    "Cadential turn/sigh: upper-neighbour then return around a goal tone with leading-tone E (bar 2 G-F-E-F; bar 7 turn + repeated-note flourish).",
+    "Arpeggiated/scalar bass fill: LH descends an arpeggio-plus-scale through a whole bar (bars 8, 16, C down to G) to carry motion while the RH sustains."
+   ],
+   "bass_character": "Slow harmonic bass — one or two sustained (quarter-length, pedal-ish) tones per bar — that intermittently bursts into an arpeggiated/stepwise descending run (bars 8, 13, 16). Neither a walking bass nor a structural drone: harmonic support with periodic figural takeover.",
+   "harmonic_opening": "i established by the F-C open fifth with immediate Ab inflection (bar 1); bar 3 lands on C7 (V7 of f). The line then spins forward and prolongs a G-major sonority across bars 10-12 (V/V), driving toward the dominant C (bars 13-16 settle on C). Continuous Fortspinnung: i -> V7 -> V-of-V -> dominant region, with no authentic cadence inside the extract.",
+   "distinctive_features": [
+    "Dense chromaticism — Ab, Db, Eb pervade (unambiguous F minor, not the header's A minor), plus B-natural for the V/V; nearly all twelve pitch-classes appear.",
+    "Carrier-swap: the running figure migrates between hands while the other holds or repeats a single axis tone (bars 8, 13).",
+    "Written-out ornaments as structure: semitone trills/oscillations (bars 4, 15) are the motivic material, not mere decoration.",
+    "Improvisatory, cadence-free forward drive — establishes i then reaches the dominant without ever cadencing."
+   ],
+   "texture_label": "florid chromatic fantasia — RH-led toccata figuration over a slow/arpeggiating bass, with carrier-swap"
+  },
+  {
+   "num": 7,
+   "home_key": "G",
+   "mode": "major",
+   "metre_feel": "Cut-time 2/2 alla breve, felt in a brisk half-note tactus (the bass changes on every half-note beat); the surface is unbroken 16ths — fast common-time-in-two, driving rather than dance-metred. The file numbers a 'bar' per half note, so its bar count runs double the notated measures.",
+   "head_gesture": "A continuous 16th-note run bursts in from the downbeat with no upbeat and no chord — RH G4–B4–A4–C5, a rising zig-zag (up a 3rd, down a step) that arpeggiates the tonic triad through passing tones — over a bare G octave in the bass (G3/G2, half notes). Moto perpetuo anchored to the tonic: pure spinning motion, single active line above a drone.",
+   "voice_relationship": "Not imitative/fugato (imit null). Accompanied monody: one active RH line spins 16ths over a supporting bass. The relationship EVOLVES — the bass is a static pedal at first, then recruits into 16th/8th motion, and by the mid-point both hands lock into parallel 10ths/3rds (homorhythmic eighths). RH leads throughout; any 'dialogue' is by role-exchange and eventual rhythmic unison, never canon.",
+   "rhythmic_currency": "16th notes as the perpetual RH currency, with an 8th-note neighbor-oscillation figure powering the dominant section; the bass moves in half notes under the pedal, then in 16ths/8ths once it activates. Nothing shorter than a 16th; longer values (half, whole) appear only at the two structural arrivals.",
+   "figuration_cells": [
+    "Triadic zig-zag run: continuous 16ths outlining the tonic triad by alternating up-a-3rd / down-a-step with passing tones, rising overall — the moto-perpetuo engine over the pedal.",
+    "Reiterated top-note (bariolage-like): a single high pitch struck three times on successive 16ths, then stepping off — pinning the register peak and the static harmony.",
+    "Eighth-note neighbor oscillation: an upper-neighbor turn around a held tone (down-up-down), repeated as a spinning ostinato — the Fortspinnung engine over the dominant pedal.",
+    "Stepwise scale descent with chromatic leading-tone: a falling 16th/8th line that injects a C# to tonicize D — the sequential/cadential approach.",
+    "Cadential turnaround: ascent to the registral peak then a stepwise fall (F#-E-D) over a leading-tone bass descent, driving the PAC."
+   ],
+   "bass_character": "Two phases. (1) Sustained tonic pedal — alternating octave G (G3/G2) in half notes, a drone with zero harmonic change for the first ~6 bars; its only 'leaps' are those octave displacements. (2) Active contrapuntal line — stepwise 16th/8th motion, a D-oscillating dominant pedal, and finally a descending scale (F#-E-D-C#-B-A) into the cadence. Never arpeggiated: pedal-then-walking, not leaping.",
+   "harmonic_opening": "A very long static tonic prolongation — G major held under pure melodic spinning for roughly the first six bars, no chord change, just the drone. Motion then begins toward the dominant: a C# leading-tone tonicizes D, a D pedal prolongs it, parallel-tenth Fortspinnung spins above, and a stepwise bass descent resolves A→D as a perfect authentic cadence in D major. Arc: I (prolonged, static) → V, confirmed by a PAC in the dominant inside the extract.",
+   "distinctive_features": [
+    "Marathon static tonic pedal opening — ~6 bars of an unchanging G octave drone under unbroken 16ths; harmonic stasis as the opening statement.",
+    "Migrating axis/pedal — the anchoring pitch travels: bass-G drone → reiterated top-notes (B5, A5) → bass-D drone (the dominant).",
+    "Texture thickens from monody-over-drone to two-part parallel-tenth spinning, both hands in lockstep eighths.",
+    "A complete I→V modulation with a PAC in D major inside ~15 bars — a fully-formed first paragraph, not a mere incipit."
+   ],
+   "texture_label": "moto-perpetuo toccata over a migrating pedal (fantasia)"
+  },
+  {
+   "num": 8,
+   "home_key": "Gm",
+   "mode": "minor",
+   "metre_feel": "Brisk 3/4, moto-perpetuo — a driving quick triple that reads as one continuous 32nd-note sweep per bar rather than three weighted beats.",
+   "head_gesture": "A two-octave tonic G planted in the left hand on the downbeat (G2+G3, quarter) under a right-hand flurry of repeated 32nd-note D5s — the dominant degree hammered as a reciting/axis tone with an upward flick to E♭5, harmony filled by inner chord tones. Static reciting top over a grounded bass octave, in continuous 32nds: a toccata/free-fantasia flourish, not a singable melody.",
+   "voice_relationship": "Not imitative and no fugato (imit=null confirmed). Melody-plus-accompaniment homophony: the right hand carries all figuration as a repeated-axis-tone/bariolage voice (74 notes) while the left hand supplies bass octaves and inner harmony (54 notes). Right hand leads throughout; no carrier-swap between hands — the figuration stays in the RH while the axis tone migrates within it.",
+   "rhythmic_currency": "Continuous 32nd notes (0.03125) with 64th-note ornamental bursts at bar 7 (0.015625); the mechanical \"16th\" label undercounts the true currency.",
+   "figuration_cells": [
+    "Reciting-tone head: one chord tone hammered in repeated 32nds with a neighbour/leading-tone flick, inner voices supplying harmony — the axis steps down the tonic triad (5th to 3rd to root) one degree per bar (bars 1-3).",
+    "Compact wave/turn cadential model: leap up to a chord tone, step down and turn back over an i-to-V7 bass; stated then immediately repeated (a two-bar Fortspinnung engine, bars 4-5).",
+    "Ascending-leap climax: the figure breaks upward to a high apex (G5) on a longer value, opening a new registral span (bar 6).",
+    "Written-out ornamental turn/trill: 64th-note upper-neighbour oscillation decorating a descending line into a cadence (bar 7).",
+    "Bariolage: a fixed upper pedal tone (G5) alternated on every other note against a stepwise-descending inner line, all in one hand, over a near-static bass (bar 9)."
+   ],
+   "bass_character": "Leaping and harmony-outlining (LH leaps ~70%): plants tonic octaves (G2/G3), then jumps between registers to spell i and V (G–B♭–D; F♯/A with C as the 7th of V7), punctuating with sustained dyads rather than singing. Turns briefly stepwise/walking only at the cadence (bar 8: G2–D3–G3–F3–E♭3–D3). Not a sustained pedal and not a smooth walking line.",
+   "harmonic_opening": "Firmly rooted on i (G minor). Bars 1-3 prolong the tonic while the reciting tone unfolds the G–B♭–D triad; inner voices brush passing/neighbour colour but the anchor stays i. Bars 4-5 repeat an i-to-V7 cell (bass G to B♭ to F♯/A, C as the 7th) — sequential Fortspinnung, not a modulation. Bars 6-8 drive a descending bass to a tonic arrival (Gm chord, downbeat of bar 8). Bars 9-10 introduce C (iv) then F under the bariolage, beginning to move but staying diatonic to G minor; no interior authentic cadence closes within the extract — continuous spinning-out.",
+   "distinctive_features": [
+    "Axis/reciting tone that descends the tonic triad bar by bar (D5 to B♭4 to G4) — the melody is the arpeggiated i-triad unfolded as repeated notes.",
+    "Perpetual 32nd-note motion with 64th-note ornamental bursts — a written-out free-fantasia/toccata flourish carried entirely by the right hand.",
+    "True bariolage at bar 9 (fixed G5 top alternated against a stepwise-descending line in one hand).",
+    "Leaping, harmony-defining bass that plants tonic octaves and punctuates i–V rather than singing or walking."
+   ],
+   "texture_label": "moto-perpetuo repeated-note bariolage toccata (free fantasia)"
+  },
+  {
+   "num": 9,
+   "home_key": "A",
+   "mode": "major",
+   "metre_feel": "Notated 4/4 at a brisk pace (tempo ~113), but felt in pervasive eighth-note triplets — three even notes per quarter beat, a 12/8 compound lilt driving an unbroken moto perpetuo. The header's inferred E major is wrong (E is the dominant); the notes spell A major.",
+   "head_gesture": "Bar 1 opens with an unaccompanied tonic bariolage: the right hand oscillates A4–E4–A4 in detached eighth-note triplets, the tonic A4 recurring as an upper axis tone against its lower fifth E4 — a narrow see-saw, not a scale or an arpeggiated leap. Two full beats of this perpetual oscillation are then answered on beats 3–4 by block chords (A major, then E major = tonic then dominant), the left hand entering only to punctuate. It announces a moto-perpetuo, tonic-anchored toccata rather than a singing melody.",
+   "voice_relationship": "Right-hand-led and non-imitative (no fugato/canon). The RH carries an essentially unbroken triplet moto perpetuo throughout; the LH shifts role bar to bar — block-chord punctuation beneath the opening bariolage (bars 1–2), then full parallel/mirror triplet arpeggiation that doubles the figuration around a shared A axis (bars 3–4), then a slower arpeggiated/stepwise supporting bass under the running RH (bars 4–8). Figuration is briefly shared between the hands (bars 3–4) but never truly swapped between carriers; mostly a perpetual-motion upper voice over a harmonic accompaniment.",
+   "rhythmic_currency": "Eighth-note triplets — three even, detached notes per quarter beat (a 12/8 subdivision) sustained as moto perpetuo — interrupted only by occasional 32nd-note turn ornaments (bars 5 and 7) and by quarter-note anchor tones that launch the sequential figures (bars 5–7).",
+   "figuration_cells": [
+    "Bariolage axis-oscillation: a narrow see-saw between a recurring upper axis tone and its lower fourth/fifth, in even triplets, sitting on one harmony per bar — function: establish and prolong a chord (tonic, then dominant).",
+    "Descending triad arpeggio closing on the recurring tonic axis: each triplet group falls through a broken triad to a fixed A, mirrored between hands (RH falling / LH rising) — function: moto-perpetuo chord-spelling.",
+    "Slow stepwise bass skeleton under running figuration: downbeat bass tones step down by step while the upper voice keeps triplet motion — function: role separation, carrier vs. harmonic support (Fortspinnung descent).",
+    "Sequential upper-voice unit: a sustained beat-note, a leap up to an accented high peak, then a turn/neighbor tail, transposed down by step across successive bars — function: descending sequence / harmonic drive.",
+    "32nd-note turn ornament: a quick four-note oscillation around a melody note — function: cadential/decorative flourish briefly breaking the triplet flow."
+   ],
+   "bass_character": "Arpeggiated / leaping — root-position broken chords that spell each bar's harmony (the LH is leap-dominated), whose downbeat bass notes trace a slow stepwise descent (C#–B–A across bar 4, then A–G#–F#–E through the sequence). It opens sparse (chordal punctuation only on beats 3–4 of bars 1–2), fills to full running arpeggios (bar 3), then settles into a slower harmonic bass beneath the RH triplets.",
+   "harmonic_opening": "Establishes A major by tonic–dominant alternation: bar 1 prolongs the tonic (A bariolage resolving I→V on beats 3–4), bar 2 answers on the dominant (B/E bariolage back to A). Bars 3–4 arpeggiate I and IV (A and D triads) over a descending bass that cadences back onto A. Bars 5–7 then spin a descending sequential Fortspinnung — bass roots A→G#→F#, RH high peaks A5→G#5→F#5 — coloured by chromatic tonicizing tones (A#, D#), driving through bar 8 toward the dominant/E. No completed interior cadence within the extract; it flows continuously.",
+   "distinctive_features": [
+    "Tonic bariolage head — a repeated-axis oscillation on A (the recurring tonic against its fifth), the Telemann-fantasia hallmark, transposed onto the dominant in bar 2.",
+    "Pervasive eighth-note-triplet moto perpetuo — a 12/8 lilt over notated 4/4, unbroken except for 32nd-note turns.",
+    "Two-hand mirror arpeggiation sharing the A axis (bars 3–4): RH falling triads against LH rising triads, both landing on the tonic.",
+    "Descending sequential Fortspinnung (bars 5–7) with chromatic tonicizations (A#, D#) and a stepping chain of high peaks, driving to the dominant with no interior cadence."
+   ],
+   "texture_label": "moto-perpetuo bariolage toccata"
+  },
+  {
+   "num": 10,
+   "home_key": "Am",
+   "mode": "minor",
+   "metre_feel": "Brisk flowing 3/4 (tempo 75) felt as a near-continuous 32nd stream over a one-chord-per-bar harmonic frame — a moto-perpetuo current, not a dance lilt; the triple metre is a container for spun-out figuration rather than a stamped hemiola or menuet swing.",
+   "head_gesture": "Left hand ALONE opens: A3-B3 rising (detached 32nds spaced an eighth apart), then on beat 2 the RH enters sustaining E5 and on beat 3 A5 — a rising fourth landing on the high tonic — above an oscillating A-B-C-B-C-A murmur in the bass. So a bass-led incipit whose true melodic skeleton is the sustained E5-to-A5 apex in the top.",
+   "voice_relationship": "Two-voice dialogue with carrier-swap, NOT imitation (imit=null) and not fixed melody+accompaniment: one hand runs in fast 32nds while the other sustains harmonic anchors, and the running/figurative role migrates between the hands roughly bar by bar (LH carries bars 1/3/5, RH carries bars 2/4/6/7). The RH is the principal/melodic voice overall, but the piece is deliberately bass-led at the very start.",
+   "rhythmic_currency": "Predominantly 32nd notes (run ~0.5) with 16ths and mixed 16th-pair groupings, forming a near-perpetual fast stream in whichever hand is carrying; against it the resting hand holds quarter-note (0.25) sustained harmonic tones. Two-layer rhythm: fast surface over a quarter-note harmonic pulse.",
+   "figuration_cells": [
+    "Oscillating-third murmur: short detached notes an eighth apart tracing a stepwise up-and-back neighbour motion inside a third; function = running harmonic carrier / accompanimental pulse in the non-melodic hand.",
+    "Scalar run-up: stepwise ascent in 16ths/32nds spanning a fourth-to-sixth; function = melodic spinning-out (fortspinnung) that hands the line up to the top voice.",
+    "Axis-tone bariolage: a fixed axis pitch struck on each beat alternating with a stepwise-descending inner voice; function = static-harmony colouring that hides a slow descending line.",
+    "Sustained apex tones: long (quarter) top-voice notes on beats 2-3 forming a slow cantabile skeleton (e.g. rising fourth to the tonic) extracted above the running hand.",
+    "Dominant-arpeggiation cell: figure outlining the dominant triad with its leading tone; function = cadential V prolongation just before the tonic return."
+   ],
+   "bass_character": "Light, detached harmonic support rather than a walking or broadly arpeggiated bass: an oscillating-third murmur / axis-tone bariolage when it is the carrier (bars 1,3,5), plain quarter-note harmonic anchors (one per beat) when it rests (bars 2,4,6,7), and briefly a clear descending stepwise line (F-E-D-C-A) at the sequential turn in bar 5 and the dominant descent (E-E-D-C-A) in bar 7. Step/leap roughly balanced (the octave A2/A3 and beat-to-beat harmonic shifts supply the leaps).",
+   "harmonic_opening": "Tonic-prolonged incipit on i (A minor) through bar 1; off-tonic motion via a B/G bass (III/subdominant region) in bar 2; A-axis with iv-ish F colouring in bar 3; motion toward the dominant through a C/E bass (G# leading tone appearing) in bar 4; a descending-bass fortspinnung (bar 5) that spins to a cadential V (E major, G# over E) in bar 7, resolving to the tonic return at bar 8. A single continuous phrase with no interior cadence until that V-i period close; bars 8-13 then restate bars 1-6 literally at pitch — no modulation within the extract.",
+   "distinctive_features": [
+    "Carrier-swap: the fast 32nd figuration migrates between the hands (one runs while the other sustains), a two-voice conversation rather than a fixed melody-and-bass.",
+    "Bass-led opening — the left hand starts alone (A3-B3) before the right hand sustains its rising-fourth apex (E5-A5) — plus an axis-tone bariolage (repeated A over a descending A-G-F) in bar 3.",
+    "A closed ~7-bar A-minor fortspinnung period with a descending-bass sequential middle driving to a leading-tone dominant, which then restates literally at pitch (bar 8 = bar 1).",
+    "Header key (G major) is wrong; the music is firmly A minor — C-natural throughout, G# reserved for the cadential dominant over E."
+   ],
+   "texture_label": "Carrier-swap moto-perpetuo (two-voice fantasia)"
+  },
+  {
+   "num": 11,
+   "home_key": "Bb",
+   "mode": "major",
+   "metre_feel": "Compound 6/8 (two dotted-quarter beats), but toccata-like moto perpetuo rather than a lilting dance: an even 32nd/16th surface runs over the compound pulse.",
+   "head_gesture": "A sustained tonic anchor (Bb4, quarter value) answered by a rapid two-note lower-neighbour turn in 32nds (A-Bb) that leaps up to a chord tone (C5) — an anchor-and-flourish \"announce\" over a restruck tonic-octave pedal in the LH.",
+   "voice_relationship": "Homophonic melody + accompaniment; the RH consistently carries the melody, the LH is the harmonic/rhythmic engine (pedal drone, then bariolage). No imitation and no carrier-swap between hands — one hand leads throughout.",
+   "rhythmic_currency": "Two-tier: 32nd-note flourishes over an articulated eighth-note pedal pulse in the frame (bars 1-4 and 9), giving way to continuous 16th-note oscillation in the Fortspinnung middle (bars 5-8).",
+   "figuration_cells": [
+    "Head anchor-and-turn: a sustained tonic held, then a two-note 32nd lower-neighbour turn leaping up to a chord tone; restated transposed on the dominant.",
+    "Repeated-octave pedal pulse: LH octave restruck staccato on each eighth as a tonic (later dominant) drone.",
+    "Scalar spin-down: RH descends a fourth-to-fifth in 16ths/32nds, often with a neighbour turn at the foot, decorating the held harmony.",
+    "Bariolage alternation: LH continuous 16ths alternating a fixed axis tone against a stepwise-moving lower harmony note, carrying the sequence.",
+    "Rocket-and-fall: RH leaps up a sixth/octave to a high chord tone then steps back down, spinning the Fortspinnung forward."
+   ],
+   "bass_character": "Repeated-note / repeated-octave tonic pedal (drone) restruck per eighth in the frame sections; an oscillating bariolage alternation in the middle. Never a walking or arpeggiated harmonic bass — the harmony itself moves slowly (I-IV-V/V-V) while the busy register-jumps are the bariolage, not a leaping bass line.",
+   "harmonic_opening": "Tonic Bb pedal prolongation across bars 1-4 (I, decorated by neighbour/scalar figures), then a Fortspinnung push: Bb7 (V7/IV) into Eb (IV) at bar 5, C7 (V7/V) at bar 6, driving to F (V) arrival at bar 9 where the head is restated on the dominant. Open V articulation, no PAC within the extract.",
+   "distinctive_features": [
+    "Tonic pedal-drone frame: opens on a restruck Bb octave pedal (bars 1-4), the same device relaunched on F at bar 9.",
+    "Head restated transposed onto the dominant (bar 1 Bb -> bar 9 F) — a built-in tonal-answer parallelism.",
+    "LH morphs from repeated-octave drone into a bariolage 16th-note engine for the Fortspinnung drive to the dominant.",
+    "Toccata moto-perpetuo surface (32nds/16ths) over a 6/8 dance metre; the high mechanical lhleap is bariolage register-alternation, not a leaping harmonic bass."
+   ],
+   "texture_label": "pedal-point toccata fantasia with bariolage Fortspinnung"
+  },
+  {
+   "num": 12,
+   "home_key": "Eb",
+   "mode": "major",
+   "metre_feel": "4/4 common time at a moderate tempo (92); a steady quadruple pulse subdivided into perpetual 16ths that sharpen into 32nd-note pairs — a moto-perpetuo drive over a slow-changing metric frame.",
+   "head_gesture": "A quick neighbour-turn curl (Bb–Ab–Bb–G, 16ths) flicks around the upper register, then the line vaults up an octave to the tonic Eb5 and begins oscillating: Eb5 is held as a fixed upper axis while an inner strand steps upward beneath it (Ab–Bb–C). One hand projecting two implied voices — a bariolage/upper-pedal opening, not a singable tune.",
+   "voice_relationship": "Two hands, non-imitative (no fugato). The right hand leads throughout, spinning a compound/broken line that fakes two voices — a fixed upper tonic pedal against a moving inner line (bariolage). The left hand supplies the bass; nearly all the running figuration lives in the RH, with the LH only briefly seizing a fast descending flourish at module seams (bar-4→5 boundary) — a fleeting carrier hand-off, never a true exchange.",
+   "rhythmic_currency": "16th note (perpetual), embellished from bar 3 with snapped 32nd-note pairs; the pulse never stops.",
+   "figuration_cells": [
+    "Neighbour-turn curl: a 3–4 note quick oscillation around one pitch (upper neighbour then step-down) in 16ths — the opening flick that fixes the axis.",
+    "Bariolage pedal-alternation: a fixed upper tonic tone alternated against a stepwise-moving inner line, one hand implying two voices; sustains harmony while faking motion.",
+    "Descending scalar run: a diatonic stepwise descent spanning ~an octave in 16ths, peeling off the pedal to link registers and spin the line forward (Fortspinnung).",
+    "32nd-pair snap: a beat built as a stepwise 8th plus a down-flicking pair of 32nds — figural intensification embedded in the spinning-out.",
+    "Cadential/dominant-prep flourish: a fast leaping/arpeggiated bass descent through a chord with a chromatic passing tone (raised 4th), under a re-launching RH — marks a module seam and tonicises the dominant."
+   ],
+   "bass_character": "Arpeggiated/leaping broken bass (~69% leaps): opens as a stepwise rising line in bar 1 (four offbeat quarters climbing Eb–F–G–Ab), then breaks into a leaping compound-bass oscillation of chord tones laced with chromatic passing tones, plus fast descending scale-flourishes at seams. Neither a walking bass nor a sustained pedal.",
+   "harmonic_opening": "Opens firmly in Eb major. Bar 1 is a rising-bass harmonisation I–ii(Fm)–I6–IV; bar 2 settles back onto the tonic. The figuration then spins forward and, by the repeated one-bar module of bars 5–6, tonicises the dominant Bb via the raised fourth (A-natural = vii°/V → V); bar 7 adds further chromatic secondary-dominant colour (E-natural). Continuous Fortspinnung — no interior cadence closes within the extract.",
+   "distinctive_features": [
+    "Bariolage on the tonic: a fixed upper Eb5 recurs at roughly a quarter-note period against a moving inner line — a single hand projecting two voices.",
+    "Compound RH writing that alternates a held axis with stepwise motion, then peels off into octave-spanning descending scale runs (Fortspinnung).",
+    "A repeated one-bar module (bars 5–6) that tonicises the dominant via a raised 4th (A-natural) — the harmonic engine of the spinning-out.",
+    "No cadence: unbroken 16th/32nd motion with the RH as sole carrier — a toccata/fantasia in constant forward drive."
+   ],
+   "texture_label": "moto-perpetuo bariolage toccata"
+  },
+  {
+   "num": 13,
+   "home_key": "Cm",
+   "mode": "minor",
+   "metre_feel": "Common time (4/4), moderate tempo ~98, felt as a steady quarter-note chordal throb below florid melodic subdivisions in 16ths and 32nds; two-layer rhythmic stratification (pulsing accompaniment vs. brilliant top line).",
+   "head_gesture": "A sustained E-flat (minor third, D#4 held as a half note) over a repeated-quarter C-minor chord, then a stepwise cantabile descent 3-2-1-7 (Eb-D-C-B-natural) decorated on beat 4 by a written-out 32nd-note turn (C-D-C) resolving down to the leading tone. Songful, sighing incipit rather than a toccata flourish or fugue subject.",
+   "voice_relationship": "Melody-and-accompaniment (homophonic/galant), not imitative. The right hand (one track) carries the entire melodic and figurative interest throughout; the left hand supplies a 2-3 voice repeated-quarter-note chordal support. No fugato, no bariolage, no carrier-swap between hands — the RH leads exclusively for the whole extract.",
+   "rhythmic_currency": "Structural pulse is the even quarter-note (accompaniment reiterates chords in quarters); the melody's characteristic fast currency is the 32nd-note measured trill/oscillation, threaded between 8th- and 16th-note connective motion.",
+   "figuration_cells": [
+    "Descending sigh-and-turn incipit: stepwise 3-2-1-7 melodic descent capped by a written-out neighbor-tone turn (32nds) landing on the leading tone — thematic head / cantabile statement.",
+    "Measured-trill neighbor oscillation: rapid 32nd-note alternation between two step-adjacent pitches (E-F-E-F..., then F#-G-F#-G...) as a shimmering intensifier on a held harmonic tone; recurs transposed upward in the sequence.",
+    "Repeated-note chordal throb: a chord tone or dyad reiterated in even quarters across a half-bar, harmony pivoting at the half-bar — the accompaniment's supporting pulse.",
+    "Turn/connective inflection: a short scalewise C-B-C or B-C-B neighbor figure joining phrase members — local ornament and voice-leading link.",
+    "Rising sequential lift: melody ascends by step through the oscillation cells while leaping up to successive register peaks (D->Ab->A->Bb) — Fortspinnung driving toward the dominant."
+   ],
+   "bass_character": "Reiterated-quarter-note chordal bass with a slow (half-bar) harmonic rhythm; not walking, not arpeggiated. Each harmony is a hammered repeated note/dyad, and the underlying line moves through a functional i-VI-iv-V-i frame joined by chromatic passing steps (F to F# to G, Ab to G, C to Bb). Directed and functional, coloured by chromatic inflection.",
+   "harmonic_opening": "Opens firmly in C minor (i, C-Eb-G on the downbeat), descends via VI (Ab) and iv (F minor) with a chromatic F# passing tone up to V (G, with a V6 over B natural), and returns to i by bar 5. A rising chromatic Fortspinnung sequence (bars 5-7) then sequences the trill cell upward and tonicises the dominant through a D-major secondary dominant (D-F#-A = V/V, bar 7), pushing forward into the dominant region (bars 7-8) with a B-flat \"dominantizing\" the tonic along the way. No closed cadence inside the extract — a continuous, forward-driving prolongation of C minor.",
+   "distinctive_features": [
+    "Signature 32nd-note measured-trill/neighbor oscillation cell that dominates the RH and powers the rising sequence (bars 5-7) — the brilliant fantasia gesture.",
+    "Melody-and-accompaniment galant texture (single ornate RH over pulsing repeated-quarter chords), not contrapuntal — RH never cedes the lead.",
+    "Restless chromatic bass inflection (F-F#-G ascent, Ab-G, C-Bb) inside an otherwise clear i-VI-iv-V functional frame.",
+    "Vocal descending 3-2-1-7 cantabile head with a written-out turn, opening songfully rather than with a toccata or fugal flourish."
+   ],
+   "texture_label": "ornamented galant cantabile (measured-trill figuration over a pulsing chordal bass)"
+  },
+  {
+   "num": 25,
+   "home_key": "F",
+   "mode": "major",
+   "metre_feel": "3/8 at a brisk tempo (106), felt one-to-a-bar; a steady stream of six 16ths per bar drives it as a moto perpetuo rather than three articulated eighths.",
+   "head_gesture": "Bar 1, RH alone: a six-16th bariolage in which the strong pulses climb A4-Bb4-C5 while the weak pulses hammer a fixed F4 pivot (zigzag contour around a static inner axis), the whole cell spelling the F-major tonic with the Bb subdominant colour. Beneath it a sparse rising stepwise bass F3-G3-A3 marks the beats. Even 16ths, single-hand figuration plus punctuating bass — an immediately memorable, key-planting head.",
+   "voice_relationship": "Non-imitative carrier-swap dialogue (imit=null confirmed by the notes): whichever hand runs the continuous 16th moto, the other is reduced to sparse beat-marking punctuation, and the roles flip each bar (RH carries bars 1,3; LH carries bars 2,4). The RH leads and holds the registral top; there is no fugato subject/answer and no melody-plus-chordal-accompaniment stratification.",
+   "rhythmic_currency": "Even 16th notes, six per 3/8 bar, essentially continuous; 32nd-note turn-figures decorate the Fortspinnung and cadential-drive bars (7-12).",
+   "figuration_cells": [
+    "Axis bariolage (head): six 16ths per bar oscillating a fixed inner pivot on the weak pulses against a rising stepwise line on the strong pulses — establishes the tonic and the moto.",
+    "Triadic broken-chord run: continuous 16th arpeggiation of the prevailing triad, roughly an octave span with a recurring pivot tone — the 'answering' hand's material during a carrier-swap.",
+    "Punctuation cell: sparse single accent notes (32nds/8ths) in the non-carrying hand, stepwise-rising or beat-marking — the hocket counterpart and harmonic anchor.",
+    "32nd turn-motif: a fast neighbour oscillation around a repeated note with a dotted tail, launched from a sustained downbeat high note and sequenced with a changing head-note over an oscillating pedal — the Fortspinnung engine (bars 8-10).",
+    "Scalar climb: a rising broken-scale/arpeggio sweep in 16ths over a stepwise-rising bass, driving to the registral apex."
+   ],
+   "bass_character": "Light and punctuating — neither a walking bass nor a sustained drone. Short beat-marking notes (32nds/8ths) rise stepwise (F-G-A, E-F-G) when the RH carries the moto, and arpeggiate the triad when the LH itself becomes the carrier; a repeated inner C4 pedal underpins the Fortspinnung passage (bars 8-10). It trades the figuration role with the RH bar by bar.",
+   "harmonic_opening": "Tonic F prolonged bars 1-4 (F-A-C bariolage with the Bb subdominant colour); the axis shifts to C and the bass to E-F / D-E for bars 5-6, opening a dominant region; bars 7-10 spin a 32nd-note sequence over a repeated C pedal (dominant prolongation); bars 11-12 a rising scale through B-natural (leading tone to C) climbs to the C6 apex — an I-to-V arch. No interior authentic cadence within the extract: continuous Fortspinnung, then bar 13 restates the F head note-for-note (bars 13-15 = bars 1-3).",
+   "distinctive_features": [
+    "Carrier-swap hocket: the continuous 16th moto migrates hand-to-hand each bar (RH b1, LH b2, RH b3, LH b4...), the free hand cut to punctuation — a genuine two-hand dialogue, not melody+accompaniment.",
+    "Bariolage identity: the figuration wheels around a recurring axis/pedal tone that migrates F4 -> C5 -> repeated inner C4.",
+    "Literal head-return at bar 13 (bar 1 restated note-for-note; bars 13-15 = bars 1-3) framing a 12-bar period.",
+    "Directed registral arch A4 -> C6 propelled by a 32nd-note Fortspinnung sequence into a scalar climax on the dominant."
+   ],
+   "texture_label": "moto-perpetuo bariolage (carrier-swap fantasia)"
+  },
+  {
+   "num": 26,
+   "home_key": "Dm",
+   "mode": "minor",
+   "metre_feel": "fast driving duple (2/4), moto-perpetuo pulse at tempo ~87",
+   "head_gesture": "Solo, unaccompanied RH incipit (no LH in bar 1): a compact turn round the tonic — stepwise rise a third D-E-F (minor 3rd sounded at once), then a leading-tone dip C#-D — in accelerating note values (two 16ths then three 32nds, i.e. written-out speeding-up). Announces D minor tonic and mode instantly; brilliant, toccata-like, and functions as the imitative subject.",
+   "voice_relationship": "Two-voice imitative dialogue that dissolves into melody + accompaniment. Opens as a STRICT octave canon: RH leads, LH answers the head exactly two octaves below one bar later (bars 1-2), and the tail is answered the same way (RH bar 2 -> LH bar 3), so bars 1-3 are a genuine canon at the double octave. From bar 4 the canon breaks: RH becomes the fixed melodic carrier (continuous figuration) while LH settles into a subordinate oscillating broken-chord accompaniment. RH leads throughout; the motive migrates RH->LH once (carrier-swap) at the incipit, then the roles fix.",
+   "rhythmic_currency": "Continuous 32nd notes as the prevailing fast value, interleaved with 16ths; unbroken moto-perpetuo flow with almost no rests once the texture engages.",
+   "figuration_cells": [
+    "Head turn: up a third by step then a leading-tone dip back to tonic (up-up-down-up), in accelerating 16ths->32nds; states the key and serves as the canonic subject",
+    "Conjunct Fortspinnung run: unbroken up-and-down scalar 16th/32nd thread that spins the line forward between structural points",
+    "Oscillating bass cell: four even 32nds per bar alternating a low bass note with an upper chord-tone (low-high-low-high, octave leaps) — the harmonic engine under the melody",
+    "Neighbor bariolage/trill: rapid 32nd oscillation between two adjacent pitches (5 vs b6, A/Bb) as a dominant/cadential flourish (bar 14)",
+    "Registral climb: a rising scale sweep to a high apex (up to C6), building a toccata-like crescendo of tessitura"
+   ],
+   "bass_character": "Oscillating, octave-leaping broken-chord bass (leaps outweigh steps) rather than a walking line: each bar alternates a low root/chord-tone with an upper voice in even 32nds. Punctuated by one brief sustained pedal (Bb2, bar 3). Harmonic rhythm roughly one chord per bar/half-bar.",
+   "harmonic_opening": "Opens firmly on the D-minor tonic (i), minor third F and leading tone C# both sounded in bar 1; the canonic answer confirms i in the bass. Bars 2-3 lean toward VI/V via a sustained Bb2 pushing to A2 (dominant prep); bars 4-5 return to i (C#->D). Bars 6-12 are spun sequential Fortspinnung circling tonic-region (D/F) and dominant (A) — bars 6 and 12 share an identical A-bass \"dominant\" cell — coloured throughout by harmonic-minor alternation of A/Bb (5/b6) and C/C# (nat7/leading tone). Bars 13-14 ascend through B-natural (melodic-minor raised 6th) to a C6 apex over a rising bass with a Bb-A bariolage. No structural cadence closes within the extract; the passage stays open and continuous.",
+   "distinctive_features": [
+    "Strict two-octave canon at the opening (bars 1-3): RH head answered exactly by LH one bar later, two octaves down, before dissolving to melody + accompaniment",
+    "Relentless 32nd moto perpetuo with a fixed division of labour: RH carries the figuration, LH churns an octave-leaping oscillating bass",
+    "Harmonic-minor chromatic play throughout — constant alternation of A/Bb (5/b6) and C/C# (7), climaxing in a Bb-A bariolage trill",
+    "Wide registral sweep to a C6 apex with no closing cadence — toccata-like, open-ended Fortspinnung"
+   ],
+   "texture_label": "canonic moto-perpetuo toccata (octave-canon incipit dissolving to melody-over-oscillating-bass Fortspinnung)"
+  },
+  {
+   "num": 27,
+   "home_key": "Em",
+   "mode": "minor",
+   "metre_feel": "Fast 3/8 felt one-in-a-bar; a headlong perpetual-motion triple lilt (tempo 165), the 3 eighths per bar reading as a single swung pulse rather than three accents.",
+   "head_gesture": "A toccata rocket, not a theme. Over a hammered E-octave pedal (E2+E3 as steady 8ths) the right hand launches from E4 and sweeps upward through the E-minor scale/arpeggio (E–F#–E–A–G–C–B) in mixed 16ths and 32nds, cresting on a held E5 an octave up by bar 2. A fast ascending octave flourish announcing register and tonic at once.",
+   "voice_relationship": "Not imitative/fugato and not fixed melody+accompaniment: a carrier-swap dialogue between the hands. RH leads as the fast carrier over an LH pedal in bars 1-4; in bars 5-8 the roles invert — RH holds a slow descending frame of long tones while LH takes over the fast broken-chord figuration; bars 9+ hand the running line back to RH. One hand is always in perpetual motion, the other framing.",
+   "rhythmic_currency": "Continuous 16ths and 32nds (down to 64ths in the bar-4 shake) in unbroken perpetual motion; the label 16th undercounts — 32nds are the pervasive running currency, with the accompanying hand in 8ths.",
+   "figuration_cells": [
+    "Rocket-run: an ascending scale+arpeggio sweep filling roughly an octave in fast mixed 16ths/32nds; function = opening launch and register-gaining transitions.",
+    "Leading-tone shake: a rapid 64th-note alternation of a goal tone with its lower neighbour (E-D#-E-D#); function = ornamental cadential emphasis on an arrival pitch.",
+    "Broken-chord carrier: a triad spelled low-to-high (or high-to-low) as an even 16th stream; function = the fast figuration line, used by whichever hand currently carries.",
+    "Bariolage oscillation: a reiterated axis pitch alternating with changing upper melody notes over a moving bass; function = sustain a pedal harmony while the top arches, virtuoso spin.",
+    "Conjunct wind-down: a smooth stepwise descent (A-G-F#-G-F#-E-D); function = phrase relaxation / connective tissue between arpeggiated bursts."
+   ],
+   "bass_character": "A figuration bass that trades roles, never a walking continuo. It opens as a static repeated-note drone (E octave hammered in 8ths, tonic pedal), turns into fast arpeggiated broken-chord figuration when it becomes the carrier (bars 5-8), then reverts to slower held/repeated pedal tones (a D3 quarter, then D-E-F#-G neighbour motion) supporting the RH bariolage. Alternation of repeated pedal and arpeggiation, not slow-harmonic and not stepwise-walking.",
+   "harmonic_opening": "Bars 1-4 prolong the tonic Em over a hammered E-octave pedal, the melody arpeggiating i and touching the D# leading tone. A descending-third/Fortspinnung sequence then spins down from tonic through the relative-major region: i (Em, bar 5) -> III (G, bar 6) -> VI (C, bar 7) -> III (G, bar 8). Bars 9-14 settle onto a D-rooted sonority (repeated D5 axis + D bass), a D/D7 dominant prolongation tonicizing G (the relative major). No cadence closes within the extract; the paragraph spins forward continuously.",
+   "distinctive_features": [
+    "Carrier-swap texture: the perpetual-motion line migrates hand-to-hand (RH -> LH bars 5-8 -> RH) while the free hand holds a sustained frame — a Telemann-fantasia hallmark.",
+    "Repeated-axis bariolage: a reiterated D5 pedal in the RH (bars 11-14, one strike per 8th) oscillating with upper neighbours over a moving bass.",
+    "Opening tonic-pedal rocket: launch from a hammered E-octave drone with an ascending octave flourish, pure toccata.",
+    "The 64th-note leading-tone shake (E-D#-E-D#) punctuating the tonic prolongation at bar 4."
+   ],
+   "texture_label": "Moto-perpetuo toccata-fantasia with carrier-swap and repeated-axis bariolage"
+  },
+  {
+   "num": 28,
+   "home_key": "G",
+   "mode": "major",
+   "metre_feel": "Brisk triple time (3/4, tempo 100); a light quarter pulse in bars 1-3 that thickens into continuous 32nd perpetual motion — a one-in-three toccata drive, not a stately dance.",
+   "head_gesture": "A 16th-note pickup springs up a third to a stressed quarter-note peak (B4→D5), then spins stepwise back down through the G-major third (B4–C5–A4): a falling neighbour-arch circling the tonic triad, stated over a struck G2 bass anchor. Contour = quick up-leap then stepwise descent; texture = RH melody over a light harmonic LH.",
+   "voice_relationship": "Two-voice keyboard texture, NOT imitative (no fugato/canon). Role-shifting melody+accompaniment: RH leads the head refrain over a light harmonic LH (bars 1-3); the hands then share a common G axis and the LH takes the fast turn-motor while the RH holds a pedal tone (bars 4-6); they briefly fuse into a parallel scalar run (bar 7); finally the LH sinks to a reiterated D-octave pedal under continuous RH 32nd bariolage (bars 9-11). RH generally leads; motor duty trades between hands.",
+   "rhythmic_currency": "Shifts from 16ths (bars 1-3) to a prevailing 32nd currency (bars 4-11); continuous 32nd runs of ~0.22 whole (roughly 7-note groups) become the motor.",
+   "figuration_cells": [
+    "Spring-and-spin head: short up-leap of a third to a longer stressed note, then a stepwise fall through the triad — thematic phrase-opener/refrain.",
+    "Held-tone + climbing anchor: a sustained mid-register tone preceded by a two-note anchor whose top climbs by step bar-to-bar (registral ascent / intensification).",
+    "Axis turn: a fast 32nd oscillation around a pivot pitch (pivot-upper-pivot-lower-leadingtone-pivot) — accompanimental motor.",
+    "Descending scalar run: a continuous stepwise 32nd fall spanning ~a seventh, often doubled in parallel tenths/sixths — linking/cadential drive.",
+    "Pedal-point broken figure: over a reiterated bass octave, a repeating 3-4-note descending 32nd group whose top note changes each beat — dominant-pedal bariolage."
+   ],
+   "bass_character": "Role-shifting, not a walking continuo: a repeated-note harmonic anchor (re-struck G2 on each downbeat, bars 1-3) that becomes a fast 32nd turn-motor (bars 4-6), then a brief descending walking bass (bar 8: D3-G2-F#2-E2), then a static reiterated D-octave pedal (bars 9-11). Alternates pedal-anchor with motoric spurts — hence near-equal step/leap share.",
+   "harmonic_opening": "G-major tonic established and prolonged by the re-struck G2 anchor plus neighbour colouring (bars 1-3), then extended over a shared G axis with F#-G leading-tone motion and a rising soprano B-C-D (an Anstieg-like ascending intensification, bars 4-6). A scalar descent (bar 7) and descending walking bass (bar 8) transit to a large dominant (D) octave pedal prolonged in bars 9-11 with bariolage figuration, turning back toward the tonic at the close (bar 12). A Fortspinnung-continuous tonic→dominant (half-cadential) arc; no authentic cadence within the extract.",
+   "distinctive_features": [
+    "Recurring head neighbour-arch refrain at successive bar-downbeats over a re-struck G2 anchor — rondo-like periodicity inside a free fantasia.",
+    "A large dominant D-octave pedal (bars 9-11) under continuous descending-32nd bariolage — a Telemann pedal-point motor.",
+    "Registral ascent in bars 4-6: a held G4 with a bar-by-bar climbing anchor (B-C-D) over a shared G axis-turn driven by the LH.",
+    "Non-imitative, role-swapping two-voice texture that momentarily fuses into a parallel scalar run (bar 7)."
+   ],
+   "texture_label": "Pedal-point toccata-fantasia: moto-perpetuo 32nd bariolage with a recurring head-refrain"
+  },
+  {
+   "num": 29,
+   "home_key": "Gm",
+   "mode": "minor",
+   "metre_feel": "Broad common-time (4/4); an unhurried quarter pulse (tempo 73) subdivided into near-continuous 32nds — spacious fantasia frame carrying rapid figuration.",
+   "head_gesture": "Bar 1: a sustained tonic G4 is answered by a rapid oscillating upper-neighbour flourish (written-out trill/turn chain darting between A#4 and A4 in 32nds), then a G4–D5–G4 leap-and-return — all over a sparse arpeggiated bass (G2–G3–F#3–D3–G3). Improvisatory toccata/fantasia announcement, not a tune.",
+   "voice_relationship": "Two hands, non-imitative (imit null). A figuration dialogue with carrier-swap: RH leads and runs the first half of each running bar, LH answers with a descending scale in the second half (bars 2 & 4). Elsewhere the roles shift to melody-over-repeated-axis-bass (bars 5–6) and a brief three-voice chordal tutti at the close (bar 7). RH is the primary voice throughout.",
+   "rhythmic_currency": "Predominantly 32nd notes, with 16th-note scalar runs; punctuated by quarter-note dwells that anchor the ends of figures and downbeats.",
+   "figuration_cells": [
+    "Neighbour-oscillation flourish: a held anchor tone then rapid alternation with its upper neighbour (written-out trill/turn) in 32nds — decorative prolongation of a harmony tone.",
+    "Descending scalar run: a stepwise plunge through a full octave of the mode in 16ths/32nds — a connective sweep that hands the running line off between the two voices.",
+    "Neighbour-arpeggio-over-pedal: a lower/upper-neighbour turn around a chord tone leaping up to a longer accented note (figure-then-dwell), riding a reiterated bass note — surface motion prolonging one harmony.",
+    "Sequential model transposition: the head bar plus its scalar answer restated a third higher (G→Bb) — Fortspinnung by sequence.",
+    "Chordal neighbour-oscillation (cadential): three voices in rhythmic unison rocking a decorated upper-neighbour chord onto the dominant triad — dominant-prolongation drive."
+   ],
+   "bass_character": "Protean, not a walking bass: sparse arpeggiated harmonic outline (bar 1), a descending scalar carrier (bars 2 & 4), a repeated-note axis/pedal (Bb2×4 then A2×4 in bar 5; G/Bb reiterated in bar 6), then folded into the chordal texture (bar 7). lhstep≈lhleap confirms the step/leap hybrid.",
+   "harmonic_opening": "Opens on G-minor tonic prolonged by neighbour motion (i, with F# leading-tone and D in the bass, bar 1); bar 2 descends the G-minor scale. Bars 3–4 sequence the whole two-bar unit up a third to tonicise the relative major Bb (III) — Fortspinnung, not a cadence. Bars 5–6 fall back toward home over a Bb→A axis-bass then a re-arpeggiated G-minor triad. Bar 7 reaches a chordal dominant prolongation: an Eb-major upper-neighbour chord (G/Bb/Eb, a 6–5 appoggiatura) resolving repeatedly onto the D-major dominant (F#/A/D) — a half-cadence poise that closes the extract; no authentic cadence within it.",
+   "distinctive_features": [
+    "Model-and-sequence Fortspinnung: a two-bar unit transposed bodily up a third (G→Bb) is the engine of the opening.",
+    "Carrier-swap between hands: the running line migrates RH→LH within the bar (RH runs the first half, LH answers with a descending scale) — a Telemann-fantasia hallmark.",
+    "Repeated-axis/pedal bass in bars 5–6 (Bb2×4, A2×4; then G/Bb reiterated) under decorative RH — bariolage-like reiterated bass.",
+    "Chordal dominant-prolongation close: the texture snaps from two-voice figuration to three-voice rhythmic-unison chords oscillating neighbour-chord↔V, poised on the dominant."
+   ],
+   "texture_label": "carrier-swap figuration fantasia (improvisatory toccata)"
+  },
+  {
+   "num": 30,
+   "home_key": "Cm",
+   "mode": "minor",
+   "metre_feel": "3/4, flowing moderate triple-time (tempo 57) with a near-perpetual 16th surface and an improvisatory, unbarline-ish lilt; felt in three but carried by the subdivision, not a heavy downbeat",
+   "head_gesture": "Bar 1, right hand alone leads: a lower-neighbour wobble on the tonic (C5–B4–C5 in even 8ths) that then bursts into a rising 16th spurt D5–E♭5–F5 cresting on F5, recoils to D5 and drops to G4 — a written-out accelerando (8ths accelerating into 16ths), toccata/improvisatory in character. Beneath it the left hand gives a crisp 32nd-note flick E♭3–D3–C3 on the downbeat, then a held G3–B3 dyad. Contour = turn-then-scalar-arc; rhythm = decelerating-note-value reversed (it speeds up); texture = running treble over a flick-and-hold bass.",
+   "voice_relationship": "Melody-plus-accompaniment, right hand leads throughout; NOT imitative/fugato (no answer, imit null). The bass is dialogic/punctuating rather than a sustained pedal: a rapid downbeat 32nd flick answered by a sustained harmonic dyad, snapping the treble's running line onto the beat. Register-split hands (treble ~G4–G♯5, bass ~D♯2–C4) with occasional stepwise-descending activity in the low bass (bars 3–5).",
+   "rhythmic_currency": "Running 16ths in the treble over an 8th-note melodic skeleton, punctuated by 32nd-note flourishes in the bass; held quarter-note dyads mark the harmonic anchors. Surface currency = 16ths (the mechanical '32nd' reflects the bass ornament, not the perceived motor).",
+   "figuration_cells": [
+    "Lower-neighbour axis wobble: tonic–leading-tone–tonic in even 8ths — an oscillation around a held pitch that anchors the tonic (head/anchor function)",
+    "Rising scalar 16th spurt: a short 4-note ascent up a third/fourth that crests and recoils — motoric drive and connective run",
+    "Bass flick cell: a rapid 3-note stepwise 32nd descent landing on the downbeat — upbeat-to-downbeat snap / articulation, recurs once per bar",
+    "Sustained harmonic dyad: a held leading-tone+dominant (or tonic) third under the running treble — harmonic anchor and breath",
+    "Descending stepwise-tetrachord bass (bars 3–5): a falling low-register line colouring toward subdominant/dominant — phrase propulsion"
+   ],
+   "bass_character": "Light, register-split 'flick-and-hold': a quick 32nd-note downbeat descent alternating with sustained held dyads, not a walking continuo and not arpeggiated. In bars 3–5 it drops into the low register and strings into a stepwise descent (roughly A♭–G–F–E♭), giving a lament-tinged pull; overall stepwise-leaning within cells but leaping between registers (accounts for the high lhleap 0.649).",
+   "harmonic_opening": "Opens and stays in C minor (i). Bars 1–2: tonic prolongation, the treble neighbour figure over a bass that flicks E♭–D–C onto a held G–B (dominant colour / leading-tone), i↔V oscillation. Bars 3–5: a descending low bass (A♭–G–…–F–…–E♭) shifts through subdominant/diminished colour while the treble climbs to a climactic A♭5 (the expressive minor 6th) in bar 5 before descending. Bar 6: soft landing on a C-minor triad (C3 + E♭4 + C5, held) — a phrase-punctuating breath, not a strong root-motion cadence. No modulation and no full cadence within the extract; instead the entire ~6-bar strain restarts literally — bars 7–11 duplicate bars 1–5 note-for-note (a repeated strain, strophic/binary opening). Mild Fortspinnung/sequence flavour (paired bar-cells, the descending bass) but the governing device is periodic restatement.",
+   "distinctive_features": [
+    "Written-out accelerando head: 8th-note tonic neighbour-wobble bursting into a 16th scalar spurt — improvisatory toccata rhetoric from bar 1",
+    "Recurring left-hand 'flick-and-hold' signature: a 32nd descent snapping onto a sustained dominant dyad, one per bar (period = 1 bar), the rhythmic fingerprint of the texture",
+    "C harmonic-minor coloration masked by a wrong G-major inference and a bare 'in C' title — E♭/A♭/B♮ throughout, with the A♭5 minor-6th peak (bar 5) as the emotional crest",
+    "Literal repeat of the whole 6-bar strain (bars 7–11 = bars 1–5), a strophic restatement rather than continuous development"
+   ],
+   "texture_label": "two-voice improvisatory triple-time toccata: running-treble fantasia over a flick-and-hold bass"
+  },
+  {
+   "num": 31,
+   "home_key": "A",
+   "mode": "major",
+   "metre_feel": "Fast triple. The bar/beat grid encodes 3/4 (0.75-whole bars, three quarter-note beats), running 16ths at ~105 — the header's 2/2 is spurious. A 2-beat (half-note) bass ostinato cuts across the triple bar, a mild hemiola cross-accent under the moto perpetuo.",
+   "head_gesture": "An anacrustic 16th on the tonic springs up by step/leap into a rising broken-chord sweep to a treble apex, then a conjunct 16th-note descent curls back down to the tonic — a single running-16th arch over an oscillating A drone. Announced across bars 1-3 and immediately restated at bars 5-7. Single-line-over-pedal texture; no chords in the head, pure perpetual motion.",
+   "voice_relationship": "Two hands, melody+accompaniment, strictly non-imitative (no fugato). RH leads as the running voice while the LH holds a tonic pedal; then the roles reverse — the LH takes over the running line (doubled in thirds) beneath a sustained RH repeated-note axis. A dialogue by carrier-swap / hand-exchange, not by imitation. RH leads at the outset.",
+   "rhythmic_currency": "Continuous 16th notes in whichever voice is the active carrier (~37% of onsets are 16ths) over a steady quarter-beat pulse; the sustaining voice moves in half notes (the pedal) or held tones. The 16th stream never stops — the current is passed between hands, not interrupted.",
+   "figuration_cells": [
+    "Head arch: a 16th anacrusis leaps up into a rising broken-chord sweep to an apex, then a conjunct 16th descent returns to the tonic — the thematic tonic-prolongation figure.",
+    "Neighbor-turn spin: tight 16th figures circling a pivot pitch with upper and lower neighbors — ornamental filler that keeps the perpetual motion alive between structural notes.",
+    "Treble repeated-note axis (bariolage): one high pitch reiterated on successive beats with interleaved lower-neighbor 16ths — a static-harmony pedal in the top voice that becomes the pivot of the carrier swap.",
+    "Descending third-chain: a stepwise falling line doubled in parallel thirds/tenths, each step a sequence link — the LH motor after the swap and the engine of the modulation.",
+    "Cadential turn on the raised 4th: a small turning module rising to a leading-tone inflection (D#) and resolving upward — a sequential drive that tonicizes the dominant."
+   ],
+   "bass_character": "Two-phase. First a sustained/oscillating TONIC PEDAL: the bass drones A in an octave-bounce (A3<->A2) with no harmonic motion for roughly seven bars, a musette-like drone. Then it converts to a stepwise-DESCENDING walking line doubled in parallel thirds/tenths that drives the modulation. Not arpeggiated-leaping — the high mechanical lhleap is an artifact of the octave-alternating pedal, not genuine melodic leaping.",
+   "harmonic_opening": "Bars 1-7 statically prolong A major (I) over the tonic pedal — no chord change, the running figure merely spells A-major/added-6th shapes. Around bars 8-11 the pedal releases: a climb to the treble A5 axis and a descending third-sequence (Fortspinnung) turn toward the dominant, with raised 4ths (D#) tonicizing E. Bars 12-16 spin sequential turning modules in the E/dominant orbit (G#, D#, C#, F#), driving forward. The extract is cut off mid-drive on a dominant sonority, before any root-position cadence.",
+   "distinctive_features": [
+    "Extended static tonic pedal: the bass drones A in an octave-bounce (A3<->A2) under the whole first section — a musette-like tonic prolongation with no harmonic change for ~7 bars.",
+    "Carrier swap: the running-16th motor hands off from RH-over-held-bass to LH-under-a-held-treble-axis; the two hands exchange running vs. sustaining roles without breaking the 16th stream.",
+    "A treble repeated-note axis (A5 bariolage) serves as the fulcrum of the swap, and the pedal's 2-beat octave oscillation cuts across the 3/4 metre.",
+    "The 2-bar head is stated then immediately restated (bars 1-3 -> 5-7) before the texture opens up; both header labels are wrong — notes give A major (not E) and 3/4 (not 2/2)."
+   ],
+   "texture_label": "Tonic-pedal moto-perpetuo fantasia with a treble/bass carrier-swap"
+  },
+  {
+   "num": 32,
+   "home_key": "Am",
+   "mode": "minor",
+   "metre_feel": "Common time 4/4 at ~90 bpm; brisk, flowing, quasi-improvisatory perpetual motion — the barline is felt lightly beneath the spinning figuration rather than marked.",
+   "head_gesture": "A brilliant ornamental flourish: a single up-leap to the 5th (E5), then a fast written-out turn/trill oscillating around the tonic A5 (upper neighbour B5 + lower/leading-tone G♯5) stated twice in 64th-note bursts, closing with a stepwise descent (A5–F♯5–G5) into bar 2. A single melodic line over sparse off-beat bass punctuation. Announces a virtuosic, improvisatory fantasia.",
+   "voice_relationship": "Melody-and-accompaniment, RH leads throughout — NOT imitative/fugato (the bass never states the subject). RH carries continuous figuration; LH gives light harmonic support. In bar 2 the RH self-splits into two voices in parallel thirds/sixths; in bar 3 it becomes a single bariolage line with a recurring inner axis. No carrier-swap between hands — the figuration stays in the right hand.",
+   "rhythmic_currency": "Running 16th-note motion in the bariolage bars, overlaid with 32nd- and 64th-note ornamental bursts in the turn figures; sustained melodic notes fall to 8ths; the bass moves in 16th/8th values on off-beats.",
+   "figuration_cells": [
+    "Ornamental turn/trill flourish: rapid upper+lower-neighbour oscillation around a held structural tone in 64th bursts, stated twice; brilliant tonic prolongation (the head).",
+    "Bariolage axis-alternation: a three-note broken figure pairing a changing top note with a recurring fixed lower axis (leading-tone->tonic), even 16ths, once per beat; perpetual-motion harmonic prolongation.",
+    "Descending scalar run: even 16th/32nd stepwise descent spanning a 6th to an octave; linear drive toward a cadence point.",
+    "Parallel-imperfect-consonance descent: RH self-splits into two voices moving in parallel thirds/sixths down a stepwise sequence; sequential Fortspinnung.",
+    "Cadential tonic-leading-tone trill: quick alternation of tonic and leading tone settling on a held note; phrase close."
+   ],
+   "bass_character": "Light, sparse harmonic bass — mostly off-beat quarter/eighth-spaced notes in bar 1 (A2-B2-C3-A2-E3-D3 outlining i), becoming short stepwise scalar runs in bars 2 and 4; stepwise with occasional leaps to the fifth/octave; register c. A2-D4. Neither a continuous walking bass nor arpeggiated — it punctuates and supports rather than drives.",
+   "harmonic_opening": "Tonic A minor prolonged by figuration (bar 1, bass A-B-C-A-E-D outlining i); a descending parallel-thirds sequence (Fortspinnung) in bar 2; a G♯-A bariolage prolonging i in bar 3; a descending scale over a stepwise bass driving to a half-cadence-like arrival on the dominant E, sealed by a cadential tonic-leading-tone trill (bar 4); then a brief A-major tonicisation (C♯) steering toward D (bars 5-6). No tonic authentic cadence inside the extract — continuous and spinning; the head returns verbatim at bar 7 (ritornello).",
+   "distinctive_features": [
+    "Written-out 64th-note trill/turn head-flourish launched from the 5th degree — a brilliant fantasia opening that prolongs the tonic ornamentally.",
+    "Bariolage with an inner recurring leading-tone->tonic axis (G♯4-A4, pedal-in-the-middle), the fixed pair alternating with a changing top note once per beat.",
+    "Ritornello architecture inside the opening: bar 1's RH head restated identically at bar 7 over a varied bass.",
+    "Shifting major/minor colour — A minor with raised 6th and 7th (F♯, G♯) plus a fleeting A-major tonicisation (C♯) toward D."
+   ],
+   "texture_label": "Ornamented moto-perpetuo fantasia — bariolage flourish over a light stepwise bass"
+  },
+  {
+   "num": 33,
+   "home_key": "Bm",
+   "mode": "minor",
+   "metre_feel": "Surface pulses in 3-eighth (dotted-quarter) units — the RH arpeggio cell AND the LH pedal both articulate every 3 eighths — a compound/triple lilt consistent with the header's 9/8. The sample's bar-grid instead packs 8 eighths per whole-note bar (a duple/common-time frame) and disagrees; that looks like mis-barring, and the compound-triple feel is the perceptual truth. Genuine 3-against-the-bar phase either way.",
+   "head_gesture": "Bar 1: a triad-rocking arpeggio cell — root B4, dip to the fifth F#4 below it, spring to a pecked (32nd-note) D5 on top — one dotted-quarter (3-eighth) unit repeated three times over B-octave tonic pedals in the left hand. Announces a moto-perpetuo arpeggio-fantasia on a pedal, with the 3-against-the-bar compound lilt built in from the very first gesture; minor mode fixed at once by the natural-D third.",
+   "voice_relationship": "Not imitative (no fugato). Figuration-over-accompaniment: the right hand carries the perpetual arpeggio/scale figuration and leads throughout; the left supplies pedal octaves early, then a walking bass. One brief carrier-swap — bar 7 the moving line drops into the LH (5 LH notes vs 2 in the RH) and bar 9 the LH rests entirely while the RH runs solo — but the RH is the default carrier.",
+   "rhythmic_currency": "Continuous eighths (moto perpetuo) in the right hand, grouped three-per-cell; each peak clipped to a 32nd-note peck; 32nd-note turn figures at cadential points (bar 6). Left hand in quarter-note pedal pulses early, eighth-note walking later.",
+   "figuration_cells": [
+    "Triad-rocking arpeggio: root onset, dip to the fifth below, spring to a pecked (32nd) third on top; one dotted-quarter cell repeated to prolong a single harmony over a pedal — the head figure.",
+    "Descending scale-wisp: a stepwise falling eighth-run that melts the arpeggio into linear motion — Fortspinnung / transition, breaks the pedal.",
+    "Ascending scalar climb: a stepwise rising line driving up to a registral peak — spins the sequence forward and upward.",
+    "Cadential turn: rapid 32nd oscillation between a tone and its lower neighbour (tonic/leading-tone) resolving onto a longer note — punctuation.",
+    "Axis-tone shimmer: an arpeggio with one pitch reiterated as an upper axis (bariolage-type) while the others move — prolongs the arrival key."
+   ],
+   "bass_character": "Mode-shifting with the form: sustained/reiterated PEDAL octaves early (tonic B, then dominant F#/A#, quarter-note pulses on the 3-eighth grid) → a WALKING stepwise bass through the Fortspinnung (E-F#-G-A rising lines) with occasional cadential leaps (bars 3-8) → back to a pedal/axis on D at the D-major arrival (bars 11-13). The busier line even migrates briefly INTO the left hand at bar 7 while the right thins.",
+   "harmonic_opening": "i (B minor) over a tonic B-octave pedal (bar 1) → V (F#7, A# leading-tone) over a dominant pedal (bar 2): a foursquare tonic-dominant announcement, one chord per bar. From bar 3 a continuous Fortspinnung (descending line + walking bass) spins through the subdominant, tonicising E minor (iv) via a B-major V/iv around bars 7-8, reaches A/A7 (V of D) at bar 10, and arrives at and consolidates D major (III, the relative major) at bars 11-13 — where the opening arpeggio texture returns transposed. No interior authentic cadence; motion is continuous. Net span: i → III.",
+   "distinctive_features": [
+    "Pervasive 3-eighth (dotted-quarter) grouping in BOTH hands cutting across the notated whole-note bar — a compound/triple lilt (the source of the 9/8 mis-inference).",
+    "Pedal/axis construction that MIGRATES: tonic then dominant pedal octaves in the bass early, then an upper reiterated axis-tone (A) in the treble at the D-major arrival.",
+    "Pecked peak articulation — the top of each arpeggio clipped to a 32nd flick — a sparkling, harpsichord-idiomatic touch.",
+    "Unified figure-and-key-plan: the opening B-minor arpeggio texture returns transposed into D major at the i→III arrival, a genuine texture-recapitulation."
+   ],
+   "texture_label": "pedal-point moto-perpetuo arpeggiation (arpeggiated fantasia/toccata)"
+  },
+  {
+   "num": 34,
+   "home_key": "D",
+   "mode": "major",
+   "metre_feel": "Compound duple 6/8 — two lilting dotted-quarter beats at ~92; continuous fast figuration overlays the pulse rather than articulating it.",
+   "head_gesture": "A reiterated tonic D5 on beats 1 and 3 capped by a rapid descending 32nd-note scale-tail (D-C#-B-A down to the dominant), set over a murmuring parallel-thirds neighbor turn in the left hand — a toccata flourish that plants D major at once.",
+   "voice_relationship": "Non-imitative (imit null) homophonic concertato: the right hand leads and carries ALL fast figuration, while the left hand accompanies as a pair moving in parallel thirds; a fourth voice enters only to hold sustained pedal tones. Right hand leads throughout — no carrier-swap, no fugato.",
+   "rhythmic_currency": "Sixteenth-note norm surging into 32nds and 64ths at flourishes and pedal points, over eighth-note accompaniment — a graded toccata acceleration, not one flat currency.",
+   "figuration_cells": [
+    "Held/reiterated anchor tone capped by a rapid descending 32nd scale-tail (falling a fourth to the dominant) — ornamental tail to a sustained pitch",
+    "Parallel-thirds neighbor turn in the two lower voices — an accompanimental murmur that outlines the prevailing chord",
+    "Rising step-sequence of the flourish head (anchor climbs D-E-F#) — Fortspinnung spinning one figure up by scale step",
+    "64th-note bariolage: fast oscillation around a fixed axis pitch and its neighbor, a shimmer over a moving scalar bass",
+    "Ascending arpeggio-scale run reiterated over a repeated pedal tone — the toccata climb"
+   ],
+   "bass_character": "Active and stepwise/scalar — parallel thirds with the inner voice, then a scalar descent (B-A-G-F#) and a scalar ascent (D-E-F#-G-A) — that periodically parks on reiterated pedal tones (D, then C#). Not arpeggiated/leaping and not slow-harmonic (lhstep > lhleap).",
+   "harmonic_opening": "Tonic D major established by neighbor-note prolongation in parallel thirds; the melodic heads rise D-E-F# in a step-sequence (Fortspinnung); a tonic D pedal (bars 6-7) then a tonicization of the dominant A (G# leading tones over a C#3 pedal, bars 8-9). The arc is I established → reach toward V — left open, with no closed cadence inside the extract.",
+   "distinctive_features": [
+    "All fast figuration concentrated in one hand (right) over a parallel-thirds left hand — a mono-melodic toccata, not the imitative dialogue one might expect of a fantasia",
+    "Reiterated pedal/axis points (D4, D3, C#3 pedals; a D5 bariolage axis) structure the flow — a Telemann-fantasia hallmark",
+    "Rhythmic gradation accelerating from 8ths through 16ths and 32nds to a 64th bariolage at the tonic pedal",
+    "Head figure = reiterated tonic + descending 32nd scale-tail, then spun upward by step in a rising Fortspinnung sequence"
+   ],
+   "texture_label": "Moto-perpetuo toccata-fantasia: florid single right-hand line over parallel-thirds accompaniment and reiterated pedal points"
+  },
+  {
+   "num": 35,
+   "home_key": "Eb",
+   "mode": "major",
+   "metre_feel": "Common time (4/4) at a brisk toccata clip (mech. tempo 94), pulse organised by steady 16th- then 32nd-note subdivision. Bar 1 sets the RH figure on the beat against an LH that enters on every offbeat (1.5, 2.5, 3.5, 4.5); from bar 5 the barline dissolves into unbroken 32nd moto-perpetuo drive.",
+   "head_gesture": "Bar 1, RH: a quick rising snap Eb4-F4-G4 (two 16ths + 8th) that settles into a quarter-note axis — Eb4 recurs on 0/0.25/0.5/0.75 while interleaved notes climb G4-Ab4-Bb4 (degrees 3-4-5). One repeated pitch alternating with an ascending line: the Eb-G-Bb triad unfurled around a held-in-place Eb. Beneath it the LH enters off the beat and rises stepwise Eb3-F3-G3-Ab3.",
+   "voice_relationship": "Two-hand keyboard, non-imitative (imit null, no fugato). RH always leads and owns the figuration; LH is a sparse supporting bass — RH onsets ~3x LH (rho 96 vs lho 32). No carrier-swap: the fast material never migrates to the left hand. The inner-voice interest is a bariolage axis internal to the RH, not a dialogue between the hands.",
+   "rhythmic_currency": "Escalating: bar 1 in 16ths/8ths, bars 2-4 add 16th and 32nd runs, bars 5-7 lock into continuous 32nd notes (mech. curr=32nd, run-share ~0.38). LH moves mostly in quarters and longer held values, roughly one-third the onset density of the RH.",
+   "figuration_cells": [
+    "Axis bariolage: one repeated pitch alternating subdivision-by-subdivision with a stepwise-ascending line; function = prolong a single harmony while climbing to its fifth (bar 1).",
+    "Rising scalar run: a quick 16th/32nd diatonic ascent to a registral peak; function = connective lift into a higher register (bar 2).",
+    "Descending 32nd cascade: rapid scalar descent from the peak tailing into an oscillating pair; function = reversal/descent after a high point (bar 4).",
+    "Broken-chord bariolage engine: 32nd figure rocking an upper axis note against two lower chord-tones (triad sounded 5-3-1), repeated as a self-similar cell; function = the moto-perpetuo Fortspinnung motor sequenced through a chain of harmonies (bars 5-7).",
+    "Arpeggiated turn/flourish: an octave-plus broken-chord sweep closing each sequence unit; function = connective arpeggiation linking one sequence step to the next (ends of bars 5-7)."
+   ],
+   "bass_character": "Evolving support, not a walking bass. Bar 1 stepwise-rising in syncopated quarters (Eb-F-G-Ab); bars 2-4 skip and leap wider (down to D#2/G2); bars 5-7 slow to a harmonic anchor of longer held notes marking the roots of the descending sequence. Predominantly stepwise (lhstep 0.58) with punctuating octave leaps (lhleap 0.36).",
+   "harmonic_opening": "Opens on a prolonged Eb-major tonic (bar 1: Eb axis over a rising Eb-F-G-Ab bass). Bars 2-4 lean toward the dominant (Bb) under faster figuration. Bars 5-7 spin a descending sequential Fortspinnung: the broken-chord bariolage steps its top axis down G5->F5->Eb5 over roots Eb (I) -> Bb (V) -> Cm (vi), coloured by applied-dominant chromaticism (A-naturals and diminished arpeggios tonicising the sequence steps). No interior cadence — the extract cuts off mid-sequence at bar 8; motion is continuous and improvisatory.",
+   "distinctive_features": [
+    "Bariolage at two scales — a quarter-note Eb axis in bar 1, then an upper-axis broken-chord bariolage as the toccata engine in bars 5-7.",
+    "Toccata moto-perpetuo — bars 5-7 are unbroken 32nds forming a descending Fortspinnung with applied-dominant chromaticism.",
+    "Sharp RH/LH division of labour — RH-led figuration over a sparse, slow-moving bass (~3:1 onset density), carrier never swaps.",
+    "Cadence-free, continuously unfolding — improvisatory toccata rhetoric with no interior close within the extract."
+   ],
+   "texture_label": "moto-perpetuo toccata bariolage"
+  },
+  {
+   "num": 36,
+   "home_key": "Bb",
+   "mode": "major",
+   "metre_feel": "Flowing 3/4 at ~80; each beat launched by an 8th then two 16ths, grouping into a lilting one-gentle-pulse-per-beat triple lift rather than a heavy three-count.",
+   "head_gesture": "Bar 1: the right hand launches, exposed, with a downward-tumbling broken-chord figure through the tonic Bb triad — an 8th (F5) then two falling 16ths (D5, Bb4), capped by G5 then F5 — a bright, descending, beat-1-weighted dactylic gesture. The left hand answers softly beneath with a sustained D4, the tonic third in the bass (I6 colour), not the root — so the piece opens already leaning, mid-descent, not planted.",
+   "voice_relationship": "Non-imitative melody-and-bass (imit null; RH 82 notes vs LH 46). The right hand leads throughout with continuous figuration; the left hand is a subordinate slow harmonic bass. No fugato, no block homophony. Genuine dialogue surfaces only as brief carrier-swaps at phrase ends (bars 8, 12), where the 16th-note motion hands off to the left hand while the treble sustains or descends into the low register.",
+   "rhythmic_currency": "Prevailing 16th-note moto perpetuo, each beat kicked off by an 8th-note anchor; 32nd-note motion is reserved for cadential turns (bar 4's detached leggiero arpeggio, bar 11's written-out turn); the bass moves in quarter-note anchors.",
+   "figuration_cells": [
+    "Falling-triad head tumble: 8th + two descending 16ths outlining the tonic triad top-down, launching each phrase (bars 1, 5) — the piece's DNA.",
+    "Neighbour-turn descent: unbroken 16ths tracing a stepwise fall decorated with upper/lower-neighbour turns — the Fortspinnung spin engine (bars 3, 7, 9).",
+    "Octave bariolage: even 8ths oscillating a held pitch against its upper octave over a moving inner harmony — tonic-pedal shimmer (bar 10).",
+    "Detached leggiero arpeggio: short 32nd-value notes placed on 8th positions, spelling a descending broken chord that lightens the texture into a cadence (bar 4).",
+    "Written-out turn/mordent: a quick 32nd oscillation (up-lower-up-lower) resolving down by step — a cadential ornament (bar 11)."
+   ],
+   "bass_character": "Slow stepwise-descending harmonic bass: one quarter-note anchor per bar on the downbeat, plus a pair of stepwise 16th connectors mid-bar. The anchors fall by step (D–C–Bb) then drop an octave to reset register; motion is mostly stepwise (lhstep 0.64) with occasional octave leaps (lhleap 0.36) — never a continuous walk, never arpeggiated, never a held pedal. It briefly animates into a full 16th-note run only when the carrier swaps to the left hand (bars 8, 12).",
+   "harmonic_opening": "Opens on Bb tonic in first inversion (3rd in bass, I6 colour), the RH tumbling through the tonic triad; bar 2 leans to dominant colour (F7 over a passing C bass). The stepwise-falling bass D–C–Bb drives a descending-third/tetrachord Fortspinnung sequence, and the whole 2-bar model is restated down an octave (bars 5–6). A tonic-octave bariolage pedal (bar 10) forms the structural pillar; 32nd cadential turns punctuate at bars 4 and 11, but no full interior cadence lands within the extract — the harmony spins continuously, tipping toward G minor (vi) right at the extract's edge (bar 13).",
+   "distinctive_features": [
+    "Tonic-octave bariolage pedal at bar 10 (A#4↔A#5 in even 8ths over a moving inner bass) — the signature toccata shimmer of the opening.",
+    "Carrier-swap: the 16th-note motion migrates from RH to LH at phrase ends (bars 8, 12) while the treble sustains or descends into the bass register.",
+    "Descending-tetrachord Fortspinnung: a 2-bar model restated an octave lower over a stepwise-falling bass, with no interior cadence — pure continuous spin.",
+    "Fastest currency is rationed to cadential turns (32nd flourishes at bars 4 and 11) against an otherwise steady 16th moto perpetuo."
+   ],
+   "texture_label": "moto-perpetuo bariolage toccata"
+  }
+ ],
+ "taxonomy": {
+  "archetypes": [
+   {
+    "name": "Carrier-swap moto-perpetuo dialogue",
+    "defining_traits": [
+     "The unbroken 16th/32nd figuration migrates hand-to-hand while the free hand drops to sparse punctuation or a held/pedal axis-tone — an explicit relay (25 swaps bar-by-bar RH/LH/RH/LH; 1 swaps at the 4-bar level RH bars1-4 -> LH bars5-8 -> RH bars9-12; 36 swaps at phrase ends bars 8,12).",
+     "Non-imitative (imit=null for all) and non-cantabile: a two-voice conversation by ROLE-EXCHANGE of the same perpetual figure, never a thematic subject+answer (10, 29).",
+     "Near-balanced hand onset activity, the numeric fingerprint of the relay (rho/lho: 27=63/65, 25=66/62, 29=70/58, 10=71/57).",
+     "Bariolage axis-oscillation is the shared figuration DNA, often over a migrating axis/pedal (1 axis D5->A3, 27 repeated-D5 axis, 36 octave bariolage).",
+     "Frequent literal head-return / ritornello framing (25 restates bar1 at bar13; 10 restates bars1-6 at bars8-13; 1 sequences then climaxes).",
+     "Piece 6 is the chromatic outlier of the group (near-total-chromatic F minor toccata) but shares the carrier-swap engine (bars 8,13)."
+    ],
+    "members": [
+     1,
+     6,
+     10,
+     25,
+     27,
+     29,
+     36
+    ],
+    "exemplars": [
+     25,
+     27
+    ],
+    "contrast_axis": "WHERE the perpetual figuration sits: split evenly between the hands (relay), versus fixed in the RH (single-carrier), droned-under a pedal (pedal-point), bound in imitation (contrapuntal), or subordinated beneath a sung tune (cantabile)."
+   },
+   {
+    "name": "Single-carrier RH moto-perpetuo toccata",
+    "defining_traits": [
+     "The RH owns essentially all the fast figuration and never yields it; the LH is a strictly subordinate bass with no swap and no imitation (3 'RH always the carrier'; 5 'never yields the figuration to the LH'; 8/12/32 'figuration stays in the RH').",
+     "Strong RH onset-dominance is the numeric signature (rho>>lho: 35=96/32, 32=87/41, 3=82/46, 12=82/46, 34=68/45).",
+     "Bass is a supporting line in one of three modes — walking/scalar (3), leaping/harmony-outlining (8,9), or arpeggiated/broken (5,12,9) — never the figural lead.",
+     "Predominantly 32nd-note continuous currency in the RH at roughly triple the LH onset density (35, 34); non-imitative throughout (imit=null).",
+     "Often a written-out ornamental head that fixes key/register before the spin — turn/trill or bariolage flourish (32 64th-note trill head; 8 reciting-tone head; 12 neighbour-turn curl).",
+     "Includes the sole triplet/compound-lilt moto perpetuo (9, pervasive eighth-triplets, arpeggiated bass lhleap 0.882) and the improvisatory strophic-repeat toccata (30, flick-and-hold bass, bars7-11=bars1-5)."
+    ],
+    "members": [
+     3,
+     5,
+     8,
+     9,
+     12,
+     30,
+     32,
+     34,
+     35
+    ],
+    "exemplars": [
+     35,
+     3
+    ],
+    "contrast_axis": "Figuration fixed in one hand over a subordinate bass (a right-hand etude/toccata), versus relayed between hands, droned-under, imitated, or replaced by a lyrical melody."
+   },
+   {
+    "name": "Pedal-point drone toccata",
+    "defining_traits": [
+     "A sustained or reiterated PEDAL/drone (tonic or dominant octave) anchors the spinning line, forcing harmonic STASIS at the open — 7 holds a ~6-bar unchanging G-octave drone, 31 a ~7-bar musette-like tonic-A drone, 28 a large dominant D-octave pedal, 11 a restruck Bb-octave pedal.",
+     "The anchoring pitch MIGRATES: bass drone -> reiterated treble axis -> new bass drone (7 G-bass->top-notes->D-bass; 28 anchor->D-octave pedal; 33 tonic-B pedal -> treble A axis at the D-major arrival).",
+     "Arpeggiation / broken-chord figuration commonly rides the drone (33 triad-rocking arpeggio-fantasia, 11 bariolage Fortspinnung).",
+     "Very low early harmonic motion — one chord held under pure melodic spinning — frequently framed by a head restated on the dominant or a recurring refrain (11 head Bb->F; 28 recurring head-refrain; 7 a full I->V with a PAC, unusually closed).",
+     "Bass leap-share is inflated by octave-drone bounce, an artifact rather than true melodic leaping (11 lhleap 0.864, 31 lhleap 0.729); 28 and 31 also trade motor duty between hands (hybrids with the relay group)."
+    ],
+    "members": [
+     7,
+     11,
+     28,
+     31,
+     33
+    ],
+    "exemplars": [
+     7,
+     33
+    ],
+    "contrast_axis": "Harmonic STASIS via a held/reiterated drone (a pedal-anchored spin), versus the harmonically-moving figuration, imitation, or chordal-cantabile pulse of the others."
+   },
+   {
+    "name": "Contrapuntal-onset (imitative / octave-tutti) fantasia",
+    "defining_traits": [
+     "The only openings whose hands relate CONTRAPUNTALLY — the sole non-null imit values: a strict two-octave canon (26, imit 0.5, RH head answered one bar later two octaves down), imitation at a lag (4, imit 0.75, LH echoes the rising head a tenth below), or locked parallel-octave tutti (2, imit 14 marking the ritornello return).",
+     "The contrapuntal head DISSOLVES into free figuration / Fortspinnung, then RETURNS (ritornello architecture): 2's octave head recurs verbatim at offset 14; 26's canon dissolves to melody-over-oscillating-bass; 4's imitative head gives way to carrier-swap figuration.",
+     "Minor-mode and graver/dance rhetoric rather than pure toccata glitter: 2 (Dm alla-breve grave octave incipit), 4 (Em 12/8 gigue lilt), 26 (Dm 2/4).",
+     "Balanced hands through the imitative stretch (rho/lho: 4=71/57, 26=74/54, 2=72/56).",
+     "Subject-and-answer (or unison-tutti) is heard as genuine polyphony, distinct from every homophonic figuration or melody+accompaniment opening in the set."
+    ],
+    "members": [
+     2,
+     4,
+     26
+    ],
+    "exemplars": [
+     26,
+     4
+    ],
+    "contrast_axis": "Hands bound by IMITATION/counterpoint (subject + answer) or octave-unison tutti, versus the homophonic figuration, drone, or melody-over-chords of every other archetype."
+   },
+   {
+    "name": "Ornamented galant cantabile (melody + chordal accompaniment)",
+    "defining_traits": [
+     "A singable, vocal head — a stepwise descending 3-2-1-7 cantabile line capped by a written-out turn — rather than a toccata flourish or a fugal subject (13); the lone non-toccata among all 25 openings.",
+     "RH carries a sustained MELODY (8th/16th surface) over an LH of REPEATED-quarter-note chords (2-3 voices), with a slow half-bar harmonic rhythm (i-VI-iv-V-i frame).",
+     "Fastest currency is a measured-trill / neighbour oscillation used as ORNAMENT, not perpetual running motion (13 curr=32nd but run only 0.188 — the trill, not a moto).",
+     "Two-layer rhythmic stratification: an even quarter-note chordal throb beneath florid melodic subdivision; homophonic/galant, never contrapuntal, never carrier-swapped, RH leads exclusively.",
+     "Restless chromatic bass inflection (F-F#-G, Ab-G) coloring an otherwise clear functional frame — expressive, songful rather than mechanical."
+    ],
+    "members": [
+     13
+    ],
+    "exemplars": [
+     13
+    ],
+    "contrast_axis": "A lyrical melody-over-chords surface with a slow chordal pulse and ornament-as-decoration, versus the perpetual-motion figuration (single-carrier, relay, pedal) or imitative counterpoint of every other group."
+   }
+  ],
+  "three_picks": [
+   {
+    "archetype": "Single-carrier RH moto-perpetuo toccata",
+    "why_distinct": "The RH spins unbroken 32nd figuration over a strictly subordinate bass — no hand-relay, no imitation, no drone, no tune (3 'RH always the carrier'; 35 rho 96/lho 32). It is the purest pure-perpetual-motion etude/toccata texture and the running-figuration representative most orthogonal to the other two picks: it contrasts the cantabile pick on rhythmic surface (nonstop 32nds vs. quarter-pulse + a single trill) and the imitative pick on texture (one clearly dominant hand vs. a two-hand canon).",
+    "home_key": "E",
+    "mode": "major",
+    "metre": "2/4",
+    "tempo": 92,
+    "exemplars": [
+     3,
+     35,
+     12
+    ],
+    "model_hint": "running-figuration"
+   },
+   {
+    "archetype": "Ornamented galant cantabile (melody + chordal accompaniment)",
+    "why_distinct": "The single galant/cantabile opening among 25 toccatas: a singable descending 3-2-1-7 tune over a repeated-quarter-note chordal bass, slow half-bar harmonic rhythm, with the fastest motion rationed to an ornamental measured trill (run only 0.188). It contrasts every other pick by having a real melody and a slow chordal pulse instead of perpetual figuration or imitation — an aria/galant surface, not a toccata.",
+    "home_key": "C",
+    "mode": "minor",
+    "metre": "4/4",
+    "tempo": 98,
+    "exemplars": [
+     13
+    ],
+    "model_hint": "melody-plus-accompaniment"
+   },
+   {
+    "archetype": "Contrapuntal-onset (imitative / octave-tutti) fantasia",
+    "why_distinct": "The only openings where the two hands relate contrapuntally — a strict two-octave canon (26, imit 0.5) or imitation at a lag (4, imit 0.75) — heard as genuine subject-and-answer polyphony that dissolves into episode and returns (ritornello). It is unmistakably different from the homophonic single-carrier toccata and the melody-over-chords cantabile because it is imitative counterpoint, not a soloist-plus-support texture.",
+    "home_key": "D",
+    "mode": "minor",
+    "metre": "2/4",
+    "tempo": 87,
+    "exemplars": [
+     26,
+     4
+    ],
+    "model_hint": "imitative-counterpoint"
+   }
+  ],
+  "rationale": "METHOD. I clustered on four discriminators readable in both the profiles and the mechanical digest: (1) the imit field (null vs non-null) isolates the only imitative/contrapuntal onsets {2,4,26}; (2) the rho:lho onset-balance separates hand-relay openings (balanced, e.g. 27=63/65, 25=66/62) from RH-dominated ones (e.g. 35=96/32, 32=87/41); (3) presence of a sustained/reiterated drone with harmonic stasis flags the pedal-point group {7,11,28,31,33}; (4) cantabile-melody-over-chords vs. perpetual-figuration isolates the lone galant piece 13. Every one of the 25 is assigned to exactly one best-fit archetype (7+9+5+3+1=25).\n\nSTRUCTURE OF THE SET. Telemann's TWV 33 openings are overwhelmingly moto-perpetuo bariolage toccatas, so three of the five archetypes form a single RUNNING-FIGURATION FAMILY that differ by where the spin lives — relayed between hands (carrier-swap), fixed in the RH (single-carrier), or anchored over a drone (pedal-point). Two archetypes stand outside that family and are the genuine loners: the imitative/octave-tutti group (the only non-null imit) and the single galant cantabile (13, the only non-toccata).\n\nTHE THREE PICKS maximize the SPAN across the operator's three requested manners rather than taking three near-variants of the same manner. From the running-figuration family I deliberately take ONE representative — single-carrier — because it is the purest perpetual-motion texture and the most orthogonal to the other two picks (its clear RH-soloist-over-bass layout shares nothing audible with a canon or a sung aria). Carrier-swap and pedal-point are excellent archetypes but were NOT picked precisely because they are running-figuration siblings; picking them would narrow, not widen, the three-way contrast. The result is three textbook keyboard textures an ear-only judge cannot confuse: an etude/toccata that spins nonstop in the right hand (single-carrier, E major 2/4 from piece 3), a galant aria that sings a tune over pulsing chords (cantabile, C minor 4/4 from piece 13), and an invention/canon where the two hands chase a subject (contrapuntal-onset, D minor 2/4 from the strict-canon piece 26). All home keys, modes, metres and tempi are lifted verbatim from actual members."
+ },
+ "vocab": [
+  {
+   "lens": "head_gesture",
+   "summary": "Across all 25 openings the Kopfmotiv is almost never a tune: bar 1 announces the piece through FIGURATION — a shape spun in the fast currency from the downbeat, with no upbeat and (usually) no closed chord. The vocabulary sorts by the announcing SHAPE, not by texture-over-16-bars: (1) oscillation around a fixed pivot (bariolage), (2) reiteration of one reciting tone, (3) a melodic turn/arch circling the tonic, (4) an ornamental trill/turn flourish, (5) directional running over a pedal drone, (6) arpeggiation of the triad, (7) a vertical struck-chord/octave declamation, (8) a two-line linear incipit, (9) a sung cantabile line. Bariolage-axis is the dominant Telemann fingerprint (5 pieces) and the group's connective DNA; the cantabile head (No.13) is the lone lyrical outlier in an otherwise toccata/fantasia-dominated set. Most heads plant the tonic as static prolongation and defer any real harmonic move — the promise is perpetual motion, not a cadenced theme. Read: 12185(No.2), 12190(No.7), 12116(No.10), 12119(No.13), 12188(No.5), 12138(No.8), 12121(No.25), 12122(No.26), 12129(No.32), 12130(No.33) confirm the bar-1 rows.",
+   "classes": [
+    {
+     "name": "Axis-bariolage incipit",
+     "description": "Bar 1 pins a single fixed pivot pitch — restruck on the weak subdivisions — against a stepwise-moving companion on the strong pulses; the oscillation spells the tonic triad and IS the theme, with no separable tune. Contour = zigzag around a static inner axis. Contract: a moto-perpetuo whose axis will migrate (and often swap hands). Rhythm: even fast currency straight off the downbeat, no upbeat. First harmony: static tonic prolongation by figuration, no chord motion.",
+     "evidence": [
+      1,
+      9,
+      12,
+      25,
+      35
+     ],
+     "plagiarism_note": "Telemann-fantasia dialect (his signature gesture, shared with Bach bariolage) — safe as an abstract verb, but a specific axis-pitch + companion-bass pairing reads as a fingerprint, so vary axis, span and mode."
+    },
+    {
+     "name": "Reiterated reciting-tone hammer",
+     "description": "A single tone struck repeatedly in the fast currency as the launch — a toccata reciting/axis tone — typically over a planted tonic-octave bass, escaping via a leap to a neighbour degree or a quick scale-tail. Contour = flat repetition then a break. Contract: brilliant free-fantasia flourish, one hand carrying throughout. Rhythm: immediate perpetual subdivision. First harmony: tonic (or its dominant degree) planted, no motion.",
+     "evidence": [
+      3,
+      8,
+      34
+     ],
+     "plagiarism_note": "Generic baroque toccata/reciting-tone rhetoric — freely usable, no specific-piece risk."
+    },
+    {
+     "name": "Melodic turn/arch circling the tonic",
+     "description": "The melody fixes the key by circling the tonic — a stepwise neighbour-turn, or a leap-up-to-a-peak-then-step-down arch — stated in the melodic currency, frequently accelerating (longer values dissolving into faster ones) or answered imitatively/canonically a bar later. Contract: a motivic head that can be sequenced or imitated. First harmony: tonic lightly inflected by its leading tone.",
+     "evidence": [
+      4,
+      26,
+      28,
+      30
+     ],
+     "plagiarism_note": "Generic baroque melodic incipit — universally safe as an abstraction."
+    },
+    {
+     "name": "Ornamental trill/turn flourish over an anchor",
+     "description": "A sustained anchor tone decorated by a rapid written-out trill or turn-cluster in the fastest currency (32nd/64th bursts), improvisatory and brilliant; the ornament, not a melody, is the announcement. Contour = held pitch shimmering. Contract: a virtuoso fantasia, RH-led. First harmony: tonic prolonged by ornament, over a light or pedal bass.",
+     "evidence": [
+      11,
+      29,
+      32
+     ],
+     "plagiarism_note": "Generic toccata/fantasia improvisation, but the 64th-note ornament-cluster brilliance is a Telemann intensity marker — safe abstracted; never transcribe an exact ornament shape."
+    },
+    {
+     "name": "Running-figuration launch over a tonic drone",
+     "description": "Bar 1 is pure directional running — scalar zig-zag, ascending rocket, or broken-chord sweep — anchored to a sustained or reiterated pedal octave; harmonic stasis is the statement and the spinning itself is the identity (no motif, no chord change). Contract: moto-perpetuo over a pedal that will migrate tonic→dominant. Rhythm: unbroken fast currency from beat 1.",
+     "evidence": [
+      7,
+      27,
+      31
+     ],
+     "plagiarism_note": "Generic baroque pedal-point / musette-drone opening — safe; the long unchanging drone under fast spinning is idiomatic, not proprietary."
+    },
+    {
+     "name": "Arpeggiated broken-chord announcement",
+     "description": "The tonic triad is spelled as a broken-chord cell — a rocking root-fifth-third figure, or a top-down falling tumble — announcing key and mode by arpeggiation rather than a line, sometimes over a pedal, with peaks clipped short. Contract: an arpeggio-fantasia; a compact repeatable cell to be sequenced. First harmony: tonic triad, mode unambiguous from the third.",
+     "evidence": [
+      33,
+      36
+     ],
+     "plagiarism_note": "Generic baroque prelude arpeggiation (cf. WTC C-major type) — safe."
+    },
+    {
+     "name": "Struck-chord / octave-unison declamatory incipit",
+     "description": "A vertical downbeat event — both hands in bare parallel octaves, or a struck open fifth/chord — opens gravely and tutti rather than with a spinning single line; minor-mode, oratorical. Contour = a block asserted, then (in the octave case) a stern stepwise descent through the triad. Contract: a serious ritornello/declamatory frame that peels apart into figuration and returns. First harmony: tonic asserted as a block, mode fixed at once.",
+     "evidence": [
+      2,
+      6
+     ],
+     "plagiarism_note": "Grave octave/chordal incipit — generic (French-overture gravity, CPE-Bach-ish declamation); safe abstracted, though a bare parallel-octave descent is a strong rhetorical stamp to deploy sparingly."
+    },
+    {
+     "name": "Two-line linear incipit (contrary wedge / bass-led)",
+     "description": "Two independent lines are present from note one — the hands opening outward in contrary-motion scales (a wedge), or the bass leading alone as the running carrier beneath a sustained melodic skeleton in the top. Not accompaniment, not imitation: linear two-voice counterpoint with carrier-swap latent. Rhythm: running currency in at least one line immediately. First harmony: tonic framed by the diverging/linear voices.",
+     "evidence": [
+      5,
+      10
+     ],
+     "plagiarism_note": "Generic contrapuntal opening (contrary-motion wedge; bass-first entry) — safe."
+    },
+    {
+     "name": "Cantabile sung head",
+     "description": "A singable, stepwise melodic line — a falling upper-tetrachord descent capped by a written-out cadential turn — sung over a repeated-note chordal pulse; the lone lyrical, galant announcement in the set. Contract: melody-and-accompaniment with slow (half-bar) harmonic rhythm, ornament as decoration not motor. First harmony: functional tonic opening a clear i–VI–iv–V frame.",
+     "evidence": [
+      13
+     ],
+     "plagiarism_note": "Generic galant/vocal cantabile incipit — safe; it is the outlier voice in an otherwise toccata/fantasia-dominated corpus, valuable precisely for contrast."
+    }
+   ]
+  },
+  {
+   "lens": "two-voice / texture-state grammar — the distinct RH/LH relationship contracts (who carries the running figuration, who supports, and how the two hands exchange, lock, or imitate) across the 25 Telemann TWV33 fantasia openings. These are STATES the pieces move between within a single opening, not exclusive per-piece buckets; most pieces visit two or three.",
+   "classes": [
+    {
+     "name": "Carrier-swap relay (hocketed figuration dialogue)",
+     "description": "A two-voice dialogue conducted by ROLE-EXCHANGE, not theme-and-answer. At any instant one hand carries an unbroken stream of the fastest subdivision while the other collapses to sparse beat-marking punctuation or a single held/reiterated axis-tone; the running role then hands off to the other hand at a fixed period — alternating bar-by-bar, every phrase-limb, or every four-bar block. The figuration is continuous across the seam; only its LOCATION migrates, so the ear hears one perpetual line thrown between the hands. RH/LH contract: carrier = continuous fast subdivision spanning a bar; free hand = at most half the onsets, marking beats or holding an axis; the two hands' total onset counts come out near-equal (the numeric fingerprint). Non-imitative and non-cantabile. Function: manufacture antiphonal textural variety inside a monothematic perpetual-motion surface, usually framed by a literal head-return.",
+     "evidence": [
+      1,
+      6,
+      10,
+      25,
+      27,
+      29,
+      36,
+      28,
+      31
+     ],
+     "plagiarism_note": "Telemann fantasia DIALECT signature — reuse the abstract relay contract (swap period + carrier/punctuation split), never a specific pitch-axis or swap-schedule, which would read as pastiche."
+    },
+    {
+     "name": "Single-carrier RH toccata over subordinate bass",
+     "description": "One hand (always the RH here) permanently owns the figuration and never yields it; the LH is a strictly subordinate bass at roughly a third of the RH's onset density, supplying harmony and pulse but never the motoric lead. The bass runs in three interchangeable sub-contracts: (a) a stepwise WALKING/scalar murmur, one detached note per pulse; (b) an ARPEGGIATED/leaping line that spells each chord by register-jumping between root and upper chord-tones; (c) a PARALLEL-THIRDS pair shadowing the harmony as a soft inner voice. RH/LH contract: RH = perpetual fastest-value spin, often launched by a written-out ornamental head that fixes key and register; LH = lower-density harmonic scaffold, no swap, no imitation. Function: a right-hand etude/toccata — brilliance concentrated in one hand over a self-effacing accompaniment.",
+     "evidence": [
+      3,
+      5,
+      8,
+      9,
+      12,
+      30,
+      32,
+      34,
+      35
+     ],
+     "plagiarism_note": "Generic baroque keyboard toccata/prelude texture (shared with Bach, Handel, Scarlatti) — freely reusable; only a specific LH figure or bass-line would carry provenance."
+    },
+    {
+     "name": "Pedal-point drone (sustain-vs-spin, harmonic stasis)",
+     "description": "A harmonic-STASIS state: one hand sustains or reiterates a single pitch-class as an octave pedal — restruck each beat or held long — freezing the harmony while the other hand spins continuous figuration around it. The anchoring pitch typically MIGRATES across the paragraph: a bass tonic drone gives way to a reiterated treble axis, which gives way to a new bass dominant drone, so the tonal plan is carried by the pedal's travels rather than by chord changes. RH/LH contract: drone hand = one reiterated/held octave with zero harmonic motion (its apparent 'leaps' only the octave bounce); spinning hand = perpetual subdivision or broken-chord arpeggiation over the static harmony. Function: open with rhetorical stillness, then modulate through pedal migration; often framed by a head restated on the dominant.",
+     "evidence": [
+      7,
+      11,
+      28,
+      31,
+      33
+     ],
+     "plagiarism_note": "Generic baroque device (pedal point is universal) — safe; the migrating-pedal-as-tonal-plan is a Telemann-flavoured deployment, so reuse the abstract migration, not a specific drone schedule."
+    },
+    {
+     "name": "Bariolage inner-axis (implied two-voice within one hand)",
+     "description": "An intra-hand polyphony state: a SINGLE hand projects two implied voices by pinning a fixed, repeated axis-tone against a stepwise- or triadically-moving companion, the two alternating at the subdivision so the ear splits them into a static pedal-voice and a moving line. The axis may sit on top (upper-pedal), in the middle (inner-axis), or below; the companion either steps or spells the prevailing triad. RH/LH contract: this is a texture WITHIN one carrier, not a hand-to-hand relationship — the partner hand is meanwhile a subordinate bass, a pedal, or the swap counterpart. Function: fake two-part writing from one line, prolong a single harmony while spinning perpetual motion, and supply the shared figurative DNA that the carrier-swap and single-carrier states are built from.",
+     "evidence": [
+      1,
+      8,
+      9,
+      12,
+      27,
+      32,
+      34,
+      35,
+      36
+     ],
+     "plagiarism_note": "Bariolage is a generic baroque idiom (string-derived, present in Bach too); the repeated-axis keyboard bariolage as a structural spine is a strong Telemann fingerprint — reuse the abstract axis-vs-mover contract, not a signature axis pitch."
+    },
+    {
+     "name": "Imitative onset (subject + answer at interval and lag)",
+     "description": "The only states where the hands relate CONTRAPUNTALLY. One hand states a compact head-motive; the other restates it transposed by a fixed interval after a fixed time-lag — a strict canon at the double octave (lag about one bar), or a free echo at the tenth (lag about one bar) — or, at the lag-0 limit, both hands lock in parallel-octave UNISON tutti (a single line doubled, a grave incipit). In every case the contrapuntal head DISSOLVES within a few bars into free figuration (carrier-swap or melody-over-bass) and later RETURNS verbatim as a ritornello. RH/LH contract during the imitative window: leader + delayed follower at a defined interval and lag (or lag-0 octave doubling), balanced onset counts; thereafter the follower degenerates into an accompanying bass. Function: announce with polyphonic weight and set up ritornello architecture — rhetoric graver and more tutti/dance-flavoured than the pure toccatas.",
+     "evidence": [
+      2,
+      4,
+      26
+     ],
+     "plagiarism_note": "Generic baroque counterpoint (canon, imitation at a lag, octave-tutti are universal) — freely reusable as technique; only a specific subject would carry provenance."
+    },
+    {
+     "name": "Homophonic melody + chordal accompaniment (galant cantabile)",
+     "description": "A lyric, proto-Classical state distinct from every perpetual-motion toccata here: the RH sings a stepwise, vocal melody — a descending upper-register sigh capped by a written-out turn — in a moderate mixed 8th/16th surface, while the LH supplies REPEATED-chord accompaniment (a dyad or triad restruck in even quarters) with a slow, half-bar harmonic rhythm. Two rhythmic strata: a plodding chordal throb beneath florid but non-perpetual melodic decoration, the fastest value rationed to an ornamental measured trill rather than a moto. RH/LH contract: RH = cantabile melody plus ornament, exclusive lead; LH = 2-3-voice repeated-chord pulse, harmonic support only, no imitation, no swap. Function: a songful, expressive opening (galant topos) rather than mechanical brilliance.",
+     "evidence": [
+      13
+     ],
+     "plagiarism_note": "Generic galant/proto-Classical topos (the sighing descant over a repeated-chord bass is common property) — safe; only a specific tune would carry provenance."
+    },
+    {
+     "name": "Parallel/contrary consonance-lock (3rds-6ths-10ths, or wedge)",
+     "description": "A transient FUSION state the perpetual-motion pieces pass through: the two lines momentarily abandon the leader/subordinate split and move together in imperfect consonances — parallel thirds, sixths, or tenths in rhythmic lockstep — or mirror one another in contrary motion, a wedge opening outward from a shared frame (RH rising as LH falls). The parallel consonance can sit hand-to-hand (both hands locked), inside the LH as a doubled accompaniment, or inside the RH as a self-split into two parallel voices. RH/LH contract: momentary rhythmic unison in parallel 3rds/6ths/10ths, OR symmetric contrary motion about an axis; harmonic content = streams of imperfect consonances. Function: a textural swell at a phrase peak, or a contrary-motion launch — a brief relief from the carrier hierarchy before it re-forms.",
+     "evidence": [
+      5,
+      7,
+      9,
+      32,
+      34
+     ],
+     "plagiarism_note": "Generic baroque (parallel thirds/sixths and contrary-motion wedges are universal) — freely reusable; a transient state, not a whole-piece identity."
+    }
+   ],
+   "summary": "The TWV33 openings are governed by a WHO-CARRIES-THE-FIGURATION hierarchy, and the classes are texture-STATES pieces move through rather than fixed labels. Two states dominate: the single-carrier RH toccata (RH owns all figuration, LH a subordinate walking/arpeggiated/parallel-thirds bass; ~9 pieces) and the carrier-swap relay (the running line hocketed hand-to-hand at a fixed period, free hand punctuating; ~7 pieces, Telemann's dialect signature). Underneath both runs the bariolage inner-axis engine — implied two-voice writing inside one hand (fixed repeated axis vs. moving companion), the shared figurative DNA of the whole set. A pedal-point drone state (sustain-vs-spin with a migrating pedal carrying the tonal plan; ~5 pieces) supplies harmonic-stasis openings. Genuine counterpoint is a small minority: only 3 pieces (2, 4, 26) relate the hands imitatively (canon at the double octave, echo at the tenth, or lag-0 octave-tutti), always dissolving to figuration then returning as ritornello. One outlier (13) is galant homophony — cantabile melody over a repeated-chord bass. Parallel/contrary consonance-lock (3rds-6ths-10ths or a wedge) recurs as a transient fusion state within the perpetual-motion pieces. Provenance: single-carrier, pedal-point, imitative, homophonic and parallel-consonance states are generic baroque and freely reusable as abstract verbs; the carrier-swap relay and the repeated-axis structural bariolage are strong Telemann fingerprints — reproduce the abstract contract, never a specific axis pitch or swap-schedule. Nothing here is off-limits (no state encodes a copyrightable tune)."
+  },
+  {
+   "lens": "rhythm_figuration — the metric palette, running currencies, abstract figuration cells (contour+rhythm+function), and the pedal/axis-tone mechanism across the 25 Telemann TWV33 harpsichord-fantasia openings.",
+   "summary": "METRIC PALETTE. Three metric families carry the whole set. (1) Fast one-to-a-bar simple time: 3/8 felt as one pulse of six 16ths (1, 6, 25, 27) and quick 3/4 read as a subdivision-carried moto rather than three weighted beats (8, 10, 28, 30, 31, 36). (2) Driving duple/quadruple: 2/4 (3, 26), cut/alla-breve 2/2 and broad 4/2 (7, 2), and common 4/4 (5, 12, 13, 29, 32, 35). (3) Compound lilt: 6/8 (11, 34), 12/8 (4), 9/8 (33), plus 9's notated 4/4 that is really pervasive eighth-note triplets. Header time-signatures and inferred keys are frequently WRONG (2, 9, 10, 30, 31, 33) — the bar/beat grid and the notes are the truth.\n\nRUNNING CURRENCIES. The surface is almost always a single unbroken fast currency = moto perpetuo. The 16th is the default carrier (1, 7, 11, 25, 36); a large toccata sub-group runs continuous 32nds (3, 5, 8, 12, 29, 32, 34, 35), with 64th bursts reserved for written-out trills/turns (8, 32, 34, 35). Nothing shorter than the carrier appears except at ornaments; longer values (quarters/halves/wholes) surface only at pedals, anchors, and the rare arrival. The one non-moto exception is 13, whose currency is a quarter-note chordal throb under ornamental 32nd trills. A recurring rhythmic signature is the written-out accelerando head (note-values that speed up into the spin: 4, 26, 30) and its inverse, the anchor-then-fast-tail incipit (2, 6, 11, 34).\n\nPEDAL/AXIS MECHANISM (the structural engine). Every opening prolongs harmony through a reiterated or sustained anchor, and the defining Telemann move is that the anchor MIGRATES — bass-octave drone to reiterated treble/inner axis to a new drone — and that the fast carrier RELAYS hand-to-hand around it (carrier-swap). This appears as a static bass drone (7, 11, 28, 31, 33), an inner/treble reiterated axis inside a bariolage (1, 8, 25, 27, 34, 36), and explicit bar-by-bar or phrase-level relay of the running figure (1, 10, 25, 27, 29, 36). The figuration vocabulary below sits on top of this axis machinery.\n\nThe nine figure classes: axis-oscillation bariolage, broken-triad arpeggio spin, directional scalar run, neighbor-turn / measured-trill ornament, reciting-note stammer, anchor-and-flourish incipit, Fortspinnung sequence cell, migrating pedal/drone axis, and parallel-consonance run.",
+   "classes": [
+    {
+     "name": "Axis-oscillation bariolage",
+     "description": "CONTOUR: a fixed reiterated axis pitch struck on the weak subdivisions alternated with a companion line that moves by step or small leap on the strong subdivisions — one hand projecting two implied voices as a saw-tooth. RHYTHM: even fastest-currency notes (16ths or 32nds), period = one beat-unit, unbroken. FUNCTION: prolong a single harmony (tonic or dominant) and generate the perpetual surface while faking counterpoint; the axis may sit inner, on top, or in the bass, and it migrates. This is the single most pervasive cell in the set — the fantasia's textural DNA.",
+     "evidence": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      25,
+      26,
+      27,
+      28,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+     ],
+     "plagiarism_note": "Telemann dialect — the ABSTRACT verb (repeated-axis vs. moving-companion) is generic baroque string/keyboard bariolage and fair game, but the exact realisation (a fixed inner pivot on the weak 16ths of a one-to-a-bar meter with the strong beats climbing a triad) is his fingerprint; use abstractly, never lift the literal cell."
+    },
+    {
+     "name": "Broken-triad arpeggio spin",
+     "description": "CONTOUR: continuous fast notes spelling the prevailing triad by a rocking or rolling shape (root/fifth-below/third-on-top, or low-to-high sweep), spanning up to an octave, usually keyed to a recurring pivot tone. RHYTHM: even carrier notes, often clipped to a snapped/pecked top note. FUNCTION: moto-perpetuo chord-spelling — the harmony-articulating carrier material, and the default 'answering hand' when the running role swaps.",
+     "evidence": [
+      4,
+      5,
+      7,
+      8,
+      9,
+      11,
+      12,
+      25,
+      33,
+      34,
+      35
+     ],
+     "plagiarism_note": "Generic baroque — broken-chord arpeggiation is the common coin of every toccata and prelude; safe as an abstract cell."
+    },
+    {
+     "name": "Directional scalar run",
+     "description": "CONTOUR: a stepwise diatonic run in the fastest currency spanning a fourth to an octave, in one of two polarities — an ASCENDING rocket that gains register and accumulates energy, or a DESCENDING cascade/liquidation that vents it; the two hands occasionally open outward in a contrary-motion wedge (RH up against LH down). FUNCTION: connective tissue between structural points, register transfer, and the drive into (or away from) a cadence.",
+     "evidence": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      25,
+      26,
+      27,
+      29,
+      32,
+      33,
+      34,
+      35,
+      36
+     ],
+     "plagiarism_note": "Generic baroque — scalar runs are universal; not attributable to anyone."
+    },
+    {
+     "name": "Neighbor-turn / measured-trill ornament",
+     "description": "CONTOUR: a tight 3-5 note oscillation circling one central tone with its upper and/or lower neighbor. RHYTHM: the quickest values in the texture — 32nd or 64th bursts — often against a held or sustained harmony tone. FUNCTION: decorate and prolong a structural pitch, intensify a held sonority, or (deployed onto a goal note) punctuate a cadence; in one case (13) the measured trill is promoted from decoration to the actual sequential engine.",
+     "evidence": [
+      2,
+      3,
+      6,
+      8,
+      9,
+      13,
+      26,
+      29,
+      30,
+      32,
+      34,
+      36
+     ],
+     "plagiarism_note": "Generic baroque ornament — the written-out turn/measured trill is period vocabulary; safe abstractly, though 13's trill-as-structural-sequence is a galant/Telemann inflection worth varying rather than copying wholesale."
+    },
+    {
+     "name": "Reciting-note stammer",
+     "description": "CONTOUR: a single pitch (usually a chord tone — the fifth, the tonic) struck two, three, or more times in even fast notes before the line finally moves off it. RHYTHM: reiterated carrier-value notes, static in pitch. FUNCTION: gather energy and mark the START of a phrase-limb, or serve as a reciting-tone head that unfolds the tonic triad one repeated degree per bar.",
+     "evidence": [
+      3,
+      5,
+      7,
+      8,
+      34
+     ],
+     "plagiarism_note": "Telemann dialect-leaning — the repeated-note 'stammer' launch and the reciting-tone head recur enough here to read as a mannerism; abstract it (reiterate before you move) rather than reproducing the exact struck-thrice figure."
+    },
+    {
+     "name": "Anchor-and-flourish incipit (written-out accelerando)",
+     "description": "CONTOUR: a longer/held anchor tone answered by a quick fast-value figure (a descending scale-tail, a turn, or an arpeggio spill) that spills forward, or its mirror — a slow-to-fast arch where note values visibly speed up into the running surface. RHYTHM: a rhythmic acceleration profile, the defining feature: long-then-short, decelerating-value reversed. FUNCTION: a declamatory, improvisatory key-and-register-planting opening rather than a singable theme.",
+     "evidence": [
+      2,
+      4,
+      6,
+      8,
+      11,
+      26,
+      29,
+      30,
+      32,
+      34
+     ],
+     "plagiarism_note": "Telemann dialect — the improvisatory anchor-then-flourish / written-out accelerando is his fantasia rhetoric; the underlying gesture (hold, then spill fast) is generic toccata, so keep the shape and vary the fill."
+    },
+    {
+     "name": "Fortspinnung sequence cell",
+     "description": "CONTOUR: a compact one- or two-bar figure (a turn, a run, or a broken-chord cell) restated transposed by step or by third, riding a stepwise-moving bass. RHYTHM: the model's currency held constant across each sequential step. FUNCTION: the spin-out drive that carries the opening continuously between structural points, tonicising upward or unwinding downward — and the reason these openings reach a dominant or a relative-key region without any interior authentic cadence.",
+     "evidence": [
+      1,
+      3,
+      4,
+      9,
+      13,
+      25,
+      29,
+      31,
+      33,
+      34,
+      35,
+      36
+     ],
+     "plagiarism_note": "Generic baroque — Fortspinnung by model-and-sequence is the German norm; structurally expected, not ownable."
+    },
+    {
+     "name": "Migrating pedal / drone axis",
+     "description": "CONTOUR/CONTRACT: a sustained or reiterated anchor pitch (a bass-octave drone, or a reiterated inner/treble axis) that forces harmonic STASIS beneath the spinning line, and — the distinctive part — MIGRATES: bass drone becomes reiterated top axis becomes a new bass drone, while the fast carrier RELAYS hand-to-hand around it (carrier-swap). RHYTHM: the anchor in a slow pulse (quarter/half octaves) or reiterated on the beat, against the moving carrier. FUNCTION: prolong one harmony as the opening statement and organise the whole texture as a role-exchange rather than a fixed melody+bass.",
+     "evidence": [
+      1,
+      7,
+      8,
+      10,
+      11,
+      25,
+      27,
+      28,
+      29,
+      31,
+      33,
+      34,
+      36
+     ],
+     "plagiarism_note": "Off-limits as a literal lift — the MIGRATING pedal plus carrier-swap relay is the signature that makes these openings recognisably Telemann; a plain static pedal is generic, but reproducing the anchor-migration-plus-hand-relay mechanism verbatim reads as copying."
+    },
+    {
+     "name": "Parallel-consonance run",
+     "description": "CONTOUR: two voices (two hands, or a right hand self-split) locked in parallel imperfect consonances — thirds, sixths, or tenths — descending or ascending together through a stepwise sequence; occasionally mirrored (one hand rising against the other falling around a shared axis). RHYTHM: homorhythmic fast currency in both strands. FUNCTION: thicken the spinning line and drive a sequential Fortspinnung with fuller sonority, typically at a modulatory push or a cadential approach.",
+     "evidence": [
+      7,
+      9,
+      28,
+      31,
+      32,
+      34,
+      36
+     ],
+     "plagiarism_note": "Generic baroque — parallel-third/sixth/tenth motion is standard two-part idiom; safe as an abstract cell."
+    }
+   ]
+  },
+  {
+   "lens": "harmony_tonal",
+   "summary": "Across the 25 Telemann fantasia openings the harmonic grammar is remarkably consistent. The key is planted one of four ways: by harmonic STASIS (a multi-bar tonic pedal/drone/axis, the toccata default), by I↔V see-saw oscillation, by an arpeggiated tonic-triad incipit that immediately touches the raised seventh, or — in the two chord-driven openings — by a real functional period. The spin is then powered by Fortspinnung engines: rising sequences over an ascending walking bass, descending-third/tetrachord sequences, bodily model-transposition, and applied-dominant tonicisation chains. WHERE it travels is nearly uniform: an open I→V half-close, the extract left poised on an unresolved dominant; minor-mode pieces frequently reach the relative major (i→III) instead. The characteristic cadential shape is ABSENCE — continuous spinning with no interior close — so the paragraph is framed by ritornello/literal restatement rather than sealed by a cadence; only pieces 7 and 10 actually cadence (PAC) within the extract, the marked exceptions. Chromaticism is local color (harmonic-minor raised 6/7, applied dominants) over a clear diatonic frame, with piece 6 the near-saturated outlier.",
+   "classes": [
+    {
+     "name": "Static tonic-pedal prolongation",
+     "description": "The opening asserts the key by harmonic STASIS rather than motion: a sustained or reiterated tonic — octave drone, repeated-note pedal, or a fixed bariolage axis — prolongs I with no chord change across one to several bars while the figuration spins above. Contract: zero root motion, the tonic planted by dwelling; the anchoring pitch typically MIGRATES (bass drone to treble axis to a new drone) rather than resolving. The dominant, when reached, is often prolonged the same way (a V pedal).",
+     "evidence": [
+      1,
+      3,
+      7,
+      8,
+      11,
+      27,
+      31,
+      33,
+      34
+     ],
+     "plagiarism_note": "Generic baroque toccata device; the EXTENDED multi-bar tonic drone under unbroken moto-perpetuo is a Telemann-fantasia signature — reuse as grammar, never as a borrowed line."
+    },
+    {
+     "name": "Tonic-dominant see-saw announcement",
+     "description": "Key-announcement by oscillation between the two structural poles: alternating I and V (or i and V7) at the bar or beat-group level so both harmonies of the key are stated before any spin begins. Function: fix mode and key by tonic and dominant alone; no pre-dominant, no travel yet — a foursquare 'here is the key' before the Fortspinnung.",
+     "evidence": [
+      2,
+      3,
+      8,
+      9,
+      33
+     ],
+     "plagiarism_note": "Universal tonal key-definition (I to V and back); wholly generic baroque, safe."
+    },
+    {
+     "name": "Arpeggiated tonic-triad incipit with leading-tone dip",
+     "description": "The head spells the tonic triad melodically — reciting or arpeggiating root/third/fifth — and immediately colours it with the raised seventh (an implied dominant) that curls straight back to the tonic. Contract: a monophonic or octave-doubled statement that declares triad, mode, and leading-tone in the very first gesture, fixing minor/major at once.",
+     "evidence": [
+      2,
+      8,
+      26,
+      33
+     ],
+     "plagiarism_note": "Generic baroque incipit grammar (triad-unfurl plus raised-7th inflection); safe."
+    },
+    {
+     "name": "Functional diatonic period (pre-dominant to V)",
+     "description": "A complete functional chord progression — root motion out through a pre-dominant (supertonic, subdominant, or submediant) to the dominant and back to tonic — rather than a single prolonged harmony. The chord-DRIVEN opening (galant cantabile or a harmonised rising bass) where harmony itself, not figuration, carries the identity and the harmonic rhythm is a clear half-bar or bar tread.",
+     "evidence": [
+      12,
+      13,
+      30
+     ],
+     "plagiarism_note": "Generic functional-harmony period, common property of Bach/Telemann/galant style; safe."
+    },
+    {
+     "name": "Rising Fortspinnung over an ascending walking bass",
+     "description": "The spin sequences UPWARD: a stepwise-ascending bass carries a repeated melodic model to successively higher scale steps, frequently tinted by secondary-dominant color, accumulating register and tension toward a registral peak or the dominant. An anabasis engine — the directed, building half of the Fortspinnung vocabulary.",
+     "evidence": [
+      1,
+      2,
+      3,
+      12,
+      13,
+      28
+     ],
+     "plagiarism_note": "Generic Fortspinnung/Anstieg; the drive to a high registral peak is idiomatic Telemann but structurally common — safe."
+    },
+    {
+     "name": "Descending-third / tetrachord sequence",
+     "description": "Falling-root sequence: the model steps DOWNWARD — a descending-third chain or a descending-tetrachord bass, often doubled in parallel tenths or sixths — venting the line and harmony downward. The catabasis complement to the rising engine; harmonically a chain of local resolutions descending by step or third.",
+     "evidence": [
+      5,
+      9,
+      31,
+      35,
+      36
+     ],
+     "plagiarism_note": "Generic baroque descending-tetrachord/third sequence; the parallel-tenths descent is common galant — safe."
+    },
+    {
+     "name": "Model-and-sequence transposition",
+     "description": "A multi-note MODEL of one to two bars restated bodily transposed by step or third, producing a chain of momentary local keys. Distinct from continuous run-spinning: the whole harmonic cell — not merely a scalar thread — is moved, so each transposition is a small tonicisation, and the reach is often up a third toward the relative major.",
+     "evidence": [
+      13,
+      29,
+      30,
+      31
+     ],
+     "plagiarism_note": "Generic sequential technique; the up-a-third-to-III reach is common minor-key practice — safe."
+    },
+    {
+     "name": "Secondary-dominant tonicisation chain to the dominant",
+     "description": "A chain of applied dominants — dominant-of-subdominant into subdominant, dominant-of-dominant (or a raised-fourth leading-tone chord) into the dominant — steers the opening from tonic to a dominant goal. The functional motor of the modulation: each link tonicises the next chord, walking the tonal centre toward V.",
+     "evidence": [
+      4,
+      6,
+      7,
+      11,
+      12,
+      34
+     ],
+     "plagiarism_note": "Generic functional applied-dominant chain; safe."
+    },
+    {
+     "name": "I to V open dominant poise (cadence-free)",
+     "description": "The default tonal trajectory and the default cadential shape are one and the same: the paragraph reaches the dominant and STOPS there, unresolved — a prolonged V (pedal or chord) or a half-cadential poise — the extract left open with no interior close. The marked exception is the rare paragraph that instead CLOSES with an interior perfect authentic cadence, a fully-formed first period (pieces 7, 10).",
+     "evidence": [
+      1,
+      4,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      25,
+      28,
+      32,
+      34,
+      35
+     ],
+     "plagiarism_note": "Generic baroque first-paragraph shape (open half-close on V; occasional closed period); safe."
+    },
+    {
+     "name": "Minor-mode i to III relative-major travel",
+     "description": "In minor, the opening paragraph modulates from the minor tonic to its relative major (III), commonly confirmed by a texture recapitulation transposed onto the new key at the arrival. The characteristic minor-mode answer to 'where does the opening travel' — mediant rather than dominant.",
+     "evidence": [
+      27,
+      29,
+      33
+     ],
+     "plagiarism_note": "Idiomatic minor-key baroque (i to III); the texture-recap-on-III is a Telemann touch but structurally generic — safe."
+    },
+    {
+     "name": "Ritornello / literal-restatement tonal frame",
+     "description": "The opening's tonal content is FRAMED by return rather than sealed by cadence: a verbatim head-recurrence, a whole strain repeated at pitch, or the head transposed onto the dominant — all within the first paragraph. Architecture by restatement, a ritornello seam standing in for the absent interior cadence.",
+     "evidence": [
+      2,
+      5,
+      10,
+      11,
+      25,
+      30,
+      31,
+      32
+     ],
+     "plagiarism_note": "Ritornello framing is generic baroque; the WITHIN-first-paragraph verbatim head-return (and head-transposed-to-V) is a Telemann-fantasia hallmark — reuse the device, not the material."
+    },
+    {
+     "name": "Chromatic coloration within a functional frame",
+     "description": "Chromatic tones — harmonic-minor raised sixth/seventh, applied-dominant accidentals, or a chromatically-inflected passing bass — colour an otherwise clear diatonic frame without displacing the governing key. At the extreme, one opening approaches full chromatic saturation. Contract: local color and momentary tonicisation, not a modulation of the home key.",
+     "evidence": [
+      4,
+      6,
+      9,
+      13,
+      26,
+      35
+     ],
+     "plagiarism_note": "Harmonic-minor raised 6/7 and applied-dominant color are generic; piece 6's near-chromatic saturation is atypical for the set — treat it as a special idiom, not a default."
+    }
+   ]
+  },
+  {
+   "lens": "plagiarism_boundary",
+   "summary": "The boundary is not drawn at the level of the gesture atom but at the level of deployment, and again at the level of the literal pitch surface. GENERIC baroque syntax — moto-perpetuo subdivision, Fortspinnung, scalar sweeps, turns/trills, the open I-to-V frame, figured bass, parallel thirds/sixths — is the shared lingua franca of the whole high baroque (Bach/Handel/Scarlatti/Vivaldi/Telemann alike); it belongs to no one and may be reused AND freely realised at pitch. The Telemann-fantaisie DIALECT is a set of characteristic DEPLOYMENTS of otherwise generic atoms — the bariolage carrier-swap relay, a migrating axis/pedal anchor, tonal-answer head-framing (head on I then re-announced on V, or a literal ritornello head-return inside the opening period), the pecked-peak flick, the compound-lilt-over-simple-barring cross-frame, and the free-fantasia declamatory incipit (written-out accelerando / octave-tutti / trill-flourish). These must be evoked ONLY as abstract contracts and re-generated from scratch; the class is fair game, the specific figure that instantiates it is not. The NEVER-REPRODUCE band is the identity-bearing pitch/interval surface itself — the head incipit, the imitative subject+answer, and any sequenced or reiterated cell — which a mechanical interval-ngram gate must forbid: reject any window of >=6 consecutive melodic intervals (direction+size) that matches a source fantaisie opening, tightened to >=4 for the exposed head/subject loci. Governing principle: bariolage and pedal-point are GENERIC atoms, but the carrier-swap-with-migrating-axis DEPLOYMENT is the dialect fingerprint, and the actual notes of any cell are off-limits.",
+   "classes": [
+    {
+     "name": "Moto-perpetuo running subdivision",
+     "description": "An unbroken even stream of the fastest currency (16ths, or 32nds) that fills every subdivision and never rests, functioning as the textural engine that carries the piece forward regardless of what harmony sits beneath it. Contour-neutral: the identity is the continuity, not any particular shape.",
+     "evidence": [
+      1,
+      3,
+      5,
+      7,
+      8,
+      9,
+      11,
+      12,
+      25,
+      26,
+      27,
+      28,
+      34,
+      35,
+      36
+     ],
+     "plagiarism_note": "GENERIC baroque — the lingua franca of the toccata/prelude across all five corpus composers; safe to reuse as a class and to realise freely at pitch, since perpetual motion itself carries no authorship."
+    },
+    {
+     "name": "Fortspinnung continuation (model + step-sequence over directed bass)",
+     "description": "A short figural model restated transposed by scale-step across successive bars over a stepwise-directed bass, spinning material forward without cadencing. The contract is 'take a cell, sequence it up or down a step per unit, let the bass walk'; the cell itself is a variable.",
+     "evidence": [
+      1,
+      2,
+      4,
+      8,
+      9,
+      13,
+      25,
+      29,
+      31,
+      33,
+      35,
+      36
+     ],
+     "plagiarism_note": "GENERIC baroque — the universal German-baroque continuation engine; the sequencing procedure is public-domain and freely reusable, but the concrete model cell that gets transposed is NOT (see 'Sequenced/reiterated cell')."
+    },
+    {
+     "name": "Conjunct scalar sweep (rising or descending run)",
+     "description": "A stepwise diatonic ascent or descent spanning roughly a sixth to an octave, used as connective tissue, register-change, or tension-liquidation between structural points. Direction and span vary; the function is linear travel.",
+     "evidence": [
+      1,
+      5,
+      7,
+      26,
+      27,
+      29,
+      32,
+      36
+     ],
+     "plagiarism_note": "GENERIC baroque — a scale is nobody's property; reuse and realise freely, since a diatonic run contains no distinctive interval signature until it is embedded in a specific longer string."
+    },
+    {
+     "name": "Neighbor / turn / measured-trill ornament",
+     "description": "A three-to-four-note oscillation around one structural tone — upper/lower neighbor, four-note turn, or measured written-out trill — deployed as decoration, cadential emphasis, or a shimmering intensifier on a held pitch. Function is prolongation-by-decoration.",
+     "evidence": [
+      3,
+      8,
+      12,
+      13,
+      29,
+      32,
+      34,
+      36
+     ],
+     "plagiarism_note": "GENERIC baroque — the standard ornament vocabulary; safe as a class and at pitch. Only becomes off-limits when it IS the identity-bearing head flourish of a specific piece (then covered by the head-incipit gate)."
+    },
+    {
+     "name": "Continuous I-to-V tonal frame (open, no interior cadence)",
+     "description": "The opening prolongs the tonic, then drives toward the dominant, arriving on a half-cadential poise or dominant prolongation without any closed authentic cadence inside the extract — harmony flows continuously rather than punctuating.",
+     "evidence": [
+      1,
+      4,
+      9,
+      11,
+      25,
+      28,
+      31,
+      33
+     ],
+     "plagiarism_note": "GENERIC baroque tonal syntax (and aligned with the operator's own 'no interior cadences' aesthetic); the harmonic skeleton is a universal and freely reusable. Piece 7 is the instructive contrast — it uniquely closes a full PAC in the dominant, still generic."
+    },
+    {
+     "name": "Subordinate figured bass (walking or broken-chord)",
+     "description": "The non-carrying hand as a supporting bass in one of the standard continuo modes — a stepwise walk, a root-third-fifth broken-triad spelling, or a leaping harmony-outline — never itself the figural lead. Its job is to define harmony and pulse under the active voice.",
+     "evidence": [
+      3,
+      5,
+      8,
+      9,
+      12,
+      36
+     ],
+     "plagiarism_note": "GENERIC baroque — walking and arpeggiated basses are common-property accompaniment idioms; reuse and realise freely."
+    },
+    {
+     "name": "Parallel imperfect-consonance motion (thirds / sixths / tenths)",
+     "description": "Two lines locked a third, sixth, or tenth apart moving in rhythmic lockstep, whether as a two-hand fusion or a self-split within one hand, used to thicken a run or a sequence link.",
+     "evidence": [
+      7,
+      9,
+      28,
+      32,
+      34,
+      36
+     ],
+     "plagiarism_note": "GENERIC baroque — parallel-thirds/tenths writing is ubiquitous; safe as class and at pitch."
+    },
+    {
+     "name": "Bariolage carrier-swap relay",
+     "description": "The continuous fast figure migrates hand-to-hand while the free hand collapses to sparse punctuation or a held axis-tone — an explicit role-exchange of the SAME perpetual figure, non-imitative and non-cantabile, its numeric fingerprint being near-balanced onset activity between the hands. The contract is the relay itself, not any particular oscillation.",
+     "evidence": [
+      1,
+      6,
+      10,
+      25,
+      27,
+      29,
+      36
+     ],
+     "plagiarism_note": "TELEMANN DIALECT — the defining fantaisie fingerprint of the set. Evoke the RELAY CONTRACT (swap the running role between hands over a migrating axis) as an abstract texture, but generate your own figure; never lift the source oscillation."
+    },
+    {
+     "name": "Migrating axis / pedal anchor",
+     "description": "A single reiterated pitch anchors the figuration and then TRAVELS across the opening — bass drone becomes reiterated treble axis becomes a new bass drone — so the pedal-point is a moving structural pillar rather than a static drone.",
+     "evidence": [
+      1,
+      7,
+      28,
+      33,
+      34
+     ],
+     "plagiarism_note": "TELEMANN DIALECT (a deployment of the generic pedal-point atom). The pedal-point itself is generic; the migrating-axis deployment is the dialect signature — reuse the migration idea, not any specific pitch path."
+    },
+    {
+     "name": "Reiterated-axis bariolage (one hand faking two voices)",
+     "description": "A fixed pitch struck on alternate subdivisions against a stepwise-moving companion within a single hand, so one hand projects an implied upper-pedal-plus-inner-line — static-harmony colouring that hides a slow line and generates the perpetual surface.",
+     "evidence": [
+      8,
+      9,
+      11,
+      12,
+      26,
+      31,
+      32,
+      34,
+      35,
+      36
+     ],
+     "plagiarism_note": "TELEMANN DIALECT deployment of a generic atom — the axis-oscillation shape appears in Bach too, but its use AS the opening identity is fantaisie-idiomatic; evoke the two-voices-in-one-hand shape, never the concrete alternating pitches."
+    },
+    {
+     "name": "Pecked-peak / flick articulation",
+     "description": "The top (or a downbeat accent) of an otherwise longer figure is clipped to a much faster value — a 32nd/64th flick against 8ths/16ths — giving a sparkling, harpsichord-idiomatic sting to the register peak or beat.",
+     "evidence": [
+      8,
+      25,
+      27,
+      33,
+      34
+     ],
+     "plagiarism_note": "TELEMANN DIALECT — a characteristic articulation touch of these harpsichord fantaisies; reuse the rhythmic contour (clip the peak) as a class, not tied to any pitch."
+    },
+    {
+     "name": "Tonal-answer head-framing / opening ritornello",
+     "description": "The incipit is stated on the tonic then immediately re-announced transposed onto the dominant, OR the head returns literally at pitch within the opening period as a ritornello — a built-in parallelism/refrain that frames the first paragraph.",
+     "evidence": [
+      2,
+      10,
+      11,
+      25,
+      31,
+      32
+     ],
+     "plagiarism_note": "TELEMANN DIALECT framing device. The abstract move (restate the head on V, or bring it back as a refrain) is reusable structure; the head being framed is itself never-reproduce at pitch."
+    },
+    {
+     "name": "Metric cross-frame lilt (compound-over-simple / hemiola)",
+     "description": "The felt metre contradicts the notated barring — a triplet/compound lilt running under notated common time, or a two-beat bass ostinato and 3-eighth groupings cutting across a wider bar — producing a persistent cross-accent.",
+     "evidence": [
+      9,
+      31,
+      33,
+      34
+     ],
+     "plagiarism_note": "TELEMANN DIALECT rhythmic manner; evoke the cross-frame relationship (felt pulse vs written bar) as an abstract property, not via any transcribed pattern."
+    },
+    {
+     "name": "Free-fantasia declamatory incipit",
+     "description": "The opening announces the piece with improvisatory toccata rhetoric rather than a tune or a fugue subject — a written-out accelerando (note values speeding up), a grave parallel-octave tutti that peels apart and re-locks, a reciting/hammered axis tone, or a brilliant trill/turn flourish launched from a chord tone.",
+     "evidence": [
+      2,
+      6,
+      8,
+      26,
+      29,
+      30,
+      32
+     ],
+     "plagiarism_note": "TELEMANN DIALECT opening rhetoric — the RHETORICAL STANCE (declamatory, improvisatory, non-thematic) is a reusable class; the specific incipit that realises it is never-reproduce at pitch (the octave-tutti line of 2 and canon subject of 26 are doubly exposed)."
+    },
+    {
+     "name": "Head incipit (identity-bearing interval n-gram)",
+     "description": "The specific ordered melodic contour of a single fantaisie's first gesture — the exact sequence of directed intervals by which a listener recognises THAT piece. Described only abstractly here; its concrete realisation is the fingerprint.",
+     "evidence": [
+      2,
+      13,
+      25,
+      26,
+      27,
+      30,
+      33
+     ],
+     "plagiarism_note": "NEVER-REPRODUCE — the interval-ngram gate must reject any window of >=4 consecutive melodic intervals (direction+size) matching a source opening's head; this locus is the highest plagiarism risk and gets the tightest threshold."
+    },
+    {
+     "name": "Imitative subject + answer (exposed contrapuntal string)",
+     "description": "A head that is answered by the other hand — a strict octave/double-octave canon, an imitation at a lag, or a locked octave-unison line — so the same interval string sounds twice and is doubly identity-bearing.",
+     "evidence": [
+      2,
+      4,
+      26
+     ],
+     "plagiarism_note": "NEVER-REPRODUCE — the subject string is quoted a second time by the answer, so a match is unmistakable; the gate must forbid the subject's interval n-gram at pitch even though the imitation PROCEDURE (canon at the octave, imitation at a lag) is generic and reusable."
+    },
+    {
+     "name": "Sequenced / reiterated cell (repeated interval string)",
+     "description": "The concrete figural cell that a Fortspinnung sequence transposes step-by-step, or that a bariolage/refrain reiterates — a short pattern that, because it repeats or transposes, covers a large fraction of the surface from one short interval string.",
+     "evidence": [
+      25,
+      29,
+      31,
+      33,
+      35
+     ],
+     "plagiarism_note": "NEVER-REPRODUCE at pitch — because the cell recurs, a short verbatim quotation propagates across many bars, so the gate must catch the reiterated cell's interval pattern even though the sequencing/reiteration procedure that deploys it is generic."
+    }
+   ]
+  }
+ ],
+ "reuse": {
+  "picks": [
+   {
+    "archetype": "Single-carrier RH moto-perpetuo toccata",
+    "composition_model": "figuration",
+    "idioms": [
+     "scalar",
+     "broken_chord"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/figuration.py FigurationModel (whole strategy: resolve/spine/sections/render)",
+     "figuration._figuration_spans with figure_trading=False (default: every span leads from soprano, one dominant carrier, no hand-relay)",
+     "figuration.figuration_renderer.render_figuration dispatch",
+     "figuration.figuration_scalar._render_scalar_span (upper-voice diatonic passaggi over a HELD, strictly subordinate bass) — the exact single-carrier-over-subordinate-bass texture; broken_chord/_render_arpeggio_span is the alternate (walking bass, slightly more active)",
+     "base.CompositionModel.plan_spine default = planner.key_planner.allocate_key_bars + planner.cadence_planner.plan_cadences",
+     "planner.harmonic_planner.plan_harmonic_grid + planner.plan_invariants.validate_figuration_invariants",
+     "legality.yaml already lists figuration.legal_idioms: [...scalar, broken_chord...]; prelude occasion already maps to figuration",
+     "cadence policy slots_by_model.figuration = [final, section-end, phrase-extension, phrase-antecedent]"
+    ],
+    "minimal_new_code": "ONE genre YAML data/genres/<perpetuo>.yaml (occasion over form: figuration, idiom: scalar, home E major, metre, tempo 92, harpsichord profile) + ONE legality.yaml occasion row (e.g. motoperpetuo: {group: free, default_form: figuration, legal_forms: [figuration], default_idiom: scalar}) — OR reuse the existing `toccata` occasion, whose legal_forms ALREADY include figuration, and just pin form: figuration in the preset (then zero legality edit). No new model code, no new render family. NOTE: the '32nds' in the archetype data are NOT realised as a 1/32 grid — FIGURATION_FIGURE_NOTE_VALUE is a fixed Fraction(1,8) and the operator has ruled speed comes from tempo/Texture, not a 1/32 lift; the moto-perpetuo is the continuous scalar/arpeggio figure taken at tempo 92.",
+    "sloc_estimate": 18,
+    "risks": "(1) metre [2,4]: cadence templates.yaml has NO '2/4' bucket (only 3/4,4/4,3/8,6/8,6/4,3/2) so a 2/4 preset THROWS at cadence lookup — either author a small '2/4' bucket (~15 data lines, mirror 4/4 halved as 3/8 mirrors 3/4) or set metre [4,4]. (2) A single continuous figure spun over a descending circle-of-fifths is the pick most exposed to the repetition/literal-loop gate; rely on the arc + per-bar rhythm budget for variety. (3) E major is the most remote key from C-centred Werckmeister III / A415, so the harpsichord audition will sound the most tempered — flag for the ear check. Density-expectation mismatch (eighth/sixteenth figure vs. 'nonstop 32nds' in the data) is the main perceptual risk."
+   },
+   {
+    "archetype": "Ornamented galant cantabile (melody + chordal accompaniment)",
+    "composition_model": "periodic",
+    "idioms": [
+     "chordal",
+     "broken_chord"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/periodic.py PeriodicModel (the ONLY model whose charter surface is 'a phrased melody over a light bass' — melody-over-accompaniment)",
+     "figuration.melody_core.melody_core.render_melody_core — the goal-directed, head-seeded singing line (PERIODIC_USE_MELODY_CORE path): this IS the 'real melody' the archetype needs, verbatim",
+     "figuration.gait_renderer_bass (strong-beat consonant chord-tone bass) / melody_core.melody_bass.derive_bass for the accompaniment voice",
+     "periodic.plan_spine (binary I->V||V->I, or the continuous circle-of-fifths mode for aria through-flow) + plan_harmonic_grid",
+     "aria occasion ALREADY legal: legality.yaml aria = {group: song, legal_forms: [periodic, sectional], default_idiom: chordal}; periodic.legal_idioms already include chordal, broken_chord",
+     "cadence policy slots_by_model.periodic = [final, double-bar, phrase-antecedent]; the cadential-trill tell already fires on the FINAL close"
+    ],
+    "minimal_new_code": "Minimal-viable: ONE genre YAML data/genres/aria.yaml (occasion: aria, form: periodic, idiom: chordal, home C minor, metre [4,4], tempo 98, harpsichord) reusing render_melody_core for the tune — zero legality edit (aria/periodic/chordal already legal). FALLS SHORT and is the candidate for the at-most-ONE small new idiom render family: NO family emits a sustained cantabile melody OVER a repeated-quarter-note BLOCK-CHORD accompaniment. melody_core gives the melody but a strong-beat/contrapuntal 'light' bass (not repeated chords); figuration_chordal strikes root+third every beat but has NO independent melody. A ~40-55 SLOC 'cantabile' accompaniment mode = keep melody_core's melody voice verbatim, swap the bass voice for figuration_chordal's per-beat root+third strike logic (reused). The ornamental measured trill is a humanisation ornament (fantasia ruling: ornaments->humanisation), NOT composed notes — no compose-layer code.",
+    "sloc_estimate": 25,
+    "risks": "(1) The one real texture gap (repeated-chord accompaniment under a tune) may need the small bass-mode family above to read as galant rather than as a thin two-voice dance; without it the accompaniment is a strong-beat 'light bass', not a repeated chordal pulse — this is where periodic FALLS SHORT of the aria surface. (2) periodic's binary reprise (||: A :||: B :||) is a DANCE marker, not an aria's continuous flow; use the circle-of-fifths continuous mode (one final PAC, ||: whole :||) to avoid a dance-like double repeat — but note render_melody_core is gated OFF when PERIODIC_CIRCLE_OF_FIFTHS is on, so binary-mode + melody_core is the working combination and the reprise repeat must be tolerated or suppressed. (3) melody_core density (GAIT_DENSITY_CHOICES) can out-run the slow half-bar harmonic rhythm the archetype wants — pick the low density. (4) C minor sits moderately far from C-centred Werckmeister."
+   },
+   {
+    "archetype": "Contrapuntal-onset (imitative / octave-tutti) fantasia",
+    "composition_model": "imitative",
+    "idioms": [
+     "dialogue"
+    ],
+    "reused_verbatim": [
+     "src/composition_model/imitative.py ImitativeModel (whole, most mature model: subject stated -> answered through the exordium exposition -> developed across entries and episodes = literally 'subject-and-answer polyphony that dissolves into episode and returns')",
+     "subject_source.DEFAULT_SUBJECT_SOURCE.generate (the subject/answer pair)",
+     "exordium.exordium_recipe.load_recipe + exordium.exordium_section.render_exordium (standard_exposition)",
+     "planner.entry_planner.plan_entries, episode.episode_planner.plan_episodes, entry.entry_renderer.render_entry",
+     "planner.plan_invariants.validate_plan_invariants + plan_harmonic_grid",
+     "legality.yaml imitative.legal_idioms: [dialogue, ...]; invention/fughetta/capriccio/canzona occasions already imitative+dialogue and fully built",
+     "cadence slots_by_model.imitative = [final, section-end, phrase-extension, phrase-antecedent]",
+     "answer_interval: 8 (octave) reproduces the 'strict two-octave canon' onset (exemplar 26); answer_interval: 5 gives 'imitation at a lag' (exemplar 4) — both are existing invention/fughetta knob values"
+    ],
+    "minimal_new_code": "ONE genre YAML data/genres/<imitative-fantasia>.yaml (form: imitative, idiom: dialogue, home D minor, metre, tempo 87, subject_length_bars, inversion_distances [7], stretto, opening_degree 1, codetta, archetype_bias, exordium: standard_exposition, answer_interval 8 for the octave canon, development_journey_minor). Legality: reuse an existing imitative occasion (capriccio/invention/canzona) for zero edit, OR add one occasion row if a distinct title is wanted (e.g. add `imitative` to fantasia.legal_forms, currently [sectional]). No new model code, no new render family.",
+    "sloc_estimate": 27,
+    "risks": "(1) metre [2,4]: SAME missing '2/4' cadence bucket as Pick 1 — author it or use [4,4]. (2) The imitative engine states subject+answer then DEVELOPS freely; it does not sustain a LITERAL strict two-octave canon across the whole opening — the imitative ONSET and return architecture are native, but a note-for-note strict canon is not this model's contract (the archetype's canon strictness is approximate). (3) ritornello was the alternative return-architecture model but is RULED OUT: ritornello.journey_labels asserts mode_key=='major' and the pick is D minor — so imitative is the correct and only fit, which also keeps the three picks on three different models. (4) D minor sits close to C-centred Werckmeister (low tuning risk); lowest-risk pick overall."
+   }
+  ],
+  "shared_notes": "THREE DISTINCT MODELS confirmed by the data and guaranteed audibly different: figuration (figure over a strictly subordinate bass) vs periodic (a real tune over accompaniment) vs imitative (subject-and-answer counterpoint). sectional was deliberately avoided (it emits no melody and is NOT in cadence slots_by_model); ritornello was ruled out for Pick 3 by its major-only assertion. All three chosen models ARE in slots_by_model, so cadence planning is wired.\\n\\nMETRE HANDLING (biggest shared new-data item): cadence data/cadences/templates.yaml is keyed by metre string and only ships 3/4, 4/4, 3/8, 6/8, 6/4, 3/2. Picks 1 and 3 want [2,4] — there is NO '2/4' bucket, so a 2/4 preset throws at lookup. Either author a small '2/4' bucket (mirror 4/4 halved, the same move used for 3/8 vs 3/4, ~15 data lines, shared by both picks) or fall back to [4,4]. bar_length comes from theory.metre.bar_length; the figure families subdivide it by the FIXED FIGURATION_FIGURE_NOTE_VALUE=Fraction(1,8) (no 1/32 lift — operator ruling), so 'fast' is a tempo/Texture knob, not a grid change.\\n\\nHARPSICHORD PROFILE: every genre uses instrument_profile harpsichord (max_leap 12, requires_rest false); audition = reaper_render --ensemble harpsichord (VCSL Flemish Full, Werckmeister III C-centred, A4=415, reverb on). Sforzando IGNORES velocity, so expressive dynamics must come from note fill/articulation, not velocity. Key-distance-from-C matters to the tempered sound: E major (Pick 1) is the most remote and will sound roughest; D minor (Pick 3) is closest.\\n\\nPLAGIARISM GATE: the exemplar ids (3/35/12, 13, 26/4) are ARCHETYPE STEER only — home key, mode, metre, tempo and head-gesture vocabulary — never note-copied. All three models generate deterministically from progression grids / a generated subject pair, never from stored corpus note streams, so there is no literal-copy path. The repetition/literal-loop warning gate is most relevant to Pick 1 (a single continuous figure over a circle of fifths can loop); the no-automated-oracle ear check (assess each piece in isolation) is the real acceptance instrument for all three. Minimal-new-code target is met: two picks are genre-YAML-only (+ optional 2/4 cadence data), and the single sanctioned new render family — a cantabile repeated-chord accompaniment mode reusing melody_core's melody and figuration_chordal's beat strike — is confined to Pick 2 where it is genuinely missing."
+ },
+ "verds": [
+  {
+   "archetype": "Single-carrier RH moto-perpetuo toccata",
+   "verdict": "PARTIAL",
+   "evidence": "The CORE texture holds and is distinct: all three are one dominant RH over a lower, non-imitative bass with no canon. In File1 (No.3) the LH is short 32nd staccato bass while the RH carries; in File2 (No.35) the LH holds quarter-note bass (D#3 dur0.25 @0.125, F3 @0.375, and D#4/D4/C4 quarters bars5-7) under a busy RH — RH~96/LH~32 onset ratio is consistent with the rows. No LH voice ever restates an RH motif, so 'no imitation' is confirmed. BUT the specific attributes fail. Metre: File2 and File3 headers read timenum 4/timeden 4 = 4/4, NOT the claimed 2/4 (only File1 is 2/4). Key: File2 inferpitch D# + filename 'No.35 in Eb' and File3 inferpitch D# + filename 'No.12 in Eb' = Eb major; File1 inferpitch B (B-centred, A#4 leading tones @3.906/4.031/4.094, D#3 axis) = B major. None is E major, and the group is not key-homogeneous. Tempo File2=94 not 92. The 'unbroken/nonstop 32nds' surface is false: File1 RH is eighth/16th-spaced (bar1 B4-E5-B4-B4 at 0/0.125/0.25/0.375; bar2 16th run then E5 QUARTER dur0.25 @0.75) with further RH quarter notes @2.25 C#5, 3.25 C#5, 5.75 F#4; File3 RH is dominantly eighth notes (bar1 durations 0.125); File2 is 16th-based with only occasional 32nd bursts (G5-D#5-A#4-D#5 @4.125-4.219). Two minor texture leaks: File1 has a repeated D#3 bass axis bars5-8 (offsets 2.125/2.25/2.375/2.5/3.125/3.25/3.375/3.5) = a mild pedal against 'no drone'; File3 LH runs D#3-C3-A2 @4.0/4.0625/4.125 while RH rests 4.0625-4.1875 = a brief hand-relay against 'strictly subordinate/no relay'.",
+   "correction": "home_key should be Eb (D#) to match 2 of 3 exemplars (No.35, No.12); No.3 is B major — the trio is not one key, and 'E major' matches none. metre should be 4/4 (majority: No.35, No.12); only No.3 is 2/4 — do not assert 2/4 for the archetype. tempo ~92-94 (File2 is 94). The rhythmic-surface descriptor 'unbroken/nonstop 32nds / moto-perpetuo toccata' is inaccurate: the actual texture is continuous single-carrier RH running figuration on an 8th/16th grid with occasional 32nd flourishes, and the RH line itself contains quarter notes (it breathes, not perpetual). Rename toward 'single-carrier RH running-figuration (16th-based) over subordinate bass'. model_hint 'running-figuration' is correct — keep it. The distinctness-from-imitative-pick claim is valid (no canon/imitation in the rows), but the 'nonstop 32nds vs quarter-pulse' contrast with the cantabile pick is overdrawn since these pieces also carry quarter notes."
+  },
+  {
+   "archetype": "Ornamented galant cantabile (melody + chordal accompaniment)",
+   "verdict": "CONFIRMED",
+   "evidence": "Metre 4/4 confirmed (timenum/timeden=4/4; bars=1 whole note, beat col 1-4). Tempo 98 confirmed from header. KEY: header's inferred 'E minor' is noise — offset-0 simultaneity C3+G3+D#4(Eb4) (tracks 53430/53429/53427) = C-minor triad; bar 1 bass C3→G2 = i→V, melody cadences on B3 (C-minor leading tone), bar 9 tail lands C5 over C3 → C minor confirmed. DESCENDING 3-2-1-7 TUNE (track 53427, bar 1): Eb4 dur0.5 (row13) → D4 dur0.25 (row18) → C4 (row21) → B3 dur0.0625 (row26) = ♭3-2-1-7 in C minor, stepwise/singable. REPEATED-QUARTER CHORDAL BASS: every accompaniment note dur=0.25 — bar1 track53430 C3,C3,G2,G2 (rows15,17,20,23) & track53429 G3,G3,F3,F3; bar2 bass Ab2,Ab2,G2,G2 (rows29,34,36,39) over Eb3x3; bar3 bass F2,F2,F#2,F#2; bar5 bass C3,C3,C3,Bb2 (rows70,77,84,87). HALF-BAR HARMONIC RHYTHM: bar1 Cm(bts1-2)→G(bts3-4); bar3 F→F# at bt3; bar5 C→Bb at bt4. FASTEST MOTION = ORNAMENTAL: only 32nds (0.03125) are turn-ornaments and measured trills — bar5 F4-E4-F4-E4 (rows71-79), bar7 G4-F#4-G4-F#4 (rows104-112); accompaniment never runs. Texture is homophonic aria (melody + block-chord accompaniment), NOT imitation (accompaniment voices repeat chords rather than answering) and NOT perpetual figuration — genuinely distinct. Minor glitch: row97 mislabels bar 24 at offset 5.75 (should be bar 6), a stray bar-number only, no effect on texture.",
+   "correction": "None. home_key=C, mode=minor, metre=4/4, tempo=98, model_hint=melody-plus-accompaniment all verified against the note rows. The file header's inferpitch/infermode (E minor) is the noisy inference and is correctly overridden by the claim."
+  },
+  {
+   "archetype": "Contrapuntal-onset (imitative / octave-tutti) fantasia",
+   "verdict": "PARTIAL",
+   "evidence": "Exemplar 26 (TWV33:26) STRONGLY confirms the imitative texture. Bar 1 (rows 13-17) is RH alone: D5 E5 F5 C#5 D5 at offsets 0/0.0625/0.125/0.25/0.375, durs 0.0625,0.0625,0.03125,0.03125,0.03125. Bar 2 (rows 19,20,22,23,25) the LH (track 53435) enters at offset 0.5 restating D3 E3 F3 C#3 D3 with IDENTICAL durations, exactly two octaves below (midi 74->50). The canon continues: RH's offset-0.5 figure A#4/A#4/A4 (rows 18,21,24) is answered note-for-note two octaves down by LH A#2/A#2/A2 at offset 1.0 (rows 27,29,34). Strict two-octave canon at lag 0.5 (one full 2/4 bar). It dissolves at offset 1.5 (bar 4): LH C#3 D3 D2 D3 (rows 36,38,41,42) no longer tracks RH's offset-1.0 line D5 C#5 D5 E5 F5 G5 (rows 26,28,30,31,32,33) -> free two-voice episode. This is genuine subject-and-answer polyphony. Key = D minor (C#5 raised 7th row 16, Bb spelled A#4 row 18), metre 2/4, tempo 87 all correct; inferpitch F major is the noisy relative-major mis-call.\n\nExemplar 4 (TWV33:04) does NOT sustain the texture. Bar 1 (rows 13-23) is RH melody E4 F#4 G4 F#4 E4 C5 B4 A4 over a bare LH pedal E3 (rows 14,17) -- melody + bass note, not imitation at the onset. The only imitation is a 3-note fragment: LH G3 F#3 E3 at offsets 1.5/1.625/1.75 (rows 25-27) echoes RH G4 F#4 E4 at 0.75/0.875/1.0 (rows 16,18,19) at the octave, lag 0.75. Thereafter the piece runs textures the claim says the archetype is distinct FROM: bar 5 (rows 68-83) is LH broken-chord ostinato B2-D#3-F#3 x4 (B-major arpeggio) under a slow RH melody D#5 C5 B4 A4 = melody-over-arpeggiated-accompaniment (cantabile); bar 6 (rows 84-104) is a fast RH A4/G4 oscillation in 0.0625 notes over a sparse LH = figuration (toccata). So exemplar 4 overlaps both other archetypes rather than being distinct.",
+   "correction": "The archetype is genuine but rests almost entirely on exemplar 26; exemplar 4 is a weak/overlapping fit. Metre/key/tempo (D minor, 2/4, 87) describe ONLY piece 26. Piece 4 is metre 12/8 (header timenum 12/timeden 8), tempo 113, and key E minor (E4/E3 octave onset, D# leading tone rows 32/43/70, B-major dominant arpeggio bar 5) -- both header inferpitch values (F major, B major) are noisy relative-major mis-calls. model_hint 'imitative-counterpoint' is accurate for 26 but overstated for 4, where imitation is a single 3-note octave fragment embedded in an otherwise mixed free-fantasia texture (melody+pedal, melody+arpeggio, figuration). Recommend either dropping/replacing exemplar 4 with a piece that sustains hand-vs-hand imitation, or relabelling the archetype as 'canonic-onset' anchored on 26 and noting 4 as a borderline/mixed member."
+  }
+ ]
+}
